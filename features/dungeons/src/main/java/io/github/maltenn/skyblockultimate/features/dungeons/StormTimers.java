@@ -4,13 +4,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalLong;
 
-/** Storm's lightning, counted from his greeting, and the purple pillar crush, from his first charge line. */
+/** Storm's lightning, counted from his greeting, the purple pillar crush, from his first charge line, and his crushes. */
 final class StormTimers {
     enum Edge { LIGHTNING, PILLAR }
+
+    /** A crush leaves him open for about ten seconds, so two lines closer than this are about the same one. */
+    private static final int ONE_CRUSH = 100;
 
     private long lightningAfter = 520, pillarAfter = 55;
     private double ticks, charged;
     private boolean lightningDone, pillarDone;
+    private int crushes;
+    private double crushed;
 
     void configure(long lightningTicks, long pillarTicks) {
         lightningAfter = lightningTicks;
@@ -20,6 +25,7 @@ final class StormTimers {
     void start() {
         ticks = 0;
         charged = -1;
+        crushes = 0;
         lightningDone = pillarDone = false;
     }
 
@@ -27,6 +33,19 @@ final class StormTimers {
     void charge(double elapsed) {
         if (charged < 0) charged = elapsed;
     }
+
+    /** Whether this is a new crush. */
+    boolean crush(double elapsed) {
+        if (crushes > 0 && elapsed - crushed < ONE_CRUSH) return false;
+        crushed = elapsed;
+        crushes++;
+        return true;
+    }
+
+    int crushes() { return crushes; }
+
+    /** Three of the four pillars work and each crushes him once, so after two at most one is left. */
+    boolean last() { return crushes == 2; }
 
     /** A corrected clock may rewind the ticks, but never repeats an edge. */
     List<Edge> update(double elapsed) {

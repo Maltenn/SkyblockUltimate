@@ -7,7 +7,7 @@ import io.github.maltenn.skyblockultimate.api.hud.*;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
-import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.*;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -24,6 +24,8 @@ public final class Breaker implements Feature {
     public static final Setting<Boolean> SLOT_EVERYWHERE = Setting.toggle(ID + ".slot_everywhere", false);
     public static final Setting<Boolean> SHOW_FULL = Setting.toggle(ID + ".show_full", false);
     public static final Setting<Boolean> EMPTY_LINE = Setting.toggle(ID + ".empty_line", false);
+
+    public static final Setting<Boolean> HIDE_LINES = Setting.toggle(ID + ".hide_lines", false);
 
     public static final ValueKey<Long> CHARGES = ValueKey.of("dungeons.breaker_charges", Long.class);
     public static final ValueKey<Long> MAX = ValueKey.of("dungeons.breaker_max", Long.class);
@@ -67,6 +69,9 @@ public final class Breaker implements Feature {
         }
         context.own(values.observe(SkyblockValues.HELD_ITEM, this::hand));
         context.on(InventorySnapshot.class, this::inventory);
+        context.own(context.service(ChatFilter.class).add(context.featureId(), line -> settings.get(HIDE_LINES)
+                && (matches(BreakerPatterns.EMPTY, line) || matches(BreakerPatterns.FORBIDDEN, line))
+                ? ChatFilter.Decision.HIDE : ChatFilter.Decision.KEEP));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), BreakerPatterns.EMPTY, ignored -> {
             if (dungeon && current != null && tracked.equals(held) && current.charges() > 0) {
                 update(tracked, new Charges(0, current.max()), true);
@@ -74,6 +79,10 @@ public final class Breaker implements Feature {
         }));
         context.own(values.observe(SkyblockValues.ISLAND, mode -> island(mode, values)));
         island(values.get(SkyblockValues.ISLAND), values);
+    }
+
+    private static boolean matches(TextPattern pattern, String line) {
+        return pattern.anchor().filter(line::contains).isPresent() && pattern.compiled().matcher(line).matches();
     }
 
     private void island(Optional<String> mode, Values values) {

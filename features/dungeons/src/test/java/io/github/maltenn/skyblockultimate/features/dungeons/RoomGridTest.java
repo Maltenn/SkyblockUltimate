@@ -14,8 +14,8 @@ class RoomGridTest {
             assertEquals(i, RoomGrid.cell(p.add(15.99, 0, 15.99)));
             assertEquals(-1, RoomGrid.cell(p.add(16, 0, 0)));
             assertEquals(-1, RoomGrid.cell(p.add(0, 0, -15.01)));
-            assertTrue(RoomGrid.inside(p, 80));
-            assertFalse(RoomGrid.inside(p, 79));
+            assertTrue(RoomGrid.inside(p, 71));
+            assertFalse(RoomGrid.inside(p, 70));
         }
         assertEquals(-1, RoomGrid.cell(new Vec3(-201, 60, -185)));
         assertEquals(-1, RoomGrid.cell(new Vec3(-185, 60, -8)));

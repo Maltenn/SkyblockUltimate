@@ -287,8 +287,8 @@ public final class PersonalSecrets implements Feature {
         }
         mySecrets.set((long) ledger.mine());
         mySource.set(ledger.source());
-        others.set((long) ledger.others());
-        if (ledger.team() > 0) myShare.set(share());
+        if (ledger.known()) others.set((long) ledger.others());
+        if (ledger.known() && ledger.team() > 0) myShare.set(share());
         else myShare.clear();
         show.set(settings.get(HUD));
     }
@@ -305,6 +305,8 @@ public final class PersonalSecrets implements Feature {
         finished = true;
         stopWatching();
         cancelTimeout();
+        // Neither the tab list nor the summary was readable: no run of 0 secrets.
+        if (!ledger.known() && !ledger.source().equals("hypixel")) return;
         boolean improved = history.record(floor, ledger.mine());
         history.tracker().setLabel("last", Integer.toString(ledger.mine()));
         boolean settled = ledger.source().equals("hypixel");
@@ -314,11 +316,12 @@ public final class PersonalSecrets implements Feature {
         publish();
         String display = floor.toUpperCase(Locale.ROOT);
         triggers.fire(Id.of("dungeon.my_secrets_final"), Map.of("floor", display, "secrets", (long) ledger.mine(),
-                "team", (long) ledger.team(), "party", (long) party, "share", share(),
+                "team", ledger.known() ? (long) ledger.team() : 0L, "party", (long) party, "share", ledger.known() ? share() : 0L,
                 "source", ledger.source(), "best", Boolean.toString(improved)));
         if (settings.get(SUMMARY_CHAT)) {
-            alerts.chat("Secrets: you " + (settled ? "" : "~") + ledger.mine() + " of " + ledger.team()
-                    + (ledger.team() > 0 ? " (" + share() + "%)" : "") + " · " + display + " average "
+            alerts.chat("Secrets: you " + (settled ? "" : "~") + ledger.mine()
+                    + (ledger.known() ? " of " + ledger.team() : "")
+                    + (ledger.known() && ledger.team() > 0 ? " (" + share() + "%)" : "") + " · " + display + " average "
                     + String.format(Locale.ROOT, "%.1f", history.average(floor).orElse(0))
                     + (improved ? " · new best" : ""));
         }

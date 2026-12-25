@@ -231,6 +231,56 @@ class BlazeOrderTest {
     }
 
     @Test
+    void theRoomDecidesAtOnce() {
+        var info = values.publish(DungeonRooms.INFO);
+        open();
+        info.set(RealRooms.info("Lower Blaze", null));
+        scan(54, 0, 1, 2, 3);
+        assertEquals("room_conflict", values.get(SOURCE).orElseThrow());
+        assertEquals("highest_first", values.get(DIRECTION).orElseThrow());
+        assertEquals(1300L, values.get(NEXT_HEALTH).orElseThrow());
+        row("Highest first · 3/3 left", Tone.SUCCESS);
+        info.clear();
+        scan(54, 0, 1, 2, 3);
+        assertEquals("highest_first", values.get(DIRECTION).orElseThrow(), "stays known outside the room");
+        settings.set(ORDER, "lowest_first");
+        assertEquals("lowest_first", values.get(DIRECTION).orElseThrow());
+    }
+
+    @Test
+    void anArcherIsToldOnceThatArrowsBounce() {
+        var role = values.publish(Teammates.MY_CLASS);
+        role.set("mage");
+        open();
+        scan(54, 0, 1, 2, 3);
+        assertTrue(values.get(WARNING).isEmpty());
+        role.set("archer");
+        scan(54, 0, 1, 2, 3);
+        assertEquals("bouncy_arrows", values.get(WARNING).orElseThrow());
+        assertEquals(1, game.said().stream().filter(s -> s.toString().contains("bounce")).count(),
+                game.said().toString());
+    }
+
+    @Test
+    void aDraftOpensTheFailedRoomAgain() {
+        open();
+        scan(54, 0, 1, 2, 3);
+        game.accept(chat("PUZZLE FAIL! Player1 killed a Blaze in the wrong order! Yikes!"));
+        // The tab still shows the room open for a moment: that is not a new try.
+        game.accept(tab("11", 2, 1, 0, "Higher Or Lower: [✦]"));
+        game.ticks(5);
+        row("Failed", Tone.DANGER);
+        game.accept(tab("11", 2, 1, 0, "Higher Or Lower: [✖] (Player1)"));
+        game.ticks(5);
+        stopped();
+        open();
+        scan(54, 0, 4, 5, 6);
+        assertEquals(3L, values.get(TOTAL).orElseThrow());
+        assertEquals("active", values.get(STATE).orElseThrow());
+        assertFalse(shapes().isEmpty());
+    }
+
+    @Test
     void bowAndNewRun() {
         sidebar(20);
         open();

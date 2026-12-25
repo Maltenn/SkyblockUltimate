@@ -27,6 +27,12 @@ import net.minecraft.world.item.component.CustomData;
 
 /** Room marks as drawn in a room, the Etherwarp spots while sneaking, and {@code /sbu room edit}. */
 final class RoomMarksGameTest {
+    private static final String BOOK = "Andesite|chest|13|-10|18|0|own|Behind the wall|Route|||;"
+            + "Andesite|mark|16|-11|18|0|own|Look here|Route|FF5555|box|normal;"
+            + "Andesite|mark|18|-11|18|0|own|Small|Mine|FFFF55|edges|small;"
+            + "Andesite|mark|12|-11|21|0|own|Flat|Mine|55FF55|flat|large;"
+            + "Andesite|etherwarp|19|-9|24|0|own|Ledge|Route|||;Andesite|etherwarp|12|-7|28|0|own|Wall|Route|||;"
+            + "Andesite|chest|3|-11|3|4|learned|;Andesite|bat|5|-9|3|2|learned|;pack|Route|use";
     private final ClientGameTestContext context;
     private final TestSingleplayerContext world;
     private final SkyblockUltimateClient mod;
@@ -61,12 +67,8 @@ final class RoomMarksGameTest {
                 settings.set(rooms, false);
                 settings.set(RoomMarks.BUILT_IN, false); // only the marks below are counted
                 settings.set(RoomMarks.ROUTE, false);
-                settings.set(RoomMarks.SAVED, "Andesite|chest|13|-10|18|0|own|Behind the wall|Route|||;"
-                        + "Andesite|mark|16|-11|18|0|own|Look here|Route|FF5555|box|normal;"
-                        + "Andesite|mark|18|-11|18|0|own|Small|Mine|FFFF55|edges|small;"
-                        + "Andesite|mark|12|-11|21|0|own|Flat|Mine|55FF55|flat|large;"
-                        + "Andesite|etherwarp|19|-9|24|0|own|Ledge|Route|||;Andesite|etherwarp|12|-7|28|0|own|Wall|Route|||;"
-                        + "Andesite|chest|3|-11|3|4|learned|;Andesite|bat|5|-9|3|2|learned|;pack|Route|use");
+                settings.set(RoomMarks.BUILT_IN, false);
+                settings.set(RoomMarks.SAVED, BOOK);
                 mod.session().accept(new Facts.HypixelHello("PRODUCTION"));
                 mod.session().accept(new Facts.Location("mini1", "SKYBLOCK", null, "dungeon", null));
                 mod.session().accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),
@@ -80,6 +82,7 @@ final class RoomMarksGameTest {
             check.accept("room marks draw their own looks "
                     + context.computeOnClient(c -> marks().toString()), outlines() == 8);
             SbuClientGameTest.frameShot(context, "sbu-room-marks");
+            way();
             hand(true);
             context.getInput().holdKey(options -> options.keyShift);
             context.waitTicks(15);
@@ -113,6 +116,34 @@ final class RoomMarksGameTest {
             world.getServer().runCommand("forceload remove -200 -200 -160 -160");
             context.waitTicks(30);
         }
+    }
+
+    /** A wall across the room with a chest behind it and a gap at one end: the way has to go through the gap. */
+    private void way() {
+        world.getServer().runCommand("fill -199 150 -186 -174 153 -186 stone_bricks");
+        context.runOnClient(c -> {
+            mod.kernel().settings().set(RoomMarks.ROUTE, true);
+            mod.kernel().settings().set(RoomMarks.SAVED, "Andesite|chest|13|-10|18|0|own|Behind the wall|Route|||");
+        });
+        context.waitTicks(80);
+        check.accept("the way to a secret goes around a wall " + dashes(), dashes() > 8 && context.computeOnClient(c ->
+                mod.services().worldShapes().shapes().stream().anyMatch(s -> s instanceof Shape.Line l && l.to().x() > -174.5)));
+        SbuClientGameTest.frameShot(context, "sbu-room-way");
+        world.getServer().runCommand("fill -188 150 -186 -183 152 -186 air");
+        context.waitTicks(60);
+        check.accept("a hole in the wall makes it shorter " + dashes(), dashes() > 1 && dashes() < 8);
+        world.getServer().runCommand("fill -199 150 -186 -174 153 -186 air");
+        context.runOnClient(c -> {
+            mod.kernel().settings().set(RoomMarks.ROUTE, false);
+            mod.kernel().settings().set(RoomMarks.SAVED, BOOK);
+        });
+        context.waitTicks(10);
+    }
+
+    /** Lines that blocks in front hide. */
+    private long dashes() {
+        return context.computeOnClient(c -> mod.services().worldShapes().shapes().stream()
+                .filter(s -> s instanceof Shape.Line l && !l.throughWalls()).count());
     }
 
     private long outlines() {

@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 import static io.github.maltenn.skyblockultimate.features.dungeons.KuudraCues.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.hud.*;
@@ -36,6 +37,7 @@ public final class KuudraRecords implements Feature {
     public static final ValueKey<Long> OFFER = ValueKey.of("kuudra.records_chest", Long.class);
     private static final ValueKey<KuudraRecordCard> CARD = ValueKey.of("kuudra.records_card", KuudraRecordCard.class);
 
+    private static final int NEWEST = 10;
     private final ZoneId zone = ZoneId.systemDefault();
     private final Map<Integer, KuudraRecordBook> books = new HashMap<>();
     private FeatureContext context;
@@ -78,6 +80,17 @@ public final class KuudraRecords implements Feature {
                 .activity(CARD).happening(v -> v.get(CARD).isPresent()).content(KuudraRecords::content)
                 .preview(CARD, KuudraRecordCard.preview()).build()));
 
+        context.own(context.service(ModCommands.class).add(context.featureId(), "kuudra", new ModCommands.Command() {
+            @Override
+            public String run(String input) {
+                return history(input);
+            }
+
+            @Override
+            public List<String> suggest(String typed) {
+                return books.entrySet().stream().filter(b -> !b.getValue().empty()).map(b -> b.getKey().toString()).toList();
+            }
+        }));
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), START, m -> start()));
         context.own(chat.on(context.featureId(), DOWN, m -> down()));
@@ -129,6 +142,14 @@ public final class KuudraRecords implements Feature {
     static Element content(ValueReader values) {
         return values.get(CARD).map(c -> c.render(values.get(HudWidget.EXPANDED).orElse(false)))
                 .orElse(Element.EMPTY);
+    }
+
+    /** One tier in one line: totals first, then the newest runs with what their paid chest was worth after its cost. */
+    private String history(String input) {
+        if (!input.isEmpty() && !input.matches("[tT]?[1-5]")) throw new IllegalArgumentException("Type a tier: /sbu kuudra 5");
+        int tier = input.isEmpty() ? selected : input.charAt(input.length() - 1) - '0';
+        if (tier == 0 || book(tier).empty()) return tier == 0 ? "No Kuudra runs yet." : "No T" + tier + " runs yet.";
+        return KuudraRecordCard.line(tier, book(tier).stats(clock.millis(), zone), book(tier).newest(NEWEST));
     }
 
     private boolean isle() {
