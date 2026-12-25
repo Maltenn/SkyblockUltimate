@@ -453,9 +453,6 @@ diana.lobby_players	Players in the lobby
 diana.lobby_strangers	Players not in your party
 diana.lootshare_contested	Others fight the mob too
 diana.lootshare_damage	Your damage to the mob
-diana.lootshare_party	Party members with loot share
-diana.lootshare_party_missing	Party members without loot share yet
-diana.lootshare_party_size	Players in your party for the loot share
 diana.lootshare_progress	Damage for the loot in %
 diana.lootshare_secured	You did enough damage for the loot
 diana.magic_find_average	Average Magic Find of the drops
@@ -3178,7 +3175,6 @@ zealots.since_eye	Zealots since the last eye
 !diana.griffin_ok	You have the right Griffin out again
 !diana.guess_cleared	The burrow guess is removed
 !diana.lobby_filling	Your Diana lobby fills with others
-!diana.lootshare_everyone	The whole party has the Diana loot share
 !diana.lootshare_result	A Diana lootshare ends
 !diana.lootshare_secured	You did enough damage for the Diana loot
 !diana.low_health	A Diana mob has low health

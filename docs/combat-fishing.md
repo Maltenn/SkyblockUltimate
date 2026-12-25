@@ -5930,14 +5930,6 @@ damage and contention are known. Damage is capped at maximum health. A new id
 of the same kind within three seconds and eight blocks can inherit a missing
 body's total unless killed. A confirmed own spawn loses its estimate.
 
-**The party.** `lootshare_party` (on) adds a row such as **Missing Alex, 2 of 3** once a member has said in party chat that their share
-is safe. It reads the lines of SBO (`[SBO] Lootshared …!`, or any text that ends in `[SBO-LS]`) and Skysoft (`Loot share secured!`). Who
-called the mob's place out counts as safe, and so do you on your own mob or once your estimate is enough. Before the first such line the row stays
-away, since nobody may be using a mod that sends one. SBO lists everyone as missing then. Names are of players in your server; others only
-count. When all are safe one small line says so. Reports from up to 30 s before the mob came into view count,
-and they end with the mob. `lootshare_share` (on) offers `Loot share secured!` on the [Share key](everyday.md#share-key-everydayshare)
-when your estimate is enough and you are in a party. SBO reads only its own tag, so SBO users see it as plain text.
-
 **Range on the ground.** `lootshare_ring` (off) draws the 30 block share range around the nearest rare mob.
 
 With fishing loot share enabled, a LOOT SHARE message and a qualifying kill
@@ -5953,7 +5945,7 @@ saves tags and chat but omits attacks.
 The nearest displayed open encounter supplies `diana.rare_kind` (`minos_inquisitor`,
 `sphinx`, `manticore`, `king_minos` or `other_rare`), `diana.rare_owner` (`own`,
 `maybe` or `other`), `diana.rare_health` when known and `diana.rare_distance` in
-rounded blocks. `diana.lootshare_party`, `diana.lootshare_party_size` and `diana.lootshare_party_missing` follow the party row, and
+rounded blocks.
 `diana.lootshare_everyone` (kind, size) fires once when all are safe. Session totals are `diana.rare_own_session` and `diana.rare_kills_session`. They survive
 warps and start over with another profile or when the feature is turned off.
 

@@ -29,7 +29,6 @@ public final class HoppityEggs implements Feature {
     public static final Setting<Long> WARN_MINUTES = Setting.wholeNumber(PREFIX + "warn_minutes", 3, 1, 15).main();
     public static final Setting<Boolean> WARN_SOUND = Setting.toggle(PREFIX + "warn_sound", false);
     public static final Setting<Boolean> MARKERS = Setting.toggle(PREFIX + "markers", true);
-    public static final Setting<Boolean> MENU = Setting.toggle(PREFIX + "menu", true);
     public static final Setting<Boolean> THROUGH_WALLS = Setting.toggle(PREFIX + "through_walls", false);
     public static final Setting<Long> MARKER_RANGE = Setting.wholeNumber(PREFIX + "marker_range", 48, 16, 128);
     public static final Setting<Boolean> SHARED = Setting.toggle(PREFIX + "shared", true);
@@ -76,7 +75,6 @@ public final class HoppityEggs implements Feature {
     /** What {@link #spots} was read from, or null once a find changed it. */
     private String readLearned, readMarks;
     private EggMarkers markers;
-    private EggMenu menu;
     private EggGuide guide;
     private String island;
     private List<EggSpots.Spot> here;
@@ -107,7 +105,6 @@ public final class HoppityEggs implements Feature {
         position = context.service(PlayerPosition.class);
         new EggExtras(context, this::hunting);
         markers = new EggMarkers(context.own(context.service(WorldShapes.class).add(List.of())));
-        menu = new EggMenu(context, this::left);
         ready = context.own(values.publish(READY));
         next = context.own(values.publish(NEXT));
         meal = context.own(values.publish(MEAL));
@@ -138,7 +135,7 @@ public final class HoppityEggs implements Feature {
             if (invalidImport || !text.equals(spots.export())) readSpots();
         }));
         for (var key : List.of(CARD, WARN, WARN_MINUTES, SHARED, MARKERS, THROUGH_WALLS,
-                MARKER_RANGE, ISLANDS, SPOTS_PER_ISLAND, MENU))
+                MARKER_RANGE, ISLANDS, SPOTS_PER_ISLAND))
             context.own(settings.onChange(key, ignored -> updateIsland()));
         context.on(MobsUpdated.class, update -> {
             if (!update.self().isBlank()) self = update.self();
@@ -195,17 +192,7 @@ public final class HoppityEggs implements Feature {
         here = eggIsland ? spots.here(island) : List.of();
         foundHere = here.stream().filter(spots::found).count();
         markers.invalidate();
-        menu.refresh();
         refresh();
-    }
-
-    /** Eggs on an island this profile has not found yet, during the hunt. Every island has the same number of them. */
-    private long left(String at) {
-        EggClock clock = EggClock.at(time.instant());
-        if (clock == null || disabled(clock) || !settings.get(MENU)
-                || Arrays.stream(settings.get(ISLANDS).split(",")).noneMatch(s -> s.strip().equals(at))) return 0;
-        long done = spots.here(at).stream().filter(spots::found).count();
-        return Math.max(0, settings.get(SPOTS_PER_ISLAND) - done);
     }
 
     private void save() { tracker.setLabel("meals", book.encode()); }

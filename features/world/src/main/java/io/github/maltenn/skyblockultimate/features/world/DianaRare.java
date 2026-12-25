@@ -3,7 +3,6 @@ package io.github.maltenn.skyblockultimate.features.world;
 import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
-import io.github.maltenn.skyblockultimate.api.command.ShareOffers;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
@@ -14,10 +13,6 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
-import io.github.maltenn.skyblockultimate.api.skyblock.Party;
-import io.github.maltenn.skyblockultimate.api.skyblock.PartyChanged;
-import io.github.maltenn.skyblockultimate.api.skyblock.PartyInfo;
-import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -95,21 +90,6 @@ public final class DianaRare implements Feature {
     static final ValueKey<Boolean> CONTESTED = ValueKey.of("diana.lootshare_contested", Boolean.class);
     static final Id REACHED = Id.of("diana.lootshare_secured");
     static final Id RESULT = Id.of("diana.lootshare_result");
-    public static final Setting<Boolean> LOOTSHARE_PARTY = Setting.toggle(PREFIX + "lootshare_party", true);
-    public static final Setting<Boolean> LOOTSHARE_SHARE = Setting.toggle(PREFIX + "lootshare_share", true).more();
-    static final ValueKey<Long> PARTY_SAFE = ValueKey.of("diana.lootshare_party", Long.class);
-    static final ValueKey<Long> PARTY_SIZE = ValueKey.of("diana.lootshare_party_size", Long.class);
-    static final ValueKey<String> PARTY_MISSING = ValueKey.of("diana.lootshare_party_missing", String.class);
-    static final Id EVERYONE = Id.of("diana.lootshare_everyone");
-    private final LootParty party = new LootParty();
-    private PartyInfo roster;
-    private Party partyNames;
-    private ShareOffers.Handle offers;
-    private Subscription partyChat;
-    /** The mob for which everyone was safe, so that it is said once. */
-    private int complete = -1;
-    private ValuePublisher<Long> partySafe, partySize;
-    private ValuePublisher<String> partyMissing;
     private DianaHunter hunter;
     private final DamageShareBook shares = new DamageShareBook();
     private record Kill(String kind, Estimate estimate, long at) {}
@@ -169,16 +149,6 @@ public final class DianaRare implements Feature {
         progress = context.own(values.publish(PROGRESS));
         secured = context.own(values.publish(SECURED));
         contested = context.own(values.publish(CONTESTED));
-        partySafe = context.own(values.publish(PARTY_SAFE));
-        partySize = context.own(values.publish(PARTY_SIZE));
-        partyMissing = context.own(values.publish(PARTY_MISSING));
-        partyNames = context.service(Party.class);
-        roster = context.service(SkyblockState.class).party().orElse(null);
-        context.on(PartyChanged.class, event -> {
-            roster = event.party();
-            if (demand != null) refresh();
-        });
-        offers = context.own(context.service(ShareOffers.class).open(context.featureId(), sent -> { }));
         context.own(this::stop);
         book.count(COUNTS.open(context));
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
@@ -213,7 +183,7 @@ public final class DianaRare implements Feature {
         context.own(settings.onChange(LOOTSHARE_RING, ignored -> refresh()));
         context.own(values.observe(RITUAL, ignored -> refresh()));
         for (var setting : List.of(ALERT_OWN, TITLE, SOUND, ALERT_OTHER, SOUND_OTHER, ALERT_END,
-                OUTLINE, LABELS, OTHERS, RANGE, HUD, LOOTSHARE, LOOTSHARE_PERCENT, LOOTSHARE_PARTY, COLOR_OWN, COLOR_MAYBE, COLOR_OTHER))
+                OUTLINE, LABELS, OTHERS, RANGE, HUD, LOOTSHARE, LOOTSHARE_PERCENT, COLOR_OWN, COLOR_MAYBE, COLOR_OTHER))
             context.own(settings.onChange(setting, ignored -> refresh()));
         extras = RareKind.extras(settings.get(EXTRA_NAMES));
         context.own(settings.onChange(EXTRA_NAMES, ignored -> {
@@ -237,10 +207,6 @@ public final class DianaRare implements Feature {
         stopDamage();
         demand.close();
         chat.close();
-        partyChat.close();
-        party.clear();
-        complete = -1;
-        offers.clear();
         if (timer != null) timer.close();
         demand = chat = timer = null;
         long now = clock.millis();
@@ -307,8 +273,6 @@ public final class DianaRare implements Feature {
                 case ENDED -> {
                     if (e.outcome() == Outcome.KILLED) killed(e, now);
                     shares.remove(e.id());
-                    party.over(e.kind());
-                    offers.clear();
                     fields.put("outcome", e.outcome().name().toLowerCase(Locale.ROOT));
                     fields.put("seconds", (now - e.firstSeen()) / 1000);
                     triggers.fire(ENDED, fields);
@@ -330,9 +294,6 @@ public final class DianaRare implements Feature {
         for (Encounter e : shares.read(book.encounters(), mobs.nearby(), mobs.nameTags(), now,
                 settings.get(LOOTSHARE_PERCENT))) {
             Estimate total = estimate(e);
-            if (settings.get(LOOTSHARE_SHARE) && roster != null && !roster.others().isEmpty())
-                offers.set(new ShareOffers.Offer(e.kind().value + "#" + e.id(), "Loot share",
-                        ShareOffers.Channel.PARTY, "Loot share secured!", 20_000, true));
             if (settings.get(LOOTSHARE_ALERT)) alerts.line("Loot share ~secured", 2);
             triggers.fire(REACHED, Map.of("kind", e.kind().value, "damage", total.damage(), "percent", total.percent()));
         }
@@ -383,11 +344,6 @@ public final class DianaRare implements Feature {
             demand = mobs.need();
             chat = context.service(ChatPatterns.class).on(context.featureId(), RarePatterns.DUG,
                     match -> RareKind.match(match.group("name"), extras).ifPresent(this::dug));
-            partyChat = context.service(ChatPatterns.class).on(context.featureId(), ChatCoordPatterns.CHANNEL, match -> {
-                if (!match.group("channel").equals("Party")) return;
-                party.line(match.group("sender"), match.group("message").strip(), clock.millis());
-                if (book.busy()) refresh();
-            });
         }
         if (!settings.get(LOOTSHARE)) {
             if (attacks != null) stopDamage();
@@ -448,26 +404,12 @@ public final class DianaRare implements Feature {
         set(PROGRESS, progress, total == null ? null : total.progress());
         set(SECURED, secured, total == null || total.progress() == null ? null : total.secured());
         set(CONTESTED, contested, total == null ? null : total.contested());
-        var status = e == null || !settings.get(LOOTSHARE_PARTY) ? null : party.status(roster, partyNames, e.kind(),
-                e.firstSeen(), e.owner() == Owner.OWN, total != null && total.progress() != null && total.secured());
-        set(PARTY_SAFE, partySafe, status == null ? null : (long) status.safe());
-        set(PARTY_SIZE, partySize, status == null ? null : (long) status.size());
-        set(PARTY_MISSING, partyMissing, status == null ? null : names(status.missing()));
-        if (status != null && status.everyone() && complete != e.id()) {
-            complete = e.id();
-            alerts.line("Everyone has loot share", 2);
-            triggers.fire(EVERYONE, Map.of("kind", e.kind().value, "size", status.size()));
-        }
         set(KIND, kind, e == null ? null : e.kind().value);
         set(OWNER, owner, e == null ? null : e.owner().name().toLowerCase(Locale.ROOT));
         set(HEALTH, health, e == null || e.health().isEmpty() ? null : e.health().getAsLong());
         set(DISTANCE, distance, e == null ? null : Math.round(e.lastPosition().distanceTo(player)));
         set(OWN, own, demand == null ? null : book.ownSpawns());
         set(KILLS, kills, demand == null ? null : book.kills());
-    }
-
-    private static String names(List<String> missing) {
-        return missing.isEmpty() ? "" : missing.size() == 1 ? missing.getFirst() : missing.getFirst() + " +" + (missing.size() - 1);
     }
 
     private void draw(List<Mark> next) {
@@ -553,7 +495,7 @@ public final class DianaRare implements Feature {
         widget = next == null ? null : context.service(Hud.class).add(HudWidget.builder("world.diana_rare")
                 .name("Rare mob").happening(reader -> true).content(this::card)
                 .preview(PREVIEW, true).preview(HEALTH, 12_400_000L).preview(DISTANCE, 8L)
-                .preview(PROGRESS, 64L).preview(PARTY_SAFE, 3L).preview(PARTY_SIZE, 4L).preview(PARTY_MISSING, "Alex").preview(OWN, 2L).preview(KILLS, 1L).build());
+                .preview(PROGRESS, 64L).preview(OWN, 2L).preview(KILLS, 1L).build());
     }
 
     private Element card(ValueReader reader) {
@@ -581,12 +523,6 @@ public final class DianaRare implements Feature {
             reader.get(PROGRESS).filter(p -> p > 0).ifPresent(p -> rows.add(p == 100
                     ? Ui.row("Loot share", "~Secured", Tone.SUCCESS)
                     : Ui.row("Loot share", "~" + p + "%", tone)));
-            reader.get(PARTY_SAFE).ifPresent(safe -> {
-                long size = reader.get(PARTY_SIZE).orElse(safe);
-                String missing = reader.get(PARTY_MISSING).orElse("");
-                rows.add(Ui.row(missing.isEmpty() ? "Party" : "Missing " + missing, safe + " of " + size,
-                        safe == size ? Tone.SUCCESS : tone));
-            });
             reader.get(HEALTH).ifPresent(h -> rows.add(Ui.row("Health", hp(h, s.max), tone)));
             rows.add(Ui.row("Distance", reader.get(DISTANCE).orElseThrow() + " m", tone));
         }
