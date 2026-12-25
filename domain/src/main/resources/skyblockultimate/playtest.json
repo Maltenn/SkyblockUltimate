@@ -1244,6 +1244,7 @@
             "Cooldown card matches the timer",
             "Quiver card counts arrows",
             "Check freeze timer and axe Strength gain",
+            "A teammate's freeze circle hits when its ring says",
             "Rings match the flames and where Gyro lands",
             "Note the action bar text of each cast (Mana, CASTING)",
             "Axe buff opens with the bar text, not before"
@@ -3102,7 +3103,8 @@
             "RNG card = RNG Meter %",
             "Slayer card shows kills left on a Combat XP quest",
             "Check XP, tier cost and reward hints",
-            "Check answer, failed call and reception text"
+            "Check answer, failed call and reception text",
+            "After a failed quest, Call Maddox in chat calls once"
           ],
           "features": [
             "slayer-quest",
@@ -3372,7 +3374,7 @@
           ],
           "judge": [
             "Card shows only once you place or hit",
-            "Place and damage match the chat summary",
+            "Live place matches the tab, then the chat summary",
             "Loot matches what you picked up",
             "Eye cost uses the eyes you placed",
             "One summary line with a breakdown",
@@ -3778,7 +3780,7 @@
           ],
           "judge": [
             "No shuriken shows at the boss, not in the ground",
-            "It turns into a star right after the hit",
+            "The cross turns into a tick right after the hit",
             "Nothing shows without shurikens in the bag",
             "No mark shows through a wall",
             "Note the name line before and after the hit"
@@ -7974,7 +7976,7 @@
           "todo": [
             "Talk to Pablo, Avorius and pig Sirih, no item held",
             "Call Pablo and Sirih with the Abiphone",
-            "Take the item from your sacks, hand it in",
+            "Click Fetch in chat, then hand the item in",
             "Talk to each again right after"
           ],
           "judge": [

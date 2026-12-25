@@ -74,10 +74,11 @@ the same fields plus `level` (`danger` for missing poison, `warning` for either 
 ### Kuudra supplies (#373, `combat.kuudra_supplies`)
 
 In Kuudra's Hollow, follow the cyan beam to the nearest supply. Orange beams mark the
-others. Once you pick one up, the beams switch to the nearest open drop-off. Green labels
-show other open spots. Filled spots disappear. On your first run, get within 48 blocks of
-each spot so the mod can learn its tag. Later runs remember the spots until you quit the
-game and treat them as open until a tag or the final delivery says otherwise.
+others. Once you pick one up, the beams switch to the nearest open drop-off, or to the pile that
+[crate priority](#kuudra-crate-priority-combatkuudra_priority) names as long as it is open. Green labels
+show other open spots. Filled spots disappear. All six spots are known from the first run (map facts
+from Odin). A tag read within 48 blocks replaces the known place and says whether it is filled. Every run
+treats the spots as open until a tag or the final delivery says otherwise.
 
 The **Supplies** card shows the party count, phase, distance to the target and whether
 you're carrying. During build the markers disappear. The **Fuel** card counts visible
@@ -92,7 +93,9 @@ A dash means there's no known target. All guidance is display only.
   `FFFFAA00`, `FF55FFFF` and `FF55FF55`.
 - Pickup is an estimate if chat is silent. A pile disappearing within four blocks of
   you counts, even if a teammate took it. Your delivery, a phase change or 60 seconds
-  clears the estimate. Markers sit at the Giant's feet and may be offset from the chest.
+  clears the estimate. The crate is marked in the Giant's raised hand, not above its feet: 4.15 blocks from
+  them, 117 degrees from the way it faces, at y 75. That comes from the game's model and lies between
+  Skyblocker's and Odin's numbers. Check in a recording that the beam goes through the crate.
 
 Rules can read `combat.kuudra_phase` (`arrival`, `supplies`, `build`, `fuel`, `boss`, `done`),
 `combat.kuudra_supplies_done`, `combat.kuudra_supplies_total`, `combat.kuudra_piles`,
@@ -390,7 +393,12 @@ absolute angles for the nearest pile. A local throw attempt replaces the rows wi
 and predicted miss for that throw. Switching items hides the guide while the prediction remains
 until one second after landing. Nothing turns the camera, throws or sends anything.
 
-Walk near piles once so their visible tags can be learned within the 48-block scan. The guide
+**The pile of your place.** Stand within four blocks of a known throwing place and the guide aims at its pile, which
+the marker names: Shop, Triangle, X, X Cannon, Equals or Slash. Square has no pile of its own and takes the one from
+[crate priority](#kuudra-crate-priority-combatkuudra_priority), as does the place of the crate you were sent to. A full pile
+or any other place falls back to the pile you look at. All six piles are known from the first run.
+
+Visible tags of piles are learned within the 48-block scan and replace the known places. The guide
 remembers up to 12 places per profile and separates known tiers. It prefers open piles and
 falls back to all when every pile looks filled. Each run reopens them. Three runs within
 40 blocks without confirmation retire a stale spot. Safe markers work without holding a pearl
@@ -401,7 +409,8 @@ The target and aim take priority in the 16-shape budget.
 [Skyblocker](https://github.com/SkyblockerMod/Skyblocker) (`crimson/kuudra/safe_spot_waypoints.json` and
 `pearl_waypoints.json`, commit 4cf5ff1a, LGPL-3.0-or-later). Its ten pearl entries in the air are left out: they are
 fixed aim marks, and the guide works out the aim from where you stand. Your own spots come first. A place within two
-blocks of one already marked is not marked again.
+blocks of one already marked is not marked again. The mark says which pile it is for (**Throw · Shop?**), from
+Odin's `PearlWaypoints.kt` (BSD-3-Clause).
 
 #### Values and rules
 
@@ -419,7 +428,7 @@ Enabled by default, rated SAFE. Under `combat.kuudra_spots.` use the following c
   `supplies_only` start on. Turn off the last one
   to keep markers and guidance after supplies. Set `color_target`, `color_aim` and `color_safe`
   as AARRGGBB.
-- `target` defaults to `look` or choose `nearest`. `min_distance` skips close piles (8 blocks,
+- `target` defaults to `place`, as above. `look` always takes the pile you look at, `nearest` the nearest. `min_distance` skips close piles (8 blocks,
   range 0–40). `arc` defaults to `high`. Choose `low` for a flatter throw or `both` for a dim
   second low marker. `pitch_offset` adds −5 to 5 degrees to the guide (default 0).
 - `tolerance_degrees` defaults to 1 (0.2–5). `aligned_sound` can ping on entering that range
@@ -445,7 +454,7 @@ eight throwing places at the same heights, seven of them one block further north
 
 #### Not in this run
 
-Pile names and party missing-pile
+Party missing-pile
 calls belong to `kuudra-crate-priority`. A throw-before-pickup hint needs recorded pickup timing.
 There is no flight path, guidance outside Kuudra, party sharing or remote motion tuning.
 
@@ -571,7 +580,8 @@ purchases and API additions are outside this feature.
 Open Free and Paid in the Hollow to compare the rewards after key cost. The panel
 uses the actual stacks, including upgraded gear, and shows the most valuable drops
 first. At Vesuvius, open a run to compare both icons from lore. Green marks the
-best complete net, including ties. A loss gets a skip hint. A question mark and
+best complete net, including ties. In the list of runs those with nothing left to open are dimmed (`dim_finished`, on).
+A loss gets a skip hint. A question mark and
 the missing names flag incomplete prices. The Crimson Isle has no profit HUD.
 
 The key uses the faction offer saved by Kuudra keys, plus the buy cost of material
@@ -640,7 +650,7 @@ piece, plus the pet and shard levels. Leave without confirming.
 
 #### Not done yet
 
-Hiding claimed runs, favourites, reroll and Kismet costs, a history screen
+Favourites, reroll and Kismet costs, a history screen
 and party profit remain open. Kuudra history still needs the chest value trigger.
 
 ### Area boss timers (#287, `combat.area_bosses`)
@@ -743,7 +753,10 @@ on arrival starts as late with no eye charge. The live minimum uses 10 base weig
 once you deal at least one damage, plus 100 per eye. The first ten seconds after dragon
 death accept the leaderboard and your summary. The [wiki snapshot](game/combat-slayers.md)
 gives 300/250/200 for places 1–3 and a bonus of 100 times your share of first damage,
-rounded. Missing information leaves a lower bound. Qualified items can roll at that
+rounded. During the fight the tab list's damages give your place: the number of players above
+your own sidebar damage, plus one. The card then shows `~#2` beside the damage and the weight the fight
+would give if it ended now. Below the listed players it says `~#4+` and counts the base for no place.
+Without the Dragon tab widget the weight stays a lower bound. Qualified items can roll at that
 weight. The hover compares expected leftover fragments and pearls with measured counts.
 
 Pickups in the Dragon's Nest include Crystal Fragments and Remnants from spawn onward.
@@ -763,7 +776,7 @@ Session profit per hour uses fight seconds only, starting at 20 seconds.
 
 | Values and triggers under `dragon.` | Contents |
 | --- | --- |
-| Live | `fight_damage`, `fight_weight_min`, `fight_eye_cost`, `card`, `profit_recent` |
+| Live | `fight_damage`, `fight_weight_min`, `fight_place` and `fight_weight` (with the tab list), `fight_eye_cost`, `card`, `profit_recent` |
 | Last booked | `last_place`, `last_weight`, `last_damage`, `last_loot`, `last_eye_cost`, `last_profit`, `last_kind` |
 | Book | `profit_session`, `profit_total`, `profit_per_fight`, `profit_per_hour`, `profit_fights`, `profit_eyes` (count), `best_weight`, `best_place` |
 | `result` | kind, place, damage, top_damage, weight, eyes, late |
@@ -774,12 +787,13 @@ Session profit per hour uses fight seconds only, starting at 20 seconds.
 fight. Item IDs are filtered before pricing. Sack hovers are read only in the loot window.
 No entity scan or per-frame price lookup.
 
-**Not verified yet.** Record the order after DRAGON DOWN!, no-damage and NEW RECORD
+**Not verified yet.** Record the damage list in the tab during a fight (`tab.combat.dragon_damage`, from SkyHanni) and
+whether it updates as fast as the sidebar. Record the order after DRAGON DOWN!, no-damage and NEW RECORD
 lines, the first three base weights against SkyHanni's 200/175/150, sack names such as
 Old Dragon Fragment, pearl and fragment routing, one Remnant per net eye, crystal
 pickups and the essence amount or chat line.
 
-**Not done yet.** Live place needs the player's own name. Ground items, M7 dragons,
+**Not done yet.** Ground items, M7 dragons,
 altar sacrifices, party messages and a reset command are outside this tracker.
 
 ### End Stone Protector (#562, `combat.end_protector`)
@@ -1234,6 +1248,8 @@ with actual kills. Check the `/pc !vq` edit, second Enter and party echo becomin
 Pablo can ask for a flower by Abiphone anywhere in SkyBlock. On the Crimson Isle,
 pig Sirih asks for Sulphur and Avorius for a Cup of Blood. SkyHanni's three helpers
 offer a clickable sack fetch when the item is absent from inventory. They track no phases.
+When your sacks hold the item, our chat line ends in **[Fetch 1]**: one click takes one out. The
+[Help key](everyday.md#help-key) does the same from anywhere for ten minutes.
 Our display remembers one request per NPC per profile. Without a known profile it lasts
 only for the session. The card shows the newest request first and the others in details.
 
@@ -1284,7 +1300,7 @@ repeat intervals are wiki-only and the meaning of a day is unclear. Neither is s
 
 #### Not in this run
 
-No sack fetch, click, command, waypoint, menu or tooltip changes, reputation totals,
+No waypoint, menu or tooltip changes, reputation totals,
 daily quests, other faction one-shots, reward timers or API changes.
 
 ### Matriarch (`combat.matriarch`)
@@ -1519,6 +1535,9 @@ The places are path nodes of SkyHanni-REPO's Crimson Isle graph (MIT) at foot he
 That file's x and z are one more than the graph's; its y is a node's eye height for some places and one lower for others, so the
 height comes from the node. For the Magma Boss and the fish the place is the nearest path to the listed spot, up to 11 blocks beside it. Ways from both boards to each place are tested,
 but none was walked live. Built by `tools/combat/build_places.py`.
+
+**Fetch quests** count your inventory and sacks. Once both hold enough and the tab still says open, chat offers the missing
+number (**[Fetch 8]**) and the [Help key](everyday.md#help-key) does the same. It follows what you carry and ends with the hand-in.
 
 All seven switches under `combat.crimson_quests.` default on. `lead` is the way above and `others` the names beside it. Use `hud` for the card,
 `hide_claimed` to omit collected quests, `daily_rows` for remaining reputation
@@ -2054,8 +2073,13 @@ then the frozen count and shortest time left, or **Missed** for two seconds. The
 stays where you cast. Mob labels follow each target. In the Hub, `world.diana_info`
 keeps its own labels and these labels start hidden.
 
+**Other players' circles** (`others`, on by default) come from the sounds at their middle: a thinner ring with **Freeze 3.2s**,
+then the time left above each mob it froze. They never open the card, alert or fire a trigger. One charging sound in the
+middle of its fall proves nothing, so a circle first shows at the first or second sound. Walls hide ring and labels.
+
 The action-bar mana spend confirms a click when its ability contains the word “freeze”
-in any case. A covered action bar leaves **~Charging** and the estimate still runs.
+in any case, and so does the first charging sound at your feet. The sounds that follow set the time to the
+impact, so lag moves the countdown too. A covered action bar without sound leaves **~Charging** and the estimate still runs.
 With no click event, the mana line can start a circle while you hold the staff.
 The shared `cooldowns.state` deadline takes priority and blocks early clicks. A tilde
 on the cooldown marks the local fallback. On F3/M3 the Professor's Guardians weakness
@@ -2069,6 +2093,7 @@ All keys below use `combat.fire_freeze.` and take effect immediately.
 | Setting | Default | Effect |
 | --- | --- | --- |
 | `show` | `auto` | Active timers and misses. `always` adds Ready while holding the staff. `off` hides the card only. |
+| `others` | on | Circles of other players |
 | `ring`, `labels`, `hub_labels` | on, on, off | Charging ring, individual timers and permission to label in the Hub |
 | `delay_seconds`, `freeze_seconds` | 5, 10 | Time to impact (1–10) and frozen duration (1–30) |
 | `radius`, `height` | 5, 5 | Horizontal radius (2–10 blocks) and tolerance above or below the centre (1–10) |
@@ -2089,7 +2114,9 @@ seconds_left) and `professor_now` (seconds of delay). Muting alerts keeps trigge
 
 #### Not verified yet
 
-Use `/sbu record` while casting into a crowd. Check the mana-line ability name, ring
+The two sounds are SkyHanni's reading (`FireFreezeFeatures.kt`): `entity.elder_guardian.ambient` at volume 0.2 whose pitch
+falls from 2 to 0 with `2 × pitch + 1` seconds left, and `block.anvil.land` at volume 0.6 and pitch 0.492 at the impact. Stand
+next to a teammate's cast and compare. Use `/sbu record` while casting into a crowd. Check the mana-line ability name, ring
 alignment, horizontal radius, vertical reach, label height on tall mobs, and the
 5 s delay, 10 s freeze and 10 s cooldown. Check immunity for Manticore, dungeon bosses
 and Guardians. We restart a second freeze from its impact. Check whether it extends
@@ -2098,8 +2125,7 @@ The 5/10/10 timings and 6.0 s Professor delay remain adjustable estimates.
 
 #### Not in this run
 
-Other players' circles need recorded sound IDs and `Sounds.watch`. Hiding or replacing
-Hypixel's particles needs a platform hook. Frozen mobs get labels only, without boxes
+Hiding or replacing Hypixel's particles needs a platform hook. Frozen mobs get labels only, without boxes
 or glow. Item tooltips and slot cooldown text belong to `features/items`.
 
 ### Etherwarp (`combat.etherwarp`)
@@ -2165,6 +2191,7 @@ All keys use `combat.ability_areas.` and apply immediately.
 | --- | --- | --- |
 | `veil`, `gyro` | on, on | Switch each preview independently |
 | `pool`, `pool_any_pet` | on, off | Show Wisp pools. The second switch allows another pet or no pet |
+| `pool_line` | off | While **Heal** shows, a line from the crosshair to that pool |
 | `pool_range`, `pool_low` | 24, 60 | Centre distance in blocks (8–48) and health percentage for **Heal** (0–100, zero disables it) |
 | `pool_color`, `pool_low_color` | FF55FFFF, FF55FF7F | Normal and highlighted ring colours, RGB or ARGB hex. Invalid colours fall back to defaults |
 | `veil_radius`, `veil_seconds`, `confirm_ms` | 3.5, 5.5, 1500 | Radius (1–10 blocks), duration (1–15 s) and confirmation window (0–5000 ms) |
@@ -2752,8 +2779,9 @@ or unanswered attempt starts a 20-second estimate. The card shows the countdown,
 in the Hub tavern basement. A dead zone lasts until the island changes. In the Rift look
 for Maddox in Stillgore Château.
 
-Use `/sbu key` to bind `call maddox` yourself. This SAFE feature only shows local guidance.
-It never sends chat or commands, including on click, or calls automatically. It sees the
+The reminder comes with **[Call Maddox]** in chat. One click sends `/call slayer` (Skyblocker `CallMaddox.java`), and the
+[Help key](everyday.md#help-key) does the same. It waits for the phone's cooldown, is not offered without a phone, in a dead zone
+or in the Rift, and goes when a quest starts, on a warp or after two minutes. Nothing calls by itself. We see the
 Abiphone item only, without checking contacts. Wrong-quest and grinding-without-a-quest
 warnings belong to [`slayer-wrong`](#wrong-quest-warnings-570-combatslayer_wrong). Bestiary and other rewards, a waypoint to Maddox and
 Slayer XP tracking (`combat.slayer_level`) are outside this feature.
@@ -3766,8 +3794,9 @@ twilight markers, and crosshair targeting, which needs look direction. See
 ### Shuriken marks
 
 Carry an Extremely Real Shuriken (`FAKE_SHURIKEN`) to see **No shuriken** at a listed
-mob’s feet after one second. The delay gives the server time to load the mark. A trailing
-✯ or U+E01A after health or hits turns the label into a green ✯, even among other icons.
+mob’s feet after one second, with the item's picture above a red ✖. The delay gives the server time to load the mark. A trailing
+✯ or U+E01A after health or hits turns the mark into a green ✔, even among other icons.
+Without the picture (`icon` off, or the item list not loaded yet) it reads **No shuriken** and ✯.
 Only that mob’s own line counts. The original line stays visible. There is no sound or card.
 
 Holding a shuriken also shows stars on unlisted mobs. Reminders skip other players’ slayer
@@ -3777,6 +3806,7 @@ forgets it. A warp clears all marks. Dungeons stay quiet.
 
 | Setting under `combat.shuriken.` | Default and effect |
 | --- | --- |
+| `icon` | On. The shuriken's picture with a tick or cross instead of words. |
 | `enabled`, `missing`, `tagged` | All on. Switch the feature, reminders or stars independently. |
 | `names` | 23 comma-separated names including Minos Champion, slayer bosses and rare sea creatures. Match the full name ignoring case, allowing one extra word in front and stripping corruption lettering. Diana mob info already covers Minos Inquisitor, Sphinx, Manticore and King Minos. Add them here to opt in. |
 | `range` | 24 blocks (4–48). Up to 12 labels, nearest first, hidden by walls. |
