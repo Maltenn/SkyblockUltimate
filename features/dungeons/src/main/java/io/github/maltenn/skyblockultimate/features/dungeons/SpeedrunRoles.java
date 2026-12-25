@@ -96,12 +96,16 @@ public final class SpeedrunRoles implements Feature, ModCommands.Command {
         context.own(chat.on(context.featureId(), RelicSpots.PICKED, m -> relicsTaken.add(m.group("colour"))));
         context.own(chat.on(context.featureId(), CrystalPatterns.PICKED, m ->
                 crystal.picked(m.group("player"), m.group("player").equalsIgnoreCase(self), clock.millis())));
-        context.own(chat.on(context.featureId(), CrystalPatterns.ACTIVE, m ->
-                placed(crystal.active(Integer.parseInt(m.group("done")), Integer.parseInt(m.group("total")), clock.millis()))));
+        context.on(TitleShown.class, shown -> {
+            var m = CrystalPatterns.ACTIVE.compiled().matcher(shown.text().strip());
+            if (m.matches()) placed(crystal.active(Integer.parseInt(m.group("done")), Integer.parseInt(m.group("total")), clock.millis()));
+        });
         context.own(chat.on(context.featureId(), CrystalPatterns.STUNNED, _ -> crystal.stunned(clock.millis())));
         context.own(chat.on(context.featureId(), SplitCues.ENTRY, _ -> crystal.reset()));
-        context.on(InventorySnapshot.class, next -> placed(crystal.hotbar(next.slots().values().stream()
-                .anyMatch(item -> item.name().equalsIgnoreCase("Energy Crystal")), clock.millis())));
+        context.on(InventorySnapshot.class, next -> {
+            if (crystal.carrying()) placed(crystal.hotbar(next.slots().values().stream()
+                    .anyMatch(item -> CrystalPatterns.ITEM.compiled().matcher(item.name().strip()).matches()), clock.millis()));
+        });
         context.own(chat.on(context.featureId(), DragonPatterns.ADMITTED, _ -> relicDone = true));
         context.own(chat.on(context.featureId(), SplitCues.OPEN, _ -> {
             if (opened) return;
