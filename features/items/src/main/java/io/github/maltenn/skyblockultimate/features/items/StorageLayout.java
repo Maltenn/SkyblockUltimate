@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.item.MenuButtons;
 import io.github.maltenn.skyblockultimate.api.item.MenuButtons.MenuButton;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import java.util.Comparator;
 import java.util.Locale;
@@ -81,6 +82,18 @@ final class StorageLayout {
         @Override public int compareTo(PageId other) {
             return Comparator.comparing(PageId::kind).thenComparingInt(PageId::number).compare(this, other);
         }
+    }
+
+    /** What a page of {@code StorageStock} is called: "Backpack 3", "Personal Vault". */
+    static String place(String storage, int number) {
+        for (Kind kind : Kind.values()) if (kind.id.equals(storage)) return new PageId(kind, number).label();
+        return storage;
+    }
+
+    /** Somebody else's vault, looked at through their profile. */
+    static boolean visited(Menu menu) {
+        return menu.items().stream().anyMatch(item -> item.skyblockId().isEmpty()
+                && item.lore().stream().anyMatch(line -> StoragePatterns.VISITED.compiled().matcher(line.strip()).matches()));
     }
 
     /** The page a menu title names. */
