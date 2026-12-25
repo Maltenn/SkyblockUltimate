@@ -1898,7 +1898,7 @@ in the domain pattern catalogue, which currently has no registration hook for fe
 | --- | --- | --- |
 | `chat.world.fairy_soul_new` | observed | Skyblocker FairySouls.java and SkyHanni misc.fairy-souls.new · `SOUL! You found a Fairy Soul!` |
 | `chat.world.fairy_soul_already` | observed | Skyblocker FairySouls.java and SkyHanni misc.fairy-souls.duplicate · `You have already found that Fairy Soul!` |
-| `menu.world.fairy_souls_island` | observed | SkyHanni FastFairySoulsPathfinder.kt misc.fairy-souls.lore · `Fairy Souls: 11/11`, `Fairy Souls: 3/12`, `Fairy Souls: 0/81` |
+| `menu.world.fairy_souls_island` | VERIFIED | live 2026-12 recordings, SkyHanni FastFairySoulsPathfinder.kt misc.fairy-souls.lore · `Fairy Souls: 11/11`, `Fairy Souls: 3/12`, `Fairy Souls: 0/81` |
 
 Use the verified `menu.fairy_souls` type and only the first lore line. Skip and count
 unknown island names. The verified `tab.fairy_souls` supplies overall finds.
@@ -2107,7 +2107,7 @@ The Craft Room uses visible bodies and existing mob data only. The room box and 
 | `menu.rift.kloon_hacking` | OBSERVED | SkyHanni KloonHacking.kt onInventoryFullyOpened | `Hacking`, `Hacking (As seen on CSI)` |
 | `menu.rift.kloon_color_picker` | OBSERVED | SkyHanni KloonHacking.kt onInventoryFullyOpened | `Hacked Terminal Color Picker` |
 | `chat.rift.kloon_color_set` | OBSERVED | SkyHanni KloonHacking.kt rift.area.westvillage.kloon.color and KloonTerminal.kt names | `You've set the color of this terminal to RED!` |
-| `lore.rift.kloon_color` | UNVERIFIED | no reference example, KloonHacking.kt checks for a colour in lore | Guesses `Click to select RED!`, `Red` |
+| `lore.rift.kloon_color` | OBSERVED | SkyHanni KloonHacking.kt looks for the colour word in the lore, whole line unknown | `Click to select RED!`, `Red` |
 
 ## Island Beacon (#408)
 
@@ -2352,8 +2352,8 @@ they identify real members, leaving one outsider. All examples await a room reco
 | `chat.diana.own_death` | observed | SBO BurrowDetector.kt, SkyHanni GriffinBurrowHelper.kt — ☠ You were killed by Minos Hunter. |
 | `chat.diana.markers_dug` | observed | SkyHanni GriffinBurrowHelper.kt — `You dug out a Griffin Burrow! (1/4)` or `You finished the Griffin Burrow chain!` with optional `index` and `length`. |
 | `chat.diana.coins_dug` | observed | SkyHanni DianaProfitTracker.kt `diana.chat.coins.colorless` — `Wow! You dug out 1,000 coins!` |
-| `chat.diana.dye_found` | unverified | SBO Tracker.kt, no example strings. Check the player against the local name. |
-| `chat.diana.myth_fish` | unverified | SBO Tracker.kt, no example strings. Record the full prefix and punctuation. |
+| `chat.diana.dye_found` | observed | SBO Tracker.kt and ArchfiendHelmet.kt, Skyblocker DyeSpecialEffects.java (the same line for other dyes, with `#7` behind it). Check the player against the local name. |
+| `chat.diana.myth_fish` | observed | SBO Tracker.kt: any line with `You just dug out` and `Myth the Fish`. Record the full prefix and punctuation. |
 | `item.diana.spade` | unverified | no reference — Name fallback for unknown spade IDs. |
 
 The particle mapping is unverified. We watch `minecraft:enchant` for clusters,
@@ -2782,9 +2782,9 @@ The counter first reads the custom-data attribute `collected_coins` (SkyHanni
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `world.warp.menu_title` | observed | Skyblocker FastTravelMenu.java — Fast Travel or an island sub-menu such as `Hub Warps` or `Dwarven Mines Warps`, group `island` |
-| `world.warp.menu_command` | unverified | no reference — Lore containing `/warp castle`, group `id` |
-| `world.warp.menu_locked` | unverified | no reference — Lock or scroll source such as `Warp not unlocked!` or `Scroll crafted from recipe!` |
+| `world.warp.menu_title` | VERIFIED | live 2026-12 recordings, Skyblocker FastTravelMenu.java — Fast Travel or an island sub-menu such as `Hub Warps` or `Dwarven Mines Warps`, group `island` |
+| `world.warp.menu_command` | VERIFIED | live 2026-12 recordings — Lore containing `/warp castle`, group `id` |
+| `world.warp.menu_locked` | VERIFIED | live 2026-12 recordings — `Warp not unlocked!`, `Scroll bought in Dark Auction!`, `Scroll bought from NPC!`; crafted, drops and found lines have no reference |
 | `world.warp.locked` | observed | SkyHanni BurrowWarpHelper.kt — Refusal such as `You haven't unlocked this fast travel destination!` |
 
 ## Teleport pads (#664)
@@ -4124,15 +4124,15 @@ The domain catalogue has no feature registration hook for remote corrections.
 
 | Key | Confidence | Source and examples |
 | --- | --- | --- |
-| `menu.diana.flat_title` | OBSERVED | SBO StatsMenuReader.kt and live 3140, `(1/2) Magic Find ➜ Flat Bonuses`, `Tracking ➜ Flat Bonuses` |
-| `menu.diana.flat_value` | OBSERVED | SBO StatsMenuReader.VALUE and ADDS_UP, `Value: +0.5` |
-| `menu.diana.flat_part` | OBSERVED | SBO StatsMenuReader.SOURCE and live 3132, ` +19 Combat Skill` |
-| `menu.diana.perk` | OBSERVED | SBO EventTasksReader.LINE and live 8647, `✖ Storied Stinger (3/5)` |
-| `menu.diana.storage` | OBSERVED | SkyHanni StorageApi.kt and ChestValue.kt, `Ender Chest (1/9)`, `Jumbo Backpack (Slot #2)`, `Personal Vault` |
+| `menu.diana.flat_title` | VERIFIED | SBO StatsMenuReader.kt and live 3140, `(1/2) Magic Find ➜ Flat Bonuses`, `Tracking ➜ Flat Bonuses` |
+| `menu.diana.flat_value` | VERIFIED | SBO StatsMenuReader.VALUE and ADDS_UP, `Value: +0.5` |
+| `menu.diana.flat_part` | VERIFIED | SBO StatsMenuReader.SOURCE and live 3132, ` +19 Combat Skill` |
+| `menu.diana.perk` | VERIFIED | SBO EventTasksReader.LINE and live 8647, `✖ Storied Stinger (3/5)` |
+| `menu.diana.storage` | VERIFIED | SkyHanni StorageApi.kt and ChestValue.kt, `Ender Chest (1/9)`, `Jumbo Backpack (Slot #2)`, `Personal Vault` |
 | `lore.diana.burrow_tracking` | OBSERVED | Skysoft item_list/items.json, `Grants +15 Tracking on Griffin Burrows.` |
-| `lore.diana.mythological_find` | OBSERVED | Skysoft item_list/items.json and live Griffin and fish, `Grants +9.2 Magic Find on  Mythological mobs.` |
-| `lore.diana.bestiary_tiers` | OBSERVED | Skysoft item_list/items.json and live blade 2026-12-17, ` Mythological Bestiary Tiers: 129` |
-| `lore.diana.chain_length` | OBSERVED | Skysoft item_list/items.json and live Deific, `Maximum Burrow Chain Length: 8` |
+| `lore.diana.mythological_find` | VERIFIED | Skysoft item_list/items.json and live Griffin and fish, `Grants +9.2 Magic Find on  Mythological mobs.` |
+| `lore.diana.bestiary_tiers` | VERIFIED | Skysoft item_list/items.json and live blade 2026-12-17, ` Mythological Bestiary Tiers: 129` |
+| `lore.diana.chain_length` | VERIFIED | Skysoft item_list/items.json and live Deific, `Maximum Burrow Chain Length: 8` |
 | `menu.network_relay` | observed | SkyHanni TiaRelayHelper.kt, title containing Network Relay |
 | `lore.tia.hear` | observed | SkyHanni TiaRelayHelper.kt, Hear! |
 | `lore.tia.done` | observed | SkyHanni TiaRelayHelper.kt, Done! |
@@ -4146,7 +4146,7 @@ The domain catalogue has no feature registration hook for remote corrections.
 | `chat.tia.relay_7` | observed | SkyHanni Relay.kt, shack roof |
 | `chat.tia.relay_8` | observed | SkyHanni Relay.kt, dungeon hub statue |
 | `chat.tia.relay_9` | observed | SkyHanni Relay.kt, Auction House |
-| `lore.diana.tiered` | OBSERVED | Skysoft item_list/items.json and live Mythos, `Tiered Bonus: Unearthed (0/8)` |
+| `lore.diana.tiered` | VERIFIED | Skysoft item_list/items.json and live Mythos, `Tiered Bonus: Unearthed (0/8)` |
 
 ## Private island chest observations
 

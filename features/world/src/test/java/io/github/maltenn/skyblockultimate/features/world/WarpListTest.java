@@ -12,7 +12,7 @@ class WarpListTest {
     @Test
     void namesAreUniqueAndResolveOnTheirOwnIsland() {
         var list = WarpList.BUNDLED;
-        assertEquals(44, list.all().size());
+        assertEquals(48, list.all().size());
         var names = new HashSet<String>();
         for (var row : list.all()) {
             assertTrue(names.add(row.id()));
@@ -23,6 +23,10 @@ class WarpListTest {
                 assertEquals(row, list.resolve(alias).orElseThrow());
             }
         }
+        // The live Fast Travel menu writes these.
+        Map.of("golem", "gold_mine", "moonglade", "galatea", "torrhus", "torrhus_canyon", "lotus", "lotus_atoll",
+                "nether", "crimson_isle").forEach((id, island) ->
+                assertEquals(island, list.resolve(id).orElseThrow().island()));
         assertEquals(list.on("dwarven_mines"), list.on("mining_3"));
         assertTrue(list.resolve("Castle").orElseThrow().epic());
         assertFalse(list.resolve("cn").orElseThrow().epic());

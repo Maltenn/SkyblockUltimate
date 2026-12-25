@@ -4412,12 +4412,12 @@ especially with several Volts or unrelated lightning nearby.
 
 - `world.rift_crux.` has `hud`, `estimate` and `alert` on, `sound` off and `hud_rows` at 4 (1–8).
 - `world.rift_volt.` has `names` set to `Volt`, `radius` to 8 blocks (3–20) and
-  `charge_seconds` to 10 (2–30). Both numbers are unverified starting guesses.
-  `textures` starts empty. Use `charging=<hash>, hostile=<hash>, friendly=<hash>`
+  `charge_seconds` to 12 (2–30, SkyHanni VoltHighlighter.kt, which draws a 7 block radius).
+  `textures` starts with the three skins in SkyHanni-REPO Skulls.json. Use `charging=<hash>, hostile=<hash>, friendly=<hash>`
   and repeat a state for additional hashes. `strike_sounds` defaults to
   `minecraft:entity.lightning_bolt.thunder, minecraft:entity.lightning_bolt.impact`.
   `learn`, `guess`, `title`, `sound`, `ring`, `outline`, `countdown` and `hud` start on.
-  Until a charging texture is known, `guess` gives only a nearby mood-change line.
+  When no charging texture is set or learned, `guess` gives only a nearby mood-change line.
 
 ### Values and triggers
 
@@ -4657,8 +4657,8 @@ Turning off `outline` hides all marks including the timer and keeps the values a
 to 4 blocks (2–8) and `facing_degrees` to 15° (5–45).
 
 Use comma-separated hex skin hashes in `larva_textures` and `odonata_textures`. A hash in
-both lists matches neither. The Larva default comes from Skysoft mobs.json `LARVA_MONSTER`.
-Odonata starts empty. With the tool held, learning needs three distinct stands with the same
+both lists matches neither. Both defaults come from SkyHanni-REPO Skulls.json (`RIFT_LARVA`, `MOB_ODONATA`).
+With the tool held, learning needs three distinct stands with the same
 unknown skin on each of three reads at least five seconds apart. For Odonatas one stand must
 move at least 0.3 blocks. A known Larva in range suppresses Larva learning. Paste a learned
 hash into its setting to keep it beyond this session or a profile change.
