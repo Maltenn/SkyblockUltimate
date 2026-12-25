@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.api.text;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import java.util.List;
 import java.util.function.Consumer;
 
 /**
@@ -18,4 +19,16 @@ public interface ChatPatterns {
      * @param owner the feature that registers, for error attribution
      */
     Subscription on(Id owner, TextPattern pattern, Consumer<? super TextMatch> handler);
+
+    /**
+     * The same as {@link #on} for each of {@code patterns}; {@link TextMatch#pattern()} says which one matched.
+     * Keep the list in a constant: features that hand in the same list share one registration of it, so a hundred
+     * patterns cost each of them as much as one when an island change starts them again.
+     *
+     * @param patterns an unmodifiable list without two patterns of the same key
+     */
+    default Subscription onAny(Id owner, List<TextPattern> patterns, Consumer<? super TextMatch> handler) {
+        List<Subscription> all = patterns.stream().map(pattern -> on(owner, pattern, handler)).toList();
+        return () -> all.forEach(Subscription::close);
+    }
 }

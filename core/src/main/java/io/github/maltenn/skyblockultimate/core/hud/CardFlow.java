@@ -49,7 +49,7 @@ public final class CardFlow {
      * scaled in place may still make room.
      */
     public static boolean untouched(Placement placement, Placement byDefault) {
-        return placement.withScale(1).equals(byDefault.withScale(1));
+        return placement.equals(byDefault) || placement.withScale(1).equals(byDefault.withScale(1));
     }
 
     /**
@@ -210,28 +210,45 @@ public final class CardFlow {
     }
 
     private static Rect nearestFree(Rect start, List<Rect> taken, Rect screen, float gap) {
-        List<Float> xs = new ArrayList<>(List.of(start.x(), screen.x(), screen.right() - start.width()));
-        List<Float> ys = new ArrayList<>(List.of(start.y(), screen.y(), screen.bottom() - start.height()));
-        for (Rect r : taken) {
-            xs.add(r.x() - gap - start.width());
-            xs.add(r.right() + gap);
-            ys.add(r.y() - gap - start.height());
-            ys.add(r.bottom() + gap);
+        float w = start.width();
+        float h = start.height();
+        float[] xs = new float[3 + 2 * taken.size()];
+        float[] ys = new float[xs.length];
+        xs[0] = start.x();
+        xs[1] = screen.x();
+        xs[2] = screen.right() - w;
+        ys[0] = start.y();
+        ys[1] = screen.y();
+        ys[2] = screen.bottom() - h;
+        for (int i = 0; i < taken.size(); i++) {
+            Rect r = taken.get(i);
+            xs[3 + 2 * i] = r.x() - gap - w;
+            xs[4 + 2 * i] = r.right() + gap;
+            ys[3 + 2 * i] = r.y() - gap - h;
+            ys[4 + 2 * i] = r.bottom() + gap;
         }
-        Rect best = null;
+        boolean found = false;
+        float bestX = 0;
+        float bestY = 0;
         double least = Double.MAX_VALUE;
         for (float x : xs) {
+            if (x < screen.x() || x + w > screen.right()) {
+                continue;
+            }
             for (float y : ys) {
-                Rect at = start.withPosition(x, y);
+                if (y < screen.y() || y + h > screen.bottom()) {
+                    continue;
+                }
                 double away = Math.hypot(x - start.x(), y - start.y());
-                if (away < least && x >= screen.x() && y >= screen.y() && at.right() <= screen.right()
-                        && at.bottom() <= screen.bottom() && firstHit(at, taken) == null) {
-                    best = at;
+                if (away < least && firstHit(x, y, w, h, taken) == null) {
+                    found = true;
+                    bestX = x;
+                    bestY = y;
                     least = away;
                 }
             }
         }
-        return best;
+        return found ? start.withPosition(bestX, bestY) : null;
     }
 
     /** Puts one card of a stack under its parent's new place and under the stack's earlier cards. */
@@ -301,8 +318,11 @@ public final class CardFlow {
 
     /** The first taken rectangle any card of the stack meets when its box sits at {@code at}. */
     private static Rect hit(Rect at, Rect box, List<Rect> own, List<Rect> taken) {
-        for (Rect r : own) {
-            Rect h = firstHit(r.translate(at.x() - box.x(), at.y() - box.y()), taken);
+        float dx = at.x() - box.x();
+        float dy = at.y() - box.y();
+        for (int i = 0; i < own.size(); i++) {
+            Rect r = own.get(i);
+            Rect h = firstHit(r.x() + dx, r.y() + dy, r.width(), r.height(), taken);
             if (h != null) {
                 return h;
             }
@@ -311,8 +331,14 @@ public final class CardFlow {
     }
 
     private static Rect firstHit(Rect r, List<Rect> others) {
-        for (Rect o : others) {
-            if (r.intersects(o)) {
+        return firstHit(r.x(), r.y(), r.width(), r.height(), others);
+    }
+
+    /** As {@link Rect#intersects}, for a place that is only tried: a full screen tries thousands. */
+    private static Rect firstHit(float x, float y, float w, float h, List<Rect> others) {
+        for (int i = 0; i < others.size(); i++) {
+            Rect o = others.get(i);
+            if (x < o.right() && o.x() < x + w && y < o.bottom() && o.y() < y + h) {
                 return o;
             }
         }

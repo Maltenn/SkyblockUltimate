@@ -191,6 +191,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             crowdOnly(context, mod);
             return;
         }
+        if (Boolean.getBoolean("sbu.gametest.marks")) {
+            marksOnly(context, mod);
+            return;
+        }
         if (Boolean.getBoolean("sbu.gametest.setup")) {
             setupOnly(context, mod);
             return;
@@ -568,7 +572,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
      * from before Hypixel's resource pack drew it, because the test has no such pack;
      * {@link #scoreboardScenes} also feeds the glyph the server sends now.
      */
-    private static final List<String> SIDEBAR = List.of("§712/15/26 §8m22DG", "  ", " Late Winter 14th",
+    static final List<String> SIDEBAR = List.of("§712/15/26 §8m22DG", "  ", " Late Winter 14th",
             " §710:40pm §e☀", " §7⏣ §bVillage", "   ", "§fPurse: §68,412,906", "§fBits: §b14,250", "    ",
             "§fObjective", "§eTalk to the Elder", "     ", "§ewww.hypixel.net");
     private static final List<String> SIDEBAR_SLAYER = List.of("§712/14/26 §8m13DV", "  ", " Winter 18th",
@@ -805,10 +809,30 @@ public final class SbuClientGameTest implements FabricClientGameTest {
 
     /** {@code -PsbuTerrain}: only ground that stays in view after the server drops it (docs/performance.md). */
     private void terrainOnly(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        if ("cost".equals(System.getProperty("sbu.gametest.terrain.part"))) {
+            terrainCost(context, mod);
+            return;
+        }
         FarTerrainGameTest.wakeBobby(context);
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60);
             new FarTerrainGameTest(context, world, mod, this::check, report::add).run();
+        }
+        write();
+        if (!failures.isEmpty()) {
+            throw new AssertionError("Skyblock Ultimate game test failed: " + failures);
+        }
+    }
+
+    /** {@code -PsbuTerrain=cost}: what far terrain costs, on ordinary terrain. */
+    private void terrainCost(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        var worlds = context.worldBuilder().adjustSettings(settings -> {
+            settings.setWorldType(settings.getNormalPresetList().getFirst());
+            settings.setSeed("1374");
+        });
+        try (TestSingleplayerContext world = worlds.create()) {
+            context.waitTicks(60);
+            new FarTerrainCostTest(context, world, mod, this::check, report::add).run();
         }
         write();
         if (!failures.isEmpty()) {
@@ -821,6 +845,18 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60);
             new CrowdGameTest(context, world, mod, this::check, report::add).run();
+        }
+        write();
+        if (!failures.isEmpty()) {
+            throw new AssertionError("Skyblock Ultimate game test failed: " + failures);
+        }
+    }
+
+    /** {@code -PsbuMarks}: only what our marks and an ordinary world cost (docs/own-cost.md). */
+    private void marksOnly(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            context.waitTicks(60);
+            new MarksGameTest(context, world, mod, this::check, report::add).run();
         }
         write();
         if (!failures.isEmpty()) {

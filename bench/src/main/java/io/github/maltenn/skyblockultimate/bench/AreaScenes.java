@@ -78,7 +78,7 @@ final class AreaScenes {
     }
 
     void play() {
-        nameObservers();
+        nameObservers(game);
         shardMenus();
         treesAndBestiary();
         dungeonMenus();
@@ -90,12 +90,18 @@ final class AreaScenes {
         souls();
     }
 
-    /** From the next warp on, a feature that watches a value is charged for what it does with it. */
-    private void nameObservers() {
-        ((ValueRegistry) game.session().values()).guardWith(new CallbackGuard() {
+    /** From the next warp on, a feature that watches a value or a trigger is charged for what it does with it. */
+    static void nameObservers(ReplayHarness game) {
+        CallbackGuard features = game.kernel().features();
+        ((ValueRegistry) game.session().values()).guardWith(named(features));
+        game.services().triggers().guardWith(named(CallbackGuard.NONE));
+    }
+
+    private static CallbackGuard named(CallbackGuard inner) {
+        return new CallbackGuard() {
             @Override
             public <T> Consumer<? super T> guard(String during, Consumer<? super T> callback) {
-                Consumer<? super T> guarded = game.kernel().features().guard(during, callback);
+                Consumer<? super T> guarded = inner.guard(during, callback);
                 Id owner = owner(callback.getClass());
                 return value -> {
                     Id before = CostMeter.enter(owner);
@@ -106,7 +112,7 @@ final class AreaScenes {
                     }
                 };
             }
-        });
+        };
     }
 
     private static Map<String, Id> features() {

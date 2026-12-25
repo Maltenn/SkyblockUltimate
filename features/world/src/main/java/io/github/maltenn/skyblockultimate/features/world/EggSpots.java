@@ -138,8 +138,7 @@ final class EggSpots {
     }
 
     boolean found(Spot s) {
-        if (visited.contains(s.key())) return true;
-        // Another profile may have refined the approximate position.
+        // By distance and not by key: another profile may have refined the approximate position.
         if (visitedPlaces == null) visitedPlaces = places(visited);
         for (Vec3 place : visitedPlaces.getOrDefault(s.island, List.of()))
             if (s.point().distanceTo(place) <= 3) return true;

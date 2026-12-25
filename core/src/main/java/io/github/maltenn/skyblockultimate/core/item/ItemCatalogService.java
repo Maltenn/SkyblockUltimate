@@ -35,6 +35,10 @@ public final class ItemCatalogService {
     public static final Duration RETRY_AFTER_FAILURE = Duration.ofHours(1);
     /** The list is a few megabytes; refuse anything far larger. */
     public static final int MAX_BYTES = 32 * 1024 * 1024;
+    /** A list that lost most of its items is taken for damaged until ours went this long without a good answer. */
+    static final Duration GOOD_FOR = Duration.ofDays(3);
+    /** Below this many items nothing can be said about a shrinking list. */
+    private static final int ENOUGH_TO_COMPARE = 200;
     static final String CACHE = "skyblock_items.json";
     static final String ETAG = "skyblock_items.etag";
 
@@ -48,6 +52,10 @@ public final class ItemCatalogService {
     private volatile int revision;
     private volatile Instant nextRefresh = Instant.MAX;
     private volatile String lastResult = "not loaded yet";
+    /** When Hypixel last gave us the list in use. This and the next are touched only by the background jobs. */
+    private Instant confirmed = Instant.EPOCH;
+    /** The list in use is the one the saved ETag stands for, not the backup from before it. */
+    private boolean tagged = true;
 
     public ItemCatalogService(DataFetcher fetcher, Path cacheDir, Executor background, Clock clock, Duration interval) {
         this.fetcher = Objects.requireNonNull(fetcher);
@@ -64,7 +72,14 @@ public final class ItemCatalogService {
 
     /** Call regularly (every client tick is fine): starts a download when one is due. */
     public void tick() {
-        if (!clock.instant().isBefore(nextRefresh)) {
+        Instant due = nextRefresh;
+        if (due.equals(Instant.MAX)) {
+            return; // a job is running
+        }
+        Instant now = clock.instant();
+        Duration longest = interval.compareTo(RETRY_AFTER_FAILURE) > 0 ? interval : RETRY_AFTER_FAILURE;
+        // Further off than any wait of ours: the PC's clock was set back meanwhile.
+        if (!now.isBefore(due) || due.isAfter(now.plus(longest))) {
             run(this::refresh);
         }
     }
@@ -94,6 +109,10 @@ public final class ItemCatalogService {
                 try {
                     task.run();
                 } finally {
+                    if (nextRefresh.equals(Instant.MAX)) {
+                        // An error such as a full memory skipped the job's own ending; try again later.
+                        nextRefresh = clock.instant().plus(RETRY_AFTER_FAILURE);
+                    }
                     inFlight.set(false);
                 }
             });
@@ -105,18 +124,27 @@ public final class ItemCatalogService {
     void loadCache() {
         Path file = cacheDir.resolve(CACHE);
         try {
+            boolean[] backup = {!Files.exists(file)};
             var parsed = new AtomicReference<ItemCatalog>();
-            if (AtomicFiles.read(file, content -> parses(content, parsed)).isPresent()) {
+            boolean cached = AtomicFiles.read(file, content -> {
+                boolean good = parses(content, parsed);
+                backup[0] |= !good;
+                return good;
+            }).isPresent();
+            tagged = !backup[0];
+            if (cached) {
                 install(parsed.get());
-                Instant written = Files.getLastModifiedTime(file).toInstant();
+                Instant written = Files.getLastModifiedTime(backup[0] ? AtomicFiles.backupOf(file) : file).toInstant();
                 Instant now = clock.instant();
-                Instant due = written.isAfter(now) ? now : written.plus(interval); // a clock set back: age unknown
+                boolean known = !written.isAfter(now); // a clock set back: age unknown
+                confirmed = known ? written : Instant.EPOCH;
+                Instant due = known ? written.plus(interval) : now;
                 lastResult = "cached copy from " + written;
                 nextRefresh = due.isAfter(now) ? due : now;
                 return;
             }
             lastResult = "no cached copy";
-        } catch (IOException e) {
+        } catch (IOException | RuntimeException e) {
             lastResult = "cache unreadable: " + e.getMessage();
         }
         nextRefresh = clock.instant();
@@ -125,9 +153,13 @@ public final class ItemCatalogService {
     void refresh() {
         Instant now = clock.instant();
         try {
-            Optional<String> etag = catalog.size() > 0 ? readEtag() : Optional.empty();
+            Optional<String> etag = catalog.size() > 0 && tagged ? readEtag() : Optional.empty();
             DataFetcher.Response response = fetcher.fetch(ITEMS, etag, MAX_BYTES);
             if (response.status() == 304) {
+                if (etag.isEmpty()) {
+                    throw new IOException("HTTP 304 without asking for it");
+                }
+                confirmed = now;
                 touchCache();
                 lastResult = "up to date at " + now;
             } else {
@@ -135,11 +167,19 @@ public final class ItemCatalogService {
                 if (fresh.size() == 0) {
                     throw new DataFormatException("item list is empty");
                 }
+                int before = catalog.size();
+                if (before >= ENOUGH_TO_COMPARE && fresh.size() < before / 2 && !confirmed.isAfter(now)
+                        && now.isBefore(confirmed.plus(GOOD_FOR))) {
+                    throw new DataFormatException("the list has only " + fresh.size() + " items, ours " + before);
+                }
                 install(fresh);
+                confirmed = now;
+                tagged = false; // until its own ETag is saved
                 lastResult = "downloaded " + fresh.size() + " item(s) at " + now;
                 try {
                     AtomicFiles.write(cacheDir.resolve(CACHE), response.body());
                     writeEtag(response.etag());
+                    tagged = true;
                 } catch (IOException e) {
                     lastResult += ", not cached: " + e.getMessage(); // the list still counts without a copy on disk
                 }
@@ -160,7 +200,7 @@ public final class ItemCatalogService {
         try {
             parsed.set(ItemCatalog.parse(content));
             return parsed.get().size() > 0;
-        } catch (DataFormatException e) {
+        } catch (DataFormatException | RuntimeException e) {
             return false;
         }
     }

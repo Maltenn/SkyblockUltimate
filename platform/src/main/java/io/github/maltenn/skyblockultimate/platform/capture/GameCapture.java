@@ -11,7 +11,10 @@ import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem.PetIdentity;
 import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -66,6 +69,14 @@ public final class GameCapture {
     private int openMenuId = -1;
     private long ticks;
     private Comparator<PlayerInfo> tabOrder;
+    /**
+     * What the last read made of each tab entry and menu item. One entry or slot changes at a time, and the game puts a
+     * new object there when it does. The regular double check starts from nothing, in case a mod changed one in place.
+     */
+    private Map<Component, GameText> tabTexts = new IdentityHashMap<>();
+    private final Map<Integer, SlotRead> slotReads = new HashMap<>();
+
+    private record SlotRead(ItemLore lore, CustomData data, List<GameText> lines, String id, PetIdentity pet) {}
 
     public GameCapture(FactQueue queue) {
         this.queue = Objects.requireNonNull(queue);
@@ -116,6 +127,8 @@ public final class GameCapture {
         lastTabList = null;
         lastMenuContents = null;
         openMenuId = -1;
+        tabTexts.clear();
+        slotReads.clear();
     }
 
     /** Called once per client tick, before the queue is drained. */
@@ -135,7 +148,9 @@ public final class GameCapture {
                 queue.offer(board);
             }
         }
-        if (CaptureHooks.tabListChanged || CaptureHooks.TAB_LIST.pollDue(ticks)) {
+        boolean checkTab = CaptureHooks.TAB_LIST.pollDue(ticks);
+        if (CaptureHooks.tabListChanged || checkTab) {
+            if (checkTab) tabTexts.clear();
             CaptureHooks.tabListChanged = false;
             Facts.TabList tab = readTabList(connection);
             if (!tab.equals(lastTabList)) {
@@ -143,7 +158,9 @@ public final class GameCapture {
                 queue.offer(tab);
             }
         }
-        if (CaptureHooks.menuChanged || CaptureHooks.MENU.pollDue(ticks)) {
+        boolean checkMenu = CaptureHooks.MENU.pollDue(ticks);
+        if (CaptureHooks.menuChanged || checkMenu) {
+            if (checkMenu) slotReads.clear();
             CaptureHooks.menuChanged = false;
             if (client.gui.screen() instanceof AbstractContainerScreen<?> container
                     && !(container instanceof ClientOnlyScreen)
@@ -169,11 +186,14 @@ public final class GameCapture {
     }
 
     private Facts.TabList readTabList(ClientPacketListener connection) {
+        var before = tabTexts;
+        var now = new IdentityHashMap<Component, GameText>();
         List<GameText> entries = connection.getListedOnlinePlayers().stream()
                 .sorted(tabOrder())
                 .limit(MAX_TAB_ENTRIES)
-                .map(GameCapture::tabName)
+                .map(info -> tabName(info, before, now))
                 .toList();
+        tabTexts = now;
         return new Facts.TabList(GameTexts.of(CaptureHooks.tabHeader), GameTexts.of(CaptureHooks.tabFooter), entries);
     }
 
@@ -192,10 +212,13 @@ public final class GameCapture {
         return tabOrder;
     }
 
-    private static GameText tabName(PlayerInfo info) {
+    private static GameText tabName(PlayerInfo info, Map<Component, GameText> before, Map<Component, GameText> now) {
         Component display = info.getTabListDisplayName();
         if (display != null) {
-            return GameTexts.of(display);
+            GameText known = before.get(display);
+            if (known == null) known = GameTexts.of(display);
+            now.put(display, known);
+            return known;
         }
         return GameTexts.of(PlayerTeam.formatNameForTeam(info.getTeam(), Component.literal(info.getProfile().name())));
     }
@@ -208,6 +231,7 @@ public final class GameCapture {
         openMenuId = id;
         CaptureHooks.fullContainer = -1;
         lastMenuContents = null;
+        slotReads.clear();
         int containerSlots = (int) screen.getMenu().slots.stream()
                 .filter(slot -> !isPlayerInventory(client, slot))
                 .count();
@@ -239,6 +263,7 @@ public final class GameCapture {
         }
         openMenuId = -1;
         lastMenuContents = null;
+        slotReads.clear();
         queue.offer(new Facts.MenuClosed(id));
     }
 
@@ -246,7 +271,7 @@ public final class GameCapture {
         return MenuTypes.isStorage(GameTexts.of(title).plain());
     }
 
-    private static Facts.MenuContents readMenu(Minecraft client, AbstractContainerScreen<?> screen) {
+    private Facts.MenuContents readMenu(Minecraft client, AbstractContainerScreen<?> screen) {
         List<SlotItem> items = new ArrayList<>();
         for (Slot slot : screen.getMenu().slots) {
             ItemStack stack = slot.getItem();
@@ -254,19 +279,19 @@ public final class GameCapture {
                 continue;
             }
             CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-            var tag = data == null ? null : data.copyTag();
-            String id = tag == null ? null : tag.getString("id").orElse(null);
-            PetIdentity pet = tag == null ? null : tag.getString("petInfo")
-                    .flatMap(json -> ItemReader.pet(json, ""))
-                    .map(p -> new PetIdentity(p.uuid().orElse(null), p.tier(), p.active().orElse(null)))
-                    .orElse(null);
+            ItemLore lore = stack.get(DataComponents.LORE);
+            SlotRead read = slotReads.get(slot.index);
+            if (read == null || read.lore() != lore || read.data() != data) {
+                read = read(lore, data);
+                slotReads.put(slot.index, read);
+            }
             items.add(new SlotItem(
                     slot.index,
                     BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(),
-                    id,
+                    read.id(),
                     stack.getCount(),
                     GameTexts.of(stack.getHoverName()),
-                    lore(stack), stack.hasFoil(), pet));
+                    read.lines(), stack.hasFoil(), read.pet()));
         }
         return new Facts.MenuContents(screen.getMenu().containerId, items);
     }
@@ -275,11 +300,14 @@ public final class GameCapture {
         return client.player != null && slot.container == client.player.getInventory();
     }
 
-    private static List<GameText> lore(ItemStack stack) {
-        ItemLore lore = stack.get(DataComponents.LORE);
-        if (lore == null) {
-            return List.of();
-        }
-        return lore.lines().stream().map(GameTexts::of).toList();
+    private static SlotRead read(ItemLore lore, CustomData data) {
+        var tag = data == null ? null : data.copyTag();
+        String id = tag == null ? null : tag.getString("id").orElse(null);
+        PetIdentity pet = tag == null ? null : tag.getString("petInfo")
+                .flatMap(json -> ItemReader.pet(json, ""))
+                .map(p -> new PetIdentity(p.uuid().orElse(null), p.tier(), p.active().orElse(null)))
+                .orElse(null);
+        return new SlotRead(lore, data, lore == null ? List.of() : List.copyOf(lore.lines().stream().map(GameTexts::of).toList()),
+                id, pet);
     }
 }
