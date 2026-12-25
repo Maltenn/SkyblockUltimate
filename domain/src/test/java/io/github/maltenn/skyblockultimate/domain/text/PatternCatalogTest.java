@@ -45,10 +45,9 @@ class PatternCatalogTest {
         return catalog.entries().stream().map(entry -> DynamicTest.dynamicTest(entry.declared().key().value(), () -> {
             var pattern = entry.declared();
             switch (entry.confidence()) {
-                case UNVERIFIED -> assertEquals(pattern.key().value().equals("sidebar.guest_title")
-                        ? "SkyHanni HypixelLocationApi.kt onScoreboardTitle (suffix only)"
-                        : "no reference", entry.source());
-                case OBSERVED -> assertTrue(entry.source().matches("(SkyHanni|Skyblocker|SBO|Odin|Skysoft|Feesh|feesh|Coleweight) .+[.](kt|java|js).*"), entry.source());
+                case UNVERIFIED -> assertEquals("no reference", entry.source());
+                // "live recording": seen in a recording of our own that is not one of the scrubbed test recordings.
+                case OBSERVED -> assertTrue(entry.source().matches("live recording 20[0-9-]{8}([_,].+)?|(SkyHanni|Skyblocker|SBO|Odin|Skysoft|Feesh|feesh|Coleweight) .+[.](kt|java|js).*"), entry.source());
                 case VERIFIED -> assertTrue(entry.source().contains("live recording"));
             }
             var cases = new ArrayList<>(pattern.examples());

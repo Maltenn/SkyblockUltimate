@@ -285,6 +285,29 @@ class ArachneTest {
     }
 
     @Test
+    void crystalSpeechKeepsTheCountdown() {
+        // Order and times from a live recording (2026-12-17).
+        chat(CRYSTAL);
+        chat("[BOSS] Arachne: So it is time.");
+        assertEquals("summoning", values.get(STATE).orElseThrow());
+        now += 6000;
+        chat("[BOSS] Arachne: I have been waiting.");
+        chat("[BOSS] Arachne: A line nobody has recorded.");
+        assertEquals("summoning", values.get(STATE).orElseThrow());
+        assertEquals(0, events.getOrDefault("arachne.started", List.of()).size());
+        now += 15000;
+        chat(START);
+        assertEquals("alive", values.get(STATE).orElseThrow());
+        now += 45000;
+        chat(DOWN);
+        assertEquals(45L, values.get(LAST_SECONDS).orElseThrow());
+        now += 31000;
+        read();
+        chat("[BOSS] Arachne: This isn't the end. You will learn how resourceful spiders are.");
+        assertTrue(values.get(STATE).isEmpty());
+    }
+
+    @Test
     void forgottenFightExpiresWithoutDespawnLine() {
         chat(START);
         now += 659_000;
@@ -348,7 +371,7 @@ class ArachneTest {
         for (int i = 0; i < 2; i++) {
             chat(AreaBosses.CALLING.examples().getFirst());
             now += 17000;
-            chat("[BOSS] Arachne: Welcome!");
+            chat("[BOSS] Arachne: A befitting welcome!");
             now += 30000;
             chat(DOWN);
         }

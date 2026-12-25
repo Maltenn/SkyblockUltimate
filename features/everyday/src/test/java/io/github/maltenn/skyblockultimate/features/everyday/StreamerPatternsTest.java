@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import static io.github.maltenn.skyblockultimate.features.everyday.StreamerPatterns.*;
+import io.github.maltenn.skyblockultimate.domain.text.Confidence;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 
 class StreamerPatternsTest {
@@ -14,11 +15,9 @@ class StreamerPatternsTest {
 
     @Test void observed() {
         var catalog = new PatternCatalog();
-        catalog.observed("SkyHanni ScoreboardPattern.kt lobbycode, DungeonApi.kt room, Coleweight streamer.js", SIDEBAR);
+        for (var live : List.of(SIDEBAR, TAB, SENDING, TOKEN)) catalog.add(live, Confidence.VERIFIED, "Recording 2026-12-14_09-51-05");
         catalog.observed("SkyHanni ServerRestartTitle.kt", CLOSING);
-        catalog.observed("SkyHanni TabWidget.kt SERVER, Skyblocker ServerWidget.java", TAB);
-        catalog.observed("SkyHanni ChatFilter.kt, Coleweight markingLobbies.js", SENDING, REQUEST);
-        catalog.observed("SkyHanni ChatFilter.kt, ScoreboardPattern.kt", TOKEN);
+        catalog.observed("SkyHanni ChatFilter.kt", REQUEST);
         catalog.observed("SkyHanni PlayerChatManager.kt, RareMobWaypointShare.kt, VanquisherWaypointShare.kt, SBO WaypointManager.kt",
                 CHANNEL, PRIVATE, PUBLIC, COORDS);
         for (var key : ALL) {

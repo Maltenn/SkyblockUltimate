@@ -96,7 +96,7 @@ class EtherwarpTest {
         equip(data, "Ability: Instant Transmission  RIGHT CLICK", "Mana Cost: 1,200");
         assertEquals("Ready", state());
         equip(data, "Ability: Instant Transmission  RIGHT CLICK", "Mana Cost: 45",
-                "Ability: Ether Transmission  SNEAK RIGHT CLICK", "Mana Cost: 1,200");
+                "Ability: Ether Transmission  SNEAK RIGHT CLICK", "Mana Cost: 1,200\uE003");
         assertEquals("Mana", state());
         assertEquals(Tone.WARNING, game.services().worldShapes().tagged().getFirst().target());
         assertEquals("Mana", ((Shape.Label) shapes().getLast()).text());

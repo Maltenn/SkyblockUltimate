@@ -13,7 +13,7 @@ class TabSectionPatternsTest {
     void catalogue() {
         check(TabPatterns.KNOWN_WIDGET, "SkyHanni MiningEventsApi.kt", "Ends in");
         check(TabPatterns.INFO_HEADER, "SkyHanni TabWidget.kt", "Info: x");
-        check(CONTINUATION, "Skyblocker PlayerListManager.java, SkyHanni ScoreboardPattern.kt eventtime",
+        check(CONTINUATION, "live recording, Skyblocker PlayerListManager.java",
                 "Ends soon");
         check(EMPTY_VALUE, "SkyHanni TabWidget.kt FULL_TRAPS and MiningEventsApi.kt",
                 "Nonexistent", "None left");
@@ -33,7 +33,7 @@ class TabSectionPatternsTest {
                 "Pets");
         check(GROUP_AREA, "SkyHanni TabWidget.kt and TabWidgetDisplay.kt AREA, SERVER",
                 "Area Boss");
-        check(GROUP_DUNGEON_PARTY, "Skyblocker DungeonPlayerWidget.java",
+        check(GROUP_DUNGEON_PARTY, "no reference",
                 "Dungeon Player 6", "Dungeon Stats");
     }
 

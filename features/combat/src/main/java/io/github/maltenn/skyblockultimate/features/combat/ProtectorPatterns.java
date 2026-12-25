@@ -33,7 +33,7 @@ final class ProtectorPatterns {
             "\\s*Zealots Contributed: (?<zealots>\\d{1,5})/100\\s*",
             "                       Zealots Contributed: 27/100");
 
-    /** Source: wiki phase words (docs/game/combat-slayers.md); SkyHanni TabWidget.kt reads the widget as any text; UNVERIFIED */
+    /** Source: recording 2026-12-17 (Disturbed, Agitated); VERIFIED. Resting and Dormant: wiki only. */
     static final TextPattern PHASE = TextPattern.of("tab.combat.protector_phase",
             "(?:Protector: *)?(?<phase>Resting|Dormant|Agitated|Disturbed)!?",
             "Protector: Resting",

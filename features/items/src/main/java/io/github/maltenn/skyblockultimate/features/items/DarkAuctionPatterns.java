@@ -19,8 +19,8 @@ final class DarkAuctionPatterns {
     /** Source: SkyHanni DarkAuctionItemDisplay.kt highest-bid and ShortenCoins.kt; OBSERVED */
     static final TextPattern SOLD = TextPattern.anchored("chat.items.dark_auction_sold", "highest bidder",
             NPC + "The highest bidder was \\w{1,16} with a bid of " + COINS,
-            "[NPC] Sirius: The highest bidder was qtLuna with a bid of 25,950,000 Coins!",
-            "[NPC] Sirius: The highest bidder was LOMENJUICE with a bid of 8,620,000 Coins!");
+            "[NPC] Sirius: The highest bidder was Player1 with a bid of 25,950,000 Coins!",
+            "[NPC] Sirius: The highest bidder was Player2 with a bid of 8,620,000 Coins!");
 
     /** Source: SkyHanni DarkAuctionItemDisplay.kt highest-bid; OBSERVED */
     static final TextPattern UNSOLD = TextPattern.anchored("chat.items.dark_auction_unsold", "No one made",
@@ -28,7 +28,7 @@ final class DarkAuctionPatterns {
             "[NPC] Sirius: No one made any bids!",
             "[NPC] Sirius: No one made any bids! Let's move on to the next item.");
 
-    /** Source: SkyHanni ScoreboardPattern.kt darkauction.currentitem and ScoreboardEventDarkAuction.kt; OBSERVED */
+    /** Source: no reference in our copies (SkyHanni read it before it dropped its scoreboard); UNVERIFIED, the chat names every item too */
     static final TextPattern HEADER = TextPattern.anchored("sidebar.items.dark_auction_item", "Current Item:",
             "^Current Item:$", "Current Item:");
 

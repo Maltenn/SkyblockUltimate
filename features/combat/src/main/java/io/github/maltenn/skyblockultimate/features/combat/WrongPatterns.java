@@ -23,13 +23,13 @@ final class WrongPatterns {
     static final TextPattern AREA = TextPattern.of("sidebar.combat.slayer_area",
             "(?<zombie>Graveyard|Crypts|Revenant Cave)|"
                     + "(?<spider>Spider Mound|Arachne's Burrow|Arachne's Sanctuary|Burning Desert)|"
-                    + "(?<wolf>Ruins|Howling Cave|Soul Cave|Spirit Cave)|"
+                    + "(?<wolf>Ruins|Howling Cave|Soul Cave|Spirit Cave|Restless Cave)|"
                     + "(?<enderman>Void Sepulture|Zealot Bruiser Hideout|Dragon's Nest)|"
                     + "(?<blaze>Stronghold|The Wasteland|Smoldering Tomb)|"
                     + "(?<vampire>Stillgore Château|Oubliette)",
             "Graveyard", "Crypts", "Revenant Cave",
             "Spider Mound", "Arachne's Burrow", "Arachne's Sanctuary", "Burning Desert",
-            "Ruins", "Howling Cave", "Soul Cave", "Spirit Cave",
+            "Ruins", "Howling Cave", "Soul Cave", "Spirit Cave", "Restless Cave",
             "Void Sepulture", "Zealot Bruiser Hideout", "Dragon's Nest",
             "Stronghold", "The Wasteland", "Smoldering Tomb",
             "Stillgore Château", "Oubliette");
