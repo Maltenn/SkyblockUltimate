@@ -646,7 +646,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.lift` | observed | `Lift` (SkyHanni DeepCavernsGuide.kt) |
 | `menu.storage_chest` | observed | SkyHanni PageScrolling.kt · `Chest`, `Large Chest` (storage checks only) |
 | `menu.ender_chest` | observed | SkyHanni StorageApi.kt · `Ender Chest`, `Ender Chest (1/9)` |
-| `menu.backpack` | observed | SkyHanni StorageApi.kt · `Jumbo Backpack (Slot #2)` after colour removal |
+| `menu.backpack` | observed | SkyHanni StorageApi.kt, ChestValue.kt (`Small Backpack ✦ (Slot #9)`) · `Jumbo Backpack (Slot #2)` after colour removal |
 | `menu.melody` | verified | testkit recordings/live · `Melody ♫` |
 | `menu.harp` | observed | SkyHanni HarpFeatures.kt harp.inventory · `Harp - Amazing Grace`, live recording `Harp - Hymn to the Joy`. Excludes `Harpy ➜ Instant Buy`. Slots 37–43 UNVERIFIED. |
 | `menu.loadouts` | verified | testkit recordings/live · `(1/3) Loadouts`, `(1/3) Loadout` · SBO LoadoutKeybinds.kt |
@@ -1886,7 +1886,7 @@ Chat accepts data repository overrides. Sidebar and tab patterns are feature-loc
 | --- | --- | --- |
 | `menu.storage.overview` | observed | Skyblocker BackpackPreview.java · `Storage` exactly. |
 | `menu.storage.ender_page` | observed | SkyHanni StorageApi.kt · `Ender Chest (2/9)` captures `page` and `pages`. Bare `Ender Chest` means page 1. |
-| `menu.storage.backpack_page` | observed | SkyHanni StorageApi.kt · `Jumbo Backpack (Slot #4)` captures `slot`. Check skinned names too. |
+| `menu.storage.backpack_page` | observed | SkyHanni StorageApi.kt · `Jumbo Backpack (Slot #4)` captures `slot`; `Small Backpack ✦ (Slot #9)` from SkyHanni ChestValue.kt. |
 | `menu.storage.rift_page` | observed | SkyHanni StorageApi.kt · `Rift Storage (1/2)` captures `page` and `pages`. Bare `Rift Storage` means page 1. |
 
 The page commands are `/backpack 3` (the icon's own lore in the 2026-12-14 recording: "Also accessible via
@@ -2400,7 +2400,7 @@ requires registration in the domain catalogue.
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `name.combat.slayer_fight_timer` | unverified | Standalone countdown on your boss in minutes and seconds, such as `02:41`, `0:09` or `10:00`. · no reference · Record `slayer_fight` |
+| `name.combat.slayer_fight_timer` | observed | Countdown on your boss in minutes and seconds, such as `02:41`; Packmaster Soul puts its state and stacks in front, `Vulnerable (2s) 1 03:18`. · SkyHanni WolfSlayerFeatures.kt · Record `slayer_fight` |
 
 ## Auction comparison (#413)
 
@@ -3029,7 +3029,7 @@ confidence beside the declaration. Shared entries use the domain catalogue.
 | `menu.combat.slayer_level_button` | no reference | UNVERIFIED | no reference | Record `slayer_start` |
 | `chat.combat.slayer_level` | Skyblocker SlayerManager.java | OBSERVED | matched | Retained and tested |
 | `chat.combat.slayer_level_up` | Skyblocker SlayerManager.java | OBSERVED | fixed | Require levels 1 to 9 |
-| `menu.combat.slayer_boss` | SkyHanni SlayerType.kt, Skyblocker SlayerType.java | OBSERVED | fixed | Map Atoned Horror, Conjoined Brood and Bloodfiend to existing quests |
+| `menu.combat.slayer_boss` | SkyHanni SlayerType.kt, Skyblocker SlayerType.java | OBSERVED | fixed | Map Atoned Horror, Conjoined Brood, Packmaster Soul and Bloodfiend to existing quests |
 | `menu.combat.slayer_level_progress` | no reference | UNVERIFIED | no reference | Record `slayer_start` |
 | `menu.combat.slayer_level_maxed` | no reference | UNVERIFIED | no reference | Record `slayer_start` |
 | `menu.combat.slayer_tier_reward` | no reference | UNVERIFIED | no reference | Record `slayer_start` |

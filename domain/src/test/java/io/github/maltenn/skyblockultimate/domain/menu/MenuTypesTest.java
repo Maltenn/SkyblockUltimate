@@ -21,7 +21,7 @@ class MenuTypesTest {
     @Test
     void storageOnlyAllowsKnownContainers() {
         for (String title : List.of("Chest", "Large Chest", "Ender Chest", "Ender Chest (1/9)",
-                "Jumbo Backpack (Slot #2)", "Small Backpack (Slot #12)")) {
+                "Jumbo Backpack (Slot #2)", "Small Backpack (Slot #12)", "Small Backpack ✦ (Slot #9)")) {
             assertTrue(MenuTypes.isStorage(catalog, title), title);
         }
         for (String title : List.of("Croesus", "Superpairs", "Chronomatron", "Ultrasequencer", "Storage",
