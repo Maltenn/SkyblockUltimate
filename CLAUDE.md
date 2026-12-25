@@ -423,6 +423,10 @@ libraries (Elementa, Vigilance, UniversalCraft: LGPL-3.0) are fine to read and u
 
 ## Game knowledge (docs/game/)
 
+**49 how-to guides** ([docs/game/guides/](docs/game/guides/README.md)), checked on 2026-12-25 against patch 0.28, both wikis and our
+recordings: ask them before a wiki or your own memory. [read-sources.md](docs/game/guides/read-sources.md) says how to read both
+wikis whole. Mod data they contradict: issue #1423.
+
 How Hypixel SkyBlock works, area by area, with the data each area shows and mod ideas:
 [docs/game/README.md](docs/game/README.md). The official wiki closed in July 2026; use the community
 Fandom wiki (hypixel-skyblock.fandom.com).

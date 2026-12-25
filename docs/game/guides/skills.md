@@ -15,7 +15,7 @@
    is seven times as dear *(ours)*.
 2. **Start the slow daily things now:** the [Experimentation Table](enchanting.md) from Enchanting X, Garden visitors, five dungeon runs with the daily bonus.
 3. **Always have a pet out that fits the skill.** It gives Wisdom, levels itself and earns all your Taming XP.
-4. **Before a long session, stack Wisdom:** Booster Cookie +25, God Potion +20, the skill's pet +30. Together that is 75% more XP.
+4. **Before a long session, stack Wisdom** (each point is 1% more skill XP): Booster Cookie +25, God Potion +20, the skill's pet +30. Together that is 75% more XP.
 5. **Buy Alchemy.** It needs only coins and about two hours. The level rewards alone are 17.3M coins.
 6. **Then follow the gates:** Combat XII, Foraging XII, Fishing X, Combat XV, Hunting XV, Combat XXII (table below).
 7. **Plan the caps early.** Farming needs Gold medals, Foraging needs collections and contest prizes, Taming needs ten pets.
@@ -47,7 +47,7 @@ All skills except Dungeoneering, Runecrafting and Social use one table. The full
 | --- | --- |
 | Combat I | Spider's Den |
 | **Mining V** | All reforging (0.28). Also needed for a task in the [Golemforge chapters](mining-chapters.md) |
-| Fishing V | Better sinkers and the Backwater gear for the Bayou |
+| Fishing V | The Ship to the Backwater Bayou; the [Fishing Outpost chapters](fishing-outpost-chapters.md) get you there. Also better sinkers and the Backwater gear |
 | **Enchanting X** | Experimentation Table |
 | **Fishing X** | Lotus Atoll |
 | **Combat XII** | The End |
@@ -98,7 +98,7 @@ paying Kat or buying it ([pets.md](pets.md)).
 | Carpentry | none | Paint Drying Simulator +3.5 for good, Celestial Mason Jar +3 |
 | Taming | Owl +5, also when it is not out | Pet Wisdom (Condor Shard) up to +5 |
 
-- **God Potion or a level III Skill XP Boost: +20** for Farming, Mining, Combat, Foraging, Fishing, Enchanting and Alchemy. Not for Carpentry, Taming or Hunting.
+- **God Potion or a level III Skill XP Boost: +20** for Farming, Mining, Combat, Foraging, Fishing, Enchanting and Alchemy; the God Potion gives +30 for Combat. Not for Carpentry, Taming or Hunting.
 - **The +38 from slayers** is permanent: +1 for the first kill of each Tier I to III and +2 for each Tier IV and V, over all six bosses.
 - **Mayor and event bonuses work on public islands.** Cole does not help in your own mine at home.
 - **Mayor Derpy gives +50% skill XP** on top of Wisdom, not added to it. He may be on the next special ballot, with a term from
@@ -249,7 +249,8 @@ Glowstone adds no XP, but one Glowstone Dust makes level VI, which an NPC pays m
 | Enchanted Fermented Spider Eye, **Water Bottle** | Weakness | 15,000 | 1,227 | 846 |
 | Enchanted Gold Block, Awkward | Absorption | 15,000 | 1,227 | 846 |
 
-- **Cheapest on 2026-12-24:** Cookies, about 14M coins after selling the potions, then Sugar Cane with about 26M. You must pay up to 41M first. Table with prices:
+- **Cheapest on 2026-12-24:** Sugar Cane, about 26M coins after selling the potions. Cookies cost 14M to 29M, depending on a sell price nobody has confirmed: test it with three
+  bottles first. You must pay up to 41M before you sell. Table with prices:
   [cookies-bits-potions.md](cookies-bits-potions.md#alchemy-50-the-cheapest-quick-way).
 - **Fastest:** Spider Eyes, because Water Bottles need no Nether Wart round.
 - **What you need:** ten or more Brewing Stands, bottles, Nether Wart, and the ingredients split by three. Drink the potion and eat the cookie **before you take potions out**.

@@ -1,7 +1,7 @@
 # Your Private Island: grow it, build on it, open it to guests
 
 > **Topic:** island size, settings, storage, building tools, biomes, guests, NPCs, mobs, co-op, and what you can lose · **Area files:** [islands-events-mayors.md](../islands-events-mayors.md) (Islands), [economy-minions.md](../economy-minions.md#minions) · Related guides: [first-day.md](first-day.md), [minions.md](minions.md), [islands-and-travel-scrolls.md](islands-and-travel-scrolls.md), [garden.md](garden.md)
-> **Checked:** 2026-12-24 · **Current as of:** patch **0.28** (2026-12-08: Pond Island, Desert Biome Stick and Weather Wand moved to other collection tiers, Stone Platform to the Builder, no more Gold Mine and Deep Caverns portal recipes). The 2026-12-15 fixes do not touch the island. The 2026-12-16 notes are **alpha only** and have their own part below.
+> **Checked:** 2026-12-25 · **Current as of:** patch **0.28** (2026-12-08: Pond Island, Desert Biome Stick and Weather Wand moved to other collection tiers, Stone Platform to the Builder, no more Gold Mine and Deep Caverns portal recipes). The 2026-12-15 fixes do not touch the island. The 2026-12-16 notes are **alpha only** and have their own part below.
 > **Fact-checked:** 2026-12-25, second reader
 > **Sources:**
 > - Patch notes on the Minecraft Wiki: [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (rev 902630), [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (900593), [alpha 2026-12-16](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_16) (900822), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636), [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (864524), [0.27](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/August_4) (807306), [0.26](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/July_8) (865313), [0.24.4](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/April_28) (808874), [0.24.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/February_24) (818905). Searched for island topics, not read line by line.
@@ -48,8 +48,8 @@ Elizabeth sells them in the Community Center. They belong to the **profile**, so
 - Skipping ten days would cost 1,440 Gems at the normal rate *(ours)*. Wait instead.
 - Going above Y 296 sends you back to your spawn.
 
-**Minion slots: count on 32.** 5 to start, 22 from 700 unique crafts and 5 from Elizabeth *(ours)*. The Minions page says 33, but its own table and the current upgrades page add up to 32.
-See [minions.md](minions.md#minion-slots) for the cheapest crafts. A minion on a **Minion Chair** takes no slot, but it does not work either.
+**Minion slots: 33 at most.** 5 to start, 5 from Elizabeth, 22 from 700 unique crafts and one last slot above that. Our live recording of 2026-12-14 shows `Minion limit: 31/33`; only the craft count
+for the last slot is not known (probably 750). See [minions.md](minions.md#minion-slots) for the cheapest crafts. A minion on a **Minion Chair** takes no slot, but it does not work either.
 
 ## First jobs, in order *(ours)*
 
@@ -134,7 +134,7 @@ Empty the Wand before you sell it: it cannot be auctioned with blocks inside. Th
 | Primed TNT at once | 64 |
 | Furniture | 15 pieces |
 | Island NPCs | 21 |
-| Century Cakes | 20, one of each (Furniture page; the Private Island page still says 16) |
+| Century Cakes | 20, one of each (Furniture page and the cake list; the Private Island page still says 16) |
 | Showcase Blocks, Egg Hunt eggs | 10 each |
 | Training Dummies | 4 |
 | Beacon, Experimentation Table, Postcard, Great Spook Tree, placeable Fairy Soul, and the Social, Bingo and Farming Contest Displays | 1 each |
@@ -267,7 +267,8 @@ It only gives cosmetic things, but the coins add up. You earn **10 XP per new gu
 
 Island points are separate, only for show, and reset every week.
 
-**Christopher** (Hub, -14.5 75 -75.5) has the Island Browser. The wikis call it disabled since May 2023, with no note that it came back. Visit by name instead.
+**Island Browser:** our live recording of 2026-12-14 has an `Island Browser` button in the Fast Travel menu with `Click to open!`, so it can be opened again. Both wikis still call
+the browser of **Christopher** (Hub, -14.5 75 -75.5) disabled since May 2023. What the browser lists today was not recorded, so `/visit <player>` stays the sure way.
 
 ## Furniture and decoration
 
@@ -283,7 +284,7 @@ Island points are separate, only for show, and reset every week.
 | --- | --- | --- |
 | **A co-op member** | Full rights to every chest, minion and the shared bank. Members can also vote you out. Hypixel does not give lost progress back | Only add people you know. Say no to "add my second account too" |
 | **Leaving or being kicked** | Your items on that profile go to the others: they have 36 hours to salvage them | Nothing of yours stays safe there. Move first |
-| Being away in a co-op | You can be kicked for inactivity. With two players it takes over 35 days. In larger co-ops the others can vote at any time | Tell the others |
+| Being away in a co-op | You can be kicked for inactivity. With two players it takes over 35 days (both wikis). In larger co-ops the others can vote at any time | Tell the others |
 | Death | The void is free unless you are in combat. Fall damage and suffocation take coins (10% of the purse since 0.28) | Bank your coins, carry a Piggy Bank, or keep a Booster Cookie running |
 | Over 1,000 chests | You cannot place more. In June 2022 Hypixel removed chests from islands with over 5,000 | Use Chest+ furniture, sacks and backpacks |
 | `/clearstash` | Deletes the stash forever | Use `/pickupstash` |
@@ -354,9 +355,10 @@ What to do now *(ours)*: do not buy up old blocks for a big build if you want co
 
 ## Open questions
 
-1. **Slot 33.** Sources add up to 32 (above). The island's minion tab widget would show the real maximum on a full profile.
-2. **Century Cake limit:** 20 or 16. It matters only to somebody who owns more than 16 kinds.
+None of these changes what to do.
+
+1. **Slot 33:** the maximum is recorded, the craft count that gives the last slot is not (probably 750).
+2. **Century Cake limit:** 20 or 16. There are 20 cakes, and it matters only to somebody who owns more than 16 kinds.
 3. **Creepers:** do they break blocks on the island? Not stated on either wiki.
 4. **Guests:** item pickup and the exact list of allowed abilities need a look in the game.
-5. **Christopher's browser:** still closed? One click answers it.
-6. **Kick rule in a co-op:** a 2021 note says one week of absence, marked unconfirmed; the page text says 35 days.
+5. **Island Browser:** the button is back in the Fast Travel menu (recorded). What it lists, and whether Christopher opens the same menu, needs one click.

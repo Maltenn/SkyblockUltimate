@@ -1,7 +1,7 @@
 # Diana and the Mythological Ritual
 
 > **Topic:** digging Griffin burrows while Diana is in office: what to buy, how chains work, every creature and drop, gear, and what it pays · **Area file:** [islands-events-mayors.md](../islands-events-mayors.md) (Mythological Ritual, Diana) · Neighbours: [events calendar](events-calendar.md), [pets](pets.md), [slayers](slayers.md), [museum](museum.md)
-> **Checked:** 2026-12-24 · **Current as of:** **0.27.3** (2026-11-17, Magic Find rework, new drop chances) and **0.28** (2026-12-08, Diana's pet perk became +25 Pet Growth). The 2026-12-15 fixes only touch how the Urns show in `/stats`.
+> **Checked:** 2026-12-25 · **Current as of:** **0.27.3** (2026-11-17, Magic Find rework, new drop chances) and **0.28** (2026-12-08, Diana's pet perk became +25 Pet Growth). The 2026-12-15 fixes only touch how the Urns show in `/stats`.
 > **Fact-checked:** 2026-12-24, second reader
 > **Sources:**
 > - Patch notes on the Minecraft Wiki (MCW): [2025-11-04, 0.23.6](https://hypixelskyblock.minecraft.wiki/w/Changelog/2025/November_4) (rev 844906), [2026-10-06, 0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (864524), [2026-11-17, 0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636), [2026-12-08, 0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (902630), [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (900593).
@@ -30,7 +30,7 @@
 | --- | --- |
 | Diana as mayor | Up to four perks: Mythological Ritual, Huntress' Intuition (+10 Tracking), +25 Pet Growth, Sharing is Caring (two more Exp Share slots, +10%) |
 | Diana as minister | One perk only. The ritual if that is the one shown, then **no** +10 Tracking |
-| Jerry as mayor | Another mayor's perks for 6 hours at a time; Diana can be one of them |
+| Jerry as mayor | Another mayor's perks for 6 hours at a time; Diana can be one of them. Burrows are there, but **she sells no spade and no Griffin** in his step, so own both before |
 
 - A term is one SkyBlock year, 5 days and 4 hours. Next dates are in the [events calendar](events-calendar.md).
 - The sale needs the ritual perk too. Without it Diana sells neither pet nor spade.

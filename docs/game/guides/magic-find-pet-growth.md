@@ -1,7 +1,7 @@
 # How to get more drops: Magic Find, RNG meters and Pet Growth
 
-> **Topic:** Magic Find after the 0.27.3 rework (formula, every source, a cheap order, what to hold and wear), the RNG meters that work beside it, and Pet Growth after 0.28 · **Area files:** [combat-slayers.md](../combat-slayers.md), [skills-collections-progression.md](../skills-collections-progression.md) (both still partly from before the rework) · Related guides: [pets.md](pets.md), [accessories.md](accessories.md), [slayers.md](slayers.md), [hunting.md](hunting.md), [diana.md](diana.md)
-> **Checked:** 2026-12-24 · **Current as of:** patch **0.28** (2026-12-08) and the 2026-12-15 fixes. The Magic Find rework itself is **0.27.3 (2026-11-17)**. Nothing in the 2026-12-16 alpha notes touches this topic.
+> **Topic:** Magic Find after the 0.27.3 rework (formula, every source, a cheap order, what to hold and wear), the RNG meters that work beside it, and Pet Growth after 0.28 · **Area files:** [combat-slayers.md](../combat-slayers.md), [skills-collections-progression.md](../skills-collections-progression.md) (short summaries; this guide has the detail) · Related guides: [pets.md](pets.md), [accessories.md](accessories.md), [slayers.md](slayers.md), [hunting.md](hunting.md), [diana.md](diana.md)
+> **Checked:** 2026-12-25 · **Current as of:** patch **0.28** (2026-12-08) and the 2026-12-15 fixes. The Magic Find rework itself is **0.27.3 (2026-11-17)**. Nothing in the 2026-12-16 alpha notes touches this topic.
 > **Fact-checked:** 2026-12-24, second reader (prices not checked again)
 > **Sources:**
 > - Patch notes on the Minecraft Wiki: [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (rev 878636), [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (rev 902630), [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (rev 900593), [2026-12-16 alpha](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_16) (rev 900822). Alpha rounds for the reasons: [2026-10-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_15/0) (rev 861260), [2026-10-23 with FAQ](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_23) (rev 862866), [2026-11-10](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_10/1) (rev 872567), [2026-12-01, Pet Growth](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_1/2) (rev 889560).
@@ -15,13 +15,16 @@
 
 ## The short version
 
+Magic Find is the stat that gives you more drops from mobs. You need nothing special to start: the first 45 points are nearly free.
+Stop buying when a point costs millions (step 9 of the cheap order); from there faster kills pay better.
+
 1. **Magic Find now works on nearly every mob drop,** not only rare ones. 100 Magic Find means twice the loot from a mob, on average.
 2. **It no longer comes from pets, armor stats, reforges or enrichments.** It comes from your Combat level, Bestiary, slayer levels, Pet Score, shards and one enchantment.
 3. **Start with the cheap half:** a Booster Cookie, a God Potion, Looting on your weapon and the free account upgrade. That is **+45** with Looting VI *(ours)*.
 4. **Then raise the Bestiary of the mob you farm.** Each tier is +3 against that mob. Five tiers give +15 and take between 7 and 200 kills.
    Slayer bosses have no Bestiary; there your slayer level and Habanero Tactics do this job.
 5. **Hold the weapon with Looting when the mob dies.** No worn armor gives general Magic Find any more, so fight in your damage gear.
-6. **For one very rare slayer drop, set the RNG meter.** It fills whatever your luck is, and it multiplies with Magic Find.
+6. **For one very rare slayer drop, set the RNG meter** (`/rng`): a bar that fills with every boss and makes the drop you chose certain when full. It fills whatever your luck is, and it multiplies with Magic Find.
 7. **Pet Growth is a leveling stat, not a drop stat.** Each point is +1% pet XP, and the points add up.
 
 ## How Magic Find works now
@@ -201,7 +204,7 @@ The Pity attribute (Daemon Shard) adds 1% to 10% to what you gain. Ananke Feathe
 - **Slayer tables changed with 0.27.3.** Every drop rolls on its own, so one boss can give several rare items. Profit lists from before November are out of date.
 - **0.28 switched the Wolf meter off for a while** so the new Tier V drops would not flood the market. No later note says it is back, so look before you plan around it.
 
-**Pity is different.** It counts repeats, needs no choice, and does not raise the chance on the way: 400 Zealots for a Special Zealot, 750 kills for a Vanquisher. `/pity` shows it.
+**Pity is different.** It counts repeats, needs no choice, and does not raise the chance on the way: 400 Zealots for a Special Zealot ([dragons-and-the-end.md](dragons-and-the-end.md#your-real-odds)), 750 kills for a Vanquisher ([crimson-isle.md](crimson-isle.md#vanquishers-and-the-matriarch)). `/pity` shows it.
 
 ## Pet Growth (0.28)
 

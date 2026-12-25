@@ -1,7 +1,7 @@
 # Enchanting and the Experimentation Table
 
 > **Topic:** which enchants to put on, where each level comes from, what it costs, and how to play the three Experiments for XP and coins · **Area file:** [items-gear.md](../items-gear.md) (Enchantments, Experimentation Table) · Neighbours: [skills.md](skills.md) (all skills), [item-upgrades.md](item-upgrades.md) (every other upgrade), [pets.md](pets.md) (Guardian Pet), [slayers.md](slayers.md), [dungeons.md](dungeons.md), [museum.md](museum.md) (The Hex)
-> **Checked:** 2026-12-24 · **Current as of:** patch 0.28 (2026-12-08) and the fixes of 2026-12-15. The 2026-12-16 alpha notes do not touch enchanting.
+> **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08) and the fixes of 2026-12-15. The 2026-12-16 alpha notes do not touch enchanting.
 > **Fact-checked:** 2026-12-24, second reader
 > **Sources:**
 > - [Minecraft Wiki](https://hypixelskyblock.minecraft.wiki/w/Enchantments) (MCW), pages by name with revision id: Experiments (rev 901170, 2026-12-17), Experimentation Table (881117), Enchantments (901502, 2026-12-18), Enchantment Table (893023), Anvil (902030), Enchanting (886176), Enchanting Wisdom (881023), Stacking Enchantments (868364), Ultimate Enchantments (873961), Endcap (902962), Metaphysical Serum (882476), Titanic Experience Bottle (886986), Guardian Pet (901673), Ananke Feather (893934), Experience Ring (897142), Elder Paige (897618), Bookshelf (893030), Tomioka (893974), Dark Auction (904657), The Hex (884747), Experience (900813), Colossal Experience Bottle (815607), End Stone Idol (891800), Mage Emissary (898502).
@@ -14,6 +14,8 @@
 
 ## The short version
 
+**You need** an Enchantment Table and a few Grand Experience Bottles; nothing else to start. **Stop** before the expensive books ([stage 3](#stage-3-expensive-books)) until your weapon and armor are the ones you will keep: one of those books costs more than early gear.
+
 1. **Enchant everything at the table first.** Since 0.26.1 there is no Bookshelf Power: any Enchantment Table gives every
    table enchant, up to level V. You pick the enchant and the level, so nothing is random. Do not buy bookshelves.
 2. **Spend levels while you have few of them.** Levels get more expensive the higher you are. Open one Grand Experience
@@ -21,14 +23,14 @@
 3. **At Enchanting X craft the Experimentation Table** (8 Oak Logs around 1 Experience Bottle), place it on your island,
    and use all charges every day. Nothing gives more Enchanting XP.
 4. **Play both add-ons before Superpairs**, and reach the chain that gives all extra clicks. Always take the highest stake
-   you have unlocked. The big steps are Enchanting 30, 40 and 50.
+   (the difficulty tier of an Experiment) you have unlocked. The big steps are Enchanting 30, 40 and 50.
 5. **Then buy cheap level VI books:** Critical VI, Power VI and Giant Killer VI cost far less than Growth VI and
    Protection VI. Leave level VII books for the end.
-6. **Pick one cheap ultimate per item:** Ultimate Wise V on an ability weapon (Enchanting 20), Last Stand V on armor (Enchanting 30).
+6. **Pick one cheap ultimate per item.** An ultimate is a strong enchant of which an item holds only one: Ultimate Wise V on an ability weapon (Enchanting 20), Last Stand V on armor (Enchanting 30).
    Wisdom V only pays while you carry 100 levels, so it does not fit with spending them.
-7. **Buy your stacking enchant early** (Compact, Cultivating, Absorb, Expertise, Champion). It only counts what you do after
+7. **Buy your stacking enchant early** (Compact, Cultivating, Absorb, Expertise, Champion). It levels up by use, and it only counts what you do after
    it is on the item.
-8. **Set the RNG Meter** at the table before you play, and drink three Metaphysical Serums once you play for click rewards.
+8. **Set the RNG Meter** at the table before you play: it counts your XP towards one reward you choose, until you are sure to get it. Drink three Metaphysical Serums once you play for click rewards; each makes the extra clicks easier to earn.
 
 ## How the table works
 
@@ -91,7 +93,7 @@ follow older guides that price it at over 100 million.
 | Ultimate Wise V | ability mana cost -50% | 0.52M | dungeon chests |
 | Giant Killer VI | up to 45% instead of 30% | 0.9M | Superpairs, Dark Auction |
 | Sharpness VI | melee damage 30 to 40% | 1.6M | Superpairs; Tomioka 10M |
-| Last Stand V | +25% Defense below 40% Health | 1.7M | dungeon chests, Floor III up |
+| Last Stand V | Defense below 40% Health: +25% on MCW, +12.5% for 10 s and 10 Vitality in the item data (disputed) | 1.7M | dungeon chests, Floor III up |
 | Wisdom V | up to 100 Intelligence per piece, 5 for every 5 levels you carry | 2.4M | dungeon chests |
 
 ### Stage 3: expensive books
@@ -176,7 +178,7 @@ and level V usually costs 250 levels to apply (Bobbin' Time less, Habanero Tacti
 | One big hit | Soul Eater | 10 times the last mob's damage | 36 |
 | Fast hits | Fatal Tempo, Inferno | up to 200% Ferocity; trap damage every 10th hit | 37 |
 | Bow | Duplex, Rend | second arrow; pull out arrows for damage | 28, 32 |
-| Armor, cheap | Last Stand, Wisdom, Bank | Defense when low; Intelligence; Bank V on two pieces saves all coins on death | 30, 27, 16 |
+| Armor, cheap | Last Stand, Wisdom, Bank | Defense when low (how much is disputed, see stage 2); Intelligence; Bank V on two pieces saves all coins on death | 30, 27, 16 |
 | Armor, party | Legion | see above | 34 |
 | Armor, slayer | Habanero Tactics | 25% damage to slayer bosses with slayer weapons | 28 |
 | Armor, fishing | Bobbin' Time | +1% Fishing stats, +1 Magic Find and Tracking per bobber | 24 |
@@ -372,10 +374,11 @@ Metaphysical game for Bits gives more XP, so use this only to finish a level. Ti
 
 ## Open questions
 
-None of these changes what to do next.
+Only the Last Stand question touches a purchase, and that book is cheap.
 
 1. **Below Enchanting 25** Ultrasequencer is locked, and below 20 Chronomatron too. The wiki does not say how Superpairs opens then; probably locked add-ons are skipped.
 2. **Clicks on Metaphysical:** if add-on clicks count double, full add-ons give 24, or 26 with the Serums *(ours)*; [v1 2:23] speaks of six extra clicks.
 3. **Charges:** does each one pay add-on XP again (our XP table assumes yes), and do they return one by one or all at once? The wikis differ.
-4. **Apply cost:** MCW says that raising an enchant you already have with a book is free, while the tooltip shows a cost. Look at the anvil before you save up levels.
-5. **Profit per game** is not measured; the mod's Experiment profit can answer it from our own logs.
+4. **Last Stand V:** +25% Defense (MCW) or +12.5% for 10 seconds (item data). Read the book's tooltip before you buy four.
+5. **Apply cost:** MCW says that raising an enchant you already have with a book is free, while the tooltip shows a cost. Look at the anvil before you save up levels.
+6. **Profit per game** is not measured; the mod's Experiment profit can answer it from our own logs.

@@ -12,18 +12,22 @@
 
 ## The short version
 
-1. **On your island:** do the three small starter tasks, empty the cave chest, take the cobblestone from the minion, walk through the portal.
+**What you need:** nothing. A new Classic profile and three to five hours. **When to stop:** when five minions work at home, both chapter sets below are done and Elizabeth's upgrades run. The rest of this page is for the days after.
+
+1. **On your island:** do the three small starter tasks, empty the cave chest, take the cobblestone from the minion, walk through the portal to the Hub.
 2. **Lazy Miner first.** The game sends you to him since 0.28. He gives a Stone Pickaxe, then a Silverfish Pet for 16 Cobblestone.
-3. **Coal Mine:** mine 50 Coal, craft the **Smelting Talisman**, show it to Smelter Sienna. This opens the Golemforge.
-4. **Bartender:** a free Undead Sword, then ten zombies.
-5. **Lumber Jack and Enid:** 20 logs and one fish pay 1,000 coins each. That is most of your first money.
-6. **Bank the coins,** then talk to the Master Librarian.
+3. **Coal Mine:** mine about 120 Coal, craft the **Smelting Talisman**, show it to Smelter Sienna. This opens the Golemforge.
+4. **Bartender:** a free Undead Sword, then ten zombies. The Master Librarian stands close by: talk to him too.
+5. **Lumber Jack:** 20 logs pay 1,000 coins. **Banker:** put the coins in the bank on your way back.
+6. **Enid:** one fish pays 1,000 coins more. With the Lumber Jack's coins that is most of your first money.
 7. **Rigby and The Barn:** wheat, a Wheat Minion, a Chicken Pet.
 8. **Go home and fill all five minion slots.** Then craft 15 different minion tiers for two more slots.
 9. **Chapters next:** Fishing Outpost for coins and Fishing VI, Golemforge Chapter I for Mining V.
 10. **At SkyBlock Level 3,** see Elizabeth: 75 free Gems, a free Booster Cookie and the first free minion slot upgrade.
 
-**Do not expect the Bazaar on day one.** It needs SkyBlock Level 7, which is 700 SkyBlock XP. The route below gives roughly 450 *(ours)*.
+**Do not expect the Bazaar on day one.** It needs SkyBlock Level 7, which is 700 SkyBlock XP. The route below gives roughly 465 *(ours)*.
+
+**Three words you will read all day.** The **SkyBlock Menu** is the Nether Star in the last slot of your hotbar: it holds a crafting table, your skills, collections and quests, so you can craft anywhere. A **collection** counts how much of one item you have gathered yourself, and its tiers open recipes. A **minion** is a small helper you place on your island: it makes one item, also while you are away.
 
 ## The route, step by step
 
@@ -36,6 +40,7 @@ Coordinates are x y z. `/is` takes you home and `/hub` to the Hub, also when you
 - Empty the cave chest: Lava Bucket, Water Bucket, 3 Bone Meal, 5 Dirt, 7 Grass, 8 Cobblestone.
 - You now hold 28 Cobblestone *(ours)*. Keep 16 for the Lazy Miner, so his quest needs no mining at all.
 - Take some oak along for sticks and wooden tools. Every Tier I minion needs one tool.
+- Leave the Cobblestone Minion where it is. Then walk into the portal on this island: it leads to the Hub.
 - Do not grind here. Mobs on the island give no Combat XP, and Farming, Mining and Foraging Fortune are off.
 
 ### 2. The Hub, in walking order *(order is ours)*
@@ -43,9 +48,9 @@ Coordinates are x y z. `/is` takes you home and `/hub` to the Hub, also when you
 | Stop | Who and where | Do | You get |
 | --- | --- | --- | --- |
 | 1 | **Lazy Miner** 3.5 62 -119.5 | Take his Stone Pickaxe, hand over 16 Cobblestone | Common Silverfish Pet, 150 Mining XP, +5 SkyBlock XP |
-| 2 | **Smelter Sienna** -3.5 64 -188.5, in the Coal Mine | Mine 50 Coal (Coal I), craft the Smelting Talisman from 32 Coal, put it in the Accessory Bag | 50 Mining XP, +5 SkyBlock XP, the way to the Golemforge |
+| 2 | **Smelter Sienna** -3.5 64 -188.5, in the Coal Mine | Mine 50 Coal (Coal I), craft the Smelting Talisman from 32 Coal in the SkyBlock Menu, put it in the Accessory Bag (SkyBlock Menu, Your Bags) | 50 Mining XP, +5 SkyBlock XP, the way to the Golemforge |
 | 3 | **Bartender** -40.5 69 -72.5 | Take his Undead Sword, kill 10 zombies in the Graveyard, talk again | 100 coins, 100 Combat XP, +5 SkyBlock XP |
-| 4 | **Lumber Jack** -123.5 73 -29.5 | 20 Oak Logs, by hand | Promising Axe, 1,000 coins, Foraging XP, +5 SkyBlock XP |
+| 4 | **Lumber Jack** -123.5 73 -29.5 | Talk first, then cut 20 Oak Logs in the Forest behind him: only logs cut after the talk count | Promising Axe, 1,000 coins, 150 Foraging XP (50 for the talk), +5 SkyBlock XP |
 | 5 | **Banker** -29.5 72 -38 | Talk, then deposit your coins | 10 coins, +5 SkyBlock XP |
 | 6 | **Fisherwoman Enid** 41.5 70 -22.25 | Take her rod, catch one fish, talk again | 1,000 coins, 10 Fishing XP, +5 SkyBlock XP |
 | 7 | **Farmer Rigby** 61.5 72 -147.5 | 10 Wheat from his field | Rookie Hoe, 100 Farming XP, +5 SkyBlock XP |
@@ -53,17 +58,21 @@ Coordinates are x y z. `/is` takes you home and `/hub` to the Hub, also when you
 
 Do these on the way:
 
-- **Master Librarian** (-68.5 70 -79.5), near the Bartender. Talking to him pays 100 Enchanting XP and +5 SkyBlock XP. Enchanting any item later pays 10 more.
+- **Master Librarian** (-68.5 70 -79.5), between the Bartender and the Lumber Jack. Talking to him pays 100 Enchanting XP and +5 SkyBlock XP. Enchanting any item later pays 10 more.
 - **Hub Explorer.** Step into 13 Hub areas for 50 coins and +5 SkyBlock XP. The route passes most of them. The Colosseum, Wilderness, Mountain and Ruins are the detours.
 - **Fairy Souls.** The Hub has 81. Every five are worth 10 SkyBlock XP at Tia. Take the ones you pass, or follow [the route](fairy-souls.md).
 
-**Mine more coal than Sienna needs.** 80 Coal make a Coal Minion. Coal pays 5 Mining XP and Cobblestone 1.
+**Mine more coal than Sienna needs.** The talisman takes 32 and a Coal Minion 80, so leave with at least 112. Another 160 make the minion's second tier. Coal pays 5 Mining XP and Cobblestone 1.
+
+**Cobblestone:** you need about 1,070 for the crafts below. Stone drops it wherever you mine it. At home, the Lava Bucket and Water Bucket from the cave chest make a cobblestone generator: let the two flow together and mine the block that forms. Never lose the buckets.
 
 **For the Wheat Minion** you need 80 Wheat and a Wooden Hoe. Harvest it at Rigby's farm before you leave. You keep the minion after showing it.
 
 **Put pets away properly.** Hold the pet and right-click, then summon it from the Pets menu. Use the Silverfish for mining and the Chicken for farming.
 
-The Bartender's quest goes on in the Spider's Den (Combat I). All other quests are in [npc-quests.md](npc-quests.md).
+The Bartender's quest goes on in the Spider's Den (Combat I), and he moves to the Tavern (-83.5 74 -135.5) after it. All other quests are in [npc-quests.md](npc-quests.md).
+
+**Deposit again** whenever you pass a banker with more than a few thousand coins. A death takes a tenth of your purse.
 
 ### 3. Back home: fill the five slots
 
@@ -73,16 +82,16 @@ Place what gives you the materials you need next *(ours)*: **Wheat, Oak, Coal an
 - They keep working while you are offline. They stop when they are full.
 - **A Tier I minion fills fast.** Cobblestone holds 64 and is full after 30 minutes. Tier II holds 192, so the second tier matters more than speed.
 - Taking the items out gives collection progress and skill XP.
-- At NPC prices a Wheat Minion I makes 11,520 coins a day and a Cobblestone Minion I 3,086. Both only if you empty them in time.
+- At NPC prices a Wheat Minion I makes 11,520 coins a day and a Cobblestone Minion I 3,086 *(ours)*. Both only if you empty them in time.
 
 ### 4. The two chapter sets
 
 | Set | Where | What you gain on day one | Guide |
 | --- | --- | --- | --- |
-| **Fishing Outpost** | Fisherman Gerald, 71.5 67 -32.5, after Enid | 9 tasks, 1,950 Fishing XP (Fishing VI), 2,500 coins after costs, 30 SkyBlock XP, a Dolphin Pet, the ship to the Backwater Bayou | [fishing-outpost-chapters.md](fishing-outpost-chapters.md) |
+| **Fishing Outpost** | Fisherman Gerald, 71.5 67 -32.5, after Enid | 9 tasks, at least 2,060 Fishing XP with Enid's and Marvin's rewards (Fishing VI), 2,400 coins after costs, 38 SkyBlock XP, a Dolphin Pet, the ship to the Backwater Bayou | [fishing-outpost-chapters.md](fishing-outpost-chapters.md) |
 | **Golemforge, Chapter I** | Golemsmith Gabriel, -10.5 71 -244.5, through the Coal Mine | 7 tasks, 700 Mining XP, a Copper Golem Pet, the Golemforge travel scroll (+15 SkyBlock XP), the Iron Mine | [mining-chapters.md](mining-chapters.md) |
 
-- **Fishing first** *(ours)*. It needs almost nothing and it pays coins. You must wear the full Angler set for its last chapter: eight pieces, 100 coins each, at the Fishing Merchant. It also asks for Taming I at Kat, so keep a pet summoned while you play.
+- **Fishing first** *(ours)*. It needs almost nothing and it pays coins. You must wear the full Angler set for its last chapter: eight pieces, 100 coins each, at the Fishing Merchant. Buy them before you fish. It also asks for Taming I at Kat (Pet Care, 10.5 72 -53.5), so keep a pet summoned while you play.
 - **Golemforge second.** With the two Hub quests you reach 900 Mining XP. Mining V needs 1,175, and the copper you mine covers the rest. Mining V opens reforging.
 - **A bank is there too:** Banker John at 17.5 70 -257.5.
 - Iron comes after Chapter I and gold after Chapter II. The Deep Caverns open after Chapter III, the Dwarven Mines after four more chapters there. **No Mining level or enchanted items are needed for that any more.**
@@ -105,8 +114,8 @@ A second cookie comes with the Safety First quest at Level 10, once per profile.
 | Buy | From | Coins | Notes |
 | --- | --- | --- | --- |
 | Wooden tools for minions | Lumber Merchant, by the Lumber Jack | 5 each | Or craft them |
-| Angler set and Diamond Sword | Fishing Merchant, 95.5 68 -46.5 | 800 and 50 | Both are chapter tasks |
-| Beginner sacks (Agronomy, Foraging, Combat, Fishing) | The merchant of each skill | 250 each | Only for the skill you do now. **Skip the Mining one:** Golemforge Chapter II gives it |
+| Angler set, Diamond Sword, Beginner Fishing Sack | Fishing Merchant, 95.5 68 -46.5 | 800, 50 and 100 | All three are chapter tasks |
+| Beginner sacks (Agronomy, Foraging, Combat) | The merchant of each skill | 250 each | Only for the skill you do now. **Skip the Mining one:** Golemforge Chapter II gives it |
 | Bow and Flint Arrows | Weaponsmith, -50.5 69 -85.5 | 25, and 5 each | Not needed yet |
 | Artisanal Shortbow | Weaponsmith | 600 | Needs Combat IV |
 
@@ -119,7 +128,7 @@ A second cookie comes with the Safety First quest at Level 10, once per profile.
 | Source | Coins |
 | --- | --- |
 | Hub quests in the route | 2,160 |
-| Fishing Outpost chapters, after costs | 2,500 |
+| Fishing Outpost chapters, after costs | 2,400 |
 | Skill levels: Fishing VI, Mining, Farming, Foraging and Combat V, Enchanting II | 15,350 |
 
 ## Dying
@@ -127,7 +136,7 @@ A second cookie comes with the Safety First quest at Level 10, once per profile.
 - Since 0.28 a death costs **10% of your purse** (it was 50%). You keep all items. Coins in the bank are safe.
 - Falling into the void on your own island costs nothing, unless you are in combat.
 - A Booster Cookie saves everything. A Piggy Bank does too, but only for losses above 20,000 coins, so it does nothing for you yet.
-- The Graveyard is harder at night. Go by day.
+- The Graveyard is harder at night: more zombies, and Zombie Villagers come out. Go by day.
 
 ## Minion slots and unique crafts
 
@@ -191,24 +200,24 @@ One item takes two actions. Every tier needs the one before it in the middle, an
 | Source | SkyBlock XP *(ours)* |
 | --- | --- |
 | Ten Hub quests | 50 |
-| Fishing Outpost chapters | 30 |
+| Fishing Outpost chapters (30), Marvin's two catches (3), the engine fitted on the Ship (5) | 38 |
 | Golemforge Chapter I and its scroll | 20 |
 | Skills: Fishing VI, four skills at V, Enchanting II | 140 |
 | 30 collection tiers (4 each) | 120 |
 | 40 Fairy Souls | 80 |
 | 14 minion crafts | 14 |
 | Smelting Talisman | 3 |
-| **Total** | **457, SkyBlock Level 4** |
+| **Total** | **465, SkyBlock Level 4** |
 
 This is a full day. A short evening ends near Level 2 or 3. For **Level 7**, add about 40 more souls, 30 more collection tiers, Golemforge Chapters II and III, three Common pets and two skill levels *(ours)*.
 
 | Level | Opens |
 | --- | --- |
 | 3 | Elizabeth's shop |
-| 5 | The Garden (`/warp garden`) and the Wardrobe |
+| 5 | The Garden and the Wardrobe. Sam appears on your island and takes you there; after that `/warp garden` works |
 | 6 | Block and mob drops go to you by themselves |
 | 7 | The Bazaar |
-| 10 | Safety First |
+| 10 | Safety First: a second free Booster Cookie and the Safety Badge, from Susan next to Elizabeth |
 
 The **SkyBlock Guide** in your menu lists the next tasks for your stage. Half of the Starter tasks open the next list.
 
@@ -251,4 +260,4 @@ The **SkyBlock Guide** in your menu lists the next tasks for your stage. Half of
 ## Open questions
 
 - **Does the starter Cobblestone Minion count as a unique craft?** No source says so. Our list has you craft one anyway, so the total of 15 is safe.
-- **Lumber Jack's Foraging XP:** Fandom says 100, [npc-quests.md](npc-quests.md) has 150. It changes nothing you do.
+- **Combat V on the first day** is the slowest part of the XP table: a Graveyard Zombie pays 5 Combat XP, so it takes about 215 kills after the Bartender's 100 *(ours)*. Stop at Combat III or IV if you are short of time; the total drops by 5 or 10.

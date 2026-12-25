@@ -1,7 +1,7 @@
 # How to run Kuudra, from Basic to Infernal
 
 > **Topic:** Kuudra runs: tiers, keys, phases, roles, gear, chests, armor and profit · **Area file:** [crimson-kuudra-rift.md](../crimson-kuudra-rift.md) · Related guides: [crimson-isle.md](crimson-isle.md) (reputation, minibosses, Heavy Pearls, Vanquishers), [making-money.md](making-money.md), [dungeons.md](dungeons.md) (Storm armor, Hyperion, Rend), [accessories.md](accessories.md), [collections.md](collections.md), [pets.md](pets.md)
-> **Checked:** 2026-12-24 · **Current as of:** patch 0.28 (2026-12-08) and the 2026-12-15 fixes, which do not mention Kuudra. The last change was 0.27.3 (2026-11-17, Tentacle Dye odds doubled, cheaper Twilight Arrow Poison). The big one for runs is **0.26.1** (2026-07-22): weaker mobs, and two tricks from older guides stopped working.
+> **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08) and the 2026-12-15 fixes, which do not mention Kuudra. The last change was 0.27.3 (2026-11-17, Tentacle Dye odds doubled, cheaper Twilight Arrow Poison). The big one for runs is **0.26.1** (2026-07-22): weaker mobs, and two tricks from older guides stopped working.
 > **Fact-checked:** 2026-12-24, second reader
 > **Sources:**
 > - Patch notes, Minecraft Wiki: [0.26.1](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/July_22/Main) (rev 822669), [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (864524), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636), [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (902630), [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (900593), [2026-02-24](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/February_24) (818905), all searched for Kuudra terms, not read whole.
@@ -13,14 +13,18 @@
 
 ## The short version
 
+Kuudra is a boss fight for a party of up to four in an arena of its own on the Crimson Isle. It has five tiers, from Basic to Infernal.
+A run is free; a **Kuudra Key** opens the better of the two reward chests. You need Combat XXII and a faction questline to get in.
+
 1. **Finish your faction's questline.** Elle takes you to Basic Kuudra near its end. Each higher tier needs the tier below and more reputation (1,000 / 3,000 / 7,000 / 12,000).
-2. **Start as a Specialist.** Bring any lava rod and ender pearls. Your job is one crate, then building the Ballista. Do not go in as the stunner on your first runs.
-3. **Spend your first Crimson Essence at Vulcan**, not on armor stars: Headstart, Fresh Tools, Strongarm (7,500 together). They make every later run faster.
+2. **Start as a Specialist**, one of four roles you pick inside the run. Bring any lava rod and ender pearls. Your job is to fish one supply crate out of the lava, then to build the Ballista (the big crossbow in the middle). Do not go in as the stunner, the player who is shot into Kuudra, on your first runs.
+3. **Spend your first Crimson Essence at Vulcan** (an NPC who sells permanent perks), not on armor stars: Headstart, Fresh Tools, Strongarm (7,500 together). They make every later run faster.
 4. **Basic and Hot end with the Ballista. Burning and Fiery end with a stun and a hail of arrows. Infernal adds a real health bar.** So Burning is where you need a bow and 3 pieces of Terror armor.
 5. **Look inside the paid chest before you use the key.** Unopened chests wait 72 hours at Vesuvius or Croesus.
 6. **Sell your Kuudra Tentacles or make the accessory.** One sold for about 2.9M coins on 2026-12-24, and any tier's paid chest can hold one.
 7. **Learn Fiery well before Infernal.** You can only wear Infernal armor after your first Infernal clear, so that first clear happens in Fiery gear.
 8. **Ignore "drain your mana" advice.** The End Stone Sword and Strong Mana trick has not worked since 0.26.1.
+9. **Where to stop:** Fiery with three Terror pieces is a full money method. Infernal asks for billions in gear; go there only when Fiery runs are routine.
 
 ## Unlocking and keys
 
@@ -236,7 +240,9 @@ What this says:
 - **Low tiers live from the tentacle.** Most of the average on Basic and Hot is one drop in six. A Basic chest without one is usually worth leaving, unless a shard or book in it sells *(ours)*.
 - **On Infernal the essence alone nearly covers the key.** The jackpots come on top. Fatal Tempo alone adds about 160,000 per chest (0.2% of 81M, price of 2026-12-18).
 
-**Coins per hour, Infernal:** a tracker quoted on 2026-12-16 had about 69M from 20 hours of 27 players [m 2:58]. [making-money.md](making-money.md) has 42M to 80M. "Up to 140M" is from April with a very good party [v 21:31]. Lower tiers have no measured rate that we found, and finding a party costs real time [b 12:15].
+**Coins per hour, Fiery:** one video of 2026-12-17 (Trusteed, reported by another reader of ours, not read for this guide) measured 41M an hour after keys over 27 runs.
+
+**Coins per hour, Infernal:** a tracker quoted on 2026-12-16 had about 69M from 20 hours of 27 players [m 2:58]. [making-money.md](making-money.md) has 42M to 80M. "Up to 140M" is from April with a very good party [v 21:31]. Basic to Burning have no measured rate that we found, and finding a party costs real time [b 12:15].
 
 ## Armor: what to build and what it costs
 

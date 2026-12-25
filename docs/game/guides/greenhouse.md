@@ -1,7 +1,7 @@
 # How to run the Greenhouse: mutations, layouts, analysis and chips
 
-> **Topic:** the Greenhouse plot on the Garden: unlock, growth and water, every mutation, first layouts, the Crop Analyzer, Garden Chips, Sowdust and profit · **Area file:** [farming-garden.md](../farming-garden.md#greenhouse-and-mutations-dec-2025-update-024) (from before August 2026: its yields, unique bonus and decay notes are old) · Related guides: [garden.md](garden.md), [jacobs-contests.md](jacobs-contests.md), [npc-quests.md](npc-quests.md), [making-money.md](making-money.md)
-> **Checked:** 2026-12-24 · **Current as of:** patch 0.28 (2026-12-08), which only renamed Copper to **Brass** here. The rules in force come from **0.27.2** (2026-10-06: decay, water, unique bonus), the crop amounts from **2026-08-20**, the crop NPC prices from **0.27.3** (2026-11-17).
+> **Topic:** the Greenhouse plot on the Garden: unlock, growth and water, every mutation, first layouts, the Crop Analyzer, Garden Chips, Sowdust and profit · **Area file:** [farming-garden.md](../farming-garden.md#greenhouse-and-mutations-dec-2025-update-024) (brought up to 0.28 on 2026-12-25; it keeps only the rules a mod needs and points here for the tables) · Related guides: [garden.md](garden.md), [jacobs-contests.md](jacobs-contests.md), [npc-quests.md](npc-quests.md), [making-money.md](making-money.md)
+> **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08), which only renamed Copper to **Brass** here. The rules in force come from **0.27.2** (2026-10-06: decay, water, unique bonus), the crop amounts from **2026-08-20**, the crop NPC prices from **0.27.3** (2026-11-17).
 > **Fact-checked:** 2026-12-25, second reader
 > **Sources:**
 > - Minecraft Wiki, by page name (revision): [Greenhouse](https://hypixelskyblock.minecraft.wiki/w/Greenhouse) (904428), [Mutations](https://hypixelskyblock.minecraft.wiki/w/Mutations) (882636), [Crop Analyzer](https://hypixelskyblock.minecraft.wiki/w/Crop_Analyzer) (891677), [Garden Chips](https://hypixelskyblock.minecraft.wiki/w/Garden_Chips) (891870), [Sowdust](https://hypixelskyblock.minecraft.wiki/w/Sowdust) (904286), Watering Cans (884483), Dead Plant (880606), Flora Shard (903463), Ethereal Vine (881089), Rosewater Flask (894250), Enchanted Clock (900254), Better Advertising (895018), Dragonfly (899215), Tater, Cropie, Squash and Fermento Armor (893594, 893593, 893592, 881184), SkyBlock Levels/Tasks (891108), and the pages of 25 single mutations (879986 to 903786).
@@ -12,6 +12,9 @@
 > - Lines marked *(ours)* are our own sums, checked with a script, or our advice.
 
 ## The short version
+
+A **mutation** is a special plant that appears by itself on an empty slot when the right plants stand around it. **Brass** is the
+Garden's currency (called Copper before 0.28). An **Ethereal Vine** is the item that opens one more slot.
 
 1. **Unlock at Garden VII.** Accept the **Carpenter's** visitor offer, give his blueprint to **Sam**, bring her 64 Enchanted Oak
    Logs and 128 Enchanted Sand, then turn a plot into a Greenhouse at the Desk. Her tutorial gives you a watering can and the
@@ -27,6 +30,8 @@
 7. **Climb the tree** to the Sundial (5 Chloronite) and later the Rose Dragon (five Legendary mutations).
 8. **You can stay away.** Since October 2026 dry plants stop instead of dying, and plants do not decay before they have helped to
    make a set number of mutations.
+9. **Where you can stop:** with two Greenhouses of cheap Common mutations and the Sundial. They earn about half of the best
+   layouts for almost no money. The Rose Dragon and the dear layouts are a long extra, not a need.
 
 ## Unlocking it
 
@@ -312,8 +317,8 @@ Epic (level 15), 16 more for Legendary (level 20), so **21 chips** in all. Level
 | Sowledge | +10 / 18.75 / 30 Farming Wisdom | 200 Brass at SkyMart |
 | Overdrive | +50 / 90 / 140 Crop Fortune for the contest crop | Anita, 2 Gold medals |
 | Mechamind | +15 / 30 / 50% tool XP | Anita, 1 Gold medal |
-| Hypercharge | temporary fortune buffs 30 / 60 / 100% stronger | Visitor offers, 2% |
-| Quickdraw | visitor timer -15 / 30 / 50% when you farm | Visitor offers, 2% |
+| Hypercharge | temporary fortune buffs 30 / 60 / 100% stronger | Visitor offers, 3% (2% on its own wiki page) |
+| Quickdraw | visitor timer -15 / 30 / 50% when you farm | Visitor offers, 3% (2% on its own wiki page) |
 | Vermin Vaporizer | +30 / 60 / 100 Bonus Pest Chance | Dragonfly pest, 2% |
 | Rarefinder | +15 / 30 / 50 Overbloom | Farming crops, 1 in 200,000 |
 

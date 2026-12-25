@@ -1,6 +1,6 @@
 # How to start every Slayer: first boss of each, gear and order
 
-> **Topic:** Slayers: order, costs, what to kill, what to bring and the traps of each boss (0.28: Wolf Slayer rework and Tier V) · **Area file:** [combat-slayers.md](../combat-slayers.md) (level rewards and drops; part of its boss numbers are older than this guide) · Related guides: [gear-progression.md](gear-progression.md), [magic-find-pet-growth.md](magic-find-pet-growth.md), [mayors.md](mayors.md), [making-money.md](making-money.md), [rift.md](rift.md), [crimson-isle.md](crimson-isle.md), [hunting.md](hunting.md)
+> **Topic:** Slayers: order, costs, what to kill, what to bring and the traps of each boss (0.28: Wolf Slayer rework and Tier V) · **Area file:** [combat-slayers.md](../combat-slayers.md) (level rewards, every drop table, and what a mod reads) · Related guides: [gear-progression.md](gear-progression.md), [magic-find-pet-growth.md](magic-find-pet-growth.md), [mayors.md](mayors.md), [making-money.md](making-money.md), [rift.md](rift.md), [crimson-isle.md](crimson-isle.md), [hunting.md](hunting.md)
 > **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08) and the patch of 2026-12-15. The notes of 2026-12-16 are alpha and not used here.
 > **Fact-checked:** 2026-12-25, second reader
 > **Sources:**
@@ -12,23 +12,30 @@
 
 ## The short version
 
+A slayer quest is a boss you pay for. There are six lines (kinds of boss), each with four or five
+tiers (difficulty steps). You need Combat V for a Tier II and nothing but an early sword for the
+first boss.
+
 1. **Start at Maddox** in the basement of the Hub Tavern (about -83, 68, -129). Pick a line and a
-   tier, pay, and kill that kind of mob until the Combat XP bar is full. The boss appears where the
-   last mob died.
+   tier, pay, and kill that kind of mob until the Combat XP bar on the sidebar is full. The boss
+   appears where the last mob died.
 2. **The order is a chain:** Revenant II opens Tarantula, Tarantula II opens Sven, Sven IV opens
-   Voidgloom, and Voidgloom III opens Inferno. The Vampire line is in the Rift. The quest fees of the
-   whole chain up to your first Inferno I are 138,000 coins *(ours)*. Gear is the real price.
+   Voidgloom, and Voidgloom III opens Inferno. The Vampire line is apart: it is in the Rift, and
+   MCW's boss page asks for a Sven III kill. The quest fees of the whole chain up to your first
+   Inferno I are 138,000 coins *(ours)*. Gear is the real price.
 3. **First day:** Revenant I with an early sword, Revenant II at Combat V, then Tarantula I and II.
    **Stop there and gear up.** Since 0.28 a Sven I has 10,000 HP and hits for 200.
 4. **Get Zombie Slayer III early.** It gives the Maddox Batphone recipe (it was Wolf Slayer III before
    0.28) and the Revenant Falchion, your first real slayer sword.
-5. **Kill every tier once.** Each first kill gives permanent Combat Wisdom: +1 for Tiers I to III, +2
-   for Tiers IV and V, +38 in total.
+5. **Kill every tier once.** Each first kill gives permanent Combat Wisdom, the stat that adds 1% to
+   all Combat XP per point: +1 for Tiers I to III, +2 for Tiers IV and V, +38 in total.
 6. **Bring melee for Sven.** Since 0.28 the boss ignores arrows and ability damage at every tier.
 7. **Before Inferno II, craft both Blaze daggers.** They need Blaze Slayer II, which is six Tier I
    kills *(ours)*. Without them the boss takes 1% of your damage.
 8. **For an easier grind, bring Zombie, Spider and Wolf Slayer all to level VI.** That unlocks
-   Auto-Slayer. One line at VI is not enough.
+   Auto-Slayer, which starts the next quest for you. One line at VI is not enough.
+9. **Where to stop:** level VII in a line opens its Tier V and takes 200 Tier IV quests. Levels VIII
+   and IX are for players who farm that boss for money.
 
 ## Before the first quest
 
@@ -56,7 +63,8 @@
 - **Maddox Batphone:** 7 Enchanted Cobblestone, 1 Enchanted Redstone, 1 Enchanted Iron, at Zombie
   Slayer III. It does not work in dungeons or in the Rift.
 - **Abiphone:** give Maddox a Batphone and he becomes a contact ([abiphone-contacts.md](abiphone-contacts.md)).
-- **In the Rift:** Maddox stands at 204, 77, 45. The Maddox Badphone (Batphone plus 8 Coven Seals,
+- **In the Rift:** Maddox stands at 204, 77, 45 in Stillgore Château. He only offers quests after you
+  show him a Healing Melon (12 Vampiric Melons). The Maddox Badphone (Batphone plus 8 Coven Seals,
   Vampire Slayer II) calls him from anywhere there.
 
 **When to do it**
@@ -74,10 +82,10 @@ current perks are in [mayors.md](mayors.md).
 | Wolf | Sven Packmaster | Tarantula II | 2,000 | 750 | 10,000 | 200 | Hub Ruins, the Park caves |
 | Enderman | Voidgloom Seraph | Sven IV | 2,000 | 2,750 | 300,000 | 800 per s | The End |
 | Blaze | Inferno Demonlord | Voidgloom III | 10,000 | 6,000 | 2,500,000 | 45 true per s, 115 when low | Crimson Isle (Combat XXII) |
-| Vampire | Riftstalker Bloodfiend | Sven, see [question 1](#open-questions) | 2,000 Motes | 360 | 625 | 0.5 hearts per s | Stillgore Château, the Rift |
+| Vampire | Riftstalker Bloodfiend | Sven III and a Healing Melon, see [question 1](#open-questions) | 2,000 Motes | 360 | 625 | 0.5 hearts per s | Stillgore Château, the Rift |
 
 Every tier above I needs the tier before it. Tiers II, III, IV and V also need Combat V, X, XV and
-XXV. Tier V needs that line's Slayer level VII as well.
+XXV. Tier V needs that line's Slayer level VII as well, except in the Vampire line, which ends at level V.
 
 ## Tier tables
 
@@ -158,7 +166,7 @@ Kill counts are *(ours)*: XP needed divided by the mob's XP, with no Wisdom and 
 - Take the strongest mob you kill in one or two hits. A stronger mob that takes ten hits is slower
   *(ours)*.
 - **Use two pets.** Fill the bar with the pet that gives Combat Wisdom for that mob: Ghoul, Tarantula,
-  Hound or Enderman give up to +50 at level 100, a Wolf +30. Swap to a damage pet for the boss.
+  Hound or Enderman give up to +50 at level 100 (the Enderman only as a Mythic pet), a Wolf +30. Swap to a damage pet for the boss.
 - More about the End is in [dragons-and-the-end.md](dragons-and-the-end.md), and about Galatea in
   [foraging.md](foraging.md).
 
@@ -366,9 +374,10 @@ Polar Bears. How to get to Stillgore Château is in [rift.md](rift.md).
 
 ## Open questions
 
-1. **What opens the Vampire line?** The MCW Slayer page says Sven II. The MCW boss page and tutorial say
-   Sven III. A copy of the Rift menu on Fandom (2025) shows a player with no slayer levels who can start
-   Tier I. Ask Maddox in the Rift; you need Sven IV for the Enderman line anyway.
+1. **What opens the Vampire line?** The MCW boss page (903277, the newest) and tutorial say a Sven III
+   kill, the MCW Slayer page says Sven II. A copy of the Rift menu on Fandom (2025) shows a player with
+   no slayer levels who can start Tier I, and Fandom names only the Healing Melon for Maddox. Sven III
+   is safe under all of them, and you need Sven IV for the Enderman line anyway.
 2. **How hard do Sven III and IV hit?** The 0.28 notes say 800 and 1,200. The MCW boss page, edited on
    2026-12-24, says 600 and 800. Prepare for the higher numbers.
 3. **Is the slayer RNG meter back on after its pause in December?** No later note mentions it. Look at the

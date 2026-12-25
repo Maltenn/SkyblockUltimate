@@ -15,6 +15,9 @@
 
 ## The short version
 
+A minion is a small helper you place on your Private Island. It makes one kind of item all day, also while you are offline, until it is full.
+You craft it from that item (80 for Tier I, with the first collection tier), and you start with 5 slots.
+
 1. **Fill every slot on day one.** A Tier I minion makes back its own material within three hours.
 2. **Craft wide, not high.** Slots count every new type and every new tier. Tiers I to IV of 60 easy minions are 240 crafts: 11 extra slots.
 3. **Start the five free slot upgrades at Elizabeth** as early as you can. They take 53 days in all.
@@ -40,9 +43,10 @@
 
 ## Minion slots
 
-5 to start, up to 22 from unique crafts, up to 5 from Elizabeth. That is 32.
+5 to start, up to 23 from unique crafts, up to 5 from Elizabeth. **The maximum is 33.** Our live recording of 2026-12-14 shows it: a player with 668 of 798 crafts and all five
+upgrades had `Minion limit: 31/33`, and the menu asked for 32 more crafts for the 32nd slot.
 
-**Slot 33:** the wiki raised its maximum from 32 to 33 on 2026-12-17 without a source. The likely reason is a 23rd step at **750 crafts** *(ours)*: the steps are 50 apart, and 0.28 lifted all possible
+**Slot 33:** only its craft count is open. It is probably a 23rd step at **750 crafts** *(ours)*: the steps are 50 apart, and 0.28 lifted all possible
 crafts from 719 to 798. At 700, look at the Minion Head in `/craftedminions`: it says what the next slot needs.
 
 | Unique crafts | 5 | 15 | 30 | 50 | 75 | 100 | 125 | 150 | 175 | 200 | 225 |
@@ -74,7 +78,7 @@ Tarantula, Sven, Voidling and Inferno. The other **60** only need their own mate
 | X | 600 | 20 | 81,712 |
 | XI | 660 | 21 | 163,632 |
 
-Slot 22 needs 40 more, from Tier XII or from the eight special minions. You never need all of them.
+Extra slot 22 needs 40 more, from Tier XII or from the eight special minions, and extra slot 23 probably 50 after that. You never need all of them.
 
 The item counts are for the **cheap family**: Cobblestone, End Stone, Obsidian, Sand, Gravel (Flint), Clay, all six logs, Wheat, Pumpkin, Mushroom, Nether Wart, Magma Cube,
 Zombie, Skeleton and Spider. Chicken and Ice are within 1%. The others cost more:
@@ -303,7 +307,7 @@ harvest into the distillate's item. Only Hypergolic (Legendary) fuel can drop a 
 ## Derpy
 
 - His **TURBO MINIONS** perk doubles all output, also of multiplying fuels.
-- **Next chance:** he can be on the ballot that opens on 2027-01-07. If he wins, he rules from **2027-01-11 07:15 UTC** for five days and four hours ([mayors.md](mayors.md)).
+- **Next chance:** he can be on the ballot of Year 536, where voting opens on 2027-01-07. If he wins, he rules from **2027-01-11 07:15 UTC** for five days and four hours ([mayors.md](mayors.md)).
 - Empty every minion just before the term, and load Catalysts then.
 - **First 32 h 45 min of the term:** the game counts only half of your time away and then doubles the output. So time away brings no extra items *(ours, from the wiki's rule)*, but timed fuel lasts
   twice as long. Time at home is really doubled. After that, everything is doubled and fuel burns as always.
@@ -339,7 +343,7 @@ harvest into the distillate's item. Only Hypergolic (Legendary) fuel can drop a 
 ## For the mod
 
 - **`minions.tsv`:** Fishing XII has 15 s, the wiki says 30 s. The Cod stone made it a Cod Minion, so the row can be a legacy entry that is never suggested as a craft.
-- **Crafted Minions total:** 798 tiers, without the Fishing Minion. The slot ladder in `CraftedMinions.java` stops at 650: add 700 (slot 22), and 750 once somebody has seen it.
+- **Crafted Minions total:** 798 tiers, without the Fishing Minion. The slot ladder in `CraftedMinions.java` stops at 650: add 700 (extra slot 22). The maximum is 33 (recorded), so read the next step from the menu's own line until somebody has seen the count for the last slot.
 - **Slot path (`items.minion_helper`):** already the cheapest set of crafts. Add "this gives you slot 17" and the SkyBlock XP of the same crafts.
 - **Upgrade advice:** show days to pay back for the next tier **against the current tier**, not for the whole minion, and compare it with filling an empty slot. The same for buckets, Infusion, Free Will and Flycatcher.
 - **Full in N:** 960 items or 960 enchanted items. Say "full in 3 h, add a compactor" on the first full minion.
@@ -349,5 +353,5 @@ harvest into the distillate's item. Only Hypergolic (Legendary) fuel can drop a 
 
 ## Open questions
 
-1. **Slot 33:** is it a 23rd step at 750 crafts? Only the menu of a player with 750 or more can show it. It changes nothing before that.
+1. **Slot 33:** it exists (recorded `31/33`). Is its step at 750 crafts? The menu of a player with 700 or more shows it. It changes nothing before that.
 2. **SkyCofl against the wiki table:** they differ most on Vampire, Ghast and Tropical Fish. Both use different prices (sell offers against instant sales), and neither shows how many sales it assumes.

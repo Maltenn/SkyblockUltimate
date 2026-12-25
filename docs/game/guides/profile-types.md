@@ -72,7 +72,7 @@ So on a new profile, start **Minion Slots** at SkyBlock Level 3. All five steps 
 | Step | Do | Why it matters more on Ironman |
 | --- | --- | --- |
 | **1. Day one** | [first-day.md](first-day.md): free Undead Sword, Hub quests, Farming to 10, five minions | You cannot buy the boring materials |
-| **2. Sacks** | Beginner sacks from the Farm, Mining, Lumber, Fishing, Combat and Husbandry Merchants, 250 coins each, then the crafted ones | Everything you find is worth keeping, and chests fill within a day. V1 (7:43) names this as the worst early problem |
+| **2. Sacks** | Beginner sacks from the Farm, Lumber, Fishing, Combat and Husbandry Merchants, 250 coins each (the Fishing one 100), then the crafted ones. Golemforge Chapter II gives the Mining one | Everything you find is worth keeping, and chests fill within a day. V1 (7:43) names this as the worst early problem |
 | **3. Carpentry 3 and the free quests** | Carpenter (64 wool), The Park's quests for the Park Armor, a Grandma Wolf Pet at the Spider's Den | Quick Crafting needs a rank, but saves hours |
 | **4. Enchanting 10** | Craft the Experimentation Table (8 logs and an Experience Bottle) and use it every day | Best books and XP without a market. The way from level 10 to 18 also paid V1 about 300,000 coins (9:17) |
 | **5. Golemforge and Deep Caverns chapters** | They open the Dwarven Mines since 0.28 | Your first safe daily income |

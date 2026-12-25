@@ -1,7 +1,7 @@
 # Mayors and ministers
 
 > **Topic:** what each mayor and minister changes, what to do and what to hold back in each term, voting, and a planner to Year 536 · **Area file:** [islands-events-mayors.md](../islands-events-mayors.md) (section 4) · Neighbours: [events calendar](events-calendar.md), [Diana](diana.md), [trading](trading.md)
-> **Checked:** 2026-12-24 · **Current as of:** the **2026-12-07** patch (Scorpius gone) and **0.28** (2026-12-08, Diana's pet perk). Before them **0.27.3** (2026-11-17, Pathfinder) and **0.27.2** (2026-10-06, Mining Fiesta, Extra Event). The 2026-12-15 fixes name no mayor.
+> **Checked:** 2026-12-25 · **Current as of:** the **2026-12-07** patch (Scorpius gone) and **0.28** (2026-12-08, Diana's pet perk). Before them **0.27.3** (2026-11-17, Pathfinder) and **0.27.2** (2026-10-06, Mining Fiesta, Extra Event). The 2026-12-15 fixes name no mayor.
 > **Fact-checked:** 2026-12-25, second reader
 > **Sources:**
 > - Patch notes on the Minecraft Wiki (MCW): [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (rev 864524), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636), [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (902630), [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (900593). The [2026-12-07](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_7) page (895240) is only a stub.
@@ -147,7 +147,7 @@ These chests and gifts also hold the Party equipment, Party the Fish and Candy t
 
 - **Save up for him:** Bits for extra Experimentation Table rounds, and potion ingredients. The exception to emptying: a slow minion whose items give much skill XP. Leave it full and collect in his term for +50% XP.
 - **Not worth waiting for:** Mining and Fishing. Cole and Marina are better on public islands and come far more often.
-- In his first 33 hours time away from your island counts oddly for timed fuel. You still get the doubled output ([minions](minions.md#derpy)).
+- **His first 32 h 45 min are weaker for minions you leave alone.** The game counts only half of your time away and then doubles the output, so time away brings no extra items *(our reading of the wiki's rule)*. Timed fuel lasts twice as long in those hours, and time on your island is really doubled. After that everything is doubled ([minions](minions.md#derpy)).
 
 ### Jerry, special (always 3 perks)
 
@@ -287,7 +287,8 @@ Finnegan and Marina are close enough that the minister is open. With Finnegan yo
 | 2025-12-15 | 0.24 | Mayors visit the Garden, Voter's Badges |
 | 2026-04-28 | 0.24.4 | Finnegan: Grand Feast replaces Pelt-pocalypse |
 | 2026-06-19 | | Jerry no longer borrows the Grand Feast |
-| 2026-10-06 | 0.27.2 | **Mining Fiesta lasts the whole term,** weaker: Wisdom +75 to +25, +25% Fortune instead of double drops, minerals five times rarer. Fiesta Flask, Packrat Shard. Extra Event is never a Fiesta |
+| 2026-10-06 | 0.27.2 | **Mining Fiesta lasts the whole term,** weaker: Wisdom +75 to +25, +25% Fortune instead of double drops, minerals five times rarer (Breaking Power in 10,000, before in 2,000). Fiesta Flask, Packrat Shard. Extra Event is never a Fiesta |
+| 2026-10-14 | | Mineral and Glossy Gemstone chance doubled to Breaking Power in 5,000, where it stands now |
 | 2026-11-17 | 0.27.3 | **Pathfinder:** +20 Magic Find, doubled on slayer bosses, instead of "20% more often" |
 | 2026-11-30 | | Diana beats Scorpius: the first special candidate to lose |
 | 2026-12-07 | | **Scorpius guilty, gone for good** |

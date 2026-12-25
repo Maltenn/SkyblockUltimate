@@ -14,12 +14,12 @@
 ## The short version
 
 1. **Always have a pet out**, of the type of the skill you are doing. Another type earns only a third.
-2. **Craft the cheap ones and take them to Kat.** Thirteen pets go from Common to Legendary for 18,000 or 90,000 coins each,
+2. **Craft the cheap ones and take them to Kat,** the Hub NPC who raises a pet's rarity for coins, materials and waiting time. Thirteen pets go from Common to Legendary for 18,000 or 90,000 coins each,
    in an hour or less each. That is most of your early Pet Score *(ours)*.
 3. **Taming 20 first.** Kat needs Taming 1, 5, 10, 20 and 25 for the five steps.
 4. **Give the pet a growth item** while it levels: a boost from Zog for 1,000 coins, later a Cretan or Hephaestus Urn. Swap to a stat item at level 100; the old item comes back for a fee.
 5. **Fill the Exp Share slot.** A second pet levels for free.
-6. **Leave a pet with Fann.** The Light session is the cheapest per XP; the free one costs nothing.
+6. **Leave a pet with Fann,** the Hub trainer who levels pets while you are offline. The Light session is the cheapest per XP; the free one costs nothing.
 7. **Then buy the pet for your main activity** from the table below.
 
 ## How pet XP works

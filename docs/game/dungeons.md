@@ -130,7 +130,7 @@ Pattern: M2 = 5 x M1, M3 = 20 x M1 for the damage classes and Tank, 4 x and 16 x
 - **Mobs:** all dungeon mobs have 10% (melee), 30% (ranged), 50-80% (magic) magic resistance; random modifiers Flaming, Stormy, Speedy, Fortified, Healthy; mob HP scales with how much of the dungeon is explored. Mini-bosses: Lost Adventurer (all floors), Angry Archaeologist (all), Redstone Warrior (2+), Shadow Assassin (3+), King Midas (3+, only by blowing up his tomb in yellow rooms), Frozen Adventurer (4+). See Dungeon Mobs for the full mob list (Crypt Lurker/Undead/Dreadlord, Tank Zombie to Super Tank Zombie, Zombie Grunt/Soldier/Knight/Commander/Lord, Skeleton line to Skeleton Lord, Sniper, Withermancer, Lonely/Cellar Spider, Wither Miner/Guard on F7).
 - **Crypts:** destroying crypts (with Superboom TNT, Guided Sheep, Explosive Shot, Seismic Wave) spawns Crypt Undead (no Revive Stones from them since 0.27.3); clearing them gives bonus score (up to 5).
 - **Fairy room:** a big tree with Fairies (drop Revive Stones when killed, 100%), plus a healing pool. On F3+ fairies respawn at most 4 times; from F4 they no longer respawn at all.
-- **Trap room** (orange): parkour with Pitfall, Flamethrower, Arrow, Tripwire, Crusher traps and Deathmite pit; 3-secret and 4-secret variants; counts complete only when the last secret is found (upper chest in the 3-secret variant, right-hand chest in the 4-secret). Traps ignore Defense; since 0.26.1 fire, arrows and tripwires take 15% of max health and crushers 30%. Spirit Leap (since 0.19.3) now works in trap rooms; transmission abilities are disabled there.
+- **Trap room** (orange): parkour with Pitfall, Flamethrower, Arrow, Tripwire, Crusher traps and Deathmite pit; 3-secret and 4-secret variants; counts complete only when the last secret is found (upper chest in the 3-secret variant, right-hand chest in the 4-secret). Traps ignore Defense; since 0.26.1 fire, arrows and tripwires take 15% of max health and crushers 30%. A Spirit Leap cannot be used inside a trap room, but you can leap to a player who is in one (MCW Spirit Leap 883847); transmission abilities are disabled there.
 - **Blood Room:** see The Watcher below.
 - **Wizard (F4-F7):** NPC in a book room. Quest: bring back his Crystal Ball (in a hidden lava cavern) for a Blessing of Wisdom. Dialogue `[NPC] Wizard: Mi Wizard, mi lost mi crystal ball` ... `Granted your team a Blessing of Wisdom I`.
 - **Mimic (F6+):** one random secret chest per run is a Mimic (a trapped chest) and wakes when clicked; killing it counts as that secret, adds +2 score and drops a Mimic Fragment.
@@ -145,7 +145,7 @@ Pattern: M2 = 5 x M1, M3 = 20 x M1 for the damage classes and Tank, 4 x and 16 x
 
 ### Dungeon Score (S+ = 300)
 
-Total = Skill + Exploration + Speed + Bonus (max 100 + 100 + 100 + 20 -> shown capped; the most without Paul is 307 on F6 and up, before the rare Prince and Bat points).
+Total = Skill + Exploration + Speed + Bonus (at most 100 + 100 + 100 + 20; the most without Paul is 307 on F6 and up, before the rare Prince and Bat points).
 
 | Rank | Score |
 | --- | --- |

@@ -16,14 +16,17 @@
 
 ## The short version
 
-1. **Get Combat 15.** Mort does not let you lead a run without it ([skills.md](skills.md), [slayers.md](slayers.md)).
+The Catacombs are SkyBlock's dungeons: a party fights through rooms to a boss, on eight floors that get harder.
+**You need** Combat 15, a sword, and one walk to the Dungeon Hub. **This guide ends** with your first clear of Floor VII (F7); after that comes [master-mode.md](master-mode.md).
+
+1. **Get Combat 15.** Mort, the gate keeper, does not let you lead a run without it ([skills.md](skills.md), [slayers.md](slayers.md)).
 2. **Walk through the Dungeon Hub portal in the Hub**, at about -34 72 23. After that, `/warp dhub` works.
 3. **Start as Berserk** if you have a sword and dragon armor. Healer is hard on the first floors, see [Classes](#classes).
 4. **Talk to Mort and open the Party Finder.** Two to five players go in. Solo opens after F3.
-5. **Climb one floor at a time.** Each floor needs the one before it and a Catacombs level: 1, 3, 5, 9, 14, 19 and 24 for F1 to F7.
+5. **Climb one floor at a time.** Each floor needs the one before it and a Catacombs level (the dungeon skill, which rises with every finished run): 1, 3, 5, 9, 14, 19 and 24 for F1 to F7.
 6. **Play your first five clears every day.** They give 40% more Catacombs XP. A failed run does not use one up.
-7. **Reach class milestone 3 in every run.** Under 2 you cannot open chests, under 3 you get less XP.
-8. **From F3 on, nobody revives by themselves.** Carry a Revive Stone.
+7. **Reach class milestone 3 in every run.** A milestone marks how much damage you dealt, took or healed in that run. Under 2 you cannot open chests, under 3 you get less XP.
+8. **From F3 on, nobody revives by themselves.** Get a Revive Stone early in each run: kill a fairy in the pink Fairy room, or buy one from Winona inside the dungeon for 100,000 coins. It brings you back once and vanishes when the run ends.
 9. **The wall is F6 to F7:** about 78 clears of F6 at base XP *(ours)*. Every floor before that goes much faster.
 
 ## Getting in
@@ -86,7 +89,7 @@ These are the values since 0.26.1. Older tables run from 4% to 465%.
 | --- | ---: | --- | ---: |
 | Skeleton Grunt and Rotten Armor | 1 | Mosquito Shortbow | 13 |
 | Heavy Armor | 2 | Superior Dragon Armor | 14 |
-| Dreadlord Sword | 3 | Juju Shortbow, Spirit Mask | 15 |
+| Dreadlord Sword | 3 | Juju Shortbow; Spirit Mask (also needs an M4 clear since 0.27.2) | 15 |
 | Dragon Shortbow | 8 | Reaper Mask | 24 |
 | Unstable, Old, Young, Holy Dragon | 10 | Terminator | 27 |
 | Strong, Wise, Protector Dragon, Aspect of the Dragons | 12 | | |
@@ -127,7 +130,7 @@ for the normal ability and drop for the ultimate, with a weapon in hand. Mort gi
 - **Berserk:** stay on one enemy. Each hit in a row adds 15%, up to 250%. Healing works per hit again: 0.26.1 made it per kill, and the next day's patch took that back.
 - **Mage:** use the Sheep for crypts and weak walls, not for damage. Keep Thunderstorm for the boss, because it needs more than eight minutes to come back.
 - **Archer:** only shortbows are fast enough.
-- **Tank:** wear a damage set for the rooms and the tank set for the boss. Old or Protector Dragon with a Zombie's Heart type helmet is the usual start **[G]**. Do not fall into pits: damage sharing can kill you with your friends, or for them.
+- **Tank:** wear a damage set for the rooms and the tank set for the boss. Old or Protector Dragon (350 Health and 600 Defense, the most Defense of the dragon sets) with a Zombie's Heart type helmet is the usual start **[G]**. Do not fall into pits: damage sharing can kill you with your friends, or for them.
 - **Healer:** the Circle heals 1% a second since 0.26.1 (the class page still shows 2% in one table). Wish comes back 10 seconds sooner for each player it saves under 25% health. A dead Healer revives after 50 seconds.
 
 ## The floors at a glance
@@ -193,7 +196,7 @@ Death here costs about 95 seconds.
 
 The first real test. **There is no revive by itself from here on.**
 
-**Phase 1: four guardians.** The Professor stays behind a barrier until **all four are dead at the same time**. A dead guardian comes back after 10 seconds, each time with 20% less maximum health.
+**Phase 1: four guardians.** The Professor stays behind a barrier until **all four are dead at the same time**. A dead guardian comes back after 10 seconds with 80% of its health (MCW 887468).
 
 | Guardian | Health | Danger | What to do |
 | --- | ---: | --- | --- |
@@ -276,7 +279,7 @@ These still work: Bonzo's Staff, Jerry-chine Gun, Spring Boots, Spirit Leap, Inf
 3. The red pillar is broken. Of the others you need two: purple or green first, then yellow.
 4. **Do not waste a pillar.** If all are used and he lives, the run is stuck.
 
-**Goldor (750M).** He walks behind you and **kills anyone he catches**. You open four gates first:
+**Goldor (750M).** He walks behind you and **kills anyone he catches**. First you finish four sections. A gate closes each of the first three, and the fourth ends at the door to the Core:
 
 | Section | Terminals | Device | Levers |
 | --- | ---: | --- | ---: |

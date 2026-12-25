@@ -176,7 +176,7 @@ Crystal Nucleus. Only the first tank and the first engine take a day. All later 
 | Sunny Side | V | 50 fortune, four times the fuel | plain omelette, 96 Yellow Egg, Flawless Topaz | 6.5M |
 | Spicy | V | 20% more of all three powders | plain omelette, 96 Red Egg, Flawless Ruby | 8.8M |
 | Blue Cheese | V | +1 level on every unlocked HotM perk | plain omelette, 96 Blue Egg, Flawless Sapphire | 214M |
-| Tungsten Regulator | VIII | 1 less Heat or Cold per 500 fuel used | Perfect Opal, 5 Fuel Canister, 5 Tungsten Plate | not listed |
+| Tungsten Regulator | VIII | 1 less Heat or Cold per 500 fuel used (item text; the wiki's Cold and Heat pages still say 100) | Perfect Opal, 5 Fuel Canister, 5 Tungsten Plate | not listed |
 
 **Order** *(ours)*: a cheap module first (Starfall Seasoning early, **Spicy** while you grind powder), then the Mithril-Plated engine. Upgrade the tank when refuelling annoys you.
 Engines past Titanium-Plated belong on a DR-X655, since a sapphire engine costs more than four Topaz drills.
@@ -204,7 +204,7 @@ Chambers need only HotM V, so make them while you wait for the armor's tier. Lat
 
 | At HotM | Forge this | Why |
 | --- | --- | --- |
-| **II** | Four Mithril equipment pieces (3 Enchanted Mithril each, 1 h) | About 24,000 coins for the set. 20 speed and 5 fortune each, plus a Dwarven Mines bonus |
+| **II** | Four Mithril equipment pieces (3 Enchanted Mithril and the matching **Speckled** piece each, 1 h) | About 24,000 coins of Mithril for the set. You own the Speckled set from [Deep Caverns Chapter IV](mining-chapters.md), so do not sell it. Same 20 speed and 5 fortune each, plus Fortune on Mithril and a set bonus |
 | | Travel Scroll to the Dwarven Forge (5 h) | 51,000 coins against 543,000 on the Auction House |
 | | Titanium Talisman (2 Refined Titanium, 14 h) | 15 speed and the base of a long line |
 | | SX-R226; Mithril Lantern (30 min); Powder of One (1 h) | First drill; 40 speed and 10 fortune for 5 minutes; +2.5% Mithril Powder |
@@ -319,6 +319,6 @@ The Copper, Iron and Gold Golem pets are not from here. Golemsmith Gertrude make
 
 ## Open questions
 
-1. **Drill Motor and Golden Plate tier:** the Minecraft Wiki says II for the motor and III for the plate, on the item pages too. Fandom says III for both. At HotM II you buy the plate or the whole motor in any case.
+1. **Drill Motor and Golden Plate tier:** the Minecraft Wiki says II for the motor and III for the plate, on the item pages too. Fandom says III for both, and NotEnoughUpdates-REPO has it the other way round (plate II, motor III). At HotM II you buy the plate or the whole motor in any case.
 2. **Prices** for the forged pets and Perfect Opal were not read.
 3. **The finished message:** the 2024-12-10 notes prove that there is one, but no source gives its text. A recording would settle it.

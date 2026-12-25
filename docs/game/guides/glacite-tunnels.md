@@ -71,7 +71,7 @@ How long until -100, without hits *(ours, from that formula)*:
 
 Chat warns at -25, -50, -75 and -90. **Getting warm:** the Base Camp campfire (20 per second), entering a shaft or
 changing island (back to 0), a Portable Campfire (50, one placed every 5 minutes, each usable once per player), the
-Tungsten Regulator drill part (1 per 100 drill fuel), or a Penguin pet (1 to 6 per sea creature caught). Anywhere outside
+Tungsten Regulator drill part (1 per 500 drill fuel by its item text; MCW's Cold page still says 100), or a Penguin pet (1 to 6 per sea creature caught). Anywhere outside
 the cold areas you regain 1 per second.
 
 ### What to bring
@@ -119,7 +119,7 @@ and every three hours after. The extra powder does not count for commissions, th
 
 (1 + modifiers) / (2,000 - counter - value of this block)
 
-Modifiers add up: Core of the Mountain 9 gives 10%, Surveyor up to 15.75%, Tunnel Vision 30 to 50% for 30 seconds. At
+Modifiers add up: Core of the Mountain 9 gives 10%, Surveyor up to 15% (15.75% with a Blue Cheese Goblin Omelette), Tunnel Vision 30 to 50% for 30 seconds. At
 2,000 the next block is certain. Blocks from Mining Spread or Pickobulus fill only half. `/pity` and the tab list
 show the counter. **The block you choose matters far more than the perks:** all 25% of permanent bonuses only cut the
 average on Tunnel gems from 182 to 178 blocks *(ours)*.
@@ -271,8 +271,8 @@ Helix and Claw left the Excavator in 0.24.5 and come from the [Crystal Nucleus](
 | Spine | 12 | Spinosaurus, with a Flawless Aquamarine |
 | Footprint | 13 | T-Rex, with a Flawless Onyx |
 | Ugly | 16 (Fandom's 14 is wrong: the shape in our solver has 16 tiles) | Goblin, with a Flawless Amber |
-| Helix | Nucleus, 19.5% a bundle | Ammonite, with 300,000 coins (HotM 3, 3 days) |
-| Claw | Nucleus, 2.7% a bundle | Mole, with 300,000 coins (HotM 3, 3 days) |
+| Helix | Nucleus bundle, about 1 in 5 ([odds](crystal-hollows.md#what-the-nucleus-pays)) | Ammonite, with 300,000 coins (HotM 4, 3 days) |
+| Claw | Nucleus bundle, about 1 in 36 | Mole, with 300,000 coins (HotM 4, 3 days) |
 
 Use each fossil in this order:
 
@@ -356,7 +356,7 @@ kill Maniacs, and Resourceful last unless you open many keys.
 
 ## Open questions
 
-- **Dr. Stone's powder:** 20,000 (MCW Fossil, newest), 25,000 (MCW Dr. Stone) or 30,000 (Fandom). Powder buffs apply to
+- **Dr. Stone's powder:** 20,000 (MCW Fossil, 889426), 25,000 since 2026-04-27 (MCW Dr. Stone, 880721) or 30,000 (Fandom). Powder buffs apply to
   donations, so the higher figures may be boosted ones. The HotM XP for all eight is 10,000 or 15,000. Only a recording can
   settle these; donating first is right either way.
 - **Dead Man's Chestplate from a Vanguard Corpse:** its weight is unknown, on MCW too.

@@ -1,6 +1,6 @@
 # How to make money at each stage
 
-> **Topic:** which way of earning coins fits your stage, what each one really pays, what changed the numbers, and how not to lose the coins again · **Area file:** [economy-minions.md](../economy-minions.md) (Fandom copy; its death loss and money notes are older than 0.27.3 and 0.28) · Related guides: [trading.md](trading.md) (Bazaar, auctions, flips, fees), [minions.md](minions.md), [forge.md](forge.md), [greenhouse.md](greenhouse.md), [foraging.md](foraging.md), [kuudra.md](kuudra.md), [master-mode.md](master-mode.md), [slayers.md](slayers.md), [gear-progression.md](gear-progression.md)
+> **Topic:** which way of earning coins fits your stage, what each one really pays, what changed the numbers, and how not to lose the coins again · **Area file:** [economy-minions.md](../economy-minions.md) · Related guides: [trading.md](trading.md) (Bazaar, auctions, flips, fees), [minions.md](minions.md), [forge.md](forge.md), [greenhouse.md](greenhouse.md), [foraging.md](foraging.md), [kuudra.md](kuudra.md), [master-mode.md](master-mode.md), [slayers.md](slayers.md), [gear-progression.md](gear-progression.md)
 > **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08) and its fixes of 2026-12-15. The two patches that moved income: **0.27.3** (2026-11-17: crop NPC prices cut, new slayer drops, better pest and gemstone income) and **0.28** (death costs 10%, Pure ores give less).
 > **Fact-checked:** 2026-12-25, second reader
 > **Sources:**
@@ -16,7 +16,7 @@
 
 1. **First days:** quests and chapters, sell what you do not need, fill your minion slots, and start the free **Coins Allowance** at Elizabeth. Bank your coins.
 2. **SkyBlock Level 5 and 7:** the Garden opens at 5, the Bazaar at 7. From then on sell on the Bazaar, but look at the NPC price first.
-3. **First real income:** Galatea. A few bushes in each of **Agatha's contests** pay 100,000 coins, up to 300,000 an hour, with almost no gear. It needs Foraging XII.
+3. **First real income:** Galatea. A few bushes in each of **Agatha's contests** pay 100,000 coins, up to 300,000 an hour, with almost no gear. It needs Foraging XII and David's training there, which costs 125,000 coins and 64 Fig Logs once ([hunting.md](hunting.md#unlocking-it-the-training)).
 4. **Then pick one method and stay with it.** Foraging has the cheapest full gear. Tarantula Slayer is easy to start. The Critter Safari pays most for its price.
 5. **With about 1.5 billion or more in gear:** Kuudra Fiery (41M in a tested hour after keys) or Master Mode 5 (30M before luck).
 6. **Late:** Kuudra Infernal, M7, finished mining or foraging setups. Claims run from 35M to over 100M an hour.

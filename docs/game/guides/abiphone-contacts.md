@@ -13,7 +13,7 @@
 
 ## The short version
 
-1. **Buy an Abiphone Basic** from **Alda** (Abiphones & Co., Hub, 71 80 -59) for 100,000 coins. Six slots. That is enough for a long time, see point 4.
+1. An **Abiphone** is a phone item: NPCs give you their number, and then you can open their shop or service from anywhere. **Buy an Abiphone Basic** from **Alda** (Abiphones & Co., Hub, 71 80 -59) for 100,000 coins. Six slots. That is enough for a long time, see point 4.
 2. **Hold the phone and right-click an NPC.** He says what he wants. Bring it, right-click again with the phone and choose the give button.
    This works only at the NPC's own place, never with a visitor on your Garden.
 3. **Every contact gives +10 SkyBlock XP, once.** There are **85**, so 850 XP or 8.5 levels.
@@ -195,7 +195,7 @@ Ask him early and do not level the pets. Blue Whale, Elephant, Giraffe, Monkey a
 | Flip+: Flower, Clockwork, Lunar | 100M | 13 | Speed Dial: left-click calls one NPC |
 | AⒷiphone | free on a Bingo profile | 20 | |
 
-All except the Basic come from **Udel** (-78 108 -787) or Nuvian in Scarleton. Trading in an old phone gives no discount since 0.23.4.
+All except the Basic come from **Udel** in Scarleton (-78 108 -787) or **Nuvian** in Dragontail (-693.5 102 -735.5, behind the keypad at -678 107 -736). Trading in an old phone gives no discount since 0.23.4.
 Skip the X: the XI costs the same. A Flip+ is comfort; seven more slots than the Basic cost 99.9M more, while three Trios give nine for 19,350 Bits *(ours)*.
 
 **More slots:**
@@ -247,7 +247,7 @@ Call Mismyla, then swap to your Mining Wisdom tool while it rings; claiming give
 | 2025-01-23 | | Speckled Teacup 30 times more common; fixed at 10% of great catches with 0.22 |
 | 2025-09-02 | 0.23.4 | Alda and the Basic; no trade-in; `/call` with a Booster Cookie |
 | 2026-02-24 | 0.24.2 | Hub rebuilt, nearly everybody moved; Mort wants a Spirit Bone, not a Spirit Mask |
-| 2026-03-31 | 0.24.3 | 25 new contacts; Elizabeth free; Trio limit 15 to 25; TAB completes `/call` |
+| 2026-03-31 | 0.24.3 | 24 new contacts; Elizabeth free; Trio limit 15 to 25; TAB completes `/call` |
 | 2026-04-28 | 0.24.4 | Feast Chef Ted and Feast Baker Scott |
 | 2026-08-11 | | Archie; Miria's number since her island (0.27, 2026-08) |
 | 2026-10-06 | 0.27.2 | Professor Wynd and the weather |
@@ -255,7 +255,7 @@ Call Mismyla, then swap to your Mining Wisdom tool while it rings; claiming give
 | 2026-11-17 | 0.27.3 | G3 case 5,000 Bits, upgrades straight to the GG; Torn Cloth 5%, Pure Mithril Gem 1.5% |
 | 2026-12-08 | 0.28 | Mad Redstone Engineer to the Deep Caverns; Walter, Rusty, Hoppity, Jacob, Anita, Ted, Scott and Plumber Joe moved; "Blacksmith Bill"; Weather Wand from Copper III |
 
-Guides from before 2026-04 miss 30 contacts, and coordinates from before 0.28 are wrong for the nine NPCs above.
+Guides from before 2026-04 miss 29 contacts, and coordinates from before 0.28 are wrong for the nine NPCs above.
 
 ## For the mod
 
