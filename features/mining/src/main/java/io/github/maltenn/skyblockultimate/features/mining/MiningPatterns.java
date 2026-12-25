@@ -88,8 +88,8 @@ final class MiningPatterns {
             "■ Gain +100⸕ Mining Speed.", "■ Gain +100 Mining Speed.", "■ Gain +50☘ Mining Fortune.", "■ Gain +15% more Powder while mining.",
             " ■ -20% Pickaxe Ability cooldowns.", "■ 10x chance to find Golden and", "■ Gain 5x Titanium drops.");
 
-    /** Source: no reference; UNVERIFIED */
+    /** Source: Skysoft MiningAbilityCooldownDisplay.kt and Skyblocker PickobulusHelper.java; OBSERVED (minutes: no reference) */
     static final TextPattern ABILITY = TextPattern.of("tab.mining.ability",
             "(?<name>[^:]+):\\s*(?<state>(?i:Available|Ready)|[\\d dhms]+)",
-            "Mining Speed Boost: Available", "Pickobulus: 1m 2s");
+            "Mining Speed Boost: Available", "Pickobulus: Available", "Pickobulus: 45s", "Pickobulus: 1m 2s");
 }

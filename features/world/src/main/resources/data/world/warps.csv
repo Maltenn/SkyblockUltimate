@@ -1,4 +1,4 @@
-# Names from our own notes. Landings from SkyHanni-REPO, constants/Warps.json (commit cf1cf3a7), and for carnival, murkwater,
+# Names: see WarpList. Landings from SkyHanni-REPO, constants/Warps.json (commit cf1cf3a7), and for carnival, murkwater,
 # deep, garden, jerry, restless, spirit and soul from NotEnoughUpdates-REPO, constants/islands.json (commit e36b8e31).
 # Both MIT: area_places.LICENSE.txt and fairy_souls.LICENSE.txt. Changed: whole blocks, our own names. Where the two differ, the one
 # that lies on SkyHanni-REPO's island graph. Not checked live by us. Empty: not known. epic: a scroll that few have.
@@ -24,7 +24,7 @@ jungle,,the_park,Jungle,true,-467,121,-34
 howl,howling_cave,the_park,Howling Cave,true,-395,96,-62
 spirit,spirit_cave,the_park,Spirit Cave,true,-470,118,-83
 soul,soul_cave,the_park,Soul Cave,true,-437,104,54
-moonglade,galatea,galatea,Galatea,false,-547,109,-22
+moonglade,galatea,galatea,Moonglade Marsh,false,-547,109,-22
 murkwater,murk loch,galatea,Murkwater Loch,false,-645,90,2
 restless,restless_cave,galatea,Restless Spirit,true,-701,82,5
 golem,gold golemforge,gold_mine,Golemforge,false,-4,74,-278
@@ -52,5 +52,5 @@ rift,the_rift,the_rift,The Rift,false,-45,122,69
 bayou,backwater,backwater_bayou,Backwater Bayou,false,-12,74,-10
 lotus,atoll,lotus_atoll,Lotus Atoll,false,-15,71,1
 torrhus,canyon torrhus_canyon,torrhus_canyon,Torrhus Canyon,false,-720,94,141
-spring,springs,torrhus_canyon,Torrhus Springs,false,-634,161,162
-safari,crittersafari,torrhus_canyon,Critter Safari Entrance,false,,,
+springs,spring,torrhus_canyon,Torrhus Springs,false,-634,161,162
+safari,crittersafari,safari,Safari,false,,,

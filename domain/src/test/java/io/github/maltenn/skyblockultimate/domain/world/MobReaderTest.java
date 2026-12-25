@@ -148,6 +148,32 @@ class MobReaderTest {
         assertTrue(shield.health().isEmpty());
     }
 
+    /** The stacks as recorded on 2026-12-14 and 2026-12-17: Hypixel's own icons, no skull. */
+    @Test
+    void liveSlayerTagsAreBossesWithoutASkull() {
+        for (String line : List.of("[Lv393] \uE078 Voidgloom Seraph II 12M/12M❤", "[Lv393] \uE078 Voidgloom Seraph II 30 Hits",
+                "[Lv377] \uE084 Atoned Horror 4.1M/10M❤", "[Lv396] \uE074 Conjoined Brood 12.4M/20M❤")) {
+            var boss = read(body(1, 1, 64, 0, .6, 2.9), tag(2, line, 1, 67.2, 0), tag(3, "03:59", 1, 66.9, 0),
+                    tag(4, "Me's SLAYER BOSS", 1, 66.6, 0)).getFirst();
+            assertTrue(boss.boss(), line);
+            assertTrue(boss.ownedByPlayer(), line);
+        }
+        var other = read(tag(1, "[Lv393] \uE078 Voidgloom Seraph II 12M/12M❤", 1, 66, 0),
+                tag(2, "Players' SLAYER BOSS", 1, 65.7, 0)).getFirst();
+        assertTrue(other.boss());
+        assertFalse(other.ownedByPlayer());
+        assertTrue(read(tag(1, "[Lv393] \uE078 Voidgloom Seraph II 12M/12M❤", 1, 66, 0)).getFirst().boss());
+        var arachne = read(tag(1, "[Lv300] \uE074\uE073 Arachne 20,000/20,000❤", 1, 66, 0), tag(2, "BOSS", 1, 65.7, 0))
+                .getFirst();
+        assertEquals("Arachne", arachne.name());
+        assertTrue(arachne.boss());
+        assertTrue(read(tag(1, "BOSS", 1, 66, 0)).isEmpty());
+        assertFalse(read(tag(1, "[Lv90] \uE084 Atoned Revenant 2M/2M❤", 1, 66, 0), tag(2, "SLAYER MINIBOSS", 1, 65.7, 0))
+                .getFirst().boss());
+        assertFalse(read(tag(1, "[Lv90] Zombie 2,000/2,000❤", 1, 66, 0), tag(2, "Spawned by: Me", 1, 65.7, 0))
+                .getFirst().boss());
+    }
+
     @Test
     void statusIconsAfterTheHeartDoNotHideTheMob() {
         for (String icons : List.of("", " ✯", " ✯✯Ж", " \uE01A")) {

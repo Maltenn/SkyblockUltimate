@@ -150,7 +150,7 @@ class AreaPlacesTest {
 
     @Test
     void leadsOnTheSafari() {
-        assertEquals("Hunter Tobias (safari) is on another island", run("hunter tobias"));
+        assertEquals("Hunter Tobias is on another island · /warp safari", run("hunter tobias"));
         arrive("safari", "Critter Safari", at("safari", "Safari Manager", 0));
         assertEquals("Hunter Tobias", target());
         assertTrue(run("near").matches("To Hunter Tobias · \\d+ m · .*"), run("near"));
@@ -309,7 +309,8 @@ class AreaPlacesTest {
         // The player's own landing, though another could be closer: that one comes with the mod and may be locked.
         assertEquals("Forest is on another island · /warp " + nearer("Forest"), run("forest"));
         assertEquals("Alda is on another island · /warp taylor", run("alda"));
-        assertEquals("Torrhus Springs is on another island · /warp spring", run("torrhus springs"));
+        // A warp of the same name as the place.
+        assertEquals("Torrhus Springs is on another island · /warp springs", run("torrhus springs"));
     }
 
     private static String nearer(String name) {

@@ -171,7 +171,7 @@ class EggExtrasTest {
         pets("Pets", "[Lvl 100] Rabbit", Rarity.LEGENDARY, "Farming Pet", "Click to summon!");
         use();
         assertTrue(lines.isEmpty());
-        pets("Pets", "[Lvl 100] Rabbit", Rarity.MYTHIC, "Farming Pet", "Click to summon!");
+        pets("Pets", "⭐ [Lvl 100] Rabbit", Rarity.MYTHIC, "Farming Pet", "Click to summon!");
         use();
         assertEquals(1, lines.size());
     }

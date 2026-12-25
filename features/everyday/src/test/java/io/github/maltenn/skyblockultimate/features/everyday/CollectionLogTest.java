@@ -201,7 +201,7 @@ class CollectionLogTest {
         fire("slayer.boss_slain", Map.of("boss", "Revenant Horror", "seconds", 30));
         chat("RARE DROP! Enchanted Book");
         later(400);
-        post(new ItemGained("ENCHANTED_BOOK", "SMITE;6", "Enchanted Book", 1));
+        post(new ItemGained("ENCHANTED_BOOK", "ENCHANTMENT_SMITE_6", "Enchanted Book", 1));
         assertEquals("Smite VI", slots.getLast().get("item"));
         assertFalse(values.get(CollectionView.VIEW).orElseThrow().tabs().stream().anyMatch(t -> t.name().equals("Discovered")));
     }
@@ -276,6 +276,10 @@ class CollectionLogTest {
     void namesMatchAcrossTheirSpellings() {
         var catalog = CollectionCatalog.bundled();
         assertFalse(catalog.find("Enchanted Book (Smite VI)", "").isEmpty());
+        // The names the game shows, not the ids.
+        for (String book : new String[] {"Looting VII", "Woodsplitter VI", "Pyroclasm VI", "Duplex I", "Counter-Strike V"}) {
+            assertFalse(catalog.find(book, "").isEmpty(), book);
+        }
         assertFalse(catalog.find("◆ Pestilence Rune I", "").isEmpty());
         assertFalse(catalog.find("Pestilence Rune I", "").isEmpty());
         assertFalse(catalog.find("[Lvl 1] Ender Dragon", "").isEmpty());

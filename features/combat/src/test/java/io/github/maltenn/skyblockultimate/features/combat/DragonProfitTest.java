@@ -274,4 +274,19 @@ class DragonProfitTest {
         chat(DOWN);
         assertTrue(values.get(FIGHT_PLACE).isEmpty() && values.get(FIGHT_WEIGHT).isEmpty());
     }
+
+    private void area(String... lines) {
+        var entries = new ArrayList<>(List.of(GameText.of("Info"), GameText.of("Area: The End")));
+        for (String line : lines) entries.add(GameText.of(line));
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, entries));
+    }
+
+    /** Live the dragon and the eyes stand under the Area line (recording 2026-12-17). */
+    @Test void linesUnderTheArea() {
+        chat(EYE, "☬ You placed a Summoning Eye! (2/8)");
+        area(" Eyes placed: 1/8"); // the tab list is a moment behind chat
+        area(" Dragon: (Old)");
+        assertEquals(2600000L, values.get(FIGHT_EYE_COST).orElseThrow());
+        assertTrue(values.get(CARD).isPresent());
+    }
 }

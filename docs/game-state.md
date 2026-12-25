@@ -24,7 +24,7 @@ These four keys are OBSERVED in SkyHanni `EnchantedClockHelper.kt` (`misc.eclock
 | `menu.enchanted_clock.status` | observed | Status followed by CHARGING, READY or PROBLEM |
 | `menu.enchanted_clock.cooldown` | observed | On cooldown followed by a single count in hours or minutes, including singular and comma groups |
 | `chat.enchanted_clock.used` | observed | TIME WARP! You have successfully warped time for your …! (Chocolate Factory, minions, forges, aging items, training pets, pets being taken care of by Kat) |
-| `menu.enchanted_clock.activity` | unverified | Candidate labels for the seven activities |
+| `menu.enchanted_clock.activity` | observed | SkyHanni EnchantedClockHelper.kt · names of the six boosts |
 
 Read each changed status item regardless of slot. The item itself is Enchanted Clock
 (`ENCHANTED_TIME_CLOCK`). Skysoft's item list gives the one-hour skip, 48-hour
@@ -76,8 +76,9 @@ runes, trophy fish and enchanted books.
 | --- | --- | --- |
 | `menu.dungeon.meter`, `meter_title`, `meter_icon`, `meter_floor`, `meter_empty`, `meter_selected` (same prefix) | OBSERVED SkyHanni RngMeterInventory.kt | Plain title and lore. The shared RNG Meter suffix alone cannot identify a dungeon. |
 | `menu.dungeon.meter_score` | OBSERVED SkyHanni TestCopyRngMeterValues.kt | Dungeon Score pair, including comma groups, k/M and scores above goal |
-| `sidebar.dungeon.meter_queue`, `sidebar.dungeon.meter_tier` | OBSERVED SkyHanni ScoreboardPattern.kt, Odin DungeonQueue.kt | Catacombs queue and Roman floor, combined with the existing entry and run cues |
+| `sidebar.dungeon.meter_queue`, `sidebar.dungeon.meter_tier` | UNVERIFIED, no reference | Catacombs queue and Roman floor, combined with the existing entry and run cues |
 | `chat.dungeon.meter_reselect` | OBSERVED SkyHanni DungeonsAchievements.kt | Reselection names a reward and normal floor. Clear the old progress until another reading. |
+| `menu.dungeon.meter_header`, `menu.dungeon.meter_progress` | UNVERIFIED for the Catacombs | Our recording of a slayer meter: the selected drop shows `Progress: 10.0%` and a padded `1,234/12,340`, an icon names the drop below `Selected Drop`. |
 | `menu.dungeon.meter_detail`, `menu.dungeon.meter_stored` | UNVERIFIED, no reference | Exact individual title prefix and standalone score wording need a recording. |
 
 The tracker stores each floor separately. A malformed reading becomes unknown. No reference
@@ -263,7 +264,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `item.lore.shortbow` | observed | Skysoft ShortbowCooldownHider.kt · `Shortbow: Instantly shoots!` |
 | `item.name_stars` | observed | Skyblocker ItemUtilsTest.java · `Withered Dark Claymore ✪✪✪✪✪➎` |
 | `mob.keeper` | observed | Skyblocker MetalDetector.java · `Keeper of Lapis` |
-| `sidebar.guest_title` | unverified | SkyHanni HypixelLocationApi.kt checks the GUEST suffix. The full example `SKYBLOCK GUEST` needs a recording. |
+| `sidebar.guest_title` | observed | SkyHanni HypixelLocationApi.kt and Skyblocker Utils.java check the GUEST suffix. The full example `SKYBLOCK GUEST` needs a recording. |
 | `sidebar.plain_title` | observed | SBO World.kt · `SKYBLOCK` |
 | `tab.pet.header` | verified | testkit recordings/live; SkyHanni TabWidget.kt · `Pet` |
 | `sidebar.server` | verified | testkit recordings/live · `12/14/26 m1A` |
@@ -338,7 +339,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.mining.metal_pickup` | observed | SkyHanni CrystalNucleusChatFilter.kt · `PICK IT UP!` |
 | `chat.mining.nucleus_vault` | observed | SkyHanni CrystalNucleusChatFilter.kt · `Pick it up near the Nucleus Vault!` |
 | `chat.mining.crystal_explore` | observed | SkyHanni CrystalNucleusChatFilter.kt · `  Keep exploring the Crystal Hollows to find the rest!` |
-| `chat.filter.spade` | observed | SBO MessageHider.kt and ChatSettings.kt · `Follow the arrows!`, `There are blocks in the way!`, `Couldn't find an appropriate burrow, try again!`, `Defeat all the burrow defenders in order to dig it!` |
+| `chat.filter.spade` | observed | SBO MessageHider.kt and ChatSettings.kt · `Follow the arrows!`, `There are blocks in the way!`, `Couldn't find an appropriate burrow, try again!`, `Follow the arrows to find the treasure!`, `Defeat all the burrow defenders in order to dig it!` |
 | `chat.mining.metal_found` | observed | SkyHanni MetalDetectorSolver.kt · `You found Gemstone Powder with your Metal Detector!` · SkyHanni CrystalNucleusChatFilter.kt |
 | `chat.mining.crystal_found_header` | observed | SkyHanni CrystalNucleusChatFilter.kt · `✦ CRYSTAL FOUND (1/5)` |
 | `chat.mining.crystal_found_name` | observed | SkyHanni CrystalNucleusChatFilter.kt · `Jade Crystal`, `Amethyst Crystal` |
@@ -506,7 +507,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.effects` | observed | SkyHanni EffectApi.kt · `(1/2) Active Effects`, `Active Effects` |
 | `menu.booster_cookie` | verified | testkit recordings/live · `Booster Cookie` |
 | `menu.community_shop` | verified | testkit recordings/live · `Community Shop` |
-| `menu.calendar_month` | observed | Skyblocker DateCalculatorTooltip.java and SkyHanni CalendarApi.kt · `Early Spring, Year 473` |
+| `menu.calendar_month` | verified | Skyblocker DateCalculatorTooltip.java and SkyHanni CalendarApi.kt · `Early Spring, Year 473` |
 | `fame.projects.project` | observed | SkyHanni CityProjectFeatures.kt · first lore of slot 4, `City Project` |
 | `fame.projects.open` | observed | SkyHanni CityProjectFeatures.kt · `Contribute this component!` |
 | `fame.projects.ready` | observed | SkyHanni CityProjectFeatures.kt · `Click to contribute!` |
@@ -546,13 +547,13 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.pet.summon` | observed | SkyHanni CurrentPetApi.kt · `You summoned your Rabbit ✦!` |
 | `chat.pet.despawn` | observed | SBO PetReader.kt · `You despawned your Rabbit!` |
 | `tab.pet.none` | observed | SBO PetReader.kt · `No pet summoned!` |
-| `pet.label` | observed | SkyHanni PetStoragePatterns.kt · `[Lvl 100] Ghoul` |
+| `pet.label` | observed | SkyHanni PetStoragePatterns.kt · `[Lvl 100] Ghoul`, `⭐ [Lvl 100] Ender Dragon` (a favourite in the Pets menu) |
 | `pet.xp` | observed | SkyHanni PetStoragePatterns.kt · `2,877.5/9.7k XP (29.7%)`, `303.5/670` |
 | `pet.progress` | observed | SkyHanni PetStoragePatterns.kt · `Progress to Level 8: 45.3%` |
 | `pet.max` | observed | SkyHanni PetStoragePatterns.kt · `MAX LEVEL` |
 | `menu.pet.active` | observed | SBO PetReader.kt · `Click to despawn!` |
 | `pet.item` | observed | SkyHanni PetStoragePatterns.kt · `Held Item: Exp Share` |
-| `pet.rarity` | unverified | no reference · `LEGENDARY PET` |
+| `pet.rarity` | unverified | no reference (seen in the Auctions Browser) · `LEGENDARY PET` |
 | `menu.wardrobe` | verified | live/2026-12-14-guide-1.jsonl · `(1/3) Armor Sets`, `(3/3) Armor Sets` |
 | `menu.accessory_bag` | verified | testkit recordings/live · `(1/6) Accessory Bag` |
 | `menu.your_bags` | observed | SkyHanni MaxwellApi.kt · `Your Bags` |
@@ -704,7 +705,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `actionbar.treasure_distance` | observed | SkyHanni MetalDetectorSolver.kt · `TREASURE: 79.2m`, `TREASURE: 5m` (every segment, including repeats) |
 | `actionbar.ability_used` | observed | Skyblocker StatusBarTracker.java, StatusBarTrackerTest.java · `-24 Mana (Instant Transmission)`, `-300 Mana (Wither Impact)`. Check U+E003 after or instead of Mana. One event per distinct consecutive segment |
 | `cooldowns.lore_ability` | observed | `Ability: Instant Transmission  RIGHT CLICK`, `⦾ Item Ability: Ether Transmission  SNEAK RIGHT CLICK` · Skyblocker ItemAbility.java |
-| `cooldowns.lore_mana` | observed | `Mana Cost: 50` · Skyblocker ItemAbility.java |
+| `cooldowns.lore_mana` | observed | `Mana Cost: 20` · Skyblocker ItemAbility.java, live recording 2026-12-17 |
 | `cooldowns.lore_cooldown` | observed | `Cooldown: 3s`, `Cooldown: 0.5s` · Skyblocker ItemAbility.java |
 | `cooldowns.on_cooldown` | observed | `This ability is on cooldown for 4s.` · Skyblocker AbilityFilter.java |
 | `cooldowns.charge` | observed | `No more charges, next one in 1.5s!` · Skyblocker AbilityFilter.java |
@@ -1181,6 +1182,7 @@ UNVERIFIED variants include outer spaces and a treasure article or amount (`a`, 
 | Key | Confidence | Plain chat or tag examples and source |
 | --- | --- | --- |
 | `chat.jerry.found` | observed | `☺ There is a Green Jerry!`, `☺ You found a Golden Jerry!`, `☺ Some Jerry was hiding, but now it's a Blue Jerry!`, `☺ A Purple Jerry appeared!` · observed · Skyblocker JerryTimer.java |
+| `mob.boss_line` | observed | `BOSS` under Arachne · live recording 2026-12-17 |
 | `mob.jerry_owner` | observed | `aThunderblade73's Golden Jerrya` after removing level, icons and hits · SkyHanni MobFilter.kt jerryPattern |
 | `mob.jerry.tag` | observed | `[Lv1]  Throwpo's Green Jerry 3 Hits` · SkyHanni MobFilter.kt jerryPattern, including type glyphs. HighlightJerries.kt confirms Blue and Purple colours only. |
 
@@ -1906,7 +1908,7 @@ in the domain pattern catalogue, which currently has no registration hook for fe
 | --- | --- | --- |
 | `chat.world.fairy_soul_new` | observed | Skyblocker FairySouls.java and SkyHanni misc.fairy-souls.new · `SOUL! You found a Fairy Soul!` |
 | `chat.world.fairy_soul_already` | observed | Skyblocker FairySouls.java and SkyHanni misc.fairy-souls.duplicate · `You have already found that Fairy Soul!` |
-| `menu.world.fairy_souls_island` | observed | SkyHanni FastFairySoulsPathfinder.kt misc.fairy-souls.lore · `Fairy Souls: 11/11`, `Fairy Souls: 3/12`, `Fairy Souls: 0/81` |
+| `menu.world.fairy_souls_island` | VERIFIED | live 2026-12 recordings, SkyHanni FastFairySoulsPathfinder.kt misc.fairy-souls.lore · `Fairy Souls: 11/11`, `Fairy Souls: 3/12`, `Fairy Souls: 0/81` |
 
 Use the verified `menu.fairy_souls` type and only the first lore line. Skip and count
 unknown island names. The verified `tab.fairy_souls` supplies overall finds.
@@ -2115,7 +2117,7 @@ The Craft Room uses visible bodies and existing mob data only. The room box and 
 | `menu.rift.kloon_hacking` | OBSERVED | SkyHanni KloonHacking.kt onInventoryFullyOpened | `Hacking`, `Hacking (As seen on CSI)` |
 | `menu.rift.kloon_color_picker` | OBSERVED | SkyHanni KloonHacking.kt onInventoryFullyOpened | `Hacked Terminal Color Picker` |
 | `chat.rift.kloon_color_set` | OBSERVED | SkyHanni KloonHacking.kt rift.area.westvillage.kloon.color and KloonTerminal.kt names | `You've set the color of this terminal to RED!` |
-| `lore.rift.kloon_color` | UNVERIFIED | no reference example, KloonHacking.kt checks for a colour in lore | Guesses `Click to select RED!`, `Red` |
+| `lore.rift.kloon_color` | OBSERVED | SkyHanni KloonHacking.kt looks for the colour word in the lore, whole line unknown | `Click to select RED!`, `Red` |
 
 ## Island Beacon (#408)
 
@@ -2360,8 +2362,8 @@ they identify real members, leaving one outsider. All examples await a room reco
 | `chat.diana.own_death` | observed | SBO BurrowDetector.kt, SkyHanni GriffinBurrowHelper.kt — ☠ You were killed by Minos Hunter. |
 | `chat.diana.markers_dug` | observed | SkyHanni GriffinBurrowHelper.kt — `You dug out a Griffin Burrow! (1/4)` or `You finished the Griffin Burrow chain!` with optional `index` and `length`. |
 | `chat.diana.coins_dug` | observed | SkyHanni DianaProfitTracker.kt `diana.chat.coins.colorless` — `Wow! You dug out 1,000 coins!` |
-| `chat.diana.dye_found` | unverified | SBO Tracker.kt, no example strings. Check the player against the local name. |
-| `chat.diana.myth_fish` | unverified | SBO Tracker.kt, no example strings. Record the full prefix and punctuation. |
+| `chat.diana.dye_found` | observed | SBO Tracker.kt and ArchfiendHelmet.kt, Skyblocker DyeSpecialEffects.java (the same line for other dyes, with `#7` behind it). Check the player against the local name. |
+| `chat.diana.myth_fish` | observed | SBO Tracker.kt: any line with `You just dug out` and `Myth the Fish`. Record the full prefix and punctuation. |
 | `item.diana.spade` | unverified | no reference — Name fallback for unknown spade IDs. |
 
 The particle mapping is unverified. We watch `minecraft:enchant` for clusters,
@@ -2465,7 +2467,7 @@ domain catalogue and are not remotely correctable yet.
 | `item.slot_label.toolkit` | observed | `Part of a Toolkit!` · Skyblocker HuntingToolkitIndicatorAdder.java |
 | `menu.slot_label.brew_idle` | observed | any name with ` or ` (the examples are made up) · SkyHanni BrewingStandOverlay.kt |
 | `menu.slot_label.brew_time` | unverified | no reference · `12s`, `Brewing... 12s`, `Time Left: 1m 5s`. Playtest `brewing`. |
-| `chat.prompt.options` | observed | SkyHanni TrevorFeatures.kt · Click or select an option followed by two or more bracketed `choices` separated by spaces or dashes. |
+| `chat.prompt.options` | observed | SkyHanni TrevorFeatures.kt, CarnivalQuickStart.kt · Click or select an option followed by two or more bracketed `choices`, separated by spaces or dashes or one a line behind an arrow. |
 | `chat.prompt.yes_no` | observed | Skyblocker ConfirmationPromptHelper.java · Optional `question` and affirmative and negative brackets in either order, e.g. `Take the hunt? [No] [Yes]`. |
 | `chat.prompt.call` | observed | SkyHanni AbiphoneFeatures.kt (ring line) (audit 2026-12-21) · Incoming Abiphone `caller` and a bracket to pick up, e.g. `[Abiphone] Trevor is calling! [Pick Up]`. |
 | `chat.prompt.answer_yes` | observed | Skyblocker ConfirmationPromptHelper.java, SkyHanni AbiphoneFeatures.kt · Label the Yes key stands for: `YES`, `Aye sure do!`, `You guessed it!`, `Sure thing, partner!`, `PICK UP`. |
@@ -2790,9 +2792,9 @@ The counter first reads the custom-data attribute `collected_coins` (SkyHanni
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `world.warp.menu_title` | observed | Skyblocker FastTravelMenu.java — Fast Travel or an island sub-menu such as `Hub Warps` or `Dwarven Mines Warps`, group `island` |
-| `world.warp.menu_command` | unverified | no reference — Lore containing `/warp castle`, group `id` |
-| `world.warp.menu_locked` | unverified | no reference — Lock or scroll source such as `Warp not unlocked!` or `Scroll crafted from recipe!` |
+| `world.warp.menu_title` | VERIFIED | live 2026-12 recordings, Skyblocker FastTravelMenu.java — Fast Travel or an island sub-menu such as `Hub Warps` or `Dwarven Mines Warps`, group `island` |
+| `world.warp.menu_command` | VERIFIED | live 2026-12 recordings — Lore containing `/warp castle`, group `id` |
+| `world.warp.menu_locked` | VERIFIED | live 2026-12 recordings — `Warp not unlocked!`, `Scroll bought in Dark Auction!`, `Scroll bought from NPC!`; crafted, drops and found lines have no reference |
 | `world.warp.locked` | observed | SkyHanni BurrowWarpHelper.kt — Refusal such as `You haven't unlocked this fast travel destination!` |
 
 ## Teleport pads (#664)
@@ -2942,6 +2944,7 @@ A source for one variant does not verify all aliases, counts or inferred formats
 | `menu.croesus.cost` | observed | Skyblocker CroesusProfit.java |
 | `menu.croesus.done` | observed | SkyHanni CroesusChestTracker.kt |
 | `menu.croesus.drop` | observed | Skyblocker ChestValue.java |
+| `menu.croesus.empty` | observed | SkyHanni CroesusChestTracker.kt |
 | `menu.croesus.essence` | observed | Skyblocker ChestValue.java |
 | `menu.croesus.expiry` | unverified | no reference |
 | `menu.croesus.floor` | observed | SkyHanni CroesusChestTracker.kt |
@@ -3608,7 +3611,7 @@ scope, and use the live mode in tests: tests that fed our ids hid this mistake i
 | --- | --- | --- |
 | `garden.level.menu` | observed | SkyHanni GardenLevelDisplay.kt · Desk, Farming Skill, Garden Levels or SkyBlock Menu |
 | `garden.level.name` | observed | SkyHanni GardenLevelDisplay.kt · Garden Desk, Garden Levels, Garden Level 17 or Garden Level XV |
-| `garden.level.icon` | unverified | No reference mod matches the first lore line `Earn Garden experience by`. Seen in the private 2026-12-14_09-51-05 capture only. |
+| `garden.level.icon` | observed | Live recording 2026-12-14_09-51-05 (not in the repository) · Earn Garden experience by |
 | `garden.level.tab` | observed | SkyHanni TabWidget.kt GARDEN_LEVEL and recording 2026-12-14_09-51-05 · Even indented, Garden Level: XV starts a temporary widget |
 | `garden.level.progress` | observed | SkyHanni GardenLevelDisplay.kt · Progress to Level 15: 78.9% or Roman XV |
 | `garden.level.bar` | observed | SkyHanni GardenLevelDisplay.kt · 7,891/10k after a progress bar |
@@ -4084,9 +4087,9 @@ Read only `DUNGEONBREAKER` lore, stopping at the first charge line under 100 cha
 
 | Key | Confidence | Source and examples |
 | --- | --- | --- |
-| `lore.dungeons.breaker_charges` | OBSERVED | Odin BreakerDisplay.kt chargesRegex · `Charges: 17/20⸕`. Also accepts U+E015, either glyph spaced, or no glyph. |
+| `lore.dungeons.breaker_charges` | VERIFIED | our recording (Auctions Browser), Odin BreakerDisplay.kt chargesRegex · `Charges: 17/20⸕`. Also accepts U+E015, either glyph spaced, or no glyph. |
 | `chat.dungeons.breaker_empty` | OBSERVED | Skyblocker DungeonBreakerFilter.java · `You don't have enough charges to break this block right now!` |
-| `lore.dungeons.breaker_recharge` | UNVERIFIED | no reference · `Regains 1 charge every 2s` is a recording candidate only. |
+| `lore.dungeons.breaker_recharge` | VERIFIED | our recording (Auctions Browser) · `10s. 2⸕ charges are regenerated each`, not used for the estimate. |
 ## Rabbit collection
 
 | Key | Confidence | Source and plain example |
@@ -4132,15 +4135,15 @@ The domain catalogue has no feature registration hook for remote corrections.
 
 | Key | Confidence | Source and examples |
 | --- | --- | --- |
-| `menu.diana.flat_title` | OBSERVED | SBO StatsMenuReader.kt and live 3140, `(1/2) Magic Find ➜ Flat Bonuses`, `Tracking ➜ Flat Bonuses` |
-| `menu.diana.flat_value` | OBSERVED | SBO StatsMenuReader.VALUE and ADDS_UP, `Value: +0.5` |
-| `menu.diana.flat_part` | OBSERVED | SBO StatsMenuReader.SOURCE and live 3132, ` +19 Combat Skill` |
-| `menu.diana.perk` | OBSERVED | SBO EventTasksReader.LINE and live 8647, `✖ Storied Stinger (3/5)` |
-| `menu.diana.storage` | OBSERVED | SkyHanni StorageApi.kt and ChestValue.kt, `Ender Chest (1/9)`, `Jumbo Backpack (Slot #2)`, `Personal Vault` |
+| `menu.diana.flat_title` | VERIFIED | SBO StatsMenuReader.kt and live 3140, `(1/2) Magic Find ➜ Flat Bonuses`, `Tracking ➜ Flat Bonuses` |
+| `menu.diana.flat_value` | VERIFIED | SBO StatsMenuReader.VALUE and ADDS_UP, `Value: +0.5` |
+| `menu.diana.flat_part` | VERIFIED | SBO StatsMenuReader.SOURCE and live 3132, ` +19 Combat Skill` |
+| `menu.diana.perk` | VERIFIED | SBO EventTasksReader.LINE and live 8647, `✖ Storied Stinger (3/5)` |
+| `menu.diana.storage` | VERIFIED | SkyHanni StorageApi.kt and ChestValue.kt, `Ender Chest (1/9)`, `Jumbo Backpack (Slot #2)`, `Personal Vault` |
 | `lore.diana.burrow_tracking` | OBSERVED | Skysoft item_list/items.json, `Grants +15 Tracking on Griffin Burrows.` |
-| `lore.diana.mythological_find` | OBSERVED | Skysoft item_list/items.json and live Griffin and fish, `Grants +9.2 Magic Find on  Mythological mobs.` |
-| `lore.diana.bestiary_tiers` | OBSERVED | Skysoft item_list/items.json and live blade 2026-12-17, ` Mythological Bestiary Tiers: 129` |
-| `lore.diana.chain_length` | OBSERVED | Skysoft item_list/items.json and live Deific, `Maximum Burrow Chain Length: 8` |
+| `lore.diana.mythological_find` | VERIFIED | Skysoft item_list/items.json and live Griffin and fish, `Grants +9.2 Magic Find on  Mythological mobs.` |
+| `lore.diana.bestiary_tiers` | VERIFIED | Skysoft item_list/items.json and live blade 2026-12-17, ` Mythological Bestiary Tiers: 129` |
+| `lore.diana.chain_length` | VERIFIED | Skysoft item_list/items.json and live Deific, `Maximum Burrow Chain Length: 8` |
 | `menu.network_relay` | observed | SkyHanni TiaRelayHelper.kt, title containing Network Relay |
 | `lore.tia.hear` | observed | SkyHanni TiaRelayHelper.kt, Hear! |
 | `lore.tia.done` | observed | SkyHanni TiaRelayHelper.kt, Done! |
@@ -4154,7 +4157,7 @@ The domain catalogue has no feature registration hook for remote corrections.
 | `chat.tia.relay_7` | observed | SkyHanni Relay.kt, shack roof |
 | `chat.tia.relay_8` | observed | SkyHanni Relay.kt, dungeon hub statue |
 | `chat.tia.relay_9` | observed | SkyHanni Relay.kt, Auction House |
-| `lore.diana.tiered` | OBSERVED | Skysoft item_list/items.json and live Mythos, `Tiered Bonus: Unearthed (0/8)` |
+| `lore.diana.tiered` | VERIFIED | Skysoft item_list/items.json and live Mythos, `Tiered Bonus: Unearthed (0/8)` |
 
 ## Private island chest observations
 

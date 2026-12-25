@@ -10,18 +10,23 @@ final class ExpSharePatterns {
         return TextPattern.of("menu.exp_share." + key, java.util.regex.Pattern.quote(text), text);
     }
 
-    // OBSERVED: SkyHanni PetStorageExpShare.kt (title registered as menu.exp_sharing in MenuTypes).
+    /** Source: SkyHanni PetStorageExpShare.kt, Skysoft PetStorageExpSharing.kt (slots 30 to 32); OBSERVED */
     static final TextPattern EMPTY = literal("empty", "No pet in slot");
-    // OBSERVED: SkyHanni MayorData.kt and ElectionReadings.BORROWED.
+    /** Source: SkyHanni MayorData.kt; OBSERVED */
     static final TextPattern PERK = literal("perk", "Sharing is Caring");
     // OBSERVED: SkyHanni MayorData.kt (Pet XP Buff) and ElectionReadings (Frenzied Growth, its name since patch 0.28).
     static final TextPattern BUFF = TextPattern.of("menu.exp_share.buff", "Pet XP Buff|Frenzied Growth",
             "Pet XP Buff", "Frenzied Growth");
-    // OBSERVED: Marc's Pets menu recordings, including the button in slot 7.
+    /**
+     * A favourite carries a star in front. Source: the names in our Pets menu recordings; VERIFIED there.
+     * No recording or reference shows a favourite inside the Exp Sharing menu.
+     */
     static final TextPattern PET = TextPattern.of("menu.exp_share.pet",
-            "\\[Lvl (?<level>[1-9]\\d{0,2}(?:,\\d{3}){0,2})] (?:\\[\\d+✦] )?"
+            "(?:⭐ ?)?\\[Lvl (?<level>[1-9]\\d{0,2}(?:,\\d{3}){0,2})] (?:\\[\\d+✦] )?"
                     + "(?<name>[\\p{L}0-9.'’ &-]{1,64}?)(?: ✦)?",
-            "[Lvl 100] Giraffe", "[Lvl 200] [122✦] Golden Dragon", "[Lvl 100] Chicken ✦", "[Lvl 67] T-Rex");
+            "[Lvl 100] Giraffe", "[Lvl 200] [122✦] Golden Dragon", "[Lvl 100] Chicken ✦", "[Lvl 67] T-Rex",
+            "⭐ [Lvl 100] Mosquito");
+    // The lines below: our Pets menu recordings, including the Exp Sharing button in slot 7; VERIFIED.
     static final TextPattern SKILL = TextPattern.of("menu.exp_share.skill",
             "(?<skill>[A-Za-z]+) (?:Pet|Mount)(?:, .+ Skin)?", "Foraging Pet", "Combat Pet, Anubis Skin", "Mining Mount");
     static final TextPattern HELD = TextPattern.of("menu.exp_share.held",

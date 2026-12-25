@@ -20,6 +20,8 @@ final class CroesusLore {
     /** Source: SkyHanni CroesusChestTracker.kt; OBSERVED */
     static final TextPattern UNOPENED = pattern("unopened", "No chests opened yet!", "No chests opened yet!");
     /** Source: SkyHanni CroesusChestTracker.kt; OBSERVED */
+    static final TextPattern EMPTY = pattern("empty", "(?i)No treasures!", "No treasures!");
+    /** Source: SkyHanni CroesusChestTracker.kt; OBSERVED */
     static final TextPattern OPENED = pattern("opened", "Opened [cC]hest:.*", "Opened Chest: Wood", "Opened chest:");
     /** Source: SkyHanni CroesusChestTracker.kt; OBSERVED */
     static final TextPattern DONE = pattern("done", "No more chests to open!", "No more chests to open!");
@@ -119,6 +121,8 @@ final class CroesusLore {
                     }
                 }
             }
+            // A Kuudra run prints no line while it is unopened (SkyHanni CroesusChestTracker.kt).
+            if (status == null && tier > 0) status = Status.UNOPENED;
             String label = tier > 0 ? "T" + tier : floor > 0 ? (master ? "M" : "F") + floor : "";
             return status == null ? Optional.empty() : Optional.of(new Run(status, label, seconds));
         }

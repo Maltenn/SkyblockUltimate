@@ -31,6 +31,9 @@ class ShopReadTest {
         assertFalse(medal.available());
         assertTrue(parse("Cost", "1 Pest").orElseThrow().fits(Kind.PESTHUNTER));
         assertTrue(parse("Cost", "250 Copper").orElseThrow().readable());
+        var vacuum = parse("Cost", "40 Pests", "InfiniVacuum™ Hooverius").orElseThrow();
+        assertTrue(vacuum.readable());
+        assertEquals("InfiniVacuum™ Hooverius", vacuum.materials().getFirst().name());
         assertTrue(parse("Cost", "1 Coin").isEmpty());
         assertTrue(parse("1 Pest").isEmpty());
         assertTrue(parse("Cost: 5,000 Bits", "1 Pest").isEmpty());

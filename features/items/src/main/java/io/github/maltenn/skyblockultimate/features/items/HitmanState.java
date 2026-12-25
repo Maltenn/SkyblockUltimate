@@ -78,7 +78,7 @@ record HitmanState(long eggs, long purchased, long max, Instant readAt, Optional
         Instant at = old.readAt;
         var next = old.nextSlotAt;
         var all = old.allSlotsAt;
-        var summary = menu.item("Rabbit Hitman");
+        var summary = ItemMatches.named(menu, RabbitPatterns.HITMAN_TITLE);
         if (factory && summary.isEmpty()) return previous;
         if (factory) {
             next = Optional.empty();

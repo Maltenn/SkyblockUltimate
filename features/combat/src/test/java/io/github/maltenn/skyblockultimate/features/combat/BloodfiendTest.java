@@ -208,9 +208,9 @@ class BloodfiendTest {
     @Test
     void card() {
         read("Me", "400/1,800❤", RIDE);
-        assertTrue(values.get(BossHighlight.HEALTH).isEmpty());
+        assertEquals(400L, values.get(BossHighlight.HEALTH).orElseThrow());
         String card = SlayerTracker.content(values).toString();
-        for (String word : List.of("Mania", "Steak", "Health", "400/1,800")) assertTrue(card.contains(word), card);
+        for (String word : List.of("Mania", "Steak", "Boss health", "400")) assertTrue(card.contains(word), card);
     }
 
     private void cleared() {

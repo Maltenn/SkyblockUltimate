@@ -55,7 +55,7 @@ public final class OrderPatterns {
                     + "(?:(?<minutes>\\d+)m *)?(?:(?<seconds>\\d+)s)?)[!.]?",
             "Expires in 6h 15m", "Expired!", "Order expired!", "Expires: 1d 2h 3m 4s");
 
-    /** Source: SkyHanni BazaarApi.kt; OBSERVED */
+    /** Source: SBU raw recordings (not committed), SkyHanni BazaarApi.kt; VERIFIED for Buy Order, OBSERVED for Sell Offer */
     static final TextPattern SETUP = chat("setup", SIDE + " Setup! " + GOODS + " for " + COST + "[!.]?",
             "Buy Order Setup! 1x Coal for 4.4 coins.", "Buy Order Setup! 50x Enchanted Iron Ingot for 26,085 coins.",
             "Sell Offer Setup! 447,199x Spider Essence for 486,999,711 coins.",
@@ -65,7 +65,7 @@ public final class OrderPatterns {
     static final TextPattern NOTICE = chat("filled", "(?:Your )?" + SIDE + " for " + GOODS
                     + " (?:was|has been) filled[!.]?",
             "Your Buy Order for 64x Wheat was filled!", "Your Sell Offer for 8x Red Sand has been filled!");
-    /** Source: SkyHanni BazaarOrderApi.kt, Feesh InventoryItemPickupPublisher.kt; OBSERVED */
+    /** Source: SBU raw recordings (not committed), SkyHanni BazaarOrderApi.kt, Feesh InventoryItemPickupPublisher.kt; VERIFIED */
     static final TextPattern BUY_CLAIM = chat("claimed_buy", "Claimed " + GOODS
                     + " worth " + COST + " (?:bought (?:at|for) |at |\\()" + UNIT + "\\)?[!.]?",
             "Claimed 24x Nessie Shard worth 4.8M coins bought for 202k each!",
@@ -80,7 +80,7 @@ public final class OrderPatterns {
             "Claimed 1,234,567.8 coins from selling 2,048x Enchanted Coal at 610.5 each!",
             "Claimed 150 coins from selling 5x Clay at 30 coins each!",
             "Claimed 8.4 coins from selling 2x Wheat (4.2 coins per unit).");
-    /** Source: SkyHanni BazaarOrderApi.kt; OBSERVED */
+    /** Source: SBU raw recordings (not committed), SkyHanni BazaarOrderApi.kt; VERIFIED */
     static final TextPattern BUY_CANCEL = chat("cancelled_buy",
             "(?=Buy Order |.* from cancelling Buy Order[!.]?$)(?:Buy Order )?Cancelled! Refunded " + COST
                     + "(?: from cancelling Buy Order)?[!.]?",

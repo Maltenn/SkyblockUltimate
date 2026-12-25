@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.mining;
 
 import static io.github.maltenn.skyblockultimate.features.mining.MiningTab.compact;
 
+import io.github.maltenn.skyblockultimate.api.item.ProductNames;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -58,8 +59,7 @@ record CorpseLedger(CorpseLoot.Looted block, List<Reward> rewards, long powderCo
             if (split <= prefix.length()) return Optional.empty();
             int level = LEVELS.indexOf(name.substring(split + 1, name.length() - 1)) + 1;
             if (level == 0) return Optional.empty();
-            String enchant = name.substring(prefix.length(), split).toUpperCase(Locale.ROOT).replace(' ', '_');
-            return Optional.of("ENCHANTMENT_" + enchant + "_" + level);
+            return Optional.of(ProductNames.book(name.substring(prefix.length(), split), level));
         }
         var id = prices.idForName(name);
         if (id.isEmpty() && name.endsWith(ESSENCE)) {

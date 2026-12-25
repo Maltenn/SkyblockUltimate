@@ -1826,7 +1826,7 @@ no alerts, API keys, requests or simulated clicks.
 - Jacob › Your Contests supplies claimed medals via Contest rewards once every page has
   been seen. Crafted Minions pages merge by name. Seen tier XII crafts count immediately,
   with missing minions known as zero after one full visit.
-- Bestiary › Garden supplies kills for each of nine pests with nonzero deductions.
+- Bestiary › The Garden supplies kills for each of nine pests with nonzero deductions.
   Missing kills can make weight slightly high.
 - A held farming tool's Cultivating counter, or its mined crops fallback, adds pending
   collection gains. Sunflower switches to Moonflower from 18:00 to 06:00 SkyBlock time.

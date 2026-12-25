@@ -500,8 +500,8 @@ the same source both count. Transfers and fusion stay outside this check.
 [NPC prices count](prices.md#item-values-pricesvaluation). Choose `insta_sell`, `sell_order` for the
 instant-buy quote or `none` to hide coins. If no shard of the session has an NPC price the card shows
 counts without coins, and `value` ranks by count. The card revalues the session at current Bazaar prices.
-Product IDs use `SHARD_` and the upper-case name with underscores, with ten exceptions
-checked against the Bazaar list and menu. A missing quote shows `?` and the subtotal
+Product IDs use `SHARD_` and the upper-case name with underscores, with 17 exceptions
+from the list in SkyHanni-REPO (`shard_name_overrides`, MIT). A missing quote shows `?` and the subtotal
 ends in `+`. Set `alert_value` to a minimum gain in coins (0 disables it, up to
 1,000,000,000) for a local three-second line. `alert_sound` adds a ping and starts off.
 
@@ -539,9 +539,8 @@ and count placement. Does a lasso produce CAPTURE, You caught or both? Check the
 one-second duplicate window and look for inventory gains without chat. Correct
 wording in the data repo.
 
-Open the Bazaar shard page for each unresolved name to verify its ID. Beetle, Bogged,
-Earthworm, Field Mouse, Inferno Demonlord, Inkling and Packrat use the ordinary rule
-until confirmed. No guessed mappings.
+Beetle, Bogged, Earthworm, Field Mouse, Inferno Demonlord, Inkling and Packrat are sold under
+older product names, for example `SHARD_SEA_ARCHER` for Bogged. No guessed mappings.
 
 Separate work covers Hunting Box stock and value, attributes and syphon needs
 (`hunt-box`, `hunt-attributes`), syphon and level tracking, goals and SkyShards imports.

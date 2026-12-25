@@ -39,6 +39,9 @@ class HoppityCollectionPatternsTest {
         for (String line : EGG.examples()) assertFalse(RABBIT.compiled().matcher(line).matches());
         assertFalse(RABBIT.compiled().matcher(HITMAN.examples().getFirst()).matches());
         assertFalse(RABBIT.compiled().matcher("You found Arnie (COMMON)!").matches());
+        // The live factory says "Max Rabbit Rarity: SPECIAL".
+        assertTrue(RABBIT.compiled().matcher("HOPPITY'S HUNT You found Test (SPECIAL)!").matches());
+        assertTrue(RARITY.compiled().matcher("SPECIAL RABBIT").matches());
         assertFalse(NEW.compiled().matcher(DUPLICATE.examples().getFirst()).matches());
         assertFalse(DUPLICATE.compiled().matcher("DUPLICATE RABBIT!").matches());
         assertFalse(DUPLICATE.compiled().matcher(NEW.examples().get(1)).matches());

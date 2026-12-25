@@ -13,7 +13,11 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Fast Travel names, and where they land as far as somebody wrote it down. Sources are in the file. */
+/**
+ * Fast Travel names, and where they land as far as somebody wrote it down. Names: our recordings of the Fast Travel and Hub
+ * Warps menus, our game notes and SkyHanni-REPO constants/Warps.json (MIT, notice in data/world/warps.LICENSE.txt). The
+ * sources of the landings are in the file.
+ */
 final class WarpList {
     /**
      * @param epic a scroll that few have: only suggested once the player is known to have it

@@ -66,6 +66,7 @@ public final class DragonProfit implements Feature {
     private Values values;
     private Settings settings;
     private InstantSource clock;
+    private final AreaTab areaTab = new AreaTab();
     private Prices prices;
     private Triggers triggers;
     private DragonLedger book;
@@ -143,7 +144,7 @@ public final class DragonProfit implements Feature {
                 fight.top = parse(m.group("damage"));
         });
         listen(EndFightPatterns.YOUR_DAMAGE, this::summary);
-        context.on(TabWidgetChanged.class, e -> e.widget().ifPresent(this::tab));
+        context.on(TabWidgetChanged.class, e -> e.widget().ifPresent(this::areaTab));
         context.on(SidebarChanged.class, e -> {
             if (fight != null && fight.down == null && inEnd()) sidebar(e.sidebar().lines());
         });
@@ -156,10 +157,11 @@ public final class DragonProfit implements Feature {
         context.on(ChatReceived.class, this::sacks);
         context.scheduler().every(10, this::poll);
         context.own((Subscription) () -> finish(true));
-        state.tabList().widgets().forEach(this::tab);
+        state.tabList().widgets().forEach(this::areaTab);
     }
 
     private void restart() {
+        areaTab.forget();
         finish(true);
         altar = new Altar();
         recent = null;
@@ -177,6 +179,10 @@ public final class DragonProfit implements Feature {
         }));
     }
 
+    private void areaTab(TabWidget widget) {
+        if (inEnd()) areaTab.read(widget, this::tab);
+    }
+
     private void tab(TabWidget widget) {
         if (fight != null && fight.down == null && widget.name().equals("Dragon") && inEnd()) ranks(widget.lines());
         if (fight != null || !inEnd()) return;
@@ -192,8 +198,8 @@ public final class DragonProfit implements Feature {
             if (!lines.hasNext()) return;
             match.reset(lines.next());
         }
-        if (pattern == AreaBosses.EYES_TAB) altar.total(Long.parseLong(match.group("eyes")));
-        else spawn(DragonKind.of(match.group("kind")), true);
+        if (pattern == AreaBosses.EYES_TAB) altar.seen(Long.parseLong(match.group("eyes")));
+        else spawn(DragonKind.of(match.group("kind")), !altar.watched());
     }
 
     private void ranks(List<String> lines) {

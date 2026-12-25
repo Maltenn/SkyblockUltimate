@@ -82,6 +82,17 @@ class ChatFormatTest {
     }
 
     @Test
+    void formatsPlayersWhoShowNoLevel() {
+        settings.set(ORDER, "level, name");
+        assertEquals("Player1: hello", shown("[VIP+] Player1: hello"));
+        settings.set(NAME_COLOUR, "white");
+        assertEquals(0xFFFFFF, decide("Player1: hello").layout().getFirst().rgb());
+        settings.set(NAME_COLOUR, "level");
+        assertEquals("Player1: hello", shown("[MVP] Player1: hello"));
+        assertEquals(Decision.KEEP, decide("Player1: hello"));
+    }
+
+    @Test
     void hidesRankWithoutChangingNameColourOrHidingStaff() {
         settings.set(ORDER, "level, emblem, name");
         String line = "[266] ♫ [MVP+] lrg89: a";

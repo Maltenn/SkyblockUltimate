@@ -432,7 +432,7 @@ verify the cue order, especially Entrance, Master phases and the last timer upda
 Open every page of Croesus to refresh the count. The tracker stores the latest observation of
 each page per profile, using the title prefix for page numbers. A plain title means page 1 of 1.
 Vesuvius currently shares the same storage estimate. Confirm that assumption in a Kuudra recording.
-Loading screens leave counts alone. A shorter page count removes old pages and `No Treasures!`
+Loading screens leave counts alone. A shorter page count removes old pages and `No treasures!`
 clears an empty menu. Unvisited pages can be missing or stale when runs move.
 
 The 28 inner slots count toward the 60-run limit when their lore identifies a run.
@@ -3265,7 +3265,7 @@ Insufficient-charge chat sets the held pickaxe to zero until fresh lore arrives.
 Enable `empty_line` for a quiet "Breaker empty" when charges drop to zero.
 The first reading after changing islands stays quiet.
 
-Use `/sbu record` to capture the full lore, glyph, any recharge line, mining at
+The recorded lore says two charges come back each second. Use `/sbu record` to capture mining at
 zero, the chat response and the timing of lore updates during mining and refill.
 
 ## Next dungeon

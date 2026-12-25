@@ -54,7 +54,7 @@ class AttributePlanTest {
         assertEquals(1, plan.maxed());
         assertEquals(25, plan.levels());
         assertEquals(List.of("Packrat"), plan.unpriced());
-        assertEquals(-1, plan.byId().get("SHARD_PACKRAT").costMax());
+        assertEquals(-1, plan.byId().get("SHARD_PACKRAT_SKULL").costMax());
         assertEquals(555, plan.costToMax());
         assertEquals(List.of("B", "C", "A", "Packrat"), names("next", true));
         assertEquals(List.of("A", "C", "B", "Packrat"), names("max", true));
