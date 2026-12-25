@@ -7062,8 +7062,8 @@ that differs from the usual one for Diana. Targets come from SBO's `diana.json` 
 in the ranking, because damage and survival are not estimated.
 
 **Magic Find on any day.** The card beside Magic Find ➜ Flat Bonuses also shows without Diana and without a Griffin, because
-that page is only opened to look at Magic Find. Then it leaves out Diana's own perk and Tracking, and the fewest coins for a
-point come first. All other Diana advice still waits for her, or for `always`.
+that page is only opened to look at Magic Find. Then it leaves out Diana's own perk and Tracking. What is free comes first (the
+Community Shop upgrade), then the fewest coins for a point, then what has no price (a skill level, more pets). All other Diana advice still waits for her, or for `always`.
 
 **Not from gear.** Magic Find ➜ Flat Bonuses and Tracking ➜ Flat Bonuses list every source you have. Beside them a card
 says what is still missing of the permanent ones: Combat level, Pet Score, Divine Gifts, the free Community Shop upgrade, the Magic Find attribute,

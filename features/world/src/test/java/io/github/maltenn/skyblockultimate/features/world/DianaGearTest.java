@@ -415,6 +415,10 @@ class DianaGearTest {
         assertTrue(panel.contains("Still missing") && panel.contains("Pet Score"), panel);
         assertTrue(panel.indexOf("Necron's Ladder") < panel.indexOf("Four-leaf Clover"), panel);
         assertTrue(panel.indexOf("Four-leaf Clover") < panel.indexOf("Pet Score"), panel);
+        assertTrue(panel.contains("+5 · free · Elizabeth"), panel);
+        assertTrue(panel.indexOf("Community Shop") < panel.indexOf("Necron's Ladder"), "what costs nothing comes first: " + panel);
+        assertEquals(List.of("COMMUNITY_SHOP"), DianaSources.ALL.stream().filter(DianaSources.Source::free)
+                .map(DianaSources.Source::id).toList());
         assertFalse(panel.contains("Diana's Favor"), "her perk only counts with her");
         assertFalse(page("Tracking ➜ Flat Bonuses", source(10, "Brain Food", "Consumable", "Value: +5\uE077"), BACK)
                 .contains("Still missing"));

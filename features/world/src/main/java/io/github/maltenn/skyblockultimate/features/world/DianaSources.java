@@ -18,6 +18,8 @@ final class DianaSources {
     record Source(String stat, String id, String name, List<String> match, double full, String price, String how) {
         String key() { return stat + "/" + id; }
         boolean perk() { return match.getFirst().startsWith("perk/"); }
+        /** Costs nothing at all, as our own hint says. Without a price is not the same: a skill level costs time. */
+        boolean free() { return how.startsWith("free"); }
     }
 
     /** One source below its full amount. The price is for the whole item, so only when nothing of it is there. */
@@ -140,12 +142,12 @@ final class DianaSources {
         return card(stat, rows);
     }
 
-    /** Without Diana: only Magic Find, without her own perks, and the fewest coins for a point first. */
+    /** Without Diana: only Magic Find, without her own perks. What is free first, then the fewest coins for a point. */
     Element anyDay(Menu menu, Set<String> hide, Function<String, Optional<CraftQuote>> quotes) {
         var title = LineMatch.of(TITLE, menu.title());
         if (title == null || !title.group(1).equals("Magic Find") || !known("Magic Find")) return Element.EMPTY;
         var steps = steps("Magic Find", hide, quotes).stream().filter(step -> !step.source().perk())
-                .sorted(Comparator.comparingDouble(Step::perPoint)).toList();
+                .sorted(Comparator.comparing((Step step) -> !step.source().free()).thenComparingDouble(Step::perPoint)).toList();
         var rows = new ArrayList<Element>();
         for (var step : steps.stream().limit(ROWS).toList()) rows.add(step.row());
         if (steps.size() > ROWS) rows.add(Ui.hint("+" + (steps.size() - ROWS) + " more"));
