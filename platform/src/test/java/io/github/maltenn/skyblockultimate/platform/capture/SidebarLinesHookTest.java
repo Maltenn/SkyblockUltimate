@@ -33,6 +33,7 @@ class SidebarLinesHookTest {
     private boolean skyblock = true;
 
     @BeforeEach void install() {
+        SidebarLinesHook.clock = System::nanoTime;
         thread.bindToCurrentThread();
         lines = new SidebarLineRegistry(thread, (id, phase, error) -> {}, new ValueRegistry(thread));
         var patterns = new PatternCatalog();
@@ -72,6 +73,7 @@ class SidebarLinesHookTest {
             return List.of(new Kept(1), new Own("§aBank: 5"), new Gap(), new Kept(0));
         });
         assertSame(served, SidebarLinesHook.arrange(board, objective, served), "capture reads the server's lines");
+        SidebarLinesHook.clock = () -> 0;
         var rows = List.copyOf(drawn(served));
         assertEquals(List.of(4, 3, 2, 1), rows.stream().map(PlayerScoreEntry::value).toList());
         assertEquals(List.of("Bits: 250", "Bank: 5", "", "Purse: 1,234"), rows.stream().map(this::text).toList());

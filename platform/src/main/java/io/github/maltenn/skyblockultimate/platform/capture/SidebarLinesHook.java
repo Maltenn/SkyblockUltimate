@@ -64,12 +64,15 @@ public final class SidebarLinesHook {
         return lines;
     }
 
+    /** The time, which a test stops. */
+    static java.util.function.LongSupplier clock = System::nanoTime;
+
     public static Collection<PlayerScoreEntry> arrange(Scoreboard scoreboard, Objective objective,
             Collection<PlayerScoreEntry> scores) {
         if (!DisplayMaskHook.sidebar() || !enabled() || !skyblock.getAsBoolean()) {
             return scores;
         }
-        long now = System.nanoTime();
+        long now = clock.getAsLong();
         if (kept == null || keptFor != objective || now - keptAt >= KEEP_NANOS) {
             kept = arranged(scoreboard, objective, scores);
             keptFor = objective;
