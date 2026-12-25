@@ -81,7 +81,7 @@ class ChatClassifierTest {
         assertEquals(Set.of("chat.format.prefix", "chat.channel.party", "chat.channel.coop", "chat.channel.guild", "chat.channel.officer",
                 "chat.piggy.damage",
                 "chat.world.rift_race_start", "chat.world.rift_race_finish", "chat.world.rift_race_cancel",
-                "chat.channel.private_from", "chat.channel.private_to", "chat.channel.public", "chat.channel.npc",
+                "chat.channel.private_from", "chat.channel.private_to", "chat.channel.public", "chat.channel.npc", "chat.channel.speaker",
                 "chat.keep.party_invite", "chat.keep.trade_request", "chat.keep.friend_request",
                 "chat.keep.guild_invite", "chat.keep.rare_drop", "chat.keep.warning",
                 "chat.fold.separators", "chat.fold.lobby", "chat.fold.ability", "chat.fold.ads", "chat.fold.sky_mall",
@@ -125,6 +125,30 @@ class ChatClassifierTest {
                 assertEquals(line.substring(line.indexOf(": ") + 2), match.group("message"));
             }
         }
+    }
+
+    /** Skyblocker Constants.LEVEL_EMBLEMS: a quarter of them are letters, digits or punctuation. */
+    @Test
+    void everyLevelEmblemIsPlayerChat() {
+        for (String emblem : List.of("⚡", "α", "Σ", "ф", "ツ", "⸕", "〣", "৫", "ዞ", "፠", "\uD83D\uDC38", "\uE010")) {
+            check("[300] " + emblem + " [MVP+] Name: hi", ChatChannel.PUBLIC, null, false);
+            check("Guild > " + emblem + " Name [Em]: hi", ChatChannel.GUILD, null, false);
+        }
+    }
+
+    @Test
+    void bossesAndTalkingCropsAreTheServer() {
+        for (String line : ChatPatterns.SPEAKER.examples()) check(line, ChatChannel.SYSTEM, null, false);
+        assertFalse(classifier.classify("[BOSS] Sadan: ENOUGH!").people());
+        check("[BOSS] Storm: NOOOOOOOOOOOO!", ChatChannel.SYSTEM, null, false);
+        check("[12] Name: [BOSS] Sadan: ENOUGH!", ChatChannel.PUBLIC, null, false);
+    }
+
+    @Test
+    void ownMessageIsNeverAnAd() {
+        var own = new ChatClassifier(catalog, () -> "name");
+        assertTrue(own.classify("[12] ⚡ [MVP+] Name: selling a hat").fold().isEmpty());
+        assertEquals(Optional.of(ChatFold.ADS), own.classify("[12] Other: selling a hat").fold());
     }
 
     @Test

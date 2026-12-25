@@ -178,4 +178,13 @@ class ReforgeHelperTest {
         assertTrue(at >= 0, card);
         return card.substring(at + 6).replaceFirst("^\\.+", "");
     }
+
+    /** Turning the built-in alert off is what a player with an own rule for it does. */
+    @Test void overwriteStillFiresForOwnRulesWithTheWarningOff() {
+        game.kernel().settings().set(WARN, false);
+        open("Reforge Item");
+        assertFalse(show(sword("fabled"), false).contains("rolling replaces"));
+        assertFalse(marked(22));
+        assertEquals(1, Collections.frequency(events, "reforge.stone_overwrite"));
+    }
 }

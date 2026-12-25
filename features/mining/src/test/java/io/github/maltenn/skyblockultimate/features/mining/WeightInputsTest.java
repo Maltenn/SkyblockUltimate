@@ -6,6 +6,23 @@ import org.junit.jupiter.api.Test;
 
 class WeightInputsTest {
     @Test
+    void aResetMovesPowderWithoutCountingItTwice() {
+        var inputs = new WeightInputs();
+        inputs.powder("mithril", true, 1000, 1);
+        inputs.powder("mithril", false, 50000, 2);
+        inputs.forgetSpent();
+        inputs.powder("mithril", true, 41000, 3);
+        assertEquals(51000, inputs.get("mithril").amount());
+        // Spent again at once: the menu says so before the tab balance falls.
+        inputs.powder("mithril", false, 30000, 4);
+        assertEquals(51000, inputs.get("mithril").amount());
+        inputs.powder("mithril", true, 21000, 5);
+        assertEquals(51000, inputs.get("mithril").amount());
+        inputs.powder("mithril", true, 21500, 6);
+        assertEquals(51500, inputs.get("mithril").amount());
+    }
+
+    @Test
     void snapshotAndSpending() {
         var first = new WeightInputs();
         first.powder("mithril", true, 20000, 1);

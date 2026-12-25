@@ -29,11 +29,15 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.ItemUsed;
+import io.github.maltenn.skyblockultimate.api.world.SoundHeard;
+import io.github.maltenn.skyblockultimate.api.world.Sounds;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.function.LongFunction;
 import java.util.regex.Pattern;
 
@@ -66,6 +70,17 @@ public final class AbilityCooldowns implements Feature {
     /** From the hat's lore, which names no ability that {@link AbilityLore} could read. */
     private static final double EGG_SECONDS = 5;
 
+    private static final String GYRO = "GYROKINETIC_WAND";
+    private static final String STORM = "Gravity Storm";
+    /** The wand's item description, for a wand whose description names no time. */
+    private static final double STORM_SECONDS = 30;
+    /**
+     * The pull tells of itself by this sound alone: since October 2026 the action bar has no mana line for it (Odin).
+     * Sound, pitch and volume: SkyHanni ItemAbilityCooldown.kt; OBSERVED
+     */
+    private static final String STORM_SOUND = "minecraft:entity.enderman.teleport";
+    private static final float STORM_PITCH = 0.61904764f;
+
     private final CooldownBook book = new CooldownBook();
     private final List<Entry> ready = new ArrayList<>();
     private Values values;
@@ -73,6 +88,7 @@ public final class AbilityCooldowns implements Feature {
     private InstantSource clock;
     private Scheduler scheduler;
     private Subscription ticking;
+    private Subscription listening;
     private Alerts alerts;
     private Triggers triggers;
     private ValuePublisher<Long> active;
@@ -100,6 +116,7 @@ public final class AbilityCooldowns implements Feature {
         state = context.own(values.publish(io.github.maltenn.skyblockultimate.api.item.AbilityCooldowns.COOLDOWNS));
         card = context.own(values.publish(CARD));
         ticking = null;
+        listening = null;
         clear();
         book.load(settings.get(LEARNED));
         context.on(ProfileChanged.class, change -> {
@@ -118,6 +135,11 @@ public final class AbilityCooldowns implements Feature {
                     .filter(a -> a.activation().equals("RIGHT CLICK") && a.manaCost() == 0 && a.cooldownSeconds() > 0)
                     .findFirst().ifPresent(a -> use(event.item(), a, CooldownBook.Source.CLICK));
         });
+        Sounds sounds = context.service(Sounds.class);
+        context.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> listen(sounds)));
+        context.own((Subscription) this::unlisten);
+        listen(sounds);
+        context.on(SoundHeard.class, this::storm);
         ChatPatterns chat = context.service(ChatPatterns.class);
         for (var pattern : List.of(CooldownPatterns.ON_COOLDOWN, CooldownPatterns.CHARGE)) {
             context.own(chat.on(context.featureId(), pattern, m ->
@@ -153,6 +175,32 @@ public final class AbilityCooldowns implements Feature {
             readWith = wording;
         }
         return abilities;
+    }
+
+    private Optional<SkyblockItem> heldGyro() {
+        return values.get(SkyblockValues.HELD_ITEM).filter(item -> item.id().equals(GYRO));
+    }
+
+    /** Sounds are watched only while the wand is in hand. */
+    private void listen(Sounds sounds) {
+        if (heldGyro().isEmpty()) unlisten();
+        else if (listening == null) listening = sounds.watch(Set.of(STORM_SOUND));
+    }
+
+    private void unlisten() {
+        if (listening != null) listening.close();
+        listening = null;
+    }
+
+    /** A mana line for the same cast starts nothing more: the book refuses a second start that early. */
+    private void storm(SoundHeard sound) {
+        if (sound.relative() || !sound.id().equals(STORM_SOUND) || sound.volume() != 1
+                || Math.abs(sound.pitch() - STORM_PITCH) > 0.001f) return;
+        heldGyro().ifPresent(item -> {
+            double seconds = abilities(item).stream().filter(a -> a.name().equals(STORM))
+                    .mapToDouble(AbilityLore.Ability::cooldownSeconds).filter(s -> s > 0).findFirst().orElse(STORM_SECONDS);
+            use(item, new AbilityLore.Ability(STORM, "LEFT CLICK", 0, seconds), CooldownBook.Source.MANA);
+        });
     }
 
     private void clear() {

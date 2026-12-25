@@ -280,4 +280,16 @@ class BossGuideTest {
             }
         }
     }
+
+    /** A lost run ends with its score alone, and the team stays in the room for a while. */
+    @Test void aLostFightIsOver() {
+        team("Berserk");
+        board("F1", "2m 0s");
+        game.accept(chat(BONZO));
+        pass(12);
+        assertEquals("Kill Bonzo", next());
+        game.accept(chat("                         Team Score: 112 (D)"));
+        pass(3);
+        assertEquals("", next());
+    }
 }

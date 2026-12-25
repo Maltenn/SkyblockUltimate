@@ -841,4 +841,17 @@ class DeployablesTest {
         assertFalse(own());
         assertTrue(placed.isEmpty());
     }
+
+    /** Turning the built-in alert off is what a player with an own rule for it does. */
+    @Test
+    void missingStillFiresForOwnRulesWithTheLineOff() {
+        settings.set(Deployables.REMIND, false);
+        var missing = listen("missing");
+        click("GLACITE_LANTERN");
+        read(0, tag(1, "Glacite Lantern 298s"));
+        location("mineshaft");
+        advance(5);
+        assertEquals(1, missing.size());
+        assertEquals(List.of(), lines);
+    }
 }

@@ -28,11 +28,13 @@ public final class ShardLines {
             "You caught x2 Voracious Spider Shards!");
     /** Source: SkyHanni AttributeShardsData.kt; OBSERVED */
     public static final TextPattern FISHING = TextPattern.anchored("foraging.shards.fishing", "CATCH!",
-            "(?:\\p{Co} )?(?:[A-Z]+ ){1,3}CATCH! You caught (?:an? )?" + NAME + TRAILING + "!",
+            "(?:\\p{Co} )?(?:[A-Z]+ ){1,3}CATCH! You caught (?:an? ){0,2}" + NAME + TRAILING + "!",
             "GOOD CATCH! You caught a Water Snake Shard!", "\uE002 GREAT CATCH! You caught Water Snake Shard x3!",
             "\uE025 GOOD CATCH! You caught Water Snake Shard x3!",
             "\uE025 GREAT CATCH! You caught Giant Water Bug Shard x3!",
-            "\uE025 GOOD CATCH! You caught a Water Snake Shard!");
+            "\uE025 GOOD CATCH! You caught a Water Snake Shard!",
+            // The game doubles the article for some names.
+            "\uE025 GOOD CATCH! You caught an a Shinyfish Shard!");
     /** Source: SkyHanni AttributeShardsData.kt, SBO Tracker.kt; OBSERVED */
     public static final TextPattern LOOT_SHARE = TextPattern.anchored("foraging.shards.loot_share", "LOOT SHARE",
             "LOOT SHARE!? You received (?:an?|(?<count>" + NUMBER + ")x?) " + NAME

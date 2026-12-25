@@ -28,7 +28,7 @@ import java.util.OptionalDouble;
 import java.util.Set;
 
 /** Last offer per visitor in this Garden session. Never intercepts menu clicks. */
-@RegisterFeature(id = "garden.visitor_value", islands = {"garden"})
+@RegisterFeature(id = "garden.visitor_value", islands = {"garden"}, ownOnly = true)
 public final class VisitorValue implements Feature {
     public static final Setting<String> PRICE_SOURCE = Setting.choice("garden.visitor_value.price_source",
             "insta", "insta", "order");
@@ -64,6 +64,7 @@ public final class VisitorValue implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        GardenReadings.VISITORS.join(context);
         values = context.service(Values.class);
         prices = context.service(Prices.class);
         settings = context.service(Settings.class);

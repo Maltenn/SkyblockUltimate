@@ -113,6 +113,7 @@ public final class SlayerRewards implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        SlayerSidebar.READING.join(context);
         owner = context.featureId();
         values = context.service(Values.class);
         settings = context.service(Settings.class);
@@ -169,7 +170,10 @@ public final class SlayerRewards implements Feature {
             if (!identified) deductions.merge(line, 1, Integer::sum);
             changed(book.levelUp(line));
         }));
-        context.own(chat.on(owner, SlayerTracker.SLAIN, m -> ended("slain")));
+        context.own(chat.on(owner, SlayerTracker.SLAIN, m -> {
+            // The claim line of a boss whose "SLAIN" line already opened this gap.
+            if (m.group("slain") != null || !gap.open()) ended("slain");
+        }));
         context.own(chat.on(owner, SlayerTracker.FAILED, m -> ended("failed")));
         context.own(chat.on(owner, RewardPatterns.CANCELLED, m -> ended("cancelled")));
         context.own(chat.on(owner, SlayerTracker.STARTED, m -> started()));
@@ -196,6 +200,7 @@ public final class SlayerRewards implements Feature {
 
     private void keep(Kept kept) {
         gap = kept.gap;
+        if (!gap.open()) seconds.clear(); // the time since a quest on the profile before
         phone = kept.phone;
         phone.secondsLeft(clock.instant()).filter(left -> left > 0)
                 .ifPresentOrElse(this::publishPhone, () -> remaining = -1);

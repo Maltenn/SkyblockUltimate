@@ -69,7 +69,7 @@ public final class ThrowingAxe implements Feature {
     private Particles particles;
     private Subscription blocks, trail;
     private String profile, item, island;
-    private long tick, sampled = -20, count, results, correct;
+    private long tick, sampled = -20;
     /** Whether the held axe is thrown at all here, and whether the marks are for a swing. */
     private boolean dirty, wasReady, throwing, swinging;
     private Vec3 eye, direction;
@@ -129,11 +129,8 @@ public final class ThrowingAxe implements Feature {
     private void profile() {
         profile = values.get(SkyblockValues.PROFILE_ID).orElse(null);
         shots.restore(profile == null ? "" : tracker.label("samples").orElse(""));
-        count = (long) tracker.session("throws");
-        results = (long) tracker.session("results");
-        correct = (long) tracker.session("correct");
         factor.set(shots.factor());
-        throwsSession.set(count);
+        throwsSession.set((long) tracker.session("throws"));
         lastActual.clear();
         lastPredicted.clear();
         score();
@@ -141,7 +138,8 @@ public final class ThrowingAxe implements Feature {
     }
 
     private void score() {
-        if (results >= 3) accuracy.set(Math.round(100.0 * correct / results));
+        double results = tracker.session("results");
+        if (results >= 3) accuracy.set(Math.round(100.0 * tracker.session("correct") / results));
         else accuracy.clear();
     }
 
@@ -260,8 +258,8 @@ public final class ThrowingAxe implements Feature {
     }
 
     private void confirmed(AxeThrows.Shot shot) {
-        throwsSession.set(++count);
         tracker.add("throws", 1);
+        throwsSession.set((long) tracker.session("throws"));
         draw();
         triggers.fire(Id.of(ID + "_thrown"), Map.of("tree", shot.tree(), "predicted", prediction(shot),
                 "distance", shot.distance(), "overlap", shot.overlap()));
@@ -280,12 +278,8 @@ public final class ThrowingAxe implements Feature {
             lastActual.set(result.actual());
             if (shot.predicted() != null) {
                 lastPredicted.set(shot.predicted());
-                results++;
                 tracker.add("results", 1);
-                if (Math.abs(shot.predicted() - result.actual()) <= 1) {
-                    correct++;
-                    tracker.add("correct", 1);
-                }
+                if (Math.abs(shot.predicted() - result.actual()) <= 1) tracker.add("correct", 1);
                 score();
             } else lastPredicted.clear();
             factor.set(shots.factor());

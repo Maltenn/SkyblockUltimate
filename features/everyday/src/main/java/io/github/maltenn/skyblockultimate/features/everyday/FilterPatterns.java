@@ -291,10 +291,11 @@ final class FilterPatterns {
     /** Source: SkyHanni ChatFilter.kt; OBSERVED */
     static final TextPattern BLANK_LINES = TextPattern.of("chat.filter.blank_lines", "\\s*(?:[▬=\\-]{10,}\\s*)?",
             "", "   ", "▬▬▬▬▬▬▬▬▬▬", "----------", "==========");
+    // An NPC, a boss or a talking crop is no advertiser, though it may sell something.
     // The boundary before "visit" also covers /visit. The prefix excludes group chats and DMs.
     /** Source: Skyblocker AdFilter.java; OBSERVED */
     static final TextPattern ADS = TextPattern.anchored("chat.filter.ads", ": ",
-            PLAYER + ": (?i:.*\\b(?:visit|lowball(?:ing)?|selling|buying|carry|carries"
+            "(?!\\[(?:NPC|BOSS|MOB|CROP|STATUE)\\] )" + PLAYER + ": (?i:.*\\b(?:visit|lowball(?:ing)?|selling|buying|carry|carries"
                     + "|party finder|giveaway|buy|sell|trade|trading|(?:on|in|check|at) my (?:ah|bin)|discord\\.gg)\\b.*)",
             "[300] [MVP+] Someone: SELLING stone", "Example_1: /visit Example_1 for a giveaway",
             "[256] ⚡ [MVP+] Advertiser: selling stone",

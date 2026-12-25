@@ -39,6 +39,7 @@ public final class CarnivalPerks implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        MayorPerks.READING.join(context);
         values = context.service(Values.class);
         clock = context.service(InstantSource.class);
         tracker = context.service(Trackers.class).tracker(context.featureId());

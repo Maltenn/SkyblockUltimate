@@ -56,8 +56,8 @@ and any Pity menu title in `glacite`. The tab fraction itself is observed.
 | `mining.compass` | Crystal Hollows | Wishing Compass trail solver, distance, fit error and a temporary waypoint |
 | `mining.commissions` | same | Reads the `Commissions` tab widget. Pace per commission from its first reading (shown after 20 s of progress); alert `Goblin Slayer done` the moment one turns DONE. Tracker `commissions` (per profile) |
 | `mining.commission_target` | Dwarven Mines, Crystal Hollows, mineshafts | Outlines matching mobs with progress labels and names the next mob or block on the Mining card |
-| `mining.powder` | same | Reads `Powders`. Counts only gains, so spending powder in the Heart of the Mountain does not drop the rate. Tracker `powder` |
-| `mining.forge` | every island | Reads `Forges`, counts each slot down between readings, alerts once per process (`Refined Diamond ready`, bell). Slots are saved per profile, so timers keep going on other islands and after a restart. Its own card under the Cookie/Bits card, no title, ready slots first; off by default (the alerts cover it), add it in the editor |
+| `mining.powder` | same | Reads `Powders`. Counts only gains, so spending powder in the Heart of the Mountain does not drop the rate and the ten seconds after a reset (refunded powder) add nothing. Tracker `powder` |
+| `mining.forge` | every island | Reads `Forges`, counts each slot down between readings, alerts once per process (`Refined Diamond ready`, bell), also when the same short item starts again right away. Slots are saved per profile, so timers keep going on other islands and after a restart. Its own card under the Cookie/Bits card, no title, ready slots first; off by default (the alerts cover it), add it in the editor |
 | `mining.call` | every island | [Call key](#calls-daily-bonus-and-the-commissions-menu): who is worth a call now, for one command key |
 | `mining.commission_menu` | Commissions menu | Green border on what can be claimed, the percentage on the rest, grey at 0% |
 | `mining.daily_commissions` | every island | Today's four bonus commissions, a row on the Mining card until they are done |
@@ -309,8 +309,8 @@ distance comes from the commission route; with that feature off the hint always 
 
 **The Forge.** Items that get ready together share one notice (`2x Refined Diamond, Titanium Drill ready`). `go` chooses the
 command in it: Fred if he is a contact, `/warp forge` (needs its travel scroll) or none. `/sbu key set 2 warp {mining.forge_warp}`
-works only while something is ready and you are not at the Forge, in a dungeon or in Kuudra. There the notice and `mining.forge_ready` event
-wait until you leave. `remind_minutes` (0, off) adds one later notice for what still waits.
+works only while something is ready and you are not at the Forge, in a mineshaft (no way back in), in a dungeon or in Kuudra. In those
+two the notice and `mining.forge_ready` event wait until you leave. `remind_minutes` (0, off) adds one later notice for what still waits.
 
 **Daily bonus.** The first four commissions of the day give extra HotM XP or powder ([guide](game/guides/commissions.md)). Each
 `Commission Complete!` line counts one, per profile, across islands and restarts, until midnight Hypixel time. The Mining card
@@ -318,7 +318,8 @@ shows `Daily bonus 3/4 · resets in 5h 12m` beside your commissions and drops th
 that day; then the row waits for the first one. Values `mining.daily_commissions`, `_left`, `_reset` (seconds), `_partial`; event `mining.daily_commissions_full`.
 
 Not proven live: whether the bonus counts at completion or at the hand-in, the lore of started commissions (only `0%` has a
-reference), whether an Abiphone must be in the inventory, and the words of a bad signal from Queen Mismyla. Her call stays on the key
+reference), whether an Abiphone must be in the inventory, the words of a bad signal
+from Queen Mismyla, and whether the scrambled letters in one from Fred are the real ones (the wiki has his four sentences). Her call stays on the key
 anyway until the commission is handed in.
 
 ## Commission route (#362)
@@ -501,7 +502,7 @@ Settings under `mining.mineshaft` include `pity` (card), `pity_alert`, `pity_ste
 
 | Trigger under `mining.` | When and fields |
 | --- | --- |
-| `mineshaft_pity` | Highest new step per jump, rearmed on spawn (`progress`, `max`, `percent`) |
+| `mineshaft_pity` | Highest new step per jump, rearmed on spawn or when the progress falls (`progress`, `max`, `percent`) |
 | `mineshaft_spawned` | Portal chat in the Dwarven Mines (`progress`, `known`, `session`, `total`). Ignore progress when known is false |
 | `mineshaft_portal_closing` | Ten seconds left (`seconds`) |
 | `mineshaft_cave_in` | Entrance warning or closure (`state` of warn or closed, `seconds`) |
@@ -661,7 +662,8 @@ Each type uses Rough equivalents (1 Rough, 80 per Flawed, 6,400 per Fine, 512,00
 so moving stacks or crafting leaves income unchanged. A sack withdrawal offsets inventory income
 in either order within 60 seconds. Deposits cancel against recent inventory losses. Selling alone
 never reduces earnings. Matching uses quantities by gem, so unrelated movements of the same gem
-inside that minute can look like transfers. Travel keeps session counts and clears local history.
+inside that minute can look like transfers. Gems that come out of a menu (Bazaar, Ender Chest, backpack, sack)
+are never counted: what is new in the first inventory reading after one was bought or taken out, not mined. Travel keeps session counts and clears local history.
 
 Under `mining.gem_profit`, `price_source` defaults to `auto`: Bazaar instant sell, or NPC where only
 [NPC prices count](prices.md#item-values-pricesvaluation). Choose `insta_sell`, `sell_order` (instant buy
@@ -776,7 +778,8 @@ Constants from [Coleweight cwinfo.json](https://github.com/Ninjune/coleweight-re
   whole XP alone under `Max Skill level reached!`, and on the action bar only a /0 total of
   at least 111,672,425 counts.
 - **Powder** combines the last Powders tab balance with the HotM planner's spent
-  amount. Open every page of HotM. Held alone contributes nothing. The tier is informational.
+  amount. Open every page of HotM. Held alone contributes nothing. A Heart reset forgets the spent
+  amount until HotM is read again, so refunded powder never counts twice. The tier is informational.
 - **Collections** use SkyBlock ids. A category counter or page total gives the profile amount.
   With co-op contributions, the local player's line gives the own amount. Abbreviations
   are approximate (2.6M has about ±50,000 uncertainty). If everyone else shows zero,
@@ -839,7 +842,8 @@ the profile ID arrives. Values are `mining.hotm_perks` (one line per perk),
 `mining.hotm_tokens_spent` and `mining.hotm_ability`. A new SELECTED reading
 fires `mining.hotm_ability_changed` with `ability`. The ability panel uses it
 until tab or chat supplies a reading. Reset chat clears memory and fires
-`mining.hotm_reset`. Record the Heart and Reset items, a perk with Blue Cheese,
+`mining.hotm_reset`. With `mining.hotm` off only the marks on the page go: the cost planner and the
+block breaking card still read it. Record the Heart and Reset items, a perk with Blue Cheese,
 an ability switch and reset chat to verify the patterns. No bonus is inferred from colour.
 
 ## Sky Mall (#450)

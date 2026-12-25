@@ -68,6 +68,7 @@ public final class SlayerCleanup implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        SlayerSidebar.READING.join(context);
         settings = context.service(Settings.class);
         values = context.service(Values.class);
         mobs = context.service(Mobs.class);

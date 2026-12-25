@@ -285,6 +285,9 @@ vanilla HUD element (hotbar, boss bar, sidebar, …) whose position the platform
 - **Hidden or empty widgets take no space**, so a stack closes the gap.
 - **Cycles** cannot be made in the editor; in a loaded file they are broken by placing against
   the screen. A missing parent (an add-on removed) also falls back to the screen.
+- **A parent that is not there now** (its feature is off, asleep or on another island) stands in as a
+  hidden card, so a card below it stays in its column. A parent that takes turns stands where the shared
+  place is.
 - **One coordinate conversion:** `HudSpace` turns GUI pixels into layout space (global HUD scale,
   and the GUI-scale correction when "constant pixel size" is on). The editor converts the mouse
   once, which avoids the kind of bug Skyblocker had when a separate HUD scale was applied.
@@ -297,7 +300,10 @@ rest comes from the base. Entries for widgets that are not installed are kept un
 HUD scale and "constant pixel size" are stored with the layout.
 
 Saved in its own file, `hud_layout.json` (format 1, crash-safe write with backup, one broken entry
-skipped and reported, never the whole file). `LayoutCodec.toShareString` makes a compact
+skipped and reported, never the whole file). An entry marked `"default": true` was switched, locked or
+styled but never moved, so it follows the widget's default place, also when a later version moves that.
+A file that could not be read at the start (locked, damaged, from a newer version) is renamed to
+`hud_layout.json.broken` before the first save; settings, styles, waypoints and trackers do the same. `LayoutCodec.toShareString` makes a compact
 `SBU-HUD1:` string (gzip + Base64) for chat or Discord; reading one is size-limited.
 
 ### Held layer

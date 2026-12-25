@@ -16,7 +16,7 @@ import java.util.Optional;
  * Counts the pest cooldown down between tab list updates and warns once per spawn, shortly before pests
  * can come, so there is time to put on pest gear. Only while the player breaks crops.
  */
-@RegisterFeature(id = "garden.pest_cooldown", islands = {"garden"})
+@RegisterFeature(id = "garden.pest_cooldown", islands = {"garden"}, ownOnly = true)
 public final class PestCooldown implements Feature {
     public static final Setting<Boolean> ALERT = Setting.toggle("garden.pest_cooldown.alert", false);
     public static final Setting<Long> LEAD = Setting.wholeNumber("garden.pest_cooldown.lead_seconds", 10, 0, 60);

@@ -144,7 +144,7 @@ class MagicalPowerTest {
         assertEquals(false, values.get(STALE).orElseThrow());
         assertEquals(1L, values.get(UNASSIGNED).orElseThrow());
         assertEquals(1, fired("tuning_unassigned"));
-        assertEquals(List.of("title 1 tuning points unassigned", "sound BELL"), game.alerts());
+        assertEquals(List.of("title 1 tuning point unassigned", "sound BELL"), game.alerts());
     }
 
     @Test
@@ -276,5 +276,18 @@ class MagicalPowerTest {
         game.kernel().settings().set(SLOTS, true);
         assertEquals("32", slots.decoration(item, menu).orElseThrow().corner().orElseThrow());
         assertTrue(slots.decoration(item, java.util.Optional.empty()).flatMap(d -> d.corner()).isEmpty());
+    }
+
+    /** The bag is read, then the new accessory is bought on another island. */
+    @Test
+    void aChangeAcrossAWarpIsStillAChange() {
+        bag("Magical Power: 549");
+        warp();
+        bag("Magical Power: 552");
+        assertEquals(1, fired("magical_power_changed"));
+        assertEquals(1, fired("tuning_point_gained"));
+        profile("Banana", 2);
+        bag("Magical Power: 100");
+        assertEquals(1, fired("magical_power_changed"));
     }
 }

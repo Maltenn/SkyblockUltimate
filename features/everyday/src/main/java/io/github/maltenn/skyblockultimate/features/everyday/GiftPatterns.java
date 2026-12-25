@@ -71,7 +71,7 @@ final class GiftPatterns {
     static final TextPattern SIGN = TextPattern.of("mob.gift.sign", "ꤥ", "ꤥ");
     /** Source: SkyHanni GiftProfitTracker.kt spamPatterns; OBSERVED */
     static final TextPattern REFUNDED = TextPattern.anchored("chat.gift.refunded", "gift refunded!",
-            ".+ disconnected, gift refunded!", "oBlazin disconnected, gift refunded!");
+            "[^:]+ disconnected, gift refunded!", "oBlazin disconnected, gift refunded!");
     /** Source: SkyHanni GiftProfitTracker.kt spamPatterns; OBSERVED */
     static final TextPattern WRONG = TextPattern.anchored("chat.gift.wrong_player", "This gift is for ",
             "This gift is for .+, sorry!", "This gift is for oBlazin, sorry!");

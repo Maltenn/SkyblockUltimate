@@ -69,7 +69,7 @@ class SackWatchTest {
         game.accept(new Facts.MenuOpened(2, GameText.of("Sacks"), 54));
         game.accept(new Facts.MenuClosed(2));
         // The next summary reports nothing from before this reading.
-        now += 31_000;
+        now += 33_000;
     }
 
     private void move(String delta) {

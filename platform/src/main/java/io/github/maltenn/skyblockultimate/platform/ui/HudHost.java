@@ -78,7 +78,7 @@ public final class HudHost {
         this.file = configDir.resolve(FILE_NAME);
         this.saves = new SaveSlot(io, e -> LOG.error("Skyblock Ultimate could not save {}", FILE_NAME, e));
         this.context = context;
-        this.layout = load(file);
+        this.layout = load(file, saves);
         this.runtime = new HudRuntime(values, layout, new MinecraftTextMeasurer(), Themes.MODERN,
                 (owner, during, error) -> LOG.error("Skyblock Ultimate HUD widget {} failed while {}", owner, during, error),
                 kernel.clientThread(), clock);
@@ -131,9 +131,9 @@ public final class HudHost {
         return clock;
     }
 
-    private static HudLayout load(Path file) {
+    private static HudLayout load(Path file, SaveSlot saves) {
         try {
-            Optional<LayoutCodec.Loaded> loaded = LayoutCodec.load(file);
+            Optional<LayoutCodec.Loaded> loaded = LayoutCodec.load(file, saves);
             if (loaded.isEmpty()) {
                 return new HudLayout();
             }
@@ -218,7 +218,8 @@ public final class HudHost {
      */
     public static boolean click(double x, double y) {
         HudHost host = current;
-        if (host == null || host.lastSpace == null) {
+        // With the HUD hidden (F1) no card is drawn, but the places of the last frame are still known.
+        if (host == null || host.lastSpace == null || Minecraft.getInstance().gui.hud.isHidden()) {
             return false;
         }
         Optional<Id> card = host.runtime.cardAt(host.lastSpace.toLayout((float) x), host.lastSpace.toLayout((float) y));

@@ -24,6 +24,7 @@ import io.github.maltenn.skyblockultimate.domain.chat.ChatHistoryLog;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatHistoryScope;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatHistoryStore;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
+import io.github.maltenn.skyblockultimate.platform.capture.ChatFilterHook;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -81,7 +82,10 @@ public final class ChatHistory {
     private static ChatHistoryScope scope;
     private static GuiMessage divider;
     private static GuiMessage lastSaved;
-    private static boolean active, failed, messagesSeen, linesSeen, restored, loading;
+    /** The newest line when the game last cleared the chat, or null when there was none. */
+    private static GuiMessage newestCleared;
+    private static boolean active, failed, messagesSeen, linesSeen, loading;
+    static boolean restored;
     private static int generation, ticks;
     private static int configured = 100;
     private static long nextSave;
@@ -117,13 +121,14 @@ public final class ChatHistory {
             var server = client.getCurrentServer();
             var joined = ChatHistoryScope.of(client.getUser().getProfileId(), server == null ? "" : server.ip,
                     server == null, server != null && server.isRealm());
-            if (!joined.equals(scope)) reset();
-            scope = joined;
+            joined(joined, view(client.gui.hud.getChat()).sbu$messages());
             beginRestore();
         }));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
             if (client.getConnection() != null && client.getConnection() != handler) return;
             beforeClear(client.gui.hud.getChat());
+            STAMPS.clear();
+            reset();
             scope = null;
         }));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -155,6 +160,8 @@ public final class ChatHistory {
 
     // Batch evictions instead of scanning history on each arrival or each row of a refresh.
     static void prune(List<GuiMessage> messages) {
+        // Between two islands the chat is empty, and its lines come back a moment later.
+        if (messages.isEmpty()) return;
         if (STAMPS.size() <= messages.size() - (divider == null ? 0 : 1)) return;
         var retained = Collections.newSetFromMap(new IdentityHashMap<GuiMessage, Boolean>());
         retained.addAll(messages);
@@ -244,8 +251,25 @@ public final class ChatHistory {
 
     public static void beforeClear(Object chat) {
         if (active && scope != null) guard(() -> snapshot(view(chat)));
-        STAMPS.clear();
-        reset();
+        cleared(chat instanceof ChatStyle.View view ? view.sbu$messages() : List.of());
+    }
+
+    /**
+     * The game is about to empty the chat. On an island change it puts the very same lines back before the
+     * join, so what is known about them stays until {@link #joined} sees whether they came back.
+     */
+    static void cleared(List<GuiMessage> messages) {
+        newestCleared = messages.isEmpty() ? null : messages.getFirst();
+        generation++; // earlier chat that is still loading would land in the emptied chat
+        loading = false;
+    }
+
+    /** A server was joined. Only a chat that starts anew gets the earlier chat below it. */
+    static void joined(ChatHistoryScope next, List<GuiMessage> messages) {
+        var newest = newestCleared;
+        newestCleared = null;
+        if (!next.equals(scope) || newest != null && messages.stream().noneMatch(m -> m == newest)) reset();
+        scope = next;
     }
 
     private static void reset() {
@@ -304,11 +328,13 @@ public final class ChatHistory {
         };
         String tag = message.tag() == null ? "" : message.tag().logTag();
         long arrival = stamp(message);
-        return new ChatHistoryEntry(arrival < 0 ? now : arrival, source, tag == null ? "" : tag, json, message.content().getString());
+        return new ChatHistoryEntry(arrival < 0 ? now : arrival, source, tag == null ? "" : tag, json,
+                ChatFilterHook.beforeLayout(message.content(), message.content().getString()));
     }
 
     /** The game test lives in the parent package. Wait on its test thread, never on the client. */
     public static CompletableFuture<Void> restoreNowForTest() {
+        if (scope != null) joined(scope, view(Minecraft.getInstance().gui.hud.getChat()).sbu$messages());
         return beginRestore();
     }
 
@@ -368,7 +394,9 @@ public final class ChatHistory {
             case "Chat Error" -> GuiMessageTag.chatError();
             default -> null;
         };
-        var message = new GuiMessage(old, decode(entry, ops), null, source, tag);
+        var content = decode(entry, ops);
+        ChatFilterHook.restored(content, entry.plain());
+        var message = new GuiMessage(old, content, null, source, tag);
         STAMPS.put(message, entry.epochMs());
         return message;
     }

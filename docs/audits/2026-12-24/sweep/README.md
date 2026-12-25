@@ -1,0 +1,35 @@
+# Whole-mod bug sweep, 2026-12-24 (#1419)
+
+Every feature area, the engine, the launcher, the tools, the backend and the website were read for bugs by one reviewer
+each (reports 01 to 31). Fourteen more then went across the whole mod, each with one question (reports r2-01 to r2-14).
+Four more read what other work had merged that day and the joined result (reports r3-a to r3-d).
+Every fix has a test that failed on the old code, unless its report says otherwise. About 200 fixes.
+
+| What went wrong most | Where |
+| --- | --- |
+| What came before the profile's id was dropped, or saved on the profile before | [r2-01](r2-01-late-profile.md) |
+| One card switched off took its readings from many other features | [r2-02](r2-02-switched-off.md) |
+| `/sbu tracker reset`, midnight and a change of profile left old numbers on cards | [r2-03](r2-03-tracker-reset.md) |
+| A visited Garden or island was read as your own | [r2-04](r2-04-guest.md) |
+| Shards and books had no price by name | [r2-05](r2-05-item-values.md) |
+| A save file that could not be read was replaced | [r2-06](r2-06-core-unread.md), [r2-10](r2-10-saved-data.md) |
+| Item protection let a plain click in a shop through | [r2-11](r2-11-two-clicks.md) |
+| Player lines were taken for server lines | [r2-13](r2-13-chat-swallow.md) |
+| Your own rules stayed silent with the built-in alert off | [r2-14](r2-14-alerts.md) |
+
+## New checks for every feature
+
+`AfterEveryTest` now also plays, after every feature test: the profile lines last, a tracker reset, a change of profile,
+features off and on, and every setting at its ends ([testing.md](../../../testing.md)). New for features:
+
+- `SharedReading` (`api.feature`): publish what several features need for as long as one of them is on. Never let a card
+  be the only source of a value that others read.
+- `ProfileSwitch` (`api.skyblock`): forget on a real change of profile, not when the id arrives.
+- `Tracker.onReset`: show session numbers again after a reset.
+- `SaveSlot` and `AtomicFiles`: a file that could not be used is kept as `<name>.broken`.
+- `ChatFilter.addLast`: for a filter that must see a line after all folds.
+
+## Open
+
+Each report ends with what was found and not fixed, and with what only live Hypixel can settle. The live checks are on
+issue #1016. Nothing here was checked on live Hypixel.

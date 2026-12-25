@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -20,6 +21,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.InstantSource;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -69,11 +71,13 @@ public final class KuudraOverview implements Feature {
         visible.set(settings.get(HUD));
         context.own(settings.onChange(HUD, visible::set));
         context.own(settings.onChange(ROUTE, ignored -> route()));
-        values.get(KuudraHealth.TIER).ifPresent(run::tier);
-        context.own(values.observe(KuudraHealth.TIER, value -> value.ifPresent(t -> {
-            run.tier(t);
-            refresh();
-        })));
+        run.tier(KuudraPatterns.tier(values));
+        for (var key : List.of(KuudraHealth.TIER, SkyblockValues.AREA)) {
+            context.own(values.observe(key, ignored -> {
+                run.tier(KuudraPatterns.tier(values));
+                refresh();
+            }));
+        }
         context.own(values.observe(KuudraSupplies.PHASE, value -> value.ifPresent(p -> {
             run.phase(p);
             refresh();

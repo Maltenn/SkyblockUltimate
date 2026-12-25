@@ -258,4 +258,24 @@ class VisitorStockTest {
     private boolean old() {
         return values.get(CARD).orElseThrow().toString().contains("~");
     }
+
+    /** The shopping list keeps only offers whose visitor still waits: another Garden has other visitors. */
+    @Test void aVisitToAnotherGardenKeepsYourShoppingList() {
+        open();
+        assertEquals("Enchanted Hay Bale x28", values.get(TEXT).orElseThrow());
+        game.accept(new Facts.MenuClosed(1));
+        arrive();
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK GUEST"), List.of()));
+        tab("Hans");
+        arrive();
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of()));
+        tab("Sam");
+        assertEquals("Enchanted Hay Bale x28", values.get(TEXT).orElseThrow());
+    }
+
+    private void arrive() {
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        location("garden");
+    }
 }

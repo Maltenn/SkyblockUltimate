@@ -49,6 +49,23 @@ class EffectBookTest {
         assertEquals(439, book.active(61000).getFirst().seconds());
     }
 
+    /** The tab footer says "4 days" from 4 days and 23 hours down to 4 days. */
+    @Test
+    void wholeDaysInTheFooterKeepTheExactTime() {
+        long day = 86400;
+        book.set(EffectBook.GOD, 5 * day - 3600, "chat", 0);
+        book.set(EffectBook.GOD, 4 * day, "tab", 120_000);
+        assertEquals(5 * day - 3600 - 120, book.active(120_000).getFirst().seconds());
+        book.add(EffectBook.GOD, day, 120_000);
+        assertEquals(6 * day - 3600 - 120, book.active(120_000).getFirst().seconds());
+        book.set(EffectBook.GOD, 2 * day, "tab", 300_000);
+        assertEquals(2 * day, book.active(300_000).getFirst().seconds(), "a time that no longer fits is replaced");
+        book.set(EffectBook.GOD, 2 * day, "tab", 900_000);
+        assertEquals(2 * day, book.active(900_000).getFirst().seconds(), "never less than the footer says");
+        book.set(EffectBook.GOD, day, "tab", 901_000);
+        assertEquals(2 * day - 1, book.active(901_000).getFirst().seconds(), "the day just changed");
+    }
+
     @Test
     void bundleAndSuspensionAcrossRestart() {
         book.set("Speed", 240, "menu", 0);

@@ -129,7 +129,7 @@ class SackContentsTest {
         assertEquals(1L, values.get(NEAR_FULL).orElseThrow());
         hub();
         // The next summary reports nothing from before this reading.
-        now += 31_000;
+        now += 33_000;
         game.kernel().settings().set(FULL_SOUND, true);
         var before = values.get(SackStock.STOCK).orElseThrow();
         String add = "[Sacks] +4 items. (Last 30s.)";
@@ -234,7 +234,7 @@ class SackContentsTest {
         assertEquals(1L, values.get(KNOWN).orElseThrow());
         hub();
         // The next summary reports nothing from before this reading.
-        now += 31_000;
+        now += 33_000;
         chat("[Sacks] +3 items. (Last 30s.)", "+3 Blue Ore (Mining Sack)");
         assertTrue(tips("BLUE").getFirst().contains("↻23"));
         assertEquals(46.0, values.get(VALUE).orElseThrow());
@@ -278,5 +278,20 @@ class SackContentsTest {
         game.kernel().settings().set(PRICE, "sell_order");
         assertEquals(600, values.get(VALUE).orElseThrow());
         assertFalse(values.get(SackCard.KEY).orElseThrow().coins().contains("NPC"));
+    }
+
+    /** One message can fill two sacks, and the second line would hide the first. */
+    @Test
+    void twoSacksFilledTogetherShareTheLine() {
+        game.prices().name("IRON", "Iron");
+        List<String> lines = new ArrayList<>();
+        values.observe(ValueKey.of("sbu.alert.line", String.class), line -> line.ifPresent(lines::add));
+        open("Mining Sack", icon(11, "COAL", "Coal", "Stored: 20156/20.1k"),
+                icon(12, "IRON", "Iron", "Stored: 20156/20.1k"));
+        hub();
+        now += 33_000;
+        chat("[Sacks] +8 items. (Last 30s.)", "+4 Coal (Large Mining Sack)", "+4 Iron (Large Mining Sack)");
+        assertEquals(2, fills.size());
+        assertEquals(List.of("Coal, Iron sacks full"), lines);
     }
 }

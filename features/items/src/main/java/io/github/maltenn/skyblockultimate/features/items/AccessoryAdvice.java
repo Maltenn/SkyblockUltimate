@@ -47,16 +47,24 @@ final class AccessoryAdvice {
         this.items = items;
         this.tax = tax;
         npc = prices.valuation() == Valuation.NPC;
+        var latest = new HashMap<String, Position>();
         for (var page : book.pages.values()) {
-            // An accessory counts once, also when a page read earlier still shows it in its old slot.
-            for (var item : page.owned()) owned.merge(item.id(), item, (a, b) -> b.mp() > a.mp() ? b : a);
+            for (var item : page.owned()) {
+                var position = new Position(page.page(), item.slot());
+                var other = latest.get(item.id());
+                if (other != null && !newer(book, position, item, other, owned.get(item.id()))) continue;
+                latest.put(item.id(), position);
+                owned.put(item.id(), item);
+            }
         }
         var seen = new HashSet<String>();
         for (var page : book.pages.values()) {
             for (var item : page.owned()) {
-                if (!item.hint().isEmpty() && owned.get(item.id()) == item) upgradable++;
-                if (item.plain()) plain.put(new Position(page.page(), item.slot()), name(item.id()));
-                evaluate(new Position(page.page(), item.slot()), item, recombs);
+                var position = new Position(page.page(), item.slot());
+                boolean counts = position.equals(latest.get(item.id()));
+                if (counts && !item.hint().isEmpty()) upgradable++;
+                if (item.plain()) plain.put(position, name(item.id()));
+                evaluate(position, item, recombs, counts);
             }
             for (var dye : page.missing()) {
                 missing++;
@@ -104,9 +112,14 @@ final class AccessoryAdvice {
         if (best != null) ranked.add(best);
     }
 
-    private void evaluate(Position pos, Owned item, boolean recombs) {
+    /** A page read earlier can still list an accessory that has moved, and a second copy adds nothing. */
+    private static boolean newer(AccessoryBook book, Position position, Owned item, Position other, Owned known) {
+        int read = Long.compare(book.times.getOrDefault(position.page(), 0L), book.times.getOrDefault(other.page(), 0L));
+        return read > 0 || read == 0 && item.mp() > known.mp();
+    }
+
+    private void evaluate(Position pos, Owned item, boolean recombs, boolean counts) {
         String id = item.id();
-        boolean counts = owned.get(id) == item;
         var higher = chains.higher(id);
         if (!Collections.disjoint(owned.keySet(), higher)) {
             if (counts) duplicates.add(new Candidate(pos, Kind.DUPLICATE, id, name(id), 0, sell(id), item.hint()));

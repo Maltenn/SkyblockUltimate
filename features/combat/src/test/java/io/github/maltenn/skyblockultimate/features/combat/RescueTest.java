@@ -305,6 +305,26 @@ class RescueTest {
         assertEquals(3, failures.size());
     }
 
+    @Test void theRouteUnderWayOutlivesTheNewDay() {
+        chat("Profile ID: 11111111-1111-1111-1111-111111111111");
+        tab("Mage Reputation:");
+        menu();
+        now = now.plusSeconds(86390);
+        hear(RescuePatterns.RECRUITER);
+        hear(RescuePatterns.START);
+        long stops = values.get(STOPS).orElseThrow();
+        now = now.plusSeconds(20);
+        game.ticks(10);
+        assertEquals("C", values.get(TIER).orElseThrow());
+        assertEquals(stops, values.get(STOPS).orElseThrow());
+        assertFalse(shapes().isEmpty());
+        var done = events("done");
+        chat("You completed your rescue quest! Visit the Town Board to claim the rewards.");
+        assertEquals("C", done.getFirst().get("tier"));
+        hear(RescuePatterns.RECRUITER);
+        assertTrue(values.get(TIER).isEmpty(), "today's tier is not known yet");
+    }
+
     @Test void profilesAndDay() {
         chat("You are playing on profile: Apple");
         chat("Profile ID: 11111111-1111-1111-1111-111111111111");

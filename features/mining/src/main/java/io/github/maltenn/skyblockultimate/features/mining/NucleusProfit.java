@@ -126,6 +126,10 @@ public final class NucleusProfit implements Feature {
         log = new LootLog(tracker, "log");
         context.own(context.service(ModCommands.class).add(context.featureId(), "nucleus",
                 new LootCommand("nucleus", "Nucleus run", log, Map.of())));
+        context.own(tracker.onReset(() -> {
+            finish(true); // its quote is no longer in the session, so a book found now must not replace it
+            publish();
+        }));
         prices = context.service(Prices.class);
         settings = context.service(Settings.class);
         clock = context.service(InstantSource.class);

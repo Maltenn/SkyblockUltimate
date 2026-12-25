@@ -253,4 +253,14 @@ class PlayerListsTest {
         assertTrue(game.services().modCommands().run("replace edit").done());
         assertEquals("Text replacements", opened[0].title());
     }
+
+    /** /sbu nav changes the buttons the player sees, not the longer list behind them. */
+    @Test
+    void navCommandsStartFromTheButtonsShown() {
+        settings.set(QuickNav.LAYOUT, "side");
+        var saved = NavCommand.run(NavList.saved(settings), "remove pets").saved();
+        settings.set(QuickNav.BUTTONS, saved);
+        assertEquals(List.of("Storage", "Wardrobe", "Sacks", "Auction House", "Bazaar", "Island", "Hub"),
+                names(new NavList(settings)));
+    }
 }

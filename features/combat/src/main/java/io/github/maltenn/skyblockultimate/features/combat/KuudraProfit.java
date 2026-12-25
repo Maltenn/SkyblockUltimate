@@ -471,6 +471,7 @@ public final class KuudraProfit implements Feature {
     private void claim(Result result) {
         var chest = result.chest();
         if (!claimed.add(chest.kind())) return;
+        followReset();
         if (chest.paid()) pending = null;
         recentAt = clock.millis();
         ledger.claim(chest.tier(), result.net(), recentAt / 1000);
@@ -492,7 +493,16 @@ public final class KuudraProfit implements Feature {
         set(PER_HOUR, ledger.perHour(clock.millis() / 1000));
     }
 
+    /** {@code /sbu tracker reset} empties the tracker's session, and the ledger's copy has to follow. */
+    private void followReset() {
+        if (ledger.runs == 0 || !identified() || tracker.session("runs") > 0) return;
+        ledger = KuudraLedger.load(tracker);
+        for (var key : List.of(LAST_RUN, SESSION, SESSION_RUNS, PER_RUN, PER_HOUR)) set(key, null);
+        hud();
+    }
+
     private void tick() {
+        followReset();
         if (last == null && ledger.runs == 0) return;
         var rate = ledger.perHour(clock.millis() / 1000);
         boolean changed = !Objects.equals(rate, values.get(PER_HOUR).orElse(null));

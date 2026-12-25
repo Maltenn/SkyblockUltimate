@@ -26,6 +26,6 @@ final class RagnarockPatterns {
 
     /** Source: SkyHanni ItemAbilityCooldown.kt (chat), Odin Ragnarock.kt (cancelRegex); OBSERVED */
     static final TextPattern CANCELLED = TextPattern.of("chat.combat.ragnarock_cancelled",
-            "(?i)(?=.*\\bragnaroc?k\\b).*\\bcancel(?:s|led|ed|ling|ing|lation)?\\b.*",
+            "(?i)(?=[^:]*\\bragnaroc?k\\b)[^:]*\\bcancel(?:s|led|ed|ling|ing|lation)?\\b.*",
             "Ragnarock was cancelled due to being hit!", "Ragnarock was cancelled due to taking damage!");
 }

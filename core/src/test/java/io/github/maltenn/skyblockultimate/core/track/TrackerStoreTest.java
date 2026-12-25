@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.core.track;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -75,6 +76,27 @@ class TrackerStoreTest {
         reopened.setProfile(Optional.of("apple"));
         assertEquals(Optional.of("Overflux Capacitor"), reopened.tracker(Id.of("rng.slayer")).label("wolf"));
         assertTrue(reopened.tracker(Id.of("rng.dungeon")).label("wolf").isEmpty());
+    }
+
+    @Test
+    void aResetIsToldToWhoeverShowsTheSession() {
+        TrackerStore store = store();
+        Tracker coins = store.tracker(Id.of("coins"));
+        List<Double> shown = new ArrayList<>();
+        var broken = coins.onReset(() -> {
+            throw new IllegalStateException("card");
+        });
+        var first = coins.onReset(() -> shown.add(coins.session("net")));
+        coins.add("net", 5);
+        store.tracker(Id.of("coins")).resetSession();
+        assertEquals(List.of(0.0), shown);
+        assertEquals(1, problems.size());
+        assertEquals(5, coins.total("net"));
+        broken.close();
+        first.close();
+        coins.resetSession();
+        assertEquals(1, shown.size());
+        assertEquals(1, problems.size());
     }
 
     @Test
@@ -171,5 +193,30 @@ class TrackerStoreTest {
         store.setProfile(Optional.of("apple"));
         assertEquals(2, store.tracker(Id.of("b")).total("n"));
         assertEquals(3, store.tracker(Id.of("c")).total("n"));
+    }
+
+    /** Months of totals may still be saved by hand, so three saves later the damaged file is there. */
+    @Test
+    void aDamagedTrackerFileStaysOnDisk() throws Exception {
+        String damaged = "{\"version\":1,\"totals\":{\"coins\":{\"net\":5000000}";
+        Files.writeString(folder.resolve("apple.json"), damaged);
+        TrackerStore store = store();
+        Tracker coins = store.tracker(Id.of("coins"));
+        store.setProfile(Optional.of("apple"));
+        for (int i = 0; i < 3; i++) {
+            coins.add("net", 1);
+            store.flush();
+        }
+        assertEquals(damaged, Files.readString(folder.resolve("apple.json.broken")));
+    }
+
+    @Test
+    void aMistypedNameResetsNothingAndSaysSo() {
+        TrackerStore store = store();
+        store.tracker(Id.of("coins")).add("gained", 5);
+        assertFalse(store.resetSession(Id.of("coin")));
+        assertFalse(store.resetSession(Id.of("coin")), "asking does not make it exist");
+        assertTrue(store.resetSession(Id.of("coins")));
+        assertEquals(0, store.tracker(Id.of("coins")).session("gained"));
     }
 }

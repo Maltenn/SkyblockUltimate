@@ -8,9 +8,11 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Party;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsCatalog;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
@@ -19,6 +21,7 @@ import java.nio.file.Path;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -69,6 +72,30 @@ class ChatFilterCountsTest {
         assertTrue(filter.decide("RARE DROP! Something New").keeps());
         assertTrue(filter.decide("PET DROP! Foul Flesh").keeps());
         assertTrue(filter.decide("Alex: RARE DROP! Foul Flesh").keeps());
+        assertEquals(List.of(), harness.errors());
+    }
+
+    @Test
+    void adsHideOtherPlayersOnly(@TempDir Path folder) {
+        var harness = ReplayHarness.withServices(folder, InstantSource.system(),
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        harness.services().setParty(new Party() {
+            @Override public boolean available() { return false; }
+            @Override public Optional<String> localId() { return Optional.empty(); }
+            @Override public Optional<String> localName() { return Optional.of("Alex"); }
+            @Override public boolean refresh() { return false; }
+            @Override public Optional<String> name(String uuid) { return Optional.empty(); }
+            @Override public Optional<String> uuid(String name) { return Optional.empty(); }
+            @Override public Optional<Vec3> position(String uuid) { return Optional.empty(); }
+        });
+        harness.warp("mini1", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        harness.kernel().settings().set(ChatFilters.ADS_ON, true);
+        var filter = harness.services().chatFilter();
+        assertTrue(filter.decide("[12] ⚡ [MVP+] Other: selling a hat").hide());
+        for (String line : List.of("[12] ⚡ [MVP+] Alex: selling a hat", "Alex ♲: selling a hat",
+                "[NPC] Adventurer: I sell talismans!", "[BOSS] Livid: Carry on!", "[MOB] Hideyho: Visit me!")) {
+            assertTrue(filter.decide(line).keeps(), line);
+        }
         assertEquals(List.of(), harness.errors());
     }
 

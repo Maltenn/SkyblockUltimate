@@ -98,4 +98,22 @@ class ItemGuardSlotsTest {
         assertEquals(List.of("item block"), errors);
         assertTrue(registry.check(stack, Action.DROP).isEmpty(), "the same input again confirms");
     }
+
+    /** An item worth keeping in a locked slot, shift-clicked in a shop: sold and moved with one click. */
+    @Test
+    void oneClickAsksOnce() {
+        var registry = new ItemGuardRegistry(thread, (id, where, error) -> errors.add(where),
+                InstantSource.fixed(Instant.EPOCH));
+        registry.add(Id.of("everything"), (item, action) -> Optional.of(action.name()));
+        String id = "STONE";
+        var stack = new SkyblockItem(id, Optional.empty(), id, List.of(), 1, Optional.empty(), "", false,
+                Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.empty(), Map.of());
+        var click = List.of(Action.SELL, Action.MOVE);
+        var asked = registry.checkClick(stack, click, 3).orElseThrow();
+        assertEquals(Action.SELL, asked.action());
+        assertEquals("SELL", asked.warning().reason());
+        assertTrue(registry.checkClick(stack, click, 4).isPresent(), "another slot is another click");
+        assertTrue(registry.checkClick(stack, click, 4).isEmpty(), "the same click again is the answer");
+        assertTrue(registry.checkClick(stack, click, 4).isPresent(), "for that one click");
+    }
 }

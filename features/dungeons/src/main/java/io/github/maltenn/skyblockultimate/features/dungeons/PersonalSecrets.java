@@ -65,9 +65,17 @@ public final class PersonalSecrets implements Feature {
     static final TextPattern BAT = TextPattern.of("mob.dungeon.secret_bat", "^(?:Secret )?Bat$", "Bat", "Secret Bat");
 
     private final RunClock clock = new RunClock();
-    private SecretLedger ledger = new SecretLedger();
+    /** Your finds so far, and whether this run is in the history already. */
+    private static final class Run {
+        final SecretLedger ledger = new SecretLedger();
+        boolean finished;
+    }
+
+    private static final KeptRun<Run> RUN = new KeptRun<>();
+    private Run run = new Run();
     private SecretHistory history;
     private SkyblockState state;
+    private Values values;
     private Settings settings;
     private Alerts alerts;
     private Triggers triggers;
@@ -81,7 +89,6 @@ public final class PersonalSecrets implements Feature {
     private int party = 1;
     private String profile;
     private boolean started;
-    private boolean finished;
 
     private ValuePublisher<Long> team;
     private ValuePublisher<Long> mySecrets;
@@ -107,7 +114,9 @@ public final class PersonalSecrets implements Feature {
         scheduler = context.scheduler();
         mobs = context.service(Mobs.class);
         history = new SecretHistory(context.service(Trackers.class).tracker(context.featureId()));
-        Values values = context.service(Values.class);
+        context.own(history.tracker().onReset(this::publishHistory));
+        values = context.service(Values.class);
+        RUN.open(context);
         team = context.own(values.publish(TEAM));
         mySecrets = context.own(values.publish(MY_SECRETS));
         mySource = context.own(values.publish(MY_SOURCE));
@@ -122,7 +131,7 @@ public final class PersonalSecrets implements Feature {
         avg = context.own(values.publish(AVG));
         session = context.own(values.publish(SESSION));
         context.own(settings.onChange(HUD, enabled -> {
-            if (ledger.known() || finished) show.set(enabled);
+            if (run.ledger.known() || run.finished) show.set(enabled);
         }));
         context.own(this::leave);
         context.on(ProfileChanged.class, change -> {
@@ -143,21 +152,21 @@ public final class PersonalSecrets implements Feature {
         // Left clicks only: Combat XP from the rest of the room would credit a teammate's bat.
         context.on(MobDied.class, death -> {
             if (live() && death.hitByPlayerRecently() && BAT.compiled().matcher(death.name().strip()).matches()) {
-                ledger.evidence("bat", instants.millis());
+                run.ledger.evidence("bat", instants.millis());
             }
         });
         ChatPatterns chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), SEARCHED, match -> {
-            if (live()) ledger.cancelLatest("click_chest", "click_trapped_chest");
+            if (live()) run.ledger.cancelLatest("click_chest", "click_trapped_chest");
         }));
         context.own(chat.on(context.featureId(), DungeonStats.TEAM_SCORE, match -> {
-            if (!started || finished || timeout != null) return;
+            if (!started || run.finished || timeout != null) return;
             stopWatching();
             readTab();
             timeout = scheduler.after(SUMMARY_WAIT_MS / 50, this::finish);
         }));
         context.own(chat.on(context.featureId(), SUMMARY, match -> {
-            if (!started || finished || !SUMMARY_IS_PERSONAL) return;
+            if (!started || run.finished || !SUMMARY_IS_PERSONAL) return;
             int exact;
             try {
                 exact = Integer.parseInt(match.group("count").replace(",", ""));
@@ -165,7 +174,7 @@ public final class PersonalSecrets implements Feature {
                 return;
             }
             readTab();
-            ledger.settle(exact);
+            run.ledger.settle(exact);
             finish();
         }));
         restore();
@@ -194,6 +203,13 @@ public final class PersonalSecrets implements Feature {
             floor = clock.floor().toLowerCase(Locale.ROOT);
             publishHistory();
         }
+        // After a rejoin your finds from before still count, and a saved run is not saved again.
+        var before = run;
+        run = RUN.sync(values, clock, instants.millis(), run);
+        if (run != before) {
+            lastTab = null;
+            if (run.ledger.known()) publish();
+        }
         if (clock.started()) started = true;
         else stopWatching();
     }
@@ -207,9 +223,8 @@ public final class PersonalSecrets implements Feature {
         stopWatching();
         cancelTimeout();
         if (floor != null) lastTab = state.tabList(); // May still be the previous run.
-        ledger = new SecretLedger();
+        run = new Run();
         started = false;
-        finished = false;
         party = 1;
         for (var publisher : List.of(team, mySecrets, mySource, others, partySize, myShare, fair, show)) {
             publisher.clear();
@@ -231,7 +246,7 @@ public final class PersonalSecrets implements Feature {
     }
 
     private boolean live() {
-        return clock.started() && started && !finished && timeout == null;
+        return clock.started() && started && !run.finished && timeout == null;
     }
 
     private void click(ItemUsed use) {
@@ -239,12 +254,12 @@ public final class PersonalSecrets implements Feature {
         SecretClick.target(use.eye(), use.look(), mobs.blocks()).ifPresent(target -> {
             String block = target.block().substring("minecraft:".length());
             if (block.equals("lever") && !settings.get(COUNT_LEVERS)) return;
-            ledger.evidence(block.equals("player_head") ? "click_essence" : "click_" + block, instants.millis());
+            run.ledger.evidence(block.equals("player_head") ? "click_essence" : "click_" + block, instants.millis());
         });
     }
 
     private void poll() {
-        if (!clock.started() || !started || finished) return;
+        if (!clock.started() || !started || run.finished) return;
         if (live() && watching == null) {
             var demand = mobs.need();
             var blocks = mobs.watchBlocks(SecretClick.SECRET_BLOCKS);
@@ -265,10 +280,10 @@ public final class PersonalSecrets implements Feature {
         partySize.set((long) party);
         var count = DungeonText.integer(lines, DungeonText.SECRETS);
         if (count.isEmpty()) {
-            if (ledger.known()) publish();
+            if (run.ledger.known()) publish();
             return;
         }
-        var additions = ledger.team(count.getAsInt(), instants.millis());
+        var additions = run.ledger.team(count.getAsInt(), instants.millis());
         publish();
         for (var addition : additions) {
             triggers.fire(Id.of("dungeon.secret_found"), Map.of("team", (long) addition.team(),
@@ -277,18 +292,18 @@ public final class PersonalSecrets implements Feature {
     }
 
     private long share() {
-        return ledger.team() == 0 ? 0 : Math.round(100.0 * ledger.mine() / ledger.team());
+        return run.ledger.team() == 0 ? 0 : Math.round(100.0 * run.ledger.mine() / run.ledger.team());
     }
 
     private void publish() {
-        if (ledger.known()) {
-            team.set((long) ledger.team());
-            fair.set(Math.round(10.0 * ledger.team() / party) / 10.0);
+        if (run.ledger.known()) {
+            team.set((long) run.ledger.team());
+            fair.set(Math.round(10.0 * run.ledger.team() / party) / 10.0);
         }
-        mySecrets.set((long) ledger.mine());
-        mySource.set(ledger.source());
-        if (ledger.known()) others.set((long) ledger.others());
-        if (ledger.known() && ledger.team() > 0) myShare.set(share());
+        mySecrets.set((long) run.ledger.mine());
+        mySource.set(run.ledger.source());
+        if (run.ledger.known()) others.set((long) run.ledger.others());
+        if (run.ledger.known() && run.ledger.team() > 0) myShare.set(share());
         else myShare.clear();
         show.set(settings.get(HUD));
     }
@@ -301,27 +316,27 @@ public final class PersonalSecrets implements Feature {
     }
 
     private void finish() {
-        if (finished) return;
-        finished = true;
+        if (run.finished) return;
+        run.finished = true;
         stopWatching();
         cancelTimeout();
         // Neither the tab list nor the summary was readable: no run of 0 secrets.
-        if (!ledger.known() && !ledger.source().equals("hypixel")) return;
-        boolean improved = history.record(floor, ledger.mine());
-        history.tracker().setLabel("last", Integer.toString(ledger.mine()));
-        boolean settled = ledger.source().equals("hypixel");
-        if (settled) history.tracker().setLabel("error", Integer.toString(ledger.error()));
+        if (!run.ledger.known() && !run.ledger.source().equals("hypixel")) return;
+        boolean improved = history.record(floor, run.ledger.mine());
+        history.tracker().setLabel("last", Integer.toString(run.ledger.mine()));
+        boolean settled = run.ledger.source().equals("hypixel");
+        if (settled) history.tracker().setLabel("error", Integer.toString(run.ledger.error()));
         else history.tracker().removeLabel("error");
         restore();
         publish();
         String display = floor.toUpperCase(Locale.ROOT);
-        triggers.fire(Id.of("dungeon.my_secrets_final"), Map.of("floor", display, "secrets", (long) ledger.mine(),
-                "team", ledger.known() ? (long) ledger.team() : 0L, "party", (long) party, "share", ledger.known() ? share() : 0L,
-                "source", ledger.source(), "best", Boolean.toString(improved)));
+        triggers.fire(Id.of("dungeon.my_secrets_final"), Map.of("floor", display, "secrets", (long) run.ledger.mine(),
+                "team", run.ledger.known() ? (long) run.ledger.team() : 0L, "party", (long) party, "share", run.ledger.known() ? share() : 0L,
+                "source", run.ledger.source(), "best", Boolean.toString(improved)));
         if (settings.get(SUMMARY_CHAT)) {
-            alerts.chat("Secrets: you " + (settled ? "" : "~") + ledger.mine()
-                    + (ledger.known() ? " of " + ledger.team() : "")
-                    + (ledger.known() && ledger.team() > 0 ? " (" + share() + "%)" : "") + " · " + display + " avg "
+            alerts.chat("Secrets: you " + (settled ? "" : "~") + run.ledger.mine()
+                    + (run.ledger.known() ? " of " + run.ledger.team() : "")
+                    + (run.ledger.known() && run.ledger.team() > 0 ? " (" + share() + "%)" : "") + " · " + display + " avg "
                     + String.format(Locale.ROOT, "%.1f", history.average(floor).orElse(0))
                     + (improved ? " · new best" : ""));
         }

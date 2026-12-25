@@ -18,7 +18,7 @@ public final class PlayerTagList implements EditList {
     @Override public String hint() { return "Your own note beside a player's name. Only you see it."; }
 
     private PlayerTagBook book() { return PlayerTagBook.parse(settings.get(PlayerTags.ENTRIES)); }
-    private void save(PlayerTagBook book) { settings.set(PlayerTags.ENTRIES, book.save()); }
+    private void save(PlayerTagBook book) { settings.set(PlayerTags.ENTRIES, book.saveAll()); }
 
     @Override public List<Entry> entries() {
         var entries = new ArrayList<Entry>();

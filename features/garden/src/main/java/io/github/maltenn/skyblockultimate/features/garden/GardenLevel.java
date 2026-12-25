@@ -12,7 +12,7 @@ import io.github.maltenn.skyblockultimate.api.value.*;
 import java.util.ArrayList;
 import java.util.List;
 
-@RegisterFeature(id = "garden.level", islands = {"garden"})
+@RegisterFeature(id = "garden.level", islands = {"garden"}, ownOnly = true)
 public final class GardenLevel implements Feature, Tooltips.ShiftProvider {
     static final ValueKey<Long> LEVEL = ValueKey.of("garden.level", Long.class);
     static final ValueKey<Long> TOTAL = ValueKey.of("garden.xp_total", Long.class);
@@ -52,8 +52,11 @@ public final class GardenLevel implements Feature, Tooltips.ShiftProvider {
             visit = VISIT.of(values);
             // After a warp the tab list can arrive before the profile id. Its level is already this profile's.
             if (profileKnown) tab = 0;
+            // So is a Desk page opened in those seconds, and it is newer than the saved total.
+            GardenXp early = !profileKnown && next.isPresent() ? reading : null;
             profileKnown = next.isPresent();
-            load();
+            if (early != null) replace(early);
+            else load();
         }));
         GardenTab.watch(ctx, "Garden Level", widget -> {
             var match = TAB.compiled().matcher(widget.map(TabWidget::header).orElse(""));

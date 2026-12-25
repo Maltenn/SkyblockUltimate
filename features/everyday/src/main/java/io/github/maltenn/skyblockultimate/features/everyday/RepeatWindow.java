@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import io.github.maltenn.skyblockultimate.api.text.ChatFormatPatterns;
 import java.util.LinkedHashMap;
 import java.util.concurrent.TimeUnit;
 
@@ -34,7 +35,8 @@ final class RepeatWindow {
         burst = false;
         if (!noHover && rules.keepHover()) return Outcome.SHOW;
         if (line.isBlank()) return rules.blankLines() ? Outcome.HIDE_BLANK : Outcome.SHOW;
-        if (line.length() < rules.minLength()) return Outcome.SHOW;
+        // The closing edge of a block equals its opening edge. It says nothing twice.
+        if (line.length() < rules.minLength() || ChatFormatPatterns.isSeparator(line)) return Outcome.SHOW;
 
         current = recent.get(line);
         if (current == null || now - current.lastSeenNanos > TimeUnit.SECONDS.toNanos(rules.windowSeconds())) {

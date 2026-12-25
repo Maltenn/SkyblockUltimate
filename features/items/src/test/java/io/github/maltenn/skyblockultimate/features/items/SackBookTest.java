@@ -77,8 +77,20 @@ class SackBookTest {
         // A reading older than the summary's seconds holds none of it.
         book.apply(page(line("COAL", 51)), 100_000);
         book.apply(page(line("COAL", 60)), 100_001);
-        book.apply(change("COAL", 5, 0, 30), 130_002);
+        book.apply(change("COAL", 5, 0, 30), 130_002 + SackBook.LATE_MILLIS);
         assertEquals(65, book.find("COAL").orElseThrow().amount());
+    }
+
+    @Test
+    void aSummaryThatArrivesLateIsNotTakenOffTwice() {
+        // Live recording 2026-12-17: Acacia Log 5,552, one stack taken out with the sack open (the menu says
+        // 5,488), and "[Sacks] -64 items. (Last 5s.)" 118 ticks after that page.
+        book.apply(page(line("LOG_2", 5_552)), 1_000);
+        book.apply(page(line("LOG_2", 5_488)), 2_350);
+        book.apply(change("LOG_2", -64, 0, 5), 2_350 + 118 * 50);
+        var logs = book.find("LOG_2").orElseThrow();
+        assertEquals(5_488, logs.amount());
+        assertEquals(TRACKED, logs.certainty());
     }
 
     @Test

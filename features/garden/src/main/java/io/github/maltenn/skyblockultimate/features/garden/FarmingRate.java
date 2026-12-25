@@ -44,7 +44,7 @@ import java.util.regex.Pattern;
  * away {@link #IDLE} after the counter stops. Publishes {@code garden.crop}, {@code garden.crops_per_second}
  * (tenths, so {@code 214} is 21.4), {@code garden.crops_per_hour}, {@code garden.coins_per_hour}.
  */
-@RegisterFeature(id = "garden.farming", islands = {"garden"})
+@RegisterFeature(id = "garden.farming", islands = {"garden"}, ownOnly = true)
 public final class FarmingRate implements Feature {
     public static final ValueKey<String> CROP = ValueKey.of("garden.crop", String.class);
     public static final ValueKey<Long> PER_SECOND_TENTHS = ValueKey.of("garden.crops_per_second", Long.class);
@@ -86,6 +86,8 @@ public final class FarmingRate implements Feature {
 
     static final Duration WINDOW = Duration.ofSeconds(30);
     static final Duration IDLE = Duration.ofSeconds(20);
+    /** Farming this long without a pause is a pace worth saving. */
+    private static final Duration STEADY = Duration.ofSeconds(10);
     static final String COUNTER = "mined_crops";
 
     /** A crop: its name, the id its drop is priced under and the vanilla item drawn as its symbol. */
@@ -115,6 +117,8 @@ public final class FarmingRate implements Feature {
     private final Deque<Sample> samples = new ArrayDeque<>();
     private Optional<Crop> crop = Optional.empty();
     private Instant lastChange;
+    /** First harvest since the last pause: one stray crop says nothing about a crop's pace. */
+    private Instant runStart;
     private String tool;
     private final Map<String, Optional<SlotDecoration>> icons = new HashMap<>();
     private Pattern iconPattern;
@@ -123,12 +127,21 @@ public final class FarmingRate implements Feature {
     private void reset() {
         samples.clear();
         crop = Optional.empty();
-        lastChange = null;
+        lastChange = runStart = null;
         tool = null;
     }
 
     @Override
     public void activate(FeatureContext context) {
+        GardenReadings.FARMING.join(context);
+        SlotOverlays overlays = context.service(SlotOverlays.class);
+        context.own(overlays.addIcons(context.featureId(), (name, lore, menu) -> icon(name, menu)));
+        context.own(overlays.add(context.featureId(), (item, menu) ->
+                menu.flatMap(m -> icon(item.name(), m))));
+    }
+
+    /** Everything but the marks in the Crop Milestones menu, for every feature that needs the crop or its rate. */
+    void read(FeatureContext context) {
         Values values = context.service(Values.class);
         Prices prices = context.service(Prices.class);
         InstantSource clock = context.service(InstantSource.class);
@@ -220,16 +233,12 @@ public final class FarmingRate implements Feature {
         };
         context.service(SkyblockState.class).menu().ifPresent(readMenu);
         context.on(MenuChanged.class, e -> e.menu().ifPresent(readMenu));
-        SlotOverlays overlays = context.service(SlotOverlays.class);
-        context.own(overlays.addIcons(context.featureId(), (name, lore, menu) -> icon(name, menu)));
-        context.own(overlays.add(context.featureId(), (item, menu) ->
-                menu.flatMap(m -> icon(item.name(), m))));
         onHeld(values.get(SkyblockValues.HELD_ITEM), clock.instant());
         context.own(values.observe(SkyblockValues.HELD_ITEM, held -> {
             Instant now = clock.instant();
             long delta = onHeld(held, now);
             if (delta > 0) {
-                milestones.harvest(crop.orElseThrow().name(), delta, Math.round(rate(now) * 3600));
+                milestones.harvest(crop.orElseThrow().name(), delta, Math.round(rate(now) * 3600), steady(now));
             }
             publish.run();
         }));
@@ -291,18 +300,30 @@ public final class FarmingRate implements Feature {
             return 0;
         }
         if (!samples.isEmpty() && value < samples.peekLast().counter()) {
-            lastChange = null;
+            lastChange = runStart = null;
             samples.clear(); // another tool of the same crop
         }
         if (samples.isEmpty()) {
             income.tool(next.orElseThrow().name(), now.toEpochMilli(), replenish);
         } else {
-            income.harvest(samples.getLast().at().toEpochMilli(), now.toEpochMilli());
+            Sample last = samples.getLast();
+            income.harvest(last.at().toEpochMilli(), now.toEpochMilli());
+            if (Duration.between(last.at(), now).compareTo(IDLE) >= 0) {
+                // The pause is over: it must not count as slow farming.
+                samples.clear();
+                samples.addLast(new Sample(now.minusSeconds(1), last.counter()));
+                runStart = now;
+            }
+            if (runStart == null) runStart = now;
             lastChange = now;
         }
         long delta = samples.isEmpty() ? 0 : value - samples.peekLast().counter();
         samples.addLast(new Sample(now, value));
         return delta;
+    }
+
+    private boolean steady(Instant now) {
+        return runStart != null && Duration.between(runStart, now).compareTo(STEADY) >= 0;
     }
 
     /** Crops per second over the window, counted from the first sample in it. */

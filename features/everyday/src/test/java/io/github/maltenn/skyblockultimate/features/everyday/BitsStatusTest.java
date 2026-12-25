@@ -241,6 +241,8 @@ class BitsStatusTest {
         assertEquals(12000, count());
         assertEquals(0, fired("empty"));
         menu("SkyBlock Menu", button(1, "Other"));
+        assertEquals(12000, count(), "the place of the cookie is still empty");
+        menu("SkyBlock Menu", button(1, "Other"), button(51, ""));
         assertEquals(0, count());
         assertEquals(false, values.get(BitsStatus.EARNING).orElseThrow());
     }
@@ -309,6 +311,7 @@ class BitsStatusTest {
 
     @Test
     void lowAndEmptyRearmSeparately() {
+        pool(5000);
         pool(500);
         row("500", Tone.WARNING);
         pool(750);
@@ -333,6 +336,26 @@ class BitsStatusTest {
         pool(50);
         pool(0);
         assertEquals(2, fired("empty"));
+    }
+
+    /** Live recordings of 2026-12-14 and -17: every session began with "No Bits left to earn". */
+    @Test
+    void theFirstReadingOfAProfileIsNotNews() {
+        var recorded = button(51, "Booster Cookie", "Obtain the Cookie Buff from Booster",
+                "Cookies in the hub's Community Shop.", "", "Duration: 12d 10h 7m 20s", "Bits Available: 0", "",
+                "Also accessible via /boostercookie", "", "Click to view!");
+        game.menuInTwoParts(1, "SkyBlock Menu", List.of(button(13, "Your Skills"), recorded));
+        game.ticks(60);
+        assertEquals(0, count());
+        assertEquals(List.of(), events);
+        assertTrue(game.alerts().isEmpty());
+        // A clicked icon is gone until the server puts it back.
+        pool(800);
+        menu("SkyBlock Menu", button(13, "Your Skills"));
+        assertEquals(800, count());
+        assertTrue(game.alerts().isEmpty());
+        pool(0);
+        assertEquals(1, fired("empty"));
     }
 
     @Test
@@ -446,5 +469,20 @@ class BitsStatusTest {
         game.kernel().settings().set(BitsStatus.TOOLTIP, false);
         assertTrue(game.services().tooltips().lines(ItemReader.read(Map.of("id", "BOOSTER_COOKIE"),
                 "Cookie", List.of(), 3).orElseThrow()).isEmpty());
+    }
+
+    /** The sidebar shows the Bits before the chat names the profile. */
+    @Test
+    void firstGainAfterAWarpCountsWhenTheProfileIsNamedLate() {
+        pool(4850);
+        game.services().flush();
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "hub", null));
+        sidebar(100);
+        profile("Apple", 1);
+        sidebar(350);
+        assertEquals(List.of("+250 Bits · ~4.6k left to earn"), lines);
+        assertEquals(4600, count());
     }
 }

@@ -91,7 +91,12 @@ public final class DragonProfit implements Feature {
         clock = context.service(InstantSource.class);
         prices = context.service(Prices.class);
         triggers = context.service(Triggers.class);
-        book = new DragonLedger(new History(context.service(Trackers.class).tracker(Id.of("dragon_profit"))));
+        Tracker tracker = context.service(Trackers.class).tracker(Id.of("dragon_profit"));
+        book = new DragonLedger(new History(tracker));
+        context.own(tracker.onReset(() -> {
+            publishBook();
+            refresh();
+        }));
         card = context.own(values.publish(CARD));
         showing = context.own(values.publish(RECENT));
         damage = context.own(values.publish(FIGHT_DAMAGE));

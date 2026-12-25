@@ -122,8 +122,9 @@ public final class SupercraftMax implements Feature, Tooltips.ShiftProvider {
             if (reading != null && reading.ingredients().stream().anyMatch(i -> i.have().isEmpty())) refresh();
         });
         context.on(PricesUpdated.class, ignored -> updateCost());
-        context.on(ProfileChanged.class, ignored -> {
-            inventory = null;
+        context.on(ProfileChanged.class, event -> {
+            // The first profile line of a connection comes after its inventory: only a switch makes that one wrong.
+            if (event.previous().isPresent()) inventory = null;
             book = null;
             refresh();
         });

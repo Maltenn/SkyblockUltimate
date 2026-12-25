@@ -159,6 +159,9 @@ public final class OrderedRoute implements Feature {
                 .preview(CARD, new Card("gem", 7, 42, 6f / 42, 12, 2, 105, 98, 23, 1, false)).build()));
         context.own(() -> { if (sampling != null) sampling.close(); });
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> relocate()));
+        context.own(values.observe(SkyblockValues.GUEST, ignored -> {
+            if (!island.equals(WaypointMarkers.place(values).orElse(""))) relocate();
+        }));
         context.own(values.observe(SkyblockValues.SERVER, ignored -> relocate()));
         context.own(values.observe(SkyblockValues.MINESHAFT_LAYOUT, ignored -> shaft()));
         context.own(waypoints.onChange(() -> {
@@ -361,7 +364,7 @@ public final class OrderedRoute implements Feature {
 
     private void relocate() {
         save();
-        island = values.get(SkyblockValues.ISLAND).orElse("");
+        island = WaypointMarkers.place(values).orElse("");
         server = values.get(SkyblockValues.SERVER).orElse("");
         active = null;
         shaft = "";
@@ -392,9 +395,9 @@ public final class OrderedRoute implements Feature {
             var replacement = next.stream().filter(r -> r.key().equals(active.key())).findFirst().orElse(null);
             if (replacement == null) memory.remove(visit());
             else if (!active.equals(replacement) && walker != null) {
-                var snapshot = walker.snapshot();
+                var old = walker;
                 walker = new RouteWalker(replacement, rules());
-                walker.restore(snapshot);
+                walker.take(old);
             }
             active = replacement;
         }

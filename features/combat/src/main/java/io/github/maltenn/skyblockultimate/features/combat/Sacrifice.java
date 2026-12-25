@@ -63,7 +63,9 @@ public final class Sacrifice implements Feature {
         prices = context.service(Prices.class);
         position = context.service(PlayerPosition.class);
         hovered = null;
-        book = new SacrificeBook(context.service(Trackers.class).tracker(context.featureId()), prices);
+        var tracker = context.service(Trackers.class).tracker(context.featureId());
+        book = new SacrificeBook(tracker, prices);
+        context.own(tracker.onReset(this::publish));
         values = context.service(Values.class);
         count = context.own(values.publish(COUNT));
         essence = context.own(values.publish(ESSENCE));
