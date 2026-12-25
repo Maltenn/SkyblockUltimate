@@ -335,6 +335,7 @@ final class CritiqueSheets {
         context.waitTicks(12);
         shot("editor-list");
         screen("styles", () -> new StylesScreen(mod.hud(), null));
+        screen("pack", () -> mod.packScreen(() -> null));
         new RadialGameTest(context, null, mod, (name, passed) -> { }, line -> { }).sheet(() -> shot("wheel"));
         context.setScreen(() -> null);
         context.runOnClient(client -> client.getConnection().sendCommand("sbu practice order"));

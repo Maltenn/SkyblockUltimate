@@ -12,10 +12,12 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Election;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockEvent;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
@@ -60,7 +62,7 @@ public final class Spooky implements Feature {
 
     /** The festival goes on after a warp; so do its times, its chests and the result on the card. */
     private static final class Kept {
-        SpookyBook book = new SpookyBook();
+        SpookyBook book;
         String profile;
     }
 
@@ -69,6 +71,7 @@ public final class Spooky implements Feature {
     private Settings settings;
     private Tracker tracker;
     private InstantSource clock;
+    private Election election;
     private SkyblockState sky;
     private Alerts alerts;
     private Triggers triggers;
@@ -117,6 +120,7 @@ public final class Spooky implements Feature {
         settings = context.service(Settings.class);
         tracker = context.service(Trackers.class).tracker(context.featureId());
         clock = context.service(InstantSource.class);
+        election = context.service(Election.class);
         sky = context.service(SkyblockState.class);
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
@@ -139,12 +143,13 @@ public final class Spooky implements Feature {
         showCandy = new Output<>(context, SHOW_CANDY);
         var values = context.service(Values.class);
         kept = KEPT.of(values);
+        if (kept.book == null) kept.book = newBook();
         kept.book.arrive(clock.millis());
         reset();
         values.get(SkyblockValues.PROFILE_ID).ifPresent(this::load);
         context.on(ProfileChanged.class, change -> {
             if (change.previous().isEmpty()) return;
-            kept.book = new SpookyBook();
+            kept.book = newBook();
             kept.profile = null;
             reset();
         });
@@ -174,6 +179,10 @@ public final class Spooky implements Feature {
                 || values.get(CHESTS).orElse(0L) > 0 || values.get(CANDY_POINTS).orElse(0L) > 0;
     }
 
+    private SpookyBook newBook() {
+        return new SpookyBook(now -> election.window(SkyblockEvent.SPOOKY_FESTIVAL, now).orElseThrow());
+    }
+
     private void reset() {
         identified = false;
         pending = pendingParty = 0;
@@ -188,7 +197,7 @@ public final class Spooky implements Feature {
         boolean other = kept.profile != null && !kept.profile.equals(id);
         kept.profile = id;
         if (other) {
-            book = kept.book = new SpookyBook();
+            book = kept.book = newBook();
             footer = null;
             readSidebar(sky.sidebar().lines());
         }

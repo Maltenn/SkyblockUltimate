@@ -324,4 +324,23 @@ class RiftSnakeTest {
         assertTrue(events.isEmpty());
         assertTrue(values.get(LINE).isEmpty());
     }
+
+    /** The server takes the block the player digs, and the client predicts no break. */
+    private void serverMined(String block, Vec3 at, String to, long millis) {
+        game.session().minedBlocks().digging(at, millis);
+        game.session().minedBlocks().changed(block, to, at, millis);
+        game.kernel().events().post(new BlockChanged(block, to, at, millis));
+    }
+
+    @Test
+    void clearIsYoursWhenOnlyTheServerTakesTheBlocks() {
+        hold("ANTI_SENTIENT_PICKAXE");
+        crawl();
+        waitFor(400);
+        serverMined(SnakeWatch.GLASS, new Vec3(2, 64, 0), STONE, now);
+        assertEquals(1, values.get(SnakeCard.KEY).orElseThrow().broken());
+        serverMined(LAPIS, new Vec3(3, 64, 0), STONE, now);
+        assertEquals(Map.of("blocks", 2L, "by_you", true), events.getLast());
+        quiet();
+    }
 }

@@ -281,8 +281,11 @@ class RoomMarksTest {
 
     private long lines() { return shapes().stream().filter(Shape.Line.class::isInstance).count(); }
 
+    /** The name of the secret that only a direction leads to: that line begins a block above the feet. */
     private Shape.Label lead() {
-        return shapes().stream().filter(s -> s instanceof Shape.Label l && l.throughWalls()).map(Shape.Label.class::cast)
+        var ends = shapes().stream().filter(s -> s instanceof Shape.Line l && l.from().distanceTo(feet.add(0, 1, 0)) < .1)
+                .map(s -> ((Shape.Line) s).to().add(0, 1.1, 0)).toList();
+        return shapes().stream().filter(s -> s instanceof Shape.Label l && ends.contains(l.position())).map(Shape.Label.class::cast)
                 .findFirst().orElse(null);
     }
 

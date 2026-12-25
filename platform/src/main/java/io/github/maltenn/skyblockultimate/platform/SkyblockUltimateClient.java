@@ -24,6 +24,7 @@ import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.core.pack.Packs;
 import io.github.maltenn.skyblockultimate.core.FeatureState;
 import io.github.maltenn.skyblockultimate.core.Kernel;
 import io.github.maltenn.skyblockultimate.core.StandardServices;
@@ -62,6 +63,7 @@ import io.github.maltenn.skyblockultimate.features.items.RecipeBook;
 import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
 import io.github.maltenn.skyblockultimate.platform.capture.ChatFilterHook;
 import io.github.maltenn.skyblockultimate.platform.capture.DisplayMaskHook;
+import io.github.maltenn.skyblockultimate.platform.capture.SidebarLinesHook;
 import io.github.maltenn.skyblockultimate.platform.capture.TextRewriteHook;
 import io.github.maltenn.skyblockultimate.platform.capture.GameCapture;
 import io.github.maltenn.skyblockultimate.platform.capture.HypixelModApiCapture;
@@ -119,6 +121,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.LevelPlate;
 import io.github.maltenn.skyblockultimate.platform.ui.MenuSkin;
 import io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.SoundPickerScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.PackScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.PageScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.StudioScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.Styles;
@@ -137,6 +140,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StatBars;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.XpBarHook;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle;
 import io.github.maltenn.skyblockultimate.platform.world.EntityCapture;
+import io.github.maltenn.skyblockultimate.platform.world.LookCapture;
 import io.github.maltenn.skyblockultimate.platform.world.FishingWatch;
 import io.github.maltenn.skyblockultimate.platform.world.BlockOutlineHook;
 import io.github.maltenn.skyblockultimate.platform.world.WorldShapeRenderer;
@@ -224,6 +228,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private RadialHost radial;
     final WaypointImport.Pending waypointImport = new WaypointImport.Pending();
     private EntityCapture entities;
+    private LookCapture looks;
     private ClientVisibleBlocks visibleBlocks;
     private ClientGround ground;
     private boolean openHudEditor;
@@ -235,6 +240,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private String collectionQuery;
     private String soundQuery;
     private Runnable openPage;
+    private Packs packs;
     private ChatDispatcher chat;
     private DataService data;
     private UpdateNotifier notifier;
@@ -366,6 +372,20 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             String name = Words.of(key);
             return name.equals(key) ? id.value() : name;
         });
+        packs = PackScreen.packs(kernel, hud, services.custom(), services.waypoints(),
+                FabricLoader.getInstance().getConfigDir().resolve(MOD_ID));
+        services.modCommands().add(Id.of("core.pack"), "pack", new io.github.maltenn.skyblockultimate.api.command.ModCommands.Command() {
+            @Override
+            public String run(String input) {
+                requestPack(input);
+                return "";
+            }
+
+            @Override
+            public List<String> suggest(String typed) {
+                return List.of("import");
+            }
+        });
         services.installListEditor(list -> {
             openPage = () -> Minecraft.getInstance().gui.setScreen(new ListScreen(hud, list, () -> null));
             return true;
@@ -395,12 +415,12 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         SettingsScreen.installLists(new SettingsScreen.Lists() {
             @Override
             public boolean has(String setting) {
-                return PlayerLists.of(setting, kernel.settings()).isPresent();
+                return PlayerLists.of(setting, kernel).isPresent();
             }
 
             @Override
             public void open(String setting, java.util.function.Supplier<net.minecraft.client.gui.screens.Screen> back) {
-                PlayerLists.of(setting, kernel.settings()).ifPresent(list ->
+                PlayerLists.of(setting, kernel).ifPresent(list ->
                         Minecraft.getInstance().gui.setScreen(new ListScreen(hud, list, back)));
             }
         });
@@ -410,6 +430,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         dialogue.register(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.dialogue_next",
                 InputConstants.KEY_RETURN, keyCategory)));
         entities = new EntityCapture(queue, session.mobs(), hash -> items.catalog().itemForTexture(hash),
+                stack -> itemHooks == null ? Optional.empty() : itemHooks.bridge().read(stack).map(SkyblockItem::id));
+        looks = new LookCapture(queue, session.patterns(),
                 stack -> itemHooks == null ? Optional.empty() : itemHooks.bridge().read(stack).map(SkyblockItem::id));
         fishingWatch = new FishingWatch(session.values(), session.patterns(), () -> session.context().onSkyblock());
         session.values().observe(SkyblockValues.PROFILE_ID, ignored -> inventoryWatch.refreshSnapshot());
@@ -470,7 +492,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         services.setVisibleBlocks(visibleBlocks);
         services.setDungeonMaps(dungeonMaps);
         WorldSignals signals = new WorldSignals(kernel, itemHooks.bridge(), () -> session.context().onSkyblock(),
-                id -> session.mobs().attacked(id));
+                id -> session.mobs().attacked(id), session.minedBlocks());
         services.setParticles(signals);
         services.setSounds(signals.sounds());
         services.setBlockChanges(signals.blockChanges());
@@ -490,6 +512,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         capture.register();
         DisplayMaskHook.install(services.displayMasks(), services.chatDisplay(), () -> session.context().onSkyblock());
         TextRewriteHook.install(services.textRewrites());
+        SidebarLinesHook.install(services.sidebarLines(), new io.github.maltenn.skyblockultimate.domain.sidebar.SidebarParser(
+                session.patterns()), () -> session.context().onSkyblock());
         new ChatFilterHook(services.chatFilter(), () -> session.context().onSkyblock(), capture).register();
         QuickNav.registerPatterns(session.patterns()::observed);
         PartyPanel.registerPatterns(session.patterns()::observed, session.patterns()::unverified);
@@ -797,9 +821,11 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             capture.tick(client);
             network.tick(client);
             entities.tick(client);
+            looks.tick(client, recorder != null && recorder.isRecording(), session.context().onSkyblock());
             BlockLookHook.tick(services.blockLooks(),
                     client.level != null && client.player != null && session.context().onSkyblock());
             if (visibleBlocks != null) visibleBlocks.tick(client);
+            WorldSignals.digTick(client);
             if (ground != null) ground.tick(client);
             SteadyBlockHook.tick(services.steadyBlocks(), session.context().onSkyblock());
             RenderLimitHook.tick(client);
@@ -1015,6 +1041,22 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     /** The screen for the player's own widgets and rules, on either, or null for where it was. */
     private StudioScreen studio(Boolean rules, java.util.function.Supplier<net.minecraft.client.gui.screens.Screen> back) {
         return new StudioScreen(hud, services.custom(), session.values(), kernel.settings(), services.alerts(), rules, back);
+    }
+
+    /** Opens it on the next tick. A code is only shown there: adding it is a button. */
+    private void requestPack(String input) {
+        boolean clipboard = input.equalsIgnoreCase("import");
+        String code = input.toLowerCase(java.util.Locale.ROOT).startsWith("import ") ? input.substring(7) : input;
+        openPage = () -> {
+            var screen = packScreen(() -> null);
+            Minecraft.getInstance().gui.setScreen(screen);
+            if (clipboard) screen.with(Minecraft.getInstance().keyboardHandler.getClipboard());
+            else if (!code.isBlank()) screen.with(code);
+        };
+    }
+
+    PackScreen packScreen(java.util.function.Supplier<net.minecraft.client.gui.screens.Screen> back) {
+        return new PackScreen(hud, packs, FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("packs"), back);
     }
 
     /** Opens that screen on the next tick. */

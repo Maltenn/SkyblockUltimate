@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
+import io.github.maltenn.skyblockultimate.api.price.BazaarTax;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -32,7 +33,7 @@ import java.util.OptionalDouble;
 public final class SellMethod implements Feature {
     public static final Setting<Boolean> TOOLTIP = Setting.toggle("items.sell_method.tooltip", true);
     public static final Setting<Boolean> PANEL = Setting.toggle("items.sell_method.panel", true);
-    public static final Setting<Long> TAX_PERCENT = Setting.wholeNumber("items.sell_method.tax_percent", 125, 0, 300);
+    public static final Setting<Long> TAX_PERCENT = BazaarTax.SETTING;
     public static final Setting<Long> MIN_GAIN_PERCENT = Setting.wholeNumber("items.sell_method.min_gain_percent", 2, 0, 50);
     public static final Setting<Boolean> NPC_ONLY = Setting.toggle("items.sell_method.npc_only", false);
 
@@ -45,6 +46,7 @@ public final class SellMethod implements Feature {
 
     private Settings settings;
     private Prices prices;
+    private BazaarTax tax;
     private ValuePublisher<String> best;
     private ValuePublisher<Long> gain;
     private ValuePublisher<Long> amount;
@@ -56,6 +58,7 @@ public final class SellMethod implements Feature {
     public void activate(FeatureContext context) {
         settings = context.service(Settings.class);
         prices = context.service(Prices.class);
+        tax = context.service(BazaarTax.class);
         Values values = context.service(Values.class);
         best = context.own(values.publish(BEST));
         gain = context.own(values.publish(GAIN));
@@ -72,13 +75,13 @@ public final class SellMethod implements Feature {
                 refresh();
             }
         });
-        context.own(settings.onChange(TAX_PERCENT, ignored -> refresh()));
+        context.own(values.observe(BazaarTax.PERCENT, ignored -> refresh()));
         context.own(settings.onChange(MIN_GAIN_PERCENT, ignored -> refresh()));
     }
 
     private Optional<SellQuote> quote(Product item, long count, OptionalDouble npc) {
         return SellQuote.quote(prices.bazaarBuy(item.key()), prices.bazaarSell(item.key()), npc,
-                count, settings.get(TAX_PERCENT) / 10_000.0, settings.get(MIN_GAIN_PERCENT));
+                count, tax.rate(), settings.get(MIN_GAIN_PERCENT));
     }
 
     private List<TooltipLine> tooltip(SkyblockItem item) {

@@ -143,6 +143,18 @@ class BloodCampTest {
         assertTrue(values.get(CARD).isEmpty());
     }
 
+    /** His live tag has brackets and Hypixel's private-use icons, no level and no health. He is never a mob to kill. */
+    @Test
+    void theWatchersOwnTag() {
+        for (String his : List.of("\uFD3E \uE07B The Watcher \uFD3F", "\uFD3E \uE07B\uE073 The Watcher \uFD3F",
+                "\uFD3E \u2643 The Watcher \uFD3F")) {
+            watcher(OPEN);
+            scan(tag(10, "[Lv90] \uE07B Zombie 10/20\uE010", 1), tag(11, his, 6));
+            watcher("That will be enough for now.");
+            assertEquals(1L, values.get(LEFT).orElseThrow(), his);
+        }
+    }
+
     private SeenEntity tag(int id, String name, double x) {
         return new SeenEntity(id, SeenEntity.NAME_TAG, name, x, 66, 0, .5, 1);
     }

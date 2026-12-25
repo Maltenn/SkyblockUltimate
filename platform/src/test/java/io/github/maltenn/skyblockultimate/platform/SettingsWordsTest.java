@@ -56,7 +56,7 @@ class SettingsWordsTest {
     /** Not switches: what these features remember between sessions. */
     private static final Set<String> STORED = Set.of("everyday.cooldowns.learned", "everyday.profile.sheets",
             "everyday.tab_widgets.seen", "everyday.tab_widgets.retired", "everyday.tab_widgets.lines",
-            "everyday.weather.learned", "foraging.critters.spots_data", "foraging.safari.spots_data", "world.tia_relays.learned", "items.fame.state", "combat.rescue.learned", "combat.rescue.profiles", "combat.trevor.zones",
+            "everyday.weather.learned", "foraging.critters.spots_data", "foraging.safari.spots_data", "world.tia_relays.learned", "items.fame.state", "items.shop_upgrades.claimed", "combat.rescue.learned", "combat.rescue.profiles", "combat.trevor.zones",
             "world.areas.learned", "world.enigma_souls.learned", "world.mirror_routes.learned",
             "world.rift_berberis.learned", "world.rift_dance.learned", "world.rift_effigies.learned",
             "world.rift_kloon.done", "world.rift_kloon.learned", "world.rift_timite.learned",
@@ -88,7 +88,7 @@ class SettingsWordsTest {
         CATALOG = new SettingsCatalog(MODULES, (key, fallback) -> TEXT.getOrDefault(PREFIX + key, fallback));
     }
 
-    private static List<ModuleDescriptor> modules() {
+    static List<ModuleDescriptor> modules() {
         List<ModuleDescriptor> out = new ArrayList<>();
         ServiceLoader.load(ModuleProvider.class).forEach(p -> out.addAll(p.modules()));
         // The parts of the mod that live in this project. Their descriptions need no running game.

@@ -8,7 +8,6 @@ import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.time.Instant;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
@@ -22,14 +21,14 @@ class SupplyGuideTest {
         return new SupplyGuide.Options(true, nearest, true, true, line, 1, 2, 3);
     }
 
-    private static SupplyRun.Snapshot state(SupplyRun.Phase phase, boolean carrying, Optional<Vec3> ballista) {
+    private static SupplyRun.Snapshot state(SupplyRun.Phase phase, boolean carrying) {
         return new SupplyRun.Snapshot(phase, 2, 6, carrying, List.of(FAR, NEAR),
-                List.of(FAR, NEAR), ballista);
+                List.of(FAR, NEAR));
     }
 
     @Test
     void closestFirstAndOptionalLine() {
-        var run = state(SupplyRun.Phase.SUPPLIES, false, Optional.empty());
+        var run = state(SupplyRun.Phase.SUPPLIES, false);
         var guide = SupplyGuide.draw(run, PLAYER, ALL);
         assertEquals(new SupplyGuide.Target(SupplyGuide.Kind.PILE, NEAR, 3), guide.target());
         assertEquals(List.of(new Shape.Beam(NEAR, 2), new Shape.Label(NEAR, "Supply", 2, true, true),
@@ -41,7 +40,7 @@ class SupplyGuideTest {
 
     @Test
     void onlyOpenDestinationsWhenCarrying() {
-        var run = new SupplyRun(new SupplyRun.Arena());
+        var run = new SupplyRun(new SupplyRun.Arena(List.of()));
         run.picked(Instant.EPOCH);
         run.scan(List.of(), List.of(new NameTag(1, "✔", PLAYER),
                 new NameTag(2, "Supply here", NEAR),
@@ -53,13 +52,13 @@ class SupplyGuideTest {
     }
 
     @Test
-    void fuelNeedsBallistaAndOtherPhasesAreEmpty() {
+    void fuelGoesToTheBallistaAndOtherPhasesAreEmpty() {
         var fuel = SupplyRun.Phase.FUEL;
-        assertTrue(SupplyGuide.draw(state(fuel, false, Optional.empty()), PLAYER, ALL).shapes()
+        assertTrue(SupplyGuide.draw(state(fuel, false), PLAYER, ALL).shapes()
                 .contains(new Shape.Label(NEAR, "Fuel", 2, true, true)));
-        assertEquals(FAR, SupplyGuide.draw(state(fuel, true, Optional.of(FAR)), PLAYER, ALL).target().position());
-        for (var phase : List.of(fuel, SupplyRun.Phase.BUILD, SupplyRun.Phase.BOSS)) {
-            var guide = SupplyGuide.draw(state(phase, true, Optional.empty()), PLAYER, ALL);
+        assertEquals(CrateSpot.BALLISTA, SupplyGuide.draw(state(fuel, true), PLAYER, ALL).target().position());
+        for (var phase : List.of(SupplyRun.Phase.BUILD, SupplyRun.Phase.BOSS)) {
+            var guide = SupplyGuide.draw(state(phase, true), PLAYER, ALL);
             assertTrue(guide.shapes().isEmpty());
             assertEquals(SupplyGuide.Kind.NONE, guide.target().kind());
         }
@@ -68,7 +67,7 @@ class SupplyGuideTest {
     @Test
     void boundedShapesAndColorFallback() {
         var piles = IntStream.range(0, 40).mapToObj(i -> PLAYER.add(i, 0, 0)).toList();
-        var run = new SupplyRun.Snapshot(SupplyRun.Phase.SUPPLIES, 0, 6, false, piles, List.of(), Optional.empty());
+        var run = new SupplyRun.Snapshot(SupplyRun.Phase.SUPPLIES, 0, 6, false, piles, List.of());
         assertEquals(12, SupplyGuide.draw(run, PLAYER, options(false, true)).shapes().size());
         assertEquals(0xFF55FFFF, ColorCode.of("bad", KuudraSupplies.COLOR_TARGET));
         assertEquals(0x12345678, ColorCode.of("12345678", KuudraSupplies.COLOR_TARGET));

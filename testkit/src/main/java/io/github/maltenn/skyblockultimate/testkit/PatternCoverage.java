@@ -6,6 +6,8 @@ import io.github.maltenn.skyblockultimate.domain.actionbar.ActionBarState;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.fact.TimedFact;
+import io.github.maltenn.skyblockultimate.domain.menu.MenuTypes;
+import io.github.maltenn.skyblockultimate.domain.menu.ProgressState;
 import io.github.maltenn.skyblockultimate.domain.text.CleanText;
 import io.github.maltenn.skyblockultimate.domain.text.Confidence;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
@@ -39,10 +41,12 @@ public final class PatternCoverage {
         Set<String> menus = new LinkedHashSet<>();
         Set<String> factoryNames = new LinkedHashSet<>();
         Set<String> factoryLore = new LinkedHashSet<>();
+        Set<String> progressLore = new LinkedHashSet<>();
         Set<String> chat = new LinkedHashSet<>();
         Set<String> actionBar = new LinkedHashSet<>();
         for (Recording recording : recordings) {
             int factory = -1;
+            int progress = -1;
             for (TimedFact timed : recording.facts()) {
                 switch (timed.fact()) {
                     case Facts.Scoreboard board -> {
@@ -62,9 +66,14 @@ public final class PatternCoverage {
                         menus.add(title);
                         factory = FactoryCatalog.matches(catalog, title)
                                 ? opened.containerId() : -1;
+                        progress = MenuTypes.recognise(catalog, title)
+                                .filter(m -> ProgressState.TYPES.contains(m.type())).isPresent() ? opened.containerId() : -1;
                     }
                     case Facts.MenuClosed ignored -> factory = -1;
                     case Facts.MenuContents contents -> {
+                        if (contents.containerId() == progress) {
+                            for (var item : contents.items()) item.lore().forEach(line -> progressLore.add(clean(line)));
+                        }
                         if (contents.containerId() != factory) continue;
                         for (var item : contents.items()) {
                             factoryNames.add(clean(item.name()));
@@ -94,6 +103,7 @@ public final class PatternCoverage {
                     : key.startsWith("tab.") ? tab
                     : key.startsWith("menu.chocolate_factory.") ? factoryNames
                     : key.startsWith("lore.chocolate_factory.") ? factoryLore
+                    : key.startsWith("lore.progress.") ? progressLore
                     : key.startsWith("menu.") ? menus
                     : key.startsWith("chat.") ? chat
                     : key.startsWith("actionbar.") ? actionBar

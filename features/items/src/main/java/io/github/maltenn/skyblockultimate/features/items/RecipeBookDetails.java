@@ -49,7 +49,7 @@ record RecipeBookDetails(Recipes recipes, Prices prices, CraftCosts costs, Setti
         lore.add(value <= 0 ? "No selling price" : "Sells for " + Format.coins(value));
         if (cost >= 0 && value > 0) {
             double net = npc || prices.bazaarSell(out.key()).isEmpty() && prices.lowestBin(out.key()).isEmpty()
-                    ? value : CraftCost.sale(prices, settings, out.key(), Math.toIntExact(out.count()));
+                    ? value : CraftCost.sale(prices, BazaarTax.points(values), out.key(), Math.toIntExact(out.count()));
             if (net > 0) {
                 fields.put("profit", net - cost);
                 if (net != cost) lore.add("Profit " + Format.coins(net - cost));

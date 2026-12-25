@@ -70,6 +70,7 @@ top,warp top,,spiders_den
 nest,warp nest,,spiders_den
 mound,warp mound,,spiders_den
 arachne,warp arachne,,spiders_den
+sanctuary,warp sanctuary,,spiders_den
 end,warp end,,the_end
 drag,warp drag,,the_end
 dragon,warp dragon,,the_end
@@ -96,6 +97,12 @@ rift,warp rift,,the_rift
 the_rift,warp the_rift,,the_rift
 bayou,warp bayou,,backwater_bayou
 backwater,warp backwater,,backwater_bayou
+soul,warp soul,,the_park
+soul_cave,warp soul_cave,,the_park
+spirit,warp spirit,,the_park
+spirit_cave,warp spirit_cave,,the_park
+restless,warp restless,,galatea
+restless_cave,warp restless_cave,,galatea
 atoll,warp atoll,,lotus_atoll
 lotus,warp lotus,,lotus_atoll
-safari,warp safari,,safari
+safari,warp safari,,torrhus_canyon

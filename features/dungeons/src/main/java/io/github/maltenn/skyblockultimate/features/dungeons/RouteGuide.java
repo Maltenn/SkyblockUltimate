@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * The rest of a way to a secret: solid where the player walked it before, dashed where it was worked out. Blocks in front
- * hide it, but for a mere direction.
+ * hide all of it, a mere direction too: the game does not show where a secret behind a wall is.
  */
 final class RouteGuide {
     private static final double LIFT = .6, JOIN = 2.5;
@@ -42,10 +42,10 @@ final class RouteGuide {
         var out = new ArrayList<Shape>();
         out.add(new Shape.Outline(new Box(goal.block(), goal.block().add(1, 1, 1)), color, false, false));
         out.add(new Shape.Label(goal.centre().add(0, 1.1, 0), (points.isEmpty() ? "" : number + " ") + RoomMark.kindName(goal.kind()),
-                color, points.isEmpty(), true));
+                color, false, true));
         if (points.isEmpty()) {
-            // Only the direction, like the way to another room.
-            out.add(new Shape.Line(feet.add(0, 1, 0), goal.centre(), faint(color), true));
+            // Only the direction, as far as it can be seen.
+            out.add(new Shape.Line(feet.add(0, 1, 0), goal.centre(), faint(color), false));
             return out;
         }
 
@@ -83,8 +83,7 @@ final class RouteGuide {
             }
             from = to;
         }
-        if (way.arrives()) out.add(new Shape.Line(from, goal.centre(), color, false));
-        else out.add(new Shape.Line(from, goal.centre(), faint(color), true));
+        out.add(new Shape.Line(from, goal.centre(), way.arrives() ? color : faint(color), false));
         return out;
     }
 

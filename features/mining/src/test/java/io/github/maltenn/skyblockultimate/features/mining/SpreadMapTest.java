@@ -239,7 +239,7 @@ class SpreadMapTest {
                 game.kernel().events().post(new BlockChanged(id, "minecraft:air",
                         pos(id.equals(T) ? 1 : id.equals(U) ? 3 : 2), now + 100));
             }
-            now += 300;
+            now += 1100;
             game.ticks(6);
             if (i < 4) assertTrue(values.get(AVERAGE).isEmpty());
         }
@@ -250,5 +250,31 @@ class SpreadMapTest {
         game.ticks(10);
         assertTrue(values.get(AVERAGE).isEmpty());
         assertTrue(values.get(METAL).isPresent());
+    }
+
+    /** The server clears the spread blocks first, then the player's own. */
+    @Test
+    void serverBreaksMeasureTheSpreadThatCameFirst() {
+        for (int i = 0; i < 5; i++) {
+            aim = new TargetBlock(T, pos(1));
+            game.ticks(2);
+            ServerMining.gone(game, T, pos(2), now);
+            ServerMining.own(game, T, pos(1), now + 50);
+            now += 1100;
+            game.ticks(6);
+        }
+        assertEquals(100L, values.get(AVERAGE).orElseThrow());
+    }
+
+    @Test
+    void anotherPlayersBlocksMeasureNothing() {
+        for (int i = 0; i < 6; i++) {
+            aim = new TargetBlock(T, pos(1));
+            game.ticks(2);
+            ServerMining.gone(game, T, pos(2), now);
+            now += 1100;
+            game.ticks(6);
+        }
+        assertTrue(values.get(AVERAGE).isEmpty());
     }
 }

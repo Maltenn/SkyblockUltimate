@@ -186,7 +186,7 @@ public final class LookPreset {
     }
 
     /** The JSON value as the setting's type, if it is valid for it. */
-    static <T> Optional<T> decode(Setting<T> setting, JsonElement element) {
+    public static <T> Optional<T> decode(Setting<T> setting, JsonElement element) {
         if (!(element instanceof JsonPrimitive primitive)) {
             return Optional.empty();
         }

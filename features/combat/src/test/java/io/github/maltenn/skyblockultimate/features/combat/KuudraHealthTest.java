@@ -132,6 +132,38 @@ class KuudraHealthTest {
     }
 
     @Test
+    void theInfernalLairShowsKuudrasOwnHealth() {
+        settings.set(STYLE, "numbers");
+        settings.set(ALERT_PERCENT, 10L);
+        scan(boss(2, 80, 100_000d));
+        scan(boss(2, 80, 20_000d));
+        assertTrue(values.get(LAIR_HEALTH).isEmpty(), "Only on Infernal");
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),
+                List.of(GameText.of(" \u23E3 Kuudra's Hollow (T5)"))));
+        scan(boss(2, 80, 25_001d));
+        assertTrue(values.get(LAIR_HEALTH).isEmpty());
+        seconds = 2;
+        scan(boss(2, 80, 12_500d));
+        assertEquals(120_000_000L, values.get(LAIR_HEALTH).orElseThrow());
+        assertEquals(50.0, values.get(LAIR_PERCENT).orElseThrow());
+        assertEquals(12.5, values.get(PERCENT).orElseThrow(), "The shown health stays readable for rules");
+        assertEquals("Kuudra 120M/240M", ((Shape.Label) shapes().getLast()).text());
+        String card = content(values).toString();
+        for (String part : List.of("50% HP", "120M/240M")) assertTrue(card.contains(part), card);
+        assertTrue(values.get(DPS).isEmpty(), "Damage before the lair is of another measure");
+        seconds = 4;
+        scan(boss(2, 80, 10_500d));
+        assertEquals(9_600_000L, values.get(DPS).orElseThrow(), "Team damage in the same measure");
+        scan(boss(2, 80, 5_000d));
+        assertEquals(List.of(), game.alerts(), "The card says 20%");
+        scan(boss(2, 80, 2_000d));
+        assertEquals(List.of("title Kuudra 8%"), game.alerts());
+        location("hub");
+        assertTrue(values.get(LAIR_HEALTH).isEmpty());
+        assertTrue(values.get(LAIR_PERCENT).isEmpty());
+    }
+
+    @Test
     void settingsRefreshWithoutAnotherScan() {
         scan(boss(2, 80, 100_000d));
         var before = shapes();

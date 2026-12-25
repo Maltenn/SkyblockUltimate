@@ -71,6 +71,18 @@ class TextRewriteHookTest {
         assertEquals("red apple!", GameTexts.plain(stored.content()));
     }
 
+    @Test void ownNameTakesAFadeAndStylesAndKeepsItsClick() {
+        change("Alice", "&#ff0000-#0000ff&lAl&r!");
+        var click = new ClickEvent.SuggestCommand("/msg Alice");
+        var visible = DisplayMaskHook.display(message(Component.literal("Alice")
+                .setStyle(Style.EMPTY.withColor(123).withItalic(true).withClickEvent(click)))).content();
+        assertEquals("Al!", visible.getString());
+        var parts = visible.getSiblings().stream().map(Component::getStyle).toList();
+        assertEquals(List.of(0xff0000, 0x0000ff, 123), parts.stream().map(s -> s.getColor().getValue()).toList());
+        assertEquals(List.of(true, true, false), parts.stream().map(Style::isBold).toList());
+        assertTrue(parts.stream().allMatch(s -> s.isItalic() && click.equals(s.getClickEvent())));
+    }
+
     @Test void commandsAndLocalOutputAreProtected() {
         change("Alice", "Bob");
         var prompt = message(Component.literal("Alice ").append(Component.literal("accept")

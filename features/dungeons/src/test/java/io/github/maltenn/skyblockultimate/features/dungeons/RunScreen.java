@@ -118,14 +118,23 @@ final class RunScreen {
         game.accept(new Facts.Title(GameText.of(text), false));
     }
 
-    /** The tab list as a party of five has it. */
+    /** The four columns of the tab list, laid out as Skyblocker's DungeonsTabPlaceholder.java has captured them, for a party of five. */
     void tab(int rooms, int secretsPercent, int crypts, int deaths, String... puzzles) {
-        List<String> entries = new ArrayList<>(List.of("         Party (5)", "[MVP+] Me (" + (dead.contains("Me") ? "DEAD" : "Mage XLII") + ")",
-                "[VIP] Player2 (Tank XL)", "[MVP+] Player3 (Archer L)", "[MVP+] Player4 (Berserk XLV)",
-                "[MVP++] Player5 (Healer XLIV)", "", "Dungeon: Catacombs", "Opened Rooms: " + (rooms + 1),
-                "Completed Rooms: " + rooms, "Secrets Found: " + secretsPercent / 2, "", "Puzzles: (" + puzzles.length + ")"));
+        List<String> entries = new ArrayList<>(List.of("         Party (5)"));
+        for (String mate : List.of("[312] [MVP+] Me ♲ (" + (dead.contains("Me") ? "DEAD" : "Mage XLII") + ")", "[201] [VIP] Player2 (Tank XL)",
+                "[188] [MVP+] Player3 (Archer L)", "[240] [MVP+] Player4 (Berserk XLV)", "[305] [MVP++] Player5 (Healer XLIV)")) {
+            entries.addAll(List.of(mate, " Ultimate: N/A", " Revive Stones: 0", ""));
+        }
+        entries.removeLast();
+        entries.addAll(List.of("       Player Stats", "Downed: NONE", " Time: N/A", " Revive: N/A", "", "Team Deaths: " + deaths,
+                " Team Damage Dealt: 0❤", " Team Healing Done: 0❤", " Your Milestone: ?", "", "Discoveries: " + rooms,
+                " Secrets Found: " + secretsPercent / 2, " Crypts: " + crypts, "", "", "", "", "", "", ""));
+        entries.addAll(List.of("       Dungeon Stats", "Dungeon: Catacombs", " Opened Rooms: " + (rooms + 1), " Completed Rooms: " + rooms,
+                " Secrets Found: " + secretsPercent + "%", " Time: Soon!", "", "Puzzles: (" + puzzles.length + ")"));
         for (String puzzle : puzzles) entries.add(" " + puzzle);
-        entries.addAll(List.of("", "Team Deaths: " + deaths, "Secrets Found: " + secretsPercent + "%", "Crypts: " + crypts));
+        while (entries.size() < 60) entries.add("");
+        entries.addAll(List.of("       Account Info", "Profile: Mango", " Pet Sitter: N/A", " Bank: 1B", " Interest: 27 Hours", "",
+                "Skills: Foraging 23: 11.4%", " Speed: ✦319"));
         tab = new Facts.TabList(GameText.EMPTY, GameText.EMPTY, entries.stream().map(GameText::of).toList());
         game.accept(tab);
     }

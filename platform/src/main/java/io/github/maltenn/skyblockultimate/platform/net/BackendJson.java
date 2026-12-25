@@ -1,14 +1,19 @@
 package io.github.maltenn.skyblockultimate.platform.net;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import io.github.maltenn.skyblockultimate.api.online.PartyFinder.Listing;
+import io.github.maltenn.skyblockultimate.platform.net.BackendClient.Kept;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /** Reads the backend's answers. A part that is not what it should be is left out, never passed on. */
@@ -43,6 +48,20 @@ final class BackendJson {
         return plain.matches("[0-9a-f]{32}")
                 ? Optional.of(new UUID(Long.parseUnsignedLong(plain, 0, 16, 16), Long.parseUnsignedLong(plain, 16, 32, 16)))
                 : Optional.empty();
+    }
+
+    /** What a delete left, from {@code {"kept": ["ban", "clientPurchases"]}}. */
+    static Set<Kept> kept(JsonObject answer) {
+        var out = EnumSet.noneOf(Kept.class);
+        if (answer.get("kept") instanceof JsonArray kept) {
+            if (kept.contains(new JsonPrimitive("ban"))) {
+                out.add(Kept.BAN);
+            }
+            if (kept.contains(new JsonPrimitive("clientPurchases"))) {
+                out.add(Kept.PURCHASE);
+            }
+        }
+        return out;
     }
 
     static Map<UUID, Map<String, String>> worn(JsonObject answer) {

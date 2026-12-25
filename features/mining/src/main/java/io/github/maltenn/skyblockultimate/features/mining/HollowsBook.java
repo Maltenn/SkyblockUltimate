@@ -24,7 +24,9 @@ final class HollowsBook {
     private long version, exploredVersion;
     /** Lobbies outlive the game's own restart. Kept with the borders: neither belongs to one profile. */
     static final Setting<String> SAVED = Setting.text("mining.hollows_map.lobbies", "");
-    private static final long LIFETIME = 520 * 60_000L, SAVE_EVERY = 10_000, SAVE_TERRAIN = 60_000;
+    /** A lobby closes for all on its day 35, a day is 20 minutes (docs/game/guides/crystal-hollows.md). */
+    static final long LIFETIME = 35 * 20 * 60_000L;
+    private static final long SAVE_EVERY = 10_000, SAVE_TERRAIN = 60_000;
     private boolean loaded;
     private long savedVersion, savedExplored, nextSave, savedTerrain, nextTerrain;
 

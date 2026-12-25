@@ -1224,11 +1224,13 @@ may still be the last room's. Which chest a teammate opened is not known until y
   stand, steps and jumps up one block, drops of any height, jumps over gaps of up to three blocks, ladders, water and doors that stand open.
   A closed door or gate is a wall: Hypixel's maps let no hand open them (assumed for dungeons, not played).
   From that it works out the way to every open secret, about one to two seconds after the room and its rotation are known, two and a
-  half to three in a 2x2, an L or a 1x4 (`RoomSprintTest`, made-up rooms), up to five in a crowded 2x2. Dashes keep their place in the world while you walk along them. Until then a faint line gives the direction, which turns to another secret
+  half to three in a 2x2, an L or a 1x4 (`RoomSprintTest`, made-up rooms), up to five in a crowded 2x2. Dashes keep their place in the world while you walk along them. Until then a faint line gives the direction as far as you can see it, which turns to another secret
   when you walk towards that one; it stays so for the whole visit if the blocks cannot be read. A wall that opens is noticed and the ways are worked out again. Should the hook for changed blocks be missing
   (`/sbu status`), the room is read again every five seconds instead.
 - **No way there** (a hidden wall, a closed gate, a ledge): the dashed line ends at the closest place you can reach, and a faint
   one points on from there. It does not know which wall breaks or which lever opens it.
+- **Walls hide all of it**, the faint lines and the name of the secret too: the game does not show what is behind a wall
+  ([rule 3](research/hypixel-rules.md#5-design-rules-derived-see-architecturemd-10)).
 - **Your own ways.** While `learn` is on, the mod remembers how you went from a door to a secret and from secret to secret, and
   keeps the best of each, up to four ways per secret and 24 per room. So a room gets a complete way over many visits, also when a teammate took
   half of it. Coming back to a place cuts everything since, so fights and wrong turns drop out, also at 500 speed. Your way is
@@ -3447,11 +3449,11 @@ derive from GPL DungeonRoomsMod. Keep them out of future waypoint data.
 Only a room you enter can be named. In a multi-cell room, adjacent columns can confirm
 additional segments of that same room. Other results are discarded.
 
-The shape of a room narrows its rotation, and the blue terracotta in one roof corner decides it, as Skyblocker
-(`Room.getPossibleDirections`), Odin and IllegalMap read it: an L has one way, shown by the missing cell, and needs no look. A long
-room has two (0 or 180 along x, 90 or 270 along z) and a 2x2 has four (three cells are enough to know the fourth). An earlier
-version took 0 for every 2x2 and one way for every long room; no reference does, and it would have turned marks and ways the wrong
-way round in such rooms. Single-block reads look at the possible corners until one is blue. The corners are read
+The shape of a room narrows its rotation, and the blue terracotta in one roof corner decides it. An L has one way, shown by
+the missing cell, and needs no look. A long room has two (0 or 180 along x, 90 or 270 along z) and a 2x2 has four (three cells
+are enough to know the fourth), the same ways Skyblocker tries (`Room.getPossibleDirections`). Odin 925f086 (`DungeonRoom.kt`)
+looks for the clay in single cells only and takes 0 for every 2x2, 0 along x and 90 along z. We look at that corner first, so both agree
+where Odin is right; which of the two holds is not settled live. Single-block reads look at the possible corners until one is blue. The corners are read
 one block each through `Mobs.watchBlock`, at any distance inside the room you are in, so a high roof or the far end of a long
 room no longer matters (until 2026-12-25 a read reached 40 blocks). In a room of several cells the last corner left counts as
 blue, so one corner of a long room is enough and three of a 2x2. A 1x1 always needs the blue block itself, because Fairy has none. Until the
@@ -3595,8 +3597,9 @@ On by default, without a card of its own. It speaks at three moments:
 | The Catacombs Gate | The same two lines beside the menu |
 | Hover a locked party in the Party Finder | **Needs F5 clear**, or the level and the clears to it |
 
-- **Level and XP:** the dungeon tab list's `Skills: Catacombs 42: 12.3%` and each run's `+… Catacombs Experience`. The Dungeoneering menu gives
-  the level alone, then no clears are counted. The tab rounds to 0.1%, so every count is an estimate.
+- **Level and XP:** the Dungeoneering menu (`The Catacombs 24`, `Progress to Mastery 25: 37.3%`, recorded live; no number means level 0), the dungeon
+  tab list's `Skills: Catacombs 42: 12.3%` (not proven: the line is there, but the only sample we know names another skill) and each run's
+  `+… Catacombs Experience`. Menu and tab round to 0.1%, so every count is an estimate.
 - **Your XP per clear** is the average of your last five won runs on the floor you cleared last, bonuses included. Without the +40% it takes a few more.
 - **Clears of the floor before** are known from runs with the mod: a win proves its floor, standing in a floor proves the one before. Until then the
   line names the clear instead of a count, because the floor needs both. Someone far above a floor's level gets no "open now".

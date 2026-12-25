@@ -183,9 +183,15 @@ Links: [backend README](https://github.com/Maltenn/SkyblockUltimate/blob/main/to
 *Marc · 20 min, plus a native speaker per language*
 
 Rate limits are now in the backend itself, so no Cloudflare dashboard rules are needed. Left: accept Cloudflare's Data Processing
-Addendum, and check that the privacy page names what the backend keeps: 18 months without a sign-in, bans and purchase records after a
+Addendum, and check that the privacy page names what the backend keeps: 18 months without a sign-in, purchase records after a
 deletion, the admin log (two years), reports, Discord voice, and that worn items are visible to others. Someone who speaks each language
 should look over the [blocked word list](../tools/backend/src/words.json).
+
+The page must also say this about bans: a banned player can still export and delete their data. After a deletion we keep their account id
+and the ban, with no end date, or deleting would lift it. The admin log keeps its lines about the ban for two years, and a report nobody has
+handled yet stays until it is, a year at most. If you would rather let old bans run out, say after how long.
+The hidden (shadow) flag is kept the same way, and neither the export nor the delete tells the player; the page should at least say that
+moderation records exist and whom to ask.
 
 **Recommended:** With the backend update above.
 

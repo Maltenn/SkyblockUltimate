@@ -95,6 +95,25 @@ class FishingAreasTest {
     }
 
     @Test
+    void theOnlyBaitThatCameBackCostsNothing() {
+        chat("Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16");
+        chat(SLUG);
+        chat("GREAT CATCH! You caught 540 Coins!");
+        var profits = replay.services().trackers().tracker(FishingProfit.TRACKER);
+        profits.add(FishingProfit.BAIT_COST, 50);
+        replay.ticks(100);
+        assertEquals(490L, values.get(FishingAreas.EARNED).orElseThrow());
+        profits.add(FishingProfit.BAIT_COST, -50);
+        replay.ticks(100);
+        assertEquals(540L, values.get(FishingAreas.EARNED).orElseThrow());
+        profits.add(FishingProfit.BAIT_COST, 50);
+        replay.ticks(100);
+        profits.resetSession();
+        replay.ticks(100);
+        assertEquals(490L, values.get(FishingAreas.EARNED).orElseThrow());
+    }
+
+    @Test
     void profitAndSessionResetKeepProfileHistory() {
         String first = "Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16";
         chat(first);

@@ -19,14 +19,17 @@ record FossilLedger(FossilLoot.Dig dig, Optional<ChargeTrace.Usage> usage, List<
         boolean fossil() { return name.endsWith(" Fossil"); }
     }
 
+    /** What Researcher Beryl asks for a scrap (NEU-REPO RESEARCHER_BERYL_NPC). It was 500 Fossil Dust. */
+    private static final int ESSENCE_PER_SCRAP = 100;
+
     static FossilLedger quote(FossilLoot.Dig dig, Optional<ChargeTrace.Usage> usage, Prices prices, Config config) {
-        // Free scrap waives the expense. Dust can still be exchanged for tradable scrap.
-        // Where nobody can trade scrap it is neither a cost nor what the dust is worth.
+        // Free scrap waives the expense. Essence can still be exchanged for tradable scrap.
+        // Where nobody can trade scrap it is neither a cost nor what the essence is worth.
         boolean trades = !CorpseLedger.npcOnly(prices);
         double unit = CorpseLedger.keyPrice(prices, "SUSPICIOUS_SCRAP", config.scrapPrice().equals("buy"));
         boolean charge = trades && !config.scrapPrice().equals("free");
         boolean exchange = trades && config.dustValue().equals("scrap") && dig.dust() > 0;
-        long dust = exchange ? Math.round(dig.dust() * unit / 500) : 0;
+        long dust = exchange ? Math.round(dig.dust() * unit / ESSENCE_PER_SCRAP) : 0;
         long powder = Math.round(dig.powder() * config.powderCoins());
         long loot = dust + powder;
         var rewards = new ArrayList<Reward>();
@@ -77,7 +80,7 @@ record FossilLedger(FossilLoot.Dig dig, Optional<ChargeTrace.Usage> usage, List<
         tracker.add("coins", profit());
         tracker.add("dust_coins", dustCoins);
         if (missingCost) tracker.add("unpriced.Suspicious Scrap", 1);
-        if (missingDust) tracker.add("unpriced.Fossil Dust", dig.dust());
+        if (missingDust) tracker.add("unpriced.Fossil Essence", dig.dust());
         for (var r : rewards) {
             tracker.add("count." + r.name(), r.count());
             if (r.priced()) tracker.add("item." + r.name(), r.value());
@@ -97,7 +100,7 @@ record FossilLedger(FossilLoot.Dig dig, Optional<ChargeTrace.Usage> usage, List<
                     + (r.priced() ? compact(r.value()) : "no price"));
         }
         if (missingDust || dustCoins > 0 && dustCoins >= minimum) {
-            lines.add("Fossil Dust ×" + dig.dust() + "  " + (missingDust ? "no price" : compact(dustCoins)));
+            lines.add("Fossil Essence ×" + dig.dust() + "  " + (missingDust ? "no price" : compact(dustCoins)));
         }
         if (dig.powder() > 0 && powderCoins >= minimum) {
             lines.add("Glacite Powder ×" + dig.powder() + "  " + compact(powderCoins));

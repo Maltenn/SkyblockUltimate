@@ -74,7 +74,8 @@ public final class BossHighlight implements Feature {
             }
             mob.health().ifPresentOrElse(health::set, health::clear);
             if (mob.health().isPresent()) {
-                rate.sample(mob.id(), clock.instant(), mob.health().getAsLong());
+                // A Packmaster Soul moves from wolf to wolf, so the body changes in the middle of the fight.
+                rate.sample(mob.name().equals(PackFight.SOUL) ? -1 : mob.id(), clock.instant(), mob.health().getAsLong());
                 rate.perSecond(clock.instant()).ifPresentOrElse(d -> {
                     dps.set(Math.round(d));
                     ttk.set(Math.round(Math.ceil(mob.health().getAsLong() / d)));

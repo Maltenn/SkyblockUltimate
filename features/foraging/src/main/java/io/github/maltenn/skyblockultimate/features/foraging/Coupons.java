@@ -19,7 +19,6 @@ public final class Coupons implements Feature {
     public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 6, 1, 14).onlyIf(PANEL);
     public static final Setting<String> PRICE = Setting.choice(PREFIX + "price", "instant", "instant", "offer");
     public static final Setting<Boolean> BASELINE = Setting.toggle(PREFIX + "baseline", true).onlyIf(PANEL);
-    private static final Setting<Long> TAX = Setting.wholeNumber("items.sell_method.tax_percent", 125, 0, 300);
 
     public static final ValueKey<String> SHOP = ValueKey.of("foraging.coupon_shop", String.class);
     public static final ValueKey<String> BEST = ValueKey.of("foraging.coupon_best", String.class);
@@ -33,6 +32,7 @@ public final class Coupons implements Feature {
     private ValuePublisher<Long> owned, affordable;
     private Settings settings;
     private Prices prices;
+    private BazaarTax tax;
     private Triggers triggers;
     private Values values;
     private InventorySnapshot inventory;
@@ -71,6 +71,7 @@ public final class Coupons implements Feature {
         context.own(() -> mark.close());
         settings = context.service(Settings.class);
         prices = context.service(Prices.class);
+        tax = context.service(BazaarTax.class);
         triggers = context.service(Triggers.class);
         values = context.service(Values.class);
         shop = context.own(values.publish(SHOP));
@@ -99,7 +100,8 @@ public final class Coupons implements Feature {
         });
         context.own(values.observe(SackStock.STOCK, ignored -> refresh(context)));
         context.on(PricesUpdated.class, ignored -> refresh(context));
-        for (var setting : List.of(PANEL, ROWS, PRICE, BASELINE, TAX))
+        context.own(values.observe(BazaarTax.PERCENT, ignored -> refresh(context)));
+        for (var setting : List.of(PANEL, ROWS, PRICE, BASELINE))
             context.own(settings.onChange(setting, ignored -> refresh(context)));
     }
 
@@ -146,7 +148,7 @@ public final class Coupons implements Feature {
     }
 
     private void update() {
-        var rates = CouponRates.price(page, prices, settings.get(PRICE).equals("offer"), settings.get(TAX), balance());
+        var rates = CouponRates.price(page, prices, settings.get(PRICE).equals("offer"), tax.points(), balance());
         parts.clear();
         card = settings.get(PANEL) && !page.trades().isEmpty()
                 ? CouponCard.build(rates, settings.get(ROWS).intValue(), settings.get(BASELINE), parts) : Element.EMPTY;

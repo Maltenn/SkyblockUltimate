@@ -1415,6 +1415,7 @@ final class SbuCommands {
                 + mod.services().trackers().profile());
         say(ctx, mod.services().chatFilter().status());
         say(ctx, DisplayMaskHook.status());
+        say(ctx, io.github.maltenn.skyblockultimate.platform.capture.SidebarLinesHook.status());
         say(ctx, "Recording: " + (mod.recorder().isRecording() ? mod.recorder().file() : "off"));
         say(ctx, "Playtest: " + (mod.playtest().running() ? mod.playtest().logFile() : "off")
                 + ", microphone " + (mod.playtest().mic().isOn() ? "recording to " + mod.playtest().mic().file()

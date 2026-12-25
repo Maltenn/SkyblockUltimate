@@ -45,7 +45,9 @@ final class CreatureCatalog {
         }
         bundled = Set.copyOf(species.keySet());
         for (String name : new TreeSet<>(extras)) {
-            if (!names.containsKey(name) && !species.containsKey(key(name)))
+            Species known = names.get(name);
+            if (known != null && !known.rare) register(new Species(known.key, known.name, true, known.minGriffin));
+            else if (known == null && !species.containsKey(key(name)))
                 register(new Species(key(name), name, true, ""));
         }
         rares = species.values().stream().filter(Species::rare).toList();

@@ -63,7 +63,7 @@ public final class DungeonMap implements Feature {
     public static final ValueKey<Boolean> MARKS_UNSURE = ValueKey.of("dungeon.map_marks_unsure", Boolean.class);
     public static final ValueKey<Boolean> BLOOD_OPEN = ValueKey.of("dungeon.map_blood_open", Boolean.class);
     private static final MapMarks.Roster EMPTY = new MapMarks.Roster(List.of());
-    /** Item ids from SkyHanni-REPO. */
+    /** Source: Odin MapRenderer.kt, which shows the names for the same two; OBSERVED */
     private static final Set<String> LEAPS = Set.of("SPIRIT_LEAP", "INFINITE_SPIRIT_LEAP");
     private static final KeptRun<MapSecrets> RUN = new KeptRun<>();
 

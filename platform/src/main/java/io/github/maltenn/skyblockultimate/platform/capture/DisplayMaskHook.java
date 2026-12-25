@@ -74,6 +74,17 @@ public final class DisplayMaskHook {
         }
     }
 
+    /** Runs inside the sidebar's drawing with the server's words, not the masked or replaced ones. */
+    static <T> T plainly(java.util.function.Supplier<T> read) {
+        int depth = sidebarDepth;
+        sidebarDepth = 0;
+        try {
+            return read.get();
+        } finally {
+            sidebarDepth = depth;
+        }
+    }
+
     public static GuiMessage display(GuiMessage message) {
         chatReached = true;
         boolean rewrite = TextRewriteHook.enabled(Place.CHAT) && message.source() != GuiMessageSource.SYSTEM_CLIENT;

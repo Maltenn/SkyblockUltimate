@@ -68,12 +68,13 @@ public final class AreaBosses implements Feature {
             "(?:Broodmother: *)?(?<stage>Slain|Dormant|Soon|Awakening|Imminent|Alive)!?",
             "Broodmother: Soon", "Broodmother: Awakening", "Broodmother: Alive!");
     /**
-     * Source: no reference; UNVERIFIED. The words come from the wiki (docs/game/combat-slayers.md).
-     * The words seen live are in {@link ProtectorPatterns#PHASE}.
+     * Source: recording 2026-12-17 (Disturbed, Agitated); VERIFIED. The other words have no reference, they come from
+     * the wiki (docs/game/combat-slayers.md); UNVERIFIED.
      */
     static final TextPattern PROTECTOR_TAB = TextPattern.of("tab.combat.protector",
-            "(?:Protector: *)?(?:Stage:? *)?(?<stage>[1-5]|Imminent|Awakening|Summoned|Alive)(?:/5)?!?",
-            "Stage: 3", "Protector: Imminent", "Summoned");
+            "(?:Protector: *)?(?:Stage:? *)?(?<stage>[1-5]|Resting|Dormant|Agitated|Disturbed|Imminent|Awakening|Summoned|Alive)(?:/5)?!?",
+            "Stage: 3", "Protector: Imminent", "Summoned", "Protector: Resting", "Dormant", "Agitated",
+            "Protector: Disturbed");
     /** Source: SkyHanni TabWidget.kt (EYES_PLACED alternatives); OBSERVED */
     static final TextPattern EGG_STATE = TextPattern.of("tab.combat.dragon_state",
             "(?<alive>Dragon spawned!)|Egg respawning!", "Dragon spawned!", "Egg respawning!");
@@ -240,13 +241,6 @@ public final class AreaBosses implements Feature {
             var state = EGG_STATE.compiled().matcher(widget.header());
             if (state.matches()) {
                 update(now -> state.group("alive") != null ? clock.dragonSpawn("", now, true) : eggs(now));
-                return;
-            }
-        }
-        if (widget.name().equals("Protector") && island.equals("combat_3")) {
-            var phase = ProtectorPatterns.PHASE.compiled().matcher(widget.header());
-            if (phase.matches()) {
-                update(now -> clock.protector(phase.group("phase"), now));
                 return;
             }
         }

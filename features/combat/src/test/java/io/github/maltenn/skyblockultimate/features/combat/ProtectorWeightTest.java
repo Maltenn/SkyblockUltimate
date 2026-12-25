@@ -23,10 +23,10 @@ class ProtectorWeightTest {
 
     @Test
     void inclusiveThresholds() {
-        var all = List.of("Tier Boost Core (250)", "legendary Golem Pet (235)", "epic Golem Pet (220)");
+        var all = List.of("Tier Boost Core (250)", "Protection VII (240)", "End Stone Protector Shard (240)");
         assertEquals(all, ProtectorWeight.reached(250));
-        assertEquals(all.subList(1, 3), ProtectorWeight.reached(235));
-        assertEquals(all.subList(2, 3), ProtectorWeight.reached(220));
-        assertTrue(ProtectorWeight.reached(219).isEmpty());
+        assertEquals(all.subList(1, 3), ProtectorWeight.reached(249));
+        assertEquals(all.subList(1, 3), ProtectorWeight.reached(240));
+        assertTrue(ProtectorWeight.reached(239).isEmpty());
     }
 }

@@ -87,6 +87,9 @@ class CommandTableTest {
                 while (match.find()) words.add(match.group(1));
             }
         }
+        var own = Pattern.compile("modCommands\\(\\)\\.add\\([^,]+,\\s*\"([a-z0-9]+)\"").matcher(Files.readString(
+                Path.of("src/main/java/io/github/maltenn/skyblockultimate/platform/SkyblockUltimateClient.java")));
+        while (own.find()) words.add(own.group(1));
         words.remove("profile"); // the same as pv
         assertEquals(new TreeSet<>(CommandTable.ALL.stream().map(CommandTable.Entry::word).toList()), words);
     }
