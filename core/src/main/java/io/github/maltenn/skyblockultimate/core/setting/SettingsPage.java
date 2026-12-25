@@ -2846,13 +2846,13 @@ public final class SettingsPage {
             Theme theme = ctx.theme();
             List<String> lines = TextLines.wrap(ctx.measurer(), line(), TextStyle.CAPTION, room);
             float step = (float) Math.ceil(ctx.measurer().lineHeight(TextStyle.CAPTION)) + 1;
-            float height = lines.size() * step + 5;
+            float height = lines.size() * step + 4;
             float x = labelX() - 4;
-            float y = Math.min(Math.round(lineTop() + ROW_HEIGHT - 5), foot - 2 - height);
+            float y = Math.min(Math.round(lineTop() + ROW_HEIGHT - 3), foot - 2 - height);
             Surfaces.floating(out, theme, Surfaces.Kind.TOOLTIP, x, y, room + 8, height, Surfaces.round(theme, 3),
                     theme.color(ThemeTokens.TOOLTIP_BACKGROUND) | 0xFF000000);
             for (int i = 0; i < lines.size(); i++) {
-                out.text(lines.get(i).strip(), x + 4, y + 2 + i * step, TextStyle.CAPTION,
+                out.text(lines.get(i).strip(), x + 4, y + 1 + i * step, TextStyle.CAPTION,
                         theme.color(wrong() ? ThemeTokens.WARNING : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
             }
         }
