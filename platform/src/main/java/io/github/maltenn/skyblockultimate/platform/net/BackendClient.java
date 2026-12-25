@@ -101,6 +101,7 @@ public final class BackendClient implements Cosmetics, PartyFinder {
      * then the next lookup would sign in and make a new account. Only the player goes on from here.
      */
     private boolean deleting;
+    private Runnable onDelete = () -> { };
 
     BackendClient(Optional<URI> address, Function<URI, BackendHttp> connect, MojangJoin mojang, InstantSource clock,
             Consumer<String> log) {
@@ -141,6 +142,19 @@ public final class BackendClient implements Cosmetics, PartyFinder {
         nextLoad = Instant.MIN;
         last = null;
         deleting = false;
+        onDelete = () -> { };
+    }
+
+    /**
+     * Carries the hold after a delete over a pause and a restart of the game: both start this again without the
+     * player having decided anything.
+     *
+     * @param unconfirmed whether a delete was left unconfirmed before
+     * @param asked runs when the player asks for one, to remember it
+     */
+    void deletes(boolean unconfirmed, Runnable asked) {
+        deleting = unconfirmed;
+        onDelete = asked;
     }
 
     /** The player's switch for looking up others; off also forgets what is known. */
@@ -275,7 +289,10 @@ public final class BackendClient implements Cosmetics, PartyFinder {
      * and signing in makes a new account.
      */
     void delete(Consumer<Result<Boolean>> then) {
-        deleting |= blocked() == null;
+        if (blocked() == null) {
+            deleting = true;
+            onDelete.run();
+        }
         ask(s -> {
             call(s, "DELETE", "/v1/privacy/account", null);
             s.open = false;
