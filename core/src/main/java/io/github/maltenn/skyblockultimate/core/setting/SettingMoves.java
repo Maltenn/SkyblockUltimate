@@ -1,17 +1,38 @@
 package io.github.maltenn.skyblockultimate.core.setting;
 
 import com.google.gson.JsonElement;
+import com.google.gson.JsonNull;
 import com.google.gson.JsonPrimitive;
 import io.github.maltenn.skyblockultimate.api.Id;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Stream;
 
 /**
  * Settings that became one with another (docs/settings-search.md, "One voice"). Runs on the saved values when
  * the settings file is read: what the player chose goes to the setting that does the job now, and the old id
  * is dropped. A move depends on the old id only, so once it is gone nothing happens again. An old choice that
  * had no effect must not get one here.
+ *
+ * <p>Packs and their backups ({@code core.pack}) hold a part of such a file, also from an older version. They go through
+ * the same moves, in {@link #pack} and {@link #backup}: a new move needs a look at both.
  */
 final class SettingMoves {
+    private static final String STATS = "everyday.extra_stats.", AIR = "fishing.air.", DISTANCE = "performance.distance.";
+    private static final List<String> OLD_AIR = List.of(STATS + "air_alert", STATS + "air_alert_seconds", STATS + "air_sound");
+    private static final String OLD_DISTANCE = "performance.name_tag_distance", OLD_SLOT = "dungeons.breaker.slot";
+    private static final String OLD_TROPHY = "fishing.tracker.trophy_alerts", OLD_GOLD = "fishing.tracker.gold_alerts";
+    private static final String OLD_COMPACT = "everyday.inventory_hud.compact";
+    private static final String TROPHY = "fishing.trophy_collection.catch_alert", GOLD = "fishing.trophy_collection.gold_alert";
+    private static final String SLOTS = "dungeons.breaker_slots.enabled", LOOK = "everyday.inventory_hud.look";
+    private static final List<String> KINDS = List.of("players", "mobs", "stands", "frames", "items");
+    /** Names that the old limit left alone and the new one would not. */
+    private static final String KEEP = "[lv, slayer";
+
     private final Map<Id, JsonElement> saved;
 
     private SettingMoves(Map<Id, JsonElement> saved) {
@@ -28,17 +49,130 @@ final class SettingMoves {
         moves.inventoryLook();
     }
 
+    /**
+     * The settings of a pack. A pack names what its maker changed, so what it leaves out was at its default there. Two
+     * choices stay under their old id, which the reader does not know: an air warning without a word about Low air,
+     * which it could only turn on by a guess, and the name tag distance. That one needs the names which stay visible,
+     * and no pack may carry those.
+     */
+    static Map<String, JsonElement> pack(Map<String, ? extends JsonElement> part) {
+        var out = new LinkedHashMap<String, JsonElement>(part);
+        var saved = new LinkedHashMap<Id, JsonElement>();
+        part.forEach((id, value) -> {
+            if (isId(id) && !id.equals(OLD_DISTANCE)) {
+                saved.put(id(id), value);
+                out.remove(id);
+            }
+        });
+        var moves = new SettingMoves(saved);
+        if (!saved.containsKey(id(AIR + "enabled")) && moves.airSpoke()) {
+            for (String old : OLD_AIR) {
+                JsonElement value = moves.take(old);
+                if (value != null) out.put(old, value);
+            }
+        }
+        apply(saved);
+        saved.forEach((id, value) -> out.put(id.value(), value));
+        return out;
+    }
+
+    /**
+     * What puts back the settings of a backup, where JSON null stands for a default. The player's settings of now fill in
+     * what the backup does not name: the pack left that alone. Only what the pack itself brought under an old id is in
+     * them too, moved when the file was read, and goes first. A feature is turned on where the backup names its switch
+     * or nobody ever touched it, never against a switch that is off.
+     *
+     * @param now what the player has stored, which stays as it is
+     */
+    static SettingsStore.Moved backup(Map<String, JsonElement> part, Map<Id, JsonElement> now) {
+        var old = new LinkedHashMap<Id, JsonElement>();
+        part.forEach((id, value) -> {
+            if (isId(id)) old.put(id(id), value);
+        });
+        var saved = new HashMap<>(now);
+        var lost = new ArrayList<String>();
+        var moves = new SettingMoves(saved);
+        // One that waits in the file and that the backup does not speak of.
+        saved.remove(id(OLD_DISTANCE));
+        moves.withoutThePack(old, lost);
+        old.forEach((id, value) -> {
+            if (value.isJsonNull()) saved.remove(id);
+            else saved.put(id, value);
+        });
+        if (!old.containsKey(id(AIR + "enabled")) && !moves.on(AIR + "enabled", true) && moves.airSpoke()) {
+            for (String air : OLD_AIR) if (moves.take(air) != null) lost.add(air);
+        }
+        if (!old.containsKey(id(DISTANCE + "enabled")) && is(saved.get(id(DISTANCE + "enabled")), false)
+                && moves.take(OLD_DISTANCE) != null) lost.add(OLD_DISTANCE);
+        apply(saved);
+        // It waits in a settings file. Here the backup keeps it.
+        if (moves.take(OLD_DISTANCE) != null) lost.add(OLD_DISTANCE);
+        var out = new LinkedHashMap<String, JsonElement>();
+        old.keySet().forEach(id -> out.put(id.value(), saved.getOrDefault(id, JsonNull.INSTANCE)));
+        Stream.concat(saved.keySet().stream(), now.keySet().stream()).distinct().sorted()
+                .filter(id -> !old.containsKey(id) && !id.value().equals(OLD_DISTANCE) && !Objects.equals(saved.get(id), now.get(id)))
+                .forEach(id -> out.put(id.value(), saved.getOrDefault(id, JsonNull.INSTANCE)));
+        return new SettingsStore.Moved(out, lost);
+    }
+
+    /**
+     * An old id in a backup was changed by the pack, and what the pack chose may have been moved since. Takes that out,
+     * or says that nobody can tell it from the player's own choice.
+     */
+    private void withoutThePack(Map<Id, JsonElement> old, List<String> lost) {
+        for (String air : OLD_AIR) {
+            // Low air may be on because of the pack, or because the player wants it.
+            if (old.containsKey(id(air)) && !is(old.get(id(AIR + "enabled")), false) && on(AIR + "enabled", false)
+                    && saved.containsKey(id(AIR + "seconds"))) {
+                lost.add(air);
+                break;
+            }
+        }
+        String names = text(DISTANCE + "keep_names");
+        if (old.containsKey(id(OLD_DISTANCE)) && on(DISTANCE + "enabled", false) && names != null && names.startsWith(KEEP)) {
+            if (KINDS.stream().allMatch(kind -> saved.get(id(DISTANCE + kind)) instanceof JsonPrimitive p && p.isNumber() && p.getAsLong() == 0)) {
+                String own = ownNames();
+                for (String key : List.of("enabled", "where", "name_tags", "keep_names")) take(DISTANCE + key);
+                for (String kind : KINDS) take(DISTANCE + kind);
+                if (!own.isEmpty()) put(DISTANCE + "keep_names", new JsonPrimitive(own));
+            } else {
+                // It was on before, with a limit of its own that is gone.
+                old.remove(id(OLD_DISTANCE));
+                lost.add(OLD_DISTANCE);
+            }
+        }
+        if (old.containsKey(id(OLD_SLOT)) && !is(old.get(id(OLD_SLOT)), false) && !old.containsKey(id(SLOTS)) && !on(SLOTS, true)) {
+            lost.add(OLD_SLOT);
+        }
+        if (old.containsKey(id(OLD_TROPHY))) take(TROPHY);
+        if (old.containsKey(id(OLD_GOLD)) && on("fishing.tracker.enabled", true)) take(GOLD);
+        if (old.containsKey(id(OLD_COMPACT)) && (is(old.get(id(OLD_COMPACT)), true) || "count".equals(text(LOOK)))) take(LOOK);
+    }
+
+    /** What the player had typed for Hide far-away things before the move put other names in front. */
+    private String ownNames() {
+        String names = text(DISTANCE + "keep_names").substring(KEEP.length());
+        String before = text("performance.keep_names");
+        if (before != null && !before.isBlank() && names.startsWith(", " + before.strip())) names = names.substring(2 + before.strip().length());
+        return names.startsWith(", ") ? names.substring(2) : names;
+    }
+
+    /** Whether an old air warning is set up that could have spoken. */
+    private boolean airSpoke() {
+        return OLD_AIR.stream().anyMatch(old -> saved.containsKey(id(old))) && !is(saved.get(id(OLD_AIR.getFirst())), false)
+                && on(STATS + "enabled", true);
+    }
+
     /** Speed, air and vitality warned too, but only while Low air was off. Who set that up keeps a warning. */
     private void lowAir() {
-        String old = "everyday.extra_stats.";
-        JsonElement alert = take(old + "air_alert");
-        JsonElement seconds = take(old + "air_alert_seconds");
-        JsonElement sound = take(old + "air_sound");
-        boolean chosen = alert != null || seconds != null || sound != null;
-        if (!chosen || is(alert, false) || !on(old + "enabled", true) || on("fishing.air.enabled", true)) return;
-        put("fishing.air.enabled", new JsonPrimitive(true));
-        put("fishing.air.seconds", seconds != null ? seconds : new JsonPrimitive(3));
-        if (is(sound, false)) put("fishing.air.sound", sound);
+        boolean spoke = airSpoke();
+        take(OLD_AIR.get(0));
+        JsonElement seconds = take(OLD_AIR.get(1));
+        JsonElement sound = take(OLD_AIR.get(2));
+        if (!spoke || on(AIR + "enabled", true)) return;
+        put(AIR + "enabled", new JsonPrimitive(true));
+        put(AIR + "seconds", seconds != null ? seconds : new JsonPrimitive(3));
+        if (is(sound, false)) put(AIR + "sound", sound);
     }
 
     /**
@@ -49,25 +183,22 @@ final class SettingMoves {
      * one is for every island.
      */
     private void nameTags() {
-        String old = "performance.", now = "performance.distance.";
+        String old = "performance.", now = DISTANCE;
         boolean everywhere = "custom".equals(text(old + "preset"));
         if (!everywhere && !"custom".equals(text(old + "preset_busy")) || !on(old + "limits.enabled", true)) return;
         boolean enabled = on(now + "enabled", false);
         if (!everywhere && enabled && "everywhere".equals(text(now + "where"))) return;
-        long distance = number(take(old + "name_tag_distance"));
+        long distance = number(take(OLD_DISTANCE));
         if (distance <= 0) return;
         long own = number(saved.get(id(now + "name_tags")));
         if (!enabled) {
             put(now + "enabled", new JsonPrimitive(true));
             put(now + "where", new JsonPrimitive(everywhere ? "everywhere" : "busy"));
-            for (String kind : new String[] {"players", "mobs", "stands", "frames", "items"}) {
-                put(now + kind, new JsonPrimitive(0));
-            }
+            for (String kind : KINDS) put(now + kind, new JsonPrimitive(0));
             own = 0;
         }
         put(now + "name_tags", new JsonPrimitive(own > 0 ? Math.min(own, distance) : distance));
-        // Names that the old limit left alone and the new one would not.
-        var keep = new StringBuilder("[lv, slayer");
+        var keep = new StringBuilder(KEEP);
         for (String key : new String[] {old + "keep_names", now + "keep_names"}) {
             String names = text(key);
             if (names != null && !names.isBlank()) keep.append(", ").append(names.strip());
@@ -77,16 +208,16 @@ final class SettingMoves {
 
     /** Two switches for the number on the Dungeonbreaker; the feature's own is left. */
     private void breakerSlot() {
-        if (is(take("dungeons.breaker.slot"), false)) put("dungeons.breaker_slots.enabled", new JsonPrimitive(false));
+        if (is(take(OLD_SLOT), false)) put(SLOTS, new JsonPrimitive(false));
     }
 
     /** The notices for Trophy Fish, new ones and every Gold, moved from the Fishing card to Trophy Fish. */
     private void trophyFish() {
-        JsonElement alert = take("fishing.tracker.trophy_alerts");
-        if (alert != null) saved.putIfAbsent(id("fishing.trophy_collection.catch_alert"), alert);
-        JsonElement gold = take("fishing.tracker.gold_alerts");
+        JsonElement alert = take(OLD_TROPHY);
+        if (alert != null) saved.putIfAbsent(id(TROPHY), alert);
+        JsonElement gold = take(OLD_GOLD);
         if (gold != null && on("fishing.tracker.enabled", true)) {
-            saved.putIfAbsent(id("fishing.trophy_collection.gold_alert"), gold);
+            saved.putIfAbsent(id(GOLD), gold);
         }
     }
 
@@ -97,8 +228,18 @@ final class SettingMoves {
 
     /** The inventory on screen has a choice of looks now; one of them was a switch. */
     private void inventoryLook() {
-        if (is(take("everyday.inventory_hud.compact"), true)) {
-            saved.putIfAbsent(id("everyday.inventory_hud.look"), new JsonPrimitive("count"));
+        if (is(take(OLD_COMPACT), true)) {
+            saved.putIfAbsent(id(LOOK), new JsonPrimitive("count"));
+        }
+    }
+
+    /** A code or a file made by hand can hold anything. */
+    private static boolean isId(String text) {
+        try {
+            Id.of(text);
+            return true;
+        } catch (IllegalArgumentException no) {
+            return false;
         }
     }
 

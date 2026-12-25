@@ -109,6 +109,8 @@ What a feature may do before the player asked for anything:
      Whatever the player asked for by name is said in any case. Check it in `OneVoiceTest` (`bench`).
    - Two settings for one thing become one. The old value goes to the one that stays in `SettingMoves` (`core.setting`),
      with a case in `SettingMovesTest`: what the player saved keeps its effect, and an old value without effect gets none.
+     Packs and their backups hold old ids too, without the settings around them: decide in `SettingMoves.pack` and `backup` what the
+     move does when those are missing (never turn a feature on by a guess), with a case in `PacksTest`.
    - Two limits that look alike (how many, how far) name each other in their descriptions.
 7. **Too early is noise:** a feature about gear, a quest or an area the player has not reached stays silent.
 

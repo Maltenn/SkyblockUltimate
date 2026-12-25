@@ -614,4 +614,250 @@ class PacksTest {
         again.packs.undo();
         assertEquals(true, again.settings.own(PackHome.GUARD));
     }
+
+    // Settings that moved since (SettingMoves) --------------------------------------------------
+
+    /** A backup as an older version wrote it, newest last. */
+    private Path backup(int number, String settings) throws Exception {
+        Files.createDirectories(me.backups);
+        return Files.writeString(me.backups.resolve("before-" + number + ".json"),
+                "{\"format\":1,\"settings\":{" + settings + "},\"trying\":true}");
+    }
+
+    private void load(String settings) {
+        me.settings.loadJson("{\"_version\":1," + settings + "}");
+    }
+
+    @Test
+    void aBackupWithOldIdsComesBackOnTheNewOnes() throws Exception {
+        // As the update left it: the pack had turned the first off, and the others back to default.
+        load("\"fishing.trophy_collection.catch_alert\":false,\"fishing.air.enabled\":true");
+        backup(1, """
+                "fishing.tracker.trophy_alerts":null,"fishing.tracker.gold_alerts":true,"everyday.inventory_hud.compact":true,
+                "dungeons.breaker.slot":false,"items.sack_watch.alert":"title","fishing.air.enabled":false,
+                "everyday.extra_stats.air_alert_seconds":7,"gone.for.good":3,"garden.pests.at":2""");
+        me.settings.set(SACK, "chat");
+        me.packs.undo();
+        assertEquals(true, me.settings.own(CATCH), "at its default before, so the new one is too");
+        assertEquals(true, me.settings.own(GOLD));
+        assertEquals("count", me.settings.own(SHAPE));
+        assertEquals(false, me.settings.own(BREAKER));
+        assertEquals("toast", me.settings.own(SACK));
+        assertEquals(true, me.settings.own(AIR));
+        assertEquals(7L, me.settings.own(AIR_SECONDS));
+        assertEquals(2L, me.settings.own(AT));
+        assertFalse(me.packs.canUndo(), "an id that is gone for good keeps nothing from coming back");
+    }
+
+    @Test
+    void whatThePackChangedUnderTheOldIdGoesToo() throws Exception {
+        load("\"fishing.trophy_collection.gold_alert\":true,\"everyday.inventory_hud.look\":\"count\"");
+        backup(1, "\"fishing.tracker.gold_alerts\":null,\"everyday.inventory_hud.compact\":null");
+        me.packs.undo();
+        assertEquals(false, me.settings.own(GOLD));
+        assertEquals("slots", me.settings.own(SHAPE));
+    }
+
+    @Test
+    void theNewIdInABackupWinsAsInTheSettingsFile() throws Exception {
+        load("\"fishing.trophy_collection.gold_alert\":true");
+        backup(1, "\"fishing.tracker.gold_alerts\":true,\"fishing.trophy_collection.gold_alert\":null,\"fishing.tracker.enabled\":false");
+        me.packs.undo();
+        assertEquals(false, me.settings.own(GOLD), "the Fishing card was off, so the notice never spoke");
+        assertEquals(false, me.settings.own(TRACKER));
+    }
+
+    /** The settings that decide are not in the backup. Then the player's own of now do, and what they leave open stays as it is. */
+    @Test
+    void missingContextSwitchesNothingOn() throws Exception {
+        for (String old : List.of("\"everyday.extra_stats.air_alert\":true", "\"dungeons.breaker.slot\":null",
+                "\"performance.name_tag_distance\":40", "\"performance.preset\":\"custom\",\"performance.name_tag_distance\":40")) {
+            load("\"fishing.air.enabled\":false,\"dungeons.breaker_slots.enabled\":false,\"performance.distance.enabled\":false");
+            backup(1, old);
+            assertEquals("Not all of it came back. The backup stays in backups",
+                    assertThrows(IllegalStateException.class, me.packs::undo, old).getMessage());
+            assertEquals(false, me.settings.own(AIR), old);
+            assertEquals(false, me.settings.own(BREAKER), old);
+            assertEquals(false, me.settings.own(FAR), old);
+            assertFalse(me.packs.canUndo());
+            assertTrue(Files.exists(me.backups.resolve("kept-before-1.json")));
+        }
+        load("\"garden.pests.at\":2");
+        backup(1, "\"everyday.extra_stats.air_alert\":true,\"fishing.tracker.gold_alerts\":null");
+        me.packs.undo();
+        assertEquals("{\"_version\":1,\"garden.pests.at\":2}", me.settings.toJson(), "Low air is on, so the old warning was silent");
+    }
+
+    @Test
+    void theNameTagDistanceComesBackAndGoes() throws Exception {
+        // Mine, and the pack had put it back to default.
+        load("\"garden.pests.at\":2");
+        String mine = "\"performance.preset\":\"custom\",\"performance.name_tag_distance\":40";
+        backup(1, mine);
+        String theirs = me.settings.toJson();
+        me.packs.compare(true);
+        assertEquals(true, me.settings.own(FAR));
+        assertEquals("everywhere", me.settings.own(FAR_WHERE));
+        assertEquals(40L, me.settings.own(FAR_NAMES));
+        assertEquals(0L, me.settings.own(FAR_PLAYERS));
+        me.packs.compare(false);
+        assertEquals(theirs, me.settings.toJson());
+        // The pack's own of 20, which the update moved. Before it I had none.
+        load(mine.replace("40", "20"));
+        assertEquals(20L, me.settings.own(FAR_NAMES));
+        backup(1, "\"performance.preset\":null,\"performance.name_tag_distance\":null");
+        var again = new PackHome(me.backups.getParent());
+        again.settings.loadJson(me.settings.toJson());
+        again.packs.undo();
+        assertEquals("{\"_version\":1}", again.settings.toJson());
+        // Both had one.
+        backup(1, "\"performance.name_tag_distance\":40");
+        me.packs.undo();
+        assertEquals(40L, me.settings.own(FAR_NAMES));
+        assertEquals("[lv, slayer", me.settings.own(FAR_KEEP));
+    }
+
+    @Test
+    void comparingWithOldIdsChangesNothing() throws Exception {
+        load("\"fishing.trophy_collection.catch_alert\":false,\"everyday.inventory_hud.look\":\"count\",\"garden.pests.at\":7");
+        backup(1, """
+                "fishing.tracker.trophy_alerts":null,"fishing.tracker.gold_alerts":true,"everyday.inventory_hud.compact":null,
+                "dungeons.breaker.slot":false,"gone.for.good":3,"garden.pests.at":null""");
+        String theirs = me.settings.toJson();
+        String mine = null;
+        for (int i = 0; i < 3; i++) {
+            me.packs.compare(true);
+            if (mine == null) mine = me.settings.toJson();
+            assertEquals(mine, me.settings.toJson());
+            assertEquals(true, me.settings.own(CATCH));
+            assertEquals(true, me.settings.own(GOLD));
+            assertEquals("slots", me.settings.own(SHAPE));
+            assertEquals(false, me.settings.own(BREAKER));
+            me.packs.compare(false);
+            assertEquals(theirs, me.settings.toJson());
+        }
+        me.packs.undo();
+        assertEquals(mine, me.settings.toJson());
+    }
+
+    private PackPlan plan(String settings) {
+        return me.packs.plan(ok(code("{\"format\":1,\"settings\":{" + settings + "}}")));
+    }
+
+    @Test
+    void aCodeWithOldIdsIsUsed() {
+        var plan = plan("""
+                "fishing.tracker.trophy_alerts":false,"fishing.tracker.gold_alerts":true,"everyday.inventory_hud.compact":true,
+                "dungeons.breaker.slot":false,"items.sack_watch.alert":"title","not an id":1""");
+        assertEquals(List.of("1 setting this version does not know"), plan.leftOut());
+        me.packs.add(plan, ALL);
+        assertEquals(false, me.settings.own(CATCH));
+        assertEquals(true, me.settings.own(GOLD));
+        assertEquals("count", me.settings.own(SHAPE));
+        assertEquals(false, me.settings.own(BREAKER));
+        me.packs.undo();
+        assertEquals("{\"_version\":1}", me.settings.toJson());
+    }
+
+    @Test
+    void aMoveIsNoWayAroundTheGuard() {
+        me.settings.set(BREAKER_GUARD, true);
+        var plan = plan("\"dungeons.breaker.slot\":false");
+        assertEquals(List.of(), plan.values());
+        assertEquals(List.of("1 setting a pack may not change"), plan.leftOut());
+    }
+
+    @Test
+    void aCodeThatLeavesItOpenSwitchesNothingOn() {
+        me.settings.set(AIR, false);
+        var air = plan("\"everyday.extra_stats.air_alert\":true,\"everyday.extra_stats.air_alert_seconds\":7");
+        assertEquals(List.of(), air.values());
+        assertEquals(List.of("2 settings this version does not know"), air.leftOut());
+        // The names that stay visible are text, which no pack carries: without them it would hide more than at the maker's.
+        var names = plan("\"performance.preset\":\"custom\",\"performance.name_tag_distance\":40");
+        assertEquals(List.of("performance.preset"), names.values().stream().map(v -> v.setting().id().value()).toList());
+        assertEquals(List.of("1 setting this version does not know"), names.leftOut());
+        // Named, and off at the maker's while the old warning spoke.
+        var spoke = plan("\"fishing.air.enabled\":false,\"everyday.extra_stats.air_alert_seconds\":7");
+        assertEquals(List.of(), spoke.leftOut());
+        assertEquals(Set.of("fishing.air.enabled", "fishing.air.seconds"),
+                Set.copyOf(spoke.values().stream().map(v -> v.setting().id().value()).toList()));
+    }
+
+    // A backup that cannot be read --------------------------------------------------------------
+
+    @Test
+    void aDamagedBackupIsPutAsideAndTheOlderOneIsNext() throws Exception {
+        for (String damage : List.of("", "{", "[]", "{}")) {
+            me.settings.set(AT, 7L);
+            backup(1, "\"garden.pests.at\":2");
+            Path newest = Files.writeString(me.backups.resolve("before-2.json"), damage);
+            // Looking moves nothing, and the older one is not what is being tried.
+            assertTrue(me.packs.canUndo());
+            assertTrue(me.packs.trying().isEmpty());
+            assertTrue(Files.exists(newest));
+            assertEquals("The last backup is damaged and was put aside. Undo again for the pack before",
+                    assertThrows(IllegalStateException.class, me.packs::undo).getMessage());
+            assertEquals(7L, me.settings.own(AT), "nothing older is undone in the same press");
+            assertFalse(Files.exists(newest));
+            assertEquals(damage, Files.readString(me.backups.resolve("kept-before-2.json")));
+            assertTrue(me.packs.trying().isEmpty());
+            assertTrue(new PackHome(me.backups.getParent()).packs.trying().isEmpty());
+            me.packs.undo();
+            assertEquals(2L, me.settings.own(AT));
+            assertFalse(me.packs.canUndo());
+        }
+        Files.writeString(me.backups.resolve("before-3.json"), "{");
+        assertEquals("The last backup is damaged and was put aside", assertThrows(IllegalStateException.class, me.packs::undo).getMessage());
+        // Also when the clock went back since: the next one tried is newer than what was put aside.
+        Files.writeString(me.backups.resolve("kept-before-" + (System.currentTimeMillis() + 9_000_000) + ".json"), "{");
+        var plan = me.packs.plan(ok(code()));
+        me.packs.tryOut(plan, plan.open(), null);
+        assertTrue(me.packs.trying().isPresent());
+    }
+
+    @Test
+    void theCopyBesideADamagedBackupIsUsed() throws Exception {
+        me.settings.set(AT, 7L);
+        Path file = backup(5, "\"garden.pests.at\":2");
+        Files.move(file, me.backups.resolve("before-5.json.bak"));
+        Files.writeString(file, "{\"format\":1,\"sett");
+        assertTrue(me.packs.trying().isPresent());
+        me.packs.undo();
+        assertEquals(2L, me.settings.own(AT));
+        assertFalse(me.packs.canUndo());
+        assertEquals(List.of(), me.problems);
+    }
+
+    /** A file another program holds is fine a moment later. A folder in its place fails the same way everywhere. */
+    @Test
+    void aBackupThatCannotBeOpenedNowStays() throws Exception {
+        backup(1, "\"garden.pests.at\":2");
+        Path held = Files.createDirectory(me.backups.resolve("before-2.json"));
+        Files.writeString(held.resolve("x"), "x");
+        assertTrue(me.packs.trying().isEmpty());
+        assertEquals("The last backup cannot be opened now. Try again", assertThrows(IllegalStateException.class, me.packs::undo).getMessage());
+        assertTrue(Files.exists(held));
+        Files.delete(held.resolve("x"));
+        Files.delete(held);
+        Files.writeString(held, "{\"format\":1,\"settings\":{\"garden.pests.at\":3},\"trying\":true}");
+        assertTrue(me.packs.trying().isPresent(), "looked at again");
+        me.packs.undo();
+        assertEquals(3L, me.settings.own(AT));
+    }
+
+    @Test
+    void goingBackWithADamagedBackupLeavesThePackOn() throws Exception {
+        full();
+        var plan = me.packs.plan(ok(code()));
+        me.packs.tryOut(plan, plan.open(), null);
+        String theirs = state();
+        me.packs.compare(true);
+        try (var files = Files.list(me.backups)) {
+            Files.writeString(files.findFirst().orElseThrow(), "{");
+        }
+        assertThrows(IllegalStateException.class, me.packs::undo);
+        assertFalse(me.packs.comparing());
+        assertEquals(theirs, state());
+    }
 }

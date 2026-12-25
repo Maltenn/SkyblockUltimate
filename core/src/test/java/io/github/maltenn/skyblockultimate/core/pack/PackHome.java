@@ -36,6 +36,29 @@ public final class PackHome {
     public static final Setting<Boolean> ONLINE = Setting.toggle("online.account.enabled", false);
     public static final Setting<Boolean> STREAMER = Setting.toggle("everyday.streamer_mode.enabled", false);
 
+    // The settings that older ids moved to (SettingMoves), with the defaults of the real ones.
+    public static final Setting<Boolean> AIR = Setting.toggle("fishing.air.enabled", true);
+    public static final Setting<Long> AIR_SECONDS = Setting.wholeNumber("fishing.air.seconds", 4, 1, 15);
+    public static final Setting<Boolean> AIR_SOUND = Setting.toggle("fishing.air.sound", true);
+    public static final Setting<Boolean> TRACKER = Setting.toggle("fishing.tracker.enabled", true);
+    public static final Setting<Boolean> CATCH = Setting.toggle("fishing.trophy_collection.catch_alert", true);
+    public static final Setting<Boolean> GOLD = Setting.toggle("fishing.trophy_collection.gold_alert", false);
+    public static final Setting<Boolean> BREAKER = Setting.toggle("dungeons.breaker_slots.enabled", true);
+    /** Made up: the real one has none. What an old id leads to can be guarded like anything else. */
+    public static final Setting<Boolean> BREAKER_GUARD = Setting.toggle("dungeons.breaker_slots.guard", false);
+    public static final Setting<String> SACK = Setting.choice("items.sack_watch.alert", "toast", "toast", "line", "chat", "off");
+    public static final Setting<String> SHAPE = Setting.choice("everyday.inventory_hud.look", "slots", "slots", "card", "count");
+    public static final Setting<String> PRESET = Setting.choice("performance.preset", "off", "off", "light", "strong", "custom");
+    public static final Setting<Boolean> FAR = Setting.toggle("performance.distance.enabled", false);
+    public static final Setting<String> FAR_WHERE = Setting.choice("performance.distance.where", "busy", "busy", "everywhere");
+    public static final Setting<Long> FAR_PLAYERS = Setting.wholeNumber("performance.distance.players", 32, 0, 256);
+    public static final Setting<Long> FAR_MOBS = Setting.wholeNumber("performance.distance.mobs", 40, 0, 128);
+    public static final Setting<Long> FAR_STANDS = Setting.wholeNumber("performance.distance.stands", 32, 0, 256);
+    public static final Setting<Long> FAR_FRAMES = Setting.wholeNumber("performance.distance.frames", 24, 0, 256);
+    public static final Setting<Long> FAR_ITEMS = Setting.wholeNumber("performance.distance.items", 16, 0, 256);
+    public static final Setting<Long> FAR_NAMES = Setting.wholeNumber("performance.distance.name_tags", 0, 0, 256);
+    public static final Setting<String> FAR_KEEP = Setting.text("performance.distance.keep_names", "");
+
     public final SettingsStore settings;
     public final HudLayout hud = new HudLayout();
     public final CustomContent custom;
@@ -82,7 +105,13 @@ public final class PackHome {
         waypoints = new WaypointStore(thread, folder.resolve("waypoints.json"), Runnable::run, problems::add);
         backups = folder.resolve("backups");
         var catalog = new SettingsCatalog(List.of(module("garden", feature("garden.pests", true, TITLE, AT, COLOR, NAMES, FORGET, GUARD)),
-                module("online", feature("online.account", false)), module("everyday", feature("everyday.streamer_mode", false))),
+                module("online", feature("online.account", false)), module("everyday", feature("everyday.streamer_mode", false)),
+                new ModuleDescriptor(Id.of("moved"), Set.of(), List.of(feature("fishing.air", true, AIR_SECONDS, AIR_SOUND),
+                        feature("fishing.tracker", true), feature("fishing.trophy_collection", true, CATCH, GOLD),
+                        feature("dungeons.breaker_slots", true, BREAKER_GUARD), feature("items.sack_watch", true, SACK),
+                        feature("everyday.inventory_hud", false, SHAPE), feature("performance.limits", true, PRESET),
+                        feature("performance.distance", false, FAR_WHERE, FAR_PLAYERS, FAR_MOBS, FAR_STANDS, FAR_FRAMES, FAR_ITEMS,
+                                FAR_NAMES, FAR_KEEP)))),
                 (key, fallback) -> fallback);
         packs = new Packs(settings, () -> catalog, hud, custom, waypoints, new Packs.Look() {
             @Override
