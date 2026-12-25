@@ -69,9 +69,9 @@ final class WandPreviewView {
         return new Box(new Vec3(x, y, z), new Vec3(toX, toY, toZ));
     }
 
-    /** In the first free cell. One that is drawn solid hides its middle, so there it goes before the aimed face. */
+    /** Over the middle of the first free cell, where the crosshair is not. One that is drawn solid hides its middle, so there it goes before the aimed face. */
     private static Vec3 label(FacePlane plane, boolean before) {
-        Vec3 at = plane.cells().getFirst().add(.5, .5, .5);
+        Vec3 at = plane.cells().getFirst().add(.5, plane.side().equals("down") ? .5 : .95, .5);
         if (!before) return at;
         return switch (plane.side()) {
             case "west" -> at.add(-.8, 0, 0);

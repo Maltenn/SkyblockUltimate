@@ -13,7 +13,7 @@ class WandPreviewViewTest {
             List.of(CELL, CELL.add(1, 0, 0)), false);
 
     private static Shape.Label label(String text) {
-        return new Shape.Label(CELL.add(.5, .5, .5), text, 0xFFFFFFFF, false, false);
+        return new Shape.Label(CELL.add(.5, .95, .5), text, 0xFFFFFFFF, false, false);
     }
 
     @Test
@@ -100,7 +100,7 @@ class WandPreviewViewTest {
         assertEquals(0x739DFF, ghost.argb() & 0xFFFFFF);
         var label = (Shape.Label) WandPreviewView.draw(known, false, true, 50L, true, 50).getLast();
         double off = label.position().distanceTo(TWO.cells().getFirst().add(.5, .5, .5));
-        assertEquals(.8, off, 1e-9, "in front of the ghost, not inside it");
+        assertEquals(1.25, off, 1e-9, "in front of the ghost, not inside it");
         assertInstanceOf(Shape.Outline.class, WandPreviewView.draw(known, false, true, 0L, false, 50).getFirst());
         assertInstanceOf(Shape.Outline.class, WandPreviewView.draw(known, true, true, 50L, false, 50).getFirst());
     }

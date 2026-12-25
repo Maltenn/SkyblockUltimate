@@ -25,6 +25,7 @@ import io.github.maltenn.skyblockultimate.core.ui.widget.Marks;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Role;
 import io.github.maltenn.skyblockultimate.core.ui.widget.TextEditState;
 import io.github.maltenn.skyblockultimate.core.ui.widget.TextField;
+import io.github.maltenn.skyblockultimate.core.ui.widget.CloseButton;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiContext;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiSound;
 import java.util.List;
@@ -36,7 +37,7 @@ import java.util.Optional;
  * and only pages in view are drawn. A press on a page, or Enter, hands its slot to the {@link Source},
  * which decides what that does.
  */
-public final class ItemPagesPage extends Component {
+public final class ItemPagesPage extends Component implements CloseButton.Host {
     /** Who the pages come from. */
     public interface Source {
         /** A press on a page or on the button. */
@@ -65,6 +66,7 @@ public final class ItemPagesPage extends Component {
 
     private final Source source;
     private final TextField field;
+    private final CloseButton close = adopt(new CloseButton());
     private ItemPages shown;
     private Button other;
     private Rect sheet = Rect.EMPTY;
@@ -105,7 +107,7 @@ public final class ItemPagesPage extends Component {
 
     public ItemPagesPage(Source source, ItemPages pages, String words) {
         this.source = source;
-        field = adopt(new TextField("Type to search", new TextEditState(), this::typed)).searchGlass();
+        field = adopt(new TextField("Search", new TextEditState(), this::typed)).searchGlass();
         field.state().setText(words);
         take(pages);
     }
@@ -139,6 +141,11 @@ public final class ItemPagesPage extends Component {
 
     public TextField field() {
         return field;
+    }
+
+    @Override
+    public CloseButton closeButton() {
+        return close;
     }
 
     public ItemPages pages() {
@@ -177,7 +184,7 @@ public final class ItemPagesPage extends Component {
         float h = Math.min(room, HEAD + content + PAD);
         sheet = new Rect(Math.round(b.x() + (b.width() - w) / 2), Math.round(b.y() + (b.height() - full) / 2), w, Math.round(h));
         view = Rect.between(sheet.x() + PAD, sheet.y() + HEAD, sheet.right() - PAD - GUTTER, sheet.bottom() - PAD);
-        float right = sheet.right() - PAD;
+        float right = close.place(sheet, sheet.y() + HEAD / 2, ctx) - 4;
         if (other != null) {
             float bw = Math.round(other.measure(ctx, Constraints.UNBOUNDED).width());
             other.setBounds(new Rect(right - bw, sheet.y() + 5, bw, 15), ctx);
@@ -423,7 +430,7 @@ public final class ItemPagesPage extends Component {
         source.press(row.map(Row::slot).orElse(at.slot()));
     }
 
-    /** Tab goes from the button to the search box to one page after another; arrows go over the slots. */
+    /** Tab goes from the cross and the button to the search box to one page after another; arrows go over the slots. */
     @Override
     public boolean onKey(KeyEvent event) {
         if (uiRoot() != null) uiRoot().layout(); // another key may have changed the pages in this same frame
@@ -433,11 +440,14 @@ public final class ItemPagesPage extends Component {
         } else if (event.key() == Key.PAGE_UP || event.key() == Key.PAGE_DOWN) {
             keys = false;
             scrollTo(scroll + (event.key() == Key.PAGE_UP ? -1 : 1) * view.height() * 0.9f);
+        } else if (close.isFocused()) {
+            if (event.key() != Key.TAB && event.key() != Key.DOWN) return false;
+            if (!event.shift()) (other != null ? other : field).requestFocus();
         } else if (other != null && other.isFocused()) {
             if (event.key() != Key.TAB && event.key() != Key.DOWN) return false;
-            field.requestFocus();
+            (event.key() == Key.TAB && event.shift() ? close : field).requestFocus();
         } else if (box && event.key() == Key.TAB && event.shift()) {
-            if (other != null) other.requestFocus();
+            (other != null ? other : close).requestFocus();
         } else if (box) {
             if (event.key() != Key.TAB && event.key() != Key.DOWN && event.key() != Key.ENTER) return false;
             enter();
@@ -563,6 +573,7 @@ public final class ItemPagesPage extends Component {
         float room = field.bounds().x() - 6 - x;
         text(out, whole(shown.summary(), room), x, sheet.y() + 8, room, TextStyle.CAPTION, ThemeTokens.TEXT_SECONDARY);
         field.paint(out, ctx);
+        close.paint(out, ctx);
         if (other != null) other.paint(out, ctx);
         if (places.length == 0) {
             float w = ctx.measurer().width(shown.empty(), TextStyle.BODY);
@@ -742,12 +753,13 @@ public final class ItemPagesPage extends Component {
 
     @Override
     public List<Component> children() {
-        return other == null ? List.of(field) : List.of(other, field);
+        return other == null ? List.of(close, field) : List.of(close, other, field);
     }
 
     /** What is pointed at, or all of it: for the narrator. */
     @Override
     public String label() {
+        if (close.isFocused()) return close.label() + ", button";
         if (other != null && other.isFocused()) return other.label() + ", button";
         if (active == null || active.page >= shown.pages().size()) {
             return shown.summary() + ". Type to search, Tab for the pages";

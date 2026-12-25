@@ -563,7 +563,7 @@ A local line announces a new sighting at most once per kind every ten seconds. A
 becomes new again after 30 seconds out of the read.
 
 Under `foraging.critters.`, switch `birries`, `hideonleaf` and `hideonsun` independently.
-`range` starts at 32 blocks (8–48). `labels` start on, `alert` and `sound` off. For custom
+`range` starts at 32 blocks (8–48). A label over a critter with a name tag gives only the distance. `labels` start on, `alert` and `sound` off. For custom
 colours set `color` to pairs such as `birries=7AA2F7,hideonleaf=9ECE6A`.
 
 ### Local species

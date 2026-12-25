@@ -176,7 +176,7 @@ class KuudraDangerTest {
         assertEquals(1L, values.get(REPEATS).orElseThrow());
         assertEquals(5.0, values.get(DROPSHIP_DISTANCE).orElseThrow());
         assertEquals(List.of(new Shape.Outline(Box.around(new Vec3(3, 72, 4), 2, 3).grow(.1),
-                0xFFFF9E64, false, false), new Shape.Label(new Vec3(3, 75.5, 4), "Dropship 5 m",
+                0xFFFF9E64, false, false), new Shape.Label(new Vec3(3, 75.5, 4), "Dropship · 5 m",
                 0xFFFF9E64, false, false)), shapes());
         scan();
         now = 2999;

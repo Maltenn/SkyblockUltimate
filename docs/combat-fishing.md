@@ -7158,7 +7158,7 @@ All settings use the prefix `world.waypoint_style.`. Distances are in blocks fro
 | `box` | keep | keep, outline, filled or off. |
 | `labels` | keep | keep or off. |
 | `distance_text` | keep | keep, on or off for the distance suffix. |
-| `label_size` | 1 | 0.5–2 times the usual scale. |
+| `label_size` | 1 | 0.5–2 times the usual scale. Letters always cover whole screen pixels, so they grow in steps. |
 | `label_far` | 64 | 8–256. Growth stops here, so labels appear smaller beyond it. |
 | `label_hide_near` | 0 | 0–16. Hide closer labels. |
 | `through_walls` | keep | keep, always or never for boxes, labels and lines. |

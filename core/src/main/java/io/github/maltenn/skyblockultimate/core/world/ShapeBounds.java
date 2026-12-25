@@ -56,7 +56,9 @@ public final class ShapeBounds {
                 add(b.base().x(), MarkerMath.beamTop(look, b.base().y()), b.base().z());
             }
             case Shape.Label t -> {
-                double scale = TEXT * MarkerMath.labelScale(look, distance(t.position()));
+                // Three times, however far: letters are rounded up to whole pixels and never vanish.
+                double d = distance(t.position());
+                double scale = 3 * TEXT * Math.max(d / 8, MarkerMath.labelScale(look, d));
                 add(t.position(), (t.text().length() + DISTANCE_LETTERS) * LETTER * scale / 2 + scale);
             }
             case Shape.Bar b -> {

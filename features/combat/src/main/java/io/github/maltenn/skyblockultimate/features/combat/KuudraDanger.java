@@ -311,7 +311,7 @@ public final class KuudraDanger implements Feature {
             next.add(new Shape.Outline(box.grow(.1), color, false, false));
             Vec3 center = box.center();
             Vec3 top = new Vec3(center.x(), box.max().y() + .5, center.z());
-            next.add(new Shape.Label(top, "Dropship " + Math.round(ship.distance()) + " m", color, false, false));
+            next.add(new Shape.Label(top, "Dropship · " + Math.round(ship.distance()) + " m", color, false, false));
         }
         replace(next);
     }

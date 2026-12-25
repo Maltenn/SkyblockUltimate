@@ -428,7 +428,7 @@ public final class Vanquisher implements Feature {
             if (tracked == null || mob.box().isEmpty()) continue;
             boolean own = tracked.owner() == Owner.YOURS;
             String label = settings.get(LABELS)
-                    ? ((own ? "Your Vanquisher " : "Vanquisher ") + hp(tracked)).stripTrailing() : "";
+                    ? (own ? "Your Vanquisher" : "Vanquisher") + (hp(tracked).isBlank() ? "" : " · " + hp(tracked).strip()) : "";
             Vec3 p = mob.position();
             marks.add(new Mark(mob.id(), (long) Math.floor(p.x()), (long) Math.floor(p.y()), (long) Math.floor(p.z()),
                     own ? color(settings.get(COLOR)) : 0xFFBB9AF7, settings.get(OUTLINE), label));
