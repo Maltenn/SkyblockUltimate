@@ -106,11 +106,7 @@ final class FactionQuestCard {
     }
 
     static Element preview() {
-        return Ui.card(Element.column(Ui.ROW_GAP, List.of(Ui.value("Mage · Honored", Tone.ACCENT),
-                        Ui.row("Reputation", "9,620"), Ui.meter(.8f), Ui.row("To Hero", "2,380"))),
-                List.of(Element.column(Ui.ROW_GAP, List.of(
-                        Element.row(4, Ui.chip("Rescue", Tone.NEUTRAL), Ui.line("Rescue mission"),
-                                Ui.chip("Ready", Tone.SUCCESS)),
-                        Ui.hint("Claim at the Town Board")))));
+        return Ui.card("Mage · Honored", Ui.row("Reputation", "9,620"), Ui.row("To Hero", "2,380"),
+                Ui.row("Rescue", "Ready", Tone.SUCCESS), Ui.row("Fetch", "12/20"));
     }
 }

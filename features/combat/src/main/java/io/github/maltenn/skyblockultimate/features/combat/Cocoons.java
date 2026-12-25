@@ -223,7 +223,7 @@ public final class Cocoons implements Feature {
             Tone tone = left < 1 ? Tone.DANGER : left <= estimate / 2 ? Tone.WARNING : Tone.SUCCESS;
             if (settings.get(LABELS)) {
                 int color = tone == Tone.DANGER ? BURST : tone == Tone.WARNING ? SOON : EARLY;
-                labels.add(new Shape.Label(c.position().add(0, 1.5, 0), c.name() + " " + time, color, false, false));
+                labels.add(new Shape.Label(c.position().add(0, 1.5, 0), c.name() + " " + (left <= 0 ? "hatching" : time), color, false, false));
             }
             if (i < 4 && settings.get(HUD)) {
                 rows.add(Ui.row(c.name(), left <= 0 ? time : time + " left", tone));

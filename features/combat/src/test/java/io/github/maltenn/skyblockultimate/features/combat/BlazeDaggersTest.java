@@ -123,7 +123,7 @@ class BlazeDaggersTest {
         mobs("Other", "ASHEN ♨8", null);
         cleared();
         mobs("Other", "ASHEN ♨8", "Shield CRYSTAL");
-        assertTrue(SlayerTracker.content(values).toString().contains("CRYSTAL"));
+        assertTrue(SlayerTracker.content(values).toString().contains("Crystal"));
         assertTrue(values.get(BlazeDaggers.HITS_LEFT).isEmpty());
         assertEquals(List.of(), harness.alerts());
         assertEquals("hit", changes.getFirst().get("action"));

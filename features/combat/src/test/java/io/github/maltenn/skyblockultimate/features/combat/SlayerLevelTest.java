@@ -99,7 +99,7 @@ class SlayerLevelTest {
         now = now.plusSeconds(60);
         chat("NICE! SLAYER BOSS SLAIN!");
         assertEquals(14820L, values.get(SlayerLevel.ETA).orElseThrow());
-        assertEquals(Ui.row("Level 8 in", "~4h 7m"), rows().getLast());
+        assertEquals(Ui.row("Level 8 in", "~247 bosses · ~4h 7m"), rows().getLast());
         assertTrue(SlayerTracker.content(values).toString().contains("247 bosses"));
     }
 
@@ -180,7 +180,8 @@ class SlayerLevelTest {
         zombie("1,000");
         assertEquals(List.of(Map.of("type", "zombie", "level", 7L, "bosses", 3L, "tier", 4L)), near);
         assertEquals(List.of("3 bosses to Zombie LVL 8"), lines);
-        assertEquals(Ui.row("To slayer level 8", "1,000 XP · ~2 bosses", Tone.WARNING), rows().getFirst());
+        assertEquals(Ui.row("To slayer level 8", "1,000 XP", Tone.WARNING), rows().getFirst());
+        assertEquals(Ui.row("Level 8 in", "~2 bosses", Tone.WARNING), rows().getLast());
         settings.set(SlayerLevel.HUD, false);
         assertTrue(rows().isEmpty());
         assertEquals(1000L, values.get(SlayerLevel.LEFT).orElseThrow());
@@ -312,7 +313,7 @@ class SlayerLevelTest {
         var shown = panel();
         assertTrue(shown.containsKey("Tier IV"), shown.toString());
         assertFalse(shown.containsKey("Tier V"));
-        assertEquals(Themes.MODERN.color(Tone.ACCENT.text()), shown.get("198 · 9.9M"));
+        assertEquals(Themes.MODERN.color(Tone.ACCENT.text()), shown.get("×198 · 9.9M"));
         assertEquals(List.of(new TooltipLine("LVL 8 in 198 bosses", TooltipLine.GREEN)),
                 harness.services().tooltips().iconLines(List.of(REWARD), false));
         settings.set(SlayerLevel.PANEL, false);
@@ -347,6 +348,6 @@ class SlayerLevelTest {
         assertEquals(1000L, values.get(SlayerLevel.LEFT).orElseThrow());
         var shown = panel();
         assertTrue(shown.containsKey("Motes"));
-        assertEquals(Themes.MODERN.color(Tone.ACCENT.text()), shown.get("9 · 31.5k"));
+        assertEquals(Themes.MODERN.color(Tone.ACCENT.text()), shown.get("×9 · 31.5k"));
     }
 }

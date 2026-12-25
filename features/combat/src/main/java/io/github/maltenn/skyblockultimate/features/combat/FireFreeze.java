@@ -140,7 +140,7 @@ public final class FireFreeze implements Feature {
                 .name("hud.combat.fire_freeze").placement(Placement.below(Id.of("combat.ragnarock"), 4))
                 .show(Show.WHEN_ACTIVE).activity(CARD).happening(v -> v.get(CARD).isPresent())
                 .content(FireFreeze::content)
-                .preview(CARD, new Card("Frozen", Tone.SUCCESS, .74f, 0, 0, 3, 74, "2s", -1)).build()));
+                .preview(CARD, new Card("7.4s left", Tone.SUCCESS, .74f, 0, 0, 3, 74, "2s", -1)).build()));
         readCooldown();
         configure();
     }

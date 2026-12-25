@@ -118,7 +118,7 @@ class CocoonsTest {
         label("Enderman 6.4s");
         now = now.plusSeconds(7);
         game.ticks(20);
-        label("Hatching");
+        label("Enderman hatching");
         game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "rift", null));
         chat(CAUGHT);
         read(TAG, BODY, HEAD);
