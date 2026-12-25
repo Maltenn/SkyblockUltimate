@@ -20,6 +20,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Properties;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -361,9 +362,9 @@ final class TooltipGameTest {
     private static Object bazaarTable(Map<String, double[]> prices) {
         try {
             var type = Class.forName("io.github.maltenn.skyblockultimate.core.price.PriceTables$BazaarTable");
-            var make = type.getDeclaredConstructor(Map.class, Map.class);
+            var make = type.getDeclaredConstructor(Map.class, Map.class, Optional.class);
             make.setAccessible(true);
-            return make.newInstance(Map.copyOf(prices), Map.of());
+            return make.newInstance(Map.copyOf(prices), Map.of(), Optional.empty());
         } catch (ReflectiveOperationException e) {
             throw new AssertionError("The Bazaar table changed shape", e);
         }

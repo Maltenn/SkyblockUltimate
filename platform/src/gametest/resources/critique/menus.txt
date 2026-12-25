@@ -1754,8 +1754,11 @@ own 9 hay_block x64 #ENCHANTED_HAY_BLOCK *: §9Enchanted Hay Bale
 22 paper: §eC
 == rift-motes | Motes Grubber | island=rift hover=9 own
 own 9 paper x32 #AGARICUS_CAP: §fAgaricus Cap
+| §7Sell price: §d9,600 Motes
 own 10 paper x64 #WILTED_BERBERIS: §fWilted Berberis
+| §7Sell price: §d51,200 Motes
 own 11 paper x12 #LIVING_METAL_HEART: §9Living Metal Heart
+| §7Sell price: §d120,000 Motes
 49 hopper: §aSell Item
 
 == own-items | Chest | rows=3 hover=12 own
