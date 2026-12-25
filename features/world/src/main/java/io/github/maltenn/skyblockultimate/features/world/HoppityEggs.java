@@ -127,9 +127,14 @@ public final class HoppityEggs implements Feature {
         });
         context.own(this::reset);
         load();
+        // The id comes seconds after a warp: an Egglocator used or an egg shared before it still counts.
+        ProfileSwitch.on(context, this::reset);
         context.on(ProfileChanged.class, ignored -> load());
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> load()));
-        context.own(values.observe(SkyblockValues.ISLAND, ignored -> load()));
+        context.own(values.observe(SkyblockValues.ISLAND, ignored -> {
+            reset();
+            load();
+        }));
         context.own(values.observe(SLOTS, ignored -> refresh()));
         context.own(settings.onChange(LEARNED, text -> {
             if (invalidImport || !text.equals(spots.export())) readSpots();
@@ -156,7 +161,6 @@ public final class HoppityEggs implements Feature {
     }
 
     private void load() {
-        reset();
         activated = time.millis();
         book = EggBook.decode(tracker.label("meals").orElse(""));
         readSpots();
