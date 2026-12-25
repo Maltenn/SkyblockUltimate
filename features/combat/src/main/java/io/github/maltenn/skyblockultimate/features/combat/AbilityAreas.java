@@ -66,6 +66,7 @@ public final class AbilityAreas implements Feature {
     public static final Setting<Boolean> POOL = Setting.toggle(PREFIX + "pool", true);
     public static final Setting<Long> POOL_RANGE = Setting.wholeNumber(PREFIX + "pool_range", 24, 8, 48);
     public static final Setting<Long> POOL_LOW = Setting.wholeNumber(PREFIX + "pool_low", 60, 0, 100);
+    public static final Setting<Boolean> POOL_LINE = Setting.toggle(PREFIX + "pool_line", false).more();
     public static final Setting<Boolean> POOL_ANY_PET = Setting.toggle(PREFIX + "pool_any_pet", false).more();
     public static final Setting<String> POOL_COLOR = Setting.text(PREFIX + "pool_color", "FF55FFFF");
     public static final Setting<String> POOL_LOW_COLOR = Setting.text(PREFIX + "pool_low_color", "FF55FF7F");
@@ -153,7 +154,7 @@ public final class AbilityAreas implements Feature {
             if (task != null || aiming()) update(clock.millis(), false);
         }));
         for (var setting : List.of(VEIL, VEIL_STYLE, GYRO_STYLE, VEIL_RADIUS, VEIL_SECONDS, CONFIRM_MS, GYRO, GYRO_RADIUS,
-                POOL, POOL_RANGE, POOL_LOW, POOL_ANY_PET, POOL_COLOR, POOL_LOW_COLOR,
+                POOL, POOL_RANGE, POOL_LOW, POOL_LINE, POOL_ANY_PET, POOL_COLOR, POOL_LOW_COLOR,
                 GYRO_REACH, HEIGHT, COUNT, CARD, HIDE_FLAMES, VEIL_COLOR, VEIL_ENDING_COLOR, GYRO_COLOR)) {
             context.own(settings.onChange(setting, v -> configure()));
         }

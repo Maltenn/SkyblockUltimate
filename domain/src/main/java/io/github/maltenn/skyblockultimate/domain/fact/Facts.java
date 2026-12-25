@@ -188,6 +188,7 @@ public final class Facts {
         /** Palette and indices for one complete read, encoded by AreaFact. */
         public static final String BLOCK_AREA = "block_area";
         public static final String WORN_BLOCK = "worn_block";
+        /** Held block at its holder's feet. Health carries the holder's yaw in degrees, null in older recordings. */
         public static final String CARRIED_BLOCK = "carried_block";
         public static final String HEAD = "head";
         /** Unnamed stand holding a player head in its main hand. As for HEAD, name is a catalogue

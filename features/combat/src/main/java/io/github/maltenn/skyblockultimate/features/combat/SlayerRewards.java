@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.combat;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.command.HelpOffers;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
@@ -48,7 +49,7 @@ import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-/** Local guidance only. Calling Maddox is always the player's decision. */
+/** Guidance and one offer. Maddox is only called when the player presses the key or the button. */
 @RegisterFeature(id = "combat.slayer_rewards")
 public final class SlayerRewards implements Feature {
     private static final String PREFIX = "combat.slayer_rewards.";
@@ -92,6 +93,8 @@ public final class SlayerRewards implements Feature {
     private Tracker tracker;
     private Alerts alerts;
     private Triggers triggers;
+    private HelpOffers.Handle help;
+    private boolean callLater;
     private InventoryQuery inventory;
     private InstantSource clock;
     private ValuePublisher<Long> pending, seconds, cooldown;
@@ -115,6 +118,7 @@ public final class SlayerRewards implements Feature {
         tracker = context.service(Trackers.class).tracker(Id.of("slayer_rewards"));
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
+        help = context.own(context.service(HelpOffers.class).open(owner));
         inventory = context.service(InventoryQuery.class);
         clock = context.service(InstantSource.class);
         overlays = context.service(SlotOverlays.class);
@@ -145,6 +149,7 @@ public final class SlayerRewards implements Feature {
         }));
         context.own(values.observe(SkyblockValues.ISLAND, island -> {
             deadZone = false;
+            noCall();
             island.ifPresent(this::arrival);
         }));
         if (values.get(SkyblockValues.PROFILE_ID).isPresent()) attachProfile();
@@ -170,7 +175,10 @@ public final class SlayerRewards implements Feature {
         context.own(values.observe(SlayerTracker.PROGRESS, progress -> checkSidebar()));
         context.own(chat.on(owner, RewardPatterns.PHONE, m -> called()));
         context.own(chat.on(owner, RewardPatterns.NO_ANSWER, m -> called()));
-        context.own(chat.on(owner, RewardPatterns.NO_RECEPTION, m -> deadZone = true));
+        context.own(chat.on(owner, RewardPatterns.NO_RECEPTION, m -> {
+            deadZone = true;
+            noCall();
+        }));
         context.scheduler().every(20, this::tick);
     }
 
@@ -181,6 +189,7 @@ public final class SlayerRewards implements Feature {
         exact.clear();
         reminded = EnumSet.noneOf(SlayerLevels.class);
         seconds.clear();
+        noCall();
         publishBook();
     }
 
@@ -331,18 +340,34 @@ public final class SlayerRewards implements Feature {
     private void started() {
         gap.started(clock.instant());
         seconds.clear();
+        noCall();
     }
 
     private void checkSidebar() {
         if (!gap.open() || values.get(SlayerTracker.BOSS).isEmpty()) return;
         gap.sidebar(values.get(SlayerTracker.PROGRESS).orElse(""), clock.instant());
-        if (!gap.open()) seconds.clear();
+        if (!gap.open()) {
+            seconds.clear();
+            noCall();
+        }
     }
 
     private void called() {
         var now = clock.instant();
         phone.called(now);
         publishPhone(phone.secondsLeft(now).orElseThrow());
+        noCall();
+    }
+
+    private void noCall() {
+        callLater = false;
+        help.clear();
+    }
+
+    /** Only when a call can go through: the phone of the last call may still ring. */
+    private void offerCall() {
+        callLater = remaining > 0;
+        if (!callLater) help.set(new HelpOffers.Call(HelpOffers.Contact.MADDOX), "No slayer quest", 120_000);
     }
 
     private void publishPhone(long left) {
@@ -355,6 +380,7 @@ public final class SlayerRewards implements Feature {
         if (!gap.open() && remaining <= 0) return;
         var now = clock.instant();
         if (remaining > 0) publishPhone(phone.secondsLeft(now).orElseThrow());
+        if (callLater && remaining <= 0) offerCall();
         if (gap.open()) {
             long elapsed = gap.secondsWithoutQuest(now).orElseThrow();
             if (values.get(GAP).orElse(-1L) != elapsed) seconds.set(elapsed);
@@ -377,7 +403,9 @@ public final class SlayerRewards implements Feature {
         if (island.equals("rift")) action = "Rift Maddox";
         else if (!deadZone && inventory.contains(item -> item.id().equals("AATROX_BATPHONE")
                 || item.id().startsWith("ABIPHONE"))) {
-            action = "call Maddox" + (remaining > 0 ? " in " + remaining + "s" : "") + " (/sbu key)";
+            offerCall();
+            action = help.key().map(key -> key + " calls Maddox")
+                    .orElse("call Maddox" + (remaining > 0 ? " in " + remaining + "s" : ""));
         }
         alerts.line("No slayer quest · " + action + (rewards ? " · claim " + line.word + " LVL" : ""), 4);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);

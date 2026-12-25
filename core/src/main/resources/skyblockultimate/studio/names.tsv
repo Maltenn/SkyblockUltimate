@@ -499,6 +499,8 @@ dragon.best_weight	Best loot weight
 dragon.eyes_by	Who placed the eyes
 dragon.fight_damage	Your damage in this fight
 dragon.fight_eye_cost	Price of your eyes in this fight
+dragon.fight_place	Your place in this fight
+dragon.fight_weight	Your loot weight in this fight
 dragon.fight_weight_min	Loot weight you have for sure
 dragon.kind	Dragon kind
 dragon.last_damage	Damage in the last fight
@@ -3567,6 +3569,7 @@ zealots.since_eye	Zealots since the last eye
 !gifts.reward	A gift gives a reward
 !gifts.unique	You give a gift to a new player
 !gifts.used	You give a gift
+!help.sent	The Help key does something for you
 !inventory.cleared	Your inventory has room again
 !inventory.low	Your inventory is almost full
 !item_protection.sale_blocked	The sale of a protected item is stopped

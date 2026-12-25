@@ -32,6 +32,8 @@ public final class DragonProfit implements Feature {
 
     public static final ValueKey<Double> FIGHT_DAMAGE = ValueKey.of("dragon.fight_damage", Double.class);
     public static final ValueKey<Long> FIGHT_WEIGHT_MIN = ValueKey.of("dragon.fight_weight_min", Long.class);
+    public static final ValueKey<Long> FIGHT_PLACE = ValueKey.of("dragon.fight_place", Long.class);
+    public static final ValueKey<Long> FIGHT_WEIGHT = ValueKey.of("dragon.fight_weight", Long.class);
     public static final ValueKey<Long> FIGHT_EYE_COST = ValueKey.of("dragon.fight_eye_cost", Long.class);
     public static final ValueKey<Long> LAST_PLACE = ValueKey.of("dragon.last_place", Long.class);
     public static final ValueKey<Long> LAST_WEIGHT = ValueKey.of("dragon.last_weight", Long.class);
@@ -71,6 +73,7 @@ public final class DragonProfit implements Feature {
     private DragonFight fight;
     private DragonFight recent;
     private Instant hide;
+    private List<Double> damages = List.of();
     private ValuePublisher<DragonCards.Card> card;
     private ValuePublisher<Boolean> showing;
     private ValuePublisher<Double> damage;
@@ -93,7 +96,7 @@ public final class DragonProfit implements Feature {
         damage = context.own(values.publish(FIGHT_DAMAGE));
         lastDamage = context.own(values.publish(LAST_DAMAGE));
         lastKind = context.own(values.publish(LAST_KIND));
-        for (var key : List.of(FIGHT_WEIGHT_MIN, FIGHT_EYE_COST, LAST_PLACE, LAST_WEIGHT, LAST_LOOT,
+        for (var key : List.of(FIGHT_WEIGHT_MIN, FIGHT_PLACE, FIGHT_WEIGHT, FIGHT_EYE_COST, LAST_PLACE, LAST_WEIGHT, LAST_LOOT,
                 LAST_EYE_COST, LAST_PROFIT, PROFIT_SESSION, PROFIT_TOTAL, PROFIT_PER_FIGHT, PROFIT_PER_HOUR,
                 PROFIT_FIGHTS, PROFIT_EYES, BEST_WEIGHT, BEST_PLACE))
             numbers.put(key, context.own(values.publish(key)));
@@ -175,6 +178,7 @@ public final class DragonProfit implements Feature {
     }
 
     private void tab(TabWidget widget) {
+        if (fight != null && fight.down == null && widget.name().equals("Dragon") && inEnd()) ranks(widget.lines());
         if (fight != null || !inEnd()) return;
         var pattern = switch (widget.name()) {
             case "Dragon" -> AreaBosses.DRAGON_TAB;
@@ -192,11 +196,29 @@ public final class DragonProfit implements Feature {
         else spawn(DragonKind.of(match.group("kind")), true);
     }
 
+    private void ranks(List<String> lines) {
+        var listed = new ArrayList<Double>();
+        for (String line : lines) {
+            var match = LineMatcher.once(EndFightPatterns.TAB_DAMAGE, line);
+            if (match == null) continue;
+            double unit = switch (match.group("unit").toLowerCase(Locale.ROOT)) {
+                case "k" -> 1e3;
+                case "m" -> 1e6;
+                case "b" -> 1e9;
+                default -> 1;
+            };
+            listed.add(parse(match.group("damage")) * unit);
+        }
+        if (!listed.isEmpty()) damages = listed;
+        if (fight.ranks(damages)) refresh();
+    }
+
     private void spawn(DragonKind kind, boolean late) {
         var now = clock.instant();
         altar.spawned(kind, now, late).ifPresent(round -> {
             finish(false);
             recent = null;
+            damages = List.of();
             var price = settings.get(EYE_COST).equals("buy") ? prices.bazaarBuy("SUMMONING_EYE") : OptionalDouble.empty();
             fight = new DragonFight(kind, round.mine(), late, now,
                     price.isPresent() ? price : prices.worthOf("SUMMONING_EYE"));
@@ -217,6 +239,7 @@ public final class DragonProfit implements Feature {
                 double next = parse(match.group("damage"));
                 if (next > fight.damage) {
                     fight.damage = next;
+                    fight.ranks(damages);
                     refresh();
                 }
             }
@@ -323,6 +346,8 @@ public final class DragonProfit implements Feature {
         if (live && f.damage > 0) damage.set(f.damage);
         else damage.clear();
         number(FIGHT_WEIGHT_MIN, live ? f.minimum() : 0);
+        number(FIGHT_PLACE, live && !f.outside ? f.livePlace : 0);
+        number(FIGHT_WEIGHT, live && f.livePlace > 0 ? f.live() : 0);
         number(FIGHT_EYE_COST, live ? f.cost() : 0);
         if (active) announce(f);
         if (active && !live) showing.set(true);

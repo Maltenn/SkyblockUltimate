@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.combat;
 import static io.github.maltenn.skyblockultimate.features.combat.FireFreeze.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.world.SoundHeard;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.AbilityCooldowns;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
@@ -299,5 +300,74 @@ class FireFreezeTest {
         assertEquals(Element.EMPTY, content(values));
         assertTrue(shapes().isEmpty());
         assertTrue(cues.isEmpty());
+    }
+
+    private void sound(String id, float pitch, float volume, Vec3 at) {
+        game.kernel().events().post(new SoundHeard(id, pitch, volume, at, false, now.toEpochMilli()));
+    }
+
+    private void charge(float pitch, Vec3 at) { sound(FreezeSounds.CHARGE, pitch, .2f, at); }
+    private List<String> labels() {
+        return shapes().stream().filter(Shape.Label.class::isInstance).map(s -> ((Shape.Label) s).text()).toList();
+    }
+
+    @Test
+    void theSoundsTimeTheOwnCircleAndConfirmIt() {
+        click();
+        advance(150);
+        charge(2, new Vec3(.5, 64, .5));
+        assertTrue(values.get(CONFIRMED).orElseThrow());
+        assertEquals(List.of(Map.of("confirmed", true, "island", "dungeon")), casts);
+        assertEquals(50L, values.get(LANDS_TENTHS).orElseThrow(), "Counted from the server's sound");
+        assertTrue(labels().isEmpty(), "Not a second circle");
+        spend();
+        assertEquals(1, casts.size());
+        advance(1000);
+        charge(1.4f, new Vec3(0, 64, 0));
+        assertEquals(38L, values.get(LANDS_TENTHS).orElseThrow(), "A late server moves the impact");
+        sound(FreezeSounds.LAND, .492f, .6f, new Vec3(0, 64, 0));
+        assertEquals(1, landed.size());
+    }
+
+    @Test
+    void aTeammatesCircleIsMarkedWithoutACardOrAlert() {
+        int idle = game.kernel().scheduler().pending();
+        var there = new Vec3(3, 64, 0);
+        charge(2, there);
+        zombie();
+        assertEquals(33, shapes().stream().filter(Shape.Line.class::isInstance).count() + 1);
+        assertTrue(labels().contains("Freeze 5.0s"), labels().toString());
+        advance(2500);
+        charge(.75f, there);
+        assertTrue(labels().contains("Freeze 2.5s"), labels().toString());
+        advance(2500);
+        sound(FreezeSounds.LAND, .492f, .6f, there);
+        assertTrue(labels().stream().anyMatch(s -> s.startsWith("Frozen 10.0s")), labels().toString());
+        assertEquals(Element.EMPTY, content(values));
+        assertTrue(casts.isEmpty() && landed.isEmpty() && ending.isEmpty() && game.alerts().isEmpty());
+        advance(10_100);
+        game.ticks(4);
+        assertTrue(shapes().isEmpty());
+        assertEquals(idle, game.kernel().scheduler().pending());
+    }
+
+    @Test
+    void ordinaryGuardiansAndAnvilsMarkNothing() {
+        var there = new Vec3(3, 64, 0);
+        sound(FreezeSounds.CHARGE, 1, 1, there);
+        sound(FreezeSounds.LAND, 1, .6f, there);
+        charge(1, there);
+        assertTrue(shapes().isEmpty(), "One sound in the middle proves nothing");
+        charge(.9f, there);
+        assertFalse(shapes().isEmpty(), "Falling as only a charge does");
+        settings.set(OTHERS, false);
+        assertTrue(shapes().isEmpty());
+        charge(2, there);
+        assertTrue(shapes().isEmpty());
+        settings.set(OTHERS, true);
+        charge(2, there);
+        assertFalse(shapes().isEmpty());
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "hub", null));
+        assertTrue(shapes().isEmpty(), "Gone after a warp");
     }
 }

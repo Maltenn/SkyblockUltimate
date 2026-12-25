@@ -3144,6 +3144,20 @@ Rules can read `everyday.chat_peek_open` and `everyday.chat_peek_available`. The
 hook health in `/sbu diagnostics`. Check readability under left-side HUD cards in a busy Hub
 and in the vanilla theme during the live playtest.
 
+## Help key
+
+Some features offer one small errand: take an item out of your sacks, or call Maddox. The chat line then ends in a button such as
+**[Fetch 8]**, and one click does it. Or bind **Do what is offered** under Controls (unbound by default) and press it: the newest offer
+goes out. One press or click sends at most one command, through the same limit as the command keys, and each offer is done once.
+Nothing is ever sent by itself.
+
+For developers: `api.command.HelpOffers`. A feature hands over one of a closed set of errands (`Fetch`, `Call`), never a command.
+An offer lasts at most ten minutes, a press within 0.4 s of a new offer does nothing, and a button does only its own offer.
+`help.next` holds what the key would do and `help.sent` fires after it. Used by
+[Pablo, Sirih and Avorius](combat-fishing.md#pablo-sirih-and-avorius-776-combatcrimson_npcs), Fetch quests of the
+[factions](combat-fishing.md#faction-reputation-and-quests-combatcrimson_quests) and
+[Slayer rewards](combat-fishing.md#slayer-rewards-and-maddox-430-combatslayer_rewards).
+
 ## Share key (`everyday.share`)
 
 SkyHanni sends a prepared line with one key. So do we, and you see it first. Bind **Share** in

@@ -346,6 +346,12 @@ final class SbuCommands {
                                     return builder.buildFuture();
                                 })
                                 .executes(ctx -> pause(ctx, mod, StringArgumentType.getString(ctx, "minutes")))))
+                // The button of an offer in chat. The number names the offer; it never holds a command.
+                .then(ClientCommands.literal("do").then(ClientCommands.argument("number", IntegerArgumentType.integer(1))
+                        .executes(ctx -> {
+                            mod.helpKey().click(IntegerArgumentType.getInteger(ctx, "number"));
+                            return 1;
+                        })))
                 // Last: Brigadier only comes here when no word above matches.
                 .then(ClientCommands.argument("command", StringArgumentType.greedyString())
                         .suggests((ctx, builder) -> {

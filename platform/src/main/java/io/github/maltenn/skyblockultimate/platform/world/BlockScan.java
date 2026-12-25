@@ -233,7 +233,9 @@ final class BlockScan {
     private static void capture(LivingEntity entity, Block block, String kind, Set<String> ids, List<SeenEntity> seen) {
         String name = id(block);
         if (ids.contains(name)) {
-            seen.add(new SeenEntity(entity.getId(), kind, name, entity.getX(), entity.getY(), entity.getZ(), 0, 0));
+            Double yaw = SeenEntity.CARRIED_BLOCK.equals(kind) ? (double) entity.getYRot() : null;
+            seen.add(new SeenEntity(entity.getId(), kind, name, entity.getX(), entity.getY(), entity.getZ(), 0, 0,
+                    null, null, yaw, null));
         }
     }
 

@@ -3,9 +3,11 @@ package io.github.maltenn.skyblockultimate.core;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.PartyChanged;
 import io.github.maltenn.skyblockultimate.api.command.PromptKeys;
+import io.github.maltenn.skyblockultimate.api.command.HelpOffers;
 import io.github.maltenn.skyblockultimate.api.command.ShareOffers;
 import io.github.maltenn.skyblockultimate.api.feature.ServerChanged;
 import io.github.maltenn.skyblockultimate.core.command.PromptRegistry;
+import io.github.maltenn.skyblockultimate.core.command.HelpRegistry;
 import io.github.maltenn.skyblockultimate.core.command.ShareRegistry;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
 import io.github.maltenn.skyblockultimate.api.event.EventPriority;
@@ -200,6 +202,7 @@ public final class StandardServices {
     private final MenuButtonRegistry menuButtons;
     private final RadialRegistry radialMenus;
     private final ShareRegistry shareOffers;
+    private final HelpRegistry helpOffers;
     private final PromptRegistry promptKeys;
     private final ModCommandRegistry modCommands;
     private ListEditor listEditor;
@@ -535,6 +538,10 @@ public final class StandardServices {
         services.register(ShareOffers.class, shareOffers);
         kernel.events().subscribe(OWNER, ServerChanged.class, EventPriority.NORMAL, ignored -> shareOffers.worldChanged());
         kernel.events().subscribe(OWNER, PartyChanged.class, EventPriority.NORMAL, ignored -> shareOffers.refresh());
+        helpOffers = new HelpRegistry(kernel.clientThread(), clock, kernel.scheduler().scopedTo(OWNER),
+                values.publish(HelpOffers.NEXT), line -> alerts.button(line.text(), line.button(), "/sbu do " + line.number()),
+                next -> triggers.fire(Id.of("help.sent"), Map.of("owner", next.owner().value(), "what", next.button())));
+        services.register(HelpOffers.class, helpOffers);
         promptKeys = new PromptRegistry(kernel.clientThread(), errors, clock, values.publish(PromptKeys.READY));
         services.register(PromptKeys.class, promptKeys);
         kernel.events().subscribe(OWNER, ServerChanged.class, EventPriority.NORMAL, ignored -> promptKeys.worldChanged());
@@ -750,6 +757,8 @@ public final class StandardServices {
     public MenuButtonRegistry menuButtons() { return menuButtons; }
     public RadialRegistry radialMenus() { return radialMenus; }
     public ShareRegistry shareOffers() { return shareOffers; }
+
+    public HelpRegistry helpOffers() { return helpOffers; }
     public PromptRegistry promptKeys() { return promptKeys; }
 
     public ModCommandRegistry modCommands() { return modCommands; }

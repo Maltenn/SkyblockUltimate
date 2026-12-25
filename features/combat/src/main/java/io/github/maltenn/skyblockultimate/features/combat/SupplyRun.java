@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.world.BlockSeen;
 import io.github.maltenn.skyblockultimate.api.world.NameTag;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -17,6 +18,14 @@ final class SupplyRun {
     /** The Giants stand under the lava (Skyblocker KuudraWaypoints.java: below y 67) and hold the crate up to about y 75. */
     private static final int GIANT_BELOW = 67;
     private static final int CRATE_Y = 75;
+    /**
+     * The crate is not above the Giant's feet but in its raised hand: this far from the feet, turned this much from
+     * its yaw. Worked out from the game's own model (six times a zombie), between the two places other mods use
+     * (Skyblocker KuudraWaypoints.java: 4.5 at 115; Odin SupplyHelper.kt: 3.7 at 130).
+     */
+    private static final double HAND = 4.15, HAND_TURN = 117;
+    /** A tag this near sideways to a ready-made spot is that spot. */
+    private static final double SAME_SPOT = 3;
 
     enum Phase {
         ARRIVAL, SUPPLIES, BUILD, FUEL, BOSS, DONE;
@@ -31,10 +40,21 @@ final class SupplyRun {
     static final class Arena {
         private final Map<Vec3, Boolean> open = new LinkedHashMap<>();
         private Vec3 ballista;
+        /** Spots known before any tag is read. A tag beside one takes its place. */
+        private final List<Vec3> ready;
+        private boolean readyOpen = true;
         /** The spots still open, or null once one of them changed. */
         private List<Vec3> openSpots;
         private final TagMemo<KuudraPatterns.Drop> drops = KuudraPatterns.drops();
         private final TagMemo<Boolean> builds = new TagMemo<>(new LineMatcher(KuudraPatterns.BUILD)::matches);
+
+        Arena() {
+            this(List.of());
+        }
+
+        Arena(List<Vec3> ready) {
+            this.ready = List.copyOf(ready);
+        }
 
         private void learn(List<NameTag> tags) {
             drops.begin(KuudraPatterns.DONE.compiled(), KuudraPatterns.OPEN.compiled());
@@ -44,12 +64,24 @@ final class SupplyRun {
 
         private void all(boolean isOpen) {
             open.replaceAll((spot, was) -> isOpen);
+            readyOpen = isOpen;
             openSpots = null;
         }
 
         private List<Vec3> openSpots() {
             if (openSpots == null) {
-                openSpots = open.entrySet().stream().filter(Map.Entry::getValue).map(Map.Entry::getKey).toList();
+                var spots = new ArrayList<Vec3>();
+                open.forEach((spot, still) -> {
+                    if (still) spots.add(spot);
+                });
+                if (readyOpen) {
+                    for (var spot : ready) {
+                        if (open.keySet().stream().noneMatch(tag -> CrateSpot.distance(tag, spot) <= SAME_SPOT)) {
+                            spots.add(spot);
+                        }
+                    }
+                }
+                openSpots = List.copyOf(spots);
             }
             return openSpots;
         }
@@ -172,9 +204,12 @@ final class SupplyRun {
         return mine;
     }
 
-    private static Vec3 crate(Vec3 giant, Vec3 player) {
-        return giant.y() < GIANT_BELOW && player.y() >= GIANT_BELOW + 3
-                ? new Vec3(giant.x(), CRATE_Y, giant.z()) : giant;
+    private static Vec3 crate(BlockSeen held, Vec3 player) {
+        var giant = held.position();
+        if (giant.y() >= GIANT_BELOW || player.y() < GIANT_BELOW + 3) return giant;
+        if (held.yaw().isEmpty()) return new Vec3(giant.x(), CRATE_Y, giant.z());
+        double angle = Math.toRadians(held.yaw().getAsDouble() + HAND_TURN);
+        return new Vec3(giant.x() + HAND * Math.cos(angle), CRATE_Y, giant.z() + HAND * Math.sin(angle));
     }
 
     void scan(List<BlockSeen> blocks, List<NameTag> tags, Vec3 player, Instant now) {
@@ -187,7 +222,7 @@ final class SupplyRun {
             if (block.holder() == BlockSeen.Holder.CARRIED && block.entity().isPresent()
                     && PILE_BLOCKS.contains(block.block())) {
                 if (seen.isEmpty()) seen = new LinkedHashMap<>();
-                seen.putIfAbsent(block.entity().getAsInt(), crate(block.position(), player));
+                seen.putIfAbsent(block.entity().getAsInt(), crate(block, player));
             }
         }
         if (!seen.isEmpty()) {

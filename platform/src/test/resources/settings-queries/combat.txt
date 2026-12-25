@@ -59,6 +59,7 @@ ender node highlight > combat.ender_nodes
 ender nodes profit > combat.ender_nodes
 fire freeze staff timer > combat.fire_freeze
 when to freeze again f3 > combat.fire_freeze
+teammate fire freeze circle > combat.fire_freeze
 ghost profit > combat.ghosts
 sorrow drops mist > combat.ghosts
 mob health bar > combat.health
@@ -83,6 +84,7 @@ kuudra chest profit > combat.kuudra_profit
 vesuvius > combat.kuudra_profit
 pearl waypoints kuudra > combat.kuudra_spots
 kuudra safe spots > combat.kuudra_spots
+which pile to throw pearl at > combat.kuudra_spots
 ender pearl trajectory kuudra supply > combat.kuudra_spots
 kuudra supply waypoints > combat.kuudra_supplies
 supply crates > combat.kuudra_supplies

@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import org.junit.jupiter.api.Test;
 
@@ -145,5 +146,40 @@ class SupplyRunTest {
         }
         assertFalse(KuudraPatterns.COLLECTED.compiled().matcher("Okay adventurers, I will go and fish up Kuudra!")
                 .matches());
+    }
+
+    private static BlockSeen giant(double yaw) {
+        return new BlockSeen("minecraft:player_head", new Vec3(-90, 62, -110), BlockSeen.Holder.CARRIED,
+                OptionalInt.of(9), OptionalDouble.of(yaw));
+    }
+
+    @Test
+    void theCrateIsInTheGiantsHandNotAboveItsFeet() {
+        for (double yaw : new double[] {0, 90, -135}) {
+            run.scan(List.of(giant(yaw)), List.of(), new Vec3(-80, 78, -110), NOW);
+            var crate = run.snapshot().piles().getFirst();
+            // Between what Skyblocker (4.5 at 115 degrees) and Odin (3.7 at 130 degrees) work out.
+            for (double[] other : new double[][] {{4.5, 115}, {3.7, 130}}) {
+                double angle = Math.toRadians(yaw + other[1]);
+                assertEquals(0, CrateSpot.distance(crate, new Vec3(-90 + other[0] * Math.cos(angle), 75,
+                        -110 + other[0] * Math.sin(angle))), 1.1);
+            }
+            assertEquals(75, crate.y());
+        }
+    }
+
+    @Test
+    void readyMadeSpotsUntilATagTakesTheirPlace() {
+        var seeded = new SupplyRun(new SupplyRun.Arena(CrateSpot.drops()));
+        assertEquals(6, seeded.snapshot().open().size());
+        seeded.scan(List.of(), List.of(new NameTag(1, "Supply here", new Vec3(-98, 80, -111)),
+                new NameTag(2, "Supply received", new Vec3(-94, 80, -106))), ORIGIN, NOW);
+        var open = seeded.snapshot().open();
+        assertEquals(5, open.size(), open.toString());
+        assertTrue(open.contains(new Vec3(-98, 80, -111)));
+        assertFalse(open.contains(CrateSpot.SHOP.drop.orElseThrow()));
+        assertFalse(open.contains(CrateSpot.TRIANGLE.drop.orElseThrow()));
+        seeded.recovered("Alex", 6, 6, "Me");
+        assertTrue(seeded.snapshot().open().isEmpty());
     }
 }

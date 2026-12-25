@@ -3,16 +3,17 @@
 # (kuudra_spots.LICENSE.txt), folder src/main/resources/assets/skyblocker/crimson/kuudra. Not checked live by us.
 # safe: safe_spot_waypoints.json, every entry. stand (pearl throws): pearl_waypoints.json, the eight entries on the ground.
 # Its ten entries in the air are left out: they are aim marks for those places, and we work out the aim from where you stand.
+# The label of a stand row is the pile it is for: Odin, https://github.com/odtheking/Odin, PearlWaypoints.kt, BSD-3-Clause.
 # Changed: our own format and labels. No tier is given there. Status: unverified (a question mark) or recorded (by us).
 kind,x,y,z,label,tier,status
 safe,-141,77,-91,Safe,,unverified
 safe,-141,76,-90,Safe,,unverified
 safe,-90,77,-128,Safe,,unverified
-stand,-70,79,-134,Throw here,,unverified
-stand,-134,77,-138,Throw here,,unverified
-stand,-113,77,-68,Throw here,,unverified
-stand,-67,77,-122,Throw here,,unverified
-stand,-85,78,-128,Throw here,,unverified
-stand,-65,76,-87,Throw here,,unverified
-stand,-140,78,-90,Throw here,,unverified
-stand,-130,79,-113,Throw here,,unverified
+stand,-70,79,-134,Shop,,unverified
+stand,-134,77,-138,X,,unverified
+stand,-113,77,-68,Slash,,unverified
+stand,-67,77,-122,Triangle,,unverified
+stand,-85,78,-128,Shop,,unverified
+stand,-65,76,-87,Equals,,unverified
+stand,-140,78,-90,Square,,unverified
+stand,-130,79,-113,X Cannon,,unverified

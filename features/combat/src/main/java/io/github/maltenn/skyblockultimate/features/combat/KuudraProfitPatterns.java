@@ -87,7 +87,16 @@ final class KuudraProfitPatterns {
             "You cannot afford this!",
             "You cannot afford this!");
 
+    /** Source: Odin Vesuvius.kt; OBSERVED */
+    static final TextPattern RUN = TextPattern.of("menu.combat.kuudra_profit.run",
+            "Kuudra's Hollow",
+            "Kuudra's Hollow");
+    /** Source: Odin Vesuvius.kt; OBSERVED */
+    static final TextPattern FINISHED = TextPattern.of("menu.combat.kuudra_profit.finished",
+            "No more chests to open!",
+            "No more chests to open!");
+
     static final List<TextPattern> ALL = List.of(CHEST_TITLE, CHEST_ICON, RUN_TIER, CONTENTS, COST, KEY,
             FREE, OPENED, BLOCKED, CLICK, ESSENCE, TEETH, PEARL, SHARD, REROLL, BOOK, DROP, BUTTON, CANNOT_AFFORD,
-            STAR_TOKEN);
+            STAR_TOKEN, RUN, FINISHED);
 }

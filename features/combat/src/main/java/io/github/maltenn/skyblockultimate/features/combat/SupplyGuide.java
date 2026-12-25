@@ -29,6 +29,11 @@ record SupplyGuide(List<Shape> shapes, Target target) {
     }
 
     static SupplyGuide draw(SupplyRun.Snapshot run, Vec3 player, Options options) {
+        return draw(run, player, options, null);
+    }
+
+    /** @param wanted the drop to go to first, if it is still open, or null for the nearest */
+    static SupplyGuide draw(SupplyRun.Snapshot run, Vec3 player, Options options, Vec3 wanted) {
         boolean fuel = run.phase() == SupplyRun.Phase.FUEL;
         if (!run.phase().hauling() || fuel && !options.fuel()) return EMPTY;
         boolean drop = run.carrying();
@@ -40,6 +45,14 @@ record SupplyGuide(List<Shape> shapes, Target target) {
         if (points.isEmpty()) return EMPTY;
         var sorted = new ArrayList<>(points);
         if (sorted.size() > 1) sorted.sort(Comparator.comparingDouble(player::distanceTo));
+        if (drop && !fuel && wanted != null) {
+            for (int i = 1; i < sorted.size(); i++) {
+                if (CrateSpot.distance(sorted.get(i), wanted) <= 3) {
+                    sorted.addFirst(sorted.remove(i));
+                    break;
+                }
+            }
+        }
         Vec3 first = sorted.getFirst();
         var target = new Target(drop ? Kind.DROP : Kind.PILE, first, player.distanceTo(first));
         if (!options.markers()) return new SupplyGuide(List.of(), target);
