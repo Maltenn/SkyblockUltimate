@@ -302,7 +302,7 @@ final class RuleDraft {
                 if (!known.contains(name) && values.value(name).isEmpty()) return name;
             }
         }
-        for (String name : Template.parse(heading).names()) {
+        for (String name : Template.parse(heading()).names()) {
             if (!known.contains(name) && values.value(name).isEmpty()) return name;
         }
         return "";

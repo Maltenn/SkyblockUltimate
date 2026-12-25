@@ -30,7 +30,10 @@ public final class IslandNames {
         return Optional.ofNullable(ids.get(foreign));
     }
 
+    /** Without the mineshaft layout of {@code mineshaft/TOPA_1}, which no other mod knows. */
     public String foreign(String id) {
-        return modes.getOrDefault(id, id);
+        int layout = id.indexOf('/');
+        String island = layout > 0 ? id.substring(0, layout) : id;
+        return modes.getOrDefault(island, island);
     }
 }

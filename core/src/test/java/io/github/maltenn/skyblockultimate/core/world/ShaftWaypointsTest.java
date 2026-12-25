@@ -92,4 +92,14 @@ class ShaftWaypointsTest {
         enter("TOPA_1");
         assertEquals(List.of(at("TOPA_1 1", 1), at("topa_1 left 2", 2)), here());
     }
+
+    @Test
+    void theListOfALayoutCanBeCopiedAndReadAgain() {
+        var groups = RouteNames.groupsOf(List.of(at("gem", 1)), "mineshaft/TOPA_1");
+        var islands = IslandNames.none();
+        var own = WaypointCodec.read(WaypointCodec.write(WaypointFormat.SBU, groups, islands), java.util.Optional.empty(), islands);
+        var read = assertInstanceOf(WaypointCodec.Read.Ok.class, own, own::toString);
+        assertEquals(java.util.Optional.of("mineshaft/TOPA_1"), read.groups().getFirst().island());
+        assertEquals("mineshaft", islands.foreign("mineshaft/TOPA_1"), "other mods know the island, not our layouts");
+    }
 }
