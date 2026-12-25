@@ -607,6 +607,8 @@ public final class AreaGuide implements Feature, ModCommands.Command {
         if (place == null && (key.startsWith("fairy soul") || key.startsWith("enigma soul")))
             return new IllegalArgumentException((key.startsWith("f") ? "Fairy" : "Enigma") + " Souls have a guide of their own: /sbu settings souls");
         if (place == null && key.startsWith("relic")) return new IllegalArgumentException("Relics have a guide of their own: /sbu relics");
+        if (place == null && key.startsWith("montezuma")) return new IllegalArgumentException("Montezuma's soul has a guide of its own: /sbu montezuma");
+        if (place == null && key.startsWith("wooden button")) return new IllegalArgumentException("The wooden buttons have a guide of their own. Hit the first one");
         return new IllegalArgumentException(place == null ? "No place called \"" + query + "\" known"
                 : "Every known entrance of " + place.name() + " was wrong. Try again: /sbu area forget " + place.name());
     }
@@ -639,12 +641,12 @@ public final class AreaGuide implements Feature, ModCommands.Command {
     private String warp(AreaSearch search, Goal next) {
         LandingBook book = LandingBook.load(settings, warps);
         book.manual(settings.get(WarpSuggest.LANDINGS));
-        var warps = WarpList.BUNDLED.on(next.island()).stream()
+        var warps = WarpList.BUNDLED.towards(next.island()).stream()
                 .filter(warp -> book.access(warp.id()) != LandingBook.Access.LOCKED).toList();
         var points = search.points(next);
-        // A warp named like the place first, unless it may need a scroll the player does not have.
+        // A warp named like the place first, unless it needs a scroll most players do not have.
         return warps.stream().filter(warp -> !next.own() && next.same(warp.name())
-                        && (!warp.epic() || book.access(warp.id()) == LandingBook.Access.UNLOCKED)).map(WarpList.Warp::id).findFirst()
+                        && (warp.common() || book.access(warp.id()) == LandingBook.Access.UNLOCKED)).map(WarpList.Warp::id).findFirst()
                 .or(() -> nearest(book, next.island(), points))
                 .or(() -> warps.stream().map(WarpList.Warp::id).findFirst())
                 // No warp lands on the Safari itself: this one stops at its entrance in Torrhus Canyon.

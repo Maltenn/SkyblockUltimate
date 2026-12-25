@@ -155,6 +155,8 @@ class AreaRoundTest {
     void soulsAndRelicsPointToTheirOwnGuides() {
         assertTrue(game.services().modCommands().run("area relics").text().contains("/sbu relics"));
         assertTrue(game.services().modCommands().run("area fairy souls").text().contains("/sbu settings souls"));
+        assertTrue(game.services().modCommands().run("area montezuma pieces").text().contains("/sbu montezuma"));
+        assertTrue(game.services().modCommands().run("area wooden buttons").text().contains("guide of their own"));
     }
 
     @Test

@@ -34,16 +34,11 @@ final class FlipLedger {
     final Map<String, ItemResult> totals = new LinkedHashMap<>();
     final Map<String, ItemResult> session = new LinkedHashMap<>();
     FlipCrafts crafts = FlipCrafts.NONE;
-    double readRate;
     boolean unsure;
     boolean approximate;
     boolean unknownTax;
     boolean unknownTotalTax;
     long lastSale = -1;
-
-    double rate(long setting) {
-        return readRate > 0 ? readRate : setting / 10000.0;
-    }
 
     void reset(boolean all) {
         session.clear();

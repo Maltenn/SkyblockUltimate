@@ -75,4 +75,33 @@ class PerformanceTest {
         harness.ticks(20);
         assertTrue(limits.current().none(), "the Garden is not a busy island");
     }
+
+    @Test
+    void crowdedIslandsCanHaveTheirOwnPresetAndFightsKeepTheirParticles() {
+        List<ModuleDescriptor> modules = new GeneratedModule().modules();
+        ReplayHarness harness = ReplayHarness.withServices(folder,
+                (InstantSource) () -> Instant.parse("2026-12-14T12:00:00Z"), modules.toArray(ModuleDescriptor[]::new));
+        harness.accept(new Facts.HypixelHello("PRODUCTION"));
+        harness.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));
+        RenderLimits limits = harness.kernel().services().get(RenderLimits.class);
+        Settings settings = harness.kernel().services().get(Settings.class);
+        settings.set(PerformanceLimits.PRESET_BUSY, "strong");
+        harness.ticks(1);
+        assertEquals(48, limits.current().nameTagDistance());
+        assertEquals(50, limits.current().particlePercent());
+
+        harness.accept(new Facts.Location("mini2B", "SKYBLOCK", null, "garden", null));
+        harness.ticks(20);
+        assertTrue(limits.current().none(), "the main preset is still off");
+
+        settings.set(PerformanceLimits.PRESET, "strong");
+        harness.ticks(1);
+        assertEquals(75, limits.current().particlePercent());
+        for (String fight : List.of("dungeon", "kuudra")) {
+            harness.accept(new Facts.Location("mini3C", "SKYBLOCK", null, fight, null));
+            harness.ticks(20);
+            assertEquals(100, limits.current().particlePercent(), fight);
+            assertEquals(15, limits.current().maxDamageNumbers(), fight);
+        }
+    }
 }

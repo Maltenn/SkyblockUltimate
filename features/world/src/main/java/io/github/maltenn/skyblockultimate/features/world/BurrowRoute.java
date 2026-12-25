@@ -27,7 +27,7 @@ final class BurrowRoute {
     record Plan(List<Burrow> order, String firstWarp, double length, double firstLegCost) {}
 
     private static final int EXACT = 9;
-    static final int LIMIT = 65; // 64 clusters and the guess
+    static final int LIMIT = 64 + 1 + BurrowChains.MAX_CHAINS; // clusters, the guess and one more of every other chain
     // Almost 100 KB together. Made at the first route of two stops, since most Hub visits have none.
     private double[] legs, dp;
     private int[] next;
@@ -159,7 +159,7 @@ final class BurrowRoute {
         for (int i = 0; i < landings.size(); i++)
             if (landings.get(i).id().equals(last.firstWarp) && onLanding(i, player)) return false;
         double fly = distance(player, stops.indexOf(first));
-        return fly > minimum && fly + (first.kind() == BurrowKind.GUESS ? radius * rate : 0) > last.firstLegCost;
+        return fly > minimum && fly + (area(first) ? radius * rate : 0) > last.firstLegCost;
     }
 
     private boolean sameStops(List<Burrow> all, boolean[] flags) {
@@ -178,7 +178,10 @@ final class BurrowRoute {
         return rules.costs == null ? fly : fly + rules.costs.detour(from, there);
     }
 
-    private double penalty(int to) { return stops.get(to).kind() == BurrowKind.GUESS ? radius * rate : 0; }
+    private double penalty(int to) { return area(stops.get(to)) ? radius * rate : 0; }
+
+    /** Only the newest guess can be an area. */
+    private static boolean area(Burrow b) { return b.id().equals(SpadeGuess.ID); }
 
     private boolean onLanding(int i, Vec3 player) {
         return player.distanceTo(landings.get(i).point()) <= 3;

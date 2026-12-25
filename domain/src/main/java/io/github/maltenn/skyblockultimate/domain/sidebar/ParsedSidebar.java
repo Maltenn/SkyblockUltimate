@@ -20,6 +20,7 @@ public record ParsedSidebar(
         Optional<String> profileMode,
         Optional<String> objective,
         Optional<Long> copper,
+        Optional<Long> sowdust,
         Optional<Double> motes,
         Optional<Long> northStars) {
     public ParsedSidebar {
@@ -37,6 +38,7 @@ public record ParsedSidebar(
         String profileMode;
         String objective;
         Long copper;
+        Long sowdust;
         Double motes;
         Long northStars;
 
@@ -45,7 +47,8 @@ public record ParsedSidebar(
                     Optional.ofNullable(area), Optional.ofNullable(server),
                     Optional.ofNullable(shaftLayout), Optional.ofNullable(date),
                     Optional.ofNullable(time), Optional.ofNullable(profileMode), Optional.ofNullable(objective),
-                    Optional.ofNullable(copper), Optional.ofNullable(motes), Optional.ofNullable(northStars));
+                    Optional.ofNullable(copper), Optional.ofNullable(sowdust), Optional.ofNullable(motes),
+                    Optional.ofNullable(northStars));
         }
     }
 }

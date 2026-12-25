@@ -5,11 +5,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
+import io.github.maltenn.skyblockultimate.api.item.ItemLost;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkillXpGained;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
@@ -236,5 +238,125 @@ class FishingProfitTest {
         replay.kernel().settings().set(FishingTracker.LEAVE_OUT, "sponge");
         chat("GOOD CATCH! You caught 4x Raw Fish!");
         profit(200);
+    }
+
+    private void sacks(int seconds, String... rows) {
+        replay.accept(new Facts.Chat(GameText.of("[Sacks] +9 items. (Last " + seconds + "s.)"), false,
+                List.of("Added items:\n" + String.join("\n", rows) + "\n\nThis message can be disabled.")));
+    }
+
+    private ValuePublisher<Long> hook;
+
+    private void reel() {
+        if (hook == null) hook = values.publish(SkyblockValues.BOBBER_TENTHS);
+        hook.set(8L);
+        hook.clear();
+    }
+
+    @Test
+    void whatWentStraightToASackCountsOnce() {
+        replay.prices().npc("PRISMARINE_SHARD", 5);
+        sacks(30, " +4 Prismarine Shard (Fishing Sack)");
+        profit(0); // nobody fished
+        reel();
+        chat("You caught 2x Raw Cod!");
+        pickup("PRISMARINE_SHARD", "Prismarine Shard", 1);
+        replay.kernel().events().post(new ItemLost("PRISMARINE_SHARD", "PRISMARINE_SHARD", "Prismarine Shard", 1));
+        profit(25);
+        now = now.plusSeconds(20);
+        sacks(30, " +2 Raw Cod (Fishing Sack)", " +7 Prismarine Shard (Fishing Sack)", " +3 Dirt (Mining Sack)",
+                " +1 Fish Bait (Bait Sack)");
+        profit(55);
+        now = now.plusSeconds(40);
+        sacks(30, " +7 Prismarine Shard (Fishing Sack)");
+        profit(55); // the last reel was before the time it covers
+    }
+
+    @Test
+    void aCompactedItemIsNotCountedBesideWhatItWasMadeOf() {
+        replay.prices().npc("PRISMARINE_SHARD", 5).npc("ENCHANTED_PRISMARINE_SHARD", 400);
+        reel();
+        sacks(5, " +3 Prismarine Shard (Fishing Sack)", " +1 Enchanted Prismarine Shard (Fishing Sack)",
+                " -80 Prismarine Shard (Fishing Sack)");
+        profit(15);
+        sacks(5, " +1 Enchanted Prismarine Shard (Fishing Sack)");
+        profit(415); // dropped as it is
+    }
+
+    /** In the inventory a tick reports what came and what went in any order. */
+    @Test
+    void aPersonalCompactorMakesNoSecondCatch() {
+        replay.prices().npc("PRISMARINE_SHARD", 5).npc("ENCHANTED_PRISMARINE_SHARD", 400);
+        reel();
+        pickup("PRISMARINE_SHARD", "Prismarine Shard", 2);
+        var lost = new ItemLost("PRISMARINE_SHARD", "PRISMARINE_SHARD", "Prismarine Shard", 80);
+        pickup("ENCHANTED_PRISMARINE_SHARD", "Enchanted Prismarine Shard", 1);
+        replay.kernel().events().post(lost);
+        replay.ticks(2);
+        profit(10);
+        replay.kernel().events().post(lost);
+        pickup("ENCHANTED_PRISMARINE_SHARD", "Enchanted Prismarine Shard", 1);
+        replay.ticks(2);
+        profit(10);
+        now = now.plusSeconds(1);
+        pickup("ENCHANTED_PRISMARINE_SHARD", "Enchanted Prismarine Shard", 1);
+        replay.ticks(2);
+        profit(410); // dropped as it is
+    }
+
+    @Test
+    void sacksFilledFromAMenuAreNotLoot() {
+        replay.prices().npc("PRISMARINE_SHARD", 5);
+        reel();
+        replay.accept(new Facts.MenuOpened(1, GameText.of("Fishing Sack"), 54));
+        replay.accept(new Facts.MenuClosed(1));
+        sacks(5, " +64 Prismarine Shard (Fishing Sack)");
+        profit(0);
+        now = now.plusSeconds(20);
+        reel();
+        replay.accept(new Facts.MenuOpened(2, GameText.of("Pets"), 54));
+        replay.accept(new Facts.MenuClosed(2));
+        sacks(5, " +4 Prismarine Shard (Fishing Sack)");
+        profit(20);
+    }
+
+    @Test
+    void currentDropsTrophiesAndShardsHaveAValue() {
+        replay.prices().averageBin("WATER_HYDRA_HEAD", 100, 100).bazaar("MAGMA_FISH", 9, 6)
+                .bazaar("SHARD_THUNDER", 900, 700).npc("FISH_BAIT", 100);
+        reel();
+        pickup("WATER_HYDRA_HEAD", "Water Hydra Head", 1);
+        profit(100);
+        pickup("BLOBFISH_SILVER", "Blobfish SILVER", 1);
+        profit(148);
+        pickup("FISH_BAIT", "Fish Bait", 1); // came back, or shows beside the rod
+        profit(148);
+        chat("RARE DROP! Thunder Shard (+140% ✯ Magic Find)");
+        profit(848);
+        now = now.plusSeconds(60);
+        chat("You caught x2 Thunder Shards!"); // a net, not a rod
+        chat("RARE DROP! Thunder Shard");
+        profit(848);
+        chat("You hear a massive rumble as Thunder emerges.");
+        chat("You caught x2 Thunder Shards!");
+        profit(2248);
+    }
+
+    @Test
+    void baitComesOffTheProfitAndTheArea() {
+        var tracker = replay.services().trackers().tracker(FishingProfit.TRACKER);
+        reel();
+        chat("You caught 500 Coins!");
+        tracker.add(FishingProfit.BAIT_USED, 3);
+        tracker.add(FishingProfit.BAIT_COST, 120);
+        replay.ticks(100);
+        profit(500);
+        assertEquals(380L, values.get(FishingTracker.NET).orElseThrow());
+        assertEquals(380L, values.get(FishingAreas.EARNED).orElseThrow());
+        String panel = FishingTracker.content(values::get).toString();
+        assertTrue(panel.contains("380") && panel.contains("3 · 120"), panel);
+        replay.kernel().settings().set(FishingTracker.BAIT_COSTS, false);
+        assertEquals(500L, values.get(FishingTracker.NET).orElseThrow());
+        assertTrue(!FishingTracker.content(values::get).toString().contains("Bait used"));
     }
 }

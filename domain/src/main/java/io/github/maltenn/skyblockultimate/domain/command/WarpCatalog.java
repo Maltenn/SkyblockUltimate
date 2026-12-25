@@ -32,39 +32,39 @@ record WarpCatalog(String warp, List<String> aliases, String island, String name
             farming_islands|The Farming Islands|glowing moby|Moby, 64 Full Chum Bucket and 32 Glowing Mushroom
             the_park|The Park|park trees foraging|Charlie quest
             the_park|The Park|jungle|!Melancholic Viking, 70,000 coins
-            the_park|The Park|howl howling_cave|!Soul of the Alpha or Howling Spirit
-            the_park|The Park|spirit|!Spirit Cave scroll
-            the_park|The Park|soul|!Soul Cave scroll
+            the_park|The Park|howl howling_cave|Pack Spirit, 1 in 4,000
+            the_park|The Park|soul soul_cave|Howling Spirit, 1 in 4,000
+            the_park|The Park|spirit spirit_cave|Wild Spirit, 1 in 4,000
             galatea|Galatea|galatea moonglade|Visit once
             galatea|Galatea|murkwater murk loch|Mangrove Log 1
-            galatea|Galatea|restless|!Restless Cave scroll
-            gold_mine|Golemforge|golem gold golemforge|Coal 6
-            deep_caverns|Deep Caverns|deep deeper|Redstone 7
+            galatea|Galatea|restless restless_cave|Poochtergeist or Restless Spirit
+            gold_mine|Golemforge|golem gold golemforge|Golemforge Chapter 1
+            deep_caverns|Deep Caverns|deep deeper|Deep Caverns Chapter 1
             dwarven_mines|Dwarven Mines|dwarves mines dmines|Commission IV or Rusty
             dwarven_mines|Dwarven Mines|forge|Forge
             dwarven_mines|Dwarven Mines|basecamp base camp glacite tunnel tunnels gt|Base Camp
             crystal_hollows|Crystal Hollows|crystals hollows ch|Visit once
             crystal_hollows|Crystal Hollows|nucleus cn nuc|Commission VI or Rusty
-            spiders_den|Spider's Den|spider spiders|Spider's Den
+            spiders_den|Spider's Den|spider spiders|Gravel 8
             spiders_den|Spider's Den|top nest mound|!Broodmother
-            spiders_den|Spider's Den|arachne|!Spider Tamer, 5,000 Spider Essence
-            the_end|The End|end|The End
+            spiders_den|Spider's Den|arachne sanctuary|!Spider Tamer, 5,000 Spider Essence
+            the_end|The End|end|End Stone 8
             the_end|The End|drag dragon dragons|!Unstable Dragon, 250 Dragon Weight
             the_end|The End|void sepulture|!Enderman Slayer 4
             crimson_isle|Crimson Isle|isle crimson nether ci|Glowstone Dust 4
             crimson_isle|Crimson Isle|smold smoldering smoldering_tomb|!Blaze Slayer 4
-            crimson_isle|Crimson Isle|kuudra skull|!Kuudra scroll
+            crimson_isle|Crimson Isle|kuudra skull|!Paid Kuudra chest
             crimson_isle|Crimson Isle|wasteland|Unavailable outside Bingo
             crimson_isle|Crimson Isle|scarleton|Unavailable outside Bingo
             crimson_isle|Crimson Isle|dragontail|Unavailable outside Bingo
             garden|The Garden|garden|SkyBlock Level 5
             jerrys_workshop|Jerry's Workshop|jerry winter workshop|Winter only
-            the_rift|The Rift|rift the_rift|The Rift
-            backwater_bayou|Backwater Bayou|bayou backwater|Backwater Bayou
-            torrhus_canyon|Torrhus Canyon|torrhus canyon torrhus_canyon|Torrhus Canyon
-            torrhus_canyon|Torrhus Canyon|springs spring|Torrhus Canyon
-            torrhus_canyon|Torrhus Canyon|safari|Critter Safari Entrance
-            lotus_atoll|Lotus Atoll|lotus atoll|Lotus Atoll
+            the_rift|The Rift|rift the_rift|Roger in the Rift, 5,000 Motes
+            backwater_bayou|Backwater Bayou|bayou backwater|Bayou Chapter 2
+            torrhus_canyon|Torrhus Canyon|torrhus canyon torrhus_canyon|Helix Log 1
+            torrhus_canyon|Torrhus Canyon|springs spring|Ruby Veilshroom 1
+            torrhus_canyon|Torrhus Canyon|safari|Torrhus Canyon Chapter 3
+            lotus_atoll|Lotus Atoll|lotus atoll|Atoll Chapter 2
             """;
 
     static List<WarpCatalog> merge(List<IslandInfo> islands) {

@@ -45,4 +45,35 @@ class FusionBookTest {
         saved.boxRead(id -> false);
         assertEquals(0, saved.delta("SHARD_BAT"));
     }
+
+    @Test void recipesKeepTheSmallestResult() {
+        var book = new FusionBook();
+        var bat = new Input(new Icon(1, "Bat", OptionalLong.of(9)), 5);
+        var bolt = new Input(new Icon(2, "Bolt", OptionalLong.empty()), 2);
+        assertTrue(book.learn(new Plan(List.of(bat, bolt), Optional.of(new Output("Condor", true)))));
+        book.learn(new Plan(List.of(bolt, bat), Optional.of(new Output("Condor", false))));
+        assertEquals(1, book.recipes().size());
+        assertEquals(0, book.recipes().iterator().next().count());
+        var none = new FusionPlan.Value(OptionalLong.empty(), OptionalLong.empty(), "");
+        for (int count : new int[] {4, 2, 4}) book.log(List.of(bat, bolt), "Condor", count, none);
+        assertEquals(1, book.recipes().size());
+        var labels = new HashMap<>(book.encode());
+        var saved = FusionBook.decode(k -> Optional.ofNullable(labels.get(k)));
+        assertEquals(2, saved.recipe(List.of(bolt, bat), "Condor").orElseThrow().count());
+        assertEquals(labels, saved.encode());
+        labels.put("recipes", "x|Condor|5=Bat\n1|Condor|5\n1|Condor|0=Bat\n1||5=Bat\n|\n1|Condor|5=Bat");
+        assertEquals(1, FusionBook.decode(k -> Optional.ofNullable(labels.get(k))).recipes().size());
+        labels.remove("recipes");
+        assertEquals(3, FusionBook.decode(k -> Optional.ofNullable(labels.get(k))).total().fusions);
+    }
+
+    @Test void oldestRecipeGoesFirst() {
+        var book = new FusionBook();
+        for (int i = 0; i < 301; i++) {
+            book.learn(new Plan(List.of(new Input(new Icon(1, "Bat", OptionalLong.empty()), 5)),
+                    Optional.of(new Output("Bolt" + i, false))));
+        }
+        assertEquals(300, book.recipes().size());
+        assertEquals("Bolt1", book.recipes().iterator().next().output());
+    }
 }

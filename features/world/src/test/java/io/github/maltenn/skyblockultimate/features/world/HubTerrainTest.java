@@ -52,6 +52,7 @@ class HubTerrainTest {
         var chain = ArrowChain.onGrass(List.of(other, grass), hub);
         assertEquals(List.of(grass), chain.blocks());
         assertEquals(List.of(other), chain.rest().blocks());
+        assertTrue(chain.holds(grass) && chain.holds(other));
         assertEquals(List.of(other), chain.intersect(List.of(other), null).blocks());
         assertNull(ArrowChain.onGrass(List.of(other), hub).rest());
     }

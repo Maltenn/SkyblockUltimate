@@ -2,7 +2,6 @@ package io.github.maltenn.skyblockultimate.features.foraging;
 
 import java.util.Locale;
 import java.util.IdentityHashMap;
-import io.github.maltenn.skyblockultimate.api.price.OpenBuyOrders;
 import io.github.maltenn.skyblockultimate.api.item.PanelPart;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
@@ -64,7 +63,6 @@ public final class Attributes implements Feature {
     private ValuePublisher<AttributeLevels> table;
     private AttributeLevels lastTable;
     private final Map<Element, PanelPart> parts = new IdentityHashMap<>();
-    private Values values;
     private final List<Subscription> views = new ArrayList<>();
     private final AttributeRead reader = new AttributeRead(TextPattern::compiled);
     private final TitleMatch<Boolean> bazaar = TitleMatch.of(AttributePatterns.BAZAAR);
@@ -81,6 +79,7 @@ public final class Attributes implements Feature {
     private final Set<String> saved = new HashSet<>();
     private BoxBook box;
     private Map<String, Long> amounts = Map.of();
+    private Map<String, Long> orders = Map.of();
     private Menu menu;
     /** The menu opened before the profile was known, read once it is. */
     private Menu early;
@@ -97,7 +96,7 @@ public final class Attributes implements Feature {
         overlays = context.service(SlotOverlays.class);
         prices = context.service(Prices.class);
         clock = context.service(InstantSource.class);
-        values = context.service(Values.class);
+        var values = context.service(Values.class);
         for (var key : List.of(FOUND, MAXED, TOTAL, LEVELS, LEVELS_MAX, READY, SHARDS_TO_MAX, COST_TO_MAX,
                 UNPRICED, CHEAPEST_COST, PAGES_UNREAD, READ_AGE_MINUTES))
             numbers.put(key, context.own(values.publish(key)));
@@ -137,7 +136,14 @@ public final class Attributes implements Feature {
         }));
         values.get(SkyblockValues.PROFILE_ID).ifPresent(this::load);
         context.on(PricesUpdated.class, ignored -> refresh());
-        context.own(values.observe(OpenBuyOrders.KEY, ignored -> refresh()));
+        var buying = ValueKey.of("items.bazaar_buy_orders", BuyOrders.class);
+        orders = shards(values.get(buying));
+        context.own(values.observe(buying, next -> {
+            var known = shards(next);
+            if (known.equals(orders)) return;
+            orders = known;
+            refresh();
+        }));
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(owner, AttributePatterns.SYPHONED, this::syphon));
         context.own(chat.on(owner, AttributePatterns.SYPHONED_MAXED, this::syphon));
@@ -186,6 +192,17 @@ public final class Attributes implements Feature {
         loadBox();
         refresh();
         if (waiting != null) read(waiting);
+    }
+
+    /** Shards on order by product. A shard icon may carry a shared id, so the name decides then. */
+    private static Map<String, Long> shards(Optional<BuyOrders> orders) {
+        var amounts = new HashMap<String, Long>();
+        for (var order : orders.map(BuyOrders::orders).orElse(List.of())) {
+            String id = order.product().startsWith("SHARD_") ? order.product()
+                    : order.name().endsWith(" Shard") ? ShardIds.productId(order.name().substring(0, order.name().length() - 6)) : "";
+            if (!id.isEmpty()) amounts.merge(id, order.amount(), Long::sum);
+        }
+        return amounts;
     }
 
     private void loadBox() {
@@ -273,7 +290,8 @@ public final class Attributes implements Feature {
             table.set(snapshot);
         }
         var stock = box.coverage(now);
-        var plan = AttributePlan.build(book, amounts, orders(), stock.read() == 0 && amounts.isEmpty() ? -1 : stock.minutes(),
+        var plan = AttributePlan.build(book, amounts, settings.get(USE_ORDERS) ? orders : Map.of(),
+                stock.read() == 0 && amounts.isEmpty() ? -1 : stock.minutes(),
                 prices, settings.get(PRICE_SOURCE), settings.get(USE_BOX), settings.get(SORT), settings.get(FOCUS),
                 settings.get(HIDE_MAXED));
         number(FOUND, plan.found());
@@ -298,10 +316,6 @@ public final class Attributes implements Feature {
         closeViews();
         if (menu != null) show(plan, coverage);
         return plan;
-    }
-
-    private Map<String, Long> orders() {
-        return settings.get(USE_ORDERS) ? values.get(OpenBuyOrders.KEY).map(OpenBuyOrders::coming).orElse(Map.of()) : Map.of();
     }
 
     private void closeViews() {

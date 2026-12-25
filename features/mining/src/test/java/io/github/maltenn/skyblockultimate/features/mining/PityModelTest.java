@@ -30,7 +30,7 @@ class PityModelTest {
         var s = model.snapshot(0);
         assertEquals(67, s.percent());
         assertEquals(660, s.remaining());
-        assertEquals(Map.of("Titanium", 83L, "Gemstone", 165L, "Tungsten", 165L,
+        assertEquals(Map.of("Tunnel Gemstone", 66L, "Titanium", 83L, "Gemstone", 83L, "Tungsten", 165L,
                 "Umber", 165L, "Glacite", 165L, "Mithril", 330L), s.blocksLeft());
         assertTrue(s.partial());
         model.surveyor(0);

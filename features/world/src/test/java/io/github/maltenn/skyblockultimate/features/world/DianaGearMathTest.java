@@ -15,6 +15,19 @@ class DianaGearMathTest {
         assertTrue(math.gain(null, 0d, 5d, 0d, .001).isEmpty());
     }
 
+    /** Its lore, in NotEnoughUpdates-REPO: +1 Magic Find per digit of the coins it ate. */
+    @Test void avariceGivesMagicFindPerDigit() {
+        var fact = DianaGearTable.DATA.get("CROWN_OF_AVARICE").getFirst();
+        assertEquals(1, fact.amount());
+        assertEquals("digit", fact.per());
+    }
+
+    /** King of Kings is the same on both: up to +10 at level 100 (diana.md, NotEnoughUpdates-REPO petnums.json). */
+    @Test void legendaryAndMythicGriffinGiveTheSameMagicFind() {
+        assertEquals(10, DianaGearTable.amount("GRIFFIN;4", "mf") * 100, 1e-9);
+        assertEquals(DianaGearTable.amount("GRIFFIN;5", "mf"), DianaGearTable.amount("GRIFFIN;4", "mf"));
+    }
+
     @Test void sourcedTable() {
         var keys = new HashSet<String>();
         for (var rows : DianaGearTable.DATA.values()) for (var row : rows) {

@@ -49,6 +49,7 @@ public final class SidebarParser {
         List<List<String>> sections = new ArrayList<>();
         List<String> section = new ArrayList<>();
         List<String> unparsed = new ArrayList<>();
+        SidebarKinds kinds = new SidebarKinds(this::matches);
         Map<Integer, Integer> bars = null;
         Map<Integer, List<Integer>> symbols = null;
         boolean objectiveNext = false;
@@ -72,6 +73,7 @@ public final class SidebarParser {
                 }
             }
             if (line.isEmpty()) {
+                kinds.blank();
                 // Hypixel can leave the area blank for a while. What follows the gap is another section.
                 areaNext = false;
                 objectiveNext = false;
@@ -85,6 +87,7 @@ public final class SidebarParser {
             if (objectiveNext) {
                 objectiveNext = false;
                 out.objective = line;
+                kinds.add(line);
                 continue;
             }
             boolean areaLine = areaNext || startsWithAreaGlyph(raw.plain());
@@ -93,9 +96,11 @@ public final class SidebarParser {
                 Matcher area = matches(SidebarPatterns.AREA_AFTER_TIME, line);
                 if (area != null) {
                     out.area = area.group("area").strip();
+                    kinds.area();
                     continue;
                 }
             }
+            kinds.add(line);
             boolean hadTime = out.time != null;
             if (!read(line, out)) {
                 if (matches(SidebarPatterns.OBJECTIVE, line) != null) {
@@ -116,7 +121,8 @@ public final class SidebarParser {
             out.profileMode = Objects.requireNonNullElse(mode.group("mode"), title.endsWith("☀") ? "Stranded" : "Ironman");
         }
         return out.build(new Sidebar(title, lines, sections, unparsed, bars == null ? Map.of() : bars,
-                symbols == null ? Map.of() : symbols));
+                symbols == null ? Map.of() : symbols,
+                kinds.all()));
     }
 
     /** How many times one symbol repeats at the end of a line with words in front, or 0. */
@@ -173,8 +179,8 @@ public final class SidebarParser {
     private boolean isValueLine(String line) {
         for (TextPattern pattern : new TextPattern[] {SidebarPatterns.AREA, SidebarPatterns.SERVER,
                 SidebarPatterns.DATE, SidebarPatterns.TIME, SidebarPatterns.PROFILE_MODE, SidebarPatterns.PURSE,
-                SidebarPatterns.BITS, SidebarPatterns.COPPER, SidebarPatterns.MOTES, SidebarPatterns.NORTH_STARS,
-                SidebarPatterns.OBJECTIVE, SidebarPatterns.FOOTER}) {
+                SidebarPatterns.BITS, SidebarPatterns.COPPER, SidebarPatterns.SOWDUST, SidebarPatterns.MOTES,
+                SidebarPatterns.NORTH_STARS, SidebarPatterns.OBJECTIVE, SidebarPatterns.FOOTER}) {
             if (matches(pattern, line) != null) {
                 return true;
             }
@@ -208,6 +214,11 @@ public final class SidebarParser {
             out.profileMode = m.group("mode");
         } else if (out.copper == null && (m = matches(SidebarPatterns.COPPER, line)) != null) {
             out.copper = CleanText.number(m.group("amount"));
+        } else if (out.sowdust == null && (m = matches(SidebarPatterns.SOWDUST, line)) != null) {
+            // Shortened ("30.1M") while it rises: a known line, but no exact balance.
+            if (m.group("unit").isEmpty() && m.group("decimals") == null) {
+                out.sowdust = CleanText.number(m.group("amount"));
+            }
         } else if (out.motes == null && (m = matches(SidebarPatterns.MOTES, line)) != null) {
             try {
                 double amount = Double.parseDouble(m.group("amount").replace(",", ""));

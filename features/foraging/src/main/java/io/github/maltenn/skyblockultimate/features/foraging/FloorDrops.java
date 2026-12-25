@@ -109,7 +109,7 @@ public final class FloorDrops implements Feature {
         context.own(particles.watch(Set.of(PARTICLE)));
         context.on(ParticleSeen.class, this::particle);
         context.on(BlockUsed.class, event -> remove(event.position()));
-        context.on(BlockBroken.class, event -> remove(event.position()));
+        context.on(BlockMined.class, event -> remove(event.position()));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), ShardLines.FLOOR, match -> {
             player.feet().ifPresent(feet -> spots.removeNearest(feet, 4));
             found.set(++pickups);

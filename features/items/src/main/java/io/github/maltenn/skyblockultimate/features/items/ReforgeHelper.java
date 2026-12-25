@@ -116,7 +116,7 @@ public final class ReforgeHelper implements Feature {
         context.own(chat.on(context.featureId(), ReforgePatterns.ROLLED, match -> {
             if (reading == null || reading.item().isEmpty()) return;
             var item = reading.item().get();
-            long coins = rollCost(item);
+            long coins = rollCost();
             paid += coins;
             rolls.set(++count);
             spent.set(paid);
@@ -157,8 +157,8 @@ public final class ReforgeHelper implements Feature {
         for (var value : List.of(name, current, best, focus, gain, cost, expected)) value.clear();
     }
 
-    private long rollCost(SkyblockItem item) {
-        return reading.buttonCoins().orElseGet(() -> item.rarity().map(ReforgeTable::rollCost).orElse(0L));
+    private long rollCost() {
+        return reading.buttonCoins().orElse(ReforgeTable.ROLL_COST);
     }
 
     private Element update(SkyblockItem item) {
@@ -226,7 +226,7 @@ public final class ReforgeHelper implements Feature {
             }
         }
         return settings.get(PANEL) ? ReforgeCard.panel(item, modifier, selected, options, smith, settings.get(STONES),
-                target, estimate, rollCost(item), count, paid, warning, prices,
+                target, estimate, rollCost(), count, paid, warning, prices,
                 picks.containsKey(key), parts) : Element.EMPTY;
     }
 }

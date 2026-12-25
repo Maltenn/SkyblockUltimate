@@ -511,7 +511,7 @@ public final class RenderLimitHook {
             }
             return new RenderPlan.Seen(stand.getId(), RenderPlan.Kind.ARMOR_STAND, stand.isInvisible(),
                     name == null ? "" : name.getString(), name != null && stand.isCustomNameVisible(), wears, false,
-                    distance, stand.getX(), stand.getZ(), equipment);
+                    distance, stand.getX(), stand.getZ(), equipment, stand.getY());
         }
         if (entity instanceof ItemEntity item) {
             return new RenderPlan.Seen(item.getId(), RenderPlan.Kind.ITEM, false, "", false, false, false, distance);

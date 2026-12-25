@@ -80,6 +80,7 @@ public final class GardenHud implements Feature {
                 .preview(Pests.PLOTS, "3, 5, 13")
                 .preview(Pests.COOLDOWN, "1m 30s")
                 .preview(Visitors.COUNT, 3L)
+                .preview(Visitors.FULL, false)
                 .preview(Visitors.NEXT, "4m 12s")
                 .preview(Composter.TIME_LEFT, "2h 5m")
                 .preview(Composter.ORGANIC_MATTER, 12_000L)
@@ -207,17 +208,12 @@ public final class GardenHud implements Feature {
                         + values.get(MilestoneAlert.GOAL_ETA)
                         .map(s -> " · " + SkyblockCalendar.countdown(Duration.ofSeconds(s)) + " left").orElse(""))));
         shown(values, FARMING_VISIBLE, FarmingRate.BEST).ifPresent(hint -> lines.add(Ui.row("Fastest", hint)));
-        if (values.get(FarmingRate.CROP).isPresent()) {
-            values.get(Sowdust.PER_HOUR).ifPresent(n -> lines.add(Ui.row("Sowdust/h", compact(n))));
-            values.get(Sowdust.GOAL_ETA).ifPresent(s -> lines.add(Ui.row("Sowdust goal in",
-                    SkyblockCalendar.countdown(Duration.ofSeconds(s)))));
-        }
         shown(values, VISITORS_VISIBLE, Visitors.COUNT).ifPresent(n -> {
             boolean full = values.get(Visitors.FULL).orElse(false);
             lines.add(Ui.row("Visitors", full ? n + " · full" : Long.toString(n), full ? Tone.WARNING : Tone.NEUTRAL));
-            if (!full) {
-                values.get(Visitors.NEXT).ifPresent(t -> lines.add(Ui.row("Next visitor in", t)));
-            }
+            // The line can also say that visitors are not unlocked: only a time belongs here.
+            values.get(Visitors.NEXT).filter(t -> !full && GardenTab.seconds(t).isPresent())
+                    .ifPresent(t -> lines.add(Ui.row("Next visitor in", t)));
         });
         values.get(PestFinder.NEXT_PLOT).ifPresentOrElse(name -> {
             long distance = values.get(PestFinder.NEXT_DISTANCE).orElse(0L);
@@ -289,6 +285,7 @@ public final class GardenHud implements Feature {
 
     private static void sprayDetails(ValueReader values, List<Element> lines, boolean allPlots) {
         values.get(GardenLevel.ROW).ifPresent(text -> lines.add(Ui.value(text)));
+        Sowdust.rows(values, lines);
         GardenStereo.row(values, lines);
         values.get(Mantid.STACKS).filter(n -> n > 0).ifPresent(n -> {
             long seconds = values.get(Mantid.NEXT).orElse(0L);

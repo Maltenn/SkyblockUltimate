@@ -8,8 +8,6 @@ import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Mover;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.board.Board;
-import io.github.maltenn.skyblockultimate.core.ui.board.BoardLines;
-import io.github.maltenn.skyblockultimate.core.ui.board.BoardExtras;
 import io.github.maltenn.skyblockultimate.core.ui.board.BoardLook;
 import io.github.maltenn.skyblockultimate.core.ui.board.IslandLook;
 import io.github.maltenn.skyblockultimate.domain.sidebar.SidebarPatterns;
@@ -64,15 +62,6 @@ public final class SidebarStyle {
     private static final long READ_NANOS = 50_000_000L;
 
     private static Board last;
-    /** The server's lines behind {@link #last}. */
-    private static Board lastRead;
-    private static String linesText = "";
-    private static BoardLines lines = BoardLines.parse("");
-    private static String addedText = "";
-    private static BoardExtras added = BoardExtras.parse("");
-    /** Each line's word with what it said last this session, for the editor. */
-    private static final java.util.LinkedHashMap<String, String> SEEN = new java.util.LinkedHashMap<>();
-    private static final int MOST_SEEN = 100;
     private static Objective readFrom;
     private static BoardLook readFor;
     private static long readAt;
@@ -109,38 +98,6 @@ public final class SidebarStyle {
         return String.join(" | ", parts);
     }
 
-    /** The lines seen this session, as the editor of {@link VanillaStyle#SCOREBOARD_LINES} lists them. */
-    public static java.util.Map<String, String> seen() {
-        return java.util.Collections.unmodifiableMap(SEEN);
-    }
-
-    /** With the lines the player added, which carry any value of the mod. */
-    private static Board extended(Board read, BoardLook look) {
-        String text = VanillaStyle.choice(VanillaStyle.SCOREBOARD_ADDED);
-        if (!text.equals(addedText)) {
-            addedText = text;
-            added = BoardExtras.parse(text);
-        }
-        var host = VanillaStyle.host();
-        if (text.isEmpty() || host == null) return read;
-        int color = look == BoardLook.HYPIXEL ? 0xFFFFFFFF : VanillaStyle.theme().color(ThemeTokens.TEXT) | 0xFF000000;
-        var values = host.values();
-        return added.apply(read, name -> values.get(Id.of(name)).orElse(null), color);
-    }
-
-    /** Read twenty times a second, while its lines change about once. */
-    private static Board chosen(Board read) {
-        String text = VanillaStyle.choice(VanillaStyle.SCOREBOARD_LINES);
-        if (last != null && read.equals(lastRead) && text.equals(linesText)) return last;
-        lastRead = read;
-        BoardLines.see(SEEN, read, MOST_SEEN);
-        if (!text.equals(linesText)) {
-            linesText = text;
-            lines = BoardLines.parse(text);
-        }
-        return lines.apply(read);
-    }
-
     /** Whether our SkyBlock clock card is on the HUD now (then the sidebar's date and time lines are left out). */
     private static boolean clockShown() {
         var host = VanillaStyle.host();
@@ -169,7 +126,7 @@ public final class SidebarStyle {
             BoardLook look = BoardLook.of(VanillaStyle.choice(VanillaStyle.SCOREBOARD_STYLE));
             long now = System.nanoTime();
             if (last == null || readFrom != objective || readFor != look || now - readAt >= READ_NANOS) {
-                Board board = chosen(extended(read(objective, look), look));
+                Board board = read(objective, look);
                 last = board.equals(last) ? last : board;
                 readFrom = objective;
                 readFor = look;

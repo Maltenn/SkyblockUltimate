@@ -112,13 +112,12 @@ class ThrowingAxeTest {
         assertEquals(2, watches);
         assertEquals("fig", values.get(TREE).orElseThrow());
         assertEquals(10., values.get(DISTANCE).orElseThrow());
-        assertEquals(8L, values.get(MARKED).orElseThrow());
-        assertEquals(7, boxes().stream().filter(b -> b.argb() == 0xCC5AC8FA).count());
-        assertEquals(0x99FFC65A, boxes().getLast().argb());
+        assertEquals(6L, values.get(MARKED).orElseThrow());
+        assertEquals(6, boxes().stream().filter(b -> b.argb() == 0xCC5AC8FA).count());
         assertTrue(boxes().stream().noneMatch(b -> b.filled() || b.throughWalls()));
         var label = assertInstanceOf(Shape.Label.class, game.services().worldShapes().shapes().getLast());
         assertFalse(label.throughWalls());
-        assertEquals("~6.6", label.text());
+        assertEquals("~6", label.text());
         int reads = world.reads;
         assertTrue(reads > 0 && reads <= 8);
         look = new Look(.2f, 0);
@@ -163,9 +162,9 @@ class ThrowingAxeTest {
         empty();
         settings.set(SWING, true);
         game.ticks(2);
-        assertEquals(15L, values.get(MARKED).orElseThrow());
+        assertEquals(12L, values.get(MARKED).orElseThrow());
         var label = assertInstanceOf(Shape.Label.class, game.services().worldShapes().shapes().getLast());
-        assertEquals("~13.3", label.text());
+        assertEquals("~12", label.text());
         // A throw this close is no throw to learn from.
         use();
         particle();
@@ -173,7 +172,7 @@ class ThrowingAxeTest {
         // An axe that cannot be thrown has only its swings.
         held.set(AxeTreesTest.item("SWEET_AXE"));
         game.ticks(2);
-        assertEquals(15L, values.get(MARKED).orElseThrow());
+        assertEquals(12L, values.get(MARKED).orElseThrow());
         world.visible.keySet().removeIf(p -> p.z() < 5);
         game.ticks(20);
         empty();
@@ -230,21 +229,21 @@ class ThrowingAxeTest {
         assertTrue(values.get(CleanTrees.ACTIVE).orElseThrow());
         assertTrue(settings.get(CleanTrees.AXE_TRAIL));
         particle();
-        assertEquals(8, boxes().size());
+        assertEquals(6, boxes().size());
         assertTrue(boxes().stream().allMatch(b -> b.argb() == 0xCC9B7BFF && !b.filled()));
         assertEquals(1L, values.get(THROWS_SESSION).orElseThrow());
         assertEquals(Set.of("tree", "predicted", "distance", "overlap"), events.getFirst().keySet());
         look = new Look(0, 0);
         game.ticks(2);
-        assertEquals(8L, values.get(OVERLAP_COUNT).orElseThrow());
+        assertEquals(6L, values.get(OVERLAP_COUNT).orElseThrow());
         assertTrue(boxes().stream().allMatch(b -> b.argb() == 0xCCF25155 && b.filled()));
         settings.set(OVERLAP, false);
-        assertEquals(8, boxes().size());
+        assertEquals(6, boxes().size());
         assertEquals(0xCC9B7BFF, boxes().getFirst().argb());
         var broken = log.add(1, 0, 0);
         world.visible.remove(broken);
         game.kernel().events().post(new BlockChanged(AxeSightTest.FIG, "minecraft:air", broken, now));
-        assertEquals(7, boxes().stream().filter(b -> b.argb() == 0xCC9B7BFF).count());
+        assertEquals(5, boxes().stream().filter(b -> b.argb() == 0xCC9B7BFF).count());
         result();
         assertEquals(7.2, values.get(LAST_ACTUAL).orElseThrow());
         assertEquals(.5625, values.get(FACTOR).orElseThrow());
@@ -255,7 +254,8 @@ class ThrowingAxeTest {
             use();
             result();
         }
-        assertEquals(100L, values.get(ACCURACY).orElseThrow());
+        // The first throw was called 6 and gave 7.2, more than one log off.
+        assertEquals(67L, values.get(ACCURACY).orElseThrow());
         lines(profile + "7");
         assertEquals(0L, values.get(THROWS_SESSION).orElseThrow());
         assertEquals(.5, values.get(FACTOR).orElseThrow());

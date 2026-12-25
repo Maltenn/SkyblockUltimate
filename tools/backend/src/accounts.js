@@ -1,8 +1,9 @@
 // The caller's account, their SkyBlock profiles, and self-service privacy (docs/backend.md §8).
 
 import { ACTIVITIES } from './activities.js';
-import { FLAG_BANNED, FLAG_BOARD_OPT_IN, FLAG_SHADOW, requireSession } from './auth.js';
+import { FLAG_BANNED, FLAG_BOARD_OPT_IN, FLAG_SHADOW, confirmJoin, requireSession } from './auth.js';
 import { HttpError, json, normalizeUuid, now, readJson } from './http.js';
+import { limitRare } from './limits.js';
 import { forgetEverywhere } from './party.js';
 import { exportReports } from './reports.js';
 
@@ -10,6 +11,8 @@ import { exportReports } from './reports.js';
 const MAX_PROFILES = 12;
 const PURCHASE_KEPT =
   'If you bought the client, deleting your account keeps that purchase record (your UUID, the order reference and its dates), so you do not lose what you paid for.';
+const BAN_KEPT =
+  'Your account is blocked from the online features. Deleting your data does not lift that: your UUID and the block stay, and our moderation log keeps its lines for up to two years.';
 const GAME_MODES = new Set(['normal', 'ironman', 'stranded', 'bingo']);
 
 /**
@@ -119,13 +122,51 @@ async function openListings(env, uuid) {
   return lists.flat();
 }
 
-/**
- * GET /v1/privacy/export: what we keep about the caller (/sbu privacy export). The note names what is left out,
- * in the same words for everyone: a shadow flag must not show here.
- */
+/** GET /v1/privacy/export: what we keep about the caller (/sbu privacy export). */
 export async function exportData(request, env) {
-  const account = await requireSession(request, env);
-  const one = (sql) => env.DB.prepare(sql).bind(account.uuid);
+  const { uuid } = await requireSession(request, env);
+  const data = await everythingAbout(env, uuid);
+  // Deleted since the session was checked.
+  if (!data.account) throw new HttpError(401, 'unauthorized', 'sign in again');
+  return json(data);
+}
+
+/**
+ * POST /v1/privacy/export {name, nonce}: the same without a session, for a player who gets none because of a ban.
+ * The nonce comes from /v1/auth/start and the join at Mojang is the same as for signing in. It answers this one
+ * question and opens nothing else: no session, and the account is not touched.
+ */
+export async function exportByJoin(request, env) {
+  return json(await everythingAbout(env, await ownerByJoin(request, env)));
+}
+
+async function ownerByJoin(request, env) {
+  const { uuid } = await confirmJoin(request, env);
+  await limitRare(env, 'privacy', uuid);
+  return uuid;
+}
+
+/**
+ * The account part of the export. Null without one, and also when only a shadow marker is left: a shadow flag must
+ * not show here. A ban does, because the player was told about it when signing in.
+ */
+function accountPart(a) {
+  const banned = a ? (a.flags & FLAG_BANNED) !== 0 : false;
+  if (!a || (a.name === '' && !banned)) return null;
+  if (a.name === '') return { uuid: a.uuid, banned };
+  return {
+    uuid: a.uuid,
+    name: a.name,
+    created: a.created,
+    lastSeen: a.last_seen,
+    leaderboardOptIn: (a.flags & FLAG_BOARD_OPT_IN) !== 0,
+    ...(banned && { banned }),
+  };
+}
+
+/** The note names what is left out, in the same words for everyone who is not banned: a shadow flag must not show. */
+async function everythingAbout(env, uuid) {
+  const one = (sql) => env.DB.prepare(sql).bind(uuid);
   const [acc, profiles, unlocks, equipped, quests, history, purchases] = await env.DB.batch([
     one('SELECT uuid, name, created, last_seen, flags FROM accounts WHERE uuid = ?1'),
     one('SELECT profile_id, cute_name, game_mode, created, last_seen FROM profiles WHERE uuid = ?1'),
@@ -135,18 +176,11 @@ export async function exportData(request, env) {
     one("SELECT action, detail, at FROM audit_log WHERE target = ?1 AND action LIKE 'unlock.%' ORDER BY id"),
     one('SELECT order_ref, granted, revoked, changed FROM client_access WHERE uuid = ?1'),
   ]);
-  const [partyListings, reports] = await Promise.all([openListings(env, account.uuid), exportReports(env, account.uuid)]);
-  const a = acc.results[0];
-  if (!a) throw new HttpError(401, 'unauthorized', 'sign in again');
-  return json({
+  const [partyListings, reports] = await Promise.all([openListings(env, uuid), exportReports(env, uuid)]);
+  const account = accountPart(acc.results[0]);
+  return {
     exported: now(),
-    account: {
-      uuid: a.uuid,
-      name: a.name,
-      created: a.created,
-      lastSeen: a.last_seen,
-      leaderboardOptIn: (a.flags & FLAG_BOARD_OPT_IN) !== 0,
-    },
+    account,
     profiles: profiles.results,
     unlocks: unlocks.results,
     equipped: equipped.results,
@@ -160,8 +194,9 @@ export async function exportData(request, env) {
       'here once they are handled, without who sent them. Not in this file: your requests to join other parties ' +
       '(deleted together with that listing) and moderation records, if there are any (kept for up to two years). ' +
       'The privacy notice says whom to ask about them. ' +
-      PURCHASE_KEPT,
-  });
+      PURCHASE_KEPT +
+      (account?.banned ? ` ${BAN_KEPT}` : ''),
+  };
 }
 
 /**
@@ -181,31 +216,49 @@ async function forgetLate(env, uuid) {
   }
 }
 
-/**
- * DELETE /v1/privacy/account: deletes the caller's account and everything tied to it
- * (/sbu privacy delete). A ban or shadow flag is kept as a bare marker so deleting cannot be used
- * to escape moderation; it holds no other data. The admin log keeps its lines, with the uuid, for two years.
- * A purchase of the client is kept too, and then the answer says so (200 with a note instead of an empty 204).
- */
+/** DELETE /v1/privacy/account: deletes the caller's account and everything tied to it (/sbu privacy delete). */
 export async function deleteAccount(request, env) {
-  const account = await requireSession(request, env);
+  const { uuid } = await requireSession(request, env);
+  return forget(env, uuid);
+}
+
+/** POST /v1/privacy/delete {name, nonce}: the same without a session, as with exportByJoin. */
+export async function deleteByJoin(request, env) {
+  return forget(env, await ownerByJoin(request, env));
+}
+
+/**
+ * A ban or shadow flag is kept as a bare marker (uuid, those two flags, the session counter), so deleting cannot be
+ * used to escape moderation. The admin log keeps its lines, with the uuid, for two years. A purchase of the client
+ * is kept too. The answer names a ban or purchase that stays (200 with a note instead of an empty 204); a shadow
+ * flag is never told.
+ */
+async function forget(env, uuid) {
   // The lobbies first: if one does not answer, the account and the session still stand and the player can try
   // again. The other way round they would be signed out with a listing left open.
-  await forgetEverywhere(env, account.uuid);
+  await forgetEverywhere(env, uuid);
   const stmts = [
-    env.DB.prepare('DELETE FROM profiles WHERE uuid = ?1').bind(account.uuid),
-    env.DB.prepare('DELETE FROM unlocks WHERE uuid = ?1').bind(account.uuid),
-    env.DB.prepare('DELETE FROM equipped WHERE uuid = ?1').bind(account.uuid),
-    env.DB.prepare('DELETE FROM quest_done WHERE uuid = ?1').bind(account.uuid),
+    env.DB.prepare('DELETE FROM profiles WHERE uuid = ?1').bind(uuid),
+    env.DB.prepare('DELETE FROM unlocks WHERE uuid = ?1').bind(uuid),
+    env.DB.prepare('DELETE FROM equipped WHERE uuid = ?1').bind(uuid),
+    env.DB.prepare('DELETE FROM quest_done WHERE uuid = ?1').bind(uuid),
     // The flags as they are now, not as they were when the request came in: a ban can arrive in between.
-    env.DB.prepare('DELETE FROM accounts WHERE uuid = ?1 AND (flags & ?2) = 0').bind(account.uuid, FLAG_BANNED | FLAG_SHADOW),
+    env.DB.prepare('DELETE FROM accounts WHERE uuid = ?1 AND (flags & ?2) = 0').bind(uuid, FLAG_BANNED | FLAG_SHADOW),
     env.DB.prepare(
       "UPDATE accounts SET name = '', created = 0, last_seen = 0, flags = flags & ?2, session_gen = session_gen + 1 WHERE uuid = ?1",
-    ).bind(account.uuid, FLAG_BANNED | FLAG_SHADOW),
+    ).bind(uuid, FLAG_BANNED | FLAG_SHADOW),
   ];
   await env.DB.batch(stmts);
-  await forgetLate(env, account.uuid);
-  const bought = await env.DB.prepare('SELECT 1 AS x FROM client_access WHERE uuid = ?1').bind(account.uuid).first();
-  if (bought) return json({ kept: ['clientPurchases'], note: PURCHASE_KEPT });
+  await forgetLate(env, uuid);
+  const { bought, banned } = await env.DB.prepare(
+    `SELECT EXISTS (SELECT 1 FROM client_access WHERE uuid = ?1) AS bought,
+       EXISTS (SELECT 1 FROM accounts WHERE uuid = ?1 AND (flags & ${FLAG_BANNED}) <> 0) AS banned`,
+  )
+    .bind(uuid)
+    .first();
+  const kept = [...(bought ? ['clientPurchases'] : []), ...(banned ? ['ban'] : [])];
+  if (kept.length > 0) {
+    return json({ kept, note: [bought && PURCHASE_KEPT, banned && BAN_KEPT].filter(Boolean).join(' ') });
+  }
   return new Response(null, { status: 204 });
 }

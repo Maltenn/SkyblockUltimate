@@ -2,11 +2,14 @@ package io.github.maltenn.skyblockultimate.features.world;
 
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
+import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
@@ -16,77 +19,98 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Outlines what the vacuum can take while it is in the hand. Which mobs those are is an idea from SkyHanni
- * VerminHighlighter.kt: two head skins, and silverfish with eight health.
+ * Outlines vermin while the vacuum is in the hand. Hidden behind walls like the vermin themselves. Flies and spiders are
+ * heads on armour stands, silverfish the real mob with 8 health (SkyHanni VerminHighlighter.kt).
  */
 final class VerminMarks {
+    static final String VACUUM = "TURBOMAX_VACUUM", SILVERFISH = "minecraft:silverfish";
     static final ValueKey<Long> NEAR = ValueKey.of("world.vermin_near", Long.class);
     static final ValueKey<Double> DISTANCE = ValueKey.of("world.vermin_distance", Double.class);
-    static final String SILVERFISH = "minecraft:silverfish";
-    private static final double HEALTH = 8, RANGE = 32;
-    private static final int COLOR = 0x9058C4FF, NEAREST = 0xFF58C4FF;
-    private static final int MOST = 24;
+    static final int COLOR = 0x7058C4FF, NEAREST = 0xC058C4FF;
+    private static final int RANGE = 32, HEALTH = 8, MOST = 24;
+    /** The middle of a stand's head: as a part of its height, or where that is unknown above its feet, as for larvas. */
+    private static final double PART = .86, LIFT = 1.4;
 
-    private record Seen(Box box, double distance) {}
+    private record Found(Box box, double distance) {}
 
     private final Mobs mobs;
+    private final Settings settings;
+    private final Values values;
     private final WorldShapes.Handle shapes;
     private final ValuePublisher<Long> near;
     private final ValuePublisher<Double> distance;
-    private Subscription need, watch;
+    private Subscription reads;
     private List<Shape> drawn = List.of();
 
     VerminMarks(FeatureContext context) {
         mobs = context.service(Mobs.class);
+        settings = context.service(Settings.class);
+        values = context.service(Values.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
-        Values values = context.service(Values.class);
         near = context.own(values.publish(NEAR));
         distance = context.own(values.publish(DISTANCE));
-        context.own((Subscription) () -> want(false));
+        context.own((Subscription) this::stop);
+        context.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> update()));
+        context.own(values.observe(SkyblockValues.AREA, ignored -> update()));
+        context.own(settings.onChange(RiftVermin.OUTLINE, ignored -> update()));
+        context.on(MobsUpdated.class, ignored -> read());
+        update();
     }
 
-    void want(boolean on) {
-        if (on == (need != null)) return;
-        if (on) {
-            need = mobs.need();
-            watch = mobs.watchBodies(Set.of(SILVERFISH));
-            return;
+    private void update() {
+        boolean wanted = settings.get(RiftVermin.OUTLINE)
+                && values.get(SkyblockValues.HELD_ITEM).filter(item -> item.id().equals(VACUUM)).isPresent()
+                && VerminPatterns.AREA.compiled().matcher(values.get(SkyblockValues.AREA).orElse("")).matches();
+        if (!wanted) stop();
+        else if (reads == null) {
+            var need = mobs.need();
+            var bodies = mobs.watchBodies(Set.of(SILVERFISH));
+            reads = () -> {
+                bodies.close();
+                need.close();
+            };
         }
-        watch.close();
-        need.close();
-        need = watch = null;
-        draw(List.of());
+    }
+
+    private void stop() {
+        if (reads == null) return;
+        reads.close();
+        reads = null;
         near.clear();
         distance.clear();
+        draw(List.of());
     }
 
-    void read() {
-        Vec3 feet = need == null ? null : mobs.player().orElse(null);
-        if (feet == null) return;
-        var found = new ArrayList<Seen>();
-        for (var head : mobs.heads())
-            if (RiftSkins.VERMIN.contains(head.texture()))
-                add(found, Box.around(head.position().add(0, 1.4, 0), .7, .7), feet);
-        for (var body : mobs.bodies())
-            if (body.type().equals(SILVERFISH) && body.maxHealth().orElse(0) == HEALTH) add(found, body.box(), feet);
-        found.sort(Comparator.comparingDouble(Seen::distance));
+    private void read() {
+        if (reads == null) return;
+        Vec3 feet = mobs.player().orElse(null);
+        var found = new ArrayList<Found>();
+        if (feet != null) {
+            for (var head : mobs.heads())
+                if (RiftSkins.VERMIN.contains(head.texture()))
+                    add(found, Box.around(head.position().add(0, mobs.headBox(head.id())
+                            .map(b -> (b.max().y() - b.min().y()) * PART - .35).orElse(LIFT), 0), .7, .7), feet);
+            for (var body : mobs.bodies())
+                if (body.type().equals(SILVERFISH) && body.maxHealth().orElse(0) == HEALTH) add(found, body.box(), feet);
+        }
+        found.sort(Comparator.comparingDouble(Found::distance));
         near.set((long) found.size());
         if (found.isEmpty()) distance.clear();
         else distance.set(Math.round(found.getFirst().distance * 10) / 10.0);
-        var next = new ArrayList<Shape>();
-        for (Seen one : found.subList(0, Math.min(MOST, found.size())))
-            next.add(new Shape.Outline(one.box, next.isEmpty() ? NEAREST : COLOR, false, false));
-        draw(next);
+        var marks = new ArrayList<Shape>();
+        for (var one : found.subList(0, Math.min(MOST, found.size())))
+            marks.add(new Shape.Outline(one.box, marks.isEmpty() ? NEAREST : COLOR, false, false));
+        draw(marks);
     }
 
-    private static void add(List<Seen> found, Box box, Vec3 feet) {
-        double away = box.center().distanceTo(feet);
-        if (away <= RANGE) found.add(new Seen(box, away));
+    private static void add(List<Found> found, Box box, Vec3 feet) {
+        double distance = box.center().distanceTo(feet);
+        if (distance <= RANGE) found.add(new Found(box, distance));
     }
 
-    private void draw(List<Shape> next) {
-        if (next.equals(drawn)) return;
-        drawn = List.copyOf(next);
+    private void draw(List<Shape> marks) {
+        if (marks.equals(drawn)) return;
+        drawn = List.copyOf(marks);
         shapes.set(drawn);
     }
 }

@@ -9,7 +9,12 @@ final class FlowStreak {
     record Ended(long blocks, long seconds, boolean maxed) {}
     private record Hit(long at, String material, boolean direct) {}
 
+    /** Spread blocks of a break go first when the server breaks blocks (SkyHanni MiningApi.kt). */
+    static final long BEFORE = 250;
+
     private final LinkedHashMap<Vec3, Hit> recent = new LinkedHashMap<>();
+    /** Changes without a break beside them yet. */
+    private final LinkedHashMap<Vec3, Hit> early = new LinkedHashMap<>();
     private long count, start, deadline;
     private long cappedAt = -1;
 
@@ -18,28 +23,41 @@ final class FlowStreak {
         Hit prior = recent.get(position);
         if (prior != null && now - prior.at < (prior.direct ? 1000 : 2000)) return false;
         remember(position, new Hit(now, material, true));
-        return bulk(1, now);
+        early.remove(position);
+        bulk(1, now);
+        early.entrySet().removeIf(entry -> {
+            Hit hit = entry.getValue();
+            if (now < hit.at || now - hit.at > BEFORE) return true;
+            if (!hit.material.equals(material) || !near(entry.getKey(), position)) return false;
+            remember(entry.getKey(), hit);
+            add(1, now);
+            return true;
+        });
+        return true;
     }
 
     boolean spread(Vec3 position, String material, long now) {
         expire(now);
-        if (count == 0) return false;
         Hit prior = recent.get(position);
         if (prior != null && now - prior.at < 2000) return false;
         for (var entry : recent.reversed().entrySet()) {
             Hit hit = entry.getValue();
             if (now - hit.at > 500) break;
             Vec3 p = entry.getKey();
-            if (hit.direct && hit.material.equals(material)
-                    && Math.abs(p.x() - position.x()) <= 3
-                    && Math.abs(p.y() - position.y()) <= 3
-                    && Math.abs(p.z() - position.z()) <= 3) {
+            if (hit.direct && hit.material.equals(material) && near(p, position)) {
                 remember(position, new Hit(now, material, false));
                 add(1, now);
                 return true;
             }
         }
+        early.putLast(position, new Hit(now, material, false));
+        if (early.size() > 128) early.pollFirstEntry();
         return false;
+    }
+
+    private static boolean near(Vec3 p, Vec3 position) {
+        return Math.abs(p.x() - position.x()) <= 3 && Math.abs(p.y() - position.y()) <= 3
+                && Math.abs(p.z() - position.z()) <= 3;
     }
 
     private void remember(Vec3 position, Hit hit) {

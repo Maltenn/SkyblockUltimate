@@ -12,6 +12,28 @@ combat_1 combat_3 crimson_isle winter dungeon_hub rift crystal_hollows fishing_1
 safari lotus_atoll""".split())
 
 
+# Where our guide (docs/game/guides/fairy-souls.md) is newer than the source: a place to move, or None to add one.
+# When the source takes one over, the build stops: check the place and drop the row here.
+OURS = {
+    # The wiki moved it on 2026-12-18; SkyHanni-REPO's graph has a fairy_soul node one block from there too.
+    "foraging_1": [((-479, 107, -60), (-475, 100, -65))],
+    # Fairylosophy Tower, there after [YEET FAIRY]. Wiki list of the Rift Dimension, revision 685895.
+    "rift": [(None, (253, 123, 90))],
+}
+
+
+def corrected(mode, points, ours):
+    points = list(points)
+    for old, new in ours.get(mode, []):
+        near = [p for p in points if p != old and max(abs(a - b) for a, b in zip(p, new)) <= 8]
+        if near or (old is not None and old not in points):
+            raise ValueError(f"Review our {new} in {mode}, the source changed: {near}")
+        if old is not None:
+            points.remove(old)
+        points.append(new)
+    return sorted(points)
+
+
 def coordinate(value):
     if not isinstance(value, str) or not re.fullmatch(r"-?[0-9]+(?:,-?[0-9]+){2}", value):
         raise ValueError(f"Bad coordinate: {value!r}")
@@ -21,7 +43,7 @@ def coordinate(value):
     return x, y, z
 
 
-def build(root, revision):
+def build(root, revision, ours=OURS):
     notice = (root / "LICENSE").read_text(encoding="utf8")
     if not notice.startswith("MIT License\n\nCopyright (c) 2020 Moulberry"):
         raise ValueError("Review data license")
@@ -40,10 +62,13 @@ def build(root, revision):
         points = sorted(map(coordinate, rows))
         if len(set(points)) != len(points):
             raise ValueError(f"Duplicate position in {mode}")
-        islands[mode] = [list(point) for point in points]
+        islands[mode] = points
+    islands = {mode: [list(point) for point in corrected(mode, islands.get(mode, []), ours)]
+               for mode in sorted(islands.keys() | ours.keys())}
     credit = (f"Source: NotEnoughUpdates-REPO, https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO, {PATH}, "
               f"commit {revision}, MIT License, {notice.splitlines()[2]} (fairy_souls.LICENSE.txt). "
-              "Changed: positions sorted and written as numbers, the remark left out.")
+              "Changed: positions sorted and written as numbers, the remark left out"
+              + ("; the last soul of The Park and the one in the Rift placed by our own guide." if ours else "."))
     return dict(notice=credit, revision=revision, max=maximum, islands=islands)
 
 

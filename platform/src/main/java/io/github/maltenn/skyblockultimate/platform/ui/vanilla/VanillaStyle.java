@@ -46,10 +46,6 @@ public final class VanillaStyle {
     public static final Setting<Boolean> SCOREBOARD_TITLE = Setting.toggle("appearance.game_ui.scoreboard_title", false);
     /** The server's website line and the lobby id on the scoreboard: hidden by default. */
     public static final Setting<Boolean> SCOREBOARD_SERVER = Setting.toggle("appearance.game_ui.scoreboard_server", false);
-    /** Which lines the scoreboard shows and in which order: {@link io.github.maltenn.skyblockultimate.core.ui.board.BoardLines}. */
-    public static final Setting<String> SCOREBOARD_LINES = Setting.text("appearance.game_ui.scoreboard_lines", "");
-    /** Lines the player added to the server's: {@link io.github.maltenn.skyblockultimate.core.ui.board.BoardExtras}. */
-    public static final Setting<String> SCOREBOARD_ADDED = Setting.text("appearance.game_ui.scoreboard_added", "");
     /** How the scoreboard is drawn: the designs Marc kept (rounds 12 and 13), the same in every look. */
     public static final Setting<String> SCOREBOARD_STYLE = Setting.choice("appearance.game_ui.scoreboard_style",
             BoardLook.RECEIPT.id(), Arrays.stream(BoardLook.values()).map(BoardLook::id).toArray(String[]::new));
@@ -77,7 +73,7 @@ public final class VanillaStyle {
 
     static final Id FEATURE = Id.of("appearance.game_ui");
     private static final List<Setting<?>> SETTINGS = List.of(TOOLTIPS, CHAT, TAB_LIST, TAB_HEADER, SCOREBOARD,
-            SCOREBOARD_STYLE, SCOREBOARD_LINES, SCOREBOARD_ADDED, SCOREBOARD_ICONS, TOOLTIP_SKIN, TOOLTIP_EFFECT, TOOLTIP_HEADER, TOOLTIP_ENCHANTS, SCOREBOARD_TITLE, SCOREBOARD_SERVER, BOSS_BAR, POTION_EFFECTS, ORIGINAL_COLORS);
+            SCOREBOARD_STYLE, SCOREBOARD_ICONS, TOOLTIP_SKIN, TOOLTIP_EFFECT, TOOLTIP_HEADER, TOOLTIP_ENCHANTS, SCOREBOARD_TITLE, SCOREBOARD_SERVER, BOSS_BAR, POTION_EFFECTS, ORIGINAL_COLORS);
 
     /** The areas, each switched by its setting and off for the session after a failure. */
     public enum Area {

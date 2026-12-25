@@ -335,6 +335,8 @@
   "skyblockultimate.setting.fishing.totem.warn_sound": "Sound with that warning",
   "skyblockultimate.setting.fishing.totem.range_warning": "Tell me when I step out of it",
   "skyblockultimate.feature.fishing.tracker.words": "fishing profit, catches per hour, money from fishing, ironman npc prices, fishing overlay, fishing stats",
+  "skyblockultimate.setting.fishing.tracker.bait_costs": "Take bait costs off the profit",
+  "skyblockultimate.setting.fishing.tracker.bait_costs.desc": "Bait at its Bazaar buy price, shown in its own row.",
   "skyblockultimate.feature.fishing.party_catches": "Party catches",
   "skyblockultimate.feature.fishing.party_catches.desc": "Shows who in your party caught a rare sea creature, and how far away they are.",
   "skyblockultimate.feature.fishing.party_catches.words": "friend caught, party yeti, party thunder, jawbus call, cocooned, feesh, skyhanni, loot share",
