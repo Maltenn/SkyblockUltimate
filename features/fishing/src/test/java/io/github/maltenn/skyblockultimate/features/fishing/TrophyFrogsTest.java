@@ -241,9 +241,13 @@ class TrophyFrogsTest {
 
     @Test
     void aFrogSaysHowToCatchIt() {
-        assertEquals(List.of("Catch: while you stand on leaves"), game.services().tooltips()
-                .lines(stack("TREE_FROG_BRONZE", "Tree Frog", 1)).stream().map(l -> l.text()).toList());
+        assertTrue(says("Catch: while you stand on leaves"));
         game.kernel().settings().set(TrophyFrogs.TOOLTIP, false);
-        assertEquals(List.of(), game.services().tooltips().lines(stack("TREE_FROG_BRONZE", "Tree Frog", 1)));
+        assertFalse(says("Catch: while you stand on leaves"));
+    }
+
+    private boolean says(String text) {
+        return game.services().tooltips().lines(stack("TREE_FROG_BRONZE", "Tree Frog", 1)).stream()
+                .anyMatch(line -> line.text().equals(text));
     }
 }

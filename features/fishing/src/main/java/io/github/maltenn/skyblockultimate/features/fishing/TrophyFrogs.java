@@ -131,13 +131,13 @@ public final class TrophyFrogs implements Feature {
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(owner, FrogPatterns.CATCH, match -> line(match, false)));
         context.own(chat.on(owner, FrogPatterns.DISCOVERY, match -> line(match, true)));
-        FrogGuide.tooltips(context);
         context.own(context.service(ChatFilter.class).add(owner, this::filter));
         context.own(context.service(MenuPanels.class).add(owner, contents ->
                 settings.get(MENU_PANEL) && contents.menu().filter(menus::relevant).isPresent()
                         ? FrogMenus.panel(book) : Element.EMPTY));
         context.own(context.service(Hud.class).add(widget()));
         context.scheduler().every(20, this::freshness);
+        FrogGuide.tooltips(context);
     }
 
     private void restore() {
