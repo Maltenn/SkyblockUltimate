@@ -553,6 +553,36 @@ class RoomMarksTest {
         assertFalse(blocks.reader.reading(), "all found");
     }
 
+    @Test void theirOwnWarpIsKeptAndNamedOnTheNextVisit() {
+        settings.set(RoomMarks.ROUTE, true);
+        visit(0);
+        rotate(0, 0);
+        walk(8, .5);
+        // As the game reports a right-click: the item, the eyes, the look, the time and the sneak key.
+        game.kernel().events().post(new ItemUsed(item("ASPECT_OF_THE_VOID", Map.of("ethermerge", 1)), feet.add(0, 1.62, 0), new Vec3(0, 0, 1), now, true));
+        feet = P.add(-12, 0, 10);
+        now += 100;
+        game.ticks(2);
+        walk(-12, 12);
+        chest(P.add(-12, 0, 13));
+        var steps = RoomRoute.read(settings.get(RoomMarks.ROUTES)).steps();
+        assertEquals(1, steps.stream().filter(s -> s.kind().equals(RoomRoute.WARP)).count(), steps.toString());
+        // A lag jump without an item is no way to follow.
+        feet = P.add(-9, 0, -9);
+        game.ticks(2);
+        walk(-9, -4);
+        chest(P.add(-9, 0, -3));
+        var gap = RoomRoute.read(settings.get(RoomMarks.ROUTES).split(";")[1]);
+        assertNull(gap.from(), "not from the last secret, which lies across the jump");
+        assertEquals(8, gap.steps().getFirst().x(), "but from where the jump ended");
+
+        feet = P.add(7, 0, .5);
+        join("2B", 5);
+        visit(0);
+        rotate(0, 0);
+        assertEquals(1, shapes().stream().filter(s -> s instanceof Shape.Label l && l.text().equals("Etherwarp")).count());
+    }
+
     @Test void deathAndLeavingBreakTheWay() {
         visit(0);
         rotate(0, 0);

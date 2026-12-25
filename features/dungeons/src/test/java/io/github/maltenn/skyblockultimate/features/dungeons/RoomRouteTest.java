@@ -195,6 +195,90 @@ class RoomRouteTest {
         }
     }
 
+    /**
+     * A thousand visits in which everything happens in any order: running in loops, warps and pearls, lag, death, loot, a
+     * rotation that comes late. Every way kept was walked: none leads over a place the player was thrown across by the server.
+     */
+    @Test void randomVisitsLeaveOnlyWaysThatWereWalked() {
+        int kept = 0, warps = 0;
+        for (int seed = 0; seed < 1000; seed++) {
+            var r = new java.util.Random(seed);
+            var recorder = new RouteRecorder();
+            // Where the player has been since nothing broke the way last.
+            var trail = new ArrayList<Vec3>();
+            var pending = new ArrayList<Vec3>();
+            Vec3 feet = at(2 + r.nextInt(26), 70, 2 + r.nextInt(26));
+            long now = 0, thrownAt = -10_000;
+            double walked = 0;
+            boolean ghost = false;
+            for (int step = 0; step < 150; step++) {
+                int what = r.nextInt(40);
+                Vec3 before = feet;
+                if (what == 0 && now - thrownAt > RouteRecorder.PEARL_MS) {
+                    // Lag or a leap to a teammate. Right after a throw nobody could tell it from the landing.
+                    feet = at(2 + r.nextInt(26), 70, 2 + r.nextInt(26));
+                    if (feet.distanceTo(before) > 6) {
+                        trail.clear();
+                        walked = 0;
+                    }
+                } else if (what == 1) {
+                    recorder.died();
+                    ghost = true;
+                    trail.clear();
+                } else if (what == 2 || what == 3) {
+                    boolean pearl = r.nextBoolean(), sneaking = r.nextBoolean();
+                    recorder.used(pearl ? "ENDER_PEARL" : "ASPECT_OF_THE_VOID", sneaking, now);
+                    thrownAt = now;
+                    if (r.nextInt(4) > 0) {
+                        // It lands, at once or while the player walks on.
+                        for (int wait = r.nextInt(3); wait > 0 && !pearl; wait--) recorder.feet(feet = feet.add(.4, 0, 0), now += 100);
+                        Vec3 to = at(2 + r.nextInt(26), 70, 2 + r.nextInt(26));
+                        if (to.distanceTo(feet) > 7 && to.distanceTo(feet) < 40) feet = to;
+                    }
+                } else if (what < 8) {
+                    String kind = List.of("chest", "item", "bat", "lever", "essence").get(r.nextInt(5));
+                    Vec3 block = RoomMark.block(feet.add(1, 0, 0));
+                    recorder.reach(kind, block);
+                    ghost = false;
+                    if (r.nextInt(5) == 0) pending.add(block);
+                    else if (r.nextInt(6) == 0) recorder.drop(kind, block);
+                    else {
+                        var leg = recorder.take("Andesite", FRAME, kind, block);
+                        if (leg != null) {
+                            kept++;
+                            var steps = leg.route().steps();
+                            assertTrue(steps.size() <= RoomRoute.STEPS);
+                            assertEquals(kind, leg.route().to().kind());
+                            assertTrue(leg.route().cost() <= walked + 12, "seed " + seed + ": " + leg.route().cost() + " for " + walked);
+                            for (int i = 1; i < steps.size() - 1; i++) {
+                                var a = steps.get(i - 1);
+                                var b = steps.get(i);
+                                if (!b.kind().equals(RoomRoute.WALK)) warps++;
+                                if (a.secret() || !b.kind().equals(RoomRoute.WALK)) continue;
+                                for (double t = 0; t <= 1; t += .1) {
+                                    Vec3 p = FRAME.toWorld(new Vec3(a.x() + (b.x() - a.x()) * t, a.y(), a.z() + (b.z() - a.z()) * t));
+                                    assertTrue(trail.stream().anyMatch(q -> q.distanceTo(p) < 5.5), "seed " + seed + ": never walked " + p + " of " + steps);
+                                }
+                            }
+                        }
+                        walked = 0;
+                        if (trail.isEmpty()) trail.add(feet);
+                    }
+                    for (var block2 : pending) if (r.nextBoolean()) recorder.drop(kind, block2);
+                    pending.clear();
+                } else {
+                    double turn = r.nextDouble() * 6.3, far = r.nextDouble() * 2.8;
+                    feet = new Vec3(Math.clamp(feet.x() + Math.cos(turn) * far, -199, -171), 70 + (r.nextInt(6) == 0 ? .42 : 0),
+                            Math.clamp(feet.z() + Math.sin(turn) * far, -199, -171));
+                }
+                walked += feet.distanceTo(before);
+                if (!ghost) trail.add(feet);
+                recorder.feet(feet, now += 100);
+            }
+        }
+        assertTrue(kept > 1000 && warps > 100, kept + " ways with " + warps + " warps");
+    }
+
     /** From (x, 1) along x to a chest behind the end. */
     private static RoomRoute way(int x, int length, int z) {
         return new RoomRoute("Andesite", false, List.of(new RoomRoute.Step("walk", x, -20, 1), new RoomRoute.Step("walk", x, -20, 1 + length),
