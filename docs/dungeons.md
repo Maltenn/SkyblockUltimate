@@ -447,6 +447,29 @@ Both triggers still come with the statistics off (`best` is then always false), 
 and to-dos wait for them.
 Floor and time come from the sidebar, so this also works with the score card switched off.
 
+## Run history (`dungeons.run_log`, #1457)
+
+`/sbu runs` prints the last ten finished Catacombs runs of the profile in your own chat, newest at the bottom, then the
+totals. `/sbu runs f7` (or `7`, `m7`, `e`) does it for one floor, with best and typical time. No card, no alert.
+
+```
+F7 6:12 · 305 S+ · Mage · 14 secrets · 1 death · 25m ago
+F7 5:58 · 180 B, lost · Mage · ~6 secrets · 3 deaths · 12m ago
+2 runs · 1 lost · 1 S+ · 6.5 runs/h
+```
+
+- **A run** is stored once, when Hypixel prints `Team Score`. Below S it counts as lost until its `Defeated` line comes, also after a
+  disconnect in between. A run you leave before the end is not in the list.
+- **Secrets** are Hypixel's own number from the end screen; `~` marks our count from [personal secrets](#personal-secrets-dungeonssecrets-353).
+- **Deaths** are your own. Joining more than a minute into a run leaves them out, as earlier ones were not seen. The class comes from
+  the teammate reading, so it is missing with that feature off.
+- **Runs per hour** goes from the start of the first run to the end of the last one, over the latest runs with less than 15 minutes
+  between them. Queueing and Croesus count.
+- The newest 100 runs are kept per profile on this PC and sent nowhere. Best and typical time are over these runs;
+  `dungeons.stats` keeps the lasting best.
+- **No chest profit.** Croesus names a run by floor and age only and the end-room chest does not say that you bought it, so matching
+  coins to a run would be a guess.
+
 ## Run splits (`dungeons.splits`, #228)
 
 Mort starts the clock once. The card compares the current segment against its fastest
