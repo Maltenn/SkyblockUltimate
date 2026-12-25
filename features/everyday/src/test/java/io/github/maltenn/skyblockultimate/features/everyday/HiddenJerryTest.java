@@ -88,7 +88,7 @@ class HiddenJerryTest {
         chat("☺ A Blue Jerry appeared!");
         advance(164);
         assertEquals(192L, values.get(HiddenJerry.COOLDOWN_LEFT).orElseThrow());
-        var detail = Ui.line("1 found this session · last Blue");
+        var detail = Ui.row("This session", "1 found · last Blue");
         assertEquals(Ui.card(Ui.row("Next Jerry", "in 3m 12s", Tone.NEUTRAL), Ui.meter(1 - 192f / 360, Tone.INFO),
                 detail), HiddenJerry.content(values));
         advance(192);

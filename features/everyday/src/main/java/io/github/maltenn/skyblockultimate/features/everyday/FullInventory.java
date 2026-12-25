@@ -184,7 +184,7 @@ public final class FullInventory implements Feature {
         if (skipped || alert == SlotSpace.Alert.NONE) return;
         long count = space.empty();
         boolean strong = alert == SlotSpace.Alert.FULL;
-        if (settings.get(TITLE)) alerts.notice("minecraft:chest", strong ? "Inventory full" : "Inventory: " + count + " free", 3);
+        if (settings.get(TITLE)) alerts.notice("minecraft:chest", strong ? "Inventory full" : count + (count == 1 ? " slot free" : " slots free"), 3);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
         if (strong) triggers.fire(Id.of("inventory.full"), Map.of("empty", count));
         else triggers.fire(Id.of("inventory.low"), Map.of("empty", count, "threshold", settings.get(THRESHOLD)));

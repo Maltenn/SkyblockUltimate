@@ -288,7 +288,7 @@ public final class GriffinCheck implements Feature {
                 default -> throw new IllegalStateException(state);
             };
             alerts.line(message, 3);
-            if (settings.get(TITLE)) alerts.notice("minecraft:feather", "Griffin!", 2);
+            if (settings.get(TITLE)) alerts.notice("minecraft:feather", "Check your Griffin", 2);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
             triggers.fire(Id.of("diana.wrong_pet"), Map.of("verdict", state, "pet", name, "rarity", rank,
                     "stage", stage.name().toLowerCase(Locale.ROOT)));
@@ -328,9 +328,10 @@ public final class GriffinCheck implements Feature {
         Card view = values.get(CARD).orElse(null);
         if (view == null) return Element.EMPTY;
         Tone tone = view.verdict().bad() ? Tone.WARNING : view.verdict() == Verdict.OK ? Tone.SUCCESS : Tone.INFO;
-        String label = view.pet().isEmpty() ? view.verdict() == Verdict.NO_PET ? "No pet" : "Unknown" : view.pet();
-        return Ui.card(Ui.header("Griffin", Ui.value(label, tone)), List.of(
-                Ui.row(view.rarity(), "Needs " + view.minimum()),
+        String label = view.pet().isEmpty() ? view.verdict() == Verdict.NO_PET ? "None" : "Unknown"
+                : (view.rarity().isEmpty() ? "" : view.rarity() + " ") + view.pet();
+        return Ui.card(Ui.header("Pet", Ui.value(label, tone)), List.of(
+                view.verdict() == Verdict.OK ? Element.EMPTY : Ui.row("Needs", view.minimum() + " Griffin"),
                 view.verdict() == Verdict.UNKNOWN_PET ? Ui.hint("Open your pets menu to read the rarity") : Element.EMPTY));
     }
 }

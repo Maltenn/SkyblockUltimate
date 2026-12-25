@@ -65,7 +65,7 @@ class PickupLogTest {
     @Test void valuesTriggersAndCard() {
         settings.set(PickupLog.ALERT_VALUE, 30L);
         settings.set(PickupLog.SESSION, false);
-        assertEquals(Ui.card("Pickups", Ui.hint("Pick something up")), PickupDisplay.content(values));
+        assertEquals(Element.EMPTY, PickupDisplay.content(values));
         post(new ItemGained("COAL", "COAL", "Coal", 3));
         assertEquals("Coal", values.get(PickupLog.LAST_ITEM).orElseThrow());
         assertEquals("COAL", values.get(PickupLog.LAST_ID).orElseThrow());
@@ -80,12 +80,12 @@ class PickupLogTest {
         assertEquals(fields.getFirst(), fields.get(1));
         assertEquals(-12L, fields.getLast().get("count"));
         assertEquals(Ui.card(Ui.header("Pickups", Ui.value("30 coins", Tone.SUCCESS)), List.of(
-                Ui.itemRow("DIRT", "Dirt", Span.of("-12", Tone.DANGER.text())),
+                Ui.itemRow("DIRT", "Dirt", Span.of("−12", Tone.DANGER.text())),
                 Ui.itemRow("COAL", "Coal", Span.of("+3 · 30 coins", Tone.SUCCESS.text())))), PickupDisplay.content(values));
         now = now.plusSeconds(8);
         replay.ticks(20);
         assertEquals(0, values.get(PickupLog.WINDOW).orElseThrow());
-        assertEquals(Ui.card("Pickups", Ui.hint("Pick something up")), PickupDisplay.content(values));
+        assertEquals(Element.EMPTY, PickupDisplay.content(values));
     }
 
     @Test void delayedTransfersAndSettings() {
@@ -202,7 +202,7 @@ class PickupLogTest {
             assertEquals(PickupDisplay.content(reader), display.draw(reader));
         }
         for (long n : new long[] {0, 7, -12, 999, 1_000, -1_000, 1_234_567, -98_765_432_100L}) {
-            assertEquals(String.format(Locale.US, "%+,d", n), Format.signed(n));
+            assertEquals(String.format(Locale.US, "%+,d", n).replace('-', '−'), Format.signed(n));
         }
     }
 }

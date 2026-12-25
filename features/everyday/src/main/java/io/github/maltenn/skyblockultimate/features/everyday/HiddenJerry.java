@@ -251,7 +251,7 @@ public final class HiddenJerry implements Feature {
             String colour = values.get(LAST_COLOUR).orElseThrow();
             detail = "golden".equals(colour) && values.get(SINCE_LAST).orElse(60L) < 60
                     ? Ui.chip("Golden", Tone.WARNING)
-                    : Ui.line(count + " found this session · last " + Character.toUpperCase(colour.charAt(0)) + colour.substring(1));
+                    : Ui.row("This session", count + " found · last " + Character.toUpperCase(colour.charAt(0)) + colour.substring(1));
         }
         return switch (values.get(STATE).orElse("")) {
             case "cooldown" -> Ui.card(Ui.row("Next Jerry", "in " + SkyblockCalendar.countdown(Duration.ofSeconds(left)), Tone.NEUTRAL),

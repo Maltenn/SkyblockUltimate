@@ -57,7 +57,7 @@ public final class WarpAlias implements Feature, CommandAliases.Provider {
             String name = use.typed().toLowerCase(Locale.ROOT);
             if (!use.sent().equals(active.get(name))) return;
             last.set(name);
-            if (seen.add(name) && settings.get(HINT)) alerts.line("/" + name + " → /" + use.sent(), 3);
+            if (seen.add(name) && settings.get(HINT)) alerts.line("/" + name + " runs /" + use.sent(), 3);
             triggers.fire(Id.of("everyday.warp_alias_used"), Map.of("alias", name, "command", use.sent()));
         }));
     }

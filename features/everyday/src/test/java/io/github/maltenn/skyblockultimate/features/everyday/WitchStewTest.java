@@ -122,7 +122,7 @@ class WitchStewTest {
         carry("WARMED_FLAKES", "Warmed Flakes", 20);
         open(needs(10, "§fWarmed Flakes §8x64"), needs(11, "Warmed Flakes x64"), stew(12, "Requires:", "Moss x5", "", EATEN));
         String text = panel();
-        assertTrue(text.contains("Eaten1/3"), text);
+        assertTrue(text.contains("WitchesStew1/3eaten"), text);
         assertTrue(text.contains("30/128"), text);
         assertFalse(text.contains("Moss"), text);
         assertEquals(1L, value(WitchStew.EATEN));

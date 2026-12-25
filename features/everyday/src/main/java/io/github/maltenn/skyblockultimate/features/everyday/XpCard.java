@@ -23,24 +23,21 @@ final class XpCard {
         var panel = reader.get(SkyblockXp.PANEL);
         if (panel.isEmpty()) return Element.EMPTY;
         Panel p = panel.get();
-        String level = p.level().isPresent() ? "Level " + p.level().getAsLong() : "";
+        String title = p.level().isPresent() ? "SkyBlock Level " + p.level().getAsLong() : "SkyBlock XP";
+        Element progress = Element.EMPTY;
         var rows = new ArrayList<Element>();
         if (p.progress().isPresent()) {
             long xp = p.progress().getAsLong();
-            level += " · " + xp + "/100 XP";
+            progress = Ui.value(xp + "/100 XP");
             rows.add(Ui.meter(xp / 100f, Tone.SUCCESS));
         }
-        rows.add(Ui.row("Session XP", "+" + p.session(), Tone.SUCCESS));
+        rows.add(Ui.row("Session XP", "+" + p.session() + (p.rate() > 0 ? " · " + p.rate() + "/h" : ""), Tone.SUCCESS));
         if (!p.sources().isEmpty()) rows.add(Ui.line(p.sources()));
-        if (p.rate() > 0) {
-            String eta = "";
-            if (p.progress().isPresent()) {
-                long seconds = Math.round((100 - p.progress().getAsLong()) * 3600.0 / p.rate());
-                eta = "next level in " + SkyblockCalendar.countdown(Duration.ofSeconds(seconds));
-            }
-            rows.add(Ui.row(p.rate() + " XP/h", eta));
+        if (p.rate() > 0 && p.progress().isPresent()) {
+            long seconds = Math.round((100 - p.progress().getAsLong()) * 3600.0 / p.rate());
+            rows.add(Ui.row("Next level in", SkyblockCalendar.countdown(Duration.ofSeconds(seconds))));
         }
         if (!p.unlock().isEmpty()) rows.add(Ui.line(p.unlock()));
-        return Ui.card(Ui.header("SkyBlock XP", Ui.value(level.strip())), rows);
+        return Ui.card(Ui.header(title, progress), rows);
     }
 }

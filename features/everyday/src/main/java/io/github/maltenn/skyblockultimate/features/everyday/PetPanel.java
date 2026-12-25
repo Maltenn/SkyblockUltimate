@@ -25,6 +25,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.Duration;
 import java.time.InstantSource;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 @RegisterFeature(id = "everyday.pet")
@@ -224,13 +225,18 @@ public final class PetPanel implements Feature {
         double fraction = reader.get(PERCENT).orElse(-1.0);
         long speed = reader.get(RATE).orElse(0L);
         String next = reader.get(LEVEL).map(n -> "level " + (n + 1)).orElse("next level");
-        return Ui.card(Ui.header(title, Ui.value(reader.get(RARITY).orElse(""), Tone.ACCENT)), List.of(
-                capped ? Ui.row("Max level", "") : fraction < 0 ? Element.EMPTY
+        return Ui.card(Ui.header(title, Ui.value(capped ? "Max level" : rarity(reader.get(RARITY).orElse("")), Tone.ACCENT)), List.of(
+                capped || fraction < 0 ? Element.EMPTY
                         : Ui.row("To " + next, Format.shortNumber(fraction) + "%"),
-                fraction < 0 ? Element.EMPTY : Ui.meter((float) (fraction / 100), capped ? Tone.SUCCESS : Tone.ACCENT),
-                capped ? Element.EMPTY : Ui.row("Pet XP/h", speed > 0 ? Format.shortNumber(speed) : "Measuring"),
+                capped || fraction < 0 ? Element.EMPTY : Ui.meter((float) (fraction / 100), Tone.ACCENT),
+                capped || speed <= 0 ? Element.EMPTY : Ui.row("Pet XP/h", Format.shortNumber(speed)),
                 capped ? Element.EMPTY : reader.get(ETA).map(s -> Ui.row("Next level in",
                         SkyblockCalendar.countdown(Duration.ofSeconds(s)))).orElse(Element.EMPTY),
                 reader.get(ITEM).filter(s -> !s.isEmpty()).map(s -> Ui.row("Item", s)).orElse(Element.EMPTY)));
+    }
+
+    /** "LEGENDARY", as the game writes it, as a word: "Legendary". */
+    private static String rarity(String shouted) {
+        return shouted.isEmpty() ? "" : shouted.charAt(0) + shouted.substring(1).toLowerCase(Locale.ROOT);
     }
 }

@@ -29,7 +29,7 @@ record ServerCard(String id, String state, long here, long settled, List<Row> ro
         for (Row row : rows) {
             lines.add(Ui.row(row.name, row.ago + " ago" + (expanded ? " · stayed " + row.stay : "")));
         }
-        return Ui.card(Ui.header("Servers", badge), lines);
+        return Ui.card(Ui.header("Server", badge), lines);
     }
 
     static HudWidget widget(InstantSource clock) {

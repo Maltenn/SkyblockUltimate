@@ -224,12 +224,12 @@ public final class JerryMarker implements Feature {
         String colour = values.get(COLOUR).orElse("");
         if (colour.isEmpty() || !values.get(SHOW).orElse(true)) return Element.EMPTY;
         String where = values.get(DISTANCE).map(d -> Math.round(d) + " m").orElse("");
-        String word = values.get(DIRECTION).map(JerryDirection::display).orElse("");
+        String word = values.get(DIRECTION).orElse("");
         long hits = values.get(HITS).orElse(0L);
         long more = values.get(VISIBLE).orElse(1L) - 1;
         return Ui.card(Ui.row(JerryMarkerBook.title(colour), (where + " " + word).strip(),
                         colour.equals("golden") ? Tone.WARNING : Tone.NEUTRAL),
                 hits > 0 ? Ui.row("Hits", Long.toString(hits), Tone.NEUTRAL) : Element.EMPTY,
-                more > 0 ? Ui.hint("More " + more) : Element.EMPTY);
+                more > 0 ? Ui.hint(more + " more") : Element.EMPTY);
     }
 }

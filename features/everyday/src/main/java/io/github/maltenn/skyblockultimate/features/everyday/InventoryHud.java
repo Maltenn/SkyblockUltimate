@@ -150,7 +150,7 @@ public final class InventoryHud implements Feature {
     private Element inventory(ValueReader values) {
         var data = values.get(STORAGE).orElse(null);
         if (data == null || data.details && !values.get(HudWidget.EXPANDED).orElse(false)) return Element.EMPTY;
-        var count = Ui.row("Inventory", data.free == 0 ? "Full" : data.free + " free");
+        var count = Ui.row("Inventory", data.free == 0 ? "Full" : data.free + (data.free == 1 ? " slot free" : " slots free"));
         if (settings.get(COMPACT)) return Ui.card(count, Ui.meter((27 - data.free) / 27f));
         var rows = new ArrayList<Element>(3);
         for (int start = 0; start < MAIN; start += 9) {
@@ -186,7 +186,6 @@ public final class InventoryHud implements Feature {
 
     private final class Gear {
         private final Setting<String> mode;
-        private final String title;
         private final List<String> slots;
         private final ValuePublisher<Element> card;
         private Map<String, String> pieces = Map.of();
@@ -195,7 +194,6 @@ public final class InventoryHud implements Feature {
         Gear(FeatureContext context, Setting<String> mode, String title, List<String> slots,
              Anchor anchor, int offset, List<String> sample) {
             this.mode = mode;
-            this.title = title;
             this.slots = slots;
             var key = ValueKey.of(mode.id().value() + ".card", Element.class);
             card = context.own(context.service(Values.class).publish(key));
@@ -240,7 +238,8 @@ public final class InventoryHud implements Feature {
         }
 
         private Element draw(List<String> ids) {
-            return Ui.card(Ui.line(title), Element.row(2, ids.stream()
+            // No title: worn pieces name themselves, and the lower card stays clear of the last chat line.
+            return Ui.card(Element.row(2, ids.stream()
                     .map(id -> cell(new Cell(id, 1))).toArray(Element[]::new)));
         }
     }

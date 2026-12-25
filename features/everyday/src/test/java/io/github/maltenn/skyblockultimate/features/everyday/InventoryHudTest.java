@@ -75,7 +75,7 @@ class InventoryHudTest {
         assertEquals(4L, value("main_free"));
         assertEquals(Element.EMPTY, card(BAG));
         settings.set(THRESHOLD, 4L);
-        assertTrue(card(BAG).toString().contains("4 free"));
+        assertTrue(card(BAG).toString().contains("4 slots free"));
         settings.set(THRESHOLD, 3L);
         fill(24);
         game.ticks(5);

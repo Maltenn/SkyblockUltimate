@@ -326,12 +326,12 @@ public final class MagicalPower implements Feature {
             String prefix = values.get(EXACT).orElse(true) ? "" : "~";
             rows.add(Ui.row("Unassigned", prefix + remaining + (remaining == 1 ? " point" : " points"), Tone.WARNING));
         }
-        rows.add(Ui.row(values.get(POWER).orElse("No power"),
-                String.format(Locale.US, "×%.1f stats", values.get(MULTIPLIER).orElseGet(() -> PowerMath.multiplier(mp)))));
+        rows.add(Ui.row("Power", values.get(POWER).orElse("None")
+                + String.format(Locale.US, " · ×%.1f stats", values.get(MULTIPLIER).orElseGet(() -> PowerMath.multiplier(mp)))));
         if (values.get(STALE).orElse(false)) rows.add(Ui.hint("Open Stats Tuning to refresh"));
         else values.get(TUNING).filter(s -> !s.isEmpty()).ifPresent(s -> rows.add(Ui.row("Tuning", compact(s))));
-        rows.add(Ui.hint(old ? "Open Your Bags to refresh"
-                : values.get(NEXT).orElse(PowerMath.toNextPoint(mp)) + " MP to next point"));
+        rows.add(old ? Ui.hint("Open Your Bags to refresh")
+                : Ui.row("To next point", values.get(NEXT).orElse(PowerMath.toNextPoint(mp)) + " MP"));
         return Ui.card(Ui.header("Magical Power", Ui.value(number, Tone.ACCENT)), rows);
     }
 }

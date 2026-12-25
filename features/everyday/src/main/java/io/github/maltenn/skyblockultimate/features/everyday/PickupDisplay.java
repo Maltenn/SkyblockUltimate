@@ -37,7 +37,7 @@ final class PickupDisplay {
     Element draw(ValueReader reader) {
         Panel panel = reader.get(PickupLog.PANEL).orElse(null);
         if (panel == null || panel.rows().isEmpty()) {
-            return Ui.card("Pickups", Ui.hint("Pick something up"));
+            return Element.EMPTY; // nothing to say yet
         }
         List<Element> rows = new ArrayList<>();
         boolean priced = false;
@@ -52,14 +52,14 @@ final class PickupDisplay {
         if (panel.session() && (!panel.npc() || panel.total() != 0)) rows.add(Ui.row("Session value", Format.shortNumber(panel.total())
                 + Ui.perHour(panel.hourly(), Format.shortNumber(panel.hourly()))));
         String value = priced
-                ? Format.shortNumber(panel.window()) + (panel.npc() ? " NPC" : " coins") : "";
+                ? Format.shortNumber(panel.window()) + (panel.npc() ? " NPC coins" : " coins") : "";
         return Ui.card(Ui.header("Pickups", Ui.value(value, Tone.SUCCESS)), rows);
     }
 
     private static Element line(PickupBook.Row row, boolean npc) {
         String name = row.name() + (row.sack() ? " (sack)" : "");
         String text = Format.signed(row.amount());
-        if (row.value() != 0) text += " · " + Format.shortNumber(row.value()) + " coins";
+        if (row.value() != 0) text += " · " + Format.shortNumber(row.value()).replace('-', '−') + " coins";
         else if (npc) text += " · ?";
         if (row.perMinute() > 0) text += " · " + Format.shortNumber(row.perMinute()) + "/min";
         Tone tone = row.amount() > 0 ? Tone.SUCCESS : Tone.DANGER;

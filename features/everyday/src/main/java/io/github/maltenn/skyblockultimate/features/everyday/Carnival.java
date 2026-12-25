@@ -120,7 +120,7 @@ public final class Carnival implements Feature {
                 .content(v -> v.get(HudWidget.EXPANDED).orElse(false)
                         ? v.get(DETAILS).orElse(v.get(CARD).orElse(Element.EMPTY)) : v.get(CARD).orElse(Element.EMPTY))
                 .preview(CARD, Ui.card("Zombie Shootout", Ui.row("Score", "2,300 · 23 tokens"),
-                        Ui.row("Kills", "41 · 82%"))).build()));
+                        Ui.row("Kills", "41 · 82% hit"))).build()));
         ctx.own((Subscription) this::stop);
         ctx.on(ProfileChanged.class, e -> { if (e.previous().isPresent()) reset(false); });
         ctx.own(values.observe(SkyblockValues.PROFILE_ID, id -> reset(id.isPresent())));

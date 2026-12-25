@@ -46,7 +46,7 @@ final class ExtraStatsCard {
         if (v.absorption > 0) {
             row(rows, "Absorption", "+" + v.absorption + " HP", v.absorption, v.maxHealth, Tone.WARNING);
         }
-        return Ui.card(Ui.header("Stats"), rows);
+        return Ui.card(Element.EMPTY, rows); // the rows name themselves
     }
 
     static String seconds(long tenths) {

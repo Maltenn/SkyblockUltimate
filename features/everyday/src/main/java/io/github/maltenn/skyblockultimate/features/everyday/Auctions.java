@@ -68,7 +68,13 @@ public final class Auctions implements Feature {
 
     private record Card(List<Row> rows) {
         Element draw() {
-            return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Bids"), rows.stream().map(Row::draw).toList());
+            if (rows.isEmpty()) return Element.EMPTY;
+            // The colours of the rows in words, so the title line says something.
+            long lost = rows.stream().filter(row -> row.state == State.OUTBID).count();
+            long leading = rows.stream().filter(row -> row.state == State.LEADING).count();
+            Element state = lost > 0 ? Ui.value(lost + " outbid", Tone.DANGER)
+                    : leading > 0 ? Ui.value(leading + " leading", Tone.SUCCESS) : Element.EMPTY;
+            return Ui.card(Ui.header("Bids", state), rows.stream().map(Row::draw).toList());
         }
     }
 

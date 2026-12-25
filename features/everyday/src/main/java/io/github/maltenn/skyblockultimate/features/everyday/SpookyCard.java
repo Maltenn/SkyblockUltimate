@@ -17,24 +17,26 @@ final class SpookyCard {
         var rows = new ArrayList<Element>();
         if (values.get(Spooky.ACTIVE).orElse(false)) {
             long left = values.get(Spooky.SECONDS_LEFT).orElse(-1L);
-            rows.add(Ui.row("Spooky", left < 0 ? "Active" : "ends in " + duration(left), Tone.NEUTRAL));
+            rows.add(Ui.row("Spooky Festival", left < 0 ? "Now" : duration(left) + " left"));
             if (left >= 0) rows.add(Ui.meter(Math.max(0, 1 - left / 3600f), Tone.INFO));
             long age = values.get(Spooky.SINCE_CHEST).orElse(0L);
             if (values.get(Spooky.CHEST_UP).orElse(false)) {
                 String label = "party".equals(values.get(Spooky.LAST_CHEST).orElse("")) ? "Party chest" : "Chest";
-                rows.addFirst(Ui.header(age + "s ago", Ui.chip(label, Tone.WARNING)));
+                rows.addFirst(Ui.row(label, age + "s ago", Tone.WARNING));
             }
             long party = values.get(Spooky.PARTY_CHESTS).orElse(0L);
             long chests = values.get(Spooky.CHESTS).orElse(0L);
             if (chests > 0) rows.add(Ui.row("Chests", chests + (party > 0 ? " · " + party + " party" : "")));
-            values.get(Spooky.GAP).ifPresent(gap ->
-                    rows.add(Ui.hint("Last " + duration(age) + " ago · every ~" + duration(gap))));
+            values.get(Spooky.GAP).ifPresent(gap -> {
+                if (!values.get(Spooky.CHEST_UP).orElse(false)) rows.add(Ui.row("Last chest", duration(age) + " ago"));
+                rows.add(Ui.row("Avg time between", "~" + duration(gap)));
+            });
             if (values.get(Spooky.SHOW_CANDY).orElse(true) && values.get(Spooky.CANDY_POINTS).orElse(0L) > 0) {
                 rows.add(Ui.row("Candy", values.get(Spooky.CANDY_GREEN).orElseThrow() + " green · "
                         + values.get(Spooky.CANDY_PURPLE).orElseThrow() + " purple"));
                 long gained = values.get(Spooky.GAIN).orElse(0L);
-                rows.add(Ui.row("Points", values.get(Spooky.CANDY_POINTS).orElseThrow()
-                        + (gained > 0 ? " · +" + gained : "")));
+                rows.add(Ui.row("Candy points", values.get(Spooky.CANDY_POINTS).orElseThrow()
+                        + (gained > 0 ? " · last +" + gained : "")));
             }
         }
         values.get(Spooky.FINAL_CANDY).ifPresent(score -> rows.addFirst(Ui.row("Final",

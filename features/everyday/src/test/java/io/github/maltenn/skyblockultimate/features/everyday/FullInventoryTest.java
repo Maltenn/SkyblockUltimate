@@ -92,12 +92,12 @@ class FullInventoryTest {
         assertTrue(alerts().isEmpty());
         occupied(33);
         advance(1);
-        assertEquals(List.of("title Inventory: 3 free", "sound PING"), alerts());
+        assertEquals(List.of("title 3 slots free", "sound PING"), alerts());
         assertEquals(List.of(Map.of("empty", 3L, "threshold", 3L)), low);
         occupied(36);
         assertEquals(true, value("full"));
         advance(10);
-        assertEquals(List.of("title Inventory: 3 free", "sound PING", "title Inventory full", "sound PING"), alerts());
+        assertEquals(List.of("title 3 slots free", "sound PING", "title Inventory full", "sound PING"), alerts());
         assertEquals(List.of(Map.of("empty", 0L)), full);
         occupied(32);
         assertTrue(cleared.isEmpty());
@@ -140,7 +140,7 @@ class FullInventoryTest {
         assertTrue(cleared.isEmpty());
         occupied(35);
         advance(10);
-        assertEquals(List.of("title Inventory: 1 free", "sound PING"), alerts());
+        assertEquals(List.of("title 1 slot free", "sound PING"), alerts());
     }
 
     @Test

@@ -96,7 +96,7 @@ class IslandBeaconTest {
         assertTrue(values.get(IslandBeacon.KNOWN).orElseThrow());
         assertEquals(5L, values.get(IslandBeacon.TIER).orElseThrow());
         assertEquals(200800L, values.get(IslandBeacon.ENDS_AT).orElseThrow());
-        assertEquals(Ui.card(Ui.row("Beacon", "1d 4h left · +5 ✯ Magic Find", Tone.NEUTRAL)), IslandBeacon.content(values));
+        assertEquals(Ui.card(Ui.row("Beacon", "1d 4h left · +5 Magic Find", Tone.NEUTRAL)), IslandBeacon.content(values));
         game.kernel().settings().set(IslandBeacon.SHOW_STAT, false);
         assertEquals(Ui.card(Ui.row("Beacon", "1d 4h left", Tone.NEUTRAL)), IslandBeacon.content(values));
         island("hub");
