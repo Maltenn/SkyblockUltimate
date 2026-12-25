@@ -97,12 +97,9 @@ public final class PartyFinder implements Feature {
             if (!island().equals("dungeon") || game.tabList() == lastTab) return;
             party.localName().ifPresent(self -> {
                 lastTab = game.tabList();
-                for (String line : DungeonText.lines(lastTab)) {
-                    if (own.tab(self, line)) {
-                        save();
-                        break;
-                    }
-                }
+                boolean learned = false;
+                for (String line : DungeonText.lines(lastTab)) learned |= own.tab(self, line);
+                if (learned) save();
             });
         });
         bind(context);
@@ -136,7 +133,7 @@ public final class PartyFinder implements Feature {
         var verdict = verdicts.get(slot);
         if (verdict == null || !settings.get(PANEL)) return Element.EMPTY;
         return panels.computeIfAbsent(slot, key ->
-                PartyFinderPanel.render(listings.get(key), verdict, own, settings));
+                PartyFinderPanel.render(listings.get(key), verdict, own, settings, values));
     }
 
     private Optional<PartyListing> listing(MenuItem item, PartyFinderLore.Reader reader) {

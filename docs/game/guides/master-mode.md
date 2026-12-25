@@ -324,9 +324,8 @@ Essence sold for 481 (Undead) and 1,899 (Wither) on 2026-12-25.
 
 ## For the mod
 
-- **Next Master floor** on the dungeon card: the level and the clear that are missing.
+- Built (`dungeons.next_floor`): the next Master floor, and the gear check before M4 and M5.
 - **Chest advice** (Croesus exists): show "the shard alone pays for Emerald" on M1 and M2, and a clear minus on an empty M7 Bedrock. Warn when an item costs more than it sells for, as the Precursor Eye does now.
-- **Gear check before M4 and M5:** Spiritual on a bow, Thorns or Reflection on armor.
 - **Quest ideas for Lucas:** "The other key" (first M1), "Star light" (first Master Star on an item), "Six arrows" (M4), "Crown of five" (first M7).
 
 ## Open questions

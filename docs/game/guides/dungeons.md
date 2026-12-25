@@ -329,11 +329,8 @@ These still work: Bonzo's Staff, Jerry-chine Gun, Spring Boots, Spirit Leap, Inf
 
 ## For the mod
 
-We already have the Livid finder, F3 guardians, the F4 bear, F6 Terracotta and F7 tick timers, terminals and practice, class milestones, the Party Finder, chest profit and the copilot. Still open:
+We already have the Livid finder, F3 guardians, the F4 bear, F6 Terracotta and F7 tick timers, terminals and practice, class milestones, the Party Finder, chest profit, the copilot, and the next floor with today's bonus clears and the level check at Malik (`dungeons.next_floor`). Still open:
 
-- **Next floor:** a small line with the level, the clear or the Combat level that is missing, and the clears left at the player's own XP per run.
-- **Daily bonus:** how many of the five +40% clears are left today.
-- **Convert check:** warn at Malik when the item would need a higher Catacombs level than the player has.
 - **Storm pillars:** which are used, with a warning before the last one.
 - **Giga Heal:** count the hits during the warning. This would also settle the 10 or 20 question.
 - **Quest ideas (Lucas):** first Entrance clear, the solo letter, the first Livid, the first Necron.

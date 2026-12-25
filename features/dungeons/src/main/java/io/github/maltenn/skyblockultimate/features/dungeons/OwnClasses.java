@@ -38,6 +38,8 @@ final class OwnClasses {
     }
 
     boolean tab(String self, String line) {
+        var skill = ProgressPatterns.SKILL.compiled().matcher(line.strip());
+        if (skill.matches()) return learnCatacombs(Integer.parseInt(skill.group("level")));
         if (self.isEmpty() || !line.contains(self)) return false;
         var member = PartyRoster.MEMBER.compiled().matcher(line.strip());
         if (!member.matches() || !self.equalsIgnoreCase(member.group("player"))) return false;
@@ -53,10 +55,14 @@ final class OwnClasses {
     boolean menu(String name) {
         var match = PartyFinderPatterns.OWN_LEVEL.compiled().matcher(name.strip());
         if (!match.matches()) return false;
-        String number = match.group("level");
-        int level = Character.isDigit(number.charAt(0)) ? Integer.parseInt(number) : Roman.parse(number).orElse(-1);
+        int level = number(match.group("level"));
         return match.group("cata") != null ? learnCatacombs(level)
                 : DungeonClass.of(match.group("cls")).map(cls -> learn(cls, level)).orElse(false);
+    }
+
+    /** A level in digits or Roman numerals, or -1. */
+    static int number(String level) {
+        return Character.isDigit(level.charAt(0)) ? Integer.parseInt(level) : Roman.parse(level).orElse(-1);
     }
 
     String encode() {
