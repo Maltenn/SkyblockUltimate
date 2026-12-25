@@ -137,7 +137,7 @@ class BloodCampTest {
         now = 7100;
         game.ticks(10);
         assertEquals(1, kills.size());
-        assertEquals(1, game.alerts().stream().filter("title Kill blood"::equals).count());
+        assertEquals(1, game.alerts().stream().filter("title Kill Blood"::equals).count());
         assertTrue(values.get(KILL_IN).isEmpty());
         scan(new SeenEntity(10, SeenEntity.NAME_TAG, "[Lv90] Zombie 10/20❤", 1, 66, 0, .5, 1),
                 new SeenEntity(11, SeenEntity.NAME_TAG, "[Lv90] The Watcher 10/20❤", 6, 66, 0, .5, 1));
@@ -192,7 +192,7 @@ class BloodCampTest {
     void theFirstRoomOfAProfileUsesStartingValues() {
         var kills = listen("kill_now");
         chat("The BLOOD DOOR has been opened!");
-        assertEquals("Learning", values.get(CARD).orElseThrow().chip(), "nothing to count from yet");
+        assertEquals("Time not known yet", values.get(CARD).orElseThrow().chip(), "nothing to count from yet");
         now = 1000;
         watcher(OPEN);
         assertEquals(20.5, values.get(KILL_IN).orElseThrow());
@@ -223,7 +223,7 @@ class BloodCampTest {
         game.ticks(4);
         assertEquals(1, kills.size());
         assertEquals("Now", values.get(CARD).orElseThrow().chip());
-        assertEquals(List.of("title Kill blood"), game.alerts());
+        assertEquals(List.of("title Kill Blood"), game.alerts());
     }
 
     @Test

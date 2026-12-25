@@ -318,7 +318,7 @@ public final class PersonalSecrets implements Feature {
                 "source", ledger.source(), "best", Boolean.toString(improved)));
         if (settings.get(SUMMARY_CHAT)) {
             alerts.chat("Secrets: you " + (settled ? "" : "~") + ledger.mine() + " of " + ledger.team()
-                    + (ledger.team() > 0 ? " (" + share() + "%)" : "") + " · " + display + " avg "
+                    + (ledger.team() > 0 ? " (" + share() + "%)" : "") + " · " + display + " average "
                     + String.format(Locale.ROOT, "%.1f", history.average(floor).orElse(0))
                     + (improved ? " · new best" : ""));
         }

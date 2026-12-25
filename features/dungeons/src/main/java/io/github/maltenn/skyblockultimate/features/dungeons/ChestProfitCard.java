@@ -34,24 +34,24 @@ final class ChestProfitCard {
 
     private static Element summary(Ranking ranking, Result r) {
         if (r.chest().opened()) return Ui.header(r.tier(), Ui.chip("Opened", Tone.NEUTRAL));
-        String chip = r == ranking.best() ? (r == ranking.second() ? "Best · 2nd · key" : "Best")
-                : r == ranking.second() ? "2nd · key" : "";
+        String chip = r == ranking.best() ? (r == ranking.second() ? "Best · 2nd with key" : "Best")
+                : r == ranking.second() ? "2nd with key" : "";
         if (chip.isEmpty()) return Ui.row(r.tier(), profit(r), tone(r));
         return Ui.header(r.tier(), Element.row(4, Ui.chip(chip, Tone.ACCENT), Ui.value(profit(r), tone(r))));
     }
 
     private static Element line(Line line) {
         return switch (line.status()) {
-            case UNKNOWN -> Ui.row(line.name(), "?");
-            case NO_MARKET -> Ui.row(line.name(), "no market");
+            case UNKNOWN -> Ui.row(line.name(), "no price");
+            case NO_MARKET -> Ui.row(line.name(), "not sold");
             case IGNORED -> Ui.hint(line.name());
-            case MINIMUM -> Ui.row(line.name(), number(line.value()) + " min");
+            case MINIMUM -> Ui.row(line.name(), "at least " + number(line.value()));
             case PRICED -> Ui.row(line.name(), number(line.value()));
         };
     }
 
     private static String quote(double cost) {
-        return cost < 0 ? "?" : number(cost);
+        return cost < 0 ? "not known" : number(cost);
     }
 
     private static void detail(List<Element> rows, Result r, boolean breakdown) {
@@ -72,7 +72,7 @@ final class ChestProfitCard {
         var rows = new ArrayList<Element>();
         if (open != null) {
             detail(rows, open, breakdown);
-            if (hint) rows.add(Ui.row("Reroll?", quote(ranking.featherPrice()), Tone.WARNING));
+            if (hint) rows.add(Ui.row("Better reroll for", quote(ranking.featherPrice()), Tone.WARNING));
         }
         for (var r : ranking.rows()) {
             if (r == open) continue;

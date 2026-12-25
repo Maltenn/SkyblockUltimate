@@ -155,7 +155,7 @@ class TermPracticeTest {
         assertEquals(1, best.size());
         assertEquals(4.21, best.getFirst().get("previous"));
         assertEquals("Order 3.50 s · best", values.get(ALERT).orElseThrow());
-        assertEquals(List.of("Best 3.50 s", "Median 4.21 s", "Last 3.50 s", "Clicks 14/14"),
+        assertEquals(List.of("Best 3.50 s", "Median 4.21 s", "Last 3.50 s", "Clicks 14, fewest possible 14"),
                 model.items().get(10).lore());
         settings.set(ENABLED, false);
         game.kernel().features().refresh();

@@ -282,13 +282,13 @@ public final class ThreeWeirdos implements Feature {
             triggers.fire(Id.of("dungeon.weirdos_solved"), Map.of("npc", npc, "heard", Math.max((long) clues.size(), table),
                     "loose", Boolean.toString(loose)));
             if (settings.get(CHAT)) {
-                alerts.chat("Three Weirdos: open " + npc + "'s chest" + (loose ? " ? (rules did not fit, best guess)" : ""));
+                alerts.chat("Three Weirdos: " + (loose ? "best guess, open " : "open ") + npc + "'s chest");
             }
         } else if (!conflictSent && result.state() == CONFLICT && !unknown) {
             conflictSent = true;
             triggers.fire(Id.of("dungeon.weirdos_conflict"), Map.of("heard", (long) clues.size()));
             if (settings.get(CHAT)) {
-                alerts.chat("Three Weirdos: statements contradict, check the wording");
+                alerts.chat("Three Weirdos: no answer, the clues contradict each other");
             }
         }
     }

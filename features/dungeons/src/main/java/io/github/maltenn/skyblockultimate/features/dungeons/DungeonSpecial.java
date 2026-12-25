@@ -202,7 +202,7 @@ public final class DungeonSpecial implements Feature {
             case MIMIC -> {
                 if (settings.get(MIMIC_ALERT)) {
                     alerts.line(switch (source) {
-                        case INFERRED -> "Mimic ?";
+                        case INFERRED -> "Mimic probably killed";
                         case SEEN, HYPIXEL -> "Mimic killed: tell your party";
                         default -> "Mimic killed";
                     }, 4);
@@ -210,12 +210,12 @@ public final class DungeonSpecial implements Feature {
             }
             case PRINCE -> {
                 if (settings.get(PRINCE_ALERT)) {
-                    alerts.line("Prince +1", 3);
+                    alerts.line("Prince killed · +1 score", 3);
                 }
             }
             case BAT -> {
                 if (settings.get(BAT_ALERT)) {
-                    alerts.line("Bat +1", 3);
+                    alerts.line("Bat killed · +1 score", 3);
                 }
             }
         }

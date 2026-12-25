@@ -50,7 +50,7 @@ record TeamCard(List<Mate> mates, List<Long> ages, String missing, String double
                 sample("Frost_9", DungeonClass.MAGE, 45, 9100, 22, State.LOW),
                 sample("Ash", DungeonClass.ARCHER, 40, 0, 0, State.DEAD)),
                 List.of(-1L, -1L, -1L, 14L), "", "", true, true, false, true, true);
-        return HudWidget.builder("dungeons.teammates").name("Teammates")
+        return HudWidget.builder("dungeons.teammates").name("Dungeon teammates")
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
                         Anchor.TOP_LEFT, Anchor.TOP_RIGHT, -6, 0, 1f))
                 .content(TeamCard::render).activity(KEY).preview(KEY, preview)
@@ -80,7 +80,7 @@ record TeamCard(List<Mate> mates, List<Long> ages, String missing, String double
                 : mates.stream().anyMatch(m -> m.state() == State.LOW) ? Tone.WARNING : Tone.NEUTRAL;
         var rows = new ArrayList<Element>();
         if (!missing.isEmpty()) rows.add(Ui.hint("Missing: " + missing));
-        if (!doubled.isEmpty()) rows.add(Ui.hint("Doubled: " + doubled));
+        if (!doubled.isEmpty()) rows.add(Ui.hint("Twice: " + doubled));
         for (int i = 0; i < mates.size(); i++) {
             Mate m = mates.get(i);
             if (m.self() && !showSelf) continue;
@@ -94,7 +94,7 @@ record TeamCard(List<Mate> mates, List<Long> ages, String missing, String double
 
     private Element row(Mate m, long age, int metres) {
         var spans = new ArrayList<Span>();
-        String role = m.cls().map(c -> c.display).orElse("?");
+        String role = m.cls().map(c -> c.display).orElse("Class not known");
         if (levels && m.level().isPresent()) role += " " + m.level().getAsInt();
         spans.add(Span.of(role, Tone.NEUTRAL.text()));
         if (m.state() == State.DEAD) {
@@ -112,7 +112,7 @@ record TeamCard(List<Mate> mates, List<Long> ages, String missing, String double
         if (metres >= 0) spans.add(Span.of(" · " + metres + " m", Tone.NEUTRAL.text()));
         if (deaths && m.deaths() > 0) spans.add(Span.of(" · " + m.deaths() + (m.deaths() == 1 ? " death" : " deaths"), Tone.NEUTRAL.text()));
         if (m.revives() > 0) spans.add(Span.of(" · " + m.revives() + (m.revives() == 1 ? " revive" : " revives"), Tone.NEUTRAL.text()));
-        if (m.ult().filter("ready"::equalsIgnoreCase).isPresent()) spans.add(Span.of(" · Ult ready", Tone.SUCCESS.text()));
+        if (m.ult().filter("ready"::equalsIgnoreCase).isPresent()) spans.add(Span.of(" · Ultimate ready", Tone.SUCCESS.text()));
         if (m.self()) spans.add(Span.of(" · you", Tone.INFO.text()));
         Element row = Ui.row(m.name(), spans.toArray(Span[]::new));
         return chips ? Element.row(Ui.ROW_GAP, Ui.chip(m.cls().map(c -> c.letter).orElse("?"), Tone.ACCENT), row) : row;

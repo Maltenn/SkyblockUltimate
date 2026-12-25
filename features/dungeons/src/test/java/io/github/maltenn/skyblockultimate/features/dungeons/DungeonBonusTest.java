@@ -74,7 +74,7 @@ class DungeonBonusTest {
         assertEquals(base + 2, values.get(DungeonRun.SCORE).orElseThrow());
         assertEquals(List.of(Map.of("source", "hypixel", "player", "")), prince);
         assertEquals(prince, bat);
-        assertEquals(List.of("Prince +1", "Bat +1"), lines);
+        assertEquals(List.of("Prince killed · +1 score", "Bat killed · +1 score"), lines);
     }
 
     @Test
@@ -124,7 +124,7 @@ class DungeonBonusTest {
         game.accept(chat("Mimic Killed!"));
         assertEquals("killed", values.get(DungeonSpecial.MIMIC_STATE).orElseThrow());
         assertEquals(List.of(Map.of("source", "inferred", "player", "")), reports);
-        assertEquals(List.of("Mimic ?"), lines);
+        assertEquals(List.of("Mimic probably killed"), lines);
         game.accept(chat("Party > Alex: BAT KILLED"));
         game.accept(chat("Party > Alex: prince dead"));
         assertEquals(4L, values.get(DungeonSpecial.BONUS_POINTS).orElseThrow());

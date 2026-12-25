@@ -57,7 +57,7 @@ public final class Breaker implements Feature {
         seconds = context.own(values.publish(FULL_SECONDS));
         card = context.own(values.publish(DISPLAY));
         emptyTool = context.own(values.publish(EMPTY_TOOL));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Breaker")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Dungeonbreaker")
                 .placement(new Placement(new Placement.Target.Widget(Id.of("dungeons.map")),
                         Anchor.BOTTOM_RIGHT, Anchor.BOTTOM_LEFT, 4, 0, .6f)).show(Show.ALWAYS).rows(2)
                 .content(v -> v.get(DISPLAY).map(BreakerCard::render).orElse(Element.EMPTY))
@@ -141,7 +141,7 @@ public final class Breaker implements Feature {
         redraw();
         if (emptied) {
             triggers.fire(EMPTY, Map.of("max", current.max(), "source", chat ? "chat" : "lore"));
-            if (settings.get(EMPTY_LINE)) alerts.line("Breaker empty", 2);
+            if (settings.get(EMPTY_LINE)) alerts.line("Dungeonbreaker is empty", 2);
         }
     }
 

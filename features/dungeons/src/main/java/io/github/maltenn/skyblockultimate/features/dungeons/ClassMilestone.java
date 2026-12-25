@@ -78,7 +78,7 @@ public final class ClassMilestone implements Feature {
         player = publish(ValueKey.of("dungeon.milestone_class", String.class));
         card = publish(CARD);
         detail = publish(DETAIL);
-        ctx.own(ctx.service(Hud.class).add(HudWidget.builder(ID).name("Milestone")
+        ctx.own(ctx.service(Hud.class).add(HudWidget.builder(ID).name("Class milestone")
                 .placement(Placement.below(Id.of("dungeons.score"), 4)).rows(2).show(Show.WHEN_ACTIVE)
                 .activity(CARD).happening(v -> v.get(CARD).isPresent()
                         || v.get(HudWidget.EXPANDED).orElse(false) && v.get(DETAIL).isPresent())

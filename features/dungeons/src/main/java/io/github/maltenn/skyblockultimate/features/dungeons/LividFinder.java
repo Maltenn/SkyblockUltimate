@@ -53,7 +53,7 @@ public final class LividFinder implements Feature {
             rows.add(Ui.chip(label, tone));
             if (hitIn > 0) rows.add(Ui.row("Can be hit in", hitIn + "s"));
             if (wrong > 0) rows.add(Ui.row("Wrong kills", Long.toString(wrong)));
-            if (changes > 1) rows.add(Ui.row("Changes", Long.toString(changes)));
+            if (changes > 1) rows.add(Ui.row("Color changes", Long.toString(changes)));
             return Ui.card(Ui.header("Livid", Ui.value(color)), rows);
         }
     }
@@ -108,7 +108,7 @@ public final class LividFinder implements Feature {
         hitIn = context.own(values.publish(HIT_IN));
         concealed = context.own(values.publish(HIDDEN));
         card = context.own(values.publish(CARD));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).takesTurns("dungeons.score", 90).name("Livid")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).takesTurns("dungeons.score", 90).name("Livid finder")
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 270)).show(Show.ALWAYS)
                 .content(v -> DungeonCard.alone(v, reader -> reader.get(CARD).map(Card::render).orElse(Element.EMPTY)))
                 .preview(CARD, new Card("Red", "Found", Tone.SUCCESS, 12L, 1, 2, 0)).build()));
@@ -346,16 +346,20 @@ public final class LividFinder implements Feature {
                 : pick.state().name().toLowerCase(Locale.ROOT);
         state.set(status);
         if (settings.get(HUD)) {
-            String label = title(status);
+            String label = switch (status) {
+                case "held" -> "Last seen here";
+                case "no_signal" -> "Color not seen";
+                default -> title(status);
+            };
             Tone tone = switch (status) {
                 case "found", "done" -> Tone.SUCCESS;
                 case "unsure", "no_signal" -> Tone.WARNING;
                 default -> Tone.NEUTRAL;
             };
             if (status.equals("unsure") && tagsOnly) {
-                label = "Tags only";
+                label = "By name only";
                 tone = Tone.NEUTRAL;
-            } else if (status.equals("unsure")) label += " (" + pick.matches() + ")";
+            } else if (status.equals("unsure")) label = "Not sure, " + pick.matches() + " possible";
             card.set(new Card(title, label, tone, blocks, wrong, "M5".equals(run.floor()) ? signal.changes() : 0, waitShown));
         } else card.clear();
         if (selected != null && pick.state() == State.FOUND

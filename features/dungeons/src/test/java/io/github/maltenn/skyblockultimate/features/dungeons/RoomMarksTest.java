@@ -138,7 +138,7 @@ class RoomMarksTest {
     private List<Shape> shapes() { return game.services().worldShapes().shapes(); }
 
     @Test void lateFrameRejoinAndNewRotation() {
-        assertEquals("Room not known yet", command("add"));
+        assertEquals("This room is not known yet. Walk further into it, with Dungeon room name on", command("add"));
         visit(0);
         assertEquals("Walk further into the room first", command("add"));
         chest(P);
@@ -237,15 +237,15 @@ class RoomMarksTest {
         assertTrue(command("import").contains("1 you have"));
         assertEquals("Removed Corner", command("remove"));
         assertTrue(command("import").contains("0 you have"));
-        assertEquals("Import cancelled", command("import cancel"));
-        assertEquals("No active import preview", command("import confirm"));
+        assertEquals("Import canceled", command("import cancel"));
+        assertEquals("Nothing to import. Copy the marks, then type /sbu room import", command("import confirm"));
         command("import");
         now += 60000;
-        assertEquals("No active import preview", command("import confirm"));
+        assertEquals("Nothing to import. Copy the marks, then type /sbu room import", command("import confirm"));
         command("import");
         clipboard = "broken";
         assertEquals("Not a room mark code", command("import"));
-        assertEquals("No active import preview", command("import confirm"));
+        assertEquals("Nothing to import. Copy the marks, then type /sbu room import", command("import confirm"));
         clipboard = code;
         command("import");
         clipboard = "";
@@ -255,7 +255,7 @@ class RoomMarksTest {
         assertTrue(command("clear imported all").startsWith("Repeat"));
         now += 11000;
         assertTrue(command("clear imported all").startsWith("Repeat"));
-        assertEquals("Removed 1 marks", command("clear imported all"));
+        assertEquals("Removed 1 mark", command("clear imported all"));
         assertTrue(learned.isEmpty() && taken.isEmpty());
     }
 
@@ -279,7 +279,7 @@ class RoomMarksTest {
         chest(P);
         assertTrue(shapes().isEmpty());
         assertTrue(learned.isEmpty());
-        assertEquals("Room not known yet", command("add"));
+        assertEquals("This room is not known yet. Walk further into it, with Dungeon room name on", command("add"));
         assertFalse(game.session().mobs().wanted());
     }
     @Test void teamScoreStopsLearningAndDrawing() {
@@ -312,7 +312,7 @@ class RoomMarksTest {
         assertEquals(0xffff5555, box.argb());
         assertTrue(box.filled());
         assertEquals("Changed Corner", command("set #00ff00"));
-        assertTrue(command("set shiny").startsWith("Unknown word: shiny"));
+        assertTrue(command("set shiny").startsWith("No look called \"shiny\""));
         assertEquals(0xff00ff00, ((Shape.Outline) shapes().getFirst()).argb());
         assertEquals("Route is off", command("pack off route"));
         assertTrue(shapes().isEmpty());

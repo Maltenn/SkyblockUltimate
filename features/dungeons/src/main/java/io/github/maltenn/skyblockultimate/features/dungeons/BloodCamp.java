@@ -128,7 +128,7 @@ public final class BloodCamp implements Feature {
         left = context.own(values.publish(LEFT));
         doneIn = context.own(values.publish(DONE_IN));
         card = context.own(values.publish(CARD));
-        context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.blood").takesTurns("dungeons.score", 40).name("Blood")
+        context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.blood").takesTurns("dungeons.score", 40).name("Blood room")
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 180)).show(Show.WHEN_ACTIVE)
                 .activity(CARD).happening(v -> v.get(CARD).isPresent() && visible(clock.millis()))
                 .content(v -> DungeonCard.alone(v, reader -> reader.get(CARD).map(Card::render).orElse(Element.EMPTY)))
@@ -389,7 +389,7 @@ public final class BloodCamp implements Feature {
             if (!called && now >= landing - settings.get(LEAD_MS)) {
                 called = true;
                 if (settings.get(ALERT_KILL)) {
-                    alerts.title("Kill blood", 1);
+                    alerts.title("Kill Blood", 1);
                     if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
                 }
                 triggers.fire(Id.of("dungeon.blood_kill_now"), Map.of("wave", 1L, "source", source()));
@@ -450,14 +450,14 @@ public final class BloodCamp implements Feature {
         }
 
         String chip() {
-            if (remaining < 0) return "Learning";
+            if (remaining < 0) return "Time not known yet";
             if (remaining == 0) return "Now";
             return estimated ? "Kill in about " + (long) Math.ceil(remaining) + "s" : "Kill in " + shortTime(remaining);
         }
 
         Element render() {
             var rows = new ArrayList<Element>();
-            rows.add(Ui.row("Mobs summoned", summons + (usual > 0 ? "/~" + usual : ""), Tone.NEUTRAL));
+            rows.add(Ui.row("Mobs summoned", summons + (usual > 0 ? " of about " + usual : ""), Tone.NEUTRAL));
             if (delay >= 0) {
                 String move = (server ? "" : "~") + shortTime(delay);
                 if (lag > .2) move += " · lag " + shortTime(lag);

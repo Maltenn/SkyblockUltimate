@@ -112,7 +112,7 @@ class SimonSaysTest {
         assertEquals(1L, values.get(LEFT).orElseThrow());
         press(a);
         assertEquals("B1", wrong.getFirst().get("expected"));
-        assertEquals("Simon Says: off sequence", values.get(
+        assertEquals("Simon Says: wrong button", values.get(
                 io.github.maltenn.skyblockultimate.api.value.ValueKey.of("sbu.alert.line", String.class)).orElseThrow());
         assertTrue(game.alerts().isEmpty());
         show(a,c);

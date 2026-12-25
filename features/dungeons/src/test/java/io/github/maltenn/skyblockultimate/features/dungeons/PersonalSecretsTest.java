@@ -112,7 +112,7 @@ class PersonalSecretsTest {
                 "source", "hypixel", "share", 75L, "best", "false")), results);
         assertEquals(2L, values.get(ERROR).orElseThrow());
         assertEquals(1L, values.get(OTHERS).orElseThrow());
-        assertEquals(List.of("chat [SBU] Secrets: you 3 of 4 (75%) · F7 avg 3.0"), game.alerts());
+        assertEquals(List.of("chat [SBU] Secrets: you 3 of 4 (75%) · F7 average 3.0"), game.alerts());
         row("3 · 75% of team", Tone.SUCCESS);
         settings.set(HUD, false);
         assertFalse(DungeonRun.content(values).toString().contains("Your secrets"));
@@ -157,7 +157,7 @@ class PersonalSecretsTest {
         assertEquals("estimate", results.getFirst().get("source"));
         assertEquals(1L, values.get(LAST).orElseThrow());
         assertTrue(values.get(ERROR).isEmpty());
-        assertTrue(game.alerts().contains("chat [SBU] Secrets: you ~1 of 3 (33%) · F5 avg 1.0"));
+        assertTrue(game.alerts().contains("chat [SBU] Secrets: you ~1 of 3 (33%) · F5 average 1.0"));
         game.accept(chat("Secrets Found: 2"));
         assertEquals(1, results.size());
     }

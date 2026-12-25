@@ -208,7 +208,7 @@ class QuizTest {
         String wrong = NPC + "Player2 picked ⓐ Bob! Press the button to confirm.";
         settings.set(HIDE_CHATTER, true);
         assertTrue(burst(wrong, wrong, NPC + "Player1 picked ⓑ Rick!").stream().allMatch(Decision::keeps));
-        assertEquals("Player2 picked ⓐ, answer ⓑ", values.get(ValueKey.of("sbu.alert.line", String.class)).orElseThrow());
+        assertEquals("Player2 picked ⓐ, the answer is ⓑ", values.get(ValueKey.of("sbu.alert.line", String.class)).orElseThrow());
         assertEquals(List.of(Map.of("player", "Player2", "picked", "ⓐ", "answer", "ⓑ")), warnings);
         burst(NEXT);
         burst(RICK);
@@ -225,7 +225,7 @@ class QuizTest {
         assertEquals(wrong(RICK[3]), burst(RICK).getLast());
         assertEquals("ⓒ Pat", values.get(ANSWER).orElseThrow());
         assertEquals(List.of(Map.of("question", "rick")), mismatch);
-        assertTrue(harness.alerts().getLast().endsWith("Quiz data changed: answer is ⓒ Pat"));
+        assertTrue(harness.alerts().getLast().endsWith("Quiz correction: the answer is ⓒ Pat"));
         burst(NEXT);
         assertTrue(burst(RICK).stream().allMatch(Decision::keeps));
         assertEquals(1, mismatch.size());
