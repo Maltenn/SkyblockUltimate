@@ -1,13 +1,13 @@
 # Game texts nobody could prove
 
-The mod waits for 292 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
+The mod waits for 293 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
 stays silent or shows something wrong. One walk with the recorder on settles the most important ones.
 
 <!-- Built by tools/playtest/unproven.py from docs/audits/2026-12-24/text/unproven.tsv. Do not edit by hand. -->
 
 ## The walk
 
-14 stops, about 65 minutes. It can settle 80 texts, 43 of them among the 56 that most players meet.
+14 stops, about 65 minutes. It can settle 80 texts, 43 of them among the 57 that most players meet.
 
 1. Type `/sbu record start`.
 2. Do the stops, in any order. Leave out what you cannot do, and stop whenever you like.
@@ -141,7 +141,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Races and parkours | [NPC] Lift Operator: Venture down into the Lapis Quarry to unlock my Lift Menu! / the title Lift / areas Lapis Quarry, Redstone Caverns, Slimehill, Diamond Reserve | Go down the Deep Caverns and talk to the Lift Operator, best on a profile without the lift (`mining.deep_caverns`) | The descent guide does not start or stays on a layer |
 | Chat name style (off) | A server line of one word and a colon, such as Word: text | With Chat format on, look for a server line that starts with one word and a colon (`hub.chat_format`) | The line is styled as a public chat message of a player called Word |
 
-### Most active players, every week (44, 1 off by default)
+### Most active players, every week (45, 1 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -188,6 +188,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Chocolate Factory upgrades | The next level's rate in an employee's lore, such as +10 Chocolate per second | Open /cf and hover an employee that is not maxed (`events.chocolate_factory`) | The gain of an upgrade is estimated from fixed numbers |
 | Potion timers | Currently Active: 35 (on the /effects filter icon) | Open /effects with a God Potion on: one God Potion row, not 35 (`events.effects`) | Ended effects stay until their time is up |
 | Potion timers | You have a God Potion active! 1 Day, 3 Hours (only 4 days was seen, one number) | Press Tab with a God Potion on, best on its last two days (`events.effects`) | The God Potion shows too little time, or Off |
+| Off and done marks | Click to enable! and Click to disable! on the effects in Toggle Potion Effects (recorded on other switches) | Open /effects, then Toggle Potion Effects, with one effect switched off (`events.effects`) | Effects that are off get no red background |
 | Accessory Power (off) | Your Tuning Points: 126 | Talk to Maxwell and open Stats Tuning (`hub.tuning`) | The number of tuning points stays unknown |
 
 ### Regulars of one activity (170, 6 off by default)

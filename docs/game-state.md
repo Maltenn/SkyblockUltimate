@@ -4404,6 +4404,9 @@ but no example strings, so the examples are ours and each source says "pattern o
 | `lore.everyday.level_task` | verified | recording 2026-12-14 · `▶ Skill Level Up` |
 | `lore.everyday.level_task_xp` | verified | recording 2026-12-14 · `7,580/8,710 XP` |
 | `lore.everyday.level_category` | verified | recording 2026-12-14 · `Progress to Complete Category: 76.7%` |
+| `lore.items.switch_off` | observed | `Click to enable!` SkyblockTweaks MenuHighlights.java (Toggle Potion Effects); recorded 2026-12-14 on other switches. |
+| `lore.items.switch_on` | observed | `Click to disable!` The same sources. |
+| `lore.items.task_done` | observed | `Total Progress: 100%`, `Progress to Complete Category: 100%`, `You have completed this task!` Recorded 2026-12-14 in Ways to Level Up, its category pages and the SkyBlock Guide. |
 
 ### Farming alerts
 
