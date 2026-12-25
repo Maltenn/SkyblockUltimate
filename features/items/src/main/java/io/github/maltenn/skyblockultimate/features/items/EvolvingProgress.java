@@ -135,7 +135,7 @@ public final class EvolvingProgress implements Feature {
         var rows = new ArrayList<Element>();
         values.get(EVOLVING_BEST).ifPresent(id -> {
             long remaining = values.get(EVOLVING_BEST_SECONDS_LEFT).orElse(0L);
-            rows.add(remaining == 0 ? Ui.row(Part.name(id), "ready", Tone.SUCCESS)
+            rows.add(remaining == 0 ? Ui.row(Part.name(id), "Ready", Tone.SUCCESS)
                     : Ui.row(Part.name(id), StackingProgress.duration(remaining) + " left"));
             values.get(EVOLVING_BEST_PERCENT).ifPresent(share -> rows.add(Ui.meter(share.floatValue() / 100)));
         });
