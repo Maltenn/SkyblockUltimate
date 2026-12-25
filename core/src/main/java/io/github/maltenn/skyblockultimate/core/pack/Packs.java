@@ -32,6 +32,7 @@ import io.github.maltenn.skyblockultimate.core.world.WaypointStore;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
@@ -44,6 +45,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
@@ -167,7 +169,8 @@ public final class Packs {
         if (!widgets.isEmpty()) open.add(Part.WIDGETS);
         var rules = rules(pack, notes);
         if (!rules.isEmpty()) open.add(Part.RULES);
-        var places = places(pack, notes);
+        var moves = new LinkedHashMap<String, PackPlan.Moves>();
+        var places = places(pack, notes, moves);
         if (!places.isEmpty()) open.add(Part.PLACES);
         Optional<HudLayout> layout = pack.hud().map(theirs -> layout(theirs, ids)).filter(theirs -> {
             boolean same = theirs.equals(hud);
@@ -175,14 +178,20 @@ public final class Packs {
             return !same;
         });
         if (layout.isPresent()) open.add(Part.HUD);
-        return new PackPlan(values, style, layout, widgets, rules, places, notes, open, left);
+        return new PackPlan(values, style, layout, widgets, rules, places, moves, notes, open, left);
     }
 
     private List<Value> values(Pack pack, Map<Part, String> notes, List<String> left) {
         if (pack.settings().isEmpty()) return List.of();
         var known = known();
         var all = new HashSet<String>();
-        for (var row : catalog.get().rows("")) if (row.setting() != null) all.add(row.setting().id().value());
+        var guarded = new ArrayList<String>();
+        for (var row : catalog.get().rows("")) {
+            if (row.setting() == null) continue;
+            String id = row.setting().id().value();
+            all.add(id);
+            if (PackPolicy.guards(row.setting()) && Boolean.TRUE.equals(settings.own(row.setting()))) guarded.add(id);
+        }
         var out = new ArrayList<Value>();
         int kept = 0, unknown = 0;
         for (var entry : pack.settings().entrySet()) {
@@ -200,7 +209,12 @@ public final class Packs {
             }
             Object from = settings.own(setting);
             if (from.equals(to)) continue;
-            out.add(new Value(setting, here.feature(), here.row().label(), here.row().kind() == SettingsCatalog.Kind.FEATURE, from, to));
+            boolean toggle = here.row().kind() == SettingsCatalog.Kind.FEATURE;
+            if (toggle && to.equals(false) && guarded.stream().anyMatch(id -> id.startsWith(here.row().setting().id().value().replaceFirst("[a-z_]+$", "")))) {
+                kept++;
+                continue;
+            }
+            out.add(new Value(setting, here.feature(), here.row().label(), toggle, from, to));
         }
         if (kept > 0) left.add(PackCode.count(kept, "setting") + " a pack may not change");
         if (unknown > 0) left.add(PackCode.count(unknown, "setting") + " this version does not know");
@@ -263,7 +277,7 @@ public final class Packs {
     }
 
     /** The lists as they will be, only for islands where something changes. */
-    private Map<String, List<Waypoint>> places(Pack pack, Map<Part, String> notes) {
+    private Map<String, List<Waypoint>> places(Pack pack, Map<Part, String> notes, Map<String, PackPlan.Moves> moves) {
         if (pack.places().isEmpty()) return Map.of();
         var out = new LinkedHashMap<String, List<Waypoint>>();
         int added = 0, replaced = 0;
@@ -272,22 +286,27 @@ public final class Packs {
             var theirs = new ArrayList<>(island.getValue());
             var routes = RouteNames.routes(theirs);
             var next = new ArrayList<Waypoint>();
+            var swapped = new ArrayList<String>();
+            var gone = new ArrayList<String>();
             for (Waypoint point : mine) {
                 Waypoint same = theirs.stream().filter(w -> w.name().equalsIgnoreCase(point.name())).findFirst().orElse(null);
                 if (same != null) {
                     theirs.remove(same);
                     next.add(same);
-                    if (!same.equals(point)) replaced++;
+                    if (!same.equals(point)) swapped.add(point.name());
                 } else if (RouteNames.stopOf(point.name(), routes)) {
                     // A shorter route in place of a longer one: the stops behind its end go too.
-                    replaced++;
+                    gone.add(point.name());
                 } else {
                     next.add(point);
                 }
             }
             added += theirs.size();
+            replaced += swapped.size() + gone.size();
             next.addAll(theirs);
-            if (!next.equals(mine)) out.put(island.getKey(), next);
+            if (next.equals(mine)) continue;
+            out.put(island.getKey(), next);
+            moves.put(island.getKey(), new PackPlan.Moves(theirs.stream().map(Waypoint::name).toList(), swapped, gone));
         }
         notes.put(Part.PLACES, note(added + replaced, replaced, "Adds "));
         return out;
@@ -316,7 +335,7 @@ public final class Packs {
             if (beside.isEmpty()) return;
             at = new Placement(new Placement.Target.Widget(beside.get()), at.at(), at.self(), at.offsetX(), at.offsetY(), at.scale());
         }
-        out.put(context, here.get(), new WidgetLayout(at, entry.hidden(), entry.locked(), entry.style(), entry.show()));
+        out.put(context, here.get(), new WidgetLayout(at, entry.hidden(), entry.locked(), entry.style(), entry.show(), entry.atDefault()));
     }
 
     private static void keep(HudLayout out, Id context, Id id, WidgetLayout entry, Set<String> given) {
@@ -350,7 +369,10 @@ public final class Packs {
             if (chosen.contains(Part.SETTINGS)) plan.values().forEach(v -> set(v.setting(), v.to()));
         } catch (RuntimeException e) {
             problems.accept("A pack could not be added: " + e);
-            restore(before);
+            if (!restore(before)) {
+                aside(file);
+                throw new IllegalStateException("It could not be added, nor all of yours put back. See " + folder.getFileName());
+            }
             drop(file);
             throw new IllegalStateException("It could not be added. Nothing changed");
         } finally {
@@ -395,6 +417,7 @@ public final class Packs {
             var old = new LinkedHashMap<String, List<Waypoint>>();
             plan.places().keySet().forEach(island -> old.put(island, waypoints.savedOn(island)));
             out.add("places", PackCode.places(old));
+            out.add("places_after", PackCode.places(plan.places()));
         }
         return out;
     }
@@ -423,9 +446,9 @@ public final class Packs {
 
     /**
      * Puts back what the last pack replaced, and takes out what it added. What the player changed elsewhere since
-     * stays.
+     * stays, and so do waypoints and widgets made since.
      *
-     * @throws IllegalStateException when nothing was changed, with one short line for the player
+     * @throws IllegalStateException when it could not be done or not as a whole, with one short line for the player
      */
     public void undo() {
         var all = backups();
@@ -439,14 +462,26 @@ public final class Packs {
             problems.accept("A backup could not be read: " + e);
             throw new IllegalStateException("The backup cannot be read: " + file.getFileName());
         }
-        restore(before);
-        drop(file);
+        boolean whole = restore(before);
+        // What did not come back is only in that file.
+        if (whole) drop(file);
+        else aside(file);
         changed.run();
+        if (!whole) throw new IllegalStateException("Not all of it came back. The backup stays in " + folder.getFileName());
     }
 
-    /** Each part on its own: one that fails does not keep the others from coming back. */
-    private void restore(JsonObject before) {
-        part(before, "settings", old -> {
+    /** Keeps a backup that could not be used, out of the way of the older ones. */
+    private void aside(Path file) {
+        try {
+            Files.move(file, file.resolveSibling("kept-" + file.getFileName()), StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException e) {
+            problems.accept("A backup could not be set aside: " + e);
+        }
+    }
+
+    /** Each part on its own: one that fails does not keep the others from coming back. Whether all did. */
+    private boolean restore(JsonObject before) {
+        boolean whole = part(before, "settings", old -> {
             var known = known();
             old.getAsJsonObject().entrySet().forEach(e -> {
                 Known here = known.get(e.getKey());
@@ -456,29 +491,57 @@ public final class Packs {
                 else LookPreset.decode(setting, e.getValue()).ifPresent(value -> set(setting, value));
             });
         });
-        part(before, "look", old -> look.wear(old.getAsString()));
-        part(before, "hud", old -> hud.replaceWith(LayoutCodec.read(old.toString()).layout()));
-        part(before, "widgets", old -> old.getAsJsonObject().entrySet().forEach(e -> {
+        whole &= part(before, "look", old -> look.wear(old.getAsString()));
+        whole &= part(before, "hud", old -> {
+            HudLayout back = LayoutCodec.read(old.toString()).layout();
+            // A widget made since keeps its place. The pack's own go, and so do their places.
+            var given = new HashSet<String>();
+            if (before.has("widgets")) given.addAll(before.getAsJsonObject("widgets").keySet());
+            var made = custom.widgets().stream().map(CustomWidget::hudId).filter(id -> back.at(null, id).isEmpty()).toList();
+            hud.base().forEach((id, entry) -> {
+                if (made.contains(id)) keep(back, null, id, entry, given);
+            });
+            hud.overrides().forEach((context, layer) -> layer.forEach((id, entry) -> {
+                if (made.contains(id) && back.at(context, id).isEmpty()) keep(back, context, id, entry, given);
+            }));
+            hud.replaceWith(back);
+        });
+        whole &= part(before, "widgets", old -> old.getAsJsonObject().entrySet().forEach(e -> {
             if (e.getValue().isJsonNull()) custom.removeWidget(e.getKey());
             else custom.putWidget(CustomContent.widgetFrom(e.getValue().getAsJsonObject()));
         }));
-        part(before, "rules", old -> old.getAsJsonObject().entrySet().forEach(e -> {
+        whole &= part(before, "rules", old -> old.getAsJsonObject().entrySet().forEach(e -> {
             if (e.getValue().isJsonNull()) custom.removeRule(e.getKey());
             else custom.putRule(CustomContent.ruleFrom(e.getValue().getAsJsonObject()));
         }));
-        part(before, "places", old -> {
+        whole &= part(before, "places", old -> {
             JsonObject islands = old.getAsJsonObject();
             var lists = PackCode.places(islands, new int[1], true);
-            islands.keySet().forEach(island -> waypoints.replace(island, lists.getOrDefault(island, List.of())));
+            JsonObject after = before.has("places_after") ? before.getAsJsonObject("places_after") : new JsonObject();
+            var added = PackCode.places(after, new int[1], true);
+            for (String island : islands.keySet()) {
+                var back = new ArrayList<>(lists.getOrDefault(island, List.of()));
+                if (after.has(island)) {
+                    // Set since the pack: neither from it nor from before.
+                    var names = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+                    back.forEach(w -> names.add(w.name()));
+                    added.getOrDefault(island, List.of()).forEach(w -> names.add(w.name()));
+                    waypoints.savedOn(island).stream().filter(w -> !names.contains(w.name())).forEach(back::add);
+                }
+                waypoints.replace(island, back);
+            }
         });
+        return whole;
     }
 
-    private void part(JsonObject before, String name, Consumer<JsonElement> back) {
-        if (!before.has(name)) return;
+    private boolean part(JsonObject before, String name, Consumer<JsonElement> back) {
+        if (!before.has(name)) return true;
         try {
             back.accept(before.get(name));
+            return true;
         } catch (RuntimeException e) {
             problems.accept("Undoing a pack: " + name + " could not be put back: " + e);
+            return false;
         }
     }
 

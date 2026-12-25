@@ -48,7 +48,6 @@ public final class Arachne implements Feature {
     public static final Setting<Long> RANGE = Setting.wholeNumber("combat.arachne.range", 48, 8, 96);
     public static final Setting<Boolean> TRACER = Setting.toggle("combat.arachne.tracer", false);
     /** Also show mobs and the altar timer behind walls. */
-    public static final Setting<Boolean> THROUGH_WALLS = Setting.toggle("combat.arachne.through_walls", false);
 
     public static final ValueKey<String> STATE = ValueKey.of("arachne.state", String.class);
     public static final ValueKey<String> KIND = ValueKey.of("arachne.kind", String.class);
@@ -136,9 +135,8 @@ public final class Arachne implements Feature {
             if (filter != null) filter.close();
             stopWatching();
         });
-        for (var toggle : List.of(HUD, KEEPERS, ALTAR_LABEL, PARTICLE_REFINE, THROUGH_WALLS)) {
+        for (var toggle : List.of(HUD, KEEPERS, ALTAR_LABEL, PARTICLE_REFINE)) {
             context.own(settings.onChange(toggle, ignored -> {
-                if (toggle == THROUGH_WALLS) targets.set(List.of());
                 update();
             }));
         }
@@ -334,7 +332,6 @@ public final class Arachne implements Feature {
         }
         boolean hadKeepers = keepers > 0;
         long radius = settings.get(RANGE);
-        boolean walls = settings.get(THROUGH_WALLS);
         List<Shape> shapes = new ArrayList<>();
         Mob boss = null;
         int brood = 0;
@@ -368,9 +365,9 @@ public final class Arachne implements Feature {
             if (mob.box().isEmpty() || shapes.size() >= 30) continue;
             Box box = mob.box().get();
             int argb = BossHighlight.color(settings.get(color));
-            if (settings.get(outline)) shapes.add(new Shape.Outline(box, argb, false, walls));
+            if (settings.get(outline)) shapes.add(new Shape.Outline(box, argb, false, false));
             if (boss == mob && shapes.size() < 30 && settings.get(TRACER)) {
-                shapes.add(new Shape.Line(player, box.center(), argb, walls));
+                shapes.add(new Shape.Line(player, box.center(), argb, false));
             }
         }
         targets.set(shapes);
@@ -437,7 +434,7 @@ public final class Arachne implements Feature {
                 || mobs.player().filter(p -> p.distanceTo(ArachneCountdown.ALTAR) <= 64).isPresent())) {
             altar.set(List.of(new Shape.Label(ArachneCountdown.ALTAR,
                     "Arachne " + countdown(range.minSeconds(), range.maxSeconds(), timer.exact()),
-                    0xffffffff, settings.get(THROUGH_WALLS), false)));
+                    0xffffffff, false, false)));
         } else altar.set(List.of());
     }
 

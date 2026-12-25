@@ -127,11 +127,16 @@ public final class PackPage extends Component {
             case PackCode.Read.Ok ok -> {
                 plan = packs.plan(ok);
                 choose();
-                message = plan.values().isEmpty() && chosen.isEmpty() ? "You have all of this already" : "";
+                message = !chosen.isEmpty() ? "" : same() ? "You have all of this already" : "Nothing in this pack can be added here";
                 // Nothing is added by a key that was meant for something else.
                 focus(back);
             }
         }
+    }
+
+    /** Whether nothing is left to add because the player has it, not because it does not fit. */
+    private boolean same() {
+        return plan.leftOut().isEmpty() && plan.notes().values().stream().allMatch("Same as yours"::equals);
     }
 
     private void paste() {
@@ -143,10 +148,14 @@ public final class PackPage extends Component {
         return PackCode.write(made.pack().only(chosen));
     }
 
+    /** Whether a friend's game would refuse it. A long setup makes a short code, so the length alone does not say. */
+    private static boolean tooMuch(String code) {
+        return PackCode.read(code) instanceof PackCode.Read.Failed;
+    }
+
     private void copy() {
         String code = code();
-        // A friend's game takes no longer code than this one.
-        if (code.length() > PackCode.MAX_CODE) {
+        if (tooMuch(code)) {
             say("This is too much for one pack. Leave a part out");
             return;
         }
@@ -158,7 +167,7 @@ public final class PackPage extends Component {
 
     private void save() {
         String code = code();
-        say(code.length() > PackCode.MAX_CODE ? "This is too much for one pack. Leave a part out" : host.save(code));
+        say(tooMuch(code) ? "This is too much for one pack. Leave a part out" : host.save(code));
     }
 
     private void add() {

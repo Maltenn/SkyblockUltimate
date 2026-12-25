@@ -123,6 +123,21 @@ class BurrowTrackerTest {
     }
 
     @Test
+    void theSameBurrowInTheNextLobbyIsNoNewFind() {
+        pair(top, 0);
+        var found = tracker.burrows().getFirst();
+        tracker.leave();
+        // The first particles there can lean over the edge of the block.
+        for (int i = 0; i < 12; i++) {
+            Vec3 p = top.add(.52 + (i % 2 == 0 ? .2 : -.2), .1, i % 4 < 2 ? .2 : -.2);
+            assertNull(tracker.particle(ENCHANT, p, top, 60_000 + i * 60L));
+        }
+        assertEquals(1, tracker.burrows().size());
+        assertEquals(found.id(), tracker.burrows().getFirst().id());
+        assertEquals(found.x(), tracker.burrows().getFirst().x());
+    }
+
+    @Test
     void displacingSampleWindowKeepsConfirmedMarkersAndIds() {
         pair(top, 0);
         var original = tracker.burrows().getFirst();

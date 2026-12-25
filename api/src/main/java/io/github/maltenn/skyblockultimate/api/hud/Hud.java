@@ -24,4 +24,12 @@ public interface Hud {
 
     /** Rebuild live and editor content after an external dependency changes. */
     default void invalidate(io.github.maltenn.skyblockultimate.api.Id widget) {}
+
+    /**
+     * False once the player switched this card off in the HUD editor, in the layout of this moment. A card that has
+     * nothing to show is still on. A card that others draw their part on asks: when it is off, they show on their own.
+     */
+    default boolean switchedOn(io.github.maltenn.skyblockultimate.api.Id widget) {
+        return true;
+    }
 }

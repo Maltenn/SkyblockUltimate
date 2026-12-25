@@ -56,6 +56,14 @@ class EarningsTest {
         assertFalse(game.services().modCommands().run("earned year").done());
     }
 
+    @Test void fishingCountsAfterBaitLikeItsOwnCard() {
+        tracker("fishing_profit").add("coins", 5_000_000);
+        tracker("fishing_profit").add("cost", 1_500_000);
+        game.ticks(40);
+        assertEquals(List.of(new Earnings.Row("Fishing", 3_500_000)), card().rows());
+        assertEquals(3_500_000, value("earned.session"));
+    }
+
     @Test void myProfitCountsTheChosenPeriod() {
         game.prices().name("COAL", "Coal").npc("COAL", 2).bazaar("COAL", 8, 6);
         for (String line : List.of("new Mine", "add Mine Coal")) assertTrue(game.services().modCommands().run("profit " + line).done());

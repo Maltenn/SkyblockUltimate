@@ -2623,6 +2623,7 @@ skyblock.menu	SkyBlock menu that is open
 skyblock.motes	Rift Motes
 skyblock.motes_exact	Rift Motes with decimals
 skyblock.north_stars	North Stars
+skyblock.personal_bank	Your own bank account beside a co-op's
 skyblock.profile_mode	Ironman, Stranded or Bingo
 skyblock.race	Race time as text
 skyblock.race_millis	Race time in milliseconds

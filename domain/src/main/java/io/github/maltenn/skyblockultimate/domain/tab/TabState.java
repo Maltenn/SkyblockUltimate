@@ -48,6 +48,7 @@ public final class TabState {
         values.setIfPresent(SkyblockValues.GEMS, read.gems());
         values.setIfPresent(SkyblockValues.FAIRY_SOULS, read.fairySouls());
         values.setIfPresent(SkyblockValues.BANK, read.bank());
+        values.setIfPresent(SkyblockValues.PERSONAL_BANK, read.personalBank());
         read.profile().ifPresent(profile::seen);
 
         TabList previous = tabList;

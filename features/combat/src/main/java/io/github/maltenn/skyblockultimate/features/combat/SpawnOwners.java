@@ -14,7 +14,8 @@ import java.util.Map;
 final class SpawnOwners {
     static final Duration KEPT = Duration.ofSeconds(10);
 
-    private record Boss(Vec3 at, boolean own, Instant seen) {}
+    /** @param owned whether its owner line was ever read; without it nobody knows whose it is */
+    private record Boss(Vec3 at, boolean owned, boolean own, Instant seen) {}
     private record Verdict(boolean own, Instant seen) {}
 
     private final double reach;
@@ -28,7 +29,10 @@ final class SpawnOwners {
 
     /** Call for every mob of a read before asking about spawns: a boss can hide while they fight. */
     void boss(Mob mob, Instant now) {
-        bosses.put(mob.id(), new Boss(mob.position(), mob.ownedByPlayer(), now));
+        // A read can miss the owner line. Whose boss it is does not change with that.
+        Boss last = mob.spawnedBy().isPresent() ? null : bosses.get(mob.id());
+        bosses.put(mob.id(), last == null ? new Boss(mob.position(), mob.spawnedBy().isPresent(), mob.ownedByPlayer(), now)
+                : new Boss(mob.position(), last.owned(), last.own(), now));
     }
 
     boolean own(Mob spawn, Instant now) {
@@ -36,22 +40,26 @@ final class SpawnOwners {
             return spawn.ownedByPlayer();
         }
         Verdict known = verdicts.get(spawn.id());
-        boolean own = known == null ? nearestIsOwn(spawn.position()) : known.own();
+        Boss nearest = known == null ? nearest(spawn.position()) : null;
+        if (nearest != null && !nearest.owned()) {
+            return false; // Ask again once its owner line was read.
+        }
+        boolean own = known == null ? nearest != null && nearest.own() : known.own();
         verdicts.put(spawn.id(), new Verdict(own, now));
         return own;
     }
 
-    private boolean nearestIsOwn(Vec3 at) {
+    private Boss nearest(Vec3 at) {
         double best = reach;
-        boolean own = false;
+        Boss found = null;
         for (Boss boss : bosses.values()) {
             double distance = boss.at().distanceTo(at);
             if (distance < best || distance == best && !boss.own()) {
                 best = distance;
-                own = boss.own();
+                found = boss;
             }
         }
-        return own;
+        return found;
     }
 
     void forget(Instant now) {
