@@ -320,22 +320,24 @@ public final class HudEditor {
     /** Cards at their default spot make room, as on the HUD (round 8). */
     private void flow(List<Id> ids) {
         Set<Id> free = new HashSet<>();
+        Set<Id> docked = new HashSet<>();
         Set<Id> loose = new HashSet<>();
         for (Id id : ids) {
             if (id.value().startsWith("sbu.alert")) {
                 loose.add(id);
-            } else if (CardFlow.untouched(entry(id).placement(), catalog.defaultPlacement(id))
-                    && (reserved.isEmpty() || !CardFlow.docked(entry(id).placement()))) {
+            } else if (CardFlow.untouched(entry(id).placement(), catalog.defaultPlacement(id))) {
                 free.add(id);
+                if (CardFlow.docked(entry(id).placement())) {
+                    docked.add(id);
+                }
             }
         }
         java.util.function.ToDoubleFunction<Id> hang = id -> catalog.hang(catalog.place(id).equals(id) ? face(id) : id)
                 * entry(id).placement().scale();
         CardFlow.margin(rects, id -> entry(id).placement(), free, hang, screen());
-        CardFlow.settle(rects, ids, id -> entry(id).placement(), free, loose,
-                java.util.stream.Stream.concat(
-                        keepClear.stream().map(vanillaLayout()::get).filter(java.util.Objects::nonNull),
-                        preview == null ? reserved.stream().map(space()::toLayout) : java.util.stream.Stream.empty()).toList(),
+        CardFlow.settle(rects, ids, id -> entry(id).placement(), free, docked, loose,
+                keepClear.stream().map(vanillaLayout()::get).filter(java.util.Objects::nonNull).toList(),
+                preview == null ? reserved.stream().map(space()::toLayout).toList() : List.of(),
                 screen());
         CardFlow.hang(rects, free, hang, screen());
     }

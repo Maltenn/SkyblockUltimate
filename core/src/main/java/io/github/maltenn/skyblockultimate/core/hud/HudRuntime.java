@@ -43,7 +43,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.ToDoubleFunction;
-import java.util.stream.Stream;
 
 /**
  * The live HUD: implements the {@link Hud} service and the editor's {@link WidgetCatalog}.
@@ -860,20 +859,23 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         if (focus == null) {
             // Cards still at their default spot make room for each other and for placed ones (round 8).
             Set<Id> free = new HashSet<>();
+            Set<Id> docked = new HashSet<>();
             Set<Id> loose = new HashSet<>();
             at.forEach((id, slot) -> {
                 if (alert(slot)) {
                     loose.add(id);
-                } else if (CardFlow.untouched(entries.get(id).placement(), defaultPlacement(id))
-                        && (reserved.isEmpty() || !CardFlow.docked(entries.get(id).placement()))) {
+                } else if (CardFlow.untouched(entries.get(id).placement(), defaultPlacement(id))) {
                     free.add(id);
+                    if (CardFlow.docked(entries.get(id).placement())) {
+                        docked.add(id);
+                    }
                 }
             });
             ToDoubleFunction<Id> hang = id -> at.get(id).hangs ? CardLook.BADGE_OUT * entries.get(id).placement().scale() : 0;
             CardFlow.margin(rects, id -> entries.get(id).placement(), free, hang, screen);
-            CardFlow.settle(rects, List.copyOf(sizes.keySet()), id -> entries.get(id).placement(), free, loose,
-                    Stream.concat(keepClear.stream().map(vanilla::get).filter(Objects::nonNull),
-                            reserved.stream().map(space::toLayout)).toList(), screen);
+            CardFlow.settle(rects, List.copyOf(sizes.keySet()), id -> entries.get(id).placement(), free, docked, loose,
+                    keepClear.stream().map(vanilla::get).filter(Objects::nonNull).toList(),
+                    reserved.stream().map(space::toLayout).toList(), screen);
             CardFlow.hang(rects, free, hang, screen);
         }
         if (focus != null) {

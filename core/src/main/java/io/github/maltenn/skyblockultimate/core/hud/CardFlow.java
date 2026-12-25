@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,6 +33,8 @@ public final class CardFlow {
     private static final int MAX_STEPS = 200;
     /** Other orders to try when a card finds no gap. Rare, and only on a full screen. */
     private static final int MAX_ORDERS = 12;
+    /** Fewer while places are reserved: there is still a way out. */
+    private static final int RESERVED_ORDERS = 2;
 
     /** A card this much narrower than its stack's widest still lines up with it. */
     private static final float SNUG = 14;
@@ -163,16 +166,45 @@ public final class CardFlow {
      */
     public static void settle(Map<Id, Rect> rects, List<Id> order, Function<Id, Placement> placements, Set<Id> free,
                               Set<Id> loose, List<Rect> fixed, Rect screen) {
+        settle(rects, order, placements, free, loose, fixed, screen, MAX_ORDERS);
+    }
+
+    /**
+     * The same, and clear of {@code reserved} as well: the scoreboard, the bars, the chat's newest lines. A card on
+     * one of those is better than a card on a card, so when not all cards fit, the last reserved place is given up
+     * first, then all of them.
+     *
+     * @param docked the free cards that belong to the bars: they stay with them, unless nothing is reserved
+     */
+    public static void settle(Map<Id, Rect> rects, List<Id> order, Function<Id, Placement> placements, Set<Id> free,
+                              Set<Id> docked, Set<Id> loose, List<Rect> fixed, List<Rect> reserved, Rect screen) {
+        Map<Id, Rect> home = new HashMap<>(rects);
+        Set<Id> movable = new HashSet<>(free);
+        movable.removeAll(docked);
+        for (int keep = reserved.size(); keep > 0; keep = keep == reserved.size() ? keep - 1 : 0) {
+            List<Rect> clear = new ArrayList<>(fixed);
+            clear.addAll(reserved.subList(0, keep));
+            if (settle(rects, order, placements, movable, loose, clear, screen, RESERVED_ORDERS)) {
+                return;
+            }
+            rects.putAll(home);
+        }
+        settle(rects, order, placements, free, loose, fixed, screen);
+    }
+
+    /** Whether every card found a place of its own. */
+    private static boolean settle(Map<Id, Rect> rects, List<Id> order, Function<Id, Placement> placements, Set<Id> free,
+                                  Set<Id> loose, List<Rect> fixed, Rect screen, int orders) {
         Map<Id, Rect> home = new HashMap<>(rects);
         Id covered = pass(rects, order, placements, free, loose, fixed, screen);
         if (covered == null) {
-            return;
+            return true;
         }
         // A full screen (every card of an activity in the editor): a late card found no gap. Seat the cards
         // that did not fit first, the small ones then fill what is left.
         Map<Id, Rect> first = new HashMap<>(rects);
         List<Id> again = new ArrayList<>(order);
-        for (int i = 0; i < MAX_ORDERS && covered != null; i++) {
+        for (int i = 0; i < orders && covered != null; i++) {
             again.remove(covered);
             again.addFirst(covered);
             rects.putAll(home);
@@ -181,6 +213,7 @@ public final class CardFlow {
         if (covered != null) {
             rects.putAll(first);
         }
+        return covered == null;
     }
 
     /** One try in this order. The first card (the top one of its stack) that ends up on another, or null. */
