@@ -16,7 +16,7 @@ class AxeCutTest {
         assertEquals(0, AxeCut.estimate("fig", Optional.of(12.09), sweep, .5).maybe());
         assertEquals("~35", AxeCut.estimate("park", Optional.empty(), sweep, 1).label());
         assertEquals("~17.5", AxeCut.estimate("park", Optional.empty(), sweep, .5).label());
-        assertEquals("?", AxeCut.estimate("helix", Optional.empty(), sweep, .5).label());
+        assertEquals("?", AxeCut.estimate("palm", Optional.empty(), sweep, .5).label());
         assertEquals(new AxeCut(null, 1, 0), AxeCut.estimate("fig", Optional.empty(), Optional.empty(), .5));
     }
 }

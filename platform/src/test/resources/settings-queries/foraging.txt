@@ -72,6 +72,7 @@ forest temple puzzle > foraging.terracotta
 terracotta rotation > foraging.terracotta
 throwing axe preview > foraging.throwing_axe
 axe throw logs > foraging.throwing_axe
+sweep overlay > foraging.throwing_axe
 tree progress > foraging.tree_progress
 tree gift loot > foraging.tree_gifts
 tree percent > foraging.tree_progress

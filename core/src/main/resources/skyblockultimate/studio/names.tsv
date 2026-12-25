@@ -1170,6 +1170,7 @@ foraging.gift_hotf_xp_session	Forest XP this session
 foraging.gift_last_bonus	Last bonus gift
 foraging.gift_share_average	Average share of a tree in %
 foraging.gift_shares	Gifts with a known share
+foraging.gift_whispers_per_hour	Whispers per hour from gifts
 foraging.gift_whispers_session	Whispers this session
 foraging.gifts_session	Gifts this session
 foraging.gifts_whole_trees	Whole trees your shares add up to
@@ -1283,6 +1284,7 @@ foraging.sweep_logs_avg	Average logs per chop
 foraging.sweep_logs_base	Logs without a loss
 foraging.sweep_logs_lost	Logs lost this session
 foraging.sweep_next_fig	Sweep for one more Fig log
+foraging.sweep_next_helix	Sweep for one more Helix log
 foraging.sweep_next_mangrove	Sweep for one more Mangrove log
 foraging.sweep_penalty	Why you lost logs
 foraging.sweep_style_misses	Chops the wrong way this session

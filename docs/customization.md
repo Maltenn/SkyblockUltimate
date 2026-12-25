@@ -2354,6 +2354,7 @@ the current profile on Galatea and Torrhus Canyon.
 | `foraging.gift_share_average` | Double | Mean percentage per gift |
 | `foraging.gift_whispers_session` | Long | Forest and Desert Whispers from gifts |
 | `foraging.gift_hotf_xp_session` | Long | Heart of the Forest XP from gifts |
+| `foraging.gift_whispers_per_hour` | Long | Whispers from gifts per active hour, after 20 seconds of activity |
 | `foraging.gift_coins_per_hour` | Long | Priced loot per active hour, excluding logs |
 | `foraging.gift_last_bonus` | String | Bonus names from the latest gift, absent without a bonus |
 

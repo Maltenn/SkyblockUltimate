@@ -173,8 +173,7 @@ Capture zero, mid and max ranks, a locked perk, a toggle on and off, each axe
 ability selected, Center, the Cost line and balance drop, reset confirmation chat
 and the Forest Whispers widget. Check bare levels, caps and Daily Wishes pricing.
 
-Separate follow-ups cover Early Bird trees remaining, whispers per hour,
-XP to the next tier and axe ability cooldowns.
+Early Bird trees remaining and XP to the next tier are open: no reference mod reads their text.
 
 ## Lottery
 
@@ -223,8 +222,8 @@ Each profile remembers 40 distinct Sweep readings per tree rounded to tenths.
 Two agreeing samples confirm a curve. Until then a tilde marks documented
 estimates. An error over 0.25 logs (2% above 12 logs) flags the largest
 residual and switches to measured amounts, interpolation, then the curve
-shifted by mean error outside the samples. Helix needs an exact or bracketed
-sample because it has no documented curve.
+shifted by mean error outside the samples. Helix starts from the 20 steps of
+Skyblocker's `SweepOverlay.java` (150 to 2,190 Sweep), evened out between two steps.
 
 HotF Sweep adds one per level up to 50. We show the level beside Sweep
 and estimate the next cost in Forest Whispers as (level + 2)³. We read
@@ -239,7 +238,7 @@ Prefix each suffix below with `foraging.sweep_`. The current number is
 | Suffix | Meaning |
 | --- | --- |
 | `source`, `best`, `hotf`, `hotf_next_cost` | Details or tab, profile high, perk level and estimated whispers |
-| `expected_fig`, `expected_mangrove`, `expected_helix`, `next_fig`, `next_mangrove`, `curve` | Clean logs, next whole-log targets and per-type documented, confirmed, observed or unknown confidence with mismatch size |
+| `expected_fig`, `expected_mangrove`, `expected_helix`, `next_fig`, `next_mangrove`, `next_helix`, `curve` | Clean logs, next whole-log targets and per-type documented, confirmed, observed or unknown confidence with mismatch size |
 | `tree`, `toughness`, `logs_base`, `logs`, `penalty`, `tip` | Last tree, toughness, before and after logs, empty/throw/style/throw+style and server tip |
 | `swings_session`, `style_misses`, `throws`, `clean_percent`, `logs_avg`, `logs_lost` | Session across islands. Header-only readings count as swings but do not dilute the measured average or clean share (five measured swings required) |
 
@@ -285,7 +284,8 @@ recent one. Putting the axe away or changing worlds clears pending throws.
 
 The estimate starts with [Sweep](#sweep-349)'s per-profile clean count,
 falling back to documented curves (35 extra logs maximum in The Park).
-Helix needs samples. The multiplier starts at 0.5. Each matched throw without
+Helix starts from the 20 steps in Skyblocker's `SweepOverlay.java` (LGPL-3.0-or-later), 150 to 2,190 Sweep, until your own
+swings say otherwise. The multiplier starts at 0.5. Each matched throw without
 a style penalty gives final logs divided by base logs, limited to 0.05–1.5.
 We use the median of the last five on this profile. Equipment and temporary
 buff changes can take several throws to show up.
@@ -296,6 +296,7 @@ buff changes can take several throws to show up.
 | --- | --- |
 | `foraging.throwing_axe.enabled` | On, display only |
 | `foraging.throwing_axe.predict` | On, scan and mark while holding the axe |
+| `foraging.throwing_axe.swing` | Off. Outline the visible logs that a normal swing at the log in reach cuts, with the whole amount instead of the thrown share. Works with every foraging axe, also Rookie, Promising, Sweet and Efficient Axe, and on oaks in the Hub |
 | `foraging.throwing_axe.thrown` | On, track confirmed throws |
 | `foraging.throwing_axe.overlap` | On, fill shared logs red |
 | `foraging.throwing_axe.label` | On, show estimated extra logs |
@@ -1124,8 +1125,8 @@ block or the block above, and clears when you change islands. The pickup line
 to the next place where drops can lie, in walking order along [known ways](combat-fishing.md#walked-paths-worldwalked_paths),
 with the words “Look for drops” there. It is no mark of a drop: there is no box, and nothing says that one lies there now.
 
-- Only a pickup starts it. Seeing or passing drops does not, so whoever ignores them sees nothing new.
-- It ends five minutes after the last pickup, and when you leave.
+- A pickup starts it, or `/sbu drops` at any time (`/sbu drops stop` ends it). Seeing or passing drops does not, so whoever ignores them sees nothing new.
+- It ends five minutes after the last pickup or command, and when you leave.
 - A place counts as looked at within six blocks with nothing in between, within two blocks in any case, and where the way ends.
   It is not named again this visit. Whether a drop comes back there is not known.
 - A marked drop that you have had in sight comes first: the line is gone until that drop is taken or out of range. A drop
@@ -1609,6 +1610,7 @@ The tree card adds the bonus to your share and hints at the next threshold. At 1
 earn a gift, at 20% you get 50% more, and at 33% you get 100% more. Hold the details key
 on Wood for each tree's gift count, equivalent whole trees (shares added up) and mean share.
 With coin values on, **Gifts/h** uses the Wood price choice and lists unpriced drops separately.
+**Whispers/h** counts Forest and Desert Whispers from gifts and says when the next Heart of the Forest upgrade is paid for.
 Rates need 20 seconds of activity. Logs stay in Wood. Gift XP and whispers have separate
 counters so skill XP stays unchanged.
 

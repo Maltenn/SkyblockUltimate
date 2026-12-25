@@ -26,7 +26,12 @@ class SweepCurveTest {
         }
         assertEquals(0, SweepCurve.expected("mangrove", 42).orElseThrow());
         assertEquals(35, SweepCurve.expected("dark_oak", 42).orElseThrow());
-        assertTrue(SweepCurve.nextLog("helix", 50).isEmpty());
+        assertTrue(SweepCurve.nextLog("palm", 50).isEmpty());
+        assertEquals(0, SweepCurve.expected("helix", 149).orElseThrow());
+        assertEquals(3.5, SweepCurve.expected("helix", 185).orElseThrow());
+        assertEquals(200, SweepCurve.nextLog("helix", 185).orElseThrow());
+        assertEquals(20, SweepCurve.expected("helix", 5000).orElseThrow());
+        assertTrue(SweepCurve.nextLog("helix", 5000).isEmpty());
         assertEquals(4, SweepCurve.withPenalties(8, false, true));
         assertEquals(4, SweepCurve.withPenalties(8, true, false));
         assertEquals(2, SweepCurve.withPenalties(8, true, true));
@@ -49,15 +54,15 @@ class SweepCurveTest {
 
     @Test
     void samplesOnlyAndPersistence() {
-        assertTrue(model.estimate("helix", 5).logs().isEmpty());
-        for (int i = 0; i <= 40; i++) model.observe("helix", i, i * 2);
-        model.observe("helix", 1.03, 3);
+        assertTrue(model.estimate("palm", 5).logs().isEmpty());
+        for (int i = 0; i <= 40; i++) model.observe("palm", i, i * 2);
+        model.observe("palm", 1.03, 3);
         var restored = new SweepCurve();
         restored.restore("junk;fig,NaN,1;x,y,z;" + model.saved());
         assertEquals(40, restored.saved().split(";").length);
-        assertTrue(restored.estimate("helix", 0).logs().isEmpty());
-        assertEquals(3, restored.estimate("helix", 1).logs().orElseThrow());
-        assertEquals(3.5, restored.estimate("helix", 1.5).logs().orElseThrow());
-        assertEquals("unknown", restored.estimate("helix", 41).confidence());
+        assertTrue(restored.estimate("palm", 0).logs().isEmpty());
+        assertEquals(3, restored.estimate("palm", 1).logs().orElseThrow());
+        assertEquals(3.5, restored.estimate("palm", 1.5).logs().orElseThrow());
+        assertEquals("unknown", restored.estimate("palm", 41).confidence());
     }
 }

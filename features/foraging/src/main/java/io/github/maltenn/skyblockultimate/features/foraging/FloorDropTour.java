@@ -27,6 +27,13 @@ final class FloorDropTour {
         lead = new RoundLead<>(paths, place -> place, place -> place, 0);
     }
 
+    /** The player asked: every place is open again. */
+    void start(long now) {
+        open.clear();
+        started = false;
+        pickedUp(null, now);
+    }
+
     /** @param feet null when it is not known where */
     void pickedUp(Vec3 feet, long now) {
         if (!started) for (var place : HuntPlaces.of("floor_drops")) open.add(place.add(.5, 0, .5));

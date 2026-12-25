@@ -24,6 +24,9 @@ final class SweepCurve {
     private static final Map<String, Formula> FORMULAS = Map.of(
             "fig", new Formula(3.21, -1.441, 1.355),
             "mangrove", new Formula(3.32, -6.589, 40.986));
+    /** Sweep needed for 1, 2, 3… logs of a Helix Tree. Source: Skyblocker SweepOverlay.java (LGPL-3.0-or-later). */
+    private static final double[] HELIX = {150, 160, 170, 200, 230, 260, 320, 380, 440, 540, 640, 740, 890, 1040, 1190,
+            1390, 1590, 1790, 1990, 2190};
     private static final Pattern TREE = Pattern.compile("[a-z]+(?:_[a-z]+)*");
     private final Map<String, LinkedHashMap<Double, Double>> data = new HashMap<>();
     private int revision;
@@ -37,8 +40,16 @@ final class SweepCurve {
         return switch (tree) {
             case "oak", "spruce", "birch", "acacia", "jungle", "dark_oak" ->
                     OptionalDouble.of(Math.clamp(sweep, 0, 35));
+            case "helix" -> OptionalDouble.of(helix(sweep));
             default -> OptionalDouble.empty();
         };
+    }
+
+    private static double helix(double sweep) {
+        int logs = 0;
+        while (logs < HELIX.length && sweep >= HELIX[logs]) logs++;
+        if (logs == 0 || logs == HELIX.length) return logs;
+        return logs + (sweep - HELIX[logs - 1]) / (HELIX[logs] - HELIX[logs - 1]);
     }
 
     // Missile and Precursor Drone soften throws. Reported results always take priority.
@@ -56,6 +67,8 @@ final class SweepCurve {
         if (logs <= 0) return OptionalDouble.of(0);
         Formula formula = FORMULAS.get(tree);
         if (formula != null) return OptionalDouble.of(formula.inverse(logs));
+        if (tree.equals("helix")) return logs <= HELIX.length
+                ? OptionalDouble.of(HELIX[(int) Math.ceil(logs) - 1]) : OptionalDouble.empty();
         return logs <= 35 && expected(tree, logs).isPresent() ? OptionalDouble.of(logs) : OptionalDouble.empty();
     }
 

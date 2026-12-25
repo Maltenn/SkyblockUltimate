@@ -14,12 +14,15 @@ import io.github.maltenn.skyblockultimate.api.world.*;
 import java.time.InstantSource;
 import java.util.*;
 
-@RegisterFeature(id = "foraging.throwing_axe", islands = {"foraging_1", "the_park", "foraging_2", "galatea", "foraging_3", "torrhus_canyon"})
+@RegisterFeature(id = "foraging.throwing_axe", islands = {"hub", "foraging_1", "the_park", "foraging_2", "galatea", "foraging_3", "torrhus_canyon"})
 public final class ThrowingAxe implements Feature {
     private static final String ID = "foraging.throwing_axe";
+    /** From the eyes to the middle of a block that a swing still reaches. */
+    private static final double REACH = 5;
     private static final int SURE = 0xCC5AC8FA, MAYBE = 0x99FFC65A, FLYING = 0xCC9B7BFF, BOTH = 0xCCF25155;
 
     public static final Setting<Boolean> PREDICT = Setting.toggle(ID + ".predict", true);
+    public static final Setting<Boolean> SWING = Setting.toggle(ID + ".swing", false);
     public static final Setting<Boolean> THROWN = Setting.toggle(ID + ".thrown", true);
     public static final Setting<Boolean> OVERLAP = Setting.toggle(ID + ".overlap", true);
     public static final Setting<Boolean> LABEL = Setting.toggle(ID + ".label", true);
@@ -67,7 +70,8 @@ public final class ThrowingAxe implements Feature {
     private Subscription blocks, trail;
     private String profile, item, island;
     private long tick, sampled = -20, count, results, correct;
-    private boolean dirty, wasReady;
+    /** Whether the held axe is thrown at all here, and whether the marks are for a swing. */
+    private boolean dirty, wasReady, throwing, swinging;
     private Vec3 eye, direction;
     private AxeSight.Hit hit;
     private AxeCut cut;
@@ -107,7 +111,7 @@ public final class ThrowingAxe implements Feature {
             context.own(values.observe(key, ignored -> draw()));
         }
         context.own(values.observe(AbilityCooldowns.COOLDOWNS, ignored -> draw()));
-        for (Setting<?> setting : List.of(PREDICT, THROWN, OVERLAP, LABEL, ON_COOLDOWN, RANGE,
+        for (Setting<?> setting : List.of(PREDICT, SWING, THROWN, OVERLAP, LABEL, ON_COOLDOWN, RANGE,
                 MIN_DISTANCE, THROWN_SECONDS, MAX_MARKS)) {
             context.own(settings.onChange(setting, ignored -> configure(setting)));
         }
@@ -148,12 +152,14 @@ public final class ThrowingAxe implements Feature {
     }
 
     private void held() {
-        item = settings.get(PREDICT) && switch (island) {
+        var axe = values.get(SkyblockValues.HELD_ITEM).orElse(null);
+        throwing = axe != null && settings.get(PREDICT) && AxeTrees.axe(axe) && switch (island) {
             case "the_park", "galatea", "torrhus_canyon" -> true;
             default -> false;
-        }
-                ? values.get(SkyblockValues.HELD_ITEM).filter(AxeTrees::axe).map(SkyblockItem::id).orElse(null)
-                : null;
+        };
+        boolean chops = axe != null && settings.get(SWING) && !island.isEmpty()
+                && (AxeTrees.CHOPPERS.contains(axe.id()) || AxeTrees.axe(axe));
+        item = throwing || chops ? axe.id() : null;
         dirty = true;
         hit = null;
         if (item == null) {
@@ -174,7 +180,7 @@ public final class ThrowingAxe implements Feature {
     }
 
     private void watchTrail() {
-        if (!settings.get(THROWN)) {
+        if (!throwing || !settings.get(THROWN)) {
             if (trail != null) trail.close();
             trail = null;
             shots.clear();
@@ -184,7 +190,7 @@ public final class ThrowingAxe implements Feature {
     }
 
     private void configure(Setting<?> setting) {
-        if (setting == PREDICT) held();
+        if (setting == PREDICT || setting == SWING) held();
         else if (item != null) {
             if (setting == THROWN) watchTrail();
             if (setting == RANGE || setting == MAX_MARKS) {
@@ -223,7 +229,7 @@ public final class ThrowingAxe implements Feature {
                 dirty = false;
                 eye = origin;
                 direction = aim;
-                var path = AxeFlight.blocks(eye, aim, settings.get(RANGE));
+                var path = AxeFlight.blocks(eye, aim, throwing ? settings.get(RANGE) : 6);
                 hit = new AxeSight(world).find(island, path, settings.get(MAX_MARKS).intValue()).orElse(null);
                 if (hit != null) meters = eye.distanceTo(hit.position().add(.5, .5, .5));
                 redraw = true;
@@ -233,7 +239,7 @@ public final class ThrowingAxe implements Feature {
     }
 
     private void used(ItemUsed event) {
-        if (marks.isEmpty() || !settings.get(THROWN) || !event.item().id().equals(item)
+        if (marks.isEmpty() || swinging || !settings.get(THROWN) || !event.item().id().equals(item)
                 || !available(event.atMillis())) return;
         var path = AxeFlight.trace(event.eye(), event.look(), 5).points();
         shots.open(new AxeThrows.Shot(event.atMillis(), path.subList(0, Math.min(13, path.size())), Set.copyOf(marks),
@@ -296,7 +302,9 @@ public final class ThrowingAxe implements Feature {
         var next = new ArrayList<Shape>();
         wasReady = item != null && available(clock.millis());
         String cooldown = settings.get(ON_COOLDOWN);
-        if (hit == null || meters < settings.get(MIN_DISTANCE) || !wasReady && cooldown.equals("hide")) {
+        swinging = hit != null && settings.get(SWING) && meters <= REACH;
+        if (hit == null || !swinging && (!throwing || meters < settings.get(MIN_DISTANCE)
+                || !wasReady && cooldown.equals("hide"))) {
             marks = List.of();
             tree.clear();
             distance.clear();
@@ -311,7 +319,8 @@ public final class ThrowingAxe implements Feature {
                 case "helix" -> values.get(SweepStats.EXPECTED_HELIX);
                 default -> Optional.<Double>empty();
             };
-            cut = AxeCut.estimate(hit.kind(), expected, values.get(SweepStats.SWEEP), shots.factor());
+            cut = AxeCut.estimate(hit.kind(), expected, values.get(SweepStats.SWEEP),
+                    swinging ? 1 : shots.factor());
             marks = hit.logs().subList(0, Math.min(hit.logs().size(), cut.sure() + cut.maybe()));
             tree.set(hit.kind());
             distance.set(rounded());
@@ -324,7 +333,7 @@ public final class ThrowingAxe implements Feature {
                 Vec3 p = marks.get(i);
                 if (shots.logs().contains(p)) continue;
                 int color = i < cut.sure() ? SURE : MAYBE;
-                if (!wasReady && cooldown.equals("dim")) color = (color & 0xFFFFFF) | 0x55000000;
+                if (!swinging && !wasReady && cooldown.equals("dim")) color = (color & 0xFFFFFF) | 0x55000000;
                 next.add(outline(p, color));
             }
             if (settings.get(LABEL)) next.add(new Shape.Label(hit.position().add(.5, 1.6, .5),
