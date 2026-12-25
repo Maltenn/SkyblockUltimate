@@ -54,6 +54,12 @@ Matching durations stay together through warps. Reduce motion holds the first co
 Names allow 48 characters plus formatting. Obfuscated text is disabled. Streamer mode
 hides custom names. Only you see the changes. The real name stays under a rename and
 server menus always show the original item. See [item looks](prices.md#custom-item-looks-itemscustom_look).
+### Scoreboard lines
+
+`/sbu scoreboard edit` hides, moves and adds lines on the scoreboard. A line of your own takes the same text and values
+as a widget: `/sbu scoreboard add Bank: {skyblock.bank:short}`. See
+[Scoreboard lines](everyday.md#scoreboard-lines-everydayscoreboard_lines).
+
 ### Text replacements
 
 Use `/sbu replace` on SkyBlock. These rules are private to your Minecraft account.

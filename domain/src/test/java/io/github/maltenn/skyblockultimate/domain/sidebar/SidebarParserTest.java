@@ -128,6 +128,21 @@ class SidebarParserTest {
     }
 
     @Test
+    void namesEachLineByWhatItIsNotByWhatItSays() {
+        assertEquals(List.of("server", "", "date", "time", "area", "area_detail", "", "purse", "bits", "brass", "sowdust", "",
+                        "objective", "objective", "", "slayer_quest", "slayer_quest", "slayer_quest", "", "jacobs_contest",
+                        "jacobs_contest", "", "footer"),
+                parse("12/14/26 m70CE", "  ", " Winter 18th", " 12:10pm ☽", " \ue067 The Garden \ue07f x8", "   Plot - 12",
+                        " ", "Purse: 23,056,953", "Bits: 16,278", "Brass: 260", "Sowdust: 5", "", "Objective ⬈", "Talk: now", "",
+                        "Slayer Quest", "Revenant Horror V", "(9,999/12k) Combat", "", "Jacob's Contest", "Wheat 12m 3s", "",
+                        "www.hypixel.net").sidebar().kinds());
+        assertEquals(parse("Cleared: 43% (98)").sidebar().kinds(), parse("Cleared: 100% (300)").sidebar().kinds());
+        assertEquals(List.of("objective", "objective", "footer"),
+                parse("Objective", "Break a log", "www.hypixel.net").sidebar().kinds());
+        assertEquals(List.of("other"), parse("⬛⬛").sidebar().kinds());
+    }
+
+    @Test
     void anEmptyOrStrangeSidebarIsNotAnError() {
         ParsedSidebar read = parse();
         assertTrue(read.sidebar().lines().isEmpty());

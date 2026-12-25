@@ -43,6 +43,7 @@ public final class SidebarParser {
         List<List<String>> sections = new ArrayList<>();
         List<String> section = new ArrayList<>();
         List<String> unparsed = new ArrayList<>();
+        SidebarKinds kinds = new SidebarKinds(this::matches);
         Map<Integer, Integer> bars = null;
         boolean objectiveNext = false;
         boolean areaNext = false;
@@ -57,6 +58,7 @@ public final class SidebarParser {
                 }
             }
             if (line.isEmpty()) {
+                kinds.blank();
                 if (!section.isEmpty()) {
                     sections.add(section);
                     section = new ArrayList<>();
@@ -67,6 +69,7 @@ public final class SidebarParser {
             if (objectiveNext) {
                 objectiveNext = false;
                 out.objective = line;
+                kinds.add(line);
                 continue;
             }
             boolean afterTime = areaNext;
@@ -75,9 +78,11 @@ public final class SidebarParser {
                 Matcher area = matches(SidebarPatterns.AREA_AFTER_TIME, line);
                 if (area != null) {
                     out.area = area.group("area").strip();
+                    kinds.area();
                     continue;
                 }
             }
+            kinds.add(line);
             boolean hadTime = out.time != null;
             if (!read(line, out)) {
                 if (matches(SidebarPatterns.OBJECTIVE, line) != null) {
@@ -97,7 +102,8 @@ public final class SidebarParser {
         if (out.profileMode == null && mode != null) {
             out.profileMode = Objects.requireNonNullElse(mode.group("mode"), "Ironman");
         }
-        return out.build(new Sidebar(title, lines, sections, unparsed, bars == null ? Map.of() : bars));
+        return out.build(new Sidebar(title, lines, sections, unparsed, bars == null ? Map.of() : bars,
+                kinds.all()));
     }
 
     // Plain text validates the whole row without team fillers. Only formatted text knows the fill.

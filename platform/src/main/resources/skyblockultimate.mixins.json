@@ -24,6 +24,7 @@
     "DebugEntryMaskMixin",
     "DebugOverlayMaskMixin",
     "PlayerTeamMaskMixin",
+    "ScoreboardLinesMixin",
     "BossHealthOverlayAccessor",
     "BossHealthOverlayMixin",
     "BossHealthOverlayStyleMixin",

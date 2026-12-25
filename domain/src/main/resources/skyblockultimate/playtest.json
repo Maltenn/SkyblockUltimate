@@ -183,6 +183,26 @@
           "optional": true
         },
         {
+          "id": "scoreboard_lines",
+          "title": "Scoreboard lines",
+          "where": "Hub, then your Garden",
+          "todo": [
+            "Run /sbu scoreboard edit and switch off Bits",
+            "Add the line Bank: {skyblock.bank:short}",
+            "Go to the Garden and move Brass down",
+            "Run /sbu scoreboard reset"
+          ],
+          "judge": [
+            "Bits stay away on both islands",
+            "The bank stands under the purse",
+            "Brass moves and its number still changes",
+            "Reset brings back the scoreboard as it was"
+          ],
+          "features": ["hud-scoreboard"],
+          "enable": ["everyday.scoreboard_lines"],
+          "optional": true
+        },
+        {
           "id": "text_replace",
           "title": "Private text replacements",
           "where": "Hub",
