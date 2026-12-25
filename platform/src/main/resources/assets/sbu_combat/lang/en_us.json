@@ -471,6 +471,7 @@
   "skyblockultimate.feature.combat.kuudra_profit": "Kuudra profit",
   "skyblockultimate.feature.combat.kuudra_profit.desc": "What each Kuudra chest is worth after the key, also in Vesuvius' menu.",
   "skyblockultimate.feature.combat.kuudra_profit.words": "vesuvius paid chest free crimson essence money loot worth open",
+  "skyblockultimate.setting.combat.kuudra_profit.dim_finished": "Dim finished runs",
   "skyblockultimate.setting.combat.kuudra_profit.slot_marks": "Mark the good runs at Vesuvius",
   "skyblockultimate.setting.combat.kuudra_profit.essence": "Include Crimson Essence",
   "skyblockultimate.setting.combat.kuudra_profit.salvage": "Compare salvage value",

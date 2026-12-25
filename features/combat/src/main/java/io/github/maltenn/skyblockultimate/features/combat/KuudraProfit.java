@@ -26,6 +26,7 @@ public final class KuudraProfit implements Feature {
     public static final Setting<Boolean> CARD = Setting.toggle(ID + ".card", true);
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
     public static final Setting<Boolean> SLOT_MARKS = Setting.toggle(ID + ".slot_marks", true);
+    public static final Setting<Boolean> DIM_FINISHED = Setting.toggle(ID + ".dim_finished", true);
     public static final Setting<Boolean> ESSENCE = Setting.toggle(ID + ".essence", true);
     public static final Setting<String> SALVAGE = Setting.choice(ID + ".salvage", "compare", "compare", "off");
     public static final Setting<Boolean> PET_BONUS = Setting.toggle(ID + ".pet_bonus", true).more();
@@ -51,6 +52,9 @@ public final class KuudraProfit implements Feature {
     private final Map<ValueKey<?>, ValuePublisher<?>> outputs = new HashMap<>();
     private final Map<String, Chest> seen = new LinkedHashMap<>();
     private final Set<String> claimed = new HashSet<>();
+    private static final Optional<SlotDecoration> DIMMED = Optional.of(SlotDecoration.highlight(0x90000000));
+    private final Set<Integer> finishedRuns = new HashSet<>();
+    private Menu runList;
     private final Map<String, Result> offered = new HashMap<>();
     private final Map<List<String>, Chest> icons = new LinkedHashMap<>();
     private final Map<List<String>, Optional<SlotDecoration>> marks = new HashMap<>();
@@ -134,7 +138,7 @@ public final class KuudraProfit implements Feature {
         context.own(values.observe(ATTR, ignored -> {
             if (menu != null) invalidate(context);
         }));
-        for (var setting : List.of(CARD, PANEL, SLOT_MARKS, ESSENCE, PET_BONUS, EXTRA, KEY_COST, SECONDS, SALVAGE))
+        for (var setting : List.of(CARD, PANEL, SLOT_MARKS, DIM_FINISHED, ESSENCE, PET_BONUS, EXTRA, KEY_COST, SECONDS, SALVAGE))
             context.own(settings.onChange(setting, ignored -> invalidate(context)));
         context.scheduler().every(20, this::tick);
         reload();
@@ -145,8 +149,10 @@ public final class KuudraProfit implements Feature {
     private void bind(FeatureContext context) {
         var panels = context.service(MenuPanels.class).add(context.featureId(), this::panel);
         var slots = context.service(SlotOverlays.class).addIcons(context.featureId(), this::mark);
+        var runs = context.service(SlotOverlays.class).addMenuSlots(context.featureId(), this::finished);
         views = () -> {
             panels.close();
+            runs.close();
             slots.close();
         };
     }
@@ -158,8 +164,12 @@ public final class KuudraProfit implements Feature {
         }
         if (menu != null) {
             refresh(false);
+        }
+        if (menu != null || runList != null) {
+            // Slot marks are kept per menu until their provider is new.
             views.close();
             bind(context);
+            runList = null;
         }
         hud();
     }
@@ -271,6 +281,23 @@ public final class KuudraProfit implements Feature {
         if (shown != menu || icons.isEmpty()) return Optional.empty();
         checkCache();
         return marks.getOrDefault(lore, Optional.empty());
+    }
+
+    /** A run in the list at Vesuvius with nothing left to open. */
+    private Optional<SlotDecoration> finished(MenuItem item, Menu shown) {
+        if (!settings.get(DIM_FINISHED) || !shown.type().equals("vesuvius") && !shown.type().equals("croesus"))
+            return Optional.empty();
+        if (shown != runList) {
+            runList = shown;
+            finishedRuns.clear();
+            var done = FINISHED.compiled();
+            for (var run : shown.items()) {
+                if (RUN.compiled().matcher(run.name().strip()).matches()
+                        && run.lore().stream().anyMatch(line -> done.matcher(line.strip()).matches()))
+                    finishedRuns.add(run.slot());
+            }
+        }
+        return finishedRuns.contains(item.slot()) ? DIMMED : Optional.empty();
     }
 
     private Element panel(MenuContents contents) {

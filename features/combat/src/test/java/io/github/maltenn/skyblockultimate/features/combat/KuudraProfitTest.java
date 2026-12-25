@@ -371,4 +371,31 @@ class KuudraProfitTest {
         for (var key : List.of(CHEST, CHEST_VALUE, COST_VALUE, SESSION, LAST_RUN, TOTAL, INCOMPLETE, RECENT))
             assertTrue(values.get(key).isEmpty());
     }
+
+    @Test
+    void finishedRunsAtVesuviusStepBack() {
+        location("crimson_isle");
+        menu("Vesuvius", run(10, "Kuudra's Hollow", "No more chests to open!"), run(11, "Kuudra's Hollow", "Tier: Hot"),
+                run(12, "Close", "No more chests to open!"));
+        assertTrue(dimmed(10));
+        assertFalse(dimmed(11));
+        assertFalse(dimmed(12));
+        settings.set(KuudraProfit.DIM_FINISHED, false);
+        assertFalse(dimmed(10));
+        settings.set(KuudraProfit.DIM_FINISHED, true);
+        menu("(2/2) Vesuvius", run(11, "Kuudra's Hollow", "No more chests to open!"));
+        assertTrue(dimmed(11));
+        menu("Backpack", run(11, "Kuudra's Hollow", "No more chests to open!"));
+        assertFalse(dimmed(11));
+    }
+
+    private static SlotItem run(int slot, String name, String line) {
+        return new SlotItem(slot, "minecraft:player_head", null, 1, GameText.of(name), List.of(GameText.of(line)));
+    }
+
+    private boolean dimmed(int slot) {
+        var menu = game.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+        return game.services().slotOverlays().menuSlotDecoration(menu.item(slot).orElseThrow(), menu)
+                .filter(d -> d.highlight().isPresent()).isPresent();
+    }
 }
