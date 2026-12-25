@@ -207,3 +207,5 @@ am i standing in water > everyday.in_water
 stranded in water > everyday.in_water
 profit today > everyday.custom_profit
 hide my hand when zooming > everyday.zoom
+real time clock > everyday.local_time
+locked warp > everyday.warp_alias

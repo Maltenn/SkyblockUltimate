@@ -1,0 +1,40 @@
+# Source: NotEnoughUpdates-REPO items/*_TRAVEL_SCROLL.json (MIT, see warp_scrolls.LICENSE.txt). Names as in /warp.
+names,scroll,place,needs
+museum,MUSEUM_TRAVEL_SCROLL,Museum,
+da,HUB_DA_TRAVEL_SCROLL,Dark Auction,MVP+
+castle,HUB_CASTLE_TRAVEL_SCROLL,Castle,MVP+
+crypt crypts,HUB_CRYPTS_TRAVEL_SCROLL,Crypts,MVP+
+wizard_tower wizard wiz tower,HUB_WIZARD_TOWER_TRAVEL_SCROLL,Wizard Tower,
+barn farming,FARMING_1_TRAVEL_SCROLL,The Barn,
+desert,FARMING_2_TRAVEL_SCROLL,Mushroom Desert,
+trapper trap,TRAPPER_DEN_TRAVEL_SCROLL,Trapper's Den,
+glowing moby,GLOWING_MUSHROOM_CAVE_TRAVEL_SCROLL,Glowing Mushroom Cave,
+park trees foraging,FORAGING_1_TRAVEL_SCROLL,The Park,soulbound
+jungle,PARK_JUNGLE_TRAVEL_SCROLL,Jungle,MVP+
+howl howling_cave,PARK_CAVE_TRAVEL_SCROLL,Howling Cave,
+spirit spirit_cave,PARK_SPIRIT_CAVE_TRAVEL_SCROLL,Spirit Cave,
+soul soul_cave,PARK_SOUL_CAVE_TRAVEL_SCROLL,Soul Cave,
+murkwater murk loch,MURKWATER_TRAVEL_SCROLL,Murkwater Loch,
+restless restless_cave,RESTLESS_CAVE_TRAVEL_SCROLL,Restless Cave,
+golem gold golemforge,MINING_1_TRAVEL_SCROLL,Golemforge,
+deep deeper,MINING_2_TRAVEL_SCROLL,Deep Caverns,soulbound
+dwarves mines dmines,MINING_3_TRAVEL_SCROLL,Dwarven Mines,soulbound
+forge,FORGE_TRAVEL_SCROLL,Forge,
+basecamp base camp glacite tunnel tunnels gt,BASE_CAMP_TRAVEL_SCROLL,Base Camp,
+crystals hollows ch,CRYSTAL_HOLLOWS_TRAVEL_SCROLL,Crystal Hollows,
+nucleus cn nuc crystal_nucleus,CRYSTAL_NUCLEUS_TRAVEL_SCROLL,Crystal Nucleus,soulbound
+spider spiders,DANGER_1_TRAVEL_SCROLL,Spider's Den,
+top nest mound,SPIDERS_DEN_TOP_TRAVEL_SCROLL,Top of Nest,MVP+
+arachne sanctuary,ARACHNE_SANCTUARY_TRAVEL_SCROLL,Arachne's Sanctuary,MVP+
+end,DANGER_3_TRAVEL_SCROLL,The End,
+drag dragon dragons,DRAGON_NEST_TRAVEL_SCROLL,Dragon's Nest,MVP+
+void sepulture,VOID_SEPULTURE_TRAVEL_SCROLL,Void Sepulture,MVP+
+isle crimson nether ci,DANGER_2_TRAVEL_SCROLL,Crimson Isle,
+smold smoldering smoldering_tomb,SMOLDERING_CHAMBERS_TRAVEL_SCROLL,Smoldering Tomb,MVP+ + Blaze Slayer 4
+kuudra skull,NETHER_FORTRESS_BOSS_TRAVEL_SCROLL,Kuudra,MVP+
+rift the_rift,RIFT_WIZARD_TOWER_TRAVEL_SCROLL,The Rift,
+bayou backwater,BAYOU_TRAVEL_SCROLL,Backwater Bayou,Fishing 5
+lotus atoll,LOTUS_ATOLL_TRAVEL_SCROLL,Lotus Atoll,Adept Frog Collector + soulbound
+torrhus canyon torrhus_canyon,TORRHUS_CANYON_TRAVEL_SCROLL,Torrhus Canyon,
+springs spring,TORRHUS_SPRINGS_TRAVEL_SCROLL,Torrhus Springs,
+safari crittersafari,TORRHUS_SAFARI_ENTRANCE_TRAVEL_SCROLL,Critter Safari,

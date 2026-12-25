@@ -6,7 +6,9 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.command.CommandAliases.Use;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.text.TextInputs;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -40,6 +42,37 @@ class WarpAliasTest {
         settings.set(WarpAlias.BUILT_IN, false);
         assertTrue(registry.replace("tp", " 5").isEmpty());
         assertEquals(List.of(), game.errors());
+    }
+
+    @Test void aLockedWarpSaysWhatItNeeds(@TempDir Path folder) {
+        var game = ReplayHarness.withServices(folder, Instant::now,
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        var registry = game.services().commandAliases();
+        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
+        var refused = new Facts.Chat(GameText.of("You haven't unlocked this fast travel destination!"), false);
+        game.accept(refused);
+        assertEquals(List.of(), game.alerts(), "nobody asked");
+        registry.used(new Use("crypt", "warp crypt"));
+        game.accept(refused);
+        assertEquals("chat [SBU] Crypts needs its Travel Scroll: MVP+", game.alerts().getLast());
+        int said = game.alerts().size();
+        game.accept(refused);
+        assertEquals(said, game.alerts().size(), "once for each warp");
+        game.services().textInputs().hint(new TextInputs.Input(TextInputs.Kind.CHAT, "/warp smold", List.of(), -1));
+        game.accept(refused);
+        assertEquals("chat [SBU] Smoldering Tomb needs its Travel Scroll: MVP+ \u00b7 Blaze Slayer 4", game.alerts().getLast());
+        assertEquals("Crypts needs its Travel Scroll: 1.2M \u00b7 MVP+",
+                WarpScrolls.of("warp crypts").orElseThrow().line(java.util.OptionalDouble.of(1_200_000)));
+        assertEquals("The Park needs its Travel Scroll: a reward, not for sale",
+                WarpScrolls.of("warp park").orElseThrow().line(java.util.OptionalDouble.empty()));
+        assertTrue(WarpScrolls.of("warp hub").isEmpty());
+        assertEquals(List.of(), game.errors());
+    }
+
+    @Test void theRefusalPatternReadsItsExamples() {
+        for (var pattern : WarpScrolls.ALL) for (String example : pattern.examples()) {
+            assertTrue(pattern.compiled().matcher(example).matches(), example);
+        }
     }
 
     @Test void lifecycle(@TempDir Path folder) {
