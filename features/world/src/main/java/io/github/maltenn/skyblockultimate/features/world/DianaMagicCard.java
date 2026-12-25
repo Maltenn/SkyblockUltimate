@@ -20,7 +20,7 @@ record DianaMagicCard(boolean profile, boolean disabled, List<Row> rows) {
             var s = row.stats;
             String reading = s.samples() == 0 ? (s.order() == 0 ? "none yet" : "no reading")
                     : s.samples() == 1 ? Long.toString(s.last()) : "last " + s.last() + " · best " + s.best();
-            body.add(Ui.row(row.reward.title, reading, row.highlight ? Tone.SUCCESS : Tone.ACCENT));
+            body.add(Ui.row(row.reward.title, reading, row.highlight ? Tone.SUCCESS : Tone.NEUTRAL));
             if (!expanded || s.order() == 0) continue;
             String average = s.samples() == 0 ? "" : "avg " + Math.round((double) s.sum() / s.samples()) + " · ";
             body.add(Ui.hint(average + s.drops() + (s.drops() == 1 ? " drop" : " drops")

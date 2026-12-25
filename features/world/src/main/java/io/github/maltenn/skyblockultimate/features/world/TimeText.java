@@ -1,5 +1,12 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import java.time.Duration;
+
+/** Times and counts on this area's cards, written as everywhere else: 12.3s, 40s, 2m 10s, 1h 05m. */
 final class TimeText {
     private TimeText() {}
 
@@ -18,12 +25,17 @@ final class TimeText {
     }
 
     static String clock(long seconds) {
-        return seconds < 3600 ? seconds / 60 + ":" + padded(seconds % 60)
-                : seconds / 3600 + ":" + padded(seconds / 60 % 60) + ":" + padded(seconds % 60);
+        return SkyblockCalendar.countdown(Duration.ofSeconds(seconds));
     }
 
-    static String padded(long value) {
-        return value >= 0 && value < 10 ? "0" + value : Long.toString(value);
+    /** A value stays plain while its tone says nothing special; the accent is for bars and badges. */
+    static Tone plain(Tone tone) {
+        return tone == Tone.ACCENT ? Tone.NEUTRAL : tone;
+    }
+
+    /** How many entries a list card leaves out, or nothing: the rows show the rest themselves. */
+    static Element more(long left) {
+        return left > 0 ? Ui.chip("+" + left + " more", Tone.ACCENT) : Element.EMPTY;
     }
 
     static String faster(long delta) { return "faster by " + duration(delta); }

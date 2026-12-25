@@ -4225,8 +4225,8 @@ first and shortens the remaining order in one pass. To the first soul it follows
 (`route_length` above 1), it is straight. When you stood at a place (5 blocks) and walked on (15 blocks) without a find, the line leaves it for last, so
 a wrong position never holds you up. Its mark stays. Without a known way, a find or 24 blocks from the start give a new order. The card
 hides on a completed island and shares its place with Enigma Souls.
-Hold HUD details for overall progress, the four other islands with the most souls left and how many earlier finds still lack
-a location. Where the Guide counts more souls on an island than the list holds, the card says so ("2 here not on our list"),
+The card shows this island, the next soul and the overall count. Hold HUD details for the four other islands with the most souls left and
+how many earlier finds still lack a location. Where the Guide counts more souls on an island than the list holds, the card says so ("2 here not on our list"),
 and a new soul more than 10 blocks from every listed place raises that island's count at once. Where the list already has as many
 as the Guide, such a soul came from fishing or a visitor, so only the tab list's overall count moves. A completed Guide entry clears the whole island. A partial count leaves uncertain
 locations visible. A repeat click can confirm a location silently.
@@ -6974,7 +6974,7 @@ A missing or failed hook leaves vanilla in place.
 
 ## Waypoint look (`world.waypoint_style`)
 
-On by default wherever waypoints draw. The defaults preserve the previous drawing. This feature
+On by default wherever waypoints draw. The defaults keep what each feature draws. This feature
 only restyles or hides markers already drawn by a feature. It adds no shapes, reveals no new
 locations and sends nothing. Turning off a feature's beam still removes it.
 
@@ -6994,8 +6994,8 @@ All settings use the prefix `world.waypoint_style.`. Distances are in blocks fro
 | `enabled` | on | Off restores the original drawing without losing edits. |
 | `opacity` | 100 | 0–100% of the original alpha of boxes, beams and lines. |
 | `label_opacity` | 100 | 0–100% for names, on its own. |
-| `label_shadow` | off | off or on. A dark edge under the letters, for bright ground. |
-| `line_width` | 2.5 | 0.5–8 for box edges, routes and guide lines. |
+| `label_shadow` | on | off or on. A dark outline around the letters, so names read over sky, snow and their own beam. |
+| `line_width` | 2.5 | 0.5–8 for box edges. Routes and guide lines are 1.4 times as wide, with a dark rim. |
 | `fade_near` | 0 | 0–32. Fill and beam fade smoothly to a quarter at the centre. Zero disables it. |
 | `fade_far` | 0 | 0–1024. Start a smooth fade to zero here. Requires a positive start below the limit. |
 | `max_distance` | 0 | 0–1024. Hide farther markers. Zero means unlimited. |
@@ -7012,7 +7012,7 @@ All settings use the prefix `world.waypoint_style.`. Distances are in blocks fro
 
 Each category has a text setting, empty by default. Enter up to 200 characters such as
 `opacity=60 beam=off max_distance=128`. Separate pairs with spaces or semicolons. Omitted keys
-inherit the global setting. Numbers clamp to range (`label_shadow=on line_width=4` works too). Invalid tokens and incomplete tokens at the
+inherit the global setting. Numbers clamp to range (`label_shadow=off line_width=4` works too). Invalid tokens and incomplete tokens at the
 limit are ignored. Lines span distances, so only opacity, width and through-walls apply to them.
 
 `/sbu waypoint style` lists changes and ignored tokens. Add a category to see the effective look.

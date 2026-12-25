@@ -107,7 +107,7 @@ class RiftEffigiesTest {
         assertEquals(12, shapes.size());
         assertTrue(shapes.getFirst() instanceof Shape.Outline o && !o.throughWalls() && !o.filled());
         assertTrue(shapes.get(1) instanceof Shape.Label l && !l.throughWalls() && l.showDistance()
-                && l.text().equals("Effigy 1 01:05"));
+                && l.text().equals("Effigy 1 1m 05s"));
         game.accept(new Facts.Entities("Me", 146, 73, 95, List.of()));
         advance(5);
         advance(1);
@@ -207,12 +207,12 @@ class RiftEffigiesTest {
 
     @Test
     void theCardNamesEachEffigyOnlyAsFarAsSeen() {
-        String rest = " | #2  Not seen | #3  Not seen | #4  Not seen | #5  Not seen | #6  Not seen";
-        assertEquals("Effigies  ?/6 standing | #1  Not seen" + rest, card());
+        String rest = " | Not seen  #2 #3 #4 #5 #6";
+        assertEquals("Effigies  ?/6 standing | Walk near the effigies", card());
         tag("Break it!");
         assertEquals("Effigies  1/6 standing | #1  Break" + rest, card());
         tag("Respawn 1m 5s (or click!)");
-        assertEquals("Effigies  0/6 standing | #1  back in 01:05" + rest, card());
+        assertEquals("Effigies  0/6 standing | #1  Back in 1m 05s" + rest, card());
         game.accept(new Facts.Entities("Me", 146, 73, 95, List.of()));
         advance(66);
         assertEquals("Effigies  0/6 standing | #1  Back?" + rest, card());
@@ -220,7 +220,7 @@ class RiftEffigiesTest {
         assertEquals("", card(), "elsewhere in the Rift nothing is left to count");
         location("mini2B", RiftTime.ISLAND);
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("⏣ Stillgore Château"))));
-        assertEquals("Effigies  ?/6 standing | #1  Not seen" + rest + " | States reset on a new server", card());
+        assertEquals("Effigies  ?/6 standing | Walk near the effigies | States reset on a new server", card());
         settings.set(HUD, false);
         assertFalse(offered());
         settings.set(HUD, true);

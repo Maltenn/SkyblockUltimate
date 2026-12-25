@@ -77,6 +77,13 @@ public final class MarkerMath {
         return look.distanceText().equals("keep") ? feature : look.distanceText().equals("on");
     }
 
+    /** A name with how far it is, as distances are written everywhere: {@code Forge · 10 m}. */
+    public static String labelText(String text, boolean distance, double d) {
+        if (!distance) return text;
+        String far = Math.round(d) + " m";
+        return text.isBlank() ? far : text + " · " + far;
+    }
+
     public static int withAlpha(int argb, float factor) {
         int alpha = Math.clamp(Math.round((argb >>> 24) * factor), 0, 255);
         return (alpha << 24) | (argb & 0xFFFFFF);
