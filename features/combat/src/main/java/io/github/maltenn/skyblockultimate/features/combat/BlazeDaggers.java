@@ -37,6 +37,8 @@ public final class BlazeDaggers implements Feature {
     public static final Setting<Boolean> SOUND = Setting.toggle("combat.blaze_daggers.sound", true);
     public static final Setting<Boolean> TITLE = Setting.toggle("combat.blaze_daggers.title", false);
     public static final Setting<Boolean> HIDE_CHAT = Setting.toggle("combat.blaze_daggers.hide_chat", false);
+    /** When your Burning Vengeance strikes: see {@link Vengeance}. */
+    public static final Setting<Boolean> VENGEANCE = Setting.toggle("combat.blaze_daggers.vengeance", true);
 
     public static final ValueKey<String> ATTUNEMENT = ValueKey.of("slayer.blaze_attunement", String.class);
     public static final ValueKey<Long> HITS_LEFT = ValueKey.of("slayer.blaze_hits_left", Long.class);
@@ -92,6 +94,7 @@ public final class BlazeDaggers implements Feature {
     @Override
     public void activate(FeatureContext context) {
         SlayerSidebar.READING.join(context);
+        new Vengeance(context);
         clock = context.service(InstantSource.class);
         inventory = context.service(InventoryQuery.class);
         settings = context.service(Settings.class);

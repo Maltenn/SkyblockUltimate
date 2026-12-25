@@ -2597,6 +2597,8 @@ slayer.blaze_attunement	Attunement of the boss
 slayer.blaze_dagger	Dagger you hold
 slayer.blaze_dagger_mode	Mode of your dagger
 slayer.blaze_hits_left	Hits left on this attunement
+slayer.blaze_vengeance	Time until your Vengeance hit
+slayer.blaze_vengeance_ready	Your Vengeance hit will count
 slayer.blaze_wrong_hits	Hits with the wrong dagger
 slayer.boss_dps	Damage per second on the boss
 slayer.boss_health	Boss health

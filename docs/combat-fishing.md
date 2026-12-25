@@ -3772,6 +3772,10 @@ See [Command keys](customization.md#command-keys) for combinations, the editor, 
   `action`) and `slayer.blaze_wrong_hit` (`attunement`, `dagger`). A change that needs
   attention pings once (`sound` on, `title` off). Optional `hide_chat` hides both warnings
   without losing events. All readings await a live capture.
+  **Vengeance** (`vengeance`, on): your first hit with a fire dagger on a new Ashen or Auric shield starts six
+  seconds in server ticks, on your own boss only. Burning Vengeance strikes again then only if the shield has changed,
+  so the row says `break shield` with the time until it has, and just the time after that. Values are
+  `slayer.blaze_vengeance` (seconds) and `slayer.blaze_vengeance_ready`. Delay from Athen (BSD-3-Clause) and both wikis.
 - **Time to kill**: your damage per second on the boss over the last 5 s (from its shown health;
   healing or a new phase starts over) and the seconds left at that rate, shown as `~8s` after the
   health. Values `slayer.boss_dps`, `slayer.boss_time_to_kill`.

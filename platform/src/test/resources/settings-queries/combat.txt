@@ -16,6 +16,7 @@ bestiary next tier > combat.bestiary
 how many kills until bestiary maxed > combat.bestiary
 which dagger for blaze slayer > combat.blaze_daggers
 hellion shield > combat.blaze_daggers
+vengeance timer > combat.blaze_daggers
 blaze slayer pillar > combat.blaze_fire
 fire pits demonlord > combat.blaze_fire
 box around my slayer boss > combat.boss_highlight
