@@ -31,7 +31,7 @@ final class CouponPatterns {
             "(?:Left )?Click to (?:trade|buy|unlock|level up|donate|bake)!|(?<blocked>You can't afford this upgrade!)",
             "Click to trade!", "Click to buy!", "Click to unlock!", "Click to level up!", "Left Click to unlock!",
             "Click to donate!", "Click to bake!", "You can't afford this upgrade!");
-    /** Source: SkyHanni ItemUtils.kt isAnySoulbound; OBSERVED */
+    /** Source: live recording 2026-12-14; SkyHanni ItemUtils.kt isAnySoulbound; VERIFIED */
     static final TextPattern BOUND = TextPattern.of(PREFIX + "bound", "\\* (?:Co-op )?Soulbound \\*",
             "* Soulbound *", "* Co-op Soulbound *");
 

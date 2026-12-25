@@ -8,45 +8,45 @@ final class CarnivalPatterns {
 
     /** Source: Skyblocker Area.java Hub.CARNIVAL; OBSERVED */
     static final TextPattern AREA = TextPattern.of("sidebar.everyday.carnival_area",
-            "^⏣ Carnival$",
-            "⏣ Carnival");
-    /** Source: SkyHanni ScoreboardPattern.kt carnival.tasks; OBSERVED */
+            "^(?:⏣ *)?Carnival$",
+            "⏣ Carnival", "Carnival");
+    /** Source: older SkyHanni, ScoreboardPattern.kt (file since removed, not seen live) carnival.tasks; OBSERVED */
     static final TextPattern GAME = TextPattern.of("sidebar.everyday.carnival_game",
             "^(?<game>Fruit Digging|Catch a Fish|Zombie Shootout)$",
             "Fruit Digging",
             "Catch a Fish",
             "Zombie Shootout");
-    /** Source: SkyHanni ScoreboardPattern.kt carnival.tokens; OBSERVED */
+    /** Source: older SkyHanni, ScoreboardPattern.kt (file since removed, not seen live) carnival.tokens; OBSERVED */
     static final TextPattern TOKENS = TextPattern.of("sidebar.everyday.carnival_tokens",
             "^Carnival Tokens: (?<tokens>[0-9][0-9,]*)$",
             "Carnival Tokens: 129",
             "Carnival Tokens: 1,031");
-    /** Source: SkyHanni ScoreboardPattern.kt carnival.score; OBSERVED */
+    /** Source: older SkyHanni, ScoreboardPattern.kt (file since removed, not seen live) carnival.score; OBSERVED */
     static final TextPattern SCORE = TextPattern.of("sidebar.everyday.carnival_score",
             "^Score: (?<score>[0-9][0-9,]*)(?: [(][+](?<gain>[0-9][0-9,]*)[)])?$",
             "Score: 600",
             "Score: 600 (+300)",
             "Score: 2,300 (+120)");
-    /** Source: SkyHanni ScoreboardPattern.kt carnival.fruits; OBSERVED */
+    /** Source: older SkyHanni, ScoreboardPattern.kt (file since removed, not seen live) carnival.fruits; OBSERVED */
     static final TextPattern FRUITS = TextPattern.of("sidebar.everyday.carnival_fruits",
             "^Fruits: (?<found>[0-9][0-9,]*)/(?<of>[0-9][0-9,]*)$",
             "Fruits: 2/10");
-    /** Source: SkyHanni ScoreboardPattern.kt carnival.catchstreak; OBSERVED */
+    /** Source: older SkyHanni, ScoreboardPattern.kt (file since removed, not seen live) carnival.catchstreak; OBSERVED */
     static final TextPattern STREAK = TextPattern.of("sidebar.everyday.carnival_streak",
             "^Catch Streak: (?<streak>[0-9][0-9,]*)$",
             "Catch Streak: 0",
             "Catch Streak: 5");
-    /** Source: SkyHanni ScoreboardPattern.kt carnival.accuracy; OBSERVED */
+    /** Source: older SkyHanni, ScoreboardPattern.kt (file since removed, not seen live) carnival.accuracy; OBSERVED */
     static final TextPattern ACCURACY = TextPattern.of("sidebar.everyday.carnival_accuracy",
             "^Accuracy: (?<accuracy>[0-9]+(?:[.][0-9]+)?)%$",
             "Accuracy: 81.82%",
             "Accuracy: 81%");
-    /** Source: SkyHanni ScoreboardPattern.kt carnival.kills; OBSERVED */
+    /** Source: older SkyHanni, ScoreboardPattern.kt (file since removed, not seen live) carnival.kills; OBSERVED */
     static final TextPattern KILLS = TextPattern.of("sidebar.everyday.carnival_kills",
             "^Kills: (?<kills>[0-9][0-9,]*)$",
             "Kills: 8",
             "Kills: 60");
-    /** Source: SkyHanni ScoreboardPattern.kt timeleft; OBSERVED */
+    /** Source: older SkyHanni, ScoreboardPattern.kt (file since removed, not seen live) timeleft; OBSERVED */
     static final TextPattern TIME_LEFT = TextPattern.of("sidebar.everyday.carnival_time_left",
             "^Time Left: (?<time>[0-9][0-9a-zA-Z:, ]*)$",
             "Time Left: 11",

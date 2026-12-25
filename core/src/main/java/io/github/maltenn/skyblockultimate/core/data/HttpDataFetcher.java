@@ -7,15 +7,17 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Predicate;
 
 /**
  * {@link DataFetcher} over HTTPS with the JDK client: short timeouts, a size limit, and an
- * allowlist checked on the final host after redirects (GitHub release downloads redirect to its
- * asset host). Until the mod's shared HTTP service exists (architecture section 6), this is the
+ * allowlist checked before every request, those of a redirect included (GitHub release downloads
+ * redirect to its asset host): a host that is not on it never hears from the player's PC. Until the mod's shared HTTP service exists (architecture section 6), this is the
  * only network code of the data client.
  */
 public final class HttpDataFetcher implements DataFetcher {
@@ -24,49 +26,82 @@ public final class HttpDataFetcher implements DataFetcher {
             Set.of("github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com");
 
     private static final Duration BODY_TIMEOUT = Duration.ofSeconds(90);
+    private static final Duration LONGEST_ASKED = Duration.ofHours(1);
+    private static final Set<Integer> REDIRECTS = Set.of(301, 302, 303, 307, 308);
+    private static final int MOST_REDIRECTS = 5;
 
     private final HttpClient client;
-    private final Set<String> allowedHosts;
+    private final Predicate<URI> allowed;
     private final String userAgent;
 
     public HttpDataFetcher(Set<String> allowedHosts, String userAgent) {
-        this.allowedHosts = Set.copyOf(allowedHosts);
+        this(onHttps(Set.copyOf(allowedHosts)), userAgent);
+    }
+
+    /** For tests: a server on this PC has neither HTTPS nor a name of its own. */
+    HttpDataFetcher(Predicate<URI> allowed, String userAgent) {
+        this.allowed = allowed;
         this.userAgent = userAgent;
         this.client = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(10))
-                .followRedirects(HttpClient.Redirect.NORMAL)
+                .followRedirects(HttpClient.Redirect.NEVER)
                 .build();
+    }
+
+    private static Predicate<URI> onHttps(Set<String> hosts) {
+        return uri -> "https".equals(uri.getScheme()) && uri.getHost() != null && hosts.contains(uri.getHost());
     }
 
     @Override
     public Response fetch(URI uri, Optional<String> etag, int maxBytes) throws IOException {
-        checkHost(uri);
-        HttpRequest.Builder request = HttpRequest.newBuilder(uri)
-                .timeout(Duration.ofSeconds(30))
-                .header("User-Agent", userAgent)
-                .GET();
-        etag.ifPresent(tag -> request.header("If-None-Match", tag));
-        try {
-            HttpResponse<InputStream> response = client.send(request.build(), HttpResponse.BodyHandlers.ofInputStream());
-            checkHost(response.uri());
+        URI at = uri;
+        for (int hops = 0; hops <= MOST_REDIRECTS; hops++) {
+            checkHost(at);
+            HttpRequest.Builder request = HttpRequest.newBuilder(at)
+                    .timeout(Duration.ofSeconds(30))
+                    .header("User-Agent", userAgent)
+                    .GET();
+            etag.ifPresent(tag -> request.header("If-None-Match", tag));
+            HttpResponse<InputStream> response;
+            try {
+                response = client.send(request.build(), HttpResponse.BodyHandlers.ofInputStream());
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new IOException("interrupted", e);
+            }
             var limit = closeAfter(response.body(), BODY_TIMEOUT);
             try (InputStream body = response.body()) {
-                if (response.statusCode() == 304) {
-                    return new Response(304, new byte[0], etag);
+                int status = response.statusCode();
+                String next = response.headers().firstValue("Location").orElse("");
+                if (REDIRECTS.contains(status) && !next.isEmpty()) {
+                    at = resolve(at, next);
+                    continue;
                 }
-                if (response.statusCode() != 200) {
-                    throw new IOException("HTTP " + response.statusCode() + " for " + uri);
+                if (status == 304) {
+                    return new Response(304, new byte[0], etag, RetryAfter.served(response.headers()));
                 }
-                if (response.headers().firstValueAsLong("Content-Length").orElse(0) > maxBytes) {
+                if (status != 200) {
+                    throw new HttpStatusException(status,
+                            RetryAfter.read(response.headers(), Instant.now(), LONGEST_ASKED), "HTTP " + status + " for " + uri);
+                }
+                if (response.headers().firstValue("Content-Length").filter(size -> !size.matches("[0-9]{1,9}")
+                        || Long.parseLong(size) > maxBytes).isPresent()) {
                     throw new IOException("response larger than " + maxBytes + " bytes");
                 }
-                return new Response(200, BundleCodec.readLimited(body, maxBytes), response.headers().firstValue("ETag"));
+                return new Response(200, BundleCodec.readLimited(body, maxBytes), response.headers().firstValue("ETag"),
+                        RetryAfter.served(response.headers()));
             } finally {
                 limit.cancel(false);
             }
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new IOException("interrupted", e);
+        }
+        throw new IOException("too many redirects for " + uri);
+    }
+
+    private static URI resolve(URI from, String location) throws IOException {
+        try {
+            return from.resolve(location);
+        } catch (IllegalArgumentException e) {
+            throw new IOException("unreadable redirect from " + from.getHost());
         }
     }
 
@@ -85,7 +120,7 @@ public final class HttpDataFetcher implements DataFetcher {
     }
 
     private void checkHost(URI uri) throws IOException {
-        if (!"https".equals(uri.getScheme()) || !allowedHosts.contains(uri.getHost())) {
+        if (!allowed.test(uri)) {
             throw new IOException("host not allowed: " + uri.getScheme() + "://" + uri.getHost());
         }
     }

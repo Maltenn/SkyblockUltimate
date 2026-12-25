@@ -224,10 +224,39 @@ class DianaLootTest {
         chat("WOW! [MVP+] AnotherName found a Mythological Dye!");
         assertTrue(drops.isEmpty());
         chat("WOW! [MVP+] Name found a Mythological Dye!");
-        chat("WOW! You just dug out Myth the Fish!");
+        chat("Oh! You just dug out a Myth the Fish! (+68✯ Magic Find)");
         assertEquals(2, drops.size());
-        assertEquals("MYTHOLOGICAL_DYE", drops.getFirst().get("id"));
+        assertEquals("DYE_MYTHOLOGICAL", drops.getFirst().get("id"));
         assertEquals("MYTH_THE_FISH", drops.getLast().get("id"));
+    }
+
+    /** SkyHanni-REPO DianaDrops.json: the item is DYE_MYTHOLOGICAL. */
+    @Test
+    void theDyeHasAPriceAndCountsOnce() {
+        game.prices().lowestBin("DYE_MYTHOLOGICAL", 9000);
+        game.kernel().events().post(new MobsUpdated(List.of(), "Name"));
+        dig();
+        chat("WOW! [MVP+] Name found a Mythological Dye!");
+        game.kernel().events().post(new ItemGained("DYE_MYTHOLOGICAL", "DYE_MYTHOLOGICAL", "Mythological Dye", 1));
+        assertEquals(1, drops.size(), drops.toString());
+        assertEquals("Mythological Dye", drops.getFirst().get("item"));
+        assertEquals(9000, value("profit"));
+    }
+
+    @Test
+    void aDyeOnlyPickedUpCounts() {
+        dig();
+        game.kernel().events().post(new ItemGained("DYE_MYTHOLOGICAL", "DYE_MYTHOLOGICAL", "Mythological Dye", 1));
+        assertEquals("DYE_MYTHOLOGICAL", drops.getFirst().get("id"));
+    }
+
+    @Test
+    void anOlderSaveOfTheDyeGetsItsPrice() {
+        var summary = DianaLootBook.decode("v1,1,0,0,0,MYTHOLOGICAL_DYE,1").summary(
+                id -> DianaDrops.price(id, key -> key.equals("DYE_MYTHOLOGICAL")
+                        ? OptionalDouble.of(9000) : OptionalDouble.empty()), false);
+        assertEquals(9000, summary.profit());
+        assertEquals("Mythological Dye", DianaDrops.title(summary.rows().getFirst().id()));
     }
 
     private void profile(String name, int id) {

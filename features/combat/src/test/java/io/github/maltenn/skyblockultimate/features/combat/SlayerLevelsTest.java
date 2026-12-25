@@ -33,7 +33,8 @@ class SlayerLevelsTest {
         assertEquals(SlayerLevels.WOLF, SlayerLevels.fromWord("Wolf"));
         assertEquals(SlayerLevels.BLAZE, SlayerLevels.fromBoss("Inferno Demonlord"));
         assertNull(SlayerLevels.Tier.parse("Inferno Demonlord V"));
-        assertNull(SlayerLevels.Tier.parse("Sven Packmaster V"));
+        assertEquals(1500, SlayerLevels.Tier.parse("Sven Packmaster V").base());
+        assertEquals(SlayerLevels.WOLF, SlayerLevels.fromBoss("Packmaster Soul"));
         assertNull(SlayerLevels.Tier.parse("Voidgloom Seraph V"));
         assertEquals(160, SlayerLevels.Tier.parse("Riftstalker Bloodfiend V").base());
         assertEquals(150_000, SlayerLevels.Tier.parse("Inferno Demonlord IV").cost());

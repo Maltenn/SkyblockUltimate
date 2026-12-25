@@ -1,6 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform.net;
 
-import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.core.setting.SettingsStore;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.InstantSource;
@@ -28,7 +28,8 @@ public final class OnlineHost {
         return backend;
     }
 
-    public PrivacyDesk privacy(Path folder, Consumer<String> say, Settings settings, Runnable switchOff) {
+    public PrivacyDesk privacy(Path folder, Consumer<String> say, SettingsStore settings, Runnable switchOff) {
+        OnlineFeatures.endHoldWhenOff(settings);
         desk = new PrivacyDesk(backend, folder, InstantSource.system(), say,
                 place -> settings.set(OnlineFeatures.AGREED, place), switchOff);
         return desk;

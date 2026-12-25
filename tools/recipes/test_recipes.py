@@ -8,11 +8,13 @@ script = runpy.run_path(str(Path(__file__).with_name("build_recipes.py")))
 
 class MappingTest(unittest.TestCase):
     def test_keys(self):
+        shards = {"ATTRIBUTE_SHARD_HUNTER;1": "SHARD_SEA_ARCHER"}
         for raw, key in [("ENCHANTMENT_SHARPNESS_5", "ENCHANTMENT_SHARPNESS_5"),
-                         ("GROWTH;7", "ENCHANTMENT_GROWTH_7"), ("FROG;1", "FROG;1"),
+                         ("GROWTH;7", "ENCHANTMENT_GROWTH_7"),
+                         ("ATTRIBUTE_SHARD_HUNTER;1", "SHARD_SEA_ARCHER"), ("FROG;1", "FROG;1"),
                          ("INK_SACK-3", "INK_SACK:3"), ("SKYBLOCK_PELT", "SKYBLOCK_PELT")]:
             name, count = script["stack"](raw + ":2.0")
-            self.assertEqual((script["price_key"](name, {"GROWTH;7"}), count), (key, 2))
+            self.assertEqual((script["price_key"](name, {"GROWTH;7"}, shards), count), (key, 2))
 
     def test_shop(self):
         row = script["convert"]({"displayname": "§aMerchant"},

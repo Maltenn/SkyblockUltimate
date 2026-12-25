@@ -7,6 +7,7 @@ import java.util.List;
 final class FannPatterns {
     private static final String NUMBER = "(?<amount>(?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d+)?[kKmM]?)";
     private static final String PERCENT = "\\d+(?:\\.\\d+)?%";
+    /** Every pattern below. Source: SkyHanni FannCost.kt; OBSERVED */
     static final TextPattern TITLE = TextPattern.anchored("menu.fann.title", "Training Slot ",
             "\\s*Training Slot \\d+\\s*", "Training Slot 1", "Training Slot 2", "Training Slot 3");
     static final TextPattern TOTAL = line("total", "Will earn a total of " + NUMBER + " EXP\\.?",

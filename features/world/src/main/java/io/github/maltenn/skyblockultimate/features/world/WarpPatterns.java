@@ -4,17 +4,20 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.List;
 
 public final class WarpPatterns {
-    /** Source: Skyblocker FastTravelMenu.java; OBSERVED */
+    /** Source: live 2026-12 recordings and Skyblocker FastTravelMenu.java; VERIFIED */
     public static final TextPattern MENU_TITLE = TextPattern.of("world.warp.menu_title",
             "(?i)(?:Fast Travel|(?<island>.+) Warps)", "Fast Travel", "The End Warps", "Hub Warps", "Dwarven Mines Warps");
-    /** Source: no reference; UNVERIFIED */
+    /** Source: live 2026-12 recordings, the first lore line; VERIFIED */
     public static final TextPattern MENU_COMMAND = TextPattern.of("world.warp.menu_command",
             "(?i)(?:.*\\s)?/warp\\s+(?<id>[a-z_]+)\\b.*", "/warp castle", "Command: /warp wizard_tower");
-    /** Source: no reference; UNVERIFIED */
+    /**
+     * Source: live 2026-12 recordings ("Warp not unlocked!", "Scroll bought in", "Scroll bought from"); VERIFIED.
+     * The crafted, drops, found and winter lines have no reference.
+     */
     public static final TextPattern MENU_LOCKED = TextPattern.of("world.warp.menu_locked",
-            "(?i)(?:(?:Warp )?(?:not unlocked|locked)|Scrolls? (?:bought in|crafted from|drops? from|found on) .+"
+            "(?i)(?:(?:Warp )?(?:not unlocked|locked)|Scrolls? (?:bought (?:in|from)|crafted from|drops? from|found on) .+"
                     + "|Island is closed until Winter)[!.]?",
-            "Warp not unlocked!", "Scroll bought in Dark Auction!", "Scroll crafted from recipe!",
+            "Warp not unlocked!", "Scroll bought in Dark Auction!", "Scroll bought from NPC!", "Scroll crafted from recipe!",
             "Scrolls drops from boss!", "Scroll found on Crimson Isle!");
     /** Source: SkyHanni BurrowWarpHelper.kt; OBSERVED */
     public static final TextPattern LOCKED = TextPattern.anchored("world.warp.locked", "ock",
