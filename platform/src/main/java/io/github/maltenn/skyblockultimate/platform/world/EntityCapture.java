@@ -596,6 +596,8 @@ public final class EntityCapture {
                             Player owner = hook.getPlayerOwner();
                             String variant = null;
                             if (owner == player) variant = "own";
+                            // Mobs hold rods too: the Allays of Torrhus, for one (Feesh, Apache-2.0).
+                            else if (owner == null && hook.getOwner() != null) variant = "npc";
                             else if (owner != null) {
                                 int version = owner.getUUID().version();
                                 if (version != 4 && version != 1) variant = "npc";

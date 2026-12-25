@@ -270,7 +270,12 @@ public final class DianaBurrows implements Feature {
         }));
         context.own(chat.on(context.featureId(), BurrowPatterns.DEATH, match -> {
             if (active()) {
-                chains.death(clock.millis());
+                Vec3 mob = chains.death(clock.millis());
+                Event gone = mob == null ? null : tracker.died(mob, clock.millis());
+                if (gone != null) {
+                    pending.remove(gone.burrow().id());
+                    cleared(gone);
+                }
                 saveChains();
                 reminder.reset();
                 refresh();
