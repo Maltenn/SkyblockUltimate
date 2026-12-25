@@ -133,6 +133,15 @@ public final class FarmingRate implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        GardenReadings.FARMING.join(context);
+        SlotOverlays overlays = context.service(SlotOverlays.class);
+        context.own(overlays.addIcons(context.featureId(), (name, lore, menu) -> icon(name, menu)));
+        context.own(overlays.add(context.featureId(), (item, menu) ->
+                menu.flatMap(m -> icon(item.name(), m))));
+    }
+
+    /** Everything but the marks in the Crop Milestones menu, for every feature that needs the crop or its rate. */
+    void read(FeatureContext context) {
         Values values = context.service(Values.class);
         Prices prices = context.service(Prices.class);
         InstantSource clock = context.service(InstantSource.class);
@@ -224,10 +233,6 @@ public final class FarmingRate implements Feature {
         };
         context.service(SkyblockState.class).menu().ifPresent(readMenu);
         context.on(MenuChanged.class, e -> e.menu().ifPresent(readMenu));
-        SlotOverlays overlays = context.service(SlotOverlays.class);
-        context.own(overlays.addIcons(context.featureId(), (name, lore, menu) -> icon(name, menu)));
-        context.own(overlays.add(context.featureId(), (item, menu) ->
-                menu.flatMap(m -> icon(item.name(), m))));
         onHeld(values.get(SkyblockValues.HELD_ITEM), clock.instant());
         context.own(values.observe(SkyblockValues.HELD_ITEM, held -> {
             Instant now = clock.instant();

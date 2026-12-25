@@ -45,6 +45,7 @@ public final class GardenHud implements Feature {
     static final ValueKey<Boolean> PESTS_VISIBLE = ValueKey.of("garden.hud_pests_visible", Boolean.class);
     static final ValueKey<Boolean> VISITORS_VISIBLE = ValueKey.of("garden.hud_visitors_visible", Boolean.class);
     static final ValueKey<Boolean> CONTEST_VISIBLE = ValueKey.of("garden.hud_contest_visible", Boolean.class);
+    static final ValueKey<Boolean> FARMING_VISIBLE = ValueKey.of("garden.hud_farming_visible", Boolean.class);
 
     @Override
     public void activate(FeatureContext context) {
@@ -52,6 +53,7 @@ public final class GardenHud implements Feature {
         follow(context, PESTS_VISIBLE, "garden.pests.enabled");
         follow(context, VISITORS_VISIBLE, "garden.visitors.enabled");
         follow(context, CONTEST_VISIBLE, "garden.contest.enabled");
+        follow(context, FARMING_VISIBLE, "garden.farming.enabled");
         context.own(context.service(Hud.class).add(HudWidget.builder("garden.hud")
                 .name("hud.garden.panel")
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
@@ -114,7 +116,8 @@ public final class GardenHud implements Feature {
      * {@link FarmingRate#IDLE} (the rate clears after that), or pests alive.
      */
     static boolean happening(ValueReader values) {
-        return values.get(FarmingRate.CROP).isPresent() || shown(values, PESTS_VISIBLE, Pests.ALIVE).orElse(0L) > 0
+        return shown(values, FARMING_VISIBLE, FarmingRate.CROP).isPresent()
+                || shown(values, PESTS_VISIBLE, Pests.ALIVE).orElse(0L) > 0
                 || values.get(PestWarp.HINT_PLOT).isPresent()
                 || values.get(ComposterCost.LOW).orElse(false) || toolWarning(values)
                 || values.get(Sprays.ENDED).isPresent();
@@ -155,7 +158,7 @@ public final class GardenHud implements Feature {
                 && values.get(FarmingTool.GENERIC_HINT).orElse(false)) {
             values.get(FarmingTool.NEEDED).ifPresent(tool -> lines.add(Ui.row("Tool", tool, Tone.INFO)));
         }
-        Optional<String> crop = values.get(FarmingRate.CROP);
+        Optional<String> crop = shown(values, FARMING_VISIBLE, FarmingRate.CROP);
         crop.ifPresent(name -> {
             Span rate = new Span(compact(values.get(FarmingRate.PER_HOUR).orElse(0L)), ThemeTokens.TEXT, true);
             lines.add(values.get(FarmingRate.CROP_ICON).map(icon -> Ui.itemRow(icon, name + "/h", rate))
@@ -191,7 +194,7 @@ public final class GardenHud implements Feature {
         if (inContest(values) && values.get(ContestMedals.CARD).isEmpty()) {
             lines.add(Ui.row("Contest", "Now", Tone.SUCCESS));
         }
-        values.get(FarmingRate.TIER).ifPresent(tier -> {
+        shown(values, FARMING_VISIBLE, FarmingRate.TIER).ifPresent(tier -> {
             long left = values.get(FarmingRate.LEFT).orElse(0L);
             String eta = values.get(FarmingRate.ETA)
                     .map(s -> " · " + SkyblockCalendar.countdown(Duration.ofSeconds(s)) + " left").orElse("");
@@ -203,8 +206,8 @@ public final class GardenHud implements Feature {
                 String.format(Locale.ROOT, "%,d crops", values.get(MilestoneAlert.GOAL_LEFT).orElse(0L))
                         + values.get(MilestoneAlert.GOAL_ETA)
                         .map(s -> " · " + SkyblockCalendar.countdown(Duration.ofSeconds(s)) + " left").orElse(""))));
-        values.get(FarmingRate.BEST).ifPresent(hint -> lines.add(Ui.row("Fastest", hint)));
-        if (crop.isPresent()) {
+        shown(values, FARMING_VISIBLE, FarmingRate.BEST).ifPresent(hint -> lines.add(Ui.row("Fastest", hint)));
+        if (values.get(FarmingRate.CROP).isPresent()) {
             values.get(Sowdust.PER_HOUR).ifPresent(n -> lines.add(Ui.row("Sowdust/h", compact(n))));
             values.get(Sowdust.GOAL_ETA).ifPresent(s -> lines.add(Ui.row("Sowdust goal in",
                     SkyblockCalendar.countdown(Duration.ofSeconds(s)))));

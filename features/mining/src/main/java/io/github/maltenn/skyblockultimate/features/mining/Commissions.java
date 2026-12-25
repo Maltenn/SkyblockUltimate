@@ -69,6 +69,7 @@ public final class Commissions implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        CommissionTab.READING.join(context);
         Values values = context.service(Values.class);
         Settings settings = context.service(Settings.class);
         Alerts alerts = context.service(Alerts.class);
@@ -76,7 +77,6 @@ public final class Commissions implements Feature {
         InstantSource clock = context.service(InstantSource.class);
         Tracker tracker = context.service(Trackers.class).tracker(TRACKER);
         ValuePublisher<String> list = context.own(values.publish(LIST));
-        ValuePublisher<Long> done = context.own(values.publish(DONE));
         ValuePublisher<Long> session = context.own(values.publish(SESSION));
         ValuePublisher<Long> perHour = context.own(values.publish(PER_HOUR));
         progress.clear();
@@ -101,7 +101,6 @@ public final class Commissions implements Feature {
                 }
             }
             list.set(text());
-            done.set(progress.values().stream().filter(Progress::done).count());
             publishRate.run();
         });
         context.scheduler().every(200, publishRate);
@@ -134,6 +133,10 @@ public final class Commissions implements Feature {
         progress.clear();
         progress.putAll(next);
         return finished;
+    }
+
+    long finished() {
+        return progress.values().stream().filter(Progress::done).count();
     }
 
     /** One line per commission, as published. */

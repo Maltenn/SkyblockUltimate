@@ -18,6 +18,8 @@ final class GardenReadings {
     static final SharedReading<PestTab> PESTS = new SharedReading<>(PestTab::new);
     static final SharedReading<VisitorTab> VISITORS = new SharedReading<>(VisitorTab::new);
     static final SharedReading<ContestTab> CONTEST = new SharedReading<>(ContestTab::new);
+    /** Only for features with {@code ownOnly}: it saves the milestones that the tab list shows. */
+    static final SharedReading<Farming> FARMING = new SharedReading<>(Farming::new);
 
     private GardenReadings() {
     }
@@ -57,6 +59,13 @@ final class GardenReadings {
                 set(next, coming);
                 full.set(Visitors.full(coming));
             }));
+        }
+    }
+
+    static final class Farming implements Feature {
+        @Override
+        public void activate(FeatureContext context) {
+            new FarmingRate().read(context);
         }
     }
 

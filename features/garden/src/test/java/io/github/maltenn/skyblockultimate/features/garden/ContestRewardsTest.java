@@ -248,7 +248,10 @@ class ContestRewardsTest {
     @Test void participationIsSeparateSavedAndClearedByReading() {
         profile(1);
         settings.set(Setting.toggle("garden.contest.enabled", true), false);
-        settings.set(Setting.toggle("garden.farming.enabled", true), false);
+        // Everything that reads the crop from the tool, as the test says it here.
+        for (String id : List.of("farming", "milestone_alert", "sowdust")) {
+            settings.set(Setting.toggle("garden." + id + ".enabled", true), false);
+        }
         game.kernel().features().refresh();
         game.ticks(1);
         var likely = new ArrayList<Map<String, Object>>();

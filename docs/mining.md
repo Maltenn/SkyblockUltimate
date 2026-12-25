@@ -301,8 +301,8 @@ distance comes from the commission route; with that feature off the hint always 
 
 **The Forge.** Items that get ready together share one notice (`2x Refined Diamond, Titanium Drill ready`). `go` chooses the
 command in it: Fred if he is a contact, `/warp forge` (needs its travel scroll) or none. `/sbu key set 2 warp {mining.forge_warp}`
-works only while something is ready and you are not at the Forge, in a dungeon or in Kuudra. There the notice and `mining.forge_ready` event
-wait until you leave. `remind_minutes` (0, off) adds one later notice for what still waits.
+works only while something is ready and you are not at the Forge, in a mineshaft (no way back in), in a dungeon or in Kuudra. In those
+two the notice and `mining.forge_ready` event wait until you leave. `remind_minutes` (0, off) adds one later notice for what still waits.
 
 **Daily bonus.** The first four commissions of the day give extra HotM XP or powder ([guide](game/guides/commissions.md)). Each
 `Commission Complete!` line counts one, per profile, across islands and restarts, until midnight Hypixel time. The Mining card
