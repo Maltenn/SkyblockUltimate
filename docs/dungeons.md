@@ -1223,7 +1223,8 @@ may still be the last room's. Which chest a teammate opened is not known until y
   is a guess from the distance. A secret nobody can reach now comes last. The goal only changes for a clearly better one.
 - **Levers** are marked but are no goal, as nobody knows what they open. One exception: no way leads to a secret, and each time
   you went there you came from a lever that is still up. Then the line leads to that lever first.
-- **Taken by a teammate.** When the action bar counts more finds in the room than your own, four seconds beside a secret without
+- **Taken by a teammate.** When the action bar counts more finds in the room than your own, four seconds beside a secret (in reach of a
+  hand, which is where the line ends) without
   taking it lead on to the next; the wait begins anew with every find. Its mark stays. While the action bar says that nobody else
   found one the line stays, so a fight beside a chest skips nothing. Without a count it takes ten seconds. A chest that answers
   `This chest has already been searched!` to your click is done at once: its mark goes and the line leads on. Which secret the teammate

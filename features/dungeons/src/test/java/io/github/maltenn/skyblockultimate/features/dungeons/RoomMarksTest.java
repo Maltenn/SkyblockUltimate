@@ -555,6 +555,22 @@ class RoomMarksTest {
         assertEquals("1/2 Item", numbered().text(), "nor after a rejoin");
     }
 
+    @Test void theWaitAlsoRunsWhereTheWayEnds() {
+        blocks(0);
+        settings.set(RoomMarks.ROUTE, true);
+        settings.set(RoomMarks.BUILT_IN, true);
+        // Four blocks from the Wither Essence at 6 69 22: in reach of a hand, and there the line stops.
+        feet = RoomBlocks.at(6.5, 70, 18.8);
+        visit(0);
+        rotate(0, 0);
+        think(60);
+        assertEquals("1/2 Essence", numbered().text());
+        now += 2000;
+        bar("2484/2484❤     1/2 Secrets");
+        think(100);
+        assertEquals("1/2 Item", numbered().text(), "a teammate took it, and nothing is left to click");
+    }
+
     @Test void withoutTheActionBarTheWaitIsLonger() {
         blocks(0);
         settings.set(RoomMarks.ROUTE, true);

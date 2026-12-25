@@ -48,6 +48,8 @@ public final class RoomMarks implements Feature {
         boolean ended;
     }
 
+    /** The reach of a hand from the eyes. */
+    private static final double BESIDE = 4.5;
     /** The action bar still shows the room before this long. */
     private static final long SETTLE_MS = 1500;
     private static final KeptRun<Run> RUN = new KeptRun<>();
@@ -413,7 +415,8 @@ public final class RoomMarks implements Feature {
     private void pass(Vec3 feet) {
         RoomGoal here = null;
         for (var goal : open) {
-            if (goal.lever() || goal.centre().distanceTo(feet.add(0, 1, 0)) > 3) continue;
+            // As far as the way goes: it ends where the secret can be clicked.
+            if (goal.lever() || goal.centre().distanceTo(feet.add(0, 1.62, 0)) > BESIDE) continue;
             here = goal;
             break;
         }
