@@ -503,7 +503,7 @@ Press E on any SkyBlock island to see the last known necklace, cloak, belt and g
 or bracelet. The card stays hidden until you open Stats & Equipment once. SkyBlock equipment has no
 vanilla inventory slots, so the card shows remembered readings. The chip ages from
 the oldest known slot. A new cloak alone cannot make an old belt look fresh.
-`Empty` means a known empty slot and `?` means no reading yet.
+`Empty` means a known empty slot and `Not seen` means no reading yet.
 
 The reader identifies pieces by SkyBlock id and rarity-and-type lore. In Stats & Equipment
 or Your Equipment and Stats it waits for the bottom row before clearing missing kinds.
@@ -665,7 +665,7 @@ On by default wherever you open Auctions Browser or its search results. Hypixel 
 all navigation. The card shows the current page and active choices. It replaces the comparison
 summary while visible and leaves View and Confirm alone. A known comparison is required.
 Prices and percentages use the same stack totals, NPC floor, upgrade checks and stale cutoff
-as Auction comparison. A question mark flags uncertainty. A bid can still rise.
+as Auction comparison. A `~` before the percentage flags uncertainty. A bid can still rise.
 
 Only pages you opened count. A row marked `p3` was last seen on page 3 and might have sold.
 The latest observation wins by item UUID, falling back to name, price and seller. Identical
@@ -1374,7 +1374,7 @@ In the Power Stones Guide, hover a missing power for the stone, price for nine, 
 requirement if shown and focus comparison if known. The panel counts learned and missing
 powers across visited pages. It shows the cheapest priced power and a total only when all
 missing stones have prices. Each quote uses Bazaar instant buy first, then lowest BIN.
-An unknown item or quote shows “no price”. Slot Text still owns the learned marks.
+A stone without a quote shows no price row. Slot Text still owns the learned marks.
 
 ### Settings
 
@@ -1409,6 +1409,7 @@ Click-to-Bazaar search for missing stones and powers in Loadouts.
 Hover supported gear to compare the current modifier with the highest ranked eligible
 option. Shift shows gains, costs and requirements. In Reforge Item, the card separates
 random rolls from stones. The Hex mixes both and marks a visible target stone blue.
+The card names the best five of each kind, with "+n more"; reforges with the stats the item already has are left out.
 Green marks the target on the item. Red warns that rolling will replace a stone reforge.
 The warning estimates the stone price alone. Nothing clicks, cancels or hides chat.
 
@@ -1488,7 +1489,7 @@ one-day auction median. Either auction quote works alone. Bazaar tax comes from
 `items.sell_method.tax_percent` (125 basis points by default). Auction estimates deduct
 listing and claim fees. NPC sell is the final fallback without fees.
 
-Missing prices never count as 0. Only complete trades get profit. For a single material,
+Missing prices never count as 0. Only complete trades get profit, and one line counts the trades without a price. For a single material,
 divide net resale less coins by the quantity to see the return per unit, even for Copper
 or medals. The card highlights the best return when a majority of trades use that material.
 
@@ -1719,7 +1720,7 @@ Hovering a three-star Hyperion shows the next 900 Wither and the remaining 2,400
 five stars. Dungeon items with five catalog entries then switch to the five master star items.
 At the current tier's cap the tooltip shows the next prestige when available. Purchase estimates
 use Bazaar instant buy or lowest BIN for auction materials. A trailing `+` marks a known subtotal
-and `?` flags missing prices. A known balance comes from the Essence tab widget first, then the
+and a cost without a price is left out. A known balance comes from the Essence tab widget first, then the
 last shop header on this profile. Switching profiles clears the cache.
 
 The shop panel totals one next tier per visible perk, skips unlocked and maxed perks and lists
@@ -2623,8 +2624,8 @@ An exact amount in coin lore takes priority over the short name. Estimates match
 and storage, including enchantments, gemstones, potato books, Art of War, Recombobulator
 and, with `items.value.stars`, stars and prestige.
 
-A total ending in `+` is incomplete: an item has no price, or a part on it has none, as in its tooltip. A leading `~` marks an uncertain net. Missing prices get
-a count, names and gold `?` marks. The verdict is informational if missing value could reverse
+A total ending in `+` is incomplete: an item has no price, or a part on it has none, as in its tooltip. The percentage is left out while either side is incomplete. Items without a price are
+named once per side and get a gold `?` on their slot. The verdict is informational if missing value could reverse
 the outcome. Otherwise gains and break-even use success, small losses warning and large losses
 danger. NPC-only prices may understate value. The panel flags the largest lowest BIN deviation
 per side against the three-day median in either direction. A dip or inflated listing can distort
@@ -2785,8 +2786,8 @@ when visiting another player. None are saved.
 
 Open a minion to see what its next tier still needs and what those materials cost now. The
 helper prices only the remaining materials, less what your sacks hold. The game's own "You need X
-more" already leaves out your inventory. A minion has no market price. Unknown names and
-missing quotes show **no price**. If the menu does not say what is missing, the recipe does. The cost turns amber above your purse. The menu's action
+more" already leaves out your inventory. A minion has no market price. Without a quote
+the cost row is left out. If the menu does not say what is missing, the recipe does. The cost turns amber above your purse. The menu's action
 times give the increase in actions per hour, calculated as `100 × (current seconds / next seconds − 1)`.
 The panel shows storage gains and the cost per percentage point of extra speed when available.
 A next-tier stats slot without a remaining requirement is treated as ready. Reopen after crafting

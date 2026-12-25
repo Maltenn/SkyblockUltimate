@@ -216,6 +216,6 @@ public final class ReforgeHelper implements Feature {
             }
         }
         return settings.get(PANEL) ? ReforgeCard.panel(item, modifier, selected, options, smith, settings.get(STONES),
-                target, estimate, rollCost(), count, paid, warning, prices) : Element.EMPTY;
+                target, estimate, rollCost(), count, paid, warning) : Element.EMPTY;
     }
 }

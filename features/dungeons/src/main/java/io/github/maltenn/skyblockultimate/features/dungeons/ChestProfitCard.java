@@ -81,6 +81,13 @@ final class ChestProfitCard {
         return Ui.card(Ui.header(r.tier()), rows);
     }
 
+    private static final int BEST_LINES = 4;
+
+    /** Whether the panel of the run already shows everything the card on this chest would. */
+    static boolean listed(Ranking ranking, Result r) {
+        return r == ranking.best() && r.lines().size() <= BEST_LINES && r.feather() == 0;
+    }
+
     static Element panel(Ranking ranking, String floor, Result open, boolean breakdown, boolean hint) {
         return panel(ranking, floor, open, breakdown, hint, Notes.NONE);
     }
@@ -97,8 +104,8 @@ final class ChestProfitCard {
             rows.add(summary(ranking, r, r.lines().stream().anyMatch(notes.favorite())));
             if (open == null && breakdown && r == ranking.best()) {
                 r.lines().stream().sorted(Comparator.comparingDouble(Line::value).reversed())
-                        .limit(4).forEach(l -> rows.add(line(l, notes)));
-                if (r.lines().size() > 4) rows.add(Ui.hint("+" + (r.lines().size() - 4) + " more"));
+                        .limit(BEST_LINES).forEach(l -> rows.add(line(l, notes)));
+                if (r.lines().size() > BEST_LINES) rows.add(Ui.hint("+" + (r.lines().size() - BEST_LINES) + " more"));
                 rows.add(Ui.row("Cost", quote(r.chest().coins())));
                 if (r.key() != 0) rows.add(Ui.row("Key", quote(r.key())));
             }

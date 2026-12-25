@@ -15,7 +15,7 @@ final class ChestProfitReader {
 
     record Drop(String name, int count, SkyblockItem stack) {
         String label() {
-            return count > 1 ? name + " x" + count : name;
+            return count > 1 ? name + " ×" + count : name;
         }
     }
 

@@ -28,7 +28,8 @@ final class MinionCards {
         else body.add(Ui.row(r.itemName(), "×" + amount(r.remaining())));
         if (sacks > 0 && r.remaining() > 0) body.add(Ui.row("In sacks", amount(sacks),
                 sacks >= r.remaining() ? Tone.SUCCESS : Tone.NEUTRAL));
-        body.add(Ui.row("Cost now", coins(price), price.orElse(0) > purse ? Tone.WARNING : Tone.NEUTRAL));
+        if (price.isPresent()) body.add(Ui.row("Cost now", Format.coins(price.getAsDouble()),
+                price.getAsDouble() > purse ? Tone.WARNING : Tone.NEUTRAL));
     }
 
     private static void materials(List<Element> body, Upgrade u, Function<String, String> names, long purse,
@@ -84,6 +85,15 @@ final class MinionCards {
         return Ui.card(Ui.header("Next tier", Ui.value(Format.roman(data.tier() + 1))), rows);
     }
 
+    private static String tenths(double value) {
+        String text = String.format(Locale.ROOT, "%.1f", value);
+        return text.endsWith(".0") ? text.substring(0, text.length() - 2) : text;
+    }
+
+    private static String seconds(double value) {
+        return tenths(value) + "s";
+    }
+
     /** Adds what a tier gains and returns the extra actions in percent. */
     private static double stats(List<Element> rows, MinionMenuReading.Stats before, MinionMenuReading.Stats after,
                                 boolean storage) {
@@ -93,7 +103,7 @@ final class MinionCards {
             double newTime = after.time().getAsDouble();
             gain = 100 * (oldTime / newTime - 1);
             if (gain != 0) rows.add(Ui.row("Speed",
-                    String.format(Locale.ROOT, "%.1fs → %.1fs (%+.1f%%)", oldTime, newTime, gain).replace('-', '−')));
+                    seconds(oldTime) + " → " + seconds(newTime) + (gain > 0 ? " (+" : " (−") + tenths(Math.abs(gain)) + "%)"));
         }
         if (storage && before.storage().isPresent() && after.storage().isPresent()
                 && before.storage().getAsLong() != after.storage().getAsLong()) {

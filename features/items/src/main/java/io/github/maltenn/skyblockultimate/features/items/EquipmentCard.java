@@ -20,7 +20,7 @@ final class EquipmentCard {
             if (slot.state() != WornSlot.State.UNKNOWN) oldest = Math.min(oldest, slot.seenMillis());
             String label = kind.label(slot.typeWord());
             Element row = switch (slot.state()) {
-                case UNKNOWN -> Ui.row(label, "?", Tone.NEUTRAL);
+                case UNKNOWN -> Ui.row(label, "Not seen", Tone.NEUTRAL);
                 case EMPTY -> Ui.row(label, "Empty", Tone.NEUTRAL);
                 case WORN -> Ui.itemRow(slot.skyblockId().orElseThrow(), label, slot.name());
             };

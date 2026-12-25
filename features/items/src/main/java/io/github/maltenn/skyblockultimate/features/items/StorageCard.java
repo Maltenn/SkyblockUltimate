@@ -39,8 +39,8 @@ final class StorageCard {
         body.add(Ui.row("Free", page.free() + "/" + page.size()));
         if (showValue) {
             var value = page.value(prices);
-            body.add(Ui.row(npc ? "NPC value" : "Base value",
-                    value.partial() && value.coins() == 0 ? "?" : Format.coins(value.coins()) + (value.partial() ? "+" : "")));
+            if (value.coins() != 0) body.add(Ui.row(npc ? "NPC value" : "Base value",
+                    Format.coins(value.coins()) + (value.partial() ? "+" : "")));
         }
         return Ui.card(header, body);
     }

@@ -168,12 +168,13 @@ class SupercraftMaxTest {
         game.kernel().events().post(new InventorySnapshot(Map.of(0, stack)));
         assertTrue(values.get(LOCKED).orElseThrow());
         assertTrue(values.get(ESTIMATE).orElseThrow());
-        assertEquals("~Max 2 crafts · 8 items · recipe locked", tips(false, lock).getFirst().text());
+        assertEquals("Max ~2 crafts · 8 items · recipe locked", tips(false, lock).getFirst().text());
         String panel = draw(menu, -1);
-        for (String label : List.of("Items", "Limit", "Next craft", "Cost", "Sacks", "Locked")) {
+        for (String label : List.of("Items", "Next craft", "Cost", "Sacks", "locked")) {
             assertTrue(panel.contains(label), panel);
         }
-        assertEquals(7, panel.lines().filter(line -> line.chars().anyMatch(Character::isLetter)).count(), panel);
+        assertFalse(panel.contains("Limit"), "the one missing item is named once");
+        assertEquals(6, panel.lines().filter(line -> line.chars().anyMatch(Character::isLetter)).count(), panel);
         assertTrue(draw(menu, 32).isBlank());
         game.kernel().settings().set(SACKS, false);
         assertTrue(values.get(MAX).isEmpty());
@@ -200,7 +201,7 @@ class SupercraftMaxTest {
     void missingCountsStayUnknown() {
         String amount = "Crafting 1 item into your sacks!";
         var menu = open(TITLE, recipe(1, amount));
-        assertTrue(draw(menu, -1).contains("Max ?"));
+        assertTrue(draw(menu, -1).contains("not counted") && !draw(menu, -1).contains("?"));
         assertTrue(tips(false, amount).getFirst().text().contains(DUST + " not counted"));
         assertTrue(values.get(MAX).isEmpty());
     }

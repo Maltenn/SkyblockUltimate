@@ -421,8 +421,11 @@ public final class AuctionCompare implements Feature {
         var rows = new ArrayList<Element>();
         if (warning) rows.add(Ui.chip("Check before you confirm", Tone.DANGER));
         rows.add(Ui.row("Price", Format.coins(l.price())));
-        rows.add(Ui.row("Typical (" + market.basis() + ")", market.typical() > 0 ? Format.coins(market.typical()) : "?"));
-        rows.add(Ui.row("Lowest BIN", market.lowest() > 0 ? Format.coins(market.lowest()) : "?"));
+        // Without a median the typical price is the lowest BIN, which has its own row.
+        if (market.typical() > 0 && !market.basis().equals("lowest")) {
+            rows.add(Ui.row("Typical (" + market.basis() + ")", Format.coins(market.typical())));
+        }
+        if (market.lowest() > 0) rows.add(Ui.row("Lowest BIN", Format.coins(market.lowest())));
         double estimate = quote.estimate().orElse(0) * l.item().count();
         if (estimate > market.lowest()) rows.add(Ui.row("Est. value", Format.coins(estimate)));
         if (v.basis().equals("npc")) rows.add(Ui.row("NPC", Format.coins(v.reference())));
@@ -435,9 +438,11 @@ public final class AuctionCompare implements Feature {
             case FAIR -> "Fair";
             case OVER -> "Over";
             case FAR_OVER -> "Far over";
-            case UNKNOWN -> "Unknown";
+            case UNKNOWN -> "";
         };
         if (v.level() != UNKNOWN) label += " " + signed(v);
-        return Ui.card(Ui.header(l.item().iconId(), "Listing", Ui.chip(label, tone)), rows);
+        // The reason below says why there is no verdict.
+        return Ui.card(v.level() == UNKNOWN ? Ui.header(l.item().iconId(), "Listing", Element.EMPTY)
+                : Ui.header(l.item().iconId(), "Listing", Ui.chip(label, tone)), rows);
     }
 }

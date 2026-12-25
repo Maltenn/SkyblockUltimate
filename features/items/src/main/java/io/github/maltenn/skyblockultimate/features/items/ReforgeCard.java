@@ -8,6 +8,8 @@ import io.github.maltenn.skyblockultimate.features.items.ReforgeTable.Reforge;
 import java.util.*;
 
 final class ReforgeCard {
+    private static final int SHOWN = 5;
+
     private ReforgeCard() {}
 
     private static String title(String focus) {
@@ -19,24 +21,13 @@ final class ReforgeCard {
     }
 
     private static String stat(String key, double delta) {
-        String shortName = switch (key) {
-            case "strength" -> "Str";
-            case "crit_damage" -> "CD";
-            case "crit_chance" -> "CC";
-            case "health" -> "HP";
-            case "defense" -> "Def";
-            case "sea_creature_chance" -> "SCC";
-            case "fishing_speed" -> "Fish Spd";
-            case "mining_speed" -> "Mine Spd";
-            case "mining_fortune" -> "Mine Fort";
-            case "farming_fortune" -> "Farm Fort";
-            case "foraging_fortune" -> "Forage Fort";
-            case "intelligence" -> "Int";
-            case "attack_speed" -> "AS";
-            case "magic_find" -> "MF";
-            default -> title(key);
-        };
-        return (delta > 0 ? "+" : "") + Format.shortNumber(delta) + " " + shortName;
+        String[] words = key.split("_");
+        for (int i = 0; i < words.length; i++) words[i] = Character.toUpperCase(words[i].charAt(0)) + words[i].substring(1);
+        return number(delta) + " " + String.join(" ", words);
+    }
+
+    private static String number(double delta) {
+        return (delta > 0 ? "+" : "") + Format.shortNumber(delta);
     }
 
     private static String coins(OptionalDouble price) {
@@ -49,8 +40,8 @@ final class ReforgeCard {
     }
 
     private static String diff(Option option) {
-        if (option.diff().isEmpty()) return "+0";
-        return String.join(" ", option.diff().entrySet().stream().map(e -> stat(e.getKey(), e.getValue())).toList());
+        if (option.diff().isEmpty()) return "same stats";
+        return String.join(", ", option.diff().entrySet().stream().map(e -> stat(e.getKey(), e.getValue())).toList());
     }
 
     static List<TooltipLine> tooltip(SkyblockItem item, String selected, Prices prices, int rows, OptionalLong mining) {
@@ -77,42 +68,52 @@ final class ReforgeCard {
 
     static Element panel(SkyblockItem item, String current, String focus, List<Option> options,
                          boolean blacksmith, boolean stones, Optional<Reforge> target, OptionalDouble expected,
-                         long rollCost, long rolls, double spent, Optional<String> warning, Prices prices) {
+                         long rollCost, long rolls, double spent, Optional<String> warning) {
         var rows = new ArrayList<Element>();
         warning.ifPresent(text -> rows.add(Ui.value(text, Tone.DANGER)));
-        rows.add(Ui.row(item.name(), current));
+        rows.add(Ui.row(item.name(), current.equals("none") ? "" : current));
         target.ifPresent(row -> rows.add(Ui.row("Target", row.name(), Tone.ACCENT)));
         if (expected.isPresent()) {
             double count = expected.getAsDouble();
             rows.add(Ui.hint("~" + (long) count + " rolls · ~" + Format.shortNumber(count * rollCost)
                     + " coins · equal odds assumed"));
         }
-        if (blacksmith || rolls > 0) rows.add(Ui.row(rolls + " rolls", Format.shortNumber(spent) + " spent"));
-        for (var o : options) {
-            if (!blacksmith || o.reforge().stone().isEmpty()) rows.add(row(o, false, prices));
-        }
-        if (blacksmith && stones && options.stream().anyMatch(o -> o.reforge().stone().isPresent())) {
-            rows.add(Ui.header("Stones", Ui.chip("price / total", Tone.NEUTRAL)));
-            for (var o : options) if (o.reforge().stone().isPresent()) rows.add(row(o, true, prices));
+        if (rolls > 0) rows.add(Ui.row(rolls + (rolls == 1 ? " roll" : " rolls"), Format.shortNumber(spent) + " spent"));
+        boolean one = !focus.equals("damage") && !focus.equals("ehp");
+        best(rows, options.stream().filter(o -> !blacksmith || o.reforge().stone().isEmpty()).toList(), !blacksmith, one);
+        var stoned = options.stream().filter(o -> o.reforge().stone().isPresent()).toList();
+        if (blacksmith && stones && !stoned.isEmpty()) {
+            rows.add(Ui.header("Stones"));
+            best(rows, stoned, true, one);
         }
         return Ui.card(Ui.header("Reforge", Ui.chip(title(focus), Tone.ACCENT)), rows);
     }
 
-    private static Element row(Option option, boolean breakdown, Prices prices) {
+    /** The best few; a reforge with the stats the item already has is no choice. */
+    private static void best(List<Element> rows, List<Option> options, boolean costs, boolean one) {
+        var useful = options.stream().filter(o -> !o.allowed() || !o.diff().isEmpty()).toList();
+        for (var option : useful.subList(0, Math.min(SHOWN, useful.size()))) add(rows, option, costs, one);
+        if (useful.size() > SHOWN) rows.add(Ui.hint("+" + (useful.size() - SHOWN) + " more"));
+    }
+
+    /** One stat is named by the card's chip. Two are named on a line of their own. */
+    private static void add(List<Element> rows, Option option, boolean costs, boolean one) {
         String name = option.reforge().name();
-        if (!option.allowed()) return Ui.row(name, String.join(" · ", option.needs()), Tone.WARNING);
-        var spans = new ArrayList<Span>();
-        option.diff().forEach((key, value) -> spans.add(Span.of(stat(key, value) + " ",
-                (value > 0 ? Tone.SUCCESS : Tone.DANGER).text())));
-        if (spans.isEmpty()) spans.add(Span.of("+0 "));
-        String price = breakdown ? coins(ReforgeAdvice.price(option.reforge(), prices)) + "/" : "";
-        String info = coins(option.cost());
-        if (option.reforge().stone().isEmpty()) info += " roll";
-        else {
-            int end = option.needs().size() - (breakdown ? 1 : 0);
-            for (String need : option.needs().subList(0, end)) info += " · " + need;
+        if (!option.allowed()) {
+            rows.add(Ui.row(name, option.needs().getFirst(), Tone.WARNING));
+            return;
         }
-        spans.add(Span.of(price + info));
-        return Ui.row(name, spans.toArray(Span[]::new));
+        // A roll costs the same for every basic reforge, so only a stone's price tells them apart.
+        String cost = costs && option.cost().isPresent() ? Format.shortNumber(option.cost().getAsDouble()) : "";
+        var spans = new ArrayList<Span>();
+        option.diff().forEach((key, value) -> spans.add(Span.of((spans.isEmpty() ? "" : "  ")
+                + (one ? number(value) : stat(key, value)), (value > 0 ? Tone.SUCCESS : Tone.DANGER).text())));
+        if (one) {
+            if (!cost.isEmpty()) spans.add(Span.of(" · " + cost));
+            rows.add(Ui.row(name, spans.toArray(Span[]::new)));
+        } else {
+            rows.add(Ui.row(name, cost));
+            rows.add(Ui.row("", spans.toArray(Span[]::new)));
+        }
     }
 }

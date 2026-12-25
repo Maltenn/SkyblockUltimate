@@ -292,7 +292,7 @@ public final class AuctionBrowser implements Feature {
         var key = state.key();
         if (!key.category().isEmpty()) rows.add(Ui.chip(key.category(), Tone.INFO));
         if (!key.sort().equals("Highest Price")) rows.add(Ui.chip(key.sort(), Tone.NEUTRAL));
-        if (!key.tier().equals("No filter")) rows.add(Ui.chip(key.tier().equals("?") ? "Tier ?" : key.tier(), Tone.NEUTRAL));
+        if (!key.tier().equals("No filter") && !key.tier().equals("?")) rows.add(Ui.chip(key.tier(), Tone.NEUTRAL));
         if (!key.bin().equals("Show All")) rows.add(Ui.chip(key.bin(), Tone.NEUTRAL));
         if (!key.search().isEmpty()) rows.add(Ui.chip(key.search(), Tone.INFO));
         for (var rated : ranked.subList(0, Math.min(ranked.size(), settings.get(ROWS).intValue()))) {
@@ -304,8 +304,8 @@ public final class AuctionBrowser implements Feature {
             var where = new ArrayList<String>();
             if (entry.end() != Long.MAX_VALUE) where.add(remaining(entry.end() - now));
             if (entry.page() != state.page()) where.add("p" + entry.page());
-            rows.add(Ui.row(String.join(" · ", where), (delta > 0 ? "+" : delta < 0 ? "−" : "") + Math.abs(delta) + "%"
-                    + (rated.verdict().uncertain() ? "?" : "")));
+            rows.add(Ui.row(String.join(" · ", where), (rated.verdict().uncertain() ? "~" : "")
+                    + (delta > 0 ? "+" : delta < 0 ? "−" : "") + Math.abs(delta) + "%"));
         }
         rows.add(Ui.hint(total + " seen · " + memory.pages() + (memory.pages() == 1 ? " page" : " pages")));
         if (hidden > 0) rows.add(Ui.hint(hidden + " dimmed"));

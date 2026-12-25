@@ -524,7 +524,7 @@ rewards to verify the new patterns. Tests currently use synthetic examples.
 
 ### Chest profit (`dungeons.chest_profit`)
 
-Enabled by default across SkyBlock. In a Catacombs run menu, hover a chest for all drops.
+Enabled by default across SkyBlock. In a Catacombs run menu, hover a chest for all drops (the best one is already listed in the panel when it has four or fewer).
 After a run, inspect each reward chest to add it to the comparison. The newest reading
 replaces that tier. The list resets at Croesus, on another run title, server or profile,
 or when leaving the dungeon and Dungeon Hub. Identical titles alone cannot distinguish runs.

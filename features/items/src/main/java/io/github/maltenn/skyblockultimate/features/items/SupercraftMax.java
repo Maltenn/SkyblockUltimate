@@ -240,7 +240,9 @@ public final class SupercraftMax implements Feature, Tooltips.ShiftProvider {
     }
 
     private String heading() {
-        return (plan.estimate() ? "~Max " : "Max ") + (plan.maxCrafts().isEmpty() ? "?" : number(plan.maxCrafts().getAsLong()));
+        if (plan.maxCrafts().isEmpty()) return "Max unknown";
+        long most = plan.maxCrafts().getAsLong();
+        return (plan.estimate() && most > 0 ? "Max ~" : "Max ") + number(most);
     }
 
     private String missing(boolean compact) {
@@ -253,22 +255,28 @@ public final class SupercraftMax implements Feature, Tooltips.ShiftProvider {
         var rows = new ArrayList<Element>();
         if (reading.perCraft() > 1) plan.maxItems().ifPresent(n -> rows.add(Ui.row("Items", number(n))));
         plan.limit().ifPresent(i -> {
-            rows.add(Ui.row("Limit", cut(i.name()) + " · " + number(plan.maxCrafts().getAsLong()) + "×"));
+            // One missing item is the limit itself, and the next row names it.
+            if (plan.shortForNext().size() != 1) rows.add(Ui.row("Limit", cut(i.name())));
             rows.add(Ui.row("Next craft", "+" + missing(true)));
         });
         price.ifPresent(n -> rows.add(Ui.row("Cost", Format.coins(n))));
-        if (plan.estimate()) rows.add(Ui.row("Sacks", "estimate" + (oldest < 0 ? "" : " · " + SackCard.age(oldest) + " old")));
-        if (reading.locked()) rows.add(Ui.row("Locked", "", Tone.NEUTRAL));
+        if (plan.maxCrafts().isEmpty()) uncounted().ifPresent(name -> rows.add(Ui.hint(cut(name) + " not counted")));
+        else if (plan.estimate()) rows.add(Ui.hint(oldest < 0 ? "Sacks not read" : "Sacks read " + SackCard.age(oldest) + " ago"));
+        if (reading.locked()) rows.add(Ui.hint("Recipe locked"));
         Tone tone = plan.maxCrafts().isEmpty() ? Tone.NEUTRAL : plan.maxCrafts().getAsLong() == 0 ? Tone.DANGER : Tone.SUCCESS;
-        return Ui.card(Ui.header("Supercraft", Ui.flat(Span.of(heading(), tone.text()))), rows);
+        return Ui.card(plan.maxCrafts().isEmpty() ? Ui.header("Supercraft")
+                : Ui.header("Supercraft", Ui.flat(Span.of(heading(), tone.text()))), rows);
+    }
+
+    private Optional<String> uncounted() {
+        return plan.details().stream().filter(d -> d.crafts().isEmpty()).findFirst().map(d -> d.ingredient().name());
     }
 
     private Tips tooltip() {
         String text = heading();
         int color = TooltipLine.GREEN;
         if (plan.maxCrafts().isEmpty()) {
-            var unknown = plan.details().stream().filter(d -> d.crafts().isEmpty()).findFirst().orElseThrow();
-            text += " · " + unknown.ingredient().name() + " not counted";
+            text += " · " + uncounted().orElseThrow() + " not counted";
             color = TooltipLine.GRAY;
         } else if (plan.maxCrafts().getAsLong() == 0) {
             text += " · need " + missing(false);

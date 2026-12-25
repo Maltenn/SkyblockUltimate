@@ -39,15 +39,17 @@ final class MinionStorageCard {
         }
         around.makes().ifPresent(name -> rows.add(Ui.row("Makes", name)));
         if (output.actionsPerHour() > 0) {
-            rows.add(Ui.row("Actions", (around.plain() ? "~" : "") + shortNumber(output.actionsPerHour()) + "/h"));
-            rows.add(Ui.row("Items", "~" + shortNumber(output.itemsPerHour()) + "/h"));
+            String actions = shortNumber(output.actionsPerHour()), items = shortNumber(output.itemsPerHour());
+            // One item per action would be the same number twice.
+            if (!actions.equals(items)) rows.add(Ui.row("Actions", (around.plain() ? "~" : "") + actions + "/h"));
+            rows.add(Ui.row("Items", "~" + items + "/h"));
             output.coinsPerHour().ifPresent(c -> rows.add(Ui.row("Coins", "~" + Format.coins(c) + "/h")));
         }
         if (reading.full()) {
-            rows.add(Ui.row("Full in", "Full", Tone.DANGER));
+            rows.add(Ui.value("Full", Tone.DANGER));
         } else if (output.hoursToFull().isPresent()) {
             long minutes = output.minutes();
-            rows.add(Ui.row("Full in", minutes / 60 + "h " + minutes % 60 + "m",
+            rows.add(Ui.row("Full in", CookieAndBits.duration(minutes * 60),
                     output.hoursToFull().getAsDouble() < 1 ? Tone.WARNING : Tone.NEUTRAL));
         }
         if (output.itemsPerHour() > 0) {

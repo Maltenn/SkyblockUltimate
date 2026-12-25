@@ -259,7 +259,7 @@ public final class BazaarFill implements Feature {
         String chip = bestAt > 0 ? "Prices " + OrderCard.age(age) + " old" : "No prices yet";
         long oldest = book.orders.stream().mapToLong(o -> o.seenAt).min().orElse(book.lastSync);
         String hint = oldest <= 0 ? "Not read yet · open Manage Orders"
-                : "Read " + OrderCard.age(now - oldest) + " ago" + (now - oldest > OrderBook.HOUR ? " · open Manage Orders" : "");
+                : "Read " + OrderCard.ago(now - oldest) + (now - oldest > OrderBook.HOUR ? " · open Manage Orders" : "");
         prepareTips(results, chip, now);
         for (Result result : results) edge(result, now);
         display(new FillCard(rows, chip, bestAt > 0 && age > 900000 ? Tone.WARNING : Tone.NEUTRAL,
@@ -312,7 +312,7 @@ public final class BazaarFill implements Feature {
             var o = result.order;
             if (!id.get().equals(o.id) || result.depth.isEmpty() || !Double.isFinite(o.price)) continue;
             String ahead = FillCard.ahead(result.depth.get(), o);
-            String read = o.seenAt == 0 ? "not read yet" : "read " + OrderCard.age(now - o.seenAt) + " ago";
+            String read = o.seenAt == 0 ? "not read yet" : "read " + OrderCard.ago(now - o.seenAt);
             String line = "Your ×" + o.amount + " at " + Format.coins(o.price) + ": ~" + ahead + " ahead · "
                     + FillCard.range(result.estimate, o.amount, true) + " filled · " + chip.toLowerCase(Locale.ROOT) + " · " + read;
             (o.buy ? buys : sells).add(new TooltipLine(line, TooltipLine.GRAY));

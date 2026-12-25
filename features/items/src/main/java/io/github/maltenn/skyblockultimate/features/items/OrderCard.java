@@ -65,13 +65,18 @@ record OrderCard(List<Row> rows, long ready, long locked, long offers, String hi
     static Element panel(OrderBook book, OrderBook.Totals totals, long now) {
         long oldest = book.orders.stream().mapToLong(o -> o.placedAt).min().orElse(now);
         List<Element> rows = new ArrayList<>();
-        rows.add(Ui.row("Open orders", Long.toString(totals.open())));
-        rows.add(Ui.row("Coins in buy orders", Format.coins(totals.coins())));
-        rows.add(Ui.row("Coins in sell offers", Format.coins(totals.offers())));
-        rows.add(Ui.row("Oldest", totals.open() == 0 ? "—" : age(now - oldest) + " ago"));
-        rows.add(Ui.row("Orders beaten", Long.toString(totals.beaten()), totals.beaten() > 0 ? Tone.WARNING : Tone.NEUTRAL));
+        if (totals.open() > 0) rows.add(Ui.row("Open orders", Long.toString(totals.open())));
+        if (totals.coins() > 0) rows.add(Ui.row("Coins in buy orders", Format.coins(totals.coins())));
+        if (totals.offers() > 0) rows.add(Ui.row("Coins in sell offers", Format.coins(totals.offers())));
+        if (totals.open() > 0 && now - oldest >= 60_000) rows.add(Ui.row("Oldest", ago(now - oldest)));
+        if (totals.beaten() > 0) rows.add(Ui.row("Orders beaten", Long.toString(totals.beaten()), Tone.WARNING));
         if (book.unsure) rows.add(Ui.hint("Check Manage Orders"));
-        return Ui.card(header(totals.claimable()), rows);
+        if (rows.isEmpty() && totals.claimable() == 0) return Element.EMPTY;
+        return Ui.card(totals.claimable() > 0 ? header(totals.claimable()) : Ui.header("Orders"), rows);
+    }
+
+    static String ago(long millis) {
+        return millis < 60_000 ? "just now" : age(millis) + " ago";
     }
 
     static String age(long millis) {

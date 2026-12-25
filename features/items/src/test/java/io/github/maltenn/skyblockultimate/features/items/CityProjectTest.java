@@ -122,15 +122,15 @@ class CityProjectTest {
 
     @Test void stockAndPriceAreNeverFabricated() {
         open("Town", MARKER, OPEN);
-        assertTrue(draw().contains("Stock unknown"));
+        assertTrue(draw().contains("Sacks not read"));
         assertTrue(missing().isEmpty());
         stock();
         game.kernel().settings().set(CityProject.PRICE, "bin");
         open("Town", MARKER, OPEN);
-        assertTrue(draw().contains("Price unknown"));
+        assertTrue(draw().contains("No prices"));
         assertEquals(Optional.of(3L), missing());
         pass(86401);
-        assertTrue(draw().contains("Stock unknown"));
+        assertTrue(draw().contains("Sacks not read"));
         assertTrue(missing().isEmpty());
     }
 
@@ -228,7 +228,7 @@ class CityProjectTest {
                 slot(12, "Contribute this component!", "Costs:", "1.5k Coal"));
         assertEquals(Map.of("Coal", 4000L), CityProjectReading.read(menu()).costs());
         assertTrue(missing().isEmpty());
-        assertTrue(draw().contains("Stock unknown"));
+        assertTrue(draw().contains("Sacks not read"));
     }
 
     @Test void duplicateCountdownDoesNotDriftAndMutedDeadlineIsConsumed() {

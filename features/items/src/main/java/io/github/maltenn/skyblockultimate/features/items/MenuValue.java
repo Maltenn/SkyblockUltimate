@@ -40,6 +40,10 @@ public final class MenuValue implements Feature {
     public static final Setting<Long> MIN_TOTAL = Setting.wholeNumber("items.menu_value.min_total", 0, 0, 1_000_000_000L);
     public static final Setting<Boolean> EVERY_MENU = Setting.toggle("items.menu_value.every_menu", false);
 
+    // Settings of the profit panels in the dungeon and combat modules.
+    private static final Setting<Boolean> DUNGEON_PANEL = Setting.toggle("dungeons.chest_profit.panel", true);
+    private static final Setting<Boolean> KUUDRA_PANEL = Setting.toggle("combat.kuudra_profit.panel", true);
+
     static final Set<String> STORAGE_TYPES = Set.of("minion", "accessory_bag", "wardrobe", "pets");
     static final int NAME_LIMIT = 22;
     private static final int LABEL_LIMIT = 19;
@@ -66,6 +70,9 @@ public final class MenuValue implements Feature {
     }
 
     static Element panel(MenuContents contents, Prices prices, Settings settings, ItemUpgrades upgrades) {
+        if (contents.menu().filter(menu -> rewardChest(menu, settings)).isPresent()) {
+            return Element.EMPTY;
+        }
         if (!settings.get(EVERY_MENU) && (!isStorage(contents.menu()) || hasItsOwnCard(contents.menu(), settings))) {
             return Element.EMPTY;
         }
@@ -106,6 +113,18 @@ public final class MenuValue implements Feature {
             case "minion" -> on(settings, "items.minion_storage", MinionStorage.PANEL);
             default -> false;
         };
+    }
+
+    /** A reward chest has its own profit panel, with the key and the cost counted: never two totals for one chest. */
+    private static boolean rewardChest(Menu menu, Settings settings) {
+        var title = ItemPatterns.REWARD_CHEST_TITLE.compiled().matcher(menu.title().strip());
+        if (!title.matches() || menu.items().stream().noneMatch(item ->
+                ItemPatterns.REWARD_CHEST_BUTTON.compiled().matcher(item.name().strip()).matches())) {
+            return false;
+        }
+        boolean kuudra = title.group("kuudra") != null;
+        return on(settings, kuudra ? "combat.kuudra_profit" : "dungeons.chest_profit",
+                kuudra ? KUUDRA_PANEL : DUNGEON_PANEL);
     }
 
     private static boolean on(Settings settings, String feature, Setting<Boolean> panel) {

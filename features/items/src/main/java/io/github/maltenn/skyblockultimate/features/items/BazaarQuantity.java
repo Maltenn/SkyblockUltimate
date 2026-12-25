@@ -224,7 +224,7 @@ public final class BazaarQuantity implements Feature {
         boolean instant = BazaarMenus.view(menu).page() == Page.INSTANT;
         Mode mode = instant ? Mode.INSTANT : Mode.ORDER;
         if (purse < 0 || product == null) {
-            return unavailable(purse < 0 ? "Purse unknown" : "Product unknown");
+            return unavailable();
         }
         String key = product.key();
         int stack = stacks.getOrDefault(key, product.id().startsWith("ENCHANTMENT_")
@@ -253,7 +253,7 @@ public final class BazaarQuantity implements Feature {
                     }
                 }
             } else {
-                return unavailable("Space unknown");
+                return unavailable();
             }
         } else {
             cap = BazaarMenus.cap(menu).orElse(stack == 1 ? 256 : 71_680);
@@ -267,7 +267,7 @@ public final class BazaarQuantity implements Feature {
         var plan = AmountPlan.plan(mode, purse, settings.get(RESERVE_K) * 1000, price,
                 settings.get(MARGIN_PERCENT), stack, room, cap, carried);
         if (plan.isEmpty()) {
-            return unavailable("Price unknown");
+            return unavailable();
         }
         AmountPlan p = plan.get();
         var choices = p.choices(settings.get(PRESETS), settings.get(BUDGET_K) * 1000);
@@ -290,10 +290,11 @@ public final class BazaarQuantity implements Feature {
         return settings.get(PANEL) ? card(p, label, choices, estimate) : Element.EMPTY;
     }
 
-    private Element unavailable(String reason) {
+    /** Without a price, a product or the purse there is nothing to say. */
+    private Element unavailable() {
         clearValues();
         answers = List.of();
-        return settings.get(PANEL) ? Ui.card("Quantity", Ui.hint(reason)) : Element.EMPTY;
+        return Element.EMPTY;
     }
 
     private Element card(AmountPlan p, String label, List<AmountPlan.Choice> choices, boolean estimate) {

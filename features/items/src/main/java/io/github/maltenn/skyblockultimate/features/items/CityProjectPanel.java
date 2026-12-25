@@ -18,6 +18,7 @@ record CityProjectPanel(Element card, Long count, long expires, Element button, 
         int ready = 0;
         boolean uncertain = project.incomplete();
         boolean unknownPrice = false;
+        boolean unread = false;
         double total = 0;
         long expires = Long.MAX_VALUE;
         long age = settings.get(SackContents.STALE_HOURS) * 3600000;
@@ -48,8 +49,8 @@ record CityProjectPanel(Element card, Long count, long expires, Element button, 
             addName(rows, name);
             if (!exact || inventory == null) {
                 uncertain = true;
-                rows.add(Ui.hint("Stock unknown"));
-                rows.add(Ui.line("Up to " + need));
+                unread = true;
+                rows.add(Ui.line("Up to ×" + need));
                 continue;
             }
             missing += need;
@@ -70,16 +71,15 @@ record CityProjectPanel(Element card, Long count, long expires, Element button, 
             } else {
                 unknownPrice = true;
                 rows.add(Ui.line("×" + need));
-                rows.add(Ui.hint("Price unknown"));
             }
             // ShoppingList subtracts inventory and sacks itself.
             if (id != null) targets.put(id, entry.getValue());
         }
         if (ready > 0) rows.add(Ui.hint(ready + " ready"));
-        if (project.incomplete() && !rows.isEmpty()) rows.add(Ui.hint("Cost unclear"));
-        if (missing > 0 || uncertain && !rows.isEmpty()) {
-            rows.add(Ui.row("Total", uncertain || unknownPrice ? "unknown" : Format.shortNumber(total)));
-        }
+        // One hint says why the total is only a minimum.
+        if (!rows.isEmpty() && uncertain) rows.add(Ui.hint(unread ? "Sacks not read" : "List incomplete"));
+        if (total > 0) rows.add(Ui.row("Total", Format.shortNumber(total) + (uncertain || unknownPrice ? "+" : "")));
+        else if (unknownPrice) rows.add(Ui.hint("No prices"));
         String before = settings.get(ShoppingList.ITEMS);
         String after = identified && settings.get(Setting.toggle("items.shopping_list.enabled", true))
                 ? append(before, targets, prices) : before;
