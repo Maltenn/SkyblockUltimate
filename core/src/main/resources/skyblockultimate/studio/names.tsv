@@ -786,6 +786,7 @@ dungeon.terracotta_next	Seconds until the next one comes back
 dungeon.terracotta_seconds	Time until the phase ends
 dungeon.terracotta_waiting	Terracottas that come back
 dungeon.tick_count	Ticks left
+dungeon.tick_crushes	Times Storm was crushed
 dungeon.tick_cycles	Times the timer started again
 dungeon.tick_lag	Seconds lost to lag in this phase
 dungeon.tick_lag_run	Seconds lost to lag in this run

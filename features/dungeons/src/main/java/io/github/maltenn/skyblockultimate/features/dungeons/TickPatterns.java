@@ -18,6 +18,10 @@ final class TickPatterns {
     static final TextPattern STORM_CHARGE = TextPattern.anchored("chat.dungeon.f7.storm_charge",
             "[BOSS] Storm:", "^\\[BOSS] Storm: (?:ENERGY HEED MY CALL|THUNDER LET ME BE YOUR CATALYST)!$",
             "[BOSS] Storm: ENERGY HEED MY CALL!", "[BOSS] Storm: THUNDER LET ME BE YOUR CATALYST!");
+    /** Source: NoammAddons F7Titles.kt ("Storm Crushed!"); OBSERVED */
+    static final TextPattern STORM_CRUSHED = TextPattern.anchored("chat.dungeon.f7.storm_crushed",
+            "[BOSS] Storm:", "^\\[BOSS] Storm: (?:Oof|Ouch, that hurt!)$",
+            "[BOSS] Storm: Oof", "[BOSS] Storm: Ouch, that hurt!");
     /** Source: OdinLegacy TickTimers.kt, whose 60 ticks to Necron's drop start here; OBSERVED */
     static final TextPattern NECRON_DROP = TextPattern.anchored("chat.dungeon.f7.necron_drop",
             "[BOSS] Necron:", "^\\[BOSS] Necron: I'm afraid, your journey ends now\\.$",

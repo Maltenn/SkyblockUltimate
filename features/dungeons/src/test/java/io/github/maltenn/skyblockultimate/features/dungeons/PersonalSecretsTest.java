@@ -228,4 +228,24 @@ class PersonalSecretsTest {
         }
         assertTrue(SUMMARY.compiled().matcher("  Secrets Found: 1,234").matches());
     }
+
+    /** The tab list never showed a count: the summary still tells, and without it there is nothing to save. */
+    @Test
+    void anUnreadableTabListIsNoRunOfZero() {
+        start("F7", 5);
+        game.accept(chat(SCORE));
+        game.accept(chat("Secrets Found: 7"));
+        game.ticks(110);
+        assertEquals(7L, results.getFirst().get("secrets"));
+        assertEquals(7L, values.get(BEST).orElseThrow());
+        assertTrue(values.get(TEAM).isEmpty());
+        assertTrue(values.get(OTHERS).isEmpty());
+        assertTrue(game.alerts().contains("chat [SBU] Secrets: you 7 · F7 avg 7.0"), game.alerts().toString());
+        start("F7", 1);
+        start("F7", 9);
+        game.accept(chat(SCORE));
+        game.ticks(110);
+        assertEquals(1, results.size());
+        assertEquals(7.0, values.get(AVG).orElseThrow());
+    }
 }
