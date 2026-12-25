@@ -149,7 +149,7 @@ class AttributesTest {
         assertTrue(draw(10, false).contains("Cannot syphon"));
         AttributeReadTest.replay(game, 17127);
         assertEquals(3, values.get(PAGES_UNREAD).orElseThrow());
-        assertTrue(panel().contains("Filter on"), panel());
+        assertTrue(panel().contains("0/3 pages read · filter on"), panel());
     }
 
     @Test void chatAndBoxReset() {
