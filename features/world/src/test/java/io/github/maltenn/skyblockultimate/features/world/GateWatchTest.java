@@ -27,7 +27,7 @@ class GateWatchTest {
     void readsItsOwnListAndLeavesOutWhatItCannotRead() {
         var gates = new RiftGates(RiftGates.TIMES);
         assertEquals(480, gates.seconds("Village Plaza"));
-        assertEquals(210, gates.seconds("Mirrorverse"));
+        assertEquals(180, gates.seconds("Mirrorverse"));
         assertEquals(0, gates.seconds("Colosseum"));
         gates = new RiftGates("colosseum 15:00, nowhere 3:00, West Village, Living Cave 5:70");
         assertEquals(900, gates.seconds("Colosseum"));

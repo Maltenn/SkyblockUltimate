@@ -1149,6 +1149,24 @@ public final class SettingsPage {
         }
     }
 
+    /** What a setting was at some moment, and the way back to it. */
+    private record Was(Setting<?> setting, Object old, Runnable restore) {
+        boolean differs(Settings settings) {
+            return !Objects.equals(settings.get(setting), old);
+        }
+    }
+
+    /** Every setting on this screen as it is now. */
+    private List<Was> everything() {
+        List<Was> out = new ArrayList<>();
+        for (SettingsCatalog.Area a : areas) {
+            for (List<SettingsCatalog.Row> f : catalog.features(a.module())) {
+                f.forEach(row -> out.add(new Was(row.setting(), settings.get(row.setting()), undoOf(row.setting()).restore())));
+            }
+        }
+        return out;
+    }
+
     private static boolean isSwitch(Setting<?> setting) {
         return setting.id().value().endsWith(".enabled");
     }
@@ -1182,12 +1200,23 @@ public final class SettingsPage {
         return out;
     }
 
+    /** One setting can write others (a look sets the whole style): those end as they were too. */
+    private void putBack(List<Was> parts) {
+        List<Was> now = everything();
+        parts.forEach(w -> w.restore().run());
+        Set<Setting<?>> back = new HashSet<>();
+        parts.forEach(w -> back.add(w.setting()));
+        now.stream().filter(w -> !back.contains(w.setting()) && w.differs(settings)).forEach(w -> w.restore().run());
+        parts.stream().filter(w -> w.differs(settings)).forEach(w -> w.restore().run());
+    }
+
     private void resetAll(List<Setting<?>> changed) {
-        List<Runnable> parts = new ArrayList<>();
-        changed.forEach(s -> parts.add(undoOf(s).restore()));
-        Undo step = new Undo(List.copyOf(changed), () -> parts.forEach(Runnable::run));
-        undo.push(step);
+        List<Was> before = everything();
         changed.forEach(settings::reset);
+        // A switch held off from outside shows the same before and after, so what was reset always counts.
+        List<Was> parts = before.stream().filter(w -> changed.contains(w.setting()) || w.differs(settings)).toList();
+        Undo step = new Undo(parts.stream().<Setting<?>>map(Was::setting).toList(), () -> putBack(parts));
+        undo.push(step);
         if (step.switches()) {
             featuresChanged.run();
         }

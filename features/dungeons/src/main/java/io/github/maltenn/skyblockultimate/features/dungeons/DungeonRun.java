@@ -131,6 +131,7 @@ public final class DungeonRun implements Feature {
         ValuePublisher<String> stage = context.own(values.publish(DungeonCard.STAGE));
         ValuePublisher<Boolean> blood = context.own(values.publish(DungeonCard.BLOOD_DONE));
         ValuePublisher<Boolean> host = context.own(values.publish(DungeonCard.HOST));
+        Hud hud = context.service(Hud.class);
         ChatPatterns chat = context.service(ChatPatterns.class);
         var tabScore = new TabScore();
         context.own(chat.on(context.featureId(), DungeonCallouts.BLOOD_DONE, m -> {
@@ -162,7 +163,7 @@ public final class DungeonRun implements Feature {
                     + (ezpz() ? DungeonScore.EZPZ : 0);
             tabScore.read(state.tabList());
             var cleared = DungeonText.percent(side, DungeonText.CLEARED);
-            if (now > 0) {
+            if (now > 0 && hud.switchedOn(context.featureId())) {
                 host.set(true);
             } else {
                 host.clear();
@@ -214,7 +215,7 @@ public final class DungeonRun implements Feature {
         context.scheduler().every(10, read);
         read.run();
 
-        context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.score")
+        context.own(hud.add(HudWidget.builder("dungeons.score")
                 .name("hud.dungeons.score")
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 8, 1f))

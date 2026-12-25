@@ -69,6 +69,12 @@ The features that landed the same night, issue #1445. Dungeons (PR 1433): [bosse
 is Odin, Skyblocker and SkyHanni. Wrong live: the next floor's XP was not read from the Dungeoneering menu, and level 0
 stayed unknown. Both fixed.
 
+The third batch of features (PR 1441): [bank and chat](r5-par1.md), [fishing and Kuudra mana](r5-par2.md),
+[events, Diana, rabbits](r5-par3.md), [pets, minions, Greenhouse](r5-par4.md), [Bingo, Derpy, gifts](r5-bat1.md),
+[slayer and Rift](r5-bat2.md), [mining and trackers](r5-bat3.md). Wrong live, most players first: a notice that Derpy closes the Auction House (he now takes four times the
+taxes), Bingo goals with a tier, George's page counter in the title, an empty RNG Meter, the Demonlord's circled letters,
+two old item ids. Some examples held amounts from our recordings; they are made up now.
+
 ## Lessons
 
 - A menu can arrive over two ticks. Ask `MenuChanged.contentsArrived()`, which capture now holds back until it is whole.

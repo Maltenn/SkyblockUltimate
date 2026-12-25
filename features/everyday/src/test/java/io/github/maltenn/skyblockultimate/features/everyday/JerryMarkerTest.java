@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.*;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.skyblock.Election;
@@ -147,12 +148,13 @@ class JerryMarkerTest {
         settings.set(JerryMarker.OTHERS, false);
         empty();
         scan("Me's Golden Jerry 7 Hits", "Me's Blue Jerry 1 Hit");
-        assertTrue(shapes().contains(new Shape.Beam(new Vec3(0, 64, 12), 0xFFFFAA00)));
+        assertTrue(shapes().contains(new Shape.Outline(Box.around(new Vec3(0, 64, 12), .3, 5), 0x59FFAA00, true, false)),
+                "walls hide a mob, also a golden one");
         assertEquals(Ui.card(Ui.row("Golden Jerry", "12 m ahead", Tone.WARNING),
                 Ui.row("Hits", "7", Tone.NEUTRAL), Ui.hint("1 more")), JerryMarker.content(values));
         settings.set(JerryMarker.OUTLINE, false);
         assertEquals(3, shapes().size());
-        assertTrue(shapes().stream().noneMatch(Shape.Outline.class::isInstance));
+        assertTrue(shapes().stream().noneMatch(s -> s instanceof Shape.Outline o && !o.filled()));
         settings.set(JerryMarker.BEAM, false);
         assertEquals(2, shapes().size());
         settings.set(JerryMarker.LINE, false);

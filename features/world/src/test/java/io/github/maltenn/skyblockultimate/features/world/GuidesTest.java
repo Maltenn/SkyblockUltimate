@@ -213,6 +213,20 @@ class GuidesTest {
     }
 
     @Test
+    void theWarpThatEndsAStepBeginsTheNext() {
+        warp("dynamic", 1);
+        type("first days");
+        next(2);
+        assertEquals("Go to the Hub", step());
+        warp("hub", 1);
+        assertEquals("Talk to the Lazy Miner", step());
+        assertEquals("lazy_miner", began.getLast().get("step"));
+        int before = began.size();
+        warp("hub", 1);
+        assertEquals(before, began.size());
+    }
+
+    @Test
     void eachProfileHasItsOwn() {
         type("first days");
         warp("hub", 2);

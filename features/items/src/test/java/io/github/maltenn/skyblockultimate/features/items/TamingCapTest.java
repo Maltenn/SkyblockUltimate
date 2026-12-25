@@ -19,6 +19,7 @@ import io.github.maltenn.skyblockultimate.core.ui.TextCanvas;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.testkit.Recording;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -28,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeSet;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -148,7 +150,7 @@ class TamingCapTest {
         prices();
         game.kernel().events().post(new InventorySnapshot(Map.of(0, pet("BAL", ""))));
         assertTrue(panel(george("  Common Bal")).contains("have"));
-        var pets = show("pets", "Pets (1/2)", new MenuItem(4, "bone", Optional.empty(), 1, "Pets", List.of()),
+        var pets = show("pets", "(1/2) Pets", new MenuItem(4, "bone", Optional.empty(), 1, "Pets", List.of()),
                 pet("SLUG", ""), pet("BEE", ",\"exp\":25000000"));
         panel(pets);
         assertTrue(panel(george("  Common Slug")).contains("have"));
@@ -159,7 +161,7 @@ class TamingCapTest {
         assertFalse(panel(george("  Common Slug")).contains("have"));
         profile(1);
         // The page no longer shows it.
-        panel(show("pets", "Pets (1/2)", new MenuItem(4, "bone", Optional.empty(), 1, "Pets", List.of()), pet("BEE", ",\"exp\":25000000")));
+        panel(show("pets", "(1/2) Pets", new MenuItem(4, "bone", Optional.empty(), 1, "Pets", List.of()), pet("BEE", ",\"exp\":25000000")));
         assertFalse(panel(george("  Common Slug")).contains("have"));
     }
 
@@ -198,5 +200,20 @@ class TamingCapTest {
         assertTrue(GeorgePatterns.WANTED.compiled().matcher("  uncommon Bee").matches());
         assertFalse(GeorgePatterns.WANTED.compiled().matcher("Click to view!").matches());
         assertFalse(GeorgePatterns.PETS_PAGE.compiled().matcher("Pets: \"e\" (1/2)").matches());
+        assertFalse(GeorgePatterns.PETS_PAGE.compiled().matcher("(6/6) Pets: \"e\"").matches());
+        assertEquals("TYRANNOSAURUS", new TamingCap.Wanted("T-Rex", Rarity.LEGENDARY).type());
+        assertEquals("GOLEM", new TamingCap.Wanted("Iron Golem", Rarity.EPIC).type());
+    }
+
+    @Test
+    void readsTheRecordedPetsPages() {
+        var pages = new TreeSet<String>();
+        Recording.read(Path.of("../../testkit/src/test/resources/recordings/live/2026-12-14-menus.jsonl.gz")).facts().forEach(f -> {
+            if (!(f.fact() instanceof Facts.MenuOpened menu) || !menu.title().plain().matches(".*\\bPets\\b.*")) return;
+            var page = GeorgePatterns.PETS_PAGE.compiled().matcher(menu.title().plain());
+            assertTrue(page.matches(), menu.title().plain());
+            pages.add(page.group("page") + "/" + page.group("pages"));
+        });
+        assertTrue(pages.containsAll(List.of("1/3", "2/3", "3/3")), pages.toString());
     }
 }

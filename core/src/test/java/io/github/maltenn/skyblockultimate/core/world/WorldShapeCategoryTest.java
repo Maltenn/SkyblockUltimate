@@ -34,6 +34,9 @@ class WorldShapeCategoryTest {
         assertThrows(IllegalArgumentException.class, () -> group.category("other"));
         group.category(null);
         assertNull(registry.tagged().getFirst().category());
+        assertFalse(registry.tagged().getFirst().living());
+        group.living();
+        assertTrue(registry.tagged().getFirst().living());
     }
 
     /** A guide sets its line again every few ticks. Only a line that moved may cost a new list. */

@@ -12,7 +12,7 @@ import java.util.Set;
 
 /** What adding a pack would change here, worked out before anything is. Adding does exactly this. */
 public record PackPlan(List<Value> values, Optional<String> look, Optional<HudLayout> hud, List<Placed> widgets,
-                       List<Ruled> rules, Map<String, List<Waypoint>> places, Map<Pack.Part, String> notes,
+                       List<Ruled> rules, Map<String, List<Waypoint>> places, Map<String, Moves> moves, Map<Pack.Part, String> notes,
                        Set<Pack.Part> open, List<String> leftOut) {
     /**
      * A setting that gets another value.
@@ -30,11 +30,26 @@ public record PackPlan(List<Value> values, Optional<String> look, Optional<HudLa
     public record Ruled(Rule rule, boolean replaces) {
     }
 
+    /**
+     * What happens to the waypoints of one island, by name.
+     *
+     * @param replaced the player's own that get theirs in place
+     * @param gone the player's own that go: stops behind the end of a shorter route
+     */
+    public record Moves(List<String> added, List<String> replaced, List<String> gone) {
+        public Moves {
+            added = List.copyOf(added);
+            replaced = List.copyOf(replaced);
+            gone = List.copyOf(gone);
+        }
+    }
+
     public PackPlan {
         values = List.copyOf(values);
         widgets = List.copyOf(widgets);
         rules = List.copyOf(rules);
         places = Map.copyOf(places);
+        moves = Map.copyOf(moves);
         notes = Map.copyOf(notes);
         open = Set.copyOf(open);
         leftOut = List.copyOf(leftOut);

@@ -151,7 +151,7 @@ public final class MarkFades {
                 shapes.add(next);
             }
         }
-        return new WorldShapeRegistry.Tagged(group.category(), shapes, group.target(), group.owner());
+        return new WorldShapeRegistry.Tagged(group.category(), shapes, group.target(), group.owner(), group.living());
     }
 
     /** The shape at a share of its strength; null where nothing should be drawn. */

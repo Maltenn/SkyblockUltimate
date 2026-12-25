@@ -365,7 +365,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Jerry marker](everyday.md#jerry-marker-everydayjerry_marker) | Your nearest Jerry's direction, distance and hits | `everyday.jerry_marker` with `.enabled`, `.outline`, `.line`, `.label`, `.golden_beam`, `.hud` and `.others` |
 | [Great Spook Primal Fears](everyday.md#great-spook-primal-fears-everydaygreat_spook) | Math answer, speaking hint, Fear, cooldown and counts | `everyday.great_spook.enabled` |
 | [Spooky Festival chests](everyday.md#spooky-festival-chests-754-everydayspooky) | Chest alerts, festival countdown, candy and final rank | `everyday.spooky.enabled` |
-| [Before Derpy](everyday.md#before-derpy-everydayderpy_ready) | A line before the Auction House may close | `everyday.derpy_ready` with `.enabled`, `.hours` and `.last_call` |
+| [Before Derpy](everyday.md#before-derpy-everydayderpy_ready) | A line before taxes may go up 4x | `everyday.derpy_ready` with `.enabled`, `.hours` and `.last_call` |
 | [Advent Calendar](everyday.md#advent-calendar-everydayadvent) | Tint days to open and remind once a day | `everyday.advent` with `.enabled`, `.mark` and `.reminder` |
 | [Forge under Cole](mining.md#forge-under-cole-miningforge_timing) | When to start long Forge jobs | `mining.forge_timing` with `.enabled`, `.last_hours` and `.wait` |
 | [Century Raffle](everyday.md#century-raffle-everydayraffle) | Tint unfinished tasks and unrevealed prizes, with an optional count | `everyday.raffle.enabled` |
@@ -538,7 +538,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [End Stone Protector](combat-fishing.md#end-stone-protector-562-combatend_protector) | End Stone Protector stage, location and contribution | `combat.end_protector.enabled`, `.rise_alert`, `.waypoint`, `.result`, `.location` |
 | [Ender Nodes](combat-fishing.md#ender-nodes-786-combatender_nodes) | Visible node outlines and profile loot | `combat.ender_nodes.enabled`, `.outline`, `.filled`, `.color`, `.range`, `.hold`, `.tracker`, `.hud` |
 | [Broodmother](combat-fishing.md#broodmother-567-combatbroodmother) | Broodmother measured spawn window, lobby memory and history | `combat.broodmother.enabled`, `.arrival`, `.slain_line`, `.nest_quiet`, `.learn`, `.forget_minutes`, `.mob` |
-| [Arachne](combat-fishing.md#arachne-639-combatarachne) | Altar timer, fight, Keepers and venom | `combat.arachne.enabled`, `.hud`, `.altar_label`, `.particle_refine`, `.dust_threshold`, `.learn`, `.recap`, `.phase_alert`, `.venom_alert`, `.compact_venom`, `.quiet_outside`, `.keepers`, `.outline_arachne`, `.outline_brood`, `.hide_brood_tags` (off, keeps nearest health), `.outline_keepers`, `.arachne_color`, `.brood_color`, `.keeper_color`, `.range`, `.tracer`, `.through_walls` |
+| [Arachne](combat-fishing.md#arachne-639-combatarachne) | Altar timer, fight, Keepers and venom | `combat.arachne.enabled`, `.hud`, `.altar_label`, `.particle_refine`, `.dust_threshold`, `.learn`, `.recap`, `.phase_alert`, `.venom_alert`, `.compact_venom`, `.quiet_outside`, `.keepers`, `.outline_arachne`, `.outline_brood`, `.hide_brood_tags` (off, keeps nearest health), `.outline_keepers`, `.arachne_color`, `.brood_color`, `.keeper_color`, `.range`, `.tracer` |
 | [Lootshare range](combat-fishing.md#lootshare-range-465-fishinglootshare) | Target distance, blocks to spare or over, health percent, nearby count, session shares, misses and farthest share beyond range | `fishing.lootshare.hud`, `.radius`, `.min_rarity`, `.helper`, `.ring`, `.rings`, `.edge_label` and `/sbu tracker reset fishing_lootshare` |
 | [Fishing areas](combat-fishing.md#fishing-areas-475-fishingareas) | Area rares, averages, drop rates, catches/h and coins/h | `fishing.areas.hud`, `.show`, `.hotspot_minutes`, `.drops`, `.coins`, `.warn_factor`, `.dry_alert` and `/sbu tracker reset fishing_area_<key>` for the session only |
 | [Fishing hotspots](combat-fishing.md#fishing-hotspots-fishinghotspots) | Bonus labels, measured rings, bobber position and radar estimates | `fishing.hotspots.enabled`, `.hide_particles`, `.markers`, `.ring`, `.card`, `.radar`, `.learn`, `.gone_line`, `.spawn_line`, `.wanted` |
@@ -686,13 +686,13 @@ with the line to add when a name has code words, says something twice or is take
 
 - **Give one:** **Copy code**, or **Save file** (it opens `.minecraft/skyblockultimate/packs`). A long code is easier to send as the file.
 - **Take one:** copy the code and press **Paste code** (or type `/sbu pack import`), or drop the file on the screen. You see every
-  change first. Nothing happens until you press **Add**, and you can switch parts off before that.
-- **Undo last** puts back what the last pack replaced, also after a restart. The backups are in
+  change first, with the names of your own waypoints that get replaced or go. Nothing happens until you press **Add**, and you can switch parts off before that.
+- **Undo last** puts back what the last pack replaced, also after a restart. Waypoints and widgets you made since stay. The backups are in
   `.minecraft/config/skyblockultimate/pack-backups` (the newest five). When no backup can be written, nothing is added.
 
 **A pack never holds** anything you wrote outside widgets, rules and waypoints: player tags, notes, to-dos, short commands, the
 command wheel, item names, command keys. It never holds or changes online, Discord or streamer mode settings, item protection, who
-a message goes to, or a switch that deletes something. A code made by hand cannot change these either: they are shown as **Left
+a message goes to, the salvage rules, or a switch that deletes something, and it never turns off a feature whose click guard you have on. A code made by hand cannot change these either: they are shown as **Left
 out**. Read your own rules before you share them: a chat text you look for can hold a friend's name.
 
 For developers: `core/pack`. `PackPolicy` decides which settings travel. `PackPolicyTest` stops on a new setting whose name sounds
@@ -797,7 +797,7 @@ or taking out a farming tool. `look.shown` reports whether the place, tool and i
 `comma` (1,234,567), `int`, `1dp`, `2dp`, `time` (seconds as 12m 40s), `percent`, `upper`,
 `lower`, `yesno` (Yes or No). A missing value shows as `-`.
 
-Useful values: `skyblock.purse`, `skyblock.bits`, `skyblock.bank`, `skyblock.area`,
+Useful values: `skyblock.purse`, `skyblock.bits`, `skyblock.bank`, `skyblock.personal_bank`, `skyblock.area`,
 `skyblock.health`, `skyblock.mana`, `skyblock.overflow_mana`, `skyblock.defense`, `clock.date`,
 `clock.time`, `event.traveling_zoo.pet`, `event.dark_auction.seconds`, `event.jacobs_contest.active`, `coins.per_hour`,
 `coins.session`, `skill.last`, `skill.xp_per_hour`, `skill.next_level_seconds`, `skill.xp_left`, `skill.actions_left`,

@@ -99,6 +99,24 @@ class BazaarTaxTest {
     }
 
     @Test
+    void aPageReadAfterAProfileSwitchBelongsToTheNewProfile() {
+        profile(FIRST);
+        page("Bazaar \u279c Farming", "1");
+        // The id comes seconds after the new server, and the Bazaar opens faster than that.
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "hub", null));
+        page("Bazaar \u279c Farming", "1.25");
+        profile(SECOND);
+        rate(1.25);
+        assertTrue(tax.read());
+        profile(FIRST);
+        rate(1);
+        profile(SECOND);
+        rate(1.25);
+        assertTrue(tax.read());
+    }
+
+    @Test
     void zeroLeavesTheTaxOut() {
         profile(FIRST);
         page("Bazaar \u279c Farming", "1");

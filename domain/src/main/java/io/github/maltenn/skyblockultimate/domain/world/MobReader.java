@@ -49,13 +49,14 @@ public final class MobReader {
     private static final String STATUS = "(?: [\\p{S}\\p{P}\\p{M}\\p{Co}Ж&&[^﴿]]+)*";
     /**
      * A mob's name tag: level, icons, name, then health with a heart (or Hypixel's heart glyph). Prefixes such as
-     * "Corrupted" or dungeon attributes ("Flaming") stay part of the name. Source: SkyHanni MobFilter.kt; OBSERVED
+     * "Corrupted" or dungeon attributes ("Flaming") stay part of the name. The Demonlord's demons are written in circled
+     * letters, which are no letters to a regex. Source: SkyHanni MobFilter.kt, MobFinder.kt; OBSERVED
      */
     public static final TextPattern NAME = TextPattern.of("mob.name",
             // The F5 intro animation is a label, not a living boss (SkyHanni MobFilter.kt).
             "(?!﴾ +Livid +7M[❤\\x{e010}] *﴿$)(?<bracket>﴾ )?(?:\\[Lv(?<level>\\d{1,9})] +)?"
-                    + "(?<icons>(?<skull>(?=[^\\p{L}\\p{N}]*☠))?(?:[^\\p{L}\\p{N}\\[\\s]+ )*)"
-                    + "(?:a(?=Mage Outlawa ))?(?<name>[\\p{L}][^❤]*?)(?:(?<=Mage Outlaw)a)?"
+                    + "(?<icons>(?<skull>(?=[^\\p{L}\\p{N}]*☠))?(?:[^\\p{L}\\p{N}\\[\\s\\x{24b6}-\\x{24e9}]+ )*)"
+                    + "(?:a(?=Mage Outlawa ))?(?<name>[\\p{L}\\x{24b6}-\\x{24e9}][^❤]*?)(?:(?<=Mage Outlaw)a)?"
                     + "(?: ᛤ)?(?:(?:(?<=Horror|Broodfather|Packmaster|Packmaster Soul|Seraph|Demonlord|Bloodfiend) (?<tier>[IV]+))?"
                     + " (?:[0-9]+ Hits?" + STATUS + "|█+|(?<health>[\\d.,]+[kKmMbB]?)(?:/(?<max>[\\d.,]+[kKmMbB]?))?"
                     + "[❤\\x{e000}-\\x{f8ff}]" + STATUS + "))?(?: ﴿)?",
@@ -63,7 +64,7 @@ public final class MobReader {
             "[Lv655] ☠ Voidgloom Seraph IV 94 Hits", "[Lv655] ☠ Voidgloom Seraph IV 143.2M/210M❤",
             "[Lv396] ☠ Tarantula Broodfather V 6.3M/10M❤", "[Lv377] ☠ Atoned Horror 4.1M/10M❤",
             "[Lv396] ☠ Conjoined Brood 12.4M/20M❤", "[Lv487]  ☠ Packmaster Soul 28.4M/40M❤",
-            "Bloodfiend III 312/1,800❤ ҉",
+            "Bloodfiend III 312/1,800❤ ҉", "ⓆⓊⒶⓏⒾⒾ 10M❤", "ⓉⓎⓅⒽⓄⒺⓊⓈ 5M❤",
             "Wither Husk 500M", "[Lv10] ⚓♃ Sea Guardian 4,250/5,000", "﴾ Storm ﴿",
             "﴾ [Lv200] aMage Outlawa 70M/70M ﴿", "﴾ [Lv500] Magma Boss █████████████████████████ ﴿",
             "﴾ [Lv200] Bladesoul 50M/50M ﴿", "﴾ [Lv300] Arachne 20,000/20,000 ﴿",
@@ -158,7 +159,7 @@ public final class MobReader {
                 CritterPatterns.NAME);
         catalog.observed("SkyHanni TreeProgressDisplay.kt", TreePatterns.PROGRESS);
         catalog.observed("Skyblocker MetalDetector.java", KEEPER);
-        catalog.observed("SkyHanni MobFilter.kt, Feesh EntityUtils.kt, SBO OverlayExamples.kt", NAME);
+        catalog.observed("SkyHanni MobFilter.kt, MobFinder.kt, Feesh EntityUtils.kt, SBO OverlayExamples.kt", NAME);
         catalog.observed("SkyHanni MobFilter.kt jerryPattern", JERRY_OWNER);
         catalog.observed("SkyHanni WolfSlayerFeatures.kt", SlayerTags.CHIEF);
         catalog.observed("live recording 2026-12-17", BOSS_LINE);

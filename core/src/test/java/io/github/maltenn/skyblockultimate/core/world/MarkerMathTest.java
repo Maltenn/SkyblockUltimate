@@ -90,6 +90,16 @@ class MarkerMathTest {
     }
 
     @Test
+    void noLookShowsAMobThroughWalls() {
+        var always = new MarkerLook(60, 1, 20, 40, false, 9, 3, "filled", true, "on", 1.5, 50, 2, "always", 80, true, 5);
+        assertTrue(throughWalls(always, false));
+        assertFalse(throughWalls(living(always), false));
+        assertEquals(new MarkerLook(60, 1, 20, 40, false, 9, 3, "filled", true, "on", 1.5, 50, 2, "keep", 80, true, 5),
+                living(always));
+        assertSame(KEEP, living(KEEP));
+    }
+
+    @Test
     void labelsAndLinesHaveTheirOwnLook() {
         var look = new MarkerLook(20, 0, 20, 40, true, 0, 0, "keep", true, "keep", 1, 64, 0, "keep", 80, true, 5);
         assertEquals(.8f, labelAlpha(look, 5));

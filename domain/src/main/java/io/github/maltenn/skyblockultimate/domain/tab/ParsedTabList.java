@@ -14,7 +14,8 @@ public record ParsedTabList(
         Optional<Long> skyblockLevel,
         Optional<Long> gems,
         Optional<Long> fairySouls,
-        Optional<String> bank) {
+        Optional<String> bank,
+        Optional<String> personalBank) {
     public ParsedTabList {
         Objects.requireNonNull(tabList, "tabList");
         unknownWidgets = List.copyOf(unknownWidgets);

@@ -4,6 +4,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.core.hud.WidgetLayout;
+import io.github.maltenn.skyblockultimate.core.pack.PackCode;
+import io.github.maltenn.skyblockultimate.api.ui.Anchor;
+import java.util.ArrayList;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.core.custom.CustomContent;
@@ -117,6 +123,48 @@ class PackPageTest {
         assertEquals(before, me.all());
         click("Close");
         assertEquals(1, closed);
+    }
+
+    /** Every waypoint of the player's that changes or goes is named, and no other. */
+    @Test
+    void namesWhatItTakes() {
+        friend.waypoints.replace("hub", List.of(new Waypoint("Bank", 1, 2, 3, -1), new Waypoint("Run 1", 1, 2, 3, -1), new Waypoint("Run 2", 1, 2, 3, -1)));
+        friend.hud.put(Id.of("island.hub"), Id.of("garden.pests"), WidgetLayout.of(Placement.screen(Anchor.TOP_LEFT, 1, 1)).withHidden(true));
+        me.waypoints.replace("hub", List.of(new Waypoint("Bank", 9, 2, 3, -1), new Waypoint("Home", 9, 2, 3, -1), new Waypoint("Run 7", 9, 2, 3, -1)));
+        open(me, 480, 270);
+        page.paste(PackCode.write(friend.packs.make().pack()));
+        root.render(new RecordingPainter());
+        var facts = String.join("\n", page.facts());
+        for (String shown : List.of("hub: Run 1, Run 2", "In place of yours: Bank", "Yours go: Run 7", "Hides: 1 card")) assertTrue(facts.contains(shown), facts);
+        assertFalse(facts.contains("Home"), facts);
+    }
+
+    @Test
+    void aFriendReadsYourTextSoYouDoToo() {
+        friend.custom.putWidget(new CustomContent.CustomWidget("w", List.of(Template.parse("Meet Alex")), Optional.empty()));
+        open(friend, 480, 270);
+        assertTrue(String.join("\n", page.facts()).contains("Meet Alex"), page.facts()::toString);
+    }
+
+    /** Such a long setup zips small, but no friend's game would unpack it. */
+    @Test
+    void aPackNobodyCouldAddIsNotCopied() {
+        var many = new ArrayList<Waypoint>();
+        for (int i = 0; i < 5_001; i++) many.add(new Waypoint("p" + i, i, 70, 0, -1));
+        friend.waypoints.replace("hub", many);
+        open(friend, 480, 270);
+        click("Copy code");
+        assertEquals("This is too much for one pack. Leave a part out", page.message());
+        click("Save file");
+        assertEquals("", saved);
+    }
+
+    @Test
+    void whatIsLeftOutIsNotCalledYours() {
+        open(me, 480, 270);
+        page.paste(io.github.maltenn.skyblockultimate.core.custom.CodeText.pack(PackCode.PREFIX, com.google.gson.JsonParser
+                .parseString("{\"format\":1,\"settings\":{\"online.account.enabled\":true}}").getAsJsonObject()));
+        assertEquals("Nothing in this pack can be added here", page.message());
     }
 
     @Test

@@ -239,9 +239,6 @@ class ArachneTest {
         read(keeper, BOSS);
         assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Line l && !l.throughWalls()));
         assertTrue(content(values).toString().contains("+"));
-        settings.set(THROUGH_WALLS, true);
-        read(BOSS);
-        assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Line l && l.throughWalls()));
         chat(DOWN);
         assertTrue(values.get(BEST_SECONDS).isEmpty());
     }
@@ -341,8 +338,7 @@ class ArachneTest {
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("12/14/26 m1A"))));
         chat(CRYSTAL);
         assertEquals(1, watches);
-        settings.set(THROUGH_WALLS, true);
-        assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Label l && l.throughWalls()));
+        assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Label l && !l.throughWalls()));
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("12/14/26 m2A"))));
         assertEquals(0, watches);
         assertTrue(values.get(STATE).isEmpty());

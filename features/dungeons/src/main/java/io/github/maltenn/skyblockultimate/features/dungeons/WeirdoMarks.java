@@ -50,9 +50,10 @@ final class WeirdoMarks {
             }
             int color = reward ? 0xFF55FF55 : wrong ? 0xFFFF5555 : 0xFFFFFFFF;
             String label = wrong ? "Not here" : !reward ? "Maybe" : result.state() == SOLVED_LOOSE ? "Reward?" : "Reward";
-            shapes.add(new Shape.Outline(body.box(), color, false, true));
+            // Walls hide people, but not the place of a chest they told about.
+            shapes.add(new Shape.Outline(body.box(), color, false, false));
             shapes.add(new Shape.Label(body.feet().add(0, body.box().max().y() - body.feet().y() + 0.5, 0),
-                    label, color, true, false));
+                    label, color, false, false));
             if ((reward || wrong) && guesses.containsKey(body.name())) {
                 shapes.add(new Shape.Outline(guesses.get(body.name()), color, reward, true));
             }

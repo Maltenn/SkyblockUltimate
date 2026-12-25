@@ -9,8 +9,10 @@ import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.PathHit;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.VisibleBlocks;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
@@ -30,6 +32,14 @@ class ParkQuestsTest {
     private Settings settings;
     private long now;
     private int server;
+    /** Nothing in the way, or a wall. */
+    private boolean wall;
+    private final VisibleBlocks world = new VisibleBlocks() {
+        @Override public boolean available() { return true; }
+        @Override public Optional<PathHit> pathHit(List<Vec3> points) {
+            return wall ? Optional.of(new PathHit(0, points.getFirst(), points.getFirst())) : Optional.empty();
+        }
+    };
 
     @BeforeEach
     void start(@TempDir Path folder) {
@@ -37,6 +47,7 @@ class ParkQuestsTest {
         var only = new ModuleDescriptor(module.id(), module.dependsOn(), module.features().stream()
                 .filter(f -> f.id().equals(Id.of("foraging.quests"))).toList());
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), only);
+        game.services().setVisibleBlocks(world);
         values = game.session().values();
         settings = game.kernel().services().get(Settings.class);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
@@ -253,6 +264,20 @@ class ParkQuestsTest {
         quiet();
         chat(BIRCH);
         assertTrue(values.get(CARD).isPresent());
+    }
+
+    @Test
+    void aGiverBehindAWallIsNotRemembered() {
+        chat(APPLE);
+        chat(BIRCH);
+        wall = true;
+        tag("Charlie", 12);
+        game.accept(new Facts.Entities("Self", 0, 70, 0, List.of()));
+        assertFalse(game.services().worldShapes().shapes().toString().contains("seen here"));
+        wall = false;
+        tag("Charlie", 12);
+        game.accept(new Facts.Entities("Self", 0, 70, 0, List.of()));
+        assertTrue(game.services().worldShapes().shapes().toString().contains("Charlie (seen here)"));
     }
 
     @Test
