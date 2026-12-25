@@ -61,4 +61,12 @@ Copying a room with no marks now says so instead of putting an empty code on the
 
 - Quiz card: "Which is not from end dragon" is now "Not an End dragon", and "Not in the Spider's Den".
 - F7 boss timers: "By your own clock, without lag" said the opposite of what is meant: "lag not counted".
-- The Dungeonbreaker card only said "Charges 17/20" and not of what: it names the tool again.
+- The Dungeonbreaker card keeps "Charges 17/20": the tool's name made it wider and pushed four other cards at GUI scale 4
+  (`RoomLayoutTest`). It shows only while the tool is in your hand.
+- Ice Fill could put three reasons in one card line, up to 58 letters. It gives one, what to do first, in 45 at most.
+- Ice Fill and Creeper Beams still drew a lone `?` where Boulder and Ice Path now say "Not sure": all four say it.
+- The score card said "Mimic likely" and the message "Mimic probably killed": both say probably.
+- The Blaze chat line's "(best guess)" had no test: it has one. `docs/dungeons.md` still described the `?` marks.
+
+Read and left: Simon Says lost "Repaired" and the `~` before the stage while the mod polls; neither told a player what to do.
+No Hypixel text, published value or trigger changed. No test was weakened: every changed check still compares whole lines.

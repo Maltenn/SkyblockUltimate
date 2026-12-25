@@ -3248,7 +3248,7 @@ and whether a multi-cell room shows a single check. Use video or a live playtest
 
 ## Dungeonbreaker (`dungeons.breaker`)
 
-Hold a Dungeonbreaker in the Catacombs to see **Dungeonbreaker 17/20**. By default, the
+Hold a Dungeonbreaker in the Catacombs to see **Charges 17/20**. By default, the
 card sits four HUD pixels to the right of the dungeon map at 60% size, with
 their bottom edges aligned. It stays visible alongside puzzle and boss cards.
 The slot number is yellow while partly charged and red at zero. Both displays

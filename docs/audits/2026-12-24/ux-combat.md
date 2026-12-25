@@ -61,3 +61,10 @@ Every combat feature read as a player who never saw the docs: settings, search, 
 - "Your pillar is within, blocks of boss" and its like were not English. "Hide with the boss within" hides particles only.
 - The hint about `/sbu key` for calling Maddox is back, as the line under its setting.
 - HUD editor names equal the feature's: Ballista build, Kuudra health, Arrows and arrow poison, Zealot tracker, Deployable timers.
+- Fire Freeze: "Up and down, blocks" did not say what; it is "Freezes up and down, blocks". "Professor cue after" used a word
+  its neighbors no longer use: "Cast at the Professor after, seconds".
+- Area bosses lost "placed" from its line, so the search "eyes placed dragon" no longer found it: "Counts placed eyes".
+
+Read and left: `~` before a number stays as the mark of an estimate. Vanquisher's hint still says "approx.".
+No text that must equal Hypixel's was touched, and no published value, trigger or saved word changed. The sound of
+Kuudra crate order without its big message is a wanted change and has its test.

@@ -56,8 +56,6 @@ class BreakerTest {
         var pick = tool("Charges: 17/20⸕");
         hand.set(pick);
         assertEquals(new BreakerCard(17, 20, OptionalLong.empty()), values.get(DISPLAY).orElseThrow());
-        assertTrue(new BreakerCard(17, 20, OptionalLong.empty()).render().toString().contains("Dungeonbreaker"),
-                "the card names the tool it counts for");
         var yellow = Optional.of(SlotDecoration.text("17", 0xFFFF55));
         assertEquals(yellow, hotbar(pick));
         assertEquals(yellow, game.services().slotOverlays().decoration(pick, Optional.empty()));

@@ -58,3 +58,6 @@ About 280 setting texts, about 100 card and message texts, and 48 new searches (
 - Particles: "The numbers below only count with My own numbers" was wrong for the distances and the "too many" limit.
 - Bobbers: "While I fish" also waits for its number of bobbers. The FPS test takes minutes, not "a short while".
 - Item frames always stay in Dungeons. HUD editor names equal the feature's.
+- Fewer potion icons: "Potion effects can hide them all" could be read as a warning. It says which switch hides every icon.
+
+Read and left: the card is titled "Crowded fishing spot" while the feature is "Hide bobbers in crowds"; the title has no room for it.
