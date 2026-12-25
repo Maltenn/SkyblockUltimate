@@ -58,18 +58,18 @@ class BestiaryPlanTest {
     @Test
     void cheapestFirstWithMobsNotMetYet() {
         locked("Broodmother", "Spider's Den");
-        family("Silverfish", "Spider's Den", 0, 3, 5);
+        family("Silverfish", "Spider's Den", 1, 3, 5);
         family("Goblin", "Dwarven Mines", 14, 800, 1000);
-        // 6 tiers to milestone 5: Broodmother at 1, 2, 3, 5 and 7 kills, then two of Silverfish instead of Broodmother's 9.
-        var plan = plan(4, 44);
-        assertEquals(6, plan.tiers());
-        assertEquals(9, plan.kills());
-        assertEquals("6 tiers · ~9 kills", plan.left());
+        // 8 tiers to milestone 5: Broodmother at 1, 2, 3, 5, 7, 9 and 11 kills, then two of Silverfish instead of three more.
+        var plan = plan(4, 42);
+        assertEquals(8, plan.tiers());
+        assertEquals(13, plan.kills());
+        assertEquals("8 tiers · ~13 kills", plan.left());
         assertEquals("Spider's Den", plan.stops().getFirst().place());
-        assertEquals(new BestiaryPlan.Mob("Broodmother", 5, 7), plan.stops().getFirst().mobs().getFirst());
-        assertTrue(plan.text().startsWith("Milestone 5 (Uncommon Grandma Wolf): 6 tiers · ~9 kills\nSpider's Den: 6 tiers · 9 kills"),
+        assertEquals(new BestiaryPlan.Mob("Broodmother", 7, 11), plan.stops().getFirst().mobs().getFirst());
+        assertTrue(plan.text().startsWith("Milestone 5 (Uncommon Grandma Wolf): 8 tiers · ~13 kills\nSpider's Den: 8 tiers · 13 kills"),
                 plan.text());
-        assertTrue(plan.text().contains("(Broodmother 7, Silverfish 2)"), plan.text());
+        assertTrue(plan.text().contains("(Broodmother 11, Silverfish 2)"), plan.text());
     }
 
     @Test
