@@ -74,6 +74,30 @@ class EditorChromeTest {
         chrome.setWidgetListOpen(true);
     }
 
+    /** Switching a feature off and on adds its card again, at the end of what the HUD knows. */
+    @Test
+    void aCardAddedAgainKeepsItsRow() {
+        List<Id> known = new java.util.ArrayList<>(List.of(COINS, CLOCK, ITEMS));
+        HudEditor again = new HudEditor(new HudLayout(), new Catalog() {
+            @Override
+            public List<Id> widgets() {
+                return known;
+            }
+
+            @Override
+            public boolean live(Id id) {
+                return true;
+            }
+        }, id -> {});
+        again.setScreen(400, 300, 2, Map.of());
+        for (Id moved : List.of(COINS, CLOCK, ITEMS)) {
+            known.remove(moved);
+            known.add(moved);
+            chrome.paint(again, Themes.MODERN, new DrawList(), 400, 300, 0, 0, false, "", 0);
+            assertEquals(List.of(CLOCK, COINS, ITEMS), buttons(Action.WIDGET).stream().map(Button::target).toList());
+        }
+    }
+
     private void paint() {
         chrome.paint(editor, Themes.MODERN, new DrawList(), 400, 300, 0, 0, false, "", 0);
     }
@@ -88,7 +112,7 @@ class EditorChromeTest {
         paint();
         assertEquals(List.of("always", "farming", "mining"),
                 buttons(Action.GROUP).stream().map(Button::label).toList());
-        assertEquals(List.of(COINS, CLOCK, ITEMS, MINING),
+        assertEquals(List.of(CLOCK, COINS, ITEMS, MINING),
                 buttons(Action.WIDGET).stream().map(Button::target).toList());
         assertTrue(chrome.groupCollapsed("farming"));
         assertFalse(chrome.groupCollapsed("always"));

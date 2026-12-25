@@ -2370,10 +2370,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     private void clickEditor(ClientGameTestContext context, io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action action, String label) {
         double[] at = editorButton(context, action, label);
         // A row further down the list: turn the wheel over it, down and then back up.
-        for (int i = 0; at == null && i < 60; i++) {
+        for (int i = 0; at == null && i < 160; i++) {
             double scale = context.computeOnClient(client -> client.getWindow().getGuiScale());
             context.getInput().setCursorPos(60 * scale, 150 * scale);
-            context.getInput().scroll(i < 25 ? -1 : 1);
+            context.getInput().scroll(i < 80 ? -1 : 1);
             context.waitTicks(1);
             at = editorButton(context, action, label);
         }
