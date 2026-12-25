@@ -20,7 +20,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import javax.imageio.ImageIO;
@@ -29,7 +28,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.CloudStatus;
-import net.minecraft.client.Screenshot;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -525,17 +523,7 @@ final class ShaderGameTest {
      * never reach the picture.
      */
     private BufferedImage drawn(Path file) {
-        var written = new CompletableFuture<Void>();
-        context.runOnClient(c -> Screenshot.takeScreenshot(c.gameRenderer.mainRenderTarget(), image -> {
-            try (image) {
-                image.writeToFile(file);
-                written.complete(null);
-            } catch (IOException | RuntimeException e) {
-                written.completeExceptionally(e);
-            }
-        }));
-        context.waitFor(c -> written.isDone());
-        written.join();
+        DrawnFrame.save(context, file);
         try {
             return lastPicture = ImageIO.read(file.toFile());
         } catch (IOException e) {

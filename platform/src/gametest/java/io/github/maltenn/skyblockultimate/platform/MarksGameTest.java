@@ -36,6 +36,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
@@ -173,7 +174,7 @@ final class MarksGameTest {
                 throw new IllegalStateException(e);
             }
         }));
-        if (name.equals("mix") && count == 200) context.takeScreenshot("sbu-marks-mix");
+        if (name.equals("mix") && count == 200) DrawnFrame.save(context, FabricLoader.getInstance().getGameDir().resolve("screenshots/sbu-marks-mix.png"));
         context.runOnClient(c -> marks.close());
     }
 
@@ -190,13 +191,17 @@ final class MarksGameTest {
         List<Shape> all = new ArrayList<>();
         for (int i = 0; i < 260; i++) all.add(every(i));
         Subscription marks = context.computeOnClient(c -> mod.kernel().services().get(WorldShapes.class).add(all));
-        int same = 0, views = 0, unsteady = 0;
+        int same = 0, views = 0, unsteady = 0, shown = 0;
         for (int yaw = 0; yaw < 360; yaw += 45) {
             for (int pitch : new int[] {-70, 5, 60}) {
                 float turn = yaw + pitch * .3f;
                 run(String.format(Locale.ROOT, "tp @a 0.5 -56 0.5 %.1f %d", turn, pitch));
                 context.waitTicks(4);
                 BufferedImage a1 = picture(false), b1 = picture(true), b2 = picture(true), a2 = picture(false);
+                WorldShapeRenderer.drawAnywhere = false;
+                BufferedImage none = picture(false);
+                WorldShapeRenderer.drawAnywhere = true;
+                if (different(a1, none) > 200) shown++;
                 views++;
                 int moved = different(a1, a2) + different(b1, b2);
                 if (moved > 0) unsteady++;
@@ -206,6 +211,8 @@ final class MarksGameTest {
             }
         }
         report.accept("PICTURES " + same + " of " + views + " views the same, " + unsteady + " not steady by themselves");
+        report.accept("PICTURES marks in " + shown + " of " + views + " views");
+        check.accept("the pictures show the marks", shown == views);
         check.accept("marks out of view change nothing", same == views);
         run("setblock 0 -57 0 minecraft:air");
         context.runOnClient(c -> {
@@ -239,7 +246,9 @@ final class MarksGameTest {
     private BufferedImage picture(boolean all) {
         WorldShapeRenderer.drawUnseen = all;
         try {
-            Path file = context.takeScreenshot("sbu-marks-view");
+            Path file = FabricLoader.getInstance().getGameDir().resolve("screenshots/sbu-marks-view.png");
+            context.waitTicks(3);
+            DrawnFrame.save(context, file);
             BufferedImage picture = ImageIO.read(file.toFile());
             Files.delete(file);
             return picture;

@@ -239,8 +239,9 @@ final class CritiqueSheets {
         boolean anywhere = WorldShapeRenderer.drawAnywhere;
         WorldShapeRenderer.drawAnywhere = true;
         context.runOnClient(client -> client.gui.hud.toggle());
-        context.waitTicks(6);
-        shot("marks");
+        context.waitTicks(20);
+        DrawnFrame.save(context, net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("screenshots")
+                .resolve(String.format(java.util.Locale.ROOT, "crit-%d-%s-%02d-marks.png", scale, look, ++number)));
         context.runOnClient(client -> {
             client.gui.hud.toggle();
             handle.close();
