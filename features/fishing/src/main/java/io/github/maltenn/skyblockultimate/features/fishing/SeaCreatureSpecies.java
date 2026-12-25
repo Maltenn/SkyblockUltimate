@@ -334,7 +334,11 @@ public final class SeaCreatureSpecies implements Feature {
             long gap = Long.parseLong(text.substring(text.lastIndexOf(' ') + 1));
             rows.add(Ui.row("Longest without", text + " catches", gap > 500 ? Tone.WARNING : Tone.NEUTRAL));
         });
-        values.get(DOUBLE_HOOKS).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Double Hooks", n.toString())));
+        values.get(DOUBLE_HOOKS).filter(n -> n > 0).ifPresent(n -> {
+            // A Double Hook is one catch that counts twice in the total.
+            long catches = values.get(TOTAL).orElse(0L) - n;
+            rows.add(Ui.row("Double Hooks", n + (catches >= n ? " · " + Math.round(100.0 * n / catches) + "%" : "")));
+        });
         values.get(COCOONED_COUNT).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Cocooned", n.toString())));
         values.get(LAST).ifPresent(name -> rows.add(Ui.hint("Last  " + name + " · " + values.get(LAST_TOTAL).orElse(0L) + " caught")));
         return Ui.card(Ui.header("Species", Ui.value(values.get(SEEN).orElse(0L) + "/" + values.get(KNOWN).orElse(0L) + " found")), rows);

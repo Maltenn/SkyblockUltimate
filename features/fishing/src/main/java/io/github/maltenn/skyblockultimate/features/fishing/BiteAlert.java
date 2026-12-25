@@ -6,6 +6,10 @@ import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -13,8 +17,12 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.InstantSource;
 import java.util.List;
@@ -95,6 +103,7 @@ public final class BiteAlert implements Feature {
             publishBest();
         }));
 
+        context.own(context.service(Hud.class).add(timer()));
         // The card rebuilds on value changes, including a stats toggle between casts.
         var show = context.own(values.publish(SHOW_STATS));
         show.set(settings.get(STATS));
@@ -121,6 +130,28 @@ public final class BiteAlert implements Feature {
                 marker(active.orElse(false), elapsed.get());
             }
         }));
+    }
+
+    /** How long until the fish bites, or how long the bobber is out while Hypixel shows no countdown. */
+    private static HudWidget timer() {
+        return HudWidget.builder("fishing.bite").hiddenByDefault().name("hud.fishing.bite")
+                .placement(Placement.below(Id.of("fishing.air"), 4)).show(Show.WHEN_ACTIVE)
+                .happening(v -> v.get(SkyblockValues.BOBBER_TENTHS).isPresent())
+                .activity(SkyblockValues.BOBBER_TENTHS).content(BiteAlert::line)
+                .preview(SkyblockValues.BOBBER_TENTHS, 123L).preview(SkyblockValues.BITE_COUNTDOWN_TENTHS, 14L)
+                .build();
+    }
+
+    static Element line(ValueReader values) {
+        if (values.get(SkyblockValues.BITE).orElse(false)) return Ui.row("Bite", "Reel in", Tone.SUCCESS);
+        var left = values.get(SkyblockValues.BITE_COUNTDOWN_TENTHS);
+        if (left.isPresent()) return Ui.row("Bite in", tenths(left.get()), Tone.INFO);
+        return values.get(SkyblockValues.BOBBER_TENTHS).map(out -> Ui.row("Bobber out", tenths(out)))
+                .orElse(Element.EMPTY);
+    }
+
+    private static String tenths(long time) {
+        return time / 10 + "." + time % 10 + "s";
     }
 
     private void session(Session next) {

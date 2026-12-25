@@ -82,8 +82,8 @@ class TrophyCollectionFeatureTest {
         var first = listen("new_tier");
         var duplicate = listen("duplicate");
         var filter = game.services().chatFilter();
-        assertEquals(LINE + " (#1 · new)", filter.decide(LINE).replacement().orElseThrow());
-        assertEquals(LINE + " (#2 · dup)", filter.decide(LINE).replacement().orElseThrow());
+        assertEquals(" (#1 · new)", filter.decide(LINE).inserts().getFirst().spans().getFirst().text());
+        assertEquals(" (#2 · dup)", filter.decide(LINE).inserts().getFirst().spans().getFirst().text());
         chat(LINE);
         assertEquals(1L, values.get(CELLS).orElseThrow());
         assertEquals(true, first.getFirst().get("new_fish"));
@@ -109,7 +109,7 @@ class TrophyCollectionFeatureTest {
     void doubleCatchCountsBothFish() {
         var first = listen("new_tier");
         String line = "\uE02A TROPHY FISH! You caught Mana Ray BRONZE x2!";
-        assertEquals(line + " (#2 · new)", game.services().chatFilter().decide(line).replacement().orElseThrow());
+        assertEquals(" (#2 · new)", game.services().chatFilter().decide(line).inserts().getFirst().spans().getFirst().text());
         chat(line);
         assertEquals(2L, values.get(TOTAL).orElseThrow());
         assertEquals(1L, values.get(CELLS).orElseThrow());
@@ -412,5 +412,44 @@ class TrophyCollectionFeatureTest {
         game.warp("mini2", "crimson_isle", "Apple", "00000000-0000-0000-0000-000000000001");
         hold();
         npcAdvice(2);
+    }
+
+    @Test
+    void repeatedSilverCanBeHiddenTooAndTheCountTellsTheTiers() {
+        String silver = LINE.replace("BRONZE", "SILVER");
+        chat(LINE);
+        var filter = game.services().chatFilter();
+        var insert = filter.decide(silver).inserts().getFirst();
+        assertEquals(silver.length(), insert.at());
+        String hover = insert.hover().orElseThrow();
+        assertTrue(hover.startsWith("Moldfin\nDiamond: 0\nGold: 0\nSilver: 1\nBronze: 1\nFillet: "), hover);
+        chat(silver);
+        game.kernel().settings().set(CATCH_LINE, "compact");
+        assertFalse(filter.decide(silver).hide());
+        chat(silver);
+        game.kernel().settings().set(CATCH_LINE, "silver");
+        assertTrue(filter.decide(silver).hide());
+        assertTrue(filter.decide(LINE).hide());
+        assertFalse(filter.decide(LINE.replace("BRONZE", "GOLD")).hide());
+    }
+
+    @Test
+    void odgerIsMarkedOnceTheFishingIsOver() {
+        var bobber = values.publish(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues.BOBBER_TENTHS);
+        bobber.set(5L);
+        game.kernel().events().post(new InventorySnapshot(Map.of(0, stack("BLOBFISH_BRONZE", "Blobfish", 3))));
+        now = now.plusSeconds(60);
+        game.ticks(20);
+        assertEquals(List.of(), game.services().worldShapes().shapes());
+        bobber.clear();
+        now = now.plusSeconds(29);
+        game.ticks(20);
+        assertEquals(List.of(), game.services().worldShapes().shapes());
+        now = now.plusSeconds(1);
+        game.ticks(20);
+        assertEquals(2, game.services().worldShapes().shapes().size());
+        game.kernel().events().post(new InventorySnapshot(Map.of()));
+        game.ticks(20);
+        assertEquals(List.of(), game.services().worldShapes().shapes());
     }
 }

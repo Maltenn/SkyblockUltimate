@@ -634,4 +634,23 @@ class MiningTest {
         assertEquals(Element.EMPTY, MiningHud.content(none));
         assertEquals(Element.EMPTY, Forge.content(none));
     }
+
+    @Test
+    void theLastColdWarningOffersAnAscensionRopeFromTheSacks() {
+        var stock = values.publish(io.github.maltenn.skyblockultimate.api.item.SackStock.STOCK);
+        stock.set(new io.github.maltenn.skyblockultimate.api.item.SackStock(List.of(
+                new io.github.maltenn.skyblockultimate.api.item.SackStock.Entry("Ascension Rope",
+                        Optional.of("ASCENSION_ROPE"), 4, true, 0))));
+        sidebar("Cold: -76❄");
+        assertTrue(harness.services().helpOffers().next().isEmpty());
+        sidebar("Cold: -90❄");
+        assertTrue(harness.alerts().contains("button [SBU] Ascension Rope · 4 in sacks [Fetch 1]"),
+                harness.alerts().toString());
+        chat("The warmth of the campfire reduced your ❄ Cold to 0!");
+        assertTrue(harness.services().helpOffers().next().isEmpty());
+        harness.kernel().services().get(Settings.class).set(Cold.ROPE, false);
+        later(120);
+        sidebar("Cold: -91❄");
+        assertTrue(harness.services().helpOffers().next().isEmpty());
+    }
 }

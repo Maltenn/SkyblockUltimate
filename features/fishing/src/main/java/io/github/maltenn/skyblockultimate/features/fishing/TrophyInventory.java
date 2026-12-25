@@ -13,6 +13,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.OptionalInt;
 import java.util.TreeMap;
 
 final class TrophyInventory {
@@ -60,6 +61,13 @@ final class TrophyInventory {
         Variant variant = VARIANTS.get(item.id());
         return variant != null ? variant : VARIANTS.get(item.name().strip().toUpperCase(Locale.ROOT)
                 .replace(" ", "").replace("-", ""));
+    }
+
+    /** Magmafish Odger gives for the trophy fish with this item id. */
+    static OptionalInt fillet(String id) {
+        Variant variant = VARIANTS.get(id);
+        return variant == null ? OptionalInt.empty()
+                : OptionalInt.of(variant.fish().fillet().get(variant.tier().ordinal()));
     }
 
     void inventory(InventorySnapshot snapshot) {
