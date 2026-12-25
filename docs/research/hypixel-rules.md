@@ -91,8 +91,8 @@ Hypixel's approval of a backend or a future official route. Features must not as
    API.
 2. One outbound gateway; one command per deliberate input.
 3. Nothing hidden revealed (no invisible entities, no through-wall information the game hides).
-   What that means for marks (checked over all features on 2026-12-25): marks that follow a mob or a player stay behind
-   walls. A *place* may show through them when the game or the player gave it (a door on the held map, a message or cue that
+   What that means for marks (settings and marks searched on 2026-12-25): marks that follow a mob or a player stay behind
+   walls. One setting still breaks this, `combat.arachne.through_walls` (off by default). A *place* may show through them when the game or the player gave it (a door on the held map, a message or cue that
    told where, an own waypoint or route), and so may fixed public places outside dungeons (Fairy Souls, relics, named areas).
    Dungeon secrets from our list may not: walls hide their marks, names and lines, also a faint direction.
 4. Rules rating per feature, grey features off by default, remote kill switch.
