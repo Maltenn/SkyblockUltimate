@@ -197,7 +197,7 @@ class BestiaryTest {
         menu("Broodmother", "You haven't unlocked this Family yet!");
         assertTrue(panel().contains("Broodmother15 tiers · 100 kills"), panel());
         assertTrue(panel().contains("Open more areas"), panel());
-        assertTrue(command("bestiary next").startsWith("Milestone 300 (Mythic Codex): 63 tiers\nSpider's Den: 15 tiers"),
+        assertTrue(command("bestiary next").startsWith("Milestone 300 (Mythic Codex, +10 SkyBlock XP): 63 tiers\nSpider's Den: 15 tiers"),
                 command("bestiary next"));
         assertEquals("", settings.get(MobHighlight.NAMES), "next is not a mob");
         game.accept(new Facts.MenuClosed(1));

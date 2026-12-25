@@ -1882,8 +1882,11 @@ families, accents this page and totals its known progress. It shows the mileston
 suggestion's current Magic Find when available. A milestone is 10 tiers and gives +1 Health
 (live recording: `+293 Health` at milestone 293), more in the [reward notes](game/skills-collections-progression.md#bestiary).
 
-**The way to the next reward.** Below that stands the next milestone that gives something: Grandma Wolf's upgrades at 5, 10, 15
-and 20, the Codex at every 50 up to 300, then the +10 SkyBlock XP of every tenth. With it the tiers still missing, about how
+**The way to the next reward.** Below that stands the next milestone that gives more than Health: Grandma Wolf's upgrades at 5, 10, 15
+and 20, and the +10 SkyBlock XP of every tenth milestone, from 10 to 510. The Beastslayer's Codex gets its next rarity at every 50 up
+to 300, which are tenth milestones, so it is named there: `Milestone 50 · Common Codex, +10 SkyBlock XP`. (Until the review of
+2026-12-25 the goal between 20 and 300 was the next Codex only, up to 49 milestones and four rewards of SkyBlock XP away.) The numbers
+are from the [Bestiary guide](game/guides/bestiary.md); the recorded menu at milestone 293 shows only `+1 Health` for 294, which fits. With it the tiers still missing, about how
 many kills they take at the least, and the three places with the most of those tiers; on a place's own page its mobs instead.
 `/sbu bestiary next` says the same in chat with the mobs of four places. Mobs not met yet count too: they are the cheapest.
 

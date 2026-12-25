@@ -46,12 +46,23 @@ class BestiaryPlanTest {
     @Test
     void goals() {
         assertEquals("Uncommon Grandma Wolf", BestiaryPlan.reward(BestiaryPlan.goal(0)));
+        assertEquals("Rare Grandma Wolf, +10 SkyBlock XP", BestiaryPlan.reward(BestiaryPlan.goal(5)));
+        assertEquals("Epic Grandma Wolf", BestiaryPlan.reward(BestiaryPlan.goal(10)));
         assertEquals(20, BestiaryPlan.goal(19));
-        assertEquals("Legendary Grandma Wolf", BestiaryPlan.reward(20));
-        assertEquals("Common Codex", BestiaryPlan.reward(BestiaryPlan.goal(20)));
+        assertEquals("Legendary Grandma Wolf, +10 SkyBlock XP", BestiaryPlan.reward(20));
+        // Every tenth milestone gives SkyBlock XP, so the Codex at 50 is not the next thing after 20.
+        assertEquals(30, BestiaryPlan.goal(20));
+        assertEquals("+10 SkyBlock XP", BestiaryPlan.reward(30));
+        assertEquals(40, BestiaryPlan.goal(39));
+        assertEquals("Common Codex, +10 SkyBlock XP", BestiaryPlan.reward(BestiaryPlan.goal(40)));
+        assertEquals("Uncommon Codex, +10 SkyBlock XP", BestiaryPlan.reward(BestiaryPlan.goal(99)));
+        assertEquals(200, BestiaryPlan.goal(190));
+        assertEquals("+10 SkyBlock XP", BestiaryPlan.reward(BestiaryPlan.goal(200)));
         assertEquals(300, BestiaryPlan.goal(293));
-        assertEquals("Mythic Codex", BestiaryPlan.reward(300));
+        assertEquals("Mythic Codex, +10 SkyBlock XP", BestiaryPlan.reward(300));
         assertEquals("+10 SkyBlock XP", BestiaryPlan.reward(BestiaryPlan.goal(300)));
+        assertEquals("+10 SkyBlock XP", BestiaryPlan.reward(350), "the Codex ends at Mythic");
+        for (int at = 0; at < 510; at++) assertFalse(BestiaryPlan.reward(BestiaryPlan.goal(at)).isEmpty(), "milestone " + at);
         assertNull(plan(510, -1));
     }
 

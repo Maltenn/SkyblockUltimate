@@ -76,15 +76,21 @@ record BestiaryPlan(int goal, String reward, int tiers, boolean exact, long kill
         return Table.ROWS;
     }
 
-    /** Grandma Wolf's upgrades, then the Codex, then the SkyBlock XP of every tenth milestone. */
+    /**
+     * The next milestone that gives more than Health: Grandma Wolf's upgrades at 5, 10, 15 and 20, and the +10 SkyBlock XP of
+     * every tenth milestone from the first on. From docs/game/guides/bestiary.md.
+     */
     static int goal(int milestone) {
-        int step = milestone < 20 ? 5 : milestone < 300 ? 50 : 10;
+        int step = milestone < 20 ? 5 : 10;
         return (milestone / step + 1) * step;
     }
 
+    /** What a goal of {@link #goal} gives. The Codex gets its next rarity at every 50 up to 300, which are tenth milestones too. */
     static String reward(int goal) {
-        if (goal <= 20) return RARITIES.get(goal / 5) + " Grandma Wolf";
-        return goal <= 300 ? RARITIES.get(goal / 50 - 1) + " Codex" : "+10 SkyBlock XP";
+        String thing = goal <= 20 ? RARITIES.get(goal / 5) + " Grandma Wolf"
+                : goal <= 300 && goal % 50 == 0 ? RARITIES.get(goal / 50 - 1) + " Codex" : "";
+        if (goal % 10 != 0) return thing;
+        return thing.isEmpty() ? "+10 SkyBlock XP" : thing + ", +10 SkyBlock XP";
     }
 
     /**
