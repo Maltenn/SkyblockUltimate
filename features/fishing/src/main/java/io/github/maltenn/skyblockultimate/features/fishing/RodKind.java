@@ -20,12 +20,11 @@ final class RodKind {
         if (held.isEmpty()) return Kind.NONE;
         var item = held.get();
         // As in Feesh, broken rods and Carnival tools aren't usable for normal fishing.
-        if (compiled.apply(ReadyPatterns.CARNIVAL).matcher(item.name()).matches()
-                || item.lore().stream().anyMatch(compiled.apply(ReadyPatterns.BROKEN).asMatchPredicate())) {
-            return Kind.SKIP;
-        }
-        if (item.id().equals("DIRT_ROD")) return Kind.DIRT;
+        if (compiled.apply(ReadyPatterns.CARNIVAL).matcher(item.name()).matches()) return Kind.SKIP;
+        // Everything held is asked: only a rod says that it is broken, so other lore stays unread.
         if (!BaitReadings.rod(item)) return Kind.TOOL;
+        if (item.lore().stream().anyMatch(compiled.apply(ReadyPatterns.BROKEN).asMatchPredicate())) return Kind.SKIP;
+        if (item.id().equals("DIRT_ROD")) return Kind.DIRT;
         var type = compiled.apply(BaitReadings.ROD).matcher(item.type());
         if (type.matches() && type.group().contains("WEAPON")) return Kind.WEAPON;
         return LAVA_RODS.contains(item.id()) ? Kind.LAVA_ROD : Kind.ROD;
