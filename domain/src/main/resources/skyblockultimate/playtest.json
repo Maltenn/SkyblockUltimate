@@ -3968,6 +3968,72 @@
           ]
         },
         {
+          "id": "special_zealot",
+          "title": "Special Zealot",
+          "where": "The End, Zealot area",
+          "todo": [
+            "Kill Zealots until a special one spawns",
+            "Step behind a block, then look at it again",
+            "Turn on Outline chest Zealots and find one"
+          ],
+          "judge": [
+            "Red outline and line on the special one only",
+            "Both hidden behind the block, gone when it dies",
+            "Chest Zealots get a green outline"
+          ],
+          "features": [
+            "combat-zealots"
+          ],
+          "enable": [
+            "combat.zealots"
+          ],
+          "optional": true
+        },
+        {
+          "id": "area_minibosses",
+          "title": "Area minibosses",
+          "where": "Crypts, or The End for Extremists",
+          "todo": [
+            "Kill a Golden Ghoul or Voidling Extremist and stay",
+            "Do it three times at one place, then walk to the next",
+            "Leave the island and come back"
+          ],
+          "judge": [
+            "Seconds count down where it stood, close to its return",
+            "Each place has its own time, no label when one is up",
+            "Nothing shows after the warp until you kill one"
+          ],
+          "features": [
+            "slayer-miniboss"
+          ],
+          "enable": [
+            "combat.area_minibosses"
+          ],
+          "optional": true
+        },
+        {
+          "id": "ground_loot",
+          "title": "Loot on the ground",
+          "where": "Any slayer boss or mob farm",
+          "todo": [
+            "Set Show from to 1 and leave drops on the ground",
+            "Kill several mobs on one spot",
+            "Set it back to 50,000"
+          ],
+          "judge": [
+            "Name, amount and price sit above each pile",
+            "Equal drops share one label, names do not overlap",
+            "No labels on shop or display items"
+          ],
+          "features": [
+            "qol-drop-outline"
+          ],
+          "enable": [
+            "combat.ground_loot"
+          ],
+          "optional": true
+        },
+        {
           "id": "ender_nodes",
           "title": "Ender Nodes",
           "where": "The End, Zealot area",

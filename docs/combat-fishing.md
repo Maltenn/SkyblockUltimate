@@ -1689,6 +1689,11 @@ not a prediction of the next drop. The average stays blank until the first eye.
 - Widgets can read profile `zealots.kills`, `zealots.since_eye`, `zealots.eyes`,
   `zealots.kills_per_eye` and session `zealots.kills_per_hour`, `zealots.eyes_per_hour`.
   Rules can use `zealots.special_spawned` and `zealots.eye_dropped` (field `kills_since_previous`).
+- **Outlines.** The Special Zealot gets a red outline and a line from the crosshair (`special_box`, `special_line`,
+  both on) from its first read until it dies. It is known by the End Portal Frame it carries, whoever spawned it, so we
+  never say the Eye is yours. Chest Zealots (`chest_box`, they carry an Ender Chest) and all others (`plain_box`,
+  Bruisers too) are off. Blocks in front hide every outline, and the line needs a clear view from your eyes.
+  Carried blocks come from the experimental `Mobs.watchCarried`, which reads Endermen only and never scans placed blocks.
 
 Only your own kills count (#1358): a Zealot you left-clicked within about ten seconds of its death,
 or one that dies within 48 blocks while the action bar shows Combat XP and no other visible player
@@ -1698,6 +1703,31 @@ followed. Before, every death in sight counted, up to 130 blocks away. Counts sa
 as they are. A mob that dies between reads can be missed. Record a crowded End run with
 normal and Bruiser tags, spawn and drop chat (including Magic Find), and the Bestiary summary
 to verify attribution limits, wording, slot 4 and whether chat precedes the death read.
+
+### Area minibosses (`combat.area_minibosses`)
+
+Golden Ghoul, Old Wolf, Soul of the Alpha, Voidling Extremist and Millennia-Aged Blaze: an outline in plain sight, and
+where one died the seconds until the next (**Golden Ghoul ~5s**, then **any moment**). The first to return has the outline's
+colour, the others are grey, at most five within 48 blocks. A place where one stands has no label.
+
+- **Quiet** until you have a slayer quest or killed one yourself in the last five minutes. A warp stops all clocks.
+- **Places are learned**, never bundled: where a miniboss is first seen is its place, equal within 8 blocks. A place is kept
+  (`learned`, for all profiles) once two different ones started there, so a spot somebody led one to is forgotten.
+- **Times are learned** per miniboss from death to return, only when you stayed within 32 blocks. Until three are seen the
+  label has a `~` and counts 7 seconds. After that it is the median of the last eight. If none came 10 seconds after the
+  longest time seen, the label leaves.
+- In the recordings of 2026-12-17 a Golden Ghoul came back 4 to 9 seconds after the last one died, and two places in the Crypts
+  hold two or more at once. Old Wolf, Soul of the Alpha and Millennia-Aged Blaze are not in our recordings: names from SkyHanni.
+
+### Loot on the ground (`combat.ground_loot`)
+
+Name, amount and worth above dropped items within 16 blocks, from 50,000 coins (`show_from`), at most five (`max`), best first.
+Equal items within 3 blocks share one label with their total, so many small drops count together. Prices follow
+`prices.valuation`. Epic and rarer items without a price, and all of them under NPC prices, always show. Off on your
+island, in the Garden, dungeons and the Dungeon Hub. We never say a drop is yours: the game does not tell. Dropped items
+come from the experimental `GroundItems`, read five times a second only while a feature asks. Items that hang still or ride
+a stand (shops) are left out. A feature that names some drops itself says so through `GroundItems.label()`, and those get no
+second label here.
 
 ### Ender Nodes (#786, `combat.ender_nodes`)
 

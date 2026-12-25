@@ -33,6 +33,7 @@ import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.monster.Giant;
 import net.minecraft.world.entity.animal.parrot.Parrot;
 import net.minecraft.world.entity.monster.Shulker;
@@ -217,6 +218,22 @@ public final class EntityCapture {
             mobs.wornItemsAvailable(false);
             System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,
                     "Worn items unavailable this session", failure);
+        }
+    }
+
+    private void captureCarrier(Enderman enderman, Set<String> watched, LocalPlayer player, List<Facts.SeenEntity> seen) {
+        try {
+            var state = enderman.getCarriedBlock();
+            if (state == null) return;
+            String id = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
+            if (!watched.contains(id)) return;
+            seen.add(new Facts.SeenEntity(enderman.getId(), Facts.SeenEntity.CARRIER, id,
+                    enderman.getX(), enderman.getY(), enderman.getZ(), enderman.getBbWidth(), enderman.getBbHeight(),
+                    player.hasLineOfSight(enderman) ? "sight" : null, null));
+        } catch (RuntimeException | LinkageError failure) {
+            mobs.carriedBlocksAvailable(false);
+            System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,
+                    "Carried blocks unavailable this session", failure);
         }
     }
 
@@ -437,6 +454,7 @@ public final class EntityCapture {
         var frameItems = mobs.watchedFrames();
         var worn = mobs.watchedWorn();
         var cases = mobs.watchedEncased();
+        var carried = mobs.watchedCarried();
         var shown = mobs.shownItemsAvailable() ? mobs.watchedShown() : Set.<String>of();
         if (!shown.equals(shownIds)) {
             shownIds = shown;
@@ -497,6 +515,9 @@ public final class EntityCapture {
                 }
             } else if (entity instanceof LivingEntity living && !living.isInvisible()) {
                 if (!ids.isEmpty()) blocks.carried(living, ids, seen);
+                if (!carried.isEmpty() && living instanceof Enderman enderman && mobs.carriedBlocksAvailable()) {
+                    captureCarrier(enderman, carried, player, seen);
+                }
                 Component name = living.hasCustomName() && living.isCustomNameVisible() ? living.getCustomName() : null;
                 seen.add(new Facts.SeenEntity(living.getId(),
                         living instanceof Player ? Facts.SeenEntity.PLAYER : Facts.SeenEntity.MOB,

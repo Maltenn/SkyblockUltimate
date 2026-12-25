@@ -189,6 +189,9 @@ public final class Facts {
         public static final String BLOCK_AREA = "block_area";
         public static final String WORN_BLOCK = "worn_block";
         public static final String CARRIED_BLOCK = "carried_block";
+        /** Enderman holding a watched block: its id, feet and size, name the vanilla block id, texture "sight"
+         * in line of sight and null otherwise. */
+        public static final String CARRIER = "carrier";
         public static final String HEAD = "head";
         /** Follows its HEAD row: same id and place, name is the display name of the worn head item. */
         public static final String HEAD_NAME = "head_name";

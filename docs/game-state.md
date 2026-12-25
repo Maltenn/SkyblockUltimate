@@ -3125,6 +3125,7 @@ confidence beside the declaration. Shared entries use the domain catalogue.
 | `chat.combat.slayer_failed` | SkyHanni SlayerApi.kt | OBSERVED | matched | Retained and tested |
 | `chat.combat.vanquisher_share_note` | SkyHanni VanquisherWaypointShare.kt | OBSERVED | fixed | Key the note passed by coordinate sharing |
 | `chat.combat.special_zealot` | Skyblocker TheEnd.java | OBSERVED | matched | Retained and tested |
+| `mob.combat.area_miniboss` | SkyHanni AreaMiniBossFeatures.kt; live recordings of 2026-12-17 for two | OBSERVED | new | Record `area_minibosses` for Old Wolf, Soul of the Alpha and Millennia-Aged Blaze |
 | `chat.combat.summoning_eye` | no reference | UNVERIFIED | no reference | Record `zealots` |
 | `menu.combat.zealots` | Skyblocker EndStatsBestiaryUpdater.java | OBSERVED | matched | Retained and tested |
 | `menu.combat.zealot_kills` | Skyblocker EndStatsBestiaryUpdater.java | OBSERVED | matched | Retained and tested |

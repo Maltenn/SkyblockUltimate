@@ -256,6 +256,25 @@ public interface Mobs {
         return false;
     }
 
+    /** Read Endermen carrying these vanilla blocks while holding {@link #need()}. Unlike {@link #watchBlocks}
+     * this never looks at placed blocks, so it costs next to nothing. Close to release. */
+    @Experimental
+    default Subscription watchCarried(Set<String> blockIds) {
+        return () -> {};
+    }
+
+    /** Watched carried blocks from the latest read, nearest first. */
+    @Experimental
+    default List<CarriedBlock> carriedBlocks() {
+        return List.of();
+    }
+
+    /** Whether carried blocks can be read this session. */
+    @Experimental
+    default boolean carriedBlocksAvailable() {
+        return false;
+    }
+
     /** Item frames with loaded map pictures in the latest scan. */
     default List<MapFrame> mapFrames() {
         return List.of();

@@ -20,10 +20,12 @@ import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.api.presence.RichPresence;
 import io.github.maltenn.skyblockultimate.core.presence.PresenceRegistry;
 import io.github.maltenn.skyblockultimate.api.world.CameraInput;
+import io.github.maltenn.skyblockultimate.api.world.GroundItems;
 import io.github.maltenn.skyblockultimate.api.ui.ListEditor;
 import io.github.maltenn.skyblockultimate.api.world.ReeledItems;
 import io.github.maltenn.skyblockultimate.core.world.ReeledItemRegistry;
 import io.github.maltenn.skyblockultimate.core.world.CameraLockRegistry;
+import io.github.maltenn.skyblockultimate.core.world.GroundItemRegistry;
 import io.github.maltenn.skyblockultimate.api.render.BlockLooks;
 import io.github.maltenn.skyblockultimate.api.render.CameraViews;
 import io.github.maltenn.skyblockultimate.api.render.HudFixes;
@@ -243,6 +245,7 @@ public final class StandardServices {
     private final DropSizeRegistry dropSizes;
     private final BodyFadeRegistry bodyFades;
     private final ReeledItemRegistry reeledItems;
+    private final GroundItemRegistry groundItems;
     private final HeldItemRegistry heldItems;
     private final SmoothSwapRegistry smoothSwaps;
     private final ItemFlourishQueue itemFlourish;
@@ -612,6 +615,7 @@ public final class StandardServices {
         dropSizes = new DropSizeRegistry(kernel.clientThread());
         bodyFades = new BodyFadeRegistry(kernel.clientThread());
         reeledItems = new ReeledItemRegistry(kernel.clientThread());
+        groundItems = new GroundItemRegistry(kernel.clientThread());
         heldItems = new HeldItemRegistry(kernel.clientThread());
         smoothSwaps = new SmoothSwapRegistry(kernel.clientThread());
         itemFlourish = new ItemFlourishQueue(kernel.clientThread());
@@ -641,6 +645,7 @@ public final class StandardServices {
         services.register(DropSizes.class, dropSizes);
         services.register(BodyFades.class, bodyFades);
         services.register(ReeledItems.class, reeledItems);
+        services.register(GroundItems.class, groundItems);
         services.register(HeldItems.class, heldItems);
         services.register(SmoothSwaps.class, smoothSwaps);
         services.register(ItemFlourish.class, itemFlourish);
@@ -894,6 +899,8 @@ public final class StandardServices {
     public DropSizeRegistry dropSizes() {
         return dropSizes;
     }
+
+    public GroundItemRegistry groundItems() { return groundItems; }
 
     public ItemFlourishQueue itemFlourish() {
         return itemFlourish;

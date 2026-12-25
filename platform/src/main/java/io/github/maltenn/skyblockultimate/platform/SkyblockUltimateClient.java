@@ -144,6 +144,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle;
 import io.github.maltenn.skyblockultimate.platform.world.EntityCapture;
 import io.github.maltenn.skyblockultimate.platform.world.FishingWatch;
 import io.github.maltenn.skyblockultimate.platform.world.ReeledItemWatch;
+import io.github.maltenn.skyblockultimate.platform.world.GroundItemWatch;
 import io.github.maltenn.skyblockultimate.platform.world.BlockOutlineHook;
 import io.github.maltenn.skyblockultimate.platform.world.WorldShapeRenderer;
 import java.io.IOException;
@@ -232,6 +233,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private EntityCapture entities;
     private ClientVisibleBlocks visibleBlocks;
     private ReeledItemWatch reeledItems;
+    private GroundItemWatch groundItems;
     private boolean openHudEditor;
     private String hollowsDraft;
     private boolean openTour;
@@ -477,6 +479,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         visibleBlocks = new ClientVisibleBlocks();
         services.setVisibleBlocks(visibleBlocks);
         reeledItems = new ReeledItemWatch(services.reeledItems(), itemHooks.bridge()::read);
+        groundItems = new GroundItemWatch(services.groundItems(), itemHooks.bridge()::read);
         services.setDungeonMaps(dungeonMaps);
         WorldSignals signals = new WorldSignals(kernel, itemHooks.bridge(), () -> session.context().onSkyblock(),
                 id -> session.mobs().attacked(id));
@@ -818,6 +821,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             TeleportHook.tick();
             FarTerrainHook.tick(client);
             ShulkerLookHook.tick(client, services.shulkerLooks(), session.context().onSkyblock());
+            if (groundItems != null) groundItems.tick(client, session.context().onSkyblock());
             DropSizeHook.tick(client, services.dropSizes(), session.context().onSkyblock());
             DropOutlineHook.tick(client, services.dropOutlines(), session.context().onSkyblock());
             BodyFadeHook.tick(client, services.bodyFades(), session.context().onSkyblock());

@@ -30,6 +30,9 @@ import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.KillCredited;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
+import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
+import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -40,6 +43,14 @@ public final class Zealots implements Feature {
     static final Id TRACKER = Id.of("zealots");
     public static final Setting<Boolean> COUNT_BRUISERS = Setting.toggle("combat.zealots.count_bruisers", true);
     public static final Setting<Boolean> SPAWN_ALERT = Setting.toggle("combat.zealots.spawn_alert", true);
+    /** The Special Zealot, drawn only while nothing stands in front of it. */
+    public static final Setting<Boolean> SPECIAL_BOX = Setting.toggle("combat.zealots.special_box", true);
+    public static final Setting<Boolean> SPECIAL_LINE = Setting.toggle("combat.zealots.special_line", true);
+    public static final Setting<Boolean> CHEST_BOX = Setting.toggle("combat.zealots.chest_box", false);
+    public static final Setting<Boolean> PLAIN_BOX = Setting.toggle("combat.zealots.plain_box", false);
+    public static final Setting<String> SPECIAL_COLOR = Setting.text("combat.zealots.special_color", "FFFF5555");
+    public static final Setting<String> CHEST_COLOR = Setting.text("combat.zealots.chest_color", "FF55FF55");
+    public static final Setting<String> PLAIN_COLOR = Setting.text("combat.zealots.plain_color", "FF55FFFF");
     public static final ValueKey<Long> KILLS = ValueKey.of("zealots.kills", Long.class);
     public static final ValueKey<Long> SINCE = ValueKey.of("zealots.since_eye", Long.class);
     public static final ValueKey<Long> EYES = ValueKey.of("zealots.eyes", Long.class);
@@ -103,7 +114,11 @@ public final class Zealots implements Feature {
         refresh.run();
         context.scheduler().every(20, refresh);
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> refresh.run()));
-        context.own(context.service(Mobs.class).need());
+        Mobs mobs = context.service(Mobs.class);
+        context.own(mobs.need());
+        context.own(mobs.watchCarried(ZealotMarks.BLOCKS));
+        var marks = context.own(context.service(WorldShapes.class).add(List.of()));
+        context.on(MobsUpdated.class, e -> marks.set(ZealotMarks.read(mobs, settings)));
         context.on(KillCredited.class, kill -> {
             var death = kill.death();
             if (!NAME.compiled().matcher(death.name()).matches()

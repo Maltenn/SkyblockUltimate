@@ -16,6 +16,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -77,11 +78,21 @@ class CatchNameTest {
     }
 
     @Test
+    void onlyNamedCatchesAreKeptFromGroundLoot() {
+        reel(item(1, "FISH_BAIT", "Fish Bait", 1, Rarity.COMMON), item(2, "NEW_THING", "New Thing", 1, Rarity.EPIC));
+        assertEquals(Set.of(2), replay.services().groundItems().labelled());
+        reel();
+        assertEquals(Set.of(), replay.services().groundItems().labelled());
+    }
+
+    @Test
     void switchingOffStopsReading() {
         reel(item(2, "NEW_THING", "New Thing", 1, Rarity.EPIC));
+        assertEquals(Set.of(2), replay.services().groundItems().labelled());
         settings.set(ENABLED, false);
         replay.kernel().features().refresh();
         assertFalse(replay.services().reeledItems().wanted());
+        assertEquals(Set.of(), replay.services().groundItems().labelled());
         assertEquals(List.of(), replay.services().worldShapes().shapes());
     }
 }

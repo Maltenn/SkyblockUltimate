@@ -201,6 +201,7 @@ final class DiagnosticsGather {
         flag(result, "Dropped item size", DropSizeHook::available);
         flag(result, "See-through mobs", BodyFadeHook::available);
         flag(result, "Reeled-in items", () -> mod.services().reeledItems().available());
+        flag(result, "Dropped items", () -> mod.services().groundItems().available());
         flag(result, "Dropped item outlines", DropOutlineHook::available);
         flag(result, "First-person held item", HeldItemHook::available);
         flag(result, "Still held item", HeldStillHook::available);

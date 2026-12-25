@@ -173,3 +173,9 @@ party outline colour > combat.player_tags
 huntaxe > combat.catch_ready
 when to place black hole > combat.catch_ready
 catch shard low hp > combat.catch_ready
+outline special zealot > combat.zealots
+chest zealot > combat.zealots
+golden ghoul respawn > combat.area_minibosses
+voidling extremist timer > combat.area_minibosses
+loot on the ground > combat.ground_loot
+price above dropped items > combat.ground_loot
