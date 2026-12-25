@@ -169,6 +169,8 @@ public final class MarkFades {
             case Shape.Guide s -> new Shape.Guide(s.to(), s.level(), c(s.argb(), share), s.throughWalls());
             case Shape.Quad s -> new Shape.Quad(s.a(), s.b(), s.c(), s.d(), c(s.argb(), share));
             case Shape.Lead s -> new Shape.Lead(s.to(), c(s.argb(), share));
+            case Shape.Tag s -> (s.argb() >>> 24) * share < 26 ? null : new Shape.Tag(s.entityId(), s.up(), s.text(), c(s.argb(), share));
+            case Shape.GhostHead s -> new Shape.GhostHead(s.texture(), s.corners(), s.opacity() * share, c(s.argb(), share));
             // Bars and block previews carry their strength elsewhere: they come at once and go at once.
             case Shape.Bar s -> coming ? s : null;
             case Shape.Ghost s -> coming ? s : null;
