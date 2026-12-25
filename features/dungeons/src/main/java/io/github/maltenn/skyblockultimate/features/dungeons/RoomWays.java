@@ -70,7 +70,7 @@ final class RoomWays {
     private RoomWay way;
     private int calls, begun, lost;
     private boolean stale, settled;
-    private Vec3 feet;
+    private Vec3 feet, chosen;
 
     RoomWays(GroundBlocks blocks) { this.blocks = blocks; }
 
@@ -134,8 +134,9 @@ final class RoomWays {
         if (still && !stale) return way;
         // The place closest to a goal nobody can reach depends on where the player is.
         if (way != null && !way.arrives()) settled = false;
-        boolean off = way != null && !way.points().isEmpty() && calls - lost >= REST / 2
-                && way.nearest(feet, 0, way.points().size()).off() > (way.walked() ? RoomWay.ON + 1 : 2.5);
+        // A mere direction has no way to leave: it is looked at again every few blocks, so that it turns to what is near.
+        boolean off = way != null && calls - lost >= REST / 2 && (way.points().isEmpty() ? feet.distanceTo(chosen) > 4
+                : way.nearest(feet, 0, way.points().size()).off() > (way.walked() ? RoomWay.ON + 1 : 2.5));
         if (!stale && !off) return way;
         if (off) lost = calls;
         stale = settled = false;
@@ -147,6 +148,7 @@ final class RoomWays {
                 && way.nearest(feet, 0, way.points().size()).off() <= 1;
         if (!same) way = found;
         laid = sheet;
+        chosen = feet;
         return way;
     }
 

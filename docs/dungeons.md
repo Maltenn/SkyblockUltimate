@@ -1198,7 +1198,7 @@ only that block counts as left. A key is never learned as Wither Essence, and on
 
 When the **action bar** shows all secrets of the room as found (`6/6 Secrets`), the marks, the line and the count left are done,
 whoever found them. The count is used only if its total fits the room, and not in the first 1.5 seconds after a door, when it
-may still be the last room's. Which chest a teammate opened is not known, so while some are open its mark stays.
+may still be the last room's. Which chest a teammate opened is not known until you click it, so while some are open its mark stays.
 
 ### The way from secret to secret
 
@@ -1225,7 +1225,8 @@ may still be the last room's. Which chest a teammate opened is not known, so whi
   you went there you came from a lever that is still up. Then the line leads to that lever first.
 - **Taken by a teammate.** When the action bar counts more finds in the room than your own, four seconds beside a secret without
   taking it lead on to the next; the wait begins anew with every find. Its mark stays. While the action bar says that nobody else
-  found one the line stays, so a fight beside a chest skips nothing. Without a count it takes ten seconds. Which secret the teammate
+  found one the line stays, so a fight beside a chest skips nothing. Without a count it takes ten seconds. A chest that answers
+  `This chest has already been searched!` to your click is done at once: its mark goes and the line leads on. Which secret the teammate
   took is a guess: the one you stood beside may still be there.
 - **Nothing to lead to** (no secret known, all taken, a green room): the blocks of the room are not read.
 
@@ -1239,7 +1240,7 @@ search over the blocks and a body pushed along each line (`RoomWalkFuzzTest`), 4
 ground change in the middle of a search (`RoomWaysFuzzTest`), and 1,000 random visits for the ways you walk (`RoomRouteTest`).
 
 The line waits while the [speedrun role](#speedrun-roles-dungeonsroles) leads to another room, and while a line you asked for
-leads. It ends in a green room and in the boss fight. The mark of a secret that a teammate took stays until the action bar shows all as found or the room turns green.
+leads. It ends in a green room and in the boss fight. The mark of a secret that a teammate took stays until the action bar shows all as found, the room turns green, or you click the emptied chest.
 
 | After `/sbu room route` | Result |
 | --- | --- |

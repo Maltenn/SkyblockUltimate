@@ -81,6 +81,18 @@ class RoomWaysTest {
         assertTrue(way.points().stream().anyMatch(p -> p.x() > -185), way.toString());
     }
 
+    @Test void aMereDirectionTurnsToWhatIsNear() {
+        // No ground to read, as without the service: only the direction, for the whole visit.
+        room.loaded = false;
+        var one = goal("chest", 3, 70, 3);
+        var two = goal("chest", 27, 70, 27);
+        assertEquals(one, settle(at(5.5, 70, 5.5), one, two).goal());
+        assertEquals(one, settle(at(8.5, 70, 8.5), one, two).goal());
+        var way = settle(at(25.5, 70, 25.5), one, two);
+        assertEquals(two, way.goal(), "the player walked across the room");
+        assertTrue(way.points().isEmpty());
+    }
+
     @Test void theWalkedWayWinsUnlessItIsMuchLonger() {
         var goal = goal("chest", 27, 70, 15);
         known = List.of(leg("walk", 2, 70, 15, "walk", 14, 70, 17, "walk", 26, 70, 15, "chest", 27, 70, 15));
