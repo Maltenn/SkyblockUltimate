@@ -64,6 +64,7 @@ public final class SlotText implements Feature {
     public static final Setting<Boolean> BINGO_PLACE = Setting.toggle("items.slot_text.bingo_rank", true).more();
     public static final Setting<Boolean> BOOK_NAME = Setting.toggle("items.slot_text.book_name", true);
     public static final Setting<Boolean> TOOLKIT_MARK = Setting.toggle("items.slot_text.toolkit", true).more();
+    public static final Setting<Boolean> COUNTERS = Setting.toggle("items.slot_text.counters", true).more();
     public static final Setting<Boolean> BREWING = Setting.toggle("items.slot_text.brewing", true).more();
 
     private static final TitleMatch SACK_TITLE = new TitleMatch(SackContentPatterns.SACK);

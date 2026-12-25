@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -47,6 +48,7 @@ final class SlotLabels {
             int floor = headFloor(id);
             if (floor > 0) return number(floor, id.startsWith("DIAMOND_") ? AQUA : GOLD);
         }
+        if (COUNTERS.containsKey(id) && settings.get(SlotText.COUNTERS)) return counter(item);
         return settings.get(SlotText.EDITION) ? edition(item) : Optional.empty();
     }
 
@@ -87,6 +89,26 @@ final class SlotLabels {
     private static final Set<String> EVOLVING_IDS = Set.of("NEW_BOTTLE_OF_JYRRE",
             "DARK_CACAO_TRUFFLE", "DISCRITE", "MOBY_DUCK", "ROSEWATER_FLASK", "NOT_VERY_MOLDY_BREAD",
             "TRAINING_WEIGHTS", "BOTTLE_OF_JYRRE");
+
+    /** Accessories that count something, with the count their bonus stops growing at (0: it never does). */
+    private static final Map<String, Integer> COUNTERS = Map.ofEntries(
+            Map.entry("BLOOD_GOD_CREST", 1_000_000), Map.entry("BLOOD_GOD_SIGIL", 1_000_000),
+            Map.entry("RUNEBOOK", 1_000), Map.entry("GENERAL_MEDALLION", 10_000), Map.entry("PULSE_RING", 0),
+            Map.entry("SOULFLOW_PILE", 0), Map.entry("SOULFLOW_BATTERY", 0), Map.entry("SOULFLOW_SUPERCELL", 0),
+            Map.entry("ARCHAEOLOGIST_COMPASS", 0), Map.entry("BEASTMASTER_CREST_COMMON", 0),
+            Map.entry("BEASTMASTER_CREST_UNCOMMON", 0), Map.entry("BEASTMASTER_CREST_RARE", 0),
+            Map.entry("BEASTMASTER_CREST_EPIC", 0), Map.entry("BEASTMASTER_CREST_LEGENDARY", 0));
+
+    /** Finished counters have nothing left to say. A long way to a goal is a percentage. */
+    private static Optional<SlotDecoration> counter(SkyblockItem item) {
+        Matcher line = lore(ACCESSORY_COUNTER, item.lore());
+        if (line == null) return Optional.empty();
+        int count = count(line, "count");
+        int goal = line.group("goal") == null ? COUNTERS.get(item.id()) : count(line, "goal");
+        if (goal > 0 && count >= goal) return Optional.empty();
+        if (line.group("goal") != null && goal >= 100) return text(count * 100L / goal + "%", WHITE);
+        return number(count, item.id().startsWith("SOULFLOW_") ? AQUA : WHITE);
+    }
 
     private static Optional<SlotDecoration> star(String id) {
         int tier = switch (id) {
