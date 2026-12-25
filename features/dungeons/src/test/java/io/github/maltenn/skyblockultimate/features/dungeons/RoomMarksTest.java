@@ -442,7 +442,7 @@ class RoomMarksTest {
         assertEquals("1/2 Item", numbered().text(), "nor after a rejoin");
     }
 
-    @Test void deathAndTheNextRoomBreakTheWay() {
+    @Test void deathAndLeavingBreakTheWay() {
         visit(0);
         rotate(0, 0);
         walk(8, .5);
@@ -454,18 +454,18 @@ class RoomMarksTest {
         walk(2, 9);
         chest(P.add(1, 0, 9));
         assertEquals(1L, values.get(RoomMarks.ON_ROUTE).orElseThrow());
-        // The same kind of room again: its way begins at its own door.
-        feet = RoomBlocks.at(66.5, 70, 10.5);
-        visit(2);
-        rotate(2, 0);
-        game.ticks(2);
-        feet = RoomBlocks.at(69.5, 70, 10.5);
-        game.ticks(2);
-        chest(RoomBlocks.at(70, 70, 9));
+        // Out, and in again by another door.
+        feet = RoomBlocks.at(33.5, 70, 10.5);
+        read(1);
+        assertTrue(values.get(DungeonRooms.INFO).isEmpty());
+        feet = RoomBlocks.at(28.5, 70, 27.5);
+        read(0);
+        walk(8, 8);
+        chest(P.add(9, 0, 7));
         var legs = settings.get(RoomMarks.ROUTES).split(";");
         assertEquals(2, legs.length);
-        for (var leg : legs) for (var step : RoomRoute.read(leg).steps()) assertTrue(step.x() < 31, leg);
-        assertNull(RoomRoute.read(legs[1]).from());
+        assertNull(RoomRoute.read(legs[1]).from(), "nothing leads through the wall from the last secret");
+        assertEquals(28, RoomRoute.read(legs[1]).steps().getFirst().x());
     }
 
     @Test void theWayIsKeptWhenTheRotationComesLate() {
