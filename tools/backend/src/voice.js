@@ -10,6 +10,8 @@ const DISCORD_API = 'https://discord.com/api/v10';
 const RENEW_MS = 5 * 60 * 1000;
 /** After Discord failed, wait this long before the next try for the same listing. */
 const RETRY_MS = 60 * 1000;
+/** How long one caller has to make a new invite before another one may try. */
+const RENEWING_MS = 15 * 1000;
 /** Invites the cron deletes in one run; the rest end by themselves within the hour. */
 const REVOKES_PER_RUN = 10;
 
@@ -27,8 +29,11 @@ export async function lease(env, listingId, maxUses, until) {
     .bind(listingId, until, t)
     .first();
   if (!row) return null;
-  if (row.invite && row.invite_expires > t) await revoke(env, row.invite);
-  const code = await newInvite(env, row.channel_id, listingId, maxUses, until);
+  // Both at once: the player waits for this, and Discord can take seconds.
+  const [code] = await Promise.all([
+    newInvite(env, row.channel_id, listingId, maxUses, until),
+    row.invite && row.invite_expires > t ? revoke(env, row.invite) : null,
+  ]);
   return answer(row, code);
 }
 
@@ -47,13 +52,18 @@ export async function current(env, listingId, maxUses, until) {
     .first();
   if (!row) return null;
   if (!env.DISCORD_BOT_TOKEN || (row.invite_expires ?? 0) - Date.now() > RENEW_MS) return answer(row, row.invite);
+  // Only one of several callers makes the new invite: just one can be noted, and deleted when the party ends.
+  const { meta } = await env.DB.prepare('UPDATE voice_channels SET invite_expires = ?3 WHERE listing_id = ?1 AND invite_expires IS ?2')
+    .bind(listingId, row.invite_expires, Date.now() + RENEW_MS + RENEWING_MS)
+    .run();
+  if (meta.changes === 0) return answer(row, row.invite);
   return answer(row, await newInvite(env, row.channel_id, listingId, maxUses, until));
 }
 
 export async function release(env, listingId) {
   // One batch is one transaction: nobody can lease the channel between the two.
   const [held] = await env.DB.batch([
-    env.DB.prepare('SELECT invite FROM voice_channels WHERE listing_id = ?1 AND invite_expires > ?2').bind(listingId, Date.now()),
+    env.DB.prepare('SELECT invite FROM voice_channels WHERE listing_id = ?1 AND invite IS NOT NULL AND invite_expires > ?2').bind(listingId, Date.now()),
     env.DB.prepare(
       `UPDATE voice_channels SET listing_id = NULL, leased_until = NULL, invite = NULL, invite_expires = NULL, released_at = ?2
        WHERE listing_id = ?1`,
@@ -65,7 +75,7 @@ export async function release(env, listingId) {
 export async function releaseExpired(env) {
   const t = Date.now();
   const [held] = await env.DB.batch([
-    env.DB.prepare('SELECT invite FROM voice_channels WHERE leased_until <= ?1 AND invite_expires > ?1 LIMIT ?2').bind(t, REVOKES_PER_RUN),
+    env.DB.prepare('SELECT invite FROM voice_channels WHERE leased_until <= ?1 AND invite IS NOT NULL AND invite_expires > ?1 LIMIT ?2').bind(t, REVOKES_PER_RUN),
     env.DB.prepare(
       `UPDATE voice_channels SET released_at = leased_until, listing_id = NULL, leased_until = NULL, invite = NULL, invite_expires = NULL
        WHERE leased_until <= ?1`,

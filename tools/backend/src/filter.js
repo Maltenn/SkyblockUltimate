@@ -16,7 +16,7 @@ const LOOKALIKES = new Map([
   ...pairs('аaвbеeкkмmнhоoрpсcтtуyхxіiјjѕsԁdԛqԝwһhӏlґгєeғfиi'),
   ...pairs('αaβbεeηnιiκkνvοoρpτtυuχxγyωw'),
   ...pairs('ıiłløođdðdħhŋnɑaɡgɪiʟlʀrɴnʏyʙbɢgʜhᴀaᴄcᴅdᴇeᴊjᴋkᴍmᴏoᴘpᴛtᴜuᴠvᴡwᴢzꜰfꜱs'),
-  ['ß', 'ss'], ['æ', 'ae'], ['œ', 'oe'], ['þ', 'th'],
+  ['ƒ', 'f'], ['×', 'x'], ['ß', 'ss'], ['æ', 'ae'], ['œ', 'oe'], ['þ', 'th'],
 ]);
 
 function pairs(text) {
@@ -39,12 +39,16 @@ function fold(text) {
 
 const LEET = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 6: 'g', 7: 't', 8: 'b', 9: 'g', '@': 'a', $: 's', '!': 'i', '|': 'l', '€': 'e', '+': 't' };
 
+/** "7.5m" and "100k" are amounts, not disguised words: read as letters, "1.5m/run" would be a web address. */
+const AMOUNT = '(?<![\\p{L}\\d.,_*-])\\d[\\d.,]*[kmbx]?(?![.,_*-]*[\\p{L}\\d])';
+const DISGUISE = new RegExp(`(${AMOUNT})|[013456789]|[@$!|€+](?=[@$!|€+]*[\\p{L}\\d])`, 'gu');
+
 /** Reads digits and signs as letters, only in chunks that have a letter: "a55" but never "455". */
 function unleet(text, one) {
   return text.split(' ').map((chunk) => {
     if (!/\p{L}/u.test(chunk)) return chunk;
     // A sign counts only in front of a letter, so the "!" of "nice!" stays one.
-    return chunk.replace(/[013456789]|[@$!|€+](?=[@$!|€+]*[\p{L}\d])/gu, (c) => (c === '1' ? one : LEET[c]));
+    return chunk.replace(DISGUISE, (c, amount) => amount ?? (c === '1' ? one : LEET[c]));
   }).join(' ');
 }
 
@@ -54,8 +58,15 @@ const joinSingles = (text) =>
 /** "bi.tch" and "don't" as one word. */
 const joinInside = (text) => text.replace(/(?<=\p{L})[^\p{L}\p{N}\s]+(?=\p{L})/gu, '');
 
+const PLATFORM = /^(discord|disc|insta|snap|telegram)$/;
+/** Only the name of a chat platform as letters, so "disc0rd bob99" keeps the digits of the name behind it. */
+const unleetPlatform = (text) => text.split(' ').map((chunk) => {
+  const plain = unleet(chunk, 'i');
+  return PLATFORM.test(plain) ? plain : chunk;
+}).join(' ');
+
 function readings(folded) {
-  const out = new Set([folded, unleet(folded, 'i'), unleet(folded, 'l')]);
+  const out = new Set([folded, unleet(folded, 'i'), unleet(folded, 'l'), unleetPlatform(folded)]);
   for (const text of [...out]) {
     out.add(joinSingles(text));
     out.add(joinInside(text));
@@ -70,7 +81,7 @@ const escape = (c) => c.replace(/[\\^$.*+?()[\]{}|/-]/g, '\\$&');
 const stretched = (word) =>
   word.replace(/(.)\1*/gu, (run) => (run[0] === ' ' ? '[^\\p{L}\\p{N}]+' : `${escape(run[0])}{${[...run].length},}`));
 
-const LISTS = Object.entries(words).filter(([key]) => key !== 'about' && key !== 'digits');
+const LISTS = Object.entries(words).filter(([key]) => !['about', 'digits', 'harmless'].includes(key));
 const ENTRIES = LISTS.flatMap(([, list]) => list);
 const whole = ENTRIES.filter((w) => !w.startsWith('~')).map((w) => {
   const stem = w.endsWith('*');
@@ -90,7 +101,12 @@ function starred(text) {
   return false;
 }
 
-const badWord = (text) => WHOLE.test(text) || starred(text) || ANYWHERE.test(text) || ANYWHERE.test(text.replace(/[^\p{L}]/gu, ''));
+const HARMLESS = new RegExp(`(?<!\\p{L})(?:${words.harmless.map((w) => stretched(fold(w))).join('|')})(?!\\p{L})`, 'gu');
+
+const badWord = (raw) => {
+  const text = raw.replace(HARMLESS, ' ');
+  return WHOLE.test(text) || starred(text) || ANYWHERE.test(text) || ANYWHERE.test(text.replace(/[^\p{L}]/gu, ''));
+};
 
 // --- links and contact details
 
@@ -105,25 +121,46 @@ const BLOCKED = [
   { re: /[a-z0-9-]{1,30}\.[a-z]{2,10}\/[a-z0-9]/, why: 'links' },
   { re: /[a-z0-9]\s*[([{<]\s*(\.|dot)\s*[)\]}>]\s*[a-z]{2}/, why: 'links' },
   { re: /[a-z0-9]\s+\.\s*(com|org|xyz|ru|io|tv|gg)(?![\p{L}\p{N}])/u, why: 'links' },
+  { re: /[a-z0-9]{3,},com(?![\p{L}\p{N}])/u, why: 'links' },
   { re: /[a-z0-9]\.\s+(com|org|xyz)(?![\p{L}\p{N}])/u, why: 'links' },
   { re: new RegExp(`[a-z0-9]\\s+${fold(DOT)}\\s+(com|net|org|gg|io|ru|xyz|de|tv|pl|fr|es|it|br|tr|nl)(?![\\p{L}\\p{N}])`, 'u'), why: 'links' },
   { re: /discord(app)?\s*[.,/]?\s*(gg|com\/invite)(?!\p{L})/u, why: 'invite links' },
   { re: /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/, why: 'email addresses' },
-  { re: /(^|[\s:(])@[a-z0-9_.]{2,}/, why: 'social handles' },
+  // Not a price: "carry @200k"
+  { re: /(^|[\s:(])@(?!\d[\d.,]*[kmb]?(?![a-z0-9_.]))[a-z0-9_.]{2,}/, why: 'social handles' },
   // Old Discord names: bob#1234
   { re: /[a-z0-9_.]{2,}\s?#\s?\d{4}(?!\d)/, why: 'social handles' },
-  { re: /\b(discord|disc|dc|dsc|ig|sc|snap|insta|tg|wa|fb|vk)\s*(name|tag|id|is|ist)?\s*[:=>]/, why: 'contact details' },
+  // Not "sc > 40" (sea creature chance) or "dc = kick"
+  { re: /\b(discord|disc|dc|dsc|ig|sc|snap|insta|tg|wa|fb|vk)\s*(name|tag|id|is|ist)?\s*[:=>](?!=?\s*(\d{1,3}(?![\d_.]*[a-z_\d])|(kick|ban)\b))/, why: 'contact details' },
   // Not "insta sell" or "insta kill"
   { re: /\binsta\b(?!\s?-?\s?(sell|sold|buy|bought|kill|mine|break|clear|join|inv|warp|leave|kick|ready))/, why: 'contact details' },
   { re: /\b(my|mein|meinem|mon|mi|meu|mio|moj|benim)\s+([a-z]+\s+)?(discord|dc|dsc)\b/, why: 'contact details' },
   { re: /\b(add|dm|pm|msg|message|write|schreib)\b(\s+(me|mir|on|via|in|at|auf|sur|en|no|su|op)\b){1,3}[^.!?]{0,12}\b(discord|dc|dsc)\b/, why: 'contact details' },
   // "discord bob_12": a name with a digit or an underscore right behind it
   { re: /\b(discord|disc|dc|dsc)\s+(?=[a-z0-9_.]*[a-z])(?=[a-z0-9_.]*[\d_])(?!\d+(m|min|mins|s|sec|h)\b)[a-z0-9_.]{3,}/, why: 'contact details' },
+  // The same for short forms that are also game talk: "ig bobby99", but not "sc chance40"
+  { re: /\b(ig|sc|snap|tg|yt)\s+(?!(lvl|level|cata|class|chance|skill)\d)(?=[a-z.]{3,}[\d_]|[a-z]+_)[a-z0-9_.]{4,}/, why: 'contact details' },
+  // "im 12" and "im 12, you?", but not "im 12 kills away"
+  { re: /\b(im|i m|i am|i'm|ich bin|age|alter)\s*[:=]?\s*([89]|1[0-7])\s*($|[,!?;)]|\.\s*$|(and|und|girl|boy|male|female)\b|[mfw]\s*$)/, why: 'personal details' },
   { re: /\b([89]|1\d)\s?(yo|y o|y\/o|yrs?\s?old|years?\s?old|jahre alt|ans|anos|anni|jaar|lat|yasinda|yas)\b/, why: 'personal details' },
   { re: new RegExp(`(?<!\\d)([89]|1\\d)\\s?(${['лет', 'года', 'годиков'].map(fold).join('|')})(?!\\p{L})`, 'u'), why: 'personal details' },
 ];
 
 const DIGIT_WORDS = new Map(Object.entries(words.digits).flatMap(([digit, names]) => names.map((name) => [fold(name), digit])));
+
+/** "coords 512 106 551" or "512 106 -551": three numbers that can be a place in the game. */
+function coordinates(run, folded, at) {
+  const parts = run.split(/[\s,/|]+/);
+  if (parts.length !== 3 || !parts.every((p) => /^-?\d{1,4}$/.test(p)) || Math.abs(parts[1]) > 256) return false;
+  return /[\s,]-/.test(run) || folded[at - 1] === '-' || /\b(coords?|cords?|koords?|xyz|pos)\b/.test(folded);
+}
+
+/** A big number of coins ("1,250,000,000") or a list of round stats ("100 200 300"). A phone number begins with 0 or is grouped otherwise. */
+function roundNumbers(run) {
+  if (run.startsWith('0')) return false;
+  if (/^\d+0{3}$|^\d{1,3}([\s,.]\d{3})*[\s,.]000$/.test(run)) return true;
+  return run.split(/\D+/).every((part) => /\d0$/.test(part));
+}
 
 /** Digits written apart, as words, with an o for a zero: "0 7 7 0 0", "seven seven zero", "O77OO". */
 function phoneNumber(folded) {
@@ -133,12 +170,12 @@ function phoneNumber(folded) {
     if (!DIGIT_WORDS.has(w)) return w;
     spelled++;
     return DIGIT_WORDS.get(w);
-  }).replace(/(?<=\d[\s.-]?)[oо]+(?=[\s.-]?[\doо])/gu, (run) => '0'.repeat(run.length));
-  for (const run of text.match(/\d(?:[\s()./\\_,|:*~-]{0,3}\d)*/g) ?? []) {
+  }).replace(/(?<=\d[\s.-]?)o+(?!\p{L})|(?<!\p{L})o+(?=\d)/gu, (run) => '0'.repeat(run.length))
+    .replace(/(?<![\p{L}\d])[il](?=\d)|(?<=\d)[il](?![\p{L}])/gu, '1');
+  for (const { 0: run, index } of text.matchAll(/\d(?:[\s()./\\_,|:*~-]{0,3}\d)*/g)) {
     const digits = run.replace(/\D/g, '');
-    // Coins end in zeros ("1,250,000,000"), and so do a list of round stats ("100 200 300").
-    const round = digits.endsWith('000') || run.split(/\D+/).every((part) => part.endsWith('0'));
-    if (!round && (digits.length >= 9 || (spelled >= 4 && digits.length >= 6))) return true;
+    if (roundNumbers(run) || coordinates(run, text, index)) continue;
+    if ((digits.length >= 9 || (spelled >= 4 && digits.length >= 6))) return true;
   }
   return false;
 }

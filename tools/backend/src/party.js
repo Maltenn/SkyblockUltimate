@@ -118,6 +118,36 @@ async function claimOrRefuse(env, uuid, activity, listingId) {
 }
 
 /**
+ * The lobby did not answer (it restarts on every deploy), so the listing may or may not be there. Takes it
+ * back, or the player's next try would hear "already listed". If this fails too, claimOrRefuse frees them later.
+ */
+async function undo(env, activity, listingId) {
+  try {
+    await lobby(env, activity).removeById(listingId);
+    await unclaim(env, listingId);
+  } catch (e) {
+    console.error('could not take back a listing', e?.message ?? e);
+  }
+}
+
+/**
+ * Leases a channel for an open listing. Only a listing that is really open costs a channel and a call to
+ * Discord. Nobody can see a shadow-flagged one, so it must not take a channel from the others.
+ * The listing stays when this fails: an error would tell the leader it is not open.
+ */
+async function addVoice(env, activity, listing, shadow) {
+  try {
+    const leased = shadow ? null : await voice.lease(env, listing.id, listing.slots.max, listing.expires);
+    return await lobby(env, activity).attachVoice(listing.id, leased ?? { unavailable: true });
+  } catch (e) {
+    console.error('no voice for a listing', e?.message ?? e);
+    // When this fails as well, the channel is free again once the listing's time is over.
+    await voice.release(env, listing.id).catch(() => {});
+    return { status: 200, body: { listing: { ...listing, voice: { unavailable: true } } } };
+  }
+}
+
+/**
  * POST /v1/party/:activity/listings
  * {tier, slotsMax 2-24, slotsFilled 1.., tags?, requirements?, note?, voice?: boolean}
  */
@@ -144,16 +174,19 @@ export async function create(request, env, activity) {
   if (refused) return refused;
   const shadow = (me.flags & FLAG_SHADOW) !== 0;
   const stub = lobby(env, activity);
-  const result = await stub.create(listing, shadow);
+  let result;
+  try {
+    result = await stub.create(listing, shadow);
+  } catch (e) {
+    await undo(env, activity, listing.id);
+    throw e;
+  }
   if (result.status !== 201) {
     await unclaim(env, listing.id);
     return answer(result);
   }
   if (body.voice !== true) return answer(result);
-  // Only a listing that is really open costs a channel and a call to Discord. Nobody can see a
-  // shadow-flagged one, so it must not take a channel from the others.
-  const leased = shadow ? null : await voice.lease(env, listing.id, slotsMax, result.body.listing.expires);
-  const withVoice = await stub.attachVoice(listing.id, leased ?? { unavailable: true });
+  const withVoice = await addVoice(env, activity, result.body.listing, shadow);
   if (withVoice.status !== 200) {
     await closed(env, listing.id);
     return answer(withVoice);
@@ -264,18 +297,21 @@ export async function forgetEverywhere(env, uuid) {
 /**
  * Carries a moderation flag into every lobby; admin.js calls it after it has stored the flags.
  * A ban takes the listing, the requests and the open sockets; a shadow flag hides the listing from others.
+ * One lobby that does not answer keeps nothing from the others; then this throws at the end.
  *
  * @param {{banned?: boolean, shadow?: boolean}} flags only what changed
  */
 export async function moderateEverywhere(env, uuid, { banned, shadow }) {
   if (banned !== true && shadow === undefined) return;
-  for (const activity of Object.keys(ACTIVITIES)) {
+  const results = await Promise.allSettled(Object.keys(ACTIVITIES).map(async (activity) => {
     const stub = lobby(env, activity);
     if (shadow !== undefined) await stub.shadow(uuid, shadow);
-    if (banned !== true) continue;
+    if (banned !== true) return;
     const { body } = await stub.ban(uuid);
     if (body.removed) await closed(env, body.removed);
-  }
+  }));
+  const failed = results.find((r) => r.status === 'rejected');
+  if (failed) throw failed.reason;
 }
 
 /** Takes one listing down for an admin. False when it is not open. */

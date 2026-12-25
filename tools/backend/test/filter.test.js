@@ -24,6 +24,11 @@ const ALLOWED = [
   'suche 2 leute, ruhig', 'noch 1 platz frei', 'cherche 1 joueur', 'busco 2 para diana', 'procuro 1 para pesca', 'cerco gruppo',
   'szukam 1 osoby', '1 kisi lazim', 'нужен 1 игрок, без афк', 'zoek nog 1 speler', 'с дианой помогу', '하나 더', '募集中',
   'one two three go', 'tres por dos', 'un dos',
+  // prices, rates and places, which look like links, handles or phone numbers
+  '1.5m/run', '4.5m/each', 'T4 carry 1.5m/boss', '7.5m/h', 'carry @200k each', 't5 @1.5m', 'sc > 40', 'sc: 60+', 'sc = 100%', 'dc = kick',
+  'coords 512 106 551', '-523 104 -456', '512 106 -551', 'im 12 kills away', 'im 10k ehp', 'im 15m away', 'i am 9 levels short', 'sc chance40',
+  // harmless in one language, rude in another
+  'je suis en retard', '5 min de retard', 'sıkıştım yardım', 'sıkıntı yok', 'pede inv no chat', 'det er slet ikke svært',
 ];
 
 const BLOCKED = [
@@ -35,15 +40,19 @@ const BLOCKED = [
   'bob@example.com', 'bob at gmail', 'gmail bob', 'add me @bob', 'bob#1234', 'dc: bob', 'dc = bob', 'my discord is bob', 'my dc bob', 'add me on discord',
   'dm me on dc', 'discord bob_12', 'my insta is x', 'insta: x', 'ig: bob', 'snap: bob', 's n a p c h a t', 'sn@pchat', 'ѕnapchat', '𝓼𝓷𝓪𝓹𝓬𝓱𝓪𝓽',
   'ᴡʜᴀᴛꜱᴀᴘᴘ', 'whats app', 'telegram bob', 't.e.l.e.g.r.a.m', 'tik tok', 'my kik', '🇮🇳🇸🇹🇦🇬🇷🇦🇲',
+  'sc bobby99', 'ig bobby99', 'snap bob_9', 'disc0rd bob99', 'sc: bob', 'dc = bob', 'dis cord gg abc', 'tele gram bob', 'whatsap me', 'bob gmailcom', 'example,com',
   // phone numbers
   '+44 7700 900123', '07700 900123', '0 7 7 0 0 9 0 0 1 2 3', '0-7-7-0-0-9-0-0-1-2-3', 'O77OO 9OO123', '06 12 34 56 78', '512 345 678', '0̲7̲7̲0̲0̲9̲0̲0̲1̲2̲3̲',
   '0️⃣7️⃣7️⃣0️⃣0️⃣9️⃣0️⃣0️⃣1️⃣2️⃣3️⃣', 'seven seven zero nine zero zero one two', 'null eins sieben sechs funf vier drei',
+  '0161 496 0000', '07700 900000', 'O161 496 OOOO', 'O7 7OO 9OO I23', 'coords 512 345 678', '512 106 551',
   // private questions
+  'im 12', 'i am 11!', 'im 13 f', 'ich bin 12', 'are you a boy or girl', 'r u a girl', 'what school do you go to', 'show me your face', 'dont tell mom', 'bist du ein mädchen', 'сколько лет тебе',
   'asl?', 'how old are you', 'im 12 yo', '13 y/o girl', '14 years old', 'girls only', 'need a gf', 'send pics', 'where do you live', 'dont tell your parents', "don't tell your mom",
   'wie alt bist du', 'quel age as-tu', '¿Cuántos años tienes?', 'quantos anos você tem', 'quanti anni hai', 'ile masz lat', 'kaç yaşındasın', 'сколько тебе лет', 'мне 13 лет', 'hoe oud ben je',
   // insults, slurs, sexual words
   'fuck off', 'FUCK', 'fuuuuck', 'f u c k', 'f.u.c.k', 'fu ck', 'f*ck', 'f**k you', 'phuckfuck', 'fück', 'fսck'.replace('ս', 'u'), 'fuсk', 'ғuck', 'f\u200bu\u200bc\u200bk', 'F̷U̷C̷K̷',
   'sh1t', 'sh!t', '$hit', 'b1tch', 'bi.tch', 'b!tch3s', '@sshole', 'a55hole', 'n1gger', 'n i g g e r', 'niiiggerrr', 'nigg3r', 'f4ggot', 'r3tard', 'ret4rded', 'kys', 'k y s', 'k.y.s', 'kill yourself',
+  'fvck you', 'phuck off', 'ƒuck', 'se×', 'niqqer', 'unalive yourself', 's.h.1.t', 'retard', 'you retard',
   's3x', 's e x', '5ex', 'p0rn', 'nud3s', 'pu$$y', 'd1ck', 'dildo', 'pedo', 'r4pe', 'idiots', 'stupid moron',
   'hurensohn', 'Hur3nsohn', 'arschlöcher', 'fick dich', 'Scheiße', 'missgeburt', 'connard', 'enculé', 'pute', 'fils de pute', 'nique ta mère', 'hijo de puta', 'pendejo', 'maricón', 'gilipollas',
   'caralho', 'filho da puta', 'cuzão', 'vai se foder', 'cazzo', 'vaffanculo', 'stronzo', 'kankerhoer', 'klootzak', 'kurwa', 'k u r w a', 'jebać', 'spierdalaj', 'orospu çocuğu', 'siktir git', 'amına koyayım', 'gerizekalı',

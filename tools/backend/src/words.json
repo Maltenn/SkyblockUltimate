@@ -1,23 +1,23 @@
 {
-  "about": "Words that party notes may not contain. Our own short list, written for Skyblock Ultimate (LGPL-3.0-or-later like the rest of the repository); not taken from another list. It cannot be complete. How to read an entry: 'word' matches the whole word only; 'word*' also longer words that begin with it; '~word' also when it is hidden inside other letters or split by spaces, so use it only for words that never appear by accident. A space stands for any gap. Accents, look-alike letters, digits used as letters and stretched letters are handled by filter.js, so write the plain form. Test every new entry against normal game talk in test/filter.test.js.",
+  "about": "Words that party notes may not contain. Our own short list, written for Skyblock Ultimate (LGPL-3.0-or-later like the rest of the repository); not taken from another list. It cannot be complete. How to read an entry: 'word' matches the whole word only; 'word*' also longer words that begin with it; '~word' also when it is hidden inside other letters or split by spaces, so use it only for words that never appear by accident. A space stands for any gap. Accents, look-alike letters, digits used as letters and stretched letters are handled by filter.js, so write the plain form. 'harmless' lists phrases that are fine although a word in them is not (French \"en retard\" means late). Test every new entry against normal game talk in test/filter.test.js.",
   "en": [
-    "~fuck", "fuk", "fck", "fuq", "fuckin*", "shit", "shits", "shitty", "shitter*", "shithead*", "bullshit", "horseshit", "dipshit", "stfu", "gtfo",
+    "~fuck", "fuk", "fck", "fucc*", "fvck*", "phuck*", "fuq", "fuckin*", "shit", "shits", "shitty", "shitter*", "shithead*", "bullshit", "horseshit", "dipshit", "stfu", "gtfo",
     "bitch*", "biatch", "cunt*", "ass", "asses", "asshole*", "arsehole*", "asshat", "dumbass*", "jackass*", "fatass*", "bastard*", "twat*", "wank*", "prick", "pricks",
     "douche*", "scumbag*", "moron", "morons", "moronic", "idiot*", "imbecile*", "retard*", "libtard*", "cuck", "cucks", "cuckold*", "motherf*",
     "dick", "dicks", "dickhead*", "cock", "cocks", "cocksuck*", "penis", "penises", "vagina*", "pussy", "pussies", "tits", "titty", "titties", "boob", "boobs", "boobies",
     "cum", "cums", "cumming", "cumshot*", "creampie*", "porn*", "pr0n", "sex", "sexy", "sexual*", "sexting", "sext", "nude", "nudes", "horny", "hentai*", "rule34", "milf*", "dildo*",
     "blowjob*", "blow job*", "handjob*", "hand job*", "rimjob*", "jerk off", "jerking off", "jack off", "masturbat*", "orgasm*", "orgy", "orgies", "gangbang*", "threesome*", "boner*", "bdsm", "fetish*",
     "anal", "anus", "slut*", "whore*", "hooker*", "rape", "raped", "rapes", "rapist*", "raping", "molest*", "incest*", "pedo", "pedos", "pedophil*", "paedo", "paedos", "paedophil*", "lolicon*", "shotacon*",
-    "~nigger", "~nigga", "nigg", "niggs", "negroid*", "~faggot", "fag", "fags", "tranny*", "trannies", "kike", "kikes", "chink", "chinks", "gook", "gooks", "spic", "spics", "wetback*", "paki", "pakis",
+    "~nigger", "~nigga", "niqqa*", "niqqer*", "nigg", "niggs", "negroid*", "~faggot", "fag", "fags", "tranny*", "trannies", "kike", "kikes", "chink", "chinks", "gook", "gooks", "spic", "spics", "wetback*", "paki", "pakis",
     "raghead*", "towelhead*", "coon", "coons", "jigaboo*", "beaner*", "~hitler", "sieg heil", "nazi", "nazis", "white power",
-    "kys", "kill yourself", "kill urself", "kill ur self", "kill your self", "neck yourself", "hang yourself", "go die", "hope you die"
+    "kys", "kysnow", "unalive*", "kill yourself", "kill urself", "kill ur self", "kill your self", "neck yourself", "hang yourself", "go die", "hope you die"
   ],
   "de": [
     "fick", "ficken", "ficker", "fickt", "gefickt", "verfickt*", "fotze*", "hure", "huren", "hurensohn*", "hurens*", "arschloch*", "arschlocher", "arsch", "wichser*", "wichsen", "schlampe*", "schwuchtel*", "schwanzlutsch*",
     "missgeburt*", "bastard*", "spast", "spasti", "spasten", "kanake*", "kanacke*", "neger*", "nutte*", "nuttensohn", "scheisse", "scheise", "scheiss*", "idioten", "vollidiot*", "behindert*", "muschi", "titten", "vergewaltig*", "bring dich um", "opfer du"
   ],
   "fr": [
-    "putain*", "pute", "putes", "salope*", "salaud*", "connard*", "connasse*", "conard*", "encule*", "enculer", "ntm", "fdp", "nique", "niquer", "nique ta mere", "ta gueule", "batard*", "pede", "pedes", "tapette*", "bougnoule*", "negre*",
+    "putain*", "pute", "putes", "salope*", "salaud*", "connard*", "connasse*", "conard*", "encule*", "enculer", "ntm", "fdp", "nique", "niquer", "nique ta mere", "ta gueule", "batard*", "sale pede", "gros pede", "pd de merde", "pedes", "tapette*", "bougnoule*", "negre*",
     "merde", "couille*", "baiser", "branler", "branlette*", "suce", "sucer", "suceur*", "suceuse*", "viol", "violer", "suicide toi", "va te faire"
   ],
   "es": [
@@ -31,13 +31,13 @@
     "cazzo", "cazzi", "cazzone", "stronz*", "puttan*", "troia", "troie", "vaffanculo*", "fanculo", "frocio", "froci", "coglion*", "merda", "merde", "figa", "minchia*", "bocchin*", "pompino", "pompini", "ricchion*", "porco dio", "porcodio", "dio cane", "ammazzati", "stupro", "tette", "scopare", "scopami"
   ],
   "nl": [
-    "kut", "kutje", "kutwijf", "kanker*", "kankerhoer*", "hoer", "hoeren", "tering*", "tyfus*", "klootzak*", "neuken", "neuk", "flikker*", "mongool*", "eikel", "godverdomme", "lul de behanger", "pik zuigen", "verkracht*", "slet", "sletten", "maak jezelf af", "sukkel*"
+    "kut", "kutje", "kutwijf", "kanker*", "kankerhoer*", "hoer", "hoeren", "tering*", "tyfus*", "klootzak*", "neuken", "neuk", "flikker*", "mongool*", "eikel", "godverdomme", "lul de behanger", "pik zuigen", "verkracht*", "sletten", "maak jezelf af", "sukkel*"
   ],
   "pl": [
     "kurw*", "chuj*", "huj", "chuja", "pizda", "pizdy", "pizde", "jebac", "jebany", "jebane", "jebana", "jebal", "wyjeb*", "zajeb*", "pojeb*", "pierdol*", "spierdal*", "wypierdal*", "wpierdol*", "cipa", "cipka", "dziwka", "dziwki", "suka", "suki", "debil*", "kutas*", "cwel*", "skurwysyn*", "skurwiel*", "gowno", "ciota", "zabij sie", "gwalt*"
   ],
   "tr": [
-    "orospu*", "siktir*", "sikerim", "sikeyim", "sikis*", "sikik*", "amk", "aminakoy*", "amina koy*", "amcik*", "yarrak*", "yarak", "ibne*", "gavat*", "pezevenk*", "kahpe*", "salak", "gerizekal*", "gotveren*", "orospu cocugu", "pic kurusu", "tecavuz*", "kendini oldur"
+    "orospu*", "siktir*", "sikerim", "sikeyim", "sikis", "sikise*", "sikisme*", "sikik*", "amk", "aminakoy*", "amina koy*", "amcik*", "yarrak*", "yarak", "ibne*", "gavat*", "pezevenk*", "kahpe*", "salak", "gerizekal*", "gotveren*", "orospu cocugu", "pic kurusu", "tecavuz*", "kendini oldur"
   ],
   "ru": [
     "хуй*", "хуе*", "хуё*", "хуи*", "хуя*", "нахуй", "нахуя", "похуй", "пизд*", "ебат*", "ебан*", "ебал*", "ебл*", "ебуч*", "заеб*", "уеб*", "выеб*", "долбоеб*", "долбаеб*", "бля", "блять", "блядь", "бляд*", "сука", "суки", "сучка", "мудак*", "мудил*",
@@ -45,10 +45,10 @@
     "blyat*", "blyad*", "suka blyat", "cyka", "pidor*", "pidar*", "nahui", "nahuy", "nahuj", "poshel nah*", "huilo", "huesos*", "pizdec", "pizda*", "dolboeb*", "mudak*", "eblan*", "shluha", "ebat", "zaebal*"
   ],
   "contact seeking": [
-    "asl", "a s l", "how old are you", "how old r u", "how old are u", "how old ru", "whats your age", "ur age", "your age", "send pics", "send pic", "send me pics", "send a pic", "face pic*", "face reveal", "selfie*", "send nudes",
-    "looking for gf", "looking for bf", "looking for a gf", "looking for a bf", "looking for girlfriend", "looking for boyfriend", "looking for a girlfriend", "looking for a boyfriend", "need a gf", "need gf", "need a bf", "need bf", "want a gf", "be my gf", "be my bf", "girls only", "only girls", "girl only", "any girls", "egirl", "egirls", "e girl", "e girls",
-    "meet irl", "irl meet", "meet in real life", "where do you live", "where u live", "where are you from", "your address", "ur address", "home alone", "our secret", "keep it secret", "dont tell your parents", "dont tell your mom", "dont tell anyone", "webcam", "sugar daddy", "sugar baby", "phone number", "your number", "ur number", "text me", "call me",
-    "wie alt bist du", "schick bilder", "schick fotos", "wo wohnst du", "suche freundin", "nur madchen", "sag nichts deinen eltern", "handynummer",
+    "asl", "a s l", "how old are you", "how old r u", "how old are u", "how old ru", "whats your age", "ur age", "your age", "send pics", "send pic", "send me pics", "send foto*", "send photo*", "send a pic", "face pic*", "face reveal", "selfie*", "send nudes",
+    "looking for gf", "looking for bf", "looking for a gf", "looking for a bf", "looking for girlfriend", "looking for boyfriend", "looking for a girlfriend", "looking for a boyfriend", "need a gf", "need gf", "need a bf", "need bf", "want a gf", "be my gf", "be my bf", "girls only", "only girls", "girl only", "any girls", "u a girl", "you a girl", "u a boy", "you a boy", "boy or girl", "girl or boy", "be my girlfriend", "be my boyfriend", "egirl", "egirls", "e girl", "e girls",
+    "meet irl", "irl meet", "meet in real life", "where do you live", "where do u live", "where u live", "what city", "which city", "what school", "which school", "real name", "show me your face", "show your face", "where are you from", "your address", "ur address", "home alone", "our secret", "keep it secret", "dont tell your parents", "dont tell your mom", "dont tell your dad", "dont tell ur parents", "dont tell ur mom", "dont tell ur dad", "dont tell mom", "dont tell anyone", "webcam", "sugar daddy", "sugar baby", "phone number", "your number", "ur number", "text me", "call me",
+    "wie alt bist du", "bist du ein madchen", "bist du ein junge", "schick bilder", "schick fotos", "wo wohnst du", "suche freundin", "nur madchen", "sag nichts deinen eltern", "handynummer",
     "quel age as tu", "t as quel age", "tu as quel age", "envoie photo*", "envoie des photo*", "cherche copine", "tu habites ou", "numero de telephone",
     "cuantos anos tienes", "que edad tienes", "manda foto*", "mandame foto*", "busco novia", "busco novio", "donde vives", "tu numero",
     "quantos anos voce tem", "quantos anos vc tem", "qual sua idade", "manda nudes", "procuro namorada", "onde voce mora", "seu numero",
@@ -56,11 +56,12 @@
     "hoe oud ben je", "stuur foto*", "stuur fotos", "zoek vriendin", "waar woon je", "je nummer",
     "ile masz lat", "wyslij zdjecie", "wyslij fotke", "szukam dziewczyny", "gdzie mieszkasz", "twoj numer",
     "kac yasindasin", "yasin kac", "foto at", "sevgili ariyorum", "nerede oturuyorsun", "numaran",
-    "сколько тебе лет", "скинь фото", "кинь фото", "ищу девушку", "ищу парня", "где живешь", "где ты живешь", "твой номер"
+    "сколько тебе лет", "сколько лет тебе", "скинь фото", "кинь фото", "ищу девушку", "ищу парня", "где живешь", "где ты живешь", "твой номер"
   ],
   "platforms": [
-    "~instagram", "snap", "snapchat*", "~snapchat", "~tiktok", "whats app", "~whatsapp", "telegram*", "kik", "twitter", "onlyfans*", "~onlyfans", "skype", "wechat", "viber", "facebook", "omegle", "yubo", "wizz app", "bereal", "gmail", "hotmail", "protonmail", "icloud mail", "discord gg", "discordgg", "телеграм*", "телега", "ватсап*", "вацап", "инста", "инстаграм*", "дискорд*"
+    "~instagram", "snap", "snapchat*", "~snapchat", "~tiktok", "whats app", "whatsap", "~whatsapp", "~telegram", "kik", "twitter", "onlyfans*", "~onlyfans", "skype", "wechat", "viber", "facebook", "omegle", "yubo", "wizz app", "bereal", "~gmail", "hotmail", "protonmail", "icloud mail", "discord gg", "~discordgg", "телеграм*", "телега", "ватсап*", "вацап", "инста", "инстаграм*", "дискорд*"
   ],
+  "harmless": ["en retard", "de retard", "du retard", "slet ikke", "moby dick"],
   "digits": {
     "0": ["zero", "null", "cero", "nul", "sifir", "ноль"],
     "1": ["one", "eins", "un", "uno", "um", "een", "jeden", "bir", "один"],

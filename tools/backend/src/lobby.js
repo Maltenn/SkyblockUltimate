@@ -23,7 +23,8 @@ const MAX_WAITING = 5;
 const REQUEST_TTL_MS = 10 * MINUTE;
 /** A closed listing can still be reported for this long: trouble often starts once the party is full. */
 const ENDED_TTL_MS = 2 * 60 * MINUTE;
-const EARLIER_NOTES = 5;
+/** More than the edits a leader has in the few minutes it takes somebody to report. */
+const EARLIER_NOTES = 30;
 /** Calls a minute per player, in one activity. */
 const PER_MINUTE = { edit: 5, join: 10, socket: 10 };
 const SOCKETS_PER_PLAYER = 3;
@@ -50,6 +51,8 @@ export class PartyLobby extends DurableObject {
       this.#column('listings', 'hidden', 'INTEGER NOT NULL DEFAULT 0');
       this.#column('listings', 'earlier', "TEXT NOT NULL DEFAULT '[]'");
       this.#column('requests', 'state', "TEXT NOT NULL DEFAULT 'waiting'"); // waiting, accepted, withdrawn
+      // Sent by a shadow-flagged player: it counts for them as usual, but the leader never sees it.
+      this.#column('requests', 'hidden', 'INTEGER NOT NULL DEFAULT 0');
       this.sql.exec(`CREATE TABLE IF NOT EXISTS ended (
         id TEXT PRIMARY KEY, leader_uuid TEXT NOT NULL, leader_name TEXT NOT NULL, tier TEXT NOT NULL,
         note TEXT NOT NULL, earlier TEXT NOT NULL, until INTEGER NOT NULL)`);
@@ -122,7 +125,7 @@ export class PartyLobby extends DurableObject {
     }
     if (changes.note !== undefined && changes.note !== row.note) {
       // The replaced note stays for a report: a bad one could otherwise be swapped out in time.
-      const earlier = [row.note, ...JSON.parse(row.earlier)].filter(Boolean).slice(0, EARLIER_NOTES);
+      const earlier = [...new Set([row.note, ...JSON.parse(row.earlier)])].filter(Boolean).slice(0, EARLIER_NOTES);
       this.sql.exec('UPDATE listings SET note = ?, earlier = ? WHERE id = ?', changes.note, JSON.stringify(earlier), row.id);
     }
     if (changes.tags !== undefined) this.sql.exec('UPDATE listings SET tags = ? WHERE id = ?', JSON.stringify(changes.tags), row.id);
@@ -159,21 +162,21 @@ export class PartyLobby extends DurableObject {
     if (!(await this.#spend(player.uuid, 'join'))) return refuse(429, 'too_many_requests', 'wait a minute before asking again');
     const done = { status: 202, body: { requested: listingId } };
     const known = this.#one('SELECT state FROM requests WHERE listing_id = ? AND uuid = ?', listingId, player.uuid);
-    if (shadow || known?.state === 'waiting' || known?.state === 'accepted') return done;
+    if (known?.state === 'waiting' || known?.state === 'accepted') return done;
     if (this.#one("SELECT COUNT(*) AS n FROM requests WHERE uuid = ? AND state = 'waiting'", player.uuid).n >= MAX_WAITING) {
       return refuse(429, 'too_many_requests', `you are waiting for ${MAX_WAITING} parties here already`);
     }
-    if (this.#one("SELECT COUNT(*) AS n FROM requests WHERE listing_id = ? AND state != 'withdrawn'", listingId).n >= MAX_REQUESTS) {
+    if (this.#one("SELECT COUNT(*) AS n FROM requests WHERE listing_id = ? AND state != 'withdrawn' AND hidden = 0", listingId).n >= MAX_REQUESTS) {
       return refuse(429, 'too_many_requests');
     }
     if (known) {
       // Withdrawn a moment ago: back on the leader's list, without ringing them a second time.
-      this.sql.exec("UPDATE requests SET state = 'waiting' WHERE listing_id = ? AND uuid = ?", listingId, player.uuid);
+      this.sql.exec("UPDATE requests SET state = 'waiting', hidden = ? WHERE listing_id = ? AND uuid = ?", shadow ? 1 : 0, listingId, player.uuid);
       return done;
     }
     const t = Date.now();
-    this.sql.exec('INSERT INTO requests (listing_id, uuid, name, at) VALUES (?, ?, ?, ?)', listingId, player.uuid, player.name, t);
-    this.#send(row.leader_uuid, { type: 'join.request', listingId, uuid: player.uuid, name: player.name, at: t });
+    this.sql.exec('INSERT INTO requests (listing_id, uuid, name, at, hidden) VALUES (?, ?, ?, ?, ?)', listingId, player.uuid, player.name, t, shadow ? 1 : 0);
+    if (!shadow) this.#send(row.leader_uuid, { type: 'join.request', listingId, uuid: player.uuid, name: player.name, at: t });
     return done;
   }
 
@@ -189,13 +192,14 @@ export class PartyLobby extends DurableObject {
   /** The leader pressed Invite: from now on this player may see the voice channel. */
   async accept(leaderUuid, uuid) {
     this.#expire();
-    const row = this.#one('SELECT id, voice FROM listings WHERE leader_uuid = ?', leaderUuid);
+    const row = this.#one('SELECT id, voice, hidden FROM listings WHERE leader_uuid = ?', leaderUuid);
     if (!row) return refuse(404, 'no_listing');
-    const request = this.#one("SELECT state FROM requests WHERE listing_id = ? AND uuid = ? AND state != 'withdrawn'", row.id, uuid);
+    const request = this.#one("SELECT state FROM requests WHERE listing_id = ? AND uuid = ? AND state != 'withdrawn' AND hidden = 0", row.id, uuid);
     if (!request) return refuse(404, 'no_request');
     if (request.state === 'waiting') {
       this.sql.exec("UPDATE requests SET state = 'accepted' WHERE listing_id = ? AND uuid = ?", row.id, uuid);
-      this.#send(uuid, { type: 'join.accepted', listingId: row.id, voice: row.voice ? JSON.parse(row.voice) : null });
+      // A hidden leader hands out no voice channel; voiceAccess refuses it too.
+      if (!row.hidden) this.#send(uuid, { type: 'join.accepted', listingId: row.id, voice: row.voice ? JSON.parse(row.voice) : null });
     }
     return { status: 200, body: { accepted: uuid } };
   }
@@ -205,7 +209,7 @@ export class PartyLobby extends DurableObject {
     this.#expire();
     const row = this.#one('SELECT * FROM listings WHERE id = ?', listingId);
     if (!row || (row.hidden && row.leader_uuid !== uuid)) return refuse(404, 'no_listing');
-    const accepted = this.#one("SELECT uuid FROM requests WHERE listing_id = ? AND uuid = ? AND state = 'accepted'", listingId, uuid);
+    const accepted = this.#one("SELECT uuid FROM requests WHERE listing_id = ? AND uuid = ? AND state = 'accepted' AND hidden = 0", listingId, uuid);
     if (row.leader_uuid !== uuid && !accepted) return refuse(403, 'not_accepted', 'the leader has not accepted you yet');
     return { status: 200, body: { listing: toListing(row, true) } };
   }
@@ -215,7 +219,7 @@ export class PartyLobby extends DurableObject {
     this.#expire();
     const row = this.#one('SELECT id FROM listings WHERE leader_uuid = ?', leaderUuid);
     if (!row) return refuse(404, 'no_listing');
-    const rows = [...this.sql.exec("SELECT uuid, name, at, state FROM requests WHERE listing_id = ? AND state != 'withdrawn' ORDER BY at", row.id)];
+    const rows = [...this.sql.exec("SELECT uuid, name, at, state FROM requests WHERE listing_id = ? AND state != 'withdrawn' AND hidden = 0 ORDER BY at", row.id)];
     return { status: 200, body: { requests: rows.map(({ state, ...r }) => ({ ...r, accepted: state === 'accepted' })) } };
   }
 
@@ -250,10 +254,10 @@ export class PartyLobby extends DurableObject {
     return { status: 200, body: { removed: row?.id ?? null } };
   }
 
-  /** Hides (or shows again) the listing of a player who was shadow-flagged, and drops their requests. */
+  /** Hides (or shows again) the listing of a player who was shadow-flagged, and their requests. */
   async shadow(uuid, hidden) {
     this.#expire();
-    if (hidden) this.sql.exec('DELETE FROM requests WHERE uuid = ?', uuid);
+    this.sql.exec('UPDATE requests SET hidden = ? WHERE uuid = ?', hidden ? 1 : 0, uuid);
     const row = this.#one('SELECT id, hidden FROM listings WHERE leader_uuid = ?', uuid);
     if (!row || Boolean(row.hidden) === hidden) return;
     this.sql.exec('UPDATE listings SET hidden = ? WHERE id = ?', hidden ? 1 : 0, row.id);
