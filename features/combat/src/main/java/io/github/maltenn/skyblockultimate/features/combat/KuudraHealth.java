@@ -308,8 +308,9 @@ public final class KuudraHealth implements Feature {
             case "fuel" -> "DPS";
             case "boss" -> "Lair";
             case "done" -> "Done";
-            default -> "–";
-        }));
+            default -> "";
+        };
+        if (!phase.isEmpty()) rows.add(Ui.row("Phase", phase));
         if (!reader.get(SEEN).orElse(false)) rows.add(Ui.hint("Out of sight"));
         return Ui.card(header, rows);
     }
