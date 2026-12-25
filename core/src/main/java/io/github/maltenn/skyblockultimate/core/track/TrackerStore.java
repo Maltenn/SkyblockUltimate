@@ -12,7 +12,6 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Profiles;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
-import io.github.maltenn.skyblockultimate.core.storage.AtomicFiles;
 import io.github.maltenn.skyblockultimate.core.storage.SaveSlot;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -160,7 +159,7 @@ public final class TrackerStore implements Trackers {
         Map<String, Map<String, Double>> result = new TreeMap<>();
         Path file = fileOf(name);
         try {
-            Optional<byte[]> bytes = AtomicFiles.read(file, TrackerStore::isReadable);
+            Optional<byte[]> bytes = saves.read(file, TrackerStore::isReadable);
             if (bytes.isEmpty()) {
                 if (Files.exists(file)) {
                     problems.accept("Tracker file " + file.getFileName() + " could not be read; starting from zero");

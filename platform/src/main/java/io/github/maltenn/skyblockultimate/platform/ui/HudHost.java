@@ -76,7 +76,7 @@ public final class HudHost {
         this.file = configDir.resolve(FILE_NAME);
         this.saves = new SaveSlot(io, e -> LOG.error("Skyblock Ultimate could not save {}", FILE_NAME, e));
         this.context = context;
-        this.layout = load(file);
+        this.layout = load(file, saves);
         this.runtime = new HudRuntime(values, layout, new MinecraftTextMeasurer(), Themes.MODERN,
                 (owner, during, error) -> LOG.error("Skyblock Ultimate HUD widget {} failed while {}", owner, during, error),
                 kernel.clientThread(), clock);
@@ -129,9 +129,9 @@ public final class HudHost {
         return clock;
     }
 
-    private static HudLayout load(Path file) {
+    private static HudLayout load(Path file, SaveSlot saves) {
         try {
-            Optional<LayoutCodec.Loaded> loaded = LayoutCodec.load(file);
+            Optional<LayoutCodec.Loaded> loaded = LayoutCodec.load(file, saves);
             if (loaded.isEmpty()) {
                 return new HudLayout();
             }

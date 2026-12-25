@@ -132,4 +132,33 @@ class SettingsPersistenceTest {
         assertEquals(LoadResult.LOADED, persistence.load());
         assertEquals(70, store.get(SECONDS));
     }
+
+    @Test
+    void aFileAnotherProgramHeldAtTheStartIsNeverReplaced() throws IOException {
+        Files.createDirectory(file); // reading it fails
+        var persistence = open();
+        assertEquals(LoadResult.UNREADABLE, persistence.load());
+        Files.delete(file);
+        Files.writeString(file, "{\"_version\":1,\"garden.timer.seconds\":70}"); // the other program let go
+        store.set(SECONDS, 45L);
+        persistence.flush();
+        store.set(SECONDS, 50L);
+        persistence.flush();
+        assertTrue(Files.readString(dir.resolve("settings.json.broken")).contains("70"));
+        open().load();
+        assertEquals(50L, store.get(SECONDS));
+    }
+
+    @Test
+    void aFileFromANewerVersionIsKeptBesideTheBackup() throws IOException {
+        Files.writeString(file, "{\"_version\":2,\"garden.timer.seconds\":70}");
+        Files.writeString(AtomicFiles.backupOf(file), "{\"_version\":1,\"garden.timer.seconds\":60}");
+        var persistence = open();
+        assertEquals(LoadResult.LOADED_FROM_BACKUP, persistence.load());
+        store.set(SECONDS, 45L);
+        persistence.flush();
+        store.set(SECONDS, 50L);
+        persistence.flush();
+        assertTrue(Files.readString(dir.resolve("settings.json.broken")).contains("70"));
+    }
 }
