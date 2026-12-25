@@ -792,6 +792,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new ListsGameTest(context, mod, this::check).run();
             new StudioGameTest(context, mod, this::check).run();
             new OnlineGameTest(context, mod, this::check).run();
+            capeGuard(context, world, mod);
             pestWarpKey(context, mod);
             new WorldMarksGameTest(context, world, mod, this::check).run();
             new AreaListGameTest(context, mod, this::check).run();
@@ -2742,6 +2743,13 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
                         "gametest", "SKYBLOCK", null, "garden", "Garden"));
             });
+            // The inventory is not read while a menu is open, so the cape is there first, as in the game.
+            world.getServer().runOnServer(server -> {
+                var owner = server.getPlayerList().getPlayers().getFirst();
+                owner.closeContainer();
+                owner.getInventory().setItem(20, skyblockItem(Items.PAPER, "ZORROS_CAPE", "Zorro's Cape"));
+            });
+            context.waitTicks(30);
             world.getServer().runOnServer(server -> {
                 var contest = new ItemStack(Items.PAPER);
                 contest.set(DataComponents.CUSTOM_NAME, Component.literal("Spring 31st, Year 494"));
@@ -2751,7 +2759,6 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 var chest = new SimpleContainer(54);
                 chest.setItem(10, contest);
                 var owner = server.getPlayerList().getPlayers().getFirst();
-                owner.getInventory().setItem(20, skyblockItem(Items.PAPER, "ZORROS_CAPE", "Zorro's Cape"));
                 owner.closeContainer();
                 owner.openMenu(new SimpleMenuProvider((id, inventory, player) -> new ChestMenu(
                         net.minecraft.world.inventory.MenuType.GENERIC_9x6, id, inventory, chest, 6) {
