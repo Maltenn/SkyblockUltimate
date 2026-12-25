@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.api.item.*;
+import io.github.maltenn.skyblockultimate.core.item.RecipeRegistry;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 
@@ -22,6 +23,7 @@ class ShoppingListCardTest {
 
     @Test void shopCurrencies() {
         var f = new ShoppingListPlanTest();
+        f.recipes = new RecipeRegistry(Runnable::run);
         f.recipes.load(() -> List.of(shop("CORE", 3000, 1, "Elizabeth (NPC)"), shop("PACK", 400, 4, "Elizabeth (NPC)")));
         var plan = f.plan("Core; Pack:5; Wheat:10");
         assertEquals(20, plan.cost(), "coins without the shop items");
@@ -43,6 +45,7 @@ class ShoppingListCardTest {
                 Optional.empty(), Optional.empty(), Optional.empty());
         var motes = new Recipe("motes", RecipeKind.NPC_SHOP, List.of(new RecipeStack("SKYBLOCK_MOTE", 9, 0)),
                 List.of(new RecipeStack("BOTH", 1, 0)), 0, Optional.empty(), Optional.empty(), Optional.empty());
+        f.recipes = new RecipeRegistry(Runnable::run);
         f.recipes.load(() -> List.of(coins, motes, shop("BOTH", 5, 1, "Shop"), shop("CHEAP", 5, 1, "Dear"),
                 shop("CHEAP", 6, 2, "Better (Rift NPC)"), shop("HUGE", Long.MAX_VALUE, 1, "Shop")));
         assertTrue(ShopOffer.find(f.recipes, f.prices, "COINS").isEmpty());

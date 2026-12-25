@@ -30,8 +30,11 @@ class SackGuardTest {
 
     @BeforeEach
     void start(@TempDir Path folder) {
-        game = ReplayHarness.withServices(folder, InstantSource.fixed(Instant.EPOCH),
-                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        // Alone: other guards hold back crafts and drops of the same item for their own reasons.
+        var module = new GeneratedModule().modules().getFirst();
+        game = ReplayHarness.withServices(folder, InstantSource.fixed(Instant.EPOCH), new ModuleDescriptor(module.id(),
+                module.dependsOn(), module.features().stream()
+                        .filter(feature -> feature.id().value().equals("items.sack_guard")).toList()));
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", "Hub"));
         turn(true);

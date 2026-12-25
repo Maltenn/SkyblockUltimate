@@ -749,7 +749,7 @@
   "skyblockultimate.setting.items.rarity_background.over_menu_look": "Also over the styled menus",
   "skyblockultimate.feature.items.sack_guard": "Sack of Sacks guard",
   "skyblockultimate.feature.items.sack_guard.desc": "Asks for a second left click before a sack leaves the Sack of Sacks. Right click opens it.",
-  "skyblockultimate.feature.items.sack_guard.words": "remove removing take out sack accident misclick wrong click confirm twice protect",
+  "skyblockultimate.feature.items.sack_guard.words": "accidentally remove removing take out sack accident misclick wrong click confirm twice protect",
   "skyblockultimate.feature.items.sack_key": "Sack key",
   "skyblockultimate.feature.items.sack_key.desc": "F7 over an item, or with it in hand, takes it from your sacks. Shift fills up.",
   "skyblockultimate.feature.items.sack_key.words": "gfs get from sacks grab hotkey shortcut f7 refill pearls keybind",
