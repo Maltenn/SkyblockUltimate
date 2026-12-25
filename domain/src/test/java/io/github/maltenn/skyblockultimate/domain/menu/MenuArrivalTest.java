@@ -39,6 +39,21 @@ class MenuArrivalTest {
     }
 
     @Test
+    void packetsBeforeTheScreenIsSeenCount() {
+        arrival.opened(1, 54);
+        arrival.contents(2);
+        arrival.slot(0, 40);
+        arrival.opened(2, 54);
+        assertTrue(arrival.whole(20));
+        arrival.slot(3, 53);
+        arrival.opened(3, 54);
+        assertFalse(arrival.whole(20));
+        arrival.contents(4);
+        arrival.opened(5, 54);
+        assertFalse(arrival.whole(20), "another menu's packets");
+    }
+
+    @Test
     void neverWaitsLong() {
         arrival.opened(8, 54);
         for (int look = 0; look < 10; look++) assertFalse(arrival.whole(0));
