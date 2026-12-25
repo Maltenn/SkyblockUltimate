@@ -1432,6 +1432,7 @@ See the [source table](#everyday-pattern-sources) and [Active effects](everyday.
 | `effects.remaining`, `effects.partial` | `Remaining: 1h 23m 45s`, filter or page controls in `menu.effects` |
 | `effects.tab` | observed · `God Potion: 4d`, `Agility IV 12:34` or `Hot Chocolate 1h 2m` · SkyHanni EffectApi.kt |
 | `effects.footer_header`, `effects.footer_count` | `Active Effects:` and `You have 10 non-god effects.` |
+| `effects.footer_god`, `effects.footer_hint` | VERIFIED · `You have a God Potion active! 4 days` and `Use "/effects" to see them!` · live recordings 2026-12-14 and -17, SkyHanni TabListReader.kt (`12 Hours`) |
 | `effects.god_potion` | observed · `GULP! God Potion grants you powers for 28h 48m!` · SkyHanni EffectApi.kt |
 | `effects.gained` | observed · `You drank an Agility Potion for 3m!` or `BUFF! You have gained Agility IV!` with optional TAB hint · SkyHanni CompactSplashPotionMessage.kt |
 | `effects.cleared`, `effects.expired` | `You cleared all of your active effects!` or `Your Pest Repellent effect has expired!` |
@@ -1903,7 +1904,8 @@ in the domain pattern catalogue, which currently has no registration hook for fe
 | `menu.world.fairy_souls_island` | VERIFIED | live 2026-12 recordings, SkyHanni FastFairySoulsPathfinder.kt misc.fairy-souls.lore · `Fairy Souls: 11/11`, `Fairy Souls: 3/12`, `Fairy Souls: 0/81` |
 
 Use the verified `menu.fairy_souls` type and only the first lore line. Skip and count
-unknown island names. The verified `tab.fairy_souls` supplies overall finds.
+unknown island names. The tab line under `Area:` counts the island the
+player is on (80/81 in the Hub, 12/12 in The End, recordings 2026-12-14 and -17), not all of SkyBlock.
 
 ## Enigma Souls (#382)
 
@@ -3080,6 +3082,8 @@ auction chat, sack and action bar entries appear in the domain tables above.
 | `effects.partial` | observed | SkyHanni EffectApi.kt |
 | `effects.footer_count` | observed | SkyHanni EffectApi.kt |
 | `effects.footer_header` | observed | SkyHanni EffectApi.kt |
+| `effects.footer_god` | VERIFIED | live recordings 2026-12-14 and -17, SkyHanni TabListReader.kt |
+| `effects.footer_hint` | VERIFIED | live recordings 2026-12-14 and -17 |
 | `effects.unit` | observed | SkyHanni EffectApi.kt |
 | `effects.repellent` | observed | SkyHanni EffectApi.kt · read from the Garden `Pests` tab widget (fixed 2026-12-21) |
 | `effects.mixin_extended` | observed | SkyHanni EffectApi.kt · mixin extension chat; extends the mixin timer (new 2026-12-21) |

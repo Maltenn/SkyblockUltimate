@@ -79,7 +79,8 @@ final class EffectPatterns {
             "You have a God Potion active! 1 day, 3 hours");
     /** Source: live recording 2026-12-14 (between the count and the effects of the footer); VERIFIED */
     private static final TextPattern FOOTER_HINT = TextPattern.of("effects.footer_hint",
-            "Use \"/effects\" to see them!", "Use \"/effects\" to see them!");
+            "Use \"/effects\" to see (?:them|the effects)!", "Use \"/effects\" to see them!",
+            "Use \"/effects\" to see the effects!");
     // Also tolerate a different article or stripped + and Wisdom symbols.
     /** Source: Feesh ConsumablesPublishers.kt; OBSERVED */
     static final TextPattern MOBY_DUCK_CONSUMED = TextPattern.anchored("effects.moby_duck_consumed", "Moby-Duck: Collector's Edition",
