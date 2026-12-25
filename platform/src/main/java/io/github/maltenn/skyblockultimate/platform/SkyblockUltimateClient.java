@@ -1032,9 +1032,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private void tickInventory(Minecraft client) {
         if (itemHooks != null) {
             boolean snapshots = kernel.events().hasSubscribers(InventorySnapshot.class);
-            boolean worn = kernel.events().hasSubscribers(WornSnapshot.class);
+            int worn = kernel.events().subscribers(WornSnapshot.class);
             inventoryWatch.watchWorn(worn);
-            snapshots |= worn;
+            snapshots |= worn > 0;
             inventoryWatch.tick(client, session.context().onSkyblock()
                             && (snapshots || kernel.events().hasSubscribers(ItemGained.class)
                             || kernel.events().hasSubscribers(ItemLost.class)

@@ -71,6 +71,12 @@ public final class SimpleEventBus {
         return listeners.containsKey(type);
     }
 
+    /** How many listen for {@code type}. One more means that somebody waits for a first reading. */
+    public int subscribers(Class<? extends Event> type) {
+        Listeners all = listeners.get(type);
+        return all == null ? 0 : all.list.size();
+    }
+
     /** Everything subscribed to one class: by priority, then in the order it came. */
     private static final class Listeners {
         final List<Listener<?>> list = new ArrayList<>();
