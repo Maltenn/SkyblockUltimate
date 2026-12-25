@@ -389,6 +389,19 @@ class CombatTest {
         assertEquals(List.of(), harness.services().worldShapes().shapes());
     }
 
+    /** The Tier V Wolf boss: SkyHanni MobFilter.kt and WolfSlayerFeatures.kt. */
+    @Test
+    void packmasterSoulKeepsItsTimerBehindTheStacks() {
+        for (String line : List.of("Vulnerable (2s) 1 03:18", "Vulnerable (5s) Protected (80%) 03:18", "03:18")) {
+            harness.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
+                    new Facts.SeenEntity(20, Facts.SeenEntity.MOB, null, 10, 64, 10, 0.6, 0.85),
+                    tag(21, "[Lv487]  \uE083 Packmaster Soul 28.4M/40M❤", 65.6), tag(22, line, 65.3),
+                    tag(23, "Me's SLAYER BOSS", 65.0))));
+            assertEquals(Optional.of(28_400_000L), values.get(BossHighlight.HEALTH), line);
+            assertEquals(Optional.of("03:18"), values.get(BossHighlight.TIMER), line);
+        }
+    }
+
     @Test
     void highlightsNamedMobsOnlyWhenAsked() {
         Settings settings = harness.kernel().services().get(Settings.class);

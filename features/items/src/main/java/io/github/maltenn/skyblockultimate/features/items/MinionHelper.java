@@ -226,7 +226,7 @@ public final class MinionHelper implements Feature {
         }
         int count = data.uniqueCrafts();
         unique.set((long) count);
-        CraftedMinions.nextSlot(count).ifPresentOrElse(s -> toSlot.set((long) s.remaining()), toSlot::clear);
+        data.nextSlot().ifPresentOrElse(s -> toSlot.set((long) s.remaining()), toSlot::clear);
     }
 
     private void read(Menu current) {
@@ -324,7 +324,7 @@ public final class MinionHelper implements Feature {
         }
         var data = book.crafted();
         var next = MinionCards.open(data);
-        var slot = CraftedMinions.nextSlot(data.uniqueCrafts()).map(s -> upgrades().path(next, s.remaining()));
+        var slot = data.nextSlot().map(s -> upgrades().path(next, s.remaining()));
         if (data.complete() && slot.filter(MinionUpgrades.Path::complete).isPresent()) slotCost.set(slot.get().coins());
         else slotCost.clear();
         if (settings.get(CHEAPEST)) {

@@ -15,8 +15,8 @@ final class EnchantTable {
         }
     }
 
-    // Top levels: SkyHanni-REPO constants/Enchants.json (MIT, Copyright (c) 2022 hannibal2), compared with the books in
-    // NotEnoughUpdates-REPO. Counters of the stacking ones: docs/game/items-gear.md, unverified.
+    // Top levels: SkyHanni-REPO constants/Enchants.json (MIT, notice in data/items/enchant_levels.LICENSE.txt), compared
+    // with the books in NotEnoughUpdates-REPO. Counters of the stacking ones: docs/game/items-gear.md, unverified.
     private static final Map<String, Integer> CAPS = new HashMap<>();
     private static final List<Integer> COMBAT = List.of(50000, 100000, 250000, 500000, 1000000,
             1500000, 2000000, 2500000, 3000000);

@@ -105,13 +105,13 @@ public final class SlayerTracker implements Feature {
 
     static final String NUMBER = "(?:\\d{1,12}|\\d{1,3}(?:,\\d{3}){1,3})(?:\\.\\d{1,6})?[kKmM]?";
     /**
-     * The line under the boss. Live, the XP form reads {@code (1,777/10k) Combat} without "XP"
-     * (our 2026-12-14 recording, issue #507); SkyHanni's grind check accepts any "Combat" line.
-     * Source: SkyHanni SlayerBossSpawnSoon.kt, SlayerApi.kt; OBSERVED
+     * The line under the boss. Hypixel cuts a long line, so the last word can end anywhere: our recordings hold
+     * {@code (1,777/10k) Combat} (issue #507) and {@code (660/6.6k) Combat X}.
+     * Source: live recordings 2026-12-14 and 2026-12-17, SkyHanni SlayerBossSpawnSoon.kt; VERIFIED
      */
     static final TextPattern SLAYER_PROGRESS = TextPattern.of("sidebar.combat.slayer_progress",
-            "(?=\\(.*\\)|[^()]+$)\\(?(?<current>" + NUMBER + ")\\s*/\\s*(?<total>" + NUMBER + ")\\)?\\s+(?<unit>Combat(?: XP)?|Kills)",
-            "(1,777/10k) Combat", "(1,200/2,400) Combat XP", "(4.2k/4.8k) Combat XP", "38/40 Kills",
+            "(?=\\(.*\\)|[^()]+$)\\(?(?<current>" + NUMBER + ")\\s*/\\s*(?<total>" + NUMBER + ")\\)?\\s+(?<unit>Comb(?:a(?:t(?: XP?)?)?)?|Kills?)",
+            "(1,777/10k) Combat", "(660/6.6k) Combat X", "(1,200/2,400) Combat XP", "(4.2k/4.8k) Combat XP", "38/40 Kills",
             "722/1,048 Kills", "(0/4.8k) Combat XP", "(1,000/10k) Combat XP", "(1,000/10k) Combat");
     static final String SLAY = "Slay the boss!";
 
@@ -316,9 +316,12 @@ public final class SlayerTracker implements Feature {
                 long current = amount(match.group("current"));
                 long total = amount(match.group("total"));
                 if (total > 0 && current <= total) {
-                    parsed = Optional.of(new Progress(current, total, match.group("unit").equals("Kills")));
+                    parsed = Optional.of(new Progress(current, total, match.group("unit").startsWith("Kill")));
                 }
-                progress = progress.replace("(", "").replace(")", "");
+                String unit = match.group("unit");
+                // A word the game cut off is shown whole.
+                progress = progress.substring(0, match.start("unit")).replace("(", "").replace(")", "")
+                        + (unit.startsWith("Kill") ? "Kills" : unit.endsWith("XP") ? unit : "Combat");
             }
             return Optional.of(new Quest(SlayerLevels.canonical(boss.group("boss")) + " " + boss.group("tier"), progress, parsed));
         }

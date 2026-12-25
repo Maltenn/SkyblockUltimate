@@ -82,6 +82,22 @@ class SidebarParserTest {
                 List.of("www.hypixel.net")), read.sidebar().sections());
     }
 
+    /** Every arrow, an unknown weather sign, a dungeon room after the server and a gain the game cut off. */
+    @Test
+    void linesWithAnyTailAreStillRead() {
+        for (String arrow : List.of("⬆", "⬇", "⬅", "➡", "⬈", "⬉", "⬊", "⬋")) {
+            assertEquals(Optional.of("Talk to the Banker"), parse("Objective " + arrow, "Talk to the Banker").objective());
+        }
+        ParsedSidebar read = parse("11/15/24 m4F 830,-420", " 8:50am ❄", " Village", "Purse: 1,234,567 (+12,3",
+                "Bits: 500 (+2");
+        assertEquals(Optional.of("m4F"), read.server());
+        assertEquals(Optional.of("8:50am"), read.time());
+        assertEquals(Optional.of("Village"), read.area());
+        assertEquals(Optional.of(1_234_567L), read.purse());
+        assertEquals(Optional.of(500L), read.bits());
+        assertTrue(read.sidebar().unparsed().isEmpty());
+    }
+
     @Test
     void readsIslandCurrenciesAndReportsUnknownLines() {
         ParsedSidebar read = parse(

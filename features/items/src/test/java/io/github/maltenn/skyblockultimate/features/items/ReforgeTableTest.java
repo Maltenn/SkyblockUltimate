@@ -40,4 +40,12 @@ class ReforgeTableTest {
         assertFalse(ReforgeTable.valid(gauntlet).contains(warped));
         assertTrue(ReforgeTable.valid(ReforgeAdviceTest.item("ASPECT_OF_THE_END", "", "RARE SWORD")).contains(warped));
     }
+
+    @Test void slayerWeaponsAreWeapons() {
+        var foil = ReforgeAdviceTest.item("SCORPION_FOIL", "", "EPIC SLAYER SWORD");
+        assertEquals("SLAYER SWORD", foil.type());
+        assertEquals(Set.of("sword"), ReforgeTable.classes(foil));
+        assertFalse(ReforgeTable.valid(foil).isEmpty());
+        assertTrue(UpgradeAudit.missing(foil).contains("Reforge"));
+    }
 }

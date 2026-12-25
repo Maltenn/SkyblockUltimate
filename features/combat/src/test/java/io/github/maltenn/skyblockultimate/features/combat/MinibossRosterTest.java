@@ -37,8 +37,10 @@ class MinibossRosterTest {
                 "Atoned Champion", "Atoned Revenant");
         check(all, SlayerKind.TARANTULA, "Tarantula Vermin", "Tarantula Beast", "Mutant Tarantula",
                 "Primordial Jockey", "Primordial Viscount");
-        check(all, SlayerKind.SVEN, "Pack Enforcer", "Sven Follower", "Sven Alpha",
-                "Follower Soul", "Primal Soul");
+        var sven = Set.of("Pack Enforcer", "Sven Follower", "Sven Alpha", "Follower Soul", "Primal Soul");
+        assertEquals(Set.of("Pack Enforcer"), MinibossRoster.names(SlayerKind.SVEN, 3));
+        for (int tier = 4; tier <= 5; tier++) assertEquals(sven, MinibossRoster.names(SlayerKind.SVEN, tier));
+        all.addAll(sven);
         check(all, SlayerKind.VOIDGLOOM, "Voidling Devotee", "Voidling Radical", "Voidcrazed Maniac");
         check(all, SlayerKind.INFERNO, "Flare Demon", "Kindleheart Demon", "Burningsoul Demon");
         check(all, SlayerKind.RIFTSTALKER);

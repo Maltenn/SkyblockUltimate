@@ -5,16 +5,20 @@ import java.util.List;
 import java.util.Optional;
 
 final class FightPatterns {
-    /** Source: no reference; UNVERIFIED */
+    /**
+     * Packmaster Soul puts its state and Bloodfrenzy stacks in front of the time.
+     * Source: SkyHanni WolfSlayerFeatures.kt; OBSERVED
+     */
     static final TextPattern TIMER = TextPattern.of("name.combat.slayer_fight_timer",
-            "[0-9]{1,2}:[0-5][0-9]", "02:41", "0:09", "10:00");
+            "(?:(?:Vulnerable|Protected) \\([0-9]{1,3}[s%]\\) )*(?:[0-9]{1,3} )?(?<time>[0-9]{1,2}:[0-5][0-9])",
+            "02:41", "0:09", "10:00", "03:58", "Vulnerable (2s) 1 03:18", "Vulnerable (5s) Protected (80%) 03:49");
 
-    /** Source: SkyHanni SlayerApi.kt; OBSERVED */
+    /** Source: live recording 2026-12-17, SkyHanni SlayerApi.kt; VERIFIED */
     static final TextPattern SLAY = TextPattern.of("sidebar.combat.slayer_fight", SlayerTracker.SLAY, SlayerTracker.SLAY);
     /** Source: recording 2026-12-14; VERIFIED */
     static final TextPattern QUEST = TextPattern.anchored("sidebar.combat.slayer_quest", "Slayer Quest",
             "Slayer Quest", "Slayer Quest");
-    /** Source: SkyHanni SlayerType.kt, Skyblocker SlayerType.java; OBSERVED */
+    /** Source: live recordings 2026-12-14 and 2026-12-17, SkyHanni SlayerType.kt, Skyblocker SlayerType.java; VERIFIED */
     static final TextPattern BOSS_LINE = TextPattern.of("sidebar.combat.slayer_boss",
             "(?<boss>[A-Za-z' ]+?) (?<tier>[IVX]+)", "Revenant Horror V", "Voidgloom Seraph II",
             "Atoned Horror V", "Conjoined Brood V", "Packmaster Soul V", "Sven Packmaster V", "Bloodfiend IV", "Riftstalker Bloodfiend V",
@@ -42,8 +46,8 @@ final class FightPatterns {
 
     static Optional<String> timer(List<String> lines) {
         for (String line : lines) {
-            String tag = line.strip();
-            if (TIMER.compiled().matcher(tag).matches()) return Optional.of(tag);
+            var match = TIMER.compiled().matcher(line.strip());
+            if (match.matches()) return Optional.of(match.group("time"));
         }
         return Optional.empty();
     }

@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Easing;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
+import io.github.maltenn.skyblockultimate.platform.capture.GameTexts;
 import io.github.maltenn.skyblockultimate.platform.item.ItemBridge;
 import io.github.maltenn.skyblockultimate.platform.item.SlotWidgets;
 import java.util.ArrayList;
@@ -517,7 +518,7 @@ public final class ContainerStyle {
         }
         // The menu state is published from captured packets; trust it only for the screen it was
         // read from (same title and slot count), never for the next menu while the state catches up.
-        String title = net.minecraft.ChatFormatting.stripFormatting(screen.getTitle().getString());
+        String title = GameTexts.title(screen.getTitle());
         long slots = screen.getMenu().slots.stream().filter(slot -> !(slot.container instanceof Inventory)).count();
         return state.menu()
                 .filter(menu -> menu.title().equals(title) && menu.slots() == slots)

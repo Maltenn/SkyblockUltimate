@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-/** Names from SkyHanni SlayerType.kt and SkyHanni-REPO regexesModern.json. First tiers still need a recording. */
+/** Names from SkyHanni SlayerType.kt, tiers from Skyblocker SlayerType.java. First tiers still need a recording. */
 final class MinibossRoster {
     private static final List<String> TIERS = List.of("I", "II", "III", "IV", "V");
 
@@ -14,8 +14,8 @@ final class MinibossRoster {
                 Set.of("Revenant Champion", "Deformed Revenant"), Set.of("Atoned Champion", "Atoned Revenant")),
         TARANTULA("Tarantula Broodfather", Set.of("Tarantula Vermin"),
                 Set.of("Tarantula Beast", "Mutant Tarantula"), Set.of("Primordial Jockey", "Primordial Viscount")),
-        SVEN("Sven Packmaster", Set.of("Pack Enforcer"), Set.of("Sven Follower", "Sven Alpha"),
-                Set.of("Follower Soul", "Primal Soul")),
+        SVEN("Sven Packmaster", Set.of("Pack Enforcer"),
+                Set.of("Sven Follower", "Sven Alpha", "Follower Soul", "Primal Soul"), Set.of()),
         VOIDGLOOM("Voidgloom Seraph", Set.of("Voidling Devotee"),
                 Set.of("Voidling Radical", "Voidcrazed Maniac"), Set.of()),
         INFERNO("Inferno Demonlord", Set.of("Flare Demon"),

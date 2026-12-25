@@ -50,8 +50,8 @@ final class DianaGearPatterns {
     static final java.util.regex.Pattern IDS = java.util.regex.Pattern.compile("[,\\s]+");
     /** Source: live 2026-12 recordings, SkyHanni StorageApi.kt and ChestValue.kt; VERIFIED */
     static final TextPattern STORAGE = TextPattern.of("menu.diana.storage",
-            "(?:Ender Chest(?: \\(\\d+/\\d+\\))?|.+ Backpack \\(Slot #\\d+\\)|Personal Vault)",
-            "Ender Chest", "Ender Chest (1/9)", "Jumbo Backpack (Slot #2)", "Personal Vault");
+            "(?:Ender Chest(?: \\(\\d+/\\d+\\))?|.+ Backpack(?: ✦)? \\(Slot #\\d+\\)|Personal Vault)",
+            "Ender Chest", "Ender Chest (1/9)", "Jumbo Backpack (Slot #2)", "Small Backpack ✦ (Slot #9)", "Personal Vault");
     /** Source: live 2026-12 recordings; VERIFIED */
     static final TextPattern AUTOPET = TextPattern.anchored("menu.diana.autopet", "Autopet",
             "(?:\\(\\d+/\\d+\\) )?Autopet.*", "Autopet");

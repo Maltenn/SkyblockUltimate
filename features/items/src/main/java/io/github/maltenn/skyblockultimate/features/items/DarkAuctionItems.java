@@ -16,7 +16,7 @@ final class DarkAuctionItems {
                 for (int i = 1; i <= 12; i++) {
                     if (Format.roman(i).equals(level)) level = Integer.toString(i);
                 }
-                if (!level.isEmpty() && level.chars().allMatch(Character::isDigit)) {
+                if (!level.isEmpty() && level.length() < 4 && level.chars().allMatch(Character::isDigit)) {
                     return ProductNames.book(item.substring(0, space), Integer.parseInt(level));
                 }
             }

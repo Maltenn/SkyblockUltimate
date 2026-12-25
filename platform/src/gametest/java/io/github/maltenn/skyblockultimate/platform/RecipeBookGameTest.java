@@ -1,7 +1,10 @@
 package io.github.maltenn.skyblockultimate.platform;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import io.github.maltenn.skyblockultimate.api.item.RecipeKind;
+import io.github.maltenn.skyblockultimate.api.item.RecipeStack;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
+import io.github.maltenn.skyblockultimate.platform.compat.RecipeStacks;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TooltipStyle;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -18,7 +21,25 @@ import net.minecraft.world.item.Items;
 
 record RecipeBookGameTest(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod,
                           BiConsumer<String, Boolean> check) {
+    /** The recipe viewers show no price keys: every item of the bundled recipes has a name in words. */
+    static void names(ClientGameTestContext context, SkyblockUltimateClient mod, BiConsumer<String, Boolean> check) {
+        context.runOnClient(c -> {
+            check.accept("viewer names a book by its enchantment", "Looting V Book".equals(name("ENCHANTMENT_LOOTING_NEW_5")));
+            check.accept("viewer names a shard by its creature", "Bogged Shard".equals(name("SHARD_SEA_ARCHER")));
+            check.accept("viewer names a potion as the game does", "Speed V Potion".equals(name("POTION_SPEED;5")));
+            var raw = java.util.Arrays.stream(RecipeKind.values()).flatMap(kind -> mod.services().recipes().byKind(kind).stream())
+                    .flatMap(r -> java.util.stream.Stream.concat(r.inputs().stream(), r.outputs().stream()))
+                    .map(part -> name(part.key())).filter(name -> name.matches(".*[_;].*")).distinct().toList();
+            check.accept("no viewer item shows a raw id " + raw, raw.isEmpty());
+        });
+    }
+
+    private static String name(String key) {
+        return RecipeStacks.stack(new RecipeStack(key, 1, 0)).getHoverName().getString();
+    }
+
     void run() {
+        names(context, mod, check);
         var previous = context.computeOnClient(c -> mod.session().location().orElseThrow());
         var mapping = context.computeOnClient(c -> KeyMapping.get("key.skyblockultimate.item_recipe"));
         var original = context.computeOnClient(c -> KeyMappingHelper.getBoundKeyOf(mapping));

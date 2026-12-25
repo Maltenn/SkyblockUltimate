@@ -50,7 +50,7 @@ final class SlayerRng {
             "Revenant Horror", "zombie", "Tarantula Broodfather", "spider", "Sven Packmaster", "wolf",
             "Voidgloom Seraph", "enderman", "Inferno Demonlord", "blaze", "Riftstalker Bloodfiend", "vampire");
     private static final String NUMBER = SlayerTracker.NUMBER;
-    /** Source: SkyHanni SlayerRngMeterDisplay.kt; OBSERVED */
+    /** Source: SkyHanni SlayerRngMeterDisplay.kt, live recording 2026-12-17; VERIFIED */
     static final TextPattern UPDATE = TextPattern.anchored("chat.combat.slayer_rng", "RNG Meter",
             "\\s*RNG Meter - (?<xp>" + NUMBER + ") Stored XP\\s*", "   RNG Meter - 12,500 Stored XP",
             "   RNG Meter - 728,269 Stored XP");

@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform.capture;
 
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.text.CleanText;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -94,6 +95,11 @@ public final class GameTexts {
         }
         String text = component.getString();
         return text.indexOf('§') < 0 ? text : LEGACY_CODE.matcher(text).replaceAll("");
+    }
+
+    /** A menu title as the menu state holds it, for anything that compares the open screen with it. */
+    public static String title(Component component) {
+        return component == null ? "" : CleanText.clean(component.getString()).strip();
     }
 
     /** Stop at the first visible character even if only later text has a colour. */

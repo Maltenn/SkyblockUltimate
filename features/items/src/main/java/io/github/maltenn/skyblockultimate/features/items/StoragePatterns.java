@@ -13,10 +13,11 @@ final class StoragePatterns {
     static final TextPattern ENDER = TextPattern.anchored("menu.storage.ender_page", "Ender Chest",
             "Ender Chest(?: \\((?<page>[1-9][0-9]?)/(?<pages>[1-9][0-9]?)\\))?",
             "Ender Chest (2/9)", "Ender Chest (1/9)", "Ender Chest (4/5)", "Ender Chest");
-    /** Source: SkyHanni StorageApi.kt; OBSERVED */
+    /** Source: SkyHanni StorageApi.kt, ChestValue.kt (the star); OBSERVED */
     static final TextPattern BACKPACK = TextPattern.anchored("menu.storage.backpack_page", "Backpack",
-            "\\S.* Backpack \\(Slot #(?<slot>[1-9][0-9]?)\\)",
-            "Jumbo Backpack (Slot #2)", "Jumbo Backpack (Slot #6)", "Jumbo Backpack (Slot #4)", "Small Backpack (Slot #12)");
+            "\\S.* Backpack(?: ✦)? \\(Slot #(?<slot>[1-9][0-9]?)\\)",
+            "Jumbo Backpack (Slot #2)", "Jumbo Backpack (Slot #6)", "Jumbo Backpack (Slot #4)", "Small Backpack (Slot #12)",
+            "Small Backpack ✦ (Slot #9)");
     /** Source: SkyHanni StorageApi.kt; OBSERVED */
     static final TextPattern RIFT = TextPattern.anchored("menu.storage.rift_page", "Rift Storage",
             "Rift Storage(?: \\((?<page>[1-9][0-9]?)/(?<pages>[1-9][0-9]?)\\))?", "Rift Storage (1/2)", "Rift Storage");
