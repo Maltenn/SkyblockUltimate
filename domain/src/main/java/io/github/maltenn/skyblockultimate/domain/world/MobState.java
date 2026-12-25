@@ -54,6 +54,7 @@ public final class MobState implements Mobs {
     private boolean countAvailable = true;
     private static final List<String> DIRECTIONS = List.of("north", "east", "south", "west");
     private final Map<Vec3, String> facings = new HashMap<>();
+    private final Map<Integer, Double> holderYaws = new HashMap<>();
     private boolean facingAvailable = true;
     private final Map<Vec3, Boolean> powered = new HashMap<>();
     private boolean areaAvailable = true;
@@ -219,6 +220,12 @@ public final class MobState implements Mobs {
 
     public Set<String> watchedBlocks() {
         return watches.isEmpty() ? Set.of() : Set.copyOf(watches.keySet());
+    }
+
+    @Override
+    public OptionalDouble holderYaw(int entityId) {
+        var yaw = holderYaws.get(entityId);
+        return yaw == null ? OptionalDouble.empty() : OptionalDouble.of(yaw);
     }
 
     @Override
@@ -555,6 +562,7 @@ public final class MobState implements Mobs {
         above.clear();
         counts.clear();
         facings.clear();
+        holderYaws.clear();
         powered.clear();
         lit.clear();
         armor.clear();
@@ -626,6 +634,7 @@ public final class MobState implements Mobs {
         above.clear();
         counts.clear();
         facings.clear();
+        holderYaws.clear();
         powered.clear();
         lit.clear();
         armor.clear();
@@ -729,6 +738,7 @@ public final class MobState implements Mobs {
                         facings.put(position, DIRECTIONS.get(index));
                     }
                 }
+                if (holder == BlockSeen.Holder.CARRIED && e.health() != null) holderYaws.put(e.id(), e.health());
                 // BLOCK rows reuse age for the block count. Older recordings leave it null.
                 if (holder == BlockSeen.Holder.PLACED && e.age() != null) {
                     counts.put(position, e.age().intValue());

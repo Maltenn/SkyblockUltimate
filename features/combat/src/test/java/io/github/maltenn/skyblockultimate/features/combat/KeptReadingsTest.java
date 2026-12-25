@@ -148,7 +148,7 @@ class KeptReadingsTest {
 
     @Test
     void theSupplySnapshotFollowsCratesAndSpots() {
-        var run = new SupplyRun(new SupplyRun.Arena());
+        var run = new SupplyRun(new SupplyRun.Arena(List.of()));
         var now = Instant.EPOCH;
         run.elle("The supplies fell into the lava!");
         run.scan(List.of(), List.of(supply(false, 20)), PLAYER, now);
@@ -170,8 +170,6 @@ class KeptReadingsTest {
         assertEquals(2, run.snapshot().delivered());
         run.scan(List.of(), List.of(), PLAYER.add(90, 0, 0), now);
         assertTrue(run.snapshot().piles().isEmpty());
-        run.scan(List.of(), List.of(new NameTag(3, "SNEAK + PUNCH", PLAYER)), PLAYER, now);
-        assertEquals(PLAYER, run.snapshot().ballista().orElseThrow());
     }
 
     @Test

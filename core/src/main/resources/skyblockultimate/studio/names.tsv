@@ -260,6 +260,8 @@ combat.kuudra_keys_missing_cost	Price of what is missing
 combat.kuudra_keys_rep_short	Reputation missing for the key
 combat.kuudra_keys_reputation	Your reputation
 combat.kuudra_keys_tier	Tier of the key
+combat.kuudra_lair_health	Kuudra health in the lair
+combat.kuudra_lair_percent	Kuudra health in the lair in %
 combat.kuudra_missing	Missing crates
 combat.kuudra_objective	What to do now
 combat.kuudra_overview.then	What comes next

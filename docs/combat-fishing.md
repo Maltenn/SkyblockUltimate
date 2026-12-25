@@ -75,13 +75,13 @@ the same fields plus `level` (`danger` for missing poison, `warning` for either 
 
 In Kuudra's Hollow, follow the cyan beam to the nearest supply. Orange beams mark the
 others. Once you pick one up, the beams switch to the nearest open drop-off. Green labels
-show other open spots. Filled spots disappear. On your first run, get within 48 blocks of
-each spot so the mod can learn its tag. Later runs remember the spots until you quit the
-game and treat them as open until a tag or the final delivery says otherwise.
+show other open spots. Filled spots disappear. The six drop-off spots are known from the first
+run (from Odin, BSD-3-Clause, not checked live by us). Each counts as open until its tag says
+**SUPPLIES RECEIVED** or the last delivery comes in. A tag anywhere else adds a spot of its own.
 
 The **Supplies** card shows the party count, phase, distance to the target and whether
 you're carrying. During build the markers disappear. The **Fuel** card counts visible
-cells. Carrying fuel points you to the first ballista build spot seen this session.
+cells. Carrying fuel points you to the middle of the ballista.
 A dash means there's no known target. All guidance is display only.
 
 - Under `combat.kuudra_supplies.`, set `show` to `nearest` for just the closest pile
@@ -92,7 +92,10 @@ A dash means there's no known target. All guidance is display only.
   `FFFFAA00`, `FF55FFFF` and `FF55FF55`.
 - Pickup is an estimate if chat is silent. A pile disappearing within four blocks of
   you counts, even if a teammate took it. Your delivery, a phase change or 60 seconds
-  clears the estimate. Markers sit at the Giant's feet and may be offset from the chest.
+  clears the estimate.
+- A Giant under the lava holds the crate about four blocks beside its feet. The mark follows the way
+  the Giant faces and lies between the places Skyblocker and Odin compute, which are 1.3 blocks apart.
+  Without that reading (older recordings) it stands above the Giant's feet.
 
 Rules can read `combat.kuudra_phase` (`arrival`, `supplies`, `build`, `fuel`, `boss`, `done`),
 `combat.kuudra_supplies_done`, `combat.kuudra_supplies_total`, `combat.kuudra_piles`,
@@ -141,6 +144,8 @@ This tolerates small size changes. The feature sends nothing and clicks nothing.
 The Kuudra card below Supplies shows percentage, a meter, current and maximum health,
 recent DPS and estimated seconds left when known. The maximum is the larger of the
 client attribute and the highest reading this run. A `~` marks an estimate from the peak.
+In the Infernal lair the last 25k of the shown 100k stand for Kuudra's own 240M (as Odin reads it), so
+there the card, the label and the overview count from 240M, and team damage follows. Not checked live.
 Joining late can overstate the percentage. A body without health data gets only an outline.
 When the body disappears, shapes vanish immediately and the card says “Out of sight”.
 The last readings expire after ten seconds. A failed reader shows “Body reading unavailable”.
@@ -164,7 +169,9 @@ Widgets and rules can read these values. All clear on exit.
   and `combat.kuudra_boss_time_to_kill` are whole numbers (time in seconds).
 - `combat.kuudra_boss_max_exact` indicates whether the client maximum covers the run peak.
   `combat.kuudra_boss_percent` and `combat.kuudra_boss_distance` (metres to the box centre)
-  have one decimal place. `combat.kuudra_boss_seen` reports the current scan and
+  have one decimal place. `combat.kuudra_lair_health` and `combat.kuudra_lair_percent` hold
+  Kuudra's own health in the Infernal lair and are absent elsewhere; there `combat.kuudra_boss_dps`
+  uses the same measure. `combat.kuudra_boss_seen` reports the current scan and
   `combat.kuudra_tier` is 1–5 when known.
 - `combat.kuudra_boss_spotted` fires once per run with `distance` and `tier`.
   `combat.kuudra_boss_step` fires once each at 75, 50, 25 and 10 percent, including
@@ -178,7 +185,7 @@ and whether the Infernal lair resets or rescales it. Check visibility while subm
 from the ballista platform, the sidebar tier text and the outline and label placement.
 The width threshold, colours and milestone choices are provisional.
 
-Outside this feature are true HP multipliers by tier and lair scaling, chat or stomach
+Outside this feature are true HP multipliers below Infernal, chat or stomach
 detection of stun and submerge, tentacle and danger warnings (`kuudra-danger`), safe spots
 and pearl markers (`kuudra-safe`), records and profit (`kuudra-records`, `kuudra-profit`)
 and boss bar reading.
@@ -390,7 +397,8 @@ absolute angles for the nearest pile. A local throw attempt replaces the rows wi
 and predicted miss for that throw. Switching items hides the guide while the prediction remains
 until one second after landing. Nothing turns the camera, throws or sends anything.
 
-Walk near piles once so their visible tags can be learned within the 48-block scan. The guide
+The six drop-off places are known from the first run, and nothing is aimed at between Elle's start
+line and the fall of the supplies. Tags within the 48-block scan mark places as filled and add new ones. The guide
 remembers up to 12 places per profile and separates known tiers. It prefers open piles and
 falls back to all when every pile looks filled. Each run reopens them. Three runs within
 40 blocks without confirmation retire a stale spot. Safe markers work without holding a pearl

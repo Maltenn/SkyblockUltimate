@@ -212,6 +212,7 @@ public final class Facts {
         /** Palette and indices for one complete read, encoded by AreaFact. */
         public static final String BLOCK_AREA = "block_area";
         public static final String WORN_BLOCK = "worn_block";
+        /** Health carries the way a giant's body faces in degrees; other holders and older recordings leave it null. */
         public static final String CARRIED_BLOCK = "carried_block";
         public static final String HEAD = "head";
         /** Unnamed stand holding a player head in its main hand. As for HEAD, name is a catalogue
