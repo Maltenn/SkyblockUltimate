@@ -126,6 +126,18 @@ class ActiveEffectsTest {
         assertNotEquals(Element.EMPTY, ActiveEffects.content(values));
     }
 
+    /** Live 2026-12-17: the card said "God Potion Off" under a footer that says four days are left. */
+    @Test
+    void aGodPotionInTheFooterIsNotOff() {
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.of("\nActive Effects\nYou have a God Potion active! 4 days\n"
+                + "You have 1 non-god effects.\nUse \"/effects\" to see them!\nCelestial Mason Jar I 7h\n\nCookie Buff\n"
+                + "9 days, 4 hours"), List.of(GameText.of("Info"))));
+        advance(1);
+        assertEquals(345600L, values.get(ActiveEffects.GOD_SECONDS).orElseThrow());
+        assertEquals("ok", values.get(ActiveEffects.STATE).orElseThrow());
+        assertEquals(Element.EMPTY, ActiveEffects.content(values), "days left and nothing ends soon: quiet");
+    }
+
     @Test
     void changeOfSidebarServerWithdrawsOldTimers() {
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("12/14/26 m1A"))));

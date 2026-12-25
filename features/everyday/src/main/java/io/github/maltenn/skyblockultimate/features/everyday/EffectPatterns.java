@@ -68,6 +68,19 @@ final class EffectPatterns {
     private static final TextPattern HEADER = TextPattern.of("effects.footer_header", "Active Effects:?(?: \\(\\d+\\))?", "Active Effects:",
             "Active Effects",
             "Active Effects: (2)");
+    /**
+     * The God Potion's own footer line, with whole words for the time. It was not read: every player with a God
+     * Potion was told it is off, and the effects listed below it were skipped.
+     * Source: live recordings 2026-12-14 and -17 ("4 days"); SkyHanni TabListReader.kt ("12 Hours"); VERIFIED
+     */
+    private static final TextPattern GOD_FOOTER = TextPattern.anchored("effects.footer_god", "God Potion active",
+            "(?i)You have a God Potion active! (?<time>\\d{1,4} (?:day|hour|minute|second)s?(?:,? \\d{1,4} (?:day|hour|minute|second)s?){0,3})",
+            "You have a God Potion active! 4 days", "You have a God Potion active! 12 Hours",
+            "You have a God Potion active! 1 Day, 3 Hours");
+    /** Source: live recordings 2026-12-14 and -17; VERIFIED */
+    private static final TextPattern FOOTER_HINT = TextPattern.anchored("effects.footer_hint", "/effects",
+            "Use \"/effects\" to see (?:them|the effects)!",
+            "Use \"/effects\" to see them!", "Use \"/effects\" to see the effects!");
     // Also tolerate a different article or stripped + and Wisdom symbols.
     /** Source: Feesh ConsumablesPublishers.kt; OBSERVED */
     static final TextPattern MOBY_DUCK_CONSUMED = TextPattern.anchored("effects.moby_duck_consumed", "Moby-Duck: Collector's Edition",
@@ -87,7 +100,7 @@ final class EffectPatterns {
             "SALT: Your Lushlilac has expired!");
     static final List<TextPattern> ALL = List.of(GOD, GAINED, GUMMY, CLEARED, MIXIN, EXPIRED,
             MOBY_DUCK_CONSUMED, MOBY_DUCK_EXPIRING, MOBY_DUCK_EXPIRED, SALT_EXPIRED,
-            REMAINING, PARTIAL, TAB, COUNT, HEADER);
+            REMAINING, PARTIAL, TAB, COUNT, HEADER, GOD_FOOTER, FOOTER_HINT);
     /** Source: SkyHanni EffectApi.kt; OBSERVED */
     private static final TextPattern UNIT = TextPattern.of("effects.unit", "(\\d+)([dhms])", "12h");
     /** Source: SkyHanni EffectApi.kt (tab.repellent, Pests widget); OBSERVED */
@@ -125,6 +138,21 @@ final class EffectPatterns {
                 case "d" -> 86400;
                 case "h" -> 3600;
                 case "m" -> 60;
+                default -> 1;
+            };
+        }
+        return result;
+    }
+
+    /** "4 days" or "1 Day, 3 Hours": the footer rounds down, so this is the least that is left. */
+    private static long words(String time) {
+        long result = 0;
+        String[] parts = time.toLowerCase(java.util.Locale.ROOT).replace(",", "").split(" ");
+        for (int i = 0; i + 1 < parts.length; i += 2) {
+            result += Long.parseLong(parts[i]) * switch (parts[i + 1].charAt(0)) {
+                case 'd' -> 86400;
+                case 'h' -> 3600;
+                case 'm' -> 60;
                 default -> 1;
             };
         }
@@ -178,7 +206,10 @@ final class EffectPatterns {
         for (String raw : lines) {
             String line = EverydayText.clean(raw);
             var total = COUNT.compiled().matcher(line);
+            var potion = GOD_FOOTER.compiled().matcher(line);
             if (total.matches()) count = Integer.parseInt(total.group("count"));
+            else if (potion.matches()) times.put(EffectBook.GOD, words(potion.group("time")));
+            else if (FOOTER_HINT.compiled().matcher(line).matches()) continue;
             else if (HEADER.compiled().matcher(line).matches()) active = true;
             else if (active) {
                 var repellent = REPELLENT.compiled().matcher(line);
