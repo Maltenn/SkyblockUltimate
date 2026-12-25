@@ -380,7 +380,7 @@ final class BarsGameTest {
             Instant now = Instant.now();
             for (int hour = 40 * 24; hour >= 0; hour--) {
                 double wave = Math.sin(hour / 9.0) * 90_000 + Math.sin(hour / 70.0) * 200_000;
-                Object book = make.newInstance(new double[0], 0, (long) (52_000 + 9_000 * Math.cos(hour / 50.0)),
+                Object book = make.newInstance(new double[0], new long[0], 0, (long) (52_000 + 9_000 * Math.cos(hour / 50.0)),
                         (long) (41_000 + 14_000 * Math.sin(hour / 60.0)));
                 sample.invoke(history, Map.of("WITHER_BLOOD", new double[] {2_400_000 + wave, 2_200_000 + wave}),
                         Map.of("WITHER_BLOOD", book), now.minus(hour, ChronoUnit.HOURS));
