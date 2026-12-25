@@ -264,7 +264,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `item.lore.shortbow` | observed | Skysoft ShortbowCooldownHider.kt · `Shortbow: Instantly shoots!` |
 | `item.name_stars` | observed | Skyblocker ItemUtilsTest.java · `Withered Dark Claymore ✪✪✪✪✪➎` |
 | `mob.keeper` | observed | Skyblocker MetalDetector.java · `Keeper of Lapis` |
-| `sidebar.guest_title` | unverified | SkyHanni HypixelLocationApi.kt checks the GUEST suffix. The full example `SKYBLOCK GUEST` needs a recording. |
+| `sidebar.guest_title` | unverified | SkyHanni HypixelData.kt and Skysoft Waypoints.kt look for GUEST anywhere in the title. The full example `SKYBLOCK GUEST` needs a recording. |
 | `sidebar.plain_title` | observed | SBO World.kt · `SKYBLOCK` |
 | `tab.pet.header` | verified | testkit recordings/live; SkyHanni TabWidget.kt · `Pet` |
 | `sidebar.server` | verified | testkit recordings/live · `12/14/26 m1A` |
@@ -4152,10 +4152,15 @@ The domain catalogue has no feature registration hook for remote corrections.
 ## Private island chest observations
 
 `skyblock.guest` is absent until a nonblank sidebar title arrives for this world.
-SkyHanni checks for the suffix GUEST in HypixelLocationApi.kt. A Guests tab widget says
+SkyHanni HypixelData.kt looks for GUEST anywhere in it, since a mode symbol can follow. A Guests tab widget says
 nothing about the viewer. Only `dynamic` (`private_island` via `Islands.id`) and a false
 guest flag permit reads, checks or marks. Co-op members are expected to qualify. Verify
 this and the full guest title with the optional island chest playtest.
+
+A visit has the same live mode as the player's own island or Garden. A feature that reads, saves or announces
+the state of that place rests on a visit: `@RegisterFeature(islands = ..., ownOnly = true)`, or `Islands.own(values, id)`
+where it also runs elsewhere. The tab list can arrive two ticks before the title, so on these two islands the session
+holds it until the title is there, two seconds at most. `OwnGardenScopeTest` asks every new Garden feature to decide.
 
 `BlockUsed.otherHalf` follows chest type and facing. The next menu within three seconds
 must have type `storage_chest` and 27 or 54 slots matching that state. Ordinary chests
