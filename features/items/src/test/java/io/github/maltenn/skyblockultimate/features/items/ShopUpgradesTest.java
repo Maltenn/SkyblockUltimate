@@ -142,4 +142,24 @@ class ShopUpgradesTest {
         assertEquals(List.of(), game.alerts());
         assertEquals(1, fired.size(), "rules still hear it");
     }
+
+    @Test
+    void accountUpgradeClaimedOnAnotherProfileIsNotToldForever() {
+        open(upgrade(36, "Coins Allowance I", "Account", "1d", RUNNING));
+        close();
+        game.warp("mini1", "hub", "Banana", "00000000-0000-0000-0000-000000000002");
+        advance(86_400);
+        open(upgrade(36, "Coins Allowance I", "Account", "1d", CLAIM));
+        chat("You claimed the Coins Allowance I upgrade!");
+        close();
+        warp();
+        advance(13 * 3_600);
+        assertEquals(List.of(), game.alerts());
+        // An unclaimed one of that name (Alpha, another Minecraft account) is told again.
+        open(upgrade(36, "Coins Allowance I", "Account", "1d", RUNNING));
+        close();
+        warp();
+        advance(86_400);
+        assertEquals(1, game.alerts().size());
+    }
 }
