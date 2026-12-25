@@ -113,17 +113,17 @@ public final class AreaBosses implements Feature {
             "Alex placed an Arachne's Calling! Something is awakening!",
             "☄ littlegremlins placed an Arachne's Calling! Something is awakening! (1/4)",
             "☄ littlegremlins placed an Arachne's Calling! (3/4)");
-    /** Source: SkyHanni ArachneChatMessageHider.kt; OBSERVED */
+    /** Source: recording 2026-12-17 (not committed), SkyHanni ArachneChatMessageHider.kt; VERIFIED */
     static final TextPattern CRYSTAL = TextPattern.anchored("chat.combat.arachne_crystal", "placed",
             "(?i)" + SUMMONER + " Crystal! Something is awakening!\\s*", "☄ SultanHakeem placed an Arachne Crystal! Something is awakening!",
             "☄ littlegremlins placed an arachne crystal! something is awakening!",
             "Alex placed an Arachne Crystal! Something is awakening!");
-    /** Source: SkyHanni ArachneChatMessageHider.kt; OBSERVED */
+    /** Source: recording 2026-12-17 (not committed), SkyHanni ArachneChatMessageHider.kt; VERIFIED */
     static final TextPattern BOSS = TextPattern.anchored("chat.combat.arachne_spawned", "[BOSS] Arachne:",
-            "\\s*\\[BOSS] Arachne:.*", "[BOSS] Arachne: Welcome!",
+            "\\s*\\[BOSS] Arachne:.*", "[BOSS] Arachne: Can you compete with this!",
             "[BOSS] Arachne: The Era of Spiders begins now.", "[BOSS] Arachne: Ahhhh...A Calling...",
             "[BOSS] Arachne: A befitting welcome!", "[BOSS] Arachne: With your sacrifice.");
-    /** Source: SkyHanni ArachneChatMessageHider.kt; OBSERVED */
+    /** Source: recording 2026-12-17 (not committed), SkyHanni ArachneChatMessageHider.kt; VERIFIED */
     static final TextPattern DEAD = TextPattern.anchored("chat.combat.arachne_down", "ARACHNE DOWN!",
             "\\s*ARACHNE DOWN!\\s*", "ARACHNE DOWN!", "                              ARACHNE DOWN!");
 
@@ -187,8 +187,13 @@ public final class AreaBosses implements Feature {
         listen(context, "combat_1", CALLING, (match, now) -> awakens(match) ? clock.summon(false, now) : null);
         listen(context, "combat_1", CRYSTAL, (match, now) -> clock.summon(true, now));
         // Her awakening lines belong to the summoning. The countdown still runs, she is not here yet.
-        listen(context, "combat_1", BOSS, (match, now) ->
-                ArachnePatterns.AWAKENING.compiled().matcher(match.text()).matches() ? null : clock.arachneSpawn(now));
+        listen(context, "combat_1", BOSS, (match, now) -> {
+            if (ArachnePatterns.outsideFight(match.text())) return null;
+            Long left = clock.arachneSeconds(now);
+            boolean waiting = left != null && left > 0;
+            return waiting && !ArachnePatterns.START.compiled().matcher(match.text()).matches()
+                    ? null : clock.arachneSpawn(now);
+        });
         listen(context, "combat_1", DEAD, (match, now) -> clock.arachneDown(now));
         hud(context);
     }

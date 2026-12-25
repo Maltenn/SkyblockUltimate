@@ -654,8 +654,8 @@ See [Arachne](#arachne-639-combatarachne) for the altar countdown, fight phases 
   in the current stage. The window starts when you first see that stage, so joining midway can
   overestimate the wait. Arachne appears on the final Calling or Crystal message, counts down
   about 20 or 40 seconds and stays until one minute after defeat. At zero the card assumes
-  she's alive. Only her first boss message confirms the spawn for alerts. Her two awakening
-  lines come with the summoning and do not count.
+  she's alive. Only her first boss message confirms the spawn for alerts. What she says while
+  the countdown runs does not count, except her two arrival lines. Her last words do not either.
 - In The End, the Protector shows progress out of five stages. Zealot kills set the pace.
   The Dragon appears in the Dragon's Nest or once eyes are placed. Check the count out of
   eight, then the kind of dragon when it spawns.
@@ -943,7 +943,8 @@ median and remove the approximate marker. An awakening alone shows an unknown-ki
 of 19–37 seconds and teaches nothing. Timers expire ten seconds past the upper bound.
 Server, island and profile changes discard the encounter silently.
 
-The arrival speech or first other boss line starts the clock. Awakening never starts a fight.
+The arrival speech starts the clock, and so does any other boss line when no countdown runs.
+Awakening lines and her last words never start a fight.
 A first sighting alone shows a lower bound (≥) and cannot set a record. Placement identifies
 the kind, then arrival speech, then the tag. Levels 500 and 143 or at least 100k maximum HP
 indicate Crystal. Calling includes levels 300 and 87. Runic means 80k or 400k maximum HP
