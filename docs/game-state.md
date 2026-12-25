@@ -3645,6 +3645,7 @@ scope, and use the live mode in tests: tests that fed our ids hid this mistake i
 | `garden.level.max` | observed | SkyHanni GardenLevelDisplay.kt · Max level reached! |
 | `garden.level.overflow` | observed | SkyHanni GardenLevelDisplay.kt · 62,438 on the max bar |
 | `garden.level.gain` | observed | SkyHanni GardenLevelDisplay.kt · Four spaces before +15 Garden Experience, whole line |
+| `menu.garden.toolkit` | observed | SkyHanni GardenApi.kt · Farming Toolkit |
 | `garden.stereo.menu` | observed | SkyHanni PestApi.kt · Stereo Harmony |
 | `garden.stereo.playing` | observed | SkyHanni PestApi.kt · Now Playing: Wings of Harmony (Moth) or None |
 | `garden.stereo.active` | observed | SkyHanni PestApi.kt · PLAYING |

@@ -83,8 +83,9 @@ Under `garden.pest_finder`, use `markers`, `outline`, `beam`, `hide_current` and
 `vacuum_seconds` (10 by default), or keep `always`. Only fixed plot markers can
 show `through_walls` (off by default). Pest outlines, guesses and the optional
 guide line always respect walls. Other controls are `pest_outlines`, `guess`,
-`guess_seconds`, `line`, `clear_title` (title and ping), `plot_color` and
-`pest_color` (RRGGBB or AARRGGBB).
+`guess_seconds`, `line`, `clear_title` (title and ping), `plot_color`, `pest_color` and
+`wanted_color` (RRGGBB or AARRGGBB). The last, green, is for the pest that drops the crop of
+your running contest, or else the one your playing vinyl attracts.
 
 Rule values under `garden.` are `plot`, `plot_pests`, `infested_plots`,
 `pest_next_plot`, `pest_next_distance`, `pest_next_count`, `pest_next_exact`,
@@ -167,6 +168,7 @@ All keys start with `garden.plots.`. Colours accept `RRGGBB` or `AARRGGBB` and f
 | Setting | Default | Effect |
 | --- | --- | --- |
 | `borders` | `off` | `edge` draws nearby walls only. `current` or `all` adds persistent plot outlines. `off` hides both. |
+| `sprayonator` | on | Outline your own plot while you hold a Sprayonator, whatever `borders` says |
 | `edge_blocks`, `height` | 6, 12 | Approach range (1–48 blocks) and wall height (2–40 blocks) |
 | `neighbour_label` | on | Name the plot across the nearest wall, snapping the label every four blocks |
 | `labels` | `off` | Centre labels for `current`, `nearby` (including diagonal neighbours) or `all`. Other plots show distance. |
@@ -380,6 +382,9 @@ Switch to the Dicer and the warning clears immediately. The check only observes 
 Under `garden.tool`, `title` and `sound` default on. `chat`, `no_tool_warn` (farming without a tool)
 and `generic_warn` default off. The last adds a suggestion for general-purpose Garden tools. Warnings repeat
 after `repeat_seconds` (30 by default, 5–600).
+
+**Farming Toolkit.** Each tool in that menu carries a small picture of its crop, since all hoes look alike
+(`toolkit_icons`, on). The title is from SkyHanni GardenApi.kt, the look in the menu is not checked live.
 
 Rules can read `garden.tool_state` (`ok`, `wrong`, `generic`, `no_tool`), `garden.tool_crop`,
 `garden.tool_crop_icon`, `garden.tool_held_crop`, `garden.tool_needed`, `garden.tool_source`
@@ -749,6 +754,16 @@ The timer counts whole cycles from the tab balances, including the current cycle
 cycle uses Time Left up to one cycle, or a full cycle if unknown. INACTIVE shows zero and
 leaves the stopped alert to `garden.composter`. Matter wins ties.
 
+While the tank has room, a click on an input gets it: out of the sacks with `/gfs` when they are known to
+hold any (at most what still fits), else its Bazaar page. One click sends one command. Without a Bazaar
+on the profile, or with a full tank, the rows do nothing.
+
+**Anywhere else** (`garden.composter_away`): the last known end of the supply is saved per profile. One quiet
+line says so when it passes while you are on another island, never for a Composter that was already empty
+when you joined (`alert`, on). A small **Composter** card with the time left is off until you add it in
+`/sbu hud`. `garden.composter_left` holds the seconds everywhere, and the trigger `garden.composter_empty`
+carries `minutes` since the end. Somebody else in a co-op filling it is not seen until your next visit.
+
 Settings under `garden.composter_cost` include `enabled`, `top` (5 per list, 1–10),
 `input_price` (default `buy` for instant buy, `order` uses instant sell as a bid proxy)
 and `output_price` (default `insta` for instant sell, `order` uses instant buy as an offer proxy).
@@ -844,6 +859,10 @@ Widgets can use `garden.milestone.tier` (completed tiers), `garden.milestone.per
 and `garden.milestone.best` (the Fastest text). The trigger `garden.milestone.tier_up`
 provides `crop` and `tier` on an increase from known progress. Learning the first count is silent.
 
+- With a Mooshroom Cow out, **Mushroom to tier N** stands on the Garden card beside the crop you farm. It
+  counts on from the last Mushroom total the menu showed, at the pet's measured or estimated rate, so it
+  is absent until Crop Milestones was opened once. `garden.milestone.mushroom_tier` and `.mushroom_eta`.
+
 - The Crop Milestones tab widget supplies approximate totals from tier and percentage.
   A repeated or lagging percentage cannot rewind live counts. The menu's **Total** line
   corrects in either direction, including gains from sources the held tool misses.
@@ -908,13 +927,22 @@ your current crop if ranked lower. **Contest** marks crops in the next Jacob's c
 `garden.farming`. **est.** means the rate defaults to 2,400 times that crop's tier-one requirement
 per hour. Turn off `include_estimated` to compare measured crops only.
 
-- Set `mode` to `garden_xp` (default) for the most Garden XP per hour, or `next_tier` for the
-  shortest ETA. XP/h projects the reward over the time left to the target. A nearly finished
-  tier can make that figure unusually high.
+- Set `mode` to `garden_xp` (default) for the most Garden XP per hour, `next_tier` for the
+  shortest ETA or `coins` for the most coins per hour. A click on the panel's title goes through
+  all three. XP/h projects the reward over the time left to the target. A nearly finished tier can make
+  that figure unusually high.
 - Raise `lookahead` from 1 to as many as 5 to compare the combined rewards and time across
   several tiers, stopping at tier 46. For example, **T12→14** includes tiers 13 and 14.
 - Set `top` (1–13, default 3) and `show_current` for the HUD. The `hud`, `panel`,
   `show_current` and `include_estimated` switches default to on.
+
+Coins per hour uses your last measured pace and the split saved with it (seeds, Bountiful, mushrooms,
+rare crops, less the replanting), with the crop itself at today's price from the chosen source. A crop you
+never farmed counts its plain crops alone at the default pace and says **est.** Without any price the order
+is the one by next tier. Maxed crops stay in this list. `garden.best_crop_coins_per_hour` is the leader's.
+
+Each crop in the **Crop Milestones** menu says how many crops, and how much farming at your own pace, are
+left to tier 46. The panel ends with the average tier once all thirteen crops are known.
 
 Rules can read `garden.best_crop` (name), `garden.best_crop_eta` (seconds rounded up),
 `garden.best_crop_xp_per_hour` (in either mode), `garden.best_crop_estimated` (true for a
@@ -940,6 +968,17 @@ at break-even or better and red for a loss. Clicks are always yours.
   materials. Inventory and sacks aren't checked.
 - `garden.visitor_value.highlight_accept` defaults on. Each reward line worth at least
   `garden.visitor_value.rare_min` (default 1,000,000 coins) gets a Rare label.
+
+**Farm it yourself** gives the time to farm the whole request at your own last pace, down through the crafting
+recipes to plain crops. It is absent when anything but crops goes in or a crop was never measured. **You pay**
+is the cost per Brass, to compare with what Brass is worth.
+
+**The queue.** The Garden card adds **Queue full in** and, behind a full queue, **Next one due in**. The time
+between visitors and the number of places are learned from the tab list and saved per profile. Every broken
+crop takes a tenth of a second off the wait (idea and number from SkyHanni GardenVisitorTimer.kt), so both are
+estimates. One quiet line says when somebody waits for room, under the full-queue alert.
+`garden.visitors_full_in`, `garden.visitor_behind_in`, trigger `garden.visitor_behind` (`waiting`).
+**Not verified live:** that the wait runs on behind a full queue and while you are on another island.
 
 While open, the offer publishes `garden.visitor_cost`, `garden.visitor_reward_value`,
 `garden.visitor_profit`, `garden.visitor_brass` and `garden.coins_per_brass`.
@@ -1053,7 +1092,8 @@ the cheapest connected path through the 24 possible orders in each column.
 this menu). `fixed` locks the outside columns and `free` allows moving them. With nine
 columns, even reversing four rows takes at most six adjacent exchanges across eight gaps,
 so fixed ends always admit a path under this model. Auto cannot infer server rules from a
-rejected move. `marks`, `numbers`, `panel` and `guard_close` default on.
+rejected move. `marks`, `numbers`, `panel` and `guard_close` default on, and so does
+`hide_tooltips`: the strands' own tooltips only say DNA and cover the next column.
 
 `garden.dna_swaps_left` exists only on a valid board. `garden.dna_solved` fires once
 with the opening count in `swaps` when an initially unsolved board connects.
@@ -1583,6 +1623,9 @@ Under `garden.vacuum`, `enabled`, `hud` and `alert` default on. The meter and
 notice share `goal` (1–40, default 40). The notice uses a quiet line.
 Turn on `sound` to add a ping. Settings take effect immediately.
 
+When Phillip's bonus ends and pests wait in the vacuum, one line says how many. With enough for the goal
+the ready notice says it instead. Both belong to `alert`.
+
 ### Values and triggers
 
 - `garden.vacuum_pests` and `garden.vacuum_hand_in` give count and potential
@@ -1667,6 +1710,9 @@ add to session and saved counters even if the contest was never opened.
 
 ### Settings
 
+A new personal best says in one line how much Fortune it added (`best_gain`): the perk grows with the score, so
+that is worked out from Jacob's own three lines. At the cap of 100 it says nothing.
+
 All switches under `garden.contest_rewards` default on. `enabled` controls the feature,
 `panel` and `hover` control the two menu cards, `tint` and `slot_text` control slot marks
 and `guess` controls likely participation. `rows` shows 5 crops by default (1 to 13).
@@ -1725,6 +1771,11 @@ shows up to five crops, newest first. A saved pace adds time to the target or th
 speed multiplier needed for a 20-minute contest. When [Farming Fortune](#farming-fortune-gardenfortune) knows
 the crop, the **fortune missing** stands there instead (`+538 fortune`), and in the live card's details. It is your own
 pace scaled by 100 + fortune, so it needs no assumed speed or base drops. A crop without pace shows only the score.
+
+**At the end** one chat line sums up a contest you farmed for at least 30 seconds: crops, the last bracket
+the sidebar showed and blocks per second over the seconds you broke crops (`result`, on). It survives a warp
+and stays silent when you come back later than a minute after the end. The final bracket can still slip
+after that. Trigger `garden.contest_over` (`crop`, `collected`, `bracket`, `blocks_per_second`).
 
 Settings under `garden.contest_medals` are `enabled`, `card`, `panel`, `reached_line`
 (all on), `history` (10, range 3–20) and `target` (any bracket or the default `next`).

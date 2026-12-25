@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.garden;
 
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -168,5 +170,19 @@ class FarmingToolTest {
                 FarmingTool.HELD_CROP, FarmingTool.NEEDED, FarmingTool.SOURCE, FarmingTool.WRONG_SESSION)) {
             assertTrue(values.get(key).isEmpty(), key.toString());
         }
+    }
+
+    @Test
+    void toolsInTheToolkitCarryTheirCrop() {
+        replay.accept(new Facts.MenuOpened(1, GameText.of("Farming Toolkit"), 54));
+        replay.accept(new Facts.MenuContents(1, List.of(
+                new SlotItem(10, "minecraft:golden_hoe", "THEORETICAL_HOE_CARROT_2", 1, GameText.of("Hoe"), List.of()),
+                new SlotItem(11, "minecraft:arrow", null, 1, GameText.of("Go Back"), List.of()))));
+        var menu = replay.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+        var overlays = replay.services().slotOverlays();
+        assertEquals("CARROT_ITEM", overlays.guide(10, menu).orElseThrow().picture());
+        assertTrue(overlays.guide(11, menu).isEmpty());
+        settings.set(FarmingTool.TOOLKIT_ICONS, false);
+        assertTrue(overlays.guide(10, menu).isEmpty());
     }
 }

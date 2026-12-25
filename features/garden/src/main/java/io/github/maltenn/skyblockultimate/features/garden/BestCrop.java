@@ -275,7 +275,7 @@ public final class BestCrop implements Feature {
         header = Ui.header(!data.coins().isEmpty() ? "Coins/h" : data.xp() ? "Garden XP/h" : "Time to next tier");
         List<Element> rows = rows(values, data, true);
         if (!data.average().isEmpty()) rows.add(Ui.row("Average tier", data.average()));
-        rows.add(Ui.hint("Click the title for another order"));
+        rows.add(Ui.hint("Click title to re-sort"));
         return Ui.card(header, rows);
     }
 
