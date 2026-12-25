@@ -2337,8 +2337,8 @@ Carrolyn in Scarleton on the Crimson Isle takes 3,000 of each of eight rare crop
 Fine Flour, Half-Eaten Mushroom, Potted Cactus, Prickly Kiss, Supreme Chocolate Bar, Warty) for lasting +5 Health and
 +12 Fortune for that crop. Their tooltip counts what you have in the inventory, sacks and the storage pages you have
 opened: "Carrolyn: 2,940 of 3,000". One small notice when it is enough (`alert`), and the trigger
-`items.carrolyn_enough` (`item`). The mod cannot tell what you have handed in already: no text we know says so.
-Ids and amounts are from NotEnoughUpdates-REPO (MIT). No game text is read.
+`items.carrolyn_enough` (`item`). Once you open **Miscellaneous** in the SkyBlock Level guide, crops
+Carrolyn already has say so and are no longer counted. Ids and amounts are from NotEnoughUpdates-REPO (MIT).
 
 ## Last storage page (`items.last_storage`)
 
@@ -4848,7 +4848,7 @@ verify unlocks, open Forge slots or stale sack counts. Reopen the page to refres
 sacks allow at once, with how often and what all of them bring over selling the materials, after fees. Sort by profit,
 by new minion tiers (for minions whose tiers the Crafted Minions menu has shown) or by name. Add words to narrow it:
 `@now minion`. Recipes whose own page said "Recipe not unlocked!" are left out until you open that page again; others
-may still be locked. **Only what is ready** beside the sort button switches to **Crafting parts first**: then missing
+may still be locked. **Only what is ready** beside the sort button switches to **With parts to craft first**: then missing
 parts may be crafted from what you hold, up to four crafts deep, and the item says in which order ("First 6× Enchanted
 Iron"). Profit then compares with selling the materials that really go in. **Open Hypixel's recipe page** on a recipe runs
 `/viewrecipe <id>` for your click, where Supercraft is.

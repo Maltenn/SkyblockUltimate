@@ -1,13 +1,13 @@
 # Game texts nobody could prove
 
-The mod waits for 360 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
+The mod waits for 361 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
 stays silent or shows something wrong. One walk with the recorder on settles the most important ones.
 
 <!-- Built by tools/playtest/unproven.py from docs/audits/2026-12-24/text/unproven.tsv. Do not edit by hand. -->
 
 ## The walk
 
-14 stops, about 67 minutes. It can settle 81 texts, 43 of them among the 64 that most players meet.
+14 stops, about 67 minutes. It can settle 82 texts, 43 of them among the 64 that most players meet.
 
 1. Type `/sbu record start`.
 2. Do the stops, in any order. Leave out what you cannot do, and stop whenever you like.
@@ -200,7 +200,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Off and done marks | Click to enable! and Click to disable! on the effects in Toggle Potion Effects (recorded on other switches) | Open /effects, then Toggle Potion Effects, with one effect switched off (`events.effects`) | Effects that are off get no red background |
 | Accessory Power (off) | Your Tuning Points: 126 | Talk to Maxwell and open Stats Tuning (`hub.tuning`) | The number of tuning points stays unknown |
 
-### Regulars of one activity (216, 10 off by default)
+### Regulars of one activity (217, 10 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -336,6 +336,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Rare dungeon rewards | A rare reward line: your own, and one of your party | Open a dungeon chest with a rare item (`dungeons.hub`) | No alert when a rare item drops from a chest |
 | Croesus chests | Chests expire in 1d 4h | Open Croesus with an unopened run and look at its lore (`dungeons.hub`) | The expiry countdown starts when the run was first seen, so it is too late |
 | Dungeon Party Finder | a requirement that ends in the needed class or dungeon level | Open the dungeon Party Finder with a group above your level (`dungeons.party_finder`) | Groups you cannot join are not dimmed |
+| Dungeon Party Finder | The red line of a party above your Catacombs level, 'Requires ...' without the word Class | Open the dungeon Party Finder with a party above your Catacombs level and hover it (`dungeons.party_finder`) | Your Catacombs level is not learned from the list |
 | Dungeon score | Each player's Bat gives a point, up to five; a first death costs 2 (Odin: always 1) | Compare the card's last score with Team Score after a run with a death or a Bat (`dungeons.run`) | The live score is one to four points off |
 | Dungeon score | Speed points after the floor's time limit: one per 12 s (wiki); Skyblocker counts by share of the limit | Finish a run two minutes over the limit and compare the card's last score with Team Score (`dungeons.run`) | The live score is a few points off in slow runs, so S+ is called early or late |
 | Blood room | You have failed to prove yourself... / You'll do. / Go, fight! | Clear a Blood room (`dungeons.run`) | Later Blood room waves start no timer |

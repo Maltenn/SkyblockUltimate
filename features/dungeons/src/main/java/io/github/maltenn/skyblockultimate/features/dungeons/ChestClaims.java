@@ -20,6 +20,7 @@ import java.util.Set;
  */
 final class ChestClaims {
     static final Id TRACKER = Id.of("dungeon_chests");
+    private static final String BOOK = "Enchanted Book";
     private final Tracker tracker;
     private final InstantSource clock;
     private final FeatureContext context;
@@ -70,7 +71,9 @@ final class ChestClaims {
         var result = closed.get(window.tier(clock.millis()));
         if (result == null) return;
         String item = ChestProfitReader.drop(line.strip()).name();
-        if (result.chest().drops().stream().anyMatch(drop -> drop.name().equals(item))) claim(result);
+        // A book in the chest is only an "Enchanted Book"; chat names the enchantment as well.
+        if (result.chest().drops().stream().anyMatch(drop -> drop.name().equals(item)
+                || drop.name().equals(BOOK) && item.startsWith(BOOK + " ("))) claim(result);
     }
 
     void see(Collection<Result> rows) {

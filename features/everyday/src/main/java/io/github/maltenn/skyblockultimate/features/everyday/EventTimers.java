@@ -59,7 +59,8 @@ public final class EventTimers implements Feature {
     public static final Setting<Long> REMIND_SECONDS =
             Setting.wholeNumber("everyday.event_timers.remind_seconds", 60, 10, 600);
     /** Extra times to remind, for all reminded events or per event. See {@link EventLeads}. */
-    public static final Setting<String> REMIND_EARLIER = Setting.text("everyday.event_timers.remind_earlier", "").more();
+    public static final Setting<String> REMIND_EARLIER =
+            Setting.text("everyday.event_timers.remind_earlier", "").more().onlyIf(REMIND);
     /**
      * Round 4 (Marc: things appear only when they are happening): the clock card shows from this
      * many minutes before a reminded event starts until this many minutes after; pin it in the
@@ -324,10 +325,9 @@ public final class EventTimers implements Feature {
             return;
         }
         triggers.fire(STARTING_SOON, Map.of("event", event.id(), "name", event.displayName(), "seconds", left));
-        // The Garden's contest alert comes earlier and names the crops.
-        boolean said = event == SkyblockEvent.JACOBS_CONTEST
-                && voice.told(OneVoice.CONTEST_SOON, Duration.ofMinutes(10));
-        if (!said) notice(event, window, left, settings, alerts, reader);
+        // The Garden's contest alert comes earlier and names the crops. A time the player typed is said all the same.
+        if (event == SkyblockEvent.JACOBS_CONTEST && voice.told(OneVoice.CONTEST_SOON, Duration.ofMinutes(10))) return;
+        notice(event, window, left, settings, alerts, reader);
     }
 
     private static void notice(SkyblockEvent event, SkyblockEvent.Window window, long left, Settings settings, Alerts alerts,

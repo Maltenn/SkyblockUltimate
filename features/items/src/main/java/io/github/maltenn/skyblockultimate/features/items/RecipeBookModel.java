@@ -47,7 +47,7 @@ final class RecipeBookModel implements ClientMenus.Model {
     private String typed;
     private Map<String, RecipeBookNow.Row> now = Map.of();
     private RecipeBookNow.Sort sort = RecipeBookNow.Sort.PROFIT;
-    /** Whether "Can craft now" also crafts missing parts first. */
+    /** Whether "Can craft now" also lists what needs parts crafted first. Only a view: it crafts and sends nothing. */
     private boolean steps;
 
     /** @param sources where the item comes from instead of its recipes */
@@ -221,7 +221,7 @@ final class RecipeBookModel implements ClientMenus.Model {
                     sort = sort.next();
                     open(request);
                 });
-                button(48, "crafting_table", steps ? "Crafting parts first" : "Only what is ready", () -> {
+                button(48, "crafting_table", steps ? "With parts to craft first" : "Only what is ready", () -> {
                     steps = !steps;
                     open(request);
                 });
