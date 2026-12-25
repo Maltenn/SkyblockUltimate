@@ -701,7 +701,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `sidebar.world.rift_race_area` | observed | SkyHanni RiftApi.kt inWestVillage · West Village or Infested House on `rift` (`the_rift`). |
 | `actionbar.race` | observed | SkyHanni DungeonsRaceGuide.kt · `PRECURSOR RUINS RACE 00:05.443` sets `skyblock.race` and `skyblock.race_millis` until three missed bars or leaving SkyBlock. No reference reads Dungeon Hub race finish or cancel lines. |
 | `actionbar.rift_combo` | observed | SkyHanni SunGeckoHelper.kt · Two groups of five squares around the multiplier. Each reading posts `ComboBar` including repeats. Filled counts black squares of any colour. Green counts §a squares, or −1 without colours. Its timing meaning is inferred. |
-| `actionbar.room_secrets` | observed | Skyblocker Room.java, Odin ActionBarListener.kt, NoammAddons ActionBarParser.kt · `6/10 Secrets` posts `SecretsShown`, every bar. Just after a door it may still be the last room's |
+| `actionbar.room_secrets` | observed | Skyblocker Room.java, Odin ActionBarListener.kt, NoammAddons ActionBarParser.kt · `6/10 Secrets` posts `SecretsShown`, every bar, and sets `skyblock.room_secrets_found` and `skyblock.room_secrets_total` until three bars without it. Just after a door it may still be the last room's |
 | `actionbar.treasure_distance` | observed | SkyHanni MetalDetectorSolver.kt · `TREASURE: 79.2m`, `TREASURE: 5m` (every segment, including repeats) |
 | `actionbar.ability_used` | observed | Skyblocker StatusBarTracker.java, StatusBarTrackerTest.java · `-24 Mana (Instant Transmission)`, `-300 Mana (Wither Impact)`. Check U+E003 after or instead of Mana. One event per distinct consecutive segment |
 | `cooldowns.lore_ability` | observed | `Ability: Instant Transmission  RIGHT CLICK`, `⦾ Item Ability: Ether Transmission  SNEAK RIGHT CLICK` · Skyblocker ItemAbility.java |
@@ -3481,7 +3481,6 @@ The larva head texture is unverified. It is learned or configured outside the te
 | Key or read | Confidence | Source and check |
 | --- | --- | --- |
 | `tab.everyday.speed` | observed | Skyblocker DungeonsTabPlaceholder.java shows ` Speed: ✦319`. SkyHanni SkyblockStat.kt supplies the U+E022 shape. Check the current Stats widget against the menu. |
-| `actionbar.room_secrets` | observed | Skyblocker Room.java, DungeonManager.java · `3/7 Secrets` sets `skyblock.room_secrets_found` and `skyblock.room_secrets_total` until three bars without it |
 | `actionbar.vitality` | verified | testkit recordings/live · `138/138\ue028` (Skyblocker StatusBarTracker.java VITALITY_STATUS) |
 | `PlayerPosition.vitals()` | unverified | Vanilla health, max health, absorption hearts, air supply, max air and eyes underwater. Compare with gold health and bubbles during a dive. |
 

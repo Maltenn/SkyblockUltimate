@@ -48,7 +48,7 @@ public final class ActionBarState {
      * Source: Skyblocker Room.java, Odin ActionBarListener.kt, NoammAddons ActionBarParser.kt; OBSERVED
      */
     public static final TextPattern ROOM_SECRETS = TextPattern.of("actionbar.room_secrets",
-            "(?<![\\d,./])(?<found>\\d{1,2})/(?<total>\\d{1,2}) Secrets", "6/10 Secrets");
+            "(?<![\\d,./])(?<found>\\d{1,2})/(?<total>\\d{1,2}) Secrets", "0/1 Secrets", "3/7 Secrets", "6/10 Secrets");
 
     /** Source: SkyHanni MetalDetectorSolver.kt; OBSERVED */
     public static final TextPattern TREASURE = TextPattern.of(
@@ -122,13 +122,6 @@ public final class ActionBarState {
             "(?<race>[A-Z][A-Z' ]*?[A-Z]) RACE (?<time>(?:\\d+:)?\\d{1,2}:\\d{2}\\.\\d{3})",
             "PRECURSOR RUINS RACE 00:05.443");
 
-    /**
-     * The secrets of the dungeon room you are in.
-     * Source: Skyblocker Room.java (SECRETS, read from the action bar by DungeonManager.java); OBSERVED
-     */
-    public static final TextPattern ROOM_SECRETS = TextPattern.of("actionbar.room_secrets",
-            "(?<found>\\d{1,2})/(?<total>\\d{1,2}) Secrets", "0/1 Secrets", "3/7 Secrets", "6/10 Secrets");
-
     private final PublishedValues values;
     private int missingSecrets = 3;
     private String lastRace = "";
@@ -177,7 +170,6 @@ public final class ActionBarState {
         }
         catalog.observed("Skyblocker StatusBarTracker.java, StatusBarTrackerTest.java", RIFT_TIME);
         catalog.observed("SkyHanni DungeonsRaceGuide.kt", RACE);
-        catalog.observed("Skyblocker Room.java", ROOM_SECRETS);
     }
 
     /** Reads one action bar text (plain, with Hypixel's glyphs). */
@@ -198,7 +190,12 @@ public final class ActionBarState {
         long rift = -1;
         if (plain.contains(" Secrets")) {
             Matcher count = patterns.compiled(ROOM_SECRETS).matcher(plain);
-            if (count.find()) events.post(new SecretsShown(Integer.parseInt(count.group("found")), Integer.parseInt(count.group("total"))));
+            if (count.find()) {
+                sawSecrets = true;
+                setNumber(SkyblockValues.ROOM_SECRETS_FOUND, count.group("found"));
+                setNumber(SkyblockValues.ROOM_SECRETS_TOTAL, count.group("total"));
+                events.post(new SecretsShown(Integer.parseInt(count.group("found")), Integer.parseInt(count.group("total"))));
+            }
         }
         for (String segment : segments(plain)) {
             Matcher m;
@@ -216,10 +213,6 @@ public final class ActionBarState {
                 setNumber(SkyblockValues.MAX_MANA, m.group("max"));
                 String overflow = m.group("overflow");
                 setNumber(SkyblockValues.OVERFLOW_MANA, overflow == null ? "0" : overflow);
-            } else if (segment.endsWith(" Secrets") && (m = match(ROOM_SECRETS, segment)) != null) {
-                sawSecrets = true;
-                setNumber(SkyblockValues.ROOM_SECRETS_FOUND, m.group("found"));
-                setNumber(SkyblockValues.ROOM_SECRETS_TOTAL, m.group("total"));
             } else if ((m = match(ARMOR_STACK, segment)) != null) {
                 sawStacks = true;
                 values.set(SkyblockValues.ARMOR_STACK_SYMBOL, m.group("symbol"));
