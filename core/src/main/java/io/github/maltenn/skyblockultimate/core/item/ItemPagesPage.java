@@ -753,7 +753,7 @@ public final class ItemPagesPage extends Component implements CloseButton.Host {
 
     @Override
     public List<Component> children() {
-        return other == null ? List.of(close, field) : List.of(close, other, field);
+        return other == null ? List.of(field, close) : List.of(other, field, close);
     }
 
     /** What is pointed at, or all of it: for the narrator. */

@@ -306,7 +306,8 @@ public final class WorldShapeRenderer {
 
     /**
      * Text of the game font whose top left corner is there, each letter pixel a whole number of screen pixels.
-     * The outline is the same text in the four diagonals: it reads over sky, snow and its own beam. It lies a
+     * The outline is the same text one letter pixel out on all eight sides, so the ends of strokes and dots are
+     * closed too: it reads over sky, snow and its own beam. It lies a
      * little further along the line of sight, so it stays exactly behind the letters.
      */
     private static void letters(GizmoPrimitives out, Vec3 at, String text, int color, int pixels, boolean outline, Facing facing) {
@@ -316,9 +317,10 @@ public final class WorldShapeRenderer {
             double far = 1.0005;
             var dark = new TextGizmo.Style(withAlpha(color & 0xFF000000 | RIM, .85f), (float) (pixel * far * 16), OptionalDouble.of(0));
             Vec3 behind = facing.camera.add(corner.subtract(facing.camera).scale(far));
-            for (int side = -1; side <= 1; side += 2) {
-                out.addText(facing.at(behind, pixel * far * side, pixel * far), text, dark);
-                out.addText(facing.at(behind, pixel * far * side, -pixel * far), text, dark);
+            for (int x = -1; x <= 1; x++) {
+                for (int y = -1; y <= 1; y++) {
+                    if (x != 0 || y != 0) out.addText(facing.at(behind, pixel * far * x, pixel * far * y), text, dark);
+                }
             }
         }
         out.addText(corner, text, new TextGizmo.Style(color, (float) (pixel * 16), OptionalDouble.of(0)));

@@ -75,7 +75,9 @@ class SafariHelperTest {
         settings.set(RANGE, 30L);
         assertEquals(4, marks().size());
         settings.set(MAX_MARKS, 1L);
-        assertEquals("Strongarm", ((Shape.Label) marks().getLast()).text());
+        var nearest = (Shape.Label) marks().getLast();
+        assertEquals(6, nearest.position().x(), "Strongarm");
+        assertTrue(nearest.text().isEmpty() && nearest.showDistance(), "the name already stands there");
         settings.set(MARK, "off");
         assertTrue(marks().isEmpty());
         assertEquals(1, card().captured());
