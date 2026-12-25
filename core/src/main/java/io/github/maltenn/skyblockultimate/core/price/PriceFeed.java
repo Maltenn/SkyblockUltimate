@@ -147,7 +147,7 @@ final class PriceFeed<T> {
         try {
             beforeCache.run();
             var parsed = new AtomicReference<T>();
-            Optional<byte[]> cached = AtomicFiles.read(cacheFile, content -> {
+            Optional<byte[]> cached = AtomicFiles.readExpendable(cacheFile, content -> {
                 try {
                     parsed.set(parser.parse(content));
                     return true;

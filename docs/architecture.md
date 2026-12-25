@@ -277,7 +277,9 @@ After equal-length `DisplayMasks`, experimental `ChatDisplay` applies layouts an
 - State snapshots are immutable, so background jobs can read one they were given safely.
 - Dev builds assert the thread at every API entry point and fail loudly.
 - Config and storage writes are debounced, done on a worker, atomic (temp file, sync, rename,
-  with a backup copy).
+  with a backup copy). A file that could not be used (damaged, from a newer version, held by another program) is
+  kept as `<name>.broken` at the next save, and the last good `.bak` stays. Downloads and saved chat leave no such
+  copy: read them with `AtomicFiles.readExpendable`.
 - The online backend has its own client and thread in `platform/net` ([backend.md](backend.md) section 15), so a
   server that is away never holds up saves or data downloads.
 - One HTTP service for the whole mod: shared client, per-host rate limits, caching, timeouts, and

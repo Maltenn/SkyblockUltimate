@@ -104,7 +104,7 @@ public final class ItemCatalogService {
     void loadCache() {
         Path file = cacheDir.resolve(CACHE);
         try {
-            Optional<byte[]> cached = AtomicFiles.read(file, ItemCatalogService::parses);
+            Optional<byte[]> cached = AtomicFiles.readExpendable(file, ItemCatalogService::parses);
             if (cached.isPresent()) {
                 install(ItemCatalog.parse(cached.get()));
                 Instant written = Files.getLastModifiedTime(file).toInstant();

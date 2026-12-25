@@ -37,7 +37,7 @@ public final class NpcSkinMemory {
         this.io = io;
         this.problems = problems;
         try {
-            AtomicFiles.read(file, NpcSkinMemory::valid).ifPresent(bytes -> seen.putAll(decode(bytes)));
+            AtomicFiles.readExpendable(file, NpcSkinMemory::valid).ifPresent(bytes -> seen.putAll(decode(bytes)));
         } catch (IOException | RuntimeException e) {
             problems.accept("Cannot read the seen NPC skins: " + e);
         }

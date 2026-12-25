@@ -65,6 +65,9 @@ public final class SettingsPersistence {
             }
             Optional<byte[]> main = readIfReadable(file);
             Optional<byte[]> content = main.isPresent() ? main : readIfReadable(AtomicFiles.backupOf(file));
+            if (main.isEmpty()) {
+                AtomicFiles.keepBeforeWriting(file);
+            }
             if (content.isEmpty()) {
                 keepAside();
                 problems.accept("Settings could not be read and were reset to defaults. The old file was kept as "
@@ -125,7 +128,7 @@ public final class SettingsPersistence {
     }
 
     private Path brokenFile() {
-        return file.resolveSibling(file.getFileName() + ".broken");
+        return AtomicFiles.brokenOf(file);
     }
 
     private void keepAside() throws IOException {

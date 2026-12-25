@@ -132,4 +132,17 @@ class SettingsPersistenceTest {
         assertEquals(LoadResult.LOADED, persistence.load());
         assertEquals(70, store.get(SECONDS));
     }
+
+    @Test
+    void aSaveKeepsTheDamagedFileAndTheGoodBackup() throws IOException {
+        String good = "{\"_version\":1,\"garden.timer.seconds\":70}";
+        Files.writeString(AtomicFiles.backupOf(file), good);
+        Files.writeString(file, "{\"_version\":1,\"garden");
+        var persistence = open();
+        assertEquals(LoadResult.LOADED_FROM_BACKUP, persistence.load());
+        store.set(SECONDS, 80L);
+        persistence.flush();
+        assertEquals(good, Files.readString(AtomicFiles.backupOf(file)));
+        assertEquals("{\"_version\":1,\"garden", Files.readString(dir.resolve("settings.json.broken")));
+    }
 }
