@@ -131,6 +131,7 @@ final class ProfilePages {
             if (category == NetWorth.Category.MUSEUM && !net.settings.get(ProfileViewer.MUSEUM)) lines.add("Excluded");
             lines.add(switch (category) {
                 case MUSEUM -> "Base estimate · prices.valuation";
+                case SHARDS -> "Priced as in the Hunting Box";
                 case STORAGE -> part.lumpOnly() ? "Base estimate · prices.valuation" : mode;
                 case BANK, PURSE -> "Coins";
                 default -> mode;
