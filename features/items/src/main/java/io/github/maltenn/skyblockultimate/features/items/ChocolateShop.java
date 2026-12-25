@@ -23,7 +23,7 @@ import static io.github.maltenn.skyblockultimate.features.items.ChocolateRates.*
 import static io.github.maltenn.skyblockultimate.features.items.ChocolateRead.Kind;
 
 @RegisterFeature(id = "items.chocolate_shop")
-public final class ChocolateShop implements Feature, ItemGuard.Guard {
+public final class ChocolateShop implements Feature, ItemGuard.Guard, Tooltips.ShiftProvider {
     private static final String ID = "items.chocolate_shop";
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
     public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 6, 1, 15);
@@ -113,7 +113,7 @@ public final class ChocolateShop implements Feature, ItemGuard.Guard {
                 .preview(BALANCE, 55500000000L).preview(PRODUCTION, 31700.0).preview(BEST, "Supreme Chocolate Bar")
                 .preview(RATE, 4200.0).preview(WORTH, 233000000.0).build()));
         context.own(context.service(ItemGuard.class).add(owner, this));
-        context.own(context.service(Tooltips.class).addWithShift(owner, this::tooltip));
+        context.own(context.service(Tooltips.class).addWithShift(owner, this));
         context.own(context.service(ChatPatterns.class).on(owner, ChocolatePatterns.BOUGHT,
                 m -> bought(m.group("item"), m.group("amount"))));
         context.on(MenuChanged.class, e -> {
@@ -399,10 +399,28 @@ public final class ChocolateShop implements Feature, ItemGuard.Guard {
                 .map(e -> rates().quote(Product.from(e, prices)));
     }
 
-    private List<TooltipLine> tooltip(SkyblockItem item, boolean shift) {
-        if (!settings.get(TOOLTIP) || kind != Kind.SHOP && kind != Kind.HOPPITY) return List.of();
-        return find(item).map(r -> ChocolateCards.tooltip(r, ranking, estimate(), settings.get(WARN_PERCENT)))
-                .orElse(List.of());
+    @Override
+    public List<TooltipLine> lines(SkyblockItem item, boolean shift) {
+        return tips() ? find(item).map(this::tooltip).orElse(List.of()) : List.of();
+    }
+
+    /** Trades without a SkyBlock id are known by their text alone. */
+    @Override
+    public List<TooltipLine> iconLines(List<String> lore, boolean shift) {
+        if (!tips() || last == null || lore.isEmpty()) return List.of();
+        return last.menu().orElseThrow().items().stream().filter(icon -> icon.lore().equals(lore))
+                .map(icon -> placed.get(icon.slot())).filter(Objects::nonNull).findFirst()
+                .flatMap(product -> ranking.rows().stream()
+                        .filter(r -> r.product() == product && product.readable()).findFirst())
+                .map(this::tooltip).orElse(List.of());
+    }
+
+    private boolean tips() {
+        return settings.get(TOOLTIP) && (kind == Kind.SHOP || kind == Kind.HOPPITY);
+    }
+
+    private List<TooltipLine> tooltip(Row row) {
+        return ChocolateCards.tooltip(row, ranking, estimate(), settings.get(WARN_PERCENT));
     }
 
     @Override
