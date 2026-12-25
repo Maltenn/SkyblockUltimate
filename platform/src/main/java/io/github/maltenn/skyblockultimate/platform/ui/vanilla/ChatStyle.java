@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.domain.chat.ChatChannel;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatClassifier;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatFold;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
+import io.github.maltenn.skyblockultimate.platform.capture.ChatFilterHook;
 import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -21,6 +22,7 @@ import java.util.Map;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
@@ -157,6 +159,7 @@ public final class ChatStyle {
     private static final boolean[] UNREAD = new boolean[Tab.values().length];
     private static String lastPlain;
     private static Component lastAdded;
+    private static List<ClickEvent> lastClicks = List.of();
     private static int lastTicks;
     private static int repeats = 1;
     /** The last command sent on this connection, by the player or a tab. */
@@ -168,7 +171,13 @@ public final class ChatStyle {
     /** The patterns the classifier reads (the session's catalogue, so data-repo overrides apply). */
     public static void setCatalog(PatternCatalog value) {
         catalog = value;
-        classifier = value == null ? null : new ChatClassifier(value);
+        classifier = value == null ? null
+                : new ChatClassifier(value, ChatStyle::ownName);
+    }
+
+    private static String ownName() {
+        Minecraft minecraft = Minecraft.getInstance();
+        return minecraft == null ? "" : minecraft.getUser().getName();
     }
 
     /** Where the player is, so a tab click sends {@code /chat} only on Hypixel. */
@@ -446,7 +455,8 @@ public final class ChatStyle {
         if (classifier == null) {
             return null;
         }
-        return classifier.classify(withoutChip(content.getString()));
+        // Our own marks and the chosen order of name and level are not what the server's patterns read.
+        return classifier.classify(withoutChip(ChatFilterHook.beforeLayout(content, content.getString())));
     }
 
     private static final java.util.regex.Pattern CHIP = java.util.regex.Pattern.compile("  ×\\d+$");
@@ -545,27 +555,46 @@ public final class ChatStyle {
                     }
                 }
             }
-            String plain = content.getString();
-            List<GuiMessage> messages = view.sbu$messages();
-            boolean repeat = setting(MERGE) && plain.equals(lastPlain) && ticks - lastTicks <= MERGE_TICKS
-                    && !plain.isBlank() && !messages.isEmpty() && messages.getFirst().content() == lastAdded;
-            lastPlain = plain;
-            lastTicks = ticks;
-            if (!repeat) {
-                repeats = 1;
-                lastAdded = content;
-                return content;
-            }
-            repeats++;
-            messages.removeFirst();
-            view.sbu$refresh();
-            lastAdded = Component.empty().append(content)
-                    .append(Component.literal("  ×" + repeats).setStyle(Style.EMPTY.withColor(CHIP_RGB)));
-            return lastAdded;
+            return merged(content, view, ticks, setting(MERGE));
         } catch (RuntimeException e) {
             VanillaStyle.fail(VanillaStyle.Area.CHAT, e);
             return content;
         }
+    }
+
+    static Component merged(Component content, View view, int ticks, boolean merge) {
+        String plain = content.getString();
+        List<GuiMessage> messages = view.sbu$messages();
+        List<ClickEvent> clicks = clicks(content);
+        boolean repeat = merge && plain.equals(lastPlain) && clicks.equals(lastClicks)
+                && ticks - lastTicks <= MERGE_TICKS
+                && !plain.isBlank() && !messages.isEmpty() && messages.getFirst().content() == lastAdded;
+        lastPlain = plain;
+        lastClicks = clicks;
+        lastTicks = ticks;
+        if (!repeat) {
+            repeats = 1;
+            lastAdded = content;
+            return content;
+        }
+        repeats++;
+        messages.removeFirst();
+        view.sbu$refresh();
+        lastAdded = Component.empty().append(content)
+                .append(Component.literal("  ×" + repeats).setStyle(Style.EMPTY.withColor(CHIP_RGB)));
+        return lastAdded;
+    }
+
+    /** What a click in the line does. Two sales in the same words open two auctions, so they are no repeat. */
+    static List<ClickEvent> clicks(Component content) {
+        List<ClickEvent> found = new ArrayList<>();
+        content.visitUnbounded((style, text) -> {
+            if (style.getClickEvent() != null && !found.contains(style.getClickEvent())) {
+                found.add(style.getClickEvent());
+            }
+            return Optional.empty();
+        }, Style.EMPTY);
+        return found;
     }
 
     /** A message's text as it is laid out: in Oxanium without the game's shadow when smooth. */
@@ -608,6 +637,7 @@ public final class ChatStyle {
         java.util.Arrays.fill(UNREAD, false);
         lastPlain = null;
         lastAdded = null;
+        lastClicks = List.of();
         repeats = 1;
         lastCommand = null;
     }
