@@ -746,7 +746,9 @@ Constants from [Coleweight cwinfo.json](https://github.com/Ninjune/coleweight-re
 - **Mining XP** comes from the level and counter on Your Skills or the action bar.
   The target identifies the next level. The event expands suffixes, so the reader
   allows half a tenth of a million for rounded million targets. A percentage needs
-  a menu level and gives an estimate. At max, only a /0 total of at least 111,672,425 counts.
+  a menu level and gives an estimate. At max, Your Skills shows the
+  whole XP alone under `Max Skill level reached!`, and on the action bar only a /0 total of
+  at least 111,672,425 counts.
 - **Powder** combines the last Powders tab balance with the HotM planner's spent
   amount. Open every page of HotM. Held alone contributes nothing. The tier is informational.
 - **Collections** use SkyBlock ids. A category counter or page total gives the profile amount.

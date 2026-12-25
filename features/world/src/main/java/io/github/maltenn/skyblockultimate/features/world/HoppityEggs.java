@@ -34,7 +34,7 @@ public final class HoppityEggs implements Feature {
     public static final Setting<Boolean> SHARED = Setting.toggle(PREFIX + "shared", true);
     public static final Setting<String> ISLANDS = Setting.text(PREFIX + "islands",
             "hub,farming_islands,the_park,spiders_den,the_end,crimson_isle,gold_mine,deep_caverns,dwarven_mines,backwater_bayou,dungeon_hub,crystal_hollows,galatea,torrhus_canyon,lotus_atoll");
-    /** Skyblocker EggFinder.java EggType, UNVERIFIED skin ids in hour order. */
+    /** Skins in hour order. OBSERVED, Skyblocker EggFinder.java EggType. */
     public static final Setting<String> TEXTURES = Setting.text(PREFIX + "textures",
             "a49333d85b8a315d0336eb2df37d8a714ca24c51b8c6074f1b5b927deb516c24,"
             + "7ae6d2d31d8167bcaf95293b68a4acd872d66e751db5a34f2cbc6766a0356d0a,"

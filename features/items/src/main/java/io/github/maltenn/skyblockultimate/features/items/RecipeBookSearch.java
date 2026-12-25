@@ -83,7 +83,7 @@ final class RecipeBookSearch {
             int end = key.lastIndexOf('_');
             if (end > 12) {
                 try {
-                    return ShoppingListBook.name(prices, key.substring(12, end)) + " "
+                    return ProductNames.enchantmentName(key.substring(12, end)) + " "
                             + Format.roman(Integer.parseInt(key.substring(end + 1))) + " Book";
                 } catch (NumberFormatException ignored) { /* Non-levelled item */ }
             }

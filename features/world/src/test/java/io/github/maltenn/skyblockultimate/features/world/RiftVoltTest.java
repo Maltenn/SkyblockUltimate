@@ -124,8 +124,8 @@ class RiftVoltTest {
         assertTrue(sounds.isEmpty());
         now += 2100;
         read("a", 4);
-        assertEquals("Volt charging 7.9s", values.get(title).orElseThrow());
-        assertEquals(7.9, values.get(RiftVolt.SECONDS).orElseThrow());
+        assertEquals("Volt charging 9.9s", values.get(title).orElseThrow());
+        assertEquals(9.9, values.get(RiftVolt.SECONDS).orElseThrow());
         read("a", 12);
         read("a", 4);
         assertEquals(1, warnings.size());
@@ -147,7 +147,19 @@ class RiftVoltTest {
     }
 
     @Test
+    void theKnownSkinsWarnOnTheFirstCharge() {
+        read("7aea6251e58e3d20552a035d424561eaee083feacd1e6cb3c2a5cf945ce6d76e", 4);
+        assertEquals("friendly", values.get(RiftVolt.STATE).orElseThrow());
+        read("8f9ede970d40c5b245cbd651349ee166f695d250345f8f0e63fcb10cfb5a2b78", 4);
+        assertEquals("hostile", values.get(RiftVolt.STATE).orElseThrow());
+        read("e1b1bfb536b6416b26a283d2d8ad4b1771bbe5b76896e2727d5e833bc894982d", 4);
+        assertEquals("charging", values.get(RiftVolt.STATE).orElseThrow());
+        assertEquals(12, values.get(RiftVolt.SECONDS).orElseThrow());
+    }
+
+    @Test
     void guessesAndLearningAreProfileLocal() {
+        settings.set(RiftVolt.TEXTURES, "");
         var learned = listen(RiftVolt.LEARNED);
         read("a", 4);
         read("b", 4);

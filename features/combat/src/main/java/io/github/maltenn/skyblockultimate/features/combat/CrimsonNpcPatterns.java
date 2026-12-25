@@ -37,7 +37,7 @@ final class CrimsonNpcPatterns {
             "[NPC] Avorius: There is no sunlight either, it would be quite accommodating for a Vampire.",
             "[NPC] Avorius: Why are you looking at me that way? I am not a Vampire, you are!");
 
-    /** Source: SkyHanni data/model/TabWidget.kt REPUTATION; OBSERVED */
+    /** Source: recording 2026-12-14 (not committed), SkyHanni data/model/TabWidget.kt REPUTATION; VERIFIED */
     static final TextPattern FACTION = TextPattern.anchored("tab.combat.npc_faction", " Reputation:",
             "\\s*(?<faction>Mage|Barbarian) Reputation:.*", "Mage Reputation:", "Barbarian Reputation:");
 

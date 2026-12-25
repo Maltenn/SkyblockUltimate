@@ -7,8 +7,8 @@ public final class LividPatterns {
     private static final String HP = "[0-9][0-9,.]*[kKmMbBtT]?";
     /** Source: SkyHanni DungeonLividFinder.kt; OBSERVED */
     public static final TextPattern TAG = TextPattern.of("mob.dungeon.livid",
-            "^(?:\\w+ Livid|\\s*[﴾﴿\\[(]?\\s*(?:\uE07B\uE073 )?Livid(?:\\s+" + HP + "(?:/" + HP + ")?\\s*[❤♥])?\\s*[﴾﴿\\])]?\\s*)$",
-            "﴾ \uE07B\uE073 Livid 7M❤ ﴿", "﴾ Livid 7M❤ ﴿", "﴾  Livid 7M❤ ﴿", "Doctor Livid", "Livid 450M/600M❤", "Livid");
+            "^(?:\\w+ Livid|\\s*[﴾﴿\\[(]?\\s*(?:\uE07B\uE073 )?Livid(?:\\s+" + HP + "(?:/" + HP + ")?\\s*[❤♥\uE010])?\\s*[﴾﴿\\])]?\\s*)$",
+            "﴾ \uE07B\uE073 Livid 7M❤ ﴿", "﴾ Livid 7M❤ ﴿", "﴾  Livid 7M❤ ﴿", "Doctor Livid", "Livid 450M/600M❤", "Livid 7M\uE010", "Livid");
     /** Source: SkyHanni DungeonLividFinder.kt (lividNamePattern), Skyblocker LividColor.java, Odin LividSolver.kt; OBSERVED */
     public static final TextPattern BODY = TextPattern.anchored("mob.dungeon.livid_body", " Livid",
             "^(?<name>[A-Za-z]+) Livid$", "Doctor Livid", "Hockey Livid", "Vendetta Livid");

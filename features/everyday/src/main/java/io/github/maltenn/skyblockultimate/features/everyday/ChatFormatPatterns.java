@@ -26,9 +26,17 @@ final class ChatFormatPatterns {
     private static final String BODY = ": (?<message>.+)";
     private static final String LOCAL = "(?!" + HYPIXEL_RANK.regex() + ")" + BRACKET;
 
-    /** Source: SkyHanni PlayerChatManager.kt, Skyblocker AdFilterTest.java, Constants.java; OBSERVED */
+    // "Wiki: ..." looks just like a player without a rank; these words are never a sender.
+    private static final String WITHOUT_LEVEL = "(?=(?:[^\\s\\[\\]A-Za-z0-9_] )?(?:(?:\\[[^\\[\\]:]+] ){0,2}"
+            + HYPIXEL_RANK.regex() + " |(?!(?:Bits|Purse|Piggy|Brass|Copper|Motes|Bank|Wiki|Server|Profile|Party|Guild|From|To): )"
+            + "[A-Za-z0-9_]{3,16}(?: [♲Ⓑ☀])?: ))";
+
+    /**
+     * The level is missing for a player who does not show it. Source: SkyHanni PlayerChatManager.kt, Skyblocker
+     * AdFilterTest.java, Constants.java; OBSERVED. Without a level: live recordings 2026-12-14 in the Hub; VERIFIED
+     */
     static final TextPattern PUBLIC = TextPattern.anchored("chat.format.public", ": ",
-            "\\[(?<level>\\d+)] " + EMBLEM + "(?:(?<island>(?:(?<guest>" + GUEST.regex() + ")|"
+            "(?:\\[(?<level>\\d+)] |" + WITHOUT_LEVEL + ")" + EMBLEM + "(?:(?<island>(?:(?<guest>" + GUEST.regex() + ")|"
                     + LOCAL + ")(?: " + LOCAL + ")??) )??"
                     + RANK + NAME + "(?: (?<badge>[♲Ⓑ☀]))?" + BODY,
             "[58] nea89o: haiiiii", "[266] ♫ [MVP+] lrg89: a", "[302] ♫ [MVP+] lrg89: problematic",
@@ -40,7 +48,8 @@ final class ChatFormatPatterns {
             "[12] ♫ [Buddy ツ] [MVP+] Name: hi", "[12] ♫ [✌] [Gamer] [MVP+] Name: hi",
             "[12] ♫ [✌] [Buddy ツ] [MVP+] lrg89: hi", "[300] α [MVP+] lrg89: a",
             "[12] ☢ [MVP+] hannibal2: hi", "[12] ☢ hannibal2: hi", "[12] 🐸 Name: hi",
-            "[12] ※ [MVP+] Alea1337: hi", "[302] ♫ [MVP+] Name: hello");
+            "[12] ※ [MVP+] Alea1337: hi", "[302] ♫ [MVP+] Name: hello",
+            "[VIP+] Name: hello", "[MVP] Name: hello", "Name: hello", "♫ [VIP] Name: hello");
 
     /** Source: SkyHanni PlayerChatManager.kt, VanquisherWaypointShare.kt, live guild tag 2026-12-22; OBSERVED */
     static final TextPattern CHANNEL = TextPattern.anchored("chat.format.channel", " > ",

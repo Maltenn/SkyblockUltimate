@@ -113,6 +113,21 @@ class WarpSuggestTest {
     }
 
     @Test
+    void readsTheLiveFastTravelMenu() {
+        var items = new ArrayList<SlotItem>();
+        for (String command : List.of("golem", "moonglade", "torrhus", "lotus", "rift"))
+            items.add(new SlotItem(items.size() + 10, "minecraft:player_head", null, 1, GameText.of(command + " - Spawn"),
+                    command.equals("rift") ? List.of(GameText.of("/warp rift"), GameText.of("Scroll bought from NPC!"))
+                            : List.of(GameText.of("/warp " + command), GameText.of("Click to warp!"))));
+        game.accept(new Facts.MenuOpened(1, GameText.of("Fast Travel"), 54));
+        game.accept(new Facts.MenuContents(1, items));
+        var book = LandingBook.decode(settings.get(WarpSuggest.LEARNED));
+        for (String id : List.of("golem", "moonglade", "torrhus", "lotus"))
+            assertEquals(LandingBook.Access.UNLOCKED, book.access(id), id);
+        assertEquals(LandingBook.Access.LOCKED, book.access("rift"));
+    }
+
+    @Test
     void partyShareUsesObservedLandingAndOffersOnlyLocalEdits() {
         learnCastle();
         assertTrue(game.services().worldShapes().shapes().isEmpty());

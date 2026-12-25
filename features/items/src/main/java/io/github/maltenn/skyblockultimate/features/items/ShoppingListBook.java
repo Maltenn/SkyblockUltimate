@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.item.ProductNames;
 import io.github.maltenn.skyblockultimate.api.item.Recipes;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -67,6 +68,7 @@ record ShoppingListBook(List<Goal> goals, List<String> errors) {
 
     static String name(Prices prices, String key) {
         return prices.nameForId(key).orElseGet(() -> {
+            if (key.startsWith("SHARD_")) return ProductNames.shardName(key);
             var words = new StringJoiner(" ");
             for (String word : key.split("_")) {
                 if (!word.isEmpty()) words.add(word.charAt(0) + word.substring(1).toLowerCase(Locale.ROOT));

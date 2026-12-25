@@ -29,7 +29,7 @@ final class SprayPatterns {
     static final TextPattern REPELLENT = TextPattern.of("tab.garden.repellent",
             "(?<tier>\\w+)(?:\\s*\\((?<time>[0-9dhms ]+)\\))?",
             "None", "MAX (12s)", "Regular (58m)", "Max (58m)");
-    /** Source: SkyHanni GardenPlotApi.kt; OBSERVED */
+    /** Source: SBU raw recording 2026-12-14_09-51-05 (not committed), SkyHanni GardenPlotApi.kt; VERIFIED */
     static final TextPattern MENU_PLOT = TextPattern.anchored("menu.garden.plot", "Plot - ",
             "Plot - (?<plot>.+)", "Plot - 4");
     /** Source: SkyHanni PestApi.kt; OBSERVED */
