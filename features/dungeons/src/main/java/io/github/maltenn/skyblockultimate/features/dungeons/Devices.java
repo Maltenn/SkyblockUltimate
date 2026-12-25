@@ -90,7 +90,7 @@ public final class Devices implements Feature {
         left = new Output<>(LEFT);
         card = new Output<>(CARD);
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).takesTurns("dungeons.score", 80)
-                .name("Devices").placement(Placement.below(Id.of("dungeons.arrow_align"), 4)).show(Show.ALWAYS)
+                .name("Target and lights devices").placement(Placement.below(Id.of("dungeons.arrow_align"), 4)).show(Show.ALWAYS)
                 .content(v -> DungeonCard.alone(v, reader -> reader.get(CARD).map(Card::render).orElse(Element.EMPTY)))
                 .preview(CARD, DeviceCard.targets(4, true, false, false)).build()));
         context.own((Subscription) this::stop);

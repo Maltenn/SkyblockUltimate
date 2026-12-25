@@ -170,6 +170,7 @@ public final class AlertCenter implements Alerts, SoundLibrary {
     public void line(String text, double seconds) {
         thread.check("Alerts.line");
         log.add(speaker, "line", limit(text));
+        say(text);
         startExpiry();
         String shown = limit(text);
         repeats = shown.equals(current) ? repeats + 1 : 1;
@@ -183,6 +184,7 @@ public final class AlertCenter implements Alerts, SoundLibrary {
     public void toast(String heading, String text, double seconds) {
         thread.check("Alerts.toast");
         log.add(speaker, "card", limit(heading + ": " + text));
+        say(heading + ": " + text);
         startExpiry();
         stack.offer(tick, limit(heading), limit(text), duration(seconds));
         publishCards();
@@ -192,6 +194,7 @@ public final class AlertCenter implements Alerts, SoundLibrary {
     public void notice(String itemId, String text, double seconds) {
         thread.check("Alerts.notice");
         log.add(speaker, "notice", limit(text));
+        say(text);
         startExpiry();
         String shown = limit(text);
         output.notice(shown);
@@ -200,6 +203,21 @@ public final class AlertCenter implements Alerts, SoundLibrary {
                 split < 0 ? "" : shown.substring(split + 3), Math.max(duration(seconds), NOTICE_TICKS));
         publishCards();
     }
+
+    /** Out loud, once: a countdown or a repeat says nothing new for a few seconds. */
+    private void say(String text) {
+        String words = DIGITS.matcher(text).replaceAll("");
+        long now = System.nanoTime();
+        if (words.equals(said) && now - saidAt < QUIET_NANOS) return;
+        said = words;
+        saidAt = now;
+        output.say(limit(text));
+    }
+
+    private static final java.util.regex.Pattern DIGITS = java.util.regex.Pattern.compile("\\d+");
+    private static final long QUIET_NANOS = 5_000_000_000L;
+    private String said;
+    private long saidAt;
 
     private static String limit(String text) {
         return text.substring(0, Math.min(text.length(), MAX_TEXT));
@@ -264,6 +282,7 @@ public final class AlertCenter implements Alerts, SoundLibrary {
     public void title(String text, double seconds) {
         thread.check("Alerts.title");
         log.add(speaker, "banner", limit(text));
+        say(text);
         String shown = text.length() > MAX_TEXT ? text.substring(0, MAX_TEXT) : text;
         title.set(shown);
         if (pendingClear != null) {

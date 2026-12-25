@@ -57,7 +57,7 @@ final class RadialBook {
             try {
                 parse(saved, ignored -> Optional.empty());
             } catch (IllegalArgumentException bad) {
-                problems.add("Invalid wheel JSON");
+                problems.add("The saved wheel cannot be read. Start again with /sbu radial reset");
             }
         }
     }
@@ -67,9 +67,9 @@ final class RadialBook {
     }
 
     void append(Entry entry) {
-        if (entries.size() >= 8) throw new IllegalArgumentException("Wheel full (8)");
+        if (entries.size() >= 8) throw new IllegalArgumentException("The wheel is full: 8 shortcuts. Remove one first");
         for (var other : entries) {
-            if (other.id.equals(entry.id)) throw new IllegalArgumentException("Duplicate id");
+            if (other.id.equals(entry.id)) throw new IllegalArgumentException("There is already a shortcut called \"" + entry.id + "\"");
         }
         entries.add(entry);
     }
@@ -102,7 +102,7 @@ final class RadialBook {
                 if (reason.isPresent()) problems.add("Skipped " + name + " (" + reason.get() + ")");
                 else append(entry);
             } catch (RuntimeException bad) {
-                problems.add("Skipped " + name + (entries.size() == 8 ? " (limit 8)" : " (invalid or duplicate)"));
+                problems.add("Skipped " + name + (entries.size() == 8 ? " (the wheel holds 8)" : " (cannot be read, or there twice)"));
             }
         }
     }
@@ -123,13 +123,13 @@ final class RadialBook {
     String share() { return PREFIX + Base64.getEncoder().encodeToString(format().getBytes(StandardCharsets.UTF_8)); }
 
     static RadialBook read(String code, Function<String, Optional<String>> risk) {
-        if (!code.startsWith(PREFIX)) throw new IllegalArgumentException("Invalid wheel code");
+        if (!code.startsWith(PREFIX)) throw new IllegalArgumentException("This is not a wheel code. It starts with " + PREFIX);
         var book = new RadialBook("[]");
         try {
             byte[] bytes = Base64.getDecoder().decode(code.substring(PREFIX.length()));
             book.parse(new String(bytes, StandardCharsets.UTF_8), risk);
         } catch (IllegalArgumentException bad) {
-            throw new IllegalArgumentException("Invalid wheel code", bad);
+            throw new IllegalArgumentException("The code is damaged. Copy it again", bad);
         }
         return book;
     }

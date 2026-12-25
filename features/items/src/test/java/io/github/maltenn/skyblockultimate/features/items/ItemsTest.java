@@ -183,7 +183,7 @@ class ItemsTest {
     @Test
     void lowestBinShowsItsDayAndThreeDayMedians() {
         assertTrue(tooltip(item("{\"id\":\"HYPERION\"}", "Hyperion", 1, "LEGENDARY DUNGEON SWORD"))
-                .contains("Lowest BIN: 950M · 1d 940M · 3d 925M"));
+                .contains("Lowest BIN: 950M · average 1d 940M · 3d 925M"));
     }
 
     @Test
@@ -392,7 +392,7 @@ class ItemsTest {
         List<String> lines = tooltip(hyperion);
         // Instant-buy prices at their resale shares: books 60 % of (10 × 90k + 2 × 1.1M), recombobulator 80 % of 7.5M.
         assertTrue(lines.contains("Est. value: 977.7M"), lines.toString());
-        assertTrue(lines.contains("base 950M · gems 18M · recomb 6M · books 1.9M · ult 1.8M"), lines.toString());
+        assertTrue(lines.contains("base 950M · gems 18M · recomb 6M · books 1.9M · ultimate 1.8M"), lines.toString());
         assertTrue(tooltip(item("{\"id\":\"HYPERION\"}", "Hyperion", 1)).stream().noneMatch(l -> l.startsWith("Est.")));
     }
 

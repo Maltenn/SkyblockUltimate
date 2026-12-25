@@ -31,7 +31,7 @@ final class HealthLabel {
         if ("bar".equals(style)) return bar;
         return bar + switch (style) {
             case "numbers" -> " " + number(health) + "/" + maximum(max);
-            default -> max.value() > 0 ? " " + Math.round(percent) + "%" : " ?";
+            default -> max.value() > 0 ? " " + Math.round(percent) + "%" : " " + number(health);
         };
     }
 
@@ -40,7 +40,7 @@ final class HealthLabel {
         return switch (number) {
             case "off" -> "";
             case "health" -> number(health) + "/" + maximum(max);
-            default -> max.value() <= 0 ? "?" : (max.exact() ? EXACT : ESTIMATED)[(int) Math.round(percent(health, max))];
+            default -> max.value() <= 0 ? number(health) : (max.exact() ? EXACT : ESTIMATED)[(int) Math.round(percent(health, max))];
         };
     }
 

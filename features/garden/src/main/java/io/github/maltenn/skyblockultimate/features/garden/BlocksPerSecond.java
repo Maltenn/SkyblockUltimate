@@ -342,12 +342,12 @@ public final class BlocksPerSecond implements Feature {
             nextAlert = now + 30_000;
             triggers.fire(Id.of("garden.bps_low"), Map.of("crop", meter.runCrop(),
                     "bps", bps.current, "threshold", threshold));
-            if (settings.get(LOW_TITLE)) alerts.title("Blocks/s " + bps.current, 1.5);
+            if (settings.get(LOW_TITLE)) alerts.title("Slow: " + bps.current + " blocks per second", 1.5);
         }
     }
 
     static HudWidget widget() {
-        return HudWidget.builder("garden.bps").hiddenByDefault().name("Blocks/s").settings("garden.bps")
+        return HudWidget.builder("garden.bps").hiddenByDefault().name("Blocks per second").settings("garden.bps")
                 .placement(Placement.below(Id.of("garden.hud"), 4)).show(Show.WHEN_ACTIVE)
                 .happening(v -> v.get(BPS).isPresent() || "no_signal".equals(v.get(STATE).orElse("")))
                 .activity(BPS, BLOCKS_RUN, STATE).content(BlocksPerSecond::content)
@@ -361,7 +361,7 @@ public final class BlocksPerSecond implements Feature {
         String status = v.get(STATE).orElse("");
         if (status.equals("no_signal")) {
             boolean cactus = v.get(FarmingRate.CROP).orElse("").equals("Cactus");
-            return Ui.card(Ui.header("Blocks/s"), Ui.hint(cactus ? "Cactus breaks not seen yet" : "Breaks not seen"));
+            return Ui.card(Ui.header("Blocks per second"), Ui.hint(cactus ? "Cactus breaks not seen yet" : "Your block breaks are not seen"));
         }
         String winner = v.get(NEW_BEST).orElse("");
         if (v.get(BPS).isEmpty() && !status.equals("suspect")) {
@@ -370,17 +370,17 @@ public final class BlocksPerSecond implements Feature {
         long percent = v.get(CAP_PERCENT).orElse(0L);
         Tone tone = percent >= 95 ? Tone.SUCCESS : percent >= 80 ? Tone.INFO : Tone.WARNING;
         var rows = new ArrayList<Element>();
-        if (status.equals("suspect")) rows.add(Ui.chip("Double counting?", Tone.WARNING));
-        String name = v.get(CROP).orElse("Blocks/s");
+        if (status.equals("suspect")) rows.add(Ui.chip("Blocks may count twice", Tone.WARNING));
+        String name = v.get(CROP).orElse("Blocks per second");
         if (winner.equals(name)) rows.add(Ui.chip("New best", Tone.SUCCESS));
         if (v.get(CAP_PERCENT).isPresent()) rows.add(Ui.meter(percent / 100f, tone));
         v.get(RUN).ifPresent(rate -> rows.add(Ui.row("This run", rate + "/s" + v.get(PEAK)
                 .map(p -> " · peak " + p + "/s").orElse(""))));
         v.get(MISSED).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Missed",
                 n + " blocks in " + v.get(RUN_SECONDS).orElse(0L) + "s", Tone.WARNING)));
-        v.get(DROPS).ifPresent(d -> rows.add(Ui.row("Drops/block", String.format(Locale.ROOT, "%.2f", d))));
+        v.get(DROPS).ifPresent(d -> rows.add(Ui.row("Drops per block", String.format(Locale.ROOT, "%.2f", d))));
         v.get(BEST).ifPresent(b -> rows.add(Ui.row("Best run", b + "/s")));
         return Ui.card(Ui.header(v.get(CROP_ICON).orElse("wheat"), name,
-                Ui.value(v.get(BPS).map(b -> b + " blocks/s").orElse("—"), tone)), rows);
+                Ui.value(v.get(BPS).map(b -> b + " blocks/s").orElse("No reading"), tone)), rows);
     }
 }

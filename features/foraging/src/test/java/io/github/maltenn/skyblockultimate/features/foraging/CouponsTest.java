@@ -109,7 +109,7 @@ class CouponsTest {
                 sacks.set(new SackStock(List.of(new SackStock.Entry("Coupon", Optional.of("AGATHA_COUPON"), 75, exact, 1))));
                 assertEquals(exact ? 120 : 45, values.get(OWNED).orElseThrow());
             }
-            assertTrue(draw(shop).contains("x2"));
+            assertTrue(draw(shop).contains("can buy 2"));
             assertEquals(1, values.get(AFFORDABLE).orElseThrow());
         }
         game.prices().bazaar("TREAT", 900000, 300000);
@@ -136,11 +136,11 @@ class CouponsTest {
         var other = menu("Miria's Shop", item("CLAW", "Claw", 1, "Cost", "Miria's Coupon x20", "Click to buy!"));
         assertFalse(draw(menu("Fear Mongerer", treat)).contains("Coupons"));
         assertFalse(draw(menu("Miria's Shop", treat)).contains("Coupons"));
-        assertTrue(draw(other).contains("1 no resale"));
+        assertTrue(draw(other).contains("1 cannot be sold"));
         assertTrue(events.isEmpty());
         game.prices().lowestBin("CLAW", 34000);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.LOWEST_BIN));
-        assertTrue(draw(other).contains("AH after fees"));
+        assertTrue(draw(other).contains("Auction House after fees"));
         assertEquals("miria", values.get(SHOP).orElseThrow());
         assertEquals(40, values.get(OWNED).orElseThrow());
         assertEquals(-1d, events.getFirst().get("sell_rate"));
@@ -155,12 +155,12 @@ class CouponsTest {
         game.prices().npc("SMALL", 3000).lowestBin("RING", 900000);
         inventory();
         String text = draw(contents);
-        assertTrue(text.contains("best now"), text);
-        assertTrue(text.contains("no price: Moonglade Talisman"), text);
+        assertTrue(text.contains("best you can afford"), text);
+        assertTrue(text.contains("No price: Moonglade Talisman"), text);
         settings.set(ROWS, 1L);
         text = draw(contents);
         assertFalse(text.contains("Small Frog Treat"), text);
-        assertTrue(text.contains("no price: Moonglade Talisman"), text);
+        assertTrue(text.contains("No price: Moonglade Talisman"), text);
         game.prices().valuation(Valuation.NPC);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
         text = draw(contents);

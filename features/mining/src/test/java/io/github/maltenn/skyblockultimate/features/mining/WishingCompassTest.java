@@ -150,7 +150,7 @@ class WishingCompassTest {
         assertEquals(1, watches);
         waitMillis(1);
         assertEquals(0, watches);
-        assertEquals("Trail lost", values.get(WishingCompass.HINT).orElseThrow());
+        assertEquals("Trail lost, use it again", values.get(WishingCompass.HINT).orElseThrow());
         use(ITEM, A, SOUTH);
         trail(A, EAST, 10);
         waitMillis(1500);
@@ -232,19 +232,19 @@ class WishingCompassTest {
         start(true);
         assertEquals("", row());
         use(ITEM, A, SOUTH);
-        assertEquals("Compass Tracing…", row());
+        assertEquals("Compass Following the trail", row());
         trail(A, EAST, 12);
         waitMillis(2000);
         assertEquals("Compass Use again 8+ blocks away", row());
         use(ITEM, B, SOUTH);
         trail(B, SOUTH, 12);
         waitMillis(2000);
-        assertEquals("Compass Mines of Divan · 100 m ±0", row());
+        assertEquals("Compass Mines of Divan · 100 m · ±0 m", row());
         // A third use that shows no trail keeps the answer.
         use(ITEM, B, SOUTH);
-        assertEquals("Compass Tracing…", row());
+        assertEquals("Compass Following the trail", row());
         waitMillis(2000);
-        assertEquals("Compass Mines of Divan · 100 m ±0", row());
+        assertEquals("Compass Mines of Divan · 100 m · ±0 m", row());
         server("m2B");
         assertEquals("", row());
     }
@@ -276,6 +276,6 @@ class WishingCompassTest {
         harness.kernel().settings().set(WishingCompass.AIM, false);
         server("m2B");
         use(ITEM, A, EAST);
-        assertEquals("Compass Particles unavailable", row());
+        assertEquals("Compass Cannot read the particles", row());
     }
 }

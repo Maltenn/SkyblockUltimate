@@ -65,7 +65,7 @@ final class RoomMarksGameTest {
             context.runOnClient(c -> {
                 var settings = mod.kernel().settings();
                 settings.set(rooms, false);
-                // The way through the room draws its own mark over the next secret.
+                settings.set(RoomMarks.BUILT_IN, false); // only the marks below are counted
                 settings.set(RoomMarks.ROUTE, false);
                 settings.set(RoomMarks.BUILT_IN, false);
                 settings.set(RoomMarks.SAVED, BOOK);

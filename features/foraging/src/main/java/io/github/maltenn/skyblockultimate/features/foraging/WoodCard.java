@@ -65,7 +65,7 @@ record WoodCard(long rows, boolean axeOnly, boolean coins, boolean partial, bool
                     lines.add(Ui.itemRow(row.wood.icon(), row.wood.name(), number(row.count) + " logs" + Ui.perHour(hourly, number(hourly))));
                 });
         if (view.coins) reader.get(WoodRate.WOOD_COINS_PER_HOUR)
-                .ifPresent(n -> lines.add(Ui.row("Profit/h", (view.partial ? "~" : "") + number(n), Tone.SUCCESS)));
+                .ifPresent(n -> lines.add(Ui.row("Income", number(n) + (view.partial ? "+" : "") + " coins/h", Tone.SUCCESS)));
         if (reader.get(HudWidget.EXPANDED).orElse(false)) {
             if (reader.get(FrogMask.SHOW_ROW).orElse(false)) {
                 String region = reader.get(FrogMask.REGION).orElse("");
@@ -78,16 +78,16 @@ record WoodCard(long rows, boolean axeOnly, boolean coins, boolean partial, bool
                 }
             }
             if (view.coins) {
-                reader.get(TreeGifts.COINS).ifPresent(n -> lines.add(Ui.row("Gifts/h", number(n), Tone.SUCCESS)));
-                reader.get(TreeGifts.UNPRICED).ifPresent(names -> lines.add(Ui.hint("Unpriced · " + names)));
+                reader.get(TreeGifts.COINS).ifPresent(n -> lines.add(Ui.row("Tree gifts", number(n) + " coins/h", Tone.SUCCESS)));
+                reader.get(TreeGifts.UNPRICED).ifPresent(names -> lines.add(Ui.hint("No price: " + names)));
             }
             reader.get(TreeGifts.SHARES).ifPresent(rows -> rows.lines().forEach(row -> lines.add(Ui.hint(row))));
         }
-        if (view.xp) reader.get(WoodRate.XP_PER_HOUR).ifPresent(n -> lines.add(Ui.row("Foraging XP/h", number(n))));
+        if (view.xp) reader.get(WoodRate.XP_PER_HOUR).ifPresent(n -> lines.add(Ui.row("Foraging XP", number(n) + "/h")));
         if (view.goal > 0) {
             lines.add(Ui.meter(Math.min(1f, (float) view.current / view.goal), tone));
             String eta = reader.get(WoodRate.WOOD_GOAL_SECONDS)
-                    .map(s -> "~" + (s < 60 ? s + "s" : (s + 59) / 60 + "m") + " to ").orElse("");
+                    .map(s -> "About " + (s < 60 ? s + "s" : (s + 59) / 60 + "m") + " to ").orElse("");
             lines.add(Ui.hint((reached ? "Reached " : eta) + number(view.goal) + " " + name(view.target)));
         }
         return Ui.card(rate > 0 ? Ui.header("Wood", Ui.value(number(rate) + " logs/h", tone)) : Ui.header("Wood"), lines);

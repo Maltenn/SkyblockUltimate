@@ -46,13 +46,13 @@ public final class MagmaBoss implements Feature {
         Element card() {
             var rows = new ArrayList<Element>();
             if (boss != null && boss > 0) rows.add(Ui.row("Boss", boss + "%"));
-            if (soaked != null && soaked > 0) rows.add(Ui.row("Soaked", soaked + "%"));
+            if (soaked != null && soaked > 0) rows.add(Ui.row("Damage soaked", soaked + "%"));
             if (magmas != null) {
                 if (magmas > 0) rows.add(Ui.row("Magmas", magmas + "%"));
                 rows.add(Ui.line("Kill the magmas"));
             }
             if (phase.equals("forming")) rows.add(Ui.line("Forming"));
-            if (health != null) rows.add(Ui.row("Last phase", health + " / 10M"));
+            if (health != null) rows.add(Ui.row("Last phase", health + " / 10M HP"));
             return rows.isEmpty() ? Element.EMPTY
                     : Ui.card(CrimsonBoss.MAGMA_BOSS.displayName(), rows.toArray(Element[]::new));
         }

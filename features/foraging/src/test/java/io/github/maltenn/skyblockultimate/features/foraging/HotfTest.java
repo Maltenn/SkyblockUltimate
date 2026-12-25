@@ -201,6 +201,7 @@ class HotfTest {
         assertEquals("4", overlays.iconDecoration(HEART, List.of("Token of the Forest: 4"), current).orElseThrow().text().orElseThrow());
         assertTrue(overlays.iconDecoration("New", List.of("Level 10"), current).orElseThrow().highlight().isPresent());
         assertTrue(overlays.iconDecoration("New", List.of("DISABLED"), current).orElseThrow().highlight().isPresent());
+        assertEquals("off", overlays.iconDecoration("New", List.of("DISABLED"), current).orElseThrow().text().orElseThrow());
         assertTrue(overlays.iconDecoration("New", List.of("LOCKED"), current).isEmpty());
         harness.kernel().services().get(Settings.class).set(Hotf.DISABLED_HIGHLIGHT, false);
         // The slot registry refreshes cached answers once a second.
@@ -209,6 +210,7 @@ class HotfTest {
         var plan = HotfCosts.plan(HotfPerk.read("New", List.of("Level 3/10")), Optional.empty());
         String panel = plain(Hotf.panel(menu, Map.of("New", plan), Map.of(), -1, -1, 10, "?"));
         assertTrue(panel.contains("New ? / ? / ? / ? / ?"), panel);
+        assertTrue(panel.contains("? is a cost not read yet"), panel);
         assertTrue(overlays.iconDecoration("New", List.of("Level 3/10"),
                 Optional.of(open("Heart of the Mountain"))).isEmpty());
         var layout = new ElementLayout(new FixedWidthMeasurer());

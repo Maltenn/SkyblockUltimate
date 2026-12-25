@@ -88,7 +88,7 @@ final class WardrobePanel {
                 lines.add(Ui.hint("–"));
                 continue;
             }
-            String value = !values ? "" : piece.value().isEmpty() ? "?" : Format.coins(piece.value().getAsDouble());
+            String value = !values ? "" : piece.value().isEmpty() ? "no price" : Format.coins(piece.value().getAsDouble());
             if (!family.isEmpty()) {
                 lines.add(Ui.row(own(piece, family), value));
             } else {
@@ -111,7 +111,7 @@ final class WardrobePanel {
         } else for (var piece : set.pieces()) {
             if (piece.empty()) rows.add(Ui.hint("–"));
             else rows.add(Ui.itemRow(piece.skyblockId(), family.isEmpty() ? shorten(piece.name(), 15) : own(piece, family),
-                    !values ? "" : piece.value().isEmpty() ? "?" : Format.coins(piece.value().getAsDouble())));
+                    !values ? "" : piece.value().isEmpty() ? "no price" : Format.coins(piece.value().getAsDouble())));
         }
         if (values && set.total() > 0) rows.add(Ui.row("Total", total(set)));
         if (settings.get(Wardrobe.STATS)) {

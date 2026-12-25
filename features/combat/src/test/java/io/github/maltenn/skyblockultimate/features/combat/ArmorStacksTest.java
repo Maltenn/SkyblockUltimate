@@ -75,13 +75,13 @@ class ArmorStacksTest {
         bar("10ᝐ");
         bar("10ᝐ");
         assertEquals(List.of(Map.of("set", "Dominus", "max", 10L)), full);
-        assertEquals("Dominus full", values.get(Id.of("sbu.alert.line")).orElseThrow());
+        assertEquals("Dominus stacks full", values.get(Id.of("sbu.alert.line")).orElseThrow());
         now = now.plusMillis(2600);
         game.ticks(6);
         assertEquals(14L, values.get(STACKS_DECAY_TENTHS).orElseThrow());
         assertEquals(2L, values.get(STACKS_FULL_SECONDS).orElseThrow());
         assertEquals(1, dropping.size());
-        assertEquals("Dominus dropping", values.get(Id.of("sbu.alert.line")).orElseThrow());
+        assertEquals("Dominus stacks dropping", values.get(Id.of("sbu.alert.line")).orElseThrow());
         for (int i = 0; i < 4; i++) bar("159❈ Defense");
         assertEquals(List.of(Map.of("set", "Dominus", "from", 10L)), lost);
         assertEquals("Dominus stacks lost", values.get(Id.of("sbu.alert.line")).orElseThrow());

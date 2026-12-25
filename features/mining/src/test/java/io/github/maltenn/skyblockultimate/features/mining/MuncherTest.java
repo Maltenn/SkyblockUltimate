@@ -123,8 +123,8 @@ class MuncherTest {
         assertEquals(500_000.0, get(COST));
         game.prices().bazaar("CLAW_FOSSIL", 412_000, 1);
         chat(CLAW);
-        row("Claw Fossil · 412k", Tone.INFO);
-        assertTrue(game.alerts().getLast().endsWith("Fossil Muncher: Claw Fossil · ~412,000 coins"));
+        row("Claw Fossil · 412k coins", Tone.INFO);
+        assertTrue(game.alerts().getLast().endsWith("Fossil Muncher: Claw Fossil · costs about 412,000 coins"));
         area("Royal Mines");
         assertEquals(Element.EMPTY, MiningHud.content(values));
         area("Dwarven Base Camp");
@@ -200,7 +200,7 @@ class MuncherTest {
         var requests = listen("request");
         now = now.plusSeconds(1);
         game.ticks(40);
-        row("Webbed Fossil?", Tone.INFO);
+        row("probably Webbed Fossil", Tone.INFO);
         assertEquals(List.of(Map.of("fossil", "Webbed Fossil")), reset);
         assertEquals(List.of(Map.of("fossil", "Webbed Fossil", "source", "predicted")), requests);
         chat(ASK + "lived underwater");
@@ -210,7 +210,7 @@ class MuncherTest {
         assertTrue(values.get(FOSSIL).isEmpty());
         assertTrue(values.get(NEXT).isEmpty());
         assertEquals(List.of(Map.of("riddle", "is a hint")), unknown);
-        assertTrue(game.alerts().getLast().contains("needs a data update"));
+        assertTrue(game.alerts().getLast().contains("does not know yet: "));
         game.accept(new Facts.Location("mini3B", "SKYBLOCK", null, "hub", null));
         chat(CLAW);
         chat(ATE);
@@ -229,8 +229,8 @@ class MuncherTest {
         warp(FIRST);
         assertEquals(1, game.alerts().size());
         carry();
-        row("Claw Fossil? · have 1", Tone.SUCCESS);
-        assertTrue(game.alerts().getLast().endsWith("Claw Fossil? · you have 1"));
+        row("probably Claw Fossil · have 1", Tone.SUCCESS);
+        assertTrue(game.alerts().getLast().endsWith("Probably today: Fossil Muncher: Claw Fossil · you have 1"));
         warp(FIRST);
         carry();
         assertEquals(2, game.alerts().size());

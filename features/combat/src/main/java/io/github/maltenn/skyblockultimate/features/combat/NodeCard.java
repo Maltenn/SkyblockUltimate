@@ -45,16 +45,16 @@ final class NodeCard {
         long nests = values.get(EnderNodes.NESTS).orElse(0L);
         if (nests > 0) rows.add(Ui.row("Nests", number(nests)));
         String hint = values.get(EnderNodes.NPC).orElse(false) ? "NPC prices" : "";
-        if (view.unpriced > 0) hint += (hint.isEmpty() ? "" : " · ") + number(view.unpriced) + " unpriced";
+        if (view.unpriced > 0) hint += (hint.isEmpty() ? "" : " · ") + number(view.unpriced) + " without a price";
         long near = values.get(EnderNodes.NEAR).orElse(0L);
         int space = 7 - rows.size() - 1 - (near > 0 ? 1 : 0) - (hint.isEmpty() ? 0 : 1);
         for (Row row : view.drops.stream().limit(space).toList()) {
-            String price = row.coins > 0 ? number(Math.round(row.coins)) + (row.missing ? "+" : "") : "unpriced";
+            String price = row.coins > 0 ? number(Math.round(row.coins)) + (row.missing ? "+" : "") : "no price";
             rows.add(Ui.row(row.name, "×" + number(row.count) + " · " + price));
         }
         values.get(EnderNodes.PROFIT).filter(coins -> coins > 0).ifPresent(coins -> rows.add(Ui.row("Profit",
                 number(coins) + hourly(values.get(EnderNodes.PROFIT_PER_HOUR).orElse(0L)), Tone.ACCENT)));
-        if (near > 0) rows.add(Ui.row("Near", near + " · "
+        if (near > 0) rows.add(Ui.row("Nearby", near + " · nearest "
                 + Math.round(values.get(EnderNodes.NEAREST).orElse(0.0)) + " m"));
         if (!hint.isEmpty()) rows.add(Ui.value(hint, Tone.INFO));
         return Ui.card("Ender Nodes", rows.toArray(Element[]::new));

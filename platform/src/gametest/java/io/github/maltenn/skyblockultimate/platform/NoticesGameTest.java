@@ -88,9 +88,9 @@ final class NoticesGameTest {
             check.accept("the same data again says nothing", !heard("[Test"));
             var list = CommandsGameTest.answers(context, "notices");
             check.accept("/sbu notices lists all " + list, list.size() == 3 && list.stream().noneMatch(l -> l.contains("dismissed")));
-            expect("notices dismiss", "Dismissed 3 notice(s)");
+            expect("notices dismiss", "Hid 3 notices");
             check.accept("the panel goes", until(() -> !panel()));
-            expect("notices dismiss", "No notices to dismiss");
+            expect("notices dismiss", "No notices to hide");
             list = CommandsGameTest.answers(context, "notices");
             check.accept("the list still has them " + list, list.size() == 3 && list.stream().allMatch(l -> l.contains("(dismissed)")));
             var file = FabricLoader.getInstance().getConfigDir().resolve("skyblockultimate").resolve("dismissed_notices.json");
@@ -105,7 +105,7 @@ final class NoticesGameTest {
             context.waitTicks(3);
             check.accept("a dismissed one does not come back", !client(() -> panel()));
             context.runOnClient(c -> mod.notices().update(List.of()));
-            expect("notices", "No notices from the data repository");
+            expect("notices", "No news from us");
         } finally {
             context.runOnClient(c -> mod.notices().update(before));
             context.waitTicks(3);
@@ -127,15 +127,15 @@ final class NoticesGameTest {
 
     private void tracker() {
         context.runOnClient(c -> mod.services().trackers().tracker(TRACKER).add("things", 5));
-        expect("tracker reset gametest.count", "session reset");
+        expect("tracker reset gametest.count", "starts again");
         check.accept("the session is empty and the total kept", client(() -> mod.services().trackers().tracker(TRACKER).session("things") == 0
                 && mod.services().trackers().tracker(TRACKER).total("things") >= 5));
-        expect("tracker reset nosuchtracker", "No tracker called nosuchtracker");
+        expect("tracker reset nosuchtracker", "No tracker called \"nosuchtracker\"");
     }
 
     private void rule() {
         try {
-            expect("rule add " + RULE + " chat \"sbu rule test\" if skyblock.island == \"garden\" do chat \"Heard it\"", "Rule saved");
+            expect("rule add " + RULE + " chat \"sbu rule test\" if skyblock.island == \"garden\" do chat \"Heard it\"", "Added " + RULE);
             context.runOnClient(c -> c.gui.hud.getChat().clearMessages(false));
             world.getServer().runCommand("tellraw @a \"sbu rule test\"");
             check.accept("the rule answers a chat line", until(() -> heard("Heard it")));
@@ -143,9 +143,9 @@ final class NoticesGameTest {
             check.accept("one rule has that name", client(() -> mod.services().custom().rules().stream()
                     .filter(r -> r.name().equals(RULE)).count() == 1));
             var wrong = CommandsGameTest.answers(context, "rule add " + RULE + " whenever do chat \"x\"");
-            check.accept("a wrong one is explained and changes nothing " + wrong, wrong.stream().anyMatch(l -> l.contains("start with chat"))
+            check.accept("a wrong one is explained and changes nothing " + wrong, wrong.stream().anyMatch(l -> l.contains("Start with chat"))
                     && client(() -> mod.services().custom().rules().stream().anyMatch(r -> r.describe().contains("another text"))));
-            expect("rule remove " + RULE, "Removed rule");
+            expect("rule remove " + RULE, "Removed " + RULE);
         } finally {
             context.runOnClient(c -> mod.services().custom().removeRule(RULE));
         }

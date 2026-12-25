@@ -13,16 +13,20 @@ class HollowsCommandTest {
 
     @Test
     void commands() {
-        assertEquals("No Hollows places known in this lobby", run("").message());
+        assertTrue(run("").message().startsWith("No places found in this lobby yet"));
         assertEquals("list", HollowsCommand.run("list", Optional.empty(), "").message());
         assertEquals(400, run("add Fairy Grotto").edit().get("x"));
         assertEquals(512, run("add Fairy Grotto 512 70 512").edit().get("x"));
         assertTrue(run("add Divan 199 70 512").edit().isEmpty());
-        assertEquals("Mines of Divan", run("remove divan").edit().get("place"));
+        assertEquals("Mines of Divan is not marked in this lobby", run("remove divan").message());
+        assertEquals("Mines of Divan", HollowsCommand.run("Mines of Divan · 600 70 400 · found", Optional.empty(),
+                "remove divan").edit().get("place"));
+        assertTrue(run("add").message().startsWith("Which place?"));
+        assertTrue(run("add divan 600 seventy 400").message().startsWith("Coordinates are three whole numbers"));
         assertEquals("reset", run("reset").edit().get("action"));
         assertEquals("", run("share").edit().get("place"));
         assertEquals("King Yolkar", run("share Goblin King").edit().get("place"));
         assertTrue(run("share prince").message().contains("Odawa"));
-        assertTrue(run("help").message().startsWith("Use /sbu"));
+        assertTrue(run("help").message().startsWith("Try /sbu"));
     }
 }

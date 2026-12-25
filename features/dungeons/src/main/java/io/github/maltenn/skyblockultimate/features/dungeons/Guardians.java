@@ -107,7 +107,7 @@ public final class Guardians implements Feature {
         mobs = context.service(Mobs.class);
         labels = context.own(context.service(WorldShapes.class).add(List.of()));
         publish();
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Guardians")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("F3 Guardians")
                 .placement(Placement.below(Id.of("dungeons.splits"), 4)).show(Show.WHEN_ACTIVE)
                 .activity(CARD).happening(v -> v.get(CARD).isPresent()).content(Guardians::content)
                 .preview(CARD, GuardianCard.PREVIEW).build()));

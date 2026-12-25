@@ -135,7 +135,7 @@ class CraftPlannerTest {
         assertEquals(18, plan("A", 1).cost().coins().orElseThrow());
         var npc = planner(Valuation.NPC).plan(PinList.parse("A"), 1);
         assertTrue(npc.cost().coins().isEmpty());
-        assertEquals("no Bazaar", npc.cost().hint());
+        assertEquals("no Bazaar on this profile", npc.cost().hint());
         var huge = plan("A:" + Long.MAX_VALUE, 1);
         assertEquals(Long.MAX_VALUE, CraftPlanCard.units(huge.missing()));
     }
@@ -151,6 +151,6 @@ class CraftPlannerTest {
         assertTrue(presets.rows().getFirst().ready());
         assertEquals("short 1.9k B +1 more", presets.rows().get(1).status());
         held.put("C", new Stock(64, "?", ""));
-        assertEquals("?", planner(Valuation.MARKET).presets(recipe, PinList.parse("64")).rows().getFirst().status());
+        assertEquals("open your sacks once", planner(Valuation.MARKET).presets(recipe, PinList.parse("64")).rows().getFirst().status());
     }
 }

@@ -31,14 +31,14 @@ record WeightCosts(List<Row> rows) {
         for (String line : text.split("[,;\\n]")) {
             String[] pair = line.split("=", -1);
             Row row = result.get(pair[0].strip());
-            if (row == null) throw new IllegalArgumentException("Unknown weight id " + pair[0]);
+            if (row == null) throw new IllegalArgumentException("No item called \"" + pair[0].strip() + "\" in the amounts for one point");
             long cost;
             try {
                 cost = pair.length == 2 ? Long.parseLong(pair[1].strip()) : 0;
             } catch (NumberFormatException e) {
                 cost = 0;
             }
-            if (cost <= 0) throw new IllegalArgumentException("Invalid cost for " + row.id);
+            if (cost <= 0) throw new IllegalArgumentException("The amount for " + row.id + " must be a whole number above 0");
             result.put(row.id, new Row(row.group, row.id, cost, row.name));
         }
         return new WeightCosts(List.copyOf(result.values()));

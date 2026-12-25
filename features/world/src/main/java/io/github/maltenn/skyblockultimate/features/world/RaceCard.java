@@ -45,17 +45,17 @@ record RaceCard(String name, long millis, int stop, int count, long best, Long d
                 rows.add(Ui.row(delta < 0 ? "Ahead" : delta > 0 ? "Behind" : "Even", sign + tenths / 10 + "." + tenths % 10 + "s",
                         delta > 0 ? Tone.WARNING : Tone.SUCCESS));
             }
-            rows.add(Ui.row("Stop", stop + "/" + count));
+            rows.add(Ui.row("Checkpoint", stop + "/" + count));
             rows.add(Ui.meter((float) stop / count));
         }
         if (best > 0 || details) {
-            String session = details ? "Runs " + runs : "";
+            String session = details ? runs + (runs == 1 ? " run" : " runs") : "";
             String value = best > 0 ? "Best " + (layer == 0 ? exact(best) : time(best)) : "";
             rows.add(Ui.line(value + (best > 0 && details ? " · " : "") + session));
         }
-        if (recording) rows.add(Ui.hint("Recording route"));
+        if (recording) rows.add(Ui.hint("Recording your way"));
         if (details && count > 0) {
-            rows.add(Ui.line(count + " points · " + source + (splits > 0 ? " · Best splits " + splits : "")));
+            rows.add(Ui.line(count + " checkpoints, " + source + (splits > 0 ? " · " + splits + " best splits" : "")));
         }
         return Ui.card(Ui.header(name, Ui.value(time(millis) + "." + millis / 100 % 10)), rows);
     }

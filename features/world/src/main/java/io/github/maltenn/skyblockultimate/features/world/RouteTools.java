@@ -93,7 +93,8 @@ final class RouteTools {
 
     static List<Waypoint> structure(List<Waypoint> source, int count) {
         if (count < 2 || count >= source.size())
-            throw new IllegalArgumentException("Choose at least 2 stops and fewer than " + source.size());
+            throw new IllegalArgumentException(source.size() < 3 ? "This route is too short to shorten"
+                    : "Choose 2 to " + (source.size() - 1) + " stops");
         var points = new ArrayList<Waypoint>(count);
         int start = 0;
         for (int i = 1; i <= count; i++) {

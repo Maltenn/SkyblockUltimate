@@ -66,7 +66,7 @@ public final class Pickobulus implements Feature {
         actual = context.own(values.publish(LAST_ACTUAL));
         card = context.own(values.publish(CARD));
         context.own((Subscription) this::reset);
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Pickobulus")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("hud." + ID)
                 .show(Show.WHEN_ACTIVE).activity(CARD).rows(2)
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 320))
                 .content(r -> r.get(CARD).map(PickobulusCard::render).orElse(Element.EMPTY))

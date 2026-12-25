@@ -574,12 +574,12 @@
             "Card shows game, score, tokens and the game's stats",
             "Goal rows count up and a finished goal gives one line",
             "Solver box sits on sand and clue numbers match chat",
-            "Yellow Fish and zombie colours match what you see",
+            "Yellow Fish and zombie colors match what you see",
             "Lamp countdown starts when the lamp lights",
             "Ticket line only once, only in the Carnival",
             "No alert after the warp",
             "Note the Fisherman's start line and Catch a Fish end title",
-            "Check Fruits: meaning and the zombies' armour slot",
+            "Check Fruits: meaning and the zombies' armor slot",
             "Record the end-of-Carnival box"
           ],
           "optional": true,
@@ -790,7 +790,7 @@
         },
         {
           "id": "ah_browser",
-          "title": "Auctions Browser card",
+          "title": "Auction deals card",
           "where": "Hub, Auction House",
           "todo": [
             "Open Auctions Browser, Tools & Misc",
@@ -863,7 +863,7 @@
             "Fill a small buy order, claim it, sell it by offer",
             "Claim the coins and compare with your purse",
             "Open a busy product, hold Shift on it later",
-            "Keep a product open until Refresh reaches 0:00"
+            "Keep a product open until Prices update reaches 0:00"
           ],
           "judge": [
             "Quick amounts and Max work",
@@ -873,13 +873,13 @@
             "Your orders show filled/outbid",
             "Note an order's Expires in line",
             "Today's traded coins match your own trades",
-            "Flips card: cost, profit and tax match your own sum",
+            "Bazaar flips card: cost, profit and tax match your own sum",
             "Sell claim coins are after tax; note the tax line",
             "Market panel: prices, chart, buy orders, offers",
-            "Depth levels match the order buttons' lore",
+            "In orders levels match the order buttons' lore",
             "Your order shows You in the ladder",
             "Age chip shows beside live orders too",
-            "Refresh counts down, then the age drops to <1m"
+            "Prices update counts down, then the age drops to <1m"
           ],
           "features": [
             "price-bazaar",
@@ -1186,17 +1186,17 @@
         },
         {
           "id": "armor_color",
-          "title": "Armour colours",
+          "title": "Armor colors",
           "where": "Anywhere, Auction House for samples",
           "todo": [
-            "Hover a normal coloured armour piece, then hold Shift",
+            "Hover a normal colored armor piece, then hold Shift",
             "Hover a dyed piece and hold Shift",
-            "Search the Auction House for exotic armour and hover it",
-            "Hover Crystal and Fairy armour"
+            "Search the Auction House for exotic armor and hover it",
+            "Hover Crystal and Fairy armor"
           ],
           "judge": [
             "Normal pieces show nothing extra without Shift",
-            "The hex matches the colour you see",
+            "The hex matches the color you see",
             "An exotic piece names its kind, Shift shows the original",
             "Normal Crystal and Fairy pieces are not called exotic"
           ],
@@ -1217,7 +1217,7 @@
             "Check labels in Dungeon Classes, Choose Pet, Bazaar books"
           ],
           "judge": [
-            "Enchants are grouped and coloured",
+            "Enchants are grouped and colored",
             "Shift marks edited lines and names the feature",
             "Stars and essence costs show",
             "Shift lists what the item still lacks",
@@ -1443,7 +1443,7 @@
           ],
           "judge": [
             "Scrolling goes past 100 lines",
-            "Earlier chat line, then old messages with colours and hovers",
+            "Earlier chat line, then old messages with colors and hovers",
             "Private messages were not restored",
             "No alert or rule fired twice on join"
           ],
@@ -1526,7 +1526,7 @@
           "title": "Player tags",
           "where": "Hub, with a friend",
           "todo": [
-            "/sbu tag <friend> carry, then /sbu tag <friend> colour aqua",
+            "/sbu tag <friend> carry, then /sbu tag <friend> color aqua",
             "Walk up to them, then have them sneak",
             "Have them change lobby, then join yours",
             "Turn on combat.player_tags.lobby_alert, repeat the join",
@@ -1591,7 +1591,7 @@
             "Type /pc !wp test the same way",
             "In a party: bind Share, press it twice",
             "Send the same share twice",
-            "Check party notes with colours, spaces and | separators",
+            "Check party notes with colors, spaces and | separators",
             "Type /sbu line ~ ~ ~30 and walk to its end"
           ],
           "judge": [
@@ -1662,7 +1662,7 @@
         },
         {
           "id": "walked_paths",
-          "title": "Walked paths",
+          "title": "Guide lines around walls",
           "where": "Hub",
           "optional": true,
           "todo": [
@@ -1947,7 +1947,7 @@
             "Warp once, then step on the pad without a destination"
           ],
           "judge": [
-            "Linked pads read → and the name in its own colour",
+            "Linked pads read → and the name in its own color",
             "The other pad reads Not set",
             "Menu labels match the pad names"
           ],
@@ -2036,9 +2036,9 @@
             "Make one wrong click at the end"
           ],
           "judge": [
-            "The list matches the colours shown",
-            "The green tint is always the next colour",
-            "Twice the same colour shows x2",
+            "The list matches the colors shown",
+            "The green tint is always the next color",
+            "Twice the same color shows x2",
             "Every click goes through, also the wrong one",
             "Round and goal match the menu"
           ],
@@ -2408,7 +2408,7 @@
             "Costs in the Shift breakdown match the lore",
             "Stacked entries count the whole stack",
             "A tick and the buy count match what you hold",
-            "All tiers adds up; the Bazaar opens on that essence",
+            "All levels adds up; the Bazaar opens on that essence",
             "Slot numbers do not cover anything else"
           ],
           "features": [
@@ -2522,7 +2522,7 @@
           ],
           "judge": [
             "The icon sits right after the name",
-            "Rank colours, hover and click on the name still work",
+            "Rank colors, hover and click on the name still work",
             "No double icon where Hypixel already shows one",
             "Note how Stranded players look in the tab list"
           ],
@@ -2541,7 +2541,7 @@
           "todo": [
             "Turn on everyday.chat_format, change nothing",
             "Remove rank from the order, set prefix short",
-            "Set name colour to level, level brackets off",
+            "Set name color to level, level brackets off",
             "Read all chat, party and guild lines",
             "Hover and click a moved name",
             "Have a guest talk on your private island",
@@ -3405,7 +3405,7 @@
             "Warp together, then leave the party"
           ],
           "judge": [
-            "One outline per visible member, tag colours take priority",
+            "One outline per visible member, tag colors take priority",
             "Only saved tags remain after leaving"
           ],
           "enable": [
@@ -3521,7 +3521,7 @@
           "where": "The End, Void Slate",
           "todo": [
             "Use /sbu record during a planned sacrifice",
-            "Hold HUD details after bonus loot"
+            "While I hold the details key: press it after bonus loot"
           ],
           "judge": [
             "Check exact gear and loot names against price names",
@@ -4007,7 +4007,7 @@
             "Hit a mob and open the Types card"
           ],
           "judge": [
-            "Each icon reads as the right type in its colour",
+            "Each icon reads as the right type in its color",
             "Health and name stay the same",
             "Types card shows the right enchant",
             "Unknown glyphs are listed"
@@ -4552,7 +4552,7 @@
             "Frog lore tiers read like Bronze ✔ (12)",
             "Frog card and grid match the game's menu",
             "Lotus on the tooltip is what Ribery gives",
-            "New frog title once; dup line shows (#n · dup)"
+            "New frog title once; duplicate line shows (#n · duplicate)"
           ],
           "features": [
             "fish-trophy-frogs"
@@ -5151,7 +5151,7 @@
           "judge": [
             "Your dot and arrow match where you face",
             "Caves you walked and looked into show their shape",
-            "Zone colours change where the sidebar does",
+            "Zone colors change where the sidebar does",
             "Card fades while mining, returns on the move",
             "Walked cells and places return in the same lobby",
             "Search names the zone of the missing crystal",
@@ -5258,7 +5258,7 @@
             "Aim at Ruby, Topaz and one 0.27 gem; time one block"
           ],
           "judge": [
-            "Gem name matches the glass colour",
+            "Gem name matches the glass color",
             "Ticks and speed gap match the observed break time",
             "Boost changes the estimate when tab speed rises"
           ],
@@ -5283,7 +5283,7 @@
           ],
           "judge": [
             "Box sits on the particle spot",
-            "Colour changes only when aimed",
+            "Color changes only when aimed",
             "No flicker between particles",
             "Nothing shows while mining mobs or air"
           ],
@@ -5400,7 +5400,7 @@
           ],
           "judge": [
             "Dot and arrow match where you face",
-            "Area colours change where the sidebar does",
+            "Area colors change where the sidebar does",
             "Other level is dimmed, yours is bright",
             "Landmark cells sit on the NPCs (wiki values)",
             "Camp distance points the right way home",
@@ -5633,13 +5633,13 @@
         },
         {
           "id": "carpets",
-          "title": "Carpet colours",
+          "title": "Carpet colors",
           "where": "Dwarven Mines, any mithril vein",
           "todo": [
             "Stand at a vein that has carpets in it",
             "Turn on mining.carpets",
-            "Change the colour to lime, then back to red",
-            "Try to mine a recoloured carpet of each kind",
+            "Change the color to lime, then back to red",
+            "Try to mine a recolored carpet of each kind",
             "Do the same in the Glacite Tunnels",
             "Warp to the Hub and back"
           ],
@@ -5647,7 +5647,7 @@
             "Only carpets change, ore looks as before",
             "Note which carpet kinds can be mined",
             "The change is quick, no long stutter",
-            "Hub carpets keep their colours"
+            "Hub carpets keep their colors"
           ],
           "features": ["mine-carpets"],
           "enable": ["mining.carpets"],
@@ -6041,10 +6041,10 @@
         },
         {
           "id": "shulker_colors",
-          "title": "Hideonleaf colour",
+          "title": "Hideonleaf color",
           "where": "Galatea canopy, then Torrhus Canyon",
           "todo": [
-            "Find a Hideonleaf, note its own colour",
+            "Find a Hideonleaf, note its own color",
             "Turn on foraging.shulker_colors",
             "Look from near and far, then from behind leaves",
             "Change hideonleaf to cyan, then to off",
@@ -6052,11 +6052,11 @@
             "Do the same with a Hideonsun in Torrhus Canyon"
           ],
           "judge": [
-            "The shulker changes colour at once",
+            "The shulker changes color at once",
             "Nothing shows through leaves or walls",
             "Critters outline and label still appear",
             "Catching works and counts as before",
-            "Note shulkers that kept their colour"
+            "Note shulkers that kept their color"
           ],
           "features": [
             "forage-shulker"
@@ -6408,7 +6408,7 @@
             "Look at one mark from behind a wall"
           ],
           "judge": [
-            "Each kind boxed in its colour, labels on the nearest",
+            "Each kind boxed in its color, labels on the nearest",
             "Only Sea Lumies with 3 or more pickles boxed",
             "No box shows through walls",
             "Plants far off get a box once in plain sight",
@@ -7814,7 +7814,7 @@
             "With a Fairy room, compare its door with the real map"
           ],
           "judge": [
-            "Rooms, shapes and colours match the vanilla map",
+            "Rooms, shapes and colors match the vanilla map",
             "Doors: Wither amber and Blood red where the map has them",
             "White/green/✖ states match",
             "Teammate faces in the right rooms, own arrow right",
@@ -8420,7 +8420,7 @@
           "optional": true,
           "todo": [
             "Turn on the Volcano widget in /tab",
-            "Stay 15 minutes, note every status word and its colour",
+            "Stay 15 minutes, note every status word and its color",
             "If it erupts, note chat and fish for a Gusher"
           ],
           "judge": [
@@ -9133,7 +9133,7 @@
             "Defense block gets Break and a line to its mob",
             "Mark goes when the block is broken",
             "Check marks through walls: there must be none",
-            "Note the glass colour and what lapis turns into"
+            "Note the glass color and what lapis turns into"
           ],
           "features": [
             "rift-metal"
@@ -9290,14 +9290,14 @@
           "optional": true,
           "todo": [
             "Wear the Retro-Encabulating Visor",
-            "Hack a terminal and pick its colour",
+            "Hack a terminal and pick its color",
             "Do two more terminals",
             "Hack every other terminal you pass"
           ],
           "judge": [
             "Green mark only on a lined-up button",
             "Clicks and tooltips act as normal",
-            "Note the colour picker item names and lore",
+            "Note the color picker item names and lore",
             "Line says Red terminal done with count",
             "Markers only on unfinished terminals"
           ],
@@ -9406,7 +9406,7 @@
             "Watch it for ten seconds, then step behind a wall",
             "Pick it up",
             "Find a spot with two orbs",
-            "Look at other coloured swirls in the Rift"
+            "Look at other colored swirls in the Rift"
           ],
           "judge": [
             "Only marked swirls fade. The box follows the orb",
@@ -9742,7 +9742,7 @@
             "No guess after the last burrow of a chain",
             "Spade use makes the guess exact when they agree",
             "Note whether arrow dust comes before or after the dug line",
-            "Note the three arrow colours and their distances"
+            "Note the three arrow colors and their distances"
           ],
           "features": [
             "diana-arrow"
@@ -9769,10 +9769,10 @@
           "judge": [
             "Chains count matches the chains you started",
             "Guesses and burrows show the right step, like 2/4",
-            "The last burrow of a chain has the end colour",
+            "The last burrow of a chain has the end color",
             "Finished and failed chains leave the count",
             "Burrows and guesses are still true after a lobby change",
-            "Note the exact dig line, the counter colour and spacing",
+            "Note the exact dig line, the counter color and spacing",
             "Note whether an 8-step chain shows (n/8)"
           ],
           "features": [
@@ -9895,10 +9895,10 @@
         },
         {
           "id": "diana_loot",
-          "title": "Diana loot",
+          "title": "Diana profit",
           "where": "Hub, while Diana is mayor, spade in hand",
           "todo": [
-            "Show the Diana loot card in /sbu hud",
+            "Show the Diana profit card in /sbu hud",
             "Dig 20 burrows",
             "Kill the mobs you dig up",
             "Note a coin burrow and a treasure item",
@@ -9920,7 +9920,7 @@
           "title": "Diana history",
           "where": "Hub, while Diana is mayor",
           "todo": [
-            "Show the Diana loot card in /sbu hud",
+            "Show the Diana profit card in /sbu hud",
             "Dig 10 burrows, then type /sbu diana",
             "Hold the details key and read the rows",
             "Open chat and click the card a few times",
@@ -9929,7 +9929,7 @@
           ],
           "judge": [
             "No card before the command",
-            "This event matches the Diana loot card",
+            "This event matches the Diana profit card",
             "One bar per event, the chosen one stands out",
             "Then and Today both look right",
             "The card closes by itself"
@@ -10177,7 +10177,7 @@
           ],
           "judge": [
             "Only your own Jerry is outlined",
-            "Colour matches the Jerry's colour",
+            "Color matches the Jerry's color",
             "Card arrow points the right way",
             "Hits row changes as you hit (or not)",
             "Note a Blue or Purple tag word for word",
@@ -10471,7 +10471,7 @@
             "Type /sbu runs"
           ],
           "judge": [
-            "Live score against the end screen score",
+            "Dungeon score against the end screen score",
             "The marked Livid is the real one, nobody else vanishes",
             "Goldor timer against his real hits",
             "Score and splits go on after the rejoin",

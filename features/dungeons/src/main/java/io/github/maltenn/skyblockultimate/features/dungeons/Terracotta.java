@@ -71,7 +71,7 @@ public final class Terracotta implements Feature {
         waiting = context.own(values.publish(WAITING));
         next = context.own(values.publish(NEXT));
         card = context.own(values.publish(CARD));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Terracotta")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("F6 Terracottas")
                 .placement(Placement.below(Id.of("dungeons.splits"), 4)).show(Show.WHEN_ACTIVE)
                 .activity(CARD).happening(v -> v.get(CARD).isPresent()).content(Terracotta::content)
                 .preview(CARD, new Card(48, null, 3, "4.2s", false, true)).build()));
@@ -236,9 +236,9 @@ public final class Terracotta implements Feature {
         String timer = card.left == null ? duration(card.elapsed) : "~" + duration(card.left) + " left";
         var header = Ui.header("Terracotta", Ui.value(timer, Tone.ACCENT));
         if (card.next == null) return Ui.card(header, List.of());
-        if (!card.available) return Ui.card(header, List.of(Ui.hint("Respawns unavailable")));
+        if (!card.available) return Ui.card(header, List.of(Ui.hint("Cannot tell when they come back")));
         return Ui.card(header, List.of(
                 Ui.row("Back in", card.next, card.warning ? Tone.WARNING : Tone.NEUTRAL),
-                Ui.row("Waiting", Integer.toString(card.waiting), Tone.NEUTRAL)));
+                Ui.row("Still to come back", Integer.toString(card.waiting), Tone.NEUTRAL)));
     }
 }

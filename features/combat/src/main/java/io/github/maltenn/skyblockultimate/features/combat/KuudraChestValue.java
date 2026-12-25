@@ -149,7 +149,7 @@ final class KuudraChestValue {
             var tier = chest.key();
             var offer = book.plan(tier, new KeyBook.Resources(Map.of(), null, false, null, prices)).offer();
             boolean coins = npc || options.keyCost().equals("coins");
-            source = (offer.materialsRead() || offer.coins() != tier.coins ? "your shop" : "~ default")
+            source = (offer.materialsRead() || offer.coins() != tier.coins ? "your shop" : "usual price")
                     + (coins ? " · coins only" : "");
             if (coins) cost = offer.coins();
             else {

@@ -120,7 +120,7 @@ class TickTimersTest {
         network(20);
         assertEquals(2, done.size());
         assertEquals(4, ends.size());
-        assertEquals(List.of("title Terminals open", "sound PING", "title Necron", "sound PING"), game.alerts());
+        assertEquals(List.of("title Terminals open", "sound PING", "title Necron starts", "sound PING"), game.alerts());
         advance(2999);
         assertNotSame(Element.EMPTY, content(values));
         advance(1);
@@ -185,7 +185,7 @@ class TickTimersTest {
         assertSame(Element.EMPTY, content(values));
         assertEquals(60L, values.get(NEXT).orElseThrow());
         advance(3000);
-        assertEquals("Necron", values.get(Id.of("sbu.alert.line")).orElseThrow());
+        assertEquals("Necron starts", values.get(Id.of("sbu.alert.line")).orElseThrow());
         assertTrue(game.alerts().isEmpty());
     }
 

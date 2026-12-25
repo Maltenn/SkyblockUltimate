@@ -58,7 +58,7 @@ final class ContestPaceCards {
         String chip = c.placement;
         if (live.word() != null && live.top() > 0) chip += " · " + top(live.top());
         var rows = new ArrayList<Element>();
-        if (c.target == null) rows.add(Ui.hint("Top bracket"));
+        if (c.target == null) rows.add(Ui.hint("Highest medal reached"));
         else if (c.need > 0) {
             rows.add(Ui.row(c.target.title() + " in ~" + score(c.gap), "need ~" + score(c.need) + "/min",
                     c.need > live.pace() || live.paused() ? Tone.WARNING : Tone.SUCCESS));
@@ -79,11 +79,11 @@ final class ContestPaceCards {
             if (c.current != null && b.compareTo(c.current) >= 0) continue;
             long need = ContestPace.needed(e.score(), live.count(), live.seconds());
             details.add(Ui.row(b.title() + " ~" + score(e.score()), (need > 0 ? "need ~" + score(need)
-                    + "/min · " : "") + "safe ~" + score(e.safe())));
+                    + "/min · " : "") + "safe from ~" + score(e.safe())));
         }
         if (source != null) {
             long days = Math.max(0, c.day - Math.floorDiv(source.newest().start().getEpochSecond(), 86400));
-            details.add(Ui.hint(ContestCards.contests(source.count()) + (source.mixed() ? " · mixed" : "")
+            details.add(Ui.hint(ContestCards.contests(source.count()) + (source.mixed() ? " · other crops too" : "")
                     + " · newest " + (days == 0 ? "today" : days + "d ago")));
         }
         var groups = new ArrayList<Element>();
@@ -106,8 +106,8 @@ final class ContestPaceCards {
                 if (minutes > ContestPace.MINUTES) {
                     long had = book.fortune(crop);
                     long need = fortune ? ContestPace.fortune(estimate.score(), pace, had) : 0;
-                    text += need > had ? String.format(Locale.ROOT, " · needs ~%,d Fortune (+%,d)", need, need - had)
-                            : " · needs " + Math.ceil(minutes / 2) / 10 + "x pace";
+                    text += need > had ? String.format(Locale.ROOT, " · needs about %,d Fortune (%,d more)", need, need - had)
+                            : " · needs " + Math.ceil(minutes / 2) / 10 + " times your pace";
                 } else {
                     text += " · in ~" + Sprays.time((long) Math.ceil(minutes * 60)) + " at " + score(pace) + "/min";
                 }

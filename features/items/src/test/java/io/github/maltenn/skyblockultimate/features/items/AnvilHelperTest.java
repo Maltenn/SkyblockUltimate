@@ -83,7 +83,7 @@ class AnvilHelperTest {
     void withPrices() {
         prices();
         String card = show(four, four);
-        for (String row : List.of("Expected", "Sharpness IV + IV → V", "Cost 140 levels", "Value +300k")) {
+        for (String row : List.of("Expected", "Sharpness IV + IV → V", "Cost 140 levels", "Combining: +300k coins")) {
             assertTrue(card.contains(row), card);
         }
         assertEquals(300000L, values.get(AnvilHelper.CHANGE).orElseThrow());
@@ -91,10 +91,10 @@ class AnvilHelperTest {
 
     @Test
     void withoutPricesThenRefresh() {
-        assertFalse(show(four, four).contains("Value "));
+        assertFalse(show(four, four).contains("Combining"));
         assertTrue(values.get(AnvilHelper.CHANGE).isEmpty());
         prices();
-        assertTrue(show(four, four).contains("Value +300k"));
+        assertTrue(show(four, four).contains("Combining: +300k coins"));
         assertEquals(1, ready.size());
     }
 
@@ -188,7 +188,7 @@ class AnvilHelperTest {
         prices();
         show(four, four);
         settings.set(AnvilHelper.VALUE, false);
-        assertFalse(show(four, four).contains("Value +300k"));
+        assertFalse(show(four, four).contains("Combining: +300k coins"));
         settings.set(AnvilHelper.PANEL, false);
         assertFalse(show(four, four).contains("Expected"));
     }

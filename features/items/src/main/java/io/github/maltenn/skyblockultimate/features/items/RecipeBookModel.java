@@ -170,7 +170,7 @@ final class RecipeBookModel implements ClientMenus.Model {
                 filter(request.uses(), request.drops() || last ? null : RecipeKind.values()[next],
                         last && !request.uses());
             });
-            button(48, "compass", request.uses() ? "Uses" : "Makes",
+            button(48, "compass", request.uses() ? "Showing: what uses it" : "Showing: what makes it",
                     () -> filter(!request.uses(), request.kind(), false));
         } else if (RecipeBookSearch.mob(page.key).isPresent()) {
             pages = drops(index.sources.mobs.get(RecipeBookSearch.mob(page.key).getAsInt()));
@@ -188,7 +188,7 @@ final class RecipeBookModel implements ClientMenus.Model {
             });
         }
         if (clock != null && !CraftChoices.SESSION.of(details.values()).saved(details).isEmpty())
-            button(50, "chest", "Pinned, buy list & recent", () -> saved(0));
+            button(50, "chest", "Pinned, buy list and recent", () -> saved(0));
         if (page.number > 0) button(45, "arrow", "Previous", () -> move(-1));
         if (page.number + 1 < pages) button(53, "arrow", "Next", () -> move(1));
         button(49, "paper", (page.number + 1) + "/" + pages, null);
@@ -239,12 +239,12 @@ final class RecipeBookModel implements ClientMenus.Model {
             var lore = new ArrayList<String>();
             chance(drop, lore);
             double worth = details.worth(drop);
-            if (worth > 0) lore.add("~" + Format.coins(worth) + " per kill");
+            if (worth > 0) lore.add("~" + Format.coins(worth) + " coins per kill");
             item(i - start, drop.key(), drop.count(), lore, openable(drop.key()));
         }
         double total = mob.drops().stream().mapToDouble(d -> Math.max(0, details.worth(d))).sum();
         var lore = about(mob);
-        if (total > 0) lore.add("~" + Format.coins(total) + " per kill");
+        if (total > 0) lore.add("~" + Format.coins(total) + " coins per kill");
         items.add(new MenuItem(48, icon(mob), Optional.empty(), 1, mob.name(), lore));
         return Math.max(1, Math.ceilDiv(mob.drops().size(), PAGE));
     }
@@ -325,7 +325,7 @@ final class RecipeBookModel implements ClientMenus.Model {
         if (pins.stream().anyMatch(p -> p.query().equalsIgnoreCase(key))) {
             button(47, "emerald", "On buy list", null);
         } else if (pins.size() >= 12) {
-            button(47, "chest", "Buy list full", null);
+            button(47, "chest", "Buy list is full", null);
         } else button(47, "emerald", "Add to buy list", () -> {
             if (!settings.get(BUY_LIST) || !settings.get(ShoppingList.ITEMS).equals(current)) return;
             settings.set(ShoppingList.ITEMS, (current.isBlank() ? "" : current + "; ") + key + ":" + output.count());

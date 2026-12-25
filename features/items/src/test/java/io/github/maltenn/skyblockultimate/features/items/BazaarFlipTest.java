@@ -110,8 +110,8 @@ class BazaarFlipTest {
         assertEquals(List.of(Map.of("item", "Coal", "amount", 5L, "cost", 50.0, "kind", "offer",
                 "profit", 49.0, "revenue", 99.0, "percent", 98.0, "tax", 1.0,
                 "tax_known", true, "exact", true)), sold);
-        assertEquals(List.of("Flip · Coal · +49 (98%)"), lines);
-        assertTrue(get(CARD).draw().toString().contains("1.25% · setting"));
+        assertEquals(List.of("Flip profit · Coal · +49 (98%)"), lines);
+        assertTrue(get(CARD).draw().toString().contains("1.25% assumed"));
         settings.set(SALE_LINE, false);
         claim();
         chat("[Bazaar] Sold 5x Coal for 0.5 coins!");
@@ -119,7 +119,7 @@ class BazaarFlipTest {
         assertEquals(1, lines.size());
         assertTrue(get(CARD).profit() < 0);
         chat("[Bazaar] Cancelled! Refunded 123 coins from cancelling Buy Order!");
-        assertTrue(get(CARD).draw().toString().contains("Check orders"));
+        assertTrue(get(CARD).draw().toString().contains("Open Manage Orders to update"));
         chat("[Bazaar] Sell Offer Setup! 5x Coal for 100 coins.");
         chat("[Bazaar] Cancelled! Refunded 5x Coal from cancelling Sell Offer!");
         assertEquals("Coal", get(BazaarReorder.ITEM));
@@ -144,7 +144,7 @@ class BazaarFlipTest {
         chat("[Bazaar] Sold 2x Coal for 100 coins!");
         assertEquals(79L, get(PROFIT_SESSION));
         assertEquals(1.0, sold.getFirst().get("tax"));
-        assertTrue(get(CARD).draw().toString().contains("1% · read"));
+        assertTrue(get(CARD).draw().toString().contains("1%"));
         game.services().flush();
         healthy();
         start();

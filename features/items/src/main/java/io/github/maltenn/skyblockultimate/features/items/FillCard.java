@@ -22,7 +22,7 @@ record FillCard(List<Row> rows, String chip, Tone tone, String hint, boolean act
         return new FillCard(List.of(new Row("Wheat", "~64/64 filled · Likely done", Tone.SUCCESS),
                 new Row("Clay", "~40–65% filled · ~2h–5h left", Tone.SUCCESS),
                 new Row("Coal", "~10–35% filled · ~1.2k ahead", Tone.WARNING)),
-                "Prices 3m old", Tone.NEUTRAL, "read 2h ago · open Manage Orders", true);
+                "prices 3m old", Tone.NEUTRAL, "Read 2h ago · open Manage Orders", true);
     }
 
     static String range(Estimate e, long amount, boolean percent) {
@@ -43,12 +43,12 @@ record FillCard(List<Row> rows, String chip, Tone tone, String hint, boolean act
     static Row row(Tracked order, Estimate e, Optional<Depth> depth, long now) {
         String value = range(e, order.amount, order.amount >= 100);
         String label = switch (e.status()) {
-            case READ -> "Read";
+            case READ -> "Exact";
             case LIKELY_FILLED -> "Likely done";
             case FILLING -> "";
             case QUEUED -> depth.map(d -> "~" + ahead(d, order) + " ahead"
-                    + (now - d.at() > 900_000 ? " " + OrderCard.age(now - d.at()) + " ago" : "")).orElse("Queued");
-            case UNKNOWN -> "Unknown";
+                    + (now - d.at() > 900_000 ? " (" + OrderCard.age(now - d.at()) + " ago)" : "")).orElse("In the queue");
+            case UNKNOWN -> "No estimate yet";
         };
         Tone color = switch (e.status()) {
             case FILLING, LIKELY_FILLED -> Tone.SUCCESS;

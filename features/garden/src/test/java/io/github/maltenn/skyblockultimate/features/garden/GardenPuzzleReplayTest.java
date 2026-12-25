@@ -207,10 +207,10 @@ class GardenPuzzleReplayTest {
             now += 100;
             game.kernel().events().post(drum(A, now));
         }
-        assertTrue(card().toString().contains("Starting over"));
+        assertTrue(card().toString().contains("starting over"));
         assertTrue(values.get(Phantomleaf.SPOT).isEmpty());
         now += 5000;
-        assertFalse(card().toString().contains("Starting over"));
+        assertFalse(card().toString().contains("starting over"));
         read(A);
         read(B);
         read(C);

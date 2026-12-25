@@ -185,7 +185,7 @@ class WaterBoardSolverTest {
         game.kernel().events().post(new BlockChanged("minecraft:gold_block", AIR, FRAME.at(15,77,26), 500));
         game.ticks(10);
         assertEquals(List.of(Map.of("reason","identity")), changes);
-        assertEquals("Levers re-read", values.get(CARD).orElseThrow().hint());
+        assertEquals("Levers checked again", values.get(CARD).orElseThrow().hint());
     }
 
     /** Water has just entered a board where the next lever waits until it reaches the fork in this row. */
@@ -273,7 +273,7 @@ class WaterBoardSolverTest {
         game.kernel().events().post(new BlockChanged(AIR, "minecraft:coal_block", coal, now));
         game.ticks(5);
         assertEquals("replanned", values.get(STATE).orElseThrow());
-        assertEquals("Re-planned", values.get(CARD).orElseThrow().hint());
+        assertEquals("New plan", values.get(CARD).orElseThrow().hint());
         for (int i = 0; i < 41; i++) {
             now += 50;
             game.ticks(1);

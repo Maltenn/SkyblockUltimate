@@ -113,7 +113,7 @@ class SimonSaysTest {
         assertEquals(1L, values.get(LEFT).orElseThrow());
         press(a);
         assertEquals("B1", wrong.getFirst().get("expected"));
-        assertEquals("Simon Says: off sequence", values.get(
+        assertEquals("Simon Says: wrong button", values.get(
                 io.github.maltenn.skyblockultimate.api.value.ValueKey.of("sbu.alert.line", String.class)).orElseThrow());
         assertTrue(game.alerts().isEmpty());
         show(a,c);
@@ -211,7 +211,7 @@ class SimonSaysTest {
         poll(true);
         assertEquals("polled", stages.getFirst().get("timing"));
         var card = values.get(CARD).orElseThrow();
-        assertEquals("~Stage 2/4", card.stage());
+        assertEquals("Stage 2/4", card.stage());
         assertEquals("Press 1/2", card.label());
         assertEquals("A1 B1", values.get(SEQUENCE).orElseThrow());
         mark(a);
@@ -249,7 +249,7 @@ class SimonSaysTest {
         show(a, b);
         press(b);
         assertEquals("A1", wrong.getFirst().get("expected"));
-        assertEquals("Off sequence", values.get(CARD).orElseThrow().label());
+        assertEquals("Wrong button", values.get(CARD).orElseThrow().label());
         assertTrue(game.said().isEmpty(), game.said().toString());
     }
 

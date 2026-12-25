@@ -6,13 +6,16 @@ import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import io.github.maltenn.skyblockultimate.core.ErrorSink;
+import io.github.maltenn.skyblockultimate.core.FeatureState;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.TreeMap;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
 
@@ -52,7 +55,18 @@ public final class ModCommandRegistry implements ModCommands {
     public ClipboardText clipboard() { return clipboard; }
 
     /** What to tell the player, and whether the command did its work. An empty text says nothing. */
-    public record Reply(boolean done, String text) {}
+    public record Reply(boolean done, String text, String fill) {
+        /** @param fill what a click puts into the chat box, empty for nothing */
+        public Reply {}
+
+        public Reply(boolean done, String text) {
+            this(done, text, "");
+        }
+
+        Reply(CommandHelp.Answer answer) {
+            this(false, answer.text(), answer.fill());
+        }
+    }
 
     private record Entry(Id owner, Command command) {}
 
@@ -63,9 +77,27 @@ public final class ModCommandRegistry implements ModCommands {
     /** Words seen this session, so a switched off feature can be named. */
     private final TreeMap<String, Id> known = new TreeMap<>();
 
+    private final CommandHelp help;
+
     public ModCommandRegistry(ClientThread thread, ErrorSink errors) {
+        this(thread, errors, ignored -> FeatureState.DISABLED, () -> false);
+    }
+
+    /** @param states the state of a feature, to say why its command does not work now */
+    public ModCommandRegistry(ClientThread thread, ErrorSink errors, Function<Id, FeatureState> states,
+                              BooleanSupplier paused) {
         this.thread = thread;
         this.errors = errors;
+        help = new CommandHelp(states, paused, () -> {
+            var words = new TreeMap<String, Id>();
+            running.forEach((word, entry) -> words.put(word, entry.owner));
+            return words;
+        });
+    }
+
+    /** {@code /sbu help}, and why a command does not work now. */
+    public CommandHelp help() {
+        return help;
     }
 
     @Override
@@ -91,19 +123,25 @@ public final class ModCommandRegistry implements ModCommands {
         var entry = running.get(word);
         if (entry == null) {
             Id owner = known.get(word);
-            return new Reply(false, owner == null ? "No command /sbu " + word
-                    : "/sbu " + word + " is not on here. See /sbu settings " + owner);
+            // An add-on's command that ran before: the table does not know it.
+            if (owner != null && CommandTable.of(word).isEmpty()) {
+                var why = help.unavailable(word, owner, "");
+                if (why.isPresent()) return new Reply(why.get());
+            }
+            return new Reply(help.unknown(text));
         }
         Thread previous = commandThread;
         commandThread = Thread.currentThread();
         try {
-            return new Reply(true, entry.command.run(space < 0 ? "" : text.substring(space + 1).strip()));
+            return new Reply(true, entry.command.run(
+                    space < 0 ? "" : CommandTable.translate(word, text.substring(space + 1).strip())));
         } catch (IllegalArgumentException e) {
-            return new Reply(false, e.getMessage() == null ? "Cannot read that" : e.getMessage());
+            return new Reply(false, e.getMessage() == null 
+                    ? "Cannot use that. See /sbu help " + word : e.getMessage());
         } catch (RuntimeException | LinkageError | AssertionError e) {
             commandThread = previous;
             errors.report(entry.owner, "command /sbu " + word, e);
-            return new Reply(false, "/sbu " + word + " failed");
+            return new Reply(false, "/sbu " + word + " stopped with an error. See /sbu diagnostics", "/sbu diagnostics");
         } finally {
             commandThread = previous;
         }
@@ -126,6 +164,19 @@ public final class ModCommandRegistry implements ModCommands {
             for (String option : entry.command.suggest(typed.substring(space + 1))) {
                 if (option.toLowerCase(Locale.ROOT).startsWith(rest)) lines.add(word + " " + option);
             }
+            String own = CommandTable.translate(word, rest);
+            int verb = rest.indexOf(' ');
+            // After a usual verb comes what the command offers after its own.
+            if (lines.isEmpty() && verb > 0 && !own.isEmpty() && !own.equals(rest.strip())) {
+                String after = rest.substring(verb + 1);
+                String start = after.isBlank() ? own + " " : own.substring(0, own.length() - after.strip().length());
+                for (String option : entry.command.suggest(start + after)) {
+                    if (option.toLowerCase(Locale.ROOT).startsWith(start + after)) {
+                        lines.add(word + " " + rest.substring(0, verb + 1) + option.substring(start.length()));
+                    }
+                }
+            }
+            if (lines.isEmpty()) CommandTable.suggest(word, rest).forEach(fixed -> lines.add(word + " " + fixed));
         } catch (RuntimeException | LinkageError | AssertionError e) {
             errors.report(entry.owner, "command suggestions", e);
         } finally {

@@ -6,7 +6,7 @@ import java.util.*;
 final class MuseumRanking {
     record Row(MuseumChains.Entry entry, String name, double price, boolean owned) {
         String cost() {
-            return entry.bound() ? "Soulbound" : Double.isFinite(price) ? Format.shortNumber(price) : "?";
+            return entry.bound() ? "Soulbound" : Double.isFinite(price) ? Format.shortNumber(price) : "no price";
         }
         String xp() { return "+" + entry.xp() + " XP"; }
         double rate() { return entry.xp() > 0 ? price / entry.xp() : Double.POSITIVE_INFINITY; }

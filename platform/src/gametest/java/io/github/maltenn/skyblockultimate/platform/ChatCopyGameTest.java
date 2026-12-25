@@ -243,15 +243,15 @@ record ChatCopyGameTest(ClientGameTestContext context, TestSingleplayerContext w
         long before = saved();
         check.accept("/sbu chat history counts the saved lines " + before, before >= 5);
         CommandsGameTest.answers(context, "chat history clear");
-        check.accept("clearing them is confirmed", await("Saved chat cleared."));
+        check.accept("clearing them is confirmed", await("Saved chat deleted"));
         long after = saved();
         check.accept("and few are left " + after, after >= 0 && after < 4);
     }
 
     private long saved() {
         CommandsGameTest.answers(context, "chat history");
-        await("bytes");
-        var found = Pattern.compile("Limit \\d+, saved (\\d+), \\d+ bytes, WORKING").matcher(String.join("\n", plain()));
+        await("saved on this PC");
+        var found = Pattern.compile("(\\d+) chat messages saved").matcher(String.join("\n", plain()));
         return found.find() ? Long.parseLong(found.group(1)) : -1;
     }
 

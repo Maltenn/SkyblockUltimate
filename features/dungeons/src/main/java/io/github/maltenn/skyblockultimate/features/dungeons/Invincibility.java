@@ -119,7 +119,7 @@ public final class Invincibility implements Feature {
         seconds.put(SPIRIT, context.own(values.publish(SPIRIT_SECONDS)));
         seconds.put(PHOENIX, context.own(values.publish(PHOENIX_SECONDS)));
 
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Invincibility")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Masks and Phoenix")
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 320)).show(Show.WHEN_ACTIVE)
                 // Up while invincible and for a moment after a save, a swap or a mask getting ready.
                 // Not on the card itself: its countdown would keep it up for the whole cooldown.
@@ -249,7 +249,7 @@ public final class Invincibility implements Feature {
         if (saver != PHOENIX && !helmetRead()) helmet = saver;
         long tenths = tenths(clock.invincibleLeft(saver, now));
         long cooldown = seconds(clock.cooldownMillis(saver));
-        String message = saver.label + " saved you · " + duration(tenths);
+        String message = saver.label + " saved you · safe for " + duration(tenths);
         if (settings.get(TITLE)) alerts.title(message, 1.5);
         else alerts.line(message, 3);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.WARNING);
@@ -367,11 +367,11 @@ public final class Invincibility implements Feature {
             Tone tone = row.left == 0 ? Tone.SUCCESS : Tone.NEUTRAL;
             body.add(Ui.row(row.saver.label, row.left == 0 ? "Ready" : "in " + minutes(row.left), tone));
             // Not a warning tone: a card that warns stays up, here for the whole cooldown.
-            if (row.worn) body.add(Ui.chip("worn", row.left == 0 ? Tone.ACCENT : Tone.NEUTRAL));
+            if (row.worn) body.add(Ui.chip("Worn", row.left == 0 ? Tone.ACCENT : Tone.NEUTRAL));
             body.add(Ui.meter(row.fill, tone));
         }
-        if (card.learned) body.add(Ui.hint("cooldown learned"));
-        if (card.reduction > 0) body.add(Ui.hint("Mage reduction " + card.reduction + "%"));
+        if (card.learned) body.add(Ui.hint("Cooldown learned from your saves"));
+        if (card.reduction > 0) body.add(Ui.hint("Cooldown reduction " + card.reduction + "%"));
         return Ui.card(header, body);
     }
 }

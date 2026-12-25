@@ -57,10 +57,10 @@ record FossilLedger(FossilLoot.Dig dig, Optional<ChargeTrace.Usage> usage, List<
 
     String net() { return amount(profit(), partial()); }
 
-    /** A known subtotal ends in {@code +?} when something has no price. With nothing known it is only {@code ?}. */
+    /** A known subtotal says so when something has no price. With nothing known there is no number. */
     static String amount(long coins, boolean partial) {
         if (!partial) return signed(coins);
-        return coins == 0 ? "?" : signed(coins) + " +?";
+        return coins == 0 ? CorpseLedger.UNKNOWN : signed(coins) + ", some unknown";
     }
 
     void recordTo(Tracker tracker) {
@@ -97,16 +97,16 @@ record FossilLedger(FossilLoot.Dig dig, Optional<ChargeTrace.Usage> usage, List<
         for (var r : rewards) {
             if (r.priced() && r.value() < minimum) continue;
             lines.add(r.name() + (r.count() > 1 ? " ×" + r.count() : "") + "  "
-                    + (r.priced() ? compact(r.value()) : "?"));
+                    + (r.priced() ? compact(r.value()) : "no price"));
         }
         if (missingDust || dustCoins > 0 && dustCoins >= minimum) {
-            lines.add("Fossil Essence ×" + dig.dust() + "  " + (missingDust ? "?" : compact(dustCoins)));
+            lines.add("Fossil Essence ×" + dig.dust() + "  " + (missingDust ? "no price" : compact(dustCoins)));
         }
         if (dig.powder() > 0 && powderCoins >= minimum) {
             lines.add("Glacite Powder ×" + dig.powder() + "  " + compact(powderCoins));
         }
         lines.add("Loot " + compact(loot));
-        lines.add("Suspicious Scrap " + (missingCost ? "?" : scrapCost == 0 ? "used" : signed(-scrapCost)));
+        lines.add("Suspicious Scrap " + (missingCost ? "no price" : scrapCost == 0 ? "used" : signed(-scrapCost)));
         lines.add("Net " + net());
         return String.join("\n", lines);
     }

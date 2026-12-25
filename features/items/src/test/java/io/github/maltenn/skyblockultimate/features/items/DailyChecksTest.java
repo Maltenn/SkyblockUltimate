@@ -160,7 +160,7 @@ class DailyChecksTest {
         sell("449,999,999");
         assertTrue(lines.isEmpty());
         sell("1");
-        assertEquals(List.of("NPC sales 90% since 18:48 UTC"), lines);
+        assertEquals(List.of("90% of the daily NPC sale limit used since 18:48 UTC"), lines);
         assertEquals(90.0, crossings.getFirst().get("percent"));
         game.warp("mini2", "hub", "Apple", APPLE);
         assertEquals(450_000_000L, values.get(NpcLimit.USED).orElseThrow());

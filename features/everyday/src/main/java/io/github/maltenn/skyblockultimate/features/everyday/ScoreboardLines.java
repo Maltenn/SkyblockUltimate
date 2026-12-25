@@ -103,6 +103,10 @@ public final class ScoreboardLines implements Feature, ModCommands.Command {
                 return "Removed line " + rest;
             }
             case "reset" -> {
+                // What the player wrote cannot be brought back, so it takes a second command.
+                if (!book.own.isEmpty() && !rest.equals("confirm")) {
+                    return "This deletes the lines you added. To do it: /sbu scoreboard reset confirm";
+                }
                 settings.set(LINES, "");
                 return "The scoreboard is as the server sends it";
             }

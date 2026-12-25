@@ -74,8 +74,13 @@ class MiningTest {
     @Test
     void perkProgressUsesActualPriceMeasuredRateAndFreshGainsOnly() {
         chat(FIRST);
-        open(HEART, icon(1, "Mole", "Level 46/200", "Cost: 12,500 Gemstone Powder"));
         var commands = harness.services().modCommands();
+        assertEquals("Open /hotm once, then pin a perk: /sbu perk mole", commands.run("perk mole").text());
+        open(HEART, icon(1, "Mole", "Level 46/200", "Cost: 12,500 Gemstone Powder"));
+        assertTrue(commands.run("perk").text().startsWith("Pin a perk"));
+        assertTrue(commands.run("perk zzz").text().startsWith("No perk called \"zzz\""));
+        assertTrue(commands.run("perk clear").text().startsWith("Which one?"));
+        assertEquals("No perk is pinned for Mithril Powder", commands.run("perk clear mithril").text());
         assertEquals(List.of("perk Mole"), commands.suggest("perk mo"));
         tab("Powders:\n Gemstone: 100");
         assertTrue(commands.run("perk mole").text().contains("Mole 47"));
@@ -206,7 +211,7 @@ class MiningTest {
         assertEquals(Optional.of("4"), heart.text());
         assertEquals(0x55FFFF, heart.textRgb());
         var red = overlays.iconDecoration("Mole", List.of("Level 4/10", "DISABLED"), menu).orElseThrow();
-        assertEquals(Optional.of("4"), red.text());
+        assertEquals(Optional.of("off"), red.text());
         assertEquals(0xFFFF55, red.textRgb());
         assertEquals(0x66FF5555, red.highlight().orElseThrow());
         for (String rank : List.of("Level 7", "Level 7/7")) {

@@ -267,7 +267,7 @@ class PartyFinderTest {
         assertEquals(1, events.size());
         open("Party Finder", icon(12, HOST, CATA, MAGE, "Dungeon Level Required: 24"));
         assertTrue(panel(12).contains("2× Mage"));
-        assertTrue(panel(12).contains("Cata 24"));
+        assertTrue(panel(12).contains("Catacombs 24"));
         game.kernel().services().get(Settings.class).set(PartyFinder.PANEL, false);
         assertFalse(panel(12).contains("Mage"));
         open("Other", one);
@@ -282,18 +282,18 @@ class PartyFinderTest {
         var restricted = icon(13, HOST, CATA, ARCHER, "Dungeon Level Required: 24", "Class Level Required: 20");
         open("Party Finder", restricted);
         assertEquals(0L, values.get(PartyFinder.MATCHES).orElseThrow());
-        assertFalse(panel(13).contains("Cata 24 ✓"));
+        assertFalse(panel(13).contains("Catacombs 24 ✓"));
         open("Dungeoneering", icon(12, "Catacombs XXX"), icon(30, "Mage XX ✯"), icon(31, "Archer 19"));
         open("Party Finder", restricted);
         assertEquals(1L, values.get(PartyFinder.MATCHES).orElseThrow());
-        assertTrue(panel(13).contains("Cata 24 ✓"), panel(13));
+        assertTrue(panel(13).contains("Catacombs 24 ✓"), panel(13));
         open("Party Finder", icon(13, HOST, CATA, ARCHER, "Dungeon Level Required: 31"));
         assertEquals(0L, values.get(PartyFinder.MATCHES).orElseThrow());
-        assertTrue(panel(13).contains("Cata 31 ✗"));
+        assertTrue(panel(13).contains("Catacombs 31 ✗"));
         profile(2);
         gate();
         open("Party Finder", restricted);
-        assertFalse(panel(13).contains("Cata 24 ✓"), "another profile has its own level");
+        assertFalse(panel(13).contains("Catacombs 24 ✓"), "another profile has its own level");
     }
 
     @Test

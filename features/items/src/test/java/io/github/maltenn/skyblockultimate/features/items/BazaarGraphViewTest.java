@@ -145,7 +145,7 @@ class BazaarGraphViewTest {
         String text = panel.toString();
         assertTrue(text.contains("12.3 · 12.3%"));
         assertTrue(text.contains("4m"));
-        assertTrue(text.contains("Points 3"));
+        assertTrue(text.contains("Some prices missing"));
         assertTrue(text.contains("Bought/week"));
         assertFalse(text.contains("Sold/week"));
         assertTrue(text.contains("You"));

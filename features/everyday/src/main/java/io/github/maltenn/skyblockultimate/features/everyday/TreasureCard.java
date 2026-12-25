@@ -27,14 +27,14 @@ final class TreasureCard {
                     : (row.estimated ? "~" : "") + "×" + Math.round(row.quantity);
             lines.add(Ui.row(row.item, amount + (row.coins == null ? "" : " · " + shorten(row.coins))));
         }
-        values.get(FrozenTreasure.COMPACT).ifPresent(n -> lines.add(Ui.row("Compact", "×" + n)));
+        values.get(FrozenTreasure.COMPACT).ifPresent(n -> lines.add(Ui.row("Compact procs", Long.toString(n))));
         var rates = new StringJoiner(" · ");
         values.get(FrozenTreasure.COINS_PER_HOUR).ifPresent(n -> rates.add(shorten(n) + " coins/h"));
         values.get(FrozenTreasure.ICE).ifPresent(n -> rates.add(shorten(n) + " ice"));
         if (rates.length() > 0) lines.add(Ui.hint(rates.toString()));
         var gaps = new StringJoiner(" · ");
-        values.get(FrozenTreasure.UNMEASURED).ifPresent(n -> gaps.add(n + " unmeasured"));
-        values.get(FrozenTreasure.UNPRICED).ifPresent(n -> gaps.add(n + " unpriced"));
+        values.get(FrozenTreasure.UNMEASURED).ifPresent(n -> gaps.add(n + " without an amount"));
+        values.get(FrozenTreasure.UNPRICED).ifPresent(n -> gaps.add(n + " without a price"));
         if (gaps.length() > 0) lines.add(Ui.hint(gaps.toString()));
         return Ui.card(Element.EMPTY, lines);
     }
