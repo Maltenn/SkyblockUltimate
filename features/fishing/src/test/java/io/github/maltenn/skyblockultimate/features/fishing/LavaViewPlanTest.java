@@ -15,10 +15,10 @@ class LavaViewPlanTest {
 
     @Test
     void islandScopeAndFogOnly() {
-        for (String mode : List.of("hub", "mining_3", "dynamic")) {
+        for (String mode : List.of("hub", "mining_3", "kuudra", "foraging_3")) {
             assertEquals(Lava.NONE, LavaViewPlan.OFF.next(0, Islands.id(mode), "island", Kind.LAVA_ROD, "lava", LOOK).lava());
         }
-        for (String id : List.of(ISLE, HOLLOWS)) {
+        for (String id : List.of(ISLE, HOLLOWS, Islands.id("foraging_2"), Islands.id("dynamic"))) {
             var fog = new Lava(false, 60, "blue", true);
             assertEquals(fog, LavaViewPlan.OFF.next(0, id, "island", Kind.NONE, "", fog).lava());
         }

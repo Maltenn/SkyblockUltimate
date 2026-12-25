@@ -40,14 +40,16 @@ hotspots, wormholes, totems, barn timer, Pickobulus, drill fuel).
 - Names above the items you fished up (Feesh).
 - Smooth block breaking from the own Mining Speed (Skyblocker).
 - Coming mining events of other lobbies (SkyHanni). Needs a server that collects them.
-- Lava view on islands other than the Crimson Isle and the Crystal Hollows (SkyHanni).
+- ~~Lava view on islands other than the Crimson Isle and the Crystal Hollows (SkyHanni).~~ Done for Galatea and the
+  private island (2026-12-25). SkyHanni also has Kuudra and the Catacombs, where nobody fishes in lava.
 - A key that pauses all trackers at once (Feesh).
 
 ## Open: small
 
-- Hiding the own Chum Bucket (SkyHanni).
-- A title when a sea creature kills the player (Feesh), and for Worm the Fish (Feesh).
-- Share in percent for each of the most caught species (SkyHanni). The row is too narrow.
+- ~~Hiding the own Chum Bucket (SkyHanni).~~ Done: `fishing.clutter.own_chum`, off.
+- ~~A title when a sea creature kills the player (Feesh), and for Worm the Fish (Feesh).~~ Done as small lines in
+  `fishing.notices`.
+- ~~Share in percent for each of the most caught species (SkyHanni).~~ Done: one row each while the details key is held.
 
 ## Not taken
 
