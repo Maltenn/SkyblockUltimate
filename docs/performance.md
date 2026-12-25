@@ -1020,8 +1020,8 @@ gone. Features ask `RealChunks`, which also refuses the far chunks of Bobby and 
 - Each arriving chunk is compared with the remembered one. When most of at least twelve differ, the map was replaced:
   everything from earlier visits goes at once. A chunk that comes back shows as the server sends it.
 - Files are `skyblockultimate/terrain/<island>.bin`: blocks, biomes and light only. No signs, heads, chests, mobs or names.
-  At most 4096 chunks for an island, none older than 45 days. A damaged file, or one from another Minecraft version or
-  from before 2026-12-25 (the packing changed, #1374), starts anew.
+  At most 4096 chunks for an island, none older than 45 days. A damaged file, or one from another Minecraft version,
+  starts anew. A file from before 2026-12-25 (the packing changed, #1374) is packed anew once, when the island is next visited.
 
 **Beside other mods.** With Bobby installed ours stays off and says so in `/sbu terrain`. It also steps aside for any other mod
 that hands out its own far chunks. Sodium has its own hooks; a Sodium version they do not fit switches the feature

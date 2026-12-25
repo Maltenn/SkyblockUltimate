@@ -211,10 +211,15 @@ class EverydayTest {
         assertEquals("Dark Auction · bring 400k", name.get(), "bank not read");
         known.put(SkyblockValues.BANK, "299k");
         assertEquals("Dark Auction", name.get(), "not enough anywhere");
+        known.put(SkyblockValues.PERSONAL_BANK, "3.4M");
+        assertEquals("Dark Auction · bring 400k", name.get(), "the own account beside the co-op's");
+        known.remove(SkyblockValues.PERSONAL_BANK);
         known.put(SkyblockValues.BANK, "300,000");
         assertEquals("Dark Auction · bring 400k", name.get());
         known.put(SkyblockValues.PROFILE_MODE, "Bingo");
         assertEquals("Dark Auction", name.get(), "Bingo cannot join");
+        known.put(SkyblockValues.PROFILE_MODE, "Stranded");
+        assertEquals("Dark Auction", name.get(), "Stranded never gets to the Hub");
         known.remove(SkyblockValues.PROFILE_MODE);
         assertEquals("Traveling Zoo", AuctionEntry.name(SkyblockEvent.TRAVELING_ZOO, 60, reader));
     }

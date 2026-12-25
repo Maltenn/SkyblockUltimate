@@ -189,6 +189,14 @@ pub fn delete_token(store: &dyn SecretStore, key: &str) -> Result<(), String> {
     store.delete(key)
 }
 
+impl AuthError {
+    /// Microsoft and Mojang answered, and this account cannot play (any more), for one because its Game Pass
+    /// ended. Unlike a broken answer, that also ends playing offline with it.
+    pub fn cannot_play(&self) -> bool {
+        matches!(self, AuthError::NoGame | AuthError::NoProfile)
+    }
+}
+
 /// What became of signing back in with the saved token.
 #[derive(Debug)]
 pub enum Restored {
@@ -215,6 +223,8 @@ pub fn restore(provider: &dyn AccountProvider, store: &dyn SecretStore, key: &st
         skin_url: None,
     };
     match provider.refresh(&stub) {
+        // Signed out, or signed in as somebody else, while Microsoft was asked: this answer is not wanted any more.
+        Ok(_) if load_token(store, key) != stub.refresh_token => Restored::Nothing,
         Ok(account) => Restored::SignedIn(Box::new(account)),
         Err(AuthError::Expired) => {
             let _ = delete_token(store, key);
@@ -254,6 +264,16 @@ fn random_token(bytes: usize) -> String {
     base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(buf)
 }
 
+/// A version 4 UUID with dashes, as other launchers send for a request id.
+fn random_uuid() -> String {
+    let mut b = [0u8; 16];
+    getrandom::fill(&mut b).expect("OS random source");
+    b[6] = (b[6] & 0x0f) | 0x40;
+    b[8] = (b[8] & 0x3f) | 0x80;
+    let h = crate::hash::to_hex(&b);
+    format!("{}-{}-{}-{}-{}", &h[..8], &h[8..12], &h[12..16], &h[16..20], &h[20..])
+}
+
 pub fn pkce_challenge(verifier: &str) -> String {
     base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(Sha256::digest(verifier.as_bytes()))
 }
@@ -284,7 +304,7 @@ pub const XSTS_AUTH: &str = "https://xsts.auth.xboxlive.com/xsts/authorize";
 pub const MC_LOGIN: &str = "https://api.minecraftservices.com/authentication/login_with_xbox";
 /// The licences the account can play with now (Prism Launcher's endpoint). Unlike `entitlements/mcstore` it
 /// lists Xbox Game Pass as `game_minecraft` while the subscription runs, and drops it when it ends. Sent with
-/// `?requestId=<random>`.
+/// `?requestId=<random UUID>`.
 pub const MC_ENTITLEMENTS: &str = "https://api.minecraftservices.com/entitlements/license";
 pub const MC_PROFILE: &str = "https://api.minecraftservices.com/minecraft/profile";
 const SCOPE: &str = "XboxLive.signin offline_access";
@@ -368,7 +388,7 @@ impl MicrosoftAuth {
             login["access_token"].as_str().ok_or_else(|| AuthError::Invalid("no Minecraft token".into()))?.to_string();
         let expires_in = login["expires_in"].as_u64().unwrap_or(86_400);
 
-        let entitlements = self.get_bearer(&format!("{MC_ENTITLEMENTS}?requestId={}", random_token(16)), &mc_token)?;
+        let entitlements = self.get_bearer(&format!("{MC_ENTITLEMENTS}?requestId={}", random_uuid()), &mc_token)?;
         // A current licence is the proof: bought (`product_minecraft`) or playable now (`game_minecraft`, which is
         // also how a running Game Pass shows). A profile alone is not: it stays after Game Pass ends.
         let owns = entitlements["items"].as_array().is_some_and(|items| {
@@ -613,6 +633,61 @@ mod tests {
         let no = answers().with_status(MS_TOKEN, 400, r#"{"error":"invalid_grant"}"#);
         assert!(matches!(try_with(no), (Restored::Nothing, false)));
         assert!([5, 6, 500].iter().all(|n| restore_wait(*n) == 300), "it never gives up");
+    }
+
+    /// Microsoft answers, but meanwhile the player did something with the saved sign-in.
+    struct Meanwhile<'a>(&'a MemorySecrets, fn(&MemorySecrets));
+
+    impl AccountProvider for Meanwhile<'_> {
+        fn kind(&self) -> AccountKind {
+            AccountKind::Microsoft
+        }
+        fn status(&self) -> ProviderStatus {
+            ProviderStatus::Ready
+        }
+        fn begin(&self) -> Result<SignInStart, AuthError> {
+            Err(AuthError::Expired)
+        }
+        fn finish(&self, _: &SignInStart, _: &str, _: &str) -> Result<Account, AuthError> {
+            Err(AuthError::Expired)
+        }
+        fn refresh(&self, account: &Account) -> Result<Account, AuthError> {
+            (self.1)(self.0);
+            Ok(account.clone())
+        }
+    }
+
+    #[test]
+    fn signing_out_while_microsoft_answers_stays_signed_out() {
+        let after = |act: fn(&MemorySecrets)| {
+            let store = MemorySecrets::default();
+            save_token(&store, "k", "saved").unwrap();
+            (restore(&Meanwhile(&store, act), &store, "k"), load_token(&store, "k"))
+        };
+        assert!(matches!(after(|_| {}), (Restored::SignedIn(_), Some(_))));
+        assert!(matches!(after(|s| delete_token(s, "k").unwrap()), (Restored::Nothing, None)));
+        let other = after(|s| save_token(s, "k", "other").unwrap());
+        assert!(matches!(other, (Restored::Nothing, Some(t)) if t == "other"), "the other account's sign-in stays");
+    }
+
+    #[test]
+    fn only_a_clear_no_ends_playing_offline() {
+        assert!(AuthError::NoGame.cannot_play() && AuthError::NoProfile.cannot_play());
+        assert!(!AuthError::Invalid("a login page of the hotel".into()).cannot_play());
+        assert!(!AuthError::Fetch(FetchError::Network { url: "u".into(), message: "dns".into() }).cannot_play());
+    }
+
+    #[test]
+    fn the_licence_request_has_a_uuid() {
+        let fetcher = Arc::new(chain());
+        let ms = MicrosoftAuth::new(Some("cid".into()), "http://localhost/cb", fetcher.clone());
+        let start = ms.begin().unwrap();
+        ms.finish(&start, "code", &start.state).unwrap();
+        let requests = fetcher.requested();
+        let id =
+            requests.iter().find_map(|r| r.url().strip_prefix(MC_ENTITLEMENTS)?.strip_prefix("?requestId=")).unwrap();
+        assert_eq!(id.split('-').map(str::len).collect::<Vec<_>>(), [8, 4, 4, 4, 12], "{id}");
+        assert!(id.chars().all(|c| c == '-' || c.is_ascii_hexdigit()) && id.as_bytes()[14] == b'4', "{id}");
     }
 
     #[test]

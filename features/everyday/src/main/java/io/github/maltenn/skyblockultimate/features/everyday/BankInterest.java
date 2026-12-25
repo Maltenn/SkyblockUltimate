@@ -89,6 +89,8 @@ public final class BankInterest implements Feature {
         boolean on;
     }
 
+    private record Payout(long coins, String account, boolean away, long at) {}
+
     private static final Kept<Buff> BUFF = new Kept<>(Buff::new);
 
     private Values values;
@@ -104,6 +106,8 @@ public final class BankInterest implements Feature {
     private DeathCoins death;
     private String profile = "";
     private int age;
+    /** Payouts since joining, until the server says which profile this is. */
+    private final List<Payout> early = new ArrayList<>();
     private Menu page;
     private Map<Integer, List<MenuLine>> notes = Map.of();
     /** The next payout as the tab list has it, or -1. */
@@ -140,6 +144,7 @@ public final class BankInterest implements Feature {
         profile = "";
         book = null;
         death = null;
+        early.clear();
         age = 0;
         shown = -1;
         closed();
@@ -180,6 +185,8 @@ public final class BankInterest implements Feature {
         shown = -1;
         clearDeposit();
         loss.clear();
+        for (Payout payout : early) paid(payout);
+        early.clear();
         publish();
         readTab();
         sky.menu().ifPresent(this::menu);
@@ -215,14 +222,20 @@ public final class BankInterest implements Feature {
     private void paid(TextMatch match) {
         long coins = Math.round(BankPatterns.coins(match.group("coins")));
         if (coins <= 0) return;
-        long now = clock.instant().getEpochSecond();
+        var payout = new Payout(coins, match.group("account"), match.group("away") != null, clock.instant().getEpochSecond());
+        if (book == null) early.add(payout);
+        else paid(payout);
+    }
+
+    private void paid(Payout payout) {
+        long coins = payout.coins(), now = payout.at();
         boolean same = now - number("paid_at") < 60;
         tracker.setLabel("last", Long.toString(same ? number("last") + coins : coins));
         tracker.setLabel("paid_at", Long.toString(now));
         tracker.add("interest", coins);
         publish();
-        triggers.fire(Id.of("bank.interest"), Map.of("coins", coins, "account", match.group("account"),
-                "away", match.group("away") != null));
+        triggers.fire(Id.of("bank.interest"), Map.of("coins", coins, "account", payout.account(),
+                "away", payout.away()));
     }
 
     private long number(String label) {

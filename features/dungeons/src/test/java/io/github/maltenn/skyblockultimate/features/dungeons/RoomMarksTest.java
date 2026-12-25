@@ -846,6 +846,67 @@ class RoomMarksTest {
         assertEquals(saved, settings.get(RoomMarks.SAVED), "an editor left open over a warp writes nothing");
     }
 
+    private void say(String line) { game.accept(DungeonsTest.chat(line)); }
+
+    private List<String> names() {
+        return shapes().stream().filter(Shape.Label.class::isInstance).map(s -> ((Shape.Label) s).text()).toList();
+    }
+
+    @Test void bossMarksFollowPhaseClassAndRejoin() {
+        visit(0);
+        rotate(0, 0);
+        command("add Room");
+        say("[BOSS] Maxor: WELL! WELL! WELL! LOOK WHO'S HERE!");
+        assertTrue(shapes().isEmpty(), "ships empty, and the room's marks are gone");
+        feet = new Vec3(73.5, 221, 14.5);
+        assertEquals("Mark added for Maxor", command("add Crystal"));
+        assertEquals("Floor 7 boss: 1 marks, 1 for you now", command(""));
+        assertEquals(new Vec3(73, 221, 14), ((Shape.Outline) shapes().getFirst()).box().min());
+        assertTrue(shapes().stream().noneMatch(s -> s instanceof Shape.Outline o && o.throughWalls()
+                || s instanceof Shape.Label l && l.throughWalls()));
+        assertTrue(game.services().modCommands().suggest("room set ").contains("room set storm"));
+        say(SplitCues.MAXOR.cue().examples().getFirst());
+        assertTrue(shapes().isEmpty(), "gone with its phase");
+        assertTrue(command("add Other").startsWith("A mark for Maxor is on this block"));
+        assertEquals("No mark nearby", command("remove"));
+        feet = feet.add(2, 0, 0);
+        assertEquals("Mark added for Storm", command("add Stand"));
+        try (var mine = values.publish(Teammates.MY_CLASS)) {
+            mine.set("healer");
+            command("set tank red");
+            assertTrue(shapes().isEmpty(), "another class's job");
+            mine.set("tank");
+            assertEquals(List.of("Stand"), names());
+            assertEquals(1L, values.get(RoomMarks.MARKS).orElseThrow());
+        }
+        game.warp("mini9A", "dungeon_hub", "Apple", PROFILE);
+        game.ticks(20);
+        assertTrue(shapes().isEmpty());
+        now += 20000;
+        join("1A", 122);
+        assertEquals(List.of("Stand"), names(), "the same phase after a rejoin");
+        command("edit");
+        assertEquals("Floor 7 boss", opened.title());
+        var entry = opened.entries().stream().filter(e -> e.name().equals("Crystal")).findFirst().orElseThrow();
+        assertTrue(entry.detail().startsWith("Maxor · "));
+        opened.set(entry.id(), "phase", "any");
+        assertEquals(2, names().size());
+        opened.set(entry.id(), "class", "mage");
+        assertTrue(settings.get(RoomMarks.SAVED).contains("||mage"));
+        say(SplitCues.NECRON.cue().examples().getFirst());
+        assertEquals(2, names().size(), "no dragons on F7");
+        say(SplitCues.END.examples().getFirst());
+        assertTrue(shapes().isEmpty());
+        assertTrue(values.get(RoomMarks.MARKS).isEmpty());
+        assertTrue(learned.isEmpty() && taken.isEmpty());
+        assertEquals("", settings.get(RoomMarks.ROUTES));
+        assertTrue(values.get(RoomMarks.PLACES).isEmpty());
+        assertEquals(0, watches);
+        join("2B", 5);
+        say(SplitCues.BONZO.cue().examples().getFirst());
+        assertTrue(shapes().isEmpty(), "another floor's boss");
+    }
+
     @Test void suggestionsSurviveARepeatedWord() {
         var commands = game.services().modCommands();
         assertTrue(commands.suggest("room set red red ").contains("room set red red box"));

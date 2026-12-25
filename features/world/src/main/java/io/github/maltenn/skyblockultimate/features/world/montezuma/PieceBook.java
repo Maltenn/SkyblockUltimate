@@ -25,11 +25,11 @@ final class PieceBook {
     int unknown() { return done() ? 0 : found() - ticked.size(); }
     boolean ticked(Piece piece) { return done() || ticked.contains(piece.index()); }
 
-    /** A new piece. */
-    Optional<Piece> find(Optional<Vec3> feet) {
+    /** A new piece. @param counted whether the detector's count has it already */
+    Optional<Piece> find(Optional<Vec3> feet, boolean counted) {
         int before = found();
         var hit = tick(feet);
-        count = Math.min(TOTAL, before + 1);
+        count = Math.min(TOTAL, counted ? before : before + 1);
         return hit;
     }
 

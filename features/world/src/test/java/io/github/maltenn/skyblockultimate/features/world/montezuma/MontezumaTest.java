@@ -135,7 +135,7 @@ class MontezumaTest {
     void theStillnessComesLast() {
         var book = new PieceBook();
         assertTrue(book.ahead().stream().noneMatch(p -> p.zone().equals("Living Stillness")));
-        for (var piece : PieceCatalog.BUNDLED) if (piece.index() != 8) book.find(Optional.of(piece.center()));
+        for (var piece : PieceCatalog.BUNDLED) if (piece.index() != 8) book.find(Optional.of(piece.center()), false);
         assertEquals("Living Stillness", book.ahead().getFirst().zone());
     }
 
@@ -149,6 +149,21 @@ class MontezumaTest {
         detector("9/9");
         assertEquals(1, complete.size());
         assertTrue(game.said().stream().anyMatch(s -> s.contains("All of Montezuma's soul")), game.said().toString());
+    }
+
+    @Test
+    void aDetectorThatCountsBeforeTheChatLineCountsThePieceOnce() {
+        detector("7/9");
+        detector("8/9");
+        chat(FOUND);
+        assertEquals(8, found());
+        assertTrue(card().isPresent(), "one is still missing");
+        later(10);
+        detector("9/9");
+        chat(FOUND);
+        assertEquals(1, complete.size());
+        detector("9/9");
+        assertEquals(9, found());
     }
 
     @Test

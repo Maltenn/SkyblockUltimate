@@ -94,6 +94,9 @@ public final class SkyblockValues {
     public static final ValueKey<Long> FAIRY_SOULS = ValueKey.of("skyblock.fairy_souls", Long.class);
     /** Bank balance as the tab list shows it, often abbreviated, for example {@code 1.2B}. */
     public static final ValueKey<String> BANK = ValueKey.of("skyblock.bank", String.class);
+    /** The player's own account beside a co-op's {@link #BANK}, as the tab list shows it. Absent without a second amount. */
+    @Experimental
+    public static final ValueKey<String> PERSONAL_BANK = ValueKey.of("skyblock.personal_bank", String.class);
 
     // From the action bar.
     /** Number of stacks shown for the active armor bonus. */
