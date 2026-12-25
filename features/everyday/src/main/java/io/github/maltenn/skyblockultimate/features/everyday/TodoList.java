@@ -29,17 +29,19 @@ public final class TodoList implements EditList {
     private Entry entry(TodoTask t) {
         var fields = new ArrayList<Field>();
         fields.add(new Field("label", "Task", Type.TEXT, t.label()));
-        fields.add(new Field("reset", "Resets", Type.CHOICE, t.reset(), RESETS));
+        fields.add(new Field("reset", "Resets", Type.CHOICE, t.timed() ? "hours" : t.reset(), RESETS));
         String when = "Stays done";
         if (t.reset().equals("daily")) {
             when = "Every day at " + t.hour() + ":00";
             fields.add(new Field("hour", "At", Type.CHOICE, "" + t.hour(), HOURS));
-        } else if (t.reset().equals("hours")) {
-            when = t.hours() + (t.hours() == 1 ? " hour" : " hours") + " after it is done";
-            fields.add(new Field("hours", "After hours", Type.LINE, "" + t.hours()));
+        } else if (t.timed()) {
+            boolean hours = t.reset().equals("hours");
+            int n = hours ? t.hours() : t.minutes();
+            when = n + (hours ? " hour" : " minute") + (n == 1 ? "" : "s") + " after it is done";
+            fields.add(new Field("hours", "After", Type.LINE, n + (hours ? "h" : "m"), "12h or 30m"));
         }
         fields.add(new Field("count", "Times", Type.LINE, "" + t.count()));
-        fields.add(new Field("chat", "Chat text", Type.LINE, t.chat(), "Words in chat that tick it"));
+        fields.add(new Field("chat", "Chat text", Type.LINE, t.chat(), "Words that tick it, * for anything"));
         fields.add(new Field("on", "Event", Type.LINE, t.trigger() + (t.field().isEmpty() ? "" : " " + t.field() + "=" + t.value()), "dungeon.run_finished floor=F7"));
         fields.add(new Field("only", "Only on", Type.LINE, String.join(" ", t.islands()), "Every island"));
         return new Entry(t.id(), t.label(), when, true, fields);
@@ -54,7 +56,11 @@ public final class TodoList implements EditList {
         switch (field) {
             case "reset" -> { if (text.equals("hours")) text = "hours 24"; }
             case "hour" -> { op = "reset"; text = "daily " + text; }
-            case "hours" -> { op = "reset"; text = "hours " + text; }
+            case "hours" -> {
+                op = "reset";
+                text = text.replace(" ", "").toLowerCase(java.util.Locale.ROOT);
+                text = (text.endsWith("m") ? "minutes " : "hours ") + text.replaceFirst("[hm]$", "");
+            }
             // Emptying one of the two ways leaves the other alone.
             case "chat" -> { if (text.isEmpty()) { if (task.chat().isEmpty()) return; op = "off"; } }
             case "on" -> { if (text.isEmpty()) { if (task.trigger().isEmpty()) return; op = "off"; } }

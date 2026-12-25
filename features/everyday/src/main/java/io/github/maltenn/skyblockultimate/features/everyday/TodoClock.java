@@ -30,7 +30,7 @@ final class TodoClock {
     static Optional<Instant> nextReset(TodoTask task, Instant now, ZoneId zone, Optional<Instant> finishedAt) {
         return switch (task.reset()) {
             case "daily" -> Optional.of(boundary(day(task, now, zone).plusDays(1), task, zone));
-            case "hours" -> finishedAt.map(at -> at.plusSeconds(task.hours() * 3600L));
+            case "hours", "minutes" -> finishedAt.map(at -> at.plusSeconds(task.pause()));
             default -> Optional.empty();
         };
     }
@@ -61,7 +61,7 @@ final class TodoClock {
         if (!period.equals(saved.period())) return new TodoState(period, 0, 0);
         if (saved.progress() < task.count()) return new TodoState(period, saved.progress(), 0);
         long finish = saved.finishedAtMillis();
-        if (task.reset().equals("hours") && !now.isBefore(Instant.ofEpochMilli(finish).plusSeconds(task.hours() * 3600L)))
+        if (task.timed() && !now.isBefore(Instant.ofEpochMilli(finish).plusSeconds(task.pause())))
             return TodoState.EMPTY;
         return new TodoState(period, task.count(), finish);
     }

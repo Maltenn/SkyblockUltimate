@@ -30,7 +30,7 @@ final class TodoBook {
                     for (var key : object.keySet()) {
                         var item = object.get(key);
                         switch (key) {
-                            case "count", "hour", "hours" -> {
+                            case "count", "hour", "hours", "minutes" -> {
                                 if (!item.getAsJsonPrimitive().isNumber()) throw new IllegalArgumentException();
                             }
                             case "islands" -> {
@@ -99,6 +99,7 @@ final class TodoBook {
             JsonObject o = JSON.toJsonTree(t).getAsJsonObject();
             if (t.hour() == 0) o.remove("hour");
             if (t.hours() == 0) o.remove("hours");
+            if (t.minutes() == 0) o.remove("minutes");
             if (t.count() == 1) o.remove("count");
             if (t.reset().equals("daily")) o.remove("reset");
             if (t.islands().isEmpty()) o.remove("islands");
@@ -116,6 +117,7 @@ final class TodoBook {
     }
 
     static TodoBook importShare(String text) {
+        if (text.length() <= 8000 && TodoImport.is(text)) return TodoImport.read(text);
         if (text.length() > 8000 || !text.startsWith(PREFIX)) throw new IllegalArgumentException("Invalid to-do share");
         String json;
         try {
