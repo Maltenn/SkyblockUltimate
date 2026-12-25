@@ -65,7 +65,7 @@ record BoxCard(String value, String surplus, long staleHours, boolean partial) {
             if (pricing) count += " · " + coins(row, sell ? row.sell() : row.value());
             lines.add(Ui.row(row.shard().name(), count));
         }
-        lines.add(Ui.hint(c.read() + " of " + c.pages() + " pages read" + (c.searching() ? " · search on, partial" : "")));
+        lines.add(Ui.hint(c.read() + "/" + c.pages() + " pages read" + (c.searching() ? " · search on, partial" : "")));
         if (c.skipped() > 0) lines.add(Ui.hint(c.skipped() + " unreadable · partial"));
         if (t.pending() > 0) lines.add(Ui.hint("+" + number(t.pending()) + " sent since read" + (include ? "" : " (excluded)")));
         if (pricing && t.unpriced() > 0) lines.add(Ui.hint(number(t.unpriced()) + " unpriced"));
