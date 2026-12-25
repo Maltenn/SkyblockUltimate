@@ -307,7 +307,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 new Section("save_animation", 3, () -> SaveAnimationGameTest.run(context, world, mod, this::check)),
                 new Section("fever_effects", 2, () -> FeverEffectsGameTest.run(context, mod, this::check)),
                 new Section("hud_layer", 11, () -> new HudLayerGameTest(context, world, mod, this::check, report::add).run()),
-                new Section("vanilla_hud", 12, () -> new VanillaHudGameTest(context, mod, this::check, report::add).run()),
+                new Section("hud_parts", 12, () -> new VanillaHudGameTest(context, mod, this::check, report::add).run()),
                 new Section("radial", 11, () -> new RadialGameTest(context, world, mod, this::check, report::add).run()),
                 new Section("notes", 14, () -> new NotesGameTest(context, world, mod, this::check).run()),
                 new Section("screenshot", 1, () -> ScreenshotGameTest.run(context, mod, this::check)),
