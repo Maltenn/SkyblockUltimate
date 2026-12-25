@@ -26,10 +26,15 @@ public final class RetryAfter {
             Optional<Instant> until = date(text);
             if (until.isPresent()) {
                 // Both dates by the server's clock: ours may be hours off.
-                asked = Duration.between(headers.firstValue("Date").flatMap(RetryAfter::date).orElse(now), until.get());
+                asked = Duration.between(served(headers).orElse(now), until.get());
             }
         }
         return asked.isNegative() ? Duration.ZERO : asked.compareTo(most) > 0 ? most : asked;
+    }
+
+    /** The server's own time when it answered: its {@code Date} header. */
+    static Optional<Instant> served(HttpHeaders headers) {
+        return headers.firstValue("Date").flatMap(RetryAfter::date);
     }
 
     private static Optional<Instant> date(String text) {

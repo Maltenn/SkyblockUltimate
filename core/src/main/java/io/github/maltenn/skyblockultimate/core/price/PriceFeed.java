@@ -45,6 +45,8 @@ final class PriceFeed<T> {
     static final int ENOUGH_TO_COMPARE = 200;
     /** A source that rebuilds its data all the time may lag this much and still count as current. */
     static final Duration NORMAL_LAG = Duration.ofMinutes(15);
+    /** The PC's clock and the server's may differ by this much without it meaning anything. */
+    private static final Duration SAME_TIME = Duration.ofMinutes(2);
 
     private final String name;
     private final URI uri;
@@ -69,7 +71,7 @@ final class PriceFeed<T> {
     private Function<T, Optional<Instant>> rebuilt = data -> Optional.empty();
     private ToIntFunction<T> size;
     private Duration whenMissing;
-    /** Of the table in use. These and the count are touched only by the background jobs, one at a time. */
+    /** Of the table in use, as the file says. These and the count are touched only by the background jobs, one at a time. */
     private Instant stamp;
     private Optional<String> etag = Optional.empty();
     private int failures;
@@ -98,14 +100,31 @@ final class PriceFeed<T> {
         whenMissing = wait;
     }
 
-    private Instant made(T data, Instant fileStamp, Instant received) {
-        if (fileStamp != null) return fileStamp;
-        return rebuilt.apply(data).filter(when -> when.isBefore(received.minus(NORMAL_LAG))).orElse(received);
+    /**
+     * When the prices were made, by this PC's clock, so that their age is right even where that clock is hours off.
+     *
+     * @param ahead how far the server's clock is ahead of this PC's
+     */
+    private Instant made(T data, Instant fileStamp, Instant received, Duration ahead) {
+        if (believed(fileStamp, received, ahead)) return fileStamp.minus(ahead);
+        return rebuilt.apply(data).map(when -> when.minus(ahead))
+                .filter(when -> when.isBefore(received.minus(NORMAL_LAG))).orElse(received);
     }
 
-    /** A stamp from the future says nothing: either the file or this PC's clock is wrong. */
-    private Instant stampOf(byte[] body, Instant received) {
-        return published.apply(body).filter(when -> !when.isAfter(received)).orElse(null);
+    /** A stamp from the future says nothing, yet: either the file or this PC's clock is wrong. */
+    private static boolean believed(Instant fileStamp, Instant now, Duration ahead) {
+        return fileStamp != null && !fileStamp.isAfter(now.plus(ahead));
+    }
+
+    private Instant stampOf(byte[] body) {
+        return published.apply(body).orElse(null);
+    }
+
+    /** In whole minutes: the seconds an answer takes must not make every one of them look like new prices. */
+    private static Duration ahead(DataFetcher.Response response, Instant now) {
+        return response.served().map(theirs -> Duration.between(now, theirs))
+                .filter(gap -> gap.abs().compareTo(SAME_TIME) > 0)
+                .map(gap -> Duration.ofMinutes(gap.toMinutes())).orElse(Duration.ZERO);
     }
 
     /** Both hooks run in the feed's serialized background jobs, before notifying client listeners. */
@@ -230,8 +249,9 @@ final class PriceFeed<T> {
                 lastResult = "cached copy from " + written;
                 Instant due = written.plus(interval);
                 schedule = new Refresh(due.isAfter(now) ? due : now, false, false);
-                stamp = stampOf(cached.get(), written.equals(Instant.EPOCH) ? now : written);
-                install(parsed.get(), made(parsed.get(), stamp, written));
+                stamp = stampOf(cached.get());
+                install(parsed.get(), believed(stamp, now, Duration.ZERO) ? stamp
+                        : made(parsed.get(), null, written, Duration.ZERO));
                 return;
             }
             lastResult = "no cached copy";
@@ -247,17 +267,18 @@ final class PriceFeed<T> {
             DataFetcher.Response response = fetcher.fetch(uri, etag, maxBytes);
             if (response.status() == 304) {
                 if (etag.isEmpty()) throw new IOException("HTTP 304 without asking for it");
-                unchanged(now);
+                unchanged(now, ahead(response, now));
                 return;
             }
             T fresh = parser.parse(response.body());
-            Instant freshStamp = stampOf(response.body(), now);
-            compare(fresh, freshStamp, now);
+            Instant freshStamp = stampOf(response.body());
+            Duration ahead = ahead(response, now);
+            compare(fresh, freshStamp, now, ahead);
             onDownload.accept(fresh, now);
             succeeded(now);
             stamp = freshStamp;
             etag = response.etag();
-            install(fresh, made(fresh, stamp, now));
+            install(fresh, made(fresh, stamp, now, ahead));
             lastResult = "updated at " + now;
             try {
                 AtomicFiles.write(cacheFile, response.body());
@@ -271,11 +292,11 @@ final class PriceFeed<T> {
     }
 
     /** The server says the table in use is still the current one. */
-    private void unchanged(Instant now) {
+    private void unchanged(Instant now, Duration ahead) {
         T data = snapshot.table();
         onDownload.accept(data, now);
         succeeded(now);
-        Instant when = made(data, stamp, now);
+        Instant when = made(data, stamp, now, ahead);
         if (!when.equals(snapshot.updated())) install(data, when);
         lastResult = "unchanged at " + now;
     }
@@ -303,10 +324,10 @@ final class PriceFeed<T> {
     }
 
     /** Keeps a file out that is worse than ours. Once ours is old too, whatever the source has wins. */
-    private void compare(T fresh, Instant freshStamp, Instant now) throws DataFormatException {
+    private void compare(T fresh, Instant freshStamp, Instant now, Duration ahead) throws DataFormatException {
         Instant updated = snapshot.updated();
         if (size == null || updated == null || updated.isAfter(now) || !now.isBefore(updated.plus(GOOD_FOR))) return;
-        if (stamp != null && freshStamp != null && freshStamp.isBefore(stamp)) {
+        if (believed(stamp, now, ahead) && freshStamp != null && freshStamp.isBefore(stamp)) {
             throw new DataFormatException("the file is from " + freshStamp + ", older than ours");
         }
         int before = size.applyAsInt(snapshot.table());
