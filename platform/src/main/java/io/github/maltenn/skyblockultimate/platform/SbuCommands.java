@@ -73,6 +73,15 @@ final class SbuCommands {
     private SbuCommands() {
     }
 
+    private static int findInChat(SkyblockUltimateClient mod, CommandContext<FabricClientCommandSource> ctx, String words) {
+        if (!io.github.maltenn.skyblockultimate.platform.chat.ChatHistory.find(words)) {
+            reply(ctx, "Turn on Longer chat history to search the chat.");
+            return 0;
+        }
+        mod.openChat();
+        return 1;
+    }
+
     private static LiteralArgumentBuilder<FabricClientCommandSource> itemLookup(SkyblockUltimateClient mod,
             String action) {
         return ClientCommands.literal(action).executes(ctx -> {
@@ -163,7 +172,11 @@ final class SbuCommands {
                     zoom.command();
                     return 1;
                 }))
-                .then(ClientCommands.literal("chat").then(ClientCommands.literal("history")
+                .then(ClientCommands.literal("chat").then(ClientCommands.literal("find")
+                        .executes(ctx -> findInChat(mod, ctx, ""))
+                        .then(ClientCommands.argument("words", StringArgumentType.greedyString())
+                                .executes(ctx -> findInChat(mod, ctx, StringArgumentType.getString(ctx, "words")))))
+                        .then(ClientCommands.literal("history")
                         .executes(ctx -> io.github.maltenn.skyblockultimate.platform.chat.ChatHistory.command(
                                 false, text -> reply(ctx, text)))
                         .then(ClientCommands.literal("clear").executes(ctx ->
@@ -235,6 +248,10 @@ final class SbuCommands {
                                     return builder.buildFuture();
                                 })
                                 .executes(ctx -> practice(ctx, mod, StringArgumentType.getString(ctx, "terminal")))))
+                .then(ClientCommands.literal("scoreboard").executes(ctx -> {
+                    PlayerLists.edit(mod, io.github.maltenn.skyblockultimate.platform.ui.vanilla.VanillaStyle.SCOREBOARD_LINES, "edit");
+                    return 1;
+                }))
                 .then(ClientCommands.literal("log").executes(ctx -> log(ctx, mod, ""))
                         .then(ClientCommands.argument("search", StringArgumentType.greedyString())
                                 .executes(ctx -> log(ctx, mod, StringArgumentType.getString(ctx, "search")))))
@@ -1233,6 +1250,8 @@ final class SbuCommands {
 
     private static int status(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod) {
         var session = mod.session();
+        var gate = io.github.maltenn.skyblockultimate.core.PauseGate.SWITCH;
+        if (mod.kernel().settings().get(gate)) say(ctx, "Paused: features are off until /sbu pause off");
         say(ctx, "Context: " + session.context());
         String profile = mod.services().trackers().profile();
         say(ctx, "Network: " + session.networkStatus() + " | profile " + profile.substring(0,

@@ -22,7 +22,7 @@ class FeatureCommandTest {
     @Test
     void builtInWordsWinAndTheRestReachesFeatures() {
         dispatcher.register(SbuCommands.build(null));
-        dispatcher.register(UpdateCommand.build(null, null));
+        dispatcher.register(UpdateCommand.build(null, null, null));
         dispatcher.register(DiagnosticsCommand.build(null));
         assertEquals(List.of("sbu", "command"), path("sbu timer start gem run 4m"));
         assertEquals(List.of("sbu", "command"), path("sbu route"));

@@ -38,7 +38,9 @@ class ScreenshotHookTest {
                 assertEquals(FILE, received.remove());
                 assertTrue(received.isEmpty());
                 assertEquals(FILE, ScreenshotHook.savedFile(line));
-                var label = (TranslatableContents) line.getSiblings().getLast().getContents();
+                var view = line.getSiblings().getLast();
+                assertEquals(new net.minecraft.network.chat.ClickEvent.RunCommand(PicturesCommand.LAST), view.getStyle().getClickEvent());
+                var label = (TranslatableContents) line.getSiblings().get(line.getSiblings().size() - 3).getContents();
                 assertEquals(ok ? "sbu.screenshot.copied" : "sbu.screenshot.failed", label.getKey());
                 assertTrue(message.getSiblings().isEmpty());
                 assertTrue(lines.isEmpty());

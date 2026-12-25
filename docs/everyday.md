@@ -66,7 +66,19 @@ Check **Screenshot clipboard** in `/sbu diagnostics` after using the key once. U
 the hook reports unavailable because it hasn't fired yet. Windows uses the game's JNA and a 32-bit
 bitmap. macOS uses the system AppleScript utility. Linux needs `/usr/bin/wl-copy` on Wayland
 or `/usr/bin/xclip` with a local X display. No AWT is started. Missing support leaves vanilla
-alone. The switch defaults to off. There is no gallery or editor.
+alone. The switch defaults to off.
+
+### Your screenshots (`/sbu screenshots`)
+
+Shows the game's `screenshots` folder, newest first, whether or not copying is on. Click **View** on
+the saved-picture line, or type `/sbu screenshots last`, to open the newest one large. The arrow
+keys and Newer or Older move on. Copy puts it on the clipboard, Delete asks once more, Folder opens it on
+your computer.
+
+**Edit** cuts the picture to an area or covers one, such as a name or your coins. A covered area is
+filled with one solid colour, so nothing can be read back. Undo with the button or Ctrl+Z. **Save copy**
+writes `<name>_edit.png` beside the original, which never changes. Pictures load on a background thread
+and nothing is uploaded.
 
 ## Profile viewer (`everyday.profile`, `/sbu pv`)
 
@@ -83,7 +95,8 @@ already belongs to inventory. All known sacks contribute even though only the to
 Skills combines Your Skills, tab and action bar readings with the current training rate.
 The average needs Farming, Mining, Combat, Foraging, Fishing, Enchanting, Alchemy, Taming,
 Carpentry and Hunting. Known fractional progress counts. Combat lists slayers and dungeon
-classes. Gear shows armor, equipment, held item and active pet. Wardrobe shares a page with
+classes. Items and pets show their own SkyBlock pictures, slayers and classes their usual icon and
+profiles your own head. Gear shows armor, equipment, held item and active pet. Wardrobe shares a page with
 accessories. Inventory keeps the hotbar at the bottom.
 
 Use `/sbu pv list` or select Profiles, then pick a profile. You can also type its name, for
@@ -958,6 +971,11 @@ Files live in `config/skyblockultimate/chat-history/`, one per Minecraft account
 with a backup. Hypixel aliases share a file. Singleplayer worlds share one and Realms share
 another. Each file is capped at 2 MiB across at most 16 scopes. Components over 32 KiB or
 unreadable after an update display as plain text.
+
+Press Ctrl+F in the open chat, or type `/sbu chat find <words>`, to search all of it, restored and
+folded lines included. A line is found when it holds every word, in any order. Scroll as usual. Enter
+goes back to the whole chat at the newest line found (or the one you scrolled to), Escape just goes
+back. What you had typed before returns, and a search is never sent. Turn it off with `chat.history.search`.
 
 `/sbu chat history` shows the limit, saved count, bytes and hook health. Add `clear` to erase
 the current file and backup without clearing live chat. A missing limit hook leaves vanilla's
@@ -3310,6 +3328,7 @@ The card shows the header value and the first two lines. Hold the details key fo
 - `/sbu tab lines skills all` uses up to `max_lines` (6 by default, 1–15).
 - `/sbu tab lines skills default` returns to the compact view.
 
+Known sections have a small picture before their title; turn off `icons` to leave it out.
 Turn off `meters` to hide progress bars. With `groups` enabled you also get Profile
 (including level, bank, interest, Soulflow, Fairy Souls and Gems), Pest traps (including Full
 Traps and No Bait), Pet (including training, sitter and Kat), Area (including Dungeon and

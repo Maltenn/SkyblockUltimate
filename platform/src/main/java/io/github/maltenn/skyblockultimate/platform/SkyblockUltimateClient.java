@@ -120,6 +120,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.MenuSkin;
 import io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.SoundPickerScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.PageScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.PicturesScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.ReleasesScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.StudioScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.Styles;
@@ -530,6 +531,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 dispatcher.register(SbuCommands.build(this)));
         UpdateCommand.register(notifier, kernel.services().get(Links.class), () -> openPage = () ->
                 Minecraft.getInstance().gui.setScreen(new ReleasesScreen(hud, notifier, () -> null)));
+        PicturesCommand.register(newest -> openPage = () -> Minecraft.getInstance().gui.setScreen(
+                new PicturesScreen(hud, ImageClipboard.detect(), newest, () -> null)));
         DiagnosticsCommand.register(this);
         PrivacyCommand.register(online.privacy(FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("privacy"),
                 text -> services.alerts().chat(text), kernel.settings(), () -> {
@@ -997,6 +1000,11 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             client.gui.setScreen(new io.github.maltenn.skyblockultimate.platform.ui.CollectionLogScreen(hud,
                     session.values(), query));
         }
+    }
+
+    /** Opens the chat on the next tick, for a search. */
+    void openChat() {
+        openPage = () -> Minecraft.getInstance().gui.setScreen(new ChatScreen("", false));
     }
 
     /** Opens the command key editor on the next tick, once the chat is gone. */

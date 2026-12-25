@@ -12,7 +12,7 @@ class DiagnosticsCommandTest {
         var dispatcher = new CommandDispatcher<FabricClientCommandSource>();
         var root = dispatcher.register(SbuCommands.build(null));
         var status = root.getChild("status").getCommand();
-        dispatcher.register(UpdateCommand.build(null, null));
+        dispatcher.register(UpdateCommand.build(null, null, null));
         var update = root.getChild("update").getCommand();
         dispatcher.register(DiagnosticsCommand.build(null));
         var merged = dispatcher.getRoot().getChild("sbu");

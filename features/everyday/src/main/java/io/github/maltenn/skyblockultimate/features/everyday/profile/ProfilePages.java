@@ -41,7 +41,7 @@ final class ProfilePages {
             items.add(new MenuItem(tab.ordinal(), ProfileIcons.id(tab.name()), Optional.empty(), 1,
                     title(tab), List.of(), tab == page));
         }
-        items.add(item(7, "profiles", "Profiles", sheet.label()));
+        items.add(item(7, "head", "Profiles", sheet.label()));
         items.add(item(45, "back", "Back"));
         items.add(item(49, "close", "Close"));
         if (page == NETWORTH && net != null) {
@@ -81,7 +81,7 @@ final class ProfilePages {
             var lore = new ArrayList<>(r.lore());
             if (r.worth() > 0) lore.add(coins(r.worth()));
             lore.add(seen(now, r.seen(), r.source()));
-            items.add(new MenuItem(index, ProfileIcons.id(r.icon()), Optional.empty(), r.count(), r.name(), lore));
+            items.add(new MenuItem(index, ProfileIcons.id(r.icon()), ProfileIcons.skyblock(r.icon()), r.count(), r.name(), lore));
         }
         return items;
     }

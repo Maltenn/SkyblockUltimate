@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.ui.EditList;
 import io.github.maltenn.skyblockultimate.core.keys.KeyShare;
+import io.github.maltenn.skyblockultimate.core.ui.board.BoardLinesList;
 import io.github.maltenn.skyblockultimate.features.combat.PlayerTagList;
 import io.github.maltenn.skyblockultimate.features.combat.PlayerTags;
 import io.github.maltenn.skyblockultimate.features.everyday.AliasList;
@@ -15,6 +16,8 @@ import io.github.maltenn.skyblockultimate.features.everyday.TodoList;
 import io.github.maltenn.skyblockultimate.features.everyday.Todos;
 import io.github.maltenn.skyblockultimate.features.everyday.WarpAlias;
 import io.github.maltenn.skyblockultimate.platform.chat.AliasHost;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.SidebarStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.VanillaStyle;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
@@ -23,6 +26,8 @@ import java.util.function.Function;
 final class PlayerLists {
     /** By the setting each is saved in. */
     private static final Map<String, Function<Settings, EditList>> LISTS = Map.of(
+            VanillaStyle.SCOREBOARD_LINES.id().value(),
+            settings -> new BoardLinesList(settings, VanillaStyle.SCOREBOARD_LINES, SidebarStyle::seen),
             Todos.TASKS.id().value(), TodoList::new,
             WarpAlias.CUSTOM.id().value(), settings -> new AliasList(settings, KeyShare::risk, AliasHost::declared),
             QuickNav.BUTTONS.id().value(), NavList::new,
