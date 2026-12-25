@@ -215,7 +215,7 @@ final class ItemsHelpGameTest {
     }
 
     private void type(String text) {
-        for (char c : text.toCharArray()) context.getInput().pressKey(InputConstants.KEY_A + (c - 'a'));
+        for (char c : text.toCharArray()) context.getInput().pressKey(c == ' ' ? InputConstants.KEY_SPACE : InputConstants.KEY_A + (c - 'a'));
     }
 
     private void slot(int index) {
