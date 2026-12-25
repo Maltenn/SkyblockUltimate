@@ -142,15 +142,18 @@
     "skin.FriendsTabSkinMixin",
     "skin.KeyEntrySkinMixin",
     "skin.ListHeaderSkinMixin",
+    "skin.LoadingScreenSkinMixin",
     "skin.MenuTabBarSkinMixin",
     "skin.MenuTabButtonSkinMixin",
     "skin.PlainTextButtonSkinMixin",
     "skin.RecipeToastSkinMixin",
     "skin.ScreenSkinMixin",
     "skin.StringWidgetSkinMixin",
+    "skin.TabPageSkinMixin",
     "skin.TextCollectorSkinMixin",
     "skin.TitleScreenSkinMixin",
-    "skin.ToastSkinMixin"
+    "skin.ToastSkinMixin",
+    "skin.TutorialToastSkinMixin"
   ],
   "injectors": {
     "defaultRequire": 0

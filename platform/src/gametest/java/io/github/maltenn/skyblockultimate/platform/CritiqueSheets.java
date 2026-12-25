@@ -86,6 +86,8 @@ final class CritiqueSheets {
             screen("disconnected", () -> new DisconnectedScreen(new TitleScreen(false),
                     Component.literal("Connection lost"), Component.literal("You were kicked while joining that server!")));
         }
+        wear("overhaul");
+        new GameScreenSheet(context, scale).title();
         context.setScreen(() -> new TitleScreen(false));
         context.waitTicks(5);
     }
@@ -112,6 +114,7 @@ final class CritiqueSheets {
             ours();
         }
         wear("overhaul");
+        new GameScreenSheet(context, scale).world(world);
     }
 
     private void hud(TestSingleplayerContext world) {

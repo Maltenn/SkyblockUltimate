@@ -12,6 +12,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
@@ -86,7 +87,16 @@ abstract class GuiGraphicsExtractorMixin {
     @Inject(method = SPRITE, at = @At("HEAD"), cancellable = true, require = 0)
     private void sbu$toast(GuiPipeline pipeline, Identifier sprite, int x, int y, int width, int height, int color,
             CallbackInfo ci) {
-        if (MenuSkin.toast(sprite, x, y, width, height, (GuiGraphicsExtractor) (Object) this)) {
+        GuiGraphicsExtractor self = (GuiGraphicsExtractor) (Object) this;
+        if (MenuSkin.toast(sprite, x, y, width, height, self) || MenuSkin.instead(sprite, x, y, width, height, self)) {
+            ci.cancel();
+        }
+    }
+
+    @Inject(method = "centeredText(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;III)V", at = @At("HEAD"),
+            cancellable = true, require = 0)
+    private void sbu$title(Font font, Component text, int x, int y, int color, CallbackInfo ci) {
+        if (MenuSkin.title(text, x, y, (GuiGraphicsExtractor) (Object) this)) {
             ci.cancel();
         }
     }

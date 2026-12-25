@@ -195,10 +195,11 @@ public final class VanillaMenus {
         VanillaSkin.setLeftAligned(single, true);
         y += ROW + GAP;
         if (multi != null) {
-            place(multi, x, y, TITLE_WIDTH);
+            int beside = friends == null ? 0 : friends.getWidth() + GAP;
+            place(multi, x, y, TITLE_WIDTH - beside);
             VanillaSkin.setLeftAligned(multi, true);
             if (friends != null) {
-                friends.setPosition(x + TITLE_WIDTH + GAP, y);
+                friends.setPosition(x + TITLE_WIDTH - friends.getWidth(), y); // in the column, on its right edge
             }
             y += ROW + GAP;
         }
@@ -413,6 +414,11 @@ public final class VanillaMenus {
         LAYOUTS.put(screen, layout);
         for (AbstractWidget w : extra) {
             VanillaSkin.setLeftAligned(w, true);
+            switch (key(w)) { // written like the column above it
+                case "menu.sendFeedback" -> VanillaSkin.setShortLabel(w, "Give feedback");
+                case "options.worldOptions.button" -> VanillaSkin.setShortLabel(w, "World options");
+                default -> { }
+            }
             if (w instanceof SpriteIconButton icon && !(w instanceof DraftIconButton)) {
                 icon.setDisplayState(SpriteIconButton.DisplayState.TEXT_ONLY);
             }
