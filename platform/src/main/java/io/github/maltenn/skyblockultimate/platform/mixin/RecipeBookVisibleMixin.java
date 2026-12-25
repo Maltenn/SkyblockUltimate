@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform.mixin;
 
 import io.github.maltenn.skyblockultimate.platform.item.InventoryPartsHook;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.world.inventory.RecipeBookMenu;
@@ -18,11 +19,9 @@ abstract class RecipeBookVisibleMixin implements InventoryPartsHook.BookAccess {
     @Shadow private EditBox searchBox;
     @Unique private InventoryPartsHook.Snapshot sbu$parts;
 
-    @Shadow public abstract boolean isVisible();
-
     @Override
     public boolean sbu$typing() {
-        return isVisible() && searchBox != null && searchBox.isFocused();
+        return ((AbstractWidget) (Object) this).isVisible() && searchBox != null && searchBox.isFocused();
     }
 
     @Override
