@@ -937,7 +937,7 @@ at break-even or better and red for a loss. Clicks are always yours.
   [SkyMart purchases](../features/garden/src/main/resources/data/garden/skymart.csv)
   from [Copper and SkyMart](game/farming-garden.md#copper-and-skymart). The panel names
   the winner. This estimate assumes fractional purchases and ignores unlocks.
-- A missing item price or no quote for awarded Brass shows `?`, leaves the affected
+- A missing item price or no quote for awarded Brass shows **No price**, leaves the affected
   totals unknown and suppresses the tint. Only explicit missing markers count as missing
   materials. Inventory and sacks aren't checked.
 - `garden.visitor_value.highlight_accept` defaults on. Each reward line worth at least

@@ -276,7 +276,7 @@ Check completion lines, banner spacing, REWARDS, indentation, x2 versus 2x, gem 
 typed and unnamed books, powder, HotM XP and separator. Capture Professor Robot at each
 hand-in to settle the “wait” and “lost count” inference. Capture King Yolkar's egg and the
 Jungle Temple key use, confirm the sidebar says Crystal Nucleus and list every reward or
-cost with `?` to check `idForName` coverage.
+cost with “no price” to check `idForName` coverage.
 
 **Not done yet.** No Bal pet or shard tracking, key or egg detection from inventory or chat,
 per-item price source selection or hiding, RNG meter expected value, party or chat sharing,
@@ -330,7 +330,7 @@ two the notice and `mining.forge_ready` event wait until you leave. `remind_minu
 
 **Daily bonus.** The first four commissions of the day give extra HotM XP or powder ([guide](game/guides/commissions.md)). Each
 `Commission Complete!` line counts one, per profile, across islands and restarts, until midnight Hypixel time. The Mining card
-shows `Daily bonus 3/4 · resets in 5h 12m` beside your commissions and drops the row at 4/4. A `?` means counting began during
+shows `Daily bonus 3/4 · resets in 5h 12m` beside your commissions and drops the row at 4/4. “At least 3/4” means counting began during
 that day; then the row waits for the first one. Values `mining.daily_commissions`, `_left`, `_reset` (seconds), `_partial`; event `mining.daily_commissions_full`.
 
 Not proven live: whether the bonus counts at completion or at the hand-in, the lore of started commissions (only `0%` has a
@@ -831,7 +831,7 @@ locked. A missing status stays unknown. A bare `Level N` means maxed.
 The side panel groups visible upgrades by currency. **Next** comes from the Cost
 line or the line immediately below it. **To max** includes that price once
 and estimates later steps through the displayed cap.
-An unknown formula or unavailable balance shows `?`. Powder comes from
+An unknown formula or unavailable balance leaves its number out. Powder comes from
 `mining.powder_<type>`, so balances require the Powders widget on a mining island.
 
 The `mining.hotm` tracker remembers pages per profile, including readings before
@@ -1514,7 +1514,7 @@ and shows session net, active-hour rate, average per dig, last result and profil
 A missing area name never prevents counting. Profile totals survive a session reset.
 
 The first chisel reading minus the lowest gives charges spent. If the first reading already shows
-progress without a start button, usage is unknown (`?`) and excluded from the average. Live charges
+progress without a start button, usage is unknown (“not seen”) and excluded from the average. Live charges
 and progress clear on menu close. The completion header preserves usage while rewards arrive.
 The bar, another header or a three-second timeout ends collection.
 
@@ -2079,7 +2079,7 @@ positive and space permits within the four-row limit.
 
 The text-coloured dot marks you. A warning-coloured dot marks a solved Wishing
 Compass target until its place is known. Solid pins come from NPCs, compass
-solutions or manual edits. Faded pins with a ? in details come from area entry
+solutions or manual edits. Faded pins with “about” in details come from area entry
 or party chat. Large areas cover four cells. Open commissions brighten their
 zone. The grid uses the stored [zone borders](#crystal-hollows-zone-borders-miningarea_walls)
 even with walls off. The centre shows the Nucleus,

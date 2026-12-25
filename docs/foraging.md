@@ -142,7 +142,7 @@ Lore supplies the cap and replaces the next cost exactly once. Level one normall
 uses a token. Sweep uses the cube of target level plus one. Daily Wishes projects
 the visible fixed step only, pending confirmation. Center of the Forest costs
 nothing, 50,000 and 100,000 Forest Whispers for levels 1 to 3; levels 4 and 5 cost Desert
-Whispers and show `?`. For other power
+Whispers and show **cost not read**. For other power
 costs we round log(price) / log(target + 1) to three decimals and require the
 floored prediction to match. One observation gives a tentative estimate. A different
 level confirms it. Conflicts discard the estimate and show a warning. These estimates

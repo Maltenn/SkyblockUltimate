@@ -189,6 +189,18 @@ class SeaCreatureFightsTest {
     }
 
     @Test
+    void aTagWithoutANumberKeepsTheCard() {
+        values.publish(SkyblockValues.BOBBER_TENTHS).set(1L);
+        game.kernel().settings().set(SeaCreatureFights.OTHERS, true);
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
+                new Facts.SeenEntity(2, Facts.SeenEntity.MOB, null, 2, 64, 0, .6, 2.9),
+                new Facts.SeenEntity(3, Facts.SeenEntity.NAME_TAG, "[Lv4] Sea Walker 20 Hits", 2, 67.4, 0, .5, 1.975))));
+        assertEquals(1L, values.get(SeaCreatureFights.NEARBY).orElseThrow());
+        assertEquals(Ui.card(Ui.row("Sea Walker", "Other · HP unknown")), SeaCreatureFights.content(values));
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
+    @Test
     void missingAndExpiredAreNeverTimed() {
         caught("");
         read(1500);
