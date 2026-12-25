@@ -13,8 +13,8 @@ import java.util.List;
 
 /** Shows the way to Odger while spare Trophy Fish are carried and the fishing is over. */
 final class OdgerMark {
-    /** Position: NotEnoughUpdates-REPO constants/abiphone.json (MIT). Not checked live. */
-    private static final Vec3 ODGER = new Vec3(-373.5, 209, -809.5);
+    /** Position: SkyHanni-REPO constants/Garden.json (MIT), as in SkyHanni OdgerWaypoint.kt. Not checked live. */
+    private static final Vec3 ODGER = new Vec3(-373.5, 207, -810.5);
     private static final int COLOR = 0xFF7AA2F7;
     /** Between two casts, or with a weapon out for a sea creature, he is of no use. */
     static final long QUIET_MILLIS = 30_000;
