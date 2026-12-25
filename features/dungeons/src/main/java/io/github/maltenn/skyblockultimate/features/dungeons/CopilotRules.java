@@ -112,8 +112,8 @@ final class CopilotRules {
                 s -> more("Kill", 5 - s.crypts(), "crypt")),
         new Rule("kill_mimic", 18, s -> prepare(s) && Set.of("F6", "F7", "M6", "M7").contains(s.floor())
                 && s.mimic().equals("open"), s -> "Find the Mimic"),
-        // The secrets above are for all rooms and puzzles done: with none missing, only open rooms keep the score down.
-        new Rule("clear_rooms", 19, s -> prepare(s) && s.secrets() != null && s.secrets() == 0
+        // With no secrets, crypts or puzzles missing. Not when even every room is too little for the score.
+        new Rule("clear_rooms", 19, s -> prepare(s) && s.rooms()
                 && (s.puzzles() == null || s.puzzles() == 0), s -> "Clear the last rooms"),
         new Rule("enter_boss", 20, CopilotRules::beforeBoss, s -> "Enter the boss"),
         new Rule("find_key", 21, s -> door(s, "find_key") && !s.bloodDone(), s -> "Find the Wither key"),

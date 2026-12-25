@@ -823,6 +823,8 @@ dungeons.cleanup_hidden	Things hidden
 dungeons.party_finder_matches	Parties that fit you
 dungeons.party_finder_open	The Party Finder is open
 dungeons.selected_class	Class you chose
+dungeons.target_rooms	Open rooms are enough for the score
+dungeons.target_secrets	Secrets needed for the score you aim for
 effects.count	Active effects
 effects.next_name	Effect that ends next
 effects.next_seconds_left	Time until the next effect ends

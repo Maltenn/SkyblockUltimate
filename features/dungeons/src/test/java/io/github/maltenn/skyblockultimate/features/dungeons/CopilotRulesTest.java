@@ -107,11 +107,13 @@ class CopilotRulesTest implements ValueReader {
         assertEquals("Enter the boss", line());
     }
 
-    /** The secrets are for all rooms done, so with none missing and the score too low rooms are open. */
+    /** The secrets are for all rooms done, so with none missing and the score too low rooms are open. Too many deaths: nothing helps. */
     @Test void rooms() {
         prepare();
         data.put(DungeonRun.TARGET_SECRETS, 0L);
         data.put(DungeonRun.CRYPTS, 5L);
+        assertEquals("Enter the boss", line(), "out of reach, also with every room");
+        data.put(DungeonRun.TARGET_ROOMS, true);
         assertEquals("Clear the last rooms", line());
         data.put(PuzzleStatus.OPEN, 1L);
         assertEquals("Enter the boss", line(), "a puzzle whose name is not known");

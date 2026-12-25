@@ -42,7 +42,7 @@ The team death count alone cannot identify a ghost.
 | Clearing | `kill_blood` | Spawned Blood with enemies left. With a role, once your own job is done; without, for the Mage |
 | Clearing | `role_rush`, `role_camp`, `camp_wait`, `role_clear`, `role_secrets`, `role_blood` | What your role asks for now |
 | Clearing | `solve_puzzle` | First open name and count of others |
-| After Blood | `find_secrets`, `kill_crypts`, `kill_mimic`, `clear_rooms` | Below target, suggest the secrets the target still needs once every room is done, then crypts up to five, then an open Mimic on F6/F7/M6/M7. When none of these is missing, open rooms keep the score down |
+| After Blood | `find_secrets`, `kill_crypts`, `kill_mimic`, `clear_rooms` | Below target, suggest the secrets the target still needs once every room is done, then crypts up to five, then an open Mimic on F6/F7/M6/M7. When none of these is missing and the open rooms alone bring the target, those; out of reach (many deaths) the boss |
 | After Blood | `enter_boss` | Known floor other than Entrance, no higher action. Entrance also skips score preparation. |
 | Clearing | `find_key` | A locked door needs a key |
 | Boss | `your_terminal`, `f7_terminal`, `m7_dragon`, `relic`, `livid`, `boss_job` | Your own open terminal first, your class's job last. Live task kind and distance or closed gate after tasks, then priority dragon, carried relic or Livid colour |
@@ -242,7 +242,7 @@ players compare with the real score every day; speed follows the wiki (marked "C
 - bonus = crypts (max 5) + Mimic (2 on F6/F7/M6/M7) + Prince (1) + Bat (1) + 10 while Paul's EZPZ is active (mayor, minister or borrowed by Jerry)
 - Entrance: 70 % of each part and full speed for 20 minutes (Skyblocker), so no S there.
 
-`Secrets +6` is what S+ still needs once every room and open puzzle is done: five crypts and the Mimic save seven of the
+`Secrets +6` is what S+ still needs once every room and open puzzle is done (the room of a failed puzzle stays open): five crypts and the Mimic save seven of the
 40 secret points. When S+ is out of reach it shows the secrets for full points. The Next card and the
 [roles](#speedrun-roles-dungeonsroles) count the same way for `dungeons.copilot.target_score`.
 

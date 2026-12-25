@@ -173,6 +173,16 @@ class DungeonsTest {
         assertTrue(values.get(DungeonRun.SECRETS_NEEDED).orElseThrow() > 0);
     }
 
+    /** 14 points less, not 10, for a failed puzzle: its room never counts. */
+    @Test
+    void theRoomOfAFailedPuzzleStaysOpen() {
+        assertEquals(DungeonScore.secretsNeeded(f7(20, 5, 0, 0, 0, 2), 300 + 15), DungeonScore.secretsNeeded(f7(20, 5, 0, 1, 0, 2), 300));
+        assertTrue(DungeonScore.roomsReach(f7(60, 5, 0, 0, 1, 2), 300), "an open puzzle can be solved");
+        assertTrue(DungeonScore.roomsReach(f7(60, 5, 3, 0, 0, 2), 300));
+        assertTrue(!DungeonScore.roomsReach(f7(60, 5, 6, 0, 0, 2), 300), "twelve points for deaths, seven to spare");
+        assertTrue(!DungeonScore.roomsReach(f7(59, 5, 0, 0, 0, 2), 307));
+    }
+
     private static DungeonScore.Run f7(int found, int crypts, int deaths, int failed, int open, int special) {
         return new DungeonScore.Run("F7", 300, 50, 15, 2, found * 100 / 60.0, found, crypts, deaths, failed, open,
                 special);
