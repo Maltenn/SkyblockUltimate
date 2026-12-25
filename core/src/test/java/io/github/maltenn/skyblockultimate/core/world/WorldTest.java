@@ -31,6 +31,22 @@ class WorldTest {
     }
 
     @Test
+    void aWordThatCountsDownFollowsWhileItsMarkStays() {
+        var registry = new WorldShapeRegistry(thread);
+        registry.setSafeColors(true);
+        Shape chest = new Shape.Beam(new Vec3(1, 2, 3), 0xFF123456);
+        var nine = new Shape.Label(new Vec3(1, 4, 3), "9s", 0xFF123456, false, false);
+        var eight = new Shape.Label(new Vec3(1, 4, 3), "8s", 0xFF123456, false, false);
+        var mark = registry.add(List.of());
+        mark.set(List.of(chest), List.of(nine));
+        assertEquals(List.of(chest, nine), registry.shapes());
+        mark.set(List.of(chest), List.of(eight));
+        assertEquals(List.of(chest, eight), registry.shapes());
+        mark.set(List.of(chest));
+        assertEquals(List.of(chest), registry.shapes());
+    }
+
+    @Test
     void safeColorsFollowWhatAMarkMeans() {
         WorldShapeRegistry registry = new WorldShapeRegistry(thread);
         Shape good = new Shape.Beam(new Vec3(1, 2, 3), 0x4055FF55), picked = new Shape.Beam(new Vec3(1, 2, 3), 0xFF55FF56);
