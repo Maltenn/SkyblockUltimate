@@ -7,6 +7,7 @@
 > - Patch notes on the Minecraft Wiki (MCW): [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (rev 902630), [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (900593), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636), [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (864524), [0.25](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/May_26) (758463).
 > - MCW pages: [Sea Creatures](https://hypixelskyblock.minecraft.wiki/w/Sea_Creatures) (904348), [Fishing](https://hypixelskyblock.minecraft.wiki/w/Fishing) (900592), [Trophy Fishing](https://hypixelskyblock.minecraft.wiki/w/Trophy_Fishing) (886963), [Trophy Frogs](https://hypixelskyblock.minecraft.wiki/w/Trophy_Frogs) (902572), [Hotspots](https://hypixelskyblock.minecraft.wiki/w/Fishing_Hotspots) (901142), the [Fishing Guide](https://hypixelskyblock.minecraft.wiki/w/Tutorial:Fishing_Guide) (904232); by name: Fishing Rod 881257, Rod Parts 899474, Roddy 883345, Fishing Bait 901069, Weather 898252, Fishing Speed 900654, Sea Creature Chance 902093, Trophy Chance 900373, Treasure Chance 903294, Odger 900335, Researcher Ribery 902076, Angler Marvin 902079, Doug 896964, Lotus Atoll 903665, Backwater Bayou 902284, Researcher Gilbert 897489, Ship 899833, Jerry's Workshop 902338, Fishing Festival 903097 and 40 creature pages.
 > - Fandom, frozen in spring 2026: [Trophy Fish](https://hypixel-skyblock.fandom.com/wiki/Trophy_Fish) (618181), [Sea Creatures](https://hypixel-skyblock.fandom.com/wiki/Sea_Creatures) (622974), Fishing 623668, Hotspot 623637, Challenging Rod 622732.
+> - Hypixel forum: [Issues with Fishing XP on 0.27.1](https://hypixel.net/threads/issues-with-fishing-xp-on-0-27-1-release-candidate.6145450/) (2026-08-25, counted catches with XP from the in-game Bestiary); on roll order [2025-06-21](https://hypixel.net/threads/outstanding-catches-should-be-rolled-before-sea-creatures.5934926/) and [2026-06-04](https://hypixel.net/threads/does-sea-creature-chance-affect-trophy-fish-frog-chance.6105914/).
 > - Item texts and creature data: [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) (NEU, MIT, copy of 2026-12-24).
 > - Video: [Sea Creature Fishing Progression Guide (0.28)](https://www.youtube.com/watch?v=TkhSUk7MrjA), offset, 2026-12-13, cited `[v mm:ss]`. Lines marked *(ours)* are our own sums or advice.
 
@@ -36,8 +37,8 @@
 ## How a catch is decided
 
 One catch gives **one** of three things: a sea creature, a trophy or an item (treasure is rolled last).
-Which of the first two is rolled first is disputed (open question 1), but the advice is the same: when
-you want trophies, switch sea creatures off.
+The sea creature is most likely rolled first (open question 1), so every point of Sea Creature Chance
+costs you trophies. When you want trophies, switch sea creatures off.
 
 | Stat | Base | Works as |
 |---|---|---|
@@ -201,8 +202,10 @@ join the pool with these weights. Chances are for a player who has all of them u
 | Sea Witch | 6,000 | 350 | | Rider of the Deep | 20,000 | 540 |
 | Catfish | 26,000 | 737 | | The Loch Emperor | 800,000 | 1,767 |
 
-\* **Legendary creatures:** XP is mob level times a number per rarity: 20 in the 0.27.2 notes, 17.5 in NEU's
-newer data, used here. Some wiki pages still show the higher sum (Thunder 6,480, Yeti 3,500).
+\* **Legendary creatures:** XP is mob level times **17.5**. The 0.27.2 notes say 20, and some wiki pages still
+show that sum (Thunder 6,480, Yeti 3,500), but the evidence is against it: a player's catch list with XP from the in-game
+Bestiary only adds up with Thunder at 5,670, and the wiki has the Hub Guardian (1,452), Alligator (262) and
+Loch Emperor (1,767) at 17.5 too.
 
 **Average XP per sea creature** *(ours: XP times base chance, no hooks, bait or wisdom)*
 
@@ -218,6 +221,11 @@ newer data, used here. Some wiki pages still show the higher sum (Thunder 6,480,
 | Goblin Holdout with Worm Bait, Fishing 15 / 17 | 887 / 962 | 50,000 to 75,000 HP |
 | Precursor Remnants, Flaming Worms | 1,150 | also 8 Rough Sapphire each |
 | Crimson Isle at Fishing 27 / 35 / 45 | 1,860 / 2,300 / 2,350 | 500,000 HP and up |
+
+**Per hour, the one counted session we found:** 2,208 Crimson Isle creatures in 2 hours, with Double Hook and
+during Marina, gave **2.72M Fishing XP an hour** before Wisdom, or about 4.4M at +62 Wisdom. That is 2,466 XP per creature, close to
+the table. The player could kill Thunder and Lord Jawbus; the post does not say whether alone or in a party. Your own creatures per hour
+times the average above gives your rate. It was counted in August 2026 on the test server, with the XP values that went live in 0.27.2.
 
 If you cannot kill Crimson Isle creatures fast, stay with Flaming Worms after XXVII (MCW guide).
 
@@ -367,8 +375,8 @@ Trophy Chance formula is the same.
 | Puddle Jumper | Legendary | with the sea creature | follow its five hops; hook every one for a Silver Lotus (1% of Atoll sea creatures, more with its hook) | 128 / 192 / 256 / 512 |
 
 - **Tiers:** Diamond 0.4% since 0.28 (0.2% before), Gold 2%, Silver 25%.
-- **Pity, per frog:** Gold after 50 catches (Common Frog 100). 0.28 halved Diamond from 300 to **150** (Common Frog
-  600 to **300**) *(ours; the wiki's table still shows the old numbers)*. On average about
+- **Pity, per frog:** Gold after 50 catches (Common Frog 100). Diamond after **150** (Common Frog
+  **300**): the 0.28 notes halve it for all frogs, from 300 and 600. The wiki's table still shows the old numbers. On average about
   32 and 113 catches *(ours; Common Frog 43 and 175)*.
 - **First catches** give 3 / 6 / 12 / 24 SkyBlock XP by tier: 45 per frog, 540 for all twelve *(ours)*. A
   higher tier pays the lower ones too. Gold gives 15 Bits and Diamond 30.
@@ -395,8 +403,8 @@ Trophy Chance formula is the same.
 
 - **Rarities:** Water Hydra Mythic (0.28), Grim Reaper Mythic, Scarecrow Uncommon, Thunder Legendary (0.25); done in
   `sea_creatures.csv` (#815). Skyblocker still has the older ones.
-- **Pity for frogs:** 50 and probably 150 (Common Frog 100 and 300), not the fish's 100 and 600 that
-  `TrophyCollection` counts. Confirm Diamond before showing a countdown.
+- **Pity for frogs:** 50 and 150 (Common Frog 100 and 300), not the fish's 100 and 600 that
+  `TrophyCollection` counts. The frogs have no pity countdown in the mod yet.
 - **Speed cap hint** (have, `fishing.ready_check`)**:** show Fishing Speed against the island's cap and say when a speed bait is wasted.
 - **"What can I catch here":** trophies possible now (place, weather, gear, Mana), with chances and missing tiers.
 - **Warn before casting:** Treasure Hook or Tera Shell Necklace on a trophy hunt (have), two Hunter pieces or a Red
@@ -407,10 +415,9 @@ Trophy Chance formula is the same.
 
 ## Open questions
 
-None changes what to do; each needs the live game.
+Neither changes what to do; both need the live game.
 
-1. **Roll order.** MCW's Fishing and Treasure pages roll sea creatures first; its Fishing Guide and Fandom
-   roll trophies first.
-2. **Diamond pity of frogs.** 150 (Common Frog 300) is the old number halved; Ribery's menu may show it.
-3. **Legendary XP.** 17.5 or 20 times the level: one Yeti or Thunder kill in a recording settles it.
-4. **XP per hour after 0.28:** not measured by any source; our averages leave out kill time.
+1. **Roll order.** Sea creatures first is likely: MCW's Fishing and Treasure pages list them before trophies or treasure, and two
+   player threads give the same order (no proof, no staff answer). MCW's Fishing Guide and Fandom say trophies first.
+   Test: count trophies over a few hundred catches with and without two Hunter pieces, at the same Trophy Chance.
+2. **XP per hour below the Crimson Isle after 0.28:** still not measured. The one count above is from an endgame player.

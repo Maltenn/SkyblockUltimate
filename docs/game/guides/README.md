@@ -77,7 +77,7 @@ quests need first.
 | Glacite Tunnels, mineshafts and fossils | [glacite-tunnels.md](glacite-tunnels.md) | medium | current (Cold, shafts, corpses, keys, scrap, fossils, traps; open: Dr. Stone powder) | 2026-12-25 |
 | Garden: levels, visitors, milestones, pests | [garden.md](garden.md) | high | current (route, levels, milestones of all 13 crops, visitors, pests, Composter; open: 1 or 1,000 pest coins) | 2026-12-25 |
 | Jacob's contests: medals and brackets | [jacobs-contests.md](jacobs-contests.md) | medium | current (schedule, brackets, preparation order, Anita costs, Personal Bests; open: typical scores per bracket) | 2026-12-25 |
-| Fishing: rods, sea creatures and trophy fish | [fishing.md](fishing.md) | medium | current (rods, parts, baits, creature pools, trophy fish and frogs; roll order and XP per hour open) | 2026-12-25 |
+| Fishing: rods, sea creatures and trophy fish | [fishing.md](fishing.md) | medium | current (rods, parts, baits, creature pools, trophy fish and frogs, frog pity, one counted XP per hour; open: roll order) | 2026-12-25 |
 | Fishing Outpost chapters for new players | [fishing-outpost-chapters.md](fishing-outpost-chapters.md) | medium | current (all nine tasks in the live menu's order with places, costs, catch odds, Dolphin Pet, Bayou overview) | 2026-12-25 |
 | Crimson Isle: factions, reputation and minibosses | [crimson-isle.md](crimson-isle.md) | medium | current (questlines, choosing a faction, every reputation source, minibosses, keys; open: respawn times, Suus and Sirih cooldowns) | 2026-12-25 |
 | The Rift: every Enigma Soul and Timecharm | [rift.md](rift.md) | medium | current (8 Timecharms in order, all 52 Enigma Souls, puzzles, Walk of Fame, traps; open: Plaza Fleespook start) | 2026-12-25 |
