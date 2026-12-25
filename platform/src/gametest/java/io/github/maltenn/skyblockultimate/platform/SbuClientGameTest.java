@@ -13,6 +13,8 @@ import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.api.world.ParticleSent;
 import io.github.maltenn.skyblockultimate.api.world.ParticleSeen;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
+import io.github.maltenn.skyblockultimate.platform.render.BodyFadeHook;
+import io.github.maltenn.skyblockultimate.platform.render.VeilHook;
 import net.minecraft.core.particles.DustParticleOptions;
 import io.github.maltenn.skyblockultimate.api.world.Particles;
 import net.minecraft.core.particles.ParticleTypes;
@@ -246,6 +248,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 new Section("skill_goal", 6, () -> new SkillGoalGameTest(context, world, mod, this::check).run()),
                 new Section("shard_goal", 6, () -> new ShardGoalGameTest(context, world, mod, this::check).run()),
                 new Section("fish_view", 6, () -> FishViewGameTest.run(context, world, mod, this::check)),
+                new Section("see_through", 6, () -> seeThrough(context, world, mod)),
                 new Section("greenhouse", 6, () -> new GreenhouseGameTest(context, world, mod, this::check).run()),
                 new Section("entity_looks", 6, () -> new EntityLooksGameTest(context, mod, this::check).run()),
                 new Section("command_offer", 6, () -> new CommandOfferGameTest(context, world, mod, this::check).run()),
@@ -1883,6 +1886,51 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 settings.clearOverride(enabled);
                 mod.kernel().features().refresh();
             });
+        }
+    }
+
+    /** A see-through body, a body left out, an invisible one that stays invisible, and the air fog hook. */
+    private void seeThrough(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod) {
+        var limits = mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.render.RenderLimits.class);
+        world.getServer().runCommand("execute at @p rotated ~ 0 run summon minecraft:zombie ^1 ^ ^4 "
+                + "{NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"sbu_veil\"]}");
+        context.waitTicks(10);
+        int id = context.computeOnClient(client -> {
+            for (var entity : client.level.entitiesForRendering()) {
+                if (entity instanceof net.minecraft.world.entity.monster.zombie.Zombie) return entity.getId();
+            }
+            return -1;
+        });
+        check("a zombie to fade", id != -1);
+        var veil = context.computeOnClient(client -> limits.veil());
+        try {
+            for (int opacity : new int[] {30, 0}) {
+                context.runOnClient(client -> veil.set(new io.github.maltenn.skyblockultimate.api.render.RenderLimits.Veil(
+                        Set.of(id), opacity, Set.of())));
+                context.waitTicks(2);
+                long before = context.computeOnClient(client -> BodyFadeHook.parts());
+                context.waitTicks(3);
+                context.takeScreenshot("sbu-see-through-" + opacity);
+                context.runOnClient(client -> {
+                    var entity = client.level.getEntity(id);
+                    if (entity == null) return;
+                    check("veil hook applied", limits.veilAvailable());
+                    check("air fog hook applied", limits.clearAirAvailable());
+                    check("a body at 0 is not drawn", RenderLimitHook.mayRender(entity) == (opacity != 0));
+                    check("a veiled body is asked to fade", VeilHook.fade(entity) == (opacity == 0 ? 100 : opacity));
+                    // The one fade hook draws it: none of its parts while it is left out.
+                    check("a veiled body is drawn see-through", BodyFadeHook.parts() > before == (opacity != 0));
+                    check("no fade left over between bodies", !BodyFadeHook.fading());
+                    boolean invisible = entity.isInvisible();
+                    entity.setInvisible(true);
+                    check("an invisible body stays invisible", VeilHook.fade(entity) == 100);
+                    entity.setInvisible(invisible);
+                });
+            }
+        } finally {
+            context.runOnClient(client -> veil.close());
+            world.getServer().runCommand("kill @e[tag=sbu_veil]");
+            context.waitTicks(3);
         }
     }
 

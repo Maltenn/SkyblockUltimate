@@ -2926,7 +2926,7 @@ party quests and hiding unrelated mobs are out of scope. Minibosses have their o
 
 Off by default. This only skips drawing and playback on this computer. It sends nothing
 and adds no alerts or card. Bodies, your boss's labels, timers and hit counts stay visible.
-The first name-tag edit wins, so a label another feature has already edited stays visible.
+Hiding a name wins over new text from another feature, such as `combat.mob_types`.
 
 ##### Settings
 
@@ -2988,10 +2988,53 @@ feed widgets and rules. They clear when idle. `slayer.cleanup_on` carries line a
 
 ##### Not done yet
 
-Full-health quest labels wait for explicit API priority with `combat.mob_types`.
-Spawn puffs stay because packets lack owners and the filter cannot target a death position.
-Hiding bodies or fireballs needs per-entity support. Transparency, chat and damage numbers
-are outside this feature. See `combat.damage` for damage limits.
+Chat and damage numbers are outside this feature. See `combat.damage` for damage limits.
+Names of unhurt mobs and spawn puffs are in [Less slayer quest clutter](#less-slayer-quest-clutter-combatquest_cleanup),
+bodies and fireballs in [Clear view of your boss](#clear-view-of-your-boss-combatslayer_focus).
+
+#### Clear view of your boss (combat.slayer_focus)
+
+Off by default. While your own slayer boss lives, what stands near the line between you and it is drawn
+see-through. All is solid again with the first read without your boss (every 4 ticks), after a warp and when
+switched off. Drawing only: hits, positions and what other features read stay the same.
+
+| Under `combat.slayer_focus.` | Default | Effect |
+| --- | --- | --- |
+| `look` | `fade` | `hide` leaves the bodies and their names out |
+| `opacity` | 30 | Percent that stays, 15 to 70. Below 15 the game drops most pixels. |
+| `distance` | 6 | Blocks around the line to your boss, 2 to 16 |
+| `mobs` | on | Mobs with a level and other players' slayer bosses |
+| `players` | on | Real players, never your party |
+| `fireballs` | on | No fireballs within 10 blocks of your Demonlord |
+
+These always stay: your boss, your party and its bosses, the mob you aim at or hit in the last 5 seconds, minibosses,
+Sven Pups, your summons, NPCs, armor stands (Voidgloom heads, beacons, egg sacs) and every mob without a level.
+In a Broodfather fight only known slayer mobs and mobs that were there before the boss fade, since its hatchlings
+have to be killed and no reference names them. With a party request on its way players wait up to 2 seconds.
+
+A faded body fades with its armor and held items. An invisible body stays invisible.
+The rule is `RenderLimits.veil()`. Its see-through bodies are drawn by the same optional hooks as `BodyFades`
+(`BodyFadeHook`), so a body two features name is faded once, to the fainter of the two. Without the hooks nothing fades.
+`/sbu diagnostics` shows **See-through bodies**.
+
+**Not verified yet.** Live look with Sodium, Iris and a shader pack, FPS in a crowd, the name of the hatchlings
+and whether the two demons of a Demonlord carry your `Spawned by:` line. Playtest step `slayer_view`.
+
+#### Less slayer quest clutter (combat.quest_cleanup)
+
+Off by default. It works while the sidebar shows a quest that belongs to this island. Both parts start on inside.
+
+- `full_names` hides the name of a mob of your quest at full health. It returns when the mob is hurt or you aim at
+  it. Quest mobs come from our slayer mob list and from those learned from your own kills, not from a fixed list of tags.
+- `spawn_puffs` skips `enchant`, `witch` and `entity_effect` particles (the kinds SkyHanni names) within 2.5 blocks of
+  mobs you hit or killed in the last 3 seconds, 8 places at most. While your boss is up none are skipped, because
+  Voidgloom and Demonlord cues use the same kinds.
+
+**Not verified yet.** That the puffs appear within 2.5 blocks of the kill. Playtest step `slayer_view`.
+
+**Left out: the Enderman teleport.** SkyHanni cancels `Enderman.teleport`, which on 26.4 only the server calls, so
+nothing changes on a client. The glide itself is the position the server sent, and hiding it would move the hitbox.
+Portal particles can be reduced with [the particle filter](performance.md#particle-filter-457-performanceparticles).
 
 #### Boss spawn warning (#219)
 
@@ -4018,7 +4061,7 @@ the glyph directly before the word, choose short names or override individual co
 If a tag would exceed 64 characters or 16 styled spans, the display tries short names, then
 short names without icons, then the original tag. The name and health are never cut. Unknown
 glyphs stay visible. Corrupted tags stay unchanged to preserve obfuscation. Dungeons are quiet
-by default because only the first matching rewriter can edit a tag.
+by default because only one new text can show on a tag.
 
 The hidden **Types** card sits below Target. It follows the nearest match for the health
 tracker's target name and level, falling back to the nearest typed mob within range. Each
@@ -4139,7 +4182,7 @@ entity tints.
   chest watch closes, so the fallback for missed ballista announcements needs another
   chest watcher or a replay supplying carried chests.
 
-- `NameTagText.add` registers an owned client-thread display rewriter. First edit wins. Call
+- `NameTagText.add` registers an owned client-thread display rewriter. Hiding wins, then the first text edit. Call
   `Handle.refresh()` when decisions change. `/sbu status` reports missing or failed hooks,
   which leave vanilla text intact. No entity changes or server traffic.
 

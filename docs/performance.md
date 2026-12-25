@@ -1177,6 +1177,24 @@ Isle would change across the whole sky. An overworld sky disc has its own colour
 so only the horizon may change. Check Sodium and Iris on 26.4 with shaders. Only
 26.2 compatibility was inspected. Use the optional Crimson playtest step.
 
+## Less fog (`performance.air_fog`)
+
+Off by default. Moves the haze in the air farther away on the islands you list.
+
+| Under `performance.air_fog.` | Default | Effect |
+| --- | --- | --- |
+| `islands` | `crimson_isle` | Island ids or live modes separated by commas, or `all` |
+| `distance` | 256 | Blocks the air stays clear for, 96 to 512 |
+
+Only the haze moves, and only outwards. The fog at the edge of the render distance stays, so ground that is not
+loaded stays hidden. Blindness, darkness, water, lava and powder snow have fog of their own that this never touches,
+and a boss bar that asks for world fog keeps it. Dungeons, Kuudra's Hollow and unknown islands are never changed,
+also with `all`. Rain haze on a listed island moves too.
+
+The rule is `RenderLimits.clearAir(blocks)`, drawn by the optional `AirFogMixin`. Without it the game's fog stays.
+`/sbu diagnostics` shows **Air fog**. **Not verified yet:** the look on the Crimson Isle, Sodium and shader packs,
+which draw their own fog. Playtest step `slayer_view`.
+
 ## One room only (`RenderLimits.Local`)
 
 Not a setting of this pack: features ask for it where a puzzle needs it (Dance Room, Mirrorverse parkour,

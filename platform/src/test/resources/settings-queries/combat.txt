@@ -124,6 +124,9 @@ slayer kill time > combat.slayer_best
 mute enderman sounds > combat.slayer_cleanup
 annoying slayer sounds > combat.slayer_cleanup
 slayer particles > combat.slayer_cleanup
+transparent mobs slayer > combat.slayer_focus
+hide players slayer boss > combat.slayer_focus
+hide mob names slayer quest > combat.quest_cleanup
 xp to next slayer level > combat.slayer_level
 how many bosses until level 9 > combat.slayer_level
 slayer miniboss > combat.slayer_minibosses

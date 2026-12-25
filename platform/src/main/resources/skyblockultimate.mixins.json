@@ -62,6 +62,7 @@
     "LavaViewMixin",
     "SteadyBlockMixin",
     "LavaFogMixin",
+    "AirFogMixin",
     "FontAccessor",
     "GuiGraphicsExtractorMixin",
     "DefaultTooltipPositionerMixin",

@@ -4722,6 +4722,36 @@
           "optional": true
         },
         {
+          "id": "slayer_view",
+          "title": "Clear view of your boss",
+          "where": "A crowded slayer spot, best with a Demonlord",
+          "todo": [
+            "Farm quest mobs, aim at one and hit one",
+            "Fight your boss with mobs and players around it",
+            "Switch between Fades and Is not drawn",
+            "Look across the Crimson Isle with Less fog on and off"
+          ],
+          "judge": [
+            "Unhurt quest mobs have no name until hurt or aimed at",
+            "Only what is near the line to your boss fades",
+            "Your boss, party, summons and minibosses stay solid",
+            "All is solid again when the boss dies",
+            "Fireballs near the Demonlord are gone, its cues stay",
+            "Distant ground is clear, unloaded ground stays hidden"
+          ],
+          "features": [
+            "slayer-cleanup",
+            "crimson-sky"
+          ],
+          "enable": [
+            "combat.slayer_focus",
+            "combat.quest_cleanup",
+            "combat.slayer",
+            "performance.air_fog"
+          ],
+          "optional": true
+        },
+        {
           "id": "special_mobs",
           "title": "Runic and corrupted mobs",
           "where": "Any combat island with Corrupt Soil or a Totem of Corruption",

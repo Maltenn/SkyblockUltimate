@@ -113,6 +113,80 @@ public final class RenderLimitRegistry implements RenderLimits {
     /** Every open rule. An entity is hidden when any of them matches. */
     public List<Unridden> unridden() { return unridden; }
 
+    private final List<VeilEntry> veilEntries = new ArrayList<>();
+    private List<Veil> veils = List.of();
+    private boolean veilAvailable;
+
+    private final class VeilEntry implements VeilHandle {
+        private Veil veil = Veil.NONE;
+
+        @Override
+        public void set(Veil next) {
+            thread.check("RenderLimits.veil");
+            if (veil.equals(Objects.requireNonNull(next)) || !veilEntries.contains(this)) return;
+            veil = next;
+            rebuildVeils();
+        }
+
+        @Override
+        public void close() {
+            if (veilEntries.remove(this)) rebuildVeils();
+        }
+    }
+
+    @Override
+    public VeilHandle veil() {
+        thread.check("RenderLimits.veil");
+        var entry = new VeilEntry();
+        veilEntries.add(entry);
+        return entry;
+    }
+
+    private void rebuildVeils() {
+        veils = veilEntries.stream().map(entry -> entry.veil).filter(Veil::active).toList();
+    }
+
+    /** Every veil with something in it. A new list whenever one changed. */
+    public List<Veil> veils() { return veils; }
+
+    @Override
+    public boolean veilAvailable() { return veilAvailable; }
+
+    private final List<Integer> airRules = new ArrayList<>();
+    private int clearAir;
+    private boolean clearAirAvailable;
+
+    @Override
+    public Subscription clearAir(int blocks) {
+        thread.check("RenderLimits.clearAir");
+        if (blocks <= 0) throw new IllegalArgumentException("Distance must be positive");
+        airRules.add(blocks);
+        clearAir = Math.max(clearAir, blocks);
+        return new Subscription() {
+            private boolean closed;
+
+            @Override
+            public void close() {
+                if (closed) return;
+                closed = true;
+                airRules.remove((Integer) blocks);
+                clearAir = airRules.stream().mapToInt(Integer::intValue).max().orElse(0);
+            }
+        };
+    }
+
+    /** Blocks the air stays clear for, 0 without a rule. */
+    public int clearAir() { return clearAir; }
+
+    @Override
+    public boolean clearAirAvailable() { return clearAirAvailable; }
+
+    public void reportView(boolean veil, boolean air) {
+        thread.check("RenderLimits.reportView");
+        veilAvailable = veil;
+        clearAirAvailable = air;
+    }
+
     private final Set<Object> entityFire = new HashSet<>();
     private final Set<Object> ownName = new HashSet<>();
 

@@ -422,6 +422,7 @@ public final class RenderLimitHook {
                 hideStale = rule.active();
             }
             scanUnridden(client, inGame);
+            VeilHook.tick(registry, inGame);
             if (ticks % EVERY != 0) return;
             if ((rule.tags() || rule.models()) && staleAvailable()) scanStale(client, rule);
             registry.reportStale(staleAvailable(), staleHidden, staleNow);
@@ -557,6 +558,7 @@ public final class RenderLimitHook {
             if (hideDeaths && hideDying(entity)) return false;
             if (hideStale && skipStale(entity)) return false;
             if (!UNRIDDEN.isEmpty() && skipUnridden(entity)) return false;
+            if (VeilHook.hides(entity)) return false;
         } catch (RuntimeException | LinkageError e) {
             fail(e);
             return true;

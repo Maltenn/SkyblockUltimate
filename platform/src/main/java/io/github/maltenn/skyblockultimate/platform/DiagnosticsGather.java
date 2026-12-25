@@ -23,6 +23,7 @@ import io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook;
 import io.github.maltenn.skyblockultimate.platform.render.BlockLookHook;
 import io.github.maltenn.skyblockultimate.platform.render.EntityLookHook;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
+import io.github.maltenn.skyblockultimate.platform.render.VeilHook;
 import io.github.maltenn.skyblockultimate.platform.render.UnseenWork;
 import io.github.maltenn.skyblockultimate.platform.render.CameraViewHook;
 import io.github.maltenn.skyblockultimate.platform.render.TeleportHook;
@@ -182,6 +183,8 @@ final class DiagnosticsGather {
         flag(result, "Tree debris", RenderLimitHook::treeDebrisAvailable);
         detail(result, "Axe trail", RenderLimitHook::axeTrailStatus);
         detail(result, "Whip trails", RenderLimitHook::whipTrailStatus);
+        detail(result, "See-through bodies", VeilHook::status);
+        flag(result, "Air fog", VeilHook::airAvailable);
         detail(result, "Unridden animals", RenderLimitHook::unriddenStatus);
         detail(result, "Fire on mobs", EntityLookHook::fireStatus);
         detail(result, "Own name tag", EntityLookHook::ownNameStatus);

@@ -28,6 +28,7 @@ import org.slf4j.LoggerFactory;
 /**
  * Draws chosen bodies see-through. While one is handed to the renderer, everything it is made of (model,
  * armor, worn head, held item) goes in with a see-through material and less alpha, so no part stays solid.
+ * Both {@code BodyFades} and the bodies of a {@code RenderLimits.Veil} are drawn here.
  * Client thread only.
  */
 public final class BodyFadeHook {
@@ -64,7 +65,7 @@ public final class BodyFadeHook {
         boolean ready = available();
         service.report(ready);
         rules = ready && skyblock && client.level != null ? service.current() : Map.of();
-        if (rules.isEmpty()) {
+        if (rules.isEmpty() && !VeilHook.fades()) {
             CLEAR.clear();
             FACES.clear();
         }
@@ -72,9 +73,11 @@ public final class BodyFadeHook {
 
     /** The game makes a new state for each frame, so only a faded body is marked. */
     public static void extract(Entity entity, EntityRenderState state) {
-        if (rules.isEmpty() || !(entity instanceof LivingEntity) || !(state instanceof State target)) return;
+        if (rules.isEmpty() && !VeilHook.fades()) return;
+        if (!(entity instanceof LivingEntity) || !(state instanceof State target)) return;
         try {
-            int percent = percent(entity);
+            // Two features may name one body: the fainter wish stands, never one on top of the other.
+            int percent = Math.min(rules.isEmpty() ? 100 : percent(entity), VeilHook.fade(entity));
             if (percent < 100) target.sbu$fade(percent / 100f);
         } catch (RuntimeException | LinkageError error) {
             fail(error);

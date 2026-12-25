@@ -32,6 +32,8 @@ particles > performance.particles
 block break particles > performance.particles
 too many particals > performance.particles
 clouds > performance.sky
+crimson isle fog > performance.air_fog
+remove fog > performance.air_fog
 turn off clouds > performance.sky
 sludge > performance.sludge
 crowd fps > performance.smart_skip

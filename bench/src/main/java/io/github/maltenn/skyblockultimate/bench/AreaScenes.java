@@ -84,6 +84,7 @@ final class AreaScenes {
         dungeonMenus();
         kuudra();
         crowds();
+        slayerFight();
         dungeon();
         garden();
         mining();
@@ -311,6 +312,28 @@ final class AreaScenes {
             // The third starred mob comes and goes. After 50 looks everybody is somebody else.
             crowdStep("crowd", entities(crowd(step / 50 * 1_000, step, 60, 4, step % 20 < 10 ? 3 : 2, "[Lv15] Zombie")));
         });
+    }
+
+    /** Your own boss behind sixty quest mobs, with a stranger's boss beside it: four ticks a step. */
+    private void slayerFight() {
+        var limits = (RenderLimitRegistry) game.kernel().services().get(RenderLimits.class);
+        limits.reportView(true, true);
+        scenes.join("mini2S", "hub", "Graveyard");
+        scenes.accept("", new Facts.Scoreboard(GameText.of("SKYBLOCK"), texts("⏣ Graveyard", "Slayer Quest",
+                "Revenant Horror IV", "100/2000 Combat XP")));
+        scene("slayer fight", () -> Optional.of(limits.veils()), Scenes.STEPS, step -> {
+            scenes.feet = new Vec3(step % 40 * .4, 70, -4);
+            List<SeenEntity> seen = crowd(step, 60, 4, 0, "[Lv30] Crypt Ghoul");
+            slayerBoss(seen, 2_100, "Player", 8, 30);
+            slayerBoss(seen, 2_110, "Stranger", 4, 20);
+            crowdStep("slayer fight", entities(seen));
+        });
+    }
+
+    private static void slayerBoss(List<SeenEntity> seen, int id, String owner, double x, double z) {
+        seen.add(new SeenEntity(id, SeenEntity.MOB, null, x, 70, z, .6, 1.95));
+        seen.add(new SeenEntity(id + 1, SeenEntity.NAME_TAG, "☠ Revenant Horror 1.5M❤", x, 72.2, z, 0, 0));
+        seen.add(new SeenEntity(id + 2, SeenEntity.NAME_TAG, "Spawned by: " + owner, x, 71.9, z, 0, 0));
     }
 
     private void crowdStep(String name, Facts.Entities seen) {
