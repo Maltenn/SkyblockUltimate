@@ -271,14 +271,21 @@ public final class RareHighlight implements Feature {
         return HudWidget.builder("fishing.rare_highlight").name("hud.fishing.rare_highlight")
                 .placement(new Placement(new Placement.Target.Widget(Id.of("fishing.species")),
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 4, 1f))
-                .content(RareHighlight::content).activity(NEARBY).preview(NEARBY, 2L)
+                // Your own creature keeps the card up as long as it lives, another player's shows for a moment.
+                .content(RareHighlight::content).activity(NEARBY).happening(RareHighlight::own).preview(NEARBY, 2L)
                 .preview(ROWS, new Rows(List.of(
                         new Row(SeaCreatureCatalog.byKey("lord_jawbus").orElseThrow(), true, OptionalLong.of(12300000), 261, 0, ""),
                         new Row(SeaCreatureCatalog.byKey("thunder").orElseThrow(), false, OptionalLong.empty(), 182, 0, ""))))
                 .build();
     }
 
+    private static boolean own(ValueReader values) {
+        return values.get(ROWS).filter(rows -> rows.entries().stream().anyMatch(Row::mine)).isPresent();
+    }
+
     static Element content(ValueReader values) {
+        // Read so that the HUD watches the count from the start: the first one nearby has to wake the card.
+        values.get(NEARBY);
         return values.get(ROWS).map(rows -> Ui.card(rows.entries().stream()
                 .map(Row::element).toArray(Element[]::new))).orElse(Element.EMPTY);
     }
