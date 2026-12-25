@@ -141,7 +141,7 @@ final class SecretSignals {
         return List.of(new Chime("bat", false, pos));
     }
 
-    private static boolean secretHealth(double health) {
+    static boolean secretHealth(double health) {
         return health == SECRET_BAT_HEALTH || health == SECRET_BAT_HEALTH * 2;
     }
 

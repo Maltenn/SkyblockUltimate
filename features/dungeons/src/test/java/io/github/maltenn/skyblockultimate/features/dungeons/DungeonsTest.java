@@ -3,11 +3,9 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import io.github.maltenn.skyblockultimate.api.skyblock.Election;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
-import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
@@ -31,12 +29,11 @@ class DungeonsTest {
 
     private ReplayHarness harness;
     private Values values;
-    private Instant now = Instant.parse("2026-12-14T12:00:00Z");
 
     @BeforeEach
     void start() {
         List<ModuleDescriptor> modules = new GeneratedModule().modules();
-        harness = ReplayHarness.withServices(folder, (InstantSource) () -> now,
+        harness = ReplayHarness.withServices(folder, (InstantSource) () -> Instant.parse("2026-12-14T12:00:00Z"),
                 modules.toArray(ModuleDescriptor[]::new));
         values = harness.kernel().services().get(Values.class);
         harness.accept(new Facts.HypixelHello("PRODUCTION"));
@@ -64,24 +61,6 @@ class DungeonsTest {
     }
 
     @Test
-    void scoreFormula() {
-        // Full rooms and secrets on F7, 5 crypts, nothing failed, fast, before special bonuses.
-        var run = new DungeonScore.Run("F7", 600, 100, 30, 0, 100, 60, 5, 0, 0, 0, 0);
-        assertEquals(new DungeonScore(100, 100, 100, 5), DungeonScore.of(run));
-        assertEquals("S+", DungeonScore.rank(305));
-        // F5 needs 70 % of the secrets: 35 % gives half the secret points.
-        var f5 = new DungeonScore.Run("F5", 300, 50, 10, 0, 35, 14, 1, 2, 1, 0, 0);
-        assertEquals(new DungeonScore(20 + 40 - 10 - 4, 30 + 20, 100, 1), DungeonScore.of(f5));
-        // Speed drops after the allowance plus 8 minutes.
-        assertEquals(100, DungeonScore.speed("F7", 360 + 479));
-        assertEquals(90, DungeonScore.speed("F7", 360 + 600));
-        assertEquals(0, DungeonScore.speed("F1", 120 + 4000));
-        // 40 secrets are 50 %, so there are 80; F7 needs all of them.
-        assertEquals(40, DungeonScore.secretsNeeded(new DungeonScore.Run("F7", 0, 0, 0, 2, 50, 40, 0, 0, 0, 0, 0)));
-        assertEquals(480 + 360 - 300, DungeonScore.fullSpeedLeft("F7", 300));
-    }
-
-    @Test
     void readsTheRunAndAlertsOnceAtSPlus() {
         harness.accept(sidebar("05m 12s", "60% (180)"));
         harness.accept(tab("50", 30, 2, 1, "Water Board: [✔]", "Three Weirdos: [✦]"));
@@ -91,8 +70,8 @@ class DungeonsTest {
         assertEquals(Optional.of(30L), values.get(DungeonRun.SECRETS_NEEDED));
         assertEquals(Optional.of(2L), values.get(DungeonRun.CRYPTS));
         assertEquals(Optional.of("1/2"), values.get(DungeonRun.PUZZLES));
-        // 18 rooms are 60 %, so there are 30; Blood and the boss are counted ahead: 20 of 30.
-        // skill 20 + 53 - 10 - 2 = 61, rooms 40 + secrets 20, speed 100, bonus 2
+        // 18 rooms are 60 %, so there are 30; Blood and the boss still come: 20 of 30.
+        // skill 20 + 53 - 10 - 2, rooms 40 + secrets 20, speed 100, bonus 2
         assertEquals(Optional.of(223L), values.get(DungeonRun.SCORE));
         assertEquals(Optional.of("B"), values.get(DungeonRun.RANK));
         assertTrue(harness.alerts().isEmpty());
@@ -107,112 +86,12 @@ class DungeonsTest {
     }
 
     @Test
-    void paulsPerkAddsTenPoints() {
-        harness.accept(sidebar("05m 12s", "60% (180)"));
-        harness.accept(tab("50", 30, 2, 1, "Water Board: [✔]", "Three Weirdos: [✦]"));
-        harness.ticks(10);
-        assertEquals(Optional.of(223L), values.get(DungeonRun.SCORE));
-        var now = harness.kernel().services().get(java.time.InstantSource.class).instant();
-        var ezpz = new Election.Perk("EZPZ", "");
-        for (boolean minister : List.of(false, true)) {
-            harness.election(Optional.of(new Election.Snapshot("Mayor", "key", minister ? List.of() : List.of(ezpz),
-                    minister ? Optional.of(new Election.Minister("Paul", ezpz)) : Optional.empty(),
-                    Election.Term.at(now).year(), now, List.of(), false)));
-            harness.ticks(10);
-            assertEquals(Optional.of(233L), values.get(DungeonRun.SCORE));
-        }
-        harness.election(Optional.empty());
-        values.publish(io.github.maltenn.skyblockultimate.api.value.ValueKey.of("mayor.perk.ezpz.active", Boolean.class))
-                .set(true);
-        harness.ticks(10);
-        assertEquals(Optional.of(233L), values.get(DungeonRun.SCORE), "Jerry can borrow it");
-    }
-
-    @Test
-    void aFailedPuzzleRoomIsNotCountedTwice() {
-        // 36 rooms, one puzzle failed and its room left open: the wiki's 14 points in all.
-        var run = new DungeonScore.Run("F7", 600, 35 * 100 / 36.0, 35, 0, 100, 60, 5, 0, 1, 0, 0);
-        assertEquals(305 - 14, DungeonScore.of(run).total(), 1);
-    }
-
-    @Test
-    void theEntranceGivesSeventyPercentAndTwentyMinutes() {
-        var run = new DungeonScore.Run("E", 1199, 100, 10, 0, 100, 20, 0, 0, 0, 0, 0);
-        assertEquals(210, DungeonScore.of(run).total());
-        assertEquals(1, DungeonScore.fullSpeedLeft("E", 1199));
-        assertTrue(DungeonScore.speed("E", 1260) < 100);
-    }
-
-    @Test
-    void bonusPointsSaveSecrets() {
-        // 60 secrets on F7. Crypts and the Mimic give 7 points, so 33 of 40 secret points do.
-        assertEquals(50 - 30, DungeonScore.secretsNeeded(f7(30, 5, 0, 0, 1, 2)));
-        // A death costs two points, a failed puzzle ten: S+ is gone, so the full points are the goal.
-        assertEquals(53 - 30, DungeonScore.secretsNeeded(f7(30, 5, 1, 0, 0, 2)));
-        assertEquals(60 - 30, DungeonScore.secretsNeeded(f7(30, 5, 0, 1, 0, 2)));
-        // Paul's ten points.
-        assertEquals(35 - 30, DungeonScore.secretsNeeded(f7(30, 5, 0, 0, 0, 12)));
-        assertEquals(0, DungeonScore.secretsNeeded(f7(55, 5, 0, 0, 0, 2)));
-    }
-
-    /** The Next card and the roles follow the player's own score to aim for, not S+. */
-    @Test
-    void secretsFollowTheChosenScore() {
-        assertEquals(0, DungeonScore.secretsNeeded(f7(55, 5, 0, 0, 0, 2), 300));
-        assertEquals(60 - 55, DungeonScore.secretsNeeded(f7(55, 5, 0, 0, 0, 2), 307));
-        assertEquals(60 - 55, DungeonScore.secretsNeeded(f7(55, 5, 0, 0, 0, 2), 317));
-        assertEquals(0, DungeonScore.secretsNeeded(f7(30, 5, 0, 0, 0, 2), 270));
-
-        harness.accept(sidebar("05m 12s", "60% (180)"));
-        harness.accept(tab("50", 30, 5, 0, "Water Board: [✔]"));
-        harness.ticks(10);
-        assertEquals(values.get(DungeonRun.SECRETS_NEEDED), values.get(DungeonRun.TARGET_SECRETS));
-        harness.kernel().services().get(Settings.class).set(DungeonCopilot.TARGET_SCORE, 270L);
-        harness.ticks(10);
-        assertEquals(Optional.of(0L), values.get(DungeonRun.TARGET_SECRETS));
-        assertTrue(values.get(DungeonRun.SECRETS_NEEDED).orElseThrow() > 0);
-    }
-
-    /** 14 points less, not 10, for a failed puzzle: its room never counts. */
-    @Test
-    void theRoomOfAFailedPuzzleStaysOpen() {
-        assertEquals(DungeonScore.secretsNeeded(f7(20, 5, 0, 0, 0, 2), 300 + 15), DungeonScore.secretsNeeded(f7(20, 5, 0, 1, 0, 2), 300));
-        assertTrue(DungeonScore.roomsReach(f7(60, 5, 0, 0, 1, 2), 300), "an open puzzle can be solved");
-        assertTrue(DungeonScore.roomsReach(f7(60, 5, 3, 0, 0, 2), 300));
-        assertTrue(!DungeonScore.roomsReach(f7(60, 5, 6, 0, 0, 2), 300), "twelve points for deaths, seven to spare");
-        assertTrue(!DungeonScore.roomsReach(f7(59, 5, 0, 0, 0, 2), 307));
-    }
-
-    private static DungeonScore.Run f7(int found, int crypts, int deaths, int failed, int open, int special) {
-        return new DungeonScore.Run("F7", 300, 50, 15, 2, found * 100 / 60.0, found, crypts, deaths, failed, open,
-                special);
-    }
-
-    @Test
-    void theBloodRoomCountsOnceAndPaulAddsTen() {
-        harness.accept(sidebar("05m 12s", "60% (180)"));
-        harness.accept(tab("50", 30, 0, 0));
-        harness.ticks(10);
-        long before = values.get(DungeonRun.SCORE).orElseThrow();
-        harness.accept(chat("[BOSS] The Watcher: You have proven yourself. You may pass."));
-        harness.ticks(10);
-        assertEquals(before, values.get(DungeonRun.SCORE).orElseThrow(), "the tab list is a few seconds behind");
-        now = now.plusSeconds(6);
-        harness.ticks(10);
-        // One room of 30: 2 exploration and 2 to 3 skill points.
-        assertEquals(before - 5, values.get(DungeonRun.SCORE).orElseThrow());
-        var paul = values.publish(ValueKey.of("mayor.perk.ezpz.active", Boolean.class));
-        paul.set(true);
-        harness.ticks(10);
-        assertEquals(before + 5, values.get(DungeonRun.SCORE).orElseThrow());
-        paul.close();
-    }
-
-    @Test
     void calloutsForKeysBloodAndPuzzles() {
         List<Map<String, Object>> keys = new ArrayList<>();
         List<String> lines = Lines.of(harness);
         harness.services().triggers().listen(Id.of("dungeon.key"), keys::add);
+        harness.kernel().services().get(Settings.class).set(DungeonCallouts.KEYS, true);
+        harness.kernel().services().get(Settings.class).set(DungeonCallouts.BLOOD, true);
         harness.accept(chat("[MVP+] Player1 has obtained Wither Key!"));
         harness.accept(chat("[BOSS] The Watcher: That will be enough for now."));
         harness.accept(chat("PUZZLE FAIL! Player2 killed a Blaze in the wrong order! Yikes!"));

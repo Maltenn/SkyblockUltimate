@@ -49,6 +49,7 @@ public final class SpeedrunRoles implements Feature, ModCommands.Command {
     private Output<BossJobs.Open> task;
     private RoleStep planned;
     private boolean opened, relicSeen, relicDone;
+    private final Set<String> relicsTaken = new HashSet<>();
     private long openedAt;
     private String server;
 
@@ -83,6 +84,9 @@ public final class SpeedrunRoles implements Feature, ModCommands.Command {
         task = new Output<>(context, TASK);
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), SplitCues.START, _ -> reset()));
+        // Somebody has that relic, or a dragon is dead already: nothing left to take.
+        context.own(chat.on(context.featureId(), RelicSpots.PICKED, m -> relicsTaken.add(m.group("colour"))));
+        context.own(chat.on(context.featureId(), DragonPatterns.ADMITTED, _ -> relicDone = true));
         context.own(chat.on(context.featureId(), SplitCues.OPEN, _ -> {
             if (opened) return;
             opened = true;
@@ -104,6 +108,7 @@ public final class SpeedrunRoles implements Feature, ModCommands.Command {
         planner.reset();
         planned = null;
         opened = relicSeen = relicDone = false;
+        relicsTaken.clear();
     }
 
     private void update() {
@@ -153,7 +158,7 @@ public final class SpeedrunRoles implements Feature, ModCommands.Command {
         return new RolePlanner.Need(mine,
                 values.get(DoorKeys.WITHER_KEYS).orElse(0L) > 0 || values.get(DoorKeys.BLOOD_KEY).orElse(false),
                 doorman, opened ? clock.millis() - openedAt : -1, cleared,
-                values.get(DungeonRun.TARGET_SECRETS).orElse(1L) > 0,
+                values.get(DungeonRun.SECRETS_NEEDED).orElse(1L) > 0,
                 values.get(DungeonRun.SCORE).orElse(0L) >= settings.get(DungeonCopilot.TARGET_SCORE)
                         // Who does not want to hear what the score lacks goes in once Blood is done, as without a role.
                         || cleared && !settings.get(DungeonCopilot.SCORE_CHECK));
@@ -210,6 +215,7 @@ public final class SpeedrunRoles implements Feature, ModCommands.Command {
             relicSeen |= carried;
         }
         String line = phase.equals("Dragons") && (relicDone || relicSeen) ? "" : BossJobs.job(floor, cls, phase);
+        if (phase.equals("Dragons") && relicsTaken.stream().anyMatch(line::contains)) line = "";
         job.set(line.isEmpty() ? null : line);
         int section = values.get(GoldorTasks.SECTION).orElse(0L).intValue();
         task.set(BossJobs.mine(cls, section, values.get(BossJobs.Tasks.KEY).map(BossJobs.Tasks::open).orElse(List.of())));

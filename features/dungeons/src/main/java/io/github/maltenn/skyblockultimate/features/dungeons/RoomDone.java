@@ -29,7 +29,7 @@ final class RoomDone {
     // Remember even silent checks, including those already present on a baseline.
     void observe(MapRoom room, State before) {
         State check = room.state();
-        if (room.kind() == Kind.FAIRY || (check != State.WHITE && check != State.GREEN)) return;
+        if (room.kind() == Kind.FAIRY || room.kind() == Kind.BLOOD || (check != State.WHITE && check != State.GREEN)) return;
         State seen = highest[room.first()];
         if (seen == State.GREEN || seen == check) return;
         highest[room.first()] = check;

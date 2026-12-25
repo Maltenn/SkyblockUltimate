@@ -43,6 +43,12 @@ public interface Mobs {
     @Experimental
     default Subscription watchColumn(Vec3 corner) { return () -> {}; }
 
+    /** Request the one block at an integer corner in a loaded chunk at any distance while holding need(), as a 1x1x1
+     * area. Only for a fixed part of the room the player is in, such as a corner of its roof. Never display, list or
+     * reveal unseen blocks. Shares the limit and rules of watchColumn. Close to release. */
+    @Experimental
+    default Subscription watchBlock(Vec3 corner) { return () -> {}; }
+
     /** Latest reads of the requested areas. */
     @Experimental
     default List<BlockArea> areas() { return List.of(); }

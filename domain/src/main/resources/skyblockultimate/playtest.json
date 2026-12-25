@@ -7341,6 +7341,25 @@
           "enable": ["dungeons.next_run"]
         },
         {
+          "id": "next_floor",
+          "title": "Next floor and bonus clears",
+          "where": "Dungeon Hub",
+          "optional": true,
+          "todo": [
+            "Record with /sbu record",
+            "Finish any floor, read the summary card",
+            "Open the Catacombs Gate and the Party Finder",
+            "Put an item you cannot use yet in Malik's menu"
+          ],
+          "judge": [
+            "Level and clears left fit your Skills menu",
+            "The bonus count fits the clears you did today",
+            "Hover a locked party: it names what is missing",
+            "Malik's level fits the item. Do not convert it"
+          ],
+          "enable": ["dungeons.next_floor"]
+        },
+        {
           "id": "dungeon_meter",
           "title": "Catacombs RNG meter",
           "where": "Dungeon Hub",
@@ -7387,7 +7406,9 @@
             "No card in the start room",
             "Blood, puzzles, Simon Says join only while you do them",
             "No second card for the same thing",
-            "Secrets and crypts leave in the boss room"
+            "Secrets and crypts leave in the boss room",
+            "After the run: score, what was lost, time against best",
+            "Card score close to Hypixel's Team Score"
           ],
           "features": [
             "dungeon-score"
@@ -7406,6 +7427,7 @@
             "Open one chest, then go back to the run",
             "Optional: record +1 and the lore before and after a key",
             "Hover timed and free chests for expiry units and cost",
+            "Record the lore of a run rerolled with a feather",
             "Press Tab and note the Essence widget lines",
             "Mort: open your Catacombs Profile, hover each floor",
             "Claim a chest with a rare item, record the chat lines"
@@ -7414,6 +7436,8 @@
             "Unopened chests counted right",
             "Best chest and profit look right",
             "Key and Kismet show as costs",
+            "K on a rerolled run still to open",
+            "Reroll turns red only on a chest worth keeping",
             "Rare reward notice once, with chest and value"
           ],
           "features": [
@@ -7456,6 +7480,7 @@
           "title": "Party Finder",
           "todo": [
             "Open the Catacombs Gate once",
+            "Open Dungeoneering in the Skills menu once",
             "Type /pf and pick Catacombs",
             "Hover three parties, one Master Mode",
             "Hover a party above your class or dungeon level"
@@ -7464,6 +7489,7 @@
             "Floor label right on each head",
             "Green only where your class is missing",
             "Blocked parties dim",
+            "Tick or cross at a Cata minimum is right",
             "Panel levels match the lore",
             "Nothing clicked for you"
           ],
@@ -7557,6 +7583,40 @@
           ]
         },
         {
+          "id": "blood_camp",
+          "title": "Blood room and crypts",
+          "where": "The same floor twice, F5 or above",
+          "todo": [
+            "Stand in Blood from the opening to the end",
+            "Let the first mobs live until Kill blood shows",
+            "Look at each mark until its mob stands there",
+            "Do the next run on the same floor",
+            "Walk into a room with crypts and open one",
+            "Look at a bat from close by"
+          ],
+          "judge": [
+            "Each mark: right place, right time, right order",
+            "Kill blood comes as the Watcher sets off",
+            "Which line he says before that, and when",
+            "Mobs out: is the total 9 plus the floor?",
+            "Second run counts down from the greeting",
+            "Crypts here goes down as you open them",
+            "Secret bats get a mark, Spirit Sceptre bats do not"
+          ],
+          "features": [
+            "dungeon-blood",
+            "dungeon-starred"
+          ],
+          "enable": [
+            "dungeons.score",
+            "dungeons.rooms",
+            "dungeons.crypts",
+            "dungeons.blood",
+            "dungeons.starred"
+          ],
+          "optional": true
+        },
+        {
           "id": "save_animation",
           "title": "Save animation",
           "where": "Any fight with a Bonzo or Spirit Mask on",
@@ -7634,6 +7694,28 @@
           ]
         },
         {
+          "id": "boss_phases",
+          "title": "Boss phases",
+          "where": "F1 to F4, F6 and F7 boss rooms, normal or Master",
+          "optional": true,
+          "todo": [
+            "Record with /sbu record",
+            "Read the Next card in every phase",
+            "Compare each countdown with your first real hit",
+            "Let your ultimate become ready before the boss"
+          ],
+          "judge": [
+            "Each countdown ends as the boss can be hurt",
+            "The line changes when the phase does",
+            "Your class's part is what your party expects",
+            "The ultimate is named once, at a good moment",
+            "The line for a ready Wish: exact words in chat",
+            "Note any step that was wrong or late"
+          ],
+          "features": ["dungeon-copilot"],
+          "enable": ["dungeons.boss_guide", "dungeons.copilot", "dungeons.teammates"]
+        },
+        {
           "id": "livid",
           "title": "Livid",
           "where": "F5 or M5 boss room",
@@ -7663,17 +7745,25 @@
             "Clear one room, find all secrets in another",
             "Fail or solve a puzzle",
             "Note where each teammate is",
+            "Hold a bow for a while and watch the card",
+            "Hold a Spirit Leap, then open its menu",
+            "Take one secret, leave the room, look at its count",
             "Enter the boss",
             "With a Fairy room, compare its door with the real map"
           ],
           "judge": [
             "Rooms, shapes and colours match the vanilla map",
-            "Doors: Wither black and Blood red where the map shows them",
+            "Doors: Wither amber and Blood red where the map has them",
             "White/green/✖ states match",
-            "Teammate letters in the right rooms, own arrow right",
+            "Teammate faces in the right rooms, own arrow right",
+            "The card stays with a bow in hand",
+            "Names beside the faces with a leap in hand",
+            "Leap menu: right room and distance per teammate",
+            "Secret counts match the line above the hotbar",
             "Puzzle name on the right room",
             "Hidden in the boss",
             "No card before the map is in slot 9",
+            "Blood gets its check when the Watcher is done",
             "Note floor, room size and any misread room"
           ],
           "features": [
@@ -7840,7 +7930,10 @@
             "Open a chest and click an essence head",
             "Type /sbu room copy, then /sbu room import",
             "Play more runs until the same room comes back",
-            "Follow the line there; then type /sbu room route",
+            "First visit: follow the dashed line to a secret",
+            "Same room again: follow the solid line",
+            "Stand at a hidden wall or closed gate, then open it",
+            "Type /sbu room route",
             "Use a Secret Tracker if you have one"
           ],
           "judge": [
@@ -7848,7 +7941,11 @@
             "The warp spot is small, and stands out only while sneaking",
             "Known secrets show, and go away once taken",
             "First visits: each marked secret is where it says",
-            "The line follows your last way, without its detours",
+            "The dashed line never goes through a wall",
+            "At a closed wall it ends, and leads on once it opens",
+            "The solid line is your last way, without its detours",
+            "Etherwarp and pearl spots are where you landed",
+            "All found in the action bar: marks and line are gone",
             "The Secret Tracker mark sits on the secret",
             "Import shows a preview and changes nothing yet"
           ],
@@ -7961,7 +8058,7 @@
             "Do a Color or Same Color terminal",
             "Look at Arrow Align and compare the click numbers",
             "Finish each terminal kind once, one of them twice",
-            "Do a Melody terminal, note its menu title and rows"
+            "Do a Melody terminal and record it with /sbu record"
           ],
           "judge": [
             "The right items are marked",
@@ -7969,8 +8066,8 @@
             "Arrow Align numbers reach zero when solved",
             "Terminal time matches the video, menu open to chat line",
             "Hear accepted clicks, one finish and gate and Core notes",
-            "Melody title matches menu.dungeon.terminal_melody",
-            "Melody button: amber one step ahead, green on time",
+            "Melody: purple column right, button green when to click",
+            "Marks move on with each click and never jump back",
             "Section time restarts when the counter is full"
           ],
           "features": [
@@ -7982,6 +8079,7 @@
           ],
           "enable": [
             "dungeons.terminal_text",
+            "dungeons.terminal_melody",
             "dungeons.terminal_order",
             "dungeons.terminal_color",
             "dungeons.terminal_same_color",
@@ -8005,6 +8103,7 @@
           "judge": [
             "Card shows only while charging",
             "Steps rise with each pling, not a teammate's",
+            "A ~ height before the first jump is close to it",
             "Height after one jump matches the jump",
             "Boots ready only during Maxor",
             "Note plings per step and the crystal charge"
@@ -8078,6 +8177,8 @@
             "Pick up a second relic if one is free"
           ],
           "judge": [
+            "Five labels stand where the relics appear",
+            "Their countdown hits 0 as they appear",
             "Beam and outline stand on the right cauldron",
             "Label counts up from the pickup",
             "Marks go the moment it is placed",
@@ -8108,6 +8209,9 @@
             "Title only for the dragon you should take",
             "Health on the card falls as you hit",
             "Row goes when the statue breaks",
+            "Header counts that kill, for example 1/5 done",
+            "Ice Spray shows on the dragon that got it",
+            "Dragons do not flash red when hit",
             "Note any box that misses its dragon"
           ],
           "features": ["dungeon-dragons"],
@@ -8176,12 +8280,14 @@
           "todo": [
             "Record with /sbu record",
             "Hold it, mine until charges drop",
-            "Mine with 0 charges, then wait"
+            "Mine with 0 charges, then wait",
+            "Turn on hide_lines, dig a forbidden block"
           ],
           "judge": [
             "Slot number and card show charges",
             "Card shows full in once it refills",
             "Card and number gone when full",
+            "No chat line about the forbidden block",
             "Note any recharge line in its lore"
           ],
           "features": [
@@ -8199,7 +8305,8 @@
           "todo": [
             "Run /sbu practice and pick Order",
             "Solve it, then try Panes with ping 100",
-            "Try Melody and a full section"
+            "Try Melody and a full section",
+            "Click Marks on and play one without marks"
           ],
           "judge": [
             "Menu looks like a real terminal",

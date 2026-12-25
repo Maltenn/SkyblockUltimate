@@ -22,13 +22,13 @@ class PracticeBoardsTest {
                 switch (kind) {
                     case ORDER -> {
                         var order = OrderBoard.read(menu, 0).orElseThrow();
-                        assertEquals(14, order.total());
+                        assertEquals(10, order.total());
                         int n = 0;
                         for (var pane : order.panes()) {
                             assertEquals(++n, pane.number());
                             assertFalse(pane.done());
                             assertTrue(pane.slot() / 9 >= 1 && pane.slot() / 9 <= 2);
-                            assertTrue(pane.slot() % 9 >= 1 && pane.slot() % 9 <= 7);
+                            assertTrue(pane.slot() % 9 >= 2 && pane.slot() % 9 <= 6);
                         }
                     }
                     case PANES -> {

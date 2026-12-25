@@ -53,6 +53,15 @@ public interface ItemUpgrades {
         COOP
     }
 
+    /**
+     * The Catacombs level the item list asks for once this is a dungeon item. Items that can still be converted
+     * have one too. Empty when the list names none.
+     */
+    @Experimental
+    default OptionalInt catacombsLevel(String id) {
+        return OptionalInt.empty();
+    }
+
     /** Catalogue dye colour (0xRRGGBB), even for items without a category. */
     @Experimental
     default OptionalInt defaultColor(String id) {

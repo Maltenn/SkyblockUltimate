@@ -1,0 +1,20 @@
+# The boards of the Ice Fill room, one row per z from the entrance on, cells by rising x, o is an obstacle,
+# then the turns inside the square of the better of Odin's two ways:
+# https://github.com/odtheking/Odin, commit 925f086354c732296fabd362b50d9b74bffef9af,
+#   src/main/resources/assets/odin/puzzles/ice-fill-floors.json
+#   Copyright (c) 2025, odtheking, BSD-3-Clause, notice in LICENSE.txt
+o../.../..o,4
+..o/.../o..,4
+o.o/..o/..o,3
+o.o/o../o..,3
+...../...o./.o.../...../...oo,13
+...../...../..oo./...../.....,11
+...../..oo./...../.oo../.....,8
+...../..o../...../.o.../.....,14
+....o/..o../...../.o..o/...oo,12
+...../...../.oo../...../.....,11
+......o/......./......./......./..oo.../......./....o..,16
+......./......./..ooo../......./......./....o../..o.o..,19
+......./...o.../.oo..../......./...o.../......./o...o..,25
+..o..../..o..../....o../....oo./......./.oo..../....o..,21
+......./.o.o.../...o.../..oooo./...o.../......./o...o..,20

@@ -50,6 +50,7 @@
     "ContainerScreenMixin",
     "EditBoxSoundMixin",
     "EffectsInInventoryMixin",
+    "DragonTintMixin",
     "EntityRenderDispatcherMixin",
     "EntityRendererNameMixin",
     "ExperienceBarMixin",

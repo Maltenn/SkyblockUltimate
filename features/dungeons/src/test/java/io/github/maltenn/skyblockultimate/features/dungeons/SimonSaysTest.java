@@ -131,7 +131,7 @@ class SimonSaysTest {
         source();
         var done = listen("done");
         game.accept(chat(GREETING));
-        show(a,b,c,b,a);
+        show(a,b,c,b);
         var settings = game.kernel().services().get(Settings.class);
         settings.set(MARKS, false);
         assertTrue(game.services().worldShapes().shapes().isEmpty());
@@ -139,7 +139,7 @@ class SimonSaysTest {
         settings.set(MARKS, true);
         assertEquals(0xFF112233, assertInstanceOf(Shape.Outline.class,
                 game.services().worldShapes().shapes().getFirst()).argb());
-        for (var cell : List.of(a,b,c,b,a)) press(cell);
+        for (var cell : List.of(a,b,c,b)) press(cell);
         assertEquals(true, done.getFirst().get("by_you"));
         assertTrue(game.services().worldShapes().shapes().isEmpty());
     }
@@ -150,7 +150,7 @@ class SimonSaysTest {
         var done = listen("done");
         floor("M7");
         game.accept(chat("Bob completed a device! (1/7)"));
-        show(a,b,c,b,a);
+        show(a,b,c,b);
         now = 20_000;
         game.ticks(5);
         assertEquals(false, done.getFirst().get("by_you"));
@@ -211,7 +211,7 @@ class SimonSaysTest {
         poll(true);
         assertEquals("polled", stages.getFirst().get("timing"));
         var card = values.get(CARD).orElseThrow();
-        assertEquals("~Stage 2/5", card.stage());
+        assertEquals("~Stage 2/4", card.stage());
         assertEquals("Press 1/2", card.label());
         assertEquals("A1 B1", values.get(SEQUENCE).orElseThrow());
         mark(a);
@@ -251,5 +251,38 @@ class SimonSaysTest {
         assertEquals("A1", wrong.getFirst().get("expected"));
         assertEquals("Off sequence", values.get(CARD).orElseThrow().label());
         assertTrue(game.said().isEmpty(), game.said().toString());
+    }
+
+    @Test
+    void quickStartsBeforeAndDuringTheFirstShowing() {
+        source();
+        game.accept(chat(GREETING));
+        var events = game.kernel().events();
+        var start = new BlockUsed(BUTTON, new Vec3(-1, 0, 1), now);
+        events.post(start);
+        for (var cell : List.of(a, b, c)) {
+            events.post(new BlockChanged("minecraft:obsidian", LIGHT, cell, now));
+            if (cell != c) events.post(start);
+        }
+        events.post(new BlockChanged("minecraft:air", BUTTON, a.add(0,0,1), now));
+        assertEquals(2L, values.get(STAGE).orElseThrow());
+        mark(b);
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
+    @Test
+    void deviceThatWentQuietSaysSo() {
+        source();
+        game.accept(chat(GREETING));
+        show(a, b);
+        assertEquals("Stage 2/4", values.get(CARD).orElseThrow().stage());
+        game.kernel().events().post(new BlockChanged(BUTTON, "minecraft:air", a.add(0,0,1), now));
+        now += 3000;
+        game.ticks(5);
+        assertEquals("stopped", values.get(STATE).orElseThrow());
+        assertEquals("Stopped", values.get(CARD).orElseThrow().label());
+        show(c);
+        assertEquals("input", values.get(STATE).orElseThrow());
+        assertEquals("Stage 1/4", values.get(CARD).orElseThrow().stage());
     }
 }

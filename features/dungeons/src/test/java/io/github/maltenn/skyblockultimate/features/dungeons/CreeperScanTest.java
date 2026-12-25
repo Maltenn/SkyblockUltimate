@@ -20,14 +20,14 @@ class CreeperScanTest {
     }
 
     @Test
-    void nearestSupportedBodyUsesActualBoxAndExcludesBase() {
+    void nearestSupportedBodyUsesActualBoxAndKeepsTheBaseAsALantern() {
         var target = body(base.add(.5, 1.05, .5));
         var memory = Memory.EMPTY.update(List.of(block(base), block(player.add(9,0,0))));
         var room = read(List.of(body(player), target, body(player.add(9,1,0))), player, memory).room();
         assertEquals(target.box().center(), room.centre());
         assertTrue(room.centreFromBody());
         assertEquals(base, room.base());
-        assertFalse(room.endpoints().containsKey(base));
+        assertTrue(room.endpoints().containsKey(base));
     }
 
     @Test

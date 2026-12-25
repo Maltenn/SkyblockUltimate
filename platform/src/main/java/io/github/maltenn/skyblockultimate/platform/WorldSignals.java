@@ -89,6 +89,7 @@ public final class WorldSignals implements Particles {
     private boolean menuClickFailed;
     private boolean entityFailed;
     private final Map<String, Integer> blocks = new HashMap<>();
+    private ClientGround ground;
     private SoundHeard playing;
     private boolean suppressed;
     private VarHandle pitch;
@@ -294,15 +295,20 @@ public final class WorldSignals implements Particles {
         return watch(watched, types);
     }
 
+    /** Also hears about every change, while it reads. */
+    void setGround(ClientGround source) { ground = source; }
+
     public interface BlockHookApplied {}
 
     static boolean blockHookApplied() {
         return BlockHookApplied.class.isAssignableFrom(ClientLevel.class);
     }
 
+    boolean changesHeard() { return !changesFailed && blockHookApplied(); }
+
     BlockChanges blockChanges() {
         return new BlockChanges() {
-            public boolean available() { return !changesFailed && blockHookApplied(); }
+            public boolean available() { return changesHeard(); }
 
             public Subscription watch(Set<String> ids) {
                 return WorldSignals.watch(blocks, ids);
@@ -312,7 +318,8 @@ public final class WorldSignals implements Particles {
 
     public static boolean watchingBlocks() {
         return current != null && !current.changesFailed && Minecraft.getInstance().isSameThread()
-                && (!current.blocks.isEmpty() || current.mined.wanted()) && current.active.getAsBoolean();
+                && (!current.blocks.isEmpty() || current.mined.wanted() || current.ground != null && current.ground.wanted())
+                && current.active.getAsBoolean();
     }
 
     static Optional<Vec3> otherHalf(BlockPos pos, Direction facing, ChestType type) {
@@ -333,7 +340,9 @@ public final class WorldSignals implements Particles {
 
     public static void blockChange(BlockState before, BlockState after, BlockPos pos) {
         try {
-            if (before.getBlock() == after.getBlock() || !watchingBlocks()) return;
+            if (before == after || !watchingBlocks()) return;
+            if (current.ground != null) current.ground.changed(after, pos);
+            if (before.getBlock() == after.getBlock()) return;
             Vec3 at = corner(pos);
             boolean mining = current.mined.wanted() && current.mined.follows(at);
             if (!mining && current.blocks.isEmpty()) return;

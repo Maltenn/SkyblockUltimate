@@ -20,12 +20,17 @@ chest opening animation > dungeons.chest_reveal
 case opening dungeon > dungeons.chest_reveal
 class milestone 3 > dungeons.class_milestone
 milestone dungeon > dungeons.class_milestone
+where are the crypts > dungeons.crypts
+five crypts dungeon > dungeons.crypts
 hide healer orbs > dungeons.cleanup
 annoying soulweaver skulls > dungeons.cleanup
 hide dungeon clutter > dungeons.cleanup
 what do i do now in dungeon > dungeons.copilot
 dungeon guide for beginners > dungeons.copilot
 next step dungeon > dungeons.copilot
+what to do in the boss fight > dungeons.boss_guide
+how to beat scarf > dungeons.boss_guide
+when to use my ultimate > dungeons.boss_guide
 blood rush route > dungeons.roles
 speedrun role > dungeons.roles
 pick my job in dungeons > dungeons.roles
@@ -58,6 +63,10 @@ wither king dragon priority > dungeons.m7_dragons
 dungeon map > dungeons.map
 minimap dungeon > dungeons.map
 hide map in boss > dungeons.map
+secrets on the map > dungeons.map
+how many runs until the next floor > dungeons.next_floor
+daily bonus clears left > dungeons.next_floor
+level to convert an item at malik > dungeons.next_floor
 when can i join the next dungeon > dungeons.next_run
 dungeon queue cooldown > dungeons.next_run
 party finder > dungeons.party_finder
@@ -122,8 +131,8 @@ terminals left goldor > dungeons.terminal_hud
 where are the terminals > dungeons.terminal_hud
 correct all the panes > dungeons.terminal_lights
 red green panes terminal > dungeons.terminal_lights
-click the button on time > dungeons.terminal_melody
 melody terminal > dungeons.terminal_melody
+click the button on time > dungeons.terminal_melody
 click in order terminal > dungeons.terminal_order
 numbers terminal > dungeons.terminal_order
 change all to same color > dungeons.terminal_same_color
@@ -137,6 +146,7 @@ f7 boss timers > dungeons.tick_timers
 tic tac toe > dungeons.tictactoe
 water board solver > dungeons.water_board
 water puzzle levers > dungeons.water_board
+water board fast plan > dungeons.water_board
 three weirdos > dungeons.weirdos
 which npc is lying chest > dungeons.weirdos
 rng meter no drop selected > dungeons.rng_meter

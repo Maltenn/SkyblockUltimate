@@ -743,6 +743,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `sidebar.world.rift_race_area` | observed | SkyHanni RiftApi.kt inWestVillage · West Village or Infested House on `rift` (`the_rift`). |
 | `actionbar.race` | observed | SkyHanni DungeonsRaceGuide.kt · `PRECURSOR RUINS RACE 00:05.443` sets `skyblock.race` and `skyblock.race_millis` until three missed bars or leaving SkyBlock. No reference reads Dungeon Hub race finish or cancel lines. |
 | `actionbar.rift_combo` | observed | SkyHanni SunGeckoHelper.kt · Two groups of five squares around the multiplier. Each reading posts `ComboBar` including repeats. Filled counts black squares of any colour. Green counts §a squares, or −1 without colours. Its timing meaning is inferred. |
+| `actionbar.room_secrets` | observed | Skyblocker Room.java, Odin ActionBarListener.kt, NoammAddons ActionBarParser.kt · `6/10 Secrets` posts `SecretsShown`, every bar, and sets `skyblock.room_secrets_found` and `skyblock.room_secrets_total` until three bars without it. Just after a door it may still be the last room's |
 | `actionbar.treasure_distance` | observed | SkyHanni MetalDetectorSolver.kt · `TREASURE: 79.2m`, `TREASURE: 5m` (every segment, including repeats) |
 | `actionbar.ability_used` | observed | Skyblocker StatusBarTracker.java, StatusBarTrackerTest.java · `-24 Mana (Instant Transmission)`, `-300 Mana (Wither Impact)`. Check U+E003 after or instead of Mana. One event per distinct consecutive segment |
 | `cooldowns.lore_ability` | observed | `Ability: Instant Transmission  RIGHT CLICK`, `⦾ Item Ability: Ether Transmission  SNEAK RIGHT CLICK` · Skyblocker ItemAbility.java |
@@ -2345,6 +2346,8 @@ they identify real members, leaving one outsider. All examples await a room reco
 | `chat.dungeon.quiz.correct` | observed | Skyblocker Trivia.java — Statue confirms question `number` (1–3) answered correctly |
 | `chat.dungeon.quiz.done` | observed | Skyblocker Trivia.java — Statue announces all questions answered or test passed |
 | `chat.dungeon.quiz.failed` | observed | Skyblocker Trivia.java — Statue reports a wrong answer or failed test |
+| `chat.dungeon.quiz.start` | observed | Odin QuizSolver.kt — Oruo's greeting, the first question comes 11 seconds later |
+| `chat.dungeon.quiz.more` | observed | Odin QuizSolver.kt — `2 questions left...` or `One more question!`, the next one comes 5 seconds later |
 | `chat.dungeon.quiz.statue` | observed | Skyblocker Trivia.java — Any line from Oruo or Ouro the Omniscient |
 | `chat.dungeon.quiz.q_watcher` | observed | Skyblocker Trivia.java — Watcher status |
 | `chat.dungeon.quiz.a_watcher` | observed | Skyblocker Trivia.java — Stalker |
@@ -2935,6 +2938,9 @@ These keys are local to `items.ah_search`. Result titles reuse `menu.ah_compare.
 | `lore.saver.cooldown` | observed | Odin InvincibilityTimer.kt (mask lore line) (audit 2026-12-21) · `Cooldown: 360s` with whole seconds captured as `seconds` |
 | `chat.dungeon.f7.storm_defeated` | observed | Skyblocker GoldorWaypointsManager.java — Storm says he stood no chance or his son died by your hands |
 | `chat.dungeon.f7.storm_charge` | observed | Odin TickTimers.kt — Storm calls ENERGY or THUNDER, 55 ticks before the purple pillar crush |
+| `chat.dungeon.f7.necron_drop` | observed | OdinLegacy TickTimers.kt — `[BOSS] Necron: I'm afraid, your journey ends now.` 60 ticks before the drop |
+| `chat.dungeon.m7.dragon_counted` | observed | OdinLegacy WitherDragons.kt — `[BOSS] Wither King: Oh, this one hurts!`, `I have more of those.` or `My soul is disposable.` |
+| `chat.dungeon.m7.relic_picked` | observed | NoammAddons M7Relics.kt — `Notch picked the Corrupted Green Relic!` with the colour captured |
 | `chat.dungeon.f7.necron_intro` | unverified | no reference — Necron opens with “Finally, I heard so much about you” |
 
 ## Golden Fish (#517)
@@ -3888,7 +3894,7 @@ Reuses `menu.experiment.addon`, `menu.experiment.chrono_watch`, `menu.experiment
 | `chat.dungeon.kuudra_down` | OBSERVED | SkyHanni KuudraApi.kt · `KUUDRA DOWN!` |
 | `menu.dungeon.kuudra_chest` | OBSERVED | SkyHanni KuudraApi.kt (kuudrachest), Skyblocker ChestValue.java · `Paid Chest`, `Paid Chest Chest`, `Free Chest`, `Free Chest Chest` |
 | `chat.dungeon.kuudra_supplies_done` | observed | Odin SplitsManager.kt, KuudraUtils.kt (audit 2026-12-21) · `[NPC] Elle: OMG! Great work collecting my supplies!` |
-| `chat.dungeon.kuudra_stunned` | unverified | no reference · `[NPC] Elle: That looks like it hurt! Quickly, while Kuudra is distracted shoot him with the Ballista!` |
+| `chat.dungeon.kuudra_stunned` | observed | Odin SplitsManager.kt (pods), Elle's line has no reference · `Player1 destroyed one of Kuudra's pods!` |
 
 ## Kuudra spots
 
@@ -4160,6 +4166,7 @@ Read only `DUNGEONBREAKER` lore, stopping at the first charge line under 100 cha
 | --- | --- | --- |
 | `lore.dungeons.breaker_charges` | VERIFIED | our recording (Auctions Browser), Odin BreakerDisplay.kt chargesRegex · `Charges: 17/20⸕`. Also accepts U+E015, either glyph spaced, or no glyph. |
 | `chat.dungeons.breaker_empty` | OBSERVED | Skyblocker DungeonBreakerFilter.java · `You don't have enough charges to break this block right now!` |
+| `chat.dungeons.breaker_forbidden` | OBSERVED | Skyblocker DungeonBreakerFilter.java · `A mystical force prevents you digging there!`, also `from digging that block` and `digging in this room` |
 | `lore.dungeons.breaker_recharge` | VERIFIED | our recording (Auctions Browser) · `10s. 2⸕ charges are regenerated each`, not used for the estimate. |
 ## Rabbit collection
 

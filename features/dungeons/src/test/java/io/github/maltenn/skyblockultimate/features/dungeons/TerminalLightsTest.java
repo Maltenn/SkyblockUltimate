@@ -114,6 +114,7 @@ class TerminalLightsTest {
         inactive();
         assertTrue(cleared.isEmpty());
         assertTrue(resets.isEmpty());
+        now = now.plusSeconds(1);
         open();
         now = now.plusSeconds(1);
         contents(10, 11, 12, 19, 20, 21, 28, 29, 30);
@@ -169,6 +170,7 @@ class TerminalLightsTest {
         settings.set(LEARN_RULE, true);
         assertEquals(GREEN, overlay(10));
         game.accept(new Facts.MenuClosed(1));
+        now = now.plusSeconds(1);
         open();
         contents(10, 11, 12, 20);
         assertEquals("cross", opened.getLast().get("rule"));

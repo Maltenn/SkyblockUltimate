@@ -2,44 +2,41 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import java.util.Optional;
+import java.util.TreeSet;
 
 /**
- * One moment of the Melody terminal. Magenta panes above and below mark a column, a lime pane runs along the row
- * being played, and that row's lime terracotta is the button (Odin MelodyHandler.kt).
+ * One picture of the Melody terminal: magenta panes over and under the wanted column, a lime pane running through the
+ * open row and a lime button beside it (Odin MelodyHandler.kt). Any number of rows.
  */
-record MelodyBoard(int target, int row, int column, int button) {
-    enum Step { WAIT, NEXT, NOW }
+record MelodyBoard(int target, int pointer, int button, int left, int total) {
+    private static final String PANE = "_stained_glass_pane";
+
+    /** Hypixel takes a click now. */
+    boolean now() { return pointer == target; }
 
     static Optional<MelodyBoard> read(Menu menu) {
-        if (TermKind.of(menu).filter(kind -> kind == TermKind.MELODY).isEmpty()) return Optional.empty();
-        int magenta = -1;
-        int lime = -1;
-        int button = -1;
+        if (TermKind.of(menu).orElse(null) != TermKind.MELODY) return Optional.empty();
+        int column = -1, button = -1;
+        var rows = new TreeSet<Integer>();
         for (var item : menu.items()) {
+            if (item.slot() >= menu.slots()) continue;
             switch (item.itemId()) {
-                case "minecraft:magenta_stained_glass_pane" -> magenta = item.slot();
-                case "minecraft:lime_stained_glass_pane" -> lime = Math.max(lime, item.slot());
-                case "minecraft:lime_terracotta" -> button = Math.max(button, item.slot());
-                default -> { }
+                case "minecraft:magenta" + PANE -> {
+                    if (column < 0) column = item.slot() % 9;
+                }
+                case "minecraft:red_terracotta" -> rows.add(item.slot() / 9);
+                case "minecraft:lime_terracotta" -> {
+                    rows.add(item.slot() / 9);
+                    button = Math.max(button, item.slot());
+                }
+                default -> {}
             }
         }
-        // Between two rows the parts can disagree for a moment: then nothing is marked.
-        if (magenta < 0 || lime < 0 || button < 0 || button / 9 != lime / 9) return Optional.empty();
-        return Optional.of(new MelodyBoard(magenta % 9, lime / 9, lime % 9, button));
-    }
-
-    /** The cell of this row under the marked column. */
-    int goal() {
-        return row * 9 + target;
-    }
-
-    /** Whether the click counts now or with the pane's next step. {@code before} tells where the pane is heading. */
-    Step step(MelodyBoard before) {
-        if (column == target) return Step.NOW;
-        if (Math.abs(column - target) != 1) return Step.WAIT;
-        // It turns around on the outer columns 1 and 5, so from there the only neighbour is next.
-        int heading = column == 1 ? 1 : column == 5 ? -1
-                : before == null || before.row != row ? 0 : Integer.signum(column - before.column);
-        return heading == Integer.signum(target - column) ? Step.NEXT : Step.WAIT;
+        if (column < 0 || button < 0) return Optional.empty();
+        int row = button / 9, pointer = -1;
+        for (var item : menu.items()) {
+            if (item.slot() / 9 == row && item.itemId().equals("minecraft:lime" + PANE)) pointer = item.slot();
+        }
+        return Optional.of(new MelodyBoard(row * 9 + column, pointer, button, rows.tailSet(row).size(), rows.size()));
     }
 }

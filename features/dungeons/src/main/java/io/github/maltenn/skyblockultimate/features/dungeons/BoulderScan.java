@@ -10,6 +10,8 @@ final class BoulderScan {
             BUTTON, "minecraft:chest", "minecraft:trapped_chest");
     static final int HORIZONTAL = 28;
     static final int VERTICAL = 4;
+    /** From the middle of the last row to the chest. Source: Skyblocker Boulder.java. */
+    static final int CHEST = 5;
 
     record Point(int x, int z) {
         Point add(int a, int b) { return new Point(x + a, z + b); }
@@ -22,8 +24,11 @@ final class BoulderScan {
     record Memory(int y, Set<Point> layer, List<Coverage> reads, BoulderBoard frame) {
         static final Memory EMPTY = new Memory(0, Set.of(), List.of(), null);
     }
-    record Coverage(Point player, int radius) {
-        boolean covers(Point point) { return player.distance(point) <= radius; }
+    /** @param missing the chunks that were not loaded: a scan finds nothing there, which is no empty floor */
+    record Coverage(Point player, int radius, Set<Point> missing) {
+        boolean covers(Point point) {
+            return player.distance(point) <= radius && !missing.contains(new Point(point.x >> 4, point.z >> 4));
+        }
     }
     record Read(Optional<BoulderBoard> board, String status, Memory memory) {}
 
@@ -32,6 +37,13 @@ final class BoulderScan {
     }
 
     static Read read(List<BlockSeen> blocks, Vec3 player, Memory previous) {
+        return read(blocks, player, previous, null, Set.of());
+    }
+
+    /** @param known the board of the identified room, or null to find it from the boxes and the chest */
+    static Read read(List<BlockSeen> blocks, Vec3 player, Memory previous, BoulderBoard known, Set<Point> missing) {
+        // Without the room its outline comes from the boxes, so all of them must be there.
+        if (known == null && !missing.isEmpty()) return reading(previous);
         Point here = point(player);
         int py = (int) Math.floor(player.y());
         var planks = new HashSet<Vec3>();
@@ -41,8 +53,11 @@ final class BoulderScan {
             if (b.holder() != BlockSeen.Holder.PLACED || !IDS.contains(b.block())) continue;
             Vec3 pos = b.position();
             if (point(pos).distance(here) > 12) wide = true;
-            if (b.block().endsWith("_planks")) planks.add(pos);
-            else if (b.block().endsWith("chest")) chests.add(pos);
+            if (b.block().endsWith("_planks")) {
+                if (known == null || onBoard(known, point(pos))) planks.add(pos);
+            } else if (b.block().endsWith("chest")) {
+                chests.add(pos);
+            }
         }
         var layers = new TreeMap<Integer, Integer>();
         for (var pos : planks) {
@@ -55,17 +70,31 @@ final class BoulderScan {
         if (y != previous.y || previous.reads.stream().noneMatch(read -> read.player.distance(here) <= 56)) {
             previous = Memory.EMPTY;
         }
-        var coverage = new Coverage(here, wide && Math.abs(py - y) <= VERTICAL ? HORIZONTAL : 12);
+        var coverage = new Coverage(here, wide && Math.abs(py - y) <= VERTICAL ? HORIZONTAL : 12, missing);
         var layer = new HashSet<>(previous.layer);
         layer.removeIf(coverage::covers);
         for (var pos : planks) if (pos.y() == y) layer.add(point(pos));
         var reads = new ArrayList<>(previous.reads);
-        reads.removeIf(old -> old.player.distance(here) + old.radius <= coverage.radius);
+        reads.remove(coverage);
+        if (missing.isEmpty()) reads.removeIf(old -> old.player.distance(here) + old.radius <= coverage.radius);
         reads.add(coverage);
         // The tab can be open for the whole run. Keep unrelated rooms out of the hull.
         layer.removeIf(p -> here.distance(p) > HORIZONTAL + 21);
         reads.removeIf(old -> old.player.distance(here) > HORIZONTAL * 2 + 21);
         var memory = new Memory(y, Set.copyOf(layer), List.copyOf(reads), previous.frame);
+        if (known != null) {
+            var frame = known.on(y);
+            long mask = 0;
+            for (int i = 0; i < 49; i++) {
+                Point centre = point(frame.cellCentre(i / 7, i % 7));
+                int planksThere = 0;
+                for (Point p : layer) if (p.distance(centre) <= 1) planksThere++;
+                if (planksThere >= 7) mask |= 1L << i;
+                else if (!covered(centre, reads)) return reading(memory);
+            }
+            return new Read(Optional.of(frame.with(mask)), "ready",
+                    new Memory(y, memory.layer, memory.reads, frame));
+        }
         Point phase = phase(layer);
         if (phase == null) return reading(memory);
         var counts = new HashMap<Point, Integer>();
@@ -93,6 +122,10 @@ final class BoulderScan {
             else if (!covered(centre, reads)) return reading(memory);
         }
         return new Read(Optional.of(frame.with(mask)), "ready", memory);
+    }
+
+    private static boolean onBoard(BoulderBoard board, Point p) {
+        return point(board.cellCentre(3, 3)).distance(p) <= 10;
     }
 
     private static Read reading(Memory memory) {
@@ -160,10 +193,10 @@ final class BoulderScan {
                 Point chest = point(pos);
                 int mid = axis.right(chest);
                 int distance = goal - axis.depth(chest);
-                if (distance < 2 || distance >= best || (mid - left) % 3 != 0
+                if (distance < CHEST || distance >= best || (mid - left) % 3 != 0
                         || mid - 9 > left || mid + 9 < width.getMax()) continue;
                 // Snap the first cell centre to the lattice just inside the chest.
-                int edge = depth.getMax() - goal == 18 ? goal : goal - 3 * ((distance - 2) / 3);
+                int edge = depth.getMax() - goal == 18 ? goal : goal - 3 * ((distance - CHEST) / 3);
                 if (depth.getMax() - edge > 18) continue;
                 anchored = axis.board(edge, mid - 9, y, true);
                 best = distance;

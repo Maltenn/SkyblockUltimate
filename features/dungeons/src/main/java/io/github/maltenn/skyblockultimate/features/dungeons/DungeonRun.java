@@ -11,7 +11,6 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
-import io.github.maltenn.skyblockultimate.api.skyblock.Election;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabList;
@@ -32,12 +31,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
-import java.util.function.Supplier;
 
 /**
  * Live dungeon score (roadmap area 10, feature 1): floor, time, score estimate and rank, secrets
  * still needed, crypts, deaths, puzzles, and how long full speed points last. Reads the sidebar and
- * the tab list every half second. The score counts the Blood room and the boss ahead. Alerts once when the run reaches S (270) and S+ (300). Its card is
+ * the tab list every half second. Alerts once when the run reaches S (270) and S+ (300). Its card is
  * the one dungeon card: the other dungeon features join it with what matters now ({@link DungeonCard}).
  *
  * <p>Publishes {@code dungeon.floor}, {@code dungeon.seconds}, {@code dungeon.score},
@@ -52,21 +50,20 @@ public final class DungeonRun implements Feature {
     public static final ValueKey<Long> SCORE = ValueKey.of("dungeon.score", Long.class);
     public static final ValueKey<String> RANK = ValueKey.of("dungeon.rank", String.class);
     public static final ValueKey<Long> SECRETS_NEEDED = ValueKey.of("dungeon.secrets_needed", Long.class);
-    /** Like {@link #SECRETS_NEEDED}, for the score the Next card aims for ({@link DungeonCopilot#TARGET_SCORE}). */
-    static final ValueKey<Long> TARGET_SECRETS = ValueKey.of("dungeons.target_secrets", Long.class);
-    /** The open rooms alone bring the run to that score. */
-    static final ValueKey<Boolean> TARGET_ROOMS = ValueKey.of("dungeons.target_rooms", Boolean.class);
     public static final ValueKey<Long> CRYPTS = ValueKey.of("dungeon.crypts", Long.class);
     public static final ValueKey<Long> DEATHS = ValueKey.of("dungeon.deaths", Long.class);
     public static final ValueKey<String> PUZZLES = ValueKey.of("dungeon.puzzles", String.class);
     public static final ValueKey<Long> FULL_SPEED_LEFT = ValueKey.of("dungeon.full_speed_left", Long.class);
 
+    record Losses(List<DungeonScore.Loss> points) {
+    }
+
+    static final ValueKey<Losses> LOSSES = ValueKey.of("dungeon.score_losses", Losses.class);
+    /** Paul's perk, from the mayor panel (everyday). */
+    static final ValueKey<Boolean> EZPZ = ValueKey.of("mayor.perk.ezpz.active", Boolean.class);
+
     public static final Setting<Boolean> S_ALERT = Setting.toggle("dungeons.score.s_alert", true);
     public static final Setting<Boolean> S_PLUS_ALERT = Setting.toggle("dungeons.score.s_plus_alert", true);
-
-    /** Paul's perk, also while Jerry borrows it. Source: Skyblocker DungeonScore.java, the wiki's Paul page. */
-    private static final int EZPZ_POINTS = 10;
-    private static final ValueKey<Boolean> EZPZ = ValueKey.of("mayor.perk.ezpz.active", Boolean.class);
 
     private final RunClock clock = new RunClock();
     /** What was already said and seen this run. */
@@ -75,21 +72,31 @@ public final class DungeonRun implements Feature {
         private boolean sPlusAlerted;
         private boolean bloodDone;
         private String stage;
-        private Finished blood;
-        private Finished boss;
-
-        /** Rooms the score counts ahead: the Blood room and, except on the Entrance, the boss. */
-        int pendingRooms(String floor, int rooms, long now) {
-            if (boss != null && boss.counted(rooms, now)) return 0;
-            int left = blood == null || !blood.counted(rooms, now) ? 1 : 0;
-            return floor.equals("E") ? left : left + 1;
-        }
+        private final Counted blood = new Counted();
+        private final Counted boss = new Counted();
     }
 
-    /** A room was just done or entered. The tab list counts it a few seconds later (Skyblocker waits 5.5 s). */
-    private record Finished(int rooms, long at) {
-        boolean counted(int now, long millis) {
-            return now > rooms || millis - at >= 6_000;
+    /**
+     * Whether "Completed Rooms" has a room that was just finished. It follows a few seconds later, and until then the
+     * score would drop for a moment.
+     */
+    static final class Counted {
+        private static final int WAIT = 6;
+        private boolean finished;
+        private boolean counted;
+        private long at;
+        private int before;
+
+        void finish(long seconds, int rooms) {
+            if (finished) return;
+            finished = true;
+            at = seconds;
+            before = rooms;
+        }
+
+        int pending(long seconds, int rooms) {
+            counted |= finished && (rooms > before || seconds - at >= WAIT);
+            return counted ? 0 : 1;
         }
     }
 
@@ -98,8 +105,6 @@ public final class DungeonRun implements Feature {
     private Values values;
     private InstantSource time;
     private Runnable showStage = () -> { };
-    private final TabScore tabScore = new TabScore();
-    private Supplier<TabList> tab;
 
     @Override
     public void activate(FeatureContext context) {
@@ -109,16 +114,13 @@ public final class DungeonRun implements Feature {
         Settings settings = context.service(Settings.class);
         Alerts alerts = context.service(Alerts.class);
         Triggers triggers = context.service(Triggers.class);
-        Election election = context.service(Election.class);
         SkyblockState state = context.service(SkyblockState.class);
-        tab = state::tabList;
         ValuePublisher<String> floorValue = context.own(values.publish(FLOOR));
         ValuePublisher<Long> seconds = context.own(values.publish(SECONDS));
         ValuePublisher<Long> score = context.own(values.publish(SCORE));
+        ValuePublisher<Losses> losses = context.own(values.publish(LOSSES));
         ValuePublisher<String> rank = context.own(values.publish(RANK));
         ValuePublisher<Long> secretsNeeded = context.own(values.publish(SECRETS_NEEDED));
-        ValuePublisher<Long> targetSecrets = context.own(values.publish(TARGET_SECRETS));
-        ValuePublisher<Boolean> targetRooms = context.own(values.publish(TARGET_ROOMS));
         ValuePublisher<Long> crypts = context.own(values.publish(CRYPTS));
         ValuePublisher<Long> deaths = context.own(values.publish(DEATHS));
         ValuePublisher<String> puzzles = context.own(values.publish(PUZZLES));
@@ -127,12 +129,16 @@ public final class DungeonRun implements Feature {
         ValuePublisher<Boolean> blood = context.own(values.publish(DungeonCard.BLOOD_DONE));
         ValuePublisher<Boolean> host = context.own(values.publish(DungeonCard.HOST));
         ChatPatterns chat = context.service(ChatPatterns.class);
+        var tabScore = new TabScore();
         context.own(chat.on(context.featureId(), DungeonCallouts.BLOOD_DONE, m -> {
             progress.bloodDone = true;
-            progress.blood = finished();
+            progress.blood.finish(clock.seconds(), tabScore.rooms);
             showStage.run();
         }));
-        context.own(chat.on(context.featureId(), SplitCues.ENTRY, m -> stage("boss")));
+        context.own(chat.on(context.featureId(), SplitCues.ENTRY, m -> {
+            progress.boss.finish(clock.seconds(), tabScore.rooms);
+            stage("boss");
+        }));
         context.own(chat.on(context.featureId(), SplitCues.END, m -> stage("done")));
         showStage = () -> {
             if (progress.stage == null) stage.clear();
@@ -149,11 +155,8 @@ public final class DungeonRun implements Feature {
                 return;
             }
             long now = clock.seconds();
-            int specialBonus = values.get(DungeonSpecial.BONUS_POINTS).orElse(0L).intValue();
-            if (values.get(EZPZ).orElse(false)
-                    || election.office(time.instant()).flatMap(s -> s.perk("EZPZ")).isPresent()) {
-                specialBonus += EZPZ_POINTS;
-            }
+            int specialBonus = values.get(DungeonSpecial.BONUS_POINTS).orElse(0L).intValue()
+                    + (values.get(EZPZ).orElse(false) ? DungeonScore.EZPZ : 0);
             tabScore.read(state.tabList());
             var cleared = DungeonText.percent(side, DungeonText.CLEARED);
             floorValue.set(floor);
@@ -168,21 +171,20 @@ public final class DungeonRun implements Feature {
                 return;
             }
             var p = tabScore.puzzles;
-            var r = new DungeonScore.Run(floor, now, cleared.orElse(0), tabScore.rooms,
-                    progress.pendingRooms(floor, tabScore.rooms, time.millis()), tabScore.percent.orElse(0), tabScore.secrets, tabScore.crypts, tabScore.deaths,
+            int pending = progress.blood.pending(now, tabScore.rooms)
+                    + (floor.equals("E") ? 0 : progress.boss.pending(now, tabScore.rooms));
+            var r = new DungeonScore.Run(floor, now, cleared.orElse(0), tabScore.rooms, pending,
+                    tabScore.percent.orElse(0), tabScore.secrets, tabScore.crypts, tabScore.deaths,
                     p.failed(), p.open(), specialBonus);
             int total = DungeonScore.of(r).total();
             score.set((long) total);
+            losses.set(new Losses(DungeonScore.losses(r)));
             rank.set(DungeonScore.rank(total));
-            int target = settings.get(DungeonCopilot.TARGET_SCORE).intValue();
-            targetRooms.set(DungeonScore.roomsReach(r, target));
             int needed = DungeonScore.secretsNeeded(r);
             if (needed >= 0) {
                 secretsNeeded.set((long) needed);
-                targetSecrets.set((long) DungeonScore.secretsNeeded(r, target));
             } else {
                 secretsNeeded.clear();
-                targetSecrets.clear();
             }
             crypts.set((long) r.crypts());
             deaths.set((long) r.deaths());
@@ -223,7 +225,8 @@ public final class DungeonRun implements Feature {
                         BlazeOrder.STATE, BlazeOrder.SHOW, BlazeOrder.DIRECTION, BlazeOrder.SOURCE,
                         BlazeOrder.LEFT, BlazeOrder.TOTAL, PersonalSecrets.MY_SECRETS, PersonalSecrets.MY_SOURCE,
                         PersonalSecrets.MY_SHARE, PersonalSecrets.PARTY_SIZE, PersonalSecrets.SHOW,
-                        DungeonCard.STAGE, DungeonCard.BLOOD_DONE)
+                        DungeonCard.STAGE, DungeonCard.BLOOD_DONE, RunSummary.KEY, ChestProfit.BEST_PROFIT,
+                        Crypts.HINT)
                 .preview(PersonalSecrets.MY_SECRETS, 14L)
                 .preview(PersonalSecrets.MY_SOURCE, "estimate")
                 .preview(PersonalSecrets.MY_SHARE, 37L)
@@ -250,13 +253,7 @@ public final class DungeonRun implements Feature {
 
     private void stage(String name) {
         progress.stage = name;
-        if (progress.boss == null) progress.boss = finished();
         showStage.run();
-    }
-
-    private Finished finished() {
-        tabScore.read(tab.get());
-        return new Finished(tabScore.rooms, time.millis());
     }
 
     /** Keep only tab-derived inputs. Time, clearance and special bonuses can change independently. */
@@ -324,7 +321,22 @@ public final class DungeonRun implements Feature {
         };
     }
 
+    static Optional<Element> ownSecrets(ValueReader values) {
+        return values.get(PersonalSecrets.MY_SECRETS).filter(n -> values.get(PersonalSecrets.SHOW).orElse(true)).map(n -> {
+            String prefix = values.get(PersonalSecrets.MY_SOURCE).orElse("").equals("hypixel") ? "" : "~";
+            String share = values.get(PersonalSecrets.MY_SHARE).map(p -> " · " + p + "% of team").orElse("");
+            long party = values.get(PersonalSecrets.PARTY_SIZE).orElse(1L);
+            boolean fair = party > 1 && values.get(PersonalSecrets.TEAM).map(total -> n * party >= total)
+                    .orElseGet(() -> values.get(PersonalSecrets.MY_SHARE).orElse(0L) * party >= 100);
+            return Ui.row("Your secrets", prefix + n + share, fair ? Tone.SUCCESS : Tone.NEUTRAL);
+        });
+    }
+
     static Element content(ValueReader values) {
+        var over = values.get(RunSummary.KEY);
+        if (over.isPresent()) {
+            return over.get().render(values);
+        }
         Optional<String> floor = values.get(FLOOR);
         var elapsed = floor.isPresent() ? values.get(SECONDS) : Optional.<Long>empty();
         if (floor.isPresent() && elapsed.orElse(0L) == 0) {
@@ -339,7 +351,7 @@ public final class DungeonRun implements Feature {
         values.get(SCORE).ifPresent(n -> core.add(Ui.row("Score", n + values.get(RANK).map(r -> " " + r).orElse(""),
                 n >= 300 ? Tone.SUCCESS : Tone.NEUTRAL)));
         if (!boss) {
-            values.get(SECRETS_NEEDED).ifPresent(n -> core.add(n == 0 ? Ui.row("Secrets", "enough", Tone.SUCCESS)
+            values.get(SECRETS_NEEDED).ifPresent(n -> core.add(n == 0 ? Ui.row("Secrets", "all", Tone.SUCCESS)
                     : Ui.row("Secrets", n + " more")));
         }
         Element facts = DungeonCard.facts(values, boss);
@@ -357,8 +369,10 @@ public final class DungeonRun implements Feature {
                 case "narrowed" -> Ui.row("Weirdos", values.get(ThreeWeirdos.CANDIDATES).orElse("?"), Tone.WARNING);
                 case "conflict" -> Ui.row("Weirdos", "Conflict", Tone.DANGER);
                 case "unknown_line" -> Ui.row("Weirdos", "Unknown clue", Tone.WARNING);
-                default -> Ui.row("Weirdos", "Talk to them", Tone.NEUTRAL);
+                // Listed in the tab list and nobody heard yet: the puzzle count says that already.
+                default -> Element.EMPTY;
             }));
+            now.remove(Element.EMPTY);
         }
         List<Element> rows = new ArrayList<>();
         if (!core.isEmpty()) {
@@ -368,14 +382,7 @@ public final class DungeonRun implements Feature {
             rows.add(new Element.Flow(false, now, Ui.ROW_GAP, Align.STRETCH));
         }
         // The rest waits for the details key.
-        values.get(PersonalSecrets.MY_SECRETS).filter(n -> values.get(PersonalSecrets.SHOW).orElse(true)).ifPresent(n -> {
-            String prefix = values.get(PersonalSecrets.MY_SOURCE).orElse("").equals("hypixel") ? "" : "~";
-            String share = values.get(PersonalSecrets.MY_SHARE).map(p -> " · " + p + "% of team").orElse("");
-            long party = values.get(PersonalSecrets.PARTY_SIZE).orElse(1L);
-            boolean fair = party > 1 && values.get(PersonalSecrets.TEAM).map(total -> n * party >= total)
-                    .orElseGet(() -> values.get(PersonalSecrets.MY_SHARE).orElse(0L) * party >= 100);
-            rows.add(Ui.row("Your secrets", prefix + n + share, fair ? Tone.SUCCESS : Tone.NEUTRAL));
-        });
+        ownSecrets(values).ifPresent(rows::add);
         if (floor.isPresent() && values.get(DungeonSpecial.BONUS_POINTS).isPresent()) {
             rows.add(bonusRow(values));
         }

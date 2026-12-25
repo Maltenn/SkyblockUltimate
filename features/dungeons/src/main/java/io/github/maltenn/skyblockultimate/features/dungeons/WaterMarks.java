@@ -14,7 +14,7 @@ final class WaterMarks {
     private final Settings settings;
 
     // Cells are immutable after read. Block events mutate wet and extended in place.
-    private record Flow(IntBuffer cells, BitSet wet, int extended) {}
+    private record Flow(IntBuffer cells, BitSet inverse, BitSet wet, int extended) {}
     private record Preview(Flow flow, int aimed,
                            boolean path, String accent, String muted) {}
     private record Order(WaterPlanner.Plan plan, int step, int elapsed, List<Integer> positions,
@@ -66,8 +66,12 @@ final class WaterMarks {
                 var p = frame.lever(positions.get(move.type()));
                 int color = i == step ? accent() : muted();
                 if (i <= step + 1) shapes.add(new Shape.Outline(box(p), color, false, false));
-                shapes.add(new Shape.Label(p.add(.5, 1.1, .5), (i + 1) + " " + WaterFrame.NAMES.get(move.type())
-                        + " " + when(move.tick() - elapsed), color, false, false));
+                var text = new StringBuilder().append(i + 1).append(' ').append(WaterFrame.NAMES.get(move.type()));
+                for (int j = i; j < plan.moves().size(); j++) {
+                    var use = plan.moves().get(j);
+                    if (use.type() == move.type()) text.append(' ').append(when(use.tick() - elapsed));
+                }
+                shapes.add(new Shape.Label(p.add(.5, 1.1, .5), text.toString(), color, false, false));
             }
         }
         labels.set(shapes);
@@ -85,7 +89,7 @@ final class WaterMarks {
     void preview(WaterFrame frame, WaterBoard board, List<Integer> positions) {
         int type = settings.get(PREVIEW) ? aim(frame, board, positions) : -1;
         if (type < 0) type = -1;
-        var flow = new Flow(IntBuffer.wrap(board.cells), (BitSet) board.wet.clone(), board.extended);
+        var flow = new Flow(IntBuffer.wrap(board.cells), board.inverse, (BitSet) board.wet.clone(), board.extended);
         var key = new Preview(flow,
                 type, settings.get(PATH), settings.get(COLOR_NEXT), settings.get(COLOR_LATER));
         if (key.equals(preview)) return;
@@ -108,10 +112,10 @@ final class WaterMarks {
             } else if (type == WaterFrame.SOURCE && board.wet.get(WaterBoard.ENTRY) && cells.isEmpty()) {
                 hint = "Water drains";
             }
-            boolean extend = (board.extended & (1 << type)) == 0;
             for (int i = 0; i < WaterBoard.SIZE; i++) {
-                if (board.cells[i] == type) shapes.add(new Shape.Outline(box(frame.cell(i, 0)),
-                        extend ? accent() : muted(), extend, false));
+                if (board.cells[i] != type) continue;
+                boolean extend = !board.front(i);
+                shapes.add(new Shape.Outline(box(frame.cell(i, 0)), extend ? accent() : muted(), extend, false));
             }
         }
         path.set(shapes);

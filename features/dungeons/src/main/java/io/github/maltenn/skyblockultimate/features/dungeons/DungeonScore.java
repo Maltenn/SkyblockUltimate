@@ -1,26 +1,47 @@
 package io.github.maltenn.skyblockultimate.features.dungeons;
 
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Stream;
+
 /**
- * What the run would score if the Blood room and the boss were done now: skill + exploration + speed + bonus.
- * Unfinished puzzles count like failed ones, as they do when the run ends.
- *
- * <p>Skill grows with the rooms done, and an unsolved puzzle costs 10 points, as Skyblocker (DungeonScore.java) and
- * Odin (DungeonUtils.kt) both have it. The wiki's 14 points for a puzzle already contain the room that stays open
- * (about 2 skill and 2 exploration), so with the wiki's number that room was counted twice. The Entrance has no
- * boss after the Watcher and gives 70 % (Skyblocker). Speed follows the wiki (docs/game/dungeons.md).
+ * The community score formula (Dungeon Score on hypixelskyblock.minecraft.wiki, 2026-11-14, parts marked "confirmation
+ * needed" there; Skyblocker's DungeonScore.java has other speed steps; docs/dungeons.md): skill + exploration + speed +
+ * bonus, assuming the boss dies. Unfinished puzzles count like failed ones, as they do when the run ends.
  */
 record DungeonScore(int skill, int exploration, int speed, int bonus) {
-
-    /** The least total for S+. */
-    static final int S_PLUS = 300;
+    /** Paul's perk EZPZ. */
+    static final int EZPZ = 10;
 
     /**
-     * What the run looks like now. Percentages are 0 to 100. {@code pendingRooms} are the Blood and boss rooms
-     * that are not in {@code completedRooms} yet.
+     * What the run looks like now. Percentages are 0 to 100. Pending rooms are the Blood room and the boss room as long
+     * as they are still ahead: a run that is won has cleared them.
      */
     record Run(String floor, long seconds, double clearedPercent, int completedRooms, int pendingRooms,
-            double secretsPercent,
-            int secretsFound, int crypts, int deaths, int failedPuzzles, int openPuzzles, int specialBonus) {
+            double secretsPercent, int secretsFound, int crypts, int deaths, int failedPuzzles, int openPuzzles,
+            int specialBonus) {
+
+        /** Rooms on this floor, worked out from the two counts; 0 while unknown. */
+        int totalRooms() {
+            return clearedPercent > 0 ? (int) Math.round(completedRooms * 100 / clearedPercent) : 0;
+        }
+
+        /** Share of the rooms that counts, 0 to 1. */
+        double rooms() {
+            int total = totalRooms();
+            double share = total > 0 ? (double) (completedRooms + pendingRooms) / total : clearedPercent / 100;
+            return Math.clamp(share, 0, 1);
+        }
+
+        /** The same run with every room cleared, except those whose puzzle failed. */
+        private Run cleared() {
+            int total = totalRooms();
+            if (total == 0) return new Run(floor, seconds, 100, 0, 0, secretsPercent, secretsFound, crypts, deaths,
+                    failedPuzzles, 0, specialBonus);
+            int done = Math.max(total - failedPuzzles, (int) Math.round(rooms() * total));
+            return new Run(floor, seconds, clearedPercent, completedRooms, done - completedRooms, secretsPercent,
+                    secretsFound, crypts, deaths, failedPuzzles, 0, specialBonus);
+        }
     }
 
     int total() {
@@ -28,60 +49,42 @@ record DungeonScore(int skill, int exploration, int speed, int bonus) {
     }
 
     static DungeonScore of(Run run) {
-        double done = roomShare(run);
-        int skill = skill(done, run.failedPuzzles() + run.openPuzzles(), run.deaths());
-        double required = secretRequirement(run.floor());
-        int rooms = points(60, done);
-        int secrets = points(40, Math.min(1, run.secretsPercent() / 100 / required));
+        double rooms = run.rooms();
+        int skill = Math.clamp(20 + points(80 * rooms) - 10 * (run.failedPuzzles() + run.openPuzzles())
+                - 2 * run.deaths(), 20, 100);
+        int exploration = points(60 * rooms) + secretPoints(run);
         int speed = speed(run.floor(), run.seconds());
-        int bonus = bonus(run);
-        if (run.floor().equals("E")) {
-            return new DungeonScore(entrance(skill), entrance(rooms + secrets), entrance(speed), entrance(bonus));
-        }
-        return new DungeonScore(skill, rooms + secrets, speed, bonus);
-    }
-
-    /** The share of rooms done, with the pending ones. The total is only known from the rounded percentage. */
-    private static double roomShare(Run run) {
-        long total = rooms(run);
-        double share = total <= 0 ? run.clearedPercent() / 100 : (double) (run.completedRooms() + run.pendingRooms()) / total;
-        return Math.min(1, share);
-    }
-
-    /** All rooms of the floor, 0 while not known. */
-    private static long rooms(Run run) {
-        return run.clearedPercent() <= 0 ? 0 : Math.round(run.completedRooms() / (run.clearedPercent() / 100));
-    }
-
-    /** The score without secrets once every room and open puzzle is done. The room of a failed puzzle stays open. */
-    private static int rest(Run run) {
-        long total = rooms(run);
-        double share = total <= 0 ? 1 : Math.max(0, 1 - (double) run.failedPuzzles() / total);
-        return skill(share, run.failedPuzzles(), run.deaths()) + points(60, share) + speed(run.floor(), run.seconds())
-                + bonus(run);
-    }
-
-    /** Whether the open rooms and puzzles alone bring the run to {@code target}, with the secrets found until now. */
-    static boolean roomsReach(Run run, int target) {
-        return !run.floor().equals("E")
-                && rest(run) + points(40, Math.min(1, run.secretsPercent() / 100 / secretRequirement(run.floor()))) >= target;
-    }
-
-    private static int skill(double rooms, int unsolved, int deaths) {
-        return 20 + clamp(points(80, rooms) - 10 * unsolved - 2 * deaths, 0, 80);
-    }
-
-    private static int bonus(Run run) {
-        return Math.min(run.crypts(), 5) + run.specialBonus();
-    }
-
-    /** Whole points only; the tiny extra keeps a full share full. */
-    private static int points(int most, double share) {
-        return (int) Math.floor(most * share + 1e-9);
+        int bonus = Math.min(run.crypts(), 5) + run.specialBonus();
+        // Source: Skyblocker DungeonScore.java. The wiki does not name the Entrance.
+        return run.floor().equals("E") ? new DungeonScore(entrance(skill), entrance(exploration), entrance(speed), entrance(bonus))
+                : new DungeonScore(skill, exploration, speed, bonus);
     }
 
     private static int entrance(int points) {
         return Math.round(points * 0.7f);
+    }
+
+    private static int points(double exact) {
+        return (int) Math.floor(exact + 1e-9);
+    }
+
+    private static int secretPoints(Run run) {
+        return points(40 * Math.min(1, run.secretsPercent() / 100 / secretRequirement(run.floor())));
+    }
+
+    /** What keeps this run from full points, most points first. Rooms, secrets, deaths, puzzles and time. */
+    static List<Loss> losses(Run run) {
+        double rooms = run.rooms();
+        return Stream.of(new Loss("secrets", 40 - secretPoints(run)),
+                new Loss("rooms", 80 - points(80 * rooms) + 60 - points(60 * rooms)),
+                new Loss("puzzles", 10 * (run.failedPuzzles() + run.openPuzzles())),
+                new Loss("deaths", 2 * run.deaths()),
+                new Loss("time", 100 - speed(run.floor(), run.seconds())),
+                new Loss("crypts", 5 - Math.min(5, run.crypts())))
+                .filter(l -> l.points() > 0).sorted(Comparator.comparingInt(Loss::points).reversed()).toList();
+    }
+
+    record Loss(String what, int points) {
     }
 
     /** Share of the floor's secrets needed for full secret points. */
@@ -103,7 +106,7 @@ record DungeonScore(int skill, int exploration, int speed, int bonus) {
     /** Seconds of free time before the speed score starts to drop. */
     static int allowance(String floor) {
         return switch (floor) {
-            case "E" -> 720; // full speed for 20 minutes (Skyblocker)
+            case "E" -> 720; // 20 minutes in Skyblocker, not on the wiki
             case "F4", "F6" -> 240;
             case "F7", "M7" -> 360;
             case "M1", "M2", "M3", "M4", "M5" -> 0;
@@ -137,26 +140,24 @@ record DungeonScore(int skill, int exploration, int speed, int bonus) {
     }
 
     /**
-     * Secrets still needed for {@code target} points once every room and open puzzle is done, so a crypt or the Mimic saves secrets.
-     * When that is out of reach, the secrets left for full secret points. -1 while the total is not known yet.
+     * Secrets still needed for S+ once the rooms are cleared and the open puzzles solved, with the crypts, deaths and bonus
+     * points as they are now. When S+ needs more than that, all that count. -1 while the total is not known yet.
      */
-    static int secretsNeeded(Run run, int target) {
+    static int secretsNeeded(Run run) {
         if (run.secretsPercent() <= 0 || run.secretsFound() <= 0) {
             return -1;
         }
-        double total = run.secretsFound() / (run.secretsPercent() / 100);
-        double full = Math.round(total) * secretRequirement(run.floor());
-        int points = target - rest(run);
-        double wanted = run.floor().equals("E") || points > 40 ? full : full * Math.max(0, points) / 40;
-        return Math.max(0, (int) Math.ceil(wanted - 1e-9) - run.secretsFound());
-    }
-
-    static int secretsNeeded(Run run) {
-        return secretsNeeded(run, S_PLUS);
+        long total = Math.round(run.secretsFound() / (run.secretsPercent() / 100));
+        double full = total * secretRequirement(run.floor());
+        Run cleared = run.cleared();
+        int missing = 300 - (of(cleared).total() - secretPoints(cleared));
+        int points = run.floor().equals("E") ? 40 : Math.clamp(missing, 0, 40);
+        int needed = (int) Math.ceil(full * points / 40 - 1e-9);
+        return Math.max(0, needed - run.secretsFound());
     }
 
     static String rank(int score) {
-        if (score >= S_PLUS) {
+        if (score >= 300) {
             return "S+";
         }
         if (score >= 270) {
@@ -172,9 +173,5 @@ record DungeonScore(int skill, int exploration, int speed, int bonus) {
             return "C";
         }
         return "D";
-    }
-
-    private static int clamp(int v, int min, int max) {
-        return Math.max(min, Math.min(max, v));
     }
 }

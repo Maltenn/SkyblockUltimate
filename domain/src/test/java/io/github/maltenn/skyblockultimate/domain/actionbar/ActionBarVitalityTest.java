@@ -45,6 +45,28 @@ class ActionBarVitalityTest {
     }
 
     @Test
+    void readsTheSecretsOfADungeonRoom() {
+        ClientThread thread = new ClientThread();
+        thread.bindToCurrentThread();
+        ValueRegistry values = new ValueRegistry(thread);
+        PatternCatalog catalog = new PatternCatalog();
+        ActionBarState.register(catalog);
+        ActionBarState bar = new ActionBarState(catalog, new PublishedValues(values),
+                new SimpleEventBus(thread, (owner, during, error) -> { throw new AssertionError(error); }));
+        bar.accept("934/1086❤     3/7 Secrets     562/516✎ Mana");
+        assertEquals(3L, values.get(SkyblockValues.ROOM_SECRETS_FOUND).orElseThrow());
+        assertEquals(7L, values.get(SkyblockValues.ROOM_SECRETS_TOTAL).orElseThrow());
+        assertEquals(934L, values.get(SkyblockValues.HEALTH).orElseThrow());
+        assertEquals(562L, values.get(SkyblockValues.MANA).orElseThrow());
+        for (int i = 0; i < 3; i++) {
+            assertTrue(values.get(SkyblockValues.ROOM_SECRETS_TOTAL).isPresent());
+            bar.accept("934/1086❤     562/516✎ Mana");
+        }
+        assertTrue(values.get(SkyblockValues.ROOM_SECRETS_FOUND).isEmpty());
+        assertTrue(values.get(SkyblockValues.ROOM_SECRETS_TOTAL).isEmpty());
+    }
+
+    @Test
     void glyphSeparatesHealthManaAndVitality() {
         for (var stat : java.util.List.of(ActionBarState.HEALTH, ActionBarState.MANA)) {
             for (String example : stat.examples()) {

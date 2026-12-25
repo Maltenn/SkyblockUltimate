@@ -7,11 +7,12 @@ import java.util.List;
 record CopilotState(boolean dungeon, String stage, boolean bloodDone, String floor, boolean started,
         String key, Long witherKeys, Boolean bloodKey, String door, Double distance,
         String phase, Long left, Long puzzles, String names, Long score, String rank,
-        Long secrets, boolean rooms, Long crypts, String mimic, Boolean prince, String role, Long dead, boolean ghost,
+        Long secrets, Long crypts, String mimic, Boolean prince, String role, Long dead, boolean ghost,
         String p3, String task, Double taskDistance, String gate, String dragon, String relic,
         String livid, String chest, Long profit, Long unopened, Boolean mapBlood, String room,
         String roomState, boolean countdown, boolean ready,
-        SpeedrunRole job, RoleStep step, Long summons, String bossJob, BossJobs.Open mine, Options options) {
+        SpeedrunRole job, RoleStep step, Long summons, String bossJob, BossJobs.Open mine,
+        BossStep bossStep, String ability, Options options) {
 
     record Options(boolean readyUp, boolean keys, boolean puzzles, boolean everyone, boolean scoreCheck,
                    long target, boolean boss, boolean chests, boolean distances) {}
@@ -33,8 +34,7 @@ record CopilotState(boolean dungeon, String stage, boolean bloodDone, String flo
             PuzzleStatus.NAMES,
             DungeonRun.SCORE,
             DungeonRun.RANK,
-            DungeonRun.TARGET_SECRETS,
-            DungeonRun.TARGET_ROOMS,
+            DungeonRun.SECRETS_NEEDED,
             DungeonRun.CRYPTS,
             DungeonSpecial.MIMIC_STATE,
             DungeonSpecial.PRINCE_KILLED,
@@ -60,7 +60,9 @@ record CopilotState(boolean dungeon, String stage, boolean bloodDone, String flo
             RoleStep.KEY,
             BloodCamp.SUMMONS,
             SpeedrunRoles.JOB,
-            SpeedrunRoles.TASK);
+            SpeedrunRoles.TASK,
+            BossStep.KEY,
+            BossGuide.ABILITY);
 
     static CopilotState read(ValueReader v, Options options, boolean countdown, java.util.Set<String> ready,
                              boolean started, String stage, String blood) {
@@ -84,8 +86,7 @@ record CopilotState(boolean dungeon, String stage, boolean bloodDone, String flo
             v.get(PuzzleStatus.NAMES).orElse(""),
             v.get(DungeonRun.SCORE).orElse(null),
             v.get(DungeonRun.RANK).orElse(""),
-            v.get(DungeonRun.TARGET_SECRETS).orElse(null),
-            v.get(DungeonRun.TARGET_ROOMS).orElse(false),
+            v.get(DungeonRun.SECRETS_NEEDED).orElse(null),
             v.get(DungeonRun.CRYPTS).orElse(null),
             v.get(DungeonSpecial.MIMIC_STATE).orElse(""),
             v.get(DungeonSpecial.PRINCE_KILLED).orElse(null),
@@ -111,6 +112,8 @@ record CopilotState(boolean dungeon, String stage, boolean bloodDone, String flo
             v.get(RoleStep.KEY).orElse(null),
             v.get(BloodCamp.SUMMONS).orElse(0L),
             v.get(SpeedrunRoles.JOB).orElse(""),
-            v.get(SpeedrunRoles.TASK).orElse(null), options);
+            v.get(SpeedrunRoles.TASK).orElse(null),
+            v.get(BossStep.KEY).orElse(null),
+            v.get(BossGuide.ABILITY).orElse(""), options);
     }
 }
