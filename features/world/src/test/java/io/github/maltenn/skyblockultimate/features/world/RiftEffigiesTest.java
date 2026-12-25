@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.core.alert.ClientOutput;
+import io.github.maltenn.skyblockultimate.core.ui.ElementText;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
@@ -190,9 +191,53 @@ class RiftEffigiesTest {
         advance(5);
         assertTrue(lines.isEmpty());
         assertTrue(game.services().worldShapes().shapes().isEmpty());
-        Id card = Id.of("world.rift_effigies"); // its place stays while another card takes turns there
-        assertFalse(game.hud().widgets().contains(card) && game.hud().turns(card).contains(card));
+        assertFalse(offered());
         for (var key : List.of(KNOWN, BROKEN, STANDING, LINE, NEXT_INDEX, NEXT_SECONDS))
             assertTrue(values.get(key).isEmpty());
+    }
+
+    private String card() {
+        return ElementText.of(game.hud().widget(Id.of("world.rift_effigies")).content().apply(values));
+    }
+
+    private boolean offered() {
+        Id card = Id.of("world.rift_effigies"); // its place stays while another card takes turns there
+        return game.hud().widgets().contains(card) && game.hud().turns(card).contains(card);
+    }
+
+    @Test
+    void theCardNamesEachEffigyOnlyAsFarAsSeen() {
+        String rest = " | #2  Not seen | #3  Not seen | #4  Not seen | #5  Not seen | #6  Not seen";
+        assertEquals("Effigies  ?/6 standing | #1  Not seen" + rest, card());
+        tag("Break it!");
+        assertEquals("Effigies  1/6 standing | #1  Break" + rest, card());
+        tag("Respawn 1m 5s (or click!)");
+        assertEquals("Effigies  0/6 standing | #1  back in 01:05" + rest, card());
+        game.accept(new Facts.Entities("Me", 146, 73, 95, List.of()));
+        advance(66);
+        assertEquals("Effigies  0/6 standing | #1  Back?" + rest, card());
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("⏣ Dreadfarm"))));
+        assertEquals("", card(), "elsewhere in the Rift nothing is left to count");
+        location("mini2B", RiftTime.ISLAND);
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("⏣ Stillgore Château"))));
+        assertEquals("Effigies  ?/6 standing | #1  Not seen" + rest + " | States reset on a new server", card());
+        settings.set(HUD, false);
+        assertFalse(offered());
+        settings.set(HUD, true);
+        assertTrue(offered());
+    }
+
+    @Test
+    void theAlertCanBeSwitchedOffAndABadColourFallsBack() {
+        settings.set(ALERT, false);
+        settings.set(COLOR_STANDING, "red");
+        tag("Respawn 3s (or click!)");
+        tag("Break it!");
+        assertTrue(lines.isEmpty());
+        int fallback = ((Shape.Outline) game.services().worldShapes().shapes().getFirst()).argb();
+        settings.set(COLOR_STANDING, COLOR_STANDING.defaultValue());
+        assertEquals(fallback, ((Shape.Outline) game.services().worldShapes().shapes().getFirst()).argb());
+        settings.set(COLOR_STANDING, "FF112233");
+        assertEquals(0xFF112233, ((Shape.Outline) game.services().worldShapes().shapes().getFirst()).argb());
     }
 }

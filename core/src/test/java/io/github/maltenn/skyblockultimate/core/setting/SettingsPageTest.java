@@ -785,4 +785,158 @@ class SettingsPageTest {
             assertEquals(1, opened.get());
         }
     }
+
+    private static final Setting<Long> COINS = Setting.wholeNumber("money.alert.coins", 100_000, 0, Long.MAX_VALUE);
+    private static final Setting<Double> SHARE = Setting.number("money.alert.share", 0.5, 0, 2);
+    private static final Setting<Long> AFTER = Setting.wholeNumber("money.alert.after", 3, 0, 8);
+
+    private SettingsPage money(UiRoot[] root) {
+        var modules = List.of(new ModuleDescriptor(Id.of("money"), Set.of(), List.of(
+                feature("money.alert", COINS, SHARE, AFTER), feature("money.other", Setting.toggle("money.other.x", false)))));
+        var page = new SettingsPage(new SettingsCatalog(modules, (key, fallback) -> fallback), store, refreshed::incrementAndGet, "");
+        root[0] = open(page, 480, 270);
+        page.openFeature("money.alert");
+        root[0].render(new RecordingPainter());
+        return page;
+    }
+
+    @Test
+    void aLargeNumberIsTypedAndOnlyWhatIsANumberInRangeCounts() {
+        var root = new UiRoot[1];
+        money(root);
+        TextField coins = find(root[0], TextField.class, 1);
+        assertEquals("100000", coins.state().text());
+        root[0].focus(coins);
+        coins.setText("2500000");
+        assertEquals(2_500_000L, store.get(COINS));
+        for (String no : List.of("", "-", "-5", "99999999999999999999", "5-5")) {
+            coins.setText(no);
+            assertEquals(2_500_000L, store.get(COINS), "typed " + no);
+        }
+        root[0].key(new KeyEvent(Key.A, Modifiers.CTRL));
+        "7k 0".codePoints().forEach(root[0]::typed);
+        assertEquals("70", coins.state().text(), "letters do not get in");
+        assertEquals(70L, store.get(COINS));
+    }
+
+    @Test
+    void aFractionIsSetWithTheKeysAndUndoneInOneStep() {
+        var root = new UiRoot[1];
+        SettingsPage page = money(root);
+        Slider share = find(root[0], Slider.class, 0);
+        root[0].focus(share);
+        root[0].key(key(Key.RIGHT));
+        root[0].key(key(Key.RIGHT));
+        assertEquals(0.54, store.get(SHARE), 1e-9, "a hundredth of the way each");
+        click(root[0], page.undoButton());
+        assertEquals(0.5, store.get(SHARE), 1e-9);
+        assertFalse(page.canUndo());
+    }
+
+    @Test
+    void leftGoesFromAnOptionToItsFeatureAndToItsArea() {
+        SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "");
+        UiRoot root = open(page, 480, 270);
+        root.focus(page.areaRow("garden"));
+        root.key(key(Key.RIGHT));
+        root.render(new RecordingPainter());
+        assertEquals("garden", page.area());
+        root.focus(page.featureRow("garden.pests"));
+        root.key(key(Key.RIGHT));
+        root.render(new RecordingPainter());
+        assertEquals("garden.pests", page.openFeature());
+        Component alert = control(page, "Alert");
+        root.focus(alert);
+        assertSame(alert, root.focused());
+        root.key(key(Key.LEFT));
+        root.render(new RecordingPainter());
+        assertNull(page.openFeature());
+        assertSame(page.featureRow("garden.pests"), root.focused().parent(), "on its switch");
+        root.key(key(Key.LEFT));
+        root.render(new RecordingPainter());
+        assertNull(page.area());
+        assertSame(page.areaRow("garden"), root.focused());
+        root.key(key(Key.LEFT));
+        assertNull(page.area(), "a closed area stays closed");
+    }
+
+    @Test
+    void theKeysOpenTheFineTuningAndLeaveIt() {
+        SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "");
+        UiRoot root = open(page, 480, 270);
+        page.openFeature("big.tuned");
+        root.render(new RecordingPainter());
+        int closed = page.list().count();
+        Component more = null;
+        for (int i = 0; i < closed; i++) if ("collapsed".equals(page.list().row(i).valueText()) && page.list().row(i).label().contains("ore")) more = page.list().row(i);
+        assertNotNull(more);
+        root.focus(more);
+        root.key(key(Key.ENTER));
+        root.render(new RecordingPainter());
+        assertTrue(page.showsMore());
+        assertTrue(page.list().count() > closed);
+        assertEquals("expanded", root.focused().valueText(), "the keyboard stays on the row");
+        root.key(key(Key.LEFT));
+        root.render(new RecordingPainter());
+        assertFalse(page.showsMore());
+        assertEquals("big.tuned", page.openFeature());
+        root.key(key(Key.LEFT));
+        root.render(new RecordingPainter());
+        assertNull(page.openFeature());
+        assertSame(page.featureRow("big.tuned"), root.focused().parent(), "on its switch");
+    }
+
+    @Test
+    void theCloseButtonWorksWithPointerAndKeys() {
+        SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "");
+        var closed = new AtomicInteger();
+        page.onClose(closed::incrementAndGet);
+        UiRoot root = open(page, 480, 270);
+        click(root, page.closeButton());
+        root.focus(page.closeButton());
+        root.key(key(Key.ENTER));
+        assertEquals(2, closed.get());
+        Component x = page.closeButton();
+        root.pointerDown(new PointerEvent(x.bounds().centerX(), x.bounds().centerY(), PointerEvent.RIGHT, 0));
+        assertEquals(2, closed.get(), "only the left button");
+    }
+
+    @Test
+    void openingAnAreaNearTheFootGlidesItUp() {
+        SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "");
+        UiRoot root = open(page, 480, 200);
+        root.render(new RecordingPainter());
+        clock.setReducedMotion(false);
+        page.toggleArea("mining");
+        float before = page.list().scroll();
+        for (int i = 0; i < 4; i++) {
+            clock.advanceMillis(16);
+            root.render(new RecordingPainter());
+        }
+        float between = page.list().scroll();
+        for (int i = 0; i < 60; i++) {
+            clock.advanceMillis(16);
+            root.render(new RecordingPainter());
+        }
+        assertFalse(page.animating());
+        float after = page.list().scroll();
+        assertTrue(after > before && between > before && between < after, before + ", " + between + ", " + after);
+        assertTrue(page.areaRow("mining").bounds().y() < page.list().bounds().y() + 40, "its name is at the top");
+        assertEquals(after, page.list().scroll(), "and in view already");
+    }
+
+    @Test
+    void anUnknownNameOpensNothing() {
+        SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "");
+        UiRoot root = open(page, 480, 270);
+        page.selectArea("kitchen");
+        page.openFeature("garden.sprinklers");
+        page.openFeature("garden.visitors"); // it has a switch and nothing else
+        root.render(new RecordingPainter());
+        assertNull(page.area());
+        assertNull(page.openFeature());
+        assertNull(page.areaRow("kitchen"));
+        page.selectArea("garden");
+        assertNull(page.featureRow("mining.f1"), "in another area");
+    }
 }

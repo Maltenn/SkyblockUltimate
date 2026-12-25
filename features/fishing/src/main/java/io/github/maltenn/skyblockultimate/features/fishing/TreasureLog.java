@@ -12,6 +12,8 @@ final class TreasureLog {
 
     interface Store {
         void add(String key, long amount);
+        /** Everything counted on this profile. */
+        long total(String key);
         String read(String key);
         void write(String key, String value);
     }
@@ -19,6 +21,22 @@ final class TreasureLog {
     enum Source { CHAT, ITEM }
     record Catch(TreasureGrade grade, long streak, long dryBefore) {}
     record Dye(long treasuresSince, long reelsSince) {}
+
+    /** Treasures of each grade since the last dye. */
+    record Grades(long good, long great, long outstanding) {
+        private static final double GOOD_ODDS = 1e-6, GREAT_ODDS = 1e-5, OUTSTANDING_ODDS = 1e-4;
+
+        long count() { return good + great + outstanding; }
+
+        private double expected() { return good * GOOD_ODDS + great * GREAT_ODDS + outstanding * OUTSTANDING_ODDS; }
+
+        /** How many players in a hundred would have a dye by now. Source of the odds: Feesh
+         * TreasureFishingTracker.kt; not checked against the game. */
+        double percent() { return -100 * Math.expm1(-expected()); }
+
+        /** One dye in this many treasures at this mix of grades, 0 without a treasure. */
+        long oneIn() { return count() == 0 ? 0 : Math.round(count() / expected()); }
+    }
 
     private final Store store;
     private Instant pending, lastTreasure, lastDye;
@@ -92,8 +110,37 @@ final class TreasureLog {
         if (run.streak > bestProfile()) write("best_streak", run.streak);
     }
 
+    private Grades totals() {
+        return new Grades(store.total("good"), store.total("great"), store.total("outstanding"));
+    }
+
+    /** Before this was kept by grade there was one number. Without a dye the totals are exact, after one
+     * the number is shared out by the profile's own mix. */
+    Grades sinceDye() {
+        if (read("dye_grades") > 0) return new Grades(read("since_good"), read("since_great"), read("since_outstanding"));
+        Grades all = totals();
+        if (store.total("dye") == 0 || all.count() == 0) return all;
+        double part = Math.min(1, (double) read("treasures_since_dye") / all.count());
+        return new Grades(Math.round(all.good() * part), Math.round(all.great() * part),
+                Math.round(all.outstanding() * part));
+    }
+
+    /** One dye in this many treasures, at the mix of everything this profile caught. */
+    long dyeOneIn() { return totals().oneIn(); }
+
+    private void sinceDye(Grades grades) {
+        write("since_good", grades.good());
+        write("since_great", grades.great());
+        write("since_outstanding", grades.outstanding());
+        write("dye_grades", 1);
+    }
+
     Catch treasure(TreasureGrade grade, long value, Instant now) {
         expire(now);
+        Grades since = sinceDye();
+        sinceDye(new Grades(since.good() + (grade == TreasureGrade.GOOD ? 1 : 0),
+                since.great() + (grade == TreasureGrade.GREAT ? 1 : 0),
+                since.outstanding() + (grade == TreasureGrade.OUTSTANDING ? 1 : 0)));
         long before = dryAny();
         if (pending != null && !now.isBefore(pending)) finish(grade);
         lastTreasure = now;
@@ -125,6 +172,7 @@ final class TreasureLog {
         store.add("dye", 1);
         write("dry_dye", 0);
         write("treasures_since_dye", 0);
+        sinceDye(new Grades(0, 0, 0));
         return Optional.of(result);
     }
 

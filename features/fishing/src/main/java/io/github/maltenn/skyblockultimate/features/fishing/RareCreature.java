@@ -6,7 +6,8 @@ import java.time.Instant;
 import java.util.Optional;
 import java.util.OptionalLong;
 
-/** Immutable view. Missing bodies stay on the timer but never leave a box behind. */
+/** Immutable view. Missing bodies stay on the timer but never leave a box behind.
+ * @param immune seconds until it takes damage, 0 when it does or when that is not known */
 record RareCreature(Species species, boolean own, Instant firstSeen, OptionalLong health,
-        long seconds, double distance, Optional<Box> box) {
+        long seconds, double distance, Optional<Box> box, long immune) {
 }

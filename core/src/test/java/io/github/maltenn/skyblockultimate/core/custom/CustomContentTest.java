@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.core.custom;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -277,5 +278,68 @@ class CustomContentTest {
         assertEquals(List.of("title 5"), shown);
         assertEquals(false, content.holds(rule, Map.of("n", 1L)));
         assertEquals(true, content.holds(rule, Map.of("n", 4L)));
+    }
+
+    private static CustomContent.CustomWidget widget(String id, String name) {
+        return new CustomContent.CustomWidget(id, List.of(Template.parse("x")), Optional.empty(), Optional.ofNullable(name));
+    }
+
+    @Test
+    void whatCannotWorkIsRefusedWithTheReason() {
+        for (String bad : List.of("trigger a.b do hide", "chat x do hide replace y", "chat x do title y cooldown 86401")) {
+            assertThrows(IllegalArgumentException.class, () -> RuleSpec.parse("r", bad), bad);
+        }
+        assertThrows(IllegalArgumentException.class, () -> RuleSpec.parse("n".repeat(65), "chat x do title y"));
+        assertThrows(IllegalArgumentException.class, () -> CustomContent.When.chatContains(" "));
+        assertThrows(IllegalArgumentException.class, () -> CustomContent.When.chatMatches("("));
+        assertThrows(IllegalArgumentException.class, () -> CustomContent.When.chatMatches("x".repeat(301)));
+        assertThrows(IllegalArgumentException.class, () -> widget("a", "n".repeat(33)));
+        assertThrows(IllegalArgumentException.class, () -> new CustomContent.CustomWidget("a",
+                java.util.Collections.nCopies(21, Template.parse("x")), Optional.empty()));
+    }
+
+    @Test
+    void theMostRulesAndWidgetsCanStillBeEdited() {
+        CustomContent content = content();
+        for (int i = 0; i < CustomContent.MAX_RULES; i++) content.putRule(RuleSpec.parse("r" + i, "chat x do title y"));
+        assertThrows(IllegalArgumentException.class, () -> content.putRule(RuleSpec.parse("more", "chat x do title y")));
+        content.putRule(RuleSpec.parse("r7", "chat x do title z"));
+        assertEquals(CustomContent.MAX_RULES, content.rules().size());
+        assertTrue(content.rules().get(7).describe().contains("title \"z\""));
+        for (int i = 1; i <= CustomContent.MAX_WIDGETS; i++) {
+            assertEquals("widget" + i, content.freeWidgetId());
+            content.putWidget(widget("widget" + i, null));
+        }
+        assertThrows(IllegalArgumentException.class, () -> content.putWidget(widget("more", null)));
+        assertTrue(content.removeWidget("widget3"));
+        assertFalse(content.removeWidget("widget3"));
+        assertEquals("widget3", content.freeWidgetId());
+    }
+
+    @Test
+    void aWidgetIsFoundByItsIdBeforeAnotherOnesName() {
+        CustomContent content = content();
+        content.putWidget(widget("a", "Purse"));
+        content.putWidget(widget("purse", "Bank"));
+        assertEquals("purse", content.widget("purse").orElseThrow().id());
+        assertEquals("a", content.widget(" PURSE ").orElseThrow().id());
+        assertEquals(Optional.empty(), content.widget("none"));
+    }
+
+    @Test
+    void theFirstRuleWhoseConditionHoldsChangesTheLine() {
+        CustomContent content = content();
+        values.publish(ValueKey.of("skyblock.purse", Long.class)).set(5L);
+        content.putRule(RuleSpec.parse("rich", "chat drop if skyblock.purse > 10 do hide"));
+        content.putRule(RuleSpec.parse("poor", "matches \"(?<what>\\w+) drop( .*)?\" do replace \"{what} {skyblock.purse}\""));
+        content.putRule(RuleSpec.parse("last", "chat drop do hide"));
+        assertEquals(Optional.of("rare 5"), content.decide("rare drop").replacement());
+        content.setRuleEnabled("poor", false);
+        assertTrue(content.decide("rare drop").hide());
+        assertTrue(content.decide("rare drop" + "x".repeat(CustomContent.MAX_CHAT_LINE)).keeps());
+        assertFalse(content.setRuleEnabled("none", true));
+        assertFalse(content.removeRule("none"));
+        assertTrue(content.removeRule("last"));
+        assertTrue(content.decide("rare drop").keeps());
     }
 }

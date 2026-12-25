@@ -8,10 +8,12 @@ import static io.github.maltenn.skyblockultimate.features.garden.ShopPatterns.*;
 final class ShopRead {
     private ShopRead() {}
 
-    enum Kind { ANITA, SKYMART, PESTHUNTER }
+    enum Kind { ANITA, SKYMART, PESTHUNTER, BAKERY }
     enum Unit {
         BRASS("Brass", Kind.SKYMART), GOLD("Gold", Kind.ANITA), SILVER("Silver", Kind.ANITA),
-        BRONZE("Bronze", Kind.ANITA), PESTS("Pests", Kind.PESTHUNTER);
+        BRONZE("Bronze", Kind.ANITA), PESTS("Pests", Kind.PESTHUNTER),
+        /** Only during a Grand Feast, so the other shops do not compare with it. */
+        KERNELS("Kernels", Kind.BAKERY);
 
         final String title;
         final Kind shop;
@@ -39,6 +41,26 @@ final class ShopRead {
         if (!SKY_MENU.test(title)) return Optional.empty();
         var sky = SKY.compiled().matcher(title);
         return sky.matches() ? Optional.of(new Page(Kind.SKYMART, sky.group("page"))) : Optional.empty();
+    }
+
+    /** No reference has the title of the Grand Bakery's shop. Its prices say what it is. */
+    static boolean bakery(MenuContents contents) {
+        return contents.items().stream().anyMatch(item -> item.lore().stream()
+                .anyMatch(line -> line.contains("Kernel") && KERNELS.compiled().matcher(line.strip()).matches()));
+    }
+
+    static OptionalLong ownKernels(List<String> lore) {
+        for (String line : lore) {
+            if (!line.contains("Kernel")) continue;
+            var match = OWN_KERNELS.compiled().matcher(line.strip());
+            if (!match.matches()) continue;
+            try {
+                return OptionalLong.of(number(match.group("amount")));
+            } catch (NumberFormatException overflow) {
+                return OptionalLong.empty();
+            }
+        }
+        return OptionalLong.empty();
     }
 
     static long number(String raw) {
@@ -80,13 +102,16 @@ final class ShopRead {
                 var brass = BRASS.compiled().matcher(line);
                 var pests = PESTS.compiled().matcher(line);
                 var medal = MEDAL.compiled().matcher(line);
-                var currency = brass.matches() ? brass : pests.matches() ? pests : medal.matches() ? medal : null;
+                var kernels = KERNELS.compiled().matcher(line);
+                var currency = brass.matches() ? brass : pests.matches() ? pests : medal.matches() ? medal
+                        : kernels.matches() ? kernels : null;
                 if (currency != null) {
                     if (unit != null) {
                         readable = false;
                         continue;
                     }
                     unit = currency == brass ? Unit.BRASS : currency == pests ? Unit.PESTS
+                            : currency == kernels ? Unit.KERNELS
                             : Unit.valueOf(medal.group("tier").toUpperCase(Locale.ROOT));
                     amount = number(currency.group("amount"));
                     if (amount == 0) readable = false;

@@ -1,0 +1,69 @@
+package io.github.maltenn.skyblockultimate.features.garden;
+
+import io.github.maltenn.skyblockultimate.api.feature.*;
+import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.price.*;
+import io.github.maltenn.skyblockultimate.api.ui.*;
+import io.github.maltenn.skyblockultimate.api.value.*;
+import java.util.*;
+
+/** What all the remaining tiers of Anita's Extra Farming Fortune take, on hovering it in her shop. */
+@RegisterFeature(id = "garden.anita_plan")
+public final class AnitaPlan implements Feature {
+    private static final String TICKET = "JACOBS_TICKET";
+    private static final ValueKey<Long> GOLD = ValueKey.of("garden.medals_gold", Long.class);
+
+    /** Gold medals and Jacob's Tickets per tier, from the wiki (docs/game/guides/jacobs-contests.md). */
+    private static final int[] MEDALS = {1, 1, 1, 2, 2, 3, 3, 4, 4, 5, 6, 7, 8, 9, 10};
+    private static final int[] TICKETS = {0, 50, 50, 100, 100, 150, 150, 200, 200, 250, 300, 350, 400, 450, 1000};
+
+    record Rest(int done, long fortune, long gold, long tickets) {}
+
+    @Override public void activate(FeatureContext ctx) {
+        var prices = ctx.service(Prices.class);
+        var values = ctx.service(Values.class);
+        // The menu keeps a hover card for a second, so nothing needs to be remembered here.
+        ctx.own(ctx.service(MenuPanels.class).addHover(ctx.featureId(), (menu, item, shift) ->
+                ShopRead.ANITA_MENU.test(menu.title().strip()) && FortuneRead.matches(FortunePatterns.EXTRA, item.name())
+                        ? rest(item.lore()).map(r -> card(r, prices, values)).orElse(Element.EMPTY) : Element.EMPTY));
+    }
+
+    /** Empty when the upgrade is finished, or when the shown price is not the one the table expects. */
+    static Optional<Rest> rest(List<String> lore) {
+        var offer = FortuneRead.anita(lore);
+        if (offer == null || offer.gain() <= 0) return Optional.empty();
+        double tiers = offer.current() / offer.gain();
+        int done = (int) Math.round(tiers);
+        if (done < 0 || done >= MEDALS.length || Math.abs(tiers - done) > 1e-6
+                || !offer.medals().equalsIgnoreCase(MEDALS[done] + " Gold")) return Optional.empty();
+        // A cheaper ticket price holds for every tier. The first tier has none to compare.
+        double factor = TICKETS[done] > 0 && offer.tickets() > 0 ? (double) offer.tickets() / TICKETS[done] : 1;
+        if (TICKETS[done] > 0 && offer.tickets() == 0) return Optional.empty();
+        long gold = 0;
+        double tickets = 0;
+        for (int i = done; i < MEDALS.length; i++) {
+            gold += MEDALS[i];
+            tickets += TICKETS[i] * factor;
+        }
+        return Optional.of(new Rest(done, Math.round((MEDALS.length - done) * offer.gain()), gold, Math.round(tickets)));
+    }
+
+    private static Element card(Rest rest, Prices prices, Values values) {
+        var rows = new ArrayList<Element>();
+        var have = values.get(GOLD);
+        rows.add(Ui.row("Gold medals", String.format(Locale.ROOT, "%,d", rest.gold)
+                + have.map(n -> String.format(Locale.ROOT, " · have %,d", n)).orElse(""),
+                have.orElse(0L) >= rest.gold ? Tone.SUCCESS : Tone.NEUTRAL));
+        rows.add(Ui.row("Jacob's Tickets", String.format(Locale.ROOT, "%,d", rest.tickets)));
+        if (prices.valuation() == Valuation.MARKET) {
+            var price = prices.worthOf(TICKET);
+            if (price.orElse(0) > 0) rows.add(Ui.row("Tickets cost", "~"
+                    + GardenHud.compact(Math.round(price.getAsDouble() * rest.tickets))));
+        }
+        long missing = rest.gold - have.orElse(0L);
+        if (missing > 0) values.get(ContestRewards.GOLD_RATE).ifPresent(rate -> rows.add(Ui.row("At your medals",
+                "~" + ContestCards.contests((long) Math.ceil(missing / rate)))));
+        return Ui.card(Ui.header("To the last tier, +" + rest.fortune, Ui.chip(rest.done + " / " + MEDALS.length,
+                Tone.ACCENT)), rows);
+    }
+}
