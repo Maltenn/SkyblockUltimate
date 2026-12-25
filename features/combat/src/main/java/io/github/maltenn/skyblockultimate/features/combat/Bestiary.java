@@ -82,6 +82,7 @@ public final class Bestiary implements Feature {
     private Runnable publish;
     private Subscription timer;
     private List<String> lastLines;
+    private boolean identified;
     private boolean widgetSeen;
     private Menu menu;
     private BestiaryPage page;
@@ -109,7 +110,17 @@ public final class Bestiary implements Feature {
         overlays = context.service(SlotOverlays.class);
         publish = publishers(context, values);
         resetSession();
-        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> reset()));
+        identified = values.get(SkyblockValues.PROFILE_ID).isPresent();
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            reset();
+            // Tab list and menu came before the id and do not repeat themselves.
+            if (id.isPresent() && !identified) {
+                var state = context.service(SkyblockState.class);
+                state.tabList().widget("Bestiary").ifPresent(w -> tab(w.lines()));
+                state.menu().ifPresent(this::menu);
+            }
+            identified = id.isPresent();
+        }));
         context.own(values.observe(Ghosts.IN_MIST, ignored -> publish.run()));
         for (var setting : List.of(HUD, PANEL, ROWS, SORT, HIDE_LOCKED, NEAR, TIER_LINE, GHOSTS)) {
             context.own(settings.onChange(setting, ignored -> refresh()));

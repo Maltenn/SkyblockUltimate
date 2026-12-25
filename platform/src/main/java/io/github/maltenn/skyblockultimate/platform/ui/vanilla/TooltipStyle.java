@@ -49,6 +49,8 @@ public final class TooltipStyle {
     private static final Id COST = Id.of("drawing.tooltip");
     /** Lines of our features carry this insertion, so the card can group them. */
     public static final String TRAY = "skyblockultimate:tray";
+    /** A name the player gave the item: it keeps the colours they chose. */
+    public static final String OWN_NAME = "skyblockultimate:own_name";
     /** The line that says the price in words: the card draws the {@link PriceCard} in its place. */
     public static final String PRICE = "skyblockultimate:price";
 

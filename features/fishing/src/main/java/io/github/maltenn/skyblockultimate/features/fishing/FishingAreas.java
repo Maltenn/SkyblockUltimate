@@ -81,6 +81,7 @@ public final class FishingAreas implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        FishingActivity.READING.join(context);
         values = context.service(Values.class);
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
@@ -88,7 +89,9 @@ public final class FishingAreas implements Feature {
         clock = context.service(InstantSource.class);
         var trackers = context.service(Trackers.class);
         for (Area a : AreaCatalog.ALL) {
-            books.put(a, new AreaBook(trackers.tracker(Id.of("fishing_area_" + a.key()))));
+            var tracker = trackers.tracker(Id.of("fishing_area_" + a.key()));
+            books.put(a, new AreaBook(tracker));
+            context.own(tracker.onReset(this::publish));
         }
         area = context.own(values.publish(AREA));
         name = context.own(values.publish(NAME));

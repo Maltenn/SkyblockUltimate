@@ -33,6 +33,7 @@ import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.client.renderer.item.MissingItemModel;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -67,6 +68,7 @@ import org.slf4j.LoggerFactory;
 public final class MinecraftPainter implements Painter {
     private static final int OUTLINE_COLOR = 0xFF000000;
     private static final int PLACEHOLDER = 0x80808080;
+    private static final Identifier STICK = Identifier.withDefaultNamespace("stick");
     private static final String PET = "PET:";
     private static final String FACE = "player:";
 
@@ -107,6 +109,7 @@ public final class MinecraftPainter implements Painter {
     private boolean lightBroken;
     private ItemCatalogService catalog;
     private int catalogRevision = -1;
+    private Object models;
     private SeenSkins skins = new SeenSkins();
     private int skinsRevision;
     private int sinkColor;
@@ -359,7 +362,21 @@ public final class MinecraftPainter implements Painter {
         items.clear();
     }
 
+    /**
+     * The game's model of a stick, another object after every resource reload: joining SkyBlock loads Hypixel's
+     * pack, whose item models {@link #build} may then use.
+     */
+    public static Object modelsLoaded() {
+        return Minecraft.getInstance().getModelManager().getItemModel(STICK);
+    }
+
     private void refreshCatalog() {
+        Object loaded = modelsLoaded();
+        if (loaded != models) {
+            models = loaded;
+            items.clear();
+            figure.clear();
+        }
         if (catalog != null && catalog.revision() != catalogRevision) {
             // A new item list arrived: stacks built from the old one (or placeholders) are stale.
             catalogRevision = catalog.revision();
@@ -495,7 +512,9 @@ public final class MinecraftPainter implements Painter {
                 return stack;
             }
         }
-        return vanilla(itemId);
+        ItemStack stack = vanilla(itemId);
+        return !stack.isEmpty() || catalog == null ? stack
+                : catalog.catalog().picture(itemId).map(MinecraftPainter::build).orElse(ItemStack.EMPTY);
     }
 
     private static ItemStack vanilla(String itemId) {
@@ -528,10 +547,17 @@ public final class MinecraftPainter implements Painter {
             if (appearance.glint()) {
                 stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
             }
+            appearance.model().map(Identifier::tryParse).filter(MinecraftPainter::loaded)
+                    .ifPresent(model -> stack.set(DataComponents.ITEM_MODEL, model));
         } catch (RuntimeException | LinkageError e) {
             // The plain item is still a fair icon if the game changed how components are made.
         }
         return stack;
+    }
+
+    /** Whether a loaded pack has that model; without Hypixel's pack its models would draw as missing. */
+    private static boolean loaded(Identifier model) {
+        return !(Minecraft.getInstance().getModelManager().getItemModel(model) instanceof MissingItemModel);
     }
 
     /**

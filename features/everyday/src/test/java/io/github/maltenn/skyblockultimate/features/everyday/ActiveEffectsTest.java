@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -286,6 +287,61 @@ class ActiveEffectsTest {
         assertTrue(values.get(ActiveEffects.NEXT_NAME).isEmpty());
         assertTrue(events.isEmpty());
         assertTrue(game.alerts().isEmpty());
+    }
+
+    private void footer(String text) {
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.of(text), List.of(GameText.of("Info"))));
+    }
+
+    /** The tab list and the menus can be read before the chat names the profile. */
+    @Test
+    void savedTimersSurviveATabReadBeforeTheProfileId() {
+        chat("God Potion grants you powers for 2d!");
+        chat("You drank an Agility Potion for 30m!");
+        advance(60);
+        game.services().flush();
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "hub", null));
+        footer("You have 1 non-god effect.");
+        advance(1);
+        chat("You drank a Dodge Potion for 10m!");
+        profile("Apple", 1);
+        advance(1);
+        assertEquals(2L, values.get(ActiveEffects.COUNT).orElseThrow());
+        assertEquals(172800L - 62, values.get(ActiveEffects.GOD_SECONDS).orElseThrow());
+        String saved = game.services().trackers().tracker(Id.of("everyday.effects")).label("timers").orElse("");
+        assertTrue(saved.contains("God Potion") && saved.contains("Agility") && saved.contains("Dodge"), saved);
+    }
+
+    @Test
+    void anEffectAnnouncedBeforeAWarpIsNotAnnouncedAgain() {
+        pests("50s");
+        advance(1);
+        assertEquals(List.of("effects.expiring"), events);
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "hub", null));
+        pests("40s");
+        advance(1);
+        profile("Apple", 1);
+        advance(1);
+        assertEquals(List.of("effects.expiring"), events);
+    }
+
+    private void pests(String left) {
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of(GameText.of("Info"),
+                GameText.of("Active Effects:"), GameText.of(" Pest Repellent " + left))));
+    }
+
+    @Test
+    void theOwnersRepellentIsNotYoursOnAVisit() {
+        island("garden");
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK GUEST"), List.of()));
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of(GameText.of("Info"),
+                GameText.of("Pests:"), GameText.of(" Alive: 2"), GameText.of(" Repellent: MAX (58m)"))));
+        advance(1);
+        assertTrue(values.get(ActiveEffects.NEXT_SECONDS).isEmpty());
     }
 
     @Test

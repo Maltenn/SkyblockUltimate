@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Election;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabList;
@@ -38,10 +39,10 @@ import java.util.OptionalDouble;
  * the tab list every half second. Alerts once when the run reaches S (270) and S+ (300). Its card is
  * the one dungeon card: the other dungeon features join it with what matters now ({@link DungeonCard}).
  *
- * <p>Publishes {@code dungeon.floor}, {@code dungeon.seconds}, {@code dungeon.score},
- * {@code dungeon.rank}, {@code dungeon.secrets_needed}, {@code dungeon.crypts},
+ * <p>Publishes {@code dungeon.score}, {@code dungeon.rank}, {@code dungeon.secrets_needed}, {@code dungeon.crypts},
  * {@code dungeon.deaths}, {@code dungeon.puzzles} (such as {@code 1/2}) and
  * {@code dungeon.full_speed_left}; fires {@code dungeon.score_reached} (field {@code score}).
+ * {@code dungeon.floor} and {@code dungeon.seconds} come from {@link DungeonClock}.
  */
 @RegisterFeature(id = "dungeons.score", islands = {"dungeon"})
 public final class DungeonRun implements Feature {
@@ -59,11 +60,12 @@ public final class DungeonRun implements Feature {
     }
 
     static final ValueKey<Losses> LOSSES = ValueKey.of("dungeon.score_losses", Losses.class);
-    /** Paul's perk, from the mayor panel (everyday). */
-    static final ValueKey<Boolean> EZPZ = ValueKey.of("mayor.perk.ezpz.active", Boolean.class);
 
     public static final Setting<Boolean> S_ALERT = Setting.toggle("dungeons.score.s_alert", true);
     public static final Setting<Boolean> S_PLUS_ALERT = Setting.toggle("dungeons.score.s_plus_alert", true);
+
+    /** Paul's perk, also when Jerry borrows it. The election is asked as well, as the mayor panel can be off. */
+    private static final ValueKey<Boolean> EZPZ = ValueKey.of("mayor.perk.ezpz.active", Boolean.class);
 
     private final RunClock clock = new RunClock();
     /** What was already said and seen this run. */
@@ -104,19 +106,20 @@ public final class DungeonRun implements Feature {
     private Progress progress = new Progress();
     private Values values;
     private InstantSource time;
+    private Election election;
     private Runnable showStage = () -> { };
 
     @Override
     public void activate(FeatureContext context) {
+        DungeonClock.READING.join(context);
         values = context.service(Values.class);
         time = context.service(InstantSource.class);
+        election = context.service(Election.class);
         RUN.open(context);
         Settings settings = context.service(Settings.class);
         Alerts alerts = context.service(Alerts.class);
         Triggers triggers = context.service(Triggers.class);
         SkyblockState state = context.service(SkyblockState.class);
-        ValuePublisher<String> floorValue = context.own(values.publish(FLOOR));
-        ValuePublisher<Long> seconds = context.own(values.publish(SECONDS));
         ValuePublisher<Long> score = context.own(values.publish(SCORE));
         ValuePublisher<Losses> losses = context.own(values.publish(LOSSES));
         ValuePublisher<String> rank = context.own(values.publish(RANK));
@@ -156,11 +159,9 @@ public final class DungeonRun implements Feature {
             }
             long now = clock.seconds();
             int specialBonus = values.get(DungeonSpecial.BONUS_POINTS).orElse(0L).intValue()
-                    + (values.get(EZPZ).orElse(false) ? DungeonScore.EZPZ : 0);
+                    + (ezpz() ? DungeonScore.EZPZ : 0);
             tabScore.read(state.tabList());
             var cleared = DungeonText.percent(side, DungeonText.CLEARED);
-            floorValue.set(floor);
-            seconds.set(now);
             if (now > 0) {
                 host.set(true);
             } else {
@@ -242,6 +243,12 @@ public final class DungeonRun implements Feature {
                 .preview(FULL_SPEED_LEFT, 528L)
                 .preview(DungeonStats.BEST, 401L)
                 .build()));
+    }
+
+    private boolean ezpz() {
+        return values.get(EZPZ).orElse(false) || election.snapshot().filter(term ->
+                term.perks().stream().anyMatch(perk -> perk.name().equals("EZPZ"))
+                        || term.minister().filter(m -> m.perk().name().equals("EZPZ")).isPresent()).isPresent();
     }
 
     private void updateClock(List<String> side) {

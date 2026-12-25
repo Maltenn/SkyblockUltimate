@@ -112,11 +112,13 @@ class DoorKeysTest {
         assertEquals(0xff5b8cff, assertInstanceOf(Shape.Outline.class, shapes().get(1)).argb());
         assertEquals("open_wither_door", values.get(KEY_STEP).orElseThrow());
         assertEquals(List.of(Map.of("door", "wither", "has_key", "false")), near);
+        assertTrue(values.get(LINE_SHOWN).orElseThrow(), "the way to a secret waits");
         game.accept(chat("[MVP+] Player2 opened a WITHER door!"));
         assertEquals(Map.of("door", "wither", "player", "Player2"), opened.getFirst());
         assertEquals(0L, values.get(WITHER_KEYS).orElseThrow());
         game.ticks(5);
         assertTrue(shapes().isEmpty());
+        assertTrue(values.get(LINE_SHOWN).isEmpty());
         scan(0, false, true);
         assertEquals(2, shapes().size());
         assertEquals("pick_up_key", values.get(KEY_STEP).orElseThrow());

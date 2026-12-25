@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.Party;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
@@ -98,7 +99,7 @@ public final class RareRewards implements Feature {
         context.own(chat.on(context.featureId(), RareRewardPatterns.OWN,
                 m -> reward(m.group("item"), "", window.tier(clock.millis()), true)));
         context.own(chat.on(context.featureId(), RareRewardPatterns.PARTY,
-                m -> reward(m.group("item"), m.group("player"), m.group("tier"), true)));
+                m -> announced(context, m.group("item"), m.group("player"), m.group("tier"))));
         context.own((Subscription) this::reset);
         var state = context.service(SkyblockState.class);
         context.on(MenuChanged.class, event -> menu(context, state));
@@ -152,6 +153,13 @@ public final class RareRewards implements Feature {
                 if (window.tier(clock.millis()).isEmpty()) stopListening();
             });
         }
+    }
+
+    /** The announcement names whoever opened the chest, which can be you. */
+    private void announced(FeatureContext context, String item, String player, String tier) {
+        boolean self = context.service(Party.class).localName().filter(player::equalsIgnoreCase).isPresent();
+        if (self && !book.accept(item, false, 0, clock.millis())) return;
+        reward(item, self ? "" : player, tier, true);
     }
 
     private void reward(String item, String player, String tier, boolean flagged) {

@@ -70,7 +70,7 @@ final class TermView {
         if (fresh) {
             clicks.clear();
             own = 0;
-        }
+        } else if (opened) clicks.reopened();
         clicks.server(menu);
         return fresh;
     }
@@ -99,7 +99,7 @@ final class TermView {
 
     private void tick() {
         boolean changed = clicks.expire(clock.millis());
-        if (clicks.settled()) {
+        if (clicks.idle()) {
             timer.close();
             timer = null;
         }
@@ -107,7 +107,12 @@ final class TermView {
     }
 
     /** Nothing of ours is in the board, so its progress is real. */
-    boolean settled() { return clicks.settled(); }
+    boolean settled() { return clicks.settled() && complete(); }
+
+    /** False while the items still arrive. */
+    boolean complete() {
+        return game.menu().filter(menu -> !TermClicks.whole(menu)).isEmpty();
+    }
 
     /** The open board of this kind as it will be once the server has the player's clicks. */
     Optional<Menu> menu() {

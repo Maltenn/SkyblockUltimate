@@ -61,6 +61,7 @@ public final class ContestMedals implements Feature {
     private ValuePublisher<ContestPaceCards.Plan> plan;
 
     @Override public void activate(FeatureContext context) {
+        GardenReadings.CONTEST.join(context);
         ctx = context;
         clock = ctx.service(InstantSource.class);
         values = ctx.service(Values.class);

@@ -141,6 +141,15 @@ public final class Segmented extends Component {
         return new Size(c.clampWidth(width), c.clampHeight(16));
     }
 
+    /** The narrowest strip that still shows every option's name; below it the names would run into each other. */
+    public float least(UiContext ctx) {
+        float sum = 0;
+        for (String option : options) {
+            sum += (float) Math.ceil(ctx.measurer().width(names.apply(option), TextStyle.MEDIUM) + 2 * PILL_INSET + 2);
+        }
+        return sum;
+    }
+
     private int indexAt(float x) {
         for (int i = 0; i < options.size() - 1; i++) {
             if (x < segment(i).right()) {

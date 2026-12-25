@@ -28,6 +28,7 @@ public final class RecipeStacks {
     private static final Map<String, ItemStack> CACHE = new HashMap<>();
     private static ItemCatalog catalog;
     private static int skins;
+    private static Object models;
 
     private RecipeStacks() {}
 
@@ -56,7 +57,9 @@ public final class RecipeStacks {
 
     public static ItemStack stack(RecipeStack part) {
         var seen = RecipeAccess.bridge().skins();
-        if (catalog != RecipeAccess.catalog() || skins != seen.revision()) {
+        Object loaded = MinecraftPainter.modelsLoaded();
+        if (catalog != RecipeAccess.catalog() || skins != seen.revision() || models != loaded) {
+            models = loaded;
             catalog = RecipeAccess.catalog();
             skins = seen.revision();
             CACHE.clear();
@@ -73,7 +76,7 @@ public final class RecipeStacks {
             var skin = RecipeAccess.bridge().skins().skin("PET:" + type);
             stack = MinecraftPainter.build(new ItemAppearance("minecraft:player_head", skin, OptionalInt.empty(), false));
         } else {
-            stack = catalog.appearance(key).map(MinecraftPainter::build).orElse(ItemStack.EMPTY);
+            stack = catalog.picture(key).map(MinecraftPainter::build).orElse(ItemStack.EMPTY);
             if (stack.isEmpty()) stack = new ItemStack(Items.PAPER);
         }
         stack.set(DataComponents.CUSTOM_NAME, Component.literal(RecipeBook.name(RecipeAccess.prices(), key)));

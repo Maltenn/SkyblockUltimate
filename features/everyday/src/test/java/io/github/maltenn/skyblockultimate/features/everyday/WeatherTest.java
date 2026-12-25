@@ -336,4 +336,19 @@ class WeatherTest {
         }
         assertEquals(1, events.stream().filter(e -> e.startsWith("weather.starting_soon blizzard")).count());
     }
+
+    @Test
+    void wholeMinutesInTheTabListWarnOnce() {
+        // The tab list drops the seconds: "in 2m" here stands for 2m 59s.
+        info(" Thunderstorm: in 9m \ue09a");
+        advance(1);
+        info(" Thunderstorm: in 2m \ue09a");
+        advance(60);
+        info(" Thunderstorm: in 1m \ue09a");
+        advance(60);
+        info(" Thunderstorm: in 59s \ue09a");
+        advance(1);
+        assertEquals(1, events.stream().filter(e -> e.startsWith("weather.starting_soon")).count(), events.toString());
+        assertEquals(List.of("Thunderstorm on Spider's Den in 2m 0s"), lines);
+    }
 }

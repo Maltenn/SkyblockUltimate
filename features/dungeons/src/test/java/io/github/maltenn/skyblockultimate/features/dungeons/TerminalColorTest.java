@@ -69,6 +69,21 @@ class TerminalColorTest extends ColorReplay {
     }
 
     @Test
+    void reopeningAfterEachClickIsOneVisit() {
+        open(TITLE);
+        contents(0);
+        for (int done : List.of(1, 0, 2)) {
+            now = now.plusSeconds(1);
+            close();
+            open(TITLE);
+            contents(done);
+        }
+        assertEquals(1, opened.size());
+        assertEquals(1, resets.size());
+        assertEquals(3.0, cleared.getFirst().get("seconds"));
+    }
+
+    @Test
     void floorGate() {
         open(TITLE);
         contents(0);

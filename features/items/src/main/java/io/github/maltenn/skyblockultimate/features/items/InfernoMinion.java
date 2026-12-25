@@ -87,6 +87,7 @@ public final class InfernoMinion implements Feature, ItemGuard.Guard {
         values = context.service(Values.class);
         settings = context.service(Settings.class);
         tracker = context.service(Trackers.class).tracker(Id.of("inferno_minion"));
+        context.own(tracker.onReset(this::refresh));
         triggers = context.service(Triggers.class);
         prices = context.service(Prices.class);
         costs = context.service(CraftCosts.class);
@@ -133,7 +134,7 @@ public final class InfernoMinion implements Feature, ItemGuard.Guard {
     }
 
     private boolean home() {
-        return values.get(SkyblockValues.ISLAND).map(Islands::id).filter("private_island"::equals).isPresent();
+        return Islands.own(values, "private_island");
     }
 
     private void changeProfile() {

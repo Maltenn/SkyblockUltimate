@@ -121,10 +121,10 @@ class WarpSuggestTest {
                             : List.of(GameText.of("/warp " + command), GameText.of("Click to warp!"))));
         game.accept(new Facts.MenuOpened(1, GameText.of("Fast Travel"), 54));
         game.accept(new Facts.MenuContents(1, items));
-        var book = LandingBook.decode(settings.get(WarpSuggest.LEARNED));
+        var locks = List.of(values.get(WarpSuggest.LOCKS).orElseThrow().text().split(";"));
         for (String id : List.of("golem", "moonglade", "torrhus", "lotus"))
-            assertEquals(LandingBook.Access.UNLOCKED, book.access(id), id);
-        assertEquals(LandingBook.Access.LOCKED, book.access("rift"));
+            assertTrue(locks.contains(id + " UNLOCKED"), locks + " " + id);
+        assertTrue(locks.contains("rift LOCKED"), locks.toString());
     }
 
     @Test
@@ -291,6 +291,36 @@ class WarpSuggestTest {
         type("/warp wizard");
         chat("This warp is not unlocked yet!");
         assertTrue(type("/warp").isPresent());
+    }
+
+    @Test
+    void whatIsLockedOnOneProfileIsNotLockedOnTheOther() {
+        String apple = "00000000-0000-0000-0000-000000000001", pear = "00000000-0000-0000-0000-000000000002";
+        game.warp("mini1A", "hub", "Apple", apple);
+        learnCastle();
+        menu("Fast Travel", "Click to warp!");
+        assertEquals(1L, values.get(WarpSuggest.KNOWN).orElseThrow());
+        // The second profile lacks the scroll.
+        game.warp("mini1A", "hub", "Pear", pear);
+        assertEquals(1L, values.get(WarpSuggest.KNOWN).orElseThrow());
+        menu("Fast Travel", "LOCKED");
+        assertEquals(0L, values.get(WarpSuggest.KNOWN).orElseThrow());
+        game.warp("mini1A", "hub", "Apple", apple);
+        assertEquals(1L, values.get(WarpSuggest.KNOWN).orElseThrow());
+        game.warp("mini1A", "hub", "Pear", pear);
+        assertEquals(0L, values.get(WarpSuggest.KNOWN).orElseThrow());
+    }
+
+    @Test
+    void aLockSavedByAnOlderVersionMovesToTheProfile() {
+        String apple = "00000000-0000-0000-0000-000000000001", pear = "00000000-0000-0000-0000-000000000002";
+        settings.set(WarpSuggest.LEARNED, "castle 10 70 -31 1;castle LOCKED;museum 1 70 1 1");
+        game.warp("mini1A", "hub", "Apple", apple);
+        assertEquals(1L, values.get(WarpSuggest.KNOWN).orElseThrow());
+        menu("Fast Travel", "LOCKED");
+        assertEquals("museum 1 70 1 1;castle 10 70 -31 1", settings.get(WarpSuggest.LEARNED));
+        game.warp("mini1A", "hub", "Pear", pear);
+        assertEquals(2L, values.get(WarpSuggest.KNOWN).orElseThrow());
     }
 
     @Test

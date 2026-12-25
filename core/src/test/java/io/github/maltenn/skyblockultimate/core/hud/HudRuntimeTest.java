@@ -828,6 +828,77 @@ class HudRuntimeTest {
         assertTrue(moving.onScreen(tracker.id()), "a real gain wakes it");
     }
 
+    /** Defaults hang on other cards, also on ones of an island the player is not on or that are switched off. */
+    @Test
+    void aCardUnderOneThatIsAwayStaysInItsColumn() {
+        Id top = Id.of("test.top");
+        Id gone = Id.of("test.gone");
+        Id under = Id.of("test.under");
+        hud.add(text(top, Placement.screen(Anchor.TOP_LEFT, 8, 8)).build());
+        var handle = hud.add(text(gone, Placement.below(top, 4)).build());
+        hud.add(text(under, Placement.below(gone, 4)).build());
+        frame(null);
+        io.github.maltenn.skyblockultimate.api.ui.Rect first = hud.drawnRects().get(top);
+        assertEquals(first.bottom() + 2 * 4 + first.height(), hud.drawnRects().get(under).y());
+        handle.close();
+        frame(null);
+        assertEquals(8, hud.drawnRects().get(under).x());
+        assertEquals(first.bottom() + 4, hud.drawnRects().get(under).y());
+        layout.put(null, gone, WidgetLayout.of(Placement.screen(Anchor.TOP_LEFT, 90, 40)));
+        frame(null);
+        assertEquals(90, hud.drawnRects().get(under).x(), "it hangs on where the player put that card");
+    }
+
+    @Test
+    void aCardUnderOneThatTakesTurnsHangsUnderTheSharedPlace() {
+        Id place = Id.of("test.run");
+        Id under = Id.of("test.under");
+        hud.add(text(place, Placement.screen(Anchor.TOP_LEFT, 8, 8)).build());
+        hud.add(text(Id.of("test.boss"), Placement.screen(Anchor.TOP_LEFT, 8, 8)).takesTurns("test.run", 9).build());
+        hud.add(text(under, Placement.below(Id.of("test.boss"), 4)).build());
+        frame(null);
+        assertEquals(8 + hud.drawnRects().get(under).height() + 4, hud.drawnRects().get(under).y());
+        assertEquals(8, hud.drawnRects().get(under).x());
+    }
+
+    private static HudWidget.Builder text(Id id, Placement at) {
+        return HudWidget.builder(id.value()).placement(at).show(io.github.maltenn.skyblockultimate.api.hud.Show.ALWAYS)
+                .content(v -> Element.text("Card"));
+    }
+
+    /** Shown or hidden is all the player chose: a later version may give the card another place. */
+    @Test
+    void aSwitchedCardFollowsItsDefaultPlace() {
+        Id id = Id.of("test.moved");
+        var old = hud.add(text(id, Placement.screen(Anchor.TOP_LEFT, 8, 8)).hiddenByDefault().build());
+        layout.put(null, id, hud.defaultLayout(id).withHidden(false));
+        frame(null);
+        assertEquals(8, hud.drawnRects().get(id).x());
+        old.close();
+        hud.add(text(id, Placement.screen(Anchor.TOP_LEFT, 90, 40)).hiddenByDefault().build());
+        frame(null);
+        assertEquals(90, hud.drawnRects().get(id).x());
+    }
+
+    /** With the first card of the right column away the next one keeps the column's margin. */
+    @Test
+    void aCardUnderAHiddenFirstOneKeepsTheRightMargin() {
+        Id top = Id.of("test.top");
+        Id under = Id.of("test.under");
+        hud.add(text(top, Placement.screen(Anchor.TOP_RIGHT, -8, 8)).build());
+        hud.add(text(under, Placement.below(top, 4)).build());
+        frame(null);
+        float edge = hud.drawnRects().get(top).right();
+        assertEquals(edge, hud.drawnRects().get(under).right());
+        layout.put(null, top, hud.defaultLayout(top).withHidden(true));
+        frame(null);
+        assertEquals(edge, hud.drawnRects().get(under).right());
+        // The same when the player placed the hidden one.
+        layout.put(null, top, WidgetLayout.of(Placement.screen(Anchor.TOP_RIGHT, -20, 30)).withHidden(true));
+        frame(null);
+        assertEquals(380, hud.drawnRects().get(under).right());
+    }
+
     private static HudWidget words(String id, String words) {
         return HudWidget.builder(id).name(words).placement(Placement.screen(Anchor.TOP_LEFT, 10, 10))
                 .content(v -> Element.text(words)).build();

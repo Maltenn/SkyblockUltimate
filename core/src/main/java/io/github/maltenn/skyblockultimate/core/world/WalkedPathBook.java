@@ -360,10 +360,12 @@ public final class WalkedPathBook implements WalkedPaths {
         attach();
         if (place.file != null) {
             Path backup = AtomicFiles.backupOf(place.file);
+            Path broken = AtomicFiles.brokenOf(place.file);
             saves.later(place.file, known.graph.encode());
             io.execute(() -> {
                 try {
                     Files.deleteIfExists(backup);
+                    Files.deleteIfExists(broken);
                 } catch (IOException e) {
                     problems.accept("Old walked paths could not be deleted: " + e);
                 }

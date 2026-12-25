@@ -64,7 +64,7 @@ import org.slf4j.LoggerFactory;
 public final class WelcomeScreen extends SheetScreen {
     private static final int LOOK_STEP = 0;
     /** The two buttons under the looks. */
-    private static final float CHOICES_H = 38;
+    private static final float CHOICES_H = 26;
     private static final float PANEL_PAD = 10;
     /** The room a look's scene needs under its name. */
     private static final float SCENE_W = 124;
@@ -384,11 +384,11 @@ public final class WelcomeScreen extends SheetScreen {
         int face = Colors.mix(theme.color(ThemeTokens.SURFACE_RAISED), theme.color(ThemeTokens.SURFACE_HOVER), feel.light());
         float top = Surfaces.control(out, theme, Surfaces.Kind.RAISED, r.x(), r.y(), r.width(), r.height(),
                 Surfaces.BUTTON_DEPTH, feel.offset(Surfaces.pixel(theme)), face);
-        float window = Math.min(84, r.width() * 0.36f);
-        Rect well = new Rect(r.x() + 5, top + 5, window, r.height() - 12);
+        float window = Math.round(Math.min(76, r.width() * 0.34f));
+        Rect well = new Rect(r.x() + 4, top + 3, window, r.height() - 8);
         out.fillRect(well.x(), well.y(), well.width(), well.height(), 0, theme.color(ThemeTokens.SURFACE_SUNKEN) | 0xFF000000);
         Surfaces.bevel(out, theme, well.x(), well.y(), well.width(), well.height(), true);
-        CardLook[] looks = {CardLook.BADGE, CardLook.RING, CardLook.TILES, CardLook.NUMBER, CardLook.LINE};
+        CardLook[] looks = {CardLook.BADGE, CardLook.RING, CardLook.LINE};
         boolean still = host.clock().reducedMotion();
         double turn = still ? 0 : host.clock().now() / FLIP_MS;
         int now = (int) (turn % looks.length);
@@ -402,9 +402,8 @@ public final class WelcomeScreen extends SheetScreen {
         }
         out.popClip();
         float tx = well.right() + 9;
-        out.text(CUSTOMIZE, tx, top + 7, TextStyle.CARD_TITLE, theme.color(ThemeTokens.TEXT), TextShadow.NONE);
-        out.text(mine ? "Change anything you like" : "Start from " + Looks.name(look), tx, top + 20,
-                TextStyle.CAPTION, theme.color(ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
+        out.text(CUSTOMIZE, tx, top + Math.round((r.height() - 10) / 2), TextStyle.MEDIUM, theme.color(ThemeTokens.TEXT),
+                TextShadow.NONE);
         if (arrow == null) {
             arrow = new Mover(host.clock(), 0);
         }
@@ -631,14 +630,14 @@ public final class WelcomeScreen extends SheetScreen {
         String under = progress(out, theme, x, r.y() + 25, w);
         String pointed = comparing ? "Before" : under;
         out.text(pointed == null ? name : pointed, x, r.y() + 8, TextStyle.TITLE,
-                theme.color(pointed == null ? ThemeTokens.TEXT : ThemeTokens.TEXT_MUTED), TextShadow.NONE);
+                theme.color(pointed == null ? ThemeTokens.ACCENT_TEXT : ThemeTokens.TEXT_MUTED), TextShadow.NONE);
         float turned = EASE.apply(progress(stepAt, Motion.PAGE_MS));
         Painter content = fade.wrap(out, turned);
         content.pushTransform(Motion.px((1 - turned) * 12 * direction, Surfaces.pixel(theme)), 0, 1);
         float foot = r.bottom() - PANEL_PAD - 20;
         Map<String, JsonElement> tried = Map.of();
         if (last) {
-            done(content, theme, x, r.y() + 40, w);
+            done(content, theme, x, r.y() + 40, w, foot - 4);
         } else {
             Rect controls = new Rect(x, r.y() + 36, w, foot - 22 - (r.y() + 36));
             // While the start is held up for comparison the controls keep showing the player's own.
@@ -699,7 +698,8 @@ public final class WelcomeScreen extends SheetScreen {
                 changed, this::reset);
     }
 
-    private void done(Painter out, Theme theme, float x, float y, float w) {
+    /** @param foot what is drawn here ends above this; a small window shows fewer of the commands */
+    private void done(Painter out, Theme theme, float x, float y, float w, float foot) {
         out.text("This is your SkyBlock now.", x, y, TextStyle.CAPTION, theme.color(ThemeTokens.TEXT_SECONDARY),
                 TextShadow.NONE);
         y += 18;
@@ -714,6 +714,9 @@ public final class WelcomeScreen extends SheetScreen {
         String[][] rows = {{"/sbu tour", "This setup again"}, {"/sbu hud", "Move and resize cards"},
                 {"/sbu settings", "Every option"}};
         for (String[] row : rows) {
+            if (y + 20 > foot) {
+                break;
+            }
             out.text(row[0], x, y, TextStyle.CHIP, theme.color(ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
             out.text(row[1], x, y + 11, TextStyle.CAPTION, theme.color(ThemeTokens.TEXT_MUTED), TextShadow.NONE);
             y += 27;

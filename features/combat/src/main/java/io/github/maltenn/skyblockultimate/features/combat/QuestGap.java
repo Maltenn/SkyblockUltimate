@@ -22,7 +22,8 @@ final class QuestGap {
     boolean open() { return end != null; }
 
     void sidebar(String progress, Instant now) {
-        if (!progress.isBlank() && !SlayerTracker.fighting(progress)) started(now);
+        // "Boss slain!" stays until the reward is claimed. Only counted progress is a new quest.
+        if (SlayerTracker.SLAYER_PROGRESS.compiled().matcher(progress).matches()) started(now);
     }
 
     Optional<End> due(Instant now, long delay) {

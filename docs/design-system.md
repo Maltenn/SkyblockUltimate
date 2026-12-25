@@ -546,7 +546,9 @@ built: [ui-toolkit.md](ui-toolkit.md#settings-screen)):
 
 - **Sheet:** 448 × 238 centred at 480 × 270 (544 × 276 from 640 gp wide), the full
   `Surfaces.sheet` treatment, over the blurred world with the two drifting aurora glows in the
-  margin. No title bar, header or footer: the close cross at the top right is the only chrome.
+  margin. No title bar, header or footer: beside the search the bar holds `Tour`, `Widgets & rules`,
+  `Keys`, `Sounds` and the close cross, the same in every area and search. Only a window too small for
+  all of them shows each where it belongs.
 - **Three levels in one list (round 7, Marc: "a list of all the titles of the things you can edit
   and then expands into what those things are and then those can expand into even more detail"):**
   no sidebar. The search field and the close cross sit in a raised bar along the top; under it the
@@ -555,9 +557,13 @@ built: [ui-toolkit.md](ui-toolkit.md#settings-screen)):
   (level 2: name, one-line description under it in `text_muted`, the switch on the right). A click
   on a feature row opens **its settings** under it (level 3), indented, with a 1 gp accent guide
   line down the left of each open level. An area of one feature opens it at once. Search lists the
-  matches under a `Results` label, grouped by area name.
+  matches under a `Results` label (no count), grouped by area name; nothing found is only
+  `No matches` with `Clear`.
 - **Same in every look (round 8):** Overhaul, Lite and Classic share one layout, blocky in all
   three. Level 3 rows read like level 2 ones: name, one line under it, the control at the right.
+  A description without room for one line takes two and its row grows by 9 gp; the control and the
+  chevron stand in the middle of the row. A choice whose names would run into each other in the room
+  beside its label is a dropdown instead of a strip.
 - **Motion:** rows unroll with the list spring (`duration_expand`), the chevron turns, and the list
   scrolls the opened heading to the top when its block would not fit. Reduced motion opens at once.
 - **Keyboard:** Up and Down move through rows, Right or Enter opens, Left closes (from a setting,
@@ -569,6 +575,21 @@ built: [ui-toolkit.md](ui-toolkit.md#settings-screen)):
   runs to the sheet's foot, and the quiet `Undo` sits in the top bar after the first change.
 - **Preview:** from 640 gp wide, a 150 gp window through the sheet with the open feature's HUD card
   at its real size. No card, no window (the rows keep the width).
+
+### Every sheet of ours
+
+- **One way out:** `CloseButton`, a 20 × 20 drawn cross at the top right, and Esc does the same. No
+  Done and no Back. Steps are the exception: the tour (and the styles opened from it) has Back at the
+  bottom left and its one primary button at the bottom right. The HUD editor keeps Done.
+- **One backdrop:** `Backdrop` draws the game's blur, `scrim` over it (`scrim_opaque` at blur 0) and the
+  grain; the aurora is for the settings only. The looks, the styles and the HUD editor show the HUD
+  they change, so they keep the light `editor_scrim` without blur.
+- **One title:** `TextStyle.TITLE` in `accent_text`, top left.
+- **One search field:** `TextField.searchGlass()` with "Search" and the `/` hint, 20 gp tall.
+- **Tabs:** names without boxes; the open one in `text` over a 2 gp line in the signature gradient as
+  wide as its name.
+- **A chosen option** is lit (`surface_selected`, `text`); the accent fill is for ON and for the one
+  primary button, 20 gp tall, at most 26.
 
 ## Game menus (title, pause, options)
 

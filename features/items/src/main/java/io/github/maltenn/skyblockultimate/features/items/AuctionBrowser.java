@@ -299,14 +299,15 @@ public final class AuctionBrowser implements Feature {
             var entry = rated.entry();
             var item = entry.listing().item();
             long delta = rated.verdict().percent();
-            String text = Format.coins(rated.price()) + " · " + (delta > 0 ? "+" : delta < 0 ? "−" : "") + Math.abs(delta) + "%";
-            if (rated.verdict().uncertain()) text += "?";
-            if (entry.end() != Long.MAX_VALUE) text += " · " + remaining(entry.end() - now);
-            if (entry.page() != state.page()) text += " · p" + entry.page();
-            rows.add(Ui.itemRow(item.iconId(), item.name(), text));
+            // Two lines: beside a menu there is no room for a name and four numbers in one.
+            rows.add(Ui.itemRow(item.iconId(), item.name(), Format.coins(rated.price())));
+            var where = new ArrayList<String>();
+            if (entry.end() != Long.MAX_VALUE) where.add(remaining(entry.end() - now));
+            if (entry.page() != state.page()) where.add("p" + entry.page());
+            rows.add(Ui.row(String.join(" · ", where), (delta > 0 ? "+" : delta < 0 ? "−" : "") + Math.abs(delta) + "%"
+                    + (rated.verdict().uncertain() ? "?" : "")));
         }
-        rows.add(Ui.hint("Seen " + memory.pages() + (memory.pages() == 1 ? " page" : " pages")
-                + " · " + total + (total == 1 ? " listing" : " listings")));
+        rows.add(Ui.hint(total + " seen · " + memory.pages() + (memory.pages() == 1 ? " page" : " pages")));
         if (hidden > 0) rows.add(Ui.hint(hidden + " dimmed"));
         return Ui.card(Ui.header(null, "Browser", Ui.chip(state.page() + "/" + state.pages(), Tone.INFO)), rows);
     }

@@ -29,7 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-@RegisterFeature(id = "garden.farm_start", islands = {"garden"})
+@RegisterFeature(id = "garden.farm_start", islands = {"garden"}, ownOnly = true)
 public final class FarmStart implements Feature {
     private static final String PREFIX = "garden.farm_start.";
     public static final Setting<String> SHOW = Setting.choice(PREFIX + "show", "both", "both", "start", "last_stop");

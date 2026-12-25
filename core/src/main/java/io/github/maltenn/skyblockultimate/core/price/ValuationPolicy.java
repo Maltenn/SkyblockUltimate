@@ -2,6 +2,8 @@ package io.github.maltenn.skyblockultimate.core.price;
 
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.util.Locale;
 import java.util.Optional;
 
@@ -15,6 +17,14 @@ public final class ValuationPolicy {
 
     public Valuation current() {
         return current;
+    }
+
+    /** As the sidebar says now. On a visit it says nothing about the player's own profile. */
+    public Optional<String> update(String choice, Values values) {
+        var guest = values.get(SkyblockValues.GUEST);
+        return update(choice, values.get(SkyblockValues.PROFILE_ID),
+                guest.orElse(false) ? Optional.empty() : values.get(SkyblockValues.PROFILE_MODE),
+                guest.isPresent() && !guest.get());
     }
 
     /** Returns the reason for an effective change, if any. */

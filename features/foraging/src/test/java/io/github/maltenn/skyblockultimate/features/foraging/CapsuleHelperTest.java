@@ -352,4 +352,14 @@ class CapsuleHelperTest {
         chat(THROW_LINE);
         assertTrue(marks().isEmpty());
     }
+
+    @Test
+    void oneCapsuleIsNotCapsules() {
+        inventory(4);
+        chat(THROW_LINE);
+        inventory(1);
+        chat(CATCH);
+        advance(6000);
+        assertEquals("1 Critter Capsule left", values.get(Id.of("sbu.alert.line")).orElseThrow());
+    }
 }

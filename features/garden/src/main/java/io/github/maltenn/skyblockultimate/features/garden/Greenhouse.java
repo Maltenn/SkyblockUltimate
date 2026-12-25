@@ -140,6 +140,8 @@ public final class Greenhouse implements Feature {
     }
 
     private void diagnose(Menu menu) {
+        // Another player's crops are not the ones to wait for.
+        if (values.get(SkyblockValues.GUEST).orElse(false)) return;
         if (menu.items().isEmpty() || !GreenhouseRead.isDiagnostics(menu)) return;
         var read = GreenhouseRead.read(menu);
         var state = read.status().map(s -> s.toLowerCase(Locale.ROOT).replace(' ', '_'));

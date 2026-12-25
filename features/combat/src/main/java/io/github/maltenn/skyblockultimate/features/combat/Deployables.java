@@ -587,14 +587,12 @@ public final class Deployables implements Feature {
     }
 
     private void schedule(String reason) {
-        if (settings.get(REMIND)) {
-            pending.putIfAbsent(reason, clock.instant().plusSeconds(settings.get(REMIND_DELAY_SECONDS)));
-        }
+        pending.putIfAbsent(reason, clock.instant().plusSeconds(settings.get(REMIND_DELAY_SECONDS)));
     }
 
     private void remind(String reason, Map<String, Instance> winners, Instant now) {
         var previous = reminded.get(reason);
-        if (!settings.get(REMIND) || previous != null && now.isBefore(previous.plusSeconds(60))) {
+        if (previous != null && now.isBefore(previous.plusSeconds(60))) {
             return;
         }
         // Only one line per reason. Prefer the most recently placed missing category.
@@ -604,7 +602,7 @@ public final class Deployables implements Feature {
                 .ifPresent(category -> tracker.label(category).ifPresent(label -> {
                     reminded.put(reason, now);
                     triggers.fire(Id.of("deployable.missing"), Map.of("category", category, "reason", reason));
-                    alerts.line("Place your " + label, 4);
+                    if (settings.get(REMIND)) alerts.line("Place your " + label, 4);
                 }));
     }
 

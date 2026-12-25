@@ -12,6 +12,21 @@ final class RecipeBookModel implements ClientMenus.Model {
     private static final Setting<Boolean> BUY_LIST = Setting.toggle("items.shopping_list.enabled", true);
     private static final int PAGE = 45;
     private static final int MARK = 0xFF5AA9FF;
+    /** The game's own mob a SkyBlock mob looks like, by a word of its name; the first that fits. */
+    private static final String[][] MOBS = {
+        {"cave_spider", "cave spider"}, {"spider", "spider", "tarantula", "arachne", "brood", "broodfather"},
+        {"wither_skeleton", "wither skeleton", "wither miner"}, {"zombified_piglin", "zombie pigman", "pigman"},
+        {"magma_cube", "magma cube"}, {"iron_golem", "golem", "automaton", "construct"}, {"snow_golem", "snowman"},
+        {"wolf", "wolf", "sven", "hound"}, {"skeleton", "skeleton", "skeletor"},
+        {"zombie", "zombie", "revenant", "ghoul", "crypt", "undead"},
+        {"enderman", "enderman", "zealot", "voidgloom", "voidling"}, {"endermite", "endermite"},
+        {"ender_dragon", "dragon"}, {"blaze", "blaze", "inferno"}, {"ghast", "ghast"}, {"slime", "slime", "sludge"},
+        {"witch", "witch"}, {"bat", "bat"}, {"creeper", "creeper"}, {"silverfish", "silverfish", "worm", "scatha"},
+        {"elder_guardian", "elder guardian"}, {"guardian", "guardian"}, {"squid", "squid"}, {"cow", "cow", "bull", "minotaur"},
+        {"pig", "pig"}, {"sheep", "sheep"}, {"chicken", "chicken", "harpy"}, {"rabbit", "rabbit"}, {"frog", "frog"},
+        {"ocelot", "lynx", "siamese"}, {"villager", "jerry"}, {"phantom", "phantom"}, {"parched", "parched"},
+        {"bee", "bee"}, {"horse", "horse"}, {"polar_bear", "bear"}, {"wither", "wither", "necron"},
+    };
     private final RecipeBookSearch index;
     private final RecipeBookDetails details;
     private final Settings settings;
@@ -158,7 +173,7 @@ final class RecipeBookModel implements ClientMenus.Model {
                 }
                 int count = index.rows(key, request.uses(), request.kind()).size();
                 int from = request.uses() || request.kind() != null ? 0 : index.sources.count(key);
-                var lore = new ArrayList<>(List.of(key));
+                var lore = new ArrayList<String>();
                 if (count > 0 && !request.drops()) lore.add(count + (count == 1 ? " recipe" : " recipes"));
                 if (from > 0) lore.add(from + (from == 1 ? " source" : " sources"));
                 item(i - start, key, 1, lore, () -> go(key, request));
@@ -266,7 +281,13 @@ final class RecipeBookModel implements ClientMenus.Model {
     }
 
     private static String icon(ItemSources.Mob mob) {
-        return "minecraft:" + (mob.fished() ? "fishing_rod" : "iron_sword");
+        String name = " " + mob.name().toLowerCase(Locale.ROOT).replace("'s", "") + " ";
+        for (String[] rule : MOBS) {
+            for (int i = 1; i < rule.length; i++) {
+                if (name.contains(" " + rule[i] + " ")) return "minecraft:" + rule[0] + "_spawn_egg";
+            }
+        }
+        return "minecraft:" + (mob.fished() ? "fishing_rod" : mob.place().equals("The End") ? "enderman_spawn_egg" : "iron_sword");
     }
 
     private void mob(int slot, String key, List<String> first) {
@@ -340,8 +361,8 @@ final class RecipeBookModel implements ClientMenus.Model {
         String key = stack.key();
         boolean recipes = !index.rows(key, false, null).isEmpty();
         var action = link ? openable(key) : null;
-        item(slot, key, stack.count(), action == null ? List.of(key)
-                : List.of(key, recipes ? "View recipes" : "View sources"), action);
+        item(slot, key, stack.count(), action == null ? List.of()
+                : List.of(recipes ? "View recipes" : "View sources"), action);
     }
 
     private void item(int slot, String key, long count, List<String> lore, Runnable action) {

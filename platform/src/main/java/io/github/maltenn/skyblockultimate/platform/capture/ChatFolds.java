@@ -47,13 +47,8 @@ final class ChatFolds implements ChatFilter.FoldSink {
         }
         if (!(Minecraft.getInstance().gui.hud.getChat() instanceof ChatStyle.View view)) return false;
         var history = view.sbu$messages();
-        int size = preceding.size();
-        if (history.size() < size) return false;
-        for (int i = 0; i < size; i++) {
-            var row = history.get(i);
-            if (row.content() != recent[i] || row.signature() != null
-                    || !GameTexts.plain(row.content()).equals(preceding.get(size - 1 - i))) return false;
-        }
+        int size = rows(history, recent, preceding);
+        if (size == 0) return false;
         var original = history.getFirst();
         var compact = summary(original.content(), clickable, label);
         if (compact == null) return false;
@@ -71,6 +66,19 @@ final class ChatFolds implements ChatFilter.FoldSink {
         }
         hidden = true;
         return true;
+    }
+
+    /** How many of the newest rows are the preceding lines, or 0. A filter may have hidden the blank ones among them. */
+    static int rows(List<GuiMessage> history, Component[] recent, List<String> preceding) {
+        int used = 0;
+        for (int i = 0; i < preceding.size(); i++) {
+            String line = preceding.get(preceding.size() - 1 - i);
+            var row = used < history.size() ? history.get(used) : null;
+            if (row != null && row.content() == recent[i] && row.signature() == null
+                    && GameTexts.plain(row.content()).equals(line)) used++;
+            else if (!line.isBlank()) return 0;
+        }
+        return used;
     }
 
     /** Require one inherited event across the entire link, even when split into coloured runs. */

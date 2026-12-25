@@ -68,6 +68,10 @@ public final class PlacementResolver {
         Placement at = off && CardFlow.stacked(p) && p.target() instanceof Placement.Target.Widget
                 ? p.withOffset(p.offsetX(), 0) : p;
         Rect rect = place(at, size, target);
+        if (!off && p.target() instanceof Placement.Target.Widget(Id above) && out.containsKey(above)
+                && CardFlow.hangsAtRight(p, above, placements, hidden::contains, target, screen)) {
+            rect = rect.withPosition(target.x() - rect.width(), rect.y());
+        }
         out.put(id, rect);
         return rect;
     }

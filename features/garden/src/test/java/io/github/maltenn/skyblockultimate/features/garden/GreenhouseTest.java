@@ -241,4 +241,12 @@ class GreenhouseTest {
         advance(6020 + 7200);
         assertTrue(plain(GardenHud.content(values)).contains("Greenhouse Ready"));
     }
+
+    @Test
+    void anotherPlayersCropDiagnosticsStartNoTimer() {
+        var readings = listen("stage_read");
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK GUEST"), List.of()));
+        open();
+        assertEquals(List.of(), readings);
+    }
 }

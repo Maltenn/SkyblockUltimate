@@ -35,10 +35,13 @@ final class CalcFormat {
 
     static Hint sign(double value, String mode, boolean abbreviated) {
         if (value < 0 || value > 999_999_999_999_999L) return warning("out of range");
+        // 4.35 * 100 is 434.99999999999994 in binary: a whole number that close is what was meant.
+        double near = Math.rint(value);
+        double exact = Math.abs(value - near) <= Math.min(1e-6, 4 * Math.ulp(value)) ? near : value;
         long whole = switch (mode) {
-            case "up" -> (long) Math.ceil(value);
-            case "nearest" -> Math.round(value);
-            default -> (long) Math.floor(value);
+            case "up" -> (long) Math.ceil(exact);
+            case "nearest" -> Math.round(exact);
+            default -> (long) Math.floor(exact);
         };
         return success(value, Long.toString(whole), abbreviated);
     }

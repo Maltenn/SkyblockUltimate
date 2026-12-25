@@ -149,7 +149,8 @@ public final class NotePage extends Component {
         out.text("Note", sheet.x() + PAD, sheet.y() + PAD, TextStyle.TITLE, theme.color(ThemeTokens.ACCENT_TEXT),
                 TextShadow.NONE);
         String hint = "Enter saves  ·  Esc cancels";
-        out.text(hint, sheet.right() - PAD - ctx.measurer().width(hint, TextStyle.CAPTION), sheet.y() + PAD + 3,
+        out.text(hint, sheet.right() - PAD - ctx.measurer().width(hint, TextStyle.CAPTION), 
+                sheet.y() + PAD + ctx.measurer().baseline(TextStyle.TITLE) - ctx.measurer().baseline(TextStyle.CAPTION),
                 TextStyle.CAPTION, theme.color(ThemeTokens.TEXT_MUTED), TextShadow.NONE);
         children.forEach(child -> child.paint(out, ctx));
         out.popTransform();
@@ -158,7 +159,7 @@ public final class NotePage extends Component {
 
     /** One thing the note may be about: click to pick it, click again to drop it. */
     static final class Chip extends Component {
-        private static final int MAX_LABEL = 34;
+        private static final int MAX_LABEL = 60;
         private final NoteDraft.Topic topic;
         private final String shown;
         /** Gives the keyboard back to the text after a pick with the mouse. */
@@ -236,8 +237,13 @@ public final class NotePage extends Component {
             if (focusVisible()) {
                 out.fillRect(b.x() + 2, b.bottom() - 2, b.width() - 4, 1, 0, theme.color(ThemeTokens.TEXT));
             }
-            float textW = ctx.measurer().width(shown, TextStyle.CAPTION);
-            out.text(shown, b.x() + (b.width() - textW) / 2, b.y() + 4, TextStyle.CAPTION,
+            String text = shown;
+            for (int end = shown.length() - 1; end > 0
+                    && ctx.measurer().width(text, TextStyle.CAPTION) > b.width() - 6; end--) {
+                text = shown.substring(0, end).stripTrailing() + "…";
+            }
+            float textW = ctx.measurer().width(text, TextStyle.CAPTION);
+            out.text(text, b.x() + (b.width() - textW) / 2, b.y() + 4, TextStyle.CAPTION,
                     theme.color(on ? ThemeTokens.TEXT_ON_ACCENT : isHovered() ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
         }
     }
