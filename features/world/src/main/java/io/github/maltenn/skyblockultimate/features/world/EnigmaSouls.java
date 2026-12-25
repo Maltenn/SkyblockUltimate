@@ -470,8 +470,7 @@ public final class EnigmaSouls implements Feature {
 
     private Waypoint waypoint(Soul soul, int argb) {
         var p = soul.pos().orElseThrow();
-        String needs = book.done(soul) ? null : needs(soul);
-        return new Waypoint(soul.label() + (needs == null ? "" : " · needs " + needs), p.x(), p.y(), p.z(), argb);
+        return new Waypoint(soul.label(), p.x(), p.y(), p.z(), argb);
     }
 
     private void draw(Map<Soul, Waypoint> shown, boolean guides) {
@@ -487,7 +486,9 @@ public final class EnigmaSouls implements Feature {
             looks.add(new Shape.Outline(Box.block(w.x(), w.y(), w.z()), w.argb(), false, guides || book.done(soul)));
             if (guides && !book.done(soul)) {
                 if (settings.get(BEAM) && next.filter(soul::equals).isPresent()) looks.add(new Shape.Beam(w.center(), w.argb()));
-                looks.add(new Shape.Label(w.center().add(0, 1.5, 0), w.name() + doubt(soul), w.argb(), true, true));
+                // A waypoint's own name has no room for it.
+                String needs = needs(soul);
+                looks.add(new Shape.Label(w.center().add(0, 1.5, 0), w.name() + (needs == null ? "" : " · needs " + needs) + doubt(soul), w.argb(), true, true));
             }
         });
         if (!drawn.equals(looks)) {

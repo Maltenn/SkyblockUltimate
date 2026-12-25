@@ -92,6 +92,7 @@ class CrimsonQuestsTest {
             @Override public boolean available() { return true; }
             @Override public Optional<io.github.maltenn.skyblockultimate.api.world.Vec3> feet() { return Optional.of(feet[0]); }
         });
+        game.warp("mini1A", "crimson_isle", "Apple", "00000000-0000-0000-0000-000000000001");
         String row = "Pomtair · Enchanted Bone Meal";
         tab("Barbarian", "1,200", FIVE);
         tab("Barbarian", "1,250", FIVE);
