@@ -2485,6 +2485,33 @@
           "optional": true
         },
         {
+          "id": "kat_upgrade",
+          "title": "Kat and pet items",
+          "where": "Hub, Kat in Pet Care at 10 72 -53",
+          "todo": [
+            "Open Your Skills once, then /pets",
+            "Hold Shift over a pet Kat can upgrade",
+            "Hover a level 100 pet with a growth boost or Exp Share",
+            "Start /sbu record, carry two such pets to Kat, open her menu",
+            "Put one in, read her price, take it back",
+            "If a pet finishes there: answer her call, pick it up"
+          ],
+          "judge": [
+            "Coins, items and time match what Kat asks",
+            "Level after the upgrade is right, if you go through with it",
+            "The list beside Kat has the pets you carry",
+            "Her call shows one small line, Kat is done",
+            "Useless items have a note, and a ! on the pet you have out",
+            "Note anything Kat takes that the tooltip leaves out"
+          ],
+          "enable": [
+            "items.kat_upgrade",
+            "items.pet_item_fit",
+            "items.exp_share"
+          ],
+          "optional": true
+        },
+        {
           "id": "fann",
           "title": "Fann pet training",
           "where": "Hub, Fann at 9 73 -63",

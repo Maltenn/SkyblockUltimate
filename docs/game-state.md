@@ -555,6 +555,11 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.slayer` | verified | testkit recordings/live · `Slayer` |
 | `menu.quiver` | observed | SkyHanni QuiverApi.kt · `Quiver`, `(1/2) Quiver`, `Quiver (2/2)` |
 | `menu.exp_sharing` | observed | SkyHanni PetStorageExpShare.kt · `Exp Sharing` → `exp_sharing` |
+| `menu.pet_sitter` | observed | Feesh GuiUtils.kt (title contains it) · Kat's menu, `Pet Sitter` → `pet_sitter` |
+| `chat.items.kat_done`, `chat.items.kat_collected` | observed | Feesh InventoryItemPickupPublisher.kt · `[NPC] Kat: ✆ Hi! I've finished training your Guardian!`, `[NPC] Kat: I was able to upgrade your pet Guardian to LEGENDARY.` |
+| `item.pet.kat` | verified | testkit recordings/live · `Can be upgraded at Kat in The Hub!` |
+| `menu.pet.favorite` | verified | testkit recordings/live · `⭐ [Lvl 100] Mooshroom Cow` |
+| `item.pet.growth_item` | observed | testkit recordings/live and Feesh FishingProfitDrops.kt · `Rare Combat Growth Boost`; the urns and all-skill boosts have no reference |
 | `menu.exp_share.empty`, `.perk` | observed | SkyHanni PetStorageExpShare.kt and MayorData.kt · No pet in slot, Sharing is Caring |
 | `menu.exp_share.pet`, `.skill`, `.held`, `.item`, `.equipped`, `.bonus` | observed | Marc’s Pets recordings · level, skill, skin, mount and held item |
 | `menu.exp_share.auto`, `.only`, `.isle`, `.button`, `.gain`, `.deployed` | observed | Marc’s Pets recordings · Kuudra and Exp Sharing button |

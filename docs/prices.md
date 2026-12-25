@@ -1177,6 +1177,62 @@ items and skins (George warns about extras), Kat costs and mid-level purchases n
 per-level prices. Picks lives in the menu without a chat command. No changes to
 `items.pet_xp`, `items.george`, `everyday.pet` or `items.value`.
 
+## Pet upgrades at Kat (`items.kat_upgrade`)
+
+Hold **Shift** on a pet that Kat can raise, in any menu or your inventory. Every line it can have (a pet shows the ones that apply):
+
+```
+Kat: Legendary for 498.5k coins · 7d
++ 64 Enchanted Raw Fish · 12 in sacks
+Needs Taming 20
+Level 100 becomes 96
+Upgrade, then sell: +1.2M (170k a day)
+```
+
+- **Coins** include the 0.3% discount per pet level, so a level 100 pet pays 30% less. Materials stay the same.
+- **Sacks** come from Sack contents. Green means enough lie there.
+- **Taming** shows only when the level last seen in Your Skills is too low (1, 5, 10, 20, 25 by step).
+- **Level** shows when the same XP makes a lower level in the next rarity.
+- **Upgrade, then sell** compares two sales after auction fees, minus coins and materials. It takes the lower of
+  lowest BIN and one-day median for the upgraded pet and the higher one for the pet you give up. `~` means the
+  upgraded pet has no median yet. Only for level 1 pets: prices are for a pet of any level and say nothing about a
+  trained one. Without a price for every material there is no profit line, and none on Ironman, Stranded and Bingo.
+- A pet with a Tier Boost only says to take it off: Kat refuses it.
+
+**Beside Kat** ("Pet Sitter") a list ranks the pets you carry by profit per day, because her one place is blocked
+until the upgrade is done. A step shorter than a day counts as one day. Pets without a known profit follow with
+their cost, then losses, then those she would refuse. **Best upgrades in Pets menu** (off, Menu value is on that
+side) shows the same list for the pages looked at in this visit.
+
+Where the steps come from: the recipe catalogue (NotEnoughUpdates-REPO). A pet must also say `Can be upgraded at Kat
+in The Hub!`. In the live recording that line and the catalogue agree on every pet of three pages (`KatUpgradeTest`).
+The Rock is left out: since patch 0.28 Kat takes Andesite Chunks for it and the catalogue has the old coins.
+
+**Not verified yet:** the menu title (from Feesh), whether Kat's price equals ours to the coin, the Taming steps and the
+level after the upgrade (wiki). Kiwi Shards, Kat Flowers and Bouquets are not counted, so the time is the longest it can be.
+
+**Line when Kat is done** (on): "Kat is done: Guardian" above the action bar when she calls on the Abiphone, without a
+sound. Once per pet, also across warps; picking the pet up or opening her menu makes room for the next one. The two chat
+lines come from Feesh and are not recorded yet. Without her contact there is no call, and the text of her tab line is
+unknown, so there is no line then.
+
+## Wasted pet items (`items.pet_item_fit`)
+
+In the Pets menu, a yellow note under the held item says when it does nothing for that pet:
+
+- **Exp Share on a maxed pet:** it only raises what the pet itself receives.
+- **A growth boost or urn on a maxed pet,** while no pet earns shared XP. The boost of an active pet also feeds the
+  pets in Exp Sharing (SkyHanni counts it that way), so with one earning there this stays silent. Before the
+  Exp Sharing page was read for the first time the note is grey: "At max level this only helps Exp Share".
+
+A yellow **!** marks the slot in place of the item's letters, on the pet that is out and on favourites (⭐).
+**Mark every pet** (off) adds the rest. 200-level dragons count as maxed at 200.
+
+The pet that is out, still levels and holds nothing gets one grey line with the boost for its own skill as an example.
+
+Not judged: a boost for another skill than the pet's type. An Ammonite is a Fishing pet that many use for mining, where
+a mining boost is right.
+
 ## Fann pet training
 
 Open a training slot at Fann in the Hub and select a pet. **Level** predicts the final level.

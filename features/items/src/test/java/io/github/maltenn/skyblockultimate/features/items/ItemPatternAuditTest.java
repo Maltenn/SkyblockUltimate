@@ -30,7 +30,7 @@ class ItemPatternAuditTest {
                 EnchantBlock.class, EquipmentPatterns.class, FamePatterns.class, FillPatterns.class, FlipPatterns.class, GeorgePatterns.class,
                 FactoryPatterns.class,
                 ChocolatePatterns.class, RabbitPatterns.class, ItemPatterns.class, LoadoutPatterns.class, MenuFocusPatterns.class, MinionPatterns.class,
-                MinionStorageReading.class, NpcShopPatterns.class, OrderPatterns.class, PetLevelingPatterns.class, SackContentPatterns.class,
+                MinionStorageReading.class, NpcShopPatterns.class, OrderPatterns.class, PetItemPatterns.class, PetLevelingPatterns.class, SackContentPatterns.class,
                 SalvagePatterns.class, SearchPatterns.class, SlotLabelPatterns.class, StoragePatterns.class,
                 ExperimentPatterns.class, SupercraftPatterns.class, SuperpairsPatterns.class, TradePatterns.class, TuningPatterns.class, PowerStonePatterns.class, ReforgePatterns.class, WikiTitles.class)) {
             for (var field : holder.getDeclaredFields()) {

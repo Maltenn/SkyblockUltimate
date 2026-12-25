@@ -894,8 +894,8 @@ Progress rules can use `items.stacking_level_reached` and `items.evolving_ready`
 [Pet Exp Sharing](prices.md#pet-exp-sharing) has `items.exp_share.panel`, `.marks` and `.chat`
 on by default. The card starts hidden. Rules can use `items.exp_share_earning` and
 `items.exp_share_off` (counts), `items.exp_share_pets` (filled names in order),
-`items.exp_share_rate` (slot one in percent when complete) and `items.exp_share_diana`
-(absent when unknown). The trigger `items.exp_share_changed` supplies `active` and `pets`
+`items.exp_share_rate` (slot one in percent when complete), `items.exp_share_diana`
+(absent when unknown) and `items.exp_share_taming` (the Taming level last seen in Your Skills). The trigger `items.exp_share_changed` supplies `active` and `pets`
 even with chat disabled.
 
 Pet leveling rules can use `items.pet_maxed` and the values `items.pet_leveling_active_gain`, `_active_per_xp`, `_active_xp_left`, `_best` and `_best_per_xp`.

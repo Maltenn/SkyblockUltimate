@@ -58,6 +58,7 @@ public final class MenuTypes {
             verified("skyblock_menu", "SkyBlock Menu", "SkyBlock Menu"),
             /* Source: live recording 2026-12-14; VERIFIED */
             observed("exp_sharing", "SkyHanni PetStorageExpShare.kt", "Exp Sharing", "Exp Sharing"),
+            observed("pet_sitter", "Feesh GuiUtils.kt", ".*Pet Sitter.*", "Pet Sitter"),
             verified("your_skills", "Your Skills", "Your Skills"),
             /* Source: live recording 2026-12-14; VERIFIED */
             verified("skill", "(?<detail>\\w+) Skill", "Hunting Skill", "Farming Skill"),

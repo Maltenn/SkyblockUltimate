@@ -233,6 +233,12 @@ npc sell limit > items.npc_limit
 pet gear initials > items.slot_text
 pocket sack stitches > items.slot_text
 highlight active pet > items.pet_active
+kat > items.kat_upgrade
+upgrade pet rarity > items.kat_upgrade
+best next pet upgrade > items.kat_upgrade
+kat finished my pet > items.kat_upgrade
+useless pet item > items.pet_item_fit
+growth boost on maxed pet > items.pet_item_fit
 calendar events local time > items.calendar_time
 piggy bank repair > items.piggy_bank
 last clicked minion > items.minion_helper

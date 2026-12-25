@@ -1831,6 +1831,7 @@ items.exp_share_earning	Pets that get XP
 items.exp_share_off	Pets that get no XP
 items.exp_share_pets	Names of the pets
 items.exp_share_rate	XP a pet gets in %
+items.exp_share_taming	Your Taming level
 items.experiment_attempts_session	Experiments this session
 items.experiment_attempts_total	Experiments in total
 items.experiment_bits_total	Bits spent in total
