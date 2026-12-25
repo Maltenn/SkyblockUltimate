@@ -155,6 +155,34 @@ class DungeonsTest {
         assertEquals(0, DungeonScore.secretsNeeded(f7(55, 5, 0, 0, 0, 2)));
     }
 
+    /** The Next card and the roles follow the player's own score to aim for, not S+. */
+    @Test
+    void secretsFollowTheChosenScore() {
+        assertEquals(0, DungeonScore.secretsNeeded(f7(55, 5, 0, 0, 0, 2), 300));
+        assertEquals(60 - 55, DungeonScore.secretsNeeded(f7(55, 5, 0, 0, 0, 2), 307));
+        assertEquals(60 - 55, DungeonScore.secretsNeeded(f7(55, 5, 0, 0, 0, 2), 317));
+        assertEquals(0, DungeonScore.secretsNeeded(f7(30, 5, 0, 0, 0, 2), 270));
+
+        harness.accept(sidebar("05m 12s", "60% (180)"));
+        harness.accept(tab("50", 30, 5, 0, "Water Board: [✔]"));
+        harness.ticks(10);
+        assertEquals(values.get(DungeonRun.SECRETS_NEEDED), values.get(DungeonRun.TARGET_SECRETS));
+        harness.kernel().services().get(Settings.class).set(DungeonCopilot.TARGET_SCORE, 270L);
+        harness.ticks(10);
+        assertEquals(Optional.of(0L), values.get(DungeonRun.TARGET_SECRETS));
+        assertTrue(values.get(DungeonRun.SECRETS_NEEDED).orElseThrow() > 0);
+    }
+
+    /** 14 points less, not 10, for a failed puzzle: its room never counts. */
+    @Test
+    void theRoomOfAFailedPuzzleStaysOpen() {
+        assertEquals(DungeonScore.secretsNeeded(f7(20, 5, 0, 0, 0, 2), 300 + 15), DungeonScore.secretsNeeded(f7(20, 5, 0, 1, 0, 2), 300));
+        assertTrue(DungeonScore.roomsReach(f7(60, 5, 0, 0, 1, 2), 300), "an open puzzle can be solved");
+        assertTrue(DungeonScore.roomsReach(f7(60, 5, 3, 0, 0, 2), 300));
+        assertTrue(!DungeonScore.roomsReach(f7(60, 5, 6, 0, 0, 2), 300), "twelve points for deaths, seven to spare");
+        assertTrue(!DungeonScore.roomsReach(f7(59, 5, 0, 0, 0, 2), 307));
+    }
+
     private static DungeonScore.Run f7(int found, int crypts, int deaths, int failed, int open, int special) {
         return new DungeonScore.Run("F7", 300, 50, 15, 2, found * 100 / 60.0, found, crypts, deaths, failed, open,
                 special);

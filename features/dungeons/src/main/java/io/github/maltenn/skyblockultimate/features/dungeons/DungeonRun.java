@@ -52,6 +52,10 @@ public final class DungeonRun implements Feature {
     public static final ValueKey<Long> SCORE = ValueKey.of("dungeon.score", Long.class);
     public static final ValueKey<String> RANK = ValueKey.of("dungeon.rank", String.class);
     public static final ValueKey<Long> SECRETS_NEEDED = ValueKey.of("dungeon.secrets_needed", Long.class);
+    /** Like {@link #SECRETS_NEEDED}, for the score the Next card aims for ({@link DungeonCopilot#TARGET_SCORE}). */
+    static final ValueKey<Long> TARGET_SECRETS = ValueKey.of("dungeons.target_secrets", Long.class);
+    /** The open rooms alone bring the run to that score. */
+    static final ValueKey<Boolean> TARGET_ROOMS = ValueKey.of("dungeons.target_rooms", Boolean.class);
     public static final ValueKey<Long> CRYPTS = ValueKey.of("dungeon.crypts", Long.class);
     public static final ValueKey<Long> DEATHS = ValueKey.of("dungeon.deaths", Long.class);
     public static final ValueKey<String> PUZZLES = ValueKey.of("dungeon.puzzles", String.class);
@@ -113,6 +117,8 @@ public final class DungeonRun implements Feature {
         ValuePublisher<Long> score = context.own(values.publish(SCORE));
         ValuePublisher<String> rank = context.own(values.publish(RANK));
         ValuePublisher<Long> secretsNeeded = context.own(values.publish(SECRETS_NEEDED));
+        ValuePublisher<Long> targetSecrets = context.own(values.publish(TARGET_SECRETS));
+        ValuePublisher<Boolean> targetRooms = context.own(values.publish(TARGET_ROOMS));
         ValuePublisher<Long> crypts = context.own(values.publish(CRYPTS));
         ValuePublisher<Long> deaths = context.own(values.publish(DEATHS));
         ValuePublisher<String> puzzles = context.own(values.publish(PUZZLES));
@@ -168,11 +174,15 @@ public final class DungeonRun implements Feature {
             int total = DungeonScore.of(r).total();
             score.set((long) total);
             rank.set(DungeonScore.rank(total));
+            int target = settings.get(DungeonCopilot.TARGET_SCORE).intValue();
+            targetRooms.set(DungeonScore.roomsReach(r, target));
             int needed = DungeonScore.secretsNeeded(r);
             if (needed >= 0) {
                 secretsNeeded.set((long) needed);
+                targetSecrets.set((long) DungeonScore.secretsNeeded(r, target));
             } else {
                 secretsNeeded.clear();
+                targetSecrets.clear();
             }
             crypts.set((long) r.crypts());
             deaths.set((long) r.deaths());

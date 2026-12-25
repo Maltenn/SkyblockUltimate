@@ -88,13 +88,16 @@ final class SpotBook {
         var book = new SpotBook();
         if (text == null || text.isBlank()) return book;
         try {
+            var rows = new HashSet<Vec3>();
             for (String row : text.split(";", -1)) {
                 var fields = row.split(",", -1);
-                if (fields.length != 5 || book.misses.size() == CAP) return new SpotBook();
-                var p = CrateSpot.drop(new Vec3(
-                        Integer.parseInt(fields[0]), Integer.parseInt(fields[1]), Integer.parseInt(fields[2])));
+                if (fields.length != 5 || rows.size() == CAP) return new SpotBook();
+                var saved = new Vec3(Integer.parseInt(fields[0]), Integer.parseInt(fields[1]), Integer.parseInt(fields[2]));
                 int count = Integer.parseInt(fields[3]);
-                if (count < 0 || count > 2 || book.misses.put(p, count) != null) return new SpotBook();
+                if (count < 0 || count > 2 || !rows.add(saved)) return new SpotBook();
+                // Older books can hold two spots of one known place.
+                var p = CrateSpot.drop(saved);
+                book.misses.merge(p, count, Math::min);
                 if (fields[4].equals("1")) book.visited.add(p);
                 else if (!fields[4].equals("0")) return new SpotBook();
             }

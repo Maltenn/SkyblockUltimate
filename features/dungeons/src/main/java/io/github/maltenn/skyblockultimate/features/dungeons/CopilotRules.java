@@ -112,18 +112,21 @@ final class CopilotRules {
                 s -> more("Kill", 5 - s.crypts(), "crypt")),
         new Rule("kill_mimic", 18, s -> prepare(s) && Set.of("F6", "F7", "M6", "M7").contains(s.floor())
                 && s.mimic().equals("open"), s -> "Find the Mimic"),
-        new Rule("enter_boss", 19, CopilotRules::beforeBoss, s -> "Enter the boss"),
-        new Rule("find_key", 20, s -> door(s, "find_key") && !s.bloodDone(), s -> "Find the Wither key"),
-        new Rule("your_terminal", 21, s -> boss(s) && s.p3().equals("working") && s.mine() != null,
+        // With no secrets, crypts or puzzles missing. Not when even every room is too little for the score.
+        new Rule("clear_rooms", 19, s -> prepare(s) && s.rooms()
+                && (s.puzzles() == null || s.puzzles() == 0), s -> "Clear the last rooms"),
+        new Rule("enter_boss", 20, CopilotRules::beforeBoss, s -> "Enter the boss"),
+        new Rule("find_key", 21, s -> door(s, "find_key") && !s.bloodDone(), s -> "Find the Wither key"),
+        new Rule("your_terminal", 22, s -> boss(s) && s.p3().equals("working") && s.mine() != null,
                 s -> "Yours: " + s.mine().name() + meters(s, s.mine().distance())),
-        new Rule("f7_terminal", 22, s -> boss(s) && (s.p3().equals("working") && !s.task().isEmpty()
+        new Rule("f7_terminal", 23, s -> boss(s) && (s.p3().equals("working") && !s.task().isEmpty()
                 || s.p3().equals("waiting_gate") && s.gate().equals("closed")),
                 s -> s.p3().equals("waiting_gate") ? "Gate: " + s.gate() : label(s.task()) + meters(s, s.taskDistance())),
-        new Rule("m7_dragon", 23, s -> boss(s) && !s.dragon().isEmpty(), s -> "Kill the " + label(s.dragon()) + " dragon"),
-        new Rule("relic", 24, s -> boss(s) && !s.relic().isEmpty(), s -> "Place the " + label(s.relic()) + " relic"),
-        new Rule("livid", 25, s -> boss(s) && !s.livid().isEmpty(), s -> "Hit " + label(s.livid()) + " Livid"),
-        new Rule("boss_job", 26, s -> boss(s) && !s.bossJob().isEmpty(), CopilotState::bossJob),
-        new Rule("open_chest", 27, s -> s.stage().equals("done") && s.options().chests() && !s.chest().isEmpty(),
+        new Rule("m7_dragon", 24, s -> boss(s) && !s.dragon().isEmpty(), s -> "Kill the " + label(s.dragon()) + " dragon"),
+        new Rule("relic", 25, s -> boss(s) && !s.relic().isEmpty(), s -> "Place the " + label(s.relic()) + " relic"),
+        new Rule("livid", 26, s -> boss(s) && !s.livid().isEmpty(), s -> "Hit " + label(s.livid()) + " Livid"),
+        new Rule("boss_job", 27, s -> boss(s) && !s.bossJob().isEmpty(), CopilotState::bossJob),
+        new Rule("open_chest", 28, s -> s.stage().equals("done") && s.options().chests() && !s.chest().isEmpty(),
                 s -> "Open the " + s.chest() + " chest" + (s.profit() == null || s.profit() == 0 ? ""
                         : " · " + ChestProfitCard.number(s.profit()))));
 
