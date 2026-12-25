@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.item.PetInfo;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.ProductNames;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.core.data.DataFetcher;
 import io.github.maltenn.skyblockultimate.core.data.DataFormatException;
@@ -133,6 +134,14 @@ class PriceServiceTest {
         for (String none : List.of("Nessie Shard", "Attribute Shard", "Wise IV", "Coal Minion IV", "V", "")) {
             assertEquals(Optional.empty(), prices.idForName(none), none);
         }
+    }
+
+    /** Hypixel moved Looting to a new product and left the old one listed without orders. */
+    @Test
+    void lootingMeansTheProductThatIsTraded() {
+        var listed = java.util.Set.of("ENCHANTMENT_LOOTING_7", "ENCHANTMENT_LOOTING_NEW_7", "ENCHANTMENT_LOOTING_3");
+        assertEquals(Optional.of("ENCHANTMENT_LOOTING_NEW_7"), ProductNames.find("Looting VII", listed::contains));
+        assertEquals(Optional.of("ENCHANTMENT_LOOTING_3"), ProductNames.find("Looting III", listed::contains));
     }
 
     @Test

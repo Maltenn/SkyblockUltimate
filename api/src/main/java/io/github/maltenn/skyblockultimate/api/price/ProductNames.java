@@ -64,6 +64,9 @@ public final class ProductNames {
         if (!book.matches()) return Optional.empty();
         String enchantment = book.group("name").replaceAll("['’]", "").replaceAll("[ -]+", "_").toUpperCase(Locale.ROOT)
                 + "_" + level(book.group("level"));
+        // Hypixel moved Looting to new products. The old one can still be listed, without orders (SBO ItemPrices.kt).
+        String moved = "ENCHANTMENT_" + enchantment.replaceFirst("^LOOTING_", "LOOTING_NEW_");
+        if (listed.test(moved)) return Optional.of(moved);
         String normal = "ENCHANTMENT_" + enchantment;
         if (listed.test(normal)) return Optional.of(normal);
         return Optional.of("ENCHANTMENT_ULTIMATE_" + enchantment).filter(listed);
