@@ -57,6 +57,6 @@ class ShoppingListCardTest {
 
     private static Recipe shop(String output, long bits, long amount, String where) {
         return new Recipe(where + output, RecipeKind.NPC_SHOP, List.of(new RecipeStack("SKYBLOCK_BIT", bits, 0)),
-                List.of(new RecipeStack(output, amount, 0)), 0, Optional.empty(), Optional.empty(), Optional.of(where));
+                List.of(new RecipeStack(output, amount, 0)), 0, Optional.empty(), Optional.of(where), Optional.empty());
     }
 }
