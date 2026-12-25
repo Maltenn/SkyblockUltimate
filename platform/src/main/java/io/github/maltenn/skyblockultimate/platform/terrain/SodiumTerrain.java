@@ -44,6 +44,10 @@ final class SodiumTerrain {
         }
     }
 
+    static boolean active() {
+        return tracker != null;
+    }
+
     static void changed(ClientLevel level, int x, int z, boolean drawn) {
         if (tracker == null) return;
         try {

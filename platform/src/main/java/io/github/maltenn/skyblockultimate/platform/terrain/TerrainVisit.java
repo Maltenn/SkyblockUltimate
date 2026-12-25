@@ -22,7 +22,6 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,7 +38,8 @@ final class TerrainVisit {
     private static final Logger LOG = LoggerFactory.getLogger("skyblockultimate");
     private static final int SAVE_TICKS = 20 * 60 * 5;
     private static final int RESCAN_TICKS = 40;
-    private static final long SHOW_NANOS = 2_000_000;
+    private static final int REST_TICKS = 20;
+    private static final long SHOW_NANOS = 1_000_000;
 
     private final ClientLevel level;
     private final Path folder;
@@ -91,6 +91,7 @@ final class TerrainVisit {
 
     /** False when the player is somewhere else than this visit was made for. */
     boolean at(Facts.Location now, boolean onAlpha) {
+        if (now != null && now == location && onAlpha == alpha) return true;
         return place == null || now != null && onAlpha == alpha && now.serverName().equals(location.serverName())
                 && TerrainPlace.of(String.valueOf(now.mode()), onAlpha).equals(java.util.Optional.of(place));
     }
@@ -155,6 +156,7 @@ final class TerrainVisit {
 
     void tick(ChunkPos player, Request request) {
         ticks++;
+        FarColumn.tick();
         radius = request.distance();
         store = request.store() && place != null && place.fixed();
         wantedX = player.x();
@@ -178,6 +180,7 @@ final class TerrainVisit {
             look();
         }
         show();
+        if (ticks % REST_TICKS == 0) for (var column : columns.all()) column.rest();
         if (store && ticks % SAVE_TICKS == 0) {
             var saving = book;
             var at = place;
@@ -185,25 +188,25 @@ final class TerrainVisit {
         }
     }
 
-    /** Asks for remembered chunks near the player that are neither loaded nor in view. */
+    /** Asks for remembered chunks near the player that are neither loaded nor in view, nearest first. */
     private void look() {
-        for (var chunk : book.around(wantedX, wantedZ, wantedRadius)) {
-            long key = ChunkPos.pack(chunk.x(), chunk.z());
-            if (columns.at(chunk.x(), chunk.z()) != null || loading.contains(key) || shown(chunk.x(), chunk.z())) continue;
-            loading.add(key);
-            worker.execute(() -> {
+        var wanted = book.around(wantedX, wantedZ, wantedRadius, (x, z) -> !columns.has(x, z) && !loading.contains(ChunkPos.pack(x, z)));
+        wanted.removeIf(chunk -> shown(chunk.x(), chunk.z()));
+        if (wanted.isEmpty()) return;
+        for (var chunk : wanted) loading.add(ChunkPos.pack(chunk.x(), chunk.z()));
+        // The game itself waits for what it builds (ready), Sodium takes it all as it comes.
+        boolean all = SodiumTerrain.active();
+        worker.execute(() -> {
+            for (var chunk : wanted) {
                 FarColumn column = null;
-                boolean wanted = !ended && Math.abs(chunk.x() - wantedX) <= wantedRadius && Math.abs(chunk.z() - wantedZ) <= wantedRadius;
-                if (wanted) {
-                    try {
-                        column = TerrainCodec.unpack(level, chunk.x(), chunk.z(), chunk.data());
-                    } catch (IOException | RuntimeException e) {
-                        LOG.debug("A remembered chunk is damaged", e);
-                    }
+                boolean near = !ended && Math.abs(chunk.x() - wantedX) <= wantedRadius && Math.abs(chunk.z() - wantedZ) <= wantedRadius;
+                if (near && TerrainCodec.sound(chunk.data(), level.getSectionsCount() + 2)) {
+                    column = new FarColumn(level, chunk.x(), chunk.z(), chunk.data());
+                    if (all) column.unpackSeen();
                 }
                 ready.add(new Ready(chunk, column));
-            });
-        }
+            }
+        });
     }
 
     private void show() {
@@ -224,17 +227,35 @@ final class TerrainVisit {
         }
     }
 
+    /**
+     * Whether the game can build this section without the client thread unpacking ground for it. The
+     * writer thread is asked to, and the game asks again in the next frame.
+     */
+    boolean ready(long section) {
+        boolean all = true;
+        int index = columns.index(SectionPos.y(section));
+        for (int x = SectionPos.x(section) - 1; x <= SectionPos.x(section) + 1; x++) {
+            for (int z = SectionPos.z(section) - 1; z <= SectionPos.z(section) + 1; z++) {
+                var column = columns.at(x, z);
+                if (column != null) all &= column.ready(index, worker);
+            }
+        }
+        return all;
+    }
+
     private boolean near(int x, int z) {
         return Math.abs(x - wantedX) <= radius + 1 && Math.abs(z - wantedZ) <= radius + 1;
     }
 
     private void hideFar() {
+        List<FarColumn> far = null;
         for (var column : columns.all()) {
             // One chunk of slack, so walking along a border does not load and drop the same ones.
-            if (Math.abs(column.x() - wantedX) > radius + 2 || Math.abs(column.z() - wantedZ) > radius + 2) {
-                hide(column.x(), column.z());
-            }
+            if (Math.abs(column.x() - wantedX) <= radius + 2 && Math.abs(column.z() - wantedZ) <= radius + 2) continue;
+            if (far == null) far = new ArrayList<>();
+            far.add(column);
         }
+        if (far != null) for (var column : far) hide(column.x(), column.z());
     }
 
     private void hide(int x, int z) {
@@ -245,7 +266,7 @@ final class TerrainVisit {
 
     private void hideAll() {
         if (columns.size() == 0) return;
-        for (var column : columns.all()) hide(column.x(), column.z());
+        for (var column : List.copyOf(columns.all())) hide(column.x(), column.z());
         redraw();
     }
 
@@ -271,12 +292,16 @@ final class TerrainVisit {
     }
 
     private List<LevelChunk> loaded() {
+        return loaded((x, z) -> true);
+    }
+
+    private List<LevelChunk> loaded(TerrainBook.Spot wanted) {
         var window = (Window) level.getChunkSource();
         List<LevelChunk> chunks = new ArrayList<>();
         int reach = window.sbu$radius();
         for (int z = window.sbu$centerZ() - reach; z <= window.sbu$centerZ() + reach; z++) {
             for (int x = window.sbu$centerX() - reach; x <= window.sbu$centerX() + reach; x++) {
-                var chunk = real(x, z);
+                var chunk = wanted.test(x, z) ? real(x, z) : null;
                 if (chunk != null) chunks.add(chunk);
             }
         }
@@ -336,36 +361,36 @@ final class TerrainVisit {
 
     private FarColumn column(LevelChunk chunk, boolean copy) {
         var pos = chunk.getPos();
-        var sections = chunk.getSections().clone();
-        if (copy) for (int i = 0; i < sections.length; i++) sections[i] = sections[i].copy();
+        var sections = chunk.getSections();
         var engine = level.getLightEngine();
         int bottom = level.getMinSectionY() - 1;
         int count = sections.length + 2;
-        return new FarColumn(pos.x(), pos.z(), FarColumn.chunk(level, pos, sections),
-                TerrainCodec.light(engine, LightLayer.BLOCK, pos.x(), pos.z(), bottom, count),
-                level.dimensionType().hasSkyLight()
-                        ? TerrainCodec.light(engine, LightLayer.SKY, pos.x(), pos.z(), bottom, count) : null);
+        var block = TerrainCodec.light(engine, LightLayer.BLOCK, pos.x(), pos.z(), bottom, count);
+        var sky = level.dimensionType().hasSkyLight() ? TerrainCodec.light(engine, LightLayer.SKY, pos.x(), pos.z(), bottom, count) : null;
+        var slots = new FarColumn.Slot[count];
+        for (int i = 0; i < count; i++) {
+            var section = i == 0 || i == count - 1 ? null : copy ? sections[i - 1].copy() : sections[i - 1];
+            slots[i] = new FarColumn.Slot(section != null && !section.hasOnlyAir(), section == null ? null : section.getStates(),
+                    section == null ? null : section.getBiomes(), block[i], sky == null ? null : sky[i]);
+        }
+        return new FarColumn(level, pos.x(), pos.z(), slots);
     }
 
     /** On the writer thread. */
     private static void keep(TerrainBook into, FarColumn column, long seen) {
-        LevelChunkSection[] sections = column.chunk().getSections();
         try {
-            boolean air = true;
-            for (var section : sections) air &= section.hasOnlyAir();
-            if (air) return;
-            into.put(new TerrainBook.Chunk(column.x(), column.z(), seen, TerrainCodec.sample(sections),
-                    TerrainCodec.pack(sections, column.block(), column.sky())));
+            byte[] packed = TerrainCodec.pack(column);
+            boolean ground = false;
+            for (int i = 1; i < column.slots() - 1; i++) ground |= column.solid(i);
+            column.packed(!ground ? packed
+                    : into.put(new TerrainBook.Chunk(column.x(), column.z(), seen, TerrainCodec.sample(column), packed)).data());
         } catch (RuntimeException e) {
             LOG.debug("A chunk could not be remembered", e);
         }
     }
 
     void window(int x, int z, int reach) {
-        for (var chunk : loaded()) {
-            var pos = chunk.getPos();
-            if (Math.abs(pos.x() - x) > reach || Math.abs(pos.z() - z) > reach) unloading(chunk, true);
-        }
+        for (var chunk : loaded((atX, atZ) -> Math.abs(atX - x) > reach || Math.abs(atZ - z) > reach)) unloading(chunk, true);
         settle = true;
     }
 
@@ -373,17 +398,18 @@ final class TerrainVisit {
         if (settle) {
             settle = false;
             // A chunk that left the window and came back with its light still on needs no stand-in.
-            for (var column : columns.all()) {
-                if (shown(column.x(), column.z())) lit(column.x(), column.z());
+            for (var chunk : loaded((x, z) -> columns.has(x, z))) {
+                var pos = chunk.getPos();
+                if (bright(pos.x(), pos.z())) lit(pos.x(), pos.z());
             }
         }
         if (touched.isEmpty()) return;
         var chunks = level.getChunkSource();
         for (long key : touched) {
             int x = ChunkPos.getX(key), z = ChunkPos.getZ(key);
-            var chunk = columns.chunk(x, z);
-            if (chunk == null ? real(x, z) != null : shown(x, z)) continue;
-            if (chunk == null) {
+            var column = columns.at(x, z);
+            if (column == null ? real(x, z) != null : shown(x, z)) continue;
+            if (column == null) {
                 chunks.addedLoadedChunks().remove(key);
                 chunks.removedLoadedChunks().add(key);
             } else {
@@ -392,11 +418,11 @@ final class TerrainVisit {
             }
             for (int i = 0; i < level.getSectionsCount(); i++) {
                 long node = SectionPos.asLong(x, level.getSectionYFromSectionIndex(i), z);
-                boolean empty = chunk == null || chunk.getSections()[i].hasOnlyAir();
+                boolean empty = column == null || !column.solid(i + 1);
                 (empty ? chunks.removedEmptySections() : chunks.addedEmptySections()).remove(node);
                 (empty ? chunks.addedEmptySections() : chunks.removedEmptySections()).add(node);
             }
-            SodiumTerrain.changed(level, x, z, chunk != null);
+            SodiumTerrain.changed(level, x, z, column != null);
         }
         touched.clear();
     }
