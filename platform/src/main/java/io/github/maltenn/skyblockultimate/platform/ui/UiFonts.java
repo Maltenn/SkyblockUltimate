@@ -139,6 +139,15 @@ public final class UiFonts {
         }
     }
 
+    /**
+     * The size a style is drawn and measured at, in GUI pixels: the generated size nearest to it, and its own
+     * size under the smallest one. Small print (a map's legend at 5 gp) is that font drawn smaller, as it is
+     * in the game's font, so it fits the room that was measured for it.
+     */
+    static float drawnSize(TextStyle style) {
+        return style.size() < SIZES[0] - 0.5f ? style.size() : SIZES[sizeIndex(style)];
+    }
+
     /** The index of the generated size nearest to the style's size. */
     static int sizeIndex(TextStyle style) {
         return sizeIndex(style.size());
@@ -253,7 +262,7 @@ public final class UiFonts {
 
     /** Width of {@code text} in the style's UI font at the current GUI scale, in GUI pixels. */
     static float width(Font font, String text, TextStyle style) {
-        return font.width(component(text, font(style, guiScale())));
+        return font.width(component(text, font(style, guiScale()))) * drawnSize(style) / SIZES[sizeIndex(style)];
     }
 
     /** Draws a text at the origin in one colour, for {@link #edge}. */

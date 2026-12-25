@@ -281,8 +281,11 @@ public final class MinecraftPainter implements Painter {
         // closest to one device pixel each, and scale by the small rest, so scaled cards stay
         // sharp instead of stretching glyph pixels unevenly (round 3: "text looks pixelated").
         // Measuring uses the generated size nearest the style's, so drawing aims at that size too.
-        float size = UiFonts.SIZES[UiFonts.sizeIndex(style)];
-        int[] pick = UiFonts.closestRaster(size, device);
+        float size = UiFonts.drawnSize(style);
+        // Small print is the smallest font drawn smaller: the one it was measured in, so width and line hold.
+        int[] pick = size < UiFonts.SIZES[0] ? new int[] {UiFonts.SIZES[0],
+                Math.clamp(Math.round(size * device / UiFonts.SIZES[0]), 1, UiFonts.MAX_OVERSAMPLE)}
+                : UiFonts.closestRaster(size, device);
         float rest = size / pick[0];
         int oversample = pick[1];
         Component component = UiFonts.component(text, UiFonts.font(style.withSize(pick[0]), oversample));
