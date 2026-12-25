@@ -646,7 +646,7 @@ N	Aviar (NPC)	crimson_isle	-360	118	-971
 N	Avorius (NPC)	crimson_isle	-152	129	-809
 N	Baar (NPC)	crimson_isle	-638	123	-791
 N	Baha (NPC)	hub	112	68	-32
-N	Baker (NPC)	hub	-6	71	-47
+N	Baker (NPC)	hub	-37	69	16
 N	Banker Barry (NPC)	winter	20	77	44
 N	Banker Bonsai (NPC)	foraging_2	-599	116	-38
 N	Banker Broadjaw (NPC)	mining_3	14	202	-148
@@ -687,14 +687,14 @@ N	Butcher Leo (NPC)	mining_2	-38	43	-406
 N	Byegone Elder (NPC)	mining_2	-67	113	-469
 N	Bylma (NPC)	mining_3	-9	129	59
 N	Carly (NPC)	fishing_1	38	71	6
-N	Carnival Cowboy (NPC)	hub	-103	71	9
-N	Carnival Fisherman (NPC)	hub	-81	73	0
-N	Carnival Leader (NPC)	hub	-89	72	-18
-N	Carnival Pirateman (NPC)	hub	-107	74	-2
+N	Carnival Cowboy (NPC)	hub	-104	71	38
+N	Carnival Fisherman (NPC)	hub	-81	73	29
+N	Carnival Leader (NPC)	hub	-89	72	10
+N	Carnival Pirateman (NPC)	hub	-107	74	28
 N	Carpenter (NPC)	hub	-138	74	-42
 N	Carrolyn (NPC)	crimson_isle	1	104	-803
 N	Cartographer Jamie (NPC)	mining_2	-2	41	-419
-N	Chantelle (NPC)	hub	-83	72	-18
+N	Chantelle (NPC)	hub	-84	72	11
 N	Charlie (NPC)	foraging_1	-278	80	-18
 N	Chef (Rift NPC)	rift	-103	73	-104
 N	Chester (Rift NPC)	rift	-131	74	173
@@ -726,7 +726,7 @@ N	Cyndarin (NPC)	crimson_isle	-204	113	-956
 N	Dackinoru (Rift NPC)	rift	-118	74	173
 N	Dalbrek (NPC)	mining_3	191	217	154
 N	Dalir (NPC)	mining_3	-45	192	47
-N	Damia (NPC)	hub	-29	58	-90
+N	Damia (NPC)	hub	-16	55	-10
 N	Damia (Rift NPC)	rift	31	73	-94
 N	David Hunterborough (NPC)	foraging_2	-594	114	-14
 N	Dax (NPC)	foraging_2	-706	94	33
@@ -738,7 +738,7 @@ N	Detective Amog (Rift NPC)	rift	-50	69	-37
 N	Diamond Miner (NPC)	mining_2	-42	18	-489
 N	Dirt Guy (NPC)	mining_3	43	109	175
 N	Dory (NPC)	foraging_3	-646	161	194
-N	Doug (NPC)	hub	-78	72	-7
+N	Doug (NPC)	hub	-78	70	22
 N	Dr. Hibble (Rift NPC)	rift	-79	74	10
 N	Dr. Phear (Rift NPC)	rift	-146	37	28
 N	Dr. Stone (NPC)	mining_3	28	120	238
@@ -847,12 +847,12 @@ N	Hilda (NPC)	crimson_isle	-47	109	-780
 N	Hina (NPC)	foraging_2	-554	110	-17
 N	Honey (NPC)	foraging_3	-628	99	226
 N	Hooded Occultist (NPC)	foraging_3	-686	17	232
-N	Hootie (NPC)	hub	38	71	-91
+N	Hootie (NPC)	hub	11	74	-65
 N	Hoppity (NPC)	hub	23	76	117
 N	Hornum (NPC)	mining_3	35	203	-146
 N	Hound (Rift NPC)	rift	-70	67	148
 N	Hub Selector (NPC)	hub	-6	69	-23
-N	Hungry Hiker (NPC)	farming_1	148	77	-375
+N	Hungry Hiker (NPC)	farming_1	269	48	-480
 N	Hungry Piglin (NPC)	mining_2	-50	74	-437
 N	Hunter Ava (NPC)	farming_1	319	102	-471
 N	Hunter Jean (NPC)	foraging_3	-666	145	170
@@ -947,7 +947,7 @@ N	Mining Merchant (NPC)	hub	14	63	-114
 N	Mintress (NPC)	mining_1	60	96	-298
 N	Miria (NPC)	foraging_3	-655	98	220
 N	Moby (NPC)	farming_1	206	44	-500
-N	Molbert (NPC)	foraging_1	-448	120	-64
+N	Molbert (NPC)	foraging_1	-465	120	-42
 N	Mole (Rift NPC)	rift	-159	98	-75
 N	Mollim (NPC)	crimson_isle	-132	101	-789
 N	Mort (NPC)	dungeon_hub	-62	123	0
@@ -1052,7 +1052,7 @@ N	Seymour (Rift NPC)	rift	-27	72	-44
 N	Shaggy (NPC)	combat_1	-279	121	-183
 N	Shania (NPC)	hub	59	72	-145
 N	Shania (Rift NPC)	rift	-48	73	-161
-N	Shen's Agent (NPC)	hub	-6	56	-95
+N	Shen's Agent (NPC)	hub	6	53	-15
 N	Shepherd (NPC)	farming_1	388	85	-373
 N	Shepherd Stella (NPC)	mining_2	-45	43	-405
 N	Sherry (NPC)	winter	6	76	95
