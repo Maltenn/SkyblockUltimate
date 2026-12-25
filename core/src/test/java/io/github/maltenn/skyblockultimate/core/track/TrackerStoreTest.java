@@ -172,4 +172,19 @@ class TrackerStoreTest {
         assertEquals(2, store.tracker(Id.of("b")).total("n"));
         assertEquals(3, store.tracker(Id.of("c")).total("n"));
     }
+
+    /** Months of totals may still be saved by hand, so three saves later the damaged file is there. */
+    @Test
+    void aDamagedTrackerFileStaysOnDisk() throws Exception {
+        String damaged = "{\"version\":1,\"totals\":{\"coins\":{\"net\":5000000}";
+        Files.writeString(folder.resolve("apple.json"), damaged);
+        TrackerStore store = store();
+        Tracker coins = store.tracker(Id.of("coins"));
+        store.setProfile(Optional.of("apple"));
+        for (int i = 0; i < 3; i++) {
+            coins.add("net", 1);
+            store.flush();
+        }
+        assertEquals(damaged, Files.readString(folder.resolve("apple.json.broken")));
+    }
 }
