@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Party;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -113,5 +114,28 @@ class KuudraRecapTest {
         chat("KUUDRA DOWN!");
         chat("[NPC] Elle: " + KuudraPrePatterns.START.examples().getFirst(), "KUUDRA DOWN!");
         assertEquals(Element.EMPTY, card());
+    }
+
+    @Test
+    void countsFreshToolsAndYourOwnArrows() {
+        settings.set(KuudraOverview.RECAP, true);
+        var type = values.publish(ValueKey.of("quiver.arrow_type", String.class));
+        var arrows = values.publish(ValueKey.of("quiver.arrows", Long.class));
+        type.set("Flint Arrow");
+        arrows.set(2000L);
+        run();
+        chat("Your Fresh Tools Perk bonus doubles your building speed for the next 10 seconds!", "Party > Me: FRESH",
+                "Party > [MVP+] Alex: FRESH");
+        arrows.set(1500L);
+        type.set("Toxic Arrow Poison");
+        arrows.set(20L);
+        type.set("Flint Arrow");
+        arrows.set(1500L);
+        arrows.set(2000L);
+        arrows.set(1700L);
+        chat("KUUDRA DOWN!");
+        String text = card().toString();
+        assertTrue(text.contains("2 supplies · 1 fresh · 800 arrows · 1 death"), text);
+        assertTrue(text.contains("1 fuel · 1 fresh · pod"), text);
     }
 }

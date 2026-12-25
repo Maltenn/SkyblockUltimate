@@ -4,6 +4,7 @@ import static io.github.maltenn.skyblockultimate.features.combat.FightRecords.ti
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
@@ -41,6 +42,7 @@ import java.time.Instant;
 import java.time.InstantSource;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
@@ -117,6 +119,17 @@ public final class SlayerBest implements Feature {
         summary = context.own(values.publish(FIGHT_RECORDS));
         details = context.own(values.publish(DETAILS));
         summary.set(book.summary());
+        context.own(context.service(ModCommands.class).add(context.featureId(), "bosses", new ModCommands.Command() {
+            @Override
+            public String run(String input) {
+                return records(input);
+            }
+
+            @Override
+            public List<String> suggest(String typed) {
+                return book.known().stream().map(tier -> "forget " + tier).toList();
+            }
+        }));
 
         context.on(SidebarChanged.class, event -> sidebar(SlayerTracker.quest(event.sidebar())));
         context.on(MobsUpdated.class, this::sighting);
@@ -154,6 +167,28 @@ public final class SlayerBest implements Feature {
         context.own(settings.onChange(HEADS, ignored -> widget()));
         context.own(settings.onChange(HUD, ignored -> widget()));
         context.own(settings.onChange(PACE, ignored -> widget()));
+    }
+
+    /** All records in one line, or one of them forgotten. */
+    private String records(String input) {
+        if (input.isBlank()) return book.summary().isEmpty() ? "No boss records yet." : "Fastest fights: " + book.summary();
+        String[] words = input.strip().toLowerCase(Locale.ROOT).split("\\s+");
+        if (words.length == 3 && words[0].equals("forget") && words[2].matches("[1-5]")) {
+            for (var line : SlayerLevels.values()) {
+                int number = Integer.parseInt(words[2]);
+                if (!FightRecords.name(line).equals(words[1]) || number > line.maxTier()) continue;
+                var tier = new Tier(line, number);
+                String name = line.boss + " " + tier.roman();
+                if (!book.forget(tier)) return "No record for " + name + ".";
+                summary.set(book.summary());
+                if (tier.equals(current)) {
+                    best.clear();
+                    average.clear();
+                }
+                return "Forgot the record for " + name + ".";
+            }
+        }
+        throw new IllegalArgumentException("Type a boss and tier: /sbu bosses forget revenant 5");
     }
 
     private void sidebar(Optional<SlayerTracker.Quest> quest) {

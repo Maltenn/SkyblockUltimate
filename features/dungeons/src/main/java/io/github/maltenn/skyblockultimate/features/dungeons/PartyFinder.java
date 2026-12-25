@@ -72,6 +72,8 @@ public final class PartyFinder implements Feature {
     private Party party;
     private OwnClasses own;
     private Subscription views;
+    /** A party was red for its level, so one that is not red can be joined. */
+    private boolean locksSeen;
     private Runnable renew = () -> { };
 
     @Override
@@ -90,6 +92,9 @@ public final class PartyFinder implements Feature {
         }
         profile();
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> profile()));
+        context.own(values.observe(CataProgress.KEY, known -> known.ifPresent(progress -> {
+            if (own.provesCatacombs(progress.level())) save();
+        })));
         context.on(MenuChanged.class, event -> read(event.menu().orElse(null)));
         var game = context.service(SkyblockState.class);
         // Player-only tab changes do not emit a widget event.
@@ -152,6 +157,7 @@ public final class PartyFinder implements Feature {
     private void profile() {
         lastTab = null;
         read(null);
+        locksSeen = false;
         own = OwnClasses.decode(tracker.label("classes").orElse(""));
         publish();
     }
@@ -211,11 +217,21 @@ public final class PartyFinder implements Feature {
                 if (self.equalsIgnoreCase(member.player())) learned |= own.learn(member.role(), member.level());
             }
         }
+        learned |= requirements(self);
         if (learned) {
             tracker.setLabel("classes", own.encode());
             publish();
         }
         render(true);
+    }
+
+    /** Hypixel marks a party in red when the player's level is too low. Without the mark, the level is high enough. */
+    private boolean requirements(String self) {
+        locksSeen |= listings.values().stream().anyMatch(l -> l.dungeonMinimum() > 0 && l.blocked().contains("Catacombs"));
+        if (!locksSeen) return false;
+        int proven = listings.values().stream().filter(l -> l.blocked().isEmpty() && !self.equalsIgnoreCase(l.leader()))
+                .mapToInt(PartyListing::dungeonMinimum).max().orElse(0);
+        return proven > 0 && own.provesCatacombs(proven);
     }
 
     private void render(boolean refresh) {

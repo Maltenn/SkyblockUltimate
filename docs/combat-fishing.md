@@ -142,7 +142,9 @@ your own `You purchased Human Cannonball!`, **Swallowed in**. That one starts at
 `pods` marks the three pods while you are inside Kuudra on T3 and up, until one is destroyed: `any` (default), `left`,
 `middle` or `right` (that one green with the block to aim at, the others pale) or `off`. Marks do not show through walls.
 **Who did what.** With `recap` on (off by default) the card stays for 20 seconds after the run and lists supplies, fuel
-cells, pods and deaths per player, you first. It counts from Elle's start line and stays on your screen: nothing goes to chat.
+cells, Fresh Tools, pods and deaths per player, you first. Fresh Tools counts the perk's own line for you and a **FRESH** in party chat
+for the others, so a teammate who says nothing is not counted. Your own line also has the arrows that left your quiver, from the
+Quiver feature. The game does not say how many arrows a teammate shot. It counts from Elle's start line and stays on your screen: nothing goes to chat.
 Widgets can read `combat.kuudra_countdown` (seconds) and `combat.kuudra_countdown_to` (`supplies`, `build` or
 `swallowed`). Lengths and pod places come from Athen (BSD-3-Clause) and IQ (Apache-2.0); none is checked live.
 
@@ -2596,6 +2598,7 @@ The helper is on by default and never clicks or uses an item.
 
 - **Twinclaws** counts down from the seconds on the tag. A plain tag shows **Now**.
   The title adds **Ice** when you carry Holy Ice. This checks inventory only.
+  `twinclaws_cue_seconds` (0 is off, up to 3) adds a second message, **Holy Ice now**, that long before the hit.
 - **Mania** starts on the tag or after 40 ticks of riding. The ride supplies the countdown.
   The same row shows whether your feet are over green terracotta. Stepping off gives
   **Back on the green**. An unreadable floor leaves the status blank and gives no warning.
@@ -2873,6 +2876,9 @@ heads when that card is installed on The End. Compare the clock with your best f
 The meter turns to warning once you pass it. After a kill the card shows tenths and the gap or
 a **New best** chip. Hold the details key for the average, fight count and this profile's
 records, highest tier first within each line.
+
+`/sbu bosses` prints all records of the profile, and `/sbu bosses forget revenant 5` forgets one of them with its
+average, for example after a change of gear.
 
 Quest progress arms the clock. Timing starts at the earlier of your own boss appearing and
 the sidebar changing to `Slay the boss!`. Joining an active fight gives an estimate marked

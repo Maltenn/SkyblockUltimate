@@ -256,4 +256,17 @@ class BloodfiendTest {
         game.ticks(2);
         cleared();
     }
+
+    @Test
+    void secondMessageWhenItIsTimeForIce() {
+        game.kernel().settings().set(Bloodfiend.TWINCLAWS_CUE, 1.0);
+        read("Me", NORMAL, tag("TWINCLAWS 1.8s"));
+        assertFalse(game.alerts().contains("title Twinclaws now"));
+        now = 900;
+        game.ticks(2);
+        assertTrue(game.alerts().contains("title Twinclaws now"));
+        now = 1200;
+        game.ticks(2);
+        assertEquals(1, Collections.frequency(game.alerts(), "title Twinclaws now"));
+    }
 }

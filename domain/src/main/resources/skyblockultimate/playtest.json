@@ -4764,6 +4764,7 @@
           ],
           "judge": [
             "Twinclaws countdown matches the tag and the hit",
+            "Second Twinclaws message set to 1: Holy Ice still works",
             "Mania hits 0 at landing and ring status matches your feet",
             "Steak! shows exactly when the stake works",
             "Spring row and label match the spring",
@@ -9067,6 +9068,7 @@
             "K on a rerolled run still to open",
             "+1 leaves a run whose chests are not worth a key",
             "Reroll turns red only on a chest worth keeping",
+            "Number on Reroll is your count of Kismet Feathers",
             "Rare reward notice once, with chest and value"
           ],
           "features": [
@@ -9932,6 +9934,7 @@
             "Card shows all four and the total",
             "Numbers match the tags and the sidebar",
             "Lowest and Hold name the right Guardian",
+            "Details name the Guardian being hit",
             "Window time matches the revive",
             "A revive is noticed",
             "No label shows through a wall",
@@ -10413,7 +10416,8 @@
             "Swallowed in ends as you are inside",
             "Boxes sit on the pods and go after one breaks",
             "Note the purchase line and the 3, 2, 1",
-            "Supplies, fuel, pods and deaths match the chat"
+            "Supplies, fuel, FRESH calls, pods and deaths match the chat",
+            "Your arrows match what left the quiver"
           ],
           "features": [
             "kuudra-stun",

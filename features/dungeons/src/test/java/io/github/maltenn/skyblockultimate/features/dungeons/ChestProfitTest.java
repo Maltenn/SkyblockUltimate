@@ -4,7 +4,9 @@ import static io.github.maltenn.skyblockultimate.features.dungeons.ChestProfit.*
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -267,5 +269,24 @@ class ChestProfitTest {
         settings.set(PRICE, "sell");
         assertFalse(panel().contains("NPC"));
         assertEquals(140L, values.get(BEST_PROFIT).orElseThrow());
+    }
+
+    @Test
+    void countsYourFeathers() {
+        Runnable open = () -> page("Gold Chest", item(1, "Wither Essence x8"), item(31, "Open Reward Chest", "FREE"),
+                item(32, "Reroll Chest"));
+        run("");
+        settings.set(REROLL_BELOW, 100L);
+        open.run();
+        assertFalse(panel().contains("Kismet"), "the inventory was not read yet");
+        game.kernel().events().post(new InventorySnapshot(Map.of()));
+        assertTrue(panel().contains("Kismet Feathers0"), panel());
+        assertEquals("0", decoration(state.menu().orElseThrow(), 32).orElseThrow().text().orElseThrow());
+        var sacks = values.publish(SackStock.STOCK);
+        sacks.set(new SackStock(List.of(new SackStock.Entry("Kismet Feather", Optional.of("KISMET_FEATHER"), 3, true, 0))));
+        assertTrue(panel().contains("Kismet Feathers3"), panel());
+        settings.set(FEATHERS, false);
+        assertTrue(decoration(state.menu().orElseThrow(), 32).isEmpty());
+        assertFalse(panel().contains("Feathers"));
     }
 }
