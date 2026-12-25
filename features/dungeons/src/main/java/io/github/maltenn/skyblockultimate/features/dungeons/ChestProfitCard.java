@@ -55,7 +55,8 @@ final class ChestProfitCard {
     private static Element line(Line line, Notes notes) {
         String name = notes.favorite().test(line) ? STAR + " " + line.name() : line.name();
         return switch (line.status()) {
-            case UNKNOWN -> Ui.row(name, "No price");
+            // The "+" on the profit says that something has no price.
+            case UNKNOWN -> Ui.row(name, "");
             case NO_MARKET -> Ui.row(name, "Not sold");
             case IGNORED -> Ui.hint(name);
             case MINIMUM -> Ui.row(name, number(line.value()) + " min");
@@ -72,7 +73,8 @@ final class ChestProfitCard {
         rows.add(Ui.row("Cost", quote(r.chest().coins())));
         if (r.key() != 0) rows.add(Ui.row("Key", quote(r.key())));
         if (r.feather() != 0) rows.add(Ui.row("Kismet", quote(r.feather())));
-        rows.add(Ui.row("Profit", profit(r), tone(r)));
+        // Without a cost there is no profit to name: the row above says why.
+        if (r.knownCost() || r.chest().opened()) rows.add(Ui.row("Profit", profit(r), tone(r)));
     }
 
     static Element hover(Result r, Notes notes) {

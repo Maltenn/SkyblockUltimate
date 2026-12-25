@@ -103,7 +103,7 @@ class RecipeBookModelTest {
         assertTrue(slot(40).lore().contains("Can make now"));
         menu.click(53, 0);
         assertEquals("Page 2/2", slot(49).name());
-        assertTrue(slot(40).lore().containsAll(List.of("6h", "Cost ?")));
+        assertTrue(slot(40).lore().contains("6h") && slot(40).lore().stream().noneMatch(l -> l.startsWith("Cost")));
         assertFalse(viewed.getLast().containsKey("profit"));
         menu.click(45, 0);
         assertEquals("Craft", slot(40).name());
@@ -115,7 +115,7 @@ class RecipeBookModelTest {
         menu.click(53, 0);
         assertEquals("Page 2/2", slot(49).name());
         menu.click(0, 0);
-        assertEquals(List.of("Sells ?", "Can make now"), slot(40).lore());
+        assertEquals(List.of("Can make now"), slot(40).lore());
         menu.click(51, 0);
         assertEquals("Page 2/2", slot(49).name());
         menu.click(47, 0);
@@ -204,7 +204,7 @@ class RecipeBookModelTest {
     @Test void katAndListRoundTrip() {
         settings.set(ShoppingList.ITEMS, "GEM:2");
         open("FROG;1");
-        assertTrue(slot(40).lore().containsAll(List.of("500 coins", "6h", "Sells ?")));
+        assertTrue(slot(40).lore().containsAll(List.of("500 coins", "6h")));
         menu.click(47, 0);
         assertEquals(List.of(new ShoppingListBook.Goal("GEM", 2), new ShoppingListBook.Goal("FROG;1", 1)),
                 ShoppingListBook.resolve(settings.get(ShoppingList.ITEMS), "", game.prices(), recipes).goals());

@@ -40,7 +40,7 @@ final class TuningCard {
 
     private static Element header(ValueReader values) {
         Long free = values.get(UNSPENT).orElse(null);
-        if (free == null) return Ui.header("Tuning", Ui.chip("?", Tone.NEUTRAL));
+        if (free == null) return Ui.header("Tuning");
         String prefix = values.get(EXACT).orElse(false) ? "" : "~";
         return Ui.header("Tuning", free > 0 ? Ui.chip(prefix + free + " unspent", Tone.WARNING)
                 : Ui.chip(prefix + "All spent", Tone.SUCCESS));

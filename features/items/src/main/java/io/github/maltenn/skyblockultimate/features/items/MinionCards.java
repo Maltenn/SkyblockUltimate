@@ -43,12 +43,14 @@ final class MinionCards {
             u.buy().entrySet().stream().limit(3).forEach(e ->
                     body.add(Ui.row("Buy", names.apply(e.getKey()) + " ×" + amount(e.getValue()))));
         }
-        body.add(price(u, purse));
+        var price = price(u, purse);
+        if (price != Element.EMPTY) body.add(price);
         u.where().ifPresent(npc -> body.add(Ui.row("At", npc.replace(" (NPC)", ""))));
     }
 
     private static Element price(Upgrade u, long purse) {
         if (u.ready() && u.fee() == 0) return Ui.row("Cost now", "Ready to craft", Tone.SUCCESS);
+        if (u.coins().isEmpty()) return Element.EMPTY;
         return Ui.row("Cost now", coins(u.coins()), u.coins().orElse(0) > purse ? Tone.WARNING : Tone.NEUTRAL);
     }
 
@@ -130,8 +132,9 @@ final class MinionCards {
         // Without every page the count is too low, so the price would be of another slot.
         slot.filter(p -> p.complete() && data.complete())
                 .ifPresent(p -> rows.add(Ui.row("Slot cost", "~" + Format.coins(p.coins()))));
-        if (!cheapest.isEmpty()) rows.add(Ui.header("Cheapest upgrades"));
-        for (var u : cheapest) {
+        var known = cheapest.stream().filter(u -> u.ready() || u.coins().isPresent() || u.held() > 0).toList();
+        if (!known.isEmpty()) rows.add(Ui.header("Cheapest upgrades"));
+        for (var u : known) {
             String label = u.minion() + " " + Format.roman(u.tier());
             if (u.ready()) rows.add(Ui.row(label, "Ready", Tone.SUCCESS));
             else rows.add(Ui.row(label, u.coins().isEmpty() && u.held() > 0

@@ -235,7 +235,7 @@ final class CraftPlanner {
             }
         }
         if (shorts > 0) return new Preset(crafts, status + (shorts > 1 ? " +" + (shorts - 1) + " more" : ""), false);
-        if (uncertain) return new Preset(crafts, "?", false);
+        if (uncertain) return new Preset(crafts, "Check stock", false);
         return new Preset(crafts, ready, true);
     }
 

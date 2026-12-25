@@ -104,9 +104,10 @@ final class AnvilPlan {
         String name = name(step.id());
         String left = roman(step.left());
         String right = roman(step.right());
-        String result = step.result() < 0 ? "?" : roman(step.result());
+        String result = step.result() < 0 ? "" : roman(step.result());
         return switch (step.kind()) {
-            case UPGRADE, UNKNOWN -> name + " " + left + " + " + right + " → " + result;
+            case UNKNOWN -> name + " " + left + " + " + right;
+            case UPGRADE -> name + " " + left + " + " + right + " → " + result;
             case RAISE -> name + " " + left + " → " + result;
             case ADD -> name + " " + result + " added";
             case KEEP_WASTED -> name + " " + result + " kept · book " + right + " wasted";
