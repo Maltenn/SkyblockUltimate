@@ -241,11 +241,9 @@ public final class EndProtector implements Feature {
     }
 
     private boolean readTab(String line) {
-        var existing = AreaBosses.PROTECTOR_TAB.compiled().matcher(line);
-        var phase = ProtectorPatterns.PHASE.compiled().matcher(line);
-        if (existing.matches()) update(stage.tab(existing.group("stage"), time.instant()), "tab");
-        else if (phase.matches()) update(stage.tab(phase.group("phase"), time.instant()), "tab");
-        else return false;
+        var match = AreaBosses.PROTECTOR_TAB.compiled().matcher(line);
+        if (!match.matches()) return false;
+        update(stage.tab(match.group("stage"), time.instant()), "tab");
         return true;
     }
 

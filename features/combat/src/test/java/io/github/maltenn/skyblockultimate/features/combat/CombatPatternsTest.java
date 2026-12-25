@@ -84,7 +84,7 @@ class CombatPatternsTest {
                 ProtectorPatterns.RISEN,
                 ProtectorPatterns.DOWN,
                 ProtectorPatterns.ZEALOTS,
-                ProtectorPatterns.PHASE,
+                Zealots.SPECIAL,
                 EndFightPatterns.YOUR_DAMAGE,
                 EndFightPatterns.DAMAGER,
                 EndFightPatterns.BOSS_HP,

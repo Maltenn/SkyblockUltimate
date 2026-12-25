@@ -69,8 +69,9 @@ public final class AreaBosses implements Feature {
      * "Protector: (any text)"; the stage words come from the wiki (docs/game/combat-slayers.md).
      */
     static final TextPattern PROTECTOR_TAB = TextPattern.of("tab.combat.protector",
-            "(?:Protector: *)?(?:Stage:? *)?(?<stage>[1-5]|Imminent|Awakening|Summoned|Alive)(?:/5)?!?",
-            "Stage: 3", "Protector: Imminent", "Summoned");
+            "(?:Protector: *)?(?:Stage:? *)?(?<stage>[1-5]|Resting|Dormant|Agitated|Disturbed|Imminent|Awakening|Summoned|Alive)(?:/5)?!?",
+            "Stage: 3", "Protector: Imminent", "Summoned", "Protector: Resting", "Dormant", "Agitated",
+            "Protector: Disturbed");
     /** Source: SkyHanni TabWidget.kt (EYES_PLACED alternatives); OBSERVED */
     static final TextPattern EGG_STATE = TextPattern.of("tab.combat.dragon_state",
             "(?<alive>Dragon spawned!)|Egg respawning!", "Dragon spawned!", "Egg respawning!");

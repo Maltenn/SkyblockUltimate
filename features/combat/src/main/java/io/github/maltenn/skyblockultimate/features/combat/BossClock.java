@@ -16,9 +16,10 @@ final class BossClock {
     record Change(String boss, Edge edge, long seconds) {}
     record Window(long earliest, long latest) {}
 
-    // Unverified estimates in seconds, pending full live cycles for both summon types and each stage.
+    // She is back 2.5 minutes after her death since 0.27.2 (docs/game/guides/bestiary.md, and SkyHanni counts the same).
+    // How that splits into stages is an estimate, pending full live cycles.
     static final Map<String, Window> WINDOWS = Map.of(
-            "slain", new Window(120, 180), "dormant", new Window(90, 120),
+            "slain", new Window(120, 150), "dormant", new Window(90, 120),
             "soon", new Window(60, 90), "awakening", new Window(30, 60),
             "imminent", new Window(0, 30));
     private static final int CALLING = 20;
@@ -40,7 +41,8 @@ final class BossClock {
     private boolean arachneConfirmed;
 
     String broodStage() { return brood; }
-    String protectorStage() { return protector; }
+    /** Null while it rests: nothing to show yet. */
+    String protectorStage() { return "0".equals(protector) ? null : protector; }
     String dragonState() { return dragon; }
     long eyes() { return eyes; }
     String kind() { return kind; }
@@ -86,6 +88,11 @@ final class BossClock {
         String normalized = word.toLowerCase(Locale.ROOT).replace("!", "");
         String stage = switch (normalized) {
             case "1", "2", "3", "4", "5" -> normalized;
+            // The same order as ProtectorStage: each 1,000 Zealots move it one word on.
+            case "resting" -> "0";
+            case "dormant" -> "1";
+            case "agitated" -> "2";
+            case "disturbed" -> "3";
             case "imminent", "awakening" -> "imminent";
             case "alive", "summoned" -> "alive";
             default -> null;
@@ -193,7 +200,7 @@ final class BossClock {
         if ("spawning".equals(dragon)) return DRAGON;
         if ("imminent".equals(protector)) return PROTECTOR;
         boolean progressing = "waiting".equals(dragon) && eyes > 0;
-        if (protector != null && !"alive".equals(protector)
+        if (protectorStage() != null && !"alive".equals(protector)
                 && (!progressing || Integer.parseInt(protector) * 8 >= eyes * 5)) return PROTECTOR;
         return progressing ? DRAGON : null;
     }

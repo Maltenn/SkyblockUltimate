@@ -2,7 +2,7 @@ package io.github.maltenn.skyblockultimate.features.combat;
 
 import java.util.List;
 
-// docs/game/combat-slayers.md, Dragon Weight. SkyHanni's 200/175/150 is the Protector table.
+// docs/game/guides/dragons-and-the-end.md, Loot Quality. SkyHanni's 200/175/150 is the Protector table.
 record DragonWeight(long base, long eyes, long share, boolean minimum) {
     static long base(long place, double damage) {
         if (damage < 1 || place == 0) return 10;
@@ -50,7 +50,8 @@ record DragonWeight(long base, long eyes, long share, boolean minimum) {
             new Gate("ASPECT_OF_THE_DRAGON", "Aspect", 447, null),
             new Gate("DRAGON_HORN", "Horn", 448, DragonKind.SUPERIOR),
             new Gate("ENDER_DRAGON;3", "Epic pet", 449, null),
-            new Gate("ENDER_DRAGON;4", "Legendary pet", 450, null));
+            new Gate("ENCHANTMENT_POWER_7", "Power VII", 450, DragonKind.SUPERIOR),
+            new Gate("ENDER_DRAGON;4", "Legendary pet", 500, null));
 
     List<Gate> qualified(DragonKind kind) {
         return GATES.stream().filter(g -> g.allows(kind) && total() >= g.cost).toList();

@@ -16,7 +16,7 @@ class BossClockTest {
     @Test
     void windowFollowsStageChangesOnly() {
         String[] stages = {"Slain", "Dormant", "Soon", "Awakening", "Imminent"};
-        long[] bounds = {180, 120, 90, 60, 30, 0};
+        long[] bounds = {150, 120, 90, 60, 30, 0};
         for (int i = 0; i < stages.length; i++) {
             Instant now = start.plusSeconds(i * 15L);
             clock.brood(stages[i], now, 30);
@@ -58,6 +58,22 @@ class BossClockTest {
         assertEquals("Dragon", clock.next(start));
         clock.protector("5", start.plusSeconds(13));
         assertEquals("Protector", clock.next(start));
+    }
+
+    @Test
+    void protectorStageWordsCountLikeNumbers() {
+        assertNull(clock.protector("Resting", start));
+        assertNull(clock.protectorStage());
+        assertNull(clock.next(start));
+        var words = java.util.List.of("Dormant", "Agitated", "Disturbed");
+        for (int n = 1; n <= words.size(); n++) {
+            assertNull(clock.protector(words.get(n - 1), start));
+            assertEquals(Integer.toString(n), clock.protectorStage());
+        }
+        assertEquals("Protector", clock.next(start));
+        clock.protector("Summoned", start);
+        assertEquals(new BossClock.Change("Protector", KILLED, 12), clock.protector("Resting", start.plusSeconds(12)));
+        assertNull(clock.protectorStage());
     }
 
     @Test
