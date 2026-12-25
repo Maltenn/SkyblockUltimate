@@ -125,7 +125,7 @@ public final class SettingsPage {
     private final IconButton close;
     private final ScrollList list;
     private final QuietButton undoButton;
-    private final Deque<Undo<?>> undo = new ArrayDeque<>();
+    private final Deque<Step> undo = new ArrayDeque<>();
     private List<Item> items = List.of();
     private List<SettingsCatalog.Row> rows = List.of();
     private String area;
@@ -285,6 +285,38 @@ public final class SettingsPage {
         sheet.relayout();
     }
 
+    /** Words of someone who wants to move a card. */
+    private static final Set<String> MOVES_CARDS = Set.of("hud", "move", "position", "location", "locations", "card", "cards");
+    private Runnable hudEditor;
+    private final QuietButton hudButton = new QuietButton("HUD editor", () -> {
+        if (hudEditor != null) {
+            hudEditor.run();
+        }
+    });
+
+    /** What moves the cards. Its button stands beside the plain list of areas and a search for the HUD. */
+    public void setHudEditor(Runnable value) {
+        hudEditor = value;
+        sheet.relayout();
+    }
+
+    /** That button, for tests. */
+    public Component hudButton() {
+        return hudButton;
+    }
+
+    /** Lists what is not at its default; beside the plain list of areas once there is something. */
+    private final QuietButton changedButton = new QuietButton("Changed", this::showChanges);
+
+    private void showChanges() {
+        search.setText("changed");
+    }
+
+    /** That button, for tests. */
+    public Component changedButton() {
+        return changedButton;
+    }
+
     private Runnable studio;
     private final QuietButton studioButton = new QuietButton("Widgets & rules", () -> {
         if (studio != null) {
@@ -374,6 +406,17 @@ public final class SettingsPage {
     /** The line under the hovered (or focused) setting's name, or nothing. */
     public String description() {
         return sheet.description();
+    }
+
+    /** The line under the focused row, for the narrator; empty when there is none. */
+    public String focusedLine() {
+        UiRoot root = sheet.uiRoot();
+        for (Component at = root == null ? null : root.focused(); at != null; at = at.parent()) {
+            if (at instanceof SettingRow row) {
+                return row.line();
+            }
+        }
+        return "";
     }
 
     public boolean canUndo() {
@@ -485,10 +528,12 @@ public final class SettingsPage {
 
     /** Undoes the last change of this session. */
     public void undo() {
-        Undo<?> last = undo.poll();
+        Step last = undo.poll();
         if (last != null) {
             last.restore();
-            afterValueChange(last.setting);
+            if (last.switches()) {
+                featuresChanged.run();
+            }
             rebuild(false);
         }
     }
@@ -664,7 +709,8 @@ public final class SettingsPage {
     private List<Item> build(List<SettingsCatalog.Row> shown) {
         List<Item> out = new ArrayList<>();
         if (!query.isEmpty()) {
-            List<SettingsCatalog.Row> found = catalog.rows(query);
+            List<SettingsCatalog.Row> found = SettingsSearch.asksForChanges(query) ? catalog.changed(this::listed)
+                    : catalog.rows(query);
             int count = (int) found.stream().filter(r -> r.kind() != SettingsCatalog.Kind.SECTION).count();
             shown.addAll(found);
             out.add(new Results(count));
@@ -1020,10 +1066,85 @@ public final class SettingsPage {
 
     // ---- changes and undo -----------------------------------------------------------------------
 
-    private record Undo<T>(Settings settings, Setting<T> setting, T old) {
-        void restore() {
+    /** One press of Undo. */
+    private sealed interface Step {
+        void restore();
+
+        /** Whether a feature goes on or off with it. */
+        boolean switches();
+    }
+
+    private record Undo<T>(Settings settings, Setting<T> setting, T old) implements Step {
+        @Override
+        public void restore() {
             settings.set(setting, old);
         }
+
+        @Override
+        public boolean switches() {
+            return isSwitch(setting);
+        }
+    }
+
+    /** A feature that was put back to default as a whole. */
+    private record UndoAll(List<Undo<?>> parts) implements Step {
+        @Override
+        public void restore() {
+            parts.forEach(Undo::restore);
+        }
+
+        @Override
+        public boolean switches() {
+            return parts.stream().anyMatch(Undo::switches);
+        }
+    }
+
+    private static boolean isSwitch(Setting<?> setting) {
+        return setting.id().value().endsWith(".enabled");
+    }
+
+    private <T> Undo<T> undoOf(Setting<T> setting) {
+        return new Undo<>(settings, setting, settings.get(setting));
+    }
+
+    private boolean isChanged(Setting<?> setting) {
+        return !Objects.equals(settings.get(setting), setting.defaultValue());
+    }
+
+    /** What the reset mark on a feature puts back: its switch and settings, but no text of the player's. */
+    private List<Setting<?>> changedIn(SettingsCatalog.Row featureRow, List<SettingsCatalog.Row> options) {
+        List<Setting<?>> out = new ArrayList<>();
+        if (isChanged(featureRow.setting())) {
+            out.add(featureRow.setting());
+        }
+        for (SettingsCatalog.Row option : options) {
+            if (!SettingText.ownWords(option.setting()) && !isList.test(option.setting().id().value())
+                    && isChanged(option.setting())) {
+                out.add(option.setting());
+            }
+        }
+        return out;
+    }
+
+    private void resetAll(List<Setting<?>> changed) {
+        List<Undo<?>> parts = new ArrayList<>();
+        changed.forEach(s -> parts.add(undoOf(s)));
+        UndoAll step = new UndoAll(List.copyOf(parts));
+        undo.push(step);
+        changed.forEach(settings::reset);
+        if (step.switches()) {
+            featuresChanged.run();
+        }
+        rebuild(false);
+    }
+
+    private boolean anyChanged() {
+        return areas.stream().anyMatch(a -> catalog.features(a.module()).stream().flatMap(List::stream).anyMatch(this::listed));
+    }
+
+    /** Whether the row belongs in the list of changes. */
+    private boolean listed(SettingsCatalog.Row row) {
+        return !SettingText.kept(row.setting()) && isChanged(row.setting());
     }
 
     private <T> void change(Setting<T> setting, T value) {
@@ -1031,8 +1152,7 @@ public final class SettingsPage {
         if (Objects.equals(old, value)) {
             return;
         }
-        Undo<?> top = undo.peek();
-        if (top == null || !top.setting().equals(setting)) {
+        if (!(undo.peek() instanceof Undo<?> top && top.setting().equals(setting))) {
             undo.push(new Undo<>(settings, setting, old));
         }
         settings.set(setting, value);
@@ -1046,14 +1166,14 @@ public final class SettingsPage {
         if (Objects.equals(old, setting.defaultValue())) {
             return;
         }
-        undo.push(new Undo<>(settings, setting, old));
+        undo.push(undoOf(setting));
         settings.reset(setting);
         afterValueChange(setting);
         rebuild(false);
     }
 
     private void afterValueChange(Setting<?> setting) {
-        if (setting.id().value().endsWith(".enabled")) {
+        if (isSwitch(setting)) {
             featuresChanged.run();
         }
     }
@@ -1084,20 +1204,11 @@ public final class SettingsPage {
             }
             case WHOLE_NUMBER -> {
                 Setting<Long> s = (Setting<Long>) setting;
-                if (s.max() - s.min() <= 1000) {
+                if (!SettingText.typed(s)) {
                     yield new Slider(label, s.min(), s.max(), 1, settings.get(s), v -> change(s, Math.round(v)))
                             .showValue();
                 }
-                yield field(label, String.valueOf(settings.get(s)), 20, c -> c == '-' || Character.isDigit(c), text -> {
-                    try {
-                        long v = Long.parseLong(text.strip());
-                        if (s.validate(v).isPresent()) {
-                            change(s, v);
-                        }
-                    } catch (NumberFormatException e) {
-                        // keep the old value until the text is a number again
-                    }
-                });
+                yield new NumberField(label, s);
             }
             case NUMBER -> {
                 Setting<Double> s = (Setting<Double>) setting;
@@ -1145,6 +1256,46 @@ public final class SettingsPage {
         @Override
         public String label() {
             return name;
+        }
+    }
+
+    /** A number that is typed. While it does not fit, the old value stays and the row says what fits. */
+    private final class NumberField extends TextField {
+        private final String name;
+        private final Setting<Long> setting;
+
+        NumberField(String name, Setting<Long> setting) {
+            super("", new TextEditState(20, c -> c == '-' && setting.min() < 0 || c >= '0' && c <= '9'), text -> number(setting, text)
+                    .ifPresent(v -> change(setting, v)));
+            this.name = name;
+            this.setting = setting;
+            state().setText(String.valueOf(settings.get(setting)));
+        }
+
+        boolean fits() {
+            return number(setting, state().text()).isPresent();
+        }
+
+        @Override
+        public String label() {
+            return name;
+        }
+
+        /** Left with a number that does not fit: show the one that counts. */
+        @Override
+        protected void onBlur() {
+            if (!fits()) {
+                state().setText(String.valueOf(settings.get(setting)));
+                repaint();
+            }
+        }
+    }
+
+    private static java.util.Optional<Long> number(Setting<Long> setting, String text) {
+        try {
+            return setting.validate(Long.parseLong(text));
+        } catch (NumberFormatException e) {
+            return java.util.Optional.empty();
         }
     }
 
@@ -1270,6 +1421,8 @@ public final class SettingsPage {
             kids.add(adopt(soundsButton));
             kids.add(adopt(keysButton));
             kids.add(adopt(studioButton));
+            kids.add(adopt(hudButton));
+            kids.add(adopt(changedButton));
         }
 
         @Override
@@ -1298,6 +1451,12 @@ public final class SettingsPage {
             }
             if (c == studioButton) {
                 return showsStudio();
+            }
+            if (c == hudButton) {
+                return showsHud();
+            }
+            if (c == changedButton) {
+                return showsChanged();
             }
             return true;
         }
@@ -1343,6 +1502,16 @@ public final class SettingsPage {
                 float studioW = studioButton.measure(ctx, Constraints.UNBOUNDED).width();
                 studioButton.setBounds(new Rect(x + w - 6 - 20 - 4 - tourW - studioW, top + 1, studioW, 18), ctx);
                 tourW += studioW + 4;
+            }
+            if (showsHud()) {
+                float hudW = hudButton.measure(ctx, Constraints.UNBOUNDED).width();
+                hudButton.setBounds(new Rect(x + w - 6 - 20 - 4 - tourW - hudW, top + 1, hudW, 18), ctx);
+                tourW += hudW + 4;
+            }
+            if (showsChanged()) {
+                float changedW = changedButton.measure(ctx, Constraints.UNBOUNDED).width();
+                changedButton.setBounds(new Rect(x + w - 6 - 20 - 4 - tourW - changedW, top + 1, changedW, 18), ctx);
+                tourW += changedW + 4;
             }
             float undoW = undoButton.measure(ctx, Constraints.UNBOUNDED).width();
             undoButton.setBounds(new Rect(x + w - 6 - 20 - 4 - tourW - undoW, top + 1, undoW, 18), ctx);
@@ -1398,6 +1567,15 @@ public final class SettingsPage {
             String asked = query.toLowerCase(java.util.Locale.ROOT);
             return studio != null && !showsTour()
                     && (query.isEmpty() ? "everyday".equals(area) : asked.contains("widget") || asked.contains("rule"));
+        }
+
+        private boolean showsHud() {
+            return hudEditor != null && (query.isEmpty() ? area == null
+                    : SettingsSearch.split(query).stream().anyMatch(MOVES_CARDS::contains));
+        }
+
+        private boolean showsChanged() {
+            return query.isEmpty() && area == null && anyChanged();
         }
 
         /** What the hovered setting (else the focused one) says about itself; nothing for a feature. */
@@ -2065,7 +2243,7 @@ public final class SettingsPage {
 
         @Override
         public String label() {
-            return "Results for " + query;
+            return count + (count == 1 ? " result for " : " results for ") + query;
         }
 
         @Override
@@ -2073,7 +2251,7 @@ public final class SettingsPage {
             Rect b = bounds();
             Theme theme = ctx.theme();
             float y = textY(ctx, top() + 2, 14, TextStyle.MEDIUM);
-            String title = "Results";
+            String title = SettingsSearch.asksForChanges(query) ? "Changed by you" : "Results";
             out.text(title, b.x() + 6, y, TextStyle.MEDIUM, theme.color(ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
             if (count > 0) {
                 String n = String.valueOf(count);
@@ -2108,7 +2286,9 @@ public final class SettingsPage {
         @Override
         public void paint(DrawList out, UiContext ctx) {
             Rect b = bounds();
-            out.text("No matches", b.x() + 6, b.y() + 8, TextStyle.BODY, ctx.theme().color(ThemeTokens.TEXT_MUTED),
+            String none = SettingsSearch.asksForChanges(query) ? "Nothing changed: every setting is at its default"
+                    : "Nothing found. Try one word, like pet or chat";
+            out.text(fit(ctx, none, TextStyle.BODY, b.width() - 12), b.x() + 6, b.y() + 8, TextStyle.BODY, ctx.theme().color(ThemeTokens.TEXT_MUTED),
                     TextShadow.NONE);
             clear.paint(out, ctx);
         }
@@ -2303,6 +2483,8 @@ public final class SettingsPage {
         /** The last setting under its feature: the branch ends here. */
         private final boolean last;
         private final Component control;
+        /** A feature's settings, for its reset mark. */
+        private final List<SettingsCatalog.Row> options;
         private Rect resetRect = Rect.EMPTY;
         /** The right one of two settings in a row: its own small indent and no tree lines. */
         private boolean half;
@@ -2317,6 +2499,7 @@ public final class SettingsPage {
             this.chevron = chevron;
             this.nested = nested;
             this.last = last;
+            this.options = featureRow ? optionsOf(model) : List.of();
             this.control = adopt(featureRow
                     ? new Toggle(model.label(), settings.get(toggleOf(model)), v -> {
                         change(toggleOf(model), v);
@@ -2350,7 +2533,12 @@ public final class SettingsPage {
 
         /** The line under the name: what it does, or why it cannot be changed now. */
         private String line() {
-            return featureRow ? model.description() : description();
+            if (featureRow) {
+                return nested && openable && isOpen(model) && !featureOn(model) ? "Off. Turn it on to change these settings"
+                        : model.description();
+            }
+            return control instanceof NumberField field && !field.fits()
+                    ? "Not set: type a number, " + SettingText.range(model.setting()) : description();
         }
 
         private String key() {
@@ -2410,15 +2598,48 @@ public final class SettingsPage {
             float x = b.right() - rightInset() - w;
             float y = lineTop();
             control.setBounds(new Rect(x, y, w, ROW_HEIGHT), ctx);
-            resetRect = featureRow ? Rect.EMPTY : new Rect(x - 4 - 12, y, 12, ROW_HEIGHT);
+            resetRect = new Rect(x - 4 - 12, y, 12, ROW_HEIGHT);
         }
 
         private boolean changed() {
+            if (featureRow) {
+                return !changedIn(model, options).isEmpty();
+            }
             // No reset mark on a list: one click would throw the whole of it away.
-            if (featureRow || model.setting() == null || isList.test(model.setting().id().value())) {
+            return !isList.test(model.setting().id().value()) && isChanged(model.setting());
+        }
+
+        /** A feature that is off can be put back too: that may be what turns it on. */
+        private boolean resettable() {
+            return changed() && enabled();
+        }
+
+        private void putBack() {
+            if (featureRow) {
+                resetAll(changedIn(model, options));
+            } else {
+                reset(model.setting());
+            }
+        }
+
+        /** What a click on the reset mark does, in place of the name while the pointer is on the mark. */
+        private String resetHint() {
+            if (featureRow) {
+                int n = changedIn(model, options).size();
+                return n == 1 ? "Put 1 change back" : "Put " + n + " changes back";
+            }
+            String standard = SettingText.standard(model.setting(), catalog);
+            return standard.isEmpty() ? "Back to empty" : "Back to " + standard;
+        }
+
+        /** Delete puts the focused setting back, unless it is text that is being edited. */
+        @Override
+        public boolean onKey(KeyEvent event) {
+            if (event.key() != Key.DELETE || !resettable()) {
                 return false;
             }
-            return !Objects.equals(settings.get(model.setting()), model.setting().defaultValue());
+            putBack();
+            return true;
         }
 
         @Override
@@ -2431,8 +2652,8 @@ public final class SettingsPage {
                 return false; // the gap under the row is nobody's
             }
             feel(key(), sheet.context).press();
-            if (changed() && enabled() && resetRect.contains(event.x(), event.y())) {
-                reset(model.setting());
+            if (resettable() && resetRect.contains(event.x(), event.y())) {
+                putBack();
                 return true;
             }
             if (openable) {
@@ -2510,15 +2731,17 @@ public final class SettingsPage {
                     : hot || focusWithin() ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY);
             TextStyle style = featureRow && nested ? TextStyle.MEDIUM : TextStyle.BODY;
             float lineY = lineTop();
-            drawLabel(out, ctx, fit(ctx, model.label(), style, room), labelX, textY(ctx, lineY, ROW_HEIGHT, style), style,
+            boolean resetHot = isHovered() && resetRect.contains(lastX, lastY) && resettable();
+            drawLabel(out, ctx, fit(ctx, resetHot ? resetHint() : model.label(), style, room), labelX, textY(ctx, lineY, ROW_HEIGHT, style), style,
                     color);
             if (twoLine()) {
                 String desc = fit(ctx, line(), TextStyle.CAPTION, control.bounds().x() - 20 - labelX);
+                boolean wrong = control instanceof NumberField field && !field.fits();
                 out.text(desc, labelX, Math.round(lineY + ROW_HEIGHT - 3), TextStyle.CAPTION,
-                        theme.color(on ? ThemeTokens.TEXT_MUTED : ThemeTokens.TEXT_DISABLED), TextShadow.NONE);
+                        theme.color(!on ? ThemeTokens.TEXT_DISABLED : wrong ? ThemeTokens.WARNING : ThemeTokens.TEXT_MUTED),
+                        TextShadow.NONE);
             }
             if (changed() && on) {
-                boolean resetHot = isHovered() && resetRect.contains(lastX, lastY);
                 String glyph = "↺";
                 float gw = ctx.measurer().width(glyph, TextStyle.BODY);
                 out.text(glyph, Math.round(resetRect.centerX() - gw / 2), textY(ctx, lineY, ROW_HEIGHT, TextStyle.BODY),
