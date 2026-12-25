@@ -225,7 +225,7 @@ class MagicalPowerTest {
 
     @Test
     void accessoriesOnly() {
-        assertEquals(List.of("+16 Magical Power · recomb +6"), tooltip("A", "LEGENDARY ACCESSORY", 0));
+        assertEquals(List.of("+16 Accessory Power · recomb +6"), tooltip("A", "LEGENDARY ACCESSORY", 0));
         assertEquals(List.of("+22 Accessory Power"), tooltip("A", "MYTHIC ACCESSORY", 1));
         assertEquals(List.of("+32 Magical Power · recomb +12"), tooltip("HEGEMONY_ARTIFACT", "LEGENDARY ACCESSORY", 0));
         assertEquals(List.of("+8 Magical Power · recomb +4"), tooltip("RIFT_PRISM", "RARE ACCESSORY", 0));
