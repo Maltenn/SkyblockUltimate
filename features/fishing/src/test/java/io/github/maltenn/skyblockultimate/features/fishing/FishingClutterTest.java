@@ -7,13 +7,23 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Party;
+import io.github.maltenn.skyblockultimate.api.skyblock.PartyChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.PartyInfo;
+import io.github.maltenn.skyblockultimate.api.skyblock.PartyMember;
+import io.github.maltenn.skyblockultimate.api.skyblock.PartyRole;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.world.Box;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -80,6 +90,57 @@ class FishingClutterTest {
         assertTrue(limits.current().hideChum());
         settings.set(FishingClutter.LINGER_SECONDS, 0L);
         assertTrue(limits.current().none());
+    }
+
+    @Test
+    void strangersAtTheBobberAreHiddenAndFriendsStay() {
+        String friend = "00000000-0000-4000-8000-000000000002";
+        var bobber = new java.util.concurrent.atomic.AtomicReference<Vec3>();
+        var requests = new java.util.concurrent.atomic.AtomicInteger();
+        replay.services().setPlayerPosition(new PlayerPosition() {
+            @Override public boolean available() { return true; }
+            @Override public Optional<Vec3> feet() { return Optional.of(new Vec3(0, 64, 0)); }
+            @Override public Optional<Vec3> bobber() { return Optional.ofNullable(bobber.get()); }
+        });
+        replay.services().setParty(new Party() {
+            @Override public boolean available() { return true; }
+            @Override public boolean refresh() { return requests.incrementAndGet() > 0; }
+            @Override public Optional<String> uuid(String name) { return Optional.empty(); }
+            @Override public Optional<String> name(String uuid) {
+                return uuid.equals(friend) ? Optional.of("Friend") : Optional.empty();
+            }
+            @Override public Optional<Vec3> position(String uuid) { return Optional.empty(); }
+        });
+        bobber.set(new Vec3(10, 64, 0));
+        replay.ticks(60);
+        assertTrue(limits.current().local().players().isEmpty());
+        assertEquals(0, requests.get());
+        settings.set(FishingClutter.PLAYERS, true);
+        replay.ticks(30);
+        assertEquals(1, requests.get());
+        // Nobody disappears before the party is known or the request had its two seconds.
+        assertTrue(limits.current().local().players().isEmpty());
+        replay.kernel().events().post(new PartyChanged(new PartyInfo(true,
+                List.of(new PartyMember(friend, PartyRole.LEADER, false)), 0)));
+        replay.ticks(5);
+        assertEquals(Set.of(new Box(new Vec3(5, 59, -5), new Vec3(15, 69, 5))), limits.current().local().players());
+        assertEquals(Set.of("friend"), limits.current().local().keepPlayers());
+        bobber.set(new Vec3(10.2, 64.1, 0));
+        replay.ticks(5);
+        assertEquals(1, limits.current().local().players().size());
+        assertTrue(limits.current().local().players().contains(new Box(new Vec3(5, 59, -5), new Vec3(15, 69, 5))));
+        bobber.set(null);
+        replay.ticks(50);
+        assertFalse(limits.current().local().players().isEmpty());
+        replay.ticks(15);
+        assertTrue(limits.current().local().players().isEmpty());
+        bobber.set(new Vec3(20, 64, 0));
+        replay.ticks(5);
+        assertFalse(limits.current().local().players().isEmpty());
+        settings.set(FishingClutter.PLAYERS, false);
+        replay.ticks(5);
+        assertTrue(limits.current().local().players().isEmpty());
+        assertEquals(1, requests.get());
     }
 
     @Test

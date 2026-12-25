@@ -3188,6 +3188,45 @@ roster marks (`hud-party`)
 and hiding share lines (`chat-hide`). There is no per-species picker. RareHighlight,
 SeaCreatureFights and RareCreatures remain unchanged.
 
+### Party catches (`fishing.party_catches`)
+
+On by default, without a sound. When a party member's mod writes a rare catch to the party, a notice says who, what and
+how far: `Finch caught Thunder · 24 m`, `River caught 2x Yeti`, `Finch cocooned Water Hydra`. It reads the lines of Feesh,
+SkyHanni, RFU and our own share key. Only species marked rare in the catch catalog count, so a joke like "I caught a cold!"
+stays chat. Nothing is ever sent.
+
+- The distance is to your friend, when they are drawn in your lobby, or to the place in our own share line.
+- A friend in another lobby gets a small line instead of a notice: there is nothing to run to yet.
+- Your own lines are left alone, and two mods writing about one catch count once (five seconds).
+- The rare creature highlight and this feature tell about one creature once: after the party line there is no second
+  `Thunder nearby`, and after that notice the party line only adds a small line with the name.
+- Silent in Dungeons and Kuudra.
+
+Under `fishing.party_catches.`: `cocoons` (on) and `sound` (off, the "something rare is near" sound). The trigger
+`fishing.party_catch` has `species`, `name`, `rarity`, `count`, `cocooned` and `distance` (-1 when not known). Player names
+are not published.
+
+**Not verified yet.** Record one party line of each mod, with a rank and without, and one with an icon behind the name.
+
+### Slugfish timer (`fishing.slugfish`)
+
+A Slugfish bites only when the bobber was in the lava for 20 seconds, down to 10 with a level 100 Slug (each level takes off
+a tenth of a second). The card counts down to the first bite that can be one: `in 8s`, `in 8s · skip this bite` when the
+game's own bite countdown ends too soon, `Next bite counts`, `Reel in`. A bite that comes too early also gets a small line.
+
+It is there only on the Crimson Isle, with the bobber in lava, while you want a Slugfish:
+
+- a faction quest in the tab list asks for one that you have not caught yet,
+- your Slug is out, or
+- it is one of the last three kinds that your next trophy rank needs.
+
+Under `fishing.slugfish.`: `when` (`wanted`, or `always` for any lava on the isle), `early` (on) and `sound` (off, two soft
+notes when the time is reached). The value is `fishing.slugfish_seconds`, the trigger `fishing.slugfish_ready` with `seconds`.
+
+**Not verified yet.** Whether the 20 seconds start at the cast or in the lava: the timer takes the later one, so it can be a
+little late and never too early. Whether a bite you let go keeps the time running. Whether other pets or gear change it.
+The Slug's effect is Skyblocker's (`FishingHudWidget.java`).
+
 ### Fishing areas (#475, `fishing.areas`)
 
 One SAFE card follows your fishing spot. It starts enabled below Lootshare range. The header
@@ -7571,7 +7610,11 @@ whether the feature holds a render limit.
   hook and near you, including casts and retrieves. Relative sounds always play.
   `sound_ids` defaults to bobber splash, throw, retrieve and generic splash.
 
-All four switches start on. Both lists accept comma-separated namespaced ids. Distance is
+- `players` (off by default) leaves other players undrawn within `player_radius` blocks of your bobber (5, from 1 to 10), so that
+  nobody stands in front of it. It starts with the cast, not with the catch, and stays three seconds between casts, so people do
+  not flicker. Your party stays visible: until the party is known nobody is hidden, for at most two seconds.
+
+The other four switches start on. Both lists accept comma-separated namespaced ids. Distance is
 a proxy for ownership, so another player's effects inside the radius can still come through.
 The filter leaves your bite marker alone. Separate bite and performance settings still apply
 through the shared strictest-wins limits. Only local drawing and playback change. No entity
