@@ -184,6 +184,7 @@ public final class DianaBurrows implements Feature {
     private ValuePublisher<Long> stops, length, saving;
     private ValuePublisher<String> warp;
     private String firstWarp;
+    private int skipped;
     private long since = -1, putAway = -1, lastNotice = -2000;
 
     @Override
@@ -480,7 +481,21 @@ public final class DianaBurrows implements Feature {
         notified.clear();
     }
 
+    /**
+     * Without the spade in hand only your own way changes anything. So three blocks, for which the route
+     * holds anyway, or a second pass between looks.
+     */
+    private void pulse() {
+        boolean quiet = since < 0 && watch == null && !settings.get(LINE) && !guesser.watching() && scanOrigin != null;
+        if (quiet && ++skipped < 5) {
+            Vec3 feet = position.feet().orElse(null);
+            if (feet != null && feet.distanceTo(scanOrigin) < 3) return;
+        }
+        refresh();
+    }
+
     private void refresh() {
+        skipped = 0;
         if (!active()) {
             // Without the perk there are no burrows. On another island they wait.
             if (values.get(RITUAL).orElse(true)) leave();
@@ -534,7 +549,7 @@ public final class DianaBurrows implements Feature {
         if (place == null) castFrom.clear();
         else castFrom.set(place);
         boolean needed = failed || watch != null || !all.isEmpty() || !guesses.isEmpty() || guesser.watching();
-        if (needed && timer == null) timer = context.scheduler().every(4, this::refresh);
+        if (needed && timer == null) timer = context.scheduler().every(4, this::pulse);
         if (!needed && timer != null) {
             timer.close();
             timer = null;
@@ -553,8 +568,10 @@ public final class DianaBurrows implements Feature {
         mob.set(mobs);
         treasure.set(treasures);
         if (!guesses.isEmpty()) {
-            all = new ArrayList<>(all);
-            all.addAll(guesses);
+            var stops = new ArrayList<Burrow>(all.size() + guesses.size());
+            stops.addAll(all);
+            stops.addAll(guesses);
+            all = stops;
         }
         chains.prune(all, now);
         if (chains.active() == 0) count.clear();
@@ -737,7 +754,7 @@ public final class DianaBurrows implements Feature {
     }
 
     private void draw(List<Burrow> order, Vec3 player) {
-        List<Shape> output = new ArrayList<>();
+        List<Shape> output = new ArrayList<>(3 * order.size() + 1);
         boolean walls = settings.get(THROUGH_WALLS);
         int number = 0;
         for (Burrow b : order) {

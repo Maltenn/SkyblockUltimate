@@ -48,6 +48,7 @@ final class BurrowTracker {
         final long[] puff = new long[KINDS.length];
         long last, ignoreUntil, near = -1;
         Block block;
+        private Burrow view;
         double x, y, z, xx, zz, kindHeight;
         int count, samples, totalVotes;
         BurrowKind kind = BurrowKind.UNKNOWN;
@@ -62,7 +63,10 @@ final class BurrowTracker {
         int bz() { return (int) Math.floor(z / count); }
 
         Burrow snapshot() {
-            return new Burrow(id, bx(), by(), bz(), kind, new Vec3(bx() + .5, by() + 1, bz() + .5), first, last);
+            int x = bx(), y = by(), z = bz();
+            if (view == null || view.last != last || view.kind != kind || view.x != x || view.y != y || view.z != z)
+                view = new Burrow(id, x, y, z, kind, new Vec3(x + .5, y + 1, z + .5), first, last);
+            return view;
         }
 
         boolean ready() {
@@ -239,20 +243,31 @@ final class BurrowTracker {
     // A negative spadeSince means the player put the spade away.
     List<Event> expire(Vec3 player, long spadeSince, long now) {
         clusters.removeIf(c -> c.ignoreUntil != 0 ? now >= c.ignoreUntil : c.block == null && now - c.last >= 5000);
-        var events = new ArrayList<Event>();
-        for (Cluster c : List.copyOf(confirmed.values())) {
-            boolean near = spadeSince >= 0 && c.snapshot().centre.distanceTo(player) <= SCAN_RANGE;
+        if (confirmed.isEmpty()) return List.of();
+        List<Cluster> gone = List.of();
+        for (Cluster c : confirmed.values()) {
+            boolean near = spadeSince >= 0 && square(c.bx() + .5 - player.x()) + square(c.by() + 1 - player.y())
+                    + square(c.bz() + .5 - player.z()) <= SCAN_RANGE * SCAN_RANGE;
             if (!near) c.near = -1;
             else if (c.near < 0) c.near = now;
             // The silence starts on arrival. Particles do not reach a player who was too far away.
             boolean silent = near && now - c.last >= 4000 && now - Math.max(c.near, spadeSince) >= SCAN_MILLIS;
-            if (silent || now - c.last >= KEEP) events.add(remove(c, "gone", now));
+            if (silent || now - c.last >= KEEP) {
+                if (gone.isEmpty()) gone = new ArrayList<>();
+                gone.add(c);
+            }
         }
+        if (gone.isEmpty()) return List.of();
+        var events = new ArrayList<Event>();
+        for (Cluster c : gone) events.add(remove(c, "gone", now));
         return events;
     }
 
     List<Burrow> burrows() {
-        return confirmed.values().stream().map(Cluster::snapshot).toList();
+        if (confirmed.isEmpty()) return List.of();
+        var all = new ArrayList<Burrow>(confirmed.size());
+        for (Cluster c : confirmed.values()) all.add(c.snapshot());
+        return all;
     }
 
     /** Burrows belong to the player and stay after a lobby change. Half-seen ones do not. */
