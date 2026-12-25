@@ -141,7 +141,9 @@ class MuteSoundsTest {
         assertEquals(1, rules.gain(BAT, 1, 1f));
         assertEquals(.1f, rules.gain(PLING, 1, 1.5f));
         assertEquals(List.of("Note block pling"), open());
-        assertTrue(game.services().modCommands().run("mute reset").done());
+        assertTrue(game.services().modCommands().run("mute reset").text().endsWith("/sbu mute reset confirm"));
+        assertTrue(rules.adjusting(), "asks first");
+        assertTrue(game.services().modCommands().run("mute reset confirm").done());
         assertFalse(rules.adjusting());
         assertFalse(game.services().modCommands().run("mute loud").done());
     }

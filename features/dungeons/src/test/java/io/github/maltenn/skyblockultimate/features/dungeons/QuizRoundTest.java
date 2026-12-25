@@ -8,6 +8,17 @@ import org.junit.jupiter.api.Test;
 
 class QuizRoundTest {
     @Test
+    void theCardSaysWhatTheQuestionIsAbout() {
+        assertEquals("Fairy Souls", Quiz.topic("souls_hub"));
+        assertEquals("Rogue sword", Quiz.topic("rogue_sword"));
+        assertEquals("", Quiz.topic(""));
+        for (var entry : QuizData.ENTRIES) {
+            if (entry.slug().startsWith("not_")) assertTrue(Quiz.topic(entry.slug()).startsWith("Not "), entry.slug());
+            assertFalse(Quiz.topic(entry.slug()).contains("_"), entry.slug());
+        }
+    }
+
+    @Test
     void exactlyOneOrAbstain() {
         var round = new QuizRound();
         assertEquals("waiting", round.state());

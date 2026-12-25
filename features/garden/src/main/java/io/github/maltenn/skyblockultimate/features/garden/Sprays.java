@@ -30,7 +30,7 @@ import java.util.Optional;
 public final class Sprays implements Feature {
     private static final String PREFIX = "garden.sprays.";
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
-    public static final Setting<Boolean> SHOW_UNSPRAYED = Setting.toggle(PREFIX + "show_unsprayed", false);
+    public static final Setting<Boolean> SHOW_UNSPRAYED = Setting.toggle(PREFIX + "show_unsprayed", false).onlyIf(HUD);
     public static final Setting<String> AIM = Setting.text(PREFIX + "aim", "farming");
     public static final Setting<Long> WARN_MINUTES = Setting.wholeNumber(PREFIX + "warn_minutes", 0, 0, 30);
     public static final Setting<Boolean> ENDED_ALERT = Setting.toggle(PREFIX + "ended_alert", true);

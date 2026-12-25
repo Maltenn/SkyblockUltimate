@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -32,9 +33,9 @@ public final class CooldownSlots implements Feature {
     public static final Setting<Boolean> TOOLTIP = Setting.toggle(PREFIX + "tooltip", true);
     public static final Setting<Boolean> READY_FLASH = Setting.toggle(PREFIX + "ready_flash", true);
     public static final Setting<Long> MIN_SECONDS = Setting.wholeNumber(PREFIX + "min_seconds", 2, 0, 60);
-    public static final Setting<String> COLOR_COOLING = Setting.text(PREFIX + "color_cooling", "FFAA00");
-    public static final Setting<String> COLOR_SOON = Setting.text(PREFIX + "color_soon", "FF5555");
-    public static final Setting<String> COLOR_READY = Setting.text(PREFIX + "color_ready", "55FF55");
+    public static final Setting<String> COLOR_COOLING = Setting.color(PREFIX + "color_cooling", "FFAA00");
+    public static final Setting<String> COLOR_SOON = Setting.color(PREFIX + "color_soon", "FF5555");
+    public static final Setting<String> COLOR_READY = Setting.color(PREFIX + "color_ready", "55FF55");
 
     public static final ValueKey<String> HELD = ValueKey.of("items.held_cooldown", String.class);
     public static final ValueKey<Double> LEFT = ValueKey.of("items.held_cooldown_left", Double.class);
@@ -98,8 +99,8 @@ public final class CooldownSlots implements Feature {
         }
         options = new CooldownView.Options(settings.get(BAR), settings.get(TEXT), settings.get(TINT),
                 settings.get(TOOLTIP), settings.get(READY_FLASH), settings.get(MIN_SECONDS) * 1000,
-                rgb(settings.get(COLOR_COOLING), SlotText.GOLD), rgb(settings.get(COLOR_SOON), SlotText.RED),
-                rgb(settings.get(COLOR_READY), SlotText.GREEN));
+                rgb(COLOR_COOLING, settings), rgb(COLOR_SOON, settings),
+                rgb(COLOR_READY, settings));
         restart();
     }
 
@@ -109,8 +110,8 @@ public final class CooldownSlots implements Feature {
         refresh();
     }
 
-    private static int rgb(String text, int fallback) {
-        return text.matches("[0-9a-fA-F]{6}") ? Integer.parseInt(text, 16) : fallback;
+    private static int rgb(Setting<String> key, Settings settings) {
+        return ColorCode.of(settings.get(key), key) & 0xFFFFFF;
     }
 
     private CooldownView view(SkyblockItem item) {

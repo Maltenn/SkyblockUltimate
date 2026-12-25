@@ -92,6 +92,13 @@ public final class MuteSounds implements Feature, ModCommands.Command {
                         .collect(Collectors.joining("\n"));
             }
             case "reset" -> {
+                int count = SoundRule.parse(settings.get(RULES)).size();
+                if (count > 0) return "This deletes " + (count == 1 ? "your 1 sound setting" : "all " + count + " sound settings")
+                        + ". To do it: /sbu mute reset confirm";
+                settings.reset(RULES);
+                return "Every sound plays as usual";
+            }
+            case "reset confirm" -> {
                 settings.reset(RULES);
                 return "Every sound plays as usual";
             }

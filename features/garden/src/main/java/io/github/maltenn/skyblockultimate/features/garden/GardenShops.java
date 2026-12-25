@@ -21,10 +21,10 @@ import static io.github.maltenn.skyblockultimate.features.garden.ShopRead.*;
 public final class GardenShops implements Feature {
     private static final String PREFIX = "garden.shops.";
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
-    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 5, 1, 12);
-    public static final Setting<Boolean> OTHERS = Setting.toggle(PREFIX + "others", true);
+    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 5, 1, 12).onlyIf(PANEL);
+    public static final Setting<Boolean> OTHERS = Setting.toggle(PREFIX + "others", true).onlyIf(PANEL);
     public static final Setting<String> PRICE = Setting.choice(PREFIX + "price", "auto", "auto", "offer", ShopRates.NPC);
-    public static final Setting<Long> STALE = Setting.wholeNumber(PREFIX + "stale_days", 14, 1, 90);
+    public static final Setting<Long> STALE = Setting.wholeNumber(PREFIX + "stale_days", 14, 1, 90).onlyIf(PANEL);
 
     static final ValueKey<Double> WALLET = ValueKey.of("garden.shop_wallet_value", Double.class);
     static final ValueKey<String> OPEN = ValueKey.of("garden.shop_open", String.class);

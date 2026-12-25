@@ -42,9 +42,9 @@ public final class Bestiary implements Feature {
     private static final String PREFIX = "combat.bestiary.";
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
-    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 5, 1, 10);
-    public static final Setting<String> SORT = Setting.choice(PREFIX + "sort", "next", "next", "max", "share", "time");
-    public static final Setting<Boolean> HIDE_LOCKED = Setting.toggle(PREFIX + "hide_locked", true);
+    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 5, 1, 10).onlyIf(PANEL);
+    public static final Setting<String> SORT = Setting.choice(PREFIX + "sort", "next", "next", "max", "share", "time").onlyIf(PANEL);
+    public static final Setting<Boolean> HIDE_LOCKED = Setting.toggle(PREFIX + "hide_locked", true).onlyIf(PANEL);
     public static final Setting<Long> NEAR = Setting.wholeNumber(PREFIX + "near", 0, 0, 1000).more();
     public static final Setting<Boolean> TIER_LINE = Setting.toggle(PREFIX + "tier_line", false).more();
     public static final Setting<Boolean> BUTTON = Setting.toggle(PREFIX + "highlight_button", true);

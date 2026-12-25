@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -54,7 +55,7 @@ public final class DianaBurrows implements Feature {
     public static final Setting<Boolean> OPEN_FACES = Setting.toggle(PREFIX + "open_faces", true).more();
     public static final Setting<Boolean> FILLED = Setting.toggle(PREFIX + "filled", false).more();
     public static final Setting<Boolean> BEAMS = Setting.toggle(PREFIX + "beams", true);
-    public static final Setting<Long> BEAM_DISTANCE = Setting.wholeNumber(PREFIX + "beam_distance", 8, 0, 64);
+    public static final Setting<Long> BEAM_DISTANCE = Setting.wholeNumber(PREFIX + "beam_distance", 8, 0, 64).onlyIf(BEAMS);
     public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
     public static final Setting<Boolean> NUMBERS = Setting.toggle(PREFIX + "numbers", true).more();
     public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", true);
@@ -66,18 +67,18 @@ public final class DianaBurrows implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "alert", false);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false).more();
-    public static final Setting<String> COLOR_START = Setting.text(PREFIX + "color_start", "");
-    public static final Setting<String> COLOR_MOB = Setting.text(PREFIX + "color_mob", "");
-    public static final Setting<String> COLOR_TREASURE = Setting.text(PREFIX + "color_treasure", "");
-    public static final Setting<String> COLOR_UNKNOWN = Setting.text(PREFIX + "color_unknown", "");
+    public static final Setting<String> COLOR_START = Setting.color(PREFIX + "color_start", "FF9ECE6A");
+    public static final Setting<String> COLOR_MOB = Setting.color(PREFIX + "color_mob", "FFF7768E");
+    public static final Setting<String> COLOR_TREASURE = Setting.color(PREFIX + "color_treasure", "FFE0AF68");
+    public static final Setting<String> COLOR_UNKNOWN = Setting.color(PREFIX + "color_unknown", "FFC0CAF5");
 
     public static final Setting<Boolean> ARROW = Setting.toggle(PREFIX + "arrow", true).more();
     public static final Setting<Boolean> GUESS = Setting.toggle(PREFIX + "guess", true);
-    public static final Setting<String> GUESS_COLOR = Setting.text(PREFIX + "guess_color", "");
+    public static final Setting<String> GUESS_COLOR = Setting.color(PREFIX + "guess_color", "FFB18CFF").onlyIf(GUESS);
 
     public static final Setting<Boolean> CHAIN_STEP = Setting.toggle(PREFIX + "chain_step", true).more();
     public static final Setting<Boolean> CHAIN_END = Setting.toggle(PREFIX + "chain_end", true).more();
-    public static final Setting<String> COLOR_CHAIN_END = Setting.text(PREFIX + "color_chain_end", "");
+    public static final Setting<String> COLOR_CHAIN_END = Setting.color(PREFIX + "color_chain_end", "FF7DCFFF").onlyIf(CHAIN_END);
     private static final AcrossWarps<boolean[]> PARTICLES_TOLD = new AcrossWarps<>(() -> new boolean[1]);
     /** A little more than an arm reaches, as a burrow is known to within a block. */
     private static final double CLICK_REACH = 6;
@@ -113,8 +114,9 @@ public final class DianaBurrows implements Feature {
     private SpadeGuesser guesser;
     public static final Setting<Boolean> CAST_ADVICE = Setting.toggle(PREFIX + "cast_advice", true).more();
     public static final Setting<Boolean> SPADE_REMINDER = Setting.toggle(PREFIX + "spade_reminder", true);
-    public static final Setting<Long> SPADE_DISTANCE = Setting.wholeNumber(PREFIX + "spade_distance", 90, 0, 300).more();
-    public static final Setting<Boolean> SPADE_SOUND = Setting.toggle(PREFIX + "spade_sound", false).more();
+    public static final Setting<Long> SPADE_DISTANCE = Setting.wholeNumber(PREFIX + "spade_distance", 90, 0, 300).more()
+            .onlyIf(SPADE_REMINDER);
+    public static final Setting<Boolean> SPADE_SOUND = Setting.toggle(PREFIX + "spade_sound", false).more().onlyIf(SPADE_REMINDER);
     static final ValueKey<Boolean> SPADE_DUE = ValueKey.of("diana.spade_due", Boolean.class);
     static final Id SPADE_TRIGGER = Id.of("world.diana_spade_due");
     private SpadeReminder reminder;
@@ -150,12 +152,13 @@ public final class DianaBurrows implements Feature {
     private String hint;
     public static final Setting<String> ROUTE_COST = Setting.choice(PREFIX + "route_cost", "time", "time", "blocks").more();
     public static final Setting<Boolean> LEARN_TRAVEL = Setting.toggle(PREFIX + "learn_travel", true).more();
-    public static final Setting<Boolean> ROUTE_AGE = Setting.toggle(PREFIX + "route_age", true).more();
-    public static final Setting<Long> ROUTE_AGE_FREE = Setting.wholeNumber(PREFIX + "route_age_free", 60, 0, 600);
-    public static final Setting<Long> ROUTE_AGE_DOUBLE = Setting.wholeNumber(PREFIX + "route_age_double", 180, 30, 1800);
+    public static final Setting<Boolean> ROUTE_AGE = Setting.toggle(PREFIX + "route_age", true).more().onlyIf(ROUTE_COST, "time");
+    public static final Setting<Long> ROUTE_AGE_FREE = Setting.wholeNumber(PREFIX + "route_age_free", 60, 0, 600).onlyIf(ROUTE_AGE);
+    public static final Setting<Long> ROUTE_AGE_DOUBLE = Setting.wholeNumber(PREFIX + "route_age_double", 180, 30, 1800).onlyIf(ROUTE_AGE);
     public static final Setting<String> ROUTE = Setting.choice(PREFIX + "route", "planned", "planned", "nearest");
     public static final Setting<Boolean> ROUTE_WARPS = Setting.toggle(PREFIX + "route_warps", true);
-    public static final Setting<String> ROUTE_WARP_LIST = Setting.text(PREFIX + "route_warp_list", "hub,castle,da,wizard_tower");
+    public static final Setting<String> ROUTE_WARP_LIST = Setting.text(PREFIX + "route_warp_list", "hub,castle,da,wizard_tower")
+            .onlyIf(ROUTE_WARPS);
     public static final Setting<Long> ROUTE_WARP_COST = Setting.wholeNumber(PREFIX + "route_warp_cost", 100, 0, 300);
     public static final Setting<Long> ROUTE_WARP_MIN = Setting.wholeNumber(PREFIX + "route_warp_min", 60, 0, 300);
     public static final Setting<Long> ROUTE_GAIN = Setting.wholeNumber(PREFIX + "route_gain", 10, 0, 50);
@@ -845,21 +848,14 @@ public final class DianaBurrows implements Feature {
     }
 
     private int colour(BurrowKind kind, boolean end) {
-        boolean highlight = end && settings.get(CHAIN_END);
-        int fallback = highlight ? CHAIN_END_COLOUR : kind.colour;
-        String hex = settings.get(highlight ? COLOR_CHAIN_END : switch (kind) {
+        var key = end && settings.get(CHAIN_END) ? COLOR_CHAIN_END : switch (kind) {
             case START -> COLOR_START;
             case MOB -> COLOR_MOB;
             case TREASURE -> COLOR_TREASURE;
             case UNKNOWN -> COLOR_UNKNOWN;
             case GUESS -> GUESS_COLOR;
-        }).strip();
-        if (hex.length() != 6 && hex.length() != 8) return fallback;
-        try {
-            return Integer.parseUnsignedInt(hex, 16) | (hex.length() == 6 ? 0xFF000000 : 0);
-        } catch (NumberFormatException invalid) {
-            return fallback;
-        }
+        };
+        return ColorCode.of(settings.get(key), key);
     }
 
     private void updateWidget(boolean visible, String message) {

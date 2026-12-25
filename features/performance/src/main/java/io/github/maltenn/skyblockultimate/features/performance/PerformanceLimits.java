@@ -35,7 +35,6 @@ public final class PerformanceLimits implements Feature {
     public static final Setting<String> PRESET_BUSY = Setting.choice("performance.preset_busy", "same", "same", "off",
             "light", "strong", "custom");
     public static final Setting<Boolean> DECORATIVE = Setting.toggle("performance.decorative_stands", true).more();
-    public static final Setting<Long> NAME_TAG_DISTANCE = Setting.wholeNumber("performance.name_tag_distance", 0, 0, 256);
     public static final Setting<Long> MAX_NAME_TAGS = Setting.wholeNumber("performance.max_name_tags", 0, 0, 1000);
     public static final Setting<String> KEEP_NAMES = Setting.text("performance.keep_names", "");
     public static final Setting<Long> MAX_DAMAGE = Setting.wholeNumber("performance.max_damage_numbers", 30, 0, 500);
@@ -50,7 +49,7 @@ public final class PerformanceLimits implements Feature {
     /** Names that stay visible under every preset: what players look for in a crowd. */
     static final List<String> ALWAYS_KEEP = List.of("✯", "\uE01A", "[lv", "slayer", "spawned by");
 
-    private static final List<Setting<?>> ALL = List.of(PRESET, PRESET_BUSY, DECORATIVE, NAME_TAG_DISTANCE, MAX_NAME_TAGS,
+    private static final List<Setting<?>> ALL = List.of(PRESET, PRESET_BUSY, DECORATIVE, MAX_NAME_TAGS,
             KEEP_NAMES, MAX_DAMAGE, MAX_ITEMS, HIDE_PLAYERS, HIDDEN_PARTICLES, PARTICLE_PERCENT);
 
     @Override
@@ -100,7 +99,8 @@ public final class PerformanceLimits implements Feature {
         return switch (here) {
             case "light" -> new Limits(true, 0, 0, ALWAYS_KEEP, 30, 150, noPlayers, Set.of(), 100);
             case "strong" -> new Limits(true, 48, 80, ALWAYS_KEEP, 15, 60, noPlayers, Set.of(), particles);
-            case "custom" -> new Limits(s.get(DECORATIVE), (int) (long) s.get(NAME_TAG_DISTANCE),
+            // How far away name tags are drawn is a setting of performance.distance only.
+            case "custom" -> new Limits(s.get(DECORATIVE), 0,
                     (int) (long) s.get(MAX_NAME_TAGS), keep(s.get(KEEP_NAMES)), (int) (long) s.get(MAX_DAMAGE),
                     (int) (long) s.get(MAX_ITEMS), noPlayers, particles(s.get(HIDDEN_PARTICLES)),
                     (int) (long) s.get(PARTICLE_PERCENT));

@@ -28,8 +28,8 @@ import java.util.OptionalDouble;
 public final class ItemValue implements Feature {
     public static final Setting<Boolean> STARS = Setting.toggle("items.value.stars", true);
     public static final Setting<Boolean> BREAKDOWN = Setting.toggle("items.value.breakdown", true);
-    public static final Setting<Long> ROWS = Setting.wholeNumber("items.value.breakdown_rows", 8, 1, 20);
-    public static final Setting<Boolean> COSMETICS = Setting.toggle("items.value.cosmetics", true);
+    public static final Setting<Long> ROWS = Setting.wholeNumber("items.value.breakdown_rows", 8, 1, 20).onlyIf(BREAKDOWN);
+    public static final Setting<Boolean> COSMETICS = Setting.toggle("items.value.cosmetics", true).onlyIf(BREAKDOWN);
 
     static ItemUpgrades upgrades(FeatureContext context) {
         try {

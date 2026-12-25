@@ -3,6 +3,8 @@ package io.github.maltenn.skyblockultimate.features.items;
 import static io.github.maltenn.skyblockultimate.features.items.WandPreview.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.testkit.SafeMarks;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -262,6 +264,7 @@ class WandPreviewTest {
         var marks = game.services().worldShapes().shapes();
         assertEquals("5+ blocks", assertInstanceOf(Shape.Label.class, marks.getLast()).text());
         assertEquals(0x59FF5555, assertInstanceOf(Shape.Outline.class, marks.getFirst()).argb());
+        SafeMarks.check(game, 0xFF5555, Tone.DANGER, "Takes away");
         line = line(false, true, 0, 5); // stood up: the same cells, another colour
         game.ticks(REREAD_TICKS);
         assertEquals(0x59739DFF, ((Shape.Outline) game.services().worldShapes().shapes().getFirst()).argb());

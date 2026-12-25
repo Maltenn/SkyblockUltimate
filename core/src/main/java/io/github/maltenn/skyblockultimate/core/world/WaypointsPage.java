@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.core.world;
 
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.ui.EditList;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
@@ -12,7 +13,6 @@ import io.github.maltenn.skyblockultimate.core.ui.widget.Button;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Dropdown;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Segmented;
-import io.github.maltenn.skyblockultimate.core.ui.widget.Swatch;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Toggle;
 import io.github.maltenn.skyblockultimate.core.world.WaypointSet.Group;
 import java.util.ArrayList;
@@ -415,7 +415,7 @@ public final class WaypointsPage extends ListPage {
             String name = values.get("name").strip();
             named(name, null);
             var at = place(values.get("place"));
-            int argb = USUAL & 0xFF000000 | Swatch.parse(values.get("color")).orElse(USUAL) & 0xFFFFFF;
+            int argb = USUAL & 0xFF000000 | ColorCode.of(values.get("color"), USUAL) & 0xFFFFFF;
             waypoints.put(island, new Waypoint(name, at[0], at[1], at[2], argb));
             return id(name);
         }
@@ -451,7 +451,7 @@ public final class WaypointsPage extends ListPage {
                 case "marker" -> mark = Mark.valueOf(value.toUpperCase(Locale.ROOT));
                 case "opacity" -> argb = (int) Math.round(Integer.parseInt(value) * 2.55) << 24 | argb & 0xFFFFFF;
                 // Takes the colour, keeps the opacity.
-                case "color" -> argb = argb & 0xFF000000 | Swatch.parse(value).orElse(argb) & 0xFFFFFF;
+                case "color" -> argb = argb & 0xFF000000 | ColorCode.of(value, argb) & 0xFFFFFF;
                 case "shown" -> shown = Boolean.parseBoolean(value);
                 default -> { }
             }

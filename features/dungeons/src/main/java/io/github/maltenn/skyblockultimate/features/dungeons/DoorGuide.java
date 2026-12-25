@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.dungeons;
 
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
@@ -7,7 +8,6 @@ import io.github.maltenn.skyblockultimate.features.dungeons.DoorScan.Door;
 import io.github.maltenn.skyblockultimate.features.dungeons.DoorScan.Kind;
 import io.github.maltenn.skyblockultimate.features.dungeons.KeyStands.KeyStand;
 import java.util.ArrayList;
-import java.util.HexFormat;
 import java.util.List;
 
 /** Immutable poll inputs. Identical snapshots can keep the previous draw list. */
@@ -42,8 +42,8 @@ record DoorGuide(List<Door> scanned, List<Door> mapped, List<KeyStand> stands, l
         if (done) return List.of();
         var shapes = new ArrayList<Shape>();
         var doors = doors();
-        int ready = color(options.ready(), DoorKeys.COLOR_READY.defaultValue());
-        int locked = color(options.locked(), DoorKeys.COLOR_LOCKED.defaultValue());
+        int ready = 0xff000000 | ColorCode.of(options.ready(), DoorKeys.COLOR_READY);
+        int locked = 0xff000000 | ColorCode.of(options.locked(), DoorKeys.COLOR_LOCKED);
         if (options.doors()) {
             for (Door door : doors) {
                 boolean open = ready(door.kind());
@@ -62,7 +62,7 @@ record DoorGuide(List<Door> scanned, List<Door> mapped, List<KeyStand> stands, l
             }
         }
         if (options.keys()) {
-            int key = color(options.key(), DoorKeys.COLOR_KEY.defaultValue());
+            int key = 0xff000000 | ColorCode.of(options.key(), DoorKeys.COLOR_KEY);
             for (KeyStand stand : stands) {
                 Box box = Box.around(stand.position(), 0.6, 1.0).grow(0.1);
                 shapes.add(new Shape.Outline(box, key, false, false));
@@ -76,10 +76,5 @@ record DoorGuide(List<Door> scanned, List<Door> mapped, List<KeyStand> stands, l
                     .ifPresent(to -> shapes.add(new Shape.Line(player.add(0, 1, 0), to, ready, true)));
         }
         return List.copyOf(shapes);
-    }
-
-    private static int color(String text, String fallback) {
-        if (text.length() != 6 || !text.chars().allMatch(HexFormat::isHexDigit)) text = fallback;
-        return 0xff000000 | Integer.parseInt(text, 16);
     }
 }

@@ -24,8 +24,8 @@ import java.util.Optional;
 public final class TeleportPads implements Feature {
     private static final String PREFIX = "world.teleport_pads.";
     public static final Setting<Boolean> TAGS = Setting.toggle(PREFIX + "tags", true);
-    public static final Setting<Boolean> ARROW = Setting.toggle(PREFIX + "arrow", true);
-    public static final Setting<String> EMPTY = Setting.choice(PREFIX + "empty", "short", "short", "hide", "game");
+    public static final Setting<Boolean> ARROW = Setting.toggle(PREFIX + "arrow", true).onlyIf(TAGS);
+    public static final Setting<String> EMPTY = Setting.choice(PREFIX + "empty", "short", "short", "hide", "game").onlyIf(TAGS);
     public static final Setting<Boolean> MENU_LABELS = Setting.toggle(PREFIX + "menu_labels", true);
 
     private Menu current;

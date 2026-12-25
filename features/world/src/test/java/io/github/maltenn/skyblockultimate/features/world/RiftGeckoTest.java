@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.world;
 import static io.github.maltenn.skyblockultimate.features.world.RiftGecko.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.testkit.SafeMarks;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
@@ -115,6 +116,7 @@ class RiftGeckoTest {
         mobs("? Sun Gecko 250❤", "Sun Gecko? 200❤", "Sun Gecko 140❤");
         var shapes = game.services().worldShapes();
         assertEquals(2, shapes.shapes().size());
+        SafeMarks.words(game, "Copy", "Copy");
         assertEquals(140L, values.get(HEALTH).orElseThrow());
         assertTrue(values.get(GeckoCard.KEY).isEmpty());
         settings.set(REAL, true);

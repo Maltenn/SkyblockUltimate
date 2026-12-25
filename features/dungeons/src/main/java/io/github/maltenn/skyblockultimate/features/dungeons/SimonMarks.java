@@ -19,17 +19,18 @@ final class SimonMarks {
         if (Objects.equals(previous, view)) return;
         previous = view;
         var shapes = new ArrayList<Shape>();
+        var words = new ArrayList<Shape.Label>();
         if (view != null) {
             var steps = new LinkedHashMap<Vec3, List<Integer>>();
             for (int i = view.progress(); i < view.cells().size(); i++) {
                 steps.computeIfAbsent(view.cells().get(i), ignored -> new ArrayList<>()).add(i + 1);
             }
-            steps.forEach((cell, indices) -> draw(shapes, view, cell, indices));
+            steps.forEach((cell, indices) -> draw(shapes, words, view, cell, indices));
         }
-        handle.set(shapes);
+        handle.set(shapes, words);
     }
 
-    private static void draw(List<Shape> shapes, View view, Vec3 cell, List<Integer> indices) {
+    private static void draw(List<Shape> shapes, List<Shape.Label> words, View view, Vec3 cell, List<Integer> indices) {
         int offset = indices.getFirst() - 1 - view.progress();
         int color = offset == 0 ? view.next() : view.later();
         var n = view.normal();
@@ -48,9 +49,9 @@ final class SimonMarks {
                 shapes.add(new Shape.Outline(box, (color & 0xFFFFFF) | 0x34000000, true, false));
             }
         }
-        if (view.numbers()) {
-            String text = String.join(", ", indices.stream().map(Object::toString).toList());
-            shapes.add(new Shape.Label(center.add(0, y + .1, 0), text, color, false, false));
-        }
+        String text = String.join(", ", indices.stream().map(Object::toString).toList());
+        var label = new Shape.Label(center.add(0, y + .1, 0), text, color, false, false);
+        if (view.numbers()) shapes.add(label);
+        else if (offset < view.ahead()) words.add(label);
     }
 }

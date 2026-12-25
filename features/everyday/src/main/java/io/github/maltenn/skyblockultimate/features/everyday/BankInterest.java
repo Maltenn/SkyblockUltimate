@@ -66,7 +66,7 @@ public final class BankInterest implements Feature {
     /** Stands in for {@link #MIN_GAIN} until the mod has seen this profile's bank. */
     public static final Setting<Long> MIN_PURSE = Setting.wholeNumber(ID + ".min_purse", 1_000_000, 0, 1_000_000_000);
     public static final Setting<Boolean> DEATH = Setting.toggle(ID + ".death", true);
-    public static final Setting<Long> MIN_LOSS = Setting.wholeNumber(ID + ".min_loss", 500_000, 10_000, 100_000_000);
+    public static final Setting<Long> MIN_LOSS = Setting.wholeNumber(ID + ".min_loss", 500_000, 10_000, 100_000_000).onlyIf(DEATH);
     public static final Setting<Boolean> MENU_LINES = Setting.toggle(ID + ".menu_lines", true);
 
     public static final ValueKey<Long> SECONDS = ValueKey.of("bank.interest_seconds", Long.class);

@@ -36,7 +36,7 @@ public final class StorageBrowser implements Feature {
     public static final Setting<Boolean> BUTTONS = Setting.toggle("items.storage.buttons", true);
     /** What {@code /sbu storage} opens with: every page's items, or the list of pages and results. */
     public static final Setting<Boolean> GRID = Setting.toggle("items.storage.grid", true);
-    public static final Setting<Long> ROWS = Setting.wholeNumber("items.storage.rows", 8, 4, 16);
+    public static final Setting<Long> ROWS = Setting.wholeNumber("items.storage.rows", 8, 4, 16).onlyIf(PANEL);
     /** The player's own words for items, see {@link StorageTags}. */
     public static final Setting<String> TAGS = Setting.text("items.storage.tags", "").more();
     private static final long HOUR = 3_600_000L;

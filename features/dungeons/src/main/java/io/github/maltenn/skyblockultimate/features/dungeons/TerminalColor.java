@@ -46,9 +46,9 @@ public final class TerminalColor extends ColorTerminal<ColorBoard.Board> {
 
     @Override
     void prepare(ColorBoard.Board board) {
-        for (int slot : board.targets()) marks.put(slot, SlotDecoration.highlight(0x403adf86));
+        for (int slot : board.targets()) marks.put(slot, TerminalMark.of(0x403adf86, TerminalMark.CLICK, words));
         if (settings.get(DIM_OTHERS)) {
-            for (int slot : board.others()) marks.put(slot, DIM);
+            for (int slot : board.others()) marks.put(slot, dim(TerminalMark.WRONG));
         }
         int remaining = board.targets().size();
         int count = remaining + board.done().size();

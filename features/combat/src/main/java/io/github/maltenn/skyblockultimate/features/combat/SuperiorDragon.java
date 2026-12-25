@@ -39,7 +39,7 @@ public final class SuperiorDragon implements Feature {
     public static final Setting<Boolean> CHAT = Setting.toggle("combat.superior_dragon.chat", false);
     public static final Setting<Boolean> LATE_JOIN = Setting.toggle("combat.superior_dragon.late_join", true);
     public static final Setting<Boolean> EVERY_KIND = Setting.toggle("combat.superior_dragon.every_kind", false);
-    public static final Setting<Long> TITLE_SECONDS = Setting.wholeNumber("combat.superior_dragon.title_seconds", 3, 1, 10);
+    public static final Setting<Long> TITLE_SECONDS = Setting.wholeNumber("combat.superior_dragon.title_seconds", 3, 1, 10).onlyIf(TITLE);
 
     public static final ValueKey<String> KIND = ValueKey.of("dragon.kind", String.class);
     public static final ValueKey<Boolean> SUPERIOR = ValueKey.of("dragon.superior", Boolean.class);

@@ -29,8 +29,8 @@ public final class DiscordPresence implements Feature {
     private static final String[] LINES = {"island", "activity", "area", "held", "purse", "bits", "level", "custom", "none"};
     public static final Setting<String> DETAILS = Setting.choice(PREFIX + "details", "island", LINES);
     public static final Setting<String> STATE = Setting.choice(PREFIX + "state", "activity", LINES);
-    public static final Setting<String> CUSTOM_DETAILS = Setting.text(PREFIX + "custom_details", "");
-    public static final Setting<String> CUSTOM_STATE = Setting.text(PREFIX + "custom_state", "");
+    public static final Setting<String> CUSTOM_DETAILS = Setting.text(PREFIX + "custom_details", "").onlyIf(DETAILS, "custom");
+    public static final Setting<String> CUSTOM_STATE = Setting.text(PREFIX + "custom_state", "").onlyIf(STATE, "custom");
     public static final Setting<String> PRIVACY = Setting.choice(PREFIX + "privacy", "normal",
             "normal", "no_coins", "no_location", "streamer");
     public static final Setting<String> TIMER = Setting.choice(PREFIX + "timer", "session", "session", "island", "off");

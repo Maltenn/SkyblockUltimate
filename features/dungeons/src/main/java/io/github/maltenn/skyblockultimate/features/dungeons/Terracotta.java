@@ -30,7 +30,7 @@ public final class Terracotta implements Feature {
     public static final Setting<Boolean> ESTIMATE = Setting.toggle(ID + ".estimate", true);
     public static final Setting<Long> F6_TICKS = Setting.wholeNumber(ID + ".f6_ticks", NORMAL_TICKS, 20, 1200);
     public static final Setting<Long> M6_TICKS = Setting.wholeNumber(ID + ".m6_ticks", MASTER_TICKS, 20, 1200);
-    public static final Setting<Long> MAX_LABELS = Setting.wholeNumber(ID + ".max_labels", 12, 1, 40);
+    public static final Setting<Long> MAX_LABELS = Setting.wholeNumber(ID + ".max_labels", 12, 1, 40).onlyIf(LABELS);
     public static final Setting<Boolean> NEXT_SOUND = Setting.toggle(ID + ".next_sound", false);
 
     public static final ValueKey<Long> SECONDS = ValueKey.of("dungeon.terracotta_seconds", Long.class);

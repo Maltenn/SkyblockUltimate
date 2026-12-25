@@ -62,7 +62,7 @@ public final class GemProfit implements Feature {
     /** Rewards follow their headline at once. */
     private static final long LOOT_BLOCK = 3_000;
     public static final Setting<Boolean> TOOL_GUARD = Setting.toggle(PREFIX + "tool_guard", true).more();
-    public static final Setting<Long> GUARD_SECONDS = Setting.wholeNumber(PREFIX + "guard_seconds", 15, 0, 120);
+    public static final Setting<Long> GUARD_SECONDS = Setting.wholeNumber(PREFIX + "guard_seconds", 15, 0, 120).onlyIf(TOOL_GUARD);
     public static final Setting<Long> LIVE_SECONDS = Setting.wholeNumber(PREFIX + "live_seconds", 60, 15, 300);
     public static final Setting<Long> PAUSE_SECONDS = Setting.wholeNumber(PREFIX + "pause_seconds", 30, 5, 180);
     public static final Setting<Double> POWDER_COINS = Setting.number(PREFIX + "powder_coins", 0, 0, 1000);

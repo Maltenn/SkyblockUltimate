@@ -271,6 +271,7 @@ class VanquisherTest {
 
     @Test
     void oneKeyShares() {
+        settings.set(Vanquisher.CHAT, true);
         var shares = game.services().shareOffers();
         shares.setKey("G");
         game.accept(new Facts.PartyInfo(true, List.of()));
@@ -343,6 +344,7 @@ class VanquisherTest {
         settings.set(Vanquisher.SHARE, false);
         settings.set(Vanquisher.TITLE, false);
         settings.set(Vanquisher.SOUND, false);
+        settings.set(Vanquisher.CHAT, true);
         line();
         read();
         assertEquals("yours", value("state"));

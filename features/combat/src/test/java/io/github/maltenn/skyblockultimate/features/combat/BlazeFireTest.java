@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.combat;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.testkit.SafeMarks;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -93,6 +94,7 @@ class BlazeFireTest {
         card(Tone.NEUTRAL, "Fire pillar", Ui.row("Hits to break", "8", Tone.NEUTRAL).toString());
         assertTrue(game.services().worldShapes().shapes().stream().anyMatch(s ->
                 s instanceof Shape.Outline o && !o.throughWalls() && o.box().min().x() == 14.5));
+        SafeMarks.check(game, 0xFFAA00, Tone.WARNING);
         tick(300);
         read(45, 15, "7s 8 hits");
         assertEquals(6.7, values.get(BlazeFire.PILLAR_SECONDS).orElseThrow());

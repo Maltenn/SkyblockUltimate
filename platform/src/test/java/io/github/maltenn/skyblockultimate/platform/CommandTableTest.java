@@ -36,7 +36,7 @@ import org.junit.jupiter.api.Test;
 /** Help, answers and tab completion come from {@link CommandTable}: it has to match the real commands. */
 class CommandTableTest {
     /** Old words that still work beside the ones help shows, and the button of an offer in chat. */
-    private static final List<String> OLD = List.of("do", "profile", "waypoint export", "key import clipboard", "notices dismiss",
+    private static final List<String> OLD = List.of("do", "profile", "waypoint export", "key import clipboard", "notices dismiss", "compass clear",
             "waypoint import skyblocker", "waypoint import skytils", "waypoint import coleweight", "waypoint import text");
 
     private final CommandDispatcher<FabricClientCommandSource> dispatcher = new CommandDispatcher<>();

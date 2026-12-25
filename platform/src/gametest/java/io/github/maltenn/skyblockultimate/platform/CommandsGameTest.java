@@ -92,7 +92,8 @@ record CommandsGameTest(ClientGameTestContext context, SkyblockUltimateClient mo
         expect("alias add help warp garden", "Hypixel has /help");
         expect("alias remove " + NAME, "Removed /" + NAME);
         check.accept("the alias is gone", !setting(WarpAlias.CUSTOM).contains(NAME) && !setting(WarpAlias.OFF).contains(NAME));
-        expect("alias reset", "the built-in ones are on");
+        expect("alias reset", "/sbu alias reset confirm");
+        expect("alias reset confirm", "the built-in ones are on");
         list("alias");
     }
 

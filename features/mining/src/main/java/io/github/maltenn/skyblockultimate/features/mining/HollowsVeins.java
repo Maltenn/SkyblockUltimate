@@ -284,7 +284,7 @@ public final class HollowsVeins implements Feature {
                 refresh();
                 return "Forgot every vein";
             default:
-                return "Try /sbu veins, /sbu veins copy, /sbu veins forget or /sbu veins clear";
+                return "Try /sbu veins, /sbu veins share, /sbu veins remove or /sbu veins clear";
         }
     }
 }

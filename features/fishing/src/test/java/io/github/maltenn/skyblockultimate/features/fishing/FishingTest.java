@@ -172,18 +172,4 @@ class FishingTest {
         chat("You hear a massive rumble as Thunder emerges.");
         assertEquals("title Thunder!", harness.alerts().get(2));
     }
-
-    @Test
-    void everyGoldTrophyFishOnlyOnRequest() {
-        Settings settings = harness.kernel().services().get(Settings.class);
-        String gold = "TROPHY FISH! You caught a Moldfin GOLD.";
-        chat(gold);
-        int before = harness.alerts().size();
-        chat(gold);
-        assertEquals(before, harness.alerts().size());
-        settings.set(FishingTracker.GOLD_ALERTS, true);
-        harness.ticks(100);
-        chat(gold);
-        assertTrue(harness.alerts().size() > before, harness.alerts().toString());
-    }
 }

@@ -120,6 +120,8 @@ public final class PlayerTagCommand {
                         : "all " + tags + " player tags") + " for good. To do it: /sbu tag clear confirm", null);
             }
         }
+        if (name.equals("*")) throw new IllegalArgumentException(
+                "To remove all tags: /sbu tag clear. To remove one: /sbu tag remove Steve");
         PlayerTagBook.checkName(name);
         var old = book.named(name);
         if (parts.length == 1) return new Result(old == null ? noTag(name) + ". Add one: /sbu tag " + name + " carry"

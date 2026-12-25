@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.world.*;
 import java.util.ArrayList;
@@ -20,7 +21,7 @@ final class TrevorShapes {
 
     static List<Shape> guide(Settings settings, String zone, Vec3 anchor, TrevorRings.Circle ring, Vec3 spot) {
         var shapes = new ArrayList<Shape>();
-        int color = BossHighlight.color(settings.get(Trevor.COLOR));
+        int color = ColorCode.of(settings.get(Trevor.COLOR), Trevor.COLOR);
         if (anchor != null && settings.get(Trevor.ZONE)) mark(shapes, zone, anchor, color);
         if (spot != null && settings.get(Trevor.SPOT)) mark(shapes, "Likely spot", spot, color);
         if (ring != null && ring.radius() > 0 && settings.get(Trevor.RINGS)) {

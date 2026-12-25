@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -25,7 +26,7 @@ import java.util.function.Predicate;
  */
 final class TreasureMarks {
     static final Setting<Boolean> HIGHLIGHT = Setting.toggle("everyday.frozen_treasure.highlight", true);
-    static final Setting<String> COLOR = Setting.text("everyday.frozen_treasure.highlight_color", "CC7AA2F7");
+    static final Setting<String> COLOR = Setting.color("everyday.frozen_treasure.highlight_color", "CC7AA2F7");
     static final ValueKey<Long> IN_SIGHT = ValueKey.of("frozen_treasure.in_sight", Long.class);
     static final int RARE = 0xFFFFC857;
     /** Packed ice too: chipped open it can show what is inside. */
@@ -80,7 +81,7 @@ final class TreasureMarks {
     }
 
     void draw() {
-        int color = color(settings.get(COLOR));
+        int color = ColorCode.of(settings.get(COLOR), COLOR);
         var marks = new ArrayList<Shape>(marked.size());
         for (var item : marked) {
             var corner = item.corner();
@@ -90,12 +91,5 @@ final class TreasureMarks {
             if (special) marks.add(new Shape.Label(corner.add(.5, 1.4, .5), item.name(), RARE, true, false));
         }
         shapes.set(marks);
-    }
-
-    static int color(String text) {
-        String hex = text.strip();
-        if (hex.startsWith("#")) hex = hex.substring(1);
-        if (!hex.matches("[0-9a-fA-F]{6}([0-9a-fA-F]{2})?")) hex = COLOR.defaultValue();
-        return Integer.parseUnsignedInt(hex.length() == 6 ? "FF" + hex : hex, 16);
     }
 }

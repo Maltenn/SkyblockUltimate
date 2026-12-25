@@ -81,7 +81,21 @@ class EndProtectorTest {
     private int markers() { return game.services().waypoints().on("combat_3").size(); }
 
     @Test
+    void areaBossesSayItWhenThisLineDoesNot() {
+        var lines = Lines.of(game);
+        settings.set(EndProtector.RISE_ALERT, false);
+        tab("Protector: Stage: 3");
+        head();
+        chat(ProtectorPatterns.RISING.examples().getFirst());
+        now = now.plusSeconds(5);
+        tab("Protector: Imminent");
+        game.ticks(20);
+        assertEquals(1, lines.stream().filter(s -> s.startsWith("End Stone Protector soon")).count(), lines::toString);
+    }
+
+    @Test
     void fromLateJoinThroughResult() {
+        var lines = Lines.of(game);
         var stages = listen("stage");
         var rising = listen("rising");
         var spawned = listen("spawned");
@@ -101,6 +115,9 @@ class EndProtectorTest {
         assertEquals(-639L, rising.getFirst().get("x"));
         assertEquals(1, markers());
         assertEquals(1, game.alerts().stream().filter(s -> s.contains("End Stone Protector rising · North-east")).count());
+        tab("Protector: Imminent");
+        game.ticks(20);
+        assertTrue(lines.stream().noneMatch(s -> s.startsWith("End Stone Protector soon")), lines::toString);
         assertNotEquals(Element.EMPTY, content(values));
         chat("BEWARE - An End Stone Protector has risen!");
         assertEquals(1, spawned.size());

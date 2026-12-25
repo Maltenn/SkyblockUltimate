@@ -25,7 +25,7 @@ public final class NpcShopProfit implements Feature {
     public static final Setting<Boolean> TOOLTIP = Setting.toggle(PREFIX + "tooltip", true);
     public static final Setting<Boolean> SLOT_TEXT = Setting.toggle(PREFIX + "slot_text", true);
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
-    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 8, 1, 20);
+    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 8, 1, 20).onlyIf(PANEL);
     public static final Setting<String> PRICE_MODE = Setting.choice(PREFIX + "price_mode", "instant", "instant", "offer");
     public static final Setting<Long> MIN_PROFIT = Setting.wholeNumber(PREFIX + "min_profit", 10000, 0, 100000000);
 

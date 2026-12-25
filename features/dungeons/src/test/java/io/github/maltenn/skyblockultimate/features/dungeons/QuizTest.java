@@ -4,6 +4,8 @@ import static io.github.maltenn.skyblockultimate.features.dungeons.DungeonsTest.
 import static io.github.maltenn.skyblockultimate.features.dungeons.Quiz.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.testkit.SafeMarks;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -147,6 +149,7 @@ class QuizTest {
         assertEquals(new Box(new Vec3(-179, 69, -185), new Vec3(-178, 71, -184)).grow(.15), outline.box());
         assertFalse(outline.throughWalls());
         assertEquals("ⓑ Rick", assertInstanceOf(Shape.Label.class, shapes().getLast()).text());
+        SafeMarks.check(harness, QuizFilter.RIGHT, Tone.SUCCESS);
         settings.set(BUTTON, false);
         assertTrue(shapes().isEmpty());
         settings.set(BUTTON, true);

@@ -91,7 +91,7 @@ class PetLevelProfitTest {
     void maxAndBreakdown() {
         var max = pet("BLUE_WHALE", 25353230);
         assertTrue(lines(max, false).contains("Sells for ~43.7M after fees at level 100"));
-        assertTrue(lines(max, true).contains("Buy 1.0M · Sell 45.0M (lowest 46.0M, 1-day average 45.0M) · fees 1.4M"));
+        assertTrue(lines(max, true).contains("Buy 1.0M · Sell 45.0M (lowest 46.0M, usual 1d 45.0M) · fees 1.4M"));
         settings.set(PetLevelProfit.TOOLTIP, false);
         assertTrue(lines(max, true).isEmpty());
     }

@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
@@ -20,7 +21,8 @@ public final class NavCommand {
         String[] args = input.strip().split("\\s+", 3);
         String id = args.length > 1 ? args[1] : "";
         String value = args.length > 2 ? args[2] : "";
-        switch (args[0]) {
+        String op = args[0].toLowerCase(Locale.ROOT);
+        switch (op) {
             case "", "list" -> {
                 String list = book.buttons().stream().map(b -> b.id() + " (" + b.label() + ") /" + b.command()
                         + (b.confirm() ? " [confirm]" : "")).collect(Collectors.joining("\n"));
@@ -30,13 +32,20 @@ public final class NavCommand {
             }
             case "share" -> { return new Result("Click to copy your menu buttons", null, book.share()); }
             case "import" -> {
-                if (args.length != 2) throw new IllegalArgumentException("Copy a shared code, then /sbu nav import clipboard");
+                if (args.length != 2) throw new IllegalArgumentException("Copy a shared code, then /sbu nav import");
                 book = NavBook.importShare(id, risk);
                 String skipped = book.problems().isEmpty() ? "" : "\n" + String.join("\n", book.problems());
                 if (book.buttons().isEmpty() && !skipped.isEmpty()) return new Result("Nothing changed" + skipped, null, null);
                 return new Result("Menu buttons saved" + skipped, book.json(), null);
             }
-            case "reset" -> { return new Result("Menu buttons are back to the first set", "", null); }
+            case "reset" -> {
+                // What the player made cannot be brought back, so it takes a second command.
+                if (args.length == 1 && !saved.isBlank()) return new Result(
+                        "This deletes your own menu buttons and brings back the first set. To do it: /sbu nav reset confirm", null, null);
+                if (args.length > 1 && !id.equals("confirm")) throw new IllegalArgumentException(
+                        "This brings back all built-in buttons: /sbu nav reset. To take one away: /sbu nav remove " + id);
+                return new Result("Menu buttons are back to the first set", "", null);
+            }
             case "remove" -> book.remove(id);
             case "move" -> book.move(id, position(value));
             case "add" -> {
@@ -53,7 +62,6 @@ public final class NavCommand {
             }
             case "label", "icon", "confirm", "only", "hide" -> {
                 var b = book.find(id);
-                String op = args[0];
                 if (op.equals("confirm") && !List.of("on", "off").contains(value))
                     throw new IllegalArgumentException("End with on or off: /sbu nav confirm " + id + " on");
                 Set<String> places = value.isEmpty() ? Set.of() : Set.copyOf(Arrays.asList(value.split("\\s+")));

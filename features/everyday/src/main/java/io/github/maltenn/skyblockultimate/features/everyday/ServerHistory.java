@@ -20,7 +20,7 @@ public final class ServerHistory implements Feature {
     public static final Setting<String> NOTICE = Setting.choice(PREFIX + "notice", "off", "line", "chat", "off");
     public static final Setting<Long> WITHIN = Setting.wholeNumber(PREFIX + "within_minutes", 120, 1, 1440);
     public static final Setting<Long> MINIMUM = Setting.wholeNumber(PREFIX + "min_away_seconds", 10, 0, 600);
-    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false).onlyIfNot(NOTICE, "off");
     public static final Setting<Boolean> SHOW_ID = Setting.toggle(PREFIX + "show_id", true);
     public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "card_rows", 5, 1, 10);
 

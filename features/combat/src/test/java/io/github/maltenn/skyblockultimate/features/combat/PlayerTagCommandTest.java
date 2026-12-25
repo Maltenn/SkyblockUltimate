@@ -76,6 +76,8 @@ class PlayerTagCommandTest {
         }
         var failure = assertThrows(IllegalArgumentException.class, () -> run("", "Name color unknown"));
         assertTrue(failure.getMessage().contains("dark_aqua"));
+        failure = assertThrows(IllegalArgumentException.class, () -> run("", "* off Bob"));
+        assertEquals("To remove all tags: /sbu tag clear. To remove one: /sbu tag remove Steve", failure.getMessage());
         assertEquals("Tagged a", run("", "a b").message());
     }
 

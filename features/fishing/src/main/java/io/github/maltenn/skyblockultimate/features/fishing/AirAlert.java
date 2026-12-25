@@ -27,6 +27,7 @@ import java.util.Map;
 @RegisterFeature(id = "fishing.air")
 public final class AirAlert implements Feature {
     public static final Setting<Long> WARNING = Setting.wholeNumber("fishing.air.seconds", 4, 1, 15);
+    public static final Setting<Boolean> SOUND = Setting.toggle("fishing.air.sound", true);
     private static final AcrossWarps<Breath.Dive> DIVE = new AcrossWarps<>(Breath.Dive::new);
 
     @Override
@@ -60,9 +61,9 @@ public final class AirAlert implements Feature {
             }
             if (wasLow != breath.low()) low.set(breath.low());
             if (warn) {
-                // Drowning starts within seconds, and this replaces the title of Extra Stats.
+                // Drowning starts within seconds.
                 alerts.title("Air " + breath.seconds() + "s", 1.5);
-                alerts.sound(Alerts.Sound.BELL);
+                if (settings.get(SOUND)) alerts.sound(Alerts.Sound.BELL);
                 triggers.fire(LOW_AIR.id(), Map.of("seconds", breath.seconds()));
             }
         });

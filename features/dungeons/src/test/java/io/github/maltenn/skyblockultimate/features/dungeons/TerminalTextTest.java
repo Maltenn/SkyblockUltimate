@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 import static io.github.maltenn.skyblockultimate.features.dungeons.TerminalText.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.ui.Comfort;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.MenuClick;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
@@ -82,6 +83,11 @@ class TerminalTextTest {
         assertEquals(Optional.of(SlotDecoration.highlight(0x403adf86)), overlay(12));
         assertEquals(Optional.of(SlotDecoration.highlight(0x90000000)), overlay(14));
         assertTrue(overlay(13).isEmpty());
+        var safe = values.publish(Comfort.SAFE_COLORS);
+        safe.set(true);
+        assertEquals("▶", overlay(12).orElseThrow().text().orElseThrow());
+        assertEquals("✖", overlay(14).orElseThrow().text().orElseThrow());
+        safe.set(false);
         settings.set(DIM_OTHERS, false);
         assertTrue(overlay(14).isEmpty());
         assertTrue(overlay(12).isPresent());

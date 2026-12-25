@@ -26,7 +26,9 @@ public final class HighlightCommand {
                         : "Highlighted: " + shown(names), null);
             }
             case "off", "clear" -> {
-                if (!rest.isEmpty()) break;
+                if (!rest.isEmpty()) {
+                    return new Result("To take one off: /sbu highlight remove " + rest + ". To mark none: /sbu highlight clear", null);
+                }
                 return names.isEmpty() ? new Result("No mobs highlighted", null)
                         : new Result("Highlights cleared: " + shown(names), "");
             }
@@ -47,8 +49,23 @@ public final class HighlightCommand {
             default -> {
             }
         }
+        String meant = meant(words[0].toLowerCase(java.util.Locale.ROOT), !rest.isEmpty());
+        if (meant != null) {
+            return new Result("Did you mean /sbu highlight " + (meant + " " + rest).strip() + "? For a mob of that name: /sbu highlight add "
+                    + text, null);
+        }
         return split(text).isEmpty() ? new Result("Which mob? For example /sbu highlight add zealot", null)
                 : new Result("Highlighting only " + shown(split(text)), text);
+    }
+
+    /** The verb behind a typo: taken as a mob it would replace the whole list. */
+    private static String meant(String word, boolean more) {
+        if (more && (word.equals("delete") || word.equals("del"))) return "remove";
+        for (String verb : more ? List.of("add", "remove") : List.of("add", "remove", "list", "clear")) {
+            if (word.length() > 1 && word.charAt(0) == verb.charAt(0) && !word.equals(verb)
+                    && Nearest.typos(word, verb) <= (verb.length() > 5 ? 2 : 1)) return verb;
+        }
+        return null;
     }
 
     /** The names a player can take off again. */

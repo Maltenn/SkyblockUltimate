@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -33,7 +34,7 @@ public final class AreaMinibosses implements Feature {
     private static final String PREFIX = "combat.area_minibosses.";
     public static final Setting<Boolean> BOX = Setting.toggle(PREFIX + "box", true);
     public static final Setting<Boolean> TIMER = Setting.toggle(PREFIX + "timer", true);
-    public static final Setting<String> COLOR = Setting.text(PREFIX + "color", "FFFFAA00");
+    public static final Setting<String> COLOR = Setting.color(PREFIX + "color", "FFFFAA00");
     public static final Setting<String> LEARNED = Setting.text(PREFIX + "learned", "").more();
     /** How long one own kill counts as farming them. */
     static final long FARMING = 300_000;
@@ -121,7 +122,7 @@ public final class AreaMinibosses implements Feature {
         }
         long now = time.millis();
         boolean takesPart = quest() || now < farmingUntil;
-        int color = BossHighlight.color(settings.get(COLOR));
+        int color = ColorCode.of(settings.get(COLOR), COLOR);
         List<Shape> drawn = new ArrayList<>();
         List<MinibossPlaces.Seen> seen = new ArrayList<>();
         names.begin(AreaMiniboss.NAME.compiled(), SpecialPatterns.CORRUPTED.compiled(),

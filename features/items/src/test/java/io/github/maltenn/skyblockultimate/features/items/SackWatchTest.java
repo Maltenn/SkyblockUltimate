@@ -91,9 +91,7 @@ class SackWatchTest {
                 "delta", 9L, "certain", false, "stored", 9L)), changes);
         game.ticks(1);
         assertEquals("+9 Coal", values.get(LAST).orElseThrow());
-        assertTrue(values.get(Id.of("sbu.alert.toast_0")).orElseThrow().toString().contains("+9 Coal"));
-        assertTrue(values.get(Id.of("sbu.alert.toast_1")).isEmpty());
-        assertEquals(List.of("sound PING"), game.alerts());
+        assertEquals(List.of("title +9 Coal", "sound PING"), game.alerts());
     }
 
     @Test
@@ -192,6 +190,36 @@ class SackWatchTest {
         game.ticks(1);
         assertEquals("Coal · 12+ stored", values.get(LAST).orElseThrow());
         assertEquals(false, goals.getLast().get("certain"));
+    }
+
+    @Test
+    void aGoalThatPinnedItemsSaidIsNotSaidAgain() {
+        settings.set(ITEMS, "Coal quiet =10");
+        settings.set(SackPins.ITEMS, "Coal:10");
+        enabled("items.sack_changes", false);
+        var lines = new ArrayList<String>();
+        game.services().alerts().log().listen(entry -> {
+            if (entry.kind().equals("line")) lines.add(entry.text());
+        });
+        mining(6);
+        move("+4");
+        game.ticks(1);
+        assertEquals(1, goals.size(), "own rules still hear it");
+        assertEquals("Coal · 10 stored", values.get(LAST).orElseThrow());
+        assertEquals(1, lines.stream().filter(line -> line.startsWith("Coal goal reached")).count(), lines::toString);
+        assertEquals(List.of(), game.alerts());
+    }
+
+    @Test
+    void aGoalIsSaidWhenPinnedItemsKeepQuiet() {
+        settings.set(ITEMS, "Coal quiet =10");
+        settings.set(SackPins.ITEMS, "Coal:10");
+        settings.set(SackPins.GOAL_ALERT, false);
+        enabled("items.sack_changes", false);
+        mining(6);
+        move("+4");
+        game.ticks(1);
+        assertEquals(List.of("title Coal · 10 stored", "sound LEVEL_UP"), game.alerts());
     }
 
     @Test

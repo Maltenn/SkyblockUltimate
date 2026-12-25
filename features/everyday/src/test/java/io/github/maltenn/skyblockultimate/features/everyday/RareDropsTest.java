@@ -76,7 +76,9 @@ class RareDropsTest {
     @Test
     void gatesOnlyAffectAnnouncements() {
         chat("PET DROP! Rat");
-        assertEquals(List.of("title Rat", "sound RARE"), game.alerts());
+        // The banner of the collection log is not on screen here, so the notice comes after half a second.
+        game.ticks(10);
+        assertEquals(List.of("sound RARE", "title Rat"), game.alerts());
         settings.set(PETS, false);
         chat("PET DROP! Rat");
         settings.set(ALWAYS, "Sorrow, judgement core");

@@ -26,16 +26,16 @@ public final class FishingClutter implements Feature {
     public static final Setting<Boolean> OWN_CHUM = Setting.toggle(PREFIX + "own_chum", false);
     public static final Setting<Boolean> TADGANG_TAGS = Setting.toggle(PREFIX + "tadgang_tags", true);
     public static final Setting<Boolean> PARTICLES = Setting.toggle(PREFIX + "particles", true);
-    public static final Setting<Long> PARTICLE_RADIUS = Setting.wholeNumber(PREFIX + "particle_radius", 6, 1, 32);
+    public static final Setting<Long> PARTICLE_RADIUS = Setting.wholeNumber(PREFIX + "particle_radius", 6, 1, 32).onlyIf(PARTICLES);
     public static final Setting<String> PARTICLE_IDS = Setting.text(PREFIX + "particle_ids",
-            "minecraft:fishing,minecraft:splash,minecraft:bubble,minecraft:bubble_pop");
+            "minecraft:fishing,minecraft:splash,minecraft:bubble,minecraft:bubble_pop").onlyIf(PARTICLES);
     public static final Setting<Boolean> SOUNDS = Setting.toggle(PREFIX + "sounds", true);
-    public static final Setting<Long> SOUND_GAP_MS = Setting.wholeNumber(PREFIX + "sound_gap_ms", 750, 0, 5000);
+    public static final Setting<Long> SOUND_GAP_MS = Setting.wholeNumber(PREFIX + "sound_gap_ms", 750, 0, 5000).onlyIf(SOUNDS);
     public static final Setting<String> SOUND_IDS = Setting.text(PREFIX + "sound_ids",
             "minecraft:entity.fishing_bobber.splash,minecraft:entity.fishing_bobber.throw,"
-                    + "minecraft:entity.fishing_bobber.retrieve,minecraft:entity.generic.splash");
+                    + "minecraft:entity.fishing_bobber.retrieve,minecraft:entity.generic.splash").onlyIf(SOUNDS);
     public static final Setting<Boolean> PLAYERS = Setting.toggle(PREFIX + "players", false).main();
-    public static final Setting<Long> PLAYER_RADIUS = Setting.wholeNumber(PREFIX + "player_radius", 5, 1, 10);
+    public static final Setting<Long> PLAYER_RADIUS = Setting.wholeNumber(PREFIX + "player_radius", 5, 1, 10).onlyIf(PLAYERS);
     public static final ValueKey<Boolean> ACTIVE = ValueKey.of("fishing.clutter_active", Boolean.class);
 
     private Settings settings;

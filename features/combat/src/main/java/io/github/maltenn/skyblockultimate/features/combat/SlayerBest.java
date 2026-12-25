@@ -54,8 +54,8 @@ public final class SlayerBest implements Feature {
     public static final Setting<Boolean> EVERY_KILL = Setting.toggle(PREFIX + "every_kill", true);
     public static final Setting<Boolean> ANNOUNCE = Setting.toggle(PREFIX + "announce", true);
     public static final Setting<Boolean> ANNOUNCE_FIRST = Setting.toggle(PREFIX + "announce_first", false);
-    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
-    public static final Setting<Boolean> PACE = Setting.toggle(PREFIX + "pace", true);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false).onlyIf(ANNOUNCE);
+    public static final Setting<Boolean> PACE = Setting.toggle(PREFIX + "pace", true).onlyIf(HUD);
 
     public static final ValueKey<Double> FIGHT_SECONDS = ValueKey.of("slayer.fight_seconds", Double.class);
     public static final ValueKey<Boolean> FIGHT_CLEAN = ValueKey.of("slayer.fight_clean", Boolean.class);

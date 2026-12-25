@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.*;
 import java.util.*;
@@ -23,6 +24,7 @@ final class QuizButton {
         settings = context.service(Settings.class);
         values = context.service(Values.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.meaning(QuizFilter.RIGHT, Tone.SUCCESS);
         context.own(values.observe(DungeonRooms.INFO, ignored -> draw()));
         context.own(settings.onChange(Quiz.BUTTON, ignored -> draw()));
     }

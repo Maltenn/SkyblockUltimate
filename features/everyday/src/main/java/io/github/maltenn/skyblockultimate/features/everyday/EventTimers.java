@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.OneVoice;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
@@ -56,7 +57,7 @@ public final class EventTimers implements Feature {
     public static final Setting<Long> SHOWN = Setting.wholeNumber("everyday.event_timers.shown", 5, 1, 9);
     public static final Setting<Boolean> REMIND = Setting.toggle("everyday.event_timers.remind", true);
     public static final Setting<Long> REMIND_SECONDS =
-            Setting.wholeNumber("everyday.event_timers.remind_seconds", 60, 10, 600);
+            Setting.wholeNumber("everyday.event_timers.remind_seconds", 60, 10, 600).onlyIf(REMIND);
     /**
      * Round 4 (Marc: things appear only when they are happening): the clock card shows from this
      * many minutes before a reminded event starts until this many minutes after; pin it in the
@@ -106,7 +107,7 @@ public final class EventTimers implements Feature {
     }
 
     private static Setting<Boolean> remind(SkyblockEvent event) {
-        return Setting.toggle("everyday.event_timers.remind." + event.id(), REMINDED.contains(event));
+        return Setting.toggle("everyday.event_timers.remind." + event.id(), REMINDED.contains(event)).onlyIf(REMIND);
     }
 
     private static final List<SkyblockEvent> EVENTS = List.of(SkyblockEvent.values());
@@ -167,6 +168,7 @@ public final class EventTimers implements Feature {
             if (!settings.get(ENABLED)) ANNOUNCED.forget(values);
         });
         Alerts alerts = context.service(Alerts.class);
+        OneVoice voice = OneVoice.of(context);
         Triggers triggers = context.service(Triggers.class);
         Election election = context.service(Election.class);
         office = election.snapshot();
@@ -236,7 +238,7 @@ public final class EventTimers implements Feature {
                 long left = running ? 0 : Math.floorDiv(window.start().toEpochMilli() - now.toEpochMilli(), 1_000L);
                 seconds.get(event).set(left);
                 active.get(event).set(running);
-                remind(event, window, left, running, primed && !fresh, settings, alerts, triggers, values);
+                remind(event, window, left, running, primed && !fresh, settings, alerts, voice, triggers, values);
             }
             primed = true;
             announced.checked = now;
@@ -290,7 +292,7 @@ public final class EventTimers implements Feature {
     }
 
     private void remind(SkyblockEvent event, SkyblockEvent.Window window, long left, boolean running,
-                        boolean primed, Settings settings, Alerts alerts, Triggers triggers, ValueReader reader) {
+                        boolean primed, Settings settings, Alerts alerts, OneVoice voice, Triggers triggers, ValueReader reader) {
         if (running) {
             Instant previous = announced.startedFor.put(event, window.start());
             if (primed && !window.start().equals(previous)) {
@@ -307,7 +309,10 @@ public final class EventTimers implements Feature {
             return;
         }
         triggers.fire(STARTING_SOON, Map.of("event", event.id(), "name", event.displayName(), "seconds", left));
-        if (settings.get(REMIND) && settings.get(REMIND_EVENT.get(event))) {
+        // The Garden's contest alert comes earlier and names the crops.
+        boolean told = event == SkyblockEvent.JACOBS_CONTEST
+                && voice.told(OneVoice.CONTEST_SOON, Duration.ofMinutes(10));
+        if (!told && settings.get(REMIND) && settings.get(REMIND_EVENT.get(event))) {
             String name = event == SkyblockEvent.TRAVELING_ZOO && settings.get(ZOO_PET)
                     ? zooName(ZooPet.at(window.start()).label) : AuctionEntry.name(event, left, reader);
             alerts.notice("minecraft:clock", name + " in " + SkyblockCalendar.countdown(Duration.ofSeconds(left)), 3);

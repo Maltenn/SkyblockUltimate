@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.hud.*;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -22,16 +23,16 @@ public final class KuudraBuild implements Feature {
     private static final String PREFIX = "combat.kuudra_build.";
     private static final Id EVENT = Id.of("combat.kuudra_build");
     public static final Setting<Boolean> MARKERS = Setting.toggle(PREFIX + "markers", true);
-    public static final Setting<Long> MARKER_RANGE = Setting.wholeNumber(PREFIX + "marker_range", 32, 4, 48);
-    public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", false);
+    public static final Setting<Long> MARKER_RANGE = Setting.wholeNumber(PREFIX + "marker_range", 32, 4, 48).onlyIf(MARKERS);
+    public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", false).onlyIf(MARKERS);
     public static final Setting<String> TAGS = Setting.choice(PREFIX + "tags", "keep", "keep", "compact", "hide");
     public static final Setting<Long> STUN_PERCENT = Setting.wholeNumber(PREFIX + "stun_percent", 0, 0, 100);
     public static final Setting<Long> DROP_ALERT = Setting.wholeNumber(PREFIX + "drop_alert", 5, 0, 50);
     public static final Setting<Boolean> DONE_ALERT = Setting.toggle(PREFIX + "done_alert", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
-    public static final Setting<String> COLOR_LOW = Setting.text(PREFIX + "color_low", "FFFF8A65");
-    public static final Setting<String> COLOR_HIGH = Setting.text(PREFIX + "color_high", "FF6EE7B7");
+    public static final Setting<String> COLOR_LOW = Setting.color(PREFIX + "color_low", "FFFF8A65");
+    public static final Setting<String> COLOR_HIGH = Setting.color(PREFIX + "color_high", "FF6EE7B7");
 
     public static final ValueKey<Long> PERCENT = ValueKey.of("combat.kuudra_build_percent", Long.class);
     public static final ValueKey<Boolean> ESTIMATE = ValueKey.of("combat.kuudra_build_estimate", Boolean.class);
@@ -103,7 +104,7 @@ public final class KuudraBuild implements Feature {
         phaseChanged(values.get(KuudraSupplies.PHASE));
         context.on(MobsUpdated.class, ignored -> update());
         context.own(context.service(Hud.class).add(HudWidget.builder("combat.kuudra_build").takesTurns("combat.kuudra_supplies", 20)
-                .name("Kuudra build").placement(Placement.below(Id.of("combat.kuudra_danger"), 4))
+                .name("Ballista build").placement(Placement.below(Id.of("combat.kuudra_danger"), 4))
                 .show(Show.ALWAYS).content(KuudraBuild::content)
                 .preview(VISIBLE, true).preview(PERCENT, 45L).preview(ESTIMATE, false)
                 .preview(PILES_LEFT, 2L).preview(PILES_TOTAL, 6L).preview(HELPERS, 3L)
@@ -262,8 +263,7 @@ public final class KuudraBuild implements Feature {
     }
 
     private int color(Setting<String> setting) {
-        String text = settings.get(setting).trim();
-        return SupplyGuide.color(text.length() == 6 ? "FF" + text : text, setting.defaultValue());
+        return ColorCode.of(settings.get(setting), setting);
     }
 
     private int ramp(int n) {

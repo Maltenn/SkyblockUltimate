@@ -27,7 +27,7 @@ public final class SkyblockLevelBar implements Feature {
     public static final Setting<Boolean> IN_XP_BAR = Setting.toggle(ID + ".in_xp_bar", false);
     public static final Setting<Boolean> SAVED = Setting.toggle(ID + ".saved", true);
     public static final Setting<Boolean> MENU = Setting.toggle(ID + ".menu", true);
-    public static final Setting<Boolean> NEXT_UNLOCK = Setting.toggle(ID + ".next_unlock", true);
+    public static final Setting<Boolean> NEXT_UNLOCK = Setting.toggle(ID + ".next_unlock", true).onlyIf(HUD);
     public static final Setting<Boolean> HIDE_RIFT_DUNGEONS = Setting.toggle(ID + ".hide_rift_dungeons", true);
 
     static final ValueKey<Long> LEVEL = ValueKey.of("skyblock_level_bar.level", Long.class);

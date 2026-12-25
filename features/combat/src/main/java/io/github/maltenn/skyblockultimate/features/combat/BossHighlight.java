@@ -3,8 +3,10 @@ package io.github.maltenn.skyblockultimate.features.combat;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -42,7 +44,7 @@ public final class BossHighlight implements Feature {
     /** Seconds until the boss dies at that rate. */
     public static final ValueKey<Long> TIME_TO_KILL = ValueKey.of("slayer.boss_time_to_kill", Long.class);
     public static final Setting<Boolean> BOX = Setting.toggle("combat.boss_highlight.box", true);
-    public static final Setting<String> COLOR = Setting.text("combat.boss_highlight.color", "FFFF5555");
+    public static final Setting<String> COLOR = Setting.color("combat.boss_highlight.color", "FFFF5555");
     /** A line from the crosshair while you can see the boss, so it never tells where a hidden one is. */
     public static final Setting<Boolean> LINE = Setting.toggle("combat.boss_highlight.line", false);
 
@@ -66,6 +68,7 @@ public final class BossHighlight implements Feature {
         InstantSource clock = context.service(InstantSource.class);
         DamageRate rate = new DamageRate();
         WorldShapes.Handle box = context.own(context.service(WorldShapes.class).add(List.of()));
+        box.meaning(0xFF5555, Tone.DANGER);
         shown = null;
         Runnable draw = () -> box.set(outline(shown, values));
         context.own(mobs.need());
@@ -119,7 +122,7 @@ public final class BossHighlight implements Feature {
                 ? BlazeDaggers.need(mob.lines()) : null;
         boolean ready = need != null && values.get(BlazeDaggers.ATTUNEMENT).filter(need.key()::equals).isPresent()
                 && values.get(BlazeDaggers.ACTION).filter("hit"::equals).isPresent();
-        int color = need == null ? color(settings.get(COLOR)) : need.argb;
+        int color = need == null ? ColorCode.of(settings.get(COLOR), COLOR) : need.argb;
         var shapes = new ArrayList<Shape>(2);
         if (settings.get(BOX)) shapes.add(new Shape.Outline(mob.box().get().grow(0.1), color, ready, false));
         if (settings.get(LINE)) line.add(shapes, mob.box().get(), color);
@@ -146,16 +149,5 @@ public final class BossHighlight implements Feature {
             }
         }
         return Optional.empty();
-    }
-
-    /** {@code AARRGGBB} or {@code RRGGBB} hex; anything else is the default red. */
-    static int color(String hex) {
-        String h = hex.strip().replace("#", "");
-        try {
-            long v = Long.parseLong(h, 16);
-            return h.length() <= 6 ? (int) (0xFF000000L | v) : (int) v;
-        } catch (NumberFormatException e) {
-            return 0xFFFF5555;
-        }
     }
 }

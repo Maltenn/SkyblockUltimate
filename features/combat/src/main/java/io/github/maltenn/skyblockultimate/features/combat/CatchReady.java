@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -32,7 +33,7 @@ public final class CatchReady implements Feature {
     private static final String PREFIX = "combat.catch_ready.";
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 16, 4, 32);
-    public static final Setting<String> COLOR = Setting.text(PREFIX + "color", "FF55FFFF");
+    public static final Setting<String> COLOR = Setting.color(PREFIX + "color", "FF55FFFF");
 
     /** Ids as recorded live: the five huntaxes from Worn to Prime, and the Black Holes (the small one: SkyHanni-REPO). */
     private static final Set<String> TOOLS = Set.of("VENATOR_GENESIS", "SILVA_DOMINUS", "CURSUS_FERAE", "APEX_PRAEDATOR",
@@ -99,7 +100,7 @@ public final class CatchReady implements Feature {
             return;
         }
         long range = settings.get(RANGE);
-        int color = BossHighlight.color(settings.get(COLOR));
+        int color = ColorCode.of(settings.get(COLOR), COLOR);
         List<Shape> low = new ArrayList<>();
         Set<Integer> here = new HashSet<>();
         boolean news = false;

@@ -22,8 +22,14 @@ record MapCard(MapDecoder grid, MapLayout layout, MapMarks marks, Spot me, int o
 
     /** @param teamNames beside the marks, while a leap is chosen */
     record Options(int cell, boolean legend, boolean players, boolean ownArrow, boolean checks, boolean unopened,
-                   boolean puzzles, boolean secrets, boolean heads, boolean teamNames, List<ColorRef> colors) {
+                   boolean puzzles, boolean secrets, boolean heads, boolean teamNames, List<ColorRef> colors, boolean symbols) {
         Options { colors = List.copyOf(colors); }
+
+        Options(int cell, boolean legend, boolean players, boolean ownArrow, boolean checks, boolean unopened,
+                boolean puzzles, boolean secrets, boolean heads, boolean teamNames, List<ColorRef> colors) {
+            this(cell, legend, players, ownArrow, checks, unopened, puzzles, secrets, heads, teamNames, colors, false);
+        }
+
         ColorRef fill(Kind kind) { return colors.get(kind.ordinal()); }
     }
 
@@ -55,7 +61,7 @@ record MapCard(MapDecoder grid, MapLayout layout, MapMarks marks, Spot me, int o
     MapCard leaping() {
         var o = options;
         return new MapCard(grid, layout, marks, me, own, arrow, new Options(Math.clamp(o.cell, 10, 14), false, true, o.ownArrow,
-                o.checks, o.unopened, o.puzzles, false, o.heads, true, o.colors), names, secrets, -1);
+                o.checks, o.unopened, o.puzzles, false, o.heads, true, o.colors, o.symbols), names, secrets, -1);
     }
 
     /** The room a teammate is in and how far that is, empty while the map does not say who is where. */
@@ -133,6 +139,7 @@ record MapCard(MapDecoder grid, MapLayout layout, MapMarks marks, Spot me, int o
         float used = 0;
         for (var kind : kinds) {
             var name = kind.name().charAt(0) + kind.name().substring(1).toLowerCase(Locale.ROOT);
+            if (options.symbols && !MapPalette.symbol(kind).isEmpty()) name = MapPalette.symbol(kind) + " " + name;
             // Ink of the game's font is at most six wide.
             float wide = 5 + name.length() * 6 * KEY_TEXT;
             if (!line.isEmpty() && used + 3 + wide > width) {
@@ -284,6 +291,9 @@ record MapCard(MapDecoder grid, MapLayout layout, MapMarks marks, Spot me, int o
         var spans = new ArrayList<Span>();
         // Where the player's role goes next.
         if (tile == target) spans.add(Span.of("◆", Tone.ACCENT.text()));
+        if (options.symbols && tile == room.first() && !MapPalette.symbol(room.kind()).isEmpty()) {
+            spans.add(Span.of(MapPalette.symbol(room.kind())));
+        }
         if (!room.discovered()) spans.add(Span.of("?", Tone.INFO.text()));
         else if (options.checks && tile == room.first()) {
             switch (room.state()) {

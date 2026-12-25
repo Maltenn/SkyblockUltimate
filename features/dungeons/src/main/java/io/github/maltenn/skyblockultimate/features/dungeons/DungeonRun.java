@@ -304,7 +304,7 @@ public final class DungeonRun implements Feature {
         boolean bat = values.get(DungeonSpecial.BAT_KILLED).orElse(false);
         String label = switch (mimic) {
             case "open" -> "Mimic – ";
-            case "guess" -> "Mimic likely ✓ ";
+            case "guess" -> "Mimic probably ✓ ";
             case "killed" -> "Mimic ✓ ";
             default -> "";
         };

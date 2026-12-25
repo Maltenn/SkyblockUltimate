@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Limits;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -24,7 +25,7 @@ public final class SkyView implements Feature {
     public static final Setting<String> NIGHT_ISLANDS = Setting.text(PREFIX + "night_islands", "crimson_isle");
     public static final Setting<Long> NIGHT_BRIGHTNESS = Setting.wholeNumber(PREFIX + "night_brightness", 25, 0, 100);
 
-    public static final Setting<String> COLOR = Setting.text(PREFIX + "color", "");
+    public static final Setting<String> COLOR = Setting.color(PREFIX + "color", "");
     public static final Setting<String> COLOR_ISLANDS = Setting.text(PREFIX + "color_islands", "all");
 
     static final ValueKey<Boolean> HIDDEN = ValueKey.of("performance.sky_clouds_hidden", Boolean.class);
@@ -89,8 +90,8 @@ public final class SkyView implements Feature {
 
     /** RRGGBB with or without #, or -1. */
     static int color(String text) {
-        String hex = text.strip().replaceFirst("^#", "");
-        return hex.matches("[0-9a-fA-F]{6}") ? Integer.parseInt(hex, 16) : -1;
+        var color = ColorCode.parse(text);
+        return color.isPresent() ? color.getAsInt() & 0xFFFFFF : -1;
     }
 
     private void refresh() {

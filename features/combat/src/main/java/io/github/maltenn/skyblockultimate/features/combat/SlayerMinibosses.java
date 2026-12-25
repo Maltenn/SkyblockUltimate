@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
@@ -37,8 +38,9 @@ import java.util.stream.Collectors;
 public final class SlayerMinibosses implements Feature {
     private static final String PREFIX = "combat.slayer_minibosses.";
     public static final Setting<Boolean> BOX = Setting.toggle(PREFIX + "box", true);
-    public static final Setting<String> COLOR = Setting.text(PREFIX + "color", "FF55FFFF");
-    public static final Setting<String> OWN_COLOR = Setting.text(PREFIX + "own_color", "FF5599FF");
+    public static final Setting<String> COLOR = Setting.color(PREFIX + "color", "FF55FFFF")
+            .onlyIf("combat.slayer_minibosses.others").onlyIf(BOX);
+    public static final Setting<String> OWN_COLOR = Setting.color(PREFIX + "own_color", "FF5599FF").onlyIf(BOX);
     public static final Setting<Boolean> OTHERS = Setting.toggle(PREFIX + "others", false);
     public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", false);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
@@ -236,7 +238,8 @@ public final class SlayerMinibosses implements Feature {
                 if (shapes.size() == MAX) {
                     shapes.removeLast();
                 }
-                int color = BossHighlight.color(settings.get(sight.own ? OWN_COLOR : COLOR));
+                var key = sight.own ? OWN_COLOR : COLOR;
+                int color = ColorCode.of(settings.get(key), key);
                 shapes.add(sight.own ? ownBoxes++ : shapes.size(),
                         new Shape.Outline(mob.box().get().grow(0.1), color, false, false));
             }
@@ -244,7 +247,7 @@ public final class SlayerMinibosses implements Feature {
         // Your boss has its own line, and one at a time is enough.
         if (target != null && settings.get(LINE) && mobs.ownBoss().isEmpty()) {
             crosshair.add(shapes, target.box().get(),
-                    BossHighlight.color(settings.get(hasOwn ? OWN_COLOR : COLOR)));
+                    ColorCode.of(settings.get(hasOwn ? OWN_COLOR : COLOR), hasOwn ? OWN_COLOR : COLOR));
         }
         boxes.set(shapes);
         near.set(count);
