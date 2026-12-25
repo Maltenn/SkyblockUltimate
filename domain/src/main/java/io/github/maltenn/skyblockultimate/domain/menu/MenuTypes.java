@@ -115,8 +115,8 @@ public final class MenuTypes {
             verified("community_shop", "Community Shop", "Community Shop"),
             /* Source: live recording 2026-12-14; VERIFIED */
             verified("calendar", "Calendar and Events", "Calendar and Events"),
-            new Type("calendar_month", MenuItemPatterns.CALENDAR_MONTH, Confidence.OBSERVED,
-                    "Skyblocker DateCalculatorTooltip.java, SkyHanni CalendarApi.kt"),
+            new Type("calendar_month", MenuItemPatterns.CALENDAR_MONTH, Confidence.VERIFIED,
+                    "live recording 2026-12-14, Skyblocker DateCalculatorTooltip.java, SkyHanni CalendarApi.kt"),
             /* Source: live recording 2026-12-14; VERIFIED */
             verified("fast_travel", "Fast Travel", "Fast Travel"),
             observed("stash", "Skyblocker ChestValue.java", "(?i)View Stash", "View Stash"),
@@ -239,9 +239,9 @@ public final class MenuTypes {
                 CityProjectPatterns.READY, CityProjectPatterns.COMPLETE, CityProjectPatterns.AGAIN,
                 CityProjectPatterns.SOON, CityProjectPatterns.TIME, CityProjectPatterns.BITS);
         catalog.observed("SkyHanni LoreCostUtils.kt", CityProjectPatterns.HEADER);
-        catalog.observed("SkyHanni SlayerApi.kt", CityProjectPatterns.FIGHT);
+        catalog.observed("SkyHanni SlayerApi.kt, live recording 2026-12-17", CityProjectPatterns.FIGHT);
         catalog.unverified(CityProjectPatterns.COST);
-        catalog.observed("SkyHanni CalendarApi.kt", MenuItemPatterns.CALENDAR_DAY);
+        catalog.observed("SkyHanni CalendarApi.kt, live recording 2026-12-14", MenuItemPatterns.CALENDAR_DAY);
         catalog.observed("Skyblocker DateCalculatorTooltip.java, SkyHanni CalendarApi.kt, Marc calendar recordings",
                 MenuItemPatterns.CALENDAR_TIMER);
         LorePatterns.register(catalog);

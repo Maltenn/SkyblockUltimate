@@ -239,7 +239,7 @@ public final class GameSession {
                 MetalPatterns.FOUND);
         patterns.observed("SkyHanni CrystalNucleusApi.kt", NucleusPatterns.BUNDLE);
         patterns.observed("SkyHanni data/MiningApi.kt pickobulus.fail", PickobulusPatterns.NONE);
-        patterns.observed("Skyblocker utils/ItemAbility.java and ItemUtilsTest.java", PickobulusPatterns.HEADER);
+        patterns.observed("Skyblocker utils/ItemAbility.java, live recording 2026-12-17", PickobulusPatterns.HEADER);
         patterns.observed("Skyblocker WishingCompassSolver.java", NucleusPatterns.STATUS);
         patterns.observed("Skyblocker CrystalsLocationsManager.java, CrystalsLocationManagerTest.java (coordinate shapes); SkyHanni PlayerChatManager.kt (party envelope)", NucleusPatterns.SHARE);
         patterns.observed("Skyblocker CrystalsLocationsManager.java and MiningLocationLabel.java, SkyHanni DiscordLocationKey.kt, Skysoft SkyBlockLocationCatalog.kt", HollowsPatterns.AREA);
