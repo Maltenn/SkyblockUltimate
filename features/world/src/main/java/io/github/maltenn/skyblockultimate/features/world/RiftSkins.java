@@ -20,8 +20,9 @@ final class RiftSkins {
     /** MOB_ODONATA */
     static final String ODONATA = "9fd806defdfdf59b1f2609c8ee364666de66127a623415b5430c9358c601ef7c";
     /** VERMIN_FLY, VERMIN_SPIDER. Silverfish are the vanilla mob. */
-    static final Set<String> VERMIN = Set.of("7eefcb90c1030cbaff62790e690158fd18639cca5fe1f72442bd9efd5aaf422a",
-            "8fdf62d4e03ca594c8cd21dd175327f1cf77c4bc057a0959603d83a68ba27008");
+    static final String FLY = "7eefcb90c1030cbaff62790e690158fd18639cca5fe1f72442bd9efd5aaf422a",
+            SPIDER = "8fdf62d4e03ca594c8cd21dd175327f1cf77c4bc057a0959603d83a68ba27008";
+    static final Set<String> VERMIN = Set.of(FLY, SPIDER);
 
     private RiftSkins() {}
 }

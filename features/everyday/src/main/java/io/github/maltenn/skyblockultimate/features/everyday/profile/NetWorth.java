@@ -2,7 +2,7 @@ package io.github.maltenn.skyblockultimate.features.everyday.profile;
 
 import java.util.*;
 
-final class NetWorth {
+public final class NetWorth {
     enum Category {
         ARMOR("Armor"), EQUIPMENT("Equipment"), INVENTORY("Inventory"), WARDROBE("Wardrobe"),
         ACCESSORIES("Accessory bag"), PETS("Pets"), SACKS("Sacks"), STORAGE("Storage"),
@@ -75,7 +75,8 @@ final class NetWorth {
         return new Sheet(sellable + (bound ? soulbound : 0), sellable, soulbound, coins, List.copyOf(parts));
     }
 
-    static OptionalDouble bank(String raw) {
+    /** The amount in {@code skyblock.bank}, for example {@code 1.2B}. */
+    public static OptionalDouble bank(String raw) {
         String s = raw.strip().replace(",", "").toLowerCase(Locale.ROOT);
         if (s.isEmpty()) return OptionalDouble.empty();
         int scale = switch (s.charAt(s.length() - 1)) {

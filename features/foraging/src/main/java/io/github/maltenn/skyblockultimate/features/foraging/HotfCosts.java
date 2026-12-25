@@ -25,8 +25,8 @@ final class HotfCosts {
     static final Map<String, Rule> RULES = Stream.of(
             new Rule("Sweep", 50, 3.0, "power", "documented"),
             new Rule("Daily Wishes", 100, null, "linear", "unverified"),
-            new Rule(CENTER, 5, null, "free", "documented"),
-            unknown("Strength Boost", 100), unknown("Foraging Fortune", 150),
+            new Rule(CENTER, 5, null, "center", "documented"),
+            unknown("Strength Boost", 50), unknown("Foraging Fortune", 50),
             unknown("Speed Boost", 50), unknown("Luck of the Forest", 40),
             unknown("Deep Waters", 50), unknown("Collector", 50), unknown("Hunter's Luck", 50),
             unknown("250 Gifts", -1), unknown("Efficient Forager", -1))
@@ -93,7 +93,15 @@ final class HotfCosts {
     }
 
     private static Cost price(Rule rule, Double power, int target, Cost lore) {
-        if (rule.shape().equals("free")) return new Cost(0, WHISPERS);
+        if (rule.shape().equals("center")) {
+            return switch (target) {
+                case 1 -> new Cost(0, WHISPERS);
+                case 2 -> new Cost(50_000, WHISPERS);
+                case 3 -> new Cost(100_000, WHISPERS);
+                // Levels four and five cost Desert Whispers, which this plan does not count.
+                default -> null;
+            };
+        }
         if (target == 1) return new Cost(1, TOKEN);
         // The sources disagree on Daily Wishes. Use only a visible fixed step.
         if (rule.shape().equals("linear")) return lore != null && lore.currency().equals(WHISPERS) ? lore : null;

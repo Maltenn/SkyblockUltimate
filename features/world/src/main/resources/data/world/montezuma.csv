@@ -1,0 +1,15 @@
+# VOLCADDONS rows: VolcAddons, https://github.com/volcmc/VolcAddons, json/catSouls.json,
+# commit c4c0cb015e69bf6feb53a8540a2ababedcde9c7a, MIT, Copyright (c) 2023 Allen Zheng (montezuma.LICENSE.txt).
+# Built by tools/world/build_places.py volcaddons. Not checked live by us.
+# Changed: our own format and hints. Number 7 is the bookshelf that opens the room, not the piece itself.
+# A profile saves these numbers: never change them. Other source: RECORDED (our own).
+index,zone,x,y,z,hint,source,note
+1,Wyld Woods,-93,69,112,Under a tree,VOLCADDONS,
+2,Rift Gallery,0,56,63,Press the button by the door,VOLCADDONS,
+3,Black Lagoon,-139,45,15,Behind the way into the leech lair,VOLCADDONS,
+4,West Village,-62,88,-81,On the roof: climb the water,VOLCADDONS,
+5,Dreadfarm,-24,72,-198,Break the cracked wall: Horsezooka,VOLCADDONS,
+6,Otherside,38,65,-118,Beside the alley,VOLCADDONS,
+7,Book In A Book,8,72,-15,Click the bookshelf,VOLCADDONS,
+8,Living Stillness,22,43,-220,Under the snow: Living Metal suit,VOLCADDONS,
+9,Photon Pathway,152,80,-14,Upstairs after the parkour,VOLCADDONS,

@@ -262,7 +262,7 @@ class KeptMenusTest {
                         level, 3, 9, Optional.empty(), true, 4);
                 var expected = level < 0 ? Optional.<SlotDecoration>empty() : Optional.of(new SlotDecoration(
                         Optional.of("" + level), 0xFFFFFF, owned > 0 ? OptionalInt.of(0x6943CE92) : OptionalInt.empty()));
-                assertEquals(expected, AttributeCard.mark(new AttributePlan.Row(entry, owned, 1)), "" + level);
+                assertEquals(expected, AttributeCard.mark(new AttributePlan.Row(entry, owned, 0, 1)), "" + level);
             }
         }
     }

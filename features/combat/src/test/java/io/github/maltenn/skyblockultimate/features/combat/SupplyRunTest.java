@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 class SupplyRunTest {
     private static final Vec3 ORIGIN = new Vec3(0, 64, 0);
     private static final Instant NOW = Instant.EPOCH;
-    private final SupplyRun.Arena arena = new SupplyRun.Arena();
+    private final SupplyRun.Arena arena = new SupplyRun.Arena(List.of());
     private final SupplyRun run = new SupplyRun(arena);
 
     @Test
@@ -88,12 +88,10 @@ class SupplyRunTest {
     }
 
     @Test
-    void learnsRoundedSpotsAndFirstBallistaAcrossRuns() {
+    void learnsRoundedSpotsAcrossRuns() {
         var tags = new ArrayList<NameTag>();
         tags.add(new NameTag(1, "Supply here", ORIGIN.add(.2, 0, 0)));
         tags.add(new NameTag(2, "Supply received", ORIGIN.add(2, 0, 0)));
-        tags.add(new NameTag(3, "Sneak and punch", ORIGIN));
-        tags.add(new NameTag(4, "Sneak and punch", ORIGIN.add(10, 0, 0)));
         for (int i = 1; i <= 15; i++) tags.add(new NameTag(i + 4, "Supply here", ORIGIN.add(i * 5, 0, 0)));
         run.scan(List.of(), tags, ORIGIN, NOW);
         assertEquals(11, run.snapshot().open().size());
@@ -103,7 +101,41 @@ class SupplyRunTest {
         var next = new SupplyRun(arena).snapshot();
         assertEquals(12, next.open().size());
         assertTrue(next.open().contains(ORIGIN));
-        assertEquals(ORIGIN, next.ballista().orElseThrow());
+    }
+
+    @Test
+    void theSixPlacesAreKnownBeforeAnyTagAndCloseUnderAReceivedTag() {
+        var known = new SupplyRun(new SupplyRun.Arena(CrateSpot.drops()));
+        var shop = CrateSpot.SHOP.drop.orElseThrow();
+        assertEquals(6, known.snapshot().open().size());
+        known.scan(List.of(), List.of(new NameTag(1, "✓ SUPPLIES RECEIVED ✓", new Vec3(-98.5, 81, -112.5))), ORIGIN, NOW);
+        assertEquals(5, known.snapshot().open().size());
+        assertFalse(known.snapshot().open().contains(shop));
+        // An open tag beside a place is that place, not a seventh.
+        known.scan(List.of(), List.of(new NameTag(2, "Supply here", new Vec3(-94, 80, -105))), ORIGIN, NOW);
+        assertEquals(5, known.snapshot().open().size());
+        assertTrue(known.snapshot().open().contains(CrateSpot.TRIANGLE.drop.orElseThrow()));
+        known.recovered("Alex", 6, 6, "Me");
+        assertTrue(known.snapshot().open().isEmpty());
+        // A tag anywhere else is still a place of its own.
+        assertEquals(new Vec3(-60, 78, -60), CrateSpot.drop(new Vec3(-60, 78, -60)));
+    }
+
+    @Test
+    void theCrateIsBesideTheGiantOnTheSideItFaces() {
+        var giant = new Vec3(-120, 62, -110);
+        for (double yaw : new double[] {0, 90, -135, 400}) {
+            var run = new SupplyRun(new SupplyRun.Arena(List.of()));
+            run.scan(List.of(new BlockSeen("minecraft:player_head", giant, BlockSeen.Holder.CARRIED, OptionalInt.of(9))),
+                    id -> id == 9 ? OptionalDouble.of(yaw) : OptionalDouble.empty(), List.of(), new Vec3(-100, 78, -110), NOW);
+            var crate = run.snapshot().piles().getFirst();
+            assertEquals(75, crate.y());
+            // Skyblocker's and Odin's own marks for a giant that faces this way.
+            for (double[] mark : new double[][] {{4.5, 115}, {3.7, 130}}) {
+                double turn = Math.toRadians(yaw + mark[1]);
+                assertTrue(CrateSpot.distance(crate, giant.add(mark[0] * Math.cos(turn), 0, mark[0] * Math.sin(turn))) < .75);
+            }
+        }
     }
 
     @Test
@@ -146,40 +178,5 @@ class SupplyRunTest {
         }
         assertFalse(KuudraPatterns.COLLECTED.compiled().matcher("Okay adventurers, I will go and fish up Kuudra!")
                 .matches());
-    }
-
-    private static BlockSeen giant(double yaw) {
-        return new BlockSeen("minecraft:player_head", new Vec3(-90, 62, -110), BlockSeen.Holder.CARRIED,
-                OptionalInt.of(9), OptionalDouble.of(yaw));
-    }
-
-    @Test
-    void theCrateIsInTheGiantsHandNotAboveItsFeet() {
-        for (double yaw : new double[] {0, 90, -135}) {
-            run.scan(List.of(giant(yaw)), List.of(), new Vec3(-80, 78, -110), NOW);
-            var crate = run.snapshot().piles().getFirst();
-            // Between what Skyblocker (4.5 at 115 degrees) and Odin (3.7 at 130 degrees) work out.
-            for (double[] other : new double[][] {{4.5, 115}, {3.7, 130}}) {
-                double angle = Math.toRadians(yaw + other[1]);
-                assertEquals(0, CrateSpot.distance(crate, new Vec3(-90 + other[0] * Math.cos(angle), 75,
-                        -110 + other[0] * Math.sin(angle))), 1.1);
-            }
-            assertEquals(75, crate.y());
-        }
-    }
-
-    @Test
-    void readyMadeSpotsUntilATagTakesTheirPlace() {
-        var seeded = new SupplyRun(new SupplyRun.Arena(CrateSpot.drops()));
-        assertEquals(6, seeded.snapshot().open().size());
-        seeded.scan(List.of(), List.of(new NameTag(1, "Supply here", new Vec3(-98, 80, -111)),
-                new NameTag(2, "Supply received", new Vec3(-94, 80, -106))), ORIGIN, NOW);
-        var open = seeded.snapshot().open();
-        assertEquals(5, open.size(), open.toString());
-        assertTrue(open.contains(new Vec3(-98, 80, -111)));
-        assertFalse(open.contains(CrateSpot.SHOP.drop.orElseThrow()));
-        assertFalse(open.contains(CrateSpot.TRIANGLE.drop.orElseThrow()));
-        seeded.recovered("Alex", 6, 6, "Me");
-        assertTrue(seeded.snapshot().open().isEmpty());
     }
 }

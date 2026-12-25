@@ -16,8 +16,7 @@ record SlayerCleanupTags(boolean others, boolean pups, boolean full, Set<String>
         return mob.health().isPresent() && mob.health().equals(mob.maxHealth()) && mob.spawnedBy().isEmpty()
                 && !keep.contains(mob.name()) && !MinibossRoster.known(mob.name())
                 && !MobHighlight.roamer(mob.name())
-                && !SpecialPatterns.CORRUPTED.compiled().matcher(mob.name()).matches()
-               ;
+                && !SpecialPatterns.CORRUPTED.compiled().matcher(mob.name()).matches();
     }
 
     Set<Integer> hidden(SlayerLevels line, List<Mob> mobs, List<NameTag> tags) {

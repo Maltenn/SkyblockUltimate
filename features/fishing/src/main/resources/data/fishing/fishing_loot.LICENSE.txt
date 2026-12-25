@@ -1,6 +1,5 @@
-Most ids and names in fishing_loot.csv come from Feesh
-(https://github.com/Sleepy-Panda/Feesh, FishingProfitDrops.kt), Copyright Sleepy-Panda,
-changed here into a plain table without its prices, shards and display names, under this licence:
+The items in fishing_loot.csv come from Feesh (https://github.com/Sleepy-Panda/Feesh),
+changed as said at the top of that file, under this licence:
 
                                  Apache License
                            Version 2.0, January 2004

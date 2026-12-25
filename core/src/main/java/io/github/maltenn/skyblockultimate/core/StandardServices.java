@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.ServerChanged;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudLayer;
+import io.github.maltenn.skyblockultimate.api.hud.SidebarLines;
 import io.github.maltenn.skyblockultimate.api.item.InventoryParts;
 import io.github.maltenn.skyblockultimate.api.item.InventoryQuery;
 import io.github.maltenn.skyblockultimate.api.item.ItemGuard;
@@ -50,6 +51,9 @@ import io.github.maltenn.skyblockultimate.api.render.ShulkerLooks;
 import io.github.maltenn.skyblockultimate.api.render.SmoothSwaps;
 import io.github.maltenn.skyblockultimate.api.render.SocialPlayers;
 import io.github.maltenn.skyblockultimate.api.render.SteadyBlocks;
+import io.github.maltenn.skyblockultimate.api.skyblock.Election;
+import io.github.maltenn.skyblockultimate.api.skyblock.ElectionUpdated;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.Party;
 import io.github.maltenn.skyblockultimate.api.skyblock.PartyChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.PetHistory;
@@ -104,6 +108,7 @@ import io.github.maltenn.skyblockultimate.core.command.RadialRegistry;
 import io.github.maltenn.skyblockultimate.core.command.ShareRegistry;
 import io.github.maltenn.skyblockultimate.core.custom.CustomContent;
 import io.github.maltenn.skyblockultimate.core.hud.HeldLayerState;
+import io.github.maltenn.skyblockultimate.core.hud.SidebarLineRegistry;
 import io.github.maltenn.skyblockultimate.core.item.InventoryPartRegistry;
 import io.github.maltenn.skyblockultimate.core.item.ItemGuardRegistry;
 import io.github.maltenn.skyblockultimate.core.item.ItemLookRegistry;
@@ -116,6 +121,7 @@ import io.github.maltenn.skyblockultimate.core.item.SignSuggestionRegistry;
 import io.github.maltenn.skyblockultimate.core.item.SlotOverlayRegistry;
 import io.github.maltenn.skyblockultimate.core.item.TooltipRegistry;
 import io.github.maltenn.skyblockultimate.core.presence.PresenceRegistry;
+import io.github.maltenn.skyblockultimate.core.price.BazaarTaxReader;
 import io.github.maltenn.skyblockultimate.core.price.CraftGraph;
 import io.github.maltenn.skyblockultimate.core.render.BlockLookRegistry;
 import io.github.maltenn.skyblockultimate.core.render.BlockOutlineRegistry;
@@ -185,6 +191,8 @@ public final class StandardServices {
     private Sounds sounds;
     private TooltipScroll tooltipScroll;
     private Party party;
+    /** The latest result; the service itself is registered later. */
+    private Election election = Optional::empty;
     private BlockChanges blockChanges;
     private PlayerPosition position;
     private DungeonMaps maps = new DungeonMaps() {};
@@ -204,6 +212,7 @@ public final class StandardServices {
     private final io.github.maltenn.skyblockultimate.core.text.TextRewriteStore textRewrites;
     private final ChatFilterRegistry chatFilter;
     private final DisplayMaskRegistry displayMasks;
+    private final SidebarLineRegistry sidebarLines;
     private final CommandAliasRegistry commandAliases;
     private final MenuButtonRegistry menuButtons;
     private final RadialRegistry radialMenus;
@@ -544,6 +553,17 @@ public final class StandardServices {
                 values.get(SkyblockValues.PROFILE).ifPresent(name -> names.put(trackers.profile(), name));
             }
         });
+        // After the trackers' own observer, so its label is already the new profile's.
+        var tax = new BazaarTaxReader(kernel.settings(), trackers.tracker(Id.of("core.bazaar_tax")),
+                () -> election.office(clock.instant()).flatMap(s -> s.perk("QUAD TAXES!!!")).isPresent(),
+                values.publish(BazaarTax.PERCENT));
+        services.register(BazaarTax.class, tax);
+        values.observe(SkyblockValues.PROFILE_ID, tax::profile);
+        kernel.events().subscribe(OWNER, MenuChanged.class, EventPriority.EARLY, tax::menu);
+        kernel.events().subscribe(OWNER, ElectionUpdated.class, EventPriority.EARLY, e -> {
+            election = e::snapshot;
+            tax.refresh();
+        });
         // After joining another profile the tab list names it seconds before its id comes. Nothing of it may go
         // to the last one. Without a new connection features still save the last profile at that moment.
         var arriving = new boolean[] {true};
@@ -569,6 +589,8 @@ public final class StandardServices {
         services.register(io.github.maltenn.skyblockultimate.api.text.TextRewrites.class, textRewrites);
         services.register(ChatFilter.class, chatFilter);
         services.register(DisplayMasks.class, displayMasks);
+        sidebarLines = new SidebarLineRegistry(kernel.clientThread(), errors, values);
+        services.register(SidebarLines.class, sidebarLines);
         commandAliases = new CommandAliasRegistry(kernel.clientThread(), errors);
         services.register(CommandAliases.class, commandAliases);
         menuButtons = new MenuButtonRegistry(kernel.clientThread(), errors);
@@ -854,6 +876,7 @@ public final class StandardServices {
     public ChatFilterRegistry chatFilter() {
         return chatFilter;
     }
+    public SidebarLineRegistry sidebarLines() { return sidebarLines; }
     public DisplayMaskRegistry displayMasks() {
         return displayMasks;
     }

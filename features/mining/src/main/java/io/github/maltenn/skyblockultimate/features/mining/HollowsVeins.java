@@ -11,7 +11,6 @@ import io.github.maltenn.skyblockultimate.api.world.*;
 import io.github.maltenn.skyblockultimate.features.mining.NaturalVeins.Spot;
 import java.time.InstantSource;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @RegisterFeature(id = "mining.hollows_veins", islands = {MiningTab.CRYSTAL_HOLLOWS}, enabledByDefault = false)
 public final class HollowsVeins implements Feature {
@@ -34,9 +33,6 @@ public final class HollowsVeins implements Feature {
         final Set<Vec3> supports = new LinkedHashSet<>();
         Visit(long start) { this.start = start; }
     }
-    private static final Set<String> BLOCKS = BlockTable.ROWS.stream()
-            .filter(row -> row.gem().filter(NaturalVeins.GEMS::contains).isPresent())
-            .map(BlockTable.Row::vanillaId).collect(Collectors.toUnmodifiableSet());
     private static final Map<Values, LinkedHashMap<String, Visit>> VISITS = new WeakHashMap<>();
     private final Set<String> wanted = new HashSet<>();
     private Values values;
@@ -72,9 +68,7 @@ public final class HollowsVeins implements Feature {
         shapes.category(MarkerLook.HELPERS);
         places = HollowsBook.of(values, settings, clock.millis());
         c.own((Subscription) () -> { stopWatching(); flush(); });
-        c.on(BlockBroken.class, e -> mine(e.block(), e.position(), e.atMillis()));
-        c.own(c.service(BlockChanges.class).watch(BLOCKS));
-        c.on(BlockChanged.class, this::changed);
+        c.on(BlockMined.class, e -> mine(e.block(), e.position(), e.atMillis()));
         c.on(BlockUsed.class, e -> click = e);
         c.on(ItemUsed.class, this::placement);
         MiningTab.watch(c, "Commissions", widget -> {
@@ -105,7 +99,7 @@ public final class HollowsVeins implements Feature {
             var visits = VISITS.computeIfAbsent(values, ignored -> new LinkedHashMap<>());
             String key = saved.id() + "/" + server;
             visit = visits.computeIfAbsent(key, ignored -> new Visit(now));
-            if (now - visit.start > 520 * 60_000L) visits.put(key, visit = new Visit(now));
+            if (now - visit.start > HollowsBook.LIFETIME) visits.put(key, visit = new Visit(now));
             if (visits.size() > 8) visits.pollFirstEntry();
             places.arrive(server, now);
         }
@@ -130,14 +124,6 @@ public final class HollowsVeins implements Feature {
     static Gem.Type gem(String block) {
         return BlockTable.lookup(block, MiningTab.CRYSTAL_HOLLOWS, "").flatMap(BlockTable.Row::gem)
                 .filter(NaturalVeins.GEMS::contains).orElse(null);
-    }
-
-    // Mining islands break blocks on the server (docs/game/mining.md), so the client may never predict
-    // a break. The block under our crosshair is ours. Other changes can be another player's.
-    private void changed(BlockChanged e) {
-        if (gem(e.from()) == null || gem(e.to()) != null
-                || player.target().filter(aim -> aim.position().equals(e.position())).isEmpty()) return;
-        mine(e.from(), e.position(), e.atMillis());
     }
 
     private void mine(String block, Vec3 p, long now) {

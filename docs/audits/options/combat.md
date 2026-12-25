@@ -15,8 +15,8 @@ and `/sbu rule` cover once for everything.
 
 ## Built
 
-- **Tier V Wolf:** Vulnerable and Protected in the phase row, a Bloodfrenzy count with one "Right-click!" line, and
-  a pink box on the wolf the boss hides in (SkyHanni has all three, we had none).
+- **Tier V Wolf:** built here too, then dropped for `combat.packmaster` from issue 34, which does more. The line to your
+  boss follows it into the possessed wolf.
 - **Shield colours:** the box of a Blaze boss and its demons takes the colour of the Hellion Shield.
 - **Lines to your boss and your miniboss,** off by default. Theirs shine through walls, ours stop at blocks.
 - **Rare bosses outlined** on their own island without typing a name, on by default.

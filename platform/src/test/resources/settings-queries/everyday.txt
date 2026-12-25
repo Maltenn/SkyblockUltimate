@@ -57,9 +57,15 @@ spoiler > everyday.chat_markdown
 see chat while walking > everyday.chat_peek
 same message over and over > everyday.chat_repeat
 repeated messages > everyday.chat_repeat
+bank interest > everyday.bank_interest
+when is the next interest > everyday.bank_interest
+remind me to deposit > everyday.bank_interest
 coins per hour > everyday.coin_tracker
 how much money am i making > everyday.coin_tracker
 collection log > everyday.collection_log
+collection tracker > everyday.collections
+next collection tier > everyday.collections
+collection per hour > everyday.collections
 all my rare drops > everyday.collection_log
 ping > everyday.connection
 tps > everyday.connection
@@ -103,6 +109,8 @@ show cards while holding a key > everyday.hud_layer
 hidden jerry > everyday.jerry
 jerrypocalypse > everyday.jerry
 where is the jerry > everyday.jerry_marker
+accessory power > everyday.magical_power
+magical power > everyday.magical_power
 magic power > everyday.magical_power
 tuning points > everyday.magical_power
 mp > everyday.magical_power
@@ -139,6 +147,8 @@ last lobby > everyday.server_history
 send message with a key > everyday.share
 share to party > everyday.share
 skill xp > everyday.skill_tracker
+skyblock xp left > everyday.level_tasks
+ways to level up > everyday.level_tasks
 xp per hour > everyday.skill_tracker
 farming level time > everyday.skill_tracker
 level instead of xp bar > everyday.skyblock_level_bar
@@ -176,6 +186,11 @@ too many things on screen > everyday.hud_layer
 cards on a key > everyday.hud_layer
 show my inventory on screen > everyday.inventory_hud
 armor hud > everyday.inventory_hud
+custom scoreboard > everyday.scoreboard_lines
+hide scoreboard lines > everyday.scoreboard_lines
+add a line to the scoreboard > everyday.scoreboard_lines
+add bank to scoreboard > everyday.scoreboard_lines
+change sidebar > everyday.scoreboard_lines
 replace words in chat > everyday.text_replace
 enchanted time clock > everyday.enchanted_clock
 time warp charges > everyday.enchanted_clock

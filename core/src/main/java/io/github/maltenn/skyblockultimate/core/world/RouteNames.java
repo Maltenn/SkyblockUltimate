@@ -4,10 +4,12 @@ import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.core.world.WaypointSet.Group;
 import io.github.maltenn.skyblockultimate.core.world.WaypointSet.Point;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.regex.Pattern;
 
@@ -29,6 +31,21 @@ public final class RouteNames {
         int number = Integer.parseInt(match.group(2));
         String prefix = match.group(1) == null ? "" : match.group(1).replaceFirst("[\\s#:]+$", "");
         return number == 0 ? Optional.empty() : Optional.of(new Stop(prefix, number));
+    }
+
+    /** The folded names of the routes among these: names with at least two numbered stops. */
+    public static Set<String> routes(List<Waypoint> points) {
+        var numbers = new HashMap<String, Set<Integer>>();
+        for (var w : points) {
+            parse(w.name()).ifPresent(stop -> numbers.computeIfAbsent(fold(stop.name()), key -> new HashSet<>()).add(stop.number()));
+        }
+        numbers.values().removeIf(stops -> stops.size() < 2);
+        return Set.copyOf(numbers.keySet());
+    }
+
+    /** Whether this is a stop of one of these {@link #routes}. */
+    public static boolean stopOf(String name, Set<String> routes) {
+        return parse(name).filter(stop -> routes.contains(fold(stop.name()))).isPresent();
     }
 
     public static List<Group> groupsOf(List<Waypoint> saved, String island) {

@@ -29,7 +29,8 @@ import java.util.Map;
  * Skill XP per hour and time to the next level (roadmap A4), from the XP gains the action bar
  * shows. Tracks every skill per profile; the widget shows the skill trained last. Publishes
  * {@code skill.last}, {@code skill.xp_per_hour}, {@code skill.session_xp} and
- * {@code skill.next_level_seconds} (only when the action bar shows XP as a fraction), and fires the
+ * {@code skill.next_level_seconds}, {@code skill.xp_left} and {@code skill.actions_left} at the size of the
+ * last gain (these three only when the action bar shows XP as a fraction), and fires the
  * trigger {@code skill.xp_gained} with {@code skill} and {@code gained}.
  */
 @RegisterFeature(id = "everyday.skill_tracker")
@@ -39,6 +40,8 @@ public final class SkillTracker implements Feature {
     public static final ValueKey<Long> PER_HOUR = ValueKey.of("skill.xp_per_hour", Long.class);
     public static final ValueKey<Long> SESSION = ValueKey.of("skill.session_xp", Long.class);
     public static final ValueKey<Long> NEXT_LEVEL = ValueKey.of("skill.next_level_seconds", Long.class);
+    public static final ValueKey<Long> XP_LEFT = ValueKey.of("skill.xp_left", Long.class);
+    public static final ValueKey<Long> ACTIONS_LEFT = ValueKey.of("skill.actions_left", Long.class);
     static final Id XP_GAINED = Id.of("skill.xp_gained");
 
     @Override
@@ -50,6 +53,8 @@ public final class SkillTracker implements Feature {
         ValuePublisher<Long> perHour = context.own(values.publish(PER_HOUR));
         ValuePublisher<Long> session = context.own(values.publish(SESSION));
         ValuePublisher<Long> nextLevel = context.own(values.publish(NEXT_LEVEL));
+        ValuePublisher<Long> xpLeft = context.own(values.publish(XP_LEFT));
+        ValuePublisher<Long> actionsLeft = context.own(values.publish(ACTIONS_LEFT));
         String[] skill = {null};
         double[] remaining = {0};
 
@@ -73,6 +78,13 @@ public final class SkillTracker implements Feature {
                 last.set(e.skill());
             }
             remaining[0] = e.remaining().orElse(0);
+            if (remaining[0] > 0 && e.gained() > 0) {
+                xpLeft.set((long) Math.ceil(remaining[0]));
+                actionsLeft.set((long) Math.ceil(remaining[0] / e.gained()));
+            } else {
+                xpLeft.clear();
+                actionsLeft.clear();
+            }
             tracker.add(e.skill(), e.gained());
             publish.run();
             triggers.fire(XP_GAINED, Map.of("skill", e.skill(), "gained", e.gained()));
@@ -89,6 +101,8 @@ public final class SkillTracker implements Feature {
                 .preview(PER_HOUR, 1_250_000L)
                 .preview(SESSION, 2_100_000L)
                 .preview(NEXT_LEVEL, 1_080L)
+                .preview(XP_LEFT, 375_000L)
+                .preview(ACTIONS_LEFT, 6_250L)
                 .build()));
     }
 
@@ -118,6 +132,9 @@ public final class SkillTracker implements Feature {
                 Ui.itemRow(ICONS.getOrDefault(reader.get(LAST).get(), "minecraft:experience_bottle"),
                         reader.get(LAST).get() + " XP/h", new Span(Format.shortNumber(rate), ThemeTokens.TEXT, true)),
                 next,
+                reader.get(XP_LEFT).map(left -> Ui.row("XP left", Format.shortNumber(left))).orElse(Element.EMPTY),
+                reader.get(ACTIONS_LEFT).map(left -> Ui.row("Actions left", Format.shortNumber(left)))
+                        .orElse(Element.EMPTY),
                 Ui.row("Session XP", gained, Tone.SUCCESS)));
     }
 }

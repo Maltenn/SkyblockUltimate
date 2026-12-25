@@ -44,7 +44,7 @@ class VisitorValueTest {
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         harness.prices().name("HAY", "Enchanted Hay Bale").bazaar("HAY", 10, 6)
                 .name("FLOUR", "Fine Flour").bazaar("FLOUR", 900, 300)
-                .bazaar("ENCHANTMENT_SUNDER_1", 900, 200).lowestBin("LARGE_WALNUT", 4500);
+                .bazaar("ENCHANTMENT_DEDICATION_1", 900, 200).lowestBin("LARGE_WALNUT", 4500);
         harness.accept(new Facts.HypixelHello("PRODUCTION"));
         harness.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "garden", null));
         values = harness.kernel().services().get(Values.class);
@@ -179,7 +179,7 @@ class VisitorValueTest {
 
     @Test
     void noQuotedExchangeLeavesBrassUnpriced() {
-        harness.prices().bazaar("ENCHANTMENT_SUNDER_1", 900, 0).lowestBin("LARGE_WALNUT", 0);
+        harness.prices().bazaar("ENCHANTMENT_DEDICATION_1", 900, 0).lowestBin("LARGE_WALNUT", 0);
         show("Sam", "Items Required:", "Fine Flour", "Rewards:", "+30 Brass");
         assertEquals(30, values.get(VisitorValue.BRASS).orElseThrow());
         assertTrue(values.get(VisitorValue.RATE).isEmpty());

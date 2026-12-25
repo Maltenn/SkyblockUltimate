@@ -206,6 +206,16 @@ class OneLineTest {
         });
     }
 
+    /** A guide for new players, at a step with a place in the Hub. */
+    private Guide newPlayer() {
+        var step = ValueKey.of("world.guides_step", String.class);
+        return guide("world.guides", "Guides", Rank.STARTED, 0x7AA2F7, () -> {
+            game.services().modCommands().run("guides your first dungeon");
+            if (!game.session().values().get(step).orElseThrow().equals("Go to the Dungeon Hub"))
+                game.services().modCommands().run("guides next");
+        });
+    }
+
     /** The guides whose line is drawn now. */
     private List<Guide> drawn(List<Guide> guides) {
         var colors = new HashSet<Integer>();
@@ -309,7 +319,7 @@ class OneLineTest {
         // During Hoppity's Hunt.
         now = SkyblockCalendar.EPOCH_SECOND * 1000 + 700_000;
         warp("hub", new Vec3(54.5, 68, -21.5));
-        var guides = List.of(byHand(), souls(), hotspot(new Vec3(40.5, 68.492, -52.5)), egg());
+        var guides = List.of(byHand(), souls(), hotspot(new Vec3(40.5, 68.492, -52.5)), newPlayer(), egg());
         pairs(guides);
         breaksAndWarps(guides.get(2), guides.get(1));
     }
@@ -473,7 +483,8 @@ class OneLineTest {
     void theRift() {
         warp("rift", new Vec3(-44.5, 122, 69.5));
         var enigma = enigma();
-        var guides = List.of(byHand(), enigma);
+        var guides = List.of(byHand(), enigma, guide("world.montezuma", "Montezuma", Rank.STARTED, 0x8FB6FF,
+                () -> chat("You have already found this Montezuma soul piece!")));
         pairs(guides);
         breaksAndWarps(guides.get(0), enigma);
         // Half an hour later nobody looks for souls, unless the player wants them always.
@@ -491,6 +502,15 @@ class OneLineTest {
         now += 31 * 60_000;
         game.ticks(20);
         assertEquals(List.of(enigma), drawn(guides));
+    }
+
+    @Test
+    void theWestVillage() {
+        warp("rift", new Vec3(-79.5, 70, -101.5));
+        var guides = List.of(byHand(), enigma(), guide("world.rift_buttons", "RiftButtons", Rank.SEARCH, 0xFFD166,
+                () -> chat("You have hit 1/56 of the wooden buttons!")));
+        pairs(guides);
+        breaksAndWarps(guides.get(2), guides.get(1));
     }
 
     private Guide quest(boolean ready) {

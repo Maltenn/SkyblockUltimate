@@ -27,6 +27,7 @@ public final class Fusion implements Feature {
     public static final Setting<Boolean> HOVER = Setting.toggle(PREFIX + "hover", true);
     public static final Setting<Boolean> REQUIRE_SHIFT = Setting.toggle(PREFIX + "require_shift", false).more();
     public static final Setting<Boolean> SLOT_TEXT = Setting.toggle(PREFIX + "slot_text", true);
+    public static final Setting<Boolean> KNOWN = Setting.toggle(PREFIX + "known", true);
     public static final Setting<Boolean> LOG = Setting.toggle(PREFIX + "log", true);
     public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 5, 1, 12);
     public static final Setting<String> PRICE_SOURCE = Setting.choice(PREFIX + "price_source", "insta_sell",
@@ -107,7 +108,7 @@ public final class Fusion implements Feature {
             closeViews();
             if (!settings.get(enabled)) sessions.clear();
         });
-        for (Setting<?> setting : List.of(PANEL, HOVER, REQUIRE_SHIFT, SLOT_TEXT, LOG, ROWS, PRICE_SOURCE,
+        for (Setting<?> setting : List.of(PANEL, HOVER, REQUIRE_SHIFT, SLOT_TEXT, KNOWN, LOG, ROWS, PRICE_SOURCE,
                 HuntingBox.STALE_HOURS)) {
             settings.get(setting);
             context.own(settings.onChange(setting, ignored -> {
@@ -325,16 +326,19 @@ public final class Fusion implements Feature {
             boolean first = kind == FusionRead.Kind.BOX;
             var rows = icons.stream().map(plan::ingredient).toList();
             boolean recent = made != null && clock.millis() - madeAt <= VISIT_MS;
-            view = FusionCard.page(plan, recent ? FusionCard.made(plan.stock(
-                    new FusionRead.Icon(-1, made, OptionalLong.empty()), false), doubled) : List.of(), rows, first, settings.get(ROWS));
-            decorate(plan, rows, first);
+            var latest = recent ? FusionCard.made(plan.stock(new FusionRead.Icon(-1, made, OptionalLong.empty()), false),
+                    doubled) : List.<Element>of();
+            var known = first && settings.get(KNOWN) ? plan.again(icons) : List.<FusionPlan.Preview>of();
+            view = FusionCard.page(plan, latest, rows, known, first, settings.get(ROWS));
+            decorate(plan, rows, known, first);
         }
         if (settings.get(PANEL) && view != Element.EMPTY) {
             views.add(panels.add(owner, contents -> contents.menu().filter(menu::equals).isPresent() ? view : Element.EMPTY));
         }
     }
 
-    private void decorate(FusionPlan plan, List<FusionPlan.Ingredient> rows, boolean first) {
+    private void decorate(FusionPlan plan, List<FusionPlan.Ingredient> rows, List<FusionPlan.Preview> known, boolean first) {
+        if (!known.isEmpty() && settings.get(HOVER)) uses(plan, rows, known);
         if (first && settings.get(SLOT_TEXT)) {
             var marks = new HashMap<Integer, SlotDecoration>();
             for (var i : rows) i.repeats().ifPresent(n -> marks.put(i.stock().icon().slot(),
@@ -349,5 +353,22 @@ public final class Fusion implements Feature {
             views.add(panels.addHover(owner, (shown, item, held) -> shown.equals(menu) && (!shift || held)
                     ? cards.get(item.slot()) : Element.EMPTY));
         }
+    }
+
+    /** Hovering a shard in the Fusion Box: which partner it goes with. */
+    private void uses(FusionPlan plan, List<FusionPlan.Ingredient> rows, List<FusionPlan.Preview> known) {
+        var cards = new HashMap<Integer, FusionPlan.Stock>();
+        var fusions = new HashMap<String, List<FusionPlan.Preview>>();
+        for (var preview : known) for (var input : preview.inputs()) {
+            fusions.computeIfAbsent(input.stock().icon().id(), ignored -> new ArrayList<>()).add(preview);
+        }
+        for (var row : rows) {
+            var stock = row.stock();
+            if (fusions.containsKey(stock.icon().id())) cards.put(stock.icon().slot(), stock);
+        }
+        var made = new HoverCards<>(cards, s -> FusionCard.uses(plan, s.icon().name(), fusions.get(s.icon().id())));
+        boolean shift = settings.get(REQUIRE_SHIFT);
+        views.add(panels.addHover(owner, (shown, item, held) -> shown.equals(menu) && (!shift || held)
+                ? made.get(item.slot()) : Element.EMPTY));
     }
 }

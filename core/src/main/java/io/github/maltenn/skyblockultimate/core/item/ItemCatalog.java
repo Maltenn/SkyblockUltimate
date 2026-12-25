@@ -29,7 +29,8 @@ import java.util.OptionalInt;
  * <p>Parsed from Hypixel's keyless {@code /v2/resources/skyblock/items} answer: an {@code items}
  * array whose entries carry {@code id}, a 1.8 {@code material} name, an optional
  * {@code durability}, a player-head {@code skin} (an object with {@code value}, or the value as a
- * string), a leather {@code color} as {@code "r,g,b"} and an optional {@code glowing} flag. The
+ * string), a leather {@code color} as {@code "r,g,b"}, an optional {@code glowing} flag and, for items
+ * with art in Hypixel's own resource pack, its {@code item_model} (as SkyHanni and SBO read it). The
  * parser is lenient: an entry it cannot read is skipped and counted, never fatal.
  */
 public final class ItemCatalog {
@@ -135,7 +136,8 @@ public final class ItemCatalog {
                     modern = "minecraft:player_head";
                 }
                 String key = id.toUpperCase(Locale.ROOT);
-                items.put(key, new ItemAppearance(modern, skin, color(string(item, "color")), bool(item, "glowing")));
+                items.put(key, new ItemAppearance(modern, skin, color(string(item, "color")), bool(item, "glowing"),
+                        model(string(item, "item_model"))));
                 // Some head skins are shared (Overflux and the Dungeon Master Key). For a
                 // stand, prefer a deployable to a generic item regardless of catalogue order.
                 skin.flatMap(ItemCatalog::textureHash).ifPresent(hash -> {
@@ -465,6 +467,11 @@ public final class ItemCatalog {
         return items.size();
     }
 
+    /** How many items have art in Hypixel's resource pack; 0 would mean the list no longer says so. */
+    public long packModels() {
+        return items.values().stream().filter(item -> item.model().isPresent()).count();
+    }
+
     /** Hypixel's own timestamp of the list (milliseconds since 1970), or 0 if it gave none. */
     public long lastUpdated() {
         return lastUpdated;
@@ -484,6 +491,11 @@ public final class ItemCatalog {
             value = skin.getAsString();
         }
         return value == null || value.isBlank() ? Optional.empty() : Optional.of(value);
+    }
+
+    /** Only models of Hypixel's pack: a vanilla one says no more than the material. */
+    private static Optional<String> model(String id) {
+        return Optional.ofNullable(id).filter(value -> value.startsWith("hypixel_skyblock:"));
     }
 
     /** {@code "r,g,b"} to 0xRRGGBB. */

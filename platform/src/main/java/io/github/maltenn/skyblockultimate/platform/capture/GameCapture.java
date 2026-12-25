@@ -45,10 +45,10 @@ import net.minecraft.world.scores.Scoreboard;
  */
 public final class GameCapture {
     /** Hypixel's sidebar has at most 15 lines; vanilla shows no more either. */
-    private static final int MAX_SIDEBAR_LINES = 15;
+    static final int MAX_SIDEBAR_LINES = 15;
     /** The tab list shows at most 80 entries (4 columns of 20). */
     private static final int MAX_TAB_ENTRIES = 80;
-    private static final Comparator<PlayerScoreEntry> SIDEBAR_ORDER =
+    static final Comparator<PlayerScoreEntry> SIDEBAR_ORDER =
             Comparator.comparingInt(PlayerScoreEntry::value).reversed()
                     .thenComparing(PlayerScoreEntry::owner, String.CASE_INSENSITIVE_ORDER);
 

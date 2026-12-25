@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.item.ItemLooks.Glint;
 import io.github.maltenn.skyblockultimate.api.item.ItemLooks.Look;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
+import io.github.maltenn.skyblockultimate.api.text.ColorCodes;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -333,11 +334,11 @@ final class LookEditor implements ClientMenus.Model {
         return icon(at, "minecraft:gray_stained_glass_pane", "§8" + name, List.of("§7" + why));
     }
 
-    /** The name with the game's colour codes, for a menu slot. */
+    /** The name for a menu slot, which only has the game's own colours: any other shows as the nearest one. */
     static String legacy(List<ItemLooks.Span> spans) {
         var text = new StringBuilder();
         for (var span : spans) {
-            text.append("§").append(CustomLook.code(span.rgb()));
+            text.append("§").append(span.rgb() < 0 ? 'f' : ColorCodes.nearest(span.rgb()));
             if (span.bold()) text.append("§l");
             if (span.italic()) text.append("§o");
             if (span.underline()) text.append("§n");

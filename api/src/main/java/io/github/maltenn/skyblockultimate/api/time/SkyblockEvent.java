@@ -7,7 +7,9 @@ import java.util.Objects;
 
 /**
  * The scheduled SkyBlock events that follow the clock (docs/game/islands-events-mayors.md section
- * 2). Mayor perks can add or cancel events; those need game data and are not modelled here.
+ * 2). Mayor perks can add events. The dates here are those of the clock alone: whether an event
+ * {@link #needsMayor()} is held, and an extra one, says
+ * {@link io.github.maltenn.skyblockultimate.api.skyblock.Election#window}.
  */
 @Experimental
 public enum SkyblockEvent {
@@ -38,9 +40,11 @@ public enum SkyblockEvent {
     /** Years 536, 548 and so on, all year. */
     YEAR_OF_THE_WITCH("year_of_the_witch", "Year of the Witch", 536),
     /** Years 539, 551 and so on, all year. */
-    YEAR_OF_THE_PIG("year_of_the_pig", "Year of the Pig", 539);
+    YEAR_OF_THE_PIG("year_of_the_pig", "Year of the Pig", 539),
+    /** Days 1 to 3 of every month, but only while Marina's perk of that name holds. */
+    FISHING_FESTIVAL("fishing_festival", "Fishing Festival", Cycle.MONTHLY, 0, 3_600, 0, 1);
 
-    private enum Cycle { EVERY_THIRD_DAY, TWICE_A_YEAR, YEARLY, EVERY_TWELFTH_YEAR }
+    private enum Cycle { EVERY_THIRD_DAY, MONTHLY, TWICE_A_YEAR, YEARLY, EVERY_TWELFTH_YEAR }
 
 
     /** When an event runs: {@code start} inclusive, {@code end} exclusive. */
@@ -95,6 +99,11 @@ public enum SkyblockEvent {
         return lengthSeconds > 3_600;
     }
 
+    /** Whether its dates only count while a mayor or minister with the perk of the same name is in office. */
+    public boolean needsMayor() {
+        return this == FISHING_FESTIVAL;
+    }
+
     /**
      * The window running at {@code now}, or else the next one to start.
      */
@@ -102,6 +111,7 @@ public enum SkyblockEvent {
         long today = SkyblockCalendar.dayIndex(now);
         long period = switch (cycle) {
             case EVERY_THIRD_DAY -> 3;
+            case MONTHLY -> SkyblockCalendar.DAYS_PER_MONTH;
             case TWICE_A_YEAR -> SkyblockCalendar.DAYS_PER_YEAR / 2;
             case YEARLY -> SkyblockCalendar.DAYS_PER_YEAR;
             case EVERY_TWELFTH_YEAR -> 12 * SkyblockCalendar.DAYS_PER_YEAR;

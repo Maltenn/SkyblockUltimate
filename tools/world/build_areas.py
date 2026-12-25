@@ -20,15 +20,14 @@ OUT = Path(__file__).resolve().parents[2] / "features/world/src/main/resources/d
 UNPROVEN = ("SAFARI",)
 # Two places of one name this close together count as one: borders are marked every few blocks, a counter twice.
 SAME = {"area": 48, "inside": 24, "npc": 16, "place": 24}
-# Several things of one kind, visited one after the other. Fairy Souls, relics, Enigma Souls and
-# Hoppity's eggs have guides of their own.
+# Several things of one kind, visited one after the other. Fairy Souls, relics, Enigma Souls,
+# Hoppity's eggs, the wooden buttons and Montezuma's soul have guides of their own.
 ROUNDS = {
     "safari_bell": "Safari Bells", "hideyho": "Hideyho Spots", "floor_drops": "Floor Drops", "fishing_hotspot": "Fishing Hotspots",
     "fishing_wormhole": "Wormholes", "hideonleaf": "Hideonleafs", "hideonsun": "Hideonsuns", "honeyhive": "Honeyhives",
     "tree_protection_order": "Protected Trees", "pangolin_area": "Pangolin Spots", "sanger_area": "Sanger Spots",
     "end_golem": "Golem Spawns", "crimson_miniboss": "Crimson Minibosses", "rift_effigy": "Blood Effigies",
-    "rift_buttons_quest": "Wooden Buttons", "rift_montezuma": "Montezuma Pieces", "rift_eye": "Rift Eyes",
-    "mines_emissary": "Emissaries",
+    "rift_eye": "Rift Eyes", "mines_emissary": "Emissaries",
 }
 # Marked as an NPC, but no one to talk to. None: a note of the mapper, or a name that belongs to an area.
 NOT_NPCS = {
@@ -69,6 +68,10 @@ PLACES = {
                  "Windmill": None},
     "TORRHUS_CANYON": {"Mega Tree": None, "Safari Essence Shop": None, "Starborn Temple": None, "Torrhus Beacon": None},
 }
+# Not in the graphs: he is there for one hour a year. From NotEnoughUpdates-REPO items/BAKER_NPC.json, commit
+# d4765041f8a1c2bc9b0e817265a3ba722a6cd00b, MIT. And two events under the name a player would type, at the NPC to talk to.
+EXTRA = {"hub": [("npc", "Baker", (-6, 71, -47)), ("place", "New Year Celebration", "Baker"),
+                 ("place", "Spooky Festival", "Fear Mongerer")]}
 # What such a place is tagged with: one mob has a place of its own only where it is listed above.
 PLACE_TAGS = {"poi", "rift_eye", "grind_mobs", "crimson_miniboss"}
 # The lift operators are people, whichever tag they got.
@@ -173,6 +176,10 @@ def main(folder, commit):
             nodes = json.loads((Path(folder) / GRAPHS / f"{file}.json").read_text(encoding="utf-8"))
             for kind, text, points in convert(file, nodes):
                 here.setdefault((KINDS.index(kind), text), []).extend(points)
+        for kind, text, at in EXTRA.get(island, ()):
+            if (KINDS.index(kind), text) in here:
+                raise ValueError(f"The graphs have {text} now")
+            here[KINDS.index(kind), text] = here[KINDS.index("npc"), at] if isinstance(at, str) else [at]
         for (kind, text), points in sorted(here.items()):
             if re.search("[,|;]", text):
                 raise ValueError(f"Does not fit our format: {text}")
@@ -185,6 +192,8 @@ def main(folder, commit):
             "one row for each name.",
             "Signs of one border are one entrance; notes, colour codes and typing errors are gone. Where the mapper stood, at",
             "foot height: beside an NPC, just inside an area.",
+            "Baker is from NotEnoughUpdates-REPO (MIT), commit d4765041f8a1c2bc9b0e817265a3ba722a6cd00b; New Year Celebration",
+            "and Spooky Festival are our names for the places of Baker and Fear Mongerer.",
             "The Safari's biomes are insides: whether the sidebar names them is not known. Crystal Hollows: what is",
             "the same in every lobby, not the structures."]
     OUT.write_text("\n".join([*(f"# {line}" for line in head), "island,kind,name,places", *rows]) + "\n",

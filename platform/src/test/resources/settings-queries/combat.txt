@@ -98,6 +98,8 @@ highlight a mob i choose > combat.mob_highlight
 zealot esp > combat.mob_highlight
 undead arthropod icons in mob names > combat.mob_types
 mob type symbols > combat.mob_types
+wolf slayer tier 5 possessed wolf > combat.packmaster
+bloodfrenzy stacks > combat.packmaster
 note on a player > combat.player_tags
 remember scammer name > combat.player_tags
 ragnarock axe cooldown > combat.ragnarock
@@ -170,7 +172,6 @@ enderman minimum gap > combat.enderman_sounds
 keep in voidgloom fights > combat.enderman_sounds
 party outline colour > combat.player_tags
 golden ghoul > combat.mob_highlight
-bloodfrenzy stacks > combat.boss_highlight
 hide damage splash in fight > combat.damage
 instant transmission preview > combat.etherwarp
 price of drops on the ground > combat.slayer_profit

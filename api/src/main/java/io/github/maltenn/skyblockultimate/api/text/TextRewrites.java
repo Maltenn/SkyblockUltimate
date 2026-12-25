@@ -14,7 +14,7 @@ public interface TextRewrites {
     enum Place { CHAT, SIDEBAR, TAB, TOOLTIP, NAME_TAG }
 
     /**
-     * Replacement colours use &0 through &f and &r. No raw formatting or obfuscation.
+     * Replacement text takes the codes of {@link ColorCodes}. No raw formatting or obfuscation.
      *
      * @param group the player's own heading for it, or empty; rules work the same in any group
      */

@@ -1,0 +1,316 @@
+package io.github.maltenn.skyblockultimate.features.world;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.command.FeatureKeyPressed;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.item.ClientMenus;
+import io.github.maltenn.skyblockultimate.api.item.ItemPages;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/** Following a guide: the card, the way, what ticks a step off, and what is left after a warp or a restart. */
+class GuidesTest {
+    @TempDir Path folder;
+    private ReplayHarness game;
+    private Values values;
+    private long now = 1_000_000;
+    private int server;
+    private Vec3 feet = new Vec3(-2.5, 70, -40.5);
+    private ClientMenus.Model screen;
+    private final List<Map<String, Object>> began = new ArrayList<>(), finished = new ArrayList<>();
+
+    @BeforeEach
+    void start() { boot("hub", 1); }
+
+    private void boot(String mode, int profile) {
+        screen = null;
+        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        values = game.kernel().services().get(Values.class);
+        game.services().setPlayerPosition(new PlayerPosition() {
+            @Override public boolean available() { return true; }
+            @Override public Optional<Vec3> feet() { return Optional.ofNullable(feet); }
+        });
+        game.kernel().services().register(ClientMenus.class, (owner, opened) -> {
+            assertNull(screen);
+            screen = opened;
+            return Optional.of((Subscription) () -> {
+                if (screen == null) return;
+                var closing = screen;
+                screen = null;
+                closing.closed();
+            });
+        });
+        var triggers = game.kernel().services().get(Triggers.class);
+        triggers.listen(Guides.STEP_BEGAN, began::add);
+        triggers.listen(Guides.FINISHED, finished::add);
+        warp(mode, profile);
+    }
+
+    @AfterEach
+    void clean() { assertTrue(game.errors().isEmpty(), game.errors().toString()); }
+
+    private void warp(String mode, int profile) {
+        game.warp("mini" + ++server + "B", mode, profile == 1 ? "Apple" : "Pear", "00000000-0000-0000-0000-00000000000" + profile);
+        game.ticks(10);
+    }
+
+    private String type(String text) { return game.services().modCommands().run(("guides " + text).strip()).text(); }
+    private void chat(String line) { game.accept(new Facts.Chat(GameText.of(line), false)); }
+    private void tab(String... lines) {
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, Arrays.stream(lines).map(GameText::of).toList()));
+    }
+    private void menu(String title, String... names) {
+        var items = new ArrayList<SlotItem>();
+        for (String name : names) items.add(new SlotItem(items.size(), "minecraft:paper", null, 1, GameText.of(name), List.of()));
+        game.accept(new Facts.MenuOpened(1, GameText.of(title), 54));
+        game.accept(new Facts.MenuContents(1, items));
+        game.accept(new Facts.MenuClosed(1));
+    }
+    private Optional<GuideCard> card() { return values.get(GuideCard.CARD); }
+    private String step() { return values.get(Guides.STEP).orElse(""); }
+    private int marks() { return game.services().waypoints().on("hub").size(); }
+    private void next(int times) { for (int i = 0; i < times; i++) type("next"); }
+
+    @Test
+    void nothingShowsUntilAGuideIsStarted() {
+        game.ticks(100);
+        chat("[NPC] Lazy Miner: Hello!");
+        assertTrue(card().isEmpty());
+        assertEquals("", step());
+        assertEquals(0, marks());
+        assertEquals(List.of(), game.said());
+        assertTrue(type("next").contains("No guide started"));
+        assertTrue(type("flying").contains("No guide"));
+    }
+
+    @Test
+    void anNpcStepLeadsThereAndEndsWhenTheNpcSpeaks() {
+        type("first days");
+        assertEquals("Do Jerry's first task", step());
+        assertEquals("Private Island", card().orElseThrow().place());
+        next(2);
+        assertEquals("Talk to the Lazy Miner", step(), "already in the Hub, so that step is done");
+        assertEquals(4, card().orElseThrow().number());
+        assertTrue(card().orElseThrow().metres() > 50);
+        assertEquals(1, marks());
+        chat("[NPC] Farmer Rigby: Hello!");
+        chat("Bob: [NPC] Lazy Miner: Hello!");
+        assertEquals("Talk to the Lazy Miner", step());
+        chat("[NPC] Lazy Miner: Hello!");
+        assertEquals("Talk to Farmer Rigby", step());
+        assertEquals(1, marks());
+        assertEquals("rigby", began.getLast().get("step"));
+        assertEquals("Guide stopped, your place is kept", type("stop"));
+        assertTrue(card().isEmpty());
+        assertEquals(0, marks());
+        type("first days");
+        assertEquals("Talk to Farmer Rigby", step());
+    }
+
+    @Test
+    void theWayIsNotShownTwice() {
+        type("first days");
+        next(2);
+        feet = new Vec3(3.5, 62, -118.5);
+        game.ticks(10);
+        assertEquals(0, marks());
+        feet = new Vec3(60, 70, 0);
+        game.ticks(20);
+        assertEquals(0, marks(), "off to do what the NPC asked for");
+        assertEquals("Lazy Miner", card().orElseThrow().place());
+        warp("hub", 1);
+        assertEquals(0, marks());
+    }
+
+    @Test
+    void levelsTickStepsOff() {
+        type("your first dungeon");
+        assertEquals("Reach Combat XV", step());
+        tab("Info", "Area: Hub", "Skills:", " Combat 14: 50%");
+        assertEquals("Reach Combat XV", step());
+        menu("Your Skills", "Mining LIV", "Combat XV");
+        assertEquals("Go to the Dungeon Hub", step());
+        warp("dungeon_hub", 1);
+        assertEquals("Talk to Mort", step());
+        menu("Catacombs Gate");
+        assertEquals("Find a party", step());
+        assertEquals(List.of(), game.said());
+    }
+
+    @Test
+    void whatIsDoneAlreadyIsSkippedAtOnce() {
+        tab("Info", "Area: Hub", "SB Level: [6] 10/100 XP");
+        type("unlock the garden");
+        assertEquals("Go to the Garden", step());
+        assertEquals("Garden", card().orElseThrow().place());
+    }
+
+    @Test
+    void aStepPickedByHandStays() {
+        tab("Info", "Area: Hub", "SB Level: [6] 10/100 XP");
+        type("unlock the garden");
+        type("back");
+        assertEquals("Reach SkyBlock Level 5", step());
+        game.ticks(40);
+        warp("hub", 1);
+        tab("Info", "Area: Hub", "SB Level: [6] 11/100 XP");
+        assertEquals("Reach SkyBlock Level 5", step());
+        type("next");
+        assertEquals("Go to the Garden", step());
+        type("back");
+        assertEquals("This is the first step", type("back"));
+    }
+
+    @Test
+    void theLastStepEndsItOnce() {
+        type("hub fairy souls");
+        next(6);
+        assertTrue(card().isEmpty());
+        assertEquals(List.of(Map.of("guide", "fairy_souls")), finished);
+        assertEquals(1, game.said().size(), game.said().toString());
+        warp("hub", 1);
+        assertEquals(1, game.said().size());
+        type("hub fairy souls");
+        assertEquals("Open the souls guide", step(), "from the beginning again");
+    }
+
+    @Test
+    void aWarpKeepsTheStepAndSaysNothing() {
+        type("first days");
+        next(2);
+        int before = began.size();
+        warp("garden", 1);
+        assertEquals("Talk to the Lazy Miner", step());
+        assertEquals("Hub", card().orElseThrow().place());
+        assertNull(card().orElseThrow().metres());
+        assertEquals(0, game.services().waypoints().on("garden").size());
+        warp("hub", 1);
+        assertEquals(1, marks());
+        assertEquals(before, began.size());
+        assertEquals(List.of(), game.said());
+    }
+
+    @Test
+    void eachProfileHasItsOwn() {
+        type("first days");
+        warp("hub", 2);
+        assertTrue(card().isEmpty());
+        warp("hub", 1);
+        assertEquals("Do Jerry's first task", step());
+    }
+
+    @Test
+    void aDamagedSaveBeginsAgain() {
+        type("first days");
+        next(2);
+        var tracker = game.kernel().services().get(Trackers.class).tracker(Guides.TRACKER);
+        tracker.setLabel("at.first_days", "no such step");
+        warp("hub", 1);
+        assertEquals("Do Jerry's first task", step());
+        tracker.setLabel("on", "???");
+        warp("hub", 1);
+        assertTrue(card().isEmpty());
+        type("first days");
+        assertEquals("Do Jerry's first task", step());
+    }
+
+    @Test
+    void withoutTickingOffTheStepWaits() {
+        game.kernel().settings().set(Guides.AUTO, false);
+        type("first days");
+        next(2);
+        assertEquals("Go to the Hub", step());
+        next(1);
+        chat("[NPC] Lazy Miner: Hello!");
+        assertEquals("Talk to the Lazy Miner", step());
+        game.kernel().settings().set(Guides.WAY, false);
+        assertEquals(0, marks());
+    }
+
+    // The list.
+
+    private ItemPages pages() { return screen.pages().orElseThrow(); }
+    private ItemPages.Row row(String page, String name) {
+        return pages().pages().stream().filter(p -> p.title().equals(page)).findFirst().orElseThrow().rows().stream()
+                .filter(r -> r.name().equals(name)).findFirst().orElseThrow();
+    }
+    private void open() {
+        game.kernel().events().post(new FeatureKeyPressed(Id.of("world.guides")));
+        assertNotNull(screen);
+    }
+
+    @Test
+    void theListStartsPicksTicksAndStops() {
+        type("");
+        game.ticks(2);
+        assertNotNull(screen, "once the chat is gone");
+        assertEquals(List.of("Guides"), pages().pages().stream().map(ItemPages.Page::title).toList());
+        screen.click(row("Guides", "First days").slot(), 0);
+        assertEquals("All guides", pages().other().orElseThrow().label());
+        assertEquals(13, pages().pages().getFirst().rows().size());
+        screen.click(row("First days", "Start").slot(), 0);
+        assertNull(screen);
+        assertEquals("Do Jerry's first task", step());
+        open();
+        screen.click(row("Now: First days", "Do Jerry's first task").slot(), 0);
+        assertNotNull(screen, "several can be ticked off");
+        assertEquals("Craft more minions", step());
+        assertEquals("1/12", row("Guides", "First days").count());
+        screen.click(row("Guides", "First days").slot(), 0);
+        assertEquals("Done", row("First days", "1. Do Jerry's first task").count());
+        assertEquals("Now", row("First days", "2. Craft more minions").count());
+        screen.click(row("First days", "7. Bank your coins").slot(), 0);
+        assertNull(screen);
+        assertEquals("Bank your coins", step());
+        open();
+        screen.click(row("Now: First days", "Stop this guide").slot(), 0);
+        assertNull(screen);
+        assertTrue(card().isEmpty());
+    }
+
+    @Test
+    void wordsFindGuidesAndSteps() {
+        open();
+        screen.search("catacombs");
+        assertEquals("Your first Dungeon", row("Guides", "Your first Dungeon").name());
+        screen.search("backpack");
+        var found = row("Steps", "Get a Small Backpack");
+        assertEquals("Skills and collections", found.where());
+        int page = pages().pages().stream().filter(p -> p.title().equals("Steps")).findFirst().orElseThrow().slot();
+        assertFalse(screen.tip(page, 0).orElseThrow().lore().isEmpty());
+        screen.click(found.slot(), 0);
+        assertEquals("Get a Small Backpack", step());
+        open();
+        screen.search("zzz");
+        assertTrue(pages().pages().isEmpty());
+    }
+
+    @Test
+    void aWarpClosesTheOpenList() {
+        open();
+        warp("garden", 1);
+        assertNull(screen);
+    }
+}

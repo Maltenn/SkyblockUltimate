@@ -556,42 +556,6 @@ class CombatTest {
         assertEquals(Optional.of("Scythe Blade 50 NPC"), values.get(SlayerRng.DROP));
     }
 
-    private Facts.Entities wolves(String state) {
-        return new Facts.Entities("Me", 0, 64, 0, List.of(
-                new Facts.SeenEntity(20, Facts.SeenEntity.MOB, null, 10, 64, 10, 0.6, 0.85),
-                tag(21, "[Lv487]  \uE083 Packmaster Soul 28.4M/40M❤", 65.6), tag(22, state, 65.3),
-                tag(23, "Me's SLAYER BOSS", 65.0)));
-    }
-
-    @Test
-    void packmasterSoulSaysOnceWhenBloodfrenzyIsHigh() {
-        harness.accept(wolves("Vulnerable (2s) 4 03:18"));
-        assertEquals(Optional.of(4L), values.get(BossHighlight.FRENZY_STACKS));
-        assertEquals(Optional.of("Vulnerable 2s"), values.get(BossHighlight.PHASE));
-        assertEquals(List.of(), lines);
-        harness.accept(wolves("6 03:17"));
-        harness.accept(wolves("7 03:16"));
-        assertEquals(List.of("Right-click! 6 Bloodfrenzy"), lines);
-        harness.accept(wolves("Protected (80%) 03:15"));
-        assertEquals(Optional.of("Protected 80%"), values.get(BossHighlight.PHASE));
-        harness.accept(wolves("5 03:10"));
-        assertEquals(2, lines.size());
-        harness.accept(new Facts.Entities("Me", 0, 64, 0, List.of()));
-        assertEquals(Optional.empty(), values.get(BossHighlight.FRENZY_STACKS));
-    }
-
-    @Test
-    void showsTheWolfTheSoulHidesIn() {
-        harness.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
-                new Facts.SeenEntity(20, Facts.SeenEntity.MOB, null, 10, 64, 10, 0.6, 0.85),
-                tag(19, "☠ Warrior Wolf", 65.9), tag(21, "[Lv487]  \uE083 Packmaster Soul 28.4M/40M❤", 65.6),
-                tag(22, "3 03:18", 65.3), tag(23, "Me's SLAYER BOSS", 65.0))));
-        var shapes = harness.services().worldShapes().shapes();
-        assertTrue(shapes.stream().anyMatch(s -> s instanceof Shape.Label label
-                && label.text().equals("Boss is in here") && !label.throughWalls()), shapes.toString());
-        assertTrue(SlayerTracker.content(values).toString().contains("Bloodfrenzy"));
-    }
-
     @Test
     void lineToYourBossOnlyWhenAsked() {
         harness.accept(bossNear("Me", "2.4M"));

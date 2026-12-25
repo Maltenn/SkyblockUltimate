@@ -74,6 +74,8 @@ public final class KuudraSpots implements Feature {
     private SpotBook book;
     private String tier, saved;
     private boolean hauling;
+    /** The run has begun and nothing has fallen yet, so there is nothing to throw towards. */
+    private boolean waiting;
     private Vec3 origin, target;
     private PearlArc.Throw primary, secondary;
     private Flight pending;
@@ -109,7 +111,12 @@ public final class KuudraSpots implements Feature {
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), KuudraPatterns.ELLE, m -> {
             String text = m.group("text");
-            if (KuudraPatterns.SUPPLIES.compiled().matcher(text).matches()) hauling = true;
+            if (KuudraPrePatterns.START.compiled().matcher(text).matches()) waiting = true;
+            else if (KuudraPrePatterns.FELL.compiled().matcher(text).matches()) waiting = false;
+            if (KuudraPatterns.SUPPLIES.compiled().matcher(text).matches()) {
+                hauling = true;
+                waiting = false;
+            }
             for (var end : List.of(KuudraPatterns.COLLECTED, KuudraPatterns.READY,
                     KuudraPatterns.LAIR, KuudraPatterns.CLEARED, KuudraPatterns.END)) {
                 if (end.compiled().matcher(text).matches()) hauling = false;
@@ -117,6 +124,7 @@ public final class KuudraSpots implements Feature {
             refresh();
         }));
         context.own(chat.on(context.featureId(), KuudraPatterns.RECOVERED, m -> {
+            waiting = false;
             if (m.number("count") == m.number("total")) {
                 hauling = false;
                 refresh();
@@ -164,6 +172,7 @@ public final class KuudraSpots implements Feature {
 
     private void reset() {
         hauling = true;
+        waiting = false;
         load();
     }
 
@@ -243,24 +252,12 @@ public final class KuudraSpots implements Feature {
         return null;
     }
 
-    /** Piles whose tags were read, and the ready-made places of the others within reach of a look around. */
-    private List<Vec3> openPiles(Vec3 feet) {
-        var open = new ArrayList<>(book.open());
-        var known = book.all();
-        for (var drop : CrateSpot.drops()) {
-            if (feet.distanceTo(drop) <= 80
-                    && known.stream().noneMatch(p -> CrateSpot.atDrop(p) == CrateSpot.atDrop(drop))) open.add(drop);
-        }
-        return open;
-    }
-
     private Vec3 choose(Vec3 feet, Look look) {
-        var candidates = openPiles(feet);
+        var candidates = book.targets();
         if (settings.get(TARGET).equals("place")) {
             var own = ownPile(feet, candidates);
             if (own != null) return own;
         }
-        if (candidates.isEmpty()) candidates = book.all();
         boolean facing = look != null && !settings.get(TARGET).equals("nearest");
         long min = settings.get(MIN_DISTANCE);
         Vec3 best = null;
@@ -302,7 +299,7 @@ public final class KuudraSpots implements Feature {
         var position = context.service(PlayerPosition.class);
         Vec3 feet = held || showSafe ? position.feet().orElse(null) : null;
         Look look = held ? position.look().orElse(null) : null;
-        Vec3 chosen = held && feet != null ? choose(feet, look) : null;
+        Vec3 chosen = held && !waiting && feet != null ? choose(feet, look) : null;
         if (chosen != null) {
             if (ticking == null) ticking = context.scheduler().every(2, this::refresh);
             solve(feet.add(0, 1.62, 0), chosen);

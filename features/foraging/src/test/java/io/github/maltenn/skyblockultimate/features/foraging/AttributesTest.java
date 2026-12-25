@@ -8,12 +8,13 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
-import io.github.maltenn.skyblockultimate.api.price.OpenBuyOrders;
+import io.github.maltenn.skyblockultimate.api.price.BuyOrders;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
 import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
@@ -265,11 +266,11 @@ class AttributesTest {
     @Test void openOrdersCountAndRowsOpenTheBazaar() {
         page(5);
         assertTrue(panel().contains("2 to buy"), panel());
-        var order = values.publish(OpenBuyOrders.KEY);
-        order.set(new OpenBuyOrders(Map.of("SHARD_STARBORN", 2L), 0));
-        // Ordered shards need no second order, so the other one comes first.
+        var order = values.publish(ValueKey.of("items.bazaar_buy_orders", BuyOrders.class));
+        order.set(new BuyOrders(List.of(new BuyOrders.Order("SHARD_STARBORN", "Starborn Shard", 2))));
+        // Ordered shards need no second order, so only the other one is listed.
         assertEquals("Almighty Echo", values.get(CHEAPEST).orElseThrow());
-        assertTrue(panel().contains("on order"), panel());
+        assertTrue(panel().contains("On order"), panel());
         settings.set(USE_ORDERS, false);
         assertEquals("Echo of Elemental", values.get(CHEAPEST).orElseThrow());
         settings.set(FOCUS, "global");
@@ -291,7 +292,7 @@ class AttributesTest {
                 Optional.empty(), 3, 2, 9, Optional.empty(), true, 1), -1, 1, 5);
         assertEquals(1, row.buyNext());
         assertEquals(8, row.buyMax());
-        AttributeCard.overview(new AttributePlan(Map.of(), List.of(row), List.of(), 1, 0, 3, 1, 10, 0, 8, 40, true, true,
+        AttributeCard.overview(new AttributePlan(Map.of(), List.of(row), List.of(), 1, 0, 3, 1, 10, 0, 0, 8, 40, true, true,
                 true, false, -1), new AttributeBook().coverage(0), 5, 24, parts);
         assertEquals(List.of("bz Starborn Shard"), parts.values().stream().map(p -> p.click().orElseThrow().command()).toList());
         order.close();
@@ -339,6 +340,25 @@ class AttributesTest {
         assertTrue(draw(12, false).contains("Switched off"), draw(12, false));
         assertNotEquals(OptionalInt.of(0x66FF5555), mark(13).orElseThrow().highlight());
         assertFalse(draw(13, false).contains("Switched off"));
+    }
+
+    @Test void ownBuyOrdersCount() {
+        box();
+        page(5);
+        assertEquals("Echo of Elemental", values.get(CHEAPEST).orElseThrow());
+        var publisher = values.publish(ValueKey.of("items.bazaar_buy_orders", BuyOrders.class));
+        publisher.set(new BuyOrders(List.of(new BuyOrders.Order("ATTRIBUTE_SHARD", "Starborn Shard", 1),
+                new BuyOrders.Order("SHARD_STARBORN", "Starborn Shard", 4), new BuyOrders.Order("", "Wheat", 64))));
+        assertTrue(values.get(CHEAPEST).isEmpty());
+        assertTrue(panel().contains("On order"), panel());
+        assertTrue(draw(12, false).contains("On order"));
+        settings.set(USE_ORDERS, false);
+        assertEquals("Echo of Elemental", values.get(CHEAPEST).orElseThrow());
+        assertFalse(panel().contains("On order"));
+        settings.set(USE_ORDERS, true);
+        assertTrue(panel().contains("On order"));
+        publisher.close();
+        assertFalse(panel().contains("On order"));
     }
 
     /** A warp whose profile lines come after the player already opened something. */

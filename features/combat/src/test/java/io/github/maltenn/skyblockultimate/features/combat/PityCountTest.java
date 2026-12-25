@@ -10,7 +10,8 @@ class PityCountTest {
         var count = new PityCount();
         for (int i = 0; i <= 1280; i++) {
             assertEquals(i, count.kills());
-            assertEquals(i < 640 ? 1 : i < 960 ? 2 : i < 1280 ? 3 : 4, count.multiplier());
+            assertEquals(i < 640 ? 1 : 2, count.multiplier());
+            assertEquals(i < 750 ? 750 - i : 0, count.left());
             count.kill();
         }
         String saved = count.encode();

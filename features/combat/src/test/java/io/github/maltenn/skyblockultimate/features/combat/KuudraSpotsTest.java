@@ -204,6 +204,11 @@ class KuudraSpotsTest {
         held.set(PEARL);
         assertEquals(List.of("Equals", "Safe?", "Safe?", "Throw · Shop?"), labels(),
                 "The pile aimed at, and only the nearest place to throw from");
+        assertTrue(values.get(PITCH).isPresent(), "The first run needs no learned place");
+        game.accept(new Facts.Chat(GameText.of("[NPC] Elle: Okay adventurers, I will go and fish up Kuudra!"), false));
+        assertTrue(values.get(PITCH).isEmpty(), "Nothing to throw towards before the supplies fall");
+        game.accept(new Facts.Chat(GameText.of("[NPC] Elle: ARGH! All of the supplies fell into the lava! You need to retrieve them quickly!"), false));
+        assertTrue(values.get(PITCH).isPresent());
         settings.set(STAND_SPOTS, false);
         assertEquals(List.of("Equals", "Safe?", "Safe?"), labels());
         settings.set(STAND_SPOTS, true);
@@ -213,6 +218,7 @@ class KuudraSpotsTest {
         assertTrue(shapes().isEmpty(), "Nothing after supplies");
         location("mini2", "hub");
         assertTrue(shapes().isEmpty());
+        held.clear();
         location("mini3", "kuudra");
         held.clear();
         scan();
@@ -257,7 +263,7 @@ class KuudraSpotsTest {
         assertTrue(labels().contains("Equals"), labels().toString());
         settings.set(TARGET, "place");
         // Its tag says the pile is full: another one then.
-        scan(tag(1, -94, -106, true));
+        scan(new SeenEntity(1, SeenEntity.NAME_TAG, "Supply received!", -94, 81, -106, 0, 0));
         assertFalse(labels().contains("Triangle"), labels().toString());
         assertTrue(values.get(DISTANCE).isPresent());
     }

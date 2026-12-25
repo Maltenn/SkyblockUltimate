@@ -32,7 +32,6 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 5 | qol-warp-alias | Short warp commands such as /garden | #798 | done: PR #832 |
 | 6 | nav-relics | Spider's Den relic checklist | #1283 | done: PR #1285 |
 | 7 | mine-fossil | Fossil Excavator probability solver | #418 | held: needs fossil shapes |
-| 8 | qol-menu-switch | Close stale menus after switching islands | #831 | blocked: vanilla already closes menus |
 | 9 | dungeon-secret-chime | Secret discovery sound | #810 | done: PR #822 |
 | 10 | qol-resource-pack | Keep the SkyBlock resource pack between servers |  | brief ready; held: Hypixel rules call for Marc (pack answers without reload) |
 | 23 | dungeon-shadow | Shadow Assassin jump warning | #790 | done: PR #818 |
@@ -382,9 +381,11 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hud-event-timers | Upcoming event countdowns | SH/SB | done | high | S | done | Configurable reminders and event triggers. |
 | hud-coin-rate | Session coins and coins per hour | SH | done | high | S | done | Tracks purse changes separately per profile. |
 | hud-skill-xp | Skill XP rates and level ETA | SH/SB | done | high | S | done | Tracks individual skills from action-bar gains. |
+| collection-progress | Collection amount, rate, time to the next tier and own goals | none | missing | med | M | done | #29. `everyday.collections`, `/sbu collection`. Menu text from our recording, gains need a live check. |
+| level-tasks | SkyBlock XP left per task in one list | none | missing | low | S | done | #29. `everyday.level_tasks`, beside Ways to Level Up. Text from our recording. |
 | hud-stat-bars | Health, mana and defence bars | SB | done | high | S | done | Falls back to vanilla when readings expire. |
 | hud-extra-stats | Speed, oxygen, vitality and absorption bars | SB | done | med | M | done | PR #648 (#637). Card stays away for speed alone (`speed_always`). |
-| hud-scoreboard | Fully customizable scoreboard | SH | done | high | M | done | #1373 (rival gaps thread): `/sbu scoreboard` hides, moves and adds lines. |
+| hud-scoreboard | Fully customizable scoreboard | SH | partial | high | M | review | Built by hand for #26 (2026-12-24): `everyday.scoreboard_lines`, `/sbu scoreboard` (hide, order, sixteen ready-made lines and own ones), adds the experimental `api.hud.SidebarLines`. It changes the lines before they are drawn and leaves `platform/ui` alone. SkyHanni has since removed its custom scoreboard. Needs a live check. |
 | hud-tab-widgets | Turn tab sections into HUD widgets | SH/SB | partial | high | L | done | Merged in PR #953 (2026-12-22; manager fix: game test Javadoc). Client game test 813 checks green. Needs recording. #949, started 2026-12-22 08:50 as `everyday.tab_widgets` (subagent brief: one hidden card per tab section, shown and placed in the HUD editor, `/sbu tab` line picker; needs client game test). Promoted 2026-12-22 08:40 to keep 10 queued (high). Several dedicated readers exist. Arbitrary tab sections remain unsupported. |
 | hud-tab-layout | Compact customizable player list | SH/SB | partial | high | M | blocked | Manager run 2026-12-22 12:00: the styled tab list lives in `platform/ui` (visual overhaul, off limits to manager workers); `everyday.tab_widgets` already offers tab sections as HUD cards. Needs Marc or the overhaul thread. |
 | hud-tab-secondary | Secondary HUD layer on key hold | SB | partial | med | M | done | PR #940 (#933, `everyday.hud_layer`): held or toggled second HUD layer, global plus per island, G in the editor, `/sbu hud held`; adds the experimental `api.hud.HudLayer`. Manager fix: sub-tick toggle taps counted. Needs a live check. |
@@ -403,7 +404,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hud-beacon | Beacon power and fuel remaining | SH | missing | med | S | done | #408, merged in batch PR #419 (2026-12-17). Needs recording. |
 | hud-ping | Connection ping and server TPS | SH/SBO | missing | high | M | done | #346, PR #357; needs recording. Distinguish network delay from server slowdown. |
 | hud-restart | Server restart warning | SH | done | high | S | done | Built-in title, sound and rule trigger. |
-| hud-magical-power | Current Magical Power display | SH/SB | missing | high | M | done | #271, PR #281. Needs recording. Combine with accessory and tuning information. |
+| hud-magical-power | Current Accessory Power display | SH/SB | missing | high | M | done | #271, PR #281. Needs recording. Combine with accessory and tuning information. |
 | hud-weather | Weather forecast, timers and alerts per island | Feesh/SO | missing | med | M | done | PR #486 (#478). `everyday.weather`: forecast by source, alerts, warp as chat-field hint. Needs recording. |
 | hud-sack-pins | Pinned sack item counts | SO/SS | missing | med | S | done | #490, PR #495. Done 2026-12-17. Needs recording. `items.sack_pins`; pins via text setting. Player picks items from item-sacks data; live counts, flash on [Sacks] changes. Promoted 2026-12-17 15:27 to keep 10 queued. |
 | hud-queue | Server queue position and wait estimate | SO | missing | low | S | done | #1067, PR #1062. `everyday.queue`; no recording holds a queue. |
@@ -475,7 +476,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-slot-lock | Lock inventory and hotbar slots | SB | missing | high | M | done | #436, PR #454. Needs recording. |
 | item-enchant | Colored and compact enchantment lore | SH/SB | missing | high | M | done | #345, PR #356; needs recording. Distinguish ultimate, maximum and underleveled enchants. |
 | item-anvil | Anvil combining assistant | SH/SB | missing | med | M | done | PR #614. #610, started 2026-12-17 22:52. Promoted 2026-12-17 20:30 to keep 10 queued. Show compatible books and resulting enchantment levels. Beyond this: docs/mods/SkyOcean.md. |
-| item-reforge | Reforge recommendations and requirements | SH | done | med | M | done | PR #648 (#631). Fandom reforge table, no NEU data. |
+| item-reforge | Reforge recommendations and requirements | SH | done | med | M | done | PR #648 (#631). Reforge table from NEU data (MIT). |
 | item-power-stones | Power Stone guide and favorites | SH/SB | missing | med | M | done | PR #636 (#626). Maxwell power comparison, focus ranking, guide prices; needs recording. |
 | item-tuning | Accessory tuning point overview | SH/SB | missing | med | M | done | #587, merged in batch PR #599 (2026-12-17). Two Thaumaturgy lore lines UNVERIFIED, needs recording. Promoted 2026-12-17 20:30 to keep 10 queued. Show assigned and unspent tuning points. |
 | item-accessories | Missing accessory and upgrade helper | SB | missing | high | L | done | #926, [PR #931](https://github.com/Maltenn/SkyblockUltimate/pull/931), merged 2026-12-22 06:57: `items.accessories`, adds the experimental `api.item.CatalogFacts` and accessory-upgrades.json from NEU (MIT). Manager fix: bag buttons and page detail through patterns. Lore patterns UNVERIFIED (playtest step `accessories`). |
@@ -593,6 +594,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | slayer-wrong | Wrong quest and missing requirement warnings | SH | missing | med | M | done | #570, PR #575 (batch). Needs recording (live area spellings). |
 | slayer-revenant | Revenant explosive attack countdown | SH | missing | med | M | done | PR #670 (#659). `combat.revenant`; charge length and radius unproven. Needs recording. |
 | slayer-spider | Tarantula egg sacs and invulnerability | SH | missing | med | M | done | Merged in batch PR #832 (2026-12-21 21:20; local gate 6,593 tests, game test 623 checks, CI green). Relaunched 2026-12-21 20:44: the first run stopped at a preflight grep that matched two collection-log item ids; the brief now allows them. #824, started 2026-12-21 20:22 (brief by a subagent: `combat.tarantula`, rows in the Slayer card, no api change).  Promoted 2026-12-21 20:05 to keep 10 queued (med, no input handling, no UI styling); brief still to write. Needs Spider Slayer encounter recordings. |
+| slayer-wolf | Packmaster Soul (Sven V): possessed wolf, phases and Bloodfrenzy | SH | done | high | M | done | #34. `combat.packmaster`, and tier V across the slayer features. SkyHanni 10.0.0 (PR 6707). Needs recording. |
 | slayer-void-hits | Voidgloom hit shield counter | SH/SB | done | high | S | done | Current phase reader exposes remaining hits. |
 | slayer-void-glyph | Yang Glyph warning and beacon marker | SH/SB | missing | high | M | done | #329, PR #336 (batch, local gate); also covers Nukekubi skulls (slayer-void-heads). Needs recording. |
 | slayer-void-heads | Nukekubi head warnings | SH/SB | missing | high | M | done | #407, merged in batch PR #419 (2026-12-17). Needs recording. |
@@ -851,12 +853,14 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | farm-season-perk | Atmospheric Filter season perk | SH | missing | low | S | done | #1390, `garden.season_perk`. |
 | farm-sowdust-rate | Sowdust per hour and goal | SH | missing | low | S | done | #1390, `garden.sowdust`. |
 | farm-visitor-charmed | Charmed visitors and queue size | SH | missing | low | S | done | #1390. |
+| farm-mutations | What each Greenhouse mutation grows from | ours | missing | med | S | done | #1437. `garden.mutations`, `/sbu mutation`. 40 recipes from SkyShards-Greenhouse (MIT), not checked live. |
+| farm-chips | Garden Chip prices beside Manage Chips | ours | missing | med | S | done | #1437. `garden.chips`. Needs a recording of the inside of Manage Chips: the shape of the price is assumed. |
 
 ### Dungeons
 
 | ID | Feature | Who has it | Ours | Value | Effort | State | Notes |
 |---|---|---|---|---|---|---|---|
-| dungeon-score | Live dungeon score and projected rank | SB | done | high | S | done | Existing calculation needs validation against recorded runs. |
+| dungeon-score | Live dungeon score and projected rank | SB | done | high | S | done | Existing calculation needs validation against recorded runs. 2026-12-24: rooms, puzzles, Entrance and Paul as in Skyblocker and Odin. |
 | dungeon-threshold | S and S+ score alerts | SB | done | high | S | done | Dedicated 270 and 300 score triggers. |
 | dungeon-secrets | Secrets needed, crypts and death counts | SH/SB | done | high | S | done | Includes projected remaining secret requirements. |
 | dungeon-time | Run duration and speed score estimate | SB | done | high | S | done | Shows remaining full-speed scoring time. |
@@ -890,6 +894,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | dungeon-terminal-order | Terminal number order display | SB | missing | high | M | done | PR #426. #414. Worker started 2026-12-17 13:10. |
 | dungeon-terminal-color | Color and same-color terminal guidance | SB | missing | high | M | done | PR #493. Done 2026-12-17. Needs recording. #482. Started 2026-12-17 15:33. `dungeons.terminal_color` and `dungeons.terminal_same_color`; fewest-clicks target; no api change. |
 | dungeon-terminal-text | Starts With terminal guidance | SB | missing | high | S | done | #324, PR #335 (batch, local gate). Needs recording. |
+| dungeon-terminal-melody | Melody terminal timing marks | Odin | missing | med | S | done | 2026-12-24, `dungeons.terminal_melody`. Needs recording. |
 | dungeon-terminal-lights | Lights On terminal solution | SB | missing | high | M | done | #463. Done 2026-12-17, PR #470. Panes chest terminal; learns one-pane vs cross clicks. Needs recording. |
 | dungeon-terminal-hud | F7 terminal progress and locations | SH/SB | missing | high | L | done | PR #766 (#758), `dungeons.terminal_hud` (Goldor tasks). In-sight markers only; needs recording (early devices, gate order, floating names). Track phases, devices and remaining terminals. Beyond this: docs/mods/Odin.md. |
 | dungeon-simon | Simon Says sequence display | SB | missing | high | M | done | #446. Done 2026-12-17, PR #461. Adds experimental BlockChanged/BlockUsed/BlockChanges and an optional ClientLevel hook. Needs recording. |
@@ -995,6 +1000,9 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | rift-timite | Timite collection and activity tracker | SH | missing | med | M | done | #873, PR #880 (2026-12-22 01:22 run): `world.rift_timite`, learned evolution and expiry timers, pickaxe-aware Stop cue, no new patterns; needs a recording (pane ids, Time Gun repeats, timings). |
 | rift-race | Gunther race route | SH | done | low | S | done | PR #1144, #1125. Gunther in `world.races`, plus a particle switch in `world.rift_orbs`. Live check pending. |
 | rift-ubik | Ubik cube timer | SH | done | low | S | done | PR #1050 (#1044). `world.rift_ubik`. Needs recording. |
+| rift-buttons | Wooden buttons for the Enigma Soul | SH | missing | med | M | done | #37. `world.rift_buttons`, 56 places from SkyHanni-REPO (MIT), not checked live. |
+| rift-montezuma | Montezuma's nine soul pieces | ours | missing | med | S | done | #1437, #37. `world.montezuma`, nine places from VolcAddons (MIT), not checked live. |
+| rift-vermin-marks | Outline vermin with the vacuum in hand | SH | missing | low | S | done | #37. `world.rift_vermin.outline`. Skins from SkyHanni-REPO (MIT), not checked live. |
 | rift-horsezooka | Hide horses in the Rift while holding a Horsezooka | SH | missing | low | S | done | PR #1233 (#1228), merged 2026-12-23. `performance.horsezooka`, off by default. Live check: fired horses and name labels. |
 
 ### Events (Diana/mythological, Jerry, Spooky, etc.)
@@ -1069,7 +1077,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | nav-import | Import and export waypoint formats | SH/SB | missing | high | M | done | #537, PR #554 (2026-12-17). |
 | nav-share | Share personal waypoints and coordinates | SH/SB/SBO | missing | high | M | done | PR #564 (#556), merged 2026-12-17. Needs a live recording for its unverified text. |
 | nav-chat | Convert chat coordinates into temporary markers | SH/SB/SBO | missing | high | M | done | #375, PR #387; needs recording. Recognize common coordinate formats and expire old markers. |
-| nav-fairy | Fairy Soul locations and completion tracking | SH/SB | done | high | L | done | PR #1282, #972. `world.fairy_souls`, 277 of 295 places from NotEnoughUpdates-REPO (MIT); silent until the player looks for souls. Leads around walls since PR #1303. No position checked live. |
+| nav-fairy | Fairy Soul locations and completion tracking | SH/SB | done | high | L | done | PR #1282, #972. `world.fairy_souls`, 278 of 295 places, all but two from NotEnoughUpdates-REPO (MIT); silent until the player looks for souls. Leads around walls since PR #1303. No position checked live. |
 | nav-relics | Spider's Den relic checklist | SB | done | med | M | done | PR #1285 (#1283). `world.relics`, 28 places from SkyHanni-REPO (MIT), not checked live. Walking path: PR #1303. |
 | mine-monolith-spots | Bundled Dark Monolith spots | SB | done | med | S | done | PR #1282, #1280. 14 monolith spots and 42 Metal Detector chests (Skyblocker), 21 of 24 commission places and 116 vein spots (SkyHanni-REPO). Big areas have one spot each. No position checked live. |
 | mine-commission-call | Call the King or Queen with one key | SB | missing | med | S | done | #1384, `mining.commission_calls`. Needs a recording: the Abiphone lines. |
@@ -1125,7 +1133,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | qol-fame | Fame rank progression | SH | missing | med | M | done | #874, PR #880 (2026-12-22 01:22 run): `items.fame`, Fame left as Bits/Gems/cookies, Museum-adjusted rates, offline rank table from docs/game; needs a recording (low-rank and Paragon lore, rank-up chat). |
 | qol-server-history | Recent servers and lobby history | SH | missing | med | S | done | #665, [PR #671](https://github.com/Maltenn/SkyblockUltimate/pull/671), merged 2026-12-18 02:51. Needs recording. |
 | qol-limbo | Limbo and disconnect duration | SH | done | low | S | done | PR #1023 (#1021). `everyday.away`, adds the value `hypixel.limbo`. Needs recording (location packet in Limbo, a real kick). |
-| qol-menu-switch | Close stale menus after switching islands | SB | missing | med | S | blocked | #831 released 2026-12-21 21:24: Codex found vanilla 26.4 already replaces container screens on login, configuration and same-dimension respawn, so no stale-menu case is known; held until a recording shows one. Brief ready 2026-12-21 (G:\sbu-manager\briefs\qol-menu-switch.md): `everyday.close_stale_menus`, api `ServerChanged` and `ServerMenus`, platform host; needs the client game test, held while no-game-test is set. No rival closes stale menus. Promoted 2026-12-21 14:00 to keep 10 queued (small, no UI styling); brief still to write. Prevent outdated screens lingering after transfer. |
+| qol-menu-switch | Close stale menus after switching islands | SB | not needed | med | S | done | 2026-12-25: a test (`MenuServerSwitchTest`) shows that our own state forgets an open menu on a server switch, and vanilla closes the screen. #831 released 2026-12-21 21:24: Codex found vanilla 26.4 already replaces container screens on login, configuration and same-dimension respawn, so no stale-menu case is known; held until a recording shows one. Brief ready 2026-12-21 (G:\sbu-manager\briefs\qol-menu-switch.md): `everyday.close_stale_menus`, api `ServerChanged` and `ServerMenus`, platform host; needs the client game test, held while no-game-test is set. No rival closes stale menus. Promoted 2026-12-21 14:00 to keep 10 queued (small, no UI styling); brief still to write. Prevent outdated screens lingering after transfer. |
 | qol-fire | Adjustable fire overlay height | SB | missing | med | S | done | PR #751 (2026-12-21): `performance.fire`, experimental `RenderLimits.Fire`, one optional mixin compiled but not yet applied in a running game; needs recording. |
 | qol-night-vision | Adjustable night vision strength | SB | missing | med | M | done | #896, PR #903 (`performance.night_vision`, off by default): experimental `RenderLimits.NightVision`, core `NightVisionRule`, optional `GameRenderer.nightVisionScale` mixin; live check of fade and dark-island defaults |
 | qol-status-icons | Hide redundant status-effect icons | SB | missing | med | S | done | PR #765 (#755), 2026-12-21. Off by default; acts only when Potion effects are shown. Adds the experimental `RenderLimits.StatusIcons` and two optional mixins (compiled only). Follow-up: the effects rect in platform/ui can be larger than the filtered icons. Needs recording: which effects Hypixel sends and their durations. |

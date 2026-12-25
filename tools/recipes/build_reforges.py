@@ -1,53 +1,68 @@
-"""python3 -I tools/recipes/build_reforges.py NEU_CHECKOUT
-
-Writes features/items/src/main/resources/data/items/reforges.tsv from NotEnoughUpdates-REPO
-constants/reforges.json, constants/reforgestones.json and the reforge stones' lore (MIT, reforge_fees.LICENSE.txt).
-Run build_reforge_fees.py first: the stones' names come from its table.
-"""
+"""Extract what every reforge gives, and what it fits, from a NotEnoughUpdates-REPO checkout (MIT)."""
 import json
-from pathlib import Path
 import re
+import subprocess
 import sys
+from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2] / "features/items/src/main/resources/data/items"
+DATA = Path(__file__).resolve().parents[2] / "features/items/src/main/resources/data/items"
 RARITIES = ("COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC", "DIVINE")
-CLASSES = {"SWORD/ROD": "sword|rod", "FARMING_TOOL": "hoe"}
-# Farming axes take it too.
-CLASS_OF = {"Blessed": "hoe|axe"}
+CLASSES = {"FARMING_TOOL": "hoe"}
 
 
-def number(value):
-    return str(int(value)) if value == int(value) else str(value)
+def fits(types):
+    if isinstance(types, dict):
+        if set(types) != {"internalName"}:
+            raise ValueError(f"unreadable types {types}")
+        return "ids:" + "|".join(sorted(types["internalName"]))
+    return "|".join(CLASSES.get(t, t.lower()) for t in types.split("/"))
 
 
-def main(root):
-    if not (root / "LICENSE").read_text(encoding="utf8").startswith("MIT License\n\nCopyright (c) 2020 Moulberry"):
-        raise ValueError("Review data license")
-    fees = [line.split("\t") for line in (ROOT / "reforge_fees.tsv").read_text(encoding="utf8").splitlines()
-            if line and line[0] != "#"]
-    names = {fee[2]: fee[3] for fee in fees}
-    rows = []
-    for file, stones in (("reforges.json", False), ("reforgestones.json", True)):
-        for key, entry in sorted(json.loads((root / "constants" / file).read_text(encoding="utf8")).items()):
-            name, kind = entry["reforgeName"], entry["itemTypes"]
-            kind = "ids:" + "|".join(kind["internalName"]) if isinstance(kind, dict) else CLASSES.get(kind, kind.lower())
-            stone = mining = ""
-            # The name as an id. What items really carry can be another reforge's name: reforge_fees.tsv translates it.
-            modifier = name.lower().replace(" ", "_").replace("-", "_")
-            if stones:
-                stone = names[key]
-                lore = " ".join(json.loads((root / "items" / f"{key}.json").read_text(encoding="utf8"))["lore"])
-                level = re.search(r"Requires .*?Mining Skill (\d+)", re.sub("§.", "", lore))
-                mining = level[1] if level else ""
-            stats = entry["reforgeStats"]
-            cells = [",".join(f"{k}={number(v)}" for k, v in stats.get(rarity, {}).items() if v) for rarity in RARITIES]
-            rows.append("\t".join((modifier, name, CLASS_OF.get(name, kind), stone, mining, *cells)))
-    text = ["# NotEnoughUpdates-REPO constants/reforges.json and reforgestones.json (MIT, see reforge_fees.LICENSE.txt).",
-            "# Rebuild: python3 -I tools/recipes/build_reforges.py <checkout>. Fees: reforge_fees.tsv.",
-            "# modifier\tname\tclass\tstone\tmining\t" + "\t".join(RARITIES)]
-    (ROOT / "reforges.tsv").write_text("\n".join(text + rows) + "\n", encoding="utf8")
-    print(len(rows), "reforges")
+def mining(lore):
+    """The Mining level the stone's own lore asks for. All others need the 5 every reforge needs since 0.28."""
+    for line in lore:
+        found = re.search(r"Requires Mining Skill (\d+)", re.sub("\u00a7.", "", line))
+        if found:
+            return found[1]
+    return ""
+
+
+def row(reforge, stone="", level=""):
+    name = reforge["reforgeName"]
+    cells = [re.sub(r"[ -]", "_", name.lower()), name, fits(reforge["itemTypes"]), stone, level]
+    unknown = set(reforge["reforgeStats"]) - set(RARITIES)
+    if unknown:
+        raise ValueError(f"{name}: unknown rarities {unknown}")
+    for rarity in RARITIES:
+        stats = reforge["reforgeStats"].get(rarity, {})
+        cells.append(",".join(f"{key}={value:g}" for key, value in stats.items() if value))
+    return "\t".join(cells)
+
+
+def build(basics, stones, items):
+    rows = [row(basics[key]) for key in basics]
+    for key, stone in stones.items():
+        name = re.sub("\u00a7.", "", items[key]["displayname"])
+        rows.append(row(stone, name, mining(items[key]["lore"])))
+    modifiers = [r.split("\t")[0] for r in rows]
+    if len(set(modifiers)) != len(modifiers):
+        raise ValueError("two reforges share a name")
+    return sorted(rows)
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    repo = Path(sys.argv[1]).resolve()
+    if not (repo / "LICENSE").read_text(encoding="utf-8").startswith("MIT License\n\nCopyright (c) 2020 Moulberry"):
+        raise ValueError("the licence changed: review it before using the data")
+    rev = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
+
+    def read(path):
+        return json.loads((repo / path).read_text(encoding="utf-8"))
+
+    stones = read("constants/reforgestones.json")
+    lines = build(read("constants/reforges.json"), stones, {key: read(f"items/{key}.json") for key in stones})
+    header = [f"# NotEnoughUpdates-REPO constants/reforges.json and reforgestones.json {rev} (MIT, see reforge_fees.LICENSE.txt).",
+              "# Rebuild: python3 -I tools/recipes/build_reforges.py <checkout>. Flat stats only. Fees: reforge_fees.tsv.",
+              "# modifier\tname\tclass\tstone\tmining\t" + "\t".join(RARITIES)]
+    (DATA / "reforges.tsv").write_text("\n".join(header + lines) + "\n", encoding="utf-8", newline="\n")
+    print(rev, len(lines))

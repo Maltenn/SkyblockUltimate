@@ -96,12 +96,23 @@ class AccessoryAdviceTest {
         assertEquals(7, artifact.gain());
     }
 
+    /** Patch 0.27.3, docs/game/guides/accessories.md; the prism's own lore says +8 (NotEnoughUpdates-REPO). */
+    @Test void specialGivesNoneAndThePrismIsRare() {
+        for (var rarity : List.of(Rarity.SPECIAL, Rarity.VERY_SPECIAL)) {
+            assertTrue(AccessoryPower.of(rarity, "A").isEmpty());
+            assertEquals(0, AccessoryPower.recomb(rarity, "A"));
+        }
+        assertEquals(8, AccessoryPower.of(Rarity.RARE, "RIFT_PRISM").orElseThrow());
+        assertEquals(4, AccessoryPower.recomb(Rarity.RARE, "RIFT_PRISM"));
+        assertEquals(6, AccessoryPower.recomb(Rarity.LEGENDARY, "A"));
+    }
+
     @Test void recombsAndSlots() {
         prices.lowestBin("RECOMBOBULATOR_3000", 6e6).lowestBin("A", 1e6).lowestBin("B", 2e6);
         var book = book(List.of(owned(11, "EPIC", Rarity.EPIC), owned(12, "HEGEMONY_ARTIFACT", Rarity.LEGENDARY),
                 owned(13, "LOCKED", Rarity.COMMON), owned(14, "RIFT_PRISM", Rarity.RARE)), dye(15, "A"), dye(16, "B"));
         var advice = new AccessoryAdvice(book, prices, ITEMS, true, 125);
-        assertEquals(4, advice.ranked.size());
+        assertEquals(5, advice.ranked.size());
         assertEquals(4, advice.ranked.getLast().gain());
         assertEquals(1.5e6, advice.ranked.getLast().rate());
         assertEquals(12, advice.ranked.get(1).gain());

@@ -250,7 +250,7 @@ public final class SlayerTracker implements Feature {
                 // A kill, a new quest, boss health in a fight, profit; the rates decay on their own.
                 .activity(SESSION, BOSS, XP_CURRENT, BossHighlight.HEALTH, SlayerProfit.PROFIT_SESSION,
                         SlayerRng.PERCENT, SlayerLevel.XP, BlazeDaggers.ATTUNEMENT, VoidGlyphs.STATE, VoidGlyphs.SKULLS,
-                        SlayerWrong.STATE, Bloodfiend.PHASE, Bloodfiend.HEALTH)
+                        SlayerWrong.STATE, Bloodfiend.PHASE, Bloodfiend.HEALTH, Packmaster.STATE, Packmaster.FRENZY)
                 .preview(Bloodfiend.PHASE, "mania")
                 .preview(Bloodfiend.MANIA_SECONDS, 14.2)
                 .preview(Bloodfiend.MANIA_SAFE, true)
@@ -344,7 +344,8 @@ public final class SlayerTracker implements Feature {
                 && profit.isEmpty() && values.get(SlayerRng.PERCENT).isEmpty()
                 && values.get(VoidGlyphs.STATE).isEmpty() && values.get(VoidGlyphs.SKULLS).orElse(0L) == 0
                 && values.get(VoidLaser.STATE).isEmpty() && values.get(Bloodfiend.PHASE).isEmpty()
-                && values.get(Revenant.STATE).isEmpty()) {
+                && values.get(Revenant.STATE).isEmpty() && values.get(Packmaster.STATE).isEmpty()
+                && values.get(Packmaster.FRENZY).orElse(0L) == 0) {
             return Element.EMPTY;
         }
         // No title: the sidebar already names the quest and its progress (density first). In a
@@ -403,6 +404,7 @@ public final class SlayerTracker implements Feature {
         }
         Bloodfiend.rows(rows, values);
         Revenant.rows(rows, values);
+        Packmaster.rows(rows, values);
         Tarantula.rows(rows, values);
         if (shield.isPresent()) {
             String count = values.get(BlazeDaggers.HITS_LEFT).map(n -> " · " + n + (n == 1 ? " hit" : " hits")).orElse("");
@@ -412,8 +414,6 @@ public final class SlayerTracker implements Feature {
                     DaggerAdvice.Advice.tone(values.get(BlazeDaggers.ACTION).orElse("")))));
         } else if (health.isPresent()) {
             values.get(BossHighlight.PHASE).ifPresent(p -> rows.add(Ui.row("Phase", p, Tone.WARNING)));
-            values.get(BossHighlight.FRENZY_STACKS).filter(n -> n > 0).ifPresent(n -> rows.add(
-                    Ui.row("Bloodfrenzy", Long.toString(n), n >= 5 ? Tone.DANGER : Tone.WARNING)));
         }
         if (health.isPresent()) {
             rows.add(Ui.row("Boss health", shortNumber(health.get()), Tone.DANGER));

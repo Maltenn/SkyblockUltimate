@@ -56,8 +56,9 @@ class FrogMaskTest {
     }
 
     private void wear(String name) { helmet.set(mask("FROG_MASK", "Today's region: " + name)); }
+    private int cuts;
     private void cut(String block) {
-        game.kernel().events().post(new BlockBroken("minecraft:" + block, new Vec3(1, 64, 2), now.toEpochMilli()));
+        game.kernel().events().post(new BlockBroken("minecraft:" + block, new Vec3(++cuts, 64, 2), now.toEpochMilli()));
     }
     private void log() { cut("oak_log"); }
     private void pair() { log(); cut("birch_wood"); }
@@ -266,5 +267,14 @@ class FrogMaskTest {
         expanded.set(true);
         game.kernel().settings().set(FrogMask.ROW, false);
         assertFalse(WoodCard.render(values).toString().contains("Frog Mask"));
+    }
+
+    @Test void countsWhenOnlyTheServerTakesTheLog() {
+        for (int x = 1; x <= 2; x++) {
+            var at = new Vec3(x, 64, 9);
+            game.session().minedBlocks().digging(at, now.toEpochMilli());
+            game.session().minedBlocks().changed("minecraft:oak_log", "minecraft:air", at, now.toEpochMilli());
+        }
+        assertEquals(1, events.size());
     }
 }

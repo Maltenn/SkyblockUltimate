@@ -1,111 +1,88 @@
 package io.github.maltenn.skyblockultimate.features.fishing;
 
-import io.github.maltenn.skyblockultimate.api.price.Prices;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.time.Instant;
-import java.util.ArrayDeque;
 import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Iterator;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.OptionalDouble;
 import java.util.Set;
+import java.util.stream.Collectors;
 
-/** What counts as a fishing drop, and which of it was already counted when the sacks report it again. */
+/** What can come out of the water, by price key and by the name the sack message uses. Bait is never loot: a refund looks the same. */
 final class FishingLoot {
-    /** Longer than the longest time one sack message covers. */
-    private static final long REMEMBER_SECONDS = 60;
-    private static final Set<String> IDS = new HashSet<>();
-    /** Pets and runes: the part before the level or rarity. */
-    private static final Set<String> KINDS = new HashSet<>();
-    private static final Map<String, String> NAMES = new HashMap<>();
-    /** Gear nobody buys: a lone listing says nothing about what it brings. */
-    private static final Set<String> NPC_ONLY = new HashSet<>();
+    /**
+     * @param compactsTo the name a compactor turns it into, or empty
+     * @param worthId what it can be traded in for, or empty
+     * @param npcOnly gear nobody buys: a lone listing says nothing about what it brings
+     */
+    record Item(String key, String name, String compactsTo, String worthId, int worthCount, boolean npcOnly) {}
+
+    private static final Set<String> PETS = Set.of("BABY_YETI", "FLYING_FISH", "SQUID", "MEGALODON");
+    private static final Map<String, Item> KEYS = new HashMap<>();
+    private static final Map<String, Item> NAMES = new HashMap<>();
+    private static final Set<String> PRODUCTS;
 
     static {
-        var stream = FishingLoot.class.getResourceAsStream("/data/fishing/fishing_loot.csv");
-        if (stream == null) throw new IllegalStateException("Missing fishing loot list");
+        load();
+        for (Item item : KEYS.values()) NAMES.put(item.name().toLowerCase(Locale.ROOT), item);
+        PRODUCTS = KEYS.values().stream().map(item -> item.compactsTo().toLowerCase(Locale.ROOT))
+                .filter(name -> !name.isEmpty()).collect(Collectors.toUnmodifiableSet());
+    }
+
+    private FishingLoot() {}
+
+    static Optional<Item> find(String priceKey, String id, String name) {
+        if (BaitReadings.bait(id)) return Optional.empty();
+        Item item = KEYS.get(priceKey);
+        if (item == null) item = KEYS.get(id);
+        if (item != null) return Optional.of(item);
+        int tier = priceKey.indexOf(';');
+        // The list has the Common ones, the only ones that still drop as far as we know.
+        if (tier > 0 && PETS.contains(priceKey.substring(0, tier))) {
+            return Optional.of(new Item(priceKey, name, "", "", 0, false));
+        }
+        return Optional.empty();
+    }
+
+    static Optional<Item> byName(String name) {
+        return Optional.ofNullable(NAMES.get(name.toLowerCase(Locale.ROOT)));
+    }
+
+    /** True when a compactor makes it, so a sack message can list it beside what went into it. */
+    static boolean product(String name) {
+        return PRODUCTS.contains(name.toLowerCase(Locale.ROOT));
+    }
+
+    private static void load() {
+        String path = "/data/fishing/fishing_loot.csv";
+        var stream = FishingLoot.class.getResourceAsStream(path);
+        if (stream == null) throw new IllegalStateException("Missing " + path);
         try (var reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
-            reader.readLine();
+            boolean header = false;
             for (String line; (line = reader.readLine()) != null;) {
-                String[] cells = line.split(",", 3);
-                String id = cells[0];
-                int level = id.indexOf(';');
-                if (level > 0) KINDS.add(id.substring(0, level + 1));
-                else IDS.add(id);
-                if (!cells[1].isEmpty()) NAMES.put(cells[1].toLowerCase(Locale.ROOT), id);
-                if (cells[2].equals("npc")) NPC_ONLY.add(id);
+                if (line.startsWith("#")) continue;
+                if (!header) {
+                    if (!line.equals("id,name,compacts_to,worth_id,worth_count,price")) throw new IllegalStateException(line);
+                    header = true;
+                    continue;
+                }
+                String[] c = line.split(",", -1);
+                if (c.length != 6 || c[0].isBlank() || c[1].isBlank()) throw new IllegalStateException(line);
+                var item = new Item(c[0], c[1], c[2], c[3], c[4].isEmpty() ? 0 : Integer.parseInt(c[4]), c[5].equals("npc"));
+                if (KEYS.put(item.key(), item) != null) throw new IllegalStateException("Twice: " + line);
             }
         } catch (IOException e) {
-            throw new IllegalStateException("Cannot read the fishing loot list", e);
+            throw new IllegalStateException("Cannot load " + path, e);
         }
-    }
-
-    private record Counted(String key, int[] left, Instant at) {}
-
-    private final ArrayDeque<Counted> counted = new ArrayDeque<>();
-    private final Map<String, Instant> crafted = new HashMap<>();
-
-    static boolean known(String id, String priceKey) {
-        if (IDS.contains(id) || IDS.contains(priceKey) || id.startsWith("TROPHY_FISH_")
-                || TrophyInventory.fillet(id).isPresent()) return true;
-        int level = priceKey.indexOf(';');
-        return level > 0 && KINDS.contains(priceKey.substring(0, level + 1));
-    }
-
-    /** The id behind a sack row, empty for what fishing does not give. Bait only moves in and out of its sack. */
-    static Optional<String> fromSack(String name, Prices prices) {
-        String id = NAMES.get(name.toLowerCase(Locale.ROOT));
-        if (id == null) id = prices.idForName(name).filter(found -> known(found, found)).orElse(null);
-        return Optional.ofNullable(id).filter(found -> !found.endsWith("_BAIT"));
-    }
-
-    /** A price that is not the market's: the fillet for a Trophy Fish, the NPC for gear nobody buys. */
-    static OptionalDouble ownPrice(Prices prices, String key) {
-        if (NPC_ONLY.contains(key)) return OptionalDouble.of(prices.npcSell(key).orElse(0));
-        var fillet = TrophyInventory.fillet(key);
-        if (fillet.isEmpty()) return OptionalDouble.empty();
-        double one = FishingProfit.price(prices, "MAGMA_FISH");
-        return OptionalDouble.of(fillet.getAsInt() * one);
-    }
-
-    /** This many were counted from the inventory or a chat line and may still reach the sacks. */
-    void counted(String key, int count, Instant now) {
-        if (count > 0) counted.addLast(new Counted(key, new int[] {count}, now));
-    }
-
-    void crafted(String name, Instant now) {
-        crafted.put(name.toLowerCase(Locale.ROOT), now);
-    }
-
-    /** How many of a sack row are new. */
-    int fresh(String key, String name, int count, Instant now) {
-        Instant oldest = now.minusSeconds(REMEMBER_SECONDS);
-        crafted.values().removeIf(at -> at.isBefore(oldest));
-        if (crafted.containsKey(name.toLowerCase(Locale.ROOT))) return 0;
-        int left = count;
-        for (Iterator<Counted> it = counted.iterator(); it.hasNext();) {
-            var entry = it.next();
-            if (entry.at.isBefore(oldest)) {
-                it.remove();
-                continue;
+        for (var fish : TrophyCatalog.all()) {
+            for (TrophyTier tier : TrophyTier.values()) {
+                String key = fish.idBase() + "_" + tier;
+                var item = new Item(key, fish.name() + " " + tier, "", "MAGMA_FISH", fish.fillet().get(tier.ordinal()), false);
+                for (String id : TrophyInventory.ids(fish, tier)) KEYS.put(id, item);
             }
-            if (left == 0 || !entry.key.equals(key)) continue;
-            int same = Math.min(left, entry.left[0]);
-            left -= same;
-            entry.left[0] -= same;
-            if (entry.left[0] == 0) it.remove();
         }
-        return left;
-    }
-
-    void clear() {
-        counted.clear();
-        crafted.clear();
     }
 }

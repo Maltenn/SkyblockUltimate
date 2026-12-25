@@ -425,4 +425,15 @@ class GemProfitTest {
         inventory(item("ROUGH_RUBY_GEM", "", 50, ""));
         assertEquals(21L, value("rough"));
     }
+
+    @Test
+    void blocksTheServerBreaksCountOnlyWhenDug() {
+        String glass = "minecraft:red_stained_glass_pane";
+        ServerMining.gone(game, glass, new Vec3(1, 0, 0), 0);
+        sack("+8 Rough Ruby Gemstone (Gemstone Sack)");
+        assertTrue(values.get(GemProfit.PER_BLOCK).isEmpty());
+        ServerMining.own(game, glass, new Vec3(0, 0, 0), 0);
+        ServerMining.own(game, "minecraft:stone", new Vec3(0, 1, 0), 0);
+        assertEquals(8.0, value("per_block"));
+    }
 }

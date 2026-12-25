@@ -13,7 +13,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
-import java.util.OptionalInt;
 import java.util.TreeMap;
 
 final class TrophyInventory {
@@ -43,14 +42,17 @@ final class TrophyInventory {
     }
 
     /** Source: Skyblocker TrophySpecialEffects.java, SkyHanni FishingApi.kt; OBSERVED */
+    static List<String> ids(Fish fish, TrophyTier tier) {
+        return List.of(fish.idBase() + "_" + tier, fish.idBase().replace("OBFUSCATED_", "OBFUSCATED_FISH_")
+                .replace("LAVAHORSE", "LAVA_HORSE") + "_" + tier);
+    }
+
     private static Map<String, Variant> variants() {
         Map<String, Variant> variants = new HashMap<>();
         for (Fish fish : TrophyCatalog.all()) {
             for (TrophyTier tier : TrophyTier.values()) {
                 Variant variant = new Variant(fish, tier);
-                variants.put(fish.idBase() + "_" + tier, variant);
-                variants.put(fish.idBase().replace("OBFUSCATED_", "OBFUSCATED_FISH_")
-                        .replace("LAVAHORSE", "LAVA_HORSE") + "_" + tier, variant);
+                for (String id : ids(fish, tier)) variants.put(id, variant);
                 variants.put(fish.key().replace("_", "").toUpperCase(Locale.ROOT) + tier, variant);
             }
         }
@@ -61,13 +63,6 @@ final class TrophyInventory {
         Variant variant = VARIANTS.get(item.id());
         return variant != null ? variant : VARIANTS.get(item.name().strip().toUpperCase(Locale.ROOT)
                 .replace(" ", "").replace("-", ""));
-    }
-
-    /** Magmafish Odger gives for the trophy fish with this item id. */
-    static OptionalInt fillet(String id) {
-        Variant variant = VARIANTS.get(id);
-        return variant == null ? OptionalInt.empty()
-                : OptionalInt.of(variant.fish().fillet().get(variant.tier().ordinal()));
     }
 
     void inventory(InventorySnapshot snapshot) {
