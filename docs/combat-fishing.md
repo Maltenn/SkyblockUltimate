@@ -791,7 +791,7 @@ result for 60 seconds. All reads are passive.
 
 Four sources update the Protector values. The latest signal wins during the buildup.
 
-- The tab widget gives a late joiner a starting point. Numbers give the stage directly.
+- The tab line (`Protector:` under `Area: The End`) gives a late joiner a starting point. Numbers give the stage directly.
   The provisional order is Resting 0, Dormant 1, Agitated 2, Disturbed 3, Awakening 4
   (imminent), Summoned alive. Imminent means stage 5 and Alive also starts the fight.
 - A tremor advances a known stage up to 4. A single tremor cannot establish a baseline.
@@ -1335,7 +1335,7 @@ without a sighting), `pearl` (`left`), `bonus` (`count`), `done` (`pearls`, `sec
 Under `combat.matriarch`, `enabled`, `outline`, `route`, `done_title`, `lair_line`
 and `ready_line` start on. `sound` starts off. `near` defaults to 8 blocks (3–16)
 and `death_cooldown_minutes` to 10 (1–60). `pearl_textures` accepts comma-separated
-skin hashes alongside the catalogue's `HEAVY_PEARL` and starts empty.
+skin hashes alongside the known skin in `HeadSkins` and starts empty.
 
 #### Not verified yet
 
