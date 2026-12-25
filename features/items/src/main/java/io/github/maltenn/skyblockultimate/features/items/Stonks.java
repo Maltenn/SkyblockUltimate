@@ -26,6 +26,7 @@ import java.time.InstantSource;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 @RegisterFeature(id = "items.stonks")
 public final class Stonks implements Feature {
@@ -215,10 +216,14 @@ public final class Stonks implements Feature {
         if (settings.get(NEW_ROUND)) alerts.line("New Stonks round", 3);
     }
 
+    /** A warp from here ends a run or a paid visit. */
+    private static final Set<String> BUSY = Set.of("dungeon", "kuudras_hollow", "the_rift");
+
     /** One press or click warps there, for as long as a bid can still be placed. */
     private void offer(Long left, String line) {
-        boolean elsewhere = values.get(SkyblockValues.ISLAND).filter(island -> !Islands.id(island).equals("hub")).isPresent();
-        if (left == null || left <= 0 || profile == null || !round.reminded() || round.hasBid()
+        String island = values.get(SkyblockValues.ISLAND).map(Islands::id).orElse("");
+        boolean elsewhere = !island.isEmpty() && !island.equals("hub");
+        if (BUSY.contains(island) || left == null || left <= 0 || profile == null || !round.reminded() || round.hasBid()
                 || settings.get(REMIND_MINUTES) == 0 || !offered && !elsewhere) {
             help.clear();
             return;

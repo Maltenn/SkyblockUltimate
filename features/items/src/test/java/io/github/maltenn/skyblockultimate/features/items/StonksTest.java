@@ -200,6 +200,24 @@ class StonksTest {
     }
 
     @Test
+    void neverOutOfARunOrTheRift() {
+        var help = game.services().helpOffers();
+        profile();
+        paper("6m", false);
+        game.accept(new Facts.MenuClosed(1));
+        advance(60);
+        assertTrue(help.next().isPresent());
+        for (String busy : List.of("dungeon", "kuudra", "rift")) {
+            warp(busy);
+            advance(1);
+            assertTrue(help.next().isEmpty(), busy);
+            warp("garden");
+            advance(1);
+            assertTrue(help.next().isPresent(), "after " + busy);
+        }
+    }
+
+    @Test
     void noWarpAfterTheMenuOrTheEndOrWithoutTheReminder() {
         var help = game.services().helpOffers();
         profile();
