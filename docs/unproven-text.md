@@ -1,13 +1,13 @@
 # Game texts nobody could prove
 
-The mod waits for 360 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
+The mod waits for 361 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
 stays silent or shows something wrong. One walk with the recorder on settles the most important ones.
 
 <!-- Built by tools/playtest/unproven.py from docs/audits/2026-12-24/text/unproven.tsv. Do not edit by hand. -->
 
 ## The walk
 
-14 stops, about 67 minutes. It can settle 81 texts, 43 of them among the 64 that most players meet.
+14 stops, about 67 minutes. It can settle 82 texts, 44 of them among the 65 that most players meet.
 
 1. Type `/sbu record start`.
 2. Do the stops, in any order. Leave out what you cannot do, and stop whenever you like.
@@ -126,7 +126,7 @@ stays silent or shows something wrong. One walk with the recorder on settles the
 For looking things up; the walk needs none of it. Most players first, then what is on by default. The name in
 brackets is the playtest step for it: `/sbu playtest start <area> full` leads through all steps of an area.
 
-### Every player, in the first hours (12, 1 off by default)
+### Every player, in the first hours (13, 1 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -135,6 +135,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Daily NPC sales | A sale for exactly 1 coin, or for part of a coin | Sell one Cobblestone to an NPC (`hub.npc_limit`) | That one sale is left out of the daily limit (a tiny amount) |
 | platform.capture | Hypixel ends a menu it sends slot by slot with a slot behind the menu's own | Open Your Skills, Museum and Gifts: the cards appear at once (`hub.menus`) | Cards beside a menu come up to 4 ticks late |
 | Minion storage | Time Between Actions: 14s / Max Storage: 64 | Open any minion and hover it in its menu (`hub.minion_text`) | No production estimate, and the storage size is guessed from the slots |
+| Minion storage | Fuel, the name of an empty fuel slot (slot 19) | Hover the fuel slot of a minion without fuel (`hub.minion_text`) | No row that says what a Lava Bucket would add |
 | Minion storage | Minion Chest, or how the title of such a chest reads | Open a storage chest beside a minion (`hub.minion_text`) | The chest's contents are not added to the minion's storage |
 | Supercraft maximum | ✖ in front of an ingredient you lack | Open a recipe you cannot craft and hover Supercraft (`hub.supercraft`) | The card does not name the missing ingredient |
 | Players in each hub | Already connected! | Open the Hub Selector in a hub and hover your own hub (`hub.hub_occupancy`) | The hub you stand in is not marked |

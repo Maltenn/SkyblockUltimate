@@ -3164,7 +3164,9 @@ those you hold, because you could sell them. The price source is the Minion help
 of this minion, with its fuel and upgrades, times the faster tier speed. Derpy's double output is left out because it
 ends after five days. With an empty minion slot, **One more V** appears when another minion of the same tier, without this
 one's fuel and upgrades, pays back sooner. When no higher tier is faster, the next one says **storage only**. Without a price for the product or a material (Ironman, for
-example) there is nothing. Mithril Infusions are not weighed: no text tells whether a minion already has one.
+example) there is nothing. **Add Lava Bucket** shows what an Enchanted Lava Bucket (25% of the tier's own speed, for good) adds a day
+and when it has paid for itself, only while the fuel slot is empty and that takes less than a year. The slot number is
+SkyHanni's and the name of the empty slot is a guess ("Fuel"): if it reads differently, the row never shows. Mithril Infusions are not weighed: no text tells whether a minion already has one.
 
 When a stack shrinks, the feature adds up matching action-bar XP until the window after the
 last decrease expires. Increases are ignored. An unfamiliar minion must give just one skill.

@@ -159,6 +159,31 @@ class MinionStorageTest {
         assertTrue(values.get(PAYBACK_DAYS).isEmpty());
     }
 
+    private String withFuel(String id, String name) {
+        game.accept(new Facts.MenuOpened(1, GameText.of("Cobblestone Minion V"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(new SlotItem(1, "minecraft:player_head", null, 1, GameText.of("Info"),
+                        List.of(GameText.of("Time Between Actions: 9s"), GameText.of("Max Storage: 256"))),
+                new SlotItem(19, "minecraft:paper", id, 1, GameText.of(name), List.of()))));
+        return text(-1);
+    }
+
+    @Test
+    void anEmptyFuelSlotAsksForABucket() {
+        game.prices().bazaar("COBBLESTONE", 20, 10);
+        assertFalse(withFuel(null, "Fuel").contains("Lava"), "no price");
+        game.prices().bazaar("ENCHANTED_LAVA_BUCKET", 100_000, 90_000);
+        String card = withFuel(null, "Fuel");
+        assertTrue(card.contains("Add Lava Bucket") && card.contains("/day"), card);
+        assertFalse(withFuel("ENCHANTED_LAVA_BUCKET", "Enchanted Lava Bucket").contains("Add Lava"));
+        assertFalse(withFuel(null, "Something else").contains("Add Lava"), "a slot we cannot read says nothing");
+        contents(3);
+        assertFalse(text(-1).contains("Add Lava"), "no slot, no advice");
+        game.prices().bazaar("ENCHANTED_LAVA_BUCKET", 100_000_000, 90_000);
+        assertFalse(withFuel(null, "Fuel").contains("Add Lava"), "years to pay back");
+        game.prices().bazaar("ENCHANTED_LAVA_BUCKET", 100_000, 90_000).valuation(Valuation.NPC);
+        assertFalse(withFuel(null, "Fuel").contains("Add Lava"));
+    }
+
     private String oneMoreAt(String seconds) {
         game.accept(new Facts.MenuOpened(1, GameText.of("Cobblestone Minion V"), 54));
         game.accept(new Facts.MenuContents(1, List.of(new SlotItem(1, "minecraft:player_head", null, 1, GameText.of("Info"),

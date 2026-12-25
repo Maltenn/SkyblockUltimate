@@ -2433,7 +2433,8 @@
             "Open a minion, hover its info and next upgrade",
             "Hover a locked storage slot and open Crafted Minions",
             "Open a storage chest beside a minion, then the minion again",
-            "Open a minion you never collected, note its XP, collect it"
+            "Open a minion you never collected, note its XP, collect it",
+            "Hover the fuel slot of a minion without fuel"
           ],
           "judge": [
             "Counts, status and tiers match",
@@ -2441,7 +2442,8 @@
             "The minion's Chest row matches the chest",
             "Slot cost and cheapest upgrades look right",
             "XP marked base is near what you got without boosts",
-            "Next tier's cost matches the minion's upgrade materials"
+            "Next tier's cost matches the minion's upgrade materials",
+            "Without fuel the card has a row Add Lava Bucket"
           ],
           "features": [
             "qol-minion",
