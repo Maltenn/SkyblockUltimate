@@ -376,6 +376,7 @@ class WarpSuggestTest {
     @Test
     void aLockSavedByAnOlderVersionMovesToTheProfile() {
         String apple = "00000000-0000-0000-0000-000000000001", pear = "00000000-0000-0000-0000-000000000002";
+        settings.set(WarpSuggest.IGNORE, BUNDLED.replace("museum,", ""));
         settings.set(WarpSuggest.LEARNED, "castle 10 70 -31 1;castle LOCKED;museum 1 70 1 1");
         game.warp("mini1A", "hub", "Apple", apple);
         assertEquals(1L, values.get(WarpSuggest.KNOWN).orElseThrow());

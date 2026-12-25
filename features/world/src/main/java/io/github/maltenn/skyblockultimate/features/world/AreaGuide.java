@@ -628,7 +628,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
         String main = all.isEmpty() ? "" : all.getFirst().id();
         for (var landing : book.usable(island)) {
             double far = points.stream().mapToDouble(p -> p.distance(landing.center())).min().orElse(0)
-                    + (landing.id().equals(main) || book.access(landing.id()) == LandingBook.Access.UNLOCKED ? 0 : UNSURE);
+                    + (landing.id().equals(main) || book.used(landing.id()) ? 0 : UNSURE);
             if (best != null && far >= least) continue;
             best = landing;
             least = far;

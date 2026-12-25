@@ -376,7 +376,7 @@ Rules per mode, Ironman order, co-op details: [guides/profile-types.md](guides/p
 | Profile | `Profile Management` menu, chat `You are playing on profile: ...`, `Profile ID: ...` | Profile mode icon ♲ ☀ next to name |
 | Accessory Power | `Your Bags`, `(1/6) Accessory Bag`; Maxwell's menu says Magical Power | `Accessory Power: 1,290` |
 | Stats | `/stats`: `Stats & Equipment`, then `Your Stats Breakdown`, then one page per stat (`Stats ➜ Strength`, `Strength ➜ Flat Bonuses`) [rec]; tab list `Stats` widget | `Strength 1,099.55`, `Crit Damage 1,205.89%`; breakdown items `Flat:`, `Stat Cap:`, `Chance for triple drops: 38%`. The tab widget's lines are in game-state.md |
-| Profile widget | Tab list `Profile` widget [rec] | `Profile: Blueberry`, `SB Level: [399] 20/100 XP`, `Bank: 999.5M / 43.3M` (co-op / personal), `Interest: 14 Hours (959.1k)`; Soulflow if switched on |
+| Profile widget | Tab list `Profile` widget [rec] | `Profile: Blueberry`, `SB Level: [399] 20/100 XP`, `Bank: 100.5M / 20.3M` (co-op / personal), `Interest: 14 Hours (600.1k)`; Soulflow if switched on |
 | Players | Tab list | `[399] Name ☘` with emblem, faction and mode icons after the name [rec] |
 
 ## Where a mod can help
