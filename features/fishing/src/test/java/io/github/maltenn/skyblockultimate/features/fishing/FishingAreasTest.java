@@ -140,6 +140,25 @@ class FishingAreasTest {
     }
 
     @Test
+    void otherIslandsLeaveTheHubsRaresAlone() {
+        move("hub");
+        chat("You've discovered a Hub Guardian of the sea.");
+        chat("A Squid appeared.");
+        assertEquals("Water Hydra 2 · Hub Guardian 1", values.get(FishingAreas.SINCE).orElseThrow());
+        replay.kernel().settings().set(FishingAreas.SHOW, "water");
+        assertTrue(FishingAreas.content(values).toString().contains("Counts start with your next catch"));
+        replay.kernel().settings().set(FishingAreas.SHOW, "auto");
+        move("foraging_1");
+        chat("A Squid appeared.");
+        assertEquals("water", values.get(FishingAreas.AREA).orElseThrow());
+        assertEquals("", values.get(FishingAreas.SINCE).orElseThrow());
+        assertTrue(values.get(FishingAreas.SINCE_TOP).isEmpty());
+        assertFalse(FishingAreas.content(values).toString().contains("Counts start"));
+        move("hub");
+        assertEquals("Water Hydra 2 · Hub Guardian 1", values.get(FishingAreas.SINCE).orElseThrow());
+    }
+
+    @Test
     void hotspotAndCastMemoryExpire() {
         move("hub");
         chat("A Snapping Turtle is coming your way, and it's ANGRY!");

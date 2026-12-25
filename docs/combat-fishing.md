@@ -3506,8 +3506,11 @@ by the number of that creature caught there. Catches/h and coins/h use each trac
 active time. Only positive changes in `fishing.profit` count, less all costs. A decrease sets a
 fresh baseline, and the coins row hides when the profit value is unavailable.
 
-`fishing_areas.csv` lists island ids, modes and liquids. Ordinary water uses `hub`.
-A hotspot catch in Hub, Spider's Den, `bayou` or `jerry` starts or extends `hotspot`
+`fishing_areas.csv` lists island ids, modes and liquids. Water in the Hub uses `hub`, with its own
+rares Water Hydra and Hub Guardian. The Park, the Garden, a private island, the Farming Islands, the Dwarven Mines and
+Spider's Den use `water`: the Hub's creatures do not live there, so its card shows the catches and, in season, the festival's rares.
+(Before #1490 they counted toward the Hub; those old counts cannot be told apart and stay in `hub`.)
+A hotspot catch in Hub, Spider's Den, The Park, `bayou` or `jerry` starts or extends `hotspot`
 for water or unknown liquid. Lava hotspots stay in `crimson`. The last bobber liquid
 selects `hollows_lava` or `hollows_water` (default). Changing island or profile clears both
 memories. Galatea uses `moonglade`. `torrhus` tracks Silkbreeze and Giant Isopod, `lotus` tracks
