@@ -209,7 +209,12 @@ public final class CommandHelp {
         String[] parts = line.strip().split("\\s+", 2);
         String word = parts[0].toLowerCase(Locale.ROOT);
         if (CommandTable.of(word).isPresent()) {
-            return unavailable(word).orElseGet(() -> new Answer("/sbu " + word + " is not ready yet", ""));
+            var why = unavailable(word);
+            if (why.isPresent()) return why.get();
+            if (parts[0].equals(word)) return new Answer("/sbu " + word + " is not ready yet", "");
+            // Minecraft reads our own words only in small letters.
+            return new Answer("No command /sbu " + parts[0] + ". Did you mean /sbu " + word + "?",
+                    "/sbu " + word + (parts.length > 1 ? " " + parts[1] : ""));
         }
         var meant = meant(word);
         if (meant.isEmpty()) return new Answer("No command /sbu " + word + ". See /sbu help", "/sbu help");
@@ -290,7 +295,7 @@ public final class CommandHelp {
         List<String> typed = input.isBlank() ? List.of() : List.of(input.strip().split("\\s+"));
         boolean fixed = entry.forms().stream().noneMatch(form -> form.open() && form.fixed().isEmpty());
         if (fixed && !typed.isEmpty() && entry.forms().stream().map(Form::fixed)
-                .noneMatch(words -> !words.isEmpty() && words.getFirst().equals(typed.getFirst()))) {
+                .noneMatch(words -> !words.isEmpty() && words.getFirst().equalsIgnoreCase(typed.getFirst()))) {
             return Optional.of(wrong(word + " " + input));
         }
         boolean needs = false;
