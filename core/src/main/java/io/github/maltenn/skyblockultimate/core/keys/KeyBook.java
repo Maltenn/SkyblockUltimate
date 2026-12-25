@@ -46,6 +46,16 @@ public final class KeyBook {
         changed = listener;
     }
 
+    /** Key numbers as typed, separated by spaces. */
+    public static List<Integer> numbers(String text) {
+        List<Integer> numbers = new ArrayList<>();
+        for (String word : text.strip().split("\\s+")) {
+            // Text and numbers beyond an int get the same answer as a key that does not exist.
+            numbers.add(check(word.matches("[0-9]{1,4}") ? Integer.parseInt(word) : 0));
+        }
+        return numbers;
+    }
+
     static int check(int n) {
         if (n < 1 || n > COUNT) {
             throw new IllegalArgumentException("choose a key from 1 to " + COUNT);
