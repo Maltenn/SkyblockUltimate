@@ -780,6 +780,11 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         for (int i = 0; i < order.size(); i++) {
             Slot slot = order.get(i);
             slot.fromHeld = held && HeldLayer.fromHeld(layout, slot.widget.id(), context);
+            if (held && slot.dirty) {
+                slot.returning = slot.off;
+                slot.rebuild(); // its warning decides which entry counts
+                slot.returning = false;
+            }
             WidgetLayout entry = slot.entry(context);
             if (!entry.style().equals(slot.style)) {
                 slot.style = entry.style();

@@ -49,7 +49,7 @@ import java.util.stream.Stream;
  */
 public final class Bench {
     private static final int WARMUP = 5;
-    private static final int MEASURED = Integer.getInteger("m", 3);
+    private static final int MEASURED = 3;
     private static final int FRAMES_PER_TICK = 3;
     private static final int MOBS = 60;
     private static final int OWNERS = 8;
@@ -120,352 +120,6 @@ public final class Bench {
 
     private static final long START = Instant.parse("2026-12-14T18:00:00Z").toEpochMilli();
 
-    static final List<java.util.function.Consumer<Runnable>> SPARE = new ArrayList<>(List.of(Bench::w_s0, Bench::w_s1, Bench::w_s2, Bench::w_s3, Bench::w_s4, Bench::w_s5, Bench::w_s6, Bench::w_s7, Bench::w_s8, Bench::w_s9, Bench::w_s10, Bench::w_s11, Bench::w_s12, Bench::w_s13, Bench::w_s14, Bench::w_s15, Bench::w_s16, Bench::w_s17, Bench::w_s18, Bench::w_s19, Bench::w_s20, Bench::w_s21, Bench::w_s22, Bench::w_s23, Bench::w_s24, Bench::w_s25, Bench::w_s26, Bench::w_s27, Bench::w_s28, Bench::w_s29, Bench::w_s30, Bench::w_s31, Bench::w_s32, Bench::w_s33, Bench::w_s34, Bench::w_s35, Bench::w_s36, Bench::w_s37, Bench::w_s38, Bench::w_s39, Bench::w_s40, Bench::w_s41, Bench::w_s42, Bench::w_s43, Bench::w_s44, Bench::w_s45, Bench::w_s46, Bench::w_s47, Bench::w_s48, Bench::w_s49, Bench::w_s50, Bench::w_s51, Bench::w_s52, Bench::w_s53, Bench::w_s54, Bench::w_s55, Bench::w_s56, Bench::w_s57, Bench::w_s58, Bench::w_s59, Bench::w_s60, Bench::w_s61, Bench::w_s62, Bench::w_s63, Bench::w_s64, Bench::w_s65, Bench::w_s66, Bench::w_s67, Bench::w_s68, Bench::w_s69, Bench::w_s70, Bench::w_s71, Bench::w_s72, Bench::w_s73, Bench::w_s74, Bench::w_s75, Bench::w_s76, Bench::w_s77, Bench::w_s78, Bench::w_s79, Bench::w_s80, Bench::w_s81, Bench::w_s82, Bench::w_s83, Bench::w_s84, Bench::w_s85, Bench::w_s86, Bench::w_s87, Bench::w_s88, Bench::w_s89));
-    static int spare;
-    static java.util.function.Consumer<Runnable> probe(String name) {
-        return PROBE.computeIfAbsent(name, n -> {
-            System.out.println("PROBE w_s" + spare + " " + n);
-            return SPARE.get(spare++);
-        });
-    }
-    static void w_s0(Runnable r) {
-        r.run();
-    }
-    static void w_s1(Runnable r) {
-        r.run();
-    }
-    static void w_s2(Runnable r) {
-        r.run();
-    }
-    static void w_s3(Runnable r) {
-        r.run();
-    }
-    static void w_s4(Runnable r) {
-        r.run();
-    }
-    static void w_s5(Runnable r) {
-        r.run();
-    }
-    static void w_s6(Runnable r) {
-        r.run();
-    }
-    static void w_s7(Runnable r) {
-        r.run();
-    }
-    static void w_s8(Runnable r) {
-        r.run();
-    }
-    static void w_s9(Runnable r) {
-        r.run();
-    }
-    static void w_s10(Runnable r) {
-        r.run();
-    }
-    static void w_s11(Runnable r) {
-        r.run();
-    }
-    static void w_s12(Runnable r) {
-        r.run();
-    }
-    static void w_s13(Runnable r) {
-        r.run();
-    }
-    static void w_s14(Runnable r) {
-        r.run();
-    }
-    static void w_s15(Runnable r) {
-        r.run();
-    }
-    static void w_s16(Runnable r) {
-        r.run();
-    }
-    static void w_s17(Runnable r) {
-        r.run();
-    }
-    static void w_s18(Runnable r) {
-        r.run();
-    }
-    static void w_s19(Runnable r) {
-        r.run();
-    }
-    static void w_s20(Runnable r) {
-        r.run();
-    }
-    static void w_s21(Runnable r) {
-        r.run();
-    }
-    static void w_s22(Runnable r) {
-        r.run();
-    }
-    static void w_s23(Runnable r) {
-        r.run();
-    }
-    static void w_s24(Runnable r) {
-        r.run();
-    }
-    static void w_s25(Runnable r) {
-        r.run();
-    }
-    static void w_s26(Runnable r) {
-        r.run();
-    }
-    static void w_s27(Runnable r) {
-        r.run();
-    }
-    static void w_s28(Runnable r) {
-        r.run();
-    }
-    static void w_s29(Runnable r) {
-        r.run();
-    }
-    static void w_s30(Runnable r) {
-        r.run();
-    }
-    static void w_s31(Runnable r) {
-        r.run();
-    }
-    static void w_s32(Runnable r) {
-        r.run();
-    }
-    static void w_s33(Runnable r) {
-        r.run();
-    }
-    static void w_s34(Runnable r) {
-        r.run();
-    }
-    static void w_s35(Runnable r) {
-        r.run();
-    }
-    static void w_s36(Runnable r) {
-        r.run();
-    }
-    static void w_s37(Runnable r) {
-        r.run();
-    }
-    static void w_s38(Runnable r) {
-        r.run();
-    }
-    static void w_s39(Runnable r) {
-        r.run();
-    }
-    static void w_s40(Runnable r) {
-        r.run();
-    }
-    static void w_s41(Runnable r) {
-        r.run();
-    }
-    static void w_s42(Runnable r) {
-        r.run();
-    }
-    static void w_s43(Runnable r) {
-        r.run();
-    }
-    static void w_s44(Runnable r) {
-        r.run();
-    }
-    static void w_s45(Runnable r) {
-        r.run();
-    }
-    static void w_s46(Runnable r) {
-        r.run();
-    }
-    static void w_s47(Runnable r) {
-        r.run();
-    }
-    static void w_s48(Runnable r) {
-        r.run();
-    }
-    static void w_s49(Runnable r) {
-        r.run();
-    }
-    static void w_s50(Runnable r) {
-        r.run();
-    }
-    static void w_s51(Runnable r) {
-        r.run();
-    }
-    static void w_s52(Runnable r) {
-        r.run();
-    }
-    static void w_s53(Runnable r) {
-        r.run();
-    }
-    static void w_s54(Runnable r) {
-        r.run();
-    }
-    static void w_s55(Runnable r) {
-        r.run();
-    }
-    static void w_s56(Runnable r) {
-        r.run();
-    }
-    static void w_s57(Runnable r) {
-        r.run();
-    }
-    static void w_s58(Runnable r) {
-        r.run();
-    }
-    static void w_s59(Runnable r) {
-        r.run();
-    }
-    static void w_s60(Runnable r) {
-        r.run();
-    }
-    static void w_s61(Runnable r) {
-        r.run();
-    }
-    static void w_s62(Runnable r) {
-        r.run();
-    }
-    static void w_s63(Runnable r) {
-        r.run();
-    }
-    static void w_s64(Runnable r) {
-        r.run();
-    }
-    static void w_s65(Runnable r) {
-        r.run();
-    }
-    static void w_s66(Runnable r) {
-        r.run();
-    }
-    static void w_s67(Runnable r) {
-        r.run();
-    }
-    static void w_s68(Runnable r) {
-        r.run();
-    }
-    static void w_s69(Runnable r) {
-        r.run();
-    }
-    static void w_s70(Runnable r) {
-        r.run();
-    }
-    static void w_s71(Runnable r) {
-        r.run();
-    }
-    static void w_s72(Runnable r) {
-        r.run();
-    }
-    static void w_s73(Runnable r) {
-        r.run();
-    }
-    static void w_s74(Runnable r) {
-        r.run();
-    }
-    static void w_s75(Runnable r) {
-        r.run();
-    }
-    static void w_s76(Runnable r) {
-        r.run();
-    }
-    static void w_s77(Runnable r) {
-        r.run();
-    }
-    static void w_s78(Runnable r) {
-        r.run();
-    }
-    static void w_s79(Runnable r) {
-        r.run();
-    }
-    static void w_s80(Runnable r) {
-        r.run();
-    }
-    static void w_s81(Runnable r) {
-        r.run();
-    }
-    static void w_s82(Runnable r) {
-        r.run();
-    }
-    static void w_s83(Runnable r) {
-        r.run();
-    }
-    static void w_s84(Runnable r) {
-        r.run();
-    }
-    static void w_s85(Runnable r) {
-        r.run();
-    }
-    static void w_s86(Runnable r) {
-        r.run();
-    }
-    static void w_s87(Runnable r) {
-        r.run();
-    }
-    static void w_s88(Runnable r) {
-        r.run();
-    }
-    static void w_s89(Runnable r) {
-        r.run();
-    }
-    static final Map<String, java.util.function.Consumer<Runnable>> PROBE = new java.util.HashMap<>();
-    static {
-        PROBE.put("fact action bar", Bench::w_fact_action_bar);
-        PROBE.put("fact chat", Bench::w_fact_chat);
-        PROBE.put("fact chat, busy", Bench::w_fact_chat_busy);
-        PROBE.put("fact connection", Bench::w_fact_connection);
-        PROBE.put("fact entities", Bench::w_fact_entities);
-        PROBE.put("fact location", Bench::w_fact_location);
-        PROBE.put("fact menu closed", Bench::w_fact_menu_closed);
-        PROBE.put("fact menu contents", Bench::w_fact_menu_contents);
-        PROBE.put("fact menu opened", Bench::w_fact_menu_opened);
-        PROBE.put("fact scoreboard", Bench::w_fact_scoreboard);
-        PROBE.put("fact tab list", Bench::w_fact_tab_list);
-        PROBE.put("frame after tick", Bench::w_frame_after_tick);
-        PROBE.put("slots after tick", Bench::w_slots_after_tick);
-        PROBE.put("slots unchanged", Bench::w_slots_unchanged);
-        PROBE.put("tick", Bench::w_tick);
-        PROBE.put("tooltip", Bench::w_tooltip);
-    }
-    static void w_fact_action_bar(Runnable r) {
-        r.run();
-    }
-    static void w_fact_chat(Runnable r) {
-        r.run();
-    }
-    static void w_fact_chat_busy(Runnable r) {
-        r.run();
-    }
-    static void w_fact_connection(Runnable r) {
-        r.run();
-    }
-    static void w_fact_entities(Runnable r) {
-        r.run();
-    }
-    static void w_fact_location(Runnable r) {
-        r.run();
-    }
-    static void w_fact_menu_closed(Runnable r) {
-        r.run();
-    }
-    static void w_fact_menu_contents(Runnable r) {
-        r.run();
-    }
-    static void w_fact_menu_opened(Runnable r) {
-        r.run();
-    }
-    static void w_fact_scoreboard(Runnable r) {
-        r.run();
-    }
-    static void w_fact_tab_list(Runnable r) {
-        r.run();
-    }
-    static void w_frame_after_tick(Runnable r) {
-        r.run();
-    }
-    static void w_slots_after_tick(Runnable r) {
-        r.run();
-    }
-    static void w_slots_unchanged(Runnable r) {
-        r.run();
-    }
-    static void w_tick(Runnable r) {
-        r.run();
-    }
-    static void w_tooltip(Runnable r) {
-        r.run();
-    }
-
     private static ReplayHarness harness(Path folder, int run) {
         long[] millis = {START};
         return ReplayHarness.withServices(folder.resolve("run-" + run),
@@ -474,29 +128,11 @@ public final class Bench {
     }
 
     private static void run(List<Recording> recordings, Path folder) {
-        if (System.getProperty("scenes") != null) {
-            for (int i = 0; i < 4; i++) {
-                if (i == 1) {
-                    startJfr();
-                }
-                long[] millis = {START};
-                ReplayHarness game = ReplayHarness.withServices(folder.resolve("scene-" + i),
-                        () -> Instant.ofEpochMilli(millis[0]), f -> true, modules().toArray(ModuleDescriptor[]::new));
-                Map<String, Cost> table = new TreeMap<>();
-                Scenes.play(game, millis, new Counter(), table);
-                if (i == 3) {
-                    table.forEach((name, cost) -> System.out.printf(Locale.ROOT, "%-28s %8d %10.2f %10.0f %10d  %s%n", name,
-                            cost.count, cost.nanos / 1e3 / cost.count, cost.worst / 1e3, cost.bytes / cost.count, cost.p()));
-                }
-            }
-            return;
-        }
         Map<String, Cost> costs = new TreeMap<>();
         Counter painter = new Counter();
         for (int i = 0; i < WARMUP + MEASURED; i++) {
             if (i == WARMUP) {
                 costs.clear();
-                startJfr();
             }
             ReplayHarness harness = harness(folder, i + 1);
             for (Recording recording : recordings) {
@@ -506,11 +142,6 @@ public final class Bench {
             if (!harness.errors().isEmpty()) {
                 System.out.println("ERRORS " + harness.errors().size() + ": " + harness.errors().getFirst());
             }
-        }
-        if (System.getProperty("jfr") != null) {
-            costs.forEach((name, cost) -> System.out.printf(Locale.ROOT, "%-18s %8d %10.2f %10.0f %10d  %s%n", name,
-                    cost.count / MEASURED, cost.nanos / 1e3 / cost.count, cost.worst / 1e3, cost.bytes / cost.count, cost.p()));
-            return;
         }
         Shares shares = shares(recordings, folder.resolve("metered"), 0);
         shares.print();
@@ -776,45 +407,19 @@ public final class Bench {
         }
         long bytes = THREAD.getCurrentThreadAllocatedBytes();
         long start = System.nanoTime();
-        probe(name).accept(work);
+        work.run();
         long nanos = System.nanoTime() - start;
         cost.bytes += THREAD.getCurrentThreadAllocatedBytes() - bytes;
         cost.nanos += nanos;
         cost.worst = Math.max(cost.worst, nanos);
         cost.count++;
-        if (cost.n < cost.all.length) cost.all[cost.n++] = nanos;
     }
 
     static final class Cost {
-        final long[] all = new long[1 << 17];
-        int n;
-        String p() {
-            long[] c = java.util.Arrays.copyOf(all, n);
-            java.util.Arrays.sort(c);
-            StringBuilder o = new StringBuilder();
-            for (double q : new double[] {.5, .9, .95, .98, .99, .999}) o.append(String.format(Locale.ROOT, " %.1f", c[(int) (q * (n - 1))] / 1e3));
-            return o.toString();
-        }
-
         private long count;
         private long nanos;
         private long worst;
         private long bytes;
-    }
-
-    private static void startJfr() {
-                if (System.getProperty("jfr") != null) {
-                    try {
-                        jdk.jfr.Recording rec = new jdk.jfr.Recording();
-                        rec.enable("jdk.ObjectAllocationSample").with("throttle", "100000/s").withStackTrace();
-                        rec.enable("jdk.CPUTimeSample").with("throttle", "500us").withStackTrace();
-                        rec.setDumpOnExit(true);
-                        rec.setDestination(Path.of(System.getProperty("jfr")));
-                        rec.start();
-                    } catch (Exception e) {
-                        throw new RuntimeException(e);
-                    }
-                }
     }
 
     static Painter nothing() {

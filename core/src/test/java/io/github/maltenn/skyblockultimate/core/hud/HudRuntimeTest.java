@@ -874,4 +874,22 @@ class HudRuntimeTest {
         assertEquals(4, hud.drawnRects().get(other).y());
         assertTrue(hud.drawnRects().get(Id.of("test.turn")).y() > 4);
     }
+
+    /** A card that is off is not built until the held layer asks, and its warning decides which entry counts. */
+    @Test
+    void aCardThatIsOffAndWarnsDoesNotFlashUpWithTheHeldLayer() {
+        hud = withClock(new io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock());
+        Id id = Id.of("test.warns");
+        List<Boolean> seen = new ArrayList<>();
+        hud.add(HudWidget.builder(id.value()).content(v -> io.github.maltenn.skyblockultimate.api.ui.Ui.row(
+                "Level", "1", io.github.maltenn.skyblockultimate.api.ui.Tone.WARNING)).build(), seen::add);
+        WidgetLayout entry = hud.defaultLayout(id);
+        layout.put(null, id, entry.withHidden(true));
+        layout.put(HeldLayer.GLOBAL, id, entry);
+        frame(null);
+        hud.setHeld(true, false);
+        frame(null);
+        frame(null);
+        assertEquals(List.of(), seen);
+    }
 }
