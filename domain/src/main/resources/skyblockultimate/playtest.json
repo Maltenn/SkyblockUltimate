@@ -48,7 +48,10 @@
           "enable": [
             "world.shiny_pigs"
           ],
-          "optional": true
+          "optional": true,
+          "features": [
+            "event-shiny-pig"
+          ]
         },
         {
           "id": "city_project",
@@ -289,8 +292,13 @@
             "Only the chosen pitch goes quiet",
             "Our alerts still work, the list survives the warp"
           ],
-          "enable": ["everyday.mute_sounds"],
-          "optional": true
+          "enable": [
+            "everyday.mute_sounds"
+          ],
+          "optional": true,
+          "features": [
+            "qol-sound-list"
+          ]
         },
         {
           "id": "quiet_areas",
@@ -307,8 +315,13 @@
             "The first tree warning stays, repeats are gone",
             "Shards and visitor counts still go up"
           ],
-          "enable": ["everyday.chat_filter"],
-          "optional": true
+          "enable": [
+            "everyday.chat_filter"
+          ],
+          "optional": true,
+          "features": [
+            "chat-filter-more"
+          ]
         },
         {
           "id": "bits_gain",
@@ -1232,7 +1245,7 @@
             "Levels waiting match your Taming XP"
           ],
           "features": [
-            "price-george"
+            "price-taming-cap"
           ],
           "enable": [
             "items.george"
@@ -1440,7 +1453,9 @@
             "The list holds only what you can craft"
           ],
           "features": [
-            "item-supercraft"
+            "item-sack-key",
+            "item-supercraft-loss",
+            "item-craftable-now"
           ],
           "enable": [
             "items.sack_key",
@@ -1636,7 +1651,8 @@
             "Hidden names each feature; that kind shows again"
           ],
           "features": [
-            "chat-rules"
+            "chat-word-alerts",
+            "chat-hidden-lines"
           ],
           "enable": [
             "everyday.chat_words"
@@ -1717,7 +1733,10 @@
             "Party, friend and guild names fit the command"
           ],
           "features": [
-            "hud-party"
+            "hud-party-commands",
+            "hud-party-invite",
+            "hud-command-social",
+            "hud-command-retry"
           ],
           "enable": [
             "everyday.party_commands",
@@ -1870,7 +1889,7 @@
             "No name through a wall"
           ],
           "features": [
-            "nav-area"
+            "nav-area-signs"
           ],
           "enable": [
             "world.areas"
@@ -2160,7 +2179,7 @@
             "Note the line in chat word for word"
           ],
           "features": [
-            "qol-minion"
+            "qol-minion-hopper"
           ],
           "enable": [
             "items.minion_helper"
@@ -2186,7 +2205,7 @@
             "The other labels are back after the warp"
           ],
           "features": [
-            "qol-minion-storage"
+            "qol-minion-labels"
           ],
           "enable": [
             "items.minion_storage"
@@ -2509,7 +2528,11 @@
             "items.pet_item_fit",
             "items.exp_share"
           ],
-          "optional": true
+          "optional": true,
+          "features": [
+            "item-kat-upgrade",
+            "item-pet-item-fit"
+          ]
         },
         {
           "id": "fann",
@@ -3512,7 +3535,7 @@
           ],
           "optional": true,
           "features": [
-            "qol-animations"
+            "qol-held-still"
           ],
           "enable": [
             "performance.held_still"
@@ -4740,8 +4763,13 @@
             "The trophy fish counts once at its fillet value",
             "Fish that go into sacks count once"
           ],
-          "features": ["fish-profit"],
-          "enable": ["fishing.tracker"]
+          "features": [
+            "fish-profit-coverage",
+            "fish-net-profit"
+          ],
+          "enable": [
+            "fishing.tracker"
+          ]
         },
         {
           "id": "ready",
@@ -4783,7 +4811,8 @@
             "Treasure Hook: no trophies, once"
           ],
           "features": [
-            "fish-ready-check"
+            "fish-gear-blockers",
+            "fish-speed-cap"
           ],
           "enable": [
             "fishing.ready_check"
@@ -4995,8 +5024,8 @@
             "The name follows your catch, never theirs"
           ],
           "features": [
-            "fish-highlight",
-            "fish-catches"
+            "fish-quiet-common",
+            "fish-catch-name"
           ],
           "enable": [
             "fishing.quiet_common",
@@ -6595,7 +6624,7 @@
             "No outline with other items in hand"
           ],
           "features": [
-            "hunt-shards"
+            "hunt-catch-ready"
           ],
           "enable": [
             "combat.catch_ready"
@@ -6617,7 +6646,8 @@
             "No name in the inventory picture or with F1"
           ],
           "features": [
-            "qol-fire"
+            "qol-entity-fire",
+            "qol-own-name"
           ],
           "enable": [
             "performance.entity_fire",
@@ -7504,7 +7534,7 @@
             "A grown mutation loses its green mark"
           ],
           "features": [
-            "farm-greenhouse"
+            "farm-greenhouse-layout"
           ],
           "enable": [
             "garden.greenhouse_layout"
@@ -9491,8 +9521,15 @@
             "Players nearby leaves you out",
             "The party line goes out once, on your press"
           ],
-          "features": ["kuudra-supplies"],
-          "enable": ["combat.kuudra_supplies", "combat.kuudra_mana", "everyday.share"]
+          "features": [
+            "kuudra-supply-times",
+            "kuudra-mana"
+          ],
+          "enable": [
+            "combat.kuudra_supplies",
+            "combat.kuudra_mana",
+            "everyday.share"
+          ]
         },
         {
           "id": "boss_rewards",
@@ -9509,8 +9546,12 @@
             "The claimed reward loses its mark",
             "No mark is left after the last claim"
           ],
-          "features": [],
-          "enable": ["combat.boss_rewards"]
+          "features": [
+            "kuudra-boss-rewards"
+          ],
+          "enable": [
+            "combat.boss_rewards"
+          ]
         },
         {
           "id": "kuudra_fresh",
@@ -10575,8 +10616,12 @@
             "Note names of sources we did not find",
             "Card does not cover the tooltip"
           ],
-          "features": ["diana-gear"],
-          "enable": ["world.diana_gear"],
+          "features": [
+            "diana-magic-sources"
+          ],
+          "enable": [
+            "world.diana_gear"
+          ],
           "optional": true
         },
         {
@@ -10624,7 +10669,9 @@
             "SBO shows you ready with the SBO line",
             "Count starts again with the next mob"
           ],
-          "features": ["diana-lootshare"],
+          "features": [
+            "diana-party-loot"
+          ],
           "enable": [
             "world.diana_rare",
             "everyday.share"
@@ -10883,8 +10930,12 @@
             "After a new place the number drops, with ~",
             "Hover shows n/15 beside the tooltip"
           ],
-          "features": ["hoppity-eggs"],
-          "enable": ["world.hoppity_eggs"],
+          "features": [
+            "hoppity-warp-count"
+          ],
+          "enable": [
+            "world.hoppity_eggs"
+          ],
           "optional": true
         },
         {
@@ -10963,7 +11014,7 @@
             "Note the NEW RABBIT and BARN FULL lines word for word"
           ],
           "features": [
-            "hoppity-factory"
+            "hoppity-barn"
           ],
           "enable": [
             "items.chocolate_factory"
@@ -11028,7 +11079,10 @@
             "The payout grew by what the line said",
             "No cookie, big purse: one line, none with a Piggy Bank"
           ],
-          "features": [],
+          "features": [
+            "hud-bank-interest",
+            "hud-death-coins"
+          ],
           "enable": [
             "everyday.bank"
           ],

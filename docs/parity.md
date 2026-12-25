@@ -460,6 +460,9 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | chat-arachne | Quiet Arachne chatter outside her Sanctuary | SH | missing | low | S | done | #1201. Merged in PR #1205 (2026-12-23). 1/4 to 3/4 Calling and final blow lines need a recording. |
 | chat-radio | Filter Blazetekk radio strength, loss and interference lines | SO | missing | med | S | done | #1202. Merged in PR #1205 (2026-12-23).  |
 | chat-viewstash | Complete the stash type when typing /viewstash | SH/SB | done | low | S | done | PR #1230 (#1226), in the command autocomplete. Live check: Hypixel accepts both words, menu title `View Stash`. |
+| chat-filter-more | More chat filter kinds, by area | SH | missing | med | M | done | #1395, `everyday.chat_filter`. |
+| chat-word-alerts | Colour and sound for words in chat | SS | missing | med | M | done | #1393, `everyday.chat_words`, off by default, `/sbu words`. |
+| chat-hidden-lines | List of hidden chat lines with Show again | SH | missing | low | S | done | #1393, `/sbu chat hidden`. |
 
 ### Items & inventory
 
@@ -530,6 +533,11 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-brewing-labels | Brewing Stand input, progress and output labels | SH | missing | low | S | done | #1204. Merged in PR #1205 (2026-12-23). Progress slot text UNVERIFIED, needs recording. |
 | item-stranded-npcs | Mark NPCs you can still place on a Stranded island | SH | done | low | S | done | PR #1214 (#1212), `items.island_npcs`. SkyHanni has patterns but no example strings: needs a recording of the menu on a Stranded profile. |
 | item-coop-collections | Former co-op members left out of the collection tooltip | SH | missing | low | M | blocked | Waits for a recording. From docs/research/parity-gaps.md, added 2026-12-23 04:55 to keep the queue full. Needs a recording. |
+| item-sack-key | One key to sack and fetch what you point at | SH/SO | missing | med | S | done | #1406, `items.sack_key`. |
+| item-supercraft-loss | Warns before Supercraft loses coins | SO | missing | med | S | done | #1406, `items.supercraft_loss`. Needs a recording: the Supercraft lore. |
+| item-craftable-now | What you can craft right now | SO | missing | med | M | done | #1406, in `items.recipe_book`. |
+| item-kat-upgrade | Kat: cost, time and profit of an upgrade | SH | missing | med | M | done | #1415, `items.kat_upgrade`. Needs a recording: her menus and call. |
+| item-pet-item-fit | Pet items that do nothing for this pet | own | missing | med | S | done | #1415, `items.pet_item_fit`. |
 
 ### Prices & bazaar/AH
 
@@ -569,6 +577,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | bz-flip | Bazaar flipping invested coins and profit | SS | missing | med | M | done | PR #775 (2026-12-21), #767, `items.bazaar_flip`. Needs recording: tax semantics of claim and Sold lines. Behind Skysoft on cost carried through crafting. Promoted 2026-12-21 15:45 to keep 10 queued (no input handling, no UI styling); brief written 2026-12-21 16:10. Session and total, built on bz-order-history, tax included. |
 | bz-graph | Bazaar price history and order depth charts | SS | missing | med | M | done | #861, done: PR #869 (manager run 2026-12-22 00:02, batch 2); needs a live recording |
 | price-coral-fish | Missing fish in the Coral collection by lowest price | SH | done | low | M | done | PR #1230 (#1225), `items.coral_fish`. Needs a recording of Coral's menu. |
+| price-taming-cap | Cheapest pets for the Taming cap | SH | missing | med | M | done | #1408, in `items.george`. Needs a recording: George's pet list. |
 
 ### Slayers
 
@@ -687,7 +696,21 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | fish-frog-lotus | Lotus value of trophy frogs | SH | missing | low | S | done | #1387. |
 | fish-spawn-immunity | Fresh boss still immune | Feesh | missing | low | S | done | #1387. Needs a recording: the five seconds. |
 | fish-hide-near-bobber | Hide players at your bobber | SH | missing | med | S | done | #1387, off by default. |
+| fish-quiet-common | See-through common sea creatures | SH | missing | med | M | done | #1388, `fishing.quiet_common`, off by default. |
+| fish-catch-name | Name and value over a caught item | SH | missing | low | S | done | #1388, `fishing.catch_name`, off by default. |
+| fish-gear-blockers | Gear that blocks trophy fish | Feesh | missing | med | S | done | #1418, in `fishing.ready_check`. |
+| fish-speed-cap | Fishing Speed over the island's cap | own | missing | med | S | done | #1418, in `fishing.ready_check`. No other mod says this. |
+| fish-profit-coverage | Nearly all fishing loot in the profit | Feesh/SH | missing | high | L | done | #1386, `fishing.tracker`. Needs a recording: compactor and stash lines. |
+| fish-net-profit | Bait and other costs taken off | Feesh | missing | high | M | done | #1386. |
 | hud-in-water | Show Stranded players whether they stand in water | SH | missing | low | S | done | PR #1233 (#1229), merged 2026-12-23. `everyday.in_water` (card hidden by default) and the value `player.in_water`. Needs a live check on a Stranded profile. |
+| hud-party-commands | Party short commands | SH/SB | missing | med | S | done | #1394, `everyday.party_commands`. Needs a recording: whether Hypixel owns a short name. |
+| hud-party-invite | Party invite card and accept key | SH | missing | med | S | done | #1394, `everyday.party_invite`. Needs a recording: the invite lines. |
+| hud-command-social | Tab completion with party, guild and friends | SH | missing | med | M | done | #1394. Needs a recording: `/f list` and `/g list`. |
+| hud-command-retry | Send again after a command came too early | SH | missing | low | S | done | #1394, `everyday.command_retry`. |
+| hud-drop-outcome | Doubled and deleted drops | Feesh | missing | med | M | done | #1389, in Rare drops and the collection log. Needs a recording: the helmet's lines. |
+| hud-drop-dye | Dyes: own, party and lootshared | Feesh | missing | low | S | done | #1389. |
+| hud-bank-interest | Bank interest: when, how much, worth a deposit | own | missing | med | M | done | #1409, `everyday.bank`. Needs a recording: a payout after a reminder. |
+| hud-death-coins | Coins a death would cost | own | missing | med | S | done | #1409, `everyday.bank`. |
 
 ### Mining
 
@@ -783,6 +806,8 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | forage-tree-gifts | Tree Gift share and loot | SH/SS | done | high | M | done | PR #1150, #1147. `foraging.tree_gifts`. The chat fold can now carry hovers and up to 24 lines. Helix text UNVERIFIED. Live check pending. |
 | forage-frog-mask | Frog Mask region of the day, one line in the wrong part of the Park | SH | done | med | S | done | PR #1169, #1154. `foraging.frog_mask`. Three of the five region names are assumed. Live check pending. |
 | hunt-local-species | Mark Shellwise, Coralot and Blue Jays | SB | done | med | M | done | PR #1185, #1173. In `foraging.critters`; also Hideonsun in orange and brown. Adds `Mobs.hasRider` and parrot colours. Lookalikes in those areas UNVERIFIED. Live check pending. |
+| hunt-catch-ready | Low enough to catch | SO | missing | med | S | done | #1401, `combat.catch_ready`. Needs a recording: rounded health tags. |
+| hunt-safari-biome | Safari biome from the game itself | SB | missing | med | S | done | #1400, `foraging.safari`. Needs a recording: the biome ids. |
 
 ### Garden & farming
 
@@ -851,6 +876,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | farm-season-perk | Atmospheric Filter season perk | SH | missing | low | S | done | #1390, `garden.season_perk`. |
 | farm-sowdust-rate | Sowdust per hour and goal | SH | missing | low | S | done | #1390, `garden.sowdust`. |
 | farm-visitor-charmed | Charmed visitors and queue size | SH | missing | low | S | done | #1390. |
+| farm-greenhouse-layout | Greenhouse layouts: paste, compare, save | SB/SO | missing | med | L | done | #1392, `garden.greenhouse_layout`. Needs a recording: stand positions of large crops. |
 
 ### Dungeons
 
@@ -961,6 +987,9 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | kuudra-alignment | Cells Alignment time per party member | CW | missing | med | S | done | #726, merged in PR #733 (2026-12-21 13:58); needs recording. #726. Started 2026-12-21 13:03. Promoted 2026-12-18 02:04 to keep 10 queued. Remaining Gyrokinetic alignment for you and each player who aligned you, from chat. Brief ready (G:\sbu-manager\briefs\kuudra-alignment.md); same module as combat-area-effects, one at a time. |
 | crimson-sky | Darker Crimson Isle sky with Night Vision | SO | done | low | S | done | PR #1039 (#1037, in `performance.sky`). |
 | kuudra-salvage | Sell or salvage Kuudra gear | Odin | done | high | M | done | PR #1150, #1141. In `combat.kuudra_profit`. Adds `ItemUpgrades.salvages`. Armor amounts UNVERIFIED (Odin). Live check pending. |
+| kuudra-mana | Share the mana you spent | Odin | missing | low | S | done | #1413, `combat.kuudra_mana`, sent only on the Share key. |
+| kuudra-supply-times | Supply times per player | Odin | missing | med | S | done | #1413, in the supplies card. Needs a recording: a full run. |
+| kuudra-boss-rewards | Boss Collection rewards to claim | SH | missing | low | S | done | #1413, `combat.boss_rewards`. |
 | crimson-magma-phase | Magma Boss stage, damage soaked and reforming | SH | done | med | M | done | PR #1185, #1172. `combat.magma_boss`; the "is back" line is off by default. Phase order UNVERIFIED. Live check pending. |
 | combat-brood-tags | Hide Brood name tags, keep Arachne and Keepers | SH | missing | low | S | done | #1190. Merged in PR #1205 (2026-12-23). Live check pending. |
 | combat-quiet | Gummy Polar Bear reminder, quieter Endermen, party outlines | SH/SB | done | med | M | done | PR #1169, #1162. In `combat.slayer_wrong`, `combat.enderman_sounds` (off), party outlines in `combat.player_tags` (off). Live check pending. |
@@ -1041,10 +1070,13 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | event-raffle | Raffle task and unclaimed reward highlights | SB | missing | med | M | done | #871, PR #876 (2026-12-22 01:02 run): `everyday.raffle`, unfinished tasks and unrevealed prizes, count panel, patterns registered live; needs a recording (menu titles, lore, refresh). |
 | event-anniversary | Anniversary tasks and cake tracking | SH | missing | med | M | done | PR #884 (issue #878), merged 2026-12-22: `everyday.cakes` (cake years owned and missing, Cake Bag and AH panels, Baker reminder). Needs recording (Baker, auction wording). |
 | event-gifts | Gift profit and unique gifting opportunities | SH | missing | med | M | done | #812, PR #822 (merged 2026-12-21: gate 6,503 tests and CI green). #812, started 2026-12-21 19:18; brief G:\sbu-manager\briefs\event-gifts.md (`everyday.gifts`, no api or platform change; only SkyHanni reads gift text). Promoted 2026-12-21 19:05. Track gifts exchanged, rewards and net value. |
-| event-lobby | Seasonal lobby collectible waypoints | SH | missing | low | M | todo | Low value, so not queued (manager.md step 4). Marc allowed licensed data with credit on 2026-12-24; read G:\sbu-manager\briefs\open-data.md first. SkyHanni-REPO `EventWaypoints` (MIT); check which year it is for, silent out of season. Last of this group. Brief to write. |
+| event-lobby | Seasonal lobby collectible waypoints | SH | missing | low | M | done | #1371, `world.lobby_hunt`, starts at the first click on a present. Needs a recording: the found line. |
 | hoppity-call | Hoppity call window, Rabbit the Fish in a meal egg | SH | done | med | S | done | PR #1169, #1152. `world.hoppity_call`, `world.hoppity_fish`. Adds `MenuChanged.reset`. Record in Spring. Live check pending. |
 | hoppity-extras | Quieter egg jingle, missing Mythic Rabbit, stray wait timer | SH | done | med | M | done | PR #1185, #1175. In `world.hoppity_eggs` (jingle, Mythic Rabbit line off) and `items.hoppity_rabbits` (stray wait). Live check pending. |
 | hoppity-egglocator | Egg spot from the Egglocator's trail | SH | missing | med | M | done | #1397, `world.hoppity_eggs.locator`. Needs a Spring recording of a trail. |
+| hoppity-requirements | Missing rabbits per island | SH | missing | med | M | done | #1380, `everyday.hoppity_collection.island_panel`. Needs a recording: a missing rabbit's page. |
+| hoppity-barn | Rabbit Barn space during the Hunt | SH | missing | low | S | done | #1408, in `items.chocolate_factory`. |
+| hoppity-warp-count | Eggs left per island on Fast Travel | SH | missing | med | S | done | #1379, `world.hoppity_eggs.warp_count`. |
 | qol-small-reminders | Piggy Bank repair, the last opened minion marked | SH/SO | done | med | M | done | PR #1185, #1177. `items.piggy_bank`; opened minions in `items.minion_helper`, off by default. Live check pending. |
 | qol-fruit-bowl | Fruit Bowl names still missing and duplicates | SH | missing | low | M | done | #1203. Merged in PR #1205 (2026-12-23). Live check pending. |
 | qol-drop-outline | Outline dropped items by rarity | SH | done | med | M | done | PR #1185, #1176. `performance.drop_outline`, off by default; adds api `DropOutlines`. Shader look unchecked. Live check pending. |
@@ -1058,6 +1090,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | event-jyrre-timer | Refined Jyrre timer | SH | missing | low | S | done | #1378, in Active effects. Needs a recording: the chat line. |
 | event-minister-calendar | Minister in the calendar | SH | missing | low | S | done | #1378, `everyday.mayor.calendar`. |
 | event-zoo-pet | Next Traveling Zoo pet and its price | SH | missing | med | S | done | #1378, `everyday.event_timers.zoo_pet`. |
+| event-shiny-pig | Shiny Pigs in the Year of the Pig | SH | missing | med | M | done | #1380, `world.shiny_pigs`. Needs a recording: next one 2027-01-20. |
 
 ### Waypoints & navigation
 
@@ -1094,6 +1127,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | nav-etherwarp | Etherwarp landing preview | Odin | done | high | M | done | PR #1144, #489. `combat.etherwarp`: landing block, failure reason, mana. Adds the experimental `VisibleBlocks.etherwarp`. Live check pending. |
 | nav-route-tools | Route optimiser and structure-check route | CW | done | low | M | done | PR #1109 (#1094). `/sbu route optimize` and `structure`; adds `Waypoints.append`. |
 | nav-line | Guide line to typed coordinates | CW | missing | med | S | done | PR #818 (merged 2026-12-21). In batch PR #818 (local gate 6,356 tests and game test 616 checks green; merge on green CI); game test passed in the first gate. #800: built, committed on codex/nav-line; held for the client game test (another worker's game test held the window 2026-12-21 18:50). #800, started 2026-12-21 18:36. Brief ready 2026-12-21 (G:\sbu-manager\briefs\nav-line.md): `world.guide_line`, `/sbu line`; adds a command in platform, so it needs the client game test. SkyHanni's /shnavigate path-finds and stays ahead there. Promoted 2026-12-21 14:00 to keep 10 queued (small, no UI styling); Command draws a line to x [y] z; clears on arrival. |
+| nav-area-signs | Names of neighbouring areas at the border | SH | missing | low | S | done | #1398, `world.areas`. |
 
 ### Misc QoL
 
@@ -1153,6 +1187,13 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | qol-griefers | Shared griefer list check per lobby | CW | missing | low | M | skip | Tracks named players from a third-party list (harassment risk). |
 | qol-auto-sprint | Auto Sprint | Odin/SS | missing | low | S | skip | Named as disallowed on Hypixel's Allowed Modifications page. |
 | qol-menu-keys | Keys that click wardrobe, pet, loadout or leap slots | Odin/SS | missing | low | S | skip | Automatic menu interaction (Hypixel 2021 QoL post); item-loadouts shows the info instead. |
+| qol-minion-labels | Labels above your minions | SH | missing | med | M | done | #1398, `items.minion_storage`. |
+| qol-entity-fire | No fire on mobs | SO | missing | low | S | done | #1401, `performance.entity_fire`, off by default. |
+| qol-own-name | Your own name tag in third person | SO | missing | low | S | done | #1401, `performance.own_name`, off by default. |
+| qol-held-still | Held item stays still when only its counters change | SB | missing | med | S | done | #1402, `performance.held_still`. |
+| qol-frost | Less frost at the screen edge | SB | missing | low | S | done | #1400, `performance.frost`, off by default. |
+| qol-minion-hopper | Minion hopper coins and income | SH | missing | med | M | done | #1408, in `items.minion_helper`. Needs a recording: Held Coins. |
+| qol-sound-list | Your own list of sounds to mute | SH/SS | missing | med | M | done | #1395, `everyday.mute_sounds`, `/sbu mute`. |
 
 ### Performance
 
@@ -1171,6 +1212,8 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | perf-dungeon | Suppress excess post-boss dungeon effects | SH | partial | med | M | done | #889, PR #897 (manager run 2026-12-22 03:02) as an extension of `dungeons.cleanup`: the clean end starts at each floor's boss death line (M7 protected), lightning, sky flashes and nine effect sounds suppressed, optional damage splashes; `dungeons.boss_defeated` trigger; live check pending (F4/M4 and M7 death lines) |
 | perf-chunks | Keep ground in view after the server unloads it | SBO | missing | med | L | done | `performance.far_terrain` (#1278, asked by Marc 2026-12-24, reverses the drop of 2026-12-23): drawn only, per island, beside Sodium and Iris, steps aside for Bobby. docs/performance.md. |
 | diana-bobby | Test: Diana guesses with Bobby installed | SBO | missing | med | S | done | Tested with Bobby 5.2.18 (#1278): its old chunks counted as loaded and could rule out a right guess. Fixed: features ask `RealChunks`. |
+| diana-party-loot | Loot share for the whole party | SBO | missing | med | M | done | #1379, in `world.diana_rare`, sent only on the Share key. |
+| diana-magic-sources | Magic Find that is not gear | SBO | missing | med | M | done | #1379, in `world.diana_gear`. |
 | perf-shaders | Explicit Iris shader compatibility | SB | missing | med | S/M | done | #1272, PR #1273. Tested with Sodium 0.9.4, Iris 1.12.4 and Complementary Reimagined r5.9: Smart skip leaves shadows alone; marks through walls were hidden with a pack (fixed), slot lock key K switched the shaders (now H). Other packs and Iris 1.12.5 not tested (docs/performance.md, Shader packs). |
 | perf-world-clutter | Hide falling blocks, lightning, sky flash and XP orbs | Odin/SO | missing | med | S | done | PR #744 (issue #741), merged 2026-12-21: `performance.clutter`, adds the experimental `RenderLimits.Clutter`; the sky flash mixin is compiled but not yet applied in a running game. Needs recording. #741, worker started 2026-12-21 14:18 (brief G:\sbu-manager\briefs\perf-world-clutter.md): `performance.clutter` through a new `RenderLimits.Clutter`, one optional mixin for the sky flash. Promoted 2026-12-21 14:06 to keep 10 queued (small, follows perf-dead in features/performance, so after it lands); brief still to write. Separate toggles; complements perf-particles and perf-dead. |
 | perf-sludge | Hide mass Sludges in the Crystal Hollows | CW | done | low | S | done | PR #1008 (#1004). `performance.sludge`, off by default. Name tag and crowd size need a recording; FPS not measured. |
