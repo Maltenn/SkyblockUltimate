@@ -11209,7 +11209,7 @@
             "The stone's rate leaves out its fish or clay and 2M coins"
           ],
           "features": [
-            "price-npc-shops"
+            "price-fishy-treats"
           ],
           "enable": [
             "items.npc_shop"
@@ -11233,7 +11233,7 @@
             "Too much cake today: that player loses the mark"
           ],
           "features": [
-            "event-raffle"
+            "event-century-party"
           ],
           "enable": [
             "everyday.century_guests"

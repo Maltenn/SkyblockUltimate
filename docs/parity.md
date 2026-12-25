@@ -578,6 +578,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | bz-graph | Bazaar price history and order depth charts | SS | missing | med | M | done | #861, done: PR #869 (manager run 2026-12-22 00:02, batch 2); needs a live recording |
 | price-coral-fish | Missing fish in the Coral collection by lowest price | SH | done | low | M | done | PR #1230 (#1225), `items.coral_fish`. Needs a recording of Coral's menu. |
 | price-taming-cap | Cheapest pets for the Taming cap | SH | missing | med | M | done | #1408, in `items.george`. Needs a recording: George's pet list. |
+| price-fishy-treats | What Fishy Treats are worth at Lukas | SH | missing | med | S | done | #1405, `items.npc_shop`. Needs a recording: his lore. |
 
 ### Slayers
 
@@ -1091,6 +1092,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | event-minister-calendar | Minister in the calendar | SH | missing | low | S | done | #1378, `everyday.mayor.calendar`. |
 | event-zoo-pet | Next Traveling Zoo pet and its price | SH | missing | med | S | done | #1378, `everyday.event_timers.zoo_pet`. |
 | event-shiny-pig | Shiny Pigs in the Year of the Pig | SH | missing | med | M | done | #1380, `world.shiny_pigs`. Needs a recording: next one 2027-01-20. |
+| event-century-party | Century Party: missing guests and teams | SH | missing | low | M | done | #1405, `everyday.century_guests`. Needs a recording: the party may not return before June. |
 
 ### Waypoints & navigation
 
