@@ -76,7 +76,7 @@ public final class CoinTracker implements Feature {
                 return;
             }
             if (bank.purse(e.difference(), clock.millis())) return;
-            tracker.add(NET, e.difference());
+            tracker.count(NET, e.difference());
             publish.run();
         });
         context.own(context.service(ChatPatterns.class).on(context.featureId(), BankPatterns.MOVED, match -> {
@@ -85,7 +85,7 @@ public final class CoinTracker implements Feature {
             if (coins <= 0) return;
             boolean out = match.group("way").toLowerCase(Locale.ROOT).startsWith("withdr");
             bank.moved(out ? coins : -coins, BankPatterns.slack(shown), clock.millis()).ifPresent(counted -> {
-                tracker.add(NET, -counted);
+                tracker.count(NET, -counted);
                 publish.run();
             });
         }));

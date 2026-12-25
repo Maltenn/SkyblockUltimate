@@ -31,7 +31,7 @@ Also removed: a trigger in the docs (`diana.lootshare_everyone`) that no code ha
 ## Open
 
 - **Loot share of the party** (who is safe, a line to tell them): SBO and Skysoft have it. Left to the parity thread, which has it.
-- **Buttons Enigma Soul:** SkyHanni marks the 56 wooden buttons left to press. Left to the team on Rift souls. The places are in
+- **Buttons Enigma Soul** (built since: `world.rift_buttons`)**:** SkyHanni marks the 56 wooden buttons left to press. Left to the team on Rift souls. The places are in
   SkyHanni-REPO `constants/rift/RiftWoodenButtons.json` (MIT).
 - **Hide players around an egg:** SkyHanni makes them see-through. Only worth it if players ask, eggs are rarely crowded.
 - **Rift time on other players' name tags:** the text below a name is not something our name tag api can change.

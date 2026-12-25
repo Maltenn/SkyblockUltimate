@@ -810,14 +810,16 @@
             "Go to the Hub forest or mine",
             "Break blocks for two minutes",
             "Pick up what drops",
-            "Let a sack compact a stack, e.g. 160 into 1 enchanted"
+            "Let a sack compact a stack, e.g. 160 into 1 enchanted",
+            "Type /sbu tracker pause, gather for a while, type it again"
           ],
           "judge": [
             "Skill card: XP gain = action bar",
             "Coin card goes up when you sell",
             "Pickup log lists your drops",
             "Sack message is short and right",
-            "Pickup log: compaction is one line, not -160 and +1"
+            "Pickup log: compaction is one line, not -160 and +1",
+            "Coins and XP stand still while paused, then go on"
           ],
           "features": [
             "hud-coin-rate",
@@ -827,6 +829,7 @@
           ],
           "enable": [
             "everyday.coin_tracker",
+            "everyday.tracker_pause",
             "everyday.skill_tracker",
             "everyday.pickup_log",
             "items.sack_changes"
@@ -2539,14 +2542,17 @@
           "todo": [
             "Try the Experimentation Table with a different pet",
             "Equip Guardian, reopen, then switch back and reopen",
-            "Record table lore after the last experiment"
+            "Record table lore after the last experiment",
+            "Hover something there that costs XP levels"
           ],
           "judge": [
             "Only the other pet gets a quiet hint beside the table",
-            "Item tooltips stay clear. Look for a daily lockout line"
+            "Item tooltips stay clear. Look for a daily lockout line",
+            "Under the level cost: You have, and your own XP level"
           ],
           "enable": [
             "items.guardian_check",
+            "everyday.level_cost",
             "everyday.pet"
           ],
           "optional": true

@@ -176,6 +176,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
@@ -366,6 +367,11 @@ public final class StandardServices {
             @Override
             public Optional<PlayerVitals> vitals() {
                 return available() ? position.vitals() : Optional.empty();
+            }
+
+            @Override
+            public OptionalInt experienceLevel() {
+                return available() ? position.experienceLevel() : OptionalInt.empty();
             }
 
             @Override

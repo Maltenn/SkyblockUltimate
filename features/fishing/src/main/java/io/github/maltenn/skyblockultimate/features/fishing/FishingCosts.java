@@ -133,8 +133,8 @@ final class FishingCosts {
         baitAt = clock.millis();
         refundable = Math.min(MAX_STEP, refundable + count);
         String name = BaitReadings.name(id);
-        tracker.add(BAIT_USED, count);
-        tracker.add("used." + name, count);
+        tracker.count(BAIT_USED, count);
+        tracker.count("used." + name, count);
         spend(id, name, count, BAIT_COST);
     }
 
@@ -145,14 +145,14 @@ final class FishingCosts {
         if (back <= 0) return 0;
         refundable -= back;
         String name = BaitReadings.name(id);
-        tracker.add(BAIT_USED, -back);
-        tracker.add("used." + name, -back);
+        tracker.count(BAIT_USED, -back);
+        tracker.count("used." + name, -back);
         double coins = Math.min(back * price(id), tracker.session("cost." + name));
         if (coins > 0) {
-            tracker.add(BAIT_COST, -coins);
-            tracker.add("cost." + name, -coins);
+            tracker.count(BAIT_COST, -coins);
+            tracker.count("cost." + name, -coins);
         } else if (tracker.session(UNPRICED) >= back) {
-            tracker.add(UNPRICED, -back);
+            tracker.count(UNPRICED, -back);
         }
         return back;
     }
@@ -165,11 +165,11 @@ final class FishingCosts {
     private void spend(String id, String name, long count, String counter) {
         double unit = price(id);
         if (unit <= 0) {
-            tracker.add(UNPRICED, count);
+            tracker.count(UNPRICED, count);
             return;
         }
-        tracker.add(counter, count * unit);
-        tracker.add("cost." + name, count * unit);
+        tracker.count(counter, count * unit);
+        tracker.count("cost." + name, count * unit);
     }
 
     /** What replacing one costs. Where only NPC prices count, what an NPC would have paid for it. */
@@ -198,7 +198,7 @@ final class FishingCosts {
 
     /** Loot counts for the bait in use. */
     void earned(double coins) {
-        if (bait != null && within(baitAt, IN_USE_MS)) tracker.add("earned." + BaitReadings.name(bait), coins);
+        if (bait != null && within(baitAt, IN_USE_MS)) tracker.count("earned." + BaitReadings.name(bait), coins);
     }
 
     /** The bait in use once it has cost more than everything caught with it. */

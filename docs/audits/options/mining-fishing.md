@@ -40,7 +40,7 @@ hotspots, wormholes, totems, barn timer, Pickobulus, drill fuel).
 - Coming mining events of other lobbies (SkyHanni). Needs a server that collects them.
 - Setup view for an ordered route: which blocks stand between two points (SkyHanni).
 - Lava view on islands other than the Crimson Isle and the Crystal Hollows (SkyHanni).
-- A key that pauses all trackers at once (Feesh).
+- ~~A key that pauses all trackers at once (Feesh).~~ Built: `everyday.tracker_pause`.
 
 ## Open: small
 

@@ -281,21 +281,21 @@ public final class SlayerProfit implements Feature {
         kept.ended = values.get(SlayerTracker.BOSS).orElse(kept.ended == null ? "" : kept.ended);
         key = "";
         if (entry != null) {
-            tracker.add("bosses_" + entry.key(), entry.count());
+            tracker.count("bosses_" + entry.key(), entry.count());
             add("profit_fees", entry);
         }
         publish();
     }
 
     private void add(String part, ProfitBook.Entry entry) {
+        if (!tracker.count("profit_events", 1)) return; // paused
         kept.recorded = true;
-        tracker.add("profit_events", 1);
-        tracker.add(part, entry.amount());
-        tracker.add(PROFIT, entry.amount());
-        tracker.add("profit_" + entry.key(), entry.amount());
+        tracker.count(part, entry.amount());
+        tracker.count(PROFIT, entry.amount());
+        tracker.count("profit_" + entry.key(), entry.amount());
         long target = settings.get(GOAL);
         if (target > 0 && tracker.session(PROFIT) >= target && tracker.session("profit_goal") == 0) {
-            tracker.add("profit_goal", 1);
+            tracker.count("profit_goal", 1);
             alerts.title("Slayer goal reached", 3);
             alerts.sound(Alerts.Sound.LEVEL_UP);
             triggers.fire(Id.of("slayer.profit_goal"), Map.of("profit", Math.round(tracker.session(PROFIT))));
@@ -331,10 +331,10 @@ public final class SlayerProfit implements Feature {
 
     private void loot(String part, ProfitBook.Entry entry, String item, boolean priced) {
         if (!priced) {
-            tracker.add("unpriced", 1);
+            tracker.count("unpriced", 1);
         }
         if (SlayerLoot.token(entry.family(), item)) {
-            tracker.add("tokens_" + entry.family(), entry.count());
+            tracker.count("tokens_" + entry.family(), entry.count());
         }
         add(part, entry);
     }

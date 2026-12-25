@@ -37,7 +37,7 @@ Defaults changed: `slayer_best.every_kill` is on. Estimates under a second stay 
 | --- | --- | --- |
 | Hide spawn puffs | SkyHanni | Particle packets carry no owner and a mob's death has no position in our api |
 | Hide fireballs near a Demonlord | SkyHanni | Needs hiding by single entity in the render limits |
-| Warn when no RNG drop is chosen | SkyHanni | No known chat line. The menu tells it only when opened |
+| ~~Warn when no RNG drop is chosen~~ | SkyHanni | Built: "No RNG drop selected", one line after a boss, only once a menu proved it |
 | Block the profile viewer in Kuudra | SkyHanni | Needs a guard on clicking players, a change to the click hook |
 | Diagonal walls in the short teleport preview | Skyblocker | Their rule is a guess that depends on direction. Needs landings from a recording |
 | Warn before Twinclaws by a chosen delay | SkyHanni | We show the countdown. A rule on the value can warn |

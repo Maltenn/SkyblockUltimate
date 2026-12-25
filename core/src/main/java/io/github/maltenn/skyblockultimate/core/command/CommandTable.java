@@ -383,8 +383,9 @@ public final class CommandTable {
             cmd("runs", Group.TRACK, "Your last dungeon runs").also("dungeons", "splits")
                     .needs("dungeons.run_log", SKYBLOCK)
                     .form("", "The last ten").form("<floor>", "One floor, with best and typical time", "f7"),
-            cmd("tracker", Group.TRACK, "Start a tracker's session again").also("trackers", "session")
+            cmd("tracker", Group.TRACK, "Pause your trackers or start one again").also("trackers", "session")
                     .form("", "Show the trackers").form("list", "Show the trackers")
+                    .form("pause", "Stop counting, or go on")
                     .form("reset <tracker>", "Its session back to zero", "reset skills"),
             cmd("diana", Group.TRACK, "Past Diana events").also("mythological", "burrows")
                     .needs("world.diana_history", SKYBLOCK).same(Map.of("share", "copy"))
