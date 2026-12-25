@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform.ui;
 
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StyledText;
 import java.util.BitSet;
 import java.util.HashMap;
 import java.util.Map;
@@ -309,7 +310,7 @@ public final class UiFonts {
         graphics.pose().translate(x, y);
         edge(graphics, 1f / guiScale(), 0xFF, color -> {
             int rgb = color & 0xFFFFFF;
-            FormattedCharSequence dark = io.github.maltenn.skyblockultimate.platform.ui.vanilla.StyledText.each(text,
+            FormattedCharSequence dark = StyledText.each(text,
                     style -> style.withColor(rgb).withoutShadow());
             graphics.text(font, dark, 0, 0, color, false);
         });
