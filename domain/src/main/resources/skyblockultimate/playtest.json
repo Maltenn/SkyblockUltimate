@@ -7019,7 +7019,7 @@
             "Check deliveries (sidebar.mining.gourmand_yours)",
             "Note Don's full line (chat.mining.don_full)",
             "Record any chat line when the Cult meeting starts",
-            "Raffle row = tickets handed in (sidebar.mining.raffle_tickets)"
+            "Raffle row = your tickets (sidebar.mining.raffle_tickets)"
           ],
           "features": [
             "mine-dailies"

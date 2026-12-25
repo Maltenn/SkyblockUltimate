@@ -39,7 +39,7 @@ class CommissionTargetsTest {
     @Test
     void powderIsNoMithrilBlock() {
         var target = CommissionTargets.open(List.of("2x Mithril Powder Collector: 10%")).getFirst();
-        assertEquals("Mithril Powder", target.rule().label());
+        assertEquals("Mithril Powder", target.material());
         assertEquals("", target.area());
     }
 
