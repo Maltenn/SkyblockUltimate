@@ -417,6 +417,16 @@ class NpcShopProfitTest {
     }
 
     @Test
+    void aCountStandsBesideItsOwnCurrency() {
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("Purse: 100"))));
+        assertEquals("Missing 400 coins", icon(exchange("- Economy: 7", "500 Coins", "Economy Safari Ticket x2")));
+        assertEquals("Missing 400 coins, 2 Economy Safari Tickets (have 7)",
+                icon(exchange("- Economy: 7", "500 Coins", "Economy Safari Ticket x9")));
+        assertEquals("You can buy 2 · have 7 Economy Safari Tickets",
+                icon(exchange("- Economy: 7", "50 Coins", "Economy Safari Ticket x2")));
+    }
+
+    @Test
     void otherCurrenciesThatAreNoItems() {
         var shop = menu(Menu.UNKNOWN, "Anita", trade("CANDY_RING", "Ring", "Gold medal x2"));
         assertTrue(lines(shop.items().getFirst(), false).stream().noneMatch(line -> line.contains("have")));

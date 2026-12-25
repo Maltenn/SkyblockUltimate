@@ -33,7 +33,8 @@ final class NpcShopPatterns {
 
     /**
      * What a shop's own icons say you hold of a currency that is no item. Source: SkyHanni CurrencyApi.kt
-     * (medal.amount, pelts, tokens, kernels, safariticket.item); OBSERVED. The medals also stand in our live recording.
+     * (medal.amount, pelts, tokens, kernels, safariticket.item); OBSERVED. "GOLD medals: 4" also stands
+     * in the lore of "Claim your rewards!" in our live recording of 2026-12-14 (menu Jacob's Farming Contests).
      */
     static final TextPattern BALANCE = TextPattern.of("menu.npc_trade.balance",
             "(?<what>(?:Basic|Economy|Premium|First-Class) Safari Tickets|(?:GOLD|SILVER|BRONZE) medals|Pelts"
