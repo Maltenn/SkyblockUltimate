@@ -50,6 +50,7 @@ import io.github.maltenn.skyblockultimate.api.world.EntityUsed;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.InteractionHand;
@@ -532,6 +533,13 @@ public final class WorldSignals implements Particles {
         return !sentFailed && CaptureHooks.Applied.class.isAssignableFrom(ClientPacketListener.class);
     }
 
+    /** RGB of a dust particle, -1 for every other kind. */
+    public static int dustColor(ParticleOptions options) {
+        if (!(options instanceof DustParticleOptions dust)) return -1;
+        var color = dust.getColor();
+        return Math.round(color.x() * 255) << 16 | Math.round(color.y() * 255) << 8 | Math.round(color.z() * 255);
+    }
+
     public static void particleSent(ClientboundLevelParticlesPacket packet) {
         WorldSignals hook = current;
         if (hook == null) return;
@@ -544,7 +552,8 @@ public final class WorldSignals implements Particles {
                         new Vec3(packet.xDist(), packet.yDist(), packet.zDist()), packet.count(),
                         packet.xMaxSpeed() == packet.yMaxSpeed() && packet.xMaxSpeed() == packet.zMaxSpeed()
                                 ? packet.xMaxSpeed() : Float.NaN,
-                        packet.alwaysShow() || packet.overrideLimiter(), System.currentTimeMillis()));
+                        packet.alwaysShow() || packet.overrideLimiter(), System.currentTimeMillis(),
+                        dustColor(packet.particle())));
             }
         } catch (RuntimeException | LinkageError error) {
             if (hook.sentFailed) return;

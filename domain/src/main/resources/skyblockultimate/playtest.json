@@ -1409,7 +1409,7 @@
           "judge": [
             "Note shows after their name, in aqua",
             "Sneaking hides it, as the vanilla name",
-            "Outline only on them, not through walls",
+            "Note on their tab row, mark in chat", "Outline only on them, not through walls",
             "One lobby line on join, none on arrival",
             "NPCs never get a tag"
           ],
@@ -3362,7 +3362,7 @@
           "judge": [
             "Check exact gear and loot names against price names",
             "Does bonus chat follow the sacrifice within five seconds?",
-            "Does net subtract the gear value?",
+            "Held piece at the altar: essence as shown before?", "Does net subtract the gear value?",
             "Does the card fade after a minute?"
           ],
           "features": ["combat-sacrifice"],
@@ -8272,7 +8272,7 @@
             "Crimson Essence matches what you received",
             "Free and Paid totals match the drops",
             "Run counted once, session and per hour shown",
-            "Vesuvius marks match the chest panels",
+            "Vesuvius marks match the chest panels", "After a reroll: a Kismet row; note the button's text",
             "Note whether both chests can be opened"
           ],
           "features": ["kuudra-profit"],

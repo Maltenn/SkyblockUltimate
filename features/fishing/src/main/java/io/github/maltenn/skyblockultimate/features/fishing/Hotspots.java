@@ -145,10 +145,10 @@ public final class Hotspots implements Feature {
         ctx.on(MobsUpdated.class, ignored -> update());
         ctx.on(ItemUsed.class, this::use);
         ctx.on(ParticleSent.class, e -> {
-            if (sent) particle(e.type(), e.position(), e.count(), e.spread().x(), e.atMillis());
+            if (sent) particle(e.type(), e.position(), e.count(), e.spread().x(), e.color(), e.atMillis());
         });
         ctx.on(ParticleSeen.class, e -> {
-            if (!sent) particle(e.type(), e.position(), -1, 0, e.atMillis());
+            if (!sent) particle(e.type(), e.position(), -1, 0, -1, e.atMillis());
         });
         ctx.scheduler().every(2, () -> {
             if (trail != null || guess != null) radar(clock.millis());
@@ -252,10 +252,10 @@ public final class Hotspots implements Feature {
         flameWatch = watch(flameWatch, available && trail != null, FLAMES);
     }
 
-    private void particle(String type, Vec3 point, int n, double spread, long time) {
+    private void particle(String type, Vec3 point, int n, double spread, int color, long time) {
         if (type.equals(FLAME)) {
             if (flameWatch != null) trail.flame(point, n, time);
-        } else if (ringWatch != null && HotspotRing.accepts(island, type, n, spread)) {
+        } else if (ringWatch != null && HotspotRing.accepts(island, type, n, spread, color)) {
             read.particle(point, cap);
         }
     }
@@ -449,8 +449,12 @@ public final class Hotspots implements Feature {
                 int color = m.inside ? 0xFF7BE87B : m.wanted ? 0xFFFF69B4 : 0x809B5679;
                 Vec3 centre = new Vec3(m.position.x(), m.surface, m.position.z());
                 all.addAll(LootshareRing.ring(centre.add(0, -.05, 0), m.radius, 32, color));
-                if (hide) cleanup.rim(centre, m.radius,
-                        Set.of(island.equals("crimson_isle") ? "minecraft:smoke" : "minecraft:dust"));
+                if (hide) {
+                    // Dust of another colour comes from a pet or armor and stays.
+                    boolean smoke = island.equals("crimson_isle");
+                    cleanup.rim(centre, m.radius, Set.of(smoke ? "minecraft:smoke" : "minecraft:dust"),
+                            smoke || !sent ? -1 : HotspotRing.DUST);
+                }
             }
         }
         if (beam != null) {

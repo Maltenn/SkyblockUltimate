@@ -262,7 +262,7 @@ class SlayerRewardsTest {
         island("combat_1");
         chat("SLAYER QUEST FAILED!");
         advance(4);
-        assertEquals("No slayer quest · call Maddox", alerts.getLast());
+        assertEquals("No slayer quest · visit Maddox", alerts.getLast(), "The offer in chat is the only line");
         assertEquals("button [SBU] No slayer quest [Call Maddox]", harness.alerts().getLast());
         assertTrue(SlayerRewards.content(values).toString().contains("Phone ready"));
         settings.set(SlayerRewards.HUD, false);
@@ -278,7 +278,7 @@ class SlayerRewardsTest {
         chat("SLAYER QUEST FAILED!");
         assertEquals(HelpRegistry.Result.NOTHING, help.press(sent::add), "Not before the quest is missed");
         advance(4);
-        assertEquals("No slayer quest · H calls Maddox", alerts.getLast());
+        assertTrue(alerts.stream().noneMatch(line -> line.startsWith("No slayer quest")), alerts.toString());
         advance(1);
         assertEquals(HelpRegistry.Result.SENT, help.press(sent::add));
         assertEquals(HelpRegistry.Result.NOTHING, help.press(sent::add));
@@ -288,7 +288,6 @@ class SlayerRewardsTest {
         advance(2);
         chat("SLAYER QUEST FAILED!");
         advance(4);
-        assertTrue(alerts.getLast().startsWith("No slayer quest · call Maddox in "), alerts.getLast());
         assertTrue(help.next().isEmpty(), "The phone still rings");
         advance(20);
         assertEquals("Call Maddox", help.next().orElseThrow().button());

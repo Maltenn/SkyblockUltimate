@@ -531,9 +531,14 @@ public interface RenderLimits {
      * @param radius blocks around the point or rim, above 0 and at most 32
      * @param ringRadius horizontal ring radius, zero for a single point
      * @param types particle ids such as {@code minecraft:firework}, empty for every type
+     * @param color RGB a dust particle must have, -1 for any
      */
     @Experimental
-    record Spot(Vec3 center, double radius, Set<String> types, double ringRadius) {
+    record Spot(Vec3 center, double radius, Set<String> types, double ringRadius, int color) {
+        public Spot(Vec3 center, double radius, Set<String> types, double ringRadius) {
+            this(center, radius, types, ringRadius, -1);
+        }
+
         public Spot(Vec3 center, double radius, Set<String> types) {
             this(center, radius, types, 0);
         }

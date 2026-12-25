@@ -80,12 +80,12 @@ class KuudraChestValueTest {
             var result = preview("Fervor Boots", compare);
             assertEquals((long) sale, result.net());
             assertNull(result.salvageNet());
-            assertFalse(KuudraProfitCard.panel(List.of(result), result, sale).toString().contains("salvage"));
+            assertFalse(KuudraProfitCard.panel(List.of(result), result, sale, 0, OptionalDouble.empty()).toString().contains("salvage"));
         }
         prices.valuation(Valuation.NPC).npc(id, 50);
         var npc = preview("Fervor Boots", compare);
         assertNull(npc.salvageNet());
-        assertTrue(KuudraProfitCard.panel(List.of(npc), npc, 50).toString().contains("salvage ~120 essence"));
+        assertTrue(KuudraProfitCard.panel(List.of(npc), npc, 50, 0, OptionalDouble.empty()).toString().contains("salvage ~120 essence"));
     }
 
     @Test
@@ -188,6 +188,6 @@ class KuudraChestValueTest {
         assertNull(result.value());
         assertTrue(result.lines().isEmpty());
         assertEquals(List.of("Unknown", "Crimson Essence"), result.missing());
-        assertTrue(KuudraProfitCard.panel(List.of(result), result, 0).toString().contains("Unknown"));
+        assertTrue(KuudraProfitCard.panel(List.of(result), result, 0, 0, OptionalDouble.empty()).toString().contains("Unknown"));
     }
 }

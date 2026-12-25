@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.render.RenderLimits.NightVision;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Stale;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Local;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Spot;
+import io.github.maltenn.skyblockultimate.platform.WorldSignals;
 import io.github.maltenn.skyblockultimate.platform.capture.GameTexts;
 import io.github.maltenn.skyblockultimate.core.render.StaleLinks;
 import io.github.maltenn.skyblockultimate.core.render.NightVisionRule;
@@ -1298,7 +1299,7 @@ public final class RenderLimitHook {
             }
             if (general) particlesSeen++;
             String type = particleIds.getOrDefault(options.getType(), "");
-            if (marked.length > 0 && RenderPlan.nearSpot(marked, type, x, y, z)) {
+            if (marked.length > 0 && RenderPlan.nearSpot(marked, type, WorldSignals.dustColor(options), x, y, z)) {
                 localParticles++;
                 return false;
             }

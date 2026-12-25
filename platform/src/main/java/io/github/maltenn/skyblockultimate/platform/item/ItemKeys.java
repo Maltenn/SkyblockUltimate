@@ -11,6 +11,7 @@ import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
@@ -40,11 +41,11 @@ public final class ItemKeys {
         emptyRecipe = action;
     }
     private KeyMapping pin;
-    private BooleanSupplier pinEnabled = () -> false;
+    private Supplier<Optional<String>> pinAction = Optional::empty;
 
-    /** Whether the key for pinned sack items does anything right now. */
-    public void pinning(BooleanSupplier enabled) {
-        pinEnabled = enabled;
+    /** What the pin key asks for right now, empty while it does nothing. */
+    public void pinning(Supplier<Optional<String>> action) {
+        pinAction = action;
     }
 
     private final BooleanSupplier recipeEnabled;
@@ -180,7 +181,10 @@ public final class ItemKeys {
             }
             if (!available) return true;
             if (recipe != null && recipe.matches(key) && recipeEnabled.getAsBoolean()) return lookup(screen, "recipe");
-            if (pin != null && pin.matches(key) && pinEnabled.getAsBoolean()) return lookup(screen, "pin");
+            if (pin != null && pin.matches(key)) {
+                var action = pinAction.get();
+                if (action.isPresent()) return lookup(screen, action.get());
+            }
             if (wiki.matches(key) && wikiEnabled.getAsBoolean()) return lookup(screen, "wiki");
         } catch (RuntimeException | LinkageError missing) {
             available = false;

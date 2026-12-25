@@ -176,4 +176,18 @@ class RareCreaturesTest {
         var hatched = read(8500, jaw(2, 5), jaw(3, 11));
         assertEquals(List.of(true, false), hatched.stream().map(RareCreature::own).toList());
     }
+
+    @Test
+    void theCocoonOfADoubleHookNeverTakesThePlaceOfTheLivingTwin() {
+        tracker.caught(JAWBUS, 2, START);
+        read(100, jaw(1, 4), jaw(2, 11));
+        // The line comes while both still stand. The twin at 11 is read last and lives on.
+        tracker.cocooned(JAWBUS, START.plusMillis(200));
+        read(400, mob(1, JAWBUS.name(), 4, 0), jaw(2, 11));
+        read(600, jaw(2, 11));
+        read(4000, jaw(2, 11));
+        var hatched = read(6500, jaw(2, 11), jaw(3, 4), jaw(4, 12));
+        assertEquals(List.of(4.0, 11.0, 12.0), hatched.stream().map(RareCreature::distance).toList());
+        assertEquals(List.of(true, true, false), hatched.stream().map(RareCreature::own).toList());
+    }
 }

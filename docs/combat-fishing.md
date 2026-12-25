@@ -629,6 +629,16 @@ Hourly profit uses time since the first claim after two claims or ten minutes.
 on a view or changed valuation. Unknown numbers are absent. A confirmed claim fires
 `combat.kuudra_run_profit` with tier, profit, session and runs.
 
+**Reroll.** After a reroll the button reads `You already rerolled a chest!` and the Kismet Feather's price comes off
+(`kismet_cost`, on). It counts in the profit and in the history, but never in which chest is best or whether to skip:
+the feather is gone either way. `reroll_below` (0, off) shows `Reroll?` with the feather's price under a Paid Chest
+worth less than that, never over a reward you want. The run menu does not say that a chest was rerolled, so it
+knows only what you opened before. The Wheel of Fate has no known line and is not counted.
+
+**Rewards you want.** Name them in `favorites` (`Aurora Staff, Fatal Tempo`), or point at one in the open chest and press
+the **Pin or star hovered item** key (unbound at first). They get a ★ on the slot, on the chest at Vesuvius and at
+the top of the panel, and a chest with one never says skip.
+
 Changed menus and stack snapshots drive the calculation. Vesuvius caches by lore,
 menu, valuation and active patterns. Slots reuse prepared marks. Price updates and
 settings changes reprice the view. A one-second timer checks expiry and rates.
@@ -647,11 +657,11 @@ UNVERIFIED until recorded in game are the armor amounts by star, bonuses on
 salvage, extra essence on starred catalogue pieces and star colours at Vesuvius.
 Optionally note offers in Salvage Items for clean and starred armor and a Molten
 piece, plus the pet and shard levels. Leave without confirming.
+The reroll line comes from SkyHanni and has not been seen by us in a Kuudra chest.
 
 #### Not done yet
 
-Favourites, reroll and Kismet costs, a history screen
-and party profit remain open. Kuudra history still needs the chest value trigger.
+A history screen and party profit remain open. Kuudra history still needs the chest value trigger.
 
 ### Area boss timers (#287, `combat.area_bosses`)
 
@@ -733,7 +743,12 @@ In The End (`combat_3`, data id `the_end`), your own sacrifice wakes the card fo
 in the dragon profit slot. The first row shows the gear, essence and signed net coins, with a
 warning colour for a loss. Hold HUD details for session and all-time totals, the five most
 frequently sacrificed names in each period and bonus counts. A warp closes the card and the
-bonus window. The tracker saves totals and the last result per profile. A restart or profile
+bonus window. Within 12 blocks of the altar the card shows the piece in your hand before it is gone:
+its essence, that essence's price less what the piece sells for, and the same with an average bonus. In The End its tooltip
+says so too (`estimate` and `tooltip`, both on). The amounts and odds are the wiki's
+([table](game/guides/dragons-and-the-end.md#the-draconic-altar-and-dragon-essence)); once you sacrificed a
+piece, your own average replaces them. The bonus is left out for Ender pieces, whose odds nobody lists, and while one of its prices is missing.
+The tracker saves totals and the last result per profile. A restart or profile
 switch starts a fresh session without firing old triggers.
 
 Net uses the profile's `prices.valuation` at each message. Multiply Dragon Essence
@@ -744,7 +759,8 @@ catalogue name leaves the affected net blank and marks the unpriced item. Decora
 stay intact. The tracker cannot infer the value of upgrades from chat.
 
 Live check pending in the Void Slate. Record exact gear and drop names, including stars and
-reforges, and confirm that bonus lines follow the sacrifice within five seconds.
+reforges, and confirm that bonus lines follow the sacrifice within five seconds. The altar's place (-597, 5, -272) and
+the essence table are unchecked too.
 
 ### Dragon profit (`combat.dragon_profit`)
 
@@ -1121,8 +1137,8 @@ with a ten-second duplicate guard. After 20 seconds without the boss the fight i
 The miniboss timers above still own respawns.
 
 Punch the brighter green Soul toward Ashfang. A disappearance within four blocks counts
-when HP drops by 1.5–2.5M on that read or the next. Avoid the red Gravity Orb box
-(7 × 4.5 × 7). Markers respect walls. The card tracks HP, DPS, time to kill, elapsed
+when HP drops by 1.5–2.5M on that read or the next. Avoid the red disc under a
+Gravity Orb (3.5 blocks around it). Markers respect walls. The card tracks HP, DPS, time to kill, elapsed
 time, deaths, delivered souls, blaze counts and session kills per active hour. The finish
 line stays for eight seconds. Profile totals keep kills, best and average times and souls.
 A fight that was already running when you came counts as a kill without a time.
@@ -1135,7 +1151,8 @@ A Follower's Cryogenic Blast starts a three-second freeze chip.
 #### Settings
 
 Under `combat.ashfang.`, `hud`, `souls`, `orbs`, `blazes`, `recall`, `freeze`, `orb_line`
-and `kill_line` default on. `orb_sound` defaults off. `orb_warn` defaults to 4 blocks
+and `kill_line` default on. `orb_sound` defaults off, as does `hide_particles`, which clears every particle within
+24 blocks of Ashfang while the fight runs. `orb_warn` defaults to 4 blocks
 (2–8), once per orb. Set ARGB with `soul_color` (FF55FF55), `orb_color` (FFFF5555),
 `follower_color` (FF8A8A8A), `underling_color` (FFFF5555) and `acolyte_color` (FF5599FF).
 `soul_textures` and `orb_textures` accept comma-separated additional skin hashes.
@@ -1714,7 +1731,8 @@ the 32-block range limit even for long-distance packets. Range and expiry refres
   separate counters per profile, then extras share Other. The card ranks up to three by session
   value then quantity. Profit uses prices at discovery (NPC on Ironman, Stranded and Bingo).
   Unpriced drops, including Enderman pets of unknown rarity, add no estimate.
-- Mite Gel from the Endermites of a Nest counts for three minutes after it, picked up or straight into the sack.
+- Mite Gel from the Endermites of a Nest counts for three minutes after it, picked up or straight into the sack. What goes from
+  your bag into a sack was counted already and does not count again.
   `/sbu tracker reset ender_nodes` clears session counts and active-hour rates, keeping totals.
 - The card starts hidden in `/sbu hud`. Under `combat.ender_nodes.`, `enabled`, `outline`, `tracker` and `hud` start on. `filled` starts
   off, `color` is ARGB `FFC77DFF`, `range` defaults to 32 blocks (8–32) and `hold` to five
@@ -1993,6 +2011,7 @@ Under `combat.deployables` in `/sbu settings`, adjust the following options.
   expiry alerts. `warn_title` and `warn_sound` make it louder and default off, as does `warn_others`.
 - `range_warning` defaults on. Leaving your active deployable for two seconds gives one line.
   `show_covered` defaults on and controls overlap hints. `show_range` defaults off (see above).
+- `hide_flames` defaults off. It hides flame particles within 2.5 blocks of every flare we see, and no others.
 - `remind` defaults on. After your slayer boss appears, you enter a Mineshaft or your trophy
   total rises on Crimson Isle, the mod waits `remind_delay_seconds` (5 by default, 0–30).
   It suggests the last kind used in the most recently used missing category on this profile,
@@ -2201,7 +2220,7 @@ All keys use `combat.ability_areas.` and apply immediately.
 | `height`, `count`, `card` | 5, on, on | Maximum vertical gap (1–15 blocks), mob counting and HUD |
 | `veil_style`, `gyro_style` | ring, ring | `ring`, `disc` (flat, lightly filled, with an outline) or `sphere` (a wire globe of the same radius). Disc and sphere are hidden by blocks |
 | `veil_color`, `veil_ending_color`, `gyro_color` | FFFFA340, FFFF4646, FF62D6FF | RGB or ARGB hex for the burn, final second and Gyro. Invalid entries use the default |
-| `hide_flames` | off | Suppress **all** `minecraft:flame` particles during the burn, including boss effects. Always disabled in Dungeons and Kuudra’s Hollow (`kuudra` / `kuudras_hollow`) |
+| `hide_flames` | off | Suppress `minecraft:flame` particles within the burn radius plus one block of you, so another player's wand and flames further off stay. A boss burning beside you is inside too. Always disabled in Dungeons and Kuudra’s Hollow (`kuudra` / `kuudras_hollow`) |
 
 #### Values and triggers
 
@@ -2780,7 +2799,8 @@ or unanswered attempt starts a 20-second estimate. The card shows the countdown,
 in the Hub tavern basement. A dead zone lasts until the island changes. In the Rift look
 for Maddox in Stillgore Château.
 
-The reminder comes with **[Call Maddox]** in chat. One click sends `/call slayer` (Skyblocker `CallMaddox.java`), and the
+When you can call, the reminder is one chat line, `No slayer quest [Call Maddox]`, and nothing on the HUD; while the phone still
+rings it waits for it. Without a phone it is a HUD line that sends you to Maddox. One click sends `/call slayer` (Skyblocker `CallMaddox.java`), and the
 [Help key](everyday.md#help-key) does the same. It waits for the phone's cooldown, is not offered without a phone, in a dead zone
 or in the Rift, and goes when a quest starts, on a warp or after two minutes. Nothing calls by itself. We see the
 Abiphone item only, without checking contacts. Wrong-quest and grinding-without-a-quest
@@ -2914,7 +2934,7 @@ Hub and Park. Both switches start on.
 
 `enderman_particles` and `blaze_particles` start on. In every mode they require your own
 fight within `radius` of its last position (16 blocks, adjustable from 4 to 48).
-The filter then skips matching ids everywhere on screen, regardless of source.
+The filter then skips matching ids around your own boss, up to 32 blocks, so what burns at another player's boss stays.
 
 ##### Not verified yet
 
@@ -3086,7 +3106,7 @@ time. No game text, equipment guesses or server requests are involved.
 - `creatures` takes names with a comma between them, such as `jawbus, thunder`, and then only those
   count. `-Name` leaves one out of the rarity rule instead. Lootshare range and Fights have the same box.
 - `CAUGHT! You cocooned a Lord Jawbus!` keeps ownership: what hatches within five blocks of where yours
-  stood is yours again. The Species card counts cocoons.
+  stood is yours again. After a Double Hook the twin that still stands is never taken for the one in the cocoon. The Species card counts cocoons.
 - `fishing.creature_cocooned` fires with `species`, `name` and `rarity`.
 - Rules can read `fishing.rare_nearby`, `fishing.rare_own`, `fishing.rare_nearest` and
   `fishing.rare_despawn_seconds` (earliest of yours). All three triggers carry `species` and
@@ -3950,7 +3970,9 @@ Turn on `combat.player_tags.enabled` (off by default) and use `/sbu tag Friend c
 Your note follows Friend’s existing nameplate wherever vanilla draws it. If Hypixel hides
 that nameplate, the note disappears too. A colour-only tag shows ✦. A long nameplate
 leaves less room for the note, which shortens with … or disappears if the mark cannot fit.
-The feature never changes the entity, rewrites chat or tab text, or sends anything.
+The note also stands behind the name in the tab list (`tab`, on), in our list and in the game's own,
+and ✦ behind the name in chat with the note on hover (`chat`, on). Both only draw: nothing reads
+or sends the changed text, and Streamer mode's hidden names get no mark.
 
 | Command | Effect |
 | --- | --- |
@@ -3961,9 +3983,13 @@ The feature never changes the entity, rewrites chat or tab text, or sends anythi
 | `/sbu tag Friend colour aqua` | Pick a vanilla chat colour, also accepts `color` |
 | `/sbu tag Friend off` | Remove one tag |
 | `/sbu tag * off` | Remove all tags |
+| `/sbu tag export` | Copy all tags |
+| `/sbu tag import` | Add tags from the clipboard: an export, `Name note` lines, or names alone with commas or line breaks. Nothing you have is removed, and a list never moves a tag to another account |
+
+The command completes names from your tags and the tab list, then the actions and colours for a tag.
 
 The local `entries` setting holds up to 100 tags. Notes allow 24 characters without § codes.
-New tags default to yellow. The command reserves `list`, so tag a player of that name
+New tags default to yellow. The command reserves `list`, `edit`, `import` and `export`, so tag a player of that name
 in the editor. Exact names ignore case until a real player is seen. The saved UUID then takes
 priority, follows renames silently and prevents another account inheriting a nameplate tag.
 
@@ -3986,9 +4012,7 @@ real players, nicked players and Hub NPCs. Inspect 24 characters beside rank col
 levels. Record tab emblems, ♲, Ⓑ and dungeon classes. Check compatibility with Skyblocker
 and SkyHanni together.
 
-**Not in this run.** Chat highlighting or replacement (planned for `everyday.chat_format`),
-tab marks, extra lines, sharing or importing lists, command name suggestions, self tags and
-entity tints.
+**Not in this run.** An extra line, self tags and entity tints.
 
 ## For developers
 
@@ -8187,7 +8211,7 @@ cancels. These two keys never send anything. If there's no replacement, the key 
 in place. When typing a token yourself, cancel with Escape if there's no fill offer.
 
 **A hotspot.** With a rod in hand or a line out within 32 blocks of a hotspot, press the Share key while
-no catch waits: the card shows `x: 18, y: 64, z: -4 | Double Hook +4 Hotspot at Fisher's Hut`, the next
+no catch can go out: the card shows `x: 18, y: 64, z: -4 | Double Hook +4 Hotspot at Fisher's Hut`, the next
 press sends it. Nothing is offered before you press. `hotspots` turns it off, `hotspot_template` holds the
 text.
 
@@ -8445,7 +8469,10 @@ are a fallback without packet counts or spread. Unchanged markers reuse their sh
 
 ### Not in this run
 
-Dust colour on ParticleSent and using `fishing.hotspot_in` in FishingAreas remain follow-ups.
+Using `fishing.hotspot_in` in FishingAreas remains a follow-up.
+
+Only dust in the ring's own pink (`FF69B4`, from SkyOcean, MIT) counts for a ring and is hidden along it. Dust of a pet or armor
+stays and cannot bend the ring.
 
 ## Fishing wormholes (`fishing.wormholes`)
 

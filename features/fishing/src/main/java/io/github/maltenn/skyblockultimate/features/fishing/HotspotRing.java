@@ -22,6 +22,14 @@ final class HotspotRing {
         };
     }
 
+    /** The pink of the ring's dust. Source: SkyOcean HotspotAPI.kt (MIT), 1.0 0.4117647 0.7058824; OBSERVED. */
+    static final int DUST = 0xFF69B4;
+
+    /** Dust of another colour near a hotspot is somebody's pet or armor. */
+    static boolean accepts(String island, String type, int count, double spread, int color) {
+        return (color < 0 || color == DUST) && accepts(island, type, count, spread);
+    }
+
     // A negative count denotes a client-side observation without packet metadata.
     static boolean accepts(String island, String type, int count, double spread) {
         return switch (type) {

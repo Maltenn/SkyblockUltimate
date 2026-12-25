@@ -6,7 +6,9 @@ import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
+import io.github.maltenn.skyblockultimate.api.item.InventoryShifted;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
+import io.github.maltenn.skyblockultimate.api.item.ItemLost;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
@@ -85,6 +87,7 @@ public final class EnderNodes implements Feature {
     private SkyblockState state;
     /** The Endermites of a nest drop it, up to a few minutes after the node. */
     private static final String GEL = "MITE_GEL";
+    private final PutAway put = new PutAway();
     private static final long NEST_MILLIS = 180_000;
 
     @Override
@@ -103,7 +106,14 @@ public final class EnderNodes implements Feature {
         tracker = context.service(Trackers.class).tracker(Id.of("ender_nodes"));
         state = context.service(SkyblockState.class);
         context.on(ItemGained.class, gain -> {
-            if (gain.id().equals(GEL)) gel(gain.count());
+            if (gain.id().equals(GEL)) gel(put.arrived(gain.count()));
+        });
+        context.on(ItemLost.class, loss -> {
+            if (loss.id().equals(GEL)) put.away(loss.count());
+        });
+        context.on(InventoryShifted.class, shift -> {
+            int net = shift.net().getOrDefault(GEL, 0);
+            if (net < 0) put.away(-net);
         });
         context.on(ChatReceived.class, this::sacks);
         publish = publishers(context);
@@ -245,6 +255,7 @@ public final class EnderNodes implements Feature {
         var coins = drop.value(name -> prices.idForName(name).map(prices::worthOf).orElse(OptionalDouble.empty()));
         if (drop.nest()) {
             tracker.add("nests", 1);
+            if (clock.millis() >= nestUntil) put.clear();
             nestUntil = clock.millis() + NEST_MILLIS;
         } else {
             add(drop.name(), drop.amount(), coins);
@@ -283,7 +294,7 @@ public final class EnderNodes implements Feature {
         for (String part : event.hover()) for (String line : part.lines().toList()) {
             var row = pattern.matcher(line);
             if (row.matches() && row.group("delta").startsWith("+") && row.group("item").strip().equals("Mite Gel")) {
-                gel(Long.parseLong(row.group("delta").replace(",", "").replace("+", "")));
+                gel(put.arrived(Long.parseLong(row.group("delta").replace(",", "").replace("+", ""))));
             }
         }
     }

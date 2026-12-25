@@ -2310,7 +2310,7 @@ either order. Positive whole counts accept thousands separators and decimal mult
 of `k`, `m` or `b`. The first spelling wins regardless of case. A bad amount leaves
 the rest of the pin working and adds a hint.
 
-**Pin key.** Bind **Pin hovered sack item** in Controls (unbound at first) and press it over an
+**Pin key.** Bind **Pin or star hovered item** in Controls (unbound at first) and press it over an
 item in a sack, any menu or your inventory. Press again to unpin. Goals and marks typed in the list stay.
 
 IDs take priority over keys, exact names and unique parts of names. Unmatched or

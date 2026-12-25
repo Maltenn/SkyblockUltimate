@@ -95,6 +95,7 @@ public final class SlayerRewards implements Feature {
     private Triggers triggers;
     private HelpOffers.Handle help;
     private boolean callLater;
+    private String callText = "";
     private InventoryQuery inventory;
     private InstantSource clock;
     private ValuePublisher<Long> pending, seconds, cooldown;
@@ -367,7 +368,7 @@ public final class SlayerRewards implements Feature {
     /** Only when a call can go through: the phone of the last call may still ring. */
     private void offerCall() {
         callLater = remaining > 0;
-        if (!callLater) help.set(new HelpOffers.Call(HelpOffers.Contact.MADDOX), "No slayer quest", 120_000);
+        if (!callLater) help.set(new HelpOffers.Call(HelpOffers.Contact.MADDOX), callText, 120_000);
     }
 
     private void publishPhone(long left) {
@@ -399,15 +400,15 @@ public final class SlayerRewards implements Feature {
         var tier = SlayerLevels.Tier.parse(end.boss());
         var line = tier == null ? SlayerLevels.fromBoss(end.boss()) : tier.line();
         boolean rewards = line != null && book.get(line).count() > 0;
-        String action = "visit Maddox";
-        if (island.equals("rift")) action = "Rift Maddox";
-        else if (!deadZone && inventory.contains(item -> item.id().equals("AATROX_BATPHONE")
+        String claim = rewards ? " · claim " + line.word + " LVL" : "";
+        if (!island.equals("rift") && !deadZone && inventory.contains(item -> item.id().equals("AATROX_BATPHONE")
                 || item.id().startsWith("ABIPHONE"))) {
+            // The chat line with its button says it all. It waits until the last call has rung out.
+            callText = "No slayer quest" + claim;
             offerCall();
-            action = help.key().map(key -> key + " calls Maddox")
-                    .orElse("call Maddox" + (remaining > 0 ? " in " + remaining + "s" : ""));
+        } else {
+            alerts.line("No slayer quest · " + (island.equals("rift") ? "Rift Maddox" : "visit Maddox") + claim, 4);
         }
-        alerts.line("No slayer quest · " + action + (rewards ? " · claim " + line.word + " LVL" : ""), 4);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
         triggers.fire(Id.of("slayer.no_quest"), Map.of("reason", end.reason(), "boss", end.boss(),
                 "island", island, "rewards", rewards));
