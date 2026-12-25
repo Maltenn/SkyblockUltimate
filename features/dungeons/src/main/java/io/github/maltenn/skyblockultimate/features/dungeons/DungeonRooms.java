@@ -68,6 +68,7 @@ public final class DungeonRooms implements Feature {
     DungeonRooms(Map<Integer, RoomCatalog.Room> catalog) { this.catalog = catalog; }
 
     @Override public void activate(FeatureContext context) {
+        DungeonClock.READING.join(context);
         mobs = context.service(Mobs.class);
         settings = context.service(Settings.class);
         clock = context.service(InstantSource.class);

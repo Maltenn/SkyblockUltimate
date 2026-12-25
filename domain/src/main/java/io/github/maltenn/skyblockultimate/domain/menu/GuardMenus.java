@@ -78,6 +78,19 @@ public final class GuardMenus {
         return Optional.empty();
     }
 
+    /**
+     * What a click on one of the player's own items does in a menu, the most costly first. In a shop, a salvage
+     * menu and a trade a plain click hands the item over just as a shift-click does (the shop's own button says
+     * "Click items in your inventory to sell them"; Skyblocker's AbstractContainerScreenMixin stops both).
+     *
+     * @param kind what {@link #classify} found
+     * @param takes whether the click takes the item: a shift-click, or a click with nothing on the cursor
+     */
+    public static List<Action> ownItemClick(Optional<Action> kind, boolean takes) {
+        return takes && kind.isPresent() && kind.get() != Action.CRAFT
+                ? List.of(kind.get(), Action.MOVE) : List.of(Action.MOVE);
+    }
+
     public static boolean quickCraft(PatternCatalog catalog, String title, int slot, Icon icon) {
         boolean suggestion = matches(catalog, QUICK_CRAFTING, title)
                 || CRAFT_ITEM_SLOTS.contains(slot) && matches(catalog, CRAFT_ITEM, title);

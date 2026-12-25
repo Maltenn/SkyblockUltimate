@@ -92,12 +92,18 @@ class SecretTrackerTest {
 
     @Test void aKnownSecretNearbyIsTheOneMeant() {
         try (var known = values.publish(RoomMarks.PLACES)) {
-            known.set(new RoomMarks.Places(Map.of(new Vec3(-140, 71, -151), "Chest", new Vec3(-120, 71, -150), "Lever")));
+            known.set(new RoomMarks.Places("Andesite", Map.of(new Vec3(-140, 71, -151), "Chest", new Vec3(-120, 71, -150), "Lever")));
             use();
             game.accept(DungeonsTest.chat("There's a secret 11 blocks in front of you!"));
             trail(EYE.add(11, 0, 0), 6);
             assertEquals("Chest", ((Shape.Label) shapes().getLast()).text());
             assertEquals(new Vec3(-139.5, 71.5, -150.5).x(), label().x(), .001);
+            known.set(new RoomMarks.Places("Altar", Map.of()));
+            game.ticks(4);
+            assertEquals(2, shapes().size(), "another room says nothing about it");
+            known.set(new RoomMarks.Places("Andesite", Map.of(new Vec3(-120, 71, -150), "Lever")));
+            game.ticks(4);
+            assertTrue(shapes().isEmpty(), "taken");
         }
     }
 

@@ -237,6 +237,19 @@ describe('limits', () => {
     await drop('rift', leader.token);
   });
 
+  it('a request sent again waits its full ten minutes', async () => {
+    const [leader, joiner] = [await someone(), await someone()];
+    const { listing } = (await post('rift', leader.token)).body;
+    const ask = () => call('POST', joinPath('rift', listing.id), { token: joiner.token });
+    await ask();
+    await call('DELETE', joinPath('rift', listing.id), { token: joiner.token });
+    await sql('rift', 'UPDATE requests SET at = at - 9 * 60 * 1000');
+    expect((await ask()).status).toBe(202);
+    await sql('rift', 'UPDATE requests SET at = at - 2 * 60 * 1000');
+    expect((await call('GET', '/v1/party/rift/listings/mine/requests', { token: leader.token })).body.requests).toHaveLength(1);
+    await drop('rift', leader.token);
+  });
+
   it('forgets a request after ten minutes, so old ones cannot fill a listing', async () => {
     const [leader, joiner] = [await someone(), await someone()];
     const { listing } = (await post('rift', leader.token)).body;

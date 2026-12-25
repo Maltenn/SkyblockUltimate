@@ -124,6 +124,19 @@ class OrderedRouteTest {
     }
 
     @Test
+    void aStopPutInOrTakenOutBehindYouLeavesTheTarget() {
+        visit(1, 10);
+        visit(2, 2);
+        assertEquals(3L, values.get(OrderedRoute.STOP).orElseThrow());
+        points.remove("hub", "gem 1");
+        assertEquals(3L, values.get(OrderedRoute.STOP).orElseThrow());
+        points.put("hub", new Waypoint("gem 1", 10, 70, 0, -1));
+        assertEquals(3L, values.get(OrderedRoute.STOP).orElseThrow());
+        points.remove("hub", "gem 3");
+        assertEquals(4L, values.get(OrderedRoute.STOP).orElseThrow());
+    }
+
+    @Test
     void settingsAndOwnership() {
         visit(3, 10);
         settings.set(OrderedRoute.JUMP, 2L);
@@ -283,5 +296,20 @@ class OrderedRouteTest {
         lobby("mini1A");
         visit(2, 10);
         assertEquals(1L, values.get(OrderedRoute.LAP).orElseThrow());
+    }
+
+    /** A visit has the same mode as your own island, and other ground. */
+    @Test
+    void yourIslandsWaypointsStayHomeOnAVisit() {
+        for (int i = 1; i <= 4; i++) points.put("dynamic", new Waypoint("home " + i, i * 10, 70, 0, -1));
+        game.accept(new Facts.Location("mini2A", "SKYBLOCK", null, "dynamic", null));
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of()));
+        game.ticks(5);
+        assertEquals(1L, values.get(OrderedRoute.ROUTES).orElseThrow());
+        assertFalse(game.services().worldShapes().shapes().isEmpty());
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK GUEST"), List.of()));
+        game.ticks(5);
+        assertEquals(0L, values.get(OrderedRoute.ROUTES).orElse(0L));
+        assertEquals(List.of(), game.services().worldShapes().shapes());
     }
 }

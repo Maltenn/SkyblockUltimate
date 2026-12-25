@@ -97,6 +97,7 @@ class GummyTest {
         hit(0);
         armor.clear();
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
+        game.ticks(1); // the Crimson Isle features went off, one of the others reads the quest now
         quest("Graveyard", "Revenant Horror IV");
         hit(0);
         armor.set(boots);

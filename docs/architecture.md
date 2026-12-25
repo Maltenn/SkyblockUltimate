@@ -277,7 +277,10 @@ After equal-length `DisplayMasks`, experimental `ChatDisplay` applies layouts an
 - State snapshots are immutable, so background jobs can read one they were given safely.
 - Dev builds assert the thread at every API entry point and fail loudly.
 - Config and storage writes are debounced, done on a worker, atomic (temp file, sync, rename,
-  with a backup copy).
+  with a backup copy). A file that could not be used (damaged, from a newer version, held by another program) is
+  kept as `<name>.broken` at the next save, and the last good `.bak` stays. Stores that write through `SaveSlot`
+  keep each such copy (`.broken-2` and so on); plain `AtomicFiles.write` keeps the newest one. Downloads and saved chat leave no such
+  copy: read them with `AtomicFiles.readExpendable`.
 - The online backend has its own client and thread in `platform/net` ([backend.md](backend.md) section 15), so a
   server that is away never holds up saves or data downloads.
 - One HTTP service for the whole mod: shared client, per-host rate limits, caching, timeouts, and
@@ -334,6 +337,8 @@ Three registries in the kernel, filled by domain and features, are the basis of 
 - **Values**: every useful piece of state is published as a named, typed, observable value with a
   display format (`skyblock.purse`, `dungeon.secrets.found`, `garden.visitors.count`,
   `player.held_item.id`). Declared by annotation on domain state, so publishing is nearly free.
+  A value that other features read must not go away with one feature's switch: put its reading in a
+  `SharedReading` (`api.feature`) and let everyone who needs it `join` when it activates.
 - **Triggers**: events exposed with named fields (`slayer.boss.spawned`, `chat.matched:<key>`).
 - **Actions**: a fixed, reviewed list of things the mod can do in response: show a title, play a
   sound, send a local chat line, add a waypoint, highlight a mob or slot, show or hide a widget,

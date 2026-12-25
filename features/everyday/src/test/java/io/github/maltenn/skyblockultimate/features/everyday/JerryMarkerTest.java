@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.world.*;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.skyblock.Election;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import io.github.maltenn.skyblockultimate.api.value.*;
@@ -23,7 +24,6 @@ class JerryMarkerTest {
     private ReplayHarness game;
     private boolean enabled = true;
     private Values values;
-    private ValuePublisher<Boolean> perk;
     private Vec3 feet = new Vec3(0, 64, 0);
     private final List<String> events = new ArrayList<>();
     private final List<Map<String, Object>> payloads = new ArrayList<>();
@@ -39,12 +39,17 @@ class JerryMarkerTest {
             public Optional<Look> look() { return Optional.of(new Look(0, 0)); }
         });
         values = game.session().values();
-        perk = values.publish(JerryMarker.PERK);
         game.services().triggers().listenAll((id, fields) -> {
             events.add(id.value());
             payloads.add(fields);
         });
         island("hub");
+    }
+
+    private void perk(boolean active) {
+        var term = Election.Term.at(now);
+        game.election(Optional.of(new Election.Snapshot("Derpy", "", active ? List.of(new Election.Perk("Jerrypocalypse", "")) : List.of(),
+                Optional.empty(), term.year(), now, List.of(), term.open(now))));
     }
 
     @AfterEach
@@ -104,10 +109,10 @@ class JerryMarkerTest {
         scan("Me's Green Jerry 3 Hits");
         empty();
         assertTrue(values.get(JerryMarker.ARMED).isEmpty());
-        perk.set(true);
+        perk(true);
         assertTrue(game.session().mobs().wanted());
         green();
-        perk.set(false);
+        perk(false);
         assertTrue(game.session().mobs().wanted());
         scan();
         empty();
@@ -131,7 +136,7 @@ class JerryMarkerTest {
 
     @Test
     void settingsTakeEffectWithoutAnotherRead() {
-        perk.set(true);
+        perk(true);
         scan("Other's Golden Jerry 7 Hits");
         empty();
         var settings = game.kernel().settings();
@@ -167,7 +172,7 @@ class JerryMarkerTest {
 
     @Test
     void onlyNewOwnIdsTrigger() {
-        perk.set(true);
+        perk(true);
         game.kernel().settings().set(JerryMarker.OTHERS, true);
         green();
         death(1);
@@ -186,7 +191,7 @@ class JerryMarkerTest {
 
     @Test
     void changesResetBaselineAndFeatureShutdownReleasesEverything() {
-        perk.set(true);
+        perk(true);
         scan();
         green();
         for (String mode : List.of("garden", "hub")) {
@@ -207,7 +212,7 @@ class JerryMarkerTest {
 
     @Test
     void halfMetreStepsAndZeroHits() {
-        perk.set(true);
+        perk(true);
         green();
         var original = shapes();
         feet = feet.add(0, 0, .4);

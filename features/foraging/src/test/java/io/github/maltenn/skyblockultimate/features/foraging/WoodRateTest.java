@@ -115,6 +115,19 @@ class WoodRateTest {
         assertEquals(101L, values.get(WoodRate.LOGS_SESSION).orElseThrow());
     }
 
+    /** The inventory is only read with menus closed, so the first reading after one holds what came out of it. */
+    @Test
+    void logsTakenOutOfAMenuAreNotChopped() {
+        xp("Foraging");
+        fig(10);
+        game.accept(new Facts.MenuOpened(1, GameText.of("Ender Chest (1/9)"), 54));
+        game.accept(new Facts.MenuClosed(1));
+        fig(64);
+        assertEquals(0L, values.get(WoodRate.LOGS_SESSION).orElseThrow());
+        fig(70);
+        assertEquals(6L, values.get(WoodRate.LOGS_SESSION).orElseThrow());
+    }
+
     @Test
     void axeGuardAndClassicWoodsInThePark() {
         location("foraging_1");

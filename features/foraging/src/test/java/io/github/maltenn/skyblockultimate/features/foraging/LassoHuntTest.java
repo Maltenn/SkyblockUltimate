@@ -297,4 +297,44 @@ class LassoHuntTest {
         assertEquals("gone", catches.getFirst().get("how"));
         assertTrue(tracker.label("reel_fill_vine_lasso").isEmpty());
     }
+
+    @Test void aCatchTheGameConfirmsWasNotTooEarly() {
+        var catches = listen("caught");
+        hold();
+        // REEL is on screen, but the name tags are read only five times a second.
+        click();
+        assertEquals(1L, values.get(LassoHunt.EARLY_SESSION).orElseThrow());
+        now = now.plusMillis(100);
+        game.accept(new Facts.Chat(GameText.of("You caught a Cinderbat Shard!"), false));
+        assertEquals(1, catches.size());
+        assertEquals("chat", catches.getFirst().get("how"));
+        assertEquals(0L, values.get(LassoHunt.EARLY_SESSION).orElseThrow());
+        assertEquals(1L, values.get(LassoHunt.CAUGHT_SESSION).orElseThrow());
+        assertEquals(100.0, values.get(LassoHunt.CATCH_RATE).orElseThrow());
+        assertTrue(LassoCard.render(values).toString().contains("Caught"));
+        now = now.plusSeconds(3);
+        game.ticks(2);
+        assertEquals(Element.EMPTY, LassoCard.render(values));
+    }
+
+    @Test void anotherCatchDoesNotExcuseAnEarlyReel() {
+        hold();
+        click();
+        game.accept(new Facts.Chat(GameText.of("You caught a Birries Shard!"), false));
+        now = now.plusMillis(3100);
+        game.accept(new Facts.Chat(GameText.of("You caught a Cinderbat Shard!"), false));
+        assertEquals(1L, values.get(LassoHunt.EARLY_SESSION).orElseThrow());
+        assertEquals(0L, values.get(LassoHunt.CAUGHT_SESSION).orElseThrow());
+    }
+
+    @Test void anEarlierEarlyReelStaysCounted() {
+        hold();
+        click();
+        now = now.plusMillis(400);
+        bar(3, 5);
+        click();
+        game.accept(new Facts.Chat(GameText.of("You caught a Cinderbat Shard!"), false));
+        assertEquals(1L, values.get(LassoHunt.EARLY_SESSION).orElseThrow());
+        assertEquals(1L, values.get(LassoHunt.CAUGHT_SESSION).orElseThrow());
+    }
 }

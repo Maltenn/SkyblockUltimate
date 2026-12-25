@@ -97,4 +97,24 @@ class BossClockTest {
         assertEquals(40, clock.summon(true, start.plusSeconds(86)).seconds());
         assertEquals("Broodmother", clock.next(start.plusSeconds(86)));
     }
+
+    @Test
+    void arachneWithoutADefeatLineEndsAtTheDespawnLimit() {
+        clock.summon(false, start);
+        assertEquals(SPAWNED, clock.arachneSpawn(start.plusSeconds(20)).edge());
+        clock.tick(start.plusSeconds(679), 30);
+        assertEquals("alive", clock.arachneState());
+        clock.tick(start.plusSeconds(680), 30);
+        assertNull(clock.arachneState());
+        assertEquals(SPAWNED, clock.arachneSpawn(start.plusSeconds(700)).edge());
+    }
+
+    @Test
+    void aNewSummonReplacesAnArachneWhoLeftUnseen() {
+        clock.summon(false, start);
+        clock.arachneSpawn(start.plusSeconds(20));
+        assertEquals(new BossClock.Change("Arachne", SPAWNING, 40), clock.summon(true, start.plusSeconds(200)));
+        assertEquals("summoning", clock.arachneState());
+        assertEquals(SPAWNED, clock.arachneSpawn(start.plusSeconds(238)).edge());
+    }
 }

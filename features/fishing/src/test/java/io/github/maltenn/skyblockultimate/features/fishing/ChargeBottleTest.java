@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
@@ -137,11 +138,10 @@ class ChargeBottleTest {
     @Test
     void reminderUsesClockAndFishingState() {
         game.kernel().settings().set(REMINDER, true);
-        var active = values.publish(FishingTracker.ACTIVE);
-        active.set(false);
+        var bobber = values.publish(SkyblockValues.BOBBER_TENTHS);
         carry(charged);
         game.ticks(200);
-        active.set(true);
+        bobber.set(1L);
         carry(charged, item(STORM_EMPTY, null, null));
         game.ticks(200);
         assertTrue(game.alerts().isEmpty());
@@ -151,6 +151,8 @@ class ChargeBottleTest {
         assertEquals(1, game.alerts().size());
         assertTrue(game.alerts().getFirst().contains("Thunder Bottle, Hurricane Bottle full: empty them to keep charging"));
         now = now.plusSeconds(599);
+        game.ticks(100);
+        bobber.set(2L);
         game.ticks(200);
         assertEquals(1, game.alerts().size());
         now = now.plusSeconds(1);
@@ -160,7 +162,7 @@ class ChargeBottleTest {
         now = now.plusSeconds(600);
         game.ticks(200);
         assertEquals(2, reminders.size());
-        active.close();
+        bobber.close();
     }
 
     @Test

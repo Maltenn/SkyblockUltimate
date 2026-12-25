@@ -38,4 +38,11 @@ class PlayerTagCommandTest {
         assertTrue(failure.getMessage().contains("dark_aqua"));
         assertEquals("Tagged a", run("", "a b").message());
     }
+
+    @Test
+    void aLineWithAMistakeSurvivesTheNextEdit() {
+        String saved = "Name||gold|carry\nFriend||purpel|owes 2m\nName||red|twice";
+        assertEquals("Name||gold|trusted\nFriend||purpel|owes 2m", run(saved, "Name trusted").saved());
+        assertEquals("Friend||purpel|owes 2m", run(saved, "Name off").saved());
+    }
 }

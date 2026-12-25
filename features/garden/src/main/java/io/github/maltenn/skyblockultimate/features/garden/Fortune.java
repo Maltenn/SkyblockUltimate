@@ -83,6 +83,9 @@ public final class Fortune implements Feature {
     private int lastPenalty;
     private long fired;
     private boolean identified;
+    /** Menus read before the profile id came. They belong to the profile it names. */
+    private record Early(Menu menu, String pet, long time) {}
+    private final List<Early> early = new ArrayList<>();
 
     @Override public void activate(FeatureContext context) {
         ctx = context;
@@ -114,8 +117,17 @@ public final class Fortune implements Feature {
         ctx.own(panels.addHover(ctx.featureId(), (menu, item, shift) ->
                 menu.equals(open) && FortuneRead.matches(FortunePatterns.STATS, item.name()) ? hover : Element.EMPTY));
 
+        early.clear();
         load();
-        ctx.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> load()));
+        ctx.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
+            boolean waiting = !early.isEmpty();
+            load();
+            // The page may still be open: its panel stays.
+            if (waiting) menu(ctx.service(SkyblockState.class).menu());
+            // The widget came before the id and does not repeat itself.
+            tab(ctx.service(SkyblockState.class).tabList().widget("Stats"));
+            refresh();
+        }));
         ctx.own(values.observe(SkyblockValues.ISLAND, ignored -> reset()));
         ctx.on(ServerChanged.class, ignored -> reset());
         ctx.own(values.observe(SkyblockValues.HELD_ITEM, item -> {
@@ -180,6 +192,11 @@ public final class Fortune implements Feature {
     private void load() {
         identified = values.get(SkyblockValues.PROFILE_ID).isPresent();
         book = identified ? FortuneBook.restore(tracker) : new FortuneBook();
+        if (identified && !early.isEmpty()) {
+            for (Early read : early) book.read(read.menu(), read.pet(), read.time());
+            book.save(tracker);
+        }
+        early.clear();
         reset();
     }
 
@@ -235,6 +252,10 @@ public final class Fortune implements Feature {
         if (screen.isPresent() && book.read(screen.get(), values.get(PET).orElse(""), now())) {
             if (screen.get().type().equals("equipment_and_stats")) open = screen.get();
             if (identified) book.save(tracker);
+            else {
+                early.add(new Early(screen.get(), values.get(PET).orElse(""), now()));
+                if (early.size() > 20) early.removeFirst();
+            }
             refresh();
         }
     }

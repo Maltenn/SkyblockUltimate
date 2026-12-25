@@ -104,4 +104,23 @@ class FightClockTest {
             assertTrue(clock.slain(6101).isEmpty());
         }
     }
+
+    @Test
+    void theDeadBossStartsNoNewFight() {
+        arm(REV);
+        clock.ownBoss(1, Optional.empty(), 100);
+        assertTrue(clock.slain(20_000).isPresent());
+        // The boss line can outlast the kill message, and the falling body is still read.
+        quest(REV, SlayerTracker.SLAY, 20_050);
+        clock.ownBoss(1, Optional.empty(), 20_100);
+        assertTrue(clock.running(20_100).isEmpty());
+        quest(REV, "Boss slain!", 20_500);
+        clock.ownBoss(1, Optional.empty(), 20_600);
+        assertTrue(clock.running(28_000).isEmpty());
+        assertTrue(clock.slain(28_000).isEmpty());
+        quest(REV, "1/10 Kills", 28_100);
+        clock.ownBoss(2, Optional.empty(), 28_200);
+        assertTrue(clock.slain(30_200).orElseThrow().clean());
+    }
+
 }

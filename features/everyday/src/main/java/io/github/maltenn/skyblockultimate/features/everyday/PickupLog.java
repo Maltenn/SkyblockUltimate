@@ -69,6 +69,7 @@ public final class PickupLog implements Feature {
         clock = context.service(InstantSource.class);
         prices = context.service(Prices.class);
         tracker = context.service(Trackers.class).tracker(context.featureId());
+        context.own(tracker.onReset(this::clear));
         triggers = context.service(Triggers.class);
         Values values = context.service(Values.class);
         lastItem = context.own(values.publish(LAST_ITEM));

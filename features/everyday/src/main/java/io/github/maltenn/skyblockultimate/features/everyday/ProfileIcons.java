@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
@@ -17,12 +18,13 @@ import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Insert;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Span;
 import java.time.InstantSource;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
+import java.util.SequencedSet;
+import java.util.concurrent.atomic.AtomicReference;
 
 @RegisterFeature(id = "everyday.profile_icons")
 public final class ProfileIcons implements Feature {
@@ -44,6 +46,21 @@ public final class ProfileIcons implements Feature {
     public static final ValueKey<Long> DECORATED = ValueKey.of("chat.profile_icons_decorated", Long.class);
     public static final Id SEEN = Id.of("chat.profile_mode_seen");
 
+    /** What the player has met since the game started. Every warp starts the feature again. */
+    private static final class Met {
+        private final ProfileBook book;
+        /** Names the trigger has told already, the oldest first. */
+        private final SequencedSet<String> seen = new LinkedHashSet<>();
+        private long total;
+
+        Met(Settings settings) {
+            book = new ProfileBook(() -> settings.get(REMEMBER));
+        }
+    }
+
+    private static final int NAMES = 10_000;
+    private static final AcrossWarps<AtomicReference<Met>> MET = new AcrossWarps<>(AtomicReference::new);
+
     @Override
     public void activate(FeatureContext context) {
         var settings = context.service(Settings.class);
@@ -55,13 +72,12 @@ public final class ProfileIcons implements Feature {
         var bingo = context.own(values.publish(BINGO_COUNT));
         var stranded = context.own(values.publish(STRANDED_COUNT));
         var decorated = context.own(values.publish(DECORATED));
-        decorated.set(0L);
-        var book = new ProfileBook(() -> settings.get(REMEMBER));
+        var met = MET.of(values).updateAndGet(kept -> kept == null ? new Met(settings) : kept);
+        decorated.set(met.total);
+        var book = met.book;
 
         class Session implements ChatFilter.Filter {
-            private final Set<String> seen = new HashSet<>();
             private TabList last;
-            private long total;
 
             void refresh() {
                 var tab = state.tabList();
@@ -72,7 +88,8 @@ public final class ProfileIcons implements Feature {
                 bingo.set(book.count(ProfileMode.BINGO));
                 stranded.set(book.count(ProfileMode.STRANDED));
                 book.lobby().forEach((name, mode) -> {
-                    if (seen.add(name.toLowerCase(Locale.ROOT))) {
+                    if (met.seen.add(name.toLowerCase(Locale.ROOT))) {
+                        if (met.seen.size() > NAMES) met.seen.removeFirst();
                         triggers.fire(SEEN, Map.of("name", name, "mode", mode.name().toLowerCase(Locale.ROOT)));
                     }
                 });
@@ -114,7 +131,7 @@ public final class ProfileIcons implements Feature {
                 var span = new Span(" " + mode.icon, mode.rgb, false);
                 Optional<String> hover = settings.get(HOVER)
                         ? Optional.of(mode.label + " profile · seen in tab") : Optional.empty();
-                decorated.set(++total);
+                decorated.set(++met.total);
                 return Decision.insert(List.of(new Insert(end, List.of(span), hover)));
             }
         }

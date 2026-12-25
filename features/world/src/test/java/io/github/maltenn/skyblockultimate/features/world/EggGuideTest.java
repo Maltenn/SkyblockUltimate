@@ -207,4 +207,18 @@ class EggGuideTest {
         assertEquals(List.of(), labels());
         assertEquals(0, watched);
     }
+
+    @Test void aCastBeforeTheProfileIdKeepsItsMark() {
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2A", "SKYBLOCK", null, "hub", null));
+        cast("Castle");
+        assertEquals(List.of("Egg · Castle"), labels());
+        chat("You are playing on profile: Apple");
+        chat("Profile ID: " + PROFILE);
+        assertEquals(List.of("Egg · Castle"), labels());
+        // Another profile has its own eggs.
+        chat("You are playing on profile: Banana");
+        assertEquals(List.of(), labels());
+    }
 }

@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -17,6 +18,9 @@ import java.util.Set;
 import java.util.function.Function;
 
 final class SackBook {
+    /** Whether Sack contents is on and saves every count. */
+    static final Setting<Boolean> SAVED = Setting.toggle("items.sack_contents.enabled", true);
+
     enum Certainty { EXACT, TRACKED, LOWER_BOUND, DOUBT }
     record Sack(String name, long readMillis) {
         static final long UNREAD = -1;

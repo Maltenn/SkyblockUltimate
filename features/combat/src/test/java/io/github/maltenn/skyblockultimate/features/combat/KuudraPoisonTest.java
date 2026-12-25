@@ -152,4 +152,33 @@ class KuudraPoisonTest {
         assertEquals(1, checks.size());
         assertTrue(KuudraPoison.content(values).toString().contains("99"));
     }
+
+    @Test
+    void aWarpDoesNotRepeatTheWarningForTheHeldBow() {
+        settings.set(KuudraPoison.SCOPE, "bow_held");
+        var bow = stack("TERMINATOR", 1, "SHORTBOW");
+        var held = values.publish(SkyblockValues.HELD_ITEM);
+        for (String server : List.of("mini2A", "mini3B")) {
+            replay.warp(server, "hub", "Apple", "11111111-1111-1111-1111-111111111111");
+            held.set(bow);
+            snapshot(0);
+        }
+        assertEquals(1, warnings.size());
+        replay.warp("mini4C", "hub", "Pear", "22222222-2222-2222-2222-222222222222");
+        held.set(bow);
+        snapshot(0);
+        assertEquals(2, warnings.size(), "another profile has its own arrows");
+    }
+
+    @Test
+    void theNextRunHearsAboutArrowsReadLate() {
+        var arrows = values.publish(ValueKey.of("quiver.arrows", Long.class));
+        for (String server : List.of("mini2A", "mini3B")) {
+            arrows.clear();
+            replay.warp(server, "kuudra", "Apple", "11111111-1111-1111-1111-111111111111");
+            snapshot(40);
+            arrows.set(100L);
+        }
+        assertEquals(2, warnings.size());
+    }
 }

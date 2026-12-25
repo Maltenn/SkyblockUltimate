@@ -28,7 +28,7 @@ final class ChatFormatPatterns {
 
     // "Wiki: ..." looks just like a player without a rank; these words are never a sender.
     private static final String WITHOUT_LEVEL = "(?=(?:[^\\s\\[\\]A-Za-z0-9_] )?(?:(?:\\[[^\\[\\]:]+] ){0,2}"
-            + HYPIXEL_RANK.regex() + " |(?!(?:Bits|Purse|Piggy|Brass|Copper|Motes|Bank|Wiki|Server|Profile|Party|Guild|From|To): )"
+            + HYPIXEL_RANK.regex() + " |(?!(?:Bits|Purse|Piggy|Brass|Copper|Motes|Bank|Wiki|Server|Profile|Party|Guild|From|To|WARNING|SALT): )"
             + "[A-Za-z0-9_]{3,16}(?: [♲Ⓑ☀⚒ቾ])?: ))";
 
     /**

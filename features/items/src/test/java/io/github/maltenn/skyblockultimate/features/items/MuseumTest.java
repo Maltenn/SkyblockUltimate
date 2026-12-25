@@ -49,10 +49,13 @@ class MuseumTest {
     }
 
     private boolean tip(boolean flagged) {
-        var item = new SkyblockItem("X", Optional.empty(), "Sword", List.of(), 1, Optional.empty(), "", false,
+        return game.services().tooltips().lines(sword(flagged)).stream().anyMatch(line -> line.text().startsWith("Museum:"));
+    }
+
+    private static SkyblockItem sword(boolean flagged) {
+        return new SkyblockItem("X", Optional.empty(), "Sword", List.of(), 1, Optional.empty(), "", false,
                 Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.empty(),
                 flagged ? Map.of("donated_museum", true) : Map.of());
-        return game.services().tooltips().lines(item).stream().anyMatch(line -> line.text().startsWith("Museum:"));
     }
 
     /** A page read less than a minute before a warp was lost with the restarted feature. */
@@ -78,6 +81,20 @@ class MuseumTest {
         game.prices().name("X", "Sword").lowestBin("X", 120);
         warp("hub");
         game.services().triggers().listen(Id.of("items.museum_donated"), events::add);
+    }
+
+    /** The inventory arrives before the profile id, and no new snapshot follows it. */
+    @Test void inventoryReadBeforeTheProfileIdCounts(@TempDir Path folder) {
+        start(folder);
+        assertTrue(page(false));
+        assertEquals(1L, game.session().values().get(MISSING).orElseThrow());
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.Location("mini9", "SKYBLOCK", null, "garden", null));
+        game.kernel().events().post(new InventorySnapshot(Map.of(3, sword(true))));
+        profile(1);
+        assertEquals(0L, game.session().values().get(MISSING).orElseThrow());
+        assertTrue(events.isEmpty());
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
     }
 
     @Test void profilesWarpsAndFlags(@TempDir Path folder) {
