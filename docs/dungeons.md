@@ -1124,20 +1124,21 @@ up to 61 blocks away. Blocks in front still hide it. Whether a landing would wor
 `built_in` (on) marks 447 places in 119 rooms (chests, essence, items, bats and the levers that open something) as soon as
 the room and its rotation are known. The list (`data/dungeons/secrets.csv`) holds room, kind and position only. It is **not
 checked live and not complete**: 21 rooms have none. A place of your own find replaces the one from the list, and the list is
-never saved, copied or counted as yours. Rooms nobody has entered are not named or marked.
+never saved, copied or counted as yours. Two chests side by side on the list are two secrets. Rooms nobody has entered are not named or marked.
 
 ### The way from secret to secret
 
 `route` (on) leads to one secret at a time:
 
 - **Your own best way.** While `learn` is on, the mod remembers how you went through a room. Coming back to a place cuts
-  everything since, so fights and wrong turns drop out. A warp or pearl is kept with the block to land on; a leap to a
-  teammate or a lag jump starts over. The way with more secrets wins, then the clearly shorter one. It fits every rotation.
+  everything since, so fights and wrong turns drop out. A warp (also Wither Impact) or pearl is kept with the block to land
+  on; a leap to a teammate or a lag jump starts over. A chest is confirmed a moment after the click, so it is written down
+  where you clicked. A secret found before the rotation was known is marked, but makes no way. The way with more secrets wins, then the clearly shorter one. It fits every rotation.
 - **No way yet, or secrets left over.** The open ones are put in a short order, and a faint line gives the direction to the
   next. Levers are marked but are no goal. This is a direction, not a path: it does not know the walls.
 
-The line waits while the [speedrun role](#speedrun-roles-dungeonsroles) leads to another room, and while a line you asked for
-leads. It ends in a green room and in the boss fight. A secret that a teammate took stays until the room turns green.
+The line waits while the [speedrun role](#speedrun-roles-dungeonsroles) leads to another room, while
+[door keys](#doors-and-keys-dungeonsdoor_keys-372) lead to a door you can open, and while a line you asked for leads. It ends in a green room and in the boss fight. A secret that a teammate took stays until the room turns green.
 
 | After `/sbu room route` | Result |
 | --- | --- |
@@ -1146,7 +1147,8 @@ leads. It ends in a green room and in the boss fight. A secret that a teammate t
 | `import`, `import confirm`, `import cancel` | Look at a code, then take or leave it. A taken one replaces yours for that room |
 | `remove [all]` | Forget it; `all` needs a repeat within ten seconds |
 
-A row is `room|own or imported|steps`, each step one letter and three numbers in base 36, at most 72 steps.
+A row is `room|own or imported|steps`, each step one letter and three numbers in base 36, at most 72 steps. A code with more
+rows than there are rooms is refused.
 
 ### Settings and learning
 
@@ -1175,7 +1177,7 @@ superboom and stonk spots, Redstone Keys, room preview, boss room marks and part
 
 Use the game's Secret Tracker item: its particles give the direction and its chat line the distance, together the place. The
 mark shows through walls, because the item itself just told you. When a secret we know lies within four blocks, the mark sits
-exactly on it and carries its kind. It goes away within three blocks, after two minutes, in the boss fight and on
+exactly on it and carries its kind. It goes away once that secret is taken, within three blocks, after two minutes, in the boss fight and on
 "There are no missing secrets near you!". `dungeon.tracked_secret` is the distance.
 
 Chat lines and particles as SkyHanni reads them live. **Needs a recording:** the length of the trail and how far off the mark is.
