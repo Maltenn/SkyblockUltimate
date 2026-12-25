@@ -32,6 +32,8 @@ values. A new screen of ours or of the game gets a line in `CritiqueSheets`.
 | Dungeon terminals | Menu tabs around the board, one wrong click away | No tabs beside a dungeon menu they do not belong to, and none in terminal practice |
 | HUD, small and full HD windows (2026-12-24) | Armor and Equipment lay on the last chat line, Inventory over the bars, cards showed through the open chat and the NPC box, news lay on the scoreboard, long action bar text started behind the chat | Cards at their default spot keep out of the scoreboard, the bars and the chat's newest three lines (`HudRuntime.setReserved`); under the open chat or the box they fade out (`setCovers`); the scoreboard slides down under news; the action bar text stands right of the chat |
 | Scoreboard | Uneven steps between numbers, right edge off the cards', grey words hard to read in Classic | One step, the HUD's 8 px margin, lighter grey |
+| HUD margin (2026-12-24) | Cards stood 4, 5, 8 and 12 px from the edges | Default spots in a corner or at a side stand 8 px in (`CardFlow.margin`); a badge hangs into the margin. A card the player placed stays to the pixel |
+| Pop-ups (2026-12-24) | Some without a picture, each its own width | Every one has a picture (its own, its card's, else a bell); one width per stack |
 | Badge cards | The first letter touched the badge in Lite | 3 px of air |
 | Commands in chat | The game's usage line lay on the chat tabs | The tabs wait while a command is typed |
 
