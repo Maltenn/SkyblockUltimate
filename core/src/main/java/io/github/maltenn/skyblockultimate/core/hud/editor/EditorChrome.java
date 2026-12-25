@@ -153,11 +153,12 @@ public final class EditorChrome {
                     "L|Lock in place",
                     "R|Reset (Shift: all)",
                     "E|This island only",
+                    "W|Same on every island",
                     "G|Held layer",
                     "P|Preview other screens",
                     "Ctrl+Z / Y|Undo / redo",
                     "Ctrl+A|Select all",
-                    "Ctrl+C / V|Copy / paste layout",
+                    "Ctrl+C / V|Copy / paste cards",
                     "Right-click|Settings",
                     "Tab|Widgets",
                     "F1|This sheet"))
@@ -1246,8 +1247,9 @@ public final class EditorChrome {
             keyWidth = Math.max(keyWidth, measurer.width(parts[0], TextStyle.CHIP));
             actionWidth = Math.max(actionWidth, measurer.width(parts.length > 1 ? parts[1] : "", TextStyle.BODY));
         }
-        float rowHeight = 14;
         float pad = 8;
+        // On a small screen the rows move together, so the last one is not cut off.
+        float rowHeight = Math.clamp((height - strip.bottom() - 12 - pad * 2 - 15) / rows.length, 11, 14);
         float keyCol = keyWidth + 6;
         float w = pad * 2 + keyCol + 8 + actionWidth;
         float h = pad * 2 + 9 + 6 + rows.length * rowHeight;
