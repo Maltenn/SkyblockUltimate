@@ -476,6 +476,47 @@ class FairySoulsTest {
         System.out.println("Fairy Souls, walking past 120 places: " + each + " bytes a second");
     }
 
+    /** The task's lore as recorded on 2026-12-14, with other numbers. */
+    private void task(int xp) {
+        var icon = new SlotItem(38, "minecraft:player_head", null, 1, GameText.of("Fairy Souls"), java.util.stream.Stream.of(
+                "XP Task", "", "Gain XP by finding and exchanging", "Fairy Souls!", "Per 5 Fairy Souls: +10 XP", "",
+                "Total Progress: 91.5%", "                          " + xp + "/590 XP", "",
+                "This task is worth 1.4% of your Total", "SkyBlock XP!", "", "Visit Tia the Fairy in the Hub to",
+                "exchange Fairy Souls.").map(GameText::of).toList());
+        game.accept(new Facts.MenuOpened(3, GameText.of("Ways to Level Up"), 54));
+        game.accept(new Facts.MenuContents(3, List.of(icon)));
+    }
+
+    private List<String> lines(String icon) {
+        var menu = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState.class)
+                .menu().orElseThrow();
+        var item = menu.items().stream().filter(i -> i.name().equals(icon)).findFirst().orElseThrow();
+        return game.services().tooltips().menuLines(menu, item).stream().map(line -> line.line().text()).toList();
+    }
+
+    @Test void soulsWaitingForTia() {
+        boot(CompletableFuture.completedFuture(DATA));
+        task(100);
+        assertEquals(List.of(), lines("Fairy Souls"), "the guide was not read yet");
+        assertTrue(values.get(FairySoulCard.CARD).isEmpty(), "the task is no soul hunt");
+        game.accept(new Facts.MenuClosed(3));
+        guide(Map.of("Hub", "3/3", "The Park", "47/60", "Miscellaneous", "9/17"));
+        assertEquals(new Tia(9, 50), card().tia(), "also on an island without a soul left");
+        assertEquals("59/" + DATA.max(), card().overall());
+        task(100);
+        assertEquals(List.of("9 souls ready for Tia: +10 SkyBlock XP \u00b7 next backpack slot at 65"), lines("Fairy Souls"));
+        game.accept(new Facts.MenuClosed(3));
+        realWarp("winter");
+        realWarp("hub");
+        assertEquals(new Tia(9, 50), card().tia());
+        game.accept(new Facts.Chat(GameText.of("+10 SkyBlock XP (Fairy Souls) (45/100)"), true));
+        assertTrue(values.get(FairySoulCard.CARD).isEmpty(), "she took five, four stay");
+        assertEquals(List.of(), game.said());
+        profile(2);
+        guide(Map.of("Hub", "3/3", "The Park", "47/60", "Miscellaneous", "9/17"));
+        assertTrue(values.get(FairySoulCard.CARD).isEmpty(), "nothing is known of the other profile");
+    }
+
     @Test void guideMarksWhatIsMissing() {
         boot(CompletableFuture.completedFuture(DATA));
         game.accept(new Facts.MenuOpened(1, GameText.of("Fairy Souls Guide"), 54));

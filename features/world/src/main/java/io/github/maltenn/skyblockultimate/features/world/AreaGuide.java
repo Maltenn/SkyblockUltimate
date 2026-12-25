@@ -58,7 +58,16 @@ public final class AreaGuide implements Feature, ModCommands.Command {
     /** Another feature asks for the line to a place of this island. */
     static final Id LEAD = Id.of("world.area_lead");
 
-    private record Wish(Goal goal, long expires) {}
+    /**
+     * @param led the island whose part of the way on foot was shown, or null for a wish that waits for a warp
+     */
+    private record Wish(Goal goal, long expires, String led) {
+        boolean walks() { return led != null; }
+    }
+    /** For a warp the player still has to type, and for each island on the way on foot. */
+    private static final long WARPING = 120_000, WALKING = 600_000;
+    /** The next step on foot, and the warp to take first when the player is not on the way. */
+    private record Leg(IslandWays.Way way, String warp, boolean last) {}
     private static final class Memory {
         Wish wish;
         final Set<String> been = new HashSet<>();
@@ -106,6 +115,8 @@ public final class AreaGuide implements Feature, ModCommands.Command {
     private Point destination;
     private long metres = -1, nextSave;
     private boolean dirty, forgotten;
+    /** While our own line replaces the last one. */
+    private boolean replacing;
 
     @Override
     public void activate(FeatureContext context) {
@@ -149,12 +160,16 @@ public final class AreaGuide implements Feature, ModCommands.Command {
         context.own(triggers.listen(GuideLine.CLEARED, data -> {
             if (goal != null && goal.named() && "arrived".equals(data.get("reason")) && !goal.is(current()))
                 checks.add(new Check(goal, destination, clock.millis() + 3000, false).seen(player.feet().orElse(null)));
+            // The player ended the line or asked for another one: the rest of the way is off too.
+            boolean ended = "command".equals(data.get("reason")) || "replaced".equals(data.get("reason")) && !replacing;
+            if (ended && goal != null && memory.wish != null && memory.wish.walks()) memory.wish = null;
             release();
         }));
         // The line is still there now: leading on replaces it, so no other guide draws in between.
         context.own(triggers.listen(GuideLine.REACHED, ignored -> {
             if (round != null) player.feet().ifPresent(feet -> advance(feet, null));
         }));
+        context.own(triggers.listen(WarpSuggest.REFUSED, data -> refused((String) data.get("island"))));
         context.own(context.service(ModCommands.class).add(context.featureId(), "area", this));
         context.on(FeatureKeyPressed.class, key -> {
             if (key.feature().equals(context.featureId())) open();
@@ -322,7 +337,21 @@ public final class AreaGuide implements Feature, ModCommands.Command {
             memory.wish = null;
             return;
         }
-        if (!wish.goal.island().equals(island) || here.isEmpty() || here.equalsIgnoreCase("None") || feet == null) return;
+        if (here.isEmpty() || here.equalsIgnoreCase("None") || feet == null) return;
+        if (!wish.goal.island().equals(island)) {
+            if (wish.walks() && !wish.led.equals(island) && settings.get(LINE)) {
+                var leg = leg(LandingBook.load(settings, warps), wish.goal.island());
+                if (leg == null || !leg.warp.isEmpty()) {
+                    // Off the way: they know which warp to take, so this island has nothing to show.
+                    memory.wish = new Wish(wish.goal, wish.expires, island);
+                    return;
+                }
+                walk(wish.goal, leg);
+                // What the last step asks for was said when it began.
+                if (!leg.last) alerts.line(step(leg), 3);
+            }
+            return;
+        }
         memory.wish = null;
         if (wish.goal.is(here) || !settings.get(LINE)) return;
         begin(wish.goal, feet, "arrived_by_warp");
@@ -396,8 +425,10 @@ public final class AreaGuide implements Feature, ModCommands.Command {
     private void guide(Goal next, Point p, Vec3 feet, boolean quiet, String source) {
         String name = next.name();
         // Replacing a line synchronously clears its old marker and target.
+        replacing = true;
         triggers.fire(GuideLine.GUIDE, Map.of("x", p.x(), "y", p.y(), "z", p.z(), "name", name, "quiet", quiet,
                 "silent", !next.kind().area()));
+        replacing = false;
         if (!values.get(GuideLine.ACTIVE).orElse(false)) return;
         goal = next;
         reach = new AreaReach(paths);
@@ -479,7 +510,8 @@ public final class AreaGuide implements Feature, ModCommands.Command {
             context.scheduler().after(1, this::open);
             return "";
         }
-        memory.wish = null;
+        // Looking at what is near does not end a way over several islands.
+        if (!input.equalsIgnoreCase("near") || memory.wish != null && !memory.wish.walks()) memory.wish = null;
         if (input.equalsIgnoreCase("off") || input.equalsIgnoreCase("stop")) {
             if (goal == null) return "No line to end. Pick a place with /sbu area";
             triggers.fire(GuideLine.COMMAND, Map.of("text", "off"));
@@ -632,10 +664,69 @@ public final class AreaGuide implements Feature, ModCommands.Command {
 
     private String elsewhere(AreaSearch search, Goal next) {
         requireLine();
-        memory.wish = new Wish(next, clock.millis() + 120000);
+        var leg = alpha() ? null : onFoot(next.island());
+        if (leg != null) {
+            walk(next, leg);
+            return next.name() + (search.elsewhere(next) ? " (" + AreaList.island(next.island()) + ")" : "")
+                    + " is on another island \u00b7 no warp yet, " + (leg.warp.isEmpty() ? "so on foot: "
+                    : "so /warp " + leg.warp + " first, then ") + step(leg) + gate(leg, next.island());
+        }
+        memory.wish = new Wish(next, clock.millis() + WARPING, null);
         String warp = warp(search, next);
         return next.name() + (warp.isEmpty() || search.elsewhere(next) ? " (" + AreaList.island(next.island()) + ")" : "")
                 + " is on another island" + warp;
+    }
+
+    /** The way on foot to an island whose warps the player lacks. Null while one may still work. */
+    private Leg onFoot(String to) {
+        LandingBook book = LandingBook.load(settings, warps);
+        var main = WarpList.BUNDLED.towards(to);
+        if (main.isEmpty() || book.access(main.getFirst().id()) != LandingBook.Access.LOCKED
+                || WarpList.BUNDLED.on(to).stream().anyMatch(warp -> book.used(warp.id()))) return null;
+        return leg(book, to);
+    }
+
+    /** From the last island on the way that the player is on or has a warp to. The Hub's own warp is everybody's. */
+    private Leg leg(LandingBook book, String to) {
+        var steps = IslandWays.to(to);
+        for (int i = steps.size() - 1; i >= 0; i--) {
+            var way = steps.get(i);
+            boolean last = i == steps.size() - 1;
+            if (way.before().equals(island)) return new Leg(way, "", last);
+            String warp = WarpList.BUNDLED.on(way.before()).getFirst().id();
+            if (i == 0 || book.used(warp)) return new Leg(way, warp, last);
+        }
+        return null;
+    }
+
+    /** Draws the line when this step begins here, and goes on after the next arrival. */
+    private void walk(Goal next, Leg leg) {
+        Vec3 feet = leg.warp.isEmpty() ? player.feet().orElse(null) : null;
+        if (feet != null) guide(new Goal(island, Kind.PLACE, leg.way.label(), false), leg.way.at(), feet, true, null);
+        memory.wish = new Wish(next, clock.millis() + WALKING, feet == null ? "" : island);
+    }
+
+    private String step(Leg leg) {
+        String needs = leg.way.needs(Guides.skills(values));
+        return leg.way.label() + (needs.isEmpty() ? "" : " \u00b7 " + needs);
+    }
+
+    /** What the island itself asks for, when other islands come first. */
+    private String gate(Leg leg, String to) {
+        String needs = leg.last ? "" : IslandWays.to(to).getLast().needs(Guides.skills(values));
+        return needs.isEmpty() ? "" : " \u00b7 " + AreaList.island(to) + " " + needs;
+    }
+
+    /** The server just refused the warp the player sent. The chat line says how to get it, this shows the way without. */
+    private void refused(String to) {
+        if (alpha() || to.equals(island) || !settings.get(LINE)) return;
+        var leg = onFoot(to);
+        if (leg == null) return;
+        var wish = memory.wish;
+        // They may have asked for a place there first.
+        walk(wish != null && wish.goal.island().equals(to) ? wish.goal
+                : new Goal(to, Kind.PLACE, AreaList.island(to), false), leg);
+        alerts.line((leg.warp.isEmpty() ? "" : "/warp " + leg.warp + ", then ") + step(leg) + gate(leg, to), 5);
     }
 
     /** The landing closest to one of the points. One the player may not have yet has to be worth the try. */

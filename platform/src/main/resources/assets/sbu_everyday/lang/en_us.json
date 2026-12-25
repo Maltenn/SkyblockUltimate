@@ -1032,7 +1032,7 @@
   "skyblockultimate.setting.everyday.warp_alias.custom.desc": "Edit opens the list. In a command, {number} or {text} is what you type behind the short one.",
   "skyblockultimate.setting.everyday.warp_alias.off": "Ready-made ones to leave out",
   "skyblockultimate.setting.everyday.warp_alias.locked": "Say what a locked warp needs",
-  "skyblockultimate.setting.everyday.warp_alias.locked.desc": "The travel scroll, its price and what it asks for, after the server refuses.",
+  "skyblockultimate.setting.everyday.warp_alias.locked.desc": "Where its Travel Scroll comes from and what it costs, after the server refuses.",
   "skyblockultimate.setting.everyday.warp_alias.off.desc": "Their names with spaces between them, such as crypt.",
   "skyblockultimate.setting.everyday.warp_alias.hint": "Show what was sent the first time",
   "skyblockultimate.feature.everyday.weather": "Weather",

@@ -3575,11 +3575,15 @@ checks as the command, so a part never sends a second command, a private message
 Each name sends `warp` followed by that same name. The list and island exceptions ship
 in `data/everyday/warp_aliases.csv`.
 
-When the server refuses a warp you typed, our line takes the place of the server's and says what it needs:
-**Crypts needs its Travel Scroll: 1.2M · MVP+**. Price and requirement come from the scroll itself; a scroll that cannot be
-traded says so. It works for `/crypt` and `/warp crypt`, not for a warp from a command key or menu. `locked` switches it off.
+When the server refuses a warp you typed, our line takes the place of the server's and names the real source of the scroll:
+the quest, the milestone, the NPC with the price they ask, the recipe or the drop, and an earlier Private Island portal where there is one.
+**The Park needs its Travel Scroll: Charlie in Birch Park, 64 Birch Logs** · **Crimson Isle needs its Travel Scroll: 1.2M · recipe at Glowstone Dust 4 ·
+Private Island portal at Glowstone Dust 2** · **Crystal Hollows needs no scroll: visit it once, through Gwendolyn in the Dwarven Mines**. The coin price
+(lowest BIN) is there only for scrolls that players sell, and never on an Ironman profile. It works for `/crypt`, `/warp crypt` and `/travel crypt`,
+not for a warp from a command key or menu. `locked` switches it off. The list is `data/everyday/warp_scrolls.csv`, kept by hand from
+[the travel guide](game/guides/islands-and-travel-scrolls.md); `WarpCatalogTest` checks its words against the other three lists.
 The server's own "You haven't unlocked this fast travel destination!" is not shown beside it (it still reaches rules
-and the warp suggestions, which mark the warp as locked without a line of their own). Not checked live.
+and the warp suggestions and area guide, which mark the warp as locked). Not checked live.
 
 | Island | Names |
 | --- | --- |
@@ -3592,8 +3596,8 @@ and the warp suggestions, which mark the warp as locked without a line of their 
 | Torrhus Canyon | `torrhus`, `torrhus_canyon`, `canyon`, `spring`, `springs`, `safari` |
 | Lotus Atoll | `atoll`, `lotus` |
 | Gold Mine | `gold`, `golem`, `golemforge` |
-| Deep Caverns | `deep`, `deeper` |
-| Dwarven Mines | `dwarves`, `mines`, `dmines`, `forge`, `basecamp`, `base`, `camp`, `glacite`, `tunnel`, `tunnels`, `gt` |
+| Deep Caverns | `deep` |
+| Dwarven Mines | `dwarves`, `mines`, `dmines`, `deeper`, `forge`, `basecamp`, `base`, `camp`, `glacite`, `tunnel`, `tunnels`, `gt` |
 | Crystal Hollows | `crystals`, `hollows`, `ch`, `nucleus`, `nuc`, `cn` |
 | Spider's Den | `spider`, `spiders`, `top`, `nest`, `mound`, `arachne`, `sanctuary` |
 | The End | `end`, `drag`, `dragon`, `dragons`, `void`, `sepulture` |

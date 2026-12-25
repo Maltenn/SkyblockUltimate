@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.world;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.command.CommandAliases;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
@@ -75,6 +76,8 @@ public final class WarpSuggest implements Feature {
     static final Id PROFILE = Id.of("world.warp_suggest");
     static final Id SUGGESTED = Id.of("world.warp_suggested");
     static final Id WARP_LEARNED = Id.of("world.warp_learned");
+    /** The server refused a warp the player sent. */
+    static final Id REFUSED = Id.of("world.warp_refused");
 
     private static final class Visit {
         final String island;
@@ -177,6 +180,9 @@ public final class WarpSuggest implements Feature {
             });
         }));
         context.own(context.service(TextInputs.class).add(context.featureId(), this::hint));
+        // /end sends /warp end, which nobody typed.
+        context.own(context.service(CommandAliases.class).onUsed(context.featureId(),
+                use -> WarpInput.parse("/" + use.sent()).id().ifPresent(this::typed)));
         context.on(MenuChanged.class, change -> change.menu().ifPresent(this::menu));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), WarpPatterns.LOCKED,
                 ignored -> refused()));
@@ -199,18 +205,21 @@ public final class WarpSuggest implements Feature {
     private Optional<TextInputs.Hint> hint(TextInputs.Input input) {
         if (input.kind() != TextInputs.Kind.CHAT) return Optional.empty();
         WarpInput parsed = WarpInput.parse(input.text());
-        if (parsed.id().isPresent()) {
-            pending = WarpList.BUNDLED.resolve(parsed.id().get()).orElseThrow();
-            typedAt = clock.millis();
-            kept.pending = pending;
-            kept.typedAt = typedAt;
-            sample = null;
-            arrived = false;
-            if (learning == null) learning = context.scheduler().every(2, this::learn);
-        } else if (pending != null && !arrived) stopLearning();
+        if (parsed.id().isPresent()) typed(parsed.id().get());
+        else if (pending != null && !arrived) stopLearning();
         if (edit == null || parsed.prefix().isEmpty() || !previous.startsWith(parsed.prefix().get()))
             return Optional.empty();
         return Optional.of(edit);
+    }
+
+    private void typed(String id) {
+        pending = WarpList.BUNDLED.resolve(id).orElseThrow();
+        typedAt = clock.millis();
+        kept.pending = pending;
+        kept.typedAt = typedAt;
+        sample = null;
+        arrived = false;
+        if (learning == null) learning = context.scheduler().every(2, this::learn);
     }
 
     private void stopLearning() {
@@ -281,9 +290,15 @@ public final class WarpSuggest implements Feature {
 
     private void refused() {
         // The refusal answers the warp the player typed, which can differ from the suggested one.
-        boolean other = pending != null && !pending.id().equals(lastShown);
+        Warp sent = pending;
         stopLearning();
-        if (other) return;
+        if (sent != null) {
+            book.access(sent.id(), Access.LOCKED);
+            if (sent.id().equals(lastShown)) lastShown = null;
+            save();
+            context.service(Triggers.class).fire(REFUSED, Map.of("warp", sent.id(), "island", sent.island()));
+            return;
+        }
         if (lastShown == null || clock.millis() - shownAt > 10000
                 || book.learned(lastShown) && book.access(lastShown) == Access.UNLOCKED) return;
         book.access(lastShown, Access.LOCKED);

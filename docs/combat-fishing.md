@@ -4647,6 +4647,13 @@ locations visible. A repeat click can confirm a location silently.
 In the Fairy Souls Guide menu each place with missing souls carries their number (`guide_marks`, on), Miscellaneous too; a finished
 one stays plain.
 
+**Souls ready for Tia.** Found souls pay only once Tia in the Hub has them: 10 SkyBlock XP for five, and a backpack slot at 17 steps up to 220 souls
+([table](game/guides/fairy-souls.md#tias-exchanges)). With five or more waiting, the card says **Ready for Tia: 7 souls** and what they give, for example
+"+10 SkyBlock XP · next backpack slot at 65", also on a finished island while you collect. The same line stands on the Hub in the Fairy Souls Guide and on the
+Fairy Souls task in Ways to Level Up. Found is the sum of the Guide, Miscellaneous included; handed in is the XP of that task. So both menus must
+have been open once on the profile, and until then it says nothing. An exchange counts at once through "+10 SkyBlock XP (Fairy Souls)" in the action bar; that
+reason is not recorded live, and the next look at the task corrects it.
+
 Settings start with `world.fairy_souls.`. Defaults are `hunting_only`, `markers` and
 `route` on, `show_found` and `find_line` off, `max_markers` 3 (1–40), `route_length` 1 (1–10) and
 `through_walls_range` 48 blocks (0–200, zero disables it). Paste the contents of
@@ -4661,8 +4668,7 @@ Rules can read `world.fairy_souls_island_found`, `world.fairy_souls_island_total
 `world.fairy_souls_next_distance`. Only live chat can fire `world.fairy_soul_found` or
 `world.fairy_souls_island_complete`. See [customization](customization.md#fairy-souls).
 
-**Not verified yet.** No position was checked in the game by us. Record both chat lines including glyphs and colours, Guide island names
-(Golemforge or Gold Mine, Moonglade Marsh or Galatea) and first lore lines, orb visibility after a find and whether Glacite Tunnels counts towards
+**Not verified yet.** No position was checked in the game by us. Record both chat lines including glyphs and colours, an exchange with Tia, orb visibility after a find and whether Glacite Tunnels counts towards
 Dwarven Mines. On the Safari, whether the change between a Hideyho search and the soul line reads well. Use the optional World step of the guided playtest.
 
 ## Enigma Souls (#382)
@@ -7263,6 +7269,8 @@ another saves at least ten more blocks. Routes update every ten ticks while targ
 counts usable landings here. `world.warp_suggested` fires once per target and warp with
 `warp`, `target`, `saving`, `distance`. `world.warp_learned` reports each stable observation
 with `warp`, `island`, `x`, `y`, `z`, and `replaced` (true only for a confirmed move).
+`world.warp_refused` (`warp`, `island`) says that the server refused a warp you sent. That warp counts as locked until the Fast Travel menu or a
+landing says otherwise.
 
 ### Not verified yet
 
@@ -8115,6 +8123,19 @@ Command completion offers your areas and the five nearest others; once you type,
 first warp without a known lock. Where we know no warp, the answer names the island. Arrive within two minutes and the line
 starts once the sidebar and position are ready. Another area command cancels this request.
 Leaving the island clears an active line. The mod never sends commands or moves you.
+
+**Without its warp, on foot.** When the Fast Travel menu or a refusal showed that you lack the island's main warp, and you have used no other warp there,
+the answer leads to the launch pad, portal or person instead and names what opens the island: "Pearl Dealer is on another island · no warp yet, so on foot:
+Pad to Spider's Den · needs Combat 1 · The End needs Combat 12". If you have a warp to an island further along, that comes first ("so /warp spider first, then
+Pad to The End"). After each arrival the line goes on to the next step, and on the last island to the place you asked for. A skill level the [guides](guides-menu.md)
+saw as reached is left out; one that is too low says what you have.
+A warp you typed (or its short command) and that the server refused begins the same way, with one small line; the chat line stays the one about the
+[scroll](everyday.md#bundled-names-by-destination). Nothing begins without a question or a refusal. `/sbu area off`, any other line, another area command or ten
+minutes without an arrival end it. It is the ordinary [guide line](#one-line-at-a-time), so its rank and its way around walls are the same.
+
+The 16 steps are `data/world/island_ways.csv`: places from the `jump_pad` nodes of SkyHanni-REPO's island graphs (MIT), conditions from
+[our guide](game/guides/islands-and-travel-scrolls.md). Rebuild with `python tools/world/build_island_ways.py <SkyHanni-REPO folder> <commit>`. The pad from the Park to
+Galatea is on no map we know, so that step ends at Jungle Island. No place and no condition is checked live.
 
 **On the way.** Every 20 ticks the guide checks for an entrance at least 15 blocks closer, on foot where a way is known. It
 switches quietly. Entering the named area from any side ends the line immediately. At an NPC or another place the line ends by

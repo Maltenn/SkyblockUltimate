@@ -2028,6 +2028,8 @@ in the domain pattern catalogue, which currently has no registration hook for fe
 | `chat.world.fairy_soul_new` | observed | Skyblocker FairySouls.java and SkyHanni misc.fairy-souls.new · `SOUL! You found a Fairy Soul!` |
 | `chat.world.fairy_soul_already` | observed | Skyblocker FairySouls.java and SkyHanni misc.fairy-souls.duplicate · `You have already found that Fairy Soul!` |
 | `menu.world.fairy_souls_island` | VERIFIED | live 2026-12 recordings, SkyHanni FastFairySoulsPathfinder.kt misc.fairy-souls.lore · `Fairy Souls: 11/11`, `Fairy Souls: 3/12`, `Fairy Souls: 0/81` |
+| `menu.world.fairy_souls_rate` | VERIFIED | live recording 2026-12-14-menus, the Fairy Souls task in Ways to Level Up · `Per 5 Fairy Souls: +10 XP` |
+| `menu.world.fairy_souls_handed` | VERIFIED | the same icon, its progress · `540/590 XP` |
 
 Use the verified `menu.fairy_souls` type and only the first lore line. Skip and count
 unknown island names. The tab line under `Area:` counts the island the

@@ -32,8 +32,8 @@ torrhus,canyon torrhus_canyon,torrhus_canyon,Torrhus Canyon,,-720,94,141
 springs,spring,torrhus_canyon,Torrhus Springs,,-634,161,162
 safari,,torrhus_canyon,Critter Safari Entrance,,,,
 golem,gold golemforge,gold_mine,Golemforge,,-4,74,-278
-deep,deeper,deep_caverns,Deep Caverns,,-28,109,-382
-dwarves,mines dmines,dwarven_mines,Dwarven Mines,,-48,200,-121
+deep,,deep_caverns,Deep Caverns,,-28,109,-382
+dwarves,mines dmines deeper,dwarven_mines,Dwarven Mines,,-48,200,-121
 forge,,dwarven_mines,Forge,,0,149,-68
 basecamp,base camp glacite tunnel tunnels gt,dwarven_mines,Base Camp,,0,128,200
 crystals,hollows ch,crystal_hollows,Crystal Hollows,,,,
