@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.BazaarBook;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.features.items.AlertList.Alert;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
@@ -141,7 +142,7 @@ class PriceAlertsTest {
     @Test
     void theEditorChangesTheSameList() {
         var settings = game.kernel().settings();
-        var editor = new AlertEditList(settings, game.prices());
+        var editor = new AlertEditList(settings, game.prices(), () -> now);
         assertTrue(editor.entries().isEmpty());
         String id = editor.add(Map.of("item", "booster cookie", "side", "below", "price", "9m"));
         assertEquals("Booster Cookie below 9M", editor.entries().getFirst().name());
@@ -153,5 +154,50 @@ class PriceAlertsTest {
         assertThrows(IllegalArgumentException.class, () -> editor.add(Map.of("item", "", "price", "1")));
         editor.remove(id);
         assertEquals("", settings.get(PriceAlerts.LIST));
+    }
+
+    private void market(long buysWeek, long sellsWeek, BazaarBook.Level... offers) {
+        game.prices().bazaarBook("ENCHANTED_COOKIE", new BazaarBook(List.of(new BazaarBook.Level(59_000, 10, 1)),
+                List.of(offers), sellsWeek, buysWeek, now));
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+    }
+
+    @Test
+    void aThinMarketWaitsUntilItIsBigEnough() {
+        assertEquals("Alert: Enchanted Cookie below 61k, 1k traded a day, 100 for sale · now 60k",
+                command("alert enchanted cookie below 61k amount 100 volume 1000"));
+        assertEquals("ENCHANTED_COOKIE<61000;v1000;a100", game.kernel().settings().get(PriceAlerts.LIST));
+        assertEquals(0, told("Enchanted Cookie is"), "the market is not known");
+        market(3000, 3000, new BazaarBook.Level(60_000, 500, 3));
+        assertEquals(0, told("Enchanted Cookie is"), "too little is traded");
+        market(4000, 4000, new BazaarBook.Level(60_000, 60, 3), new BazaarBook.Level(62_000, 900, 3));
+        assertEquals(0, told("Enchanted Cookie is"), "only 60 at that price");
+        market(4000, 4000, new BazaarBook.Level(60_000, 60, 3), new BazaarBook.Level(61_000, 40, 3));
+        assertEquals(1, told("Enchanted Cookie is 60k"), game.said().toString());
+        market(10, 10, new BazaarBook.Level(60_000, 1, 1));
+        market(4000, 4000, new BazaarBook.Level(60_000, 600, 3));
+        assertEquals(1, told("Enchanted Cookie is"), "the price never left");
+        assertEquals("Volume and amount work for Bazaar items only", command("alert hyperion below 1b volume 5"));
+        assertEquals("Type a number such as 160 or 5k", command("alert enchanted cookie below 61k amount many"));
+        var list = game.kernel().settings().get(PriceAlerts.LIST);
+        assertEquals(list, AlertList.save(AlertList.parse(list)));
+    }
+
+    @Test
+    void theHistoryKeepsWhatWentOffAcrossAWarp() {
+        assertEquals("No alert has gone off yet", command("alert history"));
+        command("alert booster cookie below 9m");
+        cookie(8_900_000);
+        now = now.plusSeconds(3 * 3600);
+        game.warp("mini2B", "garden", "Apple", "00000000-0000-0000-0000-000000000001");
+        command("alert hyperion below 1b");
+        assertEquals("Hyperion was 950M · just now\nBooster Cookie was 8.9M · 3h ago", command("alert history"));
+        var editor = new AlertEditList(game.kernel().settings(), game.prices(), () -> now);
+        assertEquals("Now 8.9M · went off 3h ago", editor.entries().getFirst().detail());
+        assertEquals(4, editor.entries().getFirst().fields().size());
+        assertEquals(2, editor.entries().getLast().fields().size(), "no volume for the Auction House");
+        assertEquals("No alert has gone off yet", command("alert history clear"));
+        var many = java.util.stream.IntStream.range(0, 40).mapToObj(i -> new AlertLog.Fired(i, "A;1", false, 1.5)).toList();
+        assertEquals(AlertLog.LIMIT, AlertLog.parse(AlertLog.save(many)).size());
     }
 }

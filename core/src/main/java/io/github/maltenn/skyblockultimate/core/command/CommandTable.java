@@ -337,6 +337,9 @@ public final class CommandTable {
                     .form("", "List them").form("list", "List them").form("edit", "Open the editor")
                     .form("<item> below <price>", "When buying gets this cheap", "booster cookie below 9m")
                     .form("<item> above <price>", "When selling gives this much", "hyperion above 900m")
+                    .form("<item> below <price> volume <number>", "Only when so many are traded a day", "enchanted diamond below 1200 volume 50k")
+                    .form("<item> below <price> amount <number>", "Only when so many are there at that price", "enchanted diamond below 1200 amount 640")
+                    .form("history", "What went off").form("history clear", "Forget it")
                     .form("remove <item>", "Take its alerts away", "remove booster cookie")
                     .form("clear", "Remove all"),
             cmd("todo", Group.TRACK, "Your to-do list").also("tasks", "todos", "daily", "dailies")
@@ -387,6 +390,10 @@ public final class CommandTable {
                     .needs("mining.nucleus_profit", "in the Crystal Hollows").form("", "In all").form("last", "The last ones"),
             cmd("shafts", Group.TRACK, "Which Glacite Mineshafts you have seen").also("mineshaft", "mineshafts", "shaft")
                     .needs("mining.mineshaft", "in the Dwarven Mines").form("", "Every kind").form("<kind>", "One kind", "jade"),
+            cmd("cropgoal", Group.TRACK, "Milestone goal for one crop").also("cropgoals", "milestonegoal")
+                    .needs("garden.milestone_alert", "in the Garden").same(Map.of("list", ""))
+                    .form("", "Show your goals").form("<tier>", "For the crop you farm", "30")
+                    .form("<crop> <tier>", "For this crop", "wheat 30").form("<crop> off", "Take it away", "wheat off"),
             cmd("capsules", Group.TRACK, "Correct the Critter Capsules of the held tool").also("capsule")
                     .needs("garden.tool_level", "in the Garden").form("<number>", "How many it has dropped", "40"),
             cmd("magicfind", Group.TRACK, "Start a Diana Magic Find record again").also("mf")

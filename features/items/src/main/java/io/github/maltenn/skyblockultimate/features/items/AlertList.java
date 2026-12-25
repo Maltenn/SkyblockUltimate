@@ -20,12 +20,20 @@ final class AlertList {
     static final int LIMIT = 30;
     /** A price must leave its target by this share before the alert can speak again. */
     static final double BACK = 0.02;
-    private static final Pattern ENTRY = Pattern.compile("(?<id>[^<>,]{1,80})(?<side>[<>])(?<coins>[0-9]{1,14}(?:[.][0-9]{1,2})?)");
+    private static final Pattern ENTRY = Pattern.compile("(?<id>[^<>,]{1,80})(?<side>[<>])(?<coins>[0-9]{1,14}(?:[.][0-9]{1,2})?)"
+            + "(?:;v(?<traded>[0-9]{1,13}))?(?:;a(?<amount>[0-9]{1,13}))?");
     private static final Pattern AMOUNT = Pattern.compile("(?<n>[0-9][0-9,]{0,18}(?:[.][0-9]{1,9})?)(?<unit>[kmb]?)");
-    private static final Pattern TYPED = Pattern.compile("(?i)(?:(?<item>.+?)\\s+)??(?<side>below|under|above|over|<|>)\\s*(?<coins>\\S+)");
+    private static final Pattern TYPED = Pattern.compile("(?i)(?:(?<item>.+?)\\s+)??(?<side>below|under|above|over|<|>)\\s*(?<coins>\\S+)"
+            + "(?<tail>(?:\\s+(?:volume|amount)\\s+\\S+)*)");
 
-    /** @param below speak when the price is at or under the target, else at or over it */
-    record Alert(String id, boolean below, double target) {
+    /**
+     * @param below speak when the price is at or under the target, else at or over it
+     * @param traded speak only when so many are bought and sold at once in a day, 0 for any
+     * @param amount speak only when so many are on offer at the target or better, 0 for any
+     */
+    record Alert(String id, boolean below, double target, long traded, long amount) {
+        Alert(String id, boolean below, double target) { this(id, below, target, 0, 0); }
+
         String key() { return id + (below ? "<" : ">"); }
 
         boolean met(double price) { return below ? price <= target : price >= target; }
@@ -33,11 +41,23 @@ final class AlertList {
         /** Far enough on the other side to count as gone. */
         boolean left(double price) { return below ? price > target * (1 + BACK) : price < target * (1 - BACK); }
 
-        String words() { return (below ? "below " : "above ") + Format.coins(target); }
+        boolean plain() { return traded == 0 && amount == 0; }
+
+        String words() {
+            return (below ? "below " : "above ") + Format.coins(target)
+                    + (traded > 0 ? ", " + Format.shortNumber(traded) + " traded a day" : "")
+                    + (amount > 0 ? ", " + Format.shortNumber(amount) + (below ? " for sale" : " wanted") : "");
+        }
+
+        /** What makes this alert another one than the same item with other numbers. */
+        String saved() {
+            return key() + BigDecimal.valueOf(Math.round(target * 100), 2).stripTrailingZeros().toPlainString()
+                    + (traded > 0 ? ";v" + traded : "") + (amount > 0 ? ";a" + amount : "");
+        }
     }
 
     /** @param item what was typed before the side, empty for the product of the open page */
-    record Typed(String item, boolean below, double target) {}
+    record Typed(String item, boolean below, double target, long traded, long amount) {}
 
     private AlertList() {}
 
@@ -49,15 +69,56 @@ final class AlertList {
             if (!match.matches() || found.size() >= LIMIT) continue;
             double target = Double.parseDouble(match.group("coins"));
             if (!(target > 0)) continue;
-            var alert = new Alert(match.group("id").strip(), match.group("side").equals("<"), target);
+            var alert = new Alert(match.group("id").strip(), match.group("side").equals("<"), target,
+                    number(match.group("traded")), number(match.group("amount")));
             found.put(alert.key(), alert);
         }
         return List.copyOf(found.values());
     }
 
     static String save(List<Alert> alerts) {
-        return alerts.stream().map(alert -> alert.key() + BigDecimal.valueOf(Math.round(alert.target() * 100), 2)
-                .stripTrailingZeros().toPlainString()).collect(Collectors.joining(","));
+        return alerts.stream().map(Alert::saved).collect(Collectors.joining(","));
+    }
+
+    private static long number(String digits) { return digits == null ? 0 : Long.parseLong(digits); }
+
+    /** Whole items such as {@code 160} or {@code 5k}; nothing typed, 0 or "any" is no condition. */
+    static long items(String text) {
+        String typed = text.strip().toLowerCase(Locale.ROOT);
+        if (typed.isEmpty() || typed.equals("0") || typed.equals("any")) return 0;
+        try {
+            return Math.max(1, Math.round(coins(typed)));
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Type a number such as 160 or 5k");
+        }
+    }
+
+    /** Only the Bazaar tells how much is traded and offered. */
+    static Alert possible(Alert alert, Prices prices) {
+        boolean bazaar = prices.bazaarBuy(alert.id()).isPresent() || prices.bazaarSell(alert.id()).isPresent();
+        if (!alert.plain() && !bazaar && prices.lowestBin(alert.id()).isPresent()) {
+            throw new IllegalArgumentException("Volume and amount work for Bazaar items only");
+        }
+        return alert;
+    }
+
+    /** Bought and sold at once in a day, from Hypixel's own week. */
+    static OptionalDouble traded(String id, Prices prices) {
+        var book = prices.bazaarBook(id);
+        return book.isEmpty() ? OptionalDouble.empty()
+                : OptionalDouble.of((book.get().instantBuysWeek() + book.get().instantSellsWeek()) / 7.0);
+    }
+
+    /** Whether the market is as big as the alert asks. An unknown market is not. */
+    static boolean enough(Alert alert, Prices prices) {
+        if (alert.plain()) return true;
+        var book = prices.bazaarBook(alert.id()).orElse(null);
+        if (book == null || traded(alert.id(), prices).orElse(0) < alert.traded()) return false;
+        long there = 0;
+        for (var level : alert.below() ? book.sellOffers() : book.buyOrders()) {
+            if (alert.met(level.pricePerUnit())) there += level.amount();
+        }
+        return there >= alert.amount();
     }
 
     /** The list with this alert in it, in place of one for the same item and side. */
@@ -92,8 +153,15 @@ final class AlertList {
             throw new IllegalArgumentException("Say the item, below or above, and a price: /sbu alert booster cookie below 9m");
         }
         String side = match.group("side").toLowerCase(Locale.ROOT);
+        long traded = 0;
+        long amount = 0;
+        String[] tail = match.group("tail").strip().split("\\s+");
+        for (int i = 0; i + 1 < tail.length; i += 2) {
+            if (tail[i].equalsIgnoreCase("volume")) traded = items(tail[i + 1]);
+            else amount = items(tail[i + 1]);
+        }
         return new Typed(match.group("item") == null ? "" : match.group("item").strip(),
-                side.equals("below") || side.equals("under") || side.equals("<"), coins(match.group("coins")));
+                side.equals("below") || side.equals("under") || side.equals("<"), coins(match.group("coins")), traded, amount);
     }
 
     /** The id of what was typed: a name, an id, a book or shard, or the only item whose name holds every word. */
