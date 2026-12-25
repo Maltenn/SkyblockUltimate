@@ -46,7 +46,13 @@ final class FarmWeightHistory {
             tracker.setLabel("session_start", total.toPlainString());
             sessionStart = total;
         } else if (sessionStart == null) {
-            sessionStart = tracker.label("session_start").map(BigDecimal::new).orElse(total);
+            sessionStart = total;
+            try {
+                sessionStart = tracker.label("session_start").map(BigDecimal::new).orElse(total);
+            } catch (NumberFormatException ignored) {
+                // Replace an unreadable baseline.
+                tracker.setLabel("session_start", total.toPlainString());
+            }
         }
         if (live > 0) tracker.add("live", live);
         if (!day.equals(date)) {

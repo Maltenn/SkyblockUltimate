@@ -191,6 +191,10 @@ Jerry's timer runs without a Calendar visit. His borrowed perks change every six
 with four hours in the last step. Opening Calendar and Events can identify the borrowed
 mayor for that step, also after a warp. The order is random, so the name clears at each rotation.
 
+**Minister in the calendar** (`everyday.mayor.calendar`, on): Calendar and Events lists only the mayor's
+perks, so the minister and their one perk follow under them in the same tooltip. The lines stay away while the
+election data is unknown, from an older term or about another mayor, and if the game ever names the minister itself.
+
 The core service checks the keyless v2 election endpoint every 20 minutes on SkyBlock
 and at booth transitions. It keeps a disk copy and backs off on failure. At handover,
 the outgoing mayor expires even offline. A stale response is checked again after one
@@ -436,6 +440,39 @@ footer layout, numbers above 999, any required tab widget and the centred result
 Start, active, end, cancel, Bat Piñata and Bat Firework announcements still need samples.
 No patterns for those announcements are registered.
 
+## Beach ball (`everyday.beach_ball`)
+
+For the Year of the Seal. Nothing is read or shown until the game's BOUNCE BONANZA line says that a ball is up. From
+then on the card counts the bounces towards 40, where a ball pays its full 20 Fishy Treats, and a ring on the ground
+with the count shows where to stand. The ring turns green once you are on it. After the result the card shows
+bounces and treats, the session, treats per ball and per hour, and leaves after 30 seconds.
+
+**Whose ball.** The one that appeared within the last five seconds and is closest to you, at most 8 blocks away. Older
+balls and those farther away belong to others. The ball in hand is then followed by its entity until the result line, a
+warp, or three seconds without it.
+
+**Where it lands.** Stands are read every four ticks. `BeachBallFlight` fits a curve through all reads since the last
+bounce and takes the point where the ball is as low as at your bounces. With one bounce seen, the next flight needs two
+reads instead of three. A jump does not lift the ring. The path of a giant ball is not guessed: it shows the time left of
+its 60 seconds, and its bounces when the ball is found.
+
+| Under `everyday.beach_ball` | Default | Effect |
+| --- | --- | --- |
+| `enabled` | On | Everything below |
+| `landing` | On | The ring and the count beside it |
+| `full_line` | On | One small line at 40 bounces |
+
+Values start with `beach_ball.`: `up`, `giant`, `bounces`, `seconds_left`, `best` (saved per profile, own balls only),
+`last_bounces`, `last_treats` (30 seconds), `balls`, `treats`, `treats_per_hour`, `worth` (this session), `treats_total`.
+`worth` stays empty while Fishy Treats have no price. The `beach_ball.done` trigger gives `bounces`, `treats`, `giant`
+and `session`.
+
+### Not verified yet
+
+The chat lines come from SkyHanni, the ball's skin from its data repository, the 40 bounces from the wiki. Not seen live:
+the landing spot, how the ball flies after a slanted hit, who gets the start line of a giant ball, and which islands
+allow a ball (the feature works on all of them).
+
 ## Gifts (#812, `everyday.gifts`)
 
 Give or open gifts anywhere in SkyBlock. The card shows the session while holding a gift
@@ -453,6 +490,14 @@ the profile's prices (NPC on Ironman, Stranded and Bingo). Missing reward prices
 zero and show as unpriced. Missing gift prices also contribute zero, so net can be high.
 Skill XP and extra North Stars are separate counts.
 
+**Who already got one.** While you hold a White, Green or Red Gift, the name plate of every player you gifted has a
+green tick. Names come from the `+1 Unique Gift given!` line and are saved per profile (the newest 3,000). Hypixel's own
+sign over a player, green before your first gift and red after it, corrects the list, also for gifts from before the mod
+was installed: it has to float over the same player for three reads and be the only tag there, and a green
+one never undoes a gift given since the last warp. With `players` on `new` a
+star marks everybody not on the list instead, Ironman and Bingo players left out. It is not the default, because
+somebody you gifted before installing the mod would get a star too until their sign was read.
+
 ### Settings
 
 | Under `everyday.gifts` | Default | Effect |
@@ -460,6 +505,7 @@ Skill XP and extra North Stars are separate counts.
 | `enabled` | On | Track gifts across islands |
 | `hud` | On | Show the card during gifting, once you show it in `/sbu hud` (hidden by default) |
 | `held_only` | Off | Require a gift in hand for the card |
+| `players` | `done` | Name plates while a gift is held: `done` ticks players you gifted, `new` stars the others, `off` |
 | `unique_goal` | 600 | Choose 1 to 5000 players. The default comes from SkyHanni's 2023 counter |
 | `rare_line` | On | One small line for Santa and Party rewards only |
 | `goal_line` | On | One small line when a new unique gift reaches the goal |
@@ -490,7 +536,7 @@ Use `/sbu record` with `/sbu playtest start events full`. Check which side recei
 matching `ItemGained`. Capture stack amounts, North Star prefix and order, Party Gift
 ID and PARTY TIER lines. Check Generow's title, slot, lore and this year's unverified
 goal. Compare profiles to see whether unique progress is account-wide as SkyHanni assumes.
-Check the green and red ꤥ tags. Highlighting needs access to standalone tag colours.
+Check when the green and red ꤥ signs show and that no other tag sits on the same player.
 Gift chat filtering and collection log credit are follow-ups. Frozen Treasure and
 Reindrake tracking belong to separate features.
 
@@ -527,8 +573,8 @@ the tab and spawn, Skyblocker for the catch, and SkyHanni for defense and season
 ranked and unranked spawns, catch versus WOAH order, all six defense lines and locks
 on other islands.
 
-**Not done yet** — Island open status, Yeti and Reindrake catch counters, Refined Jyrre timer
-and Frozen Treasure highlighting. Warp stays key-only. For the Baker reminder see
+**Not done yet** — Island open status, Yeti and Reindrake catch counters and Frozen
+Treasure highlighting. Warp stays key-only. Refined Jyrre is timed in [Active effects](#active-effects-283). For the Baker reminder see
 [New Year Cakes](#new-year-cakes-everydaycakes).
 
 ## Active pet
@@ -718,6 +764,13 @@ Seal, Witch and Pig** (years 534, 536 and 539, then every twelfth, all year). Th
 
 An event that runs for hours (`isLong()`) leads the card only for the first `soon_minutes`; after that it
 stands behind whatever starts within the hour, so the Hunt or the Feast never hides the next Dark Auction.
+
+**Traveling Zoo pet** (`everyday.event_timers.zoo_pet`, on): Oringo's Legendary pets follow a fixed order of six.
+The card and the reminder name the pet ("Zoo · Lion"), and the zoo's icon in Calendar and Events adds what he asks,
+the total with the items at Bazaar prices, and the cheapest Legendary in the Auction House, green when that is
+cheaper. On Ironman and similar profiles only his price shows. The month pages name the pet on the zoo's days.
+Value: `event.traveling_zoo.pet`. The order comes from the wiki and agrees with SkyHanni; it was not checked at
+Oringo's shop yet.
 
 Checked against [the events guide](game/guides/events-calendar.md), the wiki's Event page and
 skyblockprogress.com/events; the other timers agreed. Not seen live yet: the calendar menu in Year 534.
@@ -1108,6 +1161,8 @@ Absolute deadlines and warning history are saved in the profile tracker.
 Consuming Moby-Duck: Collector's Edition starts a 60-minute timer. The game's “expires in”
 lines correct it and “has expired” ends it. Because it can run long, the card shows `soon`
 for up to five minutes past the estimate and `effects.next_seconds_left` reads 1 while waiting.
+A Refined Bottle of Jyrre starts a 60-minute timer named `Refined Jyrre`, and another bottle starts it again. It is
+not known whether `/effects` lists it, so a menu without it does not end the timer.
 The `Salts` tab widget supplies the full list of active salts. Salt expiry chat ends the exact
 name or a longer name starting with those words (Lushlilac matches Lushlilac Bonbon).
 If no warning fired, expiry gives a fallback title. Both use the same `other` timer switches.
@@ -3406,7 +3461,7 @@ game counts reset at the SkyBlock year boundary.
 
 All marks respect depth. No through-wall cues, target ranking, crosshair lines, input,
 NPC answers, auto-digs or claims. The API has no dropped anchor items. Only explicit
-no-fruit Anchor chat contributes. Fruit textures and a token shop planner are absent.
+no-fruit Anchor chat contributes. Fruit textures are absent.
 
 Under `everyday.carnival`, `card`, `goals`, `goal_line`, `tickets`, `fruit_solver`,
 `fruit_labels`, `fish` and `shootout` default on. `sound` defaults off. `result_seconds`
@@ -3420,6 +3475,25 @@ Use the optional Hub Carnival recording step. Check the Fisherman greeting, fish
 title, Fruits fraction, yearly reset, armor slots, lamp transitions, head height, estimated
 counts, score conversion and Carnival result box. The two wiki-only messages and speculative
 variants are listed in [game state](game-state.md#carnival).
+
+## Carnival perk planner (`everyday.carnival_perks`)
+
+On by default, and only visible beside the Carnival's own perk menus. There are six shops with 24 permanent perks,
+19,800 tokens in all.
+
+- **In a shop:** each unfinished perk with its level, the next tier and what is left ("150 of 600"), green when your
+  tokens cover the next tier, and the tokens still missing for the whole shop.
+- **In Carnival Perks:** all shops, the one whose event comes next first (a running mayor event counts as now), up to
+  three tiers your tokens buy right now in that order, and what is missing for everything. A shop you have not opened
+  says "open once", and sums then end in `+`.
+- **Games left:** missing tokens divided by your own average over about the last ten finished games. Without a
+  finished game it is left out.
+
+Levels and tokens are kept per profile. The price in the game's lore wins over the bundled list
+(`data/everyday/carnival_perks.csv`, NotEnoughUpdates-REPO, MIT), and a perk or tier the list does not know still
+counts. A menu with a shop's title but none of its perks is ignored.
+
+Not verified live: the cost lines, the slot layout and the token item. Use the optional Carnival perk planner step.
 
 ## Rabbit collection (`everyday.hoppity_collection`)
 

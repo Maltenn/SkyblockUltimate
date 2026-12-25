@@ -2,16 +2,20 @@ package io.github.maltenn.skyblockultimate.core.item;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.item.ItemBar;
+import io.github.maltenn.skyblockultimate.api.item.PriceCard;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.SlotBackground;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
+import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.item.SlotSurface;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
+import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
@@ -21,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.Set;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
@@ -315,5 +320,123 @@ class ItemOverlaysTest {
         later.getFirst().close();
         assertTrue(overlays.iconDecoration("B", List.of(), menu).isEmpty());
         assertEquals(List.of(), errors);
+    }
+
+    private static final Menu MENU = new Menu("test", "Test", Optional.empty(), 54, List.of());
+
+    @Test
+    void guidesSkipFailuresAndTheFirstFeatureHasTheSlot() {
+        var overlays = new SlotOverlayRegistry(thread, (owner, during, e) -> errors.add(owner + " " + during));
+        var first = Optional.of(new SlotOverlays.Guide("STICK", SlotDecoration.highlight(1)));
+        var second = Optional.of(new SlotOverlays.Guide("COAL", SlotDecoration.highlight(2)));
+        overlays.addGuides(Id.of("broken"), (slot, menu) -> { throw new AssertionError(); });
+        var a = overlays.addGuides(Id.of("a"), (slot, menu) -> slot == 10 ? first : Optional.empty());
+        var b = overlays.addGuides(Id.of("b"), (slot, menu) -> second);
+        assertEquals(first, overlays.guide(10, MENU));
+        assertEquals(second, overlays.guide(11, MENU));
+        assertEquals(List.of("broken guide for slot 10", "broken guide for slot 11"), errors);
+        a.close();
+        a.close();
+        assertEquals(second, overlays.guide(10, MENU));
+        b.close();
+        assertTrue(overlays.guide(10, MENU).isEmpty());
+    }
+
+    @Test
+    void menuPicturesSkipFailuresAndTheFirstFeatureHasTheSlot() {
+        var overlays = new SlotOverlayRegistry(thread, (owner, during, e) -> errors.add(owner + " " + during));
+        var shown = new MenuItem(10, "minecraft:apple", Optional.empty(), 1, "Apple", List.of());
+        var one = new MenuItem(10, "minecraft:coal", Optional.empty(), 1, "Coal", List.of());
+        var two = new MenuItem(10, "minecraft:stick", Optional.empty(), 1, "Stick", List.of());
+        assertFalse(overlays.hasMenuPictures());
+        overlays.addMenuPictures(Id.of("nothing"), (item, menu) -> null);
+        overlays.addMenuPictures(Id.of("broken"), (item, menu) -> { throw new IllegalStateException(); });
+        var a = overlays.addMenuPictures(Id.of("a"), (item, menu) -> Optional.of(one));
+        overlays.addMenuPictures(Id.of("b"), (item, menu) -> Optional.of(two));
+        assertEquals(Optional.of(one), overlays.menuPicture(shown, MENU));
+        assertEquals(List.of("broken menu picture for slot 10"), errors);
+        a.close();
+        a.close();
+        assertEquals(Optional.of(two), overlays.menuPicture(shown, MENU));
+    }
+
+    @Test
+    void iconsAreAskedOncePerMenuAndAgainWhenAFeatureLeaves() {
+        var overlays = new SlotOverlayRegistry(thread, (owner, during, e) -> errors.add(owner + " " + during));
+        var mark = Optional.of(SlotDecoration.highlight(1));
+        var other = Optional.of(SlotDecoration.highlight(2));
+        int[] calls = {0};
+        overlays.addIcons(Id.of("broken"), (name, lore, menu) -> { throw new AssertionError(); });
+        var a = overlays.addIcons(Id.of("a"), (name, lore, menu) -> {
+            calls[0]++;
+            return lore.isEmpty() ? Optional.empty() : mark;
+        });
+        overlays.addIcons(Id.of("b"), (name, lore, menu) -> other);
+        var here = Optional.of(MENU);
+        assertTrue(overlays.iconDecoration("Apple", List.of("x"), Optional.empty()).isEmpty(), "no menu is open");
+        assertTrue(overlays.iconDecoration("", List.of("x"), here).isEmpty());
+        for (int i = 0; i < 3; i++) assertEquals(mark, overlays.iconDecoration("Apple", List.of("x"), here));
+        assertEquals(other, overlays.iconDecoration("Apple", List.of(), here), "the lore belongs to the question");
+        assertEquals(2, calls[0]);
+        assertEquals(2, errors.size());
+        overlays.iconDecoration("Apple", List.of("x"),
+                Optional.of(new Menu("next", "Next", Optional.empty(), 54, List.of())));
+        assertEquals(3, calls[0]);
+        a.close();
+        assertEquals(other, overlays.iconDecoration("Apple", List.of("x"), here));
+    }
+
+    @Test
+    void rememberedSlotsStayFewAndRight() {
+        var overlays = new SlotOverlayRegistry(thread, (owner, during, e) -> errors.add(during));
+        int[] calls = {0};
+        overlays.addFirst(Id.of("a"), (item, menu) -> {
+            calls[0]++;
+            return Optional.of(SlotDecoration.text(item.id().substring(1), 1));
+        });
+        int many = SlotOverlayRegistry.CACHE_SIZE + 10;
+        for (int round = 0; round < 2; round++) {
+            for (int i = 0; i < many; i++) {
+                assertEquals("" + i, overlays.decoration(item("I" + i), Optional.empty()).orElseThrow().text().orElseThrow());
+            }
+        }
+        assertEquals(2 * many, calls[0], "the oldest are forgotten, so a full round asks again");
+    }
+
+    @Test
+    void anEstimateIsThePriceCardAndABrokenOneIsSkipped() {
+        var tips = new TooltipRegistry(thread, (owner, during, e) -> errors.add(owner + " " + during));
+        var plain = new PriceCard("Price", 5, "", false, List.of(), List.of(), List.of());
+        var estimate = new PriceCard("Value", 9, "", true, List.of(), List.of(), List.of());
+        assertTrue(tips.priceCard(item("X")).isEmpty());
+        tips.addPrice(Id.of("broken"), item -> { throw new IllegalStateException(); });
+        tips.addPrice(Id.of("plain"), item -> Optional.of(plain));
+        tips.addPrice(Id.of("later"), item -> Optional.of(new PriceCard("Other", 1, "", false, List.of(), List.of(), List.of())));
+        assertEquals(Optional.of(plain), tips.priceCard(item("X")));
+        var best = tips.addPrice(Id.of("estimate"), item -> Optional.of(estimate));
+        assertEquals(Optional.of(estimate), tips.priceCard(item("X")));
+        best.close();
+        assertEquals(Optional.of(plain), tips.priceCard(item("X")));
+        assertEquals(List.of("broken price for X", "broken price for X", "broken price for X"), errors);
+    }
+
+    @Test
+    void hiddenEnchantmentsAddUpAndTheAnswerIsAskedAgainAfterAChange() {
+        var tips = new TooltipRegistry(thread, (owner, during, e) -> errors.add(owner + " " + during));
+        var sharpness = new Tooltips.VanillaEnchant("Sharpness", 5, false);
+        var smite = new Tooltips.VanillaEnchant("Smite", 5, false);
+        assertEquals(0, tips.enchantRevision());
+        var a = tips.filterEnchantments(Id.of("a"), (lore, vanilla) -> Set.of(sharpness));
+        tips.filterEnchantments(Id.of("broken"), (lore, vanilla) -> { throw new AssertionError(); });
+        tips.filterEnchantments(Id.of("b"), (lore, vanilla) -> Set.of(smite));
+        long before = tips.enchantRevision();
+        assertEquals(Set.of(sharpness, smite), tips.hiddenEnchantments(List.of(), List.of(sharpness, smite)));
+        a.close();
+        long after = tips.enchantRevision();
+        assertNotEquals(before, after);
+        a.close();
+        assertEquals(after, tips.enchantRevision(), "nothing changed");
+        assertEquals(Set.of(smite), tips.hiddenEnchantments(List.of(), List.of(sharpness, smite)));
+        assertEquals(List.of("broken vanilla enchantments"), errors, "told once, not every frame");
     }
 }

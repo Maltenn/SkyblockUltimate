@@ -148,4 +148,18 @@ class AlertCenterTest {
         bare.toast("Rule", "c", 1);
         assertEquals(List.of("a", "b", "Rule: c"), log);
     }
+
+    @Test
+    void aNewBannerIsNotClearedByTheTimerOfTheOneBefore() {
+        alerts.title("first", 1);
+        advance(15);
+        alerts.title("c".repeat(130), 2);
+        advance(10);
+        assertEquals(Optional.of("c".repeat(120)), values.get(AlertCenter.TITLE));
+        advance(29);
+        assertEquals(true, values.get(AlertCenter.TITLE).isPresent());
+        advance(1);
+        assertEquals(Optional.empty(), values.get(AlertCenter.TITLE));
+        assertEquals(0, scheduler.pending());
+    }
 }

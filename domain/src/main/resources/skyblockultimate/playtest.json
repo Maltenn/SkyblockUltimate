@@ -568,6 +568,58 @@
           ]
         },
         {
+          "id": "carnival_perks",
+          "title": "Carnival perk planner",
+          "where": "Hub, Carnival (Foxy's Chivalrous Carnival only)",
+          "todo": [
+            "Record with /sbu record",
+            "Open Carnival Perks, then each of its six shops",
+            "Hover a perk with tiers left and a finished one",
+            "Buy one tier, then go back to Carnival Perks",
+            "Play a game and open it once more"
+          ],
+          "judge": [
+            "Levels and costs match the lore, note the cost lines",
+            "Token count matches, also right after buying",
+            "Shops are sorted by the event that comes next",
+            "Games left fits your usual tokens per game",
+            "Panel never covers the tooltip"
+          ],
+          "features": ["event-carnival-shop"],
+          "enable": [
+            "everyday.carnival",
+            "everyday.carnival_perks"
+          ],
+          "optional": true
+        },
+        {
+          "id": "calendar_notes",
+          "title": "Calendar notes and Refined Jyrre",
+          "where": "Hub; Oringo during the Traveling Zoo",
+          "todo": [
+            "Record with /sbu record",
+            "In Calendar and Events, hover the mayor and the zoo",
+            "Open Early Summer or Early Winter, hover day 1",
+            "During a zoo, open Oringo's shop",
+            "Drink a Refined Bottle of Jyrre, open /effects and tab"
+          ],
+          "judge": [
+            "Minister and perk stand under the mayor once",
+            "Legendary pet and price match Oringo's shop",
+            "The local start time is still under the countdown",
+            "Refined Jyrre shows once with an hour left",
+            "Note the name of the effect in /effects and tab"
+          ],
+          "features": ["event-minister-calendar", "event-zoo-pet", "event-jyrre-timer"],
+          "enable": [
+            "everyday.mayor",
+            "everyday.event_timers",
+            "everyday.effects",
+            "items.calendar_time"
+          ],
+          "optional": true
+        },
+        {
           "id": "earn",
           "title": "Coins, skills and pickups",
           "todo": [
@@ -4350,13 +4402,40 @@
           "optional": true
         },
         {
+          "id": "fishing_cues",
+          "title": "Slugfish, party and spot",
+          "where": "Crimson Isle lava, with a friend",
+          "todo": [
+            "Slugfish timer: any lava, then fish the isle's lava",
+            "Reel some bites just after 20s, note the first Slugfish",
+            "Let a friend's mod write a rare catch to the party",
+            "Hold a big hit until a fresh Thunder is not immune",
+            "Turn on Hide players at my bobber in a busy spot"
+          ],
+          "judge": [
+            "Slugfish never bites before the card says so",
+            "Party notice names friend, creature and distance once",
+            "First damage lands when the immune text ends",
+            "Strangers at the bobber vanish, party stays"
+          ],
+          "features": ["fish-party-catches", "fish-slug-timer", "fish-dye-meter", "fish-frog-lotus", "fish-spawn-immunity", "fish-hide-near-bobber"],
+          "enable": [
+            "fishing.slugfish",
+            "fishing.party_catches",
+            "fishing.rare_highlight",
+            "fishing.clutter"
+          ],
+          "optional": true
+        },
+        {
           "id": "trophy_frogs",
           "title": "Trophy frogs",
           "where": "Galatea, wherever trophy frogs bite",
           "todo": [
             "Start /sbu record, fish until a trophy frog",
             "Open the game's trophy frog collection menu",
-            "Hover a few frogs, note their tier lines"
+            "Hover a few frogs, note their tier lines",
+            "Compare the Lotus on a frog with Ribery's trade"
           ],
           "judge": [
             "Frog catch line matches chat.fishing.trophy_frog",
@@ -4364,6 +4443,7 @@
             "Menu title matches menu.fishing.trophy_frogs",
             "Frog lore tiers read like Bronze ✔ (12)",
             "Frog card and grid match the game's menu",
+            "Lotus on the tooltip is what Ribery gives",
             "New frog title once; dup line shows (#n · dup)"
           ],
           "features": [
@@ -5465,6 +5545,40 @@
           "optional": true
         },
         {
+          "id": "commission_calls",
+          "title": "Commission calls and the daily bonus",
+          "where": "Dwarven Mines, with an Abiphone",
+          "todo": [
+            "Open your Abiphone where Queen Mismyla and Fred are listed",
+            "Run /sbu key set 1 call {mining.call} and bind key 1",
+            "Finish a commission away from the King",
+            "Press the key once, then look at the menu",
+            "Claim it, then finish one near the King",
+            "Call Fred deep in the mines until the signal is bad",
+            "Press the key again",
+            "Warp to the Hub with something ready in the Forge"
+          ],
+          "judge": [
+            "Check chat.mining.commission_complete",
+            "The notice names /call mismyla only away from the King",
+            "One press makes one call and opens Commissions",
+            "Claimable books have a green border, others a percent",
+            "The daily bonus counts once per commission",
+            "Note if the bonus is paid at the hand-in",
+            "Bad signal shows a line and the key calls Fred",
+            "The Forge alert comes once"
+          ],
+          "features": ["mine-commission-call", "mine-commission-menu", "mine-daily-commissions", "mine-forge-go"],
+          "enable": [
+            "mining.call",
+            "mining.commission_menu",
+            "mining.daily_commissions",
+            "mining.forge",
+            "mining.hud"
+          ],
+          "optional": true
+        },
+        {
           "id": "dailies",
           "title": "King, Star Cult and Don",
           "where": "Dwarven Mines: Royal Palace, cult room, Don Expresso",
@@ -6297,6 +6411,39 @@
           "optional": true
         },
         {
+          "id": "farm_alerts",
+          "title": "Pest cooldown and farming goals",
+          "todo": [
+            "Turn on the pest cooldown warning, set a milestone goal",
+            "Open every page of your Accessory Bag",
+            "Farm until pests spawn twice, look at Tab near the end",
+            "Hold Left Alt while farming, then pause for a minute"
+          ],
+          "judge": [
+            "Countdown matches Tab, one warning per spawn",
+            "Goal time and Sowdust per hour look right",
+            "Filter perk matches your item, no line without one"
+          ],
+          "features": ["farm-pest-cooldown", "farm-milestone-soon", "farm-season-perk", "farm-sowdust-rate"],
+          "enable": ["garden.hud", "garden.pest_cooldown", "garden.milestone_alert", "garden.sowdust", "garden.season_perk"],
+          "optional": true
+        },
+        {
+          "id": "charmed",
+          "title": "Charmed visitors",
+          "todo": [
+            "Turn on Colour uncharmed visitors",
+            "Open the offer of a charmed visitor, then the Logbook"
+          ],
+          "judge": [
+            "The Logbook panel counts the visitor as charmed",
+            "Only the others are coloured"
+          ],
+          "features": ["farm-visitor-charmed"],
+          "enable": ["garden.visitor_log"],
+          "optional": true
+        },
+        {
           "id": "mantid",
           "title": "Mantid and tool sounds",
           "todo": [
@@ -6947,6 +7094,29 @@
           ],
           "features": ["farm-contest-rewards"],
           "enable": ["garden.contest_rewards", "garden.contest", "garden.contest_medals"],
+          "optional": true
+        },
+        {
+          "id": "contest_planning",
+          "title": "Contest planning",
+          "where": "Hub: the calendar, Jacob and Anita",
+          "todo": [
+            "Set your crops in Jacob's contest",
+            "Open the calendar, then two of its months",
+            "Hover Extra Farming Fortune at Anita",
+            "Carry Zorro's Cape, open Your Contests",
+            "Wear the cape and open it again",
+            "In a Grand Feast, open the baker's shop"
+          ],
+          "judge": [
+            "Marked days have your crops, boosted is right",
+            "Contest times match the calendar",
+            "Anita's next tier matches her price",
+            "The cape hint is gone once you wear it",
+            "Kernels and their prices match the shop"
+          ],
+          "features": ["farm-contest-calendar", "farm-contest-fortune", "farm-contest-cape", "farm-anita-plan", "farm-kernel-value"],
+          "enable": ["garden.contest", "garden.contest_calendar", "garden.contest_cape", "garden.anita_plan", "garden.shops"],
           "optional": true
         },
         {
@@ -8996,6 +9166,28 @@
       "minutes": 20,
       "steps": [
         {
+          "id": "beach_ball",
+          "title": "Bouncy Beach Ball",
+          "where": "Hub, Year of the Seal, two beach balls",
+          "todo": [
+            "Throw a ball and keep it up for five bounces",
+            "Stand on the ring each time",
+            "Do it again beside other players' balls",
+            "Join a giant ball if there is one"
+          ],
+          "judge": [
+            "Nothing shows before the throw",
+            "Bounces match the number in chat",
+            "The ring sits where the ball comes down",
+            "The ring follows your ball, not another one",
+            "Session treats match your inventory",
+            "Note where else than the Hub a ball works"
+          ],
+          "features": ["event-beach-ball"],
+          "enable": ["everyday.beach_ball"],
+          "optional": true
+        },
+        {
           "id": "gifts",
           "title": "Winter gifts",
           "where": "Hub, Season of Jerry or December, stack of White Gifts",
@@ -9005,7 +9197,8 @@
             "Gift one new player and one you gifted before",
             "Let someone open your gift and open one meant for you",
             "Try to place a gift near spawn and next to an NPC",
-            "Place one and let the player leave before opening"
+            "Place one and let the player leave before opening",
+            "Hold a gift in a crowd and look at the name plates"
           ],
           "judge": [
             "Used rises once per placement and falls on refund",
@@ -9014,9 +9207,11 @@
             "Does the giver get a reward line too?",
             "Note exact item amount text (2x …)",
             "Note the goal shown in Generow's lore",
-            "No card outside gifting"
+            "No card outside gifting",
+            "Gifted players get a tick only while you hold a gift",
+            "Note who has a green or red sign overhead, and when it shows"
           ],
-          "features": ["event-gifts"],
+          "features": ["event-gifts", "event-gift-players"],
           "enable": ["everyday.gifts"],
           "optional": true
         },
@@ -9527,6 +9722,26 @@
             "Note the egg head texture and whether the stand is invisible"
           ],
           "features": ["hoppity-eggs"],
+          "enable": ["world.hoppity_eggs"],
+          "optional": true
+        },
+        {
+          "id": "hoppity_locator",
+          "title": "Egglocator",
+          "where": "Hub or any egg island during Hoppity's Hunt (Spring)",
+          "todo": [
+            "Record with /sbu record",
+            "Use the Egglocator with an egg out, click again in flight",
+            "Follow the line and collect the egg",
+            "Use it once more from far away, then warp"
+          ],
+          "judge": [
+            "One Egg mark while the particles still fly",
+            "The egg is at the mark, the line leads there",
+            "The mark leaves with the egg and after the warp",
+            "Note any Egg? or unclear line, and where the egg was"
+          ],
+          "features": ["hoppity-egglocator"],
           "enable": ["world.hoppity_eggs"],
           "optional": true
         },

@@ -2,8 +2,10 @@
 import json
 import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import report  # noqa: E402
@@ -85,6 +87,21 @@ class ReportTest(unittest.TestCase):
     def test_audio_start_reads_local_time(self):
         self.assertAlmostEqual(report.parse_start("2026-12-17T20:15:03+00:00"),
                                1797538503000, delta=1)
+
+    def test_another_model_makes_a_new_transcript(self):
+        class Model:
+            def __init__(self, name, **_):
+                self.name = name
+
+            def transcribe(self, *_, **__):
+                return [types.SimpleNamespace(start=0, end=1, text=self.name)], None
+
+        with tempfile.TemporaryDirectory() as folder, \
+                mock.patch.dict(sys.modules, faster_whisper=types.SimpleNamespace(WhisperModel=Model)):
+            audio = Path(folder) / "a.wav"
+            audio.write_bytes(b"")
+            self.assertEqual("small", report.transcribe(audio, "small", None)[0]["text"])
+            self.assertEqual("medium", report.transcribe(audio, "medium", None)[0]["text"])
 
 
 if __name__ == "__main__":
