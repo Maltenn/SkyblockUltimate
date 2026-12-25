@@ -24,7 +24,12 @@ public final class HoppityEggPatterns {
             "^\\[NPC\\] Hoppity: Simply exquisite.*$",
             "[NPC] Hoppity: Simply exquisite! I don't think I'll ever get tired of chocolate.");
 
-    private static final String FROM = "(?:(?:Party|Guild|All) > )?(?:\\[[^\\]]+] )*(?<sender>\\w{1,16})(?: \\[[^\\]]+])?: ";
+    /**
+     * Shares go out in public chat: a SkyBlock level, a profile emblem and ranks can stand before the name, a guild
+     * rank or badge after it. Source: SkyHanni PlayerChatManager.kt global, privateislandrank, guild.
+     */
+    private static final String FROM = "(?:(?:Party|Guild|Co-op|All) > )?(?:(?:\\[[^\\]]+]|[^\\w\\s:\\[]{1,2}) )*"
+            + "(?<sender>\\w{1,16})(?: (?:\\[[^\\]]+]|[^\\w\\s:\\[]))?: ";
 
     /** Source: SkyHanni HoppityEggsManager.kt egg.spawned and ChatFilter.kt hoppity-egg-appear; OBSERVED. */
     public static final TextPattern SPAWN = TextPattern.anchored("chat.hoppity.egg_spawned",
@@ -71,10 +76,11 @@ public final class HoppityEggPatterns {
             "[SkyHanni]", FROM + "\\[SkyHanni] " + MEAL + " Chocolate Egg located at x: (?<x>-?\\d{1,9}), y: (?<y>-?\\d{1,9}), z: (?<z>-?\\d{1,9})(?: \\((?<note>.*)\\))?",
             "CalMWolfs: [SkyHanni] Breakfast Chocolate Egg located at x: 142, y: 71, z: -453",
             "CalMWolfs: [SkyHanni] Breakfast Chocolate Egg located at x: 142, y: 71, z: -453 (hidden note)",
+            "[264] ♫ [MVP+] Player1: [SkyHanni] Lunch Chocolate Egg located at x: 142, y: 71, z: -453 (on a lower platform)",
             "Party > [MVP+] CalMWolfs: [SkyHanni] Breakfast Chocolate Egg located at x: 142, y: 71, z: -453",
             "Guild > CalMWolfs: [SkyHanni] Breakfast Chocolate Egg located at x: 142, y: 71, z: -453");
 
-    /** Source: Skyblocker EggFinder.java shareLocation, no reference example; UNVERIFIED. */
+    /** Source: Skyblocker EggFinder.java shareLocation, which writes this line itself; OBSERVED. */
     public static final TextPattern BLOCKER = TextPattern.anchored("chat.hoppity.egg_shared_skyblocker",
             "[Skyblocker]", FROM + "\\[Skyblocker] Chocolate " + MEAL + " Egg found at (?<x>-?\\d{1,9}), (?<y>-?\\d{1,9}), (?<z>-?\\d{1,9})",
             "Name: [Skyblocker] Chocolate Lunch Egg found at 12, 70, -40");

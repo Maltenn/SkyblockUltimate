@@ -33,7 +33,8 @@ class RecipeBookSearchTest {
 
     @Test void kindsUsesAndSpecialNames() {
         assertEquals("Frog (Common)", index.name("FROG;0"));
-        assertEquals("Attribute Shard Fig Sharpening 1", index.name("ATTRIBUTE_SHARD_FIG_SHARPENING;1"));
+        assertEquals("Bogged Shard", index.name("SHARD_SEA_ARCHER"));
+        assertEquals("Looting VII Book", index.name("ENCHANTMENT_LOOTING_NEW_7"));
         assertEquals("Growth VII Book", index.name("ENCHANTMENT_GROWTH_7"));
         assertTrue(find("@npc frog common").contains("FROG;0"));
         assertTrue(find("@kat uses:FROG;0").contains("FROG;0"));

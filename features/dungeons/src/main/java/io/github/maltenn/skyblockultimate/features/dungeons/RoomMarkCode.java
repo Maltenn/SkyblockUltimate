@@ -19,13 +19,17 @@ final class RoomMarkCode {
         String rows = marks.stream().filter(m -> !m.learned()).map(m -> m.room() + "|" + m.x()
                 + "|" + m.y() + "|" + m.z() + "|" + m.label() + (plain ? "" : "|" + m.kind() + "|" + m.pack() + "|"
                 + m.look().hex() + "|" + m.look().shape() + "|" + m.look().size())).collect(Collectors.joining("\n"));
+        return pack(plain ? PREFIX : STYLED, rows);
+    }
+
+    static String pack(String prefix, String rows) {
         var bytes = new ByteArrayOutputStream();
         try (var stream = new DeflaterOutputStream(bytes)) {
             stream.write(rows.getBytes(StandardCharsets.UTF_8));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
-        String code = (plain ? PREFIX : STYLED) + Base64.getUrlEncoder().withoutPadding().encodeToString(bytes.toByteArray());
+        String code = prefix + Base64.getUrlEncoder().withoutPadding().encodeToString(bytes.toByteArray());
         if (code.length() > 65536) throw new IllegalArgumentException("Code too long. Copy one room");
         return code;
     }
@@ -33,19 +37,7 @@ final class RoomMarkCode {
     static Preview read(String code) {
         boolean styled = code.startsWith(STYLED);
         if (!styled && !code.startsWith(PREFIX)) throw new IllegalArgumentException("Not a room mark code");
-        if (code.length() > 65536) throw new IllegalArgumentException("Room mark code too long");
-        String rows;
-        try (var inflater = new Inflater()) {
-            var bytes = new ByteArrayInputStream(Base64.getUrlDecoder().decode(code.substring(PREFIX.length())));
-            try (var input = new InflaterInputStream(bytes, inflater)) {
-                byte[] raw = input.readNBytes(LIMIT + 1);
-                if (raw.length > LIMIT || !inflater.finished() || inflater.getRemaining() != 0 || bytes.available() != 0)
-                    throw new IOException();
-                rows = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(raw)).toString();
-            }
-        } catch (IOException | IllegalArgumentException damaged) {
-            throw new IllegalArgumentException("Damaged or oversized room mark code");
-        }
+        String rows = unpack(PREFIX, code);
         var marks = new ArrayList<RoomMark>();
         String[] lines = rows.isEmpty() ? new String[0] : rows.split("\n", RoomMarkBook.MAX + 1);
         if (lines.length > RoomMarkBook.MAX) throw new IllegalArgumentException("More than 600 marks");
@@ -62,5 +54,21 @@ final class RoomMarkCode {
             }
         }
         return new Preview(List.copyOf(marks), lines.length - marks.size());
+    }
+
+    /** Another player's text: bounded, and damaged text gives one clear message. */
+    static String unpack(String prefix, String code) {
+        if (code.length() > 65536) throw new IllegalArgumentException("Room code too long");
+        try (var inflater = new Inflater()) {
+            var bytes = new ByteArrayInputStream(Base64.getUrlDecoder().decode(code.substring(prefix.length())));
+            try (var input = new InflaterInputStream(bytes, inflater)) {
+                byte[] raw = input.readNBytes(LIMIT + 1);
+                if (raw.length > LIMIT || !inflater.finished() || inflater.getRemaining() != 0 || bytes.available() != 0)
+                    throw new IOException();
+                return StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(raw)).toString();
+            }
+        } catch (IOException | IllegalArgumentException damaged) {
+            throw new IllegalArgumentException("Damaged or oversized room code");
+        }
     }
 }

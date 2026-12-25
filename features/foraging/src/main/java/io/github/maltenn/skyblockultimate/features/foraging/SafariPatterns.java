@@ -17,7 +17,10 @@ final class SafariPatterns {
     /** Source: SkyHanni HideyhoFinder.kt found-after-hiding; OBSERVED */
     static final TextPattern FOUND = TextPattern.anchored("foraging.hideyho.found", "Hideyho",
             MOB + "Aah! You found me!?", "[MOB] Hideyho: Aah! You found me!");
-    /** Source: SkyHanni ScoreboardPattern.kt captured-mobs; OBSERVED */
+    /**
+     * Source: SkyHanni 9.8.0 ScoreboardPattern.kt captured-mobs; OBSERVED. SkyHanni has removed that file since, so it
+     * could not be checked again on 2026-12-24.
+     */
     static final TextPattern CAPTURED = TextPattern.of("foraging.safari.captured",
             "Captured Mobs: (?<count>[0-9]+(?:,[0-9]{3})*)",
             "Captured Mobs: 0", "Captured Mobs: 14", "Captured Mobs: 1,204");

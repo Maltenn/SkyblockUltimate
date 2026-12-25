@@ -229,4 +229,12 @@ class SuperiorDragonTest {
         assertEquals("superior", values.get(SuperiorDragon.RECENT).orElseThrow());
         assertTrue(values.get(SuperiorDragon.KIND).isEmpty());
     }
+
+    /** Live the dragon stands under the Area line (recording 2026-12-17). */
+    @Test
+    void tabLineUnderTheArea() {
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of(GameText.of("Info"),
+                GameText.of("Area: The End"), GameText.of(" Gems: 5"), GameText.of(" Dragon: (Superior)"))));
+        assertEquals(1, superior.size());
+    }
 }
