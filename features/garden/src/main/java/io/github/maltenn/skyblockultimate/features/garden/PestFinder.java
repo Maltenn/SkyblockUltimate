@@ -205,13 +205,17 @@ public final class PestFinder implements Feature {
     private void profile(Optional<String> id) {
         String key = id.orElse("");
         Session session = SESSIONS.get(values);
+        boolean first = grid == null;
         // A warp hides the profile id for a moment: that is no other profile.
         if (session == null || !key.isEmpty() && !session.profile.equals(key)) {
             session = new Session(key, new PlotGrid());
             SESSIONS.put(values, session);
         }
+        boolean same = grid == session.grid;
         grid = session.grid;
         layout.set(grid.layout());
+        // The id comes after the tab list. What was read since the warp stays, and is not told again.
+        if (same && !first && !key.isEmpty()) return;
         reset();
         alive(values.get(Pests.ALIVE));
     }
