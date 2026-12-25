@@ -37,7 +37,7 @@ class DungeonPatternTest {
                 PersonalSecrets.SEARCHED, PersonalSecrets.BAT, QuizYear.YEAR, SaverPatterns.BONZO,
                 SaverPatterns.SPIRIT, SaverPatterns.PHOENIX, SaverPatterns.COOLDOWN, SimonPatterns.PROGRESS,
                 BossDeathCues.DEATH, SplitCues.START, SplitCues.OPEN, SplitCues.ENTRY, SplitCues.END, SplitCues.BONZO.cue(),
-                SplitCues.SCARF.cue(), SplitCues.GUARDIANS.cue(), SplitCues.PROFESSOR.cue(),
+                KuudraCues.STUN, SplitCues.SCARF.cue(), SplitCues.GUARDIANS.cue(), SplitCues.PROFESSOR.cue(),
                 SplitCues.TERRACOTTAS.cue(), SplitCues.GIANTS.cue(), SplitCues.MAXOR.cue(),
                 SplitCues.STORM.cue(), SplitCues.TERMS.cue(), SplitCues.GOLDOR.cue(), SplitCues.NECRON.cue(),
                 TeamPatterns.TEAMMATE, TeamPatterns.REVIVED, TeamPatterns.ULT, TeamPatterns.STONES,

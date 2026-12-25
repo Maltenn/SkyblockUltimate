@@ -88,7 +88,7 @@ public final class SimonSays implements Feature {
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).takesTurns("dungeons.score", 80).name("Simon Says")
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 270)).show(Show.ALWAYS)
                 .content(v -> DungeonCard.alone(v, reader -> reader.get(CARD).map(Card::render).orElse(Element.EMPTY)))
-                .preview(CARD, new Card("Stage 3/5", "B3 · A1 · D4", "Press 2/3", Tone.ACCENT)).build()));
+                .preview(CARD, new Card("Stage 3/4", "B3 · A1 · D4", "Press 2/3", Tone.ACCENT)).build()));
         context.own(this::release);
         for (var setting : List.of(HUD, MARKS, AHEAD, NUMBERS, FILL, COLOR_NEXT, COLOR_LATER)) {
             context.own(settings.onChange(setting, ignored -> redraw()));
@@ -292,7 +292,7 @@ public final class SimonSays implements Feature {
             label = "Press " + (seq.progress() + 1) + "/" + seq.stage();
             tone = Tone.ACCENT;
         }
-        card.set(new Card((polling == null ? "" : "~") + "Stage " + seq.stage() + "/5",
+        card.set(new Card((polling == null ? "" : "~") + "Stage " + seq.stage() + "/" + SimonSequence.STAGES,
                 String.join(" · ", names), label, tone));
     }
 }

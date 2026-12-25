@@ -107,6 +107,8 @@ class DungeonsTest {
         List<Map<String, Object>> keys = new ArrayList<>();
         List<String> lines = Lines.of(harness);
         harness.services().triggers().listen(Id.of("dungeon.key"), keys::add);
+        harness.kernel().services().get(Settings.class).set(DungeonCallouts.KEYS, true);
+        harness.kernel().services().get(Settings.class).set(DungeonCallouts.BLOOD, true);
         harness.accept(chat("[MVP+] Player1 has obtained Wither Key!"));
         harness.accept(chat("[BOSS] The Watcher: That will be enough for now."));
         harness.accept(chat("PUZZLE FAIL! Player2 killed a Blaze in the wrong order! Yikes!"));

@@ -18,6 +18,7 @@ class KuudraCuesTest {
         assertFalse(DOWN.compiled().matcher("KUUDRA DOWN! gg").find());
         assertFalse(START.compiled().matcher("[NPC] Elle: ARGH!").find());
         assertTrue(STUN.compiled().matcher("That looks like it hurt!").matches());
+        assertTrue(STUN.compiled().matcher("[MVP+] Alex destroyed one of Kuudra's pods!").matches());
         assertTrue(LAIR.compiled().matcher("[NPC] Elle: What just happened? Is this it?").matches());
     }
 
