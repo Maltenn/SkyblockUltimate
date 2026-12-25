@@ -386,7 +386,7 @@
   "skyblockultimate.setting.mining.spread_map.linger_seconds": "Keep after the last block, seconds",
   "skyblockultimate.feature.mining.treasure_chests": "Treasure chests",
   "skyblockultimate.feature.mining.treasure_chests.desc": "Marks chests you uncover while mining and counts down until they disappear.",
-  "skyblockultimate.feature.mining.treasure_chests.words": "powder crystal hollows lockpick timer highlight loot open despawn chest",
+  "skyblockultimate.feature.mining.treasure_chests.words": "powder crystal hollows lockpick timer highlight loot open despawn chest great explorer",
   "skyblockultimate.setting.mining.treasure_chests.label": "Seconds above the chest",
   "skyblockultimate.setting.mining.treasure_chests.through_walls": "Show my own through walls",
   "skyblockultimate.setting.mining.treasure_chests.max_marked": "Most chests marked",

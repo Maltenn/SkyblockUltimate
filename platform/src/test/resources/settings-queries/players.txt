@@ -186,27 +186,26 @@ mana number > appearance.chat
 healthbar > appearance.chat
 slayer drops > combat.slayer_profit
 glaciate > mining.cold
-# found once the search words of docs/audits/2026-12-24/ux-settings-names.tsv are in; then take the "#" away
-#f7 terminal solver > dungeons.terminal_order
-#terminal solvers > dungeons.terminal_order
-#kick low cata > dungeons.party_finder
-#maddox call > combat.slayer_rewards
-#reaper scythe cooldown > everyday.cooldowns
-#great explorer chest > mining.treasure_chests
-#shark counter > fishing.species
-#hide boop > everyday.chat_filter
-#item list > items.recipe_book
-#ah underbid > items.ah_undercut
-#copy underbid price > items.ah_undercut
-#hide players hub > performance.limits
-#low fps > performance.limits
-#animations 1.7 > performance.held_item
-#hide front camera > everyday.camera_views
-#chocolate factory > items.chocolate_factory
-#helmet cooldown > everyday.cooldowns
-#wand of atonement > everyday.cooldowns
-#drop alert > everyday.chat_alerts
-#stop watch > everyday.timers
-#term helper > dungeons.terminal_order
-#stop chat spam > everyday.chat_filter
-#dungeon timer > dungeons.splits
+f7 terminal solver > dungeons.terminal_order
+terminal solvers > dungeons.terminal_order
+kick low cata > dungeons.party_finder
+maddox call > combat.slayer_rewards
+reaper scythe cooldown > everyday.cooldowns
+great explorer chest > mining.treasure_chests
+shark counter > fishing.species
+hide boop > everyday.chat_filter
+item list > items.recipe_book
+ah underbid > items.ah_undercut
+copy underbid price > items.ah_undercut
+hide players hub > performance.limits
+low fps > performance.limits
+animations 1.7 > performance.held_item
+hide front camera > everyday.camera_views
+chocolate factory > items.chocolate_factory
+helmet cooldown > everyday.cooldowns
+wand of atonement > everyday.cooldowns
+drop alert > everyday.chat_alerts
+stop watch > everyday.timers
+term helper > dungeons.terminal_order
+stop chat spam > everyday.chat_filter
+dungeon timer > dungeons.splits

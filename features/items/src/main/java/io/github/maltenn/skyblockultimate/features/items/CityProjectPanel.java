@@ -90,7 +90,7 @@ record CityProjectPanel(Element card, Long count, long expires, Element button, 
                 ? append(before, targets, prices) : before;
         Element button = null;
         if (!before.equals(after)) {
-            button = Ui.header("+ Shopping list");
+            button = Ui.header("+ Buy list");
             rows.add(button);
         }
         return new CityProjectPanel(rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("City Project"), rows),

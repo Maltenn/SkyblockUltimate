@@ -35,7 +35,7 @@
   "skyblockultimate.setting.foraging.capsule.label": "Name and time on the mark",
   "skyblockultimate.setting.foraging.capsule.rarity_colors": "Color by rarity",
   "skyblockultimate.setting.foraging.capsule.crosshair_line": "Line to the mark",
-  "skyblockultimate.setting.foraging.capsule.skip_sure": "No mark for critters that never escape",
+  "skyblockultimate.setting.foraging.capsule.skip_sure": "Mark only critters that can escape",
   "skyblockultimate.setting.foraging.capsule.result_card": "Show the result",
   "skyblockultimate.setting.foraging.capsule.low_capsules": "Warn when I have this many left",
   "skyblockultimate.setting.foraging.capsule.low_capsules.desc": "Counts normal Critter Capsules only. 0 is off.",

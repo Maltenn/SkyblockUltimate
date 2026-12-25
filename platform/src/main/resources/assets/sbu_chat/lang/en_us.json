@@ -20,7 +20,7 @@
   "skyblockultimate.setting.chat.copy.modifiers": "Shift copies colors, Ctrl the line",
   "skyblockultimate.feature.chat.history": "Longer chat history",
   "skyblockultimate.feature.chat.history.desc": "Keeps more chat to scroll through, also after you restart the game.",
-  "skyblockultimate.feature.chat.history.words": "scroll up old messages lost gone save log previous 100 lines more past chat log longer",
+  "skyblockultimate.feature.chat.history.words": "scroll up old messages lost gone save log previous 100 lines more past chat longer",
   "skyblockultimate.setting.chat.history.limit": "Lines to scroll through",
   "skyblockultimate.setting.chat.history.save": "Keep chat after a restart",
   "skyblockultimate.setting.chat.history.saved": "Lines to keep after a restart",

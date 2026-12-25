@@ -1,8 +1,8 @@
 {
-  "skyblockultimate.feature.appearance.chat.words": "size bigger width font tabs health bar mana bar action bar background transparent hotbar bigger chat text hearts hunger defense bars vanilla hud healthbar system tab",
-  "skyblockultimate.feature.appearance.game_ui.words": "sidebar look restyle player list playerlist boss bar potion lore custom scoreboard tab list tablist numbers red numbers",
-  "skyblockultimate.feature.appearance.npc_dialogue.words": "text box portrait talk talking quest speech bubble face npc chat box",
-  "skyblockultimate.feature.appearance.style.words": "theme colour colors font opacity transparent skin design hud screens minecraft old look back vanilla animation colours of the mod dark light mode gui menu style title screen pause menu realms splash",
+  "skyblockultimate.feature.appearance.chat.words": "size bigger width font tabs health bar mana action background transparent hotbar chat text hearts hunger defense bars vanilla hud healthbar system tab",
+  "skyblockultimate.feature.appearance.game_ui.words": "sidebar look restyle player list playerlist boss bar potion lore custom scoreboard tab tablist numbers red",
+  "skyblockultimate.feature.appearance.npc_dialogue.words": "text box portrait talk talking quest speech bubble face npc chat",
+  "skyblockultimate.feature.appearance.style.words": "theme colour colors font opacity transparent skin design hud screens minecraft old look back vanilla animation colours of the mod dark light mode gui menu style title screen pause realms splash",
   "skyblockultimate.setting.appearance.style.menu_look.desc": "Off: Minecraft's look or your resource pack's, also in the inventory.",
   "skyblockultimate.setting.appearance.style.menu_skin.desc": "How slots and buttons are drawn.",
   "skyblockultimate.setting.appearance.style.filler_panes.desc": "The empty panes SkyBlock fills its menus with.",
