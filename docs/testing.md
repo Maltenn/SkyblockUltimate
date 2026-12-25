@@ -70,14 +70,14 @@ more than its share. A new menu, mob or sidebar feature that no scene reaches is
 
 ## The game test
 
-The client game test starts Minecraft, makes a world and checks the mod there. The full run is a list of about 86
+The client game test starts Minecraft, makes a world and checks the mod there. The full run is a list of about 100
 **sections** (`SbuClientGameTest.sections`), each with a name and its time. Every section starts from the same scene
 (the Garden, no screen open, three usual cards), so it runs alone, in any part and in any order (#1383).
 
 | Where | How |
 | --- | --- |
-| On GitHub | The workflow **game test** runs on every pull request that touches code: five parts at once, about 8 minutes. The result, failed checks and times are in each job's summary, pictures and logs in its artifacts for 7 days. Start it by hand (Actions, Run workflow) for other tests, such as `-Dsbu.gametest.critique=2` |
-| In a cloud container | `tools/cloud/setup.sh` once, then `tools/cloud/gametest.sh` (two parts at once), `-j 3` for three, `gametest.sh chat,menus` for single sections, `gametest.sh -Dsbu.gametest.slots=true` for another test. Results: `platform/build/run/gametest/<part>` |
+| On GitHub | The workflow **game test** runs on every pull request that touches code: five parts at once, and the short tests beside it (notes, HUD editor, setup tour, far terrain), about 8 minutes. The result, failed checks and times are in each job's summary, pictures and logs in its artifacts for 7 days. Start it by hand (Actions, Run workflow) for other tests, such as `-Dsbu.gametest.critique=2` |
+| In a cloud container | `tools/cloud/setup.sh` once, then `tools/cloud/gametest.sh` (two parts at once), `-j 3` for three, `gametest.sh chat,menus` for single sections, `gametest.sh more` for the short tests, `gametest.sh -Dsbu.gametest.slots=true` for another test. Results: `platform/build/run/gametest/<part>` |
 | On a PC | `./gradlew :platform:runClientGameTest`, with `-PsbuPart=1/2`, `-PsbuOnly=chat,menus` or `-PsbuShuffle=7` |
 
 Run the sections you touched here, and leave the full run to the pull request. Never merge while a part is red.
@@ -94,6 +94,11 @@ balances the parts; the log prints `TIME <name>`). Rules that keep it steady:
 
 **Without Minecraft's skin servers** (a cloud container) a drawn skin stands in (`StandInSkins`); the report says how many.
 No failure is expected there any more: a red check is a real one.
+
+**What it reaches** (measured with JaCoCo on 2026-12-25, before the last four sections): 81 % of the lines in `platform`,
+18,688 of 22,945. Mixin classes, other mods' plugins and the self-test are left out, because a mixin is merged into the
+game's class and cannot be counted. The microphone, pictures on the Windows clipboard and opening a folder are not tested.
+Unit tests reach 92 % of `core` and 96 % of `domain`.
 
 ## Long sessions, old saves and unusual setups
 
