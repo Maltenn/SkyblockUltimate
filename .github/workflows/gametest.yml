@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       args:
-        description: 'Instead of the full run, one test, such as -PsbuShuffle=7 or -PsbuCritique=2'
+        description: 'Instead of the full run, one test, such as -Dsbu.gametest.shuffle=7 or -Dsbu.gametest.critique=2'
         required: false
         default: ''
 permissions:
@@ -25,7 +25,7 @@ jobs:
     steps:
       - id: parts
         run: |
-          if [[ -n $ARGS && $ARGS != *sbuShuffle* ]]; then parts='["1/1"]'; else parts='["1/5","2/5","3/5","4/5","5/5"]'; fi
+          if [[ -n $ARGS && $ARGS != *shuffle* ]]; then parts='["1/1"]'; else parts='["1/5","2/5","3/5","4/5","5/5"]'; fi
           echo "parts=$parts" >> "$GITHUB_OUTPUT"
   play:
     needs: parts
@@ -39,8 +39,6 @@ jobs:
     env:
       ARGS: ${{ inputs.args }}
       PART: ${{ matrix.part }}
-      LIBGL_ALWAYS_SOFTWARE: '1'
-      ALSOFT_DRIVERS: 'null'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -50,23 +48,24 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           cache-read-only: ${{ !startsWith(matrix.part, '1/') }}
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libopenal1
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libegl-mesa0 libegl1 libgl1 libgles2
       - run: ./gradlew :platform:gametestClasses --no-daemon -q
       - name: Play
         run: |
           read -ra extra <<< "$ARGS"
-          xvfb-run -a -s '-screen 0 1920x1080x24 +extension GLX' \
-            ./gradlew :platform:runClientGameTest "-PsbuPart=$PART" "${extra[@]}" --no-daemon 2>&1 | tee gametest.log | grep --line-buffered 'SECTION\|FAIL\|TIME\|BUILD\|rror:'
-          exit "${PIPESTATUS[0]}"
+          tools/cloud/gametest.sh -p "$PART" "${extra[@]}"
+        env:
+          SBU_GAMETEST_LIMIT: 1800
       - name: Result
         if: always()
         run: |
-          result=platform/build/run/clientGameTest/sbu-gametest.txt
+          folder=platform/build/run/gametest/part-${PART%/*}
+          result=$folder/sbu-gametest.txt
           if [[ -s $result ]]; then
             { echo "**$(head -1 "$result")**, $(grep -c '^PASS ' "$result") checks passed"; echo '```'
-              grep '^FAIL \|^in \|^TIME ' "$result"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+              grep '^FAIL \|^in \|^TIME ' "$result"; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
           else
-            echo "The game stopped before the end: $(grep SECTION gametest.log | tail -1)" >> "$GITHUB_STEP_SUMMARY"
+            echo "The game stopped before the end: $(grep SECTION "$folder/out.log" | tail -1)" | tee -a "$GITHUB_STEP_SUMMARY"
           fi
           echo "NAME=gametest-${PART//\//-of-}" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
@@ -75,7 +74,7 @@ jobs:
           name: ${{ env.NAME }}
           retention-days: 7
           path: |
-            gametest.log
-            platform/build/run/clientGameTest/sbu-gametest.txt
-            platform/build/run/clientGameTest/screenshots/**
-            platform/build/run/clientGameTest/crash-reports/**
+            platform/build/run/gametest/*/out.log
+            platform/build/run/gametest/*/sbu-gametest.txt
+            platform/build/run/gametest/*/screenshots/**
+            platform/build/run/gametest/*/crash-reports/**

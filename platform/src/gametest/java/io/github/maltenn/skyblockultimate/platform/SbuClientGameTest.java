@@ -5680,6 +5680,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             iris.ifPresent(probe -> report.add("SHADERS " + probe.summary()));
             IrisProbe.warnings().forEach(line -> report.add("SHADERS log: " + line));
         }
+        report.add("skins: " + StandInSkins.status());
         Path file = FabricLoader.getInstance().getGameDir().resolve("sbu-gametest.txt");
         List<String> lines = new ArrayList<>();
         lines.add(failures.isEmpty() ? "PASS" : "FAIL " + failures.size());

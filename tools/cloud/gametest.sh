@@ -2,6 +2,7 @@
 # The client game test without Gradle's one-at-a-time rule: several games at once, each in a folder of its own.
 #   tools/cloud/gametest.sh                     the full run in two games
 #   tools/cloud/gametest.sh -j 3                the same in three (each wants 4 GB of memory and two cores)
+#   tools/cloud/gametest.sh -p 2/5              one part of five (what .github/workflows/gametest.yml does)
 #   tools/cloud/gametest.sh chat,menus          only these sections of the full run
 #   tools/cloud/gametest.sh -Dsbu.gametest.slots=true     any other test, by the properties in platform/build.gradle
 # Pictures, logs and sbu-gametest.txt: platform/build/run/gametest/<part>. Do not build in this checkout meanwhile:
@@ -10,16 +11,26 @@ set -uo pipefail
 cd "$(dirname "$0")/../.."
 root=$PWD
 games=2
-if [[ ${1-} == -j ]]; then
+part=
+if [[ ${1-} == -p ]]; then
+    part=$2
+    shift 2
+elif [[ ${1-} == -j ]]; then
     games=$2
     shift 2
 fi
-java=$(readlink -f /usr/lib/jvm/java-25-openjdk-*/bin/java | head -1)
-export JAVA_HOME=${java%/bin/java}
+# Java 25: the one in use, or the one tools/cloud/setup.sh installed.
+if ! "${JAVA_HOME:-/none}/bin/java" -version 2>&1 | grep -q 'version "25'; then
+    JAVA_HOME=$(dirname "$(dirname "$(readlink -f /usr/lib/jvm/java-25-openjdk-*/bin/java | head -1)")")
+    export JAVA_HOME
+fi
+java=$JAVA_HOME/bin/java
 ./gradlew -q :platform:writeGameTestLaunch || exit 1
 
 runs=() # name, then its properties
-if (($# == 0)); then
+if [[ -n $part ]]; then
+    runs=("part-${part%/*} -Dsbu.gametest.part=$part $*")
+elif (($# == 0)); then
     for ((i = 1; i <= games; i++)); do runs+=("part-$i -Dsbu.gametest.part=$i/$games"); done
 elif [[ $1 == -* ]]; then
     runs=("custom $*")
@@ -55,7 +66,12 @@ for i in "${!runs[@]}"; do
         failed=1
         echo "$name: FAILED, see ${result%/*}/out.log"
         # A game that crashed or was stopped has no result file; its log says how far it came.
-        if [[ -s $result ]]; then grep '^FAIL \|^in ' "$result"; else grep 'SECTION\|FAIL' "${result%/*}/out.log" | tail -5; fi
+        if [[ -s $result ]]; then
+            grep '^FAIL \|^in ' "$result"
+        else
+            grep 'SECTION\|FAIL' "${result%/*}/out.log" | tail -5
+            tail -25 "${result%/*}/out.log"
+        fi
     fi
 done
 exit $failed
