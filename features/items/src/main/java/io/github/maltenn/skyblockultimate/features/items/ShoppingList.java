@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.command.ClipboardText;
 import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.hud.*;
@@ -59,6 +60,7 @@ public final class ShoppingList implements Feature, ModCommands.Command {
     private ValuePublisher<String> next;
     private ValuePublisher<ShoppingListCard> card;
     private ValuePublisher<ShoppingListSign> offer;
+    private ClipboardText clipboard;
     private ShoppingListSign sign;
     private ShoppingListPanel panel;
     private ShoppingListPlan previous;
@@ -95,6 +97,7 @@ public final class ShoppingList implements Feature, ModCommands.Command {
         offer = context.own(values.publish(ShoppingListSign.OFFER));
         sign = new ShoppingListSign(clock);
         context.own(context.service(SignSuggestions.class).add(context.featureId(), sign));
+        clipboard = context.service(ClipboardText.class);
         panels = context.service(MenuPanels.class);
         context.own(panels.add(context.featureId(), contents -> menuPanel(contents.menu().orElse(null)),
                 element -> element == toggle ? Optional.of(PanelPart.local(() -> toggle(toggleKey))) : Optional.empty()));
@@ -217,6 +220,11 @@ public final class ShoppingList implements Feature, ModCommands.Command {
         if (input.isEmpty()) return settings.get(ITEMS).isBlank() ? "Name an item, then how many" : "Buy list: "
                 + String.join(", ", ShoppingListBook.resolve(settings.get(ITEMS), "", prices, recipes).goals().stream()
                 .map(g -> ShoppingListCard.count(g.amount()) + "× " + ShoppingListBook.name(prices, g.key())).toList());
+        if (input.equalsIgnoreCase("copy")) {
+            if (previous == null || previous.leaves().isEmpty()) return "Nothing left to buy";
+            return clipboard.write(previous.leaves().stream().map(l -> l.units() + "x " + l.name())
+                    .collect(java.util.stream.Collectors.joining("\n"))) ? "Buy list copied" : "Clipboard unavailable";
+        }
         if (input.equalsIgnoreCase("clear")) {
             settings.set(ITEMS, "");
             return "Buy list cleared";
@@ -238,7 +246,7 @@ public final class ShoppingList implements Feature, ModCommands.Command {
     }
 
     @Override public List<String> suggest(String typed) {
-        if (typed.length() < 2) return List.of("clear");
+        if (typed.length() < 2) return List.of("clear", "copy");
         return RecipeBook.suggestions(recipes, prices, typed);
     }
 

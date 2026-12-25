@@ -106,6 +106,49 @@ class ChocolateFactoryTest {
         assertTrue(lines.isEmpty() && events.isEmpty());
     }
 
+    @Test void theBarnWarnsBeforeRabbitsAreCrushed() {
+        profile(1);
+        var live = FactoryReadTest.live(game);
+        show(live);
+        assertEquals(12, values.get(BARN).orElseThrow());
+        assertFalse(panel(live).contains("Barn"), "enough room");
+        show(null);
+        for (int i = 0; i < 8; i++) rabbit();
+        assertTrue(lines.isEmpty());
+        rabbit();
+        assertEquals(List.of("Rabbit Barn 395/398 · upgrade it"), lines);
+        game.warp("mini2A", "garden", "Apple", "00000000-0000-0000-0000-000000000001");
+        rabbit();
+        rabbit();
+        assertEquals(1, lines.size(), "kept across a warp");
+        rabbit();
+        rabbit();
+        assertEquals("Rabbit Barn full · upgrade it", lines.getLast());
+        assertEquals(2, lines.size());
+        profile(2);
+        assertTrue(values.get(BARN).isEmpty());
+        rabbit();
+        var low = menu(production(), bro(14, 1200), item(9, "1,500 Chocolate", "400 per second"),
+                item(35, "Rabbit Barn CXC", "Your Barn: 396/398 Rabbits", "Cost", "53,080,722 Chocolate"));
+        show(low);
+        assertTrue(panel(low).contains("396/398"), panel(low));
+        assertEquals(2, lines.size(), "the panel says it, no line");
+        profile(1);
+        assertEquals(0, values.get(BARN).orElseThrow());
+    }
+
+    @Test void newRabbitLines() {
+        var catalog = new io.github.maltenn.skyblockultimate.domain.text.PatternCatalog();
+        catalog.observed("SkyHanni HoppityEggsManager.kt rabbit.found.new", RabbitBarn.NEW_RABBIT);
+        var pattern = catalog.compiled(RabbitBarn.NEW_RABBIT);
+        for (String text : RabbitBarn.NEW_RABBIT.examples()) assertTrue(pattern.matcher(text).matches(), text);
+        assertFalse(pattern.matcher("NEW RABBIT! is what I found").matches());
+    }
+
+    private void rabbit() {
+        game.accept(new Facts.Chat(GameText.of("NEW RABBIT! +2 Chocolate and +0.003x Chocolate per second!"), false));
+    }
+
     @Test void profileReloadAndBaseline() {
         profile(1);
         show(factory(14, 1500));

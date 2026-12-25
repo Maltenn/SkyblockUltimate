@@ -60,4 +60,6 @@ final class FactoryPatterns {
     static final TextPattern PRESTIGE_STATE = ALL.get("lore.chocolate_factory.prestige_state");
     /** Source: live recording 2026-12-14_09-51-05, SkyHanni chocolate.max; VERIFIED */
     static final TextPattern MAX_CHOCOLATE = ALL.get("lore.chocolate_factory.max_chocolate");
+    /** Source: live recording 2026-12-14_09-51-05, SkyHanni CFDataLoader.kt barn.amount; VERIFIED */
+    static final TextPattern BARN = ALL.get("lore.chocolate_factory.barn");
 }

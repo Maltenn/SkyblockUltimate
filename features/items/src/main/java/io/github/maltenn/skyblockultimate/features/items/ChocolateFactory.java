@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.hud.*;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.*;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -28,6 +29,9 @@ public final class ChocolateFactory implements Feature, Tooltips.ShiftProvider {
     public static final Setting<Long> ESTIMATE_MINUTES = Setting.wholeNumber(ID + ".estimate_minutes", 60, 0, 240);
     public static final Setting<Boolean> NOTIFY = Setting.toggle(ID + ".notify", false);
 
+    /** A line when a new rabbit leaves this little room in the barn, and one when it is full. */
+    public static final Setting<Long> BARN_ROOM = Setting.wholeNumber(ID + ".barn_room", 3, 0, 20);
+
     private static final ValueKey<Long> ACTIVE = ValueKey.of("everyday.time_tower_active", Long.class);
     public static final ValueKey<String> BEST = ValueKey.of("items.chocolate_upgrade_best", String.class);
     public static final ValueKey<Long> BEST_COST = ValueKey.of("items.chocolate_upgrade_best_cost", Long.class);
@@ -43,6 +47,7 @@ public final class ChocolateFactory implements Feature, Tooltips.ShiftProvider {
     public static final ValueKey<Boolean> READY = ValueKey.of("items.chocolate_prestige_ready", Boolean.class);
     public static final ValueKey<Long> FULL_IN = ValueKey.of("items.chocolate_full_in", Long.class);
     public static final ValueKey<Boolean> CHECKED = ValueKey.of("items.chocolate_upgrade_checked", Boolean.class);
+    public static final ValueKey<Long> BARN = ValueKey.of("items.chocolate_barn_room", Long.class);
     public static final ValueKey<Element> CARD = ValueKey.of("items.chocolate_factory_card", Element.class);
 
     private ValuePublisher<String> best;
@@ -59,6 +64,8 @@ public final class ChocolateFactory implements Feature, Tooltips.ShiftProvider {
     private ValuePublisher<Boolean> ready;
     private ValuePublisher<Long> fullIn;
     private ValuePublisher<Boolean> checked;
+    private ValuePublisher<Long> barnRoom;
+    private RabbitBarn barn;
     private ValuePublisher<Element> card;
     private Id owner;
     private Settings settings;
@@ -107,6 +114,8 @@ public final class ChocolateFactory implements Feature, Tooltips.ShiftProvider {
         fullIn = context.own(values.publish(FULL_IN));
         checked = context.own(values.publish(CHECKED));
         card = context.own(values.publish(CARD));
+        barnRoom = context.own(values.publish(BARN));
+        context.own(context.service(ChatPatterns.class).on(owner, RabbitBarn.NEW_RABBIT, match -> rabbit()));
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Chocolate Factory")
                 .placement(Placement.below(Id.of("items.hoppity_rabbits"), 4)).hiddenByDefault()
                 .show(Show.WHEN_ACTIVE).happening(v -> v.get(CARD).isPresent())
@@ -126,7 +135,7 @@ public final class ChocolateFactory implements Feature, Tooltips.ShiftProvider {
             baseline = true;
             if (plan != null) refresh(true);
         });
-        for (var setting : List.of(PANEL, ROWS, SLOT_MARKS, TOOLTIP, RANK_TOWER, TOWER_HOURS, ESTIMATE_MINUTES)) {
+        for (var setting : List.of(PANEL, ROWS, SLOT_MARKS, TOOLTIP, RANK_TOWER, TOWER_HOURS, ESTIMATE_MINUTES, BARN_ROOM)) {
             context.own(settings.onChange(setting, ignored -> {
                 if (plan != null) update(plan.reading(), true);
                 panels.close();
@@ -163,8 +172,11 @@ public final class ChocolateFactory implements Feature, Tooltips.ShiftProvider {
             for (var value : List.of(best, bestCost, bestGain, bestPayback, bestIn, buyNow, buyPayback,
                     affordable, multiplier, base, prestigeIn, ready, fullIn, checked, card)) value.clear();
         }
+        if (profile != null) barn(null);
         profile = id;
         if (profile == null) return;
+        if (barn == null) barn(tracker.label("barn").flatMap(RabbitBarn::decode).orElse(null));
+        else tracker.setLabel("barn", barn.toString());
         if (plan != null) {
             save();
             refresh(true);
@@ -179,6 +191,28 @@ public final class ChocolateFactory implements Feature, Tooltips.ShiftProvider {
         if (profile == null) return;
         tracker.setLabel("wallet", wallet.encode());
         tracker.setLabel("factory", FactoryRank.encode(plan.reading()));
+    }
+
+    private void barn(RabbitBarn next) {
+        barn = next;
+        put(barnRoom, next == null ? null : (long) next.room());
+        if (next != null && profile != null) tracker.setLabel("barn", next.toString());
+    }
+
+    /** Counts on from the last look into the menu, so the warning comes before the next rabbit is crushed. */
+    private void rabbit() {
+        if (barn == null) return;
+        int before = barn.room();
+        barn(barn.another());
+        long low = settings.get(BARN_ROOM);
+        if (before == 0 || low == 0 || barn.room() != 0 && barn.room() != low) return;
+        triggers.fire(Id.of("items.chocolate_barn_low"), Map.of("room", (long) barn.room()));
+        alerts.line(barn.room() == 0 ? "Rabbit Barn full · upgrade it" : "Rabbit Barn " + barn + " · upgrade it", 3);
+    }
+
+    private boolean barnLow() {
+        return barn != null && settings.get(BARN_ROOM) > 0 && barn.room() <= settings.get(BARN_ROOM)
+                && plan.reading().upgrades().stream().noneMatch(u -> u.name().equals("Rabbit Barn") && u.maxed());
     }
 
     private void close() {
@@ -215,6 +249,7 @@ public final class ChocolateFactory implements Feature, Tooltips.ShiftProvider {
             return;
         }
         open = menu;
+        RabbitBarn.read(menu).ifPresent(this::barn);
         if (!baseline && plan != null) bought(reading);
         if (!warned && reading.upgrades().stream().anyMatch(FactoryRead.Upgrade::mismatch)) {
             warned = true;
@@ -279,7 +314,8 @@ public final class ChocolateFactory implements Feature, Tooltips.ShiftProvider {
         if (r.ready() && prestiges.add(p.level()) && !quiet)
             triggers.fire(Id.of("items.chocolate_prestige_ready"), Map.of("level", (long) p.level()));
         if (open == null) return;
-        panel = settings.get(PANEL) ? FactoryCards.panel(r, settings.get(ROWS)) : Element.EMPTY;
+        panel = settings.get(PANEL) ? FactoryCards.panel(r, settings.get(ROWS), barnLow() ? barn : null)
+                : Element.EMPTY;
         updateMarks(settings.get(SLOT_MARKS) ? FactoryCards.marks(r) : Map.of());
         tips.clear();
         if (settings.get(TOOLTIP)) for (var item : open.items()) {

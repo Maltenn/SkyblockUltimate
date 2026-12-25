@@ -791,6 +791,8 @@ Stonks Auction publishes whole numbers `items.stonks_seconds` (read timer only),
 `items.stonks_ending` (seconds) fires once for a visit without a bid, at the
 chosen reminder time or five minutes when muted. `items.stonks_over` (bid)
 fires once for a bidder at the claim reminder, even with the line off.
+`items.stonks_started` (seconds) fires as a round starts, for who looked at the
+auction on this profile or turned `new_round` on.
 
 [Bazaar flips](prices.md#bazaar-flips-itemsbazaar_flip) publishes `items.bazaar_flip_invested`,
 `items.bazaar_flip_locked`, `items.bazaar_flip_stock`, `items.bazaar_flip_expected`, `items.bazaar_flip_stock_now`,
@@ -1946,7 +1948,7 @@ supplies `expression` and `answer`.
 
 ### Other feature triggers
 
-Inferno menus publish `items.inferno_fuel` (String ID), `items.inferno_fuel_count` (Long), `items.inferno_fuel_cost` (Double per unit), `items.inferno_expected_low` and `items.inferno_expected_high` (Double net coins/day). These clear on close or when unknown. Session values `items.inferno_profit` (Double) and `items.inferno_fuels_used` (Long) start after activity. Triggers are `items.inferno_collected` (`items`, `value`), `items.inferno_fuel_added` (`fuel`, `count`, `cost`) and `items.inferno_guarded` (`what` is `fuel` or `minion`). Unknown amounts in coins are omitted.
+Inferno menus publish `items.inferno_fuel` (String ID), `items.inferno_fuel_count` (Long), `items.inferno_fuel_cost` (Double per unit), `items.inferno_expected_low` and `items.inferno_expected_high` (Double net coins/day). These clear on close or when unknown. Session values `items.inferno_profit` (Double) and `items.inferno_fuels_used` (Long) start after activity. Triggers are `items.inferno_collected` (`items`, `value`), `items.inferno_fuel_added` (`fuel`, `count`, `cost`) and `items.inferno_guarded` (`what` is `fuel`, `minion` or `replace`). Unknown amounts in coins are omitted.
 
 Enigma Souls supply `world.enigma_soul_found` (`name`, `zone`, `found`, `total`, optional `x`, `y`, `z`, and `learned`) and `world.enigma_all_found` (`total`).
 Spider's Den relics supply `world.relic_found` (`index`, `found`, `total`, `left`, optional `x`, `y`, `z`) and `world.relics_all_found` (`total`).

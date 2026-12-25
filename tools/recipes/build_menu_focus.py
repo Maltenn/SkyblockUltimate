@@ -76,6 +76,8 @@ def main():
     lines += [f"salvage\t{item}" for item in sorted({i for name in names for i in ids(name)})]
     lines += [f"composter\t{item}" for item in sorted(composted(repo))]
     OUT.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    # The Composter rows also come from recipes in NotEnoughUpdates-REPO, whose notice minions.tsv already carries.
+    licence = licence.rstrip() + "\n\n" + OUT.with_name("minions.LICENSE.txt").read_text(encoding="utf-8")
     OUT.with_name("menu_focus.LICENSE.txt").write_text(licence, encoding="utf-8", newline="\n")
     print(len(lines) - 9, "rows")
 

@@ -257,3 +257,4 @@ stop selling items i need for museum > items.museum
 all armor sets on my character > items.wardrobe
 add recipe to buy list > items.shopping_list
 forge materials list > items.shopping_list
+rabbit barn full warning > items.chocolate_factory

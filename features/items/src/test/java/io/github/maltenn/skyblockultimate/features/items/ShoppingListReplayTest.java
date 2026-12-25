@@ -92,6 +92,8 @@ class ShoppingListReplayTest {
         assertEquals("WHEAT:1500", settings.get(ITEMS));
         assertEquals("Buy list: 1,500× Wheat", commands.run("buy").text());
         assertEquals("Unknown item: nothing", commands.run("buy nothing 3").text());
+        game.ticks(21);
+        assertTrue(List.of("Buy list copied", "Clipboard unavailable").contains(commands.run("buy copy").text()));
         assertEquals("Wheat is off the buy list", commands.run("buy Wheat").text());
         settings.set(ITEMS, "Wheat");
         assertEquals("Buy list cleared", commands.run("buy clear").text());
