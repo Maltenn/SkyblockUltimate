@@ -60,7 +60,7 @@ public final class BazaarPins implements Feature {
         var view = BazaarMenus.view(menu);
         boolean product = view.page() == BazaarMenus.Page.PRODUCT;
         if (!product && !menu.type().equals("bazaar_category")) return Element.EMPTY;
-        String open = product ? BazaarMenus.productId(menu, prices).orElse(null) : null;
+        String open = BazaarMenus.openProduct(menu, prices).orElse(null);
         var ids = book.ids();
         if (ids.isEmpty() && open == null) return Element.EMPTY;
         var found = new IdentityHashMap<Element, PanelPart>();

@@ -50,6 +50,22 @@ class ItemCatalogTest {
         }
     }
 
+    /** The icon as the live recording of 2026-12-14 has it. Menu text loses it, so a name is found either way. */
+    @Test
+    void gemstonesAreFoundWithAndWithoutTheirIcon() throws DataFormatException {
+        for (String icon : java.util.List.of("\uE01C ", "\u272F ", "")) {
+            var catalog = ItemCatalog.parse(("""
+                    {"success":true,"items":[{"material":"SKULL_ITEM","id":"FLAWED_TOPAZ_GEM","name":"%s"},
+                      {"material":"STICK","id":"SHORT","name":"A Stick"}]}
+                    """.replace("%s", icon + "Flawed Topaz Gemstone")).getBytes(StandardCharsets.UTF_8));
+            for (String name : java.util.List.of("Flawed Topaz Gemstone", "\uE01C Flawed Topaz Gemstone", "\u272F flawed topaz gemstone")) {
+                assertEquals(Optional.of("FLAWED_TOPAZ_GEM"), catalog.idForName(name), name);
+            }
+            assertEquals(Optional.of("SHORT"), catalog.idForName("A Stick"));
+            assertTrue(catalog.idForName("Stick").isEmpty());
+        }
+    }
+
     @Test
     void colourDoesNotRequireCategory() throws DataFormatException {
         var catalog = sample();
