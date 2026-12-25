@@ -41,7 +41,8 @@ public final class ChatFilterHook {
 
     private static final java.util.Map<Component, Boolean> SUMMARIES = new MapMaker().weakKeys().makeMap();
 
-    static String beforeLayout(Component message, String plain) {
+    /** The server's own words for a line that this hook rearranged or marked, else {@code plain}. */
+    public static String beforeLayout(Component message, String plain) {
         String source = SOURCES.get(message);
         if (source != null) return source;
         if (message.getSiblings().size() == 2) {
@@ -53,6 +54,11 @@ public final class ChatFilterHook {
             }
         }
         return plain;
+    }
+
+    /** Earlier chat comes back from disk without its server text: tell it again. */
+    public static void restored(Component message, String source) {
+        if (!source.equals(message.getString())) SOURCES.put(message, source);
     }
 
     private static Component pending;
@@ -149,7 +155,7 @@ public final class ChatFilterHook {
             if (decision.decorates() || !decision.spans().isEmpty()) {
                 try {
                     if (decision.decorates()) return arriving(message, lastPlain, decision);
-                    return styled(message, decision);
+                    return replaced(message, lastPlain, decision);
                 } catch (RuntimeException | LinkageError e) {
                     if (!failed) {
                         failed = true;
@@ -157,8 +163,19 @@ public final class ChatFilterHook {
                     }
                 }
             }
-            return decision.replacement().<Component>map(Component::literal).orElse(message);
+            return decision.replacement().isPresent()
+                    ? remember(Component.literal(decision.replacement().get()), lastPlain) : message;
         });
+    }
+
+    /** The chat tabs still go by the server's words: a Discord bridge line in our words stays guild chat. */
+    public static Component replaced(Component message, String plain, ChatFilter.Decision decision) {
+        return remember(styled(message, decision), plain);
+    }
+
+    private static Component remember(Component shown, String plain) {
+        SOURCES.put(shown, plain);
+        return shown;
     }
 
     /** A replacement in colour. A web address in it stays the link that the server made of it. */
@@ -211,7 +228,7 @@ public final class ChatFilterHook {
                 Style.EMPTY).orElse(null);
     }
 
-    static Component arriving(Component message, String plain, ChatFilter.Decision decision) {
+    public static Component arriving(Component message, String plain, ChatFilter.Decision decision) {
         Component result = decorate(message, plain, decision);
         if (result != message) SOURCES.put(result, plain);
         return result;

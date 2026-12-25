@@ -24,6 +24,7 @@ import io.github.maltenn.skyblockultimate.domain.chat.ChatHistoryLog;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatHistoryScope;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatHistoryStore;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
+import io.github.maltenn.skyblockultimate.platform.capture.ChatFilterHook;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -311,7 +312,8 @@ public final class ChatHistory {
         };
         String tag = message.tag() == null ? "" : message.tag().logTag();
         long arrival = stamp(message);
-        return new ChatHistoryEntry(arrival < 0 ? now : arrival, source, tag == null ? "" : tag, json, message.content().getString());
+        return new ChatHistoryEntry(arrival < 0 ? now : arrival, source, tag == null ? "" : tag, json,
+                ChatFilterHook.beforeLayout(message.content(), message.content().getString()));
     }
 
     /** The game test lives in the parent package. Wait on its test thread, never on the client. */
@@ -376,7 +378,9 @@ public final class ChatHistory {
             case "Chat Error" -> GuiMessageTag.chatError();
             default -> null;
         };
-        var message = new GuiMessage(old, decode(entry, ops), null, source, tag);
+        var content = decode(entry, ops);
+        ChatFilterHook.restored(content, entry.plain());
+        var message = new GuiMessage(old, content, null, source, tag);
         STAMPS.put(message, entry.epochMs());
         return message;
     }

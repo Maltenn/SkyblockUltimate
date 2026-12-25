@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.domain.chat.ChatChannel;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatClassifier;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatFold;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
+import io.github.maltenn.skyblockultimate.platform.capture.ChatFilterHook;
 import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -434,7 +435,8 @@ public final class ChatStyle {
         if (classifier == null) {
             return null;
         }
-        return classifier.classify(withoutChip(content.getString()));
+        // Our own marks and the chosen order of name and level are not what the server's patterns read.
+        return classifier.classify(withoutChip(ChatFilterHook.beforeLayout(content, content.getString())));
     }
 
     private static final java.util.regex.Pattern CHIP = java.util.regex.Pattern.compile("  ×\\d+$");
