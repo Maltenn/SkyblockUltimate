@@ -22,6 +22,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.features.mining.WeightInputs.Reading;
 import io.github.maltenn.skyblockultimate.features.mining.WeightInputs.State;
 import java.time.InstantSource;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -58,6 +59,7 @@ public final class MiningWeight implements Feature {
     private Party party;
     private WeightInputs inputs;
     private WeightHistory history;
+    private LocalDate shownDay;
     private WeightCosts costs;
     private String error;
     private final Set<String> islands = new HashSet<>();
@@ -128,6 +130,10 @@ public final class MiningWeight implements Feature {
             if (attached()) history.save(clock.millis());
         });
     }
+        // Whoever stops mining before midnight has gained nothing today.
+        context.scheduler().every(1200, () -> {
+            if (shownDay != null && !today().equals(shownDay)) refresh(Change.NONE);
+        });
 
     private void configure() {
         islands.clear();
@@ -142,6 +148,10 @@ public final class MiningWeight implements Feature {
     }
 
     private boolean attached() {
+    private LocalDate today() {
+        return LocalDate.ofInstant(clock.instant(), ZoneId.systemDefault());
+    }
+
         return !profile.isEmpty() && values.get(SkyblockValues.PROFILE_ID).orElse("").equals(profile);
     }
 
@@ -261,7 +271,7 @@ public final class MiningWeight implements Feature {
             boolean active = before != null && before.ready();
             long delta = active ? score.total() - before.total() : 0;
             if (change == Change.QUIET || change == Change.CORRECTION) history.correct(delta);
-            gains = history.update(clock.instant().atZone(ZoneId.systemDefault()).toLocalDate(), clock.millis(),
+            gains = history.update(shownDay = today(), clock.millis(),
                     score.total(), settings.get(DAYS).intValue(),
                     change == Change.LIVE ? delta : 0);
             milestones(score, active ? change : Change.NONE, weight);

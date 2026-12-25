@@ -46,6 +46,7 @@ public final class FarmWeight implements Feature {
     private FarmWeightReaders.Visit visit;
     private FarmWeightInputs inputs;
     private FarmWeightHistory history;
+    private LocalDate shownDay;
     private FarmWeightTable table;
     private FarmWeightMath last;
     private String error;
@@ -105,6 +106,10 @@ public final class FarmWeight implements Feature {
             if (current() && !profile.isEmpty()) history.save();
         });
     }
+        // Whoever stops farming before midnight has gained nothing today.
+        context.scheduler().every(1200, () -> {
+            if (shownDay != null && !today().equals(shownDay)) refresh(Change.NONE);
+        });
 
     private void configure() {
         islands = Arrays.stream(settings.get(ISLANDS).split(",")).map(String::strip).collect(Collectors.toSet());
@@ -118,6 +123,10 @@ public final class FarmWeight implements Feature {
     }
 
     private boolean current() {
+    private LocalDate today() {
+        return LocalDate.ofInstant(clock.instant(), ZoneId.systemDefault());
+    }
+
         return profile.equals(values.get(SkyblockValues.PROFILE_ID).orElse(""));
     }
 
@@ -248,7 +257,7 @@ public final class FarmWeight implements Feature {
             boolean active = before != null && !before.weights().isEmpty();
             var delta = active ? score.total().subtract(before.total()) : BigDecimal.ZERO;
             if (change == Change.CORRECTION) history.correct(delta);
-            var measured = history.update(LocalDate.ofInstant(clock.instant(), ZoneId.systemDefault()), clock.millis(),
+            var measured = history.update(shownDay = today(), clock.millis(),
                     score.total(), settings.get(DAYS).intValue(),
                     change == Change.LIVE ? delta.doubleValue() : 0);
             gains = new FarmWeightHistory.Gains(positive("_session", measured.session()),

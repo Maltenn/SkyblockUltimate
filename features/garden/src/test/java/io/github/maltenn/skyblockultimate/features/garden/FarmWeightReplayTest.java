@@ -48,6 +48,23 @@ class FarmWeightReplayTest {
         assertTrue(values.get(ValueKey.of("garden.weight_missing", String.class)).isEmpty());
     }
 
+    @Test void todayStartsOverAtMidnightWhileNobodyFarms(@TempDir Path folder) {
+        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        values = game.session().values();
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        warp("garden");
+        profile(1);
+        open("Farming Collections", item(10, "WHEAT", "Wheat", "Total Collected: 8,865,000"));
+        var held = values.publish(SkyblockValues.HELD_ITEM);
+        held.set(ToolCheckTest.tool("THEORETICAL_HOE_WHEAT_3", 100));
+        held.set(ToolCheckTest.tool("THEORETICAL_HOE_WHEAT_3", 20100));
+        assertEquals(.2, weight("_today"), 1e-9);
+        now = now.plus(java.time.Duration.ofDays(1));
+        game.ticks(1200);
+        assertTrue(values.get(ValueKey.of("garden.weight_today", Double.class)).isEmpty());
+        assertEquals(.2, weight("_session"), 1e-9);
+    }
+
     @Test void personalWeightAcrossWarps(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         values = game.session().values();
