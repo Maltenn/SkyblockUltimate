@@ -21,8 +21,8 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
-import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Decision;
+import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
 import io.github.maltenn.skyblockultimate.api.track.SavedNumbers;
@@ -61,7 +61,7 @@ public final class TrophyFrogs implements Feature {
     public static final Setting<Boolean> ITEM_FALLBACK = Setting.toggle(PREFIX + "item_fallback", true);
     public static final Setting<Boolean> MENU_PANEL = Setting.toggle(PREFIX + "menu_panel", true);
     public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 3, 1, 6);
-    public static final Setting<String> CATCH_LINE = Setting.choice(PREFIX + "catch_line", "count", "count", "off", "compact");
+    public static final Setting<String> CATCH_LINE = Setting.choice(PREFIX + "catch_line", "count", "count", "off", "compact", "silver");
 
     public static final Setting<Boolean> LOTUS_TOOLTIP = Setting.toggle(PREFIX + "lotus_tooltip", true);
 
@@ -182,10 +182,8 @@ public final class TrophyFrogs implements Feature {
         String cell = tier.counter(key);
         long after = book.count(key, tier) + pending.merge(cell, count(match.group("count")), Long::sum);
         if (dedupe.alreadyCounted(cell, clock.millis())) after--;
-        String mode = settings.get(CATCH_LINE);
-        if (mode.equals("off")) return Decision.KEEP;
-        if (mode.equals("compact") && after > 1 && tier == TrophyTier.BRONZE) return Decision.HIDE;
-        return Decision.replace(line + " (#" + after + (after == 1 ? " · new)" : " · dup)"));
+        return TrophyLine.decide(settings.get(CATCH_LINE), line, tier, after, after == 1,
+                TrophyLine.tiers(frog.get().name(), t -> book.count(key, t), tier, after));
     }
 
     private void line(TextMatch match, boolean discovery) {

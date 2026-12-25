@@ -2,11 +2,14 @@ package io.github.maltenn.skyblockultimate.features.mining;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.command.HelpOffers;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.GameContextChanged;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.feature.Told;
+import io.github.maltenn.skyblockultimate.api.item.InventoryQuery;
+import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.AreaChanged;
@@ -34,6 +37,8 @@ public final class Cold implements Feature {
     public static final ValueKey<Long> LEVEL = ValueKey.of("mining.cold", Long.class);
     public static final ValueKey<Long> LEFT = ValueKey.of("mining.cold_seconds_left", Long.class);
     public static final Setting<String> THRESHOLDS = Setting.text("mining.cold.thresholds", "50, 75, 90");
+    public static final Setting<Boolean> ROPE = Setting.toggle("mining.cold.rope", true);
+    private static final String ROPE_ID = "ASCENSION_ROPE";
     private static final Id WARNING = Id.of("mining.cold_warning");
     private static final Id RESET = Id.of("mining.cold_reset");
 
@@ -61,6 +66,9 @@ public final class Cold implements Feature {
     });
     private static final Told TOLD = new Told(Duration.ofMinutes(1));
     private Told.News news;
+    private HelpOffers.Handle help;
+    private InventoryQuery inventory;
+    private Settings settings;
     private InstantSource clock;
     private Values values;
     private Alerts alerts;
@@ -78,9 +86,11 @@ public final class Cold implements Feature {
         values = context.service(Values.class);
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
+        help = context.own(context.service(HelpOffers.class).open(context.featureId()));
+        inventory = context.service(InventoryQuery.class);
         level = context.own(values.publish(LEVEL));
         left = context.own(values.publish(LEFT));
-        Settings settings = context.service(Settings.class);
+        settings = context.service(Settings.class);
         configure(settings.get(THRESHOLDS));
         context.own(settings.onChange(THRESHOLDS, this::configure));
         ChatPatterns chat = context.service(ChatPatterns.class);
@@ -116,6 +126,7 @@ public final class Cold implements Feature {
         ignoreUntil = clock.millis() + 1000;
         samples.clear();
         left.clear();
+        help.clear();
         if (current > 0) {
             current = 0;
             level.set(0L);
@@ -168,8 +179,17 @@ public final class Cold implements Feature {
             // Only the last level is the big one: the earlier ones leave plenty of time.
             if (last) alerts.title(text, 4);
             else alerts.line(text, 3);
+            if (last) offerRope();
             alerts.sound(last ? Alerts.Sound.WARNING : Alerts.Sound.PING);
         }
+    }
+
+    /** An Ascension Rope goes back to the Dwarven Base Camp, where it is warm. */
+    private void offerRope() {
+        if (!settings.get(ROPE) || inventory.contains(item -> ROPE_ID.equals(item.id()))) return;
+        values.get(SackStock.STOCK).flatMap(stock -> stock.forItem(ROPE_ID)).filter(rope -> rope.amount() > 0)
+                .ifPresent(rope -> help.set(new HelpOffers.Fetch(ROPE_ID, 1),
+                        "Ascension Rope · " + rope.amount() + " in sacks", 120_000));
     }
 
     /** Only distinct readings count. Unrelated sidebar changes must not restart the clock. */
