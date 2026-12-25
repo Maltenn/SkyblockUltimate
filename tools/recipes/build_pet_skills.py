@@ -5,9 +5,15 @@ from pathlib import Path
 
 OUT = Path(__file__).resolve().parents[2] / "features/items/src/main/resources/data/items/pet_skills.tsv"
 
+# Pets that constants/pets.json leaves out. Hedgehog, Mole and Spinosaurus as recorded in the game on 2026-12-14
+# ("Farming Pet" under the name), the others from the same line in Skysoft's list of pets. Wisps gain no skill XP.
+MISSING = {
+    "ANKYLOSAURUS": "COMBAT", "GOBLIN": "MINING", "HEDGEHOG": "FARMING", "MAMMOTH": "COMBAT", "MOLE": "MINING",
+    "PENGUIN": "FISHING", "RIFT_FERRET": "COMBAT", "SPINOSAURUS": "FISHING", "TYRANNOSAURUS": "COMBAT"}
+
 
 def build(types):
-    return [f"{pet}\t{skill.capitalize()}" for pet, skill in sorted(types.items())]
+    return [f"{pet}\t{skill.capitalize()}" for pet, skill in sorted((MISSING | types).items())]
 
 
 if __name__ == "__main__":

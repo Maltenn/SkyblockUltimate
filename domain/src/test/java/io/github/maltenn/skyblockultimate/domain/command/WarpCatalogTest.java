@@ -76,6 +76,17 @@ class WarpCatalogTest {
         assertFalse(seen.contains(""));
     }
 
+    /** Scrolls that only MVP+ can use, as their lore says. */
+    @Test
+    void epicScrollsAreMarked() {
+        var rows = WarpCatalog.merge(NEW);
+        for (String word : List.of("drag", "void", "smold", "kuudra", "top", "castle")) {
+            assertTrue(find(rows, word).epic(), word);
+        }
+        for (String word : List.of("safari", "springs", "end", "nether")) assertFalse(find(rows, word).epic(), word);
+        assertEquals("torrhus_canyon", find(rows, "safari").island());
+    }
+
     private static List<String[]> rows(String file) throws IOException {
         Path root = Path.of("").toAbsolutePath();
         if (!Files.exists(root.resolve("features"))) root = root.getParent();

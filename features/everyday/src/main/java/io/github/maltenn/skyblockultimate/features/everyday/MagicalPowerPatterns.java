@@ -58,7 +58,7 @@ final class MagicalPowerPatterns {
     static final TextPattern AUTO = TextPattern.anchored("chat.magical_power.auto_tuned", "Your Tuning Points",
             "Your Tuning Points were auto-assigned as convenience!\\s*",
             "Your Tuning Points were auto-assigned as convenience!", "Your Tuning Points were auto-assigned as convenience! ");
-    /** Source: SkyHanni MagicalPowerDisplay.kt (contacts); OBSERVED */
+    /** Source: live recording 2026-12-14, SkyHanni MagicalPowerDisplay.kt (contacts); OBSERVED */
     static final TextPattern CONTACTS = TextPattern.anchored(PREFIX + "abiphone_contacts", "Your contacts",
             "Your contacts: (?<contacts>\\d{1,3})/\\d{1,3}", "Your contacts: 1/75", "Your contacts: 52/60", "Your contacts: 0/0");
     static final List<TextPattern> ALL = List.of(TOTAL, BREAKDOWN, SELECTED, LOCKED, POINTS, FREE, STAT,

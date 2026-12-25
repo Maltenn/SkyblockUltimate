@@ -156,6 +156,14 @@ class AccessoriesTest {
                 .owned().getFirst().plain());
         assertFalse(AccessoryBag.read(menu(low), new MenuContents(Optional.empty(), List.of(low)), game.prices())
                 .owned().getFirst().plain());
+        // Recorded: the line itself, on an accessory whose old attribute may be missing.
+        var lined = io.github.maltenn.skyblockultimate.domain.item.ItemReader.read(Map.of("id", "HASTE_ARTIFACT"),
+                "\uE068 Haste Artifact", List.of("Skilled Game Stage", "", "Accessory Power: +16", "",
+                        "This has been \uE068 Enriched and will", "grant an additional Tuning Point.", "",
+                        "a LEGENDARY ACCESSORY a"), 1).orElseThrow();
+        assertEquals(Rarity.LEGENDARY, lined.rarity().orElseThrow());
+        assertFalse(AccessoryBag.read(menu(lined), new MenuContents(Optional.empty(), List.of(lined)), game.prices())
+                .owned().getFirst().plain());
         assertFalse(AccessoryBag.read(menu(done), new MenuContents(Optional.empty(), List.of(done)), game.prices())
                 .owned().getFirst().plain());
         game.accept(new Facts.Chat(GameText.of("Profile ID: 00000000-0000-0000-0000-000000000001"), false));

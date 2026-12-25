@@ -257,6 +257,9 @@ class AuctionSearchTest {
         open("Auctions Browser");
         close();
         assertEquals(List.of("[Lvl 100] Bee", "[Lvl 1] Bee"), labels(choices("bee", "", "^^^^", "Enter query")));
+        assertEquals(List.of("[Lvl 100] T-Rex"), labels(choices("t-re", "", "^^^^", "Enter query")));
+        assertEquals("[Lvl 100] Iron Golem", labels(choices("golem", "", "^^^^", "Enter query")).getFirst());
+        assertEquals("[Lvl 100] Hedgehog", labels(choices("hedgehog", "", "^^^^", "Enter query")).getFirst());
         assertEquals(List.of("[Lvl 200]", "Golden Dragon"),
                 choices("golden dr", "", "^^^^", "Enter query").getFirst().lines());
         var stars = new ItemUpgrades() {

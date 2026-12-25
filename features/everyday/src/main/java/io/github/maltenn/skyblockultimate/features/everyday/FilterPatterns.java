@@ -219,10 +219,13 @@ final class FilterPatterns {
             "   Zombie Slayer LVL 9 - LVL MAXED OUT!", "   Wolf Slayer LVL 7 - Next LVL in 350,000 XP!",
             "   » Talk to Maddox to claim your Zombie Slayer XP!",
             "  NICE! SLAYER BOSS SLAIN!", "You received kill credit for assisting on a slayer miniboss!");
-    /** Source: SkyHanni ChatFilter.kt; OBSERVED */
+    /** Source: live recording 2026-12-14 and SkyHanni BazaarOrderApi.kt (with {@code [Bazaar]}), ChatFilter.kt; OBSERVED */
     static final TextPattern ORDER_SETUP = TextPattern.of("chat.filter.order_setup",
-            "(?:(?:Buy Order|Sell Offer) Setup! .+ for [\\d,.]+ coins[.!]?"
-                    + "|(?:(?:Buy Order|Sell Offer) )?Cancelled! Refunded .+[.!]|Visit the Auction House to collect your item!)",
+            "(?:(?:\\[Bazaar\\] )?(?:Buy Order|Sell Offer) Setup! .+ for [\\d,.]+ coins[.!]?"
+                    + "|(?:\\[Bazaar\\] )?(?:(?:Buy Order|Sell Offer) )?Cancelled! Refunded .+[.!]|Visit the Auction House to collect your item!)",
+            "[Bazaar] Buy Order Setup! 50x Enchanted Iron Ingot for 26,085 coins.",
+            "[Bazaar] Sell Offer Setup! 5x Enchanted Melon Block for 250,303 coins.",
+            "[Bazaar] Cancelled! Refunded 12,345 coins from cancelling Buy Order!",
             "Buy Order Setup! 50x Enchanted Iron Ingot for 26,085 coins.",
             "Sell Offer Setup! 5x Enchanted Melon Block for 250,303 coins.",
             "Cancelled! Refunded 12,345 coins from cancelling Buy Order!",
@@ -236,17 +239,17 @@ final class FilterPatterns {
             "[NPC] Jacob: Your Anita's Talisman is giving you +25☘ Carrot Fortune during the contest!",
             "[NPC] Jacob: Your Anita's Ring is giving you +25 Carrot Fortune during the contest!",
             "[NPC] Feast Chef Ted: Thanks for the donation! I've added a Kernel to your purse.");
-    /** Source: SkyHanni ChatFilter.kt and PestApi.kt; OBSERVED */
+    /** Source: SkyHanni ChatFilter.kt and PestApi.kt; the throttled menu: live recording 2026-12-14; OBSERVED */
     static final TextPattern BLOCKED_ACTIONS = TextPattern.of("chat.filter.blocked_actions",
             "(?:You are sending commands too fast! Please slow down\\.|You can't use this while in combat!"
                     + "|You can not modify your equipped armor set!|Please wait a few seconds between refreshing!"
                     + "|This item is not salvageable!|Place a Dungeon weapon or armor piece above the anvil to salvage it!"
-                    + "|Whoa! Slow down there!|Wait a moment before confirming!"
+                    + "|This menu has been throttled! Please slow down\\.{3}|Whoa! Slow down there!|Wait a moment before confirming!"
                     + "|There are not any Pests on your Garden right now! Keep farming!)",
             "You are sending commands too fast! Please slow down.", "You can't use this while in combat!",
             "You can not modify your equipped armor set!", "Please wait a few seconds between refreshing!",
             "This item is not salvageable!", "Place a Dungeon weapon or armor piece above the anvil to salvage it!",
-            "Whoa! Slow down there!", "Wait a moment before confirming!",
+            "This menu has been throttled! Please slow down...", "Whoa! Slow down there!", "Wait a moment before confirming!",
             "There are not any Pests on your Garden right now! Keep farming!");
     /** Source: SkyHanni ChatFilter.kt; OBSERVED */
     static final TextPattern SNOW_CANNON = TextPattern.anchored("chat.filter.snow_cannon", "Snow Cannon",
@@ -302,7 +305,7 @@ final class FilterPatterns {
             "[256] ⚡ [MVP+] Advertiser: selling stone",
             "[320] [MVP+] b2dderr: buying prismapump",
             "[70] [VIP] Tecnoisnoob: SELLING REJUVENATE 5 Book on ah!",
-            "[144] [VIP] Benyyy_: Hey, Visit my Island, i spent lots of time to build it! I also made donate room! <<<<<<<<<<<<<<<<<<<");
+            "[144] [VIP] Player1: Hey, Visit my Island, i spent lots of time to build it! I also made donate room! <<<<<<<<<<<<<<<<<<<");
 
     /** Source: SkyHanni ChatFilter.kt, SkyOcean BlazetekkHider.kt; OBSERVED */
     static final TextPattern RADIO = TextPattern.anchored("chat.filter.radio", "Your radio ",

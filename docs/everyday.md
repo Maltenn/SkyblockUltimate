@@ -1421,7 +1421,7 @@ greater than 10% from lore. An earlier repeat is ignored as potential spam, and 
 cannot distinguish cooldown from time spent waiting. Dungeon observations use separate
 `dungeon/` names so Mage reductions do not replace outside lore. As the Mage of a dungeon run the
 timer starts shorter at once: 25 % plus half your class level, with the level part doubled for the only
-Mage (`dungeon.team_mage_reduction`, needs the Teammates feature). Wither Impact, Speed Boost and Soulcry keep
+Mage (`dungeon.team_mage_reduction`, needs the Teammates feature). Wither Impact, Wither Shield, Speed Boost and Soulcry keep
 their time. The server's own message still corrects it. We do not calculate Atomsplit reductions up front. Switching profiles clears timers and learned lengths.
 Leaving SkyBlock drops running timers.
 

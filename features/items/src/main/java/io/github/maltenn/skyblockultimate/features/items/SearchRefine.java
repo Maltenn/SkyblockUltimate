@@ -28,8 +28,9 @@ final class SearchRefine {
         }
         String type = query.strip().toUpperCase(Locale.ROOT).replace(' ', '_');
         if (type.length() < 3) return result;
-        for (String pet : TYPES.contains(type) ? List.of(type)
-                : TYPES.stream().filter(t -> t.startsWith(type)).limit(PETS).toList()) {
+        String typed = query.strip().toLowerCase(Locale.ROOT);
+        for (String pet : TYPES.contains(type) ? List.of(type) : TYPES.stream().filter(t -> t.startsWith(type)
+                || name(t).toLowerCase(Locale.ROOT).startsWith(typed)).limit(PETS).toList()) {
             int most = pet.endsWith("_DRAGON") && !pet.equals("ENDER_DRAGON") ? 200 : 100;
             result.add("[Lvl " + most + "] " + name(pet));
             if (pet.equals(type)) result.add("[Lvl 1] " + name(pet));
@@ -37,7 +38,10 @@ final class SearchRefine {
         return result;
     }
 
+    /** As the auction house spells it. Source: recording 2026-12-14_09-51-05 (Iron Golem), Skysoft pets.json (T-Rex); OBSERVED */
     private static String name(String type) {
+        if (type.equals("GOLEM")) return "Iron Golem";
+        if (type.equals("TYRANNOSAURUS")) return "T-Rex";
         return Arrays.stream(type.split("_")).map(word -> word.charAt(0) + word.substring(1).toLowerCase(Locale.ROOT))
                 .collect(Collectors.joining(" "));
     }
