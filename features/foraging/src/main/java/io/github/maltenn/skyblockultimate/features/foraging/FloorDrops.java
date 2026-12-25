@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.foraging;
 
+import io.github.maltenn.skyblockultimate.api.command.FeatureKeyPressed;
 import io.github.maltenn.skyblockultimate.api.skyblock.ShardLines;
 import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -102,6 +103,11 @@ public final class FloorDrops implements Feature {
                 GuideLines.Rank.STARTED, this::guide));
         context.own(this::stop);
         context.on(MobsUpdated.class, ignored -> displays());
+        context.on(FeatureKeyPressed.class, key -> {
+            if (!key.feature().equals(context.featureId()) || touring == null || ground.waits()) return;
+            tour.skip();
+            guide();
+        });
         context.own(settings.onChange(CONFIRM, ignored -> {
             demand();
             refresh();

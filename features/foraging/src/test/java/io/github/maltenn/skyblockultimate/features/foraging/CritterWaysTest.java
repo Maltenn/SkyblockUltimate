@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.foraging;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.command.FeatureKeyPressed;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
@@ -383,5 +384,13 @@ class CritterWaysTest {
         guide.set(false);
         second();
         assertEquals(List.of(), marks(), "as near as it gets, now that the guide leads");
+    }
+
+    @Test void theSkipKeyLeadsOn() {
+        found("foraging_2", "birries", LEAVES.subList(1, 4));
+        var first = led();
+        game.kernel().events().post(new FeatureKeyPressed(Id.of("foraging.critters")));
+        second();
+        assertNotEquals(first, led());
     }
 }

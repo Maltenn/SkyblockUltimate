@@ -60,6 +60,10 @@ public interface RenderLimits {
     @Experimental
     default Subscription hideDragonTint() { return () -> {}; }
 
+    /** Does not draw the frost at the edges of the screen while the player freezes, until closed. */
+    @Experimental
+    default Subscription hideFrost() { return () -> {}; }
+
     /**
      * Skips client work of which nothing can be seen, until the subscription is closed. Unlike limits
      * this never changes the picture: it hides nothing.

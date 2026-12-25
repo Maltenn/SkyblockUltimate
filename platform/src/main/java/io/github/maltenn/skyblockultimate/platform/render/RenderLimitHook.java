@@ -824,6 +824,18 @@ public final class RenderLimitHook {
         return red && (failed || registry == null || !registry.dragonTintHidden());
     }
 
+    public interface FrostApplied {}
+
+    /** Ticks of freezing the screen shows. The real ones stay with the player. */
+    public static int frost(int ticks) {
+        return failed || registry == null || !registry.frostHidden() ? ticks : 0;
+    }
+
+    public static String frostStatus() {
+        return !FrostApplied.class.isAssignableFrom(net.minecraft.client.gui.Hud.class)
+                ? "missing" : registry != null && registry.frostHidden() ? "on" : "off";
+    }
+
     public static String dragonTintStatus() {
         return !DragonTintApplied.class.isAssignableFrom(net.minecraft.client.renderer.entity.EnderDragonRenderer.class)
                 ? "missing" : registry != null && registry.dragonTintHidden() ? "on" : "off";

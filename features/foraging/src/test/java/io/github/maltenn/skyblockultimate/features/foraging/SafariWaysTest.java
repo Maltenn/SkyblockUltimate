@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.foraging;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.command.FeatureKeyPressed;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
@@ -419,4 +420,26 @@ class SafariWaysTest {
             assertEquals(List.of(), marks(), mode);
         }
     }
+
+    @Test void theSkipKeyLeadsOn() {
+        chat(HIDE);
+        second();
+        var next = hideyho();
+        press("foraging.critters");
+        second();
+        assertEquals(next, hideyho());
+        press("foraging.safari");
+        second();
+        assertNotEquals(next, hideyho());
+        chat(FOUND);
+        press("foraging.safari");
+        chat(DROP);
+        second();
+        var place = place();
+        press("foraging.floor_drops");
+        second();
+        assertNotEquals(place, place());
+    }
+
+    private void press(String feature) { game.kernel().events().post(new FeatureKeyPressed(Id.of(feature))); }
 }

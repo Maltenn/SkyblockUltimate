@@ -52,7 +52,9 @@ final class FusionCard {
         }
         p.output().ifPresentOrElse(s -> {
             String progress = progress(s, 1);
-            lines.add(Ui.row(s.icon().name(), "x1" + (progress.isEmpty() ? "" : " · " + progress), status(s, 1)));
+            // What you have already decides whether you want another one.
+            String have = s.owned().isEmpty() ? "x1" : amount(s.owned()) + " owned";
+            lines.add(Ui.row(s.icon().name(), have + (progress.isEmpty() ? "" : " · " + progress), status(s, 1)));
             if (!s.age().isEmpty()) hints.add(s.age());
         }, () -> hints.add("output not read"));
         if (plan.noMarket) hints.add("no market");
@@ -81,8 +83,18 @@ final class FusionCard {
         return Ui.card(Ui.header(s.icon().name(), plan.pricing ? Ui.value(amount(s.unit())) : Element.EMPTY), lines);
     }
 
-    static Element page(FusionPlan plan, List<FusionPlan.Ingredient> items, boolean box, long limit) {
+    /** The shard last made in this visit, with what the box holds now. */
+    static List<Element> made(FusionPlan.Stock s, long doubled) {
         var lines = new ArrayList<Element>();
+        String progress = progress(s, 0);
+        lines.add(Ui.row(s.icon().name(), (s.owned().isEmpty() ? "made" : amount(s.owned()) + " owned")
+                + (progress.isEmpty() || progress.equals("new") ? "" : " · " + progress), status(s, 0)));
+        if (doubled > 0) lines.add(Ui.row("Pure Reptile", "×" + number(doubled), Tone.ACCENT));
+        return lines;
+    }
+
+    static Element page(FusionPlan plan, List<Element> made, List<FusionPlan.Ingredient> items, boolean box, long limit) {
+        var lines = new ArrayList<>(made);
         var hints = new LinkedHashSet<String>();
         ToLongFunction<FusionPlan.Ingredient> rank = i -> box ? i.repeats().orElse(0) : i.stock().unit().orElse(-1);
         items.stream().filter(i -> !box || rank.applyAsLong(i) > 0)

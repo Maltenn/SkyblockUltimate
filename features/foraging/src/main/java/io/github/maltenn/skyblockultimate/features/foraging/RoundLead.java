@@ -91,6 +91,14 @@ final class RoundLead<T> {
         return target;
     }
 
+    /** The player does not want to go there: it counts as visited in vain, and the next question leads on. */
+    void skip() {
+        if (target == null) return;
+        passed.add(target);
+        visited = false;
+        strayed = true;
+    }
+
     /**
      * Instead of {@link #next} while another guide leads: the nearest one, for the marks, or null without a
      * round. Asks for nothing, and being at one meanwhile is no visit. The next question goes on with the round, worked

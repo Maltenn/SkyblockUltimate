@@ -40,22 +40,22 @@ import java.util.Set;
 @RegisterFeature(id = "foraging.hunting_box")
 public final class HuntingBox implements Feature {
     private static final String PREFIX = "foraging.hunting_box.";
-    public static final Setting<String> PRICE_SOURCE = Setting.choice(PREFIX + "price_source",
-            SellSource.AUTO, SellSource.AUTO, "insta_sell", "sell_order", "none");
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
     public static final Setting<Boolean> HOVER = Setting.toggle(PREFIX + "hover", true);
     public static final Setting<Boolean> REQUIRE_SHIFT = Setting.toggle(PREFIX + "require_shift", false).more();
     public static final Setting<Boolean> SLOT_MARKS = Setting.toggle(PREFIX + "slot_marks", true);
     public static final Setting<Boolean> SLOT_TEXT = Setting.toggle(PREFIX + "slot_text", true);
-    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 5, 1, 12);
     public static final Setting<String> SORT = Setting.choice(PREFIX + "sort", "surplus", "surplus", "value", "count", "name");
+    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 5, 1, 12);
+    public static final Setting<Boolean> ALERT_READY = Setting.toggle(PREFIX + "alert_ready", false);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false).more();
     public static final Setting<Long> KEEP_EXTRA = Setting.wholeNumber(PREFIX + "keep_extra", 0, 0, 1000);
     public static final Setting<String> KEEP_NAMES = Setting.text(PREFIX + "keep_names", "");
     public static final Setting<Boolean> SELL_MAXED = Setting.toggle(PREFIX + "sell_maxed", true).more();
     public static final Setting<Boolean> INCLUDE_SENT = Setting.toggle(PREFIX + "include_sent", true).more();
+    public static final Setting<String> PRICE_SOURCE = Setting.choice(PREFIX + "price_source",
+            SellSource.AUTO, SellSource.AUTO, "insta_sell", "sell_order", "none");
     public static final Setting<Long> STALE_HOURS = Setting.wholeNumber(PREFIX + "stale_hours", 24, 1, 720);
-    public static final Setting<Boolean> ALERT_READY = Setting.toggle(PREFIX + "alert_ready", false);
-    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
 
     static final ValueKey<Long> VALUE = ValueKey.of("foraging.box_value", Long.class);
     static final ValueKey<Long> SHARDS = ValueKey.of("foraging.box_shards", Long.class);

@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.foraging;
 
+import io.github.maltenn.skyblockultimate.api.command.FeatureKeyPressed;
 import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
@@ -178,6 +179,9 @@ public final class Critters implements Feature {
         }));
         context.own(triggers.listen(Id.of("foraging.shard_gained"), this::caught));
         context.on(MobsUpdated.class, ignored -> read());
+        context.on(FeatureKeyPressed.class, key -> {
+            if (key.feature().equals(context.featureId())) skip();
+        });
         context.scheduler().every(10, this::follow);
         changeIsland();
     }
@@ -457,6 +461,14 @@ public final class Critters implements Feature {
         shapes.set(marks);
         if (rows.isEmpty() && now >= caughtUntil && values.get(Invisibugs.DISTANCE).isEmpty()) card.clear();
         else card.set(new CritterCard(count, List.copyOf(rows), hint(caught, learned)));
+    }
+
+    /** The place marked first counts as checked, so the next one takes over. */
+    private void skip() {
+        if (led == null || settings.get(SPOT_BEAM) && ground.waits()) return;
+        long now = clock.millis();
+        spots.checked(led, now);
+        redraw(now);
     }
 
     /** Also while the player stands still: ways load in the background. */

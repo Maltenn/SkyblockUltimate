@@ -264,4 +264,21 @@ class FusionTest {
         assertEquals(0, values.get(REPTILES_SESSION).orElseThrow());
         assertEquals("6", mark(19).orElseThrow().text().orElseThrow());
     }
+
+    @Test void theMachineShowsWhatWasJustMade() {
+        box();
+        confirm();
+        assertTrue(draw(-1, false).contains("x1"), draw(-1, false));
+        chat(LINE);
+        page("Fusion Box");
+        String view = draw(-1, false);
+        assertTrue(view.contains("Bolt") && view.contains("made"), view);
+        assertFalse(view.contains("Pure Reptile"), view);
+        chat("PURE REPTILE");
+        page("Fusion Box");
+        assertTrue(draw(-1, false).contains("Pure Reptile"), draw(-1, false));
+        now = now.plusSeconds(61);
+        page("Fusion Box");
+        assertFalse(draw(-1, false).contains("Pure Reptile"));
+    }
 }

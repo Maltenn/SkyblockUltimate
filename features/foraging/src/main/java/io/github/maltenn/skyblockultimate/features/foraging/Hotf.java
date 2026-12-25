@@ -53,7 +53,13 @@ import java.util.stream.Collectors;
 /** /hotf works on every island. See docs/game-state.md for per-pattern evidence. */
 @RegisterFeature(id = "foraging.hotf")
 public final class Hotf implements Feature {
+    public static final Setting<Boolean> PANEL = Setting.toggle("foraging.hotf.panel", true);
+    /** Costs of the perk under the pointer. */
+    public static final Setting<Boolean> HOVER = Setting.toggle("foraging.hotf.hover", true);
+    public static final Setting<Long> LEVELS = Setting.wholeNumber("foraging.hotf.levels", 10, 1, 200);
     public static final Setting<Boolean> DISABLED_HIGHLIGHT = Setting.toggle("foraging.hotf.disabled_highlight", true);
+    public static final Setting<Boolean> AFFORD_ALERT = Setting.toggle("foraging.hotf.afford_alert", false);
+    public static final Setting<Boolean> HUD = Setting.toggle("foraging.hotf.hud", true);
     public static final ValueKey<String> ABILITY = ValueKey.of("foraging.hotf_ability", String.class);
     public static final ValueKey<Long> TOKENS = ValueKey.of("foraging.hotf_tokens", Long.class);
     public static final ValueKey<Long> SPENT = ValueKey.of("foraging.hotf_tokens_spent", Long.class);
@@ -69,10 +75,6 @@ public final class Hotf implements Feature {
     public static final ValueKey<Long> AFFORDABLE = ValueKey.of("foraging.hotf_affordable", Long.class);
     public static final ValueKey<String> REFUND = ValueKey.of("foraging.hotf_refund", String.class);
     public static final ValueKey<String> COST_MISMATCH = ValueKey.of("foraging.hotf_cost_mismatch", String.class);
-    public static final Setting<Long> LEVELS = Setting.wholeNumber("foraging.hotf.levels", 10, 1, 200);
-    public static final Setting<Boolean> PANEL = Setting.toggle("foraging.hotf.panel", true);
-    public static final Setting<Boolean> AFFORD_ALERT = Setting.toggle("foraging.hotf.afford_alert", false);
-    public static final Setting<Boolean> HUD = Setting.toggle("foraging.hotf.hud", true);
 
     private static final String TYPE = "heart_of_the_forest";
     private static final String HEART = "Heart of the Forest";
@@ -141,7 +143,8 @@ public final class Hotf implements Feature {
     /** The upgrade last announced. A warp reads the same balance again, which is no news. */
     private static final Kept<String[]> KEPT = new Kept<>(() -> new String[1]);
     private String[] notified;
-    private String preview;
+    /** What a reset gives back, as far as known. */
+    private String returns = "";
     private List<Plan> ranked = List.of();
     private final Map<String, Plan> plans = new LinkedHashMap<>();
     private final Map<String, HotfLearn> learning = new LinkedHashMap<>();
@@ -152,7 +155,7 @@ public final class Hotf implements Feature {
     private PanelState shown;
     private Element shownPanel;
 
-    private record PanelState(int version, long balance, long available, int count, List<String> names) {}
+    private record PanelState(int version, long balance, long available, int count) {}
 
     @Override
     public void activate(FeatureContext context) {
@@ -202,7 +205,9 @@ public final class Hotf implements Feature {
                 TYPE.equals(menu.type()) ? decorate(name, lore, settings.get(DISABLED_HIGHLIGHT)) : Optional.empty()));
         context.own(context.service(MenuPanels.class).add(context.featureId(), contents ->
                 contents.menu().filter(m -> TYPE.equals(m.type()) && settings.get(PANEL))
-                        .map(this::panel).orElse(Element.EMPTY)));
+                        .map(ignored -> panel()).orElse(Element.EMPTY)));
+        context.own(context.service(MenuPanels.class).addHover(context.featureId(),
+                (menu, item, held) -> hover(menu, item)));
         context.own(context.service(Hud.class).add(HudWidget.builder("foraging.hotf").hiddenByDefault().name(HEART)
                 .placement(Placement.below(Id.of("foraging.wood_rate"), 4)).show(Show.WHEN_ACTIVE)
                 .activity(WHISPERS, AFFORDABLE)
@@ -483,9 +488,9 @@ public final class Hotf implements Feature {
         paid.ifPresentOrElse(spentWhispers::set, spentWhispers::clear);
         HotfCosts.total(plans, true).ifPresentOrElse(toMaxWhispers::set, toMaxWhispers::clear);
         var observed = Optional.ofNullable(fields.get("refund")).filter(n -> n.matches("\\d{1,12}")).map(Long::valueOf);
-        preview = "Whispers " + observed.or(() -> paid).map(Hotf::format).orElse("?")
-                + ", Tokens " + fields.getOrDefault("spent", "?");
-        refund.set(preview);
+        var back = observed.or(() -> paid).map(Hotf::format);
+        refund.set("Whispers " + back.orElse("?") + ", Tokens " + fields.getOrDefault("spent", "?"));
+        returns = back.map(n -> n + (fields.containsKey("spent") ? " · " + fields.get("spent") + " tokens" : "")).orElse("");
         ranked = HotfCosts.cheapest(plans.values());
         if (ranked.isEmpty()) {
             cheapest.clear();
@@ -543,100 +548,75 @@ public final class Hotf implements Feature {
         return ShortNumber.of(n);
     }
 
-    private Element panel(Menu menu) {
-        long available = Optional.ofNullable(fields.get("tokens")).filter(n -> n.matches("\\d{1,3}"))
+    private long available() {
+        return Optional.ofNullable(fields.get("tokens")).filter(n -> n.matches("\\d{1,3}"))
                 .map(Long::parseLong).orElse(-1L);
-        int count = settings.get(LEVELS).intValue();
-        var names = new ArrayList<String>(menu.items().size());
-        for (var item : menu.items()) names.add(item.name());
-        var state = new PanelState(version, balance, available, count, names);
+    }
+
+    private Element panel() {
+        var state = new PanelState(version, balance, 0, 0);
         if (!state.equals(shown)) {
-            shownPanel = panel(menu, plans, learning, balance, available, count, preview, perkRows);
+            shownPanel = panel(plans, learning, balance, returns);
             shown = state;
         }
         return shownPanel;
     }
 
-    private final PerkRows perkRows = new PerkRows();
+    /** The details of each perk, made when the pointer first rests on it and kept while what they show is the same. */
+    private final Map<String, Element> hovers = new HashMap<>();
+    private PanelState hoverState;
 
-    /**
-     * The row of each perk, kept while its plan and what was learned of its price are the same. They also follow the
-     * balance, the tokens and the setting: when one changes, all rows are made again.
-     */
-    private static final class PerkRows {
-        /** More than the tree has perks. */
-        private static final int LIMIT = 256;
-
-        private record Known(Plan plan, HotfLearn learned, Element row) {}
-
-        private final Map<String, Known> perks = new HashMap<>();
-        private final Map<String, Known> cheapest = new HashMap<>();
-        private long balance;
-        private long available;
-        private int count;
-
-        private void basis(long balance, long available, int count) {
-            if (balance == this.balance && available == this.available && count == this.count) return;
-            perks.clear();
-            cheapest.clear();
-            this.balance = balance;
-            this.available = available;
-            this.count = count;
+    private Element hover(Menu menu, MenuItem item) {
+        if (!TYPE.equals(menu.type()) || !settings.get(HOVER)) return Element.EMPTY;
+        Plan plan = plans.get(HotfCosts.key(item.name()));
+        if (plan == null) return Element.EMPTY;
+        int count = settings.get(LEVELS).intValue();
+        var state = new PanelState(version, balance, available(), count);
+        if (!state.equals(hoverState)) {
+            hovers.clear();
+            hoverState = state;
         }
-
-        Element perk(Plan plan, HotfLearn learned) {
-            return row(perks, plan, learned, true);
-        }
-
-        Element cheapest(Plan plan, HotfLearn learned) {
-            return row(cheapest, plan, learned, false);
-        }
-
-        private Element row(Map<String, Known> rows, Plan plan, HotfLearn learned, boolean full) {
-            Known known = rows.get(plan.name());
-            if (known != null && known.plan == plan && known.learned.equals(learned)) return known.row;
-            if (rows.size() >= LIMIT) rows.clear();
-            Element row = full ? full(plan, learned) : Ui.row(plan.name(), format(plan.next().orElseThrow().amount()),
-                    tone(plan, balance, learned));
-            rows.put(plan.name(), new Known(plan, learned, row));
-            return row;
-        }
-
-        private Element full(Plan plan, HotfLearn learned) {
-            String token = plan.next().filter(c -> c.currency().equals(HotfCosts.TOKEN))
-                    .map(c -> c.amount() + "T").orElse("");
-            String next = plan.next().map(c -> token.isEmpty() ? format(c.amount()) : token).orElse("?");
-            String prefix = token.isEmpty() ? "" : token + "+";
-            String batch = plan.nextN(count).map(Hotf::compact).orElse("?");
-            String max = plan.toMax().map(Hotf::compact).orElse("?");
-            String label = plan.name();
-            if (learned.confidence().equals("learned_once") || label.equals("Daily Wishes")) label += " ~";
-            return Ui.row(label, next + " / " + prefix + batch + " / " + prefix + max + " / "
-                    + plan.percent() + " / " + plan.affordable(balance, available), tone(plan, balance, learned));
-        }
+        return hovers.computeIfAbsent(plan.name(), name -> hover(plan,
+                learning.getOrDefault(name, HotfLearn.EMPTY), balance, state.available(), count));
     }
 
-    static Element panel(Menu menu, Map<String, Plan> plans, Map<String, HotfLearn> learning,
-                         long balance, long available, int count, String preview) {
-        return panel(menu, plans, learning, balance, available, count, preview, new PerkRows());
-    }
-
-    private static Element panel(Menu menu, Map<String, Plan> plans, Map<String, HotfLearn> learning,
-                                 long balance, long available, int count, String preview, PerkRows perkRows) {
-        perkRows.basis(balance, available, count);
+    static Element hover(Plan plan, HotfLearn learned, long balance, long available, int count) {
         List<Element> rows = new ArrayList<>();
-        rows.add(Ui.row("Whispers", balance < 0 ? "?" : format(balance), Tone.NEUTRAL));
-        rows.add(Ui.hint("Next / " + count + " levels / Max / Invested / Afford"));
-        for (MenuItem item : menu.items()) {
-            Plan plan = plans.get(HotfCosts.key(item.name()));
-            if (plan == null || plan.remaining().isEmpty()) continue;
-            rows.add(perkRows.perk(plan, learning.getOrDefault(plan.name(), HotfLearn.EMPTY)));
+        int left = plan.paid().isPresent() ? plan.remaining().size() : 0;
+        plan.next().ifPresent(cost -> rows.add(Ui.row("Next level", cost.currency().equals(HotfCosts.TOKEN)
+                ? cost.amount() + (cost.amount() == 1 ? " token" : " tokens") : format(cost.amount()),
+                tone(plan, balance, learned))));
+        int ahead = Math.min(count, left);
+        if (ahead > 1 && ahead < left) {
+            plan.nextN(ahead).ifPresent(n -> rows.add(Ui.row("Next " + ahead + " levels", format(n))));
         }
+        if (left > 1) plan.toMax().ifPresent(n -> rows.add(Ui.row("To max", format(n))));
+        plan.paid().filter(n -> n > 0).ifPresent(n -> {
+            String percent = plan.percent();
+            rows.add(Ui.row("Spent", format(n) + (percent.equals("?") ? "" : " · " + percent)));
+        });
+        String affords = plan.affordable(balance, available);
+        if (left > 0 && !affords.equals("?") && !affords.equals("0")) {
+            rows.add(Ui.row("You can afford", affords.equals("1") ? "1 level" : affords + " levels", Tone.SUCCESS));
+        }
+        if (rows.isEmpty()) return Element.EMPTY;
+        if (!plan.mismatch().isEmpty() || learned.mismatch()) rows.add(Ui.hint("Prices changed · open it again later"));
+        else if (learned.confidence().equals("learned_once") || plan.name().equals("Daily Wishes")) {
+            rows.add(Ui.hint("Estimate · sure after one more level"));
+        }
+        return Ui.card(Ui.header(plan.name(), left > 0 || plan.paid().isPresent()
+                ? Ui.value(plan.level() + "/" + (plan.level() + left)) : Element.EMPTY), rows);
+    }
+
+    static Element panel(Map<String, Plan> plans, Map<String, HotfLearn> learning, long balance, String preview) {
+        List<Element> rows = new ArrayList<>();
+        if (balance >= 0) rows.add(Ui.row("Whispers", format(balance)));
         var ranked = HotfCosts.cheapest(plans.values());
-        rows.add(Ui.row("Cheapest next", ranked.isEmpty() ? "?" : "", Tone.NEUTRAL));
-        ranked.stream().limit(5).forEach(p -> rows.add(perkRows.cheapest(p, learning.getOrDefault(p.name(), HotfLearn.EMPTY))));
-        rows.add(Ui.row("Reset", preview, Tone.NEUTRAL));
-        return Ui.card(Ui.header(HEART), rows);
+        if (!ranked.isEmpty()) rows.add(Ui.hint("Cheapest next levels"));
+        ranked.stream().limit(5).forEach(p -> rows.add(Ui.row(p.name(), format(p.next().orElseThrow().amount()),
+                tone(p, balance, learning.getOrDefault(p.name(), HotfLearn.EMPTY)))));
+        if (!preview.isEmpty()) rows.add(Ui.row("Reset returns", preview));
+        return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header(HEART), rows);
     }
 
     static Element content(ValueReader reader) {

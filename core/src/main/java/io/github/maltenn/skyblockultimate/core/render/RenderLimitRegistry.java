@@ -62,6 +62,21 @@ public final class RenderLimitRegistry implements RenderLimits {
     public Subscription hideDragonTint() {
         thread.check("RenderLimits.hideDragonTint");
         dragonTints++;
+        return once(() -> dragonTints--);
+    }
+
+    private int frosts;
+
+    @Override
+    public Subscription hideFrost() {
+        thread.check("RenderLimits.hideFrost");
+        frosts++;
+        return once(() -> frosts--);
+    }
+
+    public boolean frostHidden() { return frosts > 0; }
+
+    private static Subscription once(Runnable end) {
         return new Subscription() {
             private boolean closed;
 
@@ -69,7 +84,7 @@ public final class RenderLimitRegistry implements RenderLimits {
             public void close() {
                 if (closed) return;
                 closed = true;
-                dragonTints--;
+                end.run();
             }
         };
     }

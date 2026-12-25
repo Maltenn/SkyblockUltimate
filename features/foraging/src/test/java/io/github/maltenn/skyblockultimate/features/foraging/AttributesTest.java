@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.foraging;
 import static io.github.maltenn.skyblockultimate.features.foraging.Attributes.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.OptionalInt;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
@@ -327,5 +328,16 @@ class AttributesTest {
         assertFalse(panel().contains("Levels"));
         assertFalse(panel().contains("box not read"));
         assertTrue(draw(2, false).contains("maxed"));
+    }
+
+    @Test void aSwitchedOffAttributeIsRed() {
+        open("Attribute Menu", icon(12, "Echo of Elemental III", "Combat", "Source: Starborn Shard (L44)", "Enabled: No",
+                "Attribute Level: 3", "Syphon 2 shards to level up!"), icon(13, "Nature Elemental X", "Global",
+                "Source: Grove Shard (C1)", "Enabled: Yes", "Attribute Level: 10 (MAX!)"));
+        assertEquals(0x66FF5555, mark(12).orElseThrow().highlight().orElseThrow());
+        assertEquals("3", mark(12).orElseThrow().text().orElseThrow());
+        assertTrue(draw(12, false).contains("Switched off"), draw(12, false));
+        assertNotEquals(OptionalInt.of(0x66FF5555), mark(13).orElseThrow().highlight());
+        assertFalse(draw(13, false).contains("Switched off"));
     }
 }
