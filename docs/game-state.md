@@ -2459,7 +2459,7 @@ domain catalogue and are not remotely correctable yet.
 | `item.slot_label.toolkit` | observed | `Part of a Toolkit!` · Skyblocker HuntingToolkitIndicatorAdder.java |
 | `menu.slot_label.brew_idle` | observed | any name with ` or ` (the examples are made up) · SkyHanni BrewingStandOverlay.kt |
 | `menu.slot_label.brew_time` | unverified | no reference · `12s`, `Brewing... 12s`, `Time Left: 1m 5s`. Playtest `brewing`. |
-| `chat.prompt.options` | observed | SkyHanni TrevorFeatures.kt · Click or select an option followed by two or more bracketed `choices` separated by spaces or dashes. |
+| `chat.prompt.options` | observed | SkyHanni TrevorFeatures.kt, CarnivalQuickStart.kt · Click or select an option followed by two or more bracketed `choices`, separated by spaces or dashes or one a line behind an arrow. |
 | `chat.prompt.yes_no` | observed | Skyblocker ConfirmationPromptHelper.java · Optional `question` and affirmative and negative brackets in either order, e.g. `Take the hunt? [No] [Yes]`. |
 | `chat.prompt.call` | observed | SkyHanni AbiphoneFeatures.kt (ring line) (audit 2026-12-21) · Incoming Abiphone `caller` and a bracket to pick up, e.g. `[Abiphone] Trevor is calling! [Pick Up]`. |
 | `chat.prompt.answer_yes` | observed | Skyblocker ConfirmationPromptHelper.java, SkyHanni AbiphoneFeatures.kt · Label the Yes key stands for: `YES`, `Aye sure do!`, `You guessed it!`, `Sure thing, partner!`, `PICK UP`. |
