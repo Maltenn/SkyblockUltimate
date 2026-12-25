@@ -48,7 +48,8 @@ public final class OrderPatterns {
     static final TextPattern OWNER = TextPattern.of("items.bazaar_order_owner",
             "(?:By|Owner|Placed by|Order by|Offer by): (?:\\[[^]]+] )?(?<owner>\\w{1,16})",
             "By: [MVP+] hannibal2", "By: hannibal2", "Owner: BlueJay", "Placed by: [VIP] Cloud9");
-    /** Heads the list of players who traded with the order. Source: SkyHanni BazaarOrderTooltip.kt; OBSERVED */
+    /** Heads the list of players who traded with the order. Source: SkyHanni BazaarOrderTooltip.kt; OBSERVED.
+     * "Vendors:" also in the live recordings of 2026-12, closed by " + 4 others". */
     static final TextPattern PARTNERS = TextPattern.of("items.bazaar_order_partners",
             "(?:Vendors|Single vendor|Customers|Single customer):",
             "Vendors:", "Single vendor:", "Customers:", "Single customer:");
