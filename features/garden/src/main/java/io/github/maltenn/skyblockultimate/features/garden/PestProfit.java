@@ -375,6 +375,7 @@ public final class PestProfit implements Feature {
         tracker.add("item_" + drop.id, drop.count);
         tracker.add(PestDrops.COUNT + owner + "." + drop.id, drop.count);
         tracker.setLabel("name_" + drop.id, drop.name);
+        PestDrops.remember(tracker, drop.name, drop.id);
         if (!drop.priced) tracker.add("unpriced", 1);
         if (last == null || last.time <= drop.time) last = drop;
         credit(drop, drop.value);

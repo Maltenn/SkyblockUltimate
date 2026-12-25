@@ -49,7 +49,22 @@ final class PestDrops {
     }
 
     static String id(Prices prices, String name) {
-        return prices.idForName(name).orElseGet(() -> name.toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9]+", "_"));
+        return prices.idForName(name).orElseGet(() -> plain(name));
+    }
+
+    /** The id of a drop whose name no price list knew when it came. */
+    private static String plain(String name) {
+        return name.toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9]+", "_");
+    }
+
+    private static String index(String name) {
+        return "ids_" + plain(name);
+    }
+
+    /** Remembers under which ids a name was counted on this profile, for the names left out later. */
+    static void remember(Tracker tracker, String name, String id) {
+        String known = tracker.label(index(name)).orElse("");
+        if (!List.of(known.split(",")).contains(id)) tracker.setLabel(index(name), known.isEmpty() ? id : known + "," + id);
     }
 
     /** Item ids of a comma-separated list of names, in any case. */
@@ -59,6 +74,12 @@ final class PestDrops {
             String name = part.strip();
             if (name.isEmpty()) continue;
             ids.add(id(prices, prices.idForName(name).isPresent() ? name : title(name)));
+            // Counted before the prices knew the name, maybe in an earlier session.
+            ids.add(plain(name));
+            if (name.toLowerCase(Locale.ROOT).endsWith(" shard")) {
+                ids.add("SHARD_" + plain(name.substring(0, name.length() - 6)));
+            }
+            tracker.label(index(name)).ifPresent(known -> ids.addAll(List.of(known.split(","))));
             for (String key : tracker.sessionCounters()) {
                 if (key.startsWith("item_") && tracker.label("name_" + key.substring(5)).filter(name::equalsIgnoreCase)
                         .isPresent()) ids.add(key.substring(5));
