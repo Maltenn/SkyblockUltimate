@@ -4238,7 +4238,7 @@ Moving the list into a `waypoints` data set in SkyblockUltimate-Data needs a fut
 DataService change. This release has no Guide click tracking (no menu click
 API), pre-find entity or head detection (needs orb recordings), bulk mark commands
 (platform work, use Guide sync), or export string. Montezuma pieces, Timecharms,
-the Buttons helper and other Rift helpers are separate work.
+and other Rift helpers are separate work. The buttons have [their own guide](#wooden-buttons-worldrift_buttons).
 
 ### Settings
 
@@ -4589,6 +4589,9 @@ commands, click slots, move items or sell anything.
 **Vermin** shows Silverfish, Spider and Fly lifetime totals with session gains. Each vacuum chat
 line adds one. Inventory updates from the Turbomax Vacuum reconcile each total without opening a
 menu. A reading below the last confirmed count must repeat before it replaces that count.
+With the Turbomax Vacuum in hand, vermin in West Village and Infested House within 24 blocks get an outline that walls hide,
+the nearest a brighter one (`outline`, on). Flies and spiders are told by the skins in SkyHanni-REPO `constants/Skulls.json` (commit cf1cf3a7, MIT,
+`vermin_skins.LICENSE.txt`), silverfish by their 8 health as in SkyHanni. Nothing is read without the vacuum. Not checked live.
 The Vermin Bin row reports the contents seen this session across all slots. Empty openings wait
 for contents. Unknown kinds are counted for diagnostics and never added to a known kind.
 
@@ -4616,7 +4619,7 @@ bonus alone cannot confirm zero stacks. Orb amounts never set stacks. For menu o
 
 ### Values and triggers
 
-* `world.vermin_silverfish`, `world.vermin_spider`, `world.vermin_fly`, `world.vermin_total`,
+* `world.vermin_near` while vermin are outlined, `world.vermin_silverfish`, `world.vermin_spider`, `world.vermin_fly`, `world.vermin_total`,
   `world.vermin_session`, `world.vermin_bin` after opening the bin, `world.vermin_left` with a
   goal and `world.vermin_per_hour` once measurable.
 * `world.vermin_vacuumed` supplies `kind`, `kind_total`, `total` and `session`.
@@ -4635,6 +4638,31 @@ and `vacuumed_mosquito` (Fly). Empty the bin and compare both sets of counters f
 Capture the Consumable Items title and arrow, burger lore and percentage via `/sblevels`.
 Record eating a burger and check whether `You have N Grubber Stacks` still appears.
 Collect several orbs each at 0, 3 and 5 stacks to check the proposed orb relationship.
+
+## Wooden buttons (`world.rift_buttons`)
+
+The 56 wooden buttons in the houses of the West Village open an Enigma Soul once all are hit. On by default in the Rift.
+
+**Quiet until you hit one.** The first `You have hit N/56 of the wooden buttons!` starts it. Buttons you still need within 16 blocks get an
+outline that walls hide. The next place to stand has a label with its house and how many buttons are left there, a beam, and a
+line along [known ground](#walked-paths-worldwalked_paths), in a round by walking distance. The card shows the count and the next house. All
+of it leaves 10 minutes after the last hit. After `You've hit all 56 wooden buttons!` it leads to the soul, until you take it.
+
+**Which ones are hit.** The game counts them but never says which. A click takes the mark at once and its line confirms it. A click that
+brings no line within three seconds was hit before. With the Berberis Blowgun in hand the button that is pressed in while the count goes up is taken. When
+the game counts more than we saw, the card says how many hit ones are still marked: click one and its mark goes. When the game counts fewer, it
+started over, and so do we. Kept per profile, also across warps and restarts, since one visit is often too short for all.
+
+**Places.** `data/world/wooden_buttons.csv`, 14 places to stand with four buttons each, from
+[SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO) `constants/rift/RiftWoodenButtons.json`, commit cf1cf3a7, MIT, Copyright (c) 2022
+hannibal2 (`wooden_buttons.LICENSE.txt`), built by `tools/world/build_places.py`.
+
+Settings under `world.rift_buttons.`: `markers` (marks and line, on), `beam` (on), `hud` (on) and `alert` (on, one small line at the end).
+Values: `world.buttons_hit`, `world.buttons_left` and `world.button_distance`, all absent while it rests. Triggers: `world.button_hit` (`index`, 0 when
+unknown, `house`, `hit`, `total`) and `world.buttons_all_hit` (`total`).
+
+**Not verified yet.** No place was checked in the game by us. Record a new button, a second click on it, a shot, a new visit to the Rift
+(does the count go on?) and the last button. That a second click brings no line is assumed.
 
 ## Larvas and Odonatas (world.rift_creatures)
 
@@ -5186,7 +5214,7 @@ Check the server sends dead bush to air and the item reaches inventory as
 First visits rely on sparks for the order until a burst is seen. The card shows how many bushes the field has, such as
 "Field ~21 bushes" (value `world.berberis_field`), from the six fields in `berberis_fields.csv`: SkyHanni-REPO's
 `rift/WiltedBerberisLocations.json` (MIT), built by `tools/world/build_places.py` and not checked live. What you see grow in the field replaces it.
-The file has no order, so it draws nothing. No wooden button helper.
+The file has no order, so it draws nothing.
 
 ## Timite mining (world.rift_timite)
 
@@ -7182,7 +7210,7 @@ ask for no ways, and draw their line again by themselves when the first one ends
 | `ESCAPE` | [Matriarch](#matriarch-combatmatriarch), out of the Belly | The acid rises, and no other line knows the way out |
 | `GUARDED` | [Rescue](#rescue-missions-combatrescue), from the briefing to the first stop | A line that does not know the guard places would lead through them |
 | `ASKED` | `/sbu line`, `/sbu area`, a chat marker with `follow_chat` on | You named this very place |
-| `SEARCH` | [Hideyho](foraging.md#critter-safari-foragingsafari), [Hotspot Radar](#fishing-hotspots-fishinghotspots) | You just began it, and it is over in minutes: a guess of the radar lasts 90 seconds |
+| `SEARCH` | [Hideyho](foraging.md#critter-safari-foragingsafari), [Hotspot Radar](#fishing-hotspots-fishinghotspots), [wooden buttons](#wooden-buttons-worldrift_buttons) after a hit | You just began it, and it is over in minutes: a guess of the radar lasts 90 seconds |
 | `TIMED` | Rescue to the agent and on the route, [a quest that is ready](#faction-reputation-and-quests-combatcrimson_quests) to the Town Board | A time limit, or a reward to fetch today |
 | `STARTED` | The next open quest after reading the board, [Honeyhives](foraging.md#honeyhives-589) after a loot, [Floor Drops](foraging.md#floor-drops-foragingfloor_drops) after a pickup, a [Fairy Soul](#fairy-souls-worldfairy_souls) hunt (guide opened or second find), [relics](#spiders-den-relics-worldrelics) after a click or `/sbu relics`, [Enigma Souls](#enigma-souls-382) after a find or a Guide page | You are doing it now, and each ends by itself when you stop: the hunts 30 minutes after the last sign |
 | `CHOSEN` | [Gem to farm](mining.md#glacite-gem-veins-miningtunnel_gems), the line to [Critter](foraging.md#critters-395) places (`spot_beam`) | You switched it on, but it is there on every visit |

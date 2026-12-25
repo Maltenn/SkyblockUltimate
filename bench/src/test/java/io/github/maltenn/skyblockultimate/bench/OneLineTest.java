@@ -445,6 +445,15 @@ class OneLineTest {
         assertEquals(List.of(enigma), drawn(guides));
     }
 
+    @Test
+    void theWestVillage() {
+        warp("rift", new Vec3(-79.5, 70, -101.5));
+        var guides = List.of(byHand(), enigma(), guide("world.rift_buttons", "RiftButtons", Rank.SEARCH, 0xFFD166,
+                () -> chat("You have hit 1/56 of the wooden buttons!")));
+        pairs(guides);
+        breaksAndWarps(guides.get(2), guides.get(1));
+    }
+
     private Guide quest(boolean ready) {
         return guide("combat.crimson_quests", "CrimsonQuests", ready ? Rank.TIMED : Rank.STARTED, 0xE8B84A, () -> {
             tab("Info", "Mage Reputation:", " 3,000", "Faction Quests:", " ✖ Force Rank A", " ✖ Slugfish x1");

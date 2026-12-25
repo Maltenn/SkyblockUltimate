@@ -8417,18 +8417,44 @@
           ]
         },
         {
+          "id": "rift_buttons",
+          "title": "Wooden buttons",
+          "where": "West Village, Rift",
+          "optional": true,
+          "todo": [
+            "Click a wooden button in a house",
+            "Click the same button again",
+            "Hit the rest there and follow the line",
+            "Leave the Rift, come back, click one more"
+          ],
+          "judge": [
+            "Before the first click: no card, no marks",
+            "Each mark sits on a button",
+            "Second click: note whether a chat line comes",
+            "Count goes on after the new visit"
+          ],
+          "features": [
+            "rift-buttons"
+          ],
+          "enable": [
+            "world.rift_buttons"
+          ]
+        },
+        {
           "id": "vermin",
           "title": "Vermin and burgers",
           "where": "West Village then SkyBlock Menu",
           "optional": true,
           "todo": [
             "Hold the Turbomax Vacuum",
+            "Look at a Silverfish, a Spider and a Fly",
             "Vacuum one Silverfish, one Spider and one Fly",
             "Open the Vermin Bin",
             "Open /sblevels then Consumable Items and check the burger",
             "Eat a burger if you have one and read the stacks line"
           ],
           "judge": [
+            "Each vermin has an outline around it, none behind walls",
             "Counts per kind match the vacuum item",
             "The Vermin card follows each vacuum chat line",
             "Burger stacks match the Consumable Items percentage"
