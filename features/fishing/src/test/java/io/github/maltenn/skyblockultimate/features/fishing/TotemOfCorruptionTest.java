@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -106,6 +107,19 @@ class TotemOfCorruptionTest {
         assertTrue(values.get(COUNT).isEmpty());
         advance(5);
         assertEquals(1, ended.size());
+    }
+
+    /** Turning the built-in line off is what a player with an own rule for it does. */
+    @Test
+    void leavingStillFiresForOwnRulesWithTheLineOff() {
+        settings.set(RANGE_WARNING, false);
+        List<String> lines = new ArrayList<>();
+        values.observe(ValueKey.of("sbu.alert.line", String.class), line -> line.ifPresent(lines::add));
+        stack(0, "Me", "2m");
+        stack(20, "Me", "2m");
+        advance(2);
+        assertEquals(1, outside.size());
+        assertEquals(List.of(), lines);
     }
 
     @Test

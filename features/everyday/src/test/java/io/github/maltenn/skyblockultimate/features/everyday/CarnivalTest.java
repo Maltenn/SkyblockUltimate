@@ -181,4 +181,13 @@ class CarnivalTest {
         assertTrue(values.get(Carnival.CARD).isEmpty());
         assertFalse(game.session().mobs().wanted());
     }
+
+    /** Turning the built-in alert off is what a player with an own rule for it does. */
+    @Test void ticketsStillFireForOwnRulesWithTheLineOff() {
+        game.kernel().settings().set(Carnival.SHOW_TICKETS, false);
+        board("⏣ Village");
+        board("⏣ Carnival");
+        assertEquals(List.of("carnival.tickets_ready"), events);
+        assertTrue(lines.isEmpty());
+    }
 }

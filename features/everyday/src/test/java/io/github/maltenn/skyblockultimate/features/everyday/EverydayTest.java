@@ -224,6 +224,45 @@ class EverydayTest {
         assertEquals(List.of(), harness.alerts());
     }
 
+    /** A warp takes ten seconds and starts the feature again: what fell due meanwhile is still news. */
+    @Test
+    void aWarpOverTheReminderOrTheStartLosesNeither() {
+        String profile = "00000000-0000-0000-0000-000000000001";
+        now = Instant.parse("2026-12-14T16:53:30Z");
+        start();
+        List<Map<String, Object>> soon = new ArrayList<>();
+        List<Map<String, Object>> started = new ArrayList<>();
+        harness.services().triggers().listen(Id.of("event.starting_soon"), soon::add);
+        harness.services().triggers().listen(Id.of("event.started"), started::add);
+        seconds(25);
+        now = now.plusSeconds(12);
+        harness.warp("mini2", "mining_3", "Apple", profile);
+        assertEquals(List.of("title Dark Auction in 53s", "sound PING"), harness.alerts());
+        seconds(45);
+        now = now.plusSeconds(12);
+        harness.warp("mini3", "hub", "Apple", profile);
+        assertEquals(1, started.stream().filter(e -> e.get("event").equals("dark_auction")).count());
+        now = now.plusSeconds(12);
+        harness.warp("mini4", "mining_3", "Apple", profile);
+        assertEquals(1, soon.size());
+        assertEquals(1, started.stream().filter(e -> e.get("event").equals("dark_auction")).count());
+        assertEquals(2, harness.alerts().size());
+    }
+
+    /** After a longer break the moment has passed: joining is quiet. */
+    @Test
+    void anEventThatStartedWhileOfflineIsNoNews() {
+        now = Instant.parse("2026-12-14T16:50:00Z");
+        start();
+        List<Map<String, Object>> started = new ArrayList<>();
+        harness.services().triggers().listen(Id.of("event.started"), started::add);
+        now = Instant.parse("2026-12-14T16:56:00Z");
+        harness.warp("mini2", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        seconds(2);
+        assertEquals(List.of(), started);
+        assertEquals(List.of(), harness.alerts());
+    }
+
     @Test
     void coinTrackerCountsPurseChangesPerProfile() {
         start();

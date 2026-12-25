@@ -44,6 +44,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.stream.Collectors;
 
 @RegisterFeature(id = "items.sack_contents")
 public final class SackContents implements Feature {
@@ -412,15 +413,22 @@ public final class SackContents implements Feature {
         var hoverRows = SackMessage.readable(hover) ? hover : List.<String>of();
         var changes = book.apply(SackMessage.parse(match, hoverRows, prices, "market"), now);
         save();
-        for (String key : changes.crossed()) book.find(key).filter(SackBook::full).ifPresent(e -> alert(e, now));
+        List<SackBook.Entry> news = new ArrayList<>();
+        for (String key : changes.crossed()) book.find(key).filter(SackBook::full).filter(e -> filled(e, now)).ifPresent(news::add);
+        if (news.isEmpty()) return;
+        // One message can fill several sacks, and there is one line above the action bar.
+        alerts.line(news.size() == 1 ? news.getFirst().name() + " sack full · " + SackCard.number(news.getFirst().amount())
+                : news.stream().limit(3).map(SackBook.Entry::name).collect(Collectors.joining(", "))
+                        + (news.size() > 3 ? " +" + (news.size() - 3) + " more" : "") + " sacks full", 3);
+        if (settings.get(FULL_SOUND)) alerts.sound(Alerts.Sound.PING);
     }
 
-    private void alert(SackBook.Entry e, long now) {
+    /** True when the player should hear about it. */
+    private boolean filled(SackBook.Entry e, long now) {
         triggers.fire(FILLED, Map.of("item", e.name(), "item_id", e.id().orElse(""),
                 "sack", group(e.slug()).sack().name(), "amount", e.amount(), "capacity", e.capacity().orElseThrow()));
-        if (!settings.get(FULL_ALERT) || now - alerted.getOrDefault(e.key(), -600000L) < 600000) return;
+        if (!settings.get(FULL_ALERT) || now - alerted.getOrDefault(e.key(), -600000L) < 600000) return false;
         alerted.put(e.key(), now);
-        alerts.line(e.name() + " sack full · " + SackCard.number(e.amount()), 3);
-        if (settings.get(FULL_SOUND)) alerts.sound(Alerts.Sound.PING);
+        return true;
     }
 }

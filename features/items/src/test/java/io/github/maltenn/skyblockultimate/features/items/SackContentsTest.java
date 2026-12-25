@@ -279,4 +279,19 @@ class SackContentsTest {
         assertEquals(600, values.get(VALUE).orElseThrow());
         assertFalse(values.get(SackCard.KEY).orElseThrow().coins().contains("NPC"));
     }
+
+    /** One message can fill two sacks, and the second line would hide the first. */
+    @Test
+    void twoSacksFilledTogetherShareTheLine() {
+        game.prices().name("IRON", "Iron");
+        List<String> lines = new ArrayList<>();
+        values.observe(ValueKey.of("sbu.alert.line", String.class), line -> line.ifPresent(lines::add));
+        open("Mining Sack", icon(11, "COAL", "Coal", "Stored: 20156/20.1k"),
+                icon(12, "IRON", "Iron", "Stored: 20156/20.1k"));
+        hub();
+        now += 31_000;
+        chat("[Sacks] +8 items. (Last 30s.)", "+4 Coal (Large Mining Sack)", "+4 Iron (Large Mining Sack)");
+        assertEquals(2, fills.size());
+        assertEquals(List.of("Coal, Iron sacks full"), lines);
+    }
 }

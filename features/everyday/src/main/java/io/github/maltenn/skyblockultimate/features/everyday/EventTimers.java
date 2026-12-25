@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -114,8 +115,20 @@ public final class EventTimers implements Feature {
 
     private static final List<SkyblockEvent> EVENTS = List.of(SkyblockEvent.values());
 
-    private final Map<SkyblockEvent, Instant> remindedFor = new EnumMap<>(SkyblockEvent.class);
-    private final Map<SkyblockEvent, Instant> startedFor = new EnumMap<>(SkyblockEvent.class);
+    static final Setting<Boolean> ENABLED = Setting.toggle("everyday.event_timers.enabled", true);
+    /** A gap this short is a warp: what fell due in it is still news. After a longer one it is not. */
+    private static final Duration WARP = Duration.ofMinutes(1);
+
+    /** What was announced. Kept over a warp, which starts the feature again. */
+    private static final class Announced {
+        final Map<SkyblockEvent, Instant> remindedFor = new EnumMap<>(SkyblockEvent.class);
+        final Map<SkyblockEvent, Instant> startedFor = new EnumMap<>(SkyblockEvent.class);
+        Instant checked = Instant.MIN;
+    }
+
+    private static final AcrossWarps<Announced> ANNOUNCED = new AcrossWarps<>(Announced::new);
+
+    private Announced announced;
     /** The window each event is in or waits for. It holds until it ends, so it is worked out only then. */
     private final Map<SkyblockEvent, SkyblockEvent.Window> windows = new EnumMap<>(SkyblockEvent.class);
     private Instant windowsAt = Instant.MAX;
@@ -149,14 +162,17 @@ public final class EventTimers implements Feature {
     @Override
     public void activate(FeatureContext context) {
         MayorPerks.READING.join(context);
-        primed = false;
         sidebarTime = null;
         sidebarTimeSince = Instant.MIN;
-        remindedFor.clear();
-        startedFor.clear();
         InstantSource clock = context.service(InstantSource.class);
         Values values = context.service(Values.class);
         Settings settings = context.service(Settings.class);
+        announced = ANNOUNCED.of(values);
+        Instant start = clock.instant();
+        primed = !start.isBefore(announced.checked) && start.minus(WARP).isBefore(announced.checked);
+        context.own(() -> {
+            if (!settings.get(ENABLED)) ANNOUNCED.forget(values);
+        });
         Alerts alerts = context.service(Alerts.class);
         Triggers triggers = context.service(Triggers.class);
 
@@ -208,6 +224,7 @@ public final class EventTimers implements Feature {
                 remind(event, window, left, running, settings, alerts, triggers);
             }
             primed = true;
+            announced.checked = now;
         };
         update.run();
         context.scheduler().every(20, update);
@@ -264,16 +281,16 @@ public final class EventTimers implements Feature {
     private void remind(SkyblockEvent event, SkyblockEvent.Window window, long left, boolean running,
                         Settings settings, Alerts alerts, Triggers triggers) {
         if (running) {
-            Instant previous = startedFor.put(event, window.start());
+            Instant previous = announced.startedFor.put(event, window.start());
             if (primed && !window.start().equals(previous)) {
                 triggers.fire(STARTED, Map.of("event", event.id(), "name", event.displayName()));
             }
             return;
         }
-        if (left > settings.get(REMIND_SECONDS) || window.start().equals(remindedFor.get(event))) {
+        if (left > settings.get(REMIND_SECONDS) || window.start().equals(announced.remindedFor.get(event))) {
             return;
         }
-        remindedFor.put(event, window.start());
+        announced.remindedFor.put(event, window.start());
         // Not on the first update after joining, when the moment to remind may already be past.
         if (!primed) {
             return;

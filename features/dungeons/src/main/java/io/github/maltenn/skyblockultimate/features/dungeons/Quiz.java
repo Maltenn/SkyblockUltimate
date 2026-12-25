@@ -259,12 +259,12 @@ public final class Quiz implements Feature {
     }
 
     private void checkVote() {
-        if (!settings.get(VOTE_CHECK) || !published || round.answer().isEmpty()) return;
+        if (!published || round.answer().isEmpty()) return;
         String player = vote.group("player");
         String picked = vote.group("letter");
         String right = String.valueOf(round.answer().orElseThrow().letter());
         if (player != null && picked != null && !right.equals(picked) && warned.add(player)) {
-            alerts.line(player + " picked " + picked + ", answer " + right, 3);
+            if (settings.get(VOTE_CHECK)) alerts.line(player + " picked " + picked + ", answer " + right, 3);
             triggers.fire(Id.of("dungeon.quiz_vote_wrong"), Map.of("player", player, "picked", picked, "answer", right));
         }
     }

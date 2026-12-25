@@ -116,6 +116,7 @@ public final class Forge implements Feature {
             boolean changed = false;
             long finished = 0;
             long earliest = Long.MAX_VALUE;
+            List<String> done = new ArrayList<>();
             for (Map.Entry<Integer, Slot> e : slots.entrySet()) {
                 Slot slot = e.getValue();
                 if (slot.readyAt() > now) {
@@ -127,14 +128,15 @@ public final class Forge implements Feature {
                     e.setValue(new Slot(slot.item(), slot.readyAt(), true));
                     changed = true;
                     triggers.fire(Id.of("mining.forge_ready"), Map.of("item", slot.item()));
-                    if (settings.get(READY_ALERT)) {
-                        alerts.notice("minecraft:furnace", slot.item() + " ready", 3);
-                        alerts.sound(Alerts.Sound.BELL);
-                    }
+                    done.add(slot.item());
                 }
             }
             if (changed) {
                 save.run();
+            }
+            if (!done.isEmpty() && settings.get(READY_ALERT)) {
+                alerts.notice("minecraft:furnace", readyText(done), 3);
+                alerts.sound(Alerts.Sound.BELL);
             }
             text.set(text(now));
             ready.set(finished);
@@ -171,6 +173,14 @@ public final class Forge implements Feature {
                 .preview(SLOTS, "Refined Diamond: 2h 5m\nRefined Mithril: Ready\nDivan's Drill: 14h 2m")
                 .preview(READY, 1L)
                 .build()));
+    }
+
+    /** After hours away a whole Forge can be ready at once: one notice, because only three fit on screen. */
+    static String readyText(List<String> items) {
+        if (items.size() == 1) return items.getFirst() + " ready";
+        List<String> names = items.stream().distinct().toList();
+        return items.size() + " Forge items ready · " + String.join(", ", names.subList(0, Math.min(3, names.size())))
+                + (names.size() > 3 ? " and " + (names.size() - 3) + " more" : "");
     }
 
     /** Reads the widget into the slots; true when anything changed. */

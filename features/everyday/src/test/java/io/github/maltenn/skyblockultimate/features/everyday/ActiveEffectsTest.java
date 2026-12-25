@@ -122,7 +122,7 @@ class ActiveEffectsTest {
         chat("Your Agility effect has expired!");
         chat("You cleared all of your active effects!");
         assertEquals(List.of("effects.ended", "effects.ended", "effects.god_ended"), events);
-        assertEquals(List.of("title God Potion 0s", "sound BELL"), game.alerts());
+        assertEquals(List.of("title God Potion ended", "sound BELL"), game.alerts());
     }
 
     @Test

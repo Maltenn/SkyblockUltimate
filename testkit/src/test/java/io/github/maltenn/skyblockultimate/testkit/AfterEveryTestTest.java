@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureDescriptor;
@@ -30,6 +31,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BiConsumer;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
@@ -71,6 +73,22 @@ class AfterEveryTestTest {
             if (!TOLD.open(context).again("boss")) announce(context);
         });
         assertDoesNotThrow(() -> AfterEveryTest.check(game));
+    }
+
+    @Test
+    @NoWarpAfter("breaks on purpose")
+    void aFeatureThatCannotBeSwitchedOnAgainFails() {
+        var warps = new AcrossWarps<>(AtomicBoolean::new);
+        var game = game(context -> {
+            var values = context.service(Values.class);
+            var settings = context.service(Settings.class);
+            if (warps.of(values).get()) throw new IllegalStateException("still off");
+            context.own(() -> {
+                if (!settings.get(Setting.toggle(FEATURE.value() + ".enabled", true))) warps.of(values).set(true);
+            });
+        });
+        var error = assertThrows(AssertionError.class, () -> AfterEveryTest.check(game));
+        assertTrue(error.getMessage().contains("switching off and on"), error.getMessage());
     }
 
     @Test

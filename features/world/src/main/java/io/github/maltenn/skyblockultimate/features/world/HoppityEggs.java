@@ -350,12 +350,14 @@ public final class HoppityEggs implements Feature {
             if (slots > 0 || spawn == 0) continue;
             replacement = Math.min(spawn, replacement);
             long seconds = spawn - clock.now();
-            if (settings.get(WARN) && seconds <= settings.get(WARN_MINUTES) * 60
+            if (seconds <= settings.get(WARN_MINUTES) * 60
                     && time.millis() - activated >= 10000 && book.warn(m, clock)) {
                 save();
-                var alerts = context.service(Alerts.class);
-                alerts.line(m.label + " egg respawns in " + HoppityEggCard.time(seconds) + ": find it or lose it", 4);
-                if (settings.get(WARN_SOUND)) alerts.sound(Alerts.Sound.PING);
+                if (settings.get(WARN)) {
+                    var alerts = context.service(Alerts.class);
+                    alerts.line(m.label + " egg respawns in " + HoppityEggCard.time(seconds) + ": find it or lose it", 4);
+                    if (settings.get(WARN_SOUND)) alerts.sound(Alerts.Sound.PING);
+                }
                 fire("egg_wasting", Map.of("meal", m.label, "seconds", seconds));
             }
         }

@@ -251,4 +251,22 @@ class SackPinsTest {
         settings.set(PRICE, "insta_sell");
         assertEquals(16, values.get(VALUE).orElseThrow());
     }
+
+    /** One message can move two pins, and the second line would hide the first. */
+    @Test
+    void twoPinsCrossedTogetherShareTheLine() {
+        game.prices().name("IRON", "Iron");
+        settings.set(ITEMS, "Coal<10, Iron<10");
+        List<String> said = new ArrayList<>();
+        values.observe(LINE, line -> line.ifPresent(said::add));
+        game.accept(new Facts.MenuOpened(1, GameText.of("Mining Sack"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(
+                new SlotItem(11, "minecraft:coal", "COAL", 1, GameText.of("Coal"), List.of(GameText.of("Stored: 12/40,320"))),
+                new SlotItem(12, "minecraft:iron_ingot", "IRON", 1, GameText.of("Iron"), List.of(GameText.of("Stored: 12/40,320"))))));
+        game.accept(new Facts.MenuOpened(2, GameText.of("Sacks"), 54));
+        now += 31_000;
+        chat("[Sacks] -8 items. (Last 30s.)", "-4 Coal (Mining Sack)", "-4 Iron (Mining Sack)");
+        assertEquals(2, lows.size());
+        assertEquals(List.of("Coal low · Iron low"), said);
+    }
 }

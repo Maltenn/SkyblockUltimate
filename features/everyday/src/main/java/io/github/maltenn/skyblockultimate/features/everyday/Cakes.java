@@ -272,15 +272,17 @@ public final class Cakes implements Feature {
         }
         claimed.set(active ? book.claimedYear == year : null);
         if (active && book.claimedYear != year && (book.bagSeen() || book.owned().size() > 0)) {
-            if (settings.get(REMINDER) && book.remindedYear != year) {
+            // The last call says it all: both lines at once would leave only one of them readable.
+            if (settings.get(LAST_CALL) && book.lastCallYear != year && !now.isBefore(window.end().minusSeconds(600))) {
+                book.lastCallYear = year;
+                if (settings.get(REMINDER)) book.remindedYear = year;
+                save();
+                long minutes = Math.max(1, Math.round(Duration.between(now, window.end()).toSeconds() / 60.0));
+                ctx.service(Alerts.class).line("New Year Cake: " + minutes + " min left", 4);
+            } else if (settings.get(REMINDER) && book.remindedYear != year) {
                 book.remindedYear = year;
                 save();
                 ctx.service(Alerts.class).line("New Year Cake: visit the Baker", 4);
-            }
-            if (settings.get(LAST_CALL) && book.lastCallYear != year && !now.isBefore(window.end().minusSeconds(600))) {
-                book.lastCallYear = year;
-                save();
-                ctx.service(Alerts.class).line("New Year Cake: 10 min left", 4);
             }
         }
         long wait = Duration.between(now, window.start()).getSeconds();

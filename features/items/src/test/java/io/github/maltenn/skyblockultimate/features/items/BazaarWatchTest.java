@@ -111,6 +111,24 @@ class BazaarWatchTest {
         }
     }
 
+    /** There is one line above the action bar, so the second order must not hide the first. */
+    @Test
+    void twoOrdersBeatenAtOnceShareTheLine() {
+        profile(1);
+        game.prices().name("CARROT_ITEM", "Carrot");
+        game.accept(new Facts.MenuOpened(1, GameText.of("Co-op Bazaar Orders"), 54));
+        var lore = List.of(GameText.of("Order amount: 64x"), GameText.of("Price per unit: 5 coins"));
+        game.accept(new Facts.MenuContents(1, List.of(
+                new SlotItem(10, "minecraft:wheat", null, 1, GameText.of("BUY Wheat"), lore),
+                new SlotItem(11, "minecraft:carrot", null, 1, GameText.of("BUY Carrot"), lore))));
+        game.accept(new Facts.MenuClosed(1));
+        game.prices().bazaar("CARROT_ITEM", 8, 5.3);
+        refresh(5.3);
+        assertEquals(2, events.size());
+        assertEquals(1, lines.size(), lines.toString());
+        assertTrue(lines.getFirst().endsWith(" · top 5.3 · +1 more"), lines.toString());
+    }
+
     @Test
     void closedMenuEpisodesAndCooldown() {
         profile(1);

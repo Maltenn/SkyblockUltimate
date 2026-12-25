@@ -1,6 +1,8 @@
 package io.github.maltenn.skyblockultimate.testkit;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.core.FeatureState;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import java.time.Instant;
@@ -15,7 +17,7 @@ import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
 
 /**
- * Six checks after every passing test that used a {@link ReplayHarness}, so a new feature gets them
+ * Seven checks after every passing test that used a {@link ReplayHarness}, so a new feature gets them
  * from its own tests (docs/testing.md):
  *
  * <ol>
@@ -26,6 +28,8 @@ import org.junit.jupiter.api.extension.ExtensionContext;
  * <li>{@code /sbu tracker reset} for every tracker in use: a second later nothing may still show an amount of the
  * old session, which is what a warp would take away.
  * <li>A change to a profile never seen before: nothing may still show what was read from the old one's saves.
+ * <li>Every running feature switched off and on again: nothing may fail. It may say again what still
+ * holds, because switching off starts it over ({@code Told}).
  * <li>Every setting of the running features at its ends ({@link SettingEnds}): nothing may fail.
  * </ol>
  */
@@ -88,6 +92,8 @@ public final class AfterEveryTest implements BeforeEachCallback, AfterEachCallba
             resetTrackers(game);
             changeProfile(game);
         }
+        switchOffAndOn(game);
+        fail(game, "after switching off and on");
         for (int round = 0, rounds = SettingEnds.rounds(game); round < rounds; round++) {
             SettingEnds.turn(game, round);
             fail(game, "with every setting at an end, round " + round);
@@ -172,6 +178,18 @@ public final class AfterEveryTest implements BeforeEachCallback, AfterEachCallba
 
     private static void warp(ReplayHarness game) {
         game.scene().again().forEach(game::accept);
+        game.ticks(SETTLE_TICKS);
+    }
+
+    private static void switchOffAndOn(ReplayHarness game) {
+        List<Setting<Boolean>> running = game.kernel().features().health().stream()
+                .filter(f -> f.state() == FeatureState.ACTIVE)
+                .map(f -> Setting.toggle(f.id().value() + ".enabled", true)).toList();
+        running.forEach(on -> game.kernel().settings().set(on, false));
+        game.kernel().features().refresh();
+        game.ticks(1);
+        running.forEach(on -> game.kernel().settings().set(on, true));
+        game.kernel().features().refresh();
         game.ticks(SETTLE_TICKS);
     }
 

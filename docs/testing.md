@@ -15,7 +15,8 @@ them. `AfterEveryTest` (in `testkit`) runs by itself after every passing test th
 | 4 | Every label in the save file is damaged, then the same warp | `Failed with damaged saved labels: ...` |
 | 5 | The save is sound again. `/sbu tracker reset` for every tracker that counted something | `Still shown after resetting [...]: [value = amount]` |
 | 6 | A warp to a profile never seen before, whose id comes a second after the tab list | `Still shown from the profile before: [value = amount]` |
-| 7 | Every setting of the running features goes to its ends while they run: lowest and highest number, no text and odd text, each choice in turn | `Failed with every setting at an end, round <n>: ...` |
+| 7 | Every running feature is switched off and on again | `Failed after switching off and on: ...` |
+| 8 | Every setting of the running features goes to its ends while they run: lowest and highest number, no text and odd text, each choice in turn | `Failed with every setting at an end, round <n>: ...` |
 
 Steps 5 and 6 are left out when the test plays on the real clock, as in `bench`. Sounds alone are not compared, and an alert for another profile does not count as a repeat.
 

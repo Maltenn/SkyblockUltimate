@@ -424,7 +424,7 @@ public final class CapsuleHelper implements Feature {
                     return;
                 }
                 lowArmed = false;
-                context.service(Alerts.class).line(plain + " Critter Capsules left", 3);
+                context.service(Alerts.class).line(plain + (plain == 1 ? " Critter Capsule left" : " Critter Capsules left"), 3);
                 triggers.fire(Id.of("foraging.capsules_low"), Map.of("left", plain));
             });
         }
