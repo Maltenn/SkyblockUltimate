@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.platform.ui.vanilla;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
+import io.github.maltenn.skyblockultimate.api.text.TextRewrites.Place;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
@@ -12,6 +13,8 @@ import io.github.maltenn.skyblockultimate.core.ui.board.BoardLook;
 import io.github.maltenn.skyblockultimate.core.ui.board.IslandLook;
 import io.github.maltenn.skyblockultimate.domain.sidebar.SidebarPatterns;
 import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
+import io.github.maltenn.skyblockultimate.platform.capture.DisplayMaskHook;
+import io.github.maltenn.skyblockultimate.platform.capture.TextRewriteHook;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftTextMeasurer;
 import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
@@ -67,6 +70,11 @@ public final class SidebarStyle {
     /** All that {@link #read} looks at besides the lines. */
     private record Basis(int changes, boolean server, boolean clock, boolean icons, boolean title, boolean remap, int theme,
             IslandLook island) {
+    }
+
+    /** Hidden names and the player's replacements follow their own rules, so with them every tick reads as before. */
+    private static boolean masked() {
+        return DisplayMaskHook.enabled() || TextRewriteHook.enabled(Place.SIDEBAR);
     }
 
     private static Basis basis;
@@ -137,7 +145,7 @@ public final class SidebarStyle {
             BoardLook look = BoardLook.of(VanillaStyle.choice(VanillaStyle.SCOREBOARD_STYLE));
             long now = System.nanoTime();
             if (last == null || readFrom != objective || readFor != look || now - readAt >= READ_NANOS) {
-                var next = new Basis(CaptureHooks.sidebarChanges(), VanillaStyle.setting(VanillaStyle.SCOREBOARD_SERVER),
+                var next = new Basis(masked() ? -1 : CaptureHooks.sidebarChanges(), VanillaStyle.setting(VanillaStyle.SCOREBOARD_SERVER),
                         clockShown(), VanillaStyle.setting(VanillaStyle.SCOREBOARD_ICONS),
                         VanillaStyle.setting(VanillaStyle.SCOREBOARD_TITLE), VanillaStyle.remapColors(),
                         VanillaStyle.theme().revision(), island());

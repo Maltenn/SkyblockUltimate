@@ -182,6 +182,8 @@ final class MarksGameTest {
         boolean anywhere = WorldShapeRenderer.drawAnywhere;
         WorldShapeRenderer.drawAnywhere = true;
         run("gamerule advance_time false");
+        // Something to stand on, or the player falls through the pictures.
+        run("setblock 0 -57 0 minecraft:barrier");
         context.runOnClient(c -> {
             if (!c.gui.hud.isHidden()) c.gui.hud.toggle();
         });
@@ -205,6 +207,7 @@ final class MarksGameTest {
         }
         report.accept("PICTURES " + same + " of " + views + " views the same, " + unsteady + " not steady by themselves");
         check.accept("marks out of view change nothing", same == views);
+        run("setblock 0 -57 0 minecraft:air");
         context.runOnClient(c -> {
             marks.close();
             if (c.gui.hud.isHidden()) c.gui.hud.toggle();

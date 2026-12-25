@@ -475,6 +475,8 @@ public final class RenderLimitHook {
         }
     }
 
+    private static final EquipmentSlot[] SLOTS = EquipmentSlot.values();
+
     private static RenderPlan.Seen describe(Entity entity, LocalPlayer player, boolean distances) {
         if (entity == player) {
             return null;
@@ -491,7 +493,7 @@ public final class RenderLimitHook {
             Component name = stand.getCustomName();
             boolean wears = false;
             List<String> equipment = List.of();
-            for (EquipmentSlot slot : EquipmentSlot.values()) {
+            for (EquipmentSlot slot : SLOTS) {
                 var stack = stand.getItemBySlot(slot);
                 if (!stack.isEmpty()) {
                     wears = true;

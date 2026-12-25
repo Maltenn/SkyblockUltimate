@@ -981,6 +981,9 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             }
         }
         write();
+        if (!failures.isEmpty()) {
+            throw new AssertionError("Skyblock Ultimate game test failed: " + failures);
+        }
     }
 
     private static final boolean COST = Boolean.getBoolean("sbu.gametest.cost");
@@ -988,6 +991,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     /** The website's picture, or with {@code -PsbuCost} what a frame of it costs. */
     private void shot(ClientGameTestContext context, String look, String scene) {
         if (COST) {
+            if (scene.equals("hud")) {
+                check("rectangles lie where they were drawn, " + look, context.computeOnClient(
+                        client -> UiCost.rectangles(client, mod().hud().painter())));
+            }
             UiCost.measure(context, look + " " + scene, report);
         }
         context.takeScreenshot("sbu-website-" + look + "-" + scene);
