@@ -1551,6 +1551,29 @@
           "enable": ["world.areas", "world.guide_line", "world.warp_suggest"]
         },
         {
+          "id": "guides",
+          "title": "Guides for new players",
+          "where": "Hub",
+          "optional": true,
+          "todo": [
+            "Type /sbu guides and open First days",
+            "Press step 4, Talk to the Lazy Miner",
+            "Follow the line and talk to him",
+            "Warp away and back",
+            "Type /sbu guides your first dungeon",
+            "Open Your Skills if the step still says Combat XV",
+            "Type /sbu guides stop"
+          ],
+          "judge": [
+            "The line and the marker leave at the Lazy Miner",
+            "The next step comes when he speaks",
+            "The step is the same after the warps, with no message",
+            "Combat XV is ticked off if you have it"
+          ],
+          "features": ["nav-area"],
+          "enable": ["world.guides", "world.walked_paths"]
+        },
+        {
           "id": "walked_paths",
           "title": "Walked paths",
           "where": "Hub",

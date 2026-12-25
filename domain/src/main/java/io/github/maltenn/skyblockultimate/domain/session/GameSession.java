@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.domain.session;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.PayoutPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.DojoPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.GuidePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.DungeonCopilotPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.StarlynPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.AbiphonePatterns;
@@ -219,6 +220,8 @@ public final class GameSession {
         patterns.observed("SkyHanni ScoreboardPattern.kt dojodifficulty", DojoPatterns.DIFFICULTY);
         patterns.observed("SkyHanni ScoreboardPattern.kt dojopoints", DojoPatterns.POINTS);
         patterns.observed("SkyHanni ScoreboardPattern.kt dojotime", DojoPatterns.TIME);
+        patterns.observed("SkyHanni CrystalNucleusChatFilter.kt", GuidePatterns.NPC);
+        patterns.observed("SkyHanni SkillApi.kt", GuidePatterns.TAB_SKILL, GuidePatterns.MENU_SKILL);
         patterns.observed("SkyHanni DojoRankDisplay.kt inventoryName", DojoPatterns.MENU);
         patterns.observed("SkyHanni DojoRankDisplay.kt inventory.dojo.rankdisplay.name", DojoPatterns.TEST_ITEM);
         patterns.observed("SkyHanni DojoRankDisplay.kt inventory.dojo.rankdisplay.rank", DojoPatterns.RANK);
