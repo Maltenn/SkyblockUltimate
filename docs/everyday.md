@@ -2328,6 +2328,7 @@ your last ten gains), the next level and session XP. On reaching the goal one sm
 | Value | Meaning |
 | --- | --- |
 | `skill.level` | Hypixel's level of the skill trained last |
+| `skill.hunting.level` | Your Hunting level, the same way. [Attribute levels](foraging.md#attribute-levels-foragingattributes) use it |
 | `skill.mining.level` | Your Mining level, whatever you trained last; absent until known. The [reforge helper](prices.md) uses it |
 | `skill.goal_level`, `skill.goal_xp_left` | The goal and the XP to it, absent without one |
 | `skill.goal_seconds`, `skill.goal_actions_left` | Time and actions left |

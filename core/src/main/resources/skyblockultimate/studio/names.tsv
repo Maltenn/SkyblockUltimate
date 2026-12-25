@@ -2654,6 +2654,7 @@ skill.goal_level	Skill level you aim for
 skill.goal_seconds	Time to your skill goal
 skill.goal_xp_left	XP left to your skill goal
 skill.level	Level of the last skill
+skill.hunting.level	Hunting level
 skill.mining.level	Mining level
 skyblock.alpha	You are on the Alpha server
 skyblock.armor_stack_symbol	Symbol of your armour stacks

@@ -31,7 +31,17 @@ class ShardCatalogTest {
             assertTrue(text.matches("(?s).*commit [0-9a-f]{40},.*"), "the commit the drops come from");
         }
         long known = ShardCatalog.all().stream().filter(shard -> !shard.sources().isEmpty()).count();
-        assertTrue(known >= 175, "151 drops and the Safari: " + known);
+        assertTrue(known >= 175, "152 drops and the Safari: " + known);
+    }
+
+    @Test void theHuntingLevelOfARarity() {
+        var levels = new TreeMap<Integer, Integer>();
+        for (var shard : ShardCatalog.all()) levels.merge(shard.hunting(), 1, Integer::sum);
+        assertEquals(Set.of(0, 5, 10, 15, 20), levels.keySet());
+        assertEquals(34, ShardCatalog.all().stream().filter(ShardCatalog.Shard::open).count());
+        assertEquals(20, ShardCatalog.byName("Molthorn").orElseThrow().hunting());
+        assertEquals(0, ShardCatalog.byName("Tempest").orElseThrow().hunting());
+        assertEquals(0, ShardCatalog.byName("Grove").orElseThrow().hunting());
     }
 
     @Test void namesWithAndWithoutTheWordAndByAttribute() {

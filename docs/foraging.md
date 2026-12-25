@@ -901,7 +901,7 @@ Not verified yet: the key and panel in the live menus, and that a syphon line lo
 ### Who drops a shard
 
 `data/foraging/shards.tsv` lists the 326 shards of our recording of 2026-12-14 with their code and attribute, and for
-151 of them the creature, place, needed Fishing level and chance from NotEnoughUpdates-REPO (MIT, notice beside the file).
+152 of them the creature, place, needed Fishing level and chance from NotEnoughUpdates-REPO (MIT, notice beside the file).
 The Safari's critters come from our own list. Rebuild it with `python -X utf8 tools/foraging/build_shards.py`. The hover
 cards of the Hunting Box and Attribute Menu show up to three, those of this island first (`foraging.attributes.sources`).
 It is not complete and not checked live: a shard without a creature says nothing there, and "not known who drops it" on
@@ -923,6 +923,12 @@ On any Bazaar page every shard carries your level and the same card. Hover an
 attribute for its category, rarity, level, stock, next and maximum costs and disabled state.
 Icons carry their level and a tint when ready. One you unlocked and switched off is red: it gives nothing. Reptiloid cannot be syphoned and is excluded
 from totals. Disabled attributes keep their levels.
+
+**Hunting level.** A shard can be syphoned from Hunting 5 (Uncommon), 10 (Rare), 15 (Epic) or 20 (Legendary). An attribute
+above your level is no next step: it leaves the list, the cheapest upgrade, **Ready to level** and **On order**, and its card says
+which level it needs. It still counts in the way to the maximum. 34 shards need no level, as their attributes are older than the
+skill (`open` in `shards.tsv`, from the item texts of NotEnoughUpdates-REPO, MIT). Your level comes from
+[Skill XP](everyday.md#skill-goals); until that knows it, nothing is held back.
 
 ### Values and rules
 
