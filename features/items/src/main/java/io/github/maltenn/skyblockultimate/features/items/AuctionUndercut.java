@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.GameContextChanged;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.ItemGuard;
 import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
@@ -15,6 +16,7 @@ import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.text.TextInputs;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -30,13 +32,16 @@ import java.util.List;
 import java.util.Optional;
 
 @RegisterFeature(id = "items.ah_undercut")
-public final class AuctionUndercut implements Feature {
+public final class AuctionUndercut implements Feature, ItemGuard.Guard {
     private static final String ID = "items.ah_undercut";
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
     public static final Setting<Boolean> SIGN = Setting.toggle(ID + ".sign", true);
     public static final Setting<Boolean> FEES = Setting.toggle(ID + ".fees", true);
     public static final Setting<String> UNDERCUT = Setting.choice(ID + ".undercut", "round", "round", "one_coin");
     public static final Setting<Long> OUTLIER_PERCENT = Setting.wholeNumber(ID + ".outlier_percent", 25, 5, 90);
+
+    /** Ask before a BIN goes up below this share of the market. 0 never asks. */
+    public static final Setting<Long> ASK_PERCENT = Setting.wholeNumber(ID + ".ask_percent", 50, 0, 90);
 
     public static final ValueKey<Long> PRICE = ValueKey.of(ID + "_price", Long.class);
     public static final ValueKey<Long> LOWEST_BIN = ValueKey.of(ID + "_lowest_bin", Long.class);
@@ -56,6 +61,9 @@ public final class AuctionUndercut implements Feature {
     private Suggestion suggestion;
     /** The kind of listing being made, also for an item without a price to undercut. */
     private Listing listing;
+    /** The item in the Create BIN Auction menu, from the panel, and that menu as it is now, for the guard. */
+    private SkyblockItem listed;
+    private Menu shown;
     private Instant expires;
     private boolean logged;
 
@@ -71,6 +79,8 @@ public final class AuctionUndercut implements Feature {
         net = context.own(values.publish(NET));
         flag = context.own(values.publish(FLAG));
         clear();
+        forget();
+        context.own(context.service(ItemGuard.class).add(context.featureId(), this));
         context.own(context.service(MenuPanels.class).add(context.featureId(), this::panel));
         context.own(context.service(SignSuggestions.class).add(context.featureId(), this::suggest));
         context.own(context.service(TextInputs.class).add(context.featureId(), this::typed));
@@ -78,8 +88,14 @@ public final class AuctionUndercut implements Feature {
             @Override public String run(String input) { return ListingFees.command(input); }
             @Override public List<String> suggest(String typed) { return List.of("12.5m", "12.5m auction", "keep 10m"); }
         }));
-        context.on(GameContextChanged.class, ignored -> clear());
+        context.on(GameContextChanged.class, ignored -> {
+            clear();
+            forget();
+        });
         context.on(MenuChanged.class, change -> {
+            // The same menu comes again with every price typed: the panel is asked only when its items change.
+            shown = change.menu().filter(menu -> menu.type().equals("create_bin_auction")).orElse(null);
+            if (shown == null) listed = null;
             if (change.menu().isPresent()) {
                 clear();
             } else {
@@ -103,6 +119,24 @@ public final class AuctionUndercut implements Feature {
         suggestion = null;
         listing = null;
         expires = null;
+    }
+
+    private void forget() {
+        listed = null;
+        shown = null;
+    }
+
+    /** One more click for a BIN far below or far above the market. A click before the first panel is let through. */
+    @Override
+    public Optional<String> reason(SkyblockItem icon, ItemGuard.Action action) {
+        long percent = settings.get(ASK_PERCENT);
+        if (action != ItemGuard.Action.MENU || percent == 0 || listed == null || !ListingGuard.button(icon.name())) {
+            return Optional.empty();
+        }
+        var ask = ListingGuard.asked(icon.lore(), Optional.ofNullable(shown));
+        if (ask.isEmpty()) return Optional.empty();
+        return ListingGuard.reason(listed, ask.getAsLong(), prices, ItemValue.estimate(listed, prices, upgrades),
+                percent, clock.instant());
     }
 
     private void expire() {
@@ -150,9 +184,11 @@ public final class AuctionUndercut implements Feature {
         }
         if (contents.items().size() != 1 || contents.items().getFirst().id().isBlank()) {
             clear();
+            listed = null;
             return Element.EMPTY;
         }
         SkyblockItem item = contents.items().getFirst();
+        listed = bin ? item : null;
         String key = prices.priceKey(item);
         var unit = prices.lowestBin(key);
         var q = ListingQuote.quote(unit, prices.averageBin(key, 3), prices.npcSell(item.id()),

@@ -72,6 +72,10 @@ public final class AbilityAreas implements Feature {
     public static final Setting<String> POOL_COLOR = Setting.text(PREFIX + "pool_color", "FF55FFFF");
     public static final Setting<String> POOL_LOW_COLOR = Setting.text(PREFIX + "pool_low_color", "FF55FF7F");
 
+    /** The Hollow Wand's pool: see {@link IchorPools}. */
+    public static final Setting<Boolean> ICHOR = Setting.toggle(PREFIX + "ichor", true);
+    public static final Setting<String> ICHOR_COLOR = Setting.text(PREFIX + "ichor_color", "FFFFC83D");
+
     public static final ValueKey<Long> FIRE_VEIL_TENTHS = ValueKey.of("combat.fire_veil_tenths", Long.class);
     public static final ValueKey<Boolean> FIRE_VEIL_CONFIRMED = ValueKey.of("combat.fire_veil_confirmed", Boolean.class);
     public static final ValueKey<Long> FIRE_VEIL_MOBS = ValueKey.of("combat.fire_veil_mobs", Long.class);
@@ -125,6 +129,7 @@ public final class AbilityAreas implements Feature {
         distance = context.own(values.publish(GYRO_DISTANCE));
         card = context.own(values.publish(ABILITY_AREAS_CARD));
         pools = new PoolRings(context, () -> update(clock.millis(), false));
+        new IchorPools(context);
         context.own((Subscription) () -> {
             if (need != null) need.close();
             if (flames != null) flames.close();

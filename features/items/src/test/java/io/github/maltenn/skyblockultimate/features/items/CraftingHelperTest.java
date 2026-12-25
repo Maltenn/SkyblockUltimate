@@ -149,6 +149,16 @@ class CraftingHelperTest {
         assertTrue(ready.contains("Carried 8") && ready.contains("You can craft") && ready.contains("8/8"), ready);
     }
 
+    @Test void missingPartFromAShopNamesItsCurrency(@TempDir Path dir) {
+        start(dir);
+        CraftChoices.SESSION.of(game.session().values())
+                .select(game.services().recipes().producing("HYPER_CATALYST").getFirst(), now);
+        assertTrue(show().contains("300 Bits"), show());
+        var part = ItemReader.read(Map.of("id", "HYPER_CATALYST_UPGRADE"), "Upgrade", List.of(), 1).orElseThrow();
+        game.services().setInventory(match -> match.test(part));
+        assertFalse(show().contains("300 Bits"), "carried already");
+    }
+
     @Test void mirrorverseInfersFromGridAlone(@TempDir Path dir) {
         start(dir);
         game.warp("mini2A", "rift", "Apple", PROFILE);

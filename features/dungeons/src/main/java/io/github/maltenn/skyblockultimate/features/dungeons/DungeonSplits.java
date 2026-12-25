@@ -225,7 +225,7 @@ public final class DungeonSplits implements Feature {
         route.last = elapsed;
         route.index = next + 1;
         if (finish) {
-            route.records.save(route.marks);
+            route.records.save(tracker, route.marks);
         } else {
             refresh();
         }

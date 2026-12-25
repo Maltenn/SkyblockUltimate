@@ -29,6 +29,11 @@ final class SearchText implements MenuSearch.Text {
         all = out.toString();
     }
 
+    /** The SkyBlock id in lower case, empty for a plain item. */
+    String id() {
+        return id;
+    }
+
     static SearchText of(SkyblockItem item) {
         List<String> lore = item.lore();
         if (item.reforge().isPresent()) {

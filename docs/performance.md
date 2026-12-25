@@ -1446,6 +1446,27 @@ in `/sbu diagnostics` for state and cumulative filtered particles.
 colours, number and spacing of points per swing, and overlapping swings. Ownership
 remains unverified.
 
+## Keep dye out of my eyes (`performance.dye_particles`)
+
+Off by default. While you wear armor with a Sludge, Spirit or Spooky dye, its flames, bubbles or souls are not drawn within
+`distance` blocks of your eyes (2 by default, 1 to 5), in first person only. In third person, further away and for everybody else they
+stay. Only the kind that belongs to a dye you wear is touched, so other bubbles and flames near your eyes go too while you wear that dye.
+Features that read particles still see all of them. Switched on while the armor card runs, it begins with your next armor or island change.
+
+**UNVERIFIED**: which particle each dye gives off comes from SkyHanni's open pull request 6697 (`copper_fire_flame`, `bubble`, `sculk_soul`).
+A wrong one only means that nothing is hidden. The dye is the item's own `dye_item` field.
+
+## Clear view of NPCs (`performance.quiet_npcs`)
+
+Off by default. Players whose feet are within `distance` blocks (2 by default, 1 to 4) of an NPC are not drawn, and their pets go with
+them, so the Banker is not buried under a crowd. It works on every island except your own, the Garden, dungeons and Kuudra.
+
+- An NPC is a place with the line `CLICK` under a name (**VERIFIED**, live recordings of 2026-12-17). Signs such as `CLICK TO JOIN` do not count.
+- **Drawing only.** The game still has the hidden players where they stand, so nothing about a click changes: a player between
+  you and the NPC still takes it. Step aside as before.
+- Your party always stays. It asks Hypixel's own party packet once per lobby and hides nobody before the answer, or for two seconds.
+- We know no friends list, so friends outside your party are hidden like others.
+
 ## Horsezooka (`performance.horsezooka`)
 
 Off by default, Rift only. While the Horsezooka is in your main hand, horses within

@@ -342,6 +342,13 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.combat.kuudra_supply_picked` | unverified | `You picked up Elle's supplies!`, `You grabbed a fuel cell!` · no reference · Record `kuudra` |
 | `chat.combat.kuudra_run_start` | observed | `Okay adventurers, I will go and fish up Kuudra!` · Odin KuudraUtils.kt and SupplyHelper.kt runStartRegex · Record `kuudra` |
 | `chat.combat.extreme_focus` | observed | `Used Extreme Focus! (1200 Mana)` · Odin Misc.kt endStoneRegex · Record `kuudra` |
+| `chat.combat.kuudra_cannonball` | observed | `You purchased Human Cannonball!` · Athen StunHelper.kt, IQ KuudraStunTracker.java · Record `kuudra` |
+| `chat.combat.ability_hit` | observed | `Your Implosion hit 3 enemies for 1,234,567.8 damage.`, `Your Spirit Sceptre hit 1 enemy for 47,253.4 damage.` · Skyblocker ImplosionFilter.java · Same line as `chat.filter.ability_damage` |
+| `chat.combat.ichor_cast` | observed | `Casting Spell: Ichor Pool!` · Athen IchorPool.kt, IQ AbilityAnnounceFeature.java · Record `kuudra` |
+| `chat.combat.ichor_party` | observed | `Party > [MVP+] Alex: Ichor pool casted at -101 79 -106` · Athen IchorPool.kt · Read in Kuudra only |
+| `chat.combat.kuudra_fuel_recovered` | observed | `[MVP+] Alex recovered a Fuel Cell and charged the Ballista! (40%)` · Athen KuudraBreakdown.kt · Record `kuudra` |
+| `chat.combat.kuudra_death` | observed | ` ☠ Alex was killed by Kuudra Follower and became a ghost.`, ` ☠ You were killed by Kuudra Follower.` · Athen KuudraAPI.kt deathRegex · Record `kuudra` |
+| `title.combat.kuudra_cannon_count` | observed | `3`, `2`, `1` as title or subtitle, read only after the purchase line · IQ EatenTimerWidget.java · Record `kuudra` |
 | `chat.combat.kuudra_pre_window` | observed | `Head over to the main platform, I will join you when I get a bite!` · Odin NoPre.kt preRegex · Record `kuudra` |
 | `chat.combat.kuudra_crates_fell` | observed | `Not again!` · Odin NoPre.kt startRegex · Record `kuudra` |
 | `chat.combat.kuudra_fresh_self` | observed | `Your Fresh Tools Perk bonus doubles your building speed for the next 10 seconds!` · Odin KuudraUtils.kt and FreshTools.kt ownFreshRegex · Record `kuudra` |
@@ -574,6 +581,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.fast_travel` | verified | testkit recordings/live · `Fast Travel`, `Hub Warps` · Skyblocker FastTravelMenu.java |
 | `menu.sack` | observed | SkyHanni SackApi.kt / SBO DianaState.kt · `Large Mining Sack`, `Sack of Sacks` |
 | `menu.items.sack_of_sacks` | observed | SkyHanni HideNotClickableItemsFeature.kt and SackApi.kt / SBO DianaState.kt via `menu.sack` · `Sack of Sacks` |
+| `menu.items.sack_opens` | verified | live recording 2026-12-14 (every sack in the Sack of Sacks) · `Right Click to open!` |
 | `autocomplete.warp` | unverified | no reference · `Command: /warp garden` |
 | `autocomplete.lock` | unverified | no reference · `Locked!`, `Click to warp!` |
 | `autocomplete.player` | observed | SkyHanni AdvancedPlayerList.kt · `[123] [MVP+] Name` |
@@ -2601,6 +2609,7 @@ domain catalogue and are not remotely correctable yet.
 | `menu.slot_label.bingo_done` | observed | `GOAL REACHED` · SkyHanni ItemDisplayOverlayFeatures.kt |
 | `menu.slot_label.bingo_rank` | observed | `You were the 3rd to` (rank made up) · SkyHanni ItemDisplayOverlayFeatures.kt |
 | `item.slot_label.toolkit` | observed | `Part of a Toolkit!` · Skyblocker HuntingToolkitIndicatorAdder.java |
+| `item.slot_label.accessory_counter` | verified | live recording 2026-12-14 (Accessory Bag) · `Counter: 184,726`, `Charge: 150,000 Thunder`, `Relics Found: 11/28` |
 | `menu.slot_label.brew_idle` | observed | any name with ` or ` (the examples are made up) · SkyHanni BrewingStandOverlay.kt |
 | `menu.slot_label.brew_time` | unverified | no reference · `12s`, `Brewing... 12s`, `Time Left: 1m 5s`. Playtest `brewing`. |
 | `chat.prompt.options` | observed | SkyHanni TrevorFeatures.kt, CarnivalQuickStart.kt · Click or select an option followed by two or more bracketed `choices`, separated by spaces or dashes or one a line behind an arrow. |
@@ -3102,6 +3111,7 @@ A source for one variant does not verify all aliases, counts or inferred formats
 | `chat.dungeon.weirdos.answer` | observed | Skyblocker ThreeWeirdos.java (PATTERN), Odin WeirdosSolver.kt (solutions) · `Both of them are telling the truth. Also, Baxter has the reward in their chest!` (new 2026-12-21) |
 | `chat.dungeon.weirdos.wrong` | observed | Odin WeirdosSolver.kt (wrong) · `My chest has the reward.` (new 2026-12-21) |
 | `menu.croesus.catacombs` | observed | Odin Croesus.kt · `The Catacombs` and `Master Mode The Catacombs`. Alongside `menu.croesus.opened`, check `menu.chest_profit.key` in `SkyblockState.struckLore(slot)`. Live capture of that style remains unverified. |
+| `menu.croesus.completed` | observed | drt CroesusPartyParserTest.java |
 | `menu.croesus.contents` | observed | Skyblocker CroesusProfit.java |
 | `menu.croesus.cost` | observed | Skyblocker CroesusProfit.java |
 | `menu.croesus.done` | observed | SkyHanni CroesusChestTracker.kt |
@@ -4588,6 +4598,9 @@ but no example strings, so the examples are ours and each source says "pattern o
 | `lore.everyday.level_task` | verified | recording 2026-12-14 · `▶ Skill Level Up` |
 | `lore.everyday.level_task_xp` | verified | recording 2026-12-14 · `7,580/8,710 XP` |
 | `lore.everyday.level_category` | verified | recording 2026-12-14 · `Progress to Complete Category: 76.7%` |
+| `lore.items.switch_off` | observed | `Click to enable!` SkyblockTweaks MenuHighlights.java (Toggle Potion Effects); recorded 2026-12-14 on other switches. |
+| `lore.items.switch_on` | observed | `Click to disable!` The same sources. |
+| `lore.items.task_done` | observed | `Total Progress: 100%`, `Progress to Complete Category: 100%`, `You have completed this task!` Recorded 2026-12-14 in Ways to Level Up, its category pages and the SkyBlock Guide. |
 
 ### Farming alerts
 

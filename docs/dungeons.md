@@ -534,7 +534,11 @@ On the open Croesus page, **Finished runs** defaults to `dim`. Choose `keep` to 
 usual floor label and brightness, or `hide` for an empty-looking slot. It still opens. A Catacombs or Master Mode run is finished when it says
 `No more chests to open!` or shows an opened chest and a crossed-out Dungeon Chest Key.
 Without formatting only the first signal works. A small `+1` on an opened run means you own
-a Dungeon Chest Key and may have another chance. A `K` on a run still to open means its Kismet
+a Dungeon Chest Key and may have another chance. It goes once you have looked into the run and no chest left
+pays for its coins and a key, by the prices and `key_margin` of Chest profit (`key_advice` off keeps every `+1`).
+A run you did not look into, a drop without a price or a chest that did not load keeps the mark. What was seen
+is kept per profile until the game closes; after a new run it is followed to its next place by the lines of
+its icon, and dropped when they do not fit. A `K` on a run still to open means its Kismet
 Feather is used (the feather line is crossed out, as SkyHanni reads it). All slots keep their tooltips and clicks.
 Chest profit marks clear on return from the rewards list.
 
@@ -1332,9 +1336,15 @@ leads. It ends in a green room and in the boss fight. The mark of a secret that 
 A row is `room|own or imported|steps`, each step one letter and three numbers in base 36, at most 72 steps. A room has one row per
 way, beginning with the secret it starts at, if any. A longer chain from an older version is split when it is read.
 
+### Locked chests
+
+A chest that answers `That chest is locked!` to your click keeps a red outline and the word **Locked** (`locked`, on). It still
+counts as an open secret, but the way leads elsewhere. The mark goes when a lever you pull in that room opens something, when the
+chest opens for you, or with the run. A teammate's lever is not told to you, so then the mark stays until you try the chest.
+
 ### Settings and learning
 
-`enabled`, `placed`, `secrets`, `learn`, `hide_taken` and `labels` default on.
+`enabled`, `placed`, `secrets`, `learn`, `hide_taken`, `locked` and `labels` default on.
 `range` defaults to 32 blocks (8 to 64). [Customization](customization.md#room-marks)
 lists the values and triggers. Learning uses the secret chime's decisions independently during
 clear. Up to eight finds wait for rotation in the same room. Adjacent chest halves at the same

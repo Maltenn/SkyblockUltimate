@@ -17,6 +17,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.ListEditor;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.InstantSource;
 import java.util.List;
@@ -36,6 +37,8 @@ public final class StorageBrowser implements Feature {
     /** What {@code /sbu storage} opens with: every page's items, or the list of pages and results. */
     public static final Setting<Boolean> GRID = Setting.toggle("items.storage.grid", true);
     public static final Setting<Long> ROWS = Setting.wholeNumber("items.storage.rows", 8, 4, 16);
+    /** The player's own words for items, see {@link StorageTags}. */
+    public static final Setting<String> TAGS = Setting.text("items.storage.tags", "").more();
     private static final long HOUR = 3_600_000L;
     private static final int SUGGESTIONS = 20;
 
@@ -48,6 +51,7 @@ public final class StorageBrowser implements Feature {
     private StorageSearch finder;
     private StoragePlaces places;
     private StoragePanel panel;
+    private StorageTags tags;
     private Subscription screen;
 
     @Override
@@ -65,6 +69,15 @@ public final class StorageBrowser implements Feature {
             finder.repriced();
             places.repriced();
         });
+        tags = new StorageTags(settings, context.service(Prices.class));
+        context.own(search.tags(context.featureId(), tags::words));
+        context.own(settings.onChange(TAGS, ignored -> {
+            // What a search found may be found by other words now.
+            tags.read();
+            finder.repriced();
+            places.repriced();
+            context.service(MenuPanels.class).refresh();
+        }));
         context.own(context.service(MenuPanels.class).add(context.featureId(), this::panel, panel::part));
         context.own((Subscription) this::close);
         context.own(context.service(ModCommands.class).add(context.featureId(), "storage", new ModCommands.Command() {
@@ -107,7 +120,22 @@ public final class StorageBrowser implements Feature {
         return Islands.id(values.get(SkyblockValues.ISLAND).orElse("")).equals(Islands.id("rift"));
     }
 
+    /** {@code tags} opens the editor, {@code tag fishing set} names the item in the hand, {@code tag} alone clears it. */
+    private String tag(String words) {
+        if (words.equals("tags")) {
+            if (!context.service(ListEditor.class).open(tags)) throw new IllegalArgumentException("The editor cannot open right now");
+            return "";
+        }
+        var held = values.get(SkyblockValues.HELD_ITEM).filter(item -> !item.id().isBlank()).orElseThrow(() ->
+                new IllegalArgumentException("Hold the item to tag, or use /sbu storage tags"));
+        String text = words.substring(3).strip();
+        tags.set(held.id(), text);
+        String saved = tags.words(held.id().toLowerCase(Locale.ROOT));
+        return saved.isEmpty() ? "No tags on " + held.name() + " now" : held.name() + " is found by: " + saved;
+    }
+
     private String show(String words) {
+        if (words.equals("tags") || words.equals("tag") || words.startsWith("tag ")) return tag(words);
         if (!store.ready()) throw new IllegalArgumentException("Your SkyBlock profile is not known yet. Try again in a moment.");
         // Let the chat finish closing before the screen opens.
         context.scheduler().after(1, () -> {

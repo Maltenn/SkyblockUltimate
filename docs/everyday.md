@@ -837,6 +837,11 @@ opens the Booster Cookie's page; the [Help key](#help-key) does the same. It is 
 runs, because `/bz` needs it. Simultaneous warnings share one
 title and one sound. Drain and waiting warn once per profile per session.
 
+`everyday.bits.cookie_ending` (on) says once a day and once an hour before the Cookie Buff ends, with the Bazaar's price
+for a new one (left out on Ironman) and the Bits it brings. In a dungeon, in Kuudra or with a slayer boss up it waits
+until you are done. Saved per profile, so a warp or restart never repeats it. The trigger is `bits.cookie_ending`
+with `minutes_left`.
+
 Rules can read `bits.available`, `bits.available_exact`, `bits.per_hour`, `bits.hours_left`,
 `bits.per_cookie`, `bits.fame_rank` and `bits.earning`. Triggers include `bits.low` (available,
 hours_left or −1), `bits.empty` (exact), `bits.drain_before_cookie` (hours_left, cookie_hours,
@@ -1143,6 +1148,32 @@ write yourself. It is found as a whole word in any case ("ice" is not in "price"
 two words overlap, the longest one wins. After a sound the same word stays quiet for `cooldown` seconds
 (10 by default) and is only coloured. One line makes one sound. A line that a filter hides makes none.
 `{me}` in the list stands for the name of your account.
+
+## Ask before I disconnect (`everyday.leave_confirm`)
+
+In a dungeon or Kuudra run, or with your slayer boss up, the first click on Disconnect turns the button into a question
+(`Leave the dungeon run?`) and only a second click leaves. The question goes away after six seconds, and the second half of a double-click
+does not count, nor does a key held down. Everywhere else, and once the run is over, Disconnect works at once. On by default. The button and what it does stay the
+game's: only Fabric's screen events are used, and on any error the first click leaves. The value `everyday.leave_stake` holds what
+is at stake. Closing the window is not asked about. Its game test (`pause_menu`) has not run yet. The end of a run comes from the dungeon
+run stats and Kuudra splits; with those switched off it still asks after the run.
+
+## Recent alerts (`/sbu recent`)
+
+What the mod told you this session, newest first, up to 120: the words, how long ago and which feature said it. A sound stands
+there only when it came without words. Beside the chosen one are the feature's own switch and up to six of its settings, those
+about alerts first, so an alert that should not have come is switched off without looking for it. Alerts of your own rules and of the
+mod itself have no switch there. Kept until the game closes, never saved. The list is the editor all lists share; its game test
+(`lists`) has a check for it, not run yet.
+
+## What a click does (`chat.click_target`)
+
+Open chat and point at clickable text: one line under its tooltip says what the click does, such as `Runs /warp hub`,
+`Types /visit Lumen`, `Opens hypixel.net/threads/1` or `Copies 12 70 -4`. It is amber when the command gives something
+away or speaks for you (`/coopadd`, `/trade`, a chat message; the same list that guards shared key codes). It is left out when
+the tooltip already names the command or address, but never for a risky one. Long text is cut, a website's name never is.
+On by default. Only the drawn tooltip changes: the click, the message and what is copied stay as sent. Item and player tooltips
+are left alone. The hook is optional; without it the sender's tooltip shows. The `chat` game test draws one, not run yet.
 
 ## Chat history (#604, `chat.history`)
 
@@ -3456,7 +3487,7 @@ Routes and waypoints remain visible through death, as do coordinate cards, playe
 name tags and hover text. Tab names can identify a lobby unless the list is hidden.
 Diagnostics and chat outside SkyBlock remain original. No toggle command or key bind.
 
-## Short warp commands (everyday.warp_alias)
+## Short commands (everyday.warp_alias)
 
 Type `/crypt` and press Enter to send `/warp crypt` once. The client replaces the text
 before sending. It never cancels, queues, retries or sends a second command. Names ignore
@@ -3469,6 +3500,16 @@ For example, the non-op test player sees `/help` but cannot see `/time`.
 A reserved list also protects known commands
 including `/hub`, `/is`, `/warp`, `/tp` and `/sbu`, even with an empty tree.
 On the Private Island, `/jerry` stays untouched.
+
+### A part to fill in
+
+`/18` sends `/backpack 18`, `/b 3` sends `/backpack 3` and `/e 2` sends `/enderchest 2`. One typed command stays one command.
+In your own ones, `{number}` or `{text}` stands once for what you type behind the short word:
+`/sbu alias add v visit {text}`, then `/v Steve`. The name `{number}` is for a bare number:
+`/sbu alias add {number} enderchest {number}` makes `/4` open Ender Chest page 4.
+Without the part, or with letters where a number belongs, the line goes out as typed. What you type passes the same
+checks as the command, so a part never sends a second command, a private message or a party kick.
+`/sbu alias off {number}` leaves bare numbers alone.
 
 ### Bundled names by destination
 
@@ -3544,7 +3585,7 @@ command-tree check) and `everyday.warp_alias_last` (absent until first use).
 ### Not done yet
 
 No special Garden handling for `/home`, `/barn` or `/tp <plot>`, locked-requirement hint,
-argument substitution (only the [short party commands](#short-party-commands-everydayparty_commands) take a name), editor screen or data-repository updates. Command keys cover
+or data-repository updates. Command keys cover
 key shortcuts. Chat and game events cannot trigger a send.
 
 ## Century Raffle (`everyday.raffle`)

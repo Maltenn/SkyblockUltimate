@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.features.world.BurrowTracker.Burrow;
 import io.github.maltenn.skyblockultimate.features.world.SpadeCurve.Fit;
@@ -36,11 +37,12 @@ final class BurrowChains {
 
     private final List<Chain> chains = new ArrayList<>();
     private final List<Step> steps = new ArrayList<>();
+    private static final BiConsumer<Chain, String> NOBODY = (chain, reason) -> {};
+    private BiConsumer<Chain, String> failed = NOBODY;
     /** Where an arrow said a chain goes on, known by the time of its last dig. Kept after the chain ran out. */
     private record Target(long lastDig, List<Fit> blocks) {}
     private static final int MAX_TARGETS = 14, MAX_BLOCKS = 12;
     private final List<Target> targets = new ArrayList<>();
-    private BiConsumer<Chain, String> failed = (chain, reason) -> {};
     private int serial;
     private Chain lastDig;
     private Step spade, arrow;
@@ -48,12 +50,25 @@ final class BurrowChains {
     private int mobChain;
     private long spawned;
 
-    private Runnable saved = () -> {};
+    /** Close it with the feature: the chains outlive every session and must not hold one. */
+    Subscription onFailure(BiConsumer<Chain, String> listener) {
+        failed = listener;
+        return () -> {
+            if (failed == listener) failed = NOBODY;
+        };
+    }
 
-    /** Called when an arrow or a cast changed what {@link #encode} keeps. */
-    void onTargets(Runnable listener) { saved = listener; }
+    private static final Runnable NOTHING = () -> {};
+    private Runnable saved = NOTHING;
 
-    void onFailure(BiConsumer<Chain, String> listener) { failed = listener; }
+    /** Called when an arrow or a cast changed what {@link #encode} keeps. Close it with the feature, as above. */
+    Subscription onTargets(Runnable listener) {
+        saved = listener;
+        return () -> {
+            if (saved == listener) saved = NOTHING;
+        };
+    }
+
     int active() { return chains.size(); }
     /** The chain of the last dig, 0 when none is open. */
     int current() { return lastDig == null ? 0 : lastDig.id; }

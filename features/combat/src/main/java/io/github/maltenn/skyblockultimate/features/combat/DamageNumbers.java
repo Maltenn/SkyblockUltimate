@@ -102,6 +102,7 @@ public final class DamageNumbers implements Feature {
             biggest.set(ledger.biggest());
             session.set(ledger.total());
         }
+        new AbilityHits(context);
         handle = context.own(context.service(NameTagText.class).add(context.featureId(), this::rewrite));
         for (Setting<?> setting : List.of(COMPACT, DIGITS, MIN, CRIT_STYLE, MERGE, DPS_RANGE, BIG_HIT)) {
             context.own(settings.onChange(setting, ignored -> {
@@ -128,8 +129,8 @@ public final class DamageNumbers implements Feature {
         context.on(MobsUpdated.class, ignored -> read());
         context.own(context.service(Hud.class).add(HudWidget.builder("combat.damage").hiddenByDefault()
                 .name("Damage per second").placement(Placement.below(Id.of("combat.health"), 4))
-                .show(Show.WHEN_ACTIVE).happening(v -> v.get(DPS).isPresent())
-                .activity(DPS, HITS).content(DamageNumbers::content)
+                .show(Show.WHEN_ACTIVE).happening(v -> v.get(DPS).isPresent() || v.get(AbilityHits.ABILITY).isPresent())
+                .activity(DPS, HITS, AbilityHits.DAMAGE).content(DamageNumbers::content)
                 .preview(DPS, 1_240_000L).preview(HITS, 38L).preview(CRIT_PERCENT, 42L)
                 .preview(BIGGEST, 8_900_000L).preview(BEST, 12_300_000L).build()));
     }
@@ -246,10 +247,12 @@ public final class DamageNumbers implements Feature {
 
     static Element content(ValueReader values) {
         var rate = values.get(DPS);
-        if (rate.isEmpty()) {
-            return Ui.hint("Hit a mob to see your damage");
-        }
         List<Element> rows = new ArrayList<>();
+        AbilityHits.rows(rows, values);
+        if (rate.isEmpty()) {
+            // An ability can hit further away than damage numbers are counted.
+            return rows.isEmpty() ? Ui.hint("Hit a mob to see your damage") : Ui.card(Ui.header("Ability hit"), rows);
+        }
         values.get(CRIT_PERCENT).ifPresent(n -> rows.add(Ui.row("Crit hits", n + "%")));
         values.get(BIGGEST).ifPresent(n -> rows.add(Ui.row("Biggest hit", HealthLabel.number(n), Tone.NEUTRAL)));
         values.get(BEST).ifPresent(n -> rows.add(Ui.row("Best hit ever", HealthLabel.number(n), Tone.NEUTRAL)));

@@ -13,12 +13,13 @@ them. `AfterEveryTest` (in `testkit`) runs by itself after every passing test th
 | 2 | A warp to the same place: new connection, every feature restarts, same server, profile, sidebar and tab list | `Announced again after a warp: [...]` or `Failed after a warp: ...` |
 | 3 | The warp three more times: twice with the profile lines first, once with them 48 ticks after the tab list, sidebar and items, as the live server sends them | `Another result when the profile id comes after the tab list, sidebar and items: [...]` |
 | 4 | Every label in the save file is damaged, then the same warp | `Failed with damaged saved labels: ...` |
-| 5 | The save is sound again. `/sbu tracker reset` for every tracker that counted something | `Still shown after resetting [...]: [value = amount]` |
-| 6 | A warp to a profile never seen before, whose id comes a second after the tab list | `Still shown from the profile before: [value = amount]` |
-| 7 | Every running feature is switched off and on again | `Failed after switching off and on: ...` |
-| 8 | Every setting of the running features goes to its ends while they run: lowest and highest number, no text and odd text, each choice in turn | `Failed with every setting at an end, round <n>: ...` |
+| 5 | The save is sound again. Every feature stops, as at the start of a warp, and everything the mod keeps in static fields is followed | `Held after a warp: [Spooky.KEPT > kept > book > ...]` |
+| 6 | `/sbu tracker reset` for every tracker that counted something | `Still shown after resetting [...]: [value = amount]` |
+| 7 | A warp to a profile never seen before, whose id comes a second after the tab list | `Still shown from the profile before: [value = amount]` |
+| 8 | Every running feature is switched off and on again | `Failed after switching off and on: ...` |
+| 9 | Every setting of the running features goes to its ends while they run: lowest and highest number, no text and odd text, each choice in turn | `Failed with every setting at an end, round <n>: ...` |
 
-Steps 5 and 6 are left out when the test plays on the real clock, as in `bench`. Sounds alone are not compared, and an alert for another profile does not count as a repeat.
+Steps 6 and 7 are left out when the test plays on the real clock, as in `bench`. Sounds alone are not compared, and an alert for another profile does not count as a repeat.
 
 ## A failure is nearly always a bug in the feature
 
@@ -44,6 +45,15 @@ Steps 5 and 6 are left out when the test plays on the real clock, as in `bench`.
 - **State lost.** This one the check cannot see, so think of it: what has to survive a warp goes in the
   profile's `Tracker` (for good), in `Kept` (until the game closes, per profile) or in `AcrossWarps`.
   Test it with `ReplayHarness.warp(...)`; a bare `Facts.Location` restarts nothing.
+- **Kept too much.** `AcrossWarps`, `Kept` and static fields outlive the feature, so they hold plain data only: numbers,
+  texts, records, collections of them. No `FeatureContext`, no service (`Settings`, `Values`, `Tracker`, a publisher or
+  handle), and no lambda or inner class that uses one or a field of the feature: it takes the whole feature along, which
+  then stays in memory and acts on old state. Copy the number instead of the setting, hand a service in with each call
+  (`records.save(tracker, marks)`), or let go of it in `context.own(...)`. The message names the way from the static field
+  to what it holds. Allowed: `InstantSource`, and a bare `Subscription` made while the feature closes, whose callback
+  uses plain data only (one made while it runs holds its context).
+  The check sees what the feature's own tests made it keep, and not `platform`, native memory, or what a lambda made
+  inside the JDK holds (`Comparator.comparing(...)`, `Predicate.and(...)`): think of those yourself.
 - **Still shown after a reset.** The feature shows session amounts and never heard that they are gone. Show them
   again from `tracker.onReset(...)`, and drop your own copy of them there: `context.own(tracker.onReset(this::publish))`.
 - **Still shown from the profile before.** Every feature starts before the profile's id is known, so what it reads

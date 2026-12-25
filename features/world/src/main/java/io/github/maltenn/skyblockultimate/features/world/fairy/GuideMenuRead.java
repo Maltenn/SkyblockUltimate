@@ -1,9 +1,12 @@
 package io.github.maltenn.skyblockultimate.features.world.fairy;
 
+import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 record GuideMenuRead(Map<String, Count> counts, int skipped) {
@@ -28,6 +31,17 @@ record GuideMenuRead(Map<String, Count> counts, int skipped) {
 
     static String name(String id) {
         return BY_ID.getOrDefault(id, id);
+    }
+
+    private static final int GOLD = 0xFFAA00;
+
+    /** How many souls are still missing behind an icon of the guide, places without an island too. Nothing when done. */
+    static Optional<SlotDecoration> missing(MenuItem item, Menu menu) {
+        if (!menu.type().equals("fairy_souls") || item.lore().isEmpty()) return Optional.empty();
+        var match = FairySoulPatterns.ISLAND.compiled().matcher(item.lore().getFirst());
+        if (!match.matches() || match.group("found").length() > 4 || match.group("total").length() > 4) return Optional.empty();
+        int left = Integer.parseInt(match.group("total")) - Integer.parseInt(match.group("found"));
+        return left > 0 ? Optional.of(SlotDecoration.text(Integer.toString(left), GOLD)) : Optional.empty();
     }
 
     static GuideMenuRead read(Menu menu) {

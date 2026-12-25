@@ -49,6 +49,15 @@ final class WandPreviewView {
         return List.copyOf(marks);
     }
 
+    /** Blocks out of sight go too, so the count says what it covers. At the limit nobody knows which ones go. */
+    static List<Shape> zapCount(List<Shape> boxes, FacePlane plane) {
+        int size = plane.cells().size();
+        String text = size == WandPreview.MAX_ZAP ? size + " blocks, the most" : size + (size == 1 ? " block" : " blocks") + " in view";
+        var marks = new ArrayList<>(boxes);
+        marks.add(new Shape.Label(label(plane, true), text, WHITE, false, false));
+        return List.copyOf(marks);
+    }
+
     /** Thin parts such as a carpet keep a third of their height. */
     private static double inset(Box box) {
         double least = Math.min(box.max().x() - box.min().x(),

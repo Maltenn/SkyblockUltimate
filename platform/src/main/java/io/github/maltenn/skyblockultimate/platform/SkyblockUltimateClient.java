@@ -56,6 +56,7 @@ import io.github.maltenn.skyblockultimate.domain.fact.Fact;
 import io.github.maltenn.skyblockultimate.domain.fact.FactQueue;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.session.GameSession;
+import io.github.maltenn.skyblockultimate.features.combat.Cocoons;
 import io.github.maltenn.skyblockultimate.features.everyday.CakeCounter;
 import io.github.maltenn.skyblockultimate.features.everyday.Advent;
 import io.github.maltenn.skyblockultimate.features.everyday.Cakes;
@@ -144,6 +145,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.Styles;
 import io.github.maltenn.skyblockultimate.platform.ui.StylesScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.VanillaMenus;
 import io.github.maltenn.skyblockultimate.platform.ui.VanillaSkin;
+import io.github.maltenn.skyblockultimate.platform.ui.LeaveGuard;
 import io.github.maltenn.skyblockultimate.platform.ui.ListScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.Words;
 import io.github.maltenn.skyblockultimate.platform.ui.WelcomeScreen;
@@ -375,6 +377,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         LevelPlate.setValues(session::values);
         XpBarHook.setValues(session::values);
         VanillaMenus.register(session::context, () -> requestSettings(""));
+        LeaveGuard.register(session.values());
         guide = new GuideHost(session.patterns(), session.values(),
                 FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io);
         guide.register(hud.runtime());
@@ -435,7 +438,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             hudLayerKey = null;
         }
         commandKeys = new CommandKeys(kernel.settings(), keyCategory, session.values(), services.alerts(),
-                new CommandSend(kernel.settings(), () -> session.context().onHypixel(), LOG));
+                new CommandSend(kernel.settings(), () -> session.context().onHypixel(),
+                        () -> session.values().get(Cocoons.RARE), line -> services.alerts().line(line, 2), LOG));
         ComboHook.install(commandKeys);
         SettingsScreen.installKeys(back -> Minecraft.getInstance().gui.setScreen(
                 new KeysScreen(hud, commandKeys.book, commandKeys.game(), back)));
@@ -1053,9 +1057,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private void tickInventory(Minecraft client) {
         if (itemHooks != null) {
             boolean snapshots = kernel.events().hasSubscribers(InventorySnapshot.class);
-            boolean worn = kernel.events().hasSubscribers(WornSnapshot.class);
+            int worn = kernel.events().subscribers(WornSnapshot.class);
             inventoryWatch.watchWorn(worn);
-            snapshots |= worn;
+            snapshots |= worn > 0;
             inventoryWatch.tick(client, session.context().onSkyblock()
                             && (snapshots || kernel.events().hasSubscribers(ItemGained.class)
                             || kernel.events().hasSubscribers(ItemLost.class)

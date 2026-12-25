@@ -20,6 +20,9 @@ final class AliasBook {
     private static final Map<String, String> GARDEN = Map.of("home", "warp garden", "barn", "tptoplot barn");
     private static final Pattern PLOT = Pattern.compile("[A-Za-z0-9][A-Za-z0-9_' -]{0,31}");
     static final int LIMIT = 64;
+    /** The part of a command the player types behind the short word, or the short word itself when that is a number. */
+    static final String NUMBER = "{number}";
+    static final String TEXT = "{text}";
     private final Map<String, AliasDefaults.Row> rows = new LinkedHashMap<>();
     private final Map<String, String> garden = new LinkedHashMap<>();
     private final boolean plots;
@@ -42,7 +45,21 @@ final class AliasBook {
     }
 
     static boolean allowed(String name) {
-        return name.matches("[a-z][a-z0-9_]{0,23}") && !RESERVED.contains(name);
+        return name.equals(NUMBER) || name.matches("[a-z][a-z0-9_]{0,23}") && !RESERVED.contains(name);
+    }
+
+    /** What the player saves now. Older lines are read more kindly, so nothing saved is lost. */
+    static String checked(String name, String raw) {
+        String target = target(raw);
+        String rest = target.replaceFirst("\\{(number|text)}", "");
+        if (rest.contains("{") || rest.contains("}")) {
+            throw new IllegalArgumentException("Use {number} or {text} once, such as backpack {number}");
+        }
+        if (target.startsWith("{")) throw new IllegalArgumentException("Start with the command, such as backpack {number}");
+        if (name.equals(NUMBER) && !target.contains(NUMBER)) {
+            throw new IllegalArgumentException("Say where the number goes, such as backpack {number}");
+        }
+        return target;
     }
 
     static String target(String raw) {
@@ -79,18 +96,34 @@ final class AliasBook {
         return names;
     }
 
-    Optional<String> lookup(String name, String rest, String island) {
+    /** The name in the list that a typed word belongs to: {@code 18} is a {@code {number}}. */
+    static String entry(String word) {
+        return number(word) ? NUMBER : word.toLowerCase(Locale.ROOT);
+    }
+
+    private static boolean number(String text) {
+        return text.matches("[0-9]{1,9}");
+    }
+
+    Optional<String> lookup(String word, String rest, String island) {
         boolean onGarden = Islands.id(island).equals("garden");
-        if (!rest.isEmpty()) {
-            String plot = rest.strip();
-            return onGarden && plots && name.equalsIgnoreCase("tp") && PLOT.matcher(plot).matches()
-                    ? Optional.of("tptoplot " + plot) : Optional.empty();
+        String plot = rest.strip();
+        if (onGarden && plots && word.equalsIgnoreCase("tp") && PLOT.matcher(plot).matches()) {
+            return Optional.of("tptoplot " + plot);
         }
-        String near = onGarden ? garden.get(name.toLowerCase(Locale.ROOT)) : null;
+        String name = entry(word);
+        String near = onGarden && plot.isEmpty() ? garden.get(name) : null;
         if (near != null) return Optional.of(near);
-        var row = rows.get(name.toLowerCase(Locale.ROOT));
-        return row == null || row.excluded().contains(Islands.id(island))
-                ? Optional.empty() : Optional.of(row.command());
+        var row = rows.get(name);
+        if (row == null || word.equals(NUMBER) || row.excluded().contains(Islands.id(island))) return Optional.empty();
+        String command = row.command();
+        if (name.equals(NUMBER)) {
+            return rest.isBlank() && command.contains(NUMBER) ? Optional.of(command.replace(NUMBER, word)) : Optional.empty();
+        }
+        String typed = rest.strip();
+        if (command.contains(NUMBER)) return number(typed) ? Optional.of(command.replace(NUMBER, typed)) : Optional.empty();
+        if (command.contains(TEXT)) return typed.isEmpty() ? Optional.empty() : Optional.of(command.replace(TEXT, typed));
+        return rest.isEmpty() ? Optional.of(command) : Optional.empty();
     }
 
     Map<String, String> names(String island) {

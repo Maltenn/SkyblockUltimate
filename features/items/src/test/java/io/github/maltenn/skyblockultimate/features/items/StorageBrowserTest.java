@@ -439,6 +439,43 @@ class StorageBrowserTest {
         assertTrue(best < 15_000_000, best / 1000 + " µs a key");
     }
 
+    @Test
+    void yourOwnWordsFindAnItemEverywhere() {
+        three();
+        open("Storage", icon(10, "Ender Chest Page 2"), icon(30, "Backpack Slot 4"), icon(31, "Backpack Slot 5"));
+        type("kit");
+        has(card(), "Not found");
+        var run = game.services().modCommands();
+        assertEquals("Hold the item to tag, or use /sbu storage tags", run.run("storage tag kit fast").text());
+        var held = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.value.Values.class)
+                .publish(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues.HELD_ITEM);
+        held.set(io.github.maltenn.skyblockultimate.domain.item.ItemReader.read(java.util.Map.of("id", "ASPECT_OF_THE_VOID"),
+                "Heroic Aspect of the Void", List.of(), 1).orElseThrow());
+        assertEquals("Heroic Aspect of the Void is found by: kit fast", run.run("storage tag Kit, Fast!").text());
+        assertEquals("ASPECT_OF_THE_VOID=kit fast", game.kernel().settings().get(StorageBrowser.TAGS));
+        has(card(), "2 found", "2 pages", "Ender Chest 2", "Backpack 4");
+        type("kit sharp 7");
+        has(card(), "1 found", "Backpack 4");
+        type("kit -fast");
+        has(card(), "Not found");
+        type("diamond");
+        has(card(), "129 found");
+
+        var tags = new StorageTags(game.kernel().settings(), game.prices());
+        assertEquals(List.of("kit fast"), tags.entries().stream().map(e -> e.detail()).toList());
+        tags.set("ASPECT_OF_THE_VOID", "words", "warp");
+        type("kit");
+        has(card(), "Not found");
+        type("warp");
+        has(card(), "2 found");
+        assertThrows(IllegalArgumentException.class, () -> tags.set("ASPECT_OF_THE_VOID", "words", " ,= "));
+        assertEquals("No tags on Heroic Aspect of the Void now", run.run("storage tag").text());
+        assertEquals("", game.kernel().settings().get(StorageBrowser.TAGS));
+        has(card(), "Not found");
+        assertEquals(java.util.Map.of("A_B", "one two"), StorageTags.parse("a_b= One,,two=,=x,A_B=one  TWO"));
+        healthy();
+    }
+
     private void command(String input) {
         var reply = game.services().modCommands().run("storage " + input);
         assertTrue(reply.done(), reply.text());

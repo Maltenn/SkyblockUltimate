@@ -156,6 +156,8 @@ public final class CraftingHelper implements Feature {
                 case NPC_SHOP -> "NPC";
                 case CRAFT -> "Craft";
             }));
+            if (have < part.getValue() && quote.isEmpty()) ShopOffer.find(recipes, prices, key)
+                    .ifPresent(offer -> detail.add(offer.text(part.getValue() - have)));
             if (detail.length() > 0) rows.add(Ui.hint(detail.toString()));
             double unit = npc ? prices.worthOf(key).orElse(-1) : quote.map(CraftQuote::unitCost).orElse(-1.0);
             cost += unit > 0 ? unit * part.getValue() : Double.NaN;
