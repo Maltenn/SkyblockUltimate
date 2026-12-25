@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -158,7 +159,12 @@ public final class Mineshafts implements Feature {
         server = values.get(SkyblockValues.SERVER).orElse("");
         reload();
         enter();
-        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> reload()));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            reload();
+            // The widget came before the id and does not repeat itself.
+            if (id.isPresent()) context.service(SkyblockState.class).tabList().widget("Pity").ifPresent(w -> read(w.lines()));
+            update();
+        }));
         // ISLAND changes before scoped features are torn down, including a warp to the hub.
         context.own(values.observe(SkyblockValues.ISLAND, next -> {
             leave();

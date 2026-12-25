@@ -243,4 +243,24 @@ class MineshaftsTest {
         assertEquals(List.of(Map.of("seconds", 61L)), left);
         assertEquals(1, harness.services().trackers().tracker(Id.of("mining_mineshaft")).total("mineshafts_entered"));
     }
+
+    @Test
+    void aTabListBeforeTheProfileIdStaysLive() {
+        harness.accept(new Facts.Connection(true));
+        harness.accept(new Facts.HypixelHello("PRODUCTION"));
+        location("mining_3");
+        tab(1_200);
+        assertEquals("live", values.get(Mineshafts.STATE).orElseThrow());
+        profile(1);
+        assertEquals("live", values.get(Mineshafts.STATE).orElseThrow());
+        assertEquals(1_200L, values.get(Mineshafts.PITY).orElseThrow());
+        // A profile that was never here before.
+        harness.accept(new Facts.Connection(true));
+        harness.accept(new Facts.HypixelHello("PRODUCTION"));
+        location("mining_3");
+        tab(1_300);
+        profile(2);
+        assertEquals("live", values.get(Mineshafts.STATE).orElseThrow());
+        assertEquals(1_300L, values.get(Mineshafts.PITY).orElseThrow());
+    }
 }
