@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkillXpGained;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
@@ -90,6 +91,8 @@ public final class WoodRate implements Feature {
     private final long[] reading = new long[Woods.ALL.size()], held = new long[Woods.ALL.size()];
     /** Whether this ledger has seen {@link #held}. */
     private boolean counted;
+    /** A menu was open since the last reading, which waits until menus are closed: new logs came out of it. */
+    private boolean menuSeen;
     private WoodLedger ledger = new WoodLedger();
     private boolean running;
     private Values values;
@@ -168,6 +171,7 @@ public final class WoodRate implements Feature {
             tracker.add("xp", event.gained());
             publish();
         });
+        context.on(MenuChanged.class, event -> menuSeen |= event.menu().isPresent());
         context.on(InventorySnapshot.class, this::inventory);
         context.on(ChatReceived.class, this::sacks);
         context.scheduler().every(20, () -> {
@@ -200,6 +204,8 @@ public final class WoodRate implements Feature {
     private void inventory(InventorySnapshot snapshot) {
         // A stack stays the same object until it changes, so only a changed one is looked up.
         var slots = snapshot.slots();
+        boolean menu = menuSeen;
+        menuSeen = false;
         Arrays.fill(reading, 0);
         for (int slot = 0; slot < SLOTS; slot++) {
             var item = slots.get(slot);
@@ -218,7 +224,8 @@ public final class WoodRate implements Feature {
         for (int i = 0; i < reading.length; i++) {
             if (reading[i] != 0) totals.put(Woods.ALL.get(i).type(), reading[i]);
         }
-        count(ledger.inventory(totals, clock.millis()), "inventory");
+        var gains = ledger.inventory(totals, clock.millis());
+        if (!menu) count(gains, "inventory");
     }
 
     private void sacks(ChatReceived chat) {
