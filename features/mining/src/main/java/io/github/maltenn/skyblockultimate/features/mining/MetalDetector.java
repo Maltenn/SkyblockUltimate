@@ -141,7 +141,7 @@ public final class MetalDetector implements Feature {
         clearAnswer();
         draw();
         state.set(position.available() ? "idle" : "unavailable");
-        if (!position.available()) hint.set("Position unavailable");
+        if (!position.available()) hint.set("Cannot read your position");
     }
 
     private void clearAnswer() {
@@ -243,7 +243,7 @@ public final class MetalDetector implements Feature {
         if (!announced) {
             announced = true;
             if (settings.get(CHAT)) context.service(Alerts.class).chat("Treasure at " + chest.x() + ", "
-                    + chest.y() + ", " + chest.z() + " · " + count + (count == 1 ? " read" : " reads"));
+                    + chest.y() + ", " + chest.z() + " · " + count + (count == 1 ? " reading" : " readings"));
             triggers.fire(Id.of("mining.metal_solved"), Map.of("x", (long) chest.x(), "y", (long) chest.y(),
                     "z", (long) chest.z(), "readings", count, "error", solver.error(), "learned", solver.learned() && own.contains(solver.best())));
         }

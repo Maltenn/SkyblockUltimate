@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -130,6 +131,65 @@ class ItemCompactorTest {
                 .playerSlotDecoration(0, Optional.of(device("1")), SlotSurface.HOTBAR).isPresent());
         game.accept(new Facts.Chat(GameText.of("Profile ID: 00000000-0000-0000-0000-000000000002"), false));
         assertTrue(game.session().values().get(CARRIED).isEmpty());
+    }
+
+    private static final String APPLE = "00000000-0000-0000-0000-000000000001";
+    private static final String PEAR = "00000000-0000-0000-0000-000000000002";
+    private int container;
+
+    private static SlotItem icon(int slot, String id, String... lore) {
+        return new SlotItem(slot, "stone", id, 1, GameText.of(CompactorReading.words(id)),
+                Arrays.stream(lore).map(GameText::of).toList());
+    }
+
+    private void open(String title, SlotItem... icons) {
+        game.accept(new Facts.MenuOpened(++container, GameText.of(title), 54));
+        game.accept(new Facts.MenuContents(container, List.of()));
+        game.accept(new Facts.MenuContents(container, List.of(icons)));
+        game.accept(new Facts.MenuClosed(container));
+    }
+
+    private String shown(SkyblockItem stack) {
+        return String.join("|", lines(stack).stream().map(TooltipLine::text).toList());
+    }
+
+    /** The compactor of a skill keeps nothing on the item: its menu is read once and remembered (#1454). */
+    @Test
+    void skillCompactorsShowWhatTheirMenuShowed() {
+        var farming = item("PERSONAL_COMPACTOR_FARMING_4000", "");
+        var mining = item("PERSONAL_COMPACTOR_MINING_4000", "");
+        var key = io.github.maltenn.skyblockultimate.api.value.ValueKey.of(
+                "compactor.contents", CompactorCard.Contents.class);
+        game.warp("mini1", "hub", "Apple", APPLE);
+        carry(Map.of(0, farming));
+        assertEquals("Farming Compactor 4000|Open it once to see its items", shown(farming));
+        assertEquals(SkillCompactors.UNOPENED,
+                game.session().values().get(key).orElseThrow().devices().getFirst().hint(), "never an empty card");
+
+        open("(1/2) Personal Farming Compactor", icon(4, "BORDER", "ENABLED"), icon(10, "ENCHANTED_BREAD", "ENABLED"),
+                icon(11, "ENCHANTED_MELON", "Click to turn on"), icon(48, "NEXT_PAGE", "ENABLED"));
+        assertEquals("Farming Compactor 4000 · 1 item|Enchanted Bread|Open its other pages too", shown(farming));
+        open("(2/2) Personal Farming Compactor", icon(10, "ENCHANTED_CACTUS_GREEN", "ENABLED"));
+        assertEquals("Farming Compactor 4000 · 2 items|Enchanted Bread|Enchanted Cactus Green", shown(farming));
+        assertEquals(2, game.session().values().get(key).orElseThrow().devices().getFirst().entries().size());
+        assertEquals(2L, game.session().values().get(LISTED).orElseThrow());
+        // It takes from the sacks and has no switch we know: no mark, no warning on a stack.
+        assertTrue(lines(item("ENCHANTED_BREAD", "")).isEmpty());
+        assertTrue(game.services().slotOverlays()
+                .playerSlotDecoration(0, Optional.of(farming), SlotSurface.HOTBAR).isEmpty());
+        assertEquals(0L, game.session().values().get(ACTIVE).orElseThrow());
+
+        // Another wording than the one mod reports: said, not claimed to be empty.
+        open("Personal Mining Compactor", icon(10, "ENCHANTED_COAL", "On"));
+        assertEquals("Mining Compactor 4000|" + SkillCompactors.NONE_ON, shown(mining));
+
+        game.warp("mini2", "garden", "Apple", APPLE);
+        carry(Map.of(0, farming));
+        assertEquals("Farming Compactor 4000 · 2 items|Enchanted Bread|Enchanted Cactus Green", shown(farming));
+        assertEquals(2, game.session().values().get(key).orElseThrow().devices().getFirst().entries().size());
+        game.warp("mini3", "hub", "Pear", PEAR);
+        assertEquals("Farming Compactor 4000|" + SkillCompactors.UNOPENED, shown(farming));
+        assertTrue(events.isEmpty() || events.stream().allMatch(e -> e.get("items").equals(0L)));
     }
 
     @Test

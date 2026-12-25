@@ -205,7 +205,7 @@ class StonksTest {
         now = now.plusSeconds(60);
         warp("hub");
         assertEquals(List.of(Map.of("bid", 2200002L)), over);
-        assertEquals(List.of("Stonks round over · claim at Richard"), lines);
+        assertEquals(List.of("Stonks Auction over · claim at Richard"), lines);
         warp("dynamic");
         advance(10);
         assertEquals(1, over.size());

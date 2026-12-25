@@ -3,7 +3,8 @@ package io.github.maltenn.skyblockultimate.features.fishing;
 enum Issue {
     BAIT_SACK("bait_sack", "Bait Sack off", "/baitsack → Use Baits From Sacks"),
     NO_BAIT("no_bait", "No bait", "Put bait in your inventory or Bait Sack"),
-    ARMOR("armor", "Armor %d/4", "Wear %d+ fishing pieces"),
+    ARMOR("armor", "Fishing armor %d/4", "Wear at least %d fishing pieces"),
+    TROPHY("trophy", "%s: no trophies", "%s"),
     ROD_LIQUID("rod_liquid", "Water rod in lava", "Use a lava rod here"),
     WRONG_TOOL("wrong_tool", "%s isn't a rod", "Switch to a fishing rod");
 

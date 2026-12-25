@@ -12,6 +12,8 @@ item size > performance.drop_size
 dropped item outlines > performance.drop_outline
 fire on screen > performance.fire
 low fire > performance.fire
+frost on screen > performance.frost
+frozen overlay > performance.frost
 hide other peoples bobbers > performance.fishing
 fishing lag > performance.fishing
 small hand > performance.held_item
@@ -19,6 +21,8 @@ swing speed > performance.held_item
 sword too big > performance.held_item
 sky color > performance.sky
 transparent armor > performance.armor
+tool keeps bobbing > performance.held_still
+reequip animation > performance.held_still
 hide other players > performance.limits
 hide other players pets > performance.limits
 damage numbers > performance.limits
@@ -31,6 +35,8 @@ particles > performance.particles
 block break particles > performance.particles
 too many particals > performance.particles
 clouds > performance.sky
+crimson isle fog > performance.air_fog
+remove fog > performance.air_fog
 turn off clouds > performance.sky
 sludge > performance.sludge
 crowd fps > performance.smart_skip
@@ -51,3 +57,30 @@ hide flaming flay particles > performance.whip_trails
 soul whip dust > performance.whip_trails
 horsezooka > performance.horsezooka
 hide horses > performance.horsezooka
+hide fire on mobs > performance.entity_fire
+burning boss > performance.entity_fire
+see my own name > performance.own_name
+own nametag f5 > performance.own_name
+cant see through players > performance.limits
+less lag in hub > performance.limits
+too many items on the ground > performance.limits
+too many name tags > performance.distance
+invisible players > performance.limits
+hide pets far away > performance.distance
+explosions in dungeons > performance.particles
+crits everywhere > performance.particles
+rain drips > performance.particles
+screen flashes white > performance.clutter
+flashing lights > performance.clutter
+mobs fall over slowly > performance.dead
+mob names that stay > performance.stale
+floating names without mob > performance.stale
+make legendary drops bigger > performance.drop_size
+glow on dropped items > performance.drop_outline
+flames block my view > performance.fire
+move hand out of the way > performance.held_item
+night vision flickers > performance.night_vision
+dark sky with night vision > performance.sky
+see mountains further away > performance.far_terrain
+mute music from other players > performance.stereo
+teleport makes me dizzy > performance.smooth_teleport

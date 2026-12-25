@@ -25,13 +25,14 @@ class PayoutFoldTest {
     private final SettingsStore settings;
     private final PayoutFold fold;
     private Instant now = Instant.EPOCH;
+    private boolean bingo;
     private final List<String> rows = new ArrayList<>();
 
     PayoutFoldTest() {
         var thread = new ClientThread();
         thread.bindToCurrentThread();
         settings = new SettingsStore(thread);
-        fold = new PayoutFold(settings, () -> now, ignored -> {});
+        fold = new PayoutFold(settings, () -> now, ignored -> {}, () -> bingo);
     }
 
     private void display(String... lines) {
@@ -45,6 +46,25 @@ class PayoutFoldTest {
             rows.add(decision.replacement().orElseThrow());
             decision.onHoverCompact().orElseThrow().run();
         }
+    }
+
+    @Test void levelUpsKeepWhatTheyUnlock() {
+        String[] skill = {EDGE, "  SKILL LEVEL UP Farming III➜IV", "", "  REWARDS", "   Farmhand IV", "   +8 ❤ Health",
+                "   Access to The Barn", "   Harvesting Enchantment", EDGE};
+        display(skill);
+        assertEquals(List.of(skill), rows, "only on a Bingo profile unless the player wants it");
+        rows.clear();
+        bingo = true;
+        display(skill);
+        display(EDGE, "  SKYBLOCK LEVEL UP Level 11➜12", "", "  REWARDS", "   +5 ❤ Health", "   +1 ❁ Strength",
+                "   Access to Bazaar", "   Access to Community Shop", "   +Auto-pickup block and mob drops", EDGE);
+        display(EDGE, "  COLLECTION LEVEL UP Cobblestone III➜IV", "", "  REWARDS", "   Cobblestone Minion", "     Recipe",
+                "   Haste Ring", "     Recipe", "   +4 SkyBlock XP", EDGE);
+        assertEquals(List.of("Farming III➜IV · The Barn · Harvesting Enchantment", "SkyBlock Level 11➜12",
+                "Cobblestone III➜IV · Cobblestone Minion · Haste Ring"), rows);
+        rows.clear();
+        display(EDGE, "  SKILL LEVEL UP Farming III➜IV", "Steve: gg", EDGE);
+        assertEquals(List.of(EDGE, "  SKILL LEVEL UP Farming III➜IV", "Steve: gg", EDGE), rows);
     }
 
     @Test void chestsAndOtherBlocks() {

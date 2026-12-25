@@ -38,8 +38,8 @@ final class ChestProfitCard {
     private static Element summary(Ranking ranking, Result r, boolean favorite) {
         if (r.chest().opened()) return Ui.header(r.tier(), Ui.chip("Opened", Tone.NEUTRAL));
         String tier = favorite ? STAR + " " + r.tier() : r.tier();
-        String chip = r == ranking.best() ? (r == ranking.second() ? "Best · 2nd · key" : "Best")
-                : r == ranking.second() ? "2nd · key" : "";
+        String chip = r == ranking.best() ? (r == ranking.second() ? "Best · 2nd with key" : "Best")
+                : r == ranking.second() ? "2nd with key" : "";
         if (chip.isEmpty()) return Ui.row(tier, profit(r), tone(r));
         return Ui.header(tier, Element.row(4, Ui.chip(chip, Tone.ACCENT), Ui.value(profit(r), tone(r))));
     }
@@ -52,16 +52,16 @@ final class ChestProfitCard {
     private static Element line(Line line, Notes notes) {
         String name = notes.favorite().test(line) ? STAR + " " + line.name() : line.name();
         return switch (line.status()) {
-            case UNKNOWN -> Ui.row(name, "?");
-            case NO_MARKET -> Ui.row(name, "no market");
+            case UNKNOWN -> Ui.row(name, "no price");
+            case NO_MARKET -> Ui.row(name, "not sold");
             case IGNORED -> Ui.hint(name);
-            case MINIMUM -> Ui.row(name, number(line.value()) + " min");
+            case MINIMUM -> Ui.row(name, "at least " + number(line.value()));
             case PRICED -> Ui.row(name, number(line.value()));
         };
     }
 
     private static String quote(double cost) {
-        return cost < 0 ? "?" : number(cost);
+        return cost < 0 ? "not known" : number(cost);
     }
 
     private static void detail(List<Element> rows, Result r, boolean breakdown, Notes notes) {
@@ -86,8 +86,8 @@ final class ChestProfitCard {
         var rows = new ArrayList<Element>();
         if (open != null) {
             detail(rows, open, breakdown, notes);
-            if (notes.keep()) rows.add(Ui.row("Reroll", "Keep this", Tone.SUCCESS));
-            else if (hint) rows.add(Ui.row("Reroll?", quote(ranking.featherPrice()), Tone.WARNING));
+            if (notes.keep()) rows.add(Ui.row("Reroll", "Keep this chest", Tone.SUCCESS));
+            else if (hint) rows.add(Ui.row("Better reroll for", quote(ranking.featherPrice()), Tone.WARNING));
         }
         for (var r : ranking.rows()) {
             if (r == open) continue;

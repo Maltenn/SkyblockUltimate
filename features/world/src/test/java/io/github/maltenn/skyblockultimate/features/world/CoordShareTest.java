@@ -83,7 +83,7 @@ class CoordShareTest {
     @Test
     void previewFillEchoRepeat() {
         var hint = hint("/pc !here").orElseThrow();
-        assertTrue(hint.label().endsWith("Enter fills · party"));
+        assertTrue(hint.label().endsWith("Enter fills it in · party"));
         String line = hint.replacement().orElseThrow();
         assertEquals("/pc x: 0, y: 64, z: 0", line);
         assertTrue(events.isEmpty());

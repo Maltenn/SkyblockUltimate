@@ -30,7 +30,7 @@ public final class SidebarPatterns {
     public static final TextPattern SERVER = TextPattern.of(
             "sidebar.server",
             "(?<date>\\d{1,2}/\\d{1,2}/\\d{2}) (?<server>[mM]\\w+)(?: +(?<room>[\\w,-]+))?",
-            "12/14/26 m1A", "11/15/24 m10DH", "01/02/27 M24B", "11/15/24 m4F 830,-420");
+            "12/14/26 m1A", "11/15/24 m10DH", "01/02/27 M24B", "11/15/24 m4F 830,-420", "12/24/26 m12A JASP_1");
     /** The room of a Glacite Mineshaft. Source: SkyHanni MineshaftDetection.kt MineshaftType; OBSERVED */
     static final TextPattern SHAFT_LAYOUT = TextPattern.of(
             "sidebar.mineshaft_layout", "[A-Z]{4}_[A-Z\\d]",
@@ -60,11 +60,11 @@ public final class SidebarPatterns {
             "sidebar.area_after_time",
             "(?<area>[A-Z][^:]*?)(?: +x\\d+)?",
             "Your Island", "Village", "Plot - 12", "The Garden  x8", "Crimson Isle");
-    /** Source: live recording 2026-12-14; SkyHanni 9.8.0 ScoreboardPattern.kt, HypixelData.kt (title); VERIFIED, ☀ in the title OBSERVED */
+    /** Source: live recording 2026-12-14; SkyHanni 9.8.0 ScoreboardPattern.kt, HypixelData.kt (title); VERIFIED, ☀ and Ⓑ (BingoApi.kt) in the title OBSERVED */
     public static final TextPattern PROFILE_MODE = TextPattern.of(
             "sidebar.profile_mode",
-            "(?:[♲☀Ⓑ] (?<mode>Ironman|Stranded|Bingo)|SKYBLOCK [♲☀])",
-            "SKYBLOCK ♲", "SKYBLOCK ☀", "♲ Ironman", "☀ Stranded", "Ⓑ Bingo");
+            "(?:[♲☀Ⓑ] (?<mode>Ironman|Stranded|Bingo)|SKYBLOCK [♲☀Ⓑ])",
+            "SKYBLOCK ♲", "SKYBLOCK ☀", "♲ Ironman", "☀ Stranded", "Ⓑ Bingo", "SKYBLOCK Ⓑ");
     /** Source: live recording 2026-12-14; SkyHanni PurseApi.kt; VERIFIED */
     public static final TextPattern PURSE = TextPattern.of(
             "sidebar.purse",

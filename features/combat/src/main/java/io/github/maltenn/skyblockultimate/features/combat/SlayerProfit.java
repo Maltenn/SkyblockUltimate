@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.HelmetDrops;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.PurseChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
@@ -106,10 +107,6 @@ public final class SlayerProfit implements Feature {
     public static final Setting<Boolean> BREAKDOWN =
             Setting.toggle("combat.slayer_profit.breakdown", true);
 
-    public static final Setting<Boolean> GROUND_LABELS =
-            Setting.toggle("combat.slayer_profit.ground_labels", true);
-    public static final Setting<Long> GROUND_MIN =
-            Setting.wholeNumber("combat.slayer_profit.ground_min", 50_000, 0, 1_000_000_000L).more();
 
     /** Source: SkyHanni SlayerProfitTracker.kt; OBSERVED */
     public static final TextPattern BANK = TextPattern.anchored("chat.combat.slayer_autoslayer_bank",
@@ -128,6 +125,7 @@ public final class SlayerProfit implements Feature {
     }
 
     private static final WarpMemory<Kept> MEMORY = new WarpMemory<>(Kept::new, WarpMemory.TRANSFER_MILLIS);
+    private HelmetDrops helmet;
     private Kept kept;
     /** What the texts by tier were last written from. */
     private List<Tier> written;
@@ -216,10 +214,10 @@ public final class SlayerProfit implements Feature {
         context.own(chat.on(context.featureId(), BANK, m -> payment(bankCoins(m.group("coins")), true)));
         context.own(chat.on(context.featureId(), SlayerTracker.SLAIN, m -> end(true)));
         context.own(chat.on(context.featureId(), SlayerTracker.FAILED, m -> end(false)));
-        context.own(chat.on(context.featureId(), DROP, this::chatDrop));
+        context.own(chat.on(context.featureId(), DROP,
+                m -> helmet.offer(m.group("item").strip(), settled -> chatDrop(m, settled.outcome()))));
         context.on(ChatReceived.class, this::sacks);
         context.on(PurseChanged.class, this::purse);
-        new GroundLabels(context, settings, prices, () -> !values.get(SlayerTracker.BOSS).orElse("").isEmpty());
         context.scheduler().every(20, () -> {
             sync();
             publish();
@@ -235,6 +233,7 @@ public final class SlayerProfit implements Feature {
                 .build()));
         sync();
         publish();
+        helmet = HelmetDrops.open(context);
     }
 
     static long bankCoins(String text) {
@@ -340,9 +339,10 @@ public final class SlayerProfit implements Feature {
         add(part, entry);
     }
 
-    private void chatDrop(TextMatch m) {
+    private void chatDrop(TextMatch m, HelmetDrops.Outcome outcome) {
+        if (outcome == HelmetDrops.Outcome.DELETED) return;
         sync();
-        Drop drop = drop(m, prices);
+        Drop drop = drop(m, prices).after(outcome);
         var entry = kept.book.chatDrop(drop.item(), drop.count(), drop.value().orElse(0) / drop.count(),
                 clock.millis(), !key.isEmpty());
         if (entry == null || entry.count() == 0) {
@@ -499,11 +499,16 @@ public final class SlayerProfit implements Feature {
                 n < 0 ? Tone.DANGER : Tone.SUCCESS)));
         values.get(PROFIT_PER_HOUR_FIGHT).ifPresent(n -> rows.add(Ui.row("Profit/h in fights", prefix + signed(n),
                 n < 0 ? Tone.DANGER : Tone.SUCCESS)));
-        return Ui.card(values.get(NPC).orElse(false) ? "Slayer profit NPC" : "Slayer profit", rows.toArray(Element[]::new));
+        return Ui.card(values.get(NPC).orElse(false) ? "Slayer profit · NPC prices" : "Slayer profit", rows.toArray(Element[]::new));
     }
 
     /** A priced drop: its label reads {@code Scythe Blade 18.2M} or {@code 2x Foul Flesh 31k}. */
     record Drop(String item, long count, OptionalDouble value) {
+        Drop after(HelmetDrops.Outcome outcome) {
+            return outcome == HelmetDrops.Outcome.DOUBLED ? new Drop(item, count * 2,
+                    value.isPresent() ? OptionalDouble.of(value.getAsDouble() * 2) : value) : this;
+        }
+
         String label() {
             String name = count > 1 ? count + "x " + item : item;
             return value.isPresent() ? name + " " + SlayerTracker.shortNumber(Math.round(value.getAsDouble())) : name;

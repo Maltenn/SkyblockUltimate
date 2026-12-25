@@ -66,7 +66,8 @@ public final class Auctions implements Feature {
                 default -> Tone.NEUTRAL;
             };
             String left = seconds > 0 ? " · " + (unsure ? "~" : "") + SkyblockCalendar.countdown(Duration.ofSeconds(seconds)) + " left" : "";
-            return Ui.row(item, (top > 0 ? Format.shortNumber(top) + " coins" : "No bid") + left, tone);
+            // Red alone must not carry the news.
+            return Ui.row(item, (state == State.OUTBID ? "Outbid · " : "") + (top > 0 ? Format.shortNumber(top) + " coins" : "No bid") + left, tone);
         }
     }
 
@@ -199,7 +200,7 @@ public final class Auctions implements Feature {
             double bin = key.isEmpty() ? 0 : prices.lowestBin(key).orElse(0);
             if (bin > 0 && Double.isFinite(bin)) {
                 long percent = Math.round((bid.top / bin - 1) * 100);
-                alerts.chat(bidder + " +" + coins(by) + " · top " + coins(bid.top) + " · " + Math.abs(percent)
+                alerts.chat(bidder + " bid " + coins(by) + " more · top bid " + coins(bid.top) + " · " + Math.abs(percent)
                         + (percent < 0 ? "% under" : "% over") + " lowest BIN");
             }
         }
@@ -315,8 +316,8 @@ public final class Auctions implements Feature {
         for (Row row : warnings) {
             triggers.fire(Id.of("auction.ending_soon"), Map.of("item", row.item, "seconds", row.seconds, "leading", true));
             if (settings.get(ENDING_SOON)) {
-                alerts.notice("minecraft:gold_ingot", "Leading on " + row.item + " · " + (row.unsure
-                        ? "ends within " + SkyblockCalendar.countdown(Duration.ofSeconds(row.seconds)) : row.seconds + "s"), 3);
+                alerts.notice("minecraft:gold_ingot", row.item + " · your bid leads, ends " + (row.unsure
+                        ? "within " + SkyblockCalendar.countdown(Duration.ofSeconds(row.seconds)) : "in " + row.seconds + "s"), 3);
             }
         }
     }

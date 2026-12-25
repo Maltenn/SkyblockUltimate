@@ -3,7 +3,9 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.command.PromptKeys;
 import io.github.maltenn.skyblockultimate.api.command.ShareOffers;
+import io.github.maltenn.skyblockultimate.core.command.PromptClicks;
 import io.github.maltenn.skyblockultimate.api.command.ShareOffers.Channel;
 import io.github.maltenn.skyblockultimate.api.command.ShareOffers.Offer;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
@@ -63,6 +65,37 @@ class ShareCardTest {
         game.kernel().settings().set(Setting.toggle("everyday.share.enabled", true), false);
         game.kernel().features().refresh();
         assertFalse(game.hud().widgets().contains(Id.of("everyday.share")));
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
+    /** A warp is a new connection and posts no ServerChanged: what was offered or asked there must still end. */
+    @Test
+    void aWarpEndsOffersAndQuestionsOfTheOldServer(@TempDir Path folder) {
+        var game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        game.warp("mini1A", "hub", "Apple", "id-1");
+        var share = game.services().shareOffers();
+        var prompts = game.services().promptKeys();
+        share.setKey("G");
+        var offers = share.open(Id.of("test.mob"), sent -> {});
+        offers.set(new Offer("here", "Vanquisher", Channel.ALL, "x: 1, y: 2, z: 3", 60_000, true));
+        offers = share.open(Id.of("test.catch"), sent -> {});
+        offers.set(new Offer("catch", "Catch", Channel.ALL, "Thunder", 60_000, false));
+        share.open(Id.of("test.new"), sent -> {}).set(new Offer("new", "Spot", Channel.ALL, "x: 4, y: 5, z: 6", 60_000, true));
+        assertEquals("Spot", share.next().orElseThrow().label());
+        String line = "Hunt? [YES] - [NO]";
+        var question = new PromptKeys.Question(line, "YES", "NO", false, 30_000);
+        prompts.received(line, List.of(new PromptClicks.Choice("YES", "/chatprompt a YES"),
+                new PromptClicks.Choice("NO", "/chatprompt a NO")));
+        var asker = prompts.open(Id.of("test.prompt"), answer -> {});
+        asker.ask(question);
+        assertTrue(prompts.asking().isPresent());
+
+        game.warp("mini2A", "hub", "Apple", "id-1");
+        assertEquals("Catch", share.next().orElseThrow().label(), "only what is not about the place stays");
+        assertTrue(prompts.asking().isEmpty());
+        asker.ask(question);
+        assertTrue(prompts.asking().isEmpty(), "the old server's command is gone too");
         assertTrue(game.errors().isEmpty(), game.errors().toString());
     }
 

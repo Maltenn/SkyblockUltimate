@@ -324,7 +324,7 @@ class TimersTest {
                 return game.session().values().get(key);
             }
         });
-        assertTrue(open.toString().contains("start_on: unknown name"));
+        assertTrue(open.toString().contains("No event is called"));
         assertTrue(open.toString().contains("double-click reset"));
     }
 
@@ -334,7 +334,7 @@ class TimersTest {
 
     @Test
     void typedCommandsRunTheSlots() {
-        assertEquals("Timer A ready · Timer B ready · Timer C ready", type(""));
+        assertEquals("Timer A ready · Timer B ready · Timer C ready · start one with /sbu timer 4m", type(""));
         assertEquals("Timer B 4:00", type("4m"));
         assertEquals("countdown", settings.get(B_MODE));
         assertEquals(240, settings.get(B_SECONDS));
@@ -344,7 +344,7 @@ class TimersTest {
         assertEquals("Timer B 3:30", type("pause"));
         assertEquals("Timer B 1:30", type("start b 90s"));
         assertEquals("Timer B reset", type("reset"));
-        assertEquals("No timer is running", type("pause"));
+        assertEquals("No timer is running. Start one: /sbu timer 5m", type("pause"));
         assertEquals("Timer A is not running", type("pause a"));
         assertEquals("idle", value("a_state"));
     }
@@ -370,7 +370,7 @@ class TimersTest {
         type("4m");
         assertEquals("No free countdown. Name one: /sbu timer start a 2m", type("2m"));
         assertEquals("Timer B 4:00 · ", type("").replaceAll(".*(Timer B 4:00 · ).*", "$1"));
-        assertTrue(type("start nope").startsWith("No timer \"nope\""));
+        assertTrue(type("start nope").startsWith("No timer called \"nope\""));
         assertEquals("A timer runs from 1s to 24h", type("25h"));
     }
 
@@ -379,7 +379,7 @@ class TimersTest {
         assertTrue(game.services().modCommands().suggest("timer start").contains("timer start a"));
         settings.set(ENABLED, false);
         game.kernel().features().refresh();
-        assertEquals("/sbu timer is not on here. See /sbu settings everyday.timers", type("4m"));
+        assertEquals("everyday.timers is off. Turn it on in /sbu settings everyday.timers", type("4m"));
         assertEquals(List.of(), game.services().modCommands().suggest("timer "));
         settings.set(ENABLED, true);
         game.kernel().features().refresh();
@@ -422,7 +422,7 @@ class TimersTest {
 
     @Test
     void lapsOfAStopwatch() {
-        assertEquals("No stopwatch is running", type("lap"));
+        assertEquals("No stopwatch is running. Start one: /sbu timer start", type("lap"));
         type("start a");
         advance(10);
         assertEquals("", type("lap"));

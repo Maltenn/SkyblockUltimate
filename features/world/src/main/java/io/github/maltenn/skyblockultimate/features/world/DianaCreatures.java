@@ -161,10 +161,10 @@ public final class DianaCreatures implements Feature {
                 "average", result.average(), "partial", result.partial()));
         var alerts = context.service(Alerts.class);
         if (settings.get(STREAK_LINE)) {
-            String suffix = result.partial() ? " (since tracking began)"
+            String suffix = result.partial() ? " (since counting began)"
                     : result.seconds() < 0 ? "" : " · " + elapsed(result.seconds());
             alerts.line(species.name() + (result.backToBack() ? " back to back!"
-                    : " after " + result.since() + (result.since() == 1 ? " creature" : " creatures") + suffix), 3);
+                    : " after " + result.since() + (result.since() == 1 ? " mob" : " mobs") + suffix), 3);
         }
         if (result.backToBack() && settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
     }
@@ -248,12 +248,12 @@ public final class DianaCreatures implements Feature {
         // The immutable value includes row order and scope, so even layout changes can reuse the widget.
         if (widget == null) {
             widget = context.service(Hud.class).add(HudWidget.builder("world.diana_mobs").hiddenByDefault()
-                    .name("Creatures").happening(reader -> true)
+                    .name("Diana mob counter").happening(reader -> true)
                     .onClick(() -> values.get(CARD).ifPresent(data -> page = (page + 1) % data.pages()))
                     .content(reader -> reader.get(CARD).map(data -> data.render(page)).orElse(Element.EMPTY))
-                    .preview(CARD, new Card("Term", List.of(new Row("Total", "182 · 96/h", Tone.ACCENT),
+                    .preview(CARD, new Card("This event", List.of(new Row("Total", "182 · 96/h", Tone.ACCENT),
                             new Row("Gaia Construct", "91 · 50%", Tone.ACCENT),
-                            new Row("Since Sphinx", "143 · 1h 12m · avg 65", Tone.WARNING)))).build());
+                            new Row("Since Sphinx", "143 mobs · 1h 12m · avg 65 · dry", Tone.WARNING)))).build());
             timer = context.scheduler().every(20, this::refresh);
         }
     }
@@ -269,7 +269,7 @@ public final class DianaCreatures implements Feature {
             int index = page % pages();
             int start = index * SIZE;
             String chip = pages() == 1 ? scope : scope + " " + (index + 1) + "/" + pages();
-            return Ui.card(Ui.header("Creatures", Ui.chip(chip, Tone.ACCENT)),
+            return Ui.card(Ui.header("Diana mobs", Ui.chip(chip, Tone.ACCENT)),
                     rows.subList(start, Math.min(start + SIZE, rows.size())).stream()
                             .map(row -> Ui.row(row.label, row.value, row.tone)).toList());
         }
@@ -311,16 +311,21 @@ public final class DianaCreatures implements Feature {
             long seconds = book.seconds("last." + key, now);
             boolean partial = seconds < 0;
             if (partial) seconds = book.seconds("start." + key, now);
-            String text = Long.toString(since);
+            String text = since + (since == 1 ? " mob" : " mobs");
             if (settings.get(SINCE_TIME) && seconds >= 0) text += " · " + elapsed(seconds);
-            if (partial && seconds >= 0) text += " (since tracking began)";
+            if (partial && seconds >= 0) text += " (since counting began)";
             double average = book.average(key);
             if (tracker.total("found." + key) >= 2) text += " · avg " + Math.round(average);
             double factor = settings.get(WARN_FACTOR);
             boolean warn = factor > 0 && average >= 0 && since > factor * average;
+            if (warn) text += " · dry";
             rows.add(new Row("Since " + rare.name(), text, warn ? Tone.WARNING : Tone.ACCENT));
         }
-        return new Card(Character.toUpperCase(scope.charAt(0)) + scope.substring(1), List.copyOf(rows));
+        return new Card(switch (scope) {
+            case "session" -> "This session";
+            case "term" -> "This event";
+            default -> "All time";
+        }, List.copyOf(rows));
     }
 
     private static String elapsed(long seconds) {

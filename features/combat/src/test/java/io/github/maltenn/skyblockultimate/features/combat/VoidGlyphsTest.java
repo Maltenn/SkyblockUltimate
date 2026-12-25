@@ -196,7 +196,7 @@ class VoidGlyphsTest {
         read("Me", skull);
         assertEquals(1L, values.get(VoidGlyphs.SKULLS).orElseThrow());
         String card = SlayerTracker.content(values).toString();
-        assertTrue(card.contains("Skulls") && card.contains("1 · 4.0 m"));
+        assertTrue(card.contains("Heads") && card.contains("1 · 4.0 m"));
         assertTrue(card.contains("Glyph marker unavailable"));
         read("Me");
         read("Me");

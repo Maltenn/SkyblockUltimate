@@ -119,7 +119,7 @@ class ScrapTrackerTest {
         assertEquals(48L, values.get(ScrapTracker.AVG_FIRST).orElseThrow());
         assertTrue(game.alerts().contains("chat [SBU] Scrap in 31s · New best! · avg 37s"));
         assertTrue(game.alerts().contains("chat [SBU] Scrap in 1m 10s · best 31s · avg 48s"));
-        assertEquals(1, game.alerts().stream().filter("title Scrap best 31s"::equals).count());
+        assertEquals(1, game.alerts().stream().filter("title Fastest scrap yet · 31s"::equals).count());
         assertEquals(1, game.alerts().stream().filter("sound PING"::equals).count());
     }
 
@@ -236,7 +236,7 @@ class ScrapTrackerTest {
         String panel = MiningTest.plain(MiningHud.content(preview));
         int last = -1;
         for (String row : List.of("Entrance", "Time in shaft", "Scrap 1 found · first after 43s", "Best first scrap 31s · avg 58s",
-                "Scrap/h 3.4 · 2.9 all time", "Shafts with scrap 62%", "First scrap, Mayhem avg 31s · 64s plain", "Shaft pity", "Fetchur")) {
+                "Scrap per hour 3.4 · 2.9 all time", "Shafts with scrap 62%", "First scrap, Mayhem avg 31s · 64s without", "Shaft pity", "Fetchur")) {
             assertTrue(panel.indexOf(row) > last, panel);
             last = panel.indexOf(row);
         }

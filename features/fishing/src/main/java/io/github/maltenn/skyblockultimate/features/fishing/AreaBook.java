@@ -53,9 +53,9 @@ record AreaBook(Tracker tracker) {
         if (delta > 0) tracker.add("coins", delta);
     }
 
-    /** Bait used here comes off what was earned here. */
-    void spent(long cost) {
-        tracker.add("coins", -cost);
+    /** Bait and other things used here; negative when some of it came back. */
+    void spent(long delta) {
+        tracker.add("coins", -delta);
     }
 
     long since(String key) {
@@ -91,14 +91,14 @@ record AreaBook(Tracker tracker) {
     private String summary(Drop drop) {
         long count = Math.round(tracker.total("drop." + drop.key()));
         String item = drop.item().equals("Radioactive Vial") ? "Vial" : drop.item();
-        String chance = drop.chance() < 0 ? "" : " (" + BigDecimal.valueOf(drop.chance()).stripTrailingZeros() + "%)";
+        String chance = drop.chance() < 0 ? "" : " (listed " + BigDecimal.valueOf(drop.chance()).stripTrailingZeros() + "%)";
         OptionalDouble rate = rate(drop);
         long dry = dropSince(drop);
-        String observed = dry + " since";
+        String observed = "none in " + dry;
         if (count > 0 && rate.isPresent()) {
             double ratio = rate.getAsDouble();
-            observed = ratio > 1 ? Math.round(100 * ratio) + "%" : "1/" + Math.round(1 / ratio);
-            if (dry > 0) observed += " · " + dry + " since";
+            observed = ratio > 1 ? Math.round(100 * ratio) + "%" : "1 in " + Math.round(1 / ratio);
+            if (dry > 0) observed += " · none in " + dry;
         }
         return item + " ×" + count + " · " + observed + chance;
     }
@@ -115,7 +115,7 @@ record AreaBook(Tracker tracker) {
         String drops = area.drops().stream().max(Comparator.comparingDouble(this::sources))
                 .map(this::summary).orElse("");
         String hint = last().map(s -> "Last " + s.name() + " · " + Math.round(tracker.total(s.counter())) + " caught"
-                + " · avg every " + Math.round(average(s.key()).orElse(0))).orElse("");
-        return new Rows(text.toString(), warning, drops, text.length() == 0 ? "No creature data yet" : hint);
+                + " · one every " + Math.round(average(s.key()).orElse(0)) + " catches").orElse("");
+        return new Rows(text.toString(), warning, drops, text.length() == 0 ? "Counts start with your next catch" : hint);
     }
 }

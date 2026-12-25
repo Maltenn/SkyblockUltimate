@@ -44,6 +44,7 @@ public final class GeorgeSale implements Feature {
     public static final Setting<Boolean> SHOW_UNKNOWN = Setting.toggle(PREFIX + "show_unknown", false);
     public static final Setting<Boolean> EXTRAS = Setting.toggle(PREFIX + "extras", true);
     public static final Setting<Boolean> LEVELLED = Setting.toggle(PREFIX + "levelled", true);
+    public static final Setting<Boolean> TAMING = Setting.toggle(PREFIX + "taming", true);
 
     public static final ValueKey<Long> OFFER = ValueKey.of("items.george_offer", Long.class);
     public static final ValueKey<Long> AH_NET = ValueKey.of("items.george_ah_net", Long.class);
@@ -94,6 +95,7 @@ public final class GeorgeSale implements Feature {
         context.own(context.service(Tooltips.class).add(context.featureId(), this::tooltip));
         context.own(context.service(MenuPanels.class).add(context.featureId(), this::panel));
         context.on(InventorySnapshot.class, snapshot -> inventory = pets(snapshot));
+        new TamingCap(context, () -> inventory);
         context.on(MenuChanged.class, change -> {
             if (change.menu().filter(GeorgeOffer::matches).isEmpty()) close();
         });
@@ -177,7 +179,7 @@ public final class GeorgeSale implements Feature {
             }
             lines.add(new TooltipLine(text, TooltipLine.GOLD).asDetail());
         } else if (settings.get(SHOW_UNKNOWN)) {
-            lines.add(new TooltipLine("George: unknown, offer one to learn", TooltipLine.GRAY));
+            lines.add(new TooltipLine("George: unknown until you offer one", TooltipLine.GRAY));
         }
         if (settings.get(EXTRAS)) {
             var pet = item.pet().orElseThrow();
@@ -195,7 +197,7 @@ public final class GeorgeSale implements Feature {
 
     private static String amounts(GeorgeQuote q) {
         String text = "George " + (q.george().isPresent() ? Format.coins(q.george().getAsLong()) : "unknown");
-        return q.ahNet().isEmpty() ? text : text + " · AH net " + Format.coins(q.ahNet().getAsLong());
+        return q.ahNet().isEmpty() ? text : text + " · AH after fees " + Format.coins(q.ahNet().getAsLong());
     }
 
     private static String verdict(GeorgeQuote q) {

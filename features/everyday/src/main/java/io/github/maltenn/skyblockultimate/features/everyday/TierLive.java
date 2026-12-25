@@ -8,7 +8,7 @@ final class TierLive {
     private static final long OWED_MS = 35_000;
     private record Owed(long amount, long at) {}
 
-    final ProfitBasket basket = new ProfitBasket(0);
+    final ProfitBasket basket = new ProfitBasket();
     final Map<String, Long> grew = new HashMap<>();
     /** The collection whose own page was opened last. */
     String opened = "";

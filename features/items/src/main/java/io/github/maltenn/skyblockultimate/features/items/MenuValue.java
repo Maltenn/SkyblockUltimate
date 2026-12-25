@@ -70,6 +70,11 @@ public final class MenuValue implements Feature {
             return Element.EMPTY;
         }
         List<Line> lines = lines(contents.items(), prices, upgrades);
+        contents.menu().filter(m -> m.type().equals("minion")).map(MinionHoppers::held).ifPresent(held -> held.ifPresent(coins -> {
+            if (coins == 0) return;
+            lines.add(new Line("gold_ingot", "Hopper coins", 1, coins, false));
+            lines.sort(Comparator.comparingDouble(Line::value).reversed());
+        }));
         double total = lines.stream().mapToDouble(Line::value).sum();
         if (lines.isEmpty() || total <= 0 || total < settings.get(MIN_TOTAL)) {
             return Element.EMPTY;
@@ -87,7 +92,7 @@ public final class MenuValue implements Feature {
                     + (hidden.stream().anyMatch(Line::unknown) ? "+" : ""), ThemeTokens.TEXT_MUTED)));
         }
         String label = Format.coins(total) + (lines.stream().anyMatch(Line::unknown) ? "+" : "");
-        return Ui.card(Ui.header(null, prices.valuation() == Valuation.NPC ? "Value NPC" : "Value", Ui.flat(Span.of(label, ThemeTokens.TEXT))), rows);
+        return Ui.card(Ui.header(null, prices.valuation() == Valuation.NPC ? "NPC value" : "Value", Ui.flat(Span.of(label, ThemeTokens.TEXT))), rows);
     }
 
     /** Name and count together stay short: a wider card has no room beside a menu at the largest GUI scale. */

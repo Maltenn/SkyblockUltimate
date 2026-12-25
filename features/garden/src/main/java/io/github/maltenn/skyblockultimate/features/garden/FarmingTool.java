@@ -184,11 +184,11 @@ public final class FarmingTool implements Feature {
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
         if (settings.get(CHAT)) {
             String tool = switch (result.status()) {
-                case "generic" -> "a generic tool";
+                case "generic" -> "a tool for any crop";
                 case "no_tool" -> "no farming tool";
                 default -> "a " + ToolCheck.heldLabel(result.held());
             };
-            alerts.chat(unknown ? ToolCheck.heldLabel(result.held()) + ": Not counting"
+            alerts.chat(unknown ? "Your " + ToolCheck.heldLabel(result.held()) + " does not count the crops you break"
                     : "Breaking " + result.crop() + " with " + tool + ": use the " + result.needed());
         }
     }

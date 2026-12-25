@@ -51,9 +51,9 @@ class AreaBookTest {
         Drop scriptures = drop("bobbin_scriptures");
         assertTrue(book.rate(vial).isEmpty());
         book.caught(crimson, SeaCreatureCatalog.byKey("lord_jawbus").orElseThrow(), 2);
-        assertEquals("Vial ×0 · 2 since (0.5%)", book.rows(crimson, 200).drops());
+        assertEquals("Vial ×0 · none in 2 (listed 0.5%)", book.rows(crimson, 200).drops());
         assertEquals(2, book.dropped(crimson, vial, 1));
-        assertEquals("Vial ×1 · 1/2 (0.5%)", book.rows(crimson, 200).drops());
+        assertEquals("Vial ×1 · 1 in 2 (listed 0.5%)", book.rows(crimson, 200).drops());
         book.caught(crimson, SeaCreatureCatalog.byKey("thunder").orElseThrow(), 1);
         assertEquals(3, book.dropped(crimson, scriptures, 1));
         assertEquals(0, book.dropSince(vial));
@@ -63,5 +63,8 @@ class AreaBookTest {
         book.coins(200);
         book.coins(-100);
         assertEquals(200, book.tracker().session("coins"));
+        book.spent(50);
+        book.spent(-20);
+        assertEquals(170, book.tracker().session("coins"));
     }
 }

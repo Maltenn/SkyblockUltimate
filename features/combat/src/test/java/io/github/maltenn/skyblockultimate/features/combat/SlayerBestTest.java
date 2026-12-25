@@ -156,7 +156,7 @@ class SlayerBestTest {
         now = now.plusSeconds(2);
         chat(KILL);
         assertTrue(values.get(SlayerBest.FIGHT_DELTA).isEmpty());
-        assertEquals("Fight ~2s · not from spawn", values.get(Id.of("sbu.alert.line")).orElseThrow());
+        assertEquals("Fight ~2s · start not seen", values.get(Id.of("sbu.alert.line")).orElseThrow());
         sidebar(PROGRESS);
         assertEquals(41.0, values.get(SlayerBest.FIGHT_BEST).orElseThrow());
         assertEquals(41.0, values.get(SlayerBest.FIGHT_AVERAGE).orElseThrow());

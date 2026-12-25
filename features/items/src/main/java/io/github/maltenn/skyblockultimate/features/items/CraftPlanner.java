@@ -23,6 +23,11 @@ final class CraftPlanner {
             amount = Math.max(0, amount);
         }
 
+        /** How the amount is said: "~" for an old reading, a word while the sacks were never read. */
+        String prefix() {
+            return uncertain() ? "maybe " : mark;
+        }
+
         boolean uncertain() {
             return mark.equals("?");
         }
@@ -81,7 +86,15 @@ final class CraftPlanner {
         }
     }
     record Plan(List<Target> targets, List<Missing> missing, Quote cost, int errors) {}
-    record Preset(long crafts, String status, boolean ready) {}
+    private static final String UNSURE = "open your sacks once";
+
+    record Preset(long crafts, String status, boolean ready) {
+        /** The sacks were never read, so the answer can be wrong. */
+        boolean unsure() {
+            return status.equals(UNSURE) || status.startsWith("maybe ");
+        }
+    }
+
     record Presets(List<Preset> rows, int errors) {}
 
     private final CraftPlanBook book;
@@ -199,7 +212,7 @@ final class CraftPlanner {
 
     private Quote quote(List<Missing> leaves) {
         if (!cost || leaves.isEmpty()) return new Quote(OptionalDouble.empty(), "");
-        if (valuation == Valuation.NPC) return new Quote(OptionalDouble.empty(), "no Bazaar");
+        if (valuation == Valuation.NPC) return new Quote(OptionalDouble.empty(), "no Bazaar on this profile");
         double total = 0;
         for (var m : leaves) {
             var unit = m.item().id().map(price).orElse(OptionalDouble.empty());
@@ -234,11 +247,11 @@ final class CraftPlanner {
             if (available.mark().equals("~")) ready = "~ready" + available.suffix();
             long missing = product(crafts, m.perCraft()) - available.amount();
             if (missing > 0 && shorts++ == 0) {
-                status = available.mark() + "short " + Format.shortNumber(missing) + " " + m.item().name() + available.suffix();
+                status = available.prefix() + "short " + Format.shortNumber(missing) + " " + m.item().name() + available.suffix();
             }
         }
         if (shorts > 0) return new Preset(crafts, status + (shorts > 1 ? " +" + (shorts - 1) + " more" : ""), false);
-        if (uncertain) return new Preset(crafts, "?", false);
+        if (uncertain) return new Preset(crafts, UNSURE, false);
         return new Preset(crafts, ready, true);
     }
 

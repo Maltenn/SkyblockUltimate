@@ -265,7 +265,7 @@ public final class Summons implements Feature {
         deaths.incrementAndGet();
         String message = gone.name() + " died";
         if (settings.get(DEATH_ALERT)) {
-            alerts.chat(message + " (" + SlayerTracker.shortNumber(gone.max()) + " max)");
+            alerts.chat(message + " (" + SlayerTracker.shortNumber(gone.max()) + " max health)");
             // Every summon counts as valuable until the player names the ones that matter.
             if (gone.wasValuable() && (settings.get(VALUABLE_HEALTH) > 0 || !settings.get(VALUABLE_NAMES).isBlank())) {
                 alerts.title(message, 1.5);
@@ -324,7 +324,8 @@ public final class Summons implements Feature {
 
     private void display(FeatureContext context) {
         closeDisplay();
-        if (settings.get(COMPACT_CHAT)) filter = context.service(ChatFilter.class).add(context.featureId(), Summons::compact);
+        if (settings.get(COMPACT_CHAT)) filter = context.service(ChatFilter.class).add(context.featureId(),
+                ChatFilter.Filter.named(ChatFilter.Kind.of("Summon messages", settings, COMPACT_CHAT), Summons::compact));
         if (settings.get(SHORT_TAGS) || settings.get(HIDE_TAGS)) tags = context.service(NameTagText.class).add(context.featureId(), this::shorten);
     }
 

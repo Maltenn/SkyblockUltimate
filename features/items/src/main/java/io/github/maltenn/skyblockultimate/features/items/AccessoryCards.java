@@ -43,7 +43,7 @@ final class AccessoryCards {
             body.add(more);
             listing.parts().put(more, Part.MORE);
         }
-        plan.filter(p -> p.steps().size() > 1).ifPresent(p -> body.add(Ui.row(purse ? "With purse" : "With budget",
+        plan.filter(p -> p.steps().size() > 1).ifPresent(p -> body.add(Ui.row(purse ? "With your purse" : "With your budget",
                 "+" + p.mp() + " AP · " + Format.shortNumber(p.coins()))));
         if (book.slots.isPresent() && book.slots.get().free() == 0) {
             for (var c : advice.ranked) {
@@ -73,7 +73,7 @@ final class AccessoryCards {
             }
             body.add(Ui.hint("Open pages " + ranges + " to see all"));
         }
-        if (advice.npc) body.add(Ui.hint("Prices off on this profile"));
+        if (advice.npc) body.add(Ui.hint("No market on this profile"));
         return Ui.card(plan.isPresent() ? Ui.header("Accessories", Ui.value("+" + plan.get().mp() + " AP", Tone.ACCENT))
                 : Ui.header("Accessories"), body);
     }

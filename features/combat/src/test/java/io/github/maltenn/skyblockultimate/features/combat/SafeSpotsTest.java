@@ -72,7 +72,7 @@ class SafeSpotsTest {
         var stands = SafeSpots.stands(SafeSpots.bundled().spots(), "");
         assertEquals(8, stands.size());
         for (var stand : stands) assertNotNull(stand.crate(), stand.toString());
-        assertEquals("Throw · X Cannon?", stands.getLast().text());
+        assertEquals("Throw · X Cannon (maybe)", stands.getLast().text());
         assertNull(new SafeSpots.Spot(new Vec3(0, 0, 0), "Shop", "", false).crate(), "An own mark is only a mark");
         assertEquals(6, CrateSpot.drops().size());
         assertEquals(CrateSpot.SHOP, CrateSpot.atDrop(new Vec3(-97, 70, -111)));

@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
@@ -24,6 +25,8 @@ public final class ChatCompact implements Feature {
     static final Setting<Boolean> ENABLED = Setting.toggle(PREFIX + "enabled", true);
     public static final Setting<Boolean> CONTEST = Setting.toggle(PREFIX + "contest", true).more();
     public static final Setting<Boolean> NUCLEUS = Setting.toggle(PREFIX + "nucleus", true).more();
+    /** Level-ups in one line. On a Bingo profile dozens come in the first hours. */
+    public static final Setting<String> LEVELS = Setting.choice(PREFIX + "levels", "bingo", "bingo", "always", "never").more();
     public static final Setting<Boolean> CHESTS = Setting.toggle(PREFIX + "chests", true);
     public static final Setting<Boolean> RABBITS = Setting.toggle(PREFIX + "rabbits", true);
     public static final Setting<Boolean> EXPERIMENTS = Setting.toggle(PREFIX + "experiments", true);
@@ -60,14 +63,8 @@ public final class ChatCompact implements Feature {
         settings.get(COINS);
         settings.get(COINS_MIN);
         settings.get(HOVER);
-        var game = context.service(SkyblockState.class);
-        var lines = new CompactLines(pattern -> {
-            try {
-                return game.compiled(pattern);
-            } catch (IllegalArgumentException missing) {
-                return pattern.compiled();
-            }
-        });
+        // Not through the catalogue: it does not hold them all, and says so with an exception.
+        var lines = new CompactLines(TextPattern::compiled);
         var values = context.service(Values.class);
         var compacted = context.own(values.publish(COMPACTED));
         var kind = context.own(values.publish(LAST_KIND));
@@ -83,13 +80,18 @@ public final class ChatCompact implements Feature {
             triggers.fire(TIER, Map.of("line", summary.line(), "from", summary.from(),
                     "to", summary.to(), "closed_by", summary.closedBy()));
         });
-        var payouts = new PayoutFold(settings, context.service(InstantSource.class), this::count);
+        var payouts = new PayoutFold(settings, context.service(InstantSource.class), this::count,
+                () -> switch (settings.get(LEVELS)) {
+                    case "always" -> true;
+                    case "never" -> false;
+                    default -> values.get(SkyblockValues.PROFILE_MODE).filter("Bingo"::equalsIgnoreCase).isPresent();
+                });
         var filter = new ChatCompactFilter(lines, settings, block, this::count, payouts);
-        for (var setting : java.util.List.of(CHESTS, RABBITS, EXPERIMENTS, CONTEST, NUCLEUS)) {
+        for (var setting : java.util.List.of(CHESTS, RABBITS, EXPERIMENTS, CONTEST, NUCLEUS, LEVELS)) {
             settings.get(setting);
             context.own(settings.onChange(setting, ignored -> payouts.clear()));
         }
-        var stash = new StashFold(game, settings, this::count);
+        var stash = new StashFold(context.service(SkyblockState.class), settings, this::count);
         context.own(context.service(ChatFilter.class).addFold(context.featureId(), stash));
         context.own(settings.onChange(ENABLED, ignored -> stash.clear()));
         context.own(settings.onChange(STASH, ignored -> stash.clear()));

@@ -161,7 +161,7 @@ built in).
 
 Each notice that applies to this mod version is announced once per session in chat (colour by
 severity). Warning and critical notices also stay on screen as the HUD panel `sbu.data_notices`
-(top centre, movable in the HUD editor) until the player runs `/sbu notices dismiss`.
+(top centre, movable in the HUD editor) until the player runs `/sbu notices clear`.
 `/sbu notices` lists every current notice. Dismissed ids are kept in
 `config/skyblockultimate/dismissed_notices.json`, so a dismissed notice stays quiet in later
 sessions: to say something new, publish it under a new id. Logic: `core/data/NoticeBoard`;

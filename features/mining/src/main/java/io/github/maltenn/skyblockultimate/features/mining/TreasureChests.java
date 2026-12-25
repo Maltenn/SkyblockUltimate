@@ -191,7 +191,7 @@ public final class TreasureChests implements Feature {
             need = mobs.need();
             watch = mobs.watchBlocks(Set.of("minecraft:chest"));
         }
-        if (settings.get(FOUND_ALERT)) alerts.line("Treasure chest · " + seconds + "s", 2);
+        if (settings.get(FOUND_ALERT)) alerts.line("Treasure chest · " + seconds + "s to open it", 2);
         publish(now);
     }
 

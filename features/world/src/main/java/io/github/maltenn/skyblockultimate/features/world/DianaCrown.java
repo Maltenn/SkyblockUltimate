@@ -116,21 +116,21 @@ public final class DianaCrown implements Feature {
     private final class Resets implements ModCommands.Command {
         @Override
         public String run(String input) {
-            if (!active()) throw new IllegalArgumentException("Open the Hub during the Mythological Ritual first");
+            if (!active()) throw new IllegalArgumentException("Go to the Hub during Diana's event first");
             String answer = switch (input.strip().toLowerCase(Locale.ROOT)) {
                 case "reset session" -> {
                     tracker.resetSession();
-                    yield "Crown session starts from zero";
+                    yield "This session's crown coins start from zero";
                 }
-                case "reset term" -> {
+                case "reset event", "reset term" -> {
                     book.resetTerm();
-                    yield "Crown term starts from zero";
+                    yield "This event's crown coins start from zero";
                 }
                 case "reset profile" -> {
                     book.resetTotal();
-                    yield "Crown profile total starts from zero";
+                    yield "Your crown coins of all time start from zero";
                 }
-                default -> throw new IllegalArgumentException("Use /sbu crown reset session, term or profile");
+                default -> throw new IllegalArgumentException("Start a count over with /sbu crown reset session, reset event or reset profile");
             };
             refresh();
             return answer;
@@ -138,7 +138,7 @@ public final class DianaCrown implements Feature {
 
         @Override
         public List<String> suggest(String typed) {
-            return List.of("reset session", "reset term", "reset profile");
+            return List.of("reset session", "reset event", "reset profile");
         }
     }
 

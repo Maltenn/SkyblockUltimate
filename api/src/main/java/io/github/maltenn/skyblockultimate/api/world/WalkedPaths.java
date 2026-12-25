@@ -30,6 +30,14 @@ public interface WalkedPaths {
     /** An order to visit several places in. Keep it in a field; it needs no closing. */
     Round round();
 
+    /**
+     * Dangers one feature tells every guide about: each trail keeps out of them as with {@link Trail#avoid}, beside its own
+     * places. Close it, or set an empty list, when they are gone. This does not make any way safe.
+     */
+    default Dangers dangers(Id owner) {
+        throw new UnsupportedOperationException("These paths cannot avoid places");
+    }
+
     /** Whether ways are kept on this island. Private and changing places are left out. */
     boolean here();
 
@@ -68,6 +76,13 @@ public interface WalkedPaths {
 
         /** To a column of blocks, at any height. */
         Route to(Vec3 feet, double x, double z);
+    }
+
+    /** The dangers of one feature. */
+    @Experimental
+    interface Dangers extends Subscription {
+        /** Replaces the last places. The same ones again cost nothing; other ones make every trail look for a way again. */
+        void set(List<Avoided> places);
     }
 
     /** A round place to keep out of, with its middle at foot height. */

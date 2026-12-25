@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.HelmetDrops;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.PurseChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
@@ -77,6 +78,7 @@ public final class Ghosts implements Feature {
     public static final ValueKey<String> LEVEL = ValueKey.of("ghosts.bestiary_level", String.class);
     public static final ValueKey<String> SOURCE = ValueKey.of("ghosts.kill_source", String.class);
 
+    private HelmetDrops helmet;
     private Tracker tracker;
     private Settings settings;
     private SkyblockState state;
@@ -126,7 +128,8 @@ public final class Ghosts implements Feature {
         context.on(PurseChanged.class, this::purse);
         context.on(ChatReceived.class, this::sacks);
         ChatPatterns chat = context.service(ChatPatterns.class);
-        context.own(chat.on(context.featureId(), GhostPatterns.DROP, this::drop));
+        context.own(chat.on(context.featureId(), GhostPatterns.DROP,
+                match -> helmet.offer(match.group("item"), settled -> drop(match, settled.outcome().count(1)))));
         context.own(chat.on(context.featureId(), GhostPatterns.BAG, ignored -> bag()));
         context.own(chat.on(context.featureId(), GhostPatterns.COMBO, match ->
                 combo(Long.parseLong(match.group("combo").replace(",", "").replace(".", "")))));
@@ -140,6 +143,7 @@ public final class Ghosts implements Feature {
                 .preview(PROFIT_SESSION, 4100000L).preview(PPH, 2900000L).preview(UNPRICED, false)
                 .preview(XPH, 310000.0).preview(MF, 183.4).preview(BEST, 1187L).preview(LEVEL, "21")
                 .preview(COUNT, 29614L).preview(SOURCE, "bestiary").build()));
+        helmet = HelmetDrops.open(context);
     }
 
     private Runnable publishers(FeatureContext context) {
@@ -262,15 +266,16 @@ public final class Ghosts implements Feature {
         return each;
     }
 
-    private void drop(TextMatch match) {
-        if (!inMist) return;
+    private void drop(TextMatch match, long count) {
+        if (!inMist || count == 0) return;
         String item = match.group("item");
         long streak = Math.round(tracker.total("since_sorrow"));
-        var each = loot(counter(item), item, 1);
+        var each = loot(counter(item), item, count);
         Map<String, Object> fields = new HashMap<>();
         fields.put("item", item);
         fields.put("kills_since_sorrow", streak);
-        each.ifPresent(price -> fields.put("value", Math.round(price)));
+        fields.put("count", count);
+        each.ifPresent(price -> fields.put("value", Math.round(price * count)));
         if (match.group("mf") != null) {
             long mf = match.number("mf");
             tracker.add("mf_sum", mf);
@@ -284,10 +289,10 @@ public final class Ghosts implements Feature {
         }
         refresh.run();
         triggers.fire(Id.of("ghosts.drop"), Map.copyOf(fields));
-        if (each.orElse(0) >= settings.get(ALERT_VALUE)) {
-            String price = each.isPresent() ? SlayerProfit.compact(Math.round(each.getAsDouble()))
-                    + (prices.valuation() == Valuation.NPC ? " NPC" : "") : "unpriced";
-            alerts.line(item + " " + price + (sorrow ? " · after " + streak : ""), 4);
+        if (each.orElse(0) * count >= settings.get(ALERT_VALUE)) {
+            String price = each.isPresent() ? SlayerProfit.compact(Math.round(each.getAsDouble() * count))
+                    + (prices.valuation() == Valuation.NPC ? " NPC" : "") : "no price";
+            alerts.line((count > 1 ? count + "x " : "") + item + " " + price + (sorrow ? " · after " + streak + " kills" : ""), 4);
         }
     }
 
@@ -327,7 +332,7 @@ public final class Ghosts implements Feature {
         coins(1_000_000);
         triggers.fire(Id.of("ghosts.bag_of_cash"), Map.of());
         if (settings.get(BAG_ALERT)) {
-            alerts.line("Bag of cash · 1M", 4);
+            alerts.line("Bag of cash · 1M coins", 4);
         }
     }
 
@@ -371,6 +376,6 @@ public final class Ghosts implements Feature {
         } else if (xp) {
             rows.add(Ui.value("Kills are estimated · add Bestiary to /widget", Tone.INFO));
         }
-        return Ui.card(values.get(NPC).orElse(false) ? "Ghosts NPC" : "Ghosts", rows.toArray(Element[]::new));
+        return Ui.card(values.get(NPC).orElse(false) ? "Ghosts · NPC prices" : "Ghosts", rows.toArray(Element[]::new));
     }
 }

@@ -107,7 +107,7 @@ public final class PlotBorders implements Feature {
             if (!e.feature().equals(ctx.featureId())) return;
             pressed[0] = !pressed[0];
             configure(settings);
-            alerts.line("Plot borders: " + view.borders(), 1.5);
+            alerts.line("Plot borders: " + label(view.borders()), 1.5);
         });
         // It can be in hand on arrival already.
         spraying = sprays(values.get(SkyblockValues.HELD_ITEM));
@@ -155,6 +155,16 @@ public final class PlotBorders implements Feature {
                 color(s.get(EDGE_COLOR), EDGE_COLOR), color(s.get(LOCKED_COLOR), LOCKED_COLOR),
                 s.get(BUILD_LIMIT));
         settingsVersion++;
+    }
+
+    /** The words of the setting's choices. */
+    private static String label(String borders) {
+        return switch (borders) {
+            case "edge" -> "nearby edge";
+            case "current" -> "the plot I am on";
+            case "all" -> "all plots";
+            default -> "off";
+        };
     }
 
     /** The key swaps between the chosen setting and a full outline of the plot you stand in, or none. */

@@ -48,6 +48,8 @@ public final class BossHighlight implements Feature {
 
     private Settings settings;
 
+    private Mob shown;
+
     @Override
     public void activate(FeatureContext context) {
         Mobs mobs = context.service(Mobs.class);
@@ -62,6 +64,8 @@ public final class BossHighlight implements Feature {
         InstantSource clock = context.service(InstantSource.class);
         DamageRate rate = new DamageRate();
         WorldShapes.Handle box = context.own(context.service(WorldShapes.class).add(List.of()));
+        shown = null;
+        Runnable draw = () -> box.set(outline(shown, settings, values));
         context.own(mobs.need());
         context.on(MobsUpdated.class, e -> {
             Mob mob = ownedBoss(e.mobs());
@@ -73,7 +77,8 @@ public final class BossHighlight implements Feature {
                 dps.clear();
                 ttk.clear();
                 rate.reset();
-                box.set(List.of());
+                shown = null;
+                draw.run();
                 return;
             }
             mob.health().ifPresentOrElse(health::set, health::clear);
@@ -91,29 +96,32 @@ public final class BossHighlight implements Feature {
             mob.maxHealth().ifPresentOrElse(maxHealth::set, maxHealth::clear);
             FightPatterns.timer(mob.lines()).ifPresentOrElse(timer::set, timer::clear);
             phase(mob.lines()).ifPresentOrElse(phase::set, phase::clear);
-            // While it sits in a wolf, Packmaster marks that one, once it is sure which.
-            box.set(values.get(Packmaster.STATE).orElse("").equals("possessing") ? List.of() : shapes(mob));
+            shown = mob;
+            draw.run();
         });
+        // The dagger feature may read the same mobs after us, and a dagger flips between two reads.
+        context.own(values.observe(BlazeDaggers.ATTUNEMENT, need -> draw.run()));
+        context.own(values.observe(BlazeDaggers.ACTION, action -> draw.run()));
     }
 
-    /** Never through walls: the marks show only what you can already see. */
-    private List<Shape> shapes(Mob mob) {
-        var body = mob.box().orElse(null);
-        if (body == null) return List.of();
-        int color = shieldColor(mob.lines()).orElseGet(() -> color(settings.get(COLOR)));
-        var shapes = new ArrayList<Shape>(2);
-        if (settings.get(BOX)) shapes.add(new Shape.Outline(body.grow(0.1), color, false, false));
-        if (settings.get(LINE)) shapes.add(new Shape.Lead(body.center(), color));
-        return shapes;
-    }
-
-    /** The colour of the Hellion Shield a Blaze boss or demon shows, so the box names the dagger mode. */
-    static OptionalInt shieldColor(List<String> lines) {
-        for (String line : lines) {
-            Matcher shield = BlazeDaggers.SHIELD.compiled().matcher(line);
-            if (shield.find()) return OptionalInt.of(Attunement.valueOf(shield.group("attunement")).color());
+    /**
+     * Never through walls: the highlight shows only what you can already see. A Demonlord's box takes the colour of
+     * the attunement it needs, and is lightly filled while the dagger in your hand has it.
+     */
+    private static List<Shape> outline(Mob mob, Settings settings, Values values) {
+        // While it sits in a wolf, Packmaster marks that one, once it is sure which.
+        if (mob == null || mob.box().isEmpty() || values.get(Packmaster.STATE).orElse("").equals("possessing")) {
+            return List.of();
         }
-        return OptionalInt.empty();
+        var need = settings.get(BlazeDaggers.BOX) && values.get(BlazeDaggers.ATTUNEMENT).isPresent()
+                ? BlazeDaggers.need(mob.lines()) : null;
+        boolean ready = need != null && values.get(BlazeDaggers.ATTUNEMENT).filter(need.key()::equals).isPresent()
+                && values.get(BlazeDaggers.ACTION).filter("hit"::equals).isPresent();
+        int color = need == null ? color(settings.get(COLOR)) : need.argb;
+        var shapes = new ArrayList<Shape>(2);
+        if (settings.get(BOX)) shapes.add(new Shape.Outline(mob.box().get().grow(0.1), color, ready, false));
+        if (settings.get(LINE)) shapes.add(new Shape.Lead(mob.box().get().center(), color));
+        return shapes;
     }
 
     private static Mob ownedBoss(List<Mob> mobs) {

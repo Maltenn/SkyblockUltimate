@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.platform;
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import io.github.maltenn.skyblockultimate.api.link.Links;
+import io.github.maltenn.skyblockultimate.core.command.CommandHelp;
 import io.github.maltenn.skyblockultimate.core.update.UpdateNotifier;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
@@ -18,13 +19,13 @@ final class UpdateCommand {
     }
 
     static LiteralArgumentBuilder<FabricClientCommandSource> build(UpdateNotifier notifier, Links links, Runnable notes) {
-        return ClientCommands.literal("sbu").then(ClientCommands.literal("update").executes(ctx -> {
-            ctx.getSource().sendFeedback(Component.literal("[SBU] " + notifier.status()));
+        return CommandTree.finish(ClientCommands.literal("sbu").then(ClientCommands.literal("update").executes(ctx -> {
+            ctx.getSource().sendFeedback(Component.literal("[SBU] " + CommandHelp.sentence(notifier.status())));
             notifier.offer(links);
             return 1;
         }).then(ClientCommands.literal("notes").executes(ctx -> {
             notes.run();
             return 1;
-        })));
+        }))));
     }
 }

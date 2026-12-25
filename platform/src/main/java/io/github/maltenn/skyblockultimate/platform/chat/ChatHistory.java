@@ -415,7 +415,7 @@ public final class ChatHistory {
 
     public static int command(boolean clear, Consumer<String> reply) {
         if (scope == null) {
-            reply.accept("Chat history unavailable.");
+            reply.accept("No saved chat here. Join Hypixel first");
             return 0;
         }
         var client = Minecraft.getInstance();
@@ -427,10 +427,10 @@ public final class ChatHistory {
                 CLEARED.addAll(view.sbu$messages());
             }
             CACHE.clear();
-            store.clear(scope).thenAcceptAsync(ok -> reply.accept(ok ? "Saved chat cleared." : "Cannot clear saved chat."), client);
+            store.clear(scope).thenAcceptAsync(ok -> reply.accept(ok ? "Saved chat deleted" : "The saved chat could not be deleted. Try again"), client);
         } else {
-            store.stats(scope).thenAcceptAsync(stats -> reply.accept("Limit " + limit() + ", saved " + stats.count()
-                    + ", " + stats.bytes() + " bytes, " + (available() ? HOOK.status() : "unavailable")), client);
+            store.stats(scope).thenAcceptAsync(stats -> reply.accept(stats.count() + " chat messages saved on this PC ("
+                    + Math.ceilDiv(stats.bytes(), 1024) + " KB). Chat shows up to " + limit() + ". Delete them: /sbu chat history clear"), client);
         }
         return 1;
     }

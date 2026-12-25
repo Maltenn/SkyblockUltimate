@@ -127,7 +127,8 @@ final class MinionCards {
             else rows.add(Ui.row(label, u.coins().isEmpty() && u.held() > 0
                     ? Math.round(Math.floor(100 * u.held())) + "% held" : coins(u.coins())));
         }
-        if (unknown > 0) rows.add(Ui.hint(unknown + " without a known recipe"));
+        if (!data.counted()) rows.add(Ui.hint("Open every page for the full count"));
+        if (unknown > 0) rows.add(Ui.hint(unknown + (unknown == 1 ? " minion" : " minions") + " without a known recipe"));
         return Ui.card(Ui.header("Unique crafts " + unique + (data.counted() ? "" : "+")), rows);
     }
 
@@ -155,11 +156,12 @@ final class MinionCards {
         return result.toString();
     }
 
-    static Element island(MinionStatus status, List<MinionStatus.Entry> problems) {
+    static Element island(MinionStatus status, List<MinionStatus.Entry> problems, long hoppers) {
         var header = Ui.header("Minions", Ui.value(status.placed() + "/" + status.slots() + " placed",
                 status.placed() >= status.slots() ? Tone.SUCCESS : Tone.WARNING));
         List<Element> rows = new ArrayList<>();
         for (var e : problems.stream().limit(4).toList()) rows.add(Ui.row(e.label(), e.status(), Tone.DANGER));
+        if (hoppers > 0) rows.add(Ui.row("In hoppers", Format.coins(hoppers) + "+"));
         return Ui.card(header, rows);
     }
 }

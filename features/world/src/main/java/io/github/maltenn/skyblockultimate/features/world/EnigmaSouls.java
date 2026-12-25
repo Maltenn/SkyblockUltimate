@@ -171,6 +171,8 @@ public final class EnigmaSouls implements Feature {
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> load()));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> refresh()));
         context.own(values.observe(SkyblockValues.AREA, ignored -> refresh()));
+        // A tick later: both features refresh each other.
+        context.own(values.observe(RiftButtons.HIT, ignored -> context.scheduler().after(1, this::refresh)));
         ChatPatterns chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), EnigmaPatterns.FOUND, m -> find(false)));
         context.own(chat.on(context.featureId(), EnigmaPatterns.ALREADY, m -> find(true)));
@@ -187,13 +189,28 @@ public final class EnigmaSouls implements Feature {
     /** The player deals with souls now. */
     private void look() { until.set(clock.millis() + LASTS); }
 
-    private void load() {
-        until = UNTIL.of(values);
+    private static SoulBook saved(Tracker tracker, Settings settings) {
         Map<String, String> labels = new HashMap<>();
         for (String key : List.of("found", "found_at", "zones", "count", "guide", "pending"))
             tracker.label(key).ifPresent(value -> labels.put(key, value));
+        return SoulBook.restore(SoulCatalog.BUNDLED.souls(), settings.get(LEARNED), labels);
+    }
+
+    /** Whether this profile is known to have the soul behind the wooden buttons. */
+    static boolean buttonsFound(FeatureContext context) {
+        var book = saved(context.service(Trackers.class).tracker(Id.of("world_enigma")), context.service(Settings.class));
+        return book.named("Dreadfarm", RiftButtons.NAME).filter(book::done).isPresent();
+    }
+
+    /** While {@link RiftButtons} leads from button to button, it also marks the soul at their end. */
+    private boolean buttonsLead() {
+        return values.get(RiftButtons.HIT).isPresent() && settings.get(RiftButtons.MARKERS);
+    }
+
+    private void load() {
+        until = UNTIL.of(values);
         lead.clear();
-        book = SoulBook.restore(SoulCatalog.BUNDLED.souls(), settings.get(LEARNED), labels);
+        book = saved(tracker, settings);
         refresh();
         updateWidget();
         updateMarks();
@@ -206,7 +223,9 @@ public final class EnigmaSouls implements Feature {
         if (!result.souls().isEmpty()) look();
         save();
         settings.reset(IMPORT);
-        if (settings.get(ALERT)) alerts.line("Imported " + result.souls().size() + " souls (" + result.skipped() + " skipped)", 3);
+        alerts.chat(result.souls().isEmpty() ? "No soul in that text. Write them as name=x,y,z"
+                : "Added " + result.souls().size() + " Enigma Souls"
+                        + (result.skipped() > 0 ? ", " + result.skipped() + " not understood" : ""));
     }
 
     private void save() {
@@ -356,6 +375,7 @@ public final class EnigmaSouls implements Feature {
         Optional<Vec3> feet = rift ? context.service(PlayerPosition.class).feet() : Optional.empty();
         Optional<String> zone = settings.get(ZONE_ONLY) ? Optional.of(area()) : Optional.empty();
         List<Soul> missing = feet.map(p -> book.nearestMissing(p, Integer.MAX_VALUE, zone, settings.get(RANGE))).orElse(List.of());
+        if (buttonsLead()) missing = missing.stream().filter(s -> !s.name().equals(RiftButtons.NAME)).toList();
         leads = markers && guides;
         // When a hunt ends, a guide that goes before our line without one takes it here, before we look.
         if (!hunts) hunting.rest();
@@ -413,12 +433,12 @@ public final class EnigmaSouls implements Feature {
         return Integer.parseUnsignedInt(hex.length() == 6 ? "FF" + hex : hex, 16);
     }
 
-    /** A question mark until the Rift Guide has said that this profile still needs the soul. */
-    private String doubt(Soul soul) { return book.checked(soul) ? "" : "?"; }
+    /** A note until the Rift Guide has said that this profile still needs the soul. */
+    private String doubt(Soul soul) { return book.checked(soul) ? "" : " (not checked)"; }
 
     private Waypoint waypoint(Soul soul, int argb) {
         var p = soul.pos().orElseThrow();
-        return new Waypoint(soul.label() + (book.done(soul) ? "" : doubt(soul)), p.x(), p.y(), p.z(), argb);
+        return new Waypoint(soul.label(), p.x(), p.y(), p.z(), argb);
     }
 
     private void draw(Map<Soul, Waypoint> shown, boolean guides) {
@@ -434,7 +454,7 @@ public final class EnigmaSouls implements Feature {
             looks.add(new Shape.Outline(Box.block(w.x(), w.y(), w.z()), w.argb(), false, guides || book.done(soul)));
             if (guides && !book.done(soul)) {
                 if (settings.get(BEAM) && next.filter(soul::equals).isPresent()) looks.add(new Shape.Beam(w.center(), w.argb()));
-                looks.add(new Shape.Label(w.center().add(0, 1.5, 0), w.name(), w.argb(), true, true));
+                looks.add(new Shape.Label(w.center().add(0, 1.5, 0), w.name() + doubt(soul), w.argb(), true, true));
             }
         });
         if (!drawn.equals(looks)) {
@@ -467,10 +487,10 @@ public final class EnigmaSouls implements Feature {
         String area = reader.get(SkyblockValues.AREA).orElse("");
         reader.get(ZONE_LEFT).ifPresent(left -> book.zone(area).ifPresent(p -> rows.add(Ui.row(area, p.encode(), tone))));
         if (done < max) {
-            if (reader.get(KNOWN).orElse(0L) == 0) rows.add(Ui.hint("Find souls or import a list"));
-            else if (!book.synced()) rows.add(Ui.hint("Open the Rift Guide to sync"));
+            if (reader.get(KNOWN).orElse(0L) == 0) rows.add(Ui.hint("Find a soul, or paste a list in the settings"));
+            else if (!book.synced()) rows.add(Ui.hint("Open the Rift Guide to see what you miss"));
             else if (next.isEmpty()) rows.add(Ui.hint("Open more areas in the Rift Guide"));
-            else if (!book.checked(next.get())) rows.add(Ui.hint("Not checked in the Rift Guide"));
+            else if (!book.checked(next.get())) rows.add(Ui.hint("Open its area in the Rift Guide to check it"));
         }
         return Ui.card("Enigma Souls", rows.toArray(Element[]::new));
     }

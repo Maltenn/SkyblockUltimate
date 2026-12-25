@@ -54,11 +54,11 @@ import net.minecraft.client.resources.sounds.AbstractSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
+import io.github.maltenn.skyblockultimate.platform.world.GameIds;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import org.slf4j.LoggerFactory;
@@ -212,7 +212,7 @@ public final class WorldSignals implements Particles {
                 try {
                     if (!breakFailed && player == Minecraft.getInstance().player && active.getAsBoolean()
                             && kernel.events().hasSubscribers(BlockBroken.class)) {
-                        String id = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
+                        String id = GameIds.of(state.getBlock());
                         kernel.events().post(new BlockBroken(id, new Vec3(pos.getX(), pos.getY(), pos.getZ()),
                                 System.currentTimeMillis()));
                     }
@@ -336,7 +336,7 @@ public final class WorldSignals implements Particles {
     }
 
     private static String blockId(BlockState state) {
-        return BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
+        return GameIds.of(state.getBlock());
     }
 
     public static void blockChange(BlockState before, BlockState after, BlockPos pos) {
@@ -486,12 +486,20 @@ public final class WorldSignals implements Particles {
                 || !(instance instanceof AbstractSoundInstance sound) || !Minecraft.getInstance().isSameThread()
                 || !hook.active.getAsBoolean()) return volume;
         try {
-            hook.levels();
-            return volume * hook.quietRules.gain(instance.getIdentifier().toString(), (float) hook.volume.get(sound));
+            hook.handles();
+            return volume * hook.quietRules.gain(instance.getIdentifier().toString(), (float) hook.volume.get(sound),
+                    (float) hook.pitch.get(sound));
         } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
             disableQuiet(error);
             return volume;
         }
+    }
+
+    private void handles() throws ReflectiveOperationException {
+        if (pitch != null) return;
+        var lookup = MethodHandles.privateLookupIn(AbstractSoundInstance.class, MethodHandles.lookup());
+        volume = lookup.findVarHandle(AbstractSoundInstance.class, "volume", float.class);
+        pitch = lookup.findVarHandle(AbstractSoundInstance.class, "pitch", float.class);
     }
 
     public static boolean quietPlay(SoundInstance instance) throws ReflectiveOperationException {
@@ -500,19 +508,12 @@ public final class WorldSignals implements Particles {
         String id = instance.getIdentifier().toString();
         long now = System.nanoTime() / 1_000_000L;
         if (hook.quietRules.wantsExact(id) && instance instanceof AbstractSoundInstance sound) {
-            hook.levels();
+            hook.handles();
             if (!hook.quietRules.allowExact(id, (float) hook.volume.get(sound), (float) hook.pitch.get(sound), now)) {
                 return true;
             }
         }
         return !hook.quietRules.allow(id, now);
-    }
-
-    private void levels() throws ReflectiveOperationException {
-        if (pitch != null && volume != null) return;
-        var lookup = MethodHandles.privateLookupIn(AbstractSoundInstance.class, MethodHandles.lookup());
-        pitch = lookup.findVarHandle(AbstractSoundInstance.class, "pitch", float.class);
-        volume = lookup.findVarHandle(AbstractSoundInstance.class, "volume", float.class);
     }
 
     public static synchronized void disableQuiet(Throwable error) {
@@ -529,7 +530,7 @@ public final class WorldSignals implements Particles {
                 || hook.notes.isEmpty() || !(instance instanceof AbstractSoundInstance sound)) return false;
         String id = sound.getIdentifier().toString();
         if (!hook.notes.containsKey(id) && !hook.notes.containsKey("*")) return false;
-        hook.levels();
+        hook.handles();
         return sound(id, (float) hook.pitch.get(sound), (float) hook.volume.get(sound),
                 sound.getX(), sound.getY(), sound.getZ(), sound.isRelative());
     }
@@ -598,7 +599,7 @@ public final class WorldSignals implements Particles {
         try {
             if (!Minecraft.getInstance().isSameThread() || hook.sentFailed || hook.sent.isEmpty()
                     || !hook.active.getAsBoolean()) return;
-            String type = String.valueOf(BuiltInRegistries.PARTICLE_TYPE.getKey(packet.particle().getType()));
+            String type = GameIds.of(packet.particle().getType());
             if (hook.sent.containsKey(type)) {
                 hook.kernel.events().post(new ParticleSent(type, new Vec3(packet.x(), packet.y(), packet.z()),
                         new Vec3(packet.xDist(), packet.yDist(), packet.zDist()), packet.count(),
@@ -619,7 +620,7 @@ public final class WorldSignals implements Particles {
         if (hook == null || hook.particleFailed || hook.watched.isEmpty()) return;
         try {
             if (!Minecraft.getInstance().isSameThread() || !hook.active.getAsBoolean()) return;
-            String type = String.valueOf(BuiltInRegistries.PARTICLE_TYPE.getKey(options.getType()));
+            String type = GameIds.of(options.getType());
             if (hook.watched.containsKey(type)) {
                 hook.kernel.events().post(new ParticleSeen(type, new Vec3(x, y, z), System.currentTimeMillis()));
             }

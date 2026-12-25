@@ -46,6 +46,10 @@ public interface ItemGuard {
         CLOSE
     }
 
+    /** How a menu icon is clicked. Hypixel gives some icons another meaning for each. */
+    @Experimental
+    enum Press { LEFT, RIGHT, SHIFT, OTHER }
+
     @FunctionalInterface
     interface Guard {
         /** Why this action should be stopped, shown to the player; empty to allow it. */
@@ -54,6 +58,11 @@ public interface ItemGuard {
         /** Player slot 0..35 (hotbar 0..8), or NO_SLOT for menu stacks and everything else. */
         default Optional<String> reason(SkyblockItem item, Action action, int slot) {
             return reason(item, action);
+        }
+
+        /** For {@link Action#MENU}: the same question, knowing how the icon is clicked. */
+        default Optional<String> reason(SkyblockItem item, Action action, int slot, Press press) {
+            return reason(item, action, slot);
         }
 
         /**

@@ -77,7 +77,7 @@ public final class ScoreboardLines implements Feature, ModCommands.Command {
         }
         switch (words[0]) {
             case "", "edit" -> {
-                if (!editor.open(list)) throw new IllegalArgumentException("The editor is not available");
+                if (!editor.open(list)) throw new IllegalArgumentException("The editor cannot open here");
                 return "";
             }
             case "list" -> {
@@ -105,6 +105,10 @@ public final class ScoreboardLines implements Feature, ModCommands.Command {
                 return "Removed line " + rest;
             }
             case "reset" -> {
+                // What the player wrote cannot be brought back, so it takes a second command.
+                if (!book.own.isEmpty() && !rest.equals("confirm")) {
+                    return "This deletes the lines you added. To do it: /sbu scoreboard reset confirm";
+                }
                 settings.set(LINES, "");
                 return "The scoreboard is as the server sends it";
             }

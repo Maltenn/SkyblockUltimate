@@ -1,7 +1,9 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -33,6 +35,10 @@ final class CollectionBook {
     private final java.util.Set<String> pins = new java.util.LinkedHashSet<>();
     private final Map<String, Long> kills = new LinkedHashMap<>();
     private final Map<String, Found> discovered = new LinkedHashMap<>();
+
+    /** The two long parts as they are saved. A kill changes neither; whatever changes one clears it. */
+    private String savedSlots;
+    private String savedFound;
 
     Optional<Entry> slot(String key) {
         return Optional.ofNullable(slots.get(key));
@@ -73,11 +79,13 @@ final class CollectionBook {
         Entry old = slots.get(key);
         Entry next = old == null ? new Entry(amount, now, kc, now, kc) : old.plus(amount, now, kc);
         slots.put(key, next);
+        savedSlots = null;
         return new Result(old == null, next, old == null ? Optional.empty() : Optional.of(Math.max(0, kc - old.lastKc())));
     }
 
     /** Takes a slot away again (a wrong guess the player fixes with {@code /sbu log remove}). */
     boolean clear(String key) {
+        savedSlots = null;
         return slots.remove(key) != null;
     }
 
@@ -86,6 +94,7 @@ final class CollectionBook {
     }
 
     Found discover(String name, long amount, long now, String where, String key) {
+        savedFound = null;
         Found old = discovered.remove(key);
         Found next = old == null ? new Found(name, amount, now, now, where)
                 : new Found(old.name(), old.count() + amount, old.firstMs(), now, old.where());
@@ -95,39 +104,34 @@ final class CollectionBook {
     }
 
     String save() {
-        JsonObject root = new JsonObject();
-        root.addProperty("v", 1);
-        JsonObject s = new JsonObject();
-        slots.forEach((key, e) -> {
-            JsonObject o = new JsonObject();
-            o.addProperty("n", e.count());
-            o.addProperty("f", e.firstMs());
-            o.addProperty("fk", e.firstKc());
-            o.addProperty("l", e.lastMs());
-            o.addProperty("lk", e.lastKc());
-            s.add(key, o);
-        });
-        root.add("slots", s);
+        if (savedSlots == null) savedSlots = slotsAsJson();
+        if (savedFound == null) savedFound = foundAsJson();
         JsonObject k = new JsonObject();
         kills.forEach(k::addProperty);
-        root.add("kc", k);
-        JsonObject d = new JsonObject();
-        discovered.forEach((key, f) -> {
-            JsonObject o = new JsonObject();
-            o.addProperty("name", f.name());
-            o.addProperty("n", f.count());
-            o.addProperty("f", f.firstMs());
-            o.addProperty("l", f.lastMs());
-            o.addProperty("w", f.where());
-            d.add(key, o);
+        return "{\"v\":1,\"slots\":" + savedSlots + ",\"kc\":" + k + ",\"found\":" + savedFound
+                + (pins.isEmpty() ? "" : ",\"pins\":" + new Gson().toJson(pins)) + "}";
+    }
+
+    private String slotsAsJson() {
+        StringBuilder out = new StringBuilder(slots.size() * 128 + 2).append('{');
+        slots.forEach((key, e) -> {
+            if (out.length() > 1) out.append(',');
+            out.append(new JsonPrimitive(key)).append(":{\"n\":").append(e.count()).append(",\"f\":").append(e.firstMs())
+                    .append(",\"fk\":").append(e.firstKc()).append(",\"l\":").append(e.lastMs())
+                    .append(",\"lk\":").append(e.lastKc()).append('}');
         });
-        root.add("found", d);
-        if (!pins.isEmpty()) {
-            var p = new com.google.gson.JsonArray();
-            pins.forEach(p::add);
-            root.add("pins", p);
-        }
-        return root.toString();
+        return out.append('}').toString();
+    }
+
+    private String foundAsJson() {
+        StringBuilder out = new StringBuilder(discovered.size() * 160 + 2).append('{');
+        discovered.forEach((key, f) -> {
+            if (out.length() > 1) out.append(',');
+            out.append(new JsonPrimitive(key)).append(":{\"name\":").append(new JsonPrimitive(f.name()))
+                    .append(",\"n\":").append(f.count()).append(",\"f\":").append(f.firstMs())
+                    .append(",\"l\":").append(f.lastMs()).append(",\"w\":").append(new JsonPrimitive(f.where())).append('}');
+        });
+        return out.append('}').toString();
     }
 
     /** The saved log, a new one for no label, or empty when the label is damaged (the caller keeps a copy). */

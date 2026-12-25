@@ -28,6 +28,20 @@ class HeldItemRegistryTest {
     }
 
     @Test
+    void staysStillWhileAnyoneAsks() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var registry = new HeldItemRegistry(thread);
+        var first = registry.keepStill();
+        var second = registry.keepStill();
+        first.close();
+        first.close();
+        assertTrue(registry.still());
+        second.close();
+        assertFalse(registry.still());
+    }
+
+    @Test
     void boundsAndNonFiniteInputs() {
         assertEquals(new View(60, 8, -5, 5, 200, true, false),
                 new View(-1, 30, -30, 30, 500, true, false));

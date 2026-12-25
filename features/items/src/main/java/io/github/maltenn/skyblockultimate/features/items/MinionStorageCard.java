@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -20,9 +21,10 @@ final class MinionStorageCard {
      * @param unread whether a chest beside the minion was not opened lately
      * @param unknown whether nothing tells the XP of what it makes
      * @param mainItems its main item alone per hour, without second drops
+     * @param next what the next tier costs and brings in
      */
     record Around(Optional<String> makes, boolean plain, Optional<MinionChests.Chest> chest, boolean unread,
-                  boolean unknown, double mainItems) {}
+                  boolean unknown, double mainItems, Optional<MinionPayback> next) {}
 
     /** Marks a number that rests on the bundled table, without the player's boosts. */
     private static String base(boolean base) {
@@ -46,7 +48,7 @@ final class MinionStorageCard {
             output.coinsPerHour().ifPresent(c -> rows.add(Ui.row("Coins", "~" + Format.coins(c) + "/h")));
         }
         if (reading.full()) {
-            rows.add(Ui.row("Full in", "Full", Tone.DANGER));
+            rows.add(Ui.row("Storage", "Full", Tone.DANGER));
         } else if (output.hoursToFull().isPresent()) {
             long minutes = output.minutes();
             rows.add(Ui.row("Full in", minutes / 60 + "h " + minutes % 60 + "m",
@@ -57,11 +59,35 @@ final class MinionStorageCard {
                     "~" + shortNumber(around.mainItems() / units * r.xpPerItem()) + " " + r.skill() + " XP/h" + base(r.base()))));
         }
         around.chest().ifPresent(chest -> rows.add(chestRow(chest)));
+        around.next().ifPresent(next -> payback(rows, next));
         if (around.unread()) rows.add(Ui.hint("Open its chest to count it"));
         if (missing > 0 && !xp.totals().isEmpty()) rows.add(Ui.hint(missing + (missing == 1 ? " item type" : " item types") + " not learned yet"));
         if (around.plain() && output.actionsPerHour() > 0) rows.add(Ui.hint("Tier speed, without fuel"));
+        if (xp.base() || mainRate.filter(XpRates.Rate::base).isPresent()) rows.add(Ui.hint("base: without your XP boosts"));
         if (turbo) rows.add(Ui.hint("Derpy: output doubled"));
         return Ui.card(header, rows);
+    }
+
+    private static void payback(List<Element> rows, MinionPayback next) {
+        String tier = "Tier " + Format.roman(next.tier());
+        if (next.days().isEmpty()) {
+            rows.add(Ui.row(tier, Format.coins(next.cost()) + " · storage only"));
+            return;
+        }
+        double days = next.days().getAsDouble();
+        rows.add(Ui.row(tier, Format.coins(next.cost()) + " · +" + Format.coins(next.perDay()) + "/day"));
+        rows.add(Ui.row("Pays back in", days(days), days > 365 ? Tone.WARNING : Tone.NEUTRAL));
+        // Worth a row only when it is the better way to spend the coins.
+        next.another().ifPresent(other -> {
+            if (other < days) rows.add(Ui.row("One more " + Format.roman(next.now()), days(other)));
+        });
+    }
+
+    private static String days(double days) {
+        if (days < 1) return "~" + Math.max(1, Math.round(days * 24)) + "h";
+        if (days >= 730) return "~" + Format.shortNumber(Math.floor(days / 365)) + " years";
+        long whole = Math.round(days);
+        return "~" + whole + (whole == 1 ? " day" : " days");
     }
 
     private static Element total(XpRates.Estimate xp, boolean unread) {

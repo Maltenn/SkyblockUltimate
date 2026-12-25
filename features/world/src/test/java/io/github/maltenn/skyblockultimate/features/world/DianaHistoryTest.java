@@ -77,7 +77,7 @@ class DianaHistoryTest {
         run("");
         assertEquals("No Diana event saved for year 400", run("hide 400"));
         run("hide 420");
-        assertEquals("No Diana event saved for year 420", run("420"));
+        assertEquals("No Diana event saved for year 420. Saved: 421, 415", run("420"));
         assertEquals(1, value("events"));
         assertTrue(game.services().modCommands().suggest("diana show").contains("diana show 420"));
         run("show 420");
@@ -101,7 +101,7 @@ class DianaHistoryTest {
 
     @Test
     void commandsAndClicks() {
-        assertEquals("No Diana events saved yet", run(""));
+        assertEquals("No Diana events saved yet. The first dig starts one", run(""));
         assertTrue(values.get(CARD).isEmpty());
         seed();
         assertTrue(values.get(CARD).isEmpty());
@@ -109,7 +109,7 @@ class DianaHistoryTest {
         assertFalse(commands.run("diana abc").done());
         assertTrue(commands.suggest("diana ").containsAll(List.of("diana 421", "diana 420", "diana 415",
                 "diana profit", "diana rate", "diana burrow", "diana creatures", "diana copy", "diana close")));
-        assertEquals("No Diana event saved for year 400", run("400"));
+        assertEquals("No Diana event saved for year 400. Saved: 421, 420, 415", run("400"));
         assertTrue(values.get(CARD).isEmpty());
         var copied = new ArrayList<String>();
         commands.installClipboard(() -> "", copied::add);
@@ -197,7 +197,7 @@ class DianaHistoryTest {
         game.accept(new Facts.Chat(GameText.of("Profile ID: " + PEAR), false));
         assertTrue(values.get(CARD).isEmpty());
         assertEquals(-1, value("events"));
-        assertEquals("No Diana events saved yet", run(""));
+        assertEquals("No Diana events saved yet. The first dig starts one", run(""));
         loot.setLabel("t417.loot", "v1,2,77,0,600000");
         run("");
         assertEquals(417, selected().year());

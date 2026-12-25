@@ -88,13 +88,13 @@ class DianaCrownTest {
         assertEquals(200000L, value("session").orElseThrow());
         String text = hud(false);
         assertTrue(text.contains("Gained"), text);
-        assertFalse(text.contains("/h") || text.contains("Next digit") || text.contains("This term"));
+        assertFalse(text.contains("/h") || text.contains("Next digit") || text.contains("This event"));
         assertFalse(hud(true).contains("Crowns maxed"));
         now += 30_000;
         helmet.set(item(CROWN, "a", 5_300_000, "Coins Consumed: 5,300,000", "+9✯ Magic Find"));
         game.ticks(20);
         text = hud(true);
-        for (String row : List.of("Next digit", "Maxed in", "Magic Find", "+9", "/h", "Profile", "This term"))
+        for (String row : List.of("Next digit", "Maxed in", "Magic Find", "+9", "/h", "All time", "This event"))
             assertTrue(text.contains(row), text);
         for (String key : List.of("per_hour", "next_digit_seconds", "maxed_seconds")) assertTrue(value(key).isPresent());
         assertTrue(values.get(RECENT).orElseThrow());
@@ -283,7 +283,7 @@ class DianaCrownTest {
     void everyViewResetsOnItsOwn() {
         wear(100);
         wear(150);
-        assertEquals("Crown term starts from zero", command("reset term"));
+        assertEquals("This event's crown coins start from zero", command("reset event"));
         assertTrue(value("term").isEmpty());
         assertEquals(50L, value("session").orElseThrow());
         assertEquals(50L, value("total").orElseThrow());
@@ -296,7 +296,7 @@ class DianaCrownTest {
         command("reset session");
         assertTrue(value("session").isEmpty());
         assertEquals(20L, value("total").orElseThrow());
-        assertTrue(command("reset").startsWith("Use /sbu crown"));
+        assertTrue(command("reset").startsWith("Start a count over with /sbu crown reset session"));
     }
 
     @Test

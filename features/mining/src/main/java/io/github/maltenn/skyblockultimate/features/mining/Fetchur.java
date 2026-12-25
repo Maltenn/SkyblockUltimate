@@ -193,7 +193,7 @@ public final class Fetchur implements Feature {
         update(new FetchurDay(day.date(), answer, raw, Source.ASKED, day.done()));
         if (request == null) {
             fire("unknown", Map.of("riddle", raw));
-            if (settings.get(CHAT)) alerts.chat("Fetchur: " + raw + " · needs a data update");
+            if (settings.get(CHAT)) alerts.chat("Fetchur asks something this mod does not know yet: " + raw);
             return;
         }
         if (!predicted.key().equals(answer) && once("mismatch")) {
@@ -302,13 +302,13 @@ public final class Fetchur implements Feature {
     }
 
     private void line() {
-        String prefix = day.source() == Source.ASKED ? "" : "Today (predicted): ";
+        String prefix = day.source() == Source.ASKED ? "" : "Probably today: ";
         String text = prefix + "Fetchur: " + request.amount() + "× " + request.name();
         if (inventory != null) text += " · you have " + carried;
         long needed = request.amount() - carried;
         if (needed <= 0) text += " · ready";
         else if (!Double.isFinite(estimate)) text += " · no price";
-        else if (inventory != null) text += String.format(Locale.US, " · %d more ~%,.0f coins", needed, estimate);
+        else if (inventory != null) text += String.format(Locale.US, " · %d more for about %,.0f coins", needed, estimate);
         alerts.chat(text);
     }
 }

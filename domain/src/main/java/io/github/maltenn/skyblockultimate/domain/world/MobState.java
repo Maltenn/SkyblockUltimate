@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.domain.world;
 import io.github.maltenn.skyblockultimate.api.world.BlockArea;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.world.BlockSeen;
+import io.github.maltenn.skyblockultimate.api.world.CarriedBlock;
 import io.github.maltenn.skyblockultimate.api.world.BodySeen;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.EncasedItem;
@@ -26,6 +27,7 @@ import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.core.SimpleEventBus;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -471,6 +473,34 @@ public final class MobState implements Mobs {
         if (!available) encased = List.of();
     }
 
+    private final Map<String, Integer> carriedWatches = new HashMap<>();
+    private List<CarriedBlock> carried = List.of();
+    private boolean carriedAvailable = true;
+
+    @Override
+    public Subscription watchCarried(Set<String> blockIds) {
+        var ids = new HashSet<>(Set.copyOf(blockIds));
+        ids.forEach(id -> carriedWatches.merge(id, 1, Integer::sum));
+        return () -> {
+            if (ids.isEmpty()) return;
+            ids.forEach(id -> carriedWatches.computeIfPresent(id, (key, n) -> n == 1 ? null : n - 1));
+            ids.clear();
+            carried = carried.stream().filter(item -> carriedWatches.containsKey(item.block())).toList();
+        };
+    }
+
+    public Set<String> watchedCarried() {
+        return carriedWatches.isEmpty() ? Set.of() : Set.copyOf(carriedWatches.keySet());
+    }
+
+    @Override public List<CarriedBlock> carriedBlocks() { return carried; }
+    @Override public boolean carriedBlocksAvailable() { return carriedAvailable; }
+
+    public void carriedBlocksAvailable(boolean available) {
+        carriedAvailable = available;
+        if (!available) carried = List.of();
+    }
+
     private void readFrame(Facts.SeenEntity e, List<FramedItem> result) {
         if (!framesAvailable || !frameWatches.containsKey(e.name())) return;
         String data = e.texture();
@@ -511,6 +541,33 @@ public final class MobState implements Mobs {
     @Override
     public List<HeadStand> heads() {
         return heads;
+    }
+
+    private final Map<Integer, String> headNames = new HashMap<>();
+    private int headNameWatches;
+
+    @Override
+    public Subscription watchHeadNames() {
+        headNameWatches++;
+        return new Subscription() {
+            private boolean open = true;
+
+            @Override
+            public void close() {
+                if (!open) return;
+                open = false;
+                if (--headNameWatches == 0) headNames.clear();
+            }
+        };
+    }
+
+    public boolean headNamesWatched() {
+        return headNameWatches > 0;
+    }
+
+    @Override
+    public Optional<String> headName(int standId) {
+        return Optional.ofNullable(headNames.get(standId));
     }
 
     @Override
@@ -644,11 +701,13 @@ public final class MobState implements Mobs {
         nearby = List.of();
         tags = List.of();
         heads = List.of();
+        headNames.clear();
         heldHeads = List.of();
         worn = List.of();
         shown = List.of();
         arrows = List.of();
         encased = List.of();
+        carried = List.of();
         player = Optional.empty();
     }
 
@@ -707,8 +766,10 @@ public final class MobState implements Mobs {
         armor.clear();
         var visible = new ArrayList<BodySeen>();
         forgetProfiles();
-        var names = new ArrayList<NameTag>();
+        List<NameTag> lastTags = tags;
+        var names = new ArrayList<NameTag>(lastTags.size());
         var skulls = new ArrayList<HeadStand>();
+        headNames.clear();
         var held = new ArrayList<HeadStand>();
         var maps = new ArrayList<MapFrame>();
         var framed = new ArrayList<FramedItem>();
@@ -716,6 +777,7 @@ public final class MobState implements Mobs {
         List<ShownItem> displays = null;
         List<FloatingArrow> flat = null;
         List<EncasedItem> cased = null;
+        List<CarriedBlock> carriers = null;
         var switches = new ArrayList<Vec3>();
         rides.clear();
         blankTags.clear();
@@ -764,6 +826,10 @@ public final class MobState implements Mobs {
                 }
                 continue;
             }
+            if (Facts.SeenEntity.HEAD_NAME.equals(e.kind())) {
+                if (headNameWatches > 0) headNames.put(e.id(), e.name().strip());
+                continue;
+            }
             if (Facts.SeenEntity.PLAYER_PROFILE.equals(e.kind())) {
                 if (profilesAvailable()) readProfile(e);
                 continue;
@@ -809,6 +875,15 @@ public final class MobState implements Mobs {
                 }
                 continue;
             }
+            if (Facts.SeenEntity.CARRIER.equals(e.kind())) {
+                if (carriedAvailable && carriedWatches.containsKey(e.name())) {
+                    if (carriers == null) carriers = new ArrayList<>();
+                    var feet = new Vec3(e.x(), e.y(), e.z());
+                    carriers.add(new CarriedBlock(e.id(), e.name(), feet, Box.around(feet, e.width(), e.height()),
+                            "sight".equals(e.texture())));
+                }
+                continue;
+            }
             var holder = holder(e.kind());
             if (holder != null) {
                 var position = new Vec3(e.x(), e.y(), e.z());
@@ -850,7 +925,10 @@ public final class MobState implements Mobs {
             } else if (Facts.SeenEntity.MAP_FRAME.equals(e.kind())) {
                 maps.add(new MapFrame(e.id(), e.name(), new Vec3(e.x(), e.y(), e.z())));
             } else if (Facts.SeenEntity.NAME_TAG.equals(e.kind())) {
-                names.add(new NameTag(e.id(), e.name(), new Vec3(e.x(), e.y(), e.z())));
+                // Most tags neither move nor change, and they come in the same order.
+                var last = names.size() < lastTags.size() ? lastTags.get(names.size()) : null;
+                names.add(last != null && same(last, e) ? last
+                        : new NameTag(e.id(), e.name(), new Vec3(e.x(), e.y(), e.z())));
             } else if (Facts.SeenEntity.RIDE.equals(e.kind())) {
                 readRide(e);
             } else if (Facts.SeenEntity.HEAD.equals(e.kind()) || Facts.SeenEntity.HELD_HEAD.equals(e.kind())) {
@@ -864,7 +942,7 @@ public final class MobState implements Mobs {
         leashed = ends == null ? List.of() : List.copyOf(ends);
         frames = List.copyOf(maps);
         buttons = List.copyOf(switches);
-        tags = List.copyOf(names);
+        tags = names.equals(lastTags) ? lastTags : List.copyOf(names);
         latestRows = seen.entities();
         heads = List.copyOf(skulls);
         heldHeads = List.copyOf(held);
@@ -883,6 +961,12 @@ public final class MobState implements Mobs {
         } else {
             cased.sort(Comparator.comparingDouble(item -> item.corner().distanceTo(player.orElseThrow())));
             encased = List.copyOf(cased);
+        }
+        if (carriers == null) {
+            carried = List.of();
+        } else {
+            carriers.sort(Comparator.comparingDouble(item -> item.position().distanceTo(player.orElseThrow())));
+            carried = List.copyOf(carriers);
         }
         if (equipment == null) {
             worn = List.of();
@@ -914,6 +998,12 @@ public final class MobState implements Mobs {
         else if (!hurts.isEmpty()) hurts.clear();
     }
 
+    private static boolean same(NameTag tag, Facts.SeenEntity e) {
+        Vec3 at = tag.position();
+        return tag.id() == e.id() && at.x() == e.x() && at.y() == e.y() && at.z() == e.z()
+                && tag.text().equals(e.name());
+    }
+
     // DEAD carries the vanilla type and capture tick in the optional texture and age
     // fields. Older recordings can still identify the body from the preceding scan.
     private void watchedDeaths(List<Facts.SeenEntity> deadBodies) {
@@ -934,30 +1024,42 @@ public final class MobState implements Mobs {
         dying.addAll(current);
     }
 
+    /** The ids of one read, for {@link #deaths}. */
+    private int[] ids = {};
+
     private void deaths(List<Mob> previous, Facts.Entities seen) {
-        var dead = new HashSet<Integer>();
-        var present = new HashSet<Integer>();
+        Set<Integer> dead = Set.of();
+        int[] present = ids.length < seen.entities().size() ? ids = new int[seen.entities().size()] : ids;
+        int here = 0;
         for (var entity : seen.entities()) {
             if ("lit".equals(entity.kind()) || "armor".equals(entity.kind())) continue;
             if (Facts.SeenEntity.RIDE.equals(entity.kind()) || Facts.SeenEntity.LEASH.equals(entity.kind())) continue;
             if (Facts.SeenEntity.BODY.equals(entity.kind()) || Facts.SeenEntity.HURT.equals(entity.kind())) continue;
             if (Facts.SeenEntity.PLAYER_PROFILE.equals(entity.kind())) continue;
             if (Facts.SeenEntity.NPC_NAME.equals(entity.kind())) continue;
+            if (Facts.SeenEntity.HEAD_NAME.equals(entity.kind())) continue;
             if (Facts.SeenEntity.ITEM_FRAME.equals(entity.kind())) continue;
             if (Facts.SeenEntity.WORN_ITEM.equals(entity.kind())) continue;
             if (Facts.SeenEntity.ITEM_DISPLAY.equals(entity.kind())) continue;
             if (Facts.SeenEntity.ENCASED_ITEM.equals(entity.kind())) continue;
             if (Facts.SeenEntity.ARROW.equals(entity.kind())) continue;
+            if (Facts.SeenEntity.CARRIER.equals(entity.kind())) continue;
             if (holder(entity.kind()) != null || Facts.SeenEntity.BUTTON.equals(entity.kind()) || Facts.SeenEntity.MAP_FRAME.equals(entity.kind())) {
                 continue;
             }
-            (Facts.SeenEntity.DEAD.equals(entity.kind()) ? dead : present).add(entity.id());
+            if (Facts.SeenEntity.DEAD.equals(entity.kind())) {
+                if (dead.isEmpty()) dead = new HashSet<>();
+                dead.add(entity.id());
+            } else {
+                present[here++] = entity.id();
+            }
         }
+        Arrays.sort(present, 0, here);
         var player = new Vec3(seen.x(), seen.y(), seen.z());
         HashSet<Integer> tagged = null;
         for (Mob mob : previous) {
             // Only bodies. A tag can linger after death or change id when it attaches to a body.
-            if (mob.box().isEmpty() || present.contains(mob.id())) {
+            if (mob.box().isEmpty() || Arrays.binarySearch(present, 0, here, mob.id()) >= 0) {
                 continue;
             }
             long hp = mob.health().orElse(-1);

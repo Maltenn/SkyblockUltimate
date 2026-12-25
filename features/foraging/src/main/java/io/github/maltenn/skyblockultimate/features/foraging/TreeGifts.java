@@ -136,9 +136,9 @@ public final class TreeGifts implements Feature {
     }
 
     static String hint(double percent) {
-        if (percent < 10) return "10% for a gift";
-        if (percent < 20) return "20% for 50% more";
-        if (percent < 33) return "33% for 100% more";
+        if (percent < 10) return "Cut 10% for a gift";
+        if (percent < 20) return "Cut 20% for 50% more";
+        if (percent < 33) return "Cut 33% for twice as much";
         return "";
     }
 

@@ -2,7 +2,6 @@ package io.github.maltenn.skyblockultimate.features.foraging;
 
 import io.github.maltenn.skyblockultimate.api.command.FeatureKeyPressed;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
-import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.*;
@@ -48,7 +47,6 @@ public final class SafariHelper implements Feature {
     public static final Setting<Boolean> SIGNS = Setting.toggle(PREFIX + "signs", true);
     public static final Setting<Boolean> UNTAGGED = Setting.toggle(PREFIX + "untagged", true);
     public static final Setting<Boolean> NESTS = Setting.toggle(PREFIX + "nests", true);
-    public static final Setting<Boolean> HIDE_FROST = Setting.toggle(PREFIX + "hide_frost", false);
     static final Setting<String> SPOTS_DATA = Setting.text(PREFIX + "spots_data", "");
 
     public static final ValueKey<Long> CAPTURED = ValueKey.of("foraging.safari_captured", Long.class);
@@ -86,8 +84,6 @@ public final class SafariHelper implements Feature {
     private ValuePublisher<Double> distance;
     private ValuePublisher<SafariCard> card;
     private Settings settings;
-    private RenderLimits limits;
-    private Subscription hiddenFrost;
     private InstantSource clock;
     private Tracker tracker;
     private Alerts alerts;
@@ -188,10 +184,6 @@ public final class SafariHelper implements Feature {
             search.check(next);
             redraw();
         });
-        limits = context.service(RenderLimits.class);
-        context.own(this::showFrost);
-        context.own(settings.onChange(HIDE_FROST, ignored -> frost()));
-        frost();
         context.on(MobsUpdated.class, ignored -> {
             // A server transfer clears the mob snapshot even when the island stays Safari.
             if (mobs.player().isEmpty()) {
@@ -224,17 +216,6 @@ public final class SafariHelper implements Feature {
         context.scheduler().every(5, this::tick);
         sidebar(context.service(SkyblockState.class).sidebar());
         redraw();
-    }
-
-    /** Only the Icy biome freezes anyone here, so the switch holds for the whole visit. */
-    private void frost() {
-        showFrost();
-        if (settings.get(HIDE_FROST)) hiddenFrost = limits.hideFrost();
-    }
-
-    private void showFrost() {
-        if (hiddenFrost != null) hiddenFrost.close();
-        hiddenFrost = null;
     }
 
     private Vec3 feet() { return player.feet().or(mobs::player).orElse(null); }

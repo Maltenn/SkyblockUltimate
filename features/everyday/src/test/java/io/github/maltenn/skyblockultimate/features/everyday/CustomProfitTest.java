@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.price.*;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.track.TrackPeriod;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import io.github.maltenn.skyblockultimate.domain.fact.*;
@@ -273,7 +274,7 @@ class CustomProfitTest {
         post(new ItemGained("ICE", "ICE", "Ice", 2));
         game.ticks(1);
         assertEquals(1, card().missing());
-        assertTrue(card().draw(true).toString().contains("?"));
+        assertTrue(card().draw(true).toString().contains("No price"));
         game.prices().lowestBin("ICE", 20);
         post(new PricesUpdated(PricesUpdated.Source.LOWEST_BIN));
         assertTrue(card().rows().getFirst().fallback());
@@ -282,10 +283,11 @@ class CustomProfitTest {
 
     @Test void invalidCommandsAndSuggestions() {
         make("My mine");
-        for (String input : List.of("", "what", "new", "new my MINE", "new " + "x".repeat(33),
+        for (String input : List.of("what", "new", "new my MINE", "new " + "x".repeat(33),
                 "add My mine", "add My mine held", "add My mine Coal", "drop My mine Ice", "drop My mine Coal",
                 "price My mine Ice sell", "price My mine NaN", "price My mine 0", "here My mine extra",
                 "anywhere none", "list extra", "reset", "delete", "copy unknown", "paste", "paste code")) reject(input);
+        assertEquals(run("list"), run(""));
         var commands = game.services().modCommands();
         assertTrue(commands.run("profit add My mine Col").text().contains("Coal"));
         assertTrue(commands.suggest("profit add My").contains("profit add My mine"));
@@ -336,10 +338,10 @@ class CustomProfitTest {
         gain(20);
         assertTrue(gains.isEmpty());
         settings.set(CustomProfit.TRACKERS, "{bad");
-        assertTrue(run("list").contains("invalid"));
+        assertTrue(run("list").contains("cannot be read"));
         make("Mine");
         settings.set(CustomProfit.TRACKERS, "[null,{}," + settings.get(CustomProfit.TRACKERS).substring(1));
-        assertTrue(run("list").contains("2 invalid"));
+        assertTrue(run("list").contains("2 saved lists cannot be read"));
         gain(3);
         assertEquals(3, items("mine"));
         settings.reset(CustomProfit.TRACKERS);
@@ -416,14 +418,14 @@ class CustomProfitTest {
         gain(10);
         assertEquals(60, period("today"));
         now = Instant.parse("1970-01-02T12:00:00Z");
-        game.ticks(20);
+        game.ticks(1200);
         assertEquals(0, period("today"));
         assertEquals(60, period("week"));
         gain(1);
         assertEquals(6, period("today"));
         run("period today");
         assertEquals(1, card().rows().getFirst().count());
-        assertEquals(ProfitPeriods.Period.TODAY, card().period());
+        assertEquals(TrackPeriod.TODAY, card().period());
         game.warp("mini3", "hub", "Apple", APPLE);
         now = now.plusSeconds(9);
         gain(1);
@@ -439,7 +441,7 @@ class CustomProfitTest {
         run("reset Mine");
         assertEquals(6, period("today"), "a new session leaves the day alone");
         reject("period year");
-        run("period all");
+        run("period total");
         assertEquals(96, card().coins());
         assertEquals(0, card().rate());
     }

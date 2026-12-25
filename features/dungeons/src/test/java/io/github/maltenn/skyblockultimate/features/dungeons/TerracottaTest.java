@@ -117,7 +117,7 @@ class TerracottaTest {
         block(2, AIR, "minecraft:potted_poppy");
         assertEquals(2L, values.get(WAITING).orElseThrow());
         assertEquals(14.0, values.get(NEXT).orElseThrow());
-        cardContains("Terracotta", "0:01", "Waiting", "Back in", "~14.0s");
+        cardContains("Terracotta", "0:01", "Still to come back", "Back in", "~14.0s");
         var shapes = game.services().worldShapes().shapes();
         assertEquals(new Shape.Label(new Vec3(1.5, 71, 4.5), "~14.0s", 0xFF61E493, false, false), shapes.getFirst());
         advance(9000);
@@ -249,7 +249,7 @@ class TerracottaTest {
         available = false;
         chat(START);
         advance(1200);
-        cardContains("0:01", "Respawns unavailable");
+        cardContains("0:01", "Cannot tell when they come back");
         assertTrue(watched.isEmpty());
         available = true;
         advance(50);
@@ -259,7 +259,7 @@ class TerracottaTest {
         assertEquals(5.0, values.get(NEXT).orElseThrow());
         available = false;
         advance(50);
-        cardContains("Respawns unavailable");
+        cardContains("Cannot tell when they come back");
         chat(DONE);
     }
 

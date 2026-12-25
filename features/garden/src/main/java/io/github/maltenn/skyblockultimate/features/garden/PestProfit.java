@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.HelmetDrops;
 import io.github.maltenn.skyblockultimate.api.skyblock.PurseChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
@@ -128,6 +129,7 @@ public final class PestProfit implements Feature {
     private boolean paid;
     private Long bits;
     private Set<String> skipped = Set.of();
+    private HelmetDrops helmet;
 
     @Override
     public void activate(FeatureContext context) {
@@ -176,7 +178,8 @@ public final class PestProfit implements Feature {
         context.own(chat.on(context.featureId(), PestLootPatterns.SHARD_CHARMED, this::shard));
         context.own(chat.on(context.featureId(), PestLootPatterns.SHARD_CAUGHT, this::shard));
         context.own(chat.on(context.featureId(), SprayPatterns.SPRAYED, this::spray));
-        context.own(context.service(ChatFilter.class).add(context.featureId(), this::filter));
+        context.own(context.service(ChatFilter.class).add(context.featureId(), ChatFilter.Filter.named(
+                new ChatFilter.Kind("Pest loot", () -> settings.set(CHAT, "keep")), this::filter)));
         context.on(PurseChanged.class, this::purse);
         context.on(ItemGained.class, this::gain);
         context.own(values.observe(SkyblockValues.BITS, next -> bits(next.orElse(null))));
@@ -206,6 +209,7 @@ public final class PestProfit implements Feature {
                 .preview(RANKING, new Ranking(List.of(new Bucket("Locust", 1_200_000, 40, false)), false,
                         List.of(new PestDrops.Row("ENCHANTED_POTATO", "Enchanted Potato", 280, 1_200_000)))).preview(SPRAY_COST, 0L)
                 .preview(LAST_DROP, "Enchanted Potato x7 4.5k").build()));
+        helmet = HelmetDrops.open(context);
     }
 
     private void refresh() {
@@ -268,6 +272,18 @@ public final class PestProfit implements Feature {
         boolean pet = line.group("kind").equals("PET");
         Drop drop = quote(line, pet);
         if (pet) pets.add(drop);
+        helmet.offer(drop.name, settled -> rare(drop, settled.outcome()));
+    }
+
+    private void rare(Drop drop, HelmetDrops.Outcome outcome) {
+        if (outcome == HelmetDrops.Outcome.DELETED) {
+            pets.remove(drop);
+            return;
+        }
+        if (outcome == HelmetDrops.Outcome.DOUBLED) {
+            drop.count *= 2;
+            drop.value *= 2;
+        }
         ledger.rare(drop.name, drop.time).ifPresentOrElse(owner -> {
             book(drop, owner, true);
             publish();
@@ -344,7 +360,7 @@ public final class PestProfit implements Feature {
     private static final class Drop {
         final String id;
         final String name;
-        final long count;
+        long count;
         final long time;
         final boolean pet;
         /** Whether it was valued at NPC prices only. */
@@ -606,6 +622,7 @@ public final class PestProfit implements Feature {
             rows.add(Ui.hint("Drops"));
             for (var drop : drops) rows.add(Ui.row(drop.label(), drop.value() == 0 ? "no price" : compact(drop.value())));
         }
+        if (!mark.isEmpty() && values.get(HudWidget.EXPANDED).orElse(false)) rows.add(Ui.hint("~ some drops have no price"));
         return Ui.card("Pest profit", rows.toArray(Element[]::new));
     }
 

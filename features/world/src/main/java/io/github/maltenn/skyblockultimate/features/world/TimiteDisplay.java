@@ -147,15 +147,15 @@ final class TimiteDisplay {
         v.get(MOTES).ifPresent(n -> rows.add(Ui.row("Motes", "+" + numbers.compact(n)
                 + rate(v, MOTES_PER_HOUR), Tone.ACCENT)));
         v.get(HIGHLITE).ifPresent(n -> rows.add(Ui.row("Highlite", n + " craftable", Tone.INFO)));
-        if (v.get(AT_TARGET).orElse(false)) rows.add(Ui.row("Evolve", "Stop", Tone.ACCENT));
+        if (v.get(AT_TARGET).orElse(false)) rows.add(Ui.row("Time Gun", "Stop", Tone.ACCENT));
         else v.get(EVOLVE_LEFT_TENTHS).filter(n -> n > 0)
-                .ifPresent(n -> rows.add(Ui.row("Evolve", TimiteClock.seconds(n), Tone.ACCENT)));
+                .ifPresent(n -> rows.add(Ui.row("Keep aiming", TimiteClock.seconds(n), Tone.ACCENT)));
         v.get(EXPIRING).ifPresent(n -> v.get(NEXT_EXPIRY).ifPresent(s ->
-                rows.add(Ui.row("Expiring", n + " · next " + s + "s", Tone.INFO))));
+                rows.add(Ui.row("Turning back", n + " · next " + s + "s", Tone.INFO))));
         var times = new StringJoiner(" · ");
         v.get(TIMITE_MS).ifPresent(n -> times.add("Timite " + TimiteClock.seconds((n + 50) / 100)));
         v.get(OBSOLITE_MS).ifPresent(n -> times.add("Obsolite " + TimiteClock.seconds((n + 50) / 100)));
-        if (times.length() > 0) rows.add(Ui.hint("Times · " + times));
+        if (times.length() > 0) rows.add(Ui.hint("Aim for · " + times));
         return rows.isEmpty() ? Element.EMPTY : Ui.card("Timite", rows.toArray(Element[]::new));
     }
 }

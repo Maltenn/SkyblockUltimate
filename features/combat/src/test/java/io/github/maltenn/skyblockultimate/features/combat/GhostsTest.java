@@ -148,7 +148,7 @@ class GhostsTest {
         assertEquals(0L, values.get(SINCE).orElseThrow());
         assertEquals(210.0, values.get(MF).orElseThrow());
         assertEquals(1200000L, values.get(PROFIT_SESSION).orElseThrow());
-        assertTrue(lines.getFirst().endsWith("after 40"));
+        assertTrue(lines.getFirst().endsWith("after 40 kills"));
         chat("RARE DROP! Volta");
         assertEquals(210.0, values.get(MF).orElseThrow());
         assertEquals("Sorrow 1 · Volta 1", values.get(DROPS).orElseThrow());
@@ -177,7 +177,7 @@ class GhostsTest {
         assertEquals(1000500L, values.get(COINS).orElseThrow());
         assertEquals(1000500L, values.get(PROFIT_SESSION).orElseThrow());
         assertEquals(List.of(Map.of()), bags);
-        assertTrue(lines.contains("Bag of cash · 1M"));
+        assertTrue(lines.contains("Bag of cash · 1M coins"));
     }
 
     @Test
@@ -253,6 +253,34 @@ class GhostsTest {
         chat("RARE DROP! Sorrow");
         assertEquals(90L, values.get(PROFIT_SESSION).orElseThrow());
         assertTrue(Ghosts.content(values).toString().contains("NPC"));
+    }
+
+    private void wear() {
+        game.session().values().publish(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues.ARMOR_HELMET).set(
+                io.github.maltenn.skyblockultimate.domain.item.ItemReader.read(Map.of("id",
+                        io.github.maltenn.skyblockultimate.api.skyblock.HelmetDrops.HELMET), "Hat", List.of(), 1).orElseThrow());
+    }
+
+    @Test
+    void theArchfiendHelmetDoublesOrDeletesADrop() {
+        wear();
+        chat("RARE DROP! Volta");
+        chat("WOMP WOMP! You just DELETED a Volta!");
+        chat("RARE DROP! Sorrow");
+        chat("JACKPOT! You just DOUBLED a Sorrow!");
+        game.ticks(10);
+        assertEquals("Sorrow 2", values.get(DROPS).orElseThrow());
+    }
+
+    @Test
+    void aDropTheHelmetStillHoldsCountsWhenYouWarpAway() {
+        var drops = listen("drop");
+        wear();
+        chat("RARE DROP! Sorrow");
+        assertTrue(drops.isEmpty());
+        game.warp("mini2", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        assertEquals(1, drops.size());
+        assertEquals(1L, drops.getFirst().get("count"));
     }
 
     @Test

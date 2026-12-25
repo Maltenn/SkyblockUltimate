@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.core.world.MarkerMath;
 import io.github.maltenn.skyblockultimate.core.world.RoundMesh;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.core.world.WorldShapeRegistry;
+import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import java.util.List;
 import java.util.OptionalDouble;
 import java.util.function.BooleanSupplier;
@@ -48,6 +49,8 @@ public final class WorldShapeRenderer {
     public static volatile boolean drawAnywhere;
     /** For the tests: draw block previews as if their textures had failed. */
     public static volatile boolean plainGhosts;
+    /** For the tests: also draw the marks that cannot be on screen, to compare the pictures. */
+    public static volatile boolean drawUnseen;
     private static volatile long frames;
     private static volatile int failures;
     private static volatile int unseen;
@@ -58,9 +61,10 @@ public final class WorldShapeRenderer {
     private final Supplier<Theme> theme;
     private GhostBlocks ghosts = new GhostBlocks();
     private ItemMarks icons;
+    private GhostHeads heads = new GhostHeads();
     private final ShapeSight sight = new ShapeSight();
 
-    /** @param active true while shapes may be drawn (on SkyBlock) */
+    /** @param active true while shapes may be drawn (on SkyBlock and in Hypixel's lobbies) */
     public WorldShapeRenderer(WorldShapeRegistry shapes, BooleanSupplier active) {
         this(shapes, null, () -> Themes.MODERN, active);
     }
@@ -130,6 +134,7 @@ public final class WorldShapeRenderer {
 
     /** Block textures have a pass of their own. When it fails for any reason the gizmo pass fills boxes instead. */
     private void ghosts(LevelSubmitContext context) {
+        heads(context);
         if (ghosts == null || plainGhosts || !drawAnywhere && !active.getAsBoolean()) return;
         try {
             boolean any = false;
@@ -148,6 +153,32 @@ public final class WorldShapeRenderer {
         }
     }
 
+    /** Apart from the blocks, so that one failing does not take the other with it. */
+    private void heads(LevelSubmitContext context) {
+        if (heads == null || plainGhosts || !drawAnywhere && !active.getAsBoolean()) return;
+        try {
+            for (var group : shapes.tagged()) {
+                for (Shape shape : group.shapes()) {
+                    if (shape instanceof Shape.GhostHead head) {
+                        heads.submit(head, context.levelState().cameraRenderState.pos, context.poseStack(),
+                                context.submitNodeCollector());
+                    }
+                }
+            }
+        } catch (RuntimeException | LinkageError e) {
+            heads = null;
+            org.slf4j.LoggerFactory.getLogger("skyblockultimate").warn("Head previews without skins this session", e);
+        }
+    }
+
+    private void ghostHead(Shape.GhostHead head) {
+        boolean drawn = heads != null && !plainGhosts && heads.loaded(head.texture());
+        GizmoStyle style = drawn ? GizmoStyle.stroke(head.argb(), 1.5f)
+                : GizmoStyle.strokeAndFill(head.argb(), LINE_WIDTH, withAlpha(head.argb(), 0.25f));
+        AABB box = aabb(Shape.GhostHead.HEAD).inflate(.03);
+        for (var cell : head.corners()) Gizmos.cuboid(box.move(cell.x(), cell.y(), cell.z()), style);
+    }
+
     private void noGhosts(Throwable failure) {
         ghosts = null;
         org.slf4j.LoggerFactory.getLogger("skyblockultimate").warn("Block previews without textures this session", failure);
@@ -159,9 +190,13 @@ public final class WorldShapeRenderer {
                 : GizmoStyle.strokeAndFill(ghost.argb(), LINE_WIDTH, withAlpha(ghost.argb(), 0.25f));
         for (var cell : ghost.corners()) {
             for (Box part : ghost.boxes()) {
-                Gizmos.cuboid(aabb(part).inflate(textured ? -.002 : -.01).move(cell.x(), cell.y(), cell.z()), style);
+                box(aabb(part).inflate(textured ? -.002 : -.01).move(cell.x(), cell.y(), cell.z()), style);
             }
         }
+    }
+
+    private static GizmoProperties box(AABB box, GizmoStyle style) {
+        return Gizmos.addGizmo(new BoxGizmo(box, style));
     }
 
     private static void quad(Shape.Quad q, int color) {
@@ -187,6 +222,7 @@ public final class WorldShapeRenderer {
             if (!drawAnywhere && !active.getAsBoolean()) {
                 return;
             }
+            shapes.setSafeColors(theme.get().safeColors());
             List<WorldShapeRegistry.Tagged> all = shapes.tagged();
             if (all.isEmpty()) {
                 return;
@@ -224,7 +260,7 @@ public final class WorldShapeRenderer {
         var view = level.cameraRenderState;
         var eyes = view.entityRenderState;
         var player = level.playerRenderState;
-        if (eyes.hurtTime > 0 || eyes.isDeadOrDying || player.portalEffectIntensity > 0 || player.nauseaEffectIntensity > 0) {
+        if (drawUnseen || eyes.hurtTime > 0 || eyes.isDeadOrDying || player.portalEffectIntensity > 0 || player.nauseaEffectIntensity > 0) {
             sight.everything();
         } else {
             sight.from(view.projectionMatrix, view.viewRotationMatrix, view.pos.x, view.pos.y, view.pos.z);
@@ -299,15 +335,21 @@ public final class WorldShapeRenderer {
         out.addText(at, text, style);
     }
 
+    /** Reduced motion shows a mark where it is going instead of on its way there. */
+    private static Box at(Shape.Slide slide) {
+        return HudHost.calm() ? slide.to() : slide.at(System.currentTimeMillis());
+    }
+
     private void draw(Shape shape, Vec3 camera, Facing facing) {
         switch (shape) {
             case Shape.Outline o -> {
+                AABB box = aabb(o.box());
                 GizmoStyle style = o.filled()
                         ? GizmoStyle.strokeAndFill(o.argb(), LINE_WIDTH, withAlpha(o.argb(), 0.25f))
                         : GizmoStyle.stroke(o.argb(), LINE_WIDTH);
-                onTop(Gizmos.cuboid(aabb(o.box()), style), o.throughWalls());
+                onTop(box(box, style), o.throughWalls());
             }
-            case Shape.Slide s -> draw(new Shape.Outline(s.at(System.currentTimeMillis()), s.argb(), s.filled(), false),
+            case Shape.Slide s -> draw(new Shape.Outline(at(s), s.argb(), s.filled(), false),
                     camera, facing);
             case Shape.Line l -> onTop(Gizmos.line(vec(l.from()), vec(l.to()), l.argb(), LINE_WIDTH), l.throughWalls());
             case Shape.Beam b -> {
@@ -315,7 +357,7 @@ public final class WorldShapeRenderer {
                         b.base().x() + BEAM_HALF_WIDTH, Math.max(BEAM_TOP, b.base().y() + 1), b.base().z() + BEAM_HALF_WIDTH);
                 // Drawn over blocks: a beam is for finding a place from afar, and in the 2026-12-17
                 // playtest a building in front hid the whole column, so no beam showed at all.
-                onTop(Gizmos.cuboid(column, GizmoStyle.strokeAndFill(withAlpha(b.argb(), 0.8f), 1.5f,
+                onTop(box(column, GizmoStyle.strokeAndFill(withAlpha(b.argb(), 0.8f), 1.5f,
                         withAlpha(b.argb(), 0.35f))), true);
             }
             case Shape.Label t -> {
@@ -324,8 +366,10 @@ public final class WorldShapeRenderer {
                 String text = t.showDistance() ? t.text() + " (" + Math.round(distance) + "m)" : t.text();
                 float scale = labelScale(distance);
                 TextGizmo.Style style = TextGizmo.Style.forColorAndCentered(t.argb());
-                onTop(Gizmos.billboardText(text, at, style.withScale(style.scale() * scale)), t.throughWalls());
+                TextGizmo.Style sized = style.withScale(style.scale() * scale);
+                onTop(Gizmos.billboardText(text, at, sized), t.throughWalls());
             }
+            case Shape.Tag t -> tag(t, camera, facing);
             case Shape.Round r -> round(r, r.argb(), LINE_WIDTH);
             case Shape.Arc a -> arc(a, a.argb(), LINE_WIDTH);
             case Shape.Lead l -> lead(l, l.argb(), LINE_WIDTH);
@@ -334,6 +378,7 @@ public final class WorldShapeRenderer {
             case Shape.Quad q -> quad(q, q.argb());
             case Shape.Ghost g -> ghost(g);
             case Shape.Icon i -> draw(text(i), camera, facing);
+            case Shape.GhostHead h -> ghostHead(h);
         }
     }
 
@@ -430,6 +475,7 @@ public final class WorldShapeRenderer {
             case Shape.Outline o -> {
                 if (!MarkerMath.boxShown(look)) return;
                 Box box = o.box();
+                AABB bounds = aabb(box);
                 double d = distance(camera, (box.min().x() + box.max().x()) * .5,
                         (box.min().y() + box.max().y()) * .5, (box.min().z() + box.max().z()) * .5);
                 if (!MarkerMath.shown(look, d)) return;
@@ -440,9 +486,9 @@ public final class WorldShapeRenderer {
                         ? GizmoStyle.strokeAndFill(stroke, width,
                                 withAlpha(argb, .25f * MarkerMath.alpha(look, d, true)))
                         : GizmoStyle.stroke(stroke, width);
-                onTop(Gizmos.cuboid(aabb(box), style), target == null && MarkerMath.throughWalls(look, o.throughWalls()));
+                onTop(box(bounds, style), target == null && MarkerMath.throughWalls(look, o.throughWalls()));
             }
-            case Shape.Slide s -> draw(new Shape.Outline(s.at(System.currentTimeMillis()), s.argb(), s.filled(), false),
+            case Shape.Slide s -> draw(new Shape.Outline(at(s), s.argb(), s.filled(), false),
                     camera, facing, look, target);
             case Shape.Beam b -> {
                 var base = b.base();
@@ -453,7 +499,7 @@ public final class WorldShapeRenderer {
                 if ((stroke >>> 24) == 0) return;
                 AABB column = new AABB(base.x() - BEAM_HALF_WIDTH, base.y(), base.z() - BEAM_HALF_WIDTH,
                         base.x() + BEAM_HALF_WIDTH, MarkerMath.beamTop(look, base.y()), base.z() + BEAM_HALF_WIDTH);
-                onTop(Gizmos.cuboid(column, GizmoStyle.strokeAndFill(stroke, MarkerMath.width(look, 1.5f),
+                onTop(box(column, GizmoStyle.strokeAndFill(stroke, MarkerMath.width(look, 1.5f),
                         withAlpha(b.argb(), .35f * alpha))), true);
             }
             case Shape.Label t -> {
@@ -470,6 +516,7 @@ public final class WorldShapeRenderer {
                 onTop(look.labelShadow() ? Gizmos.addGizmo((out, alpha) -> shadowed(out, at, text, sized, facing))
                         : Gizmos.billboardText(text, at, sized), target == null && MarkerMath.throughWalls(look, t.throughWalls()));
             }
+            case Shape.Tag t -> tag(t, camera, facing);
             case Shape.Round r -> {
                 double d = distance(camera, r.center().x(), r.center().y(), r.center().z());
                 int color = withAlpha(r.argb(), MarkerMath.alpha(look, d, false));
@@ -486,6 +533,7 @@ public final class WorldShapeRenderer {
             case Shape.Bar b -> bar(b, camera, facing);
             case Shape.Icon i -> draw(text(i), camera, facing, look, target);
             case Shape.Ghost g -> ghost(g);
+            case Shape.GhostHead h -> ghostHead(h);
             case Shape.Quad q -> {
                 double d = distance(camera, (q.a().x() + q.c().x()) * .5, (q.a().y() + q.c().y()) * .5,
                         (q.a().z() + q.c().z()) * .5);
@@ -503,6 +551,16 @@ public final class WorldShapeRenderer {
                         MarkerMath.throughWalls(look, l.throughWalls()));
             }
         }
+    }
+
+    /** Over where the entity is drawn in this frame. */
+    private void tag(Shape.Tag tag, Vec3 camera, Facing facing) {
+        var client = Minecraft.getInstance();
+        var entity = client.level == null ? null : client.level.getEntity(tag.entityId());
+        if (entity == null || entity.isRemoved() || entity.isInvisible()) return;
+        Vec3 at = entity.getPosition(client.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+        draw(new Shape.Label(new io.github.maltenn.skyblockultimate.api.world.Vec3(at.x, at.y + tag.up(), at.z),
+                tag.text(), tag.argb(), false, false), camera, facing);
     }
 
     private static double distance(Vec3 camera, double x, double y, double z) {

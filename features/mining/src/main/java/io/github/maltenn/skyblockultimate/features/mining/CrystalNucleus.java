@@ -309,7 +309,7 @@ public final class CrystalNucleus implements Feature {
     }
 
     private void announce(Crystal c, boolean fresh, String source) {
-        if (fresh && settings.get(CHAT)) alerts.chat("Located " + c.structure);
+        if (fresh && settings.get(CHAT)) alerts.chat("Found " + c.structure);
         triggers.fire(Id.of("mining.nucleus_structure_learned"), Map.of("structure", c.structure,
                 "source", source));
     }
@@ -329,7 +329,7 @@ public final class CrystalNucleus implements Feature {
             lines.add(switch (run.status(c)) {
                 case FOUND -> "Found";
                 case PLACED -> "Placed";
-                case MISSING -> positions.containsKey(c) ? "Missing · known" : "Missing · unknown";
+                case MISSING -> positions.containsKey(c) ? "Missing · place known" : "Missing · place not found";
             });
         }
         missing.set(names.toString());
@@ -362,7 +362,7 @@ public final class CrystalNucleus implements Feature {
                 if (spot.source() == Source.COMPASS && waypoints.on(MiningTab.CRYSTAL_HOLLOWS).stream()
                         .anyMatch(w -> !markers.containsKey(w) && Crystal.byStructure(w.name()).orElse(null) == c)) return;
                 boolean uncertain = spot.source() == Source.AREA_ENTRY || spot.source() == Source.CHAT_SHARE;
-                wanted.add(marker(c.structure + (uncertain ? " ?" : ""), spot.pos(), c.argb));
+                wanted.add(marker(c.structure + (uncertain ? ", about here" : ""), spot.pos(), c.argb));
             });
         }
         if (run.ready() && settings.get(NUCLEUS_WAYPOINT)) {

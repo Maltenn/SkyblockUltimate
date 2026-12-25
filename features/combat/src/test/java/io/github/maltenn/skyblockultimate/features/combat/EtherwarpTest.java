@@ -99,7 +99,7 @@ class EtherwarpTest {
                 "Ability: Ether Transmission  SNEAK RIGHT CLICK", "Mana Cost: 1,200\uE003");
         assertEquals("Mana", state());
         assertEquals(Tone.WARNING, game.services().worldShapes().tagged().getFirst().target());
-        assertEquals("Mana", ((Shape.Label) shapes().getLast()).text());
+        assertEquals("Not enough mana", ((Shape.Label) shapes().getLast()).text());
         game.accept(new Facts.Chat(GameText.of("100/100\uE010     1,200/1,500\uE003"), true));
         game.ticks(1);
         assertEquals("Ready", state());

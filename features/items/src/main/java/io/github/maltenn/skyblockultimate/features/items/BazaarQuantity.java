@@ -224,7 +224,7 @@ public final class BazaarQuantity implements Feature {
         boolean instant = BazaarMenus.view(menu).page() == Page.INSTANT;
         Mode mode = instant ? Mode.INSTANT : Mode.ORDER;
         if (purse < 0 || product == null) {
-            return unavailable(purse < 0 ? "Purse unknown" : "Product unknown");
+            return unavailable(purse < 0 ? "Your coins are not read yet" : "Item not recognized");
         }
         String key = product.key();
         int stack = stacks.getOrDefault(key, product.id().startsWith("ENCHANTMENT_")
@@ -253,7 +253,7 @@ public final class BazaarQuantity implements Feature {
                     }
                 }
             } else {
-                return unavailable("Space unknown");
+                return unavailable("Inventory not read yet");
             }
         } else {
             cap = BazaarMenus.cap(menu).orElse(stack == 1 ? 256 : 71_680);
@@ -267,7 +267,7 @@ public final class BazaarQuantity implements Feature {
         var plan = AmountPlan.plan(mode, purse, settings.get(RESERVE_K) * 1000, price,
                 settings.get(MARGIN_PERCENT), stack, room, cap, carried);
         if (plan.isEmpty()) {
-            return unavailable("Price unknown");
+            return unavailable("No price for this item yet");
         }
         AmountPlan p = plan.get();
         var choices = p.choices(settings.get(PRESETS), settings.get(BUDGET_K) * 1000);
@@ -293,7 +293,7 @@ public final class BazaarQuantity implements Feature {
     private Element unavailable(String reason) {
         clearValues();
         answers = List.of();
-        return settings.get(PANEL) ? Ui.card("Quantity", Ui.hint(reason)) : Element.EMPTY;
+        return settings.get(PANEL) ? Ui.card("Amount", Ui.hint(reason)) : Element.EMPTY;
     }
 
     private Element card(AmountPlan p, String label, List<AmountPlan.Choice> choices, boolean estimate) {
@@ -303,15 +303,19 @@ public final class BazaarQuantity implements Feature {
         } else {
             rows.add(Ui.row("Max", AmountPlan.number(p.max()), Tone.SUCCESS));
             rows.add(Ui.row("Cost", Format.coins(p.costAtMax())));
-            rows.add(Ui.row("Purse left", Format.coins(p.purseAfter())));
-            rows.add(Ui.row("Limited by", p.limit(), p.limit().equals("purse") ? Tone.WARNING : Tone.NEUTRAL));
+            rows.add(Ui.row("Coins left", Format.coins(p.purseAfter())));
+            rows.add(Ui.row("Limited by", switch (p.limit()) {
+                case "purse" -> "your coins";
+                case "space" -> "your space";
+                default -> "order limit";
+            }, p.limit().equals("purse") ? Tone.WARNING : Tone.NEUTRAL));
             for (var choice : choices) {
                 if (choice.amount() != p.max()) {
                     rows.add(Ui.row(choice.label(), Format.coins(choice.cost())));
                 }
             }
             if (settings.get(SIGN) && !choices.isEmpty()) {
-                rows.add(Ui.hint("Tab in the sign fills these"));
+                rows.add(Ui.hint("Press Tab in the sign for these"));
             }
         }
         if (estimate) {
@@ -320,7 +324,7 @@ public final class BazaarQuantity implements Feature {
         prices.bazaarUpdated().map(time -> Duration.between(time, clock.instant()))
                 .filter(age -> age.compareTo(Duration.ofMinutes(5)) > 0)
                 .ifPresent(age -> rows.add(Ui.hint("Prices " + age.toMinutes() + " min old")));
-        return Ui.card(Ui.header(null, "Quantity", Ui.value(label)), rows);
+        return Ui.card(Ui.header(null, "Amount", Ui.value(label.equals("instant") ? "instant buy" : "buy order")), rows);
     }
 
     private final class AmountSign implements SignSuggestions.Provider {

@@ -84,7 +84,7 @@ class TrophyFrogsTest {
         var duplicate = listen("duplicate");
         var filter = game.services().chatFilter();
         assertEquals(" (#1 · new)", filter.decide(LINE).inserts().getFirst().spans().getFirst().text());
-        assertEquals(" (#2 · dup)", filter.decide(LINE).inserts().getFirst().spans().getFirst().text());
+        assertEquals(" (#2 · duplicate)", filter.decide(LINE).inserts().getFirst().spans().getFirst().text());
         chat(LINE);
         assertEquals(1L, values.get(CELLS).orElseThrow());
         assertEquals(true, first.getFirst().get("new_frog"));

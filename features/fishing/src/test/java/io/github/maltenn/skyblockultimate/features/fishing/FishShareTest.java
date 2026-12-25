@@ -120,7 +120,7 @@ class FishShareTest {
 
     @Test
     void age() {
-        assertEquals("No recent catch", blocked("!catch"));
+        assertEquals("No catch to share yet", blocked("!catch"));
         chat(THUNDER);
         now = 12000;
         game.ticks(20);
@@ -128,7 +128,7 @@ class FishShareTest {
         now = 300001;
         game.ticks(20);
         assertTrue(values.get(LAST).isEmpty());
-        assertEquals("No recent catch", blocked("!catch"));
+        assertEquals("No catch to share yet", blocked("!catch"));
     }
 
     @Test
@@ -171,7 +171,7 @@ class FishShareTest {
     void length() {
         for (String template : List.of("{unknown}", "x".repeat(253))) {
             settings.set(SPOT_TEMPLATE, template);
-            assertEquals("Check share length (1–252 characters)", blocked("!spot"));
+            assertEquals("Your share text is empty or over 252 characters", blocked("!spot"));
         }
     }
 

@@ -116,7 +116,7 @@ class DianaInfoTest {
         assertTrue(values.get(HITS).isEmpty());
         assertEquals("fight", values.get(PHASE).orElseThrow());
         assertEquals(List.of(Map.of("kind", "king_minos", "phase", "fight", "seconds", 1L)), fired.get(END));
-        assertEquals("King Minos vulnerable", values.get(LINE).orElseThrow());
+        assertEquals("King Minos can be hurt again", values.get(LINE).orElseThrow());
         read("50 Hits");
         assertEquals("Phase 2 · 50 hits", label().text());
     }
@@ -177,9 +177,9 @@ class DianaInfoTest {
         settings.set(LOW_ALERT, true);
         settings.set(SOUND, true);
         read("Manticore 12M/100M❤");
-        assertEquals("Low", label().text());
+        assertEquals("Low health", label().text());
         assertEquals(1, fired.get(LOW).size());
-        assertEquals(List.of("title Manticore low: 12%", "sound PING"), game.alerts());
+        assertEquals(List.of("title Manticore low on health: 12%", "sound PING"), game.alerts());
     }
 
     @Test

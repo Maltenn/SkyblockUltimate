@@ -20,7 +20,11 @@ final class SettingsSearch {
             + "it its me we you they when where what which who why with there this that these have has had from by at as "
             + "turn disable enable hide show stop make making remove change set get got getting rid keep keeps saying "
             + "say says tell can cant dont not no too many much long so all every setting settings option options mod sbu "
-            + "feature while screen way next into").split(" "));
+            + "feature while screen way next into ive").split(" "));
+    /** What other mods and players call any feature. It helps when it fits and does not matter when it does not. */
+    private static final Set<String> GENERIC = Set.of(("display overlay helper solver tracker counter viewer custom gui "
+            + "info indicator").split(" "));
+    private static final Set<String> CHANGED = Set.of("changed", "modified");
     private static final int NAME = 10;
     private static final int WORDS = 8;
     private static final int ID = 4;
@@ -49,7 +53,7 @@ final class SettingsSearch {
     }
 
     /** A word of the query with everything that means the same. */
-    record Term(List<String> forms) {
+    record Term(List<String> forms, boolean generic) {
     }
 
     private final Map<String, Set<String>> same = new HashMap<>();
@@ -70,6 +74,14 @@ final class SettingsSearch {
         return FILLER.containsAll(words) ? words : words.stream().filter(w -> !FILLER.contains(w)).toList();
     }
 
+    /** Whether the player asks for what they changed ("changed", "what have I changed") and not for a feature. */
+    static boolean asksForChanges(String query) {
+        List<String> all = split(query);
+        List<String> words = telling(query);
+        return words.size() == 1 && CHANGED.contains(words.getFirst())
+                || FILLER.containsAll(all) && all.containsAll(List.of("i", "change"));
+    }
+
     /** {@link #telling The query's words} with everything that means the same. */
     List<Term> terms(String query) {
         List<Term> out = new ArrayList<>();
@@ -77,9 +89,10 @@ final class SettingsSearch {
             Set<String> forms = new LinkedHashSet<>();
             forms.add(stem(word));
             same.getOrDefault(stem(word), Set.of()).forEach(w -> forms.add(stem(w)));
-            out.add(new Term(List.copyOf(forms)));
+            out.add(new Term(List.copyOf(forms), GENERIC.contains(word)));
         }
-        return out;
+        // "Solver" alone is a question like any other.
+        return out.stream().allMatch(Term::generic) ? out.stream().map(t -> new Term(t.forms(), false)).toList() : out;
     }
 
     /** How well one word fits a row, 0 when it does not. */
@@ -129,7 +142,7 @@ final class SettingsSearch {
             }
             if (word.startsWith(form)) {
                 best = Math.max(best, Math.max(1, weight * 3 / 4));
-            } else if (form.length() >= 3 && weight > TEXT && word.contains(form)) {
+            } else if (form.length() >= 3 && weight > TEXT && stem(word).contains(form)) {
                 best = Math.max(best, Math.max(1, weight / 2));
             } else if (typos && (close(word, form) || close(stem(word), form))) {
                 best = Math.max(best, Math.max(1, weight / 2));

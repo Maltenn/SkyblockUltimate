@@ -255,7 +255,7 @@ public final class MobTypes implements Feature {
         List<Element> rows = new ArrayList<>();
         for (String name : names.get().split(", ")) {
             var type = MobType.valueOf(name.toUpperCase(Locale.ROOT));
-            rows.add(Ui.row(name, type.enchant().orElse("—"),
+            rows.add(Ui.row(name, type.enchant().orElse("No enchantment"),
                     type.enchant().isPresent() ? Tone.ACCENT : Tone.NEUTRAL));
         }
         values.get(TARGET_ENCHANT).ifPresent(best -> rows.add(Ui.row("Best enchant", best)));

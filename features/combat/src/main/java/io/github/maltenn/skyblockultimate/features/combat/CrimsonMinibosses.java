@@ -387,15 +387,15 @@ public final class CrimsonMinibosses implements Feature {
         var rows = new ArrayList<Element>();
         for (var row : display.rows) {
             rows.add(switch (row.state) {
-                case ALIVE -> Ui.row(row.name, "Up", Tone.DANGER);
+                case ALIVE -> Ui.row(row.name, "Alive", Tone.DANGER);
                 case SPAWNING -> Ui.row(row.name, "Spawning", Tone.WARNING);
                 case WAITING -> {
                     String window = (row.learned ? "" : "~") + duration(row.earliest);
                     if (row.latest != row.earliest) window += "–" + duration(row.latest);
                     yield Ui.row(row.name, "in " + window, row.earliest <= display.remind ? Tone.WARNING : Tone.NEUTRAL);
                 }
-                case DUE -> Ui.row(row.name, "Up?", Tone.INFO);
-                case UNKNOWN -> Ui.row(row.name, "–", Tone.NEUTRAL);
+                case DUE -> Ui.row(row.name, "Probably alive", Tone.INFO);
+                case UNKNOWN -> Ui.row(row.name, "Not seen", Tone.NEUTRAL);
             });
         }
         return Ui.card("Minibosses", rows.toArray(Element[]::new));

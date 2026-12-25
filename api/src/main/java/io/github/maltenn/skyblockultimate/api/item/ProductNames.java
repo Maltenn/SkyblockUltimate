@@ -22,6 +22,10 @@ public final class ProductNames {
     /** An order in "Your Bazaar Orders" is named after its side, a dungeon reward after its count. */
     private static final Pattern SHARD_ITEM = Pattern.compile("(?:BUY |SELL )?(?<name>\\S.*?) Shard(?: x[\\d,]+)?");
     private static final Pattern COLOURS = Pattern.compile("§.");
+    // Every item without a price of its own is asked for here: an expression made per call costs 1.5 KB.
+    private static final Pattern QUOTES = Pattern.compile("['’]");
+    private static final Pattern MARKS = Pattern.compile("['’-]");
+    private static final Pattern SPACES = Pattern.compile(" +");
 
     /** Name as an id to the id the game uses, only where they differ. */
     private static final Map<String, String> ENCHANTMENTS = new HashMap<>(Map.ofEntries(
@@ -57,7 +61,7 @@ public final class ProductNames {
     }
 
     private static String key(String name) {
-        return name.strip().toLowerCase(Locale.ROOT).replaceAll("['’]", "").replace(' ', '_').replace('-', '_');
+        return QUOTES.matcher(name.strip().toLowerCase(Locale.ROOT)).replaceAll("").replace(' ', '_').replace('-', '_');
     }
 
     /** The price key of a book with one enchantment, {@code Looting}, 5 to {@code ENCHANTMENT_LOOTING_NEW_5}. */
@@ -67,7 +71,7 @@ public final class ProductNames {
 
     /** The price key of a shard by its name without the word Shard, {@code Bogged} to {@code SHARD_SEA_ARCHER}. */
     public static String shard(String name) {
-        String key = name.toLowerCase(Locale.ROOT).replaceAll("['’-]", "").strip().replaceAll(" +", " ");
+        String key = SPACES.matcher(MARKS.matcher(name.toLowerCase(Locale.ROOT)).replaceAll("").strip()).replaceAll(" ");
         return "SHARD_" + SHARDS.getOrDefault(key, key.toUpperCase(Locale.ROOT).replace(' ', '_'));
     }
 

@@ -127,7 +127,7 @@ public final class BlazeFire implements Feature {
         context.on(MobsUpdated.class, EventPriority.LATE, ignored -> update(true));
         context.scheduler().every(2, () -> update(false));
         context.own(context.service(Hud.class).add(HudWidget.builder("combat.blaze_fire")
-                .name("Fire").placement(new Placement(new Placement.Target.Vanilla(VanillaElement.TITLE),
+                .name("Fire pillars and pits").placement(new Placement(new Placement.Target.Vanilla(VanillaElement.TITLE),
                         Anchor.BOTTOM_CENTER, Anchor.TOP_CENTER, 0, 8, 1f))
                 .show(Show.WHEN_ACTIVE).happening(v -> v.get(PILLAR_SECONDS).isPresent() || v.get(PITS).orElse(false))
                 .activity(PILLAR_SECONDS, PILLAR_HITS, PITS).content(v -> content(v, settings.get(WARN_AT)))
@@ -332,7 +332,7 @@ public final class BlazeFire implements Feature {
         rows.add(Ui.meter((float) (left / 7), tone));
         rows.add(Ui.row("Hits to break", Long.toString(v.get(PILLAR_HITS).orElse(5L)), tone));
         if (behind) rows.add(Ui.hint("Hit faster"));
-        if (!v.get(PILLAR_OWN).orElse(true)) rows.add(Ui.hint("Other player's"));
+        if (!v.get(PILLAR_OWN).orElse(true)) rows.add(Ui.hint("Another player's pillar"));
         return Ui.card(Ui.header("Fire pillar", Ui.value(left + "s left", tone)), rows);
     }
 }

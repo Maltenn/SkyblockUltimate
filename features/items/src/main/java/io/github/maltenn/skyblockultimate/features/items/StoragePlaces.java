@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.item.HuntingBoxStock;
 import io.github.maltenn.skyblockultimate.api.item.InventoryQuery;
 import io.github.maltenn.skyblockultimate.api.item.IslandChestStock;
 import io.github.maltenn.skyblockultimate.api.item.IslandChestStock.Chest;
@@ -31,7 +32,7 @@ import java.util.function.Supplier;
 
 /**
  * Where the player's items are besides the storage pages, for the same search: with the player, in the sacks,
- * the wardrobe, the Accessory Bag and the chests of the own island. Each is what the feature that reads the
+ * the wardrobe, the Accessory Bag, the hunting tools and box and the chests of the own island. Each is what the feature that reads the
  * place published, so a place whose feature is off is not here. Things with the same words are looked at once,
  * which keeps 256 chests cheap. An item with an id of its own counts only where it was seen last.
  */
@@ -40,7 +41,8 @@ final class StoragePlaces {
     enum Kind {
         CARRIED("With you", "minecraft:player_head"), SACKS("Sacks", "minecraft:bundle"),
         WARDROBE("Wardrobe", "minecraft:leather_chestplate"), ACCESSORIES("Accessory Bag", "minecraft:gold_nugget"),
-        CHESTS("Island chests", "minecraft:chest");
+        TOOLKIT("Hunting Toolkit", "minecraft:lead"), HUNTAXE("Huntaxe", "minecraft:iron_axe"),
+        HUNTING_BOX("Hunting Box", "minecraft:prismarine_shard"), CHESTS("Island chests", "minecraft:chest");
 
         final String label;
         final String icon;
@@ -134,6 +136,7 @@ final class StoragePlaces {
     private final PlayerPosition player;
     private final ChestMarks marks;
     private final StorageStore store;
+    private final HuntingTools tools;
     private final Map<Kind, Shelf> shelves = new EnumMap<>(Kind.class);
     private Map<String, Object> latest = Map.of();
     private long latestStore = -1;
@@ -149,6 +152,7 @@ final class StoragePlaces {
     StoragePlaces(FeatureContext context, StorageStore store, MenuSearch search) {
         this.store = store;
         this.search = search;
+        tools = new HuntingTools(context);
         values = context.service(Values.class);
         prices = context.service(Prices.class);
         inventory = context.service(InventoryQuery.class);
@@ -196,6 +200,14 @@ final class StoragePlaces {
         shelve(Kind.WARDROBE, clothes, () -> wardrobe(clothes));
         var bag = values.get(KeptItems.ACCESSORIES).orElse(null);
         shelve(Kind.ACCESSORIES, bag, () -> bag == null ? List.of() : kept(Kind.ACCESSORIES, bag.items()));
+        for (var place : HuntingTools.Place.values()) {
+            var kind = place == HuntingTools.Place.TOOLKIT ? Kind.TOOLKIT : Kind.HUNTAXE;
+            var items = tools.get(place);
+            shelve(kind, items, () -> items == null ? List.of() : kept(kind, items.items()));
+        }
+        var box = values.get(HuntingBoxStock.STOCK).orElse(null);
+        shelve(Kind.HUNTING_BOX, box, () -> box == null ? List.of() : box.entries().stream()
+                .filter(entry -> entry.amount() > 0).map(entry -> shard(entry)).toList());
         var chests = values.get(IslandChestStock.STOCK).orElse(null);
         shelve(Kind.CHESTS, chests, () -> chests(chests));
     }
@@ -253,6 +265,12 @@ final class StoragePlaces {
                     entry.sack(), 1, false, entry.readMillis(), Optional.empty(), null));
         }
         return things;
+    }
+
+    private static Thing shard(HuntingBoxStock.Entry entry) {
+        String name = entry.name() + " Shard";
+        return new Thing(Kind.HUNTING_BOX, entry.itemId(), entry.itemId(), name, List.of(name), entry.amount(), entry.exact(),
+                "Hunting Box", 1, false, entry.readMillis(), Optional.empty(), null);
     }
 
     private List<Thing> wardrobe(Dressed clothes) {

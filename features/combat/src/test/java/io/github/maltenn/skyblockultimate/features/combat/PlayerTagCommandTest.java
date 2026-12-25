@@ -8,9 +8,10 @@ import org.junit.jupiter.api.Test;
 class PlayerTagCommandTest {
     @Test
     void allEditsAreExplicit() {
-        assertEquals("No tagged players. /sbu tag <player> <note>", run("", "").message());
+        assertEquals("No player tags yet. Add one: /sbu tag Steve carry", run("", "").message());
         assertTrue(run("broken", "list").message().contains("Line 1"));
-        assertEquals("Not tagged", run("", "Name").message());
+        assertEquals("Name has no tag. Add one: /sbu tag Name carry", run("", "Name").message());
+        assertEquals("Name has no tag", run("", "Name off").message());
         assertNull(run("", "Name off").saved());
         var add = run("", "Name carry, owes 2m");
         assertEquals("Tagged Name", add.message());
@@ -19,12 +20,15 @@ class PlayerTagCommandTest {
         saved = run(saved, "Name updated").saved();
         assertEquals(saved, run(saved, "Name updated").saved());
         saved = run(saved, "Friend color red").saved();
-        assertEquals("Name: updated (aqua)\nFriend:  (red)", run(saved, "list").message());
+        assertEquals("Name: updated (aqua)\nFriend: no note (red)", run(saved, "list").message());
         assertNull(run(saved, "").saved());
         var removed = run(saved, "name off");
-        assertEquals("Removed Name", removed.message());
-        assertEquals("Not tagged", run(removed.saved(), "Name").message());
-        assertEquals("", run(saved, "* off").saved());
+        assertEquals("Removed the tag of Name", removed.message());
+        assertEquals("Name has no tag. Add one: /sbu tag Name carry", run(removed.saved(), "Name").message());
+        assertNull(run(saved, "* off").saved(), "asks first");
+        assertTrue(run(saved, "* off").message().endsWith("To do it: /sbu tag clear confirm"));
+        assertEquals("No player tags to remove", run("", "* off").message());
+        assertEquals("", run(saved, "* off confirm").saved());
     }
 
     @Test

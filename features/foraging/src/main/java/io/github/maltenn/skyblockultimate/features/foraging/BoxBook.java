@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.foraging;
 
 import io.github.maltenn.skyblockultimate.features.foraging.ShardLevels.Rarity;
+import io.github.maltenn.skyblockultimate.api.item.HuntingBoxStock;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -173,11 +174,27 @@ final class BoxBook {
                 List.copyOf(rows));
     }
 
+    Optional<BoxShard> shard(String id) {
+        return Optional.ofNullable(entries.get(id)).map(entry -> entry.shard);
+    }
+
+    /** Whether every page was read after that time. */
+    boolean readSince(long time) {
+        return pages > 0 && reads.size() == pages && reads.values().stream().allMatch(read -> read > time);
+    }
+
     /** How many of each shard there are by id, those sent since the last read included. */
     Map<String, Long> amounts() {
         Map<String, Long> out = new HashMap<>();
         entries.forEach((id, e) -> out.put(id, e.shard.owned() + e.pending));
         return out;
+    }
+
+    /** The same for other features, with when each was read. */
+    List<HuntingBoxStock.Entry> stock() {
+        return entries.entrySet().stream().map(e -> new HuntingBoxStock.Entry(e.getValue().shard.name(), e.getKey(),
+                e.getValue().shard.owned() + e.getValue().pending, e.getValue().pending == 0,
+                reads.getOrDefault(e.getValue().home, -1L))).toList();
     }
 
     // Check each label independently so a damaged stack never becomes sell advice.

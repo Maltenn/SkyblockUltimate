@@ -32,7 +32,7 @@ record DianaHistoryCard(DianaArchive archive, DianaEvent chosen, String metric, 
 
     private String averageMoney(long amount, String metric) {
         var bases = archive.eligible(metric).map(this::valuation).distinct().toList();
-        return bases.size() > 1 ? compact(amount) + " mixed" : money(amount, bases.getFirst());
+        return bases.size() > 1 ? compact(amount) + " mixed prices" : money(amount, bases.getFirst());
     }
 
     private static String count(long value) {
@@ -85,8 +85,8 @@ record DianaHistoryCard(DianaArchive archive, DianaEvent chosen, String metric, 
     private void amounts(List<Element> rows) {
         String then = chosen.then().filter(w -> w.profit() > 0).map(w -> money(w.profit(), w.valuation())).orElse("");
         long current = chosen.today().orElse(0);
-        if (!then.isEmpty()) rows.add(Ui.row("Then", then + (current > 0 ? " · Today " + money(current, today) : "")));
-        else if (current > 0) rows.add(Ui.row("Today", money(current, today)));
+        if (!then.isEmpty()) rows.add(Ui.row("Back then", then + (current > 0 ? " · today " + money(current, today) : "")));
+        else if (current > 0) rows.add(Ui.row("Today's prices", money(current, today)));
 
         long average = archive.average("profit").orElse(0);
         long profit = chosen.profit(archive.historical()).orElse(0);
@@ -123,8 +123,8 @@ record DianaHistoryCard(DianaArchive archive, DianaEvent chosen, String metric, 
             var details = new ArrayList<Element>();
             amounts(details);
             if (!single && chosen.burrows() > 0) details.add(burrows());
-            if (chosen.millis() > 0) details.add(Ui.row("Active", duration(chosen.millis())));
-            add(details, "Creatures", chosen.creatures());
+            if (chosen.millis() > 0) details.add(Ui.row("Time played", duration(chosen.millis())));
+            add(details, "Mobs dug up", chosen.creatures());
             add(details, "Minos Inquisitor", chosen.inquisitors());
             if (chosen.chimeras() > 0 && chosen.chimeraRate().isPresent()) {
                 long mean = archive.average("chimeras").orElse(0);
@@ -138,10 +138,10 @@ record DianaHistoryCard(DianaArchive archive, DianaEvent chosen, String metric, 
             for (var row : chosen.items()) {
                 if (row.count() == 0 || row.value() == 0) continue;
                 if (row.value() > 0 && ++priced > 3) continue;
-                details.add(Ui.row(DianaDrops.title(row.id()) + (row.shared() ? " LS" : ""),
-                        "×" + count(row.count()) + " · " + (row.value() < 0 ? "unpriced" : money(row.value(), today))));
+                details.add(Ui.row(DianaDrops.title(row.id()) + (row.shared() ? " (shared)" : ""),
+                        "×" + count(row.count()) + " · " + (row.value() < 0 ? "no price" : money(row.value(), today))));
             }
-            add(details, "Unpriced", chosen.unpriced());
+            add(details, "No price known", chosen.unpriced());
             if (!details.isEmpty()) rows.add(Element.column(Ui.ROW_GAP, details));
         }
         return Ui.card(header(), rows);
@@ -150,8 +150,8 @@ record DianaHistoryCard(DianaArchive archive, DianaEvent chosen, String metric, 
     String summary() {
         var text = new StringJoiner(" · ").add("Diana " + chosen.year());
         if (chosen.burrows() > 0) text.add(count(chosen.burrows()) + " burrows");
-        if (chosen.creatures() > 0) text.add(count(chosen.creatures()) + " creatures");
-        chosen.then().ifPresent(w -> text.add("Then " + money(w.profit(), w.valuation())));
+        if (chosen.creatures() > 0) text.add(count(chosen.creatures()) + " mobs");
+        chosen.then().ifPresent(w -> text.add("Back then " + money(w.profit(), w.valuation())));
         chosen.today().ifPresent(v -> text.add("Today " + money(v, today)));
         chosen.perHour().ifPresent(v -> text.add(money(v, today) + "/h"));
         return text.toString();

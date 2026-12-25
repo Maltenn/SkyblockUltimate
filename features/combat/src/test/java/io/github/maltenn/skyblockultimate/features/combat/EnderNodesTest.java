@@ -269,7 +269,7 @@ class EnderNodesTest {
         assertEquals(3, events.get("ender_nodes.mined").size());
         assertEquals(-1L, events.get("ender_nodes.mined").getLast().get("value"));
         assertEquals(1L, events.get("ender_nodes.nest").getFirst().get("session"));
-        assertTrue(NodeCard.content(values).toString().contains("1 unpriced"));
+        assertTrue(NodeCard.content(values).toString().contains("1 without a price"));
         now = 30000;
         game.ticks(10);
         assertEquals(360.0, values.get(PER_HOUR).orElseThrow());

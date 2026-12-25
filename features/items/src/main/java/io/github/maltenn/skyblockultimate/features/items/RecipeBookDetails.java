@@ -4,11 +4,21 @@ import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.price.*;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.Duration;
 import java.util.*;
 
 record RecipeBookDetails(Recipes recipes, Prices prices, CraftCosts costs, Settings settings,
-                         Values values, InventoryQuery inventory) {
+                         Values values, InventoryQuery inventory, Trackers trackers) {
+    private static final ValueKey<Boolean> MOLTEN_FORGE = ValueKey.of("mayor.perk.molten_forge.active", Boolean.class);
+
+    RecipeBookDetails(Recipes recipes, Prices prices, CraftCosts costs, Settings settings, Values values,
+                      InventoryQuery inventory) {
+        this(recipes, prices, costs, settings, values, inventory, null);
+    }
+
     private double unit(String key) {
         if (prices.valuation() == Valuation.NPC) return prices.worthOf(key).orElse(-1);
         boolean order = settings.get(RecipeBook.PRICE).equals("order");
@@ -26,8 +36,14 @@ record RecipeBookDetails(Recipes recipes, Prices prices, CraftCosts costs, Setti
         fields.put("kind", recipe.kind().name().toLowerCase(Locale.ROOT));
         recipe.where().ifPresent(lore::add);
         if (recipe.coins() > 0) lore.add(Format.coins(recipe.coins()) + " coins");
-        recipe.time().filter(t -> !t.isZero()).ifPresent(t ->
-                lore.add(t.toString().substring(2).toLowerCase(Locale.ROOT)));
+        recipe.time().filter(t -> !t.isZero()).ifPresent(t -> {
+            lore.add(t.toString().substring(2).toLowerCase(Locale.ROOT));
+            // Cole's perk takes a quarter off a job that starts while he is in office.
+            if (recipe.kind() == RecipeKind.FORGE && t.toMinutes() >= 60 && values.get(MOLTEN_FORGE).orElse(false)) {
+                lore.add(Duration.ofMinutes(t.toMinutes() * 3 / 4).toString().substring(2).toLowerCase(Locale.ROOT)
+                        + " if started now (Cole)");
+            }
+        });
         recipe.requirement().ifPresent(lore::add);
         var parts = new LinkedHashMap<String, Long>();
         for (var input : recipe.inputs()) parts.merge(input.key(), input.count(), Long::sum);
@@ -45,8 +61,8 @@ record RecipeBookDetails(Recipes recipes, Prices prices, CraftCosts costs, Setti
         if (npc) lore.add("NPC prices");
         if (cost >= 0) fields.put("cost", cost);
         if (value > 0) fields.put("value", value);
-        if (cost != 0) lore.add("Cost " + (cost < 0 ? "?" : Format.coins(cost)));
-        lore.add("Sells " + (value <= 0 ? "?" : Format.coins(value)));
+        if (cost != 0) lore.add("Cost " + (cost < 0 ? "unknown" : Format.coins(cost)));
+        lore.add(value <= 0 ? "No selling price" : "Sells for " + Format.coins(value));
         if (cost >= 0 && value > 0) {
             double net = npc || prices.bazaarSell(out.key()).isEmpty() && prices.lowestBin(out.key()).isEmpty()
                     ? value : CraftCost.sale(prices, BazaarTax.points(values), out.key(), Math.toIntExact(out.count()));
@@ -68,7 +84,7 @@ record RecipeBookDetails(Recipes recipes, Prices prices, CraftCosts costs, Setti
             boolean funded = recipe.coins() <= values.get(SkyblockValues.PURSE).orElse(0L);
             fields.put("craftable", missing == 0 && funded);
             if (missing > 0) lore.add("Missing: " + missing + (missing == 1 ? " item" : " items"));
-            if (!funded) lore.add("Check purse");
+            if (!funded) lore.add("Not enough coins");
             if (missing == 0 && funded) lore.add("Can make now");
         }
         return Map.copyOf(fields);

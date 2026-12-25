@@ -40,20 +40,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * (design-language.md 9.9 and 9.10; the action bar on our backing, issue #174). Optional: if either hook does not apply, the game draws it.
  */
 @Mixin(Hud.class)
-abstract class HudMixin implements ItemHooks.HotbarApplied, DisplayMaskHook.Sidebar,
-        io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.FrostApplied {
+abstract class HudMixin implements ItemHooks.HotbarApplied, DisplayMaskHook.Sidebar {
     @WrapOperation(method = "extractSelectedItemName", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/item/ItemStack;getHoverName()Lnet/minecraft/network/chat/Component;"),
             require = 0)
     private Component sbu$heldName(ItemStack stack, Operation<Component> original) {
         return io.github.maltenn.skyblockultimate.platform.item.ItemLookHook.name(stack, original.call(stack));
-    }
-
-    /** The frost at the edges, where a feature takes it away. */
-    @ModifyExpressionValue(method = "extractCameraOverlays", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/player/LocalPlayer;getTicksFrozen()I"), require = 0)
-    private int sbu$frost(int ticks) {
-        return io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.frost(ticks);
     }
 
     // Enclose both our cancellable HEAD and vanilla, including exceptions and early returns.

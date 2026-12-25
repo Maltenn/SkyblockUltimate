@@ -112,6 +112,8 @@ public final class CompletionEngine implements CommandCompletions {
             if (warp && (row.value().boost() == -10) != (other.value().boost() == -10)) {
                 return row.value().boost() != -10;
             }
+            boolean first = row.value().boost() >= SkyblockCompletions.FIRST;
+            if (first != (other.value().boost() >= SkyblockCompletions.FIRST)) return first;
             if (use != uses[index]) return use > uses[index];
             if (row.value().boost() != other.value().boost()) return row.value().boost() > other.value().boost();
             // Warp ids are short labels. Keep equal destinations alphabetical (galatea, garden).

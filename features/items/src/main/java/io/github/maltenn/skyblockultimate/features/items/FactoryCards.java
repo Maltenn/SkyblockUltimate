@@ -23,10 +23,10 @@ final class FactoryCards {
     }
 
     private static String waitFor(Ranking r, Row row) {
-        if (row.overCap()) return "over cap";
+        if (row.overCap()) return "costs too much";
         Long wait = r.in(row);
         if (wait == null) return "";
-        return wait == 0 ? "×" + r.balance() / row.cost() : "in " + duration(wait);
+        return wait == 0 ? "affordable" : "in " + duration(wait);
     }
 
     private static String prestige(Ranking r) {
@@ -39,8 +39,9 @@ final class FactoryCards {
         if (r.soon()) lines.add(Ui.row("Full", "in " + duration(r.fullIn()), Tone.WARNING));
     }
 
-    static Element panel(Ranking r, long limit) {
-        if (r.best() == null) return Element.EMPTY;
+    /** @param barn an extra row, or null */
+    static Element panel(Ranking r, long limit, Element barn) {
+        if (r.best() == null) return barn == null ? Element.EMPTY : Ui.card(Ui.header("Chocolate Factory"), List.of(barn));
         var lines = new ArrayList<Element>();
         int count = (int) Math.min(limit, r.plan().rows().size());
         for (int index = 0; index < count; index++) {
@@ -60,13 +61,15 @@ final class FactoryCards {
                 lines.add(Ui.chip(chip, row.overCap() ? Tone.WARNING : tone));
             }
         }
+        if (barn != null) lines.add(barn);
         timers(r, lines, true);
         var hints = new ArrayList<String>();
-        if (!r.plan().tower()) hints.add("Time Tower off");
-        if (!r.plan().reading().checked()) hints.add("rates unchecked");
-        if (r.plan().unread() > 0) hints.add(r.plan().unread() + " unread");
-        if (!hints.isEmpty()) lines.add(Ui.hint(String.join(" · ", hints)));
-        return Ui.card(Ui.header("Upgrades", Ui.value(amount(r))), lines);
+        if (!r.plan().tower()) hints.add("Without the Time Tower");
+        if (!r.plan().reading().checked()) hints.add("Rates may be off");
+        if (r.plan().unread() > 0) hints.add(r.plan().unread() + (r.plan().unread() == 1 ? " upgrade" : " upgrades") + " not read");
+        hints.addFirst("More per second · pays back in");
+        hints.forEach(hint -> lines.add(Ui.hint(hint)));
+        return Ui.card(Ui.header("Best upgrades", Ui.value(amount(r))), lines);
     }
 
     static Element hud(Ranking r) {
@@ -121,7 +124,7 @@ final class FactoryCards {
                     ? "Best you can afford" : Math.round(100 * r.best().seconds() / row.seconds()) + "% of best",
                     TooltipLine.GREEN));
             Long wait = r.in(row);
-            if (row.overCap()) lines.add(new TooltipLine("Over the " + shortNumber(data.cap()) + " cap", TooltipLine.GOLD));
+            if (row.overCap()) lines.add(new TooltipLine("Costs more than the " + shortNumber(data.cap()) + " you can hold", TooltipLine.GOLD));
             else if (wait != null && wait > 0) lines.add(new TooltipLine("Affordable in " + duration(wait), TooltipLine.GRAY));
         }
         for (var u : data.upgrades()) {
@@ -130,14 +133,14 @@ final class FactoryCards {
                 lines.add(new TooltipLine("One charge: +" + number(data.base() * u.current() * u.hours() * 3600)
                         + " chocolate", TooltipLine.AQUA));
             if (!u.maxed() && u.kind() != FactoryRead.Kind.OTHER && u.gain(data, 8) == 0)
-                lines.add(new TooltipLine("Gain unread", TooltipLine.GRAY));
+                lines.add(new TooltipLine("Gain not read", TooltipLine.GRAY));
         }
         if (shift && !lines.isEmpty()) {
-            lines.add(new TooltipLine("M " + number(data.multiplier()) + "x · base " + number(data.base())
+            lines.add(new TooltipLine("Multiplier " + number(data.multiplier()) + "x · base " + number(data.base())
                     + "/s" + (data.cookie() ? " · with Cookie Buff" : ""), TooltipLine.GRAY));
             for (var u : data.upgrades()) {
                 if (u.kind() == FactoryRead.Kind.OTHER && !u.maxed())
-                    lines.add(new TooltipLine("Other · " + u.target() + " · " + shortNumber(u.cost()), TooltipLine.GRAY));
+                    lines.add(new TooltipLine("Also: " + u.target() + " for " + shortNumber(u.cost()), TooltipLine.GRAY));
             }
         }
         return List.copyOf(lines);

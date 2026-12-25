@@ -79,38 +79,38 @@ record CommandsGameTest(ClientGameTestContext context, SkyblockUltimateClient mo
     private void aliases() {
         expect("alias add " + NAME + " warp garden", "/" + NAME + " → /warp garden");
         check.accept("the alias is saved", setting(WarpAlias.CUSTOM).equals(NAME + " warp garden"));
-        expect("alias", "Own /" + NAME);
+        expect("alias", "Yours: /" + NAME);
         expect("alias off " + NAME, "off");
         check.accept("and off", setting(WarpAlias.OFF).contains(NAME));
         String before = setting(WarpAlias.CUSTOM);
-        expect("alias add bad p chat hi", "Alias not saved");
-        expect("alias add sbu warp hub", "Invalid or reserved");
-        expect("alias add " + NAME, "/sbu alias edit");
-        expect("alias remove nobody", "No custom alias");
-        expect("alias dance", "/sbu alias edit");
+        expect("alias add bad p chat hi", "Not saved: ");
+        expect("alias add sbu warp hub", "/sbu cannot be used");
+        expect("alias add " + NAME, "/sbu alias");
+        expect("alias remove nobody", "You have no short command /nobody");
+        expect("alias dance", "See /sbu help alias");
         check.accept("wrong input changes no alias", setting(WarpAlias.CUSTOM).equals(before));
         expect("alias add help warp garden", "Hypixel has /help");
         expect("alias remove " + NAME, "Removed /" + NAME);
         check.accept("the alias is gone", !setting(WarpAlias.CUSTOM).contains(NAME) && !setting(WarpAlias.OFF).contains(NAME));
-        expect("alias reset", "reset");
+        expect("alias reset", "the built-in ones are on");
         list("alias");
     }
 
     private void nav() {
-        expect("nav add " + NAME + " minecraft:compass warp hub My hub", "updated");
+        expect("nav add " + NAME + " minecraft:compass warp hub My hub", "Menu buttons saved");
         expect("nav", NAME + " (My hub) /warp hub [confirm]");
-        expect("nav label " + NAME + " Home", "updated");
-        expect("nav move " + NAME + " 1", "updated");
+        expect("nav label " + NAME + " Home", "Menu buttons saved");
+        expect("nav move " + NAME + " 1", "Menu buttons saved");
         String saved = setting(QuickNav.BUTTONS);
         check.accept("the tab is first and renamed", saved.contains("Home") && saved.indexOf(NAME) < 40);
-        for (String[] wrong : new String[][] {{"add", "add <id>"}, {"add x minecraft:compass", "add <id>"},
-                {"add " + NAME + " minecraft:compass warp hub", "Duplicate"}, {"move " + NAME + " first", "Use move <id> <position>"},
-                {"move " + NAME + " 99", "out of range"}, {"remove nobody", "Unknown tab"},
-                {"confirm " + NAME + " maybe", "on or off"}, {"import broken", ""}, {"dance", "Use edit"}}) {
+        for (String[] wrong : new String[][] {{"add", "needs a short name"}, {"add x minecraft:compass", "Try /sbu nav add"},
+                {"add " + NAME + " minecraft:compass warp hub", "There is already a button"}, {"move " + NAME + " first", "Say which place"},
+                {"move " + NAME + " 99", "Use a place from 1 to"}, {"remove nobody", "No button called"},
+                {"confirm " + NAME + " maybe", "on or off"}, {"import broken", ""}, {"dance", "See /sbu help nav"}}) {
             expect("nav " + wrong[0], wrong[1]);
         }
         check.accept("wrong input changes no tab", setting(QuickNav.BUTTONS).equals(saved));
-        shared("nav", QuickNav.BUTTONS, "updated");
+        shared("nav", QuickNav.BUTTONS, "Menu buttons saved");
         list("nav");
     }
 
@@ -120,9 +120,9 @@ record CommandsGameTest(ClientGameTestContext context, SkyblockUltimateClient mo
         expect("radial", NAME + " (My hub) /warp hub");
         expect("radial move " + NAME + " 1", "saved");
         String saved = setting(Radial.SLICES);
-        for (String[] wrong : new String[][] {{"add x", "add <id>"}, {"add x minecraft:compass \"warp hub", "Close the command quote"},
-                {"move " + NAME + " up", "1 to 8"}, {"move " + NAME + " 99", "Invalid position"},
-                {"label nobody x", "Unknown slice"}, {"import broken", ""}, {"dance", "edit, list"}}) {
+        for (String[] wrong : new String[][] {{"add x", "Try /sbu radial add"}, {"add x minecraft:compass \"warp hub", "Put a second \" after"},
+                {"move " + NAME + " up", "1 to 8"}, {"move " + NAME + " 99", "Use a place from 1 to 8"},
+                {"label nobody x", "No shortcut called"}, {"import broken", ""}, {"dance", "See /sbu help radial"}}) {
             expect("radial " + wrong[0], wrong[1]);
         }
         check.accept("wrong input changes no slice", setting(Radial.SLICES).equals(saved));
@@ -136,7 +136,7 @@ record CommandsGameTest(ClientGameTestContext context, SkyblockUltimateClient mo
                 io.github.maltenn.skyblockultimate.api.Id.of("everyday.todo_mark"),
                 f -> marks.add(f.get("id") + "=" + f.get("done"))));
         try {
-            expect("todo add " + NAME + " Water the plants", "updated");
+            expect("todo add " + NAME + " Water the plants", "Added Water the plants");
             expect("todo", "Water the plants");
             expect("todo done " + NAME, "Marked " + NAME);
             expect("todo undo " + NAME, "Unmarked " + NAME);
@@ -146,8 +146,8 @@ record CommandsGameTest(ClientGameTestContext context, SkyblockUltimateClient mo
         }
         String saved = setting(Todos.TASKS);
         for (String[] wrong : new String[][] {{"done nobody", ""}, {"count " + NAME + " many", "whole number"},
-                {"count " + NAME, "Missing count"}, {"on " + NAME + " drop.rare item", "field=value"}, {"clear all", "Unexpected"},
-                {"template nothing", "Unknown template"}, {"import broken", ""}, {"dance", "Use /sbu todo"}}) {
+                {"count " + NAME, "Say how many times"}, {"on " + NAME + " drop.rare item", "field=value"}, {"clear all", "Too many words"},
+                {"template nothing", "No ready-made list"}, {"import broken", ""}, {"dance", "See /sbu help todo"}}) {
             expect("todo " + wrong[0], wrong[1]);
         }
         check.accept("wrong input changes no task", setting(Todos.TASKS).equals(saved));
@@ -183,7 +183,7 @@ record CommandsGameTest(ClientGameTestContext context, SkyblockUltimateClient mo
         context.runOnClient(c -> plans().keySet().forEach(n -> mod.commandKeys().book.put(n, KeyPlan.EMPTY)));
         expect("key set 3 warp hub", "Key 3");
         expect("key when 3 skyblock.island == \"garden\" do warp garden", "→ /warp garden");
-        expect("key set 4 p chat hi", "Skipped on import");
+        expect("key set 4 p chat hi", "Friends who import your keys do not get this one");
         var shown = answers(context, "key list");
         check.accept("the list shows every key", shown.stream().filter(l -> l.matches("\\[SBU] Key \\d+ \\[.*")).count() == CommandKeys.COUNT);
         check.accept("its condition and its other command", shown.stream().anyMatch(l -> l.contains("1. if") && l.contains("/warp garden"))
@@ -201,17 +201,17 @@ record CommandsGameTest(ClientGameTestContext context, SkyblockUltimateClient mo
             c.keyboardHandler.setClipboard(code);
         });
         var preview = answers(context, "key import clipboard");
-        check.accept("import shows what it would do " + preview, has(preview, "Preview") && has(preview, "otherwise /warp hub")
+        check.accept("import shows what it would do " + preview, has(preview, "These keys would be replaced") && has(preview, "otherwise /warp hub")
                 && has(preview, "Skipped key 4") && has(preview, "import confirm"));
         check.accept("and changes nothing yet", client(() -> mod.commandKeys().book.plan(3).isEmpty()));
-        expect("key import cancel", "cancelled");
-        expect("key import confirm", "no active preview");
+        expect("key import cancel", "Keys not taken over");
+        expect("key import confirm", "Nothing to take over");
         check.accept("a cancelled import stays out", client(() -> mod.commandKeys().book.plan(3).isEmpty()));
         answers(context, "key import clipboard");
-        expect("key import confirm", "Replaced 1 keys");
+        expect("key import confirm", "Replaced 1 key");
         check.accept("a confirmed one is there, without the chat message", plan(3).equals(plan)
                 && client(() -> mod.commandKeys().book.plan(4).isEmpty()));
-        expect("key import hello", "expected a key share");
+        expect("key import hello", "This is no keys code");
         expect("key import " + code.substring(0, code.length() - 12), "damaged");
         expect("key when 3 nonsense", "do <command>");
         expect("key remove 3 5", "");
@@ -221,20 +221,21 @@ record CommandsGameTest(ClientGameTestContext context, SkyblockUltimateClient mo
 
     private void waypoints(Facts.Location garden) {
         int before = client(() -> mod.services().waypoints().on("garden").size());
-        expect("waypoint add " + NAME, "Waypoint " + NAME + " set at");
+        expect("waypoint add " + NAME, "Added " + NAME + " at");
         var feet = client(() -> Minecraft.getInstance().player.blockPosition());
         check.accept("the waypoint is where the player stands", client(() -> mod.services().waypoints().on("garden").stream()
                 .anyMatch(w -> w.name().equals(NAME) && w.x() == feet.getX() && w.y() == feet.getY() && w.z() == feet.getZ())));
         expect("waypoint list", NAME + " at " + feet.getX());
-        expect("waypoint add " + NAME, "set at");
+        expect("waypoint add " + NAME, "Added " + NAME + " at");
         check.accept("the same name moves it", client(() -> mod.services().waypoints().on("garden").size() == before + 1));
         expect("waypoint add " + "x".repeat(200), "");
         check.accept("a name that long is refused", client(() -> mod.services().waypoints().on("garden").size() == before + 1));
-        expect("waypoint remove nobody", "No waypoint called nobody");
-        expect("waypoint remove " + NAME, "Removed waypoint");
+        expect("waypoint remove nobody", "No waypoint called \"nobody\"");
+        expect("waypoint remove " + NAME, "Removed " + NAME);
         at(new Facts.Location("gametest", "BEDWARS", null, null, null));
-        expect("waypoint add " + NAME, "join SkyBlock first");
-        expect("waypoint edit", "join SkyBlock first");
+        expect("waypoint add " + NAME, "Join SkyBlock first");
+        // Off SkyBlock it shows what is saved, if anything is.
+        if (client(() -> mod.services().waypoints().islands().isEmpty())) expect("waypoint edit", "Join SkyBlock first");
         at(garden);
         check.accept("nothing was added off SkyBlock", client(() -> mod.services().waypoints().on("garden").size() == before));
     }
@@ -245,25 +246,25 @@ record CommandsGameTest(ClientGameTestContext context, SkyblockUltimateClient mo
         check.accept("none fills the chat by itself", all.stream().allMatch(l -> l.length() < 300));
         var some = answers(context, "values skyblock.island");
         check.accept("a filter keeps the ones it names " + some, has(some, "{skyblock.island} = garden") && some.stream().allMatch(l -> l.contains("skyblock.island")));
-        expect("values nosuchvalue", "No values containing 'nosuchvalue'");
+        expect("values nosuchvalue", "No values with \"nosuchvalue\"");
     }
 
     private void widgetCondition() {
-        expect("widget set " + NAME + " Hello", "saved");
+        expect("widget set " + NAME + " Hello", "Added " + NAME);
         expect("widget if " + NAME + " skyblock.island == \"garden\"", "shows only while");
         check.accept("the condition is saved", client(() -> mod.services().custom().widget(NAME).orElseThrow().showIf().isPresent()));
         expect("widget list", "(if skyblock.island");
         expect("widget if " + NAME + " ((", "");
         check.accept("a broken one keeps it", client(() -> mod.services().custom().widget(NAME).orElseThrow().showIf().isPresent()));
-        expect("widget if nobody always", "No widget called nobody");
-        expect("widget if " + NAME + " always", "always shown");
+        expect("widget if nobody always", "No widget called \"nobody\"");
+        expect("widget if " + NAME + " always", "always shows");
         check.accept("always takes it away", client(() -> mod.services().custom().widget(NAME).orElseThrow().showIf().isEmpty()));
-        expect("widget remove " + NAME, "Removed widget");
+        expect("widget remove " + NAME, "Removed " + NAME);
         expect("widget remove " + NAME, "No widget called");
     }
 
     private void hollows() {
-        expect("hollows", "Enable Hollows places in the Crystal Hollows");
+        expect("hollows", "works in the Crystal Hollows");
         context.runOnClient(c -> mod.session().accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),
                 List.of(GameText.of("12/14/26 m9Z"), GameText.of("⏣ Mithril Deposits")))));
         at(new Facts.Location("mini9Z", "SKYBLOCK", null, "crystal_hollows", null));
@@ -271,10 +272,10 @@ record CommandsGameTest(ClientGameTestContext context, SkyblockUltimateClient mo
             expect("hollows add Fairy Grotto 512 70 512", "Marked Fairy Grotto");
             check.accept("the place is known", client(() -> mod.session().values().get(HollowsLocations.DETAILS).orElse("").contains("Fairy Grotto")));
             expect("hollows", "Fairy Grotto");
-            expect("hollows add Nowhere", "Unknown place");
-            expect("hollows add Fairy Grotto 1 2", "Unknown place");
+            expect("hollows add Nowhere", "No place called");
+            expect("hollows add Fairy Grotto 1 2", "No place called");
             expect("hollows add Fairy Grotto 9000 70 9000", "outside");
-            expect("hollows dance", "Use /sbu hollows");
+            expect("hollows dance", "See /sbu help hollows");
             context.runOnClient(c -> command("hollows share Fairy Grotto"));
             for (int i = 0; i < 20 && client(() -> screen() == null); i++) context.waitTick();
             check.accept("share opens a draft and sends nothing " + client(CommandsGameTest::draft),
@@ -283,7 +284,7 @@ record CommandsGameTest(ClientGameTestContext context, SkyblockUltimateClient mo
             context.waitTicks(2);
             expect("hollows remove Fairy Grotto", "Removed Fairy Grotto");
             check.accept("and is gone", client(() -> !mod.session().values().get(HollowsLocations.DETAILS).orElse("").contains("Fairy Grotto")));
-            expect("hollows reset", "Cleared");
+            expect("hollows reset", "Forgot every place");
         } finally {
             context.setScreen(() -> null);
             context.waitTick();

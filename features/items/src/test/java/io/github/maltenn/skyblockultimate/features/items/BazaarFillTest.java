@@ -98,11 +98,11 @@ class BazaarFillTest {
     @Test void readingToRangeThenGoneAndCorrected() {
         read(0);
         assertEquals(1L, values.get(ESTIMATED).orElseThrow());
-        assertTrue(row().contains("0/64 filled · Read"));
+        assertTrue(row().contains("0/64 filled · Exact"));
         assertTrue(values.get(PRICE_AGE_MINUTES).isEmpty());
         now += 61000;
         game.ticks(1200);
-        assertTrue(row().contains("Unknown"));
+        assertTrue(row().contains("No estimate yet"));
         refresh(5);
         assertEquals(1L, values.get(FILLING).orElseThrow());
         assertTrue(row().contains("~0–64/64 filled · Filling"));
@@ -110,7 +110,7 @@ class BazaarFillTest {
                 "item", "Wheat", "low", 0L, "high", 64L)), edges);
         now += HOUR - 61000;
         read(32);
-        assertTrue(row().contains("32/64 filled · Read"));
+        assertTrue(row().contains("32/64 filled · Exact"));
         assertEquals(1, edges.size());
         now += HOUR / 2;
         product("5 coins each | 32x in 1 order");
@@ -124,10 +124,10 @@ class BazaarFillTest {
         assertEquals(List.of(Map.of("side", "buy", "item", "Wheat", "amount", 64L, "price", 5.0)), gone);
         assertTrue(lines.isEmpty());
         read(38);
-        assertTrue(row().contains("38/64 filled · Read"));
+        assertTrue(row().contains("38/64 filled · Exact"));
         assertTrue(values.get(NEXT_ETA_MINUTES).isEmpty());
         refresh(4.9);
-        assertTrue(row().contains("Read"));
+        assertTrue(row().contains("Exact"));
         assertEquals(1, gone.size());
     }
 
@@ -197,20 +197,20 @@ class BazaarFillTest {
 
     @Test void switchesAndChat() {
         read(0);
-        assertTrue(row().contains("Read"));
+        assertTrue(row().contains("Exact"));
         profile(2);
         assertTrue(values.get(TEXT).isEmpty());
         assertEquals(0L, values.get(ESTIMATED).orElseThrow());
         profile(1);
-        assertTrue(row().contains("Read"));
+        assertTrue(row().contains("Exact"));
         var orders = Setting.toggle("items.bazaar_watch.enabled", true);
         game.kernel().settings().set(orders, false);
         assertTrue(values.get(ESTIMATED).isEmpty());
         assertTrue(values.get(TEXT).isEmpty());
-        assertTrue(content(values).toString().contains("Turn on Orders"));
+        assertTrue(content(values).toString().contains("Turn on Bazaar order alerts"));
         game.kernel().settings().set(orders, true);
         game.kernel().features().refresh();
-        assertTrue(row().contains("Read"));
+        assertTrue(row().contains("Exact"));
         chat("[Bazaar] Buy Order Cancelled! Refunded 320 coins!");
         game.ticks(2);
         assertTrue(values.get(TEXT).isEmpty());
@@ -234,7 +234,7 @@ class BazaarFillTest {
         read(0);
         now += HOUR;
         product("6 coins | 1,200x in 3 orders", "5 coins | 64x in 1 order");
-        assertTrue(row().contains("Unknown"), row());
+        assertTrue(row().contains("No estimate yet"), row());
         game.accept(new Facts.MenuClosed(2));
         now += HOUR;
         // 168 a week is one an hour: the market, not a guess, says how long this takes.

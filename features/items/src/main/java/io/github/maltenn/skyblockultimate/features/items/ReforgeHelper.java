@@ -39,7 +39,7 @@ public final class ReforgeHelper implements Feature {
     static final ValueKey<Long> ROLLS = ValueKey.of("reforge.rolls", Long.class);
     static final ValueKey<Double> SPENT = ValueKey.of("reforge.coins_spent", Double.class);
     static final ValueKey<Double> EXPECTED = ValueKey.of("reforge.rolls_expected", Double.class);
-    // Optional integration. The XP tracker alone cannot establish a player's level.
+    /** From the Skill XP feature, once the menu, tab list or action bar told it. Unknown rules nothing out. */
     static final ValueKey<Long> MINING = ValueKey.of("skill.mining.level", Long.class);
 
     private ValuePublisher<String> name, current, best, focus;
@@ -217,7 +217,7 @@ public final class ReforgeHelper implements Feature {
             if (settings.get(WARN)) {
                 marks.put(reading.kind().button, SlotDecoration.highlight(0x60FF5555));
                 var price = ReforgeAdvice.price(existing.orElseThrow(), prices);
-                warning = Optional.of("Stone reforge: rolling replaces " + modifier
+                warning = Optional.of("Rolling replaces the stone reforge " + modifier
                         + (price.isPresent() ? " (~" + Format.shortNumber(price.getAsDouble()) + ")" : ""));
             }
             if (!warned) {

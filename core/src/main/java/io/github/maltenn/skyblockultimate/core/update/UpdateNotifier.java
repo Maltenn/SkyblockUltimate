@@ -85,7 +85,7 @@ public final class UpdateNotifier {
 
     public String status() {
         if (!active) {
-            return "update check off";
+            return "the update check is off. Turn it on in /sbu settings check for updates";
         }
         String prefix = env.modVersion() + ", " + channel + ": ";
         return switch (result.state()) {
@@ -98,8 +98,8 @@ public final class UpdateNotifier {
                 yield prefix + latest.version() + " needs Minecraft " + String.join(", ", latest.minecraft());
             }
             case UP_TO_DATE -> prefix + "up to date";
-            case AHEAD -> prefix + "ahead of published releases";
-            case NO_INFO -> env.modVersion() + (running.isEmpty() ? ": unknown running version" : ": no release info yet");
+            case AHEAD -> prefix + "newer than the last release";
+            case NO_INFO -> env.modVersion() + (running.isEmpty() ? ": not a released version" : ": no word about new versions yet");
         };
     }
 

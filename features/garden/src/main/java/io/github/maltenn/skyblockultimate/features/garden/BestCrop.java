@@ -327,7 +327,7 @@ public final class BestCrop implements Feature {
                 .map(FarmingRate.Crop::icon).findFirst().orElse("");
         Tone tone = first ? Tone.SUCCESS : farming ? Tone.ACCENT : Tone.NEUTRAL;
         Span detail = Span.of(text, tone.text());
-        Span estimate = Span.of(estimated ? " est." : "", Tone.INFO.text());
+        Span estimate = Span.of(estimated ? " estimated" : "", Tone.INFO.text());
         Element line = icon.isEmpty() ? Ui.row(crop, detail, estimate)
                 : Ui.itemRow(icon, crop, detail, estimate);
         return contest ? Element.row(Ui.LABEL_GAP, line, Ui.chip("Contest", Tone.WARNING)) : line;

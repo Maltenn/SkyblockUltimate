@@ -275,17 +275,25 @@ class SafariBiomesTest {
         assertEquals(List.of(), labels());
     }
 
-    @Test void frostIsHiddenOnlyOnTheSafariAndOnlyWhenAsked() {
-        var limits = game.services().renderLimits();
-        assertFalse(limits.frostHidden());
-        settings.set(HIDE_FROST, true);
-        assertTrue(limits.frostHidden());
-        settings.set(HIDE_FROST, false);
-        assertFalse(limits.frostHidden());
-        settings.set(HIDE_FROST, true);
-        warp("mini3A", "hub");
-        assertFalse(limits.frostHidden());
-        warp("mini4A", "safari");
-        assertTrue(limits.frostHidden());
+    private String shown() { return values.get(BIOME).orElse(""); }
+
+    @Test void theSidebarAndTheCrittersComeAfterTheGame() {
+        in("hypixel:icy");
+        assertTrue(values.get(BIOME_LEFT).orElseThrow() > 0);
+        assertEquals("Icy", values.get(SafariCard.KEY).orElseThrow().area().biome());
+        in("minecraft:plains");
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("⏣ Critter Safari"))));
+        read(tag(1, "Macaw", -45));
+        in(null);
+        assertEquals("Forest", shown(), "where the critter near lives");
+    }
+
+    @Test void aNewVisitForgetsTheLastBiome() {
+        in("hypixel:cavern");
+        biome = null;
+        warp("mini2A", "safari");
+        assertEquals("", shown());
+        in("hypixel:forest");
+        assertEquals("Forest", shown());
     }
 }

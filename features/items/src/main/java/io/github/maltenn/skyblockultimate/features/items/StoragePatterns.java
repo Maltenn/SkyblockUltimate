@@ -24,5 +24,10 @@ final class StoragePatterns {
     /** Source: SkyHanni ChestValue.kt; OBSERVED */
     static final TextPattern VAULT = TextPattern.anchored("menu.storage.vault", "Personal Vault",
             "Personal Vault", "Personal Vault");
-    static final List<TextPattern> ALL = List.of(OVERVIEW, ENDER, BACKPACK, RIFT, VAULT);
+    /** Source: SkyHanni HuntrapMisclickPrevention.kt; SkyOcean GalateaItemStorage.kt; OBSERVED */
+    static final TextPattern TOOLKIT = TextPattern.anchored("menu.storage.hunting_toolkit", "Hunting Toolkit",
+            "Hunting Toolkit(?: .*)?", "Hunting Toolkit");
+    /** Source: SkyOcean GalateaItemStorage.kt, which looks for the word only; whole title UNVERIFIED (no reference) */
+    static final TextPattern HUNTAXE = TextPattern.of("menu.storage.huntaxe", "(?!.*Recipe)(?:.* )?Huntaxe(?: .*)?", "Huntaxe");
+    static final List<TextPattern> ALL = List.of(OVERVIEW, ENDER, BACKPACK, RIFT, VAULT, TOOLKIT, HUNTAXE);
 }

@@ -237,7 +237,7 @@ class HoppityEggsWarnTest {
         assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Label label
                 && label.text().equals("Egg spot · Big useless door") && !label.throughWalls()));
         assertTrue(values.get(VISITED).isEmpty());
-        assertTrue(values.get(DISPLAY).orElseThrow().rows().contains("Spots 0/18 here"));
+        assertTrue(values.get(DISPLAY).orElseThrow().rows().contains("Egg spots 0/18 here"));
         assertTrue(values.get(DISPLAY).orElseThrow().details().stream().noneMatch(row -> row.endsWith(" found")));
         chat(HoppityEggPatterns.FOUND.examples().getFirst());
         game.ticks(41);

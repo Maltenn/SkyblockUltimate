@@ -29,7 +29,7 @@ class TodoImportTest {
         var cakes = read("""
                 {"label":"&&6Century Cakes","timer":172800,"trigger":"Yum! §r§eYou","icon":"cake","triggerTarget":"CHAT",
                 "triggerMatcher":"CONTAINS","readyAt":{"Apple":5},"totalTriggers":1,"cronEnabled":false}""");
-        assertEquals("century_cakes · Century Cakes · hours 48 · 1 · chat Yum! You", cakes.description());
+        assertEquals("century_cakes · Century Cakes · every 48h · 1 time · chat: Yum! You", cakes.description());
         var rose = read("""
                 {"label":"Rose","timer":0,"trigger":"accepts your rose","isResetOffset":true,"totalTriggers":5}""");
         assertEquals("daily", rose.reset());
@@ -37,7 +37,7 @@ class TodoImportTest {
         assertEquals(5, rose.count());
         var neu = TodoBook.importShare(code("NEU:CUSTOMTODO/", """
                 {"label":"Pads","timer":90,"trigger":"","isResetOffset":false}""")).tasks().getFirst();
-        assertEquals("pads · Pads · minutes 2 · 1 · manual", neu.description());
+        assertEquals("pads · Pads · every 2m · 1 time · ticked off by you", neu.description());
     }
 
     @Test
@@ -46,7 +46,7 @@ class TodoImportTest {
                 {"label":"Jerry","timer":360,"triggerMatcher":"REGEX",
                 "trigger":"^ ?☺ You discovered a (Green Jerry|Golden Jerry)!$|^ ?☺ There is a (Green Jerry|Golden Jerry)!$"}""");
         assertEquals("☺ You discovered a * Jerry! | ☺ There is a * Jerry!", jerry.chat());
-        assertEquals("minutes 6", jerry.description().split(" · ")[2]);
+        assertEquals("every 6m", jerry.description().split(" · ")[2]);
         assertTrue(TodoWords.of(jerry.chat()).in(" ☺ there is a golden jerry!"));
         assertFalse(TodoWords.of(jerry.chat()).in(" ☺ there is a dog!"));
         assertEquals("+ * Mage * Reputation", TodoImport.words(".*\\+\\d+\\s+Mage\\w*\\s+Reputation.*"));
@@ -68,7 +68,8 @@ class TodoImportTest {
         }
         assertEquals(0, TodoImport.hypixelHour(5, java.time.ZoneOffset.UTC, java.time.Instant.parse("2026-12-25T12:00:00Z")));
         assertEquals(5, TodoImport.hypixelHour(5, java.time.ZoneId.of("America/New_York"), java.time.Instant.now()));
-        assertEquals("daily " + TodoImport.hypixelHour(5, java.time.ZoneId.systemDefault(), java.time.Instant.now()), read("{\"label\":\"x\",\"cronEnabled\":true,\"cronExpression\":\"0 0 5 * * ?\"}")
+        int hour = TodoImport.hypixelHour(5, java.time.ZoneId.systemDefault(), java.time.Instant.now());
+        assertEquals(hour == 0 ? "daily" : "daily at " + hour + ":00", read("{\"label\":\"x\",\"cronEnabled\":true,\"cronExpression\":\"0 0 5 * * ?\"}")
                 .description().split(" · ")[2]);
         assertThrows(IllegalArgumentException.class, () -> TodoBook.importShare("aGVsbG8="));
     }
@@ -95,7 +96,7 @@ class TodoImportTest {
         saved = TodoCommand.run(saved, "import " + code("SH:CUSTOMTODO/",
                 "{\"label\":\"Kill 10 special zealots in the End\",\"timer\":600}")).saved();
         assertEquals(2, new TodoBook(saved).tasks().size());
-        assertTrue(TodoCommand.run(saved, "import " + nest).message().contains("skipped 1"));
+        assertTrue(TodoCommand.run(saved, "import " + nest).message().contains("already there or no room: 1"));
     }
 
     @Test
@@ -104,7 +105,7 @@ class TodoImportTest {
         assertEquals(10, new TodoBook(saved).find("pads").minutes());
         saved = TodoCommand.run(saved, "reset pads minutes 30").saved();
         var task = new TodoBook(saved).find("pads");
-        assertEquals("minutes 30", task.description().split(" · ")[2]);
+        assertEquals("every 30m", task.description().split(" · ")[2]);
         assertEquals(1800, task.pause());
         assertEquals(task, TodoBook.importShare(new TodoBook(saved).share()).find("pads"));
         assertFalse(TodoWords.usable("ab | long enough"));

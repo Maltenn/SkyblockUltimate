@@ -88,7 +88,7 @@ class ScathaTest {
         var types = listen("worm_type");
         chat(SPAWN);
         mob(1, "[Lv10] Scatha 10,000/10,000❤");
-        assertEquals(List.of("title Worm or Scatha", "sound WARNING", "title Scatha!", "sound MOB"), game.alerts());
+        assertEquals(List.of("title Worm or Scatha coming", "sound WARNING", "title Scatha!", "sound MOB"), game.alerts());
         assertEquals(List.of(Map.of("kind", "unknown")), spawned);
         assertEquals(List.of(Map.of("kind", "scatha", "streak", 0L)), types);
         assertEquals(1L, get(Scatha.SCATHAS_SESSION));
@@ -99,7 +99,7 @@ class ScathaTest {
     void wormsAndRepeatedId() {
         chat(SPAWN);
         mob(1, "[Lv5] Worm 5,000/5,000❤");
-        assertEquals(List.of("title Worm or Scatha", "sound WARNING", "title Worm"), game.alerts());
+        assertEquals(List.of("title Worm or Scatha coming", "sound WARNING", "title Worm"), game.alerts());
         assertEquals(1L, get(Scatha.WORMS_SINCE_SCATHA));
         chat(SPAWN);
         mob(1, "[Lv5] Worm 5,000/5,000❤");
@@ -116,7 +116,7 @@ class ScathaTest {
         mob(2, "Scatha");
         assertEquals(List.of(Map.of("kind", "unknown", "streak", 0L)), types);
         assertEquals("unknown", get(Scatha.WORM_LAST));
-        assertEquals(List.of("title Worm or Scatha", "sound WARNING"), game.alerts());
+        assertEquals(List.of("title Worm or Scatha coming", "sound WARNING"), game.alerts());
     }
 
     @Test
@@ -161,7 +161,7 @@ class ScathaTest {
         advance(3);
         assertEquals(0L, get(Scatha.WORM_COOLDOWN));
         assertEquals(List.of(Map.of()), ready);
-        assertTrue(game.alerts().containsAll(List.of("title Worm ready", "sound PING")));
+        assertTrue(game.alerts().containsAll(List.of("title Next worm can spawn", "sound PING")));
     }
 
     private void died(MobDied death) {
@@ -250,5 +250,26 @@ class ScathaTest {
         assertEquals(Ui.card(Element.EMPTY, List.of(Ui.row("Next worm in", "12s", Tone.WARNING),
                 Ui.row("This session", "2 Scatha · 9 worms", Tone.ACCENT), Ui.row("Since last pet", "41 Scathas"))),
                 MiningHud.content(values));
+    }
+
+    private void wear() {
+        game.session().values().publish(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues.ARMOR_HELMET).set(
+                io.github.maltenn.skyblockultimate.domain.item.ItemReader.read(Map.of("id",
+                        io.github.maltenn.skyblockultimate.api.skyblock.HelmetDrops.HELMET), "Hat", List.of(), 1).orElseThrow());
+    }
+
+    @Test
+    void theArchfiendHelmetDecidesFirstAndThePetMayArriveMeanwhile() {
+        var pets = listen("scatha_pet");
+        wear();
+        chat("PET DROP! Scatha");
+        chat("WOMP WOMP! You just DELETED a [Lvl 1] Scatha!");
+        advance(1);
+        assertEquals(0L, get(Scatha.SCATHA_PETS_TOTAL));
+        chat("PET DROP! Scatha");
+        game.kernel().events().post(new ItemGained("PET", "SCATHA;4", "[Lvl 1] Scatha", 1));
+        chat("JACKPOT! You just DOUBLED a [Lvl 1] Scatha!");
+        assertEquals(2L, get(Scatha.SCATHA_PETS_TOTAL));
+        assertEquals("legendary", pets.getFirst().get("rarity"));
     }
 }

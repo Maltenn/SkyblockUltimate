@@ -59,6 +59,26 @@ final class TrophyInventory {
         return Map.copyOf(variants);
     }
 
+    private static String id(Variant variant) {
+        return variant.fish().idBase().replace("OBFUSCATED_", "OBFUSCATED_FISH_").replace("LAVAHORSE", "LAVA_HORSE")
+                + "_" + variant.tier();
+    }
+
+    /** One id for a trophy fish, whichever way the game wrote its name or id. */
+    static Optional<String> id(String text) {
+        Variant variant = VARIANTS.get(text);
+        if (variant == null) {
+            variant = VARIANTS.get(text.strip().toUpperCase(Locale.ROOT).replace(" ", "").replace("-", ""));
+        }
+        return Optional.ofNullable(variant).map(TrophyInventory::id);
+    }
+
+    /** Magmafish for one, 0 for anything that is not a trophy fish. */
+    static int fillet(String id) {
+        Variant variant = VARIANTS.get(id);
+        return variant == null ? 0 : variant.fish().fillet().get(variant.tier().ordinal());
+    }
+
     private static Variant identify(SkyblockItem item) {
         Variant variant = VARIANTS.get(item.id());
         return variant != null ? variant : VARIANTS.get(item.name().strip().toUpperCase(Locale.ROOT)

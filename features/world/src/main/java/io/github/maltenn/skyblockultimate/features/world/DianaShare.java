@@ -131,7 +131,7 @@ public final class DianaShare implements Feature {
 
     static HudWidget widget() {
         return HudWidget.builder("world.diana_share")
-                .name("Rare shares").happening(reader -> true)
+                .name("Shared rare mobs").happening(reader -> true)
                 .content(reader -> reader.get(CARD).map(Card::render).orElse(Element.EMPTY))
                 .preview(CARD, new Card(2, "Inquisitor", false, "type !inq", List.of(
                         new Row("Bob", "Sphinx", 84, 42), new Row("Alice", "King Minos", 21, 8)))).build();
@@ -208,7 +208,7 @@ public final class DianaShare implements Feature {
         if (settings.get(NOTIFY)) alerts.chat(kind.word + "! "
                 + offers.key().map(key -> "Press " + key + " to share it, or type " + token.token + " in chat.")
                         .orElse("Type " + token.token + " in chat to share it."),
-                "Enter fills the coordinates locally. Check and send it yourself.");
+                "Enter puts the coordinates in your message. Press it again to send.");
         triggers.fire(Id.of("diana.share_ready"), Map.of("kind", kind.value, "own", true, "approximate", true));
     }
 
@@ -259,14 +259,14 @@ public final class DianaShare implements Feature {
         var live = book.target(now);
         if (live == null) return Optional.of(new Hint("No rare mob to share", Tone.WARNING, Optional.empty()));
         var line = hit.apply(ShareToken.fill(live.kind(), live.point()));
-        if (line.isEmpty()) return Optional.of(new Hint("Check message length and formatting", Tone.WARNING, line));
+        if (line.isEmpty()) return Optional.of(new Hint("Message too long, shorten it", Tone.WARNING, line));
         pending = new Offer(line.get(), live.kind(), hit.channel(), live.point());
         if (book.repeat(pending.text, now))
             return Optional.of(new Hint("Same as last share: Hypixel may refuse it", Tone.WARNING, line));
-        String owner = live.approximate() ? "approx." : live.own() ? "yours" : "not yours";
+        String owner = live.approximate() ? "rough spot" : live.own() ? "yours" : "not yours";
         Vec3 p = feet();
         String range = p == null ? "" : " " + Math.round(p.distanceTo(live.point())) + " m";
-        String label = live.kind().word + " (" + owner + ")" + range + " · Enter fills · " + hit.channel();
+        String label = live.kind().word + " (" + owner + ")" + range + " · Enter fills it in · " + hit.channel();
         return Optional.of(new Hint(label, Tone.SUCCESS, line));
     }
 
@@ -386,7 +386,7 @@ public final class DianaShare implements Feature {
     private record Card(int count, String own, boolean approximate, String action, List<Row> received) {
         Element render() {
             var rows = new ArrayList<Element>();
-            if (own != null) rows.add(Ui.row("Yours", own + " · " + action,
+            if (own != null) rows.add(Ui.row("Yours", own + (approximate ? " (rough spot)" : "") + " · " + action,
                     approximate ? Tone.WARNING : Tone.SUCCESS));
             for (var row : received) {
                 String range = row.distance < 0 ? "" : row.distance + " m · ";

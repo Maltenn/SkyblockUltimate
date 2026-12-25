@@ -267,7 +267,7 @@ public final class Teammates implements Feature {
                 triggers.fire(Id.of("dungeon.teammate_died"), Map.of("player", m.name(), "class", m.classId(),
                         "deaths", (long) m.deaths(), "seconds", run.started() ? run.seconds() : -1L, "self", m.self()));
                 if (settings.get(DEATH_ALERT)) {
-                    alerts.line(m.name() + " died · " + m.cls().map(c -> c.display).orElse("?"), 2);
+                    alerts.line(m.name() + " died" + m.cls().map(c -> " · " + c.display).orElse(""), 2);
                 }
             }
             case TeamBook.Revived revive -> triggers.fire(Id.of("dungeon.teammate_revived"),

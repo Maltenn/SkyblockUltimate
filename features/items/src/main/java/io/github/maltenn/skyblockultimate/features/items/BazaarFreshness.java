@@ -11,22 +11,24 @@ record BazaarFreshness(Long minutes, Long seconds, Display display) {
     static BazaarFreshness at(Instant updated, Refresh refresh, Instant now) {
         Duration age = updated == null ? null : Duration.between(updated, now);
         Long minutes = age == null ? null : Math.max(0, age.toMinutes());
-        String chip = minutes == null ? "" : minutes == 0 ? "<1m" : minutes < 60 ? minutes + "m"
-                : minutes < 1440 ? minutes / 60 + "h" : "1d+";
+        String chip = minutes == null ? "" : minutes == 0 ? "<1m old" : minutes < 60 ? minutes + "m old"
+                : minutes < 1440 ? minutes / 60 + "h old" : ">1d old";
         Tone chipTone = age != null && age.compareTo(Duration.ofMinutes(15)) > 0 ? Tone.WARNING : Tone.NEUTRAL;
         Long seconds = null;
         String row = "";
         Tone rowTone = Tone.NEUTRAL;
         if (refresh != null) {
-            row = "Now";
+            row = "now";
             if (!refresh.downloading()) {
                 // Round up so a fraction of a second left is still waiting.
                 seconds = Math.max(0, -Duration.between(refresh.next(), now).getSeconds());
                 if (seconds > 0) {
                     row = seconds / 60 + ":" + (seconds % 60 < 10 ? "0" : "") + seconds % 60;
                     if (refresh.failed()) {
-                        row = "Retry " + row;
+                        row = "retry in " + row;
                         rowTone = Tone.WARNING;
+                    } else {
+                        row = "in " + row;
                     }
                 }
             }

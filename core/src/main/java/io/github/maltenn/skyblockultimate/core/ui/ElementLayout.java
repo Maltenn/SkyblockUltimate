@@ -122,13 +122,29 @@ public final class ElementLayout {
     /** True when the element shows a {@code warning} value anywhere inside it. */
     public static boolean warns(Element e) {
         return switch (e) {
-            case Element.Text t -> t.spans().stream().anyMatch(span -> ThemeTokens.WARNING.equals(span.color()));
+            case Element.Text t -> {
+                for (int i = 0; i < t.spans().size(); i++) {
+                    if (ThemeTokens.WARNING.equals(t.spans().get(i).color())) {
+                        yield true;
+                    }
+                }
+                yield false;
+            }
             case Element.Box b -> warns(b.child());
             case Element.Flex f -> warns(f.child());
-            case Element.Flow f -> f.children().stream().anyMatch(ElementLayout::warns);
-            case Element.Stack s -> s.children().stream().anyMatch(ElementLayout::warns);
+            case Element.Flow f -> anyWarns(f.children());
+            case Element.Stack s -> anyWarns(s.children());
             default -> false;
         };
+    }
+
+    private static boolean anyWarns(List<Element> children) {
+        for (int i = 0; i < children.size(); i++) {
+            if (warns(children.get(i))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** A line of a card: anything but a meter (bare or in its spacing box) or a spacer. */
@@ -279,6 +295,9 @@ public final class ElementLayout {
                 if (nodes[i] == OMIT || !h && Ui.isChip(kids.get(i))) {
                     continue; // a badge is as wide as its words
                 }
+                if (simple(kids.get(i)) && (h ? nodes[i].height() : nodes[i].width()) == cross) {
+                    continue; // it has that size already: a line of text is measured once
+                }
                 float main = h ? nodes[i].width() : nodes[i].height();
                 if (nodes[i].children().isEmpty() && (h ? nodes[i].height() : nodes[i].width()) == cross
                         && !(kids.get(i) instanceof Element.Flow || kids.get(i) instanceof Element.Stack)) {
@@ -310,6 +329,11 @@ public final class ElementLayout {
         }
         float main = h ? c.clampWidth(used) : c.clampHeight(used);
         return new LayoutNode(flow, h ? main : cross, h ? cross : main, List.of(nodes), xs, ys);
+    }
+
+    /** Its layout is its size alone, whatever the constraints were. */
+    private static boolean simple(Element e) {
+        return e instanceof Element.Text || e instanceof Element.Spacer || e instanceof Element.Bar;
     }
 
     private LayoutNode stack(Element.Stack stack, Constraints c) {

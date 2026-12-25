@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.core.collection.CollectionLogPage.Tab;
 import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
 import io.github.maltenn.skyblockultimate.core.ui.RecordingPainter;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.core.ui.WithoutMouse;
 import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
 import io.github.maltenn.skyblockultimate.core.ui.input.Clipboard;
 import io.github.maltenn.skyblockultimate.core.ui.input.Key;
@@ -186,6 +187,11 @@ class CollectionLogPageTest {
             }
         }
         assertEquals(java.util.Set.of("revenant/SCYTHE_BLADE"), java.util.Set.copyOf(pins));
+    }
+
+    @Test
+    void itIsUsedWithoutAMouseOnEveryScreenSize() {
+        WithoutMouse.check(root);
     }
 
     @Test

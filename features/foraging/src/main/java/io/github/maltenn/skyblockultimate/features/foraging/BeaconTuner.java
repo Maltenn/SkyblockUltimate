@@ -271,7 +271,7 @@ public final class BeaconTuner implements Feature {
             var s = timing.answer();
             var p = notes.answer(b.pitch());
             dials = List.of(
-                    new Dial("Colour", b.colorSlot(), b.target(), cycle.steps(b.color(), b.target()), ""),
+                    new Dial("Color", b.colorSlot(), b.target(), cycle.steps(b.color(), b.target()), ""),
                     new Dial("Speed", b.speedSlot(), s.speed() == null ? "?" : s.speed().toString(),
                             s.speed() == null ? null : BeaconCycle.speed(b.speed(), s.speed()), s.direction()),
                     new Dial("Pitch", b.pitchSlot(), p.pitch() == null ? "?" : p.pitch(),
@@ -306,7 +306,7 @@ public final class BeaconTuner implements Feature {
             target.set("? ? ?");
             matched.set(0L);
             state.set("timing");
-            rows.add(Ui.hint("Timing the beat…"));
+            rows.add(Ui.hint("Measuring the speed…"));
         }
         for (var b : board.beats()) {
             Session set = session(b);
@@ -314,14 +314,14 @@ public final class BeaconTuner implements Feature {
             long count = dials.stream().filter(Dial::done).count();
             if (b.glint()) rows.add(Ui.header("Enchanted set"));
             for (Dial dial : dials) rows.add(dial.row());
-            if (b.disagreement()) rows.add(Ui.hint("Colour differs · using control"));
-            if (cycle.learning()) rows.add(Ui.hint("Learning colour order…"));
+            if (b.disagreement()) rows.add(Ui.hint("The menu shows two colors. Using the button's."));
+            if (cycle.learning()) rows.add(Ui.hint("Learning the color order…"));
             if (b.paused()) {
                 rows.add(Ui.chip("Paused", Tone.WARNING));
-                rows.add(Ui.hint("Resume to time the beat"));
+                rows.add(Ui.hint("Unpause it to measure the speed"));
             } else {
-                if (dials.get(1).missing()) rows.add(Ui.hint("Timing the beat…"));
-                if (dials.get(2).missing()) rows.add(Ui.hint("Listening…"));
+                if (dials.get(1).missing()) rows.add(Ui.hint("Measuring the speed…"));
+                if (dials.get(2).missing()) rows.add(Ui.hint("Listening for the pitch…"));
                 if (count == 3) rows.add(Ui.chip("Tuned", Tone.SUCCESS));
             }
             if (!b.glint()) {

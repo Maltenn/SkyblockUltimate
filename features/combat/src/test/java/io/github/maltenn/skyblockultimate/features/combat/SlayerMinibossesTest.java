@@ -151,6 +151,22 @@ class SlayerMinibossesTest {
     }
 
     @Test
+    void packmasterSoulQuestKnowsItsTwoMinibosses() {
+        quest("Sven Packmaster III");
+        spawn("Primal Soul");
+        read("Primal Soul", 3);
+        assertTrue(boxes().isEmpty());
+        quest("Packmaster Soul V");
+        for (String name : List.of("Follower Soul", "Primal Soul")) {
+            spawn(name);
+            read(name, name.length());
+            assertEquals(1, boxes().size(), name);
+            assertEquals(name, values.get(SlayerMinibosses.NEAREST).orElseThrow());
+        }
+        assertEquals(2, spawns.size());
+    }
+
+    @Test
     void lateChatClaimsOnlyNearestRecentBodyAndTimesDeathFromFirstRead() {
         quest(QUEST);
         read(MINI, 7, 3);

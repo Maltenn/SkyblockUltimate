@@ -352,7 +352,7 @@ class BackendClientTest {
                 new DiagnosticsInput.DataLine(1, "bundled", true, "ok", Map.of(), List.of(), List.of(), List.of()),
                 List.of(), List.of(), new DiagnosticsInput.Location(GameContext.NOWHERE, "", "", "", ""),
                 new DiagnosticsInput.Patterns(List.of(), List.of(), Map.of()),
-                new DiagnosticsInput.Session(0, 0, false, false, 0, 0), List.of(), 0);
+                new DiagnosticsInput.Session(0, 0, false, false, 0, 0), List.of(), List.of(), 0);
         return new DiagnosticsReport(input, new Scrubber("Nobody", OTHER.toString(), "C:/none", "none", null)).fullText();
     }
 

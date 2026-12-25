@@ -61,10 +61,10 @@ final class FairPrice {
         double typical = market.typical();
         long price = listing.price();
         var reasons = new StringJoiner(" · ");
-        if (listing.item().pet().isPresent()) reasons.add("pet level not priced");
+        if (listing.item().pet().isPresent()) reasons.add("pet level not counted");
         if (listing.kind() == AuctionListing.Kind.BID) reasons.add("bid can rise");
-        if (options.unknownStars()) reasons.add("unknown star costs");
-        if (market.basis().equals("lowest")) reasons.add("no median");
+        if (options.unknownStars()) reasons.add("star costs unknown");
+        if (market.basis().equals("lowest")) reasons.add("no usual price yet");
 
         if (options.own()) {
             if (market.lowest() <= 0) return unknown("no lowest BIN");

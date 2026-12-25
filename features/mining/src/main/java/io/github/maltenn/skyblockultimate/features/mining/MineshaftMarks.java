@@ -285,12 +285,12 @@ public final class MineshaftMarks implements Feature {
             marks.add(new Shape.Outline(Box.around(p, 1, 1), 0xffffff55, false, true));
             marks.add(new Shape.Label(p.add(0, 1, 0), "Exit", 0xffffff55, true, true));
             if (settings.get(CORPSES) && total > corpses.found()) {
-                String summary = (total - corpses.found()) + " of " + total + " unfound";
+                String summary = (total - corpses.found()) + " of " + total + " corpses not found";
                 marks.add(new Shape.Label(p.add(0, 1.4, 0), summary, 0xffaaaaaa, true, false));
             }
         }
         if (ladderVisible && settings.get(LADDER)) {
-            marks.add(new Shape.Label(ladder.position(), ladder.confirmed() ? "Ladder ✔" : "Ladder",
+            marks.add(new Shape.Label(ladder.position(), ladder.confirmed() ? "Ladder" : "Ladder, about here",
                     0xffffff55, true, true));
         }
         if (settings.get(CORPSES)) {
@@ -307,7 +307,7 @@ public final class MineshaftMarks implements Feature {
         if (row.looted()) {
             if (settings.get(LOOTED).equals("hide")) return;
             if (settings.get(LOOTED).equals("dim")) {
-                marks.add(new Shape.Label(spot.marker(), type.label() + " ✔", 0xffaaaaaa, false, true));
+                marks.add(new Shape.Label(spot.marker(), type.label() + " · looted", 0xffaaaaaa, false, true));
                 return;
             }
         }
@@ -318,7 +318,7 @@ public final class MineshaftMarks implements Feature {
             case VANGUARD -> 0xff55ffff;
         };
         boolean walls = settings.get(WALLS);
-        String text = type.label() + " corpse" + (type.key().isPresent() ? " · key" : "") + (row.looted() ? " ✔" : "");
+        String text = type.label() + " corpse" + (type.key().isPresent() ? " · needs a key" : "") + (row.looted() ? " · looted" : "");
         marks.add(new Shape.Outline(Box.around(spot.feet(), 1, 2), color, false, walls));
         marks.add(new Shape.Label(spot.marker(), text, color, walls, true));
     }

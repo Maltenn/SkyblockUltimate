@@ -30,6 +30,7 @@ for the measurements and workloads.
 | [Invisibug](#invisibug-395) (`foraging.invisibug`) | Galatea including `foraging_2` | Sparkle trail marks (off by default) |
 | [Hunting Box](#hunting-box-406) (`foraging.hunting_box`) | All SkyBlock islands | Whole-box value, surplus list, ready attributes and shard details |
 | [Shard fusion](#shard-fusion-foragingfusion) (`foraging.fusion`) | All SkyBlock islands | Learned input counts, output progress, profit, repeats and fusion log |
+| [Shard goals](#shard-goals-foragingshard_goals) (`foraging.shard_goals`) | All SkyBlock islands | Shards you picked, what is missing, what it costs and who drops them |
 | [Attribute levels](#attribute-levels-foragingattributes) (`foraging.attributes`) | All SkyBlock islands | Levels, box coverage and cheapest upgrades in the Attribute Menu and Bazaar |
 
 ## Tree progress (303)
@@ -96,7 +97,7 @@ With `axe_only` on, the paused card hides when you put the axe away. Switch `coi
 and `xp` off to hide those rows. `price_source` defaults to `auto`: instant Bazaar sale,
 or NPC where only [NPC prices count](prices.md#item-values-pricesvaluation). `insta_sell`,
 `sell_order` and `npc` fix it. Missing Bazaar prices fall back to NPC. Only priced woods
-contribute, at current base-log prices. With NPC prices `~` marks a total that misses a wood.
+contribute, at current base-log prices. With NPC prices `+` marks a total that misses a wood.
 
 Use `/sbu tracker reset foraging_wood` to restart. The tracker keeps `logs`,
 `logs_<type>` and `xp` across island trips. Active rates need one active minute
@@ -189,7 +190,7 @@ the previous effect.
 Hold an axe to see Lottery and its countdown on Sweep. Green means the bonus helps
 here. Fig and Mangrove apply on Galatea, Helix in Torrhus Canyon and Sweep on both
 and in The Park. The stat already includes the bonus. After a missed change the row
-says **New day · /hotf**. Honeyhives shows one Beekeeper hint for refill speed,
+says **New day, open /hotf**. Honeyhives shows one Beekeeper hint for refill speed,
 faster Critters, extra Honeycomb or a second Critter. Only the original refill
 reader changes hive timers.
 
@@ -361,7 +362,7 @@ are excluded. One known speed gives faster, slower or same (within 10%). With mo
 the nearest must be within 15%. Pitch compares bass notes with moves within 120 ms.
 Your notes teach Low, Normal and High. A majority of the last five target notes
 within 0.02 of a learned pitch gives its name. Until then expect a direction or
-“Listening…”. Simultaneous beats can leave pitch unknown. If sound observation is
+“Listening for the pitch…”. Simultaneous beats can leave pitch unknown. If sound observation is
 unavailable, colour and timing still work. Calibration and colour order are saved
 per profile.
 
@@ -506,7 +507,7 @@ the same source both count. Transfers and fusion stay outside this check.
 instant-buy quote or `none` to hide coins. If no shard of the session has an NPC price the card shows
 counts without coins, and `value` ranks by count. The card revalues the session at current Bazaar prices.
 Product IDs use `SHARD_` and the upper-case name with underscores, with 17 exceptions
-from the list in SkyHanni-REPO (`shard_name_overrides`, MIT). A missing quote shows `?` and the subtotal
+from the list in SkyHanni-REPO (`shard_name_overrides`, MIT). A missing quote shows `no price` and the subtotal
 ends in `+`. Set `alert_value` to a minimum gain in coins (0 disables it, up to
 1,000,000,000) for a local three-second line. `alert_sound` adds a ping and starts off.
 
@@ -747,7 +748,7 @@ profile, so the whole box is valued, not only the open page. It never clicks, se
 - A page read replaces only the shards last seen on that page; a one-page box replaces everything;
   while a search is active only the shown shards are updated and nothing is removed.
 - Shards sent to the box after a read (the Shards chat line) count as pending until the next read.
-- Surplus: for a maxed shard everything owned (`sell_maxed`), for a known rarity owned plus pending
+- Spare (surplus): for a maxed shard everything owned (`sell_maxed`), for a known rarity owned plus pending
   minus what is still needed to reach X minus `keep_extra`; never for a locked shard, an unknown
   rarity or a name in `keep_names`.
 - Beside the box: a panel with whole-box value, surplus, ready-to-level count and the top shards; a
@@ -760,6 +761,7 @@ Values: `foraging.box_value`, `box_shards`, `box_kinds`, `box_unpriced`, `box_su
 `box_surplus_shards`, `box_ready`, `box_pages_unread`, `box_read_age_minutes`, `box_sent_pending`,
 `box_top_sell` (all under `foraging.`). Triggers: `foraging.box_read` (page, pages),
 `foraging.box_level_ready` (name, id, owned) and `foraging.box_forget` (clears the stored box).
+`api.item.HuntingBoxStock` (`foraging.box_stock`) lets other modules, such as the storage search, count the shards.
 HUD widget `foraging.hunting_box`, shown once the box was read on this profile.
 
 ### Settings
@@ -800,7 +802,7 @@ anywhere. The feature is SAFE and on by default. Nothing is clicked, sent or fus
 - **Confirm Fusion** shows each input's cost, stock and remainder, the output and its
   progress after one shard, how many of it you own already, gross value in and out, profit, affordable repeats and their
   total profit. Two slots using the same shard share one combined requirement. An ambiguous
-  result leaves the inputs visible and says `output not read`.
+  result leaves the inputs visible and says `Result not read yet`.
 
 ### Values and rules
 
@@ -854,6 +856,38 @@ at `dee7f05`) publishes a full list under MIT, but its parser builds it from a p
 kind of wiki, so the MIT label may not cover the data: Marc decides. Until then the planner knows
 what you confirmed yourself. No automated keys or loss guard.
 
+## Shard goals (foraging.shard_goals)
+
+Pick the shards you want; nothing shows until you do. Hover a shard in the Hunting Box, Attribute Menu, Fusion
+Machine or Bazaar and press F7 (Controls, "Hovered shard as a goal"), once more to take it away. Over anything but
+a shard the key is left to others on F7. Or type
+`/sbu shard add <name> [amount|max]`, `remove <name>`, `list`, `clear`, or `/sbu shard edit` for the editor.
+A goal is what the attribute still needs to its maximum, or a number of shards in the box. Up to 60 per profile.
+
+- **Count:** the Hunting Box as last read, plus shards caught, sent and fused since, minus syphons. A catch that also shows in the
+  inventory within two seconds counts once when it is sent to the box. The next read of a page settles that page. `?` means no menu told yet what the attribute needs: open the Attribute Menu.
+- **Beside the shard menus:** each goal with have/need and what the rest costs at the Attribute levels price source.
+  Hover a line for the missing number and who drops the shard, click it for its Bazaar page. No coins on Ironman,
+  Stranded and Bingo. Enough to max comes first.
+- **HUD:** the card shows after a goal moved and hides `stay` minutes later (default 3).
+- **Reached:** one line, once. What a menu read shows as reached is not announced, nor is anything after a warp.
+  A maxed attribute leaves the list by itself.
+
+Settings under `foraging.shard_goals.`: `panel`, `rows` (5), `stay` (3), `reached`. Values: `foraging.goals_open`,
+`goals_missing`, `goals_cost`. Trigger: `foraging.goal_reached` (name, id, have, need).
+
+Not in: importing a SkyShards list. Two mods read two different formats and there is no real export to test against.
+Not verified yet: the key and panel in the live menus, and that a syphon line lowers the count once.
+
+### Who drops a shard
+
+`data/foraging/shards.tsv` lists the 326 shards of our recording of 2026-12-14 with their code and attribute, and for
+151 of them the creature, place, needed Fishing level and chance from NotEnoughUpdates-REPO (MIT, notice beside the file).
+The Safari's critters come from our own list. Rebuild it with `python -X utf8 tools/foraging/build_shards.py`. The hover
+cards of the Hunting Box and Attribute Menu show up to three, those of this island first (`foraging.attributes.sources`).
+It is not complete and not checked live: a shard without a creature says nothing there, and "not known who drops it" on
+a goal.
+
 ## Attribute levels (foraging.attributes)
 
 The API value `foraging.attr_table` shares observed levels by shard product ID, page completeness and the oldest reading time. Missing keys remain unknown.
@@ -903,7 +937,7 @@ All keys below start with `foraging.`. Unknown values are absent.
 ### Settings
 
 Under `foraging.attributes.`, `focus` lists one category only (`all`, or `fishing`, `combat` and so on; totals still
-count everything). panel, hover, slot_text, bazaar_panel, use_box, use_orders and
+count everything). panel, hover, slot_text, sources, bazaar_panel, use_box, use_orders and
 hide_maxed default on. use_orders counts shards in your own Bazaar buy orders, still open or ready
 to collect, as bought: the panel says how many levels they cover and the hover how many are on
 order. They never make a level ready. Orders come from `items.bazaar_watch`; when a cancelled order
@@ -943,6 +977,11 @@ take over; the state of a hive behind a wall is never used. A hive found full on
 alert, only one whose timer was still running. A full hive that empties without a loot line
 starts a new timer, which does not count for learning.
 
+Some hives keep a honey level of zero whatever they hold (#1454). So zero counts only for a hive whose block has shown honey
+before; for the others the timer decides. The text over a hive beats both: `Click to loot!` makes it ready and
+`Refill in: 23m 10s` sets its countdown to the second. Both are remembered through a warp and a restart. A text you only read in
+passing starts no round and no reminder as long as you have never looted a hive.
+
 The estimate starts at 60 minutes (unverified). An unanswered click on a previously looted
 hive raises the lower bound. A repeat loot at least a minute later lowers the upper bound.
 With consistent bounds the timer uses the setting if it lies between them, else the upper one. A
@@ -966,7 +1005,7 @@ the hive, since it hangs on a tree. It says nothing about dangers on the way. Ou
 with `beam` off, there is no line and the nearest hive counts, as the crow flies.
 
 For half an hour after a loot, while no known hive is ready, “Honeyhive?” marks the next listed place and the card shows
-“Look at” with distance and direction. `labels` and `beam` apply. `show_unknown` marks those within `range` with “?” at any time.
+“Look at” with distance and direction. `labels` and `beam` apply. `show_unknown` marks those within `range` with “Not checked” at any time.
 A nest seen or looted within 10 blocks replaces the place: a hand reaches about six blocks, and the listed places are
 at least 24 apart. A place where you stood for two seconds without a nest is left out until the game restarts.
 
@@ -1015,6 +1054,7 @@ Use `/sbu record` in Torrhus Canyon to check the following.
 - Measure the refill time with and without the Beekeeper buff.
 - Check that a hive's honey level reads 5 when full and drops after your own loot, and whether it differs per player.
 - Visit the eight listed places, which we have not checked in the game. Note missing hives and any that are not listed. Check protected trees and whether `blockAbove` reports their birch fences.
+- Stand beside a hive and compare the text over it (`Click to loot!`, `Refill in: …`, known from Skysoft and Safari Patron) with our label. Note a hive whose text says ready while its block looks empty.
 - Capture the Queen Bee message and identify which hive it refills.
 - Capture `New buff: …`, including any icon before Critters, and the new-day message. Determine whether the rotation follows SkyBlock days or real days.
 - Check whether any Honeyhives exist outside Torrhus Canyon.
@@ -1374,7 +1414,7 @@ Check whether it resets per server or stays solved per profile.
 ## Forest Temple terracotta (`foraging.terracotta`)
 
 Turn the 16 orange glazed terracotta blocks on the floor to match the wall. Blue
-`R1` and `R2` mean right click once or twice. White `L1` means left click once.
+`Right ×1` and `Right ×2` mean right click once or twice. White `Left ×1` means left click once.
 A label disappears as soon as the next scan sees the correct facing.
 
 Skyblocker's `TerracottaPuzzle.java` supplies the coordinates and direction mapping.
@@ -1431,7 +1471,7 @@ within 32 blocks, else the last biome known. The ids come from the code of Skyso
 there, grey once all are caught. The labels show through walls, since the ways are always the same. When you come back
 with a catch, the card lists what is left per biome. The four points come from SkyHanni-REPO (MIT).
 
-**Frost** (`hide_frost`, off) hides the ice over your screen while you freeze in the Icy biome. You freeze as before.
+The ice over your screen in the Icy biome is [`performance.frost`](performance.md).
 
 **Skip key** (“Skip to the next place”, not bound, in Minecraft's key settings): checks off the place a line leads you
 to and goes on to the next. It serves Hideyho, critter places, honeyhives and Floor Drops.
@@ -1493,7 +1533,7 @@ local timer as `timeout`.
 
 Under `foraging.safari.`, `mark` defaults to `uncaught` with `all` and `off` available.
 `range` (24 blocks, 8–48) and `max_marks` (8, 0–20) limit ordinary marks.
-`sparkling`, `hideyho`, `hud`, `checklist` and `signs` default on, `sound` and `hide_frost` off. `spot_markers` (5, 0–10)
+`sparkling`, `hideyho`, `hud`, `checklist` and `signs` default on, `sound` off. `spot_markers` (5, 0–10)
 limits marked places. Turn off `spots_through_walls` to remove beams and depth-test
 places. `search_minutes` defaults to 5 (1–15). Hidden `spots_data` holds personal finds.
 
@@ -1506,11 +1546,11 @@ find message, titles, action bar or sidebar area names. Confirm Captured Mobs, t
 tag glyph and SPARKLING position, and compare tag names with `foraging.shard_gained`
 for Mantis Shrimp and Hideyho.
 
-Check that the four names stand over the right ways out of the centre, that `hide_frost` removes the ice and nothing
-else, and that a Shining Coin (`SHINING_COIN`) leaves a locked slot in the Haunted biome only.
+Check that the four names stand over the right ways out of the centre and that a Shining Coin (`SHINING_COIN`) leaves a locked slot in the Haunted biome only.
 
 Check that each critter without a tag gets one mark, that decorations gliding in the Haunted biome get none, and that
 a nest loses its outline when you open it.
+The biome ids come from the code of Skysoft and Skyblocker, not from a visit of ours.
 
 The 20 listed places were not checked in the game by us, and there may be more. Note where he hides when it is at
 none of them. No way on the Safari was walked by us on the live server: look for steps through walls, and for ways that
@@ -1551,7 +1591,7 @@ amount. Hold the details key for unlocks and completed quests.
 All switches under `foraging.quests.` default on. `enabled` controls the feature,
 `card` the HUD and `marker` the NPC label. `count_sacks` adds known sack stock
 to inventory. A question mark means inventory hasn't arrived. Missing sack
-entries leave the inventory count alone and ~ marks estimates. `ready_line`
+entries leave the inventory count alone and “about” marks estimates. `ready_line`
 shows one small line on crossing the target, at most once a minute per quest.
 Initial inventory and sack reads are silent. No input or chat is sent.
 
@@ -1649,7 +1689,7 @@ For example, Sweep Booster qualifies on Fig (0.5%) but misses the cutoff on Mang
 The tree card adds the bonus to your share and hints at the next threshold. At 10% you
 earn a gift, at 20% you get 50% more, and at 33% you get 100% more. Hold the details key
 on Wood for each tree's gift count, equivalent whole trees (shares added up) and mean share.
-With coin values on, **Gifts/h** uses the Wood price choice and lists unpriced drops separately.
+With coin values on, **Tree gifts** uses the Wood price choice and lists unpriced drops separately.
 **Whispers/h** counts Forest and Desert Whispers from gifts and says when the next Heart of the Forest upgrade is paid for.
 Rates need 20 seconds of activity. Logs stay in Wood. Gift XP and whispers have separate
 counters so skill XP stays unchanged.

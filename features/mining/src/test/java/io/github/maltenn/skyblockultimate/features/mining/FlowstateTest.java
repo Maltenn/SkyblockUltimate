@@ -206,7 +206,7 @@ class FlowstateTest {
         assertEquals(201L, get(Flowstate.BEST));
         chat("Your Pickobulus destroyed 202 blocks!");
         advance(10000);
-        assertEquals("Best streak · 202", values.get(Id.of("sbu.alert.line")).orElseThrow());
+        assertEquals("Best Flowstate streak · 202 blocks", values.get(Id.of("sbu.alert.line")).orElseThrow());
     }
 
     @Test
@@ -284,7 +284,7 @@ class FlowstateTest {
         mine(0);
         change(1);
         assertEquals(1L, get(Flowstate.STREAK));
-        assertTrue(MiningTest.plain(get(Flowstate.CARD).render(true)).contains("own breaks only"));
+        assertTrue(MiningTest.plain(get(Flowstate.CARD).render(true)).contains("Only blocks you break yourself"));
         advance(9000);
         mine(2);
         advance(1000);

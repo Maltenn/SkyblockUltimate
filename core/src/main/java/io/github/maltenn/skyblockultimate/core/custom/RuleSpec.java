@@ -81,7 +81,7 @@ public final class RuleSpec {
                 continue;
             }
             if (i + 1 >= words.size()) {
-                if (action.equals("sound")) throw new IllegalArgumentException(SoundChoice.grammar());
+                if (action.equals("sound")) throw new IllegalArgumentException("which sound? For example: sound bell");
                 throw new IllegalArgumentException("'" + action + "' needs a value after it");
             }
             String value = words.get(i + 1);
@@ -119,7 +119,7 @@ public final class RuleSpec {
                         i++;
                     }
                     sound = SoundChoice.parse(soundSpec);
-                    if (sound.isEmpty()) throw new IllegalArgumentException("sounds: " + SoundChoice.grammar());
+                    if (sound.isEmpty()) throw new IllegalArgumentException("no sound called \"" + soundSpec + "\". For example: sound bell");
                 }
                 case "cooldown" -> {
                     try {

@@ -237,31 +237,23 @@ class SlayerProfitTest {
         assertFalse(SlayerTracker.content(values).toString().contains("Quest cost"));
     }
 
+    private void wear() {
+        harness.session().values().publish(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues.ARMOR_HELMET).set(
+                io.github.maltenn.skyblockultimate.domain.item.ItemReader.read(Map.of("id",
+                        io.github.maltenn.skyblockultimate.api.skyblock.HelmetDrops.HELMET), "Hat", List.of(), 1).orElseThrow());
+    }
+
     @Test
-    void namesTheDropsWorthPickingUp() {
-        var ground = new java.util.ArrayList<io.github.maltenn.skyblockultimate.api.world.GroundDrop>();
-        for (String id : List.of("SCYTHE_BLADE", "ROT")) {
-            ground.add(new io.github.maltenn.skyblockultimate.api.world.GroundDrop(ground.size(),
-                    io.github.maltenn.skyblockultimate.domain.item.ItemReader.read(Map.of("id", id), id,
-                            List.of(), 1).orElseThrow(), new io.github.maltenn.skyblockultimate.api.world.Vec3(1, 64, 1)));
-        }
-        harness.services().setGroundDrops(new io.github.maltenn.skyblockultimate.api.world.GroundDrops() {
-            @Override public List<io.github.maltenn.skyblockultimate.api.world.GroundDrop> near(double range) {
-                return ground;
-            }
-        });
-        harness.ticks(4);
-        assertEquals(List.of(), harness.services().worldShapes().shapes());
+    void theArchfiendHelmetDoublesOrDeletesADrop() {
+        wear();
         start(REV);
-        harness.ticks(4);
-        var shapes = harness.services().worldShapes().shapes();
-        assertEquals(1, shapes.size());
-        var label = (io.github.maltenn.skyblockultimate.api.world.Shape.Label) shapes.getFirst();
-        assertEquals("SCYTHE_BLADE 18.2M", label.text());
-        assertFalse(label.throughWalls());
-        settings.set(SlayerProfit.GROUND_LABELS, false);
-        harness.ticks(4);
-        assertEquals(List.of(), harness.services().worldShapes().shapes());
+        chat("RARE DROP! Foul Flesh");
+        chat("WOMP WOMP! You just DELETED a Foul Flesh!");
+        harness.ticks(10);
+        assertEquals(0, tracker.session("profit_drops"));
+        chat("RARE DROP! Foul Flesh");
+        chat("JACKPOT! You just DOUBLED a Foul Flesh!");
+        assertEquals(50000, tracker.session("profit_drops"));
     }
 
     @Test

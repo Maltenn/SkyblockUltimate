@@ -76,7 +76,7 @@ class InvincibilityTest {
         var mask = carry("BONZO_MASK", "Cooldown: 42s");
         var slots = game.services().slotOverlays();
         game.accept(chat(SAVE));
-        assertEquals(List.of("title Bonzo saved you · 3.0s", "sound WARNING"), game.alerts());
+        assertEquals(List.of("title Bonzo saved you · safe for 3.0s", "sound WARNING"), game.alerts());
         assertEquals(List.of(Map.of("saver", "bonzo", "island", "hub", "invincible_tenths", 30L,
                 "cooldown_seconds", 42L, "learned", false)), proc);
         assertEquals(30L, values.get(INVINCIBLE_TENTHS).orElseThrow());

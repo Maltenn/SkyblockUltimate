@@ -78,7 +78,7 @@ final class DianaBlade {
         rows.add(Ui.hint("Enchantments to add"));
         for (var step : steps.stream().limit(ROWS).toList()) rows.add(step.row());
         if (steps.size() > ROWS) rows.add(Ui.hint("+" + (steps.size() - ROWS) + " more"));
-        rows.add(Ui.hint("Price of a book at the top level · damage gain not estimated"));
+        rows.add(Ui.hint("Price of a book at the top level"));
         return rows;
     }
 

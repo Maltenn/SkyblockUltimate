@@ -174,6 +174,19 @@ public interface Mobs {
         return List.of();
     }
 
+    /** Also read the item names of the heads in {@link #heads()} while holding {@link #need()}. Close to release. */
+    @Experimental
+    default Subscription watchHeadNames() {
+        return () -> {};
+    }
+
+    /** Plain name of the head a stand from {@link #heads()} wears, by its id in the latest read. Empty
+     * for a head without a name of its own, an unknown id or while nobody watches names. */
+    @Experimental
+    default Optional<String> headName(int standId) {
+        return Optional.empty();
+    }
+
     /** Unnamed stands holding a player head in the main hand. Filled only while someone holds {@link #need()}. */
     @Experimental
     default List<HeadStand> heldHeads() {
@@ -272,6 +285,25 @@ public interface Mobs {
     /** Whether encased items can be read this session. */
     @Experimental
     default boolean encasedItemsAvailable() {
+        return false;
+    }
+
+    /** Read Endermen carrying these vanilla blocks while holding {@link #need()}. Unlike {@link #watchBlocks}
+     * this never looks at placed blocks, so it costs next to nothing. Close to release. */
+    @Experimental
+    default Subscription watchCarried(Set<String> blockIds) {
+        return () -> {};
+    }
+
+    /** Watched carried blocks from the latest read, nearest first. */
+    @Experimental
+    default List<CarriedBlock> carriedBlocks() {
+        return List.of();
+    }
+
+    /** Whether carried blocks can be read this session. */
+    @Experimental
+    default boolean carriedBlocksAvailable() {
         return false;
     }
 

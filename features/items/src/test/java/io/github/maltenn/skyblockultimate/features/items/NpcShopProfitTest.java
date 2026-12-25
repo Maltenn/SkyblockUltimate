@@ -34,6 +34,7 @@ class NpcShopProfitTest {
         game = ReplayHarness.withServices(folder, InstantSource.fixed(Instant.EPOCH),
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         settings = game.kernel().services().get(Settings.class);
+        treats();
         game.prices().name("GREEN_CANDY", "Green Candy").npc("GREEN_CANDY", 1200).npc("CANDY_RING", 696000);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         location("hub");
@@ -141,12 +142,77 @@ class NpcShopProfitTest {
                 trade("CAP", "Gold Bottle Cap", "Rusty Coin x512", "Busted Belt Buckle x64", "Old Leather Boot x8"),
                 trade("JUNK", "Junk Talisman", "Rusty Coin x32"));
         String text = panel(shop);
-        assertEquals(2, text.split("no price", -1).length - 1, text);
+        // The boot is the one cost without a price: the card says what it earns.
+        assertEquals(2, text.split("Per Old Leather Boot", -1).length - 1, text);
         assertTrue(text.indexOf("Junk Talisman") < text.indexOf("Junk Artifact"));
         assertEquals(1L, game.session().values().get(PRICED).orElseThrow());
         assertTrue(mark(shop).isEmpty());
         assertTrue(lines(artifact, false).contains("Resale 2.1M · no price for Old Leather Boot"));
         assertTrue(lines(artifact, true).contains("Old Leather Boot: no price"));
+    }
+
+    /** Hypixel's item list gives Fishy Treats a price of 500 and binds them to the co-op. */
+    private void treats() {
+        game.kernel().services().register(ItemUpgrades.class, new ItemUpgrades() {
+            @Override
+            public List<List<UpgradeCost>> starCosts(String id) {
+                return List.of();
+            }
+
+            @Override
+            public Optional<Prestige> prestige(String id) {
+                return Optional.empty();
+            }
+
+            @Override
+            public Optional<String> previousTier(String id) {
+                return Optional.empty();
+            }
+
+            @Override
+            public Optional<Binding> soulbound(String id) {
+                return id.equals("FISHY_TREAT") ? Optional.of(Binding.COOP) : Optional.empty();
+            }
+        });
+    }
+
+    /** Costs from NotEnoughUpdates-REPO's Lukas the Aquarist; menu wording from SkyHanni FishyTreatProfit.kt and LoreCostUtils.kt. */
+    @Test
+    void lukasTheAquarist() {
+        game.prices().name("FISHY_TREAT", "Fishy Treat").name("ENCHANTED_COOKED_FISH", "Enchanted Cooked Cod")
+                .name("SEAL_TALISMAN", "Seal Talisman").npc("ENCHANTED_COOKED_FISH", 10000)
+                .npc("STONE", 7280000).npc("BAG", 480000).npc("BOOK", 6400).npc("FISHY_TREAT", 500);
+        var stone = trade("STONE", "Cod Minion XII Upgrade Stone", "Enchanted Cooked Cod x16", "2,000,000 Coins",
+                "Fishy Treat x256");
+        var bag = trade("BAG", "Seal's Treat Bag", "Fishy Treat x16");
+        var ring = trade("SEAL_RING", "Seal Ring", "Seal Talisman", "Fishy Treat x256");
+        var shop = menu(Menu.UNKNOWN, "Lukas the Aquarist", ring, trade("BOOK", "Tidal I", "Fishy Treat x64"), bag, stone);
+        String text = panel(shop);
+        assertTrue(text.contains("Coins per Fishy Treat") && text.contains("30k") && text.contains("20k"), text);
+        assertFalse(text.contains("Best per") || text.contains("Per Fishy Treat") || text.contains("+"), text);
+        // 480k / 16 = 30k beats (7.28M - 2M - 160k) / 256 = 20k, though the stone's profit is ten times the bag's.
+        // The ring's own price is unknown.
+        var order = List.of("Seal's Treat Bag", "Cod Minion", "Tidal I", "Seal Ring");
+        for (int i = 1; i < order.size(); i++) assertTrue(text.indexOf(order.get(i - 1)) < text.indexOf(order.get(i)), text);
+        assertTrue(text.contains("no price"), text);
+        assertTrue(lines(stone, false).contains("Per Fishy Treat: 20k · sells 500"), lines(stone, false).toString());
+        game.prices().npc("STONE", 1000000);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        text = panel(shop);
+        assertTrue(text.indexOf("Tidal I") < text.indexOf("Cod Minion") && text.contains("-4.5k"), text);
+        assertEquals("Seal's Treat Bag", game.session().values().get(BEST).orElseThrow());
+    }
+
+    @Test
+    void tradesYouCannotPayFor() {
+        var lore = List.of("Cost", "Green Candy x80", "", "You can't afford this upgrade!");
+        var poor = ItemReader.read(Map.of("id", "CANDY_RING"), "Candy Ring", lore, 1).orElseThrow();
+        assertTrue(lines(poor, false).contains("Resale 696k · profit +600k"));
+        assertTrue(panel(menu(Menu.UNKNOWN, "Fear Mongerer", poor)).contains("+600k"));
+        // Upgrade menus use the same line: an icon nobody buys is not a trade.
+        var perk = ItemReader.read(Map.of("id", "PERK_ICON"), "Perk", lore, 1).orElseThrow();
+        assertTrue(lines(perk, false).stream().noneMatch(line -> line.startsWith("Resale")));
+        assertFalse(panel(menu(Menu.UNKNOWN, "Upgrades", perk)).contains("Resale"));
     }
 
     @Test

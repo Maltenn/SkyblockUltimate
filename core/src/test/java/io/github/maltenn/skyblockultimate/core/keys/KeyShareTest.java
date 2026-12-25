@@ -45,7 +45,7 @@ class KeyShareTest {
     @Test
     void filtersBothFallbacksAndVariants() {
         var risky = new ArrayList<>(List.of("coopadd", "trade", "gift", "give", "msg", "w", "tell", "r", "reply",
-                "pc", "gc", "oc", "ac", "cc", "chat", "guild leave", "g leave"));
+                "pc", "gc", "oc", "ac", "cc", "chat", "guild leave", "g leave", "pk", "pt", "rpt", "pd"));
         for (String group : List.of("p", "party", "g", "guild")) {
             for (String action : List.of("transfer", "kick", "disband", "chat")) {
                 risky.add(group + " " + action);
@@ -60,7 +60,7 @@ class KeyShareTest {
             assertEquals(2, result.skipped().size());
             assertTrue(result.skipped().stream().allMatch(s -> !s.reason().isBlank()));
         }
-        for (String safe : List.of("warp garden", "pv", "wardrobe", "p warp", "sbmenu", "is")) {
+        for (String safe : List.of("warp garden", "pv", "wardrobe", "p warp", "pt", "pw", "sbmenu", "is")) {
             var plan = new KeyPlan(List.of(), safe);
             assertEquals(plan, KeyShare.read(KeyShare.export(Map.of(2, plan))).keys().get(2));
         }
@@ -68,12 +68,12 @@ class KeyShareTest {
 
     @Test
     void damagedOrUnsupportedShares() throws IOException {
-        error("bad", KeyShare.PREFIX);
+        error("bad", "no keys code");
         error(KeyShare.PREFIX + "***", "damaged");
         error(KeyShare.PREFIX + "AAAA", "damaged");
         error(pack("{"), "damaged");
-        error(pack(" ".repeat(KeyShare.MAX_BYTES + 1)), "too large");
-        error(pack("{\"format\":2}"), "format");
+        error(pack(" ".repeat(KeyShare.MAX_BYTES + 1)), "too long");
+        error(pack("{\"format\":2}"), "newer version");
     }
 
     @Test

@@ -46,18 +46,18 @@ record BoxCard(String value, String surplus, long staleHours, boolean partial) {
         long minutes = reader.get(READ_AGE_MINUTES).orElse(0L);
         long unread = reader.get(PAGES_UNREAD).orElse(0L);
         var lines = new ArrayList<Element>();
-        lines.add(Ui.row("Surplus", card.surplus));
+        lines.add(Ui.row("Spare", card.surplus));
         lines.add(Ui.row("Ready to level", number(reader.get(READY).orElse(0L)) + " shards"));
         lines.add(Ui.row("Oldest read", (minutes < 60 ? minutes + "m" : minutes / 60 + "h") + " ago"));
-        if (card.partial) lines.add(Ui.hint(unread > 0 ? unread + " pages unread" : "Partial box"));
-        if (minutes >= card.staleHours * 60) lines.add(Ui.chip("Stale · reopen box", Tone.WARNING));
+        if (card.partial) lines.add(Ui.hint(unread > 0 ? unread + (unread == 1 ? " page" : " pages") + " not read yet" : "Not every page read"));
+        if (minutes >= card.staleHours * 60) lines.add(Ui.chip("Old count · open the box again", Tone.WARNING));
         return Ui.card(card.header(), lines);
     }
 
     Element panel(BoxBook.Totals t, BoxBook.Coverage c, String sort, long limit, boolean pricing, boolean include) {
         var lines = new ArrayList<Element>();
         lines.add(Ui.row("Stored", number(t.shards()) + " shards · " + t.kinds() + " kinds"));
-        lines.add(Ui.row("Surplus", pricing ? number(t.surplus()) + " · " + surplus : surplus, Tone.SUCCESS));
+        lines.add(Ui.row("Spare", pricing ? number(t.surplus()) + " · " + surplus : surplus, Tone.SUCCESS));
         lines.add(Ui.row("Ready to level", number(t.ready()), Tone.ACCENT));
         boolean sell = sort.equals("surplus");
         for (var row : t.sorted(sort).stream().limit(limit).toList()) {
@@ -65,37 +65,39 @@ record BoxCard(String value, String surplus, long staleHours, boolean partial) {
             if (pricing) count += " · " + coins(row, sell ? row.sell() : row.value());
             lines.add(Ui.row(row.shard().name(), count));
         }
-        lines.add(Ui.hint(c.read() + " of " + c.pages() + " pages read" + (c.searching() ? " · search on, partial" : "")));
-        if (c.skipped() > 0) lines.add(Ui.hint(c.skipped() + " unreadable · partial"));
-        if (t.pending() > 0) lines.add(Ui.hint("+" + number(t.pending()) + " sent since read" + (include ? "" : " (excluded)")));
-        if (pricing && t.unpriced() > 0) lines.add(Ui.hint(number(t.unpriced()) + " unpriced"));
+        lines.add(Ui.hint(c.read() + " of " + c.pages() + " pages read" + (c.searching() ? " · clear the search to see all" : "")));
+        if (c.skipped() > 0) lines.add(Ui.hint(c.skipped() + " not readable, left out"));
+        if (t.pending() > 0) lines.add(Ui.hint("+" + number(t.pending()) + " sent to the box since" + (include ? "" : ", not counted")));
+        if (pricing && t.unpriced() > 0) lines.add(Ui.hint(number(t.unpriced()) + " without a price"));
         return Ui.card(header(), lines);
     }
 
     private static String coins(BoxBook.Row row, double amount) {
-        return row.price().isPresent() ? number(Math.round(amount)) : "?";
+        return row.price().isPresent() ? number(Math.round(amount)) : "no price";
     }
 
-    static Element hover(BoxBook.Row row, boolean pricing, boolean include) {
+    /** @param island where the player is, or null for no word on who drops the shard */
+    static Element hover(BoxBook.Row row, boolean pricing, boolean include, String island) {
         var s = row.shard();
         var lines = new ArrayList<Element>();
-        String pending = row.pending() == 0 ? "" : " +" + row.pending() + (include ? " sent" : " excluded");
-        lines.add(Ui.row(s.rarity().map(Enum::name).orElse("Unknown rarity"), s.level() + "/10"));
+        String pending = row.pending() == 0 ? "" : " +" + row.pending() + (include ? " on the way" : " on the way, not counted");
+        lines.add(Ui.row(s.rarity().map(Enum::name).orElse("Unknown rarity"), "level " + s.level() + "/10"));
         if (s.locked()) lines.add(Ui.chip("Locked", Tone.WARNING));
         lines.add(Ui.row("Owned", s.owned() + pending));
-        lines.add(Ui.row("To next", s.maxed() ? "Maxed" : amount(s.need()), row.ready() ? Tone.ACCENT : Tone.NEUTRAL));
+        lines.add(Ui.row("To next level", s.maxed() ? "Maxed" : amount(s.need()), row.ready() ? Tone.ACCENT : Tone.NEUTRAL));
         lines.add(Ui.row("To max", amount(s.toMax())));
-        lines.add(Ui.row("Surplus", row.surplus() == 0 ? "Keep all" : Long.toString(row.surplus())));
+        lines.add(Ui.row("Spare", row.surplus() == 0 ? "Keep all" : Long.toString(row.surplus())));
         if (pricing) {
-            lines.add(Ui.row("Unit price", coins(row, row.price().orElse(0))));
-            lines.add(Ui.row("Stack value", coins(row, row.value())));
-            if (row.surplus() > 0) lines.add(Ui.row("Surplus value", coins(row, row.sell()), Tone.SUCCESS));
+            lines.add(Ui.row("Price each", coins(row, row.price().orElse(0))));
+            lines.add(Ui.row("Worth of all", coins(row, row.value())));
+            if (row.surplus() > 0) lines.add(Ui.row("Worth of spare", coins(row, row.sell()), Tone.SUCCESS));
         }
+        if (island != null && !s.maxed()) lines.addAll(ShardCatalog.rows(s.id(), island, 3));
         return Ui.card(Ui.header(s.name()), lines);
     }
 
     private static String amount(OptionalInt amount) {
-        return amount.isPresent() ? Integer.toString(amount.getAsInt()) : "?";
+        return amount.isPresent() ? amount.getAsInt() + (amount.getAsInt() == 1 ? " shard" : " shards") : "unknown";
     }
 
     private static final Optional<SlotDecoration> READY_MARK = Optional.of(SlotDecoration.highlight(0x704EA6FF));

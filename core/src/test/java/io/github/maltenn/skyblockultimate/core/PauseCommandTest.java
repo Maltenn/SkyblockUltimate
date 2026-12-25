@@ -28,7 +28,7 @@ class PauseCommandTest {
     @Test
     void wrongMinutesChangeNothing() {
         for (String text : List.of("241", "-1", "soon")) {
-            assertTrue(type(text).startsWith("Use /sbu pause"));
+            assertEquals("Minutes go from 1 to 240, for example /sbu pause 15", type(text));
             assertFalse(kernel.pause().paused());
             assertEquals(0, kernel.settings().get(PauseGate.MINUTES));
         }

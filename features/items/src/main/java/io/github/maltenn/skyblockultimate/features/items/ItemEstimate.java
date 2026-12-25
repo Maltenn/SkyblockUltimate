@@ -101,7 +101,7 @@ record ItemEstimate(Base base, List<Line> lines, double total, double raw, List<
         rows.add(new PriceCard.Row(base.name(), base.source(), base.coins(), false));
         for (Line line : lines) rows.add(new PriceCard.Row(line.label(), line.detail(), line.coins(), true));
         List<PriceCard.Row> quiet = new ArrayList<>();
-        quiet.add(new PriceCard.Row("Raw cost", "", raw, false));
+        quiet.add(new PriceCard.Row("Cost to build", "", raw, false));
         for (Part part : slotParts) quiet.add(new PriceCard.Row(slotPart(part), "gem slots", part.coins(), false));
         if (showCosmetics) {
             for (Part part : cosmetics) {
@@ -174,12 +174,12 @@ record ItemEstimate(Base base, List<Line> lines, double total, double raw, List<
             group(extra, "reforge", "reforge", "Reforge", "reforge");
             group(extra, "scrolls", "scrolls", "Scrolls", "scrolls");
             if (item.artOfWar()) {
-                add("art", "aow", "Art of War", "", List.of(part("Art of War", "THE_ART_OF_WAR", 1)));
+                add("art", "Art of War", "Art of War", "", List.of(part("Art of War", "THE_ART_OF_WAR", 1)));
             }
             group(extra, "parts", "parts", "Installed parts", "parts");
             group(extra, "power", "power", "Power scroll", "power");
-            group(extra, "accessory", "acc", "Enrichment", "other");
-            group(extra, "mods", "mods", "Other upgrades", "other");
+            group(extra, "accessory", "enrichment", "Enrichment", "other");
+            group(extra, "mods", "other", "Other upgrades", "other");
 
             List<String> rough = new ArrayList<>();
             if (!base.clean()) rough.add(base.source().startsWith("Lowest BIN,") ? "few clean copies listed"
@@ -210,11 +210,11 @@ record ItemEstimate(Base base, List<Line> lines, double total, double raw, List<
             var normal = books.stream().filter(p -> p.group().equals("ench")).toList();
             var best = normal.stream().filter(Part::priced).max(java.util.Comparator.comparingDouble(Part::coins));
             long priced = normal.stream().filter(Part::priced).count();
-            add("enchants", "ench", "Enchants", priced + (best.isPresent() && priced > 1
+            add("enchants", "enchants", "Enchants", priced + (best.isPresent() && priced > 1
                     ? ", most for " + best.get().label() : best.map(p -> ", " + p.label()).orElse("")), normal);
             for (Part ultimate : books) {
                 if (ultimate.group().equals("ultimate")) {
-                    add("ultimate", "ult", ultimate.label().replaceFirst("^Ultimate (?!Wise|Jerry)", ""), "Ultimate enchant",
+                    add("ultimate", "ultimate", ultimate.label().replaceFirst("^Ultimate (?!Wise|Jerry)", ""), "Ultimate enchant",
                             List.of(ultimate));
                 }
             }

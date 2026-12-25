@@ -160,12 +160,12 @@ public final class ConnectionMonitor implements Feature {
         for (var stall : stalls) {
             triggers.fire(Id.of("connection.stall"), Map.of("cause", stall.cause(), "millis", stall.millis()));
             if (stall.cause().equals("network") || stall.cause().equals("server")) {
-                alert(at, (stall.cause().equals("network") ? "Network" : "Server") + " stall " + seconds(stall.millis()));
+                alert(at, "Froze " + seconds(stall.millis()) + " · " + (stall.cause().equals("network") ? "your network" : "the server"));
             }
         }
         if (lag.fire(at, slow, speed != null && speed >= floor + 2, 5000)) {
             triggers.fire(Id.of("connection.server_lag"), Map.of("tps", rounded(speed)));
-            alert(at, "Server lag: " + decimal(speed) + " TPS");
+            alert(at, "Slow server: " + decimal(speed) + " of 20 TPS");
         }
         if (high.fire(at, delayed, latency != null && latency < limit, 10_000)) {
             triggers.fire(Id.of("connection.high_ping"), Map.of("ping", latency));
@@ -221,8 +221,8 @@ public final class ConnectionMonitor implements Feature {
         Tone pingTone = latency == null ? Tone.NEUTRAL : latency > 2 * warn ? Tone.DANGER
                 : latency > warn ? Tone.WARNING : Tone.NEUTRAL;
         long length = v.get(STALL_MS).orElse(0L);
-        String pingText = latency == null ? "?" : latency + " ms" + v.get(JITTER).map(j -> " ± " + j).orElse("")
-                + ("listed".equals(v.get(PING_SOURCE).orElse("")) ? " listed" : "");
+        String pingText = latency == null ? "Not known yet" : latency + " ms" + v.get(JITTER).map(j -> " ± " + j).orElse("")
+                + ("listed".equals(v.get(PING_SOURCE).orElse("")) ? " from tab list" : "");
         Element cause = switch (v.get(LAST_CAUSE).orElse("")) {
             case "network" -> Ui.chip("Network", Tone.WARNING);
             case "server" -> Ui.chip("Server", Tone.DANGER);
@@ -234,16 +234,16 @@ public final class ConnectionMonitor implements Feature {
         // (Marc: titles "went too far"): the title is back, since "Server" and "Ping" alone do not say
         // the card is about the connection.
         Element server = "waiting".equals(v.get(STATE).orElse(""))
-                ? Ui.row("Server", "No ticks · " + seconds(length), Tone.WARNING)
-                : Ui.row("Server", speed == null ? "?" : decimal(speed) + " TPS", serverTone);
+                ? Ui.row("Server", "No answer · " + seconds(length), Tone.WARNING)
+                : Ui.row("Server", speed == null ? "Not known yet" : decimal(speed) + " TPS", serverTone);
         return Ui.card(Ui.header("Connection", server), List.of(
                 Ui.row("Ping", pingText, pingTone),
-                v.get(MISSING).orElse(false) ? Ui.hint("Timing hook missing · /sbu status") : Element.EMPTY,
+                v.get(MISSING).orElse(false) ? Ui.hint("Server speed cannot be read · /sbu status") : Element.EMPTY,
                 latency == null ? Ui.hint("Open F3 network chart for exact ping") : Element.EMPTY,
                 cause == Element.EMPTY ? Element.EMPTY : Ui.header("Froze " + seconds(v.get(LAST_LENGTH).orElse(length))
                         + " · " + v.get(SINCE_STALL).orElse(0L) + "s ago", cause),
                 speed == null ? Element.EMPTY : Ui.meter(speed.floatValue() / 20, serverTone),
-                v.get(SESSION_TPS).map(a -> Ui.row("Avg here", decimal(a) + " TPS")).orElse(Element.EMPTY),
+                v.get(SESSION_TPS).map(a -> Ui.row("Average here", decimal(a) + " TPS")).orElse(Element.EMPTY),
                 v.get(DisplayMasks.STREAMER).isPresent() ? Element.EMPTY : v.get(SkyblockValues.SERVER).map(id -> Ui.row("Server name", id)).orElse(Element.EMPTY),
                 Ui.row("Freezes", "network " + v.get(NETWORK_STALLS).orElse(0L) + " · server "
                         + v.get(SERVER_STALLS).orElse(0L) + " · game " + v.get(CLIENT_STALLS).orElse(0L))));

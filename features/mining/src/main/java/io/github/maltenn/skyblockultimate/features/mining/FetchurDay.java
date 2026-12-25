@@ -34,8 +34,18 @@ record FetchurDay(LocalDate date, String key, String riddle, Source source, bool
         return date + "|" + key + "|" + source + "|" + done + "|" + riddle;
     }
 
+    /** The text read last and what it says. Every island change reads the same one, and a date takes long. */
+    private record Read(String saved, Optional<FetchurDay> day) {}
+    private static volatile Read last = new Read("", Optional.empty());
+
     static Optional<FetchurDay> restore(String saved) {
         if (saved == null) return Optional.empty();
+        var known = last;
+        if (!known.saved.equals(saved)) last = known = new Read(saved, parse(saved));
+        return known.day;
+    }
+
+    private static Optional<FetchurDay> parse(String saved) {
         String[] f = saved.split("\\|", 5);
         if (f.length != 5) return Optional.empty();
         try {

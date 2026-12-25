@@ -52,7 +52,7 @@ class EnchantLoreTest {
     void shiftAndHeldValues() {
         harness.prices().bazaar("ENCHANTMENT_SMITE_7", 41000000, 30).bazaar("ENCHANTMENT_GROWTH_7", 200000, 50);
         var registry = harness.services().tooltips();
-        var line = new TooltipLine("To max: 2 enchants · 41.2M", TooltipLine.GRAY);
+        var line = new TooltipLine("To max enchantments: 2 left · 41.2M", TooltipLine.GRAY);
         assertTrue(registry.lines(sword, true).contains(line));
         assertFalse(registry.lines(sword, false).contains(line));
         var values = harness.session().values();
@@ -109,7 +109,7 @@ class EnchantLoreTest {
     @Test
     void unknownPriceDoesNotBecomeZero() {
         assertTrue(harness.services().tooltips().lines(sword, true)
-                .contains(new TooltipLine("To max: 2 enchants · no price", TooltipLine.GRAY)));
+                .contains(new TooltipLine("To max enchantments: 2 left · price unknown", TooltipLine.GRAY)));
         var values = harness.session().values();
         values.publish(SkyblockValues.HELD_ITEM).set(sword);
         assertTrue(values.get(EnchantLore.COST).isEmpty());

@@ -78,20 +78,20 @@ class ChocolateFactoryTest {
     @Test void panelMarksAndTooltip() {
         var m = factory(14, 1500);
         show(m);
-        assertTrue(panel(m).contains("Upgrades"));
+        assertTrue(panel(m).contains("Best upgrades"));
         var employee = m.items().get(1);
         assertEquals("#1", mark(m, employee).orElseThrow().text().orElseThrow());
         var icon = ChocolateReadTest.icon(employee.name(), employee.lore().toArray(String[]::new));
         var tips = game.services().tooltips().lines(icon, true).stream().map(TooltipLine::text).toList();
         assertTrue(tips.contains("Best upgrade"), tips.toString());
-        assertTrue(tips.contains("M 4x · base 100/s"));
+        assertTrue(tips.contains("Multiplier 4x · base 100/s"));
         assertTrue(tips.getFirst().contains("pays back"));
         assertEquals(tips, game.services().tooltips().iconLines(employee.lore(), true).stream()
                 .map(TooltipLine::text).toList(), "a button without a SkyBlock id");
         assertTrue(values.get(CARD).isPresent());
         var other = new Menu(Menu.UNKNOWN, "Elsewhere", Optional.empty(), 54, m.items());
         show(other);
-        assertFalse(panel(other).contains("Upgrades"));
+        assertFalse(panel(other).contains("Best upgrades"));
         assertTrue(mark(other, employee).isEmpty());
         assertTrue(game.services().tooltips().lines(icon, true).isEmpty());
         assertTrue(game.services().tooltips().iconLines(employee.lore(), true).isEmpty());
@@ -99,7 +99,7 @@ class ChocolateFactoryTest {
 
     @Test void recordedMaxedFactoryIsQuiet() {
         var m = FactoryReadTest.live(game);
-        assertFalse(panel(m).contains("Upgrades"));
+        assertFalse(panel(m).contains("Best upgrades"));
         assertTrue(m.items().stream().allMatch(i -> mark(m, i).isEmpty()));
         assertTrue(values.get(CARD).isEmpty());
         assertEquals(4.424, values.get(MULTIPLIER).orElseThrow());
@@ -184,7 +184,7 @@ class ChocolateFactoryTest {
         game.kernel().settings().set(SLOT_MARKS, false);
         assertTrue(m.items().stream().allMatch(i -> mark(m, i).isEmpty()));
         game.kernel().settings().set(PANEL, false);
-        assertFalse(panel(m).contains("Upgrades"));
+        assertFalse(panel(m).contains("Best upgrades"));
         game.kernel().settings().set(NOTIFY, false);
         show(null);
         advance(2);

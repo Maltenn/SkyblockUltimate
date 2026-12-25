@@ -1,3 +1,4 @@
+bingo minion craft > items.bingo_minions
 # words a player types > feature id
 accessory bag missing talismans > items.accessories
 what accessories should i buy next > items.accessories
@@ -31,6 +32,7 @@ order book > items.bazaar_graph
 bz chart > items.bazaar_graph
 open item in bazaar hotkey > items.bazaar_key
 f8 > items.bazaar_key
+open enchanted form recipe hotkey > items.compact_recipe
 bazaar daily limit > items.bazaar_limit
 15 billion limit > items.bazaar_limit
 highlight outbid orders > items.bazaar_orders
@@ -45,6 +47,7 @@ undercut alert bazaar > items.bazaar_watch
 best chocolate factory upgrade > items.chocolate_factory
 cf upgrade > items.chocolate_factory
 which rabbit should i upgrade > items.chocolate_factory
+rabbit barn full > items.chocolate_factory
 what to buy in chocolate shop > items.chocolate_shop
 coins per chocolate > items.chocolate_shop
 chronomatron solver > items.chronomatron
@@ -93,6 +96,7 @@ low fuel warning > items.fuel_bar
 pickonimbus durability > items.fuel_bar
 george pet price > items.george
 sell pet to george or ah > items.george
+pets for taming 60 > items.george
 make tooltips bigger > items.gui_scale
 menu too small > items.gui_scale
 gui scale for chests > items.gui_scale
@@ -118,14 +122,21 @@ cheapest minion to craft > items.minion_helper
 next minion slot > items.minion_helper
 minion upgrade cost > items.minion_helper
 when is my minion full > items.minion_storage
+label above minion > items.minion_storage
+which minion to empty > items.minion_storage
 minion coins per hour > items.minion_storage
 minion xp > items.minion_storage
 what is the star in tooltips > items.modified_mark
 which mod changed this line > items.modified_mark
 museum missing items > items.museum
 what can i donate > items.museum
+sell inventory now warning > items.bulk_sell
+sell all sacks bazaar loss > items.bulk_sell
+combine books cheaper > items.book_route
+cheapest ultimate enchant > items.book_route
 npc shop profit > items.npc_shop
 npc flipping > items.npc_shop
+fishy treat prices > items.npc_shop
 exp share > items.exp_share
 show sharing rates > items.exp_share
 mark disabled slots > items.exp_share
@@ -234,12 +245,20 @@ npc sell limit > items.npc_limit
 pet gear initials > items.slot_text
 pocket sack stitches > items.slot_text
 highlight active pet > items.pet_active
+kat > items.kat_upgrade
+upgrade pet rarity > items.kat_upgrade
+best next pet upgrade > items.kat_upgrade
+kat finished my pet > items.kat_upgrade
+useless pet item > items.pet_item_fit
+growth boost on maxed pet > items.pet_item_fit
 calendar events local time > items.calendar_time
 piggy bank repair > items.piggy_bank
 last clicked minion > items.minion_helper
 minion outline color > items.minion_helper
 minion mark duration > items.minion_helper
+minion hopper coins per day > items.minion_helper
 account upgrade done > items.shop_upgrades
+account upgrade ready > items.shop_upgrades
 profile upgrade timer > items.shop_upgrades
 community shop upgrade > items.shop_upgrades
 city project materials > items.city_project
@@ -255,6 +274,58 @@ fish family prices > items.coral_fish
 stranded npcs > items.island_npcs
 place npc on island > items.island_npcs
 ironman minion coins > items.minion_storage
+get from sacks key > items.sack_key
+gfs hotkey > items.sack_key
+refill from sacks > items.sack_key
+supercraft lose coins > items.supercraft_loss
+supercraft confirm > items.supercraft_loss
+what can i craft > items.recipe_book
+open last backpack > items.last_storage
+reopen ender chest > items.last_storage
+is the next minion tier worth it > items.minion_storage
+minion upgrade payback > items.minion_storage
+forgot my guardian pet > items.guardian_check
+is my pet worth selling > items.george
+when will my bazaar order fill > items.bazaar_fill
+how much money did i make flipping > items.bazaar_flip
+place my order again > items.bazaar_reorder
+bz limit left today > items.bazaar_limit
+which books fit my sword > items.anvil
+double enchant lines > items.enchant_duplicates
+what does my compactor make > items.compactor
+is my deletor on > items.compactor
+which dungeon drops are safe to sell > items.dungeon_salvage
+perfect drop > items.dungeon_quality
+bits until next fame rank > items.fame
+gauntlet beside inventory > items.equipment
+did i lose money on experiments > items.experiment_profit
+best thing to buy with chocolate > items.chocolate_shop
+truffle ready to evolve > items.evolving
+page number on auction deals > items.ah_browser
+cheapest galatea fish > items.coral_fish
+rename my sword > items.custom_look
+bid on dark auction > items.dark_auction
+buy list > items.shopping_list
+which chest has my item > items.island_chests
+where did i put my item > items.island_chests
+preview sack > items.sack_contents
+sack running low alert > items.sack_pins
+pin sack items > items.sack_pins
+sack chat message > items.sack_changes
+overpriced trade > items.trade_value
+daily npc sales > items.npc_limit
+500m npc limit > items.npc_limit
+wardrobe set numbers > items.loadouts
+dont drop my items > items.protection
+do i have enough to craft > items.supercraft_max
+cheapest museum donation > items.museum
+sword value with upgrades > items.value
+peek backpack without opening > items.storage_preview
+rarity color background > items.rarity_background
+pet maxed notification > items.pet_leveling
+minion problem alert > items.minion_helper
+stonks bid reminder > items.stonks
+coins from selling to npc > items.npc_limit
 what is my equipment worth > items.equipment
 sack name in slot > items.slot_text
 open bazaar for missing craft materials > items.supercraft_presets

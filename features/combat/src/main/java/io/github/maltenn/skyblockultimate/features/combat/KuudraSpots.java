@@ -67,7 +67,7 @@ public final class KuudraSpots implements Feature {
     private ValuePublisher<Long> flight, landing, known;
     private ValuePublisher<Boolean> aligned;
     private ValuePublisher<PearlCard> card;
-    private final SafeSpots bundled = SafeSpots.bundled();
+    private final SafeSpots bundled = SafeSpots.BUNDLED;
     private List<SafeSpots.Spot> safe = List.of();
     private List<SafeSpots.Spot> stands = List.of();
     private List<SafeSpots.Spot> allStands = List.of();
@@ -105,7 +105,7 @@ public final class KuudraSpots implements Feature {
         known = context.own(values.publish(KNOWN));
         card = context.own(values.publish(CARD));
         context.own(context.service(Hud.class).add(HudWidget.builder("combat.kuudra_spots")
-                .name("Kuudra pearl").placement(Placement.below(Id.of("combat.kuudra_build"), 4))
+                .name("Kuudra pearl throws").placement(Placement.below(Id.of("combat.kuudra_build"), 4))
                 .show(Show.WHEN_ACTIVE).activity(CARD).happening(v -> v.get(CARD).isPresent())
                 .content(PearlCard::content).preview(CARD, PearlCard.preview()).build()));
         var chat = context.service(ChatPatterns.class);

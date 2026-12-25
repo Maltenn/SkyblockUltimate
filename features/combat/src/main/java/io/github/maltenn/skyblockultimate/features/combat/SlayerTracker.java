@@ -74,8 +74,6 @@ public final class SlayerTracker implements Feature {
     public static final Setting<Boolean> KILLS_BY_MOB = Setting.toggle("combat.slayer.kills_by_mob", true);
     public static final Setting<Long> KILLS_BY_MOB_ROWS =
             Setting.wholeNumber("combat.slayer.kills_by_mob_rows", 1, 0, 3);
-    /** Only the line of a meter with a chosen drop: the card shows its progress. */
-    public static final Setting<Boolean> RNG_QUIET = Setting.toggle("combat.slayer.rng_quiet", true).more();
     public static final Setting<Boolean> SPAWN_ALERT = Setting.toggle("combat.slayer.spawn_alert", true);
     public static final Setting<Boolean> SPAWN_SOON = Setting.toggle("combat.slayer.spawn_soon", true);
     public static final Setting<Long> SPAWN_SOON_PERCENT =
@@ -84,6 +82,10 @@ public final class SlayerTracker implements Feature {
             Setting.wholeNumber("combat.slayer.spawn_soon_seconds", 10, 0, 300);
     public static final Setting<Long> SPAWN_SOON_KILLS =
             Setting.wholeNumber("combat.slayer.spawn_soon_kills", 2, 0, 100);
+    /** One line after a boss while a menu has shown that this meter has no drop selected. */
+    public static final Setting<Boolean> RNG_EMPTY = Setting.toggle("combat.slayer.rng_empty", true);
+    /** Hides the stored XP line while the card shows the same meter. */
+    public static final Setting<Boolean> RNG_HIDE_CHAT = Setting.toggle("combat.slayer.rng_hide_chat", false);
 
     /** Source: SkyHanni SlayerApi.kt; OBSERVED */
     public static final TextPattern STARTED = TextPattern.anchored("chat.combat.slayer_started",
@@ -250,7 +252,8 @@ public final class SlayerTracker implements Feature {
                 // A kill, a new quest, boss health in a fight, profit; the rates decay on their own.
                 .activity(SESSION, BOSS, XP_CURRENT, BossHighlight.HEALTH, SlayerProfit.PROFIT_SESSION,
                         SlayerRng.PERCENT, SlayerLevel.XP, BlazeDaggers.ATTUNEMENT, VoidGlyphs.STATE, VoidGlyphs.SKULLS,
-                        SlayerWrong.STATE, Bloodfiend.PHASE, Bloodfiend.HEALTH, Packmaster.STATE, Packmaster.FRENZY)
+                        SlayerWrong.STATE, Bloodfiend.PHASE, Bloodfiend.HEALTH, SvenPups.COUNT,
+                        Packmaster.STATE, Packmaster.FRENZY)
                 .preview(Bloodfiend.PHASE, "mania")
                 .preview(Bloodfiend.MANIA_SECONDS, 14.2)
                 .preview(Bloodfiend.MANIA_SAFE, true)
@@ -384,7 +387,7 @@ public final class SlayerTracker implements Feature {
             }
             default -> { }
         }
-        values.get(VoidGlyphs.SKULLS).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Skulls",
+        values.get(VoidGlyphs.SKULLS).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Heads",
                 n + values.get(VoidGlyphs.SKULL_DISTANCE).map(d -> " · " + d + " m").orElse(""), Tone.WARNING)));
         switch (values.get(VoidLaser.STATE).orElse("")) {
             case "laser" -> {
@@ -406,6 +409,7 @@ public final class SlayerTracker implements Feature {
         Revenant.rows(rows, values);
         Packmaster.rows(rows, values);
         Tarantula.rows(rows, values);
+        SvenPups.rows(rows, values);
         if (shield.isPresent()) {
             String count = values.get(BlazeDaggers.HITS_LEFT).map(n -> " · " + n + (n == 1 ? " hit" : " hits")).orElse("");
             rows.add(Ui.row("Shield", shield.get().toUpperCase(Locale.ROOT) + count,

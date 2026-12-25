@@ -28,10 +28,10 @@ import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
-import java.lang.management.ManagementFactory;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -373,7 +373,7 @@ class StoragePlacesTest {
     void findKeepsItsAnswerAndNamesTheView() {
         everywhere();
         String text = game.services().modCommands().run("find diamond").text();
-        assertTrue(text.startsWith("Total 139\nChest 3 blocks away"), text);
+        assertTrue(text.startsWith("139 found\nChest 3 blocks away"), text);
         assertTrue(text.endsWith("\nEvery place: /sbu storage diamond"), text);
     }
 
@@ -401,17 +401,21 @@ class StoragePlacesTest {
         sacks.set(new SackStock(entries));
         search("");
         String words = "sharp thing 7";
-        long best = Long.MAX_VALUE;
-        // This thread's own time, so other programs do not count. A busy computer gets more rounds, not a larger limit.
-        var thread = ManagementFactory.getThreadMXBean();
-        for (int round = 0; round < 10 || round < 40 && best >= 15_000_000; round++) {
+        // Fresh code takes ten times as long, and a busy runner stays at that for many rounds (20 ms after ten, 1.2 ms
+        // once warm): each key counts with its best round.
+        long[] best = new long[words.length()];
+        Arrays.fill(best, Long.MAX_VALUE);
+        for (int round = 0; round < 60; round++) {
             screen.search("warm up");
-            long begin = thread.getCurrentThreadCpuTime();
-            for (int i = 1; i <= words.length(); i++) screen.search(words.substring(0, i));
-            best = Math.min(best, (thread.getCurrentThreadCpuTime() - begin) / words.length());
+            for (int i = 0; i < best.length; i++) {
+                long begin = System.nanoTime();
+                screen.search(words.substring(0, i + 1));
+                best[i] = Math.min(best[i], System.nanoTime() - begin);
+            }
         }
-        System.out.println("A key over 27 pages, 256 chests and 600 sack items: " + best / 1000 + " µs");
+        long key = Arrays.stream(best).sum() / best.length;
+        System.out.println("A key over 27 pages, 256 chests and 600 sack items: " + key / 1000 + " µs");
         assertFalse(titles().isEmpty());
-        assertTrue(best < 15_000_000, best / 1000 + " µs a key");
+        assertTrue(key < 15_000_000, key / 1000 + " µs a key");
     }
 }

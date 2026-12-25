@@ -111,7 +111,7 @@ class UpdateNotifierTest {
         for (String name : List.of("state", "latest", "running", "channel", "important")) {
             assertEquals(null, value(name));
         }
-        assertEquals("update check off", notifier.status());
+        assertEquals("the update check is off. Turn it on in /sbu settings check for updates", notifier.status());
         notifier.offer(game.links());
         assertEquals(1, game.links().offers().size());
         game.kernel().settings().set(ENABLED, true);
@@ -130,7 +130,7 @@ class UpdateNotifierTest {
         game.kernel().features().refresh();
         publish("0.3.0", "26.4", false);
         game.ticks(400);
-        assertEquals("update check off", notifier.status());
+        assertEquals("the update check is off. Turn it on in /sbu settings check for updates", notifier.status());
         assertEquals(null, value("state"));
         assertTrue(events.isEmpty());
         assertTrue(game.links().offers().isEmpty());
@@ -149,7 +149,7 @@ class UpdateNotifierTest {
         start("0.2.1-SNAPSHOT", true);
         game.accept(HUB).ticks(400);
         assertEquals("no_info", value("state"));
-        assertEquals("0.2.1-SNAPSHOT: no release info yet", notifier.status());
+        assertEquals("0.2.1-SNAPSHOT: no word about new versions yet", notifier.status());
         publish("0.3.0", "26.4", false);
         game.ticks(400);
         assertEquals("available", value("state"));
@@ -164,7 +164,7 @@ class UpdateNotifierTest {
         start("local", false);
         game.accept(HUB).ticks(400);
         assertEquals("no_info", value("state"));
-        assertEquals("local: unknown running version", notifier.status());
+        assertEquals("local: not a released version", notifier.status());
         assertTrue(game.links().offers().isEmpty());
     }
 

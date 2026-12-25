@@ -268,7 +268,7 @@ class ChatConfirmTest {
         var sent = new ArrayList<String>();
         chat("[NPC] Merchant: This costs 500,000 coins. Deal?");
         heard("Select an option: [YES] - [NO]", "YES", "/chatprompt a YES", "NO", "/chatprompt a NO");
-        assertTrue(card().contains("Check first · Y twice"), card());
+        assertTrue(card().contains("Check first · press Y twice"), card());
         assertEquals(Press.AGAIN, press(Answer.YES, sent));
         assertTrue(card().contains("Press Y again"), card());
         assertEquals(Press.SENT, press(Answer.YES, sent));

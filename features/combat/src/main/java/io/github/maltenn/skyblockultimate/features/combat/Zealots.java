@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.HelmetDrops;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
@@ -29,15 +30,27 @@ import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.KillCredited;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
+import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
+import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
 /** Counts the player's own kills. Only the player's own rare drop line ends a streak. */
 @RegisterFeature(id = "combat.zealots", islands = {"combat_3"})
 public final class Zealots implements Feature {
+    private HelmetDrops helmet;
     static final Id TRACKER = Id.of("zealots");
     public static final Setting<Boolean> COUNT_BRUISERS = Setting.toggle("combat.zealots.count_bruisers", true);
     public static final Setting<Boolean> SPAWN_ALERT = Setting.toggle("combat.zealots.spawn_alert", true);
+    /** The Special Zealot, drawn only while nothing stands in front of it. */
+    public static final Setting<Boolean> SPECIAL_BOX = Setting.toggle("combat.zealots.special_box", true);
+    public static final Setting<Boolean> SPECIAL_LINE = Setting.toggle("combat.zealots.special_line", true);
+    public static final Setting<Boolean> CHEST_BOX = Setting.toggle("combat.zealots.chest_box", false);
+    public static final Setting<Boolean> PLAIN_BOX = Setting.toggle("combat.zealots.plain_box", false);
+    public static final Setting<String> SPECIAL_COLOR = Setting.text("combat.zealots.special_color", "FFFF5555");
+    public static final Setting<String> CHEST_COLOR = Setting.text("combat.zealots.chest_color", "FF55FF55");
+    public static final Setting<String> PLAIN_COLOR = Setting.text("combat.zealots.plain_color", "FF55FFFF");
     public static final ValueKey<Long> KILLS = ValueKey.of("zealots.kills", Long.class);
     public static final ValueKey<Long> SINCE = ValueKey.of("zealots.since_eye", Long.class);
     public static final ValueKey<Long> EYES = ValueKey.of("zealots.eyes", Long.class);
@@ -121,7 +134,11 @@ public final class Zealots implements Feature {
         refresh.run();
         context.scheduler().every(20, refresh);
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> refresh.run()));
-        context.own(context.service(Mobs.class).need());
+        Mobs mobs = context.service(Mobs.class);
+        context.own(mobs.need());
+        context.own(mobs.watchCarried(ZealotMarks.BLOCKS));
+        var marks = context.own(context.service(WorldShapes.class).add(List.of()));
+        context.on(MobsUpdated.class, e -> marks.set(ZealotMarks.read(mobs, settings)));
         context.on(KillCredited.class, kill -> {
             var death = kill.death();
             if (!NAME.compiled().matcher(death.name()).matches()
@@ -150,13 +167,15 @@ public final class Zealots implements Feature {
                 alerts.sound(Alerts.Sound.RARE);
             }
         }));
-        context.own(chat.on(context.featureId(), DROP, match -> {
+        context.own(chat.on(context.featureId(), DROP, match -> helmet.offer("Summoning Eye", settled -> {
+            long count = settled.outcome().count(1);
+            if (count == 0) return;
             long streak = Math.round(tracker.total("since_eye"));
-            tracker.add("eyes", 1);
+            tracker.add("eyes", count);
             tracker.replace("since_eye", 0);
             refresh.run();
-            triggers.fire(Id.of("zealots.eye_dropped"), Map.of("kills_since_previous", streak));
-        }));
+            triggers.fire(Id.of("zealots.eye_dropped"), Map.of("kills_since_previous", streak, "count", count));
+        })));
         context.on(MenuChanged.class, e -> e.menu().ifPresent(menu -> bestiary(menu, tracker)));
         context.own(context.service(Hud.class).add(HudWidget.builder("combat.zealots").hiddenByDefault()
                 .name("hud.combat.zealots")
@@ -165,6 +184,7 @@ public final class Zealots implements Feature {
                 .content(Zealots::content).activity(KILLS, EYES)
                 .preview(SINCE, 315L).preview(LEFT, 86L).preview(KILLS, 777L).preview(EYES, 3L)
                 .preview(KPH, 840.0).preview(EPH, 3.2).preview(AVERAGE, 259.0).build()));
+        helmet = HelmetDrops.open(context);
     }
 
     private static boolean special(String line) {
@@ -204,6 +224,7 @@ public final class Zealots implements Feature {
                 hourly > 0 ? Ui.row("Zealots/h", Long.toString(hourly)) : Element.EMPTY,
                 Ui.row("Eyes found", values.get(EYES).orElse(0L)
                         + Ui.perHour(eyes, String.format(Locale.ROOT, "%.1f", eyes))),
-                Ui.row("Kills/eye", values.get(AVERAGE).map(n -> String.format(Locale.ROOT, "%.1f", n)).orElse("—")));
+                values.get(AVERAGE).map(n -> Ui.row("Kills per eye", String.format(Locale.ROOT, "%.1f", n)))
+                        .orElse(Element.EMPTY));
     }
 }

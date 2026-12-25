@@ -89,7 +89,7 @@ public final class SilverfishPath implements Feature {
         context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.silverfish").takesTurns("dungeons.score", 50).name("Ice Path")
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 214)).show(Show.ALWAYS)
                 .content(SilverfishPath::content)
-                .preview(CARD, new Card(3, "Hit from the south", "plan", Tone.ACCENT)).build()));
+                .preview(CARD, new Card(3, "Hit from the south", "Way found", Tone.ACCENT)).build()));
         context.own(this::release);
         for (var setting : List.of(HUD, MARKS, FULL_PATH, HIT_MARKS, COLOR_NEXT, COLOR_LATER)) {
             context.own(settings.onChange(setting, value -> redraw()));
@@ -216,7 +216,7 @@ public final class SilverfishPath implements Feature {
             missing("unreadable");
             return;
         }
-        var snapshot = SilverfishScan.snapshot(mobs.blocks(), mobs::blockAbove, mobs.blockAboveAvailable(),
+        var snapshot = SilverfishScan.snapshot(signature, mobs.blocks(), mobs::blockAbove, mobs.blockAboveAvailable(),
                 mobs.bodies(), player);
         // A second identical frame is meaningful only while waiting for a stop.
         if (!"sliding".equals(status) && snapshot.equals(signature)) return;
@@ -301,9 +301,9 @@ public final class SilverfishPath implements Feature {
             case "sliding" -> "Sliding";
             case "done" -> "At the exit";
             case "no_route" -> "No way out: wait for reset";
-            case "no_exit" -> "Exit not found";
-            case "unreadable" -> "Board unreadable";
-            default -> "Reading the board";
+            case "no_exit" -> "Cannot find the exit";
+            case "unreadable" -> "Cannot read the ice";
+            default -> "Reading the ice";
         };
         boolean tentative = "plan".equals(status) && !board.certain();
         Tone tone = switch (status) {
@@ -313,6 +313,13 @@ public final class SilverfishPath implements Feature {
             default -> Tone.WARNING;
         };
         return new Card(plan == null ? 0 : plan.pushes().size(), hint,
-                tentative ? "tentative ?" : status.replace('_', ' '), tone);
+                tentative ? "Not sure" : switch (status) {
+                    case "plan" -> "Way found";
+                    case "sliding" -> "Wait";
+                    case "done" -> "Done";
+                    case "no_route" -> "Stuck";
+                    case "no_exit", "unreadable" -> "No answer";
+                    default -> "Reading";
+                }, tone);
     }
 }

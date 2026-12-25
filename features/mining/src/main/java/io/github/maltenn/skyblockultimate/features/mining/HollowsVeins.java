@@ -253,33 +253,38 @@ public final class HollowsVeins implements Feature {
         if (!marks.equals(drawn)) shapes.set(drawn = List.copyOf(marks));
     }
 
+    private static final String NONE = "No veins remembered yet. Mine gemstones in the Crystal Hollows to add them";
+
     private String command(String input) {
-        if (!ready()) return "Waiting for the Crystal Hollows lobby";
+        if (!ready()) return "Go to the Crystal Hollows first";
         switch (input) {
             case "", "count":
-                return book.size() + (book.size() == 1 ? " vein, " : " veins, ") + book.known() + " known";
+                if (book.size() == 0) return NONE;
+                return book.size() + (book.size() == 1 ? " vein" : " veins") + " remembered, " + book.known()
+                        + " mined in more than one lobby";
             case "copy":
-                if (book.size() == 0) return "No veins to copy";
+                if (book.size() == 0) return NONE;
                 return clipboard.write(book.share()) ? "Copied " + book.size() + (book.size() == 1 ? " waypoint" : " waypoints")
-                        : "Clipboard unavailable";
+                        : "Could not copy. Try again";
             case "forget", "forget nearest":
                 Vec3 feet = player.feet().orElse(null);
-                if (feet == null || book.size() == 0) return "No vein to forget";
-                Spot closest = book.near(feet, settings.get(RANGE).intValue()).stream().findFirst().orElse(null);
-                if (closest == null) return "No vein in range";
+                if (book.size() == 0) return NONE;
+                Spot closest = feet == null ? null : book.near(feet, settings.get(RANGE).intValue()).stream().findFirst().orElse(null);
+                if (closest == null) return "No remembered vein near you. Stand next to the one to forget";
                 book.remove(closest);
                 flush();
                 refresh();
                 return "Forgot " + closest.waypoint();
             case "clear":
-                return "Use /sbu veins clear confirm to forget all " + book.size() + " veins";
+                if (book.size() == 0) return NONE;
+                return "This forgets every vein (" + book.size() + "). To go on: /sbu veins clear confirm";
             case "clear confirm":
                 book.clear();
                 flush();
                 refresh();
-                return "Cleared saved veins";
+                return "Forgot every vein";
             default:
-                return "Use /sbu veins count, copy, forget nearest or clear";
+                return "Try /sbu veins, /sbu veins copy, /sbu veins forget or /sbu veins clear";
         }
     }
 }

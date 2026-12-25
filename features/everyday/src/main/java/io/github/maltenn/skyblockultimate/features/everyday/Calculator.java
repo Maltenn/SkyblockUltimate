@@ -128,7 +128,7 @@ public final class Calculator implements Feature {
         Expression.Result result = Expression.evaluate(expression, ans, purse());
         if (result instanceof Expression.Failure failure) {
             return auto ? Optional.empty()
-                    : Optional.of(CalcFormat.warning(failure.reason() + " at " + failure.position()));
+                    : Optional.of(CalcFormat.warning(failure.reason() + ", letter " + failure.position()));
         }
         double value = ((Expression.Value) result).value();
         boolean abbreviated = settings.get(SHORT_FORM);

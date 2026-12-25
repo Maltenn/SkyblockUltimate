@@ -304,6 +304,9 @@ final class ShaderGameTest {
         look(new View("marks", "0.5 150 0.5 0 0"));
         mark("ghost-block", true, new Shape.Ghost("minecraft:oak_planks", List.of(new Vec3(-3, 150, 5)), 0.6,
                 List.of(Box.block(0, 0, 0)), blue));
+        // Without its skin, as on a computer that is offline, the same place is a filled box.
+        mark("ghost-head", true, new Shape.GhostHead("5890f50780fdecedaa85aa40bf3399e9439ee68594c6d022688165608171681d",
+                List.of(new Vec3(-2, 150, 4)), 0.8, blue));
         mark("disc", true, new Shape.Round(new Vec3(-3, 150.05, 7), 2, 0x807AA2F7, false));
         mark("ball", true, new Shape.Round(new Vec3(-3, 151.5, 8), 1.5, blue, true));
         mark("bar", true, new Shape.Bar(beside, 0.6, 0xFF9ECE6A, "1.2M", true));

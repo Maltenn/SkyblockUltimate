@@ -69,13 +69,18 @@ public final class NameTagTextRegistry implements NameTagText {
         return version;
     }
 
+    /** Hiding wins over new text, whoever asked first. Between texts the first one stands. */
     public Optional<Edit> edit(Tag tag) {
         thread.check("NameTagText.edit");
+        Optional<Edit> text = Optional.empty();
         for (Entry entry : entries) {
             try {
                 var edit = entry.writer.rewrite(tag);
-                if (edit.isPresent()) {
+                if (edit.isPresent() && edit.get().hidden()) {
                     return edit;
+                }
+                if (text.isEmpty()) {
+                    text = edit;
                 }
             } catch (RuntimeException | LinkageError | AssertionError e) {
                 if (reported.add(entry.owner)) {
@@ -83,7 +88,7 @@ public final class NameTagTextRegistry implements NameTagText {
                 }
             }
         }
-        return Optional.empty();
+        return text;
     }
 
     private final List<PlayerEntry> playerEntries = new CopyOnWriteArrayList<>();

@@ -487,19 +487,4 @@ class RenderLimitRegistryTest {
         second.close();
         assertFalse(registry.skipsUnseenWork());
     }
-
-    @Test
-    void frostStaysHiddenUntilTheLastOneEnds() {
-        var thread = new ClientThread();
-        thread.bindToCurrentThread();
-        var registry = new RenderLimitRegistry(thread);
-        assertFalse(registry.frostHidden());
-        var first = registry.hideFrost();
-        var second = registry.hideFrost();
-        first.close();
-        first.close();
-        assertTrue(registry.frostHidden());
-        second.close();
-        assertFalse(registry.frostHidden());
-    }
 }

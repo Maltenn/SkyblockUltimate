@@ -27,11 +27,11 @@ class ItemPatternAuditTest {
         patterns.addAll(List.of(SackPatterns.SUMMARY, SackPatterns.HEADER, SackPatterns.ROW, SackPatterns.MORE));
         for (Class<?> holder : List.of(
                 ItemDetailPatterns.class,
-                AccessoryPatterns.class, AnvilPatterns.class, AuctionComparePatterns.class, BazaarMenus.class, CompactorPatterns.class, ConsumeHints.class, CraftPlanPatterns.class,
+                AccessoryPatterns.class, AnvilPatterns.class, AuctionComparePatterns.class, BazaarMenus.class, BulkSalePatterns.class, CompactorPatterns.class, ConsumeHints.class, CraftPlanPatterns.class,
                 EnchantBlock.class, EquipmentPatterns.class, FamePatterns.class, FillPatterns.class, BazaarPatterns.class, GeorgePatterns.class,
                 FactoryPatterns.class,
                 ChocolatePatterns.class, RabbitPatterns.class, ItemPatterns.class, LoadoutPatterns.class, MenuFocusPatterns.class, MinionPatterns.class,
-                MinionStorageReading.class, NpcShopPatterns.class, OrderPatterns.class, PetLevelingPatterns.class, SackContentPatterns.class,
+                MinionStorageReading.class, NpcShopPatterns.class, OrderPatterns.class, PetItemPatterns.class, PetLevelingPatterns.class, SackContentPatterns.class,
                 SalvagePatterns.class, SearchPatterns.class, SlotLabelPatterns.class, StoragePatterns.class,
                 ExperimentPatterns.class, SupercraftPatterns.class, SuperpairsPatterns.class, TradePatterns.class, TuningPatterns.class, PowerStonePatterns.class, ReforgePatterns.class, WikiTitles.class)) {
             for (var field : holder.getDeclaredFields()) {

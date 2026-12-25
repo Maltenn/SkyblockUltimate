@@ -29,6 +29,12 @@ class FeatureCommandTest {
         assertEquals(List.of("sbu", "settings", "search"), path("sbu settings timers"));
         assertEquals(List.of("sbu", "pause", "minutes"), path("sbu pause 15"));
         assertEquals(List.of("sbu", "update"), path("sbu update"));
+        // The search takes everything after its word.
+        assertEquals(List.of("sbu", "chat", "find", "words"), path("sbu chat find two words"));
+        assertEquals(List.of("sbu", "chat"), path("sbu chat"));
+        assertEquals(List.of("sbu", "chat", "hidden"), path("sbu chat hidden"));
+        assertEquals(List.of("sbu", "chat", "hidden", "show", "kind"), path("sbu chat hidden show Chat filter: Warping"));
+        assertEquals(List.of("sbu", "chat", "history", "clear"), path("sbu chat history clear"));
         for (String word : List.of("timer", "route")) {
             assertFalse(dispatcher.getRoot().getChild("sbu").getChildren().stream()
                     .anyMatch(node -> node.getName().equals(word)), word);

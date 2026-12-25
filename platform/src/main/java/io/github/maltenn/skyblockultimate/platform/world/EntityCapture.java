@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.domain.fact.FactQueue;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.world.MobState;
 import io.github.maltenn.skyblockultimate.platform.capture.GameTexts;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -24,9 +25,9 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -34,6 +35,7 @@ import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.monster.Giant;
 import net.minecraft.world.entity.animal.parrot.Parrot;
 import net.minecraft.world.entity.monster.Shulker;
@@ -66,6 +68,36 @@ public final class EntityCapture {
     private record HeadTexture(String value, Optional<String> hash) {}
     private final Map<Integer, HeadTexture> hashes = new HashMap<>();
     private final Map<Integer, HeadTexture> heldHashes = new HashMap<>();
+
+    /**
+     * What a mob's name said at the last read. Most names stay for many reads, and the server's next one is a new
+     * object. Every {@link #NAMES_ANEW} reads start from nothing, in case a mod or a new language changed one in place.
+     */
+    private record Name(Component component, String plain, String color) {}
+
+    private static final int NAMES_ANEW = 25;
+    private final Int2ObjectOpenHashMap<Name> names = new Int2ObjectOpenHashMap<>();
+
+    private Name name(LivingEntity entity, Component component) {
+        Name known = names.get(entity.getId());
+        if (known != null && known.component() == component) return known;
+        known = new Name(component, GameTexts.plain(component), entity instanceof ArmorStand ? color(component) : null);
+        names.put(entity.getId(), known);
+        return known;
+    }
+
+    private String color(Component name) {
+        if (!mobs.tagColorsAvailable()) return null;
+        try {
+            var color = GameTexts.leadColor(name);
+            return color.isEmpty() ? null : "color:" + java.util.HexFormat.of().toHexDigits(color.getAsInt(), 6);
+        } catch (RuntimeException | LinkageError failure) {
+            mobs.tagColorsAvailable(false);
+            System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,
+                    "Name-tag colours unavailable this session", failure);
+            return null;
+        }
+    }
     private ClientLevel world;
     private boolean readHeads = true;
     private boolean readMaps = true;
@@ -150,6 +182,7 @@ public final class EntityCapture {
             ClientEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
                 hashes.remove(entity.getId());
                 heldHashes.remove(entity.getId());
+                names.remove(entity.getId());
                 displays.remove(entity.getId());
                 if (mobs.wanted() && level == Minecraft.getInstance().level
                         && deadBody(entity)) {
@@ -167,7 +200,12 @@ public final class EntityCapture {
 
     private void captureHead(ArmorStand stand, List<Facts.SeenEntity> seen) {
         try {
-            captureSkull(stand, stand.getItemBySlot(EquipmentSlot.HEAD), Facts.SeenEntity.HEAD, hashes, seen);
+            ItemStack head = stand.getItemBySlot(EquipmentSlot.HEAD);
+            captureSkull(stand, head, Facts.SeenEntity.HEAD, hashes, seen);
+            if (mobs.headNamesWatched() && head.is(Items.PLAYER_HEAD) && head.has(DataComponents.CUSTOM_NAME)) {
+                seen.add(new Facts.SeenEntity(stand.getId(), Facts.SeenEntity.HEAD_NAME,
+                        GameTexts.plain(head.getHoverName()), stand.getX(), stand.getY(), stand.getZ(), 0, 0));
+            }
             captureSkull(stand, stand.getItemBySlot(EquipmentSlot.MAINHAND), Facts.SeenEntity.HELD_HEAD, heldHashes, seen);
         } catch (LinkageError | RuntimeException unavailable) {
             readHeads = false;
@@ -187,8 +225,8 @@ public final class EntityCapture {
         if (profile == null) {
             return;
         }
-        String value = profile.partialProfile().properties().get("textures").stream()
-                .findFirst().map(property -> property.value()).orElse("");
+        var textures = profile.partialProfile().properties().get("textures").iterator();
+        String value = textures.hasNext() ? textures.next().value() : "";
         HeadTexture cached = cache.get(stand.getId());
         if (cached == null || !cached.value().equals(value)) {
             cached = new HeadTexture(value, ItemCatalog.textureHash(value));
@@ -216,12 +254,28 @@ public final class EntityCapture {
         }
     }
 
+    private void captureCarrier(Enderman enderman, Set<String> watched, LocalPlayer player, List<Facts.SeenEntity> seen) {
+        try {
+            var state = enderman.getCarriedBlock();
+            if (state == null) return;
+            String id = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
+            if (!watched.contains(id)) return;
+            seen.add(new Facts.SeenEntity(enderman.getId(), Facts.SeenEntity.CARRIER, id,
+                    enderman.getX(), enderman.getY(), enderman.getZ(), enderman.getBbWidth(), enderman.getBbHeight(),
+                    player.hasLineOfSight(enderman) ? "sight" : null, null));
+        } catch (RuntimeException | LinkageError failure) {
+            mobs.carriedBlocksAvailable(false);
+            System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,
+                    "Carried blocks unavailable this session", failure);
+        }
+    }
+
     private void captureFrame(Entity entity, Set<String> watched, List<Facts.SeenEntity> seen) {
         try {
             if (!(entity instanceof ItemFrame frame)) return;
             var stack = frame.getItem();
             if (stack.isEmpty() || stack.is(Items.FILLED_MAP)) return;
-            String item = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+            String item = GameIds.of(stack.getItem());
             if (!watched.contains(item)) return;
             BlockPos pos = frame.getPos();
             String data = frame.getRotation() + ":" + frame.getDirection().getSerializedName();
@@ -280,7 +334,7 @@ public final class EntityCapture {
             if (stack.isEmpty()) return;
             Shown known = displays.get(display.getId());
             if (known == null || known.stack() != stack) {
-                String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+                String id = GameIds.of(stack.getItem());
                 String match = watched.contains(id) ? id : skyblockId.apply(stack).filter(watched::contains)
                         .orElseGet(() -> skin(stack).filter(watched::contains).orElse(null));
                 known = new Shown(stack, match);
@@ -312,7 +366,7 @@ public final class EntityCapture {
             Entity seat = living.getVehicle();
             if (seat != null) {
                 seen.add(new Facts.SeenEntity(seat.getId(), Facts.SeenEntity.RIDE,
-                        BuiltInRegistries.ENTITY_TYPE.getKey(seat.getType()).toString(),
+                        GameIds.of(seat.getType()),
                         seat.getX(), seat.getY(), seat.getZ(), seat.getBbWidth(), seat.getBbHeight(),
                         "rider:" + living.getId(), (long) seat.tickCount));
             }
@@ -346,7 +400,7 @@ public final class EntityCapture {
 
     private void captureBody(LivingEntity living, Set<String> types, List<Facts.SeenEntity> seen) {
         try {
-            String type = BuiltInRegistries.ENTITY_TYPE.getKey(living.getType()).toString();
+            String type = GameIds.of(living.getType());
             if (!types.contains(type)) return;
             if (deadBody(living)) {
                 seen.add(death(living));
@@ -374,9 +428,8 @@ public final class EntityCapture {
             if (mobs.hurtsWanted() && living.hurtTime > 0) captureHurt(living, type, seen);
             if (mobs.bodyArmorAvailable()) {
                 try {
-                    String equipment = String.join(",", worn(living, EquipmentSlot.HEAD),
-                            worn(living, EquipmentSlot.CHEST), worn(living, EquipmentSlot.LEGS),
-                            worn(living, EquipmentSlot.FEET));
+                    String equipment = worn(living, EquipmentSlot.HEAD) + "," + worn(living, EquipmentSlot.CHEST) + ","
+                            + worn(living, EquipmentSlot.LEGS) + "," + worn(living, EquipmentSlot.FEET);
                     seen.add(new Facts.SeenEntity(living.getId(), "armor", type, living.getX(),
                             living.getY(), living.getZ(), 0, 0, equipment, null));
                 } catch (RuntimeException | LinkageError failure) {
@@ -425,7 +478,7 @@ public final class EntityCapture {
         String type = null;
         if (mobs.bodiesAvailable() && !mobs.watchedBodies().isEmpty()) {
             try {
-                type = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
+                type = GameIds.of(entity.getType());
             } catch (RuntimeException | LinkageError failure) {
                 mobs.bodiesAvailable(false);
                 System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,
@@ -451,6 +504,7 @@ public final class EntityCapture {
             world = client.level;
             hashes.clear();
             heldHashes.clear();
+            names.clear();
             displays.clear();
             unloaded.clear();
             mobs.clear();
@@ -462,6 +516,7 @@ public final class EntityCapture {
         if (++ticks % EVERY != 0) {
             return;
         }
+        if (ticks % (EVERY * NAMES_ANEW) == 0) names.clear();
         ClientLevel level = client.level;
         LocalPlayer player = client.player;
         double range = RANGE * RANGE;
@@ -473,6 +528,7 @@ public final class EntityCapture {
         var worn = mobs.watchedWorn();
         var cases = mobs.watchedEncased();
         boolean arrows = mobs.arrowsWatched();
+        var carried = mobs.watchedCarried();
         var shown = mobs.shownItemsAvailable() ? mobs.watchedShown() : Set.<String>of();
         if (!shown.equals(shownIds)) {
             shownIds = shown;
@@ -507,20 +563,9 @@ public final class EntityCapture {
             if (entity instanceof ArmorStand stand) {
                 Component name = stand.getCustomName();
                 if (name != null && stand.isCustomNameVisible()) {
-                    String texture = null;
-                    if (mobs.tagColorsAvailable()) {
-                        try {
-                            var color = GameTexts.leadColor(name);
-                            if (color.isPresent()) {
-                                texture = "color:" + java.util.HexFormat.of().toHexDigits(color.getAsInt(), 6);
-                            }
-                        } catch (RuntimeException | LinkageError failure) {
-                            mobs.tagColorsAvailable(false);
-                            System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,
-                                    "Name-tag colours unavailable this session", failure);
-                        }
-                    }
-                    seen.add(new Facts.SeenEntity(stand.getId(), Facts.SeenEntity.NAME_TAG, GameTexts.plain(name),
+                    Name read = name(stand, name);
+                    String texture = mobs.tagColorsAvailable() ? read.color() : null;
+                    seen.add(new Facts.SeenEntity(stand.getId(), Facts.SeenEntity.NAME_TAG, read.plain(),
                             stand.getX(), stand.getY(), stand.getZ(), stand.getBbWidth(), stand.getBbHeight(),
                             texture, (long) stand.tickCount));
                 } else {
@@ -533,10 +578,13 @@ public final class EntityCapture {
                 }
             } else if (entity instanceof LivingEntity living && !living.isInvisible()) {
                 if (!ids.isEmpty()) blocks.carried(living, ids, seen);
+                if (!carried.isEmpty() && living instanceof Enderman enderman && mobs.carriedBlocksAvailable()) {
+                    captureCarrier(enderman, carried, player, seen);
+                }
                 Component name = living.hasCustomName() && living.isCustomNameVisible() ? living.getCustomName() : null;
                 seen.add(new Facts.SeenEntity(living.getId(),
                         living instanceof Player ? Facts.SeenEntity.PLAYER : Facts.SeenEntity.MOB,
-                        name == null ? null : GameTexts.plain(name),
+                        name == null ? null : name(living, name).plain(),
                         living.getX(), living.getY(), living.getZ(), living.getBbWidth(), living.getBbHeight()));
                 if (!types.isEmpty() && mobs.bodiesAvailable()) captureBody(living, types, seen);
                 if (mobs.ridingAvailable()) captureRide(living, seen);
@@ -584,6 +632,6 @@ public final class EntityCapture {
 
     private static String worn(LivingEntity entity, EquipmentSlot slot) {
         var stack = entity.getItemBySlot(slot);
-        return stack.isEmpty() ? "" : BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+        return stack.isEmpty() ? "" : GameIds.of(stack.getItem());
     }
 }

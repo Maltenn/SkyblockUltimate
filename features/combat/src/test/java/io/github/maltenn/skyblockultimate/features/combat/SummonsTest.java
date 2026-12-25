@@ -104,7 +104,7 @@ class SummonsTest {
         read();
         assertEquals(1, died.size());
         assertEquals(true, died.getFirst().get("valuable"));
-        assertTrue(game.alerts().contains("chat [SBU] Tank Zombie died (2.1M max)"));
+        assertTrue(game.alerts().contains("chat [SBU] Tank Zombie died (2.1M max health)"));
         read(tank(100));
         read();
         game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "crimson_isle", null));

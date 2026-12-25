@@ -168,7 +168,7 @@ class FishingAreasTest {
         assertTrue(values.get(Id.of("sbu.alert.line")).isEmpty());
         chat(SLUG);
         chat(SLUG);
-        assertEquals("Crimson Isle · Thunder · 6 dry", values.get(Id.of("sbu.alert.line")).orElseThrow());
+        assertEquals("Crimson Isle · 6 catches without Thunder", values.get(Id.of("sbu.alert.line")).orElseThrow());
         assertEquals(1L, values.get(Id.of("sbu.alert.line_count")).orElseThrow());
         assertEquals(previous, replay.alerts().size());
     }
@@ -227,5 +227,23 @@ class FishingAreasTest {
         assertEquals("lotus", values.get(FishingAreas.AREA).orElseThrow());
         assertEquals("Frog Prince", values.get(FishingAreas.LAST).orElseThrow());
         assertEquals(2L, values.get(FishingAreas.CATCHES).orElseThrow());
+    }
+
+    private void wear() {
+        replay.session().values().publish(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues.ARMOR_HELMET).set(
+                io.github.maltenn.skyblockultimate.domain.item.ItemReader.read(Map.of("id",
+                        io.github.maltenn.skyblockultimate.api.skyblock.HelmetDrops.HELMET), "Hat", List.of(), 1).orElseThrow());
+    }
+
+    @Test
+    void aDropTheHelmetStillHoldsCountsWhereItFell() {
+        wear();
+        chat(SLUG);
+        chat(DROP);
+        assertTrue(drops.isEmpty());
+        replay.warp("mini2A", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        assertEquals(1, drops.size());
+        assertEquals("crimson", drops.getFirst().get("area"));
+        assertEquals(2, drops.getFirst().get("count"));
     }
 }

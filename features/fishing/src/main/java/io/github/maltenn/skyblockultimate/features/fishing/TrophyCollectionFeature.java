@@ -473,7 +473,7 @@ public final class TrophyCollectionFeature implements Feature {
         long duplicates = v.get(DUPLICATES_HELD).orElse(0L);
         long keep = v.get(KEEP_HELD).orElse(0L);
         if (duplicates > 0 || keep > 0) {
-            rows.add(Ui.row("Odger", duplicates + " to fillet" + (keep > 0 ? " + " + keep + " keep" : ""), Tone.INFO));
+            rows.add(Ui.row("Odger", duplicates + " to fillet" + (keep > 0 ? " · keep " + keep : ""), Tone.INFO));
         }
         if (!v.get(SYNCED).orElse(false) || v.get(STALE).orElse(false)) {
             rows.add(Ui.hint("Open Odger's Trophy Fish to sync"));
@@ -482,7 +482,7 @@ public final class TrophyCollectionFeature implements Feature {
             v.get(ODGER_RANK).filter(key -> !key.equals(next)).ifPresent(key ->
                     rows.add(Ui.row("Odger · " + TrophyMenus.title(key), v.get(ODGER_PROGRESS).orElse(0L)
                             + (key.equals("novice") ? "/15" : "/18"), Tone.WARNING)));
-            rows.add(Ui.chip("Check Odger", Tone.WARNING));
+            rows.add(Ui.chip("Odger counts differently", Tone.WARNING));
         }
         return Ui.card(Ui.header("Trophy Fish", Ui.value(v.get(CELLS).orElse(0L) + "/72 tiers")), rows);
     }

@@ -175,7 +175,7 @@ class AreaRoundTest {
         for (int i = 0; i < 5; i++) tick();
         assertTrue(game.kernel().scheduler().pending() <= tasks);
         assertEquals(7, lines.size());
-        assertEquals("No area line", run("off"));
+        assertEquals("No line to end. Pick a place with /sbu area", run("off"));
         // Asked again, all seven count again.
         feet = SPAWN;
         run("safari bell");

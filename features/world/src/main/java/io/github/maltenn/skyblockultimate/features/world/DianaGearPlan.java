@@ -9,9 +9,13 @@ import java.util.*;
 import java.util.function.Function;
 
 record DianaGearPlan(List<Row> rows, long unknown, String hint, String order) {
-    record Row(String slot, String id, String name, Double percent, Long cost, String source) {
+    /** @param note what else to know, or empty; never where the numbers are from */
+    record Row(String slot, String id, String name, Double percent, Long cost, String note) {
         double value() { return cost == null || percent == null ? Double.POSITIVE_INFINITY : cost / percent; }
     }
+
+    /** The note of a row whose price is what crafting it costs. */
+    static final String CRAFTED = "Price to craft it";
 
     record Options(Valuation valuation, String sort, long maxMillions, Set<String> hide) {}
 
@@ -19,13 +23,13 @@ record DianaGearPlan(List<Row> rows, long unknown, String hint, String order) {
                                Function<String, Optional<CraftQuote>> quotes) {
         var builder = new Builder(book, math, options, quotes, new ArrayList<>());
         long unknown = DianaGearRead.SLOTS.stream().filter(s -> book.get(s) == null || book.get(s).id().equals("UNKNOWN")).count();
-        String hint = unknown > 0 ? "? Open Stats & Equipment" : "";
+        String hint = unknown > 0 ? "Open Stats & Equipment to read the rest" : "";
         builder.replace("helmet", "CROWN_OF_GREED", "Crown of Greed");
         builder.replace("cloak", "GOLDEN_FLEECE", "Golden Fleece");
         var pet = book.get("griffin");
         if (pet == null || book.get("petsComplete") == null) {
             unknown++;
-            if (hint.isEmpty()) hint = "? Open Pets";
+            if (hint.isEmpty()) hint = "Open Pets to read the rest";
         } else {
             if (pet.id().equals("GRIFFIN;4") && math.tier() != Rarity.MYTHIC)
                 builder.add("griffin", "GRIFFIN;5", "Mythic Griffin", null, 1, "Manticore and King Minos");
@@ -35,7 +39,7 @@ record DianaGearPlan(List<Row> rows, long unknown, String hint, String order) {
         Piece blade = book.get("weapon");
         if (blade == null) {
             unknown++;
-            if (hint.isEmpty()) hint = "? Hold your blade";
+            if (hint.isEmpty()) hint = "Hold your blade to read it";
         } else if (blade.blade()) {
             if (blade.id().equals("DAEDALUS_AXE") && blade.tiers() > 0) {
                 double current = blade.mf() != null ? blade.mf() : blade.tiers() * amount(blade.id(), "mf");
@@ -47,7 +51,7 @@ record DianaGearPlan(List<Row> rows, long unknown, String hint, String order) {
         }
         if (attrs == null || !attrs.complete()) {
             unknown++;
-            if (hint.isEmpty()) hint = "? Open Attribute Menu";
+            if (hint.isEmpty()) hint = "Open the Attribute Menu to read the rest";
         }
         if (attrs != null) attrs.byShard().forEach((id, level) -> {
             var facts = DianaGearTable.DATA.get(id);
@@ -56,7 +60,7 @@ record DianaGearPlan(List<Row> rows, long unknown, String hint, String order) {
             if (!fact.stat().equals("mf") && !fact.stat().equals("tracking")) return;
             builder.gain("attribute", id, level.name() + " " + (level.level() + 1), 0d, 0d,
                     fact.stat().equals("mf") ? fact.amount() : 0d, fact.stat().equals("tracking") ? fact.amount() : 0d,
-                    level.need(), fact.source());
+                    level.need());
         });
         String sort = options.valuation() == Valuation.NPC ? "gain" : options.sort();
         Comparator<Row> byGain = Comparator.comparingDouble((Row r) -> -r.percent());
@@ -68,7 +72,7 @@ record DianaGearPlan(List<Row> rows, long unknown, String hint, String order) {
         builder.rows.sort(Comparator.comparingInt((Row r) -> r.percent() == null ? 0 : r.cost() == null ? 2 : 1)
                 .thenComparing(order).thenComparing(byGain).thenComparing(Row::id));
         return new DianaGearPlan(List.copyOf(builder.rows), unknown, hint,
-                sort.equals("value") ? "coins per +1%" : "by " + sort);
+                sort.equals("value") ? "coins per +1%" : sort);
     }
 
     private record Builder(DianaGearBook book, DianaGearMath math, Options options,
@@ -84,20 +88,18 @@ record DianaGearPlan(List<Row> rows, long unknown, String hint, String order) {
         }
 
         void step(String slot, String id, String name, Double oldM, Double oldT, int multiplier) {
-            var facts = DianaGearTable.DATA.get(id);
             var t = amount(id, "tracking");
             gain(slot, id, name, oldM, oldT, amount(id, "mf") * multiplier, t == null ? 0d : t,
-                    1, facts.stream().map(DianaGearTable.Fact::source).distinct().reduce((a, b) -> a + " / " + b).orElseThrow());
+                    1);
         }
 
-        void gain(String slot, String id, String name, Double oldM, Double oldT, double m, double t,
-                  int count, String source) {
+        void gain(String slot, String id, String name, Double oldM, Double oldT, double m, double t, int count) {
             var gain = math.gain(oldM, oldT, m, t);
             if (gain.isPresent() && gain.getAsDouble() > 0)
-                add(slot, id, name, gain.getAsDouble() * 100, count, source);
+                add(slot, id, name, gain.getAsDouble() * 100, count, "");
         }
 
-        void add(String slot, String id, String name, Double percent, int count, String source) {
+        void add(String slot, String id, String name, Double percent, int count, String note) {
             if (options.hide().contains(id) || !slot.equals("attribute") && book.owns(id)) return;
             Long cost = null;
             if (options.valuation() != Valuation.NPC) {
@@ -105,11 +107,11 @@ record DianaGearPlan(List<Row> rows, long unknown, String hint, String order) {
                 if (quote.isPresent()) {
                     double price = quote.get().unitCost() * count;
                     if (Double.isFinite(price) && price > 0) cost = Math.max(1L, Math.round(price));
-                    if (quote.get().route() == CraftQuote.Route.CRAFT) source += " · craft";
+                    if (quote.get().route() == CraftQuote.Route.CRAFT) note = note.isEmpty() ? CRAFTED : note + " · " + CRAFTED;
                 }
                 if (options.maxMillions() > 0 && (cost == null || cost > options.maxMillions() * 1_000_000)) return;
             }
-            rows.add(new Row(slot, id, name, percent, cost, source));
+            rows.add(new Row(slot, id, name, percent, cost, note));
         }
     }
 }

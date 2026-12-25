@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.garden;
 
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayDeque;
 import java.util.Arrays;
@@ -14,6 +15,12 @@ final class ToolCheck {
     private static final List<String> GENERIC = List.of("ROOKIE_HOE", "BASIC_GARDENING_HOE",
             "ADVANCED_GARDENING_HOE", "BASIC_GARDENING_AXE", "ADVANCED_GARDENING_AXE",
             "SAM_SCYTHE", "GARDEN_SCYTHE");
+
+    /**
+     * How long the counter may stand still while farming before it counts as stuck. Nobody has measured how often
+     * Hypixel sends it, and another mod had to widen its window from 5 to 30 seconds (Skyblocker pull request 2787).
+     */
+    static final Duration PATIENCE = Duration.ofSeconds(30);
 
     private enum Family {
         WHEAT("THEORETICAL_HOE_WHEAT", "Wheat hoe"),
@@ -51,6 +58,8 @@ final class ToolCheck {
     private final Deque<Seen> blocks = new ArrayDeque<>();
     private final Deque<Seen> drops = new ArrayDeque<>();
     private final Deque<Instant> gains = new ArrayDeque<>();
+    /** The first Farming XP since the counter moved, the tool changed or the player paused. */
+    private Instant still;
     private final int[] counts = new int[Family.values().length];
     private Instant lastXp;
     private Instant activity;
@@ -70,6 +79,7 @@ final class ToolCheck {
                 .map(Number::longValue).orElse(null);
         if (!next.equals(identity) || !Objects.equals(counter, value)) {
             gains.clear();
+            still = null;
             stalled = false;
         }
         identity = next;
@@ -80,6 +90,7 @@ final class ToolCheck {
         active(now);
         lastXp = now;
         if (held != null && counter != null) {
+            if (still == null) still = now;
             gains.addLast(now);
             if (gains.size() > 4) gains.removeFirst();
         }
@@ -145,6 +156,7 @@ final class ToolCheck {
         blocks.clear();
         drops.clear();
         gains.clear();
+        still = null;
         confirmed = null;
         stalled = false;
         lastXp = null;
@@ -178,13 +190,15 @@ final class ToolCheck {
         }
         if (!counterCheck) {
             gains.clear();
+            still = null;
             stalled = false;
-        } else if (blocks.isEmpty() && drops.isEmpty() && gains.size() == 4 && !gains.getFirst().isBefore(since)) {
+        } else if (blocks.isEmpty() && drops.isEmpty() && gains.size() == 4 && !gains.getFirst().isBefore(since)
+                && !now.isBefore(still.plus(PATIENCE))) {
             stalled = true;
             confirmed = null;
         }
         String name = held == null ? "" : held.name();
-        if (stalled) return new State("wrong", "", "", name, "Not counting", "counter");
+        if (stalled) return new State("wrong", "", "", name, "Crops not counting", "counter");
         if (confirmed == null) return State.IDLE;
         String status = held == null ? (generic ? "generic" : "no_tool")
                 : held.equals(confirmed.crop) ? "ok" : "wrong";

@@ -32,11 +32,13 @@ import io.github.maltenn.skyblockultimate.domain.command.CompletionResult;
 import io.github.maltenn.skyblockultimate.domain.command.RecipeCommand;
 import io.github.maltenn.skyblockultimate.domain.command.SkyblockCompletions;
 import io.github.maltenn.skyblockultimate.domain.command.SkyblockCompletions.Options;
+import io.github.maltenn.skyblockultimate.domain.command.SocialBook;
 import io.github.maltenn.skyblockultimate.domain.command.StashWaiting;
 import io.github.maltenn.skyblockultimate.domain.session.GameSession;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -65,6 +67,7 @@ public final class CommandCompletion {
     private static final Setting<Boolean> PLAYERS = Setting.toggle(ID + ".players", true);
     private static final Setting<Long> LIMIT = Setting.wholeNumber(ID + ".limit", 50, 10, 200).more();
     private static final Kept<StashWaiting> STASH = new Kept<>(StashWaiting::new);
+    private static final Kept<SocialBook> SOCIAL = new Kept<>(SocialBook::new);
     private static CommandCompletion instance;
     private static boolean failed;
     private boolean active;
@@ -142,6 +145,7 @@ public final class CommandCompletion {
             host.revision = -1;
             context.own(() -> host.active = false);
             STASH.open(context);
+            SOCIAL.open(context);
             host.memory.enabled(host.settings.get(LEARN));
             context.own(host.settings.onChange(LEARN, value -> {
                 host.memory.enabled(value);
@@ -157,6 +161,7 @@ public final class CommandCompletion {
             context.on(ChatReceived.class, event -> {
                 host.learner().chat(event);
                 host.stash().chat(event, host.session.patterns());
+                if (host.settings.get(PLAYERS)) host.social().chat(event, host.session.patterns(), host.memory);
             });
         };
         return new FeatureDescriptor(Id.of(ID), Scope.skyblock(), RulesRating.SAFE, true,
@@ -180,11 +185,24 @@ public final class CommandCompletion {
         return STASH.of(session.values());
     }
 
+    private SocialBook social() {
+        return SOCIAL.of(session.values());
+    }
+
+    /** A published list of names, without members whose name is not known yet. */
+    private List<String> names(String id) {
+        String text = session.values().get(Id.of(id)).map(Object::toString).orElse("");
+        return Arrays.stream(text.split(", ")).filter(name -> !name.isEmpty() && !name.equals("Member")).toList();
+    }
+
     private void context() {
         var player = Minecraft.getInstance().player;
         sources.context(profile(), session.values().get(SkyblockValues.ISLAND).orElse(""),
                 player == null ? "" : player.getName().getString(), learner());
         sources.stash(stash());
+        // Published by the party features. Without them, the names seen in chat serve.
+        social().party(names("party.members"), names("party_invite.names"));
+        sources.social(social());
     }
 
     public static Optional<CompletionResult> query(String input, int cursor) {

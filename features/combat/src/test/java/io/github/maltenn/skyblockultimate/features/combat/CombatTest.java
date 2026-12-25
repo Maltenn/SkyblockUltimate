@@ -532,6 +532,12 @@ class CombatTest {
         assertEquals(Optional.of("1,500/2,000,000 XP"), values.get(SlayerRng.XP));
         harness.accept(sidebar("Slayer Quest", "Conjoined Brood V"));
         assertEquals(Optional.of("Tarantula Broodfather V"), values.get(SlayerTracker.BOSS));
+        // The sidebar's name for the tier V wolf has not been recorded: both spellings are one quest.
+        for (String name : List.of("Packmaster Soul V", "Sven Packmaster V")) {
+            harness.accept(sidebar("Slayer Quest", name));
+            assertEquals(Optional.of("Sven Packmaster V"), values.get(SlayerTracker.BOSS));
+        }
+        assertEquals(java.util.OptionalLong.of(100_000), SlayerProfit.questCost("Sven Packmaster V"));
         harness.accept(sidebar("Slayer Quest", "Bloodfiend IV"));
         assertEquals(Optional.of("Riftstalker Bloodfiend IV"), values.get(SlayerTracker.BOSS));
     }
@@ -566,13 +572,6 @@ class CombatTest {
     }
 
     @Test
-    void theBoxTakesTheColourOfTheHellionShield() {
-        assertEquals(DaggerAdvice.Attunement.ASHEN.color(),
-                BossHighlight.shieldColor(List.of("Inferno Demonlord 5M❤", "ASHEN \u26688")).orElseThrow());
-        assertTrue(BossHighlight.shieldColor(List.of("Inferno Demonlord 5M❤", "02:41")).isEmpty());
-    }
-
-    @Test
     void rareRoamersAreOutlinedOnTheirIslandOnly() {
         Settings settings = harness.kernel().services().get(Settings.class);
         settings.set(BossHighlight.BOX, false);
@@ -591,22 +590,6 @@ class CombatTest {
         harness.accept(new Facts.Location("mini2A", "SKYBLOCK", null, "combat_3", null));
         harness.accept(ghoul);
         assertEquals(List.of(), harness.services().worldShapes().shapes());
-    }
-
-    @Test
-    void rngLineIsHiddenOnlyWithAChosenDrop() {
-        String line = "   RNG Meter - 9,000 Stored XP";
-        harness.accept(sidebar("Slayer Quest", "Revenant Horror IV"));
-        assertFalse(harness.services().chatFilter().decide(line).hide());
-        meterMenu("Revenant Horror RNG Meter", "Slayer XP: 8,500/10,000");
-        assertTrue(harness.services().chatFilter().decide(line).hide());
-        harness.kernel().services().get(Settings.class).set(SlayerTracker.RNG_QUIET, false);
-        assertFalse(harness.services().chatFilter().decide(line).hide());
-        harness.kernel().services().get(Settings.class).set(SlayerTracker.RNG_QUIET, true);
-        harness.accept(sidebar());
-        assertTrue(harness.services().chatFilter().decide(line).hide(), "the reward of the quest just ended");
-        now = now.plusSeconds(20);
-        assertFalse(harness.services().chatFilter().decide(line).hide(), "the card no longer counts it");
     }
 
     @Test

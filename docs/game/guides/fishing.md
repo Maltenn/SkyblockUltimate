@@ -397,9 +397,9 @@ Trophy Chance formula is the same.
   `sea_creatures.csv` (#815). Skyblocker still has the older ones.
 - **Pity for frogs:** 50 and probably 150 (Common Frog 100 and 300), not the fish's 100 and 600 that
   `TrophyCollection` counts. Confirm Diamond before showing a countdown.
-- **Speed cap hint:** show Fishing Speed against the island's cap and say when a speed bait is wasted.
+- **Speed cap hint** (have, `fishing.ready_check`)**:** show Fishing Speed against the island's cap and say when a speed bait is wasted.
 - **"What can I catch here":** trophies possible now (place, weather, gear, Mana), with chances and missing tiers.
-- **Warn before casting:** Treasure Hook or Tera Shell Necklace on a trophy hunt, two Hunter pieces or a Red
+- **Warn before casting:** Treasure Hook or Tera Shell Necklace on a trophy hunt (have), two Hunter pieces or a Red
   Sweater when fishing for sea creatures, an enchanted rod for Vanille.
 - **XP advice:** the averages above plus the player's own catches per hour name the best island, and say
   when a hotspot lowers the XP (Atoll, Crimson Isle).

@@ -451,7 +451,7 @@ Measure (above). After that, and only if the numbers ask for it:
 
 ## Fishing crowds (#354, `performance.fishing`)
 
-Off by default. Enable it anywhere on SkyBlock. The **Fishing focus** card is also hidden by
+Off by default. Enable it anywhere on SkyBlock. The **Crowded fishing spot** card is also hidden by
 default and can be pinned in `/sbu hud`. It shows the reason, hidden and nearby hooks, fishing
 particles dropped per second, sounds thinned and the last FPS comparison.
 
@@ -756,6 +756,39 @@ both flames for flicker, try hiding them and check for a strip at maximum loweri
 Tune the defaults and compare the burning value with visible flames during Blaze
 slayer, lava exposure and Kuudra.
 
+## Fire on mobs (`performance.entity_fire`) and your own name (`performance.own_name`)
+
+Two switches without settings, both off by default and only on SkyBlock.
+
+- **Fire on mobs** leaves out the flames on burning mobs, players and other entities, so a burning boss stays
+  readable. Fire blocks, particles and the flames on your own screen ([above](#fire-overlay-performancefire))
+  are not touched.
+- **Your own name tag** shows your name in third person as the game draws other players' names. It stays away
+  from the character in the inventory, in first person, with the HUD hidden (F1), while you are invisible and
+  while something rides you.
+
+They use the experimental `RenderLimits.hideEntityFire()` and `showOwnName()`. The first clears one flag of an
+entity that is already prepared for drawing. The second lifts only vanilla's rule "not whoever the camera
+follows". A missing hook leaves vanilla drawing. **Fire on mobs** and **Own name tag** in `/sbu diagnostics` show
+their state.
+
+**Not verified live:** what Hypixel puts in your own tag (rank, level), and whether a pet or cosmetic counts as
+riding you and hides it. Optional playtest step `entity_looks`.
+## Frost overlay (`performance.frost`)
+
+Off by default. The game draws ice around the screen of a freezing player, on the Critter Safari in the Icy Biome, where it
+covers the edges you search for small critters. Turned on, the frost is gone.
+
+| Under `performance.frost.` | Default | Effect |
+| --- | --- | --- |
+| `opacity` | 0 | Keep 0 to 100% of the game's own strength. |
+| `where` | everywhere | `safari` keeps the frost as a warning on other islands. |
+
+Only the picture changes: you freeze as before, and our Cold readings stay. The strength is read once a tick; without the
+hook the game draws its frost (**Frost overlay** in `/sbu diagnostics`).
+
+Not verified yet: which other islands freeze the player this way. Glacite's cold may use it, so compare there.
+
 ## Player armor (performance.armor)
 
 Off by default. On busy islands, skip other players' chestplates, leggings and boots,
@@ -914,6 +947,23 @@ Switching worlds clears playback. Hold a tool in first person before checking
 have fired. A missing or failed hook leaves vanilla drawing in place.
 The Boolean `performance.held_item_available` reports the same health while enabled.
 
+## Still hand on updates (`performance.held_still`)
+
+On by default, no settings. Hypixel sends a tool again whenever its lore or a counter changes, and the
+game answers each time by lowering the hand and raising it again, as if you had changed items. On
+SkyBlock the new version now takes the old one's place without that dip, in both hands.
+
+| Update | Hand |
+| --- | --- |
+| Same SkyBlock ID and unique ID, whatever else changed (lore, name, counters, enchantments, glint) | stays still |
+| Item without a unique ID: only the lore changed | stays still |
+| Another ID, unique ID, item type, item model or stack size, or not a SkyBlock item | animates as usual |
+
+Drawing only. An update can still interrupt block breaking as in vanilla; this feature does not touch
+that. The swing from [Held item](#held-item-performanceheld_item) also goes on through such updates.
+Off SkyBlock and right after a warp the vanilla animation plays. If the hook is missing or fails it
+stays vanilla too: **Still held item** in `/sbu diagnostics`.
+
 ## Smooth teleport (`performance.smooth_teleport`)
 
 Off by default. On SkyBlock, enable it for an ease-out after an Aspect of
@@ -970,8 +1020,8 @@ gone. Features ask `RealChunks`, which also refuses the far chunks of Bobby and 
 - Each arriving chunk is compared with the remembered one. When most of at least twelve differ, the map was replaced:
   everything from earlier visits goes at once. A chunk that comes back shows as the server sends it.
 - Files are `skyblockultimate/terrain/<island>.bin`: blocks, biomes and light only. No signs, heads, chests, mobs or names.
-  At most 4096 chunks for an island, none older than 45 days. A damaged file, or one from another Minecraft version,
-  starts anew.
+  At most 4096 chunks for an island, none older than 45 days. A damaged file, or one from another Minecraft version or
+  from before 2026-12-25 (the packing changed, #1374), starts anew.
 
 **Beside other mods.** With Bobby installed ours stays off and says so in `/sbu terrain`. It also steps aside for any other mod
 that hands out its own far chunks. Sodium has its own hooks; a Sodium version they do not fit switches the feature
@@ -987,31 +1037,84 @@ The renderer asks for a chunk in few places, and only those get the remembered o
 - A chunk leaving the window is still in the game's store without light when it comes back into the window. It needs its stand-in too.
 - Sodium clears a chunk's marks when the server's "forget" arrives, which can be some frames after we took over.
 - The game keeps drawing what it built for a chunk that is gone, so forgetting in plain sight needs a full redraw.
+- Remembered ground stays packed (#1374). A column in view holds the same bytes as the book, each section packed alone.
+  A section is unpacked when the renderer reads it, on whatever thread that is, and let go after five seconds without a
+  read (`FarColumn`). What a column says never changes, so two threads that unpack the same section get the same ground.
+- The client thread should not unpack. The game builds a new section only when `SectionUpdateTracker.hasAllNeighbors`
+  says yes, so that also waits until the writer thread has unpacked the ground around it. Sodium has no such gate: for
+  it the writer thread unpacks every section daylight reaches, and the ones above and below, before the column shows.
+  A section built a second time (a block changed beside remembered ground) unpacks where it is read.
+- Light that the server sent in the same frame is still written to by the light engine, so a leaving chunk copies the
+  layers that are not the same all over (a few at the surface) and shares one layer for each of the others.
 
 ### Checked
 
 `-PsbuTerrain` ([testing.md](testing.md)) builds a landscape, walks off and compares pictures. Remembered ground is
-the same picture as real ground, pixel for pixel, and so is its light. Checked alone, with Sodium 0.9.4 and with Iris 1.12.4,
-Smart skip on. With Complementary Reimagined r5.10.1 a few pixels differ (under 0.001 %). It also covers ground that changed while away, quick teleports in all directions, another world, the next visit
+the same picture as real ground, pixel for pixel, and so is its light, also when it is built a second time from the packed
+bytes. Checked alone, with Sodium 0.9.4 and with Iris 1.12.4, Smart skip on (since the packing changed on 2026-12-25: alone and
+with Sodium; not again with Iris, a shader pack or Bobby). With Complementary Reimagined r5.10.1 a few pixels differ (under 0.001 %). It also covers ground that changed while away, quick teleports in all directions, another world, the next visit
 from disk, a dungeon and forgetting. With Bobby 5.2.18 ours steps aside and our features do not take its ground for loaded.
 
 ### Cost
 
-Measured on ordinary Minecraft terrain (637 chunks, a cloud machine that was busy with another test):
+Measured with `-PsbuTerrain=cost` ([testing.md](testing.md)) on ordinary Minecraft terrain: 17 x 17 chunks, laid out again
+and again around a server that sends 5 chunks. A cloud machine without a graphics card, shared with other tests
+(2026-12-25, #1374). Bytes and counts repeat from run to run. Times are from two or three runs each and differ up to
+threefold between runs: read them as "about". "Before" is the first version (#1278), which kept every chunk in view unpacked.
 
-| What | Where | Per chunk |
+| What | Before | Now |
 | --- | --- | --- |
-| Copying blocks and light as a chunk leaves | client thread | about 0.05 ms, 0.3 ms at worst |
-| Packing for the file | writer thread | 0.7 ms |
-| Unpacking | writer thread | 0.3 ms |
-| Memory while in view | | 72 KB, so roughly 80 MB at 16 chunks |
-| On disk | | 9 KB |
+| Memory for remembered ground at 8 chunks (204 in view) | 24 to 25 MB | about 7 MB |
+| ... at 16 chunks (1068 in view) | 80 to 87 MB | 21 to 24 MB |
+| ... at 32 chunks (3776 in view) | 256 to 267 MB | 44 to 46 MB |
+| Client thread while standing, 16 chunks | 1.8 KB a tick, about 0.07 ms | 0.2 KB a tick, about 0.05 ms |
+| Switch on, nothing remembered | 1.2 KB a tick, about 0.04 ms | 0.1 KB a tick, about 0.015 ms |
+| Switch off | nothing | nothing (under what the measuring costs) |
+| Walking, a new chunk row every 10 ticks, 16 chunks | 36 KB and 0.3 ms a tick | 21 KB and 0.27 ms a tick |
+| ... of that, one chunk leaving | 29 KB, 0.03 ms | 15 KB, 0.02 ms |
+| 1068 chunks coming into view, all our hooks together | 24 to 37 ms, 0.6 MB | 16 to 26 ms, 0.9 MB |
+| Sections built for them (worker threads) | 1777 | 1778 |
+| The island's file read until all ground is in view | 1.9 to 4.6 s | 0.8 to 2.2 s |
+| Packing a chunk (writer thread) | 0.34 ms | 0.55 ms |
+| On disk and in the book, per chunk | 6.7 KB | 6.2 KB |
 
-New chunks come into view for at most about 2 ms in a tick. Nothing runs while the switch is off.
+- **Memory** is now mostly the island's book: every remembered chunk packed, 6 KB each on this terrain (9 KB on the first
+  test landscape), 25 MB at the limit of 4096 chunks, whatever the distance. A chunk in view adds about 3 KB of the game's
+  own bookkeeping. About 5 MB of each number above is not ours (the test's own lines). Ground just unpacked is held for five
+  seconds: right after 3776 chunks came into view the heap was 64 MB, with Sodium 104 MB.
+- **What the graphics card gets** is the same as for real chunks, since the pictures are the same. Vertices in view, looking
+  one way: 0.15 million with the server's 5 chunks alone, 0.4 million at 8, 1.2 million at 16, 1.9 million at 32. Sections
+  drawn: 100, 250, 760, 1250. This is the cost that is left, and the test machine cannot say what it does to FPS.
+- **Sections to build** are the same number as before, once for each arrival: the worker threads mesh them and each
+  costs the client thread the game's own copy (about 0.02 ms and 23 KB, 3 KB of it for our stand-in chunk).
+- **Changing the render distance or a far teleport** takes every chunk outside the new window at once: 18 to 37 ms and
+  9 MB for about 270 chunks, once (before: 12 MB). Their blocks are copied, since such a chunk can still change.
+- **With Sodium 0.9.4:** memory 9, 26 and 60 MB (before 16, 89 and 280), walking 17 KB a tick (before 33). Sodium has
+  no gate like the game's, so what the writer thread did not unpack beforehand is unpacked inside Sodium's own copy of a
+  section, on the client thread. That copy now takes about 0.05 ms and 42 KB a section, before 0.025 ms and 37 KB: about
+  70 ms more client thread time while 1068 chunks arrive, spread over the seconds that takes. Unpacking more beforehand
+  (from two sections below the lowest lit one upwards) should take most of it back and is the next step; it costs
+  memory for those five seconds.
+- Worst single ticks were 2 to 14 ms in every run, before and now, also while nothing happened: the machine, not the code.
+
+**The distance setting overrules the game's render distance.** With 16 chosen, a player whose own render distance is 8
+gets 16 chunks drawn wherever ground is remembered. For a feature the player switches on that is the point. For a default
+it would undo a choice made for a weak PC.
 
 ### Not verified yet
 
-- Real islands on Hypixel, and FPS on a real graphics card. More ground costs FPS, which is why it is off by default.
+- **FPS on a real graphics card**, with and without Sodium. Here the picture is drawn by the processor, which says nothing.
+  `-PsbuTerrain=cost` prints frames a second with and without remembered ground at 8, 16 and 32 chunks: run it on a PC
+  with a graphics card (10 minutes, also with `-PsbuMods=<folder with Sodium>`).
+- **Real islands on Hypixel:** how many chunks the server sends there (if it sends 8 or more, a distance of 8 adds nothing),
+  how large the files get (the Hub and the Crimson Isle are built denser than this test's terrain), whether the "map has
+  changed" check holds on a real rebuild, and that nothing shows in a dungeon or on a private island.
+- **Video memory.** Not measured; it follows the vertices above.
+- **Time until the ground stands** on arrival came out between 3.7 and 13 s here, before and now, because meshing shares
+  four busy cores. On a player's PC it should be far shorter; not measured.
+- **A second build of a section beside remembered ground** (a block changes at the edge of what the server sends) unpacks
+  up to 27 sections on the client thread, about 0.02 ms each. Seen only as part of the walking numbers above.
+- Iris, a shader pack and Bobby were not run again after the packing changed.
 
 ## Dropped item outlines (`performance.drop_outline`)
 
@@ -1165,6 +1268,24 @@ Isle would change across the whole sky. An overworld sky disc has its own colour
 so only the horizon may change. Check Sodium and Iris on 26.4 with shaders. Only
 26.2 compatibility was inspected. Use the optional Crimson playtest step.
 
+## Less fog (`performance.air_fog`)
+
+Off by default. Moves the haze in the air farther away on the islands you list.
+
+| Under `performance.air_fog.` | Default | Effect |
+| --- | --- | --- |
+| `islands` | `crimson_isle` | Island ids or live modes separated by commas, or `all` |
+| `distance` | 256 | Blocks the air stays clear for, 96 to 512 |
+
+Only the haze moves, and only outwards. The fog at the edge of the render distance stays, so ground that is not
+loaded stays hidden. Blindness, darkness, water, lava and powder snow have fog of their own that this never touches,
+and a boss bar that asks for world fog keeps it. Dungeons, Kuudra's Hollow and unknown islands are never changed,
+also with `all`. Rain haze on a listed island moves too.
+
+The rule is `RenderLimits.clearAir(blocks)`, drawn by the optional `AirFogMixin`. Without it the game's fog stays.
+`/sbu diagnostics` shows **Air fog**. **Not verified yet:** the look on the Crimson Isle, Sodium and shader packs,
+which draw their own fog. Playtest step `slayer_view`.
+
 ## One room only (`RenderLimits.Local`)
 
 Not a setting of this pack: features ask for it where a puzzle needs it (Dance Room, Mirrorverse parkour,
@@ -1247,9 +1368,9 @@ drops. The marker reports the mixin class, so verify both injections in game.
 
 ### Values and triggers
 
-The hidden **Particles** card shows the profile (warning tone in a storm), drops/s and
+The hidden **Particles** card shows the profile (with "many particles" in a storm), hidden particles a second and
 share, block effects/s, protected type count and relevant missing hooks. It sits below
-Fishing focus. Values use the prefix `performance.particles_`.
+Crowded fishing spot. Values use the prefix `performance.particles_`.
 
 - `active` means this feature has rules applied. `profile` is busy, combat, garden or other.
   `storm` indicates the stronger table and `protected` counts distinct watched and manual exemptions.

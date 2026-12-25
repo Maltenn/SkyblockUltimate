@@ -118,7 +118,8 @@ public final class SidebarParser {
         String title = CleanText.clean(fact.title().plain()).strip();
         Matcher mode = matches(SidebarPatterns.PROFILE_MODE, title);
         if (out.profileMode == null && mode != null) {
-            out.profileMode = Objects.requireNonNullElse(mode.group("mode"), title.endsWith("☀") ? "Stranded" : "Ironman");
+            out.profileMode = Objects.requireNonNullElse(mode.group("mode"),
+                    title.endsWith("Ⓑ") ? "Bingo" : title.endsWith("☀") ? "Stranded" : "Ironman");
         }
         return out.build(new Sidebar(title, lines, sections, unparsed, bars == null ? Map.of() : bars,
                 symbols == null ? Map.of() : symbols,
@@ -235,7 +236,6 @@ public final class SidebarParser {
     }
 
     private Matcher matches(TextPattern declared, String line) {
-        Matcher matcher = catalog.compiled(declared).matcher(line);
-        return matcher.matches() ? matcher : null;
+        return catalog.match(declared, line);
     }
 }

@@ -133,7 +133,7 @@ Read the last one before picking up anything the other side started.
   In a game test, `pressKey` carries no Ctrl: send a `KeyEvent` with `MOD_CONTROL` to test a shortcut.
   Round 14 (#1444, 2026-12-25) compared about 2,700 settings of SkyHanni, Skyblocker, Skysoft and Feesh with ours, one by one: what was
   built, what stays open and why is in [docs/audits/options/](docs/audits/options/). Read the page of your area before adding a setting.
-  New experimental api: `ActionBarReceived`, `GroundDrops`, `VisibleBlocks.landing`, `SlotLabelKey`. Every marker of a feature has a
+  New experimental api: `ActionBarReceived`, `VisibleBlocks.landing`, `SlotLabelKey`. Every marker of a feature has a
   category in Waypoint look (`world.waypoint_style`).
   Lines of this work stand here, not in the long list above, which conflicts on every merge.
 
@@ -185,11 +185,22 @@ Read the last one before picking up anything the other side started.
 - **Batch #1343 (2026-12-24):** Income features default to a price source `auto`, which follows `prices.valuation` (NPC on Ironman). A saved source wins, no NPC price means unknown, and market costs are left out there.
 - **Swarm batch 1 (2026-12-24):** Beach Ball, players still to gift, Carnival perks, contest calendar, Egglocator trail, commission calls, fishing cues and Garden
   alerts. Several features may now write lines on one menu icon (`Tooltips.addMenu`). A player name in a pattern example must be made up, never copied from a mod's comment or a recording.
+- **Swarm batch 2 (2026-12-24):** 20 branches: greenhouse layouts, party commands, fishing profit and costs, `/sbu mute`, chat words, bank interest, Kat,
+  Shiny Pigs, Christmas presents in the lobby. New experimental reads: `PlayerPosition.biome()` and `bobber()`, `ReeledItems`, `GameContextLeaving` (settle what is pending before
+  a warp clears it). `/sbu chat <word>` goes to the feature that registers `chat`; `hidden` and `history` are the mod's own.
+- **Swarm batch 3 (2026-12-24):** 12 branches: Bingo card, treasure chest loot, Crystal Hollows pass, skill goals (`/sbu skill`) and Earnings by day, week, month and mayor,
+  Zealots and area minibosses, prices on ground drops, Sven Tier V, `/sbu remind`, `/last`, shard goals, minion payback, corpse keys and Rift buttons. New experimental reads:
+  `GroundItems` (a feature that names a drop claims it with `label()`, so it never gets two), tracker periods in `api.track`, `PcClock`, `WalkedPaths.dangers`, `RenderLimits.veil()` and `clearAir()`. Hiding a name tag beats another feature's edit of its text.
 - **Own kills (PR #1359, #1361, 2026-12-24):** to count the player's kills use the experimental `api.world.KillCredited` (left clicks, and bow or ability kills through
   Combat XP); `MobDied` is every death in sight. A feature test that posts a hand-made event does not prove the game ever sends it: also feed real facts once.
 - **One guide line at a time (PR #1348, 2026-12-24):** the experimental `api.world.GuideLines` decides which guide of all modules draws its ground line. A guide that
   draws one joins with a `Rank`, looks for a way only while `waits()` is false, calls `lead(found)` before drawing and `rest()` when done; marks and rounds stay (`Lead.pause`).
   Ranks and reasons: [combat-fishing.md](docs/combat-fishing.md#one-line-at-a-time). Add a new guide to `OneLineTest` in `bench`. What the player is doing now ranks above what is on by default.
+
+- **The mod itself lighter (#1374, 2026-12-25):** about half the garbage in steady play, island changes and drawing, 7 MB less memory, a 13 MB jar
+  instead of 17. Numbers and rules: [own-cost.md](docs/own-cost.md#the-whole-mod-second-round-1374-2026-12-25). `BudgetTest` now also plays guides,
+  moments and warps: over a limit, make the feature cheaper first. Far terrain takes a sixth of its memory at 32 chunks and stays off by default
+  until somebody measures FPS on a real PC: `-PsbuTerrain=cost` ([performance.md](docs/performance.md#far-terrain-performancefar_terrain)).
 
 - **Whole-mod bug sweep (#1419, 2026-12-24):** about 200 fixes, [overview](docs/audits/2026-12-24/sweep/README.md). For every feature: a value others read comes from a
   `SharedReading`, never from one card; forget on `ProfileSwitch`, not when the id arrives; redraw on `Tracker.onReset`; rest on a visited island or Garden (`ownOnly`).
@@ -244,7 +255,7 @@ Read the last one before picking up anything the other side started.
 
 - **Guided playtest (#425, 2026-12-17):** `/sbu playtest [start <area> [full]|next|back|skip|mark|mic on|stop]`
   walks a player through every feature that needs a live check (route in
-  `domain/src/main/resources/skyblockultimate/playtest.json`, 141 steps in 10 areas, about 2.25 h
+  `domain/src/main/resources/skyblockultimate/playtest.json`, 461 steps in 12 areas, 54 of them
   required; steps verify QoL features, looks are left to the overhaul; a run turns on the features it tests as unsaved overrides), records as `/sbu record` does; the player screen-records and `tools/playtest/frames.py` cuts the video
   into frames per step for review against each step's checks (Marc, 2026-12-17). The opt-in microphone and
   `tools/playtest/report.py` (local Whisper) still work. Guide: [docs/guides/playtest.md](docs/guides/playtest.md).

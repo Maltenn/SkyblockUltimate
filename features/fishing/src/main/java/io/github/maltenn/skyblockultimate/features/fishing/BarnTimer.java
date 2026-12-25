@@ -298,7 +298,7 @@ public final class BarnTimer implements Feature {
     private record Card(long own, long cap, long total, long lobby, long age, long alert, long remaining,
             long warn, long last, long kills, long average, boolean lowerBound, boolean learned) {}
 
-    private static String time(long seconds) {
+    static String time(long seconds) {
         return seconds < 0 ? "-" : seconds / 60 + ":" + (seconds % 60 < 10 ? "0" : "") + seconds % 60;
     }
 
@@ -311,12 +311,12 @@ public final class BarnTimer implements Feature {
         rows.add(Ui.row("Your creatures", c.own + "/" + c.cap, count));
         rows.add(Ui.meter(Math.min(1f, (float) c.own / c.cap), count));
         if (c.lobby > 0) rows.add(Ui.row("All nearby", c.total + "/" + c.lobby, Tone.NEUTRAL));
-        rows.add(Ui.row("Despawn in", time(c.remaining),
-                c.remaining >= 0 && c.remaining <= c.warn ? Tone.DANGER : Tone.NEUTRAL));
+        if (c.remaining >= 0) rows.add(Ui.row("Despawn in", time(c.remaining),
+                c.remaining <= c.warn ? Tone.DANGER : Tone.NEUTRAL));
         if (c.last >= 0) rows.add(Ui.row("Last cleared at", time(c.last) + " · " + c.kills + " killed", Tone.NEUTRAL));
         if (c.average >= 0) rows.add(Ui.row("Avg time to clear", time(c.average), Tone.NEUTRAL));
-        if (c.lowerBound) rows.add(Ui.hint("At least: creatures were already alive"));
-        if (c.learned) rows.add(Ui.hint("cap learned from chat"));
+        if (c.lowerBound) rows.add(Ui.hint("Some were here before the timer began"));
+        if (c.learned) rows.add(Ui.hint("Limit read from chat"));
         return Ui.card(Ui.header("Barn timer", Ui.value(time(c.age), age)), rows);
     }
 }

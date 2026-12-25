@@ -19,6 +19,9 @@ class SkillReadersTest {
                 assertTrue(NetWorthPatterns.bound(NetWorthTest.item("A", null, List.of(example), Map.of())));
             else if (p == ProfilePatterns.MENU) menu(example);
             else if (p == ProfilePatterns.COUNTER) assertTrue(menu("Mining LIV", example).percent() > 0);
+            else if (p == ProfilePatterns.TOTAL)
+                assertTrue(SkillXp.menu(new MenuItem(1, "paper", Optional.empty(), 1, "Foraging LVII",
+                        List.of("Max Skill level reached!", example))).orElseThrow().total() > 1e8);
             else assertTrue(menu("Mining LIV", example).max());
         }
         assertEquals(54, menu("Mining LIV").level());

@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.command.ClipboardText;
 import io.github.maltenn.skyblockultimate.api.command.CommandAliases;
+import io.github.maltenn.skyblockultimate.api.command.CommandOffers;
 import io.github.maltenn.skyblockultimate.api.command.HelpOffers;
 import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.command.PromptKeys;
@@ -11,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.command.RadialMenus;
 import io.github.maltenn.skyblockultimate.api.command.ShareOffers;
 import io.github.maltenn.skyblockultimate.api.event.EventPriority;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.GameContextChanged;
 import io.github.maltenn.skyblockultimate.api.feature.ServerChanged;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudLayer;
@@ -33,6 +35,7 @@ import io.github.maltenn.skyblockultimate.api.presence.RichPresence;
 import io.github.maltenn.skyblockultimate.api.price.*;
 import io.github.maltenn.skyblockultimate.api.render.BlockLooks;
 import io.github.maltenn.skyblockultimate.api.render.BlockOutlines;
+import io.github.maltenn.skyblockultimate.api.render.BodyFades;
 import io.github.maltenn.skyblockultimate.api.render.CameraGlides;
 import io.github.maltenn.skyblockultimate.api.render.CameraViews;
 import io.github.maltenn.skyblockultimate.api.render.CameraZoom;
@@ -79,8 +82,7 @@ import io.github.maltenn.skyblockultimate.api.world.ClickFaces;
 import io.github.maltenn.skyblockultimate.api.world.DungeonMaps;
 import io.github.maltenn.skyblockultimate.api.world.FacePlane;
 import io.github.maltenn.skyblockultimate.api.world.GroundBlocks;
-import io.github.maltenn.skyblockultimate.api.world.GroundDrop;
-import io.github.maltenn.skyblockultimate.api.world.GroundDrops;
+import io.github.maltenn.skyblockultimate.api.world.GroundItems;
 import io.github.maltenn.skyblockultimate.api.world.GuideLines;
 import io.github.maltenn.skyblockultimate.api.world.Look;
 import io.github.maltenn.skyblockultimate.api.world.MapPicture;
@@ -89,6 +91,7 @@ import io.github.maltenn.skyblockultimate.api.world.NameTagText;
 import io.github.maltenn.skyblockultimate.api.world.Particles;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.PlayerVitals;
+import io.github.maltenn.skyblockultimate.api.world.ReeledItems;
 import io.github.maltenn.skyblockultimate.api.world.SoundHeard;
 import io.github.maltenn.skyblockultimate.api.world.Sounds;
 import io.github.maltenn.skyblockultimate.api.world.TargetBlock;
@@ -101,6 +104,7 @@ import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.core.alert.AlertCenter;
 import io.github.maltenn.skyblockultimate.core.alert.ClientOutput;
 import io.github.maltenn.skyblockultimate.core.command.CommandAliasRegistry;
+import io.github.maltenn.skyblockultimate.core.command.CommandOfferRegistry;
 import io.github.maltenn.skyblockultimate.core.command.HelpRegistry;
 import io.github.maltenn.skyblockultimate.core.command.ModCommandRegistry;
 import io.github.maltenn.skyblockultimate.core.command.PromptRegistry;
@@ -125,6 +129,7 @@ import io.github.maltenn.skyblockultimate.core.price.BazaarTaxReader;
 import io.github.maltenn.skyblockultimate.core.price.CraftGraph;
 import io.github.maltenn.skyblockultimate.core.render.BlockLookRegistry;
 import io.github.maltenn.skyblockultimate.core.render.BlockOutlineRegistry;
+import io.github.maltenn.skyblockultimate.core.render.BodyFadeRegistry;
 import io.github.maltenn.skyblockultimate.core.render.CameraGlideRegistry;
 import io.github.maltenn.skyblockultimate.core.render.CameraViewRegistry;
 import io.github.maltenn.skyblockultimate.core.render.CooldownShadeRegistry;
@@ -155,10 +160,12 @@ import io.github.maltenn.skyblockultimate.core.track.TrackerStore;
 import io.github.maltenn.skyblockultimate.core.trigger.TriggerRegistry;
 import io.github.maltenn.skyblockultimate.core.world.CameraLockRegistry;
 import io.github.maltenn.skyblockultimate.core.world.Footing;
+import io.github.maltenn.skyblockultimate.core.world.GroundItemRegistry;
 import io.github.maltenn.skyblockultimate.core.world.GroundReader;
 import io.github.maltenn.skyblockultimate.core.world.GuideLineOrder;
 import io.github.maltenn.skyblockultimate.core.world.MarkerLookRegistry;
 import io.github.maltenn.skyblockultimate.core.world.NameTagTextRegistry;
+import io.github.maltenn.skyblockultimate.core.world.ReeledItemRegistry;
 import io.github.maltenn.skyblockultimate.core.world.WalkedPathBook;
 import io.github.maltenn.skyblockultimate.core.world.WaypointStore;
 import io.github.maltenn.skyblockultimate.core.world.WorldShapeRegistry;
@@ -197,7 +204,6 @@ public final class StandardServices {
     private PlayerPosition position;
     private DungeonMaps maps = new DungeonMaps() {};
     private VisibleBlocks visible = new VisibleBlocks() {};
-    private GroundDrops itemsAround = new GroundDrops() {};
     private final GroundReader ground = new GroundReader();
     private InventoryQuery inventory = match -> false;
     private WornLooks wornLooks = new WornLooks() {};
@@ -219,6 +225,7 @@ public final class StandardServices {
     private final ShareRegistry shareOffers;
     private final HelpRegistry helpOffers;
     private final PromptRegistry promptKeys;
+    private final CommandOfferRegistry commandOffers;
     private final ModCommandRegistry modCommands;
     private ListEditor listEditor;
     private final RecipeRegistry recipes;
@@ -251,6 +258,9 @@ public final class StandardServices {
     private final BlockOutlineRegistry blockOutlines;
     private final DropOutlineRegistry dropOutlines;
     private final DropSizeRegistry dropSizes;
+    private final BodyFadeRegistry bodyFades;
+    private final ReeledItemRegistry reeledItems;
+    private final GroundItemRegistry groundItems;
     private final HeldItemRegistry heldItems;
     private final SmoothSwapRegistry smoothSwaps;
     private final ItemFlourishQueue itemFlourish;
@@ -287,10 +297,6 @@ public final class StandardServices {
             @Override public Subscription watch() { return maps.watch(); }
             @Override public Optional<MapPicture> latest() { return maps.latest(); }
             @Override public boolean available() { return maps.available(); }
-        });
-        services.register(GroundDrops.class, new GroundDrops() {
-            @Override public List<GroundDrop> near(double range) { return itemsAround.near(range); }
-            @Override public boolean available() { return itemsAround.available(); }
         });
         services.register(VisibleBlocks.class, new VisibleBlocks() {
             @Override public Optional<Vec3> landing(int range) {
@@ -611,7 +617,19 @@ public final class StandardServices {
         promptKeys = new PromptRegistry(kernel.clientThread(), errors, clock, values.publish(PromptKeys.READY));
         services.register(PromptKeys.class, promptKeys);
         kernel.events().subscribe(OWNER, ServerChanged.class, EventPriority.NORMAL, ignored -> promptKeys.worldChanged());
-        modCommands = new ModCommandRegistry(kernel.clientThread(), errors);
+        commandOffers = new CommandOfferRegistry(kernel.clientThread(), errors, clock, values.publish(CommandOffers.KEYS));
+        services.register(CommandOffers.class, commandOffers);
+        kernel.events().subscribe(OWNER, ServerChanged.class, EventPriority.NORMAL, ignored -> commandOffers.worldChanged());
+        // A warp is a new connection, which posts no ServerChanged. Only the moment nothing is known counts:
+        // on arrival the features have started already, and what they offered then is about this server.
+        kernel.events().subscribe(OWNER, GameContextChanged.class, EventPriority.NORMAL, change -> {
+            if (change.current().onHypixel()) return;
+            shareOffers.worldChanged();
+            promptKeys.worldChanged();
+            commandOffers.worldChanged();
+        });
+        modCommands = new ModCommandRegistry(kernel.clientThread(), errors, kernel.features()::state,
+                () -> kernel.pause().paused());
         services.register(ModCommands.class, modCommands);
         services.register(ClipboardText.class, modCommands.clipboard());
         services.register(ListEditor.class, list -> {
@@ -657,6 +675,9 @@ public final class StandardServices {
         blockOutlines = new BlockOutlineRegistry(kernel.clientThread(), values.publish(BlockOutlines.AVAILABLE));
         dropOutlines = new DropOutlineRegistry(kernel.clientThread());
         dropSizes = new DropSizeRegistry(kernel.clientThread());
+        bodyFades = new BodyFadeRegistry(kernel.clientThread());
+        reeledItems = new ReeledItemRegistry(kernel.clientThread());
+        groundItems = new GroundItemRegistry(kernel.clientThread());
         heldItems = new HeldItemRegistry(kernel.clientThread());
         smoothSwaps = new SmoothSwapRegistry(kernel.clientThread());
         itemFlourish = new ItemFlourishQueue(kernel.clientThread());
@@ -684,6 +705,9 @@ public final class StandardServices {
         services.register(BlockOutlines.class, blockOutlines);
         services.register(DropOutlines.class, dropOutlines);
         services.register(DropSizes.class, dropSizes);
+        services.register(BodyFades.class, bodyFades);
+        services.register(ReeledItems.class, reeledItems);
+        services.register(GroundItems.class, groundItems);
         services.register(HeldItems.class, heldItems);
         services.register(SmoothSwaps.class, smoothSwaps);
         services.register(ItemFlourish.class, itemFlourish);
@@ -722,10 +746,6 @@ public final class StandardServices {
     /** Corrections to the ways that come with the mod, from the data repository. */
     public void setWayFixes(java.util.List<io.github.maltenn.skyblockultimate.core.data.WayFix> fixes) {
         paths.setWayFixes(fixes);
-    }
-
-    public void setGroundDrops(GroundDrops source) {
-        itemsAround = Objects.requireNonNull(source);
     }
 
     public void setVisibleBlocks(VisibleBlocks source) {
@@ -841,6 +861,7 @@ public final class StandardServices {
 
     public HelpRegistry helpOffers() { return helpOffers; }
     public PromptRegistry promptKeys() { return promptKeys; }
+    public CommandOfferRegistry commandOffers() { return commandOffers; }
 
     public ModCommandRegistry modCommands() { return modCommands; }
 
@@ -947,9 +968,15 @@ public final class StandardServices {
 
     public DropOutlineRegistry dropOutlines() { return dropOutlines; }
 
+    public BodyFadeRegistry bodyFades() { return bodyFades; }
+
+    public ReeledItemRegistry reeledItems() { return reeledItems; }
+
     public DropSizeRegistry dropSizes() {
         return dropSizes;
     }
+
+    public GroundItemRegistry groundItems() { return groundItems; }
 
     public ItemFlourishQueue itemFlourish() {
         return itemFlourish;

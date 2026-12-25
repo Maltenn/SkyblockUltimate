@@ -197,7 +197,7 @@ class SlayerRewardsTest {
         advance(3);
         assertTrue(gaps.isEmpty());
         advance(1);
-        assertEquals(List.of("No slayer quest · visit Maddox · claim Wolf LVL"),
+        assertEquals(List.of("No slayer quest · visit Maddox · claim Wolf levels"),
                 alerts.stream().filter(s -> s.startsWith("No slayer quest")).toList());
         advance(6);
         assertEquals(List.of(Map.of("boss", "Sven Packmaster IV", "island", "hub",
@@ -264,7 +264,7 @@ class SlayerRewardsTest {
         advance(4);
         assertEquals("No slayer quest · visit Maddox", alerts.getLast(), "The offer in chat is the only line");
         assertEquals("button [SBU] No slayer quest [Call Maddox]", harness.alerts().getLast());
-        assertTrue(SlayerRewards.content(values).toString().contains("Phone ready"));
+        assertTrue(SlayerRewards.content(values).toString().contains("Maddox can be called"));
         settings.set(SlayerRewards.HUD, false);
         assertEquals(Element.EMPTY, SlayerRewards.content(values));
     }

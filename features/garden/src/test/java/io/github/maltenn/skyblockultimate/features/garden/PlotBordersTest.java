@@ -188,7 +188,7 @@ class PlotBordersTest {
     void keyShowsTheWholePlotAndSurvivesAWarp() {
         move(-96, 0);
         assertEquals(2, press()); // outline and build limit
-        assertEquals("Plot borders: current", values.get(Id.of("sbu.alert.line")).orElseThrow());
+        assertEquals("Plot borders: the plot I am on", values.get(Id.of("sbu.alert.line")).orElseThrow());
         assertEquals("off", settings.get(BORDERS));
         location("hub");
         location("garden");

@@ -28,6 +28,7 @@ public final class PickupLog implements Feature {
     public static final Setting<Long> LIFETIME = Setting.wholeNumber(ID + ".lifetime", 8, 2, 60);
     public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 8, 1, 20);
     public static final Setting<Boolean> SACKS = Setting.toggle(ID + ".sacks", true);
+    /** Shards that go straight into the Hunting Box, as the shard tracker hears them. */
     public static final Setting<Boolean> SHARDS = Setting.toggle(ID + ".shards", true);
     public static final Setting<Boolean> COINS = Setting.toggle(ID + ".coins", true);
     public static final Setting<Boolean> REMOVED = Setting.toggle(ID + ".removed", true);
@@ -54,6 +55,7 @@ public final class PickupLog implements Feature {
     private Settings settings;
     private InstantSource clock;
     private PickupBook book;
+    private final ShardPickups shards = new ShardPickups();
     private Prices prices;
     private Tracker tracker;
     private Triggers triggers;
@@ -102,22 +104,22 @@ public final class PickupLog implements Feature {
         });
         profile = values.get(SkyblockValues.PROFILE_ID).orElse(null);
         resume();
-        var shards = new ShardDesk(clock);
-        shards.listen(context.service(ChatPatterns.class), context.featureId(), context::own);
-        context.scheduler().every(10, () -> {
-            for (var shard : shards.take()) if (settings.get(SHARDS)) boxed(shard);
-            showCoins();
-        });
+        context.scheduler().every(10, this::showCoins);
         var menu = new MenuCoins();
         context.on(MenuChanged.class, e -> menu.menu(e.menu().isPresent(), clock.millis()));
         context.on(PurseChanged.class, e -> {
             if (settings.get(COINS) && menu.found(e.difference(), clock.millis())) coins(e.difference());
         });
-        context.on(ItemGained.class, e -> shards.inventory(e.priceKey(), e.count()));
-        context.on(ItemGained.class, e -> change(e.priceKey(), e.id(), e.name(), e.count(), PickupBook.Source.INVENTORY));
-        context.on(ItemLost.class, e -> change(e.priceKey(), e.id(), e.name(), -e.count(), PickupBook.Source.INVENTORY));
+        context.on(ItemGained.class, e -> inventory(e.priceKey(), e.id(), e.name(), e.count()));
+        context.on(ItemLost.class, e -> inventory(e.priceKey(), e.id(), e.name(), -e.count()));
         context.on(InventoryShifted.class, e -> e.net().forEach((key, n) ->
                 change(key, key, "", n, PickupBook.Source.SHIFT)));
+        context.own(triggers.listen(Id.of("foraging.shard_gained"), this::boxed));
+        context.own(triggers.listen(Id.of("foraging.shard_sent"), data -> {
+            if (data.get("name") instanceof String name && data.get("count") instanceof Number count) {
+                shards.sent(shard(name), count.longValue(), clock.millis());
+            }
+        }));
         SkyblockState state = context.service(SkyblockState.class);
         context.on(ChatReceived.class, chat -> {
             if (!settings.get(SACKS)) return;
@@ -165,6 +167,7 @@ public final class PickupLog implements Feature {
 
     private void reset() {
         book = new PickupBook(clock.millis());
+        shards.clear();
         tracker.resetSession();
         clear();
     }
@@ -178,22 +181,48 @@ public final class PickupLog implements Feature {
         }
     }
 
+    private static String shard(String name) {
+        String plain = name.strip().toLowerCase(Locale.ROOT);
+        return plain.endsWith(" shard") ? plain.substring(0, plain.length() - 6) : plain;
+    }
+
+    private void inventory(String key, String id, String name, long delta) {
+        // The game's own id says only that it is a shard, not which one.
+        if (settings.get(SHARDS) && (id.equals("ATTRIBUTE_SHARD") || id.startsWith("SHARD"))) {
+            long now = clock.millis();
+            delta = delta > 0 ? shards.gained(ShardPickups.Way.BAG, shard(name), delta, now)
+                    : -shards.lost(shard(name), -delta, now);
+            if (delta == 0) return;
+            // Else two kinds of shards are one row without a price.
+            var product = prices.idForName(name);
+            if (product.isPresent()) key = id = product.get();
+        }
+        change(key, id, name, delta, PickupBook.Source.INVENTORY);
+    }
+
+    private void boxed(Map<String, Object> data) {
+        // A fusion only turns shards of the box into another one.
+        if (!settings.get(SHARDS) || "fusion".equals(data.get("source"))) return;
+        if (data.get("name") instanceof String name && data.get("id") instanceof String id
+                && data.get("count") instanceof Number count) {
+            long fresh = shards.gained(ShardPickups.Way.BOX, shard(name), count.longValue(), clock.millis());
+            if (fresh > 0) change(id, id, name + " Shard", fresh, PickupBook.Source.BOX);
+        }
+    }
+
     private long lifetime() {
         return settings.get(LIFETIME) * 1000;
     }
 
     private void change(String key, String id, String name, long delta, PickupBook.Source source) {
-        change(key, id, name, delta, source, source == PickupBook.Source.SACK ? "sacks" : "inventory");
-    }
-
-    private void change(String key, String id, String name, long delta, PickupBook.Source source, String from) {
         double price = 0;
         if (!id.isEmpty() && source != PickupBook.Source.SHIFT) {
             price = settings.get(PRICE).equals("npc") ? prices.npcSell(id).orElse(0)
                     : prices.worthOf(key).orElseGet(() -> key.equals(id) ? 0 : prices.npcSell(id).orElse(0));
         }
+        boolean left = ignored.contains(name.toUpperCase(Locale.ROOT)); // Players write names, not ids.
         var result = book.accept(clock.millis(), new PickupBook.Change(key, id, name, delta, source, price),
-                lifetime(), ignored);
+                lifetime(), left ? Set.of(id) : ignored);
         long count = result.remaining();
         tracker.add("items", result.gainedDelta());
         tracker.add("net", result.valueDelta());
@@ -212,22 +241,14 @@ public final class PickupLog implements Feature {
         refresh();
         if (count < 0 && !settings.get(REMOVED)) return;
         Map<String, Object> fields = Map.of("item_id", id, "item", name, "count", count, "value", value,
-                "source", from);
+                "source", switch (source) {
+                    case SACK -> "sacks";
+                    case BOX -> "hunting_box";
+                    default -> "inventory";
+                });
         triggers.fire(Id.of(count > 0 ? "pickup.item" : "pickup.lost"), fields);
         long threshold = settings.get(ALERT_VALUE);
         if (count > 0 && threshold > 0 && value >= threshold) triggers.fire(Id.of("pickup.valuable"), fields);
-    }
-
-    /** A shard in the Hunting Box. One sent there was in the inventory before: that takes back its loss. */
-    private void boxed(ShardDesk.Gain shard) {
-        if (!shard.sent()) {
-            change(shard.key(), shard.key(), shard.name(), shard.count(), PickupBook.Source.SACK, "hunting_box");
-            return;
-        }
-        var result = book.accept(clock.millis(), new PickupBook.Change(shard.key(), shard.key(), shard.name(),
-                shard.count(), PickupBook.Source.SACK, 0), lifetime(), ignored, false);
-        tracker.add("net", result.valueDelta());
-        refresh();
     }
 
     /** Coins from mobs, bounties and the like. They count at once and join the card with {@link #showCoins}. */

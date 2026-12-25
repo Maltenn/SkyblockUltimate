@@ -299,7 +299,7 @@ public final class DistanceEnchants implements Feature {
             set(keys.count, count, (long) n);
             if (n == kind.cap() && previous != n) {
                 fire(keys == PLAYERS ? "legion.cap_reached" : "bobbin.cap_reached", n, amount);
-                if (keys == PLAYERS && armed && settings.get(ALERT)) alerts.line("Legion at cap", 2);
+                if (keys == PLAYERS && armed && settings.get(ALERT)) alerts.line("Legion is full", 2);
                 armed = false;
             }
             if (keys == PLAYERS) {
@@ -334,7 +334,7 @@ public final class DistanceEnchants implements Feature {
 
     static Element content(ValueReader reader) {
         var rows = new ArrayList<Element>();
-        if (reader.get(UNAVAILABLE).orElse(false)) rows.add(Ui.value("Unavailable", Tone.NEUTRAL));
+        if (reader.get(UNAVAILABLE).orElse(false)) rows.add(Ui.value("Cannot count here", Tone.NEUTRAL));
         row(reader, rows, PLAYERS, DistanceEnchant.LEGION);
         // HudWidget permits two top-level rows. Keep both fishing readings together when all three apply.
         boolean groupFishing = !rows.isEmpty() && reader.get(HOOKS.count).isPresent() && reader.get(BUCKETS).isPresent();
@@ -359,7 +359,7 @@ public final class DistanceEnchants implements Feature {
         String text = n + " " + noun + (n == 1 ? "" : "s");
         if (reader.get(keys.levels).orElse(0L) > 0) {
             text = String.format(Locale.ROOT, "%d/%d \u00b7 +%.2f%%", n, kind.cap(), reader.get(keys.bonus).orElse(0.0));
-            if (keys == PLAYERS && n < kind.cap()) text += " (" + (kind.cap() - n) + " to cap)";
+            if (keys == PLAYERS && n < kind.cap()) text += " (" + (kind.cap() - n) + " more to fill it)";
         }
         rows.add(Ui.row(kind.label(), text, tone));
         if (reader.get(METERS).orElse(true)) rows.add(Ui.meter((float) n / kind.cap(), tone));

@@ -15,7 +15,7 @@ public final class PracticeCommand {
     public static Result run(String input) {
         String[] args = input.strip().toLowerCase(Locale.ROOT).split("\\s+");
         if (!args[0].isEmpty() && !WORDS.contains(args[0])) {
-            return new Result("", null, "Unknown practice terminal");
+            return new Result("", null, "No terminal called \"" + args[0] + "\". Type /sbu practice to pick one");
         }
         if (args.length == 1) return new Result(args[0], null, "");
         if (args.length == 2) {
@@ -26,6 +26,6 @@ public final class PracticeCommand {
                 // Use the same range message for malformed numbers.
             }
         }
-        return new Result("", null, "Use a ping from 0 to 500 ms");
+        return new Result("", null, "Ping goes from 0 to 500 ms, for example /sbu practice order 80");
     }
 }

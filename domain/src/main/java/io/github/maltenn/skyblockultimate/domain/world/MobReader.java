@@ -18,14 +18,12 @@ import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.OptionalLong;
-import java.util.Set;
 import java.util.regex.Matcher;
 
 /**
@@ -58,7 +56,7 @@ public final class MobReader {
             "(?!﴾ +Livid +7M[❤\\x{e010}] *﴿$)(?<bracket>﴾ )?(?:\\[Lv(?<level>\\d{1,9})] +)?"
                     + "(?<icons>(?<skull>(?=[^\\p{L}\\p{N}]*☠))?(?:[^\\p{L}\\p{N}\\[\\s]+ )*)"
                     + "(?:a(?=Mage Outlawa ))?(?<name>[\\p{L}][^❤]*?)(?:(?<=Mage Outlaw)a)?"
-                    + "(?: ᛤ)?(?:(?:(?<=Horror|Broodfather|Packmaster|Seraph|Demonlord|Bloodfiend) (?<tier>[IV]+))?"
+                    + "(?: ᛤ)?(?:(?:(?<=Horror|Broodfather|Packmaster|Packmaster Soul|Seraph|Demonlord|Bloodfiend) (?<tier>[IV]+))?"
                     + " (?:[0-9]+ Hits?" + STATUS + "|█+|(?<health>[\\d.,]+[kKmMbB]?)(?:/(?<max>[\\d.,]+[kKmMbB]?))?"
                     + "[❤\\x{e000}-\\x{f8ff}]" + STATUS + "))?(?: ﴿)?",
             "[Lv90] Zombie 2,000/2,000❤", "☠ Voidgloom Seraph 15M❤", "[Lv1] Yeti 1.5M/2M❤", "Revenant Horror",
@@ -104,8 +102,8 @@ public final class MobReader {
     private final TextMemo<Optional<String>> owners = new TextMemo<>(this::jerryOwner);
 
     private Optional<String> jerryOwner(String name) {
-        Matcher match = patterns.compiled(JERRY_OWNER).matcher(name);
-        return match.matches() ? Optional.of(match.group("owner")) : Optional.empty();
+        Matcher match = patterns.match(JERRY_OWNER, name);
+        return match != null ? Optional.of(match.group("owner")) : Optional.empty();
     }
 
     /** What one tag says: the owner line, or a mob's name; {@link #NONE} for anything else. */
@@ -121,8 +119,8 @@ public final class MobReader {
     }
 
     private Label label(String line) {
-        Matcher by = patterns.compiled(SPAWNED_BY).matcher(line);
-        if (by.matches()) {
+        Matcher by = patterns.match(SPAWNED_BY, line);
+        if (by != null) {
             return new Label(by.group("player"), null, OptionalInt.empty(), OptionalLong.empty(), OptionalLong.empty(),
                     by.group("owner") != null, false, false, false);
         }
@@ -130,8 +128,8 @@ public final class MobReader {
             return new Label(null, null, OptionalInt.empty(), OptionalLong.empty(), OptionalLong.empty(),
                     true, false, false, false);
         }
-        Matcher m = patterns.compiled(NAME).matcher(line);
-        if (!m.matches()) {
+        Matcher m = patterns.match(NAME, line);
+        if (m == null) {
             return Label.NONE;
         }
         String level = m.group("level");
@@ -170,6 +168,31 @@ public final class MobReader {
         catalog.observed("Skyblocker AbilityFilter.java, SkyHanni DungeonChatFilter.kt", DeployablePatterns.REFUSED);
     }
 
+    private static final Comparator<SeenEntity> TOP_FIRST = Comparator.comparingDouble(SeenEntity::y).reversed();
+
+    /** A mob of the last read. Most stand still or only walk, so what its tags say is kept while they say the same. */
+    private static final class Known {
+        Mob mob;
+        double width;
+        double height;
+        int read;
+    }
+
+    private final Map<Integer, Known> known = new HashMap<>();
+    /** What a known mob depends on besides its tags. */
+    private List<Object> knownBasis = List.of();
+    private int read;
+    /** How many of the known mobs are in this read. */
+    private int recognised;
+
+    // Lists for one read, kept empty between reads.
+    private final List<SeenEntity> bodies = new ArrayList<>();
+    private final List<SeenEntity> tags = new ArrayList<>();
+    private final List<SeenEntity> loose = new ArrayList<>();
+    private final List<SeenEntity> stack = new ArrayList<>();
+    /** The tags of the body at the same index. May be longer than the bodies. */
+    private final List<List<SeenEntity>> tagsOf = new ArrayList<>();
+
     /** The mobs in one read, nearest first. */
     public List<Mob> read(Facts.Entities seen) {
         return read(seen, new HashMap<>());
@@ -177,11 +200,43 @@ public final class MobReader {
 
     /** Adds available top-line colours to colors under the resulting mob ids. */
     public List<Mob> read(Facts.Entities seen, Map<Integer, Integer> colors) {
+        begin(seen.self());
+        forgetEntities(); // a read that failed half-way leaves some
+        try {
+            return mobs(seen, colors);
+        } finally {
+            forgetEntities();
+            if (recognised < known.size()) {
+                known.values().removeIf(mob -> mob.read != read);
+            }
+        }
+    }
+
+    private void begin(String self) {
         labels.begin(patterns.compiled(SPAWNED_BY), patterns.compiled(BOSS_LINE), patterns.compiled(NAME),
                 patterns.compiled(JERRY_OWNER), patterns.compiled(SlayerTags.CHIEF));
         owners.begin(patterns.compiled(JERRY_OWNER));
-        List<SeenEntity> bodies = new ArrayList<>();
-        List<SeenEntity> tags = new ArrayList<>();
+        List<Object> basis = List.of(self, patterns.compiled(SPAWNED_BY), patterns.compiled(BOSS_LINE), patterns.compiled(NAME),
+                patterns.compiled(JERRY_OWNER), patterns.compiled(DojoPatterns.TAG), patterns.compiled(SlayerTags.CHIEF));
+        if (!basis.equals(knownBasis)) {
+            knownBasis = basis;
+            known.clear();
+        }
+        read++;
+        recognised = 0;
+    }
+
+    private void forgetEntities() {
+        bodies.clear();
+        tags.clear();
+        loose.clear();
+        stack.clear();
+        for (int i = 0; i < tagsOf.size(); i++) {
+            tagsOf.get(i).clear();
+        }
+    }
+
+    private List<Mob> mobs(Facts.Entities seen, Map<Integer, Integer> colors) {
         for (SeenEntity e : seen.entities()) {
             if (SeenEntity.NAME_TAG.equals(e.kind())) {
                 if (e.name() != null && !e.name().isBlank()) {
@@ -192,61 +247,57 @@ public final class MobReader {
             }
         }
         dropBlackHoles(tags);
-        Map<Integer, List<SeenEntity>> tagsOf = new HashMap<>();
-        List<SeenEntity> loose = new ArrayList<>();
+        while (tagsOf.size() < bodies.size()) {
+            tagsOf.add(new ArrayList<>());
+        }
         for (SeenEntity tag : tags) {
-            SeenEntity body = bodyUnder(tag, bodies);
+            int body = bodyUnder(tag, bodies);
             // A decorated boss label alone cannot identify a nearby player as its body.
             // Keep the tag available for text edits without drawing a box around that player.
-            if (body != null && SeenEntity.PLAYER.equals(body.kind())) {
+            if (body >= 0 && SeenEntity.PLAYER.equals(bodies.get(body).kind())) {
                 Label label = labels.get(tag.name().strip());
                 if (label.bracket() && label.level().isEmpty()) {
                     continue; // MobState still publishes the raw tag.
                 }
             }
-            if (body == null) {
-                loose.add(tag);
-            } else {
-                tagsOf.computeIfAbsent(body.id(), k -> new ArrayList<>()).add(tag);
-            }
+            (body < 0 ? loose : tagsOf.get(body)).add(tag);
         }
         List<Mob> mobs = new ArrayList<>();
-        for (SeenEntity body : bodies) {
-            List<SeenEntity> own = tagsOf.get(body.id());
-            if (own != null) {
-                Vec3 feet = new Vec3(body.x(), body.y(), body.z());
-                mob(body.id(), own, feet, Optional.of(Box.around(feet, body.width(), body.height())), seen.self())
-                        .ifPresent(m -> {
-                            mobs.add(m);
-                            captureColor(m.id(), own.getFirst(), colors);
-                        });
+        for (int i = 0; i < bodies.size(); i++) {
+            List<SeenEntity> own = tagsOf.get(i);
+            if (!own.isEmpty()) {
+                SeenEntity body = bodies.get(i);
+                Mob mob = mob(body.id(), own, body, true, seen.self());
+                if (mob != null) {
+                    mobs.add(mob);
+                    captureColor(mob.id(), own.getFirst(), colors);
+                }
             }
         }
         // Tags with no body under them: stack the ones above each other, and keep stacks with a name.
-        loose.sort(Comparator.comparingDouble(SeenEntity::y).reversed());
-        Set<SeenEntity> used = new HashSet<>();
-        for (SeenEntity top : loose) {
-            if (used.contains(top)) {
+        loose.sort(TOP_FIRST);
+        boolean[] used = new boolean[loose.size()];
+        for (int i = 0; i < used.length; i++) {
+            if (used[i]) {
                 continue;
             }
-            List<SeenEntity> stack = new ArrayList<>();
-            for (SeenEntity other : loose) {
-                if (!used.contains(other) && Math.abs(other.x() - top.x()) <= SIDEWAYS
+            SeenEntity top = loose.get(i);
+            stack.clear();
+            for (int j = 0; j < used.length; j++) {
+                SeenEntity other = loose.get(j);
+                if (!used[j] && Math.abs(other.x() - top.x()) <= SIDEWAYS
                         && Math.abs(other.z() - top.z()) <= SIDEWAYS && top.y() - other.y() <= ABOVE
                         && other.y() <= top.y()) {
                     stack.add(other);
+                    used[j] = true;
                 }
             }
-            used.addAll(stack);
-            SeenEntity lowest = stack.getLast();
-            Vec3 feet = new Vec3(lowest.x(), lowest.y(), lowest.z());
-            mob(top.id(), stack, feet, Optional.empty(), seen.self())
-                    .filter(m -> m.health().isPresent() || m.level().isPresent() || m.boss()
-                            || patterns.compiled(KEEPER).matcher(m.name()).matches())
-                    .ifPresent(m -> {
-                        mobs.add(m);
-                        captureColor(m.id(), top, colors);
-                    });
+            Mob mob = mob(top.id(), stack, stack.getLast(), false, seen.self());
+            if (mob != null && (mob.health().isPresent() || mob.level().isPresent() || mob.boss()
+                    || patterns.match(KEEPER, mob.name()) != null)) {
+                mobs.add(mob);
+                captureColor(mob.id(), top, colors);
+            }
         }
         Vec3 player = new Vec3(seen.x(), seen.y(), seen.z());
         mobs.sort(Comparator.comparingDouble(m -> m.position().distanceTo(player)));
@@ -292,10 +343,12 @@ public final class MobReader {
         }
     }
 
-    private static SeenEntity bodyUnder(SeenEntity tag, List<SeenEntity> bodies) {
-        SeenEntity best = null;
+    /** The index of the body this tag floats above, or -1. */
+    private static int bodyUnder(SeenEntity tag, List<SeenEntity> bodies) {
+        int best = -1;
         double bestScore = Double.MAX_VALUE;
-        for (SeenEntity body : bodies) {
+        for (int i = 0; i < bodies.size(); i++) {
+            SeenEntity body = bodies.get(i);
             double top = body.y() + body.height();
             double above = tag.y() - top;
             double reach = body.width() / 2 + SIDEWAYS;
@@ -312,14 +365,69 @@ public final class MobReader {
             double score = sideways * 4 + Math.abs(above);
             if (score < bestScore) {
                 bestScore = score;
-                best = body;
+                best = i;
             }
         }
         return best;
     }
 
-    private Optional<Mob> mob(int id, List<SeenEntity> tags, Vec3 feet, Optional<Box> box, String self) {
-        tags.sort(Comparator.comparingDouble(SeenEntity::y).reversed());
+    /** The mob these tags name, standing at {@code place}, or null when they name none. Sorts the tags, top first. */
+    private Mob mob(int id, List<SeenEntity> tags, SeenEntity place, boolean body, String self) {
+        tags.sort(TOP_FIRST);
+        Known last = known.get(id);
+        if (last != null && last.mob.box().isPresent() == body && says(tags, last.mob.lines())) {
+            if (last.read != read) {
+                last.read = read;
+                recognised++;
+            }
+            Mob old = last.mob;
+            for (int i = 0; i < old.lines().size(); i++) {
+                labels.get(old.lines().get(i)); // still showing: the next mob with this tag need not read it
+            }
+            Vec3 feet = old.position();
+            if (feet.x() != place.x() || feet.y() != place.y() || feet.z() != place.z()
+                    || body && (last.width != place.width() || last.height != place.height())) {
+                Vec3 moved = new Vec3(place.x(), place.y(), place.z());
+                last.mob = new Mob(id, old.name(), old.level(), old.health(), old.maxHealth(), old.boss(),
+                        old.spawnedBy(), old.ownedByPlayer(), old.lines(), moved, box(body, moved, place));
+                last.width = place.width();
+                last.height = place.height();
+            }
+            return last.mob;
+        }
+        Vec3 feet = new Vec3(place.x(), place.y(), place.z());
+        Mob mob = named(id, tags, feet, box(body, feet, place), self);
+        if (mob != null) {
+            Known now = last != null ? last : new Known();
+            if (now.read != read) {
+                now.read = read;
+                recognised++;
+            }
+            now.mob = mob;
+            now.width = place.width();
+            now.height = place.height();
+            known.put(id, now);
+        }
+        return mob;
+    }
+
+    private static Optional<Box> box(boolean body, Vec3 feet, SeenEntity place) {
+        return body ? Optional.of(Box.around(feet, place.width(), place.height())) : Optional.empty();
+    }
+
+    private static boolean says(List<SeenEntity> tags, List<String> lines) {
+        if (tags.size() != lines.size()) {
+            return false;
+        }
+        for (int i = 0; i < lines.size(); i++) {
+            if (!tags.get(i).name().strip().equals(lines.get(i))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private Mob named(int id, List<SeenEntity> tags, Vec3 feet, Optional<Box> box, String self) {
         List<String> lines = tags.stream().map(t -> t.name().strip()).toList();
         Optional<String> spawnedBy = Optional.empty();
         Label name = null;
@@ -346,15 +454,15 @@ public final class MobReader {
             }
         }
         if (name == null) {
-            return Optional.empty();
+            return null;
         }
         if (spawnedBy.isEmpty() && name.name().contains("Jerry")) {
             spawnedBy = owners.get(name.name());
         }
         boolean own = spawnedBy.isPresent() && spawnedBy.get().equalsIgnoreCase(self);
-        return Optional.of(new Mob(id, name.name(), name.level(), name.health(), name.max(),
+        return new Mob(id, name.name(), name.level(), name.health(), name.max(),
                 // An Alpha Chief has the owner line of its Packmaster, but it is not the boss.
-                boss && !name.chief(), spawnedBy, own, lines, feet, box));
+                boss && !name.chief(), spawnedBy, own, lines, feet, box);
     }
 
     /** Reads {@code 2,000}, {@code 1.5k}, {@code 15M} or {@code 2B}. */

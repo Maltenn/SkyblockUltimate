@@ -59,11 +59,11 @@ record ExpShareView(List<Row> rows, List<String> missing, boolean kuudra) {
                            String name, long level, String rarity) {
         List<String> missing = new ArrayList<>();
         int base = 0;
-        if (data.taming() < 0) missing.add("Open Your Skills for Taming");
+        if (data.taming() < 0) missing.add("Open Your Skills to add Taming");
         else base += data.taming() * 2;
-        if (diana.isEmpty()) missing.add("Waiting for Sharing is Caring");
+        if (diana.isEmpty()) missing.add("Mayor not known yet");
         else if (diana.get()) base += 100;
-        if (attribute.isEmpty()) missing.add("Check Why Not More in Attributes");
+        if (attribute.isEmpty()) missing.add("Open Attributes to add Why Not More");
         else base += attribute.get() * 10;
 
         List<Pet> matches = data.pets().stream().filter(p -> p.name().equalsIgnoreCase(name)
@@ -83,8 +83,8 @@ record ExpShareView(List<Row> rows, List<String> missing, boolean kuudra) {
 
     String rate(int tenths) {
         if (tenths == 0 && !missing.isEmpty()) return "";
-        return (tenths % 10 == 0 ? Integer.toString(tenths / 10) : Double.toString(tenths / 10.0))
-                + (missing.isEmpty() ? "%" : "%+");
+        return (missing.isEmpty() ? "" : "at least ") + (tenths % 10 == 0 ? Integer.toString(tenths / 10) : Double.toString(tenths / 10.0))
+                + "%";
     }
 
     private void flow(List<Element> lines, Row row, boolean menu) {
@@ -109,7 +109,7 @@ record ExpShareView(List<Row> rows, List<String> missing, boolean kuudra) {
             Pet pet = row.pet;
             String status = switch (row.state) {
                 case OFF -> "Off until Diana";
-                case WAITING -> "Check Diana";
+                case WAITING -> "Mayor unknown";
                 case ACTIVE -> "Active pet";
                 case MAXED -> menu ? rate(row.tenths) : "Maxed";
                 case EARNING -> !menu && row.flow.perHour() > 0 ? row.flow.rate() + " XP/h" : rate(row.tenths);

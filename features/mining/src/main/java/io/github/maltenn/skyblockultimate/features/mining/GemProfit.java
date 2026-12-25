@@ -367,7 +367,14 @@ public final class GemProfit implements Feature {
         if (incomplete && tracker.session("partial") == 0) tracker.add("partial", 1);
         long matched = ledger.takeMatched();
         if (matched > 0) tracker.add("matched_rough", matched * Tier.FLAWED.rough().orElseThrow());
-        gains.forEach((type, amount) -> tracker.add(type.counter(), Math.max(-tracker.session(type.counter()), amount)));
+        String source = prices.source(settings.get(PRICE_SOURCE));
+        String tier = settings.get(SELL_TIER);
+        gains.forEach((type, amount) -> {
+            double units = Math.max(-tracker.session(type.counter()), amount);
+            tracker.add(type.counter(), units);
+            // Coins at the price of this moment: the Earnings card adds up days and weeks over all gems.
+            prices.current(type, source, tier).ifPresent(choice -> tracker.add("coins", units * choice.perRough()));
+        });
         publish(true);
     }
 
@@ -462,13 +469,13 @@ public final class GemProfit implements Feature {
             for (long i = before / every; i < lastProfit / every; i++) {
                 long mark = (i + 1) * every;
                 triggers.fire(Id.of("mining.gem_milestone"), Map.of("coins", mark));
-                if (settings.get(MILESTONE_CHAT)) alerts.chat("Gemstones · " + compact(mark));
+                if (settings.get(MILESTONE_CHAT)) alerts.chat("Gemstone profit: " + compact(mark) + " coins");
             }
         }
     }
 
     private static HudWidget widget() {
-        return HudWidget.builder("mining.gem_profit").hiddenByDefault().name("Gemstones").show(Show.WHEN_ACTIVE)
+        return HudWidget.builder("mining.gem_profit").hiddenByDefault().name("hud.mining.gem_profit").show(Show.WHEN_ACTIVE)
                 .placement(Placement.below(Id.of("mining.hud"), 4)).activity(PROFIT, ROUGH)
                 .happening(reader -> reader.get(PROFIT).orElse(0L) > 0 && !reader.get(PAUSED).orElse(false))
                 .content(GemProfit::content)
@@ -487,7 +494,7 @@ public final class GemProfit implements Feature {
         long total = values.get(PROFIT).orElse(0L);
         // Gems without any price are worth an unknown amount, not nothing.
         boolean unknown = total == 0 && values.get(ROUGH).orElse(0L) > 0;
-        rows.add(Ui.row("Profit", Span.of(unknown ? "?" : compact(total), tone.text()),
+        rows.add(Ui.row("Profit", Span.of(unknown ? CorpseLedger.UNKNOWN : compact(total), tone.text()),
                 Span.of(Ui.perHour(hourly, compact(hourly)), ThemeTokens.HUD_LABEL)));
         if (idle) rows.add(Ui.chip("Paused", Tone.WARNING));
         var gems = new ArrayList<Row>();
@@ -499,13 +506,13 @@ public final class GemProfit implements Feature {
         for (Row row : gems.subList(0, (int) Math.min(gems.size(), config.rows()))) {
             rows.add(Ui.row(row.type().label(), compact(row.coins())));
         }
-        rows.add(Ui.row("Pristine procs", compact(values.get(PRISTINE).orElse(0L))
+        rows.add(Ui.row("Pristine drops", compact(values.get(PRISTINE).orElse(0L))
                 + values.get(PRISTINE_SHARE).map(n -> " · " + Math.round(n) + "% of gems").orElse("")));
-        if (values.get(PARTIAL).orElse(false)) rows.add(Ui.chip("Partial", Tone.WARNING));
+        if (values.get(PARTIAL).orElse(false)) rows.add(Ui.chip("Some gems not counted", Tone.WARNING));
         if (values.get(HudWidget.EXPANDED).orElse(false)) {
-            values.get(PROFIT_LIVE).ifPresent(rate -> rows.add(Ui.row("Live profit/h", compact(rate))));
+            values.get(PROFIT_LIVE).ifPresent(rate -> rows.add(Ui.row("Profit per hour now", compact(rate))));
             rows.add(Ui.row("Rough gems", compact(values.get(ROUGH).orElse(0L))));
-            if (config.showPowder()) rows.add(Ui.row("Powder", compact(config.powder())));
+            if (config.showPowder()) rows.add(Ui.row("Powder value", compact(config.powder())));
             values.get(SELL_ADVICE).ifPresent(text -> text.lines().forEach(line -> rows.add(Ui.hint(line))));
         }
         return Ui.card(Ui.header("Gemstones"), rows);

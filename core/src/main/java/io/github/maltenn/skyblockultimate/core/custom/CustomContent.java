@@ -368,12 +368,26 @@ public final class CustomContent {
         else if (subscribe != null) subscribe.run();
     }
 
+    /** The rule that hid a line last. */
+    private String hiddenBy = "";
+
     private void attach(SimpleEventBus events, Triggers triggers, Hud hudService, ChatFilter chatFilter) {
         this.hud = Objects.requireNonNull(hudService);
         listeners.add(events.subscribe(OWNER, ChatReceived.class,
                 EventPriority.NORMAL, e -> onChat(e.text())));
         listeners.add(triggers.listenAll(this::onTrigger));
-        listeners.add(chatFilter.add(OWNER, this::decide));
+        listeners.add(chatFilter.add(OWNER, new ChatFilter.Filter() {
+            @Override
+            public ChatFilter.Decision decide(String line) {
+                return CustomContent.this.decide(line);
+            }
+
+            @Override
+            public Optional<ChatFilter.Kind> kind(String line) {
+                String name = hiddenBy;
+                return Optional.of(new ChatFilter.Kind(name, () -> setRuleEnabled(name, false)));
+            }
+        }));
         widgets.values().forEach(this::show);
     }
 
@@ -648,6 +662,7 @@ public final class CustomContent {
             if (rule.condition().isPresent() && !rule.condition().get().test(lookup)) {
                 continue;
             }
+            if (rule.hide()) hiddenBy = rule.name();
             return rule.hide() ? ChatFilter.Decision.HIDE : ChatFilter.Decision.replace(rule.replace().get().render(lookup));
         }
         return ChatFilter.Decision.KEEP;

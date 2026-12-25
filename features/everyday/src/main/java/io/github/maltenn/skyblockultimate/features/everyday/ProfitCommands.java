@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.track.TrackPeriod;
 import io.github.maltenn.skyblockultimate.api.ui.ListEditor;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.features.everyday.ProfitBook.Spec;
@@ -17,6 +18,7 @@ import java.util.stream.Stream;
 final class ProfitCommands implements ModCommands.Command {
     private static final List<String> WORDS = List.of("edit", "new", "add", "drop", "price", "here", "anywhere",
             "coins", "cost", "count", "period", "list", "reset", "delete", "copy", "paste");
+    private static final String START = "Start your own profit list with /sbu profit edit or /sbu profit new Gems";
     private static final AcrossWarps<List<String>> DRAFTS = new AcrossWarps<>(ArrayList::new);
     private final CustomProfit feature;
     private final ListEditor editor;
@@ -69,35 +71,38 @@ final class ProfitCommands implements ModCommands.Command {
         String[] parts = input.split(" ", 2);
         String verb = parts[0].toLowerCase(Locale.ROOT);
         String rest = parts.length == 2 ? parts[1].strip() : "";
-        require(WORDS.contains(verb), "/sbu profit " + String.join(" | ", WORDS));
+        if (verb.isEmpty()) verb = "list";
+        require(WORDS.contains(verb), feature.book.entries.isEmpty() ? START : "Use " + String.join(", ", WORDS)
+                + ". For example /sbu profit list");
         if (verb.equals("edit")) {
             require(rest.isEmpty(), "Use /sbu profit edit");
-            require(editor.open(new ProfitList(feature, settings, prices, values)), "The editor is not available");
+            require(editor.open(new ProfitList(feature, settings, prices, values)), "The editor cannot open right now");
             return "";
         }
         if (verb.equals("period")) {
             String period = rest.toLowerCase(Locale.ROOT);
             require(CustomProfit.PERIOD.choices().contains(period), "Choose " + String.join(", ", CustomProfit.PERIOD.choices()));
             settings.set(CustomProfit.PERIOD, period);
-            return "The card shows " + ProfitPeriods.Period.of(period).title.toLowerCase(Locale.ROOT);
+            return "The card shows " + TrackPeriod.of(period).orElseThrow().title().toLowerCase(Locale.ROOT);
         }
         if (verb.equals("list")) {
             require(rest.isEmpty(), "Use /sbu profit list");
             var lines = new ArrayList<String>();
-            for (Spec s : book.entries) lines.add(s.name() + " (" + s.id() + ", " + s.price() + ") " + s.items().keySet());
-            for (String draft : drafts) lines.add(draft + " (add an item)");
-            if (book.skipped > 0) lines.add(book.skipped + " invalid entries skipped");
-            return lines.isEmpty() ? "Start with /sbu profit edit" : String.join(" · ", lines);
+            for (Spec s : book.entries) lines.add(s.name() + " (price: " + s.price() + ", id: " + s.id() + "): "
+                    + String.join(", ", s.items().keySet().stream().map(k -> prices.nameForId(k).orElse(k)).toList()));
+            for (String draft : drafts) lines.add(draft + ": empty, add an item with /sbu profit add " + draft + " held");
+            if (book.skipped > 0) lines.add(book.skipped + " saved lists cannot be read");
+            return lines.isEmpty() ? START : String.join(" · ", lines);
         }
         if (verb.equals("new") || verb.equals("paste")) {
-            require(book.entries.size() + drafts.size() < 10, "Limit of 10 trackers");
+            require(book.entries.size() + drafts.size() < 10, "You have 10 profit lists. Delete one first");
             String hint = book.entries.isEmpty() && drafts.isEmpty() && book.retired.isEmpty()
-                    ? " · Add My profit in /sbu hud" : "";
+                    ? " · put the My profit card on your screen in /sbu hud" : "";
             if (verb.equals("new")) {
                 ProfitBook.checkName(rest);
-                require(names().noneMatch(rest::equalsIgnoreCase), "Name already in use");
+                require(names().noneMatch(rest::equalsIgnoreCase), "You already have a profit list with this name");
                 drafts.add(rest);
-                return "/sbu profit add " + rest + " <item or held>" + hint;
+                return "Now add items: /sbu profit add " + rest + " Coal, or held for the item in your hand" + hint;
             }
             require(rest.isEmpty(), "Use /sbu profit paste");
             Spec s = ProfitBook.paste(clipboard.read().orElse(""));
@@ -110,15 +115,15 @@ final class ProfitCommands implements ModCommands.Command {
                     s.coins(), null)) + hint;
         }
         String name = tracker(rest);
-        require(!name.isEmpty(), "Choose a tracker from /sbu profit list");
+        require(!name.isEmpty(), "Name one of your lists. See /sbu profit list");
         String arg = rest.substring(name.length()).strip();
         Spec s = book.entries.stream().filter(entry -> entry.name().equals(name)).findFirst().orElse(null);
         if (verb.equals("delete")) {
-            require(arg.isEmpty(), "Use delete <tracker>");
+            require(arg.isEmpty(), "Write only the name of the list");
             if (!input.equals(confirm) || clock.millis() > until) {
                 confirm = input;
                 until = clock.millis() + 10_000;
-                return "Repeat within 10 seconds to delete " + name;
+                return "Type it again within 10 seconds to delete " + name;
             }
             confirm = null;
             if (s == null) drafts.remove(name);
@@ -126,7 +131,7 @@ final class ProfitCommands implements ModCommands.Command {
             return "Deleted " + name;
         }
         if (s == null) {
-            require(verb.equals("add"), "Add an item first");
+            require(verb.equals("add"), "This list is empty. Use /sbu profit add " + name + " held");
             String key = item(arg, Map.of(), prices, values);
             String reply = save(null, new Spec(book.nextId(name), name, "default", Map.of(key, "inherit"), Map.of()));
             drafts.remove(name);
@@ -135,15 +140,15 @@ final class ProfitCommands implements ModCommands.Command {
         var items = new LinkedHashMap<>(s.items());
         var places = new LinkedHashMap<>(s.places());
         String price = s.price();
-        if (!Set.of("price", "add", "drop", "cost", "count").contains(verb)) require(arg.isEmpty(), "Use " + verb + " <tracker>");
+        if (!Set.of("price", "add", "drop", "cost", "count").contains(verb)) require(arg.isEmpty(), "Write only the name of the list after " + verb);
         switch (verb) {
             case "copy" -> {
-                require(clipboard.write(ProfitBook.copy(s)), "Clipboard unavailable");
+                require(clipboard.write(ProfitBook.copy(s)), "The clipboard cannot be used right now");
                 return "Copied " + name;
             }
             case "reset" -> {
                 feature.reset(s.id(), false);
-                return "Reset session for " + name;
+                return name + " starts again at 0";
             }
             case "coins" -> {
                 boolean on = !s.countsCoins();
@@ -165,6 +170,7 @@ final class ProfitCommands implements ModCommands.Command {
             case "anywhere" -> places.clear();
             case "here" -> {
                 String island = island(values);
+                require(!island.isBlank(), "Your island is not known yet. Try again in a moment");
                 var areas = new ArrayList<>(places.getOrDefault(island, List.of()));
                 String area = values.get(SkyblockValues.AREA).orElse("");
                 if (area.isBlank()) areas.clear();
@@ -176,11 +182,11 @@ final class ProfitCommands implements ModCommands.Command {
                 String source = arg.substring(split + 1).toLowerCase(Locale.ROOT);
                 ProfitBook.checkPrice(source);
                 if (split < 0) price = source;
-                else require(items.replace(item(arg.substring(0, split).strip(), items), source) != null, "Add that item first");
+                else require(items.replace(item(arg.substring(0, split).strip(), items), source) != null, "That item is not in " + name);
             }
-            case "drop" -> require(items.remove(item(arg, items)) != null, "Item not tracked");
-            case "add" -> require(items.putIfAbsent(item(arg, items), "inherit") == null, "Already tracked");
-            default -> throw new IllegalArgumentException("Unknown command");
+            case "drop" -> require(items.remove(item(arg, items)) != null, "That item is not in " + name);
+            case "add" -> require(items.putIfAbsent(item(arg, items), "inherit") == null, "That item is already in " + name);
+            default -> throw new IllegalArgumentException(START);
         }
         return save(s, s.with(name, price, items, places));
     }
@@ -190,7 +196,7 @@ final class ProfitCommands implements ModCommands.Command {
         if (old == null) book.entries.add(spec);
         else book.entries.set(book.entries.indexOf(old), spec);
         settings.set(CustomProfit.TRACKERS, book.save());
-        return "Saved " + spec.name() + " · profit." + spec.id() + ".coins";
+        return "Saved " + spec.name() + ", " + spec.items().size() + (spec.items().size() == 1 ? " item" : " items");
     }
 
     static long amount(String text) {
@@ -210,9 +216,9 @@ final class ProfitCommands implements ModCommands.Command {
     }
 
     static String item(String text, Map<String, String> listed, Prices prices, Values values) {
-        require(!text.isBlank() && text.length() <= 128, "Give an item name or id");
+        require(!text.isBlank() && text.length() <= 128, "Name an item, or write held for the item in your hand");
         if ("held".equalsIgnoreCase(text)) return values.get(SkyblockValues.HELD_ITEM).map(prices::priceKey)
-                .orElseThrow(() -> new IllegalArgumentException("Hold a SkyBlock item"));
+                .orElseThrow(() -> new IllegalArgumentException("Hold a SkyBlock item first"));
         String key = text.toUpperCase(Locale.ROOT);
         if (listed.containsKey(key) || prices.nameForId(key).isPresent() || prices.itemNames().containsKey(key)) return key;
         var id = prices.idForName(text);
@@ -228,7 +234,8 @@ final class ProfitCommands implements ModCommands.Command {
                 best = distance;
             }
         }
-        throw new IllegalArgumentException(closest == null ? "Item list unavailable, try held" : "Unknown item. Try " + closest);
+        throw new IllegalArgumentException(closest == null ? "Item names are not loaded yet. Hold the item and write held"
+                : "No item called \"" + text + "\". Did you mean " + closest + "?");
     }
 
     private static int distance(String key, String name, int[] row) {

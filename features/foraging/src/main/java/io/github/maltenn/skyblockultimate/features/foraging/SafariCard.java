@@ -50,7 +50,7 @@ record SafariCard(long captured, long kinds, String search, String sparkling, St
         if (card.sparkling != null) rows.add(Ui.row("Sparkling", card.sparkling, Tone.WARNING));
         if (card.nearest != null) rows.add(Ui.row("Nearest new", card.nearest));
         if (card.area != null) rows.add(Ui.row(card.area.biome, card.area.left));
-        rows.add(Ui.row("Kinds", card.kinds + " caught this run"));
+        rows.add(Ui.row("Caught this run", card.kinds + (card.kinds == 1 ? " kind" : " kinds")));
         return Ui.card(Ui.header("Safari", Ui.value(card.captured + " caught")), rows);
     }
 }

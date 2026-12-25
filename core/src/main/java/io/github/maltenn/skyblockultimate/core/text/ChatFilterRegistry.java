@@ -4,12 +4,15 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
+import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.ErrorSink;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.function.Consumer;
 
 /**
  * The {@link ChatFilter} service. The platform asks {@link #decide} for every chat line it is
@@ -47,6 +50,18 @@ public final class ChatFilterRegistry implements ChatFilter {
         return () -> filters.remove(entry);
     }
 
+    private record Listener(Id owner, Consumer<String> listener) {}
+    private final List<Listener> listeners = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private final HiddenLines hiddenLines = new HiddenLines(System::currentTimeMillis);
+
+    @Override
+    public Subscription onShown(Id owner, Consumer<String> listener) {
+        thread.check("ChatFilter.onShown");
+        var entry = new Listener(Objects.requireNonNull(owner), Objects.requireNonNull(listener));
+        listeners.add(entry);
+        return () -> listeners.remove(entry);
+    }
+
     @Override
     public Subscription addLast(Id owner, Filter filter) {
         thread.check("ChatFilter.addLast");
@@ -71,10 +86,21 @@ public final class ChatFilterRegistry implements ChatFilter {
 
     public void fold(String line, FoldSink sink) {
         for (Group entry : groups) {
+            Id before = CostMeter.enter(entry.owner());
             try {
-                entry.folder().fold(line, sink);
+                entry.folder().fold(line, (preceding, clickable, label) -> {
+                    if (!sink.apply(preceding, clickable, label)) return false;
+                    // Without a label the whole group is gone from the chat, not only this line.
+                    if (label.isEmpty()) {
+                        preceding.forEach(earlier -> hiddenLines.add(earlier, entry.owner(), Optional.empty()));
+                        hiddenLines.add(line, entry.owner(), Optional.empty());
+                    }
+                    return true;
+                });
             } catch (RuntimeException | LinkageError | AssertionError e) {
                 errors.report(entry.owner(), "chat fold", e);
+            } finally {
+                CostMeter.leave(before);
             }
         }
     }
@@ -85,11 +111,26 @@ public final class ChatFilterRegistry implements ChatFilter {
     }
 
     public Decision decide(String line, List<String> hover) {
+        Decision decision = choose(line, hover);
+        if (!decision.hide() && decision.replacement().isEmpty()) {
+            for (Listener entry : listeners) {
+                try {
+                    entry.listener().accept(line);
+                } catch (RuntimeException | LinkageError | AssertionError e) {
+                    errors.report(entry.owner(), "chat shown", e);
+                }
+            }
+        }
+        return decision;
+    }
+
+    private Decision choose(String line, List<String> hover) {
         if (filters.isEmpty() || line.length() > MAX_LINE) {
             return Decision.KEEP;
         }
         ChatDecorations merged = null;
         for (Entry entry : List.copyOf(filters)) {
+            Id before = CostMeter.enter(entry.owner());
             try {
                 Decision decision = hover == null ? entry.filter().decide(line) : entry.filter().decide(line, hover);
                 if (decision == null || decision.keeps()) continue;
@@ -108,6 +149,7 @@ public final class ChatFilterRegistry implements ChatFilter {
                 } else {
                     if (decision.hide()) {
                         hidden++;
+                        hiddenLines.add(line, entry.owner(), kind(entry, line));
                     } else {
                         replaced++;
                     }
@@ -115,6 +157,8 @@ public final class ChatFilterRegistry implements ChatFilter {
                 }
             } catch (RuntimeException | LinkageError | AssertionError e) {
                 errors.report(entry.owner(), "chat filter", e);
+            } finally {
+                CostMeter.leave(before);
             }
         }
         if (merged == null) return Decision.KEEP;
@@ -123,8 +167,22 @@ public final class ChatFilterRegistry implements ChatFilter {
         return result;
     }
 
+    private Optional<Kind> kind(Entry entry, String line) {
+        try {
+            return entry.filter().kind(line);
+        } catch (RuntimeException | LinkageError | AssertionError e) {
+            errors.report(entry.owner(), "chat filter kind", e);
+            return Optional.empty();
+        }
+    }
+
+    /** What the filters hid lately. */
+    public HiddenLines hiddenLines() {
+        return hiddenLines;
+    }
+
     public boolean isEmpty() {
-        return filters.isEmpty() && groups.isEmpty();
+        return filters.isEmpty() && groups.isEmpty() && listeners.isEmpty();
     }
 
     /** Lines hidden and replaced since start, for {@code /sbu status}. */

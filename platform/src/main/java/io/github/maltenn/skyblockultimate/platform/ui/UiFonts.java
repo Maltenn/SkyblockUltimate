@@ -1,9 +1,11 @@
 package io.github.maltenn.skyblockultimate.platform.ui;
 
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StyledText;
 import java.util.BitSet;
 import java.util.HashMap;
 import java.util.Map;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -44,6 +46,8 @@ public final class UiFonts {
     private static final BitSet COVERED = FontCoverage.read("/assets/skyblockultimate/font/oxanium/oxanium-medium.ttf");
     private static final Map<FontDescription, Map<String, Component>> COMPONENTS = new HashMap<>();
     private static final int COMPONENT_CACHE = 512;
+    private static final Map<String, Component> GAME = new HashMap<>();
+    private static final Map<String, Component> GAME_BOLD = new HashMap<>();
 
     /**
      * The soft edge under smooth text on our surfaces (round 4 font study, option A): the darkest
@@ -245,6 +249,20 @@ public final class UiFonts {
         return found;
     }
 
+    /** {@code text} in the game's font. A component keeps the order of its letters, which is worked out anew for a string. */
+    static Component gameText(String text, boolean bold) {
+        Map<String, Component> byText = bold ? GAME_BOLD : GAME;
+        Component found = byText.get(text);
+        if (found == null) {
+            if (byText.size() >= COMPONENT_CACHE) {
+                byText.clear();
+            }
+            found = bold ? Component.literal(text).withStyle(ChatFormatting.BOLD) : Component.literal(text);
+            byText.put(text, found);
+        }
+        return found;
+    }
+
     /** Width of {@code text} in the style's UI font at the current GUI scale, in GUI pixels. */
     static float width(Font font, String text, TextStyle style) {
         return font.width(component(text, font(style, guiScale())));
@@ -292,8 +310,8 @@ public final class UiFonts {
         graphics.pose().translate(x, y);
         edge(graphics, 1f / guiScale(), 0xFF, color -> {
             int rgb = color & 0xFFFFFF;
-            FormattedCharSequence dark = sink -> text.accept((index, style, codepoint) ->
-                    sink.accept(index, style.withColor(rgb).withoutShadow(), codepoint));
+            FormattedCharSequence dark = StyledText.each(text,
+                    style -> style.withColor(rgb).withoutShadow());
             graphics.text(font, dark, 0, 0, color, false);
         });
         graphics.pose().popMatrix();

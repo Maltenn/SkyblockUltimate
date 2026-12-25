@@ -165,7 +165,7 @@ public final class TunnelGems implements Feature {
             if (area != null) refresh();
             if (book.changed() && clock.millis() >= nextSave) save();
         });
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Gem veins")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("hud." + ID)
                 .show(Show.WHEN_ACTIVE).activity(NEXT, KNOWN).rows(2)
                 .happening(r -> !r.get(WANTED).orElse("").isEmpty())
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 214))
