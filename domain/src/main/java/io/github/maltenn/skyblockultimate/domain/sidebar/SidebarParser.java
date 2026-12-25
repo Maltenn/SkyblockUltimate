@@ -122,8 +122,8 @@ public final class SidebarParser {
     private boolean isValueLine(String line) {
         for (TextPattern pattern : new TextPattern[] {SidebarPatterns.AREA, SidebarPatterns.SERVER,
                 SidebarPatterns.DATE, SidebarPatterns.TIME, SidebarPatterns.PROFILE_MODE, SidebarPatterns.PURSE,
-                SidebarPatterns.BITS, SidebarPatterns.COPPER, SidebarPatterns.MOTES, SidebarPatterns.NORTH_STARS,
-                SidebarPatterns.OBJECTIVE, SidebarPatterns.FOOTER}) {
+                SidebarPatterns.BITS, SidebarPatterns.COPPER, SidebarPatterns.SOWDUST, SidebarPatterns.MOTES,
+                SidebarPatterns.NORTH_STARS, SidebarPatterns.OBJECTIVE, SidebarPatterns.FOOTER}) {
             if (matches(pattern, line) != null) {
                 return true;
             }
@@ -155,6 +155,8 @@ public final class SidebarParser {
             out.profileMode = m.group("mode");
         } else if (out.copper == null && (m = matches(SidebarPatterns.COPPER, line)) != null) {
             out.copper = CleanText.number(m.group("amount"));
+        } else if (out.sowdust == null && (m = matches(SidebarPatterns.SOWDUST, line)) != null) {
+            out.sowdust = CleanText.number(m.group("amount"));
         } else if (out.motes == null && (m = matches(SidebarPatterns.MOTES, line)) != null) {
             try {
                 double amount = Double.parseDouble(m.group("amount").replace(",", ""));

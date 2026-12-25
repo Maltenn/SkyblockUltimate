@@ -44,6 +44,9 @@ final class GardenPatterns {
     /** Source: Skyblocker JacobsContestWidget.java, SBU raw recording 2026-12-14_09-51-05 ("Starts In: 8m"); OBSERVED */
     static final TextPattern START = TextPattern.of("tab.garden.contest_start",
             "Starts [iI]n: (?<time>.+)", "Starts in: 9m", "Starts In: 1h 5m", "Starts In: 8m");
+    /** Source: live recording 2026-12-14 (menus), SkyHanni GardenVisitorTimer.kt; OBSERVED */
+    static final TextPattern QUEUE_FULL = TextPattern.of("tab.garden.queue_full",
+            "(?i)Queue Full!?", "Queue Full!");
     /** Source: SkyHanni ComposterApi.kt, SBU raw recording 2026-12-14_09-51-05 (Time Left, Bonus); OBSERVED */
     static final TextPattern INACTIVE = TextPattern.of("tab.garden.inactive", "(?i)INACTIVE", "INACTIVE");
     /** Source: SkyHanni TabWidget.kt, SBU raw recording 2026-12-14_09-51-05 ("Full Traps: #1"); OBSERVED */

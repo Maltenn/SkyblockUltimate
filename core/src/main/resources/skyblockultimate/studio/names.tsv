@@ -1545,6 +1545,10 @@ garden.shop_medal_value	Coins per bronze medal
 garden.shop_open	Shop that is open
 garden.shop_pest_value	Coins per pest
 garden.shop_wallet_value	Value of your Brass, medals and pests
+garden.sowdust_goal_left	Sowdust left to your goal
+garden.sowdust_goal_seconds	Time until your Sowdust goal
+garden.sowdust_per_hour	Sowdust per hour
+garden.sowdust_session	Sowdust this session
 garden.speed	Your speed
 garden.speed_delta	Speed too fast or too slow
 garden.speed_state	State of your speed
@@ -1586,6 +1590,7 @@ garden.visitor_brass	Brass from this visitor
 garden.visitor_cost	Price of the items asked for
 garden.visitor_names	Names of the visitors
 garden.visitor_profit	Profit from this visitor
+garden.visitor_queue_full	Whether the visitor queue is full
 garden.visitor_rare	Visitors with a rare reward
 garden.visitor_reward_value	Value of the reward
 garden.visitor_stock_cost	Price of all missing items
@@ -3536,6 +3541,7 @@ zealots.since_eye	Zealots since the last eye
 !garden.repellent_ended	Your pest repellent ends
 !garden.shop_best_changed	Another Garden shop item is the best buy
 !garden.shop_read	A Garden shop is read
+!garden.sowdust_goal	Your Sowdust goal is reached
 !garden.speed_tuned	You change the speed for a crop
 !garden.speed_wrong	Your speed is wrong for this crop
 !garden.spray_applied	You spray a plot

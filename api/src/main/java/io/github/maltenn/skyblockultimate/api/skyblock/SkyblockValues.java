@@ -59,6 +59,8 @@ public final class SkyblockValues {
     public static final ValueKey<Long> BRASS = ValueKey.of("skyblock.brass", Long.class);
     /** Legacy Garden currency key for existing widgets. */
     public static final ValueKey<Long> COPPER = ValueKey.of("skyblock.copper", Long.class);
+    /** Sowdust, the Garden's currency for upgrading Garden Chips. */
+    public static final ValueKey<Long> SOWDUST = ValueKey.of("skyblock.sowdust", Long.class);
     /** Rift motes with the fractional balance shown in game. */
     public static final ValueKey<Double> MOTES_EXACT = ValueKey.of("skyblock.motes_exact", Double.class);
     /** Whole Rift motes for existing widgets. */

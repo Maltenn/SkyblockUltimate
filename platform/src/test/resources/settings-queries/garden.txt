@@ -98,6 +98,9 @@ elite weight > garden.weight
 elitebot > garden.weight
 garden experience > garden.level
 vacuum disc > garden.stereo
+sowdust per hour > garden.sowdust
+garden chips > garden.sowdust
+sowdust goal > garden.sowdust
 mantid stacks > garden.mantid
 mantid group > garden.mantid
 mantid warning > garden.mantid

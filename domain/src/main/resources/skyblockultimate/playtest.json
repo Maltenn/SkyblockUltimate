@@ -6373,6 +6373,25 @@
           "optional": true
         },
         {
+          "id": "sowdust",
+          "title": "Sowdust and chips",
+          "todo": [
+            "Record with /sbu record and note your Sowdust",
+            "Farm one crop for three minutes, then stand still",
+            "Set Save up to a little above your Sowdust",
+            "Open /chips, hover every chip, level one if you can"
+          ],
+          "judge": [
+            "Sidebar number while farming: full or shortened?",
+            "Sowdust per hour = gain times 20 after 3 minutes",
+            "One line at the goal, none again after a warp",
+            "Chip lore shows the price of the next level"
+          ],
+          "features": ["farm-sowdust"],
+          "enable": ["garden.sowdust", "garden.farming", "garden.hud"],
+          "optional": true
+        },
+        {
           "id": "visitor_world",
           "title": "Visitor markers",
           "todo": [

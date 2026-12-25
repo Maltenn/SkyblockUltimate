@@ -245,7 +245,7 @@ Recorded on Minecraft 26.4 with a large tour of menus (hub, garden, Crimson Isle
   an unknown widget.
 - `Mage Reputation` and `Barbarian Reputation` are tab widgets on the Crimson Isle.
 - Not read yet (reported, not errors): the garden plot line under the area (`Plot - 12`), the
-  slayer quest section, garden sidebar currencies (`Sowdust`, `Brass`, contest medals), and about
+  slayer quest section, garden sidebar currencies (contest medals), and about
   twenty garden menus (Desk, Configure Plots, SkyMart, Crop Milestones and others).
 
 ## Pattern catalogue
@@ -292,6 +292,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `sidebar.purse` | verified | testkit recordings/live · `Purse: 1,234,567` |
 | `sidebar.bits` | verified | testkit recordings/live · `Bits: 140,965` |
 | `sidebar.copper` | verified | testkit recordings/live · `Brass: 260` |
+| `sidebar.sowdust` | verified | testkit recordings/live, SkyHanni CurrencyApi.kt · `Sowdust: 116,235,794` |
 | `sidebar.motes` | verified | testkit recordings/live · SkyHanni ScoreboardPattern.kt · `Motes: 2,868,062.5 (+10)` |
 | `sidebar.north_stars` | verified | testkit recordings/live · `North Stars: 1,539` |
 | `sidebar.objective` | verified | testkit recordings/live · `Objective` |
@@ -1097,6 +1098,7 @@ The separate `CLICK` stand sits below the name (SkyHanni VisitorListener.kt).
 | `tab.garden.contest_crop` | observed | Skyblocker JacobsContestWidget.java, SkyHanni GardenNextJacobContest.kt |
 | `tab.garden.contest_start` | observed | Skyblocker JacobsContestWidget.java |
 | `tab.garden.duration` | observed | SkyHanni EffectApi.kt, PestSpawnTimer.kt, CalendarApi.kt |
+| `tab.garden.queue_full` | observed | testkit recordings/live (menus), SkyHanni GardenVisitorTimer.kt · `Queue Full!` |
 | `tab.garden.inactive` | observed | SkyHanni ComposterApi.kt |
 | `tab.garden.milestone` | observed | SkyHanni CropMilestonesApi.kt |
 | `tab.garden.number` | observed | SkyHanni ComposterDisplay.kt, TabWidget.kt, PestSpawnTimer.kt |

@@ -79,11 +79,12 @@ class SidebarParserTest {
     @Test
     void readsIslandCurrenciesAndReportsUnknownLines() {
         ParsedSidebar read = parse(
-                "ф Wizard Tower", "Motes: 137,242", "Copper: 3,416", "North Stars: 1,539",
+                "ф Wizard Tower", "Motes: 137,242", "Copper: 3,416", "Sowdust: 116,235,794", "North Stars: 1,539",
                 "Slayer Quest", "Revenant Horror IV", " (12/1,500) Combat XP");
         assertEquals(Optional.of("Wizard Tower"), read.area());
         assertEquals(Optional.of(137_242.0), read.motes());
         assertEquals(Optional.of(3_416L), read.copper());
+        assertEquals(Optional.of(116_235_794L), read.sowdust());
         assertEquals(Optional.of(1_539L), read.northStars());
         assertTrue(read.purse().isEmpty());
         assertEquals(List.of("Slayer Quest", "Revenant Horror IV", "(12/1,500) Combat XP"), read.sidebar().unparsed());
