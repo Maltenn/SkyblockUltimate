@@ -2,6 +2,8 @@ package io.github.maltenn.skyblockultimate.platform;
 
 import io.github.maltenn.skyblockultimate.features.items.GuiScale;
 import io.github.maltenn.skyblockultimate.platform.capture.DisplayMaskHook;
+import io.github.maltenn.skyblockultimate.features.combat.PlayerTagCommand;
+import io.github.maltenn.skyblockultimate.features.combat.PlayerTags;
 import io.github.maltenn.skyblockultimate.features.dungeons.PracticeCommand;
 import io.github.maltenn.skyblockultimate.features.items.RecipeBook;
 import io.github.maltenn.skyblockultimate.features.items.RecipeBookCommand;
@@ -283,6 +285,13 @@ final class SbuCommands {
                                 .executes(ctx -> radial(ctx, mod, StringArgumentType.getString(ctx, "edit")))))
                 .then(ClientCommands.literal("tag").executes(ctx -> tag(ctx, mod, ""))
                         .then(ClientCommands.argument("edit", StringArgumentType.greedyString())
+                                .suggests((ctx, builder) -> {
+                                    var rows = mod.kernel().services()
+                                            .get(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState.class).tabList().players();
+                                    PlayerTagCommand.suggest(mod.kernel().settings().get(PlayerTags.ENTRIES), rows,
+                                            builder.getRemaining()).forEach(builder::suggest);
+                                    return builder.buildFuture();
+                                })
                                 .executes(ctx -> tag(ctx, mod, StringArgumentType.getString(ctx, "edit")))))
                 .then(waypointCommands(mod))
                 .then(ClientCommands.literal("line").executes(ctx -> line(ctx, mod, ""))
@@ -1406,10 +1415,19 @@ final class SbuCommands {
 
     private static int tag(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, String edit) {
         var settings = mod.kernel().settings();
-        var key = io.github.maltenn.skyblockultimate.features.combat.PlayerTags.ENTRIES;
+        var key = PlayerTags.ENTRIES;
         if (PlayerLists.edit(mod, key, edit)) return 1;
         try {
-            var result = io.github.maltenn.skyblockultimate.features.combat.PlayerTagCommand.run(settings.get(key), edit);
+            var keyboard = net.minecraft.client.Minecraft.getInstance().keyboardHandler;
+            if (edit.strip().equalsIgnoreCase("export")) {
+                String saved = settings.get(key);
+                if (!saved.isBlank()) keyboard.setClipboard(saved);
+                say(ctx, saved.isBlank() ? "No tagged players. /sbu tag <player> <note>" : "Tags copied. /sbu tag import reads them");
+                return 1;
+            }
+            var result = edit.strip().equalsIgnoreCase("import")
+                    ? PlayerTagCommand.read(settings.get(key), keyboard.getClipboard())
+                    : PlayerTagCommand.run(settings.get(key), edit);
             if (result.saved() != null) settings.set(key, result.saved());
             say(ctx, result.message());
             return 1;
