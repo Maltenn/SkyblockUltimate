@@ -167,10 +167,11 @@ final class SlayerLevelMenus implements Tooltips.ShiftProvider {
 
     private Tier best(SlayerLevels line) {
         Tier best = null;
+        var state = feature.state(line);
         double lowest = Double.POSITIVE_INFINITY;
         for (int i = 1; i <= line.maxTier(); i++) {
             Tier tier = new Tier(line, i);
-            if (locked.contains(tier)) continue;
+            if (locked.contains(tier) || state != null && !line.opens(i, state.level())) continue;
             double price = tier.cost() / feature.reward(tier);
             if (price < lowest) {
                 best = tier;

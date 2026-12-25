@@ -88,6 +88,40 @@ class PickupLogTest {
         assertEquals(Element.EMPTY, PickupDisplay.content(values));
     }
 
+    private void shard(String trigger, String name, long count, String source) {
+        replay.services().triggers().fire(io.github.maltenn.skyblockultimate.api.Id.of(trigger),
+                Map.of("name", name, "id", "SHARD_" + name.toUpperCase(Locale.ROOT), "count", count, "source", source));
+    }
+
+    @Test void shardsForTheHuntingBoxCountOnce() {
+        replay.prices().bazaar("SHARD_CINDERBAT", 20, 10);
+        shard("foraging.shard_gained", "Cinderbat", 2, "hunt");
+        assertEquals("Cinderbat Shard", values.get(PickupLog.LAST_ITEM).orElseThrow());
+        assertEquals("hunting_box", fields.getLast().get("source"));
+        post(new ItemGained("ATTRIBUTE_SHARD", "ATTRIBUTE_SHARD", "Cinderbat Shard", 2));
+        assertEquals(2, values.get(PickupLog.ITEMS).orElseThrow(), "the same catch, seen in the inventory");
+        shard("foraging.shard_gained", "Cinderbat", 1, "fusion");
+        assertEquals(1, fired.size(), "a fusion is no pickup");
+        now = now.plusSeconds(5);
+        post(new ItemGained("ATTRIBUTE_SHARD", "ATTRIBUTE_SHARD", "Birries Shard", 3));
+        shard("foraging.shard_sent", "Birries", 3, "sent");
+        post(new ItemLost("ATTRIBUTE_SHARD", "ATTRIBUTE_SHARD", "Birries Shard", 3));
+        assertEquals(5, values.get(PickupLog.ITEMS).orElseThrow(), "sent to the box is not lost");
+        assertFalse(fired.contains("pickup.lost"));
+        settings.set(PickupLog.SHARDS, false);
+        shard("foraging.shard_gained", "Cinderbat", 2, "hunt");
+        assertEquals(5, values.get(PickupLog.ITEMS).orElseThrow());
+    }
+
+    @Test void aShardToldByTheInventoryFirst() {
+        var shards = new ShardPickups();
+        assertEquals(3, shards.gained(ShardPickups.Way.BAG, "moss", 3, 0));
+        assertEquals(1, shards.gained(ShardPickups.Way.BOX, "moss", 4, 1_000), "one more than the inventory showed");
+        assertEquals(2, shards.gained(ShardPickups.Way.BOX, "moss", 2, 1_500), "each is matched once");
+        assertEquals(2, shards.gained(ShardPickups.Way.BAG, "moss", 2, 9_000), "later is another one");
+        assertEquals(1, shards.lost("moss", 1, 9_000));
+    }
+
     @Test void delayedTransfersAndSettings() {
         post(new InventoryShifted(Map.of("COAL", -4)));
         sack("+4");

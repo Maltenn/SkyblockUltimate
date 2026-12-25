@@ -62,7 +62,8 @@ final class AttributeCard {
         return buy <= 0 ? "" : " · " + buy + " to buy" + (cost > 0 ? " · " + number(cost) : "");
     }
 
-    static Element hover(AttributePlan.Row row) {
+    /** @param island where the player is, or null for no word on who drops the shard */
+    static Element hover(AttributePlan.Row row, String island) {
         var e = row.entry();
         var lines = new ArrayList<Element>();
         e.category().ifPresent(category -> lines.add(Ui.hint(category)));
@@ -80,6 +81,7 @@ final class AttributeCard {
         if (row.ordered() > 0) lines.add(Ui.row("On order", number(row.ordered())));
         if (row.unit() > 0) lines.add(Ui.row("Price", number(Math.round(row.unit())) + " coins each"));
         if (!e.enabled().orElse(true)) lines.add(Ui.hint("Switched off in the menu"));
+        if (island != null && !e.maxed()) lines.addAll(ShardCatalog.rows(e.id(), island, 3));
         String suffix = e.level() == 0 ? " · unlock" : e.level() > 0 ? " " + ROMAN.get(e.level()) : "";
         return Ui.card(Ui.header(e.name() + suffix), lines);
     }

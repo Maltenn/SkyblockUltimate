@@ -107,7 +107,7 @@ record DianaGearCard(String name, String detail) {
         for (var row : plan.rows()) if (row.slot().equals(slot) || row.id().equals(p.id())) {
             var card = of(row);
             rows.add(Ui.row(card.name(), card.detail()));
-            if (row.source().endsWith(DianaGearPlan.CRAFTED)) rows.add(Ui.hint("Price to craft it"));
+            if (!row.note().isEmpty()) rows.add(Ui.hint(row.note()));
             if (Double.isFinite(row.value())) rows.add(Ui.hint(DianaCrownCard.compact(Math.round(row.value())) + " coins per +1%"));
         }
         rows.addAll(more);

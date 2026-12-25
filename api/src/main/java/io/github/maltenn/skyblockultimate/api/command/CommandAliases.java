@@ -13,7 +13,8 @@ import java.util.function.Consumer;
  * declared by the server or another mod. The answer goes out instead of the typed command,
  * exactly once. After stripping one optional leading slash it must be one plain command
  * (1 to 256 characters, no §, control characters or line breaks). Invalid answers leave
- * the original command unchanged. All calls are on the client thread.
+ * the original command unchanged, and so do commands that trade, chat, kick or hand over
+ * a group. All calls are on the client thread.
  */
 @Experimental
 public interface CommandAliases {

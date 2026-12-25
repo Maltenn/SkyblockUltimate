@@ -39,8 +39,9 @@ final class FactoryCards {
         if (r.soon()) lines.add(Ui.row("Full", "in " + duration(r.fullIn()), Tone.WARNING));
     }
 
-    static Element panel(Ranking r, long limit) {
-        if (r.best() == null) return Element.EMPTY;
+    /** @param barn an extra row, or null */
+    static Element panel(Ranking r, long limit, Element barn) {
+        if (r.best() == null) return barn == null ? Element.EMPTY : Ui.card(Ui.header("Chocolate Factory"), List.of(barn));
         var lines = new ArrayList<Element>();
         int count = (int) Math.min(limit, r.plan().rows().size());
         for (int index = 0; index < count; index++) {
@@ -60,6 +61,7 @@ final class FactoryCards {
                 lines.add(Ui.chip(chip, row.overCap() ? Tone.WARNING : tone));
             }
         }
+        if (barn != null) lines.add(barn);
         timers(r, lines, true);
         var hints = new ArrayList<String>();
         if (!r.plan().tower()) hints.add("without the Time Tower");

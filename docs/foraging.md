@@ -30,6 +30,7 @@ for the measurements and workloads.
 | [Invisibug](#invisibug-395) (`foraging.invisibug`) | Galatea including `foraging_2` | Sparkle trail marks (off by default) |
 | [Hunting Box](#hunting-box-406) (`foraging.hunting_box`) | All SkyBlock islands | Whole-box value, surplus list, ready attributes and shard details |
 | [Shard fusion](#shard-fusion-foragingfusion) (`foraging.fusion`) | All SkyBlock islands | Learned input counts, output progress, profit, repeats and fusion log |
+| [Shard goals](#shard-goals-foragingshard_goals) (`foraging.shard_goals`) | All SkyBlock islands | Shards you picked, what is missing, what it costs and who drops them |
 | [Attribute levels](#attribute-levels-foragingattributes) (`foraging.attributes`) | All SkyBlock islands | Levels, box coverage and cheapest upgrades in the Attribute Menu and Bazaar |
 
 ## Tree progress (303)
@@ -757,6 +758,7 @@ Values: `foraging.box_value`, `box_shards`, `box_kinds`, `box_unpriced`, `box_su
 `box_surplus_shards`, `box_ready`, `box_pages_unread`, `box_read_age_minutes`, `box_sent_pending`,
 `box_top_sell` (all under `foraging.`). Triggers: `foraging.box_read` (page, pages),
 `foraging.box_level_ready` (name, id, owned) and `foraging.box_forget` (clears the stored box).
+`api.item.HuntingBoxStock` (`foraging.box_stock`) lets other modules, such as the storage search, count the shards.
 HUD widget `foraging.hunting_box`, shown once the box was read on this profile.
 
 ### Settings
@@ -849,6 +851,38 @@ at `dee7f05`) publishes a full list under MIT, but its parser builds it from a p
 kind of wiki, so the MIT label may not cover the data: Marc decides. Until then the planner knows
 what you confirmed yourself. No automated keys or loss guard.
 
+## Shard goals (foraging.shard_goals)
+
+Pick the shards you want; nothing shows until you do. Hover a shard in the Hunting Box, Attribute Menu, Fusion
+Machine or Bazaar and press F7 (Controls, "Hovered shard as a goal"), once more to take it away. Over anything but
+a shard the key is left to others on F7. Or type
+`/sbu shard add <name> [amount|max]`, `remove <name>`, `list`, `clear`, or `/sbu shard edit` for the editor.
+A goal is what the attribute still needs to its maximum, or a number of shards in the box. Up to 60 per profile.
+
+- **Count:** the Hunting Box as last read, plus shards caught, sent and fused since, minus syphons. A catch that also shows in the
+  inventory within two seconds counts once when it is sent to the box. The next read of a page settles that page. `?` means no menu told yet what the attribute needs: open the Attribute Menu.
+- **Beside the shard menus:** each goal with have/need and what the rest costs at the Attribute levels price source.
+  Hover a line for the missing number and who drops the shard, click it for its Bazaar page. No coins on Ironman,
+  Stranded and Bingo. Enough to max comes first.
+- **HUD:** the card shows after a goal moved and hides `stay` minutes later (default 3).
+- **Reached:** one line, once. What a menu read shows as reached is not announced, nor is anything after a warp.
+  A maxed attribute leaves the list by itself.
+
+Settings under `foraging.shard_goals.`: `panel`, `rows` (5), `stay` (3), `reached`. Values: `foraging.goals_open`,
+`goals_missing`, `goals_cost`. Trigger: `foraging.goal_reached` (name, id, have, need).
+
+Not in: importing a SkyShards list. Two mods read two different formats and there is no real export to test against.
+Not verified yet: the key and panel in the live menus, and that a syphon line lowers the count once.
+
+### Who drops a shard
+
+`data/foraging/shards.tsv` lists the 326 shards of our recording of 2026-12-14 with their code and attribute, and for
+151 of them the creature, place, needed Fishing level and chance from NotEnoughUpdates-REPO (MIT, notice beside the file).
+The Safari's critters come from our own list. Rebuild it with `python -X utf8 tools/foraging/build_shards.py`. The hover
+cards of the Hunting Box and Attribute Menu show up to three, those of this island first (`foraging.attributes.sources`).
+It is not complete and not checked live: a shard without a creature says nothing there, and "not known who drops it" on
+a goal.
+
 ## Attribute levels (foraging.attributes)
 
 The API value `foraging.attr_table` shares observed levels by shard product ID, page completeness and the oldest reading time. Missing keys remain unknown.
@@ -891,7 +925,7 @@ All keys below start with `foraging.`. Unknown values are absent.
 
 ### Settings
 
-Under `foraging.attributes.`, panel, hover, slot_text, bazaar_panel, use_box, use_orders and
+Under `foraging.attributes.`, panel, hover, slot_text, sources, bazaar_panel, use_box, use_orders and
 hide_maxed default on. use_orders counts shards in your own Bazaar buy orders, still open or ready
 to collect, as bought: the panel says how many levels they cover and the hover how many are on
 order. They never make a level ready. Orders come from `items.bazaar_watch`; when a cancelled order
@@ -934,6 +968,11 @@ longer, full after 50 means no more than that. Out of sight the last seen state 
 take over; the state of a hive behind a wall is never used. A hive found full on arrival gives no
 alert, only one whose timer was still running. A full hive that empties without a loot line
 starts a new timer, which does not count for learning.
+
+Some hives keep a honey level of zero whatever they hold (#1454). So zero counts only for a hive whose block has shown honey
+before; for the others the timer decides. The text over a hive beats both: `Click to loot!` makes it ready and
+`Refill in: 23m 10s` sets its countdown to the second. Both are remembered through a warp and a restart. A text you only read in
+passing starts no round and no reminder as long as you have never looted a hive.
 
 The estimate starts at 60 minutes (unverified). An unanswered click on a previously looted
 hive raises the lower bound. A repeat loot at least a minute later lowers the upper bound.
@@ -1007,6 +1046,7 @@ Use `/sbu record` in Torrhus Canyon to check the following.
 - Measure the refill time with and without the Beekeeper buff.
 - Check that a hive's honey level reads 5 when full and drops after your own loot, and whether it differs per player.
 - Visit the eight listed places, which we have not checked in the game. Note missing hives and any that are not listed. Check protected trees and whether `blockAbove` reports their birch fences.
+- Stand beside a hive and compare the text over it (`Click to loot!`, `Refill in: …`, known from Skysoft and Safari Patron) with our label. Note a hive whose text says ready while its block looks empty.
 - Capture the Queen Bee message and identify which hive it refills.
 - Capture `New buff: …`, including any icon before Critters, and the new-day message. Determine whether the rotation follows SkyBlock days or real days.
 - Check whether any Honeyhives exist outside Torrhus Canyon.
@@ -1414,9 +1454,10 @@ Enable the hidden Safari card in the HUD editor to see the active search, Sparkl
 and nearest new critter, plus kinds caught. It stays quiet between sightings and searches.
 
 The card also names the biome you are in and what is left there this run, rarest first
-(“Icy: 5 left · Wumpa, Troodon, Nozzlenose”). The biome comes from the sidebar area when it names
-one, else from the nearest tagged critter within 32 blocks, and stays until something says
-otherwise. The 37 critters, their biomes and rarities come from NotEnoughUpdates-REPO (MIT).
+(“Icy: 5 left · Wumpa, Troodon, Nozzlenose”). The biome is the game's own (F3 shows it): `hypixel:cavern`,
+`forest`, `haunted`, `icy` or `icy_caves`, so it is right on entry with no critter near. `hypixel:torrhus` is the
+centre, where nothing is listed. For any other id the sidebar area counts when it names a biome, else the nearest
+tagged critter within 32 blocks, else the last biome known. The 37 critters, their biomes and rarities come from NotEnoughUpdates-REPO (MIT).
 
 Keep Shards enabled for captures and shared finds. Each capture counts once regardless
 of shard quantity. The card prefers Captured Mobs from the sidebar. Leaving, changing
@@ -1470,6 +1511,8 @@ happens when another player finds him. No patterns cover expiry, another player'
 find message, titles, action bar or sidebar area names. Confirm Captured Mobs, the
 tag glyph and SPARKLING position, and compare tag names with `foraging.shard_gained`
 for Mantis Shrimp and Hideyho.
+
+The biome ids come from the code of Skysoft and Skyblocker, not from a visit of ours.
 
 The 20 listed places were not checked in the game by us, and there may be more. Note where he hides when it is at
 none of them. No way on the Safari was walked by us on the live server: look for steps through walls, and for ways that

@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.HelmetDrops;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -63,7 +64,11 @@ public final class Scatha implements Feature {
     private ValuePublisher<Long> scathaPetsTotal;
     private ValuePublisher<String> scathaLastPet;
 
-    private record Drop(long until, long magicFind, long before) {}
+    private record Drop(long until, long magicFind, long before, long count) {}
+
+    private HelmetDrops helmet;
+    /** The pet can arrive while the helmet still decides. */
+    private Rarity early;
 
     private final ScathaClock clock = new ScathaClock();
     private final Set<Integer> known = new HashSet<>();
@@ -110,13 +115,17 @@ public final class Scatha implements Feature {
         context.own(chat.on(context.featureId(), MiningEvents.WORM, ignored -> spawn()));
         context.own(chat.on(context.featureId(), ScathaPatterns.PET_DROP, match -> {
             if ("Scatha".equals(match.group("pet"))) {
-                pet(match.group("mf") == null ? -1 : match.number("mf"));
+                long at = time.millis();
+                early = null;
+                helmet.offer("Scatha", settled -> pet(match.group("mf") == null ? -1 : match.number("mf"),
+                        settled.outcome().count(1), at));
             }
         }));
         context.on(MobsUpdated.class, ignored -> resolve());
         context.on(KillCredited.class, kill -> death(kill.death()));
         context.on(ItemGained.class, this::gain);
         context.scheduler().every(20, this::tick);
+        helmet = HelmetDrops.open(context);
     }
 
     private void refresh() {
@@ -204,16 +213,21 @@ public final class Scatha implements Feature {
         });
     }
 
-    private void pet(long magicFind) {
+    private void pet(long magicFind, long count, long at) {
+        if (count == 0) return;
         if (drop != null) finish(null);
-        drop = new Drop(time.millis() + 5000, magicFind, (long) tracker.total("scathas_since_pet"));
-        tracker.add("pets", 1);
+        drop = new Drop(at + 5000, magicFind, (long) tracker.total("scathas_since_pet"), count);
+        tracker.add("pets", count);
         tracker.replace("scathas_since_pet", 0);
         counts();
+        if (early != null) finish(early);
     }
 
     private void gain(ItemGained item) {
-        if (drop == null) return;
+        if (drop == null) {
+            WormRead.petRarity(item.priceKey()).ifPresent(rarity -> early = rarity);
+            return;
+        }
         if (time.millis() >= drop.until()) finish(null);
         else WormRead.petRarity(item.priceKey()).ifPresent(this::finish);
     }
@@ -222,7 +236,7 @@ public final class Scatha implements Feature {
         Drop pending = drop;
         drop = null;
         String word = rarity == null ? "unknown" : rarity.name().toLowerCase(Locale.ROOT);
-        if (rarity != null) tracker.add("pets_" + word, 1);
+        if (rarity != null) tracker.add("pets_" + word, pending.count());
         scathaLastPet.set(word);
         if (settings.get(PET_TITLE)) alerts.notice("minecraft:stone", rarity == null ? "Scatha Pet!" : MiningTab.titleCase(rarity.name()) + " Scatha Pet!", 4);
         triggers.fire(Id.of("mining.scatha_pet"), Map.of("rarity", word, "magic_find", pending.magicFind(),

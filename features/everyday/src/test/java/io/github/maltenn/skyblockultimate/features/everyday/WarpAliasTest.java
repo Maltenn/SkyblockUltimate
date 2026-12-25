@@ -27,6 +27,8 @@ class WarpAliasTest {
         var used = new ArrayList<String>();
         game.services().triggers().listen(Id.of("everyday.warp_alias_used"),
                 fields -> used.add(fields.get("alias") + ":" + fields.get("command")));
+        // The other feature with short commands stays out, so an empty list is really empty.
+        settings.set(Setting.toggle("everyday.party_commands.enabled", true), false);
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
         assertEquals(107L, values.get(count).orElseThrow());
         assertTrue(values.get(last).isEmpty());

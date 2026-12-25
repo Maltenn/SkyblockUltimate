@@ -244,6 +244,39 @@ class FossilSolverTest {
         best();
     }
 
+    /** Digging for the treasures: never onto the fossil while another tile is safe. */
+    @Test
+    void avoidMarksTheSafestTile() {
+        var settings = replay.kernel().services().get(Settings.class);
+        open("Fossil Excavator");
+        show(0, 18);
+        int fossil = best();
+        settings.set(FossilSolver.AVOID, true);
+        assertNotEquals(fossil, best(), "changes at once");
+        long dug = 0;
+        int charges = 18;
+        while (charges > 0) {
+            show(dug, charges);
+            int next = best();
+            assertEquals(0, place >> next & 1, "tile " + next + " with " + charges + " charges");
+            show(dug, charges);
+            assertEquals(next, best(), "the mark stays");
+            assertTrue(card().contains("Charges " + charges + "\nFossil here "), card());
+            assertTrue(values.get(FossilSolver.FINISH).isEmpty() && values.get(FossilSolver.NEEDED).isEmpty());
+            assertEquals(List.of(), marked(FossilSolver.CERTAIN));
+            dug |= 1L << next;
+            charges--;
+        }
+        assertEquals(List.of(), lost, "a fossil left behind on purpose is no news");
+        // One tile of it is out by accident: the rest of it is known better and still avoided.
+        long hit = Long.lowestOneBit(place);
+        show(hit, 9);
+        assertEquals(0, place >> best() & 1);
+        assertTrue(card().contains("Fossil here 0%"), card());
+        settings.set(FossilSolver.AVOID, false);
+        assertTrue(card().contains("need 7"), card());
+    }
+
     /** The colours of the panes without a tooltip: brown is dirt, white fossil, black empty. */
     private String hidden() {
         var menu = replay.kernel().services().get(SkyblockState.class).menu().orElseThrow();

@@ -13,7 +13,7 @@ final class DropTemplate {
     private static final Set<String> KNOWN = Set.of("kind", "item", "magic_find", "rarity", "count", "bonus",
             "item_id", "price", "value", "total", "ls_total", "session", "lootshare", "first", "since_seconds",
             "drops_since", "best_magic_find", "average_magic_find", "line", "count_text", "mf_text", "ls_text",
-            "value_text", "gap_text");
+            "value_text", "gap_text", "name", "pet_rarity", "doubled", "doubled_text", "named_by_item");
 
     static String fill(String template, Map<String, Object> fields) {
         String text = SLOT.matcher(template).replaceAll(m -> {

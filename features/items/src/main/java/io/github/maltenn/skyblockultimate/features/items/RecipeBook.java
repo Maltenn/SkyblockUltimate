@@ -53,7 +53,8 @@ public final class RecipeBook implements Feature {
             if (results.keys().isEmpty()) return;
             var settings = context.service(Settings.class);
             var details = new RecipeBookDetails(recipes, prices, context.service(CraftCosts.class),
-                    settings, context.service(Values.class), context.service(InventoryQuery.class));
+                    settings, context.service(Values.class), context.service(InventoryQuery.class),
+                    context.service(io.github.maltenn.skyblockultimate.api.track.Trackers.class));
             var menu = new RecipeBookModel(index, request, results, details, settings,
                     waypoints(context), fieldsOut -> triggers.fire(VIEWED, fieldsOut), this::close, () -> screen = null,
                     settings.get(CraftChoices.ENABLED) ? context.service(java.time.InstantSource.class) : null,

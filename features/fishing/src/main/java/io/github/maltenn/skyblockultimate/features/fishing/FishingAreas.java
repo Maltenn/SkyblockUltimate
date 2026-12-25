@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.HelmetDrops;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -74,12 +75,13 @@ public final class FishingAreas implements Feature {
     private ValuePublisher<String> area, name, since, last;
     private ValuePublisher<Long> catches, catchRate, earned, coinRate, top;
     private ValuePublisher<Card> card;
+    private HelmetDrops helmet;
     private Area current;
     private String liquid;
     private Instant hotspot;
     private Long baseline;
+    private Long spent;
     private Long unpriced;
-    private Long bait;
     private Tracker profits;
 
     @Override
@@ -112,8 +114,8 @@ public final class FishingAreas implements Feature {
         hotspot = null;
         liquid = values.get(SkyblockValues.BOBBER_LIQUID).orElse(null);
         baseline = values.get(FishingTracker.PROFIT).orElse(null);
+        spent = values.get(FishingTracker.COSTS).orElse(null);
         unpriced = values.get(FishingTracker.UNPRICED).orElse(null);
-        bait = values.get(FishingTracker.BAIT_COST).orElse(null);
         counter.cancel();
         warned.clear();
         settings.get(DRY_ALERT);
@@ -126,8 +128,8 @@ public final class FishingAreas implements Feature {
         context.own(settings.onChange(DROPS, ignored -> publish()));
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
             baseline = values.get(FishingTracker.PROFIT).orElse(null);
+            spent = values.get(FishingTracker.COSTS).orElse(null);
             unpriced = values.get(FishingTracker.UNPRICED).orElse(null);
-            bait = values.get(FishingTracker.BAIT_COST).orElse(null);
             warned.clear();
             moved();
         }));
@@ -142,8 +144,22 @@ public final class FishingAreas implements Feature {
             resolve();
             if (current != null && amount != null && baseline != null && amount > baseline) {
                 books.get(current).coins(amount - baseline);
+            } else if (current != null && amount != null && baseline != null && amount < baseline
+                    && (amount > 0 || profits.sessionCounters().contains(FishingProfit.COINS))) {
+                books.get(current).spent(baseline - amount); // Taken back: it came from a sack or the stash.
             }
             baseline = amount;
+            publish();
+        }));
+        context.own(values.observe(FishingTracker.COSTS, next -> {
+            Long coins = next.orElse(null);
+            resolve();
+            // Bait that came back lowers it again, down to 0 for the only one. A reset has no costs in it at all.
+            if (current != null && coins != null && spent != null && !coins.equals(spent)
+                    && (coins > 0 || FishingCosts.counted(profits))) {
+                books.get(current).spent(coins - spent);
+            }
+            spent = coins;
             publish();
         }));
         context.own(values.observe(FishingTracker.UNPRICED, next -> {
@@ -155,21 +171,13 @@ public final class FishingAreas implements Feature {
             unpriced = items;
             publish();
         }));
-        context.own(values.observe(FishingTracker.BAIT_COST, next -> {
-            Long cost = next.orElse(null);
-            resolve();
-            // A bait that came back lowers it again, down to 0 for the only one. A reset has no bait in it at all.
-            if (current != null && cost != null && bait != null && !cost.equals(bait)
-                    && (cost != 0 || profits.sessionCounters().contains(FishingProfit.BAIT_COST))) {
-                books.get(current).spent(cost - bait);
-            }
-            bait = cost;
-            publish();
-        }));
         SeaCreatureSpecies.listen(context, counter, clock, this::caught);
         context.own(context.service(ChatPatterns.class).on(context.featureId(), AreaPatterns.DROP, match -> {
             long count = match.group("count") == null ? 1 : match.number("count");
-            if (count > 0 && count <= Integer.MAX_VALUE) dropped(match.group("item"), (int) count);
+            helmet.offer(match.group("item"), settled -> {
+                long got = settled.outcome().count(count);
+                if (got > 0 && got <= Integer.MAX_VALUE) dropped(match.group("item"), (int) got);
+            });
         }));
         // Dyes never come as a DROP! line: the server announces "WOW! <player> found a Carmine Dye #1!" to
         // everyone (Feesh RareDropsPublisher.kt, Skyblocker DyeSpecialEffects.java), so count the item itself.
@@ -181,6 +189,7 @@ public final class FishingAreas implements Feature {
         context.scheduler().every(20, this::refresh);
         update();
         context.own(context.service(Hud.class).add(widget()));
+        helmet = HelmetDrops.open(context);
     }
 
     private void moved() {

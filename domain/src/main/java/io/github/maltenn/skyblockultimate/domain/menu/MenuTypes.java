@@ -75,6 +75,7 @@ public final class MenuTypes {
             verified("skyblock_menu", "SkyBlock Menu", "SkyBlock Menu"),
             /* Source: live recording 2026-12-14; VERIFIED */
             observed("exp_sharing", "SkyHanni PetStorageExpShare.kt", "Exp Sharing", "Exp Sharing"),
+            observed("pet_sitter", "Feesh GuiUtils.kt", ".*Pet Sitter.*", "Pet Sitter"),
             verified("your_skills", "Your Skills", "Your Skills"),
             /* Source: live recording 2026-12-14; VERIFIED */
             verified("skill", "(?<detail>\\w+) Skill", "Hunting Skill", "Farming Skill"),
@@ -140,6 +141,8 @@ public final class MenuTypes {
             verified("bank_deposit", "Bank Deposit", "Bank Deposit"),
             /* Source: live recording 2026-12-14; VERIFIED */
             verified("bank_withdrawal", "Bank Withdrawal", "Bank Withdrawal"),
+            /* Source: live recording 2026-12-14; VERIFIED */
+            verified("bank_upgrades", "Bank Account Upgrades", "Bank Account Upgrades"),
             /* Source: SkyHanni EffectApi.kt; OBSERVED */
             observed("effects", "SkyHanni EffectApi.kt", paged("Active Effects"), "Active Effects", "(1/2) Active Effects"),
             /* Source: live recording 2026-12-14; VERIFIED */

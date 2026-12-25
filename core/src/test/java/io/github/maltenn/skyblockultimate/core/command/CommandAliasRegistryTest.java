@@ -49,6 +49,25 @@ class CommandAliasRegistryTest {
         assertEquals("a".repeat(256), registry.replace("a", "/" + "a".repeat(256)).orElseThrow());
     }
 
+    @Test void onlyThePartyCommandsMayKickOrHandOver() {
+        var answers = Map.of("pk", "party kick Steve", "pt", "party transfer Steve", "pd", "party disband",
+                "rpt", "party transfer Alex", "x", "party kick Steve", "pw", "party chat hi");
+        Provider all = (name, _) -> Optional.ofNullable(answers.get(name));
+        var other = registry.add(owner, all);
+        for (String name : answers.keySet()) assertTrue(registry.replace(name, " Steve").isEmpty(), name);
+        other.close();
+        registry.add(Id.of("everyday.party_commands"), all);
+        assertEquals("party kick Steve", registry.replace("pk", " Steve").orElseThrow());
+        assertEquals("party transfer Steve", registry.replace("pt", " Steve ").orElseThrow());
+        assertEquals("party disband", registry.replace("pd", "").orElseThrow());
+        assertEquals("party transfer Alex", registry.replace("rpt", "").orElseThrow());
+        assertTrue(registry.replace("pk", " Bob").isEmpty(), "never another player than the one typed");
+        assertTrue(registry.replace("pt", "").isEmpty());
+        assertTrue(registry.replace("pd", " now").isEmpty());
+        assertTrue(registry.replace("x", " Steve").isEmpty());
+        assertTrue(registry.replace("pw", "").isEmpty());
+    }
+
     @Test void failureKeepsOriginalAndRemovesProvider() {
         registry.add(owner, (_, _) -> { throw new IllegalStateException(); });
         registry.add(owner, provider("next"));

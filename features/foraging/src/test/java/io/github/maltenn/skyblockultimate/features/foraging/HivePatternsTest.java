@@ -20,6 +20,15 @@ class HivePatternsTest {
         assertTrue(buff.reset("New buff: Trees lathered with Honeycomb attract ✦ Critters 20% faster.").matches());
     }
 
+    @Test void refillText() {
+        var text = HivePatterns.REFILLING.compiled().matcher("Refill in: 1h 2m 3s");
+        assertTrue(text.matches());
+        assertEquals("123", text.group("hours") + text.group("minutes") + text.group("seconds"));
+        for (String other : new String[]{"Refill in: ", "Refill in: soon", "Refill in: 5"}) {
+            assertFalse(text.reset(other).matches(), other);
+        }
+    }
+
     @Test void otherMessages() {
         String start = "You stick your hand into the honeyhive and feel around";
         for (String line : new String[]{start, start + "...!", start + "abc", "QUEEN BEE!",

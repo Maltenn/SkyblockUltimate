@@ -290,6 +290,7 @@ final class StorageMenu implements ClientMenus.Model {
         String closed = opens ? "" : switch (kind) {
             case CARRIED -> "You have it with you";
             case CHESTS -> "Outlined at home";
+            case HUNTAXE -> "Absorbed by your Huntaxe";
             default -> "Not from the Rift";
         };
         return ItemPages.Page.list(slot, kind.label, count(section.count(), section.exact()), Tone.NEUTRAL, rows, closed,
@@ -315,6 +316,10 @@ final class StorageMenu implements ClientMenus.Model {
         return switch (thing.kind()) {
             case SACKS -> open("Sacks", "minecraft:bundle", "sacks");
             case ACCESSORIES -> ACCESSORY_BAG;
+            case TOOLKIT -> open("Hunting Toolkit", "minecraft:lead", "huntingtoolkit");
+            case HUNTING_BOX -> open("Hunting Box", "minecraft:prismarine_shard", "huntingbox");
+            // No command opens it: it is a button of the Huntaxe.
+            case HUNTAXE -> Press.NONE;
             case WARDROBE -> thing.armor() ? open("Wardrobe page " + thing.page(), "minecraft:leather_chestplate",
                     "wd " + thing.page()) : open("Equipment", "minecraft:iron_chestplate", "equipment");
             default -> open("Equipment", "minecraft:iron_chestplate", "equipment");
@@ -372,7 +377,7 @@ final class StorageMenu implements ClientMenus.Model {
             lore.add(thing.seenMillis() < 0 ? "§6Not known when it was seen" : (old(thing) ? "§6" : "§7") + "Seen "
                     + StoragePanel.ago(drawnAt - thing.seenMillis()));
         }
-        if (!thing.exact()) lore.add("§6The count can be off, open the sack to be sure");
+        if (!thing.exact()) lore.add("§6The count can be off, open the " + (thing.kind() == Kind.SACKS ? "sack" : "box") + " to be sure");
         if (match.worth() > 0) lore.add("§7Worth §6" + Format.coins(match.worth()));
         return new ItemTip(thing.icon(), thing.tip().getFirst(), lore);
     }

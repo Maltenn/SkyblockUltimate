@@ -31,11 +31,17 @@ public final class SoundQuietRegistry {
 
     public boolean adjusting() { return adjusting; }
 
-    public synchronized float gain(String id, float raw) {
+    /** For a play whose pitch is not known: only levels for every pitch count. */
+    public float gain(String id, float raw) {
+        return gain(id, raw, Float.NaN);
+    }
+
+    public synchronized float gain(String id, float raw, float pitch) {
         int percent = 100;
         for (var level : levels.values()) {
             if (level.ids().contains(id) && (level.sourceVolume().isEmpty()
-                    || level.sourceVolume().getAsDouble() == raw)) percent = Math.min(percent, level.percent());
+                    || level.sourceVolume().getAsDouble() == raw) && (level.pitch().isEmpty()
+                    || Math.abs(level.pitch().getAsDouble() - pitch) < Sounds.Level.SAME_PITCH)) percent = Math.min(percent, level.percent());
         }
         return percent / 100f;
     }

@@ -11,7 +11,7 @@ import java.util.Map;
 /** Client-thread snapshot consumed immediately by DiagnosticsReport. */
 public record DiagnosticsInput(Versions versions, List<ModInfo> mods, List<HookLine> hooks, DataLine data,
         List<FeatureHealth> features, List<SettingLine> settings, Location location, Patterns patterns,
-        Session session, List<Problem> problems, long generatedAtMillis) {
+        Session session, List<Problem> problems, List<String> hints, long generatedAtMillis) {
     public record Versions(String mod, String minecraft, String loader, String fabricApi, String java,
             String vendor, String os, String arch, boolean development) {}
     public record ModInfo(String id, String version) {}

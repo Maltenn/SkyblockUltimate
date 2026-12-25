@@ -251,4 +251,25 @@ class ScathaTest {
                 Ui.row("Scathas", "2 · 9 worms"), Ui.row("Since last pet", "41 Scathas"))),
                 MiningHud.content(values));
     }
+
+    private void wear() {
+        game.session().values().publish(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues.ARMOR_HELMET).set(
+                io.github.maltenn.skyblockultimate.domain.item.ItemReader.read(Map.of("id",
+                        io.github.maltenn.skyblockultimate.api.skyblock.HelmetDrops.HELMET), "Hat", List.of(), 1).orElseThrow());
+    }
+
+    @Test
+    void theArchfiendHelmetDecidesFirstAndThePetMayArriveMeanwhile() {
+        var pets = listen("scatha_pet");
+        wear();
+        chat("PET DROP! Scatha");
+        chat("WOMP WOMP! You just DELETED a [Lvl 1] Scatha!");
+        advance(1);
+        assertEquals(0L, get(Scatha.SCATHA_PETS_TOTAL));
+        chat("PET DROP! Scatha");
+        game.kernel().events().post(new ItemGained("PET", "SCATHA;4", "[Lvl 1] Scatha", 1));
+        chat("JACKPOT! You just DOUBLED a [Lvl 1] Scatha!");
+        assertEquals(2L, get(Scatha.SCATHA_PETS_TOTAL));
+        assertEquals("legendary", pets.getFirst().get("rarity"));
+    }
 }

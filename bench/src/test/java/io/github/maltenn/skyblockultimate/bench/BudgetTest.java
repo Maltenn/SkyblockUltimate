@@ -70,8 +70,9 @@ class BudgetTest {
         for (int i = 0; i < 10; i++) lists.add("""
                 {"id":"mine%d","name":"Mine %d","price":"sell","places":{},"items":%s}
                 """.formatted(i, i, items));
-        var shares = Bench.shares(Bench.recordings(Path.of(System.getProperty("sbu.recordings"))), folder, 2,
-                game -> game.kernel().services().get(Settings.class).set(CustomProfit.TRACKERS, lists.toString()));
+        var recordings = Bench.recordings(Path.of(System.getProperty("sbu.recordings")));
+        var shares = Bench.lookedAt(look -> Bench.shares(recordings, folder.resolve("look-" + look), 2,
+                game -> game.kernel().services().get(Settings.class).set(CustomProfit.TRACKERS, lists.toString())));
         assertEquals(List.of(), Budget.over(shares));
     }
 
@@ -96,7 +97,7 @@ class BudgetTest {
                 tick += 4;
             }
         }
-        var shares = Bench.shares(List.of(new Recording(facts)), folder, 2);
+        var shares = Bench.lookedAt(look -> Bench.shares(List.of(new Recording(facts)), folder.resolve("look-" + look), 2));
         assertTrue(shares.owners().get("fact entities").stream()
                 .anyMatch(cost -> cost.owner().toString().contains("foraging.critters")));
         assertEquals(List.of(), Budget.over(shares));
@@ -104,7 +105,8 @@ class BudgetTest {
 
     @Test
     void noFeatureCostsMoreThanItsBudget() throws IOException {
-        Bench.Shares shares = Bench.shares(Bench.recordings(Path.of(System.getProperty("sbu.recordings"))), folder, 2);
+        var recordings = Bench.recordings(Path.of(System.getProperty("sbu.recordings")));
+        Bench.Shares shares = Bench.lookedAt(look -> Bench.shares(recordings, folder.resolve("look-" + look), 2));
         for (String work : Budget.LIMITS.keySet()) {
             assertTrue(shares.counts().getOrDefault(work, 0L) > 0, "the recordings no longer hold any \"" + work + "\"");
         }
@@ -116,9 +118,7 @@ class BudgetTest {
     @Test
     void noFeatureCostsMoreThanItsBudgetInTheScenes() {
         // A round is short, so after two the code still runs slow and one busy moment counts. The limits stay as they are.
-        Bench.Shares shares = Bench.scenes(folder, 8);
-        // On a busy machine the compiler comes too late for rare work. The limits hold for a second look too.
-        if (!Budget.over(shares).isEmpty()) shares = Bench.scenes(folder.resolve("again"), 8);
+        Bench.Shares shares = Bench.lookedAt(look -> Bench.scenes(folder.resolve("look-" + look), 8));
         for (String work : Budget.SCENES.keySet()) {
             assertTrue(shares.counts().getOrDefault(work, 0L) > 0, "the scenes no longer hold any \"" + work + "\"");
         }
@@ -144,13 +144,23 @@ class BudgetTest {
             assertTrue(shares.owners().get(seen.getKey()).stream()
                     .anyMatch(cost -> cost.owner().toString().equals(seen.getValue()) && cost.bytes() > 0), seen.toString());
         }
+        // A fight in a crowd: the clear view and the hidden names each stay within what Sludge crowds may cost.
+        long fights = shares.counts().getOrDefault("slayer fight mobs", 0L);
+        for (String owner : List.of("combat.slayer_focus", "combat.quest_cleanup")) {
+            var cost = shares.owners().getOrDefault("slayer fight mobs", List.of()).stream()
+                    .filter(share -> share.owner().toString().equals(owner) && share.bytes() > 0).findFirst()
+                    .orElseThrow(() -> new AssertionError(owner + " did nothing in the slayer fight"));
+            double micros = cost.nanos() / 1e3 / fights;
+            long bytes = cost.bytes() / fights;
+            assertTrue(micros <= 440 && bytes <= 7_700, owner + " in a crowded fight: " + micros + " us, " + bytes + " bytes");
+        }
         assertEquals(List.of(), Budget.over(shares), "Over budget in a made-up scene: docs/own-cost.md");
     }
 
     /** Everything stops and starts again within one frame, on each of Hypixel's islands. */
     @Test
     void noFeatureCostsMoreThanItsBudgetAtAWarp() {
-        Bench.Shares shares = Warps.shares(folder, 3);
+        Bench.Shares shares = Bench.lookedAt(look -> Warps.shares(folder.resolve("look-" + look), 3));
         assertEquals(Warps.ISLANDS.size(), shares.owners().keySet().stream().filter(Warps::isWarp).count());
         assertTrue(shares.owners().get("warp to garden").stream()
                 .anyMatch(cost -> cost.owner().toString().equals("garden.farm_start")), "the meter names who starts");
@@ -169,7 +179,7 @@ class BudgetTest {
     /** Every guide along the ground, a speedrun role, what players add themselves, every island and every line of chat. */
     @Test
     void noFeatureCostsMoreThanItsBudgetOnTheTour() {
-        Bench.Shares shares = Bench.tour(folder, 1);
+        Bench.Shares shares = Bench.lookedAt(look -> Bench.tour(folder.resolve("look-" + look), 1));
         for (String work : Budget.PLAY.keySet()) {
             assertTrue(shares.counts().getOrDefault(work, 0L) > 0, "the scenes no longer hold any \"" + work + "\"");
         }
@@ -197,7 +207,11 @@ class BudgetTest {
                 Map.entry("relics", "world.relics"), Map.entry("enigma", "world.enigma_souls"),
                 Map.entry("quest", "combat.crimson_quests"), Map.entry("rescue", "combat.rescue"))) {
             for (String kind : Budget.GUIDES.keySet()) {
-                assertOwner(shares, GuideScenes.GUIDE + seen.getKey() + " " + kind, seen.getValue());
+                // Standing still takes a few bytes at most, and none at all once the compiler knows the code well.
+                // That the guide leads somewhere is checked while its scene plays.
+                String work = GuideScenes.GUIDE + seen.getKey() + " " + kind;
+                assertTrue(shares.owners().getOrDefault(work, List.of()).stream()
+                        .anyMatch(cost -> cost.owner().toString().equals(seen.getValue()) && cost.calls() > 0), work);
             }
         }
         for (var seen : List.of(Map.entry("terminal order", "dungeons.terminal_order"),

@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.core.item.ItemSearch;
 import io.github.maltenn.skyblockultimate.core.item.MenuPanelRegistry;
 import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
 import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
+import io.github.maltenn.skyblockultimate.core.ui.TextCanvas;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
@@ -76,6 +77,23 @@ class MenuValueTest {
 
     private static Optional<Menu> menu(String title) {
         return Optional.of(new Menu(Menu.UNKNOWN, title, Optional.empty(), 54, List.of()));
+    }
+
+    @Test
+    void hopperCoinsCountInTheMinionMenu() {
+        var hopper = new MenuItem(28, "minecraft:hopper", Optional.of("ENCHANTED_HOPPER"), 1, "Enchanted Hopper",
+                List.of("Held Coins: 151,389"));
+        var minion = new Menu("minion", "Snow Minion XI", Optional.of("Snow Minion"), 54, List.of(hopper));
+        var settings = harness.kernel().services().get(Settings.class);
+        settings.set(MenuValue.EVERY_MENU, true);
+        MenuPanelRegistry panels = harness.services().menuPanels();
+        settings.set(MinionHelper.HOPPER, false);
+        for (int i = 0; i < 20; i++) panels.tick();
+        panels.update(new MenuContents(Optional.of(minion), List.of()), Themes.MODERN,
+                new ElementLayout(new FixedWidthMeasurer()));
+        var canvas = new TextCanvas(220, 120);
+        panels.drawList().replay(canvas);
+        assertTrue(canvas.toString().contains("Hopper coins") && canvas.toString().contains("151.4k"), canvas.toString());
     }
 
     @Test

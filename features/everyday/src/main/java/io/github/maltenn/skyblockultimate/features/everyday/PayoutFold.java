@@ -10,6 +10,7 @@ import java.math.MathContext;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import static io.github.maltenn.skyblockultimate.api.skyblock.PayoutPatterns.*;
 
@@ -18,6 +19,7 @@ final class PayoutFold {
     private final Settings settings;
     private final InstantSource clock;
     private final Consumer<String> count;
+    private final BooleanSupplier levels;
     private RewardMessages messages;
     private Chest chest;
     private Experiment experiment;
@@ -25,10 +27,11 @@ final class PayoutFold {
     private long deadline;
     private long generation;
 
-    PayoutFold(Settings settings, InstantSource clock, Consumer<String> count) {
+    PayoutFold(Settings settings, InstantSource clock, Consumer<String> count, BooleanSupplier levels) {
         this.settings = settings;
         this.clock = clock;
         this.count = count;
+        this.levels = levels;
     }
 
     void clear() {
@@ -126,7 +129,7 @@ final class PayoutFold {
         if (startMessage(line, List.of())) {
             deadline = now + 3000;
         } else if (border(line) && (settings.get(ChatCompact.CHESTS) || settings.get(ChatCompact.CONTEST)
-                || settings.get(ChatCompact.NUCLEUS))) {
+                || settings.get(ChatCompact.NUCLEUS) || levels.getAsBoolean())) {
             chest = new Chest(line);
             deadline = now + 3000;
         } else if (line.contains("You claimed the ") && settings.get(ChatCompact.EXPERIMENTS)) {
@@ -150,6 +153,8 @@ final class PayoutFold {
         if (line.contains("FARMING CONTEST") && settings.get(ChatCompact.CONTEST)
                 && CLAIM_OPEN.compiled().matcher(line).matches()) {
             messages = new RewardMessages.Contest(prefix, line);
+        } else if (line.contains(" LEVEL UP ")) {
+            if (!prefix.isEmpty() && levels.getAsBoolean()) messages = LevelUp.start(prefix, line);
         } else if (settings.get(ChatCompact.NUCLEUS)) {
             messages = RewardMessages.nucleus(prefix, line);
         }

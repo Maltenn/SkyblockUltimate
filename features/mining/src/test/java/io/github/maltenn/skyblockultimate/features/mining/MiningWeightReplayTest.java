@@ -80,6 +80,27 @@ class MiningWeightReplayTest {
         assertTrue(game.errors().isEmpty(), game.errors().toString());
     }
 
+    /** The Bestiary has one family for both worms, with one count (#1454). */
+    @Test
+    void theStonewormFamilyFillsBothWorms(@TempDir Path folder) {
+        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        values = game.kernel().services().get(Values.class);
+        String apple = "00000000-0000-0000-0000-000000000001";
+        game.warp("mini1", "hub", "Apple", apple);
+        try (var family = values.publish(ValueKey.of("bestiary.family", String.class));
+             var kills = values.publish(ValueKey.of("bestiary.kills", Long.class))) {
+            family.set("Stoneworm");
+            kills.set(500L);
+            open("Bestiary", List.of(icon(4, null, "Stoneworm", "")));
+        }
+        // 100 Scathas at 8 each and 400 worms at 12 each.
+        assertEquals(12.5 + 33.34, (Double) values.get(Id.of("mining.weight_misc")).orElseThrow(), 0.001);
+        assertFalse(values.get(Id.of("mining.weight_missing")).map(Object::toString).orElse("").contains("Scatha"));
+        game.warp("mini2", "crystal_hollows", "Apple", apple);
+        assertEquals(12.5 + 33.34, (Double) values.get(Id.of("mining.weight_misc")).orElseThrow(), 0.001);
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
     @Test
     void menusLiveGainsWarpsAndProfiles(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));

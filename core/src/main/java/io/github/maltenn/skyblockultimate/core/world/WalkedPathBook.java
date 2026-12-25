@@ -112,6 +112,9 @@ public final class WalkedPathBook implements WalkedPaths {
     /** The steps of {@link #ground} for a map, null until somebody asks. */
     private List<Stretch> stretches;
     private int learners, mappers;
+    private final Map<Dangers, List<Avoided>> told = new LinkedHashMap<>();
+    /** All of {@link #told}. A new list with every change, so that a trail sees it by looking at the list itself. */
+    private List<Avoided> dangers = List.of();
     private long ticks, nextSave, epoch, visit;
 
     public WalkedPathBook(ClientThread thread, Values values, Function<Id, Scheduler> scheduler, InstantSource clock,
@@ -380,6 +383,27 @@ public final class WalkedPathBook implements WalkedPaths {
     }
 
     @Override
+    public Dangers dangers(Id owner) {
+        thread.check("WalkedPaths.dangers");
+        Objects.requireNonNull(owner);
+        return new Dangers() {
+            private boolean closed;
+
+            @Override public void set(List<Avoided> places) {
+                if (closed || places.equals(told.getOrDefault(this, List.of()))) return;
+                if (places.isEmpty()) told.remove(this);
+                else told.put(this, List.copyOf(places));
+                dangers = told.values().stream().flatMap(List::stream).toList();
+            }
+
+            @Override public void close() {
+                set(List.of());
+                closed = true;
+            }
+        };
+    }
+
+    @Override
     public Round round() {
         return new Touring();
     }
@@ -449,13 +473,23 @@ public final class WalkedPathBook implements WalkedPaths {
         private boolean joined;
         private Route route = Route.NONE;
         private WalkAvoid avoid;
+        /** What this trail alone keeps out of, and the dangers it last heard of. */
+        private List<Avoided> own = List.of(), heard = List.of();
         /** The point of the way beside the player that the line goes to first, or null for the next one on it. */
         private Vec3 bend;
 
         @Override
         public void avoid(List<Avoided> places) {
-            if (places.equals(avoid == null ? List.of() : avoid.places)) return;
-            avoid = places.isEmpty() ? null : new WalkAvoid(places);
+            if (places.equals(own)) return;
+            own = List.copyOf(places);
+            keepOut();
+        }
+
+        private void keepOut() {
+            heard = dangers;
+            var all = new ArrayList<>(own);
+            all.addAll(heard);
+            avoid = all.isEmpty() ? null : new WalkAvoid(all);
             made = -1;
         }
 
@@ -470,6 +504,7 @@ public final class WalkedPathBook implements WalkedPaths {
         }
 
         private Route kept(Vec3 feet, double tx, double ty, double tz) {
+            if (heard != dangers) keepOut();
             follow(feet, tx, ty, tz);
             if (avoid == null || route.isEmpty() || beginsClear(feet)) return route;
             // The way keeps out, but not the straight stretch to it from here. Another may begin on this side.

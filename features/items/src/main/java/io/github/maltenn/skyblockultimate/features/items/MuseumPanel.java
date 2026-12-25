@@ -5,14 +5,16 @@ import io.github.maltenn.skyblockultimate.api.price.Prices;
 import java.util.*;
 
 final class MuseumPanel {
-    static Element build(List<MuseumRanking.Row> rows, MuseumBook book, long limit, Prices prices) {
+    static Element build(List<MuseumRanking.Row> rows, MuseumBook book, long limit, Prices prices, long resale) {
         if (rows.isEmpty()) return Element.EMPTY;
         var body = new ArrayList<Element>();
         int shown = 0;
+        boolean dear = false;
         for (var row : rows) {
             if (shown++ >= limit) break;
             body.add(Ui.itemRow(row.entry().pieces().getFirst(), row.name() + (row.owned() ? " · owned" : ""),
                     row.xp() + (row.cost().isEmpty() ? "" : " · " + row.cost())));
+            dear |= row.dear(resale);
             if (row.entry().pieces().size() > 1) {
                 var pieces = new StringJoiner(", ");
                 for (String piece : row.entry().pieces()) {
@@ -29,6 +31,7 @@ final class MuseumPanel {
                 body.add(Ui.hint(pieces.toString()));
             }
         }
+        if (dear) body.add(Ui.hint("Donated items can't be sold again"));
         var footer = new StringJoiner(" · ");
         if (book.done != null) footer.add(String.format(Locale.US, "%,d/%,d donated", book.done, book.total));
         if (book.xp != null) footer.add(String.format(Locale.US, "%,d/%,d XP", book.xp, book.xpTotal));

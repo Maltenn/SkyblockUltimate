@@ -2,7 +2,6 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.PartyInfo;
 import io.github.maltenn.skyblockultimate.api.skyblock.PartyRole;
-import java.time.InstantSource;
 import java.util.*;
 import java.util.function.Function;
 
@@ -24,7 +23,6 @@ final class PartyBook {
     record Change(List<String> joined, List<String> left, String reason, String previous,
                   String leader, boolean ended) {}
 
-    private final InstantSource clock;
     private final Map<String, String> memory;
     private final List<Entry> roster = new ArrayList<>();
     private final Set<String> listed = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
@@ -37,11 +35,10 @@ final class PartyBook {
     /** The book before the last warp, until the first word about the party in this lobby. */
     private PartyBook before;
 
-    PartyBook(InstantSource clock) { this(clock, null); }
+    PartyBook() { this(null); }
 
     /** A warp does not leave the party: names stay, and who was in it is what the next answer is compared with. */
-    PartyBook(InstantSource clock, PartyBook previous) {
-        this.clock = clock;
+    PartyBook(PartyBook previous) {
         memory = previous == null ? new HashMap<>() : previous.memory;
         // Two warps in a row can pass without an answer.
         before = previous != null && previous.before != null ? previous.before : previous;
@@ -190,9 +187,9 @@ final class PartyBook {
         return chat(() -> put(name, role), "left");
     }
 
-    void listHeader(int count) {
+    void listHeader(int count, long millis) {
         resume();
-        deadline = clock.millis() + 2000;
+        deadline = millis + 2000;
         listed.clear();
         knownOthers.clear();
         others().forEach(e -> e.name().ifPresent(knownOthers::add));
@@ -200,8 +197,8 @@ final class PartyBook {
         listSize = count;
     }
 
-    Change listRow(String kind, List<String> names) {
-        if (!listing || clock.millis() > deadline) return null;
+    Change listRow(String kind, List<String> names, long millis) {
+        if (!listing || millis > deadline) return null;
         var old = List.copyOf(roster);
         if (roster.isEmpty()) roster.add(me.role(MEMBER));
         var role = switch (kind) {

@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
 import static org.junit.jupiter.api.Assertions.*;
+import io.github.maltenn.skyblockultimate.core.keys.KeyShare;
 import io.github.maltenn.skyblockultimate.api.item.MenuButtons.State;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import java.util.List;
@@ -50,8 +51,8 @@ class NavContextTest {
         var all = new NavContext(false, true, false, 4);
         assertFalse(all.buttons(garden, Optional.empty(), "garden", matcher).getFirst().confirm());
         assertEquals(4, all.buttons(book.buttons(), Optional.empty(), "hub", matcher).size());
-        var filtered = new NavBook(NavCommand.run(NavCommand.run("", "only pets hub garden").saved(),
-                "hide pets hub").saved());
+        var filtered = new NavBook(NavCommand.run(NavCommand.run("", "only pets hub garden", KeyShare::risk).saved(),
+                "hide pets hub", KeyShare::risk).saved());
         for (String island : List.of("garden", "hub", "rift")) {
             var shown = defaults.buttons(filtered.buttons(), Optional.empty(), island, matcher);
             assertEquals(island.equals("garden"), shown.stream().anyMatch(b -> b.id().equals("pets")));

@@ -1,0 +1,112 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.Recipe;
+import io.github.maltenn.skyblockultimate.api.item.RecipeKind;
+import io.github.maltenn.skyblockultimate.api.item.SackStock;
+import io.github.maltenn.skyblockultimate.api.price.BazaarTax;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+
+/** What the inventory and the sacks allow to craft right now, without crafting anything else first. */
+final class RecipeBookNow {
+    enum Sort {
+        PROFIT("Profit"), MINIONS("New minions"), NAME("Name");
+
+        final String label;
+
+        Sort(String label) { this.label = label; }
+
+        Sort next() { return values()[(ordinal() + 1) % values().length]; }
+    }
+
+    /** @param profit over selling the materials, for all of them; NaN without a price */
+    record Row(Recipe recipe, long times, double profit, boolean newMinion, boolean npc) {
+        List<String> lore() {
+            var lore = new ArrayList<String>();
+            if (newMinion) lore.add("New minion tier");
+            lore.add(times + (times == 1 ? " craft" : " crafts"));
+            if (Double.isNaN(profit)) lore.add("No price");
+            else lore.add((profit < 0 ? "Loses " : "Profit ") + Format.coins(Math.abs(profit)) + (npc ? ", NPC prices" : ""));
+            return lore;
+        }
+    }
+
+    private RecipeBookNow() {}
+
+    /** One row per item, its best recipe, in the order of the sort and then of the search. */
+    static Map<String, Row> list(List<String> keys, RecipeBookDetails details, Sort sort) {
+        var prices = details.prices();
+        boolean npc = prices.valuation() == Valuation.NPC;
+        long tax = BazaarTax.points(details.values());
+        long purse = details.values().get(SkyblockValues.PURSE).orElse(0L);
+        var stock = MinionStock.of(prices, details.values().get(SackStock.STOCK).orElse(null), details.inventory());
+        Set<String> locked = new HashSet<>();
+        Set<String> crafted = null;
+        if (details.trackers() != null && details.values().get(SkyblockValues.PROFILE_ID).isPresent()) {
+            locked = CraftPlanBook.decode(details.trackers().tracker(Id.of("items.supercraft_presets"))::label).locked();
+            crafted = tiers(new MinionBook(details.trackers().tracker(Id.of("items.minion_helper"))).crafted());
+        }
+        var rows = new ArrayList<Map.Entry<String, Row>>();
+        for (String key : keys) {
+            Row best = null;
+            for (var recipe : details.recipes().producing(key)) {
+                if (recipe.kind() != RecipeKind.CRAFTING || recipe.inputs().isEmpty()) continue;
+                var parts = new LinkedHashMap<String, Long>();
+                for (var input : recipe.inputs()) parts.merge(input.key(), input.count(), Long::sum);
+                long times = recipe.coins() == 0 ? Long.MAX_VALUE : purse / recipe.coins();
+                for (var part : parts.entrySet()) {
+                    if (times == 0) break;
+                    times = Math.min(times, stock.get(part.getKey()) / part.getValue());
+                }
+                if (times == 0) continue;
+                var out = recipe.outputs().getFirst();
+                double sale = CraftValue.best(prices, tax, key, (double) times * out.count());
+                double profit = sale <= 0 ? Double.NaN
+                        : sale - CraftValue.materials(prices, tax, parts, times) - (double) recipe.coins() * times;
+                var row = new Row(recipe, times, profit, crafted != null && fresh(key, crafted), npc);
+                if (best == null || worth(row) > worth(best)) best = row;
+            }
+            if (best != null && !locked.contains(key.toUpperCase(Locale.ROOT))) rows.add(Map.entry(key, best));
+        }
+        var byProfit = Comparator.comparingDouble((Map.Entry<String, Row> e) -> worth(e.getValue())).reversed();
+        if (sort == Sort.PROFIT) rows.sort(byProfit);
+        if (sort == Sort.MINIONS) {
+            rows.sort(Comparator.comparing((Map.Entry<String, Row> e) -> !e.getValue().newMinion()).thenComparing(byProfit));
+        }
+        var result = new LinkedHashMap<String, Row>();
+        rows.forEach(e -> result.put(e.getKey(), e.getValue()));
+        return result;
+    }
+
+    private static double worth(Row row) {
+        return Double.isNaN(row.profit()) ? Double.NEGATIVE_INFINITY : row.profit();
+    }
+
+    /** Ids of the tiers the crafted minions menu has shown as crafted, null before it was read. */
+    private static Set<String> tiers(CraftedMinions known) {
+        if (known.icons().isEmpty()) return null;
+        var ids = new HashSet<String>();
+        for (var icon : known.icons().values()) {
+            MinionTable.find(icon.name()).ifPresent(minion -> {
+                ids.add(minion.id());
+                icon.crafted().forEach(tier -> ids.add(minion.key(tier)));
+            });
+        }
+        return ids;
+    }
+
+    /** Only for a minion whose page was read: another one may be crafted already. */
+    private static boolean fresh(String key, Set<String> crafted) {
+        int split = key.lastIndexOf('_');
+        return split > 0 && crafted.contains(key.substring(0, split)) && !crafted.contains(key);
+    }
+}

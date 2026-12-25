@@ -35,6 +35,95 @@ public interface RenderLimits {
     @Experimental
     default Subscription hideWhipTrails(WhipTrails rule) { return () -> {}; }
 
+    /** Least of its own strength a faded body keeps. Below it the game would drop most of its pixels. */
+    int FAINTEST = 15;
+
+    /**
+     * Bodies in the way of something the player looks at. Never the player, and never anything the game
+     * itself does not draw: an invisible body stays invisible. Drawn the same way as {@link BodyFades}, with
+     * what they wear and hold; unlike those, real players can be named here and bodies can be left out.
+     * Where both name one body, the fainter stands.
+     *
+     * @param bodies  entity ids of living bodies to draw see-through
+     * @param opacity percent of a body that stays, {@link #FAINTEST} to 99, or 0 to leave the bodies out
+     * @param clear   places where some kinds of entity are not drawn
+     */
+    @Experimental
+    record Veil(Set<Integer> bodies, int opacity, Set<Clear> clear) {
+        public static final Veil NONE = new Veil(Set.of(), 0, Set.of());
+
+        public Veil {
+            bodies = Set.copyOf(bodies);
+            clear = Set.copyOf(clear);
+            if (opacity != 0 && (opacity < FAINTEST || opacity > 99)) {
+                throw new IllegalArgumentException("Opacity must be 0 or " + FAINTEST + " to 99");
+            }
+        }
+
+        public boolean active() { return !bodies.isEmpty() || !clear.isEmpty(); }
+    }
+
+    /**
+     * @param types  entity type ids, such as {@code minecraft:fireball}
+     * @param center middle of the place
+     * @param radius blocks around it, above 0 and at most 32
+     */
+    @Experimental
+    record Clear(Set<String> types, Vec3 center, double radius) {
+        public Clear {
+            types = Set.copyOf(types);
+            Objects.requireNonNull(center, "center");
+            if (!(radius > 0) || radius > 32) throw new IllegalArgumentException("Radius must be above 0 and at most 32");
+        }
+    }
+
+    /** A veil that follows a fight. */
+    @Experimental
+    interface VeilHandle extends Subscription {
+        void set(Veil veil);
+    }
+
+    /** A veil of this feature, empty until it is set. Unsupported platforms draw everything as usual. */
+    @Experimental
+    default VeilHandle veil() {
+        return new VeilHandle() {
+            @Override
+            public void set(Veil veil) {}
+
+            @Override
+            public void close() {}
+        };
+    }
+
+    /** Whether bodies can be drawn see-through. Without it they are drawn as usual. */
+    @Experimental
+    default boolean veilAvailable() { return false; }
+
+    /**
+     * Keeps the distance haze of the air at least this many blocks away until the subscription is closed.
+     * The haze at the edge of the render distance stays, and so do the fog of a boss fight, blindness, darkness,
+     * water, lava and powder snow. The farthest request wins.
+     */
+    @Experimental
+    default Subscription clearAir(int blocks) { return () -> {}; }
+
+    /** Whether the air fog hook applied. */
+    @Experimental
+    default boolean clearAirAvailable() { return false; }
+
+    /**
+     * Fades the frost around the screen of a freezing player until the subscription is closed. The lowest open
+     * request wins. Unsupported platforms keep the frost.
+     *
+     * @param opacity percent of the game's own strength to keep, 0 to 100
+     */
+    @Experimental
+    default Subscription fadeFrost(int opacity) { return () -> {}; }
+
+    /** Whether the hook for {@link #fadeFrost} applied. */
+    @Experimental
+    default boolean frostAvailable() { return false; }
+
     /**
      * Entities to leave undrawn while nobody rides them.
      *
@@ -59,6 +148,20 @@ public interface RenderLimits {
     /** Draws ender dragons in their own colours while they are hit, without the red flash, until closed. */
     @Experimental
     default Subscription hideDragonTint() { return () -> {}; }
+
+    /**
+     * Does not draw the flames on burning mobs, players and other entities until the subscription is closed.
+     * The flames on your own screen are {@link Fire}. Unsupported platforms keep all flames.
+     */
+    @Experimental
+    default Subscription hideEntityFire() { return () -> {}; }
+
+    /**
+     * Draws the player's own name tag in third person, as other players' names are drawn, until the subscription
+     * is closed. Not in menus, with the HUD hidden or while invisible.
+     */
+    @Experimental
+    default Subscription showOwnName() { return () -> {}; }
 
     /**
      * Skips client work of which nothing can be seen, until the subscription is closed. Unlike limits

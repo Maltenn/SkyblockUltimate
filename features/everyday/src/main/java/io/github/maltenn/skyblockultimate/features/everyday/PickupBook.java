@@ -12,9 +12,10 @@ final class PickupBook {
     private static final int MAX_PENDING = 256, MAX_KEYS = 4096;
     /**
      * {@code COMPACTED}: what a sack's own compaction removed (#506), counted in the totals but
-     * never shown as a row and never matched against inventory moves.
+     * never shown as a row and never matched against inventory moves. {@code BOX}: went straight into the
+     * Hunting Box.
      */
-    enum Source { INVENTORY, SACK, SHIFT, COMPACTED }
+    enum Source { INVENTORY, SACK, SHIFT, COMPACTED, BOX }
     record Change(String key, String id, String name, long delta, Source source, double price) {}
     record Result(long remaining, long gainedDelta, double valueDelta) {}
     record Row(String id, String name, long amount, double value, boolean sack, double perMinute) {}

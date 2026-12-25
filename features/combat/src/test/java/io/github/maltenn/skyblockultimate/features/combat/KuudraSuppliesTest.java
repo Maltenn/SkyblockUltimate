@@ -142,4 +142,48 @@ class KuudraSuppliesTest {
         chat("You picked up supplies!");
         assertEquals(80.0, values.get(DISTANCE).orElseThrow());
     }
+
+    private static final String START = "[NPC] Elle: Okay adventurers, I will go and fish up Kuudra!";
+
+    @Test
+    void timesShowOnceTheLastSupplyIsIn() {
+        seconds = 100;
+        chat(START);
+        scan();
+        long[] at = {124, 125, 130, 131, 140, 171};
+        for (int i = 0; i < 6; i++) {
+            seconds = at[i];
+            chat((i == 1 ? "[VIP] Me" : "Alex") + " recovered one of Elle's supplies! (" + (i + 1) + "/6)");
+            if (i == 2) chat("Alex recovered one of Elle's supplies! (3/6)");
+            if (i < 5) assertTrue(values.get(SHOWN_TIMES).isEmpty());
+        }
+        assertEquals(24L, deliveries.getFirst().get("seconds"));
+        var rows = values.get(SHOWN_TIMES).orElseThrow().rows();
+        assertEquals(6, rows.size());
+        assertEquals(new SupplyTimes.Row(2, "Me", 25_000, true), rows.get(1));
+        String card = content(values).toString();
+        for (String text : List.of("You", "25.0s", "Alex", "1:11.0")) assertTrue(card.contains(text), card);
+        assertFalse(card.contains("Nearest"), card);
+        settings.set(TIMES, "off");
+        assertFalse(content(values).toString().contains("25.0s"));
+        settings.set(TIMES, "after");
+        chat("[NPC] Elle: The ballista is ready!");
+        assertFalse(content(values).toString().contains("25.0s"));
+        chat("KUUDRA DOWN!");
+        chat(START);
+        settings.set(TIMES, "live");
+        chat("Alex recovered one of Elle's supplies! (1/6)");
+        assertEquals(List.of(new SupplyTimes.Row(1, "Alex", 0, false)), values.get(SHOWN_TIMES).orElseThrow().rows());
+        assertTrue(content(values).toString().contains("Nearest"));
+    }
+
+    @Test
+    void joiningAfterTheStartShowsNoTimes() {
+        settings.set(TIMES, "live");
+        chat("Alex recovered one of Elle's supplies! (5/6)");
+        chat("Alex recovered one of Elle's supplies! (6/6)");
+        assertTrue(values.get(SHOWN_TIMES).isEmpty());
+        assertFalse(deliveries.getFirst().containsKey("seconds"));
+        assertTrue(content(values).toString().contains("6/6"));
+    }
 }

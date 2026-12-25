@@ -100,7 +100,9 @@ enchanted books with one enchantment `ENCHANTMENT_<NAME>_<LEVEL>` (also the Baza
 pets `<TYPE>;<tier index>` (COMMON 0 to MYTHIC 5); runes `<NAME>_RUNE;<level>`; potions
 `POTION_<NAME>;<level>`; attribute shards `SHARD_<NAME>`, read from the item's name because its data does not say
 which shard it is. `Prices.idForName` also finds shards and single books, which Hypixel's item list does not hold, as
-long as the Bazaar trades them (`ProductNames`). Looting books are the products
+long as the Bazaar trades them (`ProductNames`). About a hundred names belong to several items (Cactus is the crop and a
+builder's block): the one the Bazaar trades wins, then an id without `BUILDER_`, then one an NPC buys (#1454). A list of sack items
+would change none of them (checked against all 111 on 2026-12-24). `catalogVersion()` moves on when the Bazaar has loaded. Looting books are the products
 `ENCHANTMENT_LOOTING_NEW_<LEVEL>`: Hypixel can still list the old ones, without orders. `Prices.value(item)` is the Bazaar sell price, else lowest BIN, else NPC.
 Pet leveling asks for `<TYPE>;<tier>+100` and `<TYPE>;<tier>+200` (NEU convention) and shows no profit until the data repository publishes those keys in its prices release ([data PR 4](https://github.com/Maltenn/SkyblockUltimate-Data/pull/4), waiting for Marc). They hold the cheapest pet that is at least that level; pets with a Tier Boost are left out.
 
@@ -190,10 +192,15 @@ the title and size only. Check the optional Harp step in The Park.
 | `items.wiki` | F4 on a hovered item, `/sbu wiki` for the held item or `/sbu wiki <name>` | `wiki.destination`, `.custom_page`, `.custom_search`, `.open`, `.menus` |
 | [Bazaar market panel](#bazaar-market-panel-itemsbazaar_graph) | Product prices, download age and refresh, history, depth, weekly volume and a Shift summary | `bazaar_graph.*` |
 | [`items.bazaar_key`](#bazaar-key-itemsbazaar_key) | F8 over an item opens its Bazaar page, or searches the auctions | `bazaar_key.auction` |
+| [`items.sack_key`](#sack-key-itemssack_key) | F7 over an item, or with it in hand, takes it from your sacks | `sack_key.amount`, `.hint` |
+| [`items.supercraft_loss`](#supercraft-loss-guard-itemssupercraft_loss) | Asks for a second click when the materials sell for far more than the result | `supercraft_loss.min_loss`, `.min_percent`, `.allow` |
+| [`items.compact_recipe`](#compact-recipe-key-itemscompact_recipe) | A key over a material opens the recipe of its enchanted or compact form | (key in Controls) |
 | `items.price_history` | Hover shortcut (bind in Controls), `/sbu history` or `/sbu history <name>` | `price_history.open` |
 | `items.price_tooltips` | Bazaar buy/sell, lowest BIN, NPC, per item and per stack | `price_tooltips.bazaar`, `.lowest_bin`, `.npc`, `.stack` |
 | `items.ah_undercut` | Stack price, typical BIN, estimated proceeds, Tab in the sign, what you keep of a typed price and `/sbu fee` | `ah_undercut.panel`, `.sign`, `.undercut`, `.outlier_percent`, `.fees` |
 | `items.sell_method` | Best net sale for the hovered stack or carried Bazaar product | `sell_method.tooltip`, `.panel`, `.tax_percent`, `.min_gain_percent`, `.npc_only` |
+| [`items.bulk_sell`](#sell-everything-check-itemsbulk_sell) | On Sell Inventory Now and Sell Sacks Now: the gain as sell offers or at an NPC, the worst price, and a second click before a bad sale | `bulk_sell.tooltip`, `.ask`, `.min_loss`, `.min_gain_percent`, `.keep` |
+| [`items.book_route`](#cheaper-enchanted-books-itemsbook_route) | Lower books and an Anvil for less than the book itself, and held books that sell better combined | `book_route.panel`, `.tooltip`, `.min_percent`, `.min_coins` |
 | `items.george` | George's price against net auction proceeds for pets | `george.tooltip`, `.panel`, `.rows`, `.min_gain_percent`, `.show_unknown`, `.extras`, `.levelled` |
 | `items.pet_leveling` | Leveling profit 1 → 100 (and 100 → 200 for dragons) after AH fees, coins per XP, XP left, Pets menu ranking and picks, maxed line | `pet_leveling.tooltip`, `.panel`, `.picks`, `.rows`, `.maxed_chat`, `.maxed_title`, `.levels`, `.levels_from` |
 | [Fann pet training](#fann-pet-training) | Training offer and comparison beside an open slot | `items.pet_leveling.fann` and `items.pet_leveling.fann_compare` (both on) |
@@ -1103,6 +1110,23 @@ The Taming 60 helper is separate work. Kat upgrade costs and a George data-repo 
 are outside this feature. A dataset needs a proven source. The feature never clicks,
 accepts, sends commands or sells anything.
 
+### Pets for the Taming cap (`items.george.taming`)
+
+George's menu lists the pets he still wants to raise your Taming cap from 50 to 60. A second card there
+shows each one with the cheapest way to it, cheapest first:
+
+- **have**: a copy of that exact rarity at level 30 or lower, in your inventory or on a page of the Pets menu
+  you opened. George keeps the pet, so a trained one does not count. The pages are remembered per profile.
+- The lowest BIN, or a lower rarity (yours or bought) with Kat's fee and materials: `10.1M · Kat ×2`.
+  Kat's fee is the one for a level 1 pet, so a trained pet pays less. The Rock is never upgraded: since
+  patch 0.28 Kat takes Andesite Chunks for it, which the catalogue does not know. The days Kat takes are not shown.
+- **no price** when nothing is known. Such a pet is never counted as free: the sum ends in `+`.
+  Without a market (Ironman, Stranded, Bingo) nothing is priced at the auction house.
+
+Taming XP keeps counting above the cap. Your Skills tells how much, and the table of XP per level (4.3M for
+51, then 0.3M more each) gives the **levels waiting**. Hover Taming in Your Skills to see them and what the
+cheapest pets for them cost. The pet list and its place (slot 41) come from SkyHanni's reader, not our recording.
+
 ## Pet Exp Sharing
 
 Open Pets → Exp Sharing. The panel shows the last level and share rate for each filled slot.
@@ -1197,6 +1221,62 @@ The manager owns the data repository update. Estimates exclude candy use, Tier B
 items and skins (George warns about extras), Kat costs and mid-level purchases needing
 per-level prices. Picks lives in the menu without a chat command. No changes to
 `items.pet_xp`, `items.george`, `everyday.pet` or `items.value`.
+
+## Pet upgrades at Kat (`items.kat_upgrade`)
+
+Hold **Shift** on a pet that Kat can raise, in any menu or your inventory. Every line it can have (a pet shows the ones that apply):
+
+```
+Kat: Legendary for 498.5k coins · 7d
++ 64 Enchanted Raw Fish · 12 in sacks
+Needs Taming 20
+Level 100 becomes 96
+Upgrade, then sell: +1.2M (170k a day)
+```
+
+- **Coins** include the 0.3% discount per pet level, so a level 100 pet pays 30% less. Materials stay the same.
+- **Sacks** come from Sack contents. Green means enough lie there.
+- **Taming** shows only when the level last seen in Your Skills is too low (1, 5, 10, 20, 25 by step).
+- **Level** shows when the same XP makes a lower level in the next rarity.
+- **Upgrade, then sell** compares two sales after auction fees, minus coins and materials. It takes the lower of
+  lowest BIN and one-day median for the upgraded pet and the higher one for the pet you give up. `~` means the
+  upgraded pet has no median yet. Only for level 1 pets: prices are for a pet of any level and say nothing about a
+  trained one. Without a price for every material there is no profit line, and none on Ironman, Stranded and Bingo.
+- A pet with a Tier Boost only says to take it off: Kat refuses it.
+
+**Beside Kat** ("Pet Sitter") a list ranks the pets you carry by profit per day, because her one place is blocked
+until the upgrade is done. A step shorter than a day counts as one day. Pets without a known profit follow with
+their cost, then losses, then those she would refuse. **Best upgrades in Pets menu** (off, Menu value is on that
+side) shows the same list for the pages looked at in this visit.
+
+Where the steps come from: the recipe catalogue (NotEnoughUpdates-REPO). A pet must also say `Can be upgraded at Kat
+in The Hub!`. In the live recording that line and the catalogue agree on every pet of three pages (`KatUpgradeTest`).
+The Rock is left out: since patch 0.28 Kat takes Andesite Chunks for it and the catalogue has the old coins.
+
+**Not verified yet:** the menu title (from Feesh), whether Kat's price equals ours to the coin, the Taming steps and the
+level after the upgrade (wiki). Kiwi Shards, Kat Flowers and Bouquets are not counted, so the time is the longest it can be.
+
+**Line when Kat is done** (on): "Kat is done: Guardian" above the action bar when she calls on the Abiphone, without a
+sound. Once per pet, also across warps; picking the pet up or opening her menu makes room for the next one. The two chat
+lines come from Feesh and are not recorded yet. Without her contact there is no call, and the text of her tab line is
+unknown, so there is no line then.
+
+## Wasted pet items (`items.pet_item_fit`)
+
+In the Pets menu, a yellow note under the held item says when it does nothing for that pet:
+
+- **Exp Share on a maxed pet:** it only raises what the pet itself receives.
+- **A growth boost or urn on a maxed pet,** while no pet earns shared XP. The boost of an active pet also feeds the
+  pets in Exp Sharing (SkyHanni counts it that way), so with one earning there this stays silent. Before the
+  Exp Sharing page was read for the first time the note is grey: "At max level this only helps Exp Share".
+
+A yellow **!** marks the slot in place of the item's letters, on the pet that is out and on favourites (⭐).
+**Mark every pet** (off) adds the rest. 200-level dragons count as maxed at 200.
+
+The pet that is out, still levels and holds nothing gets one grey line with the boost for its own skill as an example.
+
+Not judged: a boost for another skill than the pet's type. An Ammonite is a Fishing pet that many use for mining, where
+a mining boost is right.
 
 ## Fann pet training
 
@@ -1455,7 +1535,8 @@ reforge once per item session.
 Record Hub step `reforge` for both titles, Blacksmith 13/22 and Hex 19/48, the Hex
 layout, final button line, coin line, success and wait messages, and repeat rolls.
 Check whether the normal Anvil uses Reforge Item. Mining requirements beyond the
-table are unknown. The optional `skill.mining.level` value has no built-in publisher.
+table are unknown. Your Mining level (`skill.mining.level`) comes from [Skill XP](everyday.md#skill-goals) once it has read
+Your Skills, the tab list or the action bar; until then, or with that feature off, no reforge is ruled out by it.
 Confirm modifier IDs and panel fit at smaller GUI sizes.
 
 ### Not done yet
@@ -1475,7 +1556,8 @@ precedence over SlotText enchantment and pet levels in these shops. Hover for pr
 Shift for each cost and the sale source. The feature is SAFE, on by default and display only.
 It excludes the Rift, Bazaar, auctions and Community Shop from the ranking.
 
-The reader requires `menu.npc_trade.click` (trade or buy). It reads after the last
+The reader requires `menu.npc_trade.click` (trade or buy), or `menu.npc_trade.short` ("You can't afford this
+upgrade!") on an item with a price, since upgrade menus use that line too. It reads after the last
 `items.essence_cost_label` (Cost or Cost:) until a blank line or click prompt.
 `menu.npc_trade.cost_coins`, `.cost_currency` and `.cost_item` cover coins, named currencies
 and materials with quantities on either side. Names resolve through the item list.
@@ -1491,7 +1573,14 @@ listing and claim fees. NPC sell is the final fallback without fees.
 
 Missing prices never count as 0. Only complete trades get profit, and one line counts the trades without a price. For a single material,
 divide net resale less coins by the quantity to see the return per unit, even for Copper
-or medals. The card highlights the best return when a majority of trades use that material.
+or medals. When one of several costs has no price, that one gets what is left after paying for the others.
+The card highlights the best return when a majority of trades use that material.
+
+A shop with its own currency is ranked by rate, not profit: one without any price (Copper, Pelts), or one the item
+list calls soulbound (Fishy Treats at Lukas the Aquarist in the Year of the Seal, for which an NPC pays 500). Its card
+says **Coins per Fishy Treat** and lists the best rate first, in green, with extra materials and coins already paid and
+how often you can buy it now. A rate no better than what an NPC pays for the currency itself is red, and an item
+nobody sells says `no price`. Slots, tooltips and values keep the profit, with the currency at its NPC price.
 
 ### Settings
 
@@ -1521,7 +1610,8 @@ the threshold, with `shop`, `item`, `profit` and `profitable`.
 
 Record Fear Mongerer, Junker Joel and Terry on 26.x. SkyHanni confirms the generic forms.
 Check each title (display only), Cost header, coloured Green Candy x80 suffix, 250,000 Coins,
-click prompt and whether Bat Talisman shows x1. Confirm the cost covers the whole displayed stack.
+click prompt and whether Bat Talisman shows x1. Lukas the Aquarist's costs are from NotEnoughUpdates-REPO and his
+lore form from SkyHanni; nobody has played his shop with this card yet. Confirm the cost covers the whole displayed stack.
 
 ## Chocolate Shop (items.chocolate_shop)
 
@@ -1704,6 +1794,15 @@ Check total versus delta, unemployed hire text, unaffordable costs and the activ
 multiplier breakdown. Capture a non-max prestige requirement, ready prompt and next
 multiplier. Check production while offline and panel clearance alongside hovered tooltips.
 
+### Rabbit Barn (`items.chocolate_factory.barn`)
+
+A new rabbit that finds the barn full is crushed. The factory's own `Your Barn: 386/398 Rabbits` is kept per
+profile and every `NEW RABBIT!` line adds one. During Hoppity's Hunt one line tells when 4 places or fewer
+are left (`barn_low`) and one more when it is full, each with what the next level costs. A visit to the factory
+counts as told: the panel has the row there. Quiet outside the Hunt, with a maxed barn, and when the barn
+already holds every rabbit there is (known after a look at Hoppity's Collection).
+Value `items.barn_free`, trigger `items.barn_low` (`free`, `cost`).
+
 ## Essence and stars
 
 The optional `ItemUpgrades` service reads `upgrade_costs` and `prestige` from the daily Hypixel
@@ -1768,7 +1867,8 @@ A reforge is its stone plus the fee to apply it, from `reforge_fees.tsv`: built 
 beside it). It also maps the reforge names item data really carries: `warped` is Hyper and
 `aote_stone` is Warped. Both count at 60 % in the estimate and in full in **Cost to build**.
 Efficiency contributes only through Silex on drills and pickaxes, one per level above V up to five.
-Each distinct blade scroll counts once, up to three. Etherwarp includes both Conduit and Merger.
+Boosters on foraging gear count every tier up to the one installed, since a higher one is an upgrade put on top
+(`booster_tiers`, #1454). Each distinct blade scroll counts once, up to three. Etherwarp includes both Conduit and Merger.
 
 Hold Shift for normal stars with essence and materials, master stars, earlier prestige tiers,
 enchants and ultimates, books, gems, gem slots, reforge with its fee, scrolls, mods, installed parts and enrichment.
@@ -1790,7 +1890,8 @@ tuners, an enriched accessory, a dyed or skinned helmet, a runed item and a Necr
 scrolls. SkyHanni's SkyBlockItemModifierUtils.kt reads `artOfPeaceApplied`, `bookworm_books`, `jalapeno_count`,
 `wet_book_count`, `levelable_overclocks`, `sack_pss`, `polarvoid`, `wood_singularity_count`,
 `mana_disintegrator_count`, `tuned_transmission` and `farming_for_dummies_count` live.
-Check every other field name and shape in `value_upgrades.tsv`, the modifier ids in
+`booster_tiers` (kind to tier) is read by SkyHanni's pull request 6696 and Cariboustonks (`Modifiers.java`); none of our
+recordings holds a boosted axe. Check every other field name and shape in `value_upgrades.tsv`, the modifier ids in
 `reforge_fees.tsv` and whether `enchantments` reports actual stacking levels.
 Compare one unlock price at the Gemstone Grinder with the **Gem slots** row, and one fee in the Anvil
 or at the Blacksmith with the reforge row. The `gemstone_slots` field names come from SkyHanni's
@@ -1798,7 +1899,7 @@ or at the Blacksmith with the reforge row. The `gemstone_slots` field names come
 Hypixel list was out of reach when this was written.
 
 Outside #462 are craft cost as a base and comparable copies (need an auction job in the data repo),
-free built-in enchant exceptions (need an item list), boosters, attribute shards, pets and their
+free built-in enchant exceptions (need an item list), attribute shards, pets and their
 items or skins, wardrobe and equipment set totals, moving the tables to the data repo and
 tooltip styling.
 
@@ -2095,6 +2196,9 @@ nothing changes.
 | Sacks | Sack contents, with the sack's name; a count that is not sure shows as `~` | `/sacks` |
 | Wardrobe | Wardrobe, by page and set; the worn set is counted under With you when that is known | `/wd <page>` |
 | Accessory Bag | the Accessory helper, by page | `/accessories` |
+| Hunting Toolkit | its menu, read when you open it; items keep their lore | `/huntingtoolkit` |
+| Huntaxe | the weapon your Huntaxe absorbed, read from the Huntaxe's own menu | nothing: no command opens it |
+| Hunting Box | the Hunting Box, shards by name; `~` while shards were sent since | `/huntingbox` |
 | Island chests | Island chests, at home and away; guest islands are never read | at home: closes the view and outlines that chest, as `/sbu find` does; away: nothing |
 
 Each line says what, how many, where and how old. Old is amber: `items.island_chests.stale_days` for chests, `items.storage_preview.stale_hours`
@@ -2103,7 +2207,7 @@ An item with its own id (gear and accessories) that was seen in two places count
 id: if you or a co-op member moved one since, both sightings count until one is opened again. A place whose feature
 is switched off is missing. Streamer mode hides chest coordinates. In the Rift no line sends a command.
 
-Not searched, because the contents are not remembered today: Personal Vault, minions, Forge slots and the Hunting Box.
+Not searched, because the contents are not remembered today: Personal Vault, minions and Forge slots.
 Museum donations and compactor filters are left out on purpose, since the item does not lie there. Chests keep only the
 name and id of an item, so an enchantment does not find a book in a chest.
 
@@ -2135,7 +2239,16 @@ under 8 KB. Pages saved by earlier versions still load. Until such a page is ope
 card says "names only".
 
 Not verified yet: Rift Storage's page size and titles on the live server (`menu.storage.rift_page`, optional
-playtest step `storage-search`).
+playtest step `storage-search`), and the Hunting Toolkit and Huntaxe menus: no recording has them, their titles come from
+SkyHanni and SkyOcean. A Huntaxe menu with more than one other item is not read, since that is a recipe or an upgrade
+(optional step `hunting-tools`).
+
+## Last storage page (`items.last_storage`)
+
+`/last` opens the Ender Chest page or backpack you used last, `/last 2` the one before it, so pressing that again swaps between
+two pages. `/last ec` and `/last bp` open the last one of that kind. A page counts however it was opened: by a command, a
+menu click or a page button. The pages are kept with the profile. Until one is known, `/last` opens `/storage`. Rift Storage does
+not count, since no command opens it. One press sends one command, also from a command key (`/sbu key`).
 
 ## Menu panels (`MenuPanels` service)
 
@@ -2848,8 +2961,29 @@ and the island tab list. Check the requirement wording, wrapping and slot, both 
 the upgrade icon name, tier marks, whether icons carry IDs, widget lines and status words.
 Confirm the slot milestones against the game. The tests use synthetic readings.
 
-Not included: daily hopper coins and last-emptied markers in the world. The Bazaar key works on
+Labels over the minions belong to [Minion storage](#labels-over-minions). The Bazaar key works on
+**Hopper coins** (`hopper`) stand in a card beside a minion with a hopper: what it holds, and coins a day after
+a second look at least ten minutes later. The time while you are away counts, as minions work then too. Fewer
+coins than before means somebody emptied it, so the measurement starts again. Below that: the sum of all your
+hoppers, their coins a day and the three fullest others with the age of the reading. Sums are what was last
+seen, so they end in `+`. Places are kept per profile (the latest 64), only on your own island, and go when
+the minion is picked up or the hopper is gone. Minion value also counts the coins. Values
+`items.minion_hopper_coins` and `items.minion_hopper_per_day`, trigger `items.minion_hopper_emptied`
+(`minion`, `tier`, `coins`, `per_day`).
+
+Not included: last-emptied markers in the world. The Bazaar key works on
 the materials of the [Buy list](#buy-list-itemsshopping_list).
+
+## Bingo minion crafts (`items.bingo_minions`)
+
+On a Bingo profile, new minion tiers you can craft right now from your inventory and sacks (`sacks`, on): the next tier
+of a minion you carry, or a first tier you never had. Materials count also as a lower form that compacts into what the
+recipe asks for. The [Bingo card](everyday.md#bingo-card-everydaybingo) shows the highest tier as “Craft Cobblestone
+Minion II +1”; there is no card, title or sound of its own. Values: `items.bingo_minion`, `items.bingo_minion_crafts`.
+
+Known tiers are the ones in the Crafted Minions menu (read by the Minion helper) and every one you carried since. A
+minion placed before either was seen can be named once more. First tiers from slayers and the Inferno Minion are left out.
+Whether a collection has unlocked the recipe is not read, so an early suggestion can still be locked.
 
 ## Minion storage XP and production (#514, `items.minion_storage`)
 
@@ -2897,6 +3031,14 @@ unopened chest, or one last seen over a minute ago, teaches nothing. The link co
 clicks on the minion and the chest. A left-clicked minion shows no chest row.
 The feature is SAFE and on by default. It never clicks, collects or sends commands.
 
+**Next tier.** The panel shows what the next faster tier costs, what it adds a day and after how long it has paid for
+itself. Many tiers only add storage, so at tier V it names VII with the cost of both: `Tier VII 12.4k · +310/day`, `Pays back in ~40 days` (yellow over a year). All materials count at their price, also
+those you hold, because you could sell them. The price source is the Minion helper's. The gain is the coins per hour
+of this minion, with its fuel and upgrades, times the faster tier speed. Derpy's double output is left out because it
+ends after five days. With an empty minion slot, **One more V** appears when another minion of the same tier, without this
+one's fuel and upgrades, pays back sooner. When no higher tier is faster, the next one says **storage only**. Without a price for the product or a material (Ironman, for
+example) there is nothing. Mithril Infusions are not weighed: no text tells whether a minion already has one.
+
 When a stack shrinks, the feature adds up matching action-bar XP until the window after the
 last decrease expires. Increases are ignored. An unfamiliar minion must give just one skill.
 For Collect All, it subtracts known contributions for that skill only if exactly one item
@@ -2914,6 +3056,25 @@ how many raw items one holds.
 The panel omits missing rates and prices. Time to full uses remaining item capacity divided
 by items/h, rounded up to minutes. Under an hour gets a warning. Full storage shows **Full**.
 
+### Labels over minions
+
+`labels` (off by default) writes over each minion you opened on your own island, so you see which one is worth the walk:
+
+| Label | Meaning |
+| --- | --- |
+| `XI · full in 3h` | From your last look: what it held, its speed and its storage |
+| `XI · full in 3h+`, `maybe full` | A chest stands beside it that you never opened, so this is the earliest time |
+| `XI · full` | Red. Amber is less than an hour, or the uncertain one |
+| `XI · 151k coins` | It has a hopper, sells what no longer fits and never stops. The coins it held |
+| `XI · ~240k coins` | The same with what it earned since, from two looks at least ten minutes apart |
+
+- A minion you never opened has no label: nothing tells what is inside.
+- A chest beside it counts with 64 items per free slot, also when you open it later. Collect All empties it; after a last stack taken by hand it counts as not opened (`+`).
+- Grey after seven days without a look. Someone else in the co-op may have emptied it, which nothing tells us.
+- Up to 64 minions per profile are saved (tracker label `placed`). One is dropped after `You picked up a minion!`, and when its
+  stand is missing for five seconds while you are within 12 blocks. Both need that you opened it, the second also that we once saw its head.
+- `label_name` adds the name, `label_range` (24, 4 to 48 blocks) the distance. Walls hide the labels. Never on another player's island.
+
 ### Settings
 
 All settings use the `items.minion_storage.` prefix and apply immediately.
@@ -2921,18 +3082,20 @@ All settings use the `items.minion_storage.` prefix and apply immediately.
 | Setting | Default | Effect |
 | --- | --- | --- |
 | `panel`, `hover`, `xp_rate` | on | Storage panel, stack XP card and hourly XP row respectively |
+| `payback` | on | Cost, gain and payback time of the next tier |
 | `items_per_action` | 0 | 0 uses the usual drop: 4 for clay and snow, 6 for lapis, 5 for melon, 4.5 for redstone, 3 for glowstone and nether wart, else 1. Or set your own, up to 64 |
 | `price` | `auto` | Instant sell, or the NPC price where [item values](#item-values-pricesvaluation) are NPC (Ironman, Stranded, Bingo). `bazaar_sell`, `bazaar_buy` and `npc` count on every profile. Bazaar prices fall back to lowest BIN, NPC prices to nothing: then the Coins row is absent |
 | `window_ms` | 2500 | Wait 500–10000 ms for collection XP |
 | `full_alert` | off | Show a local line on the first full reading per name and tier this session |
+| `labels`, `label_name`, `label_range` | off, off, 24 | [Labels over minions](#labels-over-minions) |
 
 ### Values and triggers
 
 While a minion is open, rules can read `items.minion_storage_xp` (learned subtotal, never from the
 table), `items.minion_storage_xp_estimate` (the total on the card, with the table's share),
 `items.minion_storage_skill`, `items.minion_storage_known` (every visible type that gives XP learned),
-`items.minion_actions_per_hour`, `items.minion_items_per_hour`, `items.minion_coins_per_hour`
-and `items.minion_full_in_minutes`. Unknown numbers are absent.
+`items.minion_actions_per_hour`, `items.minion_items_per_hour`, `items.minion_coins_per_hour`,
+`items.minion_payback_days` and `items.minion_full_in_minutes`. Unknown numbers are absent.
 `items.minion_xp_rates_learned` remains available while the profile ID is known.
 Each accepted sample fires `items.minion_xp_learned` with `item`, `skill` and `xp_per_item`.
 `items.minion_storage_full` fires once per name and tier per session with `minion` and `tier`,
@@ -2955,7 +3118,11 @@ empties it, and the usual drops above.
 Check the base XP: collect one raw and one compacted stack without boosts and compare, first of all the
 items listed above as odd. Check Enchanted Sugar's skill, and whether MOAR SKILLZ counts for minions.
 
-Outside #514 are second drops of mob minions, daily hopper or shipping coins, in-world markers and an island-wide
+Check the labels: that a minion's stand wears a head and keeps its place, that the hopper's coins are in slot 28 (SkyHanni and
+Skyblocker read them there), the height of the text, and what stands behind `You picked up a minion!`.
+
+Outside #514 are second drops of mob minions, shipping coins and an island-wide
+Outside #514 are second drops of mob minions, shipping coins, in-world markers and an island-wide
 income overview, which would need readings from every minion.
 
 ## Inferno minion
@@ -3199,8 +3366,8 @@ warning's location. Check tooltip clearance at 1920 × 1080 and GUI scale 3.
 ### Not done yet
 
 This feature only displays information. Craft plans now check presets. Sign filling
-is still pending. A Craft Item list would need a recipe source. There are no buy
-or sack commands, click blocking or profit verdicts.
+is still pending. There are no buy commands. The [sack key](#sack-key-itemssack_key),
+the [loss guard](#supercraft-loss-guard-itemssupercraft_loss) and **Can craft now** in the [recipe book](#recipe-book) cover the rest.
 
 ## Buy list (items.shopping_list)
 
@@ -3322,7 +3489,9 @@ The helper compares enchantments only. Check that the game accepts the item.
 
 With both sides filled, **Preview** compares the game's enchanted result with
 the left item. Otherwise **Expected** uses `EnchantTable`. Equal normal enchants
-stop at the table level (at most V), Ultimates at their maximum. The card flags
+stop at the level the community wiki names for the Anvil (Life Steal, Experience and
+Dedication III, First Strike IV, most others V), else at the table's top level.
+Feather Falling and Infinite Quiver combine again from VI to X. The card flags
 wasted levels, conflicts, Ultimate swaps and stacking enchants. It shows at most
 six rows and never clicks, moves items or blocks Combine.
 
@@ -3427,6 +3596,11 @@ shows a warning for carried devices that are on or whose status is unknown.
 Deletion takes priority if both kinds list the same stack. Only hotbar and main
 inventory slots contribute to warnings and the overview.
 
+**The compactors of one skill** (`PERSONAL_COMPACTOR_FARMING_4000` and five more, #1454) keep nothing on the item. Their menu
+is read whenever the player opens it, page by page, and remembered per profile (`SkillCompactors`): the tooltip and the card list
+the enabled items, or say `Open it once to see its items`. They compact what lies in the Sacks, so no stack gets a warning, and
+nobody has seen a switch for the whole device, so they carry no mark and no On or Off.
+
 Show **Compactors** in the HUD editor for one card with device icons, status chips
 and item icons. It starts hidden. The shared HUD may fold long cards into a
 shorter summary. The editor shows the full card. Inventory hover panels receive
@@ -3452,7 +3626,8 @@ reconfigured device with `kind` (compactor/deletor), `tier`, `items` and `status
 ### Not verified yet
 
 Record each tier of both devices in the `compactor` playtest. Check field names,
-zero-based slots, byte versus boolean flags, whether compactors have a separate
+zero-based slots, byte versus boolean flags, the menu of a skill compactor (title and `ENABLED` come from SkyHanni's
+pull request 6633 alone; our recordings hold the items but not the menu), whether compactors have a separate
 active flag and whether lore repeats status or contents. Count menu slots for
 4000 through 7000. Skyblocker suggests 1/3/7/12 and SkyHanni suggests 7/14/21/28.
 We use the first set only as hints and never claim empty slot counts.
@@ -3898,13 +4073,63 @@ the auction house does opens with `/auctionsearch <name>`, the command Skyblocke
 - Enchanted books use the enchantment line of their own lore, pets their plain name, shards their name.
 - Icons without an item id work when they name an item: sack rows, essence, Bazaar orders. Buttons do nothing.
 - On Ironman, Stranded and Bingo nothing is sent. The key opens the item's recipe instead, or says why not.
-- Not in dungeons or Kuudra, and not while the search box has the keyboard.
+- Not in dungeons or Kuudra, and not while a text field has the keyboard (the same ones as for the [sack key](#sack-key-itemssack_key)).
 
 One physical press sends at most one command, through the same gate as command keys. A held key sends nothing
 more, also when the next menu opens under the pointer. There are no menu clicks, values or triggers.
 
 What was there before: quick navigation opens `/bz` itself, F4 the wiki, and the price history key Coflnet.
 Not verified live: `/bz` with each kind of name (book, shard, essence) and `/auctionsearch`.
+
+## Sack key (items.sack_key)
+
+Hover an item in any menu or your inventory and press F7 (Controls, "Take item from sacks"). Without
+a menu open the key refills the item in your hand. It sends `/gfs <id> <amount>`.
+
+- **In a recipe page, or while you follow a recipe** (Guide at crafting table): what one craft still needs in your
+  inventory. Otherwise `amount`, 64 by default.
+- **With Shift:** as much as fits. Free slots and part stacks count, Ender Pearls, Snowballs and Eggs at 16.
+- Never more than the sack held when last read, and what the last press asked for counts until the sack or the inventory shows it.
+- The tooltip names the amounts with Shift, and always while a recipe still needs the item (`hint`).
+- Nothing is sent for an item no opened sack holds, for a full inventory, in the Rift, or within 1.65 seconds of the
+  last request, when Hypixel would refuse it (the delay SkyHanni's `GetFromSackApi` keeps). A line says why.
+- Books, pets, runes, potions and shards share one id each, so the key leaves them alone.
+
+One physical press sends at most one command; a held key sends nothing more. Nothing is sent while a text field has the
+keyboard: ours, a name field, the recipe book's search, JEI's or REI's. SkyHanni queues several requests with a
+timer; we do not, because each command should follow from a press. The buy list does not set the amount: Supercraft
+takes its materials straight from the sacks. Not verified live: the command with ids such as `INK_SACK:3`, and what
+Hypixel does with a request larger than the room.
+
+## Supercraft loss guard (items.supercraft_loss)
+
+Clicking **Supercraft** is stopped once when selling the materials would pay far more than the result. The chat line
+says how much; click again within 3 seconds to craft anyway. The button's tooltip says it before the click, with both
+sums on Shift.
+
+- **Materials** count at what the known Bazaar buy orders pay right now for the whole amount, after tax, or at the NPC
+  price. Orders beyond the known ones and items only the Auction House takes count nothing.
+- **The result** counts at its best price: instant sale, sell offer, auction after fees or NPC. So the guard errs on
+  the quiet side.
+- The amount is the one on the button. A Shift click is judged for everything your materials allow.
+- A right click, which sets the amount, always goes through.
+- Quiet below `min_loss` (2,000,000 coins) or `min_percent` (20 % of the materials), without a price for the result, with
+  too few materials, on a locked recipe, on Ironman, Stranded and Bingo, for names in `allow`, and for anything on your buy
+  list or craft plan or crafted on the way to it.
+
+`items.supercraft_loss_stopped` fires for each stopped click with `item` and `loss`. Not verified live: whether a Shift
+click crafts at once or only raises the amount.
+
+## Compact recipe key (items.compact_recipe)
+
+Bind **Compact recipe of hovered item** in Controls; it starts unbound. Hover Cobblestone in your inventory, a sack or
+any menu and press it: Enchanted Cobblestone's recipe opens with `/viewrecipe ENCHANTED_COBBLESTONE`, ready for Supercraft. Press
+again over the result for the next step. One physical press sends at most one command, as with the Bazaar key.
+
+The form comes from the recipes the mod ships, not from the word "Enchanted", so gems, blocks and Lotus work too. It is a
+crafting recipe of this item alone, that gives fewer than it takes and that the Bazaar sells (armor, hats and talismans are not sold
+there). With several, the one from 160 wins, then the one that takes most: Carrot leads to Enchanted Carrot, not to the candy.
+On 2026-12-24 that gave 217 materials a form. Forge recipes are left out. Not verified live: the command over a sack row.
 
 ## Price history link (items.price_history)
 
@@ -4331,7 +4556,7 @@ A mob's place comes from the picture NEU shows behind it, so for a mob that live
 names one. Not included: chests, gifts and other sources without a drop table.
 
 The bottom bar pages through results or alternative recipes. Switch between Makes and Uses,
-or cycle All, Craft, Forge, NPC and Kat (`@craft`, `@forge`, `@npc`, `@kat`, `@drop`). Click a craftable
+or cycle All, Craft, Forge, NPC and Kat (`@craft`, `@forge`, `@npc`, `@kat`, `@drop`, `@now`). Click a craftable
 ingredient or a Uses output to follow it. Back restores up to 32 pages of history.
 Add to buy list saves one output batch if the list is enabled and has room. A tilde escapes
 the tier separator in list targets such as `FROG~1:1`. Variant IDs use `%3A` for a literal colon.
@@ -4343,9 +4568,16 @@ and Stranded use NPC values. A question mark means a price is missing. The stock
 the selected recipe's immediate inputs, current inventory, last read sacks and purse. It cannot
 verify unlocks, open Forge slots or stale sack counts. Reopen the page to refresh.
 
+**Can craft now.** The button on the list page, or `/sbu recipe @now`, shows every crafting recipe your inventory and
+sacks allow at once, with how often and what all of them bring over selling the materials, after fees. Sort by profit,
+by new minion tiers (for minions whose tiers the Crafted Minions menu has shown) or by name. Add words to narrow it:
+`@now minion`. Recipes whose own page said "Recipe not unlocked!" are left out until you open that page again; others
+may still be locked. Intermediate crafts are not counted. **Open Hypixel's recipe page** on a recipe runs
+`/viewrecipe <id>` for your click, where Supercraft is.
+
 `items.recipe_book` defaults on, with `price` set to `instant` (also `order`) and `can_make`
-enabled. The local menu works independently of REI and JEI. No server command or container
-click is sent. The command and key fire `items.recipe_book.open` with `query`. Each detail
+enabled. The local menu works independently of REI and JEI. It sends no container click, and
+no command except that of the recipe page button. The command and key fire `items.recipe_book.open` with `query`. Each detail
 view fires `items.recipe_book.viewed` with `item`, `kind`, known `cost`, `value` and `profit`,
 and `craftable` when stock checking is enabled.
 
@@ -4401,6 +4633,49 @@ acquisition and rounds intermediate batches up. Consumers can cache against `ver
 The viewer's kind filter has no effect on prices. Live Hub recordings are still needed to
 compare NEU keys with pet, enchanted book, rune and shard price keys.
 
+## Sell everything check (`items.bulk_sell`)
+
+The Bazaar's Sell Inventory Now and Sell Sacks Now buttons list the dearest products they would sell. Under
+"You earn" we add, only when there is something to gain:
+
+- **As sell offers:** the total and the extra coins, from `min_gain_percent` (5) up. "Or more" means part of the
+  sale is unknown.
+- **An NPC pays:** what products that an NPC buys for more would bring there.
+- **Bad price:** the product that loses the most among those going for under half of an offer or NPC price.
+
+The tax is read from the button itself (its lines are before tax, "You earn" is after), so Bazaar Flipper levels
+count. An offer price is ignored when fewer than ten, or fewer than you would sell, are bought in a week. "Other
+items" are filled in from your inventory or sacks only when they add up to Hypixel's own sum within 10%, because
+the Instasell Ignore List and category pages leave products out.
+
+The first click is held back, and a second within three seconds sells, when items at under half price lose
+`min_loss` (500,000) coins together, or the sale holds something from `keep` (Recombobulator 3000 and Booster
+Cookie), an item locked with `/sbu protect`, or a stack in a [locked slot](#slot-locks-436-itemsslot_lock). An
+item hidden inside "Other items" is only noticed when that sum agrees.
+
+**Text.** Button names and lines come word for word from our recording of 2026-12-14. No reference mod reads them.
+**Not verified yet.** That a held-back click leaves the menu as it was: playtest step `bulk_sell`.
+
+## Cheaper enchanted books (`items.book_route`)
+
+Two books of one level make the next at an Anvil. We compare a book with 2, 4, 8 or 16 lower ones, walking up the Bazaar's sell offers, so a route needs enough books on sale. It shows
+
+- beside the book's Bazaar page: what to buy, the saving and the number of Anvil combines,
+- in the Bazaar's book lists: one line under the highest level,
+- on a book under Shift.
+
+From `min_percent` (5) and `min_coins` (50,000) saved. When nobody offers the book itself, the cheapest route is
+shown without a saving if it costs `min_coins` or more. A book you hold enough copies of says "Combine 2 to V before selling" when that pays more
+after tax. Anvil XP levels are not priced. Nothing shows under NPC valuation.
+
+Only enchantments and levels count whose own page on the community wiki says how far books combine (read
+2026-12-24, list in `EnchantTable`). Our recorded prices of 2026-12-14 fit it. Most stop at V. Experience, Life
+Steal, Dedication and Flowstate stop at III, First Strike and Triple-Strike at IV: their higher books are never made
+from lower ones, so nothing shows there. Drain, One For All and every enchantment without such a line stay silent.
+SkyHanni, Skyblocker and the NEU data name no levels. Skysoft's list of sources agrees with the wiki.
+
+**Not verified yet.** A recorded product page of a book, and an Anvil combine of each listed enchantment.
+
 ## Museum (`items.museum`)
 
 Open Your Museum and visit category pages to learn missing entries on this profile.
@@ -4429,6 +4704,11 @@ and the Museum Donations task under SkyBlock Leveling → Tasks → Core.
 | `sort` | `xp_per_coin` | Lowest coins per XP, `cheapest` or highest `xp` |
 | `owned_first` | on | Prioritize complete holdings |
 | `hide_soulbound` | off | Omit soulbound rows |
+| `resale_min` | 1,000,000 | From this price a tooltip warns that donating binds the item. 0 turns it off |
+
+**What a donation costs.** A donated item becomes soulbound. An item you could still sell for `resale_min` or
+more says so with its price, and its panel row no longer comes first as "owned": it ranks by coins per XP like
+something you would buy. Soulbound copies keep their head start. Nothing changes under NPC valuation.
 
 Values under `items.museum_` include `donated`, `total`, `special`, `milestone`,
 `xp`, `xp_total`, task `percent` (profile fraction until known), observed `missing`,
@@ -4436,7 +4716,9 @@ Values under `items.museum_` include `donated`, `total`, `special`, `milestone`,
 `items.museum_donated` and `items.museum_category_complete` require an observed
 transition since the last warp. The first reading stays quiet.
 
-**Not verified yet.** Record page titles and counts, gray set names, donated lore,
+**Not verified yet.** That a donated item turns soulbound comes from the wiki
+([skills-collections-progression.md](game/skills-collections-progression.md)), not from a recording.
+Record page titles and counts, gray set names, donated lore,
 confirmation slots, donation chat and remaining category lore. No donated-lore
 pattern is active pending evidence. Check panel placement against long tooltips.
 
@@ -4497,13 +4779,17 @@ start under the day name. Opening the calendar provides a fresh time reference.
 Only one account and one profile upgrade run at a time in the Community Shop, and a finished one blocks the next
 until it is claimed. The shop page teaches the kind and time of every upgrade; `You started the ... upgrade!` starts
 the clock. A small notice says when it is done, once, and again every `repeat_hours` (12, 0 for once) while it waits,
-also after a restart. It stays quiet while the shop is open. An upgrade first seen while it runs shows `<` and the
-latest end. Claiming it, or a shop page without a running upgrade of that kind, clears it. The card starts hidden.
-Values are `items.shop_upgrades_next_seconds` and `items.shop_upgrades_ready`, the trigger is
-`items.shop_upgrades_done` (`name`, `kind`). Kept per SkyBlock profile, so an account upgrade is known on the
-profile where the shop was open. A claim on any profile ends its reminders.
+also after a restart. It waits a minute for Elizabeth's own call and leaves the first notice to her when she calls. It stays
+quiet while the shop is open and in a dungeon, Kuudra, the Rift or a Mineshaft. An upgrade first seen while it runs shows `<` and the
+latest end. Claiming it, or a shop page without a running upgrade of that kind, clears it. The card starts hidden. Beside
+the open shop a small panel (`panel`, on) shows the time left, "Ready" or "Free" for each kind.
+Values are `items.shop_upgrades_next_seconds`, `items.shop_upgrades_ready`, and `upgrades.account` and `upgrades.profile`
+with `_seconds` for the time left; the trigger is
+`items.shop_upgrades_done` (`name`, `kind`). A profile upgrade is kept with its SkyBlock
+profile, an account upgrade with the Minecraft account, so every profile knows it.
 
-Text from SkyHanni's UpgradeReminder.kt. **UNVERIFIED:** how `Duration:` writes its time and whether it counts down
+Text from SkyHanni's UpgradeReminder.kt and Skyblocker's CommunityShopAdder.java. A length we cannot read is never called
+ready. **UNVERIFIED:** how `Duration:` writes its time and whether it counts down
 while the upgrade runs (both are handled). Record the account upgrade page idle, running and done.
 
 ## City Project (items.city_project)

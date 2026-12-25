@@ -30,6 +30,8 @@ minister in calendar > everyday.mayor
 jyrre timer > everyday.effects
 rare drop > everyday.chat_alerts
 rng drop alert > everyday.chat_alerts
+pet rarity in chat > everyday.chat_alerts
+archfiend helmet > everyday.chat_alerts
 server restart warning > everyday.chat_alerts
 discord bot in guild chat > everyday.chat_bridge
 guild bridge > everyday.chat_bridge
@@ -85,6 +87,8 @@ absorption > everyday.extra_stats
 fire sale > everyday.fire_sale
 glacial cave ice treasure > everyday.frozen_treasure
 frozen tresure > everyday.frozen_treasure
+when is interest paid > everyday.bank_interest
+coins lost on death > everyday.bank_interest
 archfiend dice profit > everyday.dice_ledger
 how much did i lose on dice > everyday.dice_ledger
 inventory full > everyday.full_inventory
@@ -116,6 +120,12 @@ election > everyday.mayor
 party list > everyday.party
 party members > everyday.party
 loot share range > everyday.party
+kick from party command > everyday.party_commands
+rpt > everyday.party_commands
+accept party invite > everyday.party_invite
+join party with a key > everyday.party_invite
+send command again > everyday.command_retry
+command cooldown > everyday.command_retry
 pet level > everyday.pet
 pet xp > everyday.pet
 item pickup > everyday.pickup_log
@@ -206,12 +216,49 @@ where spade messages go > everyday.chat_filter
 hide radio messages > everyday.chat_filter
 blazetekk radio spam > everyday.chat_filter
 where radio messages go > everyday.chat_filter
+century party level colors > everyday.century_guests
+who can i feed cake > everyday.century_guests
+level up spam in chat > everyday.chat_compact
+bingo card goals > everyday.bingo
+how to do bingo goals > everyday.bingo
 fruit bowl missing names > everyday.fruit_bowl
 which profile names am i missing > everyday.fruit_bowl
 witches stew ingredients > everyday.witch_stew
 year of the witch stews > everyday.witch_stew
 am i standing in water > everyday.in_water
 stranded in water > everyday.in_water
+resident rabbits > everyday.hoppity_collection
+rabbit hotspot > everyday.hoppity_collection
+tree is regenerating > everyday.chat_filter
+hide loot share messages > everyday.chat_filter
+hide lottery messages > everyday.chat_filter
+hide visitor talk > everyday.chat_filter
+hide parkour checkpoints > everyday.chat_filter
+hide legacy items reminder > everyday.chat_filter
+hide sacrifices of others > everyday.chat_filter
+hide critter captures > everyday.chat_filter
+mute a game sound > everyday.mute_sounds
+sounds i just heard > everyday.mute_sounds
+annoying game sound > everyday.mute_sounds
+highlight my name in chat > everyday.chat_words
+sound when someone says my name > everyday.chat_words
+chat keyword > everyday.chat_words
+money made today > everyday.earnings
+weekly profit > everyday.earnings
+income this month > everyday.earnings
+skill goal > everyday.skill_tracker
+overflow skill xp > everyday.skill_tracker
+remind me later > everyday.reminders
+set a reminder > everyday.reminders
+snooze > everyday.reminders
+cakes eaten > everyday.cake_counter
+cake soul > everyday.cake_counter
+pc clock > everyday.clock_check
+computer time wrong > everyday.clock_check
+advent calendar > everyday.advent
+christmas gifts reminder > everyday.advent
+when does the auction house close > everyday.derpy_ready
+derpy reminder > everyday.derpy_ready
 
 # Added after reading every feature as a new player (#1375).
 someone bid higher than me > everyday.auctions

@@ -161,7 +161,8 @@ public final class FrozenTreasure implements Feature {
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), FrozenTreasurePatterns.FOUND, this::found));
         context.own(chat.on(context.featureId(), FrozenTreasurePatterns.COMPACT, this::proc));
-        context.own(context.service(ChatFilter.class).add(context.featureId(), this::filter));
+        context.own(context.service(ChatFilter.class).add(context.featureId(), ChatFilter.Filter.named(
+                new ChatFilter.Kind("Frozen Treasure", () -> settings.set(CHAT, "keep")), this::filter)));
         context.on(ItemGained.class, this::gain);
         context.on(PricesUpdated.class, ignored -> {
             checkReset();
