@@ -120,7 +120,6 @@ class BlazeDaggersTest {
 
     @Test
     void demonsWithoutHealthAndChangesAlreadyMatched() {
-        held.set(item("MAWDUST_DAGGER", "Attuned: Crystal"));
         mobs("Other", "ASHEN ♨8", null);
         cleared();
         mobs("Other", "ASHEN ♨8", "Shield CRYSTAL");
@@ -132,6 +131,7 @@ class BlazeDaggersTest {
         assertEquals(List.of(), changes);
         mobs(null, null, null);
         now = now.plusSeconds(11);
+        held.set(item("MAWDUST_DAGGER", "Attuned: Crystal"));
         mobs("Me", "02:41", "Shield CRYSTAL");
         assertTrue(SlayerTracker.content(values).toString().contains("CRYSTAL"));
         assertTrue(values.get(BlazeDaggers.HITS_LEFT).isEmpty());
@@ -269,9 +269,11 @@ class BlazeDaggersTest {
         assertEquals(List.of(), harness.alerts());
         assertEquals(List.of(), changes);
         quest("Slayer Quest", "Inferno Demonlord IV");
+        now = now.plusSeconds(11); // the next demon: whose it is was decided at first sight
         mobs("Me", "02:41", "ASHEN ♨8");
         assertEquals("ashen", values.get(BlazeDaggers.ATTUNEMENT).orElseThrow());
         quest();
+        now = now.plusSeconds(11);
         mobs("Other", "02:41", "ASHEN ♨7");
         cleared();
     }

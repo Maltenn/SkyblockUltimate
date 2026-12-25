@@ -111,6 +111,7 @@ public final class ShinyPigs implements Feature {
         context.scheduler().every(10, () -> {
             if (reading != null || values.get(CARD).isPresent()) publish();
         });
+        context.own(tracker.onReset(this::publish));
         for (var setting : List.of(LINE, SIDE, STATS)) context.own(settings.onChange(setting, ignored -> {
             draw();
             publish();
