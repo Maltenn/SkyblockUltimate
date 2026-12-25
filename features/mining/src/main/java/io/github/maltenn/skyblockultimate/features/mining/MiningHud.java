@@ -230,7 +230,9 @@ public final class MiningHud implements Feature {
                         + values.get(WishingCompass.DISTANCE).orElse(0L) + " m ±"
                         + Math.round(values.get(WishingCompass.ERROR).orElse(0.0)), Tone.SUCCESS));
             } else {
-                rows.add(Ui.row("Compass", values.get(WishingCompass.HINT).orElse("Tracing…")));
+                // A hint is something to do, such as another use after a lost trail.
+                rows.add(values.get(WishingCompass.HINT).filter(text -> !text.equals("Tracing…")).map(text -> Ui.row("Compass", text, Tone.WARNING))
+                        .orElseGet(() -> Ui.row("Compass", "Tracing…")));
             }
         });
         long open = values.get(TreasureChests.SHOW).orElse(false) ? values.get(TreasureChests.OPEN).orElse(0L) : 0;

@@ -34,8 +34,10 @@ class MiningHudRowsTest {
         shows();
         data.put(WishingCompass.STATE, "need_second");
         shows(Ui.row("Compass", "Trail lost", Tone.WARNING));
+        data.put(WishingCompass.HINT, "Tracing…");
+        shows(Ui.row("Compass", "Tracing…"));
         data.remove(WishingCompass.HINT);
-        shows(Ui.row("Compass", "Tracing…", Tone.WARNING));
+        shows(Ui.row("Compass", "Tracing…"));
         data.put(WishingCompass.STATE, "solved");
         data.put(WishingCompass.TARGET, "Mines of Divan");
         data.put(WishingCompass.DISTANCE, 142L);
@@ -56,9 +58,9 @@ class MiningHudRowsTest {
         data.put(MiningDailies.CULT_SHOW, true);
         shows(Ui.row("Star Cult", "now · 1m 05s left", Tone.SUCCESS));
         data.put(MiningDailies.CULT_ACTIVE, false);
-        shows(Ui.row("Star Cult", "in 1m 05s", Tone.INFO));
+        shows(Ui.row("Star Cult", "in 1m 05s"));
         data.put(MiningDailies.CULT_SECONDS, 3600L);
-        shows(Ui.row("Star Cult", "in 1h 00m", Tone.INFO));
+        shows(Ui.row("Star Cult", "in 1h 00m"));
     }
 
     @Test
@@ -67,7 +69,7 @@ class MiningHudRowsTest {
         data.put(MiningDailies.CULT_SECONDS, 9L);
         data.put(Commissions.LIST, "Goblin Slayer: 40%");
         data.put(WishingCompass.STATE, "tracing");
-        shows(Ui.row("Compass", "Tracing…", Tone.WARNING), Ui.row("Goblin Slayer", "40%"),
-                Ui.row("Star Cult", "in 9s", Tone.INFO));
+        shows(Ui.row("Compass", "Tracing…"), Ui.row("Goblin Slayer", "40%"),
+                Ui.row("Star Cult", "in 9s"));
     }
 }
