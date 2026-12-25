@@ -30,7 +30,10 @@ class BoulderScanTest {
                 }
             }
         }
-        if (chest) result.add(block("chest", board.cellCentre(-1, 3).add(-.5, -1.5, -.5)));
+        if (chest) {
+            var goal = board.toWorldDirection(BoulderSolver.Push.FORWARD);
+            result.add(block("chest", board.cellCentre(0, 3).add(5 * goal.x() - .5, -.5, 5 * goal.z() - .5)));
+        }
         return result;
     }
 
@@ -70,5 +73,69 @@ class BoulderScanTest {
         assertEquals(b, second.board().orElseThrow());
         var third = BoulderScan.read(entrance, b.cellCentre(7, 3), second.memory());
         assertEquals(b, third.board().orElseThrow());
+    }
+
+    /** The boards Odin (BSD-3) knows, on their real place in the room. */
+    @Test
+    void knownBoardsInEveryRotation() throws java.io.IOException {
+        var rows = PuzzleData.rows("boulder");
+        assertEquals(8, rows.size());
+        for (var frame : RealRooms.frames()) {
+            var at = BoulderBoard.in(frame).on(65);
+            assertEquals(RealRooms.at(frame, 24, 66, 24).add(.5, .5, .5), at.cellCentre(0, 0));
+            assertEquals(RealRooms.at(frame, 6, 66, 6).add(.5, .5, .5), at.cellCentre(6, 6));
+            for (var row : rows) {
+                var real = at.with(BoulderBoard.parse((row[0] + "0000000").replace('0', '.').replace('1', '#')).boxes());
+                var seen = blocks(real, true);
+                var door = RealRooms.at(frame, 15, 65, 4);
+                var known = BoulderScan.read(seen, door, BoulderScan.Memory.EMPTY, BoulderBoard.in(frame));
+                assertEquals(real, known.board().orElseThrow());
+                assertEquals(real, BoulderScan.read(seen, door, BoulderScan.Memory.EMPTY).board().orElseThrow(),
+                        "found from the chest alone");
+                var plan = BoulderSolver.solve(real);
+                assertEquals(BoulderSolver.Status.PLAN, plan.status());
+                assertTrue(plan.presses().size() < row.length, real.text());
+                follow(real, plan);
+                // The same board by the plain rules alone, as after a push of a teammate.
+                var plain = BoulderSolver.search(real);
+                assertEquals(BoulderSolver.Status.PLAN, plain.status());
+                follow(real, plain);
+            }
+        }
+    }
+
+    /** Every press has its button in reach, and the last one opens the way. */
+    private static void follow(BoulderBoard board, BoulderSolver.Result plan) {
+        int presses = 0;
+        while (plan.status() != BoulderSolver.Status.OPEN) {
+            assertEquals(BoulderSolver.Status.PLAN, plan.status());
+            assertTrue(++presses < 10);
+            var p = plan.presses().getFirst();
+            assertTrue(board.has(p.row(), p.col()));
+            assertTrue(reached(board).contains((p.row() - p.push().dr) * 7 + p.col() - p.push().dc));
+            long to = 1L << ((p.row() + p.push().dr) * 7 + p.col() + p.push().dc);
+            if (!plan.known()) assertEquals(0, board.boxes() & to);
+            var next = board.with(board.boxes() & ~(1L << (p.row() * 7 + p.col())) | to);
+            plan = plan.follow(board, next);
+            board = next;
+        }
+        assertTrue(plan.path().size() >= 7);
+    }
+
+    private static Set<Integer> reached(BoulderBoard board) {
+        var open = new ArrayDeque<Integer>();
+        var seen = new HashSet<Integer>();
+        for (int c = 0; c < 7; c++) {
+            seen.add(49 + c);
+            open.add(49 + c);
+        }
+        while (!open.isEmpty()) {
+            int at = open.poll();
+            for (var step : BoulderSolver.Push.values()) {
+                int r = at / 7 + step.dr, c = at % 7 + step.dc;
+                if (r >= 0 && r < 7 && c >= 0 && c < 7 && !board.has(r, c) && seen.add(r * 7 + c)) open.add(r * 7 + c);
+            }
+        }
+        return seen;
     }
 }

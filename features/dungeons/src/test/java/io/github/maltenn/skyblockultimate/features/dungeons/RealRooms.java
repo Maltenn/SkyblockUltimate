@@ -3,6 +3,8 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -31,5 +33,13 @@ final class RealRooms {
 
     static Vec3 at(RoomFrame frame, double x, double y, double z) {
         return PuzzleRoom.world(frame, x, y, z);
+    }
+
+    /** A table in the test resources, beside its licence. */
+    static List<String[]> table(String name) throws IOException {
+        try (var in = RealRooms.class.getResourceAsStream("/puzzles/" + name + ".csv")) {
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8).lines()
+                    .filter(row -> !row.startsWith("#")).map(row -> row.split(",")).toList();
+        }
     }
 }
