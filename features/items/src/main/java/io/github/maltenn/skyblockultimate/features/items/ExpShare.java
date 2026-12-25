@@ -119,6 +119,7 @@ public final class ExpShare implements Feature {
         HISTORY.open(context);
         profile();
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> profile()));
+        context.own(tracker.onReset(this::refresh));
         for (var key : List.of(NAME, TIER, LEVEL, ATTR)) {
             context.own(values.observe(key.id(), ignored -> refresh()));
         }

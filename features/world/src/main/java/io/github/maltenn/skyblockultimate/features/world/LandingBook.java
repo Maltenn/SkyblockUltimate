@@ -51,6 +51,11 @@ final class LandingBook {
         return learned.containsKey(id);
     }
 
+    /** Unlocked here, or the player landed there and this profile has not said otherwise. */
+    boolean used(String id) {
+        return access.get(id) == Access.UNLOCKED || learned(id) && access.get(id) != Access.LOCKED;
+    }
+
     /** What the player set or saw. */
     Landing landing(String id) {
         return manual.getOrDefault(id, learned.get(id));
