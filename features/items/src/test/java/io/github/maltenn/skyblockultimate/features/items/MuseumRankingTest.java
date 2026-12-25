@@ -54,4 +54,17 @@ class MuseumRankingTest {
         assertTrue(order("xp_per_coin", true, 1_000_000).compare(bought, soulbound) > 0);
         assertEquals(0, row(x, prices.valuation(Valuation.NPC), null, Set.of("X")).resale());
     }
+
+    @Test void aSetWithAnUnpricedPieceHasNoPrice() {
+        var set = MuseumChainsTest.CHAINS.entries.get("TEST_SET");
+        var prices = new FixedPrices().lowestBin("A", 10).lowestBin("B", 10).lowestBin("C", 10);
+        var row = row(set, prices, null, Set.of("A", "B", "C"));
+        assertEquals("?", row.cost());
+        assertFalse(row.owned(), "one piece is still to find");
+        assertEquals("40", row(set, prices.lowestBin("D", 10), null, Set.of()).cost());
+        assertTrue(row(set, prices, null, Set.of("A", "B", "C", "D")).owned());
+        // What nobody can price comes after everything with a price, whatever the order.
+        var known = new Row(new MuseumChains.Entry("H", 1, "", false, false, List.of("H")), "H", 1e9, false);
+        for (String sort : List.of("xp_per_coin", "cheapest")) assertTrue(order(sort, false).compare(known, row) < 0, sort);
+    }
 }

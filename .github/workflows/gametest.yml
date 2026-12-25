@@ -1,0 +1,84 @@
+name: game test
+# The client game test (docs/testing.md) on GitHub's runners, cut into parts that run at the same time. Minecraft
+# draws in software there, so nobody's PC has to open it. Pictures and logs are kept for a week as artifacts.
+on:
+  pull_request:
+    paths: ['**/src/**', '**/*.gradle', 'gradle.properties', 'gradle/**', '.github/workflows/gametest.yml']
+  # Keeps the downloads for the pull requests: only runs on main may write the shared cache.
+  push:
+    branches: [main]
+    paths: ['**/*.gradle', 'gradle.properties', 'gradle/**', '.github/workflows/gametest.yml']
+  workflow_dispatch:
+    inputs:
+      args:
+        description: 'Instead of the full run, one test, such as -Dsbu.gametest.shuffle=7 or -Dsbu.gametest.critique=2'
+        required: false
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: gametest-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+jobs:
+  parts:
+    runs-on: ubuntu-latest
+    outputs:
+      parts: ${{ steps.parts.outputs.parts }}
+    env:
+      ARGS: ${{ inputs.args }}
+    steps:
+      - id: parts
+        run: |
+          if [[ -n $ARGS && $ARGS != *shuffle* ]]; then parts='["1/1"]'; else parts='["1/5","2/5","3/5","4/5","5/5"]'; fi
+          echo "parts=$parts" >> "$GITHUB_OUTPUT"
+  play:
+    needs: parts
+    name: part ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.parts.outputs.parts) }}
+    env:
+      ARGS: ${{ inputs.args }}
+      PART: ${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' || !startsWith(matrix.part, '1/') }}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libegl-mesa0 libegl1 libgl1 libgles2
+      - run: ./gradlew :platform:gametestClasses --no-daemon -q
+      - name: Play
+        run: |
+          read -ra extra <<< "$ARGS"
+          tools/cloud/gametest.sh -p "$PART" "${extra[@]}"
+        env:
+          SBU_GAMETEST_LIMIT: 1800
+      - name: Result
+        if: always()
+        run: |
+          folder=platform/build/run/gametest/part-${PART%/*}
+          result=$folder/sbu-gametest.txt
+          if [[ -s $result ]]; then
+            { echo "**$(head -1 "$result")**, $(grep -c '^PASS ' "$result") checks passed"; echo '```'
+              grep '^FAIL \|^in \|^TIME ' "$result"; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "The game stopped before the end: $(grep SECTION "$folder/out.log" | tail -1)" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "NAME=gametest-${PART//\//-of-}" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ env.NAME }}
+          retention-days: 7
+          path: |
+            platform/build/run/gametest/*/out.log
+            platform/build/run/gametest/*/sbu-gametest.txt
+            platform/build/run/gametest/*/screenshots/**
+            platform/build/run/gametest/*/crash-reports/**

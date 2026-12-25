@@ -28,6 +28,7 @@ import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.lang.management.ManagementFactory;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -401,11 +402,13 @@ class StoragePlacesTest {
         search("");
         String words = "sharp thing 7";
         long best = Long.MAX_VALUE;
-        for (int round = 0; round < 10; round++) {
+        // This thread's own time, so other programs do not count. A busy computer gets more rounds, not a larger limit.
+        var thread = ManagementFactory.getThreadMXBean();
+        for (int round = 0; round < 10 || round < 40 && best >= 15_000_000; round++) {
             screen.search("warm up");
-            long begin = System.nanoTime();
+            long begin = thread.getCurrentThreadCpuTime();
             for (int i = 1; i <= words.length(); i++) screen.search(words.substring(0, i));
-            best = Math.min(best, (System.nanoTime() - begin) / words.length());
+            best = Math.min(best, (thread.getCurrentThreadCpuTime() - begin) / words.length());
         }
         System.out.println("A key over 27 pages, 256 chests and 600 sack items: " + best / 1000 + " µs");
         assertFalse(titles().isEmpty());
