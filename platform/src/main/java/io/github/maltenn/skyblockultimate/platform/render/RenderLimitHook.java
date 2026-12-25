@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.core.render.NightVisionRule;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.fog.FogRenderer;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.ClearView;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Sky;
 import net.minecraft.world.effect.MobEffects;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Armor;
@@ -380,6 +381,8 @@ public final class RenderLimitHook {
             if (nightVisionShown >= 0 && !client.player.hasEffect(MobEffects.NIGHT_VISION)) nightVisionShown = -1;
             registry.reportNightVision(nightVisionHookApplied(), nightVisionShown);
             nightVisionShown = -1;
+            clearView = inGame ? registry.clearView() : null;
+            if (clearView != null) particleIds();
             cacheCleanup(inGame ? registry.current() : Limits.NONE);
             cacheTrees(inGame ? registry.current().treeDebris() : TreeDebris.NONE);
             cacheIcons(inGame ? registry.current().statusIcons() : StatusIcons.NONE);
@@ -419,14 +422,10 @@ public final class RenderLimitHook {
             }
             Limits now = inGame ? registry.current() : Limits.NONE;
             // Resolve ids once so a particle never needs to build an identifier string.
-            if (particleIds.isEmpty() && (now.otherHooks().particleRadius() > 0 || now.fishingFocus().radius() > 0
+            if ((now.otherHooks().particleRadius() > 0 || now.fishingFocus().radius() > 0
                     || !now.hiddenParticles().isEmpty() || now.particlePercent() < 100 || now.particles().active()
                     || !now.local().particles().isEmpty())) {
-                Map<ParticleType<?>, String> ids = new IdentityHashMap<>();
-                for (var type : BuiltInRegistries.PARTICLE_TYPE) {
-                    ids.put(type, String.valueOf(BuiltInRegistries.PARTICLE_TYPE.getKey(type)));
-                }
-                particleIds = ids;
+                particleIds();
             }
             if (!now.fishingFocus().equals(limits.fishingFocus())) {
                 LAST_PLAY.clear();
@@ -1268,6 +1267,32 @@ public final class RenderLimitHook {
         return true;
     }
 
+    private static void particleIds() {
+        if (!particleIds.isEmpty()) return;
+        Map<ParticleType<?>, String> ids = new IdentityHashMap<>();
+        for (var type : BuiltInRegistries.PARTICLE_TYPE) {
+            ids.put(type, String.valueOf(BuiltInRegistries.PARTICLE_TYPE.getKey(type)));
+        }
+        particleIds = ids;
+    }
+
+    private static ClearView clearView;
+
+    /** Whether a particle would be in the eyes of a player looking out of their own head. */
+    private static boolean inTheEyes(ParticleOptions options, double x, double y, double z) {
+        var rule = clearView;
+        if (rule == null || failed || Double.isNaN(x)) return false;
+        try {
+            var client = Minecraft.getInstance();
+            return client.options.getCameraType().isFirstPerson()
+                    && rule.hides(particleIds.getOrDefault(options.getType(), ""),
+                            client.gameRenderer.mainCamera().position().distanceToSqr(x, y, z));
+        } catch (RuntimeException | LinkageError e) {
+            fail(e);
+            return false;
+        }
+    }
+
     /** False when the particle should not be created. */
     public static boolean mayCreate(ParticleOptions options) {
         return mayCreate(options, Double.NaN, 0, 0);
@@ -1281,6 +1306,7 @@ public final class RenderLimitHook {
             whipHidden++;
             return false;
         }
+        if (inTheEyes(options, x, y, z)) return false;
         Limits now = limits;
         try {
             var focus = now.fishingFocus();

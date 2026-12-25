@@ -1314,6 +1314,16 @@ in `/sbu diagnostics` for state and cumulative filtered particles.
 colours, number and spacing of points per swing, and overlapping swings. Ownership
 remains unverified.
 
+## Dye particles out of my eyes (`performance.dye_particles`)
+
+Off by default. While you wear armor with a Sludge, Spirit or Spooky dye, its flames, bubbles or souls are not drawn within
+`distance` blocks of your eyes (2 by default, 1 to 5), in first person only. In third person, further away and for everybody else they
+stay. Only the kind that belongs to a dye you wear is touched, so other bubbles and flames near your eyes go too while you wear that dye.
+Features that read particles still see all of them. Switched on while the armor card runs, it begins with your next armor or island change.
+
+**UNVERIFIED**: which particle each dye gives off comes from SkyHanni's open pull request 6697 (`copper_fire_flame`, `bubble`, `sculk_soul`).
+A wrong one only means that nothing is hidden. The dye is the item's own `dye_item` field.
+
 ## Horsezooka (`performance.horsezooka`)
 
 Off by default, Rift only. While the Horsezooka is in your main hand, horses within
