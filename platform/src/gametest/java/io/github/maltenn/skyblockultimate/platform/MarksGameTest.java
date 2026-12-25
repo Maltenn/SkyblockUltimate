@@ -206,8 +206,14 @@ final class MarksGameTest {
                 int moved = different(a1, a2) + different(b1, b2);
                 if (moved > 0) unsteady++;
                 if (different(a1, b1) == 0 || different(a2, b2) == 0) same++;
-                else report.accept("PICTURES yaw " + turn + " pitch " + pitch + ": " + different(a1, b1)
-                        + " px differ, " + moved + " px by themselves");
+                else {
+                    String line = "PICTURES yaw " + turn + " pitch " + pitch + ": " + different(a1, b1)
+                            + " px differ, " + moved + " px by themselves";
+                    report.accept(line);
+                    System.out.println(line);
+                    keep(a1, "sbu-marks-differ-" + yaw + "-" + pitch + "-left-out.png");
+                    keep(b1, "sbu-marks-differ-" + yaw + "-" + pitch + "-all.png");
+                }
             }
         }
         report.accept("PICTURES " + same + " of " + views + " views the same, " + unsteady + " not steady by themselves");
@@ -256,6 +262,14 @@ final class MarksGameTest {
             throw new UncheckedIOException(e);
         } finally {
             WorldShapeRenderer.drawUnseen = false;
+        }
+    }
+
+    private static void keep(BufferedImage picture, String name) {
+        try {
+            ImageIO.write(picture, "png", FabricLoader.getInstance().getGameDir().resolve("screenshots").resolve(name).toFile());
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
     }
 
