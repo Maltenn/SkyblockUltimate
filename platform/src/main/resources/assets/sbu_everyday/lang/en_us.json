@@ -605,7 +605,7 @@
   "skyblockultimate.feature.everyday.server_history": "Recent servers",
   "skyblockultimate.feature.everyday.server_history.desc": "Knows when you are back on a server you were on before.",
   "skyblockultimate.feature.everyday.server_history.words": "been here before same lobby last hop hopping id visited restart was i",
-  "skyblockultimate.setting.everyday.server_history.notice": "Tell me when I am back",
+  "skyblockultimate.setting.everyday.server_history.notice": "Tell me on a server I know",
   "skyblockultimate.choice.everyday.server_history.notice.line": "A small line",
   "skyblockultimate.choice.everyday.server_history.notice.chat": "A chat message",
   "skyblockultimate.choice.everyday.server_history.notice.off": "No",

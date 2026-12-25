@@ -695,7 +695,7 @@
   "skyblockultimate.feature.everyday.coin_tracker.desc": "Shows how much your purse grew this session and per hour.",
   "skyblockultimate.feature.everyday.away": "Time away",
   "skyblockultimate.feature.everyday.away.desc": "Tells you how long you were in Limbo or kicked, once you are back.",
-  "skyblockultimate.setting.everyday.away.line": "Tell me when I am back",
+  "skyblockultimate.setting.everyday.away.line": "Say how long I was away",
   "skyblockultimate.setting.everyday.away.min_seconds": "Only when away for, seconds",
   "skyblockultimate.setting.everyday.away.retry_line": "Remind me to rejoin after a minute",
   "skyblockultimate.feature.everyday.queue": "Server queue",

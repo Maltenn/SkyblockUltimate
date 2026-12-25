@@ -170,7 +170,7 @@ public final class PetPanel implements Feature {
                 // The pet's tab line and its chat line come a moment apart. Pet leveling profit says what it sells for.
                 String text = active.name() + " reached max level. Switch pets to keep earning XP.";
                 scheduler.after(20, () -> {
-                    if (!voice.told(OneVoice.PET_MAXED)) alerts.chat(text);
+                    if (!voice.told(OneVoice.PET_MAXED, Duration.ofSeconds(30))) alerts.chat(text);
                 });
             }
         }

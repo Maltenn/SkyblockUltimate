@@ -87,7 +87,9 @@ class EndProtectorTest {
         tab("Protector: Stage: 3");
         head();
         chat(ProtectorPatterns.RISING.examples().getFirst());
-        game.ticks(2);
+        now = now.plusSeconds(5);
+        tab("Protector: Imminent");
+        game.ticks(20);
         assertEquals(1, lines.stream().filter(s -> s.startsWith("End Stone Protector soon")).count(), lines::toString);
     }
 
@@ -113,7 +115,8 @@ class EndProtectorTest {
         assertEquals(-639L, rising.getFirst().get("x"));
         assertEquals(1, markers());
         assertEquals(1, game.alerts().stream().filter(s -> s.contains("End Stone Protector rising · North-east")).count());
-        game.ticks(2);
+        tab("Protector: Imminent");
+        game.ticks(20);
         assertTrue(lines.stream().noneMatch(s -> s.startsWith("End Stone Protector soon")), lines::toString);
         assertNotEquals(Element.EMPTY, content(values));
         chat("BEWARE - An End Stone Protector has risen!");

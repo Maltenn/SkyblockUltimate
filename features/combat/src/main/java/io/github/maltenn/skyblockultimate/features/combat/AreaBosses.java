@@ -307,9 +307,12 @@ public final class AreaBosses implements Feature {
         String text = name + (soon ? " soon" : " spawned");
         if (settings.get(TITLE)) alerts.title(text, soon ? 2 : 3);
         else if (soon || !boss.equals(BossClock.DRAGON) || !superiorTitle()) {
-            // The End Stone Protector's own line also says where.
+            // This comes from the tab list, up to seconds apart from the chat line. The End Stone Protector's own
+            // line also says where.
             if (soon && boss.equals(BossClock.PROTECTOR)) {
-                voice.unlessTold(scheduler, OneVoice.PROTECTOR_SOON, () -> alerts.line(text, 4));
+                scheduler.after(20, () -> {
+                    if (!voice.told(OneVoice.PROTECTOR_SOON, Duration.ofMinutes(1))) alerts.line(text, 4);
+                });
             } else alerts.line(text, 4);
         }
         if (settings.get(SOUND)) alerts.sound(soon ? Alerts.Sound.WARNING : Alerts.Sound.MOB);

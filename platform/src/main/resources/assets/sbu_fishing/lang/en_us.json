@@ -265,6 +265,7 @@
   "skyblockultimate.setting.fishing.ready_check.armor_extra": "Also count as fishing armor",
   "skyblockultimate.setting.fishing.ready_check.armor_extra.desc": "Starts of item ids with a comma between them.",
   "skyblockultimate.setting.fishing.ready_check.rod_liquid": "Warn when the rod does not fit",
+  "skyblockultimate.setting.fishing.ready_check.chat.desc": "The same warning in chat. Hover it to see how to fix it.",
   "skyblockultimate.setting.fishing.ready_check.rod_liquid.desc": "A water rod in lava or a lava rod in water.",
   "skyblockultimate.setting.fishing.ready_check.wrong_tool": "Warn when I hold no rod",
   "skyblockultimate.setting.fishing.ready_check.wrong_tool.desc": "When you use another item over water or lava right after fishing.",

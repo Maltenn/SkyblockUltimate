@@ -164,6 +164,7 @@ class SackWatchTest {
     void aGoalThatPinnedItemsSaidIsNotSaidAgain() {
         settings.set(ITEMS, "Coal quiet =10");
         settings.set(SackPins.ITEMS, "Coal:10");
+        enabled("items.sack_changes", false);
         var lines = new ArrayList<String>();
         game.services().alerts().log().listen(entry -> {
             if (entry.kind().equals("line")) lines.add(entry.text());
@@ -182,6 +183,7 @@ class SackWatchTest {
         settings.set(ITEMS, "Coal quiet =10");
         settings.set(SackPins.ITEMS, "Coal:10");
         settings.set(SackPins.GOAL_ALERT, false);
+        enabled("items.sack_changes", false);
         mining(6);
         move("+4");
         game.ticks(1);
