@@ -226,7 +226,7 @@ public final class ChatPatterns {
         catalog.observed("SkyHanni AcceptLastPartyInvite.kt, Skyblocker AcceptRepartyTest.java", PARTY_INVITE);
         catalog.observed("Skysoft ChatTabMessageRouter.kt", FRIEND_REQUEST, GUILD_INVITE);
         catalog.observed("SkyHanni RareDropMessages.kt", RARE_DROP);
-        catalog.observed("Feesh RareDropsPublisher.kt", HelmetPatterns.ALL.toArray(TextPattern[]::new));
+        catalog.observed("Feesh RareDropsPublisher.kt, SBO ArchfiendHelmet.kt", HelmetPatterns.ALL.toArray(TextPattern[]::new));
         catalog.observed("Feesh RareDropsPublisher.kt", DyePatterns.SHARED);
         catalog.observed("Skyblocker DyeSpecialEffects.java, DyeSpecialEffectsTest.java", DyePatterns.FOUND);
         catalog.observed("SkyHanni ChatFilter.kt", SEPARATORS, TRAVEL, PRESENCE);

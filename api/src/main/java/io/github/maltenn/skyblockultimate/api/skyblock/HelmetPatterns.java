@@ -11,19 +11,22 @@ public final class HelmetPatterns {
     }
 
     private static final String ITEM = "(?:an? )?(?<item>.+?)(?: x(?<count>\\d[\\d,]{0,11}))?!";
+    private static final String YOU = "You(?:r High Class Archfiend Helmet)? just ";
 
-    /** Source: Feesh RareDropsPublisher.kt (DROP_DOUBLED_PATTERN and its comments); OBSERVED */
+    /** Source: Feesh RareDropsPublisher.kt (DROP_DOUBLED_PATTERN and its comments), SBO ArchfiendHelmet.kt (both ways to begin); OBSERVED */
     public static final TextPattern DOUBLED = TextPattern.anchored("chat.drop.helmet_doubled", "JACKPOT!",
-            "JACKPOT! You just DOUBLED " + ITEM,
+            "JACKPOT! " + YOU + "DOUBLED " + ITEM,
             "JACKPOT! You just DOUBLED a [Lvl 1] Flying Fish!", "JACKPOT! You just DOUBLED a Enchanted Raw Cod x8!",
             "JACKPOT! You just DOUBLED a Enchanted Book (Prosperity I)!",
-            "JACKPOT! You just DOUBLED a Enchanted Book (Piscary VI)!");
-    /** Source: Feesh RareDropsPublisher.kt (DROP_DELETED_PATTERN and its comments); OBSERVED */
+            "JACKPOT! You just DOUBLED a Enchanted Book (Piscary VI)!",
+            "JACKPOT! Your High Class Archfiend Helmet just DOUBLED a Isopod Husk!");
+    /** Source: Feesh RareDropsPublisher.kt (DROP_DELETED_PATTERN and its comments), SBO ArchfiendHelmet.kt (both ways to begin); OBSERVED */
     public static final TextPattern DELETED = TextPattern.anchored("chat.drop.helmet_deleted", "WOMP WOMP!",
-            "WOMP WOMP! You just DELETED " + ITEM,
+            "WOMP WOMP! " + YOU + "DELETED " + ITEM,
             "WOMP WOMP! You just DELETED a Isopod Husk!", "WOMP WOMP! You just DELETED a Prismarine Crystals x32!",
-            "WOMP WOMP! You just DELETED a Enchanted Book (Flash I)!");
-    /** Some lines after a dye's own line. Source: Feesh RareDropsPublisher.kt (DYE_DOUBLED_MESSAGE, DYE_DELETED_MESSAGE); OBSERVED */
+            "WOMP WOMP! You just DELETED a Enchanted Book (Flash I)!",
+            "WOMP WOMP! Your High Class Archfiend Helmet just DELETED a Isopod Husk!");
+    /** Some lines after a dye's own line. Source: Feesh RareDropsPublisher.kt (DYE_DOUBLED_MESSAGE, DYE_DELETED_MESSAGE), SBO ArchfiendHelmet.kt; OBSERVED */
     public static final TextPattern DYE = TextPattern.anchored("chat.drop.helmet_dye", "High Class Archfiend Helmet!",
             "(?:Miraculously|Tragically), this item was (?<outcome>DOUBLED|DELETED) by their High Class Archfiend Helmet!",
             "Miraculously, this item was DOUBLED by their High Class Archfiend Helmet!",
