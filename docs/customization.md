@@ -1871,6 +1871,7 @@ Chat coordinates supply `world.chat_marker_added` (`sender`, `channel`, `x`, `y`
 
 `world.hoppity_eggs.jingle` accepts `keep` (default), `soft` or `mute`.
 `world.hoppity_eggs.pet_line` opts into a quiet Egglocator reminder.
+`world.hoppity_eggs.locator` (on) marks where the Egglocator points and leads there.
 `items.hoppity_rabbits.stray_wait` starts on and works independently of the statistics panel.
 
 | Value | Meaning |

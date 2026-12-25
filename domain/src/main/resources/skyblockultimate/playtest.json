@@ -9413,6 +9413,26 @@
           "optional": true
         },
         {
+          "id": "hoppity_locator",
+          "title": "Egglocator",
+          "where": "Hub or any egg island during Hoppity's Hunt (Spring)",
+          "todo": [
+            "Record with /sbu record",
+            "Use the Egglocator while an egg is out, click again in flight",
+            "Follow the line and collect the egg",
+            "Use it once more from far away, then warp"
+          ],
+          "judge": [
+            "One Egg mark while the particles still fly",
+            "The egg is at the mark, the line leads there",
+            "The mark leaves with the egg and after the warp",
+            "Note any Egg? or unclear line, and where the egg was"
+          ],
+          "features": ["hoppity-eggs"],
+          "enable": ["world.hoppity_eggs"],
+          "optional": true
+        },
+        {
           "id": "hoppity_rabbits",
           "title": "Strays and Hitman",
           "where": "Anywhere: /cf (Hitman needs Hoppity's Hunt)",
