@@ -934,6 +934,9 @@ an alert. `alert_outbid` and `remind_on_join` start on, `alert_filled` off becau
 The reminder gives the number ready on the profile. `outbid_cooldown` defaults to 10
 minutes (0–240). `alert_stale` starts off and `stale_hours` defaults to 24 (1–168).
 `expire_warn_hours` defaults to 12 (0–72, zero disables). `sound` adds a ping and starts off.
+`hide_partners` and `hide_owner` (both off) take lines out of an order's tooltip in Manage Orders: the list under
+`Vendors:` or `Customers:`, and the `By:` line. The `By:` line stays while anybody else has an order in the list.
+Headings from SkyHanni `BazaarOrderTooltip.kt`. Everything that reads the orders still sees the lines.
 
 ### Not verified yet
 
@@ -1836,11 +1839,17 @@ Check total versus delta, unemployed hire text, unaffordable costs and the activ
 multiplier breakdown. Capture a non-max prestige requirement, ready prompt and next
 multiplier. Check production while offline and panel clearance alongside hovered tooltips.
 
-**Remind me of a clicked upgrade** (`goal`, on). A left click on an upgrade you cannot pay yet frames it in gold and
+**Remind me of what I click** (`goal`, on). A left click on an upgrade you cannot pay yet frames it in gold and
 its tooltip says when you can. One line then tells you, on any island, also after a warp, a restart or many hours:
 the time is worked out in the menu, so `estimate_minutes` does not limit it. A second click, the purchase, or seeing it
 affordable in the menu ends it. Upgrades over your chocolate cap are not taken. A Time Tower started later makes the
-real moment earlier than the line. SkyHanni's custom reminder (off by default) also takes Chocolate Shop items.
+real moment earlier than the line.
+
+The goal can also be a **Chocolate Shop** item or a **Chocolate Factory Milestone** (chocolate made of all time): the
+same click, the same gold frame and tooltip line. There is one goal at a time. A shop goal counts from the balance at your
+last look at the factory, so chocolate spent since then is only counted after the next look. The purchase ends it.
+Milestones for chocolate spent in the shop take no waiting and cannot be chosen. When Strays and Hitman already told a
+milestone, the goal stays quiet. SkyHanni's custom reminder (off by default) takes the same clicks and repeats itself.
 
 ### Rabbit Barn (`items.chocolate_factory.barn`)
 
@@ -3914,8 +3923,8 @@ neither cap comes from the data repository.
 and sell offer setups since 00:00 UTC. Each trade counts up to 2,147,483,647 coins. Details
 show any excess as **Not counted**. Flips, claims and cancellations leave the total alone.
 Trades made elsewhere or while tracking was off are missing. All your profiles share one total, as in
-SkyHanni, which stores it per player; each profile's file keeps a copy of the whole day. The Alpha network
-counts apart. Trades wait in memory until the profile ID arrives. Whether Hypixel really counts the
+SkyHanni. The day is saved with your Minecraft account, so a profile that never saw the trades knows them after a
+restart too. A day an older version saved with a profile is still read. The Alpha network counts apart. Trades wait in memory until the profile ID arrives. Whether Hypixel really counts the
 limit per player is not checked live.
 
 Tracking and the Bazaar panel are on by default. Under `items.bazaar_limit`, `panel` controls
@@ -3942,7 +3951,7 @@ Check whether cancelling restores coins and whether profiles share the allowance
 
 ### Not done yet
 
-The cap is a setting. There is no repository update or account-wide total. No reference reads
+The cap is a setting. There is no repository update. No reference reads
 the confirmation total, so there is no advance check for a proposed order. This display never
 blocks trades or reads a server limit message. The separate NPC sell limit is outside its scope.
 

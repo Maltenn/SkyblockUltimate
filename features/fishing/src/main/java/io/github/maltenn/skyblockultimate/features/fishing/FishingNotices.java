@@ -10,20 +10,40 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.FishingPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.world.GroundItem;
+import io.github.maltenn.skyblockultimate.api.world.GroundItems;
 import java.time.InstantSource;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 @RegisterFeature(id = "fishing.notices")
 public final class FishingNotices implements Feature {
     public static final Setting<Boolean> BUCKET = Setting.toggle("fishing.notices.bucket", true);
     public static final Setting<String> LIGHT = Setting.choice("fishing.notices.light", "bait", "bait", "always", "off");
+    public static final Setting<Boolean> KILLED = Setting.toggle("fishing.notices.killed", true);
+    public static final Setting<Boolean> WORM = Setting.toggle("fishing.notices.worm", true);
     public static final Setting<Boolean> SOUND = Setting.toggle("fishing.notices.sound", false);
     public static final ValueKey<Boolean> NIGHT = ValueKey.of("fishing.night", Boolean.class);
+
+    /** Source: Feesh PlayerDeathAlert.kt, SkyHanni PlayerDeathManager.kt; OBSERVED */
+    static final TextPattern OWN_DEATH = TextPattern.anchored("chat.fishing.own_death", "You were killed by ",
+            "\\s*☠ You were killed by (?<name>[A-Z][A-Za-z' -]{1,40})\\.",
+            " ☠ You were killed by Thunder.", " ☠ You were killed by Lord Jawbus.",
+            " ☠ You were killed by Jawbus Follower.", " ☠ You were killed by Wiki Tiki Laser Totem.");
+    /** What a boss brings along, and whose it is (Feesh PlayerDeathAlert.kt). */
+    private static final Map<String, String> HELPERS = Map.of("Jawbus Follower", "Lord Jawbus",
+            "Wiki Tiki Laser Totem", "Wiki Tiki");
+    /** Feesh WormTheFishCaughtAlert.kt looks for its name; the id is the one of NotEnoughUpdates-REPO. */
+    private static final String WORM_THE_FISH = "WORM_THE_FISH";
 
     private Values values;
     private Settings settings;
@@ -32,6 +52,10 @@ public final class FishingNotices implements Feature {
     private InstantSource clock;
     private RecentFishing fishing;
     private ValuePublisher<Boolean> night;
+    private GroundItems ground;
+    private Subscription reading;
+    private List<GroundItem> read = List.of();
+    private final Set<Integer> worms = new HashSet<>();
     private Boolean previous;
     private long last;
 
@@ -51,6 +75,50 @@ public final class FishingNotices implements Feature {
         var chat = ctx.service(ChatPatterns.class);
         ctx.own(chat.on(ctx.featureId(), FishingPatterns.CHUM, match -> returned(match.group("bucket"))));
         ctx.own(chat.on(ctx.featureId(), FishingPatterns.CHUMCAP, match -> returned(match.group("bucket"))));
+        ctx.own(chat.on(ctx.featureId(), OWN_DEATH, match -> killed(match.group("name"))));
+        ground = ctx.service(GroundItems.class);
+        worms.clear();
+        ctx.own(this::stopReading);
+        ctx.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> dirtRod()));
+        ctx.own(settings.onChange(WORM, ignored -> dirtRod()));
+        ctx.scheduler().every(5, this::worm);
+        dirtRod();
+    }
+
+    /** The common ones share their names with mobs on land, so those need a cast shortly before. */
+    private void killed(String name) {
+        String creature = HELPERS.getOrDefault(name, name);
+        var species = SeaCreatureCatalog.byName(creature);
+        if (species.isEmpty() || !species.get().rare() && !fishing.active()) return;
+        triggers.fire(Id.of("fishing.killed"), Map.of("name", name, "creature", species.get().name(),
+                "species", species.get().key(), "rarity", species.get().rarity()));
+        if (settings.get(KILLED)) line(name + " killed you");
+    }
+
+    /** Dropped items are only read while a Dirt Rod is in hand: nothing else brings the fish up. */
+    private void dirtRod() {
+        boolean want = settings.get(WORM) && values.get(SkyblockValues.HELD_ITEM)
+                .filter(item -> item.id().equals("DIRT_ROD")).isPresent();
+        if (!want) stopReading();
+        else if (reading == null) reading = ground.need();
+    }
+
+    private void stopReading() {
+        if (reading != null) reading.close();
+        reading = null;
+        read = List.of();
+    }
+
+    private void worm() {
+        if (reading == null) return;
+        var now = ground.current();
+        if (now == read) return;
+        read = now;
+        for (GroundItem each : now) {
+            if (!each.item().id().equals(WORM_THE_FISH) || !worms.add(each.id())) continue;
+            triggers.fire(Id.of("fishing.worm_the_fish"), Map.of());
+            line("Worm the Fish · pick it up");
+        }
     }
 
     private void returned(String bucket) {

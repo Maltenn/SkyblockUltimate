@@ -33,21 +33,17 @@ did not reach is in "Second pass".
   the wheel would have to click Hypixel's Next Page slot. Nothing in `api` or `platform` clicks a slot of a
   server menu for the player today, and our rule says the mod never clicks. It needs a decision from Marc
   (one key press, one click, as with one command) before anybody builds it.
-- **Bazaar limit after a restart**: read and tested again. The day survives a restart and a profile switch
-  (`BazaarLimitTest`, two restart cases). One hole is left: trades on profile A, a restart, then a join on
-  profile B that was not opened since those trades. The day is saved with each profile, and there is no store
-  per player in `api.track`. Small, but it needs that store first.
-- **Hide the order owner and trade partner lines** in Bazaar orders (SkyHanni, both off by default): we have
-  no recording of those lore lines; stays as the row in better-than.md says.
-- **Chocolate Factory**: a Chocolate Shop item or milestone as the reminder's goal, the leaderboard change in chat,
-  and `/cf` guards without a Mythic rabbit, cookie or mixin.
-- **Crown of Avarice counter anywhere** (SkyHanni, off by default): ours runs in the Hub only, for Diana. Its
-  reader could serve other coin grinds; belongs to `world.diana_crown`.
+- **Chocolate Factory**: the leaderboard change in chat, and a question before `/cf` without a Mythic rabbit, cookie
+  or mixin. We have no such guard yet: `ItemGuard` stops item clicks, and nothing in `api` or `platform` stops a typed
+  command. It needs a small command guard first (Fabric's `ClientSendMessageEvents.ALLOW_COMMAND`).
 - **Storage reopens where you left it** (Skyblocker and Skysoft, both off by default): would change which page a
   command opens; ours lists every page beside the menu instead.
 
 ## Deliberately not taken
 
+- **Crown of Avarice counter anywhere**: the crown takes coins from Griffin Burrows and Mythological mobs only (its
+  own lore in NotEnoughUpdates-REPO and Skysoft), and those are in the Hub. SkyHanni's counter also needs the
+  Mythological Ritual. Outside the Hub the count would never move.
 - Clicks made or changed for the player: shift-click in equipment, NPC sell and brewing, middle click in the
   Chocolate Factory, number keys for wardrobe slots, loadouts, harp notes and factory rabbits, the harp's quick
   restart, blocked wrong clicks in experiments.
@@ -70,7 +66,7 @@ Built:
    has. Only labels follow it, never solver numbers or prices. Adds the experimental `SlotLabelKey` and
    `SlotOverlays.followLabelKey`.
 6. **Tooltips: name only (hold)**, a key, unbound (SkyHanni Focus Mode). An auction keeps its price and seller.
-7. **Remind me of a clicked upgrade** in the Chocolate Factory (`items.chocolate_factory.goal`, on).
+7. **Remind me of what I click** in the Chocolate Factory (`items.chocolate_factory.goal`, on).
 8. **/tab widgets** with a tick or cross (`items.slot_text.tab_widgets`, on).
 9. **Museum: complete categories green**, and **the chosen Beacon effect green**.
 10. **No empty tooltip box over filler panes** (Skyblocker "Hide empty item tooltips", on there too). Clicks on

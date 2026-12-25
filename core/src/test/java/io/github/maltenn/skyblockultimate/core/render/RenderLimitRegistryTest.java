@@ -377,8 +377,8 @@ class RenderLimitRegistryTest {
         assertTrue(registry.current().hideChum());
         assertEquals(a.fishingFocus(), registry.current().fishingFocus());
         second.set(new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, true, true, false,
-                new FishingFocus(Set.of("b"), 4, Set.of("y"), 500)));
-        assertEquals(new FishingFocus(Set.of("a", "b"), 4, Set.of("x", "y"), 750), registry.current().fishingFocus());
+                new FishingFocus(Set.of("b"), 4, Set.of("y"), 500, true)));
+        assertEquals(new FishingFocus(Set.of("a", "b"), 4, Set.of("x", "y"), 750, true), registry.current().fishingFocus());
         second.close();
         assertEquals(a, registry.current());
         first.close();

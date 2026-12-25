@@ -115,7 +115,7 @@ class MiningTest {
         tab("Powders:\n Mithril: 27");
         Menu menu = open(HEART, icon(1, "Mining Speed", "Level 1/3"));
         assertTrue(harness.services().modCommands().run("perk Mining Speed").text().contains("Ready"));
-        assertTrue(plain(HotmCost.panel(menu, values, Map.of(), 1, false)).contains("Mining Speed 2 Ready"));
+        assertTrue(plain(HotmCost.panel(menu, values, Map.of())).contains("Mining Speed 2 Ready"));
         assertEquals("", line());
         harness.warp("mini12B", "crystal_hollows", "Apple", FIRST.substring(12));
         tab("Powders:\n Mithril: 40");
@@ -192,13 +192,17 @@ class MiningTest {
         assertEquals(Optional.of(2L), values.get(Hotm.DISABLED));
         var plans = values.get(Hotm.TREE).orElseThrow().perks().values().stream()
                 .collect(Collectors.toMap(HotmPerk::name, HotmCosts::plan));
-        String panel = plain(HotmCost.panel(menu, values, plans, 10, true));
+        String panel = plain(HotmCost.panel(menu, values, plans));
         var layout = new ElementLayout(new FixedWidthMeasurer());
         assertTrue(harness.services().menuPanels().update(new MenuContents(Optional.of(menu), List.of()),
                 Themes.MODERN, layout).height() > 0);
-        assertTrue(panel.contains("Mithril Powder Have 1,500"), panel);
-        assertTrue(panel.contains("Mining Speed 1,234/1,359"), panel); // lore + 5 cubed
-        assertTrue(panel.contains("Mole 50/10,005"), panel);
+        assertTrue(panel.contains("Mithril Powder 1,500"), panel);
+        assertTrue(panel.contains("Mining Speed 1,234 Mithril") && panel.contains("Mole 50 Gemstone"), panel);
+        assertFalse(panel.contains("New Perk") || panel.contains("Pickobulus"), panel);
+        String speed = plain(HotmCost.hover(plans.get("Mining Speed"), HotmCost.balances(values), 10));
+        assertTrue(speed.contains("To max 1,359"), speed); // lore + 5 cubed
+        assertTrue(speed.contains("You can afford 2 levels"), speed);
+        assertTrue(plain(HotmCost.hover(plans.get("Mole"), Map.of(), 10)).contains("To max 10,005"));
         assertEquals(53, HotmCosts.plan(HotmPerk.read("Efficient Miner", List.of("Level 1/3"))).toMax()); // 17 + 36
     }
 

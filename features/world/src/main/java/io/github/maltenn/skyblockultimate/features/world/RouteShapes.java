@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.world;
 
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import java.util.ArrayList;
 import java.util.List;
@@ -47,10 +48,15 @@ final class RouteShapes {
             previous = w;
         }
         if (style.aimLine() && walker.ahead(1) >= 0) {
-            var eye = target.center().add(0, (style.sneakAim() ? 1.27 : 1.62) - 0.5, 0);
+            var eye = eye(target, style.sneakAim());
             shapes.add(new Shape.Line(eye, stops.get(walker.ahead(1)).waypoint().center(), style.aheadColor(), true));
         }
         return shapes;
+    }
+
+    /** The eyes of a player at this stop. */
+    static Vec3 eye(Waypoint stop, boolean sneaking) {
+        return stop.center().add(0, (sneaking ? 1.27 : 1.62) - 0.5, 0);
     }
 
     static List<Shape> starts(List<RouteBook.Route> inactive, Style style) {

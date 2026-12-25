@@ -31,6 +31,8 @@ hotspots, wormholes, totems, barn timer, Pickobulus, drill fuel).
     stays quiet when a rope is already in the inventory.
 13. **Line to the treasure chest that ends first** (SkyHanni). Ours only with two or more, and blocks hide it.
 14. **Metal Detector: seconds per treasure in chat, and stop with all four tools** (SkyHanni). Both off.
+15. **Zone names in the Nucleus** (SkyHanni). Off. Ours follow the learned borders and the player's height.
+16. **Blocks between two stops of an ordered route** (SkyHanni). Off, only blocks in sight.
 
 ## Open: a feature of its own
 
@@ -38,16 +40,16 @@ hotspots, wormholes, totems, barn timer, Pickobulus, drill fuel).
 - Names above the items you fished up (Feesh).
 - Smooth block breaking from the own Mining Speed (Skyblocker).
 - Coming mining events of other lobbies (SkyHanni). Needs a server that collects them.
-- Setup view for an ordered route: which blocks stand between two points (SkyHanni).
-- Lava view on islands other than the Crimson Isle and the Crystal Hollows (SkyHanni).
-- A key that pauses all trackers at once (Feesh).
+- ~~Lava view on islands other than the Crimson Isle and the Crystal Hollows (SkyHanni).~~ Done for Galatea and the
+  private island (2026-12-25). SkyHanni also has Kuudra and the Catacombs, where nobody fishes in lava.
+- ~~A key that pauses all trackers at once (Feesh).~~ Done: `everyday.tracker_pause`.
 
 ## Open: small
 
-- Zone names while standing in the Nucleus (SkyHanni, off there).
-- Hiding the own Chum Bucket (SkyHanni).
-- A title when a sea creature kills the player (Feesh), and for Worm the Fish (Feesh).
-- Share in percent for each of the most caught species (SkyHanni). The row is too narrow.
+- ~~Hiding the own Chum Bucket (SkyHanni).~~ Done: `fishing.clutter.own_chum`, off.
+- ~~A title when a sea creature kills the player (Feesh), and for Worm the Fish (Feesh).~~ Done as small lines in
+  `fishing.notices`.
+- ~~Share in percent for each of the most caught species (SkyHanni).~~ Done: one row each while the details key is held.
 
 ## Not taken
 

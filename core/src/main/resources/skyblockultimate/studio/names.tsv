@@ -1268,6 +1268,10 @@ foraging.hotf_tier	Heart of the Forest tier
 foraging.hotf_to_max_whispers	Whispers for all perks
 foraging.hotf_tokens	Tokens you have
 foraging.hotf_tokens_spent	Tokens spent
+foraging.hunting_coins_per_hour	Coins from hunting per hour
+foraging.hunting_coins_session	Coins from hunting this session
+foraging.hunting_item_coins_session	Coins from other hunting drops this session
+foraging.hunting_items_session	Hunting drops besides shards this session
 foraging.huntrap_blocked	Empty traps stopped this session
 foraging.huntrap_last	Last trap stopped
 foraging.invisibug_nearest_distance	Distance to the nearest Invisibug in blocks
@@ -3533,6 +3537,8 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !fishing.bite_missed	You miss a bite
 !fishing.bottle_charged	A bottle is fully charged
 !fishing.bottle_full_reminder	A full bottle waits in your inventory
+!fishing.killed	A sea creature kills you
+!fishing.worm_the_fish	Worm the Fish lies near you
 !fishing.bucket_returned	You pick up a Totem or bucket again
 !fishing.creature_cocooned	You cocoon a sea creature
 !fishing.creature_killed	You kill a sea creature

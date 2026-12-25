@@ -474,6 +474,8 @@
   "skyblockultimate.setting.world.ordered_route.line": "Line between stops",
   "skyblockultimate.setting.world.ordered_route.aim_line": "Line for aiming at the next block",
   "skyblockultimate.setting.world.ordered_route.sneak_aim": "Aim from sneaking height",
+  "skyblockultimate.setting.world.ordered_route.blocks": "Mark blocks between two stops",
+  "skyblockultimate.setting.world.ordered_route.blocks.desc": "For making a route: what stands in the way from the last stop to the next, as far as you can see it.",
   "skyblockultimate.setting.world.ordered_route.color_target": "Next stop color",
   "skyblockultimate.setting.world.ordered_route.color_ahead": "Color of the stops after it",
   "skyblockultimate.setting.world.ordered_route.color_behind": "Last stop color",

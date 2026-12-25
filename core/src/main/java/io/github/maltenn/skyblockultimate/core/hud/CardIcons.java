@@ -121,6 +121,7 @@ public final class CardIcons {
             Map.entry("items.shop_upgrades", new Icon("minecraft:emerald", 0x5EE07A)),
             Map.entry("everyday.bank_interest", new Icon("minecraft:gold_block", 0xF0C541)),
             Map.entry("everyday.collections", new Icon("minecraft:painting", 0x9ECE6A)),
+            Map.entry("everyday.tracker_pause", new Icon("minecraft:clock", 0xFFB547)),
             Map.entry("everyday.coin_tracker", new Icon("minecraft:gold_ingot", 0xF0C541)),
             Map.entry("everyday.custom_profit", new Icon("minecraft:yellow_bundle", 0xF0C541)),
             Map.entry("everyday.earnings", new Icon("minecraft:gold_block", 0xF0C541)),

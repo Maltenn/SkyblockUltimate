@@ -552,8 +552,9 @@ public final class ItemHooks {
         var item = menu.item(slot).orElse(null);
         if (item == null) return;
         var extra = tooltips.menuLines(menu, item);
-        if (extra.isEmpty()) return;
-        LoreSplice.insertMenuLines(lines, item.lore(), extra, Component::getString, added -> line(added, null));
+        var hidden = tooltips.hiddenLore(menu, item);
+        if (extra.isEmpty() && hidden.isEmpty()) return;
+        LoreSplice.menuLines(lines, item.lore(), extra, hidden, Component::getString, added -> line(added, null));
     }
 
     private void drawSlots(Screen screen, GuiGraphicsExtractor graphics) {

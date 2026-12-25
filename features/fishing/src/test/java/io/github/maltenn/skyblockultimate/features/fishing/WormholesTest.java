@@ -165,7 +165,7 @@ class WormholesTest {
         hand.set(ROD);
         spot(12);
         var limits = game.services().renderLimits();
-        var clutter = limits.apply(ClutterLimits.from(false, false, true, 6, "minecraft:splash", false, 0, ""));
+        var clutter = limits.apply(ClutterLimits.from(false, false, false, true, 6, "minecraft:splash", false, 0, ""));
         var rules = new RenderLimits.ParticleRules(Map.of("minecraft:portal", 0), Set.of(), 0, 0,
                 RenderLimits.BlockBursts.KEEP, false);
         var general = limits.apply(new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100,

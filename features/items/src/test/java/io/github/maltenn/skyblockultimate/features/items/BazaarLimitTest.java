@@ -267,6 +267,34 @@ class BazaarLimitTest {
     }
 
     @Test
+    void anotherProfileThatNeverSawTheTradesKnowsThemAfterARestart() {
+        profile(1);
+        buy("15");
+        game.services().flush();
+        healthy();
+        start();
+        profile(2);
+        assertEquals(15, values.get(USED).orElseThrow());
+        game.warp("mini7", "garden", "Banana", "00000000-0000-0000-0000-000000000002");
+        buy("5");
+        profile(1);
+        assertEquals(20, values.get(USED).orElseThrow());
+    }
+
+    @Test
+    void aDaySavedPerProfileByAnOlderVersionStillCounts() {
+        profile(1);
+        game.services().trackers().tracker(Id.of("items.bazaar_limit")).setLabel("day", "2026-12-21|40.0|2.0|3|0.0|0");
+        game.services().flush();
+        healthy();
+        start();
+        profile(1);
+        assertEquals(42, values.get(USED).orElseThrow());
+        profile(2);
+        assertEquals(42, values.get(USED).orElseThrow());
+    }
+
+    @Test
     void setupHasThreeIndependentListeners() {
         profile(1);
         game.prices().name("WHEAT", "Wheat");

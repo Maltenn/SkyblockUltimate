@@ -348,6 +348,25 @@ check whether Hits falls on each hit. Confirm the paired `a…Jerrya` owner, com
 **Not done yet** — Marks stop at read range. The line follows scans and can trail fast movement
 by a few ticks. No aiming, attacks, clicks, box pricing or profit tracking.
 
+## Pause all trackers (`everyday.tracker_pause`)
+
+One key (Controls, unbound) or `/sbu tracker pause` stops every tracker that counts time and gains, and the same again
+goes on. A small card says "Trackers Paused" for as long as it lasts. It survives a warp, not a restart of the game.
+
+- **It stops:** coins, skill XP, my profit lists, slayer kills and profit, Zealots, Ghosts, powder, commissions, gemstones,
+  wood, pest profit, Rift Motes, and fishing profit with its costs. Neither the session, the day nor the total moves.
+- **It does not stop** what is no gain per hour: kills since the last rare drop, collections, records, levels and goals,
+  sea creature and trophy counts, and profit counted per run (Kuudra, corpses, Nucleus, fossils) or per trade (Bazaar).
+- `/sbu pause` is something else: it switches the whole mod off for a while.
+- For features: count gains with `Tracker.count`, state with `Tracker.add`. `count` returns false while paused, and the
+  clock of a tracker that uses it stops too. Time starts again with the first gain after the pause.
+
+## Your XP beside level costs (`everyday.level_cost`)
+
+Under a menu line such as `50 Exp Levels` or `Starting cost: 350 XP Levels` stands "You have 84", green for enough and red
+for too few. A book's own `Apply Cost` gets no line, and the Rift neither, where the game shows time as the level.
+The level comes from the experimental `PlayerPosition.experienceLevel()`. Not checked live.
+
 ## Bank interest (`everyday.bank_interest`)
 
 Says when coins in the purse belong in the bank. One line in the hour before interest ("Interest in 58m · 6M in

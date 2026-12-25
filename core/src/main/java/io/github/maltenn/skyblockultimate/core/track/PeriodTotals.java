@@ -62,6 +62,14 @@ final class PeriodTotals {
         }
     }
 
+    /** Active time without a gain. */
+    void active(String tracker, Duration active) {
+        long now = clock.millis();
+        for (var entry : buckets.entrySet()) {
+            current(entry.getKey(), entry.getValue(), now).activeMillis.merge(tracker, active.toMillis(), Long::sum);
+        }
+    }
+
     boolean remove(String tracker, String counter) {
         boolean removed = false;
         for (Bucket bucket : buckets.values()) {

@@ -100,6 +100,7 @@ public final class WoodRate implements Feature {
     private Prices prices;
     private SkyblockState state;
     private InstantSource clock;
+    private Trackers trackers;
     private Tracker tracker;
     private Triggers triggers;
     private Alerts alerts;
@@ -124,7 +125,8 @@ public final class WoodRate implements Feature {
         prices = context.service(Prices.class);
         state = context.service(SkyblockState.class);
         clock = context.service(InstantSource.class);
-        tracker = context.service(Trackers.class).tracker(Id.of("foraging_wood"));
+        trackers = context.service(Trackers.class);
+        tracker = trackers.tracker(Id.of("foraging_wood"));
         triggers = context.service(Triggers.class);
         alerts = context.service(Alerts.class);
         card = context.own(values.publish(WoodCard.KEY));
@@ -168,7 +170,7 @@ public final class WoodRate implements Feature {
         context.on(SkillXpGained.class, event -> {
             if (!event.skill().equalsIgnoreCase("Foraging")) return;
             ledger.xp(clock.millis());
-            tracker.add("xp", event.gained());
+            tracker.count("xp", event.gained());
             publish();
         });
         context.on(MenuChanged.class, event -> menuSeen |= event.menu().isPresent());
@@ -247,7 +249,7 @@ public final class WoodRate implements Feature {
     }
 
     private void count(Map<String, Long> gains, String source) {
-        if (gains.isEmpty()) return;
+        if (gains.isEmpty() || trackers.paused()) return;
         long now = clock.millis();
         if (tracker.session("logs") == 0) clearSession();
         flush(now);
@@ -257,8 +259,8 @@ public final class WoodRate implements Feature {
             long before = progress(type);
             String target = settings.get(GOAL_TYPE);
             long oldGoal = progress(target);
-            tracker.add("logs", amount);
-            tracker.add(Woods.counter(type), amount);
+            tracker.count("logs", amount);
+            tracker.count(Woods.counter(type), amount);
             tracker.setLabel("wood_type", type);
             ledger.record(type, amount, now);
             pending.merge(type, new Batch(now, amount, source, progress(type)),
