@@ -338,8 +338,8 @@ public final class Weather implements Feature {
             case "ending_soon" -> where + " ends in " + countdown(seconds);
             default -> where + " ended";
         };
-        if (event.equals("started") && settings.get(TITLE)) alerts.notice("minecraft:water_bucket", name, 2);
-        alerts.line(message, 4);
+        if (event.equals("started") && settings.get(TITLE)) alerts.notice("minecraft:water_bucket", message, 3);
+        else alerts.line(message, 4);
         if (event.startsWith("start") && settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
         if (settings.get(CHAT)) alerts.chat(message);
     }

@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.OneVoice;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -51,6 +52,7 @@ public final class ContestWatch implements Feature {
         Values values = context.service(Values.class);
         Settings settings = context.service(Settings.class);
         Alerts alerts = context.service(Alerts.class);
+        OneVoice voice = OneVoice.of(context);
         Triggers triggers = context.service(Triggers.class);
         ValuePublisher<String> crops = context.own(values.publish(CROPS));
         ValuePublisher<Long> startsIn = context.own(values.publish(STARTS_IN));
@@ -85,6 +87,7 @@ public final class ContestWatch implements Feature {
                 String list = String.join(", ", next);
                 alerts.notice("minecraft:wheat", "Jacob's contest in " + Math.max(1, s / 60) + "m"
                         + (list.isEmpty() ? "" : " · " + list), 3);
+                voice.tell(OneVoice.CONTEST_SOON);
                 alerts.sound(Alerts.Sound.BELL);
                 triggers.fire(Id.of("garden.contest_soon"), Map.of("crops", list, "minutes", s / 60));
             }

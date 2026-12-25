@@ -301,7 +301,7 @@ and starts off.
 | `Player1 has obtained Wither Key!`, `A Blood Key was picked up!` | `Wither Key picked up` | `dungeon.key` |
 | `[BOSS] The Watcher: That will be enough for now.` | `Blood spawned` | `dungeon.blood_spawned` |
 | `[BOSS] The Watcher: You have proven yourself. You may pass.` | `Blood done` | `dungeon.blood_done` |
-| `PUZZLE FAIL! ...` | `Puzzle failed` | `dungeon.puzzle_failed` |
+| `PUZZLE FAIL! ...` | `Puzzle failed`, unless Puzzle status offers a First Draft | `dungeon.puzzle_failed` |
 | ` ☠ ... became a ghost.` | warning sound (off) | `dungeon.death` |
 
 Each has a switch: `dungeons.callouts.keys`, `.blood`, `.puzzles`, `.deaths`.
@@ -3035,6 +3035,8 @@ and respects NPC valuation. Edit the 18 comma-separated `items` without regard
 to case or a leading Shiny. Set `min_value` (default 5,000,000 coins) to zero
 to use only the list and server flags. Changes apply to the next chat line.
 
+When the Collection log shows its banner for the same item, this notice stays out. It waits half a second to know.
+
 Your first claim starts `dungeon.rare_rewards_session` (count),
 `dungeon.rare_reward_last` (item) and `dungeon.rare_reward_value_session`
 (known coins). Repeats show the item's session count as “2nd today” and so on.
@@ -3253,8 +3255,8 @@ card sits four HUD pixels to the right of the dungeon map at 60% size, with
 their bottom edges aligned. It stays visible alongside puzzle and boss cards.
 The slot number is yellow while partly charged and red at zero. Both displays
 disappear at full charge. Turn on `show_full` to keep the card at full charge. Putting the pickaxe
-away hides the card. Toggle `card` and `slot` independently. Enable `slot_everywhere`
-to use the `dungeons.breaker_slots` overlay on other SkyBlock islands too.
+away hides the card. `card` toggles the card and the feature `dungeons.breaker_slots` the
+slot number. Enable `slot_everywhere` to use the overlay on other SkyBlock islands too.
 
 After two rises, **full in** estimates remaining seconds from the median time per
 charge over the last eight increases up to 60 seconds apart. Using a charge or swapping

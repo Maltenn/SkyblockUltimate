@@ -181,6 +181,7 @@ class ThreeWeirdosTest {
         solve();
         game.accept(chat("PUZZLE FAIL! Alex was fooled by Baxter!"));
         cleared();
+        game.ticks(1);
         assertEquals(1, java.util.Collections.frequency(lines, "Puzzle failed"));
     }
 

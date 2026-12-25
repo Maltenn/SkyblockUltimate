@@ -110,6 +110,7 @@ class DungeonsTest {
         harness.accept(chat("[MVP+] Player1 has obtained Wither Key!"));
         harness.accept(chat("[BOSS] The Watcher: That will be enough for now."));
         harness.accept(chat("PUZZLE FAIL! Player2 killed a Blaze in the wrong order! Yikes!"));
+        harness.ticks(1);
         assertEquals("Wither", keys.get(0).get("key"));
         assertEquals("Player1", keys.get(0).get("player"));
         assertEquals(List.of("Wither Key picked up", "Blood spawned", "Puzzle failed"), lines);

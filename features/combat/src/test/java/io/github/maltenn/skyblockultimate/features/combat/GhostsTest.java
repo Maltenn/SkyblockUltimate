@@ -148,6 +148,7 @@ class GhostsTest {
         assertEquals(0L, values.get(SINCE).orElseThrow());
         assertEquals(210.0, values.get(MF).orElseThrow());
         assertEquals(1200000L, values.get(PROFIT_SESSION).orElseThrow());
+        game.ticks(1);
         assertTrue(lines.getFirst().endsWith("after 40 kills"));
         chat("RARE DROP! Volta");
         assertEquals(210.0, values.get(MF).orElseThrow());
@@ -160,6 +161,7 @@ class GhostsTest {
         settings.set(ALERT_VALUE, 0L);
         chat("RARE DROP! Plasma");
         chat("RARE DROP! Volta");
+        game.ticks(1);
         assertEquals(3, lines.size());
     }
 

@@ -57,7 +57,7 @@ public final class Vanquisher implements Feature {
     private static final String WITHER = "minecraft:entity.wither.spawn";
     public static final Setting<Boolean> TITLE = Setting.toggle(ID + ".title", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", true);
-    public static final Setting<Boolean> CHAT = Setting.toggle(ID + ".chat", true);
+    public static final Setting<Boolean> CHAT = Setting.toggle(ID + ".chat", false);
     public static final Setting<Boolean> NEARBY_ALERT = Setting.toggle(ID + ".nearby_alert", true);
     public static final Setting<Boolean> PARTY_ALERT = Setting.toggle(ID + ".party_alert", true);
     public static final Setting<Boolean> OUTLINE = Setting.toggle(ID + ".outline", true);

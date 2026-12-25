@@ -6,9 +6,11 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.OneVoice;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.ProductNames;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -48,6 +50,8 @@ public final class RareRewards implements Feature {
         String profile = "";
     }
 
+    /** Ticks the claimed item may take to reach the inventory, where the Collection log sees it. */
+    static final int ARRIVES = 10;
     private static final Setting<Boolean> ENABLED = Setting.toggle("dungeons.rare_rewards.enabled", true);
     private static final AcrossWarps<Kept> KEPT = new AcrossWarps<>(Kept::new);
     private Kept kept;
@@ -56,6 +60,8 @@ public final class RareRewards implements Feature {
     private InstantSource clock;
     private Settings settings;
     private Alerts alerts;
+    private OneVoice voice;
+    private Scheduler scheduler;
     private Prices prices;
     private Triggers triggers;
     private ValuePublisher<Long> session;
@@ -70,6 +76,8 @@ public final class RareRewards implements Feature {
         clock = context.service(InstantSource.class);
         settings = context.service(Settings.class);
         alerts = context.service(Alerts.class);
+        voice = OneVoice.of(context);
+        scheduler = context.scheduler();
         prices = context.service(Prices.class);
         triggers = context.service(Triggers.class);
         var values = context.service(Values.class);
@@ -175,12 +183,18 @@ public final class RareRewards implements Feature {
             text += " · " + ChestProfitCard.number(worth.getAsDouble()).toUpperCase(Locale.ROOT);
         }
         if (own && count > 1) text += " · " + ordinal(count) + " today";
-        if (mode.equals("line")) {
-            alerts.line(text, 3);
-        } else {
-            alerts.notice(id.isEmpty() ? "minecraft:chest" : id, text, 3);
-            if (settings.get(SOUND)) alerts.sound(Alerts.Sound.RARE);
-        }
+        String words = text;
+        Runnable alert = () -> {
+            if (mode.equals("line")) {
+                alerts.line(words, 3);
+            } else {
+                alerts.notice(id.isEmpty() ? "minecraft:chest" : id, words, 3);
+                if (settings.get(SOUND)) alerts.sound(Alerts.Sound.RARE);
+            }
+        };
+        // A first one may get the banner of the Collection log.
+        if (own) voice.unlessTold(scheduler, OneVoice.drop(item), ARRIVES, alert);
+        else alert.run();
     }
 
     private String itemId(String item) {

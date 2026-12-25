@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.OneVoice;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
@@ -14,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.PurseChanged;
@@ -92,6 +94,9 @@ public final class PestProfit implements Feature {
     private Prices prices;
     private Tracker tracker;
     private Alerts alerts;
+    private OneVoice voice;
+    private Scheduler scheduler;
+    private boolean closing;
     private Triggers triggers;
     private InstantSource clock;
     private ValuePublisher<Long> profitSession;
@@ -127,6 +132,8 @@ public final class PestProfit implements Feature {
         values = context.service(Values.class);
         prices = context.service(Prices.class);
         alerts = context.service(Alerts.class);
+        voice = OneVoice.of(context);
+        scheduler = context.scheduler();
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
         settings.get(CHAT);
@@ -173,7 +180,11 @@ public final class PestProfit implements Feature {
             waiting.forEach(this::value);
             publish();
         });
-        context.own(this::finishPending);
+        closing = false;
+        context.own(() -> {
+            closing = true;
+            finishPending();
+        });
         context.scheduler().every(20, this::tick);
         refresh();
         context.own(context.service(Hud.class).add(HudWidget.builder("garden.pest_profit").hiddenByDefault()
@@ -362,7 +373,10 @@ public final class PestProfit implements Feature {
         long threshold = settings.get(ALERT_VALUE);
         if (!drop.alerted && threshold > 0 && drop.value >= threshold) {
             drop.alerted = true;
-            alerts.notice("minecraft:rotten_flesh", drop.label(), 3);
+            Runnable notice = () -> alerts.notice("minecraft:rotten_flesh", drop.label(), 3);
+            // Nothing can wait any more while the feature stops.
+            if (closing) notice.run();
+            else voice.unlessTold(scheduler, OneVoice.drop(drop.name), notice);
             alerts.sound(Alerts.Sound.RARE);
             triggers.fire(Id.of("garden.pest_valuable_drop"), Map.of("pest", drop.owner,
                     "item", drop.name, "count", drop.count, "value", drop.value));

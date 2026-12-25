@@ -53,6 +53,8 @@ public final class TrophyCollectionFeature implements Feature {
     static final Id TRACKER = Id.of("trophy_collection");
     private static final String PREFIX = "fishing.trophy_collection.";
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
+    /** The one notice for a catch: a fish or tier never caught before, and every Diamond. */
+    public static final Setting<Boolean> CATCH_ALERT = Setting.toggle(PREFIX + "catch_alert", true);
     public static final Setting<Boolean> RANK_ALERT = Setting.toggle(PREFIX + "rank_alert", true);
     public static final Setting<Boolean> KEEP_BAIT = Setting.toggle(PREFIX + "keep_bait", true);
     public static final Setting<Boolean> SLOT_MARKS = Setting.toggle(PREFIX + "slot_marks", true);
@@ -167,6 +169,7 @@ public final class TrophyCollectionFeature implements Feature {
         stale = context.own(values.publish(STALE));
         hudEnabled = context.own(values.publish(HUD_ENABLED));
 
+        settings.get(CATCH_ALERT);
         settings.get(RANK_ALERT);
         settings.get(CATCH_LINE);
         settings.get(SLOT_MARKS);
@@ -288,12 +291,16 @@ public final class TrophyCollectionFeature implements Feature {
         if (!result.newTier()) {
             triggers.fire(Id.of("trophy.duplicate"), Map.of("fish", fish.name(), "tier", tier.name(),
                     "count", result.countAfter()));
+            if (tier == TrophyTier.DIAMOND) announce(fish, tier, false);
             return;
         }
         triggers.fire(Id.of("trophy.new_tier"), Map.of("fish", fish.name(), "tier", tier.name(),
                 "cells", book.cells(), "new_fish", result.newFish()));
         Rank earned = book.rank();
-        if (earned.ordinal() > before.ordinal()) {
+        boolean ranked = earned.ordinal() > before.ordinal();
+        // One catch, one notice: a rank to claim says more than the fish that completed it.
+        if (!ranked || !settings.get(RANK_ALERT)) announce(fish, tier, true);
+        if (ranked) {
             triggers.fire(Id.of("trophy.rank_ready"), Map.of("rank", earned.key(),
                     "progress", book.progress(earned), "goal", book.goal(earned)));
             if (settings.get(RANK_ALERT)) {
@@ -302,6 +309,12 @@ public final class TrophyCollectionFeature implements Feature {
             }
         }
         if (book.cells() == 72) complete();
+    }
+
+    private void announce(Fish fish, TrophyTier tier, boolean first) {
+        if (!settings.get(CATCH_ALERT)) return;
+        alerts.notice("minecraft:tropical_fish", (first ? "New: " : "") + fish.name() + " " + tier, 3);
+        alerts.sound(tier == TrophyTier.DIAMOND ? Alerts.Sound.RARE : Alerts.Sound.LEVEL_UP);
     }
 
     private void complete() {

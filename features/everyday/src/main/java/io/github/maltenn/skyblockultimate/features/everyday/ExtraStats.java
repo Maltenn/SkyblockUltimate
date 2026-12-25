@@ -44,9 +44,6 @@ public final class ExtraStats implements Feature {
     public static final Setting<Boolean> SHOW_VITALITY = Setting.toggle(PREFIX + "vitality", true);
     public static final Setting<Boolean> SHOW_ABSORPTION = Setting.toggle(PREFIX + "absorption", true);
     public static final Setting<Long> CAP = Setting.wholeNumber(PREFIX + "speed_cap", 0, 0, 1000);
-    public static final Setting<Boolean> AIR_ALERT = Setting.toggle(PREFIX + "air_alert", true);
-    public static final Setting<Long> AIR_SECONDS = Setting.wholeNumber(PREFIX + "air_alert_seconds", 3, 1, 15);
-    public static final Setting<Boolean> AIR_SOUND = Setting.toggle(PREFIX + "air_sound", true);
     public static final Setting<Long> VITALITY_ALERT = Setting.wholeNumber(PREFIX + "vitality_alert_percent", 0, 0, 99);
 
     public static final ValueKey<Long> SPEED = ValueKey.of("extra_stats.speed", Long.class);
@@ -56,6 +53,8 @@ public final class ExtraStats implements Feature {
     public static final ValueKey<Long> VITALITY_PERCENT = ValueKey.of("extra_stats.vitality_percent", Long.class);
     public static final ValueKey<Long> ABSORPTION = ValueKey.of("extra_stats.absorption", Long.class);
 
+    /** Air left in ticks at which the player's own rules hear of it while Low air is off. */
+    private static final int LOW_TICKS = 60;
     private static final List<ValueKey<SkyblockItem>> ARMOR = List.of(ARMOR_HELMET, ARMOR_CHESTPLATE,
             ARMOR_LEGGINGS, ARMOR_BOOTS);
     private final StatMath.Arm dive = new StatMath.Arm();
@@ -103,8 +102,8 @@ public final class ExtraStats implements Feature {
                 ARMOR_LEGGINGS, ARMOR_BOOTS, HELD_ITEM)) {
             context.own(values.observe(key, ignored -> update()));
         }
-        for (var setting : List.of(SHOW_SPEED, SPEED_ALWAYS, OXYGEN, SHOW_VITALITY, SHOW_ABSORPTION, CAP, AIR_ALERT,
-                AIR_SECONDS, AIR_SOUND, MEASURED, VITALITY_ALERT)) {
+        for (var setting : List.of(SHOW_SPEED, SPEED_ALWAYS, OXYGEN, SHOW_VITALITY, SHOW_ABSORPTION, CAP,
+                MEASURED, VITALITY_ALERT)) {
             context.own(settings.onChange(setting, ignored -> update()));
         }
         context.on(PetReading.class, event -> {
@@ -217,14 +216,13 @@ public final class ExtraStats implements Feature {
         boolean full = air == player.maxAir();
         long time = StatMath.airTenths(air);
         airPercent.set(StatMath.percent(air, player.maxAir()));
-        // Extra Stats can activate before Low air. Never announce the first reading of a life.
+        // Low air warns the player. This only keeps the trigger for own rules while Low air is off, and never
+        // for the first reading of a life.
         boolean baseline = airLife != player.life();
         airLife = player.life();
         boolean low = player.underwater() && !player.airProtected() && player.health() > 0 && air > 0
-                && settings.get(AIR_ALERT) && air <= settings.get(AIR_SECONDS) * 20;
+                && air <= LOW_TICKS;
         if (dive.update(low, full && !low) && !baseline && values.get(LOW_AIR).isEmpty()) {
-            alerts.title("Air: " + ExtraStatsCard.seconds(time) + " left", 1.5);
-            if (settings.get(AIR_SOUND)) alerts.sound(Alerts.Sound.PING);
             triggers.fire(Id.of("extra_stats.low_air"), Map.of("tenths", time));
         }
         if (full && !player.underwater()) {

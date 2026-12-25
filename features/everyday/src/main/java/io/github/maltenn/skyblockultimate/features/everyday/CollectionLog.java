@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.alert.SoundChoice;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.OneVoice;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
@@ -24,11 +25,13 @@ import java.time.InstantSource;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * The collection log (docs/collection-log.md): every rare drop on the profile, filed into the slot
@@ -73,6 +76,7 @@ public final class CollectionLog implements Feature {
     private Values values;
     private Settings settings;
     private Alerts alerts;
+    private OneVoice voice;
     private Triggers triggers;
     private InstantSource clock;
     private Prices prices;
@@ -82,6 +86,8 @@ public final class CollectionLog implements Feature {
     private boolean betweenProfiles;
     private final ArrayDeque<CollectionBanner> queue = new ArrayDeque<>();
     private CollectionBanner shown;
+    private boolean visible;
+    private final Set<String> unseen = new HashSet<>();
     private long bannerUntil;
     private final Map<String, Long> recent = new LinkedHashMap<>();
     /** The run whose chests are open or were last finished: {@code F7}, {@code M3}, {@code K5}. */
@@ -99,6 +105,7 @@ public final class CollectionLog implements Feature {
         values = context.service(Values.class);
         settings = context.service(Settings.class);
         alerts = context.service(Alerts.class);
+        voice = OneVoice.of(context);
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
         prices = context.service(Prices.class);
@@ -110,7 +117,8 @@ public final class CollectionLog implements Feature {
         banner = context.own(values.publish(CollectionBanner.VIEW));
         filled = context.own(values.publish(FILLED));
         size = context.own(values.publish(SIZE));
-        context.own(context.service(Hud.class).add(CollectionBanner.widget()));
+        visible = false;
+        context.own(context.service(Hud.class).add(CollectionBanner.widget(), this::visible));
         reload();
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
             betweenProfiles = id.isEmpty();
@@ -160,6 +168,7 @@ public final class CollectionLog implements Feature {
 
     private void reload() {
         queue.clear();
+        unseen.clear();
         recent.clear();
         shown = null;
         bookPendingCount = 0;
@@ -280,7 +289,7 @@ public final class CollectionLog implements Feature {
                 source.items().size(), source.count().map(CollectionCatalog.Count::label).orElse(""), kc,
                 slot.item().oneIn(), result.first(), result.entry().count(), book.filled(), catalog.size());
         String mode = settings.get(BANNER);
-        if (mode.equals("all") || mode.equals("new") && result.first()) show(card);
+        if (mode.equals("all") || mode.equals("new") && result.first()) show(card, name, slot.item().name());
         if (result.first()) {
             String spec = settings.get(SOUND);
             SoundChoice.parse(spec.isBlank() ? SOUND.defaultValue() : spec).ifPresent(alerts::play);
@@ -345,7 +354,21 @@ public final class CollectionLog implements Feature {
         return score;
     }
 
-    private void show(CollectionBanner card) {
+    /** The player may have hidden the banner, so it counts as told only once it is on screen. */
+    private void visible(boolean now) {
+        visible = now;
+        if (!now) return;
+        unseen.stream().filter(voice::promised).forEach(voice::tell);
+        unseen.clear();
+    }
+
+    private void show(CollectionBanner card, String... names) {
+        for (String name : names) {
+            String news = OneVoice.drop(name);
+            voice.promise(news);
+            if (visible) voice.tell(news);
+            else unseen.add(news);
+        }
         queue.addLast(card);
         while (queue.size() > 5) queue.removeFirst();
         if (shown == null) next();

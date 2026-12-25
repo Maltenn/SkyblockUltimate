@@ -74,6 +74,7 @@ class RareRewardsTest {
         chat("   Recombobulator 3000");
         chat(PARTY_LINE);
         assertEquals(List.of(FLAG), received);
+        game.ticks(ARRIVES);
         assertEquals(List.of("title Recombobulator 3000 · Obsidian · 6.1M", "sound RARE"), game.alerts());
         assertEquals(List.of(Map.of("item", "Recombobulator 3000", "item_id", "RECOMBOBULATOR_3000",
                 "tier", "Obsidian", "floor", "F7", "player", "", "own", true, "flagged", true,
@@ -97,12 +98,14 @@ class RareRewardsTest {
         assertTrue(rewards.isEmpty());
         settings.set(SOUND, false);
         chat("   Necron's Handle");
+        game.ticks(ARRIVES);
         assertEquals(List.of("title Necron's Handle · Obsidian"), game.alerts());
         assertEquals(false, rewards.getFirst().get("flagged"));
         game.accept(new Facts.MenuClosed(1));
         now = now.plusMillis(2500);
         settings.set(OWN, "line");
         chat("Necron's Handle");
+        game.ticks(ARRIVES);
         assertEquals("Necron's Handle · Obsidian · 2nd today", values.get(LINE).orElseThrow());
         now = now.plusMillis(501);
         chat("   Shadow Fury");
@@ -129,6 +132,7 @@ class RareRewardsTest {
         chat("   New Item");
         assertEquals(3, rewards.size());
         assertEquals(7L, rewards.getLast().get("value"));
+        game.ticks(ARRIVES);
         assertTrue(game.alerts().contains("title New Item · Obsidian · 2nd today"));
     }
 
@@ -150,6 +154,7 @@ class RareRewardsTest {
         settings.set(PARTY, "off");
         chat("RARE REWARD! New Item");
         chat(PARTY_LINE);
+        game.ticks(ARRIVES);
         assertEquals(2, rewards.size());
         assertEquals("", rewards.getFirst().get("tier"));
         assertEquals("", rewards.getFirst().get("item_id"));

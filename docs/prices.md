@@ -2365,6 +2365,7 @@ One alert lists up to three items, largest gain first, then `+N more`. Chat hove
 full list with session and stored amounts. Same-tick messages merge. Ordinary alerts are
 at least five seconds apart globally. Each item's cooldown holds and sums further gains
 for the next summary after it expires (`+8 since last`). Thresholds bypass the cooldown.
+A stored goal that Pinned sack items has just announced for the same item is not said again.
 
 ### Settings
 
@@ -2374,7 +2375,7 @@ on the list keep their session counts.
 | Setting | Default | Effect |
 | --- | --- | --- |
 | `items` | empty | Watch list above |
-| `alert` | `toast` | `toast`, `line`, `title`, `chat` or `off`. Off keeps values and rules active and mutes sound. |
+| `alert` | `toast` | `toast` (small notice), `line`, `chat` or `off`. Off keeps values and rules active and mutes sound. |
 | `sound` | `ping` | `ping`, `bell`, `rare` or `off`. Crossings use a level-up sound and stalls a warning unless muted. |
 | `cooldown_seconds` | 60 | 0–900 per item. Zero allows every summary subject to the global limit. |
 | `min_gain` | 1 | 1–1,000,000 for ordinary gains, including held amounts |

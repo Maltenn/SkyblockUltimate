@@ -1036,8 +1036,8 @@ a search centred on where you stood. The nearest new visible body tagged
 Skysoft's QueenAntWarning.kt. Its 3 seconds and 10 blocks are estimates.
 
 Under `foraging.queen_ant.`, set `search_seconds` (1–10) and `range` (4–24 blocks).
-`title`, `sound` and `direction` default on. A find gives a title, one rare sound
-and a distance and arrow above the action bar. Turning off the title uses a line
+`title`, `sound` and `direction` default on. A find gives one small notice with
+distance and arrow, and one sound. Turning off the title uses a line
 instead. Enable `missed_line` for “No Queen Ant” on timeout (off by default).
 `outline`, `label` (health when shown and distance) and `line` default on.
 All three respect depth. The line moves with each mob read.

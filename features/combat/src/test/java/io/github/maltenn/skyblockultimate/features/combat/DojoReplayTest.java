@@ -130,10 +130,11 @@ class DojoReplayTest {
         game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of(GameText.of("Info"),
                 GameText.of("Faction Quests:"), GameText.of(" ✖ Mastery Rank A"))));
         mastery(800);
-        assertTrue(alerts.toString().contains("Quest rank reached"), alerts::toString);
+        assertTrue(alerts.toString().contains("Quest rank reached · claim at the Town Board"), alerts::toString);
         game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of(GameText.of("Info"),
                 GameText.of("Faction Quests:"), GameText.of(" ✔ Mastery Rank A"))));
         assertNull(value("quest_goal"));
+        assertFalse(alerts.toString().contains("Dojo quest ready"), alerts::toString);
     }
 
     @Test void quietAndScoped() {

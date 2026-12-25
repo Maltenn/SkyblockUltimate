@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.OneVoice;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.feature.Told;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
@@ -338,13 +339,14 @@ public final class EndProtector implements Feature {
             values.get(Z).ifPresent(z -> fields.put("z", z));
             values.get(DISTANCE).ifPresent(d -> fields.put("distance", d));
             triggers.fire(Id.of("protector.rising"), fields);
-            // AreaBosses says Protector soon. This line only adds where.
+            // Area boss timers says "soon" only when this line, which also says where, does not come.
             if (settings.get(RISE_ALERT) && !location.isEmpty()) {
                 String where = location
                         + values.get(DISTANCE).map(d -> " · " + d + " m").orElse("");
                 String hover = stage.spot().map(s -> s.x() + ", " + s.z() + " · ").orElse("")
                         + "stage " + stage.stage() + "/5";
                 context.service(Alerts.class).chat("End Stone Protector rising · " + where, hover);
+                OneVoice.of(context).tell(OneVoice.PROTECTOR_SOON);
             }
         }
     }

@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.OneVoice;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
@@ -157,6 +158,7 @@ public final class EventTimers implements Feature {
         Values values = context.service(Values.class);
         Settings settings = context.service(Settings.class);
         Alerts alerts = context.service(Alerts.class);
+        OneVoice voice = OneVoice.of(context);
         Triggers triggers = context.service(Triggers.class);
 
         var local = context.own(values.publish(LOCAL));
@@ -204,7 +206,7 @@ public final class EventTimers implements Feature {
                 long left = running ? 0 : Math.floorDiv(window.start().toEpochMilli() - now.toEpochMilli(), 1_000L);
                 seconds.get(event).set(left);
                 active.get(event).set(running);
-                remind(event, window, left, running, settings, alerts, triggers);
+                remind(event, window, left, running, settings, alerts, voice, triggers);
             }
             primed = true;
         };
@@ -261,7 +263,7 @@ public final class EventTimers implements Feature {
     }
 
     private void remind(SkyblockEvent event, SkyblockEvent.Window window, long left, boolean running,
-                        Settings settings, Alerts alerts, Triggers triggers) {
+                        Settings settings, Alerts alerts, OneVoice voice, Triggers triggers) {
         if (running) {
             Instant previous = startedFor.put(event, window.start());
             if (primed && !window.start().equals(previous)) {
@@ -278,7 +280,10 @@ public final class EventTimers implements Feature {
             return;
         }
         triggers.fire(STARTING_SOON, Map.of("event", event.id(), "name", event.displayName(), "seconds", left));
-        if (settings.get(REMIND) && settings.get(REMIND_EVENT.get(event))) {
+        // The Garden's contest alert comes earlier and names the crops.
+        boolean told = event == SkyblockEvent.JACOBS_CONTEST
+                && voice.told(OneVoice.CONTEST_SOON, Duration.ofMinutes(10));
+        if (!told && settings.get(REMIND) && settings.get(REMIND_EVENT.get(event))) {
             alerts.notice("minecraft:clock", event.displayName() + " in " + SkyblockCalendar.countdown(Duration.ofSeconds(left)), 3);
             alerts.sound(Alerts.Sound.PING);
         }

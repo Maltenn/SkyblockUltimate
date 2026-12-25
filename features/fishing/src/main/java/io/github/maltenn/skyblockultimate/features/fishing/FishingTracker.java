@@ -1,7 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.fishing;
 
 import io.github.maltenn.skyblockultimate.api.Id;
-import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
@@ -39,8 +38,7 @@ import java.util.Map;
 /**
  * The fishing panel (#119): sea creatures caught this session and per hour, catches since your
  * last rare creature (and which it was), and on the Crimson Isle trophy fish: the total, the last
- * catch, an alert for a Diamond and for the first catch of any fish in any tier. Counts are kept
- * per profile ({@code sea_creatures} and {@code trophy_fish} trackers). The panel shows while you
+ * catch. Counts are kept per profile ({@code sea_creatures} and {@code trophy_fish} trackers). The panel shows while you
  * fish and hides {@link #IDLE} after the last catch.
  *
  * <p>Publishes {@code fishing.caught_session}, {@code fishing.caught_per_hour},
@@ -66,7 +64,6 @@ public final class FishingTracker implements Feature {
     public static final ValueKey<String> TROPHY_LAST = ValueKey.of("fishing.trophy_last", String.class);
     /** True while fishing: a catch within {@link #IDLE}. */
     public static final ValueKey<Boolean> ACTIVE = ValueKey.of("fishing.active", Boolean.class);
-    public static final Setting<Boolean> TROPHY_ALERTS = Setting.toggle("fishing.tracker.trophy_alerts", true);
     public static final Id TROPHY_TRACKER = Id.of("trophy_fish");
     static final Duration IDLE = Duration.ofMinutes(3);
     static final String CAUGHT = "caught";
@@ -170,7 +167,6 @@ public final class FishingTracker implements Feature {
         Values values = context.service(Values.class);
         InstantSource clock = context.service(InstantSource.class);
         Settings settings = context.service(Settings.class);
-        Alerts alerts = context.service(Alerts.class);
         Triggers triggers = context.service(Triggers.class);
         ChatPatterns chat = context.service(ChatPatterns.class);
         Tracker creatures = context.service(Trackers.class).tracker(SeaCreatureAlerts.TRACKER);
@@ -253,10 +249,6 @@ public final class FishingTracker implements Feature {
             trophyLast.set(last.trophy);
             lastCatch = clock.instant();
             triggers.fire(Id.of("fishing.trophy"), Map.of("fish", fish, "tier", tier, "first", first));
-            if (settings.get(TROPHY_ALERTS) && (first || tier.equals("DIAMOND"))) {
-                alerts.notice("minecraft:tropical_fish", (first ? "New: " : "") + fish + " " + tier, 3);
-                alerts.sound(tier.equals("DIAMOND") ? Alerts.Sound.RARE : Alerts.Sound.LEVEL_UP);
-            }
             publish.run();
         }));
         context.own(values.observe(SkyblockValues.BOBBER_TENTHS, tenths -> {

@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.*;
+import io.github.maltenn.skyblockultimate.api.feature.OneVoice;
 import io.github.maltenn.skyblockultimate.api.hud.*;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.price.*;
@@ -43,6 +44,7 @@ public final class ShoppingList implements Feature {
     private Settings settings;
     private Values values;
     private Alerts alerts;
+    private OneVoice voice;
     private Triggers triggers;
     private Prices prices;
     private Recipes recipes;
@@ -73,6 +75,7 @@ public final class ShoppingList implements Feature {
         settings = context.service(Settings.class);
         values = context.service(Values.class);
         alerts = context.service(Alerts.class);
+        voice = OneVoice.of(context);
         triggers = context.service(Triggers.class);
         prices = context.service(Prices.class);
         recipes = context.service(Recipes.class);
@@ -244,7 +247,12 @@ public final class ShoppingList implements Feature {
                 if (!increased) continue;
                 lastReady = target.name();
                 triggers.fire(READY.id(), Map.of("item", target.name(), "amount", target.goal().amount()));
-                if (settings.get(LINE)) alerts.line(target.name() + (target.done() ? " done" : " ready to craft"), 3);
+                // Craft plan counts the same item to the same end.
+                String news = OneVoice.crafted(target.name());
+                if (settings.get(LINE) && !(target.done() && voice.told(news))) {
+                    alerts.line(target.name() + (target.done() ? " done" : " ready to craft"), 3);
+                    if (target.done()) voice.tell(news);
+                }
             }
         }
         if (lastReady != null && plan.errors().isEmpty() && plan.ready() == plan.targets().size())

@@ -85,7 +85,19 @@ What a feature may do before the player asked for anything:
 4. **Cards on by default** show what is happening now and leave when it stops. Session statistics (profit, rates,
    records, weights, histories) start hidden and are added in the HUD editor.
 5. **Tooltips:** by default the few lines most players read. Rare detail waits for Shift or its switch.
-6. **One voice:** two features never say the same thing.
+6. **One voice:** two features never say the same thing, and no two switches do the same job. How:
+   - Before adding an alert, search the other modules for the same chat line, value or trigger. One event gets one
+     message, in one place on the screen. A notice, a line and a chat message for the same news are three voices.
+   - Who says it best speaks: the one that knows more, or that the player set up. It calls
+     `OneVoice.tell(...)` (`api.feature`) when it really showed it. The other asks one tick later with
+     `unlessTold(...)`, because the order in which two features see a line is not fixed. A card the player may have
+     hidden only `promise`s, and tells once it is on screen. Triggers and values go on, for the player's own rules.
+     News that reaches the two from different places (chat, tab list, inventory) comes seconds apart: wait a little
+     longer and look further back with `told(news, within)`. Nothing can wait while a feature stops: then speak at once.
+     Whatever the player asked for by name is said in any case. Check it in `OneVoiceTest` (`bench`).
+   - Two settings for one thing become one. The old value goes to the one that stays in `SettingMoves` (`core.setting`),
+     with a case in `SettingMovesTest`: what the player saved keeps its effect, and an old value without effect gets none.
+   - Two limits that look alike (how many, how far) name each other in their descriptions.
 7. **Too early is noise:** a feature about gear, a quest or an area the player has not reached stays silent.
 
 Features stay on; their loud parts start off. What Marc picked in `decisions.md` is not changed here.

@@ -734,7 +734,6 @@
   "skyblockultimate.setting.items.sack_watch.alert": "Tell me by",
   "skyblockultimate.choice.items.sack_watch.alert.toast": "Small notice",
   "skyblockultimate.choice.items.sack_watch.alert.line": "Small line",
-  "skyblockultimate.choice.items.sack_watch.alert.title": "Small notice with picture",
   "skyblockultimate.choice.items.sack_watch.alert.chat": "Chat message",
   "skyblockultimate.setting.items.sack_watch.sound": "Sound",
   "skyblockultimate.setting.items.sack_watch.cooldown_seconds": "Repeat for an item after, seconds",

@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.OneVoice;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
@@ -85,6 +86,7 @@ public final class PetLevelProfit implements Feature {
     private Prices prices;
     private Values values;
     private Alerts alerts;
+    private OneVoice voice;
     private Triggers triggers;
     private InstantSource clock;
     private Tracker tracker;
@@ -110,6 +112,7 @@ public final class PetLevelProfit implements Feature {
         prices = context.service(Prices.class);
         values = context.service(Values.class);
         alerts = context.service(Alerts.class);
+        voice = OneVoice.of(context);
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
         tracker = context.service(Trackers.class).tracker(context.featureId());
@@ -381,8 +384,12 @@ public final class PetLevelProfit implements Feature {
         if (settings.get(MAXED_CHAT) && net > 0) {
             String extra = quote.orElseThrow().gain().isPresent() ? ", " + signed(delta) + " over level 1" : "";
             alerts.chat(name + " maxed: sells for ~" + amount(net) + " after fees" + extra);
+            voice.tell(OneVoice.PET_MAXED);
         }
-        if (settings.get(MAXED_TITLE)) alerts.notice("minecraft:bone", name + " maxed", 2);
+        if (settings.get(MAXED_TITLE)) {
+            alerts.notice("minecraft:bone", name + " maxed", 2);
+            voice.tell(OneVoice.PET_MAXED);
+        }
     }
 
     /** One small line for a level below the maximum. Gains close together share it. */

@@ -455,6 +455,7 @@ class CombatTest {
         assertEquals(List.of(), lines, "below the alert value");
         harness.accept(chat("CRAZY RARE DROP! (Scythe Blade) (+250% ✯ Magic Find)"));
         assertEquals(Optional.of(18_200_000L), values.get(SlayerProfit.PROFIT_SESSION));
+        harness.ticks(1);
         assertEquals(List.of("Scythe Blade 18.2M"), lines);
         harness.accept(sidebar());
         now = now.plusSeconds(60);

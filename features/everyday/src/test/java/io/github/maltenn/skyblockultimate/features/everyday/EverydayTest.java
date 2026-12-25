@@ -267,7 +267,9 @@ class EverydayTest {
         harness.accept(new Facts.Chat(GameText.of("RARE DROP! Enchanted Ender Pearl (+120% ✯ Magic Find)"), false));
         assertEquals(List.of(), harness.alerts(), "plain rare drops are below the default level");
         harness.accept(new Facts.Chat(GameText.of("CRAZY RARE DROP! Judgement Core"), false));
-        assertEquals(List.of("title Judgement Core", "sound RARE"), harness.alerts());
+        assertEquals(List.of("sound RARE"), harness.alerts(), "the collection log is about to show it");
+        harness.ticks(10);
+        assertEquals(List.of("sound RARE", "title Judgement Core"), harness.alerts(), "nothing draws its banner here");
     }
 
     @Test

@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.OneVoice;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
@@ -11,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
@@ -125,6 +127,8 @@ public final class SlayerProfit implements Feature {
     private Prices prices;
     private Settings settings;
     private Alerts alerts;
+    private OneVoice voice;
+    private Scheduler scheduler;
     private Triggers triggers;
     private InstantSource clock;
     private Tracker tracker;
@@ -155,6 +159,8 @@ public final class SlayerProfit implements Feature {
         prices = context.service(Prices.class);
         settings = context.service(Settings.class);
         alerts = context.service(Alerts.class);
+        voice = OneVoice.of(context);
+        scheduler = context.scheduler();
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
         state = context.service(SkyblockState.class);
@@ -336,7 +342,7 @@ public final class SlayerProfit implements Feature {
         triggers.fire(Id.of("slayer.drop"), Map.of("item", drop.item(), "count", entry.count(),
                 "value", Math.round(entry.amount())));
         if (drop.value().isPresent() && entry.amount() >= settings.get(ALERT_VALUE)) {
-            alerts.line(label, 4);
+            voice.unlessTold(scheduler, OneVoice.drop(drop.item()), () -> alerts.line(label, 4));
         }
         publish();
     }
