@@ -21,11 +21,11 @@ import java.util.Map;
 
 /** Your last ability hit from the chat line, beside the average and best of that ability this session. */
 final class AbilityHits {
-    /** Source: Skyblocker ImplosionFilter.java; OBSERVED */
+    /** Source: Skyblocker ImplosionFilterTest.java, SpiritSceptreFilterTest.java; OBSERVED */
     static final TextPattern HIT = TextPattern.anchored("chat.combat.ability_hit", "Your ",
             "Your (?<ability>\\S.{0,39}?) hit (?<mobs>\\d{1,3}(?:,\\d{3})*|\\d{1,6}) enem(?:y|ies) for"
                     + " (?<damage>\\d[\\d,]{0,24})(?:\\.\\d+)? damage\\.",
-            "Your Implosion hit 3 enemies for 1,234,567.8 damage.",
+            "Your Implosion hit 7 enemies for 4,452,817.4 damage.",
             "Your Spirit Sceptre hit 1 enemy for 47,253.4 damage.");
     static final ValueKey<String> ABILITY = ValueKey.of("combat.ability_hit", String.class);
     static final ValueKey<Long> MOBS = ValueKey.of("combat.ability_hit_mobs", Long.class);

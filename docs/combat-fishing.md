@@ -2279,7 +2279,7 @@ to hide the label and dim that ring. No card, sound or automatic alert.
 **Ichor Pool** (`ichor`, on): the Hollow Wand's `Casting Spell: Ichor Pool!` puts a ring of 8 blocks where you stand,
 with the seconds left of 20 above it. Cast again on the same spot, the time starts again. The ring turns pale while you are in it. In Kuudra your place is offered on the
 [Share key](everyday.md#share-key-everydayshare) for 8 seconds as `Ichor pool casted at -101 79 -106`, and that line from a
-teammate (Athen writes it too) puts a ring there, within 100 blocks. Nothing is sent by itself. Radius and time are the wand's text.
+teammate (Athen writes it too) puts a ring there, within 100 blocks. Nothing is sent by itself. Radius and time are the wikis'.
 The pet check reads the summoned name (`pet.combat.extinguish_wisp`, SkyHanni
 `GeorgeHelper.kt` and Skysoft `pets.json`). Frost, Glacial and Subzero Wisps
 have Extinguish. Droplet does not. Until the pet is known, detection stays on.
@@ -3993,7 +3993,7 @@ See [Command keys](customization.md#command-keys) for combinations, the editor, 
   **Vengeance** (`vengeance`, on): your first hit with a fire dagger on a new Ashen or Auric shield starts six
   seconds in server ticks, on your own boss only. Burning Vengeance strikes again then only if the shield has changed,
   so the row says `break shield` with the time until it has, and just the time after that. Values are
-  `slayer.blaze_vengeance` (seconds) and `slayer.blaze_vengeance_ready`. Delay from Athen (BSD-3-Clause) and both wikis.
+  `slayer.blaze_vengeance` (seconds) and `slayer.blaze_vengeance_ready`. Six seconds from the dagger's own text, counted from the first hit as Athen does.
 - **Time to kill**: your damage per second on the boss over the last 5 s (from its shown health;
   healing or a new phase starts over) and the seconds left at that rate, shown as `~8s` after the
   health. Values `slayer.boss_dps`, `slayer.boss_time_to_kill`.
@@ -4199,7 +4199,7 @@ splash ids once within `dps_range` (8 blocks, adjustable from 2 to 32), includin
 Nearby players' hits and numeric holograms may count too. This measures nearby splashes across
 mobs. Target measures one mob's health drops. The card disappears after five quiet seconds.
 
-**Ability hits.** The game's line `Your Implosion hit 3 enemies for 1,234,567.8 damage.` adds a row for five seconds:
+**Ability hits.** The game's line `Your Implosion hit 7 enemies for 4,452,817.4 damage.` adds a row for five seconds:
 the ability, its damage and mobs, and from the second hit on the average and best of that ability this session. It also shows
 the card alone when the mobs stood too far away to count. The totals last over warps and go with a profile switch or
 `/sbu tracker reset`. The **Chat filter** can hide the line itself. Values: `combat.ability_hit`, `combat.ability_hit_mobs`,
