@@ -45,6 +45,7 @@ record RoomMarkLook(int rgb, String shape, String size) {
             case "item" -> 0xff73caff;
             case "bat" -> 0xffce9aff;
             case RoomMark.WARP -> 0xff4fe3c1;
+            case RoomMark.KEY, RoomMark.KEYHOLE -> 0xffff6b7a;
             default -> 0xff537fff;
         };
     }

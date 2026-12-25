@@ -27,6 +27,18 @@ class RoomFrameTest {
         }
     }
 
+    @Test void severalCellsShowTheirOwnRotation() {
+        assertEquals(new RoomFrame(-200, 90, -200, 0), RoomFrame.of("1x3", Set.of(0, 1, 2), 90));
+        assertEquals(new RoomFrame(-170, 90, -200, 90), RoomFrame.of("1x3", Set.of(0, 6, 12), 90));
+        assertEquals(new RoomFrame(-200, 90, -200, 0), RoomFrame.of("2x2", Set.of(0, 1, 6, 7), 90));
+        assertEquals(new RoomFrame(-200, 90, -200, 0), RoomFrame.of("L", Set.of(0, 6, 7), 90));
+        assertEquals(new RoomFrame(-138, 90, -200, 90), RoomFrame.of("L", Set.of(0, 1, 6), 90));
+        assertEquals(new RoomFrame(-138, 90, -138, 180), RoomFrame.of("L", Set.of(0, 1, 7), 90));
+        assertEquals(new RoomFrame(-200, 90, -138, 270), RoomFrame.of("L", Set.of(1, 6, 7), 90));
+        assertNull(RoomFrame.of("L", Set.of(0, 1, 2), 90));
+        assertNull(RoomFrame.of("1x3", Set.of(0, 1, 6), 90));
+    }
+
     @Test
     void theOriginBlockIsEqualInEveryRotation() {
         // A saved mark is read back from whole numbers, so its zero is never negative.
@@ -37,13 +49,11 @@ class RoomFrameTest {
 
     private void check(Set<Integer> cells, int w, int h) {
         var corners = RoomFrame.corners(cells, 90);
-        assertNull(RoomFrame.resolve(corners, Set.of()));
-        assertNull(RoomFrame.resolve(corners, Set.of(corners.get(0), corners.get(2))));
         var expected = List.of(new Vec3(-198, 65, -197), new Vec3(-203 + w, 65, -198),
                 new Vec3(-202 + w, 65, -203 + h), new Vec3(-197, 65, -202 + h));
         var rng = new Random(42);
         for (int i = 0; i < 4; i++) {
-            var frame = RoomFrame.resolve(corners, Set.of(corners.get(i)));
+            var frame = RoomFrame.at(corners, i * 90);
             assertEquals(i * 90, frame.degrees());
             assertEquals(expected.get(i), frame.toWorld(new Vec3(2, -25, 3)));
             for (int j = 0; j < 50; j++) {

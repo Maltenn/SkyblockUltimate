@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.domain.actionbar;
 import io.github.maltenn.skyblockultimate.api.skyblock.AbilityUsed;
 import io.github.maltenn.skyblockultimate.api.skyblock.RagnarockCast;
 import io.github.maltenn.skyblockultimate.api.skyblock.RiftTimeRepeated;
+import io.github.maltenn.skyblockultimate.api.skyblock.SecretsShown;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkillXpGained;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockXpGained;
@@ -41,6 +42,13 @@ public final class ActionBarState {
             "\\[[⬛⬜]{5} x(?<combo>\\d+) [⬛⬜]{5}\\]",
             "[⬛⬛⬛⬜⬜ x2 ⬜⬜⬜⬜⬜]", "[⬜⬜⬜⬜⬜ x1 ⬜⬜⬜⬜⬜]", "[⬛⬛⬛⬛⬛ x1 ⬛⬜⬜⬜⬜]",
             "[⬛⬛⬛⬛⬛ x1 ⬛⬛⬛⬜⬜]", "[⬛⬛⬛⬛⬛ x1 ⬛⬛⬜⬜⬜]", "[⬛⬛⬛⬛⬛ x2 ⬛⬛⬛⬜⬜]");
+
+    /**
+     * Found anywhere in the bar, because all three look for it so.
+     * Source: Skyblocker Room.java, Odin ActionBarListener.kt, NoammAddons ActionBarParser.kt; OBSERVED
+     */
+    public static final TextPattern ROOM_SECRETS = TextPattern.of("actionbar.room_secrets",
+            "(?<![\\d,./])(?<found>\\d{1,2})/(?<total>\\d{1,2}) Secrets", "6/10 Secrets");
 
     /** Source: SkyHanni MetalDetectorSolver.kt; OBSERVED */
     public static final TextPattern TREASURE = TextPattern.of(
@@ -155,6 +163,7 @@ public final class ActionBarState {
         catalog.observed("Skyblocker StatusBarTracker.java, StatusBarTrackerTest.java", ABILITY_USED);
         catalog.observed("SkyHanni SunGeckoHelper.kt", RIFT_COMBO);
         catalog.observed("SkyHanni MetalDetectorSolver.kt", TREASURE);
+        catalog.observed("Skyblocker Room.java, Odin ActionBarListener.kt, NoammAddons ActionBarParser.kt", ROOM_SECRETS);
         for (TextPattern pattern : List.of(HEALTH, DEFENSE, MANA, SKILL_XP)) {
             catalog.add(pattern, Confidence.VERIFIED, LIVE);
         }
@@ -177,6 +186,10 @@ public final class ActionBarState {
         String ragnarock = "";
         boolean sawRace = false;
         long rift = -1;
+        if (plain.contains(" Secrets")) {
+            Matcher count = patterns.compiled(ROOM_SECRETS).matcher(plain);
+            if (count.find()) events.post(new SecretsShown(Integer.parseInt(count.group("found")), Integer.parseInt(count.group("total"))));
+        }
         for (String segment : segments(plain)) {
             Matcher m;
             if ((m = match(HEALTH, segment)) != null) {
