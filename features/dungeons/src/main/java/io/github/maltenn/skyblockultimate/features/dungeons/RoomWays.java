@@ -63,7 +63,7 @@ final class RoomWays {
     private RoomInfo room;
     private Vec3 min, max;
     private boolean[] columns;
-    private Sheet sheet, next;
+    private Sheet sheet, next, laid;
     private List<RoomGoal> goals = List.of();
     private List<RoomRoute> known = List.of();
     private List<Walked> walked = List.of();
@@ -78,7 +78,7 @@ final class RoomWays {
         ground.close();
         ground = GroundBlocks.Ground.NONE;
         room = null;
-        sheet = next = null;
+        sheet = next = laid = null;
         goals = List.of();
         known = List.of();
         walked = List.of();
@@ -140,7 +140,13 @@ final class RoomWays {
         if (off) lost = calls;
         stale = settled = false;
         var goal = choose(feet);
-        way = goal == null ? null : to(goal, feet);
+        var found = goal == null ? null : to(goal, feet);
+        // Worked out on the same ground for the same secret, and the player is on it: the corners stay where they are.
+        boolean same = found != null && way != null && !off && laid == sheet && found.goal().equals(way.goal())
+                && found.arrives() && way.arrives() && !found.walked() && !way.walked()
+                && way.nearest(feet, 0, way.points().size()).off() <= 1;
+        if (!same) way = found;
+        laid = sheet;
         return way;
     }
 
