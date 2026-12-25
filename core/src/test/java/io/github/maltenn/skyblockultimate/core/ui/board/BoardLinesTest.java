@@ -144,4 +144,18 @@ class BoardLinesTest {
         assertEquals("Bank={skyblock.bank:short}", store.get(ADDED));
         assertEquals("Ok={skyblock.bank}", BoardExtras.parse("Bad={My Bank};Ok={skyblock.bank}").save());
     }
+
+    @Test
+    void aLongListKeepsWhatIsHiddenAtItsEnd() {
+        var thread = new io.github.maltenn.skyblockultimate.core.ClientThread();
+        thread.bindToCurrentThread();
+        var store = new SettingsStore(thread);
+        var seen = new java.util.LinkedHashMap<String, String>();
+        for (int i = 0; i < 100; i++) seen.put("Line " + i, "");
+        var list = new BoardLinesList(store, LINES, ADDED, () -> seen);
+        list.move("Line 1", -1);
+        list.set("Line 90", "show", "false");
+        assertEquals(java.util.Map.of("Line 90", false), java.util.Map.copyOf(BoardLines.parse(store.get(LINES)).shown().entrySet().stream()
+                .filter(e -> !e.getValue()).collect(java.util.stream.Collectors.toMap(e -> e.getKey(), e -> e.getValue()))));
+    }
 }

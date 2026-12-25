@@ -19,7 +19,8 @@ public record BoardLines(Map<String, Boolean> shown, boolean ordered, Set<String
     public static final String PLACE = "Location";
     public static final String WHEN = "Date and time";
     public static final String OTHER = "Other lines";
-    private static final int MOST = 60;
+    /** Above what the editor can list: what is hidden at its end has to stay hidden. */
+    private static final int MOST = 300;
 
     public BoardLines {
         shown = java.util.Collections.unmodifiableMap(new LinkedHashMap<>(shown));
