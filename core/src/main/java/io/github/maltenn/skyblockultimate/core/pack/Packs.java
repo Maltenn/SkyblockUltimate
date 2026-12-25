@@ -182,7 +182,13 @@ public final class Packs {
         if (pack.settings().isEmpty()) return List.of();
         var known = known();
         var all = new HashSet<String>();
-        for (var row : catalog.get().rows("")) if (row.setting() != null) all.add(row.setting().id().value());
+        var guarded = new ArrayList<String>();
+        for (var row : catalog.get().rows("")) {
+            if (row.setting() == null) continue;
+            String id = row.setting().id().value();
+            all.add(id);
+            if (PackPolicy.guards(row.setting()) && Boolean.TRUE.equals(settings.own(row.setting()))) guarded.add(id);
+        }
         var out = new ArrayList<Value>();
         int kept = 0, unknown = 0;
         for (var entry : pack.settings().entrySet()) {
@@ -200,7 +206,12 @@ public final class Packs {
             }
             Object from = settings.own(setting);
             if (from.equals(to)) continue;
-            out.add(new Value(setting, here.feature(), here.row().label(), here.row().kind() == SettingsCatalog.Kind.FEATURE, from, to));
+            boolean toggle = here.row().kind() == SettingsCatalog.Kind.FEATURE;
+            if (toggle && to.equals(false) && guarded.stream().anyMatch(id -> id.startsWith(here.row().setting().id().value().replaceFirst("[a-z_]+$", "")))) {
+                kept++;
+                continue;
+            }
+            out.add(new Value(setting, here.feature(), here.row().label(), toggle, from, to));
         }
         if (kept > 0) left.add(PackCode.count(kept, "setting") + " a pack may not change");
         if (unknown > 0) left.add(PackCode.count(unknown, "setting") + " this version does not know");
