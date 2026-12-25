@@ -696,10 +696,9 @@ public final class VanillaMenus {
         }
     }
 
-    /** Whether a sign in our look is open: its Done stands where the hotbar and the hearts are. */
+    /** Whether a sign is open: in every look its Done stands where the hotbar and the hearts are. */
     static boolean coversHotbar() {
-        Screen screen = VanillaSkin.currentScreen();
-        return screen instanceof AbstractSignEditScreen && VanillaSkin.enabled(screen);
+        return VanillaSkin.currentScreen() instanceof AbstractSignEditScreen;
     }
 
     /**
