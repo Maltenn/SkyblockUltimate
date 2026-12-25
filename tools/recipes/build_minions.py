@@ -17,6 +17,9 @@ PRODUCT = {
     "SNOW_GENERATOR": "SNOW_BALL",  # the recipe takes blocks, digging snow gives balls
 }
 
+# Seconds NEU has wrong: 30 on the wiki's Fishing Minion page and in the item data of Skysoft, 2026-12-25.
+SECONDS = {("FISHING_GENERATOR", 12): "30"}
+
 
 def main(root):
     if not (root / "LICENSE").read_text(encoding="utf8").startswith("MIT License\n\nCopyright (c) 2020 Moulberry"):
@@ -32,7 +35,7 @@ def main(root):
         lore = "\n".join(re.sub("§.", "", line) for line in item["lore"])
         seconds = re.search(r"^Time Between Actions: ([\d,.]+)s$", lore, re.M)
         storage = re.search(r"^Max Storage: ([\d,]+)$", lore, re.M)
-        tiers[base][tier] = (seconds[1].replace(",", ""), storage[1].replace(",", ""))
+        tiers[base][tier] = (SECONDS.get((base, tier), seconds[1].replace(",", "")), storage[1].replace(",", ""))
         if tier > 2:
             continue
         names[base] = re.sub("§.", "", item["displayname"]).rsplit(" ", 1)[0]

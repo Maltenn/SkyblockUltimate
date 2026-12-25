@@ -116,6 +116,15 @@ class BingoMinionsTest {
                         List.of(GameText.of("✔ Tier I"), GameText.of("✖ Tier II"))))));
     }
 
+    @Test void nothingThatCannotBeCrafted() {
+        // The Fishing Minion left in 0.28, the Sven Minion needs Wolf Slayer 4.
+        hold("RAW_FISH", 64, "RAW_FISH", 64, "FISHING_ROD", 1);
+        assertFalse(next().contains("Fishing"), next());
+        hold("WOLF_TOOTH", 64, "WOLF_TOOTH", 64, "WOLF_TOOTH", 64, "WOLF_TOOTH", 64, "ENCHANTED_BONE", 64, "ENCHANTED_BONE", 64,
+                "WOOD_SWORD", 1);
+        assertFalse(next().contains("Sven"), next());
+    }
+
     @Test void onlyOnBingoAndNoSlayerMinions() {
         hold("REVENANT_FLESH", 64, "REVENANT_FLESH", 64, "REVENANT_FLESH", 64, "ENCHANTED_ROTTEN_FLESH", 64, "WOOD_SWORD", 1);
         assertFalse(next().contains("Revenant"), next());

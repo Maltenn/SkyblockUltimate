@@ -14,6 +14,10 @@ record RecipeBookDetails(Recipes recipes, Prices prices, CraftCosts costs, Setti
                          Values values, InventoryQuery inventory, Trackers trackers) {
     private static final ValueKey<Boolean> MOLTEN_FORGE = ValueKey.of("mayor.perk.molten_forge.active", Boolean.class);
 
+    /** Heart of the Mountain, read by the mining features. Unknown holds nothing back. */
+    private static final ValueKey<Long> HOTM = ValueKey.of("mining.hotm_tier", Long.class);
+    private static final String NEEDS_HOTM = "Needs HotM ";
+
     RecipeBookDetails(Recipes recipes, Prices prices, CraftCosts costs, Settings settings, Values values,
                       InventoryQuery inventory) {
         this(recipes, prices, costs, settings, values, inventory, null);
@@ -82,12 +86,19 @@ record RecipeBookDetails(Recipes recipes, Prices prices, CraftCosts costs, Setti
                             .ifPresent(e -> stock.merge(key, e.amount(), Long::sum))));
             long missing = missing(parts, stock);
             boolean funded = recipe.coins() <= values.get(SkyblockValues.PURSE).orElse(0L);
-            fields.put("craftable", missing == 0 && funded);
+            boolean allowed = allowed(recipe);
+            fields.put("craftable", missing == 0 && funded && allowed);
             if (missing > 0) lore.add("Missing: " + missing + (missing == 1 ? " item" : " items"));
             if (!funded) lore.add("Not enough coins");
-            if (missing == 0 && funded) lore.add("Can make now");
+            if (missing == 0 && funded && allowed) lore.add("Can make now");
         }
         return Map.copyOf(fields);
+    }
+
+    private boolean allowed(Recipe recipe) {
+        long tier = values.get(HOTM).orElse(Long.MAX_VALUE);
+        return recipe.requirement().filter(need -> need.startsWith(NEEDS_HOTM))
+                .map(need -> Long.parseLong(need.substring(NEEDS_HOTM.length())) <= tier).orElse(true);
     }
 
     /** What a drop is worth per kill before Magic Find, negative if unknown. */
