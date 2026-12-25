@@ -118,6 +118,19 @@ class RecordingGuideTest {
     }
 
     @Test
+    void loreOfTheProgressMenusTicksOnlyInThem() {
+        RecordingGuide guide = new RecordingGuide(catalog, List.of());
+        var item = new Facts.MenuContents(1, List.of(new io.github.maltenn.skyblockultimate.domain.fact.SlotItem(10,
+                "minecraft:paper", null, 1, text("Suus"), List.of(text("This task can only be completed once!")))));
+        guide.accept(new Facts.MenuOpened(1, text("Large Chest"), 54), ignored -> {});
+        guide.accept(item, ignored -> {});
+        assertFalse(item(guide, "lore.progress.task_open").done());
+        guide.accept(new Facts.MenuOpened(1, text("Miscellaneous ➜ Abiphone Contac"), 54), ignored -> {});
+        guide.accept(item, ignored -> {});
+        assertTrue(item(guide, "lore.progress.task_open").done());
+    }
+
+    @Test
     void skillXpMustAppearOnTheActionBar() {
         RecordingGuide guide = new RecordingGuide(catalog, List.of());
         GameText message = text("123/123     +3 Mining (45.2%)     100/100");

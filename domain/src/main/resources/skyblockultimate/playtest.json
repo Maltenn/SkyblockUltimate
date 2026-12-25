@@ -3093,6 +3093,7 @@
             "Go to Maddox (Hub tavern)",
             "Click Maddox, open RNG Meter",
             "Inspect locked tiers and level rewards",
+            "Hover each boss and tier: note any kill count line",
             "Check RNG lore with and without a drop selected",
             "Call Maddox: answered, unanswered, poor reception",
             "Back, start any slayer quest"
@@ -4638,7 +4639,8 @@
             "Press Tab: read your commissions",
             "Go to one commission's area",
             "Mine for a minute, use ability",
-            "Check ability status in Tab"
+            "Check ability status in Tab",
+            "In Commissions, open Commission Milestones, hover its items"
           ],
           "judge": [
             "Mining Fatigue icon gone; debuffs still show",
@@ -7032,6 +7034,7 @@
             "Optional: record +1 and the lore before and after a key",
             "Hover timed and free chests for expiry units and cost",
             "Press Tab and note the Essence widget lines",
+            "Mort: open your Catacombs Profile, hover each floor",
             "Claim a chest with a rare item, record the chat lines"
           ],
           "judge": [
@@ -9732,7 +9735,7 @@
             "Open your Hunting Box, then every /attributemenu page",
             "/pets: hover your pet",
             "/wardrobe and Loadouts: hover a full and a locked one",
-            "SkyBlock Leveling: open Tasks, then Core"
+            "SkyBlock Leveling: open Tasks, Core, then a task's own page"
           ],
           "judge": [
             "Every panel agrees with its menu",

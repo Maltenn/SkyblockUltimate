@@ -109,6 +109,20 @@ public final class SkyblockValues {
     /** Type of the open SkyBlock menu, for example {@code bazaar}; absent while no known menu is open. */
     public static final ValueKey<String> MENU = ValueKey.of("skyblock.menu", String.class);
 
+    // What the profile did before, from pages the player opened since the game started. Kept over a warp.
+
+    /** SkyBlock XP tasks with their steps, from SkyBlock Leveling. */
+    public static final ValueKey<XpTasks> XP_TASKS = ValueKey.of("skyblock.xp_tasks", XpTasks.class);
+    /** Unlocked and locked warps, from Fast Travel and its island pages. */
+    public static final ValueKey<WarpAccess> WARP_ACCESS = ValueKey.of("skyblock.warp_access", WarpAccess.class);
+    /** Dungeon boss and Kuudra counts, from Boss Collections. */
+    public static final ValueKey<BossCollections> BOSS_COLLECTIONS =
+            ValueKey.of("skyblock.boss_collections", BossCollections.class);
+    /** Unique minions crafted, from Crafted Minions. */
+    public static final ValueKey<Long> CRAFTED_MINIONS = ValueKey.of("skyblock.crafted_minions", Long.class);
+    /** Minions that can be placed, from Crafted Minions. */
+    public static final ValueKey<Long> MINION_LIMIT = ValueKey.of("skyblock.minion_limit", Long.class);
+
     /**
      * Tenths of a second since your fishing bobber settled in water or lava ({@code 123} is 12.3 s);
      * absent while no bobber is out.

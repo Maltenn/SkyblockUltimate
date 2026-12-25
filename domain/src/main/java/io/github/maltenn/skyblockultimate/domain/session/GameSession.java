@@ -56,6 +56,7 @@ import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.menu.MenuState;
 import io.github.maltenn.skyblockultimate.domain.menu.MenuTypes;
+import io.github.maltenn.skyblockultimate.domain.menu.ProgressState;
 import io.github.maltenn.skyblockultimate.domain.pet.PetReader;
 import io.github.maltenn.skyblockultimate.domain.profile.ProfileState;
 import io.github.maltenn.skyblockultimate.domain.sidebar.SidebarParser;
@@ -108,6 +109,7 @@ public final class GameSession {
     private final SidebarState sidebar;
     private final TabState tab;
     private final MenuState menus;
+    private final ProgressState progress;
     private final ProfileState profile;
     private final ActionBarState actionBarState;
     private final MobState mobs;
@@ -266,6 +268,7 @@ public final class GameSession {
         this.tab = new TabState(
                 new TabListParser(patterns), new PublishedValues(values), kernel.events(), profile, unparsed);
         this.menus = new MenuState(patterns, new PublishedValues(values), kernel.events(), unparsed);
+        this.progress = new ProgressState(patterns, new PublishedValues(values));
         this.actionBarState = new ActionBarState(patterns, new PublishedValues(values), kernel.events());
         this.contextValues = new PublishedValues(values);
         this.networkValues = new PublishedValues(values);
@@ -284,6 +287,7 @@ public final class GameSession {
                 tab.forgetWidget("Commissions");
             }
             profileId = next;
+            guard(MENU, "progress", () -> progress.profile(next));
         });
         new PetReader(patterns, kernel.events(), chat, () -> tabList);
         kernel.services().register(SkyblockState.class, new SkyblockState() {
@@ -456,6 +460,7 @@ public final class GameSession {
                 if (menu != null && menu.containerId() == contents.containerId()) {
                     menuContents = contents;
                     guard(MENU, "menu", () -> menus.contents(contents));
+                    guard(MENU, "progress", () -> menus.menu().ifPresent(progress::accept));
                 }
             }
             case Facts.MenuClosed closed -> {
@@ -528,6 +533,7 @@ public final class GameSession {
             guard(SIDEBAR, "sidebar", sidebar::leaveSkyblock);
             guard(TAB, "tab list", tab::leaveSkyblock);
             guard(MENU, "menu", menus::leaveSkyblock);
+            guard(MENU, "progress", progress::leaveSkyblock);
             guard(ACTION_BAR, "action bar", actionBarState::leaveSkyblock);
             guard(MOBS, "mobs", mobs::clear);
             profile.leaveSkyblock();

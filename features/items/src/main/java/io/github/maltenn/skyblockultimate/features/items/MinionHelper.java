@@ -188,6 +188,10 @@ public final class MinionHelper implements Feature {
                 reset(id.isPresent());
             }
         }));
+        context.own(values.observe(SkyblockValues.CRAFTED_MINIONS, ignored -> {
+            progress();
+            if (page != null) refresh();
+        }));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> {
             if (home()) visibility();
             else update(null);
@@ -218,9 +222,14 @@ public final class MinionHelper implements Feature {
             toSlot.clear();
             return;
         }
-        int count = data.uniqueCrafts();
+        int count = crafts();
         unique.set((long) count);
         CraftedMinions.nextSlot(count).ifPresentOrElse(s -> toSlot.set((long) s.remaining()), toSlot::clear);
+    }
+
+    /** The menu's own total covers every page at once; without it, what the opened pages listed. */
+    private int crafts() {
+        return values.get(SkyblockValues.CRAFTED_MINIONS).map(Long::intValue).orElseGet(book.crafted()::uniqueCrafts);
     }
 
     private void read(Menu current) {
@@ -318,14 +327,16 @@ public final class MinionHelper implements Feature {
         }
         var data = book.crafted();
         var next = MinionCards.open(data);
-        var slot = CraftedMinions.nextSlot(data.uniqueCrafts()).map(s -> upgrades().path(next, s.remaining()));
+        var slot = CraftedMinions.nextSlot(crafts()).map(s -> upgrades().path(next, s.remaining()));
         if (data.complete() && slot.filter(MinionUpgrades.Path::complete).isPresent()) slotCost.set(slot.get().coins());
         else slotCost.clear();
         if (settings.get(CHEAPEST)) {
             var all = new ArrayList<MinionUpgrades.Upgrade>();
             next.forEach((name, tier) -> upgrades().upgrade(name, tier).ifPresent(all::add));
             int rows = settings.get(ROWS).intValue();
-            show(MinionCards.overview(data, all.stream().sorted(MinionUpgrades.CHEAPEST).limit(rows).toList(),
+            show(MinionCards.overview(data, crafts(),
+                    data.complete() || values.get(SkyblockValues.CRAFTED_MINIONS).isPresent(),
+                    all.stream().sorted(MinionUpgrades.CHEAPEST).limit(rows).toList(),
                     slot, next.size() - all.size()));
         }
         hover = panels.addHover(owner, (view, item, shift) -> {

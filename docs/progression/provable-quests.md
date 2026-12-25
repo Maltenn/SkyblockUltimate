@@ -29,14 +29,14 @@ each quest (`proof` in the data):
 | `collection_tier` | state | Collections menus (open each category once) |
 | `catacombs_level` | state | Your Skills menu (Dungeoneering) or Mort's menus |
 | `slayer_level` | state | Maddox's Slayer menu |
-| `slayer_boss` | state | Slayer menu lore lists kills per tier (unverified); the SkyBlock Leveling tasks too |
-| `dungeon_floor` | state | Catacombs menus show completions per floor (unverified); live from the end-of-run chat |
+| `slayer_boss` | state | Beating a tier once: the task "Defeat Slayers" (`skyblock.xp_tasks`, verified). Kills per tier: no reader, needs a recording |
+| `dungeon_floor` | state | Clearing it once: the task "Complete Dungeons", or a boss count above 0 (`skyblock.boss_collections`), both verified. Completions per floor: no reader, needs a recording; live from the end-of-run chat |
 | `hotm_tier` | state | Heart of the Mountain menu |
 | `garden_level` | state | Garden Desk menu |
 | `museum_donations` | state | Your Museum menu |
 | `bestiary_tier` | state | Bestiary menus |
-| `minion_craft` | state | Crafted Minions menu |
-| `unlock_warp` | state | Fast Travel menu |
+| `minion_craft` | state | Crafted Minions menu; the total is `skyblock.crafted_minions` (verified) |
+| `unlock_warp` | state | Fast Travel menu and its island pages (`skyblock.warp_access`, verified) |
 | `obtain_item` | state | Inventory, armour, equipment, storage once opened, Museum. **Only while the player still has it** |
 | `kill_mob` | live | Counted while playing. Use `bestiary_tier` instead when a past count should count |
 | `kill_boss` | live | Boss chat while playing; first kills also show in the SkyBlock Leveling tasks (see below) |
@@ -54,8 +54,13 @@ Many one-off "firsts" that would otherwise be **live** are SkyBlock XP tasks, so
 them after the fact: first dragon kills per type, Kuudra tiers, Arachne, slayer boss tiers,
 dungeon floors and Master Mode floors, Harp songs, bank upgrades, Fast Travel scrolls, Jacob gold
 medals per crop, event perk shops, Hoppity and Spooky brackets, HotM and HotF tiers, Essence shop
-perks. **Unverified**: how much detail the lore shows per task (a total or each step) needs a
-recording of those sub-menus; it is on the `/sbu guide` list once its patterns exist.
+perks.
+
+**What the lore shows** (verified, live tour of 2026-12-14): every task with a maximum shows its
+XP (`255/255 XP`); a task made of steps also lists them with ✔ or ✖, some with a count
+(`✔ Defeat Revenant Horror (5/5)`). The list stops after 14 steps (`And 13 more...`); the task's
+own page holds the rest. The mod reads all of it as `skyblock.xp_tasks`: see
+[game-state.md](../game-state.md#what-the-profile-did-before-the-mod).
 
 ## Milestones by area
 
@@ -78,17 +83,17 @@ recording of those sub-menus; it is on the `/sbu guide` list once its patterns e
 | Bestiary | Family tier, milestone N | state | Bestiary menus (sync per area) |
 | Combat | Kill N of a mob | live | Prefer a Bestiary tier |
 | Slayers | Slayer level N | state | Maddox's menu (sync) |
-| Slayers | Kill a tier N boss | state | Slayer menu lore or SkyBlock Leveling tasks (unverified); live from `SLAYER QUEST COMPLETE` |
+| Slayers | Kill a tier N boss | state | SkyBlock Leveling task "Defeat Slayers" (verified, tiers beaten in order); live from `SLAYER QUEST COMPLETE` |
 | Slayers | Spend RNG meter, get a specific drop | live | `RARE DROP` chat; the drop itself is state while owned |
-| The End | First kill of each dragon type | state | SkyBlock Leveling task (unverified detail) |
+| The End | First kill of each dragon type | state | SkyBlock Leveling task "Slay Dragons", one step per type (verified) |
 | The End | Place Summoning Eyes, kill N Zealots | live | Chat; Zealots also via Bestiary (state) |
 | Dungeons | Catacombs level, class levels | state | Skills menu, Mort's class menus |
-| Dungeons | Clear floor N (normal or Master) | state | Completions per floor in Catacombs menus, SkyBlock Leveling tasks (unverified) |
-| Dungeons | S or S+ rank on a floor | state, probably | Best score per floor shows in the Catacombs menus (unverified); live from the end-of-run score |
+| Dungeons | Clear floor N (normal or Master) | state | SkyBlock Leveling task "Complete Dungeons" (verified, floors cleared in order) |
+| Dungeons | S or S+ rank on a floor | state, probably | Best score per floor may show in Mort's Catacombs Profile (no reader, needs a recording); live from the end-of-run score |
 | Dungeons | Solve a puzzle, find N secrets | live | Dungeon chat and tab list during the run; total secrets found may show in the profile menu (unverified) |
 | Mining | HotM tier N, perk levels | state | Heart of the Mountain menu (sync) |
 | Mining | Reach Dwarven Mines, Crystal Hollows, Glacite | state / live | Fast Travel for warps; otherwise location |
-| Mining | Commissions completed (total) | state | Commission Milestones menu shows milestone tiers; individual completions live |
+| Mining | Commissions completed (total) | state | SkyBlock Leveling task "Commission Milestones" gives the XP earned (verified); the menu itself has no reader yet; individual completions live |
 | Mining | Place all crystals in the Nucleus | live | Tab list during the run; first time is a SkyBlock Leveling task |
 | Mining | Forge an item (Mithril Drill...) | state while owned | Item; Forge recipe book shows recipes unlocked |
 | Mining | Fossils, corpses, scatha kills | live / state | Fossil collection menu, Bestiary for scatha |
@@ -98,7 +103,7 @@ recording of those sub-menus; it is on the `/sbu guide` list once its patterns e
 | Farming | Jacob medals, contest brackets | state | Jacob's "Claim your rewards" menu shows medal totals; SkyBlock Leveling has gold medals per crop |
 | Farming | Kill N pests | live / state | Live from chat; Bestiary has pest families |
 | Fishing | Fishing level, sea creature kills | state | Skills menu, Bestiary (sea creatures are families) |
-| Fishing | Trophy fish caught (each fish and tier) | state | Odger's Trophy Fishing menu (unverified detail) |
+| Fishing | Trophy fish caught (each fish and tier) | state | Odger's Trophy Fishing menu (`fishing.trophy_collection`; wording from SkyHanni) |
 | Fishing | Catch a specific rare creature for the first time | state | Bestiary family tier 1 |
 | Hunting | Hunting level, shards in the Hunting Box, attribute levels | state | Hunting Skill menu, Hunting Box, Attribute Menu |
 | Museum | N items donated, milestone N, specific item donated | state | Your Museum menu (sync); not on Stranded or Bingo |
@@ -115,7 +120,7 @@ recording of those sub-menus; it is on the `/sbu guide` list once its patterns e
 | Crimson Isle | Faction quests, minibosses | live | Town Board chat; daily, so they repeat anyway |
 | Crimson Isle | Dojo belts and test ranks | state | Master Tao's Challenges menu shows rank per test |
 | Kuudra | Clear tier N | state | Kuudra tier completions are a SkyBlock Leveling task; Kuudra collection in Collections |
-| Rift | Enigma Souls found (N/52) | live, then state | Chat while finding; the total may show in a Rift menu or the Enigma Cloak (unverified) |
+| Rift | Enigma Souls found (N/52) | live, then state | Chat while finding; the Rift Guide pages list each soul (`world.enigma_souls`, wording from SkyHanni) |
 | Rift | Rift areas reached, Mirrorverse done, Timecharms | live / state | Location live; Timecharms are items (state while owned); Mirrorverse reward claimed shows in its menu |
 | Rift | Vampire slayer level | state | Rift slayer menu |
 | Events | Mythological kills (Diana), Spooky candy, Jerry, Hoppity rabbits | state | SkyBlock Leveling tasks, Bestiary (Mythological), Hoppity's collection menu |
@@ -154,9 +159,13 @@ them.
 
 ## Open points
 
-- Verify the menu lore this depends on with a recording: SkyBlock Leveling tasks per category,
-  Slayer kills per tier, Catacombs completions and best scores, Trophy Fishing, Rift soul count.
-  Each becomes a menu pattern and joins `/sbu guide`.
+- Still without a reader, because neither a reference mod nor our recordings hold the lore: Slayer
+  kills per tier at Maddox, completions and best scores in the Catacombs Profile, and the
+  Commission Milestones menu. The guided playtest asks for each (`slayer_start`, the Dungeon Hub
+  step, `commissions`).
+- The `skyblock.*` readings above are kept per profile until the game closes, not saved. A quest
+  that needs them after a restart has to store its own result, or ask for a sync again.
+- A boss collection is a count of collection progress, not of runs: a Master Mode kill counts twice.
 - Co-op: collections and some unlocks are shared by the co-op; a quest for "your" Wheat collection
   completes from the co-op total. Probably fine; say so in quest text where it matters.
 - `obtain_item` only proves what the player still has. For "craft X once" goals, a collection or

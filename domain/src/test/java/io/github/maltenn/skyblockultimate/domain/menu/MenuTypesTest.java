@@ -91,6 +91,16 @@ class MenuTypesTest {
     }
 
     @Test
+    void progressMenusAreNotBazaarItems() {
+        assertEquals("xp_tasks", recognise("Tasks ➜ Core").orElseThrow().type());
+        assertEquals("xp_tasks", recognise("Ways to Level Up").orElseThrow().type());
+        assertEquals("bazaar_item", recognise("Mining ➜ Iron").orElseThrow().type());
+        assertEquals("bestiary", recognise("Fishing ➜ Lava").orElseThrow().type());
+        assertEquals("fast_travel", recognise("Hub Warps").orElseThrow().type());
+        assertEquals("catacombs_profile", recognise("Catacombs Profile").orElseThrow().type());
+    }
+
+    @Test
     void terminalLetters() {
         for (String letter : List.of("A", "S")) {
             var match = recognise("What starts with: '" + letter + "'?").orElseThrow();

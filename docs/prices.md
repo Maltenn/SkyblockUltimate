@@ -2770,7 +2770,8 @@ on your own island while a minion needs attention.
 - `items.minion_next_cost` and `items.minion_next_ready` clear on menu close or unknown readings.
   `items.minion_ready` fires once per minion and target tier during activation with `minion` and `tier`.
 - `items.minion_slot_cost` is the slot cost while a Crafted Minions page is open.
-- `items.minion_unique_crafts` counts seen ticks. `items.minion_crafts_to_next_slot` clears at the cap.
+- `items.minion_unique_crafts` is the menu's own total (`Crafted minions: 668/798`), known from the first page;
+  without it, the ticks seen so far. `items.minion_crafts_to_next_slot` clears at the cap.
 - `items.minions_placed`, `items.minion_slots` and `items.minions_attention` clear away from the
   island or without the widget. Attention includes grouped counts. `items.minion_status` carries
   `minion`, `tier` and `status` on entering attention, independently of alerts. The same name and

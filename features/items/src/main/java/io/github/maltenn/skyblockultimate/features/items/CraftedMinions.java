@@ -14,7 +14,7 @@ import java.util.TreeSet;
 record CraftedMinions(Map<String, Icon> icons, int pages, Set<Integer> seen) {
     // Unique-craft thresholds from docs/game/economy-minions.md, excluding profile upgrades.
     private static final int[] MILESTONES = {0, 5, 15, 30, 50, 75, 100, 125, 150, 175, 200,
-            225, 250, 275, 300, 350, 400, 450, 500, 550, 600, 650};
+            225, 250, 275, 300, 350, 400, 450, 500, 550, 600, 650, 700};
     static final CraftedMinions EMPTY = new CraftedMinions(Map.of(), 0, Set.of());
 
     record Icon(String name, SortedSet<Integer> crafted, SortedSet<Integer> listed) {
