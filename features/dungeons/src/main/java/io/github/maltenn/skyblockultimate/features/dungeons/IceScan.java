@@ -17,6 +17,34 @@ record IceScan(Vec3 player) {
                 && (ICE.equals(b.block()) || PACKED.equals(b.block()));
     }
 
+    /** The three squares of the known room: their first corner, size and ice height. Source: Odin IceFillSolver.kt. */
+    private static final int[][] SQUARES = {{14, 7, 3, 69}, {13, 12, 5, 70}, {12, 19, 7, 71}};
+
+    /** Reads the squares where the room has them, with the way in and out. A square not loaded yet is left out. */
+    static List<IceBoard> read(List<BlockSeen> placed, Function<Vec3, Optional<String>> above, boolean aboveAvailable,
+            RoomFrame frame) {
+        var ice = new HashMap<Vec3, String>();
+        for (var block : placed) if (floor(block)) ice.put(block.position(), block.block());
+        var boards = new ArrayList<IceBoard>();
+        for (int[] square : SQUARES) {
+            int n = square[2];
+            var a = PuzzleRoom.world(frame, square[0], square[3], square[1]);
+            var b = PuzzleRoom.world(frame, square[0] + n - 1, square[3], square[1] + n - 1);
+            int x = (int) Math.min(a.x(), b.x()), z = (int) Math.min(a.z(), b.z());
+            var patch = new HashMap<Vec3, String>();
+            for (int i = 0; i < n * n; i++) {
+                var p = new Vec3(x + i % n, a.y(), z + i / n);
+                if (ice.containsKey(p)) patch.put(p, ice.get(p));
+            }
+            if (patch.size() * 2 < n * n) continue;
+            var in = PuzzleRoom.world(frame, 15, square[3], square[1]);
+            var out = PuzzleRoom.world(frame, 15, square[3], square[1] + n - 1);
+            boards.add(board(n, (int) a.y(), x, z, patch, above, aboveAvailable)
+                    .oriented(new Cell((int) in.x() - x, (int) in.z() - z), new Cell((int) out.x() - x, (int) out.z() - z)));
+        }
+        return boards;
+    }
+
     List<IceBoard> read(List<BlockSeen> placed, Function<Vec3, Optional<String>> above, boolean aboveAvailable) {
         if (placed == null) return List.of();
         var remaining = new LinkedHashMap<Vec3, String>();
@@ -50,26 +78,30 @@ record IceScan(Vec3 player) {
             }
             int n = maxX - x + 1;
             if ((n != 3 && n != 5 && n != 7) || maxZ - z + 1 != n || patch.size() * 2 < n * n) continue;
-            var tiles = new ArrayList<Tile>();
-            boolean known = aboveAvailable && above != null;
-            for (int i = 0; i < n * n; i++) {
-                var p = new Vec3(x + i % n, seed.y(), z + i / n);
-                String id = patch.get(p);
-                if (id == null) {
-                    tiles.add(Tile.BLOCKED);
-                    continue;
-                }
-                var top = aboveAvailable && above != null ? above.apply(p) : Optional.<String>empty();
-                String upper = top == null ? null : top.orElse(null);
-                if (upper == null) known = false;
-                tiles.add(upper != null && !"minecraft:air".equals(upper) ? Tile.BLOCKED
-                        : PACKED.equals(id) ? Tile.WALKED : Tile.FREE);
-            }
-            boards.add(new IceBoard(n, (int) seed.y(), x, z, tiles,
-                    Axis.Z.edge(n, 0), Axis.Z.edge(n, n - 1), known));
+            boards.add(board(n, (int) seed.y(), x, z, patch, above, aboveAvailable));
         }
         boards.sort(Comparator.comparingInt(IceBoard::y));
         return boards.stream().map(b -> orient(b, boards)).toList();
+    }
+
+    private static IceBoard board(int n, int y, int x, int z, Map<Vec3, String> patch,
+            Function<Vec3, Optional<String>> above, boolean aboveAvailable) {
+        var tiles = new ArrayList<Tile>();
+        boolean known = aboveAvailable && above != null;
+        for (int i = 0; i < n * n; i++) {
+            var p = new Vec3(x + i % n, y, z + i / n);
+            String id = patch.get(p);
+            if (id == null) {
+                tiles.add(Tile.BLOCKED);
+                continue;
+            }
+            var top = aboveAvailable && above != null ? above.apply(p) : Optional.<String>empty();
+            String upper = top == null ? null : top.orElse(null);
+            if (upper == null) known = false;
+            tiles.add(upper != null && !"minecraft:air".equals(upper) ? Tile.BLOCKED
+                    : PACKED.equals(id) ? Tile.WALKED : Tile.FREE);
+        }
+        return new IceBoard(n, y, x, z, tiles, Axis.Z.edge(n, 0), Axis.Z.edge(n, n - 1), known);
     }
 
     private IceBoard orient(IceBoard b, List<IceBoard> boards) {

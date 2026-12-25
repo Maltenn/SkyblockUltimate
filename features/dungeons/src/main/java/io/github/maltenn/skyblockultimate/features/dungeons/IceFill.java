@@ -52,6 +52,7 @@ public final class IceFill implements Feature {
     private Scheduler scheduler;
     private InstantSource time;
     private IceMarks marks;
+    private PuzzleRoom room;
     private Pattern name;
     private ValuePublisher<String> state;
     private ValuePublisher<Long> number;
@@ -87,6 +88,7 @@ public final class IceFill implements Feature {
         scheduler = context.scheduler();
         time = context.service(InstantSource.class);
         marks = new IceMarks(context);
+        room = new PuzzleRoom(context, () -> scanned = false, "Ice Fill");
         var values = context.service(Values.class);
         state = context.own(values.publish(STATE));
         number = context.own(values.publish(BOARD));
@@ -110,6 +112,7 @@ public final class IceFill implements Feature {
             if (clock.update(DungeonText.lines(event.sidebar())) && running) {
                 reset();
                 end.clear();
+                room.forget();
             }
         });
         context.on(TabWidgetChanged.class, event -> refresh());
@@ -221,7 +224,8 @@ public final class IceFill implements Feature {
         if (scanned && signature == current) return;
         scanned = true;
         signature = current;
-        var boards = new IceScan(feet).read(rows, mobs::blockAbove, mobs.blockAboveAvailable());
+        var boards = room.frame() == null ? new IceScan(feet).read(rows, mobs::blockAbove, mobs.blockAboveAvailable())
+                : IceScan.read(rows, mobs::blockAbove, mobs.blockAboveAvailable(), room.frame());
         if (board != null && standing != null && board.cellAt(feet).isEmpty()) {
             boolean next = boards.stream().anyMatch(b -> b.number() == board.number() + 1 && b.cellAt(feet).isPresent());
             if (remaining == 0 && (standing.equals(board.exit()) || next)) complete();
