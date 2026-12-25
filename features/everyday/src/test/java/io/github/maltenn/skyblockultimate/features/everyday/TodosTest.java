@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -194,6 +195,23 @@ class TodosTest {
         assertEquals("bar", fields.getLast().get("source"));
         assertEquals(3, events.size());
         assertThrows(IllegalArgumentException.class, () -> edit("chat fuel tab: ab"));
+    }
+
+    @Test void aTextThatComesRightAfterTheTaskWasAddedCounts() {
+        var title = GameText.of("SKYBLOCK");
+        game.accept(new Facts.Scoreboard(title, List.of(GameText.of("Slayer Quest"), GameText.of(" Slay the boss!"))));
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY,
+                Stream.of("Info", "Quests:", " Aranya: WAITING").map(GameText::of).toList()));
+        advance(4);
+        edit("add boss Slayer boss");
+        edit("chat boss sidebar: Boss slain");
+        edit("add quest Quest");
+        edit("chat quest tab: Aranya: done");
+        game.accept(new Facts.Scoreboard(title, List.of(GameText.of("Slayer Quest"), GameText.of(" Boss slain!"))));
+        assertEquals("sidebar", fields.getLast().get("source"));
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY,
+                Stream.of("Info", "Quests:", " Aranya: DONE").map(GameText::of).toList()));
+        assertTrue(fields.stream().anyMatch(data -> "tab".equals(data.get("source"))), fields.toString());
     }
 
     @Test void resetsAndFallback() {

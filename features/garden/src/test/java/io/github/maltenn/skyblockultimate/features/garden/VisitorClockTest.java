@@ -45,6 +45,21 @@ class VisitorClockTest {
     }
 
     @Test
+    void everyPestTakesHalfAMinuteOff() {
+        clock.learn(600, 5);
+        clock.read(4, 5, false, now);
+        clock.read(5, -1, true, now);
+        clock.pestKilled();
+        clock.pestKilled();
+        assertFalse(tick(1, 0));
+        assertEquals(539, clock.behindIn());
+        assertFalse(tick(1, 0));
+        assertEquals(538, clock.behindIn(), "each counts once");
+        for (int i = 0; i < 18; i++) clock.pestKilled();
+        assertTrue(tick(1, 0), "the one that ends the wait is told too");
+    }
+
+    @Test
     void aQueueFoundFullHasNoKnownStart() {
         clock.learn(600, 5);
         clock.read(5, -1, true, now);

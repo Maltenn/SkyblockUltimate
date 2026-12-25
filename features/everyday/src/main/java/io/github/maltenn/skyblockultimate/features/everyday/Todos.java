@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.ActionBarReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -94,6 +95,8 @@ public final class Todos implements Feature {
     private final Map<String, Boolean> shown = new HashMap<>();
     private static final long SETTLE_MILLIS = 3_000;
     private long settled;
+    private boolean looked;
+    private SkyblockState state;
     private ZoneId zone;
     private boolean invalidZone;
 
@@ -104,6 +107,7 @@ public final class Todos implements Feature {
         tracker = context.service(Trackers.class).tracker(context.featureId());
         triggers = context.service(Triggers.class);
         time = context.service(InstantSource.class);
+        state = context.service(SkyblockState.class);
         values = context.service(Values.class);
         alerts = context.service(Alerts.class);
         open = context.own(values.publish(ValueKey.of("todos.open", Long.class)));
@@ -193,6 +197,8 @@ public final class Todos implements Feature {
         boolean listen = tasks.stream().anyMatch(t -> !t.trigger().isEmpty());
         boolean chat = reads(TodoWords.Where.CHAT);
         shown.clear();
+        looked = false;
+        look();
         sidebar = listen(sidebar, reads(TodoWords.Where.SIDEBAR), SidebarChanged.class,
                 event -> seen(TodoWords.Where.SIDEBAR, "", event.sidebar().lines()));
         tab = listen(tab, reads(TodoWords.Where.TAB), TabWidgetChanged.class, event -> seen(TodoWords.Where.TAB,
@@ -209,7 +215,10 @@ public final class Todos implements Feature {
             chatting.close();
             chatting = null;
         }
-        if (!tasks.isEmpty() && ticking == null) ticking = context.scheduler().every(20, () -> refresh(time.instant(), true));
+        if (!tasks.isEmpty() && ticking == null) ticking = context.scheduler().every(20, () -> {
+            look();
+            refresh(time.instant(), true);
+        });
         if (tasks.isEmpty() && ticking != null) {
             ticking.close();
             ticking = null;
@@ -238,7 +247,29 @@ public final class Todos implements Feature {
     /** After a start or a warp the sidebar and tab list fill in over a moment: what appears then was there before. */
     private void settle() {
         shown.clear();
+        looked = false;
         settled = time.millis() + SETTLE_MILLIS;
+    }
+
+    /**
+     * Notes what stands on screen once it has settled. Without it a line that never changed before the text came
+     * would pass for a first look, and the task would miss it.
+     */
+    private void look() {
+        if (looked || time.millis() < settled) return;
+        looked = true;
+        if (reads(TodoWords.Where.SIDEBAR)) note(TodoWords.Where.SIDEBAR, "", state.sidebar().lines());
+        if (reads(TodoWords.Where.TAB)) {
+            for (var widget : state.tabList().widgets()) note(TodoWords.Where.TAB, widget.name(), widget.lines());
+        }
+    }
+
+    private void note(TodoWords.Where where, String part, List<String> lines) {
+        if (lines.isEmpty()) return;
+        var lower = lines.stream().map(line -> line.toLowerCase(Locale.ROOT)).toList();
+        words.forEach((id, text) -> {
+            if (text.where() == where) shown.putIfAbsent(id + "|" + part, lower.stream().anyMatch(text::in));
+        });
     }
 
     private boolean reads(TodoWords.Where where) {

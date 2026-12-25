@@ -212,6 +212,10 @@ class PlotBordersTest {
             held.set(ItemReader.read(ItemReader.parseJson("{\"id\":\"SPRAYONATOR\"}"), "Sprayonator", List.of(), 1).orElseThrow());
             game.ticks(4);
             assertFalse(game.services().worldShapes().shapes().isEmpty());
+            location("hub");
+            location("garden");
+            move(-96, 0);
+            assertFalse(game.services().worldShapes().shapes().isEmpty(), "still in hand after a warp");
             settings.set(SPRAYONATOR, false);
             game.ticks(4);
             assertTrue(game.services().worldShapes().shapes().isEmpty());

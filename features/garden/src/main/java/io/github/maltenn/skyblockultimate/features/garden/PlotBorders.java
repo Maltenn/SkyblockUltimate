@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
@@ -108,9 +109,10 @@ public final class PlotBorders implements Feature {
             configure(settings);
             alerts.line("Plot borders: " + view.borders(), 1.5);
         });
-        spraying = false;
+        // It can be in hand on arrival already.
+        spraying = sprays(values.get(SkyblockValues.HELD_ITEM));
         ctx.own(values.observe(SkyblockValues.HELD_ITEM, item -> {
-            boolean holding = item.filter(i -> SprayTable.isSprayonator(i.id())).isPresent();
+            boolean holding = sprays(item);
             if (holding == spraying) return;
             spraying = holding;
             configure(settings);
@@ -138,6 +140,10 @@ public final class PlotBorders implements Feature {
             if (book.version() != before) save();
         });
         ctx.scheduler().every(4, this::sample);
+    }
+
+    private static boolean sprays(Optional<SkyblockItem> held) {
+        return held.filter(item -> SprayTable.isSprayonator(item.id())).isPresent();
     }
 
     private void configure(Settings s) {

@@ -180,7 +180,7 @@ public final class MetalDetector implements Feature {
         if (values.get(SkyblockValues.HELD_ITEM).filter(i -> !"DWARVEN_METAL_DETECTOR".equals(i.id())).isPresent()) return;
         checkTools();
         if (allTools && settings.get(STOP)) {
-            if (solver.readings() > 0) clearSearch();
+            if (!"done".equals(values.get(STATE).orElse(""))) clearSearch();
             state.set("done");
             hint.set("All four tools found");
             return;

@@ -51,6 +51,7 @@ public final class ComposterAway implements Feature {
     private Tracker tracker;
     private ValuePublisher<Long> left;
     private Seen seen;
+    private boolean known;
 
     @Override
     public void activate(FeatureContext context) {
@@ -63,8 +64,12 @@ public final class ComposterAway implements Feature {
         tracker = context.service(Trackers.class).tracker(context.featureId());
         left = context.own(values.publish(LEFT));
         seen = KEPT.open(context);
-        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
+        known = values.get(SkyblockValues.PROFILE_ID).isPresent();
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
             seen = KEPT.of(values);
+            // A stopped Composter reads the same from here on, so what came before the profile counts now.
+            if (!known && id.isPresent()) values.get(ComposterCost.EMPTY_IN).ifPresent(this::read);
+            known = id.isPresent();
             tick();
         }));
         context.own(values.observe(ComposterCost.EMPTY_IN, seconds -> seconds.ifPresent(this::read)));

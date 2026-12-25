@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.garden;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.Kept;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
@@ -86,6 +87,9 @@ public final class FarmingRate implements Feature {
     static final ValueKey<Long> MUSHROOM_ETA = ValueKey.of("garden.milestone.mushroom_eta", Long.class);
     static final ValueKey<String> BEST = ValueKey.of("garden.milestone.best", String.class);
 
+    /** The menu alone shows the mushroom count, so what came in since must outlive a warp. */
+    private static final Kept<CowMilestone> COWS = new Kept<>(CowMilestone::new);
+
     static final Duration WINDOW = Duration.ofSeconds(30);
     static final Duration IDLE = Duration.ofSeconds(20);
     /** Farming this long without a pause is a pace worth saving. */
@@ -164,7 +168,7 @@ public final class FarmingRate implements Feature {
         var best = context.own(values.publish(BEST));
         var mushroomTier = context.own(values.publish(MUSHROOM_TIER));
         var mushroomEta = context.own(values.publish(MUSHROOM_ETA));
-        var cow = new CowMilestone();
+        COWS.open(context);
         milestones.profile(values.get(SkyblockValues.PROFILE_ID).isPresent());
         var readings = new IncomeReadings(context);
         income = readings.open();
@@ -204,7 +208,7 @@ public final class FarmingRate implements Feature {
                 readings.clear();
                 mushroomTier.clear();
                 mushroomEta.clear();
-                cow.read(milestones.count("Mushroom"), 0, now.toEpochMilli());
+                COWS.of(values).read(milestones.count("Mushroom"), 0, now.toEpochMilli());
                 return;
             }
             String chosen = source(settings, prices);
@@ -215,7 +219,7 @@ public final class FarmingRate implements Feature {
             OptionalDouble price = price(prices, crop.get().itemId(), chosen);
             var result = readings.publish(now.toEpochMilli(), samples.getFirst().at().toEpochMilli(), rate * 3600,
                     price.orElse(-1), crop.get().name(), chosen, Duration.between(lastChange, now).toMillis() < 1000 && tool != null);
-            var beside = cow.read(milestones.count("Mushroom"), readings.cowPerHour(), now.toEpochMilli());
+            var beside = COWS.of(values).read(milestones.count("Mushroom"), readings.cowPerHour(), now.toEpochMilli());
             if (beside == null) {
                 mushroomTier.clear();
                 mushroomEta.clear();

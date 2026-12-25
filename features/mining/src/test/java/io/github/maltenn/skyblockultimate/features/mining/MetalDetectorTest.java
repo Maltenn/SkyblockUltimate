@@ -271,6 +271,7 @@ class MetalDetectorTest {
         inventory.add("DWARVEN_EMERALD_HAMMER");
         bar(5);
         assertEquals("done", values.get(MetalDetector.STATE).orElseThrow());
+        assertTrue(values.get(MetalDetector.DISTANCE).isEmpty());
         assertTrue(harness.services().worldShapes().shapes().isEmpty());
         inventory.clear();
         stand(TARGET.add(0, 0, 30), 30);

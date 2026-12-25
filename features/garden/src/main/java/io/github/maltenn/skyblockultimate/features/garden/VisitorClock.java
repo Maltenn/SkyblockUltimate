@@ -3,10 +3,12 @@ package io.github.maltenn.skyblockultimate.features.garden;
 /**
  * When the visitor queue will be full, and when the next visitor is due while it is. The tab list only says
  * "Queue Full!" then, but the game keeps counting: whoever makes room after that time gets the next one at once.
- * Every broken crop takes a tenth of a second off that wait (SkyHanni GardenVisitorTimer.kt), so this is an estimate.
+ * Every broken crop takes a tenth of a second off that wait and every pest half a minute (SkyHanni
+ * GardenVisitorTimer.kt), so this is an estimate.
  */
 final class VisitorClock {
     private static final double PER_BLOCK = 0.1;
+    private static final double PER_PEST = 30;
 
     private long interval;
     private long places;
@@ -17,6 +19,7 @@ final class VisitorClock {
     private double behind = -1;
     private double speed = 1;
     private long last;
+    private double pests;
 
     long interval() {
         return interval;
@@ -37,6 +40,10 @@ final class VisitorClock {
         count = -1;
     }
 
+    void pestKilled() {
+        pests += PER_PEST;
+    }
+
     /** @param seconds what the tab list says until the next visitor, -1 when it does not */
     void read(long visitors, long seconds, boolean isFull, long now) {
         if (!isFull && seconds < 0) return; // the line can be missing for a moment
@@ -45,6 +52,7 @@ final class VisitorClock {
             places = visitors;
             if (came && !full) {
                 behind = interval > 0 ? interval : -1;
+                pests = 0;
                 last = now;
             }
         } else {
@@ -61,7 +69,8 @@ final class VisitorClock {
     boolean tick(long now, double blocksPerSecond) {
         speed = 1 + PER_BLOCK * Math.max(0, blocksPerSecond);
         double before = behind;
-        if (full && behind > 0 && last > 0) behind = Math.max(0, behind - (now - last) / 1000.0 * speed);
+        if (full && behind > 0 && last > 0) behind = Math.max(0, behind - (now - last) / 1000.0 * speed - pests);
+        pests = 0;
         last = now;
         return before > 0 && behind == 0;
     }

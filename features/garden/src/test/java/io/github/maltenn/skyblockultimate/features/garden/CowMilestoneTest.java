@@ -17,6 +17,8 @@ class CowMilestoneTest {
         var later = first;
         for (int second = 3; second <= 12; second++) later = cow.read(0, 3_600, second * 1000);
         assertEquals(first.seconds() - 10, later.seconds());
+        assertNull(cow.read(-1, 0, 12_500), "a warp: the profile is not known yet");
+        assertEquals(later.seconds(), cow.read(0, 3_600, 12_900).seconds());
         assertTrue(cow.read(1_000_000, 3_600, 13_000).tier() > 1, "a fresh count replaces the estimate");
     }
 }

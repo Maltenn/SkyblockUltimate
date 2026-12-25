@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -69,6 +70,21 @@ class ComposterAwayTest {
         go("hub");
         pass(60);
         assertEquals(List.of(EMPTY), lines);
+    }
+
+    @Test
+    void oneFoundStoppedBeforeTheProfileIsKnownIsEmpty() {
+        assertTrue(values.get(ComposterAway.LEFT).orElseThrow() > 0);
+        go("hub");
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        go("garden");
+        assertTrue(values.get(SkyblockValues.PROFILE_ID).isEmpty());
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, Stream.of("Info", "Composter:",
+                " Organic Matter: 0", " Fuel: 0", " Time Left: INACTIVE", " Stored Compost: 9").map(GameText::of).toList()));
+        game.accept(new Facts.Chat(GameText.of("Profile ID: 12345678-1234-1234-1234-123456789ab1"), false));
+        assertEquals(0L, values.get(ComposterCost.EMPTY_IN).orElseThrow());
+        assertEquals(0L, values.get(ComposterAway.LEFT).orElseThrow());
     }
 
     @Test

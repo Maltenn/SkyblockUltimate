@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -68,6 +69,8 @@ public final class Visitors implements Feature {
         };
         profile.run();
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> profile.run()));
+        context.own(context.service(ChatPatterns.class).on(context.featureId(), PestLootPatterns.LOOT,
+                ignored -> timer.pestKilled()));
         context.scheduler().every(20, () -> {
             boolean ready = timer.tick(clock.millis(), values.get(BlocksPerSecond.BPS).orElse(0.0));
             // Beyond a minute whole minutes are enough, an estimate is no countdown.
