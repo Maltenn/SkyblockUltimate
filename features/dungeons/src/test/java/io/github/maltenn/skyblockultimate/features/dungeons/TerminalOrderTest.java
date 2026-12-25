@@ -208,4 +208,34 @@ class TerminalOrderTest {
         assertEquals(green, overlay(10));
         assertTrue(game.errors().isEmpty(), game.errors().toString());
     }
+
+    /** The items arrive from the top: some menus in our live recordings show half filled for one tick. */
+    private void framed(int slots, int done) {
+        var items = new ArrayList<SlotItem>();
+        for (int i = 0; i < slots; i++) {
+            boolean pane = (i / 9 == 1 || i / 9 == 2) && i % 9 > 0 && i % 9 < 8;
+            // 14 comes first, 1 last.
+            int number = pane ? i / 9 == 1 ? 24 - i : 26 - i : 1;
+            items.add(new SlotItem(i, "minecraft:" + (!pane ? "black" : number <= done ? "lime" : "red")
+                    + "_stained_glass_pane", null, number, GameText.of(""), List.of()));
+        }
+        game.accept(new Facts.MenuContents(1, items));
+    }
+
+    @Test
+    void aHalfFilledScreenIsNeitherSolvedNorReset() {
+        open();
+        framed(20, 9);
+        framed(36, 9);
+        game.accept(new Facts.MenuClosed(1));
+        now = now.plusMillis(50);
+        open();
+        framed(12, 10);
+        framed(36, 10);
+        assertEquals(List.of(Map.of("terminal", "order", "left", 5L, "total", 14L)), opened);
+        assertEquals(List.of(), resets);
+        assertEquals(List.of(), cleared);
+        framed(36, 14);
+        assertEquals(1, cleared.size());
+    }
 }

@@ -107,7 +107,17 @@ final class TermView {
     }
 
     /** Nothing of ours is in the board, so its progress is real. */
-    boolean settled() { return clicks.settled(); }
+    boolean settled() { return clicks.settled() && complete(); }
+
+    /**
+     * False while the items still arrive from the top, which our live recordings show for a tick in some menus. Terminals
+     * are framed with black panes, so without the last one a part is missing, and it would look like a lost or a
+     * finished one.
+     */
+    boolean complete() {
+        return game.menu().filter(menu -> menu.item(0).filter(i -> i.itemId().equals("minecraft:black_stained_glass_pane")).isPresent()
+                && menu.item(menu.slots() - 1).isEmpty()).isEmpty();
+    }
 
     /** The open board of this kind as it will be once the server has the player's clicks. */
     Optional<Menu> menu() {
