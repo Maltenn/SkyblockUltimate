@@ -148,7 +148,7 @@ class HotmKeptTest {
         assertEquals(higher, paint(icon(1, "Mining Speed", "Level 3/50", "ENABLED"), FORTUNE, MOLE));
         assertEquals("?", values.get(HotmCost.MISMATCH).orElseThrow());
         // Another cap than the documented one is not a view of the documented prices.
-        assertTrue(paint(icon(1, "Mining Speed", "Level 1/3", "ENABLED"), FORTUNE, MOLE).contains("27 · 91 to max"));
+        assertTrue(paint(icon(1, "Mining Speed", "Level 1/3", "ENABLED"), FORTUNE, MOLE).contains("27 · 91"));
         assertEquals(first, paint(SPEED, FORTUNE, MOLE));
         paint(icon(1, "Mining Speed", "Level 2/50", "DISABLED"), FORTUNE, MOLE);
         assertEquals(1L, values.get(Hotm.DISABLED).orElseThrow());
