@@ -68,6 +68,7 @@ public final class Fame implements Feature, Tooltips.ShiftProvider {
     private List<String> lore;
     private List<TooltipLine> normal;
     private List<TooltipLine> shifted;
+    private FameState.Rates shown;
 
     @Override
     public void activate(FeatureContext context) {
@@ -187,12 +188,9 @@ public final class Fame implements Feature, Tooltips.ShiftProvider {
         publish(nextMultiplier, rates.next());
         publish(votes, rates.votes() == 0 ? null : rates.votes());
         publish(nextVotes, rates.nextVotes() == 0 ? null : rates.nextVotes());
-        cache(rates);
-    }
-
-    private void cache(FameState.Rates rates) {
-        normal = FameLines.build(data, rates, false);
-        shifted = FameLines.build(data, rates, true);
+        shown = rates;
+        normal = null;
+        shifted = null;
     }
 
     @Override
@@ -203,6 +201,12 @@ public final class Fame implements Feature, Tooltips.ShiftProvider {
     @Override
     public List<TooltipLine> iconLines(List<String> hovered, boolean shiftDown) {
         if (lore == null || !lore.equals(hovered) || !settings.get(TOOLTIP)) return List.of();
-        return shiftDown && settings.get(LADDER) ? shifted : normal;
+        // Written for the first hover after a change.
+        if (shiftDown && settings.get(LADDER)) {
+            if (shifted == null) shifted = FameLines.build(data, shown, true);
+            return shifted;
+        }
+        if (normal == null) normal = FameLines.build(data, shown, false);
+        return normal;
     }
 }

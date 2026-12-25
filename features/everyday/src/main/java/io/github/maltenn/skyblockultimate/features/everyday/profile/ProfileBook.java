@@ -41,6 +41,7 @@ final class ProfileBook implements SheetSource {
 
     ProfileSheet current() { return current; }
     List<ProfileSheet> profiles() { return List.copyOf(sheets.reversed().values()); }
+    int count() { return sheets.size(); }
     String save() { return ProfileSheetCodec.save(sheets.values().stream().map(ProfileSheet::summary).toList()); }
     @Override public Optional<ProfileSheet> own(String key) { return Optional.ofNullable(sheets.get(key)); }
 }

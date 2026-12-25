@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.core;
 
+import io.github.maltenn.skyblockultimate.api.Id;
 import java.util.function.Consumer;
 
 /**
@@ -17,4 +18,9 @@ public interface CallbackGuard {
 
     /** The callback to keep instead of {@code callback}, called while it is being registered. */
     <T> Consumer<? super T> guard(String during, Consumer<? super T> callback);
+
+    /** The same for something that has an id: the words are only put together for an error. */
+    default <T> Consumer<? super T> guard(String during, Id what, Consumer<? super T> callback) {
+        return guard(during + what, callback);
+    }
 }

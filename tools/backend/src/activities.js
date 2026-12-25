@@ -16,3 +16,18 @@ export const ACTIVITIES = {
 export const TAGS = ['chill', 'fast', 'learning', 'experienced', 'new_players', 'voice', 'no_mic_ok', 'afk_ok'];
 
 export const isActivity = (a) => typeof a === 'string' && Object.hasOwn(ACTIVITIES, a);
+
+/** Why a listing can be reported. Presets only: a report is no place for more free text. */
+export const REPORT_REASONS = {
+  bad_language: 'Insults, slurs or sexual words',
+  contact_details: 'Asks for or shares contact details',
+  unsafe_adult: 'Makes a child feel unsafe',
+  bullying: 'Bullying or threats',
+  scam: 'Scam or real money',
+  bad_name: 'Offensive player name',
+  voice: 'Behaviour in the voice channel',
+  other: 'Something else',
+};
+
+/** The lobby (Durable Object) of an activity. */
+export const lobby = (env, activity) => env.LOBBIES.get(env.LOBBIES.idFromName(activity));

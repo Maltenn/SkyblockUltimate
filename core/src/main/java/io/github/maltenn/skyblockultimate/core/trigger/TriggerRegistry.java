@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.core.trigger;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.core.CallbackGuard;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import io.github.maltenn.skyblockultimate.core.ErrorSink;
 import java.util.ArrayList;
@@ -18,12 +19,18 @@ public final class TriggerRegistry implements Triggers {
 
     private final ClientThread thread;
     private final ErrorSink errors;
-    private final Map<Id, List<Consumer<Map<String, Object>>>> byTrigger = new HashMap<>();
+    private final Map<Id, List<Consumer<? super Map<String, Object>>>> byTrigger = new HashMap<>();
     private final List<TriggerListener> all = new ArrayList<>();
+    private CallbackGuard guard = CallbackGuard.NONE;
 
     public TriggerRegistry(ClientThread thread, ErrorSink errors) {
         this.thread = Objects.requireNonNull(thread);
         this.errors = Objects.requireNonNull(errors);
+    }
+
+    /** Wraps the listeners that subscribe from now on: the benchmark names whose they are. */
+    public void guardWith(CallbackGuard value) {
+        guard = Objects.requireNonNull(value);
     }
 
     @Override
@@ -31,7 +38,7 @@ public final class TriggerRegistry implements Triggers {
         thread.check("Triggers.fire");
         Objects.requireNonNull(trigger);
         Map<String, Object> copy = Map.copyOf(fields);
-        for (Consumer<Map<String, Object>> listener : List.copyOf(byTrigger.getOrDefault(trigger, List.of()))) {
+        for (Consumer<? super Map<String, Object>> listener : List.copyOf(byTrigger.getOrDefault(trigger, List.of()))) {
             run(trigger, () -> listener.accept(copy));
         }
         for (TriggerListener listener : List.copyOf(all)) {
@@ -43,10 +50,11 @@ public final class TriggerRegistry implements Triggers {
     public Subscription listen(Id trigger, Consumer<Map<String, Object>> listener) {
         thread.check("Triggers.listen");
         Objects.requireNonNull(listener);
-        List<Consumer<Map<String, Object>>> list = byTrigger.computeIfAbsent(Objects.requireNonNull(trigger),
+        Consumer<? super Map<String, Object>> guarded = guard.guard("trigger " + trigger, listener);
+        List<Consumer<? super Map<String, Object>>> list = byTrigger.computeIfAbsent(Objects.requireNonNull(trigger),
                 t -> new ArrayList<>());
-        list.add(listener);
-        return () -> list.remove(listener);
+        list.add(guarded);
+        return () -> list.remove(guarded);
     }
 
     @Override

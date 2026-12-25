@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.Set;
+import java.util.function.Predicate;
 
 final class MenuFocusRules {
     private MenuFocusRules() {}
@@ -92,10 +93,15 @@ final class MenuFocusRules {
 
     /** The group of an open menu, with what only its contents or the island tell. */
     static Group group(Menu menu, String island) {
+        return group(menu, island, MenuItemPatterns::shop);
+    }
+
+    /** @param shop as {@link MenuItemPatterns#shop} */
+    static Group group(Menu menu, String island, Predicate<Menu> shop) {
         Group group = group(menu.type(), menu.title());
         if (group != Group.OTHER) return group == Group.MOTES && !rift(island) ? Group.OTHER : group;
         if (island.equals("private_island") && CHEST_TITLE.test(menu.title().strip())) return Group.ISLAND_CHEST;
-        if (menu.known() || !MenuItemPatterns.shop(menu)) return Group.OTHER;
+        if (menu.known() || !shop.test(menu)) return Group.OTHER;
         return rift(island) ? Group.MOTES : Group.NPC_SHOP;
     }
 
