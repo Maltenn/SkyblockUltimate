@@ -76,8 +76,9 @@ public final class PriceAlerts implements Feature, ModCommands.Command {
             if (price.isEmpty() || !(price.getAsDouble() > 0)) continue;
             double now = price.getAsDouble();
             if (alert.met(now)) {
-                // Said before this warp: the same news, not a new one.
-                if (!met.add(key) || news.again(key)) continue;
+                // Said before this warp: the same news, not a new one. Asked each time, so it stays fresh while the price stays.
+                boolean old = news.again(key);
+                if (!met.add(key) || old) continue;
                 String name = AlertList.name(alert.id(), prices);
                 reached.add(name + " is " + Format.coins(now));
                 triggers.fire(Id.of("items.price_alert"), Map.of("item", name, "item_id", alert.id(),
