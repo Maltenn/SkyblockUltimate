@@ -106,3 +106,5 @@ crystal hollows pass time left > mining.hollows_pass
 gwendolyn > mining.hollows_pass
 get scrap from sacks > mining.scrap_fetch
 suspicious scrap gfs > mining.scrap_fetch
+molten forge > mining.forge_timing
+start forge under cole > mining.forge_timing

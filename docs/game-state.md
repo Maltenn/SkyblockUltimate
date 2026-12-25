@@ -4037,6 +4037,17 @@ Reuses `chat.dungeon.boss_entry` and `chat.dungeon.run_end`.
 | `minecraft:firework`, `minecraft:happy_villager` | needs recording | SkyHanni RiftWiltedBerberisHelper.kt |
 | `minecraft:dead_bush` and `minecraft:air` transitions | needs recording | SkyHanni RiftWiltedBerberisHelper.kt for breaks, regrowth assumed |
 | `minecraft:entity.donkey.death`, `minecraft:entity.donkey.hurt` | needs recording | SkyHanni RiftWiltedBerberisHelper.kt |
+## Advent Calendar menu
+
+No reference mod reads it. All four are from our live recording 2026-12-14-menus.
+
+| Key | Confidence | Source | Whole title, item name or cleaned lore line |
+| --- | --- | --- | --- |
+| `menu.advent.title` | OBSERVED | SBU live recording 2026-12-14-menus | `SkyBlock Advent Calendar 2026` |
+| `menu.advent.day` | OBSERVED | same | `December 1st` |
+| `lore.advent.gift` | OBSERVED | same | ` 1st Gift ✔`, ` 2nd Gift ✖` |
+| `lore.advent.open` | OBSERVED | same | `Click to open!` |
+
 ## Century Raffle menus
 
 | Key | Confidence | Source | Whole title or cleaned lore line |

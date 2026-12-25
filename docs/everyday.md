@@ -219,6 +219,38 @@ minutes left) and `mayor.jerry_rotated` (zero-based `step`). Initial readings ar
 /sbu rule add vote trigger election.closing_soon do sound ping
 ```
 
+## Before Derpy (`everyday.derpy_ready`)
+
+A mayor with **AH Closed** shuts the Auction House the moment he takes office, and nobody knows the winner before.
+So this goes by the candidate who leads the vote: one chat line, 24 hours before voting closes, such as
+`If Derpy wins, the Auction House closes in 1d 0h · 2 auctions still open · minions make double, so empty them first`.
+A second line comes in the last hour, only while you still have auctions running. Both come once per election and
+profile, also after a warp or restart. It stays silent when he is behind, when his perks do not include AH Closed,
+when no votes are known, or on a profile that never opened the Auction House (Ironman, new players).
+
+The auction count is what Manage Auctions showed when you last opened it, minus sales announced in chat. Without a
+look there it is left out. The minion part needs his Turbo Minions perk.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `hours` | 24 | How long before voting closes, 1 to 72 |
+| `last_call` | on | The second line in the last hour |
+
+The trigger `everyday.auction_house_closing` carries `mayor`, `seconds` and `auctions`.
+**Not verified yet:** the Manage Auctions page and its `Ends in` lines (no recording), and whether Hypixel takes
+away running auctions or only pauses them.
+
+## Advent Calendar (`everyday.advent`)
+
+In December, days of the Advent Calendar that you can open and took no gift from are tinted. Once a day a small line
+says that a new day is ready. It only comes if you opened a gift this December, not on a day you already looked at
+the calendar, and it stops after three days without a look. Settings: `mark` and `reminder`, both on.
+
+The texts come from our recording of 2026-12-14. **Not verified yet:** when a new day unlocks (we assume midnight in
+New York: on 14 and 17 December the last open day was that date), and what the second and third gift of a day need. A day with one gift
+opened therefore counts as done, although the menu still says `Click to open!`. The calendar is per account while our
+memory is per profile, so a reminder can come once on a second profile until you open the calendar there.
+
 ## Hidden Jerries (#332)
 
 `everyday.jerry.enabled` defaults on across SkyBlock, including the Private Island. During

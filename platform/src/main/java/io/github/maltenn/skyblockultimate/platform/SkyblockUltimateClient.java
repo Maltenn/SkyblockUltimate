@@ -56,6 +56,7 @@ import io.github.maltenn.skyblockultimate.domain.fact.FactQueue;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.session.GameSession;
 import io.github.maltenn.skyblockultimate.features.everyday.CakeCounter;
+import io.github.maltenn.skyblockultimate.features.everyday.Advent;
 import io.github.maltenn.skyblockultimate.features.everyday.Cakes;
 import io.github.maltenn.skyblockultimate.features.everyday.CommunityUpgrades;
 import io.github.maltenn.skyblockultimate.features.everyday.PartyPanel;
@@ -519,6 +520,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         Cakes.registerPatterns(session.patterns()::observed, session.patterns()::unverified);
         CakeCounter.registerPatterns(session.patterns()::observed);
         CommunityUpgrades.registerPatterns(session.patterns()::observed);
+        Advent.registerPatterns(session.patterns()::observed);
         if (FabricLoader.getInstance().isModLoaded("hypixel-mod-api")) {
             party = new PartyClient(() -> session.context().onHypixel(), LOG);
             services.setParty(party);

@@ -272,3 +272,5 @@ supercraft confirm > items.supercraft_loss
 what can i craft > items.recipe_book
 open last backpack > items.last_storage
 reopen ender chest > items.last_storage
+is the next minion tier worth it > items.minion_storage
+minion upgrade payback > items.minion_storage

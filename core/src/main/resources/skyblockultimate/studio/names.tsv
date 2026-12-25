@@ -1929,6 +1929,7 @@ items.minion_hopper_per_day	Coins a day from minion hoppers
 items.minion_items_per_hour	Items per hour
 items.minion_next_cost	Price of the next upgrade
 items.minion_next_ready	You have all items for the upgrade
+items.minion_payback_days	Days until the next tier has paid for itself
 items.minion_slot_cost	Price of the next minion slot
 items.minion_slots	Minion slots
 items.minion_storage_known	~All items of the minion are known
@@ -3401,6 +3402,7 @@ zealots.since_eye	Zealots since the last eye
 !ender_nodes.mined	You mine an Ender Node
 !ender_nodes.nest	You mine into an Endermite nest
 !everyday.alpha_entered	You join the Alpha server
+!everyday.auction_house_closing	The Auction House may close soon
 !everyday.away_ended	You come back to the game
 !everyday.away_started	You are away from the game
 !everyday.beacon_empty	Your Island Beacon has no power left
@@ -3837,6 +3839,7 @@ zealots.since_eye	Zealots since the last eye
 !mining.flowstate_ended	Your Flowstate ends
 !mining.flowstate_ending	Your Flowstate ends soon
 !mining.flowstate_maxed	Your Flowstate is at its highest
+!mining.forge_bonus_ending	Cole's Forge bonus ends soon
 !mining.fossil_profit_dig	You finish an excavation
 !mining.fossil_profit_fossil	You dig out a fossil
 !mining.fossil_profit_valuable	You dig out something valuable

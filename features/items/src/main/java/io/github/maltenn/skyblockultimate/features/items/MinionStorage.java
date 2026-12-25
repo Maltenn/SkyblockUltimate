@@ -48,6 +48,7 @@ public final class MinionStorage implements Feature {
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
     public static final Setting<Boolean> HOVER = Setting.toggle(PREFIX + "hover", true);
     public static final Setting<Boolean> XP_RATE = Setting.toggle(PREFIX + "xp_rate", true);
+    public static final Setting<Boolean> PAYBACK = Setting.toggle(PREFIX + "payback", true);
     public static final Setting<Double> ITEMS_PER_ACTION = Setting.number(PREFIX + "items_per_action", 0, 0, 64);
     /** {@code auto} is instant sell, and NPC where the shared item values are (Ironman, Stranded, Bingo). */
     public static final Setting<String> PRICE = Setting.choice(PREFIX + "price", "auto",
@@ -67,6 +68,7 @@ public final class MinionStorage implements Feature {
     static final ValueKey<Double> ACTIONS = ValueKey.of("items.minion_actions_per_hour", Double.class);
     static final ValueKey<Double> ITEMS = ValueKey.of("items.minion_items_per_hour", Double.class);
     static final ValueKey<Double> COINS = ValueKey.of("items.minion_coins_per_hour", Double.class);
+    static final ValueKey<Double> PAYBACK_DAYS = ValueKey.of("items.minion_payback_days", Double.class);
     static final ValueKey<Long> MINUTES = ValueKey.of("items.minion_full_in_minutes", Long.class);
     static final ValueKey<Long> LEARNED = ValueKey.of("items.minion_xp_rates_learned", Long.class);
     static final ValueKey<Boolean> TURBO = ValueKey.of("mayor.perk.turbo_minions.active", Boolean.class);
@@ -82,7 +84,7 @@ public final class MinionStorage implements Feature {
     private final XpRates rates = new XpRates();
     private static final AcrossWarps<Set<String>> ANNOUNCED = new AcrossWarps<>(HashSet::new);
     private Set<String> announced = new HashSet<>();
-    private ValuePublisher<Double> xp, estimated, actions, items, coins;
+    private ValuePublisher<Double> xp, estimated, actions, items, coins, payback;
     private ValuePublisher<Long> minutes, learned;
     private ValuePublisher<String> skill;
     private ValuePublisher<Boolean> known;
@@ -100,6 +102,10 @@ public final class MinionStorage implements Feature {
     private final MinionChests chests = new MinionChests();
     private MinionChests.Chest chest;
     private Recipes recipes;
+    /** Every tier at full price, kept until prices or recipes change. */
+    private MinionUpgrades upgrades;
+    private long upgradeCatalogue;
+    private Valuation upgradeValuation;
     private final Map<String, RawForm> forms = new HashMap<>();
     private long catalogue;
     private Menu menu;
@@ -128,6 +134,7 @@ public final class MinionStorage implements Feature {
         actions = context.own(values.publish(ACTIONS));
         items = context.own(values.publish(ITEMS));
         coins = context.own(values.publish(COINS));
+        payback = context.own(values.publish(PAYBACK_DAYS));
         minutes = context.own(values.publish(MINUTES));
         learned = context.own(values.publish(LEARNED));
         context.own(this::closeCards);
@@ -137,7 +144,7 @@ public final class MinionStorage implements Feature {
             watch.window(millis);
             settle(clock.millis());
         }));
-        for (Setting<?> setting : List.of(PANEL, HOVER, XP_RATE, ITEMS_PER_ACTION, PRICE, FULL_ALERT)) {
+        for (Setting<?> setting : List.of(PANEL, HOVER, XP_RATE, PAYBACK, ITEMS_PER_ACTION, PRICE, FULL_ALERT)) {
             settings.get(setting);
             context.own(settings.onChange(setting, ignored -> refresh()));
         }
@@ -146,7 +153,12 @@ public final class MinionStorage implements Feature {
                 if (menu != null) refresh();
             }));
         }
+        context.own(settings.onChange(MinionHelper.PRICE, ignored -> {
+            upgrades = null;
+            refresh();
+        }));
         context.on(PricesUpdated.class, ignored -> {
+            upgrades = null;
             if (menu != null) refresh();
         });
         values.get(SkyblockValues.PROFILE_ID).ifPresent(id -> announced = ANNOUNCED.of(values, id));
@@ -282,6 +294,24 @@ public final class MinionStorage implements Feature {
         return price.isPresent() ? price : prices.lowestBin(id);
     }
 
+    private Optional<MinionPayback> payback(MinionTable.Minion minion, OptionalDouble coinsPerHour, double seconds,
+                                            boolean turbo) {
+        if (!settings.get(PAYBACK) || coinsPerHour.isEmpty()) return Optional.empty();
+        if (upgrades == null || upgradeCatalogue != recipes.version() || upgradeValuation != prices.valuation()) {
+            upgradeValuation = prices.valuation();
+            upgradeCatalogue = recipes.version();
+            upgrades = new MinionUpgrades(recipes, prices, settings.get(MinionHelper.PRICE), MinionStock.none(prices));
+        }
+        long placed = values.get(MinionHelper.PLACED).orElse(0L);
+        // A mayor's double output lasts five days, not until the tier has paid for itself.
+        double hourly = coinsPerHour.getAsDouble() / (turbo ? 2 : 1);
+        // One more minion starts without this one's fuel and upgrades, so at the tier's own speed.
+        double share = Math.min(1, seconds / minion.stats(reading.tier()).time().orElse(seconds));
+        boolean room = placed > 0 && placed < values.get(MinionHelper.SLOTS).orElse(0L);
+        return Optional.ofNullable(MinionPayback.of(minion, reading.tier(), hourly,
+                room ? OptionalDouble.of(hourly * share) : OptionalDouble.empty(), upgrades));
+    }
+
     private void refreshChest() {
         if (settings.get(PANEL)) {
             show(MinionStorageCard.chest(chest, XpRates.estimateWith(chest.stored(), this::rate)));
@@ -320,7 +350,7 @@ public final class MinionStorage implements Feature {
     private void refresh() {
         closeCards();
         if (reading == null) {
-            for (var publisher : List.of(xp, estimated, skill, known, actions, items, coins, minutes)) publisher.clear();
+            for (var publisher : List.of(xp, estimated, skill, known, actions, items, coins, payback, minutes)) publisher.clear();
             if (chest != null) refreshChest();
             return;
         }
@@ -361,6 +391,9 @@ public final class MinionStorage implements Feature {
             items.clear();
         }
         output.coinsPerHour().ifPresentOrElse(coins::set, coins::clear);
+        var next = table.flatMap(m -> payback(m, output.coinsPerHour(), shown.actionSeconds().orElse(0), turbo));
+        next.map(MinionPayback::days).filter(OptionalDouble::isPresent)
+                .ifPresentOrElse(d -> payback.set(d.getAsDouble()), payback::clear);
         if (reading.full()) minutes.set(0L);
         else if (output.hoursToFull().isPresent()) minutes.set(output.minutes());
         else minutes.clear();
@@ -374,7 +407,7 @@ public final class MinionStorage implements Feature {
             show(MinionStorageCard.panel(shown, estimate, output, mainRate.filter(this::hourly), units,
                     turbo, new MinionStorageCard.Around(product.filter(id -> stored.isEmpty())
                             .map(id -> ShoppingListBook.name(prices, id)), plain, beside, chests.unread(now),
-                            mainRate.isEmpty())));
+                            mainRate.isEmpty(), next)));
         }
         hover(MinionStorageReading::storageId);
         if (reading.full()) {

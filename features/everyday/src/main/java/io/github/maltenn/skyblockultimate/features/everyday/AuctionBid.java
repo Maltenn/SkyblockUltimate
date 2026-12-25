@@ -60,6 +60,19 @@ final class AuctionBid {
         return end == 0 ? now - seen >= 14 * 86400 : now - end >= 600;
     }
 
+    /** Seconds an auction still runs by its lore, 0 without a countdown. */
+    static long secondsLeft(MenuItem slot) {
+        for (String raw : slot.lore()) {
+            Matcher ends = ENDS.compiled().matcher(raw.strip());
+            if (ends.matches()) return seconds(ends);
+        }
+        return 0;
+    }
+
+    private static long seconds(Matcher ends) {
+        return unit(ends, "d") * 86400 + unit(ends, "h") * 3600 + unit(ends, "m") * 60 + unit(ends, "s");
+    }
+
     private static long unit(Matcher matcher, String group) {
         return matcher.group(group) == null ? 0 : Long.parseLong(matcher.group(group));
     }
@@ -86,8 +99,7 @@ final class AuctionBid {
             } else if (name.matches()) {
                 bidder = name.group("name");
             } else if (ends.matches()) {
-                deadline = now + unit(ends, "d") * 86400 + unit(ends, "h") * 3600
-                        + unit(ends, "m") * 60 + unit(ends, "s");
+                deadline = now + seconds(ends);
             } else if (result.matches()) {
                 String text = result.group("state").toLowerCase(Locale.ROOT);
                 if (text.endsWith("expired")) status = State.EXPIRED;

@@ -2970,6 +2970,14 @@ unopened chest, or one last seen over a minute ago, teaches nothing. The link co
 clicks on the minion and the chest. A left-clicked minion shows no chest row.
 The feature is SAFE and on by default. It never clicks, collects or sends commands.
 
+**Next tier.** The panel shows what the next faster tier costs, what it adds a day and after how long it has paid for
+itself. Many tiers only add storage, so at tier V it names VII with the cost of both: `Tier VII 12.4k · +310/day`, `Pays back in ~40 days` (yellow over a year). All materials count at their price, also
+those you hold, because you could sell them. The price source is the Minion helper's. The gain is the coins per hour
+of this minion, with its fuel and upgrades, times the faster tier speed. Derpy's double output is left out because it
+ends after five days. With an empty minion slot, **One more V** appears when another minion of the same tier, without this
+one's fuel and upgrades, pays back sooner. When no higher tier is faster, the next one says **storage only**. Without a price for the product or a material (Ironman, for
+example) there is nothing. Mithril Infusions are not weighed: no text tells whether a minion already has one.
+
 When a stack shrinks, the feature adds up matching action-bar XP until the window after the
 last decrease expires. Increases are ignored. An unfamiliar minion must give just one skill.
 For Collect All, it subtracts known contributions for that skill only if exactly one item
@@ -3013,6 +3021,7 @@ All settings use the `items.minion_storage.` prefix and apply immediately.
 | Setting | Default | Effect |
 | --- | --- | --- |
 | `panel`, `hover`, `xp_rate` | on | Storage panel, stack XP card and hourly XP row respectively |
+| `payback` | on | Cost, gain and payback time of the next tier |
 | `items_per_action` | 0 | 0 uses the usual drop: 4 for clay and snow, 6 for lapis, 5 for melon, 4.5 for redstone, 3 for glowstone and nether wart, else 1. Or set your own, up to 64 |
 | `price` | `auto` | Instant sell, or the NPC price where [item values](#item-values-pricesvaluation) are NPC (Ironman, Stranded, Bingo). `bazaar_sell`, `bazaar_buy` and `npc` count on every profile. Bazaar prices fall back to lowest BIN, NPC prices to nothing: then the Coins row is absent |
 | `window_ms` | 2500 | Wait 500–10000 ms for collection XP |
@@ -3024,8 +3033,8 @@ All settings use the `items.minion_storage.` prefix and apply immediately.
 While a minion is open, rules can read `items.minion_storage_xp` (learned subtotal, never from the
 table), `items.minion_storage_xp_estimate` (the total on the card, with the table's share),
 `items.minion_storage_skill`, `items.minion_storage_known` (every visible type that gives XP learned),
-`items.minion_actions_per_hour`, `items.minion_items_per_hour`, `items.minion_coins_per_hour`
-and `items.minion_full_in_minutes`. Unknown numbers are absent.
+`items.minion_actions_per_hour`, `items.minion_items_per_hour`, `items.minion_coins_per_hour`,
+`items.minion_payback_days` and `items.minion_full_in_minutes`. Unknown numbers are absent.
 `items.minion_xp_rates_learned` remains available while the profile ID is known.
 Each accepted sample fires `items.minion_xp_learned` with `item`, `skill` and `xp_per_item`.
 `items.minion_storage_full` fires once per name and tier per session with `minion` and `tier`,

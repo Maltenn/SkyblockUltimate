@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalDouble;
 import org.junit.jupiter.api.Test;
 
 class MinionUpgradesTest {
@@ -63,6 +64,39 @@ class MinionUpgradesTest {
         var all = upgrades("ENCHANTED_COBBLESTONE", 5000).upgrade("Cobblestone Minion", 9).orElseThrow();
         assertTrue(all.ready());
         assertEquals(0, all.coins().orElseThrow());
+    }
+
+    @Test
+    void theNextTierPaysBackWithItsExtraSpeed() {
+        prices.bazaar("ENCHANTED_COBBLESTONE", 400, 390);
+        var minion = MinionTable.find("Cobblestone Minion").orElseThrow();
+        double cost = upgrades().upgrade("Cobblestone Minion", 9).orElseThrow().coins().orElseThrow();
+        var next = MinionPayback.of(minion, 8, 1000, OptionalDouble.empty(), upgrades());
+        assertEquals(9, next.tier());
+        assertEquals(cost, next.cost());
+        double gain = 24_000 * (minion.seconds()[7] / minion.seconds()[8] - 1);
+        assertEquals(gain, next.perDay(), 1e-9);
+        assertEquals(cost / gain, next.days().orElseThrow(), 1e-9);
+        var further = MinionPayback.of(minion, 7, 1000, OptionalDouble.empty(), upgrades());
+        assertEquals(9, further.tier(), "VIII is no faster than VII");
+        assertEquals(cost + upgrades().upgrade("Cobblestone Minion", 8).orElseThrow().coins().orElseThrow(), further.cost());
+        assertTrue(next.another().isEmpty(), "no empty slot");
+        assertNull(MinionPayback.of(minion, minion.tiers(), 1000, OptionalDouble.of(1000), upgrades()), "the last tier");
+        assertNull(MinionPayback.of(minion, 0, 1000, OptionalDouble.of(1000), upgrades()), "tier not read");
+        assertNull(MinionPayback.of(minion, 8, 0, OptionalDouble.of(0), upgrades()), "earns nothing");
+    }
+
+    @Test
+    void anotherMinionCostsAllItsTiersAndNoPriceMeansNoAdvice() {
+        prices.bazaar("ENCHANTED_COBBLESTONE", 400, 390).bazaar("COBBLESTONE", 2, 1);
+        var minion = MinionTable.find("Cobblestone Minion").orElseThrow();
+        var upgrades = upgrades();
+        double total = 0;
+        for (int tier = 1; tier <= 8; tier++) {
+            total += upgrades.upgrade("Cobblestone Minion", tier).orElseThrow().coins().orElse(0);
+        }
+        assertEquals(total / 12_000, MinionPayback.of(minion, 8, 1000, OptionalDouble.of(500), upgrades).another().orElseThrow(), 1e-9);
+        assertNull(MinionPayback.of(MinionTable.find("Snow Minion").orElseThrow(), 8, 1000, OptionalDouble.of(1000), upgrades));
     }
 
     @Test

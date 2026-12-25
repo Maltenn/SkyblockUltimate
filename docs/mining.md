@@ -62,6 +62,7 @@ and any Pity menu title in `glacite`. The tab fraction itself is observed.
 | `mining.call` | every island | [Call key](#calls-daily-bonus-and-the-commissions-menu): who is worth a call now, for one command key |
 | `mining.commission_menu` | Commissions menu | Green border on what can be claimed, the percentage on the rest, grey at 0% |
 | `mining.daily_commissions` | every island | Today's four bonus commissions, a row on the Mining card until they are done |
+| `mining.forge_timing` | every island | [When to start long Forge jobs](#forge-under-cole-miningforge_timing) around Cole's Molten Forge |
 | `mining.hotm` | every island | Perk levels, states and available tokens in `/hotm` |
 | `mining.hotm_cost` | every island | Powder spent, planned upgrades, affordability and reset preview |
 | `mining.sky_mall` | every island | Today's Sky Mall buff, rotation countdown and alerts for selected rolls |
@@ -97,6 +98,25 @@ Metal Detector values under `mining.metal_` include `state`, `distance` (metres)
 `x`, `y`, `z` (chest block), `error`, `hint`, `found_session` and `last_seconds`. Triggers with the same
 prefix are `solved` (x, y, z, readings, error, learned), `found` (seconds, readings), `failed`
 (reason `restarted`) and `all_tools`. Fire `mining.metal_reset` to clear the session.
+
+## Forge under Cole (`mining.forge_timing`)
+
+Cole's **Molten Forge** takes a quarter off a Forge job that starts while the perk is active. Two lines, each once per
+term, only with an open slot and only for a profile that has run a job of four hours or more:
+
+- **Before it ends:** `Forge bonus ends in 3h 00m · 2 slots open`, on every island. Cole may be mayor, minister or
+  borrowed by Jerry, then the time is that of Jerry's next step. It says `may end` while Cole leads the next vote. Setting `last_hours` (default 3, 0 = off).
+- **When waiting pays:** `If Cole wins in 10h 00m, Forge jobs over 1d 16h are done sooner when you start them then`.
+  A job of length T started now ends after T, started under Cole after the wait plus ¾ T. Waiting wins when the wait is
+  shorter than a quarter of T, so the line needs a job that long among those you have run. It needs Cole in the lead and
+  the `Forges` tab widget in view. Setting `wait` (default on).
+
+In the recipe book, Forge recipes also show their time if started now while the perk is active.
+Open slots are the `EMPTY` ones of the tab widget plus finished jobs. Locked slots do not count.
+The trigger `mining.forge_bonus_ending` carries `seconds` and `slots`.
+**Not verified yet:** that a running job keeps its shorter time after the term, and Quick Forge together with the perk
+(both shorten by a share, so the comparison holds). No text of the Forge menu itself is read, because no mod or
+recording shows it.
 
 ## Crystal Nucleus (314)
 

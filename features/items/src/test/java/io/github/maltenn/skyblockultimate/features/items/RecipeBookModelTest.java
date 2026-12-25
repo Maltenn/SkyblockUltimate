@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.core.item.RecipeRegistry;
 import io.github.maltenn.skyblockultimate.core.price.CraftGraph;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import java.nio.file.Path;
 import java.time.*;
 import java.util.*;
@@ -272,6 +273,18 @@ class RecipeBookModelTest {
         menu.click(47, 0);
         assertEquals(List.of(new ShoppingListBook.Goal("SAND:1", 1)),
                 ShoppingListBook.resolve(settings.get(ShoppingList.ITEMS), "", game.prices(), recipes).goals());
+    }
+
+    @Test void forgeTimeUnderCole() {
+        open("BLADE");
+        menu.click(53, 0);
+        assertFalse(slot(40).lore().toString().contains("Cole"), "not in office");
+        menu.click(45, 0);
+        game.session().values().publish(ValueKey.of("mayor.perk.molten_forge.active", Boolean.class)).set(true);
+        menu.click(53, 0);
+        assertTrue(slot(40).lore().contains("4h30m if started now (Cole)"), slot(40).lore().toString());
+        open("FROG;1");
+        assertFalse(slot(40).lore().toString().contains("Cole"), "Kat is not the Forge");
     }
 
     @Test void katAndListRoundTrip() {

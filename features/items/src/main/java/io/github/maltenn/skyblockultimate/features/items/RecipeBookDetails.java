@@ -5,11 +5,15 @@ import io.github.maltenn.skyblockultimate.api.price.*;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.Duration;
 import java.util.*;
 
 record RecipeBookDetails(Recipes recipes, Prices prices, CraftCosts costs, Settings settings,
                          Values values, InventoryQuery inventory, Trackers trackers) {
+    private static final ValueKey<Boolean> MOLTEN_FORGE = ValueKey.of("mayor.perk.molten_forge.active", Boolean.class);
+
     RecipeBookDetails(Recipes recipes, Prices prices, CraftCosts costs, Settings settings, Values values,
                       InventoryQuery inventory) {
         this(recipes, prices, costs, settings, values, inventory, null);
@@ -32,8 +36,14 @@ record RecipeBookDetails(Recipes recipes, Prices prices, CraftCosts costs, Setti
         fields.put("kind", recipe.kind().name().toLowerCase(Locale.ROOT));
         recipe.where().ifPresent(lore::add);
         if (recipe.coins() > 0) lore.add(Format.coins(recipe.coins()) + " coins");
-        recipe.time().filter(t -> !t.isZero()).ifPresent(t ->
-                lore.add(t.toString().substring(2).toLowerCase(Locale.ROOT)));
+        recipe.time().filter(t -> !t.isZero()).ifPresent(t -> {
+            lore.add(t.toString().substring(2).toLowerCase(Locale.ROOT));
+            // Cole's perk takes a quarter off a job that starts while he is in office.
+            if (recipe.kind() == RecipeKind.FORGE && t.toMinutes() >= 60 && values.get(MOLTEN_FORGE).orElse(false)) {
+                lore.add(Duration.ofMinutes(t.toMinutes() * 3 / 4).toString().substring(2).toLowerCase(Locale.ROOT)
+                        + " if started now (Cole)");
+            }
+        });
         recipe.requirement().ifPresent(lore::add);
         var parts = new LinkedHashMap<String, Long>();
         for (var input : recipe.inputs()) parts.merge(input.key(), input.count(), Long::sum);
