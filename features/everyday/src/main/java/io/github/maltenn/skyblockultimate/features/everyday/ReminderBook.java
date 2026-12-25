@@ -121,11 +121,11 @@ final class ReminderBook {
         else change(id, r -> new Reminder(id, r.after(now, zone), false, r.length, r.text, r.every));
     }
 
-    /** Repeating ones that were told and whose next time has come as well are due anew, once for all they missed. */
+    /** Repeating ones whose next time has come as well are due anew, told or not, once for all they missed. */
     boolean again(Instant now, ZoneId zone) {
         boolean any = false;
         for (Reminder r : List.copyOf(all)) {
-            if (r.every == 0 || !r.told) continue;
+            if (r.every == 0) continue;
             Instant last = r.due, next = r.after(r.due, zone);
             if (next.isAfter(now)) continue;
             if (r.length) last = r.after(now, zone).minusSeconds(r.every);
