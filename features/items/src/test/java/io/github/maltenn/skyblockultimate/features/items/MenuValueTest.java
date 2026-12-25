@@ -67,9 +67,9 @@ class MenuValueTest {
     }
 
     @Test
-    void labelsStayShortEnoughForTheLargestScale() {
+    void labelsKeepTheWholeName() {
         assertEquals("Enchanted Diamond", MenuValue.label(new MenuValue.Line("", "Enchanted Diamond", 1, 1, false)));
-        assertEquals("Heroic Aspect o\u2026 \u00D76",
+        assertEquals("Heroic Aspect of the Void \u00D76",
                 MenuValue.label(new MenuValue.Line("", "Heroic Aspect of the Void", 6, 1, false)));
         assertEquals("Hyperion \u00D72", MenuValue.label(new MenuValue.Line("", "Hyperion", 2, 1, false)));
     }

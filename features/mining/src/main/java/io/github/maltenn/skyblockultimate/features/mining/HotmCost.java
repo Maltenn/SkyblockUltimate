@@ -164,7 +164,8 @@ public final class HotmCost implements Feature {
             if (before != null && before.plan == plan) return before.row;
             if (known.size() >= LIMIT) known.clear();
             String next = MiningTab.compact(plan.next().amount());
-            Element row = Ui.row(name, plan.known() ? next + " · " + amounts(plan.remaining(), currency) + " to max" : next);
+            Element row = Ui.row(name, plan.known() && plan.remaining().size() > 1
+                    ? next + " · " + amounts(plan.remaining(), currency) : next);
             known.put(name, new Known(plan, row));
             return row;
         }
@@ -201,7 +202,7 @@ public final class HotmCost implements Feature {
             rows.addAll(costs);
         });
         if (!pinned && !groups.isEmpty()) rows.add(Ui.hint("/sbu perk <name> pins a goal"));
-        return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Next level"), rows);
+        return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Next level · to max"), rows);
     }
 
     /** What the panel has no room for, beside the perk the pointer rests on. */

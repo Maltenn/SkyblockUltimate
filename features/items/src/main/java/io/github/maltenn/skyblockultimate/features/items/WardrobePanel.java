@@ -43,7 +43,7 @@ final class WardrobePanel {
                 for (var piece : set.pieces()) {
                     parts.add(piece.empty() ? new Element.Spacer(Ui.ICON_SIZE, Ui.ICON_SIZE) : new Element.ItemIcon(piece.skyblockId(), Ui.ICON_SIZE));
                 }
-                parts.add(Element.flex(Ui.value(shorten(set.label(), 15) + marks, tone)));
+                parts.add(Element.flex(Ui.value(set.label() + marks, tone)));
                 if (settings.get(Wardrobe.VALUES) && set.total() > 0) parts.add(Ui.value(total(set), tone));
             } else parts.add(Ui.hint((set.state() == State.LOCKED ? "Locked" : "Empty") + marks));
             var row = Element.row(Ui.ROW_GAP, parts.toArray(Element[]::new));
@@ -52,10 +52,6 @@ final class WardrobePanel {
         }
         if (sets.size() > limit) rows.add(Ui.hint("+" + (sets.size() - limit) + " more"));
         return Ui.card(Ui.header(kind == Kind.ARMOR ? "Armor sets" : "Equipment sets"), rows);
-    }
-
-    private static String shorten(String text, int limit) {
-        return text.codePointCount(0, text.length()) > limit ? text.substring(0, text.offsetByCodePoints(0, limit - 1)) + "…" : text;
     }
 
     private static String total(StoredSet set) {
@@ -82,7 +78,7 @@ final class WardrobePanel {
 
     /** What a piece is called under its set's name: "Helmet". */
     private static String own(WardrobeBook.Piece piece, String family) {
-        return shorten(piece.name().substring(family.length()).strip().split(" ")[0], 15);
+        return piece.name().substring(family.length()).strip().split(" ")[0];
     }
 
     /** The pieces beside the model: "Helmet" under the set's name, or whole names on lines of their own. */
@@ -94,12 +90,7 @@ final class WardrobePanel {
                 continue;
             }
             String value = !values || piece.value().isEmpty() ? "" : Format.coins(piece.value().getAsDouble());
-            if (!family.isEmpty()) {
-                lines.add(Ui.row(own(piece, family), value));
-            } else {
-                lines.add(Ui.hint(shorten(piece.name(), 14)));
-                if (!value.isEmpty()) lines.add(Ui.row("", value));
-            }
+            lines.add(Ui.row(family.isEmpty() ? piece.name() : own(piece, family), value));
         }
         return lines;
     }
@@ -115,7 +106,7 @@ final class WardrobePanel {
                     beside(set, family, values), Ui.ROW_GAP, Align.STRETCH))));
         } else for (var piece : set.pieces()) {
             if (piece.empty()) rows.add(Ui.hint("–"));
-            else rows.add(Ui.itemRow(piece.skyblockId(), family.isEmpty() ? shorten(piece.name(), 15) : own(piece, family),
+            else rows.add(Ui.itemRow(piece.skyblockId(), family.isEmpty() ? piece.name() : own(piece, family),
                     !values || piece.value().isEmpty() ? "" : Format.coins(piece.value().getAsDouble())));
         }
         if (values && set.total() > 0) rows.add(Ui.row("Total", total(set)));
@@ -133,6 +124,6 @@ final class WardrobePanel {
             }
         }
         return Ui.card(family.isEmpty() ? Ui.header("Set " + set.number())
-                : Ui.header("Set " + set.number(), Ui.value(shorten(family, 18))), rows);
+                : Ui.header("Set " + set.number(), Ui.value(family)), rows);
     }
 }

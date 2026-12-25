@@ -133,7 +133,7 @@ class WardrobeModelTest extends WardrobeSession {
         var mixed = WardrobePanel.hover(new WardrobeBook.StoredSet(1, 1, SetBook.State.READY, List.of(piece("Crown of Avarice"),
                 piece("Hot Crimson Boots"), WardrobeBook.Piece.EMPTY, WardrobeBook.Piece.EMPTY)), Optional.empty(), false,
                 settings, worn).toString();
-        assertTrue(mixed.contains("Crown of Avar…"), mixed);
+        assertTrue(mixed.contains("text=Crown of Avarice"), mixed);
     }
 
     private static WardrobeBook.Piece piece(String name) {

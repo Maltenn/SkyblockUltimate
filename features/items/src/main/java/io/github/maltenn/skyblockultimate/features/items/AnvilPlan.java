@@ -96,8 +96,7 @@ final class AnvilPlan {
     }
 
     private static String name(String id) {
-        String label = ProductNames.enchantmentName(id);
-        return label.length() <= MenuValue.NAME_LIMIT ? label : label.substring(0, MenuValue.NAME_LIMIT - 1) + "…";
+        return ProductNames.enchantmentName(id);
     }
 
     static String text(Step step) {

@@ -235,20 +235,16 @@ public final class SupercraftMax implements Feature, Tooltips.ShiftProvider {
         return String.format(Locale.ROOT, "%,d", n);
     }
 
-    private static String cut(String name) {
-        return name.length() <= MenuValue.NAME_LIMIT ? name : name.substring(0, MenuValue.NAME_LIMIT - 1) + "…";
-    }
-
     private String heading() {
         if (plan.maxCrafts().isEmpty()) return "Max unknown";
         long most = plan.maxCrafts().getAsLong();
         return (plan.estimate() && most > 0 ? "Max ~" : "Max ") + number(most);
     }
 
-    private String missing(boolean compact) {
+    private String missing() {
         if (plan.shortForNext().size() != 1) return number(plan.totalShort()) + " items";
         String name = plan.shortForNext().keySet().iterator().next().name();
-        return number(plan.totalShort()) + " " + (compact ? cut(name) : name);
+        return number(plan.totalShort()) + " " + name;
     }
 
     private Element panel(OptionalDouble price) {
@@ -256,11 +252,11 @@ public final class SupercraftMax implements Feature, Tooltips.ShiftProvider {
         if (reading.perCraft() > 1) plan.maxItems().ifPresent(n -> rows.add(Ui.row("Items", number(n))));
         plan.limit().ifPresent(i -> {
             // One missing item is the limit itself, and the next row names it.
-            if (plan.shortForNext().size() != 1) rows.add(Ui.row("Limit", cut(i.name())));
-            rows.add(Ui.row("Next craft", "+" + missing(true)));
+            if (plan.shortForNext().size() != 1) rows.add(Ui.row("Limit", i.name()));
+            rows.add(Ui.row("Next craft", "+" + missing()));
         });
         price.ifPresent(n -> rows.add(Ui.row("Cost", Format.coins(n))));
-        if (plan.maxCrafts().isEmpty()) uncounted().ifPresent(name -> rows.add(Ui.hint(cut(name) + " not counted")));
+        if (plan.maxCrafts().isEmpty()) uncounted().ifPresent(name -> rows.add(Ui.hint(name + " not counted")));
         else if (plan.estimate()) rows.add(Ui.hint(oldest < 0 ? "Sacks not read" : "Sacks read " + SackCard.age(oldest) + " ago"));
         if (reading.locked()) rows.add(Ui.hint("Recipe locked"));
         Tone tone = plan.maxCrafts().isEmpty() ? Tone.NEUTRAL : plan.maxCrafts().getAsLong() == 0 ? Tone.DANGER : Tone.SUCCESS;
@@ -279,7 +275,7 @@ public final class SupercraftMax implements Feature, Tooltips.ShiftProvider {
             text += " · " + uncounted().orElseThrow() + " not counted";
             color = TooltipLine.GRAY;
         } else if (plan.maxCrafts().getAsLong() == 0) {
-            text += " · need " + missing(false);
+            text += " · need " + missing();
             color = TooltipLine.RED;
         } else {
             text += " crafts";

@@ -45,8 +45,6 @@ public final class MenuValue implements Feature {
     private static final Setting<Boolean> KUUDRA_PANEL = Setting.toggle("combat.kuudra_profit.panel", true);
 
     static final Set<String> STORAGE_TYPES = Set.of("minion", "accessory_bag", "wardrobe", "pets");
-    static final int NAME_LIMIT = 22;
-    private static final int LABEL_LIMIT = 19;
 
     /** One line of the panel: an item with its merged count and total value. */
     record Line(String icon, String name, long count, double value, boolean unknown) {
@@ -97,12 +95,10 @@ public final class MenuValue implements Feature {
         return Ui.card(Ui.header(null, prices.valuation() == Valuation.NPC ? "Value NPC" : "Value", Ui.flat(Span.of(label, ThemeTokens.TEXT))), rows);
     }
 
-    /** Name and count together stay short: a wider card has no room beside a menu at the largest GUI scale. */
+    /** The whole name with its count: a long one takes a second line. */
     static String label(Line line) {
         String count = line.count() > 1 ? " \u00D7" + Format.shortNumber(line.count()) : "";
-        int room = LABEL_LIMIT - count.length();
-        String name = line.name();
-        return (name.length() > room ? name.substring(0, room - 1).stripTrailing() + "\u2026" : name) + count;
+        return line.name() + count;
     }
 
     /** One card per menu: the bag, wardrobe and minion cards know more than a sum of prices. */

@@ -14,7 +14,6 @@ import java.util.*;
 
 @RegisterFeature(id = "items.crafting_helper")
 public final class CraftingHelper implements Feature {
-    private static final int NAME = 20;
     private static final int LINE = 20;
     private final Map<Element, PanelPart> actions = new IdentityHashMap<>();
     private final Guide[] marks = new Guide[32];
@@ -104,10 +103,8 @@ public final class CraftingHelper implements Feature {
         return Ui.card(Ui.header((output.count() > 1 ? output.count() + "× " : "") + name(output.key())), rows);
     }
 
-    /** Short enough for the panel to fit beside the menu on a 480 pixel wide screen (1080p at GUI scale 4). */
     private String name(String key) {
-        String name = ShoppingListBook.name(prices, key);
-        return name.length() <= NAME ? name : name.substring(0, NAME - 1).stripTrailing() + "\u2026";
+        return ShoppingListBook.name(prices, key);
     }
 
     static Guide guide(CraftGrid.Cell cell, RecipeStack target) {

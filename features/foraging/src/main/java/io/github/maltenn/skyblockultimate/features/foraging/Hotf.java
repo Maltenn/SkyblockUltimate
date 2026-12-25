@@ -605,7 +605,7 @@ public final class Hotf implements Feature {
             int levels = Math.min(count, plan.remaining().size());
             var ahead = plan.nextN(levels);
             if (levels < 2 || ahead.isEmpty()) return Ui.row(plan.name(), price);
-            return Ui.row(plan.name(), price, Span.of(" · " + levels + " levels " + compact(ahead.orElseThrow()),
+            return Ui.row(plan.name(), price, Span.of(" · ×" + levels + " " + compact(ahead.orElseThrow()),
                     ThemeTokens.HUD_LABEL));
         }
     }
