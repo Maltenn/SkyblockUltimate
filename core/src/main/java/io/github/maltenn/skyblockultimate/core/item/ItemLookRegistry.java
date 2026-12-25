@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.item.ItemLooks;
 import io.github.maltenn.skyblockultimate.core.storage.AtomicFiles;
 import io.github.maltenn.skyblockultimate.core.storage.SaveSlot;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -52,7 +53,11 @@ public final class ItemLookRegistry implements ItemLooks {
         drawable = models;
         suggestions = complete;
         try {
-            AtomicFiles.read(file, bytes -> decode(bytes) != null).ifPresent(bytes -> replace(decode(bytes)));
+            var saved = AtomicFiles.read(file, bytes -> decode(bytes) != null);
+            saved.ifPresent(bytes -> replace(decode(bytes)));
+            if (saved.isEmpty() && Files.exists(file)) {
+                problems.accept("Item looks could not be read; none loaded");
+            }
         } catch (IOException | RuntimeException e) {
             problems.accept("Cannot read item looks: " + e.getClass().getSimpleName());
         }

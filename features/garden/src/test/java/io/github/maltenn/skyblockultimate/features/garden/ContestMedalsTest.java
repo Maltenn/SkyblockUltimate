@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.garden;
 import static io.github.maltenn.skyblockultimate.features.garden.ContestMedals.*;
 import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.core.ui.*;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
@@ -193,5 +194,43 @@ class ContestMedalsTest {
             farm(mayor ? "Collected 1" : "Collected 2");
             assertEquals(100000, values.get(SCORE).orElseThrow());
         }
+    }
+
+    private String card(boolean expanded) {
+        var publisher = values.publish(HudWidget.EXPANDED);
+        publisher.set(expanded);
+        String text = ElementText.of(game.hud().widget(Id.of("garden.contest_medals")).content().apply(values));
+        publisher.close();
+        return text;
+    }
+
+    @Test void theCardSaysWhatThePaceMustBeAndWhereItEnds() {
+        assertEquals("", card(true));
+        history();
+        farm("Collected 100");
+        assertEquals("Wheat · 18m 17s left | Gold in ~122.9k  need ~6.7k/min", card(false));
+        now = now.plusSeconds(60);
+        farm("Collected 8,300");
+        assertEquals("Wheat · 18m 17s left | Gold in ~114.7k  need ~6.3k/min | Pace 8.2k/min  ends ~158.2k Gold", card(false));
+        assertEquals(card(false) + " | Collected  8.3k | Gold ~123k  need ~6.3k/min · safe ~123k"
+                + " | 3 contests · newest 2d ago", card(true).replaceAll("newest \\d+d", "newest 2d"));
+        farm("Collected 124,000");
+        assertTrue(card(false).startsWith("Wheat · 18m 17s left  ~Gold | Gold  ~123k reached"), card(false));
+        farm("GOLD with 124,002");
+        assertTrue(card(false).contains("left  Gold | Gold  ~123k reached"), card(false));
+        assertFalse(card(true).contains("safe"), "a bracket already held needs no advice");
+        settings.set(TARGET, "next");
+        farm("DIAMOND with 124,003");
+        assertTrue(card(false).contains("left  Diamond | Pace "), "no known score above means no goal: " + card(false));
+    }
+
+    @Test void aStandstillSaysPausedAndPromisesNothingMore() {
+        history();
+        farm("Collected 100");
+        now = now.plusSeconds(60);
+        farm("Collected 8,300");
+        now = now.plusSeconds(20);
+        board("Jacob's Contest", "○ Wheat 16m40s", "Collected 8,300");
+        assertTrue(card(false).contains("Paused · Pace 8.2k/min  ends ~8.3k"), card(false));
     }
 }
