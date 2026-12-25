@@ -4,7 +4,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** Provisional until recorded. Crop and pest belong together even for shared materials. */
+/**
+ * Crop and pest belong together even for shared materials. Pest and material: VERIFIED (live recording 2026-12-14,
+ * Pest Handbook, "Attracted to Dung." on each of the fourteen; Lunar Moth adds "Can only be found in pest traps.",
+ * Field Mouse says "Attracted to None."). The crop of a pest is not on that page.
+ */
 final class SprayTable {
     record Target(String pest, String crop, String material, String id) {}
 
@@ -22,7 +26,7 @@ final class SprayTable {
             new Target("Firefly", "Moonflower", "Jelly", "JELLY"),
             new Target("Dragonfly", "Sunflower", "Jelly", "JELLY"),
             new Target("Praying Mantis", "Wild Rose", "Jelly", "JELLY"),
-            new Target("Lunar Moth", "", "Moondew", "MOONDEW")); // Possibly trap bait only.
+            new Target("Lunar Moth", "", "Moondew", "MOONDEW")); // Trap bait only, says the Pest Handbook.
 
     // Upgrade ids and durations unverified.
     private static final Map<String, Integer> MINUTES = Map.of(
