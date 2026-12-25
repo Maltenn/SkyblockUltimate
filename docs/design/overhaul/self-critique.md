@@ -34,6 +34,9 @@ values. A new screen of ours or of the game gets a line in `CritiqueSheets`.
 | World Options, resource packs, credits, player report, dialogs | Underlined bold headings, a grey lock and warning button, a grey text area | Our headings, buttons and wells |
 | Loading a world, tutorial toast | A black and green bar, a light toast | Our track and accent on our panel |
 | Titles over option lists, languages and packs | On the bright sky, about 3 : 1 | On a dark strip, like the one beside the tabs |
+| Page titles from Options to Language, advancements, social | Centred on one page, at the list's edge on the next, small on social | One Title style at the left edge of what the page shows; questions and messages stay centred |
+| Tabs of the game's screens | "You are here" as a line on top of the block | Under the word, as on our own sheets; the block stays |
+| Sign | Done over the hotbar and hearts, narrower than every other Done | Those step aside while the sign is open; 200 wide |
 
 `GameScreenSheet` (gametest) takes the pictures of these screens, `crit-<scale>-overhaul-game-*`.
 

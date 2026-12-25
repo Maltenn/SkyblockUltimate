@@ -29,8 +29,8 @@ import net.minecraft.client.gui.components.tabs.MenuTabBar;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.options.LanguageSelectScreen;
 import net.minecraft.client.gui.screens.packs.PackSelectionScreen;
+import net.minecraft.client.gui.screens.social.SocialInteractionsScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import org.slf4j.Logger;
@@ -557,7 +557,10 @@ public final class VanillaSkin {
         }
         String text = message.getString();
         // At the top of a page or over a question ("Connection lost"); a question wider than the window stays small.
-        boolean title = text.equals(screen.getTitle().getString()) && MEASURER.width(text, TextStyle.TITLE) <= screen.width - 8;
+        // The social screen adds the server's name to its title.
+        boolean named = text.equals(screen.getTitle().getString()) || screen instanceof SocialInteractionsScreen
+                && text.equals(screen.getNarrationMessage().getString());
+        boolean title = named && MEASURER.width(text, TextStyle.TITLE) <= screen.width - 8;
         TextStyle style = title ? TextStyle.TITLE : TextStyle.BODY;
         float width = MEASURER.width(text, style);
         if (text.isEmpty() || (!title && width > label.getWidth() + 4)) {
@@ -570,8 +573,7 @@ public final class VanillaSkin {
             if (title) {
                 colour = theme.color(ThemeTokens.ACCENT_TEXT);
                 y = Math.max(3, y - 2);
-                // The languages stand centred, and so does their title; the packs have two lists.
-                Integer left = screen instanceof LanguageSelectScreen || screen instanceof PackSelectionScreen ? null : VanillaMenus.listLeft(screen);
+                Integer left = VanillaMenus.titleLeft(screen);
                 if (left != null) {
                     x = Math.max(4, left); // a list can be wider than a small screen
                 }
@@ -988,8 +990,8 @@ public final class VanillaSkin {
             // text over a bright panorama under the 55 % scrim fell to about 2 : 1.
             int colour = theme.color(!tab.active ? ThemeTokens.TEXT_DISABLED : selected || hovered ? ThemeTokens.TEXT
                     : ThemeTokens.TEXT_SECONDARY);
-            // Round 8: blocky tabs. The chosen one stands taller, joined to the page under it, with the
-            // signature line along its top; the others sit 2 px lower.
+            // Round 8: blocky tabs. The chosen one stands taller, joined to the page under it; the others
+            // sit 2 px lower.
             float lower = selected ? 0 : 2;
             float boxY = tab.getY() + 1 + lower;
             float boxH = h - 2 - lower;
@@ -999,11 +1001,12 @@ public final class VanillaSkin {
             Surfaces.control(out, theme, selected ? Surfaces.Kind.HOVER : Surfaces.Kind.RAISED, x + 1, boxY, w - 2, boxH, 0,
                     0, theme.color(selected ? ThemeTokens.SURFACE_SELECTED : hovered ? ThemeTokens.SURFACE_HOVER
                             : ThemeTokens.SURFACE_RAISED));
-            if (selected) {
-                Surfaces.signatureFill(out, theme, x + 1, boxY, w - 2, 2, 0);
-            }
             out.text(text, tx, ty + (selected ? 0 : 1), style, colour, TextShadow.NONE);
             out.fillRect(x, tab.getY() + h - 1, w, 1, 0, theme.color(ThemeTokens.DIVIDER));
+            if (selected) {
+                // "You are here" is under the word, as on our own sheets (section 6.2).
+                Surfaces.signatureFill(out, theme, tx, tab.getY() + h - 3, tw, 2, 0);
+            }
             if (keyboardFocus(tab)) {
                 out.strokeRect(tx - 4, ty - 3, tw + 8, 15, 1, Surfaces.round(theme, 3), theme.color(ThemeTokens.FOCUS_RING));
             }

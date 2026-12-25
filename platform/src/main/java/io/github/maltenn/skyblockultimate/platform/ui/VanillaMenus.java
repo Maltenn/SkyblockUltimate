@@ -28,6 +28,13 @@ import net.minecraft.client.gui.components.PlainTextButton;
 import net.minecraft.client.gui.components.SpriteIconButton;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.components.AbstractStringWidget;
+import net.minecraft.client.gui.screens.CreditsAndAttributionScreen;
+import net.minecraft.client.gui.screens.WorldOptionsScreen;
+import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
+import net.minecraft.client.gui.screens.options.OptionsScreen;
+import net.minecraft.client.gui.screens.social.SocialInteractionsScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.reporting.DraftIconButton;
@@ -72,6 +79,10 @@ public final class VanillaMenus {
     private static final Identifier WORD = Identifier.fromNamespaceAndPath("skyblockultimate", "textures/gui/title/word.png");
     private static final float WORD_RATIO = 237f / 1024f;
     private static final Map<Screen, WeakReference<Button>> JOIN = new WeakHashMap<>();
+    private static final int DONE_WIDTH = 200;
+    /** How wide the game draws the advancements window and the social tabs. */
+    private static final int ADVANCEMENTS_WIDTH = 252;
+    private static final int SOCIAL_WIDTH = 220;
     private static final int ROW = 20;
     private static final int GAP = 4;
 
@@ -101,6 +112,9 @@ public final class VanillaMenus {
                     layoutTitle(title, width, height);
                 } else if (screen instanceof PauseScreen pause && pause.showsPauseMenu()) {
                     layoutPause(pause, width, height);
+                } else if (screen instanceof AbstractSignEditScreen) {
+                    widenDone(screen);
+                    return;
                 } else {
                     return;
                 }
@@ -662,6 +676,46 @@ public final class VanillaMenus {
     /** Whether the title screen's own version line is replaced by our footer. */
     public static boolean replaceVersion(Screen screen) {
         return restyledLayout(screen) && VanillaSkin.enabled() && !VanillaSkin.failed(VanillaSkin.Hook.TITLE_SCREEN);
+    }
+
+    /** A sign's Done as wide as every other Done. */
+    private static void widenDone(Screen screen) {
+        for (var child : screen.children()) {
+            if (child instanceof Button done && done.getWidth() < DONE_WIDTH) {
+                place(done, (screen.width - DONE_WIDTH) / 2, done.getY(), DONE_WIDTH);
+            }
+        }
+    }
+
+    /** Whether a sign in our look is open: its Done stands where the hotbar and the hearts are. */
+    static boolean coversHotbar() {
+        Screen screen = VanillaSkin.currentScreen();
+        return screen instanceof AbstractSignEditScreen && VanillaSkin.enabled(screen);
+    }
+
+    /**
+     * Where a page's title starts: at the left edge of what the page shows, so going from Options to
+     * Video Settings and Language keeps it in place. {@code null} for a question or a message, centred.
+     */
+    static Integer titleLeft(Screen screen) {
+        if (screen instanceof AdvancementsScreen) {
+            return (screen.width - ADVANCEMENTS_WIDTH) / 2;
+        }
+        if (screen instanceof SocialInteractionsScreen) {
+            return (screen.width - SOCIAL_WIDTH) / 2;
+        }
+        if (!(screen instanceof OptionsScreen || screen instanceof WorldOptionsScreen
+                || screen instanceof CreditsAndAttributionScreen)) {
+            return listLeft(screen);
+        }
+        Integer left = null;
+        for (var child : screen.children()) {
+            if (child instanceof AbstractWidget widget && !(widget instanceof AbstractStringWidget)
+                    && (left == null || widget.getX() < left)) {
+                left = widget.getX();
+            }
+        }
+        return left;
     }
 
     /** The left edge of the rows of the screen's widest list, or {@code null} without a list. */
