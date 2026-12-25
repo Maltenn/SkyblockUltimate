@@ -6689,7 +6689,7 @@
           ],
           "judge": [
             "Do purse steps follow blocks or counter gains?",
-            "Check seeds, both mushrooms, rare crops and the estimated marks"
+            "Check seeds, both mushrooms, rare crops, estimated marks"
           ],
           "features": ["farm-income-sources"],
           "enable": ["garden.farming", "garden.hud", "garden.bps"],
