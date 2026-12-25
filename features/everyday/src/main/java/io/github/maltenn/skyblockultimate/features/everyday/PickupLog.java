@@ -59,6 +59,12 @@ public final class PickupLog implements Feature {
     private Triggers triggers;
     private Set<String> ignored;
     private boolean active;
+    private static final long COINS_MS = 2_000;
+    private long coinsWaiting;
+    private long coinsAt;
+    private long coinsShown;
+    /** When an item last changed the list. */
+    private long itemAt = Long.MIN_VALUE / 2;
     private String profile;
 
     @Override
@@ -99,6 +105,7 @@ public final class PickupLog implements Feature {
         shards.listen(context.service(ChatPatterns.class), context.featureId(), context::own);
         context.scheduler().every(10, () -> {
             for (var shard : shards.take()) if (settings.get(SHARDS)) boxed(shard);
+            showCoins();
         });
         var menu = new MenuCoins();
         context.on(MenuChanged.class, e -> menu.menu(e.menu().isPresent(), clock.millis()));
@@ -163,6 +170,8 @@ public final class PickupLog implements Feature {
 
     private void clear() {
         active = false;
+        coinsWaiting = 0;
+        itemAt = Long.MIN_VALUE / 2;
         for (var publisher : List.of(lastItem, lastId, lastCount, lastValue, window, total, rate, items, panel)) {
             publisher.clear();
         }
@@ -192,6 +201,7 @@ public final class PickupLog implements Feature {
             return;
         }
         active = true;
+        itemAt = clock.millis();
         double value = price * count;
         lastItem.set(name);
         lastId.set(id);
@@ -219,13 +229,27 @@ public final class PickupLog implements Feature {
         refresh();
     }
 
-    /** Coins from mobs, bounties and the like. */
+    /** Coins from mobs, bounties and the like. They count at once and join the card with {@link #showCoins}. */
     private void coins(long found) {
-        var result = book.accept(clock.millis(), new PickupBook.Change(PickupDisplay.COINS, PickupDisplay.COINS, "Coins",
+        tracker.add("net", found);
+        coinsWaiting += found;
+        coinsAt = clock.millis();
+    }
+
+    /** The purse moves every second while farming: coins never open the card and change it every two seconds at most. */
+    private void showCoins() {
+        if (coinsWaiting == 0) return;
+        long now = clock.millis();
+        if (now - itemAt > lifetime()) {
+            if (now - coinsAt > lifetime()) coinsWaiting = 0;
+            return;
+        }
+        if (now - coinsShown < COINS_MS) return;
+        coinsShown = now;
+        long found = coinsWaiting;
+        coinsWaiting = 0;
+        book.accept(now, new PickupBook.Change(PickupDisplay.COINS, PickupDisplay.COINS, "Coins",
                 found, PickupBook.Source.COINS, 1), lifetime(), ignored);
-        if (result.remaining() == 0) return;
-        tracker.add("net", result.valueDelta());
-        active = true;
         refresh();
     }
 

@@ -102,13 +102,22 @@ class PickupLogTest {
         post(new PurseChanged(1000, 1500));
         post(new PurseChanged(1500, 2500));
         post(new PurseChanged(2500, 500));
+        half();
+        assertTrue(values.get(PickupLog.PANEL).isEmpty(), "coins do not open the card");
+        post(new ItemGained("DIRT", "DIRT", "Dirt", 1));
+        half();
         assertTrue(PickupDisplay.content(values).toString().contains("+1.5k"), PickupDisplay.content(values).toString());
         assertEquals(1500, values.get(PickupLog.TOTAL).orElseThrow());
-        assertEquals(0, values.get(PickupLog.ITEMS).orElseThrow());
-        assertEquals(List.of(), fired);
+        assertEquals(1, values.get(PickupLog.ITEMS).orElseThrow());
+        assertEquals(List.of("pickup.item"), fired, "the dirt");
+        now = now.plusSeconds(20);
+        post(new PurseChanged(500, 600));
+        half();
+        assertFalse(PickupDisplay.content(values).toString().contains("+100"));
         replay.accept(new Facts.MenuOpened(1, GameText.of("Shop"), 54));
         post(new PurseChanged(500, 9000));
-        assertEquals(1500, values.get(PickupLog.TOTAL).orElseThrow());
+        half();
+        assertEquals(1600, values.get(PickupLog.TOTAL).orElseThrow());
     }
 
     @Test void valuesTriggersAndCard() {
