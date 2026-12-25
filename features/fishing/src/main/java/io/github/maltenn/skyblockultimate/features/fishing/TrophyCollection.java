@@ -59,7 +59,9 @@ final class TrophyCollection {
     }
 
     long total(String key) {
-        return counts.get(key).values().stream().mapToLong(Long::longValue).sum();
+        long sum = 0;
+        for (long n : counts.get(key).values()) sum += n;
+        return sum;
     }
 
     long cells() {

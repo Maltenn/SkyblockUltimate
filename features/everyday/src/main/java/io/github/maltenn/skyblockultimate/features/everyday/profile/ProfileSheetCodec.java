@@ -7,7 +7,15 @@ final class ProfileSheetCodec {
     private static final Gson JSON = new Gson();
 
     /** The text written or read last with what it says, so the next island does not take it apart again. */
-    private record Read(String json, List<ProfileSheet> sheets) { }
+    private record Read(String json, List<ProfileSheet> sheets, List<String> texts) {
+        Read(String json, List<ProfileSheet> sheets) { this(json, sheets, List.of()); }
+
+        /** What was written for this very sheet, or null: only the open profile's changes. */
+        String text(ProfileSheet sheet) {
+            for (int i = 0; i < texts.size(); i++) if (sheets.get(i) == sheet) return texts.get(i);
+            return null;
+        }
+    }
     private static volatile Read last = new Read("", List.of());
     /** The same for the open profile's own text. */
     private static volatile Read open = last;
@@ -20,8 +28,17 @@ final class ProfileSheetCodec {
 
     static String save(Collection<ProfileSheet> sheets) {
         var saved = List.copyOf(sheets);
-        String json = JSON.toJson(saved);
-        last = new Read(json, saved);
+        var before = last;
+        var text = new StringJoiner(",", "[", "]");
+        var texts = new ArrayList<String>();
+        for (var sheet : saved) {
+            String one = before.text(sheet);
+            if (one == null) one = JSON.toJson(sheet);
+            texts.add(one);
+            text.add(one);
+        }
+        String json = text.toString();
+        last = new Read(json, saved, texts);
         return json;
     }
 

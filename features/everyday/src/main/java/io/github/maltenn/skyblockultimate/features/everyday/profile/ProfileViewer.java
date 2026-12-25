@@ -170,7 +170,7 @@ public final class ProfileViewer implements Feature {
         if (screen != null) screen.close();
         if (!key.equals(fallback)) book.forget(fallback);
         inventory = null;
-        boolean first = capture == null;
+        boolean first = capture == null, listed = book.lists(key, name);
         // A name-only sheet from an earlier join is older than the sheet its ID will bring. Do not mix it in.
         boolean nameOnly = key.equals(fallback);
         book.select(key, name, nameOnly ? ProfileSheet.empty("", "")
@@ -178,7 +178,8 @@ public final class ProfileViewer implements Feature {
         net.select(key, identifying, book.current().mode(), nameOnly);
         restore(early);
         if (first) present();
-        save();
+        // Its next save comes on its own. Only a new profile's name is wanted at once: /sbu pv offers it.
+        if (!listed) save();
     }
 
     /**

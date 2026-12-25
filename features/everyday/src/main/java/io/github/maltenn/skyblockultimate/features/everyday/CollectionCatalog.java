@@ -77,6 +77,8 @@ final class CollectionCatalog {
 
     private final List<Tab> tabs;
     private final Map<String, List<Slot>> bySource = new HashMap<>();
+    /** By source: its items while the player has none of them, as most sources stay. */
+    private final Map<String, List<CollectionView.Item>> untouched = new HashMap<>();
     private final Map<String, List<Slot>> byName = new HashMap<>();
     private final Map<String, List<Slot>> byId = new HashMap<>();
     private final Map<String, Source> sources = new HashMap<>();
@@ -99,6 +101,7 @@ final class CollectionCatalog {
                     }
                 }
                 bySource.put(source.id(), List.copyOf(slots));
+                untouched.put(source.id(), slots.stream().map(Slot::empty).toList());
             }
         }
         size = n;
@@ -173,6 +176,10 @@ final class CollectionCatalog {
 
     List<Slot> slots(Source source) {
         return bySource.get(source.id());
+    }
+
+    List<CollectionView.Item> untouched(Source source) {
+        return untouched.get(source.id());
     }
 
     int size() {

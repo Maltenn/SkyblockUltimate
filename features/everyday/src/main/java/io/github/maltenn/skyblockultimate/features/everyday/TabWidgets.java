@@ -38,7 +38,8 @@ public final class TabWidgets implements Feature {
     private final Map<String, String> seen = new LinkedHashMap<>();
     /** {@link #seen} as the setting keeps it; {@code null} once a title came or went. */
     private String seenText;
-    private final Set<String> retired = new LinkedHashSet<>();
+    /** Read from the setting when a new section comes or an old one goes: an island change alone has neither. */
+    private Set<String> retired;
     private final Map<String, Card> cards = new LinkedHashMap<>();
     private final Set<String> visible = new HashSet<>();
     private final Map<String, Set<String>> islands = new HashMap<>();
@@ -77,7 +78,6 @@ public final class TabWidgets implements Feature {
             if (TabSections.key(key).equals(key) && !TabSectionPatterns.NEVER.compiled().matcher(title).matches())
                 seen.put(key, title);
         }
-        if (!settings.get(RETIRED).isEmpty()) Collections.addAll(retired, settings.get(RETIRED).split(","));
         seenText = null;
         trim();
         restore();
@@ -158,7 +158,7 @@ public final class TabWidgets implements Feature {
             var card = cards.computeIfAbsent(k, id -> new Card(id, s.title()));
             card.publisher.set(s);
             hud.invalidate(card.key.id());
-            if (first && notify && !baseline && !retired.contains(marker(k)))
+            if (first && notify && !baseline && !retired().contains(marker(k)))
                 triggers.fire(NEW, Map.of("key", k, "title", s.title()));
         }
         previous.keySet().forEach(k -> {
@@ -176,14 +176,23 @@ public final class TabWidgets implements Feature {
         return UUID.nameUUIDFromBytes(key.getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
     }
 
+    private Set<String> retired() {
+        if (retired == null) {
+            retired = new LinkedHashSet<>();
+            String saved = settings.get(RETIRED);
+            if (!saved.isEmpty()) Collections.addAll(retired, saved.split(","));
+        }
+        return retired;
+    }
+
     private void trim() {
-        int retiredBefore = retired.size();
+        boolean more = false;
         int limit = settings.get(MAX_SECTIONS).intValue();
         var it = seen.keySet().iterator();
         while (seen.size() > limit && it.hasNext()) {
             String k = it.next();
             if (!current.containsKey(k)) {
-                retired.add(marker(k));
+                more |= retired().add(marker(k));
                 it.remove();
                 seenText = null;
             }
@@ -191,11 +200,11 @@ public final class TabWidgets implements Feature {
         // All remaining sections may be live. Keep offering them, but bound the disk store.
         while (seen.size() > limit) {
             String k = seen.keySet().iterator().next();
-            retired.add(marker(k));
+            more |= retired().add(marker(k));
             seen.remove(k);
             seenText = null;
         }
-        if (retired.size() != retiredBefore) settings.set(RETIRED, String.join(",", retired));
+        if (more) settings.set(RETIRED, String.join(",", retired));
         cards.entrySet().removeIf(entry -> {
             String k = entry.getKey();
             if (current.containsKey(k) || seen.containsKey(k)

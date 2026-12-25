@@ -20,6 +20,9 @@ final class EggSpots {
     /** {@link #visited} by island, or null after a change. */
     private Map<String, List<Vec3>> visitedPlaces;
 
+    /** {@link #counts()}, or null after a change. */
+    private Map<String, String> counted;
+
     private static final Pattern ISLAND = Pattern.compile("[a-z0-9_]+");
 
     /** Parsed once. A warp restarts the feature, and every restart loads. */
@@ -141,6 +144,7 @@ final class EggSpots {
         }
         visited.add(s.key());
         visitedPlaces = null;
+        counted = null;
         return new Change(s, old == null, first);
     }
 
@@ -166,6 +170,7 @@ final class EggSpots {
 
     /** Found out of known, for islands with a find. */
     Map<String, String> counts() {
+        if (counted != null) return counted;
         Map<String, long[]> counts = new TreeMap<>();
         for (Spot spot : spots) {
             long[] count = counts.computeIfAbsent(spot.island, ignored -> new long[2]);
@@ -176,7 +181,7 @@ final class EggSpots {
         counts.forEach((island, count) -> {
             if (count[0] > 0) result.put(island, count[0] + "/" + count[1]);
         });
-        return result;
+        return counted = Collections.unmodifiableMap(result);
     }
     String marks() { return String.join(";", visited); }
     /** Only the player's own: a bundled place stays free to be corrected. */
