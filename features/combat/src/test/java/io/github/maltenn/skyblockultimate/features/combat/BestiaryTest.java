@@ -287,4 +287,16 @@ class BestiaryTest {
         settings.set(Setting.toggle("combat.mob_highlight.enabled", true), false);
         assertTrue(command("bestiary bat").contains("Turn on Mob highlight"));
     }
+
+    @Test
+    void aWidgetBeforeTheProfileIdNeedsNoHintToAddIt() {
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2A", "SKYBLOCK", null, "mining_3", null));
+        tab("Cave Spider 5: 10/20");
+        profile(2);
+        menu("Cave Spider V", "Kills: 10", "Overall Progress: 9%", "10/100");
+        assertFalse(panel().contains("/widget"), panel());
+        assertTrue(panel().contains("Cave Spider"), panel());
+    }
 }
