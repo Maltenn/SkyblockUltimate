@@ -159,7 +159,8 @@ public final class InventoryHud implements Feature {
         for (int start = 0; start < MAIN; start += 9) {
             Element[] row = new Element[9];
             for (int i = 0; i < row.length; i++) row[i] = cell(data.cells.get(start + i));
-            rows.add(Element.row(1, row));
+            // No gap: item pictures carry their own, and at 480 x 270 the card just fits beside the hotbar.
+            rows.add(Element.row(0, row));
         }
         return Ui.card(count, Element.column(1, rows));
     }

@@ -60,7 +60,7 @@ public final class SidebarStyle {
     private static final float MARGIN = 8;
     private static final float NEWS_GAP = 4;
     private static final Id NEWS = Id.of("sbu.alert.toast");
-    /** Where the board stands when nothing pushes it, in GUI pixels. */
+    /** Where the board stands or is moving to, in GUI pixels: cards set against it follow it once, not every frame. */
     private static Rect placed;
     private static Mover down;
     private static final String BITS = "minecraft:diamond";
@@ -177,11 +177,13 @@ public final class SidebarStyle {
             float top = Math.max(MARGIN, Math.round(height / 2f - drawn.height() * 2 / 3f));
             if (live) {
                 float x = Math.round(right - laid.want());
-                if (placed == null || placed.x() != x || placed.y() != top || placed.height() != drawn.height()
+                float under = underNews(top, drawn.height(), height);
+                float stands = top + under;
+                if (placed == null || placed.x() != x || placed.y() != stands || placed.height() != drawn.height()
                         || placed.right() != right + MARGIN) {
-                    placed = new Rect(x, top, right + MARGIN - x, drawn.height());
+                    placed = new Rect(x, stands, right + MARGIN - x, drawn.height());
                 }
-                top += underNews(top, drawn.height(), height);
+                top += moved(under);
             }
             painter.withEdge(VanillaStyle.edge());
             painter.pushTransform(Math.round(right - drawn.width()), top, 1);
@@ -202,14 +204,21 @@ public final class SidebarStyle {
         return placed != null && placed.right() == guiWidth ? placed : null;
     }
 
-    /** How far down the board moves while news at the top right would lie on it. */
+    /** How far down the board belongs while news at the top right would lie on it. */
     private static float underNews(float top, float tall, float height) {
         var host = VanillaStyle.host();
         if (host == null) {
             return 0;
         }
         Rect news = host.card(NEWS);
-        float want = news == null ? 0 : Math.clamp(news.bottom() + NEWS_GAP - top, 0, Math.max(0, height - MARGIN - tall - top));
+        return news == null ? 0 : Math.clamp(news.bottom() + NEWS_GAP - top, 0, Math.max(0, height - MARGIN - tall - top));
+    }
+
+    private static float moved(float want) {
+        var host = VanillaStyle.host();
+        if (host == null) {
+            return want;
+        }
         if (down == null) {
             down = new Mover(host.clock(), 0);
         }

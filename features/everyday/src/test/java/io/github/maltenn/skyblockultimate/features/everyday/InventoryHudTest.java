@@ -210,6 +210,7 @@ class InventoryHudTest {
             assertEquals(drawn.get(SUIT).y(), drawn.get(GEAR).y());
             assertTrue(width < 480 || drawn.get(SUIT).y() > height - 39, drawn.get(SUIT).toString());
             assertTrue(width < 480 || drawn.get(BAG).x() >= hotbar.right(), drawn.get(BAG).toString());
+            assertTrue(width < 480 || drawn.get(BAG).bottom() == height - 8, drawn.get(BAG).toString());
             for (Id id : List.of(BAG, SUIT, GEAR)) {
                 var rect = drawn.get(id);
                 assertNotNull(rect, id.value());
