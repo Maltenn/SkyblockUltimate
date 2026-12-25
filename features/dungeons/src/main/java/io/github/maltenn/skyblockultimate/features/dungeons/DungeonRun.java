@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Election;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabList;
@@ -58,6 +59,10 @@ public final class DungeonRun implements Feature {
     public static final Setting<Boolean> S_ALERT = Setting.toggle("dungeons.score.s_alert", true);
     public static final Setting<Boolean> S_PLUS_ALERT = Setting.toggle("dungeons.score.s_plus_alert", true);
 
+    /** Paul's perk, also while Jerry borrows it. Source: Skyblocker DungeonScore.java, the wiki's Paul page. */
+    private static final int EZPZ_POINTS = 10;
+    private static final ValueKey<Boolean> EZPZ = ValueKey.of("mayor.perk.ezpz.active", Boolean.class);
+
     private final RunClock clock = new RunClock();
     /** What was already said and seen this run. */
     private static final class Progress {
@@ -81,6 +86,7 @@ public final class DungeonRun implements Feature {
         Settings settings = context.service(Settings.class);
         Alerts alerts = context.service(Alerts.class);
         Triggers triggers = context.service(Triggers.class);
+        Election election = context.service(Election.class);
         SkyblockState state = context.service(SkyblockState.class);
         ValuePublisher<String> floorValue = context.own(values.publish(FLOOR));
         ValuePublisher<Long> seconds = context.own(values.publish(SECONDS));
@@ -118,6 +124,10 @@ public final class DungeonRun implements Feature {
             }
             long now = clock.seconds();
             int specialBonus = values.get(DungeonSpecial.BONUS_POINTS).orElse(0L).intValue();
+            if (values.get(EZPZ).orElse(false)
+                    || election.office(time.instant()).flatMap(s -> s.perk("EZPZ")).isPresent()) {
+                specialBonus += EZPZ_POINTS;
+            }
             tabScore.read(state.tabList());
             var cleared = DungeonText.percent(side, DungeonText.CLEARED);
             floorValue.set(floor);

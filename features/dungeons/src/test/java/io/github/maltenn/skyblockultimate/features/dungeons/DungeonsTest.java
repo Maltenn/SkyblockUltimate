@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.Election;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -100,6 +101,28 @@ class DungeonsTest {
         assertEquals(List.of("title 300 score · S+ reached", "sound PING"), harness.alerts());
         harness.ticks(30);
         assertEquals(2, harness.alerts().size(), "the S+ alert comes once");
+    }
+
+    @Test
+    void paulsPerkAddsTenPoints() {
+        harness.accept(sidebar("05m 12s", "60% (180)"));
+        harness.accept(tab("50", 30, 2, 1, "Water Board: [✔]", "Three Weirdos: [✦]"));
+        harness.ticks(10);
+        assertEquals(Optional.of(242L), values.get(DungeonRun.SCORE));
+        var now = harness.kernel().services().get(java.time.InstantSource.class).instant();
+        var ezpz = new Election.Perk("EZPZ", "");
+        for (boolean minister : List.of(false, true)) {
+            harness.election(Optional.of(new Election.Snapshot("Mayor", "key", minister ? List.of() : List.of(ezpz),
+                    minister ? Optional.of(new Election.Minister("Paul", ezpz)) : Optional.empty(),
+                    Election.Term.at(now).year(), now, List.of(), false)));
+            harness.ticks(10);
+            assertEquals(Optional.of(252L), values.get(DungeonRun.SCORE));
+        }
+        harness.election(Optional.empty());
+        values.publish(io.github.maltenn.skyblockultimate.api.value.ValueKey.of("mayor.perk.ezpz.active", Boolean.class))
+                .set(true);
+        harness.ticks(10);
+        assertEquals(Optional.of(252L), values.get(DungeonRun.SCORE), "Jerry can borrow it");
     }
 
     @Test
