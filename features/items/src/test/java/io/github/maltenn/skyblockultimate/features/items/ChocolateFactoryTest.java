@@ -201,4 +201,62 @@ class ChocolateFactoryTest {
             assertEquals(5L, values.get(BEST_IN).orElseThrow());
         }
     }
+
+    private void click(int slot, int button) {
+        game.kernel().events().post(new MenuClick(slot, button, 0));
+    }
+
+    private boolean goalFramed(Menu m) {
+        return mark(m, m.items().get(1)).flatMap(d -> d.outline().stream().boxed().findFirst()).isPresent();
+    }
+
+    @Test void clickedUpgradeIsRememberedThroughWarpsAndToldOnce() {
+        profile(1);
+        var m = factory(14, 400);
+        int bro = m.items().get(1).slot();
+        show(m);
+        assertFalse(goalFramed(m));
+        click(bro, 1);
+        assertFalse(goalFramed(m), "a right click chooses nothing");
+        click(bro, 0);
+        assertTrue(goalFramed(m));
+        var icon = ChocolateReadTest.icon(m.items().get(1).name(), m.items().get(1).lore().toArray(String[]::new));
+        assertTrue(game.services().tooltips().lines(icon, false).stream().anyMatch(l -> l.text().startsWith("Reminder in")));
+        show(null);
+        game.warp("mini9", "garden", "Apple", "00000000-0000-0000-0000-000000000001");
+        game.ticks(20);
+        assertTrue(lines.isEmpty());
+        // Far past the time the balance is estimated for.
+        now = now.plusSeconds(20_000);
+        game.ticks(20);
+        assertEquals(1, lines.size(), lines.toString());
+        assertTrue(lines.getFirst().contains("Rabbit Bro 15"));
+        game.warp("mini8", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        game.ticks(40);
+        assertEquals(1, lines.size());
+    }
+
+    @Test void goalEndsWithASecondClickAPurchaseOrTheOtherProfile() {
+        profile(1);
+        var m = factory(14, 400);
+        int bro = m.items().get(1).slot();
+        show(m);
+        click(bro, 0);
+        click(bro, 0);
+        assertFalse(goalFramed(m));
+        click(bro, 0);
+        profile(2);
+        now = now.plusSeconds(20_000);
+        game.ticks(20);
+        assertTrue(lines.isEmpty());
+        profile(1);
+        show(factory(15, 0));
+        show(null);
+        game.ticks(40);
+        assertTrue(lines.isEmpty(), "bought meanwhile");
+        var rich = factory(15, 5000);
+        show(rich);
+        click(bro, 0);
+        assertFalse(goalFramed(rich), "affordable already");
+    }
 }

@@ -66,6 +66,15 @@ public interface SlotOverlays {
     /** The corner every main text is drawn in. Bottom right unless a feature says otherwise. */
     default void textCorner(SlotCorner corner) { }
 
+    /**
+     * Every mark of this owner follows the player's slot labels key. A hidden one leaves its slot to the
+     * other features, whose marks always show.
+     */
+    @Experimental
+    default Subscription followLabelKey(Id owner, SlotLabelKey mode) {
+        return () -> { };
+    }
+
     Subscription add(Id owner, Provider provider);
 
     /**

@@ -19,6 +19,7 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.item.SlotOverlayRegistry;
 import io.github.maltenn.skyblockultimate.core.item.TooltipRegistry;
+import io.github.maltenn.skyblockultimate.domain.item.LorePatterns;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
@@ -98,9 +99,10 @@ public final class ItemHooks {
                     || Minecraft.getInstance().gui.screen() instanceof ClientOnlyScreen) return false;
             Menu menu = hooks.state.menu().orElse(null);
             if (menu == null) return false;
-            // The panes between a menu's buttons: an empty box that only covers what is beside it.
-            var words = hooks.bridge.plainOf(slot.getItem());
-            if (words.name().isBlank() && words.lore().stream().allMatch(String::isBlank)) return true;
+            // A filler pane has nothing to say: only an empty box would follow the mouse.
+            var plain = hooks.bridge.plainOf(slot.getItem());
+            if (plain.name().isBlank() && plain.lore().stream().allMatch(String::isBlank) && menu.item(slot.index)
+                    .map(item -> hooks.tooltips.menuLines(menu, item).isEmpty()).orElse(true)) return true;
             var id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(slot.getItem().getItem());
             return id.getNamespace().equals("minecraft")
                     && hooks.tooltips.hideMenuTooltip(menu, slot.index, id.getPath());
@@ -391,12 +393,27 @@ public final class ItemHooks {
         extras = cards;
     }
 
+    private BooleanSupplier nameOnly = () -> false;
+
+    /** While this holds, tooltips show the item's name alone. */
+    public void nameOnly(BooleanSupplier held) {
+        nameOnly = held;
+    }
+
     public ItemBridge bridge() {
         return bridge;
     }
 
     private void addTooltip(ItemStack stack, List<Component> lines) {
         tooltipSeen = true;
+        if (nameOnly.getAsBoolean() && onSkyblock.getAsBoolean() && Minecraft.getInstance().isSameThread()) {
+            if (VanillaStyle.on(VanillaStyle.Area.TOOLTIPS)) {
+                TooltipStyle.describe(stack, bridge.read(stack).orElse(null), null, false, patterns);
+            }
+            Pattern rule = patterns.apply(LorePatterns.SEPARATOR);
+            ItemViewKeys.keepName(lines, GameTexts::plain, line -> rule.matcher(line).matches());
+            return;
+        }
         boolean rewrite = TextRewriteHook.enabled(Place.TOOLTIP);
         if ((!rewrite && tooltips.isEmpty() && ItemLookHook.empty()) || !onSkyblock.getAsBoolean() || !Minecraft.getInstance().isSameThread()) {
             return;

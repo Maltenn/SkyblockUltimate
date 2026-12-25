@@ -467,6 +467,8 @@
   "skyblockultimate.feature.items.bazaar_key": "Bazaar key",
   "skyblockultimate.feature.items.bazaar_key.desc": "F8 over an item opens its Bazaar page. One press, one command.",
   "skyblockultimate.setting.items.bazaar_key.auction": "Search auctions if not on the Bazaar",
+  "key.skyblockultimate.slot_labels": "Slot labels",
+  "key.skyblockultimate.tooltip_name": "Tooltips: name only (hold)",
   "key.skyblockultimate.sack_pin": "Pin or star hovered item",
   "key.skyblockultimate.buy_list": "Hovered item on buy list",
   "key.skyblockultimate.item_history": "Price history of hovered item",

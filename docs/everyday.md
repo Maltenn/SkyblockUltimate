@@ -908,6 +908,8 @@ location and active marker. Check whether visits to other islands also report
 No tab-list widget is known. Tab reads, refill quantities and prices, minion profit impact,
 active-slot highlighting and chat-based expiry detection are outside this version.
 
+The effect in use is green in the Profile Stat Upgrades menu.
+
 ## Weather (#478)
 
 `everyday.weather` is SAFE and on by default. The Weather card sits below the event timers.
