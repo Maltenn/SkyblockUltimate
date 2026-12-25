@@ -30,9 +30,9 @@ record WarpCatalog(String warp, List<String> aliases, String island, String name
             the_park|The Park|park|Charlie quest
             the_park|The Park|jungle|!Melancholic Viking, 70,000 coins
             the_park|The Park|howl howling_cave|!Soul of the Alpha or Howling Spirit
-            galatea|Galatea|galatea|Visit once
+            galatea|Galatea|galatea moonglade|Visit once
             galatea|Galatea|murkwater murk loch|Mangrove Log 1
-            gold_mine|Gold Mine|gold|Coal 6
+            gold_mine|Gold Mine|gold golem golemforge|Coal 6
             deep_caverns|Deep Caverns|deep|Redstone 7
             dwarven_mines|Dwarven Mines|dwarves mines dmines|Commission IV or Rusty
             dwarven_mines|Dwarven Mines|forge|Forge

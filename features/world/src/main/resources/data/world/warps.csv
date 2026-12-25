@@ -18,17 +18,17 @@ glowing,moby,farming_islands,Glowing Mushroom Cave,false
 park,trees foraging,the_park,The Park,false
 jungle,,the_park,Jungle,true
 howl,howling_cave,the_park,Howling Cave,true
-galatea,moonglade,galatea,Galatea,false
+galatea,moonglade,galatea,Moonglade Marsh,false
 murkwater,murk loch,galatea,Murkwater Loch,false
-torrhus,torrhus_canyon canyon,torrhus_canyon,Torrhus Canyon,false
-spring,springs,torrhus_canyon,Torrhus Springs,false
-gold,golem golemforge,gold_mine,Gold Mine,false
+torrhus,canyon torrhus_canyon,torrhus_canyon,Torrhus Canyon,false
+springs,spring,torrhus_canyon,Torrhus Springs,false
+gold,golem golemforge,gold_mine,Golemforge,false
 deep,deeper,deep_caverns,Deep Caverns,false
 dwarves,mines dmines,dwarven_mines,Dwarven Mines,false
 forge,,dwarven_mines,Forge,false
 basecamp,base camp glacite tunnel tunnels gt,dwarven_mines,Base Camp,false
 crystals,hollows ch,crystal_hollows,Crystal Hollows,false
-nucleus,cn nuc,crystal_hollows,Crystal Nucleus,false
+nucleus,cn nuc crystal_nucleus,crystal_hollows,Crystal Nucleus,false
 spider,spiders,spiders_den,Spider's Den,false
 top,nest mound,spiders_den,Spider's Nest,true
 arachne,,spiders_den,Arachne,true
@@ -45,4 +45,5 @@ garden,,garden,The Garden,false
 jerry,winter workshop,jerrys_workshop,Jerry's Workshop,false
 rift,the_rift,the_rift,The Rift,false
 bayou,backwater,backwater_bayou,Backwater Bayou,false
-atoll,lotus,lotus_atoll,Lotus Atoll,false
+lotus,atoll,lotus_atoll,Lotus Atoll,false
+safari,,safari,Safari,false

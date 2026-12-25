@@ -150,7 +150,7 @@ class AreaPlacesTest {
 
     @Test
     void leadsOnTheSafari() {
-        assertEquals("Hunter Tobias (safari) is on another island", run("hunter tobias"));
+        assertEquals("Hunter Tobias is on another island · /warp safari", run("hunter tobias"));
         arrive("safari", "Critter Safari", at("safari", "Safari Manager", 0));
         assertEquals("Hunter Tobias", target());
         assertTrue(run("near").matches("To Hunter Tobias · \\d+ m · .*"), run("near"));
@@ -307,9 +307,8 @@ class AreaPlacesTest {
         settings.set(WarpSuggest.LEARNED, "wizard_tower LOCKED;hub LOCKED;museum -40 70 -80 1;castle -250 130 45 1");
         assertEquals("Trade Center is on another island · /warp stonks", run("trade center"));
         assertEquals("Alda is on another island · /warp " + nearer("Alda"), run("alda"));
-        assertEquals("Torrhus Springs is on another island · /warp spring", run("torrhus springs"));
-        // No warp known to us: at least where it is.
-        assertEquals("Cavern Biome (safari) is on another island", run("cavern biome"));
+        // A warp of the same name as the place.
+        assertEquals("Torrhus Springs is on another island · /warp springs", run("torrhus springs"));
     }
 
     private static String nearer(String name) {

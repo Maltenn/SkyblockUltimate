@@ -1,3 +1,6 @@
+Some of the other spellings of a warp in warps.csv come from constants/Warps.json in the SkyHanni data repository
+(https://github.com/SkyHanniStudios/SkyHanni-REPO, commit cf1cf3a7c344fde3a1cff20dd811f41cff38f2d9), under this licence:
+
 MIT License
 
 Copyright (c) 2022 hannibal2

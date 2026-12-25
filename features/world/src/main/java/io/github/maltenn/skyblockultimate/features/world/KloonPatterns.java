@@ -19,7 +19,7 @@ final class KloonPatterns {
             "You've set the color of this terminal to (?<color>[A-Z][A-Z_ ]*)!",
             KloonColor.ALL.stream().map(c -> "You've set the color of this terminal to " + c + "!").toArray(String[]::new));
 
-    /** Source: no reference example; UNVERIFIED. Both examples are guesses for picker lore and names. */
+    /** Source: SkyHanni KloonHacking.kt looks for the colour word anywhere in the lore of the picker; OBSERVED, whole lines unknown. */
     static final TextPattern COLOR = TextPattern.of("lore.rift.kloon_color",
             "(?i).*\\b(?<color>red|orange|yellow|green|aqua|blue|purple|pink)\\b.*", "Click to select RED!", "Red");
 
