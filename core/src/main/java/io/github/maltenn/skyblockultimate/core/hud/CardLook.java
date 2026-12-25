@@ -243,7 +243,7 @@ public enum CardLook {
         if (picture == null) {
             return card;
         }
-        card = new Element.Box(p.rows(), BoxStyle.HUD_PANEL.withPadding(new Insets(12, 3, 5, 3)));
+        card = new Element.Box(p.rows(), BoxStyle.HUD_PANEL.withPadding(new Insets(14, 3, 5, 3)));
         Element block = new Element.Box(picture, new BoxStyle(ColorRef.argb(Colors.mix(NIGHT, p.tint(), 0.38f)),
                 ColorRef.argb(0xFF05061A), 1, 0, Insets.all(1), 0, 0, 0));
         return new Element.Box(new Element.Stack(List.of(

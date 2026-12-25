@@ -15,7 +15,9 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Profiles;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Span;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -25,6 +27,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.Duration;
 import java.time.InstantSource;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 @RegisterFeature(id = "everyday.pet")
@@ -215,6 +218,13 @@ public final class PetPanel implements Feature {
         }
     }
 
+    /** "Legendary" in the colour of that rarity. */
+    private static Element rarity(String name) {
+        String words = name.replace('_', ' ').toLowerCase(Locale.ROOT);
+        return words.isEmpty() ? Element.EMPTY : Ui.flat(Span.of(words.substring(0, 1).toUpperCase(Locale.ROOT)
+                + words.substring(1), ColorRef.token("rarity_" + name.toLowerCase(Locale.ROOT))));
+    }
+
     static Element content(ValueReader reader) {
         if (reader.get(NAME).isEmpty()) {
             return Element.EMPTY;
@@ -224,7 +234,7 @@ public final class PetPanel implements Feature {
         double fraction = reader.get(PERCENT).orElse(-1.0);
         long speed = reader.get(RATE).orElse(0L);
         String next = reader.get(LEVEL).map(n -> "level " + (n + 1)).orElse("next level");
-        return Ui.card(Ui.header(title, Ui.value(reader.get(RARITY).orElse(""), Tone.ACCENT)), List.of(
+        return Ui.card(Ui.header(title, reader.get(RARITY).map(PetPanel::rarity).orElse(Element.EMPTY)), List.of(
                 capped ? Ui.row("Max level", "") : fraction < 0 ? Element.EMPTY
                         : Ui.row("To " + next, Format.shortNumber(fraction) + "%"),
                 fraction < 0 ? Element.EMPTY : Ui.meter((float) (fraction / 100), capped ? Tone.SUCCESS : Tone.ACCENT),

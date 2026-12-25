@@ -130,7 +130,7 @@ public final class AlertCenter implements Alerts, SoundLibrary {
                 .preview(LINE, "Autopet: Golden Dragon")
                 .build());
         Subscription cards = hud.add(HudWidget.builder("sbu.alert.toast").show(Show.ALWAYS)
-                .placement(Placement.screen(Anchor.TOP_RIGHT, -4, 4))
+                .placement(Placement.screen(Anchor.TOP_RIGHT, -8, 8))
                 .content(AlertCenter::cards)
                 .preview(SLOTS.getFirst(), new ToastStack.Card("minecraft:chest", "Inventory full", "Your sacks still have room", 1, ToastStack.STEPS))
                 .build());
@@ -141,29 +141,27 @@ public final class AlertCenter implements Alerts, SoundLibrary {
         };
     }
 
+    /** Between two pieces of news: they are separate cards. */
+    private static final int NOTICE_GAP = 4;
+
     private static Element cards(ValueReader values) {
         List<Element> cards = new ArrayList<>();
         for (var slot : SLOTS) {
             values.get(slot).ifPresent(card -> {
-                if (!card.item().isEmpty()) {
-                    cards.add(notice(card));
-                    return;
-                }
-                Element badge = card.count() > 1 ? Ui.chip("×" + card.count(), Tone.ACCENT) : Element.EMPTY;
-                cards.add(Ui.card(Ui.header(card.title(), badge), List.of(Ui.line(card.text()))));
+                cards.add(notice(card));
             });
         }
-        return cards.isEmpty() ? Element.EMPTY : new Element.Flow(false, cards, Ui.ROW_GAP, Align.END);
+        return cards.isEmpty() ? Element.EMPTY : new Element.Flow(false, cards, NOTICE_GAP, Align.END);
     }
 
-    /** News: the picture in its own tile, what happened, one quiet line about it, and the time it has left. */
+    /** News: the picture in its own tile, what happened, one quiet line about it, and the time it has left. News of a rule or a feature without a picture has no tile. */
     private static Element notice(ToastStack.Card card) {
-        Element tile = new Element.Box(new Element.ItemIcon(card.item(), 16),
+        Element tile = card.item().isEmpty() ? null : new Element.Box(new Element.ItemIcon(card.item(), 16),
                 BoxStyle.NONE.withBackground(ThemeTokens.SURFACE_SUNKEN).withPadding(Insets.all(3)));
         Element title = Ui.value(card.title() + (card.count() > 1 ? "  ×" + card.count() : ""));
         Element words = card.text().isEmpty() ? title
                 : new Element.Flow(false, List.of(title, Ui.hint(card.text())), 1, Align.START);
-        return Ui.card(Element.row(6, tile, words), Ui.meter(card.left() / (float) ToastStack.STEPS, Tone.ACCENT));
+        return Ui.card(tile == null ? words : Element.row(6, tile, words), Ui.meter(card.left() / (float) ToastStack.STEPS, Tone.ACCENT));
     }
 
     @Override

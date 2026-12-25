@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform.ui.vanilla;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
@@ -55,7 +56,13 @@ public final class SidebarStyle {
             io.github.maltenn.skyblockultimate.api.Id.of("everyday.event_timers");
     private static final MinecraftTextMeasurer MEASURE = new MinecraftTextMeasurer();
 
-    private static final float MARGIN = 5;
+    /** The HUD's own margin, so the board and the cards over and under it end at one line. */
+    private static final float MARGIN = 8;
+    private static final float NEWS_GAP = 4;
+    private static final Id NEWS = Id.of("sbu.alert.toast");
+    /** Where the board stands when nothing pushes it, in GUI pixels. */
+    private static Rect placed;
+    private static Mover down;
     private static final String BITS = "minecraft:diamond";
 
     /** A game tick: the server's lines cannot change more often. */
@@ -167,9 +174,17 @@ public final class SidebarStyle {
             BoardLook.Pen pen = new BoardLook.Pen(MEASURE, theme, !UiFonts.smooth(), TextShadow.NONE,
                     (theme.color(ThemeTokens.HUD_BACKGROUND) >>> 24) / 255f, live ? SidebarStyle::risen : BoardLook.Rise.STILL);
             BoardLook.Drawn drawn = live ? laid(board, look, pen) : look.draw(board, pen, look.width(board, pen));
-            float top = Math.round(height / 2f - drawn.height() * 2 / 3f);
+            float top = Math.max(MARGIN, Math.round(height / 2f - drawn.height() * 2 / 3f));
+            if (live) {
+                float x = Math.round(right - laid.want());
+                if (placed == null || placed.x() != x || placed.y() != top || placed.height() != drawn.height()
+                        || placed.right() != right + MARGIN) {
+                    placed = new Rect(x, top, right + MARGIN - x, drawn.height());
+                }
+                top += underNews(top, drawn.height(), height);
+            }
             painter.withEdge(VanillaStyle.edge());
-            painter.pushTransform(Math.round(right - drawn.width()), Math.max(MARGIN, top), 1);
+            painter.pushTransform(Math.round(right - drawn.width()), top, 1);
             drawn.list().replay(painter);
             painter.popTransform();
         } finally {
@@ -177,6 +192,29 @@ public final class SidebarStyle {
                 UiFonts.setGameFont(gameFont);
             }
         }
+    }
+
+    /**
+     * Where the player's board stands, up to the screen's right edge so that a card set against it keeps the
+     * HUD's margin; null until it was drawn on a screen this wide.
+     */
+    public static Rect place(int guiWidth) {
+        return placed != null && placed.right() == guiWidth ? placed : null;
+    }
+
+    /** How far down the board moves while news at the top right would lie on it. */
+    private static float underNews(float top, float tall, float height) {
+        var host = VanillaStyle.host();
+        if (host == null) {
+            return 0;
+        }
+        Rect news = host.card(NEWS);
+        float want = news == null ? 0 : Math.clamp(news.bottom() + NEWS_GAP - top, 0, Math.max(0, height - MARGIN - tall - top));
+        if (down == null) {
+            down = new Mover(host.clock(), 0);
+        }
+        down.to(want, 200, 0);
+        return Math.round(down.value());
     }
 
     private static BoardLook.Drawn laid(Board board, BoardLook look, BoardLook.Pen pen) {

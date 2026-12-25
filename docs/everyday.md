@@ -2208,6 +2208,8 @@ independently in `/sbu hud`. Each has a preview. The vanilla hotbar and bars sta
   to gloves or bracelet. Each card defaults to showing a gap while a known slot is empty
   and showing swaps for five seconds. Choose Always separately for each. A fully empty
   card stays hidden. The first reading after a warp sets a baseline.
+- Armor and Equipment start side by side under the chat, Inventory beside the hotbar at the right; on a
+  screen too narrow for that it moves up, never over the bars.
 - Keep `items.equipment` on and open Stats & Equipment or the equipped set in Equipment
   Sets. These are the last menu readings, so reopen after a change. Unknown slots never
   count as missing. Readings follow the equipment island settings and clear on profile

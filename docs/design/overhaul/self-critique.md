@@ -30,6 +30,10 @@ values. A new screen of ours or of the game gets a line in `CritiqueSheets`.
 | New feature cards (2026-12-22) | Barn clues and Races ran out of their panel; Trevor lay on the slayer card; the rabbit card had no preview; `≈` and `≥` in the pixel font; "ttk", "DPS", "Per hour", "12 blocks" | Rows of their own, one shared place, a preview, `~12` and `12+`, "dies in", "Damage/s", "Profit/h", "12 m". `HudCardsTest` now fails on the first, third and fourth |
 | Shortcut wheel | The middle ring ran behind the picked name | The ring shows only while nothing is picked |
 | Dungeon terminals | Menu tabs around the board, one wrong click away | No tabs beside a dungeon menu they do not belong to, and none in terminal practice |
+| HUD, small and full HD windows (2026-12-24) | Armor and Equipment lay on the last chat line, Inventory over the bars, cards showed through the open chat and the NPC box, news lay on the scoreboard, long action bar text started behind the chat | Cards at their default spot keep out of the scoreboard, the bars and the chat's newest three lines (`HudRuntime.setReserved`); under the open chat or the box they fade out (`setCovers`); the scoreboard slides down under news; the action bar text stands right of the chat |
+| Scoreboard | Uneven steps between numbers, right edge off the cards', grey words hard to read in Classic | One step, the HUD's 8 px margin, lighter grey |
+| Badge cards | The first letter touched the badge in Lite | 3 px of air |
+| Commands in chat | The game's usage line lay on the chat tabs | The tabs wait while a command is typed |
 
 ## Left as it is
 

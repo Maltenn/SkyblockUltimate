@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.Executor;
 import java.util.function.Supplier;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatSheet;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
@@ -182,8 +183,11 @@ public final class HudHost {
             HudSpace space = HudSpace.of(graphics.guiWidth(), graphics.guiHeight(), client.getWindow().getGuiScale(), layout);
             lastSpace = space;
             hover(client, space);
+            var places = vanilla.at(graphics.guiWidth(), graphics.guiHeight());
             runtime.setKeepClear(vanilla.showing());
-            runtime.frame(painter.begin(graphics).withEdge(edge), space, vanilla.at(graphics.guiWidth(), graphics.guiHeight()), contextId());
+            runtime.setReserved(vanilla.reserved());
+            runtime.setCovers(covers(client, graphics.guiWidth(), graphics.guiHeight()));
+            runtime.frame(painter.begin(graphics).withEdge(edge), space, places, contextId());
             frames++;
         } catch (RuntimeException | LinkageError | AssertionError e) {
             if (drawFailures++ < 3) {
@@ -192,6 +196,15 @@ public final class HudHost {
         } finally {
             painter.end();
         }
+    }
+
+    /** The open chat or the dialogue box: cards under them would show through. */
+    private static List<Rect> covers(Minecraft client, int width, int height) {
+        if (client.gui.screen() instanceof ChatScreen) {
+            return ChatSheet.places(width, height);
+        }
+        Rect box = NpcDialogueHost.place(width, height);
+        return box == null ? List.of() : List.of(box);
     }
 
     /**
@@ -273,6 +286,13 @@ public final class HudHost {
                     .map(r -> new Rect(r.x() * f, r.y() * f, r.width() * f, r.height() * f)).toList();
         }
         return cards;
+    }
+
+    /** Where one card is drawn now, in GUI pixels; null while it is not on screen. */
+    public Rect card(Id widget) {
+        Rect r = runtime.drawn(widget);
+        float f = lastSpace == null ? 1 : lastSpace.factor();
+        return r == null || f == 1 ? r : new Rect(r.x() * f, r.y() * f, r.width() * f, r.height() * f);
     }
 
     public HudRuntime runtime() {

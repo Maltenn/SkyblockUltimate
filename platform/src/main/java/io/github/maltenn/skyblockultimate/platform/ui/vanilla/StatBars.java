@@ -261,7 +261,14 @@ public final class StatBars {
         if (!healthOn() || Minecraft.getInstance().gui.screen() instanceof ChatScreen) {
             return 0;
         }
-        return ChatStyle.width() + 10 > screenWidth / 2f - 91 - 6 ? 9 : 0;
+        return chatMeetsBar(screenWidth) ? CHAT_CLEARANCE : 0;
+    }
+
+    static final int CHAT_CLEARANCE = 9;
+
+    /** Whether the chat reaches over to the health bar at this width. */
+    static boolean chatMeetsBar(int screenWidth) {
+        return ChatStyle.width() + 10 > screenWidth / 2f - 91 - 6;
     }
 
     /** Whether the health bar replaces the hearts now. */

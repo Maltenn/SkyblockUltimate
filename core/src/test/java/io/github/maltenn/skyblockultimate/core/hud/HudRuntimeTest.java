@@ -9,9 +9,11 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -84,6 +86,52 @@ class HudRuntimeTest {
         hud.setHeld(true, false);
         frame(null);
         assertEquals(1, hud.presence(id));
+    }
+
+    @Test
+    void defaultsKeepOutOfReservedPlacesButCardsDockedToTheBarsStay() {
+        Id corner = Id.of("test.corner");
+        Id docked = Id.of("test.docked");
+        Id moved = Id.of("test.moved");
+        hud.add(HudWidget.builder(corner.value()).placement(Placement.screen(Anchor.BOTTOM_LEFT, 8, -8))
+                .content(v -> Element.text("Card")).build());
+        hud.add(HudWidget.builder(docked.value()).placement(new Placement(
+                new Placement.Target.Vanilla(VanillaElement.HOTBAR), Anchor.TOP_LEFT, Anchor.TOP_LEFT, 0, 0, 1))
+                .content(v -> Element.text("Bar")).build());
+        hud.add(HudWidget.builder(moved.value()).content(v -> Element.text("Mine")).build());
+        layout.put(null, moved, WidgetLayout.of(Placement.screen(Anchor.BOTTOM_LEFT, 20, -2)));
+        var bars = new Rect(100, 220, 200, 80);
+        var chat = new Rect(0, 240, 90, 60);
+        hud.setReserved(List.of(bars, chat));
+        hud.frame(new RecordingPainter(), space, Map.of(VanillaElement.HOTBAR, new Rect(110, 270, 180, 22)), null);
+        var drawn = hud.drawnRects();
+        assertFalse(drawn.get(corner).intersects(chat) || drawn.get(corner).intersects(bars), drawn.toString());
+        assertEquals(110, drawn.get(docked).x());
+        assertEquals(270, drawn.get(docked).y());
+        assertTrue(drawn.get(moved).intersects(chat), "a card the player placed stays");
+    }
+
+    @Test
+    void aCardUnderTheOpenChatFadesOutAndComesBackWithoutCountingAsHidden() {
+        var clock = new io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock();
+        hud = withClock(clock);
+        Id under = Id.of("test.under");
+        Id beside = Id.of("test.beside");
+        List<Boolean> told = new ArrayList<>();
+        hud.add(HudWidget.builder(under.value()).content(v -> Element.text("Under")).build(), told::add);
+        hud.add(HudWidget.builder(beside.value()).placement(Placement.screen(Anchor.TOP_RIGHT, -4, 4))
+                .content(v -> Element.text("Beside")).build());
+        run(hud, clock, space, 500);
+        Rect card = hud.drawn(under);
+        hud.setCovers(List.of(card));
+        run(hud, clock, space, 500);
+        assertFalse(hud.drawnRects().containsKey(under));
+        assertEquals(java.util.Optional.empty(), hud.cardAt(card.centerX(), card.centerY()));
+        assertTrue(hud.drawnRects().containsKey(beside));
+        hud.setCovers(List.of());
+        run(hud, clock, space, 500);
+        assertEquals(card, hud.drawn(under));
+        assertEquals(List.of(true), told);
     }
 
     @Test

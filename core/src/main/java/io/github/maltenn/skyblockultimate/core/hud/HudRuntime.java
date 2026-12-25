@@ -42,6 +42,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /**
  * The live HUD: implements the {@link Hud} service and the editor's {@link WidgetCatalog}.
@@ -111,6 +112,8 @@ public final class HudRuntime implements Hud, WidgetCatalog {
 
     private boolean placementsDirty = true;
     private Set<VanillaElement> keepClear = Set.of();
+    private List<Rect> reserved = List.of();
+    private List<Rect> covers = List.of();
     private int layoutRevision = -1;
     private HudSpace lastSpace;
     private Id lastContext;
@@ -321,6 +324,39 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     }
 
     /**
+     * Places on the screen, in GUI pixels, that cards at their default spot keep out of: the scoreboard, the
+     * bars at the bottom, the chat's newest lines. Cards docked to the bars stay where they are.
+     */
+    public void setReserved(List<Rect> places) {
+        if (!reserved.equals(places)) {
+            reserved = List.copyOf(places);
+            placementsDirty = true;
+        }
+    }
+
+    /**
+     * What lies over the HUD now, in GUI pixels (the open chat, the dialogue box): a card it would cover, even
+     * in part, fades out until it is gone. The card keeps its place and counts as shown.
+     */
+    public void setCovers(List<Rect> places) {
+        covers = List.copyOf(places);
+    }
+
+    private boolean covered(Slot slot, HudSpace space) {
+        if (covers.isEmpty() || focus != null || alert(slot)) {
+            return false;
+        }
+        Rect card = new Rect(space.toGui(slot.drawX), space.toGui(slot.drawY),
+                space.toGui(slot.size.width() * slot.scale), space.toGui(slot.size.height() * slot.scale));
+        for (int i = 0; i < covers.size(); i++) {
+            if (card.intersects(covers.get(i))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Focus mode for the guided playtest: with a list, only those cards show (whether or not they are
      * active), every line of them, stacked in list order in one column at the top left, so nothing
      * overlaps; every other card is hidden. {@code null} ends it and the HUD is as before.
@@ -460,13 +496,20 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         Map<Id, Rect> out = new LinkedHashMap<>();
         for (Slot slot : order) {
             boolean on = clock == null ? slot.visible && !slot.drawList.isEmpty()
-                    : slot.presence != null && slot.presence.value() > 0;
+                    : presence(slot) > 0;
             if (on) {
                 out.put(slot.widget.id(), new Rect(slot.drawX, slot.drawY, slot.size.width() * slot.scale,
                         slot.size.height() * slot.scale));
             }
         }
         return out;
+    }
+
+    /** Where one card is drawn, in layout space, or null while it is not on screen. */
+    public Rect drawn(Id widget) {
+        Slot slot = slots.get(widget);
+        return slot == null || presence(slot) <= 0 || slot.size.width() <= 0 ? null : new Rect(slot.drawX, slot.drawY,
+                slot.size.width() * slot.scale, slot.size.height() * slot.scale);
     }
 
     /**
@@ -554,6 +597,19 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 || !Objects.equals(context, lastContext) || !vanillaGui.equals(lastVanilla)) {
             resolve(space, vanillaGui, context);
         }
+        if (clock != null) {
+            for (int i = 0; i < order.size(); i++) {
+                Slot slot = order.get(i);
+                boolean covered = covered(slot, space);
+                if (covered != slot.covered) {
+                    slot.covered = covered;
+                    if (slot.uncovered == null) {
+                        slot.uncovered = new Tween(clock, 1);
+                    }
+                    slot.uncovered.animateTo(covered ? 0 : 1, theme.number(ThemeTokens.DURATION_EXIT, 0), covered ? EXIT : ENTER);
+                }
+            }
+        }
         for (int i = 0; i < joined.size(); i++) {
             paintJoined(joined.get(i), painter, space);
         }
@@ -594,7 +650,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             slot.presence.animateTo(want ? 1 : 0, theme.number(want ? ThemeTokens.DURATION : leave, 0),
                     want ? ENTER : EXIT);
         }
-        float p = slot.presence.value();
+        float p = presence(slot);
         if (p <= 0) {
             return;
         }
@@ -654,7 +710,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         if (clock == null || slot.presence == null) {
             return clock == null && slot.visible && !slot.drawList.isEmpty() ? 1 : 0;
         }
-        return slot.presence.value();
+        return slot.uncovered == null ? slot.presence.value() : slot.presence.value() * slot.uncovered.value();
     }
 
     /**
@@ -730,7 +786,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             return false;
         }
         for (Slot slot : order) {
-            if (slot.presence != null && (!slot.presence.isDone() || !slot.glideX.isDone() || !slot.glideY.isDone())) {
+            if (slot.presence != null && (!slot.presence.isDone() || slot.uncovered != null && !slot.uncovered.isDone() || !slot.glideX.isDone() || !slot.glideY.isDone())) {
                 return true;
             }
         }
@@ -807,12 +863,14 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             at.forEach((id, slot) -> {
                 if (alert(slot)) {
                     loose.add(id);
-                } else if (CardFlow.untouched(entries.get(id).placement(), defaultPlacement(id))) {
+                } else if (CardFlow.untouched(entries.get(id).placement(), defaultPlacement(id))
+                        && (reserved.isEmpty() || !CardFlow.docked(entries.get(id).placement()))) {
                     free.add(id);
                 }
             });
             CardFlow.settle(rects, List.copyOf(sizes.keySet()), id -> entries.get(id).placement(), free, loose,
-                    keepClear.stream().map(vanilla::get).filter(Objects::nonNull).toList(), screen);
+                    Stream.concat(keepClear.stream().map(vanilla::get).filter(Objects::nonNull),
+                            reserved.stream().map(space::toLayout)).toList(), screen);
         }
         if (focus != null) {
             // Columns from the top left, in focus order: a card that would run off the bottom starts
@@ -1144,6 +1202,9 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         /** The content before the last rebuild, drawn while a widget that became empty fades out. */
         DrawList ghostList = new DrawList();
         Tween presence;
+        /** 1 while nothing lies over the card, 0 behind the open chat or the dialogue box; null before the first time. */
+        Tween uncovered;
+        boolean covered;
         Tween glideX;
         Tween glideY;
         java.util.function.Consumer<Boolean> visibility;

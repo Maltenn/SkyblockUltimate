@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.core.hud;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -50,6 +51,17 @@ public final class CardFlow {
      */
     public static boolean untouched(Placement placement, Placement byDefault) {
         return placement.withScale(1).equals(byDefault.withScale(1));
+    }
+
+    /**
+     * Whether a card belongs to the bars at the bottom of the screen (over the hotbar, beside the experience
+     * bar): it stays with them, though they are a zone other cards keep out of.
+     */
+    public static boolean docked(Placement placement) {
+        return placement.target() instanceof Placement.Target.Vanilla(VanillaElement element) && switch (element) {
+            case HOTBAR, EXPERIENCE_BAR, HEALTH_AND_FOOD, ACTION_BAR -> true;
+            default -> false;
+        };
     }
 
     /**

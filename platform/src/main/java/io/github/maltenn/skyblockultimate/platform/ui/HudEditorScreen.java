@@ -126,6 +126,7 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         editor.setScreen(width, height, minecraft.getWindow().getGuiScale(), host.vanilla().at(width, height));
         editor.setCurrentContext(host.contextId());
         editor.setKeepClear(host.vanilla().showing());
+        editor.setReserved(host.vanilla().reserved());
         chrome.setKeepClear(host.vanilla().state().bossBars() > 0
                 ? Set.of(VanillaElement.SIDEBAR, VanillaElement.HOTBAR, VanillaElement.BOSS_BAR)
                 : Set.of(VanillaElement.SIDEBAR, VanillaElement.HOTBAR));
