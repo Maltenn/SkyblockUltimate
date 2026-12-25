@@ -50,7 +50,7 @@ public final class WoodRate implements Feature {
     public static final Setting<Long> LIVE_SECONDS = Setting.wholeNumber(PREFIX + "live_seconds", 60, 15, 300);
     public static final Setting<Long> PAUSE_SECONDS = Setting.wholeNumber(PREFIX + "pause_seconds", 20, 5, 180);
     public static final Setting<Boolean> AXE_GUARD = Setting.toggle(PREFIX + "axe_guard", true).more();
-    public static final Setting<Long> GUARD_SECONDS = Setting.wholeNumber(PREFIX + "guard_seconds", 15, 0, 120);
+    public static final Setting<Long> GUARD_SECONDS = Setting.wholeNumber(PREFIX + "guard_seconds", 15, 0, 120).onlyIf("foraging.wood_rate.axe_guard");
     public static final Setting<Long> MILESTONE_EVERY = Setting.wholeNumber(PREFIX + "milestone_every", 0, 0, 1_000_000);
     public static final Setting<Boolean> MILESTONE_CHAT = Setting.toggle(PREFIX + "milestone_chat", false).more();
 

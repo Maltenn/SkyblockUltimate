@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.feature.Kept;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.command.ShareOffers;
@@ -57,10 +58,10 @@ import java.util.Set;
 public final class DianaRare implements Feature {
     private static final String PREFIX = "world.diana_rare.";
     public static final Setting<Boolean> ALERT_OWN = Setting.toggle(PREFIX + "alert_own", true);
-    public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", true);
-    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
+    public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", true).onlyIf(ALERT_OWN);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true).onlyIf(ALERT_OWN);
     public static final Setting<Boolean> ALERT_OTHER = Setting.toggle(PREFIX + "alert_other", true);
-    public static final Setting<Boolean> SOUND_OTHER = Setting.toggle(PREFIX + "sound_other", false).more();
+    public static final Setting<Boolean> SOUND_OTHER = Setting.toggle(PREFIX + "sound_other", false).more().onlyIf(ALERT_OTHER);
     public static final Setting<Boolean> ALERT_END = Setting.toggle(PREFIX + "alert_end", false).more();
     public static final Setting<Boolean> OUTLINE = Setting.toggle(PREFIX + "outline", true);
     public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
@@ -68,9 +69,9 @@ public final class DianaRare implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 32, 8, 64);
     public static final Setting<String> EXTRA_NAMES = Setting.text(PREFIX + "extra_names", "");
-    public static final Setting<String> COLOR_OWN = Setting.text(PREFIX + "color_own", "");
-    public static final Setting<String> COLOR_MAYBE = Setting.text(PREFIX + "color_maybe", "");
-    public static final Setting<String> COLOR_OTHER = Setting.text(PREFIX + "color_other", "");
+    public static final Setting<String> COLOR_OWN = Setting.color(PREFIX + "color_own", "FF7AA2F7");
+    public static final Setting<String> COLOR_MAYBE = Setting.color(PREFIX + "color_maybe", "FFBB9AF7");
+    public static final Setting<String> COLOR_OTHER = Setting.color(PREFIX + "color_other", "FFE0AF68");
 
     private static final ValueKey<Boolean> RITUAL = ValueKey.of("mayor.perk.mythological_ritual.active", Boolean.class);
     static final ValueKey<String> KIND = ValueKey.of("diana.rare_kind", String.class);
@@ -85,12 +86,12 @@ public final class DianaRare implements Feature {
     static final Id ENDED = Id.of("diana.rare_ended");
 
     public static final Setting<Boolean> LOOTSHARE = Setting.toggle(PREFIX + "lootshare", true);
-    public static final Setting<Boolean> LOOTSHARE_ALERT = Setting.toggle(PREFIX + "lootshare_alert", true).more();
-    public static final Setting<Double> LOOTSHARE_PERCENT = Setting.number(PREFIX + "lootshare_percent", 1, .1, 10);
+    public static final Setting<Boolean> LOOTSHARE_ALERT = Setting.toggle(PREFIX + "lootshare_alert", true).more().onlyIf(LOOTSHARE);
+    public static final Setting<Double> LOOTSHARE_PERCENT = Setting.number(PREFIX + "lootshare_percent", 1, .1, 10).onlyIf(LOOTSHARE);
     public static final Setting<Boolean> HIDE_PLAYERS = Setting.toggle(PREFIX + "hide_players", false).more();
-    public static final Setting<Boolean> LOOTSHARE_PARTY = Setting.toggle(PREFIX + "lootshare_party", true);
+    public static final Setting<Boolean> LOOTSHARE_PARTY = Setting.toggle(PREFIX + "lootshare_party", true).onlyIf(LOOTSHARE);
     /** SBO only knows lines with its mark, Skysoft only the line without. */
-    public static final Setting<String> LOOTSHARE_REPORT = Setting.choice(PREFIX + "lootshare_report", "plain", "plain", "sbo", "off").more();
+    public static final Setting<String> LOOTSHARE_REPORT = Setting.choice(PREFIX + "lootshare_report", "plain", "plain", "sbo", "off").more().onlyIf(LOOTSHARE);
     static final Setting<Boolean> FISHING = Setting.toggle("fishing.lootshare.enabled", true);
     static final ValueKey<Long> DAMAGE = ValueKey.of("diana.lootshare_damage", Long.class);
     static final ValueKey<Long> PROGRESS = ValueKey.of("diana.lootshare_progress", Long.class);
@@ -515,9 +516,9 @@ public final class DianaRare implements Feature {
         boolean label = settings.get(LABELS);
         if (box == null && !label) return;
         int colour = switch (e.owner()) {
-            case OWN -> colour(COLOR_OWN, 0xFF7AA2F7);
-            case MAYBE -> colour(COLOR_MAYBE, 0xFFBB9AF7);
-            case OTHER -> colour(COLOR_OTHER, 0xFFE0AF68);
+            case OWN -> colour(COLOR_OWN);
+            case MAYBE -> colour(COLOR_MAYBE);
+            case OTHER -> colour(COLOR_OTHER);
         };
         Vec3 feet = mob.position();
         double top = mob.box().isPresent() ? mob.box().get().max().y() : feet.y();
@@ -527,14 +528,8 @@ public final class DianaRare implements Feature {
                 total == null ? null : total.progress()));
     }
 
-    private int colour(Setting<String> setting, int fallback) {
-        String hex = settings.get(setting).strip();
-        if ((hex.length() != 6 && hex.length() != 8) || hex.startsWith("+")) return fallback;
-        try {
-            return Integer.parseUnsignedInt(hex, 16) | (hex.length() == 6 ? 0xFF000000 : 0);
-        } catch (NumberFormatException invalid) {
-            return fallback;
-        }
+    private int colour(Setting<String> setting) {
+        return ColorCode.of(settings.get(setting), setting);
     }
 
     private static String hp(long current, long max) {

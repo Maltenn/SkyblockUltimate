@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.testkit.SafeMarks;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
@@ -385,6 +387,8 @@ class CombatTest {
         assertEquals(1, shapes.size());
         Shape.Outline box = (Shape.Outline) shapes.get(0);
         assertFalse(box.throughWalls(), "never through walls");
+        assertEquals(0xFFFF5555, box.argb());
+        SafeMarks.check(harness, 0xFF5555, Tone.DANGER);
         harness.accept(new Facts.Entities("Me", 0, 64, 0, List.of()));
         assertEquals(Optional.empty(), values.get(BossHighlight.HEALTH));
         assertEquals(List.of(), harness.services().worldShapes().shapes());
@@ -456,6 +460,7 @@ class CombatTest {
         assertEquals(List.of(), lines, "below the alert value");
         harness.accept(chat("CRAZY RARE DROP! (Scythe Blade) (+250% ✯ Magic Find)"));
         assertEquals(Optional.of(18_200_000L), values.get(SlayerProfit.PROFIT_SESSION));
+        harness.ticks(1);
         assertEquals(List.of("Scythe Blade 18.2M"), lines);
         harness.accept(sidebar());
         now = now.plusSeconds(60);

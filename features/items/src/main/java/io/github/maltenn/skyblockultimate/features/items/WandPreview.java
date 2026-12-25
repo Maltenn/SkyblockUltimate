@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import io.github.maltenn.skyblockultimate.api.world.*;
 import java.util.List;
@@ -40,7 +41,7 @@ public final class WandPreview implements Feature {
     public static final Setting<Boolean> RULER = Setting.toggle(ID + ".ruler", true);
     public static final Setting<Boolean> ZAPPER = Setting.toggle(ID + ".zapper", true);
     public static final Setting<Long> OPACITY = Setting.wholeNumber(ID + ".opacity", 35, 10, 80);
-    public static final Setting<Long> TEXTURE_OPACITY = Setting.wholeNumber(ID + ".texture_opacity", 60, 10, 100);
+    public static final Setting<Long> TEXTURE_OPACITY = Setting.wholeNumber(ID + ".texture_opacity", 60, 10, 100).onlyIf(TEXTURE);
     public static final ValueKey<Long> BLOCKS = ValueKey.of(ID + "_blocks", Long.class);
     public static final ValueKey<String> BLOCK = ValueKey.of(ID + "_block", String.class);
     public static final ValueKey<Boolean> PARTIAL = ValueKey.of(ID + "_partial", Boolean.class);
@@ -70,6 +71,7 @@ public final class WandPreview implements Feature {
         world = context.service(VisibleBlocks.class);
         player = context.service(PlayerPosition.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.meaning(0xFF5555, Tone.DANGER);
         blocks = context.own(values.publish(BLOCKS));
         block = context.own(values.publish(BLOCK));
         partial = context.own(values.publish(PARTIAL));
@@ -182,11 +184,11 @@ public final class WandPreview implements Feature {
         var marks = plane == null ? List.<Shape>of() : WandPreviewView.draw(plane, collect,
                 settings.get(BOXES), settings.get(TEXTURE) ? settings.get(TEXTURE_OPACITY) : 0, settings.get(COUNT) && !zapper, settings.get(OPACITY));
         if (zapper && plane != null && settings.get(COUNT)) marks = WandPreviewView.zapCount(marks, plane);
+        boolean shown = !marks.isEmpty();
         if (!marks.equals(drawn)) {
             drawn = marks;
-            shapes.set(marks);
+            shapes.set(marks, collect && shown ? List.of(WandPreviewView.takes(plane)) : List.of());
         }
-        boolean shown = !marks.isEmpty();
         publish(BLOCKS, blocks, shown && !plane.partial() ? (long) plane.cells().size() : null);
         publish(BLOCK, block, shown ? plane.block() : null);
         publish(COVERED, covered, shown && plane.covered() ? Boolean.TRUE : null);

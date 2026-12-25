@@ -58,14 +58,16 @@ public final class CommandTable {
             return syntax.contains("<");
         }
 
-        /** {@code a name and a command}. */
+        /** {@code a name and a command}, {@code a task and how often}. */
         String needs() {
             var parts = new ArrayList<String>();
             for (int at = syntax.indexOf('<'); at >= 0; at = syntax.indexOf('<', at + 1)) {
                 String part = syntax.substring(at + 1, syntax.indexOf('>', at));
-                parts.add(part.endsWith("s") ? part : (("aeiou".indexOf(part.charAt(0)) >= 0) ? "an " : "a ") + part);
+                boolean plain = part.endsWith("s") || part.contains(" or ") || part.matches("(what|when|how)\\b.*");
+                parts.add(plain ? part : ("aeiou".indexOf(part.charAt(0)) >= 0 ? "an " : "a ") + part);
             }
-            return String.join(" and ", parts);
+            int last = parts.size() - 1;
+            return last < 1 ? parts.getFirst() : String.join(", ", parts.subList(0, last)) + " and " + parts.get(last);
         }
 
         /** What a click fills in: everything up to the first thing the player types. */
@@ -103,6 +105,17 @@ public final class CommandTable {
         Entry same(Map<String, String> usual) {
             return new Entry(word, group, does, feature, place, forms, other, usual);
         }
+
+        /** Whether a name can follow the word at once: then {@code clear water} may be a waypoint. */
+        boolean namesFirst() {
+            return forms.stream().anyMatch(f -> f.open() && f.fixed().isEmpty());
+        }
+
+        /** Whether something can follow this verb. */
+        boolean moreAfter(String verb) {
+            return forms.stream().anyMatch(f -> !f.fixed().isEmpty() && f.fixed().getFirst().equals(verb)
+                    && (f.open() || f.fixed().size() > 1));
+        }
     }
 
     private static final String SKYBLOCK = "on SkyBlock";
@@ -130,7 +143,8 @@ public final class CommandTable {
             cmd("mute", Group.LOOK, "Turn game sounds down").also("volume", "quiet", "silence", "loud")
                     .needs("everyday.mute_sounds", SKYBLOCK).same(Map.of("clear", "reset"))
                     .form("", "Pick from the sounds you just heard").form("edit", "The same")
-                    .form("list", "Which sounds are turned down").form("reset", "Every sound as usual"),
+                    .form("list", "Which sounds are turned down").form("reset", "Every sound as usual; it asks first")
+                    .form("reset confirm", "Really delete your sound settings"),
             cmd("guiscale", Group.LOOK, "Menu and tooltip size").also("scale", "size", "resize")
                     .needs("items.gui_scale", "")
                     .form("", "Show the sizes")
@@ -263,7 +277,8 @@ public final class CommandTable {
                     .needs("mining.hollows_veins", HOLLOWS)
                     .same(Map.of("list", "count", "share", "copy", "remove", "forget nearest"))
                     .form("", "How many you know").form("share", "Copy them as waypoints")
-                    .form("remove", "Forget the nearest").form("clear", "Forget all"),
+                    .form("remove", "Forget the nearest")
+                    .form("clear", "Forget all; it asks first").form("clear confirm", "Really forget all"),
             cmd("room", Group.FIND, "Your marks in this dungeon room").also("rooms", "secrets")
                     .needs("dungeons.room_marks", "in a dungeon").same(Map.of("list", "", "share", "copy"))
                     .form("", "This room and its marks").form("edit", "Open the editor")
@@ -317,7 +332,8 @@ public final class CommandTable {
                     .form("", "Open the editor").form("edit", "Open the editor").form("list", "Show your goals")
                     .form("add <shard>", "Up to the highest level", "add Grove")
                     .form("add <shard> <amount>", "Only so many", "add Grove 10")
-                    .form("remove <shard>", "Take one away", "remove Grove").form("clear", "Remove all"),
+                    .form("remove <shard>", "Take one away", "remove Grove").form("clear", "Remove all; it asks first")
+                    .form("clear confirm", "Really remove all"),
             cmd("earned", Group.TRACK, "Coins you earned, all features together").also("earnings", "income", "made")
                     .needs("everyday.earnings", SKYBLOCK)
                     .form("", "For the time the card shows").form("session", "Since you joined")
@@ -341,7 +357,7 @@ public final class CommandTable {
                     .form("<item> below <price> amount <number>", "Only when so many are there at that price", "enchanted diamond below 1200 amount 640")
                     .form("history", "What went off").form("history clear", "Forget it")
                     .form("remove <item>", "Take its alerts away", "remove booster cookie")
-                    .form("clear", "Remove all"),
+                    .form("clear", "Remove all; it asks first").form("clear confirm", "Really remove all"),
             cmd("todo", Group.TRACK, "Your to-do list").also("tasks", "todos", "daily", "dailies")
                     .needs("everyday.todos", HYPIXEL)
                     .form("", "Show it").form("list", "Show it").form("edit", "Open the editor")
@@ -358,7 +374,7 @@ public final class CommandTable {
                     .form("only <task> <island>", "Show it on one island", "only fetchur dwarven_mines")
                     .form("template", "Ready-made lists").form("template <list>", "Add one", "template routine")
                     .form("share", "Copy it for a friend").form("import", "Add the tasks you copied")
-                    .form("clear", "Remove all"),
+                    .form("clear", "Delete all; it asks first").form("clear confirm", "Really delete all"),
             cmd("profit", Group.TRACK, "Count profit of items you pick").also("money", "coins")
                     .needs("everyday.custom_profit", SKYBLOCK)
                     .same(Map.of("remove", "delete", "share", "copy", "import", "paste", "clear", "reset"))
@@ -420,7 +436,7 @@ public final class CommandTable {
                     .form("share", "Copy the year you see").form("close", "Close them"),
             cmd("crown", Group.TRACK, "Crown of Avarice counters").also("avarice")
                     .needs("world.diana_crown", "in the Hub").same(Map.of("clear", "reset"))
-                    .form("reset session", "Since you joined").form("reset term", "This Diana event")
+                    .form("reset session", "Since you joined").form("reset event", "This Diana event")
                     .form("reset profile", "Everything"),
             cmd("perk", Group.TRACK, "Powder goal for a HotM perk").also("hotm", "powder", "goal")
                     .needs("mining.hotm_cost", SKYBLOCK).same(Map.of("remove", "clear"))
@@ -438,7 +454,7 @@ public final class CommandTable {
                     .form("when <key number> <condition>", "Something else in some places",
                             "when 1 skyblock.island == \"garden\" do warp hub")
                     .form("remove <key number> <variant number>", "Take one of those away", "remove 1 1")
-                    .form("move <key number> <from> <to>", "Change their order", "move 1 2 1")
+                    .form("move <key number> <position> <new position>", "Change their order", "move 1 2 1")
                     .form("test <key number>", "Say what it would send now", "test 1")
                     .form("clear <key number>", "Empty a key", "clear 1")
                     .form("share", "Copy all for a friend").form("share <key numbers>", "Copy some", "share 1 2")
@@ -450,7 +466,7 @@ public final class CommandTable {
                     .form("add <short word> <command>", "Make one. {number} or {text} is what you type behind it", "add cg warp garden")
                     .form("remove <short word>", "Take yours away", "remove cg")
                     .form("on <short word>", "Use it", "on crypt").form("off <short word>", "Do not use it", "off crypt")
-                    .form("reset", "Only the built-in ones again"),
+                    .form("reset", "Only the built-in ones; it asks first").form("reset confirm", "Really delete yours"),
             cmd("nav", Group.LISTS, "Buttons beside menus").also("buttons", "quicknav", "navigation")
                     .needs("everyday.quicknav", SKYBLOCK)
                     .form("", "List them").form("list", "List them").form("edit", "Open the editor")
@@ -463,7 +479,7 @@ public final class CommandTable {
                     .form("only <short name> <island>", "Show it on one island", "only farm hub")
                     .form("hide <short name> <island>", "Hide it on one island", "hide farm hub")
                     .form("share", "Copy them for a friend").form("import", "Take the ones you copied")
-                    .form("reset", "The built-in ones again"),
+                    .form("reset", "The built-in ones; it asks first").form("reset confirm", "Really delete yours"),
             cmd("radial", Group.LISTS, "Shortcut wheel").also("wheel", "ring")
                     .needs("everyday.radial", SKYBLOCK)
                     .form("", "List it").form("list", "List it").form("edit", "Open the editor")
@@ -475,7 +491,7 @@ public final class CommandTable {
                     .form("only <short name> <island>", "Show it on one island", "only farm hub")
                     .form("hide <short name> <island>", "Hide it on one island", "hide farm hub")
                     .form("share", "Copy it for a friend").form("import", "Take the one you copied")
-                    .form("reset", "The built-in wheel again"),
+                    .form("reset", "The built-in wheel; it asks first").form("reset confirm", "Really delete yours"),
             cmd("scoreboard", Group.LISTS, "Hide, add or move scoreboard lines").also("sidebar")
                     .needs("everyday.scoreboard_lines", SKYBLOCK).same(Map.of("clear", "reset"))
                     .form("edit", "Open the editor").form("list", "List the lines")
@@ -492,7 +508,7 @@ public final class CommandTable {
                     .form("", "List them").form("list", "List them").form("edit", "Open the editor")
                     .form("add <player> <note>", "Write one", "add Notch good tank")
                     .form("remove <player>", "Take it away", "remove Notch")
-                    .form("clear", "Remove all, after asking").form("clear confirm", "Really remove all"),
+                    .form("clear", "Delete all; it asks first").form("clear confirm", "Really delete all"),
             cmd("replace", Group.LISTS, "Show other words in game text").also("replacement", "text")
                     .needs("everyday.text_replace", SKYBLOCK)
                     .form("edit", "Open the editor").form("list", "List your rules")
@@ -618,11 +634,12 @@ public final class CommandTable {
         String rest = parts.length > 1 ? parts[1] : "";
         String own = entry.verbs().get(verb);
         if (own == null) return input;
-        if (own.contains("%s")) return rest.isEmpty() ? input : own.replace("%s", rest);
-        // "/sbu line clear water" is the waypoint "clear water": the verb takes nothing after it there.
-        if (!rest.isEmpty() && entry.forms().stream().anyMatch(f -> f.open() && f.fixed().isEmpty())
-                && entry.forms().stream().noneMatch(f -> f.open() && (f.fixed().equals(List.of(verb))
-                || f.fixed().equals(List.of(own))))) return input;
+        if (own.contains("%s")) {
+            if (rest.isEmpty()) return input;
+            // Taking a note away needs only the name: more words would become a new note.
+            return own.replace("%s", own.equals("%s") ? rest : rest.split("\\s+", 2)[0]);
+        }
+        if (!rest.isEmpty() && entry.namesFirst() && !entry.moreAfter(verb) && !entry.moreAfter(own)) return input;
         return (own + " " + rest).strip();
     }
 

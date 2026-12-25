@@ -2,6 +2,8 @@ package io.github.maltenn.skyblockultimate.features.world;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.testkit.SafeMarks;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
@@ -113,9 +115,11 @@ class RiftShyTest {
         assertEquals(4.5, values.get(RiftShy.DISTANCE).orElseThrow());
         assertTrue(values.get(RiftShy.FACING).orElseThrow());
         outline(0x80F25155);
+        SafeMarks.check(game, 0xF25155, Tone.DANGER, "Sees you");
         look = new Look(180, 0);
         read(cue);
         outline(0x70FFC65A);
+        SafeMarks.check(game, 0xFFC65A, Tone.WARNING);
         assertFalse(values.get(RiftShy.FACING).orElseThrow());
         now += 1600;
         settings.set(RiftShy.SOUND, true);

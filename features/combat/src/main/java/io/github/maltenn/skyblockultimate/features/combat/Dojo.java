@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.*;
+import io.github.maltenn.skyblockultimate.api.feature.OneVoice;
 import io.github.maltenn.skyblockultimate.api.hud.*;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.setting.*;
@@ -54,6 +55,7 @@ public final class Dojo implements Feature {
     private Tracker tracker;
     private Triggers triggers;
     private Alerts alerts;
+    private OneVoice voice;
     private Values values;
     private InstantSource clock;
     private DojoGuides guides;
@@ -71,6 +73,7 @@ public final class Dojo implements Feature {
         tracker = context.service(Trackers.class).tracker(context.featureId());
         triggers = context.service(Triggers.class);
         alerts = context.service(Alerts.class);
+        voice = OneVoice.of(context);
         values = context.service(Values.class);
         clock = context.service(InstantSource.class);
         guides = new DojoGuides(context);
@@ -200,7 +203,10 @@ public final class Dojo implements Feature {
         String rank = DojoRanks.rank(run.points).name();
         int target = quest == null ? -1 : DojoRanks.RANKS.indexOf(quest);
         boolean met = target > run.previousRank && target <= DojoRanks.RANKS.indexOf(rank);
-        if (settings.get(LINE)) alerts.line(met ? "Quest rank reached" : "Rank " + rank + " reached", 3);
+        if (settings.get(LINE)) {
+            alerts.line(met ? "Quest rank reached · claim at the Town Board" : "Rank " + rank + " reached", 3);
+            if (met) voice.tell(OneVoice.DOJO_QUEST);
+        }
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
         fire("rank_up", Map.of("test", run.test.name(), "rank", rank, "points", run.points, "quest", met));
     }

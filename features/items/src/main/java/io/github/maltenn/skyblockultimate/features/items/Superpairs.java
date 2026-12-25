@@ -38,7 +38,7 @@ public final class Superpairs implements Feature {
     public static final Setting<Boolean> DIM_COLLECTED = Setting.toggle("items.superpairs.dim_collected", false).more();
     public static final Setting<Boolean> PANEL = Setting.toggle("items.superpairs.panel", true);
     public static final Setting<Boolean> HOVER = Setting.toggle("items.superpairs.hover", true);
-    public static final Setting<Boolean> ADVICE = Setting.toggle("items.superpairs.advice", true);
+    public static final Setting<Boolean> ADVICE = Setting.toggle("items.superpairs.advice", true).onlyIf(PANEL);
 
     public static final ValueKey<String> TIER = ValueKey.of("items.superpairs_tier", String.class);
     public static final ValueKey<Long> CLICKS_LEFT = ValueKey.of("items.superpairs_clicks_left", Long.class);

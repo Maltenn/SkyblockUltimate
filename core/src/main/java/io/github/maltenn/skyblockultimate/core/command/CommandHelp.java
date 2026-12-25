@@ -108,6 +108,10 @@ public final class CommandHelp {
         }
         var found = search(text);
         if (found.size() == 1) return forms(found.getFirst());
+        if (found.isEmpty()) {
+            var first = CommandTable.of(text.split("\\s+", 2)[0]);
+            if (first.isPresent()) return forms(first.get());
+        }
         var lines = new ArrayList<Line>();
         found.forEach(e -> lines.add(row(e)));
         if (found.isEmpty()) {

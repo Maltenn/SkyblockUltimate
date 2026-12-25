@@ -26,7 +26,7 @@ public final class PlayerTags implements Feature {
     public static final Setting<Boolean> LEAVE_ALERT = Setting.toggle("combat.player_tags.leave_alert", false);
     public static final Setting<Boolean> PARTY = Setting.toggle("combat.player_tags.party", false);
     public static final Setting<String> PARTY_COLOUR = Setting.choice("combat.player_tags.party_colour",
-            "aqua", "aqua", "green", "gold", "red", "white");
+            "aqua", "aqua", "green", "gold", "red", "white").onlyIf(PARTY);
     public static final ValueKey<Long> PARTY_NEARBY = ValueKey.of("combat.party_nearby", Long.class);
     private ValuePublisher<Long> partyNearby;
     private Set<String> members = Set.of();

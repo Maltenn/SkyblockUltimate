@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.combat;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.text.PatternOverride;
@@ -233,10 +234,12 @@ class KeptReadingsTest {
     }
 
     @Test
-    void colorsAreHexadecimalOnly() {
-        assertEquals(0xFF55FFFF, SupplyGuide.color("ff55FFFF", "FF000000"));
-        for (String bad : List.of("", "55FFFF", "GG55FFFF", "#F55FFFF", "FF55FFFF0")) {
-            assertEquals(0xFF000000, SupplyGuide.color(bad, "FF000000"));
+    void aWrongColorIsTheUsualOne() {
+        var key = KuudraSpots.COLOR_AIM;
+        assertEquals(0xFF55FFFF, ColorCode.of("ff55FFFF", key));
+        assertEquals(0xFF55FFFF, ColorCode.of("55FFFF", key));
+        for (String bad : List.of("", "GG55FFFF", "#F55FFFF", "FF55FFFF0")) {
+            assertEquals(0xE0FFCB62, ColorCode.of(bad, key));
         }
     }
 }

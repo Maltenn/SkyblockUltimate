@@ -52,7 +52,7 @@ public final class Auctions implements Feature {
     public static final Setting<Boolean> SOLD = Setting.toggle("everyday.auctions.sold", true);
     public static final Setting<Boolean> MARKS = Setting.toggle("everyday.auctions.marks", true);
     public static final Setting<Boolean> ENDING_SOON = Setting.toggle("everyday.auctions.ending_soon", true);
-    public static final Setting<Long> COOLDOWN = Setting.wholeNumber("everyday.auctions.outbid_cooldown", 30, 0, 3600);
+    public static final Setting<Long> COOLDOWN = Setting.wholeNumber("everyday.auctions.outbid_cooldown", 30, 0, 3600).onlyIf(OUTBID);
     public static final Setting<Long> WARN = Setting.wholeNumber("everyday.auctions.ending_warn", 60, 1, 3600);
 
     private static final ValueKey<Card> CARD = ValueKey.of("auctions.card", Card.class);

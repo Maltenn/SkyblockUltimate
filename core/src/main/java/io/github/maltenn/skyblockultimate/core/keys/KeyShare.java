@@ -56,7 +56,7 @@ public final class KeyShare {
             Import current = preview;
             cancel();
             if (current == null || now < started || now - started >= 60_000) {
-                throw new IllegalArgumentException("nothing to take over. Copy the code and type /sbu key import clipboard");
+                throw new IllegalArgumentException("nothing to take over. Copy the code and type /sbu key import");
             }
             current.keys().forEach(book::put);
             return current.keys().size();

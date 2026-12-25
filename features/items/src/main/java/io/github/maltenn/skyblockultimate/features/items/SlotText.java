@@ -46,7 +46,8 @@ public final class SlotText implements Feature {
     public static final Setting<Boolean> KUUDRA_KEY = Setting.toggle("items.slot_text.kuudra_key", true).more();
     public static final Setting<Boolean> DUNGEON_POTION = Setting.toggle("items.slot_text.dungeon_potion", true).more();
     public static final Setting<Boolean> RANCHERS_SPEED = Setting.toggle("items.slot_text.ranchers_speed", true).more();
-    public static final Setting<Long> RANCHERS_CAP = Setting.wholeNumber("items.slot_text.ranchers_cap", 400, 100, 1000).more();
+    public static final Setting<Long> RANCHERS_CAP = Setting.wholeNumber("items.slot_text.ranchers_cap", 400, 100, 1000).more()
+            .onlyIf(RANCHERS_SPEED);
     public static final Setting<Boolean> EVOLVING = Setting.toggle("items.slot_text.evolving", true).more();
     public static final Setting<Boolean> PREHISTORIC_EGG = Setting.toggle("items.slot_text.prehistoric_egg", true).more();
     public static final Setting<Boolean> LARVA_HOOK = Setting.toggle("items.slot_text.larva_hook", true).more();

@@ -44,10 +44,10 @@ public final class SpiritLeap implements Feature {
     private static final TitleMatch TITLE_MATCH = new TitleMatch(LeapPatterns.TITLE);
     public static final Setting<Boolean> PANEL = Setting.toggle("dungeons.leap.panel", true);
     public static final Setting<Boolean> SLOTS = Setting.toggle("dungeons.leap.slots", true);
-    public static final Setting<Boolean> SLOT_LEVEL = Setting.toggle("dungeons.leap.slot_level", false).more();
-    public static final Setting<Boolean> NUMBERS = Setting.toggle("dungeons.leap.numbers", false).more();
-    public static final Setting<Boolean> DIM_UNAVAILABLE = Setting.toggle("dungeons.leap.dim_unavailable", true);
-    public static final Setting<Boolean> CHIPS = Setting.toggle("dungeons.leap.chips", true);
+    public static final Setting<Boolean> SLOT_LEVEL = Setting.toggle("dungeons.leap.slot_level", false).more().onlyIf(SLOTS);
+    public static final Setting<Boolean> NUMBERS = Setting.toggle("dungeons.leap.numbers", false).more().onlyIf(SLOTS);
+    public static final Setting<Boolean> DIM_UNAVAILABLE = Setting.toggle("dungeons.leap.dim_unavailable", true).onlyIf(SLOTS);
+    public static final Setting<Boolean> CHIPS = Setting.toggle("dungeons.leap.chips", true).onlyIf(PANEL);
     public static final Setting<String> SORT = Setting.choice("dungeons.leap.sort", "class", "class", "ready_first", "menu");
     public static final Setting<String> CLASS_ORDER = Setting.text("dungeons.leap.class_order", LeapRoster.DEFAULT_ORDER).more();
     public static final Setting<Boolean> KEYS = Setting.toggle("dungeons.leap.keys", true);

@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.OneVoice;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.InventoryShifted;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
@@ -42,8 +43,8 @@ public final class SackWatch implements Feature {
     private static final String ID = "items.sack_watch";
     private static final Setting<Boolean> ENABLED = Setting.toggle(ID + ".enabled", true);
     public static final Setting<String> ITEMS = Setting.text(ID + ".items", "");
-    public static final Setting<String> ALERT = Setting.choice(ID + ".alert", "toast", "toast", "line", "title", "chat", "off");
-    public static final Setting<String> SOUND = Setting.choice(ID + ".sound", "ping", "ping", "off", "bell", "rare");
+    public static final Setting<String> ALERT = Setting.choice(ID + ".alert", "toast", "toast", "line", "chat", "off");
+    public static final Setting<String> SOUND = Setting.choice(ID + ".sound", "ping", "ping", "off", "bell", "rare").onlyIfNot(ALERT, "off");
     public static final Setting<Long> COOLDOWN = Setting.wholeNumber(ID + ".cooldown_seconds", 60, 0, 900);
     public static final Setting<Long> MIN_GAIN = Setting.wholeNumber(ID + ".min_gain", 1, 1, 1_000_000);
     public static final Setting<Long> WINDOW = Setting.wholeNumber(ID + ".window_minutes", 10, 1, 60);
@@ -89,6 +90,7 @@ public final class SackWatch implements Feature {
     private Values values;
     private final Map<String, Notice> pending = new LinkedHashMap<>();
     private boolean scheduled;
+    private OneVoice voice;
     private final HandInserts hand = new HandInserts();
     /** Summaries that came while a sack was open: what the player put in is known once it closes. */
     private record Held(List<Gain> rows, boolean uncertain) {}
@@ -103,6 +105,7 @@ public final class SackWatch implements Feature {
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
         scheduler = context.scheduler();
+        voice = OneVoice.of(context);
         state = context.service(SkyblockState.class);
         saved = context.service(Trackers.class).tracker(Id.of("items.sack_contents"));
         values = context.service(Values.class);
@@ -360,6 +363,18 @@ public final class SackWatch implements Feature {
         return name;
     }
 
+    /** The label says nothing but the amount stored. */
+    private static boolean onlyGoal(Notice n) {
+        return n.goal() > 0 && n.multiple() == 0 && n.floor() == 0 && !n.held();
+    }
+
+    private static String message(List<Notice> notices) {
+        var line = new StringJoiner(" · ");
+        notices.stream().limit(3).map(SackWatch::label).forEach(line::add);
+        if (notices.size() > 3) line.add("+" + (notices.size() - 3) + " more");
+        return line.toString();
+    }
+
     private void flush() {
         scheduled = false;
         if (pending.isEmpty()) return;
@@ -370,25 +385,24 @@ public final class SackWatch implements Feature {
         var batch = pending.values().stream().sorted(Comparator.comparingLong(SackWatch::size).reversed()).toList();
         pending.clear();
         if (batch.stream().anyMatch(n -> n.plain() > 0)) kept.nextGain = now + 5000;
-        var line = new StringJoiner(" · ");
-        batch.stream().limit(3).map(SackWatch::label).forEach(line::add);
-        if (batch.size() > 3) line.add("+" + (batch.size() - 3) + " more");
-        String message = line.toString();
-        last.set(message);
+        last.set(message(batch));
+        // Pinned sack items may have said that the same amount is reached.
+        var news = batch.stream().filter(n -> !onlyGoal(n) || !voice.told(OneVoice.sackGoal(n.item().name()))).toList();
+        if (news.isEmpty()) return;
+        String message = message(news);
         switch (settings.get(ALERT)) {
             case "off" -> { return; }
-            case "title" -> alerts.notice("minecraft:chest", message, 3);
             case "line" -> alerts.line(message, 3);
             case "chat" -> {
                 var detail = new StringJoiner("\n");
-                for (var n : batch) {
+                for (var n : news) {
                     Gain item = reading(n.item().name(), n.item().id(), 0);
                     String stored = item.stored() < 0 ? "stored amount unknown" : marked(item, SackCard.number(item.stored())) + " stored";
                     detail.add(item.name() + " · +" + SackCard.number(n.session()) + " this session · " + stored);
                 }
                 alerts.chat(message, detail.toString());
             }
-            default -> alerts.toast("Sacks", message, 3);
+            default -> alerts.notice("minecraft:chest", message, 3);
         }
         String sound = settings.get(SOUND);
         if (!sound.equals("off")) alerts.sound(stall ? Alerts.Sound.WARNING : crossing ? Alerts.Sound.LEVEL_UP

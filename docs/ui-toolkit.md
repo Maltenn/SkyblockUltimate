@@ -182,7 +182,7 @@ or feature match keeps everything under it). `core.setting.SettingsPage` is the 
 - Rows: a feature's switch (its row opens its settings in place when it has any), or one setting
   with the control for its kind: switch, segmented choice (up to four values), dropdown (more),
   slider with its value (whole numbers over a range of up to 1000, and decimals), text field, or a
-  colour field with its swatch. A one-feature area with five or more settings shows them directly
+  color field (`ColorField`). A one-feature area with five or more settings shows them directly
   under a section label carrying the feature's master switch. Every row is a target: a click on
   the label flips the switch, moves to the next option, opens the dropdown or focuses the field.
   A changed value shows the `↺` reset mark before its control; pointing at it says what comes back
@@ -191,6 +191,14 @@ or feature match keeps everything under it). `core.setting.SettingsPage` is the 
   disabled, and its open row says so.
 - A slider's number can be typed: click the number, or type while the slider has the focus. A number with
   its own field says its range ("0 to 5,000"); one that does not fit is not stored, and the row says so.
+- **Colors** (`Setting.color`): a swatch, which opens a popover of twelve named colors (arrow keys, Enter, Escape; a
+  color without a fixed default also offers "Usual color"), and a field that takes a code or a name ("red", "light
+  blue"). A name is stored as its code, as see-through as the default. What is no color is not stored, and the row says
+  so. Screen and features read a color with the same `api.setting.ColorCode`.
+- **Settings that need another one** (`Setting.onlyIf`, `onlyIfNot`): while the other one is off, the row is dimmed and its
+  line says why ("Needs Play a sound"; with a chain, the first thing to change). It can still be set, and the
+  feature is not touched. `core.setting.SettingNeeds` finds the line; the row grows for it when it has no line.
+- **HUD editor** and the settings return to each other: `HudEditorScreen(host, back)` makes the screen it came from again.
 - Every change is stored at once; the session's changes can be undone (the quiet `Undo` at the
   right of the description line). Switching a feature restarts or stops it.
 - Search is focused only when the screen opens with a query, by Ctrl+F or by `/`. Results show

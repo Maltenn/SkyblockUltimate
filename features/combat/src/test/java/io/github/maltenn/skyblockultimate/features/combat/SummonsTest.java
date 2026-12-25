@@ -3,6 +3,8 @@ package io.github.maltenn.skyblockultimate.features.combat;
 import static io.github.maltenn.skyblockultimate.features.combat.Summons.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.testkit.SafeMarks;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -150,6 +152,12 @@ class SummonsTest {
     void bodyAndShortTags() {
         read(tank(100), new SeenEntity(20, SeenEntity.MOB, "Zombie", 1, 64, 0, 1, 2));
         assertTrue(game.services().worldShapes().shapes().stream().anyMatch(Shape.Outline.class::isInstance));
+        SafeMarks.check(game, 0x55FF55, Tone.SUCCESS);
+        read(tank(50), new SeenEntity(20, SeenEntity.MOB, "Zombie", 1, 64, 0, 1, 2));
+        SafeMarks.check(game, 0xFFAA00, Tone.WARNING, "Hurt");
+        read(tank(10), new SeenEntity(20, SeenEntity.MOB, "Zombie", 1, 64, 0, 1, 2));
+        SafeMarks.check(game, 0xFF5555, Tone.DANGER, "Nearly dead");
+        read(tank(100), new SeenEntity(20, SeenEntity.MOB, "Zombie", 1, 64, 0, 1, 2));
         var text = game.services().nameTagText();
         var hp = new Span(" 100/100❤", 5, true);
         var tag = new Tag(1, "Me's Tank Zombie 100/100❤", List.of(new Span("Me's Tank Zombie", 4, false), hp));

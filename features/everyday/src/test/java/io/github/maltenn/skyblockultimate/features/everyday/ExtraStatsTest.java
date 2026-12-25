@@ -139,6 +139,7 @@ class ExtraStatsTest {
 
     @Test
     void measuredWarningOwnsTheDiveEvenWhileGatheringSamples() {
+        var heard = listen("low_air");
         try (var low = values.publish(SkyblockValues.LOW_AIR);
              var seconds = values.publish(SkyblockValues.AIR_SECONDS)) {
             low.set(false);
@@ -152,8 +153,10 @@ class ExtraStatsTest {
             assertTrue(game.alerts().isEmpty());
             air(300, false);
         }
+        assertTrue(heard.isEmpty(), "Low air fires its own");
         air(60, true);
-        assertEquals(2, game.alerts().size());
+        assertEquals(1, heard.size());
+        assertTrue(game.alerts().isEmpty());
     }
 
     @Test
@@ -164,25 +167,19 @@ class ExtraStatsTest {
         air(300, true);
         assertTrue(values.get(ExtraStatsCard.CARD).isPresent());
         air(61, true);
-        assertTrue(game.alerts().isEmpty());
+        assertTrue(low.isEmpty());
         air(60, true);
-        assertEquals(List.of("title Air: 3s left", "sound PING"), game.alerts());
+        assertEquals(1, low.size());
         air(45, true);
         air(200, false);
         assertTrue(values.get(ExtraStatsCard.CARD).isPresent());
         air(50, true);
         assertEquals(List.of(Map.of("tenths", 30L)), low);
-        assertEquals(2, game.alerts().size());
         air(300, false);
         assertSame(Element.EMPTY, ExtraStatsCard.content(values));
-        settings.set(AIR_SOUND, false);
         air(40, true);
         assertEquals(2, low.size());
-        assertEquals(3, game.alerts().size());
-        air(300, false);
-        settings.set(AIR_ALERT, false);
-        air(30, true);
-        assertEquals(3, game.alerts().size());
+        assertTrue(game.alerts().isEmpty(), "Low air is the one warning for air");
     }
 
     @Test

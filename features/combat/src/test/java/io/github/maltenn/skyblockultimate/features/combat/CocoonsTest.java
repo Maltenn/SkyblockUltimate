@@ -3,6 +3,8 @@ package io.github.maltenn.skyblockultimate.features.combat;
 import static io.github.maltenn.skyblockultimate.features.combat.Cocoons.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.testkit.SafeMarks;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -153,6 +155,7 @@ class CocoonsTest {
         now = now.plusSeconds(7);
         game.ticks(20);
         label("Enderman · hatching");
+        SafeMarks.check(game, 0xFF5555, Tone.DANGER);
         game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "rift", null));
         chat(CAUGHT);
         read(TAG, BODY, HEAD);

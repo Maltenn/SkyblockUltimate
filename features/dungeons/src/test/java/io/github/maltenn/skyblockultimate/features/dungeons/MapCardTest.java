@@ -117,7 +117,8 @@ class MapCardTest {
     @Test void ownColours() {
         assertEquals("795640", MapPalette.hex(Kind.NORMAL));
         assertEquals(ColorRef.rgb(0xAABBCC), MapPalette.fill(Kind.TRAP, "aabbcc"));
-        assertEquals(MapPalette.fill(Kind.TRAP), MapPalette.fill(Kind.TRAP, "red"));
+        assertEquals(MapPalette.fill(Kind.TRAP), MapPalette.fill(Kind.TRAP, "reddish"));
+        assertEquals(ColorRef.rgb(0xFF5555), MapPalette.fill(Kind.TRAP, "red"));
         assertEquals(Kind.values().length, DungeonMap.COLORS.size());
         for (var kind : Kind.values())
             assertEquals(MapPalette.hex(kind), DungeonMap.COLORS.get(kind.ordinal()).defaultValue());
@@ -140,5 +141,27 @@ class MapCardTest {
         assertTrue(card.contains("Puzzle"));
         assertFalse(card.contains("Trap"));
         assertFalse(card.contains("0 rooms"));
+    }
+
+    @Test void aSpecialRoomHasASignOnlyWithSafeColors() {
+        var rooms = new ArrayList<MapRoom>();
+        var tiles = new HashMap<Integer, MapRoom>();
+        for (Kind kind : Kind.values()) {
+            var room = new MapRoom(List.of(kind.ordinal()), kind, State.DISCOVERED, "");
+            rooms.add(room);
+            tiles.put(kind.ordinal(), room);
+        }
+        var grid = new MapDecoder(rooms, tiles, Map.of());
+        String off = card(grid, false), on = card(grid, true);
+        for (String sign : List.of("#", "▲", "★", "♥", "☠")) {
+            assertFalse(off.contains(sign), sign);
+            assertEquals(3, on.split(java.util.regex.Pattern.quote(sign), -1).length, sign + " in the room and in the legend");
+        }
+    }
+
+    private static String card(MapDecoder grid, boolean symbols) {
+        var options = new MapCard.Options(10, true, true, true, true, true, true, false, false, false, MapPalette.DEFAULTS, symbols);
+        return MapCard.render(new MapCard(grid, new MapLayout(5, 5, 16), new MapMarks(List.of(), false, List.of()),
+                null, 0, "", options, Map.of(), Map.of(), -1)).toString();
     }
 }

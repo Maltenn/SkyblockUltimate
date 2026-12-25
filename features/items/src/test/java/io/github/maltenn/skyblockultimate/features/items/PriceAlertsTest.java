@@ -112,7 +112,8 @@ class PriceAlertsTest {
         assertEquals("Alert: Hyperion above 1B · now 1.1B", command("alert hyperion above 1.02b"));
         assertEquals(2, told("Hyperion is 1.1B"));
         assertEquals("Removed the alert for Hyperion", command("alert remove hyperion"));
-        assertEquals("Removed 1 alert", command("alert clear"));
+        assertEquals("This deletes your 1 alert. To do it: /sbu alert clear confirm", command("alert clear"));
+        assertEquals("Removed 1 alert", command("alert clear confirm"));
         assertEquals("No alerts yet. Try /sbu alert booster cookie below 9m", command("alert list"));
     }
 

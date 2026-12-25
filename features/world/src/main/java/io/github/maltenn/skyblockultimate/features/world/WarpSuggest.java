@@ -59,7 +59,7 @@ public final class WarpSuggest implements Feature {
     public static final Setting<String> LANDINGS = Setting.text(PREFIX + "landings", "");
     public static final Setting<Boolean> CHAT_HINT = Setting.toggle(PREFIX + "chat_hint", true);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
-    public static final Setting<Boolean> HUD_LEARNING = Setting.toggle(PREFIX + "hud_learning", false).more();
+    public static final Setting<Boolean> HUD_LEARNING = Setting.toggle(PREFIX + "hud_learning", false).more().onlyIf(HUD);
     public static final Setting<Boolean> NOTIFY = Setting.toggle(PREFIX + "notify", false);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
     static final Setting<String> LEARNED = Setting.text(PREFIX + "learned", "");

@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -39,7 +40,7 @@ import java.util.Set;
 public final class Packmaster implements Feature {
     private static final String PREFIX = "combat.packmaster.";
     public static final Setting<Boolean> MARK = Setting.toggle(PREFIX + "mark", true);
-    public static final Setting<String> COLOR = Setting.text(PREFIX + "color", "FF55FFFF");
+    public static final Setting<String> COLOR = Setting.color(PREFIX + "color", "FF55FFFF");
     public static final Setting<Boolean> VULNERABLE_ALERT = Setting.toggle(PREFIX + "vulnerable_alert", false);
     public static final Setting<Long> FRENZY_ALERT = Setting.wholeNumber(PREFIX + "frenzy_alert", 0, 0, 20);
 
@@ -214,7 +215,7 @@ public final class Packmaster implements Feature {
             shapes.set(List.of());
             return;
         }
-        int color = BossHighlight.color(settings.get(COLOR));
+        int color = ColorCode.of(settings.get(COLOR), COLOR);
         var box = target.get().box().grow(.2);
         // Only where the wolf itself can be seen.
         var marks = new ArrayList<Shape>(3);

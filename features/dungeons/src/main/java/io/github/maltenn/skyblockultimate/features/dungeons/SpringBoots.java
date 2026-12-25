@@ -24,8 +24,8 @@ public final class SpringBoots implements Feature {
     public static final Setting<String> ALERT_WHERE = Setting.choice(ID + ".alert_where", "maxor", "maxor", "boss", "never");
     public static final Setting<Long> READY_STEPS = Setting.wholeNumber(ID + ".ready_steps", 5, 1, 40);
     public static final Setting<Long> READY_HEIGHT = Setting.wholeNumber(ID + ".ready_height", 0, 0, 80);
-    public static final Setting<Boolean> TITLE = Setting.toggle(ID + ".title", true);
-    public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false);
+    public static final Setting<Boolean> TITLE = Setting.toggle(ID + ".title", true).onlyIfNot(ALERT_WHERE, "never");
+    public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false).onlyIfNot(ALERT_WHERE, "never");
     public static final Setting<Long> GAP_MS = Setting.wholeNumber(ID + ".gap_ms", 700, 200, 2000);
     public static final Setting<Boolean> FORGET = Setting.toggle(ID + ".forget", false);
 

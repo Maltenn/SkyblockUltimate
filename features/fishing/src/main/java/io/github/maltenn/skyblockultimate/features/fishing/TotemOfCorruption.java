@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -43,9 +44,9 @@ public final class TotemOfCorruption implements Feature {
     public static final Setting<Boolean> OWN_ONLY = Setting.toggle("fishing.totem.own_only", true);
     public static final Setting<Long> RANGE = Setting.wholeNumber("fishing.totem.range", 16, 4, 32);
     public static final Setting<Boolean> RING = Setting.toggle("fishing.totem.ring", true);
-    public static final Setting<Boolean> HIDE_PARTICLES = Setting.toggle("fishing.totem.hide_particles", false);
+    public static final Setting<Boolean> HIDE_PARTICLES = Setting.toggle("fishing.totem.hide_particles", false).onlyIf(RING);
     public static final Setting<Boolean> LABEL = Setting.toggle("fishing.totem.label", true);
-    public static final Setting<String> RING_COLOR = Setting.text("fishing.totem.ring_color", "");
+    public static final Setting<String> RING_COLOR = Setting.color("fishing.totem.ring_color", "A0BB9AF7").onlyIf(RING);
     public static final Setting<Long> WARN_SECONDS = Setting.wholeNumber("fishing.totem.warn_seconds", 10, 0, 60).main();
     public static final Setting<Boolean> WARN_SOUND = Setting.toggle("fishing.totem.warn_sound", true);
     public static final Setting<Boolean> RANGE_WARNING = Setting.toggle("fishing.totem.range_warning", true);
@@ -315,15 +316,7 @@ public final class TotemOfCorruption implements Feature {
 
     private record Drawing(int id, Vec3 center, double bottom, double top, int radius, String text, String color) {
         private int argb() {
-            String hex = color.strip();
-            if (hex.length() != 6 && hex.length() != 8) return 0xA0BB9AF7;
-            int result = hex.length() == 6 ? 0xff : 0;
-            for (int i = 0; i < hex.length(); i++) {
-                int digit = Character.digit(hex.charAt(i), 16);
-                if (digit < 0) return 0xA0BB9AF7;
-                result = (result << 4) | digit;
-            }
-            return result;
+            return ColorCode.of(color, RING_COLOR);
         }
 
         List<Shape> build() {

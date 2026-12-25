@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.core.ui.page;
 
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
@@ -26,7 +27,6 @@ import io.github.maltenn.skyblockultimate.core.ui.widget.Role;
 import io.github.maltenn.skyblockultimate.core.ui.widget.ScrollList;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Segmented;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Slider;
-import io.github.maltenn.skyblockultimate.core.ui.widget.Swatch;
 import io.github.maltenn.skyblockultimate.core.ui.widget.TextEditState;
 import io.github.maltenn.skyblockultimate.core.ui.widget.TextField;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Toggle;
@@ -396,7 +396,10 @@ public class ListPage extends Component implements CloseButton.Host {
             case COLOR -> {
                 var hex = new TextField(field.name(), typed(field.value()), text -> {
                     // While six digits are not there yet the old colour stays.
-                    if (text.isBlank() || Swatch.parse(text).isPresent()) change(field.id(), text.strip());
+                    String code = text.strip();
+                    var color = ColorCode.parse(code);
+                    if (color.isPresent() && !code.matches("#?[0-9A-Fa-f]+")) code = ColorCode.code(color.getAsInt(), "");
+                    if (code.isEmpty() || color.isPresent()) change(field.id(), code);
                 });
                 for (int argb : COLORS) dots.add(adopt(new Dot(argb, hex)));
                 yield hex;

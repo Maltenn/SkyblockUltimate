@@ -86,8 +86,8 @@ class WeatherTest {
         assertTrue(game.alerts().isEmpty());
         tab("Thunderstorm II: 1m 2s");
         assertTrue(events.contains("weather.started thunderstorm tab"));
-        assertEquals(List.of("title Thunderstorm", "sound PING"), game.alerts());
-        assertEquals(List.of("Thunderstorm on Spider's Den started"), lines);
+        assertEquals(List.of("title Thunderstorm on Spider's Den started", "sound PING"), game.alerts());
+        assertTrue(lines.isEmpty(), "the notice says it");
         assertEquals("thunderstorm", value("type"));
         assertEquals(true, value("active"));
         assertEquals(true, value("thunderstorm.active"));
@@ -97,11 +97,11 @@ class WeatherTest {
         advance(1);
         advance(1);
         assertEquals(1, events.stream().filter(e -> e.startsWith("weather.ending_soon")).count());
-        assertEquals(2, lines.size());
+        assertEquals(1, lines.size());
         tab("Clear");
         assertTrue(events.contains("weather.ended thunderstorm tab"));
         assertNull(value("intensity"));
-        assertEquals(2, lines.size());
+        assertEquals(1, lines.size());
     }
 
     @Test

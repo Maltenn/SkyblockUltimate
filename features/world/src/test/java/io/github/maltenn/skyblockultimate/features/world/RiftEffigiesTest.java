@@ -282,7 +282,7 @@ class RiftEffigiesTest {
     @Test
     void theAlertCanBeSwitchedOffAndABadColourFallsBack() {
         settings.set(ALERT, false);
-        settings.set(COLOR_STANDING, "red");
+        settings.set(COLOR_STANDING, "reddish");
         tag("Respawn 3s (or click!)");
         tag("Break it!");
         assertTrue(lines.isEmpty());

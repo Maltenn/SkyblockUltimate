@@ -48,9 +48,9 @@ public final class Zealots implements Feature {
     public static final Setting<Boolean> SPECIAL_LINE = Setting.toggle("combat.zealots.special_line", true);
     public static final Setting<Boolean> CHEST_BOX = Setting.toggle("combat.zealots.chest_box", false);
     public static final Setting<Boolean> PLAIN_BOX = Setting.toggle("combat.zealots.plain_box", false);
-    public static final Setting<String> SPECIAL_COLOR = Setting.text("combat.zealots.special_color", "FFFF5555");
-    public static final Setting<String> CHEST_COLOR = Setting.text("combat.zealots.chest_color", "FF55FF55");
-    public static final Setting<String> PLAIN_COLOR = Setting.text("combat.zealots.plain_color", "FF55FFFF");
+    public static final Setting<String> SPECIAL_COLOR = Setting.color("combat.zealots.special_color", "FFFF5555").onlyIf(SPECIAL_BOX);
+    public static final Setting<String> CHEST_COLOR = Setting.color("combat.zealots.chest_color", "FF55FF55").onlyIf(CHEST_BOX);
+    public static final Setting<String> PLAIN_COLOR = Setting.color("combat.zealots.plain_color", "FF55FFFF").onlyIf(PLAIN_BOX);
     public static final ValueKey<Long> KILLS = ValueKey.of("zealots.kills", Long.class);
     public static final ValueKey<Long> SINCE = ValueKey.of("zealots.since_eye", Long.class);
     public static final ValueKey<Long> EYES = ValueKey.of("zealots.eyes", Long.class);

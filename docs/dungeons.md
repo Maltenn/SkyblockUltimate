@@ -319,7 +319,7 @@ the running card stays as it was.
 ## Mimic, Prince and Bat (`dungeons.special`, #250)
 
 Hold Left Alt for the score card's Bonus row. A check means killed, a dash means open and
-`Mimic likely ✓` means 100% secrets suggested a kill. That guess counts for two points until confirmed.
+`Mimic probably ✓` means 100% secrets suggested a kill. That guess counts for two points until confirmed.
 The row turns green at full bonus points and amber when the Mimic is still open at 80% cleared.
 Only F6, F7, M6 and M7 show the Mimic or request mob tracking. Prince and Bat availability
 on every floor is unverified.
@@ -356,7 +356,7 @@ keys are on the copilot card, and Blood is on the dungeon card. `deaths` makes a
 | `Player1 has obtained Wither Key!`, `A Blood Key was picked up!` | `Wither Key picked up` | `dungeon.key` |
 | `[BOSS] The Watcher: That will be enough for now.` | `Blood spawned` | `dungeon.blood_spawned` |
 | `[BOSS] The Watcher: You have proven yourself. You may pass.` | `Blood done` | `dungeon.blood_done` |
-| `PUZZLE FAIL! ...` | `Puzzle failed` | `dungeon.puzzle_failed` |
+| `PUZZLE FAIL! ...` | `Puzzle failed`, unless Puzzle status offers a First Draft | `dungeon.puzzle_failed` |
 | ` ☠ ... became a ghost.` | warning sound (off) | `dungeon.death` |
 
 Each has a switch: `dungeons.callouts.keys`, `.blood`, `.puzzles`, `.deaths`.
@@ -1884,7 +1884,7 @@ It never aims, shoots, clicks, moves you or sends anything to the server.
 The nearest creeper standing on a sea lantern or prismarine supplies the
 centre of its bounding box. Its support block is excluded. Without a visible
 creeper, the solver looks for a cluster where at least three segments cross.
-A `?` marks a tentative centre or a greedy plan. In the known room (`dungeons.rooms`)
+**Not sure** marks a tentative centre or a greedy plan. In the known room (`dungeons.rooms`)
 the centre is exact without either, and lanterns of other rooms are ignored.
 
 Only segments at least four blocks long passing within 1.85 blocks of the
@@ -1959,8 +1959,8 @@ three vertically outside the normal scan.
 
 Adjacent open border cells form a gate. With several gates the solver
 picks the one farthest from the first player position seen after opening
-and marks it `?`. Without obstacle data it treats all ice as free and
-marks any plan `?`. No route with missing obstacle data means
+and marks it **Not sure**. Without obstacle data it treats all ice as free and
+marks any plan the same way. No route with missing obstacle data means
 `unreadable`. No visible fish means no marks.
 
 Each push slides to the last free cell. Breadth-first search minimizes
@@ -2011,7 +2011,7 @@ titles, hit, aim or movement assistance beyond drawing are outside #540.
 ## Teleport Maze (`dungeons.teleport_maze`, #550)
 
 While Teleport Maze is open in the dungeon tab, the card counts unused
-outer pads. Used pads have a thin outline. A faint outline with `?` marks
+outer pads. Used pads have a thin outline. A faint outline with `Maybe` marks
 a possible answer. Look for a filled pad marked `Go` or `Go?`. The card
 gives its distance and compass direction. All marks respect walls.
 
@@ -3422,6 +3422,8 @@ and respects NPC valuation. Edit the 18 comma-separated `items` without regard
 to case or a leading Shiny. Set `min_value` (default 5,000,000 coins) to zero
 to use only the list and server flags. Changes apply to the next chat line.
 
+When the Collection log shows its banner for the same item, this notice stays out. It waits half a second to know.
+
 Your first claim starts `dungeon.rare_rewards_session` (count),
 `dungeon.rare_reward_last` (item) and `dungeon.rare_reward_value_session`
 (known coins). Repeats show the item's session count as “2nd today” and so on.
@@ -3669,8 +3671,8 @@ card sits four HUD pixels to the right of the dungeon map at 60% size, with
 their bottom edges aligned. It stays visible alongside puzzle and boss cards.
 The slot number is yellow while partly charged and red at zero. Both displays
 disappear at full charge. Turn on `show_full` to keep the card at full charge. Putting the pickaxe
-away hides the card. Toggle `card` and `slot` independently. Enable `slot_everywhere`
-to use the `dungeons.breaker_slots` overlay on other SkyBlock islands too.
+away hides the card. `card` toggles the card and the feature `dungeons.breaker_slots` the
+slot number. Enable `slot_everywhere` to use the overlay on other SkyBlock islands too.
 
 After two rises, **Full in** estimates remaining seconds from the median time per
 charge over the last eight increases up to 60 seconds apart. Using a charge or swapping

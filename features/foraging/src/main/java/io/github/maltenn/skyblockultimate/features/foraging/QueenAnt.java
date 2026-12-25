@@ -246,10 +246,10 @@ public final class QueenAnt implements Feature {
         lastSeen = foundAt = now;
         set(QUEENS, queens, ++session.hits);
         render();
-        if (settings.get(TITLE)) alerts.notice("minecraft:spider_eye", "Queen Ant!", 2.5);
-        else alerts.line("Queen Ant!", 2.5);
+        String text = settings.get(DIRECTION) ? "Queen Ant! · " + values.get(BEARING).orElseThrow() : "Queen Ant!";
+        if (settings.get(TITLE)) alerts.notice("minecraft:spider_eye", text, 2.5);
+        else alerts.line(text, 2.5);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.MOB);
-        if (settings.get(DIRECTION)) alerts.line("Queen Ant · " + values.get(BEARING).orElseThrow(), 3);
         var fields = new HashMap<String, Object>();
         fields.put("distance", values.get(DISTANCE).orElseThrow());
         fields.put("seconds_after", seconds);

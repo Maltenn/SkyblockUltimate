@@ -27,8 +27,8 @@ public final class Revenant implements Feature {
     public static final Setting<Boolean> LEARN = Setting.toggle(PREFIX + "learn", true).more();
     public static final Setting<Long> RADIUS = Setting.wholeNumber(PREFIX + "radius", 7, 3, 15);
     public static final Setting<Long> BOOM_TENTHS = Setting.wholeNumber(PREFIX + "boom_tenths", 50, 10, 100);
-    public static final Setting<String> COLOR_DANGER = Setting.text(PREFIX + "color_danger", "FFFF5555");
-    public static final Setting<String> COLOR_SAFE = Setting.text(PREFIX + "color_safe", "FF7DCFFF");
+    public static final Setting<String> COLOR_DANGER = Setting.color(PREFIX + "color_danger", "FFFF5555");
+    public static final Setting<String> COLOR_SAFE = Setting.color(PREFIX + "color_safe", "FF7DCFFF");
 
     public static final ValueKey<String> STATE = ValueKey.of("slayer.revenant_state", String.class);
     public static final ValueKey<Double> SECONDS = ValueKey.of("slayer.revenant_boom_seconds", Double.class);
@@ -75,6 +75,8 @@ public final class Revenant implements Feature {
         scheduler = context.scheduler();
         mobs = context.service(Mobs.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.meaning(0xFF5555, Tone.DANGER);
+        shapes.meaning(0x7DCFFF, Tone.SUCCESS);
         var values = context.service(Values.class);
         state = context.own(values.publish(STATE));
         seconds = context.own(values.publish(SECONDS));
@@ -230,7 +232,8 @@ public final class Revenant implements Feature {
             alerts.line("Back off", 1.5);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
         }
-        int color = BossHighlight.color(settings.get(danger ? COLOR_DANGER : COLOR_SAFE));
+        var key = danger ? COLOR_DANGER : COLOR_SAFE;
+        int color = ColorCode.of(settings.get(key), key);
         var draw = new ArrayList<Shape>();
         if (settings.get(RING)) {
             var center = boss.position().add(0, .1, 0);
@@ -249,7 +252,9 @@ public final class Revenant implements Feature {
             String text = "Boom " + display(left, settings.get(LEARN) && timing.learned());
             draw.add(new Shape.Label(boss.position().add(0, height + .6, 0), text, color, false, false));
         }
-        shapes.set(draw);
+        double top = boss.box().map(box -> box.max().y() - boss.position().y()).orElse(2.9);
+        shapes.set(draw, danger && !draw.isEmpty()
+                ? List.of(new Shape.Label(boss.position().add(0, top + .95, 0), "Too close", color, false, false)) : List.of());
     }
 
     private static double round(double n) {

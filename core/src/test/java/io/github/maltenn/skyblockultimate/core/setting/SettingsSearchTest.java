@@ -35,7 +35,7 @@ class SettingsSearchTest {
             new ModuleDescriptor(Id.of("combat"), Set.of(), List.of(
                     feature("combat.damage", Setting.toggle("combat.damage.hud", true)),
                     feature("combat.health", Setting.toggle("combat.health.hud", true),
-                            Setting.text("combat.health.color_low", "")))),
+                            Setting.color("combat.health.color_low", "")))),
             new ModuleDescriptor(Id.of("performance"), Set.of(), List.of(
                     feature("performance.armor", Setting.choice("performance.armor.who", "others", "others", "everyone"))))),
             TEXT::getOrDefault);
@@ -94,7 +94,7 @@ class SettingsSearchTest {
         assertEquals(0, split(few).more().size());
         Setting<?>[] many = {Setting.toggle("a.b.x", true), Setting.toggle("a.b.y", true).more(),
                 Setting.wholeNumber("a.b.n", 1, 0, 9), Setting.wholeNumber("a.b.m", 1, 0, 9).main(),
-                Setting.text("a.b.color", ""), Setting.choice("a.b.c", "p", "p", "q"), Setting.number("a.b.r", 1, 0, 9)};
+                Setting.color("a.b.color", ""), Setting.choice("a.b.c", "p", "p", "q"), Setting.number("a.b.r", 1, 0, 9)};
         SettingsCatalog.Split split = split(many);
         assertEquals(List.of("X", "M", "C"), split.main().stream().map(SettingsCatalog.Row::label).toList());
         assertEquals(List.of("Y", "N", "Color", "R"), split.more().stream().map(SettingsCatalog.Row::label).toList());

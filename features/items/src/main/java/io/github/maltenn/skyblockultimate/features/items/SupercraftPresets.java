@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.OneVoice;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
@@ -113,6 +114,7 @@ public final class SupercraftPresets implements Feature, Tooltips.ShiftProvider 
     private Values values;
     private Tracker tracker;
     private Alerts alerts;
+    private OneVoice voice;
     private Prices prices;
     private Triggers triggers;
     private InstantSource clock;
@@ -149,6 +151,7 @@ public final class SupercraftPresets implements Feature, Tooltips.ShiftProvider 
         values = context.service(Values.class);
         tracker = context.service(Trackers.class).tracker(context.featureId());
         alerts = context.service(Alerts.class);
+        voice = OneVoice.of(context);
         prices = context.service(Prices.class);
         recipes = context.service(Recipes.class);
         bazaar = new BazaarClick(prices);
@@ -349,7 +352,11 @@ public final class SupercraftPresets implements Feature, Tooltips.ShiftProvider 
             if (stockChange && t.done() && old.filter(p -> p.crafts() > 0).isPresent()
                     && kept.announced.add(goal)) {
                 triggers.fire(DONE, Map.of("item", t.name(), "goal", t.goal()));
-                if (settings.get(DONE_ALERT)) alerts.line(t.name() + " target reached", 3);
+                String news = OneVoice.crafted(t.name());
+                if (settings.get(DONE_ALERT) && !voice.told(news)) {
+                    alerts.line(t.name() + " target reached", 3);
+                    voice.tell(news);
+                }
             }
         }
     }

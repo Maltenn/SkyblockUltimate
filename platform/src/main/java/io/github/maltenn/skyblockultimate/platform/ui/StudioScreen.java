@@ -171,7 +171,7 @@ public final class StudioScreen extends PageScreen<StudioPage> {
 
         @Override
         public void openHud() {
-            open(new HudEditorScreen(host));
+            open(new HudEditorScreen(host, () -> screen));
         }
 
         private static void open(Screen next) {

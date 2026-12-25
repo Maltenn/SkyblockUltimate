@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.testkit.SafeMarks;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
 import org.junit.jupiter.api.Test;
 import static io.github.maltenn.skyblockultimate.features.dungeons.SimonSays.*;
@@ -108,6 +109,10 @@ class SimonSaysTest {
         assertEquals("A1 B1", values.get(SEQUENCE).orElseThrow());
         assertEquals("A1", values.get(NEXT).orElseThrow());
         mark(a);
+        SafeMarks.words(game);
+        game.kernel().settings().set(NUMBERS, false);
+        SafeMarks.words(game, "1", "2");
+        game.kernel().settings().set(NUMBERS, true);
         press(a);
         mark(b);
         assertEquals(1L, values.get(LEFT).orElseThrow());

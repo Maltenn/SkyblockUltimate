@@ -153,6 +153,8 @@ class IceFillTest {
         open();
         scan(0, 64, 0, floor(3, true, Set.of(2), Set.of()));
         assertEquals("no_route", values.get(STATE).orElseThrow());
+        String stuck = values.get(CARD).orElseThrow().hint();
+        assertTrue(stuck.endsWith(" · step off the ice to restart") && stuck.length() <= 45, stuck);
         assertTrue(shapes().isEmpty());
         scan(0, 64, 0, floor(3, false, Set.of(), Set.of()));
         assertEquals("unreadable", values.get(STATE).orElseThrow());
@@ -160,7 +162,7 @@ class IceFillTest {
         scan(0, 65, 4, floor(5, false, Set.of(), Set.of()));
         assertFalse(values.get(OBSTACLES_READ).orElseThrow());
         assertTrue(values.get(CARD).orElseThrow().hint().contains("room not fully seen"));
-        assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Label l && l.text().equals("?")));
+        assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Label l && l.text().equals("Not sure")));
         assertEquals(24, lines().size());
     }
 

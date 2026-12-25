@@ -18,7 +18,7 @@ public final class KuudraFresh implements Feature {
     private static final String PREFIX = "combat.kuudra_fresh.";
     public static final Setting<Boolean> ROW = Setting.toggle(PREFIX + "row", true);
     public static final Setting<Boolean> PARTY = Setting.toggle(PREFIX + "party", true);
-    public static final Setting<Long> DURATION = Setting.wholeNumber(PREFIX + "duration_seconds", 10, 3, 30);
+    public static final Setting<Long> DURATION = Setting.wholeNumber(PREFIX + "duration_seconds", 10, 3, 30).onlyIf(PARTY);
     public static final Setting<Boolean> ALERT_SELF = Setting.toggle(PREFIX + "alert_self", false);
 
     public static final ValueKey<Long> COUNT = ValueKey.of("combat.kuudra_fresh_count", Long.class);

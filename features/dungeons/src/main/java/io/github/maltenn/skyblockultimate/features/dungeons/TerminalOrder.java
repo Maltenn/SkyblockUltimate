@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Comfort;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -32,6 +33,7 @@ public final class TerminalOrder implements Feature {
     public static final ValueKey<Long> TOTAL = ValueKey.of("dungeon.terminal_order_total", Long.class);
 
     private Settings settings;
+    private Values values;
     private Triggers triggers;
     private InstantSource clock;
     private SkyblockState game;
@@ -54,13 +56,14 @@ public final class TerminalOrder implements Feature {
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
         game = context.service(SkyblockState.class);
-        var values = context.service(Values.class);
+        values = context.service(Values.class);
         next = context.own(values.publish(NEXT));
         left = context.own(values.publish(LEFT));
         total = context.own(values.publish(TOTAL));
         overlays = context.service(SlotOverlays.class);
         owner = context.featureId();
         context.own((Subscription) this::removeOverlay);
+        context.own(values.observe(Comfort.SAFE_COLORS, ignored -> refresh()));
         context.own(settings.onChange(AHEAD, ignored -> refresh()));
         context.own(settings.onChange(DIM_DONE, ignored -> refresh()));
         context.own(settings.onChange(FLOOR7_ONLY, ignored -> refresh()));
@@ -136,14 +139,17 @@ public final class TerminalOrder implements Feature {
     private Optional<SlotDecoration> decorate(MenuItem item, Menu menu) {
         if (board == null || !menu.equals(game.menu().orElse(null))) return Optional.empty();
         int slot = item.slot();
-        if (board.nextSlots().contains(slot)) return Optional.of(SlotDecoration.highlight(0x403adf86));
+        boolean words = Comfort.safeColors(values);
+        if (board.nextSlots().contains(slot)) return Optional.of(TerminalMark.of(0x403adf86, TerminalMark.CLICK, words));
         int index = board.followingSlots().indexOf(slot);
         if (index >= 0) {
-            return Optional.of(SlotDecoration.highlight(index == 0 ? 0x283adf86 : 0x183adf86));
+            return Optional.of(TerminalMark.of(index == 0 ? 0x283adf86 : 0x183adf86, "+" + (index + 1), words));
         }
         if (settings.get(DIM_DONE)) {
             for (var pane : board.panes()) {
-                if (pane.slot() == slot && pane.done()) return Optional.of(SlotDecoration.highlight(0x90000000));
+                if (pane.slot() == slot && pane.done()) {
+                    return Optional.of(TerminalMark.of(0x90000000, TerminalMark.DONE, words));
+                }
             }
         }
         return Optional.empty();

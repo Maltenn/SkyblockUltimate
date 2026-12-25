@@ -196,7 +196,7 @@ public final class ChatFilters implements Feature {
     public static final Setting<Boolean> CHEAP_DROPS_ON = CHEAP_DROPS.setting();
     /** Coins for the whole line, so three cheap ones can stay. */
     public static final Setting<Long> CHEAP_DROPS_BELOW =
-            Setting.wholeNumber("everyday.chat_filter.cheap_drops_below", 10_000, 100, 10_000_000).more();
+            Setting.wholeNumber("everyday.chat_filter.cheap_drops_below", 10_000, 100, 10_000_000).more().onlyIf(CHEAP_DROPS_ON);
     public static final Setting<String> ROUTE_SLAYER_QUESTS = SLAYER_QUESTS.route();
     public static final Setting<String> ROUTE_ORDER_SETUP = ORDER_SETUP.route();
     public static final Setting<String> ROUTE_GIFTS = GIFTS.route();

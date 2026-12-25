@@ -56,16 +56,16 @@ public final class MinionHelper implements Feature {
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", false);
     public static final Setting<Boolean> CRAFTED_LABELS = Setting.toggle(PREFIX + "crafted_labels", true);
     public static final Setting<Boolean> CHEAPEST = Setting.toggle(PREFIX + "cheapest", true);
-    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "cheapest_rows", 5, 1, 12);
+    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "cheapest_rows", 5, 1, 12).onlyIf(CHEAPEST);
     public static final Setting<String> PRICE = Setting.choice(PREFIX + "price", "insta_buy", "insta_buy", "buy_order", "bin");
     public static final Setting<Boolean> SACKS = Setting.toggle(PREFIX + "sacks", true).more();
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> STATUS_ALERT = Setting.toggle(PREFIX + "status_alert", false);
-    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false).onlyIf(STATUS_ALERT);
     public static final Setting<String> OK = Setting.text(PREFIX + "ok_statuses", "ACTIVE");
     public static final Setting<Boolean> MARK_OPENED = Setting.toggle(PREFIX + "mark_opened", false);
-    public static final Setting<Long> MARK_SECONDS = Setting.wholeNumber(PREFIX + "mark_seconds", 60, 10, 600);
-    public static final Setting<String> MARK_COLOR = Setting.text(PREFIX + "mark_color", "55BBFF");
+    public static final Setting<Long> MARK_SECONDS = Setting.wholeNumber(PREFIX + "mark_seconds", 60, 10, 600).onlyIf(MARK_OPENED);
+    public static final Setting<String> MARK_COLOR = Setting.color(PREFIX + "mark_color", "55BBFF").onlyIf(MARK_OPENED);
     public static final Setting<Boolean> HOPPER = Setting.toggle(PREFIX + "hopper", true);
     public static final ValueKey<Long> HOPPER_COINS = ValueKey.of("items.minion_hopper_coins", Long.class);
     public static final ValueKey<Double> HOPPER_PER_DAY = ValueKey.of("items.minion_hopper_per_day", Double.class);
@@ -442,7 +442,7 @@ public final class MinionHelper implements Feature {
                     }
                     if (!v.get(VISIBLE).orElse(false)) return Element.EMPTY;
                     return v.get(CARD).orElseGet(() -> v.get(HudWidget.EXPANDED).orElse(false)
-                            ? Ui.card("Minions", Ui.hint("Add Minions in /widget to see them here")) : Element.EMPTY);
+                            ? Ui.card("Minions", Ui.hint("Turn on Minions in /tab to see them here")) : Element.EMPTY);
                 })
                 .preview(VISIBLE, true).preview(PLACED, 20L).preview(SLOTS, 25L).preview(ATTENTION, 1L)
                 .preview(CARD, MinionCards.island(new MinionStatus(20, 25, List.of(example)), List.of(example), 1_900_000))

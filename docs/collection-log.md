@@ -28,7 +28,9 @@ shows a banner for each new slot. A drop that fits no slot is still kept, under 
 
 Settings (`everyday.collection_log.`): `banner` `new` (default), `all` or `off`; `seconds` the
 banner stays (6); `sound` for a new slot (SoundChoice grammar, default `level_up`, `none` for
-silence); `chat` a local line with the details on hover (off).
+silence); `chat` a local line with the details on hover (off). While the banner is on screen, the rare drop
+notice, slayer and Ghost lines and the corpse notice stay quiet about the same drop. If you hide the banner
+in the HUD editor, they speak as before.
 
 Values and triggers for rules, widgets and later Lucas's quests and achievements:
 `collection.filled`, `collection.size`, `collection.view`, `collection.banner`;

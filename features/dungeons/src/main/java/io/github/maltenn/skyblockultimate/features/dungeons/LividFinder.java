@@ -35,7 +35,7 @@ public final class LividFinder implements Feature {
     public static final Setting<Boolean> ALERT = Setting.toggle(ID + ".alert", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false);
     public static final Setting<Long> HOLD_SECONDS = Setting.wholeNumber(ID + ".hold_seconds", 3, 1, 10).more();
-    public static final Setting<String> COLOR = Setting.text(ID + ".color", "").more();
+    public static final Setting<String> COLOR = Setting.color(ID + ".color", "").more();
 
     public static final ValueKey<String> LIVID_COLOR = ValueKey.of("dungeon.livid_color", String.class);
     public static final ValueKey<String> STATE = ValueKey.of("dungeon.livid_state", String.class);
@@ -317,7 +317,7 @@ public final class LividFinder implements Feature {
         Long blocks = null;
         LividMarks.View view = null;
         if (selected != null && selected.box().isPresent()) {
-            int argb = parse(settings.get(COLOR), matchedRgb | 0xff000000);
+            int argb = ColorCode.of(settings.get(COLOR), matchedRgb | 0xff000000);
             if (pick.state() == State.HELD) argb = (argb & 0xffffff) | (((argb >>> 24) / 2) << 24);
             view = new LividMarks.View(selected.box().get(), argb, settings.get(OUTLINE), settings.get(LABEL));
             if (mobs.player().isPresent()) blocks = Math.round(selected.position().distanceTo(mobs.player().get()));
@@ -398,14 +398,5 @@ public final class LividFinder implements Feature {
 
     private static String title(String key) {
         return key.isEmpty() ? "" : Character.toUpperCase(key.charAt(0)) + key.substring(1).replace('_', ' ');
-    }
-
-    private static int parse(String text, int fallback) {
-        if (text.length() != 6 && text.length() != 8) return fallback;
-        try {
-            return HexFormat.fromHexDigits(text.length() == 6 ? "ff" + text : text);
-        } catch (IllegalArgumentException invalid) {
-            return fallback;
-        }
     }
 }

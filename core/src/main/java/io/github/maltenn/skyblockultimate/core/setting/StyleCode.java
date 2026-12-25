@@ -106,7 +106,7 @@ public final class StyleCode {
                 case TOGGLE -> row.values().isEmpty() && row.bits() == 1;
                 case CHOICE -> row.values().containsAll(setting.choices()) && row.values().size() <= room;
                 case WHOLE_NUMBER -> row.values().isEmpty() && setting.min() >= 0 && setting.max() < room;
-                case NUMBER, TEXT -> false;
+                case NUMBER, TEXT, COLOR -> false;
             };
             if (!fits) {
                 problems.add(row.setting() + " does not fit its row");

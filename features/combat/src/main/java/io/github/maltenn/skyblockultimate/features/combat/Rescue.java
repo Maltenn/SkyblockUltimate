@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -47,11 +48,11 @@ public final class Rescue implements Feature {
     public static final Setting<Boolean> ROUTE = Setting.toggle(ID + ".route", true);
     public static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true).more();
     public static final Setting<Boolean> BUNDLED = Setting.toggle(ID + ".bundled", true).more();
-    public static final Setting<String> LAYOUT = Setting.choice(ID + ".layout", "1", "1", "2").more();
+    public static final Setting<String> LAYOUT = Setting.choice(ID + ".layout", "1", "1", "2").more().onlyIf(BUNDLED);
     public static final Setting<Boolean> RECORD = Setting.toggle(ID + ".record", false).more();
-    public static final Setting<Long> AHEAD = Setting.wholeNumber(ID + ".ahead", 2, 0, 10);
+    public static final Setting<Long> AHEAD = Setting.wholeNumber(ID + ".ahead", 2, 0, 10).onlyIf(ROUTE);
     public static final Setting<Long> RADIUS = Setting.wholeNumber(ID + ".radius", 3, 1, 6);
-    public static final Setting<String> COLOR = Setting.text(ID + ".color", "FFFF8A94");
+    public static final Setting<String> COLOR = Setting.color(ID + ".color", "FFFF8A94");
     public static final Setting<String> FORGET = Setting.choice(ID + ".forget", "off",
             Stream.concat(Stream.of("off", "all"), RescueRoutes.KEYS.stream()).toArray(String[]::new)).more();
     static final Setting<String> LEARNED = Setting.text(ID + ".learned", "");
@@ -375,14 +376,7 @@ public final class Rescue implements Feature {
     }
 
     private int color() {
-        String hex = settings.get(COLOR).strip();
-        if (hex.startsWith("#")) hex = hex.substring(1);
-        try {
-            if (hex.length() == 8) return Integer.parseUnsignedInt(hex, 16);
-        } catch (NumberFormatException invalid) {
-            // Keep the default while the colour is being edited.
-        }
-        return 0xFFFF8A94;
+        return ColorCode.of(settings.get(COLOR), COLOR);
     }
 
     private void refresh() {

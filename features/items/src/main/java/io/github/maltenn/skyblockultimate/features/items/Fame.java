@@ -28,7 +28,7 @@ import java.util.List;
 public final class Fame implements Feature, Tooltips.ShiftProvider {
     private static final TitleMatch TITLE = new TitleMatch(FamePatterns.TITLE);
     public static final Setting<Boolean> TOOLTIP = Setting.toggle("items.fame.tooltip", true);
-    public static final Setting<Boolean> LADDER = Setting.toggle("items.fame.ladder", true);
+    public static final Setting<Boolean> LADDER = Setting.toggle("items.fame.ladder", true).onlyIf(TOOLTIP);
     public static final Setting<Boolean> TRACK = Setting.toggle("items.fame.track_spending", true);
     public static final Setting<Boolean> LINE = Setting.toggle("items.fame.rank_up_line", false);
     static final Setting<String> STATE = Setting.text("items.fame.state", "");

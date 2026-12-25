@@ -198,10 +198,18 @@ final class StudioGameTest {
         context.takeScreenshot("sbu-studio-full-2");
         type(InputConstants.KEY_ESCAPE);
         check.accept("studio: and goes back there", client(() -> screen() instanceof SettingsScreen));
+        context.runOnClient(c -> press(((SettingsScreen) screen()).page().hudButton()));
+        context.waitTicks(5);
+        check.accept("the settings open the HUD editor", client(() -> screen() instanceof HudEditorScreen));
+        context.runOnClient(c -> screen().onClose());
+        context.waitTicks(5);
+        check.accept("and the HUD editor goes back there", client(() -> screen() instanceof SettingsScreen));
         context.runOnClient(c -> custom().widgets().stream().skip(3).forEach(w -> custom().removeWidget(w.id())));
         command("widget edit");
         press("Move");
         check.accept("studio: Move opens the HUD editor", client(() -> screen() instanceof HudEditorScreen));
+        context.runOnClient(c -> screen().onClose());
+        check.accept("studio: which goes back there", client(() -> screen() instanceof StudioScreen));
     }
 
     private void clear() {

@@ -6,8 +6,8 @@ Search the settings (`/sbu settings accessibility`) for everything in one list.
 
 | You want | Do this |
 | --- | --- |
-| Colors you can tell apart | **Color-blind safe colors**: light blue is good, yellow is soon, orange red is bad, violet is information. One set works for red-green and blue-yellow color blindness |
-| No movement or flashing | **Reduce motion**. The damage flash of our health bar also stops with Minecraft's own **Hide Lightning Flashes** |
+| Colors you can tell apart | **Color-blind safe colors**: light blue is good, yellow is soon, orange red is bad, violet is information. One set works for red-green and blue-yellow color blindness. Marks that only their color told apart also get a word or a sign: in the world, on dungeon terminals and for special rooms on the dungeon map |
+| No movement or flashing | **Reduce motion**. The damage flash of our health bar and the flash of the dungeon chest reveal also stop with Minecraft's own **Hide Lightning Flashes** |
 | Easier text | **Font**: *game* is Minecraft's own. **Text edge** and **Card opacity** help over a bright world. Minecraft's **High Contrast** also makes our quiet text bright and our cards solid |
 | Bigger text | Minecraft's **GUI Scale** enlarges everything. **Chat size** is for chat, **Menu and tooltip size** for menus. HUD cards: `/sbu hud`, Ctrl+A, then `+` |
 | Messages read aloud | Minecraft's **Narrator**. It reads our big messages, notices and lines, and every control of our screens |
@@ -20,9 +20,15 @@ The first two also count while **Custom look and colors** is switched off, and a
 - **Color:** use a `Tone`, never a fixed color, for good, soon and bad. `SafeColors` knows the fixed shades features
   already use (and on item slots also the game's own green, red and gold) and swaps them centrally; a new fixed shade is
   not in its lists. A color that names a thing (a gem, a dragon, a rarity) stays, and needs a word beside it.
-- **Never color alone:** a card says it in words or a number too.
+- **A mark in the world with the game's own colors:** keep the color and say what it means, once:
+  `shapes.meaning(0x55FF55, Tone.SUCCESS)`. Nothing changes until the player turns the safe colors on, and a color the player
+  picked stays. Only for a color that means good, soon or bad in that group.
+- **Never color alone:** a card says it in words or a number too. For marks in the world that differ by color only, pass the
+  words with `shapes.set(marks, words)`: they are drawn only with the safe colors on. Anything else (a sign on a slot, a map)
+  reads `Comfort.safeColors(values)` and observes `Comfort.SAFE_COLORS`, so the switch counts at once. A test says both in one
+  line: `SafeMarks.check(game, 0x55FF55, Tone.SUCCESS, "Ready")`.
 - **Motion:** take time from the `AnimationClock`; with reduced motion every tween ends at once. A drawing hook without a
-  clock asks `HudHost.calm()`. A `Shape.Slide` already stands at its end then. Nothing flashes more than three times a second.
+  clock asks `HudHost.calm()`, a feature asks `Comfort.noFlashes(values)`. A `Shape.Slide` already stands at its end then. Nothing flashes more than three times a second.
 - **Sound:** a sound always comes with something to see, and what needs a reaction also has a sound or a chat line.
 - **Narrator:** `title`, `notice`, `line` and `toast` are read out by `AlertCenter`; do nothing yourself.
 - **Screens:** a page extends `PageScreen`, which reads out the page and the control with the keyboard. Give every

@@ -19,9 +19,9 @@ import java.util.regex.Pattern;
 public final class CreeperBeams implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle("dungeons.creeper.hud", true);
     public static final Setting<Boolean> MARKS = Setting.toggle("dungeons.creeper.marks", true);
-    public static final Setting<Boolean> SHOW_DONE = Setting.toggle("dungeons.creeper.show_done", false);
-    public static final Setting<String> COLOR_NEXT = Setting.text("dungeons.creeper.color_next", "");
-    public static final Setting<String> COLOR_LATER = Setting.text("dungeons.creeper.color_later", "");
+    public static final Setting<Boolean> SHOW_DONE = Setting.toggle("dungeons.creeper.show_done", false).onlyIf(MARKS);
+    public static final Setting<String> COLOR_NEXT = Setting.color("dungeons.creeper.color_next", "FF9ECE6A").onlyIf(MARKS);
+    public static final Setting<String> COLOR_LATER = Setting.color("dungeons.creeper.color_later", "FF7AA2F7").onlyIf(MARKS);
 
     public static final ValueKey<String> STATE = ValueKey.of("dungeon.creeper_state", String.class);
     public static final ValueKey<Long> DONE = ValueKey.of("dungeon.creeper_beams_done", Long.class);
@@ -357,7 +357,7 @@ public final class CreeperBeams implements Feature {
         }
         if (plan == null || !settings.get(MARKS)) marks.clear();
         else marks.draw(plan.beams(), nearest, plan.tentative() ? room.centre() : null, settings.get(SHOW_DONE),
-                PuzzleSupport.color(settings.get(COLOR_NEXT), 0xFF9ECE6A), PuzzleSupport.color(settings.get(COLOR_LATER), 0xFF7AA2F7));
+                ColorCode.of(settings.get(COLOR_NEXT), COLOR_NEXT), ColorCode.of(settings.get(COLOR_LATER), COLOR_LATER));
     }
 
     private Card view() {

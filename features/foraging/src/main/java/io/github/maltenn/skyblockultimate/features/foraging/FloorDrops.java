@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -40,7 +41,7 @@ public final class FloorDrops implements Feature {
     public static final Setting<Boolean> LABEL = Setting.toggle(PREFIX + "label", true);
     /** After a pickup on the Safari, lead to places where drops can lie. */
     public static final Setting<Boolean> PLACES = Setting.toggle(PREFIX + "places", true);
-    public static final Setting<String> COLOR = Setting.text(PREFIX + "color", "");
+    public static final Setting<String> COLOR = Setting.color(PREFIX + "color", "FFFFB454");
     public static final ValueKey<Long> NEARBY = ValueKey.of("foraging.floor_drops_nearby", Long.class);
     public static final ValueKey<Double> DISTANCE = ValueKey.of("foraging.floor_drop_distance", Double.class);
     public static final ValueKey<Long> FOUND = ValueKey.of("foraging.floor_drops_found_session", Long.class);
@@ -153,8 +154,7 @@ public final class FloorDrops implements Feature {
     }
 
     private static int parseColor(String text) {
-        String hex = text.strip();
-        return hex.matches("[a-fA-F0-9]{6}") ? 0xFF000000 | Integer.parseInt(hex, 16) : 0xFFFFB454;
+        return 0xFF000000 | ColorCode.of(text, COLOR);
     }
 
     private long lingerMs() { return settings.get(LINGER_SECONDS) * 1000; }

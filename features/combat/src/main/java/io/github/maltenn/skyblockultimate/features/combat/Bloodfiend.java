@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.item.InventoryQuery;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.*;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.*;
@@ -26,7 +27,7 @@ public final class Bloodfiend implements Feature {
     public static final Setting<Double> TWINCLAWS_CUE = Setting.number(PREFIX + "twinclaws_cue_seconds", 0.0, 0, 3).more();
     public static final Setting<Boolean> MANIA_TITLE = Setting.toggle(PREFIX + "mania_title", true);
     public static final Setting<Boolean> RING_CHECK = Setting.toggle(PREFIX + "ring_check", true);
-    public static final Setting<Boolean> RING_ALERT = Setting.toggle(PREFIX + "ring_alert", true);
+    public static final Setting<Boolean> RING_ALERT = Setting.toggle(PREFIX + "ring_alert", true).onlyIf(RING_CHECK);
     public static final Setting<Boolean> STEAK_TITLE = Setting.toggle(PREFIX + "steak_title", true);
     public static final Setting<Long> STEAK_SOON_HP = Setting.wholeNumber(PREFIX + "steak_soon_hp", 300, 0, 3000);
     public static final Setting<Long> MANIA_RIDE_SECONDS = Setting.wholeNumber(PREFIX + "mania_ride_seconds", 26, 10, 40);
@@ -37,9 +38,9 @@ public final class Bloodfiend implements Feature {
     /** Further Killer Spring skins, the same way. */
     public static final Setting<String> SPRING_TEXTURES = Setting.text(PREFIX + "spring_textures", "");
     public static final Setting<Boolean> OUTLINE = Setting.toggle(PREFIX + "outline", true);
-    public static final Setting<String> OUTLINE_COLOR = Setting.text(PREFIX + "outline_color", "FFFF5555");
-    public static final Setting<String> STEAK_COLOR = Setting.text(PREFIX + "steak_color", "FF55FF55");
-    public static final Setting<String> EFFECT_COLOR = Setting.text(PREFIX + "effect_color", "FFFFAA00");
+    public static final Setting<String> OUTLINE_COLOR = Setting.color(PREFIX + "outline_color", "FFFF5555").onlyIf(OUTLINE);
+    public static final Setting<String> STEAK_COLOR = Setting.color(PREFIX + "steak_color", "FF55FF55").onlyIf(OUTLINE);
+    public static final Setting<String> EFFECT_COLOR = Setting.color(PREFIX + "effect_color", "FFFFAA00");
 
     public static final ValueKey<String> PHASE = ValueKey.of("slayer.vampire_phase", String.class);
     public static final ValueKey<String> LAST_HEAD_TEXTURE = ValueKey.of("slayer.vampire_last_head_texture", String.class);
@@ -106,6 +107,9 @@ public final class Bloodfiend implements Feature {
         clock = context.service(InstantSource.class);
         scheduler = context.scheduler();
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.meaning(0xFF5555, Tone.DANGER);
+        shapes.meaning(0x55FF55, Tone.SUCCESS);
+        shapes.meaning(0xFFAA00, Tone.WARNING);
         phase = context.own(values.publish(PHASE));
         lastHeadTexture = context.own(values.publish(LAST_HEAD_TEXTURE));
         tier = context.own(values.publish(TIER));
@@ -315,9 +319,14 @@ public final class Bloodfiend implements Feature {
 
     private void effects(Mob boss, int level, boolean ready) {
         var draw = new ArrayList<Shape>();
+        var words = new ArrayList<Shape.Label>();
         if (settings.get(OUTLINE)) {
-            int color = BossHighlight.color(settings.get(ready ? STEAK_COLOR : OUTLINE_COLOR));
-            boss.box().ifPresent(box -> draw.add(new Shape.Outline(box.grow(.1), color, false, false)));
+            var key = ready ? STEAK_COLOR : OUTLINE_COLOR;
+            int color = ColorCode.of(settings.get(key), key);
+            boss.box().ifPresent(box -> {
+                draw.add(new Shape.Outline(box.grow(.1), color, false, false));
+                if (ready) words.add(Shape.Label.over(box, "Steak", color));
+            });
         }
         var heads = mobs.heads();
         String ichor = settings.get(ICHOR_TEXTURES);
@@ -331,14 +340,14 @@ public final class Bloodfiend implements Feature {
             effectsGuessed.set(0L);
             springGuessed.clear();
             effectDistance.clear();
-            shapes.set(draw);
+            shapes.set(draw, words);
             return;
         }
         var byId = new HashMap<Integer, HeadStand>();
         for (var head : heads) byId.put(head.id(), head);
         var current = new HashSet<Integer>();
         long blood = 0, water = 0, unknown = 0;
-        int color = BossHighlight.color(settings.get(EFFECT_COLOR));
+        int color = ColorCode.of(settings.get(EFFECT_COLOR), EFFECT_COLOR);
         boolean listed = !(ichor + spring).replace(",", "").isBlank();
         boolean guess = false;
         HeadStand newest = null;
@@ -378,7 +387,7 @@ public final class Bloodfiend implements Feature {
         effectsGuessed.set(unknown);
         springGuessed.set(guess);
         effectDistance.set(Math.round(live.skulls().getFirst().distance() * 10) / 10.0);
-        shapes.set(draw);
+        shapes.set(draw, words);
         if (live.spawned()) {
             triggers.fire(Id.of("slayer.vampire_effect"), Map.of("kind", nearest, "count", blood + water + unknown,
                     "guessed", guess));

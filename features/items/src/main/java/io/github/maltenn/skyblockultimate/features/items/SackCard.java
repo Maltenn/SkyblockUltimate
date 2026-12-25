@@ -45,6 +45,11 @@ record SackCard(String coins, String stored, List<Element> rows, String hint) {
         return Ui.card(Ui.header("Sack contents", Ui.value(card.coins + (card.coins.startsWith("no") ? "" : " coins"))), body);
     }
 
+    /** The source belongs to a number: "2.4k NPC", but "no price" alone. */
+    private static String coins(SackBook.Totals totals, String source) {
+        return coins(totals) + (totals.value() == 0 && totals.unpriced() > 0 ? "" : source);
+    }
+
     static String coins(SackBook.Totals totals) {
         if (totals.value() == 0 && totals.unpriced() > 0) return "no price";
         return Format.coins(totals.value()) + (totals.unpriced() > 0 ? "+" : "");
@@ -112,7 +117,7 @@ record SackCard(String coins, String stored, List<Element> rows, String hint) {
 
     static SackCard hud(SackBook.Totals total, List<Element> rows, long oldest, long known, String source) {
         String read = known == 0 ? "Not read yet" : "Read " + age(oldest) + " ago";
-        return new SackCard(coins(total) + source, Format.shortNumber(total.count()) + " items · " + total.kinds() + " kinds",
+        return new SackCard(coins(total, source), Format.shortNumber(total.count()) + " items · " + total.kinds() + " kinds",
                 rows, total.full() == 0 ? read : total.full() + " full · " + read.toLowerCase(Locale.ROOT));
     }
 

@@ -20,7 +20,7 @@ import java.util.Optional;
 public final class PestCooldown implements Feature {
     public static final Setting<Boolean> ALERT = Setting.toggle("garden.pest_cooldown.alert", false);
     public static final Setting<Long> LEAD = Setting.wholeNumber("garden.pest_cooldown.lead_seconds", 10, 0, 60);
-    public static final Setting<Long> REPEAT = Setting.wholeNumber("garden.pest_cooldown.repeat_seconds", 0, 0, 60).more();
+    public static final Setting<Long> REPEAT = Setting.wholeNumber("garden.pest_cooldown.repeat_seconds", 0, 0, 60).more().onlyIf(ALERT);
     public static final ValueKey<Long> READY_IN = ValueKey.of("garden.pest_ready_in", Long.class);
     private static final Id SOON = Id.of("garden.pest_ready_soon");
     private static final long FARMING = 10_000;

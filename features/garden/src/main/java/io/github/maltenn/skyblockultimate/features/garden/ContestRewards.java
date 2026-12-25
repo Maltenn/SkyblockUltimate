@@ -26,7 +26,7 @@ public final class ContestRewards implements Feature {
     public static final Setting<Boolean> SLOT_TEXT = Setting.toggle(PREFIX + "slot_text", true);
     public static final Setting<Boolean> GUESS = Setting.toggle(PREFIX + "guess", true);
     public static final Setting<Boolean> BEST_GAIN = Setting.toggle(PREFIX + "best_gain", true);
-    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 5, 1, 13);
+    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 5, 1, 13).onlyIf(PANEL);
 
     static final ValueKey<Long> UNCLAIMED = ValueKey.of("garden.contest_unclaimed", Long.class);
     static final ValueKey<String> UNCLAIMED_BRACKETS = ValueKey.of("garden.contest_unclaimed_brackets", String.class);

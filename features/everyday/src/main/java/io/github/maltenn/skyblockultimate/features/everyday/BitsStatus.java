@@ -44,7 +44,7 @@ import java.util.OptionalDouble;
 @RegisterFeature(id = "everyday.bits")
 public final class BitsStatus implements Feature {
     public static final Setting<Boolean> GAIN_LINE = Setting.toggle("everyday.bits.gain_line", true);
-    public static final Setting<Long> GAIN_MIN = Setting.wholeNumber("everyday.bits.gain_min", 100, 0, 5000);
+    public static final Setting<Long> GAIN_MIN = Setting.wholeNumber("everyday.bits.gain_min", 100, 0, 5000).onlyIf(GAIN_LINE);
     public static final ValueKey<Long> LAST_GAIN = ValueKey.of("bits.last_gain", Long.class);
     public static final ValueKey<Long> EARNED_SESSION = ValueKey.of("bits.earned_session", Long.class);
     public static final Setting<Long> WARN = Setting.wholeNumber("everyday.bits.warn_at", 500, 0, 20_000);

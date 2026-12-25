@@ -5,6 +5,8 @@ import static io.github.maltenn.skyblockultimate.features.dungeons.Devices.*;
 import static io.github.maltenn.skyblockultimate.features.dungeons.DungeonsTest.chat;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.testkit.SafeMarks;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
@@ -241,6 +243,7 @@ class DevicesTest {
                 block(LEVER, 3, 65, 1, 1.0), block(LEVER, 3, 65, 2, 0.0), block(LEVER, 3, 66, 0, 1.0));
         change(a, true);
         marks(1);
+        SafeMarks.check(game, 0x9ECE6A, Tone.SUCCESS, "Shoot");
         assertEquals("target_practice", values.get(AT).orElseThrow());
         assertTrue(values.get(LEFT).isEmpty());
         settings.set(COLOR_TARGET, "123456");
