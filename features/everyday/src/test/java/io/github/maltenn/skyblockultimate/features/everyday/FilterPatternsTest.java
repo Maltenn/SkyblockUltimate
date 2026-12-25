@@ -26,17 +26,19 @@ class FilterPatternsTest {
     @Test
     void keysAreUniqueAndAllNewExamplesMatch() {
         var keys = new HashSet<Id>();
-        assertEquals(27, ChatFilters.CATEGORIES.size());
+        assertEquals(46, ChatFilters.CATEGORIES.size());
         for (var category : ChatFilters.CATEGORIES) {
             for (var pattern : category.patterns()) {
                 if (pattern == FilterPatterns.UNCOVERED) assertEquals("chat.mining.chest_found", pattern.key().value());
                 else if (pattern == FilterPatterns.METAL) assertEquals("chat.mining.metal_found", pattern.key().value());
+                else if (category == ChatFilters.GIFTS) assertTrue(pattern.key().value().startsWith("chat.gift."));
+                else if (pattern == ChatAlerts.RARE_DROP) assertEquals("chat.everyday.rare_drop", pattern.key().value());
                 else assertTrue(pattern.key().value().startsWith("chat.filter."));
                 assertTrue(keys.add(pattern.key()), pattern.key().value());
             }
         }
-        assertEquals(FilterPatterns.ALL, ChatFilters.CATEGORIES.stream().skip(7)
-                .flatMap(category -> category.patterns().stream()).toList());
+        assertEquals(FilterPatterns.ALL, ChatFilters.CATEGORIES.stream().skip(7).filter(category -> category != ChatFilters.GIFTS)
+                .flatMap(category -> category.patterns().stream()).filter(pattern -> pattern != ChatAlerts.RARE_DROP).toList());
         for (var pattern : FilterPatterns.ALL) {
             assertTrue(pattern.examples().size() >= 2);
             for (String line : pattern.examples()) assertTrue(pattern.compiled().matcher(line).matches(), line);

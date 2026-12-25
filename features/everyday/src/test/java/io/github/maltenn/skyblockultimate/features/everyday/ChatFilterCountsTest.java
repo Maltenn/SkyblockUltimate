@@ -57,6 +57,35 @@ class ChatFilterCountsTest {
     }
 
     @Test
+    void cheapDropsGoOnlyWithAKnownPrice(@TempDir Path folder) {
+        var harness = ReplayHarness.withServices(folder, InstantSource.system(),
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        harness.warp("mini1", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        harness.prices().name("FOUL_FLESH", "Foul Flesh").lowestBin("FOUL_FLESH", 900);
+        harness.kernel().settings().set(ChatFilters.CHEAP_DROPS_ON, true);
+        var filter = harness.services().chatFilter();
+        assertTrue(filter.decide("RARE DROP! (2x Foul Flesh)").hide());
+        assertTrue(filter.decide("RARE DROP! (20x Foul Flesh)").keeps());
+        assertTrue(filter.decide("RARE DROP! Something New").keeps());
+        assertTrue(filter.decide("PET DROP! Foul Flesh").keeps());
+        assertTrue(filter.decide("Alex: RARE DROP! Foul Flesh").keeps());
+        assertEquals(List.of(), harness.errors());
+    }
+
+    @Test
+    void whatWasHiddenCanBeReadAgain() {
+        var counts = new FilterCounts();
+        for (int i = 1; i <= 20; i++) counts.hide("warping", "Sending to server mini" + i + "...");
+        counts.hide("blank_lines", " ");
+        counts.hide("parkour", "Started parkour cocoa!");
+        assertEquals(FilterCounts.SHOWN, counts.recent("").size());
+        assertEquals("Started parkour cocoa!", counts.recent("").getLast().text());
+        assertEquals(List.of("Sending to server mini20..."), counts.recent("MINI20").stream().map(FilterCounts.Hidden::text).toList());
+        assertEquals(1, counts.recent("parkour").size());
+        assertEquals(22, counts.total());
+    }
+
+    @Test
     void presetIsFirstOptionInChatSearch() {
         var catalog = new SettingsCatalog(new GeneratedModule().modules(), (key, fallback) -> fallback);
         // Found by its name, a feature with many settings folds them; opened, the preset comes first.
@@ -64,7 +93,7 @@ class ChatFilterCountsTest {
                 && row.feature().id().equals(FILTER)));
         var options = catalog.rows("").stream().filter(row -> row.kind() == SettingsCatalog.Kind.OPTION
                 && row.feature().id().equals(FILTER)).toList();
-        assertEquals(58, options.size());
+        assertEquals(97, options.size());
         assertEquals(ChatFilters.PRESET, options.getFirst().setting());
         assertEquals(8, SettingsCatalog.split(options).main().size());
     }

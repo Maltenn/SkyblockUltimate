@@ -39,17 +39,21 @@ final class RuleDraft {
     String event = "";
     /** Null while it always runs. */
     String condition;
-    /** The comparison being picked, or null while nobody changed the condition here. */
-    Condition picked;
+    /** The comparisons being picked, or null while nobody changed the condition here. */
+    Conditions picked;
     /** The condition before it was set to always, for when that was a slip. */
     String before;
-    Condition beforePicked;
+    Conditions beforePicked;
     /** By {@link #TEXTS}; empty is not used. */
     final Map<String, String> texts = new HashMap<>();
     SoundChoice sound;
     Line line = Line.SHOW;
     String replace = "";
     String wait = "0";
+    /** Seconds the texts stay, or empty for the usual time. */
+    String stays = "";
+    String heading = "";
+    String icon = "";
     private String timed;
     private boolean slow;
 
@@ -74,10 +78,23 @@ final class RuleDraft {
         line = rule.hide() ? Line.HIDE : rule.replace().isPresent() ? Line.CHANGE : Line.SHOW;
         replace = source(rule.replace());
         wait = Integer.toString(rule.cooldownSeconds());
+        stays = rule.look().seconds() == 0 ? "" : Integer.toString(rule.look().seconds());
+        heading = source(rule.look().heading());
+        icon = rule.look().icon();
     }
 
     private static String source(Optional<Template> template) {
         return template.map(Template::source).orElse("");
+    }
+
+    /** Whether something shows for a while: big text, small line or card. */
+    boolean shows() {
+        return List.of("title", "line", "toast").stream().anyMatch(t -> !text(t).isEmpty());
+    }
+
+    private Rule.Look look() {
+        return new Rule.Look(stays.isBlank() ? 0 : Integer.parseInt(stays.strip()),
+                heading.isEmpty() ? Optional.empty() : Optional.of(Template.parse(heading)), icon.strip());
     }
 
     boolean chatRule() {
@@ -120,6 +137,12 @@ final class RuleDraft {
         if (!wait.strip().matches("[0-9]{1,5}") || Integer.parseInt(wait.strip()) > LONGEST_WAIT) {
             return "Wait is 0 to " + LONGEST_WAIT + " seconds";
         }
+        if (heading.length() > Template.MAX_LENGTH) return "A text is too long";
+        if (!stays.isBlank() && (!stays.strip().matches("[0-9]{1,2}") || Integer.parseInt(stays.strip()) > Rule.Look.LONGEST
+                || Integer.parseInt(stays.strip()) == 0)) {
+            return "Stays is 1 to " + Rule.Look.LONGEST + " seconds";
+        }
+        if (!icon.strip().matches("[A-Za-z0-9_:;.-]{0,64}")) return "The picture is one item id, such as hopper";
         return "";
     }
 
@@ -159,7 +182,7 @@ final class RuleDraft {
                 Optional.ofNullable(condition).map(Expression::parse), template("title"), template("chat"),
                 Optional.ofNullable(sound).flatMap(SoundChoice::cue), Integer.parseInt(wait.strip()), lines && line == Line.HIDE,
                 lines && line == Line.CHANGE ? Optional.of(Template.parse(replace)) : Optional.empty(), template("line"),
-                template("toast"), Optional.ofNullable(sound));
+                template("toast"), Optional.ofNullable(sound), look());
     }
 
     private Optional<Template> template(String action) {
@@ -182,6 +205,7 @@ final class RuleDraft {
                 || !what().equals(was.what()) || !Objects.equals(condition, was.condition)
                 || TEXTS.stream().anyMatch(t -> !text(t).equals(was.text(t))) || !Objects.equals(sound, was.sound)
                 || chatRule() && (line != was.line || line == Line.CHANGE && !replace.equals(was.replace))
+                || !stays.strip().equals(was.stays) || !heading.equals(was.heading) || !icon.strip().equals(was.icon)
                 || !wait.strip().replaceFirst("^0+(?=.)", "").equals(was.wait);
     }
 
@@ -214,6 +238,9 @@ final class RuleDraft {
             replace = is.replace;
         }
         wait = mine(wait, was.wait, is.wait);
+        stays = mine(stays, was.stays, is.stays);
+        heading = mine(heading, was.heading, is.heading);
+        icon = mine(icon, was.icon, is.icon);
         saved = now;
     }
 
@@ -248,6 +275,9 @@ final class RuleDraft {
             for (String name : Template.parse(text(action)).names()) {
                 if (!known.contains(name) && values.value(name).isEmpty()) return name;
             }
+        }
+        for (String name : Template.parse(heading).names()) {
+            if (!known.contains(name) && values.value(name).isEmpty()) return name;
         }
         return "";
     }

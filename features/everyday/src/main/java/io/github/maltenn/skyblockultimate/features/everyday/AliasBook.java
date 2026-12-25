@@ -7,6 +7,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 final class AliasBook {
     // names our own code treats as Hypixel commands; extend after a recording
@@ -15,16 +16,29 @@ final class AliasBook {
             "tell", "message", "p", "party", "g", "guild", "f", "friend", "visit", "pv", "invite",
             "trade", "duel", "call", "coopadd", "gift", "give", "r", "reply", "pc", "gc", "oc", "ac",
             "cc", "chat", "lobby", "l", "skyblock", "sb", "tp", "plottp", "tptoplot");
+    /** On the Garden these mean something nearer than on other islands. */
+    private static final Map<String, String> GARDEN = Map.of("home", "warp garden", "barn", "tptoplot barn");
+    private static final Pattern PLOT = Pattern.compile("[A-Za-z0-9][A-Za-z0-9_' -]{0,31}");
     static final int LIMIT = 64;
     private final Map<String, AliasDefaults.Row> rows = new LinkedHashMap<>();
+    private final Map<String, String> garden = new LinkedHashMap<>();
+    private final boolean plots;
 
     AliasBook(boolean builtIn, String saved, String off) {
-        if (builtIn) rows.putAll(AliasDefaults.ROWS);
+        plots = builtIn;
+        if (builtIn) {
+            rows.putAll(AliasDefaults.ROWS);
+            garden.putAll(GARDEN);
+        }
         custom(saved).forEach((name, target) -> {
             var original = AliasDefaults.ROWS.get(name);
+            garden.remove(name);
             rows.put(name, new AliasDefaults.Row(target, original == null ? Set.of() : original.excluded()));
         });
-        disabled(off).forEach(rows::remove);
+        disabled(off).forEach(name -> {
+            rows.remove(name);
+            garden.remove(name);
+        });
     }
 
     static boolean allowed(String name) {
@@ -66,7 +80,14 @@ final class AliasBook {
     }
 
     Optional<String> lookup(String name, String rest, String island) {
-        if (!rest.isEmpty()) return Optional.empty();
+        boolean onGarden = Islands.id(island).equals("garden");
+        if (!rest.isEmpty()) {
+            String plot = rest.strip();
+            return onGarden && plots && name.equalsIgnoreCase("tp") && PLOT.matcher(plot).matches()
+                    ? Optional.of("tptoplot " + plot) : Optional.empty();
+        }
+        String near = onGarden ? garden.get(name.toLowerCase(Locale.ROOT)) : null;
+        if (near != null) return Optional.of(near);
         var row = rows.get(name.toLowerCase(Locale.ROOT));
         return row == null || row.excluded().contains(Islands.id(island))
                 ? Optional.empty() : Optional.of(row.command());
@@ -78,6 +99,7 @@ final class AliasBook {
         rows.forEach((name, row) -> {
             if (!row.excluded().contains(id)) result.put(name, row.command());
         });
+        if (id.equals("garden")) result.putAll(garden);
         return result;
     }
 }

@@ -616,9 +616,12 @@ Rules can read `quiver.arrow_type`, `quiver.arrows`, `quiver.percent`, `quiver.a
 and `quiver.minutes_left`. The last two are absent without a measured rate.
 `everyday.quiver.warn_at` defaults to 200 arrows and `everyday.quiver.warn_minutes` to 5 minutes.
 Set either to zero to disable it. Reaching either limit warns once until a refill clears the
-limit. A `dungeon.run_finished` event repeats the reminder if still low. The `quiver.low` trigger
+limit. The end of a dungeon or Kuudra run repeats the reminder if still low. The `quiver.low` trigger
 provides `type`, `arrows` and `minutes_left` (−1 if unknown). Server warnings can still fire
 the rule once without a second title, even with both local limits off.
+
+While a bow is held the last hotbar slot shows arrows as a stack of 64 at most. `everyday.quiver.slot` (on)
+writes the whole quiver there, such as **1.9k**, in red from `warn_at` down.
 
 ## Magical Power
 
@@ -636,7 +639,8 @@ the reading is old. Open Your Bags to refresh it. Power selection chat updates t
 
 Under `everyday.magical_power`, `stale_days` defaults to 7 (0 disables the age mark, maximum 60).
 `unassigned_alert` enables a title and a soft bell once per profile per session. `tooltip` shows
-accessory MP and potential recombination gain. Both switches start on. Hegemony doubles MP and
+accessory MP and potential recombination gain. Both switches start on. `slots` (off) writes the MP on each
+accessory in the Accessory Bag and the auction menus. Hegemony doubles MP and
 Rift Prism gives 11. Other items use their displayed rarity.
 
 Values under `accessory.` include `magical_power`, `power`, `power_multiplier`, `mp_to_next_point`,
@@ -1038,6 +1042,11 @@ If the box refuses a result, the hint adds `· too long` and vanilla handles the
   `-2^2` gives −4 and `2^3^2` gives 512.
 - `50%` is 0.5. Try `5m - 10%` for 4,500,000 or `15% of 2m` for 300,000.
   `ans*2` doubles the last applied answer, even across chat and signs.
+- `purse` is the coins in your purse, so `purse/2` on a bid sign works. `sqrt`, `floor`, `ceil`, `round`,
+  `abs`, `log`, `ln`, `sin`, `cos` and `tan` (degrees) take brackets: `sqrt(16)`.
+- `/sbu calc 2.5m / 4` answers in chat, sends nothing and can sit on a command key.
+- `/gfs enchanted coal 3*64` offers `/gfs enchanted coal 192` on Enter. A second Enter sends it. This works for
+  `/gfs` and `/getfromsacks` only, rounds as on signs and leaves a line with a plain number alone.
 - Expressions allow 256 characters and 32 nested groups. Warnings give a reason and a
   zero-based position in the expression, excluding the chat prefix. A warning offers no edit.
 
@@ -1048,20 +1057,21 @@ the same `everyday.calculator.` prefix and take effect on the next edit.
 
 | Setting | Default | Effect |
 | --- | --- | --- |
-| `chat` | on | Show chat hints. Slash commands are always excluded. |
+| `chat` | on | Show chat hints. Slash commands are excluded. |
 | `chat_prefix` | `=` | One to three characters. Other lengths fall back to `=`. |
 | `chat_auto` | off | Also show valid math with a digit and an operator or suffix. Ignore errors in ordinary chat. |
 | `chat_replace` | `result` | Insert the plain result, the full `equation` with grouped digits, or choose `off` for preview only. |
 | `signs` | on | Offer edits on number signs. |
 | `sign_round` | `down` | Round the inserted amount `down`, to `nearest` or `up`. Results outside 0 through 999,999,999,999,999 have no edit. |
+| `commands` | on | Work out the amount at the end of `/gfs` and `/getfromsacks`. |
 | `short_form` | on | Add a compact figure for magnitudes of at least 10,000. |
 
 ### Values and rules
 
 `calculator.last` holds the numeric answer before display or sign rounding.
 `calculator.last_text` holds the equation, for example `2.5m/4 = 625,000`.
-Both clear on deactivation. The `calculator.applied` trigger carries `where` (`chat` or
-`sign`), `expression` as typed without the prefix, and numeric `result`. Previews alone
+Both clear on deactivation. The `calculator.applied` trigger carries `where` (`chat`,
+`sign` or `command`), `expression` as typed without the prefix, and numeric `result`. Previews alone
 do not update these. The feature infers acceptance when the next matching field text
 equals the offered edit, so pasting that exact text can also count.
 
@@ -1084,9 +1094,8 @@ each numeric sign already accepts `k` or `m`. Verify that Enter fills the sign w
 or closing it, that 15 digits fit, and that Enter on a chat expression replaces without
 sending. Check placement against the chat sheet and other mods' chat interfaces.
 
-Outside this release are `/sbu calc` and a hint health line in `/sbu status` (both need
-command changes), argument math in `/gfs`, `/bz` and other commands (completion changes),
-automatic edits on sign close, functions such as `sqrt` and `sin`, item prices, named
+Outside this release are a hint health line in `/sbu status`, argument math in commands other
+than `/gfs`, automatic edits on sign close, item prices, named
 memories, a history list and a HUD widget.
 
 ## Active effects (#283)
@@ -1242,8 +1251,8 @@ Existing settings carry over. Changes apply to the next line.
 | `announcements` | Fire Sale, store and rank promotions | Any | Yes |
 | `watchdog` | Announcement frame, ban totals and warning | Any | Yes |
 | `deaths` | Other players’ deaths, never your own | Outside `dungeon` | No |
-| `dungeon_class` | Solo class bonus and milestones | `dungeon` only | Yes |
-| `dungeon_noise` | Locked or searched chests, idle levers and stones, Fairy revive stones | `dungeon` only | No |
+| `dungeon_class` | Solo class bonus, class stats and milestones | `dungeon` only | Yes |
+| `dungeon_noise` | Locked or searched chests, idle levers and stones, blocked digging, Fairy revive stones | `dungeon` only | No |
 | `achievements` | Achievement unlocks and rewards | Any | No |
 | `blank_lines` | Whitespace and separators of at least ten `▬`, `-` or `=` characters | Any | No |
 | `ads` | Public player messages containing advertising keywords | Any | No |
@@ -1252,6 +1261,31 @@ Existing settings carry over. Changes apply to the next line.
 | `spade` | Arrow hint, blocked path, missing burrow and defender warning | Hub | No |
 | `tool_warnings` | Insufficient Breaking Power | Any | No |
 | `radio` | Blazetekk™ Ham Radio signal lines, except the first after a drop | Any | No |
+| `slayer_quests` | Quest started and complete, boss slain, level and mini-boss credit lines | Any | No |
+| `order_setup` | Bazaar orders set up or cancelled, the auction pickup hint | Any | No |
+| `gifts` | Gift rewards, North Stars, unique gifts, refunds and gifts meant for someone else | Any | No |
+| `event_levels` | Event Level, Event Silver and their level-up line | Any | No |
+| `factory` | Promoted rabbits, barn capacity and Chocolate Factory upgrades | Any | No |
+| `eggs` | Hoppity egg appeared and hunt started | Any | No |
+| `sacrifices` | Other players’ dragon sacrifices and their bonus loot, never yours | Any | No |
+| `parkour` | Parkour starts, checkpoints, finishes and cancels | Any | No |
+| `reward_reminders` | Unclaimed seasonal rewards and legacy items | Any | No |
+| `trees` | Trees that regrow or are too tough | Any | No |
+| `hunting` | Side comments of a catch, never the catch | Any | No |
+| `npc_tips` | Jacob’s contest and accessory lines, Feast Chef Ted’s thanks, Swoop’s axe hint | Any | No |
+| `forest_perks` | Daily Lottery and Beekeeper buffs | Any | No |
+| `blocked_actions` | Slow down, please wait, not in combat, not salvageable, no Pests | Any | No |
+| `snow_cannon` | Who mounted a Snow Cannon | Any | No |
+| `pickaxe_ability` | Pickaxe ability used, expired and available | Any | No |
+| `small_notices` | 0 coin interest, tips, bait catches, Blessing drops, removed Power Orbs | Any | No |
+| `burrows` | Dug Griffin Burrows, finished chains, coins and Griffin Feathers, never a mob or a rare drop | Any | No |
+| `cheap_drops` | Rare drop and rare crop lines worth less than `cheap_drops_below` (10,000 coins) for the whole line | Any | No |
+
+`cheap_drops` asks the price your profile uses, so Ironman, Stranded and Bingo compare NPC prices. A drop without a
+known price stays, and so does every pet. SkyHanni hides a fixed list instead.
+
+**Read hidden lines again:** `/sbu hidden` shows the newest 12 with their kind. `/sbu hidden slayer` looks through the
+last 200 of this session, by text or kind. Nothing is saved to disk.
 
 The Hub spade switch takes priority over cooldowns for the shared blocked path warning.
 The first active whole-line match wins. An unknown island permits the deaths filter and
@@ -1285,14 +1319,12 @@ also includes hides by other filters.
 Turn on `everyday.chat_filter.hud` (default off) for a small card above the chat channel.
 It shows the total and last category when the count changes and fades after idle time.
 
-Outside #339 are action-bar delivery (needs an API decision), a recent-history screen or
-`/sbu chat hidden` command (needs platform work), Crystal Nucleus compaction,
-Diana spade and burrow filters, rare crops, Mimic and Dungeon Breaker filters, and a broad
-drop list that could hide valuable loot.
+Not hidden: a slayer quest call (`RING...`), because the same line announces an Abiphone call.
+Crystal Nucleus lines are folded by [Compact chat](#reward-summaries) and Arachne's by the Arachne helper.
 
 ### Destinations (#366)
 
-Under `/sbu settings chat`, each of the 27 switches has a matching
+Under `/sbu settings chat`, each of the 46 switches has a matching
 `everyday.chat_filter.route_<id>` choice. The switch, quiet preset and island determine
 which lines match. A destination alone never enables a category. Player rules that hide
 or replace a line take priority. All features and rules still receive the original chat.
@@ -1317,8 +1349,7 @@ After four new cards in a second, up to ten wait for space. A full queue drops i
 
 [Rules](customization.md#rules) can use `bar` or `toast` with optional `hide`.
 This release leaves out vanilla overlay delivery, item icons, a dedicated slide animation,
-custom rule durations or toast headings, a graphical rule editor, separate chat tabs and
-a recent hidden-lines view. Routing adds no text patterns.
+custom rule durations or toast headings, and separate chat tabs. Routing adds no text patterns.
 
 ### Not verified yet
 
@@ -2125,12 +2156,18 @@ In `/sbu settings timers`, press `toggle` for the same single-click action,
 does not save a best.
 
 **Typed or on a key.** `/sbu timer` lists the three timers. `/sbu timer 4m` starts the first free
-countdown, and `start`, `pause`, `finish` and `reset` take a letter or the timer's own name:
+countdown, and `start`, `pause`, `lap`, `finish` and `reset` take a letter or the timer's own name:
 `/sbu timer start b 90s`, `/sbu timer pause gem run`. Lengths read `90s`, `4m`, `1h30m`, `4:00` or
 `1:02:03`. A length turns the slot into a countdown and stays its setting. `pause` also resumes.
 Leave the slot out when only one timer runs. Two running timers ask which one you mean, and a
 running countdown is never taken over unless you name it. Any of these can go on a command key,
 for example `/sbu key set 1 sbu timer pause a`.
+
+**Laps.** `/sbu timer lap` (or `split`) ends a lap of the running stopwatch, up to 99. One line gives its time
+and the difference to the fastest lap before it, the card keeps the newest three with the fastest in
+green, and after the run one chat line gives the fastest and the average. Hover it for every lap and its
+split. Set `lap_on` to a trigger to take laps by themselves, such as
+`dungeon.blood_spawned` for a split of the whole run. Laps survive a warp and clear with the next run.
 
 To time the blood room, set C's `start_on` to `dungeon.blood_spawned` and
 `stop_on` to `dungeon.blood_cleared`. To start B after another countdown,
@@ -2153,6 +2190,7 @@ Under `everyday.timers.a.`, `.b.` or `.c.` choose the following.
 | `name`, `mode` | Blank names use Timer A, B or C. A and C start as `stopwatch`, B as `countdown`. Changing mode resets the run. |
 | `seconds`, `warn_seconds`, `repeat` | Length is 1–86400 seconds, initially 60, from the next fresh start. Warning is 0–3600 seconds before zero, initially 0 (off). Repeat starts off. |
 | `best` | Choose `fastest` (default), `longest` or `off`. Stopwatch runs under one second never qualify. Bests are separate by profile, name and kind. Returning to an earlier name restores its best. |
+| `lap_on` | Enter a trigger ID that ends a lap of a running stopwatch. |
 | `start_on`, `stop_on` | Enter a trigger ID. Invalid names show a hint. A stop finishes a stopwatch or resets a countdown. |
 | `start_chat`, `stop_chat` | Match part of a chat line, ignoring case. Text shorter than three characters and lines starting with `[SBU]` are ignored. |
 | `restart` | Off by default. Turn on to let another matching start replace a running attempt. All four automatic inputs start blank. |
@@ -2178,6 +2216,7 @@ Every trigger carries `slot` and `name`. When present, `source` is `click`,
 | --- | --- |
 | `timers.started` | `mode`, `seconds` (length or 0), `resumed`, `source` |
 | `timers.paused`, `timers.reset` | `tenths`, `source` |
+| `timers.lap` | `lap` (its number), `tenths`, `total_tenths`, `best` (faster than every lap before it), `source` |
 | `timers.finished` | Stopwatch `tenths`, `best`, `previous_best_tenths` (−1 if absent), `source` |
 | `timers.warning` | `seconds_left` |
 | `timers.zero` | `seconds`, `repeat` |
@@ -2185,7 +2224,7 @@ Every trigger carries `slot` and `name`. When present, `source` is `click`,
 **Outside this release.** A chat-field hint via `TextInputs` would risk
 sending the text to the server on a second Enter. Automatic starts match
 trigger names only. Rules can filter fields such as dungeon floor but cannot
-start timers. Laps, split lists, extra slots, mining scores (blocks or powder),
+start timers. Extra slots, mining scores (blocks or powder),
 resuming after a game restart and party sharing are out of scope. Sharing
 would always require a player action.
 
@@ -2389,7 +2428,7 @@ rule use `routes` below.
 
 ### Files and commands
 
-Put short Ogg Vorbis or WAV clips in `.minecraft/config/skyblockultimate/sounds/`.
+Put short MP3, Ogg Vorbis or WAV clips in `.minecraft/config/skyblockultimate/sounds/`.
 Run `/sbu sound list` to rescan and see files, skips and active routes. The library accepts up to
 200 regular files of at most 4 MiB each. Links and subfolders are skipped. Use 1–64 characters
 including the extension, with ASCII letters, digits, spaces, underscores, dots, parentheses or
@@ -2417,6 +2456,10 @@ per name per session. A device failure disables file playback until restart. Sca
 changes and on misses (at most once every 30 seconds for misses). The client decodes clips in the
 background, caches up to 16 MiB and drops excess requests when busy. Nothing is sent to the server.
 
+MP3 is read by our own small decoder, a Java version of the public-domain minimp3 (Layer III, every rate
+from 8 to 48 kHz, mono and stereo). It drops the silence an encoder puts in front, so an alert starts at once.
+It matches FFmpeg to within one step on 25 test clips.
+
 ### Values and rules
 
 Use `sounds.mode`, `sounds.files`, `sounds.routes`, `sounds.route_errors` and `sounds.last`
@@ -2438,7 +2481,7 @@ Search for sounds in `/sbu settings`. All keys start with `everyday.sounds.`.
 
 ### Not verified yet
 
-On Marc's PC check Ogg and WAV loudness against both Minecraft sliders, pitch for both formats,
+On Marc's PC check MP3, Ogg and WAV loudness against both Minecraft sliders, pitch for all three formats,
 and stutter during bursts. Click through the sound picker with game sounds and files, and check that each preview stops the last.
 Confirm `entity.experience_orb.pickup` plays, an unknown id falls back
 with one chat line, and no output device disables file playback without crashing. Check the
@@ -2446,7 +2489,7 @@ readability of `/sbu sound list` and `/sbu sound play`.
 
 ### Not in this run
 
-MP3: neither Java nor Minecraft can decode it, and we add no library for it. Convert to Ogg. Game sound muting
+Game sound muting
 and replacement belong to fish-mute and performance. No repeats, positional sounds, pack sharing,
 bundled audio or audio downloads.
 
@@ -2875,6 +2918,10 @@ in `data/everyday/warp_aliases.csv`. A locked warp gets the usual server respons
 | Jerry's Workshop | `jerry`, `winter`, `workshop` |
 | The Rift | `rift` |
 | Backwater Bayou | `bayou`, `backwater` |
+
+On the Garden three names mean something nearer: `/home` sends `/warp garden`, `/barn` sends
+`/tptoplot barn` and `/tp 5` or `/tp <plot name>` sends `/tptoplot` with that plot. `off home` or `off barn`
+switches one off on every island, and an alias of your own by that name wins.
 
 ### Commands and settings
 

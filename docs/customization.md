@@ -603,7 +603,8 @@ What you made with commands opens as it is. Only what you change is written, and
 that the mod cannot read stay in the file. A `custom.json` that is damaged, or that was changed outside the game while it
 ran, is kept beside the new one as `custom.damaged.json` or `custom.changed.json` (then `-2`, `-3` ...), and the last good
 version comes back from `custom.json.bak`. A save that fails is tried again every 30 seconds and when the game closes.
-A condition with more than one comparison is shown as text. A widget has up
+A condition has up to four comparisons. **Add another** adds one, and you choose whether all of them or any one
+must be true. What mixes `and` with `or`, or uses `not` or brackets, is shown as text. A widget has up
 to 20 lines, and there is room for 100 widgets and 200 rules. Rules only show things to you and never send anything.
 
 The names come from the features: the build lists every value and event with its feature
@@ -1598,7 +1599,8 @@ Broodmother rules receive `broodmother.stage` (`stage`, `previous`, `exact`, `so
   `contains`, `and`, `or`, `not`, brackets, numbers, `"text"`, `true`, `false`.
 - **Do**: `title "text"`, `chat "text"`, `sound <cue>|game:<id>|file:<name>|none [volume] [pitch]`, `cooldown <seconds>`,
   `bar "text"` (three seconds above the action bar), `toast "text"` (five seconds with the
-  rule name as heading),
+  rule name as heading), `heading "text"` and `icon <item id>` for that card, `for <seconds>` (1 to 30, how
+  long the texts stay),
   and for chat rules `hide` (the line is not shown) or `replace "text"` (shown as this text
   instead). Hidden and replaced lines still reach every feature and the other rules; only what you
   see changes. A rule can hide a line and still play a sound for it.
@@ -1793,12 +1795,13 @@ Use `template`, `share` and `import clipboard` to reuse lists. Values are `todos
 ### Chat filter
 
 In `/sbu settings chat`, [Chat filter](everyday.md#chat-filter-339) (`everyday.chat_filter`)
-has 27 category switches, all off by default. The `quiet` preset adds warping, profile and welcome,
+has 46 category switches, all off by default. The `quiet` preset adds warping, profile and welcome,
 lobby joins, kill combos, transaction progress, teleport pads, guild and event EXP,
 promotions, Watchdog and dungeon class messages. Turn it off to restore your selection.
 You can also hide ability damage, cooldowns and blocked abilities, friend and guild logins,
 Autopet swaps, heals, `/show`, Sky Mall, other players’ deaths outside dungeons, minor
-dungeon messages, achievements, blank lines and separators, and public chat ads.
+dungeon messages, achievements, blank lines and separators, public chat ads, drops below a price and
+more. `/sbu hidden [text]` shows what was hidden.
 The optional HUD shows the total and last category. Rules can read `chat_filter.hidden_<id>`.
 `/sbu status` counts all filters, including other features using `ChatFilter`.
 `ChatFilter.Decision.styled` adds coloured spans, bold text and optional hover text, with the joined plain text as the fallback if styling is unavailable.

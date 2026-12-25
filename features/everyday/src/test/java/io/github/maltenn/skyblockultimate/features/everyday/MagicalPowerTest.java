@@ -253,4 +253,17 @@ class MagicalPowerTest {
         assertEquals(3L, values.get(UNASSIGNED).orElseThrow());
         assertEquals(1, fired("tuning_unassigned"));
     }
+
+    @Test
+    void numbersInTheBag() {
+        var item = ItemReader.read(Map.of("id", "HEGEMONY_ARTIFACT"), "Example", List.of("LEGENDARY ACCESSORY"), 1).orElseThrow();
+        game.accept(new Facts.MenuOpened(9, io.github.maltenn.skyblockultimate.domain.fact.GameText.of("Accessory Bag (1/2)"), 54));
+        game.accept(new Facts.MenuContents(9, List.of()));
+        var menu = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState.class).menu();
+        var slots = game.services().slotOverlays();
+        assertTrue(slots.decoration(item, menu).flatMap(d -> d.corner()).isEmpty(), "off until asked for");
+        game.kernel().settings().set(SLOTS, true);
+        assertEquals("32", slots.decoration(item, menu).orElseThrow().corner().orElseThrow());
+        assertTrue(slots.decoration(item, java.util.Optional.empty()).flatMap(d -> d.corner()).isEmpty());
+    }
 }

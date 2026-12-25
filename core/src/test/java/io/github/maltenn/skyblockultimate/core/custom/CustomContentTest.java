@@ -62,6 +62,11 @@ class CustomContentTest {
             }
 
             @Override
+            public void notice(String item, String text, double seconds) {
+                shown.add("notice " + item + " " + text + " " + seconds);
+            }
+
+            @Override
             public void sound(Sound sound) {
                 shown.add("sound " + sound);
             }
@@ -135,6 +140,18 @@ class CustomContentTest {
         loaded.onChat("Pet Fox!");
         assertEquals(List.of("chat ok", "bar Cat 3.0", "toast pet Got Cat 5.0",
                 "bar Fox 3.0", "toast pet Got Fox 5.0"), shown);
+    }
+
+    @Test
+    void aRuleChoosesHowItsTextsLook() {
+        CustomContent original = content();
+        original.putRule(RuleSpec.parse("r", "chat Cat do bar b toast \"{message}\" heading \"Pet · {message}\" icon hopper for 8"));
+        original.putRule(RuleSpec.parse("s", "chat Cat do toast t heading Mine"));
+        CustomContent loaded = content();
+        loaded.loadJson(original.toJson());
+        assertEquals(original.toJson(), loaded.toJson());
+        loaded.onChat("Cat");
+        assertEquals(List.of("bar b 8.0", "notice hopper Pet Cat · Cat 8.0", "toast Mine t 5.0"), shown);
     }
 
     /** From a command or an older file: the editor refuses such patterns, but the game must not hang on them either. */

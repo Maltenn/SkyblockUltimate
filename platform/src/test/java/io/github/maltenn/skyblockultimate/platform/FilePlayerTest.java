@@ -59,6 +59,22 @@ class FilePlayerTest {
     }
 
     @Test
+    void playsMp3() throws Exception {
+        var player = new FilePlayer(folder.toRealPath(), Runnable::run, FilePlayerTest::clip);
+        // One frame of silence, 32 kbit/s mono at 44.1 kHz, twice.
+        byte[] clip = new byte[2 * 104];
+        for (int at = 0; at < clip.length; at += 104) {
+            clip[at] = (byte) 0xFF;
+            clip[at + 1] = (byte) 0xFB;
+            clip[at + 2] = 0x10;
+            clip[at + 3] = (byte) 0xC0;
+        }
+        assertEquals("started", play(player, Files.write(folder.toRealPath().resolve("Ding.MP3"), clip)));
+        assertEquals("failed", play(player, Files.write(folder.toRealPath().resolve("text.mp3"), "not sound".getBytes())));
+        assertTrue(player.available());
+    }
+
+    @Test
     void aMissingDeviceTurnsThemOff() throws Exception {
         var player = new FilePlayer(folder.toRealPath(), Runnable::run, () -> {
             throw new LineUnavailableException("no device");

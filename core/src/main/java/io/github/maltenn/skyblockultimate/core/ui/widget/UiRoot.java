@@ -295,7 +295,8 @@ public final class UiRoot {
                 if (c.root() == this) {
                     captured = c; // not when the click closed the popup it was in
                 }
-                if (c.focusable() && c.root() == this) {
+                // A menu that opened under the press keeps the keys, so the arrows walk through it.
+                if (c.focusable() && c.root() == this && holder.popup == popup) {
                     focus(c);
                 }
                 return true;
