@@ -23,17 +23,22 @@ public final class LeaveGuard {
     static final class Presses {
         static final long DOUBLE_CLICK_MILLIS = 400;
         static final long FORGET_MILLIS = 6_000;
-        private long first = -FORGET_MILLIS;
+        /** A clock may start anywhere, below zero too, so no time stands for "never". */
+        private boolean asked;
+        private long first;
 
         boolean pass(long now) {
-            long since = now - first;
-            if (since >= DOUBLE_CLICK_MILLIS && since < FORGET_MILLIS) return true;
-            if (since >= FORGET_MILLIS) first = now;
-            return false;
+            if (!waiting(now)) {
+                asked = true;
+                first = now;
+                return false;
+            }
+            return now - first >= DOUBLE_CLICK_MILLIS;
         }
 
         boolean waiting(long now) {
-            return now - first < FORGET_MILLIS;
+            long since = now - first;
+            return asked && since >= 0 && since < FORGET_MILLIS;
         }
     }
 

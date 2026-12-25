@@ -24,4 +24,14 @@ class LeaveGuardTest {
         assertFalse(presses.pass(6_010));
         assertTrue(presses.pass(7_000));
     }
+
+    @Test
+    void aClockBelowZeroStillLetsTheSecondClickLeave() {
+        var presses = new LeaveGuard.Presses();
+        long start = -9_000_000_000L;
+        assertFalse(presses.waiting(start));
+        assertFalse(presses.pass(start));
+        assertTrue(presses.waiting(start + 1_000));
+        assertTrue(presses.pass(start + 1_000));
+    }
 }
