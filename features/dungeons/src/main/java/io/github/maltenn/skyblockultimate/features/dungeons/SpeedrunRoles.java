@@ -153,7 +153,7 @@ public final class SpeedrunRoles implements Feature, ModCommands.Command {
         return new RolePlanner.Need(mine,
                 values.get(DoorKeys.WITHER_KEYS).orElse(0L) > 0 || values.get(DoorKeys.BLOOD_KEY).orElse(false),
                 doorman, opened ? clock.millis() - openedAt : -1, cleared,
-                values.get(DungeonRun.SECRETS_NEEDED).orElse(1L) > 0,
+                values.get(DungeonRun.TARGET_SECRETS).orElse(1L) > 0,
                 values.get(DungeonRun.SCORE).orElse(0L) >= settings.get(DungeonCopilot.TARGET_SCORE)
                         // Who does not want to hear what the score lacks goes in once Blood is done, as without a role.
                         || cleared && !settings.get(DungeonCopilot.SCORE_CHECK));

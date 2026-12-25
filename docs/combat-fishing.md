@@ -145,7 +145,8 @@ The Kuudra card below Supplies shows percentage, a meter, current and maximum he
 recent DPS and estimated seconds left when known. The maximum is the larger of the
 client attribute and the highest reading this run. A `~` marks an estimate from the peak.
 In the Infernal lair the last 25k of the shown 100k stand for Kuudra's own 240M (as Odin reads it), so
-there the card, the label and the overview count from 240M, and team damage follows. Not checked live.
+there the card, the label, the overview and the big message count from 240M, and team damage follows. The trigger
+`combat.kuudra_boss_step` keeps to the shown 100k. Not checked live.
 Joining late can overstate the percentage. A body without health data gets only an outline.
 When the body disappears, shapes vanish immediately and the card says “Out of sight”.
 The last readings expire after ten seconds. A failed reader shows “Body reading unavailable”.

@@ -181,10 +181,12 @@ public final class KuudraHealth implements Feature {
             triggers.fire(STEP, Map.of("percent", (long) step, "tier", level,
                     "health", Math.round(body.health().getAsDouble())));
         }
+        // The same percentage as on the card.
+        double shown = values.get(LAIR_PERCENT).orElseGet(book::percent);
         long threshold = settings.get(ALERT_PERCENT);
-        if (!warned && threshold > 0 && book.percent() <= threshold) {
+        if (!warned && threshold > 0 && shown <= threshold) {
             warned = true;
-            alerts.title("Kuudra " + Math.round(book.percent()) + "%", 2);
+            alerts.title("Kuudra " + Math.round(shown) + "%", 2);
         }
     }
 
@@ -199,6 +201,8 @@ public final class KuudraHealth implements Feature {
         percent.set(tenth(book.percent()));
         // Without the usual maximum the scale is unknown, so the shown numbers stay.
         boolean lair = raw <= LAIR_SHOWN && Math.round(book.max()) == SHOWN && values.get(TIER).orElse(0L) == 5;
+        // The damage until now is of the other measure.
+        if (lair != values.get(LAIR_HEALTH).isPresent()) rate.reset();
         if (lair) {
             lairHealth.set(Math.round(raw * LAIR_SCALE));
             lairPercent.set(tenth(100 * raw / LAIR_SHOWN));

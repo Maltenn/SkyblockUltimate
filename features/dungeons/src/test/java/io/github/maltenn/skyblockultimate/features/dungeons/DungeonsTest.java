@@ -155,6 +155,24 @@ class DungeonsTest {
         assertEquals(0, DungeonScore.secretsNeeded(f7(55, 5, 0, 0, 0, 2)));
     }
 
+    /** The Next card and the roles follow the player's own score to aim for, not S+. */
+    @Test
+    void secretsFollowTheChosenScore() {
+        assertEquals(0, DungeonScore.secretsNeeded(f7(55, 5, 0, 0, 0, 2), 300));
+        assertEquals(60 - 55, DungeonScore.secretsNeeded(f7(55, 5, 0, 0, 0, 2), 307));
+        assertEquals(60 - 55, DungeonScore.secretsNeeded(f7(55, 5, 0, 0, 0, 2), 317));
+        assertEquals(0, DungeonScore.secretsNeeded(f7(30, 5, 0, 0, 0, 2), 270));
+
+        harness.accept(sidebar("05m 12s", "60% (180)"));
+        harness.accept(tab("50", 30, 5, 0, "Water Board: [✔]"));
+        harness.ticks(10);
+        assertEquals(values.get(DungeonRun.SECRETS_NEEDED), values.get(DungeonRun.TARGET_SECRETS));
+        harness.kernel().services().get(Settings.class).set(DungeonCopilot.TARGET_SCORE, 270L);
+        harness.ticks(10);
+        assertEquals(Optional.of(0L), values.get(DungeonRun.TARGET_SECRETS));
+        assertTrue(values.get(DungeonRun.SECRETS_NEEDED).orElseThrow() > 0);
+    }
+
     private static DungeonScore.Run f7(int found, int crypts, int deaths, int failed, int open, int special) {
         return new DungeonScore.Run("F7", 300, 50, 15, 2, found * 100 / 60.0, found, crypts, deaths, failed, open,
                 special);

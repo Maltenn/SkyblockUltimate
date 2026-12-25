@@ -119,19 +119,23 @@ record DungeonScore(int skill, int exploration, int speed, int bonus) {
     }
 
     /**
-     * Secrets still needed for S+ once every room and open puzzle is done, so a crypt or the Mimic saves secrets.
-     * When S+ is out of reach, the secrets left for full secret points. -1 while the total is not known yet.
+     * Secrets still needed for {@code target} points once every room and open puzzle is done, so a crypt or the Mimic saves secrets.
+     * When that is out of reach, the secrets left for full secret points. -1 while the total is not known yet.
      */
-    static int secretsNeeded(Run run) {
+    static int secretsNeeded(Run run, int target) {
         if (run.secretsPercent() <= 0 || run.secretsFound() <= 0) {
             return -1;
         }
         double total = run.secretsFound() / (run.secretsPercent() / 100);
         double full = Math.round(total) * secretRequirement(run.floor());
-        int rest = S_PLUS - skill(1, run.failedPuzzles(), run.deaths()) - 60 - speed(run.floor(), run.seconds())
+        int rest = target - skill(1, run.failedPuzzles(), run.deaths()) - 60 - speed(run.floor(), run.seconds())
                 - bonus(run);
         double wanted = run.floor().equals("E") || rest > 40 ? full : full * Math.max(0, rest) / 40;
         return Math.max(0, (int) Math.ceil(wanted - 1e-9) - run.secretsFound());
+    }
+
+    static int secretsNeeded(Run run) {
+        return secretsNeeded(run, S_PLUS);
     }
 
     static String rank(int score) {
