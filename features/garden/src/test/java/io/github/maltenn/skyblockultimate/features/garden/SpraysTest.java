@@ -231,4 +231,27 @@ class SpraysTest {
         assertEquals("Honey Jar", values.get(Sprays.SPRAY_MATERIAL).orElseThrow());
         assertEquals(534L, values.get(Sprays.SPRAY_LEFT).orElseThrow());
     }
+
+    /** The tab is seconds behind the chat: the second reading must not undo what was just done on a new plot. */
+    @Test
+    void theSecondReadingWaitsForWhatTheChatSaid() {
+        plot("6");
+        tab("None", "None");
+        plot("8");
+        for (int i = 0; i < 4; i++) advance(1);
+        chat("SPRAYONATOR! You sprayed Plot - 8 with 5 Jelly!");
+        chat("YUM! \uE018 Pests will now spawn 4x less while you break crops for the next 60m!");
+        advance(1);
+        assertEquals("Jelly", values.get(Sprays.SPRAY_MATERIAL).orElseThrow());
+        assertEquals("max", values.get(Sprays.REPELLENT_TIER).orElseThrow());
+        tab("Jelly (29m)", "MAX (59m)");
+        for (int i = 0; i < 6; i++) advance(1);
+        assertEquals("Jelly", values.get(Sprays.SPRAY_MATERIAL).orElseThrow());
+
+        plot("7");
+        for (int i = 0; i < 4; i++) advance(1);
+        chat("SPLASH! Your Garden was cleared of all active Sprayonator effects!");
+        advance(1);
+        assertEquals(0L, values.get(Sprays.SPRAYED_PLOTS).orElseThrow(), "washed off");
+    }
 }
