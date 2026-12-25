@@ -16,11 +16,11 @@ class HoppityEggPatternsTest {
         catalog.observed("SkyHanni HoppityEggsManager.kt egg.notevent", OFF);
         catalog.observed("SkyHanni ChatFilter.kt hoppity-begin", BEGIN);
         catalog.observed("SkyHanni HoppityEggsShared.kt egg.shared", HANNI);
-        catalog.unverified(BLOCKER);
+        catalog.observed("Skyblocker EggFinder.java shareLocation", BLOCKER);
         assertEquals(8, catalog.entries().size());
         for (var entry : catalog.entries()) {
             var p = entry.declared();
-            assertEquals(p == BLOCKER ? Confidence.UNVERIFIED : Confidence.OBSERVED, entry.confidence());
+            assertEquals(Confidence.OBSERVED, entry.confidence());
             for (String line : p.examples()) assertTrue(catalog.compiled(p).matcher(line).matches());
             for (String bad : List.of("Party > A: " + SPAWN.examples().getFirst(),
                     "HOPPITY'S HUNT You found a Hitman Egg!",
@@ -34,6 +34,12 @@ class HoppityEggPatternsTest {
         assertFalse(SPAWN.compiled().matcher("HOPPITY'S HUNT You found a Chocolate Lunch Egg on a lower platform!").matches());
         assertEquals(EggMeal.DEJEUNER, EggMeal.parse("Déjeune"));
         assertEquals(EggMeal.DEJEUNER, EggMeal.parse("Déjeuner"));
+        for (String author : List.of("[264] [MVP+] Player1", "[264] ♫ Player1", "♫ [✌] [Gamer] [MVP+] Player1",
+                "[179] [MVP+] Player1 ♲", "[164] ᛝ Player1", "Co-op > Player1", "Guild > ⚔ [MVP++] Player1 [Em]")) {
+            var shared = HANNI.compiled().matcher(author + ": [SkyHanni] Déjeuner Chocolate Egg located at x: 1, y: 70, z: -2");
+            assertTrue(shared.matches(), author);
+            assertEquals("Player1", shared.group("sender"));
+        }
         assertTrue(BLOCKER.compiled().matcher("Guild > [VIP] " + BLOCKER.examples().getFirst()).matches());
     }
 }

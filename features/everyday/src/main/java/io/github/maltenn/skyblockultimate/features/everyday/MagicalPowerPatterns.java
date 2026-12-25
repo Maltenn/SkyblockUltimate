@@ -11,7 +11,7 @@ import java.util.TreeMap;
 final class MagicalPowerPatterns {
     private static final String PREFIX = "menu.magical_power.";
     private static final String NUMBER = "\\d{1,12}|\\d{1,3}(?:,\\d{3}){1,3}";
-    /** Source: SkyHanni MaxwellApi.kt; OBSERVED */
+    /** Source: live recording, Accessory Bag in Your Bags, SkyHanni MaxwellApi.kt; VERIFIED */
     private static final TextPattern TOTAL = TextPattern.of(PREFIX + "total",
             "(?:Magical|Accessory) Power: (?<mp>" + NUMBER + ")", "Magical Power: 1,263", "Accessory Power: 419");
     /** Source: SkyHanni MaxwellApi.kt; OBSERVED */
@@ -20,7 +20,7 @@ final class MagicalPowerPatterns {
             "Total: 419 Magical Power", "Total: 1,263 Accessory Power",
             "Total: 419 Accessory Power",
             "Total: 1.263 Accessory Power");
-    /** Source: SkyHanni MaxwellApi.kt; OBSERVED */
+    /** Source: live recording, Accessory Bag in Your Bags, SkyHanni MaxwellApi.kt; VERIFIED */
     private static final TextPattern SELECTED = TextPattern.of(PREFIX + "selected",
             "Selected Power: (?<power>.+)", "Selected Power: Bloody", "Selected Power: Silky",
             "Selected Power: Sighted");
@@ -28,9 +28,12 @@ final class MagicalPowerPatterns {
     private static final TextPattern LOCKED = TextPattern.of(PREFIX + "locked",
             "Requires .*Redstone Collection.*", "Requires Redstone Collection II", "Requires 250 Redstone Collection!",
             "Requires Redstone Collection II.");
-    /** Source: no reference; UNVERIFIED */
+    /**
+     * Source: live recording, Stats Tuning in the Loadouts menu ("Your Tuning Points: 167"); VERIFIED there.
+     * Where we read it, on Maxwell's own button, it is UNVERIFIED (no reference).
+     */
     private static final TextPattern POINTS = TextPattern.of(PREFIX + "tuning_points",
-            "Tuning Points: (?<points>" + NUMBER + ")", "Tuning Points: 41", "Tuning Points: 126");
+            "(?:Your )?Tuning Points: (?<points>" + NUMBER + ")", "Your Tuning Points: 167", "Tuning Points: 126");
     /** Source: Skyblocker StatsTuningAdder.java; OBSERVED */
     private static final TextPattern FREE = TextPattern.of(PREFIX + "unassigned",
             "Unassigned Points: (?<free>" + NUMBER + ")!*", "Unassigned Points: 0", "Unassigned Points: 3!!",

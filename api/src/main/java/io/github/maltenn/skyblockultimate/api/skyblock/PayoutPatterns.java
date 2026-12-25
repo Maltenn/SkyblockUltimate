@@ -6,12 +6,12 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 /** Plain reward messages shared by chat display and the independent profit readers. */
 @Experimental
 public final class PayoutPatterns {
-    /** Source: SBO MessageHider.kt and ChatSettings.kt; OBSERVED */
+    /** Source: SBO MessageHider.kt and ChatSettings.kt, SkyHanni DianaProfitTracker.kt (treasure); OBSERVED */
     public static final TextPattern SPADE = TextPattern.of("chat.filter.spade",
-            "(?:Follow the arrows|There are blocks in the way|Couldn't find an appropriate burrow, try again"
+            "(?:Follow the arrows(?: to find the treasure)?|There are blocks in the way|Couldn't find an appropriate burrow, try again"
                     + "|Defeat all the burrow defenders in order to dig it)!",
             "Follow the arrows!", "There are blocks in the way!", "Couldn't find an appropriate burrow, try again!",
-            "Defeat all the burrow defenders in order to dig it!");
+            "Defeat all the burrow defenders in order to dig it!", "Follow the arrows to find the treasure!");
 
     private PayoutPatterns() {}
 

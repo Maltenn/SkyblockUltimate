@@ -180,9 +180,16 @@ Read the last one before picking up anything the other side started.
   draws one joins with a `Rank`, looks for a way only while `waits()` is false, calls `lead(found)` before drawing and `rest()` when done; marks and rounds stay (`Lead.pause`).
   Ranks and reasons: [combat-fishing.md](docs/combat-fishing.md#one-line-at-a-time). Add a new guide to `OneLineTest` in `bench`. What the player is doing now ranks above what is on by default.
 
+- **Backend and live data hardened (2026-12-24):** rate limits, party safety, reports, client ownership and Discord admin commands are built, not
+  deployed ([backend.md](docs/backend.md) section 15). Prices: a run that looks wrong keeps the old files (data repository README, "When a prices run fails").
+  `modVersions` in live data takes suffixes (`until 0.1.0-alpha.7`) from the next alpha on; the rules are in [data-repo.md](docs/data-repo.md).
+
 - **Speedrun roles (#1363, 2026-12-24):** `dungeons.roles` and `/sbu role` pick a job in the run; `RolePlanner` finds the next room from the held map
   alone and publishes it, the Next card (`CopilotRules`) says it. Tables from guides, not yet played: [research](docs/research/dungeon-speedrun-roles.md),
   questions for Lucas in #1365. A new clear-phase step for a role is a `RoleStep`, never a second card.
+- **Routes to secrets (#1369, 2026-12-24):** `dungeons.room_marks` knows secret places from the first visit (`secrets.csv`, plain facts,
+  [decision](docs/decisions.md)), learns the player's best way through each room and leads along it (`/sbu room route`). `dungeons.secret_tracker`
+  marks where the item points. A feature that needs the open secrets of a room reads `RoomMarks.PLACES`.
 
 - **Visual overhaul (#160, 2026-12-15):** every screen moves to one purple-blue look. The target
   is [docs/design/overhaul/design-language.md](docs/design/overhaul/design-language.md) (it wins
@@ -415,6 +422,10 @@ mod's own source repository (its licence forbids using it as a reference). Essen
 libraries (Elementa, Vigilance, UniversalCraft: LGPL-3.0) are fine to read and use.
 
 ## Game knowledge (docs/game/)
+
+**49 how-to guides** ([docs/game/guides/](docs/game/guides/README.md)), checked on 2026-12-25 against patch 0.28, both wikis and our
+recordings: ask them before a wiki or your own memory. [read-sources.md](docs/game/guides/read-sources.md) says how to read both
+wikis whole. Mod data they contradict: issue #1423.
 
 How Hypixel SkyBlock works, area by area, with the data each area shows and mod ideas:
 [docs/game/README.md](docs/game/README.md). The official wiki closed in July 2026; use the community
