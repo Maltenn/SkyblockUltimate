@@ -28,6 +28,7 @@ import net.minecraft.client.gui.components.PlainTextButton;
 import net.minecraft.client.gui.components.SpriteIconButton;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.components.AbstractContainerWidget;
 import net.minecraft.client.gui.components.AbstractStringWidget;
 import net.minecraft.client.gui.screens.CreditsAndAttributionScreen;
 import net.minecraft.client.gui.screens.WorldOptionsScreen;
@@ -711,6 +712,7 @@ public final class VanillaMenus {
         Integer left = null;
         for (var child : screen.children()) {
             if (child instanceof AbstractWidget widget && !(widget instanceof AbstractStringWidget)
+                    && !(widget instanceof AbstractContainerWidget) // a scrolling page is wider than what stands in it
                     && (left == null || widget.getX() < left)) {
                 left = widget.getX();
             }
