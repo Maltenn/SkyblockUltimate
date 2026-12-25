@@ -540,7 +540,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.create_auction` | observed | SkyHanni HideNotClickableItemsFeature.kt · `Create Auction` |
 | `menu.auction_house` | verified | testkit recordings/live · `Auction House` |
 | `menu.auctions_browser` | verified | testkit recordings/live · `Auctions Browser` |
-| `menu.bank` | verified | testkit recordings/live · `Personal Bank Account` |
+| `menu.bank` | verified | testkit recordings/live · `Personal Bank Account`, `Co-op Bank Account`. On a co-op with both, `Bank` opens first and leads to either (it is a choice, not an account, so it has no type) |
 | `menu.bank_deposit` | verified | testkit recordings/live · `Bank Deposit` |
 | `menu.bank_withdrawal` | verified | testkit recordings/live · `Bank Withdrawal` |
 | `menu.effects` | observed | SkyHanni EffectApi.kt · `(1/2) Active Effects`, `Active Effects` |
@@ -1269,7 +1269,7 @@ lore, including blank lines. The Calendar title alone does not verify the lore.
 
 | Key | Example and scope |
 | --- | --- |
-| `tab.election.vote` | unverified · `Cole: 52.5%` or a bar followed by `(52%)` under Election |
+| `tab.election.vote` | verified · testkit recordings/live (2026-12-14 menus) · `Cole: \|\|\|\|\|\|\|\|\|\| (61%)` under `Election: 44h`; the form without a bar, `Cole: 52.5%`, is not recorded |
 | `menu.calendar.jerry_head` | observed · `Mayor Jerry` or `Jerry` in the calendar menu · SkyHanni ElectionApi.kt |
 | `menu.calendar.jerry_mayor` | unverified · `Current Mayor: Paul` on that head |
 | `menu.calendar.jerry_perks` | observed · `Perkpocalypse Perks:` followed by a recognizable perk such as `Mining Fiesta` · SkyHanni ElectionApi.kt |
@@ -2576,7 +2576,7 @@ generic menu type. The current modifier comes from custom data.
 | `chat.reforge.applied` | OBSERVED | SkyHanni ReforgeHelper.kt `reforge.chat.success.colorless`, second alternative |
 | `chat.reforge.wait` | OBSERVED | SkyHanni ReforgeHelper.kt `reforge.chat.fail.colorless`, both cooldown messages |
 | `lore.reforge.can_reforge` | OBSERVED | SkyHanni ItemUtilsTest.kt and Skyblocker ItemUtilsTest.java |
-| `lore.reforge.cost` | UNVERIFIED | no reference. Check `5,000 Coins` in playtest `reforge`. |
+| `lore.reforge.cost` | UNVERIFIED | no reference. Check `500 Coins` (basic, since 0.27.2) and a stone's `100,000 Coins` in playtest `reforge`. |
 
 ## Ice Fill (#423)
 
@@ -2840,8 +2840,8 @@ The counter first reads the custom-data attribute `collected_coins` (SkyHanni
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
 | `world.warp.menu_title` | observed | Skyblocker FastTravelMenu.java — Fast Travel or an island sub-menu such as `Hub Warps` or `Dwarven Mines Warps`, group `island` |
-| `world.warp.menu_command` | unverified | no reference — Lore containing `/warp castle`, group `id` |
-| `world.warp.menu_locked` | unverified | no reference — Lock or scroll source such as `Warp not unlocked!` or `Scroll crafted from recipe!` |
+| `world.warp.menu_command` | verified | testkit recordings/live (2026-12-14 menus) — First lore line of a warp such as `/warp castle`, group `id` |
+| `world.warp.menu_locked` | verified | testkit recordings/live (2026-12-14 menus) — `Warp not unlocked!`, `Scroll bought in Dark Auction!`, `Scroll bought from NPC!`. Other sources such as `Scroll crafted from recipe!` have no reference |
 | `world.warp.locked` | observed | SkyHanni BurrowWarpHelper.kt — Refusal such as `You haven't unlocked this fast travel destination!` |
 
 ## Teleport pads (#664)
