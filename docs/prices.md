@@ -3960,6 +3960,15 @@ aimed side, or the way you look when you aim at a top or bottom. The line model 
 (`BuildersWandPreview.java`). It also draws blocks buried in a wall. Ours stops at the first one you
 cannot see and shows a plus.
 
+### Block Zapper
+
+Hold `BLOCK_ZAPPER` and aim at a block: red boxes go around the connected blocks of the same type, with **12 blocks in view**. The
+zapper takes up to 164, also ones you cannot see, so the count only speaks of what is in view, and we never say that something is
+hidden. At 164 the label says **164 blocks, the most** without boxes, as nobody knows which ones go first. Chests, crops and
+prismarine get no mark, terracotta goes one by one (both from the Minecraft Wiki,
+[private-island.md](game/guides/private-island.md)). The zapper also refuses blocks that no player placed and minions: the client cannot
+tell those apart. Setting `items.wand_preview.zapper` (on). Not played yet: whether diagonal neighbours count as connected.
+
 The preview refreshes on a new target, every four ticks on the same block and on the tick
 after a block use. At 241 visible cells or 600 rays, only the label `241+ blocks` remains.
 It signals an incomplete scan. A narrow strip can exhaust the rays before 241 cells.

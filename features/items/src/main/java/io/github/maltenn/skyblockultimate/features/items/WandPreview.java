@@ -13,25 +13,32 @@ import io.github.maltenn.skyblockultimate.api.world.*;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * Visible reach for BUILDERS_WAND (Skysoft items.json and Skyblocker BuildersWandPreview.java).
  * The same-state, air-only model and 241 block limit come from Skyblocker
  * BuildersWandPreview.java (LGPL-3.0-or-later) and await a live check.
  * BUILDERS_RULER (NotEnoughUpdates-REPO items/BUILDERS_RULER.json) works on a line in one Garden plot,
- * modelled on the same Skyblocker file. What the player cannot see is never marked, only said to be possible.
+ * modelled on the same Skyblocker file. BLOCK_ZAPPER takes up to 164 connected blocks of one type and refuses some
+ * (Minecraft Wiki "Block Zapper", revision 898911, in docs/game/guides/private-island.md). What the player cannot see is never marked, only said to be possible.
  */
 @RegisterFeature(id = "items.wand_preview", islands = {"dynamic", "private_island", "garden"})
 public final class WandPreview implements Feature {
     static final int MAX_BLOCKS = 241;
+    static final int MAX_ZAP = 164;
     static final int REREAD_TICKS = 4;
     /** Garden plots are this wide, with the Barn's centred on 0 (Skyblocker BuildersWandPreview.java). */
     static final int PLOT = 96;
+    private static final Set<String> UNZAPPED = Set.of("wheat", "carrots", "potatoes", "nether_wart", "sugar_cane", "cactus", "cocoa",
+            "pumpkin", "carved_pumpkin", "pumpkin_stem", "attached_pumpkin_stem", "melon", "melon_stem", "attached_melon_stem",
+            "red_mushroom", "brown_mushroom");
     private static final String ID = "items.wand_preview";
     public static final Setting<Boolean> BOXES = Setting.toggle(ID + ".boxes", true);
     public static final Setting<Boolean> TEXTURE = Setting.toggle(ID + ".texture", true);
     public static final Setting<Boolean> COUNT = Setting.toggle(ID + ".count", true);
     public static final Setting<Boolean> RULER = Setting.toggle(ID + ".ruler", true);
+    public static final Setting<Boolean> ZAPPER = Setting.toggle(ID + ".zapper", true);
     public static final Setting<Long> OPACITY = Setting.wholeNumber(ID + ".opacity", 35, 10, 80);
     public static final Setting<Long> TEXTURE_OPACITY = Setting.wholeNumber(ID + ".texture_opacity", 60, 10, 100);
     public static final ValueKey<Long> BLOCKS = ValueKey.of(ID + "_blocks", Long.class);
@@ -50,7 +57,7 @@ public final class WandPreview implements Feature {
     private ValuePublisher<String> block;
     private ValuePublisher<Boolean> partial;
     private ValuePublisher<Boolean> covered;
-    private boolean held, ruler, collect;
+    private boolean held, ruler, zapper, collect;
     private Vec3 target;
     private int remaining;
     private FacePlane plane;
@@ -77,6 +84,7 @@ public final class WandPreview implements Feature {
             context.own(settings.onChange(setting, ignored -> draw()));
         }
         context.own(settings.onChange(RULER, ignored -> checkHand()));
+        context.own(settings.onChange(ZAPPER, ignored -> checkHand()));
         var triggers = context.service(Triggers.class);
         context.on(BlockUsed.class, use -> {
             if (!held) return;
@@ -93,11 +101,12 @@ public final class WandPreview implements Feature {
 
     private void checkHand() {
         var item = values.get(SkyblockValues.HELD_ITEM).orElse(null);
-        boolean was = ruler;
+        boolean was = ruler, zapped = zapper;
         ruler = item != null && "BUILDERS_RULER".equals(item.id()) && settings.get(RULER)
                 && "garden".equals(values.get(SkyblockValues.ISLAND).orElse(""));
-        held = ruler || item != null && "BUILDERS_WAND".equals(item.id());
-        if (!held || was != ruler) clear();
+        zapper = item != null && "BLOCK_ZAPPER".equals(item.id()) && settings.get(ZAPPER);
+        held = ruler || zapper || item != null && "BUILDERS_WAND".equals(item.id());
+        if (!held || was != ruler || zapped != zapper) clear();
     }
 
     private void tick() {
@@ -116,6 +125,10 @@ public final class WandPreview implements Feature {
             var line = world.line(PLOT).orElse(null);
             collecting = line != null && line.collect();
             next = line == null ? null : inPlot(line);
+        } else if (zapper) {
+            collecting = true;
+            next = !zaps(hit.block()) ? null : hit.block().endsWith("terracotta") ? world.cluster(1).map(WandPreview::alone).orElse(null)
+                    : world.cluster(MAX_ZAP).orElse(null);
         } else {
             next = world.facePlane(MAX_BLOCKS).orElse(null);
         }
@@ -126,6 +139,17 @@ public final class WandPreview implements Feature {
             plane = next;
             draw();
         }
+    }
+
+    /** Not chests, crops or prismarine. Placed by a player or not, minions included, is nothing the client can know. */
+    static boolean zaps(String block) {
+        String name = block.substring(block.indexOf(':') + 1);
+        return !name.endsWith("chest") && !name.contains("prismarine") && !UNZAPPED.contains(name);
+    }
+
+    /** Terracotta goes one block at a time, so more of it around says nothing. */
+    private static FacePlane alone(FacePlane found) {
+        return new FacePlane(found.block(), found.target(), found.side(), found.cells(), false, false, found.shape());
     }
 
     /** The ruler stops at the plot's border. What lies beyond it is then no longer a question. */
@@ -156,7 +180,8 @@ public final class WandPreview implements Feature {
 
     private void draw() {
         var marks = plane == null ? List.<Shape>of() : WandPreviewView.draw(plane, collect,
-                settings.get(BOXES), settings.get(TEXTURE) ? settings.get(TEXTURE_OPACITY) : 0, settings.get(COUNT), settings.get(OPACITY));
+                settings.get(BOXES), settings.get(TEXTURE) ? settings.get(TEXTURE_OPACITY) : 0, settings.get(COUNT) && !zapper, settings.get(OPACITY));
+        if (zapper && plane != null && settings.get(COUNT)) marks = WandPreviewView.zapCount(marks, plane);
         if (!marks.equals(drawn)) {
             drawn = marks;
             shapes.set(marks);
