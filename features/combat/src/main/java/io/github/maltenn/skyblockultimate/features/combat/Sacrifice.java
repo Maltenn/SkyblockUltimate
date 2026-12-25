@@ -29,8 +29,8 @@ public final class Sacrifice implements Feature {
     public static final Setting<Boolean> SHOW_NET = Setting.toggle("combat.sacrifice.show_net", true);
     public static final Setting<Boolean> ESTIMATE = Setting.toggle("combat.sacrifice.estimate", true);
     public static final Setting<Boolean> TOOLTIP = Setting.toggle("combat.sacrifice.tooltip", true);
-    /** Source: Fandom and docs/game/guides/dragons-and-the-end.md, the Void Slate. */
-    private static final Vec3 ALTAR = new Vec3(-597, 5, -272);
+    /** The middle of the Void Slate's floor. Source: SkyHanni DraconicSacrificeTracker.kt. */
+    private static final Vec3 ALTAR = new Vec3(-593.5, 5, -275.5);
     private static final double NEAR = 12;
     public static final ValueKey<Long> COUNT = ValueKey.of("combat.sacrifice_count", Long.class);
     public static final ValueKey<Long> ESSENCE = ValueKey.of("combat.sacrifice_essence", Long.class);

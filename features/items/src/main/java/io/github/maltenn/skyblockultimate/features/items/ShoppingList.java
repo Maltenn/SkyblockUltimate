@@ -175,8 +175,8 @@ public final class ShoppingList implements Feature, ModCommands.Command {
             }
         }
         if (most == null) return "";
-        return ShoppingListCard.count(best) + " in " + (most.storage().equals("backpack") ? "Backpack " : "Ender Chest ")
-                + most.number() + (all > best ? " · " + ShoppingListCard.count(all - best) + " elsewhere" : "");
+        return ShoppingListCard.count(best) + " in " + StorageLayout.place(most.storage(), most.number())
+                + (all > best ? " · " + ShoppingListCard.count(all - best) + " elsewhere" : "");
     }
 
     private Element menuPanel(Menu menu) {

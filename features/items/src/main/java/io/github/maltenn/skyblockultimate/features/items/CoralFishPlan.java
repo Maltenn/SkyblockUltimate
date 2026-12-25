@@ -44,7 +44,7 @@ record CoralFishPlan(CoralFishReading reading, List<Row> ready, List<Row> unpric
 
         void add(StorageStock storage) {
             for (var page : storage.pages()) {
-                String place = (page.storage().equals("backpack") ? "Backpack " : "Ender Chest ") + page.number();
+                String place = StorageLayout.place(page.storage(), page.number());
                 for (var entry : page.entries()) add(entry.priceKey(), entry.name(), place);
             }
         }

@@ -64,7 +64,8 @@ public final class AbilityCooldowns implements Feature {
     /** Percent, from the teammates of a dungeon run. */
     private static final ValueKey<Long> MAGE = ValueKey.of("dungeon.team_mage_reduction", Long.class);
     /** A Mage waits as long as anyone for these. Source: SkyHanni ItemAbility.kt */
-    private static final java.util.Set<String> NOT_REDUCED = java.util.Set.of("Wither Impact", "Speed Boost", "Soulcry");
+    private static final java.util.Set<String> NOT_REDUCED = java.util.Set.of(
+            "Wither Impact", "Wither Shield", "Speed Boost", "Soulcry");
     private static final String CHICKEN_HEAD = "CHICKEN_HEAD";
     private static final String EGG = "Egg";
     /** From the hat's lore, which names no ability that {@link AbilityLore} could read. */

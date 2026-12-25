@@ -140,6 +140,41 @@ class StorageBrowserTest {
         assertEquals(java.util.Optional.of(Set.of(0, 20)), page("Personal Vault").found());
     }
 
+    /** Recorded 2026-12-14: 45 slots with a Go Back arrow from a player's profile, 27 without a button at the Banker. */
+    @Test
+    void anotherPlayersVaultIsNotKeptAndAnEmptiedOneIs() {
+        grid();
+        open("Personal Vault", diamonds(0, 5));
+        close();
+        open("Personal Vault", diamonds(0, 5), diamonds(3, 9), new SlotItem(39, "minecraft:arrow", null, 1,
+                GameText.of("Go Back"), List.of(GameText.of("To Player1's Profile"))));
+        close();
+        command("");
+        assertEquals(1, page("Personal Vault").items().size(), "a visited vault is not ours");
+        close(screen);
+        open("Personal Vault");
+        game.ticks(1);
+        close();
+        command("");
+        assertEquals(1, page("Personal Vault").items().size(), "closed before it could load");
+        close(screen);
+        open("Personal Vault");
+        game.ticks(1);
+        now += 2_000;
+        close();
+        command("");
+        assertEquals(0, page("Personal Vault").items().size());
+        close(screen);
+        open("Personal Vault", diamonds(0, 5));
+        game.ticks(1);
+        game.accept(new Facts.MenuContents(1, List.of()));
+        game.ticks(1);
+        close();
+        command("");
+        assertEquals(0, page("Personal Vault").items().size(), "the last item was taken out");
+        close(screen);
+    }
+
     @Test
     void wordsKeepPagesWithMatchesAndSayWhichItemsThoseAre() {
         grid();

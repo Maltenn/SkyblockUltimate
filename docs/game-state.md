@@ -1015,7 +1015,7 @@ power wording appears and whether dungeon accessories count double in these menu
 | `menu.magical_power.tuning_points` | unverified · `Tuning Points: 126` on Stats Tuning |
 | `menu.magical_power.unassigned` | observed · `Unassigned Points: 3!!` on a separate line · Skyblocker StatsTuningAdder.java |
 | `menu.magical_power.stat_points` | observed · `Stat has: 34 points` or `Stat has: 1 point` on a stat · SkyHanni StatsTuning.kt |
-| `menu.magical_power.abiphone_contacts` | observed · `Your contacts: 52/60` in the Abiphone menu · SkyHanni MagicalPowerDisplay.kt |
+| `menu.magical_power.abiphone_contacts` | observed · `Your contacts: 52/60` in the Abiphone menu · live recording 2026-12-14, SkyHanni MagicalPowerDisplay.kt |
 | `chat.magical_power.selected` | observed · `You selected the Bloody power for your Accessory Bag!` with optional word `power` · SkyHanni MaxwellApi.kt |
 | `chat.magical_power.set` | observed · `Your selected power was set to Bloody!` · SkyHanni MaxwellApi.kt |
 | `chat.magical_power.auto_tuned` | observed · `Your Tuning Points were auto-assigned as convenience!` · SkyHanni MaxwellApi.kt |
@@ -2007,6 +2007,8 @@ Chat accepts data repository overrides. Sidebar and tab patterns are feature-loc
 | `menu.storage.rift_page` | observed | SkyHanni StorageApi.kt · `Rift Storage (1/2)` captures `page` and `pages`. Bare `Rift Storage` means page 1. |
 | `menu.storage.hunting_toolkit` | observed | SkyHanni HuntrapMisclickPrevention.kt, SkyOcean GalateaItemStorage.kt · titles that begin with `Hunting Toolkit`. |
 | `menu.storage.huntaxe` | unverified | no reference for the whole title. SkyOcean GalateaItemStorage.kt looks for the word `Huntaxe`; titles with `Recipe` are left out. |
+| `menu.storage.vault` | observed | SkyHanni ChestValue.kt, live recording 2026-12-14 · `Personal Vault`, your own at the Banker (27 slots, no buttons) and another player's from their profile. |
+| `menu.storage.vault_visited` | observed | live recording 2026-12-14 · `To Player1's Profile` under the Go Back arrow: another player's vault, never stored. |
 
 The page commands are `/backpack 3` (the icon's own lore in the 2026-12-14 recording: "Also accessible via
 /backpack 3") and `/enderchest 2` (Skyblocker StorageOverlayScreen.java). The slot map lives in `StorageLayout`. Use the same recording to verify Ender Chest slots 9–17,
@@ -2639,6 +2641,7 @@ Stat points and the unassigned count reuse `menu.slot_label.tuning_stat` and `me
 | `menu.accessory_bag.slots` | unverified | no reference, recording 2026-12-14, `Current Accessory Bag Slots: 129/142`. Playtest `accessories`. |
 | `menu.accessory_bag.stage` | unverified | no reference, recording 2026-12-14, `Master Game Stage`. Playtest `accessories`. |
 | `menu.accessory_bag.spacer` | unverified | no reference, recording 2026-12-14, 34 spaces in item lore. Playtest `accessories`. |
+| `menu.accessory_bag.enriched` | VERIFIED | recording 2026-12-14 · `This has been Enriched and will`, next line `grant an additional Tuning Point.` |
 | `menu.accessory_bag.click` | unverified | no reference, recording 2026-12-14, `Left-click to remove!`. Playtest `accessories`. |
 | `menu.accessory_bag.sort` | unverified | no reference, recording 2026-12-14, `▶ Game Stage`. Playtest `accessories`. |
 
@@ -3066,7 +3069,7 @@ These keys are local to `items.ah_search`. Result titles reuse `menu.ah_compare.
 | `tab.diana_lobby.player` | observed | SkyHanni AdvancedPlayerList.kt, TabListReader.kt · Captures `name` after the level and optional rank in `[281] [YOUTUBE] Remittal`. |
 | `tab.profile_icons.player` | observed | SkyHanni AdvancedPlayerList.kt, TabListReader.kt, DungeonApi.kt, HypixelData.kt · `[290] Skirtwearer ꀾ♲` |
 | `tab.profile_icons.stranded_icon` | unverified | no reference · `☀` |
-| `chat.profile_icons.public` | observed | SkyHanni PlayerChatManager.kt · `[58] nea89o: haiiiii` |
+| `chat.profile_icons.public` | observed | SkyHanni PlayerChatManager.kt · `[58] nea89o: haiiiii`, `[179] [MVP+] Name ♲: hi` |
 | `chat.profile_icons.channel` | observed | SkyHanni PlayerChatManager.kt · `Party > nea89o: peee` |
 | `chat.profile_icons.private` | observed | SkyHanni PlayerChatManager.kt · `From [MVP+] Eisengolem: Boop!` |
 
@@ -3338,7 +3341,7 @@ The tables use plain text after formatting removal. Observed means a reference r
 | `items.wiki.progress` | unverified | no reference | `Wheat (1/10)` |
 | `items.wiki.count` | observed | Skyblocker ItemUtils.java | `Wheat x1,000` |
 | `items.minion_id` | observed | SkyHanni MinionCraftHelper.kt | `WHEAT_GENERATOR_12` |
-| `lore.items.minion_fuel` | observed | NotEnoughUpdates-REPO items | `Minion Fuel` |
+| `lore.items.minion_fuel` | VERIFIED | recording 2026-12-14 | `Minion Fuel` |
 
 ## Draconic Altar
 
@@ -4355,7 +4358,7 @@ and LimboTimeTracker.kt use the server name. No Limbo chat is inferred. Needs re
 
 | Pattern | Confidence | Source and examples |
 | --- | --- | --- |
-| `everyday.networth.bag` | OBSERVED (names), UNVERIFIED (page numbers) | SkyHanni HideNotClickableItemsFeature.kt, Feesh BaitUtils.kt · `Fishing Bag`, `Bait Bag`, `Potion Bag`, `(1/2) Potion Bag` |
+| `everyday.networth.bag` | OBSERVED (Potion Bag, Fishing Bag), UNVERIFIED (Bait Bag, page numbers) | live recording 2026-12-14 (Potion Bag), Feesh BaitUtils.kt (Fishing Bag) · `Potion Bag`, `Fishing Bag`, `Bait Bag`, `(1/2) Potion Bag` |
 | `everyday.networth.soulbound` | OBSERVED | SkyHanni ItemUtils.kt (isSoulbound, isCoopSoulbound) · `* Soulbound *`, `* Co-op Soulbound *` |
 
 ### Diana gear

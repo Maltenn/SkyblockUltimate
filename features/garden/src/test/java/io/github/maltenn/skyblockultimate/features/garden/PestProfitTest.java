@@ -386,6 +386,15 @@ class PestProfitTest {
         chat("LASSO! You caught x1 Mite Shards!");
         assertEquals(240000, tracker.session("profit_mite"));
         assertEquals(244000, tracker.session("profit"));
+        // Shards whose name is not the pest's, or whose product id is not their name.
+        game.prices().bazaar("SHARD_KEELED_SLUG", 1200, 1000).bazaar("SHARD_CROPEETLE", 2500, 2000);
+        chat("CHARM! You charmed the Slug and received 1 Keeled Slug Shard!");
+        chat("You caught a Beetle Shard!");
+        assertEquals(1000, tracker.session("profit_slug"));
+        assertEquals(2000, tracker.session("profit_beetle"));
+        settings.set(SKIP, "Beetle Shard");
+        assertEquals(245000L, values.get(PROFIT_SESSION).orElseThrow());
+        settings.set(SKIP, "");
     }
 
     @Test void onePestAndDropsLeftOut() {
