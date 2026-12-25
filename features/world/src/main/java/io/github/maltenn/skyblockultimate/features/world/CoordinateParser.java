@@ -17,7 +17,7 @@ record CoordinateParser(boolean allowBare) {
         }
         if (digits < 3) return Optional.empty();
         String text = ChatCoordPatterns.SPACE.compiled().matcher(
-                ChatCoordPatterns.FORMAT.compiled().matcher(message).replaceAll("").replace('\u00a0', ' ')).replaceAll(" ");
+                ChatCoordPatterns.FORMAT.compiled().matcher(message).replaceAll("")).replaceAll(" ");
         var sbo = ChatCoordPatterns.SBO.compiled().matcher(text);
         if (sbo.matches()) text = sbo.group("body");
         var spawn = ChatCoordPatterns.INQUISITOR.compiled().matcher(text);

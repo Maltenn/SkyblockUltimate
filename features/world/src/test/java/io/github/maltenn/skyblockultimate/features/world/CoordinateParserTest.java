@@ -44,6 +44,18 @@ class CoordinateParserTest {
                 parser.parse("§aboss   here at [10\u00a0-64 -10000] | Hub").orElseThrow());
     }
 
+    /** Some languages and mods write a narrow no-break space (Skyblocker pull request 2825). */
+    @Test
+    void anyKindOfSpaceSeparates() {
+        for (String space : List.of("\u202f", "\u00a0", "\u2009", " \u202f ")) {
+            assertEquals(new Found(143, 108, 93, ""),
+                    parser.parse(String.join("," + space, "143", "108", "93")).orElseThrow());
+            assertEquals(new Found(143, 108, -93, ""), new CoordinateParser(false)
+                    .parse(String.join(space, "x:", "143", "y:", "108", "z:", "-93")).orElseThrow());
+        }
+        assertTrue(parser.parse("1\u202f250\u202f000 coins").isEmpty());
+    }
+
     @Test
     void rejectsOrdinaryChatAndAmbiguousRuns() {
         for (String input : List.of("sold 3 for 1,250,000", "1,250,000 coins", "need 2 3 4", "1 2 3 4 5",
