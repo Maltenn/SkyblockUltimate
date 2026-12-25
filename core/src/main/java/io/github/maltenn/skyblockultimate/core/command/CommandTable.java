@@ -143,7 +143,8 @@ public final class CommandTable {
             cmd("mute", Group.LOOK, "Turn game sounds down").also("volume", "quiet", "silence", "loud")
                     .needs("everyday.mute_sounds", SKYBLOCK).same(Map.of("clear", "reset"))
                     .form("", "Pick from the sounds you just heard").form("edit", "The same")
-                    .form("list", "Which sounds are turned down").form("reset", "Every sound as usual"),
+                    .form("list", "Which sounds are turned down").form("reset", "Every sound as usual; it asks first")
+                    .form("reset confirm", "Really delete your sound settings"),
             cmd("guiscale", Group.LOOK, "Menu and tooltip size").also("scale", "size", "resize")
                     .needs("items.gui_scale", "")
                     .form("", "Show the sizes")
@@ -331,7 +332,8 @@ public final class CommandTable {
                     .form("", "Open the editor").form("edit", "Open the editor").form("list", "Show your goals")
                     .form("add <shard>", "Up to the highest level", "add Grove")
                     .form("add <shard> <amount>", "Only so many", "add Grove 10")
-                    .form("remove <shard>", "Take one away", "remove Grove").form("clear", "Remove all"),
+                    .form("remove <shard>", "Take one away", "remove Grove").form("clear", "Remove all; it asks first")
+                    .form("clear confirm", "Really remove all"),
             cmd("earned", Group.TRACK, "Coins you earned, all features together").also("earnings", "income", "made")
                     .needs("everyday.earnings", SKYBLOCK)
                     .form("", "For the time the card shows").form("session", "Since you joined")
@@ -350,7 +352,7 @@ public final class CommandTable {
                     .form("<item> below <price>", "When buying gets this cheap", "booster cookie below 9m")
                     .form("<item> above <price>", "When selling gives this much", "hyperion above 900m")
                     .form("remove <item>", "Take its alerts away", "remove booster cookie")
-                    .form("clear", "Remove all"),
+                    .form("clear", "Remove all; it asks first").form("clear confirm", "Really remove all"),
             cmd("todo", Group.TRACK, "Your to-do list").also("tasks", "todos", "daily", "dailies")
                     .needs("everyday.todos", HYPIXEL)
                     .form("", "Show it").form("list", "Show it").form("edit", "Open the editor")

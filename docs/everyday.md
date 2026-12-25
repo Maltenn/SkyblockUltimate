@@ -1691,7 +1691,7 @@ ago and how often. For each: **Volume** (muted, 10, 25, 50% or normal), **Pitch*
 heard, since Hypixel uses one sound for many things) and **Where** (everywhere, or the island you heard it on).
 Delete puts a sound back. New takes a sound's name, such as `entity.bat.ambient`.
 
-`/sbu mute list` names what is turned down, `/sbu mute reset` restores everything. **Edit** at **Sounds turned down**
+`/sbu mute list` names what is turned down, `/sbu mute reset confirm` restores everything. **Edit** at **Sounds turned down**
 in the settings opens the same list without the sounds just heard. Up to 60 are kept.
 
 Our own features still hear a muted sound, so muting never breaks an alert, a timer or a puzzle helper. Menu clicks

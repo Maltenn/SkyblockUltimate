@@ -4331,7 +4331,7 @@ open, `/sbu alert below 9m` is enough. The answer names the price now and, with 
 low and high: "Alert: Booster Cookie below 9M · now 9.4M · week 8.8M to 10.1M".
 
 `/sbu alert` lists them, `/sbu alert edit` opens the shared list editor, `/sbu alert remove <item>` and
-`/sbu alert clear` take them away. Up to 30, one for each item and side.
+`/sbu alert clear confirm` take them away. Up to 30, one for each item and side.
 
 An alert speaks when the price arrives and not again until it has left by 2% and come back; a warp, a restart or the
 same price six hours later is no news. An alert whose price is already there when it is set says so once.
