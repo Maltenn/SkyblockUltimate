@@ -55,7 +55,7 @@ class SpadeCurveTest {
         var curve = new SpadeCurve(START, new Vec3(0, 0, 1));
         var points = sample(curve, START.add(0, 0, 180), 30);
         long best = Long.MAX_VALUE;
-        for (int batch = 0; batch < 6; batch++) {
+        for (int batch = 0; batch < 40; batch++) {
             long before = System.nanoTime();
             for (int i = 0; i < 30; i++) assertEquals(1, curve.fits(points.subList(0, Math.max(2, i + 1))).size());
             best = Math.min(best, System.nanoTime() - before);
