@@ -210,6 +210,8 @@ ultrasequencer solver > items.ultrasequencer
 ultrasequencer numbers > items.ultrasequencer
 missing hot potato books > items.upgrade_audit
 is my sword recombobulated > items.upgrade_audit
+missing enchants > items.upgrade_audit
+what can i still add to my sword > items.upgrade_audit
 estimated item value > items.value
 what is my hyperion worth > items.value
 builders wand > items.wand_preview

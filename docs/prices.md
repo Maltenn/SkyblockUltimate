@@ -188,7 +188,7 @@ the title and size only. Check the optional Harp step in The Park.
 | `items.rarity_background` | Rarity behind the item, purely visual with no values, triggers or HUD widget | `rarity_background.enabled`, `.shape`, `.opacity`, `.min_rarity`, `.colors`, `.menus`, `.inventory`, `.hotbar`, `.pets`, `.recomb_mark`, `.over_menu_look` |
 | `items.fuel_bar` | Drill fuel and Pickonimbus uses on the vanilla durability bar, with low percentages in container slots | `fuel_bar.drills`, `fuel_bar.pickonimbus`, `fuel_bar.warn_percent` |
 | `items.slot_text` | Pet level, dungeon stars (master stars in red), book level, minion tier, potion level, New Year Cake year, rune level; in menus: skill level in Your Skills (gold from 50), collection tier in a collection category, sack fill percent (green when full), Master Stars and Skulls, Kuudra keys, dungeon potions, Rancher's Boots speed, evolving bonuses, Prehistoric Egg distance, Larva Hook harvests, vacuum pests, SkyBlock level, Bestiary and Garden tiers, Stats Tuning, guide marks, Community Shop upgrades, dungeon class and Catacombs levels, Bazaar book levels, Garden chips, essence shop perks and essence owned, pets in Choose Pet, Bingo goal ranks; also dungeon head floors and edition numbers; top left: a short book name and a Hunting Toolkit mark | `slot_text.<kind>` |
-| `items.upgrade_audit` | "Missing: Recombobulator, Reforge, 5 Fuming Potato Books, The Art of War, 3 stars, 1 empty gem slot" on weapons, armour and accessories | feature switch |
+| [`items.upgrade_audit`](#missing-upgrades-itemsupgrade_audit) | On Shift: what gear can still take, cheapest first with today's cost, and the enchantments it has no level of | `upgrade_audit.enchants` (on) |
 | `items.reforge` | Ranked reforges, requirements, spending and stone warnings | [Settings](#reforge-advice-631-itemsreforge) |
 | `items.protection` | Warns before drops, NPC sales, salvage and trades. Repeat within 3 seconds to confirm. Use `/sbu protect` to lock the held item. | `protection.min_value`, `.min_rarity`, `.sell`, `.salvage`, `.trade`, `.sell_ratio`, `.sell_min_loss`, `.locked` |
 | `items.quick_craft` | Quotes risky quick crafts and asks for a second click within 3 seconds. Those results are darkened. | `quick_craft.dim`, `.min_value`, `.unknown`, `.min_rarity`, `.allow` |
@@ -294,7 +294,7 @@ single unused ID at the same level. Ambiguous names stay blue. A blank line must
 block within 60 lines. Custom data determines grades even when the displayed numeral differs.
 
 Ultimate enchants are bold purple, maximum gold, above table green, table level blue and
-underleveled grey. Unknown grades stay blue. Local caps are unverified. A higher Bazaar
+underleveled grey. Unknown grades stay blue. Caps come from the books' own text. A higher Bazaar
 book raises a cap, and a new ID can get a cap from the Bazaar alone. Efficiency starts with
 a cap of X on pickaxes, drills, gauntlets and shovels and V elsewhere.
 
@@ -338,8 +338,34 @@ from its ID. Compare the SkyBlock numeral settings and check the rewritten lines
 theme in game.
 
 Outside this feature are `/show` chat hovers, book slot abbreviations and ultimate markers,
-hiding vanilla enchant lines, custom grade colours, Bazaar menu icons, missing enchant
-lists by item type (future `items.upgrade_audit`) and Experimentation Table helpers.
+hiding vanilla enchant lines, custom grade colours, Bazaar menu icons and Experimentation Table helpers.
+Enchantments the item has no level of are in [Missing upgrades](#missing-upgrades-itemsupgrade_audit).
+
+## Missing upgrades (`items.upgrade_audit`)
+
+Hold Shift on gear. The first part lists what the item can still take, cheapest first, what has no price last, with
+the sum in the title (`+` when a part has no price or is your choice, such as the reforge):
+
+- everything: Recombobulator, and a reforge when the lore says `This item can be reforged!` (no accessory, wand or
+  vacuum says so, so none of them is missing one);
+- weapons and armour: Hot Potato and Fuming Potato Books; The Art of War or The Art of Peace;
+- Farming for Dummies, Bookworm's Favorite Book, Wet Book, Polarvoid Book, Wood Singularity, Mana Disintegrator and
+  Silex on the tools that take them; an Enrichment on Legendary and Mythic accessories;
+- stars, then master stars, and gem slots that are open and empty or still locked, from Hypixel's item list, with the
+  cost of the essence, gems and coins.
+
+The second part lists enchantments the item has no level of: those the enchanting table gives, and those that come from
+books, with what the first level of each costs. Enchantments that conflict with one on the item are left out, and of
+several that exclude each other it says `Execute or Prosecute` or `any Protection`. An item with One For All has none
+missing. It says what fits, not what is worth having. Switch this part off with `upgrade_audit.enchants`.
+
+On Ironman, Stranded and Bingo there are no coins, only names. Slayer weapons count as weapons, here and in the reforge
+advice.
+
+Which enchantment goes on what, its top level, its conflicts and where it comes from are in `data/items/enchants.tsv`,
+read from the text of the game's own books in NotEnoughUpdates-REPO (MIT); rebuild it with
+`tools/recipes/build_enchants.py`. The top levels there also raise the caps of Enchantment lore. Not checked live: the
+data can lag behind a patch, and Overclocker 3000 is left out because it depends on the tool's level.
 
 ## Wardrobe and loadouts (#337)
 
@@ -1734,7 +1760,10 @@ Changes apply on the next hover. No values or triggers are added.
 
 With `/sbu record` active, hover maxed gear, a fitted drill and rod, an AOTV with Etherwarp and
 tuners, an enriched accessory, a dyed or skinned helmet, a runed item and a Necron blade with
-scrolls. Check every field name and shape in `value_upgrades.tsv`, the modifier ids in
+scrolls. SkyHanni's SkyBlockItemModifierUtils.kt reads `artOfPeaceApplied`, `bookworm_books`, `jalapeno_count`,
+`wet_book_count`, `levelable_overclocks`, `sack_pss`, `polarvoid`, `wood_singularity_count`,
+`mana_disintegrator_count`, `tuned_transmission` and `farming_for_dummies_count` live.
+Check every other field name and shape in `value_upgrades.tsv`, the modifier ids in
 `reforge_fees.tsv` and whether `enchantments` reports actual stacking levels.
 Compare one unlock price at the Gemstone Grinder with the **Gem slots** row, and one fee in the Anvil
 or at the Blacksmith with the reforge row. The `gemstone_slots` field names come from SkyHanni's

@@ -24,6 +24,11 @@ class ReforgeAdviceTest {
     private final FixedPrices prices = new FixedPrices().name("CLAW", "Dragon Claw")
             .bazaar("CLAW", 1200000, 1).lowestBin("CLAW", 42);
 
+    @Test void slayerSwordsTakeWhatSwordsTake() {
+        var katana = item("ATOMSPLIT_KATANA", "gentle", "LEGENDARY SLAYER SWORD");
+        assertEquals("Withered", ReforgeAdvice.rank(katana, "damage", prices, false, false).getFirst().reforge().name());
+    }
+
     @Test void ranking() {
         var item = sword("gentle");
         var options = ReforgeAdvice.rank(item, "damage", prices, false, false);
