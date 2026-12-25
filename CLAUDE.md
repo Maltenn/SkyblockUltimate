@@ -147,6 +147,11 @@ Read the last one before picking up anything the other side started.
   trades (`items.npc_history`, `/sbu shops`), pest pace (off), a taskbar flash before a contest (off, experimental
   `Alerts.attention()`), smooth block cracks (off, experimental `BreakCracks`), fishing profit by kind and Slayer loot
   without a sack.
+  Round 18 (#1496) read what SkyHanni, Skyblocker, SBO, Feesh, Odin and Skysoft changed since 2026-11-20 and fixed the
+  faults we shared; verdicts per commit in [docs/audits/2026-12-25/](docs/audits/2026-12-25/) (start the next such
+  round from those dates). Coins for a tracker come from the experimental `FoundCoins.in(...)`, never from
+  `PurseChanged.difference()` alone: sales and collected auctions are no loot. Sack loot goes through `SackGains`, so
+  what a compactor makes counts once.
 
 - **Batch #1205 (2026-12-23):** City Project (`items.city_project`), Fruit Bowl (`everyday.fruit_bowl`), clear shortbows
   (`items.shortbow_overlay`, adds the experimental `CooldownShades`), Harp lanes (`items.harp`, adds the experimental

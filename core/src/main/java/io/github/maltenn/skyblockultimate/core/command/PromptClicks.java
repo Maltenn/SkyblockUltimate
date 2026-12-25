@@ -20,6 +20,9 @@ public final class PromptClicks {
      */
     public static String custom(long number) { return "/sbu-click " + number; }
 
+    /** Whether this is such a stand-in, without its slash. */
+    public static boolean isCustom(String command) { return command.startsWith("sbu-click "); }
+
     /** @param label the text between the brackets */
     public record Choice(String label, String command) {}
 
