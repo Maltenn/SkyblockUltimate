@@ -1,7 +1,7 @@
 # Options audit: items and inventory (round 14)
 
-Option by option against the rivals' settings, for the features we already have. One 75-minute pass; what it
-did not reach is listed under "Not compared" so nobody takes it for covered.
+Option by option against the rivals' settings, for the features we already have. Two passes; what the first
+did not reach is in "Second pass".
 
 ## Compared
 
@@ -10,10 +10,6 @@ did not reach is listed under "Not compared" so nobody takes it for covered.
 | SkyHanni `config/features/inventory` (all subfolders) | about 430 | name, description and default of each, checked against our settings and code by keyword |
 | Skyblocker `UIAndVisualsCategory`, `HelperCategory`, `QuickNavigationCategory` | 208 option and group names | names only, the item ones checked against our settings |
 | Skysoft inventory, storage, slots, prices, tooltips, crafting helper, profit trackers | 13 config files | field names and defaults only |
-
-Most of it is covered or bettered already: the search for each SkyHanni group found a setting of ours for
-auctions, Bazaar, sacks, chest value, pickup log, compactors, experiments, Chocolate Factory, reforges, Fann,
-stats tuning, the minister and Oringo in the calendar, wardrobe, tooltips and slot numbers.
 
 ## Built
 
@@ -41,16 +37,14 @@ stats tuning, the minister and Oringo in the calendar, wardrobe, tooltips and sl
   (`BazaarLimitTest`, two restart cases). One hole is left: trades on profile A, a restart, then a join on
   profile B that was not opened since those trades. The day is saved with each profile, and there is no store
   per player in `api.track`. Small, but it needs that store first.
-- **Slot labels on a key** (Skyblocker: hold to show, press to toggle, hold to hide): ours are always on.
-  Labels are cached per item in the overlay registry, so this belongs in `SlotOverlays`, not in a setting alone.
 - **Hide the order owner and trade partner lines** in Bazaar orders (SkyHanni, both off by default): we have
   no recording of those lore lines; stays as the row in better-than.md says.
-- **Name-only tooltips on a key** (SkyHanni Focus Mode, off by default), **NPC shop: mark what I can afford**
-  and its cost lines, **favourite Power Stones**, **Museum: completed categories green**, **the chosen Beacon
-  effect** and **enabled widgets in /tab**: each a small mark or switch we lack. Not built for time; none is
-  on a new player's screen on day one except the last three, which SkyHanni turns on by default.
-- **Chocolate Factory**: barn almost full warning (SkyHanni "Rabbit Crush"), leaderboard change in chat and a
-  chosen upgrade as a reminder are missing; `/cf` guards without a Mythic rabbit, cookie or mixin too.
+- **Chocolate Factory**: a Chocolate Shop item or milestone as the reminder's goal, the leaderboard change in chat,
+  and `/cf` guards without a Mythic rabbit, cookie or mixin.
+- **Crown of Avarice counter anywhere** (SkyHanni, off by default): ours runs in the Hub only, for Diana. Its
+  reader could serve other coin grinds; belongs to `world.diana_crown`.
+- **Storage reopens where you left it** (Skyblocker and Skysoft, both off by default): would change which page a
+  command opens; ours lists every page beside the menu instead.
 
 ## Deliberately not taken
 
@@ -63,14 +57,31 @@ stats tuning, the minister and Oringo in the calendar, wardrobe, tooltips and sl
 - Whole features, not options of ours: New Year Cake tracker and Supercraft loss guard (another team has
   them), craftable item list (`recipe_book.can_make` shows it per recipe), Tia's relay (done elsewhere).
 
-## Defaults compared
+## Second pass (2026-12-25)
 
-SkyHanni turns on by default what we also show without a switch (compactor contents, stats tuning, essence
-shop, minister and Oringo in the calendar, hex colours, unclaimed contest rewards). Where it was ahead out of
-the box, own auctions, it is now built and on. Nothing of ours was made louder.
+Read by description and default: SkyHanni's estimated item value, item ability and stash options; Skyblocker's
+`GeneralCategory` item parts and the item options of the two other categories; 24 Skysoft config files. The
+implementation was read only where the words left it open: Skyblocker's slot text and empty tooltips, and the
+SkyHanni classes behind points 5 to 9. Skyblocker's bars, tab HUD and teleport overlay are not about items.
 
-## Not compared
+Built:
 
-SkyHanni's estimated item value, item ability and stash options live outside `config/features/inventory` and
-were not read. Skyblocker's and Skysoft's options were read by name, not by description and implementation;
-`GeneralCategory`'s item parts were not opened. A second pass should start there.
+5. **Slot labels key** (unbound; `items.slot_text.key`: hold to hide, hold to show, press to switch), as Skyblocker
+   has. Only labels follow it, never solver numbers or prices. Adds the experimental `SlotLabelKey` and
+   `SlotOverlays.followLabelKey`.
+6. **Tooltips: name only (hold)**, a key, unbound (SkyHanni Focus Mode). An auction keeps its price and seller.
+7. **Remind me of a clicked upgrade** in the Chocolate Factory (`items.chocolate_factory.goal`, on).
+8. **/tab widgets** with a tick or cross (`items.slot_text.tab_widgets`, on).
+9. **Museum: complete categories green**, and **the chosen Beacon effect green**.
+10. **No empty tooltip box over filler panes** (Skyblocker "Hide empty item tooltips", on there too). Clicks on
+    fillers are left alone.
+
+Found to be there already: the NPC shop marks what you can pay for (`items.npc_shop.stock`: a tick, how often, what is
+missing), favourite Power Stones (`items.power_stones.highlight_favorites`), the barn almost full warning (`BarnSpace`
+on `swarm/batch-3`, pull request 1441), stash reminder in one line with repeats and a lower limit, part list limits and
+cosmetics in the item value, wardrobe set values, ability cooldowns on slots, mask cooldowns, Chicken Head, Fire Veil
+shape and Fire Freeze timers.
+
+Not taken: exact instead of short prices per card (the tooltip shows the full price), animated enchant colours, dropped
+item background styles, collapsible REI groups (the viewer's own option), copying an underbid to the clipboard (Tab fills
+it in).

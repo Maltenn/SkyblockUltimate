@@ -1745,6 +1745,12 @@ Check total versus delta, unemployed hire text, unaffordable costs and the activ
 multiplier breakdown. Capture a non-max prestige requirement, ready prompt and next
 multiplier. Check production while offline and panel clearance alongside hovered tooltips.
 
+**Remind me of a clicked upgrade** (`goal`, on). A left click on an upgrade you cannot pay yet frames it in gold and
+its tooltip says when you can. One line then tells you, on any island, also after a warp, a restart or many hours:
+the time is worked out in the menu, so `estimate_minutes` does not limit it. A second click, the purchase, or seeing it
+affordable in the menu ends it. Upgrades over your chocolate cap are not taken. A Time Tower started later makes the
+real moment earlier than the line. SkyHanni's custom reminder (off by default) also takes Chocolate Shop items.
+
 ## Essence and stars
 
 The optional `ItemUpgrades` service reads `upgrade_costs` and `prestige` from the daily Hypixel
@@ -2769,6 +2775,7 @@ apply only to the menu's own slots and can cover an item label there.
 | Enchanted book, top left | The enchantment in up to three letters, ultimates in pink: `Sha`, `FS`, `Wse`. Single-enchant books and Bazaar books |
 | Sack, top left | Two letters for its kind, `Fi` for Fishing and `La` for Lava Fishing, pink for enchanted sacks. No two kinds share letters |
 | Hunting Toolkit tool, top left | Red ❒ when the lore says the tool is part of a toolkit |
+| /tab widget menus | Green ✔ for a widget that is on, red ✖ for one that is off (SkyHanni's strings, no recording yet) |
 | Brewing Stand | Time left in aqua on the progress slot, for example `12s` or `1:05`, only while it brews |
 | Bazaar | Enchanted book level in aqua using the existing book format. BUY and SELL orders are excluded |
 
@@ -2778,7 +2785,7 @@ Under `items.slot_text.`, the item switches are `master_star`, `master_skull`, `
 `dungeon_potion`, `ranchers_speed`, `evolving`, `prehistoric_egg`, `larva_hook` and `vacuum_pests`.
 Menu switches are `skyblock_level`, `bestiary_tier`, `upgrade_tier`, `stats_tuning`, `guide_marks`,
 `community_upgrades`, `dungeon_levels`, `chip_level`, `essence_shop`, `essence_owned`, `autopet_level`,
-`bingo_rank` and `brewing`. More item switches: `dungeon_head`, `edition`, `book_name`, `sack_name` and `toolkit`. Bazaar books
+`bingo_rank`, `tab_widgets` and `brewing`. More item switches: `dungeon_head`, `edition`, `book_name`, `sack_name` and `toolkit`. Bazaar books
 share `book_level` and `book_name`. Only `community_upgrades`
 defaults off pending tab verification. Set `ranchers_cap` from 100 to 1,000 (default 400).
 Menu changes take effect immediately. Item and icon caches refresh within 20 ticks.
@@ -2787,7 +2794,16 @@ The top-left corner is `SlotDecoration.corner`, drawn at three quarters of the t
 its count bottom right and our label top left, so the corner text is then left out. An overlay that only
 fills the corner leaves the main text and the tint to the next feature. `corner` (More) moves every label
 to another corner: bottom right (default), top left, top right or bottom left. With the label top left the
-small text goes bottom right, and a stack then shows no small text. Not seen in the game yet. Book names follow one rule (`EnchantShort`: the first three letters of one word, else the
+small text goes bottom right, and a stack then shows no small text. Not seen in the game yet.
+
+The key **Slot labels** (Minecraft's Controls, not set at first) hides or shows these labels in every menu;
+`key` (More) says how: hold to hide (default), hold to show or press to switch. A switched state stays through
+warps until the game closes. Marks of other features, such as profits or solver numbers, always show: a feature
+opts in with `SlotOverlays.followLabelKey`. A second key, **Tooltips: name only (hold)**, cuts tooltips to the
+item's name while it is held; on an auction the price, seller and time below the line stay. Both work with
+keyboard keys only and not while you type.
+
+Book names follow one rule (`EnchantShort`: the first three letters of one word, else the
 initials, `T` plus the crop for Turbo books) with a small table for clashes; a test keeps all 144 known
 enchantments apart. A new enchantment gets a name by the rule and could clash until it is added.
 
@@ -4518,6 +4534,7 @@ Prices follow `prices.valuation`, with a craft estimate for missing market quote
 so a set is found by the words its piece names share, then by its ID. The Museum icon on a
 player's profile is another player's and is never read. The footer combines Museum counts
 and the Museum Donations task under SkyBlock Leveling → Tasks → Core.
+On the first page a category with everything donated is green.
 
 | Setting under `items.museum` | Default | Effect |
 | --- | --- | --- |

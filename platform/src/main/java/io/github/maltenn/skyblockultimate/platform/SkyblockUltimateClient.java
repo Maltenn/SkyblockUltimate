@@ -91,6 +91,7 @@ import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.item.CooldownShadeHook;
 import io.github.maltenn.skyblockultimate.platform.render.HeadSizeHook;
 import io.github.maltenn.skyblockultimate.platform.item.ItemKeys;
+import io.github.maltenn.skyblockultimate.platform.item.ItemViewKeys;
 import io.github.maltenn.skyblockultimate.platform.item.MenuButtonsHost;
 import io.github.maltenn.skyblockultimate.platform.item.MenuExtras;
 import io.github.maltenn.skyblockultimate.platform.item.MenuScaleHook;
@@ -485,6 +486,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         itemKeys.buying(() -> session.context().onSkyblock()
                 && kernel.features().state(Id.of("items.shopping_list")) == FeatureState.ACTIVE && !menuExtras.searchFocused());
         itemKeys.register(keyCategory);
+        var viewKeys = new ItemViewKeys(services.slotOverlays(), menuExtras::searchFocused);
+        viewKeys.register(keyCategory);
+        itemHooks.nameOnly(viewKeys::nameOnly);
         CameraLock.install(services.cameraInput(), this, keyCategory);
         shareKeys = new ShareKeys(keyCategory);
         featureKeys = new FeatureKeys(keyCategory, id -> session.context().onSkyblock()

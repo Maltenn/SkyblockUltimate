@@ -26,6 +26,8 @@ public final class ChocolateFactory implements Feature, Tooltips.ShiftProvider {
     public static final Setting<Boolean> RANK_TOWER = Setting.toggle(ID + ".rank_tower", true);
     public static final Setting<Long> TOWER_HOURS = Setting.wholeNumber(ID + ".tower_hours", 8, 4, 8);
     public static final Setting<Long> ESTIMATE_MINUTES = Setting.wholeNumber(ID + ".estimate_minutes", 60, 0, 240);
+    /** Clicking an upgrade that costs too much asks for one line once it is affordable. */
+    public static final Setting<Boolean> GOAL = Setting.toggle(ID + ".goal", true);
     public static final Setting<Boolean> NOTIFY = Setting.toggle(ID + ".notify", false);
 
     private static final ValueKey<Long> ACTIVE = ValueKey.of("everyday.time_tower_active", Long.class);
@@ -63,6 +65,7 @@ public final class ChocolateFactory implements Feature, Tooltips.ShiftProvider {
     private Id owner;
     private Settings settings;
     private Tracker tracker;
+    private FactoryGoal goal;
     private Alerts alerts;
     private Triggers triggers;
     private SlotOverlays overlays;
@@ -91,6 +94,10 @@ public final class ChocolateFactory implements Feature, Tooltips.ShiftProvider {
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         overlays = context.service(SlotOverlays.class);
+        goal = new FactoryGoal(context, tracker, () -> refresh(false));
+        context.on(MenuClick.class, click -> {
+            if (open != null && plan != null) goal.click(click, ranking());
+        });
         var values = context.service(Values.class);
         best = context.own(values.publish(BEST));
         bestCost = context.own(values.publish(BEST_COST));
@@ -148,6 +155,7 @@ public final class ChocolateFactory implements Feature, Tooltips.ShiftProvider {
         context.service(SkyblockState.class).menu().ifPresent(this::read);
         context.scheduler().every(20, () -> {
             if (plan != null) refresh(false);
+            goal.tick(open != null);
         });
     }
 
@@ -251,9 +259,14 @@ public final class ChocolateFactory implements Feature, Tooltips.ShiftProvider {
         else value.set(next);
     }
 
+    private Ranking ranking() {
+        return rank(plan, wallet, clock.instant(), settings.get(ESTIMATE_MINUTES));
+    }
+
     private void refresh(boolean quiet) {
-        var r = rank(plan, wallet, clock.instant(), settings.get(ESTIMATE_MINUTES));
+        var r = ranking();
         var first = r.best();
+        if (open != null) goal.read(r);
         put(best, first == null ? null : first.target());
         put(bestCost, first == null ? null : first.cost());
         put(bestGain, first == null ? null : first.gain());
@@ -280,11 +293,12 @@ public final class ChocolateFactory implements Feature, Tooltips.ShiftProvider {
             triggers.fire(Id.of("items.chocolate_prestige_ready"), Map.of("level", (long) p.level()));
         if (open == null) return;
         panel = settings.get(PANEL) ? FactoryCards.panel(r, settings.get(ROWS)) : Element.EMPTY;
-        updateMarks(settings.get(SLOT_MARKS) ? FactoryCards.marks(r) : Map.of());
+        updateMarks(goal.mark(settings.get(SLOT_MARKS) ? FactoryCards.marks(r) : Map.of(), plan.reading()));
         tips.clear();
         if (settings.get(TOOLTIP)) for (var item : open.items()) {
-            var lines = FactoryCards.tooltip(r, item.slot(), false);
-            if (!lines.isEmpty()) tips.put(item.lore(), new Tips(lines, FactoryCards.tooltip(r, item.slot(), true)));
+            var lines = goal.explain(FactoryCards.tooltip(r, item.slot(), false), item.slot(), plan.reading());
+            if (!lines.isEmpty()) tips.put(item.lore(), new Tips(lines,
+                    goal.explain(FactoryCards.tooltip(r, item.slot(), true), item.slot(), plan.reading())));
         }
     }
 
