@@ -79,6 +79,7 @@ describe('privacy', () => {
     const p = player();
     const token = await signIn(p);
     await admin('POST', '/v1/admin/flags', { uuid: p.uuid, shadow: true });
+    await call('PUT', '/v1/privacy/leaderboard', { token, body: { optIn: true } });
     expect((await call('DELETE', '/v1/privacy/account', { token })).status).toBe(204);
     const row = await env.DB.prepare('SELECT name, flags FROM accounts WHERE uuid = ?1').bind(p.uuid).first();
     expect(row).toEqual({ name: '', flags: 2 });
@@ -86,6 +87,16 @@ describe('privacy', () => {
 });
 
 describe('kill switch and housekeeping', () => {
+  it('keeps only a bare marker of a banned account unused for 18 months', async () => {
+    const p = player();
+    await signIn(p);
+    await admin('POST', '/v1/admin/flags', { uuid: p.uuid, banned: true });
+    await env.DB.prepare('UPDATE accounts SET last_seen = 0 WHERE uuid = ?1').bind(p.uuid).run();
+    await housekeeping(env);
+    const row = await env.DB.prepare('SELECT name, flags FROM accounts WHERE uuid = ?1').bind(p.uuid).first();
+    expect(row).toEqual({ name: '', flags: 1 });
+  });
+
   it('answers 503 everywhere but health when switched off', async () => {
     const off = { ...env, BACKEND_ENABLED: 'false' };
     const r = await handle(new Request('https://api.test/v1/me'), off);

@@ -50,7 +50,7 @@ raw file stays on the recorder's PC (or, at most, in `#dev-chat`). Whoever proce
 assistant) does this, with the recording issue claimed (#48 or its follow-up):
 
 1. **Scrub:** `python tools/scrub_recording.py <raw>.jsonl <date>-<topic>.jsonl`. It replaces names
-   with `Player1`, `Player2`, ... and zeroes profile ids. Then search the output for the recorder's
+   with `Player1`, `Player2`, ..., zeroes profile ids and gives party members made-up account ids. Then search the output for the recorder's
    own name, friends' and guild names, and anything else personal it missed; fix by hand.
 2. **Add it:** copy the scrubbed file to `testkit/src/test/resources/recordings/live/`, gzipped
    (`.jsonl.gz`) if over about 1 MB. Never commit the raw file.

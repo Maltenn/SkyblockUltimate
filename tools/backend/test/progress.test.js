@@ -143,6 +143,28 @@ describe('quest progress', () => {
     expect((await done(token, 'ach.needs_hub', 'live')).body.missing).toEqual(['start.hub', 'ach.souls_50']);
   });
 
+  it('is not blocked by a step that can never be stored', async () => {
+    const step = (n, extra) => ({ id: `mix.s${n}`, kind: 'quest', chain: 'mix', step: n, proof: 'state', goal: {}, ...extra });
+    await freshCatalogue([step(1), step(2, { proof: 'self' }), step(3), step(4, { skipOn: ['ironman'] }), step(5)]);
+    const token = await signIn(player());
+    const mode = (gameMode) => call('PUT', `/v1/profiles/${PROFILE}`, { token, body: { gameMode } });
+    await mode('normal');
+    // Step 2 is ticked by the player, so step 3 needs what step 2 needs.
+    expect((await done(token, 'mix.s3', 'sync')).body.missing).toEqual(['mix.s1']);
+    await done(token, 'mix.s1', 'sync');
+    expect((await done(token, 'mix.s3', 'sync')).status).toBe(201);
+    expect((await done(token, 'mix.s5', 'sync')).body.missing).toEqual(['mix.s4']);
+    await mode('ironman');
+    expect((await done(token, 'mix.s5', 'sync')).status).toBe(201);
+  });
+
+  it('takes the same completion sent twice at once', async () => {
+    const token = await signedInWithProfile();
+    const both = await Promise.all([done(token, 'start.hub', 'live'), done(token, 'start.hub', 'live')]);
+    expect(both.every((r) => r.status < 300)).toBe(true);
+    expect((await call('GET', `/v1/profiles/${PROFILE}/progress`, { token })).body.quests).toBe(1);
+  });
+
   it('records achievements without XP until #93 decides', async () => {
     const token = await signedInWithProfile();
     await done(token, 'ach.souls_50', 'sync');
