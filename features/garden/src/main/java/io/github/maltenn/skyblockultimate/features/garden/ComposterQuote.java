@@ -66,7 +66,7 @@ record ComposterQuote(List<Input> matter, List<Input> fuel, OptionalDouble outpu
     Element panel(boolean known, int top, long missingMatter, long missingFuel, Double hourly, Double profit) {
         List<Element> rows = new ArrayList<>();
         if (!known) {
-            rows.add(Ui.row("base", "Open Composter Upgrades for your levels", Tone.INFO));
+            rows.add(Ui.hint("Base levels · open Composter Upgrades"));
         }
         if (hourly != null) {
             Tone tone = hourly < 0 ? Tone.DANGER : Tone.SUCCESS;
@@ -87,8 +87,8 @@ record ComposterQuote(List<Input> matter, List<Input> fuel, OptionalDouble outpu
             String label = item.name();
             String value = String.format(Locale.ROOT, "%,.2f", item.perThousand());
             if (missing >= 0) {
-                label += " x" + missing / item.units();
-                value += "  " + GardenHud.compact(Math.round(item.fillCost(missing))) + " total";
+                label += " ×" + missing / item.units();
+                value += " · " + GardenHud.compact(Math.round(item.fillCost(missing))) + " total";
             }
             rows.add(Ui.row(label, value, i == 0 ? Tone.ACCENT : Tone.NEUTRAL));
             if (missing >= 0 && !item.gap(missing).isEmpty()) {

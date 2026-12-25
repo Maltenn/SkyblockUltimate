@@ -68,8 +68,8 @@ class PlotShapesTest {
         assertEquals(24, labels.size());
         assertEquals(23, labels.stream().filter(l -> l.throughWalls() && l.showDistance()).count());
         assertTrue(labels.stream().anyMatch(l -> l.text().startsWith("Plot 5 · CLEARED") && !l.showDistance()));
-        assertTrue(labels.stream().anyMatch(l -> l.text().equals("Plot 1 · greenhouse")));
-        assertTrue(labels.stream().anyMatch(l -> l.text().equals("Plot 21 · locked")));
+        assertTrue(labels.stream().anyMatch(l -> l.text().equals("Plot 1 · Greenhouse")));
+        assertTrue(labels.stream().anyMatch(l -> l.text().equals("Plot 21 · Locked")));
     }
 
     @Test

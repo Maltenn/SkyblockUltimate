@@ -149,7 +149,7 @@ class ContestRewardsTest {
     @Test void pagesLoadingAndEmptyContents() {
         profile(1);
         open("(1/2) Your Contests", GOLD);
-        assertTrue(render(-1).contains("page 1 of 2 read"));
+        assertTrue(render(-1).contains("1/2 pages read"));
         open("(2/2) Your Contests", SILVER);
         assertFalse(render(-1).contains("page"));
         assertEquals(2L, values.get(UNCLAIMED).orElseThrow());
@@ -157,7 +157,7 @@ class ContestRewardsTest {
         game.accept(new Facts.MenuOpened(1, GameText.of("(1/2) Your Contests"), 54));
         assertEquals(2L, values.get(UNCLAIMED).orElseThrow());
         game.accept(new Facts.MenuContents(1, List.of(BUTTON)));
-        assertTrue(render(-1).contains("page 1 of 2 read"));
+        assertTrue(render(-1).contains("1/2 pages read"));
         assertEquals(1L, values.get(UNCLAIMED).orElseThrow());
         open("Your Contests", BUTTON);
         assertTrue(values.get(UNCLAIMED).isEmpty());

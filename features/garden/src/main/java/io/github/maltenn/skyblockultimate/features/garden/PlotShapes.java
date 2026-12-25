@@ -125,8 +125,8 @@ final class PlotShapes {
         if (!info.name().equals(info.number())) text += " · " + info.name();
         if (info.preset().isPresent()) text += " · " + info.preset().get();
         return text + switch (info.state()) {
-            case LOCKED -> " · locked";
-            case GREENHOUSE -> " · greenhouse";
+            case LOCKED -> " · Locked";
+            case GREENHOUSE -> " · Greenhouse";
             default -> "";
         };
     }

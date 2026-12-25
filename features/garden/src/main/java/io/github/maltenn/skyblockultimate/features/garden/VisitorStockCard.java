@@ -53,7 +53,7 @@ final class VisitorStockCard {
         }
         int more = result.shopping().size() - lines.size();
         if (more > 0) lines.add(Ui.hint("+" + more + " more"));
-        if (cost && Math.round(result.cost()) > 0) lines.add(Ui.row("Total", (result.complete() ? "" : "~")
+        if (cost && Math.round(result.cost()) > 0) lines.add(Ui.row("Total cost", (result.complete() ? "" : "~")
                 + GardenHud.compact(Math.round(result.cost())), Tone.ACCENT));
         long ready = result.visitors().values().stream().filter(Visitor::craftable).count();
         if (ready > 0) lines.add(Ui.chip("Craft " + ready, Tone.SUCCESS));
@@ -65,14 +65,14 @@ final class VisitorStockCard {
         }
         if (cost && result.complete() && result.craftCost() >= 0)
             savings(lines, result.cost() - result.craftCost());
-        if (result.unread() > 0) lines.add(Ui.hint(result.unread() + " unread"));
+        if (result.unread() > 0) lines.add(Ui.hint(result.unread() + (result.unread() == 1 ? " visitor" : " visitors") + " unread"));
         if (result.shopping().stream().anyMatch(r -> r.flag().equals("Sacks not read")))
             lines.add(Ui.hint("Sacks not read"));
         if (!result.skipped().isEmpty()) lines.add(Ui.hint("Skipped " + String.join(", ", result.skipped())));
         result.visitors().values().stream().filter(Visitor::stale)
                 .forEach(v -> lines.add(Ui.hint("Reopen offer · " + v.name())));
         long total = result.visitors().values().stream().filter(v -> !v.skipped()).count() + result.unread();
-        return Ui.card(Ui.header("Shopping", Ui.chip(result.covered() + " of " + total + " ready", Tone.INFO)), lines);
+        return Ui.card(Ui.header("Shopping", Ui.chip(result.covered() + "/" + total + " ready", Tone.INFO)), lines);
     }
 
     static Element preview() {

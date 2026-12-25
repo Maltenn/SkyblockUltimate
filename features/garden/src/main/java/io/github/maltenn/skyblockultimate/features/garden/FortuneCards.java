@@ -33,13 +33,13 @@ final class FortuneCards {
 
     static Element hud(Card card, boolean garden, boolean expanded) {
         if (!garden || card == null) return Element.EMPTY;
-        if (card.total == null) return Ui.card(Ui.hint("Open Stats & Equipment or add Farming Fortune to /widget"));
+        if (card.total == null) return Ui.card(Ui.hint("Open Stats & Equipment for fortune"));
         var rows = new ArrayList<Element>();
         boolean menu = card.total.source() == Source.MENU;
-        String source = menu ? "menu" : "tab";
-        if (menu && card.total.age() > 600) source += " · " + age(card.total.age());
+        // Where it was read matters only once the menu reading is old.
+        String old = menu && card.total.age() > 600 ? " · read " + age(card.total.age()) + " ago" : "";
         rows.add(Ui.itemRow(card.icon, "Fortune", Span.of(Long.toString(Math.round(card.total.value())), Tone.NEUTRAL.text()),
-                Span.of(" · " + source, ThemeTokens.HUD_LABEL)));
+                Span.of(old, ThemeTokens.HUD_LABEL)));
         if (card.penalty > 0) {
             String effective = menu ? " · " + number(card.total.effective(card.penalty)) + " effective" : "";
             rows.add(Ui.row("Pests", "−" + card.penalty + "%" + effective, Tone.WARNING));
@@ -60,7 +60,7 @@ final class FortuneCards {
             if (option.coins().isPresent()) {
                 cost = price(option.per()) + "/FF" + (cost.isEmpty() ? "" : " · " + cost);
             }
-            rows.add(Ui.row((first ? "Next  " : "") + option.step(), cost, first ? Tone.ACCENT : Tone.NEUTRAL));
+            rows.add(Ui.row((first ? "Next · " : "") + option.step(), cost, first ? Tone.ACCENT : Tone.NEUTRAL));
             first = false;
         }
     }

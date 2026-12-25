@@ -176,7 +176,8 @@ public final class LookDisplay implements Feature {
         double axisDegrees = v.get(AXIS_OFFSET).orElse(0.0);
         if (Math.abs(axisDegrees) < 0.5 / Math.pow(10, decimals)) axisDegrees = 0;
         String axis = String.format(Locale.ROOT, "%+." + decimals + "f", axisDegrees);
-        return Ui.card(Ui.header("compass", "Look", Ui.chip(direction, Tone.INFO)), List.of(
-                Ui.row("Yaw", heading + "°"), Ui.row("Pitch", v.get(PITCH_TEXT).map(p -> p + "°").orElse("")), Ui.row("Off axis", axis + "°")));
+        // No title: the card shows two lines, and both angles are what it is for.
+        return Ui.card(Element.EMPTY, List.of(
+                Ui.itemRow("compass", "Yaw", heading + "° · " + direction), Ui.row("Pitch", v.get(PITCH_TEXT).map(p -> p + "°").orElse("")), Ui.row("Off axis", axis + "°")));
     }
 }

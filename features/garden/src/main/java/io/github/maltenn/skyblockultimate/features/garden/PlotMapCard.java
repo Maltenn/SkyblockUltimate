@@ -71,7 +71,7 @@ final class PlotMapCard {
                 boolean standing = here.equals(name) || here.equals(number);
                 var lore = new ArrayList<String>();
                 if (standing) lore.add("§7You are here");
-                if (pests > 0) lore.add("§7Pests: §c" + pests + (exact ? "" : " or more"));
+                if (pests > 0) lore.add("§7Pests: §c" + pests + (exact ? "" : "+"));
                 if (left > 0) lore.add("§7Spray: §a" + spray.material() + " §7· " + Sprays.time(left));
                 info.preset().ifPresent(preset -> lore.add("§7Preset: §f" + preset));
                 switch (info.state()) {

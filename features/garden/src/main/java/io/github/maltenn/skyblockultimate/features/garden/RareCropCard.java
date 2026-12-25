@@ -20,25 +20,22 @@ final class RareCropCard {
     static Element render(Panel panel) {
         var lines = new ArrayList<Element>();
         for (Row row : panel.crops()) {
-            lines.add(counts(row));
+            lines.add(counts(row.name(), row));
             if (row.name().equals(panel.last()) && row.since().millis() >= 60000) {
-                lines.add(Ui.hint(row.since().millis() / 60000 + "m · "
-                        + GardenHud.compact(row.since().breaks()) + " breaks ago"));
+                lines.add(Ui.row("Since last", GardenHud.compact(row.since().breaks()) + " breaks · "
+                        + row.since().millis() / 60000 + "m ago"));
             }
         }
-        if (!panel.tiers().isEmpty()) {
-            lines.add(Ui.hint("Bonus drops"));
-            panel.tiers().forEach(row -> lines.add(counts(row)));
-        }
+        panel.tiers().forEach(row -> lines.add(counts(row.name() + " drops", row)));
         if (!panel.crops().isEmpty() && panel.crops().getFirst().average() > 0) {
-            lines.add(Ui.row("Avg gap", GardenHud.compact(panel.crops().getFirst().average()) + " breaks", Tone.ACCENT));
+            lines.add(Ui.row("Avg per " + panel.crops().getFirst().name(), GardenHud.compact(panel.crops().getFirst().average()) + " breaks", Tone.ACCENT));
         }
         if (lines.isEmpty()) lines.add(Ui.hint("No rare crops yet"));
         return Ui.card("Rare crops", lines.toArray(Element[]::new));
     }
 
-    private static Element counts(Row row) {
-        return Ui.row(row.name(), GardenHud.compact(row.session())
-                + (row.total() == null ? "" : " · " + GardenHud.compact(row.total()) + " total"));
+    private static Element counts(String label, Row row) {
+        return Ui.row(label, "×" + GardenHud.compact(row.session())
+                + (row.total() == null ? "" : " · " + GardenHud.compact(row.total()) + " all time"));
     }
 }

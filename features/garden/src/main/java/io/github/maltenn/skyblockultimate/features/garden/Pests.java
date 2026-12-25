@@ -71,7 +71,7 @@ public final class Pests implements Feature {
             set(repellent, w.value("Repellent"));
             long threshold = settings.get(ALERT_AT);
             if (threshold > 0 && lastAlive >= 0 && lastAlive < threshold && count >= threshold) {
-                alerts.notice("minecraft:rotten_flesh", count + " pests!", 2);
+                alerts.notice(GardenHud.PEST_ICON, count + " pests!", 2);
                 alerts.sound(Alerts.Sound.BELL);
                 triggers.fire(Id.of("garden.pests"), Map.of("alive", count, "plots", w.value("Plots").orElse("")));
             }

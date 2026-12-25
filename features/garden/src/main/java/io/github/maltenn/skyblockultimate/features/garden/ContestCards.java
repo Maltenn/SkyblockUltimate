@@ -31,7 +31,7 @@ record ContestCards(ContestTally tally, ContestBook book) {
         if (tally.count() > 0) rows.add(Ui.row("Claim", tally.brackets().replace(", ", " · "), Tone.SUCCESS));
         String medals = tally.medals().text();
         if (!medals.isEmpty()) rows.add(Ui.row("Medals", medals + " waiting"));
-        if (!book.complete) rows.add(Ui.hint("page " + book.page + " of " + book.pages + " read"));
+        if (!book.complete) rows.add(Ui.hint(book.page + "/" + book.pages + " pages read"));
         int index = 0;
         for (var row : tally.rows()) {
             if (index >= limit) break;

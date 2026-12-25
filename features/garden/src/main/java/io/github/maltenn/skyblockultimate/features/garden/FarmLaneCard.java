@@ -34,10 +34,10 @@ final class FarmLaneCard {
         String heading = v.get(HEADING).orElse("");
         if (icon.isEmpty() || heading.isEmpty() || v.get(BLOCKS).isEmpty()) return Element.EMPTY;
         var rows = new ArrayList<Element>();
-        rows.add(Ui.row("Heading", Character.toUpperCase(heading.charAt(0)) + heading.substring(1)));
         v.get(SECONDS).ifPresent(s -> rows.add(Ui.row("Time left", s + "s")));
+        rows.add(Ui.row("Heading", Character.toUpperCase(heading.charAt(0)) + heading.substring(1)));
         rows.add(Ui.row("Lanes", v.get(PASSES).orElse(0L) + " this run"));
-        return Ui.card(Ui.header(icon, "Lane", Ui.value(v.get(BLOCKS).orElseThrow() + " m", Tone.INFO)), rows);
+        return Ui.card(Ui.header(icon, "Lane", Ui.value(v.get(BLOCKS).orElseThrow() + " m left", Tone.INFO)), rows);
     }
 
     record Marker(int x, int y, int z, boolean through) {
@@ -50,7 +50,7 @@ final class FarmLaneCard {
         List<Shape> shapes() {
             Box box = Box.block(x, y, z);
             return List.of(new Shape.Outline(box, COLOR, false, through),
-                    new Shape.Label(box.center().add(0, 1, 0), "lane end", COLOR, through, true));
+                    new Shape.Label(box.center().add(0, 1, 0), "Lane end", COLOR, through, true));
         }
     }
 }

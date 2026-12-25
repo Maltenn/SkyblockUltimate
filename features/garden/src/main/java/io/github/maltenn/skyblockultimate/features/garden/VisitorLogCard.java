@@ -17,7 +17,7 @@ record VisitorLogCard(long accepted, long total, long profit, boolean incomplete
     }
 
     Element hud() {
-        return Ui.card(Ui.row("Accepted", String.format(Locale.US, "%,d of %,d visits", accepted, total)),
+        return Ui.card(Ui.row("Accepted", String.format(Locale.US, "%,d · %,d all time", accepted, total)),
                 Ui.row("Profit", (incomplete ? "~" : "") + signed(profit), profit < 0 ? Tone.DANGER : Tone.SUCCESS),
                 Ui.row("Brass earned", compact(brass)), Ui.row("Refused", compact(refused)), Ui.row("Last visitor", last));
     }

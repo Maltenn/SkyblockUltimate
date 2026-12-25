@@ -17,21 +17,28 @@ record ShopCards(ShopRates rates, ShopWallet wallet, long now, long staleDays) {
         return days > staleDays ? DOT + "seen " + days + "d ago" : "";
     }
 
+    private static String one(Unit unit) {
+        return unit == Unit.PESTS ? "pest" : unit.title;
+    }
+
+    private static String per(Unit unit) {
+        return "Per " + one(unit) + (unit.shop == Kind.ANITA ? " medal" : "");
+    }
+
     private Element trade(ShopRates.Row row) {
         var entry = row.entry();
         String label = entry.name() + (entry.count() > 1 ? " ×" + entry.count() : "");
         if (row.rate().isEmpty()) return Ui.row(label, "no price: " + row.missing(), Tone.WARNING);
         double rate = row.rate().orElseThrow();
-        String unit = row.unit() == Unit.PESTS ? "pest" : row.unit().title;
         String buys = row.buys(wallet).map(n -> n > 0 ? DOT + "×" + n
                 : DOT + "short " + row.shortage(wallet).orElseThrow()).orElse("");
         Tone tone = rate <= 0 ? Tone.DANGER : rates.best().get(row.unit()) == row ? Tone.SUCCESS : Tone.NEUTRAL;
-        return Ui.row(label, coins(rate) + " / " + unit + buys + age(row), tone);
+        return Ui.row(label, coins(rate) + " / " + one(row.unit()) + buys + age(row), tone);
     }
 
     private Element other(Unit u) {
         var best = rates.best().get(u);
-        if (best != null) return Ui.row(u.title, coins(best.rate().orElseThrow()) + DOT + best.entry().name() + age(best));
+        if (best != null) return Ui.row(per(u), coins(best.rate().orElseThrow()) + DOT + best.entry().name() + age(best));
         String prompt = switch (u.shop) {
             case ANITA -> "open Anita";
             case SKYMART -> "open SkyMart";
@@ -72,7 +79,7 @@ record ShopCards(ShopRates rates, ShopWallet wallet, long now, long staleDays) {
         // Four comparisons and a wallet fill the five extra lines. Share the wallet line in that case.
         boolean share = tail.size() == 4 && total.isPresent() && rows.size() == limit && hints.length() > 0;
         if (!share && hints.length() > 0) tail.addFirst(Ui.hint(hints.toString()));
-        total.ifPresent(n -> tail.add(Ui.row("Wallet", coins(n)
+        total.ifPresent(n -> tail.add(Ui.row("Wallet value", coins(n)
                 + (omitted.length() == 0 ? "" : DOT + "excl. " + omitted)
                 + (share ? DOT + hints : ""), Tone.ACCENT)));
         rows.addAll(tail);
@@ -83,9 +90,9 @@ record ShopCards(ShopRates rates, ShopWallet wallet, long now, long staleDays) {
         var rows = new ArrayList<Element>();
         for (Unit u : Unit.values()) {
             values.get(GardenShops.rate(u)).ifPresent(rate -> values.get(GardenShops.best(u))
-                    .ifPresent(name -> rows.add(Ui.row(u.title, coins(rate) + DOT + name))));
+                    .ifPresent(name -> rows.add(Ui.row(per(u), coins(rate) + DOT + name))));
         }
-        values.get(GardenShops.WALLET).ifPresent(n -> rows.add(Ui.row("Wallet", coins(n), Tone.ACCENT)));
+        values.get(GardenShops.WALLET).ifPresent(n -> rows.add(Ui.row("Wallet value", coins(n), Tone.ACCENT)));
         return Ui.card(Ui.header("Garden shops"), rows);
     }
 }

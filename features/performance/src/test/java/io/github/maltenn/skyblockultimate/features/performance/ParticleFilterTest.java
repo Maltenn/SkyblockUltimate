@@ -137,9 +137,9 @@ class ParticleFilterTest {
 
         registry.report(Stats.NONE);
         harness.ticks(10);
-        assertFalse(ParticleFilter.content(values).toString().contains("Block hook off"));
+        assertFalse(ParticleFilter.content(values).toString().contains("Blocks not working"));
         settings.set(ParticleFilter.CRACKS, true);
-        assertTrue(ParticleFilter.content(values).toString().contains("Block hook off"));
+        assertTrue(ParticleFilter.content(values).toString().contains("Blocks not working"));
     }
 
     @Test
