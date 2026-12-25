@@ -42,6 +42,7 @@ record PackedBook(double[] prices, long[] amounts, int split, long sells, long b
             double price = PriceTables.coins(level.get("pricePerUnit"));
             long amount = count(level, "amount");
             long orders = count(level, "orders");
+            // More than a million orders or 8 trillion items at one price is no real level.
             if (price <= 0 || amount == 0 || orders == 0 || orders >= 1L << ORDER_BITS
                     || amount >= 1L << 63 - ORDER_BITS) continue;
             int at = end;

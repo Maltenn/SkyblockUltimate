@@ -15,8 +15,8 @@ abstract class FarNeighborsMixin implements FarTerrainHook.Applied {
         return original || FarTerrainHook.known(level, SectionPos.x(section), SectionPos.z(section));
     }
 
-    /** A new section waits until the ground around it is unpacked, as it waits for chunks. */
-    @ModifyReturnValue(method = "hasAllNeighbors", at = @At("RETURN"), require = 1)
+    /** A new section waits until the ground around it is unpacked, as it waits for chunks. Without this it is unpacked on demand. */
+    @ModifyReturnValue(method = "hasAllNeighbors", at = @At("RETURN"), require = 0)
     private boolean sbu$farReady(boolean original, ClientLevel level, long section) {
         return original && FarTerrainHook.ready(level, section);
     }

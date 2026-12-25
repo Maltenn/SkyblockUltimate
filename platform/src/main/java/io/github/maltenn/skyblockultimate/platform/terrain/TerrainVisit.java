@@ -218,6 +218,7 @@ final class TerrainVisit {
             loading.remove(key);
             if (next.column == null || !near(x, z) || columns.at(x, z) != null || shown(x, z)
                     || book.get(x, z) != next.from) continue;
+            next.column.fresh();
             columns.put(next.column);
             if (next.from.seen() < began) old.add(key);
             touched.add(key);

@@ -16,6 +16,12 @@ subprojects {
         options.compilerArgs += ['-Xlint:all', '-Xlint:-processing', '-Werror']
     }
 
+    // The mod jar holds one jar per module. Packed only once, by the mod jar, it is a fifth smaller:
+    // thousands of small classes share their words then.
+    if (name != 'platform') {
+        tasks.named('jar') { entryCompression = ZipEntryCompression.STORED }
+    }
+
     dependencies {
         testImplementation platform('org.junit:junit-bom:5.11.4')
         testImplementation 'org.junit.jupiter:junit-jupiter'

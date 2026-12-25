@@ -153,6 +153,11 @@ final class FarColumn {
         packed = bytes;
     }
 
+    /** It waited for its turn to be shown: what was unpacked for it stays for the renderer. */
+    void fresh() {
+        read = clock;
+    }
+
     /** Lets go of what nobody reads any more. Client thread. */
     void rest() {
         if (!opened || packed == null || clock - read <= LINGER) return;

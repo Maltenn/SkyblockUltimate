@@ -78,7 +78,16 @@ public final class ChatDispatcher implements ChatPatterns {
         Registration registration = register(owner, handler);
         PatternSet set = sets.get(patterns);
         if (set == null) {
-            set = new PatternSet(patterns.stream().map(this::group).toArray(Group[]::new));
+            List<Group> made = new ArrayList<>(patterns.size());
+            try {
+                for (TextPattern pattern : patterns) {
+                    made.add(group(pattern));
+                }
+            } catch (RuntimeException e) {
+                made.forEach(this::dropIfUnused); // one key for two expressions: nothing of this list stays
+                throw e;
+            }
+            set = new PatternSet(made.toArray(Group[]::new));
             if (Arrays.stream(set.groups).anyMatch(group -> group.set != null)) {
                 return ChatPatterns.super.onAny(owner, patterns, handler); // shares patterns with another list
             }
