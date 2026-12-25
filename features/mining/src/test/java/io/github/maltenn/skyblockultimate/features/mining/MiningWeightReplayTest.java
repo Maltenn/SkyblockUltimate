@@ -106,6 +106,8 @@ class MiningWeightReplayTest {
         assertEquals(33.05, values.get(Id.of("mining.weight")).orElseThrow());
         warp("mining_3");
         powder();
+        assertEquals("1,415.06", WeightCard.format(141_506));
+        assertEquals("−1,000.10", WeightCard.format(-100_010));
         var card = values.get(WeightCard.KEY).orElseThrow();
         assertTrue(card.score().startsWith("at least "));
         assertTrue(MiningTest.plain(card.render(true)).contains("Open your HotM menu"));
