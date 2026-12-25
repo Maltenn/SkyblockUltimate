@@ -83,8 +83,14 @@ public final class MenuTypes {
                     "Inferno Minion IX", "Inferno Minion VIII", "Inferno Minion I", "Chicken Minion XI", "Redstone Minion IV"),
             /* Source: live recording 2026-12-14; VERIFIED */
             verified("bazaar_category", "Bazaar ➜ (?<detail>.+)", "Bazaar ➜ Farming"),
-            /* Source: live recording 2026-12-14; VERIFIED */
-            verified("bazaar_item", "(?<category>[^➜]+) ➜ (?<detail>.+)", "Farming ➜ Wheat"),
+            /* Source: live recording 2026-12-14; VERIFIED. Stats, SkyBlock XP tasks, guides, The Hex, minion
+               collections and experiments use the same arrow: titles from our recordings, SkyHanni and Skyblocker. */
+            verified("bazaar_item", "(?!(?:\\(\\d+/\\d+\\) )?(?:(?:Stats|Tasks|(?:Rift )?Guide|Core|Event|Story|Slaying"
+                            + "|Miscellaneous|Essence Shop|Dungeon|Complete Dungeons|The Hex|Superpairs|Chronomatron"
+                            + "|Ultrasequencer) ➜ |.+ ➜ (?:Flat Bonuses|Additive Buffs|Minions|.+ Milestones)$))"
+                            + "(?<category>[^➜]+) ➜ (?<detail>.+)",
+                    "Farming ➜ Wheat", "Cobblestone ➜ Instant Buy", "Arachnids ➜ Enchanted String",
+                    "Oddities ➜ Essence", "Oddities ➜ Events"),
             /* Source: SkyHanni AuctionHouseCopyUnderbidPrice.kt, HideNotClickableItemsFeature.kt; OBSERVED */
             observed("create_bin_auction", "SkyHanni AuctionHouseCopyUnderbidPrice.kt, HideNotClickableItemsFeature.kt", "Create BIN Auction", "Create BIN Auction"),
             /* Source: SkyHanni HideNotClickableItemsFeature.kt; OBSERVED */

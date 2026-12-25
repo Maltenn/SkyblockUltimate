@@ -491,6 +491,15 @@ class CombatTest {
         assertEquals("Voidgloom Seraph", harness.session().mobs().ownBoss().orElseThrow().name());
     }
 
+    /** The stack as recorded on 2026-12-14: Hypixel's own icon and no skull. */
+    @Test
+    void liveBossTagWithoutASkullIsYourBoss() {
+        harness.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
+                tag(21, "[Lv393] \uE078 Voidgloom Seraph II 30 Hits", 67.4),
+                tag(22, "03:59", 67.1), tag(23, "Me's SLAYER BOSS", 66.8))));
+        assertEquals("30 hits", values.get(BossHighlight.PHASE).orElseThrow());
+    }
+
     @Test
     void compactRngAndRenamedBossesKeepTheirQuestKeys() {
         harness.accept(sidebar("Slayer Quest", "Atoned Horror V", "(1,000/10k) Combat XP"));
