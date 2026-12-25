@@ -22,6 +22,9 @@ TYPES = {"Sword", "Longsword", "Gauntlet", "Bow", "Fishing Rod", "Farming Tool",
          "Chestplate", "Leggings", "Boots", "Necklace", "Cloak", "Belt", "Gloves", "Bracelet", "Shears", "Vacuum",
          "Wand", "Shovel"}
 ROMAN = {"I": 1, "II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6, "VII": 7, "VIII": 8, "IX": 9, "X": 10}
+# Part of Looting since 0.27.3 (wiki, Looting). An old item may still carry one, so its top level stays,
+# but no table and no shop has it, and so nobody is told to add it.
+MERGED = {"luck", "chance"}
 OUT = pathlib.Path(__file__).resolve().parents[2] / "features/items/src/main/resources/data/items/enchants.tsv"
 
 
@@ -71,8 +74,9 @@ def main():
             print("left out, no known item type:", enchant, found["Applied To:"])
             continue
         title = next(line for line in levels[top] if re.fullmatch(r"\S.* (?:[IVX]+|\d+)", line))
-        read[enchant] = (title.rsplit(" ", 1)[0], top, span(found["Sources:"], "Enchantment Table")[1],
-                         span(found["Sources:"], "Bazaar")[0], types, found["Conflicts:"])
+        sources = [] if enchant in MERGED else found["Sources:"]
+        read[enchant] = (title.rsplit(" ", 1)[0], top, span(sources, "Enchantment Table")[1],
+                         span(sources, "Bazaar")[0], types, found["Conflicts:"])
     ids = {row[0]: enchant for enchant, row in read.items()}
     lines = ["# From NotEnoughUpdates-REPO (MIT, enchants.LICENSE.txt), commit " + commit
              + ". Rebuild with tools/recipes/build_enchants.py.",

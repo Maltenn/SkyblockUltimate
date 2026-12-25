@@ -48,14 +48,15 @@ final class ExpShareMeter {
     }
 
     /**
-     * What one skill XP is worth to a pet of a skill, the same in both mods that estimate it (SkyHanni,
-     * Skysoft): a pet of another skill gets a third, or a twelfth of enchanting and alchemy.
+     * What one skill XP is worth to a pet of a skill: a pet of another skill gets a third, or a twelfth of
+     * enchanting and alchemy. Fishing counts half more. Mining did until 2026-08-04 (wiki, Pets); SkyHanni and
+     * Skysoft still have it.
      */
     static OptionalDouble worth(String pet, String skill) {
         if (!PAYING.contains(skill)) return OptionalDouble.empty();
         boolean own = pet.equals("All") || pet.equals(skill);
         return OptionalDouble.of(switch (skill) {
-            case "Mining", "Fishing" -> own ? 1.5 : 0.5;
+            case "Fishing" -> own ? 1.5 : 0.5;
             case "Enchanting", "Alchemy" -> own ? 1 : 1.0 / 12;
             default -> own ? 1 : 1.0 / 3;
         });
