@@ -68,7 +68,13 @@ class InventoryHudTest {
         game.kernel().events().post(new InventorySnapshot(slots));
     }
 
-    @Test void coalescesStorageIgnoresHotbarAndHidesEmpty() {
+    private int icons() {
+        return card(BAG).toString().split("ItemIcon", -1).length - 1;
+    }
+
+    @Test void nearlyFullCoalescesAndIgnoresTheHotbar() {
+        settings.set(MODE, "low");
+        settings.set(FREE_SLOTS, true);
         for (int i = 1; i <= 23; i++) fill(i);
         game.ticks(4);
         assertNull(value("main_free"));
@@ -80,23 +86,69 @@ class InventoryHudTest {
         settings.set(THRESHOLD, 3L);
         fill(24);
         game.ticks(5);
-        String grid = card(BAG).toString();
-        assertEquals(24, grid.split("ItemIcon", -1).length - 1);
-        assertFalse(grid.contains("MENU"));
-        settings.set(COMPACT, true);
-        assertFalse(card(BAG).toString().contains("ItemIcon"));
+        assertEquals(24, icons());
+        assertFalse(card(BAG).toString().contains("MENU"));
+        fill(0);
+        game.ticks(5);
+        assertEquals(Element.EMPTY, card(BAG));
+        assertTrue(game.alerts().isEmpty());
+    }
+
+    @Test void theCountIsALookOfItsOwn() {
+        settings.set(LOOK, "count");
+        fill(27);
+        game.ticks(5);
+        assertEquals(0, icons());
+        assertTrue(card(BAG).toString().contains("Full"));
         assertTrue(card(BAG).toString().contains("Bar["));
         var widget = game.hud().widget(BAG);
         assertTrue(widget.content().apply(widget.previewReader()).toString().contains("Bar["));
-        fill(27);
-        game.ticks(5);
-        assertTrue(card(BAG).toString().contains("Full"));
-        settings.set(MODE, "always");
+    }
+
+    @Test void staysOnScreenAlsoWhenEmpty() {
         fill(0);
         game.ticks(5);
         assertEquals(27L, value("main_free"));
-        assertEquals(Element.EMPTY, card(BAG));
-        assertTrue(game.alerts().isEmpty());
+        assertNotEquals(Element.EMPTY, card(BAG));
+        assertEquals(0, icons());
+    }
+
+    @Test void theHotbarStandsUnderTheStorageAndATallOneIsTurned() {
+        settings.set(HOTBAR, true);
+        fill(27);
+        game.ticks(5);
+        assertEquals(28, icons());
+        assertEquals("9 10 11 12 13 14 15 16 17", order(9));
+        settings.set(SHAPE, "tall");
+        // The hotbar is the last column; only its ninth slot holds something.
+        assertEquals("9 18 27 10 19 28 11 20 29", order(9));
+        assertTrue(order(99).endsWith("17 26 35 8"));
+        settings.set(HOTBAR, false);
+        assertEquals(27, icons());
+        assertEquals("9 18 27 10", order(4));
+    }
+
+    /** The inventory slots of the first pictures, in the order they are drawn. */
+    private String order(int count) {
+        return java.util.regex.Pattern.compile("slot:(\\d+)").matcher(card(BAG).toString()).results().limit(count)
+                .map(found -> found.group(1)).collect(java.util.stream.Collectors.joining(" "));
+    }
+
+    @Test void howSolidItIsIsThePlayersChoice() {
+        fill(1);
+        game.ticks(5);
+        settings.set(BACKGROUND, 20L);
+        settings.set(ITEMS, 50L);
+        String slots = card(BAG).toString();
+        assertTrue(slots.contains("percent=20"), slots);
+        assertTrue(slots.contains("opacity=0.5"), slots);
+        settings.set(ARMOR, "always");
+        wear("FIRST");
+        assertTrue(card(SUIT).toString().contains("percent=20"));
+        settings.set(LOOK, "card");
+        assertFalse(card(BAG).toString().contains("percent="));
+        assertTrue(card(BAG).toString().contains("opacity=0.5"));
+        assertFalse(card(SUIT).toString().contains("percent="));
     }
 
     private void frame(int width, int height) {
@@ -104,7 +156,6 @@ class InventoryHudTest {
     }
 
     @Test void countOverlayAndStableVisibleData() {
-        settings.set(MODE, "always");
         var stack = new SkyblockItem("STONE", java.util.Optional.empty(), "Stone", List.of(), 64,
                 java.util.Optional.empty(), "", false, java.util.Optional.empty(), 0, 0, false,
                 Map.of(), Map.of(), List.of(), java.util.Optional.empty(), Map.of());
@@ -118,7 +169,6 @@ class InventoryHudTest {
     }
 
     @Test void detailsKeyAndDisable() {
-        settings.set(MODE, "always");
         fill(1);
         game.ticks(5);
         assertNotEquals(Element.EMPTY, card(BAG));

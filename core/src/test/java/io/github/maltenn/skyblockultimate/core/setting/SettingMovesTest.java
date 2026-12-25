@@ -28,6 +28,12 @@ class SettingMovesTest {
     }
 
     @Test
+    void theInventoryThatWasACountStaysOne() {
+        moves("\"everyday.inventory_hud.compact\":true", "\"everyday.inventory_hud.look\":\"count\"");
+        moves("\"everyday.inventory_hud.compact\":false", "");
+    }
+
+    @Test
     void theAirWarningThatSpokeWhileLowAirWasOffIsLowAirNow() {
         moves("""
                 "fishing.air.enabled":false,"everyday.extra_stats.air_alert_seconds":7,"everyday.extra_stats.air_sound":false

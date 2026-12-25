@@ -55,6 +55,13 @@ public final class AlphaPainter implements Painter {
     }
 
     @Override
+    public void item(String itemId, float x, float y, float size, float opacity) {
+        if (alpha >= ITEM_THRESHOLD) {
+            target.item(itemId, x, y, size, opacity * alpha);
+        }
+    }
+
+    @Override
     public void worn(List<WornPiece> pieces, float x, float y, float width, float height) {
         if (alpha >= ITEM_THRESHOLD) {
             target.worn(pieces, x, y, width, height);

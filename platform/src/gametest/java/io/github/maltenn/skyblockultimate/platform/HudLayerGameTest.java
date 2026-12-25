@@ -18,7 +18,9 @@ import io.github.maltenn.skyblockultimate.features.everyday.HudLayerFeature;
 import io.github.maltenn.skyblockultimate.features.everyday.InventoryHud;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.platform.ui.ClearItems;
 import io.github.maltenn.skyblockultimate.platform.ui.HudEditorScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.Looks;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -214,6 +216,58 @@ final class HudLayerGameTest {
         context.getInput().releaseKey(InputConstants.KEY_LALT);
         context.waitTicks(8);
         check.accept("inventory folds on release", !visible(bag));
+        inventoryLooks(settings, bag, armor, gear);
+    }
+
+    /** The player's real stacks, see-through, in each look and shape: on screen without a key. */
+    private void inventoryLooks(SettingsStore settings, Id... cards) {
+        long clear = context.computeOnClient(c -> ClearItems.drawn());
+        context.runOnClient(c -> {
+            var ids = List.of("DIAMOND_PICKAXE", "WHEAT", "ENDER_PEARL", "EMERALD", "GOLDEN_CARROT", "BLAZE_ROD", "BONE", "COAL");
+            var slots = new java.util.HashMap<Integer, SkyblockItem>();
+            for (int i = 0; i < 33; i++) {
+                if (i % 7 == 5) continue;
+                String id = ids.get(i % ids.size());
+                slots.put(i, new SkyblockItem(id, java.util.Optional.empty(), id, List.of(), i % 8 == 0 ? 1 : 7 * i % 64 + 1,
+                        java.util.Optional.empty(), "", false, java.util.Optional.empty(), 0, 0, false,
+                        java.util.Map.of(), java.util.Map.of(), List.of(), java.util.Optional.empty(), java.util.Map.of()));
+            }
+            slots.put(9, slots.get(0));
+            mod.kernel().events().post(new InventorySnapshot(slots));
+            var worn = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE);
+            worn.setDamageValue(900);
+            c.player.getInventory().setItem(9, worn);
+            settings.override(InventoryHud.MODE, "always");
+        });
+        String before = context.computeOnClient(c -> Looks.current(settings));
+        try {
+            for (String look : Looks.LEVELS) {
+                context.runOnClient(c -> Looks.choose(settings, look));
+                context.waitTicks(8);
+                check.accept("inventory always on screen, " + look, visible(cards[0]));
+                context.takeScreenshot("sbu-gametest-inventory-" + look);
+            }
+            for (int i = 0; i < 2; i++) {
+                long items = i == 0 ? 100 : 30;
+                context.runOnClient(c -> {
+                    settings.override(InventoryHud.ITEMS, items);
+                    settings.override(InventoryHud.BACKGROUND, 0L);
+                    settings.override(InventoryHud.SHAPE, "tall");
+                    settings.override(InventoryHud.HOTBAR, true);
+                });
+                context.waitTicks(8);
+                context.takeScreenshot("sbu-gametest-inventory-items-" + items);
+            }
+            check.accept("items drawn see-through", ClearItems.available() && context.computeOnClient(c -> ClearItems.drawn()) > clear);
+        } finally {
+            context.runOnClient(c -> {
+                c.player.getInventory().setItem(9, net.minecraft.world.item.ItemStack.EMPTY);
+                for (Setting<?> setting : List.of(InventoryHud.ITEMS, InventoryHud.BACKGROUND, InventoryHud.SHAPE, InventoryHud.HOTBAR)) {
+                    settings.clearOverride(setting);
+                }
+                Looks.choose(settings, before);
+            });
+        }
     }
 
     private static HudWidget sample(Id id, String text) {

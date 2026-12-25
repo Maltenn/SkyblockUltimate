@@ -203,6 +203,7 @@ final class DiagnosticsGather {
         flag(result, "First-person held item", HeldItemHook::available);
         flag(result, "Still held item", HeldStillHook::available);
         flag(result, "Smooth swap", SmoothSwapHook::available);
+        flag(result, "See-through items", io.github.maltenn.skyblockultimate.platform.ui.ClearItems::available);
         flag(result, "Item animation", ItemFlourishHook::available);
         flag(result, "Screen effects", ScreenEffectHook::available);
         flag(result, "Head icon size", HeadSizeHook::available);

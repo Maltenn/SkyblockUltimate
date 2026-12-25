@@ -84,6 +84,7 @@ public final class MinecraftPainter implements Painter {
     private final WornFigure figure = new WornFigure();
     private boolean figureBroken;
     private final Map<String, ItemStack> items = new HashMap<>();
+    private final Map<String, Mine> slots = new HashMap<>();
     private final Map<String, PlayerInfo> faces = new HashMap<>();
     private ClientPacketListener facesFrom;
     /** Reused for every rounded shape, so drawing one allocates nothing. */
@@ -411,7 +412,56 @@ public final class MinecraftPainter implements Painter {
     }
 
     @Override
+    public void item(String itemId, float x, float y, float size, float opacity) {
+        if (opacity <= 0) {
+            return;
+        }
+        float before = ClearItems.opacity(opacity);
+        try {
+            item(itemId, x, y, size);
+        } finally {
+            ClearItems.opacity(before);
+        }
+    }
+
+    /** A slot of the player's inventory, see {@link Element.ItemIcon#SLOT}. */
+    private record Mine(int slot, String otherwise) {
+        static Mine of(String id) {
+            int bar = id.indexOf('|');
+            String number = id.substring(Element.ItemIcon.SLOT.length(), bar < 0 ? id.length() : bar);
+            return new Mine(Integer.parseInt(number), bar < 0 ? "" : id.substring(bar + 1));
+        }
+    }
+
+    private void mine(String itemId, float x, float y, float size) {
+        if (slots.size() > 500) {
+            slots.clear();
+        }
+        Mine mine = slots.computeIfAbsent(itemId, Mine::of);
+        var player = Minecraft.getInstance().player;
+        ItemStack stack = player == null ? ItemStack.EMPTY : player.getInventory().getItem(mine.slot);
+        if (stack.isEmpty()) {
+            if (!mine.otherwise.isEmpty()) {
+                item(mine.otherwise, x, y, size);
+            }
+            return;
+        }
+        Matrix3x2fStack pose = graphics.pose();
+        pose.pushMatrix();
+        pose.translate(x, y);
+        pose.scale(size / 16f);
+        graphics.item(stack, 0, 0);
+        // Without a count: the card writes its own, large enough to read.
+        graphics.itemDecorations(Minecraft.getInstance().font, stack, 0, 0, "");
+        pose.popMatrix();
+    }
+
+    @Override
     public void item(String itemId, float x, float y, float size) {
+        if (itemId.startsWith(Element.ItemIcon.SLOT)) {
+            mine(itemId, x, y, size);
+            return;
+        }
         if (Ui.COIN.equals(itemId)) {
             coin(x, y, size);
             return;

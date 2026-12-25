@@ -21,6 +21,23 @@ public sealed interface ColorRef {
         }
     }
 
+    /** A theme colour at a strength of its own, whatever the theme's alpha is. Make one with {@link #withOpacity}. */
+    record Clear(Token of, int percent) implements ColorRef {
+        public Clear {
+            Objects.requireNonNull(of);
+            percent = Math.clamp(percent, 0, 100);
+        }
+    }
+
+    /** This colour at {@code percent} opacity, 0 (not drawn) to 100 (solid). */
+    default ColorRef withOpacity(int percent) {
+        return switch (this) {
+            case Fixed fixed -> new Fixed(Math.round(Math.clamp(percent, 0, 100) * 2.55f) << 24 | fixed.argb & 0xFFFFFF);
+            case Token token -> new Clear(token, percent);
+            case Clear clear -> new Clear(clear.of, percent);
+        };
+    }
+
     static ColorRef argb(int argb) {
         return new Fixed(argb);
     }

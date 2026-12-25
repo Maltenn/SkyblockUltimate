@@ -153,6 +153,10 @@ Read the last one before picking up anything the other side started.
   `PurseChanged.difference()` alone: sales and collected auctions are no loot. Sack loot goes through `SackGains`, so
   what a compactor makes counts once.
 
+- **See-through inventory (Marc, 2026-12-25):** `everyday.inventory_hud` is now an always-on copy of the player's slots, also a part of the setup
+  tour. New experimental api for any card: `Ui.slots`, `ItemIcon(id, size, opacity)`, `ItemIcon.SLOT` (the real stack in a slot) and
+  `ColorRef.withOpacity`. A tour part for a feature stays out of the style codes and the launcher.
+
 - **Batch #1205 (2026-12-23):** City Project (`items.city_project`), Fruit Bowl (`everyday.fruit_bowl`), clear shortbows
   (`items.shortbow_overlay`, adds the experimental `CooldownShades`), Harp lanes (`items.harp`, adds the experimental
   `Tooltips.hideMenu`), duplicate enchantments (adds the experimental `Tooltips.filterEnchantments`), Brewing Stand labels,

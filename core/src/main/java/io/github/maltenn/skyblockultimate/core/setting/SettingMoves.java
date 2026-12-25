@@ -25,6 +25,7 @@ final class SettingMoves {
         moves.breakerSlot();
         moves.trophyFish();
         moves.sackAlert();
+        moves.inventoryLook();
     }
 
     /** Speed, air and vitality warned too, but only while Low air was off. Who set that up keeps a warning. */
@@ -92,6 +93,13 @@ final class SettingMoves {
     /** "Small notice with picture" is what every small notice looks like now. */
     private void sackAlert() {
         if ("title".equals(text("items.sack_watch.alert"))) put("items.sack_watch.alert", new JsonPrimitive("toast"));
+    }
+
+    /** The inventory on screen has a choice of looks now; one of them was a switch. */
+    private void inventoryLook() {
+        if (is(take("everyday.inventory_hud.compact"), true)) {
+            saved.putIfAbsent(id("everyday.inventory_hud.look"), new JsonPrimitive("count"));
+        }
     }
 
     private static Id id(String id) {

@@ -36,7 +36,7 @@ public final class DrawList implements Painter {
     /** Set on the operation that fills a meter, so {@link ListChange} can ease it. */
     private static final int GAUGE = 1 << 8;
     /** How many floats, ints and objects each operation holds, by its number. */
-    private static final int[] FLOATS = {0, 5, 6, 2, 3, 4, 0, 3, 0, 6, 6, 7, 6, 7, 6, 0, 4};
+    private static final int[] FLOATS = {0, 5, 6, 2, 4, 4, 0, 3, 0, 6, 6, 7, 6, 7, 6, 0, 4};
     private static final int[] INTS = {0, 1, 1, 2, 0, 0, 0, 0, 0, 3, 3, 2, 0, 1, 2, 0, 0};
     private static final int[] OBJECTS = {0, 0, 0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1};
     private static final TextShadow[] SHADOWS = TextShadow.values();
@@ -135,11 +135,16 @@ public final class DrawList implements Painter {
 
     @Override
     public void item(String itemId, float x, float y, float size) {
-        if (fade < 0.5f) {
+        item(itemId, x, y, size, 1);
+    }
+
+    @Override
+    public void item(String itemId, float x, float y, float size, float opacity) {
+        if (fade < 0.5f || opacity <= 0) {
             return; // an icon cannot be drawn half there
         }
         op(ITEM);
-        f(x, y, size);
+        f(x, y, size, opacity);
         o(itemId);
     }
 
@@ -351,8 +356,12 @@ public final class DrawList implements Painter {
                     oi += 2;
                 }
                 case ITEM -> {
-                    painter.item((String) objects[oi], fl[fi], fl[fi + 1], fl[fi + 2]);
-                    fi += 3;
+                    if (fl[fi + 3] < 1) {
+                        painter.item((String) objects[oi], fl[fi], fl[fi + 1], fl[fi + 2], fl[fi + 3]);
+                    } else {
+                        painter.item((String) objects[oi], fl[fi], fl[fi + 1], fl[fi + 2]);
+                    }
+                    fi += 4;
                     oi += 1;
                 }
                 case WORN -> {

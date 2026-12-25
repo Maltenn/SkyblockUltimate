@@ -125,6 +125,19 @@ final class SetupGameTest {
         click(tour(t -> t.hitRect("Reset")));
         click(tour(t -> t.optionRect("Show me", "Typing")));
         shot("chat-typing");
+        go("inventory");
+        check.accept("setup: no inventory on screen until asked", !own(Looks.INVENTORY));
+        click(tour(t -> t.optionRect("On my screen", "")));
+        check.accept("setup: the inventory is on screen", own(Looks.INVENTORY));
+        point(new Rect(1, 1, 1, 1));
+        shot("inventory-on");
+        click(tour(t -> t.optionRect("Shape", "Tall")));
+        click(tour(t -> t.optionRect("Hotbar too", "")));
+        click(tour(t -> t.optionRect("Rarity colors", "")));
+        point(new Rect(1, 1, 1, 1));
+        shot("inventory-tall");
+        click(tour(t -> t.hitRect("Reset")));
+        check.accept("setup: Reset takes the inventory away", !own(Looks.INVENTORY) && "wide".equals(own(Looks.INVENTORY_SHAPE)));
         go("scoreboard");
         click(tour(t -> t.optionRect("Pictures", "")));
         check.accept("setup: a switch switches", !own(VanillaStyle.SCOREBOARD_ICONS));
@@ -310,8 +323,11 @@ final class SetupGameTest {
         for (int i = 1; i <= last; i++) {
             int page = i;
             context.runOnClient(client -> ((WelcomeScreen) client.gui.screen()).go(page));
+            boolean bag = tour(WelcomeScreen::part).equals("inventory");
+            if (bag) context.runOnClient(client -> mod.kernel().settings().override(Looks.INVENTORY, true));
             context.waitTicks(12);
             shot(look + "-" + scale + "-" + i + "-" + tour(WelcomeScreen::part));
+            if (bag) context.runOnClient(client -> mod.kernel().settings().clearOverride(Looks.INVENTORY));
         }
         key(InputConstants.KEY_ESCAPE);
     }
