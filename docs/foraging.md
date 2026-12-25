@@ -1821,6 +1821,11 @@ collection records with Sweep increases and mid-contest records with encourageme
 interleaved, interactive or unrecognised lines stay intact. Disable `foraging.contest.compact`
 to keep the full text while still tracking results.
 
+**Daily bonus · Open** on the running contest's card: the first three contests of a real day pay extra Heart of the
+Forest XP. No source says whether both hosts count together or when the day turns, so the row shows only with fewer than
+three results from both hosts in the last 24 hours, which is right either way (`foraging.contest_bonus`). It never says
+"used up", and it stays away for the first day, because earlier contests are not known. Contests played without the mod are not seen.
+
 The tracker keeps five results per sister and each highest observed score. Feesh's
 StarlynContests.kt gives 10 to 45 coupons in steps of five from Common to Special.
 Forest Essence runs from 10 to 80 for Agatha and 20 to 90 for Miria in steps of ten.

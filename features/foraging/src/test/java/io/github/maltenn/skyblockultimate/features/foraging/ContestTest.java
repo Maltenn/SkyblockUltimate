@@ -142,6 +142,33 @@ class ContestTest {
         assertTrue(values.get(LEFT).isEmpty());
     }
 
+    private boolean bonus() {
+        var log = CouponReadTest.item("FIG_LOG", "Fig Log", 2);
+        game.kernel().events().post(new InventorySnapshot(Map.of()));
+        board("Agatha's Contest 5m28s");
+        game.kernel().events().post(new InventorySnapshot(Map.of(0, log)));
+        assertTrue(values.get(LEFT).isPresent());
+        boolean open = values.get(BONUS).orElse(false);
+        block("Agatha", RANK, SCORE, PLACE);
+        assertTrue(values.get(BONUS).isEmpty());
+        return open;
+    }
+
+    @Test void theDailyBonusIsNamedOnlyWhileItIsSure() {
+        assertFalse(bonus(), "contests before the mod was installed are not known");
+        now = now.plusSeconds(86_401);
+        assertTrue(bonus());
+        now = now.plusSeconds(1200);
+        assertTrue(bonus());
+        game.warp("mini2", "foraging_3", "Apple", A);
+        block("Miria", RANK, SCORE, PLACE);
+        game.warp("mini3", "foraging_2", "Apple", A);
+        now = now.plusSeconds(1200);
+        assertFalse(bonus(), "three in a day, one of them with the other host");
+        now = now.plusSeconds(86_401);
+        assertTrue(bonus());
+    }
+
     @Test void pairedCollectionAndEncouragement() {
         board("Agatha's Contest 5m28s");
         String keep = StarlynPatterns.KEEP.examples().getFirst();
