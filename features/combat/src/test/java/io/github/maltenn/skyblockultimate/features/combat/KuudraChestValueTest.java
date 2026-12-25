@@ -51,6 +51,15 @@ class KuudraChestValueTest {
     }
 
     @Test
+    void aFeatherWithoutAnNpcPriceDoesNotHideTheChest() {
+        prices.name("REWARD", "Reward").npc("REWARD", 5000).lowestBin("REWARD", 9000);
+        var chest = lore("Paid", KeyTier.HOT, List.of("Contents", "Reward", "Cost", "Hot Kuudra Key")).afterReroll();
+        assertNull(price(chest, prices, book, full).net(), "On the market its price is missing");
+        prices.valuation(Valuation.NPC);
+        assertNotNull(price(chest, prices, book, full).net());
+    }
+
+    @Test
     void colorsExactArmorAndUnknownStars() {
         prices.lowestBin("ESSENCE_CRIMSON", 10).name("CRIMSON_HELMET", "Crimson Helmet")
                 .lowestBin("CRIMSON_HELMET", 100);

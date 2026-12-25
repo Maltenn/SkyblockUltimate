@@ -171,7 +171,8 @@ final class KuudraChestValue {
         if (options.kismet() && chest.rerolled()) {
             var feather = prices.worthOf("KISMET_FEATHER");
             if (feather.isPresent()) kismet = Math.round(feather.getAsDouble());
-            else missing.add("Kismet Feather");
+            // Without a market nobody paid coins for it, and the chest still has its worth.
+            else if (!npc) missing.add("Kismet Feather");
         }
         Long net = value == null || cost == null || !missing.isEmpty() ? null : value - cost - kismet;
         Long bestUse = net != null && Math.round(total + gain) > value
