@@ -1100,14 +1100,23 @@ threefold between runs: read them as "about". "Before" is the first version (#12
 gets 16 chunks drawn wherever ground is remembered. For a feature the player switches on that is the point. For a default
 it would undo a choice made for a weak PC.
 
+**On a real graphics card** (RTX 5080, Ryzen 7 9800X3D, 1920 x 1080, with Sodium, 2026-12-25, #1458) remembered ground adds
+this to each frame:
+
+| Distance | Whole frame | Client thread | Graphics card | Sections drawn |
+| --- | --- | --- | --- | --- |
+| 8 chunks | 0.018 ms (noise 0.032) | 0.011 ms | 0.011 ms | 84 to 220 |
+| 16 chunks | 0.029 ms (noise 0.005) | 0.017 ms | 0.044 ms | 84 to 768 |
+| 32 chunks | 0.062 ms (noise 0.041) | 0.049 ms (noise 0.049) | 0.053 ms | 84 to 1,175 |
+
+A frame of the bare test scene takes 0.16 ms, so compare the milliseconds with a real frame (6.9 ms at 144 FPS), not with
+that. Two earlier runs counted frames a second and showed about 500 every time, on and off: the window held them there. So
+the test no longer hands its frames to the window.
+
 ### Not verified yet
 
-- **What it costs on a real graphics card**, with and without Sodium. Here the picture is drawn by the processor, which says
-  nothing. `-PsbuTerrain=cost` prints the time of a whole frame, of the client thread and of the graphics card, with and
-  without remembered ground at 8, 16 and 32 chunks: run it on a PC with a graphics card (also with
-  `-PsbuMods=<folder with Sodium>`). Two runs on an RTX 5080 (2026-12-25) counted frames a second and showed about 500 every
-  time, on and off: the window held them there, so they say nothing about the cost. The test no longer hands its frames to
-  the window for that reason.
+- **A slower PC**, and Sodium against the plain game on a real graphics card. Measure with `-PsbuTerrain=cost`, also with
+  `-PsbuMods=<folder with Sodium>`: 8 minutes, and nothing else may use the PC.
 - **Real islands on Hypixel:** how many chunks the server sends there (if it sends 8 or more, a distance of 8 adds nothing),
   how large the files get (the Hub and the Crimson Isle are built denser than this test's terrain), whether the "map has
   changed" check holds on a real rebuild, and that nothing shows in a dungeon or on a private island.
