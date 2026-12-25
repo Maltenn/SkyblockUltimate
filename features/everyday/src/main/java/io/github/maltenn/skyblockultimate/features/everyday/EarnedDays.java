@@ -39,6 +39,9 @@ final class EarnedDays {
 
     /** @return whether there is something new to save */
     boolean today(LocalDate day, long coins, String most) {
+        // The clock or the time zone went back: the counters start again, what the day had already earned stays.
+        Day kept = days.get(day);
+        if (kept != null && kept.coins >= coins && days.higherKey(day) != null) return false;
         var now = new Day(coins, most);
         if (coins == 0 ? days.remove(day) == null : now.equals(days.put(day, now))) return false;
         while (days.size() > KEPT) days.pollFirstEntry();
