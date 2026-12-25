@@ -246,6 +246,7 @@ with a ping); settings `dungeons.score.s_alert`, `dungeons.score.s_plus_alert`. 
 `dungeon.floor`, `dungeon.seconds`, `dungeon.score`, `dungeon.rank`, `dungeon.secrets_needed`,
 `dungeon.crypts`, `dungeon.deaths`, `dungeon.puzzles`, `dungeon.full_speed_left`. Trigger
 `dungeon.score_reached` (`score` 270 or 300).
+The first two also come without the score card, from the copilot or the map (`RunFacts`).
 
 ### One card for the whole run
 

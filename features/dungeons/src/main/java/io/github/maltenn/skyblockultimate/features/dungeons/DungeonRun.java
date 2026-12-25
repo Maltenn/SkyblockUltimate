@@ -89,8 +89,6 @@ public final class DungeonRun implements Feature {
         Alerts alerts = context.service(Alerts.class);
         Triggers triggers = context.service(Triggers.class);
         SkyblockState state = context.service(SkyblockState.class);
-        ValuePublisher<String> floorValue = context.own(values.publish(FLOOR));
-        ValuePublisher<Long> seconds = context.own(values.publish(SECONDS));
         ValuePublisher<Long> score = context.own(values.publish(SCORE));
         ValuePublisher<String> rank = context.own(values.publish(RANK));
         ValuePublisher<Long> secretsNeeded = context.own(values.publish(SECRETS_NEEDED));
@@ -128,8 +126,6 @@ public final class DungeonRun implements Feature {
                     + (ezpz() ? EZPZ_POINTS : 0);
             tabScore.read(state.tabList());
             var cleared = DungeonText.percent(side, DungeonText.CLEARED);
-            floorValue.set(floor);
-            seconds.set(now);
             if (now > 0) {
                 host.set(true);
             } else {
@@ -176,6 +172,7 @@ public final class DungeonRun implements Feature {
                 }
             }
         };
+        RunFacts.open(context);
         context.scheduler().every(10, read);
         read.run();
 

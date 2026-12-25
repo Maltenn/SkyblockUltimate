@@ -119,6 +119,7 @@ public final class DungeonMap implements Feature {
             boss = true;
             if (settings.get(HIDE_IN_BOSS)) stop();
         }));
+        RunFacts.open(context);
         start();
         context.scheduler().every(1, this::tick);
     }

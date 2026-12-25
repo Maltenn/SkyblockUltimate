@@ -95,6 +95,7 @@ public final class DungeonCopilot implements Feature {
         context.own(chat.on(owner, DungeonCallouts.BLOOD_DONE, m -> blood("done")));
         context.own(chat.on(owner, SplitCues.ENTRY, m -> stage("boss")));
         context.own(chat.on(owner, SplitCues.END, m -> stage("done")));
+        RunFacts.open(context);
         context.scheduler().every(1, () -> {
             if (dirty || steady.pending()) reevaluate();
         });

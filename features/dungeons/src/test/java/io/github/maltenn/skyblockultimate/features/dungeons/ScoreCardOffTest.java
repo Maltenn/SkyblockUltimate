@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -21,18 +22,26 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** A player without the score card, so nothing publishes {@code dungeon.floor} or {@code dungeon.seconds}. */
+/** A player without the score card. */
 class ScoreCardOffTest {
+    private Path folder;
+    private Instant now = Instant.EPOCH;
     private ReplayHarness game;
     private Settings settings;
     private Values values;
 
     @BeforeEach
     void start(@TempDir Path folder) {
+        this.folder = folder;
+        // None of these publishes {@code dungeon.floor}.
+        play("dungeons.stats", "dungeons.cleanup");
+    }
+
+    private void play(String... ids) {
         var module = new GeneratedModule().modules().iterator().next();
         var used = module.features().stream()
-                .filter(f -> Set.of("dungeons.stats", "dungeons.cleanup").contains(f.id().value())).toList();
-        game = ReplayHarness.withServices(folder, () -> Instant.EPOCH,
+                .filter(f -> Set.of(ids).contains(f.id().value())).toList();
+        game = ReplayHarness.withServices(folder, () -> now,
                 new ModuleDescriptor(module.id(), module.dependsOn(), used));
         settings = game.kernel().services().get(Settings.class);
         values = game.kernel().services().get(Values.class);
@@ -67,5 +76,42 @@ class ScoreCardOffTest {
         sidebar("F1", "03m 00s");
         game.accept(chat("[BOSS] Bonzo: Alright, maybe I'm just weak after all.."));
         assertEquals(Optional.of(true), values.get(DungeonCleanup.DEFEATED));
+    }
+
+    @Test
+    void theFloorIsStillKnownToEverybody() {
+        play("dungeons.score", "dungeons.map", "dungeons.copilot");
+        sidebar("F5", "02m 00s");
+        game.ticks(10);
+        settings.set(Setting.toggle("dungeons.score.enabled", true), false);
+        game.kernel().features().refresh();
+        game.ticks(10);
+        assertEquals(Optional.empty(), values.get(DungeonRun.SCORE), "the score card is off");
+        assertEquals(Optional.of("F5"), values.get(DungeonRun.FLOOR));
+        sidebar("F5", "02m 01s");
+        game.ticks(10);
+        assertEquals(Optional.of(121L), values.get(DungeonRun.SECONDS));
+        settings.set(Setting.toggle("dungeons.map.enabled", true), false);
+        game.kernel().features().refresh();
+        assertEquals(Optional.of("F5"), values.get(DungeonRun.FLOOR), "the copilot still needs it");
+        settings.set(Setting.toggle("dungeons.score.enabled", true), true);
+        game.kernel().features().refresh();
+        game.ticks(10);
+        assertEquals(Optional.of("F5"), values.get(DungeonRun.FLOOR));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "hub", null));
+        assertEquals(Optional.empty(), values.get(DungeonRun.FLOOR));
+        assertEquals(List.of(), game.errors());
+    }
+
+    @Test
+    void theCopilotStillSaysToEnterTheBoss() {
+        play("dungeons.copilot");
+        sidebar("F5", "04m 00s");
+        game.accept(chat("[BOSS] The Watcher: You have proven yourself. You may pass."));
+        for (int i = 0; i < 40; i++) {
+            now = now.plusMillis(50);
+            game.ticks(1);
+        }
+        assertEquals(Optional.of("Enter the boss"), values.get(DungeonCopilot.TEXT));
     }
 }
