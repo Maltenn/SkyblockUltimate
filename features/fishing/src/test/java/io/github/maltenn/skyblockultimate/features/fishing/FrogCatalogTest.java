@@ -17,5 +17,7 @@ class FrogCatalogTest {
         assertEquals(new FrogCatalog.Variant(FrogCatalog.byKey("reality_hopper").orElseThrow(), TrophyTier.GOLD),
                 FrogCatalog.byItemId("REALITY_HOPPER_GOLD").orElseThrow());
         assertTrue(FrogCatalog.byItemId("BLOBFISH_GOLD").isEmpty());
+        assertEquals(64, FrogCatalog.byKey("common_frog").orElseThrow().lotus(TrophyTier.DIAMOND));
+        assertEquals(128, frogs.getLast().lotus(TrophyTier.BRONZE));
     }
 }

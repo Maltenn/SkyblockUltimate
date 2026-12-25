@@ -31,6 +31,8 @@ public final class FishingClutter implements Feature {
     public static final Setting<String> SOUND_IDS = Setting.text(PREFIX + "sound_ids",
             "minecraft:entity.fishing_bobber.splash,minecraft:entity.fishing_bobber.throw,"
                     + "minecraft:entity.fishing_bobber.retrieve,minecraft:entity.generic.splash");
+    public static final Setting<Boolean> PLAYERS = Setting.toggle(PREFIX + "players", false).main();
+    public static final Setting<Long> PLAYER_RADIUS = Setting.wholeNumber(PREFIX + "player_radius", 5, 1, 10);
     public static final ValueKey<Boolean> ACTIVE = ValueKey.of("fishing.clutter_active", Boolean.class);
 
     private Settings settings;
@@ -61,6 +63,7 @@ public final class FishingClutter implements Feature {
         context.own(values.observe(FishingTracker.ACTIVE, ignored -> activity()));
         context.own(values.observe(SkyblockValues.BOBBER_TENTHS, ignored -> activity()));
         configure();
+        new NearBobber(context);
         context.scheduler().every(1, () -> {
             if (ended != null && handle != null && !settings.get(WHEN).equals("always")) {
                 update();

@@ -1,6 +1,8 @@
 package io.github.maltenn.skyblockultimate.core.ui;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.ui.Align;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
@@ -118,5 +120,56 @@ class ElementLayoutTest {
         assertEquals(new Span("1,234", ColorRef.rgb(0xFFFF55), true), spans.get(1));
         assertEquals(new Span("!", null, false), spans.get(2));
         assertEquals("Purse: 1,234!", LegacyText.strip("§6Purse: §e§l1,234§r!"));
+    }
+
+    @Test
+    void flexibleChildrenShareAColumnByWeightAndEndAlignsRight() {
+        Element column = new Element.Flow(false, List.of(new Element.Spacer(20, 10), new Element.Flex(new Element.Spacer(10, 0), 1),
+                new Element.Flex(new Element.Spacer(10, 0), 3)), 0, Align.END);
+        LayoutNode node = layout.layout(column, Constraints.loose(100, 50));
+        assertEquals(10, node.children().get(1).height());
+        assertEquals(30, node.children().get(2).height());
+        assertEquals(List.of(0f, 10f, 20f), List.of(node.childY()[0], node.childY()[1], node.childY()[2]));
+        assertEquals(10, node.childX()[1], "at the right edge");
+    }
+
+    @Test
+    void aTooNarrowLineIsCutAtTheLastWordThatHasRoom() {
+        Element text = Element.text(Span.of("Purse "), Span.of("1,234,567"));
+        java.util.function.Function<Float, String> shown = width -> {
+            DrawList list = new DrawList();
+            ElementLayout beside = layout.forNarrowPanels();
+            beside.paint(beside.layout(text, Constraints.loose(width, 100)), 0, 0, Themes.MODERN, list);
+            var painter = new RecordingPainter();
+            list.replay(painter);
+            return String.join("", painter.calls.stream().map(c -> c.replaceAll("^text (.*) \\S+ #\\w+$", "$1")).toList());
+        };
+        assertEquals("Purse 1,234,567", shown.apply(90f));
+        assertEquals("Purse 1,…", shown.apply(54f));
+        assertEquals("Purs…", shown.apply(30f));
+    }
+
+    @Test
+    void aFullPictureSquareIsOneFillAndAMeterShowsItsShare() {
+        java.util.function.Function<Element, List<String>> calls = e -> {
+            DrawList list = new DrawList();
+            layout.paint(layout.layout(e, Constraints.UNBOUNDED), 0, 0, Themes.VANILLA, list);
+            var painter = new RecordingPainter();
+            list.replay(painter);
+            return painter.calls;
+        };
+        ColorRef red = ColorRef.argb(0xFFCC2222), dark = ColorRef.argb(0xFF222222);
+        assertEquals(List.of("fill 0,0 4x4 #FFCC2222"), calls.apply(new Element.Bar(1, 4, 4, red, red)));
+        List<String> half = calls.apply(new Element.Bar(0.5f, 40, 4, red, dark));
+        assertTrue(half.contains("fill 0,0 40x4 #FF222222") && half.contains("fill 0,0 20x4 #FFCC2222"), half.toString());
+        List<String> none = calls.apply(new Element.Bar(0, 40, 4, red, dark));
+        assertTrue(none.stream().noneMatch(c -> c.endsWith("#FFCC2222")), none.toString());
+    }
+
+    @Test
+    void aWarningIsFoundWhereverItStands() {
+        Element warning = Element.text(new Span("Full", io.github.maltenn.skyblockultimate.api.ui.ThemeTokens.WARNING, false));
+        assertTrue(ElementLayout.warns(new Element.Stack(List.of(new Element.Spacer(1, 1), Element.flex(warning)), Anchor.CENTER)));
+        assertFalse(ElementLayout.warns(new Element.Stack(List.of(new Element.Spacer(1, 1), Element.text("Full")), Anchor.CENTER)));
     }
 }

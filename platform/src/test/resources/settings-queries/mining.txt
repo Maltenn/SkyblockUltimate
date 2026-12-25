@@ -13,6 +13,11 @@ emissary waypoint > mining.commission_route
 highlight goblins for commission > mining.commission_target
 commision progress > mining.commissions
 comms > mining.commissions
+call queen mismyla > mining.call
+redial fred > mining.call
+highlight completed commissions in menu > mining.commission_menu
+daily commissions left > mining.daily_commissions
+first four commissions hotm xp > mining.daily_commissions
 frozen corpse loot value > mining.corpse_profit
 vanguard corpse profit > mining.corpse_profit
 nucleus run crystals > mining.nucleus
