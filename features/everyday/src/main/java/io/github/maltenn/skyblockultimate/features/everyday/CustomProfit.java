@@ -188,7 +188,7 @@ public final class CustomProfit implements Feature {
         selected = null;
         memory = MEMORY.of(values);
         for (var a : accounts.values()) {
-            a.basket = memory.computeIfAbsent(a.spec.id(), ignored -> new ProfitBasket());
+            a.basket = a.remembered();
             a.here = false;
             a.periods.reread();
         }
@@ -356,7 +356,7 @@ public final class CustomProfit implements Feature {
             a.tracker.removeLabel("removed");
         }
         a.tracker.resetSession();
-        a.basket = new ProfitBasket();
+        a.basket = new ProfitBasket(0);
         memory.put(id, a.basket);
         a.price();
         locate();
@@ -439,12 +439,16 @@ public final class CustomProfit implements Feature {
             String prefix = "profit." + spec.id() + ".";
             tracker = context.service(Trackers.class).tracker(Id.of("custom_profit." + spec.id()));
             periods = new ProfitPeriods(tracker);
-            basket = memory.computeIfAbsent(spec.id(), ignored -> new ProfitBasket());
+            basket = remembered();
             for (Period p : ProfitPeriods.DATED) dated.put(p, values.publish(ValueKey.of(prefix + p.id(), Double.class)));
             amount = values.publish(ValueKey.of(prefix + "coins", Double.class));
             rate = values.publish(ValueKey.of(prefix + "per_hour", Double.class));
             total = values.publish(ValueKey.of(prefix + "total", Double.class));
             items = values.publish(ValueKey.of(prefix + "items", Long.class));
+        }
+
+        ProfitBasket remembered() {
+            return memory.computeIfAbsent(spec.id(), ignored -> new ProfitBasket(tracker.activeTime().toSeconds()));
         }
 
         // Dropping an item hides its history until re-added. Keep its key for a later delete.

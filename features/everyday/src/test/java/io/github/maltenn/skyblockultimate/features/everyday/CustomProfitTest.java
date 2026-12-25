@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.event.Event;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.*;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
@@ -494,4 +495,26 @@ class CustomProfitTest {
     }
 
     private io.github.maltenn.skyblockultimate.api.ui.EditList editing;
+
+    @Test void turningItOffAndOnCountsNoTimeTwice() {
+        var enabled = Setting.toggle("everyday.custom_profit.enabled", true);
+        make("Mine");
+        run("period today");
+        for (int i = 0; i < 5; i++) {
+            gain(1);
+            now = now.plusSeconds(20);
+        }
+        gain(1);
+        game.ticks(20);
+        long before = card().seconds();
+        assertEquals(100, before);
+        settings.set(enabled, false);
+        game.kernel().features().refresh();
+        settings.set(enabled, true);
+        game.kernel().features().refresh();
+        now = now.plusSeconds(10);
+        gain(1);
+        game.ticks(20);
+        assertEquals(before + 10, card().seconds());
+    }
 }

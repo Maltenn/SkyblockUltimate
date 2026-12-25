@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class ProfitBasketTest {
-    private final ProfitBasket basket = new ProfitBasket();
+    private final ProfitBasket basket = new ProfitBasket(0);
 
     @Test void windowIncludesBoundary() {
         assertFalse(basket.inWindow(0, 30));
