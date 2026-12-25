@@ -3449,6 +3449,7 @@ The feature reuses the verified `pets` menu type and pet item data for type, tie
 | `chat.experiment.claimed` | observed | SkyHanni ExperimentationTableApi.kt (claim), CompactExperimentRewards.kt (message) · `You claimed the Superpairs rewards!` |
 | `chat.experiment.drop` | observed | SkyHanni ExperimentationTableApi.kt (drop), CompactExperimentRewards.kt (drop) · ` +Metaphysical Serum` |
 | `chat.experiment.bonus_charge` | observed | SkyHanni ExperimentationTableApi.kt (renew) · `☕ You bought a bonus charge for the Experimentation Table! (1/3)` |
+| `menu.experiment.rng_meter` | observed | Skyblocker ItemUtils.java, SkyHanni ItemResolutionQuery.kt · `Experimentation Table RNG` |
 
 ## End Stone Protector (#562)
 

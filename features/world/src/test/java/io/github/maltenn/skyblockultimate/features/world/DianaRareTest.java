@@ -441,6 +441,7 @@ class DianaRareTest {
         scan(all);
         assertEquals(List.of(), limits.veils(), "The party is asked first");
         roster();
+        scan(all);
         assertEquals(java.util.Set.of(70), limits.veils().getFirst().bodies());
         assertEquals(30, limits.veils().getFirst().opacity());
         assertTrue(limits.current().local().players().isEmpty());

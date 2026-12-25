@@ -190,7 +190,7 @@ public final class HelmetLedger implements Feature {
             }));
         }
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Archfiend Helmet")
-                .placement(Placement.below(Id.of("everyday.dice_ledger"), 4)).rows(4).show(Show.WHEN_ACTIVE)
+                .placement(Placement.below(Id.of("everyday.dice_ledger"), 4)).rows(2).show(Show.WHEN_ACTIVE)
                 .activity(LAST).content(HelmetLedger::content).preview(LAST, 1L).preview(VIEW, example()).build()));
     }
 
@@ -279,7 +279,6 @@ public final class HelmetLedger implements Feature {
         View view = values.get(VIEW).get();
         Sheet sheet = view.sheet();
         var lines = new ArrayList<Element>();
-        lines.add(Ui.hint(view.period() == TrackPeriod.MAYOR ? "This SkyBlock year" : view.period().title()));
         lines.add(Ui.row("Doubled", count(sheet.doubled(), sheet.gained(), "+")));
         lines.add(Ui.row("Deleted", count(sheet.deleted(), sheet.lost(), "−")));
         for (Row row : sheet.rows()) {
@@ -293,6 +292,7 @@ public final class HelmetLedger implements Feature {
         if (view.period() != TrackPeriod.TOTAL && view.ever().priced()) {
             lines.add(Ui.row("All time", signed(view.ever().net()) + " coins"));
         }
+        lines.add(Ui.hint(view.period() == TrackPeriod.MAYOR ? "This SkyBlock year" : view.period().title()));
         Tone tone = sheet.net() > 0 ? Tone.SUCCESS : sheet.net() < 0 ? Tone.DANGER : Tone.NEUTRAL;
         return Ui.card(Ui.header("Archfiend Helmet", Ui.value(sheet.priced() ? signed(sheet.net()) + " coins" : "No price",
                 tone)), lines);

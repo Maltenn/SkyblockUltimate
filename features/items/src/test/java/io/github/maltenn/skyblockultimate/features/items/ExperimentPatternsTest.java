@@ -16,12 +16,13 @@ class ExperimentPatternsTest {
         catalog.observed("SkyHanni ExperimentationTableApi.kt and Skyblocker ChronomatronSolver.java", ADDON);
         catalog.observed("SkyHanni ExperimentationTableApi.kt and CompactExperimentRewards.kt", CLAIMED, DROP);
         catalog.observed("SkyHanni ExperimentationTableApi.kt and ExperimentationXPOverlay.kt", ENCHANTING_XP);
+        catalog.observed("Skyblocker ItemUtils.java and SkyHanni ItemResolutionQuery.kt", RNG_METER);
         assertEquals(ALL.size(), catalog.entries().size());
         for (var entry : catalog.entries()) assertEquals(Confidence.OBSERVED, entry.confidence());
     }
 
     @Test void examplesAndDistinctContexts() {
-        assertEquals(15, ALL.size());
+        assertEquals(16, ALL.size());
         for (var p : ALL) for (var example : p.examples()) {
             assertTrue(p.compiled().matcher(example).matches(), example);
         }

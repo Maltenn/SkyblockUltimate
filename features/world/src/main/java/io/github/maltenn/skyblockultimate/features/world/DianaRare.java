@@ -76,7 +76,7 @@ public final class DianaRare implements Feature {
 
     /** The mobs that are not rare. */
     public static final Setting<String> COMMON = Setting.choice(PREFIX + "common", "off", "off", "yours", "all");
-    public static final Setting<String> COLOR_COMMON = Setting.color(PREFIX + "color_common", "FF7DCFFF").onlyIfNot(COMMON, "off");
+    public static final Setting<String> COLOR_COMMON = Setting.color(PREFIX + "color_common", "FF7DCFFF").more().onlyIfNot(COMMON, "off");
 
     private static final ValueKey<Boolean> RITUAL = ValueKey.of("mayor.perk.mythological_ritual.active", Boolean.class);
     static final ValueKey<String> KIND = ValueKey.of("diana.rare_kind", String.class);
