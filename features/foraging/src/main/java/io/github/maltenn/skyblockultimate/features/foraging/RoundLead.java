@@ -33,6 +33,8 @@ final class RoundLead<T> {
     private List<Integer> answer;
     private T target;
     private Vec3 end;
+    /** What the player skipped since the last question. */
+    private T skipped;
     private boolean visited, strayed;
     /** Where the player was when another guide took over, or null while this one leads. */
     private Vec3 paused;
@@ -58,7 +60,8 @@ final class RoundLead<T> {
             strayed |= paused.distanceTo(feet) > STRAYED;
             paused = null;
         }
-        boolean vain = false;
+        T vain = skipped;
+        skipped = null;
         if (target != null && reach > 0) {
             double away = at.apply(target).distanceTo(feet);
             if (away <= reach) visited |= way.isEmpty() || left <= AROUND;
@@ -66,14 +69,15 @@ final class RoundLead<T> {
                 passed.add(target);
                 // Said once: the next visit counts anew.
                 visited = false;
-                vain = strayed = true;
+                vain = target;
+                strayed = true;
             }
         }
         passed.retainAll(places);
         if (passed.size() == places.size()) {
             passed.clear();
             // The next round does not begin with the one just left.
-            if (vain && places.size() > 1) passed.add(target);
+            if (vain != null && places.size() > 1) passed.add(vain);
         }
         var ahead = new LinkedHashSet<>(places);
         ahead.removeAll(passed);
@@ -94,6 +98,7 @@ final class RoundLead<T> {
     /** The player does not want to go there: it counts as visited in vain, and the next question leads on. */
     void skip() {
         if (target == null) return;
+        skipped = target;
         passed.add(target);
         visited = false;
         strayed = true;

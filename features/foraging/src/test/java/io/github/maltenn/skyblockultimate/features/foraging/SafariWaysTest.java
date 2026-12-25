@@ -385,9 +385,10 @@ class SafariWaysTest {
         walled = true;
         second();
         nothingForDrops();
+        press("foraging.floor_drops");
         lying = null;
         second();
-        assertEquals(next, place());
+        assertEquals(next, place(), "the key skips only what is shown");
     }
 
     @Test void theTourGivesWayToTheSearchAndToACapsule() {

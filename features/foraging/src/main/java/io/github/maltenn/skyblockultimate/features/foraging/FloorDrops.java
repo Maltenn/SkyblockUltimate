@@ -104,7 +104,7 @@ public final class FloorDrops implements Feature {
         context.own(this::stop);
         context.on(MobsUpdated.class, ignored -> displays());
         context.on(FeatureKeyPressed.class, key -> {
-            if (!key.feature().equals(context.featureId()) || touring == null || ground.waits()) return;
+            if (!key.feature().equals(context.featureId()) || touring == null || led == null || ground.waits()) return;
             tour.skip();
             guide();
         });

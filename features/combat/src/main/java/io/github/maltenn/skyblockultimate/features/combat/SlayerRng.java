@@ -110,14 +110,14 @@ final class SlayerRng {
             identified = id.isPresent();
         }));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), UPDATE, match -> {
-            if (quest != null && (expires == null || !clock.instant().isAfter(expires))) {
+            if (counting()) {
                 RngMeter previous = meter(quest);
                 update(quest, previous.afterBoss(number(match.group("xp")), observed.contains(quest)));
             }
         }));
         Settings settings = context.service(Settings.class);
         context.own(context.service(ChatFilter.class).add(context.featureId(), line ->
-                line.contains("RNG Meter - ") && settings.get(SlayerTracker.RNG_QUIET) && quest != null
+                line.contains("RNG Meter - ") && settings.get(SlayerTracker.RNG_QUIET) && counting()
                         && meter(quest).goal() > 0 && UPDATE.compiled().matcher(line).matches()
                         ? ChatFilter.Decision.HIDE : ChatFilter.Decision.KEEP));
         context.on(PricesUpdated.class, ignored -> {
@@ -154,6 +154,11 @@ final class SlayerRng {
         if (displayed != null) {
             publish(meter(displayed));
         }
+    }
+
+    /** Whether a new total in chat belongs to the quest the card shows. */
+    private boolean counting() {
+        return quest != null && (expires == null || !clock.instant().isAfter(expires));
     }
 
     void sidebar(Optional<SlayerTracker.Quest> current) {
