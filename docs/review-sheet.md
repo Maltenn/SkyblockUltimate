@@ -2,7 +2,7 @@
 
 Everything waiting on Marc's review, decision or direction, as of 2026-12-17. Grouped by urgency; each item has its context, the recommended option and links. Interactive page: https://claude.ai/artifact/UFVYNNoKi9v54FN5FnEkM7 (tick items off there). Update this file when an item is answered.
 
-29 items. *2026-12-19: Meeting topics 2 answered and removed (decisions.md).* *2026-12-24: data from other mods answered (yes, with licence and credit).* *Both price additions merged and Bobby approved, 2026-12-24.*
+30 items. *2026-12-19: Meeting topics 2 answered and removed (decisions.md).* *2026-12-24: data from other mods answered (yes, with licence and credit).* *Both price additions merged and Bobby approved, 2026-12-24.*
 
 ## Answer now
 
@@ -57,6 +57,19 @@ The Inferno minion fuel guard stops your first click on the fuel or the pickup b
 **Also:** a carry tracker (`combat-carry`) would count slayer, dungeon and Kuudra runs per customer. It sends nothing and SkyHanni has one, but Hypixel's rules list boosting as disallowed. The brief is ready; it stays on hold until you answer.
 
 **Also:** a visitor guard (`farm-visitor-guard`) would stop your first click when you are about to refuse a rare Garden visitor or accept a loss, like the Inferno guard. On hold until you answer.
+
+### 8. Six features held back for a yes or no
+
+*Marc · 5 min · found while building the 2026-12-24 batches*
+
+Each is wanted by players and possible, but close to a rule or a matter of taste. Nothing of it is built.
+
+1. **Places where Mineshaft corpses can lie.** A published MIT list has them. Marking every possible place narrows the search a lot. **Recommended:** no; keep to the distance the game's own sound gives.
+2. **A full-screen world map** of places you know. Hypixel's rules name minimaps as not allowed. **Recommended:** no.
+3. **Where to aim at the M7 dragons.** **Recommended:** no, it is close to aim help.
+4. **An outline on the player a Sven boss has possessed.** **Recommended:** yes, only for players you can already see.
+5. **Zorro's Cape:** stop the first click when you open contest rewards without it, on by default. **Recommended:** yes, one question, never a block.
+6. **The SkyShards fusion list** ([#1438](https://github.com/Maltenn/SkyblockUltimate/issues/1438)): its licence is unclear. **Recommended:** ask its author, use our own list until then.
 
 ## This week
 
