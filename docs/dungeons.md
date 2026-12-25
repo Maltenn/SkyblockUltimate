@@ -3577,8 +3577,9 @@ On by default, without a card of its own. It speaks at three moments:
 | The Catacombs Gate | The same two lines beside the menu |
 | Hover a locked party in the Party Finder | **Needs F5 clear**, or the level and the clears to it |
 
-- **Level and XP:** the dungeon tab list's `Skills: Catacombs 42: 12.3%` and each run's `+… Catacombs Experience`. The Dungeoneering menu gives
-  the level alone, then no clears are counted. The tab rounds to 0.1%, so every count is an estimate.
+- **Level and XP:** the Dungeoneering menu (`The Catacombs 24`, `Progress to Mastery 25: 37.3%`, recorded live; no number means level 0), the dungeon
+  tab list's `Skills: Catacombs 42: 12.3%` (not proven: the line is there, but the only sample we know names another skill) and each run's
+  `+… Catacombs Experience`. Menu and tab round to 0.1%, so every count is an estimate.
 - **Your XP per clear** is the average of your last five won runs on the floor you cleared last, bonuses included. Without the +40% it takes a few more.
 - **Clears of the floor before** are known from runs with the mod: a win proves its floor, standing in a floor proves the one before. Until then the
   line names the clear instead of a count, because the floor needs both. Someone far above a floor's level gets no "open now".
