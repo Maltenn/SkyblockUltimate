@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.core.text.ChatFilterRegistry;
 import io.github.maltenn.skyblockultimate.core.text.ChatInserts;
 import io.github.maltenn.skyblockultimate.core.text.ChatLayout;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
+import io.github.maltenn.skyblockultimate.domain.chat.ChatClassifier;
 import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
 import java.util.ArrayList;
@@ -83,13 +84,23 @@ public final class ChatFilterHook {
     static boolean compact(List<GuiMessage> messages, ChatFilter.Decision decision) {
         var lines = decision.block();
         boolean carry = decision.onHoverCompact().isPresent();
-        if (lines.size() < 2 || lines.size() > (carry ? ChatFilter.Decision.MAX_HOVER_LINES : 8)
-                || messages.size() < lines.size()) return false;
+        if (lines.size() < 2 || lines.size() > (carry ? ChatFilter.Decision.MAX_HOVER_LINES : 8)) return false;
+        // The filter for blank and separator lines may have hidden some of the block's own: they are only decoration.
+        int[] rows = new int[lines.size()];
+        int used = 0;
+        for (int i = lines.size() - 1; i >= 0; i--) {
+            Component text = used < messages.size() ? messages.get(used).content() : null;
+            if (text != null && lines.get(i).equals(beforeLayout(text, GameTexts.plain(text)))) rows[i] = used++;
+            else if (i < lines.size() - 1 && ChatClassifier.isSeparator(lines.get(i))) rows[i] = -1;
+            else return false;
+        }
+        if (used < 2) return false;
         var original = Component.empty();
         for (int i = 0; i < lines.size(); i++) {
-            var row = messages.get(lines.size() - 1 - i);
+            if (rows[i] < 0) continue;
+            var row = messages.get(rows[i]);
             Component text = row.content();
-            if (row.signature() != null || !lines.get(i).equals(beforeLayout(text, GameTexts.plain(text)))) return false;
+            if (row.signature() != null) return false;
             var details = new java.util.LinkedHashSet<Component>();
             if (text.<Boolean>visitUnbounded((style, part) -> {
                 if (style.getClickEvent() != null) return Optional.of(true);
@@ -98,7 +109,7 @@ public final class ChatFilterHook {
                 details.add(show.value());
                 return Optional.empty();
             }, Style.EMPTY).isPresent()) return false;
-            if (i > 0) original.append("\n");
+            if (!original.getSiblings().isEmpty()) original.append("\n");
             // A rolling summary already carries every original. Never include its obsolete label.
             if (carry && SUMMARIES.containsKey(text)) {
                 if (details.size() != 1) return false;
@@ -114,7 +125,7 @@ public final class ChatFilterHook {
         var result = new GuiMessage(top.addedTime(), summary, null, top.source(), top.tag());
         if (carry) SUMMARIES.put(summary, true);
         messages.set(0, result);
-        messages.subList(1, lines.size()).clear();
+        messages.subList(1, used).clear();
         decision.onHoverCompact().ifPresent(Runnable::run);
         return true;
     }

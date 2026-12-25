@@ -1352,7 +1352,7 @@ Leave `adjacent` off with the overhaul. Its `appearance.chat.merge_repeats` merg
 consecutive displayed copies within 10 seconds into a formatted line with a ×N
 count and keeps click events. On vanilla chat, turn `adjacent` on to hide consecutive
 copies too. This filter checks adjacency against the last arrival it saw, including
-hidden lines. It never rewrites a message.
+hidden lines. It never rewrites a message. Separator lines always stay, so a block keeps both edges.
 
 Hover text protects item details and prompts by default. A click action alone
 is invisible to the filter. Hidden copies still reach readers and rules. Filters
@@ -1491,8 +1491,7 @@ back as a title.
 
 The first filter to hide or replace a line wins. Normally Compact chat registers
 before Chat filter and Chat repeats. Unmatched lines continue down the chain.
-If Chat filter runs first and hides separators with `blank_lines`, the original
-closing border still releases the summary through raw chat dispatch.
+Only `blank_lines` runs after every other filter, so whatever folds a block still sees its edges.
 
 ### Reward summaries
 
