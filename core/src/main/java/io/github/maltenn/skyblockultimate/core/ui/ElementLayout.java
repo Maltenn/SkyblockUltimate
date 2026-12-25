@@ -266,8 +266,11 @@ public final class ElementLayout {
         }
 
         int omitted = 0;
-        // With too little room a badge waits for the texts beside it: a number counts more.
-        boolean badgesLast = narrow && h && Float.isFinite(maxMain) && n > 1 && Ui.isChip(kids.getFirst());
+        // With too little room a badge waits for the texts beside it: a number counts more. Not for a row or a
+        // column, which takes all it is given and wraps its own words.
+        boolean badgesLast = narrow && h && Float.isFinite(maxMain) && n > 1 && Ui.isChip(kids.getFirst())
+                && kids.stream().skip(1).noneMatch(k -> k instanceof Element.Flow
+                        || k instanceof Element.Flex f && f.child() instanceof Element.Flow);
         Constraints room = null;
         for (int step = 0; step < n; step++) {
             int i = badgesLast ? (step + 1) % n : step;
@@ -283,7 +286,8 @@ public final class ElementLayout {
             }
             nodes[i] = layout(kids.get(i), room);
             if (nodes[i] == OMIT) {
-                if (h) return OMIT;
+                // A badge without room goes alone; the words beside it stay.
+                if (h && !(n > 1 && Ui.isChip(kids.get(i)))) return OMIT;
                 omitted++;
                 used = Math.max(0, used - flow.gap());
                 continue;
