@@ -15,7 +15,7 @@ final class BankPatterns {
 
     /** Source: SBU 2026-12-14-menus, Deposit Coins; VERIFIED */
     static final TextPattern BALANCE = TextPattern.of("everyday.bank.balance",
-            "Current balance: (?<coins>" + AMOUNT + ")", "Current balance: 999,534,844.1", "Current balance: 43,306,443.1");
+            "Current balance: (?<coins>" + AMOUNT + ")", "Current balance: 912,345,678.9", "Current balance: 12,345,678.9");
     /** Source: SBU 2026-12-14-menus, Deposit Coins; VERIFIED */
     static final TextPattern FIRST = TextPattern.of("everyday.bank.first",
             "for your first (?<millions>[0-9]+(?:\\.[0-9]+)?) million banked coins\\.",
@@ -39,7 +39,7 @@ final class BankPatterns {
     /** Source: SBU 2026-12-14-menus, Information; VERIFIED */
     static final TextPattern MENU_INTEREST = TextPattern.of("everyday.bank.projected",
             "Projected: (?<coins>" + AMOUNT + ") coins(?: \\([0-9.]+%\\))?",
-            "Projected: 817,534.9 coins (0.082%)", "Projected: 141,582.9 coins (0.327%)");
+            "Projected: 812,345.6 coins (0.089%)", "Projected: 123,456.7 coins (0.35%)");
     /** Source: SBU 2026-12-14-menus, Bank Account Upgrades; VERIFIED */
     static final TextPattern CURRENT = TextPattern.of("everyday.bank.current",
             "This is your account!", "This is your account!");
@@ -49,10 +49,13 @@ final class BankPatterns {
     /** Source: SBU 2026-12-14-menus, Palatial Account; VERIFIED */
     static final TextPattern COST_ITEM = TextPattern.of("everyday.bank.cost_item",
             "(?<item>.+) x(?<count>[0-9][0-9,]*)", "Enchanted Gold Block x200");
-    /** The value of the Profile widget's Bank line. Source: SBU 2026-12-14_09-51-05 and 2026-12-17_14-17-23; VERIFIED */
+    /**
+     * The value of the Profile widget's Bank line; amounts in the examples are made up. Source: SBU 2026-12-14_09-51-05 and
+     * 2026-12-17_14-17-23; VERIFIED in a co-op. One amount alone (no co-op): SkyHanni TabWidget.kt; OBSERVED
+     */
     static final TextPattern TAB = TextPattern.of("everyday.bank.tab",
             "(?<main>" + AMOUNT + "|\\.\\.\\.)(?: / (?<own>" + AMOUNT + "|\\.\\.\\.))?",
-            "999.5M / 43.3M", "... / 43.3M", "1B / 43.6M", "24.6M");
+            "912.3M / 12.3M", "... / 12.3M", "1B / 12.3M", "24.6M");
     /** Source: SkyHanni PurseApi.kt, Skyblocker Utils.java; OBSERVED */
     static final TextPattern PIGGY = TextPattern.of("everyday.bank.piggy",
             "Piggy: [0-9].*", "Piggy: 423,085,766", "Piggy: 1,234.5 (-12.5)");
@@ -74,12 +77,12 @@ final class BankPatterns {
             "(?:You have just received|(?<away>Since you've been away you earned)) " + COINS
                     + " as interest in your (?<account>personal|co-op) bank account!",
             "You have just received 0 coins as interest in your personal bank account!",
-            "You have just received 817,420 coins as interest in your co-op bank account!",
+            "You have just received 812,345 coins as interest in your co-op bank account!",
             "Since you've been away you earned 1.2M coins as interest in your personal bank account!");
 
     /** Source: recording 2026-12-14-menus (tab), SkyHanni TabWidget.kt; VERIFIED */
     static final TextPattern TAB_INTEREST = TextPattern.of("tab.everyday.bank_interest",
-            "[^()]+\\((?<coins>\\d[\\d,]*(?:\\.\\d+)?[kKmMbB]?)\\)", "15 Hours (959.1k)", "14 Hours (12.1k)");
+            "[^()]+\\((?<coins>\\d[\\d,]*(?:\\.\\d+)?[kKmMbB]?)\\)", "15 Hours (812.3k)", "14 Hours (12.1k)");
 
     private BankPatterns() {}
 

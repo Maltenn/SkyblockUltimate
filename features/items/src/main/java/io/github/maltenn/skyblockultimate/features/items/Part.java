@@ -17,6 +17,19 @@ record Part(String group, String label, String id, int count, OptionalDouble uni
         return unitPrice.isPresent();
     }
 
+    /**
+     * The pet type behind a pet's name. Two keep an older id: the Iron Golem is GOLEM in the
+     * recipe catalogue, the T-Rex is in Skysoft PetInternalNames.kt.
+     */
+    static String petType(String name) {
+        String type = name.strip().toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9]+", "_");
+        return switch (type) {
+            case "IRON_GOLEM" -> "GOLEM";
+            case "T_REX" -> "TYRANNOSAURUS";
+            default -> type;
+        };
+    }
+
     static String name(String id) {
         String text = id.replace('_', ' ').toLowerCase(Locale.ROOT);
         StringBuilder result = new StringBuilder(text.length());
