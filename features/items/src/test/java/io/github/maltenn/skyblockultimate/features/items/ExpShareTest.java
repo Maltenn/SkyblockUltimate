@@ -125,6 +125,16 @@ class ExpShareTest {
         assertTrue(changes.isEmpty());
     }
 
+    /** Our Pets menu recordings show a favourite as "⭐ [Lvl 100] Mosquito". */
+    @Test void favouritesAreReadLikeOtherPets() {
+        menu("(1/3) Pets", LION, "⭐ [Lvl 100] Kuudra", MONKEY);
+        menu("Exp Sharing", "⭐ " + FIRST, LION, EMPTY);
+        assertEquals("Giraffe", view().rows().getFirst().pet().name());
+        assertEquals(20, view().rows().getFirst().pet().level());
+        assertEquals("GIRAFFE", view().rows().getFirst().pet().type());
+        assertTrue(view().kuudra());
+    }
+
     @Test void perkTransitionsAndBaselines() {
         menu("Exp Sharing", FIRST, LION, MONKEY);
         assertTrue(values.get(DIANA).isEmpty());

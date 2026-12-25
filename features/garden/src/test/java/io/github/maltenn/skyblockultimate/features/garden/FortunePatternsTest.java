@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import java.util.*;
 import io.github.maltenn.skyblockultimate.api.item.StatPatterns;
 import io.github.maltenn.skyblockultimate.domain.item.LorePatterns;
+import io.github.maltenn.skyblockultimate.domain.text.Confidence;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import static io.github.maltenn.skyblockultimate.features.garden.FortunePatterns.*;
 
@@ -12,14 +13,10 @@ class FortunePatternsTest {
     @Test void catalogueEvidenceAndStrippedGlyphs() {
         assertSame(StatPatterns.STAT, LorePatterns.STAT);
         var catalog = new PatternCatalog();
-        catalog.observed("SkyHanni FarmingFortuneDisplay.kt tablist.universal-no-color", TAB);
         catalog.observed("SkyHanni FarmingFortuneDisplay.kt tablist.cropspecific-no-color, CropType.kt", CROP);
-        catalog.observed("Skyblocker GardenUpgradesAdder.java TIER_PATTERN", TIER);
-        catalog.observed("SkyHanni CropUpgrades.kt", UPGRADES);
-        catalog.observed("SkyHanni AnitaExtraFarmingFortune.kt farmingfortune", ANITA);
-        catalog.observed("SkyHanni AnitaExtraFarmingFortune.kt realamount.new", TICKETS);
-        catalog.observed("SkyHanni AnitaExtraFarmingFortune.kt", EXTRA);
-        catalog.unverified(STATS, TOTAL, DETAIL, UPGRADE, GAIN, BONUS, GARDEN, HEADER, CHANCE, INFESTATION);
+        for (var pattern : ALL) if (pattern != CROP) {
+            catalog.add(pattern, Confidence.VERIFIED, "SBU raw recording 2026-12-14_09-51-05");
+        }
         assertEquals(ALL.size(), catalog.entries().size());
         for (var pattern : ALL) {
             assertTrue(catalog.contains(pattern.key()));

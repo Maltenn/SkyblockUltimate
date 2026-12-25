@@ -34,6 +34,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -60,13 +61,13 @@ public final class AreaBosses implements Feature {
     public static final ValueKey<String> ARACHNE_STATE = ValueKey.of("area_boss.arachne_state", String.class);
     public static final ValueKey<String> NEXT = ValueKey.of("area_boss.next", String.class);
 
-    /** Source: SkyHanni SpidersDenApi.kt, TabWidget.kt (BROODMOTHER) and BroodmotherFeatures.kt; OBSERVED */
+    /** Source: recording 2026-12-17 (Awakening, Imminent, Alive!), SkyHanni SpidersDenApi.kt; VERIFIED */
     static final TextPattern BROOD_TAB = TextPattern.of("tab.combat.broodmother",
             "(?:Broodmother: *)?(?<stage>Slain|Dormant|Soon|Awakening|Imminent|Alive)!?",
             "Broodmother: Soon", "Broodmother: Awakening", "Broodmother: Alive!");
     /**
-     * Source: no reference; UNVERIFIED. SkyHanni TabWidget.kt only proves the widget line
-     * "Protector: (any text)"; the stage words come from the wiki (docs/game/combat-slayers.md).
+     * Source: no reference; UNVERIFIED. The words come from the wiki (docs/game/combat-slayers.md).
+     * The words seen live are in {@link ProtectorPatterns#PHASE}.
      */
     static final TextPattern PROTECTOR_TAB = TextPattern.of("tab.combat.protector",
             "(?:Protector: *)?(?:Stage:? *)?(?<stage>[1-5]|Imminent|Awakening|Summoned|Alive)(?:/5)?!?",
@@ -74,7 +75,7 @@ public final class AreaBosses implements Feature {
     /** Source: SkyHanni TabWidget.kt (EYES_PLACED alternatives); OBSERVED */
     static final TextPattern EGG_STATE = TextPattern.of("tab.combat.dragon_state",
             "(?<alive>Dragon spawned!)|Egg respawning!", "Dragon spawned!", "Egg respawning!");
-    /** Source: SkyHanni TabWidget.kt (EYES_PLACED); OBSERVED */
+    /** Source: recording 2026-12-17; VERIFIED */
     static final TextPattern EYES_TAB = TextPattern.of("tab.combat.dragon_eyes",
             "(?:Eyes placed: *)?(?<eyes>[0-8])(?:/8)?", "Eyes placed: 6/8");
     private static final String TYPE = "(?<kind>Strong|Wise|Old|Protector|Unstable|Young|Superior)";
@@ -112,17 +113,17 @@ public final class AreaBosses implements Feature {
             "Alex placed an Arachne's Calling! Something is awakening!",
             "☄ littlegremlins placed an Arachne's Calling! Something is awakening! (1/4)",
             "☄ littlegremlins placed an Arachne's Calling! (3/4)");
-    /** Source: SkyHanni ArachneChatMessageHider.kt; OBSERVED */
+    /** Source: recording 2026-12-17 (not committed), SkyHanni ArachneChatMessageHider.kt; VERIFIED */
     static final TextPattern CRYSTAL = TextPattern.anchored("chat.combat.arachne_crystal", "placed",
             "(?i)" + SUMMONER + " Crystal! Something is awakening!\\s*", "☄ SultanHakeem placed an Arachne Crystal! Something is awakening!",
             "☄ littlegremlins placed an arachne crystal! something is awakening!",
             "Alex placed an Arachne Crystal! Something is awakening!");
-    /** Source: SkyHanni ArachneChatMessageHider.kt; OBSERVED */
+    /** Source: recording 2026-12-17 (not committed), SkyHanni ArachneChatMessageHider.kt; VERIFIED */
     static final TextPattern BOSS = TextPattern.anchored("chat.combat.arachne_spawned", "[BOSS] Arachne:",
-            "\\s*\\[BOSS] Arachne:.*", "[BOSS] Arachne: Welcome!",
+            "\\s*\\[BOSS] Arachne:.*", "[BOSS] Arachne: Can you compete with this!",
             "[BOSS] Arachne: The Era of Spiders begins now.", "[BOSS] Arachne: Ahhhh...A Calling...",
             "[BOSS] Arachne: A befitting welcome!", "[BOSS] Arachne: With your sacrifice.");
-    /** Source: SkyHanni ArachneChatMessageHider.kt; OBSERVED */
+    /** Source: recording 2026-12-17 (not committed), SkyHanni ArachneChatMessageHider.kt; VERIFIED */
     static final TextPattern DEAD = TextPattern.anchored("chat.combat.arachne_down", "ARACHNE DOWN!",
             "\\s*ARACHNE DOWN!\\s*", "ARACHNE DOWN!", "                              ARACHNE DOWN!");
 
@@ -132,9 +133,11 @@ public final class AreaBosses implements Feature {
         return count == null || count.equals("4");
     }
 
+    private static final Set<String> TAB_ISLANDS = Set.of("combat_1", "combat_3");
     private static final Told TOLD = new Told(Duration.ofMinutes(5));
     private Told.News news;
     private BossClock clock = new BossClock();
+    private final AreaTab areaTab = new AreaTab();
     private InstantSource time;
     private Values values;
     private Settings settings;
@@ -175,8 +178,8 @@ public final class AreaBosses implements Feature {
         }
         WarpMemory.onProfile(context, () -> { }, this::restart);
         context.scheduler().every(20, () -> update(now -> clock.tick(now, settings.get(REMIND))));
-        context.on(TabWidgetChanged.class, event -> event.widget().ifPresent(this::tab));
-        context.service(SkyblockState.class).tabList().widgets().forEach(this::tab);
+        context.on(TabWidgetChanged.class, event -> event.widget().ifPresent(this::areaTab));
+        context.service(SkyblockState.class).tabList().widgets().forEach(this::areaTab);
         listen(context, "combat_3", EYE, (match, now) -> clock.eyes(match.number("eyes")));
         listen(context, "combat_3", EGG, (match, now) -> clock.eyes(8));
         listen(context, "combat_3", SPAWN, (match, now) -> clock.dragonSpawn(match.group("kind"), now, false));
@@ -184,13 +187,19 @@ public final class AreaBosses implements Feature {
         listen(context, "combat_1", CALLING, (match, now) -> awakens(match) ? clock.summon(false, now) : null);
         listen(context, "combat_1", CRYSTAL, (match, now) -> clock.summon(true, now));
         // Her awakening lines belong to the summoning. The countdown still runs, she is not here yet.
-        listen(context, "combat_1", BOSS, (match, now) ->
-                ArachnePatterns.AWAKENING.compiled().matcher(match.text()).matches() ? null : clock.arachneSpawn(now));
+        listen(context, "combat_1", BOSS, (match, now) -> {
+            if (ArachnePatterns.outsideFight(match.text())) return null;
+            Long left = clock.arachneSeconds(now);
+            boolean waiting = left != null && left > 0;
+            return waiting && !ArachnePatterns.START.compiled().matcher(match.text()).matches()
+                    ? null : clock.arachneSpawn(now);
+        });
         listen(context, "combat_1", DEAD, (match, now) -> clock.arachneDown(now));
         hud(context);
     }
 
     private void restart() {
+        areaTab.forget();
         clock = new BossClock();
         update(now -> null);
     }
@@ -213,12 +222,23 @@ public final class AreaBosses implements Feature {
         }));
     }
 
+    private void areaTab(TabWidget widget) {
+        if (TAB_ISLANDS.contains(values.get(SkyblockValues.ISLAND).orElse(""))) areaTab.read(widget, this::tab);
+    }
+
     private void tab(TabWidget widget) {
         String island = values.get(SkyblockValues.ISLAND).orElse("");
         if (island.equals("combat_3")) {
             var state = EGG_STATE.compiled().matcher(widget.header());
             if (state.matches()) {
                 update(now -> state.group("alive") != null ? clock.dragonSpawn("", now, true) : eggs(now));
+                return;
+            }
+        }
+        if (widget.name().equals("Protector") && island.equals("combat_3")) {
+            var phase = ProtectorPatterns.PHASE.compiled().matcher(widget.header());
+            if (phase.matches()) {
+                update(now -> clock.protector(phase.group("phase"), now));
                 return;
             }
         }
@@ -353,7 +373,7 @@ public final class AreaBosses implements Feature {
             case "alive" -> Ui.row("Arachne", "Alive", Tone.DANGER);
             default -> Ui.row("Arachne", "Down", Tone.NEUTRAL);
         }));
-        if (show.protector) values.get(PROTECTOR_STAGE).ifPresent(stage -> {
+        if (show.protector) values.get(PROTECTOR_STAGE).filter(stage -> !stage.equals("0")).ifPresent(stage -> {
             String location = values.get(EndProtector.LOCATION).map(label -> " · " + label).orElse("");
             rows.add(switch (stage) {
                 case "alive" -> Ui.row("Protector", "Alive" + location, Tone.DANGER);

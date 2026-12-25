@@ -24,6 +24,7 @@ class ChestProfitPatternsTest {
         catalog.observed("Skyblocker ChestValue.java", OPEN_BUTTON);
         catalog.observed("SkyHanni CroesusChestTracker.kt", REROLL_BUTTON);
         catalog.observed("SkyHanni CroesusChestTracker.kt", REROLLED);
+        catalog.observed("SkyHanni InstanceChestProfit.kt", REROLL_SHARD);
         catalog.observed("Skyblocker ChestValue.java", CroesusLore.DROP, CroesusLore.ESSENCE);
         catalog.observed("Skyblocker CroesusProfit.java", CroesusLore.CONTENTS, CroesusLore.COST);
         catalog.observed("SkyHanni InstanceChestProfit.kt", CroesusLore.FREE);
@@ -39,7 +40,10 @@ class ChestProfitPatternsTest {
             }
         }
         for (String bad : List.of("Iron", "Free Chest", "Reroll Shard", "Cost: 5 Coins extra", "")) {
-            for (var pattern : ALL) assertFalse(catalog.compiled(pattern).matcher(bad).matches());
+            for (var pattern : ALL) {
+                assertEquals(pattern == REROLL_SHARD && bad.equals("Reroll Shard"),
+                        catalog.compiled(pattern).matcher(bad).matches());
+            }
             assertFalse(catalog.compiled(CroesusLore.COST).matcher(bad).matches());
         }
     }

@@ -41,14 +41,16 @@ class DistancePlanTest {
             var plan = DistancePlan.build(options, IslandRules.forIsland("hub", "busy"), Set.of(), Set.of());
             assertEquals(new Distances(8, 8, 8, 8, 8, Set.of(), Set.of()), plan.distances());
             assertEquals(8, plan.nameTagDistance());
-            assertEquals(List.of("✯", "\uE01A", "☠", "spawned by", "shop"), plan.keepNames());
+            assertEquals(List.of("✯", "\uE01A", "☠", "slayer boss", "slayer miniboss", "spawned by",
+                    "shop"), plan.keepNames());
             assertEquals(Limits.NONE, DistancePlan.build(options, IslandRules.OFF, Set.of(), Set.of()));
         }
         var tags = DistancePlan.build(new Options(0, 0, 0, 0, 0, 25, ""), IslandRules.forIsland("hub", "busy"),
                 Set.of(), Set.of("sam"));
         assertEquals(Distances.NONE, tags.distances());
         assertEquals(25, tags.nameTagDistance());
-        var labels = List.of("✯ Archer", "☠ Boss", "Spawned by: Sam", "Shop");
+        var labels = List.of("✯ Archer", "☠ Boss", "Spawned by: Sam", "Shop",
+                "Sam's SLAYER BOSS", "SLAYER MINIBOSS");
         var seen = new java.util.ArrayList<Seen>();
         for (int i = 0; i < labels.size(); i++) {
             seen.add(new Seen(i, Kind.ARMOR_STAND, true, labels.get(i), true, false, false, 26));

@@ -1,90 +1,123 @@
 # How to clear the Fishing Outpost chapters and get the Ship
 
-> **Topic:** Fishing Outpost chapters for new players (0.28) · **Area file:** [fishing-foraging-hunting.md](../fishing-foraging-hunting.md) (its Fandom snapshot does not cover the chapters) · Related guides: [fishing.md](fishing.md) (everything after this), [first-day.md](first-day.md), [islands-and-travel-scrolls.md](islands-and-travel-scrolls.md), [mining-chapters.md](mining-chapters.md)
-> **Checked:** 2026-12-22 · **Current as of:** patch 0.28 (2026-12-08), which rebuilt the Fishing Outpost, added the three chapters and Angler Marvin's Hub Fishing Challenge, and made the Hub's sea creatures easy. The 2026-12-15 patch lists no change to these chapters.
+> **Topic:** Fishing Outpost chapters for new players (0.28) · **Area file:** [fishing-foraging-hunting.md](../fishing-foraging-hunting.md) (its Fandom snapshot does not cover the chapters) · Related guides: [fishing.md](fishing.md) (everything after this), [first-day.md](first-day.md), [npc-quests.md](npc-quests.md), [islands-and-travel-scrolls.md](islands-and-travel-scrolls.md), [mining-chapters.md](mining-chapters.md)
+> **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08), which rebuilt the Fishing Outpost, added the three chapters and Angler Marvin's Hub Fishing Challenge, and made the Hub's sea creatures easy. The 2026-12-15 patch only repaired a fishing fairy soul on some profiles.
+> **Fact-checked:** 2026-12-25, second reader
 > **Sources:**
-> - Patch notes (Minecraft Wiki mirrors): [0.28, 2026-12-08](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8); [0.27.4 RC, 2026-12-01](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_1/0); [alpha round 2, 2026-11-25](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_25); [alpha round 1, 2026-11-18](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_18/0); [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15).
-> - Minecraft Wiki (stored copies from October to December 2026, read with WebFetch; most pages are cut at 100k to 120k characters, and only one revision id was readable; many carry the wiki's "may be out of date" banner):
->   [Chapters/Fishing Outpost](https://hypixelskyblock.minecraft.wiki/w/Chapters/Fishing_Outpost) and [Chapters](https://hypixelskyblock.minecraft.wiki/w/Chapters) (main sources for the tasks), [Fishing Outpost](https://hypixelskyblock.minecraft.wiki/w/Fishing_Outpost), [Quests/Fishing](https://hypixelskyblock.minecraft.wiki/w/Quests/Fishing) (rev 897897, 2026-12-11), [Fisherman Gerald](https://hypixelskyblock.minecraft.wiki/w/Fisherman_Gerald), [Angler Marvin](https://hypixelskyblock.minecraft.wiki/w/Angler_Marvin),
->   [Fishing Merchant](https://hypixelskyblock.minecraft.wiki/w/Fishing_Merchant), [Captain Baha](https://hypixelskyblock.minecraft.wiki/w/Captain_Baha), [Fisherwoman Enid](https://hypixelskyblock.minecraft.wiki/w/Fisherwoman_Enid), [Gavin](https://hypixelskyblock.minecraft.wiki/w/Gavin), [Angler Angus](https://hypixelskyblock.minecraft.wiki/w/Angler_Angus), [Gwynnie](https://hypixelskyblock.minecraft.wiki/w/Gwynnie), [Kat](https://hypixelskyblock.minecraft.wiki/w/Kat),
->   [Dolphin Pet](https://hypixelskyblock.minecraft.wiki/w/Dolphin_Pet), [Dolphin Charms](https://hypixelskyblock.minecraft.wiki/w/Small_Dolphin_Charm), [Angler Armor](https://hypixelskyblock.minecraft.wiki/w/Angler_Armor), [Sea Walker](https://hypixelskyblock.minecraft.wiki/w/Sea_Walker), [Sea Archer](https://hypixelskyblock.minecraft.wiki/w/Sea_Archer), [Rusty Ship Engine](https://hypixelskyblock.minecraft.wiki/w/Rusty_Ship_Engine), [Ship](https://hypixelskyblock.minecraft.wiki/w/Ship).
-> - Written guides: [GameSteed Fishing Outpost guide](https://www.gamesteed.org/guide/hypixel-skyblock-fishing-outpost-guide) (2026-12-10, after 0.28; agrees with the wiki on the chapters). [minecraft.how](https://minecraft.how/blog/post/rusty-ship-engine-hypixel-skyblock) (2026-10-27) describes the old way to get the engine and is out of date.
-> - Fandom wiki: not reached (cloud fetch failed, no browser on Marc's PC this run).
-> - Video: none read. Search found only one [0.28 overview Short](https://www.youtube.com/shorts/2SNcSihDkKU), and its page gave no text. Advice and sums marked *(ours)* are our own.
+> - **Live menus in a video, `[v mm:ss]`:** ["Complete Guide To Fishing Outpost, Golemforge, & Deep Caverns Chapters!"](https://www.youtube.com/watch?v=NnyJFyyeHGI) (2026-12-08). Its sidebar shows the live server on release day. Transcript read, and most task and reward tooltips read from the picture. **It decides which task belongs to which chapter.** The second reader stepped through its menus again. Also `[p mm:ss]`: ["Sea Creature Fishing Progression Guide (0.28 Fishing Outpost Update)"](https://www.youtube.com/watch?v=TkhSUk7MrjA) (2026-12-13), transcript.
+> - Patch notes (Minecraft Wiki mirrors, revision): [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (902630), [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (900593), alpha notes of [2026-11-18](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_18/0) (877776), [2026-11-25](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_25) (886639) and [2026-12-01](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_1/0) (889795).
+> - Minecraft Wiki, pages (revision): [Chapters/Fishing Outpost](https://hypixelskyblock.minecraft.wiki/w/Chapters/Fishing_Outpost) (891094; **written on 2026-11-20 from the alpha, no task changed since**), [Chapters](https://hypixelskyblock.minecraft.wiki/w/Chapters) (904236), [Chapters/Backwater Bayou](https://hypixelskyblock.minecraft.wiki/w/Chapters/Backwater_Bayou) (900091), [Fishing Outpost](https://hypixelskyblock.minecraft.wiki/w/Fishing_Outpost) (902279), Fisherman's Hut (897495), Quests/Fishing (897897), Fisherwoman Enid (895323), Fisherman Gerald (900636), Angler Marvin (902079), Angler Angus (900624), Gavin (897501), Gwynnie (897504), Fishing Merchant (896181), Captain Baha (897487), Ship (899833), Rusty Ship Engine (898301), Rusty (897162), Kat (901455), Dolphin Pet (902078), Angler Armor (898282), Sea Walker (896682), Sea Archer (896687), Sea Leech (896688), Outpost Protector (896692), Hub Guardian (900682), Water Hydra (901428), Sea Creatures (904348), Fish Bait (900196), Impaling (851575), Fishing Hotspots (901142), Fishing Sack (901254), Junker Joel (893770), Taming (900591).
+> - Fandom, all from before 0.28 (revision): Fishing Outpost (578994), Fisherman Gerald (623277), Angler Angus (623209), Rusty Ship Engine (592633), Kat (624271). It has no page for the chapters or for Marvin.
+> - Data (MIT): NotEnoughUpdates-REPO (NPC places, shop, Kat costs) and SkyHanni-REPO (`island_graphs/HUB.json`, `SeaCreatures.json`).
+> - Advice and sums marked *(ours)* are our own.
 
 ## The short version
 
-1. **Talk to Fisherwoman Enid** in the Village (41.5 70 -22.25). She gives a Fishing Rod; catch one
-   fish and talk to her again. Gerald sends you back to her if you skip this.
-2. Follow the river to the Fishing Outpost and talk to **Fisherman Gerald** (71.5 67 -32.5). He opens
-   the chapters: 9 tasks in 3 chapters.
-3. **Shop at the Fishing Merchant** (95.5 68 -46.5) once Chapter II is open: the Diamond Sword (50)
-   and all eight Angler pieces (800) are chapter tasks, and the Angler set brings sea creatures
-   more often.
-4. **Fish in the Hub until you have a Sea Walker and a Sea Archer.** Collect each reward from
-   **Angler Marvin** (102.5 68 -36.5): a Dolphin Pet, then a Small Dolphin Charm.
-5. **Have Taming I**, then take the Dolphin and the charm to **Kat** (10.5 72 -53.5, Pet Care): 100
-   coins, 30 seconds.
-6. Chapter III gives the **Rusty Ship Engine**. Show it to **Captain Baha** (112.5 68 -31.5), put it in
+1. **Get the Silverfish Pet first** from the Lazy Miner (16 Cobblestone, [first-day.md](first-day.md)) and keep it summoned. You need Taming I later.
+2. **Talk to Fisherwoman Enid** in the Village (41.5 70 -22.25). She gives a Fishing Rod. Catch one
+   fish and talk to her again for 1,000 coins. Gerald sends you back to her if you skip this.
+3. Follow the river downstream to **Fisherman Gerald** (71.5 67 -32.5). He opens the list: 9 tasks in 3 chapters.
+4. **Chapter I:** talk to Marvin and Angus, buy the Diamond Sword (50 coins).
+5. **Chapter II:** talk to Gavin, buy the Beginner Fishing Sack (100 coins), and **buy and wear all eight Angler pieces (800 coins) before you fish**. Then catch any Hub sea creature.
+6. **Fish on until you have a Sea Walker and a Sea Archer.** Collect both rewards from
+   **Angler Marvin**: a Dolphin Pet and a Small Dolphin Charm.
+7. **Take the Dolphin and the charm to Kat** (10.5 72 -53.5, Pet Care): 100 coins, 30 seconds.
+8. Chapter III gives the **Rusty Ship Engine**. Show it to **Captain Baha** (112.5 68 -31.5), put it in
    the Engine slot of his Ship Upgrades menu, and use the Ship Navigator to reach the **Backwater
    Bayou**.
 
-The chapters pay **1,950 Fishing XP, 3,450 coins and 30 SkyBlock XP**, and cost 950 coins *(our sums)*.
-That Fishing XP alone is enough for Fishing VI (1,925), so the Ship's Fishing V rule takes care of itself.
+The chapters pay **3,450 coins, 30 SkyBlock XP and at least 1,700 Fishing XP**, and cost 1,050 coins *(our sums)*.
+You pass Fishing V, which the Ship asks for, on the way.
+
+## Where everybody stands
+
+The Outpost lies on both sides of a small bridge, a short walk from the Village. All places are from after the 0.28 rebuild.
+
+| Who | Place | What for |
+| --- | --- | --- |
+| Fisherman Gerald | 71.5 67 -32.5 | the chapter list (ISLAND GUIDE) |
+| Angler Angus | 88.5 68 -48.5 | 16 Fish Bait and the bait guide (`/bait`) |
+| Fishing Merchant | 95.5 68 -46.5 | sword, sack, Angler set |
+| Angler Marvin | 102.5 68 -36.5 | the Hub Fishing Challenge and its rewards |
+| Gavin | 99.5 64 -56.5, four blocks below the Merchant's floor | the list of Hub sea creatures (SEA CREATURE GUIDE, also `/scg`) |
+| Captain Baha | 112.5 68 -31.5, beside the Ship | the Ship |
+| Gwynnie | 125.5 69 -44.5 | explains the fishing stats; not a task |
+| Plumber Joe | 127.5 69 -62.5 | sponge shop; not a task |
+| Kat | 10.5 72 -53.5, Pet Care near the Hub spawn | the Dolphin upgrade |
+
+Two fairy souls are here: 127 81 -32 (upstairs in the right building) and 92 58 -38 (under Gavin's hut, entrance near 105 61 -49). The wiki's third one at 145 84 -67 is from before the Hub was rebuilt. See [fairy-souls.md](fairy-souls.md).
 
 ## Every task
 
-Open the list from the SkyBlock Menu, with `/chapters`, or at Gerald (he carries the ISLAND GUIDE
-mark). Every task in a chapter must be done before the next chapter opens.
+Open the list with `/chapters outpost`, from the SkyBlock Menu, or at Gerald. Every task in a chapter must be done before the next chapter opens.
 
 | Chapter | Task | Reward | How |
 | --- | --- | --- | --- |
-| I | Talk to Angler Marvin | 100 coins | 102.5 68 -36.5 |
-| | Talk to Gavin | 100 coins | Fisherman's Hut, 99.5 64 -56.5 (below ground level) |
+| I | Talk to Angler Marvin | 100 coins | also open his challenge menu |
+| | Talk to Angler Angus | 16 Fish Bait | |
+| | Buy a Diamond Sword | not seen live; 250 Fishing XP in the alpha | Fishing Merchant, 50 coins, +35 Damage and Impaling V |
+| | **Chapter I done** | 250 coins, 100 Fishing XP, +5 SkyBlock XP * | opens Chapter II |
+| II | Talk to Gavin | 100 coins | |
 | | Catch a Hub sea creature | 100 Fishing XP | any of the six; all need only Fishing I |
-| **Done** | Chapter II, 250 coins, 100 Fishing XP, +5 SkyBlock XP | | |
-| II | Talk to Angler Angus | 16 Fish Bait | place disputed, see open questions |
-| | Buy a Diamond Sword | 250 Fishing XP | Fishing Merchant, 50 coins; comes with Impaling V |
-| | Get a Dolphin Pet from Marvin | 250 Fishing XP | catch a Sea Walker, then claim it in his menu |
-| **Done** | Chapter III, 16 Fish Bait, 500 coins, 250 Fishing XP, +10 SkyBlock XP | | |
-| III | Catch a Sea Archer | 500 Fishing XP | Marvin then also gives the Small Dolphin Charm |
-| | Upgrade the Dolphin Pet at Kat | 500 coins | Common to Uncommon, table below |
-| | Wear full Angler Armor and Equipment | 1,000 coins | eight pieces, 100 coins each |
-| **Done** | **Rusty Ship Engine**, a Walker Scute (still "Walker Sinew" on the wiki's task page), 1,000 coins, 500 Fishing XP, +15 SkyBlock XP | | |
+| | Obtain a Beginner Fishing Sack | 250 Fishing XP `[v 2:02]` | Fishing Merchant, 100 coins, or craft it (8 Raw Cod, 1 Leather, Raw Cod I); holds plain fish and drops |
+| | **Chapter II done** | 16 Fish Bait, 500 coins, 250 Fishing XP, +10 SkyBlock XP | opens Chapter III |
+| III | Catch a Sea Archer | 500 Fishing XP | the Uncommon Hub creature |
+| | Upgrade the Dolphin Pet to Uncommon at Kat | 500 coins | table below |
+| | Wear all Angler Armor and Equipment | 1,000 coins | eight pieces, 100 coins each |
+| | **Chapter III done** | **Rusty Ship Engine**, 1 Walker Scute, 1,000 coins, 500 Fishing XP, +15 SkyBlock XP * | show the engine to Baha |
+
+\* From the wiki's alpha list; the live Chapter II rewards match that list exactly `[v 2:03]`.
+
+**The wiki still shows an older order.** Its page puts Gavin and the sea creature in Chapter I, Angus and the sword in Chapter II, and has "Obtain a Dolphin Pet from Marvin" where the live game has the sack. The menus on the live server on release day show the table above `[v 0:34 to 3:33]`. You still need the Dolphin, because Chapter III upgrades it.
 
 **On top of the chapters**
 
 | Extra | Reward |
 | --- | --- |
 | Fishing Tutorial (Enid) | 1,000 coins, 10 Fishing XP, +5 SkyBlock XP |
-| Marvin: Sea Walker and Sea Archer | 100 + 250 Fishing XP, +1 and +2 SkyBlock XP, recipes for the Common and Uncommon Bait Boxes |
-| Finding the Engine (engine given to Baha) | 64 Fish Bait, 250 Fishing XP, +5 SkyBlock XP, Ship Navigator |
+| Marvin: Sea Walker | Common Dolphin Pet, 100 Fishing XP, +1 SkyBlock XP, recipe for the Box of Common Bait |
+| Marvin: Sea Archer | Small Dolphin Charm, 250 Fishing XP, +2 SkyBlock XP, recipe for the Box of Uncommon Bait |
+| Finding the Engine (engine fitted at Baha) | 64 Fish Bait, 250 Fishing XP, +5 SkyBlock XP, Ship Navigator |
 
-With these a new player ends at about 2,560 Fishing XP and 43 SkyBlock XP, before counting the
-catches *(ours)*.
+With these a new player ends with at least 2,310 Fishing XP and 43 SkyBlock XP, before counting the
+catches *(ours)*. Fishing VI needs 1,925.
+
+## Money, in order
+
+You start at Enid with nothing and never run short if you buy in this order *(ours)*:
+
+| Step | Coins | Left |
+| --- | --- | --- |
+| Enid's quest | +1,000 | 1,000 |
+| Marvin's task, the sword, Chapter I done | +100, -50, +250 | 1,300 |
+| Gavin's task, the sack, the Angler set | +100, -100, -800 | 500 |
+| Chapter II done | +500 | 1,000 |
+| Kat | -100, +500 | 1,400 |
+| Full Angler set worn, Chapter III done | +1,000, +1,000 | 3,400 |
+
+Skill level rewards come on top.
 
 ## How long the catches take
 
 Your base Sea Creature Chance (SCC) is 20. The plain Fishing Rod adds 2, Angler Armor 4 and Angler
-Equipment 2. Within sea creature catches the Hub gives a Sea Walker 50% of the time and a Sea Archer
-28.75%.
+Equipment 2. Of all sea creatures you catch in the Hub, 50% are Sea Walkers and 28.75% are Sea Archers.
 
 | Goal | SCC 22 (rod only) | SCC 28 (with the Angler set) |
 | --- | --- | --- |
 | Any sea creature | 5 catches on average | 4 |
-| Sea Walker | 9 | 7 |
+| Sea Walker | 9 | 7 (95% sure by 20) |
 | Sea Archer | 16 (95% sure by 46) | 12 (95% sure by 36) |
 
-*(ours: plain odds, no bait or hook)*
+*(ours: plain odds, no rarity bait)*
 
-- **Buy the Angler set before hunting the Sea Archer** *(ours)*. You have to buy it for the same
-  chapter anyway, and Enid's 1,000 coins plus Chapter I cover it.
-- **Fish Bait** (+45 Fishing Speed) shortens the wait; it does not change what you catch. Angus and
-  the chapter rewards give 32.
-- The Hub caps Fishing Speed at **100**, so do not buy speed beyond that for this.
-- Both creatures are weak since 0.28: Sea Walker 50 HP and 5 damage, Sea Archer 75 HP and 10 damage.
-- Claim each reward at Marvin. If you lose the pet, his Lost Rewards Shop sells it for 5,000 coins
-  (the Small Dolphin Charm costs 10,000).
+- **Buy the Angler set before you hunt.** You must wear it for Chapter III anyway, and it saves about four catches on the Archer *(ours)*. The video gives the same advice `[v 1:32]`.
+- **Use your Fish Bait now.** It gives +45 Fishing Speed and the Hub caps Fishing Speed at 100. With the rod (20) and the set (4) it cuts the average time per catch from about 14 to about 7 seconds *(ours, from the wiki's formula; 0.27.2 made early speed a little better, so the real gain may differ)*. You get 32 pieces before the Archer hunt, enough for an average one, and 64 more from Baha.
+  Keep the bait in your inventory; one is used per catch, and it comes back if you reel in nothing. The old Fishing Bag was removed in 0.27.2 (Angus still talks about it).
+- **Do not buy more Fishing Speed** than the cap for this. Fishing hotspots do not help yet either: they appear only after you talk to Hattie in the Bayou.
+- **The fights are easy.** Sea Walker: 50 HP, 5 damage. Sea Archer: 75 HP, 10 damage. The Diamond Sword should kill the first in one hit and the second in two *(ours)*.
+- **Do not be scared by a rare one.** Any of the other four counts for Marvin too. Outpost Protector (150 HP) throws you in the air. Hub Guardian and Water Hydra are Shielded: they take 15 and 10 hits, whatever your weapon, and do 30 damage a hit. The Hydra splits in two at half health.
+  They give 1,452 and 3,100 Fishing XP, so fight if you have the health.
+- **Claim at Marvin.** Chat says "HUB FISHING CHALLENGE!" when a first catch counts; the reward waits in his menu. If you lose the pet or the charm later, his shop sells them for 5,000 and 10,000 coins.
 
 ## The Dolphin Pet at Kat
 
@@ -96,26 +129,28 @@ Equipment 2. Within sea creature catches the Hub gives a Sea Walker 50% of the t
 | Epic to Legendary | 50,000 | Giant (Hub Guardian) | 5 min | XX |
 | Legendary to Mythic | 100,000 | Massive (Water Hydra) | 10 min | XXV |
 
-Only the first step is a chapter task. A pet's level cuts the coin cost by 0.3% per level. The
-charms after the first are optional; the whole challenge is in [fishing.md](fishing.md).
+- Only the first step is a chapter task. The pet's level cuts the coins by 0.3% per level.
+- **The pet must be an item in your inventory.** If you added it to your pet menu, open Pets and right-click it to take it out `[v 3:07]`.
+- Wait the 30 seconds and pick it up again. Kat cares for one pet at a time, so do not leave a long upgrade with her before this task.
+- The other charms are optional. They are the whole of Marvin's challenge; see [fishing.md](fishing.md) and, for what the pet does, [pets.md](pets.md).
 
 ## Traps
 
-- **Taming I.** Kat's page asks for it even for the first step. Summon the Dolphin (or the Silverfish
-  from the Lazy Miner, see [first-day.md](first-day.md)) while you fish or fight, so Taming is ready
-  *(ours)*.
-- **Old guides:** the engine used to be fished up near Gerald's hut for a quest at Fishing V. Since
-  0.28 new players get it only from the chapters. Rusty resells a lost one for 500 coins once you have
-  unlocked it.
-- **Owning the engine is not enough.** It has to sit in the Engine slot at Captain Baha before the
-  Navigator works.
+- **Taming I.** Both wikis ask for it even for the first step. It takes 50 Taming XP, which you earn only while a pet is out. Keep the Silverfish or the Dolphin summoned while you mine and fish.
+- **Do things when their chapter is open** *(ours)*. No source says whether a sword or Sea Archer from before the chapter counts. If the sword does not tick off, a second one costs 50 coins. The sack task only asks you to obtain one, so an older sack probably counts.
+- **Four of the eight pieces are equipment** (necklace, cloak, belt, bracelet). Right-click them, or use `/equipment`. The task counts to 8/8.
+- **Old guides:** the engine used to be fished out of the pond near Gerald. Since 0.28 he hands it over after Chapter III. Parts of the wiki (Quests, Ship) still tell the old story.
+- **Owning the engine is not enough.** It has to sit in the Engine slot at Captain Baha before the Navigator works.
+- **Lost the engine?** Rusty (Golemforge, -3.5 76 -272.5) sells it again for 500 coins once you have unlocked it.
 - **Keep the Angler pieces.** Junker Joel in the Bayou trades each one plus 4 Rusty Coin for the
-  matching Backwater piece.
-- **Players who already had a Ship** do not need the engine: Gerald tells them to sail on.
+  matching Backwater piece, with its upgrades.
+- **You already have a Ship?** You do not need the engine, and Gerald says so. The chapters still work: the player in the video has old Bayou progress and all three claimed. So do them for the 30 SkyBlock XP.
 
 ## What comes next: the Backwater Bayou chapters
 
-**Jonesy** runs 7 chapters with 38 tasks in the Bayou. They give +140 SkyBlock XP *(our sum)* and end with
+Bring your rod, the Angler set and the 64 Fish Bait. Talk to Junker Joel (6.5 72 4.5, he gives a free Junk Sinker), Roddy (fits it) and Hattie (turns on hotspots; catch something in the one behind her and talk to her again): that is Chapter I and the quests One Man's Trash and Hotspotting.
+
+**Jonesy** runs 7 chapters with 38 tasks there. They give +140 SkyBlock XP *(our sum)* and end with
 the **Pearl of the Swamp** (+1 Treasure Chance for good).
 
 | Chapter | Tasks | Fishing XP per task | When done |
@@ -129,7 +164,7 @@ the **Pearl of the Swamp** (+1 Treasure Chance for good).
 | VII | Lily Pad IX; catch a Titanoboa; Bayou Water Orb; Treasure Hook on a rod; Gold Bottle Cap; Hermit Crab to Legendary | 10,000 | Pearl of the Swamp, +35 |
 
 The tasks alone are worth 115,550 Fishing XP *(our sum)*. The Lotus Atoll follows at Fishing X with
-another 47 tasks in 7 chapters (Researcher Betty); see [fishing.md](fishing.md).
+another 47 tasks in 7 chapters; see [fishing.md](fishing.md).
 
 ## What changed when
 
@@ -138,40 +173,27 @@ another 47 tasks in 7 chapters (Researcher Betty); see [fishing.md](fishing.md).
 | 2019-06-11 | 0.1 | Gerald exists as a plain "Fisherman" |
 | 2025-03-18 | 0.22 | Gerald's engine quest, Captain Baha, the Ship, Enid, Gavin, Gwynnie, Angus and the Backwater Bayou |
 | 2026-02-24 | 0.24.2 | Hub redesign moved the outpost and its NPCs |
-| 2026-07-21 | patch | Gavin opens the Sea Creature Guide directly |
-| 2026-11-18 | alpha | First round of the outpost revamp: chapters, Marvin, new Hub creatures, Dolphin rework |
+| 2026-10-06 | 0.27.2 | Fishing Bag replaced by the Bait Sack |
+| 2026-11-18 | alpha | First round of the revamp: chapters, Marvin, new Hub creatures, Dolphin rework. The wiki's task list is from this version |
 | 2026-11-25 | alpha | Kat task made clearer; Walker Sinew renamed Walker Scute; Gigantic Dolphin Charm renamed Massive; Fishing Rod base speed 5 to 20 |
-| 2026-12-08 | 0.28 | Live. New players need the three chapters for the engine. Hub creatures from Fishing I with a fraction of their old HP (Sea Archer 7,000 to 75). Angler set loses its damage-reduction bonus; each Fishing level gives +4% damage to sea creatures instead. Sea Creature Milestones no longer give a Dolphin Pet |
+| 2026-12-08 | 0.28 | Live, with a changed task order and the sack task. New players need the three chapters for the engine. Every NPC of the outpost moved. All six Hub creatures from Fishing I and with far less HP (Sea Archer 7,000 to 75, and from Fishing IX to I). Hub speed cap 100. Angler set loses its bonuses; each Fishing level gives +4% damage to sea creatures instead. Sea Creature Milestones no longer give a Dolphin Pet |
 
 ## For the mod
 
 - **Chapter tracker** (progression quests, Lucas's design): the same shape as the Golemforge chapters in
-  [mining-chapters.md](mining-chapters.md). Most steps can be proven from facts we read or could record:
-  NPC lines, catch lines, armor and equipment worn, pet rarity, the chapter menu.
-- **Shopping step:** "9 items, 850 coins" with what is still missing, shown only at the outpost.
-- **Reward waiting:** after the first catch of a Hub creature, one short line to claim it at Marvin.
+  [mining-chapters.md](mining-chapters.md). Use the live order above, not the wiki's.
+- **The menu proves progress.** Titles seen in the video: `Fishing Outpost`, then `Fishing Outpost`, an arrow and `Chapter II`. A chapter's icon has a "Chapter III Progress" line with a percentage and 3/3; a finished task ends with `CLAIMED`.
+- **Shopping step:** 10 items, 950 coins, with what is still missing, shown only at the outpost.
+- **Reward waiting:** after `HUB FISHING CHALLENGE! You caught your first ...`, one short line to claim it at Marvin.
+- **Ship done:** `You equipped your Ship with a Rusty Ship Engine!`
 - **Kat check:** say when Taming is too low for the next Dolphin step, before the walk to Pet Care.
-- **Waypoints and ghost guide:** Enid, Gerald, Marvin, Gavin, Merchant, Angus, Kat, Baha is a natural first
-  tour (coordinates above; Angus needs a check).
+- **Waypoints and ghost guide:** Enid, Gerald, Angus, Merchant, Marvin, Gerald, Gavin, the water, Marvin, Kat, Gerald, Baha.
 - **Proof still missing:** every menu and chat line here is `UNVERIFIED` until a `/sbu record` capture on
   a new profile (rule 14).
 
 ## Open questions
 
-1. **Angler Angus's place:** the Fishing Outpost page has 88 68 49, his own page 125.5 70 -67.5. The first
-   may be missing a minus sign (88 68 -49 would be inside the outpost); the second may be from before
-   0.28. Re-read 2026-12-23: still 88 68 49, while every other NPC there has z between -31 and -63, so a
-   missing minus sign is the likely answer.
-2. **Fishing V for the Ship:** Baha, Ship and Quests pages still ask for it. The 0.28 notes only name the
-   chapters. It hardly matters, because the Sea Archer task takes you past 1,175 XP.
-3. **Does the engine still have to be fished up?** The engine's page says both "completing all chapters" and
-   "by fishing, after the chapters". The notes and the chapter page say Gerald hands it over.
-4. **Existing players:** can someone who already owns the Ship still do the three chapters for the 30
-   SkyBlock XP? The notes speak only of new players; no source answers it.
-5. **Finding the Engine rewards** come from a page edited on 2026-12-11 that still describes some old steps.
-6. **Taming I at Kat:** listed on Kat's page; not checked on a fresh profile.
-7. **Buying the sword early:** does a Diamond Sword bought before Chapter II count? Unknown, so buy it after
-   the chapter opens if you want to be safe (50 coins).
-8. **Fairy soul:** settled 2026-12-23. The wiki's Hub list now also has 92 58 -38 (basement of Gavin's hut,
-   entrance near 105 61 -49), and [fairy-souls.md](fairy-souls.md) is corrected.
-9. **Not read:** Fandom, any video, the Chapters page's History, Rusty's exact unlock rule.
+None of these changes what to do; a recording on a new profile answers them all.
+
+1. **The live reward of the sword task**, and the live completion rewards of Chapters I and III. If the sword still gives the alpha's 250 XP, the chapters give 1,950 Fishing XP.
+2. **Does a sword or Sea Archer from before its chapter count?**

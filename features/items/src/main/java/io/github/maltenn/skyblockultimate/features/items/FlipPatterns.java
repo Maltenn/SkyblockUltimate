@@ -7,7 +7,8 @@ import java.util.OptionalDouble;
 final class FlipPatterns {
     private FlipPatterns() {}
 
-    /** Source: SkyHanni BazaarApi.kt (inventory.bazaar instantsell.tax), Skysoft BazaarTrackerParsing.kt; OBSERVED */
+    /** Source: SkyHanni BazaarApi.kt (inventory.bazaar instantsell.tax), Skysoft BazaarTrackerParsing.kt; VERIFIED
+     * 2026-12-17_15-08-49.jsonl */
     static final TextPattern TAX = TextPattern.of("items.bazaar_tax", "^Current tax: (?<tax>[0-9]+(?:[.][0-9]+)?)%$",
             "Current tax: 1%", "Current tax: 1.25%", "Current tax: 1.1%");
 

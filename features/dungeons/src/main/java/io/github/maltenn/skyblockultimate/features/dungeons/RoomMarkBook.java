@@ -163,7 +163,7 @@ final class RoomMarkBook {
 
     record Find(RoomMark mark, boolean fresh) {}
 
-    private static double reach(String kind) {
+    static double reach(String kind) {
         return switch (kind) {
             case "chest" -> 1;
             case "item" -> 3;

@@ -26,10 +26,12 @@ final class ChatParts {
     }
 
     static Optional<Parts> split(String line, String islandId) {
-        if (line.isEmpty() || "[FTPGOC".indexOf(line.charAt(0)) < 0 || line.indexOf(": ") < 0) return Optional.empty();
-        boolean local = line.startsWith("[");
+        if (line.indexOf(": ") < 0) return Optional.empty();
         boolean direct = line.startsWith("From ") || line.startsWith("To ");
-        var key = !local && !direct ? ChatFormatPatterns.CHANNEL
+        boolean channelled = line.startsWith("Party > ") || line.startsWith("Guild > ")
+                || line.startsWith("Officer > ") || line.startsWith("Co-op > ");
+        boolean local = !direct && !channelled;
+        var key = channelled ? ChatFormatPatterns.CHANNEL
                 : direct ? ChatFormatPatterns.PRIVATE : ChatFormatPatterns.PUBLIC;
         Matcher match = key.compiled().matcher(line);
         if (!match.matches()) return Optional.empty();
@@ -38,7 +40,7 @@ final class ChatParts {
         String channel;
         if (local) {
             channel = "public";
-            parts.add(new Part(LEVEL, match.start("level") - 1, match.end("level") + 1));
+            if (match.start("level") >= 0) parts.add(new Part(LEVEL, match.start("level") - 1, match.end("level") + 1));
         } else if (direct) {
             channel = "private";
             add(parts, match, DIRECTION, "direction");

@@ -139,6 +139,7 @@ class SlotFactsTest {
         var one = icon(SQUID, 1, "RARE PET");
         var two = new MenuItem(11, "minecraft:player_head", Optional.empty(), 1, SQUID, List.of("RARE PET"));
         assertEquals(10, active.select(pets(one), current));
+        assertEquals(10, active.select(pets(icon("⭐ " + SQUID, 1, "RARE PET")), current), "a favourite");
         assertEquals(-1, active.select(pets(one, two), current));
         assertEquals(-1, active.select(pets(icon(SQUID, 1, "COMMON PET")), current));
         assertEquals(-1, active.select(pets(icon("[Lvl 9] Squid", 1, "RARE PET")), current));
