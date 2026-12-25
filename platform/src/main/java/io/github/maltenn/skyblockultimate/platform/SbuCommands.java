@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform;
 
 import io.github.maltenn.skyblockultimate.features.items.GuiScale;
+import io.github.maltenn.skyblockultimate.platform.chat.HiddenChat;
 import io.github.maltenn.skyblockultimate.platform.capture.DisplayMaskHook;
 import io.github.maltenn.skyblockultimate.features.dungeons.PracticeCommand;
 import io.github.maltenn.skyblockultimate.features.items.RecipeBook;
@@ -163,12 +164,35 @@ final class SbuCommands {
                     zoom.command();
                     return 1;
                 }))
-                .then(ClientCommands.literal("chat").then(ClientCommands.literal("history")
+                .then(ClientCommands.literal("chat").then(ClientCommands.literal("hidden")
+                        .executes(ctx -> HiddenChat.list(mod.services().chatFilter().hiddenLines(),
+                                ctx.getSource()::sendFeedback))
+                        .then(ClientCommands.literal("show").then(ClientCommands.argument("kind", StringArgumentType.greedyString())
+                                .suggests((ctx, builder) -> {
+                                    for (var group : mod.services().chatFilter().hiddenLines().groups()) {
+                                        String name = HiddenChat.name(group);
+                                        if (group.kind().isPresent() && name.toLowerCase(java.util.Locale.ROOT)
+                                                .startsWith(builder.getRemainingLowerCase())) builder.suggest(name);
+                                    }
+                                    return builder.buildFuture();
+                                })
+                                .executes(ctx -> HiddenChat.show(mod.services().chatFilter().hiddenLines(),
+                                        StringArgumentType.getString(ctx, "kind"), ctx.getSource()::sendFeedback)))))
+                        .then(ClientCommands.literal("history")
                         .executes(ctx -> io.github.maltenn.skyblockultimate.platform.chat.ChatHistory.command(
                                 false, text -> reply(ctx, text)))
                         .then(ClientCommands.literal("clear").executes(ctx ->
                                 io.github.maltenn.skyblockultimate.platform.chat.ChatHistory.command(
-                                        true, text -> reply(ctx, text))))))
+                                        true, text -> reply(ctx, text)))))
+                        // "chat" is the mod's own word, so features add to it (/sbu chat find) through here.
+                        .executes(ctx -> feature(ctx, mod, "chat"))
+                        .then(ClientCommands.argument("more", StringArgumentType.greedyString())
+                                .suggests((ctx, builder) -> {
+                                    mod.services().modCommands().suggest("chat " + builder.getRemaining())
+                                            .forEach(line -> builder.suggest(line.substring("chat ".length())));
+                                    return builder.buildFuture();
+                                })
+                                .executes(ctx -> feature(ctx, mod, "chat " + StringArgumentType.getString(ctx, "more")))))
                 .then(itemLookup(mod, "wiki"))
                 .then(itemLookup(mod, "history"))
                 .then(ClientCommands.literal("protect").executes(ctx -> {
@@ -352,11 +376,14 @@ final class SbuCommands {
                             mod.services().modCommands().suggest(builder.getRemaining()).forEach(builder::suggest);
                             return builder.buildFuture();
                         })
-                        .executes(ctx -> {
-                            var reply = mod.services().modCommands().run(StringArgumentType.getString(ctx, "command"));
-                            if (!reply.text().isEmpty()) say(ctx, reply.text());
-                            return reply.done() ? 1 : 0;
-                        }));
+                        .executes(ctx -> feature(ctx, mod, StringArgumentType.getString(ctx, "command"))));
+    }
+
+    /** Hands what was typed after {@code /sbu} to the feature that owns its first word. */
+    private static int feature(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, String line) {
+        var reply = mod.services().modCommands().run(line);
+        if (!reply.text().isEmpty()) say(ctx, reply.text());
+        return reply.done() ? 1 : 0;
     }
 
     private static int pause(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, String text) {

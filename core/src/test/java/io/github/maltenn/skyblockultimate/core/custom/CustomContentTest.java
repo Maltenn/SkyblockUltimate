@@ -72,6 +72,20 @@ class CustomContentTest {
     }
 
     @Test
+    void aHiddenLineNamesItsRuleAndSwitchesItOff() {
+        var content = content();
+        ErrorSink errors = (id, where, error) -> { throw new AssertionError(error); };
+        var filters = new ChatFilterRegistry(thread, errors);
+        content.putRule(RuleSpec.parse("no spam", "chat sample do hide"));
+        content.start(new SimpleEventBus(thread, errors), new TriggerRegistry(thread, errors), widget -> () -> { }, filters);
+        assertTrue(filters.decide("sample").hide());
+        var kind = filters.hiddenLines().entries().getFirst().kind().orElseThrow();
+        assertEquals("no spam", kind.name());
+        kind.showAgain().run();
+        assertTrue(filters.decide("sample").keeps());
+    }
+
+    @Test
     void pausedEditsSaveWithoutLiveWidgetsFiltersOrActions() {
         var content = content();
         ErrorSink errors = (id, where, error) -> { throw new AssertionError(error); };

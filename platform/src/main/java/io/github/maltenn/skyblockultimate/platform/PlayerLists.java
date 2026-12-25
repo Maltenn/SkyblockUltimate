@@ -9,6 +9,8 @@ import io.github.maltenn.skyblockultimate.features.combat.PlayerTags;
 import io.github.maltenn.skyblockultimate.features.everyday.AliasList;
 import io.github.maltenn.skyblockultimate.features.everyday.MuteList;
 import io.github.maltenn.skyblockultimate.features.everyday.MuteSounds;
+import io.github.maltenn.skyblockultimate.features.everyday.ChatWordList;
+import io.github.maltenn.skyblockultimate.features.everyday.ChatWords;
 import io.github.maltenn.skyblockultimate.features.everyday.NavList;
 import io.github.maltenn.skyblockultimate.features.everyday.QuickNav;
 import io.github.maltenn.skyblockultimate.features.everyday.Radial;
@@ -30,6 +32,7 @@ final class PlayerLists {
             QuickNav.BUTTONS.id().value(), NavList::new,
             MuteSounds.RULES.id().value(), MuteList::new,
             Radial.SLICES.id().value(), RadialList::new,
+            ChatWords.WORDS.id().value(), ChatWordList::new,
             PlayerTags.ENTRIES.id().value(), PlayerTagList::new);
 
     private PlayerLists() {}

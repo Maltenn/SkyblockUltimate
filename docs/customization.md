@@ -261,6 +261,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | Alert line (`sbu.alert.line`) | Short message above the action bar with a repeat count | |
 | Toasts (`sbu.alert.toast`) | Up to three cards, newest first | |
 | [Chat history](everyday.md#chat-history-604-chathistory) | Scrollback and local restore | `chat.history.enabled`, `chat.history.limit`, `chat.history.save` |
+| [Chat words](everyday.md#chat-words-everydaychat_words) | Colour and sound for your name and your own words. Off by default. Trigger `chat.word_seen` with `word`, `sender`, `channel`, `message` | `everyday.chat_words` · `enabled`, `words`, `sound`, `cooldown` |
 | [Chat channel](everyday.md#chat-channel) | Outgoing destination, DM time and warnings | `everyday.chat_channel.enabled`, `everyday.chat_channel.show` |
 | [Connection](everyday.md#connection-346) | TPS, ping and likely cause of stalls on Hypixel | `everyday.connection.hud`, `.stall_ms`, `.lag_tps` |
 | [Recent servers](everyday.md#recent-servers-everydayserver_history) | Time here and recent public servers. Expand for stay lengths. Hidden by default | `everyday.server_history.show_id`, `.card_rows` |

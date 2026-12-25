@@ -124,4 +124,23 @@ class ChatFilterCountsTest {
         assertTrue(values.get(Id.of("chat_filter.hidden_warping")).isEmpty());
         assertTrue(harness.errors().isEmpty(), harness.errors().toString());
     }
+
+    @Test
+    void showingOneKindAgainKeepsTheRestOfThePreset(@TempDir Path folder) {
+        var harness = ReplayHarness.withServices(folder, InstantSource.system(),
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        harness.warp("mini1", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        var settings = harness.kernel().settings();
+        var filter = harness.services().chatFilter();
+        settings.set(ChatFilters.PRESET, "quiet");
+        assertTrue(filter.decide("Warping...").hide());
+        var entry = filter.hiddenLines().entries().getFirst();
+        assertEquals("Warping...", entry.text());
+        var kind = entry.kind().orElseThrow();
+        var others = ChatFilters.CATEGORIES.stream().filter(ChatFilters.Category::inPreset).toList();
+        kind.showAgain().run();
+        assertTrue(filter.decide("Warping...").keeps());
+        assertEquals("off", settings.get(ChatFilters.PRESET));
+        assertEquals(others.size() - 1, others.stream().filter(other -> settings.get(other.setting())).count());
+    }
 }

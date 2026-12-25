@@ -115,6 +115,22 @@ class ChatFilterHookTest {
     }
 
     @Test
+    void aColouredWordKeepsItsEventsAndLeavesTheRestAndLinksAlone() {
+        var action = Style.EMPTY.withClickEvent(new ClickEvent.SuggestCommand("/party "));
+        var message = Component.literal("§ahi carry now").setStyle(action);
+        var parts = ChatFilterHook.decorate(message, "hi carry now",
+                Decision.inline(List.of(Inline.color(3, 8, 0x12AB34))), false).getSiblings();
+        assertEquals(List.of("hi ", "carry", " now"), parts.stream().map(Component::getString).toList());
+        assertEquals(List.of(0x55FF55, 0x12AB34, 0x55FF55),
+                parts.stream().map(part -> part.getStyle().getColor().getValue()).toList());
+        assertEquals(action.getClickEvent(), parts.get(1).getStyle().getClickEvent());
+        var url = new ClickEvent.OpenUrl(java.net.URI.create("https://example.org/carry"));
+        var link = Component.literal("carry").withStyle(style -> style.withClickEvent(url));
+        assertNull(ChatFilterHook.decorate(link, "carry", Decision.inline(List.of(Inline.color(0, 5, 0x12AB34))), false)
+                .getSiblings().getFirst().getStyle().getColor());
+    }
+
+    @Test
     void sourceTravelsWithChangedSenderAndRepeatChip() {
         String original = "[58] nea89o: **hi**";
         var stored = ChatFilterHook.arriving(Component.literal(original), original,

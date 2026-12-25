@@ -265,8 +265,7 @@ public final class ChatFilters implements Feature {
             if (delivery.destination().equals("action_bar")) {
                 alerts.line(delivery.text(), settings.get(ROUTE_LINE_SECONDS));
             } else {
-                String label = Character.toUpperCase(category.charAt(0)) + category.substring(1).replace('_', ' ');
-                alerts.toast(label, delivery.text(), settings.get(ROUTE_TOAST_SECONDS));
+                alerts.toast(label(category), delivery.text(), settings.get(ROUTE_TOAST_SECONDS));
             }
             triggers.fire(ROUTED.id(), Map.of("category", category, "destination", delivery.destination(),
                     "line", delivery.text()));
@@ -277,25 +276,38 @@ public final class ChatFilters implements Feature {
         FilterMemory memory = new FilterMemory(REMINDED.of(values));
         memory.waiting(values.get(VISITOR_NAMES).orElse(""), clock.millis());
         context.own(values.observe(VISITOR_NAMES, names -> memory.waiting(names.orElse(""), clock.millis())));
-        context.own(context.service(ChatFilter.class).add(context.featureId(), line -> {
-            boolean pickup = pickupUntil != Long.MIN_VALUE && clock.millis() <= pickupUntil
-                    && MetalPatterns.PICKUP.compiled().matcher(line).matches();
-            pickupUntil = Long.MIN_VALUE;
-            // Read with the category off too, so switching it on does not lose the current state.
-            boolean radioDropped = radio.dropped(line);
-            long now = clock.millis();
-            var follows = memory.match(line, settings, island, settings.get(PRESET).equals("quiet"), now);
-            var hit = pickup ? Optional.of(METAL) : follows.or(() -> match(line, settings, island));
-            if (hit.isEmpty()) return ChatFilter.Decision.KEEP;
-            Category category = hit.get();
-            if (category == RADIO && radioDropped || memory.news(category, line, now)) return ChatFilter.Decision.KEEP;
-            if (category == METAL && !pickup) pickupUntil = now + 1000;
-            counts.hide(category.id(), line);
-            String destination = settings.get(category.route());
-            // The prompt names nothing. Routed, it would take the place of the find it belongs to.
-            if (!destination.equals("hide") && !pickup && !memory.silent()) desk.route(category.id(), destination, line);
-            return ChatFilter.Decision.HIDE;
-        }));
+        class Session implements ChatFilter.Filter {
+            private Category last;
+
+            @Override
+            public ChatFilter.Decision decide(String line) {
+                boolean pickup = pickupUntil != Long.MIN_VALUE && clock.millis() <= pickupUntil
+                        && MetalPatterns.PICKUP.compiled().matcher(line).matches();
+                pickupUntil = Long.MIN_VALUE;
+                // Read with the category off too, so switching it on does not lose the current state.
+                boolean radioDropped = radio.dropped(line);
+                long now = clock.millis();
+                var follows = memory.match(line, settings, island, settings.get(PRESET).equals("quiet"), now);
+                var hit = pickup ? Optional.of(METAL) : follows.or(() -> match(line, settings, island));
+                if (hit.isEmpty()) return ChatFilter.Decision.KEEP;
+                Category category = hit.get();
+                if (category == RADIO && radioDropped || memory.news(category, line, now)) return ChatFilter.Decision.KEEP;
+                if (category == METAL && !pickup) pickupUntil = now + 1000;
+                counts.hide(category.id(), line);
+                last = category;
+                String destination = settings.get(category.route());
+                // The prompt names nothing. Routed, it would take the place of the find it belongs to.
+                if (!destination.equals("hide") && !pickup && !memory.silent()) desk.route(category.id(), destination, line);
+                return ChatFilter.Decision.HIDE;
+            }
+
+            @Override
+            public Optional<ChatFilter.Kind> kind(String line) {
+                Category category = last;
+                return Optional.of(new ChatFilter.Kind(label(category.id()), () -> showAgain(category, settings)));
+            }
+        }
+        context.own(context.service(ChatFilter.class).add(context.featureId(), new Session()));
 
         var routed = context.own(values.publish(ROUTED));
         var lastRoute = context.own(values.publish(LAST_ROUTE));
@@ -332,6 +344,21 @@ public final class ChatFilters implements Feature {
         showCard(hud, settings.get(HUD));
         context.own(() -> showCard(hud, false));
         context.own(settings.onChange(HUD, enabled -> showCard(hud, enabled)));
+    }
+
+    private static String label(String category) {
+        return Character.toUpperCase(category.charAt(0)) + category.substring(1).replace('_', ' ');
+    }
+
+    /** The quiet preset hides several kinds at once: the others stay hidden by their own switches. */
+    static void showAgain(Category category, Settings settings) {
+        if (category.inPreset() && settings.get(PRESET).equals("quiet")) {
+            for (Category other : CATEGORIES) {
+                if (other.inPreset()) settings.set(other.setting(), true);
+            }
+            settings.set(PRESET, "off");
+        }
+        settings.set(category.setting(), false);
     }
 
     static Optional<Category> match(String line, Settings settings, String island) {

@@ -993,6 +993,26 @@ separator characters and Windows/macOS modifier delivery, especially layouts whe
 The optional hook logs once if the first chat screen closes without an observed right click.
 If hit testing fails, the client logs it once and leaves the click alone.
 
+## Lines our filters hid
+
+`/sbu chat hidden` lists what our filters and your rules kept out of the chat: each kind once, newest first, with the
+feature that hid it, how often, and its last line. **[Show again]** (or `/sbu chat hidden show <kind>`) switches that
+kind back on; the other kinds stay hidden. A feature that hides several kinds under one switch has **[Settings]** there.
+The last 300 lines stay in memory only: they are never saved and are gone when the game closes. A filter names its kind
+with `ChatFilter.Filter.named`.
+
+## Chat words (`everyday.chat_words`)
+
+Off by default. Switched on, it colours your own name in what others write and plays a short sound.
+`/sbu words add carry` adds a word and `/sbu words edit` opens the list, where each word has its colour,
+chats (all, or any of public, party, guild, co-op, private), sound and volume. `/sbu words remove` and `list` do the rest.
+
+A word counts in the message only, never in a sender's name or rank, in server and NPC lines or in what you
+write yourself. It is found as a whole word in any case ("ice" is not in "price") unless **Whole word** is off. Where
+two words overlap, the longest one wins. After a sound the same word stays quiet for `cooldown` seconds
+(10 by default) and is only coloured. One line makes one sound. A line that a filter hides makes none.
+`{me}` in the list stands for the name of your account.
+
 ## Chat history (#604, `chat.history`)
 
 Open chat and scroll past the **Earlier chat** divider to see the previous session. The client
