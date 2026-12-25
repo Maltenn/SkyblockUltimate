@@ -3212,7 +3212,7 @@ and whether a multi-cell room shows a single check. Use video or a live playtest
 ## Dungeonbreaker (`dungeons.breaker`)
 
 Hold a Dungeonbreaker in the Catacombs to see **Breaker 17/20**. By default, the
-card sits four HUD pixels to the right of the dungeon map at full size, with
+card sits four HUD pixels to the right of the dungeon map at 60% size, with
 their bottom edges aligned. It stays visible alongside puzzle and boss cards.
 The slot number is yellow while partly charged and red at zero. Both displays
 disappear at full charge. Turn on `show_full` to keep the card at full charge. Putting the pickaxe

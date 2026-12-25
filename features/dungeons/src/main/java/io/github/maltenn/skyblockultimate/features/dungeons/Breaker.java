@@ -59,7 +59,7 @@ public final class Breaker implements Feature {
         emptyTool = context.own(values.publish(EMPTY_TOOL));
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Breaker")
                 .placement(new Placement(new Placement.Target.Widget(Id.of("dungeons.map")),
-                        Anchor.BOTTOM_RIGHT, Anchor.BOTTOM_LEFT, 4, 0, 1f)).show(Show.ALWAYS).rows(2)
+                        Anchor.BOTTOM_RIGHT, Anchor.BOTTOM_LEFT, 4, 0, .6f)).show(Show.ALWAYS).rows(2)
                 .content(v -> v.get(DISPLAY).map(BreakerCard::render).orElse(Element.EMPTY))
                 .preview(DISPLAY, new BreakerCard(17, 20, OptionalLong.of(6))).build()));
         for (var setting : List.of(CARD, SHOW_FULL)) {

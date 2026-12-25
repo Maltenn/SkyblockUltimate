@@ -66,7 +66,7 @@ record TeamCard(List<Mate> mates, List<Long> ages, String missing, String double
         return new Mate(name, Optional.of(cls), OptionalInt.of(level), cls == DungeonClass.HEALER, state,
                 dead ? OptionalLong.empty() : OptionalLong.of(hp), OptionalLong.empty(),
                 dead ? OptionalInt.empty() : OptionalInt.of(percent), dead ? OptionalLong.of(0) : OptionalLong.empty(),
-                dead ? 1 : 0, 0, Optional.empty(), OptionalInt.empty());
+                dead || state == State.LOW ? 1 : 0, 0, Optional.empty(), OptionalInt.empty());
     }
 
     static Element render(ValueReader values) {
