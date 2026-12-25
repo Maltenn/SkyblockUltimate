@@ -76,7 +76,7 @@ class MayorPanelTest {
         // Live recording 2026-12-17, in Year 532: "Upcoming Special Mayor..." names Derpy the "Year 537 Candidate".
         assertEquals("Derpy · Year 537", MayorPanel.nextSpecial(532));
         assertEquals("Derpy · Year 537", MayorPanel.nextSpecial(536));
-        assertEquals("Jerry Y545", MayorPanel.nextSpecial(537));
+        assertEquals("Jerry · Year 545", MayorPanel.nextSpecial(537));
     }
 
     @Test

@@ -147,7 +147,7 @@ class SpiritLeapTest {
                     new MapCard.Options(10, true, true, true, true, true, true, true, true, false, MapPalette.DEFAULTS),
                     Map.of(1, "Altar"), Map.of(), -1));
             game.services().menuPanels().refresh();
-            assertTrue(panel().contains("Player1Mage 42 · Altar ~30 m"), panel());
+            assertTrue(panel().contains("Player1Lv 42 · Altar ~30 m"), panel());
             assertTrue(panel().contains("↑"), "the map is below");
             assertFalse(panel().contains("Entrance"), "without its colour key");
             settings.set(SpiritLeap.MAP, false);

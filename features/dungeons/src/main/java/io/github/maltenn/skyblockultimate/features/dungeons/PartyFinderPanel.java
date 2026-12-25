@@ -26,7 +26,7 @@ final class PartyFinderPanel {
         }
         if (!verdict.missing().isEmpty() && !party.members().isEmpty()) {
             rows.add(Ui.chip("Missing " + verdict.missing().stream()
-                    .map(cls -> cls.display).collect(Collectors.joining(" · ")), Tone.INFO));
+                    .map(cls -> cls.display).collect(Collectors.joining(" · ")), Tone.NEUTRAL));
         }
         var requirements = new StringJoiner(" · ");
         if (party.classMinimum() > 0) {
@@ -45,7 +45,7 @@ final class PartyFinderPanel {
         if (!gear.isEmpty()) rows.add(Ui.chip(gear, Tone.WARNING));
         if (!party.note().isBlank()) rows.add(Ui.line(party.note()));
         if (party.carry() && settings.get(PartyFinder.CARRIES)) rows.add(Ui.chip("Carry", Tone.WARNING));
-        if (party.nonPug() && settings.get(PartyFinder.NON_PUG)) rows.add(Ui.chip("Non-pug", Tone.INFO));
+        if (party.nonPug() && settings.get(PartyFinder.NON_PUG)) rows.add(Ui.chip("Non-pug", Tone.NEUTRAL));
         return Ui.card(Ui.header(party.leader(), Ui.value(party.floor())), rows);
     }
 }
