@@ -176,14 +176,14 @@ class SpadeReminderTest {
         assertTrue(due());
     }
 
-    @Test void openArrowTargetSuppressesAfterChainEnds() {
+    @Test void openArrowTargetOfAnotherChainSuppresses() {
         feet = ArrowShapeTest.START.add(0, -1, 0);
-        chat("You dug out a Griffin Burrow! (3/4)");
+        chat("You dug out a Griffin Burrow! (1/8)");
         for (var packet : ArrowShapeTest.packets(ArrowShapeTest.START, ArrowShapeTest.SLOPE, ArrowShapeTest.GREEN, now))
             game.kernel().events().post(packet);
         chat(FINISH);
         ticks(30);
-        assertTrue(values.get(CHAINS_ACTIVE).isEmpty());
+        assertEquals(1L, values.get(CHAINS_ACTIVE).orElseThrow());
         assertEquals("arrow", values.get(SpadeGuesser.SOURCE).orElseThrow());
         assertTrue(events.isEmpty());
     }

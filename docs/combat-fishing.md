@@ -5466,9 +5466,14 @@ an uncertain find. This works without assuming a packet count or spread.
 
 Smoke at the block or a dig message within four blocks clears a marker. We ignore
 that block for two seconds. Putting the spade away keeps markers and ends the watch
-after three seconds. Silence counts only within 28 blocks after three continuous
-seconds holding the spade and four seconds without enchant particles. Changing
-lobbies or leaving the Hub clears the list.
+after three seconds. Silence counts only after three continuous seconds within 28
+blocks with the spade out and four seconds without enchant particles.
+
+**Your finds wait for you.** Burrows belong to the player, not to a lobby (SBO and
+Skysoft keep them too), so markers, guesses and steps come back when you return to the
+Hub, also in another lobby. What is gone clears itself after three seconds beside it.
+A burrow nobody saw for 30 minutes goes. Poof, another profile, the Alpha network, the
+end of the ritual and turning the feature off clear everything. A game restart does too.
 
 Follow the line to number one. The Burrows card shows the next kind and direct
 distance and counts every confirmed burrow by kind. The marker limit only
@@ -5584,9 +5589,11 @@ Noise can put the burrow outside that area, especially on long trails.
 The guess joins the numbered route, line and Burrows card without increasing
 the counts. A find within three blocks takes its place. A dig within four
 blocks or three continuous seconds within 28 blocks holding the spade with
-particle detection working clears it. A successful new guess replaces it.
-A failed cast leaves it alone. It expires after ten minutes and resets on
-island or lobby changes or when the perk ends. For 1.5 seconds after each
+particle detection working clears it. A successful new guess of the same chain replaces it.
+A failed cast leaves it alone. **Every running chain keeps its own guess**: an arrow or
+cast for one chain leaves the guesses of the others on the route. A guess ends with its
+chain, one without a chain after ten minutes. A search area does not survive leaving the
+Hub, and nothing survives the end of the perk. For 1.5 seconds after each
 trail point, lava within half a block of it cannot vote for Treasure.
 
 An exact guess is checked against the ground by itself, without an arrow: the same rule
@@ -5607,7 +5614,8 @@ uses pale purple. Existing display and alert settings apply. The optional
 notice shares the two-second throttle. While a guess exists, `diana.guess_distance`
 gives whole blocks, `diana.guess_exact` indicates a unique match and
 `diana.guess_radius` is zero for exact matches. `diana.burrow_guessed` fires
-on placement and `diana.guess_cleared` on removal except silent resets.
+on placement and `diana.guess_cleared` on removal except silent resets. Its reason is
+`chain` when the chain ended. The values follow the newest guess.
 
 ### Arrow guess
 
@@ -5634,8 +5642,9 @@ zero radius.
 Every four ticks we check the current candidate and up to 31 more. Unloaded
 columns stay possible. Loaded columns need a grass block with air, short or tall
 grass, fern, dandelion, spruce fence or leaves above. Invalid ground or an empty
-close scan advances the marker silently. Finding a burrow, digging or reaching
-the ten-minute expiry ends the prediction. Server changes reset it silently.
+close scan advances the marker silently. Finding a burrow, digging the next step or
+the end of the chain ends the prediction. For a waiting guess of another chain we check
+eight columns.
 
 A spade cast narrows the list to matching exact fits, even when several fit the
 trail. An area keeps candidates within its radius plus one block. A single match
@@ -5669,7 +5678,8 @@ nearest step within ten blocks. Unrepresented steps disappear. Each chain expire
 After a creature spawns, your death within five minutes fails the linked chain
 (or the oldest if unknown). A dig within four blocks resolves that fight.
 Diana's Poof, profile changes and deactivation clear everything silently. A lobby
-change keeps progress but drops predictions, the fight and the spade link.
+change keeps progress and predictions but drops the fight and the spade link: the next
+cast points at the nearest burrow, not along the last chain.
 The observed chat keys are `chat.diana.markers_dug`, `chat.diana.creature_dug`,
 `chat.diana.own_death` and `chat.diana.burrows_cleared`.
 
@@ -5742,8 +5752,8 @@ clusters, and how vanilla particle settings affect detection.
 
 Spade trails (`diana-spade`, #952) now supplement nearby detection. Outside
 #405 are triangulation and echo lines,
-rare mob alerts and sharing (`diana-rare`, `diana-share`), marker persistence
-across lobbies and any key to dig. See [Spade music](#spade-music-worlddiana_spade_sound)
+rare mob alerts and sharing (`diana-rare`, `diana-share`), markers after a game
+restart and any key to dig. See [Spade music](#spade-music-worlddiana_spade_sound)
 for sound filtering.
 
 ## Spade music (`world.diana_spade_sound`)
@@ -6457,6 +6467,8 @@ the last 30 seconds. Island, server and profile changes clear those windows.
 Matching chat quantities cancel the next inventory or sack arrival within ten
 seconds. Paired sack changes convert 160 tracked claws per enchanted claw.
 SBO DianaItemsData and Skysoft MythologicalRitualDropMapping inform the item list.
+The High Class Archfiend Helmet doubles or deletes a mob drop in a line of its own right
+after the drop. We correct the drop we just counted by it, and expect two items or none.
 Add comma-separated IDs to `extra_items` for new drops. Prices follow the profile's
 valuation and refresh with the price service. Unpriced items stay visible and
 contribute no estimate. LS marks shared items.
@@ -6483,8 +6495,8 @@ When the haul contains items and none has a quote, the last worth stays intact.
 `burrows`, `coins`, `crown_coins`, `term_profit`, `profile_profit`, `last_item`,
 `last_value`, `card` and `recent`. Zero and unknown values are absent. Triggers
 with the same prefix are `drop` (item, id, count, value when priced, lootshare,
-source chat/sack/pickup/shard), `coins` (coins, kind dug/burrow/scavenger/crown)
-and `goal` (goal, profit).
+source chat/sack/pickup/shard), `coins` (coins, kind dug/burrow/scavenger/crown),
+`gamble` (item, id, count, result doubled/deleted) and `goal` (goal, profit).
 
 **Not verified yet.** Record decimal coins, Four-Eyed Fish purse timing, treasure
 delivery with and without chat, paired claw compaction, shards and Hub loot share.

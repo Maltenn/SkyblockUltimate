@@ -18,4 +18,21 @@ final class DianaLootPatterns {
     /** Source: SBO Tracker.kt, no example strings; UNVERIFIED, our variant. */
     static final TextPattern FISH = TextPattern.anchored("chat.diana.myth_fish", "Myth the Fish",
             "[A-Za-z ]+! You just dug out Myth the Fish!", "WOW! You just dug out Myth the Fish!");
+
+    /**
+     * The High Class Archfiend Helmet doubles or deletes a mob drop, one line after the drop. The amount
+     * is the one before. Source: Feesh RareDropsPublisher.kt and SBO ArchfiendHelmet.kt; OBSERVED.
+     */
+    static final TextPattern GAMBLE = TextPattern.anchored("chat.diana.helmet_gamble", "! You",
+            "(?:JACKPOT|WOMP WOMP)! You(?:r High Class Archfiend Helmet)? just (?<result>DOUBLED|DELETED)"
+                    + " (?:an? )?(?<item>.+?)(?: x(?<count>[\\d,]+))?!",
+            "JACKPOT! You just DOUBLED a Chimera!", "JACKPOT! You just DOUBLED a Enchanted Raw Cod x8!",
+            "WOMP WOMP! You just DELETED a Prismarine Crystals x32!",
+            "WOMP WOMP! You just DELETED a Enchanted Book (Flash I)!");
+
+    /** The same for a dye, right after its broadcast. Source: Feesh RareDropsPublisher.kt; OBSERVED. */
+    static final TextPattern DYE_GAMBLE = TextPattern.anchored("chat.diana.helmet_dye", "Archfiend Helmet",
+            "(?:Miraculously|Tragically), this item was (?<result>DOUBLED|DELETED) by their High Class Archfiend Helmet!.*",
+            "Miraculously, this item was DOUBLED by their High Class Archfiend Helmet!",
+            "Tragically, this item was DELETED by their High Class Archfiend Helmet!");
 }
