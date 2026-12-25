@@ -947,7 +947,7 @@ power wording appears and whether dungeon accessories count double in these menu
 | `menu.magical_power.tuning_points` | unverified · `Tuning Points: 126` on Stats Tuning |
 | `menu.magical_power.unassigned` | observed · `Unassigned Points: 3!!` on a separate line · Skyblocker StatsTuningAdder.java |
 | `menu.magical_power.stat_points` | observed · `Stat has: 34 points` or `Stat has: 1 point` on a stat · SkyHanni StatsTuning.kt |
-| `menu.magical_power.abiphone_contacts` | observed · `Your contacts: 52/60` in the Abiphone menu · SkyHanni MagicalPowerDisplay.kt |
+| `menu.magical_power.abiphone_contacts` | observed · `Your contacts: 52/60` in the Abiphone menu · live recording 2026-12-14, SkyHanni MagicalPowerDisplay.kt |
 | `chat.magical_power.selected` | observed · `You selected the Bloody power for your Accessory Bag!` with optional word `power` · SkyHanni MaxwellApi.kt |
 | `chat.magical_power.set` | observed · `Your selected power was set to Bloody!` · SkyHanni MaxwellApi.kt |
 | `chat.magical_power.auto_tuned` | observed · `Your Tuning Points were auto-assigned as convenience!` · SkyHanni MaxwellApi.kt |
@@ -2924,7 +2924,7 @@ These keys are local to `items.ah_search`. Result titles reuse `menu.ah_compare.
 | `tab.diana_lobby.player` | observed | SkyHanni AdvancedPlayerList.kt, TabListReader.kt · Captures `name` after the level and optional rank in `[281] [YOUTUBE] Remittal`. |
 | `tab.profile_icons.player` | observed | SkyHanni AdvancedPlayerList.kt, TabListReader.kt, DungeonApi.kt, HypixelData.kt · `[290] Skirtwearer ꀾ♲` |
 | `tab.profile_icons.stranded_icon` | unverified | no reference · `☀` |
-| `chat.profile_icons.public` | observed | SkyHanni PlayerChatManager.kt · `[58] nea89o: haiiiii` |
+| `chat.profile_icons.public` | observed | SkyHanni PlayerChatManager.kt · `[58] nea89o: haiiiii`, `[179] [MVP+] Name ♲: hi` |
 | `chat.profile_icons.channel` | observed | SkyHanni PlayerChatManager.kt · `Party > nea89o: peee` |
 | `chat.profile_icons.private` | observed | SkyHanni PlayerChatManager.kt · `From [MVP+] Eisengolem: Boop!` |
 
@@ -4163,7 +4163,7 @@ and LimboTimeTracker.kt use the server name. No Limbo chat is inferred. Needs re
 
 | Pattern | Confidence | Source and examples |
 | --- | --- | --- |
-| `everyday.networth.bag` | OBSERVED (names), UNVERIFIED (page numbers) | SkyHanni HideNotClickableItemsFeature.kt, Feesh BaitUtils.kt · `Fishing Bag`, `Bait Bag`, `Potion Bag`, `(1/2) Potion Bag` |
+| `everyday.networth.bag` | OBSERVED (Potion Bag, Fishing Bag), UNVERIFIED (Bait Bag, page numbers) | live recording 2026-12-14 (Potion Bag), Feesh BaitUtils.kt (Fishing Bag) · `Potion Bag`, `Fishing Bag`, `Bait Bag`, `(1/2) Potion Bag` |
 | `everyday.networth.soulbound` | OBSERVED | SkyHanni ItemUtils.kt (isSoulbound, isCoopSoulbound) · `* Soulbound *`, `* Co-op Soulbound *` |
 
 ### Diana gear
