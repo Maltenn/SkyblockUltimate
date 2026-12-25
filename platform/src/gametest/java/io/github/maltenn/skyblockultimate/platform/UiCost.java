@@ -1,20 +1,24 @@
 package io.github.maltenn.skyblockultimate.platform;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Random;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.font.TextRenderable;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import net.minecraft.client.renderer.state.gui.GuiTextRenderState;
 import net.minecraft.util.FormattedCharSequence;
+import org.joml.Vector2f;
 
 /**
  * What the screen as it is now costs the client thread per frame (docs/own-cost.md): the time to lay
@@ -30,6 +34,47 @@ final class UiCost {
 
     static void measure(ClientGameTestContext context, String scene, List<String> report) {
         report.add(context.computeOnClient(client -> measure(client, scene)));
+    }
+
+    /** Rectangles go to the game in batches (QuadBatch). Each corner must lie where the pose puts it, turned or not. */
+    static boolean rectangles(Minecraft client, MinecraftPainter painter) {
+        var state = new GuiRenderState();
+        var graphics = new GuiGraphicsExtractor(client, state, 0, 0);
+        var random = new Random(1374);
+        List<float[]> expected = new ArrayList<>();
+        List<float[]> drawn = new ArrayList<>();
+        painter.begin(graphics);
+        try {
+            var pose = graphics.pose();
+            for (int i = 0; i < 400; i++) {
+                pose.pushMatrix();
+                pose.translate(random.nextFloat() * 300, random.nextFloat() * 200).scale(.5f + random.nextFloat() * 2);
+                if (i / 9 % 4 == 1) pose.rotate(random.nextFloat() * 6);
+                float x = random.nextFloat() * 20, y = random.nextFloat() * 20;
+                float w = 1 + random.nextFloat() * 90, h = 1 + random.nextFloat() * 90;
+                painter.fillRect(x, y, w, h, 0, 0xFF000000 | i);
+                for (float[] corner : new float[][] {{x, y}, {x, y + h}, {x + w, y + h}, {x + w, y}}) {
+                    var at = pose.transformPosition(corner[0], corner[1], new Vector2f());
+                    expected.add(new float[] {at.x, at.y, i});
+                }
+                pose.popMatrix();
+            }
+        } finally {
+            painter.end();
+        }
+        VertexConsumer[] sink = new VertexConsumer[1];
+        sink[0] = (VertexConsumer) Proxy.newProxyInstance(UiCost.class.getClassLoader(),
+                new Class<?>[] {VertexConsumer.class}, (proxy, method, args) -> {
+                    if (method.getName().equals("addVertex")) drawn.add(new float[] {(float) args[0], (float) args[1], -1});
+                    if (method.getName().equals("setColor")) drawn.getLast()[2] = (int) args[0] & 0xFFFFFF;
+                    return method.getReturnType() == void.class ? null : proxy;
+                });
+        state.forEachElement(e -> e.buildVertices(sink[0]), GuiRenderState.TraverseRange.ALL);
+        if (drawn.size() != expected.size()) return false;
+        for (int i = 0; i < drawn.size(); i++) {
+            for (int k = 0; k < 3; k++) if (Math.abs(drawn.get(i)[k] - expected.get(i)[k]) > .01f) return false;
+        }
+        return true;
     }
 
     private static String measure(Minecraft client, String scene) {
