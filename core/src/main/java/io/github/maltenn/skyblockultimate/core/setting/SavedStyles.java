@@ -53,11 +53,16 @@ public final class SavedStyles {
             }
             List<Entry> read = new ArrayList<>();
             for (JsonElement element : root.getAsJsonArray("styles")) {
-                JsonObject style = element.getAsJsonObject();
-                String name = clean(style.get("name").getAsString());
-                if (!name.isEmpty() && read.size() < MOST) {
-                    read.add(new Entry(name, style.get("code").getAsString(),
-                            style.has("last") && style.get("last").getAsBoolean()));
+                try {
+                    JsonObject style = element.getAsJsonObject();
+                    String name = clean(style.get("name").getAsString());
+                    if (!name.isEmpty()) {
+                        // No limit here: naming the last mix or putting a style back can go past MOST.
+                        read.add(new Entry(name, style.get("code").getAsString(),
+                                style.has("last") && style.get("last").getAsBoolean()));
+                    }
+                } catch (RuntimeException e) {
+                    // one damaged style must not lose the others
                 }
             }
             return Optional.of(read);
@@ -141,7 +146,7 @@ public final class SavedStyles {
         String free = base;
         for (int i = 2; taken(free, except); i++) {
             String number = " " + i;
-            free = base.substring(0, Math.min(base.length(), NAME_LENGTH - number.length())).strip() + number;
+            free = cut(base, NAME_LENGTH - number.length()) + number;
         }
         return free;
     }
@@ -161,7 +166,15 @@ public final class SavedStyles {
         name.codePoints().filter(c -> c >= ' ' && c != 127 && c != '§' && !Character.isISOControl(c))
                 .limit(NAME_LENGTH).forEach(out::appendCodePoint);
         String clean = out.toString().strip();
-        return clean.length() <= NAME_LENGTH ? clean : clean.substring(0, NAME_LENGTH).strip();
+        return cut(clean, NAME_LENGTH);
+    }
+
+    /** Never cuts a character of two {@code char}s, such as an emoji, in half. */
+    private static String cut(String text, int length) {
+        if (text.length() <= length) {
+            return text;
+        }
+        return text.substring(0, Character.isHighSurrogate(text.charAt(length - 1)) ? length - 1 : length).strip();
     }
 
     private void save() {

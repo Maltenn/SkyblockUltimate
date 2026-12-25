@@ -146,4 +146,43 @@ class ElectionServiceTest {
         poll(service);
         assertTrue(service.snapshot().isEmpty());
     }
+
+    @Test
+    void aClockSetBackDoesNotStopTheRefreshes() {
+        var service = service();
+        now = CLOSE.minusSeconds(3600);
+        response = new DataFetcher.Response(200, normal(now), Optional.empty());
+        poll(service);
+        assertEquals(1, tags.size());
+        now = now.minusSeconds(3600);
+        poll(service);
+        assertEquals(2, tags.size(), "the same term, but the next refresh was an hour and more away");
+        poll(service);
+        assertEquals(2, tags.size());
+    }
+
+    @Test
+    void badAnswersKeepTheMayorWeHave() throws IOException {
+        var service = service();
+        response = new DataFetcher.Response(200, normal(now), Optional.of("one"));
+        poll(service);
+        for (String bad : List.of("", "null", "{}", "{\"success\":false}", "{\"success\":true,\"lastUpdated\":1}",
+                "{\"success\":true,\"lastUpdated\":" + now.toEpochMilli() + ",\"mayor\":{\"name\":\" \"}}")) {
+            response = new DataFetcher.Response(200, bad.getBytes(StandardCharsets.UTF_8), Optional.of("bad"));
+            now = now.plusMillis(1);
+            var next = service();
+            poll(next);
+            poll(service);
+            assertEquals("Cole", next.snapshot().orElseThrow().name(), "the cached copy counts");
+        }
+        assertEquals("Cole", service.snapshot().orElseThrow().name());
+        response = new DataFetcher.Response(200, special("Jerry", now.minusSeconds(9)), Optional.empty());
+        poll(service);
+        assertEquals("Cole", service.snapshot().orElseThrow().name(), "an older answer does not replace a newer one");
+        Files.writeString(folder.resolve("election.json"), "{\"success\":tr");
+        response = null;
+        var next = service();
+        poll(next);
+        assertEquals(Optional.empty(), next.snapshot(), "nothing readable and offline");
+    }
 }

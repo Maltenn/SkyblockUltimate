@@ -152,4 +152,69 @@ class GameDataParserTest {
         assertEquals(1, parse(files, GameData.EMPTY).directivesFor(ModVersion.parse("0.2.0"), TODAY)
                 .patternOverrides().size());
     }
+
+    /** One entry that breaks a rule of its data set: the set stays as it was, and nobody throws. */
+    private static void refused(String dataset, String field, String... entries) {
+        GameData previous = parse(base(), GameData.EMPTY);
+        for (String entry : entries) {
+            Map<String, JsonElement> files = base();
+            files.keySet().removeIf(name -> name.startsWith("datasets/" + dataset + "/"));
+            files.put("datasets/" + dataset + "/v1/a.json", json("{'schema':1,'" + field + "':[" + entry + "]}"));
+            GameData data = parse(files, previous);
+            assertEquals(java.util.Set.of(dataset), data.problems().keySet(), entry);
+            assertEquals(previous.islands(), data.islands(), entry);
+            assertEquals(List.of(), data.patternOverrides(), entry);
+            assertEquals(List.of(), data.killSwitch(), entry);
+            assertEquals(List.of(), data.notices(), entry);
+            assertEquals(List.of(), data.releases(), entry);
+            assertEquals(List.of(), data.menus(), entry);
+        }
+    }
+
+    @Test
+    void entriesThatBreakARuleAreRefused() {
+        refused("islands", "islands", "5", "null",
+                "{'id':'a','name':'A','modes':[],'confirmed':true}",
+                "{'id':'a','name':'A','confirmed':true}",
+                "{'id':'a','name':'A','modes':['Bad Mode'],'confirmed':true}",
+                "{'id':'a','name':'A','modes':['" + "m".repeat(65) + "'],'confirmed':true}",
+                "{'id':'a','name':'A','modes':['m']}",
+                "{'id':'a','name':'A','modes':['m'],'confirmed':true},{'id':'b','name':'B','modes':['m'],'confirmed':true}",
+                "{'id':'a','name':'A','modes':['m'],'confirmed':true},{'id':'a','name':'B','modes':['n'],'confirmed':true}");
+        String override = "{'key':'a.b','groups':[],'reason':'r','regex':";
+        refused("patterns", "overrides", override + "'','examples':['x']}", override + "'(','examples':['(']}",
+                override + "'" + "x".repeat(1001) + "','examples':['x']}", override + "'x','examples':[]}",
+                override + "'x'}", override + "5,'examples':['5']}");
+        String kill = ",'reason':'r','issued':'2026-12-14'}";
+        refused("killswitch", "entries", "{'id':'k','kind':'feature','target':'Bad Target'" + kill,
+                "{'id':'k','kind':'feature','target':'" + "a".repeat(129) + "'" + kill,
+                "{'id':'k','kind':'something','target':'a'" + kill,
+                "{'id':'k','kind':'feature','target':'a','reason':'r','issued':'14.12.2026'}",
+                "{'id':'k','kind':'feature','target':'a','modVersions':{'until':'soon'}" + kill);
+        refused("notices", "notices", "{'id':'n','severity':'info','title':'" + "t".repeat(81) + "','text':'x'}",
+                "{'id':'n','severity':'loud','title':'t','text':'x'}", "{'id':'n','severity':'info','title':'','text':'x'}",
+                "{'id':'n','severity':'info','title':'t','text':'x','expires':5}");
+        refused("menus", "menus", "{'type':'Bad Type','layout':'buttons'}", "{'type':'a','layout':'round'}",
+                "{'type':'a','layout':'buttons','filler':[" + "0,".repeat(54) + "0]}",
+                "{'type':'a','layout':'buttons','filler':[-1]}", "{'type':'a','layout':'buttons','filler':5}");
+        String release = "{'version':'1.0.0','channel':'alpha','date':'2026-12-14','minecraft':";
+        refused("releases", "releases", release + "[]}", release + "[" + "'26.4',".repeat(20) + "'26.4']}",
+                release + "[26.4]}", release + "['latest']}", "{'version':'1.0.0','channel':'alpha','date':'2026-12-14'}",
+                release + "['26.4'],'summary':'See example.com'}", release + "['26.4'],'summary':'" + "s".repeat(121) + "'}",
+                release + "['26.4'],'important':'yes'}", release + "['26.4']}," + release + "['26.4']}");
+    }
+
+    @Test
+    void aFileThatIsNoDataSetCostsNothingAndADamagedOneOnlyItsOwn() {
+        GameData previous = parse(base(), GameData.EMPTY);
+        for (String bad : List.of("[]", "5", "null", "{}", "{'schema':2,'entries':[]}", "{'schema':1}",
+                "{'schema':'x','entries':[]}", "{'schema':1,'entries':{}}")) {
+            Map<String, JsonElement> files = base();
+            files.put("datasets/README.md", json("5"));
+            files.put("datasets/killswitch/v1/killswitch.json", json(bad));
+            GameData data = parse(files, previous);
+            assertEquals(java.util.Set.of("killswitch"), data.problems().keySet(), bad);
+            assertEquals(1, data.islands().size());
+        }
+    }
 }

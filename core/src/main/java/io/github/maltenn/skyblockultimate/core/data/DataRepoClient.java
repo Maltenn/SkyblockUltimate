@@ -7,6 +7,7 @@ import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -115,7 +116,8 @@ public final class DataRepoClient {
         if (fresh.problems().isEmpty()) {
             Files.deleteIfExists(dir.resolve(WHOLE + INDEX));
         } else if (!current.problems().keySet().containsAll(fresh.problems().keySet())
-                && Files.exists(dir.resolve(INDEX))) {
+                && List.of(BUNDLE, SIGNATURE, INDEX).stream().allMatch(file -> Files.exists(dir.resolve(file)))) {
+            // Of a cache with a file missing there is nothing to keep, and trying must not stop the new release's save.
             for (String file : new String[] {BUNDLE, SIGNATURE, INDEX}) {
                 AtomicFiles.write(dir.resolve(WHOLE + file), Files.readAllBytes(dir.resolve(file)));
             }

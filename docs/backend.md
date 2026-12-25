@@ -212,7 +212,8 @@ for Hypixel, not a plan. Players can hide API data, so "not visible" means "unve
   party notes filtered for contact details (emails, phone numbers, social handles, invite links),
   preset tags preferred over free text. Discord features say 13+ (Discord's own minimum).
 - **Rights, self-service** (the Mojang sign-in proves who is asking): `/sbu privacy export`,
-  `/sbu privacy delete`, `/sbu privacy leaderboard off`.
+  `/sbu privacy delete`, `/sbu privacy leaderboard off`. Export and delete also work for a banned player, who gets no session:
+  the join at Mojang alone proves who asks. The ban outlives the delete as the uuid, the flags and a session counter.
 - **Retention:** listings gone within hours, `xp_events` 90 days, inactive accounts deleted after
   18 months, reports a year.
 - **Documents before launch:** one-page privacy notice (who, what, why, who sees it, processors:
@@ -308,7 +309,7 @@ moderate: D1 is SQLite, only the Durable Object code would need rewriting.
 ## 15. Built so far (2026-12-14, issue #90)
 
 Code: [tools/backend](../tools/backend/README.md), with the API reference and Marc's go-live steps.
-562 tests run inside the Workers runtime with `npm test` (CI: `.github/workflows/backend.yml`).
+625 tests run inside the Workers runtime with `npm test` (CI: `.github/workflows/backend.yml`).
 
 - **Sign-in** as in section 3: server-issued 40-hex nonce, single use, 60 s, bound to the name, at
   most 5 a minute per name and address (never per name alone: that let anybody lock a player out). Nonces are signed, not
@@ -353,7 +354,7 @@ Marc migrates and deploys (README, "Updating a running backend").
   per account. It says nothing about a store. The record outlives a privacy delete and 18 months without use, and the answers say
   so. The launcher does not ask yet; the real gate has to be a check on each download, which is not built.
 - **Privacy**: a delete that meets a failure can be repeated; writes that were under way leave nothing behind; the export
-  names what it leaves out. The admin log keeps its lines, with the uuid, for two years.
+  names what it leaves out. Banned players can export and delete too, and nothing else. The admin log keeps its lines, with the uuid, for two years.
 - **Quest catalogue**: downloads have limits, and an older, empty or damaged release never replaces a good one.
 
 ### The mod side (2026-12-23, issue #99)

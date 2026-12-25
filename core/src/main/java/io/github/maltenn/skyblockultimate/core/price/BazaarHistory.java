@@ -27,6 +27,7 @@ final class BazaarHistory {
     /** Instant buy, instant sell, units bought and units sold in the seven days before the sample. */
     private static final int STRIDE = 4;
     private static final int MAX_PRODUCTS = 16384;
+    private static final int SAVE_SECONDS = 1800;
     private final Path file;
     private final Clock clock;
     private volatile Snapshot current = new Snapshot(Map.of(), new Slot[FINE], new Slot[COARSE], new Slot[DAILY]);
@@ -88,7 +89,8 @@ final class BazaarHistory {
         fine[Math.floorMod(tick, FINE)] = new Slot(tick, values);
         current = new Snapshot(Map.copyOf(ids), fine, coarse, daily);
         // A closed hour goes into the first eligible save, including after a gap.
-        if (!fetched.isBefore(nextSave)) save(fetched);
+        // Further off than one wait: the PC's clock was set back meanwhile.
+        if (!fetched.isBefore(nextSave) || nextSave.isAfter(fetched.plusSeconds(SAVE_SECONDS))) save(fetched);
     }
 
     private static void put(float[] values, int at, double value) {
@@ -189,7 +191,7 @@ final class BazaarHistory {
     }
 
     private void save(Instant fetched) {
-        nextSave = fetched.plusSeconds(1800);
+        nextSave = fetched.plusSeconds(SAVE_SECONDS);
         Snapshot view = current;
         try {
             var bytes = new ByteArrayOutputStream();
@@ -255,7 +257,7 @@ final class BazaarHistory {
             expire(loaded.coarse, hour);
             expire(loaded.daily, day);
             current = loaded;
-            nextSave = saved.plusSeconds(1800);
+            nextSave = saved.plusSeconds(SAVE_SECONDS);
         } catch (IOException | RuntimeException ignored) {
             // Missing or unreadable local cache.
         }

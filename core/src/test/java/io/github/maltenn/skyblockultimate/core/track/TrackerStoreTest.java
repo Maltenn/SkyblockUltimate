@@ -195,6 +195,57 @@ class TrackerStoreTest {
         assertEquals(3, store.tracker(Id.of("c")).total("n"));
     }
 
+    @Test
+    void aClockSetBackNeitherShortensNorAddsActiveTime() {
+        Tracker crops = store().tracker(Id.of("crops"));
+        crops.add("wheat", 1);
+        now = now.plusSeconds(30);
+        crops.add("wheat", 1);
+        Duration before = crops.activeTime();
+        now = now.minus(Duration.ofHours(1));
+        crops.add("wheat", 1);
+        assertEquals(before, crops.activeTime());
+        now = now.plusSeconds(10);
+        crops.add("wheat", 1);
+        assertEquals(before.plusSeconds(10), crops.activeTime());
+        crops.add("wheat", Double.NaN);
+        crops.replace("wheat", Double.POSITIVE_INFINITY);
+        assertEquals(4, crops.total("wheat"));
+    }
+
+    @Test
+    void entriesOfAnotherShapeAreSkippedAndCanBeWrittenAgain() throws Exception {
+        Files.writeString(folder.resolve("apple.json"), "{\"totals\":{\"a\":{\"n\":2,\"inf\":1e999,\"o\":{},\"z\":null}},"
+                + "\"labels\":{\"a\":5,\"b\":{\"x\":[],\"y\":7}}}");
+        TrackerStore store = store();
+        store.setProfile(Optional.of("apple"));
+        Tracker a = store.tracker(Id.of("a"));
+        assertEquals(2, a.total("n"));
+        assertEquals(0, a.total("inf"));
+        assertTrue(a.label("x").isEmpty());
+        assertTrue(store.tracker(Id.of("b")).label("x").isEmpty());
+        assertEquals("7", store.tracker(Id.of("b")).label("y").orElseThrow());
+        a.setLabel("x", "fine");
+        store.flush();
+        TrackerStore again = store();
+        again.setProfile(Optional.of("apple"));
+        assertEquals("fine", again.tracker(Id.of("a")).label("x").orElseThrow());
+        assertEquals(List.of(), problems);
+        Files.writeString(folder.resolve("pear.json"), "{\"totals\":[]}");
+        again.setProfile(Optional.of("pear"));
+        assertEquals(1, problems.size(), "counters that are gone are not gone quietly");
+    }
+
+    @Test
+    void aProfileNameThatIsNoFileNameStaysInsideTheFolder() {
+        TrackerStore store = store();
+        for (String name : List.of("../x", "", "a/b", "x".repeat(65))) {
+            store.setProfile(Optional.of("apple"));
+            store.setProfile(Optional.of(name));
+            assertEquals("unknown", store.profile(), name);
+        }
+    }
+
     /** Months of totals may still be saved by hand, so three saves later the damaged file is there. */
     @Test
     void aDamagedTrackerFileStaysOnDisk() throws Exception {

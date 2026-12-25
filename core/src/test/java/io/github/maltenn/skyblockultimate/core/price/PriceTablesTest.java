@@ -90,4 +90,48 @@ class PriceTablesTest {
         assertSame(bin, ItemCatalog.parse("{\"items\":[{\"id\":\"WHEAT\",\"material\":\"WHEAT\",\"name\":\"Wheat\"}]}"
                 .getBytes(StandardCharsets.UTF_8)).names().keySet().iterator().next());
     }
+
+    private static byte[] bytes(String json) {
+        return json.replace('\'', '"').getBytes(StandardCharsets.UTF_8);
+    }
+
+    @Test void anAnswerThatIsNoPriceListIsAFault() {
+        for (String bad : List.of("", "null", "[]", "{", "<html>", "{}", "{'success':false,'products':{}}", "{'products':[]}",
+                "{'products':{}}", "{'products':{'A':5,'B':null,'C':{},'D':{'quick_status':[]}}}",
+                "{'products':{'A':{'sell_summary':{},'buy_summary':[5],'quick_status':{'buyPrice':'7','sellPrice':-1}}}}",
+                "{'products':{'A':{'quick_status':{'buyPrice':1e14}}}}")) {
+            assertThrows(DataFormatException.class, () -> PriceTables.bazaar(bytes(bad)), bad);
+        }
+        for (String bad : List.of("", "[]", "{}", "{'A':'5','B':0,'C':-1,'D':1e400,'E':{},'F':null}", "{'updated':5}",
+                "{'prices':[]}", "{'prices':{}}")) {
+            assertThrows(DataFormatException.class, () -> PriceTables.lowestBin(bytes(bad)), bad);
+        }
+        for (String bad : List.of("{'prices':{'A':5}}", "{'listings':{}}", "{'prices':{'A':5},'listings':[]}")) {
+            assertThrows(DataFormatException.class, () -> PriceTables.cleanBin(bytes(bad)), bad);
+        }
+        assertThrows(DataFormatException.class, () -> PriceTables.averages(bytes("{'day':[]}")));
+    }
+
+    @Test void onePriceThatIsDamagedCostsOnlyItself() throws Exception {
+        assertEquals(java.util.Map.of("A;4", 5.0), PriceTables.lowestBin(bytes("{'updated':1,'prices':{'a;4':5,'B':'x','C':null}}")));
+        var clean = PriceTables.cleanBin(bytes("{'prices':{'A':5,'B':6,'C':7},'listings':{'A':2,'B':0,'C':1e300}}"));
+        assertEquals(java.util.Map.of("A", new io.github.maltenn.skyblockultimate.api.price.Prices.CleanBin(5, 2)), clean);
+        var averages = PriceTables.averages(bytes("{'day':{'A':5,'B':'x'},'three_days':{'C':7}}"));
+        assertEquals(java.util.Set.of("A", "C"), averages.keySet());
+        assertTrue(Double.isNaN(averages.get("A")[1]));
+        assertTrue(Double.isNaN(averages.get("C")[0]));
+    }
+
+    @Test void aStampThatIsNoneIsLeftOut() throws Exception {
+        for (String bad : List.of("0", "-5", "'x'", "null", "{}")) {
+            assertEquals(Optional.empty(), PriceTables.published(bytes("{'updated':" + bad + "}")), bad);
+        }
+        assertEquals(Optional.empty(), PriceTables.published(bytes("[")));
+        assertEquals(Optional.of(Instant.ofEpochMilli(5)), PriceTables.published(bytes("{'updated':5}")));
+        String one = "{'products':{'A':{'quick_status':{'buyPrice':7}}},'lastUpdated':";
+        assertTrue(PriceTables.bazaarTable(bytes(one + "1000}")).updated().isEmpty());
+        assertTrue(PriceTables.bazaarTable(bytes(one + "'x'}")).updated().isEmpty());
+        assertEquals(Optional.of(Instant.ofEpochMilli(1_765_700_000_000L)),
+                PriceTables.bazaarTable(bytes(one + "1765700000000}")).updated());
+    }
 }

@@ -280,6 +280,10 @@ class CollectionLogTest {
         assertNull(CollectionCommand.run("kc revenant lots").edit());
         assertEquals(Map.of("action", "remove", "item", "Warden Heart"), CollectionCommand.run("remove Warden Heart").edit());
         assertNull(CollectionCommand.run("add").edit());
+        assertEquals("Unknown source nobody", CollectionCommand.run("kc nobody 5").message());
+        assertNull(CollectionCommand.run("kc nobody 5").edit());
+        assertEquals("Not in the log: No Such Drop", CollectionCommand.run("add No Such Drop").message());
+        assertNull(CollectionCommand.run("remove No Such Drop").edit());
     }
 
     /** A kill builds only its own source again and saves only the kill counts anew: nothing may differ from the whole. */

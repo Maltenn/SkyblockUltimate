@@ -126,8 +126,7 @@ final class FakeBackend implements AutoCloseable {
             return set != null ? set : new Answer(200, "{\"nonce\":\"" + nonce + "\",\"expires\":1}", null);
         }
         if (line.equals("POST /v1/auth/finish")) {
-            JsonObject sent = JsonParser.parseString(body).getAsJsonObject();
-            if (joined.remove(SessionServiceJoin.serverId(sent.get("nonce").getAsString())) == null) {
+            if (!joined(body)) {
                 return new Answer(401, "{\"error\":\"not_joined\"}", null);
             }
             session = "session." + signIns.incrementAndGet();
@@ -135,14 +134,26 @@ final class FakeBackend implements AutoCloseable {
                     + BackendJson.plain(PLAYER) + "\",\"name\":\"Tester\",\"expires\":"
                     + clock.instant().plusMillis(sessionMillis).toEpochMilli() + "}", null);
         }
+        if (line.equals("POST /v1/privacy/export") || line.equals("POST /v1/privacy/delete")) {
+            if (!joined(body)) {
+                return new Answer(401, "{\"error\":\"not_joined\"}", null);
+            }
+            if (line.endsWith("delete") && set == null) {
+                session = "";
+                return new Answer(204, "", null);
+            }
+            return set != null ? set : new Answer(200, "{}", null);
+        }
         if (session.isEmpty() || !("Bearer " + session).equals(authorization)) {
             return new Answer(401, "{\"error\":\"unauthorized\"}", null);
         }
-        if (line.equals("DELETE /v1/privacy/account") && set == null) {
-            session = "";
-            return new Answer(204, "", null);
-        }
         return set != null ? set : new Answer(404, "{\"error\":\"not_found\"}", null);
+    }
+
+    /** Whether the nonce in {@code body} was joined at "Mojang"; that counts once. */
+    private boolean joined(String body) {
+        JsonObject sent = JsonParser.parseString(body).getAsJsonObject();
+        return joined.remove(SessionServiceJoin.serverId(sent.get("nonce").getAsString())) != null;
     }
 
     @Override
