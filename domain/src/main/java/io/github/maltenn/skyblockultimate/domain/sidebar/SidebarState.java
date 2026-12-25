@@ -76,7 +76,8 @@ public final class SidebarState {
             events.post(new AreaChanged(previous, lastArea));
         }
         if (!read.sidebar().lines().equals(sidebar.lines()) || !read.sidebar().title().equals(sidebar.title())
-                || !read.sidebar().barPercent().equals(sidebar.barPercent())) {
+                || !read.sidebar().barPercent().equals(sidebar.barPercent())
+                || !read.sidebar().symbolColors().equals(sidebar.symbolColors())) {
             sidebar = read.sidebar();
             events.post(new SidebarChanged(sidebar));
         }

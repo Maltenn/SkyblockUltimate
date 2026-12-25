@@ -23,6 +23,9 @@ final class EffigyBook {
         private long previousSeconds;
         private long lastCountdown = -1;
         private boolean warned;
+        /** What the sidebar said last, or null; and whether nobody saw it break, so that the time is the longest it can be. */
+        private Boolean said;
+        boolean atMost;
 
         Slot(int index) { this.index = index; }
 
@@ -41,7 +44,7 @@ final class EffigyBook {
             respawnAt = previousSeconds = 0;
             fallbackStart = -1;
             lastCountdown = -1;
-            warned = false;
+            warned = atMost = false;
         }
     }
 
@@ -160,6 +163,7 @@ final class EffigyBook {
         // Repeated identical reads must not keep pushing the deadline forward.
         if (time.isPresent() && slot.lastCountdown != time.getAsLong()) {
             slot.fallbackStart = -1;
+            slot.atMost = false;
             slot.lastCountdown = time.getAsLong();
             slot.respawnAt = now + slot.lastCountdown;
         }
@@ -167,10 +171,34 @@ final class EffigyBook {
         return hit;
     }
 
+    /**
+     * One symbol of the sidebar changed, or is read for the first time. A tag and the sidebar change a moment apart,
+     * so an unchanged symbol says nothing against a tag.
+     */
+    Observation said(int index, boolean broken, long now) {
+        Slot slot = slots.get(index);
+        Boolean before = slot.said;
+        slot.said = broken;
+        if (before != null && before == broken || broken == (slot.state == State.BROKEN) && slot.state != State.UNKNOWN
+                && slot.state != State.DUE) return null;
+        var hit = new Observation(slot, slot.state, false, slot.respawnAt);
+        slot.reset(broken ? State.BROKEN : State.STANDING);
+        if (broken) {
+            slot.fallbackStart = now;
+            slot.respawnAt = now + fallbackMillis;
+            slot.atMost = before == null;
+            slot.previousSeconds = slot.seconds(now);
+        }
+        return hit;
+    }
+
+    /** The sidebar no longer shows them. */
+    void silent() { slots.forEach(slot -> slot.said = null); }
+
     List<Slot> tick(long now) {
         List<Slot> due = new ArrayList<>();
         for (Slot slot : slots) {
-            if (slot.state == State.BROKEN && now >= slot.respawnAt) {
+            if (slot.state == State.BROKEN && now >= slot.respawnAt && slot.said != Boolean.TRUE) {
                 slot.reset(State.DUE);
                 due.add(slot);
             }
@@ -178,7 +206,10 @@ final class EffigyBook {
         return due;
     }
 
-    void resetStates() { slots.forEach(slot -> slot.reset(State.UNKNOWN)); }
+    void resetStates() {
+        silent();
+        slots.forEach(slot -> slot.reset(State.UNKNOWN));
+    }
 
     void forget() {
         for (Slot slot : slots) {

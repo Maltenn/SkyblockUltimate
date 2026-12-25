@@ -14,10 +14,17 @@ import java.util.Objects;
  *     lines (date and area, currencies, objective, event) this way
  * @param unparsed lines no built-in reader recognised, for the debug report
  * @param barPercent coloured segment bars by zero-based line index, absent when colour is unknown
+ * @param symbolColors for lines that end in a row of one repeated symbol, such as {@code Effigies: ⧯⧯⧯}: the legacy colour of
+ *     each symbol, 0 to 15, by zero-based line index; absent when a colour is unknown
  */
 @Experimental
 public record Sidebar(String title, List<String> lines, List<List<String>> sections, List<String> unparsed,
-                      Map<Integer, Integer> barPercent) {
+                      Map<Integer, Integer> barPercent, Map<Integer, List<Integer>> symbolColors) {
+    public Sidebar(String title, List<String> lines, List<List<String>> sections, List<String> unparsed,
+                   Map<Integer, Integer> barPercent) {
+        this(title, lines, sections, unparsed, barPercent, Map.of());
+    }
+
     public Sidebar(String title, List<String> lines, List<List<String>> sections, List<String> unparsed) {
         this(title, lines, sections, unparsed, Map.of());
     }
@@ -30,5 +37,6 @@ public record Sidebar(String title, List<String> lines, List<List<String>> secti
         sections = sections.stream().map(List::copyOf).toList();
         unparsed = List.copyOf(unparsed);
         barPercent = Map.copyOf(barPercent);
+        symbolColors = Map.copyOf(symbolColors);
     }
 }

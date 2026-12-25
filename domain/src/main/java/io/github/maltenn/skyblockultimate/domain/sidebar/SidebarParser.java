@@ -44,6 +44,7 @@ public final class SidebarParser {
         List<String> section = new ArrayList<>();
         List<String> unparsed = new ArrayList<>();
         Map<Integer, Integer> bars = null;
+        Map<Integer, List<Integer>> symbols = null;
         boolean objectiveNext = false;
         boolean areaNext = false;
         for (GameText raw : fact.lines()) {
@@ -54,6 +55,14 @@ public final class SidebarParser {
                 if (percent >= 0) {
                     if (bars == null) bars = new HashMap<>();
                     bars.put(lines.size() - 1, percent);
+                }
+            }
+            int row = symbolRow(line);
+            if (row > 0) {
+                var colors = symbolColors(raw.formatted(), line.codePointAt(line.length() - 1), row);
+                if (!colors.isEmpty()) {
+                    if (symbols == null) symbols = new HashMap<>();
+                    symbols.put(lines.size() - 1, colors);
                 }
             }
             if (line.isEmpty()) {
@@ -97,7 +106,35 @@ public final class SidebarParser {
         if (out.profileMode == null && mode != null) {
             out.profileMode = Objects.requireNonNullElse(mode.group("mode"), "Ironman");
         }
-        return out.build(new Sidebar(title, lines, sections, unparsed, bars == null ? Map.of() : bars));
+        return out.build(new Sidebar(title, lines, sections, unparsed, bars == null ? Map.of() : bars,
+                symbols == null ? Map.of() : symbols));
+    }
+
+    /** How many times one symbol repeats at the end of a line with words in front, or 0. */
+    private static int symbolRow(String line) {
+        int end = line.length(), at = end - 1;
+        if (end < 5) return 0;
+        char symbol = line.charAt(at);
+        if (symbol < 128 || Character.isLetterOrDigit(symbol) || Character.isSurrogate(symbol)) return 0;
+        while (at > 0 && line.charAt(at - 1) == symbol) at--;
+        return at > 0 && end - at >= 3 ? end - at : 0;
+    }
+
+    private static List<Integer> symbolColors(String formatted, int symbol, int length) {
+        var colors = new ArrayList<Integer>(length);
+        int color = -1;
+        for (int i = 0; i < formatted.length(); i++) {
+            char c = formatted.charAt(i);
+            if (c == '§' && i + 1 < formatted.length()) {
+                char code = Character.toLowerCase(formatted.charAt(++i));
+                if (code == 'r') color = -1;
+                else if (Character.digit(code, 16) >= 0) color = Character.digit(code, 16);
+            } else if (c == symbol) {
+                if (color < 0) return List.of();
+                colors.add(color);
+            }
+        }
+        return colors.size() == length ? List.copyOf(colors) : List.of();
     }
 
     // Plain text validates the whole row without team fillers. Only formatted text knows the fill.
