@@ -92,11 +92,21 @@ record TeamCard(List<Mate> mates, List<Long> ages, String missing, String double
         return Ui.card(Ui.header("Team", Ui.value(alive + "/" + mates.size() + " alive", tone)), rows);
     }
 
+    /** The facts of a row, without the separator in front of the first. */
+    static Span[] joined(List<Span> facts) {
+        if (facts.isEmpty()) return new Span[] {Span.of("")};
+        Span first = facts.getFirst();
+        facts.set(0, Span.of(first.text().substring(" · ".length()), first.color()));
+        return facts.toArray(Span[]::new);
+    }
+
     private Element row(Mate m, long age, int metres) {
         var spans = new ArrayList<Span>();
-        String role = m.cls().map(c -> c.display).orElse("?");
-        if (levels && m.level().isPresent()) role += " " + m.level().getAsInt();
-        spans.add(Span.of(role, Tone.NEUTRAL.text()));
+        // The badge in front already names the class.
+        boolean badge = chips && m.cls().isPresent();
+        String role = badge ? "" : m.cls().map(c -> c.display).orElse("?");
+        if (levels && m.level().isPresent()) role += (badge ? "Lv " : " ") + m.level().getAsInt();
+        if (!role.isEmpty()) spans.add(Span.of(" · " + role, Tone.NEUTRAL.text()));
         if (m.state() == State.DEAD) {
             spans.add(Span.of(" · Dead" + (age < 0 ? "" : " " + age + "s"), Tone.DANGER.text()));
         } else if (m.state() == State.OFFLINE) {
@@ -106,15 +116,15 @@ record TeamCard(List<Mate> mates, List<Long> ages, String missing, String double
             String amount = ShortNumber.of(hp);
             amount += " HP";
             // The percentage says enough beside a distance; both would make the widest card of a dungeon wider.
-            if (m.percent().isPresent()) amount = (metres < 0 ? amount + " · " : "") + m.percent().getAsInt() + "%";
+            if (m.percent().isPresent()) amount = (metres < 0 ? amount + " · " : "") + m.percent().getAsInt() + "%" + (metres < 0 ? "" : " HP");
             spans.add(Span.of(" · " + amount, (m.state() == State.LOW ? Tone.WARNING : Tone.NEUTRAL).text()));
         }
         if (metres >= 0) spans.add(Span.of(" · " + metres + " m", Tone.NEUTRAL.text()));
         if (deaths && m.deaths() > 0) spans.add(Span.of(" · " + m.deaths() + (m.deaths() == 1 ? " death" : " deaths"), Tone.NEUTRAL.text()));
         if (m.revives() > 0) spans.add(Span.of(" · " + m.revives() + (m.revives() == 1 ? " revive" : " revives"), Tone.NEUTRAL.text()));
         if (m.ult().filter("ready"::equalsIgnoreCase).isPresent()) spans.add(Span.of(" · Ult ready", Tone.SUCCESS.text()));
-        if (m.self()) spans.add(Span.of(" · you", Tone.INFO.text()));
-        Element row = Ui.row(m.name(), spans.toArray(Span[]::new));
+        if (m.self()) spans.add(Span.of(" · you", Tone.NEUTRAL.text()));
+        Element row = Ui.row(m.name(), joined(spans));
         return chips ? Element.row(Ui.ROW_GAP, Ui.chip(m.cls().map(c -> c.letter).orElse("?"), Tone.ACCENT), row) : row;
     }
 }

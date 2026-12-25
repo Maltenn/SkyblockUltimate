@@ -33,10 +33,10 @@ final class PuzzleCard {
             for (var entry : puzzles.subList(0, Math.min(limit, puzzles.size()))) {
                 String player = who ? entry.who() : "";
                 body.add(switch (entry.state()) {
-                    case OPEN -> Ui.row(entry.name(), "open", Tone.WARNING);
-                    case SOLVED -> Ui.row(entry.name(), player.isEmpty() ? "done" : player, Tone.SUCCESS);
-                    case FAILED -> Ui.row(entry.name(), player.isEmpty() ? "failed" : player + " failed", Tone.DANGER);
-                    case UNKNOWN -> Ui.row(entry.name(), "unknown", Tone.NEUTRAL);
+                    case OPEN -> Ui.row(entry.name(), "Open");
+                    case SOLVED -> Ui.row(entry.name(), player.isEmpty() ? "Done" : "Done · " + player, Tone.SUCCESS);
+                    case FAILED -> Ui.row(entry.name(), player.isEmpty() ? "Failed" : "Failed · " + player, Tone.DANGER);
+                    case UNKNOWN -> Ui.row(entry.name(), "Not known", Tone.NEUTRAL);
                 });
             }
             if (read < declared) body.add(Ui.hint(read + " of " + declared + " read"));
@@ -44,8 +44,8 @@ final class PuzzleCard {
             String open = count(State.OPEN) + " open";
             return Ui.card(Ui.header("Puzzles", switch (status()) {
                 case "all_done" -> Ui.value("All done", Tone.SUCCESS);
-                case "has_failed" -> Ui.value(open, Tone.DANGER);
-                default -> Ui.value(open, Tone.WARNING);
+                case "has_failed" -> Ui.value(count(State.FAILED) + " failed", Tone.DANGER);
+                default -> Ui.value(open);
             }), body);
         }
     }

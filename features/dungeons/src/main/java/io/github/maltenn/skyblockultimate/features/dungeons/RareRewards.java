@@ -170,9 +170,9 @@ public final class RareRewards implements Feature {
 
         String mode = settings.get(own ? OWN : PARTY);
         if (mode.equals("off")) return;
-        String text = own ? item + (tier.isEmpty() ? "" : " · " + tier) : player + ": " + item + " (" + tier + ")";
+        String text = own ? item + (tier.isEmpty() ? "" : " · " + tier) : player + " · " + item + (tier.isEmpty() ? "" : " · " + tier);
         if (settings.get(SHOW_VALUE) && worth.isPresent()) {
-            text += " · " + ChestProfitCard.number(worth.getAsDouble()).toUpperCase(Locale.ROOT);
+            text += " · " + ChestProfitCard.number(worth.getAsDouble());
         }
         if (own && count > 1) text += " · " + ordinal(count) + " today";
         if (mode.equals("line")) {

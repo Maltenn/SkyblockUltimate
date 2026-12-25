@@ -31,10 +31,9 @@ public final class Boulder implements Feature {
     public static final ValueKey<Boolean> EXACT = ValueKey.of("dungeon.boulder_exact", Boolean.class);
     private static final ValueKey<Card> CARD = ValueKey.of("dungeon.boulder_card", Card.class);
 
-    private record Card(int done, int total, String hint, String chip, Tone tone) {
+    private record Card(int done, int total, String hint, Tone tone) {
         Element render() {
-            return Ui.card(Ui.header("Boulder", Ui.value(done + "/" + total + " presses", Tone.NEUTRAL)),
-                    List.of(Ui.hint(hint), Ui.chip(chip, tone)));
+            return DungeonCard.step("Boulder", total == 0 ? "" : done + "/" + total + " presses", hint, tone);
         }
     }
 
@@ -88,7 +87,7 @@ public final class Boulder implements Feature {
         context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.boulder").takesTurns("dungeons.score", 50).name("Boulder")
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 214)).show(Show.ALWAYS)
                 .content(Boulder::content)
-                .preview(CARD, new Card(2, 5, "Press 3: left", "plan", Tone.ACCENT)).build()));
+                .preview(CARD, new Card(2, 5, "Press 3: left", Tone.ACCENT)).build()));
         context.own(this::release);
         for (var setting : List.of(HUD, MARKS, PATH, AHEAD, COLOR_NEXT, COLOR_LATER)) {
             context.own(settings.onChange(setting, value -> redraw()));
@@ -315,9 +314,9 @@ public final class Boulder implements Feature {
     private Card view() {
         String hint = switch (status) {
             case "plan" -> pending == null ? "Press " + (done + 1) + ": " + direction()
-                    : "Pressed, waiting for the box to move";
-            case "open" -> "Path open: walk to the chest";
-            case "no_route" -> "No solution from here";
+                    : "Box is moving";
+            case "open" -> "Walk to the chest";
+            case "no_route" -> "No way from here";
             case "unreadable" -> "Board not readable";
             default -> "Move closer";
         };
@@ -328,6 +327,7 @@ public final class Boulder implements Feature {
             case "open" -> tentative ? Tone.WARNING : Tone.SUCCESS;
             default -> Tone.WARNING;
         };
-        return new Card(done, Math.max(0, initial), hint, tentative ? "tentative" : status.replace('_', ' '), tone);
+        return new Card(done, Math.max(0, initial), tentative && (status.equals("plan") || status.equals("open"))
+                ? hint + "?" : hint, tone);
     }
 }

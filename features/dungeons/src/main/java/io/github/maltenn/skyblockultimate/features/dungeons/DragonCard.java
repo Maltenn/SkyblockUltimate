@@ -35,10 +35,10 @@ record DragonCard(int alive, List<Row> rows) {
     Element render() {
         var body = new ArrayList<Element>();
         for (var row : rows) {
-            Tone tone = row.priority ? Tone.ACCENT : Tone.NEUTRAL;
+            // The dragon to fight first stands on top.
             body.add(Ui.row(row.kind.label,
-                    row.fraction < 0 ? "in " + row.value : row.value, tone));
-            if (row.fraction >= 0) body.add(Ui.meter(row.fraction, tone));
+                    row.fraction < 0 ? "in " + row.value : row.value + " HP"));
+            if (row.fraction >= 0) body.add(Ui.meter(row.fraction, Tone.ACCENT));
         }
         return Ui.card(alive == 0 ? Ui.header("Dragons") : Ui.header("Dragons", Ui.value(alive + " alive")), body);
     }

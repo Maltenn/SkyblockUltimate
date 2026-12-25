@@ -449,31 +449,30 @@ public final class BloodCamp implements Feature {
             return value / 60 + (value % 60 < 10 ? ":0" : ":") + value % 60;
         }
 
-        String chip() {
-            if (remaining < 0) return "Learning";
-            if (remaining == 0) return "Now";
-            return estimated ? "Kill in about " + (long) Math.ceil(remaining) + "s" : "Kill in " + shortTime(remaining);
+        String kill() {
+            if (remaining < 0) return "";
+            if (remaining == 0) return "now";
+            return "in " + (estimated ? "~" + (long) Math.ceil(remaining) + "s" : shortTime(remaining));
         }
 
         Element render() {
             var rows = new ArrayList<Element>();
+            // What to do comes first: a closed card shows two lines.
+            if (!status.equals("done") && remaining >= 0) {
+                rows.add(Ui.row("Kill", kill(), remaining == 0 ? Tone.SUCCESS : remaining < 1 ? Tone.WARNING : Tone.NEUTRAL));
+            }
             rows.add(Ui.row("Mobs summoned", summons + (usual > 0 ? "/~" + usual : ""), Tone.NEUTRAL));
             if (delay >= 0) {
                 String move = (server ? "" : "~") + shortTime(delay);
                 if (lag > .2) move += " · lag " + shortTime(lag);
                 rows.add(Ui.row("Watcher moves in", move, Tone.NEUTRAL));
             }
-            if (!status.equals("done")) {
-                Tone tone = remaining < 0 ? Tone.NEUTRAL : remaining == 0 ? Tone.SUCCESS
-                        : remaining < 1 ? Tone.WARNING : Tone.ACCENT;
-                rows.add(Ui.chip(chip(), tone));
-            }
             if (status.equals("spawned")) {
                 rows.add(Ui.row("Mobs left", Long.toString(left), Tone.NEUTRAL));
                 if (typical >= 0) rows.add(Ui.row("Usually done at", "~" + duration(Math.round(typical)), Tone.NEUTRAL));
             }
             String title = Character.toUpperCase(status.charAt(0)) + status.substring(1);
-            return Ui.card(Ui.header("Blood", Ui.value(title + " " + duration(elapsed), Tone.ACCENT)), rows);
+            return Ui.card(Ui.header("Blood", Ui.value(title + " " + duration(elapsed))), rows);
         }
     }
 }

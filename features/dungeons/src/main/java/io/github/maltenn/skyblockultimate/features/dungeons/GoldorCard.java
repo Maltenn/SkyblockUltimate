@@ -7,7 +7,7 @@ import java.util.stream.Collectors;
 
 record GoldorCard(Section section, boolean compact, String nearest, List<Integer> open, List<Player> players, String self) {
     static GoldorCard preview() {
-        return new GoldorCard(new Section(2, 5, 8, 3, 1, true, false), false, "Terminal 3 14 m", List.of(3, 5),
+        return new GoldorCard(new Section(2, 5, 8, 3, 1, true, false), false, "Terminal 3 · 14 m", List.of(3, 5),
                 List.of(new Player("Alex", 2, 0, 1, 0), new Player("Sam", 1, 0, 0, 0),
                         new Player("Jo", 0, 1, 0, 0)), "Alex");
     }
@@ -18,16 +18,26 @@ record GoldorCard(Section section, boolean compact, String nearest, List<Integer
         if (expanded || section == null) {
             for (var p : players) {
                 boolean you = p.name().equalsIgnoreCase(self);
-                String devices = (p.devices() - p.early()) + "D";
-                if (p.early() > 0) devices = (p.devices() == p.early() ? "" : devices + " · ")
-                        + p.early() + "D early";
-                rows.add(Ui.row(p.name() + (you ? " (you)" : ""),
-                        p.terminals() + "T " + p.levers() + "L " + devices, you ? Tone.ACCENT : Tone.NEUTRAL));
+                rows.add(Ui.row(p.name() + (you ? " (you)" : ""), did(p)));
             }
         }
         if (section == null) return Ui.card(Ui.value("Terminals done", Tone.SUCCESS), rows);
         String number = section.number() == 0 ? "?" : section.number() + "/4";
-        return Ui.card(Ui.header("Section " + number, Ui.value(section.done() + "/" + section.total())), rows);
+        return Ui.card(Ui.header("Section " + number, Ui.value(section.done() + "/" + section.total() + " done")), rows);
+    }
+
+    /** What a player did, in words and without the zeros. */
+    private static String did(Player p) {
+        var parts = new ArrayList<String>();
+        count(parts, p.terminals(), "terminal", "");
+        count(parts, p.levers(), "lever", "");
+        count(parts, p.devices() - p.early(), "device", "");
+        count(parts, p.early(), "device", " early");
+        return parts.isEmpty() ? "0 tasks" : String.join(" · ", parts);
+    }
+
+    private static void count(List<String> parts, int n, String noun, String suffix) {
+        if (n > 0) parts.add(n + " " + noun + (n == 1 ? "" : "s") + suffix);
     }
 
     private void progress(List<Element> rows) {
@@ -41,7 +51,7 @@ record GoldorCard(Section section, boolean compact, String nearest, List<Integer
         } else {
             // Numbers of the open ones whose tags we see. Others may be too far away.
             String which = open.isEmpty() || s.terminals() == s.total() - 3 ? ""
-                    : " · open " + open.stream().map(String::valueOf).collect(Collectors.joining(" "));
+                    : " · open " + open.stream().map(String::valueOf).collect(Collectors.joining(", "));
             rows.add(Ui.row("Terminals", terminals + which, tone(s.terminals() == s.total() - 3)));
             rows.add(Ui.row("Levers", levers, tone(s.levers() == 2)));
             rows.add(Ui.row("Device", s.device() ? "Done" : "Open", tone(s.device())));

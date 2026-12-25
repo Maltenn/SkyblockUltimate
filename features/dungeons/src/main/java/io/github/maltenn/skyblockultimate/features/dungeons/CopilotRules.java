@@ -125,7 +125,7 @@ final class CopilotRules {
         new Rule("boss_job", 26, s -> boss(s) && !s.bossJob().isEmpty(), CopilotState::bossJob),
         new Rule("open_chest", 27, s -> s.stage().equals("done") && s.options().chests() && !s.chest().isEmpty(),
                 s -> "Open the " + s.chest() + " chest" + (s.profit() == null || s.profit() == 0 ? ""
-                        : " · " + ChestProfitCard.number(s.profit()))));
+                        : " · " + ChestProfitCard.number(s.profit()) + " profit")));
 
     static Rule choose(CopilotState s) {
         if (s.dungeon() && !s.ghost()) {

@@ -15,10 +15,26 @@ record MapCard(MapDecoder grid, MapMarks marks, int own, String arrow, Options o
                    boolean unopened, boolean puzzles) {}
 
     static Element preview() {
-        var start = new MapRoom(List.of(14), Kind.ENTRANCE, State.DISCOVERED, "");
-        var puzzle = new MapRoom(List.of(15), Kind.PUZZLE, State.WHITE, "");
-        var grid = new MapDecoder(List.of(start, puzzle), Map.of(14, start, 15, puzzle), Map.of(28, Edge.NORMAL));
-        return render(new MapCard(grid, new MapMarks(List.of(), false), 14, "↑",
+        // Half a run in, so the editor shows what the card really looks like.
+        var rooms = List.of(new MapRoom(List.of(2), Kind.ENTRANCE, State.DISCOVERED, ""),
+                new MapRoom(List.of(6), Kind.PUZZLE, State.WHITE, ""),
+                new MapRoom(List.of(7, 8), Kind.NORMAL, State.GREEN, ""),
+                new MapRoom(List.of(9), Kind.FAIRY, State.DISCOVERED, ""),
+                new MapRoom(List.of(10, 15, 16), Kind.NORMAL, State.WHITE, ""),
+                new MapRoom(List.of(12), Kind.UNOPENED, State.UNOPENED, ""),
+                new MapRoom(List.of(13, 19), Kind.NORMAL, State.DISCOVERED, ""),
+                new MapRoom(List.of(17), Kind.BLOOD, State.DISCOVERED, ""),
+                new MapRoom(List.of(21), Kind.UNOPENED, State.UNOPENED, ""),
+                new MapRoom(List.of(22), Kind.MINIBOSS, State.WHITE, ""));
+        var tiles = new HashMap<Integer, MapRoom>();
+        for (var room : rooms) room.tiles().forEach(tile -> tiles.put(tile, room));
+        var edges = Map.ofEntries(Map.entry(5, Edge.NORMAL), Map.entry(12, Edge.NORMAL), Map.entry(14, Edge.JOIN),
+                Map.entry(16, Edge.FAIRY), Map.entry(19, Edge.WITHER), Map.entry(21, Edge.JOIN), Map.entry(30, Edge.JOIN),
+                Map.entry(13, Edge.NORMAL), Map.entry(15, Edge.NORMAL), Map.entry(27, Edge.JOIN), Map.entry(32, Edge.BLOOD),
+                Map.entry(31, Edge.NORMAL), Map.entry(33, Edge.NORMAL));
+        var grid = new MapDecoder(rooms, tiles, edges);
+        return render(new MapCard(grid, new MapMarks(List.of(new MapMarks.Player(17, "", DungeonClass.MAGE),
+                new MapMarks.Player(19, "", DungeonClass.TANK)), false), 16, "↗",
                 new Options(10, true, true, true, true, true, true)));
     }
 
@@ -32,13 +48,18 @@ record MapCard(MapDecoder grid, MapMarks marks, int own, String arrow, Options o
         if (model.options.legend) {
             var kinds = EnumSet.noneOf(Kind.class);
             for (var room : model.grid.rooms()) if (model.visible(room)) kinds.add(room.kind());
-            var legend = new ArrayList<Element>();
+            // Plain rooms need no name and an unopened one has its question mark.
+            kinds.removeAll(EnumSet.of(Kind.NORMAL, Kind.UNOPENED));
+            // Two columns: one long line made the card twice as wide as the map.
+            var left = new ArrayList<Element>();
+            var right = new ArrayList<Element>();
             for (var kind : kinds) {
                 var name = kind.name().charAt(0) + kind.name().substring(1).toLowerCase(Locale.ROOT);
-                legend.add(Element.row(1, bar(4, 4, MapPalette.fill(kind)),
+                (left.size() > right.size() ? right : left).add(Element.row(2, bar(4, 4, MapPalette.fill(kind)),
                         Ui.flat(Span.of(name)).withScale(0.65f)));
             }
-            body.add(Element.row(3, legend.toArray(Element[]::new)));
+            if (!left.isEmpty()) body.add(new Element.Flow(true,
+                    List.of(Element.column(2, left), Element.column(2, right)), 6, Align.START));
         }
         return Ui.card(body.toArray(Element[]::new));
     }
@@ -107,12 +128,12 @@ record MapCard(MapDecoder grid, MapMarks marks, int own, String arrow, Options o
                 default -> { }
             }
         }
-        if (options.ownArrow && tile == own && !arrow.isEmpty()) spans.add(Span.of(arrow, Tone.ACCENT.text()));
+        if (options.ownArrow && tile == own && !arrow.isEmpty()) spans.add(Span.of(arrow, Tone.NEUTRAL.text()));
         if (options.players) {
             for (var player : marks.players()) {
                 if (player.tile() != tile) continue;
                 var cls = player.cls();
-                spans.add(cls == null ? Span.of("•") : Span.of(cls.letter, ColorRef.rgb(cls.tint & 0xffffff)));
+                spans.add(cls == null ? Span.of("•") : Span.of(cls.letter, Tone.NEUTRAL.text()));
             }
         }
         String label = "";

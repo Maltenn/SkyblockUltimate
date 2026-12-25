@@ -94,7 +94,12 @@ class GuardiansTest {
 
     private void card(String... expected) {
         String tree = content(values).toString();
-        for (String text : expected) assertTrue(tree.contains(text), text + " missing from " + tree);
+        // The words as they stand beside each other on a line, across their colours.
+        String line = java.util.regex.Pattern.compile("text=(.*?), color=").matcher(tree).results()
+                .map(m -> m.group(1)).collect(java.util.stream.Collectors.joining());
+        for (String text : expected) {
+            assertTrue(tree.contains(text) || line.contains(text), text + " missing from " + tree);
+        }
     }
 
     private void absent() {
@@ -124,7 +129,7 @@ class GuardiansTest {
         settings.set(SOUND, true);
         four(680, 710, 120, 700);
         four(680, 710, 120, 700);
-        card("Guardians", "2.2M · 55%", "Hold Laser", "H 68 · R 71 · L 12 · C 70");
+        card("Guardians", "2.2M · 55%", "Hold Laser", "Healthy 68% · Reinforced 71%", "Laser 12% · Chaos 70%");
         value("guardians_health", 2210000L);
         value("guardians_max", 4000000L);
         value("guardians_percent", 55.3);
@@ -158,11 +163,11 @@ class GuardiansTest {
         settings.set(LABELS, true);
         assertEquals(4, game.services().worldShapes().shapes().size());
         values.publish(HudWidget.EXPANDED).set(true);
-        card("Spread 59% · Revives 0", "H 680k · R 710k · L 120k · C 700k");
+        card("Spread 59% · Revives 0", "Healthy 680k · Reinforced 710k", "Laser 120k · Chaos 700k");
         settings.set(NUMBERS, "health");
-        card("2.2M", "H 680k · R 710k · L 120k · C 700k");
+        card("2.2M HP", "Healthy 680k · Reinforced 710k", "Laser 120k · Chaos 700k");
         settings.set(NUMBERS, "percent");
-        card("55%", "H 68 · R 71 · L 12 · C 70");
+        card("55%", "Healthy 68% · Reinforced 71%", "Laser 12% · Chaos 70%");
         assertFalse(content(values).toString().contains("680k"));
         settings.set(HUD, false);
         assertEquals(Element.EMPTY, content(values));
@@ -239,7 +244,7 @@ class GuardiansTest {
         tags("Rogue Guardian 500k❤");
         value("guardians_health", 1700000L);
         values.publish(HudWidget.EXPANDED).set(true);
-        card("2 from sidebar", "H — · R — · L 100 · C 100");
+        card("2 from sidebar", "Healthy – · Reinforced –", "Laser 100% · Chaos 100%");
         tags("Laser Guardian 350k❤");
         value("guardian_laser_percent", 50.0);
         tags();
@@ -288,22 +293,22 @@ class GuardiansTest {
         game.hud().setCardLook(CardLook.BADGE);
         settings.set(MASTER, 10.0);
         four(1000, 0, 1000, 1000);
-        painted("Revive in 10.0s", "H 100 · R 0 · L 100 · C 100");
+        painted("Revive in 10.0s", "Healthy 100% · Reinforced 0%", "Laser 100% · Chaos 100%");
         four(1000, 1000, 1000, 1000);
-        painted("Reinforced revived", "H 100 · R 100 · L 100 · C 100");
+        painted("Reinforced revived", "Healthy 100% · Reinforced 100%", "Laser 100% · Chaos 100%");
         game.accept(chat(END));
     }
 
-    private void painted(String chip, String row) {
+    private void painted(String chip, String... lines) {
         for (boolean expanded : List.of(false, true)) {
             game.hud().setExpanded(expanded);
             var canvas = new TextCanvas(200, 100);
             game.hud().frame(canvas, new HudSpace(1200, 900, 1, 1), Map.of(), null);
             String text = canvas.toString();
             assertTrue(text.contains(chip), text);
-            assertTrue(text.contains(row), text);
+            for (String line : lines) assertTrue(text.contains(line), text);
             assertEquals(expanded, text.contains("Spread"), text);
-            assertEquals(expanded, text.contains("H 1M · R "), text);
+            assertEquals(expanded, text.contains("Healthy 1M"), text);
             assertFalse(text.contains("more"), text);
         }
     }

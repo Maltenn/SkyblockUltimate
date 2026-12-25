@@ -117,7 +117,7 @@ class TerracottaTest {
         block(2, AIR, "minecraft:potted_poppy");
         assertEquals(2L, values.get(WAITING).orElseThrow());
         assertEquals(14.0, values.get(NEXT).orElseThrow());
-        cardContains("Terracotta", "0:01", "Waiting", "Back in", "~14.0s");
+        cardContains("Terracotta", "0:01", "Respawning", "Next in", "~14.0s");
         var shapes = game.services().worldShapes().shapes();
         assertEquals(new Shape.Label(new Vec3(1.5, 71, 4.5), "~14.0s", 0xFF61E493, false, false), shapes.getFirst());
         advance(9000);

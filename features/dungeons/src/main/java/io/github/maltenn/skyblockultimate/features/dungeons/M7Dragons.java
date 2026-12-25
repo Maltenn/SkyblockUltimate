@@ -256,7 +256,7 @@ public final class M7Dragons implements Feature {
                 best.set(result.best());
                 if (settings.get(KILL_LINE)) {
                     alerts.line(k.label + " " + DragonCard.timer(Math.round(seconds * 10), false)
-                            + " (best " + DragonCard.timer(Math.round(result.best() * 10), false) + ")", 3);
+                            + " · best " + DragonCard.timer(Math.round(result.best() * 10), false), 3);
                 }
             }
             triggers.fire(Id.of("dungeon.dragon_killed"), Map.of("dragon", k.id, "real", change.real(),

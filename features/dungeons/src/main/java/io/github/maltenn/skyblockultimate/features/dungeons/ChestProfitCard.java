@@ -18,7 +18,7 @@ final class ChestProfitCard {
         if (magnitude < 1000) return Long.toString(Math.round(coins));
         int scale = magnitude >= 1e9 ? 3 : magnitude >= 1e6 ? 2 : 1;
         return String.format(Locale.ROOT, "%.1f", coins / Math.pow(1000, scale)).replace(".0", "")
-                + " kmb".charAt(scale);
+                + " kMB".charAt(scale);
     }
 
     static String profit(Result r) {
@@ -34,8 +34,8 @@ final class ChestProfitCard {
 
     private static Element summary(Ranking ranking, Result r) {
         if (r.chest().opened()) return Ui.header(r.tier(), Ui.chip("Opened", Tone.NEUTRAL));
-        String chip = r == ranking.best() ? (r == ranking.second() ? "Best · 2nd · key" : "Best")
-                : r == ranking.second() ? "2nd · key" : "";
+        String chip = r == ranking.best() ? (r == ranking.second() ? "Best · with key" : "Best")
+                : r == ranking.second() ? "With key" : "";
         if (chip.isEmpty()) return Ui.row(r.tier(), profit(r), tone(r));
         return Ui.header(r.tier(), Element.row(4, Ui.chip(chip, Tone.ACCENT), Ui.value(profit(r), tone(r))));
     }
@@ -43,7 +43,7 @@ final class ChestProfitCard {
     private static Element line(Line line) {
         return switch (line.status()) {
             case UNKNOWN -> Ui.row(line.name(), "?");
-            case NO_MARKET -> Ui.row(line.name(), "no market");
+            case NO_MARKET -> Ui.row(line.name(), "No market");
             case IGNORED -> Ui.hint(line.name());
             case MINIMUM -> Ui.row(line.name(), number(line.value()) + " min");
             case PRICED -> Ui.row(line.name(), number(line.value()));
@@ -72,7 +72,7 @@ final class ChestProfitCard {
         var rows = new ArrayList<Element>();
         if (open != null) {
             detail(rows, open, breakdown);
-            if (hint) rows.add(Ui.row("Reroll?", quote(ranking.featherPrice()), Tone.WARNING));
+            if (hint) rows.add(Ui.row("Reroll?", quote(ranking.featherPrice())));
         }
         for (var r : ranking.rows()) {
             if (r == open) continue;
@@ -88,6 +88,6 @@ final class ChestProfitCard {
         if (ranking.best() == null && ranking.rows().stream().allMatch(Result::complete)) {
             rows.add(Ui.hint("Nothing worth opening"));
         }
-        return Ui.card(Ui.header(open == null ? "Chests" : open.tier() + " Chest", Ui.value(floor)), rows);
+        return Ui.card(Ui.header(open == null ? "Chest profit" : open.tier() + " Chest", Ui.value(floor)), rows);
     }
 }

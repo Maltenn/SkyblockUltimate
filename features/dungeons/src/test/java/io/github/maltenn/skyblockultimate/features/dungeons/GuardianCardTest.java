@@ -35,7 +35,7 @@ class GuardianCardTest {
                 var lines = panel.children().getFirst().children();
                 assertEquals(limit, lines.size());
                 assertEquals("Guardians 4M · 100% " + call, text(lines.getFirst()));
-                assertEquals("HP % H 100 · R 100 · L 100 · C 100", text(lines.get(1)));
+                assertEquals("Healthy  100%  · Reinforced  100% Laser  100%  · Chaos  100%", text(lines.get(1)));
                 if (expanded) {
                     assertEquals("Spread 0% · Revives 0", text(lines.get(2)));
                     assertEquals("4 from sidebar", text(lines.get(3)));

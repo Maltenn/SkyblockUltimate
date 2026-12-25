@@ -270,7 +270,7 @@ public final class GoldorTasks implements Feature {
         nearest.update(closest == null ? null : closest.mark().kind().id());
         nearestDistance.update(closest == null ? null : spots.distance(closest));
         String label = closest == null || !settings.get(SHOW_NEAREST) ? null
-                : name + " " + Math.round(spots.distance(closest)) + " m";
+                : name + " · " + Math.round(spots.distance(closest)) + " m";
         card.update(board == null || !settings.get(HUD) ? null : new GoldorCard(s, settings.get(COMPACT),
                 label, spots == null ? List.of() : spots.open(number).stream().map(m -> m.place().number()).filter(n -> n > 0).toList(),
                 settings.get(TALLY) ? board.players(self) : List.of(), self));

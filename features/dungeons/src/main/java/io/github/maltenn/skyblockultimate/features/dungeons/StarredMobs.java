@@ -113,7 +113,7 @@ public final class StarredMobs implements Feature {
         context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.starred").hiddenByDefault().name("Starred")
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 120)).show(Show.ALWAYS)
                 .content(v -> v.get(CARD).map(Card::render).orElse(Element.EMPTY))
-                .preview(CARD, new Card(1, true, "Shadow Assassin 1.2M", 9, 2)).build()));
+                .preview(CARD, new Card(1, true, "Shadow Assassin · 1.2M HP", 9, 2)).build()));
 
         rules = readRules();
         for (Setting<?> setting : List.of(OUTLINE, LABELS, MINIBOSSES, FELS, RANGE, DANGER_NAMES, DANGER_HEALTH,
@@ -273,7 +273,7 @@ public final class StarredMobs implements Feature {
             Box box = m.box();
             if (m.outline()) next.add(new Shape.Outline(box.grow(0.05), m.color(), false, false));
             if (!m.label().isEmpty()) {
-                var top = new Vec3(box.center().x(), box.max().y() + 0.6, box.center().z());
+                var top = new Vec3(box.center().x(), box.max().y() + 0.9, box.center().z());
                 next.add(new Shape.Label(top, m.label(), m.color(), false, false));
             }
         }
@@ -315,12 +315,11 @@ public final class StarredMobs implements Feature {
 
     record Card(int count, boolean hint, String nearest, long stars, long bosses) {
         Element render() {
-            Tone tone = nearest.isEmpty() ? Tone.ACCENT : Tone.WARNING;
             var rows = new ArrayList<Element>();
-            if (hint) rows.add(Ui.chip("Last starred mob", tone));
-            if (!nearest.isEmpty()) rows.add(Ui.value(nearest, tone));
-            rows.add(Ui.row("Kills", stars + " starred · " + bosses + (bosses == 1 ? " miniboss" : " minibosses"), tone));
-            return Ui.card(Ui.header("Starred", Ui.value(count + " nearby", tone)), rows);
+            if (hint) rows.add(Ui.chip("Last starred mob", Tone.ACCENT));
+            if (!nearest.isEmpty()) rows.add(Ui.value(nearest));
+            rows.add(Ui.row("Kills", stars + " starred · " + bosses + (bosses == 1 ? " miniboss" : " minibosses")));
+            return Ui.card(Ui.header("Starred", Ui.value(count + " nearby")), rows);
         }
     }
 }

@@ -40,10 +40,9 @@ public final class TeleportMaze implements Feature {
             "south", "south-west", "west", "north-west");
     private static final ValueKey<Card> CARD = ValueKey.of("dungeon.teleport_card", Card.class);
 
-    private record Card(int left, String hint, String chip, Tone tone) {
+    private record Card(int left, String hint, Tone tone) {
         Element render() {
-            return Ui.card(Ui.header("Teleport Maze", Ui.value(left + " pads left", Tone.NEUTRAL)),
-                    List.of(Ui.hint(hint), Ui.chip(chip, tone)));
+            return DungeonCard.step("Teleport Maze", left == 0 ? "" : left + (left == 1 ? " pad left" : " pads left"), hint, tone);
         }
     }
 
@@ -109,7 +108,7 @@ public final class TeleportMaze implements Feature {
         context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.teleport_maze").takesTurns("dungeons.score", 50).name("Teleport Maze")
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 214)).show(Show.ALWAYS)
                 .content(TeleportMaze::content)
-                .preview(CARD, new Card(9, "Pad found, 14 m north-east", "by facing", Tone.SUCCESS)).build()));
+                .preview(CARD, new Card(9, "Pad found · 14 m north-east", Tone.SUCCESS)).build()));
         context.own(this::release);
         for (var setting : List.of(HUD, MARKS, SHOW_USED, SHOW_CENTRE, LOOK_HINT, COLOR_GOOD, COLOR_USED)) {
             context.own(settings.onChange(setting, value -> solve()));
@@ -342,18 +341,13 @@ public final class TeleportMaze implements Feature {
 
     private Card view() {
         int count = log == null || answer == null ? 0 : log.padsLeft();
-        if ("done".equals(status)) return new Card(count, "Maze solved", "done", Tone.SUCCESS);
-        if (answer == null) return new Card(count, "Reading the pads", "reading", Tone.NEUTRAL);
-        if (answer.candidates() == 0) return new Card(count, "Use any pad", "exploring", Tone.ACCENT);
+        if ("done".equals(status)) return new Card(count, "Solved", Tone.SUCCESS);
+        if (answer == null) return new Card(count, "Reading the pads", Tone.NEUTRAL);
+        if (answer.candidates() == 0) return new Card(count, "Use any pad", Tone.ACCENT);
         if (answer.pad().isEmpty())
-            return new Card(count, answer.candidates() + " pads possible", "by facing", Tone.WARNING);
-        String method = switch (answer.source()) {
-            case LOOK -> "by facing";
-            case LAST_PAD -> "by elimination";
-            case JUMP -> "seen";
-        };
-        String hint = "Pad found" + (metres == null ? "" : ", " + metres + " m " + direction);
-        return new Card(count, hint, method + (answer.exact() ? "" : " ?"),
+            return new Card(count, answer.candidates() + " pads possible", Tone.WARNING);
+        String hint = (answer.exact() ? "Pad found" : "Likely pad") + (metres == null ? "" : " · " + metres + " m " + direction);
+        return new Card(count, hint,
                 answer.exact() ? Tone.SUCCESS : Tone.WARNING);
     }
 }

@@ -35,9 +35,9 @@ public final class WaterBoardSolver implements Feature {
 
     record Card(String step, String next, String finish, String hint) {
         Element render() {
-            if (step.isEmpty() && finish.isEmpty()) return Ui.hint(hint);
+            if (step.isEmpty() && finish.isEmpty()) return DungeonCard.step("Water Board", "", hint, Tone.WARNING);
             var rows = new ArrayList<Element>();
-            if (!next.isEmpty()) rows.add(Ui.row("Next", next, Tone.ACCENT));
+            if (!next.isEmpty()) rows.add(Ui.row("Next", next, next.endsWith(" · now") ? Tone.SUCCESS : Tone.NEUTRAL));
             if (!finish.isEmpty()) rows.add(Ui.row("Finish time", finish));
             if (!hint.isEmpty()) rows.add(Ui.hint(hint));
             return Ui.card(Ui.header("Water Board", Ui.value(step, Tone.NEUTRAL)), rows);
@@ -102,7 +102,7 @@ public final class WaterBoardSolver implements Feature {
                 .takesTurns("dungeons.score", 50).name("Water Board")
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 214)).show(Show.ALWAYS)
                 .content(v -> DungeonCard.alone(v, WaterBoardSolver::part))
-                .preview(CARD, new Card("Step 2/5", "Gold  now", "12.3s", "")).build()));
+                .preview(CARD, new Card("Step 2/5", "Gold · now", "12.3s", "")).build()));
         context.own(this::release);
         for (var setting : List.of(MARKS, PATH, PREVIEW, HUD, COLOR_NEXT, COLOR_LATER)) {
             context.own(settings.onChange(setting, value -> draw()));
@@ -436,7 +436,7 @@ public final class WaterBoardSolver implements Feature {
             next.set(lever);
             int wait = Math.max(0, move.tick() - shown);
             if (start >= 0) nextIn.set(wait / 20.0);
-            instruction = lever + "  " + when(wait);
+            instruction = lever + " · " + (wait <= 0 ? "now" : "in " + when(wait));
             header = "Step " + (step + 1) + "/" + plan.moves().size();
             if (!fired && wait == 0) {
                 fired = true;

@@ -91,7 +91,7 @@ class StarredMobsTest {
         assertEquals("✯ · 450k HP", label.text());
         assertFalse(label.throughWalls());
         assertFalse(label.showDistance());
-        assertEquals(66.6, label.position().y());
+        assertEquals(66.9, label.position().y());
         settings.set(OUTLINE, false);
         assertEquals(List.of(label), shapes());
         settings.set(COLOR_STARRED, "112233");

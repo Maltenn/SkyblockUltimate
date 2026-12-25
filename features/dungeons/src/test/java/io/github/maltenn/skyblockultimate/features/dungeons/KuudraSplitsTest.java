@@ -165,13 +165,13 @@ class KuudraSplitsTest {
         assertEquals(-2.0, values.get(DELTA).orElseThrow());
         assertTrue(details().contains("Pace"));
         basic(2000);
-        assertEquals("T2 0:06.0 · best −3.0", line());
+        assertEquals("T2 0:06.0 · −3.0s, new best", line());
         assertTrue(card().contains("New best"));
         assertEquals(3, runs.getLast().get("phase_bests"));
         assertEquals(true, phases.getLast().get("new_best"));
         assertEquals(-1.0, phases.getLast().get("delta"));
         basic(4000);
-        assertEquals("T2 0:12.0 · +6.0", line());
+        assertEquals("T2 0:12.0 · +6.0s vs best", line());
         assertTrue(card().contains("Supplies"));
         assertEquals(List.of("sound LEVEL_UP"), game.alerts());
         assertTrue(game.services().trackers().tracker(Id.of("dungeons.splits")).label("T2.history").isEmpty());

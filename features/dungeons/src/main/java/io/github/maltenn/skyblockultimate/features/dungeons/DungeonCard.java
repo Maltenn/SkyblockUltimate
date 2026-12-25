@@ -59,6 +59,20 @@ final class DungeonCard {
         return out;
     }
 
+    /**
+     * What a puzzle or device says: its name with how far it is, and under it the one thing to do now.
+     * It stands plain while it is sure and turns amber when it is not, so no badge repeats it. An empty text leaves its place out.
+     */
+    static Element step(String name, String progress, String now, Tone tone) {
+        return Ui.card(progress.isEmpty() ? Ui.header(name) : Ui.header(name, Ui.value(progress)),
+                now.isEmpty() ? List.of() : List.of(Ui.value(now, plain(tone))));
+    }
+
+    /** A sure step is an ordinary value: colour is kept for doubt, trouble and done. */
+    static Tone plain(Tone tone) {
+        return tone == Tone.ACCENT ? Tone.NEUTRAL : tone;
+    }
+
     /** Small facts side by side: what can still raise the score, and what went wrong. */
     static Element facts(ValueReader values, boolean boss) {
         List<Element> out = new ArrayList<>();
@@ -70,7 +84,7 @@ final class DungeonCard {
             }
         }
         values.get(DungeonRun.DEATHS).filter(n -> n > 0).ifPresent(n -> out.add(fact("Deaths ", n.toString(), Tone.DANGER)));
-        values.get(ClassMilestone.STEP).filter(n -> n < 3).flatMap(n -> values.get(ClassMilestone.CARD))
+        values.get(ClassMilestone.STEP).filter(n -> n < 3 && (boss || n > 0)).flatMap(n -> values.get(ClassMilestone.CARD))
                 .ifPresent(c -> out.add(fact("Milestone ", c.glyph(), boss ? Tone.WARNING : Tone.NEUTRAL)));
         if (values.get(BLOOD_DONE).orElse(false)) {
             out.add(fact("", "Blood done", Tone.SUCCESS));

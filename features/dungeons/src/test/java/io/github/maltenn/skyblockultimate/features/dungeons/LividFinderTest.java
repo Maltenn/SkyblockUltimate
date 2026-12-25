@@ -110,7 +110,7 @@ class LividFinderTest {
         assertFalse(outline.filled());
         assertEquals(argb, outline.argb());
         assertEquals(Box.around(new Vec3(x, 64, 0), .6, 2).grow(.1), outline.box());
-        assertEquals(new Shape.Label(new Vec3(x, 66.6, 0), "Real Livid", argb, false, false), shapes().getLast());
+        assertEquals(new Shape.Label(new Vec3(x, 66.9, 0), "Real Livid", argb, false, false), shapes().getLast());
         assertEquals((long) x, values.get(DISTANCE).orElseThrow());
     }
 

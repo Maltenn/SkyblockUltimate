@@ -40,7 +40,7 @@ final class PracticeMenu implements ClientMenus.Model {
         return List.copyOf(slots);
     }
 
-    static String duration(double ms) { return String.format(Locale.ROOT, "%.2f s", ms / 1000); }
+    static String duration(double ms) { return String.format(Locale.ROOT, "%.2fs", ms / 1000); }
 
     private MenuItem button(int slot, String icon, String label, String id) {
         var lore = new ArrayList<String>();

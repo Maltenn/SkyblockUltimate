@@ -202,7 +202,7 @@ public final class DungeonSpecial implements Feature {
             case MIMIC -> {
                 if (settings.get(MIMIC_ALERT)) {
                     alerts.line(switch (source) {
-                        case INFERRED -> "Mimic ?";
+                        case INFERRED -> "Mimic killed?";
                         case SEEN, HYPIXEL -> "Mimic killed: tell your party";
                         default -> "Mimic killed";
                     }, 4);

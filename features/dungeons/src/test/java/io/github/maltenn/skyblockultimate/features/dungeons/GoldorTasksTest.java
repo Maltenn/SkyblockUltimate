@@ -84,7 +84,7 @@ class GoldorTasksTest {
         assertTrue(game.session().mobs().wanted());
         tags(true);
         assertTrue(card().contains("Section 1/4"));
-        assertTrue(card().contains("Terminal 14 m"));
+        assertTrue(card().contains("Terminal · 14 m"));
         assertEquals("terminal", values.get(NEAREST).orElseThrow());
         assertEquals(14.0, values.get(NEAREST_DISTANCE).orElseThrow());
         var shapes = game.services().worldShapes().shapes();
@@ -145,7 +145,7 @@ class GoldorTasksTest {
         assertEquals(Map.of("tasks", 9L, "mine", 1L), events.get("phase_done").getFirst());
         assertTrue(card().contains("Terminals done"));
         game.ticks(159);
-        assertTrue(card().contains("1D early"));
+        assertTrue(card().contains("1 device early"));
         game.ticks(1);
         assertSame(Element.EMPTY, content(values));
     }
@@ -172,7 +172,7 @@ class GoldorTasksTest {
         see(first, third, later);
         assertEquals("Terminal 1", values.get(NEAREST_NAME).orElseThrow());
         assertEquals("terminal", values.get(NEAREST).orElseThrow());
-        assertTrue(card().contains("0/4 · open 1 3"), card());
+        assertTrue(card().contains("0/4 · open 1, 3"), card());
         for (int i = 1; i <= 3; i++) chat("Bob activated a terminal! (" + i + "/7)");
         chat("Bob activated a lever! (4/7)");
         chat("Bob activated a lever! (5/7)");

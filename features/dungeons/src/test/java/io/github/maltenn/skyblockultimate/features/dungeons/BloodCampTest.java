@@ -164,7 +164,7 @@ class BloodCampTest {
         watcher(MOVE);
         assertEquals("client", events.getFirst().get("timing"));
         assertEquals("default", events.getFirst().get("source"));
-        assertEquals("Kill in about 19s", values.get(CARD).orElseThrow().chip());
+        assertEquals("in ~19s", values.get(CARD).orElseThrow().kill());
         assertNotNull(values.get(CARD).orElseThrow().render());
         scan(head(1, 1));
         now = 2400;
@@ -179,7 +179,7 @@ class BloodCampTest {
         watcher(MOVE);
         assertEquals(1.0, values.get(KILL_IN).orElseThrow(), "the measured room replaces the starting value");
         assertEquals("learned", events.getLast().get("source"));
-        assertEquals("Kill in 1.0s", values.get(CARD).orElseThrow().chip());
+        assertEquals("in 1.0s", values.get(CARD).orElseThrow().kill());
         tracker.setLabel("M5.history", HISTORY);
         settings.set(RESET_FLOOR, "F5");
         assertEquals("", settings.get(RESET_FLOOR));
@@ -192,7 +192,7 @@ class BloodCampTest {
     void theFirstRoomOfAProfileUsesStartingValues() {
         var kills = listen("kill_now");
         chat("The BLOOD DOOR has been opened!");
-        assertEquals("Learning", values.get(CARD).orElseThrow().chip(), "nothing to count from yet");
+        assertEquals("", values.get(CARD).orElseThrow().kill(), "nothing to count from yet");
         now = 1000;
         watcher(OPEN);
         assertEquals(20.5, values.get(KILL_IN).orElseThrow());
@@ -222,7 +222,7 @@ class BloodCampTest {
         now = 30000;
         game.ticks(4);
         assertEquals(1, kills.size());
-        assertEquals("Now", values.get(CARD).orElseThrow().chip());
+        assertEquals("now", values.get(CARD).orElseThrow().kill());
         assertEquals(List.of("title Kill blood"), game.alerts());
     }
 
