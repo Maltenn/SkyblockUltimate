@@ -79,7 +79,7 @@ public final class KuudraPoison implements Feature {
         context.own(settings.onChange(ARROW_MIN, ignored -> refresh(false)));
         location();
         context.own(context.service(Hud.class).add(HudWidget.builder("combat.kuudra_poison")
-                .name("Arrow poison").placement(Placement.below(Id.of("combat.slayer"), 4))
+                .name("Arrows and arrow poison").placement(Placement.below(Id.of("combat.slayer"), 4))
                 .show(Show.ALWAYS).content(KuudraPoison::content)
                 .preview(VISIBLE, true).preview(TOTAL, 48L).preview(STATE, "ok")
                 .preview(TOXIC, 32L).preview(TWILIGHT, 16L).preview(ARROWS, 640L).build()));

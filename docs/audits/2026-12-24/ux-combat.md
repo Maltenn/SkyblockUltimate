@@ -7,7 +7,7 @@ Every combat feature read as a player who never saw the docs: settings, search, 
 
 | Where | Before | Now |
 | --- | --- | --- |
-| Kuudra danger, big message | Danger 6 Move! | Floor breaks · move! 6/6 |
+| Kuudra danger, big message | Danger 6 Move! | Move! Floor 6/6 |
 | Kuudra keys | coins ? · rep ? | purse not seen yet · reputation not seen yet |
 | Kuudra keys | -54k coins | needs 54k coins |
 | Kuudra chest profit | Net, `~ default`, ? | Profit, usual price, No price |
@@ -50,3 +50,14 @@ Every combat feature read as a player who never saw the docs: settings, search, 
 - `SbuCommands` (`/sbu highlight`): "No mobs highlighted. /sbu highlight <name>, <name>..." should give an
   example, such as "/sbu highlight Zealot, Ghost".
 - `playtest.json` types `/sbu tag <friend> colour aqua`: still works, but should read `color`.
+
+## Second reader (round two)
+
+138 setting words and every changed card, alert and answer read again against the code. Corrected:
+
+- Dojo card said "not done" for tests whose menu was never open: now "not seen yet", and "no score" in the menu.
+- Armor stacks lost the `~` on a maximum and time that were not read from the armor.
+- Kuudra floor title: the action comes first again, and level 3 no longer reads like level 1.
+- "Your pillar is within, blocks of boss" and its like were not English. "Hide with the boss within" hides particles only.
+- The hint about `/sbu key` for calling Maddox is back, as the line under its setting.
+- HUD editor names equal the feature's: Ballista build, Kuudra health, Arrows and arrow poison, Zealot tracker, Deployable timers.

@@ -568,7 +568,7 @@
   "skyblockultimate.setting.dungeons.terracotta.max_labels": "Most timers at once",
   "skyblockultimate.setting.dungeons.terracotta.next_sound": "Sound before one comes back",
   "skyblockultimate.feature.dungeons.tick_timers": "F7 boss timers",
-  "skyblockultimate.feature.dungeons.tick_timers.desc": "Counts down to Storm, lightning, the pillar, Goldor and Necron without server lag.",
+  "skyblockultimate.feature.dungeons.tick_timers.desc": "Counts down to Storm, lightning, the pillar, Goldor and Necron. Stays right in server lag.",
   "skyblockultimate.feature.dungeons.tick_timers.words": "maxor crystal storm crush pad p1 p2 p3 tick necron when does goldor hit lightning",
   "skyblockultimate.setting.dungeons.tick_timers.storm": "Storm's cycle",
   "skyblockultimate.setting.dungeons.tick_timers.lightning": "Storm's lightning",

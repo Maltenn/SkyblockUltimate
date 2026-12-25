@@ -198,7 +198,7 @@ public final class ParticleFilter implements Feature {
     }
 
     static HudWidget widget() {
-        return HudWidget.builder("performance.particles").name("Particles").settings("performance.particles")
+        return HudWidget.builder("performance.particles").name("Fewer particles").settings("performance.particles")
                 .placement(Placement.screen(Anchor.TOP_RIGHT, -4, 150)).hiddenByDefault().show(Show.WHEN_ACTIVE)
                 .happening(v -> v.get(ACTIVE).orElse(false)).activity(DROPPED_PER_SECOND)
                 .preview(ACTIVE, true).preview(PROFILE, "busy").preview(IN_STORM, false)

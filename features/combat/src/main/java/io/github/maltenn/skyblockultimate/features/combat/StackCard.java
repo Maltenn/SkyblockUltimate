@@ -33,8 +33,10 @@ final class StackCard {
         if (set != null) {
             Tone tone = v.count() >= set.max() ? Tone.SUCCESS : v.decaying() ? Tone.WARNING : Tone.NEUTRAL;
             String title = "Stacks · " + set.name() + " " + set.symbol();
-            String loss = "-1 in " + v.tenths() / 10 + "." + v.tenths() % 10 + "s";
-            header = Ui.header(title, Ui.chip(v.count() + "/" + set.max() + " · " + loss, tone));
+            // Without the armor's own text the maximum and the time are the usual ones, not read.
+            String about = set.fromLore() ? "" : "~";
+            String loss = "-1 in " + about + v.tenths() / 10 + "." + v.tenths() % 10 + "s";
+            header = Ui.header(title, Ui.chip(v.count() + "/" + about + set.max() + " · " + loss, tone));
             rows.add(Ui.meter(Math.min(1f, (float) v.count() / set.max()), tone));
         }
         if (v.ferocity() != null) {

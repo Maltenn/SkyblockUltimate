@@ -70,6 +70,7 @@ class DojoReplayTest {
     @Test void liveAndResult() {
         start();
         assertTrue(String.valueOf(value("card")).contains("Points 590 · rank C · 10 to B"));
+        assertTrue(String.valueOf(value("card")).contains("not seen yet"), "no menu was open, so nothing is known");
         assertEquals(70L, value("time_seconds"));
         mastery(622);
         assertEquals("B", value("rank"));

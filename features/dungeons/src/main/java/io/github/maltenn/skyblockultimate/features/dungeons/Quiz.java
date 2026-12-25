@@ -62,7 +62,9 @@ public final class Quiz implements Feature {
     /** What the question is about. The question itself stands in chat. */
     static String topic(String slug) {
         if (slug.startsWith("souls_")) return "Fairy Souls";
-        String words = (slug.startsWith("not_") ? "Which is not from " + slug.substring(4) : slug).replace('_', ' ');
+        if (slug.equals("not_spiders_den")) return "Not in the Spider's Den";
+        if (slug.equals("not_end_dragon")) return "Not an End dragon";
+        String words = slug.replace('_', ' ');
         return words.isEmpty() ? "" : Character.toUpperCase(words.charAt(0)) + words.substring(1);
     }
 

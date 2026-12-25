@@ -54,3 +54,11 @@ Copying a room with no marks now says so instead of putting an empty code on the
 - `sbu_shared`: `setting_word.range` "Distance in blocks" to "Distance, blocks", and `setting_word.radius`
   "Radius in blocks" to "Radius, blocks".
 - `SbuClientGameTest`, about line 5120: a check message still says "Live score". It looks up by id, so it still works.
+
+## Second reader (round two)
+
+143 setting words and every changed card, alert and answer read again against the code. Corrected:
+
+- Quiz card: "Which is not from end dragon" is now "Not an End dragon", and "Not in the Spider's Den".
+- F7 boss timers: "By your own clock, without lag" said the opposite of what is meant: "lag not counted".
+- The Dungeonbreaker card only said "Charges 17/20" and not of what: it names the tool again.

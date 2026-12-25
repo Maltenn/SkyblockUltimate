@@ -346,7 +346,7 @@ public final class TickTimers implements Feature {
         body.add(Ui.hint(switch (card.source) {
             case EXACT, SERVER -> "Counted in server ticks";
             case PROJECTED -> "Estimated from server ticks";
-            case CLIENT -> "By your own clock, without lag";
+            case CLIENT -> "By your own clock, lag not counted";
         }));
         return Ui.card(Ui.header(label, Ui.value(text, tone)), body);
     }
