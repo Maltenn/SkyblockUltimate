@@ -25,6 +25,8 @@ PR 1479 (the look of everything) and PR 1478 (text audit, round six) were read b
 
 PR 1481, 1484 and 1487 were read by seven reviewers: r12-a to r12-d and r13-a, r13-c, r13-d.
 
+PR 1493, 1494 and 1495 were read by six reviewers: r14-a to r14-c and r15-b to r15-d.
+
 ## New checks for every feature
 
 `AfterEveryTest` now also plays, after every feature test: the profile lines last, a tracker reset, a change of profile,
