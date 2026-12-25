@@ -882,10 +882,13 @@ class HudRuntimeTest {
         Id id = Id.of("test.warns");
         List<Boolean> seen = new ArrayList<>();
         hud.add(HudWidget.builder(id.value()).content(v -> io.github.maltenn.skyblockultimate.api.ui.Ui.row(
-                "Level", "1", io.github.maltenn.skyblockultimate.api.ui.Tone.WARNING)).build(), seen::add);
+                "Level", "1", v.get(PURSE).isPresent() ? io.github.maltenn.skyblockultimate.api.ui.Tone.WARNING
+                        : io.github.maltenn.skyblockultimate.api.ui.Tone.NEUTRAL)).build(), seen::add);
         WidgetLayout entry = hud.defaultLayout(id);
         layout.put(null, id, entry.withHidden(true));
         layout.put(HeldLayer.GLOBAL, id, entry);
+        frame(null);
+        values.publish(PURSE).set(1L);
         frame(null);
         hud.setHeld(true, false);
         frame(null);
