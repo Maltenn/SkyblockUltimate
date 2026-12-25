@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.garden;
 
+import io.github.maltenn.skyblockultimate.api.item.ProductNames;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -77,7 +78,7 @@ final class PestDrops {
             // Counted before the prices knew the name, maybe in an earlier session.
             ids.add(plain(name));
             if (name.toLowerCase(Locale.ROOT).endsWith(" shard")) {
-                ids.add("SHARD_" + plain(name.substring(0, name.length() - 6)));
+                ids.add(ProductNames.shard(name.substring(0, name.length() - 6)));
             }
             tracker.label(index(name)).ifPresent(known -> ids.addAll(List.of(known.split(","))));
             for (String key : tracker.sessionCounters()) {
