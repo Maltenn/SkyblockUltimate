@@ -2,9 +2,18 @@
 # Secrets are NOT stored here. Set them with:
 #   npx wrangler@4 secret put DISCORD_PUBLIC_KEY
 #   npx wrangler@4 secret put GITHUB_TOKEN
+# Only for the backend admin commands (src/backend-admin.js). All four as secrets, because a deploy
+# removes plain variables that are not in this file. Without them those commands refuse.
+#   npx wrangler@4 secret put ADMIN_TOKEN
+#   npx wrangler@4 secret put BACKEND_URL
+#   npx wrangler@4 secret put BACKEND_ADMIN_USERS
+#   npx wrangler@4 secret put BACKEND_ADMIN_CHANNEL
 name = "skyblockultimate-discord"
 main = "src/worker.js"
 compatibility_date = "2026-12-01"
+# Lets this Worker call the backend, a Worker of the same account, by its address. Without it
+# Cloudflare can answer with error 1042.
+compatibility_flags = ["global_fetch_strictly_public"]
 
 [vars]
 GITHUB_REPO = "Maltenn/SkyblockUltimate"

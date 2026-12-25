@@ -243,6 +243,11 @@ pub fn parse_jvm_args(text: &str) -> Result<Vec<String>, String> {
         if lower.starts_with("-xmx") {
             return Err("Set memory with the Memory slider.".into());
         }
+        // Options that load or run other programs when the game starts.
+        let runs_code = ["-javaagent:", "-agentpath:", "-agentlib:", "-xx:onoutofmemoryerror", "-xx:onerror", "-xrun"];
+        if runs_code.iter().any(|p| lower.starts_with(p)) {
+            return Err(format!("{a} can't be used here: it runs another program."));
+        }
     }
     Ok(args)
 }
@@ -496,6 +501,10 @@ mod tests {
         assert!(parse_jvm_args("--class-path=evil.jar").is_err() && parse_jvm_args("--module-path=x").is_err());
         assert!(parse_jvm_args("-Xmx8G").is_err());
         assert!(parse_jvm_args("-Djava.class.path=x").is_err());
+        assert!(parse_jvm_args("-javaagent:evil.jar").is_err());
+        assert!(parse_jvm_args("-agentpath:/x.so").is_err());
+        assert!(parse_jvm_args("-XX:OnOutOfMemoryError=calc").is_err());
+        assert!(parse_jvm_args("-XX:+UseZGC").is_ok());
         assert!(parse_jvm_args(&"-a ".repeat(41)).is_err());
     }
 

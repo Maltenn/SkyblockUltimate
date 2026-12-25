@@ -13,8 +13,10 @@ use sbu_launcher_core::targets::install_prism_instance;
 fn signed_manifest_into_a_prism_instance() {
     let jar = |s: &str| s.as_bytes().to_vec();
     let entry = |id: &str, kind: &str, body: &[u8], extra: &str| {
+        // Closed modules come from our own servers only (the manifest refuses any other host).
+        let host = if extra.contains("access") { "dl.skyblockultimate.com" } else { "example.invalid" };
         format!(
-            r#"{{"id":"{id}","kind":"{kind}","version":"1.0.0","file":"{id}-1.0.0.jar","url":"https://example.invalid/{id}.jar","size":{},"sha512":"{}","license":"MIT"{extra}}}"#,
+            r#"{{"id":"{id}","kind":"{kind}","version":"1.0.0","file":"{id}-1.0.0.jar","url":"https://{host}/{id}.jar","size":{},"sha512":"{}","license":"MIT"{extra}}}"#,
             body.len(),
             sha512_hex(body)
         )

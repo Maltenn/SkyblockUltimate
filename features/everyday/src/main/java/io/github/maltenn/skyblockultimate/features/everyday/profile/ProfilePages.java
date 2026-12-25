@@ -6,7 +6,9 @@ import io.github.maltenn.skyblockultimate.features.everyday.profile.ProfileSheet
 import java.util.*;
 
 final class ProfilePages {
-    static Set<Page> known(ProfileSheet sheet) { return known(sheet.rows(), sheet.worth(), sheet.mode()); }
+    static Set<Page> known(ProfileSheet sheet) {
+        return known(sheet.rows(), sheet.worth(), sheet.mode());
+    }
 
     static Set<Page> known(Map<String, Row> rows, long worth, String mode) {
         Set<Page> pages = EnumSet.noneOf(Page.class);

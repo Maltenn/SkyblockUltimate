@@ -25,6 +25,13 @@ semver = "1"
 getrandom = "0.3"
 ureq = { version = "3", optional = true }
 
+# Free disk space before a large download (files::free_space); both are already in the lock file.
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Storage_FileSystem"] }
+
 [dev-dependencies]
 ed25519-dalek = { version = "2", features = ["rand_core"] }
 tempfile = "3"

@@ -44,7 +44,7 @@ b { font-weight: 600; color: var(--ink); }
 :focus-visible { outline: 1rem solid #def5ff; outline-offset: 2rem; }
 
 /* Our own title bar: one window, no Windows strip. Drag anywhere on it; buttons on the right. */
-.bar { position: relative; z-index: 2; flex: none; display: flex; align-items: center; height: 16rem; padding-left: 8rem; }
+.bar { order: -1; position: relative; z-index: 2; flex: none; display: flex; align-items: center; height: 16rem; padding-left: 8rem; }
 .bar .tag { pointer-events: none; }
 .win { display: flex; margin-left: auto; height: 100%; }
 .win button { display: grid; place-items: center; width: 22rem; height: 100%; color: var(--soft); transition: background .12s var(--ease); }
@@ -69,7 +69,7 @@ b { font-weight: 600; color: var(--ink); }
 /* The centre: the title, then one panel (Marc's pick, layout D). */
 main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 12rem; overflow: auto; }
 /* The word mark alone, centred on the window like the panel below (Marc: no logo here). */
-main > .title { flex: 1; min-height: 110rem; padding-top: 16rem; }
+main > .title { flex: 1; min-height: 100rem; padding-top: 16rem; } /* gives way a little to an error and its buttons */
 /* One panel in the middle of the window: the player on top, then Play, Mods and Settings. */
 .hub { align-self: center; width: 196rem; margin-bottom: 14rem; padding: 10rem; display: flex; flex-direction: column; gap: 6rem; }
 .hub .who { margin-bottom: 3rem; }
@@ -101,6 +101,16 @@ main > .title { flex: 1; min-height: 110rem; padding-top: 16rem; }
 .blocks i.part { background: linear-gradient(#5d9e93, #2f7f72); animation: pulse 1s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: .55; } }
 #result { margin-top: 1rem; text-align: center; color: var(--muted); font-size: 6rem; line-height: 9rem; white-space: pre-line; }
+#result:empty { margin: 0; }
+.note { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; row-gap: 4rem; }
+.note-do { flex-basis: 100%; display: flex; justify-content: center; gap: 5rem; }
+.note-do .bt { min-height: 15rem; padding: 0 7rem; font-size: 6rem; }
+/* Speed and time left, after the step on the same line. */
+.rate { color: var(--muted); font-size: 6rem; line-height: 9rem; white-space: nowrap; }
+.rate::before { content: "\00a0\00b7\00a0"; }
+#details-dialog { width: 230rem; }
+.details { margin-top: 6rem; max-height: 70rem; overflow: auto; padding: 4rem 5rem; color: var(--soft); font: 500 5rem/7rem ui-monospace, "Cascadia Mono", Consolas, monospace;
+  white-space: pre-wrap; word-break: break-word; text-shadow: none; user-select: text; -webkit-user-select: text; }
 #result.good { color: var(--soft); }
 #result.bad { color: var(--danger); }
 
@@ -142,6 +152,7 @@ main > .title { flex: 1; min-height: 110rem; padding-top: 16rem; }
 .field { width: auto; margin: 1rem; padding: 5rem 6rem; color: var(--ink); font: 500 6rem/8rem ui-monospace, "Cascadia Mono", Consolas, monospace; outline: none; user-select: text; -webkit-user-select: text; }
 .field.bad { box-shadow: inset 1rem 1rem #070818, inset -1rem -1rem #2b3060, 0 0 0 1rem var(--danger); }
 #jvm-state.bad, #repair-result.bad { color: var(--danger); }
+.field:focus-visible, dialog input:focus-visible { outline: 1rem solid #def5ff; outline-offset: 1rem; }
 #settings-dialog .pair .bt { min-height: 20rem; font-size: 7rem; }
 .center { text-align: center; min-height: 8rem; }
 
@@ -174,7 +185,7 @@ h2 { font-size: 8rem; font-weight: 600; color: var(--accent-text); }
 .switch:checked { background: #2b2877; }
 .switch:checked::after { translate: 10rem 0; background: linear-gradient(#a29cff, #7a72fb); box-shadow: inset 1rem 1rem #d6d3ff, inset -1rem -1rem #4138ad; }
 
-footer { flex: none; display: flex; justify-content: space-between; padding: 0 10rem 6rem; color: #5d6294; font-size: 4.5rem; text-shadow: none; }
+footer { flex: none; display: flex; justify-content: space-between; padding: 0 10rem 6rem; color: var(--muted); font-size: 4.5rem; text-shadow: none; }
 
 dialog { color: var(--soft); border: 0; padding: 12rem; width: 170rem; margin: auto; }
 dialog::backdrop { background: #05061ab0; }

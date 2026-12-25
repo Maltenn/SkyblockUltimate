@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.price.BazaarBook.Level;
 import io.github.maltenn.skyblockultimate.core.data.DataFetcher;
+import io.github.maltenn.skyblockultimate.core.data.DataFormatException;
+import io.github.maltenn.skyblockultimate.core.item.ItemCatalog;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.Clock;
@@ -70,5 +72,22 @@ class PriceTablesTest {
                     "quick_status":{"sellPrice":5.0,"buyPrice":0.0}}}}
                 """.getBytes(StandardCharsets.UTF_8));
         assertEquals(java.util.Set.of("SOLAR_PANEL"), prices.keySet());
+    }
+
+    /** Hypixel's answer says at its end what it was: the rows before it do not count then. */
+    @Test
+    void refusesAFailedAnswerThatSaysSoLast() {
+        String products = "{\"products\":{\"INK_SACK:3\":{\"buy_summary\":[{\"pricePerUnit\":2,\"amount\":1,\"orders\":1}]}}";
+        assertThrows(DataFormatException.class, () -> PriceTables.bazaar((products + ",\"success\":false}").getBytes(StandardCharsets.UTF_8)));
+        assertThrows(DataFormatException.class, () -> PriceTables.bazaar("{\"products\":[1]}".getBytes(StandardCharsets.UTF_8)));
+    }
+
+    @Test
+    void tablesShareTheNamesOfItems() throws DataFormatException {
+        byte[] bazaar = "{\"products\":{\"wheat\":{\"buy_summary\":[{\"pricePerUnit\":2}]}}}".getBytes(StandardCharsets.UTF_8);
+        String bin = PriceTables.lowestBin("{\"Wheat\":5}".getBytes(StandardCharsets.UTF_8)).keySet().iterator().next();
+        assertSame(bin, PriceTables.bazaar(bazaar).keySet().iterator().next());
+        assertSame(bin, ItemCatalog.parse("{\"items\":[{\"id\":\"WHEAT\",\"material\":\"WHEAT\",\"name\":\"Wheat\"}]}"
+                .getBytes(StandardCharsets.UTF_8)).names().keySet().iterator().next());
     }
 }

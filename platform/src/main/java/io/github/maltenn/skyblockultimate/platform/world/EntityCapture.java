@@ -23,7 +23,6 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Display;
@@ -220,7 +219,7 @@ public final class EntityCapture {
             if (!(entity instanceof ItemFrame frame)) return;
             var stack = frame.getItem();
             if (stack.isEmpty() || stack.is(Items.FILLED_MAP)) return;
-            String item = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+            String item = GameIds.of(stack.getItem());
             if (!watched.contains(item)) return;
             BlockPos pos = frame.getPos();
             String data = frame.getRotation() + ":" + frame.getDirection().getSerializedName();
@@ -258,7 +257,7 @@ public final class EntityCapture {
             if (stack.isEmpty()) return;
             Shown known = displays.get(display.getId());
             if (known == null || known.stack() != stack) {
-                String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+                String id = GameIds.of(stack.getItem());
                 if (!watched.contains(id)) id = skyblockId.apply(stack).filter(watched::contains).orElse(null);
                 known = new Shown(stack, id);
                 displays.put(display.getId(), known);
@@ -279,7 +278,7 @@ public final class EntityCapture {
             Entity seat = living.getVehicle();
             if (seat != null) {
                 seen.add(new Facts.SeenEntity(seat.getId(), Facts.SeenEntity.RIDE,
-                        BuiltInRegistries.ENTITY_TYPE.getKey(seat.getType()).toString(),
+                        GameIds.of(seat.getType()),
                         seat.getX(), seat.getY(), seat.getZ(), seat.getBbWidth(), seat.getBbHeight(),
                         "rider:" + living.getId(), (long) seat.tickCount));
             }
@@ -313,7 +312,7 @@ public final class EntityCapture {
 
     private void captureBody(LivingEntity living, Set<String> types, List<Facts.SeenEntity> seen) {
         try {
-            String type = BuiltInRegistries.ENTITY_TYPE.getKey(living.getType()).toString();
+            String type = GameIds.of(living.getType());
             if (!types.contains(type)) return;
             if (deadBody(living)) {
                 seen.add(death(living));
@@ -385,7 +384,7 @@ public final class EntityCapture {
         String type = null;
         if (mobs.bodiesAvailable() && !mobs.watchedBodies().isEmpty()) {
             try {
-                type = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
+                type = GameIds.of(entity.getType());
             } catch (RuntimeException | LinkageError failure) {
                 mobs.bodiesAvailable(false);
                 System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,
@@ -540,6 +539,6 @@ public final class EntityCapture {
 
     private static String worn(LivingEntity entity, EquipmentSlot slot) {
         var stack = entity.getItemBySlot(slot);
-        return stack.isEmpty() ? "" : BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+        return stack.isEmpty() ? "" : GameIds.of(stack.getItem());
     }
 }

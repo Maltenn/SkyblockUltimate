@@ -18,9 +18,9 @@ glowing,,farming_islands,Glowing Mushroom Cave,false
 park,,the_park,The Park,false
 jungle,,the_park,Jungle,true
 howl,,the_park,Howling Cave,true
-galatea,,galatea,Galatea,false
+moonglade,galatea,galatea,Galatea,false
 murkwater,murk loch,galatea,Murkwater Loch,false
-gold,,gold_mine,Gold Mine,false
+golem,gold,gold_mine,Golemforge,false
 deep,,deep_caverns,Deep Caverns,false
 dwarves,mines dmines,dwarven_mines,Dwarven Mines,false
 forge,,dwarven_mines,Forge,false

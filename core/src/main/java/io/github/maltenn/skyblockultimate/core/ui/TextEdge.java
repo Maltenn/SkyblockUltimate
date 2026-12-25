@@ -12,6 +12,7 @@ public enum TextEdge {
 
     private final boolean shadow;
     private final boolean outline;
+    private final String id = name().toLowerCase(Locale.ROOT);
 
     TextEdge(boolean shadow, boolean outline) {
         this.shadow = shadow;
@@ -29,7 +30,7 @@ public enum TextEdge {
 
     /** The name the setting stores. */
     public String id() {
-        return name().toLowerCase(Locale.ROOT);
+        return id;
     }
 
     public boolean shadow() {

@@ -33,6 +33,38 @@ class_name = "PartyLobby"
 tag = "v1"
 new_sqlite_classes = ["PartyLobby"]
 
-# Housekeeping: expired sign-in nonces, voice channel leases, inactive accounts, quest catalogue.
+# Rate limits per minute (src/limits.js, issue #102). Cloudflare counts per location and only roughly. The Worker
+# also runs without them. A namespace_id is any number that no other limiter in the Cloudflare account uses.
+# Sign-in calls (start and finish each count) per IP address. Generous: a school or a phone network shares one.
+[[ratelimits]]
+name = "SIGN_IN_IP"
+namespace_id = "102001"
+simple = { limit = 30, period = 60 }
+
+# Sign-ins begun for one name from one address.
+[[ratelimits]]
+name = "SIGN_IN_NAME"
+namespace_id = "102002"
+simple = { limit = 5, period = 60 }
+
+# Per account: looking things up.
+[[ratelimits]]
+name = "ACCOUNT_READS"
+namespace_id = "102003"
+simple = { limit = 240, period = 60 }
+
+# Per account: changes. Leaves room for a first sync of many quests at once.
+[[ratelimits]]
+name = "ACCOUNT_WRITES"
+namespace_id = "102004"
+simple = { limit = 120, period = 60 }
+
+# Per account: party listings and join requests; counted apart, export and delete.
+[[ratelimits]]
+name = "ACCOUNT_RARE"
+namespace_id = "102005"
+simple = { limit = 10, period = 60 }
+
+# Housekeeping: used sign-in nonces, voice channel leases, quest catalogue; once a day inactive accounts.
 [triggers]
 crons = ["*/10 * * * *"]
