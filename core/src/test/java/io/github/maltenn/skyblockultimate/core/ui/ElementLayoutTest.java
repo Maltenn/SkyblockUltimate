@@ -256,6 +256,58 @@ class ElementLayoutTest {
         assertEquals(1 + 9, narrow.layout(row, Constraints.loose(200, 1000)).children().size(), "one line with room");
     }
 
+    /** Widths in our font are fractions, whose sums differ in the last digits with their order. */
+    @Test
+    void buttonsOfFractionalWidthsKeepTheirLinesWhateverTheRoom() {
+        TextMeasurer fractions = new TextMeasurer() {
+            @Override
+            public float width(String text, TextStyle style) {
+                float w = 0;
+                for (int i = 0; i < text.length(); i++) w += 7.13f + (text.charAt(i) - '0') * 0.37f;
+                return w;
+            }
+
+            @Override
+            public float lineHeight() {
+                return 9;
+            }
+        };
+        ElementLayout narrow = new ElementLayout(fractions).forNarrowPanels();
+        for (int first = 10; first <= 60; first++) {
+            var cells = new java.util.ArrayList<Element>();
+            cells.add(new Element.Spacer(12, 12));
+            for (int i = 0; i < 9; i++) {
+                cells.add(new Element.Box(new Element.Stack(List.of(new Element.Spacer(12, 12),
+                        Element.text(Integer.toString(first + i))), Anchor.CENTER), BoxStyle.NONE));
+            }
+            Element card = Ui.card(Element.EMPTY, List.of(new Element.Flow(false,
+                    List.of(new Element.Flow(true, cells, 1, Align.CENTER)), 1, Align.START)));
+            for (int count = 3; count <= 10; count++) {
+                // The room is just what the first buttons take, or a last digit more or less.
+                float exact = narrow.layout(Ui.card(Element.EMPTY, List.of(new Element.Flow(true, cells.subList(0, count), 1,
+                        Align.CENTER))), Constraints.UNBOUNDED).width();
+                for (float room : new float[] {Math.nextDown(exact), exact, Math.nextUp(exact)}) {
+                    LayoutNode node = narrow.layout(card, Constraints.loose(room, Float.POSITIVE_INFINITY));
+                    var ends = new java.util.ArrayList<Float>();
+                    buttons(node, 0, 0, ends, node);
+                    String where = "from " + first + ", room for " + (count - 1) + " at " + room;
+                    assertEquals(9, ends.size(), where);
+                    assertEquals(count - 1, ends.stream().filter(y -> y.equals(ends.getFirst())).count(), where);
+                }
+            }
+        }
+    }
+
+    private static void buttons(LayoutNode node, float x, float y, List<Float> ends, LayoutNode card) {
+        if (node.element() instanceof Element.Box && node != card) {
+            assertTrue(x + node.width() <= card.width() + 0.02f && y + node.height() <= card.height() + 0.02f, "inside the card");
+            ends.add(y + node.height());
+        }
+        for (int i = 0; i < node.children().size(); i++) {
+            buttons(node.children().get(i), x + node.childX()[i], y + node.childY()[i], ends, card);
+        }
+    }
+
     @Test
     void aBadgeWithoutRoomLeavesTheWordsBesideIt() {
         Element line = Element.row(Ui.ROW_GAP, Ui.chip("Shared", Tone.SUCCESS), Element.text("Enchanted Diamond"));
