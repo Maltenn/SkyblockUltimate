@@ -16,9 +16,11 @@ import java.util.Set;
 final class PerkFlags {
     private final Map<String, ValuePublisher<Boolean>> publishers = new HashMap<>();
     private final FeatureContext context;
+    private final Values values;
 
     PerkFlags(FeatureContext context) {
         this.context = context;
+        values = context.service(Values.class);
         ElectionReadings.BORROWED.values().forEach(names -> names.forEach(this::register));
         List.of("Long Term Investment", "Volume Trading", "Stock Exchange", "Shopping Spree",
                 "Sweet Benevolence", "Extra Event", "A Time for Giving", "Chivalrous Carnival",
@@ -27,7 +29,17 @@ final class PerkFlags {
                 .forEach(this::register);
     }
 
-    private String register(String name) {
+    private static final Map<String, Perk> KNOWN = new HashMap<>();
+
+    /** A perk's id, empty when its name has no letter or digit, and the value that says whether it is active. */
+    private record Perk(String id, ValueKey<Boolean> key) {
+        static Perk of(String name) {
+            String id = flag(name);
+            return new Perk(id, id.isEmpty() ? null : ValueKey.of("mayor.perk." + id + ".active", Boolean.class));
+        }
+    }
+
+    private static String flag(String name) {
         String id = name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_").replaceAll("^_|_$", "");
         if (id.isEmpty()) {
             return "";
@@ -35,9 +47,16 @@ final class PerkFlags {
         if (Character.isDigit(id.charAt(0))) {
             id = "perk_" + id;
         }
-        publishers.computeIfAbsent(id, key -> context.own(context.service(Values.class)
-                .publish(ValueKey.of("mayor.perk." + key + ".active", Boolean.class))));
         return id;
+    }
+
+    private String register(String name) {
+        // The mayors' perks, twice for each warp: their names are worked out once.
+        Perk perk = KNOWN.computeIfAbsent(name, Perk::of);
+        if (!perk.id.isEmpty()) {
+            publishers.computeIfAbsent(perk.id, id -> context.own(values.publish(perk.key)));
+        }
+        return perk.id;
     }
 
     void update(Snapshot data, String borrowed) {

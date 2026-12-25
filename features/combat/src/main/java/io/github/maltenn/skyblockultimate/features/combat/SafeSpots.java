@@ -36,6 +36,9 @@ record SafeSpots(List<Spot> spots, int skipped) {
         return List.copyOf(result);
     }
 
+    /** Read once: every island change makes the feature again. */
+    static final SafeSpots BUNDLED = bundled();
+
     static SafeSpots bundled() {
         try (var in = SafeSpots.class.getResourceAsStream("/data/combat/kuudra_spots.csv")) {
             if (in != null) return parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));

@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
+import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.ErrorSink;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -85,6 +86,7 @@ public final class ChatFilterRegistry implements ChatFilter {
 
     public void fold(String line, FoldSink sink) {
         for (Group entry : groups) {
+            Id before = CostMeter.enter(entry.owner());
             try {
                 entry.folder().fold(line, (preceding, clickable, label) -> {
                     if (!sink.apply(preceding, clickable, label)) return false;
@@ -97,6 +99,8 @@ public final class ChatFilterRegistry implements ChatFilter {
                 });
             } catch (RuntimeException | LinkageError | AssertionError e) {
                 errors.report(entry.owner(), "chat fold", e);
+            } finally {
+                CostMeter.leave(before);
             }
         }
     }
@@ -126,6 +130,7 @@ public final class ChatFilterRegistry implements ChatFilter {
         }
         ChatDecorations merged = null;
         for (Entry entry : List.copyOf(filters)) {
+            Id before = CostMeter.enter(entry.owner());
             try {
                 Decision decision = hover == null ? entry.filter().decide(line) : entry.filter().decide(line, hover);
                 if (decision == null || decision.keeps()) continue;
@@ -152,6 +157,8 @@ public final class ChatFilterRegistry implements ChatFilter {
                 }
             } catch (RuntimeException | LinkageError | AssertionError e) {
                 errors.report(entry.owner(), "chat filter", e);
+            } finally {
+                CostMeter.leave(before);
             }
         }
         if (merged == null) return Decision.KEEP;

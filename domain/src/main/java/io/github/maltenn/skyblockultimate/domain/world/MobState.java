@@ -25,6 +25,7 @@ import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.core.SimpleEventBus;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -703,7 +704,8 @@ public final class MobState implements Mobs {
         armor.clear();
         var visible = new ArrayList<BodySeen>();
         forgetProfiles();
-        var names = new ArrayList<NameTag>();
+        List<NameTag> lastTags = tags;
+        var names = new ArrayList<NameTag>(lastTags.size());
         var skulls = new ArrayList<HeadStand>();
         headNames.clear();
         var held = new ArrayList<HeadStand>();
@@ -844,7 +846,10 @@ public final class MobState implements Mobs {
             } else if (Facts.SeenEntity.MAP_FRAME.equals(e.kind())) {
                 maps.add(new MapFrame(e.id(), e.name(), new Vec3(e.x(), e.y(), e.z())));
             } else if (Facts.SeenEntity.NAME_TAG.equals(e.kind())) {
-                names.add(new NameTag(e.id(), e.name(), new Vec3(e.x(), e.y(), e.z())));
+                // Most tags neither move nor change, and they come in the same order.
+                var last = names.size() < lastTags.size() ? lastTags.get(names.size()) : null;
+                names.add(last != null && same(last, e) ? last
+                        : new NameTag(e.id(), e.name(), new Vec3(e.x(), e.y(), e.z())));
             } else if (Facts.SeenEntity.RIDE.equals(e.kind())) {
                 readRide(e);
             } else if (Facts.SeenEntity.HEAD.equals(e.kind()) || Facts.SeenEntity.HELD_HEAD.equals(e.kind())) {
@@ -858,7 +863,7 @@ public final class MobState implements Mobs {
         leashed = ends == null ? List.of() : List.copyOf(ends);
         frames = List.copyOf(maps);
         buttons = List.copyOf(switches);
-        tags = List.copyOf(names);
+        tags = names.equals(lastTags) ? lastTags : List.copyOf(names);
         latestRows = seen.entities();
         heads = List.copyOf(skulls);
         heldHeads = List.copyOf(held);
@@ -911,6 +916,12 @@ public final class MobState implements Mobs {
         events.post(new MobsUpdated(nearby, seen.self()));
     }
 
+    private static boolean same(NameTag tag, Facts.SeenEntity e) {
+        Vec3 at = tag.position();
+        return tag.id() == e.id() && at.x() == e.x() && at.y() == e.y() && at.z() == e.z()
+                && tag.text().equals(e.name());
+    }
+
     // DEAD carries the vanilla type and capture tick in the optional texture and age
     // fields. Older recordings can still identify the body from the preceding scan.
     private void watchedDeaths(List<Facts.SeenEntity> deadBodies) {
@@ -931,9 +942,13 @@ public final class MobState implements Mobs {
         dying.addAll(current);
     }
 
+    /** The ids of one read, for {@link #deaths}. */
+    private int[] ids = {};
+
     private void deaths(List<Mob> previous, Facts.Entities seen) {
-        var dead = new HashSet<Integer>();
-        var present = new HashSet<Integer>();
+        Set<Integer> dead = Set.of();
+        int[] present = ids.length < seen.entities().size() ? ids = new int[seen.entities().size()] : ids;
+        int here = 0;
         for (var entity : seen.entities()) {
             if ("lit".equals(entity.kind()) || "armor".equals(entity.kind())) continue;
             if (Facts.SeenEntity.RIDE.equals(entity.kind()) || Facts.SeenEntity.LEASH.equals(entity.kind())) continue;
@@ -949,13 +964,19 @@ public final class MobState implements Mobs {
             if (holder(entity.kind()) != null || Facts.SeenEntity.BUTTON.equals(entity.kind()) || Facts.SeenEntity.MAP_FRAME.equals(entity.kind())) {
                 continue;
             }
-            (Facts.SeenEntity.DEAD.equals(entity.kind()) ? dead : present).add(entity.id());
+            if (Facts.SeenEntity.DEAD.equals(entity.kind())) {
+                if (dead.isEmpty()) dead = new HashSet<>();
+                dead.add(entity.id());
+            } else {
+                present[here++] = entity.id();
+            }
         }
+        Arrays.sort(present, 0, here);
         var player = new Vec3(seen.x(), seen.y(), seen.z());
         HashSet<Integer> tagged = null;
         for (Mob mob : previous) {
             // Only bodies. A tag can linger after death or change id when it attaches to a body.
-            if (mob.box().isEmpty() || present.contains(mob.id())) {
+            if (mob.box().isEmpty() || Arrays.binarySearch(present, 0, here, mob.id()) >= 0) {
                 continue;
             }
             long hp = mob.health().orElse(-1);

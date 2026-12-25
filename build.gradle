@@ -9,8 +9,17 @@ subprojects {
     tasks.withType(JavaCompile).configureEach {
         options.release = (findProperty('javaRelease') as String).toInteger()
         options.encoding = 'UTF-8'
+        // Without the names of local variables: a tenth of the jar and 1.5 MB in the game, and no stack trace shows them.
+        // `-PlocalNames` keeps them for a debugger.
+        options.debugOptions.debugLevel = project.hasProperty('localNames') ? 'source,lines,vars' : 'source,lines'
         // 'processing' only reports annotations that no annotation processor is interested in.
         options.compilerArgs += ['-Xlint:all', '-Xlint:-processing', '-Werror']
+    }
+
+    // The mod jar holds one jar per module. Packed only once, by the mod jar, it is a fifth smaller:
+    // thousands of small classes share their words then.
+    if (name != 'platform') {
+        tasks.named('jar') { entryCompression = ZipEntryCompression.STORED }
     }
 
     dependencies {

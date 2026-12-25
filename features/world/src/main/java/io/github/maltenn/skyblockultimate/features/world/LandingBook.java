@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.StringJoiner;
+import java.util.regex.Pattern;
 
 /** Manual overrides are a separate setting. Only observed data belongs in the book on disk. */
 final class LandingBook {
@@ -31,6 +32,7 @@ final class LandingBook {
         }
     }
 
+    private static final Pattern SPACE = Pattern.compile("\\s+");
     static final String ACCESS = "access";
     /** Whether the text itself said what is locked. */
     private boolean told;
@@ -127,7 +129,7 @@ final class LandingBook {
     private void read(String text, boolean overrides) {
         if (text == null || text.isBlank()) return;
         for (String record : text.split(";")) {
-            String[] fields = record.strip().split("\\s+");
+            String[] fields = SPACE.split(record.strip());
             Warp warp = WarpList.BUNDLED.resolve(fields[0]).orElse(null);
             if (warp == null) continue;
             String id = warp.id();
