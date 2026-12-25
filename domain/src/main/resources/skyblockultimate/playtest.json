@@ -5305,24 +5305,22 @@
           "title": "Mineshaft type, keys and routes",
           "where": "Glacite Mineshaft",
           "todo": [
-            "Turn on Frozen Corpses in /tab, put your corpse keys and a rope in sacks, open the sacks once",
+            "Turn on Frozen Corpses in /tab. Put keys and a rope in sacks",
             "Run /sbu key set 1 gfs {mining.shaft_fetch}",
-            "Enter a mineshaft and read the date line of the sidebar",
+            "Open the sacks, enter a mineshaft, read the date line",
             "Press the key once at the corpses, once at Cold 80",
-            "Run /sbu waypoint add gem 1 and gem 2, get the same layout again"
+            "Save gem 1 and gem 2, get the same layout again"
           ],
           "judge": [
-            "The type matches the shaft and the code after the server id",
+            "Type matches the shaft and the code after the server id",
             "Corpse counts and key places are right",
             "The key fetches one key, later one rope",
             "The rope line comes once",
-            "The route starts by itself on the same blocks, and in no other layout"
+            "The route starts on the same blocks, in no other layout"
           ],
           "features": [
-            "mine-shaft-type",
-            "mine-shaft-keys",
-            "mine-rope-reminder",
-            "mine-shaft-routes"
+            "mine-mineshaft",
+            "nav-ordered"
           ],
           "enable": [
             "mining.shaft_type",
