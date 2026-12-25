@@ -35,6 +35,16 @@ class HubTerrainTest {
         assertEquals(flat + hill + .38, times.over(map).fly(from, to, true), 1e-9);
     }
 
+    @Test void whoJumpsStandsOnTheGround() {
+        var map = new HubTerrain(new long[0], 10, 20, 2, 1, new byte[] {70, 0}, new BitSet());
+        assertEquals(71, map.stand(10, 75, 20));
+        assertEquals(71, map.stand(10, 71, 20));
+        assertEquals(64, map.stand(10, 64, 20), "in a cave or below a tree");
+        assertEquals(75, map.stand(11, 75, 20), "nothing known there");
+        assertEquals(75, map.stand(9, 75, 20));
+        assertEquals(75, map.stand(10, 75, 21));
+    }
+
     @Test void blocksOffTheMapComeLast() {
         var hub = HubTerrain.hub();
         Fit grass = new Fit(-21, 70, -21), other = new Fit(-21, 75, -21);

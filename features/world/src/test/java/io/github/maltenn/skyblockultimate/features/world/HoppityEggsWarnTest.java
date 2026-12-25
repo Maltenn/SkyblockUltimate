@@ -236,4 +236,37 @@ class HoppityEggsWarnTest {
         assertTrue(shapes().isEmpty());
         assertTrue(learned.isEmpty());
     }
+
+    private Optional<String> label(int slot) {
+        var menu = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState.class).menu().orElseThrow();
+        return game.services().slotOverlays().menuSlotDecoration(menu.item(slot).orElseThrow(), menu).map(Object::toString);
+    }
+
+    private void fastTravel() {
+        game.accept(new Facts.MenuOpened(1, GameText.of("Fast Travel"), 54));
+        var items = new ArrayList<SlotItem>();
+        for (String warp : List.of("hub", "barn", "garden"))
+            items.add(new SlotItem(items.size() + 10, "minecraft:player_head", null, 1, GameText.of(warp),
+                    List.of(GameText.of("/warp " + warp), GameText.of("Click to warp!"))));
+        game.accept(new Facts.MenuContents(1, items));
+    }
+
+    @Test void fastTravelSaysHowManyAreLeft() {
+        var spot = EggSpots.bundled().stream().filter(s -> s.island().equals("hub")).findFirst().orElseThrow();
+        feet = spot.point();
+        chat(HoppityEggPatterns.FOUND.examples().getFirst());
+        game.ticks(60);
+        fastTravel();
+        assertTrue(label(10).orElseThrow().contains("14"), label(10).toString());
+        assertTrue(label(11).orElseThrow().contains("15"));
+        assertTrue(label(12).isEmpty(), "no eggs in the Garden");
+        var settings = game.kernel().settings();
+        settings.set(MENU, false);
+        assertTrue(label(10).isEmpty());
+        settings.set(MENU, true);
+        assertTrue(label(10).isPresent());
+        now += 120_000;
+        fastTravel();
+        assertTrue(label(10).isEmpty(), "the hunt is over");
+    }
 }

@@ -78,6 +78,17 @@ final class HubTerrain {
     /** Those on mapped grass, or none when the map knows none of them. */
     List<Fit> spots(List<Fit> blocks) { return blocks.stream().filter(this::spot).toList(); }
 
+    /**
+     * Where somebody at this height stands: a place above the highest block there was a jump or a flight. One below it may
+     * be under a roof or a tree, and stays.
+     */
+    int stand(int x, int y, int z) {
+        int cx = x - minX, cz = z - minZ;
+        if (cx < 0 || cz < 0 || cx >= sizeX || cz >= sizeZ) return y;
+        int height = top[cz * sizeX + cx] & 0xFF;
+        return height == 0 ? y : Math.min(y, height + 1);
+    }
+
     /** Seconds a flight takes on top of its length: high ground in between, and tree tops. */
     double detour(Vec3 from, Vec3 to) {
         double dx = to.x() - from.x(), dy = to.y() - from.y(), dz = to.z() - from.z();
