@@ -4423,6 +4423,20 @@ Hover a calendar event to see a grey local time under its countdown. An hour est
 event uses its exact boundary when consistent with the countdown. Month days show their local
 start under the day name. Opening the calendar provides a fresh time reference.
 
+## Shop upgrades (`items.shop_upgrades`)
+
+Only one account and one profile upgrade run at a time in the Community Shop, and a finished one blocks the next
+until it is claimed. The shop page teaches the kind and time of every upgrade; `You started the ... upgrade!` starts
+the clock. A small notice says when it is done, once, and again every `repeat_hours` (12, 0 for once) while it waits,
+also after a restart. It stays quiet while the shop is open. An upgrade first seen while it runs shows `<` and the
+latest end. Claiming it, or a shop page without a running upgrade of that kind, clears it. The card starts hidden.
+Values are `items.shop_upgrades_next_seconds` and `items.shop_upgrades_ready`, the trigger is
+`items.shop_upgrades_done` (`name`, `kind`). Kept per SkyBlock profile, so an account upgrade is known on the
+profile where the shop was open.
+
+Text from SkyHanni's UpgradeReminder.kt. **UNVERIFIED:** how `Duration:` writes its time and whether it counts down
+while the upgrade runs (both are handled). Record the account upgrade page idle, running and done.
+
 ## City Project (items.city_project)
 
 Open an active project at Elizabeth in the Hub Community Center. A check marks each

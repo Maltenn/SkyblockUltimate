@@ -4113,6 +4113,8 @@ and LimboTimeTracker.kt use the server name. No Limbo chat is inferred. Needs re
 | Key | Plain chat examples | Confidence · source |
 | --- | --- | --- |
 | `chat.everyday.kicked` | `You were kicked while joining that server!`, `A kick occurred in your connection, so you were put in the SkyBlock lobby!`, `An exception occurred in your connection, so you were put in the SkyBlock Lobby!` | OBSERVED · SkyHanni SkyBlockKickDuration.kt `misc.kickduration.kicked`, Odin DungeonQueue.kt `kickedJoiningRegex` (first line) |
+| `chat.everyday.bank_moved` | `You have withdrawn 10.5k coins! You now have 991.1M coins in your account!`, `Deposited 15.7M coins! There's now 47.4M coins in the account!` | OBSERVED · SkyHanni ShortenCoins.kt (solo withdrawal), LocalTransactionLedger BankDetection.kt (deposits and co-op wording) |
+| `chat.everyday.bank_interest` | `You have just received 817,420 coins as interest in your co-op bank account!` | OBSERVED · SkyHanni ChatFilter.kt, LocalTransactionLedger BankInterestDetection.kt |
 | `chat.everyday.join_problem` | `There was a problem joining SkyBlock, try again in a moment!` | OBSERVED · SkyHanni SkyBlockKickDuration.kt `misc.kickduration.problemjoining` |
 
 ### Profile net worth

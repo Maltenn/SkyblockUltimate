@@ -48,6 +48,9 @@ spoiler > everyday.chat_markdown
 see chat while walking > everyday.chat_peek
 same message over and over > everyday.chat_repeat
 repeated messages > everyday.chat_repeat
+bank interest > everyday.bank_interest
+when is the next interest > everyday.bank_interest
+remind me to deposit > everyday.bank_interest
 coins per hour > everyday.coin_tracker
 how much money am i making > everyday.coin_tracker
 collection log > everyday.collection_log
