@@ -46,9 +46,29 @@ tools/keygen.mjs                   creates the signing key pair (once)
 
 | `menus` *(optional, read by the mod since the menu look, not in the repository yet)* | Confirmed SkyBlock menu layouts for design-language.md 9.5: `{"type": "skyblock_menu", "layout": "buttons" \| "storage", "filler": [0, 1, ...]}` (type as `Menu.type()`, slots 0 to 53). Only listed menus hide their filler panes (and only when the slot really holds a blank-named pane) or drop their button wells. A release without the data set is not a problem: no menu is confirmed and every slot is drawn as sent | none yet; to add: the 20 most-opened menus from recordings |
 | `ways` *(optional, read by the mod, not in the repository yet)* | [Corrections to the ways](#ways) that come with the mod | none yet |
+| `packs` *(optional, read by the mod, not in the repository yet)* | [Setups for the Featured page](#packs) of `/sbu pack` | none yet; the mod shows its samples |
 
 Later candidates, each only when a feature needs it: menu layouts, item constants, waypoint sets,
-event calendar constants, packs (architecture §8.1).
+event calendar constants.
+
+### Packs
+
+A featured setup is what `/sbu pack` makes, as readable JSON, so that a change shows in review:
+
+```json
+{"schema": 1, "packs": [{"id": "farming_day", "name": "Farming day", "by": "Skyblock Ultimate", "activity": "Farming",
+  "updated": "2026-12-25", "partner": false, "modVersions": {"since": "0.1.0"},
+  "pack": {"settings": {"garden.quiet.enabled": true}, "look": "SBU1-...", "hud": {"base": {}},
+           "widgets": [], "rules": [], "places": {}}}]}
+```
+
+- `id` is the word after `/sbu pack` (small letters, digits, `_`; not `import` or `featured`). `name` up to 32 characters, `by` and `activity` up to 24, no links.
+- `pack` is the content of a code from **Copy code** (gunzip what follows `SBU-PACK1:`, base64url). Leave parts out that it does not need. 64 KB each, 40 packs.
+- `updated` moves when the pack changes: whoever took it then sees "Updated". Nothing changes by itself.
+- `partner` is true when its maker gets something from us for it. Never use somebody's name or setup before they sent it.
+- One pack that cannot be read keeps the whole data set at its last good copy. A setting that a version does not know is only left out.
+- The samples of the mod have the same form: `core/src/main/resources/skyblockultimate/packs/samples.json`. They show only while no pack here fits.
+- Still to do in the data repository: a schema for it.
 
 ### Ways
 

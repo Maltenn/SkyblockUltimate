@@ -697,12 +697,21 @@ with the line to add when a name has code words, says something twice or is take
 - **Undo last** puts back what the last pack replaced, also after a restart. Waypoints and widgets you made since stay. The backups are in
   `.minecraft/config/skyblockultimate/pack-backups` (the newest five). When no backup can be written, nothing is added.
 
+**Featured setups:** `/sbu pack featured` shows setups to try as pictures, `/sbu pack <name>` opens one. Until creators have sent
+theirs, these are samples of ours. You see every change first, as with a friend's code.
+
+- **Try it** puts it on in the running game. **Hold to see yours** shows your own setup as long as you hold it. **Keep it** or **Go back** when you
+  know; Escape lets you play with it first. `/sbu pack` brings the question back, also after a restart. Works for a friend's code too.
+- **Exactly like theirs** also sets back to default what you changed and the pack does not name, so it looks as in the video. On for
+  featured setups, off for a friend's code. What a pack never changes (below) stays also then, and so do your own widgets.
+- A setup never updates itself. When its maker changed it, its picture says **Updated**.
+
 **A pack never holds** anything you wrote outside widgets, rules and waypoints: player tags, notes, to-dos, short commands, the
 command wheel, item names, command keys. It never holds or changes online, Discord or streamer mode settings, item protection, who
 a message goes to, the salvage rules, or a switch that deletes something, and it never turns off a feature whose click guard you have on. A code made by hand cannot change these either: they are shown as **Left
 out**. Read your own rules before you share them: a chat text you look for can hold a friend's name.
 
-For developers: `core/pack`. `PackPolicy` decides which settings travel. `PackPolicyTest` stops on a new setting whose name sounds
+For developers: `core/pack`; featured packs are the data set [`packs`](data-repo.md#packs). `PackPolicy` decides which settings travel. `PackPolicyTest` stops on a new setting whose name sounds
 private, online or deleting until somebody decided. A setting that holds text never travels unless it is a colour.
 
 ### Your own widgets

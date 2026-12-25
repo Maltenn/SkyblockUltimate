@@ -524,7 +524,8 @@ public final class CommandTable {
                             "where 1 chat,tooltip")
                     .form("test <text>", "See what becomes of it", "test red apple"),
             cmd("pack", Group.LISTS, "Share your whole setup, or take a friend's").also("packs", "setup", "backup")
-                    .form("", "Choose what goes in").form("import", "Look at the code you copied"),
+                    .form("", "Choose what goes in").form("import", "Look at the code you copied")
+                    .form("featured", "Setups to try").form("<name>", "Look at a featured one", "farming_day"),
             cmd("widget", Group.LISTS, "Your own HUD cards").also("widgets", "card", "custom")
                     .form("", "List them").form("list", "List them").form("edit", "Open the editor")
                     .form("add <text>", "Make one", "add Purse: {skyblock.purse}")

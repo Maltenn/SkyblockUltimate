@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.core.data;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.text.PatternOverride;
 import io.github.maltenn.skyblockultimate.core.item.MenuLayout;
+import io.github.maltenn.skyblockultimate.core.pack.FeaturedPack;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -20,12 +21,14 @@ import java.util.Optional;
  *     look of design-language.md section 9.5; empty until the data repository carries the
  *     {@code menus} data set
  * @param ways corrections to the ways that come with the mod
+ * @param packs setups people have shared with us, for the Featured page
  * @param problems data sets that could not be read from this copy and were kept from the
  *     previous one, with the reason
  */
 public record GameData(long sequence, Origin origin, List<IslandInfo> islands,
         List<PatternOverrideEntry> patternOverrides, List<KillSwitchEntry> killSwitch, List<Notice> notices,
-        List<MenuLayout> menus, List<ModRelease> releases, List<WayFix> ways, Map<String, String> problems) {
+        List<MenuLayout> menus, List<ModRelease> releases, List<WayFix> ways, List<FeaturedPack> packs,
+        Map<String, String> problems) {
     public enum Origin {
         EMPTY,
         BUNDLED,
@@ -34,7 +37,7 @@ public record GameData(long sequence, Origin origin, List<IslandInfo> islands,
     }
 
     public static final GameData EMPTY =
-            new GameData(-1, Origin.EMPTY, List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), Map.of());
+            new GameData(-1, Origin.EMPTY, List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), Map.of());
 
     public GameData(long sequence, Origin origin, List<IslandInfo> islands,
             List<PatternOverrideEntry> patternOverrides, List<KillSwitchEntry> killSwitch, List<Notice> notices,
@@ -45,7 +48,7 @@ public record GameData(long sequence, Origin origin, List<IslandInfo> islands,
     public GameData(long sequence, Origin origin, List<IslandInfo> islands,
             List<PatternOverrideEntry> patternOverrides, List<KillSwitchEntry> killSwitch, List<Notice> notices,
             List<MenuLayout> menus, List<ModRelease> releases, Map<String, String> problems) {
-        this(sequence, origin, islands, patternOverrides, killSwitch, notices, menus, releases, List.of(), problems);
+        this(sequence, origin, islands, patternOverrides, killSwitch, notices, menus, releases, List.of(), List.of(), problems);
     }
 
     public GameData {
@@ -56,6 +59,7 @@ public record GameData(long sequence, Origin origin, List<IslandInfo> islands,
         menus = List.copyOf(menus);
         releases = List.copyOf(releases);
         ways = List.copyOf(ways);
+        packs = List.copyOf(packs);
         problems = Map.copyOf(problems);
     }
 

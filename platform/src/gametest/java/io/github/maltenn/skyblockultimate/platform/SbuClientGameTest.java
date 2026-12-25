@@ -1779,11 +1779,14 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         check("Oxanium is the UI text path", context.computeOnClient(client -> UiFonts.smooth()));
         report.add("text path: " + context.computeOnClient(client -> UiFonts.status()));
         report.add("font probe: " + context.computeOnClient(client -> UiFonts.probe()));
-        float first = context.computeOnClient(client -> mod.hud().ambient().drift());
+        // The clock itself, not drift(): that is a sine, and reads the same on both sides of its peak.
+        long since = System.nanoTime();
+        double first = context.computeOnClient(client -> mod.hud().ambient().time());
         context.waitTicks(20);
-        float later = context.computeOnClient(client -> mod.hud().ambient().drift());
-        report.add("ambient drift " + first + " -> " + later);
-        check("the ambient clock moves", first != later);
+        double later = context.computeOnClient(client -> mod.hud().ambient().time());
+        report.add("ambient clock " + first + " -> " + later + " ms, in " + (System.nanoTime() - since) / 1_000_000
+                + " ms, window active: " + context.computeOnClient(client -> client.isWindowActive()));
+        check("the ambient clock moves", later > first);
         context.computeOnClient(client -> {
             settings.set(Appearance.AMBIENT_MOTION, false);
             return null;

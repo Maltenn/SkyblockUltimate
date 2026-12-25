@@ -364,7 +364,9 @@ and event timers, coin and skill trackers, chat alerts, and the player's own wid
   for every launcher (all QoL features), and our own client (launcher plus closed add-on modules:
   full progression, ghost guide, shared cosmetics, leaderboards, party finder) built in parallel;
   the client carries the monetization. Decisions from the Marc and Lucas call in its §11.
-- **Pack browser (#1507, proposal, 2026-12-25):** Featured and Community setups inside the mod, on top of `/sbu pack`: [plan](docs/design/pack-browser/README.md); not built, waits for Marc's go.
+- **Pack browser (#1507, 2026-12-25):** Featured setups in the mod, on top of `/sbu pack`: `/sbu pack featured`, `/sbu pack <id>`, **Try it** (also after a
+  restart until kept or taken back) and **Exactly like theirs**. They come as data set `packs` ([data-repo.md](docs/data-repo.md#packs)), and only samples of ours show until it
+  has one. A real name goes in only once that person sent the pack. Community is a plan: [README](docs/design/pack-browser/README.md).
 - **Ghost guide (#69, proposal, 2026-12-21):** design and mockup in [docs/design/ghost-guide/](docs/design/ghost-guide/README.md); not built, waits for Marc's and Lucas's answers. The free mod still needs soul markers and a route line (#103).
 - **Monetization options: [docs/monetization.md](docs/monetization.md)** (its recommendation still holds for the mod; the client part is in client.md).
   Recommended: free and complete mod, community support (donations, Patreon with off-game perks,

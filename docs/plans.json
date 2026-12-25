@@ -226,7 +226,7 @@
       "id": "pack-browser",
       "title": "Pack browser: use a creator's setup, share your own",
       "file": "docs/design/pack-browser/README.md",
-      "summary": "A browser inside the mod for whole setups: Featured packs from creators (type /sbu pack and one word), Community packs from players, and your own. You see a picture, pick parts, try it on the live screen, compare with yours, then keep it or go back. Featured needs no server and can come first. What may be uploaded, how it stays safe, and the build order. Proposal, waits for Marc.",
+      "summary": "A browser inside the mod for whole setups: Featured packs from creators (type /sbu pack and one word), Community packs from players, and your own. You see a picture, pick parts, try it on the live screen, compare with yours, then keep it or go back. Featured is built and needs no server; it shows samples until creators send theirs. Community is a plan: what may be uploaded, how it stays safe, and the build order.",
       "links": [{ "label": "Clickable mockup", "url": "https://claude.ai/artifact/FNyCQVQp58ogz91ScrNbVX" }],
       "watch": ["docs/design/pack-browser/README.md"]
     }

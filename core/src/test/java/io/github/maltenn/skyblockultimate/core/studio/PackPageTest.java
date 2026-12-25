@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.core.hud.WidgetLayout;
+import io.github.maltenn.skyblockultimate.core.pack.FeaturedPack;
 import io.github.maltenn.skyblockultimate.core.pack.PackCode;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import java.util.ArrayList;
@@ -43,6 +44,8 @@ class PackPageTest {
     private final Clipboard.Memory clipboard = new Clipboard.Memory();
     private String saved = "";
     private int closed;
+    private int browsed;
+    private int tried;
     private PackPage page;
     private UiRoot root;
 
@@ -71,16 +74,30 @@ class PackPageTest {
             }
 
             @Override
+            public void browse() {
+                browsed++;
+            }
+
+            @Override
+            public void tried() {
+                tried++;
+            }
+
+            @Override
             public void close() {
                 closed++;
             }
         });
-        var clock = new AnimationClock();
-        clock.setReducedMotion(true);
-        root = new UiRoot(page, new UiContext(new FixedWidthMeasurer(5, 9), Themes.blocky(Themes.MODERN), clock, clipboard));
+        root = new UiRoot(page, context());
         root.resize(new Rect(0, 0, width, height));
         root.focus(page.first());
         root.render(new RecordingPainter());
+    }
+
+    private UiContext context() {
+        var clock = new AnimationClock();
+        clock.setReducedMotion(true);
+        return new UiContext(new FixedWidthMeasurer(5, 9), Themes.blocky(Themes.MODERN), clock, clipboard);
     }
 
     private void click(String label) {
@@ -189,18 +206,100 @@ class PackPageTest {
     @Test
     void fitsASmallWindow() {
         open(friend, 320, 180);
+        fits();
+        page.show(featured());
+        root.render(new RecordingPainter());
+        fits();
+    }
+
+    private void fits() {
         var sheet = new Rect(0, 0, 320, 180);
         for (var control : page.children()) {
             Rect b = control.bounds();
             assertTrue(b.x() >= 0 && b.y() >= 0 && b.right() <= sheet.right() && b.bottom() <= sheet.bottom(), control.label() + b);
         }
-        var buttons = page.children().stream().filter(c -> c instanceof io.github.maltenn.skyblockultimate.core.ui.widget.Button)
+        var buttons = page.children().stream().filter(c -> c instanceof io.github.maltenn.skyblockultimate.core.ui.widget.Button
+                        || c.label().equals("Exactly like theirs"))
                 .map(c -> c.bounds()).toList();
         for (int i = 0; i < buttons.size(); i++) {
             for (int j = 0; j < i; j++) {
                 Rect a = buttons.get(i), b = buttons.get(j);
-                assertTrue(a.right() <= b.x() || b.right() <= a.x(), a + " " + b);
+                assertTrue(a.right() <= b.x() || b.right() <= a.x() || a.bottom() <= b.y() || b.bottom() <= a.y(), a + " " + b);
             }
         }
+    }
+
+    private FeaturedPack featured() {
+        var read = (PackCode.Read.Ok) PackCode.read(PackCode.write(friend.packs.make().pack()));
+        return new FeaturedPack("farming_day", "Farming day", "Somebody", "Farming", false, true, java.time.LocalDate.EPOCH,
+                io.github.maltenn.skyblockultimate.core.data.VersionRange.ALL, read);
+    }
+
+    @Test
+    void aFeaturedPackIsTriedExactlyAsItIs() {
+        me.settings.set(PackHome.TITLE, true);
+        open(me, 460, 260);
+        click("Featured");
+        assertEquals(1, browsed);
+        page.show(featured());
+        root.render(new RecordingPainter());
+        assertTrue(page.label().startsWith("Farming day"));
+        assertTrue(page.facts().stream().anyMatch(f -> f.contains("back to default")), page.facts()::toString);
+        assertEquals(true, me.settings.own(PackHome.TITLE));
+        click("Exactly like theirs");
+        assertFalse(page.facts().stream().anyMatch(f -> f.contains("back to default")), page.facts()::toString);
+        click("Rules");
+        click("Exactly like theirs");
+        click("Try it");
+        assertEquals(1, tried);
+        assertEquals("Farming day", me.packs.trying().orElseThrow().name());
+        assertEquals(false, me.settings.own(PackHome.TITLE));
+        // Left out before the switch was turned, and still.
+        assertEquals(List.of(), me.custom.rules());
+    }
+
+    @Test
+    void backFromAFeaturedPackLeadsToTheOthers() {
+        open(me, 460, 260);
+        page.show(featured());
+        root.render(new RecordingPainter());
+        click("Back");
+        root.key(new KeyEvent(Key.ESCAPE, 0));
+        assertEquals(2, browsed);
+        assertFalse(me.packs.canUndo());
+    }
+
+    @Test
+    void theBarHoldsKeepsAndGoesBack() {
+        me.settings.set(PackHome.AT, 2L);
+        var plan = me.packs.plan(featured().content());
+        me.packs.tryOut(plan, plan.open(), featured());
+        var said = new ArrayList<String>();
+        var bar = new TryPage(me.packs, said::add);
+        root = new UiRoot(bar, context());
+        root.resize(new Rect(0, 0, 320, 180));
+        root.render(new RecordingPainter());
+        for (var child : bar.children()) {
+            assertTrue(bar.sheet().contains(child.bounds().x(), child.bounds().y()) && child.bounds().right() <= bar.sheet().right(), child.label());
+        }
+        var hold = root.focusOrder().getFirst().bounds();
+        var event = new PointerEvent(hold.x() + 4, hold.y() + 5, PointerEvent.LEFT, 0);
+        root.pointerDown(event);
+        assertEquals(2L, me.settings.own(PackHome.AT));
+        assertTrue(bar.label().startsWith("Your own setup"));
+        // Let go somewhere else.
+        root.pointerUp(new PointerEvent(1, 1, PointerEvent.LEFT, 0));
+        assertEquals(6L, me.settings.own(PackHome.AT));
+        root.focus(bar.first());
+        root.key(new KeyEvent(Key.ENTER, 0));
+        assertEquals(2L, me.settings.own(PackHome.AT));
+        root.key(new KeyEvent(Key.ENTER, 0));
+        assertEquals(6L, me.settings.own(PackHome.AT));
+        root.key(new KeyEvent(Key.ESCAPE, 0));
+        assertTrue(said.getFirst().startsWith("Still trying Farming day"));
+        assertTrue(me.packs.trying().isPresent());
+        click("Go back");
+        assertEquals("Everything is as before Farming day", said.getLast());
+        assertEquals(2L, me.settings.own(PackHome.AT));
     }
 }

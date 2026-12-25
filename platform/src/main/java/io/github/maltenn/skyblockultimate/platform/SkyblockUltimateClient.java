@@ -27,6 +27,7 @@ import io.github.maltenn.skyblockultimate.api.time.ClockFormat;
 import io.github.maltenn.skyblockultimate.api.time.PcClock;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.core.pack.FeaturedPack;
 import io.github.maltenn.skyblockultimate.core.pack.Packs;
 import io.github.maltenn.skyblockultimate.core.FeatureState;
 import io.github.maltenn.skyblockultimate.core.Kernel;
@@ -141,6 +142,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.LevelPlate;
 import io.github.maltenn.skyblockultimate.platform.ui.MenuSkin;
 import io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.SoundPickerScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.PackDesk;
 import io.github.maltenn.skyblockultimate.platform.ui.PackScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.PageScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.PicturesScreen;
@@ -179,6 +181,7 @@ import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Stream;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
@@ -420,7 +423,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
 
             @Override
             public List<String> suggest(String typed) {
-                return List.of("import");
+                return Stream.concat(FeaturedPack.WORDS.stream(), featured().stream().map(FeaturedPack::id)).toList();
             }
         });
         services.installListEditor(list -> {
@@ -1173,9 +1176,18 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     /** Opens it on the next tick. A code is only shown there: adding it is a button. */
     private void requestPack(String input) {
         boolean clipboard = input.equalsIgnoreCase("import");
+        boolean browse = input.equalsIgnoreCase("featured");
+        var named = featured().stream().filter(p -> p.id().equalsIgnoreCase(input)).findFirst();
         String code = input.toLowerCase(java.util.Locale.ROOT).startsWith("import ") ? input.substring(7) : input;
         openPage = () -> {
-            var screen = packScreen(() -> null);
+            var desk = packDesk(() -> null);
+            if (packs.trying().isPresent() || browse || named.isPresent()) {
+                // One that is being tried comes first: another one on top of it could not be told apart.
+                Minecraft.getInstance().gui.setScreen(packs.trying().isPresent() ? desk.start()
+                        : browse ? desk.browse() : desk.show(named.get()));
+                return;
+            }
+            var screen = desk.mine();
             Minecraft.getInstance().gui.setScreen(screen);
             if (clipboard) screen.with(Minecraft.getInstance().keyboardHandler.getClipboard());
             else if (!code.isBlank()) screen.with(code);
@@ -1183,7 +1195,18 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     }
 
     PackScreen packScreen(java.util.function.Supplier<net.minecraft.client.gui.screens.Screen> back) {
-        return new PackScreen(hud, packs, FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("packs"), back);
+        return packDesk(back).mine();
+    }
+
+    PackDesk packDesk(java.util.function.Supplier<net.minecraft.client.gui.screens.Screen> back) {
+        return new PackDesk(hud, packs, FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("packs"), this::featured,
+                line -> new PlayerOutput().chat("[SBU] " + line), back);
+    }
+
+    private List<FeaturedPack> featured() {
+        String version = FabricLoader.getInstance().getModContainer(MOD_ID)
+                .map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("0.0.0");
+        return FeaturedPack.shown(data == null ? GameData.EMPTY : data.data(), ModVersion.installed(version));
     }
 
     /** Opens that screen on the next tick. */

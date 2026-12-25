@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.input.Key;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
+import java.util.function.Consumer;
 
 /** A push button. Activated by a click inside it, or Enter or Space while focused. */
 public final class Button extends Component {
@@ -22,10 +23,20 @@ public final class Button extends Component {
     private final Runnable action;
     private boolean pressed;
     private Feel feel;
+    private Consumer<Boolean> held;
 
     public Button(String text, Runnable action) {
         this.text = text;
         this.action = action;
+    }
+
+    /**
+     * Makes it a button to hold: {@code value} hears true as the pointer goes down and false as it comes up, wherever
+     * that is. With the keyboard, which cannot hold it, the action runs on each press instead.
+     */
+    public Button held(Consumer<Boolean> value) {
+        held = value;
+        return this;
     }
 
     public void setText(String value) {
@@ -62,18 +73,25 @@ public final class Button extends Component {
         if (feel != null) {
             feel.press();
         }
+        if (held != null) {
+            held.accept(true);
+        }
         repaint();
         return true;
     }
 
     @Override
     public void onPointerUp(PointerEvent event) {
-        boolean fire = pressed && bounds().contains(event.x(), event.y());
+        boolean fire = held == null && pressed && bounds().contains(event.x(), event.y());
+        boolean let = held != null && pressed;
         pressed = false;
         if (feel != null) {
             feel.release();
         }
         repaint();
+        if (let) {
+            held.accept(false);
+        }
         if (fire) {
             action.run();
         }
