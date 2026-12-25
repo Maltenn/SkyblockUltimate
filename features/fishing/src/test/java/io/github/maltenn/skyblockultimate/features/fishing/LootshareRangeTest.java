@@ -137,6 +137,18 @@ class LootshareRangeTest {
         assertEquals(Element.EMPTY, LootshareRange.content(values));
     }
 
+    /** Turning the built-in notice off is what a player with an own rule for it does. */
+    @Test
+    void callsStillFireForOwnRulesWithTheNoticeOff() {
+        List<Map<String, Object>> calls = new ArrayList<>();
+        game.services().triggers().listen(Id.of("fishing.lootshare_called"), calls::add);
+        game.kernel().settings().set(LootshareRange.CALL_ALERT, false);
+        read(20, Facts.SeenEntity.MOB);
+        chat("Party > Finch: LS");
+        assertEquals("Thunder", calls.getFirst().get("name"));
+        assertEquals(List.of(), game.alerts());
+    }
+
     @Test
     void callsAndExcludedIsland() {
         chat(SHARE);

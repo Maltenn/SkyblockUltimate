@@ -263,6 +263,21 @@ class SlayerKillsLeftTest {
         assertEquals("Atoned Champion", values.get(SlayerTracker.KILL_TARGET).orElseThrow());
     }
 
+    /** Turning the built-in line off is what a player with an own rule for it does. */
+    @Test
+    void spawnSoonStillFiresForOwnRulesWithTheLineOff() {
+        List<Map<String, Object>> warnings = new ArrayList<>();
+        harness.services().triggers().listen(Id.of("slayer.spawn_soon"), warnings::add);
+        harness.kernel().settings().set(SlayerTracker.SPAWN_SOON, false);
+        xp(0);
+        kill(400);
+        chat("SLAYER QUEST STARTED!");
+        bar("Revenant Horror III", "300/1000 Combat XP");
+        bar("Revenant Horror III", "301/1000 Combat XP");
+        assertEquals(1, warnings.size());
+        assertEquals(List.of(), lines);
+    }
+
     @Test
     void rememberedTargetFeedsSpawnWarningAndExpiresWithoutQuestKill() {
         List<Map<String, Object>> warnings = new ArrayList<>();
