@@ -458,4 +458,19 @@ class HoneyhivesTest {
         assertEquals(2700L, values.get(Honeyhives.NEXT).orElseThrow());
         assertEquals(3600L, values.get(Honeyhives.REFILL).orElseThrow());
     }
+
+    @Test void yesterdaysPerkDoesNotSpeedUpTodaysHives() {
+        chat(HivePatterns.BUFF.examples().getFirst());
+        assertTrue(values.get(Honeyhives.FAST).orElseThrow());
+        // Logged out for an hour, which is three SkyBlock days: nobody said what the perk is now.
+        now += 3_600_000;
+        location("hub");
+        location("foraging_3");
+        assertFalse(values.get(Honeyhives.FAST).orElseThrow());
+        collect(2);
+        assertEquals(false, loot.getLast().get("fast"));
+        assertEquals(3600L, values.get(Honeyhives.NEXT).orElseThrow());
+        chat(HivePatterns.BUFF.examples().getFirst());
+        assertTrue(values.get(Honeyhives.FAST).orElseThrow());
+    }
 }

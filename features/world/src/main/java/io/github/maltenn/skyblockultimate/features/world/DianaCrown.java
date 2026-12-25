@@ -32,6 +32,9 @@ public final class DianaCrown implements Feature {
     static final Id DIGIT = Id.of("diana.crown_digit");
     static final Id MAXED = Id.of("diana.crown_maxed");
 
+    /** Tracker label: the crown this profile wore last. */
+    private static final String WORN = "worn";
+
     private final DianaCrownWatch watch = new DianaCrownWatch();
     private final List<ValuePublisher<?>> outputs = new ArrayList<>();
     private ValuePublisher<Long> coins, session, rate, term, total, maxed, profit, profitRate, nextSeconds, maxSeconds;
@@ -143,7 +146,24 @@ public final class DianaCrown implements Feature {
         recentUntil = 0;
         watch.reset();
         outputs.forEach(ValuePublisher::clear);
-        if (active()) book.advance(MythTerm.termYear(clock.instant()));
+        if (!active()) return;
+        book.advance(MythTerm.termYear(clock.instant()));
+        resume();
+    }
+
+    /**
+     * The profile id and the server name come seconds after the helmet was read, and the helmet is not
+     * read again before the crown takes coins. A crown this profile wore before keeps its count, or
+     * the first gain after every warp would only become the new baseline.
+     */
+    private void resume() {
+        var reading = values.get(SkyblockValues.ARMOR_HELMET).filter(DianaCrownReading::crown)
+                .flatMap(DianaCrownReading::read).orElse(null);
+        if (reading == null || reading.uuid().isBlank() || values.get(SkyblockValues.PROFILE_ID).isEmpty()
+                || !tracker.label(WORN).equals(Optional.of(reading.uuid()))) return;
+        worn = reading;
+        watch.sample(reading);
+        refresh();
     }
 
     private void sample() {
@@ -160,6 +180,7 @@ public final class DianaCrown implements Feature {
             refresh();
             return;
         }
+        if (!worn.uuid().isBlank() && values.get(SkyblockValues.PROFILE_ID).isPresent()) tracker.setLabel(WORN, worn.uuid());
         var gain = watch.sample(worn);
         if (gain.coins() > 0) {
             book.add(MythTerm.termYear(clock.instant()), gain);

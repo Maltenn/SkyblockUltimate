@@ -15,10 +15,11 @@ import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ConnectionSample;
-import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.ProfileSwitch;
 import io.github.maltenn.skyblockultimate.api.skyblock.ServerHeartbeat;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -124,6 +125,7 @@ public final class BloodCamp implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        DungeonClock.READING.join(context);
         clock = context.service(InstantSource.class);
         scheduler = context.scheduler();
         alerts = context.service(Alerts.class);
@@ -172,7 +174,9 @@ public final class BloodCamp implements Feature {
         });
         context.on(ServerHeartbeat.class, beat -> ticks.accept(beat, clock.millis()));
         context.on(MobsUpdated.class, e -> scan());
-        context.on(ProfileChanged.class, e -> reset());
+        ProfileSwitch.on(context, this::reset);
+        // The times learned on this floor belong to a profile, whose id can come after the door opened.
+        context.own(values.observe(SkyblockValues.PROFILE_ID, i -> identified(i.isPresent())));
         context.on(SidebarChanged.class, e -> sidebar());
         context.on(TabWidgetChanged.class, e -> roster());
         floor = values.get(DungeonRun.FLOOR).orElse("");
@@ -300,11 +304,22 @@ public final class BloodCamp implements Feature {
         refresh();
     }
 
+    private void identified(boolean known) {
+        if (!known || !room.active()) return;
+        history();
+        if (camp.target >= 0 && camp.spoken < 0) camp.target = book.usualMove(floor).orElse(BloodTimes.WATCHER * 50) / 50;
+        refresh();
+    }
+
+    private void history() {
+        book.read(floor, tracker.label(floor + ".history").orElse(""));
+        typical = book.typicalClear(floor).orElse(-1) / 1000;
+    }
+
     private void watch() {
         demand = mobs.need();
         anchor = mobs.player().orElse(null);
-        book.read(floor, tracker.label(floor + ".history").orElse(""));
-        typical = book.typicalClear(floor).orElse(-1) / 1000;
+        history();
         roster();
         TeamSidebar.read(DungeonText.lines(game.sidebar())).forEach(row -> players.add(row.name()));
         pending = scheduler.every(2, this::refresh);

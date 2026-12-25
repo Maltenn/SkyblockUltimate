@@ -264,7 +264,8 @@ public final class Arachne implements Feature {
         }
         // Speech that is not known as her arrival does not end a running countdown.
         if (kind == Kind.UNKNOWN && fight.state == SUMMONING && range != null) return;
-        if (fight.state != SUMMONING) {
+        boolean summoned = fight.state == SUMMONING;
+        if (!summoned) {
             if (kind == Kind.UNKNOWN && fight.state != IDLE) return;
             recap();
             fight = new ArachneFight();
@@ -274,6 +275,8 @@ public final class Arachne implements Feature {
         if (settings.get(LEARN)) timer.arrived(at).ifPresent(book::record);
         timer.clear();
         fight.start(kind, at);
+        // She talks through the whole fight. Without a summon before it, any other line may come minutes in.
+        if (!summoned && kind == Kind.UNKNOWN) fight.startKnown = false;
         started();
     }
 

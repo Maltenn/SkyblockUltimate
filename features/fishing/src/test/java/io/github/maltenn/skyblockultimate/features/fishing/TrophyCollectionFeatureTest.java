@@ -428,4 +428,32 @@ class TrophyCollectionFeatureTest {
         hold();
         npcAdvice(2);
     }
+
+    @Test
+    void aTierKnownFromOdgerIsNotAnnouncedAsNew() {
+        List<SlotItem> items = new ArrayList<>();
+        for (var fish : TrophyCatalog.all()) {
+            items.add(slot(items.size(), fish.name(), "Bronze ✔ (3)", "Silver ✖", "Gold ✖", "Diamond ✖"));
+        }
+        game.accept(new Facts.MenuOpened(1, GameText.of("Trophy Fish"), 54));
+        game.accept(new Facts.MenuContents(1, List.copyOf(items)));
+        game.accept(new Facts.MenuClosed(1));
+        List<Map<String, Object>> caught = new ArrayList<>();
+        game.services().triggers().listen(Id.of("fishing.trophy"), caught::add);
+        chat(LINE);
+        assertEquals(false, caught.getFirst().get("first"));
+        assertFalse(game.alerts().contains("title New: Moldfin BRONZE"), game.alerts().toString());
+        chat(LINE.replace("BRONZE", "SILVER"));
+        assertEquals(true, caught.getLast().get("first"));
+        assertTrue(game.alerts().contains("title New: Moldfin SILVER"), game.alerts().toString());
+    }
+
+    @Test
+    void aSyncFromBeforeTheUpdateAlsoCounts() {
+        game.services().trackers().tracker(TRACKER).replace("moldfin.gold", 2);
+        profile(2);
+        profile(1);
+        chat(LINE.replace("BRONZE", "GOLD"));
+        assertFalse(game.alerts().contains("title New: Moldfin GOLD"), game.alerts().toString());
+    }
 }

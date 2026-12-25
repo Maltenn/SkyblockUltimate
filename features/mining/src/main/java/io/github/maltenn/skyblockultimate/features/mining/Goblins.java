@@ -261,14 +261,14 @@ public final class Goblins implements Feature {
                 }
                 case ENDING -> {
                     long seconds = raid.secondsLeft().orElseThrow();
-                    title("Raid ends in " + seconds + "s · " + (goal - kills) + " kills to bonus", Alerts.Sound.WARNING);
+                    title("Raid ends in " + seconds + "s · " + (goal - kills) + (goal - kills == 1 ? " kill to bonus" : " kills to bonus"), Alerts.Sound.WARNING);
                     triggers.fire(Id.of("mining.raid_ending"), Map.of("seconds", seconds, "kills", kills));
                 }
                 case ENDED -> {
                     raidsSession.set(++completed[0]);
                     if (raid.kills() >= 0) {
                         raidLastKills.set(kills);
-                        if (settings.get(SUMMARY)) alerts.chat("Goblin Raid over · " + kills + " kills · "
+                        if (settings.get(SUMMARY)) alerts.chat("Goblin Raid over · " + kills + (kills == 1 ? " kill · " : " kills · ")
                                 + Math.round(raid.perMinute()) + "/min" + (goal > 0 && kills >= goal ? " · bonus ✓" : ""));
                     } else raidLastKills.clear();
                     state("ended", kills);

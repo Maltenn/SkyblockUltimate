@@ -46,6 +46,7 @@ public final class FarmWeight implements Feature {
     private FarmWeightReaders.Visit visit;
     private FarmWeightInputs inputs;
     private FarmWeightHistory history;
+    private LocalDate shownDay;
     private FarmWeightTable table;
     private FarmWeightMath last;
     private String error;
@@ -64,6 +65,7 @@ public final class FarmWeight implements Feature {
         clock = context.service(InstantSource.class);
         triggers = context.service(Triggers.class);
         tracker = context.service(Trackers.class).tracker(Id.of("garden_weight"));
+        context.own(tracker.onReset(() -> refresh(Change.NONE)));
         for (String suffix : List.of("", "_crops", "_bonus", "_session", "_today", "_per_hour")) {
             numbers.put(suffix, context.own(values.publish(ValueKey.of(ID + suffix, Double.class))));
         }
@@ -104,6 +106,10 @@ public final class FarmWeight implements Feature {
         context.own(() -> {
             if (current() && !profile.isEmpty()) history.save();
         });
+        // Whoever stops farming before midnight has gained nothing today.
+        context.scheduler().every(1200, () -> {
+            if (shownDay != null && !today().equals(shownDay)) refresh(Change.NONE);
+        });
     }
 
     private void configure() {
@@ -115,6 +121,10 @@ public final class FarmWeight implements Feature {
             table = FarmWeightTable.DEFAULT;
             error = ex.getMessage() + ". Using the built-in numbers";
         }
+    }
+
+    private LocalDate today() {
+        return LocalDate.ofInstant(clock.instant(), ZoneId.systemDefault());
     }
 
     private boolean current() {
@@ -248,7 +258,7 @@ public final class FarmWeight implements Feature {
             boolean active = before != null && !before.weights().isEmpty();
             var delta = active ? score.total().subtract(before.total()) : BigDecimal.ZERO;
             if (change == Change.CORRECTION) history.correct(delta);
-            var measured = history.update(LocalDate.ofInstant(clock.instant(), ZoneId.systemDefault()), clock.millis(),
+            var measured = history.update(shownDay = today(), clock.millis(),
                     score.total(), settings.get(DAYS).intValue(),
                     change == Change.LIVE ? delta.doubleValue() : 0);
             gains = new FarmWeightHistory.Gains(positive("_session", measured.session()),

@@ -95,7 +95,7 @@ public final class Races implements Feature {
     private Map<String, Integer> runs, learned;
 
     private Subscription sampling, recording, waiting, expiry;
-    private String race, group, historyKey;
+    private String profile, race, group, historyKey;
     private boolean gunther;
     private RoomPlayers others;
     private RaceBook book;
@@ -146,8 +146,10 @@ public final class Races implements Feature {
         context.own(context.service(Hud.class).add(RaceCard.widget()));
         others = new RoomPlayers(context, HIDE_PLAYERS);
         context.own(this::reset);
-        for (var key : List.of(SkyblockValues.ISLAND, SkyblockValues.SERVER, SkyblockValues.PROFILE_ID))
+        for (var key : List.of(SkyblockValues.ISLAND, SkyblockValues.SERVER))
             context.own(values.observe(key, ignored -> reset()));
+        profile = values.get(SkyblockValues.PROFILE_ID).orElse("");
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> profile(id.orElse(""))));
         context.own(values.observe(SkyblockValues.RACE, value -> {
             if (!hub() || book == null) return;
             if (value.isEmpty()) waitForEnd();
@@ -196,6 +198,19 @@ public final class Races implements Feature {
             context.own(settings.onChange(key, ignored -> publish()));
         // Wait for fresh timer evidence. The previous island's bar can survive a lobby transfer.
         updateLayer();
+    }
+
+    /** After a warp the id comes later than the area, so a run may be on already: it goes on, with this profile's best. */
+    private void profile(String id) {
+        boolean arrived = profile.isEmpty();
+        profile = id;
+        if (!arrived) reset();
+        else if (active()) {
+            var best = history.read(bestKey(), route);
+            if (best.equals(book.previous())) return;
+            book.routeChanged(best);
+            publish();
+        }
     }
 
     private boolean westVillage() {

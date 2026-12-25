@@ -228,4 +228,16 @@ class IslandBeaconTest {
         assertEquals("empty", values.get(IslandBeacon.STATE).orElseThrow());
         assertEquals(1, game.alerts().stream().filter(reminder::equals).count());
     }
+
+    @Test
+    void theBeaconOfAVisitedIslandIsNotYours() {
+        power("1d 4h");
+        advance(1);
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK GUEST"), List.of()));
+        power("2s");
+        advance(5);
+        assertEquals(1, events.size(), events.toString());
+        assertTrue(game.alerts().isEmpty(), game.alerts().toString());
+        assertTrue(values.get(IslandBeacon.ENDS_AT).orElseThrow() > 100000);
+    }
 }

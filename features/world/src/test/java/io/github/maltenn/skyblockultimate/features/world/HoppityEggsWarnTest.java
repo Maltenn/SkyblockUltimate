@@ -92,6 +92,15 @@ class HoppityEggsWarnTest {
         assertEquals(2, warnings.size());
     }
 
+    /** Turning the built-in line off is what a player with an own rule for it does. */
+    @Test void stillFiresForOwnRulesWithTheLineOff() {
+        game.kernel().settings().set(HoppityEggs.WARN, false);
+        chat(SPAWN);
+        advance(2270);
+        assertEquals(1, warnings.size());
+        assertTrue(values.get(LINE).isEmpty());
+    }
+
     @Test void activationGrace() {
         advance(2270);
         island("mining_3");

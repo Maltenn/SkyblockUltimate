@@ -122,7 +122,7 @@ public final class Guardians implements Feature {
         context.own(chat.on(id, SplitCues.END, match -> reset(true)));
         context.on(SidebarChanged.class, event -> sidebar(event.sidebar(), false));
         context.on(MobsUpdated.class, event -> entities());
-        context.on(ProfileChanged.class, event -> reset(false));
+        ProfileSwitch.on(context, () -> reset(false));
         context.own(values.observe(SkyblockValues.SERVER, v -> reset(false)));
         context.own(values.observe(SkyblockValues.ISLAND, v -> reset(false)));
         for (var setting : List.of(HUD, NUMBERS, LABELS, PROFESSOR, ALERT_READY, ALERT_AHEAD, SOUND,

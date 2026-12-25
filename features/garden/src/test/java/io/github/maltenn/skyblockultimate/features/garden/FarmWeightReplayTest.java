@@ -33,8 +33,7 @@ class FarmWeightReplayTest {
     }
 
     private void open(String title, SlotItem... items) {
-        game.accept(new Facts.MenuOpened(1, GameText.of(title), 54));
-        game.accept(new Facts.MenuContents(1, List.of(items)));
+        game.menuInTwoParts(1, title, List.of(items));
     }
 
     private double weight(String suffix) {
@@ -46,6 +45,23 @@ class FarmWeightReplayTest {
         for (String key : List.of("", "_bonus", "_crops", "_session", "_today", "_per_hour"))
             assertTrue(values.get(ValueKey.of("garden.weight" + key, Double.class)).isEmpty(), key);
         assertTrue(values.get(ValueKey.of("garden.weight_missing", String.class)).isEmpty());
+    }
+
+    @Test void todayStartsOverAtMidnightWhileNobodyFarms(@TempDir Path folder) {
+        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        values = game.session().values();
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        warp("garden");
+        profile(1);
+        open("Farming Collections", item(10, "WHEAT", "Wheat", "Total Collected: 8,865,000"));
+        var held = values.publish(SkyblockValues.HELD_ITEM);
+        held.set(ToolCheckTest.tool("THEORETICAL_HOE_WHEAT_3", 100));
+        held.set(ToolCheckTest.tool("THEORETICAL_HOE_WHEAT_3", 20100));
+        assertEquals(.2, weight("_today"), 1e-9);
+        now = now.plus(java.time.Duration.ofDays(1));
+        game.ticks(1200);
+        assertTrue(values.get(ValueKey.of("garden.weight_today", Double.class)).isEmpty());
+        assertEquals(.2, weight("_session"), 1e-9);
     }
 
     @Test void personalWeightAcrossWarps(@TempDir Path folder) {
@@ -136,6 +152,29 @@ class FarmWeightReplayTest {
         assertEquals(1, done.size());
         assertEquals(1, steps.size());
         assertTrue(game.alerts().isEmpty());
+        assertEquals(List.of(), game.errors());
+    }
+
+    @Test void farmingBeforeTheProfileIdKeepsTheWeight(@TempDir Path folder) {
+        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        values = game.session().values();
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        warp("garden");
+        profile(1);
+        var held = values.publish(SkyblockValues.HELD_ITEM);
+        String hoe = "THEORETICAL_HOE_WHEAT_3";
+        // Collections never opened: the weight is what the hoe counted.
+        held.set(ToolCheckTest.tool(hoe, 0));
+        held.set(ToolCheckTest.tool(hoe, 5_000_000));
+        assertEquals(50, weight(""));
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        warp("garden");
+        assertTrue(values.get(SkyblockValues.PROFILE_ID).isEmpty());
+        held.set(ToolCheckTest.tool(hoe, 5_000_100));
+        held.set(ToolCheckTest.tool(hoe, 5_010_100));
+        profile(1);
+        assertEquals(50.1, weight(""));
         assertEquals(List.of(), game.errors());
     }
 }

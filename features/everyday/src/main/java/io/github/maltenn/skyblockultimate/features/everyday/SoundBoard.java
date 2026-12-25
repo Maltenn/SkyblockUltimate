@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.alert.SoundChoice;
 import io.github.maltenn.skyblockultimate.api.alert.SoundLibrary;
 import io.github.maltenn.skyblockultimate.api.alert.SoundLibrary.SoundSetup;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -19,6 +20,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 
 @RegisterFeature(id = "everyday.sounds")
 public final class SoundBoard implements Feature, SoundLibrary.Listener {
@@ -36,6 +38,10 @@ public final class SoundBoard implements Feature, SoundLibrary.Listener {
     public static final Setting<String> ROUTES = Setting.text(PREFIX + "routes", "");
     public static final Setting<Boolean> WARN_MISSING = Setting.toggle(PREFIX + "warn_missing", true);
 
+    /** What was last reported as invalid: a warp or a move of the volume slider says it no second time. */
+    private static final AcrossWarps<AtomicReference<List<String>>> REPORTED =
+            new AcrossWarps<>(() -> new AtomicReference<>(List.of()));
+    private AtomicReference<List<String>> reported;
     private Settings settings;
     private SoundLibrary library;
     private Alerts alerts;
@@ -50,6 +56,7 @@ public final class SoundBoard implements Feature, SoundLibrary.Listener {
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         Values values = context.service(Values.class);
+        reported = REPORTED.of(values);
         mode = context.own(values.publish(ValueKey.of("sounds.mode", String.class)));
         last = context.own(values.publish(ValueKey.of("sounds.last", String.class)));
         files = context.own(values.publish(ValueKey.of("sounds.files", Long.class)));
@@ -90,7 +97,7 @@ public final class SoundBoard implements Feature, SoundLibrary.Listener {
         mode.set(selected);
         routes.set((long) valid.size());
         errors.set((long) invalid.size());
-        if (!invalid.isEmpty()) alerts.chat("Not used: the sound for " + String.join(", ", invalid) + ". Choose it again with /sbu sound");
+        if (!reported.getAndSet(List.copyOf(invalid)).equals(invalid) && !invalid.isEmpty()) alerts.chat("Not used: the sound for " + String.join(", ", invalid) + ". Choose it again with /sbu sound");
     }
 
     private static boolean validKey(String key) {

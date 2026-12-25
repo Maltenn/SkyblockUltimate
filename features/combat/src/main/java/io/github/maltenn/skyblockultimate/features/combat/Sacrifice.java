@@ -42,7 +42,9 @@ public final class Sacrifice implements Feature {
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
-        book = new SacrificeBook(context.service(Trackers.class).tracker(context.featureId()), context.service(Prices.class));
+        var tracker = context.service(Trackers.class).tracker(context.featureId());
+        book = new SacrificeBook(tracker, context.service(Prices.class));
+        context.own(tracker.onReset(this::publish));
         var values = context.service(Values.class);
         count = context.own(values.publish(COUNT));
         essence = context.own(values.publish(ESSENCE));

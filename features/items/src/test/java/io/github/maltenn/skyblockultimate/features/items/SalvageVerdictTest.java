@@ -41,6 +41,16 @@ class SalvageVerdictTest {
     }
 
     @Test
+    void neverCallsAnAccessoryOrToolSafe() {
+        // Types recorded 2026-12-17: Treasure Artifact and Dungeonbreaker.
+        for (String line : List.of("EPIC DUNGEON ACCESSORY", "SPECIAL DUNGEON PICKAXE")) {
+            assertTrue(judge(item("{\"id\":\"THING\"}", "Thing", line)).isEmpty(), line);
+            assertEquals(KEEP, judge(item("{\"id\":\"THING\",\"rarity_upgrades\":1}", "Thing", line))
+                    .orElseThrow().kind(), line);
+        }
+    }
+
+    @Test
     void protectsRollsEvenWithoutPriceAndPrioritizesRecombobulation() {
         var roll = sword("\"baseStatBoostPercentage\":47,\"is_shiny\":1,");
         assertEquals(new Verdict(KEEP, "quality 47/50", PRICE), judge(roll).orElseThrow());

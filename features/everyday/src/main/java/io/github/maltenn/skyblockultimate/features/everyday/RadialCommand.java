@@ -39,7 +39,10 @@ public final class RadialCommand {
                     return new Result("Nothing changed" + notes(book), null, null);
             }
             case "reset" -> {
-                if (args.length > 1) throw new IllegalArgumentException(
+                // What the player made cannot be brought back, so it takes a second command.
+                if (args.length == 1 && !saved.isBlank()) return new Result(
+                        "This deletes your own wheel and brings back the first set. To do it: /sbu radial reset confirm", null, null);
+                if (args.length > 1 && !id.equals("confirm")) throw new IllegalArgumentException(
                         "This brings back the built-in wheel: /sbu radial reset. To take one away: /sbu radial remove " + id);
                 return new Result("The wheel is back to the first set", "", null);
             }

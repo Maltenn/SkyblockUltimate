@@ -89,6 +89,7 @@ final class FishingProfit {
         unpriced = context.own(values.publish(FishingTracker.UNPRICED));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), FishingPatterns.CATCH, this::chat));
         context.on(ItemGained.class, this::pickup);
+        context.own(tracker.onReset(this::publish));
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
             stopWatching();
             until = Instant.MIN;

@@ -107,7 +107,7 @@ public final class KuudraSupplies implements Feature {
                 run = new SupplyRun(SESSIONS.get(values));
                 completed = false;
             }
-            run.elle(line, values.get(KuudraHealth.TIER).orElse(0L));
+            run.elle(line, KuudraPatterns.tier(values));
             refresh();
         }));
         context.own(chat.on(context.featureId(), KuudraPatterns.DOWN, match -> {

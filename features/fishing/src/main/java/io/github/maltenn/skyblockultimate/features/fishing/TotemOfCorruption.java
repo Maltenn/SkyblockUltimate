@@ -210,7 +210,7 @@ public final class TotemOfCorruption implements Feature {
                 if (settings.get(WARN_SOUND)) alerts.sound(Alerts.Sound.WARNING);
                 triggers.fire(Id.of("fishing.totem_expiring"), Map.of("seconds", leftSeconds, "own", true));
             }
-            if (blocks <= radius() || !settings.get(RANGE_WARNING)) {
+            if (blocks <= radius()) {
                 outside = null;
                 left = false;
             } else if (outside == null) {
@@ -219,7 +219,7 @@ public final class TotemOfCorruption implements Feature {
                     && (nextWarning == null || !now.isBefore(nextWarning))) {
                 left = true;
                 nextWarning = now.plusSeconds(30);
-                alerts.line("Outside your totem", 2);
+                if (settings.get(RANGE_WARNING)) alerts.line("Outside your totem", 2);
                 triggers.fire(Id.of("fishing.totem_left_range"), Map.of("distance", Math.round(blocks)));
             }
         }

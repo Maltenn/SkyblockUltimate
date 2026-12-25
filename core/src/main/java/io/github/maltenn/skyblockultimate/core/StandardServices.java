@@ -261,6 +261,9 @@ public final class StandardServices {
         services.register(Triggers.class, triggers);
         alerts = new AlertCenter(kernel.clientThread(), values, kernel.scheduler().scopedTo(OWNER), configDir, io, problems);
         alerts.register(hud);
+        if (hud instanceof io.github.maltenn.skyblockultimate.core.hud.HudRuntime cards) {
+            kernel.settings().onEffect(cards::invalidateAll);
+        }
         services.register(Alerts.class, alerts);
         services.register(io.github.maltenn.skyblockultimate.api.alert.SoundLibrary.class, alerts);
         trackers = new TrackerStore(kernel.clientThread(), clock, configDir.resolve("trackers"), io, problems);
@@ -506,10 +509,22 @@ public final class StandardServices {
         services.register(PetHistory.class, pets);
         // Trackers are per profile: follow the profile id from the tab list and chat.
         values.observe(SkyblockValues.ALPHA, network -> network.ifPresent(trackers::setNetwork));
+        var names = new java.util.HashMap<String, String>();
         values.observe(SkyblockValues.PROFILE_ID, id -> {
             if (id.isPresent()) {
                 trackers.setProfile(id);
+                values.get(SkyblockValues.PROFILE).ifPresent(name -> names.put(trackers.profile(), name));
             }
+        });
+        // After joining another profile the tab list names it seconds before its id comes. Nothing of it may go
+        // to the last one. Without a new connection features still save the last profile at that moment.
+        var arriving = new boolean[] {true};
+        values.observe(SkyblockValues.PROFILE, name -> {
+            String last = names.get(trackers.profile());
+            if (arriving[0] && name.isPresent() && last != null && !last.equals(name.get())) {
+                trackers.setProfile(Optional.empty());
+            }
+            arriving[0] = name.isEmpty();
         });
         nameTagText = new NameTagTextRegistry(kernel.clientThread(), errors);
         services.register(NameTagText.class, nameTagText);

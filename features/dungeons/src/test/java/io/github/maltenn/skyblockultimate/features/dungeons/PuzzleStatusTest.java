@@ -252,4 +252,15 @@ class PuzzleStatusTest {
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("The Catacombs (F6)"))));
         assertTrue(values.get(TOTAL).isEmpty());
     }
+
+    @Test
+    void theFirstProfileLineKeepsTheBoard() {
+        tab("Quiz: [✦]", "Tic Tac Toe: [✦]");
+        assertEquals(2L, values.get(PuzzleStatus.OPEN).orElseThrow());
+        game.accept(DungeonsTest.chat("You are playing on profile: Apple"));
+        assertEquals(2L, values.get(PuzzleStatus.OPEN).orElseThrow());
+        assertTrue(card().contains("Quiz"));
+        game.accept(DungeonsTest.chat("You are playing on profile: Pear"));
+        assertTrue(values.get(PuzzleStatus.OPEN).isEmpty());
+    }
 }

@@ -103,4 +103,9 @@ public final class ItemValue implements Feature {
         return estimate.isPresent() && (estimate.get().upgraded() || prices.lowestBin(prices.priceKey(item)).isPresent())
                 ? OptionalDouble.of(estimate.get().total()) : prices.value(item);
     }
+
+    /** Whether {@link #estimate} leaves out a part nobody has a price for, so that it is a lower limit. */
+    static boolean partial(SkyblockItem item, Prices prices, ItemUpgrades upgrades) {
+        return ItemEstimate.of(item, prices, upgrades).filter(ItemEstimate::partial).isPresent();
+    }
 }

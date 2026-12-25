@@ -20,8 +20,14 @@ public final class PlayerTagCommand {
             for (String problem : book.problems()) lines.add(problem);
             return new Result(lines.toString(), null);
         }
-        if (name.equals("*") && parts.length == 2 && parts[1].equalsIgnoreCase("off")) {
-            return new Result("Removed all tags", "");
+        if (name.equals("*") && parts.length == 2) {
+            // Notes the player wrote cannot be brought back, so removing all of them takes a second command.
+            if (parts[1].equalsIgnoreCase("off confirm")) return new Result("Removed all player tags", "");
+            if (parts[1].equalsIgnoreCase("off")) {
+                int tags = book.size() + book.problems().size();
+                return new Result(tags == 0 ? "No player tags to remove" : "This deletes " + (tags == 1 ? "your 1 player tag"
+                        : "all " + tags + " player tags") + " for good. To do it: /sbu tag clear confirm", null);
+            }
         }
         if (name.equals("*")) throw new IllegalArgumentException(
                 "To remove all tags: /sbu tag clear. To remove one: /sbu tag remove Steve");
@@ -34,7 +40,7 @@ public final class PlayerTagCommand {
         if (note.equalsIgnoreCase("off")) {
             if (old == null) return new Result(noTag(name), null);
             book.replace(old, null);
-            return new Result("Removed the tag of " + name, book.save());
+            return new Result("Removed the tag of " + name, book.saveAll());
         }
         String colour = old == null ? PlayerTagColours.DEFAULT : old.colour();
         String[] action = note.split("\\s+", 2);
@@ -44,7 +50,7 @@ public final class PlayerTagCommand {
         }
         if (colour.isEmpty()) throw new IllegalArgumentException("Which color? Example: /sbu tag " + name + " color aqua");
         book.replace(old, new PlayerTagBook.Entry(name, old == null ? "" : old.uuid(), note, colour));
-        return new Result("Tagged " + name, book.save());
+        return new Result("Tagged " + name, book.saveAll());
     }
 
     private static String noTag(String name) {

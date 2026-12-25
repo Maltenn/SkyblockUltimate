@@ -14,14 +14,6 @@ public final class NavCommand {
 
     private NavCommand() {}
 
-    private static int position(String text) {
-        try {
-            return Integer.parseInt(text);
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Say which place: /sbu nav move pets 1");
-        }
-    }
-
     public static Result run(String saved, String input) {
         var book = new NavBook(saved);
         String[] args = input.strip().split("\\s+", 3);
@@ -42,7 +34,10 @@ public final class NavCommand {
                 book = NavBook.importShare(id);
             }
             case "reset" -> {
-                if (args.length > 1) throw new IllegalArgumentException(
+                // What the player made cannot be brought back, so it takes a second command.
+                if (args.length == 1 && !saved.isBlank()) return new Result(
+                        "This deletes your own menu buttons and brings back the first set. To do it: /sbu nav reset confirm", null, null);
+                if (args.length > 1 && !id.equals("confirm")) throw new IllegalArgumentException(
                         "This brings back all built-in buttons: /sbu nav reset. To take one away: /sbu nav remove " + id);
                 return new Result("Menu buttons are back to the first set", "", null);
             }
@@ -73,6 +68,11 @@ public final class NavCommand {
             default -> throw new IllegalArgumentException("Change your menu buttons with /sbu nav edit, or see /sbu nav list");
         }
         return new Result("Menu buttons saved", book.json(), null);
+    }
+
+    private static int position(String text) {
+        if (!text.matches("[0-9]{1,4}")) throw new IllegalArgumentException("Say which place: /sbu nav move pets 1");
+        return Integer.parseInt(text);
     }
 
     /** A button of the player's own: it knows its menu or island when the command is one of ours or a warp. */

@@ -204,7 +204,7 @@ public final class VisitorStock implements Feature {
     private void read(Optional<Menu> open) {
         boolean before = current != null;
         menu = open;
-        current = island().equals("garden") ? open.flatMap(m ->
+        current = Islands.own(values, "garden") ? open.flatMap(m ->
                 VisitorOffer.read(m, values.get(Visitors.NAMES).orElse(""))).map(trip.book::read).orElse(null) : null;
         // Any other menu changes nothing on the list.
         if (before || current != null || outdated()) refresh();

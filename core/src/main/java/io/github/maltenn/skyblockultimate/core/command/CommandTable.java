@@ -296,7 +296,7 @@ public final class CommandTable {
                     .form("only <task> <island>", "Show it on one island", "only fetchur dwarven_mines")
                     .form("template", "Ready-made lists").form("template <list>", "Add one", "template routine")
                     .form("share", "Copy it for a friend").form("import", "Add the tasks you copied")
-                    .form("clear", "Remove all"),
+                    .form("clear", "Delete all; it asks first").form("clear confirm", "Really delete all"),
             cmd("profit", Group.TRACK, "Count profit of items you pick").also("money", "coins")
                     .needs("everyday.custom_profit", SKYBLOCK)
                     .same(Map.of("remove", "delete", "share", "copy", "import", "paste", "clear", "reset"))
@@ -351,7 +351,7 @@ public final class CommandTable {
                     .form("add <short word> <command>", "Make one", "add cg warp garden")
                     .form("remove <short word>", "Take yours away", "remove cg")
                     .form("on <short word>", "Use it", "on crypt").form("off <short word>", "Do not use it", "off crypt")
-                    .form("reset", "Only the built-in ones again"),
+                    .form("reset", "Only the built-in ones; it asks first").form("reset confirm", "Really delete yours"),
             cmd("nav", Group.LISTS, "Buttons beside menus").also("buttons", "quicknav", "navigation")
                     .needs("everyday.quicknav", SKYBLOCK)
                     .form("", "List them").form("list", "List them").form("edit", "Open the editor")
@@ -364,7 +364,7 @@ public final class CommandTable {
                     .form("only <short name> <island>", "Show it on one island", "only farm hub")
                     .form("hide <short name> <island>", "Hide it on one island", "hide farm hub")
                     .form("share", "Copy them for a friend").form("import", "Take the ones you copied")
-                    .form("reset", "The built-in ones again"),
+                    .form("reset", "The built-in ones; it asks first").form("reset confirm", "Really delete yours"),
             cmd("radial", Group.LISTS, "Shortcut wheel").also("wheel", "ring")
                     .needs("everyday.radial", SKYBLOCK)
                     .form("", "List it").form("list", "List it").form("edit", "Open the editor")
@@ -376,13 +376,14 @@ public final class CommandTable {
                     .form("only <short name> <island>", "Show it on one island", "only farm hub")
                     .form("hide <short name> <island>", "Hide it on one island", "hide farm hub")
                     .form("share", "Copy it for a friend").form("import", "Take the one you copied")
-                    .form("reset", "The built-in wheel again"),
+                    .form("reset", "The built-in wheel; it asks first").form("reset confirm", "Really delete yours"),
             cmd("tag", Group.LISTS, "Notes on players").also("tags", "friend", "player", "nick")
                     .needs("combat.player_tags", SKYBLOCK)
                     .same(Map.of("add", "%s", "remove", "%s off", "clear", "* off"))
                     .form("", "List them").form("list", "List them").form("edit", "Open the editor")
                     .form("add <player> <note>", "Write one", "add Notch good tank")
-                    .form("remove <player>", "Take it away", "remove Notch").form("clear", "Remove all"),
+                    .form("remove <player>", "Take it away", "remove Notch")
+                    .form("clear", "Delete all; it asks first").form("clear confirm", "Really delete all"),
             cmd("replace", Group.LISTS, "Show other words in game text").also("replacement", "text")
                     .needs("everyday.text_replace", SKYBLOCK)
                     .form("edit", "Open the editor").form("list", "List your rules")
@@ -416,6 +417,7 @@ public final class CommandTable {
             cmd("mouselock", Group.PLAY, "Hold the camera still while farming").also("lock", "mouse", "camera")
                     .needs("garden.mouse_lock", "in the Garden").form("", "Lock, or unlock"),
             cmd("protect", Group.PLAY, "Lock the held item").also("lockitem", "unlock")
+                    .needs("items.protection", SKYBLOCK)
                     .form("", "Never drop, sell or salvage it, or allow it again"),
             cmd("practice", Group.PLAY, "Practice F7 terminals").also("terminal", "terminals", "f7", "simulator")
                     .needs("dungeons.term_practice", "")

@@ -46,6 +46,7 @@ public final class SettingsStore implements Settings {
     /** Decoded answers, read many times a frame; emptied by any change. Only the client thread uses it. */
     private final Map<Setting<?>, Object> decoded = new IdentityHashMap<>();
     private Runnable onUserChange = () -> { };
+    private Runnable onEffect = () -> { };
     private CallbackGuard guard = CallbackGuard.NONE;
 
     public SettingsStore(ClientThread clientThread) {
@@ -66,6 +67,11 @@ public final class SettingsStore implements Settings {
     /** Sets what happens after a user value changed, normally "schedule a save". */
     public void onUserChange(Runnable action) {
         onUserChange = Objects.requireNonNull(action);
+    }
+
+    /** Sets what happens after any setting reads differently, after its own listeners: normally "rebuild the cards". */
+    public void onEffect(Runnable action) {
+        onEffect = Objects.requireNonNull(action);
     }
 
     @Override
@@ -113,6 +119,26 @@ public final class SettingsStore implements Settings {
         clientThread.check("Settings.reset");
         change(setting, () -> userValues.remove(setting.id()));
         if (!sessionOnly.contains(setting.id())) onUserChange.run();
+    }
+
+    /**
+     * Remembers what the player has stored for a setting now, also when that is nothing. Running the result puts
+     * exactly that back, never the value an {@link #override} shows in its place.
+     */
+    public Runnable remember(Setting<?> setting) {
+        clientThread.check("SettingsStore.remember");
+        JsonElement stored = userValues.get(setting.id());
+        return () -> {
+            clientThread.check("SettingsStore.remember");
+            change(setting, () -> {
+                if (stored == null) {
+                    userValues.remove(setting.id());
+                } else {
+                    userValues.put(setting.id(), stored);
+                }
+            });
+            if (!sessionOnly.contains(setting.id())) onUserChange.run();
+        };
     }
 
     @Override
@@ -251,6 +277,7 @@ public final class SettingsStore implements Settings {
                 listener.notifyChanged(this);
             }
         }
+        if (!before.equals(after)) onEffect.run();
     }
 
     private record Listener<T>(Setting<T> setting, Consumer<? super T> consumer) {

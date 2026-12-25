@@ -110,6 +110,9 @@ public final class SecretChime implements Feature {
                 .forEach((pattern, kind) -> context.own(chat.on(context.featureId(), pattern, _ -> {
                     if (live()) emit(signals.line(kind, time.millis()));
                 })));
+        context.own(chat.on(context.featureId(), SecretSignals.REFILL, m -> {
+            if (signals != null) signals.refilled(m.group("item"), time.millis());
+        }));
         context.own(chat.on(context.featureId(), SplitCues.ENTRY, _ -> enterBoss()));
         context.own(chat.on(context.featureId(), SplitCues.OPEN, _ -> {
             if ("E".equals(clock.floor())) enterBoss();

@@ -38,10 +38,13 @@ class RoomMarksTest {
     private boolean sneaking;
     private EditList opened;
     private Runnable keyRoom;
+    private java.util.function.Consumer<String> otherRoom;
 
-    private static BlockArea column(int cell) {
+    private static BlockArea column(int cell) { return column(cell, "minecraft:dirt"); }
+
+    private static BlockArea column(int cell, String block) {
         var ids = new ArrayList<>(Collections.nCopies(129, "minecraft:air"));
-        ids.set(78, "minecraft:dirt");
+        ids.set(78, block);
         return new BlockArea(RoomGrid.centre(cell, 12), 1, 129, 1, ids);
     }
 
@@ -49,6 +52,7 @@ class RoomMarksTest {
         var catalog = new HashMap<>(Map.of(RoomCore.read(column(0).ids().reversed()).orElseThrow().hash(),
                 new RoomCatalog.Room("Andesite", "normal", "1x1", 2, 0)));
         keyRoom = () -> catalog.replaceAll((_, _) -> new RoomCatalog.Room("Redstone Crypt", "normal", "1x1", 3, 0));
+        otherRoom = name -> catalog.replaceAll((_, _) -> new RoomCatalog.Room(name, "normal", "1x1", 4, 0));
         var module = new GeneratedModule().modules().getFirst();
         var features = module.features().stream().filter(f -> f.id().equals(Id.of("dungeons.rooms"))
                 || f.id().equals(Id.of("dungeons.room_marks"))).map(f -> f.id().equals(Id.of("dungeons.rooms"))
@@ -668,6 +672,21 @@ class RoomMarksTest {
         assertEquals("chest", RoomRoute.read(settings.get(RoomMarks.ROUTES).split(";")[1]).from().kind());
     }
 
+    @Test void theLineToADoorGoesFirst() {
+        settings.set(RoomMarks.ROUTE, true);
+        settings.set(RoomMarks.BUILT_IN, true);
+        visit(0);
+        rotate(0, 0);
+        assertEquals(1, lines());
+        try (var door = values.publish(DoorKeys.LINE_SHOWN)) {
+            door.set(true);
+            game.ticks(2);
+            assertEquals(0, lines());
+        }
+        game.ticks(2);
+        assertEquals(1, lines());
+    }
+
     @Test void releasesWatchesAndWorksWithoutRooms() {
         visit(0);
         rotate(0, 0);
@@ -783,6 +802,17 @@ class RoomMarksTest {
         assertTrue(learned.isEmpty());
     }
 
+    @Test void refillFromSacksIsNotLearned() {
+        visit(0);
+        rotate(0, 0);
+        game.accept(DungeonsTest.chat("Moved 16 Spirit Leap from your Sacks to your inventory."));
+        game.kernel().events().post(new ItemGained("SPIRIT_LEAP", "", "Spirit Leap", 16));
+        assertTrue(learned.isEmpty());
+        now += 1000;
+        game.kernel().events().post(new ItemGained("SPIRIT_LEAP", "", "Spirit Leap", 1));
+        assertEquals(1, learned.size());
+    }
+
     @Test void editorChangesTheBookUntilTheFeatureStops() {
         visit(0);
         rotate(0, 0);
@@ -817,5 +847,30 @@ class RoomMarksTest {
         var commands = game.services().modCommands();
         assertTrue(commands.suggest("room set red red ").contains("room set red red box"));
         assertTrue(commands.suggest("room set   ").contains("room set   box"));
+    }
+
+    @Test void twoChestsSideBySideAreTwoSecrets() {
+        settings.set(RoomMarks.ROUTE, true);
+        settings.set(RoomMarks.BUILT_IN, true);
+        otherRoom.accept("Logs");
+        visit(0);
+        rotate(0, 0);
+        // Logs has chests at 1 70 23 and 1 70 24.
+        var frame = values.get(DungeonRooms.INFO).orElseThrow().frame();
+        Vec3 one = frame.toWorld(new Vec3(1, 70 - frame.top(), 23)), two = one.add(0, 0, 1);
+        feet = one.add(1.5, 0, 0);
+        game.ticks(4);
+        assertEquals(one.add(.5, 1.6, .5), lead().position());
+        long left = values.get(RoomMarks.LEFT).orElseThrow();
+        chest(one);
+        game.ticks(4);
+        assertEquals(left - 1, values.get(RoomMarks.LEFT).orElseThrow());
+        assertEquals(1, shapes().stream().filter(Shape.Label.class::isInstance).map(Shape.Label.class::cast)
+                .filter(l -> l.position().equals(two.add(.5, 1.6, .5)) && l.text().equals("2/4 Chest")).count(), shapes().toString());
+    }
+
+    @Test void aCodeWithMoreRoutesThanRoomsHoldIsNotRead() {
+        clipboard = RoomMarkCode.pack("SBU-RT1:", "a\n".repeat(130_000));
+        assertTrue(command("route import").startsWith("More than "), command("route import"));
     }
 }

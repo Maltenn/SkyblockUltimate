@@ -351,4 +351,15 @@ class QuizTest {
     private void cleared() {
         for (var key : List.of(ANSWER, QUESTION, ROUND, STATE, CARD)) assertTrue(values.get(key).isEmpty());
     }
+
+    /** Turning the built-in alert off is what a player with an own rule for it does. */
+    @Test
+    void aWrongPickStillFiresForOwnRulesWithTheLineOff() {
+        var warnings = listen("vote_wrong");
+        settings.set(VOTE_CHECK, false);
+        burst(RICK);
+        burst(NPC + "Player2 picked ⓐ Bob! Press the button to confirm.");
+        assertEquals(1, warnings.size());
+        assertTrue(values.get(ValueKey.of("sbu.alert.line", String.class)).filter(l -> l.contains("picked")).isEmpty());
+    }
 }

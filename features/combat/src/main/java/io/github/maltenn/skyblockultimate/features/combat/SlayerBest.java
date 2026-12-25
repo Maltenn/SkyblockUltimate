@@ -125,7 +125,11 @@ public final class SlayerBest implements Feature {
             if (running) cancel();
         }));
         context.on(ProfileChanged.class, e -> profile(values.get(SkyblockValues.PROFILE_ID).isEmpty()));
-        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> profile(id.isEmpty())));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            profile(id.isEmpty());
+            // The quest came before the id: the clock starts now, not at the next sidebar change.
+            if (id.isPresent()) sidebar(SlayerTracker.quest(context.service(SkyblockState.class).sidebar()));
+        }));
         context.own(values.observe(SkyblockValues.SERVER, ignored -> cancel()));
         scheduler.every(4, () -> {
             if (running) update(source.millis());

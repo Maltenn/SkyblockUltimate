@@ -3159,7 +3159,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 context.getInput().pressKey(InputConstants.KEY_ESCAPE);
                 context.waitTicks(4);
                 context.computeOnClient(c -> {
-                    c.getConnection().sendCommand("sbu nav reset");
+                    c.getConnection().sendCommand("sbu nav reset confirm");
                     return null;
                 });
             }
@@ -3817,6 +3817,16 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             pending.join();
         }
         check("history excludes private text on disk", !historyText(path).contains("secret"));
+        // An island change: the game empties the chat, puts the same lines back and joins again.
+        var warp = context.computeOnClient(client -> {
+            var chat = client.gui.hud.getChat();
+            var lines = chat.storeState();
+            chat.clearMessages(true);
+            chat.restoreState(lines);
+            return ChatHistory.restoreNowForTest();
+        });
+        context.waitFor(client -> warp.isDone(), 200);
+        warp.join();
         context.runOnClient(client -> {
             var chat = client.gui.hud.getChat();
             var view = (ChatStyle.View) chat;

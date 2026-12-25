@@ -86,6 +86,7 @@ public final class FishingRecords implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        FishingActivity.READING.join(context);
         values = context.service(Values.class);
         settings = context.service(Settings.class);
         alerts = context.service(Alerts.class);
@@ -241,7 +242,8 @@ public final class FishingRecords implements Feature {
                 "great_white_new_best", e.whiteNewBest(), "source", e.source()));
         if (silent || e.total() == 0 || !settings.get(FESTIVAL_SUMMARY)) return;
         boolean chat = e.source().equals("chat");
-        alerts.chat("Festival: " + e.total() + " sharks (" + breakdown(counts) + ")"
+        String sharks = e.total() + (e.total() == 1 ? " shark" : " sharks");
+        alerts.chat("Festival: " + sharks + " (" + breakdown(counts) + ")"
                         + (e.newBest() ? " · new best" : " · best " + best),
                 "Sharks " + best + date(book.bestAt(Record.FESTIVAL_SHARKS))
                         + "\nGreat White best " + whiteBest + date(book.bestAt(Record.FESTIVAL_GREAT_WHITES)));

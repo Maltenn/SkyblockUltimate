@@ -95,6 +95,8 @@ public final class ColorField extends Component {
             String code = typed.strip();
             // A name is stored as its code, so whatever reads the settings file finds a code.
             boolean name = !code.isEmpty() && !code.matches("#?[0-9A-Fa-f]+");
+            // Written like the default: some readers take the plain digits only.
+            if (code.startsWith("#") && !standard.startsWith("#")) code = code.substring(1);
             use(name ? ColorCode.code(ColorCode.of(code, 0), standard) : code);
         }
         repaint();

@@ -173,8 +173,8 @@ public final class Winter implements Feature {
         long minutes = settings.get(CLOSE_ALERT_MINUTES);
         boolean crossing = book.crossing(clock.instant(), minutes * 60);
         workshopClosesIn.update(book.left);
-        if (crossing && settings.get(CLOSE_ALERT)) {
-            alerts.line("Jerry's Workshop closes in " + minutes + "m", 3);
+        if (crossing) {
+            if (settings.get(CLOSE_ALERT)) alerts.line("Jerry's Workshop closes in " + minutes + "m", 3);
             triggers.fire(Id.of("winter.closing"), Map.of("seconds", book.left));
         }
         book.expire(clock.millis(), settings.get(REINDRAKE_SECONDS));

@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -123,6 +124,7 @@ public final class Mineshafts implements Feature {
         clock = context.service(InstantSource.class);
         values = context.service(Values.class);
         tracker = context.service(Trackers.class).tracker(Id.of("mining_mineshaft"));
+        context.own(tracker.onReset(this::stats));
         triggers = context.service(Triggers.class);
         alerts = context.service(Alerts.class);
         settings = context.service(Settings.class);
@@ -159,7 +161,12 @@ public final class Mineshafts implements Feature {
         server = values.get(SkyblockValues.SERVER).orElse("");
         reload();
         enter();
-        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> reload()));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            reload();
+            // The widget came before the id and does not repeat itself.
+            if (id.isPresent()) context.service(SkyblockState.class).tabList().widget("Pity").ifPresent(w -> read(w.lines()));
+            update();
+        }));
         // ISLAND changes before scoped features are torn down, including a warp to the hub.
         context.own(values.observe(SkyblockValues.ISLAND, next -> {
             leave();
@@ -181,10 +188,7 @@ public final class Mineshafts implements Feature {
         context.own(values.observe(SkyblockValues.AREA, ignored -> update()));
         context.own(values.observe(Cold.LEFT, ignored -> update()));
         context.own(values.observe(Hotm.TREE, ignored -> update()));
-        context.own(triggers.listen(Id.of("mining.mineshaft_reset"), ignored -> {
-            tracker.resetSession();
-            stats();
-        }));
+        context.own(triggers.listen(Id.of("mining.mineshaft_reset"), ignored -> tracker.resetSession()));
         ChatPatterns chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), MiningEvents.MINESHAFT_PORTAL, ignored -> spawn()));
         context.own(chat.on(context.featureId(), PickaxeAbility.USED, match -> {
@@ -274,6 +278,8 @@ public final class Mineshafts implements Feature {
             var s = model.snapshot(now);
             save(s);
             update();
+            // Lower than before: a mineshaft was found while the mod did not look.
+            highest = Math.min(highest, (long) s.percent());
             long crossed = 0;
             for (long step : steps) {
                 if (highest < step && s.percent() >= step) crossed = step;

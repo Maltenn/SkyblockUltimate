@@ -15,4 +15,19 @@ class FarmWeightInputsTest {
         assertEquals(40, a.get("WHEAT").value());
         assertFalse(b.put("WHEAT", a.get("WHEAT")));
     }
+
+    @Test void harvestsBeforeTheProfileIdAddToTheSavedCount() {
+        var saved = new FarmWeightInputs();
+        saved.gain("WHEAT", 5_000_000);
+        saved.put("CARROT_ITEM", new FarmWeightInputs.Reading(700, FarmWeightInputs.State.KNOWN, 9, 0));
+        var early = new FarmWeightInputs();
+        early.gain("WHEAT", 40);
+        early.gain("CARROT_ITEM", 5);
+        early.put("CACTUS", new FarmWeightInputs.Reading(3, FarmWeightInputs.State.KNOWN, 10, 0));
+        saved.merge(early);
+        assertEquals(5_000_040, saved.get("WHEAT").value());
+        assertEquals(705, saved.get("CARROT_ITEM").value());
+        assertEquals(FarmWeightInputs.State.KNOWN, saved.get("CARROT_ITEM").state());
+        assertEquals(3, saved.get("CACTUS").value());
+    }
 }

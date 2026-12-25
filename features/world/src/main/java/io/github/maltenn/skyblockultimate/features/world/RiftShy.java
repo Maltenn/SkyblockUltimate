@@ -74,6 +74,7 @@ public final class RiftShy implements Feature {
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         tracker = context.service(Trackers.class).tracker(Id.of("world_rift_shy"));
+        context.own(tracker.onReset(this::totals));
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         Values values = context.service(Values.class);
         count = context.own(values.publish(CUES));

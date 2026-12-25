@@ -106,6 +106,27 @@ class EssenceCostsTest {
         assertTrue(lines(wand).stream().anyMatch(s -> s.contains("500 Crimson + 4 Lumino Fiber + 2 Spell Powder")));
     }
 
+    /** The panels mark what the total leaves out, as the tooltip does, and nothing else. */
+    @Test
+    void panelsMarkOnlyWhatTheirTotalLeavesOut() throws Exception {
+        start(true);
+        var enchanted = ItemReader.read(Map.of("id", "HYPERION", "enchantments", Map.of("smite", 7)), "Hyperion",
+                List.of(), 1).orElseThrow();
+        assertTrue(ItemEstimate.of(enchanted, prices, upgrades).orElseThrow().partial());
+        assertTrue(MenuValue.lines(List.of(enchanted), prices, upgrades).getFirst().unknown());
+        var menu = TradeSlotsTest.menu(TradeSlotsTest.slot(0, "HYPERION", "Hyperion"));
+        assertTrue(TradeQuote.of(menu, List.of(enchanted), prices, upgrades).you().uncertain());
+
+        // Heavy Pearl and Kuudra Teeth went into the tier before, which the price of this tier holds already.
+        prices.lowestBin("HOT_CRIMSON_CHESTPLATE", 1_000_000);
+        var hot = item("HOT_CRIMSON_CHESTPLATE", 3);
+        assertTrue(EssenceCosts.invested(hot, upgrades, prices).unknown());
+        assertFalse(ItemEstimate.of(hot, prices, upgrades).orElseThrow().partial());
+        assertFalse(MenuValue.lines(List.of(hot), prices, upgrades).getFirst().unknown());
+        var trade = TradeSlotsTest.menu(TradeSlotsTest.slot(0, "HOT_CRIMSON_CHESTPLATE", "Hot"));
+        assertFalse(TradeQuote.of(trade, List.of(hot), prices, upgrades).you().uncertain());
+    }
+
     @Test
     void nextRemainingAndAnyLore() throws Exception {
         start(true);

@@ -176,7 +176,7 @@ class TerminalLightsTest {
         settings.set(LEARN_RULE, true);
         assertEquals(GREEN, overlay(10));
         game.accept(new Facts.MenuClosed(1));
-        now = now.plusSeconds(1);
+        now = now.plusSeconds(1); // Longer than the reopen after a click, so this is a new visit.
         open();
         contents(10, 11, 12, 20);
         assertEquals("cross", opened.getLast().get("rule"));
@@ -201,5 +201,21 @@ class TerminalLightsTest {
         assertTrue(learned.isEmpty());
         assertEquals("single", values.get(RULE).orElseThrow());
         assertEquals(3L, values.get(LEFT).orElseThrow());
+    }
+
+    @Test
+    void reopeningAfterEachClickIsOneVisit() {
+        open();
+        contents(10, 11, 12, 19, 20, 21, 28, 29, 30);
+        for (var red : List.of(List.of(11, 12, 19, 20, 21, 28, 29, 30),
+                List.of(10, 11, 12, 19, 20, 21, 28, 29, 30), List.<Integer>of())) {
+            now = now.plusSeconds(1);
+            game.accept(new Facts.MenuClosed(1));
+            open();
+            contents(red.toArray(Integer[]::new));
+        }
+        assertEquals(1, opened.size());
+        assertEquals(1, resets.size());
+        assertEquals(3.0, cleared.getFirst().get("seconds"));
     }
 }

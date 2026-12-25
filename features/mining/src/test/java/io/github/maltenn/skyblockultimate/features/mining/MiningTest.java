@@ -471,6 +471,23 @@ class MiningTest {
     }
 
     @Test
+    void powderGivenBackByAResetIsNoGain() {
+        tab("Powders:\n Mithril: 1,000\n Glacite: 10");
+        later(60);
+        tab("Powders:\n Mithril: 1,500\n Glacite: 10");
+        chat(RESET);
+        tab("Powders:\n Mithril: 5,001,500\n Glacite: 10");
+        later(3);
+        tab("Powders:\n Mithril: 5,001,500\n Glacite: 900,010");
+        assertEquals(Optional.of(500L), values.get(Powder.Type.MITHRIL.session()));
+        assertEquals(Optional.of(0L), values.get(Powder.Type.GLACITE.session()));
+        assertEquals(Optional.of(5_001_500L), values.get(Powder.Type.MITHRIL.amount()));
+        later(60);
+        tab("Powders:\n Mithril: 5,001,600\n Glacite: 900,010");
+        assertEquals(Optional.of(600L), values.get(Powder.Type.MITHRIL.session()));
+    }
+
+    @Test
     void hiddenChestRowDoesNotSubscribeToCounts() {
         List<String> reads = new ArrayList<>();
         ValueReader reader = new ValueReader() {
@@ -515,6 +532,27 @@ class MiningTest {
         int before = harness.alerts().size();
         tab("Forges:\n 1) Refined Diamond: Ready!\n 3) Refined Mithril: Ready!");
         assertEquals(before, harness.alerts().size());
+    }
+
+    /** Bejeweled Handles take 30 seconds: the next one ends close to the last, and is still another one. */
+    @Test
+    void theSameShortItemAgainIsANewProcess() {
+        tab("Forges:\n 1) Bejeweled Handle: 30s");
+        later(30);
+        tab("Forges:\n 1) Bejeweled Handle: 1s"); // the tab list may lag behind our own clock
+        tab("Forges:\n 1) Bejeweled Handle: Ready!");
+        assertEquals(1, handles());
+        later(10);
+        tab("Forges:\n 1) Bejeweled Handle: 29s");
+        assertEquals(Optional.of("Bejeweled Handle: 29s"), values.get(Forge.SLOTS));
+        assertEquals(Optional.of(0L), values.get(Forge.READY));
+        later(29);
+        tab("Forges:\n 1) Bejeweled Handle: Ready!");
+        assertEquals(2, handles());
+    }
+
+    private long handles() {
+        return harness.alerts().stream().filter("title Bejeweled Handle ready"::equals).count();
     }
 
     @Test

@@ -41,7 +41,9 @@ class TodoCommandTest {
         edit("add b B");
         assertEquals("b", edit("move b 1").tasks().getFirst().id());
         assertEquals(1, edit("remove test").tasks().size());
-        assertTrue(edit("clear").tasks().isEmpty());
+        var ask = TodoCommand.run(saved, "clear");
+        assertTrue(ask.message().endsWith("To do it: /sbu todo clear confirm"), ask.message());
+        assertTrue(edit("clear confirm").tasks().isEmpty());
     }
 
     @Test void answersSayWhatToDo() {

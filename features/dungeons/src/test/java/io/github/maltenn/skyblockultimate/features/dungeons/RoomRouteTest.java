@@ -35,7 +35,7 @@ class RoomRouteTest {
     private void warp(boolean sneaking) { recorder.used("ASPECT_OF_THE_VOID", sneaking, now); }
 
     private RouteRecorder.Leg leg(String kind, double x, double y, double z) {
-        recorder.reach(kind, at(x, y, z));
+        recorder.reach(kind, at(x, y, z), now);
         return recorder.take("Andesite", FRAME, kind, at(x, y, z));
     }
 
@@ -170,11 +170,11 @@ class RoomRouteTest {
 
     @Test void lootAndLateRotationKeepTheWay() {
         walk(1, 1, 10, 1);
-        recorder.reach("item", at(10, 70, 1));
+        recorder.reach("item", at(10, 70, 1), now);
         walk(10, 1, 20, 1);
-        recorder.reach("chest", at(21, 70, 1));
+        recorder.reach("chest", at(21, 70, 1), now);
         walk(20, 1, 20, 9);
-        recorder.reach("chest", at(20, 70, 10));
+        recorder.reach("chest", at(20, 70, 10), now);
         // Only now the room's rotation is known, and the item was loot.
         recorder.drop("item", at(10, 70, 1));
         var one = recorder.take("Andesite", FRAME, "chest", at(21, 70, 1));
@@ -183,6 +183,30 @@ class RoomRouteTest {
         assertTrue(one.whole());
         assertEquals(one.route().to(), two.route().from());
         assertEquals(8, two.route().cost(), 1.5);
+    }
+
+    @Test void aWarpRightAfterTheClickLeadsToTheNextSecret() {
+        walk(1, 1, 5, 1);
+        recorder.used("ASPECT_OF_THE_VOID", true, now);
+        step(25, 1);
+        // The game confirms the chest at 6, 1 only now.
+        assertEquals(List.of("walk", "walk", "chest"), kinds(secret("chest", 6, 70, 1)));
+        walk(25, 1, 25, 10);
+        assertEquals(List.of("chest", "warp", "walk", "chest"), kinds(secret("chest", 25, 70, 11)));
+    }
+
+    @Test void quickWarpsAndWitherBladesAreTheirOwn() {
+        walk(1, 1, 3, 1);
+        recorder.used("ASPECT_OF_THE_VOID", false, now);
+        recorder.used("ASPECT_OF_THE_VOID", false, now + 150);
+        now += 100;
+        step(14, 1);
+        step(25, 1);
+        assertEquals(List.of("walk", "walk", "warp", "warp", "chest"), kinds(secret("chest", 26, 70, 1)));
+        now += 1000;
+        recorder.used("NECRON_BLADE", false, now);
+        step(15, 1);
+        assertEquals(List.of("chest", "warp", "chest"), kinds(secret("chest", 14, 70, 1)));
     }
 
     @Test void nothingWithoutAWayAndLongVisitsStillFit() {
@@ -238,7 +262,7 @@ class RoomRouteTest {
                 } else if (what < 8) {
                     String kind = List.of("chest", "item", "bat", "lever", "essence").get(r.nextInt(5));
                     Vec3 block = RoomMark.block(feet.add(1, 0, 0));
-                    recorder.reach(kind, block);
+                    recorder.reach(kind, block, now);
                     ghost = false;
                     if (r.nextInt(5) == 0) pending.add(block);
                     else if (r.nextInt(6) == 0) recorder.drop(kind, block);

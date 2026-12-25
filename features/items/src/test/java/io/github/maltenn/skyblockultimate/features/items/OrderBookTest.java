@@ -75,6 +75,21 @@ class OrderBookTest {
     }
 
     @Test
+    void shortenedNumbersInChatStillFindTheOrder() {
+        assertEquals(1000, OrderPatterns.step("202k"));
+        assertEquals(100_000, OrderPatterns.step("4.8M"), 1e-6);
+        assertEquals(0, OrderPatterns.step("193,088"));
+        assertEquals(0, OrderPatterns.step("301.7"));
+        // "[Bazaar] Claimed 24x Nessie Shard worth 4.8M coins bought for 202k each!"
+        var other = book.setup(true, "Nessie Shard", 24, 24 * 150_000, 1);
+        var order = book.setup(true, "Nessie Shard", 24, 24 * 201_812.4, 1);
+        book.filled(true, "Nessie Shard", 24, 2);
+        assertTrue(order.full);
+        book.claimed(true, "Nessie Shard", 24, 4_800_000, 100_000, 202_000, 1000, 3);
+        assertEquals(List.of(other), book.orders);
+    }
+
+    @Test
     void refundsAndAmbiguousRefunds() {
         book.sync(List.of(wheat(2)), 1);
         book.cancelledBuy(40.3);

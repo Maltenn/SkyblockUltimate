@@ -26,6 +26,9 @@ class RodKindTest {
     void separatesWeaponsFromWaterAndLavaRods() {
         assertEquals(ROD, classify("ROD_OF_THE_SEA", "LEGENDARY FISHING ROD"));
         assertEquals(LAVA_ROD, classify("MAGMA_ROD", ""));
+        // Ids from recipes.json and the public item list, whose lore starts with "Lava Rod".
+        assertEquals(LAVA_ROD, classify("POLISHED_TOPAZ_ROD", "RARE FISHING ROD"));
+        assertEquals(LAVA_ROD, classify("ELLES_LAVA_ROD", "SPECIAL FISHING ROD"));
         assertEquals(WEAPON, classify("FLAMING_FLAY", "LEGENDARY FISHING WEAPON"));
         for (String id : List.of("GRAPPLING_HOOK", "ZOMBIE_COMMANDER_WHIP", "SOUL_WHIP")) {
             assertEquals(TOOL, classify(id, "LEGENDARY SWORD"));

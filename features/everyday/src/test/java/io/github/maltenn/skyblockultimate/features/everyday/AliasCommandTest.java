@@ -14,7 +14,8 @@ class AliasCommandTest {
         assertTrue(AliasCommand.run(row.custom(), off.off(), "").message().startsWith("Yours: /zz → /warp garden (off)"));
         assertEquals("", AliasCommand.run(row.custom(), off.off(), "on zz").off());
         assertEquals("", AliasCommand.run(row.custom(), "", "remove zz").custom());
-        var reset = AliasCommand.run(row.custom(), off.off(), "reset");
+        assertNull(AliasCommand.run(row.custom(), off.off(), "reset").custom(), "asks first");
+        var reset = AliasCommand.run(row.custom(), off.off(), "reset confirm");
         assertEquals("", reset.custom());
         assertEquals("", reset.off());
         assertEquals("zz warp home", AliasCommand.run("damaged", "", "add zz warp home").custom());

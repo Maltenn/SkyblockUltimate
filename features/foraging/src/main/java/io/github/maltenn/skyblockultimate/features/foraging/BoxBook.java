@@ -245,8 +245,9 @@ final class BoxBook {
                 var known = before == null ? null : before.entries.get(id);
                 var saved = raw == null ? null : known != null && known.text(id).equals(raw) ? known
                         : decodeEntry(id, raw).orElse(null);
-                if (saved != null) book.entries.put(id, saved);
-                else book.reads.clear();
+                if (saved == null) book.reads.clear();
+                else if (saved.shard.id().equals(id)) book.entries.put(id, saved);
+                else book.entries.putIfAbsent(saved.shard.id(), saved);
             }
             return book;
         } catch (IllegalArgumentException | IndexOutOfBoundsException corrupt) {
@@ -257,10 +258,10 @@ final class BoxBook {
     private static Optional<Entry> decodeEntry(String id, String text) {
         try {
             String[] fields = body(text).split("\\|");
-            if (!id.equals(fields[0]) || !id.equals(ShardIds.productId(fields[1]))) return Optional.empty();
+            if (!id.equals(fields[0]) || !ShardIds.saved(id, fields[1])) return Optional.empty();
             int level = Integer.parseInt(fields[3]);
             int need = Integer.parseInt(fields[4]);
-            var shard = new BoxShard(fields[1], id, Long.parseLong(fields[2]), level,
+            var shard = new BoxShard(fields[1], ShardIds.productId(fields[1]), Long.parseLong(fields[2]), level,
                     need < 0 ? OptionalInt.empty() : OptionalInt.of(need), Rarity.fromWord(fields[5]),
                     Boolean.parseBoolean(fields[6]), ShardLevels.maxed(level),
                     Integer.parseInt(fields[7]), Integer.parseInt(fields[8]));

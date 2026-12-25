@@ -110,6 +110,7 @@ public final class LootshareRange implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        FishingActivity.READING.join(context);
         settings = context.service(Settings.class);
         values = context.service(Values.class);
         mobs = context.service(Mobs.class);
@@ -117,6 +118,10 @@ public final class LootshareRange implements Feature {
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
         tracker = context.service(Trackers.class).tracker(Id.of("fishing_lootshare"));
+        context.own(tracker.onReset(() -> {
+            book.clearBest();
+            publish();
+        }));
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         target = context.own(values.publish(TARGET));
         distance = context.own(values.publish(DISTANCE));
@@ -301,7 +306,7 @@ public final class LootshareRange implements Feature {
     }
 
     private void called() {
-        if (!allowed() || !settings.get(CALL_ALERT)) return;
+        if (!allowed()) return;
         Instant now = clock.instant();
         if (lastCall != null && now.isBefore(lastCall.plusSeconds(5))) return;
         lastCall = now;
@@ -310,8 +315,10 @@ public final class LootshareRange implements Feature {
         boolean covered = s != null && s.covered();
         String result = s == null ? "no creature seen" : name + (covered ? " in range"
                 : " " + blocks(radius - s.distance()) + " m too far");
-        alerts.notice("minecraft:fishing_rod", "Lootshare · " + result, 2);
-        if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
+        if (settings.get(CALL_ALERT)) {
+            alerts.notice("minecraft:fishing_rod", "Lootshare · " + result, 2);
+            if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
+        }
         triggers.fire(Id.of("fishing.lootshare_called"), Map.of("in_range", covered,
                 "distance", s == null ? -1.0 : s.distance(), "name", name));
     }
@@ -427,7 +434,7 @@ public final class LootshareRange implements Feature {
             Tone tone = s.own() ? Tone.INFO : edge ? Tone.WARNING : s.inside() ? Tone.SUCCESS : Tone.DANGER;
             String state = s.own() ? "Yours" : (edge ? "At the edge" : s.inside() ? "In range" : "Too far")
                     + " · " + blocks(remaining) + (remaining >= 0 ? " m to spare" : " m too far");
-            if (s.percent() >= 0) state += " · " + Math.round(s.percent()) + "% of damage";
+            if (s.percent() >= 0) state += " · " + Math.round(s.percent()) + "% health";
             rows.add(Ui.row(s.species().name() + " " + tenth(s.distance()) + " m", state, tone));
             rows.add(Ui.meter((float) Math.min(1, s.distance() / c.radius()), tone));
         } else if (c.shared() + c.missed() == 0) rows.add(Ui.hint("Waiting for the loot message"));

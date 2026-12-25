@@ -46,7 +46,8 @@ class RadialBookTest {
         assertEquals(saved, edit("", "import " + code));
         String kept = saved;
         assertThrows(IllegalArgumentException.class, () -> edit(kept, "reset zoom"));
-        assertEquals("", edit(saved, "Reset"));
+        assertNull(edit(saved, "reset"), "asks first");
+        assertEquals("", edit(saved, "Reset confirm"));
         assertEquals("sbu settings zoom", new RadialBook(edit("[]",
                 "add options STONE \"sbu settings zoom\" Settings")).entries.getFirst().command());
         for (String command : List.of("move hub 0", "move hub x", "add", "nonsense", "add full STONE pets", "remove nope",

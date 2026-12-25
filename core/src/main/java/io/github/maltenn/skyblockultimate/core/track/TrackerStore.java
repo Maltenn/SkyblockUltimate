@@ -8,11 +8,11 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.skyblock.Profiles;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
-import io.github.maltenn.skyblockultimate.core.storage.AtomicFiles;
 import io.github.maltenn.skyblockultimate.core.storage.SaveSlot;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -20,6 +20,8 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -84,15 +86,17 @@ public final class TrackerStore implements Trackers {
         return handles.computeIfAbsent(id, Handle::new);
     }
 
-    /** Trackers that counted something this session, for the player to choose from. */
-    public List<String> counting() {
-        thread.check("TrackerStore.counting");
-        return sessions.keySet().stream().filter(id -> !tracker(id).sessionCounters().isEmpty()).map(Id::value).sorted().toList();
-    }
-
     /** Whether a feature uses this tracker or it holds something. */
     public boolean has(String name) {
         return totals.containsKey(name) || handles.keySet().stream().anyMatch(id -> id.value().equals(name));
+    }
+
+    /** Resets the session of a tracker that exists; false for a name nothing counts under. */
+    public boolean resetSession(Id id) {
+        thread.check("TrackerStore.resetSession");
+        if (!handles.containsKey(id) && !sessions.containsKey(id) && !totals.containsKey(id.value())) return false;
+        tracker(id).resetSession();
+        return true;
     }
 
     /** Keep early counters apart until chat identifies the copied profile. */
@@ -125,14 +129,34 @@ public final class TrackerStore implements Trackers {
         sessions.clear();
     }
 
-    /** For tests: every saved label holds text no feature wrote, as in a file damaged or edited by hand. */
-    public void damageLabels() {
+    /**
+     * For tests: every saved label holds text no feature wrote, as in a file damaged or edited by hand. Run the result
+     * to have the labels of before back.
+     */
+    public Runnable damageLabels() {
+        JsonObject sound = labels.deepCopy();
         for (var tracker : labels.entrySet()) {
             JsonObject group = tracker.getValue().getAsJsonObject();
             for (String key : Set.copyOf(group.keySet())) {
                 group.addProperty(key, "damaged");
             }
         }
+        return () -> labels = sound;
+    }
+
+    /** The trackers with something counted this session. */
+    public List<Id> counting() {
+        return sessions.entrySet().stream().filter(e -> !e.getValue().amounts.isEmpty()).map(Map.Entry::getKey)
+                .sorted(Comparator.comparing(Id::value)).toList();
+    }
+
+    /** For tests: what the save of this profile holds now, one entry per counter ({@code #}) and label ({@code @}). */
+    public Map<String, String> dump() {
+        Map<String, String> all = new TreeMap<>();
+        totals.forEach((id, counters) -> counters.forEach((key, total) -> all.put(id + "#" + key, total.toString())));
+        labels.entrySet().forEach(group -> group.getValue().getAsJsonObject().entrySet()
+                .forEach(label -> all.put(group.getKey() + "@" + label.getKey(), label.getValue().toString())));
+        return all;
     }
 
     /** The profile counters currently go to. */
@@ -172,7 +196,7 @@ public final class TrackerStore implements Trackers {
         Map<String, Map<String, Double>> result = new TreeMap<>();
         Path file = fileOf(name);
         try {
-            Optional<byte[]> bytes = AtomicFiles.read(file, TrackerStore::isReadable);
+            Optional<byte[]> bytes = saves.read(file, TrackerStore::isReadable);
             if (bytes.isEmpty()) {
                 if (Files.exists(file)) {
                     problems.accept("Tracker file " + file.getFileName() + " could not be read; starting from zero");
@@ -239,6 +263,7 @@ public final class TrackerStore implements Trackers {
 
     private final class Handle implements Tracker {
         private final Id id;
+        private final List<Runnable> resets = new ArrayList<>();
 
         Handle(Id id) {
             this.id = id;
@@ -365,6 +390,21 @@ public final class TrackerStore implements Trackers {
         public void resetSession() {
             thread.check("Tracker.resetSession");
             sessions.remove(id);
+            for (Runnable listener : List.copyOf(resets)) {
+                try {
+                    listener.run();
+                } catch (RuntimeException e) {
+                    problems.accept("Tracker " + id + " could not show its reset: " + e);
+                }
+            }
+        }
+
+        @Override
+        public Subscription onReset(Runnable listener) {
+            thread.check("Tracker.onReset");
+            Runnable own = Objects.requireNonNull(listener)::run; // so that closing never removes an equal one
+            resets.add(own);
+            return () -> resets.remove(own);
         }
     }
 }

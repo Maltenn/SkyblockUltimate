@@ -14,7 +14,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import java.util.*;
 
-@RegisterFeature(id = "garden.composter_upgrade", islands = {"garden"})
+@RegisterFeature(id = "garden.composter_upgrade", islands = {"garden"}, ownOnly = true)
 public final class ComposterUpgrade implements Feature, Tooltips.ShiftProvider {
     private static final ComposterInputs INPUTS = ComposterInputs.load();
     private static final String PREFIX = "garden.composter_upgrade.";

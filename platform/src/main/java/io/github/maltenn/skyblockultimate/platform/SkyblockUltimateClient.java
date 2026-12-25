@@ -313,6 +313,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         session = new GameSession(kernel, chat);
         ChatStyle.setCatalog(session.patterns());
         ChatStyle.setContext(session::context);
+        net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents.COMMAND.register(ChatStyle::commandSent);
         ChatCopy.watchHook();
         CursorKeeper.register();
         ChatHistory.install(FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io, session.patterns(), session.values());
@@ -916,9 +917,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     }
 
     private void tickValuation() {
-        valuation.update(kernel.settings().get(ValuationPolicy.SETTING),
-                session.values().get(SkyblockValues.PROFILE_ID), session.values().get(SkyblockValues.PROFILE_MODE),
-                !kernel.services().get(SkyblockState.class).sidebar().title().isBlank()).ifPresent(reason -> {
+        valuation.update(kernel.settings().get(ValuationPolicy.SETTING), session.values()).ifPresent(reason -> {
             String name = valuation.current().name().toLowerCase(java.util.Locale.ROOT);
             valuationValue.set(name);
             services.triggers().fire(Id.of("prices.valuation_changed"),

@@ -120,4 +120,13 @@ class KeyShareTest {
             assertEquals("fills in a value", decoded.skipped().getFirst().reason());
         }
     }
+
+    @Test
+    void typedKeyNumbers() {
+        assertEquals(List.of(1, 3), KeyBook.numbers(" 1  3 "));
+        for (String wrong : List.of("abc", "0", "-1", "1 999", "99999999999", "1.5")) {
+            assertEquals("choose a key from 1 to " + KeyBook.COUNT,
+                    assertThrows(IllegalArgumentException.class, () -> KeyBook.numbers(wrong)).getMessage(), wrong);
+        }
+    }
 }

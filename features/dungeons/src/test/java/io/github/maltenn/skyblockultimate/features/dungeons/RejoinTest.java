@@ -7,7 +7,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.ItemUsed;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
@@ -205,5 +208,35 @@ class RejoinTest {
         tab(solved);
         assertEquals(3, events.size());
         assertEquals("all_done", value("dungeon.puzzles_state"));
+    }
+
+    @Test
+    void yourSecretsGoOn() {
+        var results = listen("dungeon.my_secrets_final");
+        seconds(100);
+        side();
+        tab("Secrets Found: 0");
+        for (int found = 1; found <= 3; found++) {
+            var block = new SeenEntity(200, SeenEntity.BLOCK, "minecraft:chest", 0, 64, 3, 1, 1);
+            game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(block)));
+            game.kernel().events().post(new ItemUsed(PuzzleStatusTest.item("TEST"), new Vec3(.5, 64.5, .5), new Vec3(0, 0, 1), 0));
+            tab("Secrets Found: " + found);
+        }
+        assertEquals(3L, value("dungeon.my_secrets"));
+        rejoin();
+        tab("Secrets Found: 5");
+        assertEquals(3L, value("dungeon.my_secrets"));
+        assertEquals(2L, value("dungeon.others_secrets"));
+        chat("Team Score: 287 (S)");
+        game.ticks(110);
+        assertEquals(1, results.size());
+        assertEquals(3L, results.getFirst().get("secrets"));
+        rejoin();
+        tab("Secrets Found: 5");
+        chat("Secrets Found: 3");
+        assertEquals(1, results.size());
+        nextRun("1DV");
+        tab("Secrets Found: 1");
+        assertEquals(0L, value("dungeon.my_secrets"));
     }
 }

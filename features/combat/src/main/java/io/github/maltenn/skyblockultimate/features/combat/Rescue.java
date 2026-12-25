@@ -291,7 +291,6 @@ public final class Rescue implements Feature {
     private boolean learning() { return settings.get(RECORD) || settings.get(LEARN); }
 
     private void finish() {
-        if (day != today()) remember(side, "");
         if (timer != null) {
             boolean manual = settings.get(RECORD);
             if (learning() && book.save(routes, key(), manual, settings.get(BUNDLED), settings.get(LAYOUT))) {
@@ -316,7 +315,8 @@ public final class Rescue implements Feature {
     }
 
     private void sample() {
-        if (day != today()) remember(side, "");
+        // The mission under way keeps its tier, and with it the route, until it ends.
+        if (day != today() && book.phase() != RescueBook.Phase.ROUTE) remember(side, "");
         var feet = context.service(PlayerPosition.class).feet().orElse(null);
         lead(feet);
         if (feet == null) {

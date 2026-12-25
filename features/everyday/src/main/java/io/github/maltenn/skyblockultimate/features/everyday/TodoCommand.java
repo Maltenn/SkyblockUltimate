@@ -21,7 +21,7 @@ public final class TodoCommand {
         String id = args.length > 1 ? args[1] : "";
         String text = args.length > 2 ? args[2] : "";
         if (!text.isEmpty() && List.of("clear", "done", "undo", "remove", "off", "template", "import").contains(op)
-                || op.equals("clear") && !id.isEmpty()) throw new IllegalArgumentException("Too many words after " + op + ". See /sbu todo list");
+                || op.equals("clear") && !id.isEmpty() && !id.equalsIgnoreCase("confirm")) throw new IllegalArgumentException("Too many words after " + op + ". See /sbu todo list");
         String reply;
         switch (op) {
             case "", "list" -> {
@@ -47,6 +47,9 @@ public final class TodoCommand {
             }
             case "share" -> { return new Result("Click to copy your to-do list", null, book.share(), null, false); }
             case "clear" -> {
+                int tasks = book.tasks().size() + book.problems().size();
+                if (tasks > 0 && id.isEmpty()) return message("This deletes " + (tasks == 1 ? "your 1 task"
+                        : "all " + tasks + " tasks") + " for good. To do it: /sbu todo clear confirm");
                 book = new TodoBook("");
                 reply = "To-do list is empty now";
             }

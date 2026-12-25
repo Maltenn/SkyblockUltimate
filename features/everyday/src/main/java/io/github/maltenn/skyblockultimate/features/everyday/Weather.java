@@ -303,7 +303,8 @@ public final class Weather implements Feature {
     }
 
     private void thresholds(long now, boolean first) {
-        warned.values().removeIf(start -> start <= now);
+        // "in 2m" can mean almost three: the exact seconds then move the start back. Not a second start.
+        warned.values().removeIf(start -> start + 90_000 <= now);
         for (String id : forecasts.keySet()) {
             for (Forecast f : forecasts.get(id)) {
                 long seconds = f.seconds(now);

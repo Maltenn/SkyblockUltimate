@@ -92,6 +92,7 @@ public final class Bloodfiend implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        SlayerSidebar.READING.join(context);
         values = context.service(Values.class);
         settings = context.service(Settings.class);
         mobs = context.service(Mobs.class);

@@ -7,6 +7,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 /** Price each change once, then sum signed values even when unit prices later change. */
 final class SackLedger {
@@ -52,13 +53,18 @@ final class SackLedger {
         }
 
         List<Item> top(int limit) {
-            return items.values().stream()
+            return moved()
                     .sorted(Comparator.comparingDouble((Item item) -> Math.abs(item.value())).reversed())
                     .limit(limit).toList();
         }
 
         int size() {
-            return items.size();
+            return (int) moved().count();
+        }
+
+        /** An item put in and taken out again is no change, and never a "+0" row. */
+        private Stream<Item> moved() {
+            return items.values().stream().filter(item -> item.delta() != 0);
         }
     }
 

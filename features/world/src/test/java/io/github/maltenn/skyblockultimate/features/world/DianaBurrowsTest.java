@@ -321,6 +321,7 @@ class DianaBurrowsTest {
         assertTrue(hud().contains("1/7"));
         settings.set(CHAIN_STEP, false);
         assertFalse(shapes().toString().contains("2/4"));
+        assertFalse(hud().contains("2/4"), "the card follows the switch too");
         assertEquals(2L, values.get(CHAIN_NEXT_STEP).orElseThrow());
     }
 

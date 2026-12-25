@@ -229,15 +229,15 @@ class SettingNeedsTest {
         type(root, "light blue");
         assertEquals("807DCFFF", store.get(COLOR));
         type(root, "#123456");
-        assertEquals("#123456", store.get(COLOR));
+        assertEquals("123456", store.get(COLOR));
 
         type(root, "bluish");
-        assertEquals("#123456", store.get(COLOR), "the last color stays");
+        assertEquals("123456", store.get(COLOR), "the last color stays");
         assertTrue(drawn(root).contains("No such color. Try red or FF5555"));
         assertEquals("No such color. Try red or FF5555", page.focusedLine());
         assertFalse(((ColorField) field.parent()).fits());
         root.focus(null);
-        assertEquals("#123456", field.valueText());
+        assertEquals("123456", field.valueText());
         assertFalse(drawn(root).contains("No such color"));
     }
 

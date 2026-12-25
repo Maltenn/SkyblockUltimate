@@ -71,4 +71,23 @@ class SoundBoardTest {
         assertEquals(List.of("problem: Sound unavailable: missing.ogg", "problem: Sound unavailable: quiet.ogg"),
                 game.errors());
     }
+
+    @Test void aBrokenRouteIsReportedOnceNotAfterEveryWarp(@TempDir Path folder) {
+        var game = ReplayHarness.withServices(folder, () -> Instant.EPOCH,
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        String id = "00000000-0000-0000-0000-000000000001";
+        game.warp("mini1", "hub", "Apple", id);
+        var settings = game.kernel().settings();
+        settings.set(SoundBoard.ROUTES, "broken");
+        settings.set(SoundBoard.VOLUME, 60L);
+        game.warp("mini2", "garden", "Apple", id);
+        game.ticks(20);
+        assertEquals(1, game.said().stream().filter(line -> line.contains("Not used: the sound for broken.")).count(),
+                game.said().toString());
+        settings.set(SoundBoard.ROUTES, "broken; worse");
+        assertEquals(1, game.said().stream().filter(line -> line.contains("Not used: the sound for broken, worse.")).count());
+        settings.set(SoundBoard.ROUTES, "");
+        settings.set(SoundBoard.ROUTES, "broken");
+        assertEquals(2, game.said().stream().filter(line -> line.contains("Not used: the sound for broken.")).count());
+    }
 }

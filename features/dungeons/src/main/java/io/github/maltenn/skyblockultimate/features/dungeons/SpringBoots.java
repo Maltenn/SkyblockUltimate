@@ -175,7 +175,8 @@ public final class SpringBoots implements Feature {
     }
 
     private void hear(SoundHeard sound) {
-        if (pinging || watch == null || !sounds.available() || !IDS.contains(sound.id())) return;
+        // Relative sounds come from the interface, such as another alert's ping. The server never sends one.
+        if (sound.relative() || pinging || watch == null || !sounds.available() || !IDS.contains(sound.id())) return;
         if (expire(sound.atMillis())) refresh();
         int before = charge.steps();
         var feet = player.feet();

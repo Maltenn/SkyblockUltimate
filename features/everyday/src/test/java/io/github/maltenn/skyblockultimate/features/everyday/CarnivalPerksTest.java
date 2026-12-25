@@ -4,8 +4,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.skyblock.Election;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
-import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.domain.fact.*;
 import io.github.maltenn.skyblockultimate.core.ui.*;
@@ -30,6 +30,12 @@ class CarnivalPerksTest {
         values = game.session().values();
         island();
         profile("Apple", 1);
+    }
+
+    private void mayorPerk(String name) {
+        var term = Election.Term.at(now);
+        game.election(Optional.of(new Election.Snapshot("Foxy", "", List.of(new Election.Perk(name, "")), Optional.empty(),
+                term.year(), now, List.of(), term.open(now))));
     }
 
     @AfterEach void healthy() { assertEquals(List.of(), game.errors()); }
@@ -137,27 +143,23 @@ class CarnivalPerksTest {
         assertTrue(all.indexOf("Harvest Feast") < all.indexOf("Spooky Festival"), all);
         assertTrue(all.indexOf("Spooky Festival") < all.indexOf("Season of Jerry"), all);
         assertTrue(all.contains("Buy Natural Talent I") && all.contains("Buy Fortunate Feasting I"), all);
-        try (var ritual = values.publish(ValueKey.of("mayor.perk.mythological_ritual.active", Boolean.class))) {
-            ritual.set(true);
-            all = panel();
-            assertTrue(all.indexOf("Mythological Ritual") < all.indexOf("Harvest Feast"), all);
-            assertTrue(all.contains("now · 3,300"), all);
-        }
+        mayorPerk("Mythological Ritual");
+        all = panel();
+        assertTrue(all.indexOf("Mythological Ritual") < all.indexOf("Harvest Feast"), all);
+        assertTrue(all.contains("now · 3,300"), all);
     }
 
     @Test void gamesLeftComeFromYourOwnGames() {
-        try (var perk = values.publish(Carnival.PERK)) {
-            perk.set(true);
-            for (int score : new int[] {2000, 3000}) {
-                chat("[NPC] Carnival Cowboy: Good luck, pal!");
-                game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("⏣ Carnival"),
-                        GameText.of("Zombie Shootout"), GameText.of("Score: " + score))));
-                chat("                             Zombie Shootout");
-            }
-            assertEquals(25L, values.get(Carnival.TOKENS_PER_GAME).orElseThrow());
-            fishing("180");
-            assertTrue(panel().contains("2,120 · ~85 games"), panel());
+        mayorPerk("Chivalrous Carnival");
+        for (int score : new int[] {2000, 3000}) {
+            chat("[NPC] Carnival Cowboy: Good luck, pal!");
+            game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("⏣ Carnival"),
+                    GameText.of("Zombie Shootout"), GameText.of("Score: " + score))));
+            chat("                             Zombie Shootout");
         }
+        assertEquals(25L, values.get(Carnival.TOKENS_PER_GAME).orElseThrow());
+        fishing("180");
+        assertTrue(panel().contains("2,120 · ~85 games"), panel());
     }
 
     @Test void otherMenusStayQuiet() {

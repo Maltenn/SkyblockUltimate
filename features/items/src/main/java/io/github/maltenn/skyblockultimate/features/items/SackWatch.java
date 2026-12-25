@@ -29,6 +29,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.features.items.WatchBook.Gain;
 import io.github.maltenn.skyblockultimate.features.items.WatchBook.Notice;
 import java.time.InstantSource;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -74,10 +75,13 @@ public final class SackWatch implements Feature {
         private final WatchBook watches = new WatchBook();
         private long missed, nextGain;
         private String island;
+        /** The counts go on here while Sack contents is off and saves none. */
+        private SackBook mirror;
 
         private void clear() {
             watches.reset();
             missed = nextGain = 0;
+            mirror = null;
         }
     }
     private static final AcrossWarps<Kept> KEPT = new AcrossWarps<>(Kept::new);
@@ -86,6 +90,7 @@ public final class SackWatch implements Feature {
     private final Map<String, Notice> pending = new LinkedHashMap<>();
     private boolean scheduled;
     private OneVoice voice;
+    private final List<SackMessage.Early> early = new ArrayList<>();
 
     @Override
     public void activate(FeatureContext context) {
@@ -124,7 +129,7 @@ public final class SackWatch implements Feature {
             if (!settings.get(ENABLED)) KEPT.of(values).clear();
         });
         context.own(triggers.listen(Id.of("items.sacks_forget"), ignored -> {
-            mirror = new SackBook();
+            kept.mirror = mirror = new SackBook();
             pending.clear();
             publish();
         }));
@@ -181,6 +186,7 @@ public final class SackWatch implements Feature {
     private void reset(String id) {
         profile = id;
         summary = null;
+        early.clear();
         kept = id == null ? new Kept() : KEPT.of(values, id);
         if (options != null) kept.watches.configure(list, options);
         moved();
@@ -192,11 +198,22 @@ public final class SackWatch implements Feature {
 
     private void identify(String id) {
         if (id.equals(profile)) return;
+        var waiting = List.copyOf(early);
         reset(id);
-        if (!list.entries().isEmpty()) restore();
+        if (list.entries().isEmpty()) return;
+        restore();
+        for (var one : waiting) apply(one.summary(), one.hover(), one.millis());
     }
 
     private void restore() {
+        if (kept.mirror != null && !settings.get(SackBook.SAVED)) mirror = kept.mirror;
+        else load();
+        kept.mirror = mirror;
+        state.menu().ifPresent(this::menu);
+        publish();
+    }
+
+    private void load() {
         SackCodec.decodeMeta(saved.label("sacks").orElse(""), saved.label("meta").orElse("0")).ifPresent(meta -> {
             for (String slug : meta.slugs()) {
                 saved.label("sack." + slug).flatMap(s -> SackCodec.decode(slug, s))
@@ -204,8 +221,6 @@ public final class SackWatch implements Feature {
             }
             mirror.lastUnaccountedMillis = meta.lastUnaccountedMillis();
         });
-        state.menu().ifPresent(this::menu);
-        publish();
     }
 
     private void menu(Menu menu) {
@@ -227,10 +242,14 @@ public final class SackWatch implements Feature {
     private void receive(ChatReceived event) {
         TextMatch match = summary;
         summary = null;
-        if (profile == null || list.entries().isEmpty() || match == null || !match.text().equals(event.text())) return;
-        var hover = SackMessage.readable(event.hover()) ? event.hover() : List.<String>of();
+        if (list.entries().isEmpty() || match == null || !match.text().equals(event.text())) return;
+        if (profile == null) early.add(new SackMessage.Early(match, event.hover(), clock.millis()));
+        else apply(match, event.hover(), clock.millis());
+    }
+
+    private void apply(TextMatch match, List<String> lines, long now) {
+        var hover = SackMessage.readable(lines) ? lines : List.<String>of();
         var message = SackMessage.parse(match, hover, prices, "market");
-        long now = clock.millis();
         mirror.apply(message, now);
         var rows = message.rows().stream().map(r -> reading(r.name(), r.id(), r.delta())).toList();
         var result = kept.watches.onSummary(rows, now, options,

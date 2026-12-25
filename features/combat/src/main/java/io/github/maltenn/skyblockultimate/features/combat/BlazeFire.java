@@ -95,6 +95,7 @@ public final class BlazeFire implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        SlayerSidebar.READING.join(context);
         mobs = context.service(Mobs.class);
         context.own(mobs.need());
         settings = context.service(Settings.class);

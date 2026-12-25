@@ -25,7 +25,10 @@ class PlayerTagCommandTest {
         var removed = run(saved, "name off");
         assertEquals("Removed the tag of Name", removed.message());
         assertEquals("Name has no tag. Add one: /sbu tag Name carry", run(removed.saved(), "Name").message());
-        assertEquals("", run(saved, "* off").saved());
+        assertNull(run(saved, "* off").saved(), "asks first");
+        assertTrue(run(saved, "* off").message().endsWith("To do it: /sbu tag clear confirm"));
+        assertEquals("No player tags to remove", run("", "* off").message());
+        assertEquals("", run(saved, "* off confirm").saved());
     }
 
     @Test
@@ -40,5 +43,12 @@ class PlayerTagCommandTest {
         failure = assertThrows(IllegalArgumentException.class, () -> run("", "* off Bob"));
         assertEquals("To remove all tags: /sbu tag clear. To remove one: /sbu tag remove Steve", failure.getMessage());
         assertEquals("Tagged a", run("", "a b").message());
+    }
+
+    @Test
+    void aLineWithAMistakeSurvivesTheNextEdit() {
+        String saved = "Name||gold|carry\nFriend||purpel|owes 2m\nName||red|twice";
+        assertEquals("Name||gold|trusted\nFriend||purpel|owes 2m", run(saved, "Name trusted").saved());
+        assertEquals("Friend||purpel|owes 2m", run(saved, "Name off").saved());
     }
 }

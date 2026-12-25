@@ -219,4 +219,11 @@ class FishingRecordsTest {
         assertEquals(7, values.get(GREAT_BEST).orElseThrow());
         assertEquals(2, values.get(FESTIVAL_SHARKS).orElseThrow());
     }
+
+    @Test
+    void oneSharkIsNotSharks() {
+        chat(WHITE);
+        chat(END);
+        assertTrue(replay.alerts().stream().anyMatch(a -> a.contains("Festival: 1 shark (")), replay.alerts().toString());
+    }
 }

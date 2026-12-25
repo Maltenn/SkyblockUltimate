@@ -89,6 +89,19 @@ class BoxBookTest {
         assertEquals(0, new Rules(0, "", false, true).surplus(snake, 9));
     }
 
+    /** Bogged was saved as SHARD_BOGGED before its product SHARD_SEA_ARCHER was known. */
+    @Test void aShardSavedUnderItsFormerIdStays() {
+        read(1, false, bat, new BoxShard("Bogged", "SHARD_BOGGED", 7, 9, OptionalInt.of(5), Optional.of(Rarity.COMMON),
+                false, false, 1, 13));
+        read(2, false, snake);
+        var labels = book.encode();
+        var copy = BoxBook.decode(key -> Optional.ofNullable(labels.get(key)));
+        assertEquals(19, totals(copy).shards());
+        assertTrue(copy.coverage(200000).complete());
+        assertEquals(7, copy.amounts().get("SHARD_SEA_ARCHER"));
+        assertFalse(copy.amounts().containsKey("SHARD_BOGGED"));
+    }
+
     @Test void labelsRoundTripAndDamageIsIsolated() {
         read(1, false, bat);
         read(2, false, snake);

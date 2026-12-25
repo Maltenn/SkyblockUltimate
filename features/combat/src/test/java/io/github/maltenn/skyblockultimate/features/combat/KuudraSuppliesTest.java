@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -69,6 +70,13 @@ class KuudraSuppliesTest {
         assertEquals(List.of("boss"), phases);
         chat("[NPC] Elle: " + KuudraPatterns.END.examples().getFirst());
         assertEquals(List.of("boss", "done"), phases);
+    }
+
+    @Test
+    void infernalReachesTheLairWithKuudraHealthOff() {
+        settings.set(Setting.toggle("combat.kuudra_health.enabled", true), false);
+        game.kernel().features().refresh();
+        infernalKeepsBossThroughLair();
     }
 
     @Test

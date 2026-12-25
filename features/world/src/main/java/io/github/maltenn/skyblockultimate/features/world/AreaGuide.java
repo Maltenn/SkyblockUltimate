@@ -15,6 +15,8 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.AreaChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
@@ -70,6 +72,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
     private Settings settings;
     private Values values;
     private Triggers triggers;
+    private Tracker warps;
     private Waypoints waypoints;
     private InstantSource clock;
     private PlayerPosition player;
@@ -100,6 +103,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
         memory = MEMORY.of(values);
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
+        warps = context.service(Trackers.class).tracker(WarpSuggest.PROFILE);
         player = context.service(PlayerPosition.class);
         waypoints = context.service(Waypoints.class);
         paths = context.service(WalkedPaths.class);
@@ -577,7 +581,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
     }
 
     private String warp(AreaSearch search, Goal next) {
-        LandingBook book = LandingBook.decode(settings.get(WarpSuggest.LEARNED));
+        LandingBook book = LandingBook.load(settings, warps);
         book.manual(settings.get(WarpSuggest.LANDINGS));
         var warps = WarpList.BUNDLED.on(next.island()).stream()
                 .filter(warp -> book.access(warp.id()) != LandingBook.Access.LOCKED).toList();

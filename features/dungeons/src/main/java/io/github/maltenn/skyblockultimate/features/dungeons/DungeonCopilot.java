@@ -52,6 +52,7 @@ public final class DungeonCopilot implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        DungeonClock.READING.join(context);
         settings = context.service(Settings.class);
         values = context.service(Values.class);
         alerts = context.service(Alerts.class);

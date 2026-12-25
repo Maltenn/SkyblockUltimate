@@ -40,6 +40,7 @@ import io.github.maltenn.skyblockultimate.core.custom.Template;
 import io.github.maltenn.skyblockultimate.core.keys.KeyCombo;
 import io.github.maltenn.skyblockultimate.core.keys.KeyContext;
 import io.github.maltenn.skyblockultimate.core.keys.KeyPlan;
+import io.github.maltenn.skyblockultimate.core.keys.KeyBook;
 import io.github.maltenn.skyblockultimate.core.keys.KeyShare;
 import io.github.maltenn.skyblockultimate.core.keys.KeyTemplate;
 import io.github.maltenn.skyblockultimate.core.keys.KeyVariant;
@@ -195,6 +196,7 @@ final class SbuCommands {
                     boolean locked = ItemLocks.toggle(mod.kernel().settings(), item);
                     say(ctx, (locked ? "Locked " : "Unlocked ") + item.name()
                             + (item.uuid().isEmpty() ? " (every stack of it)" : ""));
+                    remindOff(ctx, mod, "protect");
                     return 1;
                 }))
                 .then(ClientCommands.literal("hud").executes(ctx -> {
@@ -311,7 +313,7 @@ final class SbuCommands {
                         .then(ClientCommands.literal("reset")
                                 .then(ClientCommands.argument("tracker", StringArgumentType.word())
                                         .suggests((ctx, builder) -> {
-                                            offer(builder, mod.services().trackers().counting());
+                                            offer(builder, mod.services().trackers().counting().stream().map(Id::value).toList());
                                             return builder.buildFuture();
                                         })
                                         .executes(ctx -> resetTracker(ctx, mod)))))
@@ -742,7 +744,8 @@ final class SbuCommands {
             if (edit.strip().matches("(?i)import( clipboard)?")) {
                 edit = "import " + Minecraft.getInstance().keyboardHandler.getClipboard().strip();
             }
-            var result = io.github.maltenn.skyblockultimate.features.everyday.NavCommand.run(settings.get(key), edit);
+            var result = io.github.maltenn.skyblockultimate.features.everyday.NavCommand.run(
+                    io.github.maltenn.skyblockultimate.features.everyday.NavList.saved(settings), edit);
             if (result.saved() != null) settings.set(key, result.saved());
             if (result.share() == null) say(ctx, result.message());
             else ctx.getSource().sendFeedback(Component.literal("[SBU] " + result.message())
@@ -786,13 +789,7 @@ final class SbuCommands {
                     plans.put(n, keys.book.plan(n));
                 }
             } else {
-                for (String token : numbers.strip().split("\\s+")) {
-                    if (!token.matches("[0-9]{1,3}")) {
-                        throw new IllegalArgumentException("Name keys by number, for example /sbu key share 1 2");
-                    }
-                    int n = Integer.parseInt(token);
-                    plans.put(n, keys.book.plan(n));
-                }
+                for (int n : KeyBook.numbers(numbers)) plans.put(n, keys.book.plan(n));
             }
             String share = KeyShare.export(plans);
             ctx.getSource().sendFeedback(Component.literal("[SBU] Click to copy your keys: " + share)
@@ -1050,6 +1047,10 @@ final class SbuCommands {
         Optional<String> island = mod.session().context().island();
         if (island.isEmpty()) {
             say(ctx, "Waypoints belong to a SkyBlock island. Join SkyBlock first");
+            return 0;
+        }
+        if (mod.session().context().visiting()) {
+            say(ctx, "You are visiting. Waypoints here are kept for your own island/Garden");
             return 0;
         }
         String name = StringArgumentType.getString(ctx, "name").strip();
@@ -1326,17 +1327,16 @@ final class SbuCommands {
     private static int resetTracker(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod) {
         String name = StringArgumentType.getString(ctx, "tracker").toLowerCase(Locale.ROOT);
         var trackers = mod.services().trackers();
-        if (!trackers.has(name)) {
+        if (!trackers.has(name) || !trackers.resetSession(Id.of(name))) {
             say(ctx, "No tracker called \"" + name + "\". See /sbu tracker list");
             return 0;
         }
-        trackers.tracker(Id.of(name)).resetSession();
         say(ctx, "This session of " + name + " starts again");
         return 1;
     }
 
     private static int listTrackers(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod) {
-        var names = mod.services().trackers().counting();
+        var names = mod.services().trackers().counting().stream().map(Id::value).toList();
         say(ctx, names.isEmpty() ? "No tracker has counted anything this session yet"
                 : "Counting this session: " + String.join(", ", names) + ". Start one again: /sbu tracker reset " + names.getFirst());
         return 1;

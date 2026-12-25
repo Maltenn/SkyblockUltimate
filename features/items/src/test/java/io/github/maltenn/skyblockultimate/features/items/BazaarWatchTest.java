@@ -111,6 +111,24 @@ class BazaarWatchTest {
         }
     }
 
+    /** There is one line above the action bar, so the second order must not hide the first. */
+    @Test
+    void twoOrdersBeatenAtOnceShareTheLine() {
+        profile(1);
+        game.prices().name("CARROT_ITEM", "Carrot");
+        game.accept(new Facts.MenuOpened(1, GameText.of("Co-op Bazaar Orders"), 54));
+        var lore = List.of(GameText.of("Order amount: 64x"), GameText.of("Price per unit: 5 coins"));
+        game.accept(new Facts.MenuContents(1, List.of(
+                new SlotItem(10, "minecraft:wheat", null, 1, GameText.of("BUY Wheat"), lore),
+                new SlotItem(11, "minecraft:carrot", null, 1, GameText.of("BUY Carrot"), lore))));
+        game.accept(new Facts.MenuClosed(1));
+        game.prices().bazaar("CARROT_ITEM", 8, 5.3);
+        refresh(5.3);
+        assertEquals(2, events.size());
+        assertEquals(1, lines.size(), lines.toString());
+        assertTrue(lines.getFirst().endsWith(" · best price now 5.3 · +1 more"), lines.toString());
+    }
+
     @Test
     void closedMenuEpisodesAndCooldown() {
         profile(1);
@@ -135,6 +153,22 @@ class BazaarWatchTest {
         assertEquals(1, value(OUTBID));
         assertEquals(2, lines.size());
         assertEquals(4, events.size());
+    }
+
+    /** Hypixel's item list names no single shard or book, so their orders were never checked. */
+    @Test
+    void shardAndBookOrdersAreCheckedToo() {
+        profile(1);
+        game.accept(new Facts.MenuOpened(1, GameText.of("Co-op Bazaar Orders"), 54));
+        var lore = List.of(GameText.of("Order amount: 64x"), GameText.of("Price per unit: 5 coins"));
+        game.accept(new Facts.MenuContents(1, List.of(
+                new SlotItem(10, "minecraft:prismarine_shard", null, 1, GameText.of("BUY Nessie Shard"), lore),
+                new SlotItem(11, "minecraft:enchanted_book", null, 1, GameText.of("BUY Ultimate Wise V"), lore))));
+        game.accept(new Facts.MenuClosed(1));
+        game.prices().bazaar("SHARD_NESSIE", 8, 5.3).bazaar("ENCHANTMENT_ULTIMATE_WISE_5", 8, 5.4);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        assertEquals(List.of("Outbid · Nessie Shard · best price now 5.3 · +1 more"), lines);
+        assertEquals(2, value(OUTBID));
     }
 
     @Test

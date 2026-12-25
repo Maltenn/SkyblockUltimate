@@ -47,7 +47,7 @@ public record ChatHistoryStore(Path folder, Executor io, Consumer<String> proble
 
     private Optional<String> read(ChatHistoryScope scope) {
         try {
-            return AtomicFiles.read(folder.resolve(scope.fileName()), bytes -> {
+            return AtomicFiles.readExpendable(folder.resolve(scope.fileName()), bytes -> {
                 try {
                     if (bytes.length > ChatHistoryLimits.MAX_FILE_BYTES) return false;
                     String first = new String(bytes, UTF_8).lines().findFirst().orElseThrow();

@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.dungeons;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -83,6 +84,25 @@ class DungeonsTest {
         assertEquals(List.of("title 300 score · S+ reached", "sound PING"), harness.alerts());
         harness.ticks(30);
         assertEquals(2, harness.alerts().size(), "the S+ alert comes once");
+    }
+
+    /** Skyblocker DungeonScore.java and Odin DungeonUtils.kt give the skill part room by room. */
+    @Test
+    void halfAClearedMapIsNoSRank() {
+        List<String> lines = Lines.of(harness);
+        harness.accept(sidebar("03m 00s", "50% (190)"));
+        harness.accept(tab("100", 40, 5, 0, "Water Board: [✔]"));
+        harness.ticks(10);
+        // 20 of 36 rooms with Blood and the boss: skill 20+44, rooms 33 + secrets 40, speed 100, bonus 5, Mimic 2.
+        assertEquals(Optional.of(244L), values.get(DungeonRun.SCORE));
+        assertFalse(lines.contains("Score 270: S reached"), lines.toString());
+        // Blood is done: once the tab list had time to count its room, it counts there only, never twice.
+        harness.accept(chat("[BOSS] The Watcher: You have proven yourself. You may pass."));
+        harness.ticks(10);
+        assertEquals(Optional.of(244L), values.get(DungeonRun.SCORE));
+        harness.accept(sidebar("03m 07s", "50% (190)"));
+        harness.ticks(10);
+        assertEquals(Optional.of(240L), values.get(DungeonRun.SCORE));
     }
 
     @Test

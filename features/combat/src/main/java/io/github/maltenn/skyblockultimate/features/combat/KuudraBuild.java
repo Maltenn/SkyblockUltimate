@@ -225,12 +225,13 @@ public final class KuudraBuild implements Feature {
             }
             fire("drop", n, loss);
         }
-        if (n == 100) finish(now);
+        // One finished pile in view is not the ballista: with the phase known, Elle says when it is built.
+        if (n == 100 && (!inferred || phase.isEmpty())) finish(now);
     }
 
     private void stun(int n) {
-        long tier = values.get(KuudraHealth.TIER).orElse(-1L);
-        if ((tier < 0 || tier >= 3) && meter.stunDue(settings.get(STUN_PERCENT).intValue())) {
+        long tier = KuudraPatterns.tier(values);
+        if ((tier == 0 || tier >= 3) && meter.stunDue(settings.get(STUN_PERCENT).intValue())) {
             alerts.title("Go stun", 2);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.WARNING);
             fire("stun", n, 0);
@@ -256,8 +257,9 @@ public final class KuudraBuild implements Feature {
     }
 
     private void fire(String kind, int n, int loss) {
+        long tier = KuudraPatterns.tier(values);
         triggers.fire(EVENT, Map.of("kind", kind, "percent", (long) n, "delta", (long) loss,
-                "tier", values.get(KuudraHealth.TIER).orElse(-1L)));
+                "tier", tier == 0 ? -1L : tier));
     }
 
     private int color(Setting<String> setting) {

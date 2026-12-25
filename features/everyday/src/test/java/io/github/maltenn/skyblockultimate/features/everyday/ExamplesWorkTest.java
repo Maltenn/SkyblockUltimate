@@ -45,6 +45,6 @@ class ExamplesWorkTest {
         assertNotNull(TodoCommand.run(saved, "reset pets daily 5").saved());
         assertNotNull(TodoCommand.run(saved, "reset pets hours 12").saved());
         assertNotNull(TodoCommand.run(saved, "template mining").saved());
-        assertNotNull(TodoCommand.run(saved, "clear").saved());
+        assertNotNull(TodoCommand.run(saved, "clear confirm").saved());
     }
 }

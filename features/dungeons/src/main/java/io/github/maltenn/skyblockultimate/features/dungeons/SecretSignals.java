@@ -25,6 +25,13 @@ final class SecretSignals {
             "Healing VIII Splash Potion", "Healing 8 Splash Potion", "Health Potion VIII Splash Potion",
             "Healing Potion VIII Splash Potion", "Healing Potion 8 Splash Potion");
 
+    /** Source: SkyHanni GetFromSackApi.kt and OwnInventoryData.kt, Feesh InventoryItemPickupPublisher.kt; OBSERVED */
+    static final TextPattern REFILL = TextPattern.anchored("chat.dungeon.sack_refill", "from your Sacks",
+            "^Moved [\\d,]+ (?<item>.+) from your Sacks to your inventory\\.$",
+            "Moved 10 Wheat from your Sacks to your inventory.",
+            "Moved 3,900 Enchanted Sea Lumies from your Sacks to your inventory.");
+    static final int REFILL_MS = 500;
+
     record Chime(String kind, boolean confirmed, Vec3 position) {}
     private record Click(String kind, Vec3 pos, long time, long deadline) {}
     private final List<Click> pending = new ArrayList<>();
@@ -34,6 +41,9 @@ final class SecretSignals {
     private String mode = "opened";
     private int hold = 350;
     private long nextSound;
+    private String refill = "";
+    private long refilledAt;
+    private Set<Vec3> single = Set.of();
 
     SecretSignals(long start) {
         ready = start + SETTLE_MS;
@@ -53,6 +63,9 @@ final class SecretSignals {
         mode = leverMode;
     }
 
+    /** Chests known as secrets of their own, so two side by side are not one double chest. */
+    void single(Set<Vec3> chests) { single = chests; }
+
     void discardPending() {
         pending.clear();
     }
@@ -63,8 +76,8 @@ final class SecretSignals {
         return true;
     }
 
-    private static boolean sameChest(Vec3 a, Vec3 b) {
-        return a.y() == b.y() && a.distanceTo(b) <= 1;
+    private boolean sameChest(Vec3 a, Vec3 b) {
+        return a.equals(b) || a.y() == b.y() && a.distanceTo(b) <= 1 && !(single.contains(a) && single.contains(b));
     }
 
     List<Chime> click(String block, Vec3 pos, long now) {
@@ -108,9 +121,16 @@ final class SecretSignals {
     }
 
     List<Chime> gained(String id, String name, long now) {
+        if (name.equalsIgnoreCase(refill) && !name.isEmpty() && now - refilledAt <= REFILL_MS) return List.of();
         if (now < ready || !SECRET_ITEMS.contains(id)
                 || (id.equals("POTION") && !POTION.compiled().matcher(name).matches())) return List.of();
         return confirm(null, !id.equals("REVIVE_STONE"), now);
+    }
+
+    /** An item taken out of the sacks is no find. */
+    void refilled(String item, long now) {
+        refill = item;
+        refilledAt = now;
     }
 
     List<Chime> harp(Vec3 pos, long now) {

@@ -44,7 +44,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.WeakHashMap;
 
-@RegisterFeature(id = "garden.pest_finder", islands = {"garden"})
+@RegisterFeature(id = "garden.pest_finder", islands = {"garden"}, ownOnly = true)
 public final class PestFinder implements Feature {
     public static final ValueKey<String> PLOT = ValueKey.of("garden.plot", String.class);
     public static final ValueKey<Long> PLOT_PESTS = ValueKey.of("garden.plot_pests", Long.class);
@@ -148,6 +148,7 @@ public final class PestFinder implements Feature {
 
     @Override
     public void activate(FeatureContext ctx) {
+        GardenReadings.PESTS.join(ctx);
         values = ctx.service(Values.class);
         settings = ctx.service(Settings.class);
         alerts = ctx.service(Alerts.class);
@@ -175,7 +176,14 @@ public final class PestFinder implements Feature {
         layout = ctx.own(values.publish(LAYOUT));
         ctx.own((Subscription) this::stop);
         profile(values.get(SkyblockValues.PROFILE_ID));
-        ctx.own(values.observe(SkyblockValues.PROFILE_ID, this::profile));
+        ctx.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            profile(id);
+            // After a warp the plot on the sidebar came before the id and does not repeat itself.
+            if (id.isPresent()) {
+                sidebar(ctx.service(SkyblockState.class).sidebar());
+                refresh();
+            }
+        }));
         server = values.get(SkyblockValues.SERVER).orElse("");
         ctx.own(values.observe(SkyblockValues.SERVER, id -> {
             if (!server.isEmpty()) reset();
@@ -209,13 +217,17 @@ public final class PestFinder implements Feature {
     private void profile(Optional<String> id) {
         String key = id.orElse("");
         Session session = SESSIONS.get(values);
+        boolean first = grid == null;
         // A warp hides the profile id for a moment: that is no other profile.
         if (session == null || !key.isEmpty() && !session.profile.equals(key)) {
             session = new Session(key, new PlotGrid());
             SESSIONS.put(values, session);
         }
+        boolean same = grid == session.grid;
         grid = session.grid;
         layout.set(grid.layout());
+        // The id comes after the tab list. What was read since the warp stays, and is not told again.
+        if (same && !first && !key.isEmpty()) return;
         reset();
         alive(values.get(Pests.ALIVE));
     }
@@ -309,7 +321,8 @@ public final class PestFinder implements Feature {
                 break;
             }
         }
-        pendingLearn = !current.isEmpty();
+        // On another player's Garden these are that player's plot names.
+        pendingLearn = !current.isEmpty() && !values.get(SkyblockValues.GUEST).orElse(false);
         if (pendingLearn) position.feet().ifPresent(this::learn);
     }
 

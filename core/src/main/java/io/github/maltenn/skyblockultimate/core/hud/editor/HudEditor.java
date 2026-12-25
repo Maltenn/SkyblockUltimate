@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.core.hud.CardFlow;
 import io.github.maltenn.skyblockultimate.core.hud.PlacementResolver;
 import io.github.maltenn.skyblockultimate.core.hud.ScreenProfile;
 import io.github.maltenn.skyblockultimate.core.hud.Snapper;
+import io.github.maltenn.skyblockultimate.core.hud.StandIns;
 import io.github.maltenn.skyblockultimate.core.hud.WidgetCatalog;
 import io.github.maltenn.skyblockultimate.core.hud.WidgetLayout;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
@@ -30,6 +31,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -84,6 +86,8 @@ public final class HudEditor {
     private Map<Id, Rect> heldRects = Map.of();
     private Map<Id, Rect> heldRaw = Map.of();
     private Set<Id> offCanvas = Set.of();
+    /** Cards that are not here but that others hang on. */
+    private Map<Id, Placement> standIns = Map.of();
     /** The cards {@link #rects} is for: a feature switched on or off changes them. */
     private List<Id> resolvedIds = List.of();
     private int resolvedRevision = -1;
@@ -234,12 +238,24 @@ public final class HudEditor {
     public WidgetLayout entry(Id widget) {
         if (HeldLayer.is(scope)) {
             boolean replace = catalog.heldReplaces();
-            return layout.effectiveHeld(widget, HeldLayer.parent(scope), replace).orElseGet(() -> {
+            return layout.effectiveHeld(widget, HeldLayer.parent(scope), replace).map(e -> e.at(() -> catalog.defaultPlacement(widget))).orElseGet(() -> {
                 WidgetLayout fallback = catalog.defaultLayout(widget);
                 return replace ? fallback.withHidden(true) : fallback;
             });
         }
-        return layout.effective(widget, scope).orElseGet(() -> catalog.defaultLayout(widget));
+        return layout.effective(widget, scope).map(e -> e.at(() -> catalog.defaultPlacement(widget)))
+                .orElseGet(() -> catalog.defaultLayout(widget));
+    }
+
+    /** Where the player put a card that is not here now, if anywhere. */
+    private Optional<WidgetLayout> placed(Id widget) {
+        return HeldLayer.is(scope) ? layout.effectiveHeld(widget, HeldLayer.parent(scope), catalog.heldReplaces())
+                : layout.effective(widget, scope);
+    }
+
+    private Placement placementOf(Id widget) {
+        Placement away = standIns.get(widget);
+        return away != null ? away : entry(widget).placement();
     }
 
     /**
@@ -274,13 +290,22 @@ public final class HudEditor {
             for (Id id : ids) {
                 sizes.put(id, catalog.previewSize(catalog.place(id).equals(id) ? face(id) : id));
             }
+            Map<Id, Size> places = new LinkedHashMap<>(sizes);
+            places.keySet().removeIf(id -> !catalog.place(id).equals(id));
+            StandIns away = StandIns.of(places, id -> entry(id).placement(), catalog, this::placed);
+            standIns = away.placements();
+            Set<Id> empty = new HashSet<>(off);
+            standIns.keySet().forEach(id -> {
+                sizes.put(id, Size.ZERO);
+                empty.add(id);
+            });
             stretchStacks(ids, off, sizes);
-            raw = PlacementResolver.resolve(id -> entry(id).placement(), sizes, off, screen(), vanillaLayout());
+            raw = PlacementResolver.resolve(this::placementOf, sizes, empty, screen(), vanillaLayout());
             rects = new HashMap<>(raw);
             if (mode == Mode.MOVE || mode == Mode.RESIZE) {
                 hold();
             } else {
-                flow(ids);
+                flow(ids, away);
             }
             resolvedRevision = layout.revision();
             screenChanged = false;
@@ -293,7 +318,7 @@ public final class HudEditor {
     /** Cards in one stack that are nearly as wide as its widest take that width, as on the HUD. */
     private void stretchStacks(List<Id> ids, Set<Id> off, Map<Id, Size> sizes) {
         List<Id> shown = ids.stream().filter(id -> !off.contains(id)).toList();
-        Map<Id, Id> roots = CardFlow.stackRoots(shown, id -> ids.contains(id) ? entry(id).placement() : null);
+        Map<Id, Id> roots = CardFlow.stackRoots(shown, id -> ids.contains(id) || standIns.containsKey(id) ? placementOf(id) : null);
         Map<Id, Float> widest = new HashMap<>();
         roots.forEach((id, root) -> widest.merge(root, sizes.get(id).width(), Math::max));
         roots.forEach((id, root) -> sizes.computeIfPresent(id,
@@ -309,8 +334,8 @@ public final class HudEditor {
     }
 
     /** Cards at their default spot make room, as on the HUD (round 8). */
-    private void flow(List<Id> ids) {
-        Set<Id> free = new HashSet<>();
+    private void flow(List<Id> ids, StandIns away) {
+        Set<Id> free = new HashSet<>(away.untouched());
         Set<Id> loose = new HashSet<>();
         for (Id id : ids) {
             if (id.value().startsWith("sbu.alert")) {
@@ -319,7 +344,7 @@ public final class HudEditor {
                 free.add(id);
             }
         }
-        CardFlow.settle(rects, ids, id -> entry(id).placement(), free, loose,
+        CardFlow.settle(rects, away.order(), this::placementOf, free, loose,
                 keepClear.stream().map(vanillaLayout()::get).filter(java.util.Objects::nonNull).toList(), screen());
     }
 
@@ -400,8 +425,8 @@ public final class HudEditor {
      * other activities are not.
      */
     public boolean onCanvas(Id widget) {
-        if (!catalog.place(widget).equals(widget)) {
-            return false; // drawn at the place it shares
+        if (standIns.containsKey(widget) || !catalog.place(widget).equals(widget)) {
+            return false; // not there, or drawn at the place it shares
         }
         if (selection.contains(widget)) {
             return true;
@@ -888,20 +913,17 @@ public final class HudEditor {
             return;
         }
         remember(movable);
+        Map<Id, Placement> from = new LinkedHashMap<>();
         for (Id id : movable) {
             Placement p = entry(id).placement();
-            float dx0 = 0;
-            float dy0 = 0;
             Rect shown = startRects.get(id);
             Rect placed = raw.get(id);
-            if (shown != null && placed != null) {
-                // A card that had made room moves from where it is drawn, not from its default spot.
-                dx0 = shown.x() - placed.x();
-                dy0 = shown.y() - placed.y();
-            }
-            layout.put(scope, id, entry(id).withPlacement(
-                    p.withOffset(p.offsetX() + dx + dx0, p.offsetY() + dy + dy0)));
+            // A card that had made room moves from where it is drawn, not from its default spot.
+            from.put(id, shown == null || placed == null || shown.equals(placed) ? p
+                    : PlacementResolver.offsetFor(p, shown, targetRect(p)));
         }
+        from.forEach((id, p) -> layout.put(scope, id,
+                entry(id).withPlacement(p.withOffset(p.offsetX() + dx, p.offsetY() + dy))));
         commit("Nudge");
     }
 
@@ -1048,6 +1070,14 @@ public final class HudEditor {
         commit(next == Show.ALWAYS ? "Always show" : "Show when active");
     }
 
+    /** The same switch for one card of the list, not the others at its place. */
+    public void toggleShow(Id widget) {
+        Show next = show(widget) == Show.ALWAYS ? Show.WHEN_ACTIVE : Show.ALWAYS;
+        remember(List.of(widget));
+        layout.put(scope, widget, entry(widget).withShow(next == catalog.defaultShow(widget) ? null : next));
+        commit(next == Show.ALWAYS ? "Always show" : "Show when active");
+    }
+
     /** Locks the selection against moves, or unlocks it when every selected widget is locked. */
     public void toggleLocked() {
         if (selection.isEmpty()) {
@@ -1170,16 +1200,16 @@ public final class HudEditor {
         while (seen.add(at)) {
             // A card placed under a card whose feature is off (Heart of the Forest under Wood):
             // the chain ends there instead of asking the runtime for a widget it does not have.
-            if (!known.contains(at)) {
+            if (!known.contains(at) && !standIns.containsKey(at)) {
                 return false;
             }
-            if (!(entry(at).placement().target() instanceof Placement.Target.Widget w)) {
+            if (!(placementOf(at).target() instanceof Placement.Target.Widget w)) {
                 return false;
             }
             if (others.contains(w.id())) {
                 return true;
             }
-            if (!catalog.widgets().contains(w.id())) {
+            if (!known.contains(w.id()) && !standIns.containsKey(w.id())) {
                 // Placed below a widget that is not installed now (its feature is off): the chain ends.
                 return false;
             }

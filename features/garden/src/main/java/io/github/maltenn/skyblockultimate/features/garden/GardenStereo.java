@@ -38,6 +38,7 @@ public final class GardenStereo implements Feature {
     private boolean profileKnown;
 
     @Override public void activate(FeatureContext ctx) {
+        GardenReadings.CONTEST.join(ctx);
         owner = ctx.featureId();
         values = ctx.service(Values.class);
         settings = ctx.service(Settings.class);

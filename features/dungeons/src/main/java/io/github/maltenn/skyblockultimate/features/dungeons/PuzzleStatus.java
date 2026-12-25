@@ -105,12 +105,12 @@ public final class PuzzleStatus implements Feature {
             context.own(settings.onChange(setting, ignored -> redraw()));
         }
         context.on(ProfileChanged.class, event -> {
+            // The first profile line of a server comes after its tab list. That is no switch.
+            if (event.previous().isEmpty()) return;
             reset();
-            if (event.previous().isPresent()) {
-                carried = -1;
-                drafts.clear();
-                expires = Long.MAX_VALUE;
-            }
+            carried = -1;
+            drafts.clear();
+            expires = Long.MAX_VALUE;
         });
         context.on(SidebarChanged.class, event -> sidebar(event.sidebar()));
         context.on(TabWidgetChanged.class, event -> {

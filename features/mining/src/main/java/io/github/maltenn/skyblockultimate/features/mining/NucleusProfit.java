@@ -121,6 +121,10 @@ public final class NucleusProfit implements Feature {
     @Override
     public void activate(FeatureContext context) {
         tracker = context.service(Trackers.class).tracker(Id.of("mining_nucleus_profit"));
+        context.own(tracker.onReset(() -> {
+            finish(true); // its quote is no longer in the session, so a book found now must not replace it
+            publish();
+        }));
         prices = context.service(Prices.class);
         settings = context.service(Settings.class);
         clock = context.service(InstantSource.class);

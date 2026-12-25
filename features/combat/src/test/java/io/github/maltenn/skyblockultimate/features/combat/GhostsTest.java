@@ -256,4 +256,14 @@ class GhostsTest {
         assertEquals(90L, values.get(PROFIT_SESSION).orElseThrow());
         assertTrue(Ghosts.content(values).toString().contains("NPC"));
     }
+
+    @Test
+    void aWidgetBeforeTheProfileIdStaysTheSource() {
+        tab("Ghost 21: 29,614/40,000");
+        assertEquals("bestiary", values.get(SOURCE).orElseThrow());
+        chat("Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16");
+        assertEquals("bestiary", values.get(SOURCE).orElseThrow());
+        assertEquals("21", values.get(LEVEL).orElseThrow());
+        assertEquals(0L, values.get(KILLS).orElseThrow());
+    }
 }

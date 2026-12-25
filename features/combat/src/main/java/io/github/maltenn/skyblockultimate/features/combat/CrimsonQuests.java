@@ -127,8 +127,12 @@ public final class CrimsonQuests implements Feature {
         var state = context.service(SkyblockState.class);
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> arrive()));
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
-            boolean late = !profileKnown && id.isPresent() && isle && (questsSeen || baseline != null);
+            boolean first = !profileKnown && id.isPresent() && isle;
+            boolean late = first && (questsSeen || baseline != null);
+            // The name of the profile comes seconds after the items, and they are not sent again.
+            var held = first ? inventory : null;
             reload();
+            inventory = held;
             if (late) tab(state);
         }));
         context.on(ProfileChanged.class, event -> {
@@ -288,7 +292,7 @@ public final class CrimsonQuests implements Feature {
 
     private void run() {
         if (!hollow || !"done".equals(values.get(KuudraSupplies.PHASE).orElse(""))) return;
-        var tier = KeyTier.byNumber(values.get(KuudraHealth.TIER).orElse(0L).intValue());
+        var tier = KeyTier.byNumber((int) KuudraPatterns.tier(values));
         if (tier != null) change(() -> book.finish(tier));
     }
 

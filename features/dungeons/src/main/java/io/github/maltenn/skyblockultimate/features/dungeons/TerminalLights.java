@@ -140,7 +140,7 @@ public final class TerminalLights implements Feature {
             told = true;
             triggers.fire(Id.of("dungeon.terminal_rule_learned"), Map.of("terminal", "lights", "rule", name));
         }
-        if (!opened) {
+        if (!opened && view.complete()) {
             opened = true;
             triggers.fire(Id.of("dungeon.terminal_opened"),
                     Map.of("terminal", "lights", "left", remaining, "total", count, "rule", name));
