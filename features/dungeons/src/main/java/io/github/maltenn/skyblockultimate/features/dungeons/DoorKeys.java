@@ -8,7 +8,7 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
-import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.ProfileSwitch;
 import io.github.maltenn.skyblockultimate.api.skyblock.Sidebar;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
@@ -101,7 +101,7 @@ public final class DoorKeys implements Feature {
         fromMap = context.own(values.publish(NEAREST_DOOR_MAP));
 
         context.own(this::reset);
-        context.on(ProfileChanged.class, change -> reset());
+        ProfileSwitch.on(context, this::reset);
         context.on(SidebarChanged.class, change -> sidebar(change.sidebar()));
         context.on(MobsUpdated.class, update -> fresh = watching != null);
         ChatPatterns chat = context.service(ChatPatterns.class);
