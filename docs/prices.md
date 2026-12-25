@@ -100,7 +100,9 @@ enchanted books with one enchantment `ENCHANTMENT_<NAME>_<LEVEL>` (also the Baza
 pets `<TYPE>;<tier index>` (COMMON 0 to MYTHIC 5); runes `<NAME>_RUNE;<level>`; potions
 `POTION_<NAME>;<level>`; attribute shards `SHARD_<NAME>`, read from the item's name because its data does not say
 which shard it is. `Prices.idForName` also finds shards and single books, which Hypixel's item list does not hold, as
-long as the Bazaar trades them (`ProductNames`). Looting books are the products
+long as the Bazaar trades them (`ProductNames`). About a hundred names belong to several items (Cactus is the crop and a
+builder's block): the one the Bazaar trades wins, then an id without `BUILDER_`, then one an NPC buys (#1454). A list of sack items
+would change none of them (checked against all 111 on 2026-12-24). `catalogVersion()` moves on when the Bazaar has loaded. Looting books are the products
 `ENCHANTMENT_LOOTING_NEW_<LEVEL>`: Hypixel can still list the old ones, without orders. `Prices.value(item)` is the Bazaar sell price, else lowest BIN, else NPC.
 Pet leveling asks for `<TYPE>;<tier>+100` and `<TYPE>;<tier>+200` (NEU convention) and shows no profit until the data repository publishes those keys in its prices release ([data PR 4](https://github.com/Maltenn/SkyblockUltimate-Data/pull/4), waiting for Marc). They hold the cheapest pet that is at least that level; pets with a Tier Boost are left out.
 
@@ -192,6 +194,7 @@ the title and size only. Check the optional Harp step in The Park.
 | [`items.bazaar_key`](#bazaar-key-itemsbazaar_key) | F8 over an item opens its Bazaar page, or searches the auctions | `bazaar_key.auction` |
 | [`items.sack_key`](#sack-key-itemssack_key) | F7 over an item, or with it in hand, takes it from your sacks | `sack_key.amount`, `.hint` |
 | [`items.supercraft_loss`](#supercraft-loss-guard-itemssupercraft_loss) | Asks for a second click when the materials sell for far more than the result | `supercraft_loss.min_loss`, `.min_percent`, `.allow` |
+| [`items.compact_recipe`](#compact-recipe-key-itemscompact_recipe) | A key over a material opens the recipe of its enchanted or compact form | (key in Controls) |
 | `items.price_history` | Hover shortcut (bind in Controls), `/sbu history` or `/sbu history <name>` | `price_history.open` |
 | `items.price_tooltips` | Bazaar buy/sell, lowest BIN, NPC, per item and per stack | `price_tooltips.bazaar`, `.lowest_bin`, `.npc`, `.stack` |
 | `items.ah_undercut` | Stack price, typical BIN, estimated proceeds, Tab in the sign, what you keep of a typed price and `/sbu fee` | `ah_undercut.panel`, `.sign`, `.undercut`, `.outlier_percent`, `.fees` |
@@ -1863,7 +1866,8 @@ A reforge is its stone plus the fee to apply it, from `reforge_fees.tsv`: built 
 beside it). It also maps the reforge names item data really carries: `warped` is Hyper and
 `aote_stone` is Warped. Both count at 60 % in the estimate and in full in **Cost to build**.
 Efficiency contributes only through Silex on drills and pickaxes, one per level above V up to five.
-Each distinct blade scroll counts once, up to three. Etherwarp includes both Conduit and Merger.
+Boosters on foraging gear count every tier up to the one installed, since a higher one is an upgrade put on top
+(`booster_tiers`, #1454). Each distinct blade scroll counts once, up to three. Etherwarp includes both Conduit and Merger.
 
 Hold Shift for normal stars with essence and materials, master stars, earlier prestige tiers,
 enchants and ultimates, books, gems, gem slots, reforge with its fee, scrolls, mods, installed parts and enrichment.
@@ -1885,7 +1889,8 @@ tuners, an enriched accessory, a dyed or skinned helmet, a runed item and a Necr
 scrolls. SkyHanni's SkyBlockItemModifierUtils.kt reads `artOfPeaceApplied`, `bookworm_books`, `jalapeno_count`,
 `wet_book_count`, `levelable_overclocks`, `sack_pss`, `polarvoid`, `wood_singularity_count`,
 `mana_disintegrator_count`, `tuned_transmission` and `farming_for_dummies_count` live.
-Check every other field name and shape in `value_upgrades.tsv`, the modifier ids in
+`booster_tiers` (kind to tier) is read by SkyHanni's pull request 6696 and Cariboustonks (`Modifiers.java`); none of our
+recordings holds a boosted axe. Check every other field name and shape in `value_upgrades.tsv`, the modifier ids in
 `reforge_fees.tsv` and whether `enchantments` reports actual stacking levels.
 Compare one unlock price at the Gemstone Grinder with the **Gem slots** row, and one fee in the Anvil
 or at the Blacksmith with the reforge row. The `gemstone_slots` field names come from SkyHanni's
@@ -1893,7 +1898,7 @@ or at the Blacksmith with the reforge row. The `gemstone_slots` field names come
 Hypixel list was out of reach when this was written.
 
 Outside #462 are craft cost as a base and comparable copies (need an auction job in the data repo),
-free built-in enchant exceptions (need an item list), boosters, attribute shards, pets and their
+free built-in enchant exceptions (need an item list), attribute shards, pets and their
 items or skins, wardrobe and equipment set totals, moving the tables to the data repo and
 tooltip styling.
 
@@ -3590,6 +3595,11 @@ shows a warning for carried devices that are on or whose status is unknown.
 Deletion takes priority if both kinds list the same stack. Only hotbar and main
 inventory slots contribute to warnings and the overview.
 
+**The compactors of one skill** (`PERSONAL_COMPACTOR_FARMING_4000` and five more, #1454) keep nothing on the item. Their menu
+is read whenever the player opens it, page by page, and remembered per profile (`SkillCompactors`): the tooltip and the card list
+the enabled items, or say `Open it once to see its items`. They compact what lies in the Sacks, so no stack gets a warning, and
+nobody has seen a switch for the whole device, so they carry no mark and no On or Off.
+
 Show **Compactors** in the HUD editor for one card with device icons, status chips
 and item icons. It starts hidden. The shared HUD may fold long cards into a
 shorter summary. The editor shows the full card. Inventory hover panels receive
@@ -3615,7 +3625,8 @@ reconfigured device with `kind` (compactor/deletor), `tier`, `items` and `status
 ### Not verified yet
 
 Record each tier of both devices in the `compactor` playtest. Check field names,
-zero-based slots, byte versus boolean flags, whether compactors have a separate
+zero-based slots, byte versus boolean flags, the menu of a skill compactor (title and `ENABLED` come from SkyHanni's
+pull request 6633 alone; our recordings hold the items but not the menu), whether compactors have a separate
 active flag and whether lore repeats status or contents. Count menu slots for
 4000 through 7000. Skyblocker suggests 1/3/7/12 and SkyHanni suggests 7/14/21/28.
 We use the first set only as hints and never claim empty slot counts.
@@ -4107,6 +4118,17 @@ sums on Shift.
 
 `items.supercraft_loss_stopped` fires for each stopped click with `item` and `loss`. Not verified live: whether a Shift
 click crafts at once or only raises the amount.
+
+## Compact recipe key (items.compact_recipe)
+
+Bind **Compact recipe of hovered item** in Controls; it starts unbound. Hover Cobblestone in your inventory, a sack or
+any menu and press it: Enchanted Cobblestone's recipe opens with `/viewrecipe ENCHANTED_COBBLESTONE`, ready for Supercraft. Press
+again over the result for the next step. One physical press sends at most one command, as with the Bazaar key.
+
+The form comes from the recipes the mod ships, not from the word "Enchanted", so gems, blocks and Lotus work too. It is a
+crafting recipe of this item alone, that gives fewer than it takes and that the Bazaar sells (armor, hats and talismans are not sold
+there). With several, the one from 160 wins, then the one that takes most: Carrot leads to Enchanted Carrot, not to the candy.
+On 2026-12-24 that gave 217 materials a form. Forge recipes are left out. Not verified live: the command over a sack row.
 
 ## Price history link (items.price_history)
 

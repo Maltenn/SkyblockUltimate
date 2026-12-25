@@ -367,8 +367,9 @@ Switch to the Dicer and the warning clears immediately. The check only observes 
 - `garden.tool.breaks` requires 3 observations of one crop within 3 seconds (1–10).
   Block and drop counts stay separate. One stray mushroom in a cane row won't change the
   confirmed crop. Sunflower and Moonflower share a hoe.
-- With no crop evidence for 3 seconds, four Farming XP gains in that window with an unchanged
-  `mined_crops` (or `farmed_cultivating` if absent) give the `counter` hint **Crops not counting**.
+- With no crop evidence for 3 seconds, four Farming XP gains in that window and `mined_crops` (or `farmed_cultivating`
+  if absent) unchanged through 30 seconds of farming give the `counter` hint **Crops not counting**. How often Hypixel sends the
+  counter is not known: none of our recordings holds one, so it may only be late (#1454).
   The crop and icon stay unknown. Turn off `counter_check` to disable this estimate.
 
 Under `garden.tool`, `title` and `sound` default on. `chat`, `no_tool_warn` (farming without a tool)

@@ -31,6 +31,7 @@ order book > items.bazaar_graph
 bz chart > items.bazaar_graph
 open item in bazaar hotkey > items.bazaar_key
 f8 > items.bazaar_key
+open enchanted form recipe hotkey > items.compact_recipe
 bazaar daily limit > items.bazaar_limit
 15 billion limit > items.bazaar_limit
 highlight outbid orders > items.bazaar_orders
@@ -300,7 +301,6 @@ best thing to buy with chocolate > items.chocolate_shop
 truffle ready to evolve > items.evolving
 page number on auction deals > items.ah_browser
 cheapest galatea fish > items.coral_fish
-crafting table steps > items.crafting_helper
 rename my sword > items.custom_look
 bid on dark auction > items.dark_auction
 buy list > items.shopping_list

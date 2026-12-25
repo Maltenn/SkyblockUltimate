@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.item.UpgradeCost;
 import io.github.maltenn.skyblockultimate.core.data.DataFormatException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -21,6 +22,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
+import java.util.stream.Stream;
 
 /**
  * The appearance of every SkyBlock item, by SkyBlock id ({@code ASPECT_OF_THE_END}). Immutable,
@@ -60,7 +62,9 @@ public final class ItemCatalog {
     final Map<String, MuseumEntry> museum;
     private final long lastUpdated;
     private final int skipped;
-    private volatile Map<String, String> byName;
+    private volatile Map<String, List<String>> byName;
+    private final Comparator<String> likelier = Comparator.comparing((String id) -> id.startsWith("BUILDER_"))
+            .thenComparing(id -> npcSellPrice(id).orElse(0) <= 0).thenComparing(Comparator.naturalOrder());
 
     private ItemCatalog(Map<String, ItemAppearance> items, Map<String, Double> npcPrices,
                         Map<String, Double> motesPrices, Map<String, String> names,
@@ -429,19 +433,25 @@ public final class ItemCatalog {
         return Optional.ofNullable(names.get(skyblockId.toUpperCase(Locale.ROOT)));
     }
 
-    /**
-     * The id for a display name, any letter case, colour codes ignored. When several items share a
-     * name, the first in the list wins.
-     */
+    /** The first of {@link #idsForName}, which is right in nearly every case without knowing the Bazaar. */
     public Optional<String> idForName(String displayName) {
-        Map<String, String> index = byName;
+        return idsForName(displayName).stream().findFirst();
+    }
+
+    /**
+     * The ids of a display name, any letter case, colour codes ignored. About a hundred names belong to several items.
+     * The likelier meaning comes first: a builder's copy of a block ({@code BUILDER_CACTUS}, NPC 10) after the crop
+     * itself, then what an NPC buys, then the alphabet.
+     */
+    public List<String> idsForName(String displayName) {
+        Map<String, List<String>> index = byName;
         if (index == null) {
-            Map<String, String> built = new java.util.HashMap<>();
-            names.forEach((id, name) -> built.merge(name.toLowerCase(Locale.ROOT), id, (a, b) -> a.compareTo(b) <= 0 ? a : b));
+            Map<String, List<String>> built = new HashMap<>(names.size() * 2);
+            names.forEach((id, name) -> built.merge(name.toLowerCase(Locale.ROOT), List.of(id), (a, b) ->
+                    Stream.concat(a.stream(), b.stream()).sorted(likelier).toList()));
             byName = index = Map.copyOf(built);
         }
-        String key = displayName.replaceAll("§.", "").strip().toLowerCase(Locale.ROOT);
-        return Optional.ofNullable(index.get(key));
+        return index.getOrDefault(displayName.replaceAll("§.", "").strip().toLowerCase(Locale.ROOT), List.of());
     }
 
     /** Stand skin to item id. Prefer a deployable when the catalogue reuses a skin. */
