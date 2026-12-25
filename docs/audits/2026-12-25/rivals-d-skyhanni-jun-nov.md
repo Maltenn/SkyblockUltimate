@@ -125,9 +125,9 @@ read next to theirs, not that it was seen live.
 | 4c2efbd9 | 2026-06-03 | Fix: Hoppity unclaimed notification never sending after game restart (#5808) | had it already: collected eggs are kept with the time of their cycle, so a restart or a new year does not mix them up. |
 | 76039122 | 2026-06-02 | Fix: Don't fire ItemAddEvent for armor slots (#5819) | had it already: moving armor is no gain. |
 
-## Opened, no verdict
+## Verdict in two more files
 
-These 90 were opened and showed nothing to fix at first sight, but were not compared line by line with our code:
+These 90 got their verdict in a second pass: the first 45 in [rivals-h](rivals-h-skyhanni-first.md), the last 45 in [rivals-i](rivals-i-skyhanni-second.md).
 
 - 07716a43 Fix: /call Abiphone Contact Name Fallback (#6632)
 - 8e205abb Fix: Dungeon detection not working after update (#6565)

@@ -152,6 +152,7 @@ Read the last one before picking up anything the other side started.
   round from those dates). Coins for a tracker come from the experimental `FoundCoins.in(...)`, never from
   `PurseChanged.difference()` alone: sales and collected auctions are no loot. Sack loot goes through `SackGains`, so
   what a compactor makes counts once.
+  Round 19 (#1501) did the same for their fixes from 2026-06-01 on (about 1,170, files rivals-d to rivals-i there).
 
 - **Batch #1205 (2026-12-23):** City Project (`items.city_project`), Fruit Bowl (`everyday.fruit_bowl`), clear shortbows
   (`items.shortbow_overlay`, adds the experimental `CooldownShades`), Harp lanes (`items.harp`, adds the experimental
