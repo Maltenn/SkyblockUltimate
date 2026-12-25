@@ -59,6 +59,10 @@ final class EffectBook {
             if (!old.source.equals("tab") && now - old.observed < 60000) return;
             long rounding = seconds >= 3600 ? 3600000 : 60000;
             if (old.source.equals("menu") && old.deadline - deadline > rounding) return;
+            // "4 days" stands there for up to a day: a time we count that still fits it is the better one.
+            long unit = seconds % 86400 == 0 ? 86400 : seconds % 3600 == 0 ? 3600 : seconds % 60 == 0 ? 60 : 1;
+            long left = remaining(old, now);
+            if (seconds > 0 && left >= seconds && left < seconds + unit) return;
         }
         boolean paused = group(name).equals("mixin") && !timers.containsKey(GOD);
         boolean warned = old != null && old.warned && !source.equals("chat");
