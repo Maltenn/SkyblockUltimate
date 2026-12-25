@@ -94,6 +94,8 @@ when is interest paid > everyday.bank_interest
 coins lost on death > everyday.bank_interest
 archfiend dice profit > everyday.dice_ledger
 how much did i lose on dice > everyday.dice_ledger
+archfiend helmet profit > everyday.helmet_ledger
+what did my helmet delete > everyday.helmet_ledger
 inventory full > everyday.full_inventory
 free slots > everyday.full_inventory
 invetory full warning > everyday.full_inventory

@@ -435,6 +435,25 @@ Values: `dice.rolls`, `sixes`, `sevens`, `coins_in`, `coins_out`, `net`, `net_te
 `total_net`, `total_text`, `break_even`, and `normal` and `high` per dice. Trigger `dice.rolled`: dice
 (`normal` or `high`), number, paid, earned, net, unpriced.
 
+## Archfiend Helmet (`everyday.helmet_ledger`)
+
+Counts what your High Class Archfiend Helmet doubled and deleted, item by item, per profile (#1504). The card is
+hidden until you show it in `/sbu hud`; then it appears for a while after a doubled or deleted drop, with the coins
+won and lost and the four items that moved the most coins.
+
+- `period` picks this SkyBlock year (default, one mayor's term), this session or all time. The all-time result stands
+  below the other two. `/sbu tracker reset everyday.helmet_ledger` starts a new session.
+- Prices are today's (NPC prices on Ironman, Stranded and Bingo), before tax and fees. An item nobody knows a price
+  of says "No price" and is left out of the coins.
+- The amount in the line is what dropped: `DOUBLED … x3` won three more, `DELETED … x3` lost three.
+- A pet needs the color of its name for a price. A dye counts only when its broadcast names you.
+- It counts from the version that brought it. A profile keeps up to 400 different items.
+
+The Rare drops card keeps its own small session row, which only knows drops that have a drop line.
+Values: `helmet_ledger.doubled`, `deleted`, `net` for the chosen time.
+
+**Not verified live:** both lines are read by SBO and Feesh, not yet by us. Whether a pet's name keeps its color there is unknown.
+
 ## Frozen Treasure (#820, `everyday.frozen_treasure`)
 
 On by default in Jerry's Workshop. Each announcement counts one treasure. The tracker

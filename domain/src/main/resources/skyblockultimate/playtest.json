@@ -2597,6 +2597,7 @@
             "Play both add-ons, then start Superpairs at any tier",
             "Turn two mismatched cards, then a twin of an earlier card",
             "Hover a hidden card you have seen",
+            "Open the table's RNG meter and hover three drops",
             "Use a powerup if one turns up, then finish the round"
           ],
           "judge": [
@@ -2604,13 +2605,15 @@
             "Remembered cards keep showing their item",
             "The partner of the card you turned is marked",
             "Clicks left and counts match the menu",
-            "Nothing is learned from the end reveal"
+            "Nothing is learned from the end reveal",
+            "RNG meter drops show a price"
           ],
           "features": [
             "item-experiment-pairs"
           ],
           "enable": [
-            "items.superpairs"
+            "items.superpairs",
+            "items.price_tooltips"
           ],
           "optional": true
         },
@@ -11732,12 +11735,14 @@
           "todo": [
             "Record with /sbu record before digging",
             "Dig until a Sphinx asks a question",
-            "Read the mark, then click the answer yourself"
+            "Read the mark, then click the answer yourself",
+            "Turn on Clear answered questions from chat, answer another"
           ],
           "judge": [
             "A green check sits after the right option",
             "Clicking the marked option still answers",
             "Card shows while the question is open",
+            "With clearing on: only the result line stays",
             "Note the wrong-answer line, word for word",
             "Note how many questions one Sphinx asks"
           ],
@@ -12351,6 +12356,26 @@
           ],
           "enable": [
             "everyday.dice_ledger"
+          ],
+          "optional": true
+        },
+        {
+          "id": "helmet_ledger",
+          "title": "Archfiend Helmet results",
+          "where": "Anywhere, only if you own the helmet",
+          "todo": [
+            "Show the Archfiend Helmet card in /sbu hud",
+            "Fight with the helmet on until a drop is doubled or deleted"
+          ],
+          "judge": [
+            "The item and its amount are counted once",
+            "Needs recording: the line of a pet and of a dye"
+          ],
+          "features": [
+            "qol-helmet-ledger"
+          ],
+          "enable": [
+            "everyday.helmet_ledger"
           ],
           "optional": true
         },
