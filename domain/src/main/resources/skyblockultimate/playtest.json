@@ -5211,7 +5211,8 @@
             "Marker sits on the treasure; if not, note where it was",
             "Food named right, carried chip right",
             "Card clears after the hand-in",
-            "Note the found-treasure and thank-you lines"
+            "Note the found-treasure and thank-you lines",
+            "Marker goes when you open the treasure chest"
           ],
           "features": [
             "nav-barn"
@@ -5350,7 +5351,8 @@
             "Bait used rises by about one per cast",
             "Moving bait and switching tools cost nothing",
             "The trophy fish counts once at its fillet value",
-            "Fish that go into sacks count once"
+            "Fish that go into sacks count once",
+            "Details list the sums by kind of catch"
           ],
           "features": [
             "fish-profit-coverage",
@@ -6496,12 +6498,14 @@
           "todo": [
             "Add Mining Speed to Stats in /tab and open /hotm",
             "Aim a drill at Jade, then use Mining Speed Boost",
-            "Aim at Ruby, Topaz and one 0.27 gem; time one block"
+            "Aim at Ruby, Topaz and one 0.27 gem; time one block",
+            "Turn on Smooth cracks, mine a few blocks, then turn it off"
           ],
           "judge": [
             "Gem name matches the glass color",
             "Ticks and speed gap match the observed break time",
-            "Boost changes the estimate when tab speed rises"
+            "Boost changes the estimate when tab speed rises",
+            "Last crack shows about when the block goes, never after"
           ],
           "features": [
             "mine-breakpoints"
@@ -10369,7 +10373,8 @@
             "Guides line up with zombies, wool, holes and fireballs",
             "No alert after the warp",
             "Note the end grade, Time format and negative Force tags",
-            "Note Difficulty names and the protection lines"
+            "Note Difficulty names and the protection lines",
+            "With a Dojo quest, its test is outlined with the rank"
           ],
           "features": [
             "crimson-dojo"
@@ -12908,7 +12913,8 @@
           ],
           "judge": [
             "XP, tier cost and rewards against the menu",
-            "Boss is highlighted, kill time and profit are logged"
+            "Boss is highlighted, kill time and profit are logged",
+            "Without a sack, picked-up boss loot adds to the profit"
           ],
           "features": [
             "slayer-quest",

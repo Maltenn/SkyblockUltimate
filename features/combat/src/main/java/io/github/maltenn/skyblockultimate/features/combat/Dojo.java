@@ -7,6 +7,8 @@ import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.feature.OneVoice;
 import io.github.maltenn.skyblockultimate.api.hud.*;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
+import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.track.*;
@@ -19,8 +21,11 @@ import java.util.*;
 @RegisterFeature(id = "combat.dojo", islands = {"crimson_isle"})
 public final class Dojo implements Feature {
     private static final String ID = "combat.dojo";
+    private static final int QUEST_COLOR = 0xFF7DCFFF;
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".card", true);
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".menu_panel", true).more();
+    /** Marks the tests an open faction quest waits for. */
+    public static final Setting<Boolean> QUEST_MARK = Setting.toggle(ID + ".quest_mark", true).more();
     public static final Setting<Boolean> LINE = Setting.toggle(ID + ".rank_line", true).more();
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false);
     public static final Setting<Boolean> FORCE = DojoTest.Force.enabled;
@@ -61,6 +66,9 @@ public final class Dojo implements Feature {
     private DojoGuides guides;
     private MenuPanels panels;
     private Subscription panel;
+    private SlotOverlays overlays;
+    private Subscription marks;
+    private Map<DojoTest, String> goals = Map.of();
     private DojoRun run = new DojoRun();
     private DojoBook book;
     private boolean baseline, newBest, recent, inArea;
@@ -79,6 +87,7 @@ public final class Dojo implements Feature {
         guides = new DojoGuides(context);
         panels = context.service(MenuPanels.class);
         context.own(this::closePanel);
+        overlays = context.service(SlotOverlays.class);
         testOut = context.own(values.publish(ValueKey.of(ID + "_test", String.class)));
         pointsOut = context.own(values.publish(ValueKey.of(ID + "_points", Long.class)));
         rankOut = context.own(values.publish(ValueKey.of(ID + "_rank", String.class)));
@@ -113,6 +122,7 @@ public final class Dojo implements Feature {
         context.own(values.observe(SkyblockValues.SERVER, ignored -> reset()));
         context.own(values.observe(SkyblockValues.AREA, ignored -> area()));
         context.own(settings.onChange(PANEL, ignored -> menu()));
+        context.own(settings.onChange(QUEST_MARK, ignored -> menu()));
         context.own(settings.onChange(HUD, ignored -> publish()));
         context.own(settings.onChange(RESULT, ignored -> publish()));
         for (var test : DojoTest.values()) context.own(settings.onChange(test.enabled, ignored -> {
@@ -185,7 +195,14 @@ public final class Dojo implements Feature {
                 "difficulty", Objects.toString(run.difficulty, "")));
     }
 
+    /** The rank the open faction quest asks for in the running test, or null. */
     private String goal() {
+        return goals().get(run.test);
+    }
+
+    /** The rank each test still has to reach for an open faction quest. */
+    private Map<DojoTest, String> goals() {
+        var goals = new EnumMap<DojoTest, String>(DojoTest.class);
         for (var widget : state.tabList().widgets()) {
             if (!widget.name().equals("Faction Quests")) continue;
             for (var line : widget.lines()) {
@@ -193,10 +210,27 @@ public final class Dojo implements Feature {
                 if (!match.matches() || !match.group("status").equals("✖")) continue;
                 String name = match.group("name");
                 if (FactionQuest.classify(name, false) != FactionQuest.Category.Dojo) continue;
-                for (String rank : DojoRanks.RANKS) if (name.equals(run.test + " Rank " + rank)) return rank;
+                for (var test : DojoTest.values()) {
+                    for (String rank : DojoRanks.RANKS) {
+                        if (name.equals(test + " Rank " + rank)) goals.putIfAbsent(test, rank);
+                    }
+                }
             }
         }
-        return null;
+        return goals;
+    }
+
+    /** The test a faction quest waits for stands out, with the rank it needs in the corner. */
+    private void markQuests(String title) {
+        goals = settings.get(QUEST_MARK) ? goals() : Map.of();
+        if (goals.isEmpty()) return;
+        marks = overlays.addMenuSlots(Id.of(ID), (item, shown) -> {
+            if (!shown.title().equals(title)) return Optional.empty();
+            var name = DojoPatterns.TEST_ITEM.compiled().matcher(item.name());
+            String rank = name.matches() ? goals.get(DojoTest.valueOf(name.group("test"))) : null;
+            return rank == null ? Optional.empty()
+                    : Optional.of(SlotDecoration.outline(QUEST_COLOR).withCorner(rank, QUEST_COLOR & 0xFFFFFF));
+        });
     }
 
     private void rankUp() {
@@ -245,13 +279,15 @@ public final class Dojo implements Feature {
 
     private void closePanel() {
         if (panel != null) panel.close();
-        panel = null;
+        if (marks != null) marks.close();
+        panel = marks = null;
     }
 
     private void menu() {
         closePanel();
         var current = state.menu();
         if (inArea && current.isPresent() && DojoPatterns.MENU.compiled().matcher(current.get().title()).matches()) {
+            markQuests(current.get().title());
             long previous = book.total();
             boolean eligible = book.known && book.pending && !baseline;
             if (book.read(current.get())) {

@@ -18,6 +18,8 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.BlockUsed;
 import io.github.maltenn.skyblockultimate.api.world.*;
 import java.time.InstantSource;
 import java.util.List;
@@ -42,6 +44,8 @@ public final class BarnClues implements Feature {
     static final Id ARRIVED = Id.of("world.treasure_arrived");
     static final Id WANTS = Id.of("world.hiker_wants");
     private static final int COLOR = 0xff55aaff;
+    /** The places are not checked live, so a chest beside the marker is the one too. */
+    private static final double CHEST_NEAR = 3;
 
     private final TreasureHints table;
     /** The food is bought elsewhere, and a chest can wait for a trip: both outlive a warp. */
@@ -111,6 +115,9 @@ public final class BarnClues implements Feature {
         context.own(settings.onChange(HIKER, on -> {
             if (!on) clearRequest();
         }));
+        context.on(BlockUsed.class, event -> {
+            if (opened(event)) clearTreasure();
+        });
         book = KEPT.open(context);
         resume();
     }
@@ -145,6 +152,13 @@ public final class BarnClues implements Feature {
         if (!known) show();
         triggers.fire(HINT, Map.of("place", hint.place(), "known", known));
         if (known) track(true);
+    }
+
+    /** The chest itself is the end of the hunt: a right click on it at the place the riddle names. */
+    private boolean opened(BlockUsed event) {
+        if (book.hint == null || !event.block().endsWith("chest") || !here()) return false;
+        var at = book.hint.position().orElse(null);
+        return at != null && event.position().distanceTo(new Vec3(at.x(), at.y(), at.z())) <= CHEST_NEAR;
     }
 
     private void follow() {

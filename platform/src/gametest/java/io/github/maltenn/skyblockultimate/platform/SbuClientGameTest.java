@@ -300,6 +300,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 new Section("dungeon_map", 2, () -> DungeonMapGameTest.run(context, world, mod, this::check)),
                 new Section("steady_crops", 10, () -> SteadyCropsGameTest.run(context, world, mod, this::check)),
                 new Section("island_chests", 2, () -> new IslandChestsGameTest(context, world, mod, this::check).run()),
+                new Section("break_cracks", 6, () -> BreakCracksGameTest.run(context, world, mod, this::check)),
                 new Section("block_outline", 2, () -> BlockOutlineGameTest.run(context, world, mod, this::check)),
                 new Section("shulker_colors", 2, () -> ShulkerColorsGameTest.run(context, world, mod, this::check)),
                 new Section("social_players", 1, () -> SocialPlayersGameTest.run(context, mod, this::check)),

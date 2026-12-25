@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.render.BreakCracks;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -47,6 +48,8 @@ public final class Breakpoints implements Feature {
     public static final Setting<Boolean> STRONG_ARM = Setting.toggle(ID + ".strong_arm", true).more();
     public static final Setting<Long> PING_TICKS = Setting.wholeNumber(ID + ".ping_ticks", 0, 0, 4);
     public static final Setting<Boolean> ALERT = Setting.toggle(ID + ".alert_breakpoint", false);
+    /** The cracks of the block you mine grow evenly over the ticks worked out here. A picture only. */
+    public static final Setting<Boolean> CRACKS = Setting.toggle(ID + ".smooth_cracks", false);
 
     public static final ValueKey<String> BLOCK = ValueKey.of("mining.break_block", String.class);
     public static final ValueKey<Long> TICKS = ValueKey.of("mining.break_ticks", Long.class);
@@ -70,6 +73,7 @@ public final class Breakpoints implements Feature {
     private InstantSource clock;
     private Alerts alerts;
     private Triggers triggers;
+    private BreakCracks.Handle cracks;
     private ValuePublisher<String> block;
     private ValuePublisher<Long> ticks, millis, speed, nextTicks, nextMissing, powerMissing, precise;
     private ValuePublisher<Boolean> softcap, partial;
@@ -88,6 +92,7 @@ public final class Breakpoints implements Feature {
         clock = context.service(InstantSource.class);
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
+        cracks = context.own(context.service(BreakCracks.class).show());
         block = context.own(values.publish(BLOCK));
         ticks = context.own(values.publish(TICKS));
         millis = context.own(values.publish(MILLIS));
@@ -113,7 +118,7 @@ public final class Breakpoints implements Feature {
             update();
         });
         for (var setting : List.of(HUD, TOOL_ONLY, SPEED_OVERRIDE, PROFESSIONAL, LAPIDARY, STRONG_ARM,
-                PING_TICKS, ALERT)) {
+                PING_TICKS, ALERT, CRACKS)) {
             context.own(settings.onChange(setting, ignored -> update()));
         }
         context.scheduler().every(2, this::poll);
@@ -166,6 +171,7 @@ public final class Breakpoints implements Feature {
     }
 
     private void clearTime() {
+        cracks.set(BreakCracks.Pace.NONE);
         ticks.clear();
         millis.clear();
         precise.clear();
@@ -275,6 +281,9 @@ public final class Breakpoints implements Feature {
         }
         ticks.set(current.count());
         millis.set(current.count() * 50);
+        // An estimate for a block nobody has confirmed would draw a guess.
+        cracks.set(settings.get(CRACKS) && !current.unverified()
+                ? new BreakCracks.Pace(target, (int) Math.min(current.count(), 10_000)) : BreakCracks.Pace.NONE);
         if (current.aimed() > 0) precise.set(current.aimed());
         else precise.clear();
         softcap.set(current.count() == 4);

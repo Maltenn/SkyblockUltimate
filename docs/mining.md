@@ -1136,6 +1136,17 @@ Open `/hotm` once for perk levels. Missing relevant perks leave a partial estima
 A low Breaking Power line replaces ticks with the required BP. Without readable BP,
 the estimate assumes the block can be broken and leaves the shortfall unknown.
 
+### Smooth cracks (`mining.breakpoints.smooth_cracks`, off)
+
+The server sends the cracks of the block you mine in jumps and late. With this on, they grow evenly over the ticks worked
+out above. Only the picture changes: nothing is sent, and the block goes when the server says so.
+
+- Only the block you are breaking right now, and only kinds the table has from block data, not estimates.
+- Never behind the server's own cracks. At the last one ours waits for the block to go.
+- The ticks leave out `ping_ticks`. An ability that changes your Mining Speed changes the pace without starting over.
+- Drawn through the experimental `BreakCracks` api. Without its hook (`/sbu diagnostics`, "Block cracks") the game's own
+  cracks stay. **Not checked live:** how well the end meets the real break with a high ping.
+
 ### Block table
 
 [Mining snapshot](game/mining.md) (Fandom, 2026-12-14). For strength S and positive
