@@ -422,11 +422,12 @@ public final class GoldenFish implements Feature {
             rows.add(Ui.row("Leaves in", format(c.leaves), c.leaves <= c.danger ? Tone.DANGER : Tone.NEUTRAL));
         } else {
             boolean window = c.phase == State.WINDOW || c.phase == State.OVERDUE;
-            value = Ui.value("waited " + format(c.elapsed));
+            value = Ui.value(c.elapsed < 0 ? "Not started" : "waited " + format(c.elapsed));
             Tone urgency = c.left < 0 ? Tone.NEUTRAL : c.left < 5 ? Tone.DANGER
                     : c.left <= Math.max(c.warn, CARD_WARN_SECONDS) ? Tone.WARNING : Tone.NEUTRAL;
             if (c.left >= 0) rows.add(Ui.row("Cast within", format(c.left), urgency));
-            if (c.issue.equals("water")) rows.add(Ui.hint("The last cast was in water"));
+            if (c.issue.equals("water")) rows.add(Ui.hint("Last cast was in water, use lava"));
+            else if (c.left < 0) rows.add(Ui.hint("Cast into lava to start"));
             if (c.phase == State.WAITING) {
                 rows.add(Ui.row("Earliest", "in " + format(c.first)));
                 rows.add(Ui.row("Latest", "in " + format(c.last)));
@@ -435,7 +436,7 @@ public final class GoldenFish implements Feature {
                 rows.add(Ui.row("Spawn window", c.share + "% passed"));
                 boolean late = c.phase == State.OVERDUE;
                 rows.add(Ui.meter(c.share / 100f, late ? Tone.WARNING : Tone.ACCENT));
-                if (late) rows.add(Ui.hint("Past the usual window"));
+                if (late) rows.add(Ui.hint("Later than usual, keep casting"));
             }
         }
         if (c.previous >= 0) {

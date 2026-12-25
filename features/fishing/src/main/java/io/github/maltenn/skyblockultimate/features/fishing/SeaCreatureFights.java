@@ -333,8 +333,8 @@ public final class SeaCreatureFights implements Feature {
     private record Row(String name, String detail, long meter) {
         static Row of(Fight fight, Instant now, boolean target) {
             double pct = fight.percent();
-            String detail = (fight.own() ? "" : "Other · ") + compact(fight.health())
-                    + (fight.maximum().isPresent() ? "/" + compact(fight.maximum()) : "") + " HP";
+            String detail = (fight.own() ? "" : "Other · ") + (fight.health().isEmpty() ? "HP unknown"
+                    : compact(fight.health()) + (fight.maximum().isPresent() ? "/" + compact(fight.maximum()) : "") + " HP");
             if (fight.immune() > 0) detail += " · immune " + fight.immune() + "s";
             if (fight.firstHit().isPresent()) detail += " · " + fight.seconds(now) + "s in";
             return new Row(fight.species().name(), detail, target ? Math.round(pct) : -1);
@@ -351,7 +351,7 @@ public final class SeaCreatureFights implements Feature {
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 4, 1f))
                 .content(SeaCreatureFights::content).activity(OWN, KILL_LAST_TENTHS)
                 .preview(OWN, 1L).preview(KILL_LAST_TENTHS, 29L)
-                .preview(CARD, new Rows(List.of(new Row("Thunder", "8M/20M❤ · 7s in", 40)),
+                .preview(CARD, new Rows(List.of(new Row("Thunder", "8M/20M HP · 7s in", 40)),
                         List.of(new Summary("Sea Walker", 12, "avg 3.1s · best 2.4s")), "Last Sea Walker 2.9s"))
                 .build();
     }

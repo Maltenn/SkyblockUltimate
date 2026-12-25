@@ -50,7 +50,7 @@ final class BarnAlarm {
             warned = cycle.oldest();
         }
         if (limits.timeAlert() && !timed && own > 0 && cycle.since().orElse(-1) >= limits.seconds()) {
-            alarms.add(new Alarm("time", "Barn timer · " + SkyblockCalendar.countdown(Duration.ofSeconds(limits.seconds()))));
+            alarms.add(new Alarm("time", "Kill your creatures · " + SkyblockCalendar.countdown(Duration.ofSeconds(limits.seconds()))));
             timed = true;
         }
         return alarms;

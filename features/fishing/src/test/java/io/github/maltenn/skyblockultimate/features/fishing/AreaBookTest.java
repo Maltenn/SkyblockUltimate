@@ -51,7 +51,7 @@ class AreaBookTest {
         Drop scriptures = drop("bobbin_scriptures");
         assertTrue(book.rate(vial).isEmpty());
         book.caught(crimson, SeaCreatureCatalog.byKey("lord_jawbus").orElseThrow(), 2);
-        assertEquals("Vial ×0 · 2 since · 0.5% chance", book.rows(crimson, 200).drops());
+        assertEquals("Vial ×0 · none in 2 · 0.5% chance", book.rows(crimson, 200).drops());
         assertEquals(2, book.dropped(crimson, vial, 1));
         assertEquals("Vial ×1 · 1 in 2 · 0.5% chance", book.rows(crimson, 200).drops());
         book.caught(crimson, SeaCreatureCatalog.byKey("thunder").orElseThrow(), 1);

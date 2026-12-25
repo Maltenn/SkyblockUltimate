@@ -95,7 +95,7 @@ class LootshareRangeTest {
         game.accept(new Facts.Entities("Me", 20, 64, 0, rows));
         assertEquals(2L, values.get(LootshareRange.VISIBLE).orElseThrow());
         String card = LootshareRange.content(values).toString();
-        assertTrue(card.contains("1 of 2 creatures in range"), card);
+        assertTrue(card.contains("text=Creatures in range,") && card.contains("text=1/2,"), card);
     }
 
     @Test

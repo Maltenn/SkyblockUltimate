@@ -116,6 +116,6 @@ record AreaBook(Tracker tracker) {
                 .map(this::summary).orElse("");
         String hint = last().map(s -> "Last " + s.name() + " · " + Math.round(tracker.total(s.counter())) + " caught"
                 + " · 1 per " + Math.round(average(s.key()).orElse(0)) + " catches").orElse("");
-        return new Rows(text.toString(), warning, drops, text.length() == 0 ? "No creature data yet" : hint);
+        return new Rows(text.toString(), warning, drops, text.length() == 0 ? "Counts start with your next catch" : hint);
     }
 }
