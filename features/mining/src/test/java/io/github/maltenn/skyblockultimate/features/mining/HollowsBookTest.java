@@ -35,9 +35,9 @@ class HollowsBookTest {
             assertFalse(book.learn("a", place, bad, Evidence.MANUAL, 0));
         for (int i = 0; i < 9; i++) book.learn("a" + i, place, p, Evidence.MANUAL, 0);
         assertTrue(book.spots("a0").isEmpty());
-        book.arrive("a1", 520 * 60_000L);
+        book.arrive("a1", 700 * 60_000L);
         assertFalse(book.spots("a1").isEmpty());
-        book.arrive("a1", 520 * 60_000L + 1);
+        book.arrive("a1", 700 * 60_000L + 1);
         assertTrue(book.spots("a1").isEmpty());
     }
 
@@ -50,9 +50,9 @@ class HollowsBookTest {
         assertEquals(1, book.exploredVersion());
         book.arrive("b", 1);
         assertEquals(0, book.explored("b").count());
-        book.arrive("a", 520 * 60_000L);
+        book.arrive("a", 700 * 60_000L);
         assertTrue(book.explored("a").snapshot().get(8));
-        book.arrive("a", 520 * 60_000L + 1);
+        book.arrive("a", 700 * 60_000L + 1);
         assertEquals(0, book.explored("a").count());
         book.explored("a").mark(9);
         book.forget("a");
@@ -86,12 +86,12 @@ class HollowsBookTest {
         assertEquals(new HollowsBook.Spot(p, Evidence.NPC, ""), next.spots("m12B").get(place));
         assertEquals(2, next.spots("m12B").size());
         assertEquals("{7, 9, 1023}", next.explored("m12B").snapshot().toString());
-        next.arrive("m12B", 1000 + 520 * 60_000L);
+        next.arrive("m12B", 1000 + 700 * 60_000L);
         assertEquals(2, next.spots("m12B").size());
-        next.arrive("m12B", 1001 + 520 * 60_000L);
+        next.arrive("m12B", 1001 + 700 * 60_000L);
         assertTrue(next.spots("m12B").isEmpty());
         var late = new HollowsBook();
-        late.load(text, 1001 + 520 * 60_000L);
+        late.load(text, 1001 + 700 * 60_000L);
         assertTrue(late.spots("m12B").isEmpty());
     }
 

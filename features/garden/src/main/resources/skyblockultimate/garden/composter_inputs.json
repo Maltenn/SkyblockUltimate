@@ -13,6 +13,6 @@
     "OIL_BARREL": 10000,
     "VOLTA": 10000
   },
-  "npc_buy": {"BIOFUEL": 20000},
+  "npc_buy": {"BIOFUEL": 5000},
   "confidence": "unverified"
 }

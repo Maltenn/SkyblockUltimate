@@ -38,7 +38,7 @@ public final class PickaxeAbility implements Feature {
 
     /** Base cooldowns from the wiki (the lowest tier's), in seconds. */
     static final Map<String, Long> BASE = Map.of("Mining Speed Boost", 120L, "Pickobulus", 60L,
-            "Tunnel Vision", 120L, "Maniac Miner", 60L, "Gemstone Infusion", 120L, "Sheer Force", 120L);
+            "Tunnel Vision", 120L, "Maniac Miner", 120L, "Gemstone Infusion", 120L, "Sheer Force", 120L);
     private static final String NAMES = "Mining Speed Boost|Pickobulus|Tunnel Vision|Maniac Miner|Gemstone Infusion"
             + "|Sheer Force|Anomalous Desire|Vein Seeker|Hazardous Miner";
 

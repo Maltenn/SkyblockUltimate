@@ -138,7 +138,9 @@ Center of the Forest stays. A question mark means evidence is missing.
 
 Lore supplies the cap and replaces the next cost exactly once. Level one normally
 uses a token. Sweep uses the cube of target level plus one. Daily Wishes projects
-the visible fixed step only, pending confirmation. Center is free. For other power
+the visible fixed step only, pending confirmation. Center of the Forest costs
+nothing, 50,000 and 100,000 Forest Whispers for levels 1 to 3; levels 4 and 5 cost Desert
+Whispers and show `?`. For other power
 costs we round log(price) / log(target + 1) to three decimals and require the
 floored prediction to match. One observation gives a tentative estimate. A different
 level confirms it. Conflicts discard the estimate and show a warning. These estimates
@@ -215,16 +217,16 @@ wrong style normally halve Sweep each. The server’s last amount wins.
 Start Fig at the trunk then cut branches. For Mangrove cut branches, trunk,
 then roots. The style cue repeats at most once every three seconds.
 
-The [documented curves](game/fishing-foraging-hunting.md) give clean logs
-of 3.21 ln(Sweep − 1.355) − 1.441 for Fig and 3.32 ln(Sweep − 40.986) − 6.589
-for Mangrove, floored at zero outside the domain or when negative. Classic
-woods cap at 35. The next whole log uses the inverse documented curve.
+Since 2026-08-24 every Galatea and Torrhus tree cuts whole logs, 20 at most, each at its own Sweep: Fig
+from 7 to 234, Mangrove from 50 to 1,055, Helix from 150 to 2,190 (steps from Skyblocker's SweepOverlay,
+LGPL-3.0-or-later; the foraging guide has the same). Classic woods cap at 35. **Next log at** shows the
+Sweep for one more. Branches are half as tough and follow steps nobody has published, so branch hits
+teach the estimate nothing.
 Each profile remembers 40 distinct Sweep readings per tree rounded to tenths.
 Two agreeing samples confirm a curve. Until then a tilde marks documented
 estimates. An error over 0.25 logs (2% above 12 logs) flags the largest
 residual and switches to measured amounts, interpolation, then the curve
-shifted by mean error outside the samples. Helix needs an exact or bracketed
-sample because it has no documented curve.
+shifted by mean error outside the samples.
 
 HotF Sweep adds one per level up to 50. We show the level beside Sweep
 and estimate the next cost in Forest Whispers as (level + 2)³. We read
@@ -255,9 +257,9 @@ matched lines with one local summary and leaves other chat visible.
 
 Record clean, thrown, wrong-style and combined hits on both Fig and Mangrove,
 a classic Hub or Park tree, Helix in Torrhus Canyon and Garden cleanup.
-Check whether Hypixel requires a chat option, the Stats line, the HotF Sweep
-icon and whether the game guarantees a first log (the formula gives 0.71
-at 50 Sweep on Mangrove). Both ∮ and the U+E023 icon work in chat and Stats.
+Check whether Hypixel requires a chat option, the Stats line and the HotF Sweep
+icon, whether Sweep Details now prints whole logs, and whether a throw halves the
+Sweep or the logs (we halve the logs, as Skyblocker does). Both ∮ and the U+E023 icon work in chat and Stats.
 
 Run `/sbu record`, enable Sweep in `/tablist` Stats and on Galatea hit a
 Fig trunk, start another Fig at a branch, throw at a Fig and start Mangrove
@@ -284,8 +286,7 @@ recent one. Putting the axe away or changing worlds clears pending throws.
 [Clean tree view](#clean-tree-view-foragingclean_trees) can hide the sparks while keeping these marks.
 
 The estimate starts with [Sweep](#sweep-349)'s per-profile clean count,
-falling back to documented curves (35 extra logs maximum in The Park).
-Helix needs samples. The multiplier starts at 0.5. Each matched throw without
+falling back to the documented steps (20 logs at most, or 35 extra in The Park). The multiplier starts at 0.5. Each matched throw without
 a style penalty gives final logs divided by base logs, limited to 0.05–1.5.
 We use the median of the last five on this profile. Equipment and temporary
 buff changes can take several throws to show up.

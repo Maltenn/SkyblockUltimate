@@ -730,7 +730,7 @@ Open **Composter** or **Composter Upgrades** for a read-only ranking by coins pe
 matter or fuel. The highlighted item in each list drives profit. Each count rounds down to
 avoid waste. The total buys that many items, and the gap shows how much one more would waste.
 Without tab readings the panel still ranks items. Missing prices drop out. Biofuel uses the
-cheaper of the Bazaar quote and the bundled shop price, including the shop alone when available.
+cheaper of the Bazaar quote and the bundled shop price (5,000 coins since 0.27.2), including the shop alone when available.
 
 **base** means unseen upgrades count as level zero. Open **Composter Upgrades** to save
 levels per profile. Cost divides the two inputs consumed in a cycle by expected Compost

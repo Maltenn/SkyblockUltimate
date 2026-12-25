@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.mining;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
@@ -39,6 +40,15 @@ class BlockTableTest {
 
     private String name(String id, String island, String area) {
         return BlockTable.lookup("minecraft:" + id, island, area).orElseThrow().name();
+    }
+
+    @Test
+    void gemstoneStrengths() {
+        var strengths = Map.of(Gem.Type.RUBY, 2500L, Gem.Type.TOPAZ, 3500L, Gem.Type.JASPER, 4000L, Gem.Type.ONYX, 4000L,
+                Gem.Type.AQUAMARINE, 4000L, Gem.Type.CITRINE, 4000L, Gem.Type.PERIDOT, 4000L);
+        for (var row : BlockTable.ROWS) {
+            row.gem().ifPresent(gem -> assertEquals(strengths.getOrDefault(gem, 3000L), row.strength(), row.name()));
+        }
     }
 
     @Test

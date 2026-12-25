@@ -603,6 +603,8 @@ class MiningTest {
         assertEquals(List.of(), harness.alerts());
         chat("You used your Mining Speed Boost Pickaxe Ability!");
         assertEquals(Optional.of(100L), values.get(PickaxeAbility.LEFT));
+        chat("You used your Maniac Miner Pickaxe Ability!");
+        assertEquals(Optional.of(120L), values.get(PickaxeAbility.LEFT));
     }
 
     @Test
