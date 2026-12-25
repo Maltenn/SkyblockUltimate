@@ -85,6 +85,7 @@
     "MultiPlayerGameModeMixin",
     "NameTagWidthMixin",
     "TextLettersMixin",
+    "TextCopiesMixin",
     "CulledNameMixin",
     "EntityFireMixin",
     "OwnNameMixin",

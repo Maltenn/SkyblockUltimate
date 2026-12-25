@@ -116,7 +116,8 @@ public final class KatUpgrade implements Feature {
     private static boolean hasNextStep(SkyblockItem item) {
         if (item.pet().isEmpty()) return false;
         for (String line : item.lore()) {
-            if (PetItemPatterns.KAT.compiled().matcher(line.strip()).matches()) return true;
+            // A word first: a matcher for every line of 36 pets costs too much.
+            if (line.contains("Kat") && PetItemPatterns.KAT.compiled().matcher(line.strip()).matches()) return true;
         }
         return false;
     }

@@ -296,9 +296,10 @@ public final class MenuTypes {
 
     /** The type of a cleaned menu title, with its detail, or empty if no type matches. */
     public static Optional<Recognised> recognise(PatternCatalog catalog, String title) {
+        String text = title.strip();
         for (Type type : ALL) {
-            Matcher matcher = catalog.compiled(type.pattern()).matcher(title.strip());
-            if (matcher.matches()) {
+            Matcher matcher = catalog.match(type.pattern(), text);
+            if (matcher != null) {
                 String detail = matcher.pattern().namedGroups().containsKey("detail") ? matcher.group("detail") : null;
                 if (detail == null && matcher.pattern().namedGroups().containsKey("page")) {
                     detail = matcher.group("page");

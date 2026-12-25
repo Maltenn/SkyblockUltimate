@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Election;
 import io.github.maltenn.skyblockultimate.api.skyblock.ElectionUpdated;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.core.FeatureToggles;
+import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.Kernel;
 import io.github.maltenn.skyblockultimate.core.StandardServices;
 import io.github.maltenn.skyblockultimate.core.alert.AlertCenter;
@@ -46,6 +47,8 @@ import java.util.Optional;
  * assert that a replay ran clean.
  */
 public final class ReplayHarness {
+    /** In a {@link CostMeter}: work the game does off the client thread. */
+    public static final Id BACKGROUND = Id.of("core.background");
     private static final Id TESTKIT = Id.of("testkit");
     private final List<String> errors = new ArrayList<>();
     private final List<String> alerts = new ArrayList<>();
@@ -112,7 +115,7 @@ public final class ReplayHarness {
                     this::recordError, kernel.clientThread(), services.motion());
             kernel.services().register(Hud.class, hud);
             standard = new StandardServices(kernel, session.values(), hud, services.clock(), services.folder(),
-                    Runnable::run, problem -> errors.add("problem: " + problem));
+                    ReplayHarness::background, problem -> errors.add("problem: " + problem));
             standard.setOutput(new ClientOutput() {
                 @Override
                 public void chat(String text) {
@@ -152,6 +155,16 @@ public final class ReplayHarness {
         kernel.events().subscribe(TESTKIT, InventorySnapshot.class, EventPriority.NORMAL, scene::items);
         kernel.events().subscribe(TESTKIT, WornSnapshot.class, EventPriority.NORMAL, scene::items);
         AfterEveryTest.built(this);
+    }
+
+    /** What the game's worker does. It runs at once here, so that every run is the same, but no feature is charged for it. */
+    private static void background(Runnable work) {
+        Id before = CostMeter.enter(BACKGROUND);
+        try {
+            work.run();
+        } finally {
+            CostMeter.leave(before);
+        }
     }
 
     public void election(Optional<Election.Snapshot> next) {

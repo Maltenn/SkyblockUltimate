@@ -45,6 +45,9 @@ final class GuideBook {
     private long lastSync = -1;
 
     static String fold(String text) {
+        int plain = 0;
+        while (plain < text.length() && text.charAt(plain) < 128) plain++;
+        if (plain == text.length()) return text.toLowerCase(Locale.ROOT); // nothing to take apart
         return Normalizer.normalize(text, Normalizer.Form.NFD).replaceAll("\\p{M}+", "").toLowerCase(Locale.ROOT);
     }
 

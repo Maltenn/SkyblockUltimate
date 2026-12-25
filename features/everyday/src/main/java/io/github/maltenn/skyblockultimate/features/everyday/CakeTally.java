@@ -45,6 +45,8 @@ final class CakeTally {
 
     void read(List<NameTag> tags, long now) {
         for (var tag : tags) {
+            // A word first: this reads every name in sight.
+            if (!tag.text().contains("Cakes") && !tag.text().contains("Souls")) continue;
             read(tag, "cakes", CakeCounterPatterns.EATEN, now);
             read(tag, "souls", CakeCounterPatterns.SOULS, now);
         }

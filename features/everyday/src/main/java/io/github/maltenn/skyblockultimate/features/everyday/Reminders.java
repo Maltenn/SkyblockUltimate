@@ -61,7 +61,7 @@ public final class Reminders implements Feature, ModCommands.Command {
         count = context.own(values.publish(ValueKey.of("reminders.count", Long.class)));
         next = context.own(values.publish(ValueKey.of("reminders.next", String.class)));
         nextSeconds = context.own(values.publish(ValueKey.of("reminders.next_seconds", Long.class)));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name(ID).settings(ID)
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Reminders").settings(ID)
                 .takesTurns("everyday.mayor", 30).rows(2).show(Show.WHEN_ACTIVE)
                 .happening(reader -> reader.get(CARD).isPresent())
                 .onClick(() -> { if (!book.due(clock.instant()).isEmpty()) done(""); })

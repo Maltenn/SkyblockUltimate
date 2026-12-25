@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.platform.ui;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.core.hud.VanillaLayout;
+import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
 import io.github.maltenn.skyblockultimate.platform.mixin.BossHealthOverlayAccessor;
 import java.util.Map;
 import java.util.Set;
@@ -51,6 +52,12 @@ public final class VanillaHudRects {
     private int subtitleWidth;
     private int titleTicks;
     private int failures;
+    private static final int SIDEBAR_TICKS = 5;
+    private Objective sidebar;
+    private int sidebarChanges = -1;
+    private int sidebarAge;
+    private int sidebarLines;
+    private int sidebarWidth;
 
     /** Called by {@code BossHealthOverlayMixin}; not for other use. */
     public static void bossOverlay(BossHealthOverlay overlay) {
@@ -151,6 +158,39 @@ public final class VanillaHudRects {
         return failures;
     }
 
+    /**
+     * Only after a packet changed the sidebar, and a few times a second for what comes without one: another font, or
+     * a mod that changes a line by itself.
+     */
+    private void measureSidebar(Minecraft client) {
+        Objective objective = client.level == null ? null
+                : client.level.getScoreboard().getDisplayObjective(DisplaySlot.SIDEBAR);
+        int changes = CaptureHooks.sidebarChanges();
+        if (objective == sidebar && changes >= 0 && changes == sidebarChanges && ++sidebarAge < SIDEBAR_TICKS) {
+            return;
+        }
+        int lines = 0;
+        int width = 0;
+        if (objective != null) {
+            Scoreboard scoreboard = client.level.getScoreboard();
+            Font font = client.font;
+            width = font.width(objective.getDisplayName());
+            for (PlayerScoreEntry entry : scoreboard.listPlayerScores(objective)) {
+                if (entry.isHidden() || lines >= MAX_SIDEBAR_LINES) {
+                    continue;
+                }
+                lines++;
+                width = Math.max(width, font.width(
+                        PlayerTeam.formatNameForTeam(scoreboard.getPlayersTeam(entry.owner()), entry.ownerName())));
+            }
+        }
+        sidebar = objective;
+        sidebarChanges = changes;
+        sidebarAge = 0;
+        sidebarLines = lines;
+        sidebarWidth = width;
+    }
+
     private VanillaLayout.State measure(Minecraft client) {
         Options options = client.options;
         int chatWidth = (int) Math.floor(options.chatWidth().get() * 280 + 40);
@@ -158,24 +198,7 @@ public final class VanillaHudRects {
         double chatScale = options.chatScale().get();
         int bossBars = bossOverlay instanceof BossHealthOverlayAccessor bosses ? bosses.sbu$events().size() : 0;
 
-        int sidebarLines = 0;
-        int sidebarWidth = 0;
-        if (client.level != null) {
-            Scoreboard scoreboard = client.level.getScoreboard();
-            Objective objective = scoreboard.getDisplayObjective(DisplaySlot.SIDEBAR);
-            if (objective != null) {
-                Font font = client.font;
-                sidebarWidth = font.width(objective.getDisplayName());
-                for (PlayerScoreEntry entry : scoreboard.listPlayerScores(objective)) {
-                    if (entry.isHidden() || sidebarLines >= MAX_SIDEBAR_LINES) {
-                        continue;
-                    }
-                    sidebarLines++;
-                    sidebarWidth = Math.max(sidebarWidth, font.width(
-                            PlayerTeam.formatNameForTeam(scoreboard.getPlayersTeam(entry.owner()), entry.ownerName())));
-                }
-            }
-        }
+        measureSidebar(client);
 
         int good = 0;
         int bad = 0;

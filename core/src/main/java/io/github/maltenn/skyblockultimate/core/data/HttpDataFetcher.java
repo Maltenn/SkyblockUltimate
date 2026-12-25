@@ -30,7 +30,6 @@ public final class HttpDataFetcher implements DataFetcher {
     private static final Set<Integer> REDIRECTS = Set.of(301, 302, 303, 307, 308);
     private static final int MOST_REDIRECTS = 5;
 
-    private final HttpClient client;
     private final Predicate<URI> allowed;
     private final String userAgent;
     private final ServerTime serverTime;
@@ -45,7 +44,14 @@ public final class HttpDataFetcher implements DataFetcher {
         this.serverTime = serverTime;
         this.allowed = allowed;
         this.userAgent = userAgent;
-        this.client = HttpClient.newBuilder()
+    }
+
+    /**
+     * One for all fetchers, with its one thread and its open connections, and made by the first download on that
+     * download's thread: reading the certificates of this PC takes a while.
+     */
+    private static final class Shared {
+        static final HttpClient CLIENT = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(10))
                 .followRedirects(HttpClient.Redirect.NEVER)
                 .build();
@@ -68,7 +74,7 @@ public final class HttpDataFetcher implements DataFetcher {
             HttpResponse<InputStream> response;
             var sent = serverTime.now();
             try {
-                response = client.send(request.build(), HttpResponse.BodyHandlers.ofInputStream());
+                response = Shared.CLIENT.send(request.build(), HttpResponse.BodyHandlers.ofInputStream());
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 throw new IOException("interrupted", e);

@@ -56,4 +56,32 @@ class SilverfishScanTest {
         assertTrue(scan(true, Set.of()).board().isEmpty());
         assertTrue(scan(true, Set.of(), body(1.3)).board().isEmpty());
     }
+
+    /** The room is read five times a second: an unchanged one is not made again, and every change is seen. */
+    @Test
+    void onlyAChangedRoomIsANewSnapshot() {
+        var a = new Vec3(0, 70, 0);
+        var b = new Vec3(1, 70, 0);
+        var fish = List.of(body(1));
+        java.util.function.Function<Vec3, Optional<String>> open = p -> Optional.of("minecraft:air");
+        var first = SilverfishScan.snapshot(null, ice(a, b), open, true, List.of(), a);
+        assertSame(first, SilverfishScan.snapshot(first, ice(b, a), open, true, List.of(), b));
+        assertNotEquals(first, SilverfishScan.snapshot(first, ice(a), open, true, List.of(), a));
+        assertNotEquals(first, SilverfishScan.snapshot(first, ice(a, b.add(1, 0, 0)), open, true, List.of(), a));
+        assertNotEquals(first, SilverfishScan.snapshot(first, ice(a, b, b.add(1, 0, 0)), open, true, List.of(), a));
+        assertNotEquals(first, SilverfishScan.snapshot(first, ice(a, b), open, false, List.of(), a));
+        assertNotEquals(first, SilverfishScan.snapshot(first, ice(a, b),
+                p -> Optional.of(p.equals(b) ? "minecraft:stone" : "minecraft:air"), true, List.of(), a));
+        var under = SilverfishBoard.cellAt(fish.getFirst().position());
+        var floor = ice(new Vec3(under.x(), Math.rint(fish.getFirst().box().min().y()) - 1, under.z()));
+        var without = SilverfishScan.snapshot(null, floor, open, true, List.of(), a);
+        var with = SilverfishScan.snapshot(without, floor, open, true, fish, a);
+        assertNotEquals(without, with);
+        assertSame(with, SilverfishScan.snapshot(with, floor, open, true, fish, a));
+    }
+
+    private static List<BlockSeen> ice(Vec3... positions) {
+        return java.util.Arrays.stream(positions).map(p -> new BlockSeen("minecraft:ice", p, BlockSeen.Holder.PLACED,
+                java.util.OptionalInt.empty())).toList();
+    }
 }
