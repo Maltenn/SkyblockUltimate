@@ -68,6 +68,38 @@ class OrderedRouteTest {
         assertTrue(game.alerts().isEmpty(), game.alerts().toString());
     }
 
+    private void shaft(String id, String kind) {
+        game.accept(new Facts.Location(id, "SKYBLOCK", null, "mineshaft", null));
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),
+                List.of(GameText.of("12/17/26 " + id.replace("mini", "m") + (kind.isEmpty() ? "" : " " + kind)))));
+        game.ticks(20);
+    }
+
+    @Test
+    void aRouteNamedLikeTheShaftStartsInThatKindOnly() {
+        for (int i = 1; i <= 3; i++) {
+            points.put("mineshaft", new Waypoint("TOPA_1 " + i, i * 10, 70, 0, -1));
+            points.put("mineshaft", new Waypoint("jade_2 left " + i, i * 10, 70, 5, -1));
+        }
+        // Not told the kind: only the player can say.
+        feet = new Vec3(10, 70, 5);
+        shaft("mini5E", "");
+        assertTrue(values.get(OrderedRoute.NAME).isEmpty());
+        game.services().modCommands().run("route use jade_2 left");
+        assertEquals("jade_2 left", values.get(OrderedRoute.NAME).orElseThrow());
+        game.services().modCommands().run("route auto");
+        feet = new Vec3(200, 70, 0);
+        shaft("mini2B", "TOPA_1");
+        assertEquals("TOPA_1", values.get(OrderedRoute.NAME).orElseThrow(), "however far away it begins");
+        feet = new Vec3(10, 70, 5);
+        shaft("mini3C", "RUBY_C");
+        assertTrue(values.get(OrderedRoute.NAME).isEmpty(), "both belong to other maps");
+        String answer = game.services().modCommands().run("route").text();
+        assertTrue(answer.endsWith("Name one RUBY_C and it starts in every shaft of this kind"), answer);
+        shaft("mini4D", "JADE_2");
+        assertEquals("jade_2 left", values.get(OrderedRoute.NAME).orElseThrow(), "the nearest of its kind");
+    }
+
     private void lobby(String id) {
         game.accept(new Facts.Location(id, "SKYBLOCK", null, "hub", null));
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),

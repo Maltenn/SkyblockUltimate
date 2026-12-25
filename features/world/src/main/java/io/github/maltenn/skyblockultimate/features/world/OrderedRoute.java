@@ -12,6 +12,8 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -123,7 +125,8 @@ public final class OrderedRoute implements Feature {
     private List<Route> book = List.of();
     private Route active;
     private RouteWalker walker;
-    private String island = "", server = "", wanted = "";
+    /** The kind of Mineshaft, once the sidebar says it. */
+    private String island = "", server = "", wanted = "", shaft = "";
     private int samples;
     private long meters = -1;
     private double rate;
@@ -159,6 +162,7 @@ public final class OrderedRoute implements Feature {
         context.own(() -> { if (sampling != null) sampling.close(); });
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> relocate()));
         context.own(values.observe(SkyblockValues.SERVER, ignored -> relocate()));
+        context.on(SidebarChanged.class, ignored -> shaft());
         context.own(waypoints.onChange(() -> rebuild(true)));
         context.own(settings.onChange(ROUTE, ignored -> {
             save();
@@ -306,6 +310,8 @@ public final class OrderedRoute implements Feature {
 
     private String status() {
         if (walker == null) {
+            if (!shaft.isEmpty()) return (book.isEmpty() ? "No route here" : "Routes here: " + names())
+                    + ". Name one " + shaft + " and it starts in every shaft of this kind";
             return book.isEmpty() ? "No route here. Save places with /sbu waypoint add <name> 1, <name> 2"
                     : "Routes here: " + names();
         }
@@ -357,7 +363,20 @@ public final class OrderedRoute implements Feature {
         island = values.get(SkyblockValues.ISLAND).orElse("");
         server = values.get(SkyblockValues.SERVER).orElse("");
         active = null;
+        shaft = "";
         rebuild(false);
+        shaft();
+    }
+
+    /** Right after a warp the sidebar can still be the last shaft's. */
+    private void shaft() {
+        if (!island.equals(ShaftRoutes.ISLAND)) return;
+        String kind = ShaftRoutes.kind(context.service(SkyblockState.class).sidebar().lines());
+        if (kind.isEmpty() || kind.equals(shaft)) return;
+        shaft = kind;
+        if (active != null && wanted.isEmpty() && !ShaftRoutes.fits(active, shaft)) active = null;
+        // One that is on now was the player's own choice, or fits here.
+        if (active == null) rebuild(false);
     }
 
     private void rebuild(boolean waypointChange) {
@@ -380,6 +399,7 @@ public final class OrderedRoute implements Feature {
         if (active == null) {
             walker = null;
             if (!wanted.isEmpty()) active = RouteBook.find(book, wanted).orElse(null);
+            else if (!shaft.isEmpty()) active = RouteBook.find(book, shaft).orElse(null);
         }
         boolean needed = !book.isEmpty() && (active != null || wanted.isEmpty());
         if (!needed && sampling != null) {
@@ -413,6 +433,7 @@ public final class OrderedRoute implements Feature {
         double min = 24 * 24;
         boolean flat = settings.get(IGNORE_HEIGHT);
         for (Route route : book) {
+            if (!ShaftRoutes.fits(route, shaft)) continue;
             for (var stop : route.stops()) {
                 double d = RouteWalker.squared(feet, stop.waypoint(), flat);
                 if (d <= min) {
