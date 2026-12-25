@@ -270,12 +270,23 @@ public final class VanillaHudRects {
             failures++;
             return;
         }
-        boolean moved = width >= 0 && (next.sidebarLines() > 0 && VanillaStyle.on(VanillaStyle.Area.SCOREBOARD)
-                && !Objects.equals(SidebarStyle.place(width), board) || !Objects.equals(ChatStyle.leastPlace(width, height), chat));
+        boolean moved = width >= 0 && (boardChanged(next.sidebarLines() > 0 && VanillaStyle.on(VanillaStyle.Area.SCOREBOARD),
+                SidebarStyle.place(width), board) || !Objects.equals(ChatStyle.leastPlace(width, height), chat));
         if (moved || bossNameWidth != bossNameShown || !next.equals(state)) {
             state = next;
             width = -1; // recompute on the next frame
         }
+    }
+
+    /**
+     * Whether the scoreboard was measured by a place that no longer counts.
+     *
+     * @param ours whether our board shows; the game's own stands elsewhere, so switching between them counts too
+     * @param stands where our board stands now, or null
+     * @param measured our board's place in the last measurement, null for the game's own
+     */
+    static boolean boardChanged(boolean ours, Rect stands, Rect measured) {
+        return !Objects.equals(ours ? stands : null, measured);
     }
 
     private void takePackets(Minecraft client) {
