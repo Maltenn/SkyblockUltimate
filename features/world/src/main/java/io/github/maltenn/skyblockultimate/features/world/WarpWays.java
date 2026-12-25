@@ -12,7 +12,7 @@ import java.util.Map;
  * How far one target is on foot, for the player and from landings. Landings stand still, so each is measured once, and only
  * a few at a time. A target that moves a little, as a shared mob does, keeps what was measured until it is measured again.
  */
-final class WarpWays {
+final class WarpWays implements WarpPlanner.Travel {
     /** Calls in a row without a way, about two seconds. */
     private static final int JUMP = 4;
     /** Blocks a target may be from where a landing was measured before that says nothing any more. */
@@ -49,7 +49,8 @@ final class WarpWays {
     }
 
     /** The whole way from the player, or -1 where it is not known. A jump off the way does not lose it at once. */
-    double from(Vec3 feet) {
+    @Override
+    public double from(Vec3 feet) {
         Reach reach = player.to(feet, target);
         if (reach.walked()) {
             walk = reach.length();
@@ -59,7 +60,8 @@ final class WarpWays {
     }
 
     /** What walking from a landing counts as, or -1 when that has to wait. Longer than the straight line where no way is known. */
-    double from(Landing landing) {
+    @Override
+    public double from(Landing landing) {
         Measured known = landings.get(landing);
         if (left > 0 && (known == null || again && !known.target.equals(target))) {
             left--;

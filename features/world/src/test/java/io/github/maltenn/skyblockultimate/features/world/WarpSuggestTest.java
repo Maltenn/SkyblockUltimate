@@ -385,4 +385,29 @@ class WarpSuggestTest {
         cleared();
         assertEquals(1, suggested.size());
     }
+
+    @Test
+    void diggersFlyOverTheHub() {
+        var travel = new WarpFlight(new TravelTimes().over(HubTerrain.hub()), true);
+        Vec3 to = new Vec3(-180.5, 74, 40.5), from = new Vec3(180.5, 74, 40.5);
+        double around = travel.to(to).from(from);
+        assertTrue(around > 361 + 1 && around < 361 * 2, "the ground in between counts: " + around);
+        assertTrue(travel.to(new Vec3(40, 250, 0)).from(new Vec3(0, 250, 0)) >= 40, "never less than straight");
+        settings.set(WarpSuggest.IGNORE, "");
+        settings.set(WarpSuggest.WARP_COST, 0L);
+        var ritual = values.publish(io.github.maltenn.skyblockultimate.api.value.ValueKey.of(
+                "mayor.perk.mythological_ritual.active", Boolean.class));
+        ritual.set(true);
+        DianaHunter.remember(values);
+        feet = new Vec3(180.5, 74, 40.5);
+        var hub = new Waypoint("Sphinx", -20, 72, -70, -1);
+        var marker = game.services().waypoints().temporary("hub", hub);
+        game.ticks(20);
+        String id = values.get(WarpSuggest.SUGGESTION).orElseThrow();
+        long saved = values.get(WarpSuggest.SAVING).orElseThrow();
+        var landing = WarpList.BUNDLED.resolve(id).orElseThrow().landing();
+        var flight = new WarpFlight(new TravelTimes().over(HubTerrain.hub()), true).to(hub.center());
+        assertEquals(flight.from(feet) - flight.from(new Vec3(landing.x() + .5, landing.y(), landing.z() + .5)), saved, 1);
+        marker.close();
+    }
 }

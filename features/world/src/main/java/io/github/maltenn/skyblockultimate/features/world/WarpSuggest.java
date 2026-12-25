@@ -62,6 +62,7 @@ public final class WarpSuggest implements Feature {
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
     static final Setting<String> LEARNED = Setting.text(PREFIX + "learned", "");
 
+    private static final ValueKey<Boolean> RITUAL = ValueKey.of("mayor.perk.mythological_ritual.active", Boolean.class);
     static final ValueKey<String> SUGGESTION = ValueKey.of("world.warp_suggestion", String.class);
     static final ValueKey<Long> SAVING = ValueKey.of("world.warp_saving", Long.class);
     static final ValueKey<Long> DISTANCE = ValueKey.of("world.warp_target_distance", Long.class);
@@ -106,6 +107,8 @@ public final class WarpSuggest implements Feature {
     private String island, widgetTarget, previous, lastShown;
     private long shownAt;
     private WarpWays ways;
+    private DianaHunter hunter;
+    private Values values;
     private List<Landing> usable;
     private boolean skipped, hasLanding;
     private List<Waypoint> markers = List.of();
@@ -124,7 +127,8 @@ public final class WarpSuggest implements Feature {
         settings = context.service(Settings.class);
         clock = context.service(InstantSource.class);
         waypoints = context.service(Waypoints.class);
-        Values values = context.service(Values.class);
+        values = context.service(Values.class);
+        hunter = new DianaHunter(context, () -> { });
         ways = new WarpWays(context.service(WalkedPaths.class));
         suggestion = context.own(values.publish(SUGGESTION));
         saving = context.own(values.publish(SAVING));
@@ -368,10 +372,13 @@ public final class WarpSuggest implements Feature {
         if (target == null || player == null) distance.clear();
         else distance.set(Math.round(WarpPlanner.distance(player, target.center(), horizontal)));
         var rules = new WarpPlanner.Rules(horizontal, settings.get(WARP_COST), settings.get(MIN_SAVING));
-        boolean walks = settings.get(ON_FOOT) && target != null && player != null;
+        // Who digs for Diana teleports over the Hub: there the ways on foot say nothing.
+        boolean flies = target != null && player != null && Islands.id(island).equals("hub") && hunter.present()
+                && values.get(RITUAL).orElse(false);
+        boolean walks = !flies && settings.get(ON_FOOT) && target != null && player != null;
         if (walks && measure) ways.begin(target.center(), 2);
         var best = target == null ? null : walks && !measure ? WarpPlanner.LATER : WarpPlanner.best(player, target.center(), usable, rules, previous,
-                walks ? ways : null).orElse(null);
+                walks ? ways : flies ? new WarpFlight(new TravelTimes().over(HubTerrain.hub()), horizontal).to(target.center()) : null).orElse(null);
         if (best == WarpPlanner.LATER) {
             if (previous != null) return;
             best = null;
