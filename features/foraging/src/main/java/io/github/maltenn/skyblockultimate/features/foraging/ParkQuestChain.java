@@ -7,7 +7,7 @@ import java.util.OptionalLong;
 record ParkQuestChain(int index, String name, List<String> aliases, List<String> givers, String area,
                       String woodId, OptionalLong asks, String unlocks, int level) {
     // Wiki only (The_Park and Quests, 2026-12-22). Level applies to the destination.
-    // Mole Problems may ask for traps instead of the wiki's 512 Jungle Logs.
+    // Mole Problems asks for the logs first (wiki, Molbert and Quests, 2026-12-25), then for three traps to place.
     static final List<ParkQuestChain> ALL = List.of(
             new ParkQuestChain(1, "Foraging Tutorial", List.of(), List.of("Lumber Jack"),
                     "Hub, Foraging Camp", "LOG", OptionalLong.of(20), "The Park (Birch Park)", 1),
@@ -20,7 +20,7 @@ record ParkQuestChain(int index, String name, List<String> aliases, List<String>
             new ParkQuestChain(5, "The Rebuild", List.of(), List.of("Worker Xavier", "Melody", "Xavier"),
                     "Savanna Woodland", "LOG_2", OptionalLong.of(512), "Jungle Island", 5),
             new ParkQuestChain(6, "Mole Problems", List.of(), List.of("Molbert"),
-                    "Jungle Island", "LOG:3", OptionalLong.empty(), "Galatea", 12));
+                    "Jungle Island", "LOG:3", OptionalLong.of(512), "Galatea", 12));
 
     static Optional<ParkQuestChain> lookup(String text) {
         String key = text.strip();

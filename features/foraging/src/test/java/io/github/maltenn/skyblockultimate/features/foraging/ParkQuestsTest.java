@@ -337,8 +337,8 @@ class ParkQuestsTest {
         assertTrue(card().contains("11/64"));
         chat("You must complete the Mole Problems Quest to use this!");
         assertTrue(card().contains("Molbert"));
-        assertFalse(card().contains("Jungle Logs"));
-        assertTrue(values.get(NEED).isEmpty());
-        assertTrue(values.get(HAVE).isEmpty());
+        assertTrue(card().contains("Jungle Logs"));
+        assertEquals(512L, values.get(NEED).orElseThrow());
+        assertEquals(0L, values.get(HAVE).orElseThrow());
     }
 }
