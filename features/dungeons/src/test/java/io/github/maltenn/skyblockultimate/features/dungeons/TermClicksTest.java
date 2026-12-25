@@ -113,6 +113,42 @@ class TermClicksTest {
         assertEquals(List.of(10, 11, 12), targets(clicks));
     }
 
+    /** Whoever keeps clicking never waits long enough for the time limit. A later answer tells as well. */
+    @Test
+    void laterAnswerShowsAnEarlierClickWasLost() {
+        var clicks = new TermClicks(TermKind.STARTS_WITH);
+        var egg = named(10, "egg", "Egg", false);
+        var emerald = named(11, "emerald", "Emerald", false);
+        var elytra = named(12, "elytra", "Elytra", false);
+        clicks.server(letter(egg, emerald, elytra));
+        assertTrue(clicks.click(10, 0, true, 0));
+        assertTrue(clicks.click(11, 0, true, 100));
+        clicks.server(letter(egg, named(11, "emerald", "Emerald", true), elytra));
+        assertTrue(clicks.click(12, 0, true, 200));
+        assertFalse(clicks.expire(200));
+        assertEquals(List.of(), targets(clicks));
+        assertTrue(clicks.expire(200 + TermClicks.PASSED));
+        assertEquals(List.of(10), targets(clicks));
+        // The newest click still waits for its own answer.
+        assertFalse(clicks.settled());
+    }
+
+    @Test
+    void answersOfOneMomentInTwoPicturesLoseNothing() {
+        var clicks = new TermClicks(TermKind.STARTS_WITH);
+        var egg = named(10, "egg", "Egg", false);
+        var emerald = named(11, "emerald", "Emerald", false);
+        clicks.server(letter(egg, emerald));
+        clicks.click(10, 0, true, 0);
+        clicks.click(11, 0, true, 50);
+        clicks.server(letter(egg, named(11, "emerald", "Emerald", true)));
+        assertFalse(clicks.expire(100));
+        clicks.server(letter(named(10, "egg", "Egg", true), named(11, "emerald", "Emerald", true)));
+        assertFalse(clicks.expire(400));
+        assertTrue(clicks.settled());
+        assertEquals(List.of(), targets(clicks));
+    }
+
     @Test
     void lostClickComesBackAndLiftedPaneStays() {
         var clicks = new TermClicks(TermKind.ORDER);

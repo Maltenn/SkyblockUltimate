@@ -55,13 +55,20 @@ final class SilverfishScan {
         Vec3 a = PuzzleRoom.world(frame, 7, 0, 8), b = PuzzleRoom.world(frame, 7 + SIZE - 1, 0, 8 + SIZE - 1);
         int x = (int) Math.min(a.x(), b.x()), z = (int) Math.min(a.z(), b.z());
         var free = new HashSet<Cell>();
+        int[] rows = new int[SIZE], columns = new int[SIZE];
         boolean available = true;
         for (int i = 0; i < SIZE * SIZE; i++) {
             var cell = new Cell(x + i % SIZE, z + i / SIZE);
             var above = snapshot.floor.get(new Vec3(cell.x(), y, cell.z()));
             if (above == null) continue;
+            rows[i / SIZE]++;
+            columns[i % SIZE]++;
             if (above.isEmpty()) available = false;
             if (above.orElse("minecraft:air").equals("minecraft:air")) free.add(cell);
+        }
+        // A row or column without most of its floor is out of reach or in a chunk that has not come yet, not a wall.
+        for (int i = 0; i < SIZE; i++) {
+            if (Math.min(rows[i], columns[i]) * 2 < SIZE) return new Read(Optional.empty(), fish, "reading");
         }
         if (!free.contains(fish)) return new Read(Optional.empty(), fish, "unreadable");
         var exits = new LinkedHashSet<Cell>();

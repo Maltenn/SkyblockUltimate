@@ -36,9 +36,12 @@ record IceScan(Vec3 player) {
                 var p = new Vec3(x + i % n, a.y(), z + i / n);
                 if (ice.containsKey(p)) patch.put(p, ice.get(p));
             }
-            if (patch.size() * 2 < n * n) continue;
             var in = PuzzleRoom.world(frame, 15, square[3], square[1]);
             var out = PuzzleRoom.world(frame, 15, square[3], square[1] + n - 1);
+            // Every way crosses all rows from the way in to the way out, so an empty one has not come yet.
+            boolean alongX = in.z() == out.z();
+            long rows = patch.keySet().stream().mapToDouble(alongX ? Vec3::x : Vec3::z).distinct().count();
+            if (rows < n || patch.size() * 2 < n * n) continue;
             boards.add(board(n, (int) a.y(), x, z, patch, above, aboveAvailable)
                     .oriented(new Cell((int) in.x() - x, (int) in.z() - z), new Cell((int) out.x() - x, (int) out.z() - z)));
         }

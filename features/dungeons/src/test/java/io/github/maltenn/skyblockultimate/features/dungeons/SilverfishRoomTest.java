@@ -46,6 +46,30 @@ class SilverfishRoomTest {
         }
     }
 
+    /** The first or last column of the board is alone in its chunk. Until that comes it is not a wall. */
+    @Test
+    void noPlanWhileAnEdgeIsNotLoaded() {
+        for (var frame : RealRooms.frames()) {
+            for (int missing : new int[] {0, 16}) {
+                for (boolean column : new boolean[] {true, false}) {
+                    var ice = new ArrayList<BlockSeen>();
+                    for (int i = 0; i < 17 * 17; i++) {
+                        if ((column ? i % 17 : i / 17) == missing) continue;
+                        ice.add(new BlockSeen("minecraft:ice", RealRooms.at(frame, 7 + i % 17, 66, 8 + i / 17),
+                                BlockSeen.Holder.PLACED, OptionalInt.empty()));
+                    }
+                    var start = RealRooms.at(frame, 15, 67, 15).add(.5, 0, .5);
+                    var fish = new BodySeen(1, SilverfishScan.SILVERFISH, "", start, Box.around(start, .4, .3));
+                    var snapshot = SilverfishScan.snapshot(ice, p -> Optional.of("minecraft:air"), true,
+                            List.of(fish), RealRooms.at(frame, 15, 67, 3));
+                    var read = SilverfishScan.read(snapshot, frame);
+                    assertTrue(read.board().isEmpty());
+                    assertEquals("reading", read.status());
+                }
+            }
+        }
+    }
+
     private static Cell cell(RoomFrame frame, int x) {
         return SilverfishBoard.cellAt(RealRooms.at(frame, x, 0, 24));
     }
