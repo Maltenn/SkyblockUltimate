@@ -53,7 +53,6 @@ public final class TrophyFrogs implements Feature {
     public static final Setting<Boolean> NEW_FROG_ALERT = Setting.toggle(PREFIX + "new_frog_alert", true);
     public static final Setting<Boolean> NEW_TIER_ALERT = Setting.toggle(PREFIX + "new_tier_alert", false);
     public static final Setting<Boolean> ITEM_FALLBACK = Setting.toggle(PREFIX + "item_fallback", true);
-    public static final Setting<Boolean> TOOLTIP = Setting.toggle(PREFIX + "tooltip", true);
     public static final Setting<Boolean> MENU_PANEL = Setting.toggle(PREFIX + "menu_panel", true);
     public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 3, 1, 6);
     public static final Setting<String> CATCH_LINE = Setting.choice(PREFIX + "catch_line", "count", "count", "off", "compact");
@@ -137,7 +136,6 @@ public final class TrophyFrogs implements Feature {
                         ? FrogMenus.panel(book) : Element.EMPTY));
         context.own(context.service(Hud.class).add(widget()));
         context.scheduler().every(20, this::freshness);
-        FrogGuide.tooltips(context);
     }
 
     private void restore() {

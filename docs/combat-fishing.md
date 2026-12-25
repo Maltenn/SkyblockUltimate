@@ -3576,7 +3576,7 @@ frog gets a local chat notice. Completing 48/48 plays the level-up sound once pe
 Nothing is shared or sent to the server.
 
 The first missing frog on the card and in the menu panel says how to catch it, commonest first
-(NotEnoughUpdates-REPO item texts). Hovering a frog says it too, and `tooltip` turns that line off.
+(NotEnoughUpdates-REPO item texts).
 
 Open the collection to sync. A matching title or three distinct frogs with complete tier lore
 identifies the menu. Each complete row replaces all four counts, including zeroes. Gray dye and

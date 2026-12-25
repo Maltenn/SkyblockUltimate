@@ -238,16 +238,4 @@ class TrophyFrogsTest {
         chat("TROPHY FROG! You caught Reality Hopper BRONZE x2!");
         assertEquals(2L, values.get(TOTAL).orElseThrow());
     }
-
-    @Test
-    void aFrogSaysHowToCatchIt() {
-        assertTrue(says("Catch: while you stand on leaves"));
-        game.kernel().settings().set(TrophyFrogs.TOOLTIP, false);
-        assertFalse(says("Catch: while you stand on leaves"));
-    }
-
-    private boolean says(String text) {
-        return game.services().tooltips().lines(stack("TREE_FROG_BRONZE", "Tree Frog", 1)).stream()
-                .anyMatch(line -> line.text().equals(text));
-    }
 }
