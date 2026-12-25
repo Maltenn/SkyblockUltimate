@@ -73,6 +73,7 @@ public final class LongSession {
     LongSession(Path folder, ModuleDescriptor... modules) {
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(millis[0]), f -> true, modules);
         game.showEveryCard();
+        game.kernel().features().introduce(); // as the title screen does, or each new island would seem to leak
         hand = game.session().values().publish(SkyblockValues.HELD_ITEM);
         game.services().setPlayerPosition(new PlayerPosition() {
             @Override public boolean available() {
@@ -161,7 +162,9 @@ public final class LongSession {
     }
 
     static double used() {
-        System.gc();
+        for (int i = 0; i < 4; i++) {
+            System.gc(); // the serial collector leaves some garbage in place three times out of four
+        }
         Runtime runtime = Runtime.getRuntime();
         return (runtime.totalMemory() - runtime.freeMemory()) / 1e6;
     }

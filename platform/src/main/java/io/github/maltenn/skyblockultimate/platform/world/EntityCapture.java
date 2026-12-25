@@ -64,6 +64,9 @@ public final class EntityCapture {
     private record HeadTexture(String value, Optional<String> hash) {}
     private final Map<Integer, HeadTexture> hashes = new HashMap<>();
     private final Map<Integer, HeadTexture> heldHashes = new HashMap<>();
+    /** What a name tag says. The game puts another component on a stand when its name changes. */
+    private record Tag(Component name, String text, String color) {}
+    private final Map<Integer, Tag> tags = new HashMap<>();
     private ClientLevel world;
     private boolean readHeads = true;
     private boolean readMaps = true;
@@ -149,6 +152,7 @@ public final class EntityCapture {
                 hashes.remove(entity.getId());
                 heldHashes.remove(entity.getId());
                 displays.remove(entity.getId());
+                tags.remove(entity.getId());
                 if (mobs.wanted() && level == Minecraft.getInstance().level
                         && deadBody(entity)) {
                     unloaded.add(death(entity));
@@ -395,6 +399,29 @@ public final class EntityCapture {
                 entity.getX(), entity.getY(), entity.getZ(), 0, 0, type, (long) ticks);
     }
 
+    private Tag tag(int id, Component name) {
+        Tag known = tags.get(id);
+        if (known != null && known.name() == name) {
+            return known;
+        }
+        String color = null;
+        if (mobs.tagColorsAvailable()) {
+            try {
+                var lead = GameTexts.leadColor(name);
+                if (lead.isPresent()) {
+                    color = "color:" + java.util.HexFormat.of().toHexDigits(lead.getAsInt(), 6);
+                }
+            } catch (RuntimeException | LinkageError failure) {
+                mobs.tagColorsAvailable(false);
+                System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,
+                        "Name-tag colours unavailable this session", failure);
+            }
+        }
+        Tag read = new Tag(name, GameTexts.plain(name), color);
+        tags.put(id, read);
+        return read;
+    }
+
     /** Called once per client tick, before the queue is drained. */
     public void tick(Minecraft client) {
         Id before = CostMeter.enter(COST);
@@ -411,6 +438,7 @@ public final class EntityCapture {
             hashes.clear();
             heldHashes.clear();
             displays.clear();
+            tags.clear();
             unloaded.clear();
             mobs.clear();
         }
@@ -465,22 +493,10 @@ public final class EntityCapture {
             if (entity instanceof ArmorStand stand) {
                 Component name = stand.getCustomName();
                 if (name != null && stand.isCustomNameVisible()) {
-                    String texture = null;
-                    if (mobs.tagColorsAvailable()) {
-                        try {
-                            var color = GameTexts.leadColor(name);
-                            if (color.isPresent()) {
-                                texture = "color:" + java.util.HexFormat.of().toHexDigits(color.getAsInt(), 6);
-                            }
-                        } catch (RuntimeException | LinkageError failure) {
-                            mobs.tagColorsAvailable(false);
-                            System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,
-                                    "Name-tag colours unavailable this session", failure);
-                        }
-                    }
-                    seen.add(new Facts.SeenEntity(stand.getId(), Facts.SeenEntity.NAME_TAG, GameTexts.plain(name),
+                    Tag tag = tag(stand.getId(), name);
+                    seen.add(new Facts.SeenEntity(stand.getId(), Facts.SeenEntity.NAME_TAG, tag.text(),
                             stand.getX(), stand.getY(), stand.getZ(), stand.getBbWidth(), stand.getBbHeight(),
-                            texture, (long) stand.tickCount));
+                            mobs.tagColorsAvailable() ? tag.color() : null, (long) stand.tickCount));
                 } else {
                     if (!ids.isEmpty()) blocks.worn(stand, ids, seen);
                     if (readHeads) captureHead(stand, seen);

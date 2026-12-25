@@ -13,9 +13,12 @@ import org.junit.jupiter.api.io.TempDir;
 class LongSessionTest {
     private static final int QUARTER_OF_AN_HOUR = 18_000;
     /** A list that gains one text of 100 characters each second keeps about 0.2 MB in that time. */
-    private static final double MAY_GROW_MB = 3;
-    /** The game with every feature, its recipes and the ways of one island. It hardly depends on the machine. */
-    private static final double MAY_KEEP_MB = 32;
+    private static final double MAY_GROW_MB = 2;
+    /**
+     * Every feature with its recipes and the ways of one island: 23 MB on 2026-12-25, the same within 1 MB with any
+     * number of cores, heap size and collector that keeps short references. A feature adds about 0.03 MB.
+     */
+    private static final double MAY_KEEP_MB = 26;
 
     @TempDir
     Path folder;
