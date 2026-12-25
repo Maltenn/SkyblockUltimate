@@ -2,7 +2,6 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 
 import io.github.maltenn.skyblockultimate.api.item.ProductNames;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
-import io.github.maltenn.skyblockultimate.api.price.ProductNames;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;

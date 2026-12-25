@@ -155,7 +155,7 @@ public final class Bestiary implements Feature {
         context.on(TabWidgetChanged.class, event -> {
             if (event.name().equals("Bestiary")) tab(event.widget().map(w -> w.lines()).orElse(null));
         });
-        state.tabList().widget("Bestiary").ifPresent(w -> tab(w.lines()));
+        context.service(SkyblockState.class).tabList().widget("Bestiary").ifPresent(w -> tab(w.lines()));
     }
 
     private void reset() {
