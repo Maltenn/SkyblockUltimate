@@ -1084,6 +1084,31 @@ class DianaBurrowsTest {
     }
 
     @Test
+    void aFirstEstimateNearAKnownBurrowDoesNotEndTheCast() {
+        start(true);
+        Vec3 origin = feet;
+        target = origin.add(56, 0, 0);
+        feet = target;
+        game.ticks(4);
+        treasure();
+        assertEquals(1L, values.get(KNOWN).orElseThrow());
+        feet = origin;
+        game.ticks(4);
+        now += 1000;
+        use("ANCESTRAL_SPADE");
+        var curve = new SpadeCurve(feet.add(1, 1.62, 0), new Vec3(1, 0, 0));
+        // The eighth point says 60 blocks, within the circle around the burrow at 56. The rest bends away from it.
+        Vec3 end = feet.add(60.25, 0, 0);
+        for (int i = 0; i < 16; i++) {
+            now += 100;
+            Vec3 point = curve.at(end, i / curve.steps(end)).add(0, 0, i < 8 ? 0 : .05 * (i - 7) * (i - 7));
+            game.kernel().events().post(SpadeTrailTest.point(point, now));
+            if (i == 7) assertTrue(guesses.isEmpty(), "that burrow is known");
+        }
+        assertFalse(guesses.isEmpty(), "the later points name another place");
+    }
+
+    @Test
     void silenceAndDig() {
         start(true);
         cast();

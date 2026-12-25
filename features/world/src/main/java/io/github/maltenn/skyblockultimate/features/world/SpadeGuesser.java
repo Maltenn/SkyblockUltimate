@@ -163,7 +163,8 @@ final class SpadeGuesser {
         boolean known = next.confirm(tracker.burrows()) != null;
         if (exact) casts.cast(trail.eye(), cast.stop.centre(), known);
         if (known) {
-            trail.answer();
+            // The first estimates are often far off. Only a block ends the cast, an area waits for its later points.
+            if (next.exactBlocks()) trail.answer();
             if (guess == null || !correction && foreign(guess)) return false;
             clear(correction ? "found" : "replaced");
             return true;
