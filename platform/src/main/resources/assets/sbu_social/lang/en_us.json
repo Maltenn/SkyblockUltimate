@@ -1,10 +1,12 @@
 {
   "skyblockultimate.feature.social.discord.words": "rich presence rpc activity playing show friends drpc game what i am doing",
   "skyblockultimate.setting.social.discord.details": "First line",
+  "skyblockultimate.choice.social.discord.details.held": "What I hold",
   "skyblockultimate.choice.social.discord.details.custom": "My own text",
   "skyblockultimate.choice.social.discord.details.level": "SkyBlock level",
   "skyblockultimate.choice.social.discord.details.none": "Nothing",
   "skyblockultimate.setting.social.discord.state": "Second line",
+  "skyblockultimate.choice.social.discord.state.held": "What I hold",
   "skyblockultimate.choice.social.discord.state.custom": "My own text",
   "skyblockultimate.choice.social.discord.state.level": "SkyBlock level",
   "skyblockultimate.choice.social.discord.state.none": "Nothing",
@@ -21,6 +23,8 @@
   "skyblockultimate.choice.social.discord.timer.session": "Since I joined",
   "skyblockultimate.choice.social.discord.timer.island": "On this island",
   "skyblockultimate.choice.social.discord.timer.off": "None",
+  "skyblockultimate.setting.social.discord.away": "Say when I am away",
+  "skyblockultimate.setting.social.discord.away.desc": "After 5 minutes without moving, looking around or using an item.",
   "skyblockultimate.setting.social.discord.app_id": "My own Discord app id",
   "skyblockultimate.setting.social.discord.app_id.desc": "Only digits. Empty uses the one of the mod.",
   "skyblockultimate.feature.social.real_players.words": "p key npc npcs bots names list social interactions menu fake mute"

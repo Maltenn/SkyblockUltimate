@@ -146,6 +146,12 @@ public interface Mobs {
         return () -> {};
     }
 
+    /** Also post {@link BodyHurt} for the bodies asked for with {@link #watchBodies}. Close to release the request. */
+    @Experimental
+    default Subscription watchHurts() {
+        return () -> {};
+    }
+
     /** Watched visible living bodies, nearest first, only while someone holds {@link #need()}. */
     @Experimental
     default List<BodySeen> bodies() {
@@ -232,7 +238,7 @@ public interface Mobs {
     }
 
     /** Read item displays showing these vanilla or SkyBlock item ids within 48 blocks while holding
-     * {@link #need()}. Close to release. */
+     * {@link #need()}. {@code texture:<hash>} matches a player head by its skin. Close to release. */
     @Experimental
     default Subscription watchShown(Set<String> itemIds) {
         return () -> {};
@@ -248,6 +254,18 @@ public interface Mobs {
     @Experimental
     default boolean shownItemsAvailable() {
         return false;
+    }
+
+    /** Read texts lying flat within 3 blocks while holding {@link #need()}. Close to release. */
+    @Experimental
+    default Subscription watchArrows() {
+        return () -> {};
+    }
+
+    /** Flat texts from the latest read, only while someone watches them. */
+    @Experimental
+    default List<FloatingArrow> arrows() {
+        return List.of();
     }
 
     /** Read items that unnamed stands show inside these vanilla blocks while holding {@link #need()}: stands

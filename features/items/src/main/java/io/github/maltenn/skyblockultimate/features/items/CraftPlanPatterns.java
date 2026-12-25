@@ -1,15 +1,13 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.List;
 
 final class CraftPlanPatterns {
     private CraftPlanPatterns() {}
 
-    /** Source: SkyHanni SuperCraftFeatures.kt (inventory.supercrafting.craft.new), Skysoft SkyBlockSupercrafts.kt; OBSERVED */
-    static final TextPattern CRAFTED = TextPattern.anchored("chat.items.supercrafted", "You Supercrafted ",
-            "You Supercrafted (?<item>\\S.*?)" + "(?: x(?<amount>[0-9][0-9,]*))?!",
-            "You Supercrafted Enchanted Ender Pearl!", "You Supercrafted Enchanted Mithril x3!");
+    static final TextPattern CRAFTED = SackPatterns.SUPERCRAFTED;
     /** Source: recording 2026-12-14_09-51-05; VERIFIED */
     static final TextPattern TIER = TextPattern.of("menu.items.collection_tier",
             "(?<collection>.+) (?<tier>[IVXLCDM]+)", "Cactus II", "Glacite VIII", "Ice X");

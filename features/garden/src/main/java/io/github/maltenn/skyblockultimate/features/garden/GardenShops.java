@@ -23,7 +23,7 @@ public final class GardenShops implements Feature {
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
     public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 5, 1, 12);
     public static final Setting<Boolean> OTHERS = Setting.toggle(PREFIX + "others", true);
-    public static final Setting<String> PRICE = Setting.choice(PREFIX + "price", "auto", "auto", "offer");
+    public static final Setting<String> PRICE = Setting.choice(PREFIX + "price", "auto", "auto", "offer", ShopRates.NPC);
     public static final Setting<Long> STALE = Setting.wholeNumber(PREFIX + "stale_days", 14, 1, 90);
 
     static final ValueKey<Double> WALLET = ValueKey.of("garden.shop_wallet_value", Double.class);
@@ -55,6 +55,7 @@ public final class GardenShops implements Feature {
     private Page open;
     private MenuContents last;
     private Element card = Element.EMPTY;
+    private final Map<Element, PanelPart> parts = new IdentityHashMap<>();
     private List<String> sidebar = List.of();
     private boolean known, fired;
     private Optional<Long> bag = Optional.empty();
@@ -87,7 +88,7 @@ public final class GardenShops implements Feature {
                 .preview(rate(Unit.PESTS), 4100d).preview(best(Unit.PESTS), "Hedgehog")
                 .preview(WALLET, 18400000d).build()));
         var panels = ctx.service(MenuPanels.class);
-        panelView = panels.add(ctx.featureId(), this::panel);
+        panelView = panels.add(ctx.featureId(), this::panel, this::part);
         ctx.own(() -> panelView.close());
         for (Setting<?> s : List.of(PANEL, ROWS, OTHERS, PRICE, STALE)) {
             settings.get(s);
@@ -95,7 +96,7 @@ public final class GardenShops implements Feature {
                 refresh();
                 // Invalidate the panel registry's draw list immediately on settings changes.
                 panelView.close();
-                panelView = panels.add(ctx.featureId(), this::panel);
+                panelView = panels.add(ctx.featureId(), this::panel, this::part);
             }));
         }
         ctx.own(values.observe(BazaarTax.PERCENT, ignored -> refresh()));
@@ -202,6 +203,7 @@ public final class GardenShops implements Feature {
         last = null;
         open = null;
         card = Element.EMPTY;
+        parts.clear();
         shop.clear();
         affordable.clear();
         bag = Optional.empty();
@@ -254,9 +256,11 @@ public final class GardenShops implements Feature {
         return Optional.empty();
     }
 
+    private Optional<PanelPart> part(Element element) { return Optional.ofNullable(parts.get(element)); }
+
     private void refresh() {
         var previous = quotes;
-        quotes = ShopRates.price(book, prices, settings.get(PRICE).equals("offer"), tax.points());
+        quotes = ShopRates.price(book, prices, settings.get(PRICE), tax.points());
         for (Unit u : Unit.values()) {
             var row = Optional.ofNullable(quotes.best().get(u));
             publish(rates.get(u), row.map(r -> r.rate().orElseThrow()));
@@ -291,8 +295,9 @@ public final class GardenShops implements Feature {
         shop.set(id);
         long count = quotes.affordable(kind, wallet);
         affordable.set(count);
+        parts.clear();
         card = settings.get(PANEL) ? new ShopCards(quotes, wallet, clock.instant().getEpochSecond(),
-                settings.get(STALE)).panel(kind, settings.get(ROWS).intValue(), settings.get(OTHERS)) : Element.EMPTY;
+                settings.get(STALE)).panel(kind, settings.get(ROWS).intValue(), settings.get(OTHERS), parts) : Element.EMPTY;
         if (fired) return;
         var rows = quotes.rows().stream().filter(r -> r.unit().shop == kind).toList();
         for (Unit u : quotes.order(kind, wallet)) {

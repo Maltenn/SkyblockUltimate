@@ -52,6 +52,7 @@ import io.github.maltenn.skyblockultimate.api.world.EntityUsed;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -379,6 +380,11 @@ public final class WorldSignals implements Particles {
             }
 
             @Override
+            public Subscription quiet(Exact rule) {
+                return quietRules.add(rule);
+            }
+
+            @Override
             public Subscription quiet(Level level) {
                 return quietRules.add(level);
             }
@@ -496,10 +502,18 @@ public final class WorldSignals implements Particles {
         pitch = lookup.findVarHandle(AbstractSoundInstance.class, "pitch", float.class);
     }
 
-    public static boolean quietPlay(String id) {
+    public static boolean quietPlay(SoundInstance instance) throws ReflectiveOperationException {
         WorldSignals hook = current;
-        return hook != null && !hook.quietFailed && Minecraft.getInstance().isSameThread()
-                && !hook.quietRules.allow(id, System.nanoTime() / 1_000_000L);
+        if (hook == null || hook.quietFailed || !Minecraft.getInstance().isSameThread()) return false;
+        String id = instance.getIdentifier().toString();
+        long now = System.nanoTime() / 1_000_000L;
+        if (hook.quietRules.wantsExact(id) && instance instanceof AbstractSoundInstance sound) {
+            hook.handles();
+            if (!hook.quietRules.allowExact(id, (float) hook.volume.get(sound), (float) hook.pitch.get(sound), now)) {
+                return true;
+            }
+        }
+        return !hook.quietRules.allow(id, now);
     }
 
     public static synchronized void disableQuiet(Throwable error) {
@@ -572,6 +586,13 @@ public final class WorldSignals implements Particles {
         return !sentFailed && CaptureHooks.Applied.class.isAssignableFrom(ClientPacketListener.class);
     }
 
+    /** RGB of a dust particle, -1 for every other kind. */
+    public static int dustColor(ParticleOptions options) {
+        if (!(options instanceof DustParticleOptions dust)) return -1;
+        var color = dust.getColor();
+        return Math.round(color.x() * 255) << 16 | Math.round(color.y() * 255) << 8 | Math.round(color.z() * 255);
+    }
+
     public static void particleSent(ClientboundLevelParticlesPacket packet) {
         WorldSignals hook = current;
         if (hook == null) return;
@@ -584,7 +605,8 @@ public final class WorldSignals implements Particles {
                         new Vec3(packet.xDist(), packet.yDist(), packet.zDist()), packet.count(),
                         packet.xMaxSpeed() == packet.yMaxSpeed() && packet.xMaxSpeed() == packet.zMaxSpeed()
                                 ? packet.xMaxSpeed() : Float.NaN,
-                        packet.alwaysShow() || packet.overrideLimiter(), System.currentTimeMillis()));
+                        packet.alwaysShow() || packet.overrideLimiter(), System.currentTimeMillis(),
+                        dustColor(packet.particle())));
             }
         } catch (RuntimeException | LinkageError error) {
             if (hook.sentFailed) return;

@@ -102,6 +102,7 @@ class TreeGiftsTest {
         line(REWARD, "Forest Essence x12", "Forest Whispers x100");
         line(EDGE);
         assertEquals(140L, values.get(WHISPERS).orElseThrow());
+        assertEquals(16_800L, values.get(WHISPERS_HOUR).orElseThrow());
         assertEquals(2L, values.get(SESSION).orElseThrow());
         assertEquals(1.152, values.get(WHOLE).orElseThrow(), .00001);
         assertEquals(57.6, values.get(AVERAGE).orElseThrow());

@@ -62,7 +62,7 @@ class VerminMarksTest {
     }
 
     private void read() {
-        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(head(1, VerminMarks.FLY, 5), head(2, VerminMarks.SPIDER, 9),
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(head(1, RiftSkins.FLY, 5), head(2, RiftSkins.SPIDER, 9),
                 head(3, "ab", 2), fish(4, 3, 8), fish(5, 4, 100), fish(6, 40, 8))));
     }
 
@@ -81,6 +81,12 @@ class VerminMarksTest {
         assertEquals(VerminMarks.NEAREST, first.argb());
         assertEquals(3, first.box().center().x(), .01, "the silverfish is nearest");
         assertTrue(shapes().stream().noneMatch(s -> ((Shape.Outline) s).throughWalls()));
+        assertEquals(List.of(VerminMarks.COLOR, VerminMarks.COLOR),
+                shapes().stream().skip(1).map(s -> ((Shape.Outline) s).argb()).toList());
+        assertEquals(3, values.get(VerminMarks.DISTANCE).orElseThrow(), .5);
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of()));
+        assertEquals(0L, values.get(VerminMarks.NEAR).orElseThrow());
+        assertTrue(values.get(VerminMarks.DISTANCE).isEmpty() && shapes().isEmpty());
         area("Infested House");
         read();
         assertEquals(3, shapes().size());
@@ -94,11 +100,16 @@ class VerminMarksTest {
         game.kernel().settings().set(RiftVermin.OUTLINE, true);
         equip("STICK");
         quiet();
+        equip(VerminMarks.VACUUM);
+        read();
+        assertEquals(3, shapes().size());
+        hand.clear();
+        quiet();
     }
 
     private void quiet() {
         assertTrue(shapes().isEmpty());
-        assertTrue(values.get(VerminMarks.NEAR).isEmpty());
+        assertTrue(values.get(VerminMarks.NEAR).isEmpty() && values.get(VerminMarks.DISTANCE).isEmpty());
         assertFalse(game.session().mobs().wanted());
     }
 }

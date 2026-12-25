@@ -135,7 +135,7 @@ final class SpadeGuesser {
                 if (guess == null) hintUntil = packet.atMillis() + 10_000;
                 return true;
             }
-            var next = new SpadeGuess(new ArrowChain(blocks), "arrow", shape.size(), packet.atMillis());
+            var next = new SpadeGuess(ArrowChain.onGrass(blocks, HubTerrain.hub()), "arrow", shape.size(), packet.atMillis());
             if (next.confirm(tracker.burrows()) == null) {
                 replace(next, null, false, packet.atMillis());
                 announce(guess, position.feet().orElse(ray.origin()), alert);
@@ -162,6 +162,13 @@ final class SpadeGuesser {
             trail.answer();
             if (guess == null || !correction && foreign(guess)) return false;
             clear(correction ? "found" : "replaced");
+            return true;
+        }
+        if (exact && chains.ranOut(new SpadeCurve.Fit(cast.stop.x(), cast.stop.y(), cast.stop.z()), packet.atMillis())) {
+            // Nothing is left to dig there. The next cast points at a new burrow. What another running chain needs stays.
+            trail.answer();
+            if (guess != null && (correction || !chains.running(guess.owner))) clear("expired");
+            hintUntil = packet.atMillis() + 10_000;
             return true;
         }
         replace(next, base, correction, packet.atMillis());
@@ -296,6 +303,10 @@ final class SpadeGuesser {
             var first = chain.current();
             if ("disproven".equals(reason)) chain.advance();
             boolean pruned = chain.prune(mobs.areas());
+            if (chain.size() == 0 && chain.rest() != null) {
+                chain.close();
+                chain = chain.rest();
+            }
             if (chain.size() == 0 || first != chain.current()) {
                 drop(at, reason == null ? "invalid" : reason);
                 if (chain.size() == 0) {

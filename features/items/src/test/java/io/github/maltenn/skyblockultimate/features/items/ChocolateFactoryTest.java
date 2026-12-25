@@ -86,12 +86,15 @@ class ChocolateFactoryTest {
         assertTrue(tips.contains("Best upgrade"), tips.toString());
         assertTrue(tips.contains("Multiplier 4x · base 100/s"));
         assertTrue(tips.getFirst().contains("pays back"));
+        assertEquals(tips, game.services().tooltips().iconLines(employee.lore(), true).stream()
+                .map(TooltipLine::text).toList(), "a button without a SkyBlock id");
         assertTrue(values.get(CARD).isPresent());
         var other = new Menu(Menu.UNKNOWN, "Elsewhere", Optional.empty(), 54, m.items());
         show(other);
         assertFalse(panel(other).contains("Best upgrades"));
         assertTrue(mark(other, employee).isEmpty());
         assertTrue(game.services().tooltips().lines(icon, true).isEmpty());
+        assertTrue(game.services().tooltips().iconLines(employee.lore(), true).isEmpty());
     }
 
     @Test void recordedMaxedFactoryIsQuiet() {

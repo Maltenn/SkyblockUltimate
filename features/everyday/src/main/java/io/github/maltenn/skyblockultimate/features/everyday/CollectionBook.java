@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
@@ -29,6 +30,9 @@ final class CollectionBook {
     record Result(boolean first, Entry entry, Optional<Long> sinceLast) {}
 
     private final Map<String, Entry> slots = new LinkedHashMap<>();
+    static final int MAX_PINS = 5;
+    /** Slots the player is after, oldest first. */
+    private final java.util.Set<String> pins = new java.util.LinkedHashSet<>();
     private final Map<String, Long> kills = new LinkedHashMap<>();
     private final Map<String, Found> discovered = new LinkedHashMap<>();
 
@@ -38,6 +42,16 @@ final class CollectionBook {
 
     Optional<Entry> slot(String key) {
         return Optional.ofNullable(slots.get(key));
+    }
+
+    java.util.Set<String> pins() {
+        return java.util.Collections.unmodifiableSet(pins);
+    }
+
+    /** Pins a slot or takes the pin away; one too many lets go of the oldest. */
+    void pin(String key) {
+        if (!pins.remove(key)) pins.add(key);
+        if (pins.size() > MAX_PINS) pins.remove(pins.iterator().next());
     }
 
     long kills(String source) {
@@ -94,7 +108,8 @@ final class CollectionBook {
         if (savedFound == null) savedFound = foundAsJson();
         JsonObject k = new JsonObject();
         kills.forEach(k::addProperty);
-        return "{\"v\":1,\"slots\":" + savedSlots + ",\"kc\":" + k + ",\"found\":" + savedFound + "}";
+        return "{\"v\":1,\"slots\":" + savedSlots + ",\"kc\":" + k + ",\"found\":" + savedFound
+                + (pins.isEmpty() ? "" : ",\"pins\":" + new Gson().toJson(pins)) + "}";
     }
 
     private String slotsAsJson() {
@@ -142,6 +157,7 @@ final class CollectionBook {
                             o.get("f").getAsLong(), o.get("l").getAsLong(), o.get("w").getAsString()));
                 }
             }
+            if (root.has("pins")) root.getAsJsonArray("pins").forEach(e -> book.pins.add(e.getAsString()));
             return Optional.of(book);
         } catch (RuntimeException e) {
             return Optional.empty();

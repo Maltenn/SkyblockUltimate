@@ -24,12 +24,12 @@ class AlphaSeparationTest {
     private ReplayHarness game;
 
     @BeforeEach void start(@TempDir Path folder) {
+        AlphaNotice.resetForTests(); // not after a test: the harness warps once more then, and one launch says it once
         game = ReplayHarness.withServices(folder, () -> Instant.EPOCH,
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
     }
 
     @AfterEach void healthy() {
-        AlphaNotice.resetForTests();
         assertTrue(game.errors().isEmpty(), game.errors().toString());
     }
 

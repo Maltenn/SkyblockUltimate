@@ -1,5 +1,8 @@
 package io.github.maltenn.skyblockultimate.features.foraging;
 
+import java.util.Map;
+import io.github.maltenn.skyblockultimate.api.item.MenuButtons;
+import io.github.maltenn.skyblockultimate.api.item.PanelPart;
 import static io.github.maltenn.skyblockultimate.features.foraging.AttributeEntry.ROMAN;
 import static io.github.maltenn.skyblockultimate.features.foraging.WoodCard.number;
 
@@ -11,7 +14,9 @@ import java.util.stream.IntStream;
 final class AttributeCard {
     private AttributeCard() {}
 
-    static Element overview(AttributePlan plan, AttributeBook.Coverage coverage, long limit, long staleHours) {
+    static Element overview(AttributePlan plan, AttributeBook.Coverage coverage, long limit, long staleHours,
+            String island, Map<Element, PanelPart> parts) {
+        parts.clear();
         if (plan.all() == 0) return Element.EMPTY;
         String trailing = plan.maxed() > 0 ? plan.maxed() + "/" + plan.all() + " maxed"
                 : plan.found() + "/" + plan.all() + " found";
@@ -26,18 +31,28 @@ final class AttributeCard {
                 lines.add(Ui.row("To max", coins + plan.shardsToMax() + " shards", Tone.ACCENT));
             }
             if (plan.ready() > 0) lines.add(Ui.row("Ready to level", plan.ready() + (plan.ready() == 1 ? " attribute" : " attributes"), Tone.SUCCESS));
-            if (plan.coming() > 0) lines.add(Ui.row("On order", plan.coming() + " levels", Tone.SUCCESS));
+            if (plan.coming() > 0) lines.add(Ui.row("On order", plan.coming() + (plan.coming() == 1 ? " level" : " levels"), Tone.SUCCESS));
             int count = 0;
             for (var row : plan.ranked()) {
                 if (count++ >= limit || lines.size() >= (hint.isEmpty() ? 8 : 7)) break;
                 var e = row.entry();
                 String step = e.level() == 0 ? "unlock" : row.maxed() ? "maxed"
                         : ROMAN.get(e.level()) + "→" + ROMAN.get(e.level() + 1);
-                lines.add(Ui.row(e.name(), step + purchase(row.buyNext(), row.costNext())));
+                var line = Ui.row(e.name(), step + purchase(row.buyNext(), row.costNext()));
+                lines.add(line);
+                parts.put(line, part(row, plan.market(), island));
             }
         }
         if (!hint.isEmpty()) lines.add(Ui.hint(hint));
         return Ui.card(header, lines);
+    }
+
+    /** Details beside the menu. A click opens the shard in the Bazaar, as the player would type it. */
+    private static PanelPart part(AttributePlan.Row row, boolean market, String island) {
+        return new PanelPart(Optional.empty(), !market || row.maxed() ? Optional.empty()
+                : Optional.of(new MenuButtons.MenuButton("attribute_bazaar", "Bazaar", row.entry().id(),
+                        "bz " + row.entry().shard() + " Shard", MenuButtons.State.NORMAL, false)),
+                Optional.empty(), Optional.of(shift -> hover(row, island)));
     }
 
     private static String hint(AttributePlan p, AttributeBook.Coverage c, long staleHours) {

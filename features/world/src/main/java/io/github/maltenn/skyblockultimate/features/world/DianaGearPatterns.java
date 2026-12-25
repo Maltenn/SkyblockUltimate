@@ -68,6 +68,10 @@ final class DianaGearPatterns {
     /** Source: SBO PetRulesReader.kt, the live line for another item has the same shape; OBSERVED */
     static final TextPattern RULE_FISH = TextPattern.anchored("menu.diana.autopet_fish", "Held Item:",
             "\\s*Held Item: Four-Eyed Fish\\s*", "Held Item: Four-Eyed Fish");
+    static final TextPattern RULE_RELIC = TextPattern.anchored("menu.diana.autopet_relic", "Held Item:",
+            "\\s*Held Item: Hephaestus [A-Za-z ]+\\s*", "Held Item: Hephaestus Relic");
+    static final TextPattern RULE_COMBAT = TextPattern.of("menu.diana.autopet_combat", "(?i).*enter(?:ing)? combat.*",
+            "Enter combat");
     /** Source: live 2026-12 recordings; VERIFIED */
     static final TextPattern RULE_OFF = TextPattern.anchored("menu.diana.autopet_off", "RULE IS DISABLED",
             ".*RULE IS DISABLED.*", "RULE IS DISABLED!");
@@ -77,7 +81,7 @@ final class DianaGearPatterns {
     /** Source: SBO PetRulesReader.kt looks for these words; OBSERVED, whole sentence unknown */
     static final TextPattern RULE_KILL = TextPattern.of("menu.diana.autopet_kill", "(?i).*Mythological Mob.*",
             "Mythological Mob");
-    static final List<TextPattern> ALL = List.of(AUTOPET, RULE, RULE_WHEN, RULE_GRIFFIN, RULE_FISH, RULE_OFF, RULE_BURROW,
+    static final List<TextPattern> ALL = List.of(AUTOPET, RULE, RULE_WHEN, RULE_GRIFFIN, RULE_FISH, RULE_RELIC, RULE_COMBAT, RULE_OFF, RULE_BURROW,
             RULE_KILL, STORAGE, TITLE, FLAT, PART, MORE, PERK, FIND, BURROW, TIERS, CHAIN, SET);
 
     static String source(TextPattern key) {

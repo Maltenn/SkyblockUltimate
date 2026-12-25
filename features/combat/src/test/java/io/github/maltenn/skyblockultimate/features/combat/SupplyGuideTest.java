@@ -71,4 +71,14 @@ class SupplyGuideTest {
         assertEquals(0xFF55FFFF, SupplyGuide.color("bad", "FF55FFFF"));
         assertEquals(0x12345678, SupplyGuide.color("12345678", "FF55FFFF"));
     }
+
+    @Test
+    void thePileOfTheCallComesFirst() {
+        var run = state(SupplyRun.Phase.SUPPLIES, true);
+        assertEquals(NEAR, SupplyGuide.draw(run, PLAYER, ALL, null).target().position());
+        assertEquals(FAR, SupplyGuide.draw(run, PLAYER, ALL, FAR.add(1, 9, 0)).target().position());
+        assertEquals(NEAR, SupplyGuide.draw(run, PLAYER, ALL, FAR.add(30, 0, 0)).target().position(), "Already full");
+        var looking = state(SupplyRun.Phase.SUPPLIES, false);
+        assertEquals(NEAR, SupplyGuide.draw(looking, PLAYER, ALL, FAR).target().position(), "Only for a crate in hand");
+    }
 }

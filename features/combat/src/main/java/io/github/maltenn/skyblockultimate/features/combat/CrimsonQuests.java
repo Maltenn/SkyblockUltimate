@@ -4,10 +4,12 @@ import static io.github.maltenn.skyblockultimate.features.combat.FactionQuest.St
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.command.HelpOffers;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.hud.*;
 import io.github.maltenn.skyblockultimate.api.item.*;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
@@ -78,6 +80,9 @@ public final class CrimsonQuests implements Feature {
     private Tracker tracker;
     private Alerts alerts;
     private Triggers triggers;
+    private Prices prices;
+    private HelpOffers.Handle help;
+    private boolean carrying;
     private Scheduler scheduler;
     private Subscription timer;
     private FactionQuestBook book;
@@ -98,6 +103,8 @@ public final class CrimsonQuests implements Feature {
         tracker = context.service(Trackers.class).tracker(context.featureId());
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
+        prices = context.service(Prices.class);
+        help = context.own(context.service(HelpOffers.class).open(context.featureId()));
         scheduler = context.scheduler();
         clock = context.service(InstantSource.class);
         lead = new QuestLead(context);
@@ -172,6 +179,8 @@ public final class CrimsonQuests implements Feature {
         isle = location.equals("crimson_isle");
         hollow = location.equals("kuudras_hollow");
         lead.end();
+        help.clear();
+        carrying = false;
         active = false;
         questsSeen = false;
         previousLines = null;
@@ -256,6 +265,7 @@ public final class CrimsonQuests implements Feature {
         boolean live = inventory != null;
         inventory = snapshot;
         stock(live);
+        if (carrying) offerFetch("");
     }
 
     private void stock(boolean live) {
@@ -276,6 +286,28 @@ public final class CrimsonQuests implements Feature {
             if (quest != null && quest.open(FactionQuest.Category.Fetch)) counts.merge(item.name(), (long) item.count(), Long::sum);
         }
         book.fetch(counts, values.get(SackStock.STOCK).orElse(new SackStock(List.of())));
+    }
+
+    /** Offers to take what a Fetch quest still lacks out of the sacks. */
+    private void offerFetch(String readyName) {
+        carrying = false;
+        if (isle && questsSeen && inventory != null) {
+            for (var quest : book.quests.values()) {
+                if (quest.category() != FactionQuest.Category.Fetch || quest.state() != READY) continue;
+                long held = 0;
+                for (var item : inventory.slots().values()) if (item.name().equals(quest.name())) held += item.count();
+                long missing = book.toCarry(quest, held);
+                var entry = values.get(SackStock.STOCK).flatMap(stock -> stock.forName(quest.name()));
+                if (missing == 0 || entry.isEmpty() || entry.get().amount() < missing) continue;
+                var id = entry.get().itemId().or(() -> prices.idForName(quest.name()));
+                if (id.isEmpty()) continue;
+                carrying = true;
+                help.set(new HelpOffers.Fetch(id.get(), missing), quest.name().equals(readyName)
+                        ? quest.name() + " · " + entry.get().amount() + " in sacks" : "", 600_000);
+                return;
+            }
+        }
+        help.clear();
     }
 
     private void trophy(Long next) {
@@ -331,6 +363,7 @@ public final class CrimsonQuests implements Feature {
             } else if (ready && settings.get(LEAD)) lead.ready(book);
             triggers.fire(Id.of(ready ? "combat.crimson_quest_ready" : "combat.crimson_quest_claimed"),
                     Map.of("category", q.category().name().toLowerCase(Locale.ROOT), "name", q.name(), "faction", faction()));
+            if (ready && isle) offerFetch(settings.get(READY_LINE) ? q.name() : "");
             if (ready && settings.get(READY_LINE)) alerts.line(q.category() + " quest ready: claim at the Town Board", 4);
         }
     }
@@ -351,6 +384,7 @@ public final class CrimsonQuests implements Feature {
     private void save() {
         tracker.setLabel("book", book.encode());
         lead.update();
+        offerFetch("");
         if (isle && book.faction != null) publish();
     }
 

@@ -81,6 +81,12 @@ record WoodCard(long rows, boolean axeOnly, boolean coins, boolean partial, bool
                 reader.get(TreeGifts.COINS).ifPresent(n -> lines.add(Ui.row("Tree gifts", number(n) + " coins/h", Tone.SUCCESS)));
                 reader.get(TreeGifts.UNPRICED).ifPresent(names -> lines.add(Ui.hint("No price: " + names)));
             }
+            reader.get(TreeGifts.WHISPERS_HOUR).ifPresent(hourly -> {
+                lines.add(Ui.row("Whispers/h", number(hourly)));
+                String next = reader.get(Hotf.CHEAPEST).orElse("");
+                long missing = reader.get(Hotf.CHEAPEST_COST).orElse(0L) - reader.get(Hotf.WHISPERS).orElse(Long.MAX_VALUE);
+                if (!next.isEmpty() && missing > 0) lines.add(Ui.hint(next + " in ~" + minutes(missing * 60.0 / hourly)));
+            });
             reader.get(TreeGifts.SHARES).ifPresent(rows -> rows.lines().forEach(row -> lines.add(Ui.hint(row))));
         }
         if (view.xp) reader.get(WoodRate.XP_PER_HOUR).ifPresent(n -> lines.add(Ui.row("Foraging XP", number(n) + "/h")));
@@ -91,5 +97,10 @@ record WoodCard(long rows, boolean axeOnly, boolean coins, boolean partial, bool
             lines.add(Ui.hint((reached ? "Reached " : eta) + number(view.goal) + " " + name(view.target)));
         }
         return Ui.card(rate > 0 ? Ui.header("Wood", Ui.value(number(rate) + " logs/h", tone)) : Ui.header("Wood"), lines);
+    }
+
+    private static String minutes(double minutes) {
+        long all = (long) Math.ceil(minutes);
+        return all < 60 ? all + "m" : all / 60 + "h " + all % 60 + "m";
     }
 }

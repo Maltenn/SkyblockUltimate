@@ -158,7 +158,7 @@ final class BurrowRoute {
         Burrow first = last.order.getFirst();
         for (int i = 0; i < landings.size(); i++)
             if (landings.get(i).id().equals(last.firstWarp) && onLanding(i, player)) return false;
-        double fly = rules.flight(WarpPlanner.distance(player, first.centre(), rules.ignoreHeight));
+        double fly = distance(player, stops.indexOf(first));
         return fly > minimum && fly + (area(first) ? radius * rate : 0) > last.firstLegCost;
     }
 
@@ -173,7 +173,9 @@ final class BurrowRoute {
     }
 
     private double distance(Vec3 from, int to) {
-        return rules.flight(WarpPlanner.distance(from, stops.get(to).centre(), rules.ignoreHeight));
+        Vec3 there = stops.get(to).centre();
+        double fly = rules.flight(WarpPlanner.distance(from, there, rules.ignoreHeight));
+        return rules.costs == null ? fly : fly + rules.costs.detour(from, there);
     }
 
     private double penalty(int to) { return area(stops.get(to)) ? radius * rate : 0; }

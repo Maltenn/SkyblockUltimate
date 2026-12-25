@@ -46,7 +46,7 @@ final class SpadeGuess {
 
     /** Whether the burrow can be on this block. */
     boolean holds(Burrow b) {
-        if (chain != null) return chain.blocks().contains(new SpadeCurve.Fit(b.x(), b.y(), b.z()));
+        if (chain != null) return chain.holds(new SpadeCurve.Fit(b.x(), b.y(), b.z()));
         return radius == 0 && stop.x() == b.x() && stop.y() == b.y() && stop.z() == b.z();
     }
 

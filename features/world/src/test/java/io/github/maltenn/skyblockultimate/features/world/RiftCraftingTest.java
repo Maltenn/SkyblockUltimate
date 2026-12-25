@@ -102,8 +102,50 @@ class RiftCraftingTest {
 
     private Set<Box> hidden() { return game.services().renderLimits().current().local().players(); }
 
+    private static List<SeenEntity> player(int id, String name, double x, boolean real) {
+        return List.of(new SeenEntity(id, SeenEntity.BODY, "minecraft:player", x, 64, 0, 1, 2, real ? "real" : "npc", null),
+                new SeenEntity(id, SeenEntity.PLAYER_PROFILE, name, x, 64, 0, 1, 2, new UUID(0x4000, Long.MIN_VALUE + id).toString(), null));
+    }
+
+    private void crowd() {
+        var rows = new ArrayList<SeenEntity>();
+        rows.addAll(player(1, "Me", 0, true));
+        rows.addAll(player(2, "Bob", 3, true));
+        rows.addAll(player(3, "Sue", 9, true));
+        rows.addAll(player(4, "Ann", 6, true));
+        rows.addAll(player(5, "Guard", 2, false));
+        game.accept(new Facts.Entities("Me", 0, 64, 0, rows));
+    }
+
+    private List<Double> outlined() {
+        return game.services().worldShapes().shapes().stream().map(s -> ((Shape.Outline) s).box().center().x()).toList();
+    }
+
+    @Test
+    void outlinesWhoIsLeftOnceTheCardWasBegun() {
+        crowd();
+        assertFalse(game.session().mobs().wanted());
+        punch("Bob");
+        crowd();
+        assertEquals(List.of(6.0, 9.0), outlined());
+        punch("Ann");
+        crowd();
+        assertEquals(List.of(9.0), outlined());
+        assertTrue(game.services().worldShapes().shapes().stream().noneMatch(s -> ((Shape.Outline) s).throughWalls()));
+        settings.set(OUTLINE, false);
+        assertTrue(outlined().isEmpty());
+        assertFalse(game.session().mobs().wanted());
+        settings.set(OUTLINE, true);
+        crowd();
+        assertEquals(1, outlined().size());
+        location("hub");
+        assertTrue(outlined().isEmpty());
+        assertFalse(game.session().mobs().wanted());
+    }
+
     @Test
     void visitCardAndNames() {
+        settings.set(OUTLINE, false);
         fresh();
         assertFalse(game.session().mobs().wanted());
         punch("Bob");

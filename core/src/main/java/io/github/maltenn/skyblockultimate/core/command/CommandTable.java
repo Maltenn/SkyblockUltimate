@@ -140,7 +140,7 @@ public final class CommandTable {
                     .form("tooltip <size>", "Tooltips", "tooltip 0.75"),
             cmd("look", Group.LOOK, "Change how an item looks to you").also("rename", "dye", "skin", "glint")
                     .needs("items.custom_look", SKYBLOCK).same(Map.of("clear", "reset"))
-                    .form("name <new name>", "Rename the held item", "name My &bBlade")
+                    .form("", "Open the editor").form("name <new name>", "Rename the held item", "name My &bBlade")
                     .form("glint on", "Always shiny").form("glint off", "Never shiny").form("glint normal", "As it really is")
                     .form("model <item id>", "Show another item", "model minecraft:diamond")
                     .form("dye <color>", "Dye leather armor", "dye #55AAFF")
@@ -231,6 +231,9 @@ public final class CommandTable {
                     .needs("world.guides", SKYBLOCK).same(Map.of("list", "", "clear", "stop"))
                     .form("", "Choose one").form("<guide>", "Start it, or go on", "first day")
                     .form("next", "Next step").form("back", "Last step").form("stop", "Stop; your place is kept"),
+            cmd("drops", Group.FIND, "Lead me round the Safari's floor drops")
+                    .needs("foraging.floor_drops", "in the Critter Safari")
+                    .form("", "Start a round of the places").form("stop", "End it"),
             cmd("montezuma", Group.FIND, "Pieces of Montezuma in the Rift").also("soul pieces")
                     .needs("world.montezuma", "in the Rift").same(Map.of("clear", "none"))
                     .form("all", "I have found all").form("none", "Start over"),
@@ -248,7 +251,7 @@ public final class CommandTable {
             cmd("bestiary", Group.FIND, "Mark a Bestiary mob and its kinds")
                     .needs("combat.bestiary", SKYBLOCK).same(Map.of("clear", "off", "list", ""))
                     .form("", "Show the list").form("<mob>", "Mark it, or stop", "enderman").form("off", "Mark none"),
-            cmd("hollows", Group.FIND, "Crystal Hollows places in this lobby").also("crystal", "nucleus", "ch")
+            cmd("hollows", Group.FIND, "Crystal Hollows places in this lobby").also("crystal", "ch")
                     .needs("mining.hollows_locations", HOLLOWS).same(Map.of("clear", "reset", "list", ""))
                     .form("", "List them").form("add <place>", "Mark one where you stand", "add jungle temple")
                     .form("remove <place>", "Take one away", "remove jungle temple")
@@ -295,7 +298,7 @@ public final class CommandTable {
                     .needs("everyday.timers", HYPIXEL)
                     .form("", "Show them").form("<time>", "Count down", "4m")
                     .form("start <timer> <time>", "Start timer a, b or c", "start a 4m")
-                    .form("pause", "Pause, or go on").form("finish", "Stop it").form("reset", "Set it back"),
+                    .form("pause", "Pause, or go on").form("lap", "Note a lap").form("finish", "Stop it").form("reset", "Set it back"),
             cmd("collection", Group.TRACK, "How far to the next collection tier").also("collections", "tier", "tiers")
                     .needs("everyday.collections", SKYBLOCK).same(Map.of("clear", "off", "list", ""))
                     .form("", "The closest ones").form("<collection>", "Follow one", "Wheat")
@@ -329,7 +332,7 @@ public final class CommandTable {
                     .form("remove <task>", "Take it away", "remove fetchur")
                     .form("label <task> <what to do>", "Change its text", "label fetchur Bring Fetchur his item")
                     .form("move <task> <position>", "Move it", "move fetchur 1")
-                    .form("reset <task> <when>", "Again once, daily, daily 18 or hours 4", "reset fetchur hours 4")
+                    .form("reset <task> <when>", "Again once, daily, daily 18, hours 4 or minutes 30", "reset fetchur hours 4")
                     .form("count <task> <how often>", "Do it more than once", "count fetchur 3")
                     .form("on <task> <trigger>", "Tick it by a trigger", "on fetchur mining.fetchur_done")
                     .form("chat <task> <chat text>", "Tick it by a chat message", "chat fetchur Thanks, take this")
@@ -341,16 +344,42 @@ public final class CommandTable {
             cmd("profit", Group.TRACK, "Count profit of items you pick").also("money", "coins")
                     .needs("everyday.custom_profit", SKYBLOCK)
                     .same(Map.of("remove", "delete", "share", "copy", "import", "paste", "clear", "reset"))
-                    .form("list", "Show your trackers").form("new <name>", "Make one", "new Mushrooms")
+                    .form("edit", "Open the editor").form("list", "Show your trackers").form("new <name>", "Make one", "new Mushrooms")
                     .form("add <tracker> <item>", "Count an item, or held", "add Mushrooms red mushroom")
                     .form("drop <tracker> <item>", "Stop counting it", "drop Mushrooms red mushroom")
                     .form("price <tracker> <item> <coins>", "Your own price", "price Mushrooms red mushroom 10")
                     .form("here <tracker>", "Count only on this island", "here Mushrooms")
                     .form("anywhere <tracker>", "Count everywhere", "anywhere Mushrooms")
+                    .form("coins <tracker>", "Count coins from mobs too, or stop", "coins Mushrooms")
+                    .form("cost <tracker> <coins>", "What this session cost you", "cost Mushrooms 1m")
+                    .form("count <tracker> <item> <number>", "Correct a count", "count Mushrooms red mushroom 640")
+                    .form("period <time>", "What the card adds up: session, today, week, month, mayor or total", "period today")
                     .form("reset <tracker>", "Back to zero", "reset Mushrooms")
                     .form("remove <tracker>", "Delete it", "remove Mushrooms")
                     .form("share <tracker>", "Copy it for a friend", "share Mushrooms")
                     .form("import", "Add the tracker you copied"),
+            cmd("buy", Group.TRACK, "What you still have to buy").also("shopping", "shoppinglist", "buylist", "materials")
+                    .needs("items.shopping_list", SKYBLOCK).same(Map.of("share", "copy", "list", "", "reset", "clear"))
+                    .form("", "Show the list").form("<item>", "Add or remove an item", "Enchanted Iron")
+                    .form("<item> <amount>", "How many you need", "Enchanted Iron 128")
+                    .form("copy", "Copy what is left").form("clear", "Empty the list"),
+            cmd("corpses", Group.TRACK, "What your Mineshaft corpses gave").also("corpse")
+                    .needs("mining.corpse_profit", "in the Dwarven Mines")
+                    .form("", "Every kind").form("last", "The last ones").form("<kind>", "One kind", "lapis"),
+            cmd("fossils", Group.TRACK, "What the Fossil Excavator gave").also("excavator", "fossil")
+                    .needs("mining.fossil_profit", "in the Dwarven Mines").form("", "In all").form("last", "The last ones"),
+            cmd("nucleus", Group.TRACK, "What your Crystal Nucleus runs gave")
+                    .needs("mining.nucleus_profit", "in the Crystal Hollows").form("", "In all").form("last", "The last ones"),
+            cmd("shafts", Group.TRACK, "Which Glacite Mineshafts you have seen").also("mineshaft", "mineshafts", "shaft")
+                    .needs("mining.mineshaft", "in the Dwarven Mines").form("", "Every kind").form("<kind>", "One kind", "jade"),
+            cmd("capsules", Group.TRACK, "Correct the Critter Capsules of the held tool").also("capsule")
+                    .needs("garden.tool_level", "in the Garden").form("<number>", "How many it has dropped", "40"),
+            cmd("magicfind", Group.TRACK, "Start a Diana Magic Find record again").also("mf")
+                    .needs("world.diana_magic_find", "in the Hub")
+                    .form("reset <reward>", "Forget the record of one drop", "reset chimera"),
+            cmd("ticks", Group.TRACK, "Mining Speed for each tick").also("breakpoints", "miningspeed", "softcap")
+                    .needs("mining.breakpoints", "in the mines")
+                    .form("", "At your own speed").form("<mining speed>", "At another speed", "5000"),
             cmd("runs", Group.TRACK, "Your last dungeon runs").also("dungeons", "splits")
                     .needs("dungeons.run_log", SKYBLOCK)
                     .form("", "The last ten").form("<floor>", "One floor, with best and typical time", "f7"),
@@ -466,6 +495,8 @@ public final class CommandTable {
                     .form("import", "Look at the one you copied").form("import <code>", "Look at one", "import SBU-RULE1:..."),
 
             // Play
+            cmd("calc", Group.PLAY, "Work out a sum").also("calculate", "calculator", "math")
+                    .needs("everyday.calculator", SKYBLOCK).form("<sum>", "Such as 2.5m / 4, 10% of 3m or half of purse", "2.5m / 4"),
             cmd("pause", Group.PLAY, "Stop the whole mod for a while").also("disable", "stop", "off", "toggle", "resume")
                     .form("", "Pause, or go on").form("<minutes>", "Go on by itself after 1 to 240", "15")
                     .form("off", "Go on now"),
@@ -495,12 +526,12 @@ public final class CommandTable {
                     .form("", "Every command").form("<command or group>", "More about one", "waypoint"),
             cmd("diagnostics", Group.TROUBLE, "Check the mod and copy a report").also("debug", "bug", "report", "support")
                     .form("", "What works and what does not").form("copy", "Copy the full report")
-                    .form("copy short", "Copy a short one").form("search <word>", "Look for a word in it", "search prices"),
+                    .form("copy short", "Copy a short one").form("retry", "Start failed features again").form("search <word>", "Look for a word in it", "search prices"),
             cmd("note", Group.TROUBLE, "Save a remark with a picture").also("feedback", "remark", "screenshot")
                     .form("", "Open the note box").form("<text>", "Save it now", "the clock is too big"),
             cmd("notes", Group.TROUBLE, "Open the folder with your notes").form("", "Say how many there are"),
             cmd("update", Group.TROUBLE, "Is there a newer version?").also("version", "upgrade", "download")
-                    .form("", "Check, with a link"),
+                    .form("", "Check, with a link").form("notes", "What the last updates changed"),
             cmd("notices", Group.TROUBLE, "News and warnings from us").also("news")
                     .form("", "Show them").form("clear", "Hide them"),
             cmd("privacy", Group.TROUBLE, "What our online service keeps about you").also("online", "account", "data")
@@ -511,8 +542,10 @@ public final class CommandTable {
             cmd("discord", Group.TROUBLE, "Is the Discord status working?").also("rpc", "presence")
                     .needs("social.discord", SKYBLOCK)
                     .form("", "Show the connection").form("retry", "Connect again"),
-            cmd("chat", Group.TROUBLE, "Hidden chat, and chat kept from earlier sessions")
+            cmd("chat", Group.TROUBLE, "Search the chat, hidden chat, and chat of earlier sessions").also("search", "hidden")
+                    .form("find", "Open the chat with a search").form("find <words>", "Search for these", "find rare drop")
                     .form("hidden", "Messages the mod hid").form("hidden show <kind>", "Stop hiding one kind", "hidden show Chat filter: Warping")
+                    .form("hidden find <words>", "Look for one of them", "hidden find auction")
                     .form("history", "How much is saved").form("history clear", "Delete it"),
             cmd("terrain", Group.TROUBLE, "Ground remembered for far terrain").also("bobby", "chunks")
                     .needs("performance.far_terrain", SKYBLOCK).same(Map.of("clear", "forget"))

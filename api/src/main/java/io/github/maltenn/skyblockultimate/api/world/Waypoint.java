@@ -3,9 +3,13 @@ package io.github.maltenn.skyblockultimate.api.world;
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import java.util.Objects;
 
-/** A named place on one island, at a block. {@code argb} is its colour, with the marker's opacity as its alpha. */
+/**
+ * A named place on one island, at a block. {@code argb} is its colour, with the marker's opacity as its alpha.
+ *
+ * @param shown false for one the player keeps but does not want to see now
+ */
 @Experimental
-public record Waypoint(String name, int x, int y, int z, int argb, Mark mark) {
+public record Waypoint(String name, int x, int y, int z, int argb, Mark mark, boolean shown) {
     /** Which parts of the marker are drawn. The name always is. */
     @Experimental
     public enum Mark {
@@ -31,6 +35,14 @@ public record Waypoint(String name, int x, int y, int z, int argb, Mark mark) {
 
     public Waypoint(String name, int x, int y, int z, int argb) {
         this(name, x, y, z, argb, Mark.FULL);
+    }
+
+    public Waypoint(String name, int x, int y, int z, int argb, Mark mark) {
+        this(name, x, y, z, argb, mark, true);
+    }
+
+    public Waypoint shown(boolean value) {
+        return value == shown ? this : new Waypoint(name, x, y, z, argb, mark, value);
     }
 
     public Waypoint {

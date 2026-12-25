@@ -63,6 +63,7 @@ import io.github.maltenn.skyblockultimate.features.everyday.PartyPanel;
 import io.github.maltenn.skyblockultimate.features.everyday.QuickNav;
 import io.github.maltenn.skyblockultimate.features.everyday.Bingo;
 import io.github.maltenn.skyblockultimate.features.everyday.Raffle;
+import io.github.maltenn.skyblockultimate.features.combat.KuudraProfit;
 import io.github.maltenn.skyblockultimate.features.foraging.ShardGoals;
 import io.github.maltenn.skyblockultimate.features.items.BazaarKey;
 import io.github.maltenn.skyblockultimate.features.items.SackKey;
@@ -86,6 +87,7 @@ import io.github.maltenn.skyblockultimate.platform.chat.ChatHistory;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatPeekHook;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatMotionHook;
 import io.github.maltenn.skyblockultimate.platform.chat.CommandCompletion;
+import io.github.maltenn.skyblockultimate.platform.chat.HelpKey;
 import io.github.maltenn.skyblockultimate.platform.chat.PromptAnswerKeys;
 import io.github.maltenn.skyblockultimate.platform.chat.ShareKeys;
 import io.github.maltenn.skyblockultimate.platform.chat.ShareOfferKey;
@@ -135,13 +137,14 @@ import io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.SoundPickerScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.PackScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.PageScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.PicturesScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.ReleasesScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.StudioScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.Styles;
 import io.github.maltenn.skyblockultimate.platform.ui.StylesScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.VanillaMenus;
 import io.github.maltenn.skyblockultimate.platform.ui.VanillaSkin;
 import io.github.maltenn.skyblockultimate.platform.ui.ListScreen;
-import io.github.maltenn.skyblockultimate.platform.ui.WaypointsScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.Words;
 import io.github.maltenn.skyblockultimate.platform.ui.WelcomeScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.BossBarStyle;
@@ -228,6 +231,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private StandardServices services;
     private PartyClient party;
     private KeyMapping hudEditorKey;
+    private WaypointHost waypointHost;
     /** Held: every HUD card shows, with up to four rows (density first keeps the rest off the HUD). */
     private KeyMapping hudDetailsKey;
     private KeyMapping hudLayerKey;
@@ -280,6 +284,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private static final Id SHARE_FEATURE = Id.of("everyday.share");
     private ShareOfferKey shareOffer;
     private PromptAnswerKeys promptAnswers;
+    private HelpKey helpKey;
     private CommandOfferKeys commandOffers;
     private FishingWatch fishingWatch;
     private final InventoryWatch inventoryWatch = new InventoryWatch();
@@ -422,6 +427,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 InputConstants.UNKNOWN.getValue(), keyCategory));
         hudDetailsKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.hud_details",
                 InputConstants.KEY_LALT, keyCategory));
+        waypointHost = new WaypointHost(this, keyCategory);
         try {
             hudLayerKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.hud_layer",
                     InputConstants.UNKNOWN.getValue(), keyCategory));
@@ -460,7 +466,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         BlockOutlineHook.install(services.blockOutlines(), hud.clock()::reducedMotion);
         new WorldShapeRenderer(services.worldShapes(), services.markerLooks(), () -> hud.runtime().theme(),
                 // Also in Hypixel's lobbies, never in its other games. Features of SkyBlock are off there.
-                () -> session.context().onSkyblock() || session.values().get(SkyblockValues.LOBBY).isPresent()).register();
+                () -> session.context().onSkyblock() || session.values().get(SkyblockValues.LOBBY).isPresent()).icons(hud.painter()::stack).register();
         // Applying bundled data refreshes ALWAYS features synchronously. Their first
         // subscription must already reach the host, even before joining a world.
         MenuScaleHook.install(services.menuScale(), session.patterns());
@@ -499,6 +505,16 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             services.triggers().fire(RecipeBook.OPEN, java.util.Map.of("query", "@craft"));
             return true;
         });
+        itemKeys.pinning(() -> {
+            if (!session.context().onSkyblock() || menuExtras.searchFocused()) return Optional.empty();
+            if (kernel.features().state(Id.of("combat.kuudra_profit")) == FeatureState.ACTIVE
+                    && kernel.services().get(SkyblockState.class).menu().filter(KuudraProfit::chestMenu).isPresent())
+                return Optional.of(KuudraProfit.STAR);
+            return kernel.features().state(Id.of("items.sack_pins")) == FeatureState.ACTIVE
+                    ? Optional.of("pin") : Optional.empty();
+        });
+        itemKeys.buying(() -> session.context().onSkyblock()
+                && kernel.features().state(Id.of("items.shopping_list")) == FeatureState.ACTIVE && !menuExtras.searchFocused());
         itemKeys.sack(() -> session.context().onSkyblock()
                 && kernel.features().state(SackKey.ID) == FeatureState.ACTIVE && !menuExtras.searchFocused(), this::takeFromSack);
         itemKeys.shardGoals(() -> session.context().onSkyblock()
@@ -512,6 +528,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         shareOffer = new ShareOfferKey(keyCategory, services.shareOffers(), commandKeys.sender, services.alerts(),
                 () -> session.context().onSkyblock() && kernel.features().state(SHARE_FEATURE) == FeatureState.ACTIVE,
                 () -> hud.runtime().widgets().contains(SHARE_FEATURE) && hud.runtime().onScreen(SHARE_FEATURE));
+        helpKey = new HelpKey(keyCategory, services.helpOffers(), commandKeys.sender, services.alerts(),
+                () -> session.context().onSkyblock());
         promptAnswers = new PromptAnswerKeys(keyCategory, services.promptKeys(), commandKeys.sender, services.alerts(),
                 () -> session.context().onSkyblock(),
                 card -> hud.runtime().widgets().contains(card) && hud.runtime().onScreen(card));
@@ -599,7 +617,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) ->
                 dispatcher.register(SbuCommands.build(this)));
-        UpdateCommand.register(notifier, kernel.services().get(Links.class));
+        UpdateCommand.register(notifier, kernel.services().get(Links.class), () -> openPage = () ->
+                Minecraft.getInstance().gui.setScreen(new ReleasesScreen(hud, notifier, () -> null)));
+        PicturesCommand.register(newest -> openPage = () -> Minecraft.getInstance().gui.setScreen(
+                new PicturesScreen(hud, ImageClipboard.detect(), newest, () -> null)));
         DiagnosticsCommand.register(this);
         PrivacyCommand.register(online.privacy(FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("privacy"),
                 text -> services.alerts().chat(text), kernel.settings(), () -> {
@@ -759,6 +780,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         List<FeatureDescriptor> features = kernel.modules().stream().flatMap(m -> m.features().stream()).toList();
         int killed = KillSwitchApplier.apply(directives, features, new SettingsFeatureToggles(kernel.settings()));
         // One call for chat and the game-state readers (sidebar, tab list, menus, profile).
+        services.setWayFixes(directives.ways());
         var rejected = session.setPatternOverrides(directives.patternOverrides(), directives.patternKillTest());
         ChatStyle.patternsChanged();
         ChatHistory.patternsChanged();
@@ -946,6 +968,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         safely("share keys", () -> shareKeys.tick(client, kernel, session));
         safely("share offer", () -> shareOffer.tick(client));
         safely("prompt answers", () -> promptAnswers.tick(client));
+        safely("help key", () -> helpKey.tick(client));
         safely("command offers", () -> commandOffers.tick(client));
         safely("keys and screens", () -> tickKeysAndScreens(client));
     }
@@ -1060,6 +1083,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         }
         layer.report(hudLayerKey != null);
         hud.runtime().setHeld(layer.shown(), layer.replace());
+        waypointHost.tick(client);
         while (hudEditorKey.consumeClick()) {
             openHudEditor = true;
         }
@@ -1108,6 +1132,11 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         }
     }
 
+    /** Opens the chat on the next tick, for a search. */
+    void openChat() {
+        openPage = () -> Minecraft.getInstance().gui.setScreen(new ChatScreen("", false));
+    }
+
     /** Opens the command key editor on the next tick, once the chat is gone. */
     void requestKeys() {
         openPage = () -> Minecraft.getInstance().gui.setScreen(
@@ -1150,9 +1179,16 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         openPage = () -> Minecraft.getInstance().gui.setScreen(new ListScreen(hud, list, () -> null));
     }
 
-    /** Opens the editor for the waypoints of this island on the next tick. */
-    void requestWaypoints(String island) {
-        openPage = () -> Minecraft.getInstance().gui.setScreen(new WaypointsScreen(hud, services.waypoints(), island));
+    /** Saves this spot under the area's name. */
+    void saveWaypointHere() {
+        waypointHost.addHere();
+    }
+
+    /** Opens the waypoint screen on the next tick. False without an island to show. */
+    boolean requestWaypoints() {
+        if (!waypointHost.possible()) return false;
+        openPage = () -> waypointHost.open(Minecraft.getInstance());
+        return true;
     }
 
     /** Opens the sound picker on the next tick, searching for {@code query} (may be empty). */
@@ -1225,6 +1261,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
 
     boolean radialRegistered() { return radial.registered(); }
     boolean promptKeysRegistered() { return promptAnswers != null && promptAnswers.registered(); }
+    HelpKey helpKey() { return helpKey; }
     boolean commandOffersRegistered() { return commandOffers != null && commandOffers.registered(); }
     boolean shareRegistered() { return shareOffer != null && shareOffer.registered(); }
 

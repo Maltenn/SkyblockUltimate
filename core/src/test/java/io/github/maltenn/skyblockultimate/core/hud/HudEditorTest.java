@@ -94,6 +94,58 @@ class HudEditorTest {
         editor.pointerUp(at(x1, y1, mods));
     }
 
+    /** A layout made on one island, on another one by copy and paste, or on all of them at once. */
+    @Test
+    void cardsGoToOtherIslands() {
+        Id garden = Id.of("island.garden");
+        Id hub = Id.of("island.hub");
+        editor.setScope(garden);
+        editor.select(purse);
+        editor.nudge(30, 0);
+        editor.toggleLocked();
+        WidgetLayout made = layout.at(garden, purse).orElseThrow();
+        String shared = LayoutCodec.cardsToShareString(editor.copySelected());
+        assertTrue(LayoutCodec.isCards(shared));
+        assertFalse(LayoutCodec.isCards(LayoutCodec.toShareString(layout)));
+
+        editor.setScope(hub);
+        editor.select(bits);
+        editor.nudge(5, 0);
+        WidgetLayout own = layout.at(hub, bits).orElseThrow();
+        editor.paste(LayoutCodec.cardsFromShareString(shared));
+        assertEquals(made, layout.at(hub, purse).orElseThrow());
+        assertEquals(own, layout.at(hub, bits).orElseThrow(), "the other cards stay");
+        assertEquals(Set.of(purse), editor.selection());
+        assertTrue(editor.undo());
+        assertTrue(layout.at(hub, purse).isEmpty());
+        assertTrue(editor.redo());
+
+        editor.select(purse);
+        editor.nudge(0, 7);
+        WidgetLayout best = layout.at(hub, purse).orElseThrow();
+        assertEquals(1, editor.useEverywhere());
+        assertEquals(best, layout.effective(purse, garden).orElseThrow());
+        assertEquals(best, layout.effective(purse, null).orElseThrow());
+        assertEquals(0, editor.useEverywhere(), "already the same");
+        assertTrue(editor.undo());
+        assertEquals(made, layout.at(garden, purse).orElseThrow());
+        editor.setScope(HeldLayer.of(hub));
+        assertEquals(0, editor.useEverywhere());
+    }
+
+    /** A card whose feature runs on one island only is not there where it is pasted. */
+    @Test
+    void cardsThatAreNotHereNowArePastedToo() {
+        Id away = Id.of("test.away");
+        WidgetLayout made = WidgetLayout.of(Placement.screen(Anchor.TOP_LEFT, 44, 55));
+        editor.paste(Map.of(away, made, purse, made));
+        assertEquals(made, layout.at(null, away).orElseThrow());
+        assertEquals(made, layout.at(null, purse).orElseThrow());
+        assertEquals(Set.of(purse), editor.selection());
+        assertTrue(editor.undo());
+        assertTrue(layout.base().isEmpty());
+    }
+
     /** The wheel, an arrow key or Delete while the button is still down edits the same card. */
     @Test
     void anEditInTheMiddleOfADragEndsTheDrag() {

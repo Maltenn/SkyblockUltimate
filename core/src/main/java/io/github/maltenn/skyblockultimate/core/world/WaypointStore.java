@@ -8,6 +8,9 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
@@ -25,10 +28,13 @@ import java.util.TreeSet;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
+import java.util.regex.Pattern;
 
 /** The {@link Waypoints} service, stored in {@code waypoints.json}, saved a moment after each change. */
 public final class WaypointStore implements Waypoints {
     private static final int SAVE_DELAY_TICKS = 40;
+    /** {@code TOPA_1} in front names the layout already, so world.ordered_route can find it in the shared list. */
+    private static final Pattern CODED = Pattern.compile("(?i)[a-z]{4}_[a-z\\d](?=[\\s#:]|$)");
 
     private final ClientThread thread;
     private final Path file;
@@ -40,6 +46,8 @@ public final class WaypointStore implements Waypoints {
     private final SaveSlot saves;
     private boolean dirty;
     private int quietTicks;
+    /** The Glacite Mineshaft layout the player is in, or null. */
+    private String layout;
 
     public WaypointStore(ClientThread thread, Path file, Executor io, Consumer<String> problems) {
         this.thread = Objects.requireNonNull(thread);
@@ -71,19 +79,63 @@ public final class WaypointStore implements Waypoints {
         };
     }
 
+    /**
+     * All Glacite Mineshafts are one island to Hypixel, but each layout is another map. What is saved while the layout
+     * is known belongs to it, and shows only there.
+     */
+    public void follow(Values values) {
+        // Whoever draws reads again when the island or server changes, so the end of a layout needs no notice.
+        values.observe(SkyblockValues.MINESHAFT_LAYOUT, next -> {
+            layout = next.orElse(null);
+            if (layout != null) notifyListeners();
+        });
+    }
+
+    /** The list of the layout the player is in, or the island's own. */
+    private String home(String island) {
+        return layout != null && Islands.id(island).equals("glacite_mineshafts") ? island + "/" + layout : island;
+    }
+
+    private static int find(List<Waypoint> list, String name) {
+        for (int i = 0; i < list.size(); i++) if (list.get(i).name().equalsIgnoreCase(name)) return i;
+        return -1;
+    }
+
+    private List<Waypoint> list(String key) {
+        return islands.getOrDefault(key, List.of());
+    }
+
+    /** The list that holds this name here, the layout's before the one all mineshafts share. */
+    private String holder(String island, String name) {
+        String home = home(island);
+        return find(list(home), name) >= 0 ? home : island;
+    }
+
     @Override
     public List<Waypoint> savedOn(String island) {
-        return List.copyOf(islands.getOrDefault(island, List.of()));
+        String home = home(island);
+        if (home.equals(island) || !islands.containsKey(home)) return List.copyOf(list(island));
+        List<Waypoint> all = new ArrayList<>(list(home));
+        for (Waypoint w : list(island)) if (find(list(home), w.name()) < 0) all.add(w);
+        return List.copyOf(all);
     }
 
     @Override
     public void put(String island, Waypoint waypoint) {
         thread.check("Waypoints.put");
-        List<Waypoint> list = islands.computeIfAbsent(island, k -> new ArrayList<>());
-        int at = 0;
-        while (at < list.size() && !list.get(at).name().equalsIgnoreCase(waypoint.name())) at++;
+        String key = holder(island, waypoint.name());
+        int at = find(list(key), waypoint.name());
+        if (key.equals(island) && !CODED.matcher(waypoint.name()).lookingAt()) {
+            // A new look keeps a place all mineshafts share. A new spot is this layout's, and hides the shared one here.
+            boolean moved = at < 0 || !sameSpot(list(key).get(at), waypoint);
+            if (moved && !home(island).equals(island)) {
+                key = home(island);
+                at = -1;
+            }
+        }
+        List<Waypoint> list = islands.computeIfAbsent(key, k -> new ArrayList<>());
         // An edit keeps its place in the list.
-        if (at < list.size()) {
+        if (at >= 0) {
             if (list.get(at).equals(waypoint)) return;
             list.set(at, waypoint);
         } else {
@@ -92,14 +144,40 @@ public final class WaypointStore implements Waypoints {
         changed();
     }
 
+    private static boolean sameSpot(Waypoint a, Waypoint b) {
+        return a.x() == b.x() && a.y() == b.y() && a.z() == b.z();
+    }
+
+    @Override
+    public boolean replace(String island, String name, Waypoint next) {
+        thread.check("Waypoints.replace");
+        String key = holder(island, name);
+        int at = find(list(key), name);
+        if (at < 0) return false;
+        if (!name.equalsIgnoreCase(next.name()) && find(savedOn(island), next.name()) >= 0) return false;
+        List<Waypoint> list = islands.get(key);
+        if (list.get(at).equals(next)) return true;
+        list.set(at, next);
+        changed();
+        return true;
+    }
+
+    @Override
+    public List<String> islands() {
+        return List.copyOf(islands.keySet());
+    }
+
     @Override
     public boolean append(String island, List<Waypoint> additions) {
         thread.check("Waypoints.append");
         if (additions.isEmpty()) return true;
         var names = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
-        for (Waypoint point : islands.getOrDefault(island, List.of())) names.add(point.name());
+        for (Waypoint point : savedOn(island)) names.add(point.name());
         for (Waypoint point : additions) if (!names.add(point.name())) return false;
-        islands.computeIfAbsent(island, k -> new ArrayList<>()).addAll(additions);
+        for (Waypoint point : additions) {
+            String key = CODED.matcher(point.name()).lookingAt() ? island : home(island);
+            islands.computeIfAbsent(key, k -> new ArrayList<>()).add(point);
+        }
         changed();
         return true;
     }
@@ -132,12 +210,13 @@ public final class WaypointStore implements Waypoints {
     @Override
     public boolean remove(String island, String name) {
         thread.check("Waypoints.remove");
-        List<Waypoint> list = islands.get(island);
+        String key = holder(island, name);
+        List<Waypoint> list = islands.get(key);
         if (list == null || !list.removeIf(w -> w.name().equalsIgnoreCase(name))) {
             return false;
         }
         if (list.isEmpty()) {
-            islands.remove(island);
+            islands.remove(key);
         }
         changed();
         return true;
@@ -219,7 +298,8 @@ public final class WaypointStore implements Waypoints {
                 try {
                     JsonObject o = element.getAsJsonObject();
                     list.add(new Waypoint(o.get("name").getAsString(), o.get("x").getAsInt(), o.get("y").getAsInt(),
-                            o.get("z").getAsInt(), (int) Long.parseLong(o.get("color").getAsString(), 16), mark(o)));
+                            o.get("z").getAsInt(), (int) Long.parseLong(o.get("color").getAsString(), 16), mark(o),
+                            !o.has("hidden") || !o.get("hidden").getAsBoolean()));
                 } catch (RuntimeException e) {
                     problems.accept("A waypoint on " + island.getKey() + " was skipped: " + e.getMessage());
                 }
@@ -252,6 +332,7 @@ public final class WaypointStore implements Waypoints {
                 o.addProperty("z", w.z());
                 o.addProperty("color", String.format(java.util.Locale.ROOT, "%08X", w.argb()));
                 if (w.mark() != Waypoint.Mark.FULL) o.addProperty("mark", w.mark().name().toLowerCase(java.util.Locale.ROOT));
+                if (!w.shown()) o.addProperty("hidden", true);
                 array.add(o);
             }
             all.add(island, array);

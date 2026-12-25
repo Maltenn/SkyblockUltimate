@@ -123,7 +123,8 @@ public final class OrderedRoute implements Feature {
     private List<Route> book = List.of();
     private Route active;
     private RouteWalker walker;
-    private String island = "", server = "", wanted = "";
+    /** The kind of Mineshaft, once the sidebar says it. */
+    private String island = "", server = "", wanted = "", shaft = "";
     private int samples;
     private long meters = -1;
     private double rate;
@@ -162,7 +163,11 @@ public final class OrderedRoute implements Feature {
             if (!island.equals(WaypointMarkers.place(values).orElse(""))) relocate();
         }));
         context.own(values.observe(SkyblockValues.SERVER, ignored -> relocate()));
-        context.own(waypoints.onChange(() -> rebuild(true)));
+        context.own(values.observe(SkyblockValues.MINESHAFT_LAYOUT, ignored -> shaft()));
+        context.own(waypoints.onChange(() -> {
+            shaft(); // The places of a layout come with its name: know the kind before a route begins.
+            rebuild(true);
+        }));
         context.own(settings.onChange(ROUTE, ignored -> {
             save();
             active = null;
@@ -315,6 +320,8 @@ public final class OrderedRoute implements Feature {
 
     private String status() {
         if (walker == null) {
+            if (!shaft.isEmpty()) return (book.isEmpty() ? "No route here" : "Routes here: " + names())
+                    + ". Name one " + shaft + " and it starts in every shaft of this kind";
             return book.isEmpty() ? "No route here. Save places as gem 1, gem 2 and so on with /sbu waypoint add gem 1"
                     : "Routes here: " + names();
         }
@@ -366,13 +373,29 @@ public final class OrderedRoute implements Feature {
         island = WaypointMarkers.place(values).orElse("");
         server = values.get(SkyblockValues.SERVER).orElse("");
         active = null;
+        shaft = "";
         rebuild(false);
+        shaft();
+    }
+
+    /** The value ends with its server, so a kind here is always this shaft's. */
+    private void shaft() {
+        if (!island.equals(ShaftRoutes.ISLAND)) return;
+        String kind = values.get(SkyblockValues.MINESHAFT_LAYOUT).orElse("");
+        if (kind.isEmpty() || kind.equals(shaft)) return;
+        shaft = kind;
+        if (active != null && wanted.isEmpty() && !ShaftRoutes.madeFor(active, shaft, waypoints)) active = null;
+        // One that is on now was the player's own choice, or was made for here.
+        if (active == null) rebuild(false);
     }
 
     private void rebuild(boolean waypointChange) {
         var next = island.isEmpty() ? List.<Route>of() : RouteBook.from(waypoints.savedOn(island));
         wanted = settings.get(ROUTE).strip();
-        if (wanted.isEmpty()) next = next.stream().filter(route -> !RouteBook.reserved(route.key())).toList();
+        // A route named for another island is no reason to complain in a shaft, or to hold back the shaft's own.
+        if (!wanted.isEmpty() && island.equals(ShaftRoutes.ISLAND) && RouteBook.find(next, wanted).isEmpty()) wanted = "";
+        if (wanted.isEmpty()) next = next.stream().filter(route -> !RouteBook.reserved(route.key())
+                && route.stops().stream().anyMatch(stop -> stop.waypoint().shown())).toList();
         if (waypointChange && book.equals(next)) return;
         if (active != null) {
             var replacement = next.stream().filter(r -> r.key().equals(active.key())).findFirst().orElse(null);
@@ -389,6 +412,7 @@ public final class OrderedRoute implements Feature {
         if (active == null) {
             walker = null;
             if (!wanted.isEmpty()) active = RouteBook.find(book, wanted).orElse(null);
+            else if (!shaft.isEmpty()) active = RouteBook.find(book, shaft).orElse(null);
         }
         boolean needed = !book.isEmpty() && (active != null || wanted.isEmpty());
         if (!needed && sampling != null) {
@@ -415,16 +439,19 @@ public final class OrderedRoute implements Feature {
         walker = new RouteWalker(active, rules());
         var saved = memory.get(visit());
         if (saved != null) walker.restore(saved);
-        else walker.start(feet, settings.get(START).equals("nearest"));
+        // You always land at the same spot of a shaft, so its route begins at the first stop.
+        else walker.start(feet, settings.get(START).equals("nearest") && !ShaftRoutes.madeFor(active, shaft, waypoints));
     }
 
     private void pick(Vec3 feet) {
-        double min = 24 * 24;
+        double min = Double.MAX_VALUE;
         boolean flat = settings.get(IGNORE_HEIGHT);
         for (Route route : book) {
+            if (!ShaftRoutes.fits(route, shaft)) continue;
+            double reach = ShaftRoutes.madeFor(route, shaft, waypoints) ? Double.MAX_VALUE : 24 * 24;
             for (var stop : route.stops()) {
                 double d = RouteWalker.squared(feet, stop.waypoint(), flat);
-                if (d <= min) {
+                if (d <= reach && d <= min) {
                     min = d;
                     active = route;
                 }

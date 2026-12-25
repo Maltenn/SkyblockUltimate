@@ -9,7 +9,7 @@ class SoundChoiceTest {
     @Test void roundTrips() {
         for (String spec : List.of("PING", "level_up", "bell", "rare", "warning", "none", "game:other:a.b",
                 "GAME:block.chime 0.7 1.5", "file:\"rare drop.ogg\" 70%", "file:a_(b)",
-                "file:a.WAV", "bell 120% -1", "file:x 0 3")) {
+                "file:a.WAV", "file:a.Mp3", "bell 120% -1", "file:x 0 3")) {
             var choice = SoundChoice.parse(spec).orElseThrow();
             assertEquals(choice, SoundChoice.parse(choice.spec()).orElseThrow());
         }
@@ -21,7 +21,7 @@ class SoundChoiceTest {
 
     @Test void rejectsUnsafeOrInvalid() {
         for (String spec : List.of("file:../x.ogg", "file:a/b.ogg", "file:C:x.ogg", "file:.hidden.ogg",
-                "file:x.mp3", "game:Bad Id", "", "file:", "file:x\\y", "file:\"\"", "bell NaN", "bell 1 2%")) {
+                "file:x.flac", "game:Bad Id", "", "file:", "file:x\\y", "file:\"\"", "bell NaN", "bell 1 2%")) {
             assertTrue(SoundChoice.parse(spec).isEmpty(), spec);
         }
     }

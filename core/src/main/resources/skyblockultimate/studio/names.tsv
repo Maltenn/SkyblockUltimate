@@ -10,6 +10,7 @@ accessory.free_slots	Free slots in your bag
 accessory.magical_power	Accessory Power
 accessory.missing	Accessories you do not have
 accessory.mp_to_next_point	Accessory Power to the next tuning point
+accessory.not_enriched	Accessories without an enrichment
 accessory.pages_unread	Bag pages not read yet
 accessory.plan_cost	Price of the whole plan
 accessory.plan_mp	Accessory Power of the whole plan
@@ -527,6 +528,8 @@ dragon.best_weight	Best loot weight
 dragon.eyes_by	Who placed the eyes
 dragon.fight_damage	Your damage in this fight
 dragon.fight_eye_cost	Price of your eyes in this fight
+dragon.fight_place	Your place in this fight
+dragon.fight_weight	Your loot weight in this fight
 dragon.fight_weight_min	Loot weight you have for sure
 dragon.kind	Dragon kind
 dragon.last_damage	Damage in the last fight
@@ -779,6 +782,7 @@ dungeon.team_low	Teammates with low health
 dungeon.team_lowest	Teammate with the lowest health
 dungeon.team_lowest_percent	Lowest health in %
 dungeon.team_missing_classes	Classes the team does not have
+dungeon.team_mage_reduction	Cooldown a Mage saves
 dungeon.team_my_class	Your class
 dungeon.team_size	Players in the team
 dungeon.teleport_distance	Distance to the right pad in blocks
@@ -1081,6 +1085,7 @@ fishing.share_last	Last catch you could share
 fishing.since_rare	Catches since the last rare one
 fishing.slugfish_seconds	Seconds until a bite can be a Slugfish
 fishing.species_categories	Kinds you caught by place
+fishing.species_cocooned	Creatures cocooned this session
 fishing.species_double_hooks	Double hooks
 fishing.species_drought	Creature you miss for longest
 fishing.species_known	All kinds of creatures
@@ -1136,6 +1141,7 @@ fishing.volcano_since_known	The start of this state was seen
 fishing.volcano_status	Volcano state
 fishing.wormhole_count	Wormholes seen
 fishing.wormhole_distance	Distance to the nearest wormhole in blocks
+fishing.wormhole_froggles_distance	Distance to the wormhole your Froggles show in blocks
 fishing.wormhole_in	You are in a wormhole
 foraging.anthills_session	Anthills this session
 foraging.attr_cheapest	Cheapest attribute to level up
@@ -1231,6 +1237,7 @@ foraging.gift_hotf_xp_session	Forest XP this session
 foraging.gift_last_bonus	Last bonus gift
 foraging.gift_share_average	Average share of a tree in %
 foraging.gift_shares	Gifts with a known share
+foraging.gift_whispers_per_hour	Whispers per hour from gifts
 foraging.gift_whispers_session	Whispers this session
 foraging.gifts_session	Gifts this session
 foraging.gifts_whole_trees	Whole trees your shares add up to
@@ -1344,6 +1351,7 @@ foraging.sweep_logs_avg	Average logs per chop
 foraging.sweep_logs_base	Logs without a loss
 foraging.sweep_logs_lost	Logs lost this session
 foraging.sweep_next_fig	Sweep for one more Fig log
+foraging.sweep_next_helix	Sweep for one more Helix log
 foraging.sweep_next_mangrove	Sweep for one more Mangrove log
 foraging.sweep_penalty	Why you lost logs
 foraging.sweep_style_misses	Chops the wrong way this session
@@ -1493,11 +1501,16 @@ garden.farm_stop_age	Seconds since you stopped
 garden.farm_stop_blocks	Blocks broken before you stopped
 garden.farm_stop_distance	Distance to where you stopped in blocks
 garden.farm_stop_plot	Plot where you stopped
+garden.feast_crop_counts	Your crop is in season for the feast
 garden.feast_crops	Crops left for the feast
+garden.feast_grand	The Grand Feast is on
 garden.feast_next	Next crop for the feast
+garden.feast_on	A Harvest Feast is on
+garden.feast_seasoning	Seasoning dropped this feast
 garden.fever_active	A Crop Fever is on
 garden.fever_breaks_avg	Blocks between two fevers on average
 garden.fever_count	Fevers this session
+garden.fever_crops	Fevers for each crop
 garden.fever_drops	Drops this session
 garden.fever_profit	Profit this session
 garden.fever_seconds_left	Fever time left
@@ -1544,6 +1557,7 @@ garden.milestone.percent	Milestone progress in %
 garden.milestone.remaining	Crops to the next milestone
 garden.milestone.tier	Milestone tier
 garden.mouse_lock_axes	What is locked
+garden.mouse_lock_left	Mouse speed left in %
 garden.mouse_locked	The mouse is locked
 garden.next_visitor	Time to the next visitor
 garden.organic_matter	Organic Matter
@@ -1602,6 +1616,7 @@ garden.plots_unlocked	Plots you have
 garden.quiet_muted	Garden sounds muted this session
 garden.quiet_muted_total	Garden sounds muted in total
 garden.rare_crop_breaks_since	Blocks since the last rare crop
+garden.rare_crop_expected	Armor drops per hour to expect
 garden.rare_crop_minutes_since	Minutes since the last rare crop
 garden.rare_crop_session	Rare crops this session
 garden.rare_crop_total	Rare crops in total
@@ -1876,6 +1891,7 @@ items.exp_share_off	Pets that get no XP
 items.exp_share_pets	Names of the pets
 items.exp_share_rate	XP a pet gets in %
 items.exp_share_taming	Your Taming level
+items.exp_share_xp_per_hour	Shared pet XP per hour
 items.experiment_attempts_session	Experiments this session
 items.experiment_attempts_total	Experiments in total
 items.experiment_bits_total	Bits spent in total
@@ -1888,9 +1904,11 @@ items.experiment_last_rare_days	Days since the last rare reward
 items.experiment_loot_total	Value of all rewards
 items.experiment_pending_value	Value of the rewards on the board
 items.experiment_per_attempt	Profit per experiment
+items.experiment_profit_per_hour	Experiment coins per hour
 items.experiment_profit_session	Profit this session
 items.experiment_profit_total	Profit in total
 items.experiment_rare_missed	Rare rewards missed
+items.experiment_seconds_total	Seconds spent on experiments
 items.experiment_session_open	You do experiments now
 items.experiment_stake	Stake of the experiment
 items.experiment_xp_session	Enchanting XP this session
@@ -2137,6 +2155,7 @@ mining.break_millis	Time to break in milliseconds
 mining.break_next_missing	Mining Speed missing for a faster break
 mining.break_next_ticks	Ticks with that speed
 mining.break_power_missing	Breaking Power missing
+mining.break_precision_ticks	Ticks on the precision spot
 mining.break_softcap	You are at the soft cap
 mining.break_speed	Your Mining Speed
 mining.break_ticks	Ticks to break it
@@ -2331,6 +2350,8 @@ mining.mineshaft_corpses_looted	Corpses looted
 mining.mineshaft_corpses_total	All corpses
 mining.mineshaft_elapsed	Seconds inside the Mineshaft
 mining.mineshaft_exit_distance	Distance to the exit in blocks
+mining.mineshaft_kind	Kind of this Mineshaft
+mining.mineshaft_kind_since	Mineshafts since the last one of this kind
 mining.mineshaft_pity	Pity points
 mining.mineshaft_pity_age	Seconds since the pity was read
 mining.mineshaft_pity_direction	Pity goes up or down
@@ -2620,6 +2641,7 @@ skyblock.max_health	Your max health
 skyblock.max_mana	Your max mana
 skyblock.max_vitality	Most Vitality
 skyblock.menu	SkyBlock menu that is open
+skyblock.mineshaft_layout	Layout of this Mineshaft
 skyblock.motes	Rift Motes
 skyblock.motes_exact	Rift Motes with decimals
 skyblock.north_stars	North Stars
@@ -3070,6 +3092,7 @@ world.treasure_target	Place the line goes to
 world.ubik_left_seconds	Time until you can play again
 world.ubik_ready	Ubik's Cube can be played
 world.vermin_bin	Vermin in the bin
+world.vermin_distance	Distance to the nearest vermin in blocks
 world.vermin_fly	Flies in total
 world.vermin_left	Vermin left to your goal
 world.vermin_near	Vermin near you
@@ -3505,6 +3528,7 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !fishing.bottle_charged	A bottle is fully charged
 !fishing.bottle_full_reminder	A full bottle waits in your inventory
 !fishing.bucket_returned	You pick up a Totem or bucket again
+!fishing.creature_cocooned	You cocoon a sea creature
 !fishing.creature_killed	You kill a sea creature
 !fishing.creature_lost	A sea creature gets away
 !fishing.expertise_maxed	Your rod reaches the last Expertise level
@@ -3656,6 +3680,7 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !garden.farm_start_moved	The start of a farm is moved
 !garden.farm_start_pinned	You set the start of a farm
 !garden.feast_read	Your Harvest Feast is read
+!garden.feast_step	You reach a Seasoning step
 !garden.fever_drop	You get a Crop Fever drop
 !garden.fever_end	A Crop Fever ends
 !garden.fever_start	A Crop Fever starts
@@ -3728,6 +3753,7 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !gifts.reward	A gift gives a reward
 !gifts.unique	You give a gift to a new player
 !gifts.used	You give a gift
+!help.sent	The Help key does something for you
 !inventory.cleared	Your inventory has room again
 !inventory.low	Your inventory is almost full
 !item_protection.sale_blocked	The sale of a protected item is stopped
@@ -3821,6 +3847,7 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !items.stacking_level_reached	A stacking enchantment levels up
 !items.stonks_ending	A Stonks Auction ends soon
 !items.stonks_over	A Stonks Auction ends
+!items.stonks_started	A new Stonks round starts
 !items.storage_page_saved	The contents of a storage page are saved
 !items.stray_caught	You catch a stray rabbit
 !items.stray_escaped	A stray rabbit escapes
@@ -3921,6 +3948,7 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !mining.mineshaft_cave_in	A Mineshaft closes soon or has closed
 !mining.mineshaft_corpse_found	A corpse is found in a Mineshaft
 !mining.mineshaft_corpses_complete	All corpses of a Mineshaft are looted
+!mining.mineshaft_entered	You enter a Mineshaft
 !mining.mineshaft_left	You leave a Mineshaft
 !mining.mineshaft_pity	You get closer to a sure Mineshaft
 !mining.mineshaft_portal_closing	The way into a Mineshaft closes soon
@@ -3935,6 +3963,7 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !mining.muncher_reset	The Fossil Muncher wants a new fossil
 !mining.muncher_unknown	The Fossil Muncher's riddle is not known
 !mining.nucleus_completed	You finish a Crystal Nucleus run
+!mining.nucleus_profit_bal	Bal drops a pet or a shard
 !mining.nucleus_profit_run	The profit of a Nucleus run is counted
 !mining.nucleus_profit_valuable	The Nucleus gives something valuable
 !mining.nucleus_ready	You have placed all five crystals
@@ -4072,6 +4101,7 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !summons.low	One of your summons has low health
 !summons.spawned	You call a summon
 !timers.finished	One of your timers is done
+!timers.lap	One of your timers ends a lap
 !timers.paused	You pause one of your timers
 !timers.reset	You reset one of your timers
 !timers.started	One of your timers starts

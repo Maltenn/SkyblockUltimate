@@ -444,6 +444,7 @@ public final class GameSession {
                 } else {
                     networkValues.clear(SkyblockValues.LIMBO);
                 }
+                if (moved) guard(SIDEBAR, "sidebar", () -> sidebar.endLayout(newLocation.serverName()));
                 String lobby = lobbyKind(newLocation);
                 if (lobby.isEmpty()) networkValues.clear(SkyblockValues.LOBBY);
                 else networkValues.set(SkyblockValues.LOBBY, lobby);

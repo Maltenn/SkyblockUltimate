@@ -2,7 +2,10 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.command.*;
+import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.item.Prestige;
+import io.github.maltenn.skyblockultimate.api.item.UpgradeCost;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
@@ -247,6 +250,25 @@ class AuctionSearchTest {
         assertTrue(choices("asp", "^^^^", "Enter price", "").isEmpty());
         settings.set(CHOICES, false);
         assertTrue(choices("asp", "", "^^^^", "Enter query").isEmpty());
+    }
+
+    @Test
+    void closerSearchesForStarsAndPetLevels() {
+        open("Auctions Browser");
+        close();
+        assertEquals(List.of("[Lvl 100] Bee", "[Lvl 1] Bee"), labels(choices("bee", "", "^^^^", "Enter query")));
+        assertEquals(List.of("[Lvl 200]", "Golden Dragon"),
+                choices("golden dr", "", "^^^^", "Enter query").getFirst().lines());
+        var stars = new ItemUpgrades() {
+            public List<List<UpgradeCost>> starCosts(String id) {
+                return java.util.Collections.nCopies(id.equals("H") ? 5 : 10, List.<UpgradeCost>of());
+            }
+            public Optional<Prestige> prestige(String id) { return Optional.empty(); }
+            public Optional<String> previousTier(String id) { return Optional.empty(); }
+        };
+        game.prices().name("CRIMSON", "Crimson Boots");
+        assertEquals(List.of("Hyperion ✪✪✪✪✪", "Hyperion ✪✪✪✪✪➎"), SearchRefine.of("hyperion", game.prices(), stars));
+        assertEquals(List.of("Crimson Boots ✪✪✪✪✪"), SearchRefine.of("Crimson Boots", game.prices(), stars));
     }
 
     @Test

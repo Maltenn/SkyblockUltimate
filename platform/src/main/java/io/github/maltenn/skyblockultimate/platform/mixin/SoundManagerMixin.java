@@ -24,11 +24,11 @@ abstract class SoundManagerMixin implements RenderLimitHook.Applied {
             WorldSignals.disableSound(e);
         }
         try {
-            if (!sound.isRelative() && WorldSignals.quietPlay(sound.getIdentifier().toString())) {
+            if (!sound.isRelative() && WorldSignals.quietPlay(sound)) {
                 result.setReturnValue(SoundEngine.PlayResult.NOT_STARTED);
                 return;
             }
-        } catch (RuntimeException | LinkageError e) {
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             WorldSignals.disableQuiet(e);
         }
         try {

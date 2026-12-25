@@ -75,8 +75,9 @@ final class VoltWatch {
     }
 
     State state(String texture) {
-        return configured.getOrDefault(texture, learn && texture.equals(leader) && !leader.isEmpty()
-                ? State.CHARGING : State.UNKNOWN);
+        State own = configured.get(texture), bundled = RiftSkins.VOLT.get(texture);
+        if (own != null || bundled != null) return own != null ? own : bundled;
+        return learn && texture.equals(leader) && !leader.isEmpty() ? State.CHARGING : State.UNKNOWN;
     }
 
     private boolean chargeKnown() {
@@ -138,7 +139,7 @@ final class VoltWatch {
                 if (left > 0) countdown = OptionalDouble.of(left);
             }
             volts.add(new Volt(stand.id(), stand.position(), mood, distance, countdown,
-                    changed && guess && distance <= radius && !chargeKnown()));
+                    changed && guess && mood == State.UNKNOWN && distance <= radius && !chargeKnown()));
         }
         volts.sort(Comparator.comparingDouble(Volt::distance));
         visible = List.copyOf(volts);
@@ -176,7 +177,8 @@ final class VoltWatch {
             String before = leader;
             votes.merge(texture, 1, Integer::sum);
             elect();
-            learned = !leader.isEmpty() && !leader.equals(before) && !configured.containsKey(leader);
+            learned = !leader.isEmpty() && !leader.equals(before) && !configured.containsKey(leader)
+                    && !RiftSkins.VOLT.containsKey(leader);
             dirty = true;
         }
         return Optional.of(new Strike(volt, texture, votes.getOrDefault(texture, 0), learned));

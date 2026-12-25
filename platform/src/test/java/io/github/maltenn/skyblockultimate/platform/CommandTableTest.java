@@ -35,8 +35,8 @@ import org.junit.jupiter.api.Test;
 
 /** Help, answers and tab completion come from {@link CommandTable}: it has to match the real commands. */
 class CommandTableTest {
-    /** Old words that still work beside the ones help shows. */
-    private static final List<String> OLD = List.of("profile", "waypoint export", "key import clipboard", "notices dismiss",
+    /** Old words that still work beside the ones help shows, and the button of an offer in chat. */
+    private static final List<String> OLD = List.of("do", "profile", "waypoint export", "key import clipboard", "notices dismiss",
             "waypoint import skyblocker", "waypoint import skytils", "waypoint import coleweight", "waypoint import text");
 
     private final CommandDispatcher<FabricClientCommandSource> dispatcher = new CommandDispatcher<>();
@@ -44,7 +44,7 @@ class CommandTableTest {
     @BeforeEach
     void register() {
         dispatcher.register(SbuCommands.build(null));
-        dispatcher.register(UpdateCommand.build(null, null));
+        dispatcher.register(UpdateCommand.build(null, null, () -> { }));
         dispatcher.register(DiagnosticsCommand.build(null));
         dispatcher.register(PrivacyCommand.build(null));
     }
@@ -91,6 +91,7 @@ class CommandTableTest {
                 Path.of("src/main/java/io/github/maltenn/skyblockultimate/platform/SkyblockUltimateClient.java")));
         while (own.find()) words.add(own.group(1));
         words.remove("profile"); // the same as pv
+        words.remove("do"); // the button of an offer in chat
         assertEquals(new TreeSet<>(CommandTable.ALL.stream().map(CommandTable.Entry::word).toList()), words);
     }
 

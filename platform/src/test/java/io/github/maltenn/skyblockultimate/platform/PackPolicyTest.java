@@ -28,7 +28,7 @@ class PackPolicyTest {
             "combat.ragnarock.channel_seconds", "dungeons.term_sounds.keep_server", "fishing.barn_timer.forget_minutes",
             "fishing.fights.forget_minutes", "fishing.fights.record_alert", "fishing.golden_fish.keep_on_server",
             "fishing.lootshare.forget_minutes", "world.chat_coords.private", "world.diana_magic_find.record_line",
-            "world.diana_times.record_alert", "performance.particles.protect_watched");
+            "world.diana_times.record_alert", "performance.particles.protect_watched", "garden.desk_pests.here");
 
     private static boolean travels(String id) {
         return ALL.stream().filter(s -> s.id().value().equals(id)).findFirst().map(PackPolicy::travels)

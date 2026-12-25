@@ -42,6 +42,23 @@ class CooldownBookTest {
     }
 
     @Test
+    void aMageWaitsLessFromTheFirstCastOn() {
+        book.mage(45);
+        assertEquals(10000, book.start("A", "wand", 10, 0, MANA).readyMillis(), "only in a dungeon");
+        book.expire(10000);
+        book.dungeon(true);
+        assertEquals(25500, book.start("A", "wand", 10, 20000, MANA).readyMillis());
+        assertEquals(30000, book.start("Soulcry", "katana", 10, 20000, MANA, false).readyMillis());
+        book.correct("A", 5, 20500);
+        assertEquals("", book.encode(), "as expected, nothing to learn");
+        book.correct("A", 3, 20500);
+        assertEquals("mage/A=3.5", book.encode());
+        book.expire(40000);
+        book.mage(0);
+        assertEquals(50000, book.start("A", "wand", 10, 40000, MANA).readyMillis());
+    }
+
+    @Test
     void confirmedEarlyReuseCanLearnButClickCannotRestart() {
         book.start("A", "wand", 2, 0, MANA);
         assertNull(book.start("A", "wand", 2, 1600, CooldownBook.Source.CLICK));

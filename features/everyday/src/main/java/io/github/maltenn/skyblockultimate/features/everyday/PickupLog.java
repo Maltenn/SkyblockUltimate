@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -29,6 +30,7 @@ public final class PickupLog implements Feature {
     public static final Setting<Boolean> SACKS = Setting.toggle(ID + ".sacks", true);
     /** Shards that go straight into the Hunting Box, as the shard tracker hears them. */
     public static final Setting<Boolean> SHARDS = Setting.toggle(ID + ".shards", true);
+    public static final Setting<Boolean> COINS = Setting.toggle(ID + ".coins", true);
     public static final Setting<Boolean> REMOVED = Setting.toggle(ID + ".removed", true);
     public static final Setting<Boolean> SESSION = Setting.toggle(ID + ".session", true);
     public static final Setting<String> PRICE = Setting.choice(ID + ".price", "market", "market", "npc");
@@ -59,12 +61,18 @@ public final class PickupLog implements Feature {
     private Triggers triggers;
     private Set<String> ignored;
     private boolean active;
+    private static final long COINS_MS = 2_000;
+    private long coinsWaiting;
+    private long coinsAt;
+    private long coinsShown;
+    /** When an item last changed the list. */
+    private long itemAt = Long.MIN_VALUE / 2;
     private String profile;
 
     @Override
     public void activate(FeatureContext context) {
         settings = context.service(Settings.class);
-        for (var setting : List.of(LIFETIME, ROWS, SACKS, SHARDS, REMOVED, SESSION, PRICE, MIN_VALUE, ALERT_VALUE)) {
+        for (var setting : List.of(LIFETIME, ROWS, SACKS, SHARDS, COINS, REMOVED, SESSION, PRICE, MIN_VALUE, ALERT_VALUE)) {
             settings.get(setting);
         }
         ignore(settings.get(IGNORE));
@@ -96,6 +104,12 @@ public final class PickupLog implements Feature {
         });
         profile = values.get(SkyblockValues.PROFILE_ID).orElse(null);
         resume();
+        context.scheduler().every(10, this::showCoins);
+        var menu = new MenuCoins();
+        context.on(MenuChanged.class, e -> menu.menu(e.menu().isPresent(), clock.millis()));
+        context.on(PurseChanged.class, e -> {
+            if (settings.get(COINS) && menu.found(e.difference(), clock.millis())) coins(e.difference());
+        });
         context.on(ItemGained.class, e -> inventory(e.priceKey(), e.id(), e.name(), e.count()));
         context.on(ItemLost.class, e -> inventory(e.priceKey(), e.id(), e.name(), -e.count()));
         context.on(InventoryShifted.class, e -> e.net().forEach((key, n) ->
@@ -160,6 +174,8 @@ public final class PickupLog implements Feature {
 
     private void clear() {
         active = false;
+        coinsWaiting = 0;
+        itemAt = Long.MIN_VALUE / 2;
         for (var publisher : List.of(lastItem, lastId, lastCount, lastValue, window, total, rate, items, panel)) {
             publisher.clear();
         }
@@ -215,6 +231,7 @@ public final class PickupLog implements Feature {
             return;
         }
         active = true;
+        itemAt = clock.millis();
         double value = price * count;
         lastItem.set(name);
         lastId.set(id);
@@ -232,6 +249,30 @@ public final class PickupLog implements Feature {
         triggers.fire(Id.of(count > 0 ? "pickup.item" : "pickup.lost"), fields);
         long threshold = settings.get(ALERT_VALUE);
         if (count > 0 && threshold > 0 && value >= threshold) triggers.fire(Id.of("pickup.valuable"), fields);
+    }
+
+    /** Coins from mobs, bounties and the like. They count at once and join the card with {@link #showCoins}. */
+    private void coins(long found) {
+        tracker.add("net", found);
+        coinsWaiting += found;
+        coinsAt = clock.millis();
+    }
+
+    /** The purse moves every second while farming: coins never open the card and change it every two seconds at most. */
+    private void showCoins() {
+        if (coinsWaiting == 0) return;
+        long now = clock.millis();
+        if (now - itemAt > lifetime()) {
+            if (now - coinsAt > lifetime()) coinsWaiting = 0;
+            return;
+        }
+        if (now - coinsShown < COINS_MS) return;
+        coinsShown = now;
+        long found = coinsWaiting;
+        coinsWaiting = 0;
+        book.accept(now, new PickupBook.Change(PickupDisplay.COINS, PickupDisplay.COINS, "Coins",
+                found, PickupBook.Source.COINS, 1), lifetime(), ignored);
+        refresh();
     }
 
     private void refresh() {

@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
@@ -21,6 +22,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -31,7 +33,7 @@ import java.util.OptionalInt;
 /**
  * Display only. Hypixel sends a snapshot of pest counts in the lore, while the tab list is live.
  * PlotGrid matches by number because the menu can show custom names. Reuses menu.garden.plot_pests,
- * menu.garden.plot and menu.garden.configure_plots without introducing new patterns.
+ * menu.garden.plot and menu.garden.configure_plots. One slot can carry pests, a spray and your own place at once.
  */
 @RegisterFeature(id = "garden.desk_pests", islands = {"garden"}, ownOnly = true)
 public final class DeskPests implements Feature {
@@ -40,6 +42,8 @@ public final class DeskPests implements Feature {
     public static final Setting<Boolean> COUNT = Setting.toggle(PREFIX + "count", true);
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
     public static final Setting<Boolean> TAB_CHECK = Setting.toggle(PREFIX + "tab_check", true);
+    public static final Setting<Boolean> SPRAYS = Setting.toggle(PREFIX + "sprays", true);
+    public static final Setting<Boolean> HERE = Setting.toggle(PREFIX + "here", true);
 
     public static final ValueKey<Long> TOTAL = ValueKey.of("garden.desk_pest_total", Long.class);
     public static final ValueKey<Long> INFESTED = ValueKey.of("garden.desk_infested", Long.class);
@@ -51,11 +55,16 @@ public final class DeskPests implements Feature {
     private static final int TWO = 0x70F7768E;
     private static final int MANY = 0xA0F7768E;
     private static final int AMBER = 0x80FFAC42;
+    /** The edge of your own plot, as on the plot map. */
+    private static final int BLUE = 0xFF7AA2F7;
+    private static final int SPRAYED = 0x9ECE6A;
+    private static final int PASTING = 0x5089DDFF;
 
     private Settings settings;
     private Values values;
     private Triggers triggers;
     private SlotOverlays slots;
+    private InstantSource clock;
     private Id owner;
     private ValuePublisher<Long> total;
     private ValuePublisher<Long> infested;
@@ -74,6 +83,7 @@ public final class DeskPests implements Feature {
         values = context.service(Values.class);
         triggers = context.service(Triggers.class);
         slots = context.service(SlotOverlays.class);
+        clock = context.service(InstantSource.class);
         owner = context.featureId();
         total = context.own(values.publish(TOTAL));
         infested = context.own(values.publish(INFESTED));
@@ -82,12 +92,17 @@ public final class DeskPests implements Feature {
         panels = context.service(MenuPanels.class);
         context.own((Subscription) this::clearMarks);
         context.on(MenuChanged.class, event -> update(event.menu(), event.opened()));
-        for (var key : List.of(Pests.PLOTS, Pests.COOLDOWN, PestFinder.NEXT_PLOT)) {
+        for (var key : List.of(Pests.PLOTS, Pests.COOLDOWN, PestFinder.NEXT_PLOT, Sprays.RUNNING,
+                SkyblockValues.AREA, PlotBorders.NAME)) {
             context.own(values.observe(key, ignored -> refresh()));
         }
-        for (var setting : List.of(TINT, COUNT, PANEL, TAB_CHECK)) {
+        for (var setting : List.of(TINT, COUNT, PANEL, TAB_CHECK, SPRAYS, HERE)) {
             context.own(settings.onChange(setting, ignored -> refresh()));
         }
+        // The minutes left on a spray.
+        context.scheduler().every(200, () -> {
+            if (open.isPresent() && settings.get(SPRAYS) && values.get(Sprays.RUNNING).isPresent()) refresh();
+        });
         update(context.service(SkyblockState.class).menu(), true);
     }
 
@@ -143,19 +158,32 @@ public final class DeskPests implements Feature {
     private void registerMarks(Menu menu, DeskPestRead read, boolean check) {
         boolean tint = settings.get(TINT);
         boolean count = settings.get(COUNT);
-        if (!tint && !count) return;
+        var sprays = settings.get(SPRAYS) ? values.get(Sprays.RUNNING).map(Sprays.Running::plots).orElse(Map.of())
+                : Map.<String, SprayBook.Effect>of();
+        String here = settings.get(HERE) ? PlotMap.here(values) : "";
+        var now = clock.instant();
         var map = new HashMap<Integer, Optional<SlotDecoration>>();
-        for (var plot : read.infested()) {
-            int heat = plot.pests() == 1 ? ONE : plot.pests() == 2 ? TWO : MANY;
-            map.put(plot.slot(), Optional.of(new SlotDecoration(
-                    count ? Optional.of(String.valueOf(plot.pests())) : Optional.empty(),
-                    TooltipLine.RED, tint ? OptionalInt.of(heat) : OptionalInt.empty())));
-        }
-        if (check) {
-            for (var plot : read.tabOnly()) {
-                map.put(plot.slot(), Optional.of(new SlotDecoration(count ? Optional.of("?") : Optional.empty(),
-                        TooltipLine.GOLD, tint ? OptionalInt.of(AMBER) : OptionalInt.empty())));
+        for (var plot : read.plots()) {
+            Optional<String> text = Optional.empty();
+            int rgb = TooltipLine.RED;
+            var fill = OptionalInt.empty();
+            if (plot.pests() > 0) {
+                if (count) text = Optional.of(String.valueOf(plot.pests()));
+                if (tint) fill = OptionalInt.of(plot.pests() == 1 ? ONE : plot.pests() == 2 ? TWO : MANY);
+            } else if (check && read.tabOnly().contains(plot)) {
+                rgb = TooltipLine.GOLD;
+                if (count) text = Optional.of("?");
+                if (tint) fill = OptionalInt.of(AMBER);
+            } else if (plot.pasting() && tint) {
+                fill = OptionalInt.of(PASTING);
             }
+            var spray = sprays.getOrDefault(plot.name(), sprays.get(plot.number()));
+            long left = spray == null ? 0 : spray.left(now);
+            Optional<String> minutes = left > 0 ? Optional.of((left + 59) / 60 + "m") : Optional.empty();
+            var edge = !here.isEmpty() && (here.equals(plot.name()) || here.equals(plot.number()))
+                    ? OptionalInt.of(BLUE) : OptionalInt.empty();
+            if (text.isEmpty() && fill.isEmpty() && minutes.isEmpty() && edge.isEmpty()) continue;
+            map.put(plot.slot(), Optional.of(new SlotDecoration(text, rgb, fill, minutes, SPRAYED, edge)));
         }
         if (!map.isEmpty()) {
             marks = slots.addMenuSlots(owner, (item, current) -> menu.equals(current)

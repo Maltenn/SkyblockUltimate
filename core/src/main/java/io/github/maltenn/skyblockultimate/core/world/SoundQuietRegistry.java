@@ -16,6 +16,50 @@ public final class SoundQuietRegistry {
 
     private final Map<Object, Sounds.Level> levels = new HashMap<>();
     private volatile boolean adjusting;
+    private final Map<Object, Precise> exact = new HashMap<>();
+    private volatile boolean precise;
+
+    private record Precise(Sounds.Exact rule, Map<String, Long> last) {}
+
+    public synchronized Subscription add(Sounds.Exact rule) {
+        Object key = new Object();
+        exact.put(key, new Precise(rule, new HashMap<>()));
+        precise = true;
+        return () -> removeExact(key);
+    }
+
+    private synchronized void removeExact(Object key) {
+        exact.remove(key);
+        precise = !exact.isEmpty();
+    }
+
+    /** Whether this id needs its volume and pitch read. */
+    public boolean wantsExact(String id) {
+        if (!precise) return false;
+        synchronized (this) {
+            for (var entry : exact.values()) if (entry.rule().ids().contains(id)) return true;
+            return false;
+        }
+    }
+
+    /** Every matching rule has to let the play through. A mute never spends another rule's turn. */
+    public synchronized boolean allowExact(String id, float volume, float pitch, long nowMs) {
+        boolean stopped = false;
+        for (var entry : exact.values()) {
+            var rule = entry.rule();
+            if (!rule.ids().contains(id) || !rule.matches(volume, pitch)) continue;
+            Long previous = entry.last().get(id);
+            stopped |= rule.gapMs() == 0 || previous != null && nowMs - previous < rule.gapMs();
+        }
+        if (stopped) {
+            counts.merge(id, 1L, Long::sum);
+            return false;
+        }
+        for (var entry : exact.values()) {
+            if (entry.rule().ids().contains(id) && entry.rule().matches(volume, pitch)) entry.last().put(id, nowMs);
+        }
+        return true;
+    }
 
     public synchronized Subscription add(Sounds.Level level) {
         Object key = new Object();

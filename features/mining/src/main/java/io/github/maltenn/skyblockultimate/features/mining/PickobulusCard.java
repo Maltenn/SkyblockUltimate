@@ -7,12 +7,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 record PickobulusCard(long blocks, List<PickobulusModel.Material> materials, Long pity,
-                      long seconds, Pair last) {
+                      long powder, long seconds, Pair last) {
     record Pair(long predicted, long actual) {}
 
     static final PickobulusCard PREVIEW = new PickobulusCard(41, List.of(
             new PickobulusModel.Material("Tungsten", 28), new PickobulusModel.Material("Hard Stone", 13)),
-            112L, 0, new Pair(41, 38));
+            112L, 0, 0, new Pair(41, 38));
 
     Element render() {
         var rows = new ArrayList<Element>();
@@ -20,6 +20,7 @@ record PickobulusCard(long blocks, List<PickobulusModel.Material> materials, Lon
         rows.add(Ui.hint("Visible blocks only"));
         if (seconds > 0) rows.add(Ui.hint("Ready in " + seconds + "s"));
         for (var material : materials) rows.add(Ui.row(material.name(), Integer.toString(material.count())));
+        if (powder > 0) rows.add(Ui.row("Mithril Powder", "~" + MiningTab.compact(powder)));
         if (pity != null) {
             rows.add(Ui.row("Mineshaft pity", "about +" + pity));
         }

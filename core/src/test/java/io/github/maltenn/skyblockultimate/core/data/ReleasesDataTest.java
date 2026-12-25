@@ -49,6 +49,11 @@ class ReleasesDataTest {
         assertEquals(List.of("26.4"), release.minecraft());
         assertEquals("Garden fixes", release.summary().orElseThrow());
         assertEquals(false, release.important());
+        String changed = ENTRY.replace("\"future\"", "\"changes\":[\"One\",\"Two\"],\"future\"");
+        assertEquals(List.of("Garden fixes", "One", "Two"), parse(old, changed).releases().getFirst().lines());
+        for (String bad : List.of("https://example.org", "\u00a7aOne", "a".repeat(161))) {
+            assertEquals(Set.of("releases"), parse(old, changed.replace("One", bad)).problems().keySet());
+        }
         GameData absent = parse(data);
         assertTrue(absent.releases().isEmpty());
         assertTrue(absent.problems().isEmpty());

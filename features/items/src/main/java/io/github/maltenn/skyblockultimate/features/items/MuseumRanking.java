@@ -4,9 +4,13 @@ import io.github.maltenn.skyblockultimate.api.price.*;
 import java.util.*;
 
 final class MuseumRanking {
-    record Row(MuseumChains.Entry entry, String name, double price, boolean owned, double resale) {
+    /**
+     * @param lacking the pieces the player does not have yet
+     * @param resale what an owned one still sells for, 0 while nothing can be sold
+     */
+    record Row(MuseumChains.Entry entry, String name, double price, boolean owned, List<String> lacking, double resale) {
         Row(MuseumChains.Entry entry, String name, double price, boolean owned) {
-            this(entry, name, price, owned, 0);
+            this(entry, name, price, owned, List.of(), 0);
         }
 
         String cost() {
@@ -41,6 +45,7 @@ final class MuseumRanking {
         }
         boolean holds = owned.containsAll(entry.pieces());
         return new Row(entry, name(entry, prices), entry.bound() ? Double.POSITIVE_INFINITY : price, holds,
+                entry.pieces().stream().filter(piece -> !owned.contains(piece)).toList(),
                 holds && !entry.bound() ? resale : 0);
     }
 

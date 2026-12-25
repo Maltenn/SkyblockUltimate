@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -60,6 +61,7 @@ public final class Deployables implements Feature {
     public static final Setting<Long> REMIND_DELAY_SECONDS = Setting.wholeNumber("combat.deployables.remind_delay_seconds", 5, 0, 30).more();
     public static final Setting<Boolean> SHOW_COVERED = Setting.toggle("combat.deployables.show_covered", true).more();
     public static final Setting<Boolean> SHOW_RANGE = Setting.toggle("combat.deployables.show_range", false);
+    public static final Setting<Boolean> HIDE_FLAMES = Setting.toggle("combat.deployables.hide_flames", false);
 
     public static final ValueKey<String> ACTIVE = ValueKey.of("deployable.active", String.class);
     public static final ValueKey<String> ORB = ValueKey.of("deployable.orb", String.class);
@@ -109,6 +111,8 @@ public final class Deployables implements Feature {
     private ValuePublisher<String> outOfRange;
     private FeatureContext context;
     private RangeEdge edge;
+    private RenderLimits.Handle limits;
+    private Set<RenderLimits.Spot> calm = Set.of();
     private List<RangeEdge.Reach> reaches = List.of();
     private Subscription edgeTask;
 
@@ -142,6 +146,9 @@ public final class Deployables implements Feature {
         outOfRange = context.own(values.publish(OUT_OF_RANGE));
         edge = new RangeEdge(context.own(context.service(WorldShapes.class).add(List.of())));
         context.own((Subscription) () -> showEdges(List.of()));
+        limits = context.own(context.service(RenderLimits.class).apply(RenderLimits.Limits.NONE));
+        calm = Set.of();
+        context.own(settings.onChange(HIDE_FLAMES, on -> refresh(clock.instant())));
         context.own(settings.onChange(SHOW_RANGE, on -> refresh(clock.instant())));
         context.on(MobsUpdated.class, this::read);
         context.on(ItemUsed.class, use -> launches.used(use.item().id(), use.eye(), clock.instant()));
@@ -501,6 +508,7 @@ public final class Deployables implements Feature {
         set(active, winners.isEmpty() ? null : summary.toString());
         set(card, rows.isEmpty() ? null : new Card(List.copyOf(rows), mana(winners), List.copyOf(hints)));
         showEdges(settings.get(SHOW_RANGE) ? reaches(winners, now) : List.of());
+        calm(settings.get(HIDE_FLAMES));
         pending.entrySet().removeIf(entry -> {
             if (now.isBefore(entry.getValue())) {
                 return false;
@@ -539,6 +547,19 @@ public final class Deployables implements Feature {
             }
         }
         return result;
+    }
+
+    /** A flare burns on the spot, and its flames hide what stands behind it. */
+    private void calm(boolean hide) {
+        var next = new HashSet<RenderLimits.Spot>();
+        if (hide) for (Instance instance : instances.values()) {
+            if (instance.kind.flare() && !instance.expired)
+                next.add(new RenderLimits.Spot(instance.seen.position(), 2.5, Set.of("minecraft:flame")));
+        }
+        if (next.equals(calm)) return;
+        calm = next;
+        limits.set(next.isEmpty() ? RenderLimits.Limits.NONE
+                : RenderLimits.Limits.of(RenderLimits.Local.particles(next)));
     }
 
     /** Follows the player only while there is an edge to show. */

@@ -4,6 +4,7 @@ import static io.github.maltenn.skyblockultimate.features.items.SackPins.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.ItemKeyPressed;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
@@ -22,6 +23,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -130,6 +132,30 @@ class SackPinsTest {
         move("+4");
         assertEquals(2, goals.size());
         assertTrue(game.alerts().contains("sound PING"));
+    }
+
+    private void key(String name) {
+        game.kernel().events().post(new ItemKeyPressed("pin", Optional.empty(), name, List.of(), Optional.of("Mining Sack")));
+    }
+
+    @Test
+    void theKeyPinsAndUnpins() {
+        settings.set(ITEMS, "");
+        key("Coal");
+        assertEquals("Coal is in no sack you opened", values.get(LINE).orElseThrow());
+        mining(20);
+        key("Coal");
+        assertEquals("COAL", settings.get(ITEMS));
+        assertEquals("Pinned Coal · card in /sbu hud", values.get(LINE).orElseThrow());
+        assertEquals(1L, values.get(COUNT).orElseThrow());
+        key("Coal");
+        assertEquals("", settings.get(ITEMS));
+        settings.set(ITEMS, "Iron, Coal:20,160<10; Gold");
+        key("Coal");
+        assertEquals("Iron; Gold", settings.get(ITEMS));
+        settings.set(ITEMS, "a,b,c,d,e,f,g,h,i,j,k,l");
+        key("Coal");
+        assertEquals("No room for more than 12 pins", values.get(LINE).orElseThrow());
     }
 
     @Test

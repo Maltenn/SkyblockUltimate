@@ -286,15 +286,27 @@ public final class DianaCreatures implements Feature {
         var next = new Counted(scope, StreakBook.term(now), total, settings.get(ROWS), settings.get(PERCENT));
         if (next.equals(counted)) return counts;
         var rows = new ArrayList<Row>();
-        catalog.all().stream().map(s -> new Count(s.name(), book.count(s, scope, now)))
-                .filter(c -> c.amount > 0).sorted(Comparator.comparingLong(Count::amount).reversed()
+        boolean session = scope.equals("session");
+        String prefix = scope.equals("term") ? next.term() : "creature.";
+        var found = new ArrayList<Count>();
+        for (Species species : catalog.all()) {
+            long amount = book.count(species, session, prefix);
+            if (amount > 0) found.add(new Count(species.name(), amount));
+        }
+        found.stream().sorted(Comparator.comparingLong(Count::amount).reversed()
                         .thenComparing(Count::name)).limit(settings.get(ROWS)).forEach(c -> {
                     String share = settings.get(PERCENT) && total > 0
-                            ? String.format(Locale.ROOT, " · %.1f%%", 100.0 * c.amount / total) : "";
+                            ? " · " + percent(c.amount, total) : "";
                     rows.add(new Row(c.name, c.amount + share, Tone.ACCENT));
                 });
         counted = next;
         return counts = rows;
+    }
+
+    /** One decimal. Every dig makes all rows again, so without a format string. */
+    static String percent(long amount, long total) {
+        long tenths = Math.round(1000.0 * amount / total);
+        return tenths / 10 + "." + tenths % 10 + "%";
     }
 
     private Card snapshot(String scope, long total, double hourly, long now) {

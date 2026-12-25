@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.core.custom;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -35,12 +36,25 @@ class RuleSpecTest {
 
     @Test
     void explainsMistakes() {
-        assertEquals("write 'do' and then the actions: title, chat, sound, bar, toast, hide, replace, cooldown",
+        assertEquals("write 'do' and then the actions: title, chat, sound, bar, toast, heading, icon, for, hide, replace, cooldown",
                 assertThrows(IllegalArgumentException.class, () -> RuleSpec.parse("x", "chat \"a\" title \"b\""))
                         .getMessage());
         assertThrows(IllegalArgumentException.class, () -> RuleSpec.parse("x", "chat \"a\" do sound kazoo"));
         assertThrows(IllegalArgumentException.class, () -> RuleSpec.parse("x", "whisper \"a\" do title \"b\""));
         assertThrows(IllegalArgumentException.class, () -> RuleSpec.parse("x", "chat \"a\" if a > 1 title \"b\""));
         assertThrows(IllegalArgumentException.class, () -> RuleSpec.parse("x", "chat \"a\" do"));
+    }
+
+    @Test
+    void howACardLooks() {
+        var rule = RuleSpec.parse("r", "chat x do toast \"got\" heading \"{message}\" icon hopper for 8s sound bell");
+        assertEquals(8, rule.look().seconds());
+        assertEquals("hopper", rule.look().icon());
+        assertEquals("{message}", rule.look().heading().orElseThrow().source());
+        assertTrue(rule.describe().endsWith("toast \"got\", heading \"{message}\", icon hopper, for 8 s"), rule.describe());
+        for (String wrong : java.util.List.of("title a for 0", "title a for 31", "title a for long", "title a icon hopper",
+                "toast a icon \"two words\"", "title a heading b")) {
+            assertThrows(IllegalArgumentException.class, () -> RuleSpec.parse("r", "chat x do " + wrong), wrong);
+        }
     }
 }

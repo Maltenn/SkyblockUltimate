@@ -101,12 +101,13 @@ public final class SidebarLineRegistry implements SidebarLines {
         Template template = templates.get(text);
         if (template == null) {
             template = Template.parse(COLOR.matcher(text).replaceAll("§"));
+            template.names().forEach(SidebarLineRegistry::id);
             if (templates.size() >= 64) {
                 templates.clear();
             }
             templates.put(text, template);
         }
-        if (!template.names().isEmpty() && template.names().stream().allMatch(name -> value(name) == null)) {
+        if (!template.names().isEmpty() && template.names().stream().map(this::value).noneMatch(SidebarLineRegistry::says)) {
             return Optional.empty();
         }
         String filled = template.render(this::value).strip();
@@ -117,10 +118,18 @@ public final class SidebarLineRegistry implements SidebarLines {
     }
 
     private Object value(String name) {
+        return values.get(id(name)).orElse(null);
+    }
+
+    private static boolean says(Object value) {
+        return value != null && !value.toString().isBlank() && !(value instanceof Number number && number.doubleValue() == 0);
+    }
+
+    private static Id id(String name) {
         try {
-            return values.get(Id.of(name)).orElse(null);
-        } catch (IllegalArgumentException notAName) {
-            return null;
+            return Id.of(name);
+        } catch (IllegalArgumentException wrong) {
+            throw new IllegalArgumentException("There is no value " + name + ", names look like skyblock.bank");
         }
     }
 }

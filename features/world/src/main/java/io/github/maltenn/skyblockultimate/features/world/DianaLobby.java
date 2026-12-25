@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
+import java.util.Locale;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
@@ -25,11 +26,20 @@ public final class DianaLobby implements Feature {
     public static final Setting<Boolean> NAMES = Setting.toggle(PREFIX + "names", true);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", false);
     public static final Setting<Boolean> ALWAYS = Setting.toggle(PREFIX + "always", false);
+    public static final Setting<String> TRUSTED = Setting.text(PREFIX + "trusted", "");
     static final ValueKey<Boolean> RITUAL = ValueKey.of("mayor.perk.mythological_ritual.active", Boolean.class);
     static final ValueKey<Long> PLAYERS = ValueKey.of("diana.lobby_players", Long.class);
     static final ValueKey<Long> OUTSIDE = ValueKey.of("diana.lobby_strangers", Long.class);
     static final ValueKey<Long> NEW = ValueKey.of("diana.lobby_new", Long.class);
     static final Id FILLING = Id.of("diana.lobby_filling");
+
+    private static final class Trust {
+        /** Names, separated by commas or spaces, any case. */
+        static Set<String> of(String text) {
+            return text.isBlank() ? Set.of() : Set.of(java.util.Arrays.stream(text.strip().toLowerCase(Locale.ROOT)
+                    .split("[,;\\s]+")).filter(name -> !name.isEmpty()).distinct().toArray(String[]::new));
+        }
+    }
 
     private final Map<String, String> cache = new LinkedHashMap<>();
     private FeatureContext context;
@@ -92,7 +102,7 @@ public final class DianaLobby implements Feature {
             }));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> refresh()));
         context.own(values.observe(RITUAL, ignored -> refresh()));
-        for (var setting : List.of(STRANGERS, WINDOW, COOLDOWN, TITLE, SOUND, NAMES, HUD, ALWAYS))
+        for (var setting : List.of(STRANGERS, WINDOW, COOLDOWN, TITLE, SOUND, NAMES, HUD, ALWAYS, TRUSTED))
             context.own(settings.onChange(setting, ignored -> refresh()));
         refresh();
     }
@@ -160,11 +170,15 @@ public final class DianaLobby implements Feature {
             party.refresh();
         }
         var rules = new DianaLobbyWatch.Rules(settings.get(STRANGERS), settings.get(WINDOW), settings.get(COOLDOWN));
-        var s = watch.update(clock.millis(), read ? names : null, self, ids, party::uuid, rules);
-        players.set((long) s.players());
+        var trusted = Trust.of(settings.get(TRUSTED));
+        // They are here, but they never count as strangers.
+        var others = read ? names.stream().filter(name -> !trusted.contains(name.toLowerCase(Locale.ROOT))).toList() : null;
+        long friends = names.stream().filter(name -> trusted.contains(name.toLowerCase(Locale.ROOT))).count();
+        var s = watch.update(clock.millis(), others, self, ids, party::uuid, rules);
+        players.set(s.players() + friends);
         outside.set((long) s.strangers());
         arrivals.set((long) s.recent().size());
-        card.set(settings.get(HUD) ? new DianaLobbyCard(s.players(), s.party(), s.recent().size(),
+        card.set(settings.get(HUD) ? new DianaLobbyCard(s.players() + (int) friends, s.party(), s.recent().size(),
                 rules.window(), rules.threshold(), roster != null) : null);
         if (s.fire()) alert(s);
     }

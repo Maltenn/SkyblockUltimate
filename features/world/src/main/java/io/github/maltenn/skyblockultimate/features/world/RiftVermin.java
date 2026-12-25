@@ -112,6 +112,10 @@ public final class RiftVermin implements Feature {
             context.own(settings.onChange(setting, ignored -> refresh()));
     }
 
+    private boolean inside() {
+        return values.get(SkyblockValues.AREA).filter(a -> VerminPatterns.AREA.compiled().matcher(a).matches()).isPresent();
+    }
+
     private void start(boolean waiting) {
         this.waiting = waiting;
         book = waiting ? new VerminBook() : values.get(SkyblockValues.PROFILE_ID)
@@ -217,9 +221,8 @@ public final class RiftVermin implements Feature {
         var recent = book.recent(now, minutes);
         if (recent.perHour() > 0) rate.set(recent.perHour());
         else rate.clear();
-        String area = values.get(SkyblockValues.AREA).orElse("");
         boolean visible = settings.get(HUD) && (holding || recent.kills() > 0
-                || settings.get(EVERYWHERE) || VerminPatterns.AREA.compiled().matcher(area).matches());
+                || settings.get(EVERYWHERE) || inside());
         if (visible) {
             List<Count> counts = new ArrayList<>();
             for (Kind kind : Kind.values()) counts.add(new Count(book.lifetime(kind), book.session(kind)));

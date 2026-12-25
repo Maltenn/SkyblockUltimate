@@ -83,6 +83,9 @@ class PlayerListsTest {
         list.set(id, "hours", "12");
         assertEquals("12 hours after it is done", entry(list, id).detail());
         refused(list, id, "hours", "200", "1 to 168");
+        list.set(id, "hours", "30 m");
+        assertEquals("30 minutes after it is done", entry(list, id).detail());
+        list.set(id, "hours", "12h");
         refused(list, id, "count", "many", "whole number");
         refused(list, id, "label", "", "name");
         list.set(id, "reset", "once");
@@ -220,6 +223,23 @@ class PlayerListsTest {
         steady(list);
         assertEquals("1", list.move("0", 1));
         assertEquals(List.of("dog", "red apple"), names(list));
+        assertEquals("2", list.add(Map.of("find", "bird", "replace", "wing")));
+        list.set("0", "group", "Animals");
+        list.set("2", "group", "Animals");
+        assertEquals(List.of("red apple", "dog", "bird"), names(list), "a group stands together");
+        assertEquals("1", list.move("1", 1), "a rule stays in its group");
+        assertEquals("2", list.move("0", 1));
+        assertEquals(List.of("red apple", "bird", "dog"), names(list));
+        list.show("Animals", false);
+        assertFalse(entry(list, "0").on() || entry(list, "0").shown() || entry(list, "1").on());
+        assertEquals("dog", store.preview(TextRewrites.Place.CHAT, "dog"));
+        list.set("0", "on", "true");
+        assertTrue(entry(list, "2").shown() && !entry(list, "2").on(), "one rule is in use");
+        refused(list, "0", "group", "x".repeat(25), "24");
+        list.remove("2");
+        list.remove("0");
+        list.add(Map.of("find", "dog", "replace", "cat"));
+        list.move("1", -1);
         list.remove("0");
         assertEquals(List.of("red apple"), names(list));
     }

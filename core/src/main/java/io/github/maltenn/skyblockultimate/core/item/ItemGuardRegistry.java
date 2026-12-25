@@ -127,7 +127,8 @@ public final class ItemGuardRegistry implements ItemGuard {
         if (guards.isEmpty() || items.isEmpty()) {
             return Optional.empty();
         }
-        List<StackKey> keys = keys(items);
+        // A menu can redraw between two presses. Closing twice always works.
+        List<StackKey> keys = action == Action.CLOSE ? List.of() : keys(items);
         if (confirmed(keys, action, bulk, press)) {
             return Optional.empty();
         }

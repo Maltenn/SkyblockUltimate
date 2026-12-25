@@ -72,7 +72,10 @@ class ShurikensTest {
 
     private Shape.Label label() {
         assertEquals(1, shapes().size());
-        var label = assertInstanceOf(Shape.Label.class, shapes().getFirst());
+        var icon = assertInstanceOf(Shape.Icon.class, shapes().getFirst());
+        assertEquals("FAKE_SHURIKEN", icon.itemId());
+        var label = icon.plain();
+        assertEquals(label.text().equals("✯") ? "✔" : "✖", icon.mark());
         assertFalse(label.throughWalls());
         assertFalse(label.showDistance());
         return label;
@@ -194,5 +197,20 @@ class ShurikensTest {
         read(JAWBUS + " ✯");
         idle();
         assertTrue(applied.isEmpty());
+    }
+
+    @Test
+    void theItemsPictureCanBeTurnedOff() {
+        carry(true);
+        read(JAWBUS);
+        now = 1000;
+        read(JAWBUS);
+        assertEquals("No shuriken", label().text());
+        settings.set(Shurikens.ICON, false);
+        assertEquals("No shuriken", assertInstanceOf(Shape.Label.class, shapes().getFirst()).text());
+        settings.set(Shurikens.ICON, true);
+        label();
+        settings.set(Shurikens.MISSING, false);
+        assertTrue(shapes().isEmpty(), "Gone at once");
     }
 }

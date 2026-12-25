@@ -48,9 +48,16 @@ public interface CameraZoom {
      * @param transitionMillis easing time, 0 (instant) to 1000
      * @param mouse scaled, cinematic or vanilla
      * @param scroll whether the wheel adjusts zoom
+     * @param hideHand whether the hand and what it holds are left out while zoomed
      */
     @Experimental
-    record Config(String mode, double start, double step, int transitionMillis, String mouse, boolean scroll) {
+    record Config(String mode, double start, double step, int transitionMillis, String mouse, boolean scroll,
+            boolean hideHand) {
+        /** With the hand drawn as usual. */
+        public Config(String mode, double start, double step, int transitionMillis, String mouse, boolean scroll) {
+            this(mode, start, step, transitionMillis, mouse, scroll, false);
+        }
+
         /** Rejects unknown modes and out-of-range numbers. */
         public Config {
             if (!"hold".equals(mode) && !"toggle".equals(mode) && !"smart".equals(mode)) {
@@ -67,7 +74,7 @@ public interface CameraZoom {
 
         /** Copies this configuration with a new starting magnification. */
         public Config withStart(double level) {
-            return new Config(mode, level, step, transitionMillis, mouse, scroll);
+            return new Config(mode, level, step, transitionMillis, mouse, scroll, hideHand);
         }
     }
 }

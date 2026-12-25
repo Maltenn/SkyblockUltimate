@@ -19,6 +19,7 @@ public final class RiftCrafting implements Feature {
     private static final String PREFIX = "world.rift_crafting.";
     public static final Setting<Boolean> CARD = Setting.toggle(PREFIX + "card", true);
     public static final Setting<Boolean> LEFT_HERE = Setting.toggle(PREFIX + "left_here", true);
+    public static final Setting<Boolean> OUTLINE = Setting.toggle(PREFIX + "outline", true);
     public static final Setting<Boolean> FULL_LINE = Setting.toggle(PREFIX + "full_line", true);
     public static final Setting<Boolean> CRAFT_ROOM = Setting.toggle(PREFIX + "craft_room", true);
     public static final Setting<Boolean> CRAFT_NAMES = Setting.toggle(PREFIX + "craft_names", true);
@@ -55,6 +56,7 @@ public final class RiftCrafting implements Feature {
     private Set<CraftRoom.Key> drawn = Set.of();
     private int lastCount = -1;
     private RoomPlayers others;
+    private PunchMarks unpunched;
 
     @Override
     public void activate(FeatureContext context) {
@@ -74,13 +76,16 @@ public final class RiftCrafting implements Feature {
         marked = context.own(values.publish(MARKED));
         card = context.own(values.publish(PunchCard.CARD));
         context.own(context.service(Hud.class).add(PunchCard.widget()));
+        unpunched = new PunchMarks(context);
         others = new RoomPlayers(context, HIDE_PLAYERS);
         context.own(this::stop);
         context.on(MobsUpdated.class, e -> {
-            if (!self.isEmpty() || e.self().isBlank()) return;
-            self = e.self();
-            releaseIdentity();
-            display();
+            if (self.isEmpty() && !e.self().isBlank()) {
+                self = e.self();
+                releaseIdentity();
+                display();
+            }
+            unpunched.read(book, self);
         });
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), PunchPatterns.PUNCH,
@@ -101,6 +106,7 @@ public final class RiftCrafting implements Feature {
         context.own(values.observe(SkyblockValues.AREA, ignored -> area()));
         context.own(settings.onChange(CARD, ignored -> display()));
         context.own(settings.onChange(LEFT_HERE, ignored -> lobby()));
+        context.own(settings.onChange(OUTLINE, ignored -> mark()));
         context.own(settings.onChange(CRAFT_ROOM, ignored -> {
             area();
             if (areaPoll != null) enter();
@@ -112,12 +118,18 @@ public final class RiftCrafting implements Feature {
         reset();
     }
 
+    /** Only once a card was begun, and not among the mirrored mobs. */
+    private void mark() {
+        unpunched.want(settings.get(OUTLINE) && book.count() > 0 && !book.full() && roomPoll == null);
+    }
+
     private void stop() {
         stopLobby();
         self = "";
         if (areaPoll != null) areaPoll.close();
         areaPoll = null;
         leave();
+        unpunched.want(false);
     }
 
     private void reset() {
@@ -146,6 +158,7 @@ public final class RiftCrafting implements Feature {
         seconds.set(book.seconds());
         full.set(book.full());
         lobby();
+        mark();
     }
 
     private void filled() {
@@ -235,16 +248,19 @@ public final class RiftCrafting implements Feature {
         demand = mobs.need();
         watch = mobs.watchBodies(CraftRoom.WATCH);
         roomPoll = context.scheduler().every(2, this::sample);
+        mark();
         sample();
     }
 
     private void leave() {
+        boolean inside = roomPoll != null;
         if (roomPoll != null) roomPoll.close();
         if (watch != null) watch.close();
         if (demand != null) demand.close();
         roomPoll = watch = demand = null;
         others.leave();
         clearMarks();
+        if (inside) mark();
     }
 
     private void clearMarks() {

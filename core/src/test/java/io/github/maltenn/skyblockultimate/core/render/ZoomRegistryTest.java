@@ -33,6 +33,20 @@ class ZoomRegistryTest {
     }
 
     @Test
+    void handOnlyWhileEngaged() {
+        var handle = zoom.apply(new Config("hold", 4, 1.25, 100, "scaled", true, true));
+        assertFalse(zoom.hidesHand());
+        zoom.key(true, 0);
+        assertTrue(zoom.hidesHand());
+        handle.set(config("hold"));
+        assertFalse(zoom.hidesHand());
+        handle.set(new Config("hold", 4, 1.25, 100, "scaled", true, true).withStart(6));
+        assertTrue(zoom.hidesHand());
+        zoom.key(false, 5);
+        assertFalse(zoom.hidesHand());
+    }
+
+    @Test
     void holdAndWheel() {
         zoom.apply(config("hold"));
         assertFalse(zoom.scroll(1));

@@ -11,6 +11,8 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
+import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -38,6 +40,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
@@ -46,6 +49,9 @@ import java.util.stream.Collectors;
 public final class MagicalPower implements Feature {
     public static final Setting<Boolean> UNASSIGNED_ALERT = Setting.toggle("everyday.magical_power.unassigned_alert", true);
     public static final Setting<Boolean> TOOLTIP = Setting.toggle("everyday.magical_power.tooltip", true);
+    public static final Setting<Boolean> SLOTS = Setting.toggle("everyday.magical_power.slots", false);
+    /** Where the number helps to choose. */
+    private static final Set<String> MARKED = Set.of("accessory_bag", "auctions_browser", "manage_auctions");
     public static final Setting<Long> STALE_DAYS = Setting.wholeNumber("everyday.magical_power.stale_days", 7, 0, 60);
 
     public static final ValueKey<Long> MP = ValueKey.of("accessory.magical_power", Long.class);
@@ -69,6 +75,8 @@ public final class MagicalPower implements Feature {
     private final Map<String, String> pending = new HashMap<>();
     private String profile;
     private Tracker tracker;
+    /** Contacts on the Abiphone, or null while it was not opened. An Abicase gives half as much Accessory Power. */
+    private Long contacts;
     private Values values;
     private Settings settings;
     private InstantSource clock;
@@ -139,6 +147,11 @@ public final class MagicalPower implements Feature {
             publish();
         }));
         context.own(context.service(Tooltips.class).add(owner, this::tooltip));
+        SlotOverlays overlays = context.service(SlotOverlays.class);
+        context.own(overlays.add(owner, (item, menu) -> settings.get(SLOTS) && accessory(item)
+                && menu.map(Menu::type).filter(MARKED::contains).isPresent()
+                ? Optional.of(SlotDecoration.corner(Integer.toString(power(item)), 0xFFFFFF)) : Optional.empty()));
+        context.own(settings.onChange(SLOTS, on -> overlays.refreshMarks()));
         context.own(context.service(Hud.class).add(HudWidget.builder("everyday.magical_power").hiddenByDefault()
                 .name("Accessory Power").placement(Placement.below(Id.of("everyday.quiver"), 4))
                 .show(Show.WHEN_ACTIVE).rows(2).activity(MP, POWER, UNASSIGNED).content(MagicalPower::content)
@@ -173,6 +186,7 @@ public final class MagicalPower implements Feature {
         readAt = number("read_at");
         points = number("points");
         free = number("unassigned");
+        contacts = number("contacts");
         lastPower = id == null ? null : tracker.label("power").orElse(null);
         stale = id != null && tracker.label("stale").isPresent();
         split = id == null ? Map.of() : decode(tracker.label("tuning").orElse(""));
@@ -205,6 +219,11 @@ public final class MagicalPower implements Feature {
     }
 
     private void menu(Menu menu) {
+        Long counted = MagicalPowerPatterns.contacts(menu);
+        if (counted != null && !counted.equals(contacts)) {
+            contacts = counted;
+            save("contacts", contacts);
+        }
         var r = MagicalPowerPatterns.read(menu);
         if (r == null) return;
         Long previous = lastMp;
@@ -296,15 +315,30 @@ public final class MagicalPower implements Feature {
                 .collect(Collectors.joining(" "));
     }
 
+    /** An accessory that gives power: Special and Very Special ones do not. */
+    private static boolean accessory(SkyblockItem item) {
+        return item.rarity().filter(rarity -> PowerMath.mpFor(rarity, false) > 0).isPresent() && (item.type().contains("ACCESSORY") || item.type().contains("HATCESSORY"));
+    }
+
+    private static int factor(SkyblockItem item) {
+        return item.id().equals("HEGEMONY_ARTIFACT") ? 2 : 1;
+    }
+
+    private int power(SkyblockItem item) {
+        int phone = phoneCase(item) && contacts != null ? (int) (contacts / 2) : 0;
+        return phone + factor(item) * PowerMath.mpFor(item.rarity().orElseThrow(), item.recombobulated());
+    }
+
+    private static boolean phoneCase(SkyblockItem item) {
+        return item.id().equals("ABICASE") || item.id().startsWith("ABICASE_");
+    }
+
     private List<TooltipLine> tooltip(SkyblockItem item) {
-        if (!settings.get(TOOLTIP) || item.rarity().isEmpty()
-                || !(item.type().contains("ACCESSORY") || item.type().contains("HATCESSORY"))) return List.of();
-        var rarity = item.rarity().orElseThrow();
-        int factor = item.id().equals("HEGEMONY_ARTIFACT") ? 2 : 1;
-        int mp = factor * PowerMath.mpFor(rarity, item.recombobulated());
-        if (mp == 0) return List.of();
-        int gain = item.recombobulated() ? 0 : factor * PowerMath.gain(rarity);
-        return List.of(new TooltipLine("+" + mp + " Accessory Power" + (gain > 0 ? " · +" + gain + " if recombobulated" : ""), TooltipLine.GRAY));
+        if (!settings.get(TOOLTIP) || !accessory(item)) return List.of();
+        int ap = power(item);
+        int gain = item.recombobulated() ? 0 : factor(item) * PowerMath.gain(item.rarity().orElseThrow());
+        return List.of(new TooltipLine("+" + ap + " Accessory Power" + (gain > 0 ? " · +" + gain + " if recombobulated" : "")
+                + (phoneCase(item) && contacts == null ? " · open your Abiphone to add contacts" : ""), TooltipLine.GRAY));
     }
 
     private static final Map<String, String> SHORT = Map.of(

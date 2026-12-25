@@ -1,7 +1,9 @@
 package io.github.maltenn.skyblockultimate.features.garden;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.*;
@@ -238,6 +240,34 @@ class ComposterUpgradeTest {
         assertTrue(values.get(NEXT).isEmpty());
         profile(3);
         assertEquals(3L, values.get(LEVEL).orElseThrow());
+    }
+
+    private String text(boolean hovering) {
+        var panels = game.services().menuPanels();
+        if (hovering) hover();
+        else panel();
+        var canvas = new TextCanvas(100, 60);
+        (hovering ? panels.hoverDrawList() : panels.drawList()).replay(canvas);
+        return canvas.toString();
+    }
+
+    @Test void ownedStockAndTheWayToTheLastTier() {
+        var table = ComposterCosts.DEFAULT;
+        var speed = table.rest(ComposterUpgradeSheet.Upgrade.SPEED, 23, id -> 10);
+        assertEquals(2, speed.tiers());
+        assertTrue(table.rest(ComposterUpgradeSheet.Upgrade.SPEED, 25, id -> 10).items().isEmpty());
+        assertTrue(table.rest(ComposterUpgradeSheet.Upgrade.SPEED, 0, id -> Double.NaN).coins().isEmpty());
+        open("Composter Upgrades");
+        contents("");
+        assertTrue(text(false).contains("All to 25"), text(false));
+        assertTrue(text(true).contains("To level 25"));
+        assertTrue(text(true).contains("×100"));
+        game.kernel().events().post(new InventorySnapshot(Map.of(4, new SkyblockItem("ENCHANTED_WHEAT", Optional.empty(),
+                "Enchanted Wheat", List.of(), 40, Optional.empty(), "",
+                false, Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.empty(), Map.of()))));
+        assertTrue(text(true).contains("40/100"), text(true));
+        assertTrue(text(true).contains("Still to buy"));
+        game.accept(new Facts.MenuClosed(1));
     }
 
     @Test void compactMarks() {

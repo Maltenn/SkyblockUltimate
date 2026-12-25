@@ -70,6 +70,24 @@ public final class ColorCodes {
         return List.copyOf(spans);
     }
 
+    /** The code of the game's own colour closest to this one, for places that know no others. */
+    public static char nearest(int rgb) {
+        int best = 0;
+        int least = Integer.MAX_VALUE;
+        for (int i = 0; i < LEGACY.length; i++) {
+            int distance = 0;
+            for (int shift = 16; shift >= 0; shift -= 8) {
+                int gap = (LEGACY[i] >> shift & 255) - (rgb >> shift & 255);
+                distance += gap * gap;
+            }
+            if (distance < least) {
+                least = distance;
+                best = i;
+            }
+        }
+        return Character.forDigit(best, 16);
+    }
+
     private static int[] stops(String codes) {
         String[] parts = codes.split("-");
         int[] colors = new int[parts.length];

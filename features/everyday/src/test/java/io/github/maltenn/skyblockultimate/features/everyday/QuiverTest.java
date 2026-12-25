@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
+import io.github.maltenn.skyblockultimate.api.item.SlotSurface;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -21,6 +23,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -253,5 +256,34 @@ class QuiverTest {
         chat("Profile ID: 00000000-0000-0000-0000-000000000002");
         lore("80");
         assertEquals(List.of(100L, 80L), warnings);
+    }
+
+    @Test
+    void theArrowSlotShowsTheWholeQuiver() {
+        var arrow = ItemReader.read(Map.of("id", "ARROW", "quiver_arrow", 1), "Flint Arrow", List.of(), 64);
+        var other = ItemReader.read(Map.of("id", "ARROW"), "Flint Arrow", List.of(), 64);
+        var slots = game.services().slotOverlays();
+        assertEquals(Optional.empty(), slots.playerSlotDecoration(8, arrow, SlotSurface.HOTBAR), "not known yet");
+        lore("1,999");
+        assertEquals(Optional.of(SlotDecoration.text("1.9k", 0xFFFFFF)), slots.playerSlotDecoration(8, arrow, SlotSurface.HOTBAR));
+        assertEquals(Optional.empty(), slots.playerSlotDecoration(7, arrow, SlotSurface.HOTBAR));
+        assertEquals(Optional.empty(), slots.playerSlotDecoration(8, other, SlotSurface.HOTBAR));
+        lore("150");
+        assertEquals(Optional.of(SlotDecoration.text("150", 0xFF5555)), slots.playerSlotDecoration(8, arrow, SlotSurface.HOTBAR));
+        game.kernel().settings().set(Quiver.WARN, 100L);
+        assertEquals(Optional.of(SlotDecoration.text("150", 0xFFFFFF)), slots.playerSlotDecoration(8, arrow, SlotSurface.HOTBAR));
+        game.kernel().settings().set(Quiver.SLOT, false);
+        assertEquals(Optional.empty(), slots.playerSlotDecoration(8, arrow, SlotSurface.HOTBAR));
+    }
+
+    @Test
+    void aKuudraRunReminds() {
+        lore("150");
+        assertEquals(List.of(150L), warnings);
+        game.services().triggers().fire(Id.of("kuudra.run_done"), Map.of());
+        assertEquals(List.of(150L, 150L), warnings);
+        lore("2,000");
+        game.services().triggers().fire(Id.of("kuudra.run_done"), Map.of());
+        assertEquals(2, warnings.size());
     }
 }

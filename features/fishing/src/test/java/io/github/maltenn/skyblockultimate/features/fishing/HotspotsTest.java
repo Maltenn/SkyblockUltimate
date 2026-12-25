@@ -116,11 +116,12 @@ class HotspotsTest {
             String type = water ? DUST : "minecraft:smoke";
             for (int i = 0; i < 8; i++)
                 game.kernel().events().post(new ParticleSent(type, new Vec3(20, 64, 0), new Vec3(1, 0, 0),
-                        water ? 0 : 2, false, now));
+                        water ? 0 : 2, Float.NaN, false, now, water ? 0xFF69B4 : -1));
             spot(hook("own", 18));
             var rim = limits.current().local().particles().iterator().next();
             assertEquals(2, rim.ringRadius());
             assertEquals(Set.of(type), rim.types());
+            assertEquals(water ? 0xFF69B4 : -1, rim.color(), "Dust of a pet or armor stays");
             for (var option : List.of(Hotspots.HIDE_PARTICLES, Hotspots.RING, Hotspots.MARKERS)) {
                 settings.set(option, false);
                 assertTrue(limits.current().local().particles().isEmpty());

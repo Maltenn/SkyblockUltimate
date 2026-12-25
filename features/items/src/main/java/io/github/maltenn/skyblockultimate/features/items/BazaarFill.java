@@ -9,14 +9,15 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
-import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
+import io.github.maltenn.skyblockultimate.api.item.Tooltips.MenuLine;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -40,6 +41,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
@@ -86,6 +88,10 @@ public final class BazaarFill implements Feature {
     private boolean pending, pendingRefresh;
     private long bestAt, recentUntil;
     private List<TooltipLine> buyTips = List.of(), sellTips = List.of();
+    /** Open orders for the product on screen, and the lines made for the last hovered button. */
+    private List<Tracked> mine = List.of();
+    private MenuItem lined;
+    private List<MenuLine> lines = List.of();
 
     @Override
     public void activate(FeatureContext context) {
@@ -113,7 +119,8 @@ public final class BazaarFill implements Feature {
                 .placement(Placement.below(WATCH, 4)).show(Show.WHEN_ACTIVE)
                 .happening(r -> r.get(CARD).map(FillCard::active).orElse(false))
                 .content(BazaarFill::content).preview(CARD, FillCard.preview()).build()));
-        context.own(context.service(Tooltips.class).add(context.featureId(), this::tooltip));
+        // The two buttons are maps without a SkyBlock id, so only the menu's own tooltips reach them.
+        context.own(context.service(Tooltips.class).addMenu(context.featureId(), this::tooltip));
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> load(id.orElse(null))));
         load(values.get(SkyblockValues.PROFILE_ID).orElse(null));
         context.own(settings.onChange(ORDERS, ignored -> load(profile)));
@@ -150,6 +157,8 @@ public final class BazaarFill implements Feature {
         recentUntil = 0;
         book = new OrderBook();
         buyTips = sellTips = List.of();
+        mine = List.of();
+        lined = null;
         for (var publisher : List.of(estimated, likely, filling, queued, priceAge, eta, ahead, text, card)) publisher.clear();
         shown = null;
         saved = id == null ? "" : own.label("fill").orElse("");
@@ -302,10 +311,13 @@ public final class BazaarFill implements Feature {
 
     private void prepareTips(List<Result> results, String chip, long now) {
         buyTips = sellTips = List.of();
+        mine = List.of();
+        lined = null;
         if (!settings.get(TOOLTIP)) return;
         var id = sky.menu().filter(menu -> menu.type().equals("bazaar_item"))
                 .flatMap(menu -> BazaarMenus.productId(menu, prices));
         if (id.isEmpty()) return;
+        mine = results.stream().map(Result::order).filter(o -> id.get().equals(o.id)).toList();
         var buys = new ArrayList<TooltipLine>();
         var sells = new ArrayList<TooltipLine>();
         for (Result result : results) {
@@ -322,11 +334,35 @@ public final class BazaarFill implements Feature {
         sellTips = List.copyOf(sells);
     }
 
-    private List<TooltipLine> tooltip(SkyblockItem item) {
-        var menu = sky.menu();
-        if (menu.isEmpty() || !menu.get().type().equals("bazaar_item")) return List.of();
-        if (ItemPatterns.CREATE_BUY.compiled().matcher(item.name()).matches()) return buyTips;
-        if (ItemPatterns.CREATE_SELL.compiled().matcher(item.name()).matches()) return sellTips;
-        return List.of();
+    private List<MenuLine> tooltip(Menu menu, MenuItem item) {
+        if (mine.isEmpty() || !menu.type().equals("bazaar_item") || item.slot() >= menu.slots()) return List.of();
+        if (item.equals(lined)) return lines;
+        lined = item;
+        boolean buy = ItemPatterns.CREATE_BUY.compiled().matcher(item.name()).matches();
+        lines = buy || ItemPatterns.CREATE_SELL.compiled().matcher(item.name()).matches()
+                ? marks(item.lore(), mine.stream().filter(o -> o.buy == buy).toList(), buy ? buyTips : sellTips) : List.of();
+        return lines;
+    }
+
+    /** Under each listed price, what you have there. The summary follows the last price, or the button's own words. */
+    static List<MenuLine> marks(List<String> lore, List<Tracked> orders, List<TooltipLine> summary) {
+        if (orders.isEmpty()) return List.of();
+        var marks = new ArrayList<MenuLine>();
+        int last = -1;
+        for (int i = 0; i < lore.size(); i++) {
+            var level = FillPatterns.TOP.compiled().matcher(lore.get(i).strip());
+            if (!level.matches()) continue;
+            last = i;
+            long price = Math.round(OrderPatterns.number(level.group("price")) * 10);
+            var here = orders.stream().filter(o -> Math.round(o.price * 10) == price).toList();
+            if (here.isEmpty()) continue;
+            long left = here.stream().mapToLong(Tracked::remaining).reduce(0, DepthBook::sum);
+            marks.add(new MenuLine(i, new TooltipLine("  Yours: " + String.format(Locale.ROOT, "%,d", left) + "x"
+                    + (here.size() > 1 ? " in " + here.size() + " orders" : ""), TooltipLine.GREEN)));
+        }
+        for (var line : summary.subList(0, Math.min(3, summary.size()))) {
+            marks.add(new MenuLine(last < 0 ? lore.size() - 1 : last, line));
+        }
+        return List.copyOf(marks);
     }
 }

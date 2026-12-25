@@ -14,8 +14,15 @@ final class TravelTimes {
         }
     }
 
+    /** Flat ground unless told otherwise. */
+    private HubTerrain terrain = HubTerrain.NONE;
     private Estimate flight = new Estimate(1, 0);
     private final Map<String, Estimate> warps = new LinkedHashMap<>();
+
+    TravelTimes over(HubTerrain ground) {
+        terrain = ground;
+        return this;
+    }
 
     double rate() { return .0061 * flight.value; }
     int flights() { return flight.count; }
@@ -37,7 +44,12 @@ final class TravelTimes {
     }
 
     double fly(Vec3 from, Vec3 to, boolean ignoreHeight) {
-        return START + rate() * WarpPlanner.distance(from, to, ignoreHeight);
+        return START + rate() * WarpPlanner.distance(from, to, ignoreHeight) + detour(from, to);
+    }
+
+    /** What the ground in between adds, at this player's speed. */
+    double detour(Vec3 from, Vec3 to) {
+        return flight.value * terrain.detour(from, to);
     }
 
     double warp(String id, Vec3 landing, Vec3 to) {

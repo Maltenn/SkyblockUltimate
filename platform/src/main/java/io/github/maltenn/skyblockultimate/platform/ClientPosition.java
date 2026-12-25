@@ -111,6 +111,20 @@ final class ClientPosition implements PlayerPosition {
 
     private boolean blindFailed;
     private boolean sneakFailed;
+    private boolean groundFailed;
+
+    @Override
+    public boolean onGround() {
+        if (groundFailed) return false;
+        try {
+            var player = Minecraft.getInstance().player;
+            return player != null && player.onGround();
+        } catch (RuntimeException | LinkageError e) {
+            groundFailed = true;
+            LoggerFactory.getLogger("skyblockultimate").warn("Ground read disabled", e);
+            return false;
+        }
+    }
 
     @Override
     public boolean sneaking() {

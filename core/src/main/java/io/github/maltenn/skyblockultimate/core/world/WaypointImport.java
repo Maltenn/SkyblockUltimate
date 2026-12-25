@@ -16,7 +16,11 @@ import java.util.function.Function;
 public final class WaypointImport {
     private WaypointImport() {}
 
-    public record Change(String island, boolean ordered, List<String> removes, List<Waypoint> puts) {
+    /**
+     * @param group what was read
+     * @param replaced how many saved waypoints go for it
+     */
+    public record Change(String island, boolean ordered, List<String> removes, List<Waypoint> puts, Group group, int replaced) {
         public Change {
             removes = List.copyOf(removes);
             puts = List.copyOf(puts);
@@ -118,7 +122,7 @@ public final class WaypointImport {
                 if (!dest.removed.contains(label) && dest.saved.contains(label)) replacements++;
                 puts.add(new Waypoint(label, point.x(), point.y(), point.z(), point.argb()));
             }
-            changes.add(new Change(island, group.ordered(), removes, puts));
+            changes.add(new Change(island, group.ordered(), removes, puts, group, replacements));
             lines.add(name + " → " + island + ": " + puts.size() + (group.ordered() ? " stops" : " points")
                     + " (replaces " + replacements + ")");
         }

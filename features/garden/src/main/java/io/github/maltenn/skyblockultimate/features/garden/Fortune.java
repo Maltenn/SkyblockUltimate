@@ -45,6 +45,7 @@ public final class Fortune implements Feature {
     private static final ValueKey<Long> COMPOST = ValueKey.of("garden.plot_next_compost", Long.class);
     static final List<ValueKey<SkyblockItem>> ARMOR = List.of(SkyblockValues.ARMOR_HELMET,
             SkyblockValues.ARMOR_CHESTPLATE, SkyblockValues.ARMOR_LEGGINGS, SkyblockValues.ARMOR_BOOTS);
+    private static final List<String> PLACES = List.of("Helmet", "Chestplate", "Leggings", "Boots");
     private static final Id CHANGED = Id.of(ID + "_changed");
     private static final Id CUT = Id.of(ID + "_penalty");
 
@@ -74,6 +75,10 @@ public final class Fortune implements Feature {
     /** The last held item's Fortune lines and what they gave. */
     private List<String> gearLines = List.of();
     private Gear gear = Gear.EMPTY;
+    private FortuneParts gearParts = FortuneParts.NONE, wornParts = FortuneParts.NONE;
+    /** What better reforges and gems would add to the tool and the armor, until one of them or a price changes. */
+    private List<FortuneAdvice.Candidate> toolAdvice = List.of(), armorAdvice = List.of();
+    private OptionalDouble brass = OptionalDouble.empty();
     private Pattern gearPattern;
     private String previousCrop, lastFarmed;
     /** The held tool's crop and the second at the last refresh. */
@@ -118,6 +123,7 @@ public final class Fortune implements Feature {
                 menu.equals(open) && FortuneRead.matches(FortunePatterns.STATS, item.name()) ? hover : Element.EMPTY));
 
         early.clear();
+        price();
         load();
         ctx.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
             boolean waiting = !early.isEmpty();
@@ -144,13 +150,24 @@ public final class Fortune implements Feature {
         }));
         for (var key : List.of(FarmingRate.CROP, FarmingRate.CROP_ICON, Pests.ALIVE, PlotBorders.UNLOCKED,
                 VacuumTracker.BONUS, PET, COST, COMPOST)) ctx.own(values.observe(key, ignored -> refresh()));
-        ctx.on(PricesUpdated.class, ignored -> refresh());
+        ctx.on(PricesUpdated.class, ignored -> {
+            price();
+            refresh();
+        });
         ctx.on(MenuChanged.class, event -> menu(event.menu()));
         menu(ctx.service(SkyblockState.class).menu());
         GardenTab.watch(ctx, "Stats", widget -> {
             tab(widget);
             refresh();
         });
+    }
+
+    private void price() {
+        brass = VisitorQuote.best(prices).map(best -> OptionalDouble.of(best.rate())).orElse(OptionalDouble.empty());
+        gearLines = List.of();
+        gearPattern = null;
+        tool = gear(values.get(SkyblockValues.HELD_ITEM));
+        armor = worn();
     }
 
     private void tab(Optional<TabWidget> widget) {
@@ -232,18 +249,28 @@ public final class Fortune implements Feature {
             gearPattern = expression;
             gearLines = lore.stream().filter(line -> line.contains(" Fortune:")).toList();
             gear = FortuneRead.gear(gearLines);
+            gearParts = gearLines.isEmpty() ? FortuneParts.NONE : FortuneParts.of(held.get());
+            toolAdvice = gearLines.isEmpty() || FarmingRate.crop(held.get()).isEmpty() ? List.of()
+                    : FortuneParts.advice(held.get(), "Tool", "FARMING_TOOL", prices);
         }
         return gear;
     }
 
     private Gear worn() {
         Map<String, Double> stats = null;
+        wornParts = FortuneParts.NONE;
+        var options = new ArrayList<FortuneAdvice.Candidate>();
         for (var key : ARMOR) {
             var piece = values.get(key);
             if (piece.isEmpty()) continue;
             if (stats == null) stats = new HashMap<>();
             FortuneRead.addGear(stats, piece.get().lore());
+            // Only a piece that already gives Farming Fortune is worn for it.
+            if (piece.get().lore().stream().noneMatch(line -> line.contains("Farming Fortune:"))) continue;
+            wornParts = wornParts.plus(FortuneParts.of(piece.get()));
+            options.addAll(FortuneParts.advice(piece.get(), PLACES.get(ARMOR.indexOf(key)), "ARMOR", prices));
         }
+        armorAdvice = List.copyOf(options);
         return stats == null ? null : new Gear(stats);
     }
 
@@ -271,12 +298,16 @@ public final class Fortune implements Feature {
         return FortuneRead.canonical(name);
     }
 
-    private List<FortuneAdvice.Candidate> advice() {
+    private List<FortuneAdvice.Candidate> advice(String crop) {
         if (!settings.get(ADVICE)) return List.of();
         var coins = values.get(COST);
-        return FortuneAdvice.rank(book.plot(), values.get(COMPOST).orElse(0L),
+        var options = new ArrayList<FortuneAdvice.Candidate>(toolAdvice);
+        options.addAll(armorAdvice);
+        FortuneAdvice.crop(crop, book.upgrade(crop), brass, values.get(GardenLevel.LEVEL).orElse(0L)).ifPresent(options::add);
+        options.addAll(FortuneAdvice.rank(book.plot(), values.get(COMPOST).orElse(0L),
                 coins.isPresent() ? OptionalDouble.of(coins.get()) : OptionalDouble.empty(),
-                book.anita(), book.anita() == null ? OptionalDouble.empty() : prices.bazaarSell("JACOBS_TICKET"));
+                book.anita(), book.anita() == null ? OptionalDouble.empty() : prices.bazaarSell("JACOBS_TICKET")));
+        return FortuneAdvice.best(options);
     }
 
     private void refresh() {
@@ -308,10 +339,10 @@ public final class Fortune implements Feature {
             lastPenalty = cut;
         }
         var live = new FortuneBook.Live(tool, armor, values.get(PET).orElse(""), values.get(PlotBorders.UNLOCKED).orElse(0L),
-                garden ? values.get(VacuumTracker.BONUS).orElse(0L) : 0);
+                garden ? values.get(VacuumTracker.BONUS).orElse(0L) : 0, gearParts, wornParts);
         var breakdown = reading == null ? null : book.breakdown(current, reading, live);
         set(other, breakdown == null ? null : breakdown.other());
-        var advice = advice();
+        var advice = advice(current.isEmpty() ? lastFarmed : current);
         var best = advice.isEmpty() ? null : advice.getFirst();
         set(next, best == null ? null : best.step());
         set(per, best == null || best.coins().isEmpty() ? null : best.per());

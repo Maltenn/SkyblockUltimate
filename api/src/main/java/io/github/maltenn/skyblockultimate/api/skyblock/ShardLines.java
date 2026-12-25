@@ -1,12 +1,14 @@
-package io.github.maltenn.skyblockultimate.features.foraging;
+package io.github.maltenn.skyblockultimate.api.skyblock;
 
+import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
-/** Whole plain chat lines. See docs/game-state.md for reference coverage. */
+/** The chat lines that say a shard was found, moved or fused, whole and plain. See docs/game-state.md for reference coverage. */
+@Experimental
 public final class ShardLines {
     private ShardLines() {}
 
@@ -94,7 +96,9 @@ public final class ShardLines {
 
     public static final List<TextPattern> ALL = List.of(HUNT, FISHING, LOOT_SHARE, CHARM, CAPTURE, FLOOR, BOSS, SENT, FUSION);
 
-    enum Source {
+    /** How a shard came. */
+    @Experimental
+    public enum Source {
         HUNT(ShardLines.HUNT), FISHING(ShardLines.FISHING), LOOT_SHARE(ShardLines.LOOT_SHARE),
         CHARM(ShardLines.CHARM), CAPTURE(ShardLines.CAPTURE), FLOOR(ShardLines.FLOOR),
         BOSS(ShardLines.BOSS), SENT(ShardLines.SENT), FUSION(ShardLines.FUSION);
@@ -105,22 +109,24 @@ public final class ShardLines {
             this.pattern = pattern;
         }
 
-        TextPattern pattern() {
+        public TextPattern pattern() {
             return pattern;
         }
 
-        String id() {
+        public String id() {
             return name().toLowerCase(Locale.ROOT);
         }
 
-        boolean catchEvent() {
+        public boolean catchEvent() {
             return this == HUNT || this == CAPTURE;
         }
     }
 
-    record Gain(String name, int count, Source source) {}
+    @Experimental
+    public record Gain(String name, int count, Source source) {}
 
-    static Optional<Gain> read(Source source, TextMatch match) {
+    /** What a matched line says, or empty when its number makes no sense. */
+    public static Optional<Gain> read(Source source, TextMatch match) {
         long count = 1;
         if (match.result().namedGroups().containsKey("count") && match.group("count") != null) {
             try {

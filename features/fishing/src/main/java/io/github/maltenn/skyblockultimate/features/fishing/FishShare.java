@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 /** Prepares a line about the last catch or the fishing spot: for the chat box, and a fresh catch for the Share key. */
 @RegisterFeature(id = "fishing.share_key")
@@ -38,6 +39,9 @@ public final class FishShare implements Feature {
             "{double}{creature} ({rarity}) at {area} | x: {x}, y: {y}, z: {z}");
     public static final Setting<String> SPOT_TEMPLATE = Setting.text(PREFIX + "spot_template",
             "x: {x}, y: {y}, z: {z} | {area}");
+    public static final Setting<Boolean> HOTSPOTS = Setting.toggle(PREFIX + "hotspots", true);
+    public static final Setting<String> HOTSPOT_TEMPLATE = Setting.text(PREFIX + "hotspot_template",
+            "x: {x}, y: {y}, z: {z} | {hotspot} at {area}").more();
     public static final Setting<String> CHANNEL = Setting.choice(PREFIX + "channel", "party",
             "party", "guild", "all", "current");
     public static final Setting<String> MIN_CATCH = Setting.choice(PREFIX + "min_catch", "rare", "rare", "any");
@@ -51,6 +55,8 @@ public final class FishShare implements Feature {
 
     /** How long a fresh catch waits for the Share key. The chat fill keeps it for {@link #CATCH_MINUTES}. */
     private static final long OFFER_MILLIS = 60_000;
+    /** How long a hotspot line waits for the press that sends it. */
+    private static final long HOTSPOT_MILLIS = 15_000;
 
     private record Offer(String line, String channel, String kind, String name) {}
     private Settings settings;
@@ -75,6 +81,8 @@ public final class FishShare implements Feature {
     private boolean hookLine, doubled, outsideParty;
     private Offer pending;
     private ShareOffers.Handle offers;
+    /** Its own place: a line for a hotspot must not push out a catch that waits. */
+    private ShareOffers.Handle spots;
 
     @Override
     public void activate(FeatureContext context) {
@@ -91,8 +99,8 @@ public final class FishShare implements Feature {
         session = SESSION.of(values);
         fills.set(session.total);
         for (var setting : List.of(CATCH_TOKEN, SPOT_TOKEN, CATCH_TEMPLATE, SPOT_TEMPLATE,
-                CHANNEL, MIN_CATCH, CATCH_MINUTES, GAP_SECONDS)) settings.get(setting);
-        offers = context.own(context.service(ShareOffers.class).open(context.featureId(), sent -> {
+                CHANNEL, MIN_CATCH, CATCH_MINUTES, GAP_SECONDS, HOTSPOTS, HOTSPOT_TEMPLATE)) settings.get(setting);
+        Consumer<ShareOffers.Offer> note = sent -> {
             session.filled = "/" + switch (sent.channel()) {
                 case PARTY -> "pc ";
                 case GUILD -> "gc ";
@@ -100,8 +108,14 @@ public final class FishShare implements Feature {
                 case COOP -> "cc ";
             } + sent.text();
             session.filledAt = clock.millis();
+        };
+        offers = context.own(context.service(ShareOffers.class).open(context.featureId(), note));
+        spots = context.own(context.service(ShareOffers.class).open(context.featureId(), note));
+        context.own(context.service(ShareOffers.class).whenIdle(context.featureId(), this::offerHotspot));
+        context.own(settings.onChange(CHANNEL, ignored -> {
+            offers.clear();
+            spots.clear();
         }));
-        context.own(settings.onChange(CHANNEL, ignored -> offers.clear()));
         context.on(PartyChanged.class, event -> outsideParty = !event.party().inParty());
         var chat = context.service(ChatPatterns.class);
         var owner = context.featureId();
@@ -155,25 +169,44 @@ public final class FishShare implements Feature {
         else offers.set(new ShareOffers.Offer("catch" + ++session.catches, title(session.last.name()), channel, body, OFFER_MILLIS, true));
     }
 
+    /** The player pressed the Share key at a hotspot with nothing waiting. The next press sends the line. */
+    private boolean offerHotspot() {
+        var spot = values.get(Hotspots.PLACE).orElse(null);
+        var channel = ShareOffers.Channel.of(settings.get(CHANNEL)).orElse(null);
+        if (spot == null || channel == null || !settings.get(HOTSPOTS)) return false;
+        String body = ShareTemplate.fill(settings.get(HOTSPOT_TEMPLATE), fields(spot.position().x(),
+                spot.position().y() - 1, spot.position().z()));
+        if (body.isEmpty()) return false;
+        spots.set(new ShareOffers.Offer("hotspot" + clock.millis(), title(spot.name()), channel, body,
+                HOTSPOT_MILLIS, true));
+        // Not in a party: nothing may turn up later that the player did not just ask for.
+        if (spots.key().isEmpty()) spots.clear();
+        return false;
+    }
+
     private static String title(String name) {
         return name.length() > 40 ? name.substring(0, 39) + "…" : name;
     }
 
     /** @param caught null for the spot alone */
     private String fill(String template, ShareCatch caught) {
+        var fields = position.feet().map(point -> fields(point.x(), point.y(), point.z())).orElseGet(HashMap::new);
+        if (caught != null) fields.putAll(caught.fields(clock.millis()));
+        return ShareTemplate.fill(template, fields);
+    }
+
+    private Map<String, Object> fields(double x, double y, double z) {
         Map<String, Object> fields = new HashMap<>();
-        position.feet().ifPresent(point -> {
-            fields.put("x", (long) Math.floor(point.x()));
-            fields.put("y", (long) Math.floor(point.y()));
-            fields.put("z", (long) Math.floor(point.z()));
-        });
+        fields.put("x", (long) Math.floor(x));
+        fields.put("y", (long) Math.floor(y));
+        fields.put("z", (long) Math.floor(z));
         String island = values.get(SkyblockValues.ISLAND).orElse("");
         fields.put("island", island);
         fields.put("server", values.get(SkyblockValues.SERVER).orElse(""));
         fields.put("area", values.get(FishingAreas.NAME).filter(s -> !s.isBlank())
                 .or(() -> values.get(SkyblockValues.AREA).filter(s -> !s.isBlank())).orElse(island));
-        if (caught != null) fields.putAll(caught.fields(clock.millis()));
-        return ShareTemplate.fill(template, fields);
+        values.get(Hotspots.PLACE).ifPresent(spot -> fields.put("hotspot", spot.name()));
+        return fields;
     }
 
     private void refresh() {

@@ -28,7 +28,7 @@ class RodPartsTest {
         assertEquals("Treasure Hook", hook.name());
         assertEquals("Speedy Line", line.name());
         assertTrue(r.parts().get(Slot.SINKER).isEmpty());
-        assertEquals("TS-", initials(r));
+        assertEquals("TSp-", initials(r));
         assertEquals("Trea", label(hook));
         assertEquals("Spee", label(line));
         assertTrue(r.expertiseKills().isEmpty());

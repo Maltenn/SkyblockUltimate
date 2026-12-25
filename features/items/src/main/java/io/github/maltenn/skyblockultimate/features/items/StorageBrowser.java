@@ -73,10 +73,20 @@ public final class StorageBrowser implements Feature {
         }));
     }
 
+    /** What the title of the open menu says. Every menu asks at every repaint, so a title is read once. */
+    private String readTitle;
+    private StorageLayout.PageId page;
+    private boolean storageMenu;
+
     private Element panel(MenuContents contents) {
         String title = contents.menu().map(Menu::title).orElse("");
-        var open = StorageLayout.page(title).orElse(null);
-        if (!store.ready() || open == null && !StorageLayout.overview(title)) return panel.empty();
+        if (!title.equals(readTitle)) {
+            readTitle = title;
+            page = StorageLayout.page(title).orElse(null);
+            storageMenu = page != null || StorageLayout.overview(title);
+        }
+        var open = page;
+        if (!store.ready() || !storageMenu) return panel.empty();
         panel.at(open, rift(), clock.millis(), stale(settings));
         String words = search.query();
         if (!words.isEmpty()) {

@@ -8,11 +8,14 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.util.Locale;
 
 @RegisterFeature(id = "items.smooth_swap", enabledByDefault = false)
 public final class SmoothSwap implements Feature {
     public static final Setting<Long> DURATION = Setting.wholeNumber("items.smooth_swap.duration", 120,
             SmoothSwaps.MIN, SmoothSwaps.MAX);
+    public static final Setting<String> CURVE = Setting.choice("items.smooth_swap.curve",
+            "glide", "glide", "soft", "even", "spring");
     private static final Setting<Boolean> REDUCED = Setting.toggle("appearance.style.reduce_motion", false);
     static final ValueKey<Boolean> AVAILABLE = ValueKey.of("items.smooth_swap_available", Boolean.class);
 
@@ -22,6 +25,8 @@ public final class SmoothSwap implements Feature {
         var service = context.service(SmoothSwaps.class);
         var handle = context.own(service.show(duration(settings)));
         context.own(settings.onChange(DURATION, ignored -> handle.set(duration(settings))));
+        handle.curve(curve(settings.get(CURVE)));
+        context.own(settings.onChange(CURVE, value -> handle.curve(curve(value))));
         context.own(settings.onChange(REDUCED, ignored -> handle.set(duration(settings))));
         var values = context.service(Values.class);
         var status = context.own(values.publish(AVAILABLE));
@@ -30,6 +35,10 @@ public final class SmoothSwap implements Feature {
             boolean ready = service.available();
             if (values.get(AVAILABLE).orElse(!ready) != ready) status.set(ready);
         });
+    }
+
+    private static SmoothSwaps.Curve curve(String value) {
+        return SmoothSwaps.Curve.valueOf(value.toUpperCase(Locale.ROOT));
     }
 
     private static int duration(Settings settings) {

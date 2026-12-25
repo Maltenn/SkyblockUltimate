@@ -6,7 +6,9 @@ import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.util.*;
 
 final class SafariSight {
-    record Tag(int id, String name, boolean sparkling, Vec3 position) {
+    record Tag(int id, String name, boolean sparkling, Vec3 position, String label) {
+        Tag(int id, String name, boolean sparkling, Vec3 position) { this(id, name, sparkling, position, name); }
+
         boolean hideyho() { return name.equalsIgnoreCase("Hideyho"); }
     }
 

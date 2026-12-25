@@ -43,6 +43,8 @@ public final class Ui {
     /** A worn set's well ({@link #worn}): narrow enough for a name and a price beside it in a 146 pixel card. */
     public static final float WORN_WIDTH = 40;
     public static final float WORN_HEIGHT = 72;
+    public static final float WORN_SMALL_WIDTH = 34;
+    public static final float WORN_SMALL_HEIGHT = 50;
     /** Most lines a card shows while the HUD details key is held; more fold into one "+n more" line. */
     public static final int MAX_ROWS = 4;
     /** Lines a card shows on the HUD by default (density first); the rest wait for the details key or the editor. */
@@ -199,9 +201,18 @@ public final class Ui {
         return itemRow(itemId, label, valueSpan(value, tone.text()));
     }
 
-    /** The player's own model in a set of armor (helmet to boots), in a sunken well. One per frame. */
+    /** The player's own model in a set of armor (helmet to boots), in a sunken well. */
     public static Element worn(List<WornPiece> pieces) {
-        return new Element.Box(new Element.WornSet(pieces, WORN_WIDTH, WORN_HEIGHT),
+        return worn(pieces, WORN_WIDTH, WORN_HEIGHT);
+    }
+
+    /** A smaller {@link #worn(List)}, for up to nine sets side by side. */
+    public static Element wornSmall(List<WornPiece> pieces) {
+        return worn(pieces, WORN_SMALL_WIDTH, WORN_SMALL_HEIGHT);
+    }
+
+    private static Element worn(List<WornPiece> pieces, float width, float height) {
+        return new Element.Box(new Element.WornSet(pieces, width, height),
                 BoxStyle.NONE.withBackground(ThemeTokens.SURFACE_SUNKEN).withRadius(BoxStyle.RADIUS_THEME_SMALL));
     }
 

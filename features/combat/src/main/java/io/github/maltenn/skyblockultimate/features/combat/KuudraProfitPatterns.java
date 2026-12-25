@@ -82,12 +82,29 @@ final class KuudraProfitPatterns {
     /** Source: Skyblocker ChestValue.java; OBSERVED */
     static final TextPattern BUTTON = TextPattern.anchored("menu.combat.kuudra_profit.button", " Chest",
             "(?:Open Reward|Reroll) Chest", "Open Reward Chest", "Reroll Chest");
+    /** Source: SkyHanni CroesusChestTracker.kt, on the Reroll Chest button; OBSERVED */
+    static final TextPattern REROLLED = TextPattern.anchored("menu.combat.kuudra_profit.rerolled", "already rerolled",
+            "You already rerolled a chest!",
+            "You already rerolled a chest!");
+    /** Source: Skyblocker ChestValue.java; OBSERVED */
+    static final TextPattern REROLL_BUTTON = TextPattern.of("menu.combat.kuudra_profit.reroll_button",
+            "Reroll Chest",
+            "Reroll Chest");
     /** Source: Odin KuudraTracker.kt; OBSERVED */
     static final TextPattern CANNOT_AFFORD = TextPattern.of("chat.combat.kuudra_profit.cannot_afford",
             "You cannot afford this!",
             "You cannot afford this!");
 
+    /** Source: Odin Vesuvius.kt; OBSERVED */
+    static final TextPattern RUN = TextPattern.of("menu.combat.kuudra_profit.run",
+            "Kuudra's Hollow",
+            "Kuudra's Hollow");
+    /** Source: Odin Vesuvius.kt; OBSERVED */
+    static final TextPattern FINISHED = TextPattern.of("menu.combat.kuudra_profit.finished",
+            "No more chests to open!",
+            "No more chests to open!");
+
     static final List<TextPattern> ALL = List.of(CHEST_TITLE, CHEST_ICON, RUN_TIER, CONTENTS, COST, KEY,
             FREE, OPENED, BLOCKED, CLICK, ESSENCE, TEETH, PEARL, SHARD, REROLL, BOOK, DROP, BUTTON, CANNOT_AFFORD,
-            STAR_TOKEN);
+            STAR_TOKEN, RUN, FINISHED, REROLLED, REROLL_BUTTON);
 }

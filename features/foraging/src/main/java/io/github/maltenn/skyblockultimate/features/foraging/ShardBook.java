@@ -1,7 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.foraging;
 
-import io.github.maltenn.skyblockultimate.features.foraging.ShardLines.Gain;
-import io.github.maltenn.skyblockultimate.features.foraging.ShardLines.Source;
+import io.github.maltenn.skyblockultimate.api.skyblock.ShardLines.Gain;
+import io.github.maltenn.skyblockultimate.api.skyblock.ShardLines.Source;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.EnumMap;

@@ -14,6 +14,9 @@ final class TimerClock {
     private Mode mode = Mode.STOPWATCH;
     private long nextLength, length, warning, accumulated, started, runs;
     private boolean warned, repeat;
+    /** The elapsed time at the end of each lap. */
+    private final List<Long> laps = new ArrayList<>();
+    static final int MOST_LAPS = 99;
 
     void configure(Mode mode, long lengthMillis, long warnMillis, boolean repeat) {
         nextLength = Math.max(1, lengthMillis);
@@ -64,12 +67,35 @@ final class TimerClock {
     void reset() {
         state = State.IDLE;
         accumulated = 0;
+        laps.clear();
         warned = false;
         length = nextLength;
     }
 
     long elapsed(long now) {
         return accumulated + (state == State.RUNNING ? Math.max(0, now - started) : 0);
+    }
+
+    /** Ends a lap and returns how long it took, or nothing when it is no running stopwatch or took no time. */
+    OptionalLong lap(long now) {
+        if (mode != Mode.STOPWATCH || state != State.RUNNING || laps.size() == MOST_LAPS) return OptionalLong.empty();
+        long at = elapsed(now);
+        long took = at - (laps.isEmpty() ? 0 : laps.getLast());
+        if (took <= 0) return OptionalLong.empty();
+        laps.add(at);
+        return OptionalLong.of(took);
+    }
+
+    /** How long each lap took; what ran after the last one is the last lap once the run is over. */
+    List<Long> laps() {
+        List<Long> out = new ArrayList<>();
+        long before = 0;
+        for (long at : laps) {
+            out.add(at - before);
+            before = at;
+        }
+        if (state == State.DONE && !laps.isEmpty() && accumulated > before) out.add(accumulated - before);
+        return out;
     }
 
     long left(long now) { return Math.max(0, length - elapsed(now)); }

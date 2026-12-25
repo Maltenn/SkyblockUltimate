@@ -24,6 +24,12 @@ final class CalcFormat {
         return expression + " = " + number(value);
     }
 
+    /** What is wrong and the part it is about, for a chat line where nothing can point at it. */
+    static String place(String expression, Expression.Failure failure) {
+        String rest = expression.substring(Math.min(failure.position(), expression.length()));
+        return failure.reason() + (rest.isEmpty() ? " at the end" : " at \"" + (rest.length() > 12 ? rest.substring(0, 12) + "..." : rest) + "\"");
+    }
+
     static Hint chat(String expression, double value, String mode, boolean abbreviated) {
         String replacement = switch (mode) {
             case "result" -> rounded(value).toPlainString();
