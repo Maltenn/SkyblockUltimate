@@ -115,6 +115,26 @@ public final class SettingsStore implements Settings {
         if (!sessionOnly.contains(setting.id())) onUserChange.run();
     }
 
+    /**
+     * Remembers what the player has stored for a setting now, also when that is nothing. Running the result puts
+     * exactly that back, never the value an {@link #override} shows in its place.
+     */
+    public Runnable remember(Setting<?> setting) {
+        clientThread.check("SettingsStore.remember");
+        JsonElement stored = userValues.get(setting.id());
+        return () -> {
+            clientThread.check("SettingsStore.remember");
+            change(setting, () -> {
+                if (stored == null) {
+                    userValues.remove(setting.id());
+                } else {
+                    userValues.put(setting.id(), stored);
+                }
+            });
+            if (!sessionOnly.contains(setting.id())) onUserChange.run();
+        };
+    }
+
     @Override
     public <T> Subscription onChange(Setting<T> setting, Consumer<? super T> listener) {
         clientThread.check("Settings.onChange");

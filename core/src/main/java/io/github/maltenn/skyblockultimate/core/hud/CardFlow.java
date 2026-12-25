@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 /**
  * Keeps cards nobody has placed out of each other's way (round 8). Every feature picks a default
@@ -254,6 +255,9 @@ public final class CardFlow {
             if (beside != null && rightSide(beside, screen)) {
                 // Cards differ in width (round 11): at the right of the screen they line up on the right.
                 r = r.withPosition(beside.right() - r.width(), r.y());
+            } else if (beside == null && solid(r)
+                    && hangsAtRight(p, above, placements, i -> rects.containsKey(i) && !solid(rects.get(i)), parent, screen)) {
+                r = r.withPosition(parent.x() - r.width(), r.y());
             }
         }
         if (solid(r)) {
@@ -268,6 +272,26 @@ public final class CardFlow {
             own.add(r);
         }
         rects.put(id, r);
+    }
+
+    /**
+     * Whether a card stacked on hidden ones has its right edge where they are: a hidden card has no width, so when
+     * the top one hangs by its right side, all that is left of the column is that edge.
+     */
+    static boolean hangsAtRight(Placement p, Id above, Function<Id, Placement> placements, Predicate<Id> hidden,
+                                Rect at, Rect screen) {
+        if (!stacked(p) || p.at().fx() != 0 || !hidden.test(above) || !rightSide(at, screen)) {
+            return false;
+        }
+        Placement top = placements.apply(above);
+        for (int i = 0; i < MAX_STEPS && stacked(top) && top.at().fx() == 0
+                && top.target() instanceof Placement.Target.Widget(Id next); i++) {
+            if (!hidden.test(next)) {
+                return false; // the left edge of a card that is there
+            }
+            top = placements.apply(next);
+        }
+        return top.self().fx() == 1;
     }
 
     /** The nearest card of the column that is really there: hidden ones at its left edge do not count. Null for none. */

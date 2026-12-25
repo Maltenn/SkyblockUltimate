@@ -578,4 +578,19 @@ class HudEditorTest {
         assertFalse(editor.selection().contains(notices));
         editor.resetAll();
     }
+
+    /** A later version of the mod gives the card another place: what the player switched must not hold it at the old one. */
+    @Test
+    void hidingAndShowingACardDoesNotPinItsPlace() {
+        editor.select(purse);
+        editor.toggleHidden();
+        editor.toggleHidden();
+        Placement moved = Placement.screen(Anchor.TOP_RIGHT, -20, 40);
+        catalog.moveDefault(purse, moved);
+        assertEquals(moved, editor.entry(purse).placement());
+        // The same card once the player moved it.
+        layout.put(null, purse, editor.entry(purse).withPlacement(Placement.screen(Anchor.TOP_LEFT, 30, 30)));
+        catalog.moveDefault(purse, Placement.screen(Anchor.TOP_RIGHT, -8, 8));
+        assertEquals(Placement.screen(Anchor.TOP_LEFT, 30, 30), editor.entry(purse).placement());
+    }
 }

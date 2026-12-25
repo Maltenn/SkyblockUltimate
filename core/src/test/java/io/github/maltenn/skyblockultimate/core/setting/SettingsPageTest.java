@@ -32,6 +32,10 @@ import io.github.maltenn.skyblockultimate.core.ui.widget.TextField;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Toggle;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiContext;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiRoot;
+import io.github.maltenn.skyblockultimate.core.hud.CardSwitches;
+import io.github.maltenn.skyblockultimate.core.hud.HudLayout;
+import io.github.maltenn.skyblockultimate.core.hud.HudRuntime;
+import io.github.maltenn.skyblockultimate.core.value.ValueRegistry;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -783,6 +787,27 @@ class SettingsPageTest {
             root.pointerDown(at);
             root.pointerUp(at);
             assertEquals(1, opened.get());
+        }
+    }
+
+    /** A feature the kill switch holds off shows "off"; Undo must not store that as the player's choice. */
+    @Test
+    void undoPutsBackThePlayersOwnChoiceUnderARemoteSwitchOff() {
+        Setting<Boolean> pests = Setting.toggle("garden.pests.enabled", true);
+        ClientThread thread = new ClientThread();
+        thread.bindToCurrentThread();
+        HudRuntime hud = new HudRuntime(new ValueRegistry(thread), new HudLayout(), new FixedWidthMeasurer(5, 9), Themes.MODERN,
+                (owner, during, error) -> { }, thread);
+        for (boolean chosen : new boolean[] {false, true}) {
+            if (chosen) store.set(pests, true);
+            store.override(pests, false);
+            SettingsPage page = new SettingsPage(catalog, chosen ? new CardSwitches(store, hud, () -> { }) : store,
+                    refreshed::incrementAndGet, "Garden");
+            UiRoot root = open(page, 480, 270);
+            click(root, find(root, Toggle.class, 0));
+            page.undo();
+            store.clearOverride(pests);
+            assertTrue(store.get(pests), "the player never switched it off");
         }
     }
 }

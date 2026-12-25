@@ -51,7 +51,7 @@ public record StandIns(Map<Id, Placement> placements, Set<Id> untouched, List<Id
                     untouched.add(target);
                 } else {
                     Placement start = away.get().placement();
-                    p = placed.apply(target).map(WidgetLayout::placement).orElse(start);
+                    p = placed.apply(target).map(entry -> entry.at(() -> start).placement()).orElse(start);
                     if (CardFlow.untouched(p, start)) {
                         untouched.add(target);
                     }

@@ -299,7 +299,10 @@ rest comes from the base. Entries for widgets that are not installed are kept un
 HUD scale and "constant pixel size" are stored with the layout.
 
 Saved in its own file, `hud_layout.json` (format 1, crash-safe write with backup, one broken entry
-skipped and reported, never the whole file). `LayoutCodec.toShareString` makes a compact
+skipped and reported, never the whole file). An entry marked `"default": true` was switched, locked or
+styled but never moved, so it follows the widget's default place, also when a later version moves that.
+A file that could not be read at the start (locked, damaged, from a newer version) is renamed to
+`hud_layout.json.broken` before the first save; settings, styles, waypoints and trackers do the same. `LayoutCodec.toShareString` makes a compact
 `SBU-HUD1:` string (gzip + Base64) for chat or Discord; reading one is size-limited.
 
 ### Held layer
