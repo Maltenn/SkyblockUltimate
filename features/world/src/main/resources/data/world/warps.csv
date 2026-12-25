@@ -26,7 +26,7 @@ spirit,,the_park,Spirit Cave,true,-470,118,-83
 soul,,the_park,Soul Cave,true,-437,104,54
 moonglade,galatea,galatea,Moonglade Marsh,false,-547,109,-22
 murkwater,murk loch,galatea,Murkwater Loch,false,-645,90,2
-restless,,galatea,Restless Spirit,true,-701,82,5
+restless,,galatea,Restless Cave,true,-701,82,5
 golem,gold golemforge,gold_mine,Golemforge,false,-4,74,-278
 deep,deeper,deep_caverns,Deep Caverns,false,-28,109,-382
 dwarves,mines dmines,dwarven_mines,Dwarven Mines,false,-48,200,-121
@@ -53,4 +53,4 @@ bayou,backwater,backwater_bayou,Backwater Bayou,false,-12,74,-10
 lotus,atoll,lotus_atoll,Lotus Atoll,false,-15,71,1
 torrhus,canyon torrhus_canyon,torrhus_canyon,Torrhus Canyon,false,-720,94,141
 springs,spring,torrhus_canyon,Torrhus Springs,false,-634,161,162
-safari,,safari,Safari,false,,,
+safari,,torrhus_canyon,Critter Safari Entrance,false,,,

@@ -619,7 +619,7 @@ send commands for you. Walking, jumping and breaking blocks keep their vanilla i
   After toggling off, a menu release or a teleport, re-equip the tool to resume auto.
 - `movement_left` (0, up to 90 percent) slows the mouse to that share instead of stopping it. The line then
   says **Mouse at 20%**. `ground_only` (off) lets go in the air.
-- `pest_tools` (off) lets auto also lock with a vacuum or lasso. `mousemat` (off) locks when chat confirms that
+- `pest_tools` (off) lets auto also lock with a vacuum or Sprayonator. `mousemat` (off) locks when chat confirms that
   the Squeaky Mousemat has turned you (`chat.garden.mousemat_snapped`).
 - `indicator` (on) shows one line while locked. Toggles are quiet. If the hook is
   unavailable, a manual request points to `/sbu diagnostics` and turning stays vanilla.

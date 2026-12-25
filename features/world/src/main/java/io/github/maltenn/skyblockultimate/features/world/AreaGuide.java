@@ -647,6 +647,9 @@ public final class AreaGuide implements Feature, ModCommands.Command {
                         && (!warp.epic() || book.access(warp.id()) == LandingBook.Access.UNLOCKED)).map(WarpList.Warp::id).findFirst()
                 .or(() -> nearest(book, next.island(), points))
                 .or(() -> warps.stream().map(WarpList.Warp::id).findFirst())
+                // No warp lands on the Safari itself: this one stops at its entrance in Torrhus Canyon.
+                .or(() -> Optional.of("safari").filter(key -> next.island().equals(key)
+                        && book.access(key) != LandingBook.Access.LOCKED))
                 .map(key -> " · /warp " + key).orElse("");
     }
 }

@@ -25,14 +25,14 @@ final class PestLootPatterns {
     static final TextPattern SHARD_CHARMED = TextPattern.anchored("chat.garden.pest_shard_charmed", "CHARM!",
             "CHARM! You charmed the [A-Za-z ]{1,40} and received (?<amount>[1-9][\\d,]{0,11}) "
                     + "(?<pest>[A-Z][A-Za-z ]{1,30}) Shards?!",
-            "CHARM! You charmed the Praying Mantis and received 1 Praying Mantis Shard!",
-            "CHARM! You charmed the Mosquito and received 12 Mosquito Shards!");
+            "CHARM! You charmed the Slug and received 1 Keeled Slug Shard!",
+            "CHARM! You charmed the Mosquito and received 3 Mosquito Shards!");
 
     /** Source: SkyHanni AttributeShardsData.kt; OBSERVED */
     static final TextPattern SHARD_CAUGHT = TextPattern.anchored("chat.garden.pest_shard_caught", "You caught",
             "(?:LASSO! )?You caught (?:an? )?(?:x(?<amount>[1-9][\\d,]{0,11}) )?"
                     + "(?<pest>[A-Z][A-Za-z ]{1,30}) Shards?!",
-            "LASSO! You caught x2 Dragonfly Shards!", "You caught a Firefly Shard!");
+            "You caught x2 Dragonfly Shards!", "You caught a Firefly Shard!");
 
     static final List<TextPattern> ALL = List.of(LOOT, RARE, SHARD_CHARMED, SHARD_CAUGHT);
 

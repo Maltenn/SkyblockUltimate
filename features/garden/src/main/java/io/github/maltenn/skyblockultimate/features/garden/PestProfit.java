@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
+import io.github.maltenn.skyblockultimate.api.item.ProductNames;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -283,11 +284,12 @@ public final class PestProfit implements Feature {
     }
 
     private void shard(TextMatch line) {
-        String owner = PestLedger.pestId(line.group("pest"));
+        // A Slug gives a Keeled Slug Shard, every other pest a shard of its own name.
+        String owner = PestLedger.pestId(line.group("pest").equals("Keeled Slug") ? "Slug" : line.group("pest"));
         if (owner.equals("unknown")) return;
         long count = line.group("amount") == null ? 1 : line.number("amount");
         String name = line.group("pest") + " Shard";
-        var drop = new Drop(prices.idForName(name).orElse("SHARD_" + owner.toUpperCase(Locale.ROOT)), name, count,
+        var drop = new Drop(ProductNames.shard(line.group("pest")), name, count,
                 clock.millis(), false);
         value(drop);
         book(drop, owner, true);

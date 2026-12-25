@@ -98,6 +98,9 @@ class PlayerTagsTest {
         var insert = filter.decide("Party > [MVP+] Name: hello").inserts().getFirst();
         assertEquals("Party > [MVP+] Name".length(), insert.at());
         assertEquals("Your tag: carry", insert.hover().orElseThrow());
+        // An Ironman's badge stands between the name and the colon.
+        assertEquals("[290] [MVP+] Name".length(),
+                filter.decide("[290] [MVP+] Name ♲: hello").inserts().getFirst().at());
         assertTrue(filter.decide("[290] Other: Name is here").inserts().isEmpty());
         settings.set(TAB, false);
         settings.set(CHAT, false);

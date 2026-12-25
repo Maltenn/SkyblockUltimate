@@ -142,6 +142,17 @@ class AbilityCooldownsTest {
     }
 
     @Test
+    void aMageWaitsTheFullTimeForWitherShield() {
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "dungeon", null));
+        values.publish(ValueKey.of("dungeon.team_mage_reduction", Long.class)).set(50L);
+        cast("Wither Shield", 10);
+        cast("Ice Spray", 10);
+        var entries = values.get(COOLDOWNS).orElseThrow().entries();
+        assertEquals(10000, entries.stream().filter(e -> e.ability().equals("Wither Shield")).findFirst().orElseThrow().readyMillis());
+        assertEquals(5000, entries.stream().filter(e -> e.ability().equals("Ice Spray")).findFirst().orElseThrow().readyMillis());
+    }
+
+    @Test
     void clicksRequirePlainRightClickNoManaAndEnabledDetection() {
         click(item("Ability: Test RIGHT CLICK", "Mana Cost: 45\uE003", "Cooldown: 3s"));
         click(item("Ability: Test SNEAK RIGHT CLICK", "Cooldown: 3s"));
