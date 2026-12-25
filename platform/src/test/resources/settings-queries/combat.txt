@@ -110,6 +110,7 @@ revenant boom explosion > combat.revenant
 t5 rev tnt boom > combat.revenant
 dragon altar sacrifice essence > combat.sacrifice
 draconic altar > combat.sacrifice
+is it worth to sacrifice > combat.sacrifice
 extremely real shuriken > combat.shuriken
 slayer quest card > combat.slayer
 slayer boss about to spawn > combat.slayer

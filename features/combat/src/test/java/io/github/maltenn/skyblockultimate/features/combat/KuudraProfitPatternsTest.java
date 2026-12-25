@@ -31,6 +31,8 @@ class KuudraProfitPatternsTest {
         catalog.observed("Skyblocker ChestValue.java and Odin KuudraTracker.kt", DROP);
         catalog.observed("Odin KuudraTracker.kt", CANNOT_AFFORD);
         catalog.observed("Odin Vesuvius.kt", RUN, FINISHED);
+        catalog.observed("SkyHanni CroesusChestTracker.kt", REROLLED);
+        catalog.observed("Skyblocker ChestValue.java", REROLL_BUTTON);
         assertEquals(ALL.size(), catalog.entries().size());
         for (var entry : catalog.entries()) {
             assertTrue(ALL.contains(entry.declared()));
