@@ -49,11 +49,30 @@ impl FetchError {
 }
 
 /// One HTTP request. Only what the launcher needs: GET, and POST with a JSON or form body.
-#[derive(Debug, Clone, PartialEq)]
+/// `Debug` shows the address and field names only: bearer tokens, refresh tokens and codes stay out.
+#[derive(Clone, PartialEq)]
 pub enum Request {
     Get { url: String, bearer: Option<String> },
     PostJson { url: String, body: serde_json::Value },
     PostForm { url: String, form: Vec<(String, String)> },
+}
+
+impl std::fmt::Debug for Request {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Request::Get { url, bearer } => {
+                f.debug_struct("Get").field("url", url).field("bearer", &bearer.as_ref().map(|_| "<token>")).finish()
+            }
+            Request::PostJson { url, .. } => {
+                f.debug_struct("PostJson").field("url", url).field("body", &"<hidden>").finish()
+            }
+            Request::PostForm { url, form } => f
+                .debug_struct("PostForm")
+                .field("url", url)
+                .field("form", &form.iter().map(|(k, _)| k.as_str()).collect::<Vec<_>>())
+                .finish(),
+        }
+    }
 }
 
 impl Request {
@@ -282,5 +301,23 @@ mod tests {
         let offline = FetchError::Network { url, message: "dns".into() }.to_string();
         assert!(offline.starts_with("Can't reach cdn.example. Check your internet connection"));
         assert!(!busy.contains("secret") && !offline.contains("secret"));
+    }
+}
+
+#[cfg(test)]
+mod debug_tests {
+    use super::Request;
+
+    #[test]
+    fn secrets_stay_out_of_debug_output() {
+        let get = Request::Get { url: "https://a/x".into(), bearer: Some("SECRET-BEARER".into()) };
+        let form = Request::PostForm {
+            url: "https://a/token".into(),
+            form: vec![("refresh_token".into(), "SECRET-REFRESH".into()), ("code".into(), "SECRET-CODE".into())],
+        };
+        let json = Request::PostJson { url: "https://a/j".into(), body: serde_json::json!({"t": "SECRET-JSON"}) };
+        let text = format!("{get:?} {form:?} {json:?}");
+        assert!(!text.contains("SECRET"), "{text}");
+        assert!(text.contains("https://a/token") && text.contains("refresh_token"), "{text}");
     }
 }

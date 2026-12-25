@@ -91,6 +91,16 @@ x86_64-pc-windows-gnu`, then `cargo test --target x86_64-pc-windows-gnu -p sbu-l
   `java.dll` are fetched at the same time). On Windows a rename is tried for a second, since virus scanners hold files.
 - Another launcher's files (`launcher_profiles.json`, `instance.cfg`) that cannot be read are left alone with a
   message, never replaced.
+- Downloads (mods, client, libraries, assets, Java; `instance.rs`, `mojang.rs`): the network layer retries a broken
+  connection, timeout, 408, 429 or 5xx twice (after 1 s and 3 s; a connection silent for 30 s counts as broken). A
+  file that arrives with the wrong size or hash is asked for once more, then the error names the file and what was
+  wrong. Bytes are synced to disk before the rename; `.part` files left by a crashed run are removed first.
+- Before a download starts, its total size plus 64 MB must fit on the disk (`files::room_for`; statvfs or
+  GetDiskFreeSpaceExW). When the system does not say, nothing is refused.
+- **Repair is a second install:** every file in every store (client jar, libraries, assets, Java runtime, our mods) is
+  checked by size and hash, and a cut, changed or missing one is fetched again. A path from any list (Mojang's,
+  the Java runtime's, our manifest's file names) that is absolute, has `..`, a drive, a backslash or a UNC prefix is refused
+  before anything is fetched.
 
 ## 5. Content manifest
 
@@ -176,6 +186,41 @@ asked again twice.
   **Sign in** again (a closed tab) opens the same page again and gives five more minutes.
   Tokens never reach our backend, a file or a log.
 
+### Security review 2026-12-24
+
+Checked: the content manifest (signature, keys, rollback, URLs, hashes, names), Microsoft sign-in
+(state, PKCE, loopback, token handling), Tauri capabilities and CSP, the skin URL rule, and which
+commands take input from the page.
+
+Fixed (each with a test):
+- Signatures are checked strictly, and a weak (small-order) public key is refused: with one, a lax
+  check accepts a forged signature for any list.
+- The saved signed list is a rollback floor too: an older signed list can no longer replace a newer
+  one that was loaded but not yet installed (`last_serial` moves only on install).
+- Manifest entries: ids are plain names (never a path), Windows device names (`nul.jar`, `com1.jar`)
+  are refused as file names, and download URLs are plain `https://host/path` (no user info, port,
+  backslash or spaces).
+- Loopback: an error redirect without our `state` no longer ends the sign-in (any web page could call
+  the port), error text from the URL is shown only as a plain OAuth code, and at most 16 connections are
+  read at once.
+- Tokens: the access and refresh tokens are never serialized, and `Debug` leaves out the PKCE verifier,
+  the state and module download tokens.
+- Skins: only `https://textures.minecraft.net/texture/<hex id>`.
+- The page lost `opener:default` (links open from Rust); the CSP adds
+  `script-src 'self'`, `object-src 'none'`, `base-uri 'none'` and `frame-src 'none'`.
+
+Remaining:
+- Fixed after the review: `launch::parse_jvm_args` refuses options that run other programs
+  (`-javaagent:`, `-agentpath:`, `-agentlib:`, `-XX:OnOutOfMemoryError`, `-XX:OnError`, `-Xrun`), and
+  `fetch_manifest` refuses a signed list whose `channel` is not the one asked for. The page keeps
+  `core:default` (Tauri's standard set) until the narrower list has been tried in the real app.
+- Fixed in the later pass: each channel keeps its own rollback floor (`serials` in settings.json; the
+  old `lastSerial` still counts for `stable`), `fetch::Request` hides bearer tokens, form values and JSON
+  bodies from `Debug`, and a list entry that needs the player's token (`access` not `public`) must
+  download from `skyblockultimate.com` or a subdomain, so the token never reaches another host.
+- Remaining: none known in these files. Public downloads may still use any plain https host the signed
+  list names (today `github.com` and `cdn.modrinth.com`).
+
 ## 8. Updater design
 
 Two separate updates, both signed, both applied only while the game is not running:
@@ -223,6 +268,27 @@ Cloud sessions cannot reach Mojang's, Fabric's or Modrinth's servers.
       button shows your Minecraft name and your skin's face. Close and reopen the launcher: you stay signed in (keychain).
 - [ ] Own mode on Hypixel: pick **Skyblock Ultimate**, press **Play**, join `mc.hypixel.net`.
       If sign-in fails, the launcher shows Microsoft's reason in one line; note it for the thread.
+
+### Before a launcher release (Windows check, about 15 minutes)
+
+Run on the PC with the new installer before a launcher build goes out. Nothing here has been tried
+on real Windows since PR 1414 (2026-12-24).
+
+- [ ] Window: drag by the top strip, minimize, maximize and restore, close (the page lost Tauri's
+      opener permission and has a tighter CSP: any button that does nothing points there).
+- [ ] Links: GitHub/Modrinth links in Mods and "Game log" still open in the browser.
+- [ ] Sign in, close, reopen: still signed in; the head shows. Sign out works.
+- [ ] Play with a working internet connection: install shows speed and time left, then the game
+      starts and the window follows the "On Play" setting.
+- [ ] Unplug the network (or turn Wi-Fi off) and press Play: "Offline: playing your installed
+      version", and the game starts.
+- [ ] Damage a file (delete one jar in `mods/` or a library) and press Settings, **Repair files**:
+      "Fixed 1 file".
+- [ ] Settings, Java arguments: type `-javaagent:x.jar`: refused with one line; `-XX:+UseZGC` is accepted.
+- [ ] Look page: open it, pick each look, hover to try, Esc back; Tab and arrow keys move through choices.
+- [ ] Errors: with the network off and nothing installed (fresh user), Play says "Offline. Connect to
+      install." and **Details** shows the raw error with Copy.
+- [ ] Keyboard only: Tab reaches Play first, every button shows a focus ring, Esc closes dialogs.
 
 ## 10. Next steps
 
@@ -308,3 +374,22 @@ after sign-in.
 - **Installer:** Tauri's NSIS bundle, per-user install (no admin prompt), WebView2 bootstrapper if
   missing, Start menu entry, desktop shortcut on the finish page. Built by the Windows CI job with
   `npx @tauri-apps/cli@2 build`. Unsigned until #144.
+- **When things go wrong (2026-12-24):** the line under the panel says a failure in one plain sentence
+  (no internet, timed out, server busy, file missing on the server, damaged download, failed safety check,
+  disk full, file locked, Java didn't start, sign-in cancelled or expired) with the button that fits:
+  Try again (repeats what failed), Repair, Settings, Sign in or Game log. The raw error stays one click
+  away under **Details** (a small dialog with Copy). A crash shows the diagnosis with Game log (or Settings
+  for memory) and the suspects and report path under Details. Mapping: `FAILURES` in `ui/main.js`.
+- **Offline:** the last signed mod list is kept with its signature and checked again on every use
+  (`ContentManifest::fetch_or_saved`); nothing unsigned is trusted. When it could not be fetched the
+  launcher notes it (`Watched` in `app/src/main.rs`), prepares the game from the saved Mojang and Fabric
+  lists without asking again (`own::prepare(.., offline, ..)`), and the page says "Offline: playing your
+  installed version". Not installed and offline: "Offline. Connect to install."
+- **Installs:** speed and time left follow the step ("Downloading game · 4.2 MB/s · 2 min left"): the
+  app counts the bytes every answer brings (`Progress.bytes`), the page averages the last 5 seconds.
+  The big button says what it does (Sign in to play, Install with "First run", Play) and "Installing…"
+  or "Starting…" while it works, disabled, so a second click starts nothing.
+- **Accessibility:** Tab reaches Play first (the title bar comes last in the page, CSS puts it on top),
+  every field shows its focus, icon-only buttons have labels, dialogs close with Esc and give focus back
+  to what opened them, the status line is a live region (only new steps are announced), the progress
+  blocks are a progressbar, muted text is at least 4.5:1, reduced motion stops the backdrop and animations.
