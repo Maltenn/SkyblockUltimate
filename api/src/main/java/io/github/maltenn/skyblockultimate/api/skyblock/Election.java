@@ -15,7 +15,7 @@ public interface Election {
 
     @Experimental
     record Perk(String name, String description) {
-        /** Whether this is the perk, whatever its case and punctuation: {@code AH CLOSED!!!} is "AH Closed". */
+        /** Whether this is the perk, whatever its case and punctuation: {@code QUAD TAXES!!!} is "Quad Taxes". */
         public boolean named(String plain) {
             return letters(name).equals(letters(plain));
         }

@@ -31,8 +31,9 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * One line the day before a mayor who closes the Auction House may take over. The winner is only known when his
+ * One line the day before a mayor who takes four times the taxes may take over. The winner is only known when his
  * term starts, which is too late to sell anything, so it goes by the candidate who leads the vote and says "if".
+ * Derpy's page in our live recording 2026-12-17 has QUAD TAXES!!!; his old AH CLOSED!!! is gone from the game.
  * Only for a profile that has used the Auction House: it means nothing to an Ironman or a new player.
  */
 @RegisterFeature(id = "everyday.derpy_ready")
@@ -99,8 +100,8 @@ public final class DerpyReady implements Feature {
         Term term = Term.at(now);
         long left = term.end().getEpochSecond() - now.getEpochSecond();
         if (!term.open(now) || left > settings.get(HOURS) * 3600) return;
-        Candidate closer = closer(term).orElse(null);
-        if (closer == null) return;
+        Candidate taxer = taxer(term).orElse(null);
+        if (taxer == null) return;
         String year = Integer.toString(term.year());
         String in = SkyblockCalendar.countdown(Duration.ofSeconds(left));
         long open = shelf.running(now.getEpochSecond());
@@ -108,15 +109,15 @@ public final class DerpyReady implements Feature {
         if (!said("told", year)) {
             tracker.setLabel("told", year);
             if (left <= LAST) tracker.setLabel("last", year);
-            boolean minions = closer.perks().stream().anyMatch(p -> p.named("Turbo Minions"));
-            alerts.chat("If " + closer.name() + " wins, the Auction House closes in " + in
+            boolean minions = taxer.perks().stream().anyMatch(p -> p.named("Turbo Minions"));
+            alerts.chat("If " + taxer.name() + " wins, AH and Bazaar taxes are 4x in " + in
                     + (open > 0 ? " · " + auctions : "")
                     + (minions ? " · minions make double, so empty them first" : ""));
-            triggers.fire(Id.of("everyday.auction_house_closing"),
-                    Map.of("mayor", closer.name(), "seconds", left, "auctions", open));
+            triggers.fire(Id.of("everyday.quad_taxes_soon"),
+                    Map.of("mayor", taxer.name(), "seconds", left, "auctions", open));
         } else if (left <= LAST && open > 0 && settings.get(LAST_CALL) && !said("last", year)) {
             tracker.setLabel("last", year);
-            alerts.line("Auction House may close in " + in + " · " + auctions, 5);
+            alerts.line("Taxes may be 4x in " + in + " · " + auctions, 5);
         }
     }
 
@@ -124,13 +125,13 @@ public final class DerpyReady implements Feature {
         return tracker.label(label).filter(year::equals).isPresent();
     }
 
-    /** The candidate in the lead, when his own perks close the Auction House. */
-    private Optional<Candidate> closer(Term term) {
+    /** The candidate in the lead, when his own perks raise the taxes. */
+    private Optional<Candidate> taxer(Term term) {
         var ballot = election.snapshot().filter(s -> s.year() == term.year()).map(Election.Snapshot::candidates)
                 .orElse(List.of());
-        var closer = ballot.stream().filter(c -> c.perks().stream().anyMatch(p -> p.named("AH Closed"))).findFirst();
-        if (closer.isEmpty()) return closer;
+        var taxer = ballot.stream().filter(c -> c.perks().stream().anyMatch(p -> p.named("Quad Taxes"))).findFirst();
+        if (taxer.isEmpty()) return taxer;
         var leaders = ElectionReadings.leaders(ballot, state.tabList().widget("Election"));
-        return closer.filter(c -> !leaders.isEmpty() && leaders.getFirst().name().equalsIgnoreCase(c.name()));
+        return taxer.filter(c -> !leaders.isEmpty() && leaders.getFirst().name().equalsIgnoreCase(c.name()));
     }
 }
