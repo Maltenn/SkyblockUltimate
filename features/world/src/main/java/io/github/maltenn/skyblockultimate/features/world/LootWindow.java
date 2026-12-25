@@ -1,6 +1,8 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
 import java.util.ArrayDeque;
+import java.util.HashMap;
+import java.util.Map;
 
 final class LootWindow {
     private record Receipt(String id, long count, long time) {}
@@ -8,8 +10,34 @@ final class LootWindow {
     record Booked(String id, long count, boolean shared, long time) {}
     private Booked booked;
     private final ArrayDeque<Receipt> receipts = new ArrayDeque<>();
+    /** SBO Claws.kt (Apache-2.0): how long a supercraft waits for the sack line that shows it. */
+    private static final long CRAFT = 40_000;
+    private final Map<String, Receipt> crafts = new HashMap<>();
     private long dig = -60000, kill = -60000, share = -60000;
     private boolean paid;
+
+    void crafted(String id, long count, long now) {
+        crafts.put(id, new Receipt(id, count + waiting(id, now), now));
+    }
+
+    private long waiting(String id, long now) {
+        Receipt craft = crafts.get(id);
+        return craft == null || !within(now, craft.time, CRAFT) ? 0 : craft.count;
+    }
+
+    boolean crafting(long now) {
+        if (crafts.isEmpty()) return false;
+        crafts.values().removeIf(craft -> !within(now, craft.time, CRAFT));
+        return !crafts.isEmpty();
+    }
+
+    /** How many of these came from a supercraft and are no drop. Each one answers once. */
+    long takeCrafted(String id, long count, long now) {
+        long taken = Math.min(count, waiting(id, now));
+        if (taken > 0) crafts.computeIfPresent(id, (key, craft) -> craft.count == taken ? null
+                : new Receipt(id, craft.count - taken, craft.time));
+        return taken;
+    }
 
     void dig(long now) { dig = now; paid = false; }
     void kill(long now) { kill = now; }

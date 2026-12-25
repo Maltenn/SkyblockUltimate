@@ -23,6 +23,21 @@ class BurrowChainsTest {
         return book.stepAt(origin.add(x, 0, 0), BurrowKind.TREASURE);
     }
 
+    private static BurrowTracker.Burrow found(int x, BurrowKind kind) {
+        return new BurrowTracker.Burrow("b" + x, x, 70, 0, kind, new Vec3(x + .5, 71, .5), 0, 0);
+    }
+
+    @Test void onlyTheClosestBurrowIsTheChainEnd() {
+        book.dug(3, 4, new Vec3(50, 70, 0), 0);
+        book.linkArrow(List.of(a), 50);
+        var end = found(1, BurrowKind.TREASURE);
+        var other = found(7, BurrowKind.MOB);
+        var all = List.of(other, found(0, BurrowKind.START), end);
+        assertTrue(book.stepAt(end, all).end());
+        assertNull(book.stepAt(other, all));
+        assertTrue(book.stepAt(other, List.of(other)).end());
+    }
+
     @Test void candidatesAdvanceAndFinish() {
         var start = book.dug(1, 4, origin, 0);
         assertTrue(start.started());
