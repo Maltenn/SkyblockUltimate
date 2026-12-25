@@ -1119,7 +1119,7 @@ goal, in which case the existing choice wins.
 
 `mining.hotm_cost` uses the per-profile ranks and last observed Cost lines from
 `mining.hotm`. Ordinary menu icons can lack the SkyBlock ID required for item
-tooltips, so the panel beside the menu lists the next cost and the cost to max of each perk.
+tooltips, so the panel beside the menu lists the next cost and the cost to max of each perk (`39k · 1.8M`).
 Rest the pointer on a perk for a card with what it has cost, the next upgrades and how many you
 can afford; turn that card off with `mining.hotm_cost.tooltip` (default on). Set `mining.hotm_cost.levels`
 (default 10, range 1–200) to plan a different number of upgrades.

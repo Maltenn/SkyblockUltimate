@@ -239,7 +239,7 @@ class HotfTest {
         String[] rows = plain(Hotf.panel(menu, plans, Map.of(), 1000, 1, 10)).split("\n");
         assertTrue(rows[0].contains(HEART) && rows[0].contains("1k Whispers · 1 token"), rows[0]);
         assertTrue(rows[1].contains("Axe Toss") && rows[1].contains("1 token"), rows[1]);
-        assertTrue(rows[2].contains("Collector 16 · 10 levels "), rows[2]);
+        assertTrue(rows[2].contains("Collector 16 · ×10 "), rows[2]);
         assertEquals(3, rows.length, "a finished perk needs no row");
         assertTrue(plain(Hotf.panel(menu, plans, Map.of(), 1000, 1, 1)).endsWith("Collector 16"));
     }

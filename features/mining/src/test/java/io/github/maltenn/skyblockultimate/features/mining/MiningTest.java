@@ -197,8 +197,8 @@ class MiningTest {
         assertTrue(harness.services().menuPanels().update(new MenuContents(Optional.of(menu), List.of()),
                 Themes.MODERN, layout).height() > 0);
         assertTrue(panel.contains("Mithril Powder Have 1.5k"), panel);
-        assertTrue(panel.contains("Mining Speed 1.2k · 1.4k to max"), panel); // lore + 5 cubed
-        assertTrue(panel.contains("Mole 50 · 10k to max"), panel);
+        assertTrue(panel.contains("Mining Speed 1.2k · 1.4k"), panel); // lore + 5 cubed
+        assertTrue(panel.contains("Mole 50 · 10k"), panel);
         assertEquals(53, HotmCosts.plan(HotmPerk.read("Efficient Miner", List.of("Level 1/3"))).toMax()); // 17 + 36
     }
 

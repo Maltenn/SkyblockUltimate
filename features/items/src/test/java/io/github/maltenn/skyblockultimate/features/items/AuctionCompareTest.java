@@ -285,7 +285,7 @@ class AuctionCompareTest {
         var odd = ItemReader.read(ItemReader.parseJson("{\"id\":\"NOBODY_SELLS\"}"), "Odd",
                 List.of("Buy it now: 500 coins"), 1).orElseThrow();
         open("BIN Auction View", null, odd);
-        assertTrue(panel().contains("Unknown"), panel());
+        assertTrue(panel().contains("no market price") && !panel().contains("?") && !panel().contains("Unknown"), panel());
         assertEquals("unknown", value("view", String.class).orElseThrow());
         assertTrue(warnings.isEmpty() && game.alerts().isEmpty());
     }

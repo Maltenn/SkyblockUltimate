@@ -332,8 +332,8 @@ public final class BazaarWatch implements Feature {
                         && o.filled == line.filled() && o.owner.equals(line.owner().orElse(""))).findFirst())
                 .map(o -> {
                     long now = clock.millis();
-                    String progress = o.filled == 0 ? "no fills yet" : "last fill " + OrderCard.age(now - o.progressAt) + " ago";
-                    return List.of(new TooltipLine("Placed " + OrderCard.age(now - o.placedAt) + " ago · " + progress,
+                    String progress = o.filled == 0 ? "no fills yet" : "last fill " + OrderCard.ago(now - o.progressAt);
+                    return List.of(new TooltipLine("Placed " + OrderCard.ago(now - o.placedAt) + " · " + progress,
                             TooltipLine.GRAY));
                 }).orElse(List.of());
     }

@@ -290,6 +290,7 @@ public final class BazaarQuantity implements Feature {
         return settings.get(PANEL) ? card(p, label, choices, estimate) : Element.EMPTY;
     }
 
+    /** No amounts to offer: one line says why. */
     private Element unavailable(String reason) {
         clearValues();
         answers = List.of();
