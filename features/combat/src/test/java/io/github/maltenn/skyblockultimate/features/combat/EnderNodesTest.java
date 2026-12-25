@@ -340,4 +340,19 @@ class EnderNodesTest {
         game.kernel().events().post(gain);
         assertEquals(6, tracker.session("drop_mite_gel"));
     }
+
+    @Test
+    void soldOrDroppedMiteGelDoesNotHideNewGel() {
+        enter();
+        chat(NEST);
+        game.kernel().events().post(new io.github.maltenn.skyblockultimate.api.item.InventoryShifted(Map.of("MITE_GEL", -3)));
+        game.kernel().events().post(new io.github.maltenn.skyblockultimate.api.item.ItemLost("MITE_GEL", "MITE_GEL", "Mite Gel", 1));
+        now += 30_000;
+        sackLine(1);
+        assertEquals(0, tracker.session("drop_mite_gel"));
+        // No sack ever told of the other three.
+        now += 30_000;
+        sackLine(3);
+        assertEquals(3, tracker.session("drop_mite_gel"));
+    }
 }

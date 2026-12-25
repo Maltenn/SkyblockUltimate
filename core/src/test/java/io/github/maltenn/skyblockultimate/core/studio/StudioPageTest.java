@@ -1173,4 +1173,15 @@ class StudioPageTest {
         assertTrue(content.rules().getFirst().replace().isEmpty());
         assertFalse(content.rules().getFirst().hide());
     }
+
+    @Test
+    void aTooLongTitleOfACardThatIsGoneDoesNotBreakThePage() {
+        var draft = new RuleDraft(RuleSpec.parse("r", "chat x do chat y"));
+        draft.texts.put("toast", "Got it");
+        draft.heading = "a".repeat(io.github.maltenn.skyblockultimate.core.custom.Template.MAX_LENGTH + 1);
+        assertEquals("A text is too long", draft.problem(List.of()));
+        draft.texts.put("toast", "");
+        assertEquals("", draft.problem(List.of()));
+        assertEquals("", draft.unknown(new Names(LISTED, id -> "")), "asked with every frame once nothing is wrong");
+    }
 }

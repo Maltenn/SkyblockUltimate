@@ -89,7 +89,7 @@ final class WaypointReader {
         if (!old && obj.has("island") && !obj.get("island").isJsonNull()) {
             String id = clean(obj.get("island").getAsString(), 64);
             if (!id.isEmpty()) {
-                if (format == SBU && !id.matches("[a-z][a-z0-9_]*")) {
+                if (format == SBU && !id.matches("[a-z][a-z0-9_]*(?:/[A-Z0-9_]{1,16})?")) {
                     throw new IllegalArgumentException("invalid island id");
                 }
                 island = format == SBU ? Optional.of(id) : islands.ours(id);

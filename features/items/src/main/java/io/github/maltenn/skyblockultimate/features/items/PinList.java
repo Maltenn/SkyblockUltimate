@@ -59,7 +59,8 @@ record PinList(List<Pin> pins, int errors) {
             else kept.add(part.strip());
         }
         if (found) return Optional.of(new Toggled(String.join("; ", kept), false));
-        String query = id.isEmpty() ? name : id;
+        // INK_SACK:4 would read as a goal of four, so such an item goes by its name.
+        String query = id.isEmpty() || id.matches(".*[;,:<].*") ? name : id;
         if (query.isBlank() || query.matches(".*[;,:<].*") || parse(text).pins().size() >= MOST) return Optional.empty();
         kept.add(query);
         return Optional.of(new Toggled(String.join("; ", kept), true));
