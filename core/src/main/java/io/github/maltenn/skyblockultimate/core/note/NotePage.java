@@ -32,6 +32,8 @@ public final class NotePage extends Component {
     private static final float PAD = 8;
     private static final float FIELD_H = 20;
     private static final float CHIP_H = 15;
+    /** The hotbar with the hearts and the experience bar over it, and a gap, in GUI pixels. */
+    private static final float HOTBAR_ROOM = 44;
     private static final float GAP = 3;
     private static final int MAX_TEXT = 500;
 
@@ -104,7 +106,8 @@ public final class NotePage extends Component {
         float height = PAD + header + FIELD_H + PAD + chipsH;
         float left = Math.round(b.x() + (b.width() - width) / 2);
         float top = Math.round(Math.max(b.y() + 8, b.y() + b.height() * 0.72f - height / 2));
-        top = Math.round(Math.max(b.y(), Math.min(top, b.bottom() - height - 8)));
+        // Clear of the hotbar and the hearts under it; on a window too low for that, at least inside it.
+        top = Math.round(Math.max(b.y(), Math.min(top, b.bottom() - height - HOTBAR_ROOM)));
         sheet = new Rect(left, top, width, height);
         float fieldTop = top + PAD + header;
         field.setBounds(new Rect(left + PAD, fieldTop, inner, FIELD_H), ctx);

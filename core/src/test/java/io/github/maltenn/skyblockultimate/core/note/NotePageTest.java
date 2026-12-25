@@ -81,4 +81,12 @@ class NotePageTest {
             assertTrue(b.x() >= 0 && b.right() <= 240 && b.y() >= 0 && b.bottom() <= 135, b.toString());
         }
     }
+
+    @Test
+    void theBoxStaysOverTheHotbarAndTheHearts() {
+        open(NoteDraft.TOPICS, 427, 240);
+        for (var child : page.children()) {
+            assertTrue(child.bounds().bottom() <= 240 - 44, child.bounds().toString());
+        }
+    }
 }
