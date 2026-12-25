@@ -141,6 +141,19 @@ class HelpRegistryTest {
     }
 
     @Test
+    void aSecondPressForAnotherErrandDoesNotWarp() {
+        npc.set(new HelpOffers.Warp(HelpOffers.Place.STONKS), "", 60_000);
+        slayer.set(MADDOX, "", 60_000);
+        assertEquals(Result.SENT, press());
+        now += HelpRegistry.GLANCE_MILLIS + 100;
+        assertEquals(Result.NOTHING, help.press(sent::add));
+        assertEquals(List.of("call slayer"), sent);
+        now += HelpRegistry.WARP_PAUSE_MILLIS;
+        assertEquals(Result.SENT, help.press(sent::add));
+        assertEquals(List.of("call slayer", "warp stonks"), sent);
+    }
+
+    @Test
     void aPressMeantForTheReplacedErrandOfTheSameOwnerDoesNothing() {
         npc.set(ROSE, "", 60_000);
         now += 5_000;

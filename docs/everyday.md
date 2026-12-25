@@ -441,7 +441,7 @@ Counts what your High Class Archfiend Helmet doubled and deleted, item by item, 
 hidden until you show it in `/sbu hud`; then it appears for a while after a doubled or deleted drop, with the coins
 won and lost and the four items that moved the most coins.
 
-- `period` picks this SkyBlock year (default, one mayor's term), this session or all time. The all-time result stands
+- `period` picks this mayor's term (default), this session or all time. The all-time result stands
   below the other two. `/sbu tracker reset everyday.helmet_ledger` starts a new session.
 - Prices are today's (NPC prices on Ironman, Stranded and Bingo), before tax and fees. An item nobody knows a price
   of says "No price" and is left out of the coins.

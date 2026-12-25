@@ -23,6 +23,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * Publishes a destination only: a plot with pests, or the way back to the farm once they are gone. Command keys own all
@@ -41,6 +43,11 @@ public final class PestWarp implements Feature {
     public static final ValueKey<String> BACK = ValueKey.of(ID + "_back", String.class);
     static final ValueKey<Boolean> HINT_BACK = ValueKey.of(ID + "_back_hint", Boolean.class);
     static final ValueKey<String> HINT_PLOT = ValueKey.of(ID + "_hint", String.class);
+
+    /** What the ten command keys do: the command of each and its conditions, as {@code /sbu key} saves them. */
+    private static final List<Setting<String>> KEY_TEXTS = IntStream.rangeClosed(1, 10).boxed()
+            .flatMap(n -> Stream.of("command", "when").map(part -> Setting.text("keybinds.key_" + n + "." + part, "")))
+            .toList();
 
     private final List<Spawn> history = new ArrayList<>();
     private FeatureContext context;
@@ -65,6 +72,8 @@ public final class PestWarp implements Feature {
     private ValuePublisher<String> back;
     private ValuePublisher<Boolean> backHint;
     private boolean offered;
+    /** Whether a command key uses the way back. */
+    private boolean keyed;
 
     @Override
     public void activate(FeatureContext ctx) {
@@ -82,13 +91,18 @@ public final class PestWarp implements Feature {
         player = ctx.service(PlayerPosition.class);
         trip.forget();
         offered = false;
+        for (var text : KEY_TEXTS) ctx.own(settings.onChange(text, ignored -> {
+            keyed = keyed();
+            updateHint();
+        }));
+        keyed = keyed();
         ctx.on(BlockBroken.class, event -> {
             if (CropBlocks.crop(event.block()).isEmpty()) return;
             trip.crop(event.position());
             if (offered) updateBack();
         });
         ctx.scheduler().every(10, () -> {
-            player.feet().ifPresent(feet -> trip.at(feet, offered));
+            player.feet().ifPresent(feet -> trip.at(feet, offered, barnPests()));
             updateBack();
         });
         ctx.on(MobsUpdated.class, event -> {
@@ -133,6 +147,16 @@ public final class PestWarp implements Feature {
         }));
         ctx.own(chat.on(ctx.featureId(), PestWarpPatterns.OFFLINE, m ->
                 spawn(List.of(m.group("plots").replace(" and ", ",").split(",")), 1)));
+    }
+
+    /** A key set to {@code plottp} alone sends nothing without pests, so the card must not promise the way back. */
+    private boolean keyed() {
+        return KEY_TEXTS.stream().anyMatch(text -> settings.get(text).contains("{" + BACK.id() + "}"));
+    }
+
+    private boolean barnPests() {
+        return history.stream().anyMatch(spawn -> spawn.name().equals("barn")) || values.get(PestFinder.ROUTE)
+                .filter(route -> route.plots().stream().anyMatch(plot -> PestWarpChoice.matches(plot, "barn"))).isPresent();
     }
 
     private void leave() {
@@ -228,7 +252,7 @@ public final class PestWarp implements Feature {
     private void updateHint() {
         if (last != null && settings.get(HINT)) hint.set(last.plot());
         else hint.clear();
-        if (offered && settings.get(HINT)) backHint.set(true);
+        if (offered && keyed && settings.get(HINT)) backHint.set(true);
         else backHint.clear();
     }
 

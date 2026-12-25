@@ -49,15 +49,21 @@ final class PestTrip {
         if (farm.isPresent()) called = true;
     }
 
-    /** @param offered whether the way back was on offer: a warp then was the way back, wherever the spawn is */
-    void at(Vec3 feet, boolean offered) {
+    /**
+     * @param offered whether the way back was on offer: a warp then was the way back, wherever the spawn is
+     * @param barnPests whether there are pests in the barn, which makes it a place to go to
+     */
+    void at(Vec3 feet, boolean offered, boolean barnPests) {
         boolean warped = last != null && last.distanceTo(feet) > WARPED;
         last = feet;
         if (!called) return;
-        if (away && offered && warped || away && farm.equals(PlotGrid.locate(feet.x(), feet.z()))) {
+        // The Garden spawn is in the barn until the player sets another. The tab list may tell only later that the
+        // last pest is gone, and somebody who warped there meanwhile is back already.
+        boolean home = !barnPests && PlotGrid.middle(feet.x(), feet.z());
+        if (away && (warped && (offered || home) || farm.equals(PlotGrid.locate(feet.x(), feet.z())))) {
             called = false;
             away = false;
-        } else if (!farm.equals(PlotGrid.locate(feet.x(), feet.z()))) {
+        } else if (!home && !farm.equals(PlotGrid.locate(feet.x(), feet.z()))) {
             away = true;
         }
     }

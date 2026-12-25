@@ -319,21 +319,48 @@ public final class NpcShopProfit implements Feature {
     /** One line on whether the player can pay: how often, or what is missing. A currency that is no item is counted here. */
     private Optional<TooltipLine> stockLine(ShopTrade trade) {
         var times = stock.times(trade);
-        var counts = trade.costs().stream().map(stock::counter).filter(OptionalLong::isPresent).toList();
-        String have = counts.size() == 1 ? " · have " + Essence.number(counts.getFirst().getAsLong()) : "";
         if (times.orElse(0) > 0) {
-            return Optional.of(new TooltipLine("You can buy " + Essence.number(times.getAsLong()) + have, TooltipLine.GREEN));
+            return Optional.of(new TooltipLine("You can buy " + Essence.number(times.getAsLong()) + have(trade), TooltipLine.GREEN));
         }
         var missing = new ArrayList<String>();
+        var counts = new ArrayList<String>();
         for (var cost : trade.costs()) {
             var held = stock.held(cost).orElse(null);
             double need = ShopStock.need(cost);
             if (held == null || held.mark().equals("?") || held.amount() >= need) continue;
+            if (!(cost instanceof ShopTrade.Material m)) {
+                missing.add(Format.coins(need - held.amount()) + " coins");
+                counts.add("");
+                continue;
+            }
             long lacking = (long) need - held.amount();
-            missing.add(cost instanceof ShopTrade.Material m ? Essence.number(lacking) + " " + m.name()
-                    + (lacking > 1 && stock.counter(cost).isPresent() && !m.name().endsWith("s") ? "s" : "") : Format.coins(need - held.amount()) + " coins");
+            boolean counted = stock.counter(cost).isPresent();
+            missing.add(Essence.number(lacking) + " " + (counted ? named(m, lacking) : m.name()));
+            counts.add(counted ? "have " + Essence.number(held.amount()) : "");
         }
-        return missing.isEmpty() ? Optional.empty()
-                : Optional.of(new TooltipLine("Missing " + String.join(", ", missing) + have, TooltipLine.RED));
+        if (missing.isEmpty()) return Optional.empty();
+        // Each count beside its own currency, or it reads as if it counted the coins.
+        for (int i = 0; i < missing.size(); i++) {
+            String have = counts.get(i);
+            if (!have.isEmpty()) missing.set(i, missing.get(i) + (missing.size() == 1 ? " · " + have : " (" + have + ")"));
+        }
+        return Optional.of(new TooltipLine("Missing " + String.join(", ", missing), TooltipLine.RED));
+    }
+
+    private static String named(ShopTrade.Material m, long amount) {
+        return m.name() + (amount != 1 && !m.name().endsWith("s") ? "s" : "");
+    }
+
+    /** How many of its one counted currency the player has, by name when the trade costs something else too. */
+    private String have(ShopTrade trade) {
+        String text = "";
+        for (var cost : trade.costs()) {
+            var count = stock.counter(cost);
+            if (count.isEmpty() || !(cost instanceof ShopTrade.Material m)) continue;
+            if (!text.isEmpty()) return "";
+            text = " · have " + Essence.number(count.getAsLong())
+                    + (trade.costs().size() == 1 ? "" : " " + named(m, count.getAsLong()));
+        }
+        return text;
     }
 }

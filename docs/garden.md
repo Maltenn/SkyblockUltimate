@@ -110,14 +110,14 @@ with pests, a later one back to where you farm.
 
 The way back (`garden.pest_warp_back`, #1504) is there only after a trip: you broke crops on a plot, left it while there were
 pests, and the tab list says none is left (with `skip_single`, none but single ones elsewhere). It ends when you are back on the farm's
-plot, after the warp, after ten crops on another plot or when you leave the Garden. Until then a press at the farm sends nothing.
+plot, after the warp (also one to the barn before the tab list says so), after ten crops on another plot or when you leave the Garden. Until then a press at the farm sends nothing.
 `/warp garden` goes to your spawn point, so stand at the start of the farm once and use `/setspawn` (or **Set spawn** on the
 [plot map](#garden-plot-map)). The mod never sends that by itself: it would be a second command. Without the Pests
 widget nothing says that the pests are gone, and the key does not lead back.
 
 With `/sbu key set 1 warp garden` as the first line, as before, every press without pests elsewhere warps, also at the farm.
 
-Each press sends at most one command. The Garden card previews the destination.
+Each press sends at most one command. The Garden card previews the destination, the way back only while a command key uses it.
 Under `garden.pest_warp` (on by default), turn off `hint` to hide that row.
 Turn on `skip_single` to spare plots known to have exactly one pest.
 

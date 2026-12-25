@@ -1671,7 +1671,7 @@ open. A rounded sack count shows `~`. With sacks not yet read, too few in the in
 no shortage is claimed. A currency without a known balance leaves the trade unmarked.
 
 Currencies that are no items are counted too, and the line says how many you have: **You can buy 3 · have 7** or
-**Missing 2 Economy Safari Tickets · have 1** (#1504). Safari Tickets, medals, Pelts, Carnival Tokens and Kernels come from the
+**Missing 2 Economy Safari Tickets · have 1** (#1504). With several costs the count stands beside its own currency. Safari Tickets, medals, Pelts, Carnival Tokens and Kernels come from the
 icons of the open shop (`menu.npc_trade.balance`, `menu.npc_trade.ticket_sign`), Gems, North Stars and medals also from what
 the mod already knows. Icons without a SkyBlock item, such as the tickets themselves, get the line and the tick only for
 trades that cost such a currency.

@@ -8,7 +8,6 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
-import io.github.maltenn.skyblockultimate.api.item.ProductNames;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
@@ -46,7 +45,6 @@ import java.util.Set;
 @RegisterFeature(id = "everyday.helmet_ledger")
 public final class HelmetLedger implements Feature {
     private static final String ID = "everyday.helmet_ledger";
-    /** A mayor's term is one SkyBlock year. */
     public static final Setting<String> PERIOD = Setting.choice(ID + ".period", "mayor", "mayor", "session", "total");
 
     private static final String NAMES = "items";
@@ -79,7 +77,6 @@ public final class HelmetLedger implements Feature {
         }
 
         Optional<String> priceKey(Prices prices) {
-            if (name.endsWith(" Shard")) return ProductNames.shardItem(name);
             return DropNames.priceKey(new DropLine("RARE DROP!", "rare", name, 1, OptionalLong.empty(),
                     OptionalDouble.empty(), name, petRarity()), prices);
         }
@@ -173,7 +170,7 @@ public final class HelmetLedger implements Feature {
         context.own(tracker.onReset(this::publish));
         context.own(settings.onChange(PERIOD, ignored -> publish()));
         context.on(PricesUpdated.class, ignored -> publish());
-        // A new mayor empties the year without an event.
+        // A new mayor empties the card without an event.
         context.scheduler().every(1200, this::publish);
 
         var chat = context.service(ChatPatterns.class);
@@ -294,7 +291,7 @@ public final class HelmetLedger implements Feature {
         if (view.period() != TrackPeriod.TOTAL && view.ever().priced()) {
             lines.add(Ui.row("All time", signed(view.ever().net()) + " coins"));
         }
-        lines.add(Ui.hint(view.period() == TrackPeriod.MAYOR ? "This SkyBlock year" : view.period().title()));
+        lines.add(Ui.hint(view.period().title()));
         Tone tone = sheet.net() > 0 ? Tone.SUCCESS : sheet.net() < 0 ? Tone.DANGER : Tone.NEUTRAL;
         return Ui.card(Ui.header("Archfiend Helmet", Ui.value(sheet.priced() ? signed(sheet.net()) + " coins" : "No price",
                 tone)), lines);
