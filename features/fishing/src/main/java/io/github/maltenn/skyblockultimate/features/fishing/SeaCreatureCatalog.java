@@ -13,13 +13,14 @@ import java.util.Set;
 
 /** Stable profile keys, independent of display names and chat wording. */
 final class SeaCreatureCatalog {
-    record Species(String key, String name, String category, String rarity, boolean rare, List<String> messages) {
-        Species {
-            messages = List.copyOf(messages);
-        }
-
-        String counter() {
-            return "species." + key;
+    /**
+     * @param counter the tracker's name for it. Every catch asks for all of them, so they are made once.
+     * @param since the counter of catches since the last one of a rare species
+     */
+    record Species(String key, String name, String category, String rarity, boolean rare, List<String> messages,
+            String counter, String since) {
+        Species(String key, String name, String category, String rarity, boolean rare, List<String> messages) {
+            this(key, name, category, rarity, rare, List.copyOf(messages), "species." + key, "since." + key);
         }
     }
 

@@ -224,7 +224,7 @@ final class BazaarHistory {
             if (size < 0 || size > MAX_PRODUCTS || saved.isAfter(clock.instant())) return;
             Map<String, Integer> ids = new HashMap<>();
             for (int i = 0; i < size; i++) {
-                String name = in.readUTF();
+                String name = in.readUTF().intern(); // as PriceTables.key
                 if (name.length() > 512 || ids.put(name, i) != null) return;
             }
             Snapshot loaded = new Snapshot(Map.copyOf(ids), new Slot[FINE], new Slot[COARSE], new Slot[DAILY]);

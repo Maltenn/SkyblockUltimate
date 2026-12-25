@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
@@ -60,14 +61,8 @@ public final class ChatCompact implements Feature {
         settings.get(COINS);
         settings.get(COINS_MIN);
         settings.get(HOVER);
-        var game = context.service(SkyblockState.class);
-        var lines = new CompactLines(pattern -> {
-            try {
-                return game.compiled(pattern);
-            } catch (IllegalArgumentException missing) {
-                return pattern.compiled();
-            }
-        });
+        // Not through the catalogue: it does not hold them all, and says so with an exception.
+        var lines = new CompactLines(TextPattern::compiled);
         var values = context.service(Values.class);
         var compacted = context.own(values.publish(COMPACTED));
         var kind = context.own(values.publish(LAST_KIND));
@@ -89,7 +84,7 @@ public final class ChatCompact implements Feature {
             settings.get(setting);
             context.own(settings.onChange(setting, ignored -> payouts.clear()));
         }
-        var stash = new StashFold(game, settings, this::count);
+        var stash = new StashFold(context.service(SkyblockState.class), settings, this::count);
         context.own(context.service(ChatFilter.class).addFold(context.featureId(), stash));
         context.own(settings.onChange(ENABLED, ignored -> stash.clear()));
         context.own(settings.onChange(STASH, ignored -> stash.clear()));

@@ -96,13 +96,11 @@ public final class ValueRegistry implements Values {
         clientThread.check("Values.observe");
         Objects.requireNonNull(observer);
         Slot<T> slot = slot(key);
-        Consumer<? super Optional<T>> guarded = guard.guard("observing " + key.id(), observer);
-        slot.observers.add(guarded);
-        slot.snapshot = null;
+        Consumer<? super Optional<T>> guarded = guard.guard("observing ", key.id(), observer);
+        slot.add(guarded);
         return () -> {
             clientThread.check("Subscription.close");
-            if (slot.observers.remove(guarded)) {
-                slot.snapshot = null;
+            if (slot.remove(guarded)) {
                 dropIfUnused(slot);
             }
         };
@@ -113,7 +111,7 @@ public final class ValueRegistry implements Values {
         clientThread.check("Values.observe");
         Objects.requireNonNull(id);
         Objects.requireNonNull(observer);
-        Consumer<? super Optional<Object>> guarded = guard.guard("observing " + id, observer);
+        Consumer<? super Optional<Object>> guarded = guard.guard("observing ", id, observer);
         List<Consumer<? super Optional<Object>>> list = byId.computeIfAbsent(id, i -> new ArrayList<>());
         list.add(guarded);
         return () -> {
@@ -159,9 +157,10 @@ public final class ValueRegistry implements Values {
 
     private final class Slot<T> {
         final ValueKey<T> key;
-        final List<Consumer<? super Optional<T>>> observers = new ArrayList<>();
-        /** The observers to call, or null after a change: a value changes far more often than its observers do. */
-        List<Consumer<? super Optional<T>>> snapshot;
+        /** Small at first: most of the 2,000 values of an island have one observer or none. */
+        final List<Consumer<? super Optional<T>>> observers = new ArrayList<>(0);
+        /** The observers as {@link #update} walks them, or {@code null} after a change. Replaced, never mutated. */
+        private List<Consumer<? super Optional<T>>> snapshot;
         T current;
         boolean published;
 
@@ -169,18 +168,29 @@ public final class ValueRegistry implements Values {
             this.key = key;
         }
 
+        void add(Consumer<? super Optional<T>> observer) {
+            observers.add(observer);
+            snapshot = null;
+        }
+
+        boolean remove(Consumer<? super Optional<T>> observer) {
+            snapshot = null;
+            return observers.remove(observer);
+        }
+
         void update(T value) {
             if (Objects.equals(current, value)) {
                 return;
             }
             current = value;
-            Optional<T> now = Optional.ofNullable(value);
-            if (snapshot == null) {
-                snapshot = List.copyOf(observers);
-            }
-            List<Consumer<? super Optional<T>>> called = snapshot;
-            for (int i = 0; i < called.size(); i++) {
-                called.get(i).accept(now);
+            if (!observers.isEmpty()) {
+                if (snapshot == null) {
+                    snapshot = List.copyOf(observers);
+                }
+                Optional<T> now = Optional.ofNullable(value);
+                for (Consumer<? super Optional<T>> observer : snapshot) {
+                    observer.accept(now);
+                }
             }
             List<Consumer<? super Optional<Object>>> untyped = byId.get(key.id());
             if (untyped != null) {

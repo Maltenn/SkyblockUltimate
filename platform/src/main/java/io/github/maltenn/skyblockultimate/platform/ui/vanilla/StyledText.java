@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.UnaryOperator;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.MutableComponent;
@@ -58,11 +59,39 @@ public final class StyledText {
         }
         return sink -> {
             boolean[] level = {false};
+            // The letters of a word share one style object, so most need no lookup.
+            var last = new Run();
             return text.accept((index, style, codepoint) -> {
                 boolean digit = codepoint >= '0' && codepoint <= '9';
                 Style in = digit && level[0] ? exact(style) : style;
                 level[0] = codepoint == '[' || digit && level[0];
-                return sink.accept(index, style(in, look, oversample, remap, UiFonts.covers(codepoint)), codepoint);
+                boolean covered = UiFonts.covers(codepoint);
+                if (last.in != in || last.covered != covered) {
+                    last.out = style(in, look, oversample, remap, covered);
+                    last.in = in;
+                    last.covered = covered;
+                }
+                return sink.accept(index, last.out, codepoint);
+            });
+        };
+    }
+
+    /** The style of the letter before and what became of it. Styles never change, so the same one gives the same result. */
+    private static final class Run {
+        Style in, out;
+        boolean covered;
+    }
+
+    /** {@code text} with every style changed, once for each run of letters. */
+    private static FormattedCharSequence each(FormattedCharSequence text, UnaryOperator<Style> change) {
+        return sink -> {
+            var last = new Run();
+            return text.accept((index, style, codepoint) -> {
+                if (last.in != style) {
+                    last.out = change.apply(style);
+                    last.in = style;
+                }
+                return sink.accept(index, last.out, codepoint);
             });
         };
     }
@@ -253,7 +282,7 @@ public final class StyledText {
 
     /** {@code text} without the game's own shadow. */
     static FormattedCharSequence unshadowed(FormattedCharSequence text) {
-        return sink -> text.accept((index, style, codepoint) -> sink.accept(index, style.withoutShadow(), codepoint));
+        return each(text, Style::withoutShadow);
     }
 
     /**
@@ -285,8 +314,7 @@ public final class StyledText {
 
     private static void copy(net.minecraft.client.gui.GuiGraphicsExtractor graphics, FormattedCharSequence text, float x,
             float y, int argb) {
-        FormattedCharSequence dark = sink -> text.accept((index, style, codepoint) ->
-                sink.accept(index, style.withColor(argb & 0xFFFFFF).withoutShadow(), codepoint));
+        FormattedCharSequence dark = each(text, style -> style.withColor(argb & 0xFFFFFF).withoutShadow());
         graphics.pose().pushMatrix();
         graphics.pose().translate(x, y);
         graphics.text(net.minecraft.client.Minecraft.getInstance().font, dark, 0, 0, argb, false);
