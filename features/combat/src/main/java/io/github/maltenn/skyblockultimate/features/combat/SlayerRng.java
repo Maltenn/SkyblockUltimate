@@ -37,8 +37,9 @@ import java.util.Set;
 import java.util.regex.Matcher;
 
 /**
- * Owned by combat.slayer. Only a menu that says so in words proves that no drop is selected. How the RNG Meter
- * button looks then needs a recording.
+ * Owned by combat.slayer. No drop is selected when a menu says so in words, or when the meter's own page offers drops
+ * and none of them is selected, as SkyHanni's SlayerRngMeterDisplay.kt reads it. How the RNG Meter button looks then
+ * needs a recording.
  */
 final class SlayerRng {
     static final ValueKey<Double> PERCENT = ValueKey.of("slayer.rng.percent", Double.class);
@@ -60,6 +61,9 @@ final class SlayerRng {
     /** Source: recording 2026-12-17 (not committed), SkyHanni SlayerRngMeterDisplay.kt; VERIFIED */
     static final TextPattern SELECTED = TextPattern.of("menu.combat.slayer_rng_selected",
             "(?!.*NOT SELECTED).*\\bSELECTED\\b.*", "SELECTED", "▶ SELECTED!");
+    /** Under every other drop. Source: recording 2026-12-17 (not committed); VERIFIED */
+    static final TextPattern SELECTABLE = TextPattern.of("menu.combat.slayer_rng_selectable", "Click to select!",
+            "Click to select!");
     /** Drops that are not selected. Source: recording 2026-12-17 (not committed), SkyHanni TestCopyRngMeterValues.kt; VERIFIED */
     static final TextPattern PROGRESS = TextPattern.of("menu.combat.slayer_rng_progress",
             "(?:Stored )?(?:Slayer )?XP: (?<xp>" + NUMBER + ")\\s*/\\s*(?<goal>" + NUMBER + ")(?: XP)?",
@@ -223,12 +227,17 @@ final class SlayerRng {
         String type = type(menu.title());
         boolean read = false;
         if (type == null || !page(menu, type)) {
+            boolean known = false;
             for (MenuItem item : menu.items()) {
                 String button = type(item.name());
                 if (button != null && (type == null || type.equals(button))) {
-                    button(button, item);
+                    known |= button(button, item);
                     read = true;
                 }
+            }
+            // A search can leave the selected drop out, but the meter on the same page still names it.
+            if (type != null && read && !known && offers(menu)) {
+                unselected(type);
             }
         }
         // Maddox's menu shows other bosses' meters too: only the meter's own menu brings its rows up.
@@ -253,8 +262,13 @@ final class SlayerRng {
         return TYPES.containsValue(type) ? type : null;
     }
 
-    /** The button to the meter: its lore names the selected drop, or says that there is none. */
-    private void button(String type, MenuItem item) {
+    private static boolean offers(Menu menu) {
+        return menu.items().stream().flatMap(item -> item.lore().stream()).map(String::strip)
+                .anyMatch(SELECTABLE.compiled().asMatchPredicate());
+    }
+
+    /** The button to the meter: its lore names the selected drop, or says that there is none. False when it does neither. */
+    private boolean button(String type, MenuItem item) {
         List<String> lore = item.lore().stream().map(String::strip).toList();
         int chosen = 0;
         while (chosen < lore.size() && !CHOSEN.compiled().matcher(lore.get(chosen)).matches()) {
@@ -264,18 +278,21 @@ final class SlayerRng {
             // Without a "Selected Drop" part the selection is unknown, not empty: only words prove that.
             if (lore.stream().anyMatch(NONE.compiled().asMatchPredicate())) {
                 unselected(type);
+                return true;
             }
-            return;
+            return false;
         }
         String name = chosen + 1 < lore.size() ? lore.get(chosen + 1) : "";
         if (NOTHING.compiled().matcher(name).matches()) {
             unselected(type);
-            return;
+            return true;
         }
         Matcher progress = progress(lore.subList(chosen, lore.size()));
         if (progress != null && !name.isEmpty()) {
             select(type, name, "", progress);
         }
+        // A name we cannot read the progress of is still a drop.
+        return !name.isEmpty();
     }
 
     /** The stored XP and the goal: in one line, or under the "Progress" line of the selected drop. */

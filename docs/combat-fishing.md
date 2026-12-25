@@ -4260,7 +4260,7 @@ shows real time during slow drain when the difference reaches ten seconds.
 - You walk up to a zone this profile has been in before, with too little time: one small line for each zone and visit, within 30 blocks
   and only while you come closer. Zones you never entered stay silent, and so do those you have passed on this visit.
 
-The times are from the wikis, not observed: Black Lagoon 4:00, West Village 3:00, Mirrorverse 3:30 (3:00 elsewhere), Village Plaza 8:00,
+The times are from the wikis, not observed: Black Lagoon 4:00, West Village 3:00, Mirrorverse 3:00 (Fandom still has the older 3:30), Village Plaza 8:00,
 Living Cave 5:00, Mountaintop 9:00. Correct them in `gate_times`. The Colosseum has none: its 15:00 stands in one source only and equals
 what the zones before it add up to. Not known: whether the time is only needed or also taken, and whether it is asked for once
 for each visit, as we assume. No other mod has this.
@@ -7847,7 +7847,8 @@ Signs to new areas: whether they stand well on Galatea (28 areas close together)
   Verify the Firedust line (`FIREDUST_DAGGER`, `BURSTFIRE_DAGGER`, `HEARTFIRE_DAGGER`)
   and Twilight line (`MAWDUST_DAGGER`, `BURSTMAW_DAGGER`, `HEARTMAW_DAGGER`) IDs.
 - **RNG recording.** The menus with a selected drop are recorded (2026-12-17). Still open is the RNG Meter
-  button with nothing selected: without words that say so we treat it as unknown and stay silent. Record that, a kill
+  button with nothing selected: without words that say so we treat it as unknown and stay silent. The meter's own page
+  is enough: drops to pick and none `SELECTED` means empty. Record that, a kill
   and a reset. Check `menu.combat.slayer_rng` (boss title), its `_selected`, `_progress` and
   `_none` lore keys (`SELECTED`, `Slayer XP: 0/7,977`, explicit no-selection message) and
   `chat.combat.slayer_rng` (`RNG Meter - 500 Stored XP`). Chat uses the sidebar boss, including

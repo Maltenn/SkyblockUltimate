@@ -209,7 +209,7 @@ public final class SlayerFocus implements Feature {
         return line != SlayerLevels.SPIDER || before.contains(mob.id()) || !lines.lines(mob.name()).isEmpty();
     }
 
-    /** Minibosses, Sven Pups and your summons, which carry your name. A crowd has few names: each is read once. */
+    /** Minibosses, what a boss calls to its side, and your summons, which carry your name. A crowd has few names: each is read once. */
     private boolean kept(String name) {
         if (!self.equals(keptFor) || kept.size() > 256) {
             kept.clear();
@@ -217,7 +217,9 @@ public final class SlayerFocus implements Feature {
         }
         Boolean known = kept.get(name);
         if (known == null) {
-            known = SlayerMinibosses.NAMES.contains(name) || SlayerCleanupPatterns.PUP.compiled().matcher(name).find()
+            known = SlayerMinibosses.NAMES.contains(name) || SvenPups.PUP.compiled().matcher(name).find()
+                    || SlayerCleanupPatterns.CHIEF.compiled().matcher(name).find()
+                    || SlayerCleanupPatterns.DEMON.compiled().matcher(name).find()
                     || !self.isEmpty() && name.toLowerCase(Locale.ROOT).contains(self.toLowerCase(Locale.ROOT));
             kept.put(name, known);
         }
