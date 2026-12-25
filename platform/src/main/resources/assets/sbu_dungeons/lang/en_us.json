@@ -151,7 +151,7 @@
   "skyblockultimate.setting.dungeons.creeper.color_later": "Other pairs color",
   "skyblockultimate.feature.dungeons.croesus.words": "unclaimed runs unopened vesuvius expire limit 60 forgot chests claim croesus full croesus chest highlight",
   "skyblockultimate.setting.dungeons.croesus.finished": "Finished runs",
-  "skyblockultimate.setting.dungeons.croesus.finished.desc": "Runs with no chests left. +1 means a key can open one more chest, K that a Kismet Feather is used.",
+  "skyblockultimate.setting.dungeons.croesus.finished.desc": "Runs with no chests left. +1: a key may pay for one more chest. K: a Kismet Feather is used.",
   "skyblockultimate.setting.dungeons.croesus.finished.words": "claimed dim opened used dungeon chest key grey",
   "skyblockultimate.choice.dungeons.croesus.finished.keep": "Keep as is",
   "skyblockultimate.choice.dungeons.croesus.finished.dim": "Dim",

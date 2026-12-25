@@ -503,7 +503,11 @@ On the open Croesus page, **Finished runs** defaults to `dim`. Choose `keep` to 
 usual floor label and brightness, or `hide` for an empty-looking slot. It still opens. A Catacombs or Master Mode run is finished when it says
 `No more chests to open!` or shows an opened chest and a crossed-out Dungeon Chest Key.
 Without formatting only the first signal works. A small `+1` on an opened run means you own
-a Dungeon Chest Key and may have another chance. A `K` on a run still to open means its Kismet
+a Dungeon Chest Key and may have another chance. It goes once you have looked into the run and no chest left
+pays for its coins and a key, by the prices and `key_margin` of Chest profit (`key_advice` off keeps every `+1`).
+A run you did not look into, a drop without a price or a chest that did not load keeps the mark. What was seen
+is kept per profile until the game closes; after a new run it is followed to its next place by the lines of
+its icon, and dropped when they do not fit. A `K` on a run still to open means its Kismet
 Feather is used (the feather line is crossed out, as SkyHanni reads it). All slots keep their tooltips and clicks.
 Chest profit marks clear on return from the rewards list.
 

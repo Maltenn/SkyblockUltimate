@@ -5,8 +5,10 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.Kept;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.InventoryQuery;
+import io.github.maltenn.skyblockultimate.api.item.MenuClick;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
@@ -24,11 +26,13 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.InstantSource;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -40,6 +44,11 @@ public final class Croesus implements Feature {
             Optional.empty(), 1, "", List.of()));
     private final Map<Integer, CroesusLore.Run> runs = new HashMap<>();
     private final Set<Integer> rerolled = new HashSet<>();
+    /** Runs in which the player has seen that no chest left is worth a key. */
+    private Set<Integer> poor = Set.of();
+    private static final Kept<CroesusKeys> KEYS = new Kept<>(CroesusKeys::new);
+    private CroesusKeys keys;
+    private boolean atList;
     private Subscription blanks = () -> { };
     private boolean key;
     private boolean profileKnown;
@@ -74,12 +83,15 @@ public final class Croesus implements Feature {
         var inventory = context.service(InventoryQuery.class);
         var game = context.service(SkyblockState.class);
         profileKnown = values.get(SkyblockValues.PROFILE_ID).isPresent();
+        keys = KEYS.open(context);
+        atList = false;
         var finished = context.own(values.publish(FINISHED_COUNT));
         context.own(overlays.addMenuSlots(context.featureId(), (item, menu) -> {
             var run = runs.get(item.slot());
             if (run == null || !menu.type().equals("croesus")) return Optional.empty();
             if (hidden(run)) return Optional.of(SlotDecoration.highlight(0));
-            var mark = run.decoration(settings.get(FINISHED).equals("dim"), key);
+            var mark = run.decoration(settings.get(FINISHED).equals("dim"),
+                    key && !poor.contains(item.slot()));
             return Optional.of(mark.corner().isEmpty() && run.status() != CroesusLore.Status.DONE && rerolled.contains(item.slot())
                     ? mark.withCorner("K", 0xD58CFF) : mark);
         }));
@@ -89,10 +101,15 @@ public final class Croesus implements Feature {
         Consumer<Optional<Menu>> read = open -> {
             runs.clear();
             rerolled.clear();
+            poor = Set.of();
             blanks.close();
             blanks = () -> { };
             var menu = open.filter(Croesus::storage).orElse(null);
             if (menu == null || !menu.type().equals("croesus")) finished.clear();
+            boolean list = menu != null && menu.type().equals("croesus");
+            if (list && !atList) keys.back();
+            atList = list;
+            open.filter(m -> m.type().equals("dungeon_rewards")).ifPresent(m -> remember(m, prices));
             if (menu == null) return;
             pages.observe(menu, now(), runs);
             if (menu.type().equals("croesus")) {
@@ -116,10 +133,21 @@ public final class Croesus implements Feature {
                         && (inventory.contains(item -> item.id().equals(DungeonStock.KEY) && item.count() > 0)
                         || DungeonStock.reading(values, DungeonStock.KEY, "Dungeon Chest Key", clock.millis())
                                 .filter(e -> e.amount() > 0).isPresent());
+                if (key) poor = poor(menu);
             }
             refresh(false);
         };
         context.on(MenuChanged.class, event -> read.accept(event.menu()));
+        context.on(MenuClick.class, click -> {
+            var run = runs.get(click.slot());
+            var menu = run == null ? null : game.menu().filter(m -> m.type().equals("croesus")).orElse(null);
+            if (menu == null) return;
+            var icon = menu.item(click.slot());
+            var page = page(menu);
+            if (icon.isPresent() && page.isPresent()) {
+                keys.click(CroesusKeys.place(page.getAsInt(), click.slot()), icon.get(), run.label(), clock.millis());
+            }
+        });
         // Croesus keeps won runs only, and none of the Entrance.
         context.own(triggers.listen(DungeonStats.BOSS_DEFEATED, fields -> {
             if (!"E".equals(fields.get("floor"))) stored();
@@ -127,6 +155,7 @@ public final class Croesus implements Feature {
         context.own(triggers.listen(Id.of("kuudra.run_recorded"), fields -> stored()));
         context.own(values.observe(SkyblockValues.ISLAND, island -> refresh(inHub(values))));
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            keys = KEYS.of(values);
             // After a warp the id arrives last. An open page is this profile's: read it again so it is saved there.
             if (!profileKnown && id.isPresent()) {
                 read.accept(game.menu());
@@ -152,7 +181,45 @@ public final class Croesus implements Feature {
     private void stored() {
         if (counts != null && now() >= counts.refreshAt()) refresh(false);
         pages.finished(now());
+        keys.finished();
         refresh(true);
+    }
+
+    private static OptionalInt page(Menu menu) {
+        String page = menu.titleDetail().orElse("1/1");
+        return CluePatterns.PAGE.compiled().matcher(page).matches() ? OptionalInt.of(page.charAt(0) - '0') : OptionalInt.empty();
+    }
+
+    /** The marks that would send the player into a run for nothing. */
+    private Set<Integer> poor(Menu menu) {
+        var page = page(menu);
+        if (keys.isEmpty() || page.isEmpty() || !settings.get(ChestProfit.KEY_ADVICE)) return Set.of();
+        var icons = new HashMap<Integer, MenuItem>();
+        var opened = new HashSet<Integer>();
+        runs.forEach((slot, run) -> menu.item(slot).ifPresent(icon -> {
+            icons.put(slot, icon);
+            if (run.status() == CroesusLore.Status.OPENED) opened.add(slot);
+        }));
+        return keys.poor(page.getAsInt(), icons, opened, settings.get(ChestProfit.KEY_MARGIN));
+    }
+
+    private void remember(Menu menu, Prices prices) {
+        var offers = new ArrayList<CroesusKeys.Offer>();
+        var chests = new ArrayList<ChestProfitReader.Chest>();
+        for (var item : menu.items()) {
+            var chest = ChestProfitReader.icon(item);
+            if (chest.isPresent()) chests.add(chest.get());
+            else if (ChestProfitReader.matches(ChestProfitPatterns.CHEST_NAME, item.name())) {
+                offers.add(new CroesusKeys.Offer(item.name().strip(), 0, false,
+                        item.lore().stream().anyMatch(line -> ChestProfitReader.matches(ChestProfitPatterns.OPENED, line))));
+            }
+        }
+        var options = ChestProfit.options(settings);
+        var market = ChestProfitLedger.market(prices, options, ChestProfitLedger.npc(prices, settings.get(ChestProfit.PRICE)));
+        for (var row : ChestProfitLedger.rank(chests, market, options, true).rows()) {
+            offers.add(new CroesusKeys.Offer(row.tier(), row.profit(), row.complete(), row.chest().opened()));
+        }
+        keys.list(ChestProfit.floor(menu.title()), offers, clock.millis());
     }
 
     private static boolean inHub(Values values) {

@@ -104,7 +104,11 @@ final class ChestProfitLedger {
     }
 
     static Ranking rank(Collection<Chest> chests, Market market, Options options) {
-        boolean claimed = chests.stream().anyMatch(Chest::opened);
+        return rank(chests, market, options, chests.stream().anyMatch(Chest::opened));
+    }
+
+    /** @param claimed whether the run's first chest is gone, so that every other one takes a key */
+    static Ranking rank(Collection<Chest> chests, Market market, Options options, boolean claimed) {
         double key = market.price("DUNGEON_CHEST_KEY");
         double feather = market.price("KISMET_FEATHER");
         var rows = chests.stream().map(chest -> {
