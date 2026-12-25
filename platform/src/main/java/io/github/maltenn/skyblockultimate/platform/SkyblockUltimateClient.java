@@ -127,6 +127,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.VanillaMenus;
 import io.github.maltenn.skyblockultimate.platform.ui.VanillaSkin;
 import io.github.maltenn.skyblockultimate.platform.ui.ListScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.WaypointsScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.Words;
 import io.github.maltenn.skyblockultimate.platform.ui.WelcomeScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.BossBarStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
@@ -358,6 +359,11 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         SettingsScreen.installStudio(back -> Minecraft.getInstance().gui.setScreen(studio(null, back)));
         services.modCommands().installClipboard(() -> Minecraft.getInstance().keyboardHandler.getClipboard(),
                 text -> Minecraft.getInstance().keyboardHandler.setClipboard(text));
+        services.modCommands().help().names(id -> {
+            String key = "skyblockultimate.feature." + id;
+            String name = Words.of(key);
+            return name.equals(key) ? id.value() : name;
+        });
         services.installListEditor(list -> {
             openPage = () -> Minecraft.getInstance().gui.setScreen(new ListScreen(hud, list, () -> null));
             return true;

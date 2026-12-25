@@ -57,7 +57,7 @@ public final class KeyShare {
             Import current = preview;
             cancel();
             if (current == null || now < started || now - started >= 60_000) {
-                throw new IllegalArgumentException("no active preview, import the string again");
+                throw new IllegalArgumentException("nothing to take over. Copy the code and type /sbu key import clipboard");
             }
             current.keys().forEach(book::put);
             return current.keys().size();
@@ -126,39 +126,39 @@ public final class KeyShare {
 
     private static void checkSize(int length) {
         if (length > MAX_BYTES) {
-            throw new IllegalArgumentException("key share is too large");
+            throw new IllegalArgumentException("this is too long for a keys code");
         }
     }
 
     private static JsonObject unpack(String text) {
         if (!text.startsWith(PREFIX)) {
-            throw new IllegalArgumentException("expected a key share starting with " + PREFIX);
+            throw new IllegalArgumentException("this is no keys code. Ask for one made with /sbu key share");
         }
         if (text.length() > MAX_BYTES * 2) {
-            throw new IllegalArgumentException("key share is too large");
+            throw new IllegalArgumentException("this is too long for a keys code");
         }
         byte[] bytes;
         try {
             bytes = Base64.getUrlDecoder().decode(text.substring(PREFIX.length()));
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("damaged key share", e);
+            throw new IllegalArgumentException("this code is damaged. Copy it again", e);
         }
         try (var gzip = new GZIPInputStream(new ByteArrayInputStream(bytes))) {
             byte[] raw = gzip.readNBytes(MAX_BYTES + 1);
             checkSize(raw.length);
             return JsonParser.parseString(new String(raw, StandardCharsets.UTF_8)).getAsJsonObject();
         } catch (IOException | JsonParseException | IllegalStateException e) {
-            throw new IllegalArgumentException("damaged key share", e);
+            throw new IllegalArgumentException("this code is damaged. Copy it again", e);
         }
     }
 
     public static Import read(String text) {
         JsonObject root = unpack(text.strip());
         if (!root.has("format") || !"1".equals(root.get("format").toString())) {
-            throw new IllegalArgumentException("unsupported key share format, update SBU");
+            throw new IllegalArgumentException("this code is from a newer version. Update the mod: /sbu update");
         }
         if (!root.has("keys") || !root.get("keys").isJsonObject()) {
-            throw new IllegalArgumentException("damaged key share: missing keys");
+            throw new IllegalArgumentException("this code is damaged. Copy it again");
         }
         Map<Integer, KeyPlan> keys = new TreeMap<>();
         List<Skipped> skipped = new ArrayList<>();
@@ -210,7 +210,7 @@ public final class KeyShare {
         }
         List<KeyVariant> variants = new ArrayList<>();
         if (when != null && !when.isJsonArray()) {
-            problems.add(label + ": expected a condition list");
+            problems.add(label + ": its conditions are damaged");
         } else if (when != null) {
             int i = 0;
             for (JsonElement element : when.getAsJsonArray()) {
@@ -220,7 +220,7 @@ public final class KeyShare {
                 }
                 try {
                     if (!element.isJsonObject()) {
-                        throw new IllegalArgumentException("expected a condition and command");
+                        throw new IllegalArgumentException("condition or command missing");
                     }
                     JsonObject row = element.getAsJsonObject();
                     KeyVariant variant = new KeyVariant(Expression.parse(string(row, "if")), string(row, "do"));

@@ -1786,7 +1786,7 @@ the panel names them. Nothing in Hypixel's menu is clicked.
 Picks match the whole mob name, so Spider does not catch Cave Spider. The names listed on the
 mob's own page count too, as do corrupted mobs and mobs with a modifier such as Runic. They are
 kept in `combat.mob_highlight.names` in quotes, next to your `/sbu highlight` names, and use the
-same colour. `/sbu highlight <names>` and `/sbu highlight off` replace that whole list, picks
+same colour. `/sbu highlight add <mob>` and `remove <mob>` change one name. `/sbu highlight <names>` and `/sbu highlight clear` replace that whole list, picks
 included. Boxes need `combat.mob_highlight` on and never show through walls. Under
 `combat.bestiary.`, `highlight_button` and `highlight_marks` default on.
 
@@ -3642,7 +3642,7 @@ See [Command keys](customization.md#command-keys) for combinations, the editor, 
   `slayer.boss_health`, `slayer.boss_max_health`, `slayer.boss_timer`.
 - **Highlight mobs by name** (`combat.mob_highlight`): `/sbu highlight Voidling Extremist, Shadow
   Assassin` boxes every visible mob whose name contains one of the names (at most 30);
-  `/sbu highlight off` stops it. A name in quotes must match the whole name; the
+  `/sbu highlight add <mob>` marks one more, `/sbu highlight clear` stops it. A name in quotes must match the whole name; the
   [Bestiary button](#highlight-a-bestiary-mob) writes those. Colour: `combat.mob_highlight.color`. Entities are read only while
   there is a name to look for.
 - **Waypoints** (`world.waypoints`, module `features/world`): `/sbu waypoint add <name>` marks the
