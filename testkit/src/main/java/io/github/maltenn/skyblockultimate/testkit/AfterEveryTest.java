@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.testkit;
 
+import io.github.maltenn.skyblockultimate.core.FeatureState;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.extension.AfterEachCallback;
@@ -7,13 +9,15 @@ import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
 
 /**
- * Two checks after every passing test that used a {@link ReplayHarness}, so a new feature gets them
+ * Three checks after every passing test that used a {@link ReplayHarness}, so a new feature gets them
  * from its own tests (docs/testing.md):
  *
  * <ol>
  * <li>A warp to the same kind of place, which restarts every feature: nothing may be announced again,
  * and nothing may fail.
- * <li>The same with every saved label damaged: nothing may fail.
+ * <li>Every running feature switched off and on again: nothing may fail. It may say again what still
+ * holds, because switching off starts it over ({@code Told}).
+ * <li>The warp again with every saved label damaged: nothing may fail.
  * </ol>
  */
 public final class AfterEveryTest implements BeforeEachCallback, AfterEachCallback {
@@ -62,6 +66,8 @@ public final class AfterEveryTest implements BeforeEachCallback, AfterEachCallba
             throw new AssertionError("Announced again after a warp: " + again);
         }
         fail(game, "after a warp");
+        switchOffAndOn(game);
+        fail(game, "after switching off and on");
         game.services().trackers().damageLabels();
         warp(game);
         fail(game, "with damaged saved labels");
@@ -69,6 +75,18 @@ public final class AfterEveryTest implements BeforeEachCallback, AfterEachCallba
 
     private static void warp(ReplayHarness game) {
         game.scene().again().forEach(game::accept);
+        game.ticks(SETTLE_TICKS);
+    }
+
+    private static void switchOffAndOn(ReplayHarness game) {
+        List<Setting<Boolean>> running = game.kernel().features().health().stream()
+                .filter(f -> f.state() == FeatureState.ACTIVE)
+                .map(f -> Setting.toggle(f.id().value() + ".enabled", true)).toList();
+        running.forEach(on -> game.kernel().settings().set(on, false));
+        game.kernel().features().refresh();
+        game.ticks(1);
+        running.forEach(on -> game.kernel().settings().set(on, true));
+        game.kernel().features().refresh();
         game.ticks(SETTLE_TICKS);
     }
 

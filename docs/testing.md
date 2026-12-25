@@ -10,7 +10,8 @@ them. `AfterEveryTest` (in `testkit`) runs by itself after every passing test th
 | --- | --- | --- |
 | 1 | The test's last scene is played for 5 more seconds | |
 | 2 | A warp to the same place: new connection, every feature restarts, same server, profile, sidebar and tab list | `Announced again after a warp: [...]` or `Failed after a warp: ...` |
-| 3 | Every label in the save file is damaged, then the same warp | `Failed with damaged saved labels: ...` |
+| 3 | Every running feature is switched off and on again | `Failed after switching off and on: ...` |
+| 4 | Every label in the save file is damaged, then the same warp | `Failed with damaged saved labels: ...` |
 
 Sounds alone are not compared, and an alert for another profile does not count as a repeat.
 
