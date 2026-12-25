@@ -132,6 +132,15 @@ class HelpRegistryTest {
     }
 
     @Test
+    void warpsToOneKnownPlace() {
+        assertTrue(npc.set(new HelpOffers.Warp(HelpOffers.Place.STONKS), "Stonks", 5_000));
+        assertEquals("Warp to Stonks", chat.getLast().button());
+        assertEquals(Result.SENT, press());
+        assertEquals(Result.NOTHING, press());
+        assertEquals(List.of("warp stonks"), sent);
+    }
+
+    @Test
     void aPressMeantForTheReplacedErrandOfTheSameOwnerDoesNothing() {
         npc.set(ROSE, "", 60_000);
         now += 5_000;

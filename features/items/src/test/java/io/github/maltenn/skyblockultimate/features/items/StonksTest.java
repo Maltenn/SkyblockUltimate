@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.StonksPatterns;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.core.command.HelpRegistry;
 import io.github.maltenn.skyblockultimate.core.ui.*;
 import io.github.maltenn.skyblockultimate.domain.fact.*;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
@@ -167,6 +168,58 @@ class StonksTest {
         assertEquals(1, ending.size());
         assertTrue(over.isEmpty());
         absent();
+    }
+
+    @Test
+    void theReminderOffersTheWarpUntilYouAreThere() {
+        var help = game.services().helpOffers();
+        help.setKey("H");
+        var sent = new ArrayList<String>();
+        profile();
+        paper("11m", false);
+        game.accept(new Facts.MenuClosed(1));
+        advance(60);
+        assertTrue(help.next().isEmpty());
+        advance(300);
+        assertEquals("Warp to Stonks", help.next().orElseThrow().button());
+        warp("garden");
+        advance(1);
+        assertTrue(help.next().isPresent(), "Still offered elsewhere, without another line");
+        assertEquals(1, lines.size());
+        advance(1);
+        assertEquals(HelpRegistry.Result.SENT, help.press(sent::add));
+        assertEquals(HelpRegistry.Result.NOTHING, help.press(sent::add));
+        assertEquals(List.of("warp stonks"), sent);
+        warp("hub");
+        advance(1);
+        assertTrue(help.next().isEmpty(), "You are there");
+        paper("4m", true);
+        warp("garden");
+        advance(1);
+        assertTrue(help.next().isEmpty(), "You have a bid");
+    }
+
+    @Test
+    void noWarpAfterTheMenuOrTheEndOrWithoutTheReminder() {
+        var help = game.services().helpOffers();
+        profile();
+        paper("6m", false);
+        game.accept(new Facts.MenuClosed(1));
+        advance(60);
+        assertTrue(help.next().isPresent());
+        paper("5m", false);
+        assertTrue(help.next().isEmpty(), "The menu is open");
+        warp("garden");
+        advance(1);
+        assertTrue(help.next().isPresent());
+        game.kernel().settings().set(REMIND_MINUTES, 0L);
+        advance(1);
+        assertTrue(help.next().isEmpty());
+        game.kernel().settings().set(REMIND_MINUTES, 5L);
+        advance(1);
+        assertTrue(help.next().isPresent());
+        advance(400);
+        assertTrue(help.next().isEmpty());
     }
 
     @Test

@@ -4133,6 +4133,10 @@ For a round nobody opened, details show an estimated end at the end of the SkyBl
 have looked at the auction on this profile. `new_round` (off) adds one line as a round starts, also without that,
 and `items.stonks_started` tells rules. Coming back later than ten minutes into a round says nothing.
 
+The reminder's chat line ends in **[Warp to Stonks]**, and the [Help key](everyday.md#help-key) does the same: one press,
+one `/warp stonks`. On other islands the key keeps the offer after a warp, without another line, until you open the
+auction in the Hub, place a bid or the round ends (#1504).
+
 **Needs recording during Stock Exchange.** No local recording covers this
 auction. Check all menu and chat text, especially the position, final rank,
 glyphs and last seconds. Check round length, whether a term change cuts a

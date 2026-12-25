@@ -3932,16 +3932,17 @@ and in the vanilla theme during the live playtest.
 
 ## Help key
 
-Some features offer one small errand: take an item out of your sacks, open a product at the Bazaar, or call Maddox. The chat line then ends in a button such as
+Some features offer one small errand: take an item out of your sacks, open a product at the Bazaar, warp to an auction that ends, or call Maddox. The chat line then ends in a button such as
 **[Fetch 8]**, and one click does it. Or bind **Do what is offered** under Controls (unbound by default) and press it: the newest offer
 goes out. One press or click sends at most one command, through the same limit as the command keys, and each offer is done once.
 Nothing is ever sent by itself.
 
-For developers: `api.command.HelpOffers`. A feature hands over one of a closed set of errands (`Fetch`, `Bazaar`, `Call`), never a command.
+For developers: `api.command.HelpOffers`. A feature hands over one of a closed set of errands (`Fetch`, `Bazaar`, `Call`, `Warp` to a listed place), never a command.
 An offer lasts at most ten minutes, a press within 0.4 s of a new offer does nothing, and a button does only its own offer.
 `help.next` holds what the key would do and `help.sent` fires after it. Used by
 [Pablo, Sirih and Avorius](combat-fishing.md#pablo-sirih-and-avorius-776-combatcrimson_npcs), Fetch quests of the
-[factions](combat-fishing.md#faction-reputation-and-quests-combatcrimson_quests) and
+[factions](combat-fishing.md#faction-reputation-and-quests-combatcrimson_quests), the
+[Stonks Auction](prices.md#stonks-auction-itemsstonks) reminder and
 [Slayer rewards](combat-fishing.md#slayer-rewards-and-maddox-430-combatslayer_rewards).
 
 ## Share key (`everyday.share`)
