@@ -122,6 +122,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         SkyblockUltimateClient mod = mod();
+        Pace.watch();
         // The first-launch tour would open over the first world; its own section below opens it.
         context.runOnClient(client -> mod.kernel().settings().set(Looks.WELCOME_SEEN, true));
         String language = System.getProperty("sbu.gametest.language");
@@ -223,90 +224,90 @@ public final class SbuClientGameTest implements FabricClientGameTest {
      */
     private List<Section> sections(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod) {
         return List.of(
-                new Section("sounds", 10, () -> soundsAndCommands(context, mod)),
-                new Section("vanilla_hud", 10, () -> vanillaHud(context, world, mod)),
-                new Section("real_defaults", 10, () -> realDefaults(context, world, mod)),
-                new Section("appearance_choices", 10, () -> appearanceChoices(context, mod)),
-                new Section("round_two", 10, () -> roundTwo(context, mod)),
-                new Section("quick_nav", 10, () -> quickNav(context, world, mod, false)),
-                new Section("pest_warp_key", 10, () -> pestWarpKey(context, mod)),
-                new Section("share_key", 10, () -> new ShareKeyGameTest(context, mod, this::check).run()),
-                new Section("prompt_key", 10, () -> new PromptKeyGameTest(context, world, mod, this::check).run()),
-                new Section("warp_aliases", 10, () -> warpAliases(context, mod)),
-                new Section("huntrap_guard", 10, () -> huntrapGuard(context, world, mod)),
-                new Section("dna_guard", 10, () -> dnaGuard(context, world, mod)),
-                new Section("sign_price", 10, () -> signPrice(context, mod)),
-                new Section("price_history", 10, () -> priceHistory(context, world, mod)),
-                new Section("practice", 10, () -> new PracticeGameTest(context, world, mod, this::check).run()),
-                new Section("profile", 10, () -> new ProfileGameTest(context, mod, this::check).run()),
-                new Section("city_project", 10, () -> new CityProjectGameTest(context, world, mod, this::check).run()),
-                new Section("recipe_book", 10, () -> new RecipeBookGameTest(context, world, mod, this::check).run()),
-                new Section("inventory_tidy", 10, () -> new InventoryTidyGameTest(context, world, mod, this::check).run()),
-                new Section("item_look", 10, () -> new ItemLookGameTest(context, world, mod, this::check).run()),
-                new Section("head_size", 10, () -> new HeadSizeGameTest(context, world, mod, this::check).run()),
-                new Section("shortbow_overlay", 10, () -> new ShortbowOverlayGameTest(context, world, mod, this::check).run()),
-                new Section("smooth_swap", 10, () -> new SmoothSwapGameTest(context, world, mod, this::check).run()),
-                new Section("items_help", 10, () -> new ItemsHelpGameTest(context, world, mod, this::check).run()),
-                new Section("storage", 10, () -> new StorageGameTest(context, world, mod, this::check).run()),
-                new Section("wardrobe", 10, () -> new WardrobeGameTest(context, world, mod, this::check).run()),
-                new Section("input", 10, () -> new InputGameTest(context, world, mod, this::check, report::add).run()),
+                new Section("sounds", 1, () -> soundsAndCommands(context, mod)),
+                new Section("vanilla_hud", 3, () -> vanillaHud(context, world, mod)),
+                new Section("real_defaults", 45, () -> realDefaults(context, world, mod)),
+                new Section("appearance_choices", 8, () -> appearanceChoices(context, mod)),
+                new Section("round_two", 24, () -> roundTwo(context, mod)),
+                new Section("quick_nav", 7, () -> quickNav(context, world, mod, false)),
+                new Section("pest_warp_key", 2, () -> pestWarpKey(context, mod)),
+                new Section("share_key", 9, () -> new ShareKeyGameTest(context, mod, this::check).run()),
+                new Section("prompt_key", 20, () -> new PromptKeyGameTest(context, world, mod, this::check).run()),
+                new Section("warp_aliases", 4, () -> warpAliases(context, mod)),
+                new Section("huntrap_guard", 6, () -> huntrapGuard(context, world, mod)),
+                new Section("dna_guard", 2, () -> dnaGuard(context, world, mod)),
+                new Section("sign_price", 1, () -> signPrice(context, mod)),
+                new Section("price_history", 6, () -> priceHistory(context, world, mod)),
+                new Section("practice", 18, () -> new PracticeGameTest(context, world, mod, this::check).run()),
+                new Section("profile", 1, () -> new ProfileGameTest(context, mod, this::check).run()),
+                new Section("city_project", 3, () -> new CityProjectGameTest(context, world, mod, this::check).run()),
+                new Section("recipe_book", 1, () -> new RecipeBookGameTest(context, world, mod, this::check).run()),
+                new Section("inventory_tidy", 4, () -> new InventoryTidyGameTest(context, world, mod, this::check).run()),
+                new Section("item_look", 6, () -> new ItemLookGameTest(context, world, mod, this::check).run()),
+                new Section("head_size", 3, () -> new HeadSizeGameTest(context, world, mod, this::check).run()),
+                new Section("shortbow_overlay", 1, () -> new ShortbowOverlayGameTest(context, world, mod, this::check).run()),
+                new Section("smooth_swap", 3, () -> new SmoothSwapGameTest(context, world, mod, this::check).run()),
+                new Section("items_help", 13, () -> new ItemsHelpGameTest(context, world, mod, this::check).run()),
+                new Section("storage", 189, () -> new StorageGameTest(context, world, mod, this::check).run()),
+                new Section("wardrobe", 26, () -> new WardrobeGameTest(context, world, mod, this::check).run()),
+                new Section("input", 66, () -> new InputGameTest(context, world, mod, this::check, report::add).run()),
                 new Section("room_cleanup", 10, () -> new RoomCleanupGameTest(context, world, mod, this::check).run()),
-                new Section("sight", 10, () -> new SightGameTest(context, world, mod, this::check).run()),
-                new Section("leash", 10, () -> new LeashGameTest(context, world, mod, this::check).run()),
-                new Section("horsezooka", 10, () -> new HorsezookaGameTest(context, mod, this::check).run()),
-                new Section("dungeon_sight", 10, () -> new DungeonSightGameTest(context, world, mod, this::check).run()),
-                new Section("room_marks", 10, () -> new RoomMarksGameTest(context, world, mod, this::check).run()),
-                new Section("bars", 10, () -> new BarsGameTest(context, world, mod, this::check).run()),
-                new Section("lists", 10, () -> new ListsGameTest(context, mod, this::check).run()),
-                new Section("studio", 10, () -> new StudioGameTest(context, mod, this::check).run()),
-                new Section("online", 10, () -> new OnlineGameTest(context, mod, this::check).run()),
-                new Section("area_list", 10, () -> new AreaListGameTest(context, mod, this::check).run()),
-                new Section("walked_path", 10, () -> new WalkedPathGameTest(context, world, mod, this::check).run()),
-                new Section("etherwarp", 10, () -> new EtherwarpGameTest(context, world, mod, this::check).run()),
-                new Section("world_marks", 10, () -> new WorldMarksGameTest(context, world, mod, this::check).run()),
-                new Section("mouse_lock", 10, () -> new MouseLockGameTest(context, world, mod, this::check, report::add).run()),
-                new Section("zoom", 10, () -> new ZoomGameTest(context, world, mod, this::check, report::add).run()),
-                new Section("camera_view", 10, () -> new CameraViewGameTest(context, mod, this::check).run()),
-                new Section("held_item", 10, () -> new HeldItemGameTest(context, world, mod, this::check).run()),
-                new Section("smooth_teleport", 10, () -> new SmoothTeleportGameTest(context, world, mod, this::check).run()),
-                new Section("far_terrain", 10, () -> new FarTerrainGameTest(context, world, mod, this::check, report::add).run()),
-                new Section("hud_fix", 10, () -> new HudFixGameTest(context, world, mod, this::check).run()),
-                new Section("dungeon_map", 10, () -> DungeonMapGameTest.run(context, world, mod, this::check)),
+                new Section("sight", 22, () -> new SightGameTest(context, world, mod, this::check).run()),
+                new Section("leash", 12, () -> new LeashGameTest(context, world, mod, this::check).run()),
+                new Section("horsezooka", 2, () -> new HorsezookaGameTest(context, mod, this::check).run()),
+                new Section("dungeon_sight", 16, () -> new DungeonSightGameTest(context, world, mod, this::check).run()),
+                new Section("room_marks", 9, () -> new RoomMarksGameTest(context, world, mod, this::check).run()),
+                new Section("bars", 38, () -> new BarsGameTest(context, world, mod, this::check).run()),
+                new Section("lists", 43, () -> new ListsGameTest(context, mod, this::check).run()),
+                new Section("studio", 55, () -> new StudioGameTest(context, mod, this::check).run()),
+                new Section("online", 1, () -> new OnlineGameTest(context, mod, this::check).run()),
+                new Section("area_list", 11, () -> new AreaListGameTest(context, mod, this::check).run()),
+                new Section("walked_path", 40, () -> new WalkedPathGameTest(context, world, mod, this::check).run()),
+                new Section("etherwarp", 3, () -> new EtherwarpGameTest(context, world, mod, this::check).run()),
+                new Section("world_marks", 24, () -> new WorldMarksGameTest(context, world, mod, this::check).run()),
+                new Section("mouse_lock", 4, () -> new MouseLockGameTest(context, world, mod, this::check, report::add).run()),
+                new Section("zoom", 4, () -> new ZoomGameTest(context, world, mod, this::check, report::add).run()),
+                new Section("camera_view", 3, () -> new CameraViewGameTest(context, mod, this::check).run()),
+                new Section("held_item", 12, () -> new HeldItemGameTest(context, world, mod, this::check).run()),
+                new Section("smooth_teleport", 2, () -> new SmoothTeleportGameTest(context, world, mod, this::check).run()),
+                new Section("far_terrain", 84, () -> new FarTerrainGameTest(context, world, mod, this::check, report::add).run()),
+                new Section("hud_fix", 1, () -> new HudFixGameTest(context, world, mod, this::check).run()),
+                new Section("dungeon_map", 2, () -> DungeonMapGameTest.run(context, world, mod, this::check)),
                 new Section("steady_crops", 10, () -> SteadyCropsGameTest.run(context, world, mod, this::check)),
-                new Section("island_chests", 10, () -> new IslandChestsGameTest(context, world, mod, this::check).run()),
-                new Section("block_outline", 10, () -> BlockOutlineGameTest.run(context, world, mod, this::check)),
-                new Section("shulker_colors", 10, () -> ShulkerColorsGameTest.run(context, world, mod, this::check)),
-                new Section("social_players", 10, () -> SocialPlayersGameTest.run(context, mod, this::check)),
-                new Section("drop_size", 10, () -> DropSizeGameTest.run(context, world, mod, this::check)),
-                new Section("save_animation", 10, () -> SaveAnimationGameTest.run(context, world, mod, this::check)),
-                new Section("fever_effects", 10, () -> FeverEffectsGameTest.run(context, mod, this::check)),
-                new Section("hud_layer", 10, () -> new HudLayerGameTest(context, world, mod, this::check, report::add).run()),
-                new Section("radial", 10, () -> new RadialGameTest(context, world, mod, this::check, report::add).run()),
-                new Section("notes", 10, () -> new NotesGameTest(context, world, mod, this::check).run()),
-                new Section("screenshot", 10, () -> ScreenshotGameTest.run(context, mod, this::check)),
-                new Section("slot_marks", 10, () -> new SlotMarksGameTest(context, world, mod, this::check).run()),
-                new Section("menus", 10, () -> menus(context, world, mod)),
-                new Section("pause_menu", 10, () -> pauseMenu(context, mod)),
-                new Section("waypoint_transfer", 10, () -> waypointTransfer(context, mod)),
-                new Section("guide_line", 10, () -> guideLine(context, mod)),
-                new Section("world_shapes", 10, () -> worldShapes(context, mod)),
-                new Section("editor", 10, () -> editor(context, mod)),
-                new Section("tab_widgets", 10, () -> tabWidgets(context, mod)),
-                new Section("carpets", 10, () -> carpets(context, mod)),
-                new Section("island_sky", 10, () -> islandSky(context, mod)),
-                new Section("axe_trail", 10, () -> axeTrail(context, mod)),
-                new Section("whip_trails", 10, () -> whipTrails(context, mod)),
-                new Section("settings", 10, () -> settings(context, mod)),
-                new Section("game_ui", 10, () -> gameUi(context, world)),
-                new Section("chat", 10, () -> chat(context, world)),
-                new Section("chat_history", 10, () -> chatHistory(context, world)),
-                new Section("npc_dialogue", 10, () -> npcDialogue(context, world)),
-                new Section("looks", 10, () -> looks(context, world, mod)),
-                new Section("motion", 10, () -> motion(context, world, mod)),
-                new Section("tooltips", 10, () -> new TooltipGameTest(context, world, mod, this::check).run(false)),
-                new Section("armor_color", 10, () -> armorColor(context, mod)),
-                new Section("tooltip_scroll", 10, () -> new TooltipScrollGameTest(context, world, mod, this::check).run()),
-                new Section("menu_scale", 10, () -> new MenuScaleGameTest(context, world, mod, this::check).run()));
+                new Section("island_chests", 2, () -> new IslandChestsGameTest(context, world, mod, this::check).run()),
+                new Section("block_outline", 2, () -> BlockOutlineGameTest.run(context, world, mod, this::check)),
+                new Section("shulker_colors", 2, () -> ShulkerColorsGameTest.run(context, world, mod, this::check)),
+                new Section("social_players", 1, () -> SocialPlayersGameTest.run(context, mod, this::check)),
+                new Section("drop_size", 8, () -> DropSizeGameTest.run(context, world, mod, this::check)),
+                new Section("save_animation", 3, () -> SaveAnimationGameTest.run(context, world, mod, this::check)),
+                new Section("fever_effects", 2, () -> FeverEffectsGameTest.run(context, mod, this::check)),
+                new Section("hud_layer", 11, () -> new HudLayerGameTest(context, world, mod, this::check, report::add).run()),
+                new Section("radial", 11, () -> new RadialGameTest(context, world, mod, this::check, report::add).run()),
+                new Section("notes", 14, () -> new NotesGameTest(context, world, mod, this::check).run()),
+                new Section("screenshot", 1, () -> ScreenshotGameTest.run(context, mod, this::check)),
+                new Section("slot_marks", 119, () -> new SlotMarksGameTest(context, world, mod, this::check).run()),
+                new Section("menus", 16, () -> menus(context, world, mod)),
+                new Section("pause_menu", 38, () -> pauseMenu(context, mod)),
+                new Section("waypoint_transfer", 1, () -> waypointTransfer(context, mod)),
+                new Section("guide_line", 1, () -> guideLine(context, mod)),
+                new Section("world_shapes", 5, () -> worldShapes(context, mod)),
+                new Section("editor", 41, () -> editor(context, mod)),
+                new Section("tab_widgets", 3, () -> tabWidgets(context, mod)),
+                new Section("carpets", 7, () -> carpets(context, mod)),
+                new Section("island_sky", 2, () -> islandSky(context, mod)),
+                new Section("axe_trail", 1, () -> axeTrail(context, mod)),
+                new Section("whip_trails", 1, () -> whipTrails(context, mod)),
+                new Section("settings", 56, () -> settings(context, mod)),
+                new Section("game_ui", 36, () -> gameUi(context, world)),
+                new Section("chat", 15, () -> chat(context, world)),
+                new Section("chat_history", 3, () -> chatHistory(context, world)),
+                new Section("npc_dialogue", 157, () -> npcDialogue(context, world)),
+                new Section("looks", 103, () -> looks(context, world, mod)),
+                new Section("motion", 115, () -> motion(context, world, mod)),
+                new Section("tooltips", 18, () -> new TooltipGameTest(context, world, mod, this::check).run(false)),
+                new Section("armor_color", 1, () -> armorColor(context, mod)),
+                new Section("tooltip_scroll", 13, () -> new TooltipScrollGameTest(context, world, mod, this::check).run()),
+                new Section("menu_scale", 16, () -> new MenuScaleGameTest(context, world, mod, this::check).run()));
     }
 
     /** One section on a fresh scene. A section that stops half-way is a failure, and the others still run. */
@@ -333,7 +334,8 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     /** What every section starts from: standing in the Garden with its sidebar, no screen open, the three usual cards. */
     private void scene(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod) {
         context.setScreen(() -> null);
-        for (String command : List.of("title @a clear", "gamemode creative @a", "effect clear @a")) {
+        for (String command : List.of("title @a clear", "gamemode creative @a", "effect clear @a",
+                "title @a actionbar \"§c1450/1450❤     §b1290/1290✎ Mana\"")) {
             world.getServer().runCommand(command);
         }
         sidebar(world, SIDEBAR);
@@ -342,6 +344,9 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             // The test pauses the game between steps, which the connection card reads as a server
             // stall: its card is happening here, never in play. It is not one of the default cards.
             mod.kernel().settings().set(io.github.maltenn.skyblockultimate.features.everyday.ConnectionMonitor.HUD, false);
+            // Not the editor's first open: its hint and drawer would lie over the cards.
+            mod.kernel().settings().set(HudEditorScreen.HINT_SEEN, true);
+            mod.kernel().settings().set(HudEditorScreen.DRAWER_OPEN, false);
             resetLayout(mod);
             mod.hud().runtime().preview(Set.of(CLOCK, SKILL, GARDEN));
             mod.hud().runtime().wake();
@@ -1430,11 +1435,15 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         check("the Garden features add their cards", context.computeOnClient(client ->
                 hud.widgets().containsAll(List.of(CLOCK, SKILL, GARDEN))));
         report.add("HUD widgets on the Garden: " + context.computeOnClient(client -> hud.widgets()));
-        context.computeOnClient(client -> {
+        context.runOnClient(client -> {
             resetLayout(mod);
-            return null;
+            hud.preview(Set.of());
         });
-        context.waitTicks(20);
+        // The cards the scene woke rest again after ten quiet seconds; one that never does fails below.
+        for (long end = System.nanoTime() + 30_000_000_000L; System.nanoTime() < end
+                && !context.computeOnClient(client -> hud.drawnRects().isEmpty()); ) {
+            context.waitTicks(10);
+        }
         Map<Id, Rect> idle = context.computeOnClient(client -> hud.drawnRects());
         report.add("idle HUD cards: " + idle);
         check("idle on the Garden the HUD is empty (" + idle.keySet() + ")", idle.isEmpty());

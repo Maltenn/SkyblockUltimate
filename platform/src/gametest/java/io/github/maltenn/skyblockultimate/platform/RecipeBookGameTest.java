@@ -88,7 +88,7 @@ record RecipeBookGameTest(ClientGameTestContext context, TestSingleplayerContext
         point(16);
         context.waitTicks(8);
         check.accept("crafting panel leaves quick craft tooltip clear", context.computeOnClient(c -> {
-            int[] tip = TooltipStyle.lastShown(200);
+            int[] tip = TooltipStyle.lastShown(Pace.recent(200));
             Rect card = mod.menuExtras().panelBounds().orElse(null);
             return tip != null && card != null && !card.intersects(new Rect(tip[0], tip[1], tip[2], tip[3]));
         }));
