@@ -124,4 +124,37 @@ class RareBookTest {
         assertFalse(book.busy());
         assertEquals(1, book.ownSpawns());
     }
+
+    @Test
+    void whatHatchesFromYourCocoonIsStillYours() {
+        dig();
+        book.seen(List.of(mob(1, 1)), here, 500);
+        book.tick(here, 2000);
+        assertEquals(OWN, book.get(1).owner());
+        book.died(1, 5000);
+        assertTrue(book.cocooned(SPHINX, 5100)); // The line may also come first.
+        book.seen(List.of(mob(2, 1)), here, 11_400);
+        book.tick(here, 12_500);
+        assertEquals(OWN, book.get(2).owner());
+        assertEquals(1, book.ownSpawns());
+        assertEquals(0, book.seenOthers());
+        assertTrue(book.cocooned(SPHINX, 13_000));
+        book.died(2, 13_100);
+        book.tick(here, 29_000);
+        assertFalse(book.busy());
+        book.seen(List.of(mob(3, 1)), here, 29_100);
+        assertEquals(OTHER, book.get(3).owner());
+    }
+
+    @Test
+    void aCocoonDoesNotMakeSomeoneElsesMobYours() {
+        book.seen(List.of(), here, 0);
+        assertFalse(book.cocooned(SPHINX, 10));
+        book.seen(List.of(mob(1, 1)), here, 20);
+        assertFalse(book.cocooned(SPHINX, 30));
+        book.died(1, 40);
+        assertFalse(book.cocooned(SPHINX, 50));
+        book.seen(List.of(mob(2, 1)), here, 6000);
+        assertEquals(OTHER, book.get(2).owner());
+    }
 }

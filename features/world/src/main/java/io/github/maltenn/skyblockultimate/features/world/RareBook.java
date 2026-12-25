@@ -42,6 +42,11 @@ final class RareBook {
             until = now + (kind == RareKind.SPHINX ? 90_000 : 8000);
         }
 
+        Dig until(long end) {
+            until = end;
+            return this;
+        }
+
         boolean collect(Mob mob, RareKind type, long now) {
             if (type != kind || where == null || now < at || now > until) return false;
             double distance = where.distanceTo(mob.position());
@@ -51,6 +56,11 @@ final class RareBook {
             return true;
         }
     }
+
+    /** The cocoon line comes this soon after the mob is gone. */
+    private static final long COCOON_LINE = 3000;
+    /** A cocoon holds a mob for about 6.4 seconds; combat.cocoons never expects more than 15. */
+    private static final long HATCH = 16_000;
 
     private final Function<Mob, RareKind> classify;
     private final List<Dig> digs = new ArrayList<>();
@@ -91,6 +101,23 @@ final class RareBook {
     void dug(RareKind kind, Vec3 where, long now) {
         counts.ownSpawns++;
         digs.add(new Dig(kind, where, now));
+    }
+
+    /**
+     * Your own mob went into a cocoon and comes out as a new one at the same place, which no dig announces. The line
+     * may come before or after the mob is gone. Someone else's mob stays theirs, whoever cocooned it.
+     */
+    boolean cocooned(RareKind kind, long now) {
+        Encounter mine = null;
+        for (Result result : recent) if (now - result.ended <= COCOON_LINE && hatches(result.encounter, kind)) mine = result.encounter;
+        if (mine == null) for (Encounter e : open.values()) if (hatches(e, kind)) mine = e;
+        if (mine == null) return false;
+        digs.add(new Dig(kind, mine.lastPosition, now).until(now + HATCH));
+        return true;
+    }
+
+    private static boolean hatches(Encounter e, RareKind kind) {
+        return e.kind == kind && e.owner == Owner.OWN && e.outcome != Outcome.LEFT;
     }
 
     List<Transition> seen(List<Mob> rare, Vec3 player, long now) {

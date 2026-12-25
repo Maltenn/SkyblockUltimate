@@ -30,4 +30,13 @@ class OrderCodecTest {
             assertTrue(OrderCodec.decode(text).orders.isEmpty());
         }
     }
+
+    /** Older versions saved the id that all books share, which has no price. */
+    @Test
+    void aSharedIdIsDropped() {
+        var book = new OrderBook();
+        book.sync(List.of(OrderBookTest.wheat(2)), 100);
+        book.orders.getFirst().id = "ENCHANTED_BOOK";
+        assertEquals("", OrderCodec.decode(OrderCodec.encode(book)).orders.getFirst().id);
+    }
 }

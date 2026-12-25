@@ -396,8 +396,17 @@ public final class DianaRare implements Feature {
         }
         if (demand == null) {
             demand = mobs.need();
-            chat = context.service(ChatPatterns.class).on(context.featureId(), RarePatterns.DUG,
+            var patterns = context.service(ChatPatterns.class);
+            var dug = patterns.on(context.featureId(), RarePatterns.DUG,
                     match -> RareKind.match(match.group("name"), extras).ifPresent(this::dug));
+            var cocooned = patterns.on(context.featureId(), TimePatterns.CAUGHT,
+                    match -> RareKind.match(match.group("name"), extras).ifPresent(kind -> {
+                        if (book.cocooned(kind, clock.millis())) refresh();
+                    }));
+            chat = () -> {
+                dug.close();
+                cocooned.close();
+            };
         }
         if (!settings.get(LOOTSHARE_PARTY)) {
             if (partyChat != null) partyChat.close();
