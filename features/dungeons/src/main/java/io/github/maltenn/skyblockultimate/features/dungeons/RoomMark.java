@@ -9,6 +9,8 @@ record RoomMark(String room, String kind, int x, int y, int z, String label, int
     static final String WARP = "etherwarp";
     static final String MINE = "Mine", IMPORTED = "Imported";
     static final List<String> KINDS = List.of("mark", WARP, "chest", "essence", "lever", "item", "bat");
+    /** A Redstone Key and the block it belongs on: built in only, nobody places or learns these. */
+    static final String KEY = "key", KEYHOLE = "keyhole";
 
     private static final Set<String> SOURCES = Set.of("own", "learned", "imported");
 
@@ -18,7 +20,7 @@ record RoomMark(String room, String kind, int x, int y, int z, String label, int
 
     RoomMark {
         boolean learned = source.equals("learned");
-        if (room.isBlank() || !KINDS.contains(kind) || !inBounds(x, y, z) || hits < 0 || !SOURCES.contains(source)
+        if (room.isBlank() || !KINDS.contains(kind) && !(learned && extra(kind)) || !inBounds(x, y, z) || hits < 0 || !SOURCES.contains(source)
                 || learned && (kind.equals("mark") || kind.equals(WARP) || hits == 0 || !pack.isEmpty() || !look.equals(RoomMarkLook.PLAIN)))
             throw new IllegalArgumentException("Invalid room mark");
         label = clean(label, 24);
@@ -56,6 +58,8 @@ record RoomMark(String room, String kind, int x, int y, int z, String label, int
         return switch (kind) {
             case "mark" -> "Note";
             case WARP -> "Warp";
+            case KEY -> "Redstone Key";
+            case KEYHOLE -> "Key goes here";
             default -> Character.toUpperCase(kind.charAt(0)) + kind.substring(1);
         };
     }
@@ -64,7 +68,10 @@ record RoomMark(String room, String kind, int x, int y, int z, String label, int
     boolean learned() { return source.equals("learned"); }
     boolean approximate() { return kind.equals("item") || kind.equals("bat"); }
     boolean known() { return learned() && (!approximate() || hits >= 2); }
-    boolean secret() { return !kind.equals("mark") && !kind.equals(WARP); }
+    boolean secret() { return !kind.equals("mark") && !kind.equals(WARP) && !extra(kind); }
+    /** In the game's own count. A lever only opens the way, a placed key is a secret. */
+    boolean counts() { return secret() && !kind.equals("lever") || kind.equals(KEYHOLE); }
+    static boolean extra(String kind) { return kind.equals(KEY) || kind.equals(KEYHOLE); }
     boolean warp() { return kind.equals(WARP); }
     /** Written in the short form that older versions read too. */
     boolean plain() { return learned() || look.equals(RoomMarkLook.PLAIN) && pack.equals(plainPack(source)) && kind.equals("mark"); }

@@ -4,6 +4,10 @@ import java.util.List;
 import java.util.Optional;
 
 final class RoomCore {
+    /** The only room whose roof lies above the column is Supertall. */
+    private static final int TALL = 159;
+
+    /** @param top the height of the roof, where the blue clay is */
     record Core(int hash, int top) {}
 
     /** Column in descending order. The strings are part of the room data format. */
@@ -28,6 +32,6 @@ final class RoomCore {
             }
         }
         int hash = text.toString().hashCode();
-        return hash == -318865360 ? Optional.empty() : Optional.of(new Core(hash, 140 - start));
+        return hash == -318865360 ? Optional.empty() : Optional.of(new Core(hash, start == 0 ? TALL : 140 - start));
     }
 }

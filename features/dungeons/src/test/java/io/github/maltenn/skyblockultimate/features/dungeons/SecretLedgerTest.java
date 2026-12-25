@@ -56,9 +56,11 @@ class SecretLedgerTest {
         assertEquals(16, ledger.mine());
         assertEquals("estimate", ledger.source());
         ledger.settle(31);
-        assertEquals(29, ledger.mine());
+        // The tab list was two behind.
+        assertEquals(31, ledger.mine());
+        assertEquals(31, ledger.team());
         assertEquals(0, ledger.others());
-        assertEquals(13, ledger.error());
+        assertEquals(15, ledger.error());
         assertEquals("hypixel", ledger.source());
     }
 }

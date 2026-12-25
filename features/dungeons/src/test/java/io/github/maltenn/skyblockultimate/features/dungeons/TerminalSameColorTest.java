@@ -66,6 +66,7 @@ class TerminalSameColorTest extends ColorReplay {
         inactive();
         assertTrue(cleared.isEmpty());
         assertTrue(resets.isEmpty());
+        now = now.plusSeconds(1);
         open(TITLE);
         now = now.plusSeconds(1);
         contents("green", "green", "yellow");

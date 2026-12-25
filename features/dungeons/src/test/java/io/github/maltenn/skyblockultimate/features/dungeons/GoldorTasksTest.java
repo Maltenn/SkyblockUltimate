@@ -280,4 +280,100 @@ class GoldorTasksTest {
         chat(CORE);
         clear();
     }
+
+    private static final String PROFILE = "0b1e2f34-0000-0000-0000-000000000000";
+
+    private void join(String elapsed) {
+        game.accept(new Facts.Location("mini77CK", "SKYBLOCK", null, "dungeon", null));
+        board(elapsed);
+    }
+
+    private void board(String elapsed) {
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("12/22/26 m77CK"),
+                GameText.of(" \u23e3 The Catacombs (F7)"), GameText.of("Time Elapsed: " + elapsed))));
+    }
+
+    private void rejoin(int away, String elapsed) {
+        now += away * 1000L;
+        game.warp("mini77CK", "dungeon", "Mango", PROFILE);
+        assertTrue(values.get(DONE).isEmpty());
+        if (elapsed != null) board(elapsed);
+    }
+
+    @Test
+    void aRejoinGoesOnWithTheSection(@TempDir Path dir) {
+        setup(dir, false);
+        join("5m 0s");
+        game.accept(new Facts.Entities("Me", 100, 113, 80, List.of()));
+        chat(START);
+        for (int i = 1; i <= 4; i++) chat((i == 1 ? "Me" : "Bob") + " activated a terminal! (" + i + "/7)");
+        rejoin(15, null);
+        // Heard before the sidebar.
+        chat("Bob activated a lever! (5/7)");
+        board("5m 15s");
+        assertTrue(game.session().mobs().wanted());
+        assertEquals(1L, values.get(SECTION).orElseThrow());
+        assertEquals(5L, values.get(DONE).orElseThrow());
+        assertEquals(0L, values.get(TERMINALS_LEFT).orElseThrow());
+        assertEquals(1L, values.get(LEVERS_LEFT).orElseThrow());
+        chat("Bob activated a lever! (6/7)");
+        assertEquals("device", events.get("last_task").getFirst().get("kind"));
+        chat("Bob completed a device! (7/7)");
+        chat("The gate has been destroyed!");
+        assertEquals(2L, values.get(SECTION).orElseThrow());
+        chat(CORE);
+        assertEquals(7L, events.get("phase_done").getFirst().get("tasks"));
+        // The Core is open: nothing comes back.
+        rejoin(10, "5m 25s");
+        assertSame(Element.EMPTY, content(values));
+        chat("Bob activated a lever! (6/7)");
+        clear();
+    }
+
+    @Test
+    void whatWasMissedIsNotGuessed(@TempDir Path dir) {
+        setup(dir, false);
+        join("5m 0s");
+        chat(START);
+        chat("Bob activated a terminal! (1/7)");
+        rejoin(20, "5m 20s");
+        // Section 1, 3 or 4.
+        chat("Bob activated a terminal! (5/7)");
+        assertTrue(values.get(SECTION).isEmpty());
+        assertEquals(5L, values.get(DONE).orElseThrow());
+        chat("Bob activated a terminal! (1/8)");
+        assertEquals(2L, values.get(SECTION).orElseThrow());
+        assertEquals(1L, values.get(DONE).orElseThrow());
+        rejoin(20, "5m 40s");
+        // Section 2 went by, with a higher count than before.
+        chat("Bob activated a terminal! (3/7)");
+        assertTrue(values.get(SECTION).isEmpty() || values.get(SECTION).orElseThrow() == 3);
+        assertEquals(3L, values.get(DONE).orElseThrow());
+        assertTrue(values.get(TERMINALS_LEFT).orElseThrow() <= 4);
+        chat("[BOSS] Necron: You went further than any human before, congratulations.");
+        clear();
+    }
+
+    @Test
+    void anOpenTaskInSightProvesTheSection(@TempDir Path dir) {
+        setup(dir, false);
+        join("5m 0s");
+        chat(START);
+        rejoin(20, "5m 20s");
+        see(tag(1, "Inactive Terminal", 110, 115, 73));
+        chat("Bob activated a terminal! (5/7)");
+        assertEquals(1L, values.get(SECTION).orElseThrow());
+        see();
+        // Another run on the same server.
+        rejoin(60, "4s");
+        clear();
+        assertSame(Element.EMPTY, content(values));
+        chat(START);
+        assertEquals(0L, values.get(DONE).orElseThrow());
+        // Another server.
+        game.warp("mini12AB", "dungeon", "Mango", PROFILE);
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("12/22/26 m12AB"),
+                GameText.of(" \u23e3 The Catacombs (F7)"), GameText.of("Time Elapsed: 5s"))));
+        clear();
+    }
 }

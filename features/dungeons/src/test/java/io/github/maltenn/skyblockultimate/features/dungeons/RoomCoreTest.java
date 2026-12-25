@@ -22,6 +22,10 @@ class RoomCoreTest {
         assertEquals(new RoomCore.Core(expected.hashCode(), 138), RoomCore.read(ids).orElseThrow());
     }
 
+    @Test void aRoofAboveTheColumnIsTheTallRooms() {
+        assertEquals(159, RoomCore.read(Collections.nCopies(129, "minecraft:stone")).orElseThrow().top());
+    }
+
     @Test void airAt69IsStillPartOfRoom() {
         var ids = new ArrayList<>(Collections.nCopies(129, "minecraft:air"));
         ids.set(69, "minecraft:bedrock");

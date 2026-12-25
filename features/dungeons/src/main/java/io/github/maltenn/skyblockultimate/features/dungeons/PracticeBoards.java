@@ -24,6 +24,9 @@ final class PracticeBoards {
             "black", "ink_sac", "brown", "cocoa_beans");
     private static final List<String> CYCLE = List.of("red", "orange", "yellow", "green", "blue");
 
+    /** Ten since SkyBlock 0.27.2 (6 Oct 2026, community wiki "Terminal"), two rows of five in Odin NumbersSim.kt. */
+    static final int ORDER = 10;
+
     private PracticeBoards() {}
 
     static PracticeBoard create(PracticeKind kind, RandomGenerator random, int speed) {
@@ -63,10 +66,10 @@ final class PracticeBoards {
             case ORDER -> {
                 var slots = empty(4);
                 List<Integer> numbers = new ArrayList<>();
-                for (int i = 1; i <= 14; i++) numbers.add(i);
+                for (int i = 1; i <= ORDER; i++) numbers.add(i);
                 Collections.shuffle(numbers, random);
-                for (int i = 0; i < 14; i++) {
-                    int slot = 10 + i / 7 * 9 + i % 7;
+                for (int i = 0; i < ORDER; i++) {
+                    int slot = 11 + i / 5 * 9 + i % 5;
                     slots.set(slot, pane(slot, "red", numbers.get(i)));
                 }
                 yield new PracticeBoard(kind, "Click in order!", null, slots, null);
