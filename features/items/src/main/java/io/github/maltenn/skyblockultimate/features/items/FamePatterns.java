@@ -40,7 +40,8 @@ final class FamePatterns {
     /** Source: SkyHanni BitsApi.kt data.bits.chat.rankup.rank, also read by everyday bits.rank_up; OBSERVED */
     static final TextPattern UP = TextPattern.anchored("chat.items.fame_rank_up", "FAME RANK UP",
             "\\s*FAME RANK UP +" + NAME + "\\s*", "  FAME RANK UP Statesperson", "  FAME RANK UP Famous Player");
-    /** Source: Skyblocker BitsHelper.java TITLE_PATTERN; OBSERVED Community Shop, UNVERIFIED Bits Shop (no reference example). */
+    /** Source: Skyblocker BitsHelper.java TITLE_PATTERN; VERIFIED Community Shop in
+     * 2026-12-14_09-51-05.jsonl, UNVERIFIED Bits Shop (no reference example). */
     static final TextPattern TITLE = TextPattern.of("menu.items.bits_shop_title",
             ".*(?:Community Shop|Bits Shop).*", "Community Shop", "Bits Shop");
 
