@@ -282,6 +282,22 @@ class ChestProfitTest {
     }
 
     @Test
+    void aBookInChatNamesItsEnchantment() {
+        game.prices().bazaar("ENCHANTMENT_GIANT_KILLER_7", 1000, 900);
+        run("");
+        page("Gold Chest", new SlotItem(1, "minecraft:enchanted_book",
+                "{\"id\":\"ENCHANTED_BOOK\",\"enchantments\":{\"giant_killer\":7}}", 1, GameText.of("Enchanted Book"),
+                List.of(GameText.of("Giant Killer VII"))), item(2, "Open Reward Chest", "FREE"), item(3, "Reroll Chest"));
+        var book = io.github.maltenn.skyblockultimate.domain.item.ItemReader.read(
+                io.github.maltenn.skyblockultimate.domain.item.ItemReader.parseJson(
+                        "{\"id\":\"ENCHANTED_BOOK\",\"enchantments\":{\"giant_killer\":7}}"), "Enchanted Book", List.of(), 1).orElseThrow();
+        game.services().menuPanels().update(new MenuContents(state.menu(), List.of(book)), Themes.MODERN,
+                new ElementLayout(new FixedWidthMeasurer()));
+        game.accept(new Facts.Chat(GameText.of("    Enchanted Book (Giant Killer VII)"), false));
+        assertEquals(1, claimed("opened"));
+    }
+
+    @Test
     void anOpenedChestCountsOnce() {
         game.prices().lowestBin("A", 100);
         run("");

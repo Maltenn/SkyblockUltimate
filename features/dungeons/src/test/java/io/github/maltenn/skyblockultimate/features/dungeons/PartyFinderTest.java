@@ -323,7 +323,10 @@ class PartyFinderTest {
         start(folder);
         gate();
         var fits = icon(13, HOST, CATA, ARCHER, "Dungeon Level Required: 24");
+        // Only "Requires a Class at Level 25!" is proven. That a level lock starts the same way is assumed.
         var red = icon(14, "Next's Party", CATA, ARCHER, "Dungeon Level Required: 36", "Requires Catacombs Level 36!");
+        open("Party Finder", fits, icon(14, "Next's Party", CATA, ARCHER, "Dungeon Level Required: 36", "Requires a Class at Level 25!"));
+        assertEquals(0L, values.get(PartyFinder.MATCHES).orElseThrow(), "a class lock says nothing about Catacombs");
         open("Party Finder", fits);
         assertEquals(0L, values.get(PartyFinder.MATCHES).orElseThrow(), "no red party yet, so nothing is proven");
         open("Party Finder", fits, red);

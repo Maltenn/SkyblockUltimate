@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
 import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
@@ -80,6 +82,22 @@ class CarrolynTest {
 
     private static SackStock sack(long amount) {
         return new SackStock(List.of(new SackStock.Entry("Fine Flour", Optional.of("FINE_FLOUR"), amount, true, 0)));
+    }
+
+    @Test void whatSheAlreadyHasNeedsNoCount(@TempDir Path folder) {
+        var game = ReplayHarness.withServices(folder, () -> Instant.EPOCH, new GeneratedModule().modules().getFirst());
+        game.warp("mini1", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        game.accept(new Facts.MenuOpened(1, GameText.of("Tasks ➜ Miscellaneous"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(new SlotItem(12, "minecraft:carrot", null, 1,
+                GameText.of("Carrolyn's Exportable Crops"), List.of(GameText.of("✖ Export 3,000x Half-Eaten Mushroom"),
+                        GameText.of("✔ Export 3,000x Fine Flour"))))));
+        game.accept(new Facts.MenuClosed(1));
+        game.kernel().events().post(new InventorySnapshot(Map.of(3, flour(2000))));
+        game.kernel().events().post(new InventorySnapshot(Map.of(3, flour(3000))));
+        assertEquals(0, said(game));
+        assertTrue(game.services().tooltips().lines(flour(1)).contains(
+                new TooltipLine("Carrolyn has these", TooltipLine.GRAY)));
+        assertEquals(List.of(), game.errors());
     }
 
     private static long said(ReplayHarness game) {

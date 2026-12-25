@@ -227,7 +227,8 @@ public final class PartyFinder implements Feature {
 
     /** Hypixel marks a party in red when the player's level is too low. Without the mark, the level is high enough. */
     private boolean requirements(String self) {
-        locksSeen |= listings.values().stream().anyMatch(l -> l.dungeonMinimum() > 0 && l.blocked().contains("Catacombs"));
+        locksSeen |= listings.values().stream().anyMatch(l -> l.dungeonMinimum() > 0
+                && PartyFinderPatterns.LEVEL_LOCK.compiled().matcher(l.blocked()).matches());
         if (!locksSeen) return false;
         int proven = listings.values().stream().filter(l -> l.blocked().isEmpty() && !self.equalsIgnoreCase(l.leader()))
                 .mapToInt(PartyListing::dungeonMinimum).max().orElse(0);

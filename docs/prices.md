@@ -2337,8 +2337,8 @@ Carrolyn in Scarleton on the Crimson Isle takes 3,000 of each of eight rare crop
 Fine Flour, Half-Eaten Mushroom, Potted Cactus, Prickly Kiss, Supreme Chocolate Bar, Warty) for lasting +5 Health and
 +12 Fortune for that crop. Their tooltip counts what you have in the inventory, sacks and the storage pages you have
 opened: "Carrolyn: 2,940 of 3,000". One small notice when it is enough (`alert`), and the trigger
-`items.carrolyn_enough` (`item`). The mod cannot tell what you have handed in already: no text we know says so.
-Ids and amounts are from NotEnoughUpdates-REPO (MIT). No game text is read.
+`items.carrolyn_enough` (`item`). Once you open **Miscellaneous** in the SkyBlock Level guide, crops
+Carrolyn already has say so and are no longer counted. Ids and amounts are from NotEnoughUpdates-REPO (MIT).
 
 ## Last storage page (`items.last_storage`)
 
