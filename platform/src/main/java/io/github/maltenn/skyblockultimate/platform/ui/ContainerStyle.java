@@ -367,13 +367,26 @@ public final class ContainerStyle {
             risingScreen = new java.lang.ref.WeakReference<>(screen);
             risingSince = now;
         }
-        float t = (float) Math.min(1, (now - risingSince) / Motion.POP_MS);
-        if (t >= 1 || hud.clock().reducedMotion() || risen) {
+        float left = opening(screen, theme);
+        if (left == 0 || risen) {
             return;
         }
         risen = true;
         graphics.pose().pushMatrix();
-        graphics.pose().translate(Motion.slide(Easing.EASE_OUT.apply(t), Motion.SLIDE_MENU, Surfaces.pixel(theme)), 0);
+        graphics.pose().translate(left, 0);
+    }
+
+    /** How far the open menu still is from its place, in its pixels, for what is drawn on and beside it. */
+    public static float opening(Screen screen) {
+        return instance == null ? 0 : instance.opening(screen, instance.hud.runtime().theme());
+    }
+
+    private float opening(Screen screen, Theme theme) {
+        if (risingScreen.get() != screen || hud.clock().reducedMotion()) {
+            return 0;
+        }
+        float t = (float) Math.min(1, (hud.clock().now() - risingSince) / Motion.POP_MS);
+        return t >= 1 ? 0 : Motion.slide(Easing.EASE_OUT.apply(t), Motion.SLIDE_MENU, Surfaces.pixel(theme));
     }
 
     private void fail(Throwable e) {

@@ -520,7 +520,7 @@ class HudRuntimeTest {
         moving.frame(painter, space, Map.of(), null);
         String transform = painter.calls.get(0);
         float y = Float.parseFloat(transform.split(" ")[1].split(",")[1]);
-        assertEquals(2f, y, 0.001f, "fades in place, no rise: " + transform);
+        assertEquals(2f, y, 0.001f, "slides sideways, no rise: " + transform);
         assertTrue(painter.calls.get(1).contains("#") && !painter.calls.get(1).endsWith("#FFEDEEFF"), "still faded");
         for (int i = 0; i < 10; i++) {
             clock.advanceMillis(100);

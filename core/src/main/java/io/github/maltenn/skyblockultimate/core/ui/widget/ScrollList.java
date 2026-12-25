@@ -10,6 +10,8 @@ import io.github.maltenn.skyblockultimate.core.ui.DrawList;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Glide;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -49,6 +51,8 @@ public final class ScrollList extends Component {
     private float scroll;
     private UiContext context;
     private double lastScrollAt = Double.NEGATIVE_INFINITY;
+    /** What the picture still has to travel after a turn of the wheel; the rows themselves are at rest. */
+    private final Glide glide = new Glide();
     private boolean dragging;
     private float dragFrom;
     private float dragScroll;
@@ -160,6 +164,7 @@ public final class ScrollList extends Component {
 
     public void scrollTo(float value) {
         float clamped = clampScroll(value);
+        glide.stop();
         if (clamped != scroll) {
             scroll = clamped;
             if (context != null) {
@@ -278,16 +283,25 @@ public final class ScrollList extends Component {
 
     @Override
     public boolean onScroll(float x, float y, float amount) {
+        return glideTo(scroll - amount * unit);
+    }
+
+    /** {@link #scrollTo} for the player's own scrolling: the rows are there at once, their picture follows. */
+    private boolean glideTo(float value) {
         float before = scroll;
-        scrollTo(scroll - amount * unit);
+        float left = context == null ? 0 : glide.left(context.clock());
+        scrollTo(value);
+        if (context != null) {
+            glide.moved(left + before - scroll, bounds().height());
+        }
         return scroll != before;
     }
 
     @Override
     public boolean onKey(KeyEvent event) {
         switch (event.key()) {
-            case PAGE_UP -> scrollTo(scroll - bounds().height());
-            case PAGE_DOWN -> scrollTo(scroll + bounds().height());
+            case PAGE_UP -> glideTo(scroll - bounds().height());
+            case PAGE_DOWN -> glideTo(scroll + bounds().height());
             default -> {
                 return false;
             }
@@ -367,8 +381,22 @@ public final class ScrollList extends Component {
         Rect b = bounds();
         // A pixel or two wider than the rows: a blocky row's outline lies just outside it.
         out.pushClip(b.x() - 2, b.y(), b.width() + 2 + (gutter > 0 ? 0 : 2), b.height());
-        for (Component row : visible) {
-            row.paint(out, ctx);
+        float left = glide.left(ctx.clock());
+        if (left == 0) {
+            for (Component row : visible) {
+                row.paint(out, ctx);
+            }
+        } else {
+            repaint();
+            out.pushTransform(0, -Motion.px(left, Surfaces.pixel(ctx.theme())), 1);
+            float from = clampScroll(scroll + left);
+            for (int i = indexAt(from); i < count && top(i) < from + b.height(); i++) {
+                Component row = row(i); // some have just left the rows that can be clicked
+                if (row.bounds().height() > 0) {
+                    row.paint(out, ctx);
+                }
+            }
+            out.popTransform();
         }
         out.popClip();
         if (fadeTo != null && overflows() && scroll < contentHeight() - b.height() - 0.5f) {

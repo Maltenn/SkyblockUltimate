@@ -9,6 +9,8 @@ import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Arrival;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
 import io.github.maltenn.skyblockultimate.platform.mixin.PlayerTabOverlayAccessor;
 import io.github.maltenn.skyblockultimate.domain.tab.TabSheet;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
@@ -62,6 +64,7 @@ public final class TabListStyle {
     /** The list is read again this often; it is on screen every frame while the key is held. */
     private static final long READ_NANOS = 50_000_000L;
     private static Read read;
+    private static final Arrival ARRIVAL = new Arrival();
     private static long shownAt = System.nanoTime() - SHOWN_NANOS;
 
     private TabListStyle() {
@@ -117,7 +120,18 @@ public final class TabListStyle {
             return false;
         }
         try {
-            return layoutAndDraw(graphics, overlay, screenWidth, VanillaStyle.theme());
+            // The list comes down its last pixels as the key goes down; it is readable at once.
+            float there = VanillaStyle.host() == null ? 1 : ARRIVAL.of(VanillaStyle.host().clock(), Motion.POP_MS);
+            if (there >= 1) {
+                return layoutAndDraw(graphics, overlay, screenWidth, VanillaStyle.theme());
+            }
+            graphics.pose().pushMatrix();
+            try {
+                graphics.pose().translate(0, Motion.slide(there, Motion.SLIDE_MENU, Surfaces.pixel(VanillaStyle.theme())));
+                return layoutAndDraw(graphics, overlay, screenWidth, VanillaStyle.theme());
+            } finally {
+                graphics.pose().popMatrix();
+            }
         } catch (RuntimeException | LinkageError e) {
             VanillaStyle.fail(VanillaStyle.Area.TAB_LIST, e);
             return false;

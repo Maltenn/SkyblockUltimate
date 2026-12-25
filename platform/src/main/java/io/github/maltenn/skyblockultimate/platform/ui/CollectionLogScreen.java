@@ -90,6 +90,10 @@ public final class CollectionLogScreen extends net.minecraft.client.gui.screens.
         return Themes.blocky(host.runtime().theme());
     }
 
+    public AnimationClock clock() {
+        return clock;
+    }
+
     public CollectionLogPage page() {
         return page;
     }

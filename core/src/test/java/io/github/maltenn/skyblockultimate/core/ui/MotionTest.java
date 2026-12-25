@@ -4,11 +4,18 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Arrival;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Mover;
+import io.github.maltenn.skyblockultimate.core.ui.input.Clipboard;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Feel;
+import io.github.maltenn.skyblockultimate.core.ui.widget.Label;
+import io.github.maltenn.skyblockultimate.core.ui.widget.ScrollList;
+import io.github.maltenn.skyblockultimate.core.ui.widget.UiContext;
+import io.github.maltenn.skyblockultimate.core.ui.widget.UiRoot;
 import org.junit.jupiter.api.Test;
 
 /** The motion kit's arithmetic: where things are, how far they overshoot, and that they come to rest. */
@@ -189,6 +196,64 @@ class MotionTest {
         pass(300);
         feel.update(false);
         assertEquals(0, feel.offset(true));
+    }
+
+    @Test
+    void whatIsShownOnDemandArrivesEachTimeItComesBack() {
+        Arrival arrival = new Arrival();
+        assertEquals(0, arrival.of(clock, 100));
+        float last = 0;
+        for (int i = 0; i < 10; i++) {
+            pass(10);
+            float now = arrival.of(clock, 100);
+            assertTrue(now > last);
+            last = now;
+        }
+        assertEquals(1, last);
+        pass(100);
+        assertEquals(1, arrival.of(clock, 100), "a slow frame is not a pause");
+        pass(300);
+        assertEquals(0, arrival.of(clock, 100));
+        clock.setReducedMotion(true);
+        assertEquals(1, arrival.of(clock, 100));
+    }
+
+    @Test
+    void theWheelMovesTheListAtOnceAndItsPictureFollows() {
+        Theme theme = Themes.MODERN;
+        ScrollList list = new ScrollList(100, 10, i -> new Label("Row " + i));
+        UiRoot root = new UiRoot(list, new UiContext(new FixedWidthMeasurer(), theme, clock, new Clipboard.Memory()));
+        root.resize(new Rect(0, 0, 200, 100));
+        root.render(new RecordingPainter());
+        assertTrue(list.onScroll(5, 5, -3));
+        assertEquals(30, list.scroll());
+        float last = drawnY(root, "Row 5");
+        assertEquals(50, last, 6, "still where it was");
+        for (int i = 0; i < 40; i++) {
+            pass(10);
+            float y = drawnY(root, "Row 5");
+            assertTrue(y <= last);
+            last = y;
+        }
+        assertEquals(20, last, 6);
+        list.scrollTo(0);
+        assertEquals(50, drawnY(root, "Row 5"), 6, "what the page itself scrolls does not trail");
+    }
+
+    /** Where a row's text ends up on screen: its own place in the list plus the picture's lag. */
+    private static float drawnY(UiRoot root, String text) {
+        RecordingPainter painter = new RecordingPainter();
+        root.render(painter);
+        float moved = 0;
+        for (String call : painter.calls) {
+            if (call.startsWith("transform")) {
+                moved += Float.parseFloat(call.split(" ")[1].split(",")[1]);
+            } else if (call.startsWith("text " + text + " ")) {
+                String[] parts = call.split(" ");
+                return moved + Float.parseFloat(parts[parts.length - 2].split(",")[1]);
+            }
+        }
+        throw new AssertionError(text + " in " + painter.calls);
     }
 
     @Test
