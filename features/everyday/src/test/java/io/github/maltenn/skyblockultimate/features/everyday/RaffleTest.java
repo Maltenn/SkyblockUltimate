@@ -102,7 +102,7 @@ class RaffleTest {
     @Test void countsRefreshAndReopen() {
         tasks(3);
         assertEquals(3, tints());
-        assertTrue(panel().contains("3 left of 21"), this::panel);
+        assertTrue(panel().contains("3/21"), this::panel);
         assertEquals(3L, values.get(LEFT).orElseThrow());
         assertEquals(18L, values.get(COMPLETED).orElseThrow());
         assertTrue(tasks.isEmpty());
@@ -112,7 +112,7 @@ class RaffleTest {
         noViews();
         prizes(true);
         assertEquals(1, tints());
-        assertTrue(panel().contains("1 to reveal"), this::panel);
+        assertTrue(panel().contains("1 prize"), this::panel);
         assertEquals(1L, values.get(WAITING).orElseThrow());
         assertEquals(3L, values.get(LEFT).orElseThrow());
         assertTrue(reveals.isEmpty());
@@ -177,7 +177,7 @@ class RaffleTest {
         settings.set(PRIZES, false);
         assertEquals(2, tints());
         settings.set(PANEL, true);
-        assertTrue(panel().contains("1 to reveal"));
+        assertTrue(panel().contains("1 prize"));
         var enabled = Setting.toggle("everyday.raffle.enabled", true);
         settings.set(enabled, false);
         game.kernel().features().refresh();

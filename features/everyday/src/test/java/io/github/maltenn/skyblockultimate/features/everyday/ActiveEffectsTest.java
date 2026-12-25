@@ -84,7 +84,7 @@ class ActiveEffectsTest {
         advance(1);
         assertEquals("expiring", values.get(ActiveEffects.STATE).orElseThrow());
         assertEquals(List.of("effects.expiring"), events);
-        assertEquals(List.of("title Pest Repellent 20s", "sound BELL"), game.alerts());
+        assertEquals(List.of("title Pest Repellent · 20s left", "sound BELL"), game.alerts());
         assertNotEquals(Element.EMPTY, ActiveEffects.content(values));
         advance(19);
         assertEquals(List.of("effects.expiring", "effects.ended"), events);
@@ -108,7 +108,7 @@ class ActiveEffectsTest {
         chat("Your Agility effect has expired!");
         chat("You cleared all of your active effects!");
         assertEquals(List.of("effects.ended", "effects.ended", "effects.god_ended"), events);
-        assertEquals(List.of("title God Potion 0s", "sound BELL"), game.alerts());
+        assertEquals(List.of("title God Potion ended", "sound BELL"), game.alerts());
     }
 
     @Test
@@ -141,7 +141,7 @@ class ActiveEffectsTest {
         chat("BUFF! You have gained Hot Chocolate for 75s! Press TAB or type /effects to view your active effects!");
         advance(20);
         assertEquals(Element.EMPTY, ActiveEffects.content(values));
-        assertEquals(List.of("title Hot Chocolate 55s", "sound BELL"), game.alerts());
+        assertEquals(List.of("title Hot Chocolate · 55s left", "sound BELL"), game.alerts());
         game.kernel().settings().set(ActiveEffects.SHOW_MIXINS, true);
         advance(1);
         assertNotEquals(Element.EMPTY, ActiveEffects.content(values));
@@ -163,7 +163,7 @@ class ActiveEffectsTest {
         chat("God Potion grants you powers for 2d!");
         chat("SCHLURP! The effects of the Hot Chocolate Mixin have been extended by 75s! They will pause if your God Potion expires.");
         advance(20);
-        assertEquals(List.of("title Hot Chocolate Mixin 55s", "sound BELL"), game.alerts());
+        assertEquals(List.of("title Hot Chocolate Mixin · 55s left", "sound BELL"), game.alerts());
     }
 
     @Test
@@ -197,7 +197,7 @@ class ActiveEffectsTest {
         assertEquals(10L, values.get(ActiveEffects.NEXT_SECONDS).orElseThrow());
         chat("Moby-Duck has expired!");
         assertEquals(List.of("effects.expiring", "effects.ended"), events);
-        assertEquals(List.of("title Moby-Duck 1m", "sound BELL"), game.alerts());
+        assertEquals(List.of("title Moby-Duck · 1m left", "sound BELL"), game.alerts());
         assertEquals("", values.get(ActiveEffects.NEXT_NAME).orElseThrow());
     }
 
@@ -218,7 +218,7 @@ class ActiveEffectsTest {
         chat("Moby-Duck expires in 10s");
         assertEquals(10L, values.get(ActiveEffects.NEXT_SECONDS).orElseThrow());
         assertEquals(List.of("effects.expiring"), events);
-        assertEquals(List.of("title Moby-Duck 10s", "sound BELL"), game.alerts());
+        assertEquals(List.of("title Moby-Duck · 10s left", "sound BELL"), game.alerts());
     }
 
     private void salts(String... rows) {
@@ -240,12 +240,12 @@ class ActiveEffectsTest {
         assertEquals(List.of("Lushlilac Bonbon"), ends);
         advance(43 * 60);
         chat("SALT: Your Oceandy has expired!");
-        assertEquals(List.of("title Oceandy 1m", "sound BELL"), game.alerts());
+        assertEquals(List.of("title Oceandy · 1m left", "sound BELL"), game.alerts());
         chat("SALT: Your Candycomb has expired!");
         game.kernel().settings().set(ActiveEffects.WARN_OTHER, false);
         chat("SALT: Your Brine Tonic has expired!");
         assertEquals(List.of("Lushlilac Bonbon", "Oceandy", "Candycomb", "Brine Tonic"), ends);
-        assertEquals(List.of("title Oceandy 1m", "sound BELL", "title Candycomb expired", "sound BELL"),
+        assertEquals(List.of("title Oceandy · 1m left", "sound BELL", "title Candycomb expired", "sound BELL"),
                 game.alerts());
     }
 

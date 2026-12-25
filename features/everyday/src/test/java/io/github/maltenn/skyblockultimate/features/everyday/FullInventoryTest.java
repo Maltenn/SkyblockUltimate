@@ -71,7 +71,7 @@ class FullInventoryTest {
 
     private List<String> alerts() {
         return game.alerts().stream()
-                .filter(line -> line.startsWith("title Inventory") || line.equals("sound PING")).toList();
+                .filter(line -> line.startsWith("title ") || line.equals("sound PING")).toList();
     }
 
     private void unknown() {

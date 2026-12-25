@@ -93,7 +93,7 @@ class CakesTest {
         open("New Year Cake Bag");
         var cakes = IntStream.rangeClosed(1, 51).mapToObj(CakeReadTest::cake).toArray(SkyblockItem[]::new);
         var card = panel(cakes);
-        assertTrue(card.contains("Owned51of530"), card);
+        assertTrue(card.contains("Owned51/530"), card);
         assertEquals(51L, values.get(COUNT).orElseThrow());
         assertEquals(479L, values.get(MISSING).orElseThrow());
         assertTrue(added.isEmpty());

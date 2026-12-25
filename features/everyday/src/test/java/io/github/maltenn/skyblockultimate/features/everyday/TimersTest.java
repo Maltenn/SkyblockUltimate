@@ -325,7 +325,7 @@ class TimersTest {
             }
         });
         assertTrue(open.toString().contains("start_on: unknown name"));
-        assertTrue(open.toString().contains("double-click reset"));
+        assertTrue(open.toString().contains("double-click: reset"));
     }
 
     private String type(String text) {

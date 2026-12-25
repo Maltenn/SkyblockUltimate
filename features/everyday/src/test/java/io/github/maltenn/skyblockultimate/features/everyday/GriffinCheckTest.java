@@ -105,7 +105,7 @@ class GriffinCheckTest {
         assertTrue(warnings.isEmpty());
         advance(1);
         assertEquals("Wrong pet for burrows: Rabbit", values.get(Id.of("sbu.alert.line")).orElseThrow());
-        assertEquals(List.of("title Griffin!", "sound PING"), game.alerts());
+        assertEquals(List.of("title Check your Griffin", "sound PING"), game.alerts());
         advance(5);
         assertEquals(List.of(Map.of("verdict", "wrong_pet", "pet", "Rabbit", "rarity", "LEGENDARY",
                 "stage", "digging")), warnings);
