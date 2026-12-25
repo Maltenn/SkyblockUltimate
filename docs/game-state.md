@@ -20,6 +20,9 @@ These four keys are OBSERVED in SkyHanni `EnchantedClockHelper.kt` (`misc.eclock
 
 | Key | Confidence | Plain text |
 | --- | --- | --- |
+| `menu.bazaar.back` | observed |
+| `menu.bazaar.button` | observed |
+| `menu.bazaar.section` | observed |
 | `menu.enchanted_clock` | observed | Enchanted Time Clock |
 | `menu.enchanted_clock.status` | observed | Status followed by CHARGING, READY or PROBLEM |
 | `menu.enchanted_clock.cooldown` | observed | On cooldown followed by a single count in hours or minutes, including singular and comma groups |

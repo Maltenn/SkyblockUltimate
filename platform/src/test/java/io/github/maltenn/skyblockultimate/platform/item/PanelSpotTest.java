@@ -97,7 +97,7 @@ class PanelSpotTest {
             Rect side = room.side(natural);
             assertEquals(side.height(), room.maxHeight(natural));
             var size = new Size(Math.min(natural, side.width()), side.height());
-            Rect at = room.place(size, natural, 0, null, List.of(), null, 0, 0);
+            Rect at = room.place(size, natural, 0, Rect.EMPTY, List.of(), null, 0, 0);
             assertNotNull(at);
             assertTrue(at.y() >= 0 && at.bottom() <= 270 && !at.intersects(frame), at.toString());
         }

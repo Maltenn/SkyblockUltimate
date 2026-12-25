@@ -82,7 +82,7 @@ class MenuPanelWidthTest {
     @Test void aShortValueStandsBesideTheLastLineOfALongName() {
         panels.add(owner, menu -> Ui.itemRow("STONE", "Enchanted Sugar Cane", "?"));
         assertEquals(100, update(100).width());
-        assertEquals(List.of("item STONE 0,4.5 9", "text Enchanted 12,0" + QUIET, "text Sugar Cane 12,9" + QUIET,
+        assertEquals(List.of("item STONE 0,4.50", "text Enchanted 12,0" + QUIET, "text Sugar Cane 12,9" + QUIET,
                 "text ? 93,9" + VALUE), paint());
     }
 
