@@ -51,6 +51,7 @@ public final class CaptureHooks {
     }
 
     static boolean scoreboardChanged;
+    private static int sidebarChanges;
     static boolean tabListChanged;
     static boolean menuChanged;
     static int fullContainer = -1;
@@ -80,6 +81,12 @@ public final class CaptureHooks {
     public static void scoreboardChanged() {
         SIDEBAR.fired();
         scoreboardChanged = true;
+        sidebarChanges++;
+    }
+
+    /** Another number after every packet that can change the sidebar; -1 while the hook has not proved itself. */
+    public static int sidebarChanges() {
+        return SIDEBAR.status() == HookWatch.Status.WORKING ? sidebarChanges : -1;
     }
 
     public static void tabListChanged() {
@@ -123,6 +130,7 @@ public final class CaptureHooks {
         titleFailed = false;
         TITLES.applied(SIDEBAR.status() != HookWatch.Status.MISSING);
         scoreboardChanged = true;
+        sidebarChanges++;
         tabListChanged = true;
         menuChanged = false;
         tabHeader = null;
