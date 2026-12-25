@@ -107,6 +107,12 @@ public final class RuleSpec {
                         soundSpec += words.get(i + 2);
                         i++;
                     }
+                    int named = fileEnd(soundSpec, words, i + 2);
+                    if (named >= 0) {
+                        // The words up to the ending are the name, also "for" and "icon".
+                        soundSpec = "file:\"" + (soundSpec.substring(5) + " " + String.join(" ", words.subList(i + 2, named + 1))).strip() + "\"";
+                        i = named - 1;
+                    }
                     while (i + 2 < words.size() && !List.of("hide", "title", "chat", "replace", "bar",
                             "toast", "heading", "icon", "for", "sound", "cooldown").contains(words.get(i + 2).toLowerCase(Locale.ROOT))) {
                         soundSpec += " " + words.get(i + 2);
@@ -133,6 +139,20 @@ public final class RuleSpec {
         return new CustomContent.Rule(name, true, when, condition, title, chat, sound.flatMap(SoundChoice::cue),
                 cooldown, hide, replace, line, toast, sound,
                 new CustomContent.Rule.Look(seconds, heading, icon));
+    }
+
+    /** The word that ends an unquoted file name with spaces, or -1 when the name is one word or in quotes. */
+    private static int fileEnd(String start, List<String> words, int from) {
+        if (!start.regionMatches(true, 0, "file:", 0, 5) || start.contains("\"") || soundFile(start)) return -1;
+        for (int i = from; i < words.size() && !words.get(i).startsWith("\""); i++) {
+            if (soundFile(words.get(i))) return i;
+        }
+        return -1;
+    }
+
+    private static boolean soundFile(String word) {
+        String lower = word.toLowerCase(Locale.ROOT);
+        return lower.endsWith(".ogg") || lower.endsWith(".wav") || lower.endsWith(".mp3");
     }
 
     private static int indexOf(List<String> words, String word, int from) {

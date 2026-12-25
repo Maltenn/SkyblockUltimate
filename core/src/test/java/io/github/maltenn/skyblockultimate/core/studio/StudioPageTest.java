@@ -644,6 +644,21 @@ class StudioPageTest {
     }
 
     @Test
+    void whatIsWrongInAHiddenFieldDoesNotStopSaving() {
+        var draft = new RuleDraft(RuleSpec.parse("r", "chat x do chat y"));
+        draft.texts.put("toast", "Got it");
+        draft.icon = "two words";
+        draft.stays = "40";
+        assertEquals("Stays is 1 to 30 seconds", draft.problem(List.of()));
+        draft.texts.put("toast", "");
+        assertEquals("", draft.problem(List.of()));
+        assertFalse(draft.changed());
+        assertEquals("r: when chat contains \"x\", chat \"y\"", draft.build().describe());
+        draft.texts.put("toast", "Again");
+        assertEquals("Stays is 1 to 30 seconds", draft.problem(List.of()), "typed text is still there");
+    }
+
+    @Test
     void aWaitingEditStaysWhenACommandChangesAnotherField() {
         content.putRule(RuleSpec.parse("r", "chat x do title y"));
         content.putWidget(widget("one", "a"));

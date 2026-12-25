@@ -66,10 +66,11 @@ public final class BoardLinesList implements EditList {
         var all = all();
         if (!all.containsKey(id) || !field.equals("show")) return;
         all.put(id, Boolean.parseBoolean(value));
-        boolean ordered = BoardLines.parse(settings.get(setting)).ordered();
+        var now = BoardLines.parse(settings.get(setting));
+        boolean ordered = now.ordered();
         // Without an order of the player's own only what is hidden needs keeping.
         if (!ordered) all.values().removeIf(on -> on);
-        settings.set(setting, new BoardLines(all, ordered).save());
+        settings.set(setting, new BoardLines(all, ordered, now.moved()).save());
     }
 
     @Override
@@ -88,7 +89,11 @@ public final class BoardLinesList implements EditList {
         var before = all();
         var after = new LinkedHashMap<String, Boolean>();
         words.forEach(word -> after.put(word, before.get(word)));
-        settings.set(setting, new BoardLines(after, true).save());
+        var now = BoardLines.parse(settings.get(setting));
+        // An order from before moves were kept has every line in the player's own place.
+        var moved = new java.util.HashSet<>(now.ordered() && now.moved().isEmpty() ? now.shown().keySet() : now.moved());
+        moved.add(id);
+        settings.set(setting, new BoardLines(after, true, moved).save());
         return id;
     }
 

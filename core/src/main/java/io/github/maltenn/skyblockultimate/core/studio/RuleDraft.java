@@ -93,8 +93,35 @@ final class RuleDraft {
     }
 
     private Rule.Look look() {
-        return new Rule.Look(stays.isBlank() ? 0 : Integer.parseInt(stays.strip()),
-                heading.isEmpty() ? Optional.empty() : Optional.of(Template.parse(heading)), icon.strip());
+        String seconds = stays(), title = heading();
+        return new Rule.Look(seconds.isEmpty() ? 0 : Integer.parseInt(seconds),
+                title.isEmpty() ? Optional.empty() : Optional.of(Template.parse(title)), icon());
+    }
+
+    private boolean card() {
+        return !text("toast").isEmpty();
+    }
+
+    private boolean staysWrong() {
+        return !stays.isBlank() && (!stays.strip().matches("[0-9]{1,2}") || Integer.parseInt(stays.strip()) > Rule.Look.LONGEST
+                || Integer.parseInt(stays.strip()) == 0);
+    }
+
+    private boolean iconWrong() {
+        return !icon.strip().matches("[A-Za-z0-9_:;.-]{0,64}");
+    }
+
+    // A field the page does not show now cannot be put right there, so what is wrong in it is left out.
+    private String stays() {
+        return !shows() && staysWrong() ? "" : stays.strip();
+    }
+
+    private String heading() {
+        return !card() && heading.length() > Template.MAX_LENGTH ? "" : heading;
+    }
+
+    private String icon() {
+        return !card() && iconWrong() ? "" : icon.strip();
     }
 
     boolean chatRule() {
@@ -137,12 +164,11 @@ final class RuleDraft {
         if (!wait.strip().matches("[0-9]{1,5}") || Integer.parseInt(wait.strip()) > LONGEST_WAIT) {
             return "Wait is 0 to " + LONGEST_WAIT + " seconds";
         }
-        if (heading.length() > Template.MAX_LENGTH) return "A text is too long";
-        if (!stays.isBlank() && (!stays.strip().matches("[0-9]{1,2}") || Integer.parseInt(stays.strip()) > Rule.Look.LONGEST
-                || Integer.parseInt(stays.strip()) == 0)) {
+        if (heading().length() > Template.MAX_LENGTH) return "A text is too long";
+        if (shows() && staysWrong()) {
             return "Stays is 1 to " + Rule.Look.LONGEST + " seconds";
         }
-        if (!icon.strip().matches("[A-Za-z0-9_:;.-]{0,64}")) return "The picture is one item id, such as hopper";
+        if (card() && iconWrong()) return "The picture is one item id, such as hopper";
         return "";
     }
 
@@ -205,7 +231,7 @@ final class RuleDraft {
                 || !what().equals(was.what()) || !Objects.equals(condition, was.condition)
                 || TEXTS.stream().anyMatch(t -> !text(t).equals(was.text(t))) || !Objects.equals(sound, was.sound)
                 || chatRule() && (line != was.line || line == Line.CHANGE && !replace.equals(was.replace))
-                || !stays.strip().equals(was.stays) || !heading.equals(was.heading) || !icon.strip().equals(was.icon)
+                || !stays().equals(was.stays) || !heading().equals(was.heading) || !icon().equals(was.icon)
                 || !wait.strip().replaceFirst("^0+(?=.)", "").equals(was.wait);
     }
 

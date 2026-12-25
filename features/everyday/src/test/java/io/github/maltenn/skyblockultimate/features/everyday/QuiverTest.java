@@ -270,6 +270,8 @@ class QuiverTest {
         assertEquals(Optional.empty(), slots.playerSlotDecoration(8, other, SlotSurface.HOTBAR));
         lore("150");
         assertEquals(Optional.of(SlotDecoration.text("150", 0xFF5555)), slots.playerSlotDecoration(8, arrow, SlotSurface.HOTBAR));
+        game.kernel().settings().set(Quiver.WARN, 100L);
+        assertEquals(Optional.of(SlotDecoration.text("150", 0xFFFFFF)), slots.playerSlotDecoration(8, arrow, SlotSurface.HOTBAR));
         game.kernel().settings().set(Quiver.SLOT, false);
         assertEquals(Optional.empty(), slots.playerSlotDecoration(8, arrow, SlotSurface.HOTBAR));
     }

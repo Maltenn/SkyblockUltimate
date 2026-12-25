@@ -59,6 +59,28 @@ class BoardLinesTest {
     }
 
     @Test
+    void movingOneLineLeavesTheOthersWhereTheServerHasThem() {
+        // Moved Purse to the end while Copper had not been seen; Copper stays between the server's lines.
+        var lines = BoardLines.parse("#Bits;-Motes;Objective;+Purse");
+        assertEquals("#Bits;-Motes;Objective;+Purse", lines.save());
+        var garden = board(value("Purse", "1"), value("Copper", "1"), value("Bits", "1"), value("Pests", "2"),
+                new Heading("Objective", null, true), line("Talk", false), value("Plot", "3"));
+        assertEquals("Copper,Bits,Pests,Objective,Talk,Purse,Plot", said(lines.apply(garden)));
+        assertEquals("Purse,Bits", said(BoardLines.parse("#+Purse;Bits").apply(board(value("Bits", "1"), value("Purse", "1")))));
+        // The line it was put behind is not on this board: the one before that counts.
+        assertEquals("Bits,Purse,Date", said(lines.apply(board(value("Purse", "1"), value("Bits", "1"), value("Date", "1")))));
+    }
+
+    @Test
+    void linesAreListedAsTheServerOrdersThem() {
+        var seen = new java.util.LinkedHashMap<String, String>();
+        BoardLines.see(seen, board(value("Purse", "1"), value("Bits", "1")), 100);
+        BoardLines.see(seen, board(value("Purse", "2"), value("Copper", "1"), value("Bits", "1"), value("Pests", "1")), 100);
+        assertEquals(List.of("Location", "Date and time", "Purse", "Copper", "Bits", "Pests"), List.copyOf(seen.keySet()));
+        assertEquals("2", seen.get("Purse"));
+    }
+
+    @Test
     void theEditor() {
         var thread = new io.github.maltenn.skyblockultimate.core.ClientThread();
         thread.bindToCurrentThread();

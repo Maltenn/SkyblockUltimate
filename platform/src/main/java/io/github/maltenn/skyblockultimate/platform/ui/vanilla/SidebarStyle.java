@@ -68,7 +68,7 @@ public final class SidebarStyle {
     private static String linesText = "";
     private static BoardLines lines = BoardLines.parse("");
     /** Each line's word with what it said last this session, for the editor. */
-    private static final java.util.Map<String, String> SEEN = new java.util.LinkedHashMap<>();
+    private static final java.util.LinkedHashMap<String, String> SEEN = new java.util.LinkedHashMap<>();
     private static final int MOST_SEEN = 100;
     private static Objective readFrom;
     private static BoardLook readFor;
@@ -116,9 +116,7 @@ public final class SidebarStyle {
         String text = VanillaStyle.choice(VanillaStyle.SCOREBOARD_LINES);
         if (last != null && read.equals(lastRead) && text.equals(linesText)) return last;
         lastRead = read;
-        BoardLines.words(read).forEach((word, said) -> {
-            if (SEEN.size() < MOST_SEEN || SEEN.containsKey(word)) SEEN.put(word, said);
-        });
+        BoardLines.see(SEEN, read, MOST_SEEN);
         if (!text.equals(linesText)) {
             linesText = text;
             lines = BoardLines.parse(text);
