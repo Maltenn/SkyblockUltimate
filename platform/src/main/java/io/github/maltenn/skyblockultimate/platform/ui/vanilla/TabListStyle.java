@@ -68,7 +68,7 @@ public final class TabListStyle {
     /** The list is read again this often; it is on screen every frame while the key is held. */
     private static final long READ_NANOS = 50_000_000L;
     private static Read read;
-    /** Hypixel's usual list as it was sorted last, before the player's choice of sections: what the editor offers. */
+    /** Hypixel's usual list as it was sorted last (drawn or asked for), before the player's choice of sections: what the editor offers. */
     private static TabSheet.Plan seen;
     private static final Arrival ARRIVAL = new Arrival();
     private static long shownAt = System.nanoTime() - SHOWN_NANOS;
@@ -91,9 +91,35 @@ public final class TabListStyle {
         return drawing;
     }
 
-    /** The sections of the list that was drawn last, or null before the first. */
+    /** The sections of the list as it is now, also before the key was held here; see {@link #sections(List)}. */
     static TabSheet.Plan seen() {
+        List<String> lines = List.of();
+        try {
+            Minecraft client = Minecraft.getInstance();
+            if (client != null && client.player != null) {
+                PlayerTabOverlay overlay = client.gui.hud.getTabList();
+                lines = plain(overlay, ((PlayerTabOverlayAccessor) overlay).sbu$playerInfos());
+            }
+        } catch (RuntimeException | LinkageError e) {
+            lines = List.of(); // the hook is missing: what was drawn last has to do
+        }
+        return sections(lines);
+    }
+
+    /** The sections of these lines; where they are no usual list (a dungeon, a loading server) those known last, or null. */
+    static TabSheet.Plan sections(List<String> lines) {
+        if (sheet != null) {
+            sheet.plan(lines).ifPresent(plan -> seen = plan);
+        }
         return seen;
+    }
+
+    private static List<String> plain(PlayerTabOverlay overlay, List<PlayerInfo> infos) {
+        List<String> plain = new ArrayList<>(infos.size());
+        for (PlayerInfo info : infos) {
+            plain.add(StyledText.plain(overlay.getNameForDisplay(info).getVisualOrderText()));
+        }
+        return plain;
     }
 
     /**
@@ -344,11 +370,7 @@ public final class TabListStyle {
         long now = System.nanoTime();
         Read list = read;
         if (list == null || now - list.at() >= READ_NANOS || !list.look().equals(look) || list.scale() != UiFonts.guiScale()) {
-            List<String> plain = new ArrayList<>(infos.size());
-            for (PlayerInfo info : infos) {
-                plain.add(StyledText.plain(overlay.getNameForDisplay(info).getVisualOrderText()));
-            }
-            var plan = sheet.plan(plain);
+            var plan = sheet.plan(plain(overlay, infos));
             if (plan.isEmpty()) {
                 read = null;
                 return false;
