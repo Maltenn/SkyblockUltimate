@@ -716,6 +716,15 @@ Under `everyday.event_timers`, choose `local_format` (24h by default or 12h) and
 Seal, Witch and Pig** (years 534, 536 and 539, then every twelfth, all year). Their reminders start off. Values:
 `event.harvest_feast.seconds`, `event.year_of_the_seal.active` and so on.
 
+**Fishing Festival** is on the card, and reminded, only while somebody in office holds the perk: the first three days
+of every month (one real hour, every 10 h 20 min) until the term ends. With Foxy's **Extra Event** the one extra Fishing
+or Spooky Festival stands on Late Summer 22 to 24; the perk's text in Hypixel's election data says which of the two.
+`event.fishing_festival.seconds` has no value while none is coming. Features ask `Election.window(event, now)`, not
+`SkyblockEvent` alone: the Spooky card and the Shark and Spooky Bait warnings do. What Jerry borrows is left out, his
+festival does not follow the calendar. The monthly date agrees with our recording of 2026-12-14; the extra event is from
+the wiki, and neither start has been watched live. SkyHanni reads such events in the open calendar only, Skyblocker
+and Skysoft get them from a server of their own.
+
 An event that runs for hours (`isLong()`) leads the card only for the first `soon_minutes`; after that it
 stands behind whatever starts within the hour, so the Hunt or the Feast never hides the next Dark Auction.
 

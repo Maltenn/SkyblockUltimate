@@ -3369,8 +3369,8 @@ the first usable interval and rounds up on the card. Cancelled casts and refunds
   `fishing.bait_mismatch` carries type and place. Title switches under `fishing.bait.` are
   `no_bait_alert` and `mismatch_alert` (on) and `change_alert` (off). Rules still receive events.
 - Suitability is **unverified**. Liquid comes from the bobber, with island estimates for Crimson
-  Isle, Hub, Park and Winter. Shark Bait uses the Fishing Festival sidebar line and Spooky Bait
-  uses the scheduled festival. Missing sidebar data can cause a false warning.
+  Isle, Hub, Park and Winter. Shark Bait uses the Fishing Festival sidebar line, the tab's Event widget
+  and the calendar with the mayor's perks. Spooky Bait uses the calendar with Foxy's extra festival.
 
 #### Fishing profit (#203)
 
@@ -7305,6 +7305,7 @@ also when you have never been there. The line follows [known ways](#walked-paths
 | `/sbu area forest` | A line to the entrance that is closest on foot, of the five nearest in a straight line. |
 | `/sbu area blacksmith (npc)` | The NPC, where an area has the same name. Without it the area wins, and the answer says how to get the NPC. |
 | `/sbu area bank (gold mine)` | The one on that island. Without it this island comes first. |
+| `/sbu area new year`, `spooky` or `zoo` | An event of the Hub under its own name: Baker, Fear Mongerer or Oringo. Each is only there around his event. |
 | `/sbu area safari bell` | [A round](#a-round-over-the-safari-bells) over all seven bells. |
 | `/sbu area off` or `stop` | Ends the line, and a round with it. |
 | `/sbu area forget forest` | Drops what you learned about it: your own entrances, and the bundled ones you found wrong count again. What comes with the mod is not deleted. |

@@ -8,7 +8,10 @@ import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.skyblock.Election;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockDate;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
@@ -188,6 +191,25 @@ class FishingBaitTest {
         entries.add(GameText.of("Info"));
         for (String line : lines) entries.add(GameText.of(line));
         replay.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, entries));
+    }
+
+    /** Without the tab's Event widget the calendar and the mayor say that a festival is on. */
+    @Test
+    void festivalFromTheCalendar() {
+        var fired = listen("mismatch");
+        now = SkyblockCalendar.startOf(534, new SkyblockDate(SkyblockDate.Season.LATE_SUMMER, 23));
+        replay.election(Optional.of(new Election.Snapshot("Foxy", "events",
+                List.of(new Election.Perk("Extra Event", "Schedules an extra §bFishing Festival §7event during the year.")),
+                Optional.empty(), Election.Term.at(now).year(), now, List.of(), false)));
+        replay.kernel().events().post(new InventorySnapshot(Map.of(8, stack("SHARK_BAIT", 21))));
+        rod();
+        var hook = values.publish(SkyblockValues.BOBBER_TENTHS);
+        hook.set(1L);
+        assertEquals(List.of(), fired);
+        hook.clear();
+        replay.kernel().events().post(new InventorySnapshot(Map.of(8, stack("SPOOKY_BAIT", 21))));
+        hook.set(1L);
+        assertEquals(List.of(Map.of("type", "Spooky Bait", "place", "Outside Spooky Festival")), fired);
     }
 
     @Test

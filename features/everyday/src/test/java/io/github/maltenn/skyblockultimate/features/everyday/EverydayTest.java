@@ -115,18 +115,18 @@ class EverydayTest {
         now = Instant.parse("2026-12-14T16:53:30Z");
         start();
         var settings = harness.kernel().services().get(io.github.maltenn.skyblockultimate.api.setting.Settings.class);
-        assertTrue(EventTimers.soon(now, settings), "90 s before the Dark Auction");
-        assertTrue(EventTimers.soon(now.plusSeconds(150), settings), "a minute after it started");
+        assertTrue(soon(now, settings), "90 s before the Dark Auction");
+        assertTrue(soon(now.plusSeconds(150), settings), "a minute after it started");
         boolean idleSomewhere = false;
         for (int minute = 0; minute < 60; minute++) {
-            idleSomewhere |= !EventTimers.soon(now.plusSeconds(minute * 60L), settings);
+            idleSomewhere |= !soon(now.plusSeconds(minute * 60L), settings);
         }
         assertTrue(idleSomewhere, "most of the hour the clock is off the HUD");
         settings.set(EventTimers.SOON_MINUTES, 0L);
-        assertFalse(EventTimers.soon(now, settings), "0 minutes: only when pinned");
+        assertFalse(soon(now, settings), "0 minutes: only when pinned");
         settings.reset(EventTimers.SOON_MINUTES);
         settings.set(EventTimers.REMIND, false);
-        assertFalse(EventTimers.soon(now, settings), "no reminders, no clock");
+        assertFalse(soon(now, settings), "no reminders, no clock");
     }
 
     @Test
@@ -144,6 +144,78 @@ class EverydayTest {
         assertEquals(Optional.of(SkyblockCalendar.at(now).clock()), values.get(EventTimers.TIME));
         String widget = plain(EventTimers.content(values, 3, event -> false));
         assertTrue(widget.contains("Dark Auction Now"), widget);
+        assertEquals(List.of(), harness.errors());
+    }
+
+    private static boolean soon(Instant at, io.github.maltenn.skyblockultimate.api.setting.Settings settings) {
+        var windows = new java.util.EnumMap<SkyblockEvent, SkyblockEvent.Window>(SkyblockEvent.class);
+        for (SkyblockEvent event : SkyblockEvent.values()) {
+            if (!event.needsMayor()) windows.put(event, event.current(at));
+        }
+        return EventTimers.soon(at, settings, windows);
+    }
+
+    private void office(String name, Election.Perk perk, boolean minister) {
+        harness.election(Optional.of(new Election.Snapshot(minister ? "Cole" : name, "key",
+                minister ? List.of() : List.of(perk),
+                minister ? Optional.of(new Election.Minister(name, perk)) : Optional.empty(),
+                Election.Term.at(now).year(), now, List.of(), false)));
+    }
+
+    /** Twelve times in Marina's year, on the first of every month; never without her perk. */
+    @Test
+    void theFishingFestivalFollowsMarinasPerk() {
+        now = SkyblockCalendar.startOf(534, new SkyblockDate(SkyblockDate.Season.SUMMER, 1)).minusSeconds(90);
+        start();
+        var seconds = EventTimers.secondsKey(SkyblockEvent.FISHING_FESTIVAL);
+        var active = EventTimers.activeKey(SkyblockEvent.FISHING_FESTIVAL);
+        assertEquals(Optional.empty(), values.get(seconds));
+        assertEquals(Optional.of(false), values.get(active));
+        assertFalse(card().contains("Fishing Festival"), card());
+
+        office("Marina", new Election.Perk("Fishing Festival", ""), false);
+        seconds(1);
+        assertEquals(Optional.of(89L), values.get(seconds));
+        assertTrue(card().contains("Fishing Festival in 1m 2"), card());
+        seconds(30);
+        assertTrue(harness.alerts().contains("title Fishing Festival in 1m 00s"), harness.alerts().toString());
+        seconds(60);
+        assertEquals(Optional.of(true), values.get(active));
+        assertTrue(card().contains("Fishing Festival Now"), card());
+
+        // Late Spring 1 is her last one: on the 27th somebody else takes over.
+        now = SkyblockCalendar.startOf(535, new SkyblockDate(SkyblockDate.Season.LATE_SPRING, 4));
+        seconds(1);
+        assertEquals(Optional.empty(), values.get(seconds));
+        assertEquals(Optional.of(false), values.get(active));
+        assertEquals(List.of(), harness.errors());
+    }
+
+    /** The mayor is known a moment after joining: a festival that already runs did not start just then. */
+    @Test
+    void learningTheMayorIsNoNewsAboutARunningFestival() {
+        now = SkyblockCalendar.startOf(534, new SkyblockDate(SkyblockDate.Season.SUMMER, 2));
+        start();
+        List<String> fired = new ArrayList<>();
+        harness.services().triggers().listenAll((id, fields) -> {
+            if (id.value().startsWith("event.")) fired.add(id.value() + " " + fields.get("event"));
+        });
+        office("Marina", new Election.Perk("Fishing Festival", ""), true);
+        seconds(1);
+        assertEquals(Optional.of(true), values.get(EventTimers.activeKey(SkyblockEvent.FISHING_FESTIVAL)));
+        assertEquals(List.of(), fired);
+        assertEquals(List.of(), harness.errors());
+    }
+
+    @Test
+    void foxysExtraEventIsOnTheCard() {
+        now = SkyblockCalendar.startOf(534, new SkyblockDate(SkyblockDate.Season.LATE_SUMMER, 22)).minusSeconds(200);
+        start();
+        assertTrue(values.get(EventTimers.secondsKey(SkyblockEvent.SPOOKY_FESTIVAL)).orElseThrow() > 3_600);
+        office("Foxy", new Election.Perk("Extra Event", "Schedules an extra §6Spooky Festival §7event during the year."), false);
+        seconds(1);
+        assertEquals(Optional.of(199L), values.get(EventTimers.secondsKey(SkyblockEvent.SPOOKY_FESTIVAL)));
+        assertEquals(Optional.empty(), values.get(EventTimers.secondsKey(SkyblockEvent.FISHING_FESTIVAL)));
         assertEquals(List.of(), harness.errors());
     }
 
