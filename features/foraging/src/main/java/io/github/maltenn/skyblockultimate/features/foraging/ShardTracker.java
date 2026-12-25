@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
@@ -146,6 +147,7 @@ public final class ShardTracker implements Feature {
         context.on(ChatReceived.class, e -> {
             if (settings.get(ITEMS) && loot.sacks(e, clock.millis())) publish();
         });
+        context.on(MenuChanged.class, e -> loot.menu(e.menu().isPresent(), clock.millis()));
         context.own(settings.onChange(ITEMS, ignored -> publish()));
 
         var chat = context.service(ChatPatterns.class);
@@ -175,8 +177,8 @@ public final class ShardTracker implements Feature {
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> restore()));
         context.own(triggers.listen(Id.of("foraging.shards_reset"), ignored -> {
             tracker.resetSession();
-            restore();
         }));
+        context.own(tracker.onReset(this::restore));
         context.scheduler().every(20, this::followReset);
         restore();
         context.own(context.service(Hud.class).add(ShardCard.widget()));
