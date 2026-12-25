@@ -37,6 +37,7 @@ public final class ContestRewards implements Feature {
     static final ValueKey<Long> CLAIMED_TICKETS = ValueKey.of("garden.contest_claimed_tickets", Long.class);
     static final ValueKey<Long> CLAIMED_MEDALS = ValueKey.of("garden.contest_claimed_medals", Long.class);
     static final ValueKey<Long> CLAIMED_BITS = ValueKey.of("garden.contest_claimed_bits", Long.class);
+    static final ValueKey<Double> GOLD_RATE = ValueKey.of("garden.contest_gold_per_contest", Double.class);
     static final ValueKey<ContestTally.Card> REWARDS_CARD = ValueKey.of("garden.contest_rewards_card", ContestTally.Card.class);
 
     private FeatureContext ctx;
@@ -94,6 +95,7 @@ public final class ContestRewards implements Feature {
         publish(CLAIMED_TICKETS, ContestTally::tickets);
         publish(CLAIMED_MEDALS, ContestTally::claimedMedals);
         publish(CLAIMED_BITS, ContestTally::bits);
+        publish(GOLD_RATE, t -> t.goldRate() > 0 ? t.goldRate() : null);
         hud = ctx.own(values.publish(REWARDS_CARD));
         ctx.own(ctx.service(Hud.class).add(HudWidget.builder("garden.contest_rewards")
                 .name("Contest rewards").placement(Placement.below(Id.of("garden.hud"), 4))
@@ -116,6 +118,9 @@ public final class ContestRewards implements Feature {
         ctx.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> load()));
         ctx.own(values.observe(SkyblockValues.ISLAND, ignored -> updateHud()));
         ctx.own(values.observe(ContestWatch.RUNNING, state -> running(state.orElse(null))));
+        ctx.own(values.observe(ContestMedals.PLAN, ignored -> {
+            if (open != null) refresh();
+        }));
         ctx.on(MenuChanged.class, event -> menu(event.menu()));
         for (var pattern : ContestRewardPatterns.CHAT) {
             ctx.own(ctx.service(ChatPatterns.class).on(ctx.featureId(), pattern, this::line));
@@ -340,7 +345,8 @@ public final class ContestRewards implements Feature {
         updateHud();
         closeViews();
         if (open == null || open.items().isEmpty()) return;
-        var cards = new ContestCards(tally, book);
+        var cards = new ContestCards(tally, book,
+                values.get(ContestMedals.PLAN).map(ContestPaceCards.Plan::crops).orElse(Map.of()));
         var panels = ctx.service(MenuPanels.class);
         var owner = ctx.featureId();
         if (settings.get(PANEL)) {

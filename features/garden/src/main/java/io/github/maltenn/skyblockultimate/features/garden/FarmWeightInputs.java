@@ -37,14 +37,14 @@ final class FarmWeightInputs {
     }
 
     void merge(FarmWeightInputs pending) {
-        pending.data.forEach((id, r) -> {
-            if (r.seenAt() != 0) {
-                put(id, r);
+        pending.data.forEach((id, next) -> {
+            if (next.seenAt() > 0) {
+                put(id, next);
                 return;
             }
-            // Only harvests, no reading: they come on top of what is saved.
+            // Only harvested, never read in a menu: it comes on top of what this profile has.
             var old = get(id);
-            data.put(id, new Reading(old.amount(), old.state(), old.seenAt(), old.pending() + r.pending()));
+            data.put(id, new Reading(old.amount(), old.state(), old.seenAt(), old.pending() + next.pending()));
             corrections++;
         });
     }

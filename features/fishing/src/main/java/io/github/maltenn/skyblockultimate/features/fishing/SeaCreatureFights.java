@@ -338,6 +338,7 @@ public final class SeaCreatureFights implements Feature {
                     : pct < 25 ? Tone.DANGER : Tone.WARNING;
             String detail = (fight.own() ? "" : "other ") + compact(fight.health())
                     + (fight.maximum().isPresent() ? "/" + compact(fight.maximum()) : "") + "❤";
+            if (fight.immune() > 0) detail += " · immune " + fight.immune() + "s";
             if (fight.firstHit().isPresent()) detail += " · " + fight.seconds(now) + "s in";
             return new Row(fight.species().name(), detail, tone, target ? Math.round(pct) : -1);
         }

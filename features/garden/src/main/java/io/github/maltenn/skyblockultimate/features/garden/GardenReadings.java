@@ -48,11 +48,14 @@ final class GardenReadings {
             ValuePublisher<Long> count = context.own(values.publish(Visitors.COUNT));
             ValuePublisher<String> names = context.own(values.publish(Visitors.NAMES));
             ValuePublisher<String> next = context.own(values.publish(Visitors.NEXT));
+            ValuePublisher<Boolean> full = context.own(values.publish(Visitors.FULL));
             GardenTab.watch(context, "Visitors", widget -> widget.ifPresent(w -> {
                 var waiting = Visitors.waiting(w);
                 count.set(Visitors.count(w, waiting));
                 names.set(String.join(", ", waiting));
-                set(next, w.value("Next Visitor"));
+                var coming = w.value("Next Visitor");
+                set(next, coming);
+                full.set(Visitors.full(coming));
             }));
         }
     }

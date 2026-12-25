@@ -131,6 +131,7 @@ public final class ActiveEffects implements Feature {
         sky.tabList().widget("Pests").ifPresent(this::pests);
         sky.menu().ifPresent(this::menu);
         ChatPatterns chat = context.service(ChatPatterns.class);
+        context.own(chat.on(owner, EffectPatterns.JYRRE, m -> drink(EffectBook.JYRRE, m.group("time"))));
         context.own(chat.on(owner, EffectPatterns.MOBY_DUCK_CONSUMED,
                 m -> drink(EffectBook.MOBY_DUCK, m.group("time"))));
         context.own(chat.on(owner, EffectPatterns.MOBY_DUCK_EXPIRING, m -> {

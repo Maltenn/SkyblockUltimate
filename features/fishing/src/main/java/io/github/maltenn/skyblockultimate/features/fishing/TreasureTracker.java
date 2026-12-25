@@ -60,11 +60,12 @@ public final class TreasureTracker implements Feature {
     public static final ValueKey<Long> DRY_OUTSTANDING = ValueKey.of("fishing.treasure_dry_outstanding", Long.class);
     public static final ValueKey<Long> DYES = ValueKey.of("fishing.treasure_dyes", Long.class);
     public static final ValueKey<Long> DRY_DYE = ValueKey.of("fishing.treasure_dry_dye", Long.class);
+    public static final ValueKey<Double> DYE_PERCENT = ValueKey.of("fishing.treasure_dye_percent", Double.class);
     public static final ValueKey<Double> SHARE = ValueKey.of("fishing.treasure_share", Double.class);
     public static final ValueKey<String> LAST = ValueKey.of("fishing.treasure_last", String.class);
 
     private record Card(String share, String grades, String value, String streak, String dry,
-                        boolean warning, String dye) {}
+                        boolean warning, String dye, String odds) {}
     private static final ValueKey<Card> CARD = ValueKey.of("fishing.treasure_card", Card.class);
 
     private Values values;
@@ -84,7 +85,7 @@ public final class TreasureTracker implements Feature {
     private long previousReels, previousCatches;
     private ValuePublisher<Long> session, good, great, outstanding, total, rate, value, streak, best;
     private ValuePublisher<Long> dry, dryGreat, dryOutstanding, dyes, dryDye;
-    private ValuePublisher<Double> share;
+    private ValuePublisher<Double> share, dyePercent;
     private ValuePublisher<String> last;
     private ValuePublisher<Card> card;
 
@@ -100,6 +101,7 @@ public final class TreasureTracker implements Feature {
         tracker = context.service(Trackers.class).tracker(Id.of("fishing_treasure"));
         log = new TreasureLog(new TreasureLog.Store() {
             public void add(String key, long amount) { tracker.add(key, amount); }
+            public long total(String key) { return Math.round(tracker.total(key)); }
             public String read(String key) { return tracker.label(key).orElse("0"); }
             public void write(String key, String text) { tracker.setLabel(key, text); }
         }, run = RUN.of(values));
@@ -121,6 +123,7 @@ public final class TreasureTracker implements Feature {
         dyes = context.own(values.publish(DYES));
         dryDye = context.own(values.publish(DRY_DYE));
         share = context.own(values.publish(SHARE));
+        dyePercent = context.own(values.publish(DYE_PERCENT));
         last = context.own(values.publish(LAST));
         card = context.own(values.publish(CARD));
 
@@ -247,6 +250,8 @@ public final class TreasureTracker implements Feature {
         dryOutstanding.set(log.dryOutstanding());
         dyes.set(amount("dye", true));
         dryDye.set(log.dryDye());
+        var since = log.sinceDye();
+        dyePercent.set(Math.round(since.percent() * 100) / 100.0);
         if (previousReels < 20) share.clear();
         else share.set(100.0 * tracker.session("matched") / previousReels);
         long threshold = settings.get(DRY_ALERT);
@@ -272,7 +277,14 @@ public final class TreasureTracker implements Feature {
                 + " great · " + amount("outstanding", profile) + " outstanding", money,
                 log.streak() + " in a row · best " + (profile ? log.bestProfile() : log.bestSession()),
                 log.dryAny() + " reels · great " + log.dryGreat() + " · outstanding " + log.dryOutstanding(),
-                threshold > 0 && log.dryAny() >= threshold, amount("dye", profile) + " found · " + log.dryDye() + " reels since"));
+                threshold > 0 && log.dryAny() >= threshold, amount("dye", profile) + " found · " + log.dryDye() + " reels since",
+                since.count() == 0 ? null : odds(since.percent(), log.dyeOneIn())));
+    }
+
+    /** Every catch has the same small chance, so this never counts down to a dye. */
+    static String odds(double percent, long oneIn) {
+        return (percent < .1 ? "under 0.1" : "about " + String.format(Locale.ROOT, "%.1f", percent))
+                + "% by now · 1 in " + FishingProfit.compact(oneIn);
     }
 
     static HudWidget widget() {
@@ -285,7 +297,7 @@ public final class TreasureTracker implements Feature {
                 .preview(FishingTracker.ACTIVE, true)
                 .preview(CARD, new Card("12.0% of reels", "8 good · 3 great · 1 outstanding", "420k · 950k/h",
                         "2 in a row · best 4", "0 reels · great 8 · outstanding 43", false,
-                        "0 found · 100 reels since"))
+                        "0 found · 100 reels since", "under 0.1% by now · 1 in 9.1k"))
                 .build();
     }
 
@@ -298,6 +310,7 @@ public final class TreasureTracker implements Feature {
         rows.add(Ui.row("Streak", view.streak()));
         rows.add(Ui.row("Since last", view.dry(), view.warning() ? Tone.WARNING : Tone.NEUTRAL));
         rows.add(Ui.row("Dye", view.dye()));
+        if (view.odds() != null) rows.add(Ui.row("Dye chance", view.odds()));
         return Ui.card(Ui.header("Treasure", Ui.value(view.share())), rows);
     }
 }

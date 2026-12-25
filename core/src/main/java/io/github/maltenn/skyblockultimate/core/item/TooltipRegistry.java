@@ -182,10 +182,11 @@ public final class TooltipRegistry implements Tooltips {
         return () -> menuProviders.remove(entry);
     }
 
-    /** First applicable menu writer wins. */
+    /** The lines of every writer, those at the same place in the order the writers were added. */
     public List<MenuLine> menuLines(Menu menu, MenuItem item) {
         thread.check("Tooltips.menuLines");
         if (menuProviders.isEmpty()) return List.of();
+        List<MenuLine> found = List.of();
         // A copy: reporting an error can switch the feature off, which removes its provider here.
         for (var entry : List.copyOf(menuProviders)) {
             Id before = CostMeter.enter(entry.owner());
@@ -199,14 +200,22 @@ public final class TooltipRegistry implements Tooltips {
                     }
                     last = line.after();
                 }
-                if (lines.size() <= MAX_LINES_PER_PROVIDER) return lines;
+                if (lines.size() > MAX_LINES_PER_PROVIDER) continue;
+                if (found.isEmpty()) {
+                    found = lines;
+                } else {
+                    var both = new ArrayList<>(found);
+                    both.addAll(lines);
+                    both.sort(java.util.Comparator.comparingInt(MenuLine::after));
+                    found = both;
+                }
             } catch (RuntimeException | LinkageError | AssertionError e) {
                 if (reported.add(entry.owner())) errors.report(entry.owner(), "menu tooltip", e);
             } finally {
                 CostMeter.leave(before);
             }
         }
-        return List.of();
+        return found;
     }
 
     private record PriceEntry(Id owner, PriceProvider provider) { }

@@ -28,6 +28,9 @@ public final class ContestMedals implements Feature {
             "next", "bronze", "silver", "gold", "platinum", "diamond");
     public static final Setting<Long> HISTORY = Setting.wholeNumber(PREFIX + "history", 10, 3, 20);
 
+    public static final Setting<Boolean> FORTUNE = Setting.toggle(PREFIX + "fortune", true);
+
+    static final ValueKey<ContestPaceCards.Plan> PLAN = ValueKey.of("garden.contest_fortune_plan", ContestPaceCards.Plan.class);
     static final ValueKey<Card> CARD = ValueKey.of("garden.contest_now_card", Card.class);
     static final ValueKey<String> CROP = ValueKey.of("garden.contest_now_crop", String.class);
     static final ValueKey<Long> LEFT = ValueKey.of("garden.contest_now_seconds_left", Long.class);
@@ -55,6 +58,7 @@ public final class ContestMedals implements Feature {
     private boolean showing;
     private Menu open;
     private Subscription panel;
+    private ValuePublisher<ContestPaceCards.Plan> plan;
 
     @Override public void activate(FeatureContext context) {
         GardenReadings.CONTEST.join(context);
@@ -69,6 +73,7 @@ public final class ContestMedals implements Feature {
         book = new ContestMedalBook();
         showing = false;
         outputs.clear();
+        plan = ctx.own(values.publish(PLAN));
         publish(CROP, c -> c.live().crop());
         publish(LEFT, c -> c.live().seconds());
         publish(COUNT, c -> c.live().count());
@@ -88,7 +93,7 @@ public final class ContestMedals implements Feature {
                 .content(v -> v.get(CARD).map(c -> ContestPaceCards.hud(c, v.get(HudWidget.EXPANDED).orElse(false)))
                         .orElse(Element.EMPTY))
                 .preview(CARD, ContestPaceCards.PREVIEW).build()));
-        for (Setting<?> setting : List.of(SHOW, LINE, TARGET, HISTORY, PANEL)) {
+        for (Setting<?> setting : List.of(SHOW, LINE, TARGET, HISTORY, PANEL, FORTUNE)) {
             settings.get(setting);
             ctx.own(settings.onChange(setting, ignored -> {
                 refresh();
@@ -179,17 +184,23 @@ public final class ContestMedals implements Feature {
 
     private void closePanel() {
         open = null;
+        plan.clear();
         if (panel != null) panel.close();
         panel = null;
     }
 
     private void updatePanel() {
         if (open == null) return;
+        var goals = settings.get(FORTUNE) ? ContestPaceCards.goals(book, goated(), settings.get(HISTORY).intValue())
+                : Map.<String, ContestPaceCards.Goals>of();
+        if (goals.isEmpty()) plan.clear();
+        else plan.set(new ContestPaceCards.Plan(goals));
         if (panel != null) panel.close();
         panel = null;
         // Respect the existing Your Contests panel switch while its owner is enabled.
         if (!settings.get(PANEL) || (settings.get(REWARDS) && !settings.get(ContestRewards.PANEL))) return;
-        Element card = ContestPaceCards.panel(book, settings.get(TARGET), goated(), settings.get(HISTORY).intValue());
+        Element card = ContestPaceCards.panel(book, settings.get(TARGET), goated(), settings.get(HISTORY).intValue(),
+                settings.get(FORTUNE));
         if (card != Element.EMPTY) {
             Menu current = open;
             panel = ctx.service(MenuPanels.class).add(ctx.featureId(),
@@ -198,9 +209,14 @@ public final class ContestMedals implements Feature {
     }
 
     private void sample(String crop, long rate, Instant now) {
-        if (!book.savePace(crop, rate, now)) return;
+        if (!book.savePace(crop, rate, fortune(crop), now)) return;
         save();
         updatePanel();
+    }
+
+    private long fortune(String crop) {
+        var key = Fortune.CROPS.get(FortuneRead.canonical(crop));
+        return key == null ? 0 : Math.round(values.get(key).orElse(0d));
     }
 
     private Optional<Boolean> goated() {

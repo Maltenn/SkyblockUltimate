@@ -40,6 +40,8 @@ public final class Carnival implements Feature {
     public static final ValueKey<Long> TOKENS_EARNED = ValueKey.of("carnival.tokens_earned", Long.class);
     public static final ValueKey<Long> TIME_LEFT = ValueKey.of("carnival.time_left", Long.class);
     public static final ValueKey<Long> TOKENS = ValueKey.of("carnival.tokens", Long.class);
+    /** Average over the last games on this profile, for turning a price into games. */
+    public static final ValueKey<Long> TOKENS_PER_GAME = ValueKey.of("carnival.tokens_per_game", Long.class);
     public static final ValueKey<Boolean> TICKETS_CLAIMED_TODAY = ValueKey.of("carnival.tickets_claimed_today", Boolean.class);
     public static final ValueKey<Long> GOALS_LEFT = ValueKey.of("carnival.goals_left", Long.class);
     public static final ValueKey<Long> BEST = ValueKey.of("carnival.best", Long.class);
@@ -83,6 +85,8 @@ public final class Carnival implements Feature {
     private ValuePublisher<Long> tokens_earned;
     private ValuePublisher<Long> time_left;
     private ValuePublisher<Long> tokens;
+    private ValuePublisher<Long> tokensPerGame;
+    private TokenRate rate = new TokenRate();
     private ValuePublisher<Boolean> tickets_claimed_today;
     private ValuePublisher<Long> goals_left;
     private ValuePublisher<Long> best;
@@ -109,6 +113,7 @@ public final class Carnival implements Feature {
         tokens_earned = ctx.own(values.publish(TOKENS_EARNED));
         time_left = ctx.own(values.publish(TIME_LEFT));
         tokens = ctx.own(values.publish(TOKENS));
+        tokensPerGame = ctx.own(values.publish(TOKENS_PER_GAME));
         tickets_claimed_today = ctx.own(values.publish(TICKETS_CLAIMED_TODAY));
         goals_left = ctx.own(values.publish(GOALS_LEFT));
         best = ctx.own(values.publish(BEST));
@@ -189,6 +194,7 @@ public final class Carnival implements Feature {
         closeReads();
         identified = known;
         book = CarnivalBook.decode(known ? tracker.label("carnival").orElse("") : "");
+        rate = TokenRate.decode(known ? tracker.label("token_rate").orElse("") : "");
         calendar();
         baseline = true;
         inside = false;
@@ -295,6 +301,8 @@ public final class Carnival implements Feature {
     private void ended() {
         closeReads();
         record = book.finish(run.game,run.score);
+        rate.add(run.earned());
+        if (identified) tracker.setLabel("token_rate", rate.encode());
         save();
         fire("game_ended", Map.of("game",run.game.title,"score",run.score,"tokens",run.earned(),"best",record));
     }
@@ -398,6 +406,7 @@ public final class Carnival implements Feature {
         positive(tokens_earned, playing || tail ? run.earned() : 0);
         positive(time_left, playing ? run.time : 0);
         positive(tokens, inside ? run.tokens : 0);
+        positive(tokensPerGame, active ? rate.perGame() : 0);
         positive(best, playing || tail ? book.best.getOrDefault(run.game,0L) : 0);
         positive(goals_left, active && book.goals.read ? 15-book.goals.done.size() : 0);
         if (inside && identified) tickets_claimed_today.set(book.claimed == today); else tickets_claimed_today.clear();

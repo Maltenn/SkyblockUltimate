@@ -99,7 +99,7 @@ class MiningWarpTest {
         game.warp("mini9", "hub", "Apple", ONE);
         wait(1);
         assertEquals(5, ready.size());
-        assertEquals(List.of("title 5 Forge items ready · Refined Diamond, Refined Mithril, Refined Titanium and 1 more",
+        assertEquals(List.of("title Refined Diamond, 2x Refined Mithril +2 more ready",
                 "sound BELL"), game.alerts());
     }
 

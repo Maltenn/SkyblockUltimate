@@ -39,7 +39,7 @@ source in use, never `auto`. Without an NPC price a crop or drop is **Unpriced**
 | `garden.greenhouse` | `Greenhouse Ready` / `Greenhouse 1h 40m` | Title and ping when a stage is ready (`garden.greenhouse.ready_alert`) |
 | `garden.sprays` | Current plot, repellent, spray recommendation, active plots in expiry order | Expiry notice and ping, one return summary, lead warnings if switched on |
 | `garden.pests` | `Pests 8  plots 3, 5, 13` (or the cooldown when none are alive) | Title when the count reaches `garden.pests.alert_at` (default 4, 0 = off); chat when another pest trap is full or out of bait (`garden.pests.trap_alerts`) |
-| `garden.visitors` | `Visitors 3/5  next 4m 12s` | Title when the queue is full (`garden.visitors.full_alert`); chat per new visitor (`garden.visitors.arrival_alert`, off by default) |
+| `garden.visitors` | `Visitors 3`, `Next visitor in 4m 12s`, or `Visitors 7 · full` | Notice when the tab list says **Queue Full!** (`garden.visitors.full_alert`), so it also fits a queue raised with Max Occupancy; chat per new visitor (`garden.visitors.arrival_alert`, off by default) |
 | `garden.composter` | `Composter 2h 5m  matter 12k, fuel 220k` | Title when it stops (`garden.composter.stop_alert`) |
 | `garden.composter_cost` | `Compost/h +212k` (profit), `Empty in 3h 10m` | Low supply by default, loss and cheapest change optional |
 | `garden.contest` | `Contest Mushroom, Carrot, Pumpkin  in 9m` | Notice with the crops `garden.contest.warn_minutes` (default 2) before a contest with one of your crops (`garden.contest.crops`, such as `Wheat, Carrot`; empty for any) |
@@ -855,6 +855,44 @@ provides `crop` and `tier` on an increase from known progress. Learning the firs
   Each row is a crop followed by tiers 1–46. Keep this module resource separate from the
   signed release snapshot. MilestoneTableTest checks boundaries and selected final totals.
 
+## Farming alerts (`garden.pest_cooldown`, `garden.milestone_alert`, `garden.sowdust`, `garden.season_perk`)
+
+Nothing here speaks up until you ask for it, except one notice when your Atmospheric Filter changes
+with the season. The lines are in the Garden card's details (Left Alt).
+
+- **Pest cooldown.** The card counts down between tab list updates and says **Can spawn** at the end.
+  Turn on `alert` for one notice and a soft sound per spawn, `lead_seconds` (10) before pests can come,
+  in time for pest gear. It waits until you break crops, stays quiet at MAX PESTS and does not repeat
+  after a warp or when you change gear. The tab list rounds down to whole minutes at times: then the card
+  shows its text and no early warning comes until seconds are known. Behind in one thing: SkyHanni can
+  repeat its warning until you open the wardrobe.
+- **Crop milestone goal.** Set `goal` to a tier: the card shows the crops and time left for the crop you
+  farm. `warn` announces your goal (default), every tier or nothing, `lead_seconds` (10) before, once per
+  crop and tier. It needs five seconds of steady farming. Counts from the tab list are approximate: open
+  **Crop Milestones** once for exact ones.
+- **Sowdust.** `Sowdust/h` counts farming time only. While Sowdust rises the sidebar shortens it
+  (`30.1M (+798)`), so a short number counts at the moment it steps, and a large balance needs two steps
+  or a pause. Spending, Greenhouse gains and breaks do not bend the rate. Set `goal` for the time left and
+  one notice when you have it.
+- **Atmospheric Filter.** Shows the perk of the season and the time left, for owners only: open your
+  Accessory Bag once with the filter in it. The text comes from your item's lore, so an upgraded filter
+  shows its own numbers. Reading every bag page without finding it removes the line.
+
+| Value or trigger | Meaning |
+| --- | --- |
+| `garden.pest_ready_in` | Seconds until pests can spawn, 0 when they can, absent at MAX PESTS or while only minutes are known |
+| `garden.pest_ready_soon` (`seconds`) | Once per spawn while farming, also with the notice off |
+| `garden.milestone.goal`, `garden.milestone.goal_remaining`, `garden.milestone.goal_eta` | Tier, crops and seconds, while farming below the goal |
+| `garden.milestone.soon` (`crop`, `tier`, `seconds`) | With each warning |
+| `garden.sowdust`, `garden.sowdust_per_hour`, `garden.sowdust_goal_eta` | The whole balance (absent while shortened), rate and seconds |
+| `garden.sowdust_goal` (`goal`) | The goal is reached |
+| `garden.season`, `garden.season_perk`, `garden.season_left` | Season, perk text and seconds left |
+| `garden.season_changed` (`season`, `perk`) | The season changes while you play |
+| `garden.visitor_queue_full` | The tab list says that no more visitors fit |
+
+**Not verified yet:** how the pest cooldown counts and rounds live, whether swapping gear moves it, the
+Sowdust line while farming (from SkyHanni's examples), and whether Filter Upgrade changes the numbers in the lore.
+
 ## Best crop to farm (#313)
 
 Open **Crop Milestones** in the Garden to compare every known unfinished crop beside the menu.
@@ -1156,7 +1194,6 @@ First readings after activation, a world change or a profile switch are quiet.
 - Reading the unrecorded per-source page or ranking Copper upgrades.
 - Separating reforge, gem and Farming for Dummies within colour-free item lore, or rewriting tool tooltips.
 - Separate Dedication, Turbo, Collection Analysis and Green Thumb rows. Anything outside the printed stats stays in Other. Use the community wiki and patch notes over mod constants for future work.
-- Fortune needed per medal. Follow up in `garden.contest_medals` using `garden.fortune.<crop>`.
 
 ## For developers
 
@@ -1346,6 +1383,10 @@ The logbook sums entries with both counters across pages opened this visit to th
 Reopening a page updates it. The panel hides the rate until all pages are read.
 “Not accepted” subtracts accepted and currently waiting visitors from visits, floored
 at zero. It includes departures. The panel names up to three visitors with no accepts.
+
+An offer that says **This Visitor has been Charmed!** is remembered per profile. The panel then
+counts **Charmed**, and the hover card says so. Turn on `mark_uncharmed` (off by default) to colour
+the visitors whose offer has not shown it yet: one you charmed counts from the next offer you open.
 
 ### Settings
 
@@ -1617,7 +1658,7 @@ and fortune glyph, `garden.crop` against the tab crops, and both cards beside th
 ### Not in this run
 
 `garden.shops` owns balances and Anita. See [Contest medal pace](#contest-medal-pace-gardencontest_medals)
-for thresholds and time needed. No chat changes, Finnegan mark, speed summary, upcoming list, calendar
+for thresholds and time needed. No chat changes, Finnegan mark, speed summary, calendar
 or sidebar changes, website, click, claim, warp, key, command, input field, sign, title,
 sound or API addition.
 
@@ -1670,9 +1711,63 @@ Farming Islands participation should count.
 
 ### Not in this run
 
-Garden only. Fortune needed requires a total-fortune reader. Community records need
-consent and a cached, opt-in core service. No upcoming planning, calendar marks,
-Zorro's Cape or claim guards, chat changes, commands, network or input handling.
+Garden only. Community records need consent and a cached, opt-in core service.
+No chat changes, commands, network or input handling.
+
+### Fortune each medal needs
+
+While you farm, the crop's Farming Fortune is saved with each measured pace. A target out of
+reach then reads `needs ~515 Fortune (+115)` instead of `needs 1.3x pace`, and hovering a contest
+in **Your Contests** lists every medal for its crop. Drops grow with 100 plus the fortune, so
+`needed = (100 + fortune) x target / (pace x 20 minutes) - 100`. Missed blocks are in the pace
+already, so no table of drops per block is used. The gap is measured from the fortune you farmed
+with, never from another reading. It stays an estimate: brackets move, and a different farm or
+more breaks changes the pace. Without a saved fortune the old wording stays. The hover belongs to
+Contest rewards and follows its hover switch. `garden.contest_medals.fortune` (on) turns this off.
+
+Not verified: whether the tab's fortune, which the pace usually goes with, includes the held tool.
+
+## Contest calendar (`garden.contest_calendar`)
+
+Open a month in the calendar on any island. Its contests are read and kept until they are over,
+across warps and restarts. The panel lists the next three with your crops, says when Anita's boost
+falls on one, and counts how many of the contests left this year have been read. Days with your
+crops are marked. Your crops are the ones in Jacob's contest (`garden.contest.crops`); without a
+choice nothing is marked. Nothing is downloaded or shared: a month you did not open is not known.
+
+Settings under `garden.contest_calendar` are `panel` and `marks` (on) and `remind` (off). With
+`remind` and chosen crops, the reminder of Jacob's contest also comes outside the Garden, with the
+same `garden.contest.warn_minutes`. The two never announce one contest twice. The **Contest
+calendar** HUD card starts hidden and shows your next contest.
+
+Values: `garden.contest_planned_crops`, `garden.contest_planned_in` (seconds, whole minutes),
+`garden.contest_planned_boosted` and `garden.contest_known`. The reminder fires `garden.contest_soon`.
+
+The lore is from the recording of 2026-12-14 (Winter, Year 531). Menu lore arrives without
+resource pack icons, so the crop without a circle is the boosted one. Not verified: other months.
+
+## Zorro's Cape (`garden.contest_cape`)
+
+Zorro's Cape can add a medal, decided when you claim. While a contest with a medal waits in
+**Your Contests** and the cape is not on, a small panel says so and the claim buttons get a `!`.
+It is quiet for players who were never seen with the cape, when nothing waiting has a medal, and
+when the cloak slot is not known. The cape counts as yours for 90 days after it was last worn,
+carried or seen in storage. `garden.contest_cape.stop` (off) also stops the first click on a
+claim. Clicking again within three seconds claims without the cape.
+
+Not verified: the `Bulk Claim` button beside a waiting contest, and the cloak read after a swap.
+
+## Farming Fortune at Anita (`garden.anita_plan`)
+
+Hover **Extra Farming Fortune** at Anita for what all remaining tiers take: Gold medals (and how
+many you have), Jacob's Tickets, their price, and about how many contests that is at the medals of
+your last 20 contests (at least five read). Tier prices are from the wiki
+([guide](game/guides/jacobs-contests.md)). When the shown medal price differs from that table, or
+all tiers are bought, there is no card. A lower ticket price than the table's is applied to the
+later tiers too. Ironman, Stranded and Bingo show no coins. The rate is
+`garden.contest_gold_per_contest`, with 2 Bronze as a Silver and 4 Silver as a Gold.
+
+Not verified: tiers other than the fourth, and the wording before the first one.
 
 ## Composter upgrades (garden.composter_upgrade)
 
@@ -1745,6 +1840,10 @@ the sidebar, pests follow the vacuum or Phillip's bag line, and medal totals fro
 the sidebar or menu lore persist per profile. Open each page to refresh it.
 The book holds 12 pages of up to 60 trades each. Old pages still count.
 
+During a Grand Feast the baker's shop in the Hub gets the same card for **Kernels**. No reference has
+its title, so it is recognised by prices in Kernels. The balance comes from `Your Kernels` in a
+menu and goes up with Ted's thanks in chat (`garden.kernels`). The Garden's shops do not list it.
+
 ### Settings
 
 The feature starts on. Under `garden.shops`, `panel` and `others` start on,
@@ -1767,6 +1866,7 @@ and `garden.shop_affordable` (profitable trades within budget) clear on close.
 
 ### Not verified yet
 
+Record the Grand Bakery: its title and a cost line in Kernels (ours is built from SkyHanni's currency form).
 Record all three titles, SkyMart page names, Brass or Copper, each Cost header
 and blank line, medal plurals and spacing before xN. Capture click lines and
 replacements for unaffordable, locked, owned or stock-limited entries, amounts
@@ -1778,7 +1878,7 @@ cards fit beside the menu with a tooltip open.
 
 No changes to `skymart.csv`, `garden.coins_per_brass`, VisitorQuote or
 ComposterPayback. Resale owns slot text and hover details.
-No medal conversion, Anita upgrade planner, unclaimed contest rewards
+No medal conversion, unclaimed contest rewards
 (`farm-contest-rewards`), other Hub shops, clicks, purchases, warps or API changes.
 
 ## Farming weight (garden.weight)

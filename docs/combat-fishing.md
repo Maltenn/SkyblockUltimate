@@ -3059,6 +3059,13 @@ time. No game text, equipment guesses or server requests are involved.
   12 blocks and 1.5 seconds counts as yours (two for Double Hook). A crowded spot can fool
   this check. Other catches get one nearby title and bell after 1.5 seconds. Your catch
   alerts still come from `fishing.sea_creatures`.
+- `immune 4s` in front of the health, `Immune 4s` on the card: this boss takes no damage yet, so save the big hit. Fourteen species
+  have it for five seconds after they appear: Blue Ringed Octopus, Wiki Tiki, Great White Shark, Yeti, Phantom Fisher,
+  Grim Reaper, Fiery Scuttler, Thunder, Abyssal Miner, Nessie, Loch Emperor, Frog Prince, Silkbreeze and Giant Isopod
+  (Feesh `SeaCreatures.kt`, which calls it not fully exact). It shows only when the spawn was seen: your own catch, or
+  someone else's that turns up at full health within 20 blocks once you have been here two seconds. A hit that takes health
+  ends it early. The Fights card says the same. Nessie's second immunity at half health is left out: nothing readable says
+  when it ends.
 - The clock starts when first seen. The six-minute estimate is unverified, especially for
   creatures already nearby. Set `despawn_minutes` from 1 to 15. Your creatures get one
   warning with a minute left. Timers can continue out of sight, but boxes disappear immediately.
@@ -3189,9 +3196,48 @@ party call wording, whether `MobDied` fires, the actual radius, flat versus 3D m
 feet versus centre, which rare species share and which lower rarities qualify.
 
 Separate work covers a deliberate key to post a call (`fish-share-key` / `nav-share`),
-immunity timers (`fish-health`), roster marks (`hud-party`)
+roster marks (`hud-party`)
 and hiding share lines (`chat-hide`). There is no per-species picker. RareHighlight,
 SeaCreatureFights and RareCreatures remain unchanged.
+
+### Party catches (`fishing.party_catches`)
+
+On by default, without a sound. When a party member's mod writes a rare catch to the party, a notice says who, what and
+how far: `Finch caught Thunder · 24 m`, `River caught 2x Yeti`, `Finch cocooned Water Hydra`. It reads the lines of Feesh,
+SkyHanni, RFU and our own share key. Only species marked rare in the catch catalog count, so a joke like "I caught a cold!"
+stays chat. Nothing is ever sent.
+
+- The distance is to your friend, when they are drawn in your lobby, or to the place in our own share line.
+- A friend in another lobby gets a small line instead of a notice: there is nothing to run to yet.
+- Your own lines are left alone, and two mods writing about one catch count once (five seconds).
+- The rare creature highlight and this feature tell about one creature once: after the party line there is no second
+  `Thunder nearby`, and after that notice the party line only adds a small line with the name.
+- Silent in Dungeons and Kuudra.
+
+Under `fishing.party_catches.`: `cocoons` (on) and `sound` (off, the "something rare is near" sound). The trigger
+`fishing.party_catch` has `species`, `name`, `rarity`, `count`, `cocooned` and `distance` (-1 when not known). Player names
+are not published.
+
+**Not verified yet.** Record one party line of each mod, with a rank and without, and one with an icon behind the name.
+
+### Slugfish timer (`fishing.slugfish`)
+
+A Slugfish bites only when the bobber was in the lava for 20 seconds, down to 10 with a level 100 Slug (each level takes off
+a tenth of a second). The card counts down to the first bite that can be one: `in 8s`, `in 8s · skip this bite` when the
+game's own bite countdown ends too soon, `Next bite counts`, `Reel in`. A bite that comes too early also gets a small line.
+
+It is there only on the Crimson Isle, with the bobber in lava, while you want a Slugfish:
+
+- a faction quest in the tab list asks for one that you have not caught yet,
+- your Slug is out, or
+- it is one of the last three kinds that your next trophy rank needs.
+
+Under `fishing.slugfish.`: `when` (`wanted`, or `always` for any lava on the isle), `early` (on) and `sound` (off, two soft
+notes when the time is reached). The value is `fishing.slugfish_seconds`, the trigger `fishing.slugfish_ready` with `seconds`.
+
+**Not verified yet.** Whether the 20 seconds start at the cast or in the lava: the timer takes the later one, so it can be a
+little late and never too early. Whether a bite you let go keeps the time running. Whether other pets or gear change it.
+The Slug's effect is Skyblocker's (`FishingHudWidget.java`).
 
 ### Fishing areas (#475, `fishing.areas`)
 
@@ -3545,6 +3591,11 @@ in either order. A second catch can still count. An inventory ID fills an empty 
 regardless of stack size. Items count only once the profile id is known. If inventory arrives first, matching chat within three seconds shares
 that first count. Later snapshots leave it alone. Fish discoveries are ignored.
 
+Hovering a frog adds what Ribery gives for it, `Ribery: 16 Lotus (~16k)`: Lotus for its tier and the coins
+that Lotus sells for on the Bazaar (the NPC price where nobody trades). Shift counts the whole stack, and the
+Frogs card adds the Lotus for all frogs you carry. The amounts are the wiki's table, the same as Feesh
+`TrophyFrogs.kt`, and are not checked live. There is no slot mark: it would sit on every frog alike.
+
 While fishing is active, the Frogs card appears on Galatea or Torrhus Canyon, or anywhere for
 ten minutes after a frog chat catch or discovery. It shows species and tier totals, the last new
 tier and unseen frogs in catalogue order. Once all 12 are known, frogs with the most empty tiers
@@ -3562,8 +3613,8 @@ records the sync time, and the first change fires a sync event.
 
 #### Settings
 
-Under `fishing.trophy_frogs.`, `hud`, `new_frog_alert`, `item_fallback` and
-`menu_panel` default on, `new_tier_alert` off. `rows` defaults to 3 (1–6). `catch_line` defaults to `count`, which adds
+Under `fishing.trophy_frogs.`, `hud`, `new_frog_alert`, `item_fallback`,
+`lotus_tooltip` and `menu_panel` default on, `new_tier_alert` off. `rows` defaults to 3 (1–6). `catch_line` defaults to `count`, which adds
 `(#1 · new)` or `(#3 · dup)`. `compact` also hides duplicate Bronze lines from display while
 readers still count them. `off` keeps the original line.
 
@@ -3572,13 +3623,13 @@ readers still count them. `off` keeps the original line.
 The `trophy_frogs` tracker stores profile totals. Values under `trophy_frog.` include `cells`
 (out of 48), `found` (out of 12), `total`, `session_new`, `last_new`, `missing` (names joined by
 ` · `), `tier_masks` (one hex digit per frog, Bronze in the low bit), `synced`, `synced_minutes`
-(absent until sync), `recent` and `hud_enabled`. Triggers share the prefix and include
+(absent until sync), `held_lotus` (Lotus for the frogs in your inventory), `recent` and `hud_enabled`. Triggers share the prefix and include
 `new_tier` (frog, tier, cells, new_frog, source of chat/discovery/item), `duplicate` (frog, tier,
 count), `complete` and `synced` (changed row count).
 
 #### Not verified yet
 
-Record the catch icon, wording and punctuation, discovery tiers and order, menu title, item
+Compare the Lotus on a frog with the trade at Ribery. Record the catch icon, wording and punctuation, discovery tiers and order, menu title, item
 names, hidden rows and lore. Confirm live item IDs, inventory versus sack delivery and where
 each frog bites. The two island checks are provisional.
 
@@ -4104,6 +4155,22 @@ Open Hitman slots suppress it. Missing slot data gives no assurance of cover. Th
 of each meal has no replacement warning. Set `card`, `warn`, `warn_minutes` (3, range 1–15)
 and `warn_sound` (off).
 
+**Egglocator** (`locator`, on). During the Hunt, a use marks the one place it points at instead of all egg places: `Egg · Castle`
+with a beam and the distance, and a line along known ground (rank `SEARCH`). The first six particles are enough when they are exact.
+We fit a cubic to them and work out where the curve ends, with the launch of Diana's spade (4 blocks ahead, 3 up).
+
+- A listed or learned place within five blocks of that end is the answer. While the fit is loose, places up to 15 blocks away count
+  and the mark says `Egg?`. Two places that fit about equally are both marked, the second as `Or here`; after five seconds at the
+  first the line goes to the second. No known place near a clear end gives `Egg near here` at the end itself.
+- `found before` is added for a place this profile already found an egg at.
+- The mark goes when an egg is collected there, when you looked there for a second and left, when an egg that may have been this one is
+  replaced, when no eggs are left, on a warp, and after ten minutes. Collecting another egg on the way keeps a sure mark.
+- A trail that says nothing gives one small line, `Egglocator trail unclear: use it again`. A use without a trail (cooldown) says nothing.
+- Repeated positions, jumps over three blocks and particles at a bobber are left out, and a click during the flight does not cut it.
+
+Particle, count 1, speed 0 and the five seconds are from SkyHanni's `HoppityEggLocator.kt`. Never recorded by us, so the launch
+geometry and the start of the trail within five blocks of the eyes need a live check (playtest `hoppity_locator`).
+
 **Built-in places.** `data/world/hoppity_eggs.csv` holds 228 places on 15 islands (15 each, 18 in the Hub)
 from SkyHanni-REPO (MIT, commit `cf1cf3a7`, notice beside the file, rebuilt with `tools/world/build_places.py`). They are places where an egg may be: nothing on the
 mark, card or list says which one holds an egg now, and a place you have not found an egg at
@@ -4119,7 +4186,7 @@ a depth-tested outline and `Egg spot · <name>`. Visited spots get only “Found
 No live stand becomes a marker. A chat share within 400 blocks can supply one guide destination
 for two minutes or until collection. Nothing is sent or clicked.
 
-Set `markers`, `marker_range` (48, range 16–128), `through_walls` (off), `shared`, `islands`,
+Set `locator`, `markers`, `marker_range` (48, range 16–128), `through_walls` (off), `shared`, `islands`,
 `textures`, `spots_per_island` (15) and [`learned`](game-state.md#hoppity-eggs).
 [Rule values and triggers](customization.md#hoppity-egg-rules) cover meal timers, progress,
 spawns, finds, replacement warnings and new locations.
@@ -7203,7 +7270,7 @@ ask for no ways, and draw their line again by themselves when the first one ends
 | `ESCAPE` | [Matriarch](#matriarch-combatmatriarch), out of the Belly | The acid rises, and no other line knows the way out |
 | `GUARDED` | [Rescue](#rescue-missions-combatrescue), from the briefing to the first stop | A line that does not know the guard places would lead through them |
 | `ASKED` | `/sbu line`, `/sbu area`, a chat marker with `follow_chat` on | You named this very place |
-| `SEARCH` | [Hideyho](foraging.md#critter-safari-foragingsafari), [Hotspot Radar](#fishing-hotspots-fishinghotspots) | You just began it, and it is over in minutes: a guess of the radar lasts 90 seconds |
+| `SEARCH` | [Hideyho](foraging.md#critter-safari-foragingsafari), [Hotspot Radar](#fishing-hotspots-fishinghotspots), [Egglocator](#hoppity-eggs-worldhoppity_eggs) | You just began it, and it is over in minutes: a guess of the radar lasts 90 seconds |
 | `TIMED` | Rescue to the agent and on the route, [a quest that is ready](#faction-reputation-and-quests-combatcrimson_quests) to the Town Board | A time limit, or a reward to fetch today |
 | `STARTED` | The next open quest after reading the board, [Honeyhives](foraging.md#honeyhives-589) after a loot, [Floor Drops](foraging.md#floor-drops-foragingfloor_drops) after a pickup, a [Fairy Soul](#fairy-souls-worldfairy_souls) hunt (guide opened or second find), [relics](#spiders-den-relics-worldrelics) after a click or `/sbu relics`, [Enigma Souls](#enigma-souls-382) after a find or a Guide page | You are doing it now, and each ends by itself when you stop: the hunts 30 minutes after the last sign |
 | `CHOSEN` | [Gem to farm](mining.md#glacite-gem-veins-miningtunnel_gems), the line to [Critter](foraging.md#critters-395) places (`spot_beam`) | You switched it on, but it is there on every visit |
@@ -7580,7 +7647,11 @@ whether the feature holds a render limit.
   hook and near you, including casts and retrieves. Relative sounds always play.
   `sound_ids` defaults to bobber splash, throw, retrieve and generic splash.
 
-All four switches start on. Both lists accept comma-separated namespaced ids. Distance is
+- `players` (off by default) leaves other players undrawn within `player_radius` blocks of your bobber (5, from 1 to 10), so that
+  nobody stands in front of it. It starts with the cast, not with the catch, and stays three seconds between casts, so people do
+  not flicker. Your party stays visible: until the party is known nobody is hidden, for at most two seconds.
+
+The other four switches start on. Both lists accept comma-separated namespaced ids. Distance is
 a proxy for ownership, so another player's effects inside the radius can still come through.
 The filter leaves your bite marker alone. Separate bite and performance settings still apply
 through the shared strictest-wins limits. Only local drawing and playback change. No entity
@@ -7704,6 +7775,13 @@ lowest BIN, falling back to the one-day average. Missing prices add zero and inc
 `unpriced`. Prices stay fixed at catch time. Where only NPC prices count both use those, and `~` marks
 a value that misses something without one.
 
+**Dye chance** adds up a small chance for every treasure since your last dye: 1 in 1,000,000 for Good, 1 in 100,000
+for Great and 1 in 10,000 for Outstanding. `about 1.2% by now` is how many players in a hundred would have a dye after the
+same catches, and `1 in 91.7k` is one treasure at your own mix of grades. It never counts down: a long dry spell
+does not bring the dye closer. The three odds are Feesh's (`TreasureFishingTracker.kt`) and not checked against the game,
+so read them as a rough size. Older profiles kept one number for all grades: without a dye their totals are used, after
+one that number is shared out by the profile's own mix.
+
 ### Settings
 
 Under `fishing.treasure.`, `hud` and the `value` row default on. `show` defaults to
@@ -7718,7 +7796,8 @@ at the threshold. Zero disables either threshold. For example, set `dry_alert` t
 All keys below start with `fishing.treasure_`. Session values are `session`, `good`,
 `great`, `outstanding`, `per_hour`, `value`, `share` (percent after 20 reels),
 `streak` and `last` (for example `GREAT · 133,431 Coins`). Profile values are
-`total`, `best_streak`, `dry`, `dry_great`, `dry_outstanding`, `dyes` and `dry_dye`.
+`total`, `best_streak`, `dry`, `dry_great`, `dry_outstanding`, `dyes`, `dry_dye` and
+`dye_percent` (chance of a dye by now).
 
 | Trigger | Fields |
 | --- | --- |
@@ -7739,7 +7818,7 @@ Check whether other players' dye announcements reach you too.
 ### Not in this run
 
 Double hook streaks, sharks per festival and Moby-Ducks belong to fish-records.
-There is no proven Treasure Dye chance for an expected reel count. This feature
+The Treasure Dye odds are unproven, so there is no expected reel count. This feature
 doesn't read Treasure Chance from stats, share streaks with a party or post to chat.
 
 ## Ready to fish (#568, `fishing.ready_check`)

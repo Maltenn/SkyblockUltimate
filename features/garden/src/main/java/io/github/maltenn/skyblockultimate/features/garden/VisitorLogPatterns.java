@@ -29,5 +29,9 @@ final class VisitorLogPatterns {
     static final TextPattern COUNT = TextPattern.of("menu.garden.logbook_accepted",
             "Offers Accepted: (?<count>\\d+(?:,\\d{3})*)", "Offers Accepted: 21");
 
-    static final List<TextPattern> ALL = List.of(ACCEPTED, BONUS, TITLE, VISITED, COUNT);
+    /** The name of an item in the offer. Source: SkyHanni GardenCharmedVisitors.kt; OBSERVED */
+    static final TextPattern CHARMED = TextPattern.of("menu.garden.visitor_charmed",
+            "This Visitor has been Charmed!.*", "This Visitor has been Charmed! ❤");
+
+    static final List<TextPattern> ALL = List.of(ACCEPTED, BONUS, TITLE, VISITED, COUNT, CHARMED);
 }

@@ -141,4 +141,46 @@ class AccessoryAdviceTest {
         assertEquals(150000 - 49375, plan.coins());
         assertEquals(2, advice.details.size(), "both slots still explain themselves");
     }
+
+    /** Taking one out moves the rest up a slot, so a page read before still shows what is now on the page before it. */
+    @Test void anAccessorySeenOnTwoPagesIsOneAccessory() {
+        prices.lowestBin("RECOMBOBULATOR_3000", 6e6);
+        var book = new AccessoryBook();
+        book.put(new Page(List.of(owned(44, "EPIC", Rarity.EPIC)), List.of(), Optional.of(new Slots(37, 80)), 1, 2, ""), 1);
+        book.put(new Page(List.of(owned(10, "EPIC", Rarity.EPIC)), List.of(), Optional.of(new Slots(37, 80)), 2, 2, ""), 1);
+        var advice = new AccessoryAdvice(book, prices, ITEMS, true, 125);
+        assertEquals(1, advice.ranked.size());
+        assertEquals(4, advice.plan(100_000_000, 5).orElseThrow().mp());
+        assertEquals(6e6, advice.plan(100_000_000, 5).orElseThrow().coins());
+    }
+
+    @Test void twoMissingTiersOfOneFamilyAreOneSuggestion() {
+        prices.lowestBin(TAL, 100).lowestBin(RING, 200);
+        var advice = new AccessoryAdvice(book(List.of(), dye(10, TAL), dye(11, RING)), prices, ITEMS, false, 125);
+        assertEquals(2, advice.missing);
+        assertEquals(1, advice.ranked.size());
+        // Somebody who owns a tier of the family is shown its upgrade, never a second accessory to buy.
+        advice = new AccessoryAdvice(book(List.of(owned(12, TAL, Rarity.COMMON)), dye(11, RING)), prices, ITEMS, false, 125);
+        assertTrue(advice.ranked.stream().noneMatch(AccessoryAdvice.Candidate::needsSlot));
+    }
+
+    @Test void aFullBagStillTakesUpgrades() {
+        prices.lowestBin("A", 1).lowestBin("RECOMBOBULATOR_3000", 6e6);
+        var advice = new AccessoryAdvice(book(List.of(owned(11, "EPIC", Rarity.EPIC)), dye(10, "A")), prices, ITEMS, true, 125);
+        var plan = advice.plan(10_000_000, 0).orElseThrow();
+        assertEquals(List.of(AccessoryAdvice.Kind.RECOMB), plan.steps().stream().map(AccessoryAdvice.Candidate::kind).toList());
+        assertEquals(4, plan.mp());
+        assertTrue(advice.plan(0, 5).isEmpty(), "an empty purse buys nothing");
+    }
+
+    @Test void anUnknownAccessoryIsOnlyAHint() {
+        prices.lowestBin("A", 1);
+        var unknown = new Missing(10, "Rift Prism", "", "", "Found in The Rift.");
+        var advice = new AccessoryAdvice(book(List.of(), unknown), prices, ITEMS, true, 125);
+        assertEquals(1, advice.missing);
+        assertTrue(advice.ranked.isEmpty());
+        var shown = advice.details.get(new AccessoryAdvice.Position(1, 10));
+        assertEquals(List.of(AccessoryAdvice.Kind.HINT_ONLY), shown.stream().map(AccessoryAdvice.Candidate::kind).toList());
+        assertEquals("Found in The Rift.", shown.getFirst().hint());
+    }
 }

@@ -196,13 +196,23 @@ public final class GardenHud implements Feature {
             String eta = values.get(FarmingRate.ETA)
                     .map(s -> " · " + SkyblockCalendar.countdown(Duration.ofSeconds(s)) + " left").orElse("");
             lines.add(left == 0 ? Ui.row("Crop tier", tier + " · max")
-                    : Ui.row("To tier " + tier, String.format(Locale.ROOT, "%,d crops", left) + eta));
+                    : Ui.row("To tier " + (tier + 1), String.format(Locale.ROOT, "%,d crops", left) + eta));
             values.get(FarmingRate.PERCENT).ifPresent(p -> lines.add(Ui.meter(p.floatValue() / 100)));
         });
+        values.get(MilestoneAlert.GOAL_TIER).ifPresent(goal -> lines.add(Ui.row("To goal " + goal,
+                String.format(Locale.ROOT, "%,d crops", values.get(MilestoneAlert.GOAL_LEFT).orElse(0L))
+                        + values.get(MilestoneAlert.GOAL_ETA)
+                        .map(s -> " · " + SkyblockCalendar.countdown(Duration.ofSeconds(s)) + " left").orElse(""))));
         values.get(FarmingRate.BEST).ifPresent(hint -> lines.add(Ui.row("Fastest", hint)));
+        if (crop.isPresent()) {
+            values.get(Sowdust.PER_HOUR).ifPresent(n -> lines.add(Ui.row("Sowdust/h", compact(n))));
+            values.get(Sowdust.GOAL_ETA).ifPresent(s -> lines.add(Ui.row("Sowdust goal in",
+                    SkyblockCalendar.countdown(Duration.ofSeconds(s)))));
+        }
         shown(values, VISITORS_VISIBLE, Visitors.COUNT).ifPresent(n -> {
-            lines.add(Ui.row("Visitors", n + "/" + Visitors.MAX, n >= Visitors.MAX ? Tone.WARNING : Tone.NEUTRAL));
-            if (n < Visitors.MAX) {
+            boolean full = values.get(Visitors.FULL).orElse(false);
+            lines.add(Ui.row("Visitors", full ? n + " · full" : Long.toString(n), full ? Tone.WARNING : Tone.NEUTRAL));
+            if (!full) {
                 values.get(Visitors.NEXT).ifPresent(t -> lines.add(Ui.row("Next visitor in", t)));
             }
         });
@@ -214,7 +224,7 @@ public final class GardenHud implements Feature {
                     + (distance == 0 ? "here" : distance + " m"), Tone.WARNING));
         }, () -> pests.ifPresent(n -> values.get(Pests.PLOTS).filter(p -> n > 0 && !p.isBlank())
                 .ifPresentOrElse(p -> lines.add(Ui.row("Pests in plots", p)),
-                        () -> values.get(Pests.COOLDOWN).ifPresent(t -> lines.add(Ui.row("Next pest in", t))))));
+                        () -> pestCooldown(values, lines))));
         values.get(PestWarp.HINT_PLOT).ifPresent(name ->
                 lines.add(Ui.row("Key →", "Plot " + name, Tone.WARNING)));
         values.get(PestFinder.GUESS_PLOT).ifPresent(name -> lines.add(Ui.row("Pest trail",
@@ -244,10 +254,25 @@ public final class GardenHud implements Feature {
             values.get(ContestWatch.STARTS_IN).ifPresent(s -> lines.add(Ui.row("Contest in",
                     Span.of(Long.toString(s / 60), ThemeTokens.TEXT), Span.of("m", ThemeTokens.HUD_LABEL))));
         });
+        values.get(SeasonPerk.PERK).ifPresent(perk -> lines.add(Ui.row(values.get(SeasonPerk.SEASON).orElse("Season")
+                + values.get(SeasonPerk.LEFT).map(s -> " · " + SkyblockCalendar.countdown(Duration.ofSeconds(s))
+                + " left").orElse(""), perk)));
         if (lines.isEmpty()) {
             return Element.EMPTY;
         }
         return Ui.card(Element.EMPTY, lines);
+    }
+
+    private static void pestCooldown(ValueReader values, List<Element> lines) {
+        Optional<Long> left = values.get(PestCooldown.READY_IN);
+        String text = values.get(Pests.COOLDOWN).orElse("");
+        if (left.filter(s -> s == 0).isPresent() || PestClock.ready(text)) {
+            lines.add(Ui.row("Pests", "Can spawn", Tone.INFO));
+        } else if (left.isPresent()) {
+            lines.add(Ui.row("Next pest in", SkyblockCalendar.countdown(Duration.ofSeconds(left.get()))));
+        } else if (!text.isEmpty()) {
+            lines.add(Ui.row("Next pest in", text));
+        }
     }
 
     private static FarmIncome.Part beforePlanting(FarmIncome.Part part, long cost) {

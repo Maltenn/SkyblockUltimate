@@ -97,7 +97,7 @@ final class AccessoryAdvice {
         String id = item.id();
         var higher = chains.higher(id);
         if (!Collections.disjoint(owned.keySet(), higher)) {
-            duplicates.add(new Candidate(pos, Kind.DUPLICATE, id, name(id), 0, sell(id), item.hint()));
+            if (counts) duplicates.add(new Candidate(pos, Kind.DUPLICATE, id, name(id), 0, sell(id), item.hint()));
             return;
         }
         var choices = new ArrayList<Candidate>();

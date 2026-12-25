@@ -13,11 +13,13 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Garden visitors (roadmap area 6, feature 1), from the tab list's {@code Visitors: (5)} widget:
  * who is waiting and when the next one comes. Alerts when a new visitor arrives (off by default)
- * and when the queue is full (five waiting), since farming on then wastes visitors. Fires
+ * and when the tab list says the queue is full, since farming on then wastes visitors. How many
+ * fit is the player's own number: five, and up to ten with SkyMart's Max Occupancy. Fires
  * {@code garden.visitor_arrived} (field {@code name}). Verified in the 2026-12-14 live recording.
  */
 @RegisterFeature(id = "garden.visitors", islands = {"garden"}, ownOnly = true)
@@ -27,10 +29,10 @@ public final class Visitors implements Feature {
     public static final ValueKey<String> NEXT = ValueKey.of("garden.next_visitor", String.class);
     public static final Setting<Boolean> FULL_ALERT = Setting.toggle("garden.visitors.full_alert", true);
     public static final Setting<Boolean> ARRIVAL_ALERT = Setting.toggle("garden.visitors.arrival_alert", false);
-    /** The most visitors that can wait; a sixth waits unseen. */
-    static final int MAX = 5;
+    public static final ValueKey<Boolean> FULL = ValueKey.of("garden.visitor_queue_full", Boolean.class);
 
     private List<String> last;
+    private boolean wasFull;
 
     @Override
     public void activate(FeatureContext context) {
@@ -39,6 +41,7 @@ public final class Visitors implements Feature {
         Alerts alerts = context.service(Alerts.class);
         Triggers triggers = context.service(Triggers.class);
         last = null;
+        wasFull = false;
 
         GardenTab.watch(context, "Visitors", widget -> {
             if (widget.isEmpty()) {
@@ -46,7 +49,8 @@ public final class Visitors implements Feature {
             }
             TabWidget w = widget.get();
             List<String> waiting = waiting(w);
-            long n = count(w, waiting);
+            var coming = w.value("Next Visitor");
+            boolean isFull = full(coming);
             if (last != null) {
                 for (String name : waiting) {
                     if (!last.contains(name)) {
@@ -57,12 +61,14 @@ public final class Visitors implements Feature {
                         }
                     }
                 }
-                if (settings.get(FULL_ALERT) && n >= MAX && last.size() < MAX) {
+                if (settings.get(FULL_ALERT) && isFull && !wasFull) {
                     alerts.notice("minecraft:emerald", "Visitor queue full", 2);
                     alerts.sound(Alerts.Sound.BELL);
                 }
             }
             last = List.copyOf(waiting);
+            // The tab list can leave this line out for a moment: that is no free place.
+            if (coming.isPresent()) wasFull = isFull;
         });
     }
 
@@ -73,6 +79,10 @@ public final class Visitors implements Feature {
             if (!name.isEmpty()) waiting.add(name);
         }
         return waiting;
+    }
+
+    static boolean full(Optional<String> nextVisitor) {
+        return nextVisitor.filter(GardenPatterns.QUEUE_FULL.compiled().asMatchPredicate()).isPresent();
     }
 
     static long count(TabWidget visitors, List<String> waiting) {

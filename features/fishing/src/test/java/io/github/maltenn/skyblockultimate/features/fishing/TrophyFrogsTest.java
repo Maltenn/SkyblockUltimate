@@ -221,6 +221,28 @@ class TrophyFrogsTest {
     }
 
     @Test
+    void aFrogTellsItsLotusAndCoins() {
+        var frogs = stack("COMMON_FROG_SILVER", "Common Frog", 7);
+        var tips = game.services().tooltips();
+        assertEquals("Ribery: 16 Lotus", tips.lines(frogs).getFirst().text());
+        game.prices().bazaar("LOTUS", 1200, 1000).npc("LOTUS", 5);
+        assertEquals("Ribery: 16 Lotus (~16k)", tips.lines(frogs).getFirst().text());
+        assertEquals("Ribery: 112 Lotus (~112k)", tips.lines(frogs, true).getFirst().text());
+        game.prices().valuation(io.github.maltenn.skyblockultimate.api.price.Valuation.NPC);
+        assertEquals("Ribery: 16 Lotus (~80)", tips.lines(frogs).getFirst().text());
+        assertTrue(tips.lines(stack("BLOBFISH_SILVER", "Blobfish", 1)).stream()
+                .noneMatch(line -> line.text().contains("Lotus")));
+        game.kernel().events().post(new InventorySnapshot(Map.of(5, frogs)));
+        assertEquals(112L, values.get(HELD_LOTUS).orElseThrow());
+        chat("TROPHY FISH! You caught Blobfish BRONZE!");
+        assertTrue(content(values).toString().contains("112 Lotus"));
+        game.kernel().events().post(new InventorySnapshot(Map.of()));
+        assertFalse(content(values).toString().contains("Lotus"));
+        game.kernel().settings().set(LOTUS_TOOLTIP, false);
+        assertTrue(tips.lines(frogs).isEmpty());
+    }
+
+    @Test
     void completeOnce() {
         var events = listen("complete");
         for (var frog : FrogCatalog.all()) for (var tier : TrophyTier.values()) {

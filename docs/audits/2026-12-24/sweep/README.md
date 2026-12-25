@@ -2,6 +2,7 @@
 
 Every feature area, the engine, the launcher, the tools, the backend and the website were read for bugs by one reviewer
 each (reports 01 to 31). Fourteen more then went across the whole mod, each with one question (reports r2-01 to r2-14).
+Four more read what other work had merged that day and the joined result (reports r3-a to r3-d).
 Every fix has a test that failed on the old code, unless its report says otherwise. About 200 fixes.
 
 | What went wrong most | Where |

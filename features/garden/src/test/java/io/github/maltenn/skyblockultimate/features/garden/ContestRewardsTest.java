@@ -78,6 +78,16 @@ class ContestRewardsTest {
         game.accept(new Facts.MenuContents(1, List.of(items)));
     }
 
+    @Test void medalsPerContestNeedsFiveContests() {
+        profile(1);
+        open("Your Contests", GOLD, SILVER, OLD);
+        assertTrue(values.get(GOLD_RATE).isEmpty());
+        open("Your Contests", GOLD, SILVER, OLD, item(13, "Spring 4th, Year 471", "Wheat Contest"),
+                item(14, "Spring 7th, Year 471", "Wheat Contest", "You placed in the DIAMOND bracket!"));
+        // 1 Gold, 1 Silver, 1 Bronze, nothing, and 1 Gold with 1 Silver.
+        assertEquals((1 + 0.25 + 0.125 + 1.25) / 5, values.get(GOLD_RATE).orElseThrow(), 1e-9);
+    }
+
     @Test void wonOnlyAfterAllPagesAndClaim() {
         profile(1);
         var key = io.github.maltenn.skyblockultimate.api.value.ValueKey.of("garden.contest_won_gold", Long.class);

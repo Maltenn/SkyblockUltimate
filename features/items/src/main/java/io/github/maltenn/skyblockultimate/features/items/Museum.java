@@ -95,6 +95,12 @@ public final class Museum implements Feature {
                 rank(read.category);
             }
         });
+        // Saved pages can be there before the item list and the prices are.
+        ctx.on(PricesUpdated.class, ignored -> {
+            if (profile == null) return;
+            catalog();
+            publish();
+        });
         ctx.on(InventorySnapshot.class, snapshot -> {
             inventory = snapshot.slots().values();
             if (profile != null) flagInventory();
