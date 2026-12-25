@@ -233,6 +233,23 @@ class MobReaderTest {
     }
 
     @Test
+    void anAlphaChiefIsNotTheBossItFightsFor() {
+        var chief = read(body(1, 0, 64, 0, .6, .85), tag(2, "☠ Howling Wolf 3M/3M❤", 0, 65.2, 0),
+                tag(3, "Me's SLAYER BOSS", 0, 64.9, 0)).getFirst();
+        assertEquals("Howling Wolf", chief.name());
+        assertFalse(chief.boss());
+        assertTrue(chief.ownedByPlayer());
+        // The soul inside it: the boss's own line counts, whichever of the two hangs higher.
+        for (double y : new double[] {65.8, 65.0}) {
+            var soul = read(body(1, 0, 64, 0, .6, .85), tag(2, "☠ Howling Wolf 3M/3M❤", 0, 65.4, 0),
+                    tag(4, "☠ Packmaster Soul 41.2M/60M❤", 0, y, 0), tag(3, "Me's SLAYER BOSS", 0, 64.8, 0)).getFirst();
+            assertEquals("Packmaster Soul", soul.name());
+            assertTrue(soul.boss());
+            assertEquals(41_200_000L, soul.health().orElseThrow());
+        }
+    }
+
+    @Test
     void groupsANameTagWithTheBodyUnderIt() {
         List<Mob> mobs = read(
                 body(10, 5, 64, 5, 0.6, 1.95),

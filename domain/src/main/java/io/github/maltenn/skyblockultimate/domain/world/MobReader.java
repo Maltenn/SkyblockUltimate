@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.world.DeployablePatterns;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.skyblock.DojoPatterns;
 import io.github.maltenn.skyblockultimate.api.world.DungeonTags;
+import io.github.maltenn.skyblockultimate.api.world.SlayerTags;
 import io.github.maltenn.skyblockultimate.api.world.TreePatterns;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -59,7 +60,8 @@ public final class MobReader {
             "[Lv90] Zombie 2,000/2,000❤", "☠ Voidgloom Seraph 15M❤", "[Lv1] Yeti 1.5M/2M❤", "Revenant Horror",
             "[Lv655] ☠ Voidgloom Seraph IV 94 Hits", "[Lv655] ☠ Voidgloom Seraph IV 143.2M/210M❤",
             "[Lv396] ☠ Tarantula Broodfather V 6.3M/10M❤", "[Lv377] ☠ Atoned Horror 4.1M/10M❤",
-            "[Lv396] ☠ Conjoined Brood 12.4M/20M❤", "Bloodfiend III 312/1,800❤ ҉",
+            "[Lv396] ☠ Conjoined Brood 12.4M/20M❤", "☠ Packmaster Soul 41.2M/60M❤",
+            "Bloodfiend III 312/1,800❤ ҉",
             "Wither Husk 500M", "[Lv10] ⚓♃ Sea Guardian 4,250/5,000", "﴾ Storm ﴿",
             "﴾ [Lv200] aMage Outlawa 70M/70M ﴿", "﴾ [Lv500] Magma Boss █████████████████████████ ﴿",
             "﴾ [Lv200] Bladesoul 50M/50M ﴿", "﴾ [Lv300] Arachne 20,000/20,000 ﴿",
@@ -100,9 +102,9 @@ public final class MobReader {
 
     /** What one tag says: the owner line, or a mob's name; {@link #NONE} for anything else. */
     private record Label(String spawnedBy, String name, OptionalInt level, OptionalLong health, OptionalLong max,
-            boolean skull, boolean bracket, boolean hasHealth) {
+            boolean skull, boolean bracket, boolean hasHealth, boolean chief) {
         static final Label NONE = new Label(null, null, OptionalInt.empty(), OptionalLong.empty(), OptionalLong.empty(),
-                false, false, false);
+                false, false, false, false);
 
         /** A line with health or a level beats a bare name such as a timer-less label. */
         boolean detailed() {
@@ -114,7 +116,7 @@ public final class MobReader {
         Matcher by = patterns.compiled(SPAWNED_BY).matcher(line);
         if (by.matches()) {
             return new Label(by.group("player"), null, OptionalInt.empty(), OptionalLong.empty(), OptionalLong.empty(),
-                    false, false, false);
+                    false, false, false, false);
         }
         Matcher m = patterns.compiled(NAME).matcher(line);
         if (!m.matches()) {
@@ -122,10 +124,13 @@ public final class MobReader {
         }
         String level = m.group("level");
         String health = m.group("health");
-        return new Label(null, m.group("name").strip(),
+        String name = m.group("name").strip();
+        boolean chief = name.endsWith(" Wolf") && patterns.compiled(SlayerTags.CHIEF).matcher(name).matches();
+        // An Alpha Chief has the skull and the owner line of its Packmaster, but it is not the boss.
+        return new Label(null, name,
                 level == null ? OptionalInt.empty() : OptionalInt.of(Integer.parseInt(level)),
-                number(health), number(m.group("max")), m.group("skull") != null, m.group("bracket") != null,
-                health != null);
+                number(health), number(m.group("max")), m.group("skull") != null && !chief,
+                m.group("bracket") != null, health != null, chief);
     }
 
     public MobReader(PatternCatalog patterns) {
@@ -145,6 +150,7 @@ public final class MobReader {
         catalog.observed("Skyblocker MetalDetector.java", KEEPER);
         catalog.observed("SkyHanni MobFilter.kt, Feesh EntityUtils.kt, SBO OverlayExamples.kt", NAME);
         catalog.observed("SkyHanni MobFilter.kt jerryPattern", JERRY_OWNER);
+        catalog.observed("SkyHanni WolfSlayerFeatures.kt", SlayerTags.CHIEF);
         catalog.observed("SkyHanni MobFilter.kt / feesh DeployablesTimer.kt", SPAWNED_BY);
         catalog.observed("Skyblocker TreeBreakProgressHud.java", TreePatterns.CUTTERS);
         catalog.observed("Feesh DeployablesTimer.kt, live capture 2026-12-17", DeployablePatterns.OWNER);
@@ -158,7 +164,8 @@ public final class MobReader {
 
     /** Adds available top-line colours to colors under the resulting mob ids. */
     public List<Mob> read(Facts.Entities seen, Map<Integer, Integer> colors) {
-        labels.begin(patterns.compiled(SPAWNED_BY), patterns.compiled(NAME), patterns.compiled(JERRY_OWNER));
+        labels.begin(patterns.compiled(SPAWNED_BY), patterns.compiled(NAME), patterns.compiled(JERRY_OWNER),
+                patterns.compiled(SlayerTags.CHIEF));
         owners.begin(patterns.compiled(JERRY_OWNER));
         List<SeenEntity> bodies = new ArrayList<>();
         List<SeenEntity> tags = new ArrayList<>();
@@ -307,7 +314,9 @@ public final class MobReader {
             Label label = labels.get(line);
             if (label.spawnedBy() != null) {
                 spawnedBy = Optional.of(label.spawnedBy());
-            } else if (label.name() != null && (name == null || !name.detailed() && label.detailed())) {
+            } else if (label.name() != null && (name == null || !name.detailed() && label.detailed()
+                    // A Packmaster Soul inside a chief floats its own tags over the wolf's.
+                    || name.chief() && label.skull())) {
                 name = label;
             }
         }
@@ -316,7 +325,7 @@ public final class MobReader {
             for (String line : lines) {
                 if (line.endsWith(" pts") && patterns.compiled(DojoPatterns.TAG).matcher(line).matches()) {
                     name = new Label(null, line, OptionalInt.empty(), OptionalLong.empty(), OptionalLong.empty(),
-                            false, false, false);
+                            false, false, false, false);
                     break;
                 }
             }

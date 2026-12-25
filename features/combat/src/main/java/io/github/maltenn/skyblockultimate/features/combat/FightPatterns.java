@@ -5,9 +5,14 @@ import java.util.List;
 import java.util.Optional;
 
 final class FightPatterns {
-    /** Source: no reference; UNVERIFIED */
+    /**
+     * The countdown under your boss. Since patch 0.28 a wolf boss puts its state on the same tag.
+     * Source: SkyHanni WolfSlayerFeatures.kt; OBSERVED (short and long forms UNVERIFIED)
+     */
     static final TextPattern TIMER = TextPattern.of("name.combat.slayer_fight_timer",
-            "[0-9]{1,2}:[0-5][0-9]", "02:41", "0:09", "10:00");
+            "(?:(?<state>(?=Vulnerable|Protected|[^\\p{L}]).*[^\\p{L}\\s]) )?"
+                    + "(?<timer>[0-9]{1,2}:[0-5][0-9])", "03:58", "02:41", "0:09", "10:00",
+            "Vulnerable (2s) 1 03:18", "Vulnerable (5s) Protected (80%) 03:49");
 
     /** Source: SkyHanni SlayerApi.kt; OBSERVED */
     static final TextPattern SLAY = TextPattern.of("sidebar.combat.slayer_fight", SlayerTracker.SLAY, SlayerTracker.SLAY);
@@ -17,7 +22,7 @@ final class FightPatterns {
     /** Source: SkyHanni SlayerType.kt, Skyblocker SlayerType.java; OBSERVED */
     static final TextPattern BOSS_LINE = TextPattern.of("sidebar.combat.slayer_boss",
             "(?<boss>[A-Za-z' ]+?) (?<tier>[IVX]+)", "Revenant Horror V", "Voidgloom Seraph II",
-            "Atoned Horror V", "Conjoined Brood V", "Bloodfiend IV", "Riftstalker Bloodfiend V",
+            "Atoned Horror V", "Conjoined Brood V", "Packmaster Soul V", "Bloodfiend IV", "Riftstalker Bloodfiend V",
             "Tarantula Broodfather IV", "Inferno Demonlord IV");
     /** Source: SkyHanni DamageIndicatorManager.kt; OBSERVED */
     static final TextPattern HITS = TextPattern.of("mob.combat.slayer_hits",
@@ -38,7 +43,8 @@ final class FightPatterns {
     static Optional<String> timer(List<String> lines) {
         for (String line : lines) {
             String tag = line.strip();
-            if (TIMER.compiled().matcher(tag).matches()) return Optional.of(tag);
+            var match = TIMER.compiled().matcher(tag);
+            if (match.matches()) return Optional.of(match.group("timer"));
         }
         return Optional.empty();
     }
