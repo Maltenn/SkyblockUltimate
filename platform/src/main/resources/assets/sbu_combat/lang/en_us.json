@@ -304,6 +304,8 @@
   "skyblockultimate.feature.combat.dojo.desc": "Timers and marks for each test in the Dojo, with your rank and points to the next.",
   "skyblockultimate.feature.combat.dojo.words": "crimson isle belt force stamina mastery discipline swiftness bow helper",
   "skyblockultimate.setting.combat.dojo.menu_panel": "Best scores beside the menu",
+  "skyblockultimate.setting.combat.dojo.quest_mark": "Mark the test of your faction quest",
+  "skyblockultimate.setting.combat.dojo.quest_mark.desc": "An outline in the Dojo menu, with the rank the quest needs in the corner.",
   "skyblockultimate.setting.combat.dojo.rank_line": "Rank and points after a test",
   "skyblockultimate.setting.combat.dojo.force": "Test of Force",
   "skyblockultimate.setting.combat.dojo.stamina": "Test of Stamina",

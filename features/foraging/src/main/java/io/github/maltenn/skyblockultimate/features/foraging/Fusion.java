@@ -54,6 +54,7 @@ public final class Fusion implements Feature {
     private Tracker tracker, boxTracker;
     private Id owner;
     private Settings settings;
+    private Values values;
     private Triggers triggers;
     private Prices prices;
     private MenuPanels panels;
@@ -93,7 +94,7 @@ public final class Fusion implements Feature {
         panels = context.service(MenuPanels.class);
         overlays = context.service(SlotOverlays.class);
         clock = context.service(InstantSource.class);
-        var values = context.service(Values.class);
+        values = context.service(Values.class);
         open = context.own(values.publish(OPEN));
         output = context.own(values.publish(OUTPUT));
         fresh = context.own(values.publish(NEW));
@@ -133,6 +134,7 @@ public final class Fusion implements Feature {
             if (event.previous().isPresent()) reset();
         });
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresentOrElse(this::load, this::reset)));
+        context.own(values.observe(Attributes.HUNTING, ignored -> publish()));
         // The box saves a shard sent to it without a page being read.
         context.own(values.observe(HuntingBox.SENT_PENDING, sent -> {
             if (profile == null || sent.isEmpty()) return;
@@ -273,7 +275,7 @@ public final class Fusion implements Feature {
 
     private FusionPlan model() {
         return new FusionPlan(book, box, stored, clock.millis(), settings.get(HuntingBox.STALE_HOURS),
-                prices, settings.get(PRICE_SOURCE));
+                prices, settings.get(PRICE_SOURCE), values.get(Attributes.HUNTING).orElse(-1L));
     }
 
     private void closeViews() {

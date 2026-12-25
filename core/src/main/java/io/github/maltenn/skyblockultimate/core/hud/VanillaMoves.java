@@ -226,14 +226,18 @@ public final class VanillaMoves implements HudParts {
         return new Moved(Map.copyOf(places), Map.copyOf(moves), bottom(w, h, parts, moves));
     }
 
-    /** The action bar's text is often wider than its box: near the side of the screen it steps in, so no word is cut. */
+    /**
+     * The action bar's text is often wider than its box: near the side of the screen it steps in, so no word is
+     * cut. One wider than the screen stands in its middle, as the game has it.
+     */
     private static Move whole(Move move, Rect text, float guiWidth) {
         if (text == null) {
             return move;
         }
         Rect at = move.apply(text);
-        float in = at.x() < 0 ? -at.x() : Math.min(0, guiWidth - at.right());
-        if (in == 0 || at.width() > guiWidth) {
+        float in = at.width() > guiWidth ? guiWidth / 2 - at.centerX()
+                : at.x() < 0 ? -at.x() : Math.min(0, guiWidth - at.right());
+        if (in == 0) {
             return move;
         }
         int step = (int) (in > 0 ? Math.ceil(in) : Math.floor(in));

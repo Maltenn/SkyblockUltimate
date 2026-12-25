@@ -140,6 +140,18 @@ Read the last one before picking up anything the other side started.
   Lines of this work stand here, not in the long list above, which conflicts on every merge.
   Round 16 (#1482) went through the "still behind" column of better-than.md: past days in Earnings, several reminder times per event, market conditions
   for price alerts, "Can craft now" lists parts to craft first (a list, nothing is sent), `items.carrolyn`, `world.rift_hearts`, `/sbu bosses`, four more profile pages. A counter another module reads is a tracker of its own.
+  Round 17 (#1492) closed small gaps: to-do pictures and days of the month, one 12 or 24 hour choice for the whole mod
+  (`everyday.local_time.format`, experimental `api.time.ClockFormat`: write no time of day without it), a warning for a
+  muted narrator (`everyday.narrator_check`), who earned a traded Wizard Portal piece (`everyday.portal_owner`), an
+  invite by key after `/boop` (off), any sound for a chat word, parts from the Forge in the recipe book, your last NPC
+  trades (`items.npc_history`, `/sbu shops`), pest pace (off), a taskbar flash before a contest (off, experimental
+  `Alerts.attention()`), smooth block cracks (off, experimental `BreakCracks`), fishing profit by kind and Slayer loot
+  without a sack.
+  Round 18 (#1496) read what SkyHanni, Skyblocker, SBO, Feesh, Odin and Skysoft changed since 2026-11-20 and fixed the
+  faults we shared; verdicts per commit in [docs/audits/2026-12-25/](docs/audits/2026-12-25/) (start the next such
+  round from those dates). Coins for a tracker come from the experimental `FoundCoins.in(...)`, never from
+  `PurseChanged.difference()` alone: sales and collected auctions are no loot. Sack loot goes through `SackGains`, so
+  what a compactor makes counts once.
 
 - **Batch #1205 (2026-12-23):** City Project (`items.city_project`), Fruit Bowl (`everyday.fruit_bowl`), clear shortbows
   (`items.shortbow_overlay`, adds the experimental `CooldownShades`), Harp lanes (`items.harp`, adds the experimental

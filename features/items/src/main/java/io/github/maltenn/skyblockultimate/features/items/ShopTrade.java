@@ -17,7 +17,15 @@ record ShopTrade(SkyblockItem item, List<Cost> costs, boolean readable, boolean 
     }
 
     static Optional<ShopTrade> read(SkyblockItem item, Function<String, Optional<String>> idForName) {
-        var lore = item.lore();
+        return read(item, item.lore(), idForName);
+    }
+
+    /** The costs alone, for an icon that carries no SkyBlock item. {@link #item} is null then. */
+    static Optional<ShopTrade> costs(List<String> lore, Function<String, Optional<String>> idForName) {
+        return read(null, lore, idForName);
+    }
+
+    private static Optional<ShopTrade> read(SkyblockItem item, List<String> lore, Function<String, Optional<String>> idForName) {
         int start = -1;
         boolean click = false;
         boolean blocked = false;

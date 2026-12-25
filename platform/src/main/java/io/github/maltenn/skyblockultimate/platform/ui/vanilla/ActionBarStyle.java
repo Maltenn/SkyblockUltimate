@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.platform.ui.vanilla;
 
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.core.hud.VanillaMoves;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
@@ -10,6 +11,7 @@ import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Mover;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
 import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
+import io.github.maltenn.skyblockultimate.platform.ui.VanillaMover;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -91,9 +93,27 @@ public final class ActionBarStyle {
         }
     }
 
+    /** How wide {@code message} is on the screen: without the stats that have their own bars, with our backing. */
+    public static int drawnWidth(Component message) {
+        Font font = Minecraft.getInstance().font;
+        try {
+            Component rest = StatBars.actionBar(message);
+            if (rest == null) {
+                return 0;
+            }
+            if (!ChatStyle.actionBarOn() || !UiFonts.smooth()) {
+                return font.width(rest);
+            }
+            int width = font.width(text(rest, VanillaStyle.theme()));
+            return width <= 0 ? 0 : width + 2 * PAD_X;
+        } catch (RuntimeException | LinkageError e) {
+            return font.width(message);
+        }
+    }
+
     /** How far right of the middle the text stands so the chat's lines, drawn over it, do not hide its start. */
     private static float shift(int screenWidth, int screenHeight, int textWidth) {
-        float want = room(ChatBacking.lines(), screenWidth, screenHeight, textWidth);
+        float want = room(ChatBacking.lines(), screenWidth, screenHeight, textWidth, VanillaMover.drawing());
         if (VanillaStyle.host() == null) {
             return want;
         }
@@ -104,15 +124,22 @@ public final class ActionBarStyle {
         return Math.round(aside.value());
     }
 
-    /** @param chat the chat's lines on the screen, or null */
-    static float room(Rect chat, int screenWidth, int screenHeight, int textWidth) {
-        float half = textWidth / 2f + PAD_X;
-        float middle = screenHeight - FROM_BOTTOM;
-        if (chat == null || chat.y() >= middle + HEIGHT / 2f || chat.bottom() <= middle - HEIGHT / 2f) {
+    /**
+     * @param chat the chat's lines on the screen, or null
+     * @param move where the player moved the action bar, or null
+     */
+    static float room(Rect chat, int screenWidth, int screenHeight, int textWidth, VanillaMoves.Move move) {
+        float wide = textWidth + 2 * PAD_X;
+        Rect text = new Rect(screenWidth / 2f - wide / 2, screenHeight - FROM_BOTTOM - HEIGHT / 2f, wide, HEIGHT);
+        if (move != null) {
+            text = move.apply(text);
+        }
+        if (chat == null || chat.y() >= text.bottom() || chat.bottom() <= text.y()) {
             return 0;
         }
-        float most = Math.max(0, screenWidth / 2f - half - CHAT_GAP);
-        return Math.clamp(chat.right() + CHAT_GAP - (screenWidth / 2f - half), 0, most);
+        float most = Math.max(0, screenWidth - CHAT_GAP - text.right());
+        float room = Math.clamp(chat.right() + CHAT_GAP - text.x(), 0, most);
+        return move == null ? room : room / move.scale(); // drawn through the move's scale
     }
 
     private static FormattedCharSequence text(Component message, Theme theme) {

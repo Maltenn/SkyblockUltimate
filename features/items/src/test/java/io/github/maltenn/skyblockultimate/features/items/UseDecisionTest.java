@@ -62,6 +62,20 @@ class UseDecisionTest {
     }
 
     @Test
+    void growingItemsAskWhateverTheirPrice() {
+        var truffle = ItemReader.read(Map.of("id", "DARK_CACAO_TRUFFLE"), "Dark Cacao Truffle",
+                List.of("RARE"), 1).orElseThrow();
+        assertEquals(Optional.of("still growing"), check(truffle, 50_000, DEFAULT));
+        assertEquals(Optional.of("still growing"), check(truffle, -1, DEFAULT));
+        assertTrue(check(truffle, 50_000, new Limits(1_000_000, true, "legendary", false)).isEmpty());
+        assertTrue(UseDecision.reason(truffle, 50_000, DEFAULT, Set.of(), NameList.parse("dark_cacao_truffle"),
+                Set.of()).isEmpty());
+        var refined = ItemReader.read(Map.of("id", "REFINED_DARK_CACAO_TRUFFLE"), "Refined Dark Cacao Truffle",
+                List.of("EPIC"), 1).orElseThrow();
+        assertTrue(check(refined, 50_000, DEFAULT).isEmpty());
+    }
+
+    @Test
     void rarityFallbackOnlyForUnknownPrices() {
         for (String rarity : List.of("MYTHIC", "LEGENDARY", "")) {
             assertEquals(Optional.of("price unknown"), check(drink(rarity), -1, DEFAULT));

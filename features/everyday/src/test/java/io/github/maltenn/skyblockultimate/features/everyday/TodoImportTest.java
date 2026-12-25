@@ -35,6 +35,10 @@ class TodoImportTest {
         assertEquals("daily", rose.reset());
         assertTrue(rose.hour() == 19 || rose.hour() == 20, "midnight UTC is the evening before on Hypixel");
         assertEquals(5, rose.count());
+        assertEquals("minecraft:cake", cakes.icon());
+        assertEquals("1,15", read("{\"label\":\"x\",\"cronEnabled\":true,\"cronExpression\":\"0 0 5 1,15 * ?\"}").reset());
+        assertEquals("31", read("{\"label\":\"x\",\"cronEnabled\":true,\"cronExpression\":\"0 0 5 L * ?\"}").reset());
+        assertEquals("", read("{\"label\":\"x\",\"icon\":\"no § item\"}").icon());
         var neu = TodoBook.importShare(code("NEU:CUSTOMTODO/", """
                 {"label":"Pads","timer":90,"trigger":"","isResetOffset":false}""")).tasks().getFirst();
         assertEquals("pads · Pads · every 2m · 1 time · ticked off by you", neu.description());

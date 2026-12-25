@@ -96,6 +96,23 @@ class MuteSoundsTest {
     }
 
     @Test
+    void theNewLevelIsHeardAtOnce() {
+        var played = new java.util.ArrayList<String>();
+        var heard = new HeardSounds();
+        heard.hear(new SoundHeard(PLING, 1.5f, 1, new Vec3(0, 70, 0), false, now), "hub");
+        var list = new MuteList(settings, heard.recent(now), now, choice -> played.add(choice.spec()));
+        String id = list.entries().getFirst().id();
+        list.set(id, "level", "25");
+        list.set(id, "island", "hub");
+        list.set(id, "level", "0");
+        assertEquals(List.of("game:" + PLING + " 0.25 1.5"), played);
+        // Sounds of a resource pack may have a path.
+        id = list.add(Map.of("sound", "pack:mob/growl"));
+        list.set(id, "level", "50");
+        assertEquals("game:pack:mob/growl 0.5", played.getLast());
+    }
+
+    @Test
     void onePitchOnOneIsland() {
         hear(PLING, 2, false);
         hear(PLING, 1.4920635, false);
@@ -154,6 +171,6 @@ class MuteSoundsTest {
         for (int i = 0; i < SoundRule.MOST; i++) opened.add(Map.of("sound", "entity.test" + i));
         assertThrows(IllegalArgumentException.class, () -> opened.add(Map.of("sound", "entity.more")));
         assertEquals(SoundRule.MOST, SoundRule.parse(settings.get(MuteSounds.RULES)).size());
-        assertEquals(SoundRule.MOST, new MuteList(settings).entries().size());
+        assertEquals(SoundRule.MOST, new MuteList(settings, _ -> {}).entries().size());
     }
 }

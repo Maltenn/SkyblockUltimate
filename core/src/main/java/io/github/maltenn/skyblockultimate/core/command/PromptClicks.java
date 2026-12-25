@@ -11,7 +11,17 @@ public final class PromptClicks {
      * {@code /selectnpcoption} (Skyblocker ConfirmationPromptHelper.java, SkyHanni TrevorFeatures.kt)
      * and {@code /cb} for a ringing Abiphone (SkyHanni AbiphoneFeatures.kt).
      */
-    private static final Pattern ANSWER = Pattern.compile("/(?:chatprompt|selectnpcoption|cb) [^\\p{Cntrl}§]{1,230}");
+    private static final Pattern ANSWER = Pattern.compile("/(?:chatprompt|selectnpcoption|cb) [^\\p{Cntrl}§]{1,230}"
+            + "|/sbu-click \\d{1,18}");
+
+    /**
+     * Stands for a choice that answers with the game's own click packet instead of a command (Skyblocker
+     * ConfirmationPromptHelper.java, December 2026). The platform keeps what the number means and never sends the text.
+     */
+    public static String custom(long number) { return "/sbu-click " + number; }
+
+    /** Whether this is such a stand-in, without its slash. */
+    public static boolean isCustom(String command) { return command.startsWith("sbu-click "); }
 
     /** @param label the text between the brackets */
     public record Choice(String label, String command) {}

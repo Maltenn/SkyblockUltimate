@@ -287,4 +287,67 @@ class FarmAlertsTest {
         farm(20);
         assertEquals(before, said("Pests can spawn").size(), game.said().toString());
     }
+
+    @Test void timeBetweenPestsCountsOnlyWhileFarming() {
+        settings.set(PestCooldown.PACE, true);
+        pests(0, "READY");
+        farm(5);
+        pests(1, "2m 30s");
+        assertEquals(150L, values.get(PestCooldown.MEASURED).orElseThrow());
+        assertTrue(values.get(PestCooldown.AVERAGE).isEmpty(), "one spawn is no gap");
+        farm(200);
+        pests(3, "2m 0s");
+        assertEquals(200L, values.get(PestCooldown.AVERAGE).orElseThrow());
+        assertEquals(120L, values.get(PestCooldown.MEASURED).orElseThrow());
+        farm(5);
+        pests(4, "1m 55s");
+        assertEquals(200L, values.get(PestCooldown.AVERAGE).orElseThrow(), "the rest of the same spawn");
+        farm(10);
+        seconds(300);
+        farm(10);
+        pests(5, "2m 0s");
+        assertEquals(200L, values.get(PestCooldown.AVERAGE).orElseThrow(), "a break");
+        farm(100);
+        garden(ONE);
+        pests(5, "READY");
+        farm(3);
+        pests(6, "2m 0s");
+        assertEquals(200L, values.get(PestCooldown.AVERAGE).orElseThrow(), "a warp");
+        farm(240);
+        pests(7, "2m 0s");
+        assertEquals(220L, values.get(PestCooldown.AVERAGE).orElseThrow());
+        garden(TWO);
+        assertTrue(values.get(PestCooldown.AVERAGE).isEmpty());
+        assertTrue(values.get(PestCooldown.MEASURED).isEmpty());
+        garden(ONE);
+        assertEquals(120L, values.get(PestCooldown.MEASURED).orElseThrow());
+    }
+
+    @Test void pausedTrackersMeasureNoPests() {
+        game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class).setPaused(true);
+        pests(0, "READY");
+        farm(5);
+        pests(1, "2m 30s");
+        farm(200);
+        pests(2, "2m 30s");
+        assertTrue(values.get(PestCooldown.AVERAGE).isEmpty());
+    }
+
+    private void contest(String startsIn) {
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of("Info", "Area: Garden",
+                "Jacob's Contest:", " Starts in: " + startsIn, " \u25CB Mushroom", " \u25CB Carrot", " \u25CB Pumpkin")
+                .stream().map(GameText::of).toList()));
+    }
+
+    @Test void theTaskbarFlashesOncePerContestWhenAsked() {
+        contest("2m");
+        assertFalse(game.alerts().contains("attention"), "off by default");
+        settings.set(ContestWatch.FLASH, true);
+        now = now.plusSeconds(3600);
+        contest("2m");
+        contest("1m");
+        garden(ONE);
+        contest("1m");
+        assertEquals(1, game.alerts().stream().filter("attention"::equals).count(), game.alerts().toString());
+    }
 }

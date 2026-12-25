@@ -49,6 +49,21 @@ class FusionPlanTest {
         assertFalse(model().preview(plan("Bat", bolt)).output().orElseThrow().ready().orElseThrow());
     }
 
+    /** Molthorn is a Legendary, which needs Hunting 20. The Hunting Box says the same. */
+    @Test void aMissingHuntingLevelIsNotReady() {
+        box.merge(new BoxReading.Reading(1, 1, false, List.of(
+                new BoxShard("Molthorn", "SHARD_MOLTHORN", 5, 1, OptionalInt.of(2), Optional.empty(), false, false, 1, 3)), 0), 1);
+        var plan = plan("Molthorn", bolt);
+        for (long level : new long[]{-1, 19, 20}) {
+            var model = new FusionPlan(book, box, FusionPlan.rows(box), 2, 2, prices, "insta_sell", level);
+            var preview = model.preview(plan);
+            assertEquals(level != 19, preview.output().orElseThrow().ready().orElseThrow());
+            String card = FusionCard.confirm(model, preview).toString();
+            assertEquals(level != 19, card.contains("ready to level"), card);
+            assertEquals(level == 19, card.contains("needs Hunting 20"), card);
+        }
+    }
+
     @Test void unknownAndNpc() {
         readBox();
         var result = model().preview(plan("Condor", bat));

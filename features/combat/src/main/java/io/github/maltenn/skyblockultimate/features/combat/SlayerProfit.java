@@ -9,18 +9,21 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.item.ItemLost;
+import io.github.maltenn.skyblockultimate.api.item.ItemGained;
+import io.github.maltenn.skyblockultimate.api.item.Recipes;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.FoundCoins;
 import io.github.maltenn.skyblockultimate.api.skyblock.HelmetDrops;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.PurseChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
-import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
@@ -139,6 +142,9 @@ public final class SlayerProfit implements Feature {
     private Scheduler scheduler;
     private Triggers triggers;
     private InstantSource clock;
+    private FoundCoins found;
+    private Recipes recipes;
+    private Trackers trackers;
     private Tracker tracker;
     private SkyblockState state;
     private String key = "";
@@ -172,8 +178,11 @@ public final class SlayerProfit implements Feature {
         scheduler = context.scheduler();
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
+        found = FoundCoins.of(context);
+        recipes = context.service(Recipes.class);
         state = context.service(SkyblockState.class);
-        tracker = context.service(Trackers.class).tracker(SlayerTracker.TRACKER);
+        trackers = context.service(Trackers.class);
+        tracker = trackers.tracker(SlayerTracker.TRACKER);
         ChatPatterns chat = context.service(ChatPatterns.class);
         written = null;
         lastDrop = context.own(values.publish(LAST_DROP));
@@ -223,6 +232,10 @@ public final class SlayerProfit implements Feature {
         context.own(chat.on(context.featureId(), DROP,
                 m -> helmet.offer(m.group("item").strip(), settled -> chatDrop(m, settled.outcome()))));
         context.on(ChatReceived.class, this::sacks);
+        context.on(ItemGained.class, this::pickup);
+        context.on(ItemLost.class, item -> {
+            if (looting()) kept.book.left(item.name(), item.count(), clock.millis());
+        });
         context.on(PurseChanged.class, this::purse);
         context.scheduler().every(20, () -> {
             sync();
@@ -322,11 +335,12 @@ public final class SlayerProfit implements Feature {
     private static final Set<Long> PASSIVE_COINS = Set.of(1L, 5L);
 
     private void purse(PurseChanged event) {
-        long amount = event.difference();
-        if (amount < 0) {
-            payment(-amount, false);
-        } else if (amount > 0 && !PASSIVE_COINS.contains(amount) && settings.get(MOB_COINS) && amount <= settings.get(MOB_COINS_CAP)
-                && values.get(SkyblockValues.MENU).orElse("").isEmpty()) {
+        if (event.difference() < 0) {
+            payment(-event.difference(), false);
+            return;
+        }
+        long amount = found.in(event);
+        if (amount > 0 && !PASSIVE_COINS.contains(amount) && settings.get(MOB_COINS) && amount <= settings.get(MOB_COINS_CAP)) {
             sync();
             if (!key.isEmpty() && kept.book.canCountMob(clock.millis())) {
                 add("profit_mob_coins", kept.book.mob(amount));
@@ -365,33 +379,55 @@ public final class SlayerProfit implements Feature {
         publish();
     }
 
+    /** Whether loot can belong to a quest: one is on, or one just ended. */
+    private boolean looting() {
+        return !key.isEmpty() || kept.book.awaitingLoot();
+    }
+
+    /** Boss loot without a sack for it comes with no message at all. */
+    private void pickup(ItemGained gain) {
+        // Remembered as counted, a sack could later take back what never was.
+        if (!looting() || trackers.paused()) {
+            return;
+        }
+        sync();
+        var each = prices.worthOf(gain.priceKey());
+        var entry = kept.book.pickedUp(gain.name(), gain.count(), each.orElse(0), clock.millis(), !key.isEmpty());
+        if (entry != null && entry.count() > 0) {
+            loot("profit_drops", entry, gain.name(), each.isPresent());
+            publish();
+        }
+    }
+
+    private void takeBack(String item, long count) {
+        for (var entry : kept.book.fromSack(item, count, clock.millis())) {
+            if (SlayerLoot.token(entry.family(), item)) {
+                tracker.count("tokens_" + entry.family(), entry.count());
+            }
+            add("profit_drops", entry);
+        }
+    }
+
     private void sacks(ChatReceived event) {
         if (event.hover().isEmpty() || !state.compiled(SackPatterns.SUMMARY).matcher(event.text()).matches()) {
             return;
         }
         sync();
-        if (key.isEmpty() && !kept.book.awaitingLoot()) {
+        if (!looting()) {
             return;
         }
-        var pattern = state.compiled(SackPatterns.ROW);
-        for (String part : event.hover()) {
-            for (String line : part.split("\\n")) {
-                var row = pattern.matcher(line);
-                if (!row.matches() || !row.group("delta").startsWith("+")) {
-                    continue;
-                }
-                String item = row.group("item").strip();
-                long count = Long.parseLong(row.group("delta").replace(",", ""));
-                var each = prices.idForName(item).map(prices::worthOf).orElse(OptionalDouble.empty());
-                var entry = kept.book.sackRow(item, count, each.orElse(0), clock.millis(),
-                        !key.isEmpty(), settings.get(SACK_ITEMS).equals("all"));
-                if (entry != null && entry.count() > 0) {
-                    loot("profit_sacks", entry, item, each.isPresent());
-                    triggers.fire(Id.of("slayer.sack_loot"), Map.of("item", item, "count", entry.count(),
-                            "value", Math.round(entry.amount()), "family", entry.family(), "tier", entry.tier()));
-                }
+        var gains = SackGains.read(event.hover(), state.compiled(SackPatterns.ROW), prices::idForName, recipes);
+        gains.added().forEach((item, count) -> {
+            var each = prices.idForName(item).map(prices::worthOf).orElse(OptionalDouble.empty());
+            var entry = kept.book.sackRow(item, count, each.orElse(0), clock.millis(),
+                    !key.isEmpty(), settings.get(SACK_ITEMS).equals("all"));
+            if (entry != null && entry.count() > 0) {
+                loot("profit_sacks", entry, item, each.isPresent());
+                triggers.fire(Id.of("slayer.sack_loot"), Map.of("item", item, "count", entry.count(),
+                        "value", Math.round(entry.amount()), "family", entry.family(), "tier", entry.tier()));
             }
-        }
+        });
+        gains.removed().forEach(this::takeBack);
         close(true);
         publish();
     }

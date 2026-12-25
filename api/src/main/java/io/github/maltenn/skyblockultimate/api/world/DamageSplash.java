@@ -11,13 +11,14 @@ public final class DamageSplash {
 
     // Name tag of an invisible armor stand, read as plain text (crit digits are coloured one by one).
     // Uncommaed digits: SkyHanni REGEX-TEST; commas and suffixes: Skyblocker CompactDamageTest.java inputs;
+    // Spaces inside the frame and a decimal comma: other mods, SBO LootshareDisplay.kt normalizeSplash;
     // k/M/B: SBO LootshareDisplay.kt and Skysoft DamageSplashText.kt accept compacted splashes.
     /** Source: SkyHanni DamageIndicatorManager.kt (damage), Skyblocker CompactDamage.java, SBO LootshareDisplay.kt; OBSERVED */
     public static final TextPattern PATTERN = TextPattern.of("combat.damage_splash",
-            "(?<frame>[✧✯]?)(?<amount>(?:[0-9]{1,3}(?:,[0-9]{3})++|[0-9]++)(?:\\.[0-9]+)?[kKmMbB]?)"
-                    + "(?<close>[✧✯]?)(?<suffix>[❤⚔☄♞+✷ﬗ✧✯]*)",
+            "(?<frame>[✧✯]?)(?:(?<=[✧✯]) )?(?<amount>(?:[0-9]{1,3}(?:,[0-9]{3})++|[0-9]++)"
+                    + "(?:\\.[0-9]+|,[0-9]{1,2}(?=[kKmMbB]))?[kKmMbB]?)(?: (?=[✧✯]))?(?<close>[✧✯]?)(?<suffix>[❤⚔☄♞+✷ﬗ✧✯]*)",
             "86761", "✧3470472✧", "133,972⚔", "✧4,949✧☄", "✧7,214✧", "179,481,824,995",
-            "✧1.25M✧✷", "3.5kﬗ+", "2B",
+            "✧1.25M✧✷", "3.5kﬗ+", "2B", "✧ 3,7M ✧", "✧3,7M✧",
             "12,345", "987", "✧1,234,567✧", "✯98,765,432✯", "5,000❤", "✧45,210✧♞");
 
     public record Splash(long amount, String frame, String close, String suffix) {
@@ -39,7 +40,11 @@ public final class DamageSplash {
             return Optional.empty();
         }
         try {
-            String raw = match.group("amount").replace(",", "");
+            String raw = match.group("amount");
+            // One comma before k, M or B is a decimal comma ("3,7M", "3,750M"). Shortened numbers have no thousands.
+            boolean decimal = Character.isLetter(raw.charAt(raw.length() - 1)) && raw.indexOf('.') < 0
+                    && raw.indexOf(',') == raw.lastIndexOf(',');
+            raw = raw.replace(",", decimal ? "." : "");
             int power = switch (raw.charAt(raw.length() - 1)) {
                 case 'k', 'K' -> 3;
                 case 'm', 'M' -> 6;

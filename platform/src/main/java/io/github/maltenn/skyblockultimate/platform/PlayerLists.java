@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform;
 
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.alert.SoundLibrary;
 import io.github.maltenn.skyblockultimate.api.hud.SidebarLines;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -43,10 +45,8 @@ final class PlayerLists {
             Todos.TASKS.id().value(), TodoList::new,
             WarpAlias.CUSTOM.id().value(), settings -> new AliasList(settings, KeyShare::risk, AliasHost::declared),
             QuickNav.BUTTONS.id().value(), NavList::new,
-            MuteSounds.RULES.id().value(), MuteList::new,
             Reminders.LIST.id().value(), ReminderList::new,
             Radial.SLICES.id().value(), RadialList::new,
-            ChatWords.WORDS.id().value(), ChatWordList::new,
             PlayerTags.ENTRIES.id().value(), PlayerTagList::new);
 
     private PlayerLists() {}
@@ -61,6 +61,14 @@ final class PlayerLists {
         if (setting.equals(VanillaStyle.TAB_SECTIONS.id().value())) {
             // And this one what the player list holds on this island.
             return Optional.of(new TabSectionList(kernel.settings(), kernel.services().get(SkyblockState.class)));
+        }
+        // These two play what is chosen.
+        if (setting.equals(MuteSounds.RULES.id().value())) {
+            return Optional.of(new MuteList(kernel.settings(), kernel.services().get(Alerts.class)::play));
+        }
+        if (setting.equals(ChatWords.WORDS.id().value())) {
+            return Optional.of(new ChatWordList(kernel.settings(), kernel.services().get(SoundLibrary.class).files(),
+                    kernel.services().get(Alerts.class)::play));
         }
         return Optional.ofNullable(LISTS.get(setting)).map(list -> list.apply(kernel.settings()));
     }

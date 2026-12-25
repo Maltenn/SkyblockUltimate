@@ -59,16 +59,18 @@ public final class PicturesScreen extends PageScreen<PicturesPage> {
     private volatile boolean closed;
 
     /**
+     * @param clock how times of day are written ({@link io.github.maltenn.skyblockultimate.api.time.ClockFormat})
      * @param clipboard how a picture gets into the clipboard, or null where it cannot
      * @param newest whether to start with the newest picture large
      * @param back the screen to return to, or null for the game
      */
-    public PicturesScreen(HudHost host, ScreenshotQueue.Sink clipboard, boolean newest, Supplier<Screen> back) {
-        this(host, new Actions(), clipboard, newest, back);
+    public PicturesScreen(HudHost host, String clock, ScreenshotQueue.Sink clipboard, boolean newest, Supplier<Screen> back) {
+        this(host, clock, new Actions(), clipboard, newest, back);
     }
 
-    private PicturesScreen(HudHost host, Actions actions, ScreenshotQueue.Sink clipboard, boolean newest, Supplier<Screen> back) {
-        super("Screenshots", host, new PicturesPage(actions), back);
+    private PicturesScreen(HudHost host, String clock, Actions actions, ScreenshotQueue.Sink clipboard, boolean newest,
+            Supplier<Screen> back) {
+        super("Screenshots", host, new PicturesPage(actions, clock), back);
         actions.screen = this;
         this.clipboard = clipboard;
         this.newest = newest;

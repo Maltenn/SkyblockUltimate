@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.core.alert.ClientOutput;
 import net.minecraft.ChatFormatting;
 import io.github.maltenn.skyblockultimate.platform.ui.Narration;
 import net.minecraft.client.Minecraft;
+import org.lwjgl.sdl.SDLVideo;
 import net.minecraft.core.Holder;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -60,6 +61,13 @@ final class PlayerOutput implements ClientOutput {
     @Override
     public void say(String text) {
         Narration.say(text);
+    }
+
+    @Override
+    public void attention() {
+        var client = Minecraft.getInstance();
+        // Minecraft 26.4 windows are SDL's. A system that cannot flash returns false, and nothing is lost.
+        if (!client.isWindowActive()) SDLVideo.SDL_FlashWindow(client.getWindow().handle(), SDLVideo.SDL_FLASH_UNTIL_FOCUSED);
     }
 
     private final FilePlayer files = new FilePlayer(FabricLoader.getInstance().getConfigDir()

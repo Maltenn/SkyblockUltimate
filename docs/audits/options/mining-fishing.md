@@ -36,9 +36,10 @@ hotspots, wormholes, totems, barn timer, Pickobulus, drill fuel).
 
 ## Open: a feature of its own
 
-- Common sea creatures drawn faded (Feesh, SkyHanni). The slayer view builds the fading; reuse it afterwards.
-- Names above the items you fished up (Feesh).
-- Smooth block breaking from the own Mining Speed (Skyblocker).
+- ~~Common sea creatures drawn faded (Feesh, SkyHanni).~~ Done: `fishing.quiet_common`, off.
+- ~~Names above the items you fished up (Feesh).~~ Done: `fishing.catch_name`.
+- ~~Smooth block breaking from the own Mining Speed (Skyblocker).~~ Done: `mining.breakpoints.smooth_cracks`, off. Only the
+  crack picture changes.
 - Coming mining events of other lobbies (SkyHanni). Needs a server that collects them.
 - ~~Lava view on islands other than the Crimson Isle and the Crystal Hollows (SkyHanni).~~ Done for Galatea and the
   private island (2026-12-25). SkyHanni also has Kuudra and the Catacombs, where nobody fishes in lava.
@@ -46,6 +47,7 @@ hotspots, wormholes, totems, barn timer, Pickobulus, drill fuel).
 
 ## Open: small
 
+- ~~Categories in the fishing profit (SkyHanni).~~ Done: sums per kind in the details, `fishing.tracker.count_…` leaves one out.
 - ~~Hiding the own Chum Bucket (SkyHanni).~~ Done: `fishing.clutter.own_chum`, off.
 - ~~A title when a sea creature kills the player (Feesh), and for Worm the Fish (Feesh).~~ Done as small lines in
   `fishing.notices`.

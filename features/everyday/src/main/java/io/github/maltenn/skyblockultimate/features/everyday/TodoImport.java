@@ -70,11 +70,12 @@ final class TodoImport {
         String reset = "minutes";
         int hour = 0, hours = 0, minutes = 0;
         if (flag(o, "cronEnabled")) {
-            var daily = java.util.regex.Pattern.compile("0 \\d{1,2} (\\d{1,2}) (?:\\*|\\?) \\* (?:\\*|\\?)(?: \\*)?")
+            var daily = java.util.regex.Pattern.compile("0 \\d{1,2} (\\d{1,2}) (\\*|\\?|\\d{1,2}(?:,\\d{1,2})*|L) \\* (?:\\*|\\?)(?: \\*)?")
                     .matcher(string(o, "cronExpression", "").strip());
             if (!daily.matches()) throw new IllegalArgumentException("Its schedule is not once a day. Add it by hand with /sbu todo edit");
-            reset = "daily";
             hour = hypixelHour(Integer.parseInt(daily.group(1)) % 24, ZoneId.systemDefault(), Instant.now());
+            // A few hours of difference between the zones can put the reset on the day beside it, which is close enough.
+            reset = daily.group(2).matches("[*?]") ? "daily" : daily.group(2).replace("L", "last");
         } else if (flag(o, "isResetOffset")) {
             // They count from midnight UTC, tasks here from midnight on Hypixel.
             reset = "daily";
@@ -86,9 +87,11 @@ final class TodoImport {
         } else {
             minutes = (int) Math.max(1, (seconds + 59) / 60);
         }
+        String icon = string(o, "icon", "").strip();
+        if (!icon.matches("[a-z0-9_.-]{1,64}|[A-Z0-9_:;]{1,64}")) icon = "";
         var book = new TodoBook("");
         book.add(new TodoTask(ListIds.free(label, "task", 24, taken -> false), label, reset, hour, hours, count,
-                "", "", "", chat, List.of(), minutes));
+                "", "", "", chat, List.of(), minutes, icon));
         return book;
     }
 

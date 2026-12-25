@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.item.ItemKeyPressed;
+import io.github.maltenn.skyblockultimate.api.item.ProductNames;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.Arrays;
@@ -11,7 +12,10 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 final class WikiTitles {
-    record WikiTarget(String title, String query) {}
+    /** @param plain the page on the old official wiki, where an enchantment's page is only its name */
+    record WikiTarget(String title, String query, String plain) {
+        WikiTarget(String title, String query) { this(title, query, title); }
+    }
 
     /** Source: SkyHanni PetStoragePatterns.kt; OBSERVED */
     static final TextPattern PET = TextPattern.of("items.wiki.pet",
@@ -66,13 +70,22 @@ final class WikiTitles {
         }
         var pet = PET.compiled().matcher(query);
         String title;
+        String plain = null;
         if (pet.matches()) {
             title = pet.group("pet") + " Pet";
         } else if (event.item().flatMap(SkyblockItem::pet).isPresent()) {
             title = query + " Pet";
         } else if (id.equals("ENCHANTED_BOOK")) {
             var keys = event.item().orElseThrow().enchantments().keySet();
-            title = keys.size() == 1 ? enchant(keys.iterator().next()) : "Enchanted Book";
+            title = "Enchanted Book";
+            if (keys.size() == 1) {
+                String key = keys.iterator().next();
+                String name = EnchantBooks.load().find(key).map(EnchantBooks.Book::name)
+                        .orElseGet(() -> ProductNames.enchantmentName(key));
+                title = name + " Enchantment";
+                // The other Wisdom is a stat. Source: NotEnoughUpdates-REPO items, the link of ULTIMATE_WISDOM.
+                plain = name.equals("Wisdom") ? "Wisdom (Enchantment)" : name;
+            }
         } else if (!id.isEmpty()) {
             title = catalog.apply(id).filter(s -> !s.isBlank()).orElse(query);
         } else {
@@ -80,13 +93,6 @@ final class WikiTitles {
             title = bonus.matches() ? bonus.group("event") : query;
             if (ItemPatterns.ELECTION.compiled().matcher(title).matches()) title = "Mayor";
         }
-        return Optional.of(new WikiTarget(title, query));
-    }
-
-    private static String enchant(String key) {
-        String name = key.startsWith("ultimate_") ? key.substring(9) : key;
-        return Arrays.stream(name.split("_")).filter(word -> !word.isEmpty())
-                .map(word -> Character.toUpperCase(word.charAt(0)) + word.substring(1))
-                .collect(Collectors.joining(" ")) + " Enchantment";
+        return Optional.of(new WikiTarget(title, query, plain == null ? title : plain));
     }
 }

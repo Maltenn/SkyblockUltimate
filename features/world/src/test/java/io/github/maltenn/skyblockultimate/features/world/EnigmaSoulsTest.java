@@ -343,11 +343,23 @@ class EnigmaSoulsTest {
         feet = new Vec3(-108, 100, 123);
         zonePage("Wyld Woods", "Between Branches", "Next to Enigma");
         assertEquals("Next to Enigma Soul", values.get(EnigmaSouls.NEAREST).orElseThrow());
-        assertTrue(labels().contains("Between Branches Soul · needs Larva Silk"), labels());
-        events.post(new InventorySnapshot(Map.of(0, new SkyblockItem("LARVA_SILK", Optional.empty(), "Larva Silk", List.of(), 1,
-                Optional.empty(), "", false, Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.empty(), Map.of()))));
+        assertTrue(labels().contains("Between Branches Soul · needs Silkwire Stick and 2 Larva Silk"), labels());
+        events.post(new InventorySnapshot(Map.of(0, silk(1), 1, item("SILKWIRE_STICK", 1))));
+        game.ticks(20);
+        assertTrue(labels().contains("needs 2 Larva Silk"), "the stick is there, a wire takes two: " + labels());
+        events.post(new InventorySnapshot(Map.of(0, silk(2))));
+        game.ticks(20);
+        assertTrue(labels().contains("needs Silkwire Stick"), "silk alone spans no wire: " + labels());
+        events.post(new InventorySnapshot(Map.of(0, silk(2), 1, item("SILKWIRE_STICK", 1))));
         game.ticks(20);
         assertFalse(labels().contains("needs"), labels());
+    }
+
+    private static SkyblockItem silk(int count) { return item("LARVA_SILK", count); }
+
+    private static SkyblockItem item(String id, int count) {
+        return new SkyblockItem(id, Optional.empty(), id, List.of(), count,
+                Optional.empty(), "", false, Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.empty(), Map.of());
     }
 
     /** A renamed soul or zone would lose its place in the order without a word. */

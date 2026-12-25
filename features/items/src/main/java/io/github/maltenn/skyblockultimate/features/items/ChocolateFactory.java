@@ -33,6 +33,9 @@ public final class ChocolateFactory implements Feature, Tooltips.ShiftProvider {
     public static final Setting<Boolean> BARN = Setting.toggle(ID + ".barn", true);
     public static final Setting<Long> BARN_LOW = Setting.wholeNumber(ID + ".barn_low", 4, 0, 20).onlyIf(BARN);
 
+    /** One line when the place on the all-time leaderboard changed since the last one. */
+    public static final Setting<Boolean> PLACE_CHANGE = Setting.toggle(ID + ".place_change", false);
+
     private static final ValueKey<Long> ACTIVE = ValueKey.of("everyday.time_tower_active", Long.class);
     public static final ValueKey<String> BEST = ValueKey.of("items.chocolate_upgrade_best", String.class);
     public static final ValueKey<Long> BEST_COST = ValueKey.of("items.chocolate_upgrade_best_cost", Long.class);
@@ -49,6 +52,7 @@ public final class ChocolateFactory implements Feature, Tooltips.ShiftProvider {
     public static final ValueKey<Long> FULL_IN = ValueKey.of("items.chocolate_full_in", Long.class);
     public static final ValueKey<Boolean> CHECKED = ValueKey.of("items.chocolate_upgrade_checked", Boolean.class);
     public static final ValueKey<Long> BARN_FREE = ValueKey.of("items.barn_free", Long.class);
+    public static final ValueKey<Long> PLACE = ValueKey.of("items.chocolate_place", Long.class);
     public static final ValueKey<Element> CARD = ValueKey.of("items.chocolate_factory_card", Element.class);
 
     private ValuePublisher<String> best;
@@ -81,6 +85,7 @@ public final class ChocolateFactory implements Feature, Tooltips.ShiftProvider {
     private ChocolateWallet wallet;
     private Plan plan;
     private BarnSpace barn;
+    private ChocolatePlace place;
     private long active;
     private boolean baseline = true, warned;
     private final Set<String> announced = new HashSet<>();
@@ -123,6 +128,7 @@ public final class ChocolateFactory implements Feature, Tooltips.ShiftProvider {
         checked = context.own(values.publish(CHECKED));
         card = context.own(values.publish(CARD));
         barn = new BarnSpace(context);
+        place = new ChocolatePlace(context);
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Chocolate Factory")
                 .placement(Placement.below(Id.of("items.hoppity_rabbits"), 4)).hiddenByDefault()
                 .show(Show.WHEN_ACTIVE).happening(v -> v.get(CARD).isPresent())
@@ -234,6 +240,7 @@ public final class ChocolateFactory implements Feature, Tooltips.ShiftProvider {
         }
         open = menu;
         barn.read(menu, reading);
+        place.read(menu);
         goal.allTime(menu);
         if (!baseline && plan != null) bought(reading);
         if (!warned && reading.upgrades().stream().anyMatch(FactoryRead.Upgrade::mismatch)) {

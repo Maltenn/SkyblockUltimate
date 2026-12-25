@@ -61,13 +61,13 @@ public final class Todos implements Feature {
     public static final Setting<Boolean> ALL_DONE_ALERT = Setting.toggle(ID + ".all_done_alert", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", true);
 
-    private record Row(String id, String label, String status, Tone tone) {}
+    private record Row(String id, String label, String status, Tone tone, String icon) {}
     private record Card(int done, int total, List<Row> rows, int more, boolean invalidZone) {}
     private static final ValueKey<Card> CARD = ValueKey.of("todos.card", Card.class);
     private static final Card PREVIEW = new Card(1, 3, List.of(
-            new Row("runs", "Dungeon runs", "2/5", Tone.NEUTRAL),
-            new Row("minions", "Collect minions", "Open", Tone.NEUTRAL),
-            new Row("fetchur", "Fetchur", "Done · resets in 4h 12m", Tone.SUCCESS)), 0, false);
+            new Row("runs", "Dungeon runs", "2/5", Tone.NEUTRAL, ""),
+            new Row("minions", "Collect minions", "Open", Tone.NEUTRAL, ""),
+            new Row("fetchur", "Fetchur", "Done · resets in 4h 12m", Tone.SUCCESS, "")), 0, false);
 
     /** Ticks made before the game named a profile, as in the main lobby: they belong to the first one it names. */
     private static final class Lobby {
@@ -385,7 +385,7 @@ public final class Todos implements Feature {
             if (state.progress() < task.count()) {
                 boolean multiple = task.count() > 1;
                 rows.add(new Row(task.id(), task.label(), multiple ? state.progress() + "/" + task.count() : "Open",
-                        Tone.NEUTRAL));
+                        Tone.NEUTRAL, task.icon()));
             } else {
                 var reset = TodoClock.nextReset(task, now, zone, Optional.of(Instant.ofEpochMilli(state.finishedAtMillis())));
                 String status = "Done";
@@ -394,7 +394,7 @@ public final class Todos implements Feature {
                     soonest = Math.min(soonest, left);
                     status += " · resets in " + (left < 3600 ? TimerFormat.compact(left) : left / 3600 + "h " + left / 60 % 60 + "m");
                 }
-                completed.add(new Row(task.id(), task.label(), status, Tone.SUCCESS));
+                completed.add(new Row(task.id(), task.label(), status, Tone.SUCCESS, task.icon()));
             }
         }
         int size = rows.size() + completed.size();
@@ -418,7 +418,8 @@ public final class Todos implements Feature {
         var rows = new ArrayList<Element>();
         boolean hover = reader.get(HudWidget.HOVERED).orElse(false);
         for (var row : c.rows) {
-            rows.add(Ui.row(row.label, row.status, row.tone));
+            rows.add(row.icon.isEmpty() ? Ui.row(row.label, row.status, row.tone)
+                    : Ui.itemRow(row.icon, row.label, row.status, row.tone));
             if (hover && row.tone != Tone.SUCCESS) rows.add(Ui.hint("/sbu todo done " + row.id));
         }
         if (c.more > 0) rows.add(Ui.hint("+" + c.more + " more"));

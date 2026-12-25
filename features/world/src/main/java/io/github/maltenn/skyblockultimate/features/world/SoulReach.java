@@ -28,16 +28,19 @@ final class SoulReach {
     private record Need(String text, String id, int count) {}
 
     private static final Need BLOWGUN = new Need("Berberis Blowgun", "BERBERIS_BLOWGUN", 1);
-    private static final Need SILK = new Need("Larva Silk", "LARVA_SILK", 1);
+    private static final Need STICK = new Need("Silkwire Stick", "SILKWIRE_STICK", 1);
+    private static final Need SILK = new Need("2 Larva Silk", "LARVA_SILK", 2);
     private static final Need HORSEZOOKA = new Need("Horsezooka", "HORSEZOOKA", 1);
     private static final Need FRIEND = new Need("a second player", "", 0);
-    private static final Map<String, Need> NEEDS = Map.ofEntries(
-            Map.entry("Farm Balloons", BLOWGUN), Map.entry("Plaza Balloons", BLOWGUN), Map.entry("Castle Balloons", BLOWGUN),
-            Map.entry("Mountain Balloons", BLOWGUN), Map.entry("Between Branches", SILK), Map.entry("Between Roofs", SILK),
-            Map.entry("Between Cooler Roofs", SILK), Map.entry("Between Towers", SILK),
-            Map.entry("Behind a Living Wall", HORSEZOOKA), Map.entry("Walk of Fame", HORSEZOOKA),
-            Map.entry("Tough Bark", new Need("20 Muted Bark", "MUTED_BARK", 20)),
-            Map.entry("Two Plates", FRIEND), Map.entry("2 Players Soul", FRIEND));
+    /** The stick spans the wire, and each wire takes its silk. */
+    private static final List<Need> WIRE = List.of(STICK, SILK);
+    private static final Map<String, List<Need>> NEEDS = Map.ofEntries(
+            Map.entry("Farm Balloons", List.of(BLOWGUN)), Map.entry("Plaza Balloons", List.of(BLOWGUN)), Map.entry("Castle Balloons", List.of(BLOWGUN)),
+            Map.entry("Mountain Balloons", List.of(BLOWGUN)), Map.entry("Between Branches", WIRE), Map.entry("Between Roofs", WIRE),
+            Map.entry("Between Cooler Roofs", WIRE), Map.entry("Between Towers", WIRE),
+            Map.entry("Behind a Living Wall", List.of(HORSEZOOKA)), Map.entry("Walk of Fame", List.of(HORSEZOOKA)),
+            Map.entry("Tough Bark", List.of(new Need("20 Muted Bark", "MUTED_BARK", 20))),
+            Map.entry("Two Plates", List.of(FRIEND)), Map.entry("2 Players Soul", List.of(FRIEND)));
 
     private SoulReach() {}
 
@@ -60,12 +63,23 @@ final class SoulReach {
 
     /** What the player still has to bring, or null. An inventory not seen yet may hold everything. */
     static String needs(String soul, InventorySnapshot inventory) {
-        Need need = inventory == null ? null : NEEDS.get(soul);
-        if (need == null) return null;
-        if (need.id().isEmpty()) return need.text();
+        var needs = inventory == null ? null : NEEDS.get(soul);
+        if (needs == null) return null;
+        StringBuilder missing = null;
+        for (Need need : needs) {
+            if (has(need, inventory)) continue;
+            if (missing == null) missing = new StringBuilder();
+            else missing.append(" and ");
+            missing.append(need.text());
+        }
+        return missing == null ? null : missing.toString();
+    }
+
+    private static boolean has(Need need, InventorySnapshot inventory) {
+        if (need.id().isEmpty()) return false;
         int have = 0;
         for (SkyblockItem item : inventory.slots().values()) if (item.id().equals(need.id())) have += item.count();
-        return have >= need.count() ? null : need.text();
+        return have >= need.count();
     }
 
     static java.util.Set<String> souls() {

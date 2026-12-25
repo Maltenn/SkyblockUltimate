@@ -87,7 +87,7 @@ public final class DianaHistory implements Feature, ModCommands.Command {
         var trackers = context.service(Trackers.class);
         var mobs = trackers.tracker(DianaCreatures.TRACKER);
         reader = new DianaArchive.Reader(trackers.tracker(DianaLoot.TRACKER)::label,
-                key -> Math.round(mobs.total(key)), prices::worthOf, settings.get(DianaLoot.CROWN), hidden());
+                key -> Math.round(mobs.total(key)), prices::worthOf, DianaLoot.crownCounts(settings, prices), hidden());
         var now = clock.instant();
         current = MythTerm.termYear(now);
         archive = reader.read(now, settings.get(PRICES).equals("then"), settings.get(MINUTES));

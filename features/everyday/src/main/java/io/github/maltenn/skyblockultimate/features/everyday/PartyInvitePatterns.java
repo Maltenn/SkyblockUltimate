@@ -32,6 +32,11 @@ final class PartyInvitePatterns {
             "[VIP+] KoloiYolo has disbanded the party!",
             "Alex has disbanded the party!");
 
+    /** What {@code /boop} sends. Source: SkyHanni PartyOnBoop.kt, ChatSenderPatterns; OBSERVED */
+    static final TextPattern BOOPED = TextPattern.anchored("chat.party.booped", ": Boop!",
+            "From " + RANK + "(?<player>\\w{1,16}): Boop!\\s*",
+            "From [MVP+] Eisengolem: Boop!", "From nea89o: Boop!");
+
     /** Seconds count from joining the server. Source: SkyHanni PreventEarlyCommands.kt; OBSERVED */
     static final TextPattern TOO_EARLY = TextPattern.anchored("chat.command.too_early", "You may only use this command after",
             "You may only use this command after (?<seconds>\\d{1,3})s on the server!",
@@ -41,6 +46,7 @@ final class PartyInvitePatterns {
         observed.accept("SkyHanni AcceptLastPartyInvite.kt, Skyblocker AcceptRepartyTest.java", INVITED);
         observed.accept("SkyHanni AcceptLastPartyInvite.kt", EXPIRED);
         observed.accept("Skyblocker AcceptRepartyTest.java", DISBANDED);
+        observed.accept("SkyHanni PartyOnBoop.kt, PlayerChatManager.kt", BOOPED);
         observed.accept("SkyHanni PreventEarlyCommands.kt", TOO_EARLY);
     }
 }

@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.price.BazaarTax;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -28,13 +29,30 @@ final class RecipeBookNow {
         Sort next() { return values()[(ordinal() + 1) % values().length]; }
     }
 
+    /** How far the list looks. */
+    enum Reach {
+        READY("Only what is ready"), PARTS("With parts to craft first"), FORGE("With the Forge too");
+
+        final String label;
+
+        Reach(String label) { this.label = label; }
+
+        Reach next() { return values()[(ordinal() + 1) % values().length]; }
+    }
+
     /** @param profit over selling the materials, for all of them; NaN without a price */
     record Row(Recipe recipe, long times, double profit, boolean newMinion, boolean npc,
                List<String> first) {
         List<String> lore() {
             var lore = new ArrayList<String>();
             if (newMinion) lore.add("New minion tier");
-            lore.add(times + (times == 1 ? " craft" : " crafts"));
+            boolean forge = recipe.kind() == RecipeKind.FORGE;
+            lore.add(times + (forge ? " in the Forge" : times == 1 ? " craft" : " crafts"));
+            if (forge) {
+                recipe.time().filter(time -> !time.isZero()).ifPresent(time ->
+                        lore.add(SkyblockCalendar.countdown(time) + (times == 1 ? "" : " each")));
+                recipe.requirement().ifPresent(lore::add);
+            }
             if (Double.isNaN(profit)) lore.add("No price");
             else lore.add((profit < 0 ? "Loses " : "Profit ") + Format.coins(Math.abs(profit)) + (npc ? ", NPC prices" : ""));
             lore.addAll(first);
@@ -46,11 +64,10 @@ final class RecipeBookNow {
 
     /** One row per item, its best recipe, in the order of the sort and then of the search. */
     static Map<String, Row> list(List<String> keys, RecipeBookDetails details, Sort sort) {
-        return list(keys, details, sort, false);
+        return list(keys, details, sort, Reach.READY);
     }
 
-    /** @param steps whether missing parts may be crafted first */
-    static Map<String, Row> list(List<String> keys, RecipeBookDetails details, Sort sort, boolean steps) {
+    static Map<String, Row> list(List<String> keys, RecipeBookDetails details, Sort sort, Reach reach) {
         var prices = details.prices();
         boolean npc = prices.valuation() == Valuation.NPC;
         long tax = BazaarTax.points(details.values());
@@ -62,12 +79,14 @@ final class RecipeBookNow {
             locked = CraftPlanBook.decode(details.trackers().tracker(Id.of("items.supercraft_presets"))::label).locked();
             crafted = tiers(new MinionBook(details.trackers().tracker(Id.of("items.minion_helper"))).crafted());
         }
-        var search = steps ? new RecipeSteps(details.recipes(), stock::get, locked) : null;
+        var search = reach == Reach.READY ? null
+                : new RecipeSteps(details.recipes(), stock::get, locked, reach == Reach.FORGE);
         var rows = new ArrayList<Map.Entry<String, Row>>();
         for (String key : keys) {
             Row best = null;
             for (var recipe : details.recipes().producing(key)) {
-                if (recipe.kind() != RecipeKind.CRAFTING || recipe.inputs().isEmpty()) continue;
+                if (recipe.kind() != RecipeKind.CRAFTING
+                        && (reach != Reach.FORGE || recipe.kind() != RecipeKind.FORGE) || recipe.inputs().isEmpty()) continue;
                 var parts = RecipeSteps.parts(recipe);
                 long paid = recipe.coins() == 0 ? Long.MAX_VALUE : purse / recipe.coins();
                 long times = paid;

@@ -14,7 +14,7 @@ public final class TreasurePatterns {
      * x-suffix may carry commas); OBSERVED. The squid OUTSTANDING example is ours. */
     public static final TextPattern TREASURE = TextPattern.anchored("chat.fishing.treasure", "CATCH!",
             "^(?:\\S )?(?<grade>GOOD|GREAT|OUTSTANDING) CATCH! (?:You (?:caught|found) )?"
-                    + "(?:an? )?(?:(?<count>\\d[\\d,]{0,12})x? )?(?:\\[Lvl 1] )?"
+                    + "(?:an? ){0,2}(?:(?<count>\\d[\\d,]{0,12})x? )?(?:\\[Lvl 1] )?"
                     + "(?<item>[^!.:()]{1,80}?)(?: x(?<suffix>\\d[\\d,]{0,12}))?[!.]?$",
             "\uE025 GOOD CATCH! You caught 36,064 Coins!",
             "\uE025 GREAT CATCH! You caught 133,431 Coins!",
@@ -23,6 +23,7 @@ public final class TreasurePatterns {
             "\uE025 GOOD CATCH! You caught Water Snake Shard x3!",
             "\uE025 GREAT CATCH! You caught Giant Water Bug Shard x3!",
             "\uE025 GOOD CATCH! You caught a Water Snake Shard!",
+            "\uE025 GOOD CATCH! You caught an a Shinyfish Shard!",
             "GOOD CATCH! You found a Fish Bait.", "GOOD CATCH! You found a Grand Experience Bottle.",
             "GOOD CATCH! You found a Blessed Bait.", "GOOD CATCH! You found a Dark Bait.",
             "GOOD CATCH! You found a Light Bait.", "GOOD CATCH! You found a Hot Bait.",

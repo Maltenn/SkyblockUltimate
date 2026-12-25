@@ -141,6 +141,7 @@ public final class HuntingBox implements Feature {
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresentOrElse(this::load, this::reset)));
         values.get(SkyblockValues.PROFILE_ID).ifPresent(this::load);
         context.on(PricesUpdated.class, ignored -> publish());
+        context.own(values.observe(Attributes.HUNTING, ignored -> publish()));
         context.own(context.service(ChatPatterns.class).on(owner, ShardLines.SENT,
                 match -> ShardLines.read(ShardLines.Source.SENT, match).ifPresent(this::sent)));
         context.on(MenuChanged.class, event -> {
@@ -238,8 +239,9 @@ public final class HuntingBox implements Feature {
         var total = publish();
         if (crossed.isEmpty() || !settings.get(INCLUDE_SENT)) return;
         var shard = crossed.get();
-        if (!notified.add(id + ":" + shard.level())) return;
-        long amount = total.rows().stream().filter(row -> row.shard().id().equals(id)).findFirst().orElseThrow().amount();
+        var row = total.rows().stream().filter(r -> r.shard().id().equals(id)).findFirst().orElseThrow();
+        if (!row.ready() || !notified.add(id + ":" + shard.level())) return;
+        long amount = row.amount();
         if (settings.get(ALERT_READY)) {
             alerts.line(shard.name() + " ready to level", 2);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
@@ -251,7 +253,8 @@ public final class HuntingBox implements Feature {
     private BoxBook.Totals publish() {
         String source = SellSource.of(settings, PRICE_SOURCE, prices);
         boolean include = settings.get(INCLUDE_SENT);
-        var rules = new BoxBook.Rules(settings.get(KEEP_EXTRA), settings.get(KEEP_NAMES), settings.get(SELL_MAXED), include);
+        var rules = new BoxBook.Rules(settings.get(KEEP_EXTRA), settings.get(KEEP_NAMES), settings.get(SELL_MAXED), include,
+                values.get(Attributes.HUNTING).orElse(-1L));
         var total = book.totals(id -> SellSource.shard(prices, id, source), rules);
         if (profile == null) return total;
         var coverage = book.coverage(clock.millis());

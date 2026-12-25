@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.feature.RulesRating;
 import io.github.maltenn.skyblockultimate.api.feature.Scope;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.time.ClockFormat;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
@@ -29,12 +30,10 @@ import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -67,8 +66,6 @@ public final class ChatHistory {
     private static final Setting<Boolean> SEARCH = Setting.toggle("chat.history.search", true);
     private static final ValueKey<Long> RESTORED = ValueKey.of("chat.history_restored", Long.class);
     private static final HookWatch HOOK = new HookWatch("chat history");
-    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMM HH:mm", Locale.ENGLISH)
-            .withZone(ZoneId.systemDefault());
     // GuiMessage is a record. Two identical messages can arrive within one GUI tick.
     private static final Map<GuiMessage, Long> STAMPS = new IdentityHashMap<>();
     private static final Map<GuiMessage, ChatHistoryEntry> CACHE = new IdentityHashMap<>();
@@ -367,7 +364,8 @@ public final class ChatHistory {
         long newest = block.getFirst().epochMs();
         int old = hud.getGuiTicks() - 10000;
         if (settings.get(DIVIDER)) {
-            divider = new GuiMessage(old, Component.literal("Earlier chat · " + DATE.format(Instant.ofEpochMilli(newest)))
+            divider = new GuiMessage(old, Component.literal("Earlier chat · " + ClockFormat.of("d MMM HH:mm", settings.get(ClockFormat.STYLE))
+                    .withZone(ZoneId.systemDefault()).format(Instant.ofEpochMilli(newest)))
                     .withStyle(ChatFormatting.DARK_GRAY), null, GuiMessageSource.SYSTEM_CLIENT, null);
             messages.add(divider);
         }

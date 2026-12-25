@@ -283,8 +283,8 @@ public final class DianaGear implements Feature {
 
     private Element shown(Menu menu) {
         if (!settings.get(PANEL)) return Element.EMPTY;
-        // Who opens the page of Magic Find asks for it, Diana or not.
-        if (!visible()) return settings.get(SOURCES) && !inRift()
+        // Who opens the page of Magic Find asks for it, Diana or not. Every menu comes by here, so its title goes first.
+        if (!visible()) return menu.title().contains("Magic Find") && settings.get(SOURCES) && !inRift()
                 ? sources.anyDay(menu, hidden(), this::price) : Element.EMPTY;
         if (DianaPetRules.menu(menu)) return rules.panel(math());
         if (!panel(menu)) return Element.EMPTY;

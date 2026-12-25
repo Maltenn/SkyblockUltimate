@@ -10,11 +10,13 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
+import io.github.maltenn.skyblockultimate.api.item.Recipes;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.FoundCoins;
 import io.github.maltenn.skyblockultimate.api.skyblock.HelmetDrops;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.PurseChanged;
@@ -91,6 +93,8 @@ public final class Ghosts implements Feature {
     private OneVoice voice;
     private Scheduler scheduler;
     private InstantSource clock;
+    private FoundCoins found;
+    private Recipes recipes;
     private Runnable refresh;
     private boolean inMist;
     private GhostBook.Bestiary line;
@@ -109,6 +113,8 @@ public final class Ghosts implements Feature {
         voice = OneVoice.of(context);
         scheduler = context.scheduler();
         clock = context.service(InstantSource.class);
+        found = FoundCoins.of(context);
+        recipes = context.service(Recipes.class);
         refresh = publishers(context);
         context.scheduler().every(20, refresh);
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
@@ -306,25 +312,17 @@ public final class Ghosts implements Feature {
     private void sacks(ChatReceived event) {
         if (!inMist || !settings.get(SACK_LOOT) || event.hover().isEmpty()
                 || !state.compiled(SackPatterns.SUMMARY).matcher(event.text()).matches()) return;
-        var pattern = state.compiled(SackPatterns.ROW);
-        for (String part : event.hover()) {
-            for (String text : part.split("\\n")) {
-                var row = pattern.matcher(text);
-                if (!row.matches() || !row.group("delta").startsWith("+")) continue;
-                String item = row.group("item").strip();
-                long count = Long.parseLong(row.group("delta").replace(",", ""));
-                if (count > 0 && !GhostBook.ITEMS.contains(item)) loot("sack_" + item, item, count);
-            }
-        }
+        SackGains.read(event.hover(), state.compiled(SackPatterns.ROW), prices::idForName, recipes).added()
+                .forEach((item, count) -> {
+                    if (!GhostBook.ITEMS.contains(item)) loot("sack_" + item, item, count);
+                });
         refresh.run();
     }
 
     private void purse(PurseChanged event) {
         if (!inMist || !settings.get(MOB_COINS)) return;
-        boolean menu = !values.get(SkyblockValues.MENU).orElse("").isEmpty();
-        if (GhostBook.mobCoins(event.difference(), menu, settings.get(COINS_CAP))) {
-            coins(event.difference());
-        }
+        long coins = found.in(event);
+        if (GhostBook.mobCoins(coins, settings.get(COINS_CAP))) coins(coins);
     }
 
     private void coins(long amount) {

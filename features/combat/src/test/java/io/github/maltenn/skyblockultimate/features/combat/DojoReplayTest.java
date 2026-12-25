@@ -2,6 +2,10 @@ package io.github.maltenn.skyblockultimate.features.combat;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.Optional;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
@@ -371,5 +375,38 @@ class DojoReplayTest {
     private static SkyblockItem sword(String id) {
         return new SkyblockItem(id, Optional.empty(), id, List.of(), 1, Optional.empty(), "", false,
                 Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.empty(), Map.of());
+    }
+
+    private Optional<SlotDecoration> mark(String test) {
+        return game.services().slotOverlays().menuSlotDecoration(game.kernel().services().get(SkyblockState.class).menu().orElseThrow()
+                .item("Test of " + test).orElseThrow(), game.kernel().services().get(SkyblockState.class).menu().orElseThrow());
+    }
+
+    private void quests(String... lines) {
+        var rows = new ArrayList<>(List.of(GameText.of("Info"), GameText.of("Faction Quests:")));
+        for (String line : lines) rows.add(GameText.of(line));
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, rows));
+    }
+
+    private void openChallenges(int id) {
+        var items = new ArrayList<SlotItem>();
+        for (var test : DojoTest.values()) items.add(new SlotItem(items.size() + 10, "minecraft:stone", null, 1,
+                GameText.of("Test of " + test), List.of(GameText.of("Your Rank: C (590)"))));
+        game.accept(new Facts.MenuOpened(id, GameText.of("Challenges"), 54));
+        game.accept(new Facts.MenuContents(id, items));
+    }
+
+    @Test void menuMarksTheTestOfTheQuest() {
+        openChallenges(1);
+        assertTrue(mark("Force").isEmpty());
+        game.accept(new Facts.MenuClosed(1));
+        quests(" ✖ Mastery Rank A", " ✔ Force Rank C");
+        openChallenges(2);
+        assertEquals(Optional.of("A"), mark("Mastery").orElseThrow().corner());
+        assertTrue(mark("Force").isEmpty(), "that one is done");
+        game.kernel().settings().set(Dojo.QUEST_MARK, false);
+        assertTrue(mark("Mastery").isEmpty());
+        game.kernel().settings().set(Dojo.QUEST_MARK, true);
+        assertTrue(mark("Mastery").isPresent());
     }
 }

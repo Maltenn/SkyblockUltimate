@@ -216,7 +216,7 @@ the title and size only. Check the optional Harp step in The Park.
 | `items.reforge` | Ranked reforges, requirements, spending and stone warnings | [Settings](#reforge-advice-631-itemsreforge) |
 | `items.protection` | Warns before drops, NPC sales, salvage and trades. Repeat within 3 seconds to confirm. Use `/sbu protect` to lock the held item. | `protection.min_value`, `.min_rarity`, `.sell`, `.salvage`, `.trade`, `.sell_ratio`, `.sell_min_loss`, `.locked` |
 | `items.quick_craft` | Quotes risky quick crafts and asks for a second click within 3 seconds. Those results are darkened. | `quick_craft.dim`, `.min_value`, `.unknown`, `.min_rarity`, `.allow` |
-| `items.protect_use` | Asks for a second right-click before using a valuable consumable. | `protect_use.min_value`, `.unknown`, `.min_rarity`, `.allow`, `.protect`, `.tooltip` |
+| `items.protect_use` | Asks for a second right-click before using a valuable consumable. | `protect_use.min_value`, `.unknown`, `.min_rarity`, `.evolving`, `.allow`, `.protect`, `.tooltip` |
 | `items.bazaar_orders` | In the Bazaar order list, green for filled, red for outbid or undercut, tooltip with the best competing price. Reads abbreviated counts and orders without a fill line. | feature switch |
 | `items.cookie_bits` | HUD (off by default, add it in the editor): Cookie Buff time left (`Off` in amber; value `cookie.seconds_left`), Bits with the details key (the sidebar shows them); in the Bits shop, coins per Bit | feature switch |
 | `items.value` | Lowest BIN plus stars and prestige, enchants, gems, potato books, Art of War, recombination, reforge stone, Necron and power scrolls, modifier books and consumables, drill and rod parts, Etherwarp, tuners and enrichment. Shift lists groups, missing prices and separate cosmetics. Pets excluded. | `items.value.stars`, `breakdown`, `cosmetics` (on), `breakdown_rows` (8) |
@@ -832,7 +832,8 @@ By default, **Page** and **Search** appear together in local chat with the URLs 
 Choose `open=confirm` for Minecraft's confirmation screen for Page alone. A browser always
 requires a click. Repeat requests for the same title within one second are ignored.
 
-Page uses pet and enchanted book rules, then Hypixel's item list via `Prices.nameForId`,
+An enchanted book opens the page of its enchantment by the name in the game (Looting, not `looting_new`); the old
+official wiki has it without the word Enchantment. Page uses pet and enchanted book rules, then Hypixel's item list via `Prices.nameForId`,
 falling back to the display name. Search uses the display name cleaned of formatting,
 matching reforge, stars, counts and progress. Navigation and filler slots are ignored.
 Election entries point to Mayor and bonus events drop the Bonus prefix.
@@ -1893,6 +1894,13 @@ counts as told: the panel has the row there. Quiet outside the Hunt, with a maxe
 already holds every rabbit there is (known after a look at Hoppity's Collection).
 Value `items.barn_free`, trigger `items.barn_low` (`free`, `cost`).
 
+### Leaderboard place (`items.chocolate_factory.place_change`)
+
+Off by default. When you open the Factory and your place on the all-time leaderboard has changed, one small line says so:
+"Chocolate place #5,127 · up 12 in 2h 5m". It compares with the last line, not with the last look, and comes at most once
+an hour, so every look does not say the same. The place is kept with the profile. Value `items.chocolate_place`. The
+text is SkyHanni's (`leaderboard.place`).
+
 ## Essence and stars
 
 The optional `ItemUpgrades` service reads `upgrade_costs` and `prestige` from the daily Hypixel
@@ -2354,7 +2362,7 @@ SkyHanni and SkyOcean. A Huntaxe menu with more than one other item is not read,
 
 Hold an item and type `/sbu storage tag fishing set`: every search now finds it by "fishing" and "set" as well, in
 storage, sacks, the wardrobe, island chests and the search box of any menu. A tag belongs to the item's SkyBlock id,
-so every copy has it wherever it lies. The item's tooltip shows them ("Tags: fishing set", `items.storage.tag_line`). `/sbu storage tag` alone clears the held item's tags and `/sbu storage tags`
+so every copy has it wherever it lies. The item's tooltip shows them ("Tags: fishing set", `items.storage.tag_line`). `items.storage.tag_mark` (off) puts a small # on every tagged item's slot. `/sbu storage tag` alone clears the held item's tags and `/sbu storage tags`
 opens the list editor, which also takes an item by name. Tags are words to search by (`fishing -rod` works). Up to 200 items (`items.storage.tags`). The experimental `MenuSearch.tags` is the hook.
 
 ## Crops for Carrolyn (`items.carrolyn`)
@@ -2362,7 +2370,8 @@ opens the list editor, which also takes an item by name. Tags are words to searc
 Carrolyn in Scarleton on the Crimson Isle takes 3,000 of each of eight rare crops (Exportable Carrots, Expired Pumpkin,
 Fine Flour, Half-Eaten Mushroom, Potted Cactus, Prickly Kiss, Supreme Chocolate Bar, Warty) for lasting +5 Health and
 +12 Fortune for that crop. Their tooltip counts what you have in the inventory, sacks and the storage pages you have
-opened: "Carrolyn: 2,940 of 3,000". One small notice when it is enough (`alert`), and the trigger
+opened: "Carrolyn: 2,940 of 3,000". One small notice when it is enough (`alert`), with the command that leads to her
+(`/sbu area carrolyn`), and the trigger
 `items.carrolyn_enough` (`item`). Once you open **Miscellaneous** in the SkyBlock Level guide, crops
 Carrolyn already has say so and are no longer counted. Ids and amounts are from NotEnoughUpdates-REPO (MIT).
 
@@ -2788,6 +2797,7 @@ separated by spaces or commas, and full names separated by commas. Changes apply
 | --- | --- | --- |
 | `allow` | empty | Always allow these items, even when locked or listed in `protect`. |
 | `protect` | empty | Guard these items even without a hint and at any price, including unknown. |
+| `evolving` | true | Guard what still grows while you carry it, at any price: New Bottle of Jyrre, Dark Cacao Truffle, Discrite, Moby-Duck, Rosewater Flask, Not Very Moldy Bread (ids: Skyblocker). The grown form is another item. |
 | `min_value` | 1,000,000 | Guard at or above this unit value. Zero guards every priced consumable. |
 | `unknown` | true | Apply the rarity fallback when the price is missing. |
 | `min_rarity` | legendary | For unknown prices, guard at or above rare, epic, legendary or mythic. Missing rarity or `off` qualifies at any rarity. |
@@ -2802,8 +2812,8 @@ Run `/sbu record` with a Booster Cookie, God Potion, Travel Scroll and a player-
 in the hotbar. Check all four hints on held items beyond recipe views and verify that
 `/sbu status` shows “Item use guard: registered”. Test air and block clicks for no consumption
 or cooldown on the first press, no confirmation while held and successful use on a fresh
-second press. Check that NPC dialogue still opens. Record time-growing bottles and truffles
-to see whether they carry a hint. Without one they need the `protect` list.
+second press. Check that NPC dialogue still opens. Items that still grow are
+known by id and need no hint.
 
 This release leaves out left-click snacks (which need an attack hook), entity right-clicks,
 a data-repository list of unhinted consumables, per-item confirmation once per session and slot marks.
@@ -4007,6 +4017,17 @@ and reconnects. The threshold defaults to 90%. Set it to zero for a silent count
 The cap is a single constant in `NpcLimit`. The Bazaar cap is a local setting and
 neither cap comes from the data repository.
 
+## Shop history (`items.npc_history`)
+
+`/sbu shops` lists your last ten trades at NPC shops with what they cost and how long ago: "Bought 2× Candy Ring · 160×
+Green Candy + 10k coins · 2h ago". `/sbu shops bait` finds one item among the last 30, `/sbu shops clear` forgets them.
+Sales and buybacks count too. The same item several times within ten minutes is one line.
+
+The chat line proves the trade (`You bought Treasure Bait x16!`, SkyHanni and Feesh). It names no price, so the cost is
+read from the lore of the slot you clicked up to five seconds before. Without such a click it says "cost not read" and
+never guesses. The Bazaar and auctions are left out. Trades are kept per profile. Pausing the trackers pauses this too.
+`items.npc_history.panel` (off) shows the last `rows` (5) trades beside every NPC shop.
+
 ## Daily Bazaar limit (items.bazaar_limit)
 
 The share **used** adds the pre-tax coins in your instant buys, instant sales, buy order setups
@@ -4881,7 +4902,10 @@ by new minion tiers (for minions whose tiers the Crafted Minions menu has shown)
 `@now minion`. Recipes whose own page said "Recipe not unlocked!" are left out until you open that page again; others
 may still be locked. **Only what is ready** beside the sort button switches to **With parts to craft first**: then missing
 parts may be crafted from what you hold, up to four crafts deep, and the item says in which order ("First 6× Enchanted
-Iron"). Profit then compares with selling the materials that really go in.
+Iron"). Profit then compares with selling the materials that really go in. One more click, **With the Forge too**, also lists what
+the Forge makes from what you hold, with the time and the Heart of the Mountain level, and lets it make missing parts
+("First forge 2× Refined Diamond · 8h 0m each"). A part that can be crafted is never sent to the Forge. Free Forge slots
+and parts that cost coins to forge are not counted.
 A Forge recipe says its Heart of the Mountain tier ("Needs HotM 7"), and
 "Can make now" stays away while the tier the mod has read is lower. The collections some Forge recipes also need are not listed. **Open Hypixel's recipe page** on a recipe runs
 `/viewrecipe <id>` for your click, where Supercraft is.

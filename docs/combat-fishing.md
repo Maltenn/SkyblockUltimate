@@ -35,6 +35,7 @@ with identical fields still prevents a duplicate.
 ## Combat text audit (2026-12-17)
 
 - Slayer keeps the same quest history for Atoned Horror, Conjoined Brood and Bloodfiend.
+  The owner stays known when a read misses the line or a player in the boss stands closer to it.
   An owner tag such as `Ernor's SLAYER BOSS` and a tiered `94 Hits` shield identify the
   same player and boss through the health transition. The sidebar accepts kills or Combat XP.
 - RNG storage and menu progress accept grouped and abbreviated XP. Auto-Slayer bank costs
@@ -1849,9 +1850,11 @@ profit, plus rates per active hour for kills, coins, profit and Combat XP. Enabl
   one kill (`~`). Fast kills can share a gain. Choose `xp` to always estimate or `bestiary`
   to count only numeric changes. Add Bestiary in `/widget` for exact counts.
 - Rare drop chat counts Sorrow, Plasma, Volta and Ghostly Boots. Only lines showing Magic
-  Find enter the average. `sack_loot` adds other positive sack rows. Prices use Bazaar instant
+  Find enter the average. `sack_loot` adds other positive sack rows;
+  what a sack compacts counts once, as the raw item. Prices use Bazaar instant
   sell, then lowest BIN, then NPC. A `~` on profit means some loot had no price.
-- `coins` counts purse gains from 2 through `coins_cap` (default 15,000) with menus closed.
+- `coins` counts purse gains from 2 through `coins_cap` (default 15,000). Open menus, the
+  three seconds after a menu closed and collected auctions are sales and never count.
   Other gains in that range can slip in. The million-coin bag counts separately from chat.
   `bag_alert` shows a small line. `alert_value` sets the threshold for a line about rare drops
   (default 1,000,000, zero includes unpriced drops). Sorrow also shows the previous streak.
@@ -2840,6 +2843,9 @@ Reset the shared session with `/sbu tracker reset slayer`. Profile totals surviv
   rows count during a quest and briefly after a kill or failure, anywhere. No hover means no
   estimate. Both sources use the item's Bazaar sell price, lowest BIN or NPC fallback.
   Unpriced loot adds zero coins but still counts toward token quantities where applicable.
+- Without a sack for them, the boss's own items land in the inventory with no message. Those count too, under drops.
+  Chat, inventory and sack may all tell the same drop, in any order: it counts once. What a sack gave out by command
+  (its `-` row) is taken off again, and items you threw down and picked up within 15 seconds are no loot.
 - Local pairs are Revenant Flesh and Foul Flesh, Tarantula Web and Toxic Arrow Poison,
   Wolf Tooth and Hamster Wheel, Null Sphere and Twilight Arrow Poison, Derelict Ashe and
   Enchanted Blaze Powder, Covenant Seal (also Coven Seal) and Bubba Blister. Names learned
@@ -2853,7 +2859,7 @@ Reset the shared session with `/sbu tracker reset slayer`. Profile totals surviv
   use the table, including for a quest joined midway. SLASHED Pricing or manual half price
   halves the estimate once. Riftstalker costs Motes and contributes zero coin fees.
 - Mob coins are an estimate. Small purse gains during a shown quest can include unrelated
-  income. Open menus, gains above the cap, the two seconds after a kill and the 1 or 5 coins a
+  income. Open menus, the three seconds after a menu closed and collected auctions, gains above the cap, the two seconds after a kill and the 1 or 5 coins a
   talisman pays each minute are excluded.
 
 **Values** use the `slayer.` prefix.
@@ -2881,7 +2887,7 @@ Reset the shared session with `/sbu tracker reset slayer`. Profile totals surviv
   belongs to `everyday.chat_alerts`. `half_price` defaults off.
   `learn_fee` defaults on. Turn it off to use only the table with manual or mayor discounts.
 - `sack_items` defaults to `slayer`. Use `all` for every positive row, including unrelated
-  loot. `sack_window_seconds` defaults to 45 (10–120).
+  loot. What a sack compacts counts once, as the raw item. `sack_window_seconds` defaults to 45 (10–120).
 - `mob_coins` defaults on with `mob_coins_cap` at 5,000 (100–100,000). Turn it off to
   exclude estimated gains. `goal` accepts 0 (default, off) through 10 billion coins.
   `breakdown` defaults on for the extra details rows.
@@ -2893,8 +2899,7 @@ Reset the shared session with `/sbu tracker reset slayer`. Profile totals surviv
   and which rare drops appear in both chat and sacks.
 - Check exact auto-slayer bank wording, whether the purse loses one exact fee (half under
   Aatrox), typical Scavenger gains and whether Riftstalker's Covenant Seal enters a sack.
-- Follow-ups outside #338 include inventory-only loot (needs inventory differences),
-  Motes accounting, an item list with per-item drop rates and a reset button in a screen.
+- Follow-ups outside #338 include Motes accounting, an item list with per-item drop rates and a reset button in a screen.
 
 #### Fight timer and records (#416, `combat.slayer_best`)
 
@@ -3737,6 +3742,9 @@ and trophies. Before any priced loot the counts lead as usual.
   Missing prices contribute nothing. Direct coin catches count at face value.
 - `fishing.tracker.leave_out` takes parts of item names split by commas, such as `sponge, raw fish`.
   Those catches add nothing from then on.
+- **By kind** in the details adds up Fish, Trophies (Trophy Fish and Frogs), Creature drops, Shards, Gear, Other and
+  Coins, the most first, once two kinds came in (`fishing.profit_kinds`). `fishing.tracker.count_fish`, `count_trophies`,
+  `count_creatures`, `count_shards`, `count_gear` and `count_other` leave a kind out, for catches from then on.
 - On Ironman, Stranded and Bingo ([Item values](prices.md#item-values-pricesvaluation)) a catch counts at its
   NPC price. `+` marks a total that misses catches without one, also per fishing area, and
   `fishing.profit_unpriced` counts them. Earlier catches keep their value.
@@ -4724,9 +4732,11 @@ before this version has been, we just did not see it. Barrier Street, the Rift G
 showed us on which side of their gates the sidebar names them.
 We do not read the charms themselves: no recording has their text. Places you imported always count. Turn `visited_only` off for all.
 
-Some souls ask for something in your inventory: a Berberis Blowgun (the four balloon souls), Larva Silk (the four "Between" souls), a Horsezooka
+Some souls ask for something in your inventory: a Berberis Blowgun (the four balloon souls), a Silkwire Stick with 2 Larva Silk (the four "Between"
+souls), a Horsezooka
 (Behind a Living Wall, Walk of Fame), 20 Muted Bark (Tough Bark) or a second player (Two Plates, 2 Players Soul). Without it the guide
-leads to the others first, and such a soul gets a dim mark within 48 blocks that says `needs Larva Silk`. The order of the zones and
+leads to the others first, and such a soul gets a dim mark within 48 blocks that says what is missing, such as
+`needs Silkwire Stick and 2 Larva Silk`. The order of the zones and
 the items are from the [Rift guide](game/guides/rift.md).
 
 **And quiet again afterwards.** Card, marks and line leave 30 minutes after the last find, Enigma Souls page or import, so a later
@@ -5978,7 +5988,8 @@ animal collector's place is one block from Spaceman, the shepherd's five from Sh
 A temporary waypoint, beam, label and block
 outline appear automatically. The card shows rounded distance. Within four
 blocks sideways and six up or down, **Treasure around here · Gorge cave** appears once for that example.
-The marker and row stay for another 60 seconds to allow digging, then go, found or not.
+The marker and row stay for another 60 seconds to allow digging, then go, found or not. A right click on a chest within three blocks of the marker ends it at once.
+**Not checked live:** that the treasure is a chest block. If it is something else, only the timer ends it.
 Before a riddle nothing shows.
 
 All switches under `world.barn_clues.` default on. `enabled` controls the feature,
@@ -6184,7 +6195,8 @@ Apache-2.0). That names one block sooner, also in chunks you have not loaded. If
 map, all of them stay possible.
 
 The guess joins the numbered route, line and Burrows card without increasing
-the counts. A find within three blocks takes its place. A dig within four
+the counts. A find within three blocks takes its place. For a search area a find within the area does,
+and so does a burrow that first shows up after the cast within 50 blocks of it (distance: Skysoft). A dig within four
 blocks or three continuous seconds within 28 blocks holding the spade with
 particle detection working clears it. A successful new guess of the same chain replaces it.
 A failed cast leaves it alone. **Every running chain keeps its own guess**: an arrow or
@@ -7141,7 +7153,9 @@ if it is disabled. Loot share and shards use `fishing.lootshare_received` and
 death or loot share opens five seconds. Sack hover rows require a Diana death in
 the last 30 seconds. Island, server and profile changes clear those windows.
 Matching chat quantities cancel the next inventory or sack arrival within ten
-seconds. Paired sack changes convert 160 tracked claws per enchanted claw.
+seconds. Paired sack changes convert 160 tracked claws per enchanted claw. So does the line
+"You Supercrafted Enchanted Ancient Claw x10!", and crafted items that show up in the next 40 seconds
+are no drop (SBO Claws.kt).
 SBO DianaItemsData and Skysoft MythologicalRitualDropMapping inform the item list.
 What the High Class Archfiend Helmet did to a drop is known before the drop counts. If the helmet
 was not read, its own line corrects the drop just counted.
@@ -7156,10 +7170,11 @@ The card starts hidden in the HUD editor (#1118); counting runs either way.
 activity). The session resets on restart or tracker reset. Term labels change at
 Late Spring 27 and retain past years. `loot_share`, `burrow_coins` and `scavenger`
 start on. Purse increases up to 10k within 1.5 seconds of a dig without a coin line
-or 150k within four seconds of a kill are estimates based on timing. Unrelated
+or 150k within four seconds of a kill are estimates based on timing. Open menus, the three seconds after a menu closed and collected auctions are left out. Unrelated
 income can overlap. SkyHanni DianaProfitTracker.kt supplies the coin example.
 While the Crown tracker reports a filling Crown of Avarice, dug coins show as
-“into crown”. Only `crown_coins_profit` includes them in profit (off by default).
+“into crown”. Only `crown_coins_profit` includes them in profit (off by default),
+and never on a profile priced at the NPC: a full crown only sells at the Auction House.
 `drop_line` starts off and uses `line_min` (1M). Set `goal` above zero for a
 once-per-session profit trigger.
 
@@ -9199,7 +9214,7 @@ Optional `hide_particles` (off by default) hides water dust or Crimson Isle
 smoke within 0.35 blocks of the measured rim. Both markers and ring must be on.
 Radar guesses, labels alone and fallback radii hide nothing. Radar flames stay visible.
 
-Using a Hotspot Radar starts a one-second flame sample. A cubic fit estimates the
+Using a Hotspot Radar starts a one-second flame sample. Flames the game sends again are left out. A cubic fit estimates the
 destination. Within 15 blocks a live tag wins, then a location you have seen on this
 island. Otherwise the beam stays at the estimate and says it is a guess.
 Approach within 10 blocks, find the live spot, use the radar again or wait 90 seconds
@@ -9341,6 +9356,9 @@ saves nothing. Opening a menu hides the HUD card.
 In **Challenges**, the menu panel shows each test, a dash for untried tests, total points, belt
 and the gap to the next belt. Best gain picks the cheapest next rank, breaking ties in test order.
 Thresholds are bundled. The panel uses the shared menu layout so item tooltips keep priority.
+
+An open Dojo quest in the **Faction Quests** tab widget outlines its test there, with the rank it needs in the corner
+(`quest_mark`, on). Quests already done, and a player without the widget, get no mark.
 
 | Test | Display | Limits |
 | --- | --- | --- |

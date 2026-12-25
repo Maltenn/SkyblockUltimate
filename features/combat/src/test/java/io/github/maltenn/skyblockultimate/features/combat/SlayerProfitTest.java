@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.maltenn.skyblockultimate.api.item.ItemLost;
+import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
@@ -140,6 +142,16 @@ class SlayerProfitTest {
     }
 
     @Test
+    void whatASackCompactsIsNoSecondDrop() {
+        harness.prices().name("ROTTEN_FLESH", "Rotten Flesh").bazaar("ROTTEN_FLESH", 3, 2)
+                .name("ENCHANTED_ROTTEN_FLESH", "Enchanted Rotten Flesh").bazaar("ENCHANTED_ROTTEN_FLESH", 400, 320);
+        settings.set(SlayerProfit.SACK_ITEMS, "all");
+        start(REV);
+        chat(SUMMARY, "+200 Rotten Flesh (Combat Sack)\n+1 Enchanted Rotten Flesh (Combat Sack)", "-160 Rotten Flesh (Combat Sack)");
+        assertEquals(400, tracker.session("profit_sacks"));
+    }
+
+    @Test
     void theFirstProfileNameDoesNotForgetTheRunningQuest() {
         // After joining, the sidebar can show the quest before chat names the profile.
         harness.accept(sidebar("Slayer Quest", REV, "12/100 Combat XP"));
@@ -175,8 +187,11 @@ class SlayerProfitTest {
         harness.accept(new Facts.MenuOpened(1, GameText.of("Slayer"), 54));
         harness.kernel().events().post(new PurseChanged(0, 400));
         harness.accept(new Facts.MenuClosed(1));
+        harness.kernel().events().post(new PurseChanged(0, 150)); // the sale reaches the sidebar late
         assertEquals(300, tracker.session("profit_mob_coins"));
-        harness.kernel().events().post(new PurseChanged(0, 100));
+        now = now.plusSeconds(3);
+        chat("You collected 5,000 coins from selling Hyperion to Alex in an auction!");
+        harness.kernel().events().post(new PurseChanged(0, 5100));
         assertEquals(1, goals.size());
         assertEquals(List.of("title Slayer goal reached", "sound LEVEL_UP"), harness.alerts());
         chat(KILL);
@@ -267,4 +282,87 @@ class SlayerProfitTest {
         assertTrue(values.get(SlayerProfit.LAST_DROP).isEmpty());
     }
 
+    private void picked(int count) {
+        harness.kernel().events().post(new ItemGained("REV", "REV", "Revenant Flesh", count));
+    }
+
+    @Test
+    void lootWithoutASackCountsFromTheInventory() {
+        picked(9); // no quest
+        start(REV);
+        harness.kernel().events().post(new ItemGained("DIRT", "DIRT", "Dirt", 5));
+        assertEquals(0, tracker.session("profit_drops"));
+        picked(20);
+        assertEquals(200, tracker.session("profit_drops"));
+        assertEquals(20, tracker.session("tokens_revenant"));
+        now = now.plusSeconds(20);
+        chat(KILL);
+        now = now.plusSeconds(2);
+        picked(52);
+        assertEquals(720, tracker.session("profit_drops"));
+        assertEquals(720 - 50_000, tracker.session("profit_revenant_4"));
+    }
+
+    @Test
+    void chatInventoryAndSackTellTheSameDropOnce() {
+        start(REV);
+        chat("VERY RARE DROP! (2x Foul Flesh)");
+        harness.kernel().events().post(new ItemGained("FOUL_FLESH", "FOUL_FLESH", "Foul Flesh", 2));
+        chat(SUMMARY, "+2 Foul Flesh (Combat Sack)");
+        assertEquals(50_000, tracker.session("profit"));
+        picked(30);
+        chat(SUMMARY, TOKENS);
+        assertEquals(50_520, tracker.session("profit"));
+        assertEquals(52, tracker.session("tokens_revenant"));
+    }
+
+    @Test
+    void whatCameFromASackOrTheGroundIsNoLoot() {
+        start(REV);
+        picked(40);
+        chat(SUMMARY, " -30 Revenant Flesh (Combat Sack)");
+        assertEquals(100, tracker.session("profit"));
+        assertEquals(10, tracker.session("tokens_revenant"));
+        chat(SUMMARY, " -30 Revenant Flesh (Combat Sack)");
+        assertEquals(0, tracker.session("profit"));
+        chat(SUMMARY, " -30 Revenant Flesh (Combat Sack)");
+        assertEquals(0, tracker.session("profit"));
+
+        harness.kernel().events().post(new ItemLost("REV", "REV", "Revenant Flesh", 10));
+        picked(12);
+        assertEquals(20, tracker.session("profit"));
+        now = now.plusSeconds(16);
+        picked(1);
+        assertEquals(30, tracker.session("profit"));
+    }
+
+    @Test
+    void inventoryLootAcrossAWarpAndIntoAnotherProfile() {
+        harness.warp("mini1A", "hub", "One", "691d6a3b-23ea-4541-80b5-771facc73b11");
+        start(REV);
+        picked(10);
+        assertEquals(100, tracker.session("profit"));
+        chat(KILL);
+        harness.warp("mini2A", "hub", "One", "691d6a3b-23ea-4541-80b5-771facc73b11");
+        chat(SUMMARY, "+10 Revenant Flesh (Combat Sack)");
+        assertEquals(100 - 50_000, tracker.session("profit"));
+        harness.warp("mini3A", "hub", "Two", "691d6a3b-23ea-4541-80b5-771facc73b12");
+        picked(10);
+        assertEquals(0, tracker.session("tokens_revenant"));
+    }
+
+    @Test
+    void whatCameWhilePausedIsNotTakenBackAfterwards() {
+        start(REV);
+        picked(10);
+        var trackers = harness.kernel().services().get(Trackers.class);
+        trackers.setPaused(true);
+        picked(30);
+        trackers.setPaused(false);
+        chat(SUMMARY, " -5 Revenant Flesh (Combat Sack)");
+        assertEquals(50, tracker.session("profit"));
+        chat(SUMMARY, " -30 Revenant Flesh (Combat Sack)");
+        assertEquals(0, tracker.session("profit"), "never below what was counted");
+        assertEquals(0, tracker.session("tokens_revenant"));
+    }
 }

@@ -96,6 +96,8 @@ public final class MobReader {
     private static final double SIDEWAYS = 0.4;
     /** How far above the top of a body its tags may float. */
     private static final double ABOVE = 3.5;
+    /** How far from its boss an owner line may float when another body stands closer to it. */
+    private static final double STRAY = 1;
 
     private final PatternCatalog patterns;
     /** Name tags barely change between two reads, so each text is matched once while it shows. */
@@ -191,6 +193,8 @@ public final class MobReader {
     private final List<SeenEntity> tags = new ArrayList<>();
     private final List<SeenEntity> loose = new ArrayList<>();
     private final List<SeenEntity> stack = new ArrayList<>();
+    /** Owner lines that ended up under no named mob. */
+    private final List<SeenEntity> strays = new ArrayList<>();
     /** The tags of the body at the same index. May be longer than the bodies. */
     private final List<List<SeenEntity>> tagsOf = new ArrayList<>();
 
@@ -232,6 +236,7 @@ public final class MobReader {
         tags.clear();
         loose.clear();
         stack.clear();
+        strays.clear();
         for (int i = 0; i < tagsOf.size(); i++) {
             tagsOf.get(i).clear();
         }
@@ -272,6 +277,8 @@ public final class MobReader {
                 if (mob != null) {
                     mobs.add(mob);
                     captureColor(mob.id(), own.getFirst(), colors);
+                } else {
+                    keepOwnerLines(own);
                 }
             }
         }
@@ -298,11 +305,101 @@ public final class MobReader {
                     || patterns.match(KEEPER, mob.name()) != null)) {
                 mobs.add(mob);
                 captureColor(mob.id(), top, colors);
+            } else {
+                keepOwnerLines(stack);
             }
+        }
+        if (!strays.isEmpty()) {
+            giveOwners(mobs, seen.self());
         }
         Vec3 player = new Vec3(seen.x(), seen.y(), seen.z());
         mobs.sort(Comparator.comparingDouble(m -> m.position().distanceTo(player)));
         return mobs;
+    }
+
+    private void keepOwnerLines(List<SeenEntity> tags) {
+        for (SeenEntity tag : tags) {
+            if (labels.get(tag.name().strip()).spawnedBy() != null) {
+                strays.add(tag);
+            }
+        }
+    }
+
+    /**
+     * A player inside a slayer boss can be closer to its owner line than the boss is. Such a line belongs to the boss
+     * next to it that has none, unless it is the line of a deployable.
+     */
+    private void giveOwners(List<Mob> mobs, String self) {
+        for (int i = 0; i < mobs.size(); i++) {
+            Mob mob = mobs.get(i);
+            if (!slayer(mob) || mob.spawnedBy().isPresent()) {
+                continue;
+            }
+            SeenEntity line = null;
+            double best = STRAY;
+            for (SeenEntity tag : strays) {
+                double gap = Math.hypot(tag.x() - mob.position().x(), tag.z() - mob.position().z());
+                double up = tag.y() - mob.position().y();
+                if (gap <= best && up >= 0 && up <= mob.box().map(box -> box.max().y() - box.min().y()).orElse(0d) + ABOVE
+                        && !deployable(tag)) {
+                    best = gap;
+                    line = tag;
+                }
+            }
+            if (line == null) {
+                continue;
+            }
+            strays.remove(line);
+            mobs.set(i, owned(mob, labels.get(line.name().strip()).spawnedBy(), self));
+        }
+    }
+
+    /** The owner line can be missing for a read, but a boss does not change hands. Looks at the read before this one. */
+    static void keepOwners(List<Mob> mobs, List<Mob> previous, String self) {
+        for (Mob old : previous) {
+            if (!slayer(old) || old.spawnedBy().isEmpty()) {
+                continue;
+            }
+            for (int i = 0; i < mobs.size(); i++) {
+                Mob mob = mobs.get(i);
+                if (mob.id() == old.id() && mob.spawnedBy().isEmpty() && mob.name().equals(old.name())) {
+                    mobs.set(i, owned(mob, old.spawnedBy().get(), self));
+                }
+            }
+        }
+    }
+
+    /**
+     * Arachne and the bosses with a framed name belong to nobody. The line of a Black Hole can hang over them for a
+     * read in which its timer is missing.
+     */
+    private static boolean slayer(Mob mob) {
+        if (!mob.boss()) {
+            return false;
+        }
+        for (String line : mob.lines()) {
+            if (line.equals("BOSS") || line.startsWith("﴾")) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean deployable(SeenEntity line) {
+        Vec3 at = new Vec3(line.x(), line.y(), line.z());
+        for (SeenEntity tag : tags) {
+            if (DeployablePatterns.ownerGap(new Vec3(tag.x(), tag.y(), tag.z()), at) != Double.POSITIVE_INFINITY
+                    && patterns.compiled(DeployablePatterns.TIMER).matcher(tag.name().strip()).matches()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** This slayer boss with its owner. */
+    private static Mob owned(Mob mob, String owner, String self) {
+        return new Mob(mob.id(), mob.name(), mob.level(), mob.health(), mob.maxHealth(), true, Optional.of(owner),
+                owner.equalsIgnoreCase(self), mob.lines(), mob.position(), mob.box());
     }
 
     /** A Black Hole pulls mobs right under it. Its timer and "Spawned by" line are not theirs. */

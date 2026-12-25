@@ -51,8 +51,8 @@ final class GhostBook {
         };
     }
 
-    static boolean mobCoins(long difference, boolean menuOpen, long cap) {
-        return !menuOpen && difference >= MIN_COINS && difference <= cap;
+    static boolean mobCoins(long difference, long cap) {
+        return difference >= MIN_COINS && difference <= cap;
     }
 
     static boolean combatXp(String skill, double gained) {

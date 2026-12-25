@@ -66,12 +66,20 @@ public final class FishingTracker implements Feature {
     /** The bait in use and what it lost so far, only while it costs more than it brings. */
     public static final ValueKey<String> BAIT_LOSS = ValueKey.of("fishing.bait_loss", String.class);
     public static final ValueKey<String> TOP = ValueKey.of("fishing.top", String.class);
+    /** What each kind of catch brought this session, the most first. Only with two or more. */
+    public static final ValueKey<String> GROUPS = ValueKey.of("fishing.profit_kinds", String.class);
     /** Items this session without a value, where only NPC prices count. */
     public static final ValueKey<Long> UNPRICED = ValueKey.of("fishing.profit_unpriced", Long.class);
     public static final Setting<Boolean> BAIT_COSTS = Setting.toggle("fishing.tracker.bait_costs", true);
     public static final Setting<Long> CATCH_VALUE = Setting.wholeNumber("fishing.tracker.catch_value",
             100_000, 0, 10_000_000_000L);
     public static final Setting<String> LEAVE_OUT = Setting.text("fishing.tracker.leave_out", "").more();
+    public static final Setting<Boolean> COUNT_FISH = Setting.toggle("fishing.tracker.count_fish", true).more();
+    public static final Setting<Boolean> COUNT_TROPHIES = Setting.toggle("fishing.tracker.count_trophies", true).more();
+    public static final Setting<Boolean> COUNT_CREATURES = Setting.toggle("fishing.tracker.count_creatures", true).more();
+    public static final Setting<Boolean> COUNT_SHARDS = Setting.toggle("fishing.tracker.count_shards", true).more();
+    public static final Setting<Boolean> COUNT_GEAR = Setting.toggle("fishing.tracker.count_gear", true).more();
+    public static final Setting<Boolean> COUNT_OTHER = Setting.toggle("fishing.tracker.count_other", true).more();
     public static final ValueKey<Long> CAUGHT_SESSION = ValueKey.of("fishing.caught_session", Long.class);
     public static final ValueKey<Long> CAUGHT_PER_HOUR = ValueKey.of("fishing.caught_per_hour", Long.class);
     public static final ValueKey<Long> SINCE_RARE = ValueKey.of("fishing.since_rare", Long.class);
@@ -337,6 +345,7 @@ public final class FishingTracker implements Feature {
             rows.add(Ui.row("Top earners", t));
         });
         costs(values, rows);
+        values.get(GROUPS).ifPresent(kinds -> rows.add(Ui.row("By kind", kinds)));
         values.get(BAIT_LOSS).ifPresent(bait -> rows.add(Ui.row("Bait at a loss", bait, Tone.WARNING)));
         long catches = values.get(CAUGHT_PER_HOUR).orElse(0L);
         rows.add(Ui.row("Catches", Span.of(Long.toString(values.get(CAUGHT_SESSION).orElse(0L)), ThemeTokens.TEXT),

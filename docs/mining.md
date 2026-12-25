@@ -1157,6 +1157,17 @@ Open `/hotm` once for perk levels. Missing relevant perks leave a partial estima
 A low Breaking Power line replaces ticks with the required BP. Without readable BP,
 the estimate assumes the block can be broken and leaves the shortfall unknown.
 
+### Smooth cracks (`mining.breakpoints.smooth_cracks`, off)
+
+The server sends the cracks of the block you mine in jumps and late. With this on, they grow evenly over the ticks worked
+out above. Only the picture changes: nothing is sent, and the block goes when the server says so.
+
+- Only the block you are breaking right now, and only kinds the table has from block data, not estimates.
+- Never behind the server's own cracks. At the last one ours waits for the block to go.
+- The ticks leave out `ping_ticks`. An ability that changes your Mining Speed changes the pace without starting over.
+- Drawn through the experimental `BreakCracks` api. Without its hook (`/sbu diagnostics`, "Block cracks") the game's own
+  cracks stay. **Not checked live:** how well the end meets the real break with a high ping.
+
 ### Block table
 
 [Mining snapshot](game/mining.md) (Fandom, 2026-12-14). For strength S and positive
@@ -1182,8 +1193,9 @@ multiplier on strength. Derived entries extrapolate the ore rule.
 | Ender Node | `purple_terracotta` in The End | 500 | 5 | 60× | data |
 | Sulphur | `sponge` in Crimson Isle | 500 | 8 | 60× | data |
 | Obsidian | `obsidian` in mines or The End | 500 | 4 | 60× | unverified |
-| Ores | Coal and nether quartz / iron and lapis / gold, diamond, emerald and redstone `*_ore` anywhere in scope | 30 | 1 / 2 / 3 | 60× | unverified |
+| Ores | Coal and nether quartz / copper, iron and lapis / gold, diamond, emerald and redstone `*_ore` anywhere in scope | 30 | 1 / 2 / 3 | 60× | unverified |
 | Pure ores | Full `*_block` forms of those eight minerals in Dwarven Mines; all but iron and quartz also in the Hollows, gold in mineshafts too | 600 | 3 | 60× | data |
+| Pure Copper, Iron, Gold | `raw_copper_block`, `raw_iron_block`, `raw_gold_block` in Gold Mine, Deep Caverns or Dwarven Mines (blocks: Skyblocker; strength and power estimated) | 600 | 2 / 3 / 3 | 60× | unverified |
 | Gray Mithril | `gray_wool`, `cyan_terracotta` in Dwarven Mines or mineshafts (rock in the Hollows) | 500 | 4 | 60× derived | data |
 | Green Mithril | `prismarine`, `prismarine_bricks`, `dark_prismarine` in deep mines | 800 | 4 | 60× derived | data |
 | Blue Mithril | `light_blue_wool` in deep mines | 1,500 | 4 | 60× derived | data |

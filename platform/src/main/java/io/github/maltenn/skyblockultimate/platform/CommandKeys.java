@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.IntPredicate;
+import java.util.regex.Pattern;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -30,6 +31,7 @@ import net.minecraft.network.chat.Component;
 /** Unbound by default. Only a deliberate press can reach the shared command gate. */
 final class CommandKeys {
     static final int COUNT = KeyBook.COUNT;
+    private static final Pattern COLOUR = Pattern.compile("\u00a7.?");
     final KeyBook book;
     final KeyShare.Pending pending = new KeyShare.Pending();
 
@@ -209,9 +211,12 @@ final class CommandKeys {
         };
     }
 
-    /** Strips spaces and one leading slash: the server expects a command without it. */
+    /**
+     * Strips spaces, colour codes and one leading slash: the server expects a command without them, and disconnects a
+     * player who sends a section sign.
+     */
     static String normalize(String command) {
-        String text = command == null ? "" : command.strip();
+        String text = command == null ? "" : COLOUR.matcher(command).replaceAll("").strip();
         return text.startsWith("/") ? text.substring(1).strip() : text;
     }
 }

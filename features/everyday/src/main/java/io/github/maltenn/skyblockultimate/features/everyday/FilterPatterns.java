@@ -276,13 +276,15 @@ final class FilterPatterns {
             "Your Blessing enchant got you double drops!", "GOOD CATCH! You found a Fish Bait.",
             "GOOD CATCH! You found a Grand Experience Bottle.",
             "Obtain a Booster Cookie from the community shop in the hub!");
-    /** Source: SkyHanni DianaProfitTracker.kt and GriffinBurrowHelper.kt; OBSERVED */
-    static final TextPattern BURROWS = TextPattern.anchored("chat.filter.burrows", "You ",
+    /** Source: SkyHanni DianaProfitTracker.kt and GriffinBurrowHelper.kt, SBO MessageHider.kt and ChatSettings.kt; OBSERVED */
+    static final TextPattern BURROWS = TextPattern.anchored("chat.filter.burrows", "You",
             "(?:You dug out a Griffin Burrow!(?: \\(\\d/\\d\\))?|You finished the Griffin [Bb]urrow chain!(?: \\(\\d/\\d\\))?"
-                    + "|Wow! You dug out [\\d,]+ coins!|RARE DROP! You dug out a Griffin Feather!)",
+                    + "|Wow! You dug out [\\d,]+ coins!|RARE DROP! You dug out a (?:Griffin Feather|Mythos Fragment)!"
+                    + "|Your [A-Z][\\w' -]+ strayed too far from it's burrow and has returned\\.\\.\\.)",
             "You dug out a Griffin Burrow! (4/8)", "You dug out a Griffin Burrow!",
             "You finished the Griffin burrow chain! (8/8)", "Wow! You dug out 120,000 coins!",
-            "RARE DROP! You dug out a Griffin Feather!");
+            "RARE DROP! You dug out a Griffin Feather!", "RARE DROP! You dug out a Mythos Fragment!",
+            "Your Empyrean Siamese Lynx strayed too far from it's burrow and has returned...");
     /** Source: Skyblocker RareCropFilter.java; OBSERVED */
     static final TextPattern RARE_CROP = TextPattern.anchored("chat.filter.rare_crop", "RARE CROP!",
             "RARE CROP!\\s+(?<item>[\\w\\s]+?)\\s+\\(\\+\\d+(?:\\.\\d+)?[☘\\p{Co}]?\\).*",

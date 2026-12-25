@@ -8,7 +8,6 @@ import io.github.maltenn.skyblockultimate.core.data.RemoteDirectives;
 import io.github.maltenn.skyblockultimate.core.diagnostics.DiagnosticsInput;
 import io.github.maltenn.skyblockultimate.core.diagnostics.DiagnosticsInput.*;
 import io.github.maltenn.skyblockultimate.core.diagnostics.DiagnosticsReport;
-import io.github.maltenn.skyblockultimate.core.diagnostics.NarratorHint;
 import io.github.maltenn.skyblockultimate.core.diagnostics.RecentProblems.Problem;
 import io.github.maltenn.skyblockultimate.core.diagnostics.Scrubber;
 import io.github.maltenn.skyblockultimate.core.health.HookWatch;
@@ -33,6 +32,7 @@ import io.github.maltenn.skyblockultimate.platform.item.InventoryPartsHook;
 import io.github.maltenn.skyblockultimate.platform.render.ShulkerLookHook;
 import io.github.maltenn.skyblockultimate.platform.render.BodyFadeHook;
 import io.github.maltenn.skyblockultimate.platform.render.DropSizeHook;
+import io.github.maltenn.skyblockultimate.platform.render.BreakCrackHook;
 import io.github.maltenn.skyblockultimate.platform.render.DropOutlineHook;
 import io.github.maltenn.skyblockultimate.platform.render.HeldItemHook;
 import io.github.maltenn.skyblockultimate.platform.render.HeldStillHook;
@@ -48,9 +48,6 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.NarratorStatus;
-import net.minecraft.client.input.InputQuirks;
-import net.minecraft.sounds.SoundSource;
 
 /** One client-thread read. No refresh, file access or network requests. */
 final class DiagnosticsGather {
@@ -103,13 +100,7 @@ final class DiagnosticsGather {
     }
 
     private List<String> hints() {
-        return read("narrator", () -> {
-            var client = Minecraft.getInstance();
-            var options = client.options;
-            return NarratorHint.of(options.narrator().get() != NarratorStatus.OFF && client.getNarrator().isActive(),
-                    options.getSoundSourceVolume(SoundSource.VOICE), options.getSoundSourceVolume(SoundSource.MASTER),
-                    options.narratorHotkey().get(), InputQuirks.REPLACE_CTRL_KEY_WITH_CMD_KEY).stream().toList();
-        }, List.<String>of());
+        return read("narrator", () -> NarratorLook.muted().stream().toList(), List.<String>of());
     }
 
     private List<Problem> problems() {
@@ -207,6 +198,7 @@ final class DiagnosticsGather {
         flag(result, "See-through mobs", BodyFadeHook::available);
         flag(result, "Reeled-in items", () -> mod.services().reeledItems().available());
         flag(result, "Dropped items", () -> mod.services().groundItems().available());
+        flag(result, "Block cracks", BreakCrackHook::available);
         flag(result, "Dropped item outlines", DropOutlineHook::available);
         flag(result, "First-person held item", HeldItemHook::available);
         flag(result, "Still held item", HeldStillHook::available);

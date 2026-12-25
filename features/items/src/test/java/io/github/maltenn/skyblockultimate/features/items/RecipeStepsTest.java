@@ -20,7 +20,7 @@ class RecipeStepsTest {
         var all = new ArrayList<>(List.of(others));
         all.add(wanted);
         recipes.load(() -> all);
-        return new RecipeSteps(recipes, key -> held.getOrDefault(key, 0L), Set.of()).most(wanted, Long.MAX_VALUE);
+        return new RecipeSteps(recipes, key -> held.getOrDefault(key, 0L), Set.of(), false).most(wanted, Long.MAX_VALUE);
     }
 
     @Test void whatIsHeldIsNotTakenApartToMakeItself() {

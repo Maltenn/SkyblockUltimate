@@ -14,7 +14,7 @@ record WikiUrls(Link page, Link search, boolean fallback) {
         String title = encodeTitle(target.title());
         String query = URLEncoder.encode(target.query(), StandardCharsets.UTF_8);
         if (destination.equals("official")) {
-            return pair(OFFICIAL + "w/" + title, OFFICIAL + "index.php?search=" + query, false);
+            return pair(OFFICIAL + "w/" + encodeTitle(target.plain()), OFFICIAL + "index.php?search=" + query, false);
         }
         boolean custom = destination.equals("custom");
         if (custom && valid(page, "{title}") && valid(search, "{query}")) {
