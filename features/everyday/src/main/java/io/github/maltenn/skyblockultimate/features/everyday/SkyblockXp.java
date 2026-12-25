@@ -66,6 +66,11 @@ public final class SkyblockXp implements Feature {
         alerts = context.service(Alerts.class);
         clock = context.service(InstantSource.class);
         tracker = context.service(Trackers.class).tracker(context.featureId());
+        context.own(tracker.onReset(() -> {
+            for (var publisher : List.of(session, rate, ups)) publisher.clear();
+            updateSources();
+            publish();
+        }));
         triggers = context.service(Triggers.class);
         Values values = context.service(Values.class);
         last = context.own(values.publish(LAST));

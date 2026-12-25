@@ -199,6 +199,18 @@ class ShardTrackerTest {
         assertEquals(false, gains.getLast().get("first_ever"));
     }
 
+    @Test void aTotalFromBeforeTheIdWasKnownGoesOn() {
+        tracker.setLabel("known", "SHARD_BAT,SHARD_BOGGED");
+        tracker.replace("n_shard_bogged", 40);
+        chat("You caught x2 Bogged Shards!");
+        assertEquals(42L, gains.getLast().get("total"));
+        assertEquals(2L, gains.getLast().get("session_count"));
+        assertEquals(false, gains.getLast().get("first_ever"));
+        chat("You caught x3 Bogged Shards!");
+        assertEquals(45L, gains.getLast().get("total"));
+        assertEquals("SHARD_BAT,SHARD_SEA_ARCHER", tracker.label("known").orElseThrow());
+    }
+
     private void valuation(Valuation next) {
         game.prices().valuation(next);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
@@ -241,5 +253,22 @@ class ShardTrackerTest {
         game.kernel().settings().loadJson("{\"_version\":1,\"foraging.shards.price_source\":\"insta_sell\"}");
         valuation(Valuation.NPC);
         assertEquals(50_000L * get(SESSION), get(COINS));
+    }
+
+    @Test void theResetCommandClearsTheListToo() {
+        chat(HUNT);
+        chat("You sent 6 Cinderbat Shards to your Hunting Box.");
+        tracker.resetSession();
+        chat(FISH);
+        assertEquals(1L, get(SESSION));
+        assertEquals(1L, get(KINDS));
+        assertEquals(10_000L, get(COINS));
+        assertEquals(0L, get(SENT));
+        tracker.resetSession();
+        game.ticks(20);
+        assertEquals(0L, get(SESSION));
+        assertTrue(values.get(COINS).isEmpty());
+        assertEquals(Element.EMPTY, ShardCard.render(values));
+        assertEquals(1, tracker.total("n_shard_water_snake"));
     }
 }

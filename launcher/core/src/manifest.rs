@@ -231,11 +231,17 @@ impl ContentManifest {
     }
 
     fn parse(bytes: &[u8], dev: bool) -> Result<Self, ManifestError> {
-        let manifest: ContentManifest =
-            serde_json::from_slice(bytes).map_err(|e| ManifestError::Json(e.to_string()))?;
-        if manifest.schema > SCHEMA {
-            return Err(ManifestError::Schema(manifest.schema));
+        #[derive(Deserialize)]
+        struct Head {
+            schema: u32,
         }
+        let json = |e: serde_json::Error| ManifestError::Json(e.to_string());
+        // Asked first: the rest of a newer list may not be readable here at all.
+        let head: Head = serde_json::from_slice(bytes).map_err(json)?;
+        if head.schema > SCHEMA {
+            return Err(ManifestError::Schema(head.schema));
+        }
+        let manifest: ContentManifest = serde_json::from_slice(bytes).map_err(json)?;
         manifest.validate(dev)?;
         Ok(manifest)
     }
@@ -504,6 +510,11 @@ mod tests {
         let future = text.replace("\"schema\":1", "\"schema\":2");
         let future = MemoryFetcher::new().with(URL, future.as_bytes()).with(SIG, signed(&key, &future));
         assert!(load(&future, 7).unwrap_err().contains("too old"));
+        // Also when it says things this launcher cannot read, like a new kind of access.
+        let strange = text.replace("\"schema\":1", "\"schema\":2").replace("signed-in", "owner");
+        assert!(strange.contains("owner"));
+        let strange = MemoryFetcher::new().with(URL, strange.as_bytes()).with(SIG, signed(&key, &strange));
+        assert!(load(&strange, 7).unwrap_err().contains("too old"));
 
         // An older signed list after a newer one was saved, while the install still says 7: refused.
         let nine = text.replace("\"serial\":7", "\"serial\":9");

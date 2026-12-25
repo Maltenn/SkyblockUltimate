@@ -27,11 +27,14 @@ public final class ChatPatterns {
     private static final String EMBLEM = "(?:[\\p{S}\\p{Co}⸎※[\\p{L}&&[^A-Za-z]]]? )?";
     /** After the name: the Crimson Isle faction (Odin ChatCommands.kt, TemporaryWaypoints.kt) or the profile type. */
     private static final String BADGE = "(?: [\\p{S}ቾ])?";
+    /** Behind a level or a channel. A quarter of the level emblems are letters or punctuation (Skyblocker
+     * Constants.LEVEL_EMBLEMS), and of a private-use or emoji one the cleaned line keeps only the space. */
+    private static final String ANY_EMBLEM = "(?:[^\\s\\[\\]A-Za-z0-9_]? )?";
     private static final String SENDER = RANK + "(?<sender>" + NAME + ")";
     private static final String BODY = ": (?<message>.+)";
     /** Private-island ranks and the guest mark ({@code [Buddy ツ]}, {@code [✌]}) before the Hypixel rank. */
     private static final String ISLAND_RANKS = "(?:\\[[^\\]\\d][^\\]]{0,23}\\] ){0,2}";
-    private static final String GROUP = EMBLEM + SENDER + "(?: \\[[^\\]]+\\])?" + BODY;
+    private static final String GROUP = ANY_EMBLEM + SENDER + "(?: \\[[^\\]]+\\])?" + BODY;
 
     /** Source: SkyHanni PlayerChatManager.kt, Odin ChatCommands.kt (badges ቾ and ⚒ after the name); OBSERVED */
     public static final TextPattern PARTY = TextPattern.of(
@@ -65,17 +68,23 @@ public final class ChatPatterns {
     public static final TextPattern PUBLIC = TextPattern.of(
             "chat.channel.public",
             "(?!(?:Bits|Purse|Piggy|Brass|Copper|Motes): [\\d,.]+(?: \\(\\+[\\d,.]+\\))?$)"
-                    + "(?:\\[\\d+\\] )?" + EMBLEM + ISLAND_RANKS + SENDER + "(?: [♲Ⓑ☀⚒ቾ])?" + BODY,
+                    + "(?:\\[\\d+\\] " + ANY_EMBLEM + "|" + EMBLEM + ")" + ISLAND_RANKS + SENDER + "(?: [♲Ⓑ☀⚒ቾ])?" + BODY,
             "[264] [MVP+] Name: text", "[12] Name: hello", "[301] ♫ [MVP++] Name: hey",
             "[MVP+] Name: text", "Name: text", "♫ [VIP] Name: hello", "[233] ✿ [VIP] Name: thats not mine too",
             "[164] ᛝ Name: hi", "♫ [Buddy ツ] [MVP+] Name: hi", "♫ [✌] [Gamer] [MVP+] Name: hi",
             "[256] ⚡ [MVP+] Name: advertisement", "[264] [MVP+] Name ቾ: text", "[264] Name ⚒: text",
-            "[480] ツ [MVP+] Name: hi", "[12]  Name: hi");
+            "[480] ツ [MVP+] Name: hi", "[12]  Name: hi", "[300] α [MVP+] Name: a", "[290] ⸕ Name: hi");
 
     /** NPC dialogue; names may hold spaces ({@code [NPC] Bazaar Agent: ...}). Source: SkyHanni CrystalNucleusChatFilter.kt; OBSERVED */
     public static final TextPattern NPC = TextPattern.of(
             "chat.channel.npc", "\\[NPC\\] (?<sender>[A-Za-z0-9'. -]{1,32}?): (?<message>.+)",
             "[NPC] Jacob: Welcome to the Garden!", "[NPC] Bazaar Agent: Hello!", "[NPC] Name: hi");
+
+    /** Bosses and talking mobs and crops: no player has these ranks, and in SkyBlock a player's line starts with a level.
+     * Source: SkyHanni DungeonChatFilter.kt, PhantomleafSolver.kt, HideyhoFinder.kt / Skyblocker Trivia.java; OBSERVED */
+    public static final TextPattern SPEAKER = TextPattern.of(
+            "chat.channel.speaker", "\\[(?:BOSS|MOB|CROP|STATUE)\\] [^:]{1,32}: .+",
+            "[BOSS] Sadan: ENOUGH!", "[CROP] Phantomleaf: You found me!");
 
     /** Source: SkyHanni AcceptLastPartyInvite.kt, Skyblocker AcceptRepartyTest.java; OBSERVED */
     public static final TextPattern PARTY_INVITE = TextPattern.of(
@@ -223,6 +232,7 @@ public final class ChatPatterns {
         catalog.observed("SkyHanni PlayerChatManager.kt", PARTY, COOP, GUILD, PRIVATE_FROM, PRIVATE_TO, PUBLIC);
         catalog.observed("SkyHanni VanquisherWaypointShare.kt", OFFICER);
         catalog.observed("SkyHanni CrystalNucleusChatFilter.kt", NPC);
+        catalog.observed("SkyHanni DungeonChatFilter.kt, PhantomleafSolver.kt, HideyhoFinder.kt / Skyblocker Trivia.java", SPEAKER);
         catalog.observed("SkyHanni AcceptLastPartyInvite.kt, Skyblocker AcceptRepartyTest.java", PARTY_INVITE);
         catalog.observed("Skysoft ChatTabMessageRouter.kt", FRIEND_REQUEST, GUILD_INVITE);
         catalog.observed("SkyHanni RareDropMessages.kt", RARE_DROP);

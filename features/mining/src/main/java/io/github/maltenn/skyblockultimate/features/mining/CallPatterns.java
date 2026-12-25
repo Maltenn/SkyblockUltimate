@@ -15,8 +15,9 @@ final class CallPatterns {
             "CITRINE GEMSTONE COLLECTOR Commission Complete! Visit the King to claim your rewards!");
 
     /**
-     * The obfuscated letters of a bad line are still there in plain text, so the four lines are matched as they are.
-     * Source: Skyblocker RedialOnBadSignalTest.java; OBSERVED
+     * Skyblocker takes any "[NPC] Fred: ✆ " line with a scrambled part (§k) for a bad signal. Plain text has lost that
+     * mark, so the four sentences are matched. They only stand in Skyblocker RedialOnBadSignalTest.java, taken from the
+     * wiki, and whether the scrambled letters are the real ones is not known; UNVERIFIED. Playtest: mining.commission_calls
      */
     static final TextPattern BAD_SIGNAL = TextPattern.anchored("chat.mining.bad_signal", "[NPC] Fred: ✆",
             "\\[NPC] Fred: ✆ (?:I'm not interested in extending my anvil warranty\\."

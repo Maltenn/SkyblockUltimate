@@ -26,7 +26,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
-@RegisterFeature(id = "garden.sprays", islands = {"garden"})
+@RegisterFeature(id = "garden.sprays", islands = {"garden"}, ownOnly = true)
 public final class Sprays implements Feature {
     private static final String PREFIX = "garden.sprays.";
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
@@ -90,6 +90,7 @@ public final class Sprays implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        GardenReadings.CONTEST.join(context);
         values = context.service(Values.class);
         settings = context.service(Settings.class);
         alerts = context.service(Alerts.class);
@@ -176,7 +177,8 @@ public final class Sprays implements Feature {
 
     private void area() {
         var match = SprayPatterns.PLOT.compiled().matcher(values.get(SkyblockValues.AREA).orElse(""));
-        plot = match.matches() ? match.group("plot") : "";
+        // The timers are for the player's own plots, not for the same plot of somebody else's Garden.
+        plot = match.matches() && !values.get(SkyblockValues.GUEST).orElse(false) ? match.group("plot") : "";
         lastSpray = "";
         publish(clock.instant());
     }

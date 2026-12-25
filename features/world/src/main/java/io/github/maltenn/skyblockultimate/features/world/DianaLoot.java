@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.track.*;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.*;
+import io.github.maltenn.skyblockultimate.api.world.KillCredited;
 import io.github.maltenn.skyblockultimate.api.world.MobDied;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
@@ -65,6 +66,9 @@ public final class DianaLoot implements Feature {
     private String prefix, self = "", lastId = "";
     private boolean sessionStarted;
     private long pendingRise, settleAt;
+    private long sharedAt = -60000, deathAt = -60000, earlyRise, earlyRiseAt;
+    /** Pickups just after a Diana mob died that nobody is credited with yet. */
+    private final List<ItemGained> early = new ArrayList<>();
     private long checkpoint;
     private long lastCount, recentUntil, activeUntil, measured;
 
@@ -109,14 +113,27 @@ public final class DianaLoot implements Feature {
     }
 
     private void listenForRewards(FeatureContext context) {
+        // Others hunt all around. Only an own kill counts as time, or explains coins and pickups.
         context.on(MobDied.class, e -> {
-            if (active() && creatures.bundled(creatures.resolve(e.name()))) {
-                activity(false);
-                window.kill(clock.millis());
-            }
+            if (!diana(e)) return;
+            if (clock.millis() - deathAt > 1000) early.clear();
+            deathAt = clock.millis();
+        });
+        context.on(KillCredited.class, e -> {
+            if (!diana(e.death())) return;
+            long now = clock.millis();
+            activity(false);
+            window.kill(now);
+            // A bow kill is credited up to a second late, after its Scavenger coins and pickups.
+            if (earlyRise > 0 && now - earlyRiseAt <= 1000 && settings.get(SCAVENGER)) coins(earlyRise, "scavenger");
+            earlyRise = 0;
+            if (now - deathAt <= 1000) early.forEach(this::pickup);
+            early.clear();
         });
         context.own(triggers.listen(Id.of("fishing.lootshare_received"), ignored -> {
-            if (active()) window.share(clock.millis());
+            if (!active()) return;
+            window.share(clock.millis());
+            sharedAt = clock.millis();
         }));
         context.own(triggers.listen(Id.of("drop.rare"), fields -> {
             if (!active() || !settings.get(DianaMagicFind.RARE)) return;
@@ -171,9 +188,8 @@ public final class DianaLoot implements Feature {
 
     private void listenForChanges(FeatureContext context) {
         context.on(ItemGained.class, e -> {
-            String id = DianaDrops.own("ENCHANTED_BOOK".equals(e.id()) ? e.priceKey() : e.id());
-            if (drops.ids.contains(id) && active() && window.pickup(clock.millis()))
-                drop(id, e.count(), window.shared(clock.millis()), "pickup");
+            if (window.pickup(clock.millis())) pickup(e);
+            else if (clock.millis() - deathAt <= 1000) early.add(e);
         });
         context.on(ChatReceived.class, this::sacks);
         context.on(PurseChanged.class, e -> {
@@ -182,7 +198,20 @@ public final class DianaLoot implements Feature {
             // Sidebar and reward chat can arrive in either order.
             if (kind.equals("burrow") && settings.get(BURROW_COINS)) pendingRise = e.difference();
             if (kind.equals("scavenger") && settings.get(SCAVENGER)) coins(e.difference(), kind);
+            if (kind.isEmpty() && e.difference() <= 150000 && clock.millis() - deathAt <= 1000) {
+                earlyRise = e.difference();
+                earlyRiseAt = clock.millis();
+            }
         });
+    }
+
+    private void pickup(ItemGained e) {
+        String id = DianaDrops.own("ENCHANTED_BOOK".equals(e.id()) ? e.priceKey() : e.id());
+        if (drops.ids.contains(id) && active()) drop(id, e.count(), window.shared(clock.millis()), "pickup");
+    }
+
+    private boolean diana(MobDied death) {
+        return active() && creatures.bundled(creatures.resolve(death.name()));
     }
 
     private static long count(Map<String, Object> fields) {
@@ -196,7 +225,7 @@ public final class DianaLoot implements Feature {
 
     private void sacks(ChatReceived event) {
         long now = clock.millis();
-        if (event.hover().isEmpty() || !window.sack(now) || !active()
+        if (event.hover().isEmpty() || !window.sack(now) && now - sharedAt > 30000 || !active()
                 || !state.compiled(SackPatterns.SUMMARY).matcher(event.text()).matches()) return;
         var pattern = state.compiled(SackPatterns.ROW);
         var added = new LinkedHashMap<String, Long>();
@@ -299,7 +328,9 @@ public final class DianaLoot implements Feature {
     private void baseline() {
         if (!active()) releaseMobs();
         else if (demand == null) demand = mobs.need();
-        pendingRise = 0;
+        pendingRise = earlyRise = 0;
+        sharedAt = deathAt = -60000;
+        early.clear();
         window = new LootWindow();
         activeUntil = 0;
         refresh();

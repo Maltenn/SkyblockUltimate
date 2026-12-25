@@ -30,6 +30,54 @@ class ChatFilterHookTest {
         assertEquals("first\nlast", ((HoverEvent.ShowText) summary.getStyle().getHoverEvent()).value().getString());
     }
 
+    /** "Blank and separator lines" hides them before they reach the chat. The rest of the block still folds. */
+    @Test
+    void aBlockFoldsWithoutTheSeparatorsAnotherFilterHid() {
+        String border = "▬".repeat(64);
+        var decision = Decision.compact(List.of(border, "  LOOT", "", "    Opal", border), "summary", () -> {});
+        var messages = new java.util.ArrayList<net.minecraft.client.multiplayer.chat.GuiMessage>();
+        for (String line : List.of(border, "    Opal", "  LOOT", "older"))
+            messages.add(new net.minecraft.client.multiplayer.chat.GuiMessage(1, Component.literal(line), null, null, null));
+        messages.add(2, new net.minecraft.client.multiplayer.chat.GuiMessage(1, Component.literal("From Name: hi"), null, null, null));
+        assertFalse(ChatFilterHook.compact(messages, decision));
+        assertEquals(5, messages.size());
+        messages.remove(2);
+        assertTrue(ChatFilterHook.compact(messages, decision));
+        assertEquals(List.of("summary", "older"), messages.stream().map(m -> m.content().getString()).toList());
+        assertEquals("  LOOT\n    Opal\n" + border,
+                ((HoverEvent.ShowText) messages.getFirst().content().getStyle().getHoverEvent()).value().getString());
+    }
+
+    @Test
+    void theStashFoldsWithoutTheBlankLineAnotherFilterHid() {
+        var lines = List.of("", "You have 3 items stashed away!", "(This totals 1 type of item stashed!)", ">>> CLICK HERE");
+        var recent = new Component[4];
+        var history = new java.util.ArrayList<net.minecraft.client.multiplayer.chat.GuiMessage>();
+        for (int i = 0; i < 4; i++) {
+            recent[i] = Component.literal(lines.get(3 - i));
+            history.add(new net.minecraft.client.multiplayer.chat.GuiMessage(1, recent[i], null, null, null));
+        }
+        assertEquals(4, ChatFolds.rows(history, recent, lines));
+        history.set(3, new net.minecraft.client.multiplayer.chat.GuiMessage(1, Component.literal("older"), null, null, null));
+        assertEquals(3, ChatFolds.rows(history, recent, lines));
+        history.remove(1);
+        assertEquals(0, ChatFolds.rows(history, recent, lines));
+    }
+
+    @Test
+    void aShortenedLineKeepsWhatItsClickDid() {
+        var click = new ClickEvent.RunCommand("/viewauction 1");
+        var message = Component.literal("§6[Auction] §aName §ebought Hat for §62,650,000 coins ")
+                .append(Component.literal("§lCLICK").withStyle(style -> style.withClickEvent(click)));
+        var result = ChatFilterHook.styled(message, Decision.styled(List.of(
+                new Span("[Auction] Name bought Hat for ", 0xFFFFFF, false), new Span("2.65M", 0xFFAA00, false),
+                new Span(" coins CLICK", 0xFFFFFF, false)), "original"));
+        assertEquals("[Auction] Name bought Hat for 2.65M coins CLICK", result.getString());
+        for (var part : result.getSiblings())
+            assertEquals(part.getString().equals("CLICK") ? click : null, part.getStyle().getClickEvent());
+        assertEquals("CLICK", result.getSiblings().getLast().getString());
+    }
+
     @Test
     void foldingRequiresOneOriginalActionAcrossTheWholeLink() {
         var click = new ClickEvent.SuggestCommand("/example");

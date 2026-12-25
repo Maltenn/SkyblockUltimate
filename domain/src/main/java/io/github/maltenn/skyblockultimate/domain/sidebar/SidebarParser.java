@@ -23,6 +23,12 @@ import java.util.regex.Matcher;
  * {@link Sidebar#unparsed()}, never an error.
  */
 public final class SidebarParser {
+    /**
+     * The glyphs before the area name, lost once the line is cleaned: everywhere, and in the Rift, whose
+     * sidebar has no time line above it. Source: live recording 2026-12-14; Skyblocker SkyBlockIcons.java
+     */
+    private static final String AREA_GLYPHS = "\uE067\uE020";
+
     private final PatternCatalog catalog;
 
     public SidebarParser(PatternCatalog catalog) {
@@ -57,6 +63,9 @@ public final class SidebarParser {
                 }
             }
             if (line.isEmpty()) {
+                // Hypixel can leave the area blank for a while. What follows the gap is another section.
+                areaNext = false;
+                objectiveNext = false;
                 if (!section.isEmpty()) {
                     sections.add(section);
                     section = new ArrayList<>();
@@ -69,9 +78,9 @@ public final class SidebarParser {
                 out.objective = line;
                 continue;
             }
-            boolean afterTime = areaNext;
+            boolean areaLine = areaNext || startsWithAreaGlyph(raw.plain());
             areaNext = false;
-            if (afterTime && out.area == null && !isValueLine(line)) {
+            if (areaLine && out.area == null && !isValueLine(line)) {
                 Matcher area = matches(SidebarPatterns.AREA_AFTER_TIME, line);
                 if (area != null) {
                     out.area = area.group("area").strip();
@@ -95,9 +104,15 @@ public final class SidebarParser {
         String title = CleanText.clean(fact.title().plain()).strip();
         Matcher mode = matches(SidebarPatterns.PROFILE_MODE, title);
         if (out.profileMode == null && mode != null) {
-            out.profileMode = Objects.requireNonNullElse(mode.group("mode"), title.endsWith("Ⓑ") ? "Bingo" : "Ironman");
+            out.profileMode = Objects.requireNonNullElse(mode.group("mode"),
+                    title.endsWith("Ⓑ") ? "Bingo" : title.endsWith("☀") ? "Stranded" : "Ironman");
         }
         return out.build(new Sidebar(title, lines, sections, unparsed, bars == null ? Map.of() : bars));
+    }
+
+    private static boolean startsWithAreaGlyph(String plain) {
+        String text = plain.strip();
+        return !text.isEmpty() && AREA_GLYPHS.indexOf(text.charAt(0)) >= 0;
     }
 
     // Plain text validates the whole row without team fillers. Only formatted text knows the fill.

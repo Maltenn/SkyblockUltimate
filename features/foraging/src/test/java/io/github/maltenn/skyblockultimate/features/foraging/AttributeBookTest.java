@@ -74,6 +74,16 @@ class AttributeBookTest {
         assertTrue(AttributeBook.decode(k -> Optional.of("garbage")).entries().isEmpty());
     }
 
+    @Test void aShardSavedUnderItsFormerIdStays() {
+        var bogged = new AttributeEntry("Bogged", "Bogged", "SHARD_BOGGED", Optional.of(ShardLevels.Rarity.RARE),
+                1, Optional.of("Global"), 4, 1, 27, Optional.of(false), true, 1);
+        book.merge(page(1, 1, false, a, bogged), 12);
+        var labels = book.encode();
+        var restored = AttributeBook.decode(k -> Optional.ofNullable(labels.get(k)));
+        assertEquals("SHARD_SEA_ARCHER", restored.named("Bogged").orElseThrow().id());
+        assertFalse(restored.coverage(20).stale());
+    }
+
     @Test void bounded() {
         book.merge(page(1, 1, false, IntStream.range(0, 410).mapToObj(i -> entry("N" + i, 1, 2, 47))
                 .toArray(AttributeEntry[]::new)), 0);

@@ -227,7 +227,9 @@ public final class FeatureManager implements ErrorSink, CallbackGuard {
 
     private boolean scopeMatches(Entry entry) {
         try {
-            return everywhere || entry.descriptor.scope().matches(context);
+            var scope = entry.descriptor.scope();
+            // Another player's Garden is not made the player's own by the open HUD editor.
+            return scope.matches(context) || everywhere && !scope.matches(context.visiting(false));
         } catch (RuntimeException e) {
             report(entry.descriptor.id(), "evaluating scope", e);
             return false;

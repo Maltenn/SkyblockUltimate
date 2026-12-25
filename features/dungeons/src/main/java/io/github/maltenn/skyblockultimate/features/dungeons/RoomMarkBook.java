@@ -185,8 +185,13 @@ final class RoomMarkBook {
 
     /** Empty for loot, a repeat this run or a find we cannot store. */
     Optional<Find> learn(String room, String type, Vec3 p, Set<RoomMark.Spot> taken, boolean learning) {
+        return learn(room, type, p, taken, learning, false);
+    }
+
+    /** @param exact the place is known as a secret of its own, so one beside it is another */
+    Optional<Find> learn(String room, String type, Vec3 p, Set<RoomMark.Spot> taken, boolean learning, boolean exact) {
         String kind = type.equals("trapped_chest") ? "chest" : type;
-        double limit = reach(kind);
+        double limit = exact ? 0 : reach(kind);
         RoomMark nearest = null;
         for (var m : inRoom(room)) {
             if (!m.learned()) continue;

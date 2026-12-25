@@ -95,6 +95,10 @@ public final class RiftTime implements Feature {
     public void activate(FeatureContext context) {
         clock = context.service(InstantSource.class);
         tracker = context.service(Trackers.class).tracker(Id.of("world_rift"));
+        context.own(tracker.onReset(() -> {
+            gainedSession.set(0L);
+            lostSession.set(0L);
+        }));
         settings = context.service(Settings.class);
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);

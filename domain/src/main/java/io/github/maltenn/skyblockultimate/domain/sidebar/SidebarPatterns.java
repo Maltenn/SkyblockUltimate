@@ -56,11 +56,11 @@ public final class SidebarPatterns {
             "sidebar.area_after_time",
             "(?<area>[A-Z][^:]*?)(?: +x\\d+)?",
             "Your Island", "Village", "Plot - 12", "The Garden  x8", "Crimson Isle");
-    /** Source: live recording 2026-12-14; SkyHanni 9.8.0 ScoreboardPattern.kt; VERIFIED. The Bingo title: BingoApi.kt; OBSERVED */
+    /** Source: live recording 2026-12-14; SkyHanni 9.8.0 ScoreboardPattern.kt, HypixelData.kt (title); VERIFIED, ☀ and Ⓑ (BingoApi.kt) in the title OBSERVED */
     public static final TextPattern PROFILE_MODE = TextPattern.of(
             "sidebar.profile_mode",
-            "(?:[♲☀Ⓑ] (?<mode>Ironman|Stranded|Bingo)|SKYBLOCK [♲Ⓑ])",
-            "SKYBLOCK ♲", "♲ Ironman", "☀ Stranded", "Ⓑ Bingo", "SKYBLOCK Ⓑ");
+            "(?:[♲☀Ⓑ] (?<mode>Ironman|Stranded|Bingo)|SKYBLOCK [♲☀Ⓑ])",
+            "SKYBLOCK ♲", "SKYBLOCK ☀", "♲ Ironman", "☀ Stranded", "Ⓑ Bingo", "SKYBLOCK Ⓑ");
     /** Source: live recording 2026-12-14; SkyHanni PurseApi.kt; VERIFIED */
     public static final TextPattern PURSE = TextPattern.of(
             "sidebar.purse",
@@ -101,7 +101,7 @@ public final class SidebarPatterns {
     static final TextPattern PLAIN_TITLE = TextPattern.of("sidebar.plain_title", "SKYBLOCK", "SKYBLOCK");
 
     public static final TextPattern GUEST_TITLE = TextPattern.of(
-            "sidebar.guest_title", ".*GUEST$", "SKYBLOCK GUEST");
+            "sidebar.guest_title", ".*\\bGUEST\\b.*", "SKYBLOCK GUEST");
 
     private SidebarPatterns() {
     }

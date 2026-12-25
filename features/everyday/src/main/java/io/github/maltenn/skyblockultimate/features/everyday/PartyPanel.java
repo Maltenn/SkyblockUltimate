@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
@@ -18,6 +19,7 @@ import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.time.InstantSource;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
@@ -82,6 +84,7 @@ public final class PartyPanel implements Feature {
     private Triggers triggers;
     private Alerts alerts;
     private InstantSource clock;
+    private static final AcrossWarps<AtomicReference<PartyBook>> LAST = new AcrossWarps<>(AtomicReference::new);
     private final PartyRange range = new PartyRange();
     private final Map<String, Long> warned = new HashMap<>();
     private boolean all;
@@ -98,7 +101,9 @@ public final class PartyPanel implements Feature {
         triggers = context.service(Triggers.class);
         alerts = context.service(Alerts.class);
         clock = context.service(InstantSource.class);
-        book = new PartyBook(clock);
+        var last = LAST.of(values);
+        book = new PartyBook(clock, last.get());
+        last.set(book);
         inParty = context.own(values.publish(ValueKey.of("party.in_party", Boolean.class)));
         size = context.own(values.publish(ValueKey.of("party.size", Long.class)));
         leader = context.own(values.publish(ValueKey.of("party.leader", String.class)));

@@ -13,8 +13,8 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.util.Arrays;
 import java.util.Map;
-import java.util.Optional;
 
 /**
  * Pests (roadmap area 6, feature 2), from the tab list's {@code Pests} and {@code Pest Traps}
@@ -22,7 +22,7 @@ import java.util.Optional;
  * alert when the pest count reaches {@code garden.pests.alert_at}, and when a trap is full or has
  * no bait. Wording verified in the 2026-12-14 live recording.
  */
-@RegisterFeature(id = "garden.pests", islands = {"garden"})
+@RegisterFeature(id = "garden.pests", islands = {"garden"}, ownOnly = true)
 public final class Pests implements Feature {
     public static final ValueKey<Long> ALIVE = ValueKey.of("garden.pests", Long.class);
     public static final ValueKey<String> PLOTS = ValueKey.of("garden.pest_plots", String.class);
@@ -44,15 +44,11 @@ public final class Pests implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        GardenReadings.PESTS.join(context);
         Values values = context.service(Values.class);
         Settings settings = context.service(Settings.class);
         Alerts alerts = context.service(Alerts.class);
         Triggers triggers = context.service(Triggers.class);
-        ValuePublisher<Long> alive = context.own(values.publish(ALIVE));
-        ValuePublisher<String> plots = context.own(values.publish(PLOTS));
-        ValuePublisher<String> cooldown = context.own(values.publish(COOLDOWN));
-        ValuePublisher<String> spray = context.own(values.publish(SPRAY));
-        ValuePublisher<String> repellent = context.own(values.publish(REPELLENT));
         ValuePublisher<String> traps = context.own(values.publish(TRAPS));
         lastAlive = -1;
         KEPT.open(context);
@@ -62,13 +58,7 @@ public final class Pests implements Feature {
                 return;
             }
             TabWidget w = widget.get();
-            long count = w.value("Alive").map(GardenTab::number).filter(n -> n.isPresent())
-                    .map(n -> n.getAsLong()).orElse(0L);
-            alive.set(count);
-            set(plots, w.value("Plots"));
-            set(cooldown, w.value("Cooldown"));
-            set(spray, w.value("Spray"));
-            set(repellent, w.value("Repellent"));
+            long count = alive(w);
             long threshold = settings.get(ALERT_AT);
             if (threshold > 0 && lastAlive >= 0 && lastAlive < threshold && count >= threshold) {
                 alerts.notice("minecraft:rotten_flesh", count + " pests!", 2);
@@ -87,11 +77,11 @@ public final class Pests implements Feature {
             String noBait = trapList(w.value("No Bait").orElse(""));
             Told told = KEPT.of(values);
             if (settings.get(TRAP_ALERTS)) {
-                if (!full.isEmpty() && !full.equals(told.full)) {
+                if (news(full, told.full)) {
                     alerts.chat("Pest trap full: " + full);
                     alerts.sound(Alerts.Sound.PING);
                 }
-                if (!noBait.isEmpty() && !noBait.equals(told.noBait)) {
+                if (news(noBait, told.noBait)) {
                     alerts.chat("Pest trap needs bait: " + noBait);
                 }
             }
@@ -100,12 +90,18 @@ public final class Pests implements Feature {
         });
     }
 
+    /** Whether a trap is on the list that was not on the last one. Dealing with one of two is no news. */
+    static boolean news(String list, String before) {
+        return !list.isEmpty() && !Arrays.asList(before.split(", *")).containsAll(Arrays.asList(list.split(", *")));
+    }
+
     static String trapList(String value) {
         var match = GardenPatterns.TRAPS.compiled().matcher(value);
         return match.matches() && match.group("list") != null ? match.group("list") : "";
     }
 
-    private static void set(ValuePublisher<String> publisher, Optional<String> value) {
-        value.ifPresentOrElse(publisher::set, publisher::clear);
+    static long alive(TabWidget pests) {
+        return pests.value("Alive").map(GardenTab::number).filter(n -> n.isPresent())
+                .map(n -> n.getAsLong()).orElse(0L);
     }
 }

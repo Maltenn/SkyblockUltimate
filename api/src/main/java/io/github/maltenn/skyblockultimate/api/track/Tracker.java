@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.api.track;
 
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.Set;
@@ -65,4 +66,10 @@ public interface Tracker {
 
     /** Clears the session amounts and active time. Totals stay. */
     void resetSession();
+
+    /**
+     * Runs after every {@link #resetSession}, also when the player types {@code /sbu tracker reset}. Whoever shows
+     * session amounts shows them again here, and drops its own copy of them. Hand the result to {@code context.own(...)}.
+     */
+    Subscription onReset(Runnable listener);
 }

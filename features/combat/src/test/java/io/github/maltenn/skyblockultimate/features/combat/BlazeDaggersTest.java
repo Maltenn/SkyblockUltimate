@@ -252,4 +252,41 @@ class BlazeDaggersTest {
         chat(STRIKE);
         assertEquals(0L, values.get(BlazeDaggers.WRONG_HITS).orElseThrow());
     }
+
+    private void quest(String... lines) {
+        List<GameText> rows = new ArrayList<>(List.of(GameText.of("12/14/26 m1A"), GameText.of("⏣ Smoldering Tomb")));
+        for (String line : lines) rows.add(GameText.of(line));
+        harness.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), rows));
+    }
+
+    @Test
+    void strangersDemonsStayQuietWithoutAQuestOrADagger() {
+        settings.set(BlazeDaggers.TITLE, true);
+        for (String shield : List.of("ASHEN ♨8", "SPIRIT ♨8", "IMMUNE")) {
+            mobs("Other", "02:41", shield);
+            cleared();
+        }
+        assertEquals(List.of(), harness.alerts());
+        assertEquals(List.of(), changes);
+        quest("Slayer Quest", "Inferno Demonlord IV");
+        mobs("Me", "02:41", "ASHEN ♨8");
+        assertEquals("ashen", values.get(BlazeDaggers.ATTUNEMENT).orElseThrow());
+        quest();
+        mobs("Other", "02:41", "ASHEN ♨7");
+        cleared();
+    }
+
+    @Test
+    void aHelperKeepsTheCardThroughAShortItemSwap() {
+        held.set(item("FIREDUST_DAGGER", "Attuned: Ashen"));
+        mobs("Other", "02:41", "ASHEN ♨8");
+        assertEquals("hit", values.get(BlazeDaggers.ACTION).orElseThrow());
+        held.set(item("WAND_OF_ATONEMENT"));
+        now = now.plusSeconds(9);
+        mobs("Other", "02:41", "ASHEN ♨7");
+        assertEquals(7L, values.get(BlazeDaggers.HITS_LEFT).orElseThrow());
+        now = now.plusSeconds(1);
+        mobs("Other", "02:41", "ASHEN ♨7");
+        cleared();
+    }
 }

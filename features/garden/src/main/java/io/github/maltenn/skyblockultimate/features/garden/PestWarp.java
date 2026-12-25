@@ -23,7 +23,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /** Publishes a destination only. Command keys own all input and sending. */
-@RegisterFeature(id = "garden.pest_warp", islands = {"garden"})
+@RegisterFeature(id = "garden.pest_warp", islands = {"garden"}, ownOnly = true)
 public final class PestWarp implements Feature {
     private static final String ID = "garden.pest_warp";
     public static final Setting<String> TARGET = Setting.choice(ID + ".target", "latest", "latest", "nearest", "most");
@@ -50,10 +50,12 @@ public final class PestWarp implements Feature {
     private Subscription expiry;
     private long scheduled = Long.MAX_VALUE;
     private String server;
+    private String profile;
     private PestWarpChoice last;
 
     @Override
     public void activate(FeatureContext ctx) {
+        GardenReadings.PESTS.join(ctx);
         context = ctx;
         clock = ctx.service(InstantSource.class);
         values = ctx.service(Values.class);
@@ -75,7 +77,14 @@ public final class PestWarp implements Feature {
             if (!server.isEmpty()) reset();
             server = id.orElse("");
         }));
-        ctx.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> reset()));
+        profile = values.get(SkyblockValues.PROFILE_ID).orElse("");
+        ctx.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            // The first id comes seconds after the tab list and the offline spawn line. Both belong to it,
+            // and with eight pests the widget may not change again all visit.
+            if (id.isEmpty()) return;
+            if (!profile.isEmpty() && !profile.equals(id.get())) reset();
+            profile = id.get();
+        }));
         ctx.own(values.observe(Pests.ALIVE, count -> {
             if (count.orElse(-1L) == 0) reset();
         }));

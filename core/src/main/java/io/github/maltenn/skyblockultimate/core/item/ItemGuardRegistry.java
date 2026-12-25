@@ -86,18 +86,49 @@ public final class ItemGuardRegistry implements ItemGuard {
         return evaluate(items, action, true, Press.LEFT);
     }
 
+    /** What a click was stopped for. */
+    public record Stopped(Action action, Warning warning) {
+    }
+
+    /**
+     * One click that means several things, such as selling an item and moving it out of its slot. The first
+     * meaning that is protected asks, and repeating the click answers for all of them.
+     */
+    public Optional<Stopped> checkClick(SkyblockItem item, List<Action> meanings, int slot) {
+        List<Slotted> items = List.of(new Slotted(item, slot));
+        List<StackKey> keys = keys(items);
+        for (Action action : meanings) {
+            if (confirmed(keys, action, false, Press.LEFT)) return Optional.empty();
+        }
+        for (Action action : meanings) {
+            var warning = evaluate(items, action, false, Press.LEFT);
+            if (warning.isPresent()) return Optional.of(new Stopped(action, warning.get()));
+        }
+        return Optional.empty();
+    }
+
+    private static List<StackKey> keys(Collection<Slotted> items) {
+        return items.stream()
+                .map(i -> new StackKey(ItemLocks.key(i.item()), i.item().name(), i.item().count(), i.slot())).toList();
+    }
+
+    private boolean confirmed(List<StackKey> keys, Action action, boolean bulk, Press press) {
+        Pending last = pending.get(action);
+        if (last == null || last.bulk() != bulk || last.press() != press || !last.keys().equals(keys)
+                || Duration.between(last.at(), clock.instant()).compareTo(Duration.ofSeconds(CONFIRM_SECONDS)) > 0) {
+            return false;
+        }
+        pending.remove(action);
+        last.confirmations().forEach(Runnable::run);
+        return true;
+    }
+
     private Optional<Warning> evaluate(Collection<Slotted> items, Action action, boolean bulk, Press press) {
         if (guards.isEmpty() || items.isEmpty()) {
             return Optional.empty();
         }
-        List<StackKey> keys = items.stream()
-                .map(i -> new StackKey(ItemLocks.key(i.item()), i.item().name(), i.item().count(), i.slot())).toList();
-        Instant now = clock.instant();
-        Pending last = pending.get(action);
-        if (last != null && last.bulk() == bulk && last.press() == press && last.keys().equals(keys)
-                && Duration.between(last.at(), now).compareTo(Duration.ofSeconds(CONFIRM_SECONDS)) <= 0) {
-            pending.remove(action);
-            last.confirmations().forEach(Runnable::run);
+        List<StackKey> keys = keys(items);
+        if (confirmed(keys, action, bulk, press)) {
             return Optional.empty();
         }
 
@@ -143,7 +174,7 @@ public final class ItemGuardRegistry implements ItemGuard {
                 errors.report(entry.owner(), "item block", e);
             }
         }
-        pending.put(action, new Pending(bulk, press, keys, now, confirmations));
+        pending.put(action, new Pending(bulk, press, keys, clock.instant(), confirmations));
         return Optional.of(new Warning(stopped.values().iterator().next().getFirst(), first, count));
     }
 }

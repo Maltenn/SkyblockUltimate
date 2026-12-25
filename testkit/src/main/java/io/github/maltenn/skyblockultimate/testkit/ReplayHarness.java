@@ -4,7 +4,10 @@ import io.github.maltenn.skyblockultimate.api.link.Links;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.event.EventPriority;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
+import io.github.maltenn.skyblockultimate.api.item.WornSnapshot;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.skyblock.Election;
@@ -24,6 +27,7 @@ import io.github.maltenn.skyblockultimate.domain.chat.ChatDispatcher;
 import io.github.maltenn.skyblockultimate.domain.fact.Fact;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
 import io.github.maltenn.skyblockultimate.domain.fact.TimedFact;
 import io.github.maltenn.skyblockultimate.domain.session.GameSession;
 import java.nio.file.Path;
@@ -42,6 +46,7 @@ import java.util.Optional;
  * assert that a replay ran clean.
  */
 public final class ReplayHarness {
+    private static final Id TESTKIT = Id.of("testkit");
     private final List<String> errors = new ArrayList<>();
     private final List<String> alerts = new ArrayList<>();
     private final List<String> hovers = new ArrayList<>();
@@ -144,6 +149,8 @@ public final class ReplayHarness {
             standard = null;
         }
         kernel.features().refresh();
+        kernel.events().subscribe(TESTKIT, InventorySnapshot.class, EventPriority.NORMAL, scene::items);
+        kernel.events().subscribe(TESTKIT, WornSnapshot.class, EventPriority.NORMAL, scene::items);
         AfterEveryTest.built(this);
     }
 
@@ -175,6 +182,19 @@ public final class ReplayHarness {
         }
         session.accept(fact);
         return this;
+    }
+
+    /**
+     * Opens a menu of 54 slots the way Hypixel often fills one (67 of the 1,197 menus of our live recordings):
+     * the upper slots first, everything a moment later. A feature that reads a menu once must read it whole.
+     */
+    public ReplayHarness menuInTwoParts(int id, String title, List<SlotItem> items) {
+        List<SlotItem> whole = new ArrayList<>();
+        whole.add(new SlotItem(0, "minecraft:black_stained_glass_pane", null, 1, GameText.of(""), List.of()));
+        whole.addAll(items);
+        accept(new Facts.MenuOpened(id, GameText.of(title), 54));
+        accept(new Facts.MenuContents(id, List.copyOf(whole.subList(0, 1 + items.size() / 2))));
+        return accept(new Facts.MenuContents(id, whole));
     }
 
     /**

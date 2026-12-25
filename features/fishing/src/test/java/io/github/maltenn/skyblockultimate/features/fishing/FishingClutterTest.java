@@ -83,12 +83,16 @@ class FishingClutterTest {
     void bobberAloneAndZeroLinger() {
         settings.set(Setting.toggle("fishing.tracker.enabled", true), false);
         replay.kernel().features().refresh();
+        replay.ticks(1);
         var bobber = values.publish(SkyblockValues.BOBBER_TENTHS);
         bobber.set(1L);
         assertTrue(limits.current().hideChum());
         bobber.clear();
         assertTrue(limits.current().hideChum());
         settings.set(FishingClutter.LINGER_SECONDS, 0L);
+        assertTrue(limits.current().hideChum(), "between two casts you still fish, as with the panel on");
+        now = now.plus(FishingTracker.IDLE);
+        replay.ticks(100);
         assertTrue(limits.current().none());
     }
 
@@ -144,6 +148,9 @@ class FishingClutterTest {
         bobber.set(new Vec3(20, 64, 0));
         replay.ticks(5);
         assertEquals(2, requests.get());
+        // And so does fishing on without a break: a friend can have joined meanwhile.
+        replay.ticks(1300);
+        assertEquals(3, requests.get());
         settings.set(FishingClutter.PLAYERS, false);
         replay.ticks(5);
         assertTrue(limits.current().local().players().isEmpty());

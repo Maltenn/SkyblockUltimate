@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -217,6 +218,28 @@ class CommissionCallsTest {
         game.warp("hub2", "hub", "Apple", ONE);
         wait(20);
         assertEquals(1, said("title Refined Diamond ready"));
+    }
+
+    @Test void theWarpKeyDoesNotLeaveAMineshaft() {
+        settings.set(Forge.GO, "warp");
+        tab("Forges:", " 1) Refined Diamond: 1m 30s");
+        game.warp("shaft", "mineshaft", "Apple", ONE);
+        wait(100);
+        assertEquals(1, said("title Refined Diamond ready"), "no command that would end the visit");
+        assertTrue(values.get(Forge.WARP).isEmpty(), "there is no way back into a mineshaft");
+        game.warp("mini2", "mining_3", "Apple", ONE);
+        wait(20);
+        assertEquals("forge", values.get(Forge.WARP).orElseThrow());
+    }
+
+    @Test void theCallKeyNeedsNoCommissionTracker() {
+        settings.set(Setting.toggle("mining.commissions.enabled", true), false);
+        game.kernel().features().refresh();
+        phone("Queen Mismyla");
+        finish();
+        assertEquals("mismyla", call());
+        tab("Commissions:", " Mithril Miner: 0%");
+        assertEquals("", call());
     }
 
     @Test void oneReminderIfThePlayerAsksForIt() {

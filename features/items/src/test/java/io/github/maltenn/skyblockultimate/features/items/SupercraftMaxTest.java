@@ -181,6 +181,22 @@ class SupercraftMaxTest {
     }
 
     @Test
+    void profileLineAfterAWarpKeepsWhatIsCarried() {
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "hub", null));
+        var stack = ItemReader.read(Map.of("id", "DUST"), DUST, List.of(), 64).orElseThrow();
+        game.kernel().events().post(new InventorySnapshot(Map.of(0, stack)));
+        game.accept(new Facts.Chat(GameText.of("You are playing on profile: Profile1"), false));
+        game.accept(new Facts.Chat(GameText.of("Profile ID: 00000000-0000-0000-0000-000000000001"), false));
+        open(TITLE, recipe(1, "Recipe not unlocked!"));
+        assertEquals(2, values.get(MAX).orElseThrow());
+        // Another profile without a new connection has another inventory.
+        game.accept(new Facts.Chat(GameText.of("You are playing on profile: Profile2"), false));
+        assertTrue(values.get(MAX).isEmpty());
+    }
+
+    @Test
     void missingCountsStayUnknown() {
         String amount = "Crafting 1 item into your sacks!";
         var menu = open(TITLE, recipe(1, amount));

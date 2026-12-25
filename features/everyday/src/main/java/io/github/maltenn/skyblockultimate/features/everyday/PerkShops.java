@@ -31,7 +31,7 @@ final class PerkShops {
     /** Source: SkyHanni CurrencyApi.kt carnivaltoken.amount, CarnivalShopHelper.kt carnival.tokens.current; OBSERVED */
     static final TextPattern OWNED = TextPattern.of("menu.everyday.carnival_tokens_owned",
             "Your Tokens: (?<tokens>" + NUMBER + ")", "Your Tokens: 2,136", "Your Tokens: 1,234,567", "Your Tokens: 0");
-    /** Source: SkyHanni SkyblockCurrency.kt CARNIVAL_TOKEN and LoreCostUtils.kt cost.header; OBSERVED */
+    /** Built from SkyHanni SkyblockCurrency.kt CARNIVAL_TOKEN and LoreCostUtils.kt cost.header, no whole line seen; UNVERIFIED */
     static final TextPattern COST = TextPattern.of("menu.everyday.carnival_perk_cost",
             "(?:Costs?(?: to unlock)?: )?(?<cost>" + NUMBER + ") Carnival Tokens?",
             "150 Carnival Tokens", "Cost: 1,000 Carnival Tokens", "1 Carnival Token");
@@ -93,6 +93,7 @@ final class PerkShops {
 
     record Page(Shop shop, List<Seen> perks, OptionalLong owned) {}
 
+    /** Shops, perks and their number of tiers match the live recording 2026-12-14 (Tasks, Event); it has no costs. */
     static final List<Shop> SHOPS = load();
 
     private PerkShops() {}

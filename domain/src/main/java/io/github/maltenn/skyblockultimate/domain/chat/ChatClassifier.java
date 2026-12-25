@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.domain.text.CleanText;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import java.util.LinkedHashMap;
 import java.util.Optional;
+import java.util.function.Supplier;
 import java.util.regex.Matcher;
 
 /** Client-thread classifier for raw chat messages, including multi-line server announcements. */
@@ -26,10 +27,17 @@ public final class ChatClassifier {
     }
 
     private final PatternCatalog catalog;
+    private final Supplier<String> self;
     private final LinkedHashMap<String, Classified> cache = new LinkedHashMap<>(256, 0.75f, true);
 
     public ChatClassifier(PatternCatalog catalog) {
+        this(catalog, () -> "");
+    }
+
+    /** @param self the player's own name: what they write themselves is never folded away as an ad */
+    public ChatClassifier(PatternCatalog catalog, Supplier<String> self) {
         this.catalog = catalog;
+        this.self = self;
     }
 
     public void clearCache() {
@@ -104,6 +112,9 @@ public final class ChatClassifier {
         if (matches(ChatPatterns.NPC, line)) {
             return new Classified(ChatChannel.NPC, Optional.empty(), false);
         }
+        if (matches(ChatPatterns.SPEAKER, line)) {
+            return new Classified(ChatChannel.SYSTEM, Optional.empty(), false);
+        }
         boolean request = matches(ChatPatterns.PARTY_INVITE, line) || matches(ChatPatterns.TRADE_REQUEST, line)
                 || matches(ChatPatterns.FRIEND_REQUEST, line) || matches(ChatPatterns.GUILD_INVITE, line);
         if (request) {
@@ -119,7 +130,8 @@ public final class ChatClassifier {
             return new Classified(ChatChannel.SYSTEM, Optional.empty(), true);
         }
         if (player.matches()) {
-            boolean ad = matches(ChatPatterns.ADS, player.group("message"));
+            boolean ad = !player.group("sender").equalsIgnoreCase(self.get())
+                    && matches(ChatPatterns.ADS, player.group("message"));
             return new Classified(ChatChannel.PUBLIC, ad ? Optional.of(ChatFold.ADS) : Optional.empty(), false);
         }
         if (matches(ChatPatterns.WARNING, line)) {

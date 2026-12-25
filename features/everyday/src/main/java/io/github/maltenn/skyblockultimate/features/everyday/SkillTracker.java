@@ -141,6 +141,7 @@ public final class SkillTracker implements Feature {
                         : name + " " + reached + " · Goal reached", 5);
             }
         };
+        context.own(tracker.onReset(publish));
         context.on(SkillXpGained.class, e -> {
             if (!e.skill().equals(skill)) {
                 skill = e.skill();

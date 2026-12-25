@@ -144,4 +144,18 @@ class GardenLevelTest {
         game.warp("mini5", "garden", "Pear", TWO);
         assertTrue(values.get(GardenLevel.TOTAL).isEmpty());
     }
+
+    @Test void aDeskOpenedBeforeTheProfileIdStays() {
+        icon("Desk", 8, "Garden Level X", "Progress to Level XI: 10%", "1,000/10k");
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "garden", null));
+        icon("Desk", 8, "Garden Level X", "Progress to Level XI: 50%", "5,000/10k");
+        chat("Profile ID: " + ONE);
+        assertEquals("Garden X · 5,000 XP left", values.get(GardenLevel.ROW).orElseThrow());
+        game.warp("mini3", "garden", "Apple", ONE);
+        assertEquals("Garden X · 5,000 XP left", values.get(GardenLevel.ROW).orElseThrow());
+        chat("Profile ID: " + TWO);
+        assertTrue(values.get(GardenLevel.ROW).isEmpty());
+    }
 }
