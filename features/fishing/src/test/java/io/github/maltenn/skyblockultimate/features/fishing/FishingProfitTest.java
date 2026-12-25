@@ -237,4 +237,48 @@ class FishingProfitTest {
         chat("GOOD CATCH! You caught 4x Raw Fish!");
         profit(200);
     }
+
+    private void sacks(String summary, String... rows) {
+        replay.accept(new Facts.Chat(GameText.of("[Sacks] " + summary), false,
+                List.of("Added items:\n" + String.join("\n", rows))));
+    }
+
+    @Test
+    void lootThatGoesStraightToTheSacksCounts() {
+        replay.prices().npc("PRISMARINE_SHARD", 5).npc("CORRUPTED_FRAGMENT", 20).npc("COBBLESTONE", 1);
+        sacks("+3 items. (Last 30s.)", " +3 Prismarine Shard (Fishing Sack)");
+        assertEquals(0, values.get(FishingTracker.PROFIT).orElse(0L));
+        chat("GOOD CATCH! You caught a Raw Fish!");
+        profit(10);
+        now = now.plusSeconds(20);
+        sacks("+8 items. (Last 30s.)", " +3 Prismarine Shard (Fishing Sack)", " +2 Corrupted Fragment (Nether Sack)",
+                " +64 Cobblestone (Mining Sack)", " +5 Fish Bait (Bait Sack)", " -4 Raw Fish (Fishing Sack)");
+        profit(65);
+        now = now.plusSeconds(60);
+        sacks("+3 items. (Last 5s.)", " +3 Prismarine Shard (Fishing Sack)");
+        profit(65);
+    }
+
+    @Test
+    void whatWasCountedAlreadyIsNotCountedAgainInTheSacks() {
+        replay.prices().npc("PRISMARINE_SHARD", 5).npc("ENCHANTED_PRISMARINE_SHARD", 400).name("RAW_FISH", "Raw Cod");
+        chat("GOOD CATCH! You caught 4x Raw Cod!");
+        pickup("PRISMARINE_SHARD", "Prismarine Shard", 2);
+        profit(50);
+        chat("You Supercrafted Enchanted Prismarine Shard!");
+        now = now.plusSeconds(10);
+        sacks("+11 items. (Last 10s.)", " +5 Raw Cod (Fishing Sack)", " +5 Prismarine Shard (Fishing Sack)",
+                " +1 Enchanted Prismarine Shard (Fishing Sack)");
+        profit(75);
+    }
+
+    @Test
+    void trophyFishCountAsTheirFilletAndTrashGearAtTheNpc() {
+        replay.prices().npc("MAGMA_FISH", 20).npc("SLUG_BOOTS", 5000).averageBin("SLUG_BOOTS", 900_000, 900_000);
+        chat("TROPHY FISH! You caught a Blobfish BRONZE.");
+        pickup("BLOBFISH_BRONZE", "Blobfish BRONZE", 1);
+        profit(80);
+        pickup("SLUG_BOOTS", "Slug Boots", 1);
+        profit(5080);
+    }
 }

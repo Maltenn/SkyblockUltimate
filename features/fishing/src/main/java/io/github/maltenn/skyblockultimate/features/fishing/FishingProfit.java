@@ -8,9 +8,12 @@ import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.FishingPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkillXpGained;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -39,19 +42,6 @@ final class FishingProfit {
     private static final Id VALUABLE = Id.of("fishing.valuable_catch");
     private static final String COINS = "coins";
     private static final String UNPRICED = "npc_unpriced";
-    // Conservative pickup filter. Named chat rewards can identify additional items directly.
-    private static final Set<String> LOOT = Set.of(
-            "RAW_FISH", "RAW_FISH:1", "RAW_FISH:2", "RAW_FISH:3", "RAW_SALMON", "PUFFERFISH", "CLOWNFISH",
-            "PRISMARINE_SHARD", "PRISMARINE_CRYSTALS", "WATER_LILY", "LILY_PAD", "INK_SACK", "INK_SACK:0",
-            "SPONGE", "WET_SPONGE", "MAGMA_FISH", "MAGMA_FISH_SILVER", "MAGMA_FISH_GOLD", "MAGMA_FISH_DIAMOND",
-            "ENCHANTED_RAW_FISH", "ENCHANTED_RAW_SALMON", "ENCHANTED_PUFFERFISH", "ENCHANTED_CLOWNFISH",
-            "ENCHANTED_PRISMARINE_SHARD", "ENCHANTED_PRISMARINE_CRYSTALS", "ENCHANTED_WATER_LILY",
-            "ENCHANTED_INK_SACK", "ENCHANTED_SPONGE", "ENCHANTED_WET_SPONGE", "EMPEROR_SKULL",
-            "HYDRA_HEAD", "SHREDDER", "YETI_ROD", "DEEP_SEA_ORB", "SHARK_FIN", "NURSE_SHARK_TOOTH",
-            "BLUE_SHARK_TOOTH", "TIGER_SHARK_TOOTH", "GREAT_WHITE_SHARK_TOOTH", "WORM_MEMBRANE",
-            "FLAMING_HEART", "LAVA_SHELL", "THUNDER_SHARDS", "MAGMA_LORD_FRAGMENT", "RADIOACTIVE_VIAL",
-            "CHUM", "FISH_BAIT", "LIGHT_BAIT", "DARK_BAIT", "SPIKED_BAIT", "SPOOKY_BAIT");
-
     private final Prices prices;
     private final Tracker tracker;
     private final InstantSource clock;
@@ -65,6 +55,8 @@ final class FishingProfit {
     private final Runnable activity;
     private double ranked = -1;
     private final Map<String, Long> unmatched = new HashMap<>();
+    private final FishingLoot loot = new FishingLoot();
+    private final SkyblockState state;
     private Instant until = Instant.MIN;
     private record Spawn(String name, Instant expires) {}
     private final ArrayDeque<Spawn> pending = new ArrayDeque<>();
@@ -80,6 +72,7 @@ final class FishingProfit {
         context.own(this::stopWatching);
         context.on(MobsUpdated.class, this::deaths);
         prices = context.service(Prices.class);
+        state = context.service(SkyblockState.class);
         tracker = context.service(Trackers.class).tracker(Id.of("fishing_profit"));
         clock = context.service(InstantSource.class);
         triggers = context.service(Triggers.class);
@@ -94,13 +87,17 @@ final class FishingProfit {
         top = context.own(values.publish(FishingTracker.TOP));
         unpriced = context.own(values.publish(FishingTracker.UNPRICED));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), FishingPatterns.CATCH, this::chat));
+        context.own(context.service(ChatPatterns.class).on(context.featureId(), SackPatterns.SUPERCRAFTED,
+                craft -> loot.crafted(craft.group("item"), clock.instant())));
         context.on(ItemGained.class, this::pickup);
+        context.on(ChatReceived.class, this::sacks);
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
             stopWatching();
             until = Instant.MIN;
             cast = false;
             ranked = -1;
             unmatched.clear();
+            loot.clear();
             publish();
         }));
         // A Fishing XP award following a sea creature spawn can signal its death.
@@ -183,10 +180,29 @@ final class FishingProfit {
     private void pickup(ItemGained gain) {
         if (!inWindow() || gain.count() <= 0) return;
         String key = gain.priceKey();
-        if (LOOT.contains(gain.id()) || gain.id().startsWith("TROPHY_FISH_")
-                || key.startsWith("BABY_YETI;") || key.startsWith("FLYING_FISH;")
-                || key.startsWith("SQUID;") || key.startsWith("MEGALODON;") || unmatched.containsKey(key)) {
+        if (FishingLoot.known(gain.id(), key) || unmatched.containsKey(key)) {
             item(key, gain.name(), gain.count(), false);
+        }
+    }
+
+    /** One message covers its last seconds, so it counts when something was caught or killed within them. */
+    private void sacks(ChatReceived event) {
+        String line = event.text();
+        if (!line.startsWith("[Sacks]") || until.equals(Instant.MIN) || event.hover().isEmpty()) return;
+        var summary = state.compiled(SackPatterns.SUMMARY).matcher(line);
+        Instant now = clock.instant();
+        if (!summary.matches() || until.isBefore(now.minusSeconds(Long.parseLong(summary.group("seconds"))))) return;
+        var pattern = state.compiled(SackPatterns.ROW);
+        for (String part : event.hover()) for (String text : part.lines().toList()) {
+            var row = pattern.matcher(text);
+            if (!row.matches() || !row.group("delta").startsWith("+")) continue;
+            long count = Long.parseLong(row.group("delta").substring(1).replace(",", ""));
+            if (count > Integer.MAX_VALUE) continue;
+            String name = row.group("item").strip();
+            var id = FishingLoot.fromSack(name, prices);
+            if (id.isEmpty()) continue;
+            int fresh = loot.fresh(id.get(), name, (int) count, now);
+            if (fresh > 0) gained(id.get(), name, fresh);
         }
     }
 
@@ -196,12 +212,17 @@ final class FishingProfit {
         int covered = Math.clamp(chat ? -before : before, 0, count);
         unmatched.put(key, before + (chat ? count : -count));
         if (count <= covered) return;
-        double unit = price(prices, key);
+        loot.counted(key, count - covered, clock.instant());
+        gained(key, name, count - covered);
+    }
+
+    private void gained(String key, String name, int count) {
+        double unit = FishingLoot.ownPrice(prices, key).orElseGet(() -> price(prices, key));
         if (unknown(prices, unit)) {
-            tracker.add(UNPRICED, count - covered);
+            tracker.add(UNPRICED, count);
             publish();
         }
-        credit(name, count - covered, unit);
+        credit(name, count, unit);
     }
 
     /** What one sells for, or 0 when that is unknown. */
