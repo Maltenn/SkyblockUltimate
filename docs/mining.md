@@ -780,7 +780,8 @@ the profile ID arrives. Values are `mining.hotm_perks` (one line per perk),
 `mining.hotm_tokens_spent` and `mining.hotm_ability`. A new SELECTED reading
 fires `mining.hotm_ability_changed` with `ability`. The ability panel uses it
 until tab or chat supplies a reading. Reset chat clears memory and fires
-`mining.hotm_reset`. Record the Heart and Reset items, a perk with Blue Cheese,
+`mining.hotm_reset`. With `mining.hotm` off only the marks on the page go: the cost planner and the
+block breaking card still read it. Record the Heart and Reset items, a perk with Blue Cheese,
 an ability switch and reset chat to verify the patterns. No bonus is inferred from colour.
 
 ## Sky Mall (#450)
