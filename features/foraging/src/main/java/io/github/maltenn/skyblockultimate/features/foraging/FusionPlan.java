@@ -57,7 +57,7 @@ final class FusionPlan {
     FusionPlan(FusionBook book, BoxBook box, Map<String, BoxBook.Row> rows, long now, long staleHours, Prices prices,
                String source, long hunting) {
         this.book = book;
-        level = new BoxBook.Rules(0, "", false, true, hunting);
+        level = new BoxBook.Rules(0, Set.of(), false, true, hunting);
         this.rows = rows;
         var coverage = box.coverage(now);
         complete = coverage.complete();
