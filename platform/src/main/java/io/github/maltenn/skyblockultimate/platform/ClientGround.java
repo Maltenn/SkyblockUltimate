@@ -12,11 +12,12 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.LavaFluid;
+import net.minecraft.world.level.material.WaterFluid;
 import org.slf4j.LoggerFactory;
 
 /** How high the server's blocks can be stood on. */
@@ -97,12 +98,12 @@ final class ClientGround implements GroundReader.Source {
 
     static int measure(BlockState state) {
         if (state.isAir()) return GroundBlocks.FREE;
-        if (state.getFluidState().is(FluidTags.LAVA)) return GroundBlocks.LAVA;
+        if (state.getFluidState().getType() instanceof LavaFluid) return GroundBlocks.LAVA;
         if (state.is(BlockTags.CLIMBABLE)) return GroundBlocks.LADDER;
         boolean hand = state.getBlock() instanceof DoorBlock door && door.type().canOpenByHand()
                 || state.getBlock() instanceof FenceGateBlock;
         var shape = state.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
-        if (hand || shape.isEmpty()) return state.getFluidState().is(FluidTags.WATER) ? GroundBlocks.WATER : GroundBlocks.FREE;
+        if (hand || shape.isEmpty()) return state.getFluidState().getType() instanceof WaterFluid ? GroundBlocks.WATER : GroundBlocks.FREE;
         return Math.clamp((int) Math.ceil(shape.max(Direction.Axis.Y) * 16 - .01), 1, 24);
     }
 }
