@@ -13,7 +13,7 @@ record ShoppingListCard(Element normal, Element details) {
         plan.errors().forEach(e -> details.add(Ui.hint(e)));
         for (var target : plan.targets()) {
             String status = target.done() ? "Done" : target.ready() ? "Ready" : target.left() + " left";
-            if (target.saving() > 0) status = "Buy finished: " + Format.coins(target.saving()) + " less";
+            if (target.saving() > 0) status = "Buy it finished · saves " + Format.coins(target.saving());
             details.add(Ui.row(target.name(), status));
             target.details().forEach(line -> details.add(Ui.hint(line)));
         }
@@ -24,7 +24,7 @@ record ShoppingListCard(Element normal, Element details) {
         }
         for (var leaf : plan.leaves()) {
             if (!plan.npc() && (leaf.total(false) < 0 || leaf.total(true) < 0))
-                details.add(Ui.hint("no price: " + leaf.name()));
+                details.add(Ui.row(leaf.name(), "No price"));
             if (!leaf.stock().age().isEmpty()) details.add(Ui.hint(leaf.name() + leaf.stock().suffix()));
         }
         return new ShoppingListCard(Ui.card(Ui.header("Buy list"), rows), Ui.card(Ui.header("Buy list"), details));
@@ -45,8 +45,8 @@ record ShoppingListCard(Element normal, Element details) {
     }
 
     static void prices(List<Element> rows, double instant, double order, boolean approximate) {
-        if (instant > 0) rows.add(Ui.row("Instant", Format.coins(instant)));
-        if (order > 0) rows.add(Ui.row("Order", (approximate ? "~" : "") + Format.coins(order)));
+        if (instant > 0) rows.add(Ui.row("Instant buy", Format.coins(instant)));
+        if (order > 0) rows.add(Ui.row("Buy order", (approximate ? "~" : "") + Format.coins(order)));
     }
 
     static List<Element> rows(ShoppingListPlan plan, int limit) {

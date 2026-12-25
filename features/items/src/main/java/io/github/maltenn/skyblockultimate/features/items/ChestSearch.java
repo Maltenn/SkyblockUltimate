@@ -35,7 +35,7 @@ final class ChestSearch {
 
     private String age(long seen) {
         long ms = Math.max(0, now - seen);
-        String time = ms < 60_000 ? "just now" : ms < 3_600_000 ? ms / 60_000 + " min ago"
+        String time = ms < 60_000 ? "just now" : ms < 3_600_000 ? ms / 60_000 + "m ago"
                 : ms < 86_400_000 ? ms / 3_600_000 + " h ago" : ms / 86_400_000 + " d ago";
         return ms >= stale ? "§8seen " + time + "§r" : "seen " + time;
     }

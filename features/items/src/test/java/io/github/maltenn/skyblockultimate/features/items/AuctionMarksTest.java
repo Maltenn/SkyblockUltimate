@@ -26,7 +26,7 @@ class AuctionMarksTest {
             assertEquals(0x38F7768E, mark.highlight().orElseThrow());
             String text = mark.text().orElseThrow();
             assertTrue(text.length() <= 4, text);
-            if (percent == 150) assertEquals("2.5x", text);
+            if (percent == 150) assertEquals("2.5×", text);
             if (percent == -23 || percent == 45) assertEquals(percent == 45 ? "+45%" : "-23%", text);
         }
     }
