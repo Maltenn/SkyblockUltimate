@@ -19,10 +19,10 @@ record FillCard(List<Row> rows, String chip, Tone tone, String hint, boolean act
     FillCard { rows = List.copyOf(rows); }
 
     static FillCard preview() {
-        return new FillCard(List.of(new Row("Wheat", "~64/64 filled · Likely done", Tone.SUCCESS),
+        return new FillCard(List.of(new Row("Wheat", "Likely done", Tone.SUCCESS),
                 new Row("Clay", "~40–65% filled · ~2h–5h left", Tone.SUCCESS),
                 new Row("Coal", "~10–35% filled · ~1.2k ahead", Tone.WARNING)),
-                "Prices 3m old", Tone.NEUTRAL, "read 2h ago · open Manage Orders", true);
+                "Prices 3m old", Tone.NEUTRAL, "Read 2h ago · open Manage Orders", true);
     }
 
     static String range(Estimate e, long amount, boolean percent) {
@@ -57,7 +57,7 @@ record FillCard(List<Row> rows, String chip, Tone tone, String hint, boolean act
         };
         String eta = e.etaLowMillis() < 0 ? "" : " · ~" + OrderCard.age(e.etaLowMillis())
                 + (e.etaHighMillis() < 0 ? "+" : "–" + OrderCard.age(e.etaHighMillis())) + " left";
-        String filled = e.status() == Status.UNKNOWN ? "" : value + " filled";
+        String filled = e.status() == Status.UNKNOWN || e.status() == Status.LIKELY_FILLED ? "" : value + " filled";
         String state = label.isEmpty() && eta.isEmpty() ? " · Filling" : label.isEmpty() ? "" : filled.isEmpty() ? label : " · " + label;
         return new Row(order.product, filled + state + eta, color);
     }

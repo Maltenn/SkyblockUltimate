@@ -23,14 +23,14 @@ final class FactoryCards {
     }
 
     private static String waitFor(Ranking r, Row row) {
-        if (row.overCap()) return "over cap";
+        if (row.overCap()) return "Over cap";
         Long wait = r.in(row);
         if (wait == null) return "";
-        return wait == 0 ? "×" + r.balance() / row.cost() : "in " + duration(wait);
+        return wait == 0 ? "Buy ×" + r.balance() / row.cost() : "in " + duration(wait);
     }
 
     private static String prestige(Ranking r) {
-        return r.ready() ? "ready" : "in " + duration(r.prestigeIn());
+        return r.ready() ? "Ready" : "in " + duration(r.prestigeIn());
     }
 
     private static void timers(Ranking r, List<Element> lines, boolean panel) {
@@ -64,9 +64,9 @@ final class FactoryCards {
         var hints = new ArrayList<String>();
         if (!r.plan().tower()) hints.add("Time Tower off");
         if (!r.plan().reading().checked()) hints.add("rates unchecked");
-        if (r.plan().unread() > 0) hints.add(r.plan().unread() + " unread");
-        if (!hints.isEmpty()) lines.add(Ui.hint(String.join(" · ", hints)));
-        return Ui.card(Ui.header("Upgrades", Ui.value(amount(r))), lines);
+        if (r.plan().unread() > 0) hints.add(r.plan().unread() + " not read");
+        if (!hints.isEmpty()) lines.add(Ui.hint(ChocolateCards.sentence(hints)));
+        return Ui.card(Ui.header("Upgrades", Ui.value(amount(r) + (r.balance() == null ? "" : " chocolate"))), lines);
     }
 
     static Element hud(Ranking r) {
@@ -112,7 +112,7 @@ final class FactoryCards {
         var lines = new ArrayList<TooltipLine>();
         var data = r.plan().reading();
         if (data.prestige() != null && data.prestige().slot() == slot && r.prestigeIn() != null)
-            lines.add(new TooltipLine("Prestige " + prestige(r), TooltipLine.AQUA));
+            lines.add(new TooltipLine("Prestige " + prestige(r).toLowerCase(Locale.ROOT), TooltipLine.AQUA));
         for (var row : r.plan().rows()) {
             if (row.upgrade().slot() != slot) continue;
             lines.add(new TooltipLine("+" + number(row.gain()) + " per second · pays back "
@@ -130,10 +130,10 @@ final class FactoryCards {
                 lines.add(new TooltipLine("One charge: +" + number(data.base() * u.current() * u.hours() * 3600)
                         + " chocolate", TooltipLine.AQUA));
             if (!u.maxed() && u.kind() != FactoryRead.Kind.OTHER && u.gain(data, 8) == 0)
-                lines.add(new TooltipLine("Gain unread", TooltipLine.GRAY));
+                lines.add(new TooltipLine("Gain not known", TooltipLine.GRAY));
         }
         if (shift && !lines.isEmpty()) {
-            lines.add(new TooltipLine("M " + number(data.multiplier()) + "x · base " + number(data.base())
+            lines.add(new TooltipLine("Multiplier ×" + number(data.multiplier()) + " · base " + number(data.base())
                     + "/s" + (data.cookie() ? " · with Cookie Buff" : ""), TooltipLine.GRAY));
             for (var u : data.upgrades()) {
                 if (u.kind() == FactoryRead.Kind.OTHER && !u.maxed())

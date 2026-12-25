@@ -17,8 +17,8 @@ final class PairCard {
         rows.add(Ui.row("Known pairs", Integer.toString(board.knownPairs()), Tone.SUCCESS));
         rows.add(Ui.row("Seen once", Long.toString(board.seenOnce())));
         rows.add(Ui.row("Unseen", Integer.toString(board.unseen())));
-        rows.add(Ui.row("Collected", Integer.toString(board.collected())));
-        rows.add(Ui.row("Powerups", Long.toString(board.powerups())));
+        if (board.collected() > 0) rows.add(Ui.row("Collected", Integer.toString(board.collected())));
+        if (board.powerups() > 0) rows.add(Ui.row("Powerups", Long.toString(board.powerups())));
         for (Card card : board.pairs()) {
             rows.add(Ui.itemRow(card.itemId(), card.label(), board.letter(card.slot())));
         }

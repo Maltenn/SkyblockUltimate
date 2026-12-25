@@ -31,7 +31,7 @@ final class CompactorCard {
             device.entries().stream().limit(contents.rows())
                     .forEach(e -> rows.add(Ui.itemRow(e.skyblockId(), names.apply(e.skyblockId()), "")));
         }
-        if (rows.isEmpty()) rows.add(Ui.hint("No devices carried"));
+        if (rows.isEmpty()) return Element.EMPTY;
         return Ui.card(Ui.header("Compactors"), rows);
     }
 }

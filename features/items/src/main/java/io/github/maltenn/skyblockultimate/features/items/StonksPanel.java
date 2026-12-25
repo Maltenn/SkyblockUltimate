@@ -28,7 +28,7 @@ record StonksPanel(Element panel, Long best) {
             rows.add(Ui.row("Rank · Stock", "Cost each · Profit"));
         }
         for (var rank : ranks) {
-            String label = rank.label() + " · " + rank.count() + "x";
+            String label = rank.label() + " · ×" + rank.count();
             String value = Format.coins((double) rank.minimum() / rank.count()) + " each";
             Tone tone = Tone.NEUTRAL;
             if (priced) {

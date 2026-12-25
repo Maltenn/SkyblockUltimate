@@ -319,7 +319,7 @@ public final class InfernoMinion implements Feature, ItemGuard.Guard {
         if (action != Action.MENU || fuel == null || !settings.get(GUARD) || !fuel.guardedAt(settings.get(GRADE)))
             return Optional.empty();
         if (!matchesFuel(item) && (pickup == null || !pickup.name().equals(item.name()))) return Optional.empty();
-        return Optional.of(unit > 0 ? "fuel worth ≈ " + Format.coins(unit * slot.count()) : "Inferno fuel inside");
+        return Optional.of(unit > 0 ? "fuel worth ~" + Format.coins(unit * slot.count()) : "Inferno fuel inside");
     }
 
     @Override public Runnable blocked(List<SkyblockItem> items, Action action) {

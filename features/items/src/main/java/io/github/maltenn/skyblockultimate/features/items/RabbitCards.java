@@ -46,8 +46,8 @@ final class RabbitCards {
     }
 
     private static void eggs(ValueReader r, List<Element> lines) {
-        r.get(EGGS).ifPresent(n -> lines.add(Ui.row("Hitman", n + " to claim"
-                + r.get(OPEN).map(o -> " · " + o + " open").orElse(""), Tone.NEUTRAL)));
+        r.get(EGGS).ifPresent(n -> lines.add(Ui.row("Hitman", n + (n == 1 ? " egg" : " eggs") + " to claim"
+                + r.get(OPEN).map(o -> " · " + o + " free").orElse(""), Tone.NEUTRAL)));
     }
 
     static Element hud(ValueReader r) {
@@ -59,7 +59,7 @@ final class RabbitCards {
     }
 
     private static Element waitRow(long seconds) {
-        return Ui.row("Stray wait", seconds < 10 ? "0:0" + seconds : "0:" + seconds, Tone.INFO);
+        return Ui.row("Stray wait", seconds + "s", Tone.INFO);
     }
 
     static Element waitOnly(ValueReader r) {
@@ -71,7 +71,7 @@ final class RabbitCards {
         r.get(WAIT).ifPresent(s -> lines.add(waitRow(s)));
         long caught = r.get(STRAYS).orElse(0L);
         long escaped = r.get(ESCAPED).orElse(0L);
-        if (caught + escaped > 0) lines.add(Ui.row("Strays", caught + " · " + escaped + " ran", Tone.NEUTRAL));
+        if (caught + escaped > 0) lines.add(Ui.row("Strays", caught + " caught · " + escaped + " ran", Tone.NEUTRAL));
         r.get(CHOCOLATE).filter(n -> n > 0).ifPresent(n -> lines.add(Ui.row("From strays", Format.shortNumber(n)
                 + r.get(SECONDS).filter(s -> s > 0).map(s -> " · " + time(s)).orElse(""), Tone.SUCCESS)));
         String kinds = tracker.sessionCounters().stream().filter(k -> k.startsWith("golden_")).sorted()
@@ -79,9 +79,9 @@ final class RabbitCards {
                 .collect(Collectors.joining(" · "));
         if (!kinds.isEmpty()) lines.add(Ui.row("Golden", kinds, Tone.ACCENT));
         eggs(r, lines);
-        r.get(NEXT_SLOT).ifPresent(s -> lines.add(Ui.row("Next slot", time(s), Tone.INFO)));
+        r.get(NEXT_SLOT).ifPresent(s -> lines.add(Ui.row("Next slot in", time(s), Tone.INFO)));
         r.get(NEXT).ifPresent(n -> lines.add(Ui.row("Next milestone", Format.shortNumber(n)
-                + r.get(ETA).map(s -> " · " + time(s)).orElse(""), Tone.ACCENT)));
+                + r.get(ETA).map(s -> " · in " + time(s)).orElse(""), Tone.ACCENT)));
         return card("Hoppity", lines);
     }
 

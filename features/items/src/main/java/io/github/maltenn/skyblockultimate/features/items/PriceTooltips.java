@@ -50,7 +50,7 @@ public final class PriceTooltips implements Feature {
             OptionalDouble buy = prices.bazaarBuy(key);
             OptionalDouble sell = prices.bazaarSell(key);
             if (buy.isPresent() || sell.isPresent()) {
-                lines.add(new TooltipLine("Bazaar" + (count > 1 ? " (x" + count + ")" : "") + ": Buy "
+                lines.add(new TooltipLine("Bazaar" + (count > 1 ? " (×" + count + ")" : "") + ": Buy "
                         + price(buy, count) + " / Sell " + price(sell, count), TooltipLine.GOLD));
             }
         }

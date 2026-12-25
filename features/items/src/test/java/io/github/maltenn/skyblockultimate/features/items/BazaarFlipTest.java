@@ -240,7 +240,7 @@ class BazaarFlipTest {
         order();
         assertTrue(get(RECENT));
         String card = get(CARD).draw().toString();
-        for (String zero : List.of("Profit", "Total", "Per hour", "Stock now")) assertFalse(card.contains(zero), zero);
+        for (String zero : List.of("Profit", "All time", "Profit/h", "Stock value")) assertFalse(card.contains(zero), zero);
         now = now.plusSeconds(601);
         game.ticks(1200);
         assertTrue(values.get(RECENT).isEmpty(), "coins waiting in an order are not news");

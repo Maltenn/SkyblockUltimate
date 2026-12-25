@@ -49,10 +49,11 @@ final class ExperimentCard {
         rewards(rows, quote);
         String guardian = pet.filter(p -> !p.isBlank()).map(p -> p.equalsIgnoreCase("Guardian")
                 ? " · Guardian out" : " · Guardian not out").orElse("");
-        rows.add(Ui.row("Dry:", dry.attempts() + " attempts · " + number(dry.xp()) + " XP" + guardian));
-        rows.add(Ui.row("Best", dry.best() + " · " + dry.missed() + " missed"));
+        rows.add(Ui.row("Since rare drop", dry.attempts() + " attempts · " + number(dry.xp()) + " XP" + guardian));
+        rows.add(Ui.row("Longest dry", dry.best() + " attempts"));
+        if (dry.missed() > 0) rows.add(Ui.row("Rare drops missed", Long.toString(dry.missed())));
         if (tier != SuperpairsTier.UNKNOWN) {
-            rows.add(Ui.row(tier.label(), dry.byTier().get(tier) + " dry · " + dry.best(tier) + " best"));
+            rows.add(Ui.row(tier.label(), dry.byTier().get(tier) + " dry · longest " + dry.best(tier)));
         }
         rows.add(Ui.row("Unclaimed", Long.toString(unclaimed)));
         return Ui.card("Rewards", rows.toArray(Element[]::new));
@@ -68,9 +69,9 @@ final class ExperimentCard {
         long profit = v.get(PROFIT_SESSION).orElse(0L);
         String source = v.get(NPC).orElse(false) ? " NPC" : "";
         rows.add(Ui.row("Session profit", number(profit) + source, profit >= 0 ? Tone.SUCCESS : Tone.DANGER));
-        rows.add(Ui.row("All time profit", number(v.get(PROFIT_TOTAL).orElse(0L)), Tone.NEUTRAL));
+        rows.add(Ui.row("All time", number(v.get(PROFIT_TOTAL).orElse(0L)), Tone.NEUTRAL));
         rows.add(Ui.row("Profit per attempt", number(v.get(PER_ATTEMPT).orElse(0L))));
-        rows.add(Ui.row("Loot value", number(v.get(LOOT_TOTAL).orElse(0L)) + source));
+        rows.add(Ui.row("Loot", number(v.get(LOOT_TOTAL).orElse(0L)) + source));
         rows.add(Ui.row("Cost", number(v.get(COSTS_TOTAL).orElse(0L)) + " coins · " + v.get(BITS_TOTAL).orElse(0L) + " Bits"));
         rows.add(Ui.row("Enchanting XP", number(v.get(XP_TOTAL).orElse(0L))));
         rows.add(Ui.row("Attempts", v.get(ATTEMPTS_TOTAL).orElse(0L) + v.get(STAKE).orElse("")));
