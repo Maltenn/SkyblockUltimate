@@ -180,6 +180,31 @@ class SupercraftPresetsTest {
     }
 
     @Test
+    void blocksAreNotUnpackedToMakeWhatTheyAreMadeOf() {
+        profile(1);
+        game.prices().name("ENCHANTED_DIAMOND", "Enchanted Diamond").name("DIAMOND", "Diamond")
+                .name("DIAMOND_BLOCK", "Block of Diamond");
+        settings.set(TARGETS, "Enchanted Diamond");
+        assertEquals(160, values.get(MISSING_ITEMS).orElseThrow());
+        var rows = values.get(CARD).orElseThrow().rows().toString();
+        assertFalse(rows.contains("Block of Diamond"), rows);
+    }
+
+    @Test
+    void aCatalogueRecipeIsLockedWhileItsCollectionSaysSo() {
+        profile(1);
+        game.prices().name("ENCHANTED_DIAMOND", "Enchanted Diamond").name("DIAMOND", "Diamond");
+        open("Diamond Collection", slot(11, "Diamond IV", null, 1,
+                List.of("Progress: 70.8%", " 708/1k", "", "Rewards:", "  Enchanted Diamond Recipe")));
+        settings.set(TARGETS, "Enchanted Diamond");
+        assertEquals(1, values.get(LOCKED_TARGETS).orElseThrow());
+        open("Diamond Collection", slot(11, "Diamond IV", null, 1,
+                List.of("Progress: 100%", " 1k/1k", "", "Rewards:", "  Enchanted Diamond Recipe")));
+        settings.set(TARGETS, "Enchanted Diamond:2");
+        assertEquals(0, values.get(LOCKED_TARGETS).orElseThrow());
+    }
+
+    @Test
     void aClickPlansTheOpenRecipeAndStops() {
         profile(1);
         settings.set(AMOUNTS, "2");

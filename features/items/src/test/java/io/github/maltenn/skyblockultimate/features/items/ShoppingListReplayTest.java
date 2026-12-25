@@ -105,6 +105,11 @@ class ShoppingListReplayTest {
         game.accept(new Facts.MenuOpened(1, GameText.of("Wheat Recipe"), 54));
         game.accept(new Facts.MenuContents(1, List.of(slot(23, "Crafting Table", null), slot(25, "Wheat", "WHEAT"),
                 slot(32, "Supercraft", null))));
+        var menu = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState.class).menu();
+        var size = game.services().menuPanels().update(new io.github.maltenn.skyblockultimate.api.item.MenuContents(menu, List.of()),
+                io.github.maltenn.skyblockultimate.core.ui.Themes.MODERN, new io.github.maltenn.skyblockultimate.core.ui.ElementLayout(
+                        new io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer()));
+        assertTrue(size.height() <= 12, "a button and no card while the list is empty: " + size);
         click("Add to buy list");
         assertEquals("WHEAT", game.kernel().settings().get(ITEMS));
         game.ticks(21);

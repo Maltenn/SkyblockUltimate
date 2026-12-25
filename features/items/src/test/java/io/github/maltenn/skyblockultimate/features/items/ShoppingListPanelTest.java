@@ -41,4 +41,15 @@ class ShoppingListPanelTest {
         assertTrue(stocked.draw(recipe, true, 1, true, Element.EMPTY).toString().contains("In stock"));
         assertSame(Element.EMPTY, new ShoppingListPanel(f.inputs(6), f.plan("")).draw(recipe, true, 1, true, Element.EMPTY));
     }
+
+    @Test void theCachedPanelAlwaysHoldsTheRowThatAnswersToTheClick() {
+        var f = new ShoppingListPlanTest();
+        var recipe = new Menu("unknown", "Bale Recipe", Optional.empty(), 54, List.of(
+                slot(23, "Crafting Table", null), slot(25, "Bale", "BALE"), slot(32, "Supercraft", null)));
+        var panel = new ShoppingListPanel(f.inputs(6), f.plan("Bale:3"));
+        var add = io.github.maltenn.skyblockultimate.api.ui.Ui.line("Add to buy list");
+        assertSame(panel.draw(recipe, true, 1, true, add), panel.draw(recipe, true, 1, true, add));
+        var off = io.github.maltenn.skyblockultimate.api.ui.Ui.line("Take off buy list");
+        assertTrue(panel.draw(recipe, true, 1, true, off).toString().contains("Take off buy list"));
+    }
 }

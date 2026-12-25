@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.track.*;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import java.time.InstantSource;
@@ -183,13 +184,14 @@ public final class ShoppingList implements Feature, ModCommands.Command {
             if (!key.equals(toggleKey) || !text.equals(toggleText)) {
                 toggleKey = key;
                 toggleText = text;
-                toggle = Ui.line(text);
+                toggle = Ui.chip(text, Tone.NEUTRAL);
             }
         } else toggle = Element.EMPTY;
         if (key == null) toggleKey = "";
         var body = panel == null ? Element.EMPTY : panel.draw(menu, settings.get(MENU),
                 settings.get(MULTIPLIER).intValue(), settings.get(BAZAAR), toggle);
-        return body != Element.EMPTY || toggle == Element.EMPTY ? body : Ui.card(toggle);
+        // Beside every recipe, also for players without a list: only the small button then, no card.
+        return body != Element.EMPTY ? body : toggle;
     }
 
     private void toggle(String key) {

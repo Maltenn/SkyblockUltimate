@@ -10,6 +10,7 @@ final class ShoppingListPanel {
     private final ShoppingListPlan list;
     private String cached;
     private Element panel;
+    private Element drawn;
 
     ShoppingListPanel(ShoppingListPlan.Inputs inputs, ShoppingListPlan list) {
         this.inputs = inputs;
@@ -37,7 +38,8 @@ final class ShoppingListPanel {
         String key = recipe ? recipe(menu, inputs.prices()).orElse(null) : null;
         if (key == null) return Element.EMPTY;
         String cacheKey = key + ":" + multiplier;
-        if (!cacheKey.equals(cached)) {
+        // The row under the pointer is this very element, so an older one would not answer to a click.
+        if (!cacheKey.equals(cached) || toggle != drawn) {
             var goal = new ShoppingListBook.Goal(key, multiplier);
             var plan = inputs.plan(new ShoppingListBook(List.of(goal), List.of()));
             var rows = ShoppingListCard.rows(plan, 6);
@@ -48,6 +50,7 @@ final class ShoppingListPanel {
             if (toggle != Element.EMPTY) rows.add(toggle);
             panel = Ui.card(Ui.header("To buy ×" + multiplier), rows);
             cached = cacheKey;
+            drawn = toggle;
         }
         return panel;
     }
