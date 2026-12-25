@@ -21,7 +21,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** A player without the score card, so nothing publishes {@code dungeon.floor} or {@code dungeon.seconds}. */
+/** A player without the score card. The floor and the run time do not depend on it. */
 class ScoreCardOffTest {
     private ReplayHarness game;
     private Settings settings;
@@ -60,6 +60,15 @@ class ScoreCardOffTest {
         assertEquals(List.of(Map.of("floor", "F5")), bosses);
         game.ticks(40);
         assertEquals(Optional.of(420L), values.get(DungeonStats.BEST));
+    }
+
+    @Test
+    void theFloorAndTheRunTimeAreStillThere() {
+        sidebar("F5", "07m 00s");
+        game.ticks(10);
+        assertEquals(Optional.of("F5"), values.get(DungeonRun.FLOOR));
+        assertEquals(Optional.of(420L), values.get(DungeonRun.SECONDS));
+        assertEquals(List.of(), game.errors());
     }
 
     @Test

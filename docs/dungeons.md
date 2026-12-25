@@ -245,7 +245,8 @@ warning. Alerts once per run at S (a small line) and S+ (one corner notice
 with a ping); settings `dungeons.score.s_alert`, `dungeons.score.s_plus_alert`. Values:
 `dungeon.floor`, `dungeon.seconds`, `dungeon.score`, `dungeon.rank`, `dungeon.secrets_needed`,
 `dungeon.crypts`, `dungeon.deaths`, `dungeon.puzzles`, `dungeon.full_speed_left`. Trigger
-`dungeon.score_reached` (`score` 270 or 300).
+`dungeon.score_reached` (`score` 270 or 300). The floor and the run time stay when the score card is
+off, so the map, the Next card, roles, Discord status and `/sbu key` contexts keep them.
 
 ### One card for the whole run
 

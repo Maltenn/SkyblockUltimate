@@ -108,6 +108,7 @@ public final class BloodCamp implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        DungeonClock.READING.join(context);
         clock = context.service(InstantSource.class);
         scheduler = context.scheduler();
         alerts = context.service(Alerts.class);

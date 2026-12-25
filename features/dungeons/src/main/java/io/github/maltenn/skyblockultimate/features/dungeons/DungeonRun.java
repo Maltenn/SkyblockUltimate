@@ -39,10 +39,10 @@ import java.util.OptionalDouble;
  * the tab list every half second. Alerts once when the run reaches S (270) and S+ (300). Its card is
  * the one dungeon card: the other dungeon features join it with what matters now ({@link DungeonCard}).
  *
- * <p>Publishes {@code dungeon.floor}, {@code dungeon.seconds}, {@code dungeon.score},
- * {@code dungeon.rank}, {@code dungeon.secrets_needed}, {@code dungeon.crypts},
+ * <p>Publishes {@code dungeon.score}, {@code dungeon.rank}, {@code dungeon.secrets_needed}, {@code dungeon.crypts},
  * {@code dungeon.deaths}, {@code dungeon.puzzles} (such as {@code 1/2}) and
  * {@code dungeon.full_speed_left}; fires {@code dungeon.score_reached} (field {@code score}).
+ * {@code dungeon.floor} and {@code dungeon.seconds} come from {@link DungeonClock}.
  */
 @RegisterFeature(id = "dungeons.score", islands = {"dungeon"})
 public final class DungeonRun implements Feature {
@@ -81,6 +81,7 @@ public final class DungeonRun implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        DungeonClock.READING.join(context);
         values = context.service(Values.class);
         time = context.service(InstantSource.class);
         election = context.service(Election.class);
@@ -89,8 +90,6 @@ public final class DungeonRun implements Feature {
         Alerts alerts = context.service(Alerts.class);
         Triggers triggers = context.service(Triggers.class);
         SkyblockState state = context.service(SkyblockState.class);
-        ValuePublisher<String> floorValue = context.own(values.publish(FLOOR));
-        ValuePublisher<Long> seconds = context.own(values.publish(SECONDS));
         ValuePublisher<Long> score = context.own(values.publish(SCORE));
         ValuePublisher<String> rank = context.own(values.publish(RANK));
         ValuePublisher<Long> secretsNeeded = context.own(values.publish(SECRETS_NEEDED));
@@ -128,8 +127,6 @@ public final class DungeonRun implements Feature {
                     + (ezpz() ? EZPZ_POINTS : 0);
             tabScore.read(state.tabList());
             var cleared = DungeonText.percent(side, DungeonText.CLEARED);
-            floorValue.set(floor);
-            seconds.set(now);
             if (now > 0) {
                 host.set(true);
             } else {

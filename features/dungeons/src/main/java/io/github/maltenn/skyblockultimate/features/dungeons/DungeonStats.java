@@ -63,6 +63,7 @@ public final class DungeonStats implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        DungeonClock.READING.join(context);
         Values values = context.service(Values.class);
         settings = context.service(Settings.class);
         alerts = context.service(Alerts.class);
