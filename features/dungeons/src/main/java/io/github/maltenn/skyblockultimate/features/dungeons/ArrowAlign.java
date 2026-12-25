@@ -33,8 +33,7 @@ public final class ArrowAlign implements Feature {
 
     record Card(String count, String hint, String label, Tone tone) {
         Element render() {
-            return Ui.card(Ui.header("Arrow Align", Ui.value(count, Tone.NEUTRAL)),
-                    List.of(Ui.hint(hint), Ui.chip(label, tone)));
+            return DungeonCard.step("Arrow Align", count, tone == Tone.SUCCESS ? label : hint, tone);
         }
     }
 
@@ -175,8 +174,8 @@ public final class ArrowAlign implements Feature {
             exact.set(false);
             marks.clear();
             show(board == null ? null : !available
-                    ? new Card("—", "Frames not readable", "Unavailable", Tone.DANGER)
-                    : new Card("—", "No match: turn by hand", "No match", Tone.DANGER));
+                    ? new Card("", "Frames not readable", "Unavailable", Tone.DANGER)
+                    : new Card("", "No match: turn by hand", "No match", Tone.DANGER));
             if (found) fireFound(0);
             return;
         }

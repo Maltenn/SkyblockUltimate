@@ -343,13 +343,14 @@ public final class TickTimers implements Feature {
         }
         body.add(lagRow("Server lag", card.lag));
         if (card.summarized) body.add(lagRow("Run lag", card.run));
-        body.add(Ui.hint(key(card.source) + " time"));
+        // An exact count needs no word; an estimate says so beside its "~".
+        if (card.source != Source.EXACT) body.add(Ui.hint("Estimated"));
         return Ui.card(Ui.header(label, Ui.value(text, tone)), body);
     }
 
     private static Element lagRow(String label, Double value) {
         if (value == null) return Ui.row(label, "?", Tone.NEUTRAL);
-        return Ui.row(label, SplitTime.signed(Math.round(value * 10) * 100, false, "-") + "s",
+        return Ui.row(label, SplitTime.signed(Math.round(value * 10) * 100, false, "−") + "s",
                 value >= 1 ? Tone.DANGER : value >= .3 ? Tone.WARNING : Tone.NEUTRAL);
     }
 }

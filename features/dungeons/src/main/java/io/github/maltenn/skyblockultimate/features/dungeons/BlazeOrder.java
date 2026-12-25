@@ -267,7 +267,7 @@ public final class BlazeOrder implements Feature {
             triggers.fire(Id.of("dungeon.blaze_direction"), Map.of("direction", decision.order(),
                     "source", decision.evidence()));
             if (!announced && settings.get(CHAT)) {
-                alerts.chat("Blaze: " + decision.order().replace('_', ' ') + " (" + decision.evidence() + ")");
+                alerts.chat("Blaze: " + decision.order().replace('_', ' '));
             }
             announced = true;
         }

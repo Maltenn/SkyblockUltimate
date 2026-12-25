@@ -54,8 +54,12 @@ public final class Quiz implements Feature {
 
     record Card(int number, String slug, String label, Tone tone) {
         Element render() {
-            return Ui.card(Ui.header("Quiz", Ui.value("Question " + number + "/3", Tone.NEUTRAL)),
-                    List.of(Ui.hint(slug.replace('_', ' ')), Ui.chip(label, tone)));
+            return DungeonCard.step("Quiz", "Question " + number + "/3", switch (label) {
+                case "waiting" -> "";
+                case "unknown" -> "Answer not known";
+                case "unsure" -> "Not sure";
+                default -> label;
+            }, tone);
         }
     }
 
@@ -232,7 +236,7 @@ public final class Quiz implements Feature {
                 String choices = round.candidates().stream().map(o -> String.valueOf(o.letter()))
                         .collect(Collectors.joining(" or "));
                 alerts.chat(round.entry() == null ? "Quiz: answer not known"
-                        : "Quiz: unsure" + (choices.isEmpty() ? "" : ", " + choices));
+                        : "Quiz: not sure" + (choices.isEmpty() ? "" : ", " + choices));
             }
             return;
         }

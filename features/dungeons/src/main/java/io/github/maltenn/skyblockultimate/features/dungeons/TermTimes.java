@@ -253,7 +253,7 @@ public final class TermTimes implements Feature {
         if (!sections.timed()) sectionSeconds.clear();
         else sectionSeconds.set(ms / 1000.0);
         long pb = n == 0 ? 0 : book.best(floor(), n);
-        current = (n == 0 ? "?" : n) + "/4 · " + (sections.timed() ? duration(ms) : "—")
+        current = (n == 0 ? "?" : n) + "/4 · " + (sections.timed() ? duration(ms) : "–")
                 + (pb > 0 && sections.timed() ? " · " + signed(ms - pb) + "s vs best" : "");
         show();
     }

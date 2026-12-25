@@ -1227,7 +1227,7 @@ All three triggers include `player` and `class` (id or `unknown`).
 ### Settings
 
 Under `dungeons.teammates.`, `enabled` and `hud` start on. Turning off just the
-card keeps rules and alerts active. `chips` shows class letters, `levels` adds levels,
+card keeps rules and alerts active. `chips` shows class letters in place of the class name, `levels` adds levels,
 `show_self` includes your row, `outline` and `distance` control the section above, `death_timer` shows ghost age, `deaths` shows ☠ counts
 and `class_hint` shows the pre-start advice. All start on. `meters` adds health bars
 and starts off. `sort` defaults to `class` in Spirit Leap's default order. Choose
@@ -1384,15 +1384,15 @@ ticks: a count of every [heartbeat](game-state.md#server-heartbeats-503) since t
 world counter and heartbeat windows when that is not available. The card shows lag above
 0.2 s. A `~` on Move means we had to use client time.
 
-**The first room on a floor** uses starting values, marked as such: **Kill in about 12s** counts down to 410 server
+**The first room on a floor** uses starting values, marked as such: **Kill · in ~12s** counts down to 410 server
 ticks after the greeting, when the Watcher moves, and slows down with the server. A head's stop is 16.1 blocks from its start and its
 mob stands 78 ticks after the first step, 11.9 blocks and 38 ticks after the Watcher's line. The time beside a stop has a `~`.
 The numbers are those of [Odin](https://github.com/odtheking/Odin) (BSD-3-Clause, commit `925f0863`, `BloodTimes.java`), the same on
 every floor, and not checked in the game by us. The first room we measure on a floor replaces them there. Without the greeting,
-for example when you arrive late, the card says **Learning**.
+for example when you arrive late, the card leaves the countdown out.
 
 Stay near the room so the client can see the
-moving heads. On later visits, **Kill in** counts down to the expected first landing. A local
+moving heads. On later visits, **Kill** counts down to the expected first landing. A local
 line gives the estimate and **Kill blood** appears a little early. The box, line and label
 mark a moving head's expected stop and respect walls. We use movement near the Watcher or,
 without a tag, near your position at open (first available mob read). The first second of
@@ -1468,10 +1468,10 @@ respect walls. Nothing moves the player, clicks, presses keys or sends
 anything to the server.
 
 If the block above a tile is unknown, the solver assumes that tile is open.
-The card says **obstacles not seen** and a `?` marks the entry on a tentative
+The card says **Obstacles not seen** and a `?` marks the entry on a tentative
 route. With incomplete evidence or a search limit, an unsuccessful search
-shows **unreadable** and draws nothing. **No route** means the solver ruled
-out every path on a fully read board. Step off to reset.
+shows **Unreadable** and draws nothing. **No way left: step off to reset** means the
+solver ruled out every path on a fully read board.
 
 ### Values and rules
 
@@ -1517,8 +1517,8 @@ The reader looks for groups of 3×3 plank footprints on the same layer in
 any rotation. It uses the chest to locate the middle column and the goal
 side, without room recognition. Otherwise it takes the entrance from where
 you stand outside the boxes and fits the grid to their outer edges. A
-short span can leave the frame uncertain. Look for **tentative** and a
-`?` at the entrance. The reader requests 28 blocks sideways and 4 vertically.
+short span can leave the frame uncertain. Look for a `?` after
+the step and at the entrance. The reader requests 28 blocks sideways and 4 vertically.
 Without evidence beyond the usual 12-block cube it keeps earlier readings
 outside the cube. **Move closer** means more of the board needs a reading.
 
@@ -2034,7 +2034,7 @@ this session. Party, guild, co-op and private message copies are ignored.
 
 A cooling mask shows a refill bar and seconds (minutes above 99 seconds). The tooltip
 shows time left and flags a settings-only estimate. Ready masks have clean slots and
-a Ready tooltip. The mask in your helmet slot gets a **worn** chip, amber while it is cooling
+a Ready tooltip. The mask in your helmet slot says **Worn** beside its time, amber while it is cooling
 and cannot save you. It follows every swap at once, counts as ready without being carried and
 teaches its cooldown lore from your head. If another carried mask is ready
 when a mask saves you, a local line suggests swapping helmets, never the one already on.
@@ -2085,7 +2085,7 @@ Phoenix save anywhere, for example from Glacite cold. Check all three messages,
 the starred symbol, whether others' saves reach us, both lore lines and whether they
 include Mage reduction. Measure cooldowns and protection lengths, Phoenix level
 scaling and server-switch behaviour. Swap masks by hand and from the wardrobe and check that
-the worn chip follows. Confirm Spirit Mask still works after its
+the word **Worn** follows. Confirm Spirit Mask still works after its
 2026-02-24 removal from the Dark Auction and Mort's requests.
 
 ## Save animation (`dungeons.save_animation`)
@@ -2199,7 +2199,7 @@ tick-based split records and PBs, and learning offsets from health drops are out
 Use `/sbu record` through three F7 or M7 boss fights, ideally including one laggy server.
 Check the exact Storm death and Necron intro wording and order, whether world time arrives
 about once a second and whether heartbeats arrive every server tick in the boss room
-(the card should say `exact time` and count without `~`).
+(the card should count without `~` and without the word `Estimated`).
 Measure the pad period and offset from Storm's greeting, the lightning and the pillar crush, the delay from Storm's death
 and the Goldor cycle against health drops in a forbidden spot. Confirm the Necron line
 and delay to the platform break. Compare M7 and replace the defaults with measured
@@ -2262,9 +2262,9 @@ floating names and sidebar lines. The nearest matching tag wins for each kind in
 latest entity read, with the sidebar covering Guardians across the room.
 
 The first line shows the combined health of known Guardians and the current call.
-Because HUD cards hold two lines, the four Guardians share one row in Healthy,
-Reinforced, Laser, Chaos order (`H 68 · R 71 · L 12 · C 70`). Zero means down and
-`—` means unknown. Details add the percentage spread and revive count, then the
+Below it the four Guardians stand by name, two on a line
+(`Healthy 68% · Reinforced 71%`, `Laser 12% · Chaos 70%`), and only the one a call is about
+is coloured. Zero means down and `–` means unknown. Details add the percentage spread and revive count, then the
 sidebar contribution or, with all four tags and `both`, individual health.
 The maximum is the highest seen in this fight, including any explicit tag maximum.
 Seeing a damaged Guardian first can make its percentage look too high.
@@ -3169,7 +3169,7 @@ draw short door stubs. Normal doors are blue-grey, Wither 119 near black, Blood 
 
 A centre 119 also means unopened (?). A five-point cross votes on the check pixels.
 White 34 means cleared, green 30 means all secrets, red 18 means failed. Entrance and Blood
-ignore checks. Other visible rooms start discovered. The legend includes only visible kinds.
+ignore checks. Other visible rooms start discovered. The legend names only the visible special kinds, in two columns.
 A single purple room changing within three seconds either side of a matching tab result gets
 the first word of the puzzle name after the window closes. Hold details for open puzzle names.
 With `dungeons.rooms.map_names` on, discovered rooms can also show the first word
@@ -3212,14 +3212,14 @@ and whether a multi-cell room shows a single check. Use video or a live playtest
 ## Dungeonbreaker (`dungeons.breaker`)
 
 Hold a Dungeonbreaker in the Catacombs to see **Breaker 17/20**. By default, the
-card sits four HUD pixels to the right of the dungeon map at 60% size, with
+card sits four HUD pixels to the right of the dungeon map at full size, with
 their bottom edges aligned. It stays visible alongside puzzle and boss cards.
 The slot number is yellow while partly charged and red at zero. Both displays
 disappear at full charge. Turn on `show_full` to keep the card at full charge. Putting the pickaxe
 away hides the card. Toggle `card` and `slot` independently. Enable `slot_everywhere`
 to use the `dungeons.breaker_slots` overlay on other SkyBlock islands too.
 
-After two rises, **full in** estimates remaining seconds from the median time per
+After two rises, **Full in** estimates remaining seconds from the median time per
 charge over the last eight increases up to 60 seconds apart. Using a charge or swapping
 items in between starts over, since part of an interval would look too fast. The estimate updates
 with the count. Nothing is saved to disk.

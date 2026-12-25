@@ -13,7 +13,7 @@ record MilestoneCard(int step, boolean counted, DungeonClass cls, Long next, boo
     }
 
     static String glyph(int step, boolean counted) {
-        return step == 0 ? "—" : (counted ? "~" : "") + (char) ('❶' + step - 1);
+        return step == 0 ? "0" : (counted ? "~" : "") + (char) ('❶' + step - 1);
     }
 
     String glyph() {
@@ -25,7 +25,7 @@ record MilestoneCard(int step, boolean counted, DungeonClass cls, Long next, boo
         String unit = switch (scale) {
             case 9 -> "B";
             case 6 -> "M";
-            case 3 -> "K";
+            case 3 -> "k";
             default -> "";
         };
         return BigDecimal.valueOf(value, scale).stripTrailingZeros().toPlainString() + unit;
@@ -44,11 +44,11 @@ record MilestoneCard(int step, boolean counted, DungeonClass cls, Long next, boo
 
     Element render(boolean expanded) {
         var rows = new ArrayList<Element>();
-        if (success) rows.add(Ui.row(glyph(), "reached", Tone.SUCCESS));
-        else if (boss && step < 2) rows.add(Ui.row("Chest", "needs ❷", Tone.WARNING));
-        else if (next != null) rows.add(Ui.row("Next " + glyph(step + 1, false), number(next), Tone.ACCENT));
+        if (success) rows.add(Ui.value("Reached", Tone.SUCCESS));
+        else if (boss && step < 2) rows.add(Ui.row("Chest", "Needs ❷", Tone.WARNING));
+        else if (next != null) rows.add(Ui.row("Next " + glyph(step + 1, false), "at " + number(next), Tone.ACCENT));
         if (expanded && amount != null) rows.add(Ui.row("Last", number(amount) + (time == null ? "" : " at " + time)));
-        if (expanded && share != null) rows.add(Ui.row("Team", share + "%"));
-        return Ui.card(Ui.header("Milestone " + glyph(), Ui.chip(cls == null ? "?" : cls.letter, Tone.ACCENT)), rows);
+        if (expanded && share != null) rows.add(Ui.row("Your share", share + "% of team"));
+        return Ui.card(Ui.header("Milestone " + glyph(), cls == null ? Element.EMPTY : Ui.value(cls.display)), rows);
     }
 }

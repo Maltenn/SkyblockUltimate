@@ -6,22 +6,31 @@ import java.util.*;
 /** Only display data goes into the HUD value, never a timestamp or mutable board. */
 record GuardianCard(String title, String total, Call call, Rows rows, Float meter) {
     record Call(String text, Tone tone) {}
-    record Rows(String units, String readings, Tone tone, String detail, String health, String hint) {}
+    /** One guardian by its name: a letter would leave the player guessing. */
+    record Cell(String name, String value, Tone tone) {}
+    record Rows(List<Cell> cells, String detail, List<Cell> health, String hint) {}
 
-    static final GuardianCard PREVIEW = new GuardianCard("Guardians", "2.5M · 53%",
+    static final GuardianCard PREVIEW = new GuardianCard("Guardians", "2.5M HP · 53%",
             new Call("Hold Laser", Tone.WARNING),
-            new Rows("HP %", "H 68 · R 71 · L 12 · C 70", Tone.WARNING, "Spread 59% · Revives 0",
-                    "H 820k · R 850k · L 140k · C 700k", null), null);
+            new Rows(cells("68%", "71%", "12%", "70%"), "Spread 59% · Revives 0",
+                    cells("820k", "850k", "140k", "700k"), null), null);
+
+    private static List<Cell> cells(String... values) {
+        var cells = new ArrayList<Cell>();
+        for (var kind : GuardianKind.values()) {
+            cells.add(new Cell(kind.display, values[kind.ordinal()], kind == GuardianKind.LASER ? Tone.WARNING : Tone.NEUTRAL));
+        }
+        return List.copyOf(cells);
+    }
 
     static GuardianCard fight(GuardianBoard board, String numbers) {
         boolean hp = numbers.equals("health");
         boolean both = numbers.equals("both");
-        String total = board.rows.isEmpty() ? "—" : amount(board.total, numbers);
-        Tone tone = board.late || !board.ahead.isEmpty() ? Tone.WARNING : board.ready ? Tone.SUCCESS : Tone.NEUTRAL;
+        String total = board.rows.isEmpty() ? "–" : amount(board.total, numbers);
         String detail = "Spread " + Math.round(board.spread()) + "% · Revives " + board.revives;
         long sidebar = board.rows.values().stream().filter(GuardianBoard.Reading::sidebar).count();
         String hint = board.tags.size() == 4 ? null : sidebar + " from sidebar";
-        var rows = new Rows(hp ? "HP" : "HP %", row(board, hp), tone, detail,
+        var rows = new Rows(row(board, hp), detail,
                 both && hint == null ? row(board, true) : null, hint);
         return new GuardianCard("Guardians", total, call(board), rows, null);
     }
@@ -35,15 +44,17 @@ record GuardianCard(String title, String total, Call call, Rows rows, Float mete
         return board.ready ? new Call("Kill now", Tone.SUCCESS) : null;
     }
 
-    private static String row(GuardianBoard board, boolean hp) {
-        var row = new StringJoiner(" · ");
+    private static List<Cell> row(GuardianBoard board, boolean hp) {
+        var row = new ArrayList<Cell>();
         for (var kind : GuardianKind.values()) {
             var reading = board.rows.get(kind);
-            String value = reading == null ? "—" : hp ? shortHealth(reading.hp())
-                    : Long.toString(Math.round(reading.percent()));
-            row.add(kind.display.charAt(0) + " " + value);
+            String value = reading == null ? "–" : hp ? shortHealth(reading.hp())
+                    : Math.round(reading.percent()) + "%";
+            Tone tone = board.late || board.ahead.contains(kind) ? Tone.WARNING
+                    : board.ready ? Tone.SUCCESS : Tone.NEUTRAL;
+            row.add(new Cell(kind.display, value, tone));
         }
-        return row.toString();
+        return List.copyOf(row);
     }
 
     static GuardianCard professor(GuardianBoard.Reading reading) {
@@ -60,8 +71,8 @@ record GuardianCard(String title, String total, Call call, Rows rows, Float mete
         String percent = Math.round(reading.percent()) + "%";
         return switch (numbers) {
             case "percent" -> percent;
-            case "health" -> shortHealth(reading.hp());
-            default -> shortHealth(reading.hp()) + " · " + percent;
+            case "health" -> shortHealth(reading.hp()) + " HP";
+            default -> shortHealth(reading.hp()) + " HP · " + percent;
         };
     }
 
@@ -74,14 +85,26 @@ record GuardianCard(String title, String total, Call call, Rows rows, Float mete
         return Math.round((double) hp / unit) + suffix;
     }
 
+    /** Two guardians on a line, as one block that never folds apart. */
+    private static Element pairs(List<Cell> cells) {
+        var lines = new ArrayList<Element>();
+        for (int i = 0; i < cells.size(); i += 2) {
+            var a = cells.get(i);
+            var b = cells.get(i + 1);
+            lines.add(Ui.flat(Span.of(a.name + " ", ThemeTokens.HUD_LABEL), Span.of(a.value, a.tone.text()),
+                    Span.of(" · " + b.name + " ", ThemeTokens.HUD_LABEL), Span.of(b.value, b.tone.text())));
+        }
+        return new Element.Flow(false, lines, Ui.ROW_GAP, Align.STRETCH);
+    }
+
     Element render(boolean expanded) {
         var body = new ArrayList<Element>();
         if (rows != null) {
-            body.add(Ui.row(rows.units, rows.readings, rows.tone));
+            body.add(pairs(rows.cells));
             if (expanded) {
                 body.add(Ui.line(rows.detail));
                 if (rows.hint != null) body.add(Ui.hint(rows.hint));
-                else if (rows.health != null) body.add(Ui.row("HP", rows.health));
+                else if (rows.health != null) body.add(pairs(rows.health));
             }
         }
         if (meter != null) body.add(Ui.meter(meter));

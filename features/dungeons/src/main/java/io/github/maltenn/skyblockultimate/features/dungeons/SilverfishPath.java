@@ -30,10 +30,9 @@ public final class SilverfishPath implements Feature {
     public static final ValueKey<Boolean> EXACT = ValueKey.of("dungeon.silverfish_exact", Boolean.class);
     private static final ValueKey<Card> CARD = ValueKey.of("dungeon.silverfish_card", Card.class);
 
-    private record Card(int left, String hint, String chip, Tone tone) {
+    private record Card(int left, String hint, Tone tone) {
         Element render() {
-            return Ui.card(Ui.header("Ice Path", Ui.value(left + (left == 1 ? " hit left" : " hits left"), Tone.NEUTRAL)),
-                    List.of(Ui.hint(hint), Ui.chip(chip, tone)));
+            return DungeonCard.step("Ice Path", left == 0 ? "" : left + (left == 1 ? " hit left" : " hits left"), hint, tone);
         }
     }
 
@@ -87,7 +86,7 @@ public final class SilverfishPath implements Feature {
         context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.silverfish").takesTurns("dungeons.score", 50).name("Ice Path")
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 214)).show(Show.ALWAYS)
                 .content(SilverfishPath::content)
-                .preview(CARD, new Card(3, "Hit from the south", "plan", Tone.ACCENT)).build()));
+                .preview(CARD, new Card(3, "Hit from the south", Tone.ACCENT)).build()));
         context.own(this::release);
         for (var setting : List.of(HUD, MARKS, FULL_PATH, HIT_MARKS, COLOR_NEXT, COLOR_LATER)) {
             context.own(settings.onChange(setting, value -> redraw()));
@@ -296,9 +295,9 @@ public final class SilverfishPath implements Feature {
             case "plan" -> "Hit from the " + direction(plan.pushes().getFirst().dir().opposite());
             case "sliding" -> "Sliding";
             case "done" -> "At the exit";
-            case "no_route" -> "No way out: wait for reset";
+            case "no_route" -> "No way out: let it reset";
             case "no_exit" -> "Exit not found";
-            case "unreadable" -> "Board unreadable";
+            case "unreadable" -> "Board not readable";
             default -> "Reading the board";
         };
         boolean tentative = "plan".equals(status) && !board.certain();
@@ -308,7 +307,6 @@ public final class SilverfishPath implements Feature {
             case "done" -> Tone.SUCCESS;
             default -> Tone.WARNING;
         };
-        return new Card(plan == null ? 0 : plan.pushes().size(), hint,
-                tentative ? "tentative ?" : status.replace('_', ' '), tone);
+        return new Card(plan == null ? 0 : plan.pushes().size(), tentative ? hint + "?" : hint, tone);
     }
 }

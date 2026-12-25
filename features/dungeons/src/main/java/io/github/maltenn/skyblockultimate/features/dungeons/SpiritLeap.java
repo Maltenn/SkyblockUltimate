@@ -214,16 +214,17 @@ public final class SpiritLeap implements Feature {
         // A players-only tab update may not have changed a named widget.
         if (tab()) refresh();
         if (!settings.get(PANEL)) return Element.EMPTY;
-        var header = Ui.header("Spirit Leap", Ui.value(count(Status.READY) + "/" + targets.size()));
+        var header = Ui.header("Spirit Leap", Ui.value(count(Status.READY) + "/" + targets.size() + " ready"));
         long now = clock.millis();
         return Ui.card(header, targets.stream().map(t -> row(roster.details(t, now))).toList());
     }
 
     private Element row(Target t) {
         var spans = new ArrayList<Span>();
-        String role = t.cls().map(cls -> cls.display).orElse("?");
-        if (t.level().isPresent()) role += " " + t.level().getAsInt();
-        spans.add(Span.of(role, Tone.NEUTRAL.text()));
+        boolean badge = settings.get(CHIPS) && t.cls().isPresent();
+        String role = badge ? "" : t.cls().map(cls -> cls.display).orElse("?");
+        if (t.level().isPresent()) role += (badge ? "Lv " : " ") + t.level().getAsInt();
+        if (!role.isEmpty()) spans.add(Span.of(" · " + role, Tone.NEUTRAL.text()));
         if (t.status() == Status.DEAD) {
             var seconds = t.deadSeconds();
             String age = settings.get(DEATHS) && seconds.isPresent() ? " " + seconds.getAsLong() + "s" : "";
@@ -239,7 +240,7 @@ public final class SpiritLeap implements Feature {
             if (t.bloodKey()) spans.add(Span.of(" · Blood key", Tone.WARNING.text()));
         }
         if (settings.get(LAST) && t.last()) spans.add(Span.of(" · Last", Tone.INFO.text()));
-        Element row = Ui.row(t.name(), spans.toArray(Span[]::new));
+        Element row = Ui.row(t.name(), TeamCard.joined(spans));
         if (!settings.get(CHIPS)) return row;
         return Element.row(Ui.ROW_GAP, Ui.chip(t.cls().map(cls -> cls.letter).orElse("?"), Tone.ACCENT), row);
     }

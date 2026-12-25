@@ -22,7 +22,7 @@ final class LividMarks {
             if (view.outline) shapes.add(new Shape.Outline(view.box.grow(.1), view.argb, false, false));
             if (view.label) {
                 var center = view.box.center();
-                var above = new Vec3(center.x(), view.box.max().y() + .6, center.z());
+                var above = new Vec3(center.x(), view.box.max().y() + .9, center.z());
                 shapes.add(new Shape.Label(above, "Real Livid", view.argb, false, false));
             }
         }

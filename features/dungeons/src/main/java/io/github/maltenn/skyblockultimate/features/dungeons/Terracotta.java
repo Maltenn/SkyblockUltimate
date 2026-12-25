@@ -238,7 +238,7 @@ public final class Terracotta implements Feature {
         if (card.next == null) return Ui.card(header, List.of());
         if (!card.available) return Ui.card(header, List.of(Ui.hint("Respawns unavailable")));
         return Ui.card(header, List.of(
-                Ui.row("Back in", card.next, card.warning ? Tone.WARNING : Tone.NEUTRAL),
-                Ui.row("Waiting", Integer.toString(card.waiting), Tone.NEUTRAL)));
+                Ui.row("Next in", card.next, card.warning ? Tone.WARNING : Tone.NEUTRAL),
+                Ui.row("Respawning", Integer.toString(card.waiting), Tone.NEUTRAL)));
     }
 }

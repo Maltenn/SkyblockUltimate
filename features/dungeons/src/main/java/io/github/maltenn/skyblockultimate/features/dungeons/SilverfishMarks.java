@@ -36,7 +36,7 @@ final class SilverfishMarks {
         if (view.hit) {
             var hit = board.centre(first.hitCell());
             shapes.add(slab(hit, view.next));
-            shapes.add(new Shape.Label(hit.add(0, .35, 0), first.hitBlocked() ? "hit ?" : "hit",
+            shapes.add(new Shape.Label(hit.add(0, .35, 0), first.hitBlocked() ? "Hit?" : "Hit",
                     view.next, false, false));
         }
         var exit = board.centre(view.pushes.getLast().to());

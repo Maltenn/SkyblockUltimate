@@ -132,7 +132,7 @@ final class CroesusLore {
         SlotDecoration decoration(boolean best) {
             long amount = Math.abs(coins);
             long scale = amount >= 1_000_000 ? 1_000_000 : amount >= 1000 ? 1000 : 1;
-            String text = coins / scale + (scale == 1 ? "" : scale == 1000 ? "k" : "m");
+            String text = coins / scale + (scale == 1 ? "" : scale == 1000 ? "k" : "M");
             return new SlotDecoration(Optional.of(complete ? text + (npc ? " NPC" : "") : "?"), 0xffffff,
                     best && complete ? OptionalInt.of(0x403adf86) : OptionalInt.empty());
         }

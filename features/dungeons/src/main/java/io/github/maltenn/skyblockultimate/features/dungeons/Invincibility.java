@@ -122,8 +122,8 @@ public final class Invincibility implements Feature {
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Invincibility")
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 320)).show(Show.WHEN_ACTIVE)
                 .content(Invincibility::content)
-                .preview(CARD, new Card(0, List.of(new Row(BONZO, 252, .3f, true),
-                        new Row(SPIRIT, 0, 1, false), new Row(PHOENIX, 41, .317f, false)), false, 0))
+                .preview(CARD, new Card(0, List.of(new Row(BONZO, 252, true),
+                        new Row(SPIRIT, 0, false), new Row(PHOENIX, 41, false)), false, 0))
                 .build()));
         var slots = context.service(SlotOverlays.class);
         context.own(slots.addBar(context.featureId(), item -> ofItem(item.id()).flatMap(this::bar)));
@@ -284,7 +284,7 @@ public final class Invincibility implements Feature {
             if (available || left > 0) publisher.set(left);
             else publisher.clear();
             if (available || left > 0 || saver == helmet || (saver == PHOENIX && uses > 0)) {
-                rows.add(new Row(saver, left, clock.fill(saver, now), saver == helmet));
+                rows.add(new Row(saver, left, saver == helmet));
                 learned |= clock.learned(saver);
             }
         }
@@ -343,25 +343,28 @@ public final class Invincibility implements Feature {
         return seconds / 60 + ":" + (seconds % 60 < 10 ? "0" : "") + seconds % 60;
     }
 
-    private record Row(Saver saver, long left, float fill, boolean worn) {}
+    private record Row(Saver saver, long left, boolean worn) {}
     private record Card(long tenths, List<Row> rows, boolean learned, int reduction) {}
 
     static Element content(ValueReader values) {
-        return values.get(CARD).map(Invincibility::render).orElse(Element.EMPTY);
+        return values.get(CARD)
+                .map(card -> render(card, values.get(HudWidget.EXPANDED).orElse(false))).orElse(Element.EMPTY);
     }
 
-    private static Element render(Card card) {
+    private static Element render(Card card, boolean expanded) {
         var header = card.tenths > 0 ? Ui.header("Invincible", Ui.value(duration(card.tenths) + " left", Tone.SUCCESS))
-                : Ui.header("Death savers");
-        var body = new ArrayList<Element>();
+                : Element.EMPTY;
+        // One block: every saver stays on the closed card, and its name says what the time is about.
+        var savers = new ArrayList<Element>();
         for (var row : card.rows) {
             Tone tone = row.left == 0 ? Tone.SUCCESS : row.left < 10 ? Tone.WARNING : Tone.NEUTRAL;
-            body.add(Ui.row(row.saver.label, row.left == 0 ? "Ready" : "in " + minutes(row.left), tone));
-            if (row.worn) body.add(Ui.chip("worn", row.left == 0 ? Tone.ACCENT : Tone.WARNING));
-            body.add(Ui.meter(row.fill, tone));
+            savers.add(Ui.row(row.saver.label, (row.left == 0 ? "Ready" : "Ready in " + minutes(row.left))
+                    + (row.worn ? " · Worn" : ""), tone));
         }
-        if (card.learned) body.add(Ui.hint("cooldown learned"));
-        if (card.reduction > 0) body.add(Ui.hint("Mage reduction " + card.reduction + "%"));
+        var body = new ArrayList<Element>();
+        if (!savers.isEmpty()) body.add(new Element.Flow(false, savers, Ui.ROW_GAP, Align.STRETCH));
+        if (expanded && card.learned) body.add(Ui.hint("Cooldown learned"));
+        if (expanded && card.reduction > 0) body.add(Ui.hint("Mage reduction " + card.reduction + "%"));
         return Ui.card(header, body);
     }
 }
