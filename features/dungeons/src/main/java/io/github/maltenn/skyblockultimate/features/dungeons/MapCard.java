@@ -18,7 +18,7 @@ record MapCard(MapDecoder grid, MapLayout layout, MapMarks marks, Spot me, int o
     /** For the Spirit Leap menu, also while the map itself is off. */
     static final ValueKey<MapCard> KEY = ValueKey.of("dungeons.map_model", MapCard.class);
     private static final int GAP = 4;
-    private static final float NAME = 0.5f;
+    private static final float NAME = 0.5f, KEY_TEXT = 0.55f;
 
     /** @param teamNames beside the marks, while a leap is chosen */
     record Options(int cell, boolean legend, boolean players, boolean ownArrow, boolean checks, boolean unopened,
@@ -36,7 +36,7 @@ record MapCard(MapDecoder grid, MapLayout layout, MapMarks marks, Spot me, int o
         var layout = new MapLayout(5, 5, 16);
         return render(new MapCard(grid, layout, new MapMarks(List.of(), false, List.of(new Spot(86, 58, "Juniper", DungeonClass.HEALER))),
                 new Spot(53, 53, "", null), 14, "↑", new Options(10, true, true, true, true, true, true, true, true, false,
-                MapPalette.DEFAULTS), Map.of(), Map.of(20, new MapSecrets.Count(3, 7)), -1));
+                MapPalette.DEFAULTS), Map.of(20, "Altar"), Map.of(20, new MapSecrets.Count(3, 7)), -1));
     }
 
     /** Beside the Spirit Leap menu: who is where, so the names are on it and nothing else is. */
@@ -92,7 +92,7 @@ record MapCard(MapDecoder grid, MapLayout layout, MapMarks marks, Spot me, int o
             rooms = Element.column(0, rows);
             width = columns * (model.options.cell + GAP) - GAP;
             height = lines * (model.options.cell + GAP) - GAP;
-            legend = model.options.legend ? model.legend() : null;
+            legend = model.options.legend ? model.legend(width) : null;
         }
     }
 
@@ -109,15 +109,28 @@ record MapCard(MapDecoder grid, MapLayout layout, MapMarks marks, Spot me, int o
         return sheet.legend == null ? Ui.card(picture) : Ui.card(picture, sheet.legend);
     }
 
-    private Element legend() {
+    /** Under the map in as many lines as it takes, never wider than the map. */
+    private Element legend(int width) {
         var kinds = EnumSet.noneOf(Kind.class);
         for (var room : grid.rooms()) if (visible(room)) kinds.add(room.kind());
-        var legend = new ArrayList<Element>();
+        var lines = new ArrayList<Element>();
+        var line = new ArrayList<Element>();
+        float used = 0;
         for (var kind : kinds) {
             var name = kind.name().charAt(0) + kind.name().substring(1).toLowerCase(Locale.ROOT);
-            legend.add(Element.row(1, bar(4, 4, options.fill(kind)), Ui.flat(Span.of(name)).withScale(0.65f)));
+            // Ink of the game's font is at most six wide.
+            float wide = 5 + name.length() * 6 * KEY_TEXT;
+            if (!line.isEmpty() && used + 3 + wide > width) {
+                lines.add(Element.row(3, line.toArray(Element[]::new)));
+                line.clear();
+                used = 0;
+            }
+            used += wide + 3;
+            line.add(Element.row(1, bar(4, 4, options.fill(kind)), Ui.flat(Span.of(name)).withScale(KEY_TEXT)));
         }
-        return Element.row(3, legend.toArray(Element[]::new));
+        lines.add(Element.row(3, line.toArray(Element[]::new)));
+        // One HUD row, as above.
+        return Element.row(0, Element.column(1, lines));
     }
 
     /** The rooms and who is in them, without a card around. */
@@ -152,7 +165,7 @@ record MapCard(MapDecoder grid, MapLayout layout, MapMarks marks, Spot me, int o
 
     private void people(List<Element> layers, Sheet sheet) {
         int width = sheet.width, height = sheet.height;
-        int size = Math.max(6, Math.round(options.cell * .7f)) + 2;
+        int size = Math.max(4, Math.round(options.cell * .5f)) + 2;
         if (options.players) {
             for (var mate : marks.spots()) {
                 String who = mate.cls() == null ? mate.name() : mate.cls().letter + " " + mate.name();
@@ -197,7 +210,7 @@ record MapCard(MapDecoder grid, MapLayout layout, MapMarks marks, Spot me, int o
     private Element face(Spot mate, int size) {
         if (mate.name().isEmpty()) return middle(size, Ui.flat(Span.of("•")));
         String letter = mate.cls() == null ? "•" : mate.cls().letter;
-        float scale = Math.min(.85f, options.cell / 12f);
+        float scale = Math.min(.85f, options.cell / 15f);
         if (!options.heads) return middle(size, Ui.flat(Span.of(letter, tint(mate.cls()))).withScale(Math.min(1, options.cell / 10f)));
         var frame = new Element.Box(new Element.Spacer(size, size), BoxStyle.NONE.withBackground(tint(mate.cls())).withRadius(1));
         return new Element.Stack(List.of(frame, Ui.flat(Span.of(letter, MapPalette.INK)).withShadow(TextShadow.NONE).withScale(scale),
@@ -228,8 +241,13 @@ record MapCard(MapDecoder grid, MapLayout layout, MapMarks marks, Spot me, int o
                     boolean down = height == gap;
                     var edge = grid.edges().get(tile * 2 + (down ? 1 : 0));
                     if (edge == Edge.JOIN) color = fill;
-                    else if (edge != null && visible(grid.tiles().get(tile + (down ? 6 : 1))))
-                        overlay = bar(down ? 3 : gap, down ? gap : 3, edge == Edge.FAIRY ? options.fill(Kind.FAIRY) : MapPalette.door(edge));
+                    else if (edge != null) {
+                        var next = grid.tiles().get(tile + (down ? 6 : 1));
+                        // With a visited room on both sides it is open, whatever the item still shows.
+                        if (edge == Edge.WITHER && room.discovered() && next.discovered()) edge = Edge.NORMAL;
+                        if (visible(next)) overlay = bar(down ? 3 : gap, down ? gap : 3,
+                                edge == Edge.FAIRY ? options.fill(Kind.FAIRY) : MapPalette.door(edge));
+                    }
                 }
             }
             if (length > 0 && (overlay != null || !color.equals(run))) {

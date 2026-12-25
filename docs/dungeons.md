@@ -333,6 +333,9 @@ map that does not fit the room grid marks nothing. In a doorway, with your arrow
 every door. When you come within the 12-block cube the blocks decide: a found door takes over, and a place without
 door blocks loses its mark. Turn it off with `map`.
 
+A Wither door with a visited room on both sides is open, whatever colour the map still has there. That also removes a door you
+scanned earlier and a teammate opened while you were away, so the line does not lead back to it. The score map at the end has no doors.
+
 Guidance starts with the run timer and stops at Blood open (including the Watcher's greeting)
 or boss entry. The final score also stops a scan if earlier cues were missed. Counts and
 `done` remain until a new run, profile change, departure or disabling the feature.
@@ -1182,10 +1185,12 @@ Changing floors or starting another run clears the history.
 SkyHanni and Skyblocker replace the menu and click slots for you. Skyblocker can also
 announce a leap in party chat. Our Hypixel rule permanently excludes click, key and chat
 shortcuts. We never hide, replace or close the menu, or send a leap announcement.
-This feature leaves out head icons and skins (needs a head texture API), distance,
-direction and room (needs positions from `dungeon-teammates`), a map in or beside the
-menu (`dungeon-map`), class glow in the world and teammate ultimate or ability readiness
-(unavailable to the client).
+
+**Who is where.** While the [dungeon map](#dungeon-map-dungeonsmap-954) knows the teammates, each ready row ends with the
+room and a rough distance, like `Altar ~60 m` or `Same room`: a name you have learned by entering it, else its kind, else the
+distance alone. Below the list stands the same map with faces and names. Both come from the held map only, are read again once a
+second, and are missing in the boss room and while the markers cannot be matched to names. The menu's own heads are the
+icons to click, so the list has none. Class glow in the world and teammate ability readiness are left out.
 
 ### Values and rules
 
@@ -1200,7 +1205,7 @@ menu (`dungeon-map`), class glow in the world and teammate ultimate or ability r
 
 Enabled by default in dungeons. Under `dungeons.leap.`, `panel` and `slots` switch
 the two displays independently. `chips`, `dim_unavailable`, `keys`, `deaths` (elapsed
-time) and `last` also default on. `slot_level` adds the level (`M42`). `numbers` takes
+time), `rooms` (room and distance), `map` (the map below the list) and `last` also default on. `slot_level` adds the level (`M42`). `numbers` takes
 priority and prefixes the row position (`1M`). Both default off. Numbers are labels only.
 
 `sort` defaults to `class`, breaking ties by name with unknown classes last.
@@ -1216,7 +1221,8 @@ Include key pickups, a death, a leap menu with a dead teammate and another after
 a disconnect. Check both titles and slot counts, head colours and prefixes, full
 alive/dead/offline lore, whether your own head appears, tab emblems and level brackets,
 `DEAD` and `EMPTY`, how quickly a revived member returns, and the confirmation chat
-line. Check panel fit and slot readability at GUI scales 2 and 3.
+line. Check panel fit with the map below and slot readability at GUI scales 2 and 3.
+Compare each row's room and distance with where that teammate really is.
 
 ## Teammates (`dungeons.teammates`, #392)
 
@@ -1237,7 +1243,7 @@ death time when available. A revive message or a return to health or class ends 
 timer. A tab member missing from the sidebar for over five seconds while others remain
 is provisionally offline. This heuristic never applies to you. Ultimate cooldown and
 revive-stone readings require lines immediately following the member in tab order.
-The ready badge uses the cooldown. The ↺ count tracks observed revivals.
+The ready badge uses the cooldown, and seconds the tab shows appear as `Ult 17s` (UNVERIFIED: no reference shows that form). The ↺ count tracks observed revivals.
 
 ### Outline and distance
 
@@ -1290,8 +1296,7 @@ yellow and red bands to tune the default. Correct wording in the data repository
 
 Check too that outlines and distances fit in a real room and that nothing shows through a
 door or wall. Glow through walls, beams and directions to unseen teammates are left out on
-purpose. Spirit Leap positions remain open. Map markers
-(`dungeon-map`), finder comparisons (`dungeon-party`) and teammate secrets
+purpose. Which room a teammate is in is said by the dungeon map and the Spirit Leap list. Finder comparisons (`dungeon-party`) and teammate secrets
 (`dungeon-secret-sync`) are separate work. No Hypixel API lookups for class XP or
 Catacombs levels. This feature never opens menus, clicks, sends party chat or makes
 automatic callouts to the server.
@@ -3186,12 +3191,18 @@ rating covers only a redraw of the item the server gives you. Never scan the wor
 rooms or draw a room, door or player absent from the item. No network calls or clicks.
 Switching off `dungeons.map.enabled` removes the card, values and watch completely.
 
+**With a bow in hand** the server puts the arrows in slot 9. The map is still yours, so the card goes on with the last map
+id, as Skyblocker does. An empty slot, another map or another server ends that.
+
 The client checks slot 9 every five ticks while watched. Changes in map ID, pixel checksum or
-decorations produce a new snapshot. Each snapshot recalibrates from the square green entrance
+decorations produce a new snapshot. Rooms are read again only when the pixels change. Each such snapshot recalibrates from the square green entrance
 (16 or 18 pixels, four pixels between cells, up to six rows and columns). If it is missing, the
 [Odin floor offsets](game-state.md#dungeon-map-954) are provisional. The first grid of
 a run needs your arrow in a discovered room; after that the card stays, also in a doorway or in the middle of a big room. Full-width gaps join adjoining parts, narrow connections
-draw short door stubs. Normal doors are blue-grey, Wither 119 near black, Blood 18 red, fairy 82 pink.
+draw short door stubs. The card is as large as the floor: 4x4 rooms on the Entrance, 4x5 on F1, 5x5 on F2 and F3, 6x5 on F4,
+6x6 above, worked out from where the grid starts. The score at the end is drawn on the same map over its whole surface
+(first pixel filled, as in Odin): the card goes away then, because the end summary has the same numbers as text. Normal doors are blue-grey, Wither 119 amber like a
+locked door in the world (black would vanish on the card), and blue-grey once both rooms are visited. Blood 18 red, fairy 82 pink.
 
 | Room | Map byte | Card fill |
 | --- | ---: | --- |
@@ -3205,22 +3216,32 @@ draw short door stubs. Normal doors are blue-grey, Wither 119 near black, Blood 
 | Unopened | 85 | #35435A |
 
 A centre 119 also means unopened (?). A five-point cross votes on the check pixels.
-White 34 means cleared, green 30 means all secrets, red 18 means failed. Entrance and Blood
-ignore checks. Other visible rooms start discovered. The legend includes only visible kinds.
+White 34 means cleared, green 30 means all secrets, red 18 means failed. The Entrance ignores
+checks, and Blood, red itself, only white and green. Other visible rooms start discovered. The legend includes only visible kinds and wraps to the width of the map.
 A single purple room changing within three seconds either side of a matching tab result gets
 the first word of the puzzle name after the window closes. Hold details for open puzzle names.
 With `dungeons.rooms.map_names` on, discovered rooms can also show the first word
 of a name confirmed by entering that room. Existing puzzle labels take priority.
 The table never creates a tile or names an unopened room.
 
-The frame arrow follows your view in eight directions, falling back to frame rotation.
-Without a frame, feet identify your discovered room for values and notices. Other markers
-get class letters in living non-self tab order from Teammates. A count mismatch gives dots and
+**Secrets per room.** The action bar says `3/7 Secrets` for the room you are in. The card keeps the last count of every room
+you were in, on its last square (a room of one square shows the count in place of its name) until the check is green. It is
+what the game said while you were there, so what teammates find later is missing. For 1.5 seconds after a door an unchanged
+bar may still belong to the room before and is ignored. A rejoin into the same run brings the counts back.
+
+**People.** Your arrow stands on the exact spot, worked out from your own position as long as it agrees with the map to
+half a room, and follows your view in eight directions, falling back to the marker. Without a frame, feet identify your
+discovered room for values and notices. Teammates stand where the map puts them, four readings a second, and glide in
+between. A leap jumps. Their faces have an edge in the class colour, with the class letter until the game knows the skin
+(`heads` off: letters only). With a Spirit Leap or Infinileap in hand their names stand beside them. Markers
+are matched to living non-self teammates in tab order. A count mismatch gives dots without names and
 `dungeon.map_marks_unsure`. Equal counts cannot prove the order.
 
 Under `dungeons.map`, `cell` defaults to 10 (6–16). The switches `enabled`, `hud`, `legend`,
-`players`, `own_arrow`, `checkmarks`, `unopened`, `puzzle_names` and `hide_in_boss` default on.
-Turning off boss hiding still requires a live item. [Customization](customization.md#dungeon-map-954)
+`players`, `heads`, `leap_names`, `secrets`, `own_arrow`, `checkmarks`, `unopened`, `puzzle_names` and `hide_in_boss` default on.
+`color_entrance`, `color_normal`, `color_puzzle`, `color_trap`, `color_miniboss`, `color_fairy`, `color_blood` and
+`color_unopened` take six hex digits (defaults in the table above, an invalid one uses its default).
+North is always up, as on the item. Turning off boss hiding still requires a live item. [Customization](customization.md#dungeon-map-954)
 lists the card, counts, current room, flags and `dungeons.map_room_state` trigger.
 The first picture on activation or recalibration sets a silent baseline.
 
@@ -3228,8 +3249,8 @@ The first picture on activation or recalibration sets a silent baseline.
 
 A white check shows “Room cleared” for two seconds and green shows “All secrets found”.
 When known, the puzzle label or the finished room’s name appears immediately, as in
-“All secrets · Altar”. The current room and the last room left within two seconds count.
-Each check counts once per run. Going straight to green skips white. Fairy, failed checks
+“All secrets · Altar”. A cleared room adds what is still in it: “Room cleared · Altar · 3/7”. The current room and the last room left within two seconds count.
+Each check counts once per run. Going straight to green skips white. Fairy, Blood, failed checks
 and boss fights stay quiet. Rejoining or recovering a missing map sets a silent baseline.
 
 Under `dungeons.map`, `room_done` defaults to `secrets`, so only a finished room speaks. Pick
@@ -3242,6 +3263,8 @@ Disabling the map feature stops both.
 Compare video with the vanilla item on low and high floors and Master Mode. Check slot and ID,
 frame versus player, marker order, floor offsets, 18 px checks, fairy doors, puzzle labels,
 crowded rooms and removal or replacement in the boss. Recordings currently omit map pixels.
+Check that the card stays with a bow in hand, that the `3/7 Secrets` count belongs to the right room, whether Blood gets
+a check, whether faces appear for teammates far away, and that your arrow is on the right spot in every corner of a room.
 Room done needs recording. Time the gap from the last kill to the check against the two-second
 grace period. Check which colour appears for rooms without secrets and for solved puzzles,
 and whether a multi-cell room shows a single check. Use video or a live playtest.

@@ -899,10 +899,12 @@ Unavailable reads skip both searches. Only changed shapes reach the renderer.
 | --- | --- | --- |
 | Dungeon rooms | One 129-block column per segment plus adjacent candidates, one hash after two equal reads. Four one-block probes per complete round (up to eight rounds). At most three columns and four probes held, ≤391 blocks. | Check cell every five ticks. One new request per ten ticks, retry missing reads after twenty. Settled rooms use cached cells. Release on exit or boss. |
 | Watched inventory | Slot 8 and one 16 KiB CRC32 every five ticks | No watch outside dungeons or while hidden in boss |
-| Picture | 36 tiles and up to 60 connections | Decode on new snapshot, retry a missing layout when the floor arrives |
-| HUD | 11×11 grid with equal fills joined into bars | Layout, labels, tile occupancy, heading octant or settings changes |
+| Picture | 36 tiles and up to 60 connections | Decode when the pixels change, retry a missing layout when the floor arrives |
+| HUD rooms | At most 11×11 grid with equal fills joined into bars, kept until rooms, labels, counts or settings change | Layout, labels, counts, target or settings changes |
+| HUD people | One arrow and up to four faces over the kept rooms | A step of half a map pixel or a new heading |
 
-The budget replay includes all registered features. Recordings lack pixels, so DungeonMapTest
+The budget has a scene with a full map, three people walking all the time and a new room every five seconds: 5.0 µs and
+2.4 KB a tick (2026-12-25). Drawing the rooms again with every step took 16.9 µs and 10.3 KB. Recordings lack pixels, so DungeonMapTest
 also checks one decode over 100 ticks with a fixed picture.
 
 ### Mantid and Garden tool sounds

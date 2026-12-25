@@ -7289,7 +7289,7 @@
           ],
           "judge": [
             "Rooms, shapes and colours match the vanilla map",
-            "Doors: Wither black and Blood red where the map shows them",
+            "Doors: Wither amber and Blood red where the map has them",
             "White/green/✖ states match",
             "Teammate faces in the right rooms, own arrow right",
             "The card stays with a bow in hand",

@@ -49,6 +49,17 @@ class MapCardTest {
         }
     }
 
+    @Test void theColourKeyIsNoWiderThanTheMap() {
+        var f = new MapFixtures();
+        for (var kind : Kind.values()) f.tile(kind.ordinal(), kind.pixel);
+        for (int cell : new int[] {6, 10, 16}) {
+            var with = new MapCard.Options(cell, true, true, true, true, true, true, true, true, false, MapPalette.DEFAULTS);
+            var without = options(cell, true, true);
+            assertEquals(size(MapCard.render(card(f, without))).width(), size(MapCard.render(card(f, with))).width());
+            assertTrue(MapCard.render(card(f, with)).toString().contains("Unopened"));
+        }
+    }
+
     @Test void nobodyMakesTheMapLarger() {
         for (int tile : new int[] {0, 5, 30, 35}) {
             var f = new MapFixtures().tile(tile, 63);
@@ -74,6 +85,13 @@ class MapCardTest {
         text = MapCard.picture(card(f, options(10, true, true), names, counts)).toString();
         assertFalse(text.contains("0/6"));
         assertTrue(text.contains("Altar") && text.contains("3/7"));
+    }
+
+    @Test void aWitherDoorIsSeenUntilItIsOpen() {
+        var f = new MapFixtures().tile(0, GREEN).tile(1, 85).fill(21, 11, 4, 5, BLACK);
+        String locked = MapPalette.door(Edge.WITHER).toString();
+        assertTrue(MapCard.picture(card(f, options(10, true, true))).toString().contains(locked));
+        assertFalse(MapCard.picture(card(f.tile(1, 63), options(10, true, true))).toString().contains(locked));
     }
 
     @Test void facesOrLetters() {

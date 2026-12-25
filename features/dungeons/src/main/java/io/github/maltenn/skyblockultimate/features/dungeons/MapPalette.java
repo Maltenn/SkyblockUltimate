@@ -36,7 +36,8 @@ final class MapPalette {
 
     static ColorRef door(Edge edge) {
         return switch (edge) {
-            case WITHER -> ColorRef.rgb(0x080C14);
+            // Black cannot be seen on the card. Amber is "needs a key" on the door itself too.
+            case WITHER -> ColorRef.rgb(0xFFB347);
             case BLOOD -> ColorRef.rgb(0xF34D56);
             case FAIRY -> fill(Kind.FAIRY);
             default -> ColorRef.rgb(0x91ABCB);
