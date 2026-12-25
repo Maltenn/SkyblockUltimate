@@ -290,6 +290,9 @@ public final class ElementLayout {
                 if (nodes[i] == OMIT || !h && Ui.isChip(kids.get(i))) {
                     continue; // a badge is as wide as its words
                 }
+                if (simple(kids.get(i)) && (h ? nodes[i].height() : nodes[i].width()) == cross) {
+                    continue; // it has that size already: a line of text is measured once
+                }
                 float main = h ? nodes[i].width() : nodes[i].height();
                 nodes[i] = layout(kids.get(i), h ? Constraints.tight(main, cross) : Constraints.tight(cross, main));
             }
@@ -317,6 +320,11 @@ public final class ElementLayout {
         }
         float main = h ? c.clampWidth(used) : c.clampHeight(used);
         return new LayoutNode(flow, h ? main : cross, h ? cross : main, List.of(nodes), xs, ys);
+    }
+
+    /** Its layout is its size alone, whatever the constraints were. */
+    private static boolean simple(Element e) {
+        return e instanceof Element.Text || e instanceof Element.Spacer || e instanceof Element.Bar;
     }
 
     private LayoutNode stack(Element.Stack stack, Constraints c) {
