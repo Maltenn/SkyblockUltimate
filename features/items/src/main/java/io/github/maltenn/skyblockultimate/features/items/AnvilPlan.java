@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import static io.github.maltenn.skyblockultimate.features.items.Format.roman;
 
+import io.github.maltenn.skyblockultimate.api.item.ProductNames;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import java.util.*;
 import java.util.function.Function;
@@ -95,7 +96,7 @@ final class AnvilPlan {
     }
 
     private static String name(String id) {
-        String label = Part.name(id.equals("ultimate_wise") ? id : id.replaceFirst("^ultimate_", ""));
+        String label = ProductNames.enchantmentName(id);
         return label.length() <= MenuValue.NAME_LIMIT ? label : label.substring(0, MenuValue.NAME_LIMIT - 1) + "…";
     }
 

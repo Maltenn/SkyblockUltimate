@@ -226,7 +226,7 @@ class DianaLootTest {
         chat("WOW! [MVP+] Name found a Mythological Dye!");
         chat("WOW! You just dug out Myth the Fish!");
         assertEquals(2, drops.size());
-        assertEquals("MYTHOLOGICAL_DYE", drops.getFirst().get("id"));
+        assertEquals("DYE_MYTHOLOGICAL", drops.getFirst().get("id"));
         assertEquals("MYTH_THE_FISH", drops.getLast().get("id"));
     }
 

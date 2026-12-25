@@ -18,7 +18,7 @@ final class DianaDrops {
             "ENCHANTED_GOLD", "DAEDALUS_STICK", "MINOS_RELIC", CHIMERA, "CROWN_OF_GREED",
             "WASHED_UP_SOUVENIR", "DWARF_TURTLE_SHELMET", "ANTIQUE_REMEDIES", "CROCHET_TIGER_PLUSHIE",
             "CRETAN_URN", "HILT_OF_REVELATIONS", "BRAIDED_GRIFFIN_FEATHER", "MANTI_CORE",
-            "FATEFUL_STINGER", "SHIMMERING_WOOL", "BRAIN_FOOD", LOOTING, "MYTHOLOGICAL_DYE", "MYTH_THE_FISH");
+            "FATEFUL_STINGER", "SHIMMERING_WOOL", "BRAIN_FOOD", LOOTING, "DYE_MYTHOLOGICAL", "MYTH_THE_FISH");
     /** The bundled drops by title. Copied, not worked out again, on every warp. */
     private static final TreeMap<String, String> NAMES = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
 
@@ -65,6 +65,7 @@ final class DianaDrops {
         return switch (id) {
             case CHIMERA -> "Chimera";
             case LOOTING -> "Looting VII";
+            case "DYE_MYTHOLOGICAL" -> "Mythological Dye";
             case "MANTI_CORE" -> "Manti-core";
             case "MYTH_THE_FISH" -> "Myth the Fish";
             default -> {
