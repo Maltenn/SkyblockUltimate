@@ -399,10 +399,10 @@ Each additional reading narrows it with 0.3 m slack. From four readings, one mis
 group is within 1.5 blocks of that point. The displayed radius is the farthest remaining
 alternative. A distant contradiction (all misses over 3 m) starts a fresh search.
 
-The settings under `mining.metal` default on, except `chat` (off since #1118). `candidates` outlines 2–12 alternatives,
+The settings under `mining.metal` default on, except `chat` (off since #1118) and `stop_with_tools`. `candidates` outlines 2–12 alternatives,
 `waypoint` marks the answer temporarily, `beam` adds a distance label and beam, and `chat`
-announces the solve. `all_tools_alert` announces the complete set of four Dwarven tools,
-rearming when a reading sees one missing. With `learn`, opening a solved chest within eight
+announces the place and, once dug up, how many seconds it took. `all_tools_alert` announces the complete set of four Dwarven tools,
+rearming when a reading sees one missing. `stop_with_tools` ends the search while you carry all four. With `learn`, opening a solved chest within eight
 blocks saves its offset from the nearest seen Keeper in the profile's `mining_metal` tracker
 (up to 200 spots). A unique match with a known place can solve in one read.
 
@@ -591,6 +591,9 @@ Invalid entries are skipped and an empty result restores the defaults. Each upwa
 fires `mining.cold_warning` with `level` and `threshold`. Falling below a threshold arms it
 again. A jump gives one warning for the highest crossing. Earlier levels are a small line
 and a ping. Only the last level is a banner with a warning sound, and it suggests leaving if you're in a mineshaft.
+
+With that last warning, `rope` (on) offers an **Ascension Rope** when your sacks have one and your inventory does not: a
+button in chat, or the Help key. It takes one out of the sacks. Using it, back to the warm Dwarven Base Camp, is yours.
 
 A missing cold line, zero, campfire or freezing chat, entering Dwarven Base Camp or switching
 between the two islands clears cold. Returning from positive cold to zero fires
@@ -941,6 +944,7 @@ Under `mining.treasure_chests` in `/sbu settings`:
 | --- | --- | --- |
 | `hud` | on | Show the Chests row while a timer is running |
 | `outline`, `label` | both on | Blue outline and seconds above each visible chest, amber at half time and red near expiry |
+| `lead` | on | A line from the crosshair to the one of your own chests that ends first, while two or more are in view. Blocks hide it |
 | `through_walls` | off | Allow only markers matched to your own breaks to show through walls |
 | `max_marked` | 6 | Nearest markers first, from 1 to 20 |
 | `lifetime` | 60 | Fallback seconds, 20 to 180. The [mining notes](game/mining.md) estimate about a minute |

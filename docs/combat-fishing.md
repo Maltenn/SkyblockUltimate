@@ -3080,7 +3080,9 @@ time. No game text, equipment guesses or server requests are involved.
 
 - A title and a bell for each rare catch line, including Double Hook. The 23 rare rows in
   [the catalogue](../features/fishing/src/main/resources/data/fishing/sea_creatures.csv) share the settings
-  `fishing.sea_creatures.title` and `fishing.sea_creatures.sound`.
+  `fishing.sea_creatures.title` and `fishing.sea_creatures.sound`. A Double Hook says `2× Lord Jawbus!`.
+- `fishing.sea_creatures.creatures` picks which ones: `thunder, squid` alerts for just those, common ones included,
+  `-yeti` leaves one out of the rare ones. Counts, values and triggers do not change with it.
 - Value `fishing.rare_catches` (per profile) and trigger `fishing.rare_catch` (field `creature`), so
   a rule can do more, for example post a party message.
 
@@ -3439,6 +3441,9 @@ Under `fishing.bite.` the settings are
 - `stats` (on) adds a Reaction row after Caught, for example `312ms  avg 340  · 2 missed`.
   Switching it off keeps [values and rule triggers](customization.md) available.
 
+The **Bite timer** card (hidden until you add it with `/sbu hud`) counts down to the bite from Hypixel's own
+countdown, says how long the bobber is out while there is none, and turns green when it is time to reel in.
+
 Wait is the time from settling to the actual bite. Hook removal during a bite counts as
 a reel. Reactions over 3,000 ms still count but are excluded from the average and the
 profile best (`fishing_bites` tracker, label `best`). A bite ending with the hook still
@@ -3502,7 +3507,14 @@ for the catch counts, rare drought and trophies. Before any priced loot the coun
 - Death detection tracks your announced creatures for up to two minutes. It looks for a
   matching zero-health name or a Fishing XP gain outside an existing pickup window.
   These signals cannot prove ownership in a crowd. A simultaneous pickup of another fishing
-  item can slip through. Unlisted drops, delayed pickups and silent sack changes can be missed.
+  item can slip through. Unlisted drops and delayed pickups can be missed.
+- What counts as loot is a list of about 340 items (`data/fishing/fishing_loot.csv`, from Feesh, Apache-2.0).
+- **Loot that goes straight to the sacks counts too**, read from the details of the `[Sacks]` line when a catch or
+  kill fell into the seconds it covers. What the inventory or a chat line already brought within the last minute is
+  taken off, bait and items you just Supercrafted are left out. With sack messages switched off in Hypixel's
+  settings nothing can be read. Not checked live.
+- A **Trophy Fish** is worth the Magmafish that Odger gives for it. Armor and other gear that sea creatures drop
+  and nobody buys counts at its NPC price.
   Record ordinary fishing, treasure, creature kills and fast recasts to verify the wording
   and timing. Current coverage uses synthetic events in `FishingProfitTest`.
 
@@ -3586,7 +3598,13 @@ and sales near Odger. The panel uses the latest inventory snapshot, which refres
 `keep_bait`, `slot_marks`, `fillet_tooltip` and `menu_panel`. Set `rows` to 1–6 (default 3),
 `sell_margin` to 0–500% (20%, strictly exceeded), and `stale_hint_days` to 1–60 (7).
 Never synced also prompts a visit. `catch_line` defaults to `count` for running tier counts.
-`compact` hides duplicate Bronze lines without losing catches and `off` leaves chat alone.
+`compact` hides duplicate Bronze lines without losing catches, `silver` Silver ones too, and `off` leaves chat alone.
+The line keeps its own colours. Hold the mouse over the count for all four tiers, the fillet and how to catch it.
+
+`fishing.tracker.gold_alerts` (off) announces every Gold, not only a new tier or a Diamond.
+
+`odger` (on) marks Odger with a beam and the distance while you carry fish to fillet and have had no bobber out and no
+lava rod in hand for 30 seconds. His place is from NotEnoughUpdates-REPO, not checked live.
 
 **Rule values** use the `trophy.` prefix.
 
@@ -3659,8 +3677,8 @@ records the sync time, and the first change fires a sync event.
 
 Under `fishing.trophy_frogs.`, `hud`, `new_frog_alert`, `item_fallback`,
 `lotus_tooltip` and `menu_panel` default on, `new_tier_alert` off. `rows` defaults to 3 (1–6). `catch_line` defaults to `count`, which adds
-`(#1 · new)` or `(#3 · dup)`. `compact` also hides duplicate Bronze lines from display while
-readers still count them. `off` keeps the original line.
+`(#1 · new)` or `(#3 · dup)`. `compact` also hides duplicate Bronze lines from display, `silver` Silver ones too, while
+readers still count them. The mouse over the count shows all four tiers. `off` keeps the original line.
 
 #### Values and triggers
 
