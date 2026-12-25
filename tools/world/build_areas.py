@@ -20,6 +20,16 @@ OUT = Path(__file__).resolve().parents[2] / "features/world/src/main/resources/d
 UNPROVEN = ("SAFARI",)
 # Two places of one name this close together count as one: borders are marked every few blocks, a counter twice.
 SAME = {"area": 48, "inside": 24, "npc": 16, "place": 24}
+# Several things of one kind, visited one after the other. Fairy Souls, relics, Enigma Souls and
+# Hoppity's eggs have guides of their own.
+ROUNDS = {
+    "safari_bell": "Safari Bells", "hideyho": "Hideyho Spots", "floor_drops": "Floor Drops", "fishing_hotspot": "Fishing Hotspots",
+    "fishing_wormhole": "Wormholes", "hideonleaf": "Hideonleafs", "hideonsun": "Hideonsuns", "honeyhive": "Honeyhives",
+    "tree_protection_order": "Protected Trees", "pangolin_area": "Pangolin Spots", "sanger_area": "Sanger Spots",
+    "end_golem": "Golem Spawns", "crimson_miniboss": "Crimson Minibosses", "rift_effigy": "Blood Effigies",
+    "rift_buttons_quest": "Wooden Buttons", "rift_montezuma": "Montezuma Pieces", "rift_eye": "Rift Eyes",
+    "mines_emissary": "Emissaries",
+}
 # Marked as an NPC, but no one to talk to. None: a note of the mapper, or a name that belongs to an area.
 NOT_NPCS = {
     "Auction House (Mage)": "place", "Bank (Barbarian)": "place", "Bank (Mage)": "place", "Bazaar": "place",
@@ -31,8 +41,11 @@ NOT_NPCS = {
 # Points of interest that a player would type, with the name to use. The others are landmarks, notes, seasonal or have a feature of their own.
 PLACES = {
     "BACKWATER_BAYOU": {"Ship Navigation": None},
-    "CRIMSON_ISLE": {"Crimson Essence Shop": None, "Fish Collection (Mage)": None, "Heavy Pearls": None,
+    "CRIMSON_ISLE": {"Ashfang": None, "Barbarian Duke": None, "Bladesoul": None, "Mage Outlaw": None, "Magma Boss": None,
+                     "Crimson Essence Shop": None, "Fish Collection (Mage)": None, "Heavy Pearls": None,
                      "Kuudra Party Finder": None, "Quest Board (Barbarian)": None, "Quest Board (Mage)": None},
+    "CRYSTAL_HOLLOWS": {"Amber Crystal": None, "Amethyst Crystal": None, "Diamond Essence Shop": None, "Drill Mechanic": None,
+                        "Jade Crystal": None, "Sapphire Crystal": None, "Topaz Crystal": None, "Vault": None, "Worm Fishing Water": None},
     "DEEP_CAVERNS": {"Enchanting Table": None, "Experimentatino Table": "Experimentation Table"},
     "DWARVEN_MINES": {"Drill Mechanic": None, "Star Cult": None},
     "GALATEA": {"Forge": None, "Fusion Machine": None, "Moonglade Beacon": None, "Soul Campfire": None,
@@ -45,8 +58,8 @@ PLACES = {
             "Sea Creature Guide": None, "Souvenir Shop": None, "The Hex": None, "Town Hall": None,
             "Traveling Zoo": None, "Vault": None, "Witches Stew": None},
     "LOTUS_ATOLL": {"Ship Navigation": None},
-    # Not "Luigis Mansion 64" (a joke), "Ritual" and "Gem Podiums" (the mapper's words). The bells have a tag of their own.
-    "SAFARI": {"Birdfeeder": None, "Safari Bell": None, "Safari Essence Shop": None},
+    # Not "Luigis Mansion 64" (a joke), "Ritual" and "Gem Podiums" (the mapper's words). The bells are a round.
+    "SAFARI": {"Birdfeeder": None, "Safari Essence Shop": None},
     "THE_END": {"Arrow Shop": None, "Draconic Altar": None, "End Shop": None, "End Spire": None, "Ender Altar": None},
     "THE_FARMING_ISLANDS": {"Crop Analyzer": None, "Hidden Laboratory": None, "Jon's House": None},
     "THE_PARK": {"The Harp": None},
@@ -57,10 +70,10 @@ PLACES = {
     "TORRHUS_CANYON": {"Mega Tree": None, "Safari Essence Shop": None, "Starborn Temple": None, "Torrhus Beacon": None},
 }
 # What such a place is tagged with: one mob has a place of its own only where it is listed above.
-PLACE_TAGS = {"poi", "rift_eye", "grind_mobs", "safari_bell"}
+PLACE_TAGS = {"poi", "rift_eye", "grind_mobs", "crimson_miniboss"}
 # The lift operators are people, whichever tag they got.
 LIFT = "Lift Operator ("
-KINDS = ("area", "inside", "npc", "place")
+KINDS = ("area", "inside", "npc", "place", "round")
 
 
 def name(node):
@@ -113,6 +126,9 @@ def convert(file, nodes):
     wanted = dict(PLACES.get(file, {}))
     for key, node in nodes.items():
         tags, text = set(node.get("Tags", ())), name(node)
+        for tag in sorted(tags & set(ROUNDS)):
+            # A boss that walks about is one stop, not one at each corner of its ground.
+            found.setdefault(("round", ROUNDS[tag]), []).append(key)
         if not text or text == "no_area":
             continue
         kind = None
@@ -130,6 +146,15 @@ def convert(file, nodes):
     if wanted:
         raise ValueError(f"{file} no longer has {sorted(wanted)}")
     for (kind, text), keys in found.items():
+        if kind == "round":
+            stops = {}
+            for k in keys:
+                stops.setdefault(name(nodes[k]), []).append(feet(nodes[k]))
+            points = [p for group in stops.values() for p in merge(group, 96)] if text == "Crimson Minibosses" \
+                else {feet(nodes[k]) for k in keys}
+            if len(points) > 1:
+                yield kind, text, sorted(points)
+            continue
         # An area that also has signs for its inside is one area. A place that has the name of an area is that area.
         if kind == "inside" and ("area", text) in found or kind == "place" and {("area", text), ("inside", text)} & set(found):
             continue
@@ -156,10 +181,12 @@ def main(folder, commit):
     head = [f"SkyHanni-REPO, {REPO}, {GRAPHS}/*.json,",
             f"commit {commit}, MIT, Copyright (c) 2022 hannibal2 (area_places.LICENSE.txt).",
             "Built by tools/world/build_areas.py. Not checked live by us, and there are more places than these.",
-            "Changed: only names and positions of areas, insides (houses, caves), NPCs and chosen places, one row for each name.",
+            "Changed: only names and positions of areas, insides (houses, caves), NPCs, chosen places and rounds (things visited in turn),",
+            "one row for each name.",
             "Signs of one border are one entrance; notes, colour codes and typing errors are gone. Where the mapper stood, at",
             "foot height: beside an NPC, just inside an area.",
-            "The Safari's biomes are insides: whether the sidebar names them is not known. Left out: Crystal Hollows (differs per lobby)."]
+            "The Safari's biomes are insides: whether the sidebar names them is not known. Crystal Hollows: what is",
+            "the same in every lobby, not the structures."]
     OUT.write_text("\n".join([*(f"# {line}" for line in head), "island,kind,name,places", *rows]) + "\n",
                    encoding="utf-8", newline="\n")
     print(len(rows), OUT.stat().st_size)

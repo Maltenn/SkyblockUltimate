@@ -2491,12 +2491,12 @@ The helper is on by default and never clicks or uses an item.
 The ARGB defaults for `outline_color`, `steak_color` and `effect_color` are
 `FFFF5555`, `FF55FF55` and `FFFFAA00`.
 
-Leave both texture lists empty to guess from young, itemless heads first seen within eight
-blocks of the boss. **Spring?** means a likely Spring on tiers III–IV or either effect on V.
-Tiers I–II never guess. Once you identify a head, copy the **bare hash** shown by
-`/sbu values slayer.vampire_last_head_texture` into `ichor_textures` or `spring_textures`.
-Separate multiple hashes with commas and omit the `texture:` prefix. Filling either list
-switches both effects to exact matching, so capture both hashes before configuring them.
+Both heads are known by their skins from the first fight (SkyHanni-REPO `Skulls.json`, MIT, notice in
+`data/combat/head_skins.LICENSE.txt`). An unknown young, itemless head first seen within eight blocks of the boss is
+still guessed while Hypixel may have changed a skin: **Spring?** means a likely Spring on tiers III–IV or either
+effect on V. Tiers I–II never guess, and `effect_guess` turns it off. For a new skin, copy the **bare hash** shown by
+`/sbu values slayer.vampire_last_head_texture` into `ichor_textures` or `spring_textures`: they add to the known ones.
+Separate multiple hashes with commas and omit the `texture:` prefix.
 
 **Values and triggers** use `slayer.vampire_`. Rules can read phase, tier, health, timers,
 ring safety, Steak readiness, effect counts and distance. Triggers announce Twinclaws,
@@ -2509,8 +2509,7 @@ Twinclaws timing, Steak glyph and `HOLY_ICE` item ID. Compare the vehicle type a
 ride estimate with landing and the reported 22 seconds of immunity. Check safe and unsafe
 floor blocks, both head hashes and false positives from nearby heads.
 
-**Not done yet.** Impel, Clotgoyles, ring-coloured titles and built-in
-head hashes remain open. MobReader still needs to flag skull-less Bloodfiends as bosses
+**Not done yet.** Impel, Clotgoyles and ring-coloured titles remain open. MobReader still needs to flag skull-less Bloodfiends as bosses
 for the shared highlight and timer.
 
 #### Healing Melon (`combat.melon`)
@@ -4431,11 +4430,14 @@ SkyHanni uses fixed textures and timing and starts its timer only on an in-range
 Here the scan runs on entity updates, with no per-frame entity search. Skyblocker and
 SBO have no equivalent Crux or Volt helper in the versions reviewed.
 
+The three moods are known by their skins from the first visit (SkyHanni-REPO `Skulls.json`, MIT). `textures` comes
+before them, and what follows only runs for a skin that neither knows.
+
 Strike sounds vote for the closest paired Volt within the radius plus four blocks.
 A recent swap allows a delayed sound to identify the previous texture for two seconds.
 Two votes and a unique lead identify a charging texture. A tie suspends the inference.
 The countdown uses the median of up to ten observed episodes per texture. Votes and durations
-stay with the profile. Manual mappings take priority. Sound-based guesses can be wrong,
+stay with the profile. Manual mappings take priority, then the known skins. Sound-based guesses can be wrong,
 especially with several Volts or unrelated lightning nearby.
 
 ### Settings
@@ -4447,7 +4449,7 @@ especially with several Volts or unrelated lightning nearby.
   and repeat a state for additional hashes. `strike_sounds` defaults to
   `minecraft:entity.lightning_bolt.thunder, minecraft:entity.lightning_bolt.impact`.
   `learn`, `guess`, `title`, `sound`, `ring`, `outline`, `countdown` and `hud` start on.
-  Until a charging texture is known, `guess` gives only a nearby mood-change line.
+  For an unknown skin, `guess` gives only a nearby mood-change line.
 
 ### Values and triggers
 
@@ -4626,6 +4628,11 @@ The card appears in West Village or Infested House, while carrying the vacuum, o
 within the recent window. The goal spans all three lifetime counts. After three catches the rate
 uses the intervals since the first catch in the window, including idle time.
 
+**Outline.** With the Turbomax Vacuum in the hand in West Village or Infested House, flies, spiders and silverfish within
+32 blocks get an outline, the nearest one brighter, at most 24, never through walls. Flies and spiders are known by their head skins
+(SkyHanni-REPO `Skulls.json`, MIT), silverfish by eight maximum health, so others in the Rift stay unmarked. Nothing is
+read without the vacuum in the hand. `world.rift_vermin.outline` turns it off. SkyHanni marks the same three.
+
 **McGrubber** shows burgers eaten out of five and what the remaining burgers add. Each gives
 12 seconds of Rift Time and 5% more Motes when selling. Open `/sblevels` then Consumable Items
 on any SkyBlock island to sync. Every full 20% counts as one burger. The hint keeps the exact
@@ -4649,6 +4656,7 @@ bonus alone cannot confirm zero stacks. Orb amounts never set stacks. For menu o
 * `world.vermin_silverfish`, `world.vermin_spider`, `world.vermin_fly`, `world.vermin_total`,
   `world.vermin_session`, `world.vermin_bin` after opening the bin, `world.vermin_left` with a
   goal and `world.vermin_per_hour` once measurable.
+* `world.vermin_near` and `world.vermin_distance` while the vacuum is in the hand.
 * `world.vermin_vacuumed` supplies `kind`, `kind_total`, `total` and `session`.
   `world.vermin_goal_reached` supplies `goal`.
 * `world.mcgrubber_stacks`, `world.mcgrubber_left`, `world.mcgrubber_rift_seconds` and
@@ -4688,7 +4696,7 @@ to 4 blocks (2–8) and `facing_degrees` to 15° (5–45).
 
 Use comma-separated hex skin hashes in `larva_textures` and `odonata_textures`. A hash in
 both lists matches neither. The Larva default comes from Skysoft mobs.json `LARVA_MONSTER`.
-Odonata starts empty. With the tool held, learning needs three distinct stands with the same
+Odonata comes from SkyHanni-REPO `Skulls.json` (MIT). With the tool held, learning needs three distinct stands with the same
 unknown skin on each of three reads at least five seconds apart. For Odonatas one stand must
 move at least 0.3 blocks. A known Larva in range suppresses Larva learning. Paste a learned
 hash into its setting to keep it beyond this session or a profile change.
@@ -4800,9 +4808,10 @@ the fight; leaving both or warping resets it.
 The nearest six ground tentacles get outlines, brightest first, hidden by walls.
 The lowest untagged slime in a stack must be 2 to 4.3 blocks wide and within three
 blocks of Bacte’s foot height, or yours if his body is missing. Labels use client
-health once it drops. Otherwise they count your attack attempts at most twice per
-second per body, against four hits, three in phase four and no target in phase five.
-Other players’ attacks are unavailable. Blobbercysts are marked by name in
+health once it drops. Otherwise they count hits, against four, three in phase four and no target in phase five.
+A hit is a flash of the body, whoever struck it, so a tentacle others already hit shows how much is left. A wall that
+crushes one also makes it flash and does not count (`generic` damage only, as in SkyHanni TentacleWaypoint.kt).
+Until the first flash your own attack attempts count, at most twice per second per body. Blobbercysts are marked by name in
 [their own feature](#blobbercysts-worldrift_blobbercysts).
 
 Anywhere in the Rift, the arena warning uses the remaining exclamation marks up to
@@ -4916,6 +4925,12 @@ when the Effigies sidebar line is present or a timer is running elsewhere in the
 Leaving sight keeps the countdown running. Changing island or server clears observations
 and timers but keeps positions. Everything is local. The feature never clicks or sends anything.
 
+**From anywhere in the Château** the symbols of the Effigies sidebar line tell all six: red is broken, grey stands (SkyHanni
+RiftBloodEffigies.kt and Skyblocker EffigyWaypoints.java agree). One that was broken before you came shows **within 20:00**, since
+nobody saw when; one that breaks while you are there counts down from `respawn_minutes`, and its name tag, once near,
+gives the exact time. While the sidebar still shows it broken it is never called back, only **soon**. Another
+colour or number of symbols is no reading. A symbol that has not changed says nothing against a tag.
+
 ### Data sourcing
 
 We read nearby name tags in Stillgore or within 64 blocks of a known effigy. We estimate the
@@ -4952,17 +4967,16 @@ no countdown remains. These values are integers. `world.effigies_line` reports s
 - `world.effigy_learned` gives `index`, `x`, `y`, `z`.
 - `world.effigy_broken` gives `index` and `respawn_seconds` (including the configured estimate).
 - `world.effigy_back` gives `index` and `seen`. True means a standing tag confirmed the return.
-  False means the timer expired. Later confirmation does not repeat the alert or trigger.
+  True also when the sidebar turned grey. False means the timer expired. Later confirmation does not repeat the alert or trigger.
 
 ### Not verified yet
 
 Run `/sbu record` in the Château while breaking effigies. Check the exact standing and broken
 texts, number of tags per effigy, height above the block, read range, countdown format, actual
-respawn interval and sidebar wording. The six positions were not checked by us.
+respawn interval, sidebar wording and that its red symbols are the broken ones. The six positions were not checked by us.
 
-The plain sidebar loses the glyph colours that rivals use to identify individual states.
-A future API could add styled spans alongside plain lines, like item `LoreSpan`. This version
-leaves out colour reading, routes, Vampire Slayer mechanics (Twinclaws, Mania and Steak Stake),
+The colours come from the experimental `Sidebar.symbolColors()`. This version
+leaves out routes, Vampire Slayer mechanics (Twinclaws, Mania and Steak Stake),
 healing melons (`rift-melon`), the +2 Rift Damage buff timer and party sharing.
 
 ## Dance Room (#548)
@@ -5294,6 +5308,10 @@ It reuses the Diana player pattern and bounded row cache on changed tab snapshot
 excluding self and punched names case-insensitively. Entity demand for self ends
 with the first nonblank name. No artifact check or click tracking is needed.
 
+While the card has room, players in sight whom you have not punched yet get an outline, the nearest one
+brighter: at most 24 within 32 blocks, never through walls, and never NPCs. It starts with the first punch, ends with
+the full card and rests in the Craft Room. SkyHanni tints players through a render hook; ours leaves them as they are.
+
 In Mirrorverse, feet inside x −117 to −108, y 51 to 58, z −128 to −106 enable a
 body watch for zombies, slimes and cave spiders. Bodies at or behind z −116.5
 reflect to z′ = −233 − z. The outline keeps the body's dimensions. A label uses
@@ -5303,7 +5321,7 @@ take the nearest 16 qualifying bodies and redraw only for a changed ID, box roun
 to tenths or label. Leaving drops the marks and watch.
 
 All settings default on under `world.rift_crafting.`. Use `enabled` for the feature,
-`card` for the HUD, `left_here` for lobby names and count, `full_line` for the alert,
+`card` for the HUD, `outline` for the players, `left_here` for lobby names and count, `full_line` for the alert,
 `craft_room` for marks, `craft_names` and `craft_health` for label parts and `hide_players` to leave
 other players in the Craft Room undrawn, never your party (see [Clean-up](#clean-up)).
 
@@ -6497,7 +6515,9 @@ An active [area guide](#areas) gives the Warp card one temporary marker that fol
 
 Enabled by default, rated SAFE. The Warp card compares your distance to the newest fresh
 temporary waypoint on this island with the walk from each usable landing. That includes
-party coordinates from `world.chat_coords`. With no fresh marker it looks for your named
+party coordinates from `world.chat_coords`. Where [ways are known](#walked-paths-worldwalked_paths), both sides are
+measured on foot (`on_foot`, on): a warp behind a wall no longer looks close, and one across a gap you would have to
+walk around does. A new marker is weighed within half a second. SBO uses a height map of the Hub for this; ours works on every island with ways. Without one, straight lines. With no fresh marker it looks for your named
 saved waypoint, ignoring case. Markers are tracked by identity from first sight until
 closed. Reaching one retires it. This feature adds no world shapes.
 
@@ -6506,9 +6526,14 @@ The card shows the command, blocks saved and distance to the target. Type `/warp
 locally. Once the field already reads `/warp castle`, for example, Enter sends it as
 usual. The feature never sends chat or commands.
 
-### How landings are learned
+### Landings
 
-No coordinates ship with the feature. The last complete warp command seen in the chat
+45 of the 51 warps in `data/world/warps.csv` come with their landing (SkyHanni-REPO `Warps.json` and NotEnoughUpdates-REPO
+`islands.json`, both MIT, sources in the file), so suggestions work on the first day. Most scrolls are known to
+everyone; one that few players have (`epic`) is only used once you were seen to have it, and a locked warp never. Your
+own landing always wins.
+
+**Learning your own.** The last complete warp command seen in the chat
 field is a guess at what you sent. This includes aliases and the shortcuts `/hub`, `/is`,
 `/warpforge` and `/savethejerrys`. For up to eight seconds, samples two ticks apart look
 for a horizontal jump of at least 16 blocks or an island or server change. On the expected
@@ -6531,6 +6556,7 @@ All settings use `world.warp_suggest.` as the prefix.
 | `use_markers`, `target_minutes` | on, 5 | Prefer temporary markers for 1–60 minutes, while they exist |
 | `target` | empty | Saved waypoint name for fallback |
 | `reached` | 10 | Arrival radius in blocks (2–64) |
+| `on_foot` | on | Compare ways on foot where they are known |
 | `ignore_height` | on | Compare horizontal distances, including arrival |
 | `min_saving`, `warp_cost` | 50, 15 | Require 10–500 blocks saved after adding 0–200 blocks to the landing route |
 | `ignore`, `skip_islands` | empty, `the_rift` | Comma-separated warp ids or aliases, and island ids respectively |
@@ -6559,10 +6585,9 @@ sub-menu titles and lock lore. Try the 50-block margin flying in the Hub and wal
 in the Mines.
 
 Outside #464 are Diana guesses (`diana-spade`, `diana-arrow`), nearby burrows (within
-particle range and no coordinates in their values), flight or terrain timing, cross-island
+particle range and no coordinates in their values), flight timing, cross-island
 targets and teleport pads (`nav-telepad`). Links support HTTPS only, so there is no
-clickable command line. A key that sends a warp is excluded by design. Any later seed
-data must come from our own recordings.
+clickable command line. A key that sends a warp is excluded by design.
 
 ## Teleport pads (`world.teleport_pads`, #664)
 
@@ -6623,7 +6648,12 @@ room for inserts. Stop 15 fits between 10 and 20, never between 1 and 2.
 
 ### How it advances
 
-In auto mode the nearest stop within 24 blocks selects the route. Once selected,
+In auto mode the nearest stop within 24 blocks selects the route.
+**Mineshafts:** all of them share one waypoint list, but each kind is another map. A route named after a kind, such as `TOPA_1` or `RUBY_C`
+(SkyHanni names its routes the same way), starts by itself as soon as the sidebar says you are in one, however far away its
+first stop is, and never in another kind. `TOPA_1 left` waits for the nearest stop, also only there. `/sbu route` says the kind you are in.
+The sidebar text is from SkyHanni MineshaftDetection.kt, not recorded by us.
+ Once selected,
 the route stays active. Each inactive route shows only its start and stop count.
 The active target has a numbered label, distance and beam. Lines connect the
 last reached block, the target and the numbered stops ahead. Switch the feature
@@ -6928,7 +6958,7 @@ Pausing or leaving SkyBlock restores vanilla, including its high-contrast option
   Longer jumps, a gap in targeting or Reduce motion show it immediately.
 - `when` defaults to `always`. `tools` uses the held item's SkyBlock type for mining, farming,
   fishing and other tools. `ids` further limits either mode to exact SkyBlock IDs separated by
-  commas or spaces, ignoring case. Leave it blank for all IDs.
+  commas or spaces, ignoring case. Leave it blank for all IDs. `not_ids` leaves items out in either mode.
 
 The Fabric callback submits depth-tested gizmos and cancels vanilla only after successful submission.
 Check Block outline in `/sbu diagnostics` or `world.block_outline_available` after targeting a block.
@@ -7013,6 +7043,7 @@ the note, otherwise the sidebar area is used if enabled and known. An empty note
 
 Or bind the [Share key](everyday.md#share-key-everydayshare) and press it while no other line waits: its
 card shows the same line for your block, and the next press within 10 s sends it to your party.
+Set `key_what` to `waypoint` to send your nearest saved waypoint with its name instead; without one here it is your block.
 Turn on `key_at_once` to send with the first press. If another line went away in the last three seconds
 the press still only shows, since it may have been meant for that one.
 
@@ -7261,17 +7292,19 @@ is searched again. New ground is learned as you walk it. A ready-made step close
 when the wall also stands a block higher, as these steps are straight lines over ground that may rise between.
 
 **Ready-made paths.** From the island graphs of [SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO)
-(MIT, commit `cf1cf3a7`, notice beside the files): 29,574 places and 79,638 steps on the seventeen public islands
-below, about 110 KB in the jar, in `core/src/main/resources/skyblockultimate/ways/`. `python tools/world/build_ways.py <folder> <commit>`
+(MIT, commit `cf1cf3a7`, notice beside the files): 32,531 places and 86,367 steps on the eighteen public islands
+below, about 120 KB in the jar, in `core/src/main/resources/skyblockultimate/ways/`. `python tools/world/build_ways.py <folder> <commit>`
 builds them again, byte for byte. We take positions, neighbours and lengths; a place there is the mapper's eyes, ours the
-feet. Drops stay one-way. Left out by rule, counted per island in `ways.csv`: 47 steps further than 48 blocks sideways
-(portals, flights), 23 up to ledges the source marks as reached with an item, 62 climbs too steep to walk and too
-far sideways for a ladder, and 19 up to ledges joined to all the ground below them. The way down stays. Such
+feet. Drops stay one-way. Left out by rule, counted per island in `ways.csv`: 53 steps further than 48 blocks sideways
+(portals, flights), 23 up to ledges the source marks as reached with an item, 68 climbs too steep to walk and too
+far sideways for a ladder, and 21 up to ledges joined to all the ground below them. The way down stays. Such
 a ledge can then have no way up: the line ends below it and the rest is faint.
 
 - The Mines and the Glacite Tunnels are one island in two parts that the source does not join. There is no way from one to
   the other (use `/warp base`), so no line that would end at a wall.
-- Not included: the Crystal Hollows and Mineshafts (differ per lobby) and the Alpha network (its maps can be newer).
+- **Crystal Hollows:** the tunnels are the same in every lobby ([mining](game/mining.md)), only the structures stand elsewhere. A step that a structure or
+  a block closes is closed for that lobby only, and your own ground there is kept in memory as before.
+- Not included: Mineshafts (they differ) and the Alpha network (its maps can be newer).
 - Lotus Atoll and the Safari came later (#1320), on this evidence and not on a visit of ours. SkyHanni and Skyblocker both know
   the modes as `lotus_atoll` and `safari`, and NotEnoughUpdates-REPO keys their Fairy Souls the same way. All 10 souls there
   lie within three blocks of a place in SkyHanni-REPO's graphs, and the [wiki list](game/guides/fairy-souls.md) agrees. SkyHanni leads
@@ -7282,7 +7315,7 @@ a ledge can then have no way up: the line ends below it and the rest is faint.
 **Where.** Hub, Farming Islands, Park, Galatea, Torrhus Canyon, Gold Mine, Deep Caverns, Dwarven Mines,
 Spider's Den, End, Crimson Isle, Backwater Bayou, Jerry's Workshop, Rift, Dungeon Hub, Safari and Lotus Atoll: one file each
 in `config/skyblockultimate/paths/`, at most 6,000 places (165 KB). A full island drops the tenth walked
-longest ago. The Crystal Hollows and Mineshafts differ per lobby, so the last few are kept in memory only.
+longest ago. Structures and Mineshafts differ per lobby, so what you walked in the last few of those and the Crystal Hollows is kept in memory only.
 Private islands, the Garden, dungeons, Kuudra and islands we do not know are left out. The Alpha network has its own files.
 
 **Why its own store.** The [Tunnels](mining.md#glacite-tunnels-map-miningtunnels_map) and Hollows maps keep
@@ -7335,13 +7368,15 @@ also when you have never been there. The line follows [known ways](#walked-paths
 | `/sbu area forest` | A line to the entrance that is closest on foot, of the five nearest in a straight line. |
 | `/sbu area blacksmith (npc)` | The NPC, where an area has the same name. Without it the area wins, and the answer says how to get the NPC. |
 | `/sbu area bank (gold mine)` | The one on that island. Without it this island comes first. |
-| `/sbu area safari bell` | [A round](#a-round-over-the-safari-bells) over all seven bells. |
+| `/sbu area safari bells` | [A round](#rounds) over all seven bells. Other islands have others. |
+| `/sbu area skip` / `back` | In a round: leaves this one out, or returns to the last one. |
 | `/sbu area off` or `stop` | Ends the line, and a round with it. |
 | `/sbu area forget forest` | Drops what you learned about it: your own entrances, and the bundled ones you found wrong count again. What comes with the mod is not deleted. |
 
-**The list.** Pages for areas, houses and caves, NPCs, and shops and other places of this island, nearest first: on foot where a way is
+**The list.** Pages for areas, houses and caves, NPCs, shops and other places, and rounds of this island, nearest first: on foot where a way is
 known, else in a straight line with `~`. Six per page, then "+N more". Type to search; a search also finds places on other islands and names
-the warp. One click starts the line and closes the list. "End line" stops an active one.
+the warp. One click starts the line and closes the list. "End line" stops an active one. While a round
+runs, its own page on top has "Skip this one" and "Go back".
 
 **Which name is meant.** Exact names win, then beginnings, then parts of a name. Among equals: areas you visited, then
 bundled areas, then NPCs, then other places. Case and accents do not matter. Several equal matches are listed, up to four.
@@ -7361,27 +7396,33 @@ has a sidebar name.
 **Your own ground wins.** Once you have visited an area only your own points for it count. Before a command nothing
 of the bundled list is read, shown or counted.
 
-### A round over the Safari Bells
+### Rounds
 
-`/sbu area safari bell` leads to a bell, on arrival to the next, and ends after the seventh.
+Things you visit one after the other are a round: `/sbu area safari bells` leads to a bell, on arrival to the next, and ends after the
+last. There are 27 on thirteen islands: Safari Bells, Hideyho Spots, Floor Drops, Fishing Hotspots, Wormholes, Hideonleafs, Hideonsuns,
+Honeyhives, Protected Trees, Pangolin and Sanger Spots, Golem Spawns, Crimson Minibosses, Blood Effigies, Wooden Buttons, Montezuma Pieces,
+Rift Eyes and Emissaries. Fairy Souls, relics and Enigma Souls have guides of their own that know what you still miss; the command
+says so. Hoppity's eggs have [theirs](#hoppity-eggs-worldhoppity_eggs).
 
-- The order is the [round by walking distance](#which-place-a-guide-leads-to) of the soul guides, worked out again when you go somewhere else or tick off a bell out of turn.
+- The order is the [round by walking distance](#which-place-a-guide-leads-to) of the soul guides, worked out again when you go somewhere else or tick one off out of turn.
+  SkyHanni's `/shnavigateall` keeps its list as it was.
 - **"Visited" means you stood there**, within the guide line's `radius` (3 blocks). No mod we know reads a message about a rung bell, so we cannot tell whether you
-  rang it. A bell you pass counts too. One you leave after coming within 5 blocks, but not to it, comes last.
-- One small line per bell ("Safari Bell 3 of 7"), the last one "Safari Bell · all 7 visited". `world.guide_line.notify` off hides them.
+  rang it. One you pass counts too. One you leave after coming within 5 blocks, but not to it, comes last.
+- **Skip and back.** `/sbu area skip` goes on without this one. `/sbu area back` returns to the last one you visited or skipped and stays with it until
+  you stand there; again, to the one before it. The [list](#areas) has both as buttons.
+- One small line per stop ("Safari Bells 3 of 7"), the last one "Safari Bells · all 7 visited", or "6 of 7" with one skipped. `world.guide_line.notify` off hides them.
   `/sbu area near` shows how many are done.
-- `/sbu area off`, any other line or leaving the island ends it. The command again starts over with all seven. Asked for on another island, it begins on landing.
-- With `clear_on_arrival` off the line to the last bell stays, as after every arrival.
+- `/sbu area off`, any other line or leaving the island ends it. The command again starts over. Asked for on another island, it begins on landing.
+- With `clear_on_arrival` off the line to the last one stays, as after every arrival.
 
-Only the bells are a round. The number of points does not tell: the two of the Hub's Castle are doors, an area's are entrances, and an NPC's are
-where he may stand. The list is `EACH` in `AreaPlaces`.
+A round is a `round` row of the list below, from the source's tags (`ROUNDS` in `build_areas.py`). Magma Boss walks about, so his ten marks are one stop.
 
 ### Places that come with the mod
 
-`area_places.csv` has 917 names on seventeen islands (areas, 139 houses, caves and biomes, NPCs and chosen places), from the island graphs of
+`area_places.csv` has 967 names on eighteen islands (139 areas, 139 houses, caves and biomes, 567 NPCs, 95 chosen places and 27 rounds), from the island graphs of
 [SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO) (MIT, commit `cf1cf3a7`, notice beside the file).
 `python tools/world/build_areas.py <folder> <commit>` builds it again. Signs of one border within 48 blocks (24 for houses) are
-one entrance; mapper notes, landmarks, souls, eggs, mobs and ores are left out.
+one entrance; mapper notes, landmarks, souls, eggs, most mobs and ores are left out.
 
 **The Safari and Lotus Atoll (#1328)** have 11 and 15 names.
 
@@ -7389,16 +7430,16 @@ one entrance; mapper notes, landmarks, souls, eggs, mobs and ores are left out.
   compares with the sidebar. The eleven NPCs and Ship Navigation.
 - The Safari's Forest, Haunted, Cavern and Icy Biome are kept like houses. No mod we know reads them from the sidebar: SkyHanni takes them from the graph.
   If the sidebar names one, entering it ends the line; if not, the line ends at the entrance, and no entrance is set aside as wrong.
-- Also there: Safari Manager, Archie, Hunter Tobias, Birdwatcher Tim, Birdfeeder, Safari Essence Shop, and seven Safari Bells under one name,
-  visited in [a round](#a-round-over-the-safari-bells).
+- Also there: Safari Manager, Archie, Hunter Tobias, Birdwatcher Tim, Birdfeeder, Safari Essence Shop, and [rounds](#rounds) over the bells, Hideyho spots and floor drops.
 - Left out: Hunter Dennis (the wiki lists three other places for him than the source), "Luigis Mansion 64", "Ritual" and "Gem Podiums" (the mapper's words),
   Spawn, Your Ship and Island Guide, as on other islands.
 - Known ways lead to each of these places but Researcher Tay. He stands on a floating island that Researcher Kay throws you up to, so ask for Kay first.
 
 - **No position was checked live by us**, and there are more places than these. A point is where the mapper stood: beside an NPC, just inside an area.
   Seasonal NPCs are in the list all year.
-- Not included: the Crystal Hollows (differ per lobby),
-  private islands, the Garden, and the Alpha network, whose map can be newer.
+- **Crystal Hollows:** the five zones and the Nucleus, the crystals' places in it, its NPCs and shops, and the Worm Fishing Water. Structures move, so they are not
+  in the list ([Hollows locations](mining.md) learns them).
+- Not included: private islands, the Garden, and the Alpha network, whose map can be newer.
 
 ### What gets saved
 

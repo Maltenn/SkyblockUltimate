@@ -104,21 +104,67 @@ class AreaRoundTest {
     }
 
     @Test
-    void onlyTheBellsAreARound() {
-        for (String island : AreaPlaces.islands()) for (Place place : AreaPlaces.on(island))
-            assertEquals(place.name().equals("Safari Bell"), AreaPlaces.each(island, place.kind(), place.name()), place.name());
-        assertFalse(AreaPlaces.each("safari", Kind.NPC, "Safari Bell"));
-        assertEquals(7, place("Safari Bell").points().size());
+    void aRoundIsMoreThanOneThing() {
+        int rounds = 0;
+        for (String island : AreaPlaces.islands()) for (Place place : AreaPlaces.on(island)) {
+            if (place.kind() != Kind.ROUND) continue;
+            rounds++;
+            assertTrue(place.points().size() > 1, place.name());
+        }
+        assertTrue(rounds > 20);
+        assertEquals(7, place("Safari Bells").points().size());
+        assertEquals(5, AreaPlaces.on("crimson_isle").stream().filter(p -> p.name().equals("Crimson Minibosses")).findFirst().orElseThrow().points().size());
+    }
+
+    @Test
+    void skipsOneAndGoesBack() {
+        assertEquals("No round is running", run("skip"));
+        assertEquals("No round is running", run("back"));
+        run("safari bells");
+        tick();
+        Vec3 first = led();
+        assertEquals("Nothing to go back to", run("back"));
+        assertEquals("", run("skip"));
+        Vec3 second = led();
+        assertNotEquals(first, second);
+        assertEquals(List.of(), lines);
+        // The skipped one leads again, until it is reached.
+        assertEquals("", run("back"));
+        for (int i = 0; i < 5; i++) tick();
+        assertEquals(first, led());
+        feet = first;
+        game.ticks(1);
+        assertEquals(List.of("Safari Bells 1 of 7"), lines);
+        assertNotEquals(first, led());
+        assertEquals("Nothing to go back to", run("back"), "the player stands at it");
+        run("skip");
+        assertEquals(5, finish().size());
+        assertEquals("Safari Bells · 6 of 7 visited", lines.getLast());
+    }
+
+    @Test
+    void skippingTheLastOneEndsTheRound() {
+        run("safari bells");
+        for (int i = 0; i < 6; i++) assertEquals("", run("skip"));
+        assertEquals("Safari Bells · 0 of 7 visited", run("skip"));
+        assertFalse(leads());
+        assertTrue(game.services().waypoints().on("safari").isEmpty());
+    }
+
+    @Test
+    void soulsAndRelicsPointToTheirOwnGuides() {
+        assertTrue(game.services().modCommands().run("area relics").text().contains("/sbu relics"));
+        assertTrue(game.services().modCommands().run("area fairy souls").text().contains("/sbu settings souls"));
     }
 
     @Test
     void visitsAllSevenOnceEach() {
-        assertEquals("All 7, one after the other. /sbu area off ends it", run("safari bell"));
+        assertEquals("All 7, one after the other. /sbu area skip, back or off", run("safari bell"));
         assertEquals(List.of(true), active);
         var visited = finish();
         assertEquals(7, new LinkedHashSet<>(visited).size());
-        assertEquals(List.of("Safari Bell 1 of 7", "Safari Bell 2 of 7", "Safari Bell 3 of 7", "Safari Bell 4 of 7",
-                "Safari Bell 5 of 7", "Safari Bell 6 of 7", "Safari Bell · all 7 visited"), lines);
+        assertEquals(List.of("Safari Bells 1 of 7", "Safari Bells 2 of 7", "Safari Bells 3 of 7", "Safari Bells 4 of 7",
+                "Safari Bells 5 of 7", "Safari Bells 6 of 7", "Safari Bells · all 7 visited"), lines);
         // One line all the way: a hunt that waits for it did not begin in between.
         assertEquals(List.of(true, false), active);
         assertTrue(game.services().waypoints().on("safari").isEmpty());
@@ -139,27 +185,27 @@ class AreaRoundTest {
         run("safari bell");
         tick();
         Vec3 first = led();
-        Vec3 other = place("Safari Bell").points().stream().map(AreaRoundTest::middle).filter(p -> !p.equals(first)).toList().getLast();
+        Vec3 other = place("Safari Bells").points().stream().map(AreaRoundTest::middle).filter(p -> !p.equals(first)).toList().getLast();
         feet = other;
         tick();
-        assertEquals(List.of("Safari Bell 1 of 7"), lines);
+        assertEquals(List.of("Safari Bells 1 of 7"), lines);
         assertNotEquals(other, led());
-        assertTrue(run("near").matches("To Safari Bell · ~?\\d+ m · 1 of 7 visited · .*"), run("near"));
+        assertTrue(run("near").matches("To Safari Bells · ~?\\d+ m · 1 of 7 visited · .*"), run("near"));
         // Standing there longer says nothing more.
         for (int i = 0; i < 5; i++) tick();
         assertEquals(1, lines.size());
         var rest = finish();
         assertEquals(6, rest.size());
         assertFalse(rest.contains(other));
-        assertEquals("Safari Bell · all 7 visited", lines.getLast());
+        assertEquals("Safari Bells · all 7 visited", lines.getLast());
         assertEquals(7, lines.size());
     }
 
     @Test
     void beginsAtABellAndGoesOnFromThere() {
-        feet = middle(place("Safari Bell").points().get(3));
+        feet = middle(place("Safari Bells").points().get(3));
         run("safari bell");
-        assertEquals(List.of("Safari Bell 1 of 7"), lines);
+        assertEquals(List.of("Safari Bells 1 of 7"), lines);
         assertNotEquals(feet, led());
         assertEquals(6, finish().size());
     }
@@ -172,7 +218,7 @@ class AreaRoundTest {
         assertEquals("", run("off"));
         assertFalse(leads());
         for (int i = 0; i < 5; i++) {
-            feet = middle(place("Safari Bell").points().get(i));
+            feet = middle(place("Safari Bells").points().get(i));
             tick();
         }
         assertFalse(leads());
@@ -196,7 +242,7 @@ class AreaRoundTest {
         warp("safari");
         assertFalse(leads(), "it does not come back by itself");
         warp("hub");
-        assertEquals("Safari Bell (safari) is on another island", run("safari bell"));
+        assertEquals("Safari Bells (safari) is on another island", run("safari bell"));
         lines.clear();
         warp("safari");
         assertTrue(leads());

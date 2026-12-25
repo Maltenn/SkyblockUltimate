@@ -2935,8 +2935,10 @@ world.treasure_target	Place the line goes to
 world.ubik_left_seconds	Time until you can play again
 world.ubik_ready	Ubik's Cube can be played
 world.vermin_bin	Vermin in the bin
+world.vermin_distance	Distance to the nearest vermin in blocks
 world.vermin_fly	Flies in total
 world.vermin_left	Vermin left to your goal
+world.vermin_near	Vermin near you
 world.vermin_silverfish	Silverfish in total
 world.vermin_spider	Spiders in total
 world.vermin_total	Vermin in total

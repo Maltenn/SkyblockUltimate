@@ -338,6 +338,7 @@ public final class EntityCapture {
             seen.add(new Facts.SeenEntity(living.getId(), Facts.SeenEntity.BODY, type,
                     living.getX(), living.getY(), living.getZ(), living.getBbWidth(), living.getBbHeight(),
                     variant, (long) living.tickCount, (double) living.getHealth(), (double) living.getMaxHealth()));
+            if (mobs.hurtsWanted() && living.hurtTime > 0) captureHurt(living, type, seen);
             if (mobs.bodyArmorAvailable()) {
                 try {
                     String equipment = String.join(",", worn(living, EquipmentSlot.HEAD),
@@ -374,6 +375,12 @@ public final class EntityCapture {
             System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,
                     "Visible body types unavailable this session", failure);
         }
+    }
+
+    private static void captureHurt(LivingEntity living, String type, List<Facts.SeenEntity> seen) {
+        var source = living.getLastDamageSource();
+        seen.add(new Facts.SeenEntity(living.getId(), Facts.SeenEntity.HURT, type, living.getX(), living.getY(), living.getZ(),
+                0, 0, source == null ? null : source.getMsgId(), (long) living.tickCount + living.hurtTime));
     }
 
     private static boolean deadBody(Entity entity) {

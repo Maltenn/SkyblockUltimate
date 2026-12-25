@@ -132,6 +132,12 @@ public interface Mobs {
         return () -> {};
     }
 
+    /** Also post {@link BodyHurt} for the bodies asked for with {@link #watchBodies}. Close to release the request. */
+    @Experimental
+    default Subscription watchHurts() {
+        return () -> {};
+    }
+
     /** Watched visible living bodies, nearest first, only while someone holds {@link #need()}. */
     @Experimental
     default List<BodySeen> bodies() {

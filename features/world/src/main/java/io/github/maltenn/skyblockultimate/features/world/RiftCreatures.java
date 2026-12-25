@@ -45,7 +45,8 @@ public final class RiftCreatures implements Feature {
     // Skysoft mobs.json LARVA_MONSTER, unverified in the Wyld Woods.
     public static final Setting<String> LARVA_TEXTURES = Setting.text(PREFIX + "larva_textures",
             "4ceb0ed8fc2272b3d3d820676d52a38e7b2e8da8c687a233e0dabaa16c0e96df");
-    public static final Setting<String> ODONATA_TEXTURES = Setting.text(PREFIX + "odonata_textures", "");
+    public static final Setting<String> ODONATA_TEXTURES = Setting.text(PREFIX + "odonata_textures",
+            RiftSkins.ODONATA);
 
     static final ValueKey<Long> LARVAS = ValueKey.of("world.larvas_near", Long.class);
     static final ValueKey<Long> ODONATAS = ValueKey.of("world.odonatas_near", Long.class);

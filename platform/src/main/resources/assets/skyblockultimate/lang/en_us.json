@@ -419,6 +419,7 @@
   "skyblockultimate.setting.world.block_outline.smooth": "Glide from block to block",
   "skyblockultimate.setting.world.block_outline.when": "Show when",
   "skyblockultimate.setting.world.block_outline.ids": "Held item IDs, with commas",
+  "skyblockultimate.setting.world.block_outline.not_ids": "Not with these item IDs",
   "skyblockultimate.feature.world.waypoints": "Waypoints",
   "skyblockultimate.feature.world.walked_paths": "Walked paths",
   "skyblockultimate.feature.world.walked_paths.desc": "Guide lines lead around walls: over ground you have walked, else over ready-made paths.",

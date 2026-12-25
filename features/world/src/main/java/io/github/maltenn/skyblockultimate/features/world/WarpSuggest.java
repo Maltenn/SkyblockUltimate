@@ -25,6 +25,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
 import io.github.maltenn.skyblockultimate.features.world.LandingBook.Access;
@@ -49,6 +50,7 @@ public final class WarpSuggest implements Feature {
     public static final Setting<Long> MIN_SAVING = Setting.wholeNumber(PREFIX + "min_saving", 50, 10, 500);
     public static final Setting<Long> WARP_COST = Setting.wholeNumber(PREFIX + "warp_cost", 15, 0, 200);
     public static final Setting<Boolean> IGNORE_HEIGHT = Setting.toggle(PREFIX + "ignore_height", true).more();
+    public static final Setting<Boolean> ON_FOOT = Setting.toggle(PREFIX + "on_foot", true).more();
     public static final Setting<Long> REACHED = Setting.wholeNumber(PREFIX + "reached", 10, 2, 64);
     public static final Setting<String> IGNORE = Setting.text(PREFIX + "ignore", "");
     public static final Setting<String> SKIP_ISLANDS = Setting.text(PREFIX + "skip_islands", "the_rift");
@@ -98,6 +100,7 @@ public final class WarpSuggest implements Feature {
     private Subscription learning, planning, widget;
     private String island, widgetTarget, previous, lastShown;
     private long shownAt;
+    private WarpWays ways;
     private List<Landing> usable;
     private boolean skipped, hasLanding;
     private List<Waypoint> markers = List.of();
@@ -116,6 +119,7 @@ public final class WarpSuggest implements Feature {
         clock = context.service(InstantSource.class);
         waypoints = context.service(Waypoints.class);
         Values values = context.service(Values.class);
+        ways = new WarpWays(context.service(WalkedPaths.class));
         suggestion = context.own(values.publish(SUGGESTION));
         saving = context.own(values.publish(SAVING));
         distance = context.own(values.publish(DISTANCE));
@@ -140,7 +144,7 @@ public final class WarpSuggest implements Feature {
         context.own(values.observe(SkyblockValues.ISLAND, next -> relocate(next.orElse(""))));
         context.own(values.observe(SkyblockValues.SERVER, ignored ->
                 relocate(values.get(SkyblockValues.ISLAND).orElse(""))));
-        context.own(waypoints.onChange(this::waypointsChanged));
+        context.own(waypoints.onChange(() -> waypointsChanged(false)));
         context.own(context.service(TextInputs.class).add(context.featureId(), this::hint));
         context.on(MenuChanged.class, change -> change.menu().ifPresent(this::menu));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), WarpPatterns.LOCKED,
@@ -151,7 +155,7 @@ public final class WarpSuggest implements Feature {
                 configure();
             }
         }));
-        for (var setting : List.of(USE_MARKERS, TARGET, TARGET_MINUTES, MIN_SAVING, WARP_COST, IGNORE_HEIGHT,
+        for (var setting : List.of(USE_MARKERS, TARGET, TARGET_MINUTES, MIN_SAVING, WARP_COST, IGNORE_HEIGHT, ON_FOOT,
                 REACHED, IGNORE, SKIP_ISLANDS, LANDINGS, CHAT_HINT, HUD, HUD_LEARNING, NOTIFY, SOUND))
             context.own(settings.onChange(setting, ignored -> configure()));
         configure();
@@ -264,13 +268,14 @@ public final class WarpSuggest implements Feature {
         Set<String> ignored = new HashSet<>();
         for (String name : settings.get(IGNORE).split(","))
             WarpList.BUNDLED.resolve(name).ifPresent(warp -> ignored.add(warp.id()));
-        hasLanding = WarpList.BUNDLED.on(island).stream().anyMatch(warp -> book.landing(warp.id()) != null);
+        hasLanding = WarpList.BUNDLED.on(island).stream()
+                .anyMatch(warp -> warp.landing() != null || book.landing(warp.id()) != null);
         usable = skipped ? List.of() : book.usable(island).stream().filter(p -> !ignored.contains(p.id())).toList();
         known.set((long) usable.size());
-        waypointsChanged();
+        waypointsChanged(true);
     }
 
-    private void waypointsChanged() {
+    private void waypointsChanged(boolean measure) {
         var saved = waypoints.savedOn(island);
         var all = waypoints.on(island);
         var identities = new IdentityHashMap<Waypoint, Boolean>();
@@ -289,7 +294,7 @@ public final class WarpSuggest implements Feature {
         });
         for (Waypoint marker : markers) visits.computeIfAbsent(marker, ignored -> new Visit(island, now));
         if (named != null) visits.computeIfAbsent(named, ignored -> new Visit(island, now));
-        plan();
+        plan(measure);
     }
 
     private Waypoint choose(long now) {
@@ -306,10 +311,11 @@ public final class WarpSuggest implements Feature {
 
     private void tick() {
         player = context.service(PlayerPosition.class).feet().orElse(null);
-        plan();
+        plan(true);
     }
 
-    private void plan() {
+    /** @param measure false inside another feature's change of its markers: ways are measured on our own next tick */
+    private void plan(boolean measure) {
         long now = clock.millis();
         Waypoint next = choose(now);
         boolean horizontal = settings.get(IGNORE_HEIGHT);
@@ -330,8 +336,14 @@ public final class WarpSuggest implements Feature {
         if (target == null || player == null) distance.clear();
         else distance.set(Math.round(WarpPlanner.distance(player, target.center(), horizontal)));
         var rules = new WarpPlanner.Rules(horizontal, settings.get(WARP_COST), settings.get(MIN_SAVING));
-        var best = target == null ? null
-                : WarpPlanner.best(player, target.center(), usable, rules, previous).orElse(null);
+        boolean walks = settings.get(ON_FOOT) && target != null && player != null;
+        if (walks && measure) ways.begin(target.center(), 2);
+        var best = target == null ? null : walks && !measure ? WarpPlanner.LATER : WarpPlanner.best(player, target.center(), usable, rules, previous,
+                walks ? ways : null).orElse(null);
+        if (best == WarpPlanner.LATER) {
+            if (previous != null) return;
+            best = null;
+        }
         if (best == null) {
             previous = null;
             edit = null;
@@ -342,7 +354,7 @@ public final class WarpSuggest implements Feature {
         }
         previous = best.id();
         long blocks = Math.round(best.saving());
-        long metres = Math.round(best.playerDistance());
+        long metres = Math.round(WarpPlanner.distance(player, target.center(), horizontal));
         suggestion.set(previous);
         saving.set(blocks);
         widget(target.name());

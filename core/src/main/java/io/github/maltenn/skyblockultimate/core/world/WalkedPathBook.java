@@ -41,6 +41,8 @@ public final class WalkedPathBook implements WalkedPaths {
             "gold_mine", "deep_caverns", "dwarven_mines", "spiders_den", "the_end", "crimson_isle", "backwater_bayou",
             "jerrys_workshop", "the_rift", "dungeon_hub", "safari", "lotus_atoll");
     private static final Set<String> PER_LOBBY = Set.of("crystal_hollows", "glacite_mineshafts");
+    /** Of those, the ones whose tunnels are the same in every lobby. Only the structures differ, and what they close is found out on the way. */
+    private static final Set<String> SAME_TUNNELS = Set.of("crystal_hollows");
     /** Hollows lobbies close after about this long, and their names are used again. */
     private static final long LOBBY_MILLIS = 520 * 60_000L;
     private static final int KEPT = 4;
@@ -96,7 +98,7 @@ public final class WalkedPathBook implements WalkedPaths {
     private final LinkedHashMap<Place, Known> kept = new LinkedHashMap<>(8, 0.75f, true);
     private final AtomicReference<Loaded> loaded = new AtomicReference<>();
     private final AtomicReference<Mapped> mapped = new AtomicReference<>();
-    /** Mapped steps that a wall closed, by island, until the game ends. */
+    /** Mapped steps that a wall closed, by island or lobby, until the game ends. */
     private final Map<String, BitSet> closed = new HashMap<>();
     /** Islands whose file did not load. It is not tried again. */
     private final Set<String> unmapped = new HashSet<>();
@@ -163,7 +165,7 @@ public final class WalkedPathBook implements WalkedPaths {
         for (Place old : kept.keySet()) {
             if (old.key.equals(key) && now - old.since <= LOBBY_MILLIS) return old;
         }
-        return new Place(key, null, null, now);
+        return new Place(key, null, network.isEmpty() && SAME_TUNNELS.contains(island) ? island : null, now);
     }
 
     private void move() {
@@ -228,7 +230,7 @@ public final class WalkedPathBook implements WalkedPaths {
         String island = place.map;
         double[][] walked = known.graph.places();
         int trims = known.graph.trims();
-        BitSet walls = closed.computeIfAbsent(island, ignored -> new BitSet());
+        BitSet walls = closed.computeIfAbsent(place.key, ignored -> new BitSet());
         io.execute(() -> mapped.set(new Mapped(wanted, island, map(island, walls, walked, trims))));
         collectMapped();
     }

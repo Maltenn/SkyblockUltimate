@@ -209,6 +209,9 @@ public final class Facts {
         public static final String MOB = "mob";
         /** A body seen dead or unloaded at zero health since the preceding read. */
         public static final String DEAD = "dead";
+        /** A living body that flashes red. Name holds the vanilla type, texture the kind of damage (null if unknown),
+         * age the body's own tick when it began, so one flash seen twice is one. */
+        public static final String HURT = "hurt";
         /** Real player body id and position, profile name and dashed UUID in texture. */
         public static final String PLAYER_PROFILE = "player_profile";
         /** Name on the profile of a visible NPC drawn as a player. Follows its BODY row. */

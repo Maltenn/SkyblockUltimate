@@ -12,18 +12,20 @@ class WarpListTest {
     @Test
     void namesAreUniqueAndResolveOnTheirOwnIsland() {
         var list = WarpList.BUNDLED;
-        assertEquals(44, list.all().size());
+        assertEquals(51, list.all().size());
         var names = new HashSet<String>();
         for (var row : list.all()) {
             assertTrue(names.add(row.id()));
             assertEquals(row, list.resolve(row.id()).orElseThrow());
             assertTrue(list.on(row.island()).contains(row));
+            if (row.landing() != null) assertEquals(row.island(), row.landing().island());
             for (String alias : row.aliases()) {
                 assertTrue(names.add(alias));
                 assertEquals(row, list.resolve(alias).orElseThrow());
             }
         }
         assertEquals(list.on("dwarven_mines"), list.on("mining_3"));
+        assertEquals(45, list.all().stream().filter(row -> row.landing() != null).count());
         assertTrue(list.resolve("Castle").orElseThrow().epic());
         assertFalse(list.resolve("cn").orElseThrow().epic());
         Map.of("hub", "hub", "castle", "hub", "forge", "dwarven_mines", "nucleus", "crystal_hollows",

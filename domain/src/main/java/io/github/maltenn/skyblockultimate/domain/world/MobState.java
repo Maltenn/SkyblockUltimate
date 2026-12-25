@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.world.LeashEnd;
 import io.github.maltenn.skyblockultimate.api.world.MapFrame;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.world.BodyDeath;
+import io.github.maltenn.skyblockultimate.api.world.BodyHurt;
 import io.github.maltenn.skyblockultimate.api.world.MobDied;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
@@ -251,6 +252,38 @@ public final class MobState implements Mobs {
             for (var body : bodies) if (!bodyWatches.containsKey(body.type())) armor.remove(body.id());
             bodies = bodies.stream().filter(b -> bodyWatches.containsKey(b.type())).toList();
         };
+    }
+
+    private int hurtWatches;
+    /** The last flash of each body, by the tick it began. */
+    private final Map<Integer, Long> hurts = new HashMap<>();
+
+    @Override
+    public Subscription watchHurts() {
+        hurtWatches++;
+        return new Subscription() {
+            private boolean open = true;
+
+            @Override
+            public void close() {
+                if (!open) return;
+                open = false;
+                if (--hurtWatches == 0) hurts.clear();
+            }
+        };
+    }
+
+    public boolean hurtsWanted() { return hurtWatches > 0; }
+
+    private void hurt(List<Facts.SeenEntity> rows) {
+        var still = new HashSet<Integer>();
+        for (var row : rows) {
+            still.add(row.id());
+            Long before = hurts.put(row.id(), row.age());
+            if (before == null || !before.equals(row.age()))
+                events.post(new BodyHurt(row.id(), row.name(), Objects.requireNonNullElse(row.texture(), "")));
+        }
+        hurts.keySet().retainAll(still);
     }
 
     public Set<String> watchedBodies() {
@@ -550,6 +583,7 @@ public final class MobState implements Mobs {
         credits.clear();
         latestRows = List.of();
         dying.clear();
+        hurts.clear();
         forgetProfiles();
         colors.clear();
         above.clear();
@@ -643,7 +677,7 @@ public final class MobState implements Mobs {
         rides.clear();
         blankTags.clear();
         List<LeashEnd> ends = null;
-        List<Facts.SeenEntity> deadBodies = null;
+        List<Facts.SeenEntity> deadBodies = null, struck = null;
         List<BlockArea> reads = null;
         for (var e : seen.entities()) {
             if (Facts.SeenEntity.BLOCK_AREA.equals(e.kind())) {
@@ -660,6 +694,13 @@ public final class MobState implements Mobs {
                 if (bodiesAvailable && !bodyWatches.isEmpty()) {
                     if (deadBodies == null) deadBodies = new ArrayList<>();
                     deadBodies.add(e);
+                }
+                continue;
+            }
+            if (Facts.SeenEntity.HURT.equals(e.kind())) {
+                if (hurtWatches > 0 && e.age() != null && e.name() != null && bodyWatches.containsKey(e.name())) {
+                    if (struck == null) struck = new ArrayList<>();
+                    struck.add(e);
                 }
                 continue;
             }
@@ -817,6 +858,8 @@ public final class MobState implements Mobs {
             deaths(previous, seen);
         }
         events.post(new MobsUpdated(nearby, seen.self()));
+        if (struck != null) hurt(struck);
+        else if (!hurts.isEmpty()) hurts.clear();
     }
 
     // DEAD carries the vanilla type and capture tick in the optional texture and age

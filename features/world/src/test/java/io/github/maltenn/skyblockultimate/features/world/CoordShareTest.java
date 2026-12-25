@@ -131,10 +131,18 @@ class CoordShareTest {
         now += 5_000;
         assertEquals(Press.SENT, press(sent));
         assertEquals("gc x: 0, y: 64, z: 0", sent.getLast());
+        settings.set(KEY_WHAT, "waypoint");
+        now += 5_000;
+        assertEquals(Press.SENT, press(sent));
+        assertEquals("gc x: 0, y: 64, z: 0", sent.getLast(), "none saved here");
+        game.services().waypoints().put("hub", new Waypoint("Camp", 5, 70, 5, 0xFFFFFFFF));
+        now += 5_000;
+        assertEquals(Press.SENT, press(sent));
+        assertEquals("gc x: 5, y: 70, z: 5 | Camp", sent.getLast());
         settings.set(KEY, false);
         now += 5_000;
         assertEquals(Press.NOTHING, press(sent));
-        assertEquals(2, sent.size());
+        assertEquals(4, sent.size());
     }
 
     @Test

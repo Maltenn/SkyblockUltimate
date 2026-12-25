@@ -8,7 +8,7 @@ import java.util.Set;
  *
  * <p>From SkyHanni-REPO (https://github.com/SkyHanniStudios/SkyHanni-REPO), constants/Skulls.json, commit
  * cf1cf3a7c344fde3a1cff20dd811f41cff38f2d9, MIT License, Copyright (c) 2022 hannibal2; full notice in
- * data/combat/head_skins.LICENSE.txt. Changed: five entries taken, each decoded from its base64 text to the hash.
+ * data/combat/head_skins.LICENSE.txt. Changed: seven entries taken, each decoded from its base64 text to the hash.
  * Skyblocker's HeadTextures.java has the same Nukekubi skin and none of the others. Not checked live by us.
  */
 final class HeadSkins {
@@ -22,10 +22,17 @@ final class HeadSkins {
     /** SUMMONING_SOUL */
     static final Set<String> SOUL = Set.of("5af4035ec0dc1691778d5e95840170227eb9e3e2943bea853929ce923c5989ad");
 
+    /** BLOOD_ICHOR */
+    static final String ICHOR = "c0340923a6de4825a176813d133503eff186db0896e32b6704928c2a2bf68422";
+    /** KILLER_SPRING */
+    static final String SPRING = "77f7a7bc8ac86f23ca7bf98afeb76960227e1832fe209a3026f6ceb8bde74f54";
+    static final Set<String> VAMPIRE = Set.of(ICHOR, SPRING);
+
     private HeadSkins() {}
 
     /** Whether we know what this skin is, so that nobody has to guess about it. */
     static boolean known(String texture) {
-        return NUKEKUBI.contains(texture) || SOUL.contains(texture) || FLARES.containsKey(texture);
+        return NUKEKUBI.contains(texture) || SOUL.contains(texture) || VAMPIRE.contains(texture)
+                || FLARES.containsKey(texture);
     }
 }

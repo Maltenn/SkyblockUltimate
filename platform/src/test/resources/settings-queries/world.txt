@@ -76,6 +76,7 @@ wilted berberis farming > world.rift_berberis
 blobbercyst > world.rift_blobbercysts
 mirrorverse craft room > world.rift_crafting
 rift punchcard > world.rift_crafting
+unpunched players > world.rift_crafting
 rift larva hook > world.rift_creatures
 odonata bottle > world.rift_creatures
 crux kills left > world.rift_crux
@@ -104,6 +105,7 @@ obsolite timer > world.rift_timite
 split or steal cooldown > world.rift_ubik
 turbomax vermin vacuum > world.rift_vermin
 spiders silverfish bin rift > world.rift_vermin
+highlight vermin flies > world.rift_vermin
 volt lightning strike > world.rift_volt
 teleport pad names > world.teleport_pads
 island teleport pad arrow > world.teleport_pads
@@ -123,3 +125,5 @@ rabbit the fish > world.hoppity_fish
 spade reminder > world.diana_burrows
 spade reminder distance > world.diana_burrows
 spade reminder sound > world.diana_burrows
+visit all bells > world.areas
+shaft route > world.ordered_route

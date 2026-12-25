@@ -139,6 +139,55 @@ class RiftEffigiesTest {
         assertEquals(12, game.services().worldShapes().shapes().size());
     }
 
+    private void colors(String codes) {
+        var line = new StringBuilder("Effigies: ");
+        for (char code : codes.toCharArray()) line.append('§').append(code).append('⧯');
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),
+                List.of(GameText.of("⏣ Stillgore Château"), GameText.of(line.toString()))));
+    }
+
+    private String label(int index) {
+        return game.services().worldShapes().shapes().stream().filter(Shape.Label.class::isInstance)
+                .map(shape -> ((Shape.Label) shape).text()).filter(text -> text.startsWith("Effigy " + index)).findFirst().orElseThrow();
+    }
+
+    @Test
+    void theSidebarTellsAllSixFromFarAway() {
+        var back = listen(BACK);
+        var broken = listen(BREAK);
+        colors("7c777c");
+        assertEquals(4L, values.get(STANDING).orElseThrow());
+        assertEquals(2L, values.get(BROKEN).orElseThrow());
+        assertEquals("Effigy 1 break", label(1));
+        assertEquals("Effigy 2 within 20:00", label(2), "nobody saw when it broke");
+        assertTrue(back.isEmpty() && broken.isEmpty() && lines.isEmpty());
+        // Seen to break: now the time is known.
+        advance(60);
+        colors("cc777c");
+        assertEquals(List.of(Map.of("index", 1L, "respawn_seconds", 1200L)), broken);
+        assertEquals("Effigy 1 20:00", label(1));
+        // Its tag is more exact, and the sidebar that has not changed does not undo it.
+        tag("Respawn 3m0s (or click!)");
+        colors("cc777c");
+        assertEquals("Effigy 1 03:00", label(1));
+        // The estimate ran out, but the sidebar still shows it broken.
+        advance(200);
+        assertEquals("Effigy 1 soon", label(1));
+        assertTrue(back.isEmpty());
+        colors("7c777c");
+        assertEquals(List.of(Map.of("index", 1L, "seen", true)), back);
+        assertEquals(List.of("Effigy 1 is back"), lines);
+        // Another colour, or another number of them, is no reading.
+        colors("aaaaaa");
+        colors("ccc");
+        assertEquals(4L, values.get(STANDING).orElseThrow());
+        location("mini2B", RiftTime.ISLAND);
+        assertEquals(0L, values.get(STANDING).orElseThrow());
+        colors("777777");
+        assertEquals(6L, values.get(STANDING).orElseThrow());
+        assertEquals(1, lines.size());
+    }
+
     @Test
     void confirmedBackAndLiveSettings() {
         var back = listen(BACK);

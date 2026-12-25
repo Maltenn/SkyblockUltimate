@@ -31,9 +31,9 @@ public final class Bloodfiend implements Feature {
     public static final Setting<Long> MANIA_RIDE_SECONDS = Setting.wholeNumber(PREFIX + "mania_ride_seconds", 26, 10, 40);
     public static final Setting<Boolean> EFFECT_ALERT = Setting.toggle(PREFIX + "effect_alert", true);
     public static final Setting<Boolean> EFFECT_GUESS = Setting.toggle(PREFIX + "effect_guess", true).more();
-    /** Blood Ichor bare hashes from slayer.vampire_last_head_texture, comma-separated without the texture: prefix. */
+    /** Further Blood Ichor skins, bare hashes with commas. The known one is in HeadSkins. */
     public static final Setting<String> ICHOR_TEXTURES = Setting.text(PREFIX + "ichor_textures", "");
-    /** Killer Spring bare hashes from slayer.vampire_last_head_texture, comma-separated without the texture: prefix. */
+    /** Further Killer Spring skins, the same way. */
     public static final Setting<String> SPRING_TEXTURES = Setting.text(PREFIX + "spring_textures", "");
     public static final Setting<Boolean> OUTLINE = Setting.toggle(PREFIX + "outline", true);
     public static final Setting<String> OUTLINE_COLOR = Setting.text(PREFIX + "outline_color", "FFFF5555");
@@ -304,7 +304,7 @@ public final class Bloodfiend implements Feature {
         var heads = mobs.heads();
         String ichor = settings.get(ICHOR_TEXTURES);
         String spring = settings.get(SPRING_TEXTURES);
-        var live = skulls.update(heads, Optional.of(boss), mobs.player(), Set.of(), ichor + "," + spring,
+        var live = skulls.update(heads, Optional.of(boss), mobs.player(), HeadSkins.VAMPIRE, ichor + "," + spring,
                 level >= 3 && settings.get(EFFECT_GUESS));
         if (live.skulls().isEmpty()) {
             previousHeads = Set.of();
@@ -321,29 +321,32 @@ public final class Bloodfiend implements Feature {
         var current = new HashSet<Integer>();
         long blood = 0, water = 0, unknown = 0;
         int color = BossHighlight.color(settings.get(EFFECT_COLOR));
-        boolean guess = ichor.replace(",", "").isBlank() && spring.replace(",", "").isBlank();
+        boolean listed = !(ichor + spring).replace(",", "").isBlank();
+        boolean guess = false;
         HeadStand newest = null;
         String nearest = null;
         for (var skull : live.skulls()) {
             var head = byId.get(skull.id());
             current.add(head.id());
-            if (guess && !previousHeads.contains(head.id())
+            boolean unknownSkin = !listed && !HeadSkins.VAMPIRE.contains(head.texture());
+            guess |= unknownSkin;
+            if (unknownSkin && !previousHeads.contains(head.id())
                     && (newest == null || head.ageTicks().orElseThrow() < newest.ageTicks().orElseThrow())) {
                 newest = head;
             }
             String label;
             String kind;
-            if (Arrays.stream(ichor.split(",")).map(String::strip).anyMatch(head.texture()::equals)) {
+            if (head.texture().equals(HeadSkins.ICHOR) || Arrays.stream(ichor.split(",")).map(String::strip).anyMatch(head.texture()::equals)) {
                 blood++;
                 label = "Ichor";
                 kind = "ichor";
-            } else if (guess && level == 5) {
+            } else if (unknownSkin && level == 5) {
                 unknown++;
                 label = "Spring?";
                 kind = "effect";
             } else {
                 water++;
-                label = guess ? "Spring?" : "Spring";
+                label = unknownSkin ? "Spring?" : "Spring";
                 kind = "spring";
             }
             if (nearest == null) nearest = kind;
