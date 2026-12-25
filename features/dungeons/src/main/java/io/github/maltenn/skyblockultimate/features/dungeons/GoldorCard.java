@@ -61,7 +61,7 @@ record GoldorCard(Section section, boolean compact, String nearest, List<Integer
                     s.left() == 0 ? "Opening" : "Closed", tone(s.gate())));
         }
         if (s.unknown() > 0) rows.add(Ui.hint("+" + s.unknown() + " not read"));
-        for (var call : melody) rows.add(Ui.row(call.player(), call.progress().isEmpty() ? "Melody" : "Melody " + call.progress(), Tone.INFO));
+        for (var call : melody) rows.add(Ui.row(call.player(), call.progress().isEmpty() ? "Melody" : "Melody " + call.progress()));
         if (nearest != null) rows.add(Ui.row("Nearest", nearest, Tone.NEUTRAL));
     }
 

@@ -161,7 +161,7 @@ public final class CorpseProfit implements Feature {
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 72, 1f))
                 .content(CorpseProfit::content).activity(PROFIT, CORPSES)
                 .preview(PROFIT, 1_240_000L).preview(RATE, 3_100_000L).preview(CORPSES, 6L)
-                .preview(KEYS, "3 used · 1 saved · -114k").preview(KEY_ROW, "-114k · 1 saved")
+                .preview(KEYS, "3 used · 1 saved · −114k").preview(KEY_ROW, "−114k · 1 saved")
                 .preview(POWDER, 36_500L).preview(TOP, "Frozen Scute 1.1M · Glacite Jewel 95k")
                 .preview(key(CorpseType.UMBER, "count"), 4L).preview(key(CorpseType.UMBER, "profit"), 1_200_000L)
                 .preview(key(CorpseType.UMBER, "average"), 300_000L)

@@ -366,9 +366,9 @@ public final class RiftButtons implements Feature {
     private static Element render(View view) {
         Tone tone = view.hit == view.total ? Tone.SUCCESS : Tone.ACCENT;
         List<Element> rows = new ArrayList<>();
-        rows.add(Ui.row("Hit", view.hit + "/" + view.total, tone));
+        rows.add(Ui.row("Hit", view.hit + "/" + view.total, tone == Tone.SUCCESS ? tone : Tone.NEUTRAL));
         rows.add(Ui.meter((float) view.hit / view.total, tone));
-        if (!view.next.isEmpty()) rows.add(Ui.row(view.next, view.distance + " m", tone));
+        if (!view.next.isEmpty()) rows.add(Ui.row(view.next, view.distance + " m"));
         if (view.unknown > 0) rows.add(Ui.hint(view.unknown + " hit ones still marked"));
         return Ui.card("Buttons", rows.toArray(Element[]::new));
     }

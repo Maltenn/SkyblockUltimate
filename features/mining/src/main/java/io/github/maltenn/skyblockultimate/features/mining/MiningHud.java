@@ -263,7 +263,7 @@ public final class MiningHud implements Feature {
         values.get(HollowsPass.MINUTES).ifPresent(minutes -> {
             boolean low = values.get(HollowsPass.LOW).orElse(false);
             if (low || values.get(HudWidget.EXPANDED).orElse(false)) rows.add(Ui.row("Hollows pass",
-                    HollowsPass.time(minutes) + " left", minutes <= HollowsPass.URGENT_MINUTES ? Tone.WARNING : Tone.INFO));
+                    HollowsPass.time(minutes) + " left", minutes <= HollowsPass.URGENT_MINUTES ? Tone.WARNING : Tone.NEUTRAL));
         });
         values.get(Scatha.WORM_COOLDOWN).ifPresent(seconds -> {
             rows.add(seconds == 0 ? Ui.row("Next worm", "Ready", Tone.SUCCESS)

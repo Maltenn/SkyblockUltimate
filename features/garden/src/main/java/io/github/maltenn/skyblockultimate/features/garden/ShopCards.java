@@ -43,14 +43,14 @@ record ShopCards(ShopRates rates, ShopWallet wallet, long now, long staleDays) {
         var lines = new ArrayList<String>();
         double value = row.value().orElse(0);
         lines.add("Sells for " + coins(value));
-        if (entry.coins() > 0) lines.add("Coins: -" + coins(entry.coins()));
+        if (entry.coins() > 0) lines.add("Coins: −" + coins(entry.coins()));
         double extras = entry.coins();
         for (int i = 0; i < entry.materials().size(); i++) {
             var material = entry.materials().get(i);
             boolean known = i < row.costs().size();
             if (known) extras += row.costs().get(i);
-            lines.add(material.name() + (material.amount() > 1 ? " x" + String.format(Locale.ROOT, "%,d", material.amount())
-                    : "") + ": " + (known ? "-" + coins(row.costs().get(i)) : "no price"));
+            lines.add(material.name() + (material.amount() > 1 ? " ×" + String.format(Locale.ROOT, "%,d", material.amount())
+                    : "") + ": " + (known ? "−" + coins(row.costs().get(i)) : "no price"));
         }
         if (row.rate().isPresent()) {
             lines.add("Leaves " + coins(value - extras) + " for " + String.format(Locale.ROOT, "%,d ", entry.amount())

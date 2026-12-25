@@ -214,4 +214,32 @@ class ElementLayoutTest {
         assertEquals(ui, io.github.maltenn.skyblockultimate.api.ui.Ui.meter(0.5f,
                 io.github.maltenn.skyblockultimate.api.ui.Tone.NEUTRAL), "never a white bar");
     }
+
+    /** The Spirit Leap panel showed no player at all in a small window: the badge found no room and took its row along. */
+    @Test
+    void aBadgeBesideARowKeepsTheRowInANarrowCard() {
+        Element line = Element.row(Ui.ROW_GAP, Ui.chip("M", Tone.ACCENT),
+                Ui.row("Moss_Lantern", Span.of("Lv 42"), Span.of(" \u00b7 Wither key")));
+        for (float room : new float[] {60, 90, 120, 160, 400}) {
+            LayoutNode node = layout.forNarrowPanels().layout(Ui.card(Ui.header("Spirit Leap"), line), Constraints.loose(room, 1000));
+            DrawList list = new DrawList();
+            layout.paint(node, 0, 0, Themes.VANILLA, list);
+            TextCanvas canvas = new TextCanvas(80, 16);
+            list.replay(canvas);
+            String drawn = canvas.toString();
+            assertTrue(drawn.contains("Moss") && drawn.contains("42"), room + ":\n" + drawn);
+            assertTrue(room < 90 || drawn.contains("M ") || drawn.contains("M."), room + ":\n" + drawn);
+        }
+    }
+
+    @Test
+    void aBadgeWithoutRoomLeavesTheWordsBesideIt() {
+        Element line = Element.row(Ui.ROW_GAP, Ui.chip("Shared", Tone.SUCCESS), Element.text("Enchanted Diamond"));
+        LayoutNode node = layout.forNarrowPanels().layout(line, Constraints.loose(60, 1000));
+        DrawList list = new DrawList();
+        layout.paint(node, 0, 0, Themes.VANILLA, list);
+        TextCanvas canvas = new TextCanvas(40, 6);
+        list.replay(canvas);
+        assertTrue(canvas.toString().contains("Enchanted"), canvas.toString());
+    }
 }
