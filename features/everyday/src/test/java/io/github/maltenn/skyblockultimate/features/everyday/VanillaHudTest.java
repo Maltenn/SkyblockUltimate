@@ -46,7 +46,7 @@ class VanillaHudTest {
         assertEquals(VanillaMoves.PARTS, moves.offered());
         assertEquals(VanillaMoves.PARTS, VanillaHud.PARTS);
         // What the brief leaves where it is.
-        for (VanillaElement left : List.of(VanillaElement.CHAT, VanillaElement.TAB_LIST, VanillaElement.BOSS_BAR)) {
+        for (VanillaElement left : List.of(VanillaElement.CHAT, VanillaElement.BOSS_BAR, VanillaElement.TITLE)) {
             assertTrue(!moves.offered().contains(left));
         }
     }
