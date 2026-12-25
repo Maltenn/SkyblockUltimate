@@ -4050,10 +4050,13 @@
             "Walk to the marked soul and click it",
             "Click a soul you already have",
             "Walk to a second mark, leave without a click",
-            "Warp out and back, open the guide again"
+            "Warp out and back, open the guide again",
+            "Open Ways to Level Up, hover Fairy Souls",
+            "With five or more waiting, hand them to Tia"
           ],
           "judge": [
             "No marks before you opened the guide",
+            "Ready for Tia matches what she takes, and falls after",
             "Numbers in the guide are the souls each island lacks",
             "Marks only on souls you miss",
             "Line leads to the nearest missing soul",

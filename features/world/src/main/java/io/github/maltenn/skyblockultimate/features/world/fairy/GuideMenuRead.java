@@ -7,9 +7,11 @@ import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.stream.Collectors;
 
-record GuideMenuRead(Map<String, Count> counts, int skipped) {
+/** @param other the souls found that belong to no island; there once the whole guide is */
+record GuideMenuRead(Map<String, Count> counts, int skipped, OptionalInt other) {
     record Count(int found, int total) {}
 
     /** The names Hypixel gave these islands, as in SkyHanni's IslandType. */
@@ -44,10 +46,32 @@ record GuideMenuRead(Map<String, Count> counts, int skipped) {
         return left > 0 ? Optional.of(SlotDecoration.text(Integer.toString(left), GOLD)) : Optional.empty();
     }
 
+    /** How many souls Tia has, from the Fairy Souls task of "Ways to Level Up". */
+    static OptionalInt handed(Menu menu) {
+        if (!menu.type().equals("xp_tasks")) return OptionalInt.empty();
+        for (var item : menu.items()) {
+            if (!item.name().equals("Fairy Souls")) continue;
+            int souls = 0, each = 0;
+            for (String line : item.lore()) {
+                var rate = FairySoulPatterns.RATE.compiled().matcher(line.strip());
+                if (rate.matches()) {
+                    souls = Integer.parseInt(rate.group("souls"));
+                    each = Integer.parseInt(rate.group("xp"));
+                    continue;
+                }
+                var progress = FairySoulPatterns.HANDED.compiled().matcher(line.strip());
+                if (each > 0 && progress.matches())
+                    return OptionalInt.of(Integer.parseInt(progress.group("xp").replace(",", "")) / each * souls);
+            }
+        }
+        return OptionalInt.empty();
+    }
+
     static GuideMenuRead read(Menu menu) {
-        if (!menu.type().equals("fairy_souls")) return new GuideMenuRead(Map.of(), 0);
+        if (!menu.type().equals("fairy_souls")) return new GuideMenuRead(Map.of(), 0, OptionalInt.empty());
         Map<String, Count> counts = new HashMap<>();
         int skipped = 0;
+        var other = OptionalInt.empty();
         for (var item : menu.items()) {
             if (item.slot() >= menu.slots() || item.itemId().endsWith("glass_pane") || item.lore().isEmpty()
                     || item.name().equals("Go Back") || item.name().equals("Close")) continue;
@@ -57,12 +81,13 @@ record GuideMenuRead(Map<String, Count> counts, int skipped) {
             try {
                 int found = Integer.parseInt(match.group("found"));
                 int total = Integer.parseInt(match.group("total"));
-                if (mode == null || found > total || total == 0) skipped++;
+                if (item.name().equals("Miscellaneous")) other = OptionalInt.of(found);
+                else if (mode == null || found > total || total == 0) skipped++;
                 else counts.put(Islands.id(mode), new Count(found, total));
             } catch (NumberFormatException overflow) {
                 skipped++;
             }
         }
-        return new GuideMenuRead(Map.copyOf(counts), skipped);
+        return new GuideMenuRead(Map.copyOf(counts), skipped, other);
     }
 }
