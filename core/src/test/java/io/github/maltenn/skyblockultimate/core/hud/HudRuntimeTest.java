@@ -712,6 +712,20 @@ class HudRuntimeTest {
     }
 
     @Test
+    void aCardIsSwitchedOnUntilThePlayerHidesItWhateverItShows() {
+        Id id = Id.of("test.empty");
+        hud.add(HudWidget.builder(id.value()).content(v -> Element.EMPTY).build());
+        frame(null);
+        assertTrue(hud.switchedOn(id));
+        layout.put(null, id, hud.defaultLayout(id).withHidden(true));
+        frame(null);
+        assertFalse(hud.switchedOn(id));
+        hud.setFocus(List.of(id));
+        frame(null);
+        assertTrue(hud.switchedOn(id), "the playtest shows it");
+    }
+
+    @Test
     void aValueThatChangesNothingOnTheCardKeepsItsDrawing() {
         int[] measured = {0};
         var fixed = new FixedWidthMeasurer();

@@ -215,6 +215,25 @@ class SlayerFocusTest {
     }
 
     @Test
+    void whatYourBossCalledStays() {
+        location("crimson_isle");
+        boss(1, "Inferno Demonlord", "Me", 0, 10);
+        mob(10, "[Lv200] ⓆⓊⒶⓏⒾⒾ 10M/10M❤", 0, 5);
+        mob(20, "[Lv200] ⓉⓎⓅⒽⓄⒺⓊⓈ 10M/10M❤", 1, 5);
+        mob(30, "[Lv70] Smoldering Blaze 95,000/95,000❤", 1, 6);
+        read();
+        assertEquals(Set.of(30), faded());
+        location("the_park");
+        read();
+        boss(1, "Packmaster Soul", "Me", 0, 10);
+        mob(10, "[Lv356] \uE079 Warrior Wolf 2.3M/4M❤", 0, 5);
+        mob(20, "[Lv50] Alpha Chief Pup 50k/50k❤", 1, 5);
+        mob(30, "[Lv45] Howling Spirit 7,000/7,000❤", 1, 6);
+        read();
+        assertEquals(Set.of(30), faded());
+    }
+
+    @Test
     void fireballsOnlyAroundADemonlord() {
         location("crimson_isle");
         boss(1, "Inferno Demonlord", "Me", 0, 10);

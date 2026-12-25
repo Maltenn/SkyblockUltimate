@@ -40,6 +40,9 @@ public final class BazaarTaxReader implements BazaarTax {
     private final BooleanSupplier quadTaxes;
     private final ValuePublisher<Double> percent;
     private String profile;
+    /** After a warp, until the profile id comes: a page read then may belong to another profile than the last one. */
+    private boolean arriving = true;
+    private boolean early;
     private String page;
     private Reading reading;
     private double rate;
@@ -68,12 +71,18 @@ public final class BazaarTaxReader implements BazaarTax {
 
     /** A warp forgets the profile for a moment; the rate stays the last one's until another is known. */
     public void profile(Optional<String> id) {
-        if (id.isEmpty() || id.get().equals(profile)) return;
-        Reading early = profile == null ? reading : null;
+        if (id.isEmpty()) {
+            arriving = true;
+            return;
+        }
+        arriving = false;
+        boolean keep = early;
+        early = false;
+        if (!keep && id.get().equals(profile)) return;
         profile = id.get();
         page = null;
-        reading = early == null ? tracker.label(LABEL).map(Reading::decode).orElse(null) : early;
-        if (early != null) tracker.setLabel(LABEL, early.encode());
+        if (keep) tracker.setLabel(LABEL, reading.encode());
+        else reading = tracker.label(LABEL).map(Reading::decode).orElse(null);
         refresh();
     }
 
@@ -88,9 +97,10 @@ public final class BazaarTaxReader implements BazaarTax {
         BazaarPatterns.tax(change.menu().get()).ifPresent(found -> {
             page = title;
             var next = new Reading(found, quadTaxes.getAsBoolean());
+            if (arriving) early = true;
             if (next.equals(reading)) return;
             reading = next;
-            if (profile != null) tracker.setLabel(LABEL, next.encode());
+            if (!arriving) tracker.setLabel(LABEL, next.encode());
             refresh();
         });
     }

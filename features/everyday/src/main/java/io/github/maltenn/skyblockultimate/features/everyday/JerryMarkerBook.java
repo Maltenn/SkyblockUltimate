@@ -9,6 +9,8 @@ import java.util.Map;
 
 /** One scan at a time. Keep tag parses independent of moving bodies and changing player position. */
 final class JerryMarkerBook {
+    /** Height of the column over a Golden Jerry. */
+    static final double BEAM = 5;
     record Tag(String colour, int hits) {
         int argb() {
             return switch (colour) {
@@ -114,7 +116,11 @@ final class JerryMarkerBook {
             int colour = entry.tag.argb();
             if (outline) mob.box().ifPresent(box -> shapes.add(new Shape.Outline(box, colour, false, false)));
             if (!mob.ownedByPlayer()) continue;
-            if (beam && entry.tag.colour.equals("golden")) shapes.add(new Shape.Beam(mob.position(), colour));
+            if (beam && entry.tag.colour.equals("golden")) {
+                // Shape.Beam always shows through walls, and a tall column would stand above them.
+                shapes.add(new Shape.Outline(Box.around(mob.position(), .3, BEAM),
+                        0x59000000 | colour & 0xFFFFFF, true, false));
+            }
             if (entry != nearest) continue;
             if (line && feet != null) {
                 Vec3 end = mob.box().map(Box::center).orElseGet(() -> mob.position().add(0, 0.5, 0));

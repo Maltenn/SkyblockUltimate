@@ -94,5 +94,14 @@ public interface VisibleBlocks {
     @Experimental
     default Optional<PathHit> pathHit(List<Vec3> points) { return Optional.empty(); }
 
+    /**
+     * Whether no block stands between a player whose feet are at {@code feet} and this point. False when it
+     * cannot be told. A place that comes from a mob or an NPC is only kept once this holds.
+     */
+    @Experimental
+    default boolean clearTo(Vec3 feet, Vec3 point) {
+        return available() && pathHit(List.of(feet.add(0, 1.62, 0), point)).isEmpty();
+    }
+
     default boolean available() { return false; }
 }

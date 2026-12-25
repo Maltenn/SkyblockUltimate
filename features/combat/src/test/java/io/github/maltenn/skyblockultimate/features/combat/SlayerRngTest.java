@@ -161,10 +161,27 @@ class SlayerRngTest {
         menu("Slayer", item(35, null, "Catacombs RNG Meter", INTRO));
         // The whole explanation without a "Selected Drop" part: likely empty, but no words say so.
         menu("Slayer", button("Revenant Horror", "Click to view!"));
-        menu("Revenant Horror RNG Meter", button("Revenant Horror", "Click to view!"),
-                item(20, "FOUL_FLESH", "Foul Flesh", "Slayer XP: 2,631,638/5,000", "", "Click to select!"));
+        // The meter's page while its drops are not there yet, or without the meter itself.
+        menu("Revenant Horror RNG Meter", button("Revenant Horror"));
+        menu("Revenant Horror RNG Meter", FOUL_FLESH);
         boss();
         assertEquals(List.of(), lines);
+    }
+
+    private static final SlotItem FOUL_FLESH = item(11, "FOUL_FLESH", "Foul Flesh", "Tier II amount: 1", "",
+            "Slayer XP: 2,631,638/5,000", "", "Click to select!");
+
+    @Test
+    void aMeterPageWithDropsAndNoneSelectedIsEmpty() {
+        // A search that leaves the selected drop out proves nothing.
+        menu("Revenant Horror RNG Meter", button("Revenant Horror", MATCHA), FOUL_FLESH);
+        assertEquals(Optional.of("Matcha Dye"), values.get(SlayerRng.DROP));
+        boss();
+        assertEquals(List.of(), lines);
+        menu("Revenant Horror RNG Meter", button("Revenant Horror"), FOUL_FLESH);
+        assertTrue(values.get(SlayerRng.DROP).isEmpty());
+        boss();
+        assertEquals(List.of(NOTHING), lines);
     }
 
     @Test

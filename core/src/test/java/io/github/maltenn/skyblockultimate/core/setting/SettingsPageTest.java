@@ -894,6 +894,31 @@ class SettingsPageTest {
         }
     }
 
+    @Test
+    void undoingAWholeFeatureAlsoKeepsWhatAnotherSettingWrites() {
+        store.set(THEME, "vanilla");
+        store.set(ACCENT, "blue");
+        // Like the look: choosing it writes other settings, here and in other features.
+        store.set(PEST_AT, 6L);
+        store.onChange(THEME, theme -> {
+            store.set(OPACITY, theme.equals("vanilla") ? 100L : 92L);
+            store.set(PEST_AT, theme.equals("vanilla") ? 8L : 4L);
+        });
+        SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "look");
+        UiRoot root = open(page, 480, 270);
+        Component look = page.featureRow("look.style");
+        root.layout();
+        Rect toggle = look.children().getFirst().bounds();
+        click(root, toggle.x() - 10, toggle.centerY());
+        assertEquals("modern", store.get(THEME));
+        assertEquals(4L, store.get(PEST_AT));
+        page.undo();
+        assertEquals("vanilla", store.get(THEME));
+        assertEquals("blue", store.get(ACCENT));
+        assertEquals(92L, store.get(OPACITY), "the player had it at the default");
+        assertEquals(6L, store.get(PEST_AT), "written by the look, in another feature");
+    }
+
     private static final Setting<Long> COINS = Setting.wholeNumber("money.alert.coins", 100_000, 0, Long.MAX_VALUE);
     private static final Setting<Double> SHARE = Setting.number("money.alert.share", 0.5, 0, 2);
     private static final Setting<Long> AFTER = Setting.wholeNumber("money.alert.after", 3, 0, 8);

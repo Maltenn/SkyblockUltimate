@@ -293,7 +293,8 @@ Marc, rounds 12 to 15 of the overhaul: what you need at a moment is on the card,
 - Until the boss: secrets left, crypts below 5, open puzzles, a living Mimic. Three Weirdos joins with the first clue heard.
 - Deaths above 0; "Blood done" from then on.
 - Joining while they have something to say, each with its own switch: Livid, Simon Says, Arrow Align,
-  the puzzles and the blood room. They draw their own card only when the score card is off.
+  the puzzles and the blood room. They draw their own card only when the score card is off,
+  in the settings or in the HUD editor.
 - Finished puzzles leave. Starred mobs are off the card and hidden by default; tick timers are their own card.
 - Your secrets, bonus events, unclaimed chests, full speed and best time wait for the details key.
 

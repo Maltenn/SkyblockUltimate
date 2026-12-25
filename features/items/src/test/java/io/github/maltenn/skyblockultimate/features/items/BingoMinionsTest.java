@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.skyblock.ProgressPatterns;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
@@ -67,6 +68,19 @@ class BingoMinionsTest {
         assertEquals("", next());
     }
 
+    @Test void theInventoryReadBeforeTheProfileIdCounts() {
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "hub", null));
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("Ⓑ Bingo"))));
+        hold("COBBLESTONE", 64, "COBBLESTONE", 16, "WOOD_PICKAXE", 1);
+        assertEquals("", next());
+        game.accept(new Facts.Chat(GameText.of("You are playing on profile: Apple"), false));
+        game.accept(new Facts.Chat(GameText.of("Profile ID: " + PROFILE), false));
+        game.ticks(41);
+        assertEquals("Cobblestone Minion I", next());
+    }
+
     @Test void sacksAndTheCraftedMenuCount() {
         game.session().values().publish(SackStock.STOCK).set(new SackStock(List.of(
                 new SackStock.Entry("Cobblestone", Optional.of("COBBLESTONE"), 500, true, 0))));
@@ -81,6 +95,25 @@ class BingoMinionsTest {
                 GameText.of("Cobblestone Minion"), List.of(GameText.of("✔ Tier I"), GameText.of("✖ Tier II"))))));
         game.ticks(41);
         assertEquals("", next());
+    }
+
+    @Test void everyPageOfTheCraftedMenuCounts() {
+        crafted(1, "Wheat Minion");
+        hold("COBBLESTONE", 64, "COBBLESTONE", 16, "WOOD_PICKAXE", 1);
+        assertEquals("Cobblestone Minion I", next());
+        // Each page's head has the same total, so the number of unique crafts does not change.
+        crafted(2, "Cobblestone Minion");
+        game.ticks(41);
+        assertEquals("", next());
+    }
+
+    private void crafted(int page, String minion) {
+        game.accept(new Facts.MenuOpened(page, GameText.of("(" + page + "/3) Crafted Minions"), 54));
+        game.accept(new Facts.MenuContents(page, List.of(
+                new SlotItem(4, "minecraft:stone", null, 1, GameText.of("Crafted Minions"),
+                        List.of(GameText.of(ProgressPatterns.CRAFTED.examples().getFirst()))),
+                new SlotItem(10, "minecraft:stone", null, 1, GameText.of(minion),
+                        List.of(GameText.of("✔ Tier I"), GameText.of("✖ Tier II"))))));
     }
 
     @Test void onlyOnBingoAndNoSlayerMinions() {

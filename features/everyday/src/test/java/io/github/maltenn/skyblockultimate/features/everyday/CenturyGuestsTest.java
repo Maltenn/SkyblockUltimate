@@ -115,6 +115,22 @@ class CenturyGuestsTest {
         assertEquals(0, outlines());
     }
 
+    /** The whole lore of a new invitation, from Skysoft item_list/items.json. */
+    @Test
+    void readsEveryColourOfANewInvitation() {
+        var lore = List.of("Consumable", "", "Click on a player while holding this", "item to add their SkyBlock Level",
+                "color to this item.", "", "Find one of each SkyBlock Level", "color to permanently consume this",
+                "item and permanently gain +1☯ Social", "Wisdom and 250,000 Coins.", "", "Level colors missing:",
+                "[0] - [39] Gray", "[40] - [79] White", "[80] - [119] Yellow", "[120] - [159] Green",
+                "[160] - [199] Dark Green", "[200] - [239] Aqua", "[240] - [279] Cyan", "[280] - [319] Blue",
+                "[320] - [359] Pink", "[360] - [399] Purple", "[400] - [439] Gold", "[440] - [479] Red",
+                "[480]+ Dark Red", "", "You may only gain the bonus once!", "", "RARE");
+        var levels = ((CenturyGoal.Party) CenturyGoal.Party.read(lore).orElseThrow()).missing();
+        assertEquals(13, levels.size());
+        for (int i = 0; i < 13; i++) assertEquals(i * 40, levels.get(i).from());
+        assertEquals(new CenturyGoal.Levels("Dark Red", 480, Integer.MAX_VALUE), levels.getLast());
+    }
+
     @Test
     void examplesMatch() {
         for (var pattern : List.of(CenturyPatterns.MISSING, CenturyPatterns.COLOR, CenturyPatterns.PLAYER,
