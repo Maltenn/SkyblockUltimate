@@ -59,7 +59,7 @@ public final class WorldShapeRegistry implements WorldShapes {
     /** Every shape to draw now. Valid until the next change; do not keep it. */
     public List<Shape> shapes() {
         if (dirty) {
-            List<Shape> all = new ArrayList<>();
+            List<Shape> all = new ArrayList<>(Math.max(16, snapshot.size()));
             List<Tagged> next = new ArrayList<>();
             for (Group group : groups) {
                 int remaining = MAX_SHAPES - all.size();
@@ -110,7 +110,8 @@ public final class WorldShapeRegistry implements WorldShapes {
         @Override
         public void set(List<? extends Shape> next) {
             thread.check("WorldShapes.set");
-            if (!closed) {
+            // Nine of ten calls hand over what is there already, and one new list has every mark of all features copied.
+            if (!closed && !shapes.equals(next)) {
                 shapes = List.copyOf(next);
                 dirty = true;
             }

@@ -65,9 +65,13 @@ public final class MenuState {
         if (menu == null || contents.containerId() != containerId) {
             return;
         }
+        List<SlotItem> before = raw;
+        List<MenuItem> known = menu.items();
         List<MenuItem> items = new ArrayList<>(contents.items().size());
-        for (SlotItem slot : contents.items()) {
-            items.add(item(slot));
+        for (int i = 0; i < contents.items().size(); i++) {
+            // A repaint sends the whole page for one changed icon. The others say what they said.
+            SlotItem slot = contents.items().get(i);
+            items.add(i < before.size() && i < known.size() && slot.equals(before.get(i)) ? known.get(i) : item(slot));
         }
         raw = contents.items();
         String type = menu.type();

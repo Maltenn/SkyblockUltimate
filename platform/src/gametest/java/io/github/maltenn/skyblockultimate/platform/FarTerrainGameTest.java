@@ -151,6 +151,16 @@ final class FarTerrainGameTest {
         check.accept("nothing else sees it as loaded", client(c -> probes.stream().noneMatch(p ->
                 c.level.getChunkSource().hasChunk(p.getX() >> 4, p.getZ() >> 4) || !c.level.getBlockState(p).isAir())));
 
+        // Unpacked ground is let go when nobody reads it for five seconds. Built anew, it comes from what was packed.
+        context.waitTicks(140);
+        context.runOnClient(c -> c.levelExtractor.allChanged());
+        settle(40);
+        double packed = different(whole, shot("sbu-far-remembered-packed"));
+        report.accept("INFO  far terrain: " + String.format(java.util.Locale.ROOT, "%.3f", packed * 100)
+                + "% of the picture differs from real chunks when built again from packed ground");
+        check.accept("built again from packed ground it looks the same, " + packed, packed < 0.004);
+        check.accept("and has the same light", client(c -> probes.stream().map(p -> light(c, p)).toList()).equals(light));
+
         changedMeanwhile();
         wander();
         anotherIsland();

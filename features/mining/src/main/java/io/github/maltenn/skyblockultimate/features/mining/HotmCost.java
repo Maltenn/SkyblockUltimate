@@ -36,6 +36,8 @@ public final class HotmCost implements Feature {
     public static final ValueKey<String> CHEAPEST = ValueKey.of("mining.hotm_cheapest", String.class);
     public static final ValueKey<String> MISMATCH = ValueKey.of("mining.hotm_cost_mismatch", String.class);
 
+    private static final Map<Powder.Type, String[]> PERKS = perks();
+
     private final Map<Powder.Type, ValuePublisher<Long>> spent = new EnumMap<>(Powder.Type.class);
     private final Map<Powder.Type, ValuePublisher<Long>> remaining = new EnumMap<>(Powder.Type.class);
     private final Map<String, Plan> plans = new LinkedHashMap<>();
@@ -118,13 +120,10 @@ public final class HotmCost implements Feature {
     // Don't present a partial page as a whole-tree balance.
     private static Optional<Long> total(Map<String, Plan> plans, Powder.Type type, boolean future,
                                         boolean includeCore) {
-        for (var entry : HotmCosts.RULES.entrySet()) {
-            if (entry.getKey().equals(HotmCosts.CORE) ? includeCore : entry.getValue().powder().equals(type.label())) {
-                Plan plan = plans.get(entry.getKey());
-                if (plan == null || !plan.known()) {
-                    return Optional.empty();
-                }
-            }
+        if (includeCore && !known(plans, HotmCosts.CORE)) return Optional.empty();
+        String[] names = PERKS.get(type);
+        for (String name : names) {
+            if (!known(plans, name)) return Optional.empty();
         }
         long sum = 0;
         for (Plan plan : plans.values()) {
@@ -134,6 +133,22 @@ public final class HotmCost implements Feature {
             }
         }
         return Optional.of(sum);
+    }
+
+    private static boolean known(Map<String, Plan> plans, String name) {
+        Plan plan = plans.get(name);
+        return plan != null && plan.known();
+    }
+
+    /** The perks bought with each powder, without the core. The rules never change, so neither do these. */
+    private static Map<Powder.Type, String[]> perks() {
+        Map<Powder.Type, String[]> perks = new EnumMap<>(Powder.Type.class);
+        for (Powder.Type type : Powder.Type.values()) {
+            perks.put(type, HotmCosts.RULES.entrySet().stream()
+                    .filter(e -> !e.getKey().equals(HotmCosts.CORE) && e.getValue().powder().equals(type.label()))
+                    .map(Map.Entry::getKey).sorted().toArray(String[]::new));
+        }
+        return perks;
     }
 
     private void publishRefund(Values values) {

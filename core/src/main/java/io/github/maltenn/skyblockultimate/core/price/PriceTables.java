@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import io.github.maltenn.skyblockultimate.core.data.DataFormatException;
+import io.github.maltenn.skyblockultimate.core.data.JsonRows;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.HashMap;
@@ -44,22 +45,15 @@ public final class PriceTables {
 
     static BazaarTable bazaarTable(byte[] json) throws DataFormatException {
         Map<String, PackedBook> books = new HashMap<>();
-        JsonObject root = object(json, "bazaar");
-        if (root.has("success") && !root.get("success").toString().equals("true")) {
-            throw new DataFormatException("bazaar answered success=false");
-        }
-        if (!root.has("products") || !root.get("products").isJsonObject()) {
-            throw new DataFormatException("bazaar has no products");
-        }
         Map<String, double[]> prices = new HashMap<>();
-        for (Entry<String, JsonElement> entry : root.getAsJsonObject("products").entrySet()) {
-            if (!entry.getValue().isJsonObject()) {
-                continue;
+        JsonObject root = JsonRows.read(json, "bazaar", "products", (name, value) -> {
+            if (name == null || !value.isJsonObject()) {
+                return;
             }
-            JsonObject product = entry.getValue().getAsJsonObject();
+            JsonObject product = value.getAsJsonObject();
             JsonElement quick = product.get("quick_status");
             JsonObject status = quick != null && quick.isJsonObject() ? quick.getAsJsonObject() : new JsonObject();
-            String id = entry.getKey().toUpperCase(Locale.ROOT);
+            String id = key(name);
             PackedBook book = PackedBook.read(product, status);
             if (book != null) books.put(id, book);
             double buy = first(product, "buy_summary");
@@ -71,8 +65,14 @@ public final class PriceTables {
                 sell = coins(status.get("sellPrice"));
             }
             if (buy > 0 || sell > 0) {
-                prices.put(entry.getKey().toUpperCase(Locale.ROOT), new double[] {buy, sell});
+                prices.put(id, new double[] {buy, sell});
             }
+        });
+        if (root.has("success") && !root.get("success").toString().equals("true")) {
+            throw new DataFormatException("bazaar answered success=false");
+        }
+        if (!root.has("products") || !root.get("products").isJsonObject()) {
+            throw new DataFormatException("bazaar has no products");
         }
         if (prices.isEmpty()) {
             throw new DataFormatException("bazaar has no prices");
@@ -101,7 +101,7 @@ public final class PriceTables {
         for (Entry<String, JsonElement> entry : root.entrySet()) {
             double coins = coins(entry.getValue());
             if (coins > 0) {
-                prices.put(entry.getKey().toUpperCase(Locale.ROOT), coins);
+                prices.put(key(entry.getKey()), coins);
             }
         }
         if (prices.isEmpty()) {
@@ -160,13 +160,18 @@ public final class PriceTables {
             for (Entry<String, JsonElement> entry : root.getAsJsonObject(spans[i]).entrySet()) {
                 double coins = coins(entry.getValue());
                 if (coins > 0) {
-                    double[] pair = out.computeIfAbsent(entry.getKey().toUpperCase(Locale.ROOT),
+                    double[] pair = out.computeIfAbsent(key(entry.getKey()),
                             k -> new double[] {Double.NaN, Double.NaN});
                     pair[i] = coins;
                 }
             }
         }
         return Map.copyOf(out);
+    }
+
+    /** Interned: every price table, the Bazaar history, the recipes and the item list name the same items. */
+    static String key(String name) {
+        return name.toUpperCase(Locale.ROOT).intern();
     }
 
     private static JsonObject object(byte[] json, String what) throws DataFormatException {

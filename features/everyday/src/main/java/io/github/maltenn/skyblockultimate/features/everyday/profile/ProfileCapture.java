@@ -196,7 +196,11 @@ final class ProfileCapture {
 
     long sackTotal;
 
-    ProfileSheet build(ProfileSheet old, long now) {
+    /** What the profile is worth, as of the last {@link #sum}. */
+    long total;
+
+    /** Adds the rows up; nothing is new after it. */
+    void sum() {
         long total = sackTotal, armor = 0, wardrobe = 0;
         int pricedArmor = 0;
         for (var entry : rows.entrySet()) {
@@ -211,7 +215,11 @@ final class ProfileCapture {
         }
         dirty = false;
         // wardrobe.value is the equipped set, already included when all four pieces are priced.
-        total += pricedArmor == 4 ? armor : Math.max(armor, wardrobe);
+        this.total = total + (pricedArmor == 4 ? armor : Math.max(armor, wardrobe));
+    }
+
+    ProfileSheet build(ProfileSheet old, long now) {
+        if (dirty) sum();
         return new ProfileSheet(1, old.key(), old.name(), mode, now, rows, skills, total, sackTotal);
     }
 }

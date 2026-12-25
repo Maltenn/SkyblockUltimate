@@ -16,12 +16,13 @@ import io.github.maltenn.skyblockultimate.domain.state.PublishedValues;
 import io.github.maltenn.skyblockultimate.domain.text.CleanText;
 import io.github.maltenn.skyblockultimate.domain.text.Confidence;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.OptionalDouble;
 import java.util.OptionalLong;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Reads the action bar: health, defence and mana as values, and skill XP gains as
@@ -35,7 +36,6 @@ import java.util.regex.Pattern;
  */
 public final class ActionBarState {
     private static final String LIVE = "live recording 2026-12-14 (testkit recordings/live)";
-    private static final Pattern SEGMENTS = Pattern.compile(" {2,}");
 
     /** Source: SkyHanni SunGeckoHelper.kt; OBSERVED */
     public static final TextPattern RIFT_COMBO = TextPattern.of("actionbar.rift_combo",
@@ -398,7 +398,7 @@ public final class ActionBarState {
         long maxMana = -1;
         long overflow = -1;
         long defense = -1;
-        List<Span> spans = new java.util.ArrayList<>();
+        List<Span> spans = new ArrayList<>();
         if (plain.contains(" Secrets")) {
             Matcher count = patterns.compiled(ROOM_SECRETS).matcher(plain);
             if (count.find()) plain = blank(plain, count);
@@ -462,12 +462,26 @@ public final class ActionBarState {
 
     /** The segments of an action bar text, for readers and for coverage reports. */
     public static List<String> segments(String plain) {
-        return SEGMENTS.splitAsStream(plain.strip()).map(String::strip).filter(s -> !s.isEmpty()).toList();
+        String text = plain.strip();
+        List<String> segments = new ArrayList<>();
+        int start = 0;
+        while (start < text.length()) {
+            int gap = text.indexOf("  ", start);
+            int end = gap < 0 ? text.length() : gap;
+            String segment = text.substring(start, end).strip();
+            if (!segment.isEmpty()) {
+                segments.add(segment);
+            }
+            start = end;
+            while (start < text.length() && text.charAt(start) == ' ') {
+                start++;
+            }
+        }
+        return Collections.unmodifiableList(segments);
     }
 
     private Matcher match(TextPattern pattern, String text) {
-        Matcher m = patterns.compiled(pattern).matcher(text);
-        return m.matches() ? m : null;
+        return patterns.match(pattern, text);
     }
 
     private void setNumber(io.github.maltenn.skyblockultimate.api.value.ValueKey<Long> key, String digits) {
