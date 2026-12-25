@@ -82,7 +82,9 @@ public final class PriceAlerts implements Feature, ModCommands.Command {
                 reached.add(name + " is " + Format.coins(now));
                 triggers.fire(Id.of("items.price_alert"), Map.of("item", name, "item_id", alert.id(),
                         "price", now, "target", alert.target(), "side", alert.below() ? "below" : "above"));
-            } else if (alert.left(now) && met.remove(key)) {
+            } else if (alert.left(now)) {
+                // Also when it was reached before a warp, which this activation knows only through the news.
+                met.remove(key);
                 news.over(key);
             }
         }

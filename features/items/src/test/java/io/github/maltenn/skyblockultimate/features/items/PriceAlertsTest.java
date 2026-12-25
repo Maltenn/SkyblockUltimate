@@ -61,6 +61,18 @@ class PriceAlertsTest {
     }
 
     @Test
+    void aPriceThatLeavesAfterAWarpAndComesBackIsNews() {
+        command("alert booster cookie below 9m");
+        cookie(8_900_000);
+        assertEquals(1, told("Booster Cookie is"));
+        game.warp("mini2B", "garden", "Apple", "00000000-0000-0000-0000-000000000001");
+        cookie(9_300_000);
+        cookie(8_800_000);
+        assertEquals(1, told("Booster Cookie is 8.8M"), game.said().toString());
+        assertEquals(2, told("Booster Cookie is"));
+    }
+
+    @Test
     void aSaleOnTheBazaarAndALowestBin() {
         assertEquals("Alert: Hyperion above 1B · now 950M", command("alert hyperion above 1b"));
         assertEquals("Alert: Booster Cookie above 9.5M · now 9.3M", command("alert BOOSTER_COOKIE > 9.5m"));
