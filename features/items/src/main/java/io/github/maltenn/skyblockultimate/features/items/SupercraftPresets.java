@@ -14,6 +14,8 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.PanelPart;
+import io.github.maltenn.skyblockultimate.api.item.Recipes;
 import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
@@ -34,6 +36,7 @@ import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -121,6 +124,8 @@ public final class SupercraftPresets implements Feature, Tooltips.ShiftProvider 
     private CraftPlanBook.Saved open;
     private List<CraftPlanUnlocks.Tier> tiers = List.of();
     private Element panel = Element.EMPTY;
+    private Element toggle = Element.EMPTY;
+    private Recipes recipes;
     private BazaarClick bazaar;
     private List<Target> previous = List.of();
     private PinList pins;
@@ -145,6 +150,7 @@ public final class SupercraftPresets implements Feature, Tooltips.ShiftProvider 
         tracker = context.service(Trackers.class).tracker(context.featureId());
         alerts = context.service(Alerts.class);
         prices = context.service(Prices.class);
+        recipes = context.service(Recipes.class);
         bazaar = new BazaarClick(prices);
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
@@ -165,7 +171,8 @@ public final class SupercraftPresets implements Feature, Tooltips.ShiftProvider 
                 .preview(CARD, CraftPlanCard.preview()).build()));
         context.own(context.service(MenuPanels.class).add(context.featureId(), contents ->
                 menu != null && menu.equals(contents.menu().orElse(null)) ? panel : Element.EMPTY,
-                element -> settings.get(CLICK) ? bazaar.part(element) : Optional.empty()));
+                element -> element == toggle ? Optional.of(PanelPart.local(this::toggle))
+                        : settings.get(CLICK) ? bazaar.part(element) : Optional.empty()));
         context.own(context.service(Tooltips.class).addWithShift(context.featureId(), this));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), CraftPlanPatterns.CRAFTED, this::crafted));
         pins = PinList.parse(settings.get(TARGETS));
@@ -282,7 +289,21 @@ public final class SupercraftPresets implements Feature, Tooltips.ShiftProvider 
         if (open != null || !pins.pins().isEmpty()) refresh(change);
     }
 
+    private Optional<CraftPlanBook.Recipe> known(String id) {
+        return CraftPlanBook.known(recipes, key -> ShoppingListBook.name(prices, key), id);
+    }
+
+    /** A click in the open recipe: plan it once, or stop. */
+    private void toggle() {
+        if (open == null) return;
+        var item = open.recipe().item();
+        PinList.toggle(settings.get(TARGETS), item.id().map(ShoppingListBook::targetKey).orElse(""), item.name())
+                .ifPresentOrElse(next -> settings.set(TARGETS, next.text()),
+                        () -> alerts.line("No room for more than " + PinList.MOST + " plans", 2));
+    }
+
     private void refresh(boolean stockChange) {
+        book.catalogue(this::known);
         var planner = new CraftPlanner(book, stock(book, open, inventory, values.get(SackStock.STOCK).orElse(null),
                 clock.millis(), settings.get(LORE_MINUTES)), prices::idForName, prices::bazaarBuy,
                 prices.valuation(), settings.get(COST));
@@ -300,14 +321,16 @@ public final class SupercraftPresets implements Feature, Tooltips.ShiftProvider 
         craftedSession.set(kept.crafted);
         if (list.isEmpty()) card.clear();
         else card.set(CraftPlanCard.hud(plan, settings.get(HUD_ROWS).intValue()));
-        panel = Element.EMPTY;
+        panel = toggle = Element.EMPTY;
         bazaar.clear();
         if (open != null && settings.get(PANEL)) {
             var recipe = open.recipe();
             String name = recipe.item().name();
             var target = list.stream().filter(t -> t.name().equals(name)).findFirst().orElse(null);
             String unlock = recipe.locked() ? book.unlock(name).map(CraftPlanUnlocks.Unlock::label).orElse("") : "";
-            panel = CraftPlanCard.panel(target, planner.presets(recipe, amounts), unlock, plan.errors(), bazaar);
+            toggle = Ui.line(ShoppingListBook.lists(settings.get(TARGETS), recipe.item().id().orElse(name), name)
+                    ? "Stop planning" : "Plan this recipe");
+            panel = CraftPlanCard.panel(target, planner.presets(recipe, amounts), unlock, plan.errors(), bazaar, toggle);
         }
         tips(plan);
         transitions(list, stockChange);

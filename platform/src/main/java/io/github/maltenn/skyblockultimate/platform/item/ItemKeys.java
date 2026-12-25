@@ -48,6 +48,14 @@ public final class ItemKeys {
         pinAction = action;
     }
 
+    private KeyMapping buy;
+    private BooleanSupplier buyEnabled = () -> false;
+
+    /** Whether the key for the buy list does anything right now. */
+    public void buying(BooleanSupplier enabled) {
+        buyEnabled = enabled;
+    }
+
     private final BooleanSupplier recipeEnabled;
     private final BooleanSupplier historyEnabled;
     private KeyMapping bazaar;
@@ -96,6 +104,8 @@ public final class ItemKeys {
             recipe = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.item_recipe",
                     InputConstants.UNKNOWN.getValue(), category));
             pin = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.sack_pin",
+                    InputConstants.UNKNOWN.getValue(), category));
+            buy = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.buy_list",
                     InputConstants.UNKNOWN.getValue(), category));
             try {
                 // Vanilla 26.4 uses F6 for debug options.
@@ -185,6 +195,7 @@ public final class ItemKeys {
                 var action = pinAction.get();
                 if (action.isPresent()) return lookup(screen, action.get());
             }
+            if (buy != null && buy.matches(key) && buyEnabled.getAsBoolean()) return lookup(screen, "buy_list");
             if (wiki.matches(key) && wikiEnabled.getAsBoolean()) return lookup(screen, "wiki");
         } catch (RuntimeException | LinkageError missing) {
             available = false;

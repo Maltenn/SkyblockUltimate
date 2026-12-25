@@ -105,6 +105,12 @@ record StoragePage(PageId id, String title, int size, List<Slot> slots, long see
     int used() { return slots.size(); }
     int free() { return size - used(); }
     boolean full() { return free() == 0; }
+    /** Whether {@link #free} can be told: the Personal Vault's locked slots look like empty ones. */
+    boolean counted() { return id.kind() != StorageLayout.Kind.VAULT || full(); }
+    /** "Full", "12 free", or how many items lie in a vault. */
+    String room() {
+        return full() ? "Full" : counted() ? free() + " free" : used() + (used() == 1 ? " item" : " items");
+    }
 
     /** The same slots with the same items, whatever else is known about them. */
     boolean sameItems(StoragePage other) {

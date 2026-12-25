@@ -10,6 +10,7 @@ accessory.free_slots	Free slots in your bag
 accessory.magical_power	Magical Power
 accessory.missing	Accessories you do not have
 accessory.mp_to_next_point	Magical Power to the next tuning point
+accessory.not_enriched	Accessories without an enrichment
 accessory.pages_unread	Bag pages not read yet
 accessory.plan_cost	Price of the whole plan
 accessory.plan_mp	Magical Power of the whole plan
@@ -1739,6 +1740,7 @@ items.bazaar_watch.happening	There is Bazaar news
 items.chocolate_affordable	Shop items you can pay for
 items.chocolate_all_time	Chocolate made in total
 items.chocolate_balance	Chocolate you have
+items.chocolate_barn_room	Free places in the Rabbit Barn
 items.chocolate_base	Chocolate per second without the multiplier
 items.chocolate_best	Best shop item
 items.chocolate_best_rate	Coins per million Chocolate of the best item
@@ -3605,6 +3607,7 @@ zealots.since_eye	Zealots since the last eye
 !items.bazaar_quantity	An amount to buy is worked out
 !items.bazaar_reordered	You set up a cancelled order again
 !items.bazaar_traded	You trade in the Bazaar
+!items.chocolate_barn_low	The Rabbit Barn is almost full
 !items.chocolate_guard_confirmed	You buy a warned Chocolate Shop item
 !items.chocolate_guard_stopped	A bad Chocolate Shop buy is stopped
 !items.chocolate_milestone_ready	A Chocolate milestone can be claimed
@@ -3672,6 +3675,7 @@ zealots.since_eye	Zealots since the last eye
 !items.stacking_level_reached	A stacking enchantment levels up
 !items.stonks_ending	A Stonks Auction ends soon
 !items.stonks_over	A Stonks Auction ends
+!items.stonks_started	A new Stonks round starts
 !items.storage_page_saved	The contents of a storage page are saved
 !items.stray_caught	You catch a stray rabbit
 !items.stray_escaped	A stray rabbit escapes

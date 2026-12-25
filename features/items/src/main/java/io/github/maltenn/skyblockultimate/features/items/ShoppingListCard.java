@@ -62,6 +62,7 @@ record ShoppingListCard(Element normal, Element details) {
                 case BAZAAR -> "";
             };
             rows.add(Ui.row(leaf.name(), text + (chip.isEmpty() ? "" : " · " + chip)));
+            if (!leaf.stored().isEmpty()) rows.add(Ui.hint(leaf.stored()));
         }
         if (plan.cost() > 0) rows.add(Ui.row("Total",
                 (plan.orders() && approximate(plan) ? "~" : "") + Format.coins(plan.cost())));

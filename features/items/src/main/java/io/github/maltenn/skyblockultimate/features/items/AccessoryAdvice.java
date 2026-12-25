@@ -16,6 +16,14 @@ final class AccessoryAdvice {
         boolean needsSlot() { return kind == Kind.MISSING; }
         double rate() { return coins.orElse(Double.POSITIVE_INFINITY) / gain; }
     }
+    /** What the card lists. */
+    enum Filter {
+        ALL, NEW, UPGRADES;
+
+        boolean takes(Candidate c) {
+            return this == ALL || (this == NEW) == (c.kind() == Kind.MISSING);
+        }
+    }
     record Plan(int mp, double coins, List<Candidate> steps) {}
     private static final Comparator<Candidate> ORDER = Comparator.comparingDouble(Candidate::rate)
             .thenComparing(Comparator.comparingInt(Candidate::gain).reversed()).thenComparing(Candidate::label);
@@ -24,6 +32,8 @@ final class AccessoryAdvice {
     final List<Candidate> ranked = new ArrayList<>();
     final List<Candidate> duplicates = new ArrayList<>();
     final Map<Position, List<Candidate>> details = new HashMap<>();
+    /** Legendary and Mythic ones without an enrichment, on the pages read. */
+    final Map<Position, String> plain = new LinkedHashMap<>();
     final boolean npc;
     int missing;
     int upgradable;
@@ -44,6 +54,7 @@ final class AccessoryAdvice {
         for (var page : book.pages.values()) {
             for (var item : page.owned()) {
                 if (!item.hint().isEmpty()) upgradable++;
+                if (item.plain()) plain.put(new Position(page.page(), item.slot()), name(item.id()));
                 evaluate(new Position(page.page(), item.slot()), item, recombs);
             }
             for (var dye : page.missing()) {
@@ -68,6 +79,20 @@ final class AccessoryAdvice {
             }
         }
         ranked.sort(ORDER);
+    }
+
+    List<Candidate> ranked(Filter filter) {
+        return ranked.stream().filter(filter::takes).toList();
+    }
+
+    /** The filters that would show something else, for the switch. */
+    boolean mixed() {
+        return !ranked(Filter.NEW).isEmpty() && !ranked(Filter.UPGRADES).isEmpty();
+    }
+
+    /** What to search for: the item itself, or the recombobulator for it. */
+    String wanted(Candidate c) {
+        return c.kind() == Kind.RECOMB ? name(RECOMBOBULATOR) : name(c.target());
     }
 
     private void rank(List<Candidate> choices) {

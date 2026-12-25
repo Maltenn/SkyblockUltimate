@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.Election;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import java.time.Instant;
 import java.util.Optional;
 
@@ -58,11 +59,25 @@ record StonksRound(long early, long late, Long bid, Long position, boolean opene
     long guess(long now, Optional<Election.Snapshot> election) {
         if (!ended(now) || now >= late + MONTH || election.isEmpty()) return 0;
         var snapshot = election.get();
-        if (snapshot.perks().stream().noneMatch(StonksRound::exchange)
-                && snapshot.minister().map(Election.Minister::perk).filter(StonksRound::exchange).isEmpty()) return 0;
+        if (!exchange(snapshot)) return 0;
         var term = Election.Term.at(Instant.ofEpochSecond(now));
         if (early < term.start().getEpochSecond()) return 0;
         return Math.min(late + MONTH, term.end().getEpochSecond());
+    }
+
+    /**
+     * When the round nobody has read ends, 0 without the perk. A round lasts a SkyBlock month and is taken to end
+     * with it, as SkyHanni's StonksAuctionTimer does; an estimate either way.
+     */
+    static long unread(long now, Optional<Election.Snapshot> election) {
+        if (election.isEmpty() || !exchange(election.get())) return 0;
+        long into = Math.floorMod(now - SkyblockCalendar.EPOCH_SECOND, MONTH);
+        return Math.min(now - into + MONTH, Election.Term.at(Instant.ofEpochSecond(now)).end().getEpochSecond());
+    }
+
+    private static boolean exchange(Election.Snapshot snapshot) {
+        return snapshot.perks().stream().anyMatch(StonksRound::exchange)
+                || snapshot.minister().map(Election.Minister::perk).filter(StonksRound::exchange).isPresent();
     }
 
     private static boolean exchange(Election.Perk perk) { return perk.name().equals("Stock Exchange"); }

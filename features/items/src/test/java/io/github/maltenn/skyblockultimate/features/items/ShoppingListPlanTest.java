@@ -24,7 +24,7 @@ class ShoppingListPlanTest {
     private Recipe recipe(String output, String input, long n) {
         return new Recipe("make_" + output, output.equals("FORGED") ? RecipeKind.FORGE : RecipeKind.CRAFTING,
                 List.of(new RecipeStack(input, n, 0)), List.of(new RecipeStack(output, 1, 0)), 0,
-                Optional.empty(), Optional.empty(), Optional.empty());
+                output.equals("FORGED") ? Optional.of(java.time.Duration.ofMinutes(450)) : Optional.empty(), Optional.empty(), Optional.empty());
     }
 
     ShoppingListPlan.Inputs inputs(int depth) {
@@ -60,9 +60,25 @@ class ShoppingListPlanTest {
         assertTrue(ShoppingListCard.build(result, 6, "", "").details().toString().contains("Buy finished: 458"));
     }
 
+    @Test void remembersWhereStorageHoldsSome() {
+        var pages = List.of(page("backpack", 3, "WHEAT", 64), page("ender_chest", 1, "WHEAT", 10), page("backpack", 1, "OTHER", 5));
+        assertEquals("64 in Backpack 3 · 10 elsewhere", ShoppingList.stored(pages, "WHEAT"));
+        assertEquals("5 in Backpack 1", ShoppingList.stored(pages, "OTHER"));
+        assertEquals("", ShoppingList.stored(pages, "NONE"));
+    }
+
+    private static io.github.maltenn.skyblockultimate.api.item.StorageStock.Page page(String kind, int number, String key, int count) {
+        return new io.github.maltenn.skyblockultimate.api.item.StorageStock.Page(kind, number, 0, List.of(
+                new io.github.maltenn.skyblockultimate.api.item.StorageStock.Entry(key, Optional.empty(), key, count, false)));
+    }
+
     @Test void unknownForgeAndGather() {
         var result = plan("Forged; Raw");
-        assertEquals(ShoppingListPrice.Route.FORGE, result.find("FORGED").price().route());
+        assertEquals(2, result.find("RAW").units(), "the Forge recipe's own materials");
+        assertTrue(result.targets().getFirst().details().contains("Forge 1× Forged · 7h 30m"),
+                result.targets().getFirst().details().toString());
+        var flat = inputs(0).plan(ShoppingListBook.resolve("Forged", "", prices, recipes));
+        assertEquals(ShoppingListPrice.Route.FORGE, flat.find("FORGED").price().route());
         assertEquals(ShoppingListPrice.Route.GATHER, result.find("RAW").price().route());
         assertEquals(-1, result.cost());
         assertTrue(ShoppingListCard.build(result, 6, "", "").details().toString().contains("no price: Raw"));

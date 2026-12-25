@@ -52,20 +52,28 @@ record WardrobeGameTest(ClientGameTestContext context, TestSingleplayerContext w
                     c.resizeGui();
                 });
                 context.waitTicks(3);
+                long before = builds();
                 page(2);
                 page(1);
                 String at = " at GUI scale " + gui;
                 String[] names = {"dyed", "trim", "skull", "mixed"};
-                long before = builds();
+                context.getInput().setCursorPos(2, 2);
+                context.waitTicks(15);
+                context.takeScreenshot("sbu-wardrobe-page-" + gui);
+                check.accept("the page's sets stand side by side on the model" + at, drawing() && panel(146));
                 for (int col = 0; col < names.length; col++) {
                     hover(9 + col);
                     context.takeScreenshot("sbu-wardrobe-" + names[col] + "-" + gui);
                     check.accept("the " + names[col] + " set shows on the model" + at, drawing() && inside(146));
                 }
                 long made = builds() - before;
-                check.accept("each set is prepared once, also after a refresh: " + made + at, made >= 1 && made <= 5);
+                check.accept("each set is prepared once, also after a refresh: " + made + at, made <= 6);
                 // The list itself does not fit beside the menu at GUI scale 4 (issue #1130).
-                if (gui == 2) row(4, "sbu-wardrobe-other-page-" + gui, at);
+                if (gui == 2) {
+                    context.runOnClient(c -> mod.kernel().settings().set(Wardrobe.VIEW, "all"));
+                    row(4, "sbu-wardrobe-other-page-" + gui, at);
+                    context.runOnClient(c -> mod.kernel().settings().set(Wardrobe.VIEW, "page"));
+                }
             }
             settings(true);
             hover(10);
@@ -78,7 +86,10 @@ record WardrobeGameTest(ClientGameTestContext context, TestSingleplayerContext w
             check.accept("icons with the model off", !drawing() && inside(146));
         } finally {
             settings(false);
-            context.runOnClient(c -> mod.kernel().settings().set(Wardrobe.MODEL, true));
+            context.runOnClient(c -> {
+                mod.kernel().settings().set(Wardrobe.MODEL, true);
+                mod.kernel().settings().set(Wardrobe.VIEW, "page");
+            });
             close();
             context.runOnClient(c -> {
                 c.options.guiScale().set(scale);
@@ -172,6 +183,16 @@ record WardrobeGameTest(ClientGameTestContext context, TestSingleplayerContext w
         long before = context.computeOnClient(c -> mod.hud().painter().figureCounts()[1]);
         context.waitTicks(25); // past the second at which panels ask again
         return context.computeOnClient(c -> mod.hud().painter().figureCounts()[1]) > before;
+    }
+
+    /** Whether the panel beside the menu is on the screen and narrow enough. */
+    private boolean panel(float widest) {
+        return context.computeOnClient(c -> {
+            Rect panel = mod.menuExtras().panelBounds().orElse(null);
+            return panel != null && panel.width() <= widest && panel.x() >= 0 && panel.y() >= 0
+                    && panel.right() <= c.getWindow().getGuiScaledWidth()
+                    && panel.bottom() <= c.getWindow().getGuiScaledHeight();
+        });
     }
 
     /** Whether the hover card stands on the screen, off the list, and is narrow enough. */

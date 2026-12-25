@@ -232,7 +232,12 @@ final class MenuFocusRules {
                 if (item.attribute("attributes").isEmpty()) return Optional.of(Reason.NO_ATTRIBUTES);
             }
             case COMPOSTER -> {
-                if (ends(item.type(), WEARABLE) || ends(item.type(), GEAR)) return Optional.of(Reason.NO_COMPOST);
+                // Only a Bazaar product proves what an unlisted item is not: a crop or fuel we never heard of stays bright
+                // until the Bazaar sells it, and so does anything with a listed crop in its recipe.
+                if (ends(item.type(), WEARABLE) || ends(item.type(), GEAR)
+                        || prices.loaded() && prices.product(id) && !MenuFocusItems.COMPOSTED.contains(id)) {
+                    return Optional.of(Reason.NO_COMPOST);
+                }
             }
             case MOTES -> {
                 if (prices.motes(id).isEmpty() && prices.listed(id)) return Optional.of(Reason.NO_MOTES);

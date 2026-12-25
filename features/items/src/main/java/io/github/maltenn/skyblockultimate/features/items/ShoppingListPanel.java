@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import java.util.*;
@@ -15,7 +16,16 @@ final class ShoppingListPanel {
         this.list = list;
     }
 
-    Element draw(Menu menu, boolean recipe, int multiplier, boolean bazaar) {
+    /** What the open recipe menu makes, empty in every other menu. */
+    static Optional<String> recipe(Menu menu, Prices prices) {
+        if (menu == null || menu.item(23).filter(i -> SupercraftPatterns.TABLE.compiled().matcher(i.name()).matches()).isEmpty()
+                || menu.item(32).filter(i -> SupercraftPatterns.BUTTON.compiled().matcher(i.name()).matches()).isEmpty())
+            return Optional.empty();
+        return menu.item(25).flatMap(result -> result.skyblockId().or(() -> prices.idForName(result.name())));
+    }
+
+    /** @param toggle the row that puts the recipe's item on the list or takes it off */
+    Element draw(Menu menu, boolean recipe, int multiplier, boolean bazaar, Element toggle) {
         if (menu == null || list.targets().isEmpty()) return Element.EMPTY;
         if (bazaar && menu.type().equals("bazaar_item")) {
             var leaf = BazaarMenus.productId(menu, inputs.prices()).map(list::find).orElse(null);
@@ -24,12 +34,7 @@ final class ShoppingListPanel {
             ShoppingListCard.prices(rows, leaf.total(false), leaf.total(true), leaf.price().approximate());
             return Ui.card(Ui.header("Need " + ShoppingListCard.count(leaf.units())), rows);
         }
-        if (!recipe || menu.item(23).filter(i -> SupercraftPatterns.TABLE.compiled().matcher(i.name()).matches()).isEmpty()
-                || menu.item(32).filter(i -> SupercraftPatterns.BUTTON.compiled().matcher(i.name()).matches()).isEmpty())
-            return Element.EMPTY;
-        var result = menu.item(25).orElse(null);
-        if (result == null) return Element.EMPTY;
-        String key = result.skyblockId().or(() -> inputs.prices().idForName(result.name())).orElse(null);
+        String key = recipe ? recipe(menu, inputs.prices()).orElse(null) : null;
         if (key == null) return Element.EMPTY;
         String cacheKey = key + ":" + multiplier;
         if (!cacheKey.equals(cached)) {
@@ -40,6 +45,7 @@ final class ShoppingListPanel {
             else for (var target : list.targets()) {
                 if (target.goal().key().equals(key)) rows.add(Ui.hint("On your list: " + target.left() + " left"));
             }
+            if (toggle != Element.EMPTY) rows.add(toggle);
             panel = Ui.card(Ui.header("To buy ×" + multiplier), rows);
             cached = cacheKey;
         }

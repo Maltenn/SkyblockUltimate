@@ -22,7 +22,6 @@ final class TuningBook {
     }
 
     void apply(Reading reading, long now) {
-        readAt = now;
         if (reading.unassigned().isPresent() || reading.statsMenu()) unassigned = reading.unassigned();
         if (!reading.statsMenu()) {
             if (replaced(reading.rounded())) {
@@ -31,6 +30,7 @@ final class TuningBook {
                 approximate.clear();
                 selectedSlot = -1;
             }
+            if (!reading.rounded().isEmpty()) readAt = now;
             reading.rounded().forEach((key, stat) -> {
                 Stat prior = stats.get(key);
                 if (prior == null || stale || approximate.contains(key) || prior.bonus().isEmpty()) {
@@ -42,6 +42,7 @@ final class TuningBook {
             return;
         }
         if (!reading.stats().isEmpty()) {
+            readAt = now;
             stats.clear();
             stats.putAll(reading.stats());
             approximate.clear();

@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -15,6 +16,7 @@ import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.Profiles;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
@@ -27,6 +29,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.Instant;
 import java.time.InstantSource;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -46,6 +49,7 @@ public final class BazaarLimit implements Feature {
     static final ValueKey<BazaarLimitCard> CARD = ValueKey.of(ID + ".card", BazaarLimitCard.class);
 
     private InstantSource clock;
+    private Values values;
     private Tracker tracker;
     private Settings settings;
     private Alerts alerts;
@@ -55,6 +59,8 @@ public final class BazaarLimit implements Feature {
     private ValuePublisher<Long> used, left, resets;
     private ValuePublisher<Double> percent;
     private ValuePublisher<BazaarLimitCard> card;
+    /** The day so far by network: the allowance belongs to the player, not to a profile. Alpha keeps its own. */
+    private static final AcrossWarps<Map<Boolean, BazaarLimitDay>> PLAYER = new AcrossWarps<>(HashMap::new);
     private BazaarLimitDay day = new BazaarLimitDay();
     private String profile;
     private long limit;
@@ -68,7 +74,7 @@ public final class BazaarLimit implements Feature {
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         scheduler = context.scheduler();
-        var values = context.service(Values.class);
+        values = context.service(Values.class);
         used = context.own(values.publish(USED));
         left = context.own(values.publish(LEFT));
         percent = context.own(values.publish(PERCENT));
@@ -117,9 +123,21 @@ public final class BazaarLimit implements Feature {
         // Only the anonymous ledger can be carried over, and only to the first known profile.
         var pending = profile == null ? day.read(now) : null;
         profile = id;
-        day = id == null ? new BazaarLimitDay() : BazaarLimitDay.load(now, tracker.label("day").orElse(""));
+        boolean copy = false;
+        if (id == null) day = new BazaarLimitDay();
+        else {
+            // Each profile stores the player's whole day. The one with more trades is the later one.
+            var days = PLAYER.of(values);
+            var known = days.get(Profiles.alpha(id));
+            day = BazaarLimitDay.load(now, tracker.label("day").orElse(""));
+            if (known != null && known.read(now).trades() > day.read(now).trades()) {
+                day = known;
+                copy = true;
+            }
+            days.put(Profiles.alpha(id), day);
+        }
         if (pending != null) day.include(now, pending);
-        refresh(now, pending != null && pending.trades() > 0);
+        refresh(now, copy || pending != null && pending.trades() > 0);
     }
 
     private void trade(TextMatch match, boolean instant) {

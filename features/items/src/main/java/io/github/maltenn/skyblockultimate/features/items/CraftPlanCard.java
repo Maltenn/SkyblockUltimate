@@ -45,8 +45,8 @@ record CraftPlanCard(List<Row> rows) {
         if (!t.locks().isEmpty()) return new Row(name, "locked · " + t.locks().getFirst(), Tone.WARNING);
         var stock = t.weakest();
         if (t.ready()) {
-            String first = t.first().isEmpty() ? "" : " · craft first " + t.first().size();
-            return new Row(name, stock.mark() + "ready ×" + t.crafts() + first + stock.suffix(), Tone.SUCCESS);
+            String first = t.first().isEmpty() ? "" : " · make first " + t.first().size();
+            return new Row(name, stock.mark() + (t.forged().contains(t.name()) ? "ready to forge ×" : "ready ×") + t.crafts() + first + stock.suffix(), Tone.SUCCESS);
         }
         String status = t.missing().isEmpty() ? "check stock" : "short " + Format.shortNumber(units(t.missing())) + " items";
         return new Row(name, stock.mark() + status + stock.suffix(), stock.uncertain() ? Tone.WARNING : Tone.DANGER);
@@ -72,8 +72,9 @@ record CraftPlanCard(List<Row> rows) {
         return new CraftPlanCard(rows.stream().limit(limit).toList());
     }
 
+    /** @param toggle the row that plans the open recipe or stops doing so, empty for none */
     static Element panel(Target target, Presets presets, String unlock, int errors,
-                         BazaarClick bazaar) {
+                         BazaarClick bazaar, Element toggle) {
         var rows = new ArrayList<Row>();
         var items = new HashMap<Integer, String>();
         Element heading = Ui.header("Presets");
@@ -90,7 +91,7 @@ record CraftPlanCard(List<Row> rows) {
             }
             if (!target.first().isEmpty()) {
                 var first = target.first().entrySet().iterator().next();
-                rows.add(new Row("Craft first", cut(first.getKey()) + " ×" + first.getValue(), Tone.NEUTRAL));
+                rows.add(new Row(target.forged().contains(first.getKey()) ? "Forge first" : "Craft first", cut(first.getKey()) + " ×" + first.getValue(), Tone.NEUTRAL));
             }
             for (var m : target.missing().stream().limit(3).toList()) {
                 items.put(rows.size(), m.item().name());
@@ -113,6 +114,7 @@ record CraftPlanCard(List<Row> rows) {
         }
         int invalid = errors + presets.errors();
         if (invalid > 0 && body.size() < 6) body.add(errors(invalid).draw());
+        if (!body.isEmpty() && toggle != Element.EMPTY) body.add(toggle);
         return body.isEmpty() ? Element.EMPTY : Ui.card(heading, body);
     }
 }

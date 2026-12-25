@@ -388,7 +388,7 @@ final class StorageMenu implements ClientMenus.Model {
         }
         long age = Math.max(0, drawnAt - page.seenMillis());
         String about = found.map(places -> places.size() + " found")
-                .orElseGet(() -> page.full() ? "Full" : page.free() + " free");
+                .orElseGet(() -> page.room());
         return new ItemPages.Page(place(id), id.label(), about + " · " + StorageCard.age(age),
                 age > StorageBrowser.stale(settings) ? Tone.WARNING : Tone.NEUTRAL, page.size(), known.items, found,
                 closed(id));

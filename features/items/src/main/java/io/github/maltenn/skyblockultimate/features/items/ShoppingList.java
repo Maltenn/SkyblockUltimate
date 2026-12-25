@@ -2,6 +2,8 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.command.ClipboardText;
+import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.hud.*;
 import io.github.maltenn.skyblockultimate.api.item.*;
@@ -17,7 +19,7 @@ import java.time.InstantSource;
 import java.util.*;
 
 @RegisterFeature(id = "items.shopping_list")
-public final class ShoppingList implements Feature {
+public final class ShoppingList implements Feature, ModCommands.Command {
     private static final String ID = "items.shopping_list";
     public static final Setting<String> ITEMS = Setting.text(ID + ".items", "").main();
     public static final Setting<Boolean> FOLLOW = Setting.toggle(ID + ".follow_plans", true);
@@ -49,11 +51,16 @@ public final class ShoppingList implements Feature {
     private CraftCosts costs;
     private InstantSource clock;
     private Tracker tracker;
+    private MenuPanels panels;
+    /** The clickable row in a recipe menu, and what it is about. */
+    private Element toggle = Element.EMPTY;
+    private String toggleKey = "", toggleText = "";
     private ValuePublisher<Long> targets, ready, count, units;
     private ValuePublisher<Double> cost, progress;
     private ValuePublisher<String> next;
     private ValuePublisher<ShoppingListCard> card;
     private ValuePublisher<ShoppingListSign> offer;
+    private ClipboardText clipboard;
     private ShoppingListSign sign;
     private ShoppingListPanel panel;
     private ShoppingListPlan previous;
@@ -90,9 +97,14 @@ public final class ShoppingList implements Feature {
         offer = context.own(values.publish(ShoppingListSign.OFFER));
         sign = new ShoppingListSign(clock);
         context.own(context.service(SignSuggestions.class).add(context.featureId(), sign));
-        context.own(context.service(MenuPanels.class).add(context.featureId(), contents -> panel == null
-                ? Element.EMPTY : panel.draw(contents.menu().orElse(null), settings.get(MENU),
-                settings.get(MULTIPLIER).intValue(), settings.get(BAZAAR))));
+        clipboard = context.service(ClipboardText.class);
+        panels = context.service(MenuPanels.class);
+        context.own(panels.add(context.featureId(), contents -> menuPanel(contents.menu().orElse(null)),
+                element -> element == toggle ? Optional.of(PanelPart.local(() -> toggle(toggleKey))) : Optional.empty()));
+        context.own(context.service(ModCommands.class).add(context.featureId(), "buy", this));
+        context.on(ItemKeyPressed.class, event -> {
+            if (event.action().equals("buy_list")) pick(event);
+        });
         var preview = Ui.card("Buy list", Ui.line("1,234× Wheat · 4.8k"), Ui.meter(0.4f));
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Buy list")
                 .placement(Placement.below(Id.of("items.supercraft_presets"), 4))
@@ -139,9 +151,103 @@ public final class ShoppingList implements Feature {
             sacks = value.orElse(null);
             dirty = true;
         }));
+        context.own(values.observe(StorageStock.STOCK, ignored -> dirty = true));
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> identify(id.orElse(null))));
         identify(values.get(SkyblockValues.PROFILE_ID).orElse(null));
         context.scheduler().every(20, this::refresh);
+    }
+
+    /** "64 in Backpack 3": the page with most of it, and how much the others hold. */
+    static String stored(List<StorageStock.Page> pages, String key) {
+        StorageStock.Page most = null;
+        long best = 0, all = 0;
+        for (var page : pages) {
+            long here = 0;
+            for (var entry : page.entries()) if (entry.priceKey().equals(key)) here += entry.count();
+            all += here;
+            if (here > best) {
+                best = here;
+                most = page;
+            }
+        }
+        if (most == null) return "";
+        return ShoppingListCard.count(best) + " in " + (most.storage().equals("backpack") ? "Backpack " : "Ender Chest ")
+                + most.number() + (all > best ? " · " + ShoppingListCard.count(all - best) + " elsewhere" : "");
+    }
+
+    private Element menuPanel(Menu menu) {
+        String key = settings.get(MENU) ? ShoppingListPanel.recipe(menu, prices).orElse(null) : null;
+        if (key != null) {
+            String text = ShoppingListBook.lists(settings.get(ITEMS), key, ShoppingListBook.name(prices, key))
+                    ? "Take off buy list" : "Add to buy list";
+            if (!key.equals(toggleKey) || !text.equals(toggleText)) {
+                toggleKey = key;
+                toggleText = text;
+                toggle = Ui.line(text);
+            }
+        } else toggle = Element.EMPTY;
+        if (key == null) toggleKey = "";
+        var body = panel == null ? Element.EMPTY : panel.draw(menu, settings.get(MENU),
+                settings.get(MULTIPLIER).intValue(), settings.get(BAZAAR), toggle);
+        return body != Element.EMPTY || toggle == Element.EMPTY ? body : Ui.card(toggle);
+    }
+
+    private void toggle(String key) {
+        if (!key.isEmpty()) alerts.line(change(key, 1), 2);
+    }
+
+    /** Puts an item on the list or takes it off, and says so. */
+    private String change(String key, long amount) {
+        String name = ShoppingListBook.name(prices, key);
+        var next = ShoppingListBook.toggle(settings.get(ITEMS), key, name, amount);
+        if (next.isEmpty()) return "The buy list holds " + PinList.MOST + " items";
+        settings.set(ITEMS, next.get().text());
+        panels.refresh();
+        return name + (next.get().pinned() ? " is on the buy list" : " is off the buy list");
+    }
+
+    /** The key over an item in any menu, a Forge recipe's too. */
+    private void pick(ItemKeyPressed event) {
+        String name = WikiTitles.clean(event);
+        String key = event.item().map(prices::priceKey).filter(id -> !id.isBlank())
+                .or(() -> prices.idForName(name)).orElse(null);
+        alerts.line(key == null ? name.isEmpty() ? "Point at an item" : name + " can't go on the buy list"
+                : change(key, 1), 2);
+    }
+
+    /** {@code /sbu buy Enchanted Bread 64}, the same again to take it off, or {@code clear}. */
+    @Override public String run(String input) {
+        if (input.isEmpty()) return settings.get(ITEMS).isBlank() ? "Name an item, then how many" : "Buy list: "
+                + String.join(", ", ShoppingListBook.resolve(settings.get(ITEMS), "", prices, recipes).goals().stream()
+                .map(g -> ShoppingListCard.count(g.amount()) + "× " + ShoppingListBook.name(prices, g.key())).toList());
+        if (input.equalsIgnoreCase("copy")) {
+            if (previous == null || previous.leaves().isEmpty()) return "Nothing left to buy";
+            return clipboard.write(previous.leaves().stream().map(l -> l.units() + "x " + l.name())
+                    .collect(java.util.stream.Collectors.joining("\n"))) ? "Buy list copied" : "Clipboard unavailable";
+        }
+        if (input.equalsIgnoreCase("clear")) {
+            settings.set(ITEMS, "");
+            return "Buy list cleared";
+        }
+        var amount = java.util.regex.Pattern.compile("(?<name>.+?)[ :](?<count>[\\d.,]+[kKmMbB]?)").matcher(input);
+        // A name may end in a number, so the whole text goes first.
+        String name = input;
+        long count = 1;
+        var book = ShoppingListBook.resolve(ShoppingListBook.targetKey(input), "", prices, recipes);
+        if (book.goals().isEmpty() && amount.matches()) {
+            name = amount.group("name");
+            count = PinList.parse("x:" + amount.group("count")).pins().stream().findFirst()
+                    .map(PinList.Pin::goal).filter(OptionalLong::isPresent).map(OptionalLong::getAsLong)
+                    .orElseThrow(() -> new IllegalArgumentException("How many? " + amount.group("count")));
+            book = ShoppingListBook.resolve(ShoppingListBook.targetKey(name), "", prices, recipes);
+        }
+        if (book.goals().isEmpty()) return "Unknown item: " + name;
+        return change(book.goals().getFirst().key(), count);
+    }
+
+    @Override public List<String> suggest(String typed) {
+        if (typed.length() < 2) return List.of("clear", "copy");
+        return RecipeBook.suggestions(recipes, prices, typed);
     }
 
     private void identify(String id) {
@@ -206,7 +312,8 @@ public final class ShoppingList implements Feature {
             if (entry.isEmpty() || entry.get().readMillis() < 0) return held;
             return new CraftPlanner.Stock(held.amount(), held.mark(),
                     SackCard.age(Math.max(0, now - entry.get().readMillis())));
-        }, settings.get(PRICE).equals("order"), settings.get(DEPTH).intValue());
+        }, settings.get(PRICE).equals("order"), settings.get(DEPTH).intValue(),
+                key -> stored(values.get(StorageStock.STOCK).map(StorageStock::pages).orElse(List.of()), key));
         var plan = inputs.plan(book);
         if (plan.targets().isEmpty()) {
             clear();

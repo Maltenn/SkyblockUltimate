@@ -106,7 +106,7 @@ class SupercraftPresetsTest {
         var size = panels.update(new MenuContents(menu, List.of()), Themes.MODERN, new ElementLayout(new FixedWidthMeasurer()));
         var found = new java.util.HashSet<String>();
         for (int y = 0; y < size.height(); y++) panels.partAt(size.width() / 2f, y)
-                .ifPresent(part -> found.add(part.click().orElseThrow().command()));
+                .ifPresent(part -> part.click().ifPresent(b -> found.add(b.command())));
         return found;
     }
 
@@ -162,6 +162,45 @@ class SupercraftPresetsTest {
         game.kernel().features().refresh();
         for (var key : List.of(COUNT, TARGETS_READY, TARGETS_DONE, NEXT_TARGET, MISSING_ITEMS, MISSING_COST,
                 LOCKED_TARGETS, SAVED_RECIPES, CRAFTED_SESSION, CARD)) assertTrue(values.get(key).isEmpty(), key.toString());
+    }
+
+    @Test
+    void anUnopenedRecipeComesFromTheCatalogueAndTheForgeCounts() {
+        profile(1);
+        game.prices().name("ENCHANTED_DIAMOND_BLOCK", "Enchanted Diamond Block").name("REFINED_DIAMOND", "Refined Diamond");
+        settings.set(TARGETS, "Refined Diamond:2");
+        assertEquals(1, values.get(COUNT).orElseThrow());
+        assertEquals(102400, values.get(MISSING_ITEMS).orElseThrow());
+        game.kernel().events().post(new InventorySnapshot(Map.of(0, ItemReader.read(
+                Map.of("id", "ENCHANTED_DIAMOND_BLOCK"), "Enchanted Diamond Block", List.of(), 4).orElseThrow())));
+        assertEquals(0, values.get(MISSING_ITEMS).orElseThrow());
+        assertTrue(values.get(CARD).orElseThrow().rows().getFirst().value().contains("ready to forge ×2")
+                || values.get(CARD).orElseThrow().rows().getFirst().value().contains("check stock"),
+                values.get(CARD).orElseThrow().rows().toString());
+    }
+
+    @Test
+    void aClickPlansTheOpenRecipeAndStops() {
+        profile(1);
+        settings.set(AMOUNTS, "2");
+        recipe(HAVE);
+        assertTrue(panel().contains("Plan this recipe"), panel());
+        clickLast();
+        assertEquals("SCYTHE", settings.get(TARGETS));
+        assertTrue(panel().contains("Stop planning"), panel());
+        clickLast();
+        assertEquals("", settings.get(TARGETS));
+    }
+
+    private void clickLast() {
+        var panels = game.services().menuPanels();
+        for (int i = 0; i < 20; i++) panels.tick();
+        var menu = game.kernel().services().get(SkyblockState.class).menu();
+        var size = panels.update(new MenuContents(menu, List.of()), Themes.MODERN, new ElementLayout(new FixedWidthMeasurer()));
+        var found = new java.util.LinkedHashSet<Runnable>();
+        for (int y = 0; y < size.height(); y++) panels.partAt(size.width() / 2f, y).flatMap(p -> p.local()).ifPresent(found::add);
+        // The craft plan's own card stands above the buy list's.
+        found.iterator().next().run();
     }
 
     @Test

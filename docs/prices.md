@@ -445,6 +445,11 @@ from the item list, without its dye and trim, until you open its page. Equipment
 character, so Equipment Sets keep their icons, as does a set with an item the game cannot draw. The
 model is a picture: nothing is equipped and nothing is sent. `performance.armor` does not strip it.
 
+**Page and All.** Beside Armor Sets, **Page** (default) shows this page's sets side by side on your character, three in a row,
+with the slot number, a check for the worn set and a star for favourites. Point at one for its card; its column lights up
+in the menu. **All** is the list of every page. A click on the switch changes it (`view`). With `model` off, or beside
+Equipment Sets, there is only the list.
+
 At GUI scale 4 on a 1080p screen the side list may find no room (#1130); the hover card fits.
 
 Armor page buttons use the platform rate limit. One deliberate left click sends at most one
@@ -1095,7 +1100,8 @@ reading. Hold details for disabled pets and missing inputs.
 
 **Shared XP an hour.** While you play, each sharing pet's part of your skill XP is added up. The rate shows
 as `~12k/h` until a look into the menu confirms it. Every look compares the sum with the exact XP the pets
-gained, and the difference is kept per profile (apart for Diana's time) as a correction. So pet items,
+gained, and the difference is kept per profile (apart for Diana's time) as a correction. When her perk starts or ends,
+XP so far keeps the old correction and that stretch teaches nothing. So pet items,
 the Pet XP Buff and whatever a patch changes need no table of ours, and the `~` goes. Each pet shows what it
 gained since the look before and how long its next level takes. `items.exp_share_xp_per_hour` holds the sum.
 A pet's own skill comes from `data/items/pet_skills.tsv`, built with
@@ -1305,6 +1311,8 @@ the old item sells at its quoted value.
 | budget | 0 | Coins up to 100 billion, zero uses the purse |
 | include_recomb | on | Compare recombobulation |
 | alert_per_mp | 0 | Whole coins per MP, zero disables alerts |
+| show | all | What the card and the slot numbers list: all, new or upgrades. The switch on the card changes it |
+| click | market | A click on a row searches the item in the Bazaar or Auction House (one command), or asks to open its wiki page |
 
 | Value under `accessory.` | Meaning |
 | --- | --- |
@@ -1315,6 +1323,7 @@ the old item sells at its quoted value.
 | best, best_mp | Top label and gain |
 | best_cost, best_coins_per_mp | Top price and rate when priced |
 | plan_mp, plan_cost | Gain and coins when a plan fits |
+| not_enriched | Legendary and Mythic accessories without an enrichment, on the pages read |
 
 | Trigger | Fields | When |
 | --- | --- | --- |
@@ -1328,11 +1337,14 @@ the old item sells at its quoted value.
 - Does an NPC trade or the forge keep a recombobulator? Crafting does (reported on the Hypixel forums).
 - Does the slot counter always exclude dyes? The recording shows 129 owned, 129 used and 34 dyes.
 - Is the Abicase +19 contact-based?
+- Do all Legendary and Mythic accessories take an enrichment? Rift Prism is left out, Special ones are not counted.
 
 ### Not done yet
 
-No full-screen search, filters, wiki actions, milestone pricing, contact forecasts,
-enrichment or reforge advice. Power Stones belong to `items.power_stones`.
+**Rows.** Point at one to compare its tiers and light up its slot in the bag. The list turns to its next rows on a click on
+`1–6 of 43 · more`. On NPC profiles a click asks to open the wiki page set in Wiki lookup. **Not enriched** names what has no enrichment.
+
+No advice on which enrichment to take, contact forecasts or accessory reforges. Power Stones belong to `items.power_stones`.
 Follow up by sharing the MP table through the API and letting everyday read the bag header total.
 
 ## Power Stones (#626, `items.power_stones`)
@@ -1644,6 +1656,10 @@ seconds to recover the cost. The green #1 marks the best affordable choice. Gold
 a faster return worth saving for. Hover for the comparison and hold Shift for the model,
 including Cookie Buff and other costs (Barn, Shrine and Hand-Baked). These three add no
 passive production. The panel and HUD disappear when no production upgrades remain.
+
+**Rabbit Barn.** A full barn crushes every new rabbit. The menu gives the count (`386/398`) and each NEW RABBIT line adds one,
+across warps. One line comes when `barn_room` places are left (3, 0 is off) and one when it is full, and the panel shows
+**Barn** while it is that low. `items.chocolate_barn_room` and the trigger `items.chocolate_barn_low` serve rules.
 
 Base Chocolate (B) times Total Multiplier should agree with production within 0.5%.
 Otherwise the panel says `rates unchecked`. Permanent multiplier M keeps Cookie Buff and
@@ -2058,7 +2074,7 @@ menu: amber means full, pale means never opened. The Storage menu itself gets no
 the buttons.
 
 **`/sbu storage [words]`** shows every page at once from anywhere: one scrolling view with each Ender Chest page,
-backpack, Rift Storage page and the Personal Vault as its real item grid, with its free slots and age (amber from
+backpack, Rift Storage page and the Personal Vault as its real item grid, with its free slots (item count for the Vault: its locked slots look empty to us) and age (amber from
 `items.storage_preview.stale_hours` on). Pages never opened stand at the end as a title line that says so, also
 while searching, since the item could be in one. Typing searches: pages without a match go, the other items on the
 rest are dimmed. Pointing at an item shows its tooltip with its worth. A press on a page opens it and leaves the
@@ -2941,7 +2957,12 @@ empties it, and the usual drops above.
 Check the base XP: collect one raw and one compacted stack without boosts and compare, first of all the
 items listed above as odd. Check Enchanted Sugar's skill, and whether MOAR SKILLZ counts for minions.
 
-Outside #514 are second drops of mob minions, daily hopper or shipping coins, in-world markers and an island-wide
+**Second drops.** What lies beside the main item in the storage (carrots and potatoes with rotten flesh) counts into items
+and coins per hour in the share it has there, once 64 of the main item lie in it. Before that, and in an emptied minion,
+the main item stands alone. Flower, Fishing, Mushroom, Gravel and Inferno Minions give one thing *instead of* another, so theirs
+are not added on top.
+
+Outside #514 are daily hopper or shipping coins, in-world markers and an island-wide
 income overview, which would need readings from every minion.
 
 ## Inferno minion
@@ -2988,7 +3009,9 @@ names cancelled vanilla clicks as disallowed. Its drop and salvage exception doe
 cover menu clicks. With `guard` on, `guard_grade` sets the minimum (any by default, epic or
 legendary). It stops only the player's first local fuel or pickup click and shows the stack
 cost when known. Repeat within three seconds to proceed. It sends nothing, changes no packets
-and never moves items. Collect All, cursor placement and shift-clicks from inventory pass.
+and never moves items. A shift-click from your inventory asks too when it would put a different fuel in
+place of the one that burns (any item with a "Minion Fuel" line, from NotEnoughUpdates-REPO's item lore,
+not checked live). The same fuel, Collect All and placing with the cursor pass.
 
 **Recording needed.** Use the optional Inferno playtest step. Capture both slots' names, IDs,
 lore and remaining time, the storage layout and Collect All update order. Compare action times
@@ -3228,16 +3251,28 @@ and `done` for the whole list. The small line lasts three seconds. Warps reset t
 **Not verified yet.** Check recipe slots on 26.4, order sign amounts with the panel open,
 tooltip clearance and sack read timing using the Buy list playtest.
 
-**Not done yet.** Menu, key and REI/JEI pinning, a list command, clipboard, Forge and Kat
-planning, storage, backpack and museum counts and special yield bonuses remain open.
+**Adding an item.** In a recipe menu click **Add to buy list** beside it, and again to take it off. Or bind
+**Hovered item on buy list** (Controls, unbound) and press it over any item in a menu, a Forge recipe's too. Or type `/sbu buy Enchanted Bread 64`; the same again takes it off, `/sbu buy` reads the list,
+`/sbu buy clear` empties it and `/sbu buy copy` puts what is left on the clipboard, one item a line.
+
+**Forge.** Goals plan through Forge recipes as well as crafting, with the time of each: `Forge 2x Refined Diamond · 8h each`.
+The Forge is only one route: buying the finished item wins when it costs less.
+
+**In storage.** Under a missing item, `64 in Backpack 3 · 10 elsewhere` says where storage pages you opened held some.
+It is not counted as in hand, since neither a craft nor Supercraft reaches it.
+
+**Not done yet.** Kat upgrades (another feature), museum counts and special yield bonuses. REI and JEI have their own
+favourites, so their recipe screens get no button.
 
 ## Craft plans (items.supercraft_presets)
 
 Buy list's `follow_plans` uses these targets automatically and lists the purchases separately.
 
 Open a recipe once to teach this profile its ingredients, output and lock state.
-Only menus with the Supercraft button and at least one ingredient count. There is
-no recipe repository. Reopen a recipe to refresh it after a game update. The book
+Only menus with the Supercraft button and at least one ingredient count. A target whose recipe you never
+opened is planned from the bundled recipes (NotEnoughUpdates-REPO, MIT), Forge recipes included; your own reading
+replaces it. **Plan this recipe** beside an open recipe adds it to the targets and **Stop planning** takes it out;
+the row shows while the craft plan card has something to say there. Reopen a recipe to refresh it after a game update. The book
 holds 150 recipes and 400 unlocks. Open collection menus to learn which tiers
 unlock recipes and see progress such as **Ice X · 70.8%**. A reached tier with a
 locked recipe may have another requirement.
@@ -3632,8 +3667,10 @@ neither cap comes from the data repository.
 **Seen today** adds the pre-tax coins in your instant buys, instant sales, buy order setups
 and sell offer setups since 00:00 UTC. Each trade counts up to 2,147,483,647 coins. Details
 show any excess as **Not counted**. Flips, claims and cancellations leave the total alone.
-Trades made elsewhere or while tracking was off are missing. The tracker saves each profile
-separately and holds trades in memory until the profile ID arrives.
+Trades made elsewhere or while tracking was off are missing. All your profiles share one total, as in
+SkyHanni, which stores it per player; each profile's file keeps a copy of the whole day. The Alpha network
+counts apart. Trades wait in memory until the profile ID arrives. Whether Hypixel really counts the
+limit per player is not checked live.
 
 Tracking and the Bazaar panel are on by default. Under `items.bazaar_limit`, `panel` controls
 the panel and `panel_from` sets its minimum share (50%, range 0–100). **For the Bazaar playtest,
@@ -3725,8 +3762,10 @@ and only applies if you opened the menu. A bid gets one claim line at the
 late edge, skipped if you return over ten minutes late. After that, details
 can show one estimated end marked `~`, 31 SkyBlock days (37,200 seconds)
 later, capped at the term boundary. This requires Stock Exchange on the
-mayor or minister. Estimates never cause alerts or supply countdown values.
-There is no new-round announcement or countdown for an unseen auction.
+mayor or minister. Estimates never supply countdown values, and cause no line but the optional one below.
+For a round nobody opened, details show an estimated end at the end of the SkyBlock month, as SkyHanni does, once you
+have looked at the auction on this profile. `new_round` (off) adds one line as a round starts, also without that,
+and `items.stonks_started` tells rules. Coming back later than ten minutes into a round says nothing.
 
 **Needs recording during Stock Exchange.** No local recording covers this
 auction. Check all menu and chat text, especially the position, final rank,
@@ -3795,8 +3834,9 @@ expired orders, insufficient funds and trade limits print. Those messages have n
 
 ### Not done yet
 
-Forge recipes and crafts sold only at the Auction House are not followed. Co-op accounting, Auction House flips, price advice,
-a clickable session switch and trade warnings are outside this feature.
+Forge recipes count like crafts, with the coins the Forge asks. The card shows session and total at once, so there is no switch.
+
+Crafts sold only at the Auction House are not followed. Co-op accounting, Auction House flips, price advice and trade warnings are outside this feature.
 
 ## Bazaar market panel (items.bazaar_graph)
 
@@ -3987,7 +4027,7 @@ In every group the SkyBlock Menu star (`SKYBLOCK_MENU`, SkyHanni `ItemUtils.kt`)
 | Potion Bag, Basket of Seeds, Nether Wart Pouch, Trick or Treat Bag | Anything but potions, seeds and crops, Nether Wart, and Spooky candy | SkyHanni `HideNotClickableItemsFeature.kt` |
 | Stats & Equipment, Equipment Sets | Known types that cannot be worn | SkyHanni `CurrentEquipmentApi.kt`, `HideNotClickableItemsFeature.kt` |
 | Attribute Fusion | Items without attributes | SkyHanni `HideNotClickableItemsFeature.kt` |
-| Composter | Weapons, tools, armor and accessories only. Which crops and fuels it takes has no proven list | Verified menu title |
+| Composter | Weapons, tools, armor, accessories, and Bazaar products that are neither organic matter nor fuel | Verified menu title, list below |
 | Motes Grubber and shops in the Rift | Items without a Motes price in Hypixel's item list | SkyHanni `HideNotClickableItemsFeature.kt`, Skyblocker `McGrubberUpdater.java` |
 | Rift Transfer Chest | Items without a Rift-Transferable, Rift-Exportable or Rift-Exported line | SkyHanni `UtilsPatterns.kt` |
 | Fossil Excavator, Research Center, Birdfeeder | Anything but chisels and scrap, fossils, and bird food | SkyHanni `FossilExcavatorApi.kt`, `HideNotClickableItemsFeature.kt` |
@@ -4017,6 +4057,10 @@ list proves 92 of 101, because they also work before the first download.
 Its `hide_npc_sell` names items that are fine to sell to an NPC. It is left out: our rule already
 knows what an NPC buys and what is worth more at the Bazaar.
 Gear that nothing lists for salvage stays bright, because the lists lack some that works, such as Kuudra armor.
+
+**What composts.** The same script writes the Composter rows: the crops and fuels of SkyHanni-REPO `constants/Garden.json`
+(MIT), everything our recipes craft from those crops, and Fine Flour. An item that is no Bazaar product, such as a
+new crop, stays bright, and so does everything until Bazaar prices load.
 
 **Unknown never dims.** Items without a SkyBlock ID stay bright. Missing Bazaar data or a
 missing type line skips that check. Independent evidence such as soulbound lore still applies.

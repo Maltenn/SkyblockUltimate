@@ -71,7 +71,7 @@ final class CraftPlanner {
     record Missing(Item item, long units, Stock stock) {}
     record Quote(OptionalDouble coins, String hint) {}
     record Target(String name, boolean resolved, long goal, long crafts, List<Missing> missing,
-                  Map<String, Long> first, List<String> locks, Stock weakest, String hint, Quote cost) {
+                  Map<String, Long> first, Set<String> forged, List<String> locks, Stock weakest, String hint, Quote cost) {
         boolean done() {
             return resolved && crafts == 0;
         }
@@ -132,7 +132,7 @@ final class CraftPlanner {
             var recipe = book.resolve(pin.query(), lookup);
             if (recipe.isEmpty()) {
                 String hint = book.unlock(pin.query()).map(u -> "unlocks at " + u.label()).orElse("open its recipe once");
-                targets.add(new Target(pin.query(), false, 0, 0, List.of(), Map.of(), List.of(),
+                targets.add(new Target(pin.query(), false, 0, 0, List.of(), Map.of(), Set.of(), List.of(),
                         new Stock(0, "?", ""), hint, new Quote(OptionalDouble.empty(), "")));
                 continue;
             }
@@ -146,7 +146,7 @@ final class CraftPlanner {
             leftover(item, crafts, r.output(), shortfall);
             var leaves = List.copyOf(branch.leaves.values());
             leaves.forEach(m -> merge(all, m));
-            targets.add(new Target(r.item().name(), true, goal, crafts, leaves, branch.first,
+            targets.add(new Target(r.item().name(), true, goal, crafts, leaves, branch.first, Set.copyOf(branch.forged),
                     List.copyOf(branch.locks), branch.weakest, "", quote(leaves)));
         }
         var missing = List.copyOf(all.values());
@@ -156,6 +156,8 @@ final class CraftPlanner {
     private final class Branch {
         private final Map<String, Missing> leaves = new LinkedHashMap<>();
         private final Map<String, Long> first = new LinkedHashMap<>();
+        /** The steps, and the target itself, that need the Forge. */
+        private final Set<String> forged = new HashSet<>();
         private final List<String> locks = new ArrayList<>();
         private final Set<String> ancestors = new HashSet<>();
         private Stock weakest = new Stock(0, "", "");
@@ -164,6 +166,7 @@ final class CraftPlanner {
             if (crafts == 0) return;
             String name = recipe.item().name();
             ancestors.add(name);
+            if (recipe.forge()) forged.add(name);
             if (recipe.locked()) {
                 String label = book.unlock(name).map(CraftPlanUnlocks.Unlock::label).orElse(name);
                 if (!locks.contains(label)) locks.add(label);

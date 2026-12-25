@@ -62,7 +62,8 @@ public final class CustomLook implements Feature, ModCommands.Command {
         }
     }
 
-    private record Step(String key, Look previous, Map.Entry<String, Look> evicted) {}
+    /** @param evicted the step that brings back the look this change pushed out of a full list, or null */
+    private record Step(String key, Look previous, Step evicted) {}
 
     @Override public void activate(FeatureContext context) {
         this.context = context;
@@ -150,7 +151,14 @@ public final class CustomLook implements Feature, ModCommands.Command {
             var restored = new LinkedHashMap<>(current);
             restored.remove(key);
             if (step.previous != null) restored.put(key, step.previous);
-            if (step.evicted != null) restored.putFirst(step.evicted.getKey(), step.evicted.getValue());
+            // Unless that item got a new look, or its old one back, since.
+            if (step.evicted != null && !restored.containsKey(step.evicted.key) && undo.steps.remove(step.evicted)) {
+                restored.putFirst(step.evicted.key, step.evicted.previous);
+            }
+            if (restored.size() > ItemLooks.LIMIT) {
+                var oldest = restored.pollFirstEntry();
+                undo.add(new Step(oldest.getKey(), oldest.getValue(), null));
+            }
             handle.set(Collections.unmodifiableMap(restored));
             return "Look restored.";
         }
@@ -185,7 +193,9 @@ public final class CustomLook implements Feature, ModCommands.Command {
         if (!next.equals(Look.ORIGINAL)) changed.put(key, next);
         var evicted = changed.size() > ItemLooks.LIMIT ? changed.pollFirstEntry() : null;
         handle.set(Collections.unmodifiableMap(changed));
-        undo.add(new Step(key, current.get(key), evicted));
+        Step pushed = evicted == null ? null : new Step(evicted.getKey(), evicted.getValue(), null);
+        if (pushed != null) undo.add(pushed);
+        undo.add(new Step(key, current.get(key), pushed));
         return next.equals(Look.ORIGINAL) ? "Original look restored." : "Look updated.";
     }
 

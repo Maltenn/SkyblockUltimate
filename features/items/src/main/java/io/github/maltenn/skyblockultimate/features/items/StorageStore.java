@@ -269,8 +269,10 @@ final class StorageStore {
         visited(id);
         tell();
         if (moved) {
-            triggers.fire(SAVED, Map.of("kind", id.kind().id, "page", (long) id.number(),
-                    "used", (long) page.used(), "free", (long) page.free(), "full", page.full()));
+            var fields = new HashMap<String, Object>(Map.of("kind", id.kind().id, "page", (long) id.number(),
+                    "used", (long) page.used(), "full", page.full()));
+            if (page.counted()) fields.put("free", (long) page.free());
+            triggers.fire(SAVED, Map.copyOf(fields));
         }
     }
 

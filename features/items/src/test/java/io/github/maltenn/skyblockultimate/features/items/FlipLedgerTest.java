@@ -207,6 +207,14 @@ class FlipLedgerTest {
     }
 
     @Test
+    void theForgesOwnPriceCountsToo() {
+        recipes(new FlipCrafts.Way(1, java.util.Map.of("ENCHANTED_COAL", 2L), 50));
+        chat("Claimed 2x Enchanted Coal worth 600 coins bought for 300 each!");
+        var sale = (Sale) chat("Sold 1x Coal for 1,000 coins!");
+        assertEquals(650, sale.result().cost(), .001);
+    }
+
+    @Test
     void severalStepsAndNoCircles() {
         recipes(new FlipCrafts.Way(160, java.util.Map.of("ENCHANTED_COAL", 1L)));
         chat("Claimed 100x Enchanted Coal worth 30,000 coins bought for 300 each!");

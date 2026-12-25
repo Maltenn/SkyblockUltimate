@@ -157,7 +157,16 @@ class MenuFocusRulesTest {
         assertEquals(Optional.of(NON_WEARABLE), in(MenuFocusRules.Group.EQUIPMENT, iron));
         assertTrue(in(MenuFocusRules.Group.EQUIPMENT, unread).isEmpty());
         assertEquals(Optional.of(NO_COMPOST), in(MenuFocusRules.Group.COMPOSTER, helmet));
-        assertTrue(in(MenuFocusRules.Group.COMPOSTER, iron).isEmpty());
+        assertTrue(in(MenuFocusRules.Group.COMPOSTER, iron).isEmpty(), "nothing proves it before the Bazaar loads");
+        var sold = new MenuFocusRules.PriceFacts() {
+            @Override public boolean loaded() { return true; }
+            @Override public boolean product(String id) { return !id.equals("NEW_CROP"); }
+        };
+        assertEquals(Optional.of(NO_COMPOST), reason(iron, MenuFocusRules.Group.COMPOSTER, sold));
+        for (String id : List.of("WHEAT", "ENCHANTED_HAY_BALE", "INK_SACK:3", "INK_SACK-3", "FINE_FLOUR", "CONDENSED_FERMENTO",
+                "BIOFUEL", "VOLTA", "OIL_BARREL", "SUNFLOWER_OIL", "ENCHANTED_SEEDS", "NEW_CROP")) {
+            assertTrue(reason(gear(id, "", Map.of()), MenuFocusRules.Group.COMPOSTER, sold).isEmpty(), id);
+        }
         assertEquals(Optional.of(NO_ATTRIBUTES), in(MenuFocusRules.Group.FUSION, helmet));
         assertTrue(in(MenuFocusRules.Group.FUSION, gear("H", "HELMET", Map.of("attributes", Map.of("mana", 2)))).isEmpty());
         assertTrue(in(MenuFocusRules.Group.EXCAVATOR, gear("SUSPICIOUS_SCRAP", "", Map.of())).isEmpty());

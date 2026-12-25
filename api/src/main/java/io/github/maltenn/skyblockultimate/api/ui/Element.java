@@ -113,8 +113,8 @@ public sealed interface Element {
     }
 
     /**
-     * A set of armor on the player's own model: helmet, chestplate, leggings and boots. Only one shows
-     * per frame, so give it to one card at a time. Where the model cannot be drawn, the icons show.
+     * A set of armor on the player's own model: helmet, chestplate, leggings and boots. Each one
+     * on screen costs an entity draw a frame, so show a dozen at most. Where the model cannot be drawn, the icons show.
      */
     record WornSet(List<WornPiece> pieces, float width, float height) implements Element {
         public WornSet {
