@@ -207,7 +207,7 @@ the title and size only. Check the optional Harp step in The Park.
 | [Fann pet training](#fann-pet-training) | Training offer and comparison beside an open slot | `items.pet_leveling.fann` and `items.pet_leveling.fann_compare` (both on) |
 | `items.bazaar_quantity` | Affordable instant buys and buy orders, with Tab presets | `bazaar_quantity.panel`, `.sign`, `.presets`, `.reserve_k`, `.budget_k`, `.margin_percent`, `.order_price` |
 | `items.pet_xp` | Level progress, XP to next and max, active pet rate and ETA, overflow at cap | `pet_xp.enabled` (on), `.shift_only` (off), `.show_overflow` (on) |
-| `items.dungeon_quality` | Drop quality out of 50 and floor tier on dungeon items, quality on slots (stars keep their slot). No values | `dungeon_quality.tooltip`, `.tier`, `.slot`, `.slot_min` |
+| `items.dungeon_quality` | Drop quality out of 50 and floor tier on dungeon items, quality on slots (stars keep their slot). No values | `dungeon_quality.tooltip`, `.tier`, `.slot`, `.slot_min`, `.sought` |
 | `items.dungeon_salvage` | Safe-to-salvage and keep marks on dungeon drops in Salvage, Ophelia and Booster Cookie, guard on keepers, value `dungeon_salvage.blocked` | `dungeon_salvage.marks`, `.tooltip`, `.guard`, `.safe_value`, `.keep_quality`, `.keep_starred`, `.keep_shiny` |
 | `items.rarity_background` | Rarity behind the item, purely visual with no values, triggers or HUD widget | `rarity_background.enabled`, `.shape`, `.opacity`, `.min_rarity`, `.colors`, `.menus`, `.inventory`, `.hotbar`, `.pets`, `.recomb_mark`, `.over_menu_look` |
 | `items.fuel_bar` | Drill fuel and Pickonimbus uses on the vanilla durability bar, with low percentages in container slots | `fuel_bar.drills`, `fuel_bar.pickonimbus`, `fuel_bar.warn_percent` |
@@ -2019,13 +2019,29 @@ and white on the slot.
 
 ### Settings
 
-`items.dungeon_quality.enabled` defaults to on across SkyBlock. The four settings below
+`items.dungeon_quality.enabled` defaults to on across SkyBlock. The five settings below
 share the `items.dungeon_quality.` prefix. Cached slots refresh once a second.
 
 - `tooltip` shows the roll and Shiny mark (on).
 - `tier` includes the floor band in the tooltip (on).
 - `slot` shows quality on unstarred items in container screens (on).
 - `slot_min` sets the lowest visible slot roll (0–50, default 0). The tooltip stays visible below it.
+- `sought` puts a gold **M7** in the top left corner of sought-after armor (off). It sits beside the roll or the star count.
+
+### Sought-after armor (#1490)
+
+The list holds one piece: a **Skeleton Master Chestplate** with 50/50 and tier 10. The source is our own count of all Buy It Now
+offers in Hypixel's open auction data on 2026-12-25 (40,712 offers, 166 of them this chestplate). These are asking prices, not sales.
+
+| Skeleton Master Chestplate | Offers | Cheapest |
+| --- | --- | --- |
+| 50/50 from M7 (tier 10) | 17 | 110M, 119M, 128M |
+| 50/50 from a lower floor | 42 | 2M, 2M, 2.5M (without stars) |
+| 45 to 49 from M7 | 7 | 10M, 15.6M, 20M |
+
+SkyHanni has the same single piece in an open pull request (#5524). Other pieces had one to six such offers, too few to call them
+sought after: the Skeleton Master Helmet asks 8M, Bouncy pieces 97M with one or two sellers. A piece joins the list
+(`DungeonQualityReading.SOUGHT`) only with a new count.
 
 ### Not verified yet
 
