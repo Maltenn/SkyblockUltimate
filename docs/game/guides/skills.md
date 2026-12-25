@@ -333,4 +333,5 @@ What Social opens is in [private-island.md](private-island.md#social-skill).
 
 1. How many Taming points one point of skill XP gives. MCW says only that it depends on skill and pet type; the Skills page says "a quarter" for pets, the Pets page says otherwise.
    A recording of the skill menu before and after a session can answer it.
-2. Real XP per hour after 0.27.2 for Combat and after 0.28 for Fishing. No source we could read has measured it.
+2. Real XP per hour after 0.27.2 for Combat and after 0.28 for Fishing below the Crimson Isle. No source we could read has measured it; for the Crimson Isle there is
+   [one counted session](fishing.md#fishing-xp-per-creature): 2.72M an hour before Wisdom, by an endgame player.
