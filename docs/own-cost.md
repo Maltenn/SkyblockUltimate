@@ -910,7 +910,7 @@ The rows are from the lanes, each measured alone; the features that landed on ma
   Bazaar needs a heap of 9 MB to read instead of 69. `LongSessionTest` holds what the mod keeps to 26 MB and its growth to 2 MB.
 - **Drawing.** `:bench` does not see `platform/`; measure it with `-PsbuMarks=world` (frames and ticks), `-PsbuMarks=`
   (marks, reads) and `-PsbuCost` (bytes, elements and vertices per screen). Compare runs with the same flags only. Marks
-  out of view are not handed to the game (`ViewCone`); long lines and beams are checked in pieces. A name tag, tab line or
+  out of view are not handed to the game (`ShapeSight`). A name tag, tab line or
   slot is read again only when its component or stack is another object, and all of them every 100 ticks. An outline's
   copies share one placing of letters (`TextCopies`). `QuadBatch` stores two corners per rectangle until a turned one joins;
   never split a batch for it. In a mixin on a hot path use `@ModifyVariable` or `@Inject`, not `@WrapOperation`: it boxes

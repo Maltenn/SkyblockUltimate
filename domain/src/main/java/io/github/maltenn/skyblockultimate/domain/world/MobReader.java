@@ -217,7 +217,7 @@ public final class MobReader {
                 patterns.compiled(JERRY_OWNER), patterns.compiled(SlayerTags.CHIEF));
         owners.begin(patterns.compiled(JERRY_OWNER));
         List<Object> basis = List.of(self, patterns.compiled(SPAWNED_BY), patterns.compiled(BOSS_LINE), patterns.compiled(NAME),
-                patterns.compiled(JERRY_OWNER), patterns.compiled(DojoPatterns.TAG));
+                patterns.compiled(JERRY_OWNER), patterns.compiled(DojoPatterns.TAG), patterns.compiled(SlayerTags.CHIEF));
         if (!basis.equals(knownBasis)) {
             knownBasis = basis;
             known.clear();
@@ -460,14 +460,9 @@ public final class MobReader {
             spawnedBy = owners.get(name.name());
         }
         boolean own = spawnedBy.isPresent() && spawnedBy.get().equalsIgnoreCase(self);
-<<<<<<< HEAD
         return new Mob(id, name.name(), name.level(), name.health(), name.max(),
-                boss, spawnedBy, own, lines, feet, box);
-=======
-        return Optional.of(new Mob(id, name.name(), name.level(), name.health(), name.max(),
                 // An Alpha Chief has the owner line of its Packmaster, but it is not the boss.
-                boss && !name.chief(), spawnedBy, own, lines, feet, box));
->>>>>>> origin/main
+                boss && !name.chief(), spawnedBy, own, lines, feet, box);
     }
 
     /** Reads {@code 2,000}, {@code 1.5k}, {@code 15M} or {@code 2B}. */

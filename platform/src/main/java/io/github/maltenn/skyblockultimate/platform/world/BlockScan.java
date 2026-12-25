@@ -262,7 +262,6 @@ final class BlockScan {
         return result;
     }
 
-<<<<<<< HEAD
     /** The blocks with these ids. Features keep asking for the same ones, so each list is looked up once. */
     private Set<Block> blocks(Set<String> ids) {
         var known = wanted.get(ids);
@@ -278,17 +277,13 @@ final class BlockScan {
         return result;
     }
 
-    private void capture(LivingEntity entity, Block block, String kind, Set<String> ids, List<SeenEntity> seen) {
-        String name = GameIds.of(block);
-=======
     private static void capture(LivingEntity entity, Block block, String kind, Set<String> ids, List<SeenEntity> seen) {
         capture(entity, block, kind, null, ids, seen);
     }
 
     private static void capture(LivingEntity entity, Block block, String kind, Double yaw, Set<String> ids,
             List<SeenEntity> seen) {
-        String name = id(block);
->>>>>>> origin/main
+        String name = GameIds.of(block);
         if (ids.contains(name)) {
             seen.add(new SeenEntity(entity.getId(), kind, name, entity.getX(), entity.getY(), entity.getZ(), 0, 0,
                     null, null, yaw, null));

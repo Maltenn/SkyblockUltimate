@@ -118,16 +118,10 @@ public final class ItemCatalog {
                     // A skin only shows on a player head; some entries carry one with another material.
                     modern = "minecraft:player_head";
                 }
-<<<<<<< HEAD
                 // Interned: the price tables, the recipes and the features' own lists name the same items.
                 String key = id.toUpperCase(Locale.ROOT).intern();
                 items.put(key, upgrades.one(new ItemAppearance(modern.intern(), skin, color(string(item, "color")),
-                        bool(item, "glowing"))));
-=======
-                String key = id.toUpperCase(Locale.ROOT);
-                items.put(key, new ItemAppearance(modern, skin, color(string(item, "color")), bool(item, "glowing"),
-                        model(string(item, "item_model"))));
->>>>>>> origin/main
+                        bool(item, "glowing"), model(string(item, "item_model")))));
                 // Some head skins are shared (Overflux and the Dungeon Master Key). For a
                 // stand, prefer a deployable to a generic item regardless of catalogue order.
                 skin.flatMap(ItemCatalog::textureHash).ifPresent(hash -> {
