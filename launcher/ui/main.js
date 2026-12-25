@@ -199,6 +199,7 @@ const FAILURES = [
   [/still running/i, "The game is still running. Close it first."],
   [/sign-in has expired|Sign in first|Invalid session/i, "Sign in again to play.", "signin"],
   [/Sign-in was cancelled/i, "Sign-in was cancelled.", "signin"],
+  [/Sign-in needs port/i, "Another program blocks the sign-in. Restart the PC, then try again.", "signin"],
   [/Sign-in timed out/i, "Sign-in took too long. Try again.", "signin"],
   [/Still working on the files/i, "Still working. Wait a moment."],
   [/disk is full|no space left|StorageFull|QuotaExceeded|os error (28|39|112)\b/i, "Your disk is full. Free some space, then try again.", "retry"],
@@ -393,6 +394,15 @@ function fileRow(f) {
 
 let loading = false;
 let offline = false; // the last mod list came from the saved copy
+/** Says what still works without a connection; gone again once there is one. Never over another message. */
+function offlineNote() {
+  const said = $("result").textContent;
+  if (said && !/^Offline\b/.test(said)) return;
+  if (!offline) { if (said) show(""); return; }
+  if (state?.installed) return show(state.account ? "Offline: your installed version is ready." : "Offline. Connect to sign in.");
+  show("Offline. Connect to install.", "", { act: "retry" });
+  retry = () => { show(""); content = null; loadContent(); };
+}
 /** `again` after an update: the list may have changed since the launcher opened. */
 async function loadContent(again = false) {
   if ((content && !again) || loading) return;
@@ -402,10 +412,7 @@ async function loadContent(again = false) {
     const m = await invoke("load_manifest");
     $("content-hint").textContent = m.offline ? `Offline · Minecraft ${m.minecraft}` : `Minecraft ${m.minecraft}`;
     offline = !!m.offline;
-    if (offline && !busy && !running && !$("result").textContent) {
-      show(state?.installed ? "Offline: your installed version is ready." : "Offline. Connect to install.", "", state?.installed ? {} : { act: "retry" });
-      retry = () => { show(""); content = null; loadContent(); };
-    }
+    if (!busy && !running) offlineNote();
     if (content && JSON.stringify(content) === JSON.stringify(m.files)) return;
     content = m.files;
     countMods();
@@ -669,7 +676,10 @@ listen("game-exit", async ({ payload }) => {
   await refresh();
 });
 
-listen("account-changed", () => refresh());
+listen("account-changed", async () => {
+  await refresh();
+  if (offline) loadContent(true); // signed in, so there is a connection again
+});
 
 /* A reload would forget the running game and its play time, and half an install. */
 addEventListener("keydown", (e) => {
