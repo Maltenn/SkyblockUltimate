@@ -140,7 +140,7 @@ class NpcShopProfitTest {
                 trade("CAP", "Gold Bottle Cap", "Rusty Coin x512", "Busted Belt Buckle x64", "Old Leather Boot x8"),
                 trade("JUNK", "Junk Talisman", "Rusty Coin x32"));
         String text = panel(shop);
-        assertEquals(2, text.split("no price", -1).length - 1, text);
+        assertEquals(2, text.split("No price", -1).length - 1, text);
         assertTrue(text.indexOf("Junk Talisman") < text.indexOf("Junk Artifact"));
         assertEquals(1L, game.session().values().get(PRICED).orElseThrow());
         assertTrue(mark(shop).isEmpty());
