@@ -24,6 +24,8 @@ final class DianaSources {
     record Step(Source source, double have, Long cost) {
         double missing() { return source.full() - have; }
 
+        double perPoint() { return cost == null ? Double.POSITIVE_INFINITY : cost / missing(); }
+
         Element row() {
             String way = cost != null ? DianaCrownCard.compact(cost) : have > 0 || source.price().isEmpty() ? source.how() : "";
             return Ui.row(source.name(), "+" + DianaGearCard.number(missing()) + (way.isEmpty() ? "" : " · " + way), Tone.ACCENT);
@@ -132,6 +134,22 @@ final class DianaSources {
         if (steps.size() > ROWS) rows.add(Ui.hint("+" + (steps.size() - ROWS) + " more"));
         for (var source : ALL) if (source.perk() && source.stat().equals(stat) && !hide.contains(source.id())
                 && !have.containsKey(source.key())) rows.add(Ui.hint(source.name() + "? Open Tasks ➜ Event"));
+        return card(stat, rows);
+    }
+
+    /** Without Diana: only Magic Find, without her own perks, and the fewest coins for a point first. */
+    Element anyDay(Menu menu, Set<String> hide, Function<String, Optional<CraftQuote>> quotes) {
+        var title = LineMatch.of(TITLE, menu.title());
+        if (title == null || !title.group(1).equals("Magic Find") || !known("Magic Find")) return Element.EMPTY;
+        var steps = steps("Magic Find", hide, quotes).stream().filter(step -> !step.source().perk())
+                .sorted(Comparator.comparingDouble(Step::perPoint)).toList();
+        var rows = new ArrayList<Element>();
+        for (var step : steps.stream().limit(ROWS).toList()) rows.add(step.row());
+        if (steps.size() > ROWS) rows.add(Ui.hint("+" + (steps.size() - ROWS) + " more"));
+        return card("Magic Find", rows);
+    }
+
+    private static Element card(String stat, List<Element> rows) {
         return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header(stat, Ui.chip("Still missing", Tone.ACCENT)), rows);
     }
 
