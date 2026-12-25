@@ -233,7 +233,7 @@ public final class SpiritLeap implements Feature {
     private Element row(Target t, MapCard map) {
         var spans = new ArrayList<Span>();
         boolean badge = settings.get(CHIPS) && t.cls().isPresent();
-        String role = badge ? "" : t.cls().map(cls -> cls.display).orElse("?");
+        String role = badge ? "" : t.cls().map(cls -> cls.display).orElse("Class unknown");
         if (t.level().isPresent()) role += (badge ? "Lv " : " ") + t.level().getAsInt();
         if (!role.isEmpty()) spans.add(Span.of(" · " + role, Tone.NEUTRAL.text()));
         if (t.status() == Status.DEAD) {

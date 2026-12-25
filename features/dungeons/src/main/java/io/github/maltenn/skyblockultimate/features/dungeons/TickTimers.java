@@ -371,7 +371,7 @@ public final class TickTimers implements Feature {
     }
 
     private static Element lagRow(String label, Double value) {
-        if (value == null) return Ui.row(label, "?", Tone.NEUTRAL);
+        if (value == null) return Ui.row(label, "Not known", Tone.NEUTRAL);
         return Ui.row(label, SplitTime.signed(Math.round(value * 10) * 100, false, "−") + "s",
                 value >= 1 ? Tone.DANGER : value >= .3 ? Tone.WARNING : Tone.NEUTRAL);
     }

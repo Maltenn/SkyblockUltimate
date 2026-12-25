@@ -395,7 +395,7 @@ public final class CrimsonMinibosses implements Feature {
                     yield Ui.row(row.name, "in " + window, row.earliest <= display.remind ? Tone.WARNING : Tone.NEUTRAL);
                 }
                 case DUE -> Ui.row(row.name, "Probably alive", Tone.WARNING);
-                case UNKNOWN -> Ui.row(row.name, "–", Tone.NEUTRAL);
+                case UNKNOWN -> Ui.row(row.name, "Not seen", Tone.NEUTRAL);
             });
         }
         return Ui.card("Minibosses", rows.toArray(Element[]::new));

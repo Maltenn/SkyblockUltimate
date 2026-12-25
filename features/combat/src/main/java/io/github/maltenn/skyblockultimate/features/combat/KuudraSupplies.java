@@ -193,7 +193,7 @@ public final class KuudraSupplies implements Feature {
         String count = fuel ? reader.get(PILES).orElse(0L).toString()
                 : reader.get(DONE).orElse(0L) + "/" + reader.get(TOTAL).orElse(6L);
         var rows = new ArrayList<Element>();
-        rows.add(Ui.row("Nearest crate", reader.get(DISTANCE).map(d -> d + " m").orElse("–")));
+        rows.add(Ui.row("Nearest crate", reader.get(DISTANCE).map(d -> d + " m").orElse("Not seen")));
         if (carrying) rows.add(Ui.line("Carrying a crate"));
         if (phase.equals("build")) rows.add(Ui.row("Phase", "Build"));
         return Ui.card(Ui.header(fuel ? "Fuel" : "Supplies", Ui.value(count, tone)), rows);

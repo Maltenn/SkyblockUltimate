@@ -237,6 +237,7 @@ public final class Terracotta implements Feature {
         var header = Ui.header("Terracotta", Ui.value(timer));
         if (card.next == null) return Ui.card(header, List.of());
         if (!card.available) return Ui.card(header, List.of(Ui.hint("Cannot tell when they come back")));
+        if (card.waiting == 0) return Ui.card(header, List.of());
         return Ui.card(header, List.of(
                 Ui.row("Next in", card.next, card.warning ? Tone.WARNING : Tone.NEUTRAL),
                 Ui.row("Respawning", Integer.toString(card.waiting), Tone.NEUTRAL)));

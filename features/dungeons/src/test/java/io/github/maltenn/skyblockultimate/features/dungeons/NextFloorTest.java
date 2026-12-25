@@ -274,7 +274,7 @@ class NextFloorTest {
     @Test
     void malik() {
         open("Convert to Dungeon Item", item(13, "ASPECT_OF_THE_DRAGON", "Aspect of the Dragons"));
-        assertTrue(beside().contains("Cata 12") && beside().contains("?"), beside());
+        assertTrue(beside().contains("Cata 12") && beside().contains("Not seen yet"), beside());
         open("Dungeoneering", item(12, null, "Catacombs IX"));
         open("Convert to Dungeon Item", item(13, "ASPECT_OF_THE_DRAGON", "Aspect of the Dragons"));
         assertTrue(beside().contains("Cata 12") && beside().contains("Cata 9"), beside());

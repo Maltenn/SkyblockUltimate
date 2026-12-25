@@ -244,7 +244,7 @@ public final class NextFloor implements Feature {
         int level = known() ? book.level() : -1;
         if (needed == 0 || level >= needed) return Element.EMPTY;
         return Ui.card(Ui.header("Once converted"), Ui.row("Needs", "Cata " + needed, Tone.WARNING),
-                Ui.row("You have", level < 0 ? "?" : "Cata " + level));
+                Ui.row("You have", level < 0 ? "Not seen yet" : "Cata " + level));
     }
 
     /** What the last clear changed or the next floor needs, and the bonus clears left. */

@@ -53,7 +53,7 @@ record RunSummary(String floor, long seconds, long score, String rank, boolean w
         }
         DungeonRun.ownSecrets(values).ifPresent(rows::add);
         values.get(ChestProfit.BEST).ifPresent(tier -> rows.add(Ui.row(tier + " chest",
-                values.get(ChestProfit.BEST_PROFIT).map(p -> ChestProfitCard.number(p) + " profit").orElse("?"), Tone.SUCCESS)));
+                values.get(ChestProfit.BEST_PROFIT).map(p -> ChestProfitCard.number(p) + " profit").orElse("No price"), Tone.SUCCESS)));
         rows.addAll(NextFloor.rows(values));
         String name = floor.isEmpty() ? "Catacombs" : "Catacombs " + floor;
         return Ui.card(Ui.header(name, seconds > 0 ? Ui.value(DungeonRun.clock(seconds)) : Element.EMPTY), rows);

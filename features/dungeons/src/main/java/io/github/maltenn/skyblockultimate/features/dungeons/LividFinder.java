@@ -53,7 +53,7 @@ public final class LividFinder implements Feature {
             if (!label.equals("Found")) rows.add(Ui.value(label, tone));
             if (hitIn > 0) rows.add(Ui.row("Can be hit in", hitIn + "s"));
             if (wrong > 0) rows.add(Ui.row("Wrong kills", Long.toString(wrong)));
-            if (changes > 1) rows.add(Ui.row("Colour changes", Long.toString(changes)));
+            if (changes > 1) rows.add(Ui.row("Color changes", Long.toString(changes)));
             return Ui.card(Ui.header("Livid", Ui.value(distance == null ? color : color + " · " + distance + " m")), rows);
         }
     }
