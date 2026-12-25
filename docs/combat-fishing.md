@@ -7299,6 +7299,11 @@ The card shows the target number, stop count, progress, distance and last lap.
 Hold the HUD details key for best lap, skipped stops and stops per minute over
 the latest ten reaches, available after three.
 
+**Making a route:** `world.ordered_route.blocks` (off) marks the blocks that stand in the line from
+the last stop you reached to the next, from eye height (`sneak_aim`: sneaking) to the middle of the
+target block. Only blocks you have in sight are marked, so walk along the line to find the rest. A
+mined block loses its mark within a few seconds on a long line. Grass, torches and water do not count.
+
 ### Commands
 
 | Command | Does |

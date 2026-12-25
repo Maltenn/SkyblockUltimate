@@ -2009,12 +2009,14 @@
             "At each corner /sbu waypoint add Zinc 1, then 3, 2, 4",
             "Use Tab to finish /sbu route optimize Zinc",
             "Run /sbu route structure Zinc 2. Warp away and back",
-            "Try /sbu route use with Zinc, Zinc short and Zinc check"
+            "Try /sbu route use with Zinc, Zinc short and Zinc check",
+            "Turn on Mark blocks between two stops, with a wall between"
           ],
           "judge": [
             "One line shows a shorter lap and blocks saved",
             "Only the original crosses. Both keep stop 1",
-            "Zinc check has two stops"
+            "Zinc check has two stops",
+            "Only the wall blocks you can see are red"
           ],
           "features": [
             "nav-route-tools"
@@ -5966,12 +5968,12 @@
             "Check the Essence tab and shop cost label",
             "Open the SkyBlock menu",
             "Click Heart of the Mountain",
-            "Hover two perks",
+            "Rest the pointer on two perks, compare the card",
             "Check tier, spent tokens and upgrade prices"
           ],
           "judge": [
             "Perk levels match the tree",
-            "Next level cost is right"
+            "Next level cost on the card is right"
           ],
           "features": [
             "mine-hotm",
@@ -6171,6 +6173,7 @@
             "Cross from one zone to another, wait 3 s each side",
             "Go down into the Magma Fields and back up",
             "Walk in and out of the Nucleus on all four sides",
+            "Turn on Zone names, stand in the middle of the Nucleus",
             "Stand on a border with F3 open in an open cave"
           ],
           "judge": [
@@ -6179,7 +6182,8 @@
             "Lines do not flicker on block faces",
             "Card names the zone ahead with the right arrow",
             "With Fill on: planes are soft, stone hides them",
-            "Nucleus lines stand where the sidebar changes"
+            "Nucleus lines stand where the sidebar changes",
+            "Each corner names the zone you find behind it"
           ],
           "features": [
             "mine-area-walls"

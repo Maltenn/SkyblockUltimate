@@ -1244,16 +1244,18 @@ goal, in which case the existing choice wins.
 ### Prices and totals
 
 `mining.hotm_cost` uses the per-profile ranks and last observed Cost lines from
-`mining.hotm`. Ordinary menu icons can lack the SkyBlock ID required for item
-tooltips, so the details appear beside the menu. Turn off `mining.hotm_cost.tooltip`
-(default on) to keep only Next / To max. Set `mining.hotm_cost.levels`
-(default 10, range 1–200) to plan a different number of upgrades.
+`mining.hotm`. The panel beside the menu stays short: pinned goals, the balance of
+each powder, the five cheapest next levels over all pages you opened (green: you can
+pay it) and what a reset gives back. The Core stays invested. Rows of a page you
+have not opened yet are left out with a hint.
 
-Spent shows the unlock token separately. The percentage measures powder invested
-against estimated total powder. Next N stops at the cap. Afford spends the current
-balances on that perk alone, including currency changes for Core. It measures
-funds only and does not check prerequisites. The Reset preview lists refundable
-powder and the observed spent token count. Core stays invested.
+Rest the pointer on a perk for its card: next level, the next N levels, to the
+maximum, spent with the share of the total powder, and how many levels you can
+afford. Turn it off with `mining.hotm_cost.tooltip` (default on). `mining.hotm_cost.levels`
+(default 10, range 1–200) sets N, which stops at the cap. A level that costs a token
+shows it. Affording spends the current balances on that perk alone, including
+currency changes for Core, and does not check prerequisites. When the menu asks for
+another price than our table the card says so and counts the later levels as an estimate.
 
 - `mining.hotm_spent_<type>` and `mining.hotm_to_max_<type>` include Core for
   `mithril`, `gemstone` and `glacite`. Visit every page. Numeric totals stay unset
@@ -2143,7 +2145,7 @@ is corrected independently. Learned coordinates carry across lobbies because onl
 
 The feature defaults on. Under `mining.area_walls.`, `lines` controls the grid,
 `fill` (off) adds a soft plane in the zone's colour behind it, seen from both sides and hidden by stone,
-`labels` its names, `floor` the Magma boundary, `nucleus` guidance inside the
+`labels` its names, `names` (off) the four zones in the corners of the Nucleus while you stand in it, `floor` the Magma boundary, `nucleus` guidance inside the
 Nucleus and `hud` the card. The card starts hidden in the HUD editor (#1118). Range (`range`) defaults to 8 blocks, adjustable
 from 4 to 48 with a 12-block floor display cap. Turn off `learn` to freeze
 the map. Share the `learned` text, paste a friend's or clear it to reset.
