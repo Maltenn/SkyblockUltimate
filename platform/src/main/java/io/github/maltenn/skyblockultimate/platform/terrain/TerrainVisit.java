@@ -117,12 +117,20 @@ final class TerrainVisit {
         Path file = file(folder, at);
         if (Files.exists(file)) {
             try (var in = Files.newInputStream(file)) {
-                if (!into.read(in, header)) LOG.info("Remembered ground of {} is from another version and starts anew", at.id());
+                if (!into.read(in, header) && !old(into, file)) {
+                    LOG.info("Remembered ground of {} is from another version and starts anew", at.id());
+                }
             } catch (IOException | RuntimeException e) {
                 LOG.warn("Remembered ground of {} cannot be read and starts anew: {}", at.id(), e.toString());
             }
         }
         opened = true;
+    }
+
+    private boolean old(TerrainBook into, Path file) throws IOException {
+        try (var in = Files.newInputStream(file)) {
+            return TerrainCodec.readOld(into, in, header, began, level.palettedContainerFactory(), level.getSectionsCount());
+        }
     }
 
     /** On the writer thread. */
