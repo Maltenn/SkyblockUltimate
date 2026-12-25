@@ -2373,6 +2373,7 @@ Hives are `minecraft:bee_nest` blocks without a `minecraft:birch_fence` above (S
 | `items.bazaar_order_price` | observed | SkyHanni BazaarOrderApi.kt · `Price per unit: 5.3 coins`. |
 | `items.bazaar_order_claim` | observed | SkyHanni BazaarOrderApi.kt · `To claim: 12x Wheat` or `1,234.5 coins to claim!`. |
 | `items.bazaar_order_owner` | observed | SkyHanni BazaarOrderApi.kt (ownerPattern) (audit 2026-12-21) · `By: [MVP+] Player` (co-op owner); `Owner:` and `Placed by:` kept |
+| `items.bazaar_order_partners` | observed | SkyHanni BazaarOrderTooltip.kt · `Vendors:`, `Single vendor:`, `Customers:`, `Single customer:` heads the list of players who traded with the order |
 | `items.bazaar_order_expiry` | observed | Skyblocker BazaarHelper.java · `Expires in 6h 15m` or `Order expired!`. |
 | `chat.bazaar.setup` | observed | SkyHanni BazaarApi.kt · `[Bazaar] Buy Order Setup! 64x Wheat for 320 coins!` or Sell Offer with total. |
 | `chat.bazaar.instant` | observed | SkyHanni BazaarApi.kt · `[Bazaar] Bought 1x Small Storage for 3,999.5 coins!` or `[Bazaar] Sold 1x Coal for 4.2 coins!` |
