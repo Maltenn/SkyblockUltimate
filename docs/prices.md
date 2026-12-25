@@ -100,7 +100,9 @@ enchanted books with one enchantment `ENCHANTMENT_<NAME>_<LEVEL>` (also the Baza
 pets `<TYPE>;<tier index>` (COMMON 0 to MYTHIC 5); runes `<NAME>_RUNE;<level>`; potions
 `POTION_<NAME>;<level>`; attribute shards `SHARD_<NAME>`, read from the item's name because its data does not say
 which shard it is. `Prices.idForName` also finds shards and single books, which Hypixel's item list does not hold, as
-long as the Bazaar trades them (`ProductNames`). Looting books are the products
+long as the Bazaar trades them (`ProductNames`). About a hundred names belong to several items (Cactus is the crop and a
+builder's block): the one the Bazaar trades wins, then an id without `BUILDER_`, then one an NPC buys (#1454). A list of sack items
+would change none of them (checked against all 111 on 2026-12-24). `catalogVersion()` moves on when the Bazaar has loaded. Looting books are the products
 `ENCHANTMENT_LOOTING_NEW_<LEVEL>`: Hypixel can still list the old ones, without orders. `Prices.value(item)` is the Bazaar sell price, else lowest BIN, else NPC.
 Pet leveling asks for `<TYPE>;<tier>+100` and `<TYPE>;<tier>+200` (NEU convention) and shows no profit until the data repository publishes those keys in its prices release ([data PR 4](https://github.com/Maltenn/SkyblockUltimate-Data/pull/4), waiting for Marc). They hold the cheapest pet that is at least that level; pets with a Tier Boost are left out.
 
