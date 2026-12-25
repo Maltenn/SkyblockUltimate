@@ -6,10 +6,12 @@ import io.github.maltenn.skyblockultimate.features.everyday.profile.ProfileSheet
 import java.util.*;
 
 final class ProfilePages {
-    static Set<Page> known(ProfileSheet sheet) {
+    static Set<Page> known(ProfileSheet sheet) { return known(sheet.rows(), sheet.worth(), sheet.mode()); }
+
+    static Set<Page> known(Map<String, Row> rows, long worth, String mode) {
         Set<Page> pages = EnumSet.noneOf(Page.class);
-        for (Row row : sheet.rows().values()) pages.add(row.page());
-        if (!pages.isEmpty() || sheet.worth() > 0 || !sheet.mode().isEmpty()) pages.add(OVERVIEW);
+        for (Row row : rows.values()) pages.add(row.page());
+        if (!pages.isEmpty() || worth > 0 || !mode.isEmpty()) pages.add(OVERVIEW);
         return pages;
     }
 

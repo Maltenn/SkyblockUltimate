@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
@@ -163,13 +164,18 @@ public final class TunnelsMap implements Feature {
         joinVeins();
     }
 
+    private boolean marked(Vec3 vein) {
+        for (var place : places) {
+            if (place.pos().distanceTo(vein) <= TunnelSpots.NEAR) return true;
+        }
+        return false;
+    }
+
     /** Bundled places after the player's own veins, without those a commission mark already stands for. */
     private void joinVeins() {
         veins = new ArrayList<>(seen);
         for (var v : unseen) {
-            if (places.stream().noneMatch(p -> p.pos().distanceTo(v.anchor()) <= TunnelSpots.NEAR)) {
-                veins.add(new Pin(v.gem().label(), v.anchor(), v.gem(), true));
-            }
+            if (!marked(v.anchor())) veins.add(new Pin(v.gem().label(), v.anchor(), v.gem(), true));
         }
         dirty = true;
     }

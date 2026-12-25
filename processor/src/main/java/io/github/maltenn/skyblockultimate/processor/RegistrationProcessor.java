@@ -193,28 +193,43 @@ public final class RegistrationProcessor extends AbstractProcessor {
                 .sorted().map(RegistrationProcessor::id).collect(Collectors.joining(", "))).append("),\n");
         out.append("                java.util.List.of(");
         String separator = "\n";
+        int index = 0;
         for (FeatureEntry feature : module.features) {
             out.append(separator).append("                        new ").append(API)
                     .append("feature.FeatureDescriptor(").append(id(feature.info.id())).append(", ")
                     .append(scope(feature.info)).append(", ")
                     .append(API).append("feature.RulesRating.").append(feature.info.rating().name()).append(", ")
                     .append(feature.info.enabledByDefault()).append(", ")
-                    // A lambda, not a method reference to a loaded class: the feature class is
-                    // loaded only when the feature first activates.
-                    .append("() -> new ").append(feature.className).append("(), ")
-                    .append("() -> java.util.List.<").append(API).append("setting.Setting<?>>of(")
-                    .append(feature.settings.stream().map(f -> feature.className + "." + f)
-                            .collect(Collectors.joining(", ")))
-                    .append("))");
+                    .append("new Make(").append(index).append("), new Settings(").append(index).append("))");
+            index++;
             separator = ",\n";
         }
-        out.append(")));\n    }\n}\n");
+        out.append(")));\n    }\n");
+        // By number, not two lambdas a feature: those are over a thousand classes to make while the game starts.
+        // Naming a feature's class here does not load it. That happens when the feature first activates.
+        supplier(out, "Make", API + "feature.Feature", module.features.stream()
+                .map(feature -> "new " + feature.className + "()").toList());
+        supplier(out, "Settings", "java.util.List<" + API + "setting.Setting<?>>", module.features.stream()
+                .map(feature -> "java.util.List.of(" + feature.settings.stream()
+                        .map(field -> feature.className + "." + field).collect(Collectors.joining(", ")) + ")").toList());
+        out.append("}\n");
         try (Writer writer = processingEnv.getFiler().createSourceFile(qualified, module.element).openWriter()) {
             writer.write(out.toString());
         } catch (IOException e) {
             error(module.element, "could not write " + qualified + ": " + e.getMessage());
         }
         return qualified;
+    }
+
+    /** A nested class that answers {@code get()} with the value of its number. */
+    private static void supplier(StringBuilder out, String name, String type, List<String> values) {
+        out.append("\n    private record ").append(name).append("(int index) implements java.util.function.Supplier<")
+                .append(type).append("> {\n        @Override\n        public ").append(type)
+                .append(" get() {\n            switch (index) {\n");
+        for (int i = 0; i < values.size(); i++) {
+            out.append("                case ").append(i).append(": return ").append(values.get(i)).append(";\n");
+        }
+        out.append("                default: throw new IllegalStateException();\n            }\n        }\n    }\n");
     }
 
     private static final String API = "io.github.maltenn.skyblockultimate.api.";

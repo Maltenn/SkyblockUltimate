@@ -197,6 +197,10 @@ final class ProfileCapture {
     long sackTotal;
 
     ProfileSheet build(ProfileSheet old, long now) {
+        return new ProfileSheet(1, old.key(), old.name(), mode, now, rows, skills, worth(), sackTotal);
+    }
+
+    long worth() {
         long total = sackTotal, armor = 0, wardrobe = 0;
         int pricedArmor = 0;
         for (var entry : rows.entrySet()) {
@@ -209,9 +213,7 @@ final class ProfileCapture {
             if (id.equals("wardrobe.value")) wardrobe = worth;
             if (entry.getValue().page() == INVENTORY || id.startsWith("items.equipment_")) total += worth;
         }
-        dirty = false;
         // wardrobe.value is the equipped set, already included when all four pieces are priced.
-        total += pricedArmor == 4 ? armor : Math.max(armor, wardrobe);
-        return new ProfileSheet(1, old.key(), old.name(), mode, now, rows, skills, total, sackTotal);
+        return total + (pricedArmor == 4 ? armor : Math.max(armor, wardrobe));
     }
 }

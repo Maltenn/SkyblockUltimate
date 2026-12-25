@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.skyblock.Election;
 import io.github.maltenn.skyblockultimate.api.skyblock.ElectionUpdated;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.FeatureToggles;
 import io.github.maltenn.skyblockultimate.core.Kernel;
 import io.github.maltenn.skyblockultimate.core.StandardServices;
@@ -66,6 +67,18 @@ public final class ReplayHarness {
         this(toggles, (Services) null, modules);
     }
 
+    /** Whom {@link CostMeter} charges for what a thread of its own does in the game: loading and saving files. */
+    public static final Id BACKGROUND = Id.of("background");
+
+    private static void background(Runnable task) {
+        Id before = CostMeter.enter(BACKGROUND);
+        try {
+            task.run();
+        } finally {
+            CostMeter.leave(before);
+        }
+    }
+
     /**
      * A harness with every service the game offers features: the HUD (measuring text at a fixed
      * width), triggers, alerts, trackers and the player's custom content, with files in
@@ -107,7 +120,7 @@ public final class ReplayHarness {
                     this::recordError, kernel.clientThread(), services.motion());
             kernel.services().register(Hud.class, hud);
             standard = new StandardServices(kernel, session.values(), hud, services.clock(), services.folder(),
-                    Runnable::run, problem -> errors.add("problem: " + problem));
+                    ReplayHarness::background, problem -> errors.add("problem: " + problem));
             standard.setOutput(new ClientOutput() {
                 @Override
                 public void chat(String text) {

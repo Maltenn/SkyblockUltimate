@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.bench;
 
 import com.sun.management.ThreadMXBean;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.module.ModuleProvider;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
@@ -146,7 +147,9 @@ public final class Bench {
         shares.print();
         Shares scenes = scenes(folder.resolve("scenes"), 2);
         scenes.print();
-        Stream.of(shares, scenes).flatMap(some -> Budget.over(some).stream())
+        Shares warps = Warps.shares(folder.resolve("warps"), 3);
+        Warps.print(warps);
+        Stream.of(shares, scenes, warps).flatMap(some -> Budget.over(some).stream())
                 .forEach(over -> System.out.println("OVER BUDGET " + over));
         memory(recordings, folder.resolve("memory"));
         System.out.printf(Locale.ROOT, "%n%-18s %8s %10s %10s %10s%n", "work", "count", "mean us", "worst us", "bytes");
@@ -203,7 +206,7 @@ public final class Bench {
         return fastest(rounds);
     }
 
-    private static Shares round(BiConsumer<Painter, Map<String, Cost>> play) {
+    static Shares round(BiConsumer<Painter, Map<String, Cost>> play) {
         Map<String, Cost> table = new TreeMap<>();
         meter = CostMeter.start();
         try {
@@ -212,7 +215,8 @@ public final class Bench {
             Map<String, List<CostMeter.Cost>> owners = new TreeMap<>();
             table.forEach((work, cost) -> {
                 counts.put(work, cost.count);
-                owners.put(work, work.endsWith(", panel") ? together(meter.costs(work)) : meter.costs(work));
+                owners.put(work, work.endsWith(", panel") ? together(AreaScenes.PANELS, meter.costs(work))
+                        : work.equals("diana held item") ? together(Scenes.HELD, meter.costs(work)) : meter.costs(work));
             });
             return new Shares(counts, owners);
         } finally {
@@ -221,11 +225,14 @@ public final class Bench {
         }
     }
 
-    /** {@link AreaScenes#PANELS} is what all panels take, layout included. The features stay in the list. */
-    private static List<CostMeter.Cost> together(List<CostMeter.Cost> costs) {
+    /**
+     * {@code all} is what everyone takes together: for {@link AreaScenes#PANELS} all panels, layout included, for
+     * {@link Scenes#HELD} all who read the item in the hand. The features stay in the list.
+     */
+    private static List<CostMeter.Cost> together(Id all, List<CostMeter.Cost> costs) {
         List<CostMeter.Cost> out = new ArrayList<>(costs);
-        out.removeIf(cost -> cost.owner().equals(AreaScenes.PANELS));
-        out.addFirst(new CostMeter.Cost(AreaScenes.PANELS, costs.stream().mapToLong(CostMeter.Cost::calls).sum(),
+        out.removeIf(cost -> cost.owner().equals(all));
+        out.addFirst(new CostMeter.Cost(all, costs.stream().mapToLong(CostMeter.Cost::calls).sum(),
                 costs.stream().mapToLong(CostMeter.Cost::nanos).sum(), costs.stream().mapToLong(CostMeter.Cost::bytes).sum()));
         return out;
     }
