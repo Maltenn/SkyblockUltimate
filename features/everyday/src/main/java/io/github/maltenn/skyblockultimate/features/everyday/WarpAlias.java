@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextInputs;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -47,6 +48,7 @@ public final class WarpAlias implements Feature, CommandAliases.Provider {
     private InstantSource clock;
     private WarpScrolls.Scroll asked;
     private long askedAt;
+    private boolean answered;
 
     @Override public void activate(FeatureContext context) {
         settings = context.service(Settings.class);
@@ -64,10 +66,22 @@ public final class WarpAlias implements Feature, CommandAliases.Provider {
             if (input.kind() == TextInputs.Kind.CHAT && input.text().startsWith("/")) asked(input.text().substring(1));
             return Optional.empty();
         }));
+        // Our line takes the place of the server's: one answer, not two.
+        context.own(context.service(ChatFilter.class).add(context.featureId(), line -> {
+            if (asked == null || !line.contains("fast travel destination")
+                    || !WarpScrolls.REFUSED.compiled().matcher(line).matches()) return ChatFilter.Decision.KEEP;
+            var scroll = asked;
+            asked = null;
+            if (clock.millis() - askedAt > ANSWER_MILLIS || !settings.get(LOCKED)) return ChatFilter.Decision.KEEP;
+            answered = true;
+            return ChatFilter.Decision.replace(scroll.line(prices.valueOf(scroll.itemId())));
+        }));
+        // Where chat lines cannot be replaced, say it after the server's line as before.
         context.own(context.service(ChatPatterns.class).on(context.featureId(), WarpScrolls.REFUSED, _ -> {
-            if (asked != null && clock.millis() - askedAt <= ANSWER_MILLIS && settings.get(LOCKED)) {
+            if (!answered && asked != null && clock.millis() - askedAt <= ANSWER_MILLIS && settings.get(LOCKED)) {
                 alerts.chat(asked.line(prices.valueOf(asked.itemId())));
             }
+            answered = false;
             asked = null;
         }));
         rebuild();
