@@ -1306,7 +1306,7 @@ class DianaBurrowsTest {
     }
 
     @Test
-    void aWarpForgetsMarkersAndTheSameSpotIsFoundAfresh() {
+    void aWarpKeepsWhatIsFoundAndTheSameSpotIsNoNews() {
         start(true);
         String id = "00000000-0000-0000-0000-000000000001";
         game.warp("mini2B", "hub", "Apple", id);
@@ -1315,11 +1315,16 @@ class DianaBurrowsTest {
         assertEquals(1L, values.get(KNOWN).orElseThrow());
         game.warp("mini3C", "hub", "Apple", id);
         equip();
-        assertTrue(shapes().isEmpty());
-        assertEquals(0L, values.get(KNOWN).orElseThrow());
+        // The burrow is the player's, not the lobby's.
+        assertEquals(1L, values.get(KNOWN).orElseThrow());
+        assertTrue(shapes().toString().contains("1 · Treasure"));
         assertTrue(cleared.isEmpty());
         treasure();
-        assertEquals(2, found.size());
-        assertTrue(shapes().toString().contains("1 · Treasure"));
+        assertEquals(1, found.size());
+        assertEquals(1L, values.get(KNOWN).orElseThrow());
+        game.warp("mini4D", "hub", "Pear", "00000000-0000-0000-0000-000000000002");
+        equip();
+        assertTrue(shapes().isEmpty());
+        assertEquals(0L, values.get(KNOWN).orElseThrow());
     }
 }
