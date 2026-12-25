@@ -262,7 +262,12 @@ public final class WorldShapeRenderer {
             out.addText(facing.at(behind, pixel * side, pixel), text, dark);
             out.addText(facing.at(behind, pixel * side, -pixel), text, dark);
         }
-        out.addText(at, text, style);
+        out.addText(at, text, new TextGizmo.Style(lighter(style.color()), style.scale(), style.adjustLeft()));
+    }
+
+    /** Half way to white: the mark's own colour stays recognisable, and thin letters do not sink into the outline. */
+    private static int lighter(int argb) {
+        return argb & 0xFF000000 | 0x808080 + (argb >> 1 & 0x7F7F7F);
     }
 
     private static void label(String text, Vec3 at, int color, float scale, boolean outline, boolean throughWalls, Facing facing) {
