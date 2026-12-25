@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pack browser mockup</title>
+<meta name="claude:search" content="Clickable mockup of an in-game pack browser for a Minecraft SkyBlock mod. Browse featured and community setups, open one, choose which parts to take, try it on the live screen, compare it with your own, keep it or go back, and share your own setup. Dark indigo, blocky game interface.">
+<style>
+/*SCENE_CSS*/
+:root{color-scheme:dark;--ease:cubic-bezier(.2,.8,.2,1);--world:url(/*WORLD*/);--ink:#edeeff;--soft:#c3c7ee;--muted:#9aa0d0;--key:#05061a;--acc:#7c74ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#090a18;color:var(--ink);font:500 16px/1.5 Oxanium,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0}button{cursor:pointer}
+header,footer{max-width:1240px;margin:auto;padding:22px 16px}
+header{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline}
+h1{font-size:32px;line-height:1.05;margin:0}header p{margin:0;color:var(--soft)}
+h2{font-size:24px;line-height:1.1;margin:0 0 16px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}.steps b{display:block;font-size:18px}.steps p{margin:4px 0 0;color:var(--soft)}
+@media(max-width:700px){.steps{grid-template-columns:1fr;gap:18px}}
+
+/* The game window. --u is one game pixel. */
+#game{--u:2.6px;position:relative;width:min(100%,1240px);margin:auto;height:calc(var(--u)*264);overflow:hidden;background:#0b0c20 var(--world) center/cover;image-rendering:pixelated;font-size:calc(var(--u)*8);line-height:calc(var(--u)*11)}
+#live{position:absolute;inset:0}
+.u{position:absolute;inset:calc(var(--u)*9) calc(var(--u)*14);display:flex;flex-direction:column;gap:calc(var(--u)*7);padding:calc(var(--u)*9) calc(var(--u)*10);background:linear-gradient(#1b1e40f8,#111328f8);box-shadow:0 0 0 var(--u) var(--key),inset var(--u) var(--u) #343a6c,inset calc(var(--u)*-1) calc(var(--u)*-1) #0b0c20;animation:up .2s var(--ease)}
+.u::before{content:"";position:absolute;inset:0 0 auto;height:var(--u);background:linear-gradient(90deg,#5b8cff,#a66bff)}
+@keyframes up{from{opacity:0;translate:0 calc(var(--u)*6)}}
+#game:has(#bar:not([hidden])) .u{display:none}
+.line{display:flex;align-items:center;gap:calc(var(--u)*5);flex:none}.line>.push{margin-left:auto}
+.b{--hi:#484f8c;--lo:#12142e;position:relative;min-height:calc(var(--u)*17);padding:0 calc(var(--u)*8);background:linear-gradient(#2d3260,#242850 45%,#1c1f42);color:var(--ink);white-space:nowrap;box-shadow:0 0 0 var(--u) var(--key),inset var(--u) var(--u) var(--hi),inset calc(var(--u)*-1) calc(var(--u)*-1) var(--lo);transition:translate .12s var(--ease)}
+.b:hover:not(:disabled){--hi:#8b85ff;background:linear-gradient(#414894,#2a2f66);translate:0 calc(var(--u)*-1)}.b:active{translate:0 var(--u)!important}
+.b.hero,.b[aria-pressed=true]{--hi:#b5b0ff;--lo:#4138ad;background:linear-gradient(#7a72fb,#5d55dc);color:#fff}
+.b:disabled{opacity:.5;cursor:default}
+.b.s{min-height:calc(var(--u)*14);padding:0 calc(var(--u)*6);font-size:calc(var(--u)*7)}
+.tabs{display:flex}.tabs .b{background:#0b0c20;color:var(--muted);--hi:#070818;--lo:#2b3060}.tabs .b[aria-pressed=true]{background:linear-gradient(#3c4280,#2d325e);color:#fff;--hi:#6d71c8;--lo:#12142e}
+.well{background:#0b0c20;box-shadow:inset var(--u) var(--u) #070818,inset calc(var(--u)*-1) calc(var(--u)*-1) #2b3060}
+input.well{height:calc(var(--u)*17);padding:0 calc(var(--u)*7);width:calc(var(--u)*110)}input::placeholder{color:var(--muted)}
+:focus-visible{outline:calc(var(--u)*1) solid #def5ff;outline-offset:var(--u)}
+.scroll{flex:1;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:#484f8c #0b0c20;padding:calc(var(--u)*2)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--u)*7)}
+.grid.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(var(--u)*6)}
+.pk{display:block;text-align:left;background:#0d0e22;box-shadow:0 0 0 var(--u) var(--key),0 0 0 calc(var(--u)*2) #2a2e55;transition:translate .14s var(--ease)}
+.pk:hover{box-shadow:0 0 0 var(--u) var(--key),0 0 0 calc(var(--u)*2) var(--acc);translate:0 calc(var(--u)*-1)}
+.pic{position:relative;overflow:hidden;background:#0b0c20 var(--world) center/cover;aspect-ratio:16/8.4}
+.grid.four .pic{aspect-ratio:16/8.8}
+.cap2{display:flex;align-items:center;gap:calc(var(--u)*5);padding:calc(var(--u)*4) calc(var(--u)*5)}
+.cap2>span{flex:1;display:block}.cap2 b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cap2 small,.mut{color:var(--muted);font-size:calc(var(--u)*6.6);line-height:calc(var(--u)*9)}.cap2 small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd{flex:none;display:block;width:calc(var(--u)*17);height:calc(var(--u)*17);background-size:100% 100%;image-rendering:pixelated;box-shadow:0 0 0 var(--u) var(--key)}
+.hd.big{width:calc(var(--u)*24);height:calc(var(--u)*24)}
+.new{color:#b7b4ff}
+.det{flex:1;display:grid;grid-template-columns:minmax(0,1fr) calc(var(--u)*138);gap:calc(var(--u)*9)}
+.det .left,.det .right{display:flex;flex-direction:column;gap:calc(var(--u)*6)}.det .pic{flex:1;aspect-ratio:auto;box-shadow:0 0 0 var(--u) var(--key)}
+.det h2{font-size:calc(var(--u)*11);line-height:calc(var(--u)*13);margin:0}
+.parts{display:flex;flex-direction:column}.parts label{display:flex;align-items:center;gap:calc(var(--u)*5);min-height:calc(var(--u)*13.5);cursor:pointer}
+.parts label span:last-child{margin-left:auto;color:var(--muted)}
+.parts input{appearance:none;flex:none;width:calc(var(--u)*18);height:calc(var(--u)*9);background:#0b0c20;box-shadow:0 0 0 var(--u) var(--key);position:relative;cursor:pointer}
+.parts input::after{content:"";position:absolute;inset:var(--u) auto var(--u) var(--u);width:calc(var(--u)*7);background:#8085b0;transition:translate .14s var(--ease)}
+.parts input:checked{background:var(--acc)}.parts input:checked::after{background:#fff;translate:calc(var(--u)*9)}.parts input:disabled{opacity:.35}
+.right .go{margin-top:auto;display:flex;gap:calc(var(--u)*6)}.right .hero{flex:1}
+.linkish{color:var(--muted);text-decoration:underline;text-underline-offset:.2em;font-size:calc(var(--u)*6.6)}
+.mine{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:calc(var(--u)*12)}.mine>div{display:flex;flex-direction:column;gap:calc(var(--u)*6)}
+.mine .pic{height:calc(var(--u)*72);flex:none;aspect-ratio:auto;box-shadow:0 0 0 var(--u) var(--key)}.mine h2{font-size:calc(var(--u)*9);line-height:calc(var(--u)*11);margin:0}
+.row2{display:flex;align-items:center;gap:calc(var(--u)*6);padding:calc(var(--u)*5);background:#0d0e22}.row2>span{flex:1}.row2 b,.row2 small{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:calc(var(--u)*4)}
+#bar{position:absolute;left:50%;top:calc(var(--u)*8);translate:-50%;display:flex;align-items:center;gap:calc(var(--u)*6);padding:calc(var(--u)*5) calc(var(--u)*7);background:#14172ff5;box-shadow:0 0 0 var(--u) var(--key),inset 0 var(--u) var(--acc);white-space:nowrap;z-index:3}#bar[hidden]{display:none}#bar.rgt{left:auto;right:calc(var(--u)*8);translate:none}#bar.lft{left:calc(var(--u)*8);translate:none}
+#say{position:absolute;right:calc(var(--u)*8);bottom:calc(var(--u)*8);max-width:80%;padding:calc(var(--u)*5) calc(var(--u)*8);background:#14172f;box-shadow:0 0 0 var(--u) var(--key),inset var(--u) 0 var(--acc);z-index:4;transition:opacity .2s;opacity:0;pointer-events:none}#say.on{opacity:1}
+.none{padding:calc(var(--u)*20);text-align:center;color:var(--muted)}
+.sp{position:absolute;left:0;top:0;transform-origin:0 0;letter-spacing:0}
+@media(max-width:700px){#game{height:calc(var(--u)*400)}.u{inset:calc(var(--u)*4)}.grid,.grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}.det,.mine{grid-template-columns:1fr;overflow:hidden auto}.det .pic{flex:none;height:calc(var(--u)*118)}.line{flex-wrap:wrap}#bar{flex-wrap:wrap;width:92%;justify-content:center;white-space:normal}.right .go{margin-top:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><h1>Pack browser</h1><p>Click around: open a pack, try it, compare, keep it. All names and numbers are samples.</p></header>
+<div id="game"><div id="live"></div><div class="u" id="ui"></div><div id="bar" hidden></div><div id="say" role="status"></div></div>
+<footer><h2>What it takes</h2><div class="steps">
+<div><b>Featured, no server</b><p>We check each creator's pack and ship it with the signed data the mod already downloads. Viewers type one word, like /sbu pack kelpie.</p></div>
+<div><b>Community, with the server</b><p>Players share under their Minecraft name. It needs our online service to be open, sign-in to share, and a report button.</p></div>
+<div><b>Launcher and website</b><p>The same packs before the game starts, and a link a creator can put under a video.</p></div>
+</div></footer>
+<script>
+{
+/*SCENE_JS*/
+const $=(s,n=document)=>n.querySelector(s), game=$("#game"), ui=$("#ui"), live=$("#live"), bar=$("#bar");
+const codec=new StyleCode(/*BUILDER*/), LOOKS=/*LOOKS*/;
+const base=k=>codec.read(LOOKS[k]).values;
+const S_="appearance.style.",G="appearance.game_ui.",C="appearance.chat.";
+const look=(k,o={})=>({...base(k),...o});
+// Cards of a pack for one place: icon, name, value, then tone, fill and a second row.
+const c=(icon,name,value,tone,fill,sub)=>({icon,name,value,tone,fill,sub});
+const HUB=[c("clock","Dark Auction","12m","gold"),c("ingot","Coins per hour","2.4M","green")];
+const DUN=[c("bone","Next","Blood room"),c("star","Score","287","gold",.95,["Secrets","9 of 12"]),c("chest","Crypts","4 of 5")];
+const FARM=[c("hoe","Farming","184k XP/h","",.64,["Level 39","3h 10m"]),c("carrot","Coins per hour","18.2M","green"),c("clock","Contest","4m 20s","gold")];
+const MINE=[c("gem","Commission","72%","",.72,["Goblins","Dwarven Village"]),c("dust","Powder per hour","612k","green"),c("clock","Forge","38m")];
+const FISH=[c("rod","Fishing","96k XP/h","",.4),c("drop","Since last rare","214","gold"),c("coin","Coins per hour","6.1M","green")];
+const SLAY=[c("sword","Voidgloom IV","1m 12s","",.8,["Kills left","120"]),c("star","Meter","64%","gold",.64)];
+const P=[
+ {id:"kelpie",name:"Clear and quiet",by:"Kelpie",tag:"Dungeons",hue:"star",f:1,used:4120,when:"2 days ago",v:look("overhaul",{[S_+"card_look"]:"line",[S_+"card_opacity"]:46,[C+"lines"]:5}),at:"left",cards:{Dungeon:DUN,Hub:HUB},n:[64,1,38,3,5,0]},
+ {id:"tobin",name:"Tobin's farm",by:"Tobin",tag:"Farming",f:1,used:2870,when:"last week",v:look("lite",{[S_+"accent"]:"blue",[S_+"card_look"]:"badge",[G+"scoreboard_style"]:"tiles"}),at:"right",cards:{Garden:FARM,Hub:HUB},n:[88,1,41,2,4,26]},
+ {id:"mossy",name:"Old school",by:"Mossy",tag:"All-round",f:1,used:1954,when:"3 weeks ago",v:look("classic"),at:"left",cards:{Hub:HUB,Dungeon:DUN},n:[37,1,12,0,1,0]},
+ {id:"ravel",name:"Deep mining",by:"Ravel",tag:"Mining",f:1,used:1610,when:"yesterday",v:look("overhaul",{[S_+"accent"]:"violet",[S_+"card_look"]:"ring",[G+"scoreboard_style"]:"ledger"}),at:"low",cards:{Mines:MINE,Hub:HUB},n:[71,1,33,4,2,48]},
+ {id:"pipkin",name:"Eel season",by:"Pipkin",tag:"Fishing",f:1,used:930,when:"4 days ago",v:look("lite",{[S_+"card_look"]:"number",[G+"scoreboard_style"]:"header"}),at:"right",cards:{Fishing:FISH,Hub:HUB},n:[52,1,20,1,6,9]},
+ {id:"oona",name:"One more boss",by:"Oona",tag:"Slayers",f:1,used:1205,when:"last week",v:look("overhaul",{[S_+"card_look"]:"tiles",[G+"scoreboard_style"]:"header_receipt"}),at:"mid",cards:{Slayer:SLAY,Hub:HUB},n:[60,1,25,2,7,0]},
+ {id:"a1",name:"Tiny HUD",by:"Wrenlet",tag:"All-round",used:812,d:9,when:"last week",v:look("lite",{[S_+"card_look"]:"bare",[S_+"text_only"]:true}),at:"left",cards:{Hub:HUB},n:[22,1,14,0,0,0]},
+ {id:"a2",name:"F7 healer",by:"Dunmar",tag:"Dungeons",used:640,d:1,when:"yesterday",v:look("classic",{[S_+"card_look"]:"line"}),at:"right",cards:{Dungeon:DUN},n:[49,1,30,0,0,0]},
+ {id:"a3",name:"Sunflower lane",by:"Hazelnut_",tag:"Farming",used:533,d:3,when:"3 days ago",v:look("overhaul",{[S_+"card_look"]:"number"}),at:"mid",cards:{Garden:FARM},n:[41,1,17,0,0,0]},
+ {id:"a4",name:"Glacite route",by:"Orrin",tag:"Mining",used:418,d:2,when:"2 days ago",v:look("lite",{[S_+"accent"]:"violet"}),at:"low",cards:{Mines:MINE},n:[35,1,19,0,0,0]},
+ {id:"a5",name:"Lava only",by:"Bram",tag:"Fishing",used:377,d:6,when:"6 days ago",v:look("classic",{[G+"scoreboard"]:true,[G+"scoreboard_style"]:"tiles"}),at:"left",cards:{Fishing:FISH},n:[28,1,11,0,0,0]},
+ {id:"a6",name:"Blaze nights",by:"Sable",tag:"Slayers",used:291,d:4,when:"4 days ago",v:look("overhaul",{[S_+"accent"]:"blue",[S_+"card_look"]:"badge"}),at:"right",cards:{Slayer:SLAY},n:[33,1,22,0,0,0]},
+ {id:"a7",name:"Bonzo's fan",by:"Quill",tag:"Dungeons",used:120,d:0,when:"today",v:look("lite",{[S_+"card_look"]:"ring"}),at:"low",cards:{Dungeon:DUN},n:[44,1,24,0,0,0]},
+ {id:"a8",name:"Just the clock",by:"Fennick",tag:"All-round",used:96,d:0.5,when:"today",v:look("classic",{[S_+"card_look"]:"line"}),at:"left",cards:{Hub:HUB.slice(0,1)},n:[9,1,3,0,0,0]},
+];
+const FRESH={id:"mine",v:look("overhaul"),at:"left",cards:{Hub:[c("clock","Dark Auction","12m","gold"),c("hoe","Farming","184k XP/h","",.64),c("chest","Sacks","Full","gold")]}};
+let mine=FRESH, before=null, tab="featured", open=null, kind="All", sort="Popular", find="", shared=null, used=[];
+const PARTS=["Settings","Look","HUD places","Widgets","Rules","Waypoints"];
+const h=(t,p={},...k)=>{const n=document.createElement(t);for(const[a,b]of Object.entries(p))a.startsWith("on")?n.addEventListener(a.slice(2),b):b===true?n.setAttribute(a,""):b!==false&&b!=null&&n.setAttribute(a,b);n.append(...k.flat().filter(x=>x!=null&&x!==false));return n};
+const btn=(t,f,cls="",p={})=>h("button",{class:"b "+cls,type:"button",onclick:f,...p},t);
+const num=n=>n>=1000?(n/1000).toFixed(1)+"k":""+n;
+
+// A pack's picture is drawn from what is in it, never from an uploaded image.
+const AT={left:"left:7px;top:9px",right:"right:7px;top:9px",low:"left:7px;top:74px",mid:"left:50%;top:9px;translate:-50%"};
+// A plain backdrop for each place, so the pictures tell apart what a pack is for.
+const SKY={Dungeon:"linear-gradient(#23242c 0 18%,#34353f 18% 62%,#1b1b22 62%)",Garden:"linear-gradient(#78b4ea,#b9dcf4 46%,#6da33c 46%,#3f7a26)",Mines:"linear-gradient(#1d2a38,#35516a 50%,#27323c 50%,#141a20)",Fishing:"linear-gradient(#e79a6a,#f3cf9a 42%,#2f7fa8 42%,#154a70)",Slayer:"linear-gradient(#120a20,#2c1a44 52%,#cfcf94 52%,#8f8f5c)"};
+const seen=[];
+function draw(frame,p,where=Object.keys(p.cards)[0],small){
+  if(frame!==live)frame.style.backgroundImage=SKY[where]||'';else frame.style.backgroundImage=SKY[where]||'none';
+  const inner=h("div",{class:"sp"}),st=h("div");dress(st,p.v);
+  const cs=el("div","cards",...(p.cards[where]||Object.values(p.cards)[0]).map(x=>card(p.v,x)));if(p.at==="right")cs.style.alignItems="flex-end";
+  const l=el("div","at",cs);l.style.cssText=AT[p.at];
+  const b=el("div","at",board(p.v));b.style.cssText="right:6px;top:"+(p.at==="right"?112:78)+"px";if(small){b.style.cssText=(p.at==="right"?"left":"right")+":6px;top:46px";if(p.at==="low")l.style.top="24px";if(p.at==="mid")l.style.cssText=AT.left}
+  st.append(l,b,small?"":el("div","at chat-at",chat(p.v)),small?"":el("div","at foot",bottom(p.v)));inner.append(st);frame.replaceChildren(inner);
+  const fit=()=>{const w=frame.clientWidth,k=Math.min(w/(small?300:400),frame.clientHeight/(small?150:250));if(!w)return;st.style.cssText+=`;position:absolute;inset:0`;inner.style.cssText=`width:${w/k}px;height:${frame.clientHeight/k}px;transform:scale(${k})`};
+  frame.fit=fit;seen.push(frame);requestAnimationFrame(fit);
+}
+const pic=(p,where,small)=>{const f=h("div",{class:"pic","aria-hidden":"true"});draw(f,p,where,small);return f};
+const SKIN=["#e8b58f","#c98a62","#f3cfae","#8a5a3c"],HAIR=["#5b3a20","#2a2238","#d9a441","#9a3f3f","#3f7a6a","#7c74ff"];
+function head(name,big){let s=0;for(const x of name)s=s*31+x.charCodeAt(0)>>>0;const k=SKIN[s%4],a=HAIR[(s>>3)%6],e=["#3a6ad0","#2f7a4a","#5a3a8a"][(s>>6)%3];
+  const m=["hhhhhhhh","hhhhhhhh",s&1?"hsssssshh":"hhsssshh","ssssssss","swessews","ssskksss",s&2?"sshhhhss":"sskkkkss",s&2?"shhhhhhs":"ssssssss"],col={h:a,s:k,w:"#fff",e,k:"#7a4a3a"};
+  const cv=h("canvas",{width:8,height:8}),g=cv.getContext("2d");m.forEach((r,y)=>[...r].slice(0,8).forEach((x,i)=>{g.fillStyle=col[x];g.fillRect(i,y,1,1)}));
+  const n=h("i",{class:"hd"+(big?" big":"")});n.style.backgroundImage=`url(${cv.toDataURL()})`;return n}
+let timer;const say=t=>{const n=$("#say");n.textContent=t;n.classList.add("on");clearTimeout(timer);timer=setTimeout(()=>n.classList.remove("on"),3200)};
+
+const tile=(p,small)=>h("button",{class:"pk",type:"button",onclick:()=>{open=p;render()}},pic(p,undefined,1),h("span",{class:"cap2"},!small&&head(p.by),h("span",{},h("b",{},small?p.name:p.by),h("small",{},small?`${p.by}, used by ${num(p.used)}`:p.name)),!small&&h("small",{style:"flex:none"},p.tag)));
+function top(){return h("div",{class:"line"},h("div",{class:"tabs"},["featured","community","mine"].map(t=>btn(t[0].toUpperCase()+t.slice(1),()=>{tab=t;open=null;render()},"",{"aria-pressed":""+(tab===t)}))),h("span",{class:"push"}),btn("Paste code",()=>say("A code or file from a friend opens on the same page as a pack")),btn("Done",()=>{ui.style.visibility="hidden";bar.hidden=false;bar.replaceChildren(h("span",{},"Back in the game"),btn("Open packs",()=>{bar.hidden=true;ui.style.visibility="";render()},"s hero"))}))}
+function community(){
+  const list=()=>{let r=P.filter(p=>!p.f&&(kind==="All"||p.tag===kind)&&(p.name+" "+p.by).toLowerCase().includes(find.toLowerCase()));if(shared&&(kind==="All"||kind===shared.tag)&&(shared.name+" you").toLowerCase().includes(find.toLowerCase()))r=[shared,...r];return r.sort((a,b)=>sort==="New"?a.d-b.d:b.used-a.used)};
+  const g=h("div",{class:"grid four"}),fill=()=>{const r=list();g.replaceChildren(...r.map(p=>tile(p,1)));none.hidden=!!r.length},none=h("div",{class:"none",hidden:true},"Nothing by that name");
+  const input=h("input",{class:"well",id:"find",placeholder:"Search",value:find,"aria-label":"Search packs",oninput:e=>{find=e.target.value;fill()}});
+  const set=(v,all,f)=>all.map(t=>btn(t,()=>{f(t);render()},"s",{"aria-pressed":""+(v===t)}));fill();
+  return[h("div",{class:"line"},input,h("div",{class:"push chips"},set(sort,["Popular","New"],t=>sort=t))),h("div",{class:"chips"},set(kind,["All","Dungeons","Farming","Mining","Fishing","Slayers","All-round"],t=>kind=t)),h("div",{class:"scroll"},g,none)]}
+const have=p=>p.n.map(n=>n>0);let take=[],exact=true;
+function detail(p){
+  if(p!==detail.p){detail.p=p;take=have(p);exact=!!p.f;detail.at=Object.keys(p.cards)[0]}
+  const big=pic(p,detail.at),places=Object.keys(p.cards);
+  const count=i=>i===1?({modern:"Overhaul",lite:"Lite",vanilla:"Classic"})[p.v["appearance.style.theme"]]:p.n[i]?`${p.n[i]}${i?"":" changes"}`:"None";
+  return h("div",{class:"det"},h("div",{class:"left"},big,places.length>1&&h("div",{class:"chips"},places.map(w=>btn(w,()=>{detail.at=w;render()},"s",{"aria-pressed":""+(detail.at===w)})))),
+   h("div",{class:"right"},h("div",{class:"line"},head(p.by,1),h("div",{},h("h2",{},p.name),h("div",{class:"mut"},p.by))),
+    h("div",{class:"mut"},`Used by ${num(p.used)}. Updated ${p.when}`),
+    h("div",{class:"parts"},PARTS.map((t,i)=>h("label",{},h("input",{type:"checkbox",id:"part"+i,checked:take[i],disabled:!p.n[i],onchange:e=>{take[i]=e.target.checked;go.disabled=!take.some(Boolean)}}),h("span",{},t),h("span",{},count(i)))),
+      h("label",{},h("input",{type:"checkbox",id:"exact",checked:exact,onchange:e=>exact=e.target.checked}),h("span",{},"Exactly like theirs"),h("span",{}))),
+    p.f?h("button",{class:"linkish",type:"button",style:"text-align:left",onclick:()=>{navigator.clipboard?.writeText(`/sbu pack ${p.id}`).catch(()=>{});say(`Viewers get it with /sbu pack ${p.id}`)}},`/sbu pack ${p.id}`):h("button",{class:"linkish",type:"button",style:"text-align:left",onclick:()=>say("Reported. It is hidden for you, and we look at it")},"Report"),
+    h("div",{class:"go"},btn("Back",()=>{open=null;render()}),go=btn("Try it",()=>tryOn(p),"hero"))))}
+let go;
+function merged(p){const m={...mine};if(take[1])m.v=p.v;if(take[2]||take[0]){m.cards=exact?p.cards:{...mine.cards,...p.cards}}if(take[2])m.at=p.at;return m}
+function tryOn(p){
+  const with_=merged(p),old=mine,at=detail.at;draw(live,with_,at);ui.style.visibility="hidden";bar.hidden=false;bar.className=with_.at==="right"?"lft":"rgt";
+  const cmp=btn("Hold to see yours",()=>{},"s");
+  const showOld=()=>draw(live,old,at),showNew=()=>draw(live,with_,at);
+  cmp.addEventListener("pointerdown",showOld);for(const e of["pointerup","pointerleave","blur"])cmp.addEventListener(e,showNew);
+  cmp.addEventListener("keydown",e=>e.key===" "&&!e.repeat&&showOld());cmp.addEventListener("keyup",showNew);
+  const end=t=>{bar.hidden=true;ui.style.visibility="";render();say(t)};
+  bar.replaceChildren(h("span",{},`Trying ${p.by}'s pack`),cmp,btn("Go back",()=>{draw(live,old);end("Everything is as before")},"s"),btn("Keep",()=>{before=old;mine={...with_,from:p};used=[p,...used.filter(x=>x!==p)];tab="mine";open=null;end("Kept. Undo is on this page")},"s hero"));
+}
+function mineTab(){
+  const kinds=["Dungeons","Farming","Mining","Fishing","Slayers","All-round"];mineTab.k??="All-round";
+  const name=h("input",{class:"well",id:"title",maxlength:"24",placeholder:"Name your pack","aria-label":"Name your pack",style:"width:100%",value:mineTab.n||"",oninput:e=>{mineTab.n=e.target.value;b.disabled=!e.target.value.trim()}});
+  const b=btn(shared?"Update":"Share",()=>{const n=mineTab.n.trim();shared={...mine,id:"you",name:n,by:"You",tag:mineTab.k,used:shared?shared.used:0,d:0,when:"today",n:[31,1,16,0,0,0]};tab="community";sort="New";kind="All";find="";render();say("Shared. Anyone can find it under Community")},"hero",{disabled:!(mineTab.n||"").trim()});
+  return h("div",{class:"mine scroll"},h("div",{},h("h2",{},"Share yours"),pic(mine),name,h("div",{class:"chips"},kinds.map(k=>btn(k,()=>{mineTab.k=k;render()},"s",{"aria-pressed":""+(mineTab.k===k)}))),h("div",{class:"mut"},"Settings, look and HUD places. Your widgets, rules and waypoints go only by code."),h("div",{class:"line"},b,btn("Copy code",()=>say("Copied. The code also holds widgets, rules and waypoints")))),
+   h("div",{},h("h2",{},"Used"),used.length?used.map((p,i)=>h("div",{class:"row2"},head(p.by),h("span",{},h("b",{},p.name),h("small",{class:"mut"},p.by)),i===0&&before&&btn("Undo",()=>{mine=before;before=null;used.shift();draw(live,mine,"Hub");render();say("Undone. Everything is as before")},"s"))):h("div",{class:"mut"},"Packs you keep are listed here, each with a way back."),
+     h("div",{class:"row2"},head("Tobin"),h("span",{},h("b",{},"Tobin's farm"),h("small",{class:"new"},"Updated by Tobin")),btn("See what changed",()=>{open=P[1];render()},"s"))))}
+function render(){seen.length=0;seen.push(live);ui.replaceChildren(top(),...[open?detail(open):tab==="featured"?h("div",{class:"scroll"},h("div",{class:"grid"},P.filter(p=>p.f).map(p=>tile(p)))):tab==="community"?community():mineTab()].flat())}
+const size=()=>{const w=game.clientWidth;game.style.setProperty("--u",w/(innerWidth<=700?236:440)+"px");for(const f of seen)f.fit?.()};
+draw(live,mine);render();const ro=new ResizeObserver(size);ro.observe(game);size();document.fonts?.ready.then(size);
+}
+</script></body></html>
