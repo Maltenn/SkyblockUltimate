@@ -262,6 +262,7 @@ class RolePlannerTest {
 
     @Test void everythingDoneIsNoStep() {
         open();
+        cleared = true;
         for (int tile : List.of(1, 3, 7, 8, 9, 13, 15, 16)) done(State.GREEN, tile);
         for (var role : SpeedrunRole.values()) {
             if (role != SpeedrunRole.CAMP) assertEquals("", at(role, 2), role.id);
@@ -270,6 +271,7 @@ class RolePlannerTest {
 
     @Test void aFailedPuzzleIsNotTriedAgain() {
         open();
+        cleared = true;
         for (int tile : List.of(1, 3, 7, 8, 9, 15, 16)) done(State.GREEN, tile);
         assertEquals("Go to the puzzle · 2 doors", at(SpeedrunRole.NEAR, 1));
         assertEquals("Solve this puzzle", at(SpeedrunRole.NEAR, 13));
@@ -279,6 +281,7 @@ class RolePlannerTest {
 
     @Test void theLastRoomIsLeftToWhoeverIsInIt() {
         open();
+        cleared = true;
         for (int tile : List.of(1, 3, 7, 9, 13, 15, 16)) done(State.GREEN, tile);
         mates.add(new MapMarks.Player(8, "Friend1", DungeonClass.TANK));
         assertEquals("", at(SpeedrunRole.NEAR, 2));
@@ -336,6 +339,7 @@ class RolePlannerTest {
     @Test void aRoomWithoutSecretsIsNotSearched() {
         var none = RoomCatalog.CORES.values().stream().filter(r -> r.secrets() == 0).findFirst().orElseThrow().name();
         open();
+        cleared = true;
         for (int tile : List.of(1, 3, 7, 8, 13, 15, 16)) done(State.GREEN, tile);
         done(State.WHITE, 9);
         names.put(9, none);
