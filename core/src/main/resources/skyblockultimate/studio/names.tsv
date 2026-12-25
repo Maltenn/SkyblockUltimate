@@ -1431,11 +1431,16 @@ garden.farm_stop_age	Seconds since you stopped
 garden.farm_stop_blocks	Blocks broken before you stopped
 garden.farm_stop_distance	Distance to where you stopped in blocks
 garden.farm_stop_plot	Plot where you stopped
+garden.feast_crop_counts	Your crop is in season for the feast
 garden.feast_crops	Crops left for the feast
+garden.feast_grand	The Grand Feast is on
 garden.feast_next	Next crop for the feast
+garden.feast_on	A Harvest Feast is on
+garden.feast_seasoning	Seasoning dropped this feast
 garden.fever_active	A Crop Fever is on
 garden.fever_breaks_avg	Blocks between two fevers on average
 garden.fever_count	Fevers this session
+garden.fever_crops	Fevers for each crop
 garden.fever_drops	Drops this session
 garden.fever_profit	Profit this session
 garden.fever_seconds_left	Fever time left
@@ -2055,6 +2060,7 @@ mining.break_millis	Time to break in milliseconds
 mining.break_next_missing	Mining Speed missing for a faster break
 mining.break_next_ticks	Ticks with that speed
 mining.break_power_missing	Breaking Power missing
+mining.break_precision_ticks	Ticks on the precision spot
 mining.break_softcap	You are at the soft cap
 mining.break_speed	Your Mining Speed
 mining.break_ticks	Ticks to break it
@@ -3505,6 +3511,7 @@ zealots.since_eye	Zealots since the last eye
 !garden.farm_start_moved	The start of a farm is moved
 !garden.farm_start_pinned	You set the start of a farm
 !garden.feast_read	Your Harvest Feast is read
+!garden.feast_step	You reach a Seasoning step
 !garden.fever_drop	You get a Crop Fever drop
 !garden.fever_end	A Crop Fever ends
 !garden.fever_start	A Crop Fever starts
