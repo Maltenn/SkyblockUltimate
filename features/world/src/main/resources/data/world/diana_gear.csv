@@ -9,6 +9,7 @@ weapon,DAEDALUS_AXE,mf,0.1,tier,Live 2026-12-17
 weapon,STARRED_DAEDALUS_AXE,mf,0.2,tier,Fandom 622544 and SBO
 item,FOUR_EYED_FISH,mf,5,mythological,Live 2026-12-14 and 17
 item,FOUR_EYED_FISH,coins,2000,burrow,Live 2026-12-14
+pet,GRIFFIN;4,mf,0.1,level,NEU pet numbers
 pet,GRIFFIN;5,mf,0.1,level,Live Mythic Griffin
 pet,GRIFFIN;5,tracking,1,chain step,Live Ancient Earth
 book,ENCHANTMENT_LOOTING_7,mf,25,,SBO diana.json

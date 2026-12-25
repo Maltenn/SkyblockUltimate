@@ -22,6 +22,12 @@ class DianaGearMathTest {
         assertEquals("digit", fact.per());
     }
 
+    /** King of Kings is the same on both: up to +10 at level 100 (diana.md, NotEnoughUpdates-REPO petnums.json). */
+    @Test void legendaryAndMythicGriffinGiveTheSameMagicFind() {
+        assertEquals(10, DianaGearTable.amount("GRIFFIN;4", "mf") * 100, 1e-9);
+        assertEquals(DianaGearTable.amount("GRIFFIN;5", "mf"), DianaGearTable.amount("GRIFFIN;4", "mf"));
+    }
+
     @Test void sourcedTable() {
         var keys = new HashSet<String>();
         for (var rows : DianaGearTable.DATA.values()) for (var row : rows) {

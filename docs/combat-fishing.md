@@ -833,7 +833,8 @@ Weight is the place base plus up to 100 Zealots plus 50 times your share of firs
 damage, rounded down. The [game notes](game/combat-slayers.md) stop at eighth, so later
 places use the Dragon table and show ~. Missing first-place damage also gets ~ and
 contributes no bonus. Hover lists thresholds reached for Tier Boost Core (250),
-legendary Golem Pet (235) and epic Golem Pet (220), plus fights and best place.
+Protection VII and the End Stone Protector Shard (240), plus fights and best place.
+The Golem pets are gone from its drops ([guide](game/guides/dragons-and-the-end.md)).
 Only summaries with both personal damage and Zealots count toward profile history,
 which also tracks top-three finishes, best weight, average capped Zealots and last fight time.
 
@@ -6454,8 +6455,9 @@ multipliers are outside the base per-level estimate.
 marked ~ in `data/world/diana_gear.csv`. The table cites live lore from
 December 14 and 17, SBO's Diana data and Fandom revisions. Four-Eyed Fish
 uses live +5 MF over Fandom's +10. King of Greed uses live +25% over SBO's
-+10%. Skysoft's item data also shows SBO's +5 MF and +15 Tracking on Fleece. Crown of Avarice has no fallback
-amount because Fandom 622562 implies 25 and SBO suggests 9–10. The Mythos
++10%. Skysoft's item data also shows SBO's +5 MF and +15 Tracking on Fleece. Crown of Avarice gives
++1 MF per digit of the coins it ate, up to +10 (its lore in NotEnoughUpdates-REPO), and a Legendary Griffin the same
++0.1 MF per level as a Mythic one. The Mythos
 piece count covers four armor and four equipment slots. Replacing the cloak
 loses a set step. No number is assigned to Unearthed or Familiarity. Damage,
 survival, chain length and coin effects stay outside the ranking. Magical
