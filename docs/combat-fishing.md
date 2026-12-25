@@ -1875,7 +1875,8 @@ All keys start with `combat.summons.`. The feature is on by default on SkyBlock.
   skins, initially empty.
 - `compact_chat` and `short_tags` start off. Compact chat shows the name and mana cost
   with the original on hover and hides despawn and recall lines. Readers still see them.
-  Short tags remove your ownership prefix and keep the remaining colours.
+  Short tags remove your ownership prefix and keep the remaining colours. `hide_tags` (off) hides
+  the tags altogether.
 
 #### Values and triggers
 
@@ -2172,6 +2173,11 @@ all tied axes together. Distance measures entry into the target cell. The outlin
 uses the bounds of the vanilla selection shape. Feet start at the next whole cell
 above the collision top (minimum one up). Both that cell and the next must be free.
 
+**Short teleports** (`short`, off) get a faint outline on the block you would stand on: Aspect of the End and
+Void (8 plus tuning), Wither Impact (10), Sinseeker (4 plus tuning) and Leech (3, 4, 5). Nothing shows when the
+jump ends in the air or against a wall. The steps follow Skyblocker's prediction (LGPL-3.0-or-later), without its
+rules for diagonal walls, so a corner can differ. Not checked live.
+
 **Verify live.** Slabs and carpets catch the ray. Fences need two cells above
 their 1.5-block collision. Flowers and buttons let the ray and player through.
 Signs, banners, tripwire hooks and pressure plates catch the ray but allow standing.
@@ -2311,6 +2317,15 @@ the value observer. The card cannot identify which buff caused a Ferocity gain.
   shows while the HUD details key (Left Alt) is held and in the editor. It fades after 10 s
   without quest progress, a kill, a new quest, a boss hit or a drop (design-system.md, "When active").
 - A title and a warning sound when the boss spawns (setting `combat.slayer.spawn_alert`).
+- `combat.slayer.rng_quiet` (on) hides the game's "RNG Meter - 9,000 Stored XP" line once a drop is chosen:
+  the card shows the progress. Without a chosen drop the line stays, so you notice that nothing is selected.
+- **Packmaster Soul (Tier V Wolf).** The phase row says "Vulnerable 2s" and "Protected 80%", a row counts
+  Bloodfrenzy (`slayer.bloodfrenzy`) and a small line says "Right-click!" once at 5 stacks
+  (`combat.boss_highlight.frenzy`, 0 turns it off). When the boss hides in one of its wolves, that wolf gets a
+  pink box and "Boss is in here". Texts from SkyHanni, not checked live.
+- `combat.boss_highlight.line` and `combat.slayer_minibosses.line` (both off) draw a line from the crosshair
+  to your boss or your nearest miniboss. Blocks in front hide it. The boss box takes the colour of the Hellion
+  Shield, and so do the demons during your fight (`combat.blaze_daggers.demons`, on).
 - Values for your own widgets and rules: `slayer.boss`, `slayer.progress`, `slayer.bosses_session`,
   `slayer.bosses_per_hour`, `slayer.average_seconds`. Triggers: `slayer.boss_spawned` (field `boss`)
   and `slayer.boss_slain` (fields `boss`, `seconds`). Kill counts are kept per profile (tracker
@@ -2659,6 +2674,9 @@ details key for coins per boss, income by source, fees and the best tier by net 
 net, their kills and per-boss results, the total and fight rate. A `~` marks missing prices.
 Reset the shared session with `/sbu tracker reset slayer`. Profile totals survive a reset.
 
+During a quest, items on the ground within 15 blocks show their name and price from 50,000 coins up
+(`ground_labels`, on; `ground_min`), at most eight, never through walls. Not checked live.
+
 - Rare drops count during a shown quest and for 15 seconds after a kill. Positive sack hover
   rows count during a quest and briefly after a kill or failure, anywhere. No hover means no
   estimate. Both sources use the item's Bazaar sell price, lowest BIN or NPC fallback.
@@ -2744,7 +2762,7 @@ Auto-Slayer can arm the next fight immediately. Comparisons use milliseconds.
 ##### Settings
 
 The feature is on by default across SkyBlock. All feedback stays on your client.
-Under `combat.slayer_best`, `hud`, `pace` and `announce` default to on, the rest to off.
+Under `combat.slayer_best`, `hud`, `pace`, `announce` and `every_kill` default to on, the rest to off.
 
 | Setting | Effect |
 | --- | --- |
@@ -2753,7 +2771,7 @@ Under `combat.slayer_best`, `hud`, `pace` and `announce` default to on, the rest
 | `announce` | Tell a record in local chat with the improvement. Hover for the old time and date. |
 | `sound` | Play a level-up sound with that announcement. |
 | `announce_first` | Print the first clean time for a tier in local chat. No title or sound. |
-| `every_kill` | Show a brief line for slower times, ties and estimates. |
+| `every_kill` | A small line after each kill: the fight, your best and the whole quest from its start. A record goes to chat instead. |
 
 ##### Values and triggers
 
@@ -2930,7 +2948,8 @@ alerts, XP pickups, notes, level-ups, explosions and dragon growls are spared.
 
 `other_bosses` hides other players' slayer labels. List owners to spare in `keep_names`
 (comma-separated, case ignored). `sven_pups` hides pup labels on the wolf line in the
-Hub and Park. Both switches start on.
+Hub and Park. Both switches start on. `full_names` (off) hides the names of ordinary mobs nobody has hit.
+Rare mobs, bosses, minibosses, corrupted mobs and `keep_names` keep theirs. Mob type names give way to it.
 
 `enderman_particles` and `blaze_particles` start on. In every mode they require your own
 fight within `radius` of its last position (16 blocks, adjustable from 4 to 48).
@@ -2968,7 +2987,6 @@ feed widgets and rules. They clear when idle. `slayer.cleanup_on` carries line a
 
 ##### Not done yet
 
-Full-health quest labels wait for explicit API priority with `combat.mob_types`.
 Spawn puffs stay because packets lack owners and the filter cannot target a death position.
 Hiding bodies or fireballs needs per-entity support. Transparency, chat and damage numbers
 are outside this feature. See `combat.damage` for damage limits.
@@ -3043,7 +3061,7 @@ as a hatch only when a same-name mob appears within three blocks within one seco
 
 `hud`, `labels`, `others` and `guess` default on, `own_title`, `own_sound`, `slayer_title` and
 `slayer_sound` off. `warn_names` filters own warnings by comma-separated, case-insensitive parts of
-names. Empty allows all. Paste confirmed textures into `cocoon_textures` separated by commas.
+names. Empty allows all. `slayer_only` (off) keeps to your quest's boss and minibosses. Paste confirmed textures into `cocoon_textures` separated by commas.
 `default_hatch` sets the initial estimate in tenths of a second (64 by default, 20–150).
 
 #### Values and triggers
@@ -3714,6 +3732,8 @@ See [Command keys](customization.md#command-keys) for combinations, the editor, 
     `slayer.rng.drop` and `slayer.rng.xp`. A small line and a trigger fire once
     on reaching 90% (`slayer.rng.near`) and full (`slayer.rng.full`, with a soft bell), with fields `type`, `drop`, `percent`.
     Jumping straight to full gives only the full alert.
+- **Rare bosses** (`combat.mob_highlight.rare`, on) get a gold outline without being on your list, each on its own
+  island: Golden Ghoul, Old Wolf, Soul of the Alpha, Voidling Extremist, Millennia-Aged Blaze and Boss Corleone.
 - **Miniboss alert and highlight (#293, `combat.slayer_minibosses`)** checks your current slayer
   and tier. Tiers I and II and all Riftstalker quests stay quiet. Your spawn message gives a
   small line and ping even without a visible mob (`title` makes it a banner, off). The nearest matching body first seen within three
@@ -3936,7 +3956,10 @@ mobs. Target measures one mob's health drops. The card disappears after five qui
   default, maximum one trillion). The `combat.damage_best` trigger supplies `amount` and
   `previous` only when a live hit beats an existing profile record.
 
-Outside #355 are area or boss-room hiding, per-mob attribution and lootshare thresholds,
+`hide` (never by default) takes the numbers away in boss fights (within 12 blocks of your own Slayer boss or
+Ashfang) or always. The card keeps counting.
+
+Outside #355 are per-mob attribution and lootshare thresholds,
 healing numbers, rewriting other tags including #347 health text, and textured world bars.
 
 ### Mob type names (#588, `combat.mob_types`)
@@ -4049,6 +4072,7 @@ priority, follows renames silently and prevents another account inheriting a nam
 - `lobby_alert` defaults off. The first player list in each lobby is silent. Later arrivals
   get one local line per name with the note on hover and fire `combat.player_tag_lobby`
   with `name`. Tab rows give names only. A known conflicting player-list UUID suppresses the line.
+- `leave_alert` defaults off and tells when a tagged player leaves. Changing lobby yourself says nothing.
 - `combat.player_tags_count` counts saved tags. `combat.player_tags_nearby` and
   `combat.player_tags_names` cover up to 30 visible tagged bodies, nearest first. Empty values
   disappear. Try `/sbu widget add Tagged {combat.player_tags_names}`.
