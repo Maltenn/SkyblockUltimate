@@ -66,7 +66,7 @@ public final class SkillReaders {
         return need > 0 && have >= 0 ? Math.min(100, 100 * have / need) : -1;
     }
 
-    private static double amount(String raw) {
+    static double amount(String raw) {
         String s = raw.replace(",", "");
         int power = "KMB".indexOf(Character.toUpperCase(s.charAt(s.length() - 1))) + 1;
         return power == 0 ? Double.parseDouble(s) : Double.parseDouble(s.substring(0, s.length() - 1)) * Math.pow(1000, power);

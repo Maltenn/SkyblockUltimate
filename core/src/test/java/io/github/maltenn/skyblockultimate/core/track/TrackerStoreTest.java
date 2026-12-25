@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.skyblock.Election;
+import io.github.maltenn.skyblockultimate.api.track.TrackPeriod;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import java.nio.file.Files;
@@ -11,6 +13,8 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -194,5 +198,126 @@ class TrackerStoreTest {
         store.setProfile(Optional.of("apple"));
         assertEquals(2, store.tracker(Id.of("b")).total("n"));
         assertEquals(3, store.tracker(Id.of("c")).total("n"));
+    }
+
+    @Test
+    void periodsStartOverOnTheirOwnAndSurviveARestart() {
+        TrackerStore store = store(); // Monday, midday
+        store.setProfile(Optional.of("apple"));
+        Tracker coins = store.tracker(Id.of("coins"));
+        coins.add("net", 100);
+        now = now.plusSeconds(60);
+        coins.add("net", 50);
+        coins.resetSession();
+        assertEquals(0, coins.amount(TrackPeriod.SESSION, "net"));
+        assertEquals(150, coins.amount(TrackPeriod.TODAY, "net"), "a session reset keeps the day");
+        assertEquals(Duration.ofMinutes(1), coins.activeTime(TrackPeriod.TODAY));
+        store.flush();
+
+        now = now.plus(Duration.ofDays(1));
+        TrackerStore next = store();
+        next.setProfile(Optional.of("apple"));
+        Tracker again = next.tracker(Id.of("coins"));
+        assertEquals(0, again.amount(TrackPeriod.TODAY, "net"));
+        assertEquals(150, again.amount(TrackPeriod.WEEK, "net"));
+        assertEquals(150, again.amount(TrackPeriod.MONTH, "net"));
+        again.add("net", 1);
+        assertEquals(1, again.amount(TrackPeriod.TODAY, "net"));
+        now = now.plus(Duration.ofDays(6)); // the Monday after
+        assertEquals(0, again.amount(TrackPeriod.WEEK, "net"));
+        assertEquals(151, again.amount(TrackPeriod.MONTH, "net"));
+        assertEquals(0, again.amount(TrackPeriod.MAYOR, "net"), "a mayor stays for five days and four hours");
+        now = now.plus(Duration.ofDays(20));
+        assertEquals(0, again.amount(TrackPeriod.MONTH, "net"));
+        assertEquals(151, again.amount(TrackPeriod.TOTAL, "net"));
+        next.setProfile(Optional.of("pear"));
+        assertEquals(0, again.amount(TrackPeriod.TODAY, "net"));
+        assertEquals(List.of(), problems);
+    }
+
+    @Test
+    void theDayEndsAtTheComputersMidnightAlsoOverARestart() {
+        ZoneId zone = ZoneId.systemDefault();
+        Instant midnight = LocalDate.of(2026, 12, 17).atStartOfDay(zone).toInstant(); // a Thursday
+        now = midnight.minusMillis(1);
+        TrackerStore store = store();
+        store.setProfile(Optional.of("apple"));
+        Tracker coins = store.tracker(Id.of("coins"));
+        coins.add("net", 100);
+        assertEquals(100, coins.amount(TrackPeriod.TODAY, "net"));
+        now = midnight;
+        assertEquals(0, coins.amount(TrackPeriod.TODAY, "net"));
+        store.flush(); // saved before midnight's first gain, read after it
+        TrackerStore next = store();
+        next.setProfile(Optional.of("apple"));
+        Tracker again = next.tracker(Id.of("coins"));
+        again.add("net", 5);
+        assertEquals(5, again.amount(TrackPeriod.TODAY, "net"));
+        assertEquals(105, again.amount(TrackPeriod.WEEK, "net"));
+        now = midnight.minusSeconds(5); // the clock is set right, back over midnight
+        again.add("net", 1);
+        assertEquals(1, again.amount(TrackPeriod.TODAY, "net"));
+        assertEquals(106, again.amount(TrackPeriod.WEEK, "net"), "a small step back keeps the week");
+        assertEquals(106, again.total("net"));
+    }
+
+    @Test
+    void aMayorsTermEndsWithTheElection() {
+        var term = Election.Term.at(now);
+        now = term.end().minusMillis(1);
+        TrackerStore store = store();
+        store.setProfile(Optional.of("apple"));
+        Tracker coins = store.tracker(Id.of("coins"));
+        coins.add("net", 100);
+        assertEquals(100, coins.amount(TrackPeriod.MAYOR, "net"));
+        now = term.end();
+        assertEquals(0, coins.amount(TrackPeriod.MAYOR, "net"));
+        coins.add("net", 7);
+        store.flush();
+        now = Election.Term.at(now).end().minusMillis(1);
+        TrackerStore next = store();
+        next.setProfile(Optional.of("apple"));
+        assertEquals(7, next.tracker(Id.of("coins")).amount(TrackPeriod.MAYOR, "net"), "one term, one name");
+    }
+
+    @Test
+    void aFileFromBeforePeriodsKeepsItsTotalsAndYearsOfPlayStaySmall() throws Exception {
+        Files.writeString(folder.resolve("apple.json"), "{\"version\":1,\"totals\":{\"coins\":{\"net\":40}}}");
+        TrackerStore store = store();
+        store.setProfile(Optional.of("apple"));
+        Tracker coins = store.tracker(Id.of("coins"));
+        assertEquals(40, coins.total("net"));
+        assertEquals(0, coins.amount(TrackPeriod.TODAY, "net"));
+        coins.add("net", 1);
+        assertEquals(41, coins.total("net"));
+        assertEquals(1, coins.amount(TrackPeriod.TODAY, "net"));
+        store.flush();
+        long first = Files.size(folder.resolve("apple.json"));
+        for (int day = 0; day < 800; day++) {
+            now = now.plus(Duration.ofDays(1));
+            coins.add("net", 1);
+        }
+        store.flush();
+        long later = Files.size(folder.resolve("apple.json"));
+        assertTrue(later < first + 100, first + " bytes grew to " + later);
+        assertEquals(List.of(), problems);
+    }
+
+    @Test
+    void replacedCountersAndDamagedPeriodsDoNotLeak() throws Exception {
+        Files.writeString(folder.resolve("apple.json"), """
+                {"version":1,"totals":{"a":{"n":3}},"periods":{
+                "today":{"from":"2026-12-14","amounts":{"a":{"n":2,"bad":[]},"b":7},"active":[]},
+                "week":5,"month":{"amounts":{}},"mayor":{"from":{}}}}""");
+        TrackerStore store = store();
+        store.setProfile(Optional.of("apple"));
+        Tracker a = store.tracker(Id.of("a"));
+        assertEquals(3, a.total("n"));
+        assertEquals(2, a.amount(TrackPeriod.TODAY, "n"));
+        assertEquals(0, a.amount(TrackPeriod.TODAY, "bad"));
+        assertEquals(0, a.amount(TrackPeriod.WEEK, "n"));
+        a.replace("n", 9);
+        assertEquals(0, a.amount(TrackPeriod.TODAY, "n"));
+        assertEquals(List.of(), problems);
     }
 }

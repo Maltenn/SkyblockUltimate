@@ -9,6 +9,7 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.skyblock.Profiles;
+import io.github.maltenn.skyblockultimate.api.track.TrackPeriod;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
@@ -60,6 +61,7 @@ public final class TrackerStore implements Trackers {
     private Map<String, Map<String, Double>> totals = new TreeMap<>();
     private JsonObject labels = new JsonObject();
     private final Map<Id, Session> sessions = new HashMap<>();
+    private final PeriodTotals periods;
     private final SaveSlot saves;
     /** What belongs to the account, in a file of its own. Null in that store itself. */
     private final TrackerStore account;
@@ -83,6 +85,7 @@ public final class TrackerStore implements Trackers {
         this.folder = Objects.requireNonNull(folder);
         Objects.requireNonNull(io);
         this.problems = Objects.requireNonNull(problems);
+        periods = new PeriodTotals(clock);
         saves = new SaveSlot(io, e -> problems.accept("Trackers could not be saved: " + e));
         totals = load(profile);
         account = accounts ? new TrackerStore(thread, clock, folder, io, problems, ACCOUNT, false) : null;
@@ -179,11 +182,13 @@ public final class TrackerStore implements Trackers {
         root.addProperty("version", 1);
         root.add("totals", GSON.toJsonTree(totals));
         root.add("labels", labels);
+        root.add("periods", periods.save());
         return GSON.toJson(root).getBytes(UTF_8);
     }
 
     private Map<String, Map<String, Double>> load(String name) {
         labels = new JsonObject();
+        periods.clear();
         Map<String, Map<String, Double>> result = new TreeMap<>();
         Path file = fileOf(name);
         try {
@@ -199,6 +204,7 @@ public final class TrackerStore implements Trackers {
             if (root.has("labels") && root.get("labels").isJsonObject()) {
                 labels = root.getAsJsonObject("labels");
             }
+            periods.load(root.get("periods"));
             for (var tracker : all.entrySet()) {
                 if (!tracker.getValue().isJsonObject()) {
                     continue; // one damaged entry must not lose the ones after it
@@ -218,7 +224,7 @@ public final class TrackerStore implements Trackers {
         return result;
     }
 
-    private static double number(JsonElement value) {
+    static double number(JsonElement value) {
         try {
             return value.isJsonPrimitive() ? value.getAsDouble() : Double.NaN;
         } catch (NumberFormatException e) {
@@ -308,6 +314,10 @@ public final class TrackerStore implements Trackers {
             if (current != null) {
                 current.amounts.remove(counter);
             }
+            if (periods.remove(id.value(), counter)) {
+                dirty = true;
+                quietTicks = 0;
+            }
             if (total(counter) != total) {
                 totals.computeIfAbsent(id.value(), k -> new TreeMap<>()).put(counter, total);
                 dirty = true;
@@ -324,12 +334,15 @@ public final class TrackerStore implements Trackers {
             }
             Session session = session();
             Instant now = clock.instant();
+            Duration active = Duration.ZERO;
             if (session.lastActivity != null) {
                 Duration gap = Duration.between(session.lastActivity, now);
                 if (!gap.isNegative() && gap.compareTo(IDLE_AFTER) <= 0) {
+                    active = gap;
                     session.active = session.active.plus(gap);
                 }
             }
+            periods.add(id.value(), counter, amount, active);
             session.lastActivity = now;
             session.amounts.merge(counter, amount, Double::sum);
             totals.computeIfAbsent(id.value(), k -> new TreeMap<>()).merge(counter, amount, Double::sum);
@@ -374,6 +387,24 @@ public final class TrackerStore implements Trackers {
             Duration since = session.lastActivity == null ? Duration.ZERO
                     : Duration.between(session.lastActivity, clock.instant());
             return since.isNegative() || since.compareTo(IDLE_AFTER) > 0 ? session.active : session.active.plus(since);
+        }
+
+        @Override
+        public double amount(TrackPeriod period, String counter) {
+            return switch (period) {
+                case SESSION -> session(counter);
+                case TOTAL -> total(counter);
+                default -> periods.amount(period, id.value(), counter);
+            };
+        }
+
+        @Override
+        public Duration activeTime(TrackPeriod period) {
+            return switch (period) {
+                case SESSION -> activeTime();
+                case TOTAL -> Duration.ZERO;
+                default -> periods.active(period, id.value());
+            };
         }
 
         @Override

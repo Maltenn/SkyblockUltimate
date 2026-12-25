@@ -814,6 +814,40 @@
           "optional": true
         },
         {
+          "id": "skill_goal",
+          "title": "Skill goal",
+          "where": "At a farm, forest or mine",
+          "todo": [
+            "Open /skills, then the menu of the skill you will train",
+            "Click the level on the goal card beside it",
+            "Train for a minute and hold the details key",
+            "Warp once, train again, then open /skills again"
+          ],
+          "judge": [
+            "XP left and actions left match the skill menu",
+            "The time does not jump after the warp",
+            "Maxed skill: record what the action bar counts"
+          ],
+          "features": ["hud-skill-xp"],
+          "enable": ["everyday.skill_tracker"],
+          "optional": true
+        },
+        {
+          "id": "earnings",
+          "title": "Earnings by day",
+          "todo": [
+            "Add Earnings in /sbu hud",
+            "Do one slayer, a few catches or a visitor",
+            "Click the card with chat open, then try /sbu earned week"
+          ],
+          "judge": [
+            "Each activity adds the same amount as its own card"
+          ],
+          "features": ["hud-coin-rate"],
+          "enable": ["everyday.earnings"],
+          "optional": true
+        },
+        {
           "id": "drops",
           "title": "Rare drop history",
           "where": "Anywhere you get rare drops (slayer, Diana, fishing, pests)",

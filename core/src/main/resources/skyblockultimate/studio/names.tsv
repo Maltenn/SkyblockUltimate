@@ -829,6 +829,12 @@ dungeons.cleanup_hidden	Things hidden
 dungeons.party_finder_matches	Parties that fit you
 dungeons.party_finder_open	The Party Finder is open
 dungeons.selected_class	Class you chose
+earned.mayor	Coins earned under this mayor
+earned.month	Coins earned this month
+earned.session	Coins earned this session
+earned.today	Coins earned today
+earned.total	Coins earned in all
+earned.week	Coins earned this week
 effects.count	Active effects
 effects.next_name	Effect that ends next
 effects.next_seconds_left	Time until the next effect ends
@@ -2554,6 +2560,11 @@ server.state	New server or known one
 server.visits	Times you were on this server
 share.channel	Channel the share key writes to
 share.label	What the share key would send
+skill.goal_actions_left	Actions left to your skill goal
+skill.goal_level	Skill level you aim for
+skill.goal_seconds	Time to your skill goal
+skill.goal_xp_left	XP left to your skill goal
+skill.level	Level of the last skill
 skill.mining.level	Mining level
 skyblock.alpha	You are on the Alpha server
 skyblock.armor_stack_symbol	Symbol of your armour stacks
@@ -3919,6 +3930,7 @@ zealots.since_eye	Zealots since the last eye
 !server.restarting	The server restarts soon
 !server.returned	You are back on a recent server
 !share.sent	You share something with a share key
+!skill.goal_reached	You reach a skill goal
 !skill.xp_gained	You get skill XP
 !skyblock_xp.gained	You get SkyBlock XP
 !skyblock_xp.level_up	You reach a SkyBlock level

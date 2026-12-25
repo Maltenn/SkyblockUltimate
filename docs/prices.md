@@ -1488,7 +1488,8 @@ reforge once per item session.
 Record Hub step `reforge` for both titles, Blacksmith 13/22 and Hex 19/48, the Hex
 layout, final button line, coin line, success and wait messages, and repeat rolls.
 Check whether the normal Anvil uses Reforge Item. Mining requirements beyond the
-table are unknown. The optional `skill.mining.level` value has no built-in publisher.
+table are unknown. Your Mining level (`skill.mining.level`) comes from [Skill XP](everyday.md#skill-goals) once it has read
+Your Skills, the tab list or the action bar; until then, or with that feature off, no reforge is ruled out by it.
 Confirm modifier IDs and panel fit at smaller GUI sizes.
 
 ### Not done yet

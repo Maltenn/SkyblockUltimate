@@ -26,7 +26,7 @@ public interface Tracker {
     /** Adds to a counter's session and total amount and marks the tracker active now. */
     void add(String counter, double amount);
 
-    /** Replaces one total and clears its session delta, without marking the tracker active. */
+    /** Replaces one total and clears its session delta and periods, without marking the tracker active. */
     void replace(String counter, double total);
 
     /** Amount this session. */
@@ -43,6 +43,25 @@ public interface Tracker {
 
     /** Active time this session. */
     Duration activeTime();
+
+    /**
+     * Amount in one period. Days, weeks, months and mayors are saved with the totals, survive a restart and a session
+     * reset, and count from the version that brought them.
+     */
+    @Experimental
+    default double amount(TrackPeriod period, String counter) {
+        return switch (period) {
+            case SESSION -> session(counter);
+            case TOTAL -> total(counter);
+            default -> 0;
+        };
+    }
+
+    /** Active time in one period; zero for {@link TrackPeriod#TOTAL}, which was never timed. */
+    @Experimental
+    default Duration activeTime(TrackPeriod period) {
+        return period == TrackPeriod.SESSION ? activeTime() : Duration.ZERO;
+    }
 
     /** Clears the session amounts and active time. Totals stay. */
     void resetSession();

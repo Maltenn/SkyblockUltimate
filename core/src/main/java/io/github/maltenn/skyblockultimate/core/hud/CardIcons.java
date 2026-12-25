@@ -120,6 +120,7 @@ public final class CardIcons {
             Map.entry("everyday.bank", new Icon("minecraft:gold_block", 0xF0C541)),
             Map.entry("everyday.coin_tracker", new Icon("minecraft:gold_ingot", 0xF0C541)),
             Map.entry("everyday.custom_profit", new Icon("minecraft:yellow_bundle", 0xF0C541)),
+            Map.entry("everyday.earnings", new Icon("minecraft:gold_block", 0xF0C541)),
             Map.entry("everyday.connection", new Icon("minecraft:lightning_rod", 0xFF9F43)),
             Map.entry("everyday.cooldowns", new Icon("minecraft:clock", 0xF0C541)),
             Map.entry("everyday.distance_enchants", new Icon("minecraft:enchanted_book", 0xB58CFF)),

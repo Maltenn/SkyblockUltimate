@@ -18,6 +18,9 @@ public final class ProfilePatterns {
             "  3,820,341/1M", "43,649/50k", "4,265,007/50", "20/20");
     /** Source: live recording of Your Skills, SkyHanni SkillApi.kt skill.menu.maxreached; VERIFIED */
     static final TextPattern MAX = TextPattern.of("menu.profile.skill_max", "Max Skill level reached!", "Max Skill level reached!");
+    /** Source: live recording of Your Skills, the line after {@link #MAX}: all XP ever earned in the skill; VERIFIED */
+    static final TextPattern TOTAL = TextPattern.of("menu.profile.skill_total", " *(?<total>[0-9][0-9,]{0,20}(?:\\.[0-9]+)?)",
+            "                     404,771,230.7", "                     122,973,819.8");
     /** Source: live recording of the tab list, SkyHanni SkillApi.kt skill.tab.colorless; VERIFIED */
     static final TextPattern TAB = TextPattern.of("tab.profile.skill", PREFIX + "(?<percent>[0-9]+(?:\\.[0-9]+)?)%?",
             " Farming 35: 12.4%", "Mining 45: 23.1%", "Mining 45: 23.1", " Hunting: 1%");
@@ -27,5 +30,5 @@ public final class ProfilePatterns {
     /** Source: SkyHanni SkillApi.kt skill.tab.nopercent.colorless; OBSERVED */
     static final TextPattern FRACTION = TextPattern.of("tab.profile.skill_nopercent", PREFIX + XP,
             " Mining 14: 22,922/75k", " Combat 49: 7,678/4M", " Hunting: 12/1.2B");
-    public static final List<TextPattern> ALL = List.of(MENU, COUNTER, MAX, TAB, TAB_MAX, FRACTION, NetWorthPatterns.SOULBOUND);
+    public static final List<TextPattern> ALL = List.of(MENU, COUNTER, MAX, TOTAL, TAB, TAB_MAX, FRACTION, NetWorthPatterns.SOULBOUND);
 }

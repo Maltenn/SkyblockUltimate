@@ -716,7 +716,7 @@
   "skyblockultimate.feature.everyday.quiver": "Arrows in the quiver",
   "skyblockultimate.feature.everyday.quiver.desc": "Shows how many arrows you have left and warns when they run low.",
   "skyblockultimate.feature.everyday.skill_tracker": "Skill XP",
-  "skyblockultimate.feature.everyday.skill_tracker.desc": "Shows skill XP per hour and the time to your next level.",
+  "skyblockultimate.feature.everyday.skill_tracker.desc": "Shows skill XP per hour, your next level and a goal set with /sbu skill.",
   "skyblockultimate.feature.everyday.time_tower": "Time Tower",
   "skyblockultimate.feature.everyday.time_tower.desc": "Shows Chocolate Factory charges and tells you when they are full.",
   "skyblockultimate.feature.fishing.clutter": "Fishing clutter",

@@ -2078,13 +2078,67 @@ time window, including time before travel. Unreadable or abbreviated reports mar
 **at least**. If you list the compacted product, raw counts consumed in the conversion come
 out of the session, down to zero. With only raw listed, you keep the raw gains.
 
+`everyday.custom_profit.period` chooses what the card, the hourly rate and the `profit.<id>.*` values count: this session
+(default), today, this week, month or mayor, or all time (no rate, as its time was never measured).
+
 **Follow-up for the manager.** Add a settings editor, purse gains (mob coins and bounties),
-manual costs and count edits, Today and other periods, direct Hunting Box deposits, chat-only
+manual costs and count edits, direct Hunting Box deposits, chat-only
 drops and Supercraft reconciliation. A Supercraft into sacks may currently count as a gain.
 
 **Live checks pending.** Track one ore, mine for two minutes and compare after the sack message.
 Record a warp, a personal compactor and one Supercraft. Check the delay across travel, whether
 loss and product arrive on the same tick and whether Supercraft appears in sack reports.
+
+## Skill goals
+
+`/sbu skill farming 60` sets a goal, `/sbu skill farming off` removes it and `/sbu skill` lists them. Or open a skill's own
+menu from **Your Skills** and click the level on the card beside it; **+1**, **+5**, **−1** and **Remove** change it. One goal
+per skill, kept per profile. Only the ten skills with the common level table have goals (not Runecrafting, Social, Catacombs).
+
+The Skill XP card then leads with the time left to the goal. The details key adds XP per hour, XP left, actions left (from
+your last ten gains), the next level and session XP. On reaching the goal one small line says so and the goal goes away.
+`everyday.skill_tracker.goal_notice` turns the line off.
+
+- **Exact XP** comes from Your Skills, which has to be opened once. After that the action bar keeps it up to date. The tab list
+  is rounded, so it only gives a first guess, or a new start when it shows a higher level than we knew.
+- **The rate belongs to one skill** and counts only the time spent on it. A break of over three minutes, another skill and a
+  warp do not lower it.
+- **Level cap.** With the XP for a level but the cap not raised (Taming, for example), the goal says so instead of a time.
+- **Past the maximum.** Hypixel has no such levels. A goal there uses the common table (7.6M for level 61, 600k more each level,
+  the step doubling every ten levels) and always says "past the maximum". `everyday.skill_tracker.past_max` (off) also shows
+  the time to the next of these levels without a goal.
+
+| Value | Meaning |
+| --- | --- |
+| `skill.level` | Hypixel's level of the skill trained last |
+| `skill.mining.level` | Your Mining level, whatever you trained last; absent until known. The [reforge helper](prices.md) uses it |
+| `skill.goal_level`, `skill.goal_xp_left` | The goal and the XP to it, absent without one |
+| `skill.goal_seconds`, `skill.goal_actions_left` | Time and actions left |
+
+Trigger `skill.goal_reached` has `skill` and `level`.
+
+**Not proven live.** No recording holds an action bar of a maxed skill. `(5,183,244/0)` is read as XP since the maximum, as
+SkyHanni does. If it turns out to be all XP, a total known from the menu decides.
+
+## Earnings
+
+`everyday.earnings`, card hidden by default: add **Earnings** in `/sbu hud`. It adds up the money counters of the mod for
+today, this week (from Monday), this month, this mayor, this session or all time. Click the card to change the time
+(`everyday.earnings.period`), hold the details key for every row. `/sbu earned week` says the same in chat.
+
+Counted: slayer, dragons, Kuudra, Ghosts, Ender Nodes, fishing, pests, visitors, gemstones, corpses, fossils, Crystal Nucleus,
+Dark Monoliths, Bazaar flips, experiments and gifts, each with the prices and rules of its own feature, at the price of the
+moment. A counter whose feature is off adds nothing. **Purse change** stands apart and is not in the sum, as sold loot would
+count twice. My profit lists are left out for the same reason. Crops, Diana and dungeon chests keep no coin total yet.
+
+Values: `earned.session`, `earned.today`, `earned.week`, `earned.month`, `earned.mayor`, `earned.total`.
+
+### Periods for every tracker
+
+`Tracker.amount(TrackPeriod, counter)` and `activeTime(TrackPeriod)` (experimental) answer for every counter in the mod. Days follow
+the computer's clock and time zone; a mayor's term follows the SkyBlock calendar. Totals never depend on the clock, but setting
+it to another day starts the periods it left over. Only the current day, week, month and mayor are kept, so a profile file holds at most four more numbers per
+counter. Periods begin with the version that brought them. A session reset leaves them alone; `replace` clears them.
 
 ## Griffin pet check (#400)
 

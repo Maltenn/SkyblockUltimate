@@ -231,3 +231,8 @@ annoying game sound > everyday.mute_sounds
 highlight my name in chat > everyday.chat_words
 sound when someone says my name > everyday.chat_words
 chat keyword > everyday.chat_words
+money made today > everyday.earnings
+weekly profit > everyday.earnings
+income this month > everyday.earnings
+skill goal > everyday.skill_tracker
+overflow skill xp > everyday.skill_tracker

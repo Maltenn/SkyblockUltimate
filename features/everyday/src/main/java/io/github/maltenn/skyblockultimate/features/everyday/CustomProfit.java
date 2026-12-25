@@ -21,6 +21,8 @@ import java.util.*;
 public final class CustomProfit implements Feature {
     private static final String ID = "everyday.custom_profit";
     public static final Setting<String> TRACKERS = Setting.text(ID + ".trackers", "");
+    public static final Setting<String> PERIOD = Setting.choice(ID + ".period", "session",
+            "session", "today", "week", "month", "mayor", "total");
     private static final Id GAIN = Id.of(ID + "_gain");
     private static final Kept<Map<String, ProfitBasket>> MEMORY = new Kept<>(HashMap::new);
     static final ValueKey<Panel> CARD = ValueKey.of(ID + ".card", Panel.class);
@@ -28,11 +30,11 @@ public final class CustomProfit implements Feature {
     private static final long RECENT_MS = 180_000;
 
     record Row(String name, long count, double value, boolean fallback) {}
-    record Panel(String name, double coins, double rate, long seconds, List<Row> rows, int missing, boolean partial) {
+    record Panel(String name, String when, double coins, double rate, long seconds, List<Row> rows, int missing, boolean partial) {
         Element draw(boolean details) {
             var lines = new ArrayList<Element>();
             String amount = coins > 0 ? Format.shortNumber(coins) + " coins" : "?";
-            lines.add(Ui.hint("Before tax" + Ui.perHour(rate, Format.shortNumber(rate))
+            lines.add(Ui.hint((when.isEmpty() ? "Before tax" : when + " · Before tax") + Ui.perHour(rate, Format.shortNumber(rate))
                     + (missing > 0 ? " · " + missing + " unpriced" : "")));
             if (details) {
                 int top = 0;
@@ -63,6 +65,7 @@ public final class CustomProfit implements Feature {
     private ValuePublisher<Panel> card;
     private ValuePublisher<Boolean> recent;
     private long ready;
+    private TrackPeriod period = TrackPeriod.SESSION;
     private Account selected;
 
     @Override public void activate(FeatureContext ctx) {
@@ -81,7 +84,7 @@ public final class CustomProfit implements Feature {
                 .placement(Placement.below(Id.of("everyday.pickup_log"), 4))
                 .show(Show.WHEN_ACTIVE).happening(v -> v.get(RECENT).orElse(false)).activity(CARD)
                 .content(v -> v.get(CARD).map(p -> p.draw(v.get(HudWidget.EXPANDED).orElse(false))).orElse(Element.EMPTY))
-                .preview(CARD, new Panel("My profit", 42000, 126000, 120, List.of(new Row("Coal", 300, 42000, false)), 0, false))
+                .preview(CARD, new Panel("My profit", "", 42000, 126000, 120, List.of(new Row("Coal", 300, 42000, false)), 0, false))
                 .onClick(this::cycle).build()));
         ctx.own(() -> {
             flush();
@@ -93,6 +96,11 @@ public final class CustomProfit implements Feature {
         });
         Settings settings = ctx.service(Settings.class);
         ctx.own(settings.onChange(TRACKERS, this::configure));
+        period = TrackPeriod.of(settings.get(PERIOD)).orElse(TrackPeriod.SESSION);
+        ctx.own(settings.onChange(PERIOD, chosen -> {
+            period = TrackPeriod.of(chosen).orElse(TrackPeriod.SESSION);
+            reprice();
+        }));
         configure(settings.get(TRACKERS));
         ctx.own(ctx.service(ModCommands.class).add(ctx.featureId(), "profit", new ProfitCommands(ctx, this)));
     }
@@ -151,6 +159,8 @@ public final class CustomProfit implements Feature {
         // Reuse one scheduled task. The scoped scheduler retains every one-shot handle until travel.
         listeners.add(context.scheduler().every(1, this::flush));
         listeners.add(context.scheduler().every(20, this::refresh));
+        // Midnight, a new week or a new mayor starts the period over without any gain.
+        listeners.add(context.scheduler().every(1200, this::reprice));
     }
 
     private void profile() {
@@ -300,10 +310,10 @@ public final class CustomProfit implements Feature {
         Account shown = current();
         for (var a : accounts.values()) {
             if (a.rows.isEmpty()) continue;
-            long millis = a.tracker.activeTime().toMillis();
+            long millis = a.tracker.activeTime(period).toMillis();
             double hourly = millis < 20_000 ? 0 : a.coins * 3_600_000 / millis;
             a.rate.set(hourly);
-            if (a == shown) card.set(new Panel(a.spec.name(), a.coins, hourly, millis / 1000,
+            if (a == shown) card.set(new Panel(a.spec.name(), period == TrackPeriod.SESSION ? "" : period.title(), a.coins, hourly, millis / 1000,
                     a.rows, a.missing, a.basket.partial));
         }
         if (shown == null) card.clear();
@@ -359,7 +369,7 @@ public final class CustomProfit implements Feature {
             coins = 0;
             missing = 0;
             for (String key : spec.items().keySet()) {
-                long n = (long) tracker.session(key);
+                long n = (long) Math.max(0, tracker.amount(period, key));
                 double all = tracker.total(key);
                 if (n == 0 && all == 0) continue;
                 var quote = spec.quote(prices, key);

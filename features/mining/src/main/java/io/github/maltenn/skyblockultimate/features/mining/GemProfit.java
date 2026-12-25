@@ -334,7 +334,14 @@ public final class GemProfit implements Feature {
         if (incomplete && tracker.session("partial") == 0) tracker.add("partial", 1);
         long matched = ledger.takeMatched();
         if (matched > 0) tracker.add("matched_rough", matched * Tier.FLAWED.rough().orElseThrow());
-        gains.forEach((type, amount) -> tracker.add(type.counter(), Math.max(-tracker.session(type.counter()), amount)));
+        String source = prices.source(settings.get(PRICE_SOURCE));
+        String tier = settings.get(SELL_TIER);
+        gains.forEach((type, amount) -> {
+            double units = Math.max(-tracker.session(type.counter()), amount);
+            tracker.add(type.counter(), units);
+            // Coins at the price of this moment: the Earnings card adds up days and weeks over all gems.
+            prices.current(type, source, tier).ifPresent(choice -> tracker.add("coins", units * choice.perRough()));
+        });
         publish(true);
     }
 
