@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.core.price;
 
 import io.github.maltenn.skyblockultimate.api.item.PetInfo;
+import io.github.maltenn.skyblockultimate.api.item.ProductNames;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.price.BazaarBook;
 import io.github.maltenn.skyblockultimate.api.price.PricePoint;
@@ -58,6 +59,8 @@ public final class PriceService implements Prices {
     private static final Duration CLEAN_BIN_RETRY = Duration.ofHours(6);
     public static final Duration RETRY_AFTER_FAILURE = Duration.ofMinutes(5);
     private static final int MAX_BYTES = 32 * 1024 * 1024;
+    /** Our own files are well below a megabyte; a parsed one takes many times its size in memory. */
+    private static final int MAX_BIN_BYTES = 8 * 1024 * 1024;
 
     private final PriceFeed<PriceTables.BazaarTable> bazaar;
     private final BazaarHistory history;
@@ -92,26 +95,40 @@ public final class PriceService implements Prices {
         this.preference = Objects.requireNonNull(preference);
         last = valuation();
         bazaar = new PriceFeed<>("Bazaar", BAZAAR, hypixel, PriceTables::bazaarTable,
-                new PriceTables.BazaarTable(Map.of(), Map.of()),
+                PriceTables.BazaarTable.EMPTY,
                 cacheDir.resolve("bazaar.json"), background, clock, BAZAAR_INTERVAL, RETRY_AFTER_FAILURE, MAX_BYTES);
+        bazaar.rebuilt(PriceTables.BazaarTable::updated);
+        bazaar.guarded(table -> table.prices().size());
         history = new BazaarHistory(cacheDir.resolve("bazaar_history.bin"), clock);
         bazaar.sampling(history::load, (table, when) -> history.sample(table.prices(), table.books(), when));
         lowestBin = lowestBinSource
                 .map(source -> new PriceFeed<>("Lowest BIN", source.uri(), source.fetcher(), PriceTables::lowestBin,
                         Map.<String, Double>of(), cacheDir.resolve("lowest_bin.json"), background, clock,
-                        LOWEST_BIN_INTERVAL, RETRY_AFTER_FAILURE, MAX_BYTES))
+                        LOWEST_BIN_INTERVAL, RETRY_AFTER_FAILURE, MAX_BIN_BYTES))
                 .orElse(null);
-        if (lowestBin != null) lowestBin.published(PriceTables::published);
+        if (lowestBin != null) {
+            lowestBin.published(PriceTables::published);
+            lowestBin.guarded(Map::size);
+        }
         averages = lowestBinSource
                 .map(source -> new PriceFeed<>("BIN averages", source.uri().resolve(AVERAGES_FILE), source.fetcher(),
                         PriceTables::averages, Map.<String, double[]>of(), cacheDir.resolve(AVERAGES_FILE), background,
-                        clock, AVERAGES_INTERVAL, RETRY_AFTER_FAILURE, MAX_BYTES))
+                        clock, AVERAGES_INTERVAL, RETRY_AFTER_FAILURE, MAX_BIN_BYTES))
                 .orElse(null);
+        if (averages != null) {
+            averages.published(PriceTables::published);
+            averages.guarded(table -> 0);
+        }
         cleanBin = lowestBinSource
                 .map(source -> new PriceFeed<>("Clean BIN", source.uri().resolve(CLEAN_BIN_FILE), source.fetcher(),
                         PriceTables::cleanBin, Map.<String, CleanBin>of(), cacheDir.resolve(CLEAN_BIN_FILE), background,
-                        clock, LOWEST_BIN_INTERVAL, CLEAN_BIN_RETRY, MAX_BYTES))
+                        clock, LOWEST_BIN_INTERVAL, RETRY_AFTER_FAILURE, MAX_BIN_BYTES))
                 .orElse(null);
+        if (cleanBin != null) {
+            cleanBin.published(PriceTables::published);
+            cleanBin.guarded(Map::size);
+            cleanBin.whenMissing(CLEAN_BIN_RETRY);
+        }
         this.catalog = Objects.requireNonNull(catalog);
         this.events = Objects.requireNonNull(events);
     }
@@ -254,6 +271,10 @@ public final class PriceService implements Prices {
         if (id.equals("POTION") && item.attribute("potion").orElse(null) instanceof String potion) {
             return "POTION_" + potion.toUpperCase(Locale.ROOT) + ";" + item.number("potion_level").map(Number::intValue).orElse(0);
         }
+        // Every shard has this one id. The Bazaar sells each under its own.
+        if (id.equals("ATTRIBUTE_SHARD") && item.name().endsWith(" Shard")) {
+            return ProductNames.shard(item.name().substring(0, item.name().length() - 6));
+        }
         return id;
     }
 
@@ -293,7 +314,9 @@ public final class PriceService implements Prices {
 
     @Override
     public Optional<String> idForName(String displayName) {
-        return catalog.get().idForName(displayName);
+        // The item list has no enchanted books by enchantment and no shards.
+        return catalog.get().idForName(displayName).or(() -> ProductNames.guess(displayName.replaceAll("§.", ""))
+                .filter(id -> bazaar.table().prices().containsKey(id)));
     }
 
     @Override

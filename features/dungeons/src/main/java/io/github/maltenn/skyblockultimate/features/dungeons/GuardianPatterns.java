@@ -12,15 +12,21 @@ final class GuardianPatterns {
     private static final String PREFIX = "^" + ICONS + "(?:\\[Lv\\d+]" + ICONS + ")?";
     private static final String TAG_HP = HP + "(?:/(?<max>" + NUMBER + "))?\\s*[❤\uE010]";
 
-    /** Source: Skyblocker GuardianHealth.java and SkyHanni ScoreboardPattern.kt floor3guardians; OBSERVED */
+    /**
+     * Source: Skyblocker GuardianHealth.java for "<kind> Guardian <health>"; OBSERVED, minimal matching examples.
+     * UNVERIFIED: the four kinds, see SIDEBAR.
+     */
     static final TextPattern TAG = TextPattern.of("mob.dungeon.f3_guardian",
             PREFIX + KIND + " Guardian " + TAG_HP + "\\s*$",
             "Healthy Guardian 1.2M❤", "Reinforced Guardian 900k❤", "Laser Guardian 1M❤", "Chaos Guardian 120M❤");
-    /** Source: Skyblocker GuardianHealth.java; OBSERVED */
+    /** Source: Skyblocker GuardianHealth.java; OBSERVED. Minimal matching examples. */
     static final TextPattern PROFESSOR = TextPattern.of("mob.dungeon.f3_professor",
             PREFIX + "﴾" + ICONS + "The Professor " + TAG_HP + "\\s*﴿\\s*$",
             "﴾ The Professor 3M❤ ﴿", "﴾ The Professor 600M❤ ﴿");
-    /** Source: SkyHanni ScoreboardPattern.kt floor3guardians; OBSERVED */
+    /**
+     * UNVERIFIED: written after SkyHanni ScoreboardPattern.kt floor3guardians, which our copy (10.0) does not have, so
+     * it could not be read again on 2026-12-24. No other reference reads these lines.
+     */
     static final TextPattern SIDEBAR = TextPattern.of("sidebar.dungeon.f3_guardian",
             "^\\s*-\\s+" + KIND + "(?:\\s+" + HP + ")?\\s*❤?\\s*$",
             "- Chaos 1", "- Healthy 1.2M❤", "- Laser 850k", "- Reinforced");

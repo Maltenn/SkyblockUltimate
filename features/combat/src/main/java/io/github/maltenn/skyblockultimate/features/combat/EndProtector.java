@@ -76,6 +76,7 @@ public final class EndProtector implements Feature {
 
     private FeatureContext context;
     private InstantSource time;
+    private final AreaTab areaTab = new AreaTab();
     private Settings settings;
     private Values values;
     private Mobs mobs;
@@ -142,7 +143,7 @@ public final class EndProtector implements Feature {
         context.on(BlockChanged.class, event -> {
             if (scanning() && ProtectorSpots.HEADS.contains(event.to())) head(event.position());
         });
-        context.on(TabWidgetChanged.class, event -> event.widget().ifPresent(this::tab));
+        context.on(TabWidgetChanged.class, event -> event.widget().ifPresent(this::areaTab));
         context.on(SidebarChanged.class, event -> sidebar(event.sidebar().lines()));
         listen(ProtectorPatterns.TREMOR, m -> update(stage.tremor(time.instant()), "chat"));
         listen(ProtectorPatterns.RISING, m -> {
@@ -161,7 +162,7 @@ public final class EndProtector implements Feature {
         summary(ProtectorPatterns.ZEALOTS, (f, m) -> f.zealotsLine(m.number("zealots")));
         reset();
         var state = context.service(SkyblockState.class);
-        state.tabList().widgets().forEach(this::tab);
+        state.tabList().widgets().forEach(this::areaTab);
         sidebar(state.sidebar().lines());
         context.scheduler().every(20, this::poll);
     }
@@ -179,6 +180,7 @@ public final class EndProtector implements Feature {
     }
 
     private void reset() {
+        areaTab.forget();
         stage = new ProtectorStage();
         closing = null;
         last = null;
@@ -233,6 +235,10 @@ public final class EndProtector implements Feature {
         context.own(context.service(ChatPatterns.class).on(context.featureId(), pattern, match -> {
             if (inEnd()) action.accept(match);
         }));
+    }
+
+    private void areaTab(TabWidget widget) {
+        if (inEnd()) areaTab.read(widget, this::tab);
     }
 
     private void tab(TabWidget widget) {

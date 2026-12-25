@@ -13,11 +13,11 @@ final class MinionPatterns {
             "\\s*You (?:still )?need (?<amount>" + NUMBER + ") more (?:of )?(?<item>\\S.*?)\\s*[.!]?\\s*",
             "You need 512 more Nether Quartz.", " You need 8 more Condensed Lily Pad.",
             "You need 64 more Enchanted Cobblestone.", "  You still need 1,024 more of Snow Block!");
-    /** Source: no reference; UNVERIFIED */
+    /** Source: Skysoft items.json (the lore of the minion item); UNVERIFIED in an opened minion's menu (no reference) */
     static final TextPattern ACTION_TIME = TextPattern.of("menu.minion.action_time",
             "\\s*Time Between Actions: *(?<seconds>" + NUMBER + "(?:\\.\\d+)?)s\\s*",
             "Time Between Actions: 14s", "Time Between Actions: 12.5s", "Time Between Actions: 1,013s");
-    /** Source: no reference; UNVERIFIED */
+    /** Source: Skysoft items.json (the lore of the minion item); UNVERIFIED in an opened minion's menu (no reference) */
     static final TextPattern MAX_STORAGE = TextPattern.of("menu.minion.max_storage",
             "\\s*Max Storage: *(?<storage>" + NUMBER + ")\\s*", "Max Storage: 64", "Max Storage: 1,024");
     /**

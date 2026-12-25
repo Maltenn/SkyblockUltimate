@@ -25,7 +25,7 @@ feature ideas for a mod, and open questions.
 | File | Covers | Notes |
 | --- | --- | --- |
 | [islands-events-mayors.md](islands-events-mayors.md) | Every island and unlock, Fast Travel warps, Abiphone, SkyBlock clock formulas, full event calendar, all mayors/ministers and perks, elections | Election history on the wiki stops around year 257: read the current mayor in game or from the API |
-| [skills-collections-progression.md](skills-collections-progression.md) | Skill XP tables (1-60, Catacombs, Runecrafting, Social), Hunting, collections, bestiary, museum, fairy souls (267 in the snapshot; 295 after 0.28, see guides/fairy-souls.md), essence, harp, stats, SkyBlock Level, profile modes, Bingo | Skill level-up and collection chat lines not on the wiki |
+| [skills-collections-progression.md](skills-collections-progression.md) | Skill XP tables (1-60, Catacombs, Runecrafting, Social), Hunting, collections, bestiary, museum, fairy souls (295), essence, harp, stats, SkyBlock Level, profile modes, Bingo | Skill level-up and collection chat lines not on the wiki |
 | [combat-slayers.md](combat-slayers.md) | Damage/EHP/ferocity/mana formulas, bestiary, every slayer boss and tier (incl. Tarantula V), slayer levels, RNG meter, Spider's Den, The End, dragon loot weight, Zealots | Slayer quest chat and "Spawned by" nametag unverified |
 | [dungeons.md](dungeons.md) | Catacombs XP, classes, floors, score formula, every puzzle with solutions, every boss F1-F7/M7 by phase, chests, Croesus, RNG meter, stars | Scoreboard/tab text and system chat for secrets/keys unverified |
 | [crimson-kuudra-rift.md](crimson-kuudra-rift.md) | Crimson Isle factions, reputation, quests, minibosses, Dojo, attributes (Hunting Box system), Kuudra tiers/phases/loot, the Rift zones, Rift Time, Enigma Souls, Timecharms, Vampire slayer | |
@@ -39,17 +39,59 @@ feature ideas for a mod, and open questions.
 
 Step-by-step guides (how to do things, in what order, and when each fact last changed) live in
 [guides/](guides/README.md), with a coverage list (topics, status, priority) and a research log.
-Written so far: [Abiphone contacts](guides/abiphone-contacts.md), [SkyBlock Level](guides/skyblock-level.md),
-[first day](guides/first-day.md), [fairy souls](guides/fairy-souls.md),
-[islands and travel scrolls](guides/islands-and-travel-scrolls.md), [skills](guides/skills.md), [slayers](guides/slayers.md),
-[dungeons](guides/dungeons.md), [mining chapters](guides/mining-chapters.md), [the Garden](guides/garden.md),
-[accessories](guides/accessories.md), [making money](guides/making-money.md), [collections](guides/collections.md),
-[Heart of the Mountain](guides/heart-of-the-mountain.md), [commissions](guides/commissions.md), [Crystal Hollows](guides/crystal-hollows.md), [Glacite Tunnels](guides/glacite-tunnels.md),
-[Jacob's contests](guides/jacobs-contests.md), [fishing](guides/fishing.md), [Fishing Outpost chapters](guides/fishing-outpost-chapters.md),
-[Crimson Isle](guides/crimson-isle.md), [the Rift](guides/rift.md), [the Museum](guides/museum.md), [pets](guides/pets.md), [minions](guides/minions.md),
-[Hoppity's Hunt with the Chocolate Factory](guides/hoppity.md) and [the events calendar](guides/events-calendar.md). The
-[coverage list](guides/README.md#coverage) shows what is still to come. Sources there include the second community wiki,
-<https://hypixelskyblock.minecraft.wiki/>.
+All 49 are written and were checked by a second reader on 2026-12-25; the [coverage list](guides/README.md#coverage)
+says what is still open in each. They read [both wikis whole](guides/read-sources.md), the second being
+<https://hypixelskyblock.minecraft.wiki/>. Where a guide and an area file differ, the later Checked date wins.
+
+- [Every Abiphone contact](guides/abiphone-contacts.md)
+- [Raising SkyBlock Level fast (every XP source)](guides/skyblock-level.md)
+- [First day: from new profile to first minion upgrades](guides/first-day.md)
+- [Fairy souls: all of them, by island and route](guides/fairy-souls.md)
+- [Unlocking every island and Fast Travel scroll](guides/islands-and-travel-scrolls.md)
+- [Skills 0 to 50 the cheapest way, each skill](guides/skills.md)
+- [Collections that unlock key recipes](guides/collections.md)
+- [Slayers: first boss of each, gear and order](guides/slayers.md)
+- [Dungeons: entry to F7, class picks, gear by floor](guides/dungeons.md)
+- [Mining Remastered: Golemforge and Deep Caverns chapters](guides/mining-chapters.md)
+- [Heart of the Mountain and powder, best path](guides/heart-of-the-mountain.md)
+- [Commissions and Dwarven Mines progression](guides/commissions.md)
+- [Crystal Hollows: Nucleus run and gemstones](guides/crystal-hollows.md)
+- [Glacite Tunnels, mineshafts and fossils](guides/glacite-tunnels.md)
+- [Garden: levels, visitors, milestones, pests](guides/garden.md)
+- [Jacob's contests: medals and brackets](guides/jacobs-contests.md)
+- [Fishing: rods, sea creatures and trophy fish](guides/fishing.md)
+- [Fishing Outpost chapters for new players](guides/fishing-outpost-chapters.md)
+- [Crimson Isle: factions, reputation and minibosses](guides/crimson-isle.md)
+- [The Rift: every Enigma Soul and Timecharm](guides/rift.md)
+- [Museum: donations and milestones](guides/museum.md)
+- [Pets: leveling, Kat upgrades, best pets per area](guides/pets.md)
+- [Accessories and Magical Power, cheapest path](guides/accessories.md)
+- [Magic Find and Pet Growth after the 0.27.3 and 0.28 reworks](guides/magic-find-pet-growth.md)
+- [Minions: best setups and upgrades](guides/minions.md)
+- [Bestiary milestones](guides/bestiary.md)
+- [Hoppity's Hunt and the Chocolate Factory](guides/hoppity.md)
+- [Events calendar: what to do at each event](guides/events-calendar.md)
+- [Mayors: which perks change what you should do](guides/mayors.md)
+- [Making money at each stage](guides/making-money.md)
+- [Foraging: the Park, Galatea and Heart of the Forest](guides/foraging.md)
+- [Hunting: shards, attributes and fusion](guides/hunting.md)
+- [Bingo profiles](guides/bingo.md)
+- [The Private Island: size, tools, storage, visitors](guides/private-island.md)
+- [Quests from NPCs across islands (one per island)](guides/npc-quests.md)
+- [Dungeon runs: puzzles, secrets and an S+ score](guides/dungeon-runs.md)
+- [Master Mode: floors, gear and stars](guides/master-mode.md)
+- [Kuudra: gear, roles and phases per tier](guides/kuudra.md)
+- [Gear by stage: armor, weapons and equipment](guides/gear-progression.md)
+- [Upgrading items: reforges, stars, gems, books and recombobulators](guides/item-upgrades.md)
+- [Enchanting and the Experimentation Table](guides/enchanting.md)
+- [The Forge: what to make and when](guides/forge.md)
+- [Diana and the Mythological Ritual](guides/diana.md)
+- [Dragons and The End](guides/dragons-and-the-end.md)
+- [Bazaar, Auction House and Dark Auction](guides/trading.md)
+- [Booster Cookies, Bits, Fame, potions and God Potions](guides/cookies-bits-potions.md)
+- [The Greenhouse: mutations and chips](guides/greenhouse.md)
+- [Dojo, Melody's Harp and other skill tests](guides/skill-tests.md)
+- [Ironman, Stranded and co-op profiles](guides/profile-types.md)
 
 ## Cross-cutting findings for the mod
 

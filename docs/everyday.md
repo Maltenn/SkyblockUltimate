@@ -1603,7 +1603,8 @@ if omitted, and the separator and message always come last. On your private isla
 YouTube stays unless you turn off `keep_youtube` and omit `rank`.
 
 Use `level_brackets` to drop the brackets. Hiding a rank preserves the original name
-colour. Set `name_colour` to `hypixel`, `level` (public level digits), `white` or `gray`.
+colour. Set `name_colour` to `hypixel`, `level` (public level digits; players who show no level keep
+their own colour), `white` or `gray`.
 Switch channels independently with `public`, `party`, `guild` (also Officer), `coop`
 and `private`. The shared `prefix` defaults to `full`. Use `short` for P >, G >, O > or C >
 on player lines, or `hidden` to remove those prefixes. From and To always stay.
@@ -2859,19 +2860,21 @@ in `data/everyday/warp_aliases.csv`. A locked warp gets the usual server respons
 | Private Island | `home`, `island` |
 | Hub | `village`, `museum`, `da`, `castle`, `crypt`, `crypts`, `elizabeth`, `taylor`, `wizard_tower`, `wizard`, `wiz`, `tower`, `carnival`, `stonks` |
 | Dungeon Hub | `dungeon_hub`, `dungeons`, `dhub`, `dh` |
-| Farming Islands | `barn`, `desert`, `trapper`, `trap`, `glowing` |
-| The Park | `park`, `jungle`, `howl` |
-| Galatea | `galatea`, `murkwater`, `murk`, `loch` |
-| Gold Mine | `gold` |
-| Deep Caverns | `deep` |
+| Farming Islands | `barn`, `desert`, `trapper`, `trap`, `glowing`, `moby`, `farming` |
+| The Park | `park`, `jungle`, `howl`, `howling_cave`, `trees`, `foraging` |
+| Galatea | `galatea`, `moonglade`, `murkwater`, `murk`, `loch` |
+| Torrhus Canyon | `torrhus`, `torrhus_canyon`, `canyon`, `spring`, `springs` |
+| Lotus Atoll | `atoll`, `lotus` |
+| Gold Mine | `gold`, `golem`, `golemforge` |
+| Deep Caverns | `deep`, `deeper` |
 | Dwarven Mines | `dwarves`, `mines`, `dmines`, `forge`, `basecamp`, `base`, `camp`, `glacite`, `tunnel`, `tunnels`, `gt` |
-| Crystal Hollows | `crystals`, `hollows`, `ch`, `nucleus`, `cn` |
-| Spider's Den | `spider`, `top`, `nest`, `arachne` |
-| The End | `end`, `drag`, `void` |
-| Crimson Isle | `isle`, `crimson`, `nether`, `smold`, `kuudra`, `skull`, `wasteland`, `scarleton`, `dragontail` |
+| Crystal Hollows | `crystals`, `hollows`, `ch`, `nucleus`, `nuc`, `cn` |
+| Spider's Den | `spider`, `spiders`, `top`, `nest`, `mound`, `arachne` |
+| The End | `end`, `drag`, `dragon`, `dragons`, `void`, `sepulture` |
+| Crimson Isle | `isle`, `crimson`, `ci`, `nether`, `smold`, `smoldering`, `smoldering_tomb`, `kuudra`, `skull`, `wasteland`, `scarleton`, `dragontail` |
 | Garden | `garden` |
 | Jerry's Workshop | `jerry`, `winter`, `workshop` |
-| The Rift | `rift` |
+| The Rift | `rift`, `the_rift` |
 | Backwater Bayou | `bayou`, `backwater` |
 
 ### Commands and settings

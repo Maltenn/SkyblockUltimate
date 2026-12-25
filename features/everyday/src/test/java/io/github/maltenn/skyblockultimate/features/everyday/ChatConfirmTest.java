@@ -99,6 +99,18 @@ class ChatConfirmTest {
     }
 
     @Test
+    void carnivalOffersOneChoiceALine() {
+        chat("[NPC] Carnival Cowboy: Ready to play?");
+        chat("Select an option: \n  ➜ [Sure thing, partner!] \n  ➜ [Could ya tell me the rules again?] "
+                + "\n  ➜ [I'd like to do somthin' else fer now.] ");
+        assertTrue(values.get(ChatConfirm.OPEN).orElseThrow());
+        assertEquals("options", values.get(ChatConfirm.KIND).orElseThrow());
+        assertEquals("Carnival Cowboy: Ready to play?", values.get(ChatConfirm.SUBJECT).orElseThrow());
+        assertEquals("Sure thing, partner! / Could ya tell me the rules again? / I'd like to do somthin' else fer now.",
+                values.get(ChatConfirm.CHOICES).orElseThrow());
+    }
+
+    @Test
     void replacementAndIslandChange() {
         chat(OFFER);
         advance(1);

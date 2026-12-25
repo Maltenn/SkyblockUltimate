@@ -9,7 +9,7 @@ final class HoppityCollectionPatterns {
 
     /** Source: SkyHanni HoppityEggsManager.kt rabbit.found; OBSERVED */
     static final TextPattern RABBIT = TextPattern.anchored("chat.everyday.hoppity_rabbit", "HOPPITY'S HUNT You found ",
-            "^HOPPITY'S HUNT You found (?<name>.+) \\((?<rarity>COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE)\\)!$",
+            "^HOPPITY'S HUNT You found (?<name>.+) \\((?<rarity>COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|SPECIAL)\\)!$",
             "HOPPITY'S HUNT You found Arnie (COMMON)!",
             "HOPPITY'S HUNT You found Penelope (UNCOMMON)!",
             "HOPPITY'S HUNT You found Solomon (LEGENDARY)!",
@@ -102,7 +102,7 @@ final class HoppityCollectionPatterns {
 
     /** Source: no reference; UNVERIFIED */
     static final TextPattern RARITY = TextPattern.of("menu.everyday.hoppity_rarity",
-            "^(?<rarity>COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE) RABBIT$",
+            "^(?<rarity>COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|SPECIAL) RABBIT$",
             "COMMON RABBIT",
             "LEGENDARY RABBIT");
 

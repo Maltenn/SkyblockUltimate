@@ -18,8 +18,9 @@ public final class KillSwitchApplier {
     public static int apply(RemoteDirectives directives, List<FeatureDescriptor> features,
             SettingsFeatureToggles toggles) {
         int killed = 0;
+        var kills = KillSwitchEntry.index(directives.featureKills());
         for (FeatureDescriptor feature : features) {
-            if (directives.isFeatureKilled(feature.id())) {
+            if (kills.apply(feature.id()).isPresent()) {
                 toggles.kill(feature);
                 killed++;
             } else if (toggles.isKilled(feature)) {

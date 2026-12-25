@@ -38,6 +38,14 @@ final class Altar {
         }
     }
 
+    /** The tab list comes after chat and may be a moment old, so it never takes an eye back. */
+    void seen(long eyes) {
+        if (eyes > total) total(eyes);
+    }
+
+    /** Eyes were placed while we were here, so a dragon the tab list shows before chat is not an old one. */
+    boolean watched() { return total > 0; }
+
     void total(long eyes) {
         if (current != null) return;
         total = Math.clamp(eyes, 0L, 8L);
