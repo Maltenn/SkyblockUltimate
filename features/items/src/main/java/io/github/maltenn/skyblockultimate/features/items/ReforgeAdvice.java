@@ -38,7 +38,7 @@ final class ReforgeAdvice {
     }
 
     private static OptionalDouble cost(Reforge row, Rarity rarity, Prices prices) {
-        if (row.stone().isEmpty()) return OptionalDouble.of(ReforgeTable.rollCost(rarity));
+        if (row.stone().isEmpty()) return OptionalDouble.of(ReforgeTable.ROLL_COST);
         var fee = row.applyCost().get(ReforgeTable.tier(rarity));
         var price = price(row, prices);
         return fee == null || price.isEmpty() ? OptionalDouble.empty() : OptionalDouble.of(fee + price.getAsDouble());
@@ -69,9 +69,8 @@ final class ReforgeAdvice {
                 needs.add(rarity == Rarity.DIVINE ? "no stats at Divine" : "Requires " +
                         String.join("/", row.stats().keySet().stream().sorted().map(Rarity::display).toList()));
             }
-            boolean blocked = row.mining().isPresent() && mining.orElse(Long.MAX_VALUE) < row.mining().getAsInt();
-            row.mining().ifPresent(n -> needs.add("Mining " + n + (blocked ? " required" : "")));
-            if (row.modifier().equals("salty")) needs.add("Fishing 2");
+            boolean blocked = mining.orElse(Long.MAX_VALUE) < row.mining();
+            if (blocked || row.stone().isPresent()) needs.add("Mining " + row.mining() + (blocked ? " required" : ""));
             needs.add(row.stone().isPresent() ? "stone" : "Blacksmith");
             double score = 0, gain = 0;
             var diff = new LinkedHashMap<String, Double>();

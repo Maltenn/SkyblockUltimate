@@ -188,7 +188,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Factory upgrades | The next level's rate in an employee's lore, such as +10 Chocolate per second | Open /cf and hover an employee that is not maxed (`events.chocolate_factory`) | The gain of an upgrade is estimated from fixed numbers |
 | Potion timers | Currently Active: 35 (on the /effects filter icon) | Open /effects with a God Potion on: one God Potion row, not 35 (`events.effects`) | Ended effects stay until their time is up |
 | Potion timers | You have a God Potion active! 1 Day, 3 Hours (only 4 days was seen, one number) | Press Tab with a God Potion on, best on its last two days (`events.effects`) | The God Potion shows too little time, or Off |
-| Magical Power (off) | Your Tuning Points: 126 | Talk to Maxwell and open Stats Tuning (`hub.tuning`) | The number of tuning points stays unknown |
+| Accessory Power (off) | Your Tuning Points: 126 | Talk to Maxwell and open Stats Tuning (`hub.tuning`) | The number of tuning points stays unknown |
 
 ### Regulars of one activity (170, 6 off by default)
 

@@ -1,8 +1,13 @@
 key,name,rare,min_griffin,alternates
 minos_inquisitor,Minos Inquisitor,true,LEGENDARY,
 sphinx,Sphinx,true,LEGENDARY,
-manticore,Manticore,true,,
-king_minos,King Minos,true,,
+manticore,Manticore,true,MYTHIC,
+king_minos,King Minos,true,MYTHIC,
 minos_hunter,Minos Hunter,false,COMMON,
 siamese_lynxes,Siamese Lynxes,false,COMMON,Siamese Lynx
-gaia_construct,Gaia Construct,false,COMMON,
+stranded_nymph,Stranded Nymph,false,UNCOMMON,
+cretan_bull,Cretan Bull,false,UNCOMMON,
+harpy,Harpy,false,RARE,
+gaia_construct,Gaia Construct,false,RARE,
+minotaur,Minotaur,false,EPIC,
+minos_champion,Minos Champion,false,EPIC,

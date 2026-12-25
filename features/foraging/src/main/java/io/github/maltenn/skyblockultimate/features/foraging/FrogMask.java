@@ -9,7 +9,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.*;
-import io.github.maltenn.skyblockultimate.api.world.BlockBroken;
+import io.github.maltenn.skyblockultimate.api.world.BlockMined;
 import java.time.InstantSource;
 import java.util.*;
 
@@ -68,7 +68,7 @@ public final class FrogMask implements Feature {
         }));
         context.own(values.observe(SkyblockValues.AREA, ignored -> reset()));
         context.own(values.observe(SkyblockValues.ARMOR_HELMET, ignored -> helmet()));
-        context.on(BlockBroken.class, this::chop);
+        context.on(BlockMined.class, this::chop);
         context.scheduler().every(20, () -> {
             if (target != null) refresh();
         });
@@ -129,7 +129,7 @@ public final class FrogMask implements Feature {
         return true;
     }
 
-    private void chop(BlockBroken block) {
+    private void chop(BlockMined block) {
         if (target == null || !TREES.contains(target) || !TREES.contains(area) || target.equals(area)) return;
         String island = values.get(SkyblockValues.ISLAND).orElse("");
         if (!AxeTrees.kind(island, block.block()).orElse("").equals("park") || !refresh()) return;

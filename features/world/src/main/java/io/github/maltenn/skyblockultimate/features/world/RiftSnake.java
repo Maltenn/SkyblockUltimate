@@ -92,7 +92,7 @@ public final class RiftSnake implements Feature {
         for (var setting : List.of(MARKS, CARD, SOLO, RANGE, MAX_SNAKES))
             context.own(settings.onChange(setting, ignored -> refresh()));
         context.on(BlockChanged.class, this::change);
-        context.on(BlockBroken.class, e -> {
+        context.on(BlockMined.class, e -> {
             if (tracker != null) tracker.click(e.position(), e.atMillis(), true);
         });
         context.on(BlockUsed.class, e -> {

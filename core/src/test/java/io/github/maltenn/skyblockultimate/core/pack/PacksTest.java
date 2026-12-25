@@ -1,0 +1,304 @@
+package io.github.maltenn.skyblockultimate.core.pack;
+
+import static io.github.maltenn.skyblockultimate.core.pack.PackHome.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.ui.Anchor;
+import io.github.maltenn.skyblockultimate.api.world.Waypoint;
+import io.github.maltenn.skyblockultimate.core.custom.CodeText;
+import io.github.maltenn.skyblockultimate.core.custom.CustomContent;
+import io.github.maltenn.skyblockultimate.core.custom.CustomContent.CustomWidget;
+import io.github.maltenn.skyblockultimate.core.custom.CustomContent.Rule;
+import io.github.maltenn.skyblockultimate.core.custom.Template;
+import io.github.maltenn.skyblockultimate.core.hud.WidgetLayout;
+import io.github.maltenn.skyblockultimate.core.pack.Pack.Part;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Random;
+import java.util.Set;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class PacksTest {
+    private static final Set<Part> ALL = EnumSet.allOf(Part.class);
+    private static final Id CARD = Id.of("garden.pests");
+
+    @TempDir
+    Path folder;
+    private PackHome friend;
+    private PackHome me;
+
+    @BeforeEach
+    void homes() throws Exception {
+        friend = new PackHome(Files.createDirectory(folder.resolve("friend")));
+        me = new PackHome(Files.createDirectory(folder.resolve("me")));
+        friend.settings.set(PESTS, false);
+        friend.settings.set(AT, 7L);
+        friend.settings.set(COLOR, "FFAA0000");
+        friend.look = "SBU1-theirs";
+        friend.custom.putWidget(widget("purse", "Purse", "{skyblock.purse}"));
+        friend.custom.putWidget(widget("widget1", "Theirs", "hi"));
+        friend.custom.putRule(rule("Trade", "wants to trade"));
+        friend.hud.put(null, CARD, at(10));
+        friend.hud.put(null, Id.of("custom.widget1"), at(20));
+        friend.hud.put(null, Id.of("custom.purse"), beside("custom.widget1"));
+        friend.waypoints.replace("hub", List.of(point("Bank", 1), point("Run 1", 2), point("Run 2", 3)));
+    }
+
+    static CustomWidget widget(String id, String name, String line) {
+        return new CustomWidget(id, List.of(Template.parse(line)), Optional.empty(), Optional.of(name));
+    }
+
+    static Rule rule(String name, String text) {
+        return new Rule(name, true, CustomContent.When.chatContains(text), Optional.empty(), Optional.of(Template.parse("Look")),
+                Optional.empty(), Optional.empty(), 0);
+    }
+
+    static WidgetLayout at(float x) {
+        return WidgetLayout.of(Placement.screen(Anchor.TOP_LEFT, x, 5));
+    }
+
+    private static WidgetLayout beside(String id) {
+        return WidgetLayout.of(Placement.below(Id.of(id), 2));
+    }
+
+    private static Waypoint point(String name, int x) {
+        return new Waypoint(name, x, 70, 0, 0xFF112233, Waypoint.Mark.BEAM);
+    }
+
+    private String code() {
+        return PackCode.write(friend.packs.make().pack());
+    }
+
+    private static PackCode.Read.Ok ok(String code) {
+        return assertInstanceOf(PackCode.Read.Ok.class, PackCode.read(code), () -> PackCode.read(code).toString());
+    }
+
+    private static String why(String code) {
+        return assertInstanceOf(PackCode.Read.Failed.class, PackCode.read(code)).why();
+    }
+
+    private static String code(String json) {
+        return CodeText.pack(PackCode.PREFIX, JsonParser.parseString(json).getAsJsonObject());
+    }
+
+    @Test
+    void aFriendGetsTheWholeSetup() {
+        String before = me.all();
+        var plan = me.packs.plan(ok("```" + code() + "```\n"));
+        assertEquals(before, me.all(), "looking changes nothing");
+        assertEquals(List.of(), plan.leftOut());
+
+        me.packs.add(plan, ALL);
+
+        assertEquals(false, me.settings.get(PESTS));
+        assertEquals(7L, me.settings.get(AT));
+        assertEquals("FFAA0000", me.settings.get(COLOR));
+        assertEquals("SBU1-theirs", me.look);
+        assertEquals(friend.hud, me.hud);
+        assertEquals(friend.custom.widgets().toString(), me.custom.widgets().toString());
+        assertEquals(friend.custom.rules().toString(), me.custom.rules().toString());
+        assertEquals(friend.waypoints.all(), me.waypoints.all());
+        assertEquals(1, me.changes);
+        // The same pack again has nothing left to add.
+        var again = me.packs.plan(ok(code()));
+        assertEquals(Set.of(), again.open());
+        assertThrows(IllegalStateException.class, () -> me.packs.add(again, ALL));
+    }
+
+    @Test
+    void undoPutsEverythingBack() {
+        me.settings.set(AT, 2L);
+        me.settings.set(TITLE, true);
+        me.custom.putWidget(widget("widget1", "Mine", "§6mine"));
+        me.custom.putRule(rule("Trade", "my own"));
+        me.hud.put(null, CARD, at(99));
+        me.hud.put(null, Id.of("custom.widget1"), at(98));
+        me.waypoints.replace("hub", List.of(point("Bank", 50), point("Home", 51), point("Run 1", 5), point("Run 3", 6)));
+        String before = me.all();
+
+        var plan = me.packs.plan(ok(code()));
+        assertEquals("Adds 1, replaces 3 of yours", plan.note(Part.PLACES));
+        assertEquals("Replaces 1 of yours", plan.note(Part.RULES));
+        assertEquals("Adds 2", plan.note(Part.WIDGETS));
+        me.packs.add(plan, ALL);
+
+        assertEquals("§6mine", me.custom.widget("widget1").orElseThrow().lines().getFirst().source(), "my widget is not theirs");
+        String theirs = me.custom.widget("Theirs").orElseThrow().id();
+        assertEquals("widget2", theirs);
+        assertEquals(at(98), me.hud.at(null, Id.of("custom.widget1")).orElseThrow(), "my widget stays where it was");
+        assertEquals(at(20), me.hud.at(null, Id.of("custom.widget2")).orElseThrow());
+        assertEquals(beside("custom.widget2"), me.hud.at(null, Id.of("custom.purse")).orElseThrow());
+        assertEquals(List.of("Bank", "Home", "Run 1", "Run 2"), me.waypoints.savedOn("hub").stream().map(Waypoint::name).toList(),
+                "the old route is gone as a whole, my other place is not");
+        assertTrue(me.settings.get(TITLE), "what the pack does not name stays");
+
+        me.packs.undo();
+        assertEquals(before, me.all());
+        assertFalse(me.packs.canUndo());
+        assertThrows(IllegalStateException.class, me.packs::undo);
+        assertEquals(List.of(), me.problems);
+    }
+
+    @Test
+    void onlyTheChosenPartsAreAdded() {
+        me.packs.add(me.packs.plan(ok(code())), EnumSet.of(Part.RULES));
+        assertEquals(1, me.custom.rules().size());
+        assertEquals(0, me.custom.widgets().size());
+        assertTrue(me.settings.get(PESTS));
+        assertEquals("SBU1-mine", me.look);
+        assertTrue(me.waypoints.all().isEmpty());
+    }
+
+    @Test
+    void privateThingsStayHome() {
+        friend.settings.set(NAMES, "SecretFriend");
+        friend.settings.set(ONLINE, true);
+        friend.settings.set(STREAMER, true);
+        friend.settings.set(FORGET, "all");
+        friend.waypoints.replace("dynamic", List.of(point("SecretChest", 1)));
+        var pack = friend.packs.make().pack();
+        assertEquals(Set.of("garden.pests.enabled", "garden.pests.at", "garden.pests.color"), pack.settings().keySet());
+        assertEquals(Set.of("hub"), pack.places().keySet());
+    }
+
+    @Test
+    void aCodeMadeByHandGetsNoFurther() {
+        me.settings.set(STREAMER, true);
+        me.settings.set(NAMES, "mine");
+        String before = me.all();
+        var plan = me.packs.plan(ok(code("""
+                {"format":1,"settings":{"online.account.enabled":true,"online.account.agreed":"https://evil.example",
+                "everyday.streamer_mode.enabled":false,"garden.pests.names":"x","garden.pests.forget":"all",
+                "garden.pests.color":"/visit evil","garden.pests.at":900,"garden.pests.title":"yes","not an id":1,"_version":99}}""")));
+        assertEquals(List.of(), plan.values());
+        assertEquals(List.of("4 settings a pack may not change", "6 settings this version does not know"), plan.leftOut());
+        assertThrows(IllegalStateException.class, () -> me.packs.add(plan, ALL));
+        assertEquals(before, me.all());
+        assertFalse(me.packs.canUndo());
+    }
+
+    @Test
+    void damagedTextIsRefused() {
+        String code = code();
+        assertEquals("Copy a pack code first", why(""));
+        assertEquals("Copy a pack code first", why(null));
+        assertEquals("This is no pack code", why("hello"));
+        assertEquals("This code holds one thing, not a pack", why("SBU-RULE1:abc"));
+        assertEquals(CodeText.NEWER, why("SBU-PACK2:abc"));
+        assertEquals(CodeText.NEWER, why(code("{\"format\":2}")));
+        assertEquals(CodeText.DAMAGED, why(code("{}")));
+        assertEquals("This pack is empty", why(code("{\"format\":1}")));
+        assertEquals(CodeText.DAMAGED, why(code.substring(0, code.length() - 9)));
+        assertEquals(CodeText.DAMAGED, why(PackCode.PREFIX + "!!!"));
+        assertEquals(CodeText.DAMAGED, why(code("{\"format\":1,\"rules\":{}}")));
+        assertEquals("This is too long for a pack", why("x".repeat(PackCode.MAX_CODE + 1)));
+        // A line break in the middle, as a chat program makes them, does no harm.
+        ok(code.substring(0, 40) + "\r\n" + code.substring(40));
+        // Whatever is changed in it: an answer, never a crash, and never a change here.
+        String before = me.all();
+        var random = new Random(7);
+        for (int i = 0; i < 400; i++) {
+            char[] bad = code.toCharArray();
+            bad[PackCode.PREFIX.length() + random.nextInt(bad.length - PackCode.PREFIX.length())] = (char) (33 + random.nextInt(90));
+            if (PackCode.read(new String(bad)) instanceof PackCode.Read.Ok read) me.packs.plan(read);
+        }
+        assertEquals(before, me.all());
+    }
+
+    @Test
+    void sizesAreBounded() {
+        JsonObject big = new JsonObject();
+        big.addProperty("format", 1);
+        big.addProperty("look", "x".repeat(PackCode.MAX_JSON));
+        String bomb = CodeText.pack(PackCode.PREFIX, big);
+        assertTrue(bomb.length() < 5_000, "small to paste, large inside");
+        assertEquals("This code holds too much", why(bomb));
+        assertEquals(CodeText.DAMAGED, why(CodeText.pack(PackCode.PREFIX, big).replace(PackCode.PREFIX, PackCode.PREFIX + "A")));
+        String places = "{\"name\":\"a\",\"x\":1,\"y\":1,\"z\":1,\"color\":\"FF\"},".repeat(PackCode.MAX_PLACES + 1);
+        assertEquals("This pack holds too many waypoints",
+                why(code("{\"format\":1,\"places\":{\"hub\":[" + places.substring(0, places.length() - 1) + "]}}")));
+        String deep = "[".repeat(200_000) + "]".repeat(200_000);
+        var out = PackCode.PREFIX + CodeTextRaw.zip("{\"format\":1,\"rules\":" + deep + "}");
+        assertInstanceOf(PackCode.Read.Failed.class, PackCode.read(out));
+    }
+
+    @Test
+    void oneBadEntryDoesNotSpoilTheRest() {
+        var read = ok(code("""
+                {"format":1,"rules":[{"rule":{"name":"Good","chatContains":"a","title":"b"}},
+                {"rule":{"name":"Slow","chatMatches":"(a*)*b","title":"b"}},{"rule":{"name":"New","chatContains":"a","send":"/visit x"}},
+                {"rule":{"name":"Good","chatContains":"c","title":"d"}},7],
+                "widgets":[{"id":"../x","widget":{"name":"w","lines":["a"]}}],
+                "hud":{"format":1,"hud_scale":"NaN","base":{"garden.pests":{"target":"screen","at":"top_left","self":"top_left","x":"Infinity","y":1}}},
+                "places":{"hub":[{"name":"§kOk\\u202e","x":1,"y":2,"z":3,"color":"FF00FF00"},{"name":"","x":1,"y":2,"z":3,"color":"0"}],
+                "../../x":[{"name":"No","x":1,"y":2,"z":3,"color":"0"}]},"macros":{}}"""));
+        assertEquals(List.of("Good"), read.pack().rules().stream().map(Rule::name).toList());
+        assertEquals(1f, read.pack().hud().orElseThrow().hudScale());
+        assertEquals("Ok", read.pack().places().get("hub").getFirst().name());
+        assertEquals(8, read.leftOut().size(), read.leftOut()::toString);
+        assertTrue(read.leftOut().contains("Rule \"Slow\": Its pattern could freeze the game"), read.leftOut()::toString);
+        assertTrue(read.leftOut().contains("Rule \"New\": " + CodeText.NEWER), read.leftOut()::toString);
+    }
+
+    @Test
+    void withoutABackupNothingIsAdded() throws Exception {
+        Files.writeString(me.backups, "a file where the folder belongs");
+        String before = me.all();
+        var plan = me.packs.plan(ok(code()));
+        assertEquals("The backup could not be saved, so nothing changed",
+                assertThrows(IllegalStateException.class, () -> me.packs.add(plan, ALL)).getMessage());
+        assertEquals(before, me.all());
+    }
+
+    @Test
+    void aFailureHalfwayChangesNothing() {
+        me.lookFails = true;
+        String before = me.all();
+        var plan = me.packs.plan(ok(code()));
+        assertThrows(IllegalStateException.class, () -> me.packs.add(plan, ALL));
+        assertEquals(before, me.all());
+        assertFalse(me.packs.canUndo());
+    }
+
+    @Test
+    void theNewestBackupsAreKept() throws Exception {
+        for (long i = 1; i <= Packs.KEEP + 3; i++) {
+            friend.settings.set(AT, i == 4 ? 8 : i > 8 ? i - 7 : i);
+            me.packs.add(me.packs.plan(ok(code())), EnumSet.of(Part.SETTINGS));
+        }
+        try (var files = Files.list(me.backups)) {
+            assertEquals(Packs.KEEP, files.count());
+        }
+        long last = me.settings.get(AT);
+        me.packs.undo();
+        assertEquals(last - 1, me.settings.get(AT));
+        // A backup outlives the game, and a damaged one is not used.
+        try (var files = Files.list(me.backups)) {
+            for (Path file : files.toList()) Files.writeString(file, "{");
+        }
+        assertThrows(IllegalStateException.class, me.packs::undo);
+    }
+
+    @Test
+    void noRoomMeansNoWidgets() {
+        for (int i = 0; i < CustomContent.MAX_WIDGETS - 1; i++) me.custom.putWidget(widget("mine" + i, "Mine " + i, "x"));
+        var plan = me.packs.plan(ok(code()));
+        assertFalse(plan.open(Part.WIDGETS));
+        assertEquals("No room. You have 99 of 100", plan.note(Part.WIDGETS));
+        assertTrue(plan.hud().orElseThrow().at(null, Id.of("custom.widget1")).isEmpty());
+        assertTrue(plan.open(Part.RULES));
+    }
+}

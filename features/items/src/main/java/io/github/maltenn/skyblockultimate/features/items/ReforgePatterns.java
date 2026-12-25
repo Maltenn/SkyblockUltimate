@@ -29,7 +29,7 @@ final class ReforgePatterns {
             "This item can be reforged!", "This item can be reforged!");
     /** Source: no reference; UNVERIFIED */
     static final TextPattern COST = TextPattern.of("lore.reforge.cost",
-            "(?<coins>[0-9][0-9,]*) Coins", "5,000 Coins", "250 Coins", "50,000 Coins");
+            "(?<coins>[0-9][0-9,]*) Coins", "500 Coins", "5,000 Coins", "1,000,000 Coins");
 
     static final List<TextPattern> ALL = List.of(BLACKSMITH, HEX, CLICK, ROLLED, APPLIED, WAIT, CAN_REFORGE, COST);
 }

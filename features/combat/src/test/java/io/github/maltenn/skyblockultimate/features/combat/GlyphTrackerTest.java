@@ -3,7 +3,7 @@ package io.github.maltenn.skyblockultimate.features.combat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import io.github.maltenn.skyblockultimate.api.world.BlockBroken;
+import io.github.maltenn.skyblockultimate.api.world.BlockMined;
 import io.github.maltenn.skyblockultimate.api.world.BlockSeen;
 import io.github.maltenn.skyblockultimate.api.world.BlockSeen.Holder;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
@@ -58,7 +58,7 @@ class GlyphTrackerTest {
     void nearestFirstAndOneBreakOnlyClearsOne() {
         read(0);
         assertEquals(placed(2).position(), read(100, placed(3), placed(2)).glyphs().getFirst().block());
-        tracker.broken(new BlockBroken(GlyphTracker.BEACON, placed(2).position(), 2100));
+        tracker.broken(new BlockMined(GlyphTracker.BEACON, placed(2).position(), 2100));
         assertEquals(List.of(new GlyphTracker.Cleared(3)), read(2300, placed(3)).events());
         assertEquals(List.of(new GlyphTracker.Missed()), read(5000).events());
         assertEquals(4900, tracker.lifetime());

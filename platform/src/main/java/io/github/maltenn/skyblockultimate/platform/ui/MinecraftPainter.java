@@ -105,6 +105,7 @@ public final class MinecraftPainter implements Painter {
     private boolean lightBroken;
     private ItemCatalogService catalog;
     private int catalogRevision = -1;
+    private Object packs;
     private SeenSkins skins = new SeenSkins();
     private int skinsRevision;
     private int sinkColor;
@@ -121,6 +122,12 @@ public final class MinecraftPainter implements Painter {
         transformDepth = 0;
         clipDepth = 0;
         scales[0] = 1;
+        Object loaded = PackPictures.packs();
+        if (loaded != packs) {
+            packs = loaded;
+            items.clear();
+            figure.clear();
+        }
         return this;
     }
 
@@ -464,14 +471,15 @@ public final class MinecraftPainter implements Painter {
         if (itemId.startsWith(PET)) {
             Optional<String> skin = skins.skin(itemId);
             return skin.isPresent()
-                    ? build(new ItemAppearance("minecraft:player_head", skin, OptionalInt.empty(), false))
+                    ? PackPictures.tag(build(new ItemAppearance("minecraft:player_head", skin, OptionalInt.empty(), false)),
+                            itemId)
                     : lookup("PET");
         }
         Optional<ItemAppearance> appearance = catalog == null ? Optional.empty() : catalog.catalog().appearance(itemId);
         if (appearance.isPresent()) {
             ItemStack stack = build(appearance.get());
             if (!stack.isEmpty()) {
-                return stack;
+                return PackPictures.tag(stack, itemId);
             }
         }
         return vanilla(itemId);
@@ -494,7 +502,7 @@ public final class MinecraftPainter implements Painter {
         }
     }
 
-    /** The vanilla item with the SkyBlock item's head skin, leather dye and glint. */
+    /** The vanilla item with the SkyBlock item's head skin, leather dye, glint and, if loaded, pack model. */
     public static ItemStack build(ItemAppearance appearance) {
         Item item = item(appearance.item());
         if (item == null) {
@@ -507,6 +515,7 @@ public final class MinecraftPainter implements Painter {
             if (appearance.glint()) {
                 stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
             }
+            PackPictures.model(stack, appearance.model());
         } catch (RuntimeException | LinkageError e) {
             // The plain item is still a fair icon if the game changed how components are made.
         }

@@ -17,6 +17,7 @@ import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
+import io.github.maltenn.skyblockultimate.api.price.BuyOrders;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -67,6 +68,7 @@ public final class BazaarWatch implements Feature {
     public static final ValueKey<Long> COINS = ValueKey.of("items.bazaar_orders_coins", Long.class);
     public static final ValueKey<Long> OFFER_VALUE = ValueKey.of("items.bazaar_orders_offer_value", Long.class);
     public static final ValueKey<Long> READ_HOURS = ValueKey.of("items.bazaar_orders_read_hours", Long.class);
+    static final ValueKey<BuyOrders> BUYING = ValueKey.of("items.bazaar_buy_orders", BuyOrders.class);
     private static final ValueKey<OrderCard> CARD = ValueKey.of(ID + ".card", OrderCard.class);
     private static final ValueKey<Boolean> SHOW = ValueKey.of(ID + ".happening", Boolean.class);
 
@@ -84,6 +86,7 @@ public final class BazaarWatch implements Feature {
     private SkyblockState state;
     private ValuePublisher<Long> open, claimable, outbid, stale, coins, offers, read;
     private ValuePublisher<OrderCard> card;
+    private ValuePublisher<BuyOrders> buying;
     private ValuePublisher<Boolean> happening;
     private OrderBook book = new OrderBook();
     private String profile, saved;
@@ -108,6 +111,7 @@ public final class BazaarWatch implements Feature {
         offers = context.own(values.publish(OFFER_VALUE));
         read = context.own(values.publish(READ_HOURS));
         card = context.own(values.publish(CARD));
+        buying = context.own(values.publish(BUYING));
         happening = context.own(values.publish(SHOW));
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Orders")
                 .placement(Placement.below(Id.of("everyday.auctions"), 4))
@@ -141,6 +145,7 @@ public final class BazaarWatch implements Feature {
         recentUntil = 0;
         for (var value : List.of(open, claimable, outbid, stale, coins, offers, read)) value.clear();
         card.clear();
+        buying.clear();
         happening.clear();
     }
 
@@ -202,7 +207,7 @@ public final class BazaarWatch implements Feature {
         if (pattern.equals(OrderPatterns.SETUP) || pattern.equals(OrderPatterns.NOTICE)) {
             boolean buy = match.group("side").equalsIgnoreCase("Buy Order");
             if (pattern.equals(OrderPatterns.SETUP)) {
-                book.setup(buy, item, amount, number(match.group("coins")), now);
+                book.setup(buy, item, amount, number(match.group("coins")), now).placed = true;
             } else {
                 filled(book.filled(buy, item, amount, now));
             }
@@ -302,6 +307,8 @@ public final class BazaarWatch implements Feature {
         stale.set(totals.stale());
         coins.set(totals.coins());
         offers.set(totals.offers());
+        if (book.unsure) buying.clear();
+        else buying.set(new BuyOrders(book.buying(now)));
         if (book.lastSync < 0) read.clear();
         else read.set(Math.max(0, now - book.lastSync) / HOUR);
         boolean visible = settings.get(HUD);

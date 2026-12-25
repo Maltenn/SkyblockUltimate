@@ -9,6 +9,8 @@ import io.github.maltenn.skyblockultimate.domain.actionbar.ActionBarState;
 import io.github.maltenn.skyblockultimate.domain.fact.Fact;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.menu.MenuTypes;
+import io.github.maltenn.skyblockultimate.domain.menu.ProgressState;
 import io.github.maltenn.skyblockultimate.domain.text.CleanText;
 import io.github.maltenn.skyblockultimate.domain.text.Confidence;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
@@ -40,6 +42,8 @@ public final class RecordingGuide {
 
     private final PatternCatalog catalog;
     private int factory = -1;
+    /** The open menu whose lore {@link ProgressState} reads. */
+    private int progress = -1;
     private final Map<Id, Item> items = new LinkedHashMap<>();
     private final Map<Id, TextPattern> patterns = new LinkedHashMap<>();
     private Set<Id> before;
@@ -138,9 +142,12 @@ public final class RecordingGuide {
                 texts.add(title);
                 factory = FactoryCatalog.matches(catalog, title)
                         ? opened.containerId() : -1;
+                progress = MenuTypes.recognise(catalog, title).filter(m -> ProgressState.TYPES.contains(m.type())).isPresent()
+                        ? opened.containerId() : -1;
             }
             case Facts.MenuClosed ignored -> {
                 factory = -1;
+                progress = -1;
                 return false;
             }
             case Facts.MenuContents contents -> {
@@ -148,8 +155,9 @@ public final class RecordingGuide {
                         && catalog.compiled(PROJECT).matcher(clean(slot.lore().getFirst())).matches())) {
                     return project(contents, ticked);
                 }
-                if (factory < 0 || factory != contents.containerId()) return false;
-                prefix = "lore.chocolate_factory.";
+                boolean shows = progress >= 0 && progress == contents.containerId();
+                if (!shows && (factory < 0 || factory != contents.containerId())) return false;
+                prefix = shows ? "lore.progress." : "lore.chocolate_factory.";
                 for (var slot : contents.items()) {
                     for (var line : slot.lore()) texts.add(clean(line));
                 }

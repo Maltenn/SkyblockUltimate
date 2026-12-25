@@ -340,7 +340,7 @@ public final class FossilProfit implements Feature {
         }
         rows.add(Ui.row("Fossils", values.get(FINDS).orElse(0L)
                 + values.get(NAMES).filter(s -> !s.isBlank()).map(s -> " · " + s).orElse("")));
-        rows.add(Ui.row("Fossil Dust", compact(values.get(DUST).orElse(0L))
+        rows.add(Ui.row("Fossil Essence", compact(values.get(DUST).orElse(0L))
                 + values.get(DUST_COINS).filter(n -> n > 0).map(n -> " · " + compact(n) + " coins").orElse("")));
         values.get(TOP).filter(s -> !s.isBlank()).ifPresent(s -> rows.add(Ui.hint(s)));
         values.get(LAST).ifPresent(s -> rows.add(Ui.row("Last dig", s)));
