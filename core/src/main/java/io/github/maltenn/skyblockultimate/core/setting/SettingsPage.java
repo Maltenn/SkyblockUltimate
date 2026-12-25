@@ -1334,7 +1334,7 @@ public final class SettingsPage {
         private final Setting<Long> setting;
 
         NumberField(String name, Setting<Long> setting) {
-            super("", new TextEditState(20, c -> c == '-' || c >= '0' && c <= '9'), text -> number(setting, text)
+            super("", new TextEditState(20, c -> c == '-' || c >= '0' && c <= '9'), text -> parsed(setting, text)
                     .ifPresent(v -> change(setting, v)));
             this.name = name;
             this.setting = setting;
@@ -1342,7 +1342,7 @@ public final class SettingsPage {
         }
 
         boolean fits() {
-            return number(setting, state().text()).isPresent();
+            return parsed(setting, state().text()).isPresent();
         }
 
         @Override
@@ -1360,7 +1360,7 @@ public final class SettingsPage {
         }
     }
 
-    private static java.util.Optional<Long> number(Setting<Long> setting, String text) {
+    private static java.util.Optional<Long> parsed(Setting<Long> setting, String text) {
         try {
             return setting.validate(Long.parseLong(text));
         } catch (NumberFormatException e) {
@@ -1570,22 +1570,12 @@ public final class SettingsPage {
             float contentRight = x + w - PAD;
             close.setBounds(new Rect(x + w - 6 - 20, top, 20, 20), ctx);
             float buttonsW = 0;
-            for (QuietButton button : List.of(soundsButton, keysButton, studioButton, tourButton)) {
+            for (QuietButton button : List.of(soundsButton, keysButton, studioButton, hudButton, tourButton, changedButton)) {
                 if (visible(button)) {
                     float bw = button.measure(ctx, Constraints.UNBOUNDED).width();
                     button.setBounds(new Rect(x + w - 6 - 20 - 4 - buttonsW - bw, top + 1, bw, 18), ctx);
                     buttonsW += bw + 4;
                 }
-            }
-            if (showsHud()) {
-                float hudW = hudButton.measure(ctx, Constraints.UNBOUNDED).width();
-                hudButton.setBounds(new Rect(x + w - 6 - 20 - 4 - tourW - hudW, top + 1, hudW, 18), ctx);
-                tourW += hudW + 4;
-            }
-            if (showsChanged()) {
-                float changedW = changedButton.measure(ctx, Constraints.UNBOUNDED).width();
-                changedButton.setBounds(new Rect(x + w - 6 - 20 - 4 - tourW - changedW, top + 1, changedW, 18), ctx);
-                tourW += changedW + 4;
             }
             float undoW = undoButton.measure(ctx, Constraints.UNBOUNDED).width();
             undoButton.setBounds(new Rect(x + w - 6 - 20 - 4 - buttonsW - undoW, top + 1, undoW, 18), ctx);
@@ -1639,7 +1629,10 @@ public final class SettingsPage {
                 return true;
             }
             float sum = 0;
-            for (QuietButton button : List.of(soundsButton, keysButton, studioButton, tourButton)) {
+            for (QuietButton button : List.of(soundsButton, keysButton, studioButton, hudButton, tourButton, changedButton)) {
+                if (button == hudButton && !showsHud() || button == changedButton && !showsChanged()) {
+                    continue;
+                }
                 sum += button.measure(context, Constraints.UNBOUNDED).width() + 4;
             }
             float margin = bounds().width() < NARROW ? 8 : 16;
@@ -2277,6 +2270,7 @@ public final class SettingsPage {
 
         @Override
         void paintRow(DrawList out, UiContext ctx) {
+            String title = SettingsSearch.asksForChanges(query) ? "Changed by you" : "Results";
             out.text(title, bounds().x() + 6, textY(ctx, top() + 2, 14, TextStyle.MEDIUM), TextStyle.MEDIUM,
                     ctx.theme().color(ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
         }

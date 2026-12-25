@@ -365,7 +365,7 @@ public final class MiningHud implements Feature {
         });
         if (values.get(Muncher.SHOW).orElse(false)) values.get(Muncher.FOSSIL).ifPresent(name -> {
             long have = values.get(Muncher.HAVE).orElse(0L);
-            String guess = values.get(Muncher.SOURCE).filter("predicted"::equals).isPresent() ? "probably " : "";
+            String suffix = values.get(Muncher.SOURCE).filter("predicted"::equals).isPresent() ? "?" : "";
             String detail = have > 0 ? " · have " + have : values.get(Muncher.COST)
                     .map(coins -> " · " + MiningTab.compact(Math.round(coins)) + " coins").orElse("");
             rows.add(Ui.row("Muncher", name + suffix + detail, have > 0 ? Tone.SUCCESS : Tone.NEUTRAL));
