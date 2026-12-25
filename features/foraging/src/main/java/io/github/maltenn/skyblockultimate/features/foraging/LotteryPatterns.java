@@ -7,17 +7,17 @@ final class LotteryPatterns {
     private static final String NUMBER = "\\d[\\d,]*(?:\\.\\d+)?[kKmMbB]?";
     private static final String ICON = "\\s*(?:[^\\p{L}\\p{N}\\s]\\s*)?";
 
-    /** Source: Skyblocker LotteryFilter.java and BeekeeperFilter.java, SkyHanni ChatFilter.kt, live; OBSERVED */
+    /** Source: Skyblocker LotteryFilter.java and BeekeeperFilter.java, SkyHanni ChatFilter.kt, live recording (Lottery); VERIFIED */
     static final TextPattern HEADER = TextPattern.anchored("chat.foraging.daily_perk_new_day", "buff changed!",
             "New day! Your (?<perk>Lottery|Beekeeper|Sky Mall) buff changed!",
             "New day! Your Lottery buff changed!", "New day! Your Beekeeper buff changed!",
             "New day! Your Sky Mall buff changed!");
-    /** Source: SkyHanni HotxPatterns.kt misc.hotx.perk.generic, live; OBSERVED */
+    /** Source: SkyHanni HotxPatterns.kt misc.hotx.perk.generic, live recording; VERIFIED */
     static final TextPattern BUFF = TextPattern.anchored("chat.foraging.daily_perk_buff", "New buff: ",
             "\\s*New buff: (?<text>.+)", "New buff: Gain +10\uE023 Sweep.",
             "New buff: Gain +50\uE054 Helix Fortune.", "New buff: Gain +50 ☘ Fig Fortune.",
             "New buff: Gain +5% ∮ Sweep.");
-    /** Source: SkyHanni HotfApi.kt LotteryPerk, Skyblocker LotteryFilterTest.java; OBSERVED */
+    /** Source: SkyHanni HotfApi.kt LotteryPerk, Skyblocker LotteryFilterTest.java, live recording (Sweep, Helix Fortune); VERIFIED */
     static final TextPattern LOTTERY = TextPattern.of("foraging.lottery_kind",
             "Gain (?<amount>\\+" + NUMBER + "%?)" + ICON + "(?<kind>Sweep|(?:Mangrove|Fig|Helix) Fortune)\\.",
             "Gain +10\uE023 Sweep.", "Gain +50☘ Mangrove Fortune.", "Gain +50☘ Fig Fortune.",
