@@ -1023,6 +1023,24 @@ class HudRuntimeTest {
     }
 
     @Test
+    void newsStepsUnderABossBarItWouldLieOn() {
+        Id news = Id.of("sbu.alert.toast");
+        hud.add(HudWidget.builder("sbu.alert.toast").placement(Placement.screen(Anchor.TOP_RIGHT, -8, 8))
+                .content(v -> Element.text("Jacob's Contest in 1m 00s, and a few words more")).build());
+        var boss = new Rect(109, 3, 182, 14);
+        var painter = new RecordingPainter();
+        var vanilla = Map.of(VanillaElement.BOSS_BAR, boss);
+        hud.frame(painter, space, vanilla, null);
+        assertTrue(hud.drawnRects().get(news).intersects(boss), "no bar is showing: " + hud.drawnRects());
+        hud.setKeepClear(vanilla.keySet());
+        hud.frame(painter, space, vanilla, null);
+        var at = hud.drawnRects().get(news);
+        assertFalse(at.intersects(boss), at.toString());
+        assertEquals(boss.bottom() + 4, at.y(), "right under the bar");
+        assertEquals(392, at.right(), 0.01, "still at the right edge");
+    }
+
+    @Test
     void aPreviewCanBeAsWideAsItsStack() {
         Id id = Id.of("test.card");
         hud.add(HudWidget.builder("test.card").name("Card").content(v -> io.github.maltenn.skyblockultimate.api.ui.Ui.card(
