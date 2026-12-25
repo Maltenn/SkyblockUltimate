@@ -122,7 +122,7 @@ class WarpSuggestTest {
         game.accept(new Facts.MenuOpened(1, GameText.of("Fast Travel"), 54));
         game.accept(new Facts.MenuContents(1, items));
         var book = LandingBook.decode(settings.get(WarpSuggest.LEARNED));
-        for (String id : List.of("gold", "galatea", "torrhus", "lotus"))
+        for (String id : List.of("golem", "moonglade", "torrhus", "lotus"))
             assertEquals(LandingBook.Access.UNLOCKED, book.access(id), id);
         assertEquals(LandingBook.Access.LOCKED, book.access("rift"));
     }
