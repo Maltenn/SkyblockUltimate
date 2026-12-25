@@ -13,6 +13,6 @@ class RecipeBookCommandTest {
 
     @Test void rejectsUnknownAndConflictingFilters() {
         for (String text : new String[]{"@craft @kat", "@bazaar"})
-            assertEquals("Choose one of @craft, @forge, @npc, @kat or @drop", RecipeBookCommand.run(text).error());
+            assertEquals("Choose one of @craft, @forge, @npc, @kat, @drop or @now", RecipeBookCommand.run(text).error());
     }
 }

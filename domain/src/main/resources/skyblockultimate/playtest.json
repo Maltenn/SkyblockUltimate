@@ -1228,6 +1228,27 @@
           ]
         },
         {
+          "id": "sack_craft",
+          "title": "Sack key and Supercraft",
+          "where": "Hub",
+          "optional": true,
+          "todo": [
+            "Open a sack, then hover a row and press F7, then Shift+F7",
+            "Hold an item from a sack and press F7",
+            "In a recipe page, hover a material and press F7",
+            "Hover a losing Supercraft button, then right-click it",
+            "Run /sbu recipe @now and open Hypixel's page of a recipe"
+          ],
+          "judge": [
+            "Each press takes items once, no more than fits",
+            "A recipe material comes in the missing amount",
+            "The loss line looks right and right click is never stopped",
+            "The list holds only what you can craft"
+          ],
+          "features": ["item-supercraft"],
+          "enable": ["items.sack_key", "items.supercraft_loss", "items.recipe_book"]
+        },
+        {
           "id": "menu_focus",
           "title": "Menu focus",
           "where": "Hub",

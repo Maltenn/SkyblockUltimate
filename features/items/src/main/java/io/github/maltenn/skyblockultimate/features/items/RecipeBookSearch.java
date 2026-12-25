@@ -157,7 +157,7 @@ final class RecipeBookSearch {
     List<String> suggest(String input) {
         var request = RecipeBookCommand.run(input);
         if (!request.error().isEmpty()) return List.of();
-        String prefix = request.drops() ? "@drop " : (request.kind() == null ? "" : "@" + RecipeBookModel.kind(request.kind()).toLowerCase(Locale.ROOT) + " ")
+        String prefix = request.now() ? "@now " : request.drops() ? "@drop " : (request.kind() == null ? "" : "@" + RecipeBookModel.kind(request.kind()).toLowerCase(Locale.ROOT) + " ")
                 + (request.uses() ? "uses:" : "");
         String query = request.query().toLowerCase(Locale.ROOT);
         var living = request.uses() || request.kind() != null || query.isBlank() && !request.drops()

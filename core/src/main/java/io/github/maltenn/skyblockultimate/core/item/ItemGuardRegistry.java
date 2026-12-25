@@ -30,7 +30,7 @@ public final class ItemGuardRegistry implements ItemGuard {
     private record StackKey(String key, String name, int count, int slot) {
     }
 
-    private record Pending(boolean bulk, List<StackKey> keys, Instant at, List<Runnable> confirmations) {
+    private record Pending(boolean bulk, Press press, List<StackKey> keys, Instant at, List<Runnable> confirmations) {
     }
 
     public record Warning(SkyblockItem item, String reason, int protectedStacks) {
@@ -69,7 +69,12 @@ public final class ItemGuardRegistry implements ItemGuard {
     }
 
     public Optional<String> check(SkyblockItem item, Action action, int slot) {
-        return evaluate(List.of(new Slotted(item, slot)), action, false).map(Warning::reason);
+        return check(item, action, slot, Press.LEFT);
+    }
+
+    /** Only the same press confirms: a right click after a stopped left click is another action. */
+    public Optional<String> check(SkyblockItem item, Action action, int slot, Press press) {
+        return evaluate(List.of(new Slotted(item, slot)), action, false, press).map(Warning::reason);
     }
 
     public Optional<Warning> checkAll(List<SkyblockItem> items, Action action) {
@@ -78,10 +83,10 @@ public final class ItemGuardRegistry implements ItemGuard {
 
     // Collection keeps the existing List overload distinct after type erasure.
     public Optional<Warning> checkAll(Collection<Slotted> items, Action action) {
-        return evaluate(items, action, true);
+        return evaluate(items, action, true, Press.LEFT);
     }
 
-    private Optional<Warning> evaluate(Collection<Slotted> items, Action action, boolean bulk) {
+    private Optional<Warning> evaluate(Collection<Slotted> items, Action action, boolean bulk, Press press) {
         if (guards.isEmpty() || items.isEmpty()) {
             return Optional.empty();
         }
@@ -89,7 +94,7 @@ public final class ItemGuardRegistry implements ItemGuard {
                 .map(i -> new StackKey(ItemLocks.key(i.item()), i.item().name(), i.item().count(), i.slot())).toList();
         Instant now = clock.instant();
         Pending last = pending.get(action);
-        if (last != null && last.bulk() == bulk && last.keys().equals(keys)
+        if (last != null && last.bulk() == bulk && last.press() == press && last.keys().equals(keys)
                 && Duration.between(last.at(), now).compareTo(Duration.ofSeconds(CONFIRM_SECONDS)) <= 0) {
             pending.remove(action);
             last.confirmations().forEach(Runnable::run);
@@ -104,7 +109,7 @@ public final class ItemGuardRegistry implements ItemGuard {
             SkyblockItem item = stack.item();
             for (Entry entry : snapshot) {
                 try {
-                    Optional<String> reason = entry.guard().reason(item, action, stack.slot());
+                    Optional<String> reason = entry.guard().reason(item, action, stack.slot(), press);
                     if (reason != null && reason.isPresent()) {
                         if (first == null) {
                             first = reason.get();
@@ -138,7 +143,7 @@ public final class ItemGuardRegistry implements ItemGuard {
                 errors.report(entry.owner(), "item block", e);
             }
         }
-        pending.put(action, new Pending(bulk, keys, now, confirmations));
+        pending.put(action, new Pending(bulk, press, keys, now, confirmations));
         return Optional.of(new Warning(stopped.values().iterator().next().getFirst(), first, count));
     }
 }

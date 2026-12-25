@@ -4,11 +4,17 @@ import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.price.*;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.util.*;
 
 record RecipeBookDetails(Recipes recipes, Prices prices, CraftCosts costs, Settings settings,
-                         Values values, InventoryQuery inventory) {
+                         Values values, InventoryQuery inventory, Trackers trackers) {
+    RecipeBookDetails(Recipes recipes, Prices prices, CraftCosts costs, Settings settings, Values values,
+                      InventoryQuery inventory) {
+        this(recipes, prices, costs, settings, values, inventory, null);
+    }
+
     private double unit(String key) {
         if (prices.valuation() == Valuation.NPC) return prices.worthOf(key).orElse(-1);
         boolean order = settings.get(RecipeBook.PRICE).equals("order");

@@ -438,6 +438,7 @@
   "key.skyblockultimate.slot_lock": "Lock or unlock slot",
   "skyblockultimate.feature.items.menu_value.desc": "Shows the total value and top items in open storage.",
   "key.skyblockultimate.item_recipe": "Recipes of hovered item",
+  "key.skyblockultimate.item_sack": "Take item from sacks",
   "key.skyblockultimate.item_bazaar": "Open hovered item at the Bazaar",
   "skyblockultimate.feature.items.bazaar_key": "Bazaar key",
   "skyblockultimate.feature.items.bazaar_key.desc": "F8 over an item opens its Bazaar page. One press, one command.",

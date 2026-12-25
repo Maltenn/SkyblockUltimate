@@ -58,6 +58,7 @@ import io.github.maltenn.skyblockultimate.features.everyday.PartyPanel;
 import io.github.maltenn.skyblockultimate.features.everyday.QuickNav;
 import io.github.maltenn.skyblockultimate.features.everyday.Raffle;
 import io.github.maltenn.skyblockultimate.features.items.BazaarKey;
+import io.github.maltenn.skyblockultimate.features.items.SackKey;
 import io.github.maltenn.skyblockultimate.features.items.RecipeBook;
 import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
 import io.github.maltenn.skyblockultimate.platform.capture.ChatFilterHook;
@@ -444,6 +445,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             services.triggers().fire(RecipeBook.OPEN, java.util.Map.of("query", "@craft"));
             return true;
         });
+        itemKeys.sack(() -> session.context().onSkyblock()
+                && kernel.features().state(SackKey.ID) == FeatureState.ACTIVE && !menuExtras.searchFocused(), this::takeFromSack);
         itemKeys.register(keyCategory);
         CameraLock.install(services.cameraInput(), this, keyCategory);
         shareKeys = new ShareKeys(keyCategory);
@@ -890,6 +893,24 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 if (event.item().isEmpty() || !openRecipe(event.item().get())) services.alerts().chat(jump.text());
             }
             case MESSAGE -> services.alerts().chat(jump.text());
+            case NONE -> {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** The sack key over an item or with one in hand: one press, at most one command. Whether the key was used up. */
+    private boolean takeFromSack(ItemKeyPressed event, boolean fill) {
+        var sacks = session.values().get(SackKey.PRESS).orElse(null);
+        if (sacks == null) return false;
+        var take = sacks.take(event, fill);
+        switch (take.kind()) {
+            case COMMAND -> {
+                if (commandKeys.sender.send(take.text(), "Sack key", "")) sacks.sent(take);
+                else services.alerts().chat("Too fast, press again");
+            }
+            case MESSAGE -> services.alerts().chat(take.text());
             case NONE -> {
                 return false;
             }

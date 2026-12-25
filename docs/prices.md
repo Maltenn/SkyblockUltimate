@@ -186,6 +186,8 @@ the title and size only. Check the optional Harp step in The Park.
 | `items.wiki` | F4 on a hovered item, `/sbu wiki` for the held item or `/sbu wiki <name>` | `wiki.destination`, `.custom_page`, `.custom_search`, `.open`, `.menus` |
 | [Bazaar market panel](#bazaar-market-panel-itemsbazaar_graph) | Product prices, download age and refresh, history, depth, weekly volume and a Shift summary | `bazaar_graph.*` |
 | [`items.bazaar_key`](#bazaar-key-itemsbazaar_key) | F8 over an item opens its Bazaar page, or searches the auctions | `bazaar_key.auction` |
+| [`items.sack_key`](#sack-key-itemssack_key) | F7 over an item, or with it in hand, takes it from your sacks | `sack_key.amount`, `.hint` |
+| [`items.supercraft_loss`](#supercraft-loss-guard-itemssupercraft_loss) | Asks for a second click when the materials sell for far more than the result | `supercraft_loss.min_loss`, `.min_percent`, `.allow` |
 | `items.price_history` | Hover shortcut (bind in Controls), `/sbu history` or `/sbu history <name>` | `price_history.open` |
 | `items.price_tooltips` | Bazaar buy/sell, lowest BIN, NPC, per item and per stack | `price_tooltips.bazaar`, `.lowest_bin`, `.npc`, `.stack` |
 | `items.ah_undercut` | Stack price, typical BIN, estimated proceeds and Tab in the sign | `ah_undercut.panel`, `.sign`, `.undercut`, `.outlier_percent`, `.fees` |
@@ -3143,8 +3145,8 @@ warning's location. Check tooltip clearance at 1920 × 1080 and GUI scale 3.
 ### Not done yet
 
 This feature only displays information. Craft plans now check presets. Sign filling
-is still pending. A Craft Item list would need a recipe source. There are no buy
-or sack commands, click blocking or profit verdicts.
+is still pending. There are no buy commands. The [sack key](#sack-key-itemssack_key),
+the [loss guard](#supercraft-loss-guard-itemssupercraft_loss) and **Can craft now** in the [recipe book](#recipe-book) cover the rest.
 
 ## Shopping list (items.shopping_list)
 
@@ -3827,6 +3829,45 @@ more, also when the next menu opens under the pointer. There are no menu clicks,
 What was there before: quick navigation opens `/bz` itself, F4 the wiki, and the price history key Coflnet.
 Not verified live: `/bz` with each kind of name (book, shard, essence) and `/auctionsearch`.
 
+## Sack key (items.sack_key)
+
+Hover an item in any menu or your inventory and press F7 (Controls, "Take item from sacks"). Without
+a menu open the key refills the item in your hand. It sends `/gfs <id> <amount>`.
+
+- **In a recipe page, or while you follow a recipe** (Guide at crafting table): what one craft still needs in your
+  inventory. Otherwise `amount`, 64 by default.
+- **With Shift:** as much as fits. Free slots and part stacks count, Ender Pearls, Snowballs and Eggs at 16.
+- Never more than the sack held when last read, and what the last press asked for counts until the sack or the inventory shows it.
+- The tooltip names the amounts with Shift, and always while a recipe still needs the item (`hint`).
+- Nothing is sent for an item no opened sack holds, for a full inventory, in the Rift, or within 1.65 seconds of the
+  last request, when Hypixel would refuse it (the delay SkyHanni's `GetFromSackApi` keeps). A line says why.
+- Books, pets, runes, potions and shards share one id each, so the key leaves them alone.
+
+One physical press sends at most one command; a held key sends nothing more. Nothing is sent while a text field has the
+keyboard: ours, a name field, the recipe book's search, JEI's or REI's. SkyHanni queues several requests with a
+timer; we do not, because each command should follow from a press. The buy list does not set the amount: Supercraft
+takes its materials straight from the sacks. Not verified live: the command with ids such as `INK_SACK:3`, and what
+Hypixel does with a request larger than the room.
+
+## Supercraft loss guard (items.supercraft_loss)
+
+Clicking **Supercraft** is stopped once when selling the materials would pay far more than the result. The chat line
+says how much; click again within 3 seconds to craft anyway. The button's tooltip says it before the click, with both
+sums on Shift.
+
+- **Materials** count at what the known Bazaar buy orders pay right now for the whole amount, after tax, or at the NPC
+  price. Orders beyond the known ones and items only the Auction House takes count nothing.
+- **The result** counts at its best price: instant sale, sell offer, auction after fees or NPC. So the guard errs on
+  the quiet side.
+- The amount is the one on the button. A Shift click is judged for everything your materials allow.
+- A right click, which sets the amount, always goes through.
+- Quiet below `min_loss` (2,000,000 coins) or `min_percent` (20 % of the materials), without a price for the result, with
+  too few materials, on a locked recipe, on Ironman, Stranded and Bingo, for names in `allow`, and for anything on your buy
+  list or craft plan or crafted on the way to it.
+
+`items.supercraft_loss_stopped` fires for each stopped click with `item` and `loss`. Not verified live: whether a Shift
+click crafts at once or only raises the amount.
+
 ## Price history link (items.price_history)
 
 Bind **Look up hovered item price history** in Controls. It starts unbound because Minecraft
@@ -4252,7 +4293,7 @@ A mob's place comes from the picture NEU shows behind it, so for a mob that live
 names one. Not included: chests, gifts and other sources without a drop table.
 
 The bottom bar pages through results or alternative recipes. Switch between Makes and Uses,
-or cycle All, Craft, Forge, NPC and Kat (`@craft`, `@forge`, `@npc`, `@kat`, `@drop`). Click a craftable
+or cycle All, Craft, Forge, NPC and Kat (`@craft`, `@forge`, `@npc`, `@kat`, `@drop`, `@now`). Click a craftable
 ingredient or a Uses output to follow it. Back restores up to 32 pages of history.
 Add to buy list saves one output batch if the list is enabled and has room. A tilde escapes
 the tier separator in list targets such as `FROG~1:1`. Variant IDs use `%3A` for a literal colon.
@@ -4264,9 +4305,16 @@ and Stranded use NPC values. A question mark means a price is missing. The stock
 the selected recipe's immediate inputs, current inventory, last read sacks and purse. It cannot
 verify unlocks, open Forge slots or stale sack counts. Reopen the page to refresh.
 
+**Can craft now.** The button on the list page, or `/sbu recipe @now`, shows every crafting recipe your inventory and
+sacks allow at once, with how often and what all of them bring over selling the materials, after fees. Sort by profit,
+by new minion tiers (for minions whose tiers the Crafted Minions menu has shown) or by name. Add words to narrow it:
+`@now minion`. Recipes whose own page said "Recipe not unlocked!" are left out until you open that page again; others
+may still be locked. Intermediate crafts are not counted. **Open Hypixel's recipe page** on a recipe runs
+`/viewrecipe <id>` for your click, where Supercraft is.
+
 `items.recipe_book` defaults on, with `price` set to `instant` (also `order`) and `can_make`
-enabled. The local menu works independently of REI and JEI. No server command or container
-click is sent. The command and key fire `items.recipe_book.open` with `query`. Each detail
+enabled. The local menu works independently of REI and JEI. It sends no container click, and
+no command except that of the recipe page button. The command and key fire `items.recipe_book.open` with `query`. Each detail
 view fires `items.recipe_book.viewed` with `item`, `kind`, known `cost`, `value` and `profit`,
 and `craftable` when stock checking is enabled.
 

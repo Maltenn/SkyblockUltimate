@@ -247,3 +247,9 @@ fish family prices > items.coral_fish
 stranded npcs > items.island_npcs
 place npc on island > items.island_npcs
 ironman minion coins > items.minion_storage
+get from sacks key > items.sack_key
+gfs hotkey > items.sack_key
+refill from sacks > items.sack_key
+supercraft lose coins > items.supercraft_loss
+supercraft confirm > items.supercraft_loss
+what can i craft > items.recipe_book

@@ -109,6 +109,80 @@ class RecipeBookModelTest {
         assertEquals("Craft", slot(40).name());
     }
 
+    private void sacks(long gems) {
+        game.session().values().publish(SackStock.STOCK).set(new SackStock(List.of(
+                new SackStock.Entry("Gem", Optional.of("GEM"), gems, true, 0))));
+    }
+
+    private long listed() { return menu.items().stream().filter(i -> i.slot() < 45).count(); }
+
+    @Test void craftableNowCountsCraftsAndProfitAndOpensTheRecipe() {
+        open("@now");
+        assertEquals("Nothing to craft now", slot(22).name());
+        assertEquals(List.of("Open your sacks once to count them"), slot(22).lore());
+        sacks(7);
+        open("");
+        menu.click(46, 0);
+        assertEquals("BLADE", slot(0).skyblockId().orElseThrow());
+        assertEquals("2x Blade", slot(0).name());
+        // Two blades at a 500 offer against six gems sold at 90, both after 1.25% tax.
+        assertEquals(List.of("2 crafts", "Profit 454.2"), slot(0).lore());
+        assertEquals(1, listed());
+        assertEquals("Sort: Profit", slot(46).name());
+        menu.click(46, 0);
+        assertEquals("Sort: New minions", slot(46).name());
+        menu.click(0, 0);
+        assertEquals("Recipe details", menu.title());
+        assertEquals("viewrecipe BLADE", menu.command(42).orElseThrow().command());
+        menu.click(51, 0);
+        assertEquals("BLADE", slot(0).skyblockId().orElseThrow());
+        assertTrue(menu.command(42).isEmpty());
+        menu.search("test");
+        assertEquals("Nothing to craft now", slot(22).name());
+        menu.click(47, 0);
+        assertTrue(listed() > 40);
+    }
+
+    @Test void craftableNowUsesNpcPricesAndGoesAlone() {
+        sacks(3);
+        game.prices().valuation(Valuation.NPC).npc("BLADE", 5).npc("GEM", 4);
+        open("@now blade");
+        assertEquals(List.of("1 craft", "Loses 7, NPC prices"), slot(0).lore());
+        assertEquals("@now goes alone", RecipeBookCommand.run("@now uses:gem").error());
+        assertEquals("@now goes alone", RecipeBookCommand.run("@forge @now").error());
+        assertTrue(RecipeBook.suggestions(recipes, game.prices(), "@now bla").contains("@now Blade"));
+    }
+
+    @Test void aNewMinionTierGoesFirstAndALockedRecipeIsLeftOut() {
+        var trackers = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class);
+        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
+        for (String line : List.of("You are playing on profile: Apple", "Profile ID: 00000000-0000-0000-0000-000000000001"))
+            game.accept(new Facts.Chat(io.github.maltenn.skyblockultimate.domain.fact.GameText.of(line), false));
+        var more = new RecipeRegistry(Runnable::run);
+        var gem = new RecipeStack("GEM", 1, 0);
+        more.load(() -> List.of(row("BLADE", RecipeKind.CRAFTING, 0, gem), row("SECRET", RecipeKind.CRAFTING, 0, gem),
+                row("ACACIA_GENERATOR_1", RecipeKind.CRAFTING, 0, gem), row("ACACIA_GENERATOR_2", RecipeKind.CRAFTING, 0, gem)));
+        details = new RecipeBookDetails(more, game.prices(), details.costs(), settings, game.session().values(),
+                match -> false, trackers);
+        var minions = new MinionBook(trackers.tracker(Id.of("items.minion_helper")));
+        minions.merge(new CraftedMinions.Page(1, 1, Map.of(10, new CraftedMinions.Icon("Acacia Minion",
+                new TreeSet<>(Set.of(1)), new TreeSet<>(Set.of(1, 2, 3))))));
+        var plans = new CraftPlanBook();
+        plans.save(new CraftPlanBook.Saved(new CraftPlanBook.Recipe(new CraftPlanBook.Item("Secret", Optional.of("SECRET")),
+                1, List.of(new CraftPlanBook.Material(new CraftPlanBook.Item("Gem", Optional.of("GEM")), 1, false)), true),
+                1, Map.of()));
+        var saved = trackers.tracker(Id.of("items.supercraft_presets"));
+        plans.encode().forEach(saved::setLabel);
+        sacks(1);
+        var keys = List.of("ACACIA_GENERATOR_1", "ACACIA_GENERATOR_2", "BLADE", "SECRET");
+        assertEquals(List.of("BLADE", "ACACIA_GENERATOR_1", "ACACIA_GENERATOR_2"),
+                List.copyOf(RecipeBookNow.list(keys, details, RecipeBookNow.Sort.PROFIT).keySet()));
+        var rows = RecipeBookNow.list(keys, details, RecipeBookNow.Sort.MINIONS);
+        assertEquals("ACACIA_GENERATOR_2", rows.keySet().iterator().next());
+        assertEquals(List.of("New minion tier", "1 craft", "No price"), rows.get("ACACIA_GENERATOR_2").lore());
+        assertFalse(rows.get("ACACIA_GENERATOR_1").newMinion());
+    }
+
     @Test void pagingFilterUsesAndZeroRows() {
         open("test");
         assertEquals("1/2", slot(49).name());

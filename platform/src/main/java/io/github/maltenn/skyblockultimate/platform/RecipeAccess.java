@@ -7,12 +7,14 @@ import io.github.maltenn.skyblockultimate.core.item.ItemCatalog;
 import io.github.maltenn.skyblockultimate.features.items.RecipeViewer;
 import io.github.maltenn.skyblockultimate.platform.item.ItemBridge;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.screens.Screen;
 
 /** Narrow client bridge. It has no dependency on either viewer. */
 public final class RecipeAccess {
     private static volatile SkyblockUltimateClient client;
+    private static volatile BooleanSupplier viewerSearch = () -> false;
 
     private RecipeAccess() {}
 
@@ -30,6 +32,18 @@ public final class RecipeAccess {
     /** Where our own search box, buttons and panels lie around an open menu; the viewers' item lists make room. */
     public static List<Rect> around(Screen screen) {
         return client == null || client.menuExtras() == null ? List.of() : client.menuExtras().around(screen);
+    }
+
+    /** Set by the viewer's plugin: whether its search field has the keyboard. */
+    public static void viewerSearch(BooleanSupplier focused) { viewerSearch = focused; }
+
+    public static boolean viewerTyping() {
+        try {
+            return viewerSearch.getAsBoolean();
+        } catch (RuntimeException | LinkageError changed) {
+            viewerSearch = () -> false;
+            return false;
+        }
     }
 
     public static Recipes recipes() { return client.services().recipes(); }

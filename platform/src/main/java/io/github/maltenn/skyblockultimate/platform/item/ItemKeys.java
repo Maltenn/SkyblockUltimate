@@ -2,12 +2,14 @@ package io.github.maltenn.skyblockultimate.platform.item;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.maltenn.skyblockultimate.api.item.ItemKeyPressed;
+import io.github.maltenn.skyblockultimate.platform.RecipeAccess;
 import io.github.maltenn.skyblockultimate.platform.capture.GameTexts;
 import io.github.maltenn.skyblockultimate.platform.mixin.AbstractContainerScreenInvoker;
 import io.github.maltenn.skyblockultimate.api.item.SlotKeyPressed;
 import io.github.maltenn.skyblockultimate.features.items.AuctionComparePatterns;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.BiPredicate;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -17,6 +19,7 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
@@ -46,7 +49,74 @@ public final class ItemKeys {
     private final Predicate<ItemKeyPressed> jump;
     /** Set by a press until the key is let go, so a held key never opens a second page. */
     private boolean bazaarHeld;
+    private KeyMapping sack;
+    private BooleanSupplier sackEnabled = () -> false;
+    private BiPredicate<ItemKeyPressed, Boolean> grab = (item, fill) -> false;
+    private boolean sackHeld;
     private boolean available;
+
+    /** @param grab asked once per press, with whether Shift is down; true when the key was used up */
+    public void sack(BooleanSupplier enabled, BiPredicate<ItemKeyPressed, Boolean> grab) {
+        sackEnabled = enabled;
+        this.grab = grab;
+    }
+
+    public boolean sackAvailable() {
+        return available && sack != null;
+    }
+
+    private void registerSack(KeyMapping.Category category) {
+        try {
+            sack = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.item_sack",
+                    InputConstants.KEY_F7, category));
+            ClientTickEvents.END_CLIENT_TICK.register(client -> {
+                if (sack == null) return;
+                try {
+                    boolean pressed = false;
+                    while (sack.consumeClick()) pressed = true;
+                    if (sackHeld) sackHeld = down(sack);
+                    else if (pressed && client.gui.screen() == null && client.player != null && sackEnabled.getAsBoolean()) {
+                        sackHeld = true;
+                        var stack = client.player.getMainHandItem();
+                        if (!stack.isEmpty()) grab(stack, Optional.empty(), InputConstants.isKeyDown(InputConstants.KEY_LSHIFT)
+                                || InputConstants.isKeyDown(InputConstants.KEY_RSHIFT));
+                    }
+                } catch (RuntimeException | LinkageError missing) {
+                    sack = null;
+                }
+            });
+        } catch (RuntimeException | LinkageError missing) {
+            sack = null;
+        }
+    }
+
+    /** A screen clears the mapping, so ask the keyboard itself. */
+    private static boolean down(KeyMapping key) {
+        var bound = KeyMappingHelper.getBoundKeyOf(key);
+        return bound.getType() == InputConstants.Type.KEYBOARD && InputConstants.isKeyDown(bound.getValue());
+    }
+
+    private boolean grab(net.minecraft.world.item.ItemStack stack, Optional<String> title, boolean fill) {
+        var plain = ItemBridge.plain(stack);
+        return grab.test(new ItemKeyPressed("sack", bridge.read(stack), plain.name(), plain.lore(), title), fill);
+    }
+
+    /** The key may be bound to a letter, so it is off while the player types: a name field, the recipe book, JEI or REI. */
+    private static boolean typing(Screen screen) {
+        return screen.getFocused() instanceof EditBox
+                || screen instanceof InventoryPartsHook.ScreenAccess book
+                        && book.sbu$book() instanceof InventoryPartsHook.BookAccess search && search.sbu$typing()
+                || RecipeAccess.viewerTyping();
+    }
+
+    /** One press, at most one command, however long the key is held. */
+    private boolean openSack(Screen screen, boolean fill) {
+        if (sackHeld) return false;
+        sackHeld = true;
+        var hovered = ((AbstractContainerScreenInvoker) screen).sbu$hoveredSlot();
+        return hovered == null || !hovered.slot().hasItem()
+                || !grab(hovered.slot().getItem(), Optional.of(GameTexts.plain(screen.getTitle())), fill);
+    }
 
     public ItemKeys(ItemBridge bridge, BooleanSupplier wikiEnabled, BooleanSupplier historyEnabled,
                     BooleanSupplier recipeEnabled, Consumer<ItemKeyPressed> post,
@@ -84,6 +154,7 @@ public final class ItemKeys {
             available = true;
             registerSlot(category);
             registerBazaar(category);
+            registerSack(category);
             recipe = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.item_recipe",
                     InputConstants.UNKNOWN.getValue(), category));
             try {
@@ -136,9 +207,7 @@ public final class ItemKeys {
                     InputConstants.KEY_F8, category));
             ClientTickEvents.END_CLIENT_TICK.register(client -> {
                 if (!bazaarHeld || bazaar == null) return;
-                // A screen clears the mapping, so ask the keyboard itself.
-                var bound = KeyMappingHelper.getBoundKeyOf(bazaar);
-                bazaarHeld = bound.getType() == InputConstants.Type.KEYBOARD && InputConstants.isKeyDown(bound.getValue());
+                bazaarHeld = down(bazaar);
             });
         } catch (RuntimeException | LinkageError missing) {
             bazaar = null;
@@ -179,6 +248,13 @@ public final class ItemKeys {
             if (bazaar != null && bazaar.matches(key) && bazaarEnabled.getAsBoolean()) return openBazaar(screen);
         } catch (RuntimeException | LinkageError missing) {
             bazaar = null;
+            return true;
+        }
+        try {
+            if (sack != null && sack.matches(key) && sackEnabled.getAsBoolean() && !typing(screen))
+                return openSack(screen, key.hasShiftDown());
+        } catch (RuntimeException | LinkageError missing) {
+            sack = null;
             return true;
         }
         try {

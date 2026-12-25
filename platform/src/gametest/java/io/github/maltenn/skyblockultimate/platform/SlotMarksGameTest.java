@@ -23,11 +23,13 @@ import io.github.maltenn.skyblockultimate.features.everyday.QuickNav;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.item.SlotWidgets;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TooltipStyle;
+import io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook;
 import java.util.List;
 import java.util.function.BiConsumer;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
@@ -455,6 +457,8 @@ final class SlotMarksGameTest {
                 focus(gui);
             }
             bazaarKey(sent);
+            sackKey(sent);
+            supercraftLoss();
         } finally {
             context.runOnClient(c -> mod.commandKeys().sender.sink = sink);
             world.getServer().runCommand("clear @a");
@@ -601,6 +605,75 @@ final class SlotMarksGameTest {
         context.waitTicks(5);
         check.accept("an item without a Bazaar page goes to the auctions " + sent,
                 sent.equals(List.of("bz Enchanted Diamond Block", "auctionsearch Hyperion")));
+        close();
+    }
+
+    /** One press takes one amount from the sacks, over an item and with it in hand. */
+    private void sackKey(List<String> sent) {
+        var coal = SbuClientGameTest.skyblockItem(Items.COAL, "COAL", "§fCoal", "§f§lCOMMON");
+        carry(3, coal);
+        var sack = new SimpleContainer(54);
+        sack.setItem(11, SbuClientGameTest.skyblockItem(Items.COAL, "COAL", "§fCoal", "§7Stored: §a1,204§7/20.1k"));
+        openMenu(sack, "Mining Sack");
+        context.waitTicks(20);
+        sent.clear();
+        hover(11, false);
+        context.getInput().holdKey(InputConstants.KEY_F7);
+        context.waitTicks(40);
+        check.accept("a held sack key sends one command " + sent, sent.equals(List.of("gfs COAL 64")));
+        context.getInput().releaseKey(InputConstants.KEY_F7);
+        context.waitTicks(3);
+        context.getInput().holdKey(InputConstants.KEY_LSHIFT);
+        context.waitTicks(6);
+        context.takeScreenshot("sbu-sack-key");
+        context.getInput().pressKey(InputConstants.KEY_F7);
+        context.waitTicks(3);
+        context.getInput().releaseKey(InputConstants.KEY_LSHIFT);
+        check.accept("Shift takes as much as fits " + sent, sent.size() == 2 && !sent.getLast().equals("gfs COAL 64"));
+        context.waitTicks(120);
+        sent.clear();
+        Rect search = context.computeOnClient(c -> mod.menuExtras().searchBox().orElse(null));
+        check.accept("the menu has a search box", search != null);
+        if (search != null) {
+            context.getInput().setCursorPos((search.x() + search.width() / 2) * 3, (search.y() + search.height() / 2) * 3);
+            context.waitTicks(3);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(3);
+            hover(11, false);
+            context.getInput().pressKey(InputConstants.KEY_F7);
+            context.waitTicks(3);
+            check.accept("the sack key is off while the search box has the keyboard " + sent,
+                    context.computeOnClient(c -> mod.menuExtras().searchFocused()) && sent.isEmpty());
+        }
+        close();
+        sent.clear();
+        context.runOnClient(c -> c.player.getInventory().setSelectedSlot(3));
+        context.waitTicks(120);
+        context.getInput().pressKey(InputConstants.KEY_F7);
+        context.waitTicks(5);
+        check.accept("the item in hand is refilled " + sent, sent.equals(List.of("gfs COAL 64")));
+        context.runOnClient(c -> c.player.getInventory().setSelectedSlot(0));
+    }
+
+    /** A losing Supercraft waits for a second left click; a right click passes. */
+    private void supercraftLoss() {
+        var chest = new SimpleContainer(54);
+        chest.setItem(10, SbuClientGameTest.skyblockItem(Items.PLAYER_HEAD, "PERFECT_SAPPHIRE_GEM",
+                "§6Perfect Sapphire Gemstone", "§6§lLEGENDARY"));
+        chest.setItem(23, plain(Items.CRAFTING_TABLE, "§aCrafting Table"));
+        chest.setItem(25, SbuClientGameTest.skyblockItem(Items.BOOK, "HOT_POTATO_BOOK", "§5Hot Potato Book", "§5§lEPIC"));
+        chest.setItem(32, plain(Items.GOLDEN_PICKAXE, "§aSupercraft", "§a✔ §73/1 (3x) Perfect Sapphire Gemstone", "",
+                "§7Crafting 1 item into your sacks!"));
+        openMenu(chest, "Hot Potato Book Recipe");
+        context.waitTicks(20);
+        hover(32, false);
+        context.takeScreenshot("sbu-supercraft-loss");
+        context.runOnClient(c -> {
+            check.accept("a right click sets the amount", ItemGuardHook.mayContainerInput(c.player, 32, 1, ContainerInput.PICKUP));
+            check.accept("the first click on a losing craft waits",
+                    !ItemGuardHook.mayContainerInput(c.player, 32, 0, ContainerInput.PICKUP));
+            check.accept("the second one crafts", ItemGuardHook.mayContainerInput(c.player, 32, 0, ContainerInput.PICKUP));
+        });
         close();
     }
 
