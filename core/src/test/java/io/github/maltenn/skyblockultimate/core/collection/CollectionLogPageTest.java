@@ -98,6 +98,26 @@ class CollectionLogPageTest {
     }
 
     @Test
+    void theSlashOpensTheFieldAndTheCrossCloses() {
+        root.typed('/');
+        assertTrue(page.field().isFocused());
+        assertEquals("", page.query());
+        root.typed('h');
+        assertEquals("h", page.query());
+        int[] closed = {0};
+        page.closeButton().onClose(() -> closed[0]++);
+        for (float width : new float[] {320, 427, 640}) {
+            root.resize(new Rect(0, 0, width, 240));
+            render();
+            Rect field = page.field().bounds();
+            Rect cross = page.closeButton().bounds();
+            assertTrue(field.width() >= 60 && field.right() <= cross.x(), width + ": " + field + " " + cross);
+            root.pointerDown(new PointerEvent(cross.centerX(), cross.centerY(), PointerEvent.LEFT, 0));
+        }
+        assertEquals(3, closed[0]);
+    }
+
+    @Test
     void hoveringASlotShowsWhenAndHowLucky() {
         root.layout();
         var calls = render().calls;
@@ -217,7 +237,8 @@ class CollectionLogPageTest {
     /** Its count stands in the list on the left, whole; the name alone is also the heading of its drops. */
     private void assertInTheList(int source) {
         var calls = render().calls;
-        String list = calls.stream().filter(c -> c.startsWith("clip ")).findFirst().orElseThrow();
+        // The first clip is the search field's.
+        String list = calls.stream().filter(c -> c.startsWith("clip ")).skip(1).findFirst().orElseThrow();
         float top = Float.parseFloat(list.split(" ")[1].split(",")[1]), foot = top + Float.parseFloat(list.split("x")[1]);
         float left = Float.parseFloat(list.split(" ")[1].split(",")[0]), right = left + Float.parseFloat(list.split(" ")[2].split("x")[0]);
         var name = calls.stream().filter(c -> c.startsWith("text Boss " + source + " ")).map(c -> c.split(" ")[3].split(","))

@@ -833,6 +833,40 @@ class SettingsPageTest {
         }
     }
 
+    @Test
+    void longLinesTakeTwoAndLongChoicesOpenAsAList() {
+        Setting<String> when = Setting.choice("long.one.when", "a", "a", "b", "c");
+        Setting<Boolean> plain = Setting.toggle("long.one.plain", true);
+        String line = "Says in chat when the last of the three things on the far side of the island is ready again.";
+        catalog = new SettingsCatalog(List.of(new ModuleDescriptor(Id.of("long"), Set.of(), List.of(feature("long.one", when, plain)))),
+                (key, fallback) -> switch (key) {
+                    case "setting.long.one.plain.desc" -> line;
+                    case "choice.long.one.when.a", "choice.long.one.when.b", "choice.long.one.when.c" ->
+                            "While casting, active or on cooldown";
+                    default -> fallback;
+                });
+        for (float width : new float[] {320, 480, 960}) {
+            SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "long.one");
+            UiRoot root = open(page, width, 270);
+            var out = new RecordingPainter();
+            root.render(out);
+            // The line is whole over its two rows, or cut only at the end of the second.
+            var shown = out.calls.stream().filter(c -> c.startsWith("text ") && c.length() > 20 && line.contains(c.substring(5, 14))).toList();
+            assertEquals(2, shown.size(), width + ": " + out.calls);
+            Toggle toggle = toggle(page, "plain");
+            Rect row = toggle.parent().bounds();
+            assertEquals(SettingsPage.FEATURE_STEP + SettingsPage.LINE_STEP, row.height());
+            assertEquals(row.centerY(), toggle.bounds().centerY(), 1.5f, "the switch stands in the middle");
+        }
+        SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "long.one");
+        UiRoot root = open(page, 480, 270);
+        assertTrue(root.focusOrder().stream().noneMatch(c -> c instanceof Segmented), "three long names do not fit a strip");
+        Dropdown list = find(root, Dropdown.class, 0);
+        assertTrue(list.bounds().right() <= page.list().bounds().right());
+        click(root, list);
+        assertTrue(list.isOpen());
+    }
+
     private static final Setting<Long> COINS = Setting.wholeNumber("money.alert.coins", 100_000, 0, Long.MAX_VALUE);
     private static final Setting<Double> SHARE = Setting.number("money.alert.share", 0.5, 0, 2);
     private static final Setting<Long> AFTER = Setting.wholeNumber("money.alert.after", 3, 0, 8);

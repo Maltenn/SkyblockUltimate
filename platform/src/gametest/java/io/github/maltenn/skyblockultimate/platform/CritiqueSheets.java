@@ -321,6 +321,17 @@ final class CritiqueSheets {
         screen("settings-areas", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), ""));
         screen("settings-area", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "Garden"));
         screen("settings-feature", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "everyday.event_timers"));
+        // The worst cases: the most settings with the fine tuning open, and the longest names and choices.
+        screen("settings-many", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "everyday.chat_filter"));
+        context.runOnClient(client -> {
+            var page = ((SettingsScreen) client.gui.screen()).page();
+            page.toggleMore();
+            page.list().scrollTo(page.list().contentHeight() / 2);
+        });
+        context.waitTicks(12);
+        shot("settings-many-more");
+        screen("settings-long", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "combat.ragnarock"));
+        screen("settings-long-names", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "combat.ghosts"));
         screen("settings-search", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "timer"));
         screen("settings-none", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "zzzz"));
         screen("log", () -> new CollectionLogScreen(mod.hud(), mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.value.Values.class), ""));
