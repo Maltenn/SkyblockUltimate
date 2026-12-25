@@ -250,7 +250,7 @@ public final class CustomLook implements Feature, ModCommands.Command {
             }
             start = ++i + 1;
         }
-        if (spans.isEmpty()) throw new IllegalArgumentException("Write a name after name, for example name &bBlade");
+        if (spans.isEmpty()) throw new IllegalArgumentException("Write the name, for example /sbu look name &bBlade");
         return List.copyOf(spans);
     }
 }

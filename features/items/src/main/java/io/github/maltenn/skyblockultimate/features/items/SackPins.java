@@ -248,7 +248,7 @@ public final class SackPins implements Feature {
         low.set(under);
         done.set(reached);
         text.set(names.toString());
-        render(rows, off ? "" : (partial && total == 0 ? "no price" : Format.coins(total) + (partial ? "+" : "")) + sourceLabel());
+        render(rows, off ? "" : partial && total == 0 ? "no price" : Format.coins(total) + (partial ? "+" : "") + sourceLabel());
         if (deltas.isEmpty()) return;
         for (var row : rows) {
             if (row.filled() || row.entry().isEmpty()) continue;

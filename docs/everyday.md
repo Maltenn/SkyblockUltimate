@@ -1412,7 +1412,7 @@ and every ingredient the others still need, added up over all of them.
   what you already have comes last. `everyday.witch_stew.rows` (8) sets how many are listed, the rest
   fold into "+3 more".
 - `?/64` means the sack was never read, `12+/64` that you carry 12 and the sacks may hold more, and
-  `~1,100/2,000` that the sack amount is rounded or older than Sack Contents trusts. "?: open your sacks" says so once.
+  `~1,100/2,000` that the sack amount is rounded or older than Sack Contents trusts. "Open your sacks" says so once.
 - An ingredient no item is known for shows its name and the need alone. A line without a readable amount
   shows as it stands in the lore.
 - In the menu, eaten stews get a tick and stews you can hand in are gold (`everyday.witch_stew.marks`).

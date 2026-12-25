@@ -55,7 +55,7 @@ record FlipCard(double locked, double stock, double profit, double total, Double
         for (var item : items) rows.add(Ui.row(item.item(), signed(item.profit()), tone(item.profit())));
         if (kept > 0) rows.add(Ui.row("Kept, not sold", Format.coins(kept)));
         if (noCost > 0) rows.add(Ui.row("Unknown cost", Format.shortNumber(noCost) + (noCost == 1 ? " sale" : " sales")));
-        if (unsure) rows.add(Ui.hint("Open Manage Orders to update"));
+        if (unsure) rows.add(Ui.hint("Some orders were missed"));
         return Ui.card(Ui.header("Bazaar flips"), rows);
     }
 }

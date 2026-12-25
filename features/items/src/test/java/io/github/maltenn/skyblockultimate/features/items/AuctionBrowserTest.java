@@ -84,7 +84,8 @@ class AuctionBrowserTest {
         panels.hover(menu, slot, true, Themes.MODERN, layout);
         var canvas = new TextCanvas(200, 100);
         panels.hoverDrawList().replay(canvas);
-        assertTrue(canvas.toString().contains("-10%") && canvas.toString().contains("2 listings"), canvas.toString());
+        assertTrue(canvas.toString().contains("-10%") && canvas.toString().contains("Without upgrades")
+                && canvas.toString().contains("2 listings"), canvas.toString());
         game.kernel().settings().set(MAX_PRICE, 600L);
         assertEquals("17", game.session().values().get(DIM).orElseThrow());
         assertEquals("First", game.session().values().get(ValueKey.of("items.ah_browser_best", String.class)).orElseThrow());

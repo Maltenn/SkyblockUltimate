@@ -274,7 +274,7 @@ class SackContentsTest {
         game.prices().npc("COAL", 0);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.NPC));
         assertTrue(values.get(VALUE).isEmpty());
-        assertEquals("no price NPC", values.get(SackCard.KEY).orElseThrow().coins());
+        assertEquals("no price", values.get(SackCard.KEY).orElseThrow().coins());
         game.kernel().settings().set(PRICE, "sell_order");
         assertEquals(600, values.get(VALUE).orElseThrow());
         assertFalse(values.get(SackCard.KEY).orElseThrow().coins().contains("NPC"));

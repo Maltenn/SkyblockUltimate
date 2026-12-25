@@ -2537,7 +2537,7 @@ line uses `combat.magma_boss.return_line`.
 
 All four controls start on. In Slot text, open More for Held pet item
 (`items.slot_text.pet_item`) and Pocket Sacks (`items.slot_text.pocket_sacks`).
-Equipped pet (`items.pet_active`) controls the Pets menu outline. Local calendar times
+Mark my pet in the menu (`items.pet_active`) controls the Pets menu outline. Local calendar times
 (`items.calendar_time`) uses the computer's time zone and regional clock format.
 These controls add no HUD cards, alerts or input actions.
 

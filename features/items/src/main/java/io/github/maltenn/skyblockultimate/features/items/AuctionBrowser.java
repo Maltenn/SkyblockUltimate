@@ -331,7 +331,7 @@ public final class AuctionBrowser implements Feature {
         if (three > 0) rows.add(Ui.row("Usual (3 days)", Format.coins(three)));
         if (day > 0) {
             long trend = three > 0 ? Math.round((day / three - 1) * 100) : 0;
-            rows.add(Ui.row("Usual (today)", Format.coins(day)
+            rows.add(Ui.row("Usual (1 day)", Format.coins(day)
                     + (three > 0 ? " · " + (trend > 0 ? "+" : "") + trend + "%" : "")));
         }
         if (market.lowest() > 0) rows.add(Ui.row("Lowest BIN", Format.coins(market.lowest())));

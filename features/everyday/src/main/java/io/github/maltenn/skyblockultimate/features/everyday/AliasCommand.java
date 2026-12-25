@@ -32,7 +32,7 @@ public final class AliasCommand {
         if (parts.length == 1 && action.equals("reset")) return new Result("Your own short commands are gone, the built-in ones are on.", "", "", null, null);
         if (parts.length != (action.equals("add") ? 3 : 2)) throw usage();
         String name = parts[1].toLowerCase(Locale.ROOT);
-        if (!AliasBook.allowed(name)) throw new IllegalArgumentException("/" + name + " cannot be used: it is a game command, or not 1 to 24 letters, digits or _");
+        if (!AliasBook.allowed(name)) throw new IllegalArgumentException("/" + name + " cannot be used: use 1 to 24 letters, digits or _, start with a letter, and no game command");
         boolean builtIn = AliasDefaults.ROWS.containsKey(name);
         switch (action) {
             case "add" -> {

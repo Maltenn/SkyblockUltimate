@@ -23,6 +23,12 @@ class ReforgeHelperTest {
     private SkyblockState state;
     private final List<String> events = new ArrayList<>();
 
+    @Test void fortunesKeepTheirNames() {
+        assertEquals("+10 Mine Fortune", ReforgeCard.stat("mining_fortune", 10));
+        assertEquals("-25 Farm Fortune", ReforgeCard.stat("farming_fortune", -25));
+        assertEquals("+5 Forage Fortune", ReforgeCard.stat("foraging_fortune", 5));
+    }
+
     @BeforeEach void start(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> Instant.EPOCH, new GeneratedModule().modules().stream()
                 .map(m -> new ModuleDescriptor(m.id(), m.dependsOn(), m.features().stream()

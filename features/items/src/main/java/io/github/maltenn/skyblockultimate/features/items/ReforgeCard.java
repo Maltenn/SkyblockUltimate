@@ -18,7 +18,7 @@ final class ReforgeCard {
         };
     }
 
-    private static String stat(String key, double delta) {
+    static String stat(String key, double delta) {
         String shortName = switch (key) {
             case "strength" -> "Strength";
             case "crit_damage" -> "Crit Dmg";
@@ -28,9 +28,9 @@ final class ReforgeCard {
             case "sea_creature_chance" -> "Sea Creature";
             case "fishing_speed" -> "Fish Speed";
             case "mining_speed" -> "Mine Speed";
-            case "mining_fortune" -> "Fortune";
-            case "farming_fortune" -> "Fortune";
-            case "foraging_fortune" -> "Fortune";
+            case "mining_fortune" -> "Mine Fortune";
+            case "farming_fortune" -> "Farm Fortune";
+            case "foraging_fortune" -> "Forage Fortune";
             case "intelligence" -> "Intelligence";
             case "attack_speed" -> "Attack Speed";
             case "magic_find" -> "Magic Find";

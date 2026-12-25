@@ -98,7 +98,7 @@ public final class Calculator implements Feature {
         Expression.Result result = Expression.evaluate(expression, ans);
         if (result instanceof Expression.Failure failure) {
             return auto ? Optional.empty()
-                    : Optional.of(CalcFormat.warning(failure.reason() + ", letter " + failure.position()));
+                    : Optional.of(CalcFormat.warning(failure.reason() + place(input.text(), expression, failure.position())));
         }
         double value = ((Expression.Value) result).value();
         boolean abbreviated = settings.get(SHORT_FORM);
@@ -109,6 +109,12 @@ public final class Calculator implements Feature {
             pending = new Offer(input, expression, value, hint.replacement().get());
         }
         return Optional.of(hint);
+    }
+
+    /** Counts from 1 in what the player typed, prefix included. Nothing where the text just stops too early. */
+    private static String place(String typed, String expression, int position) {
+        if (position >= expression.length()) return "";
+        return " (character " + (typed.lastIndexOf(expression) + position + 1) + ")";
     }
 
     private static boolean looksLikeMath(String text) {
