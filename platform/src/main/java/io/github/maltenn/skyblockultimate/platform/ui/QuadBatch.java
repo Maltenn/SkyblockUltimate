@@ -22,12 +22,15 @@ import org.joml.Matrix3x2fc;
  * rectangle goes to the game alone, as before. Client thread only.
  */
 public final class QuadBatch {
-    private static final int FLOATS = 8;
+    /** Numbers of one rectangle: all four corners, or two opposite ones while nothing is turned. */
+    private static final int TURNED = 8;
+    private static final int STRAIGHT = 4;
     private static final int COLORS = 2;
 
-    private static float[] corners = new float[FLOATS * 64];
+    private static float[] corners = new float[TURNED * 64];
     private static int[] colors = new int[COLORS * 64];
     private static int count;
+    private static int floats = STRAIGHT;
     private static float left;
     private static float top;
     private static float right;
@@ -80,28 +83,36 @@ public final class QuadBatch {
     /** Adds the unit square under the pose, {@code first} along its top and {@code last} along its bottom. */
     static void add(GuiGraphicsExtractor out, int first, int last) {
         ScreenRectangle now = out.scissorStack.peek();
-        if (count > 0 && (graphics != out || clip != now)) {
+        Matrix3x2fc pose = out.pose();
+        int needs = pose.m01() == 0 && pose.m10() == 0 ? STRAIGHT : TURNED;
+        if (count > 0 && (graphics != out || clip != now || floats != needs)) {
             flush();
         }
         if (count == 0) {
             graphics = out;
             clip = now;
+            floats = needs;
             left = top = Float.POSITIVE_INFINITY;
             right = bottom = Float.NEGATIVE_INFINITY;
         }
-        int f = count * FLOATS;
+        int f = count * floats;
         if (f == corners.length) {
             corners = Arrays.copyOf(corners, corners.length * 2);
+        }
+        if (count * COLORS == colors.length) {
             colors = Arrays.copyOf(colors, colors.length * 2);
         }
-        // Counter-clockwise from the top left, as the game's own rectangles.
-        Matrix3x2fc pose = out.pose();
         float x = pose.m20();
         float y = pose.m21();
         corner(f, x, y);
-        corner(f + 2, x + pose.m10(), y + pose.m11());
-        corner(f + 4, x + pose.m00() + pose.m10(), y + pose.m01() + pose.m11());
-        corner(f + 6, x + pose.m00(), y + pose.m01());
+        if (floats == STRAIGHT) {
+            corner(f + 2, x + pose.m00(), y + pose.m11());
+        } else {
+            // Counter-clockwise from the top left, as the game's own rectangles.
+            corner(f + 2, x + pose.m10(), y + pose.m11());
+            corner(f + 4, x + pose.m00() + pose.m10(), y + pose.m01() + pose.m11());
+            corner(f + 6, x + pose.m00(), y + pose.m01());
+        }
         colors[count * COLORS] = first;
         colors[count * COLORS + 1] = last;
         count++;
@@ -130,16 +141,25 @@ public final class QuadBatch {
             bounds = clip.intersection(bounds);
         }
         if (bounds != null) {
-            graphics.guiRenderState.addGuiElement(new Quads(Arrays.copyOf(corners, size * FLOATS),
+            graphics.guiRenderState.addGuiElement(new Quads(floats, Arrays.copyOf(corners, size * floats),
                     Arrays.copyOf(colors, size * COLORS), clip, bounds));
         }
     }
 
-    private record Quads(float[] corners, int[] colors, ScreenRectangle scissorArea, ScreenRectangle bounds)
+    private record Quads(int floats, float[] corners, int[] colors, ScreenRectangle scissorArea, ScreenRectangle bounds)
             implements GuiElementRenderState {
         @Override
         public void buildVertices(VertexConsumer out) {
-            for (int f = 0, c = 0; f < corners.length; f += FLOATS, c += COLORS) {
+            if (floats == STRAIGHT) {
+                for (int f = 0, c = 0; f < corners.length; f += STRAIGHT, c += COLORS) {
+                    out.addVertex(corners[f], corners[f + 1], 0).setColor(colors[c]);
+                    out.addVertex(corners[f], corners[f + 3], 0).setColor(colors[c + 1]);
+                    out.addVertex(corners[f + 2], corners[f + 3], 0).setColor(colors[c + 1]);
+                    out.addVertex(corners[f + 2], corners[f + 1], 0).setColor(colors[c]);
+                }
+                return;
+            }
+            for (int f = 0, c = 0; f < corners.length; f += TURNED, c += COLORS) {
                 out.addVertex(corners[f], corners[f + 1], 0).setColor(colors[c]);
                 out.addVertex(corners[f + 2], corners[f + 3], 0).setColor(colors[c + 1]);
                 out.addVertex(corners[f + 4], corners[f + 5], 0).setColor(colors[c + 1]);
