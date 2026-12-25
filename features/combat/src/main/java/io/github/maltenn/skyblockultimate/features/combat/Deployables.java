@@ -173,7 +173,7 @@ public final class Deployables implements Feature {
                 .show(Show.WHEN_ACTIVE).activity(ACTIVE).happening(v -> v.get(CARD).isPresent())
                 .content(v -> v.get(CARD).map(Card::render).orElse(Element.EMPTY))
                 .preview(ACTIVE, "Plasmaflux 42s · SOS Flare 2m 10s")
-                .preview(CARD, new Card(List.of(new Row(DeployableKind.PLASMA, "42s", .7f, Tone.ACCENT),
+                .preview(CARD, new Card(List.of(new Row(DeployableKind.PLASMA, "42s", .7f, Tone.NEUTRAL),
                         new Row(DeployableKind.SOS, "2m 10s", 130f / 180, Tone.NEUTRAL)),
                         "+125% mana regen", List.of("Radiant covered by Plasmaflux"))).build()));
     }

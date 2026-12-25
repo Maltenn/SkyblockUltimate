@@ -82,7 +82,7 @@ public final class KuudraPriority implements Feature {
         context.own(context.service(Hud.class).add(HudWidget.builder("combat.kuudra_priority")
                 .name("Crate priority").placement(Placement.below(Id.of("combat.kuudra_supplies"), 4))
                 .show(Show.WHEN_ACTIVE).activity(PRIORITY).happening(v -> v.get(CARD).isPresent())
-                .content(KuudraPriority::content).preview(CARD, new Card("Square", "Shop", null, "Shop", "Equals")).build()));
+                .content(KuudraPriority::content).preview(CARD, new Card("Square", "Shop", null, "Triangle", "Equals")).build()));
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), KuudraPatterns.ELLE, m -> elle(m.group("text"))));
         context.own(chat.on(context.featureId(), CALL, m -> {

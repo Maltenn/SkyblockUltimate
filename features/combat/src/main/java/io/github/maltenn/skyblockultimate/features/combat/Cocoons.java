@@ -130,7 +130,7 @@ public final class Cocoons implements Feature {
         context.own(context.service(Hud.class).add(HudWidget.builder("combat.cocoon").hiddenByDefault()
                 .name("hud.combat.cocoon").placement(Placement.screen(Anchor.TOP_LEFT, 8, 180))
                 .content(Cocoons::content).activity(CARD)
-                .preview(CARD, Ui.card(Ui.header("Cocoons", Ui.chip("1 near", Tone.ACCENT)),
+                .preview(CARD, Ui.card(Ui.header("Cocoons", Ui.chip("1 near", Tone.NEUTRAL)),
                         List.of(Ui.row("Crypt Ghoul", "3.4s left"), Ui.meter(.53f))))
                 .build()));
     }

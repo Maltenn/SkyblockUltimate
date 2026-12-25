@@ -471,13 +471,13 @@ public final class Vanquisher implements Feature {
         if (settings.get(HUD)) {
             if (mob != null && mob.owner() == Owner.YOURS) {
                 String prefix = target.approximate() ? "Approx." : hp(mob);
-                rows.add(new Row("Yours", prefix + (!prefix.isEmpty() && d >= 0 ? " · " : "") + range(d), Tone.DANGER));
+                rows.add(new Row("Yours", prefix + (!prefix.isEmpty() && d >= 0 ? " · " : "") + range(d), Tone.SUCCESS));
             } else if (mob != null) {
-                rows.add(new Row("Nearby", range(d), Tone.WARNING));
+                rows.add(new Row("Nearby", range(d), Tone.NEUTRAL));
             }
             if (shared != null && now < shared.until) {
                 double current = metres(shared.point);
-                rows.add(new Row("Shared by " + shared.sender, range(current < 0 ? shared.distance : current), Tone.INFO));
+                rows.add(new Row("Shared by " + shared.sender, range(current < 0 ? shared.distance : current), Tone.NEUTRAL));
             }
             boolean boosted = pity.multiplier() > 1;
             // A count alone is no news: it comes with a Vanquisher, after one, or with a better chance.
@@ -495,7 +495,7 @@ public final class Vanquisher implements Feature {
     }
 
     private void hud(FeatureContext context) {
-        var preview = new Display(List.of(new Row("Yours", "3.2M HP · 14 m", Tone.DANGER),
+        var preview = new Display(List.of(new Row("Yours", "3.2M HP · 14 m", Tone.SUCCESS),
                 new Row("Since last one", "~412 kills", Tone.NEUTRAL)));
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).takesTurns("combat.area_bosses", 40).name("hud." + ID)
                 .placement(new Placement(new Placement.Target.Widget(Id.of("combat.crimson_minibosses")),

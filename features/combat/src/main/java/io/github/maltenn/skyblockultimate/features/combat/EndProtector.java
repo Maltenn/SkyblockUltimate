@@ -424,6 +424,6 @@ public final class EndProtector implements Feature {
             rows.add(Ui.row("Loot weight", weight(card.result), Tone.NEUTRAL));
         }
         return Ui.card(card.hp == null ? Ui.header("Protector") : Ui.header("Protector",
-                Ui.value(health(card.hp) + "/" + health(card.max) + " HP", Tone.DANGER)), rows);
+                Ui.value(health(card.hp) + "/" + health(card.max) + " HP")), rows);
     }
 }
