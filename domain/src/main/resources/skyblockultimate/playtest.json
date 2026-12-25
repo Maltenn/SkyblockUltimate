@@ -10534,6 +10534,28 @@
           "optional": true
         },
         {
+          "id": "diana_sources",
+          "title": "Magic Find that is not gear",
+          "where": "Hub, while Diana is mayor",
+          "todo": [
+            "Open Stats & Equipment, Magic Find, Flat Bonuses",
+            "Turn every page there",
+            "Do the same for Tracking",
+            "Open Event Tasks, then the Magic Find page again",
+            "Turn Group By Category on and look again"
+          ],
+          "judge": [
+            "Nothing you already have is listed",
+            "Amounts left are right",
+            "Same list with Group By Category on",
+            "Note names of sources we did not find",
+            "Card does not cover the tooltip"
+          ],
+          "features": ["diana-gear"],
+          "enable": ["world.diana_gear"],
+          "optional": true
+        },
+        {
           "id": "diana_lootshare",
           "title": "Diana loot share",
           "where": "Hub, while Diana is mayor, with a friend",
@@ -10557,6 +10579,31 @@
           "enable": [
             "world.diana_rare",
             "fishing.lootshare"
+          ],
+          "optional": true
+        },
+        {
+          "id": "diana_party_loot",
+          "title": "Loot share of the party",
+          "where": "Hub, while Diana is mayor, in a party",
+          "todo": [
+            "Record with /sbu record",
+            "Party with players on SBO and on Skysoft",
+            "Let one of them share a rare mob in party chat",
+            "All hit it, press your Share key when it offers",
+            "Kill it, then dig up the next one"
+          ],
+          "judge": [
+            "Party loot counts each report once",
+            "The one who shared the mob counts as ready",
+            "No report names only those who said nothing",
+            "SBO shows you ready with the SBO line",
+            "Count starts again with the next mob"
+          ],
+          "features": ["diana-lootshare"],
+          "enable": [
+            "world.diana_rare",
+            "everyday.share"
           ],
           "optional": true
         },
@@ -10793,6 +10840,27 @@
           "enable": [
             "world.hoppity_eggs"
           ],
+          "optional": true
+        },
+        {
+          "id": "hoppity_warps",
+          "title": "Egg places on Fast Travel",
+          "where": "Any island during Hoppity's Hunt (Spring)",
+          "todo": [
+            "Record with /sbu record",
+            "Open the Fast Travel menu",
+            "Open every page of Hoppity's Collection",
+            "Open the Fast Travel menu again",
+            "Find an egg at a new place and look once more"
+          ],
+          "judge": [
+            "Numbers match Hoppity's Collection",
+            "Finished islands show no number",
+            "After a new place the number drops, with ~",
+            "Hover shows n/15 beside the tooltip"
+          ],
+          "features": ["hoppity-eggs"],
+          "enable": ["world.hoppity_eggs"],
           "optional": true
         },
         {

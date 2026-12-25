@@ -1999,6 +1999,9 @@ No saved countdown is restored after a warp.
 
 | Pattern | Confidence | Source and plain example |
 | --- | --- | --- |
+| `world.egg_places.title` | OBSERVED | SkyHanni HoppityCollectionStats.kt page.current · `(1/17) Hoppity's Collection` |
+| `world.egg_places.requirement` | OBSERVED | SkyHanni HoppityCollectionStats.kt rabbit.requirement.met and .notmet.amount · `✔ Requirement`, `✖ Requirement 6/20` |
+| `world.egg_places.island` | OBSERVED | SkyHanni HoppityCollectionStats.kt rabbit.requirement.location, its lines joined · `Find 15 unique egg locations in the Deep Caverns.` |
 | `chat.hoppity.egg_spawned` | OBSERVED | SkyHanni HoppityEggsManager.kt egg.spawned and ChatFilter.kt hoppity-egg-appear · `HOPPITY'S HUNT A Chocolate Lunch Egg has appeared!` |
 | `chat.hoppity.egg_found` | OBSERVED | SkyHanni HoppityEggsManager.kt egg.found · `HOPPITY'S HUNT You found a Chocolate Lunch Egg on a ledge next to the stairs up!` |
 | `chat.hoppity.egg_already` | OBSERVED | SkyHanni HoppityEggsManager.kt egg.alreadycollected · `You have already collected this Chocolate Breakfast Egg! Try again when it respawns!` |
@@ -2747,6 +2750,8 @@ completion line.
 | --- | --- | --- |
 | `chat.diana.share_note` | observed | SkyHanni RareMobWaypointShare.kt, SBO WaypointManager.kt — `Minos Inquisitor spawned at [ ⏣ Mountain ]!` |
 | `chat.diana.share_dead` | observed | SkyHanni RareMobWaypointShare.kt, SBO RareMobKillTime.kt — `[SBO] Minos Inquisitor died ~k3pq` |
+| `chat.diana.loot_report` | observed | SBO LootshareParty.kt (lootsharedRegex), Skysoft DianaLootshareReadyMessage.kt — `[SBO] Lootshared Minos Inquisitor!`, `Loot share secured!` |
+| `chat.diana.spawn_share` | observed | SBO LootshareParty.kt (spawnShareRegex), SkyHanni RareMobWaypointShare.kt — `x: 1, y: 2, z: 3 \| King Minos` |
 | `chat.diana.player_death` | observed | SBO WaypointManager.kt (deathRegex), SkyHanni DungeonDeathCounter.kt (form) — `☠ Alice was killed by Minos Inquisitor.` Hub wording awaits a recording. |
 
 ## Diana Sphinx questions (#779)
@@ -4227,6 +4232,7 @@ The domain catalogue has no feature registration hook for remote corrections.
 
 | Key | Confidence | Source and examples |
 | --- | --- | --- |
+| `menu.diana.flat_more` | VERIFIED | SBO StatsMenuReader.readOverview and live 8647, `And 6 more...` |
 | `menu.diana.flat_title` | VERIFIED | SBO StatsMenuReader.kt and live 3140, `(1/2) Magic Find ➜ Flat Bonuses`, `Tracking ➜ Flat Bonuses` |
 | `menu.diana.flat_value` | VERIFIED | SBO StatsMenuReader.VALUE and ADDS_UP, `Value: +0.5` |
 | `menu.diana.flat_part` | VERIFIED | SBO StatsMenuReader.SOURCE and live 3132, ` +19 Combat Skill` |

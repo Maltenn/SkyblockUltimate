@@ -4229,6 +4229,12 @@ from SkyHanni-REPO (MIT, commit `cf1cf3a7`, notice beside the file, rebuilt with
 mark, card or list says which one holds an egg now, and a place you have not found an egg at
 never counts as found. Outside the Hunt nothing shows. The names are Hypixel's own internal ones.
 
+**Places left on Fast Travel.** During the Hunt each island on the Fast Travel menu shows a small number: how many of its
+15 different egg places are left for that island's rabbit. A finished island and one we know nothing about show none. Hover
+for the count. Hoppity's Collection says how many the server counts, so eggs from before this mod count too: open its pages
+once per profile. Places visited since then are added, marked `~` because the server may have known them already, and only
+a real count of 15 finishes an island. `warp_count` turns it off. Not checked live: the collection's lines (SkyHanni).
+
 On eligible islands a find or repeat opens a two-second capture. A single matching nearby
 head gives its block plus two up. Otherwise the rounded player position is approximate.
 An exact observation within three blocks replaces the known place, a built-in one too. An
@@ -5906,6 +5912,22 @@ message, Griffin requirement, ability and arrow eligibility, King hit phase,
 Sphinx body id and click delay. Capture video as well because `/sbu record`
 saves tags and chat but omits attacks.
 
+### Loot share of the party
+
+In a party the Rare mob card counts who is ready, such as **Party loot 2/3**, and names those without a report (one on the row,
+all when you hold the details open). The row
+appears once a member reports, or when you dug the mob up or have the share yourself. It is green when
+everybody is ready. Read from party chat only: `[SBO] Lootshared …!` and lines ending in `[SBO-LS]` (SBO), `Loot share
+secured!` (Skysoft and ours) and a shared place with the name of a rare mob, whose sender dug it up (SBO's rule). A
+report counts from 30 seconds before the mob comes into sight until it dies. **No report** is not "no loot share": a
+member without a mod never reports. Members in another lobby are left out. A server change forgets everything. Before the
+official roster has arrived the row says only how many reported.
+
+When your own share is ~secured, the [Share key](everyday.md#share-key-everydayshare) offers `Loot share secured!` to the
+party. Nothing is sent without your press, and the offer ends with the mob. Set `lootshare_report` to `sbo` for a line
+that SBO counts (it ends in `[SBO-LS]`; Skysoft does not know that one) or to `off`. `lootshare_party` turns the row off.
+Not checked live: both mods' lines in a real party.
+
 ### Values and triggers
 
 The nearest displayed open encounter supplies `diana.rare_kind` (`minos_inquisitor`,
@@ -6457,6 +6479,15 @@ on it, cheapest first, with the price of a book at the top level. The panel only
 Chimera (copies the pet's stats), Sharpness or Smite, Critical, Giant or Titan Killer, First Strike or Triple-Strike, Execute or Prosecute.
 Top levels come from SkyHanni-REPO's `Enchants.json` (MIT, `diana_blade_enchants.csv`). Only Looting VI to VII has a gain we can work out;
 damage is not estimated.
+
+**Not from gear.** Magic Find ➜ Flat Bonuses and Tracking ➜ Flat Bonuses list every source you have. Beside them a card
+says what is still missing of the permanent ones: Combat level, Pet Score, Divine Gifts, the Community Shop upgrade,
+accessories, Brain Food, Enderman Slayer 9 and the two Carnival perks. The most comes first, with its price when nothing of
+it is there, or the way to get it. Things that only count for a while (Booster Cookie, God Potion, beacon, cake, mayor) are never
+called missing. The page has to be complete: every page of it, without a line such as "And 6 more...", outside the Rift. The
+perks come from Tasks ➜ Event. What was not read is asked for, not called missing. The other panels show one line, such as
+"Not from gear: +22.5 Magic Find left". `sources` turns all of it off, `hide` takes the ids in `diana_sources.csv`. The
+amounts are SBO's (`diana.json`, Apache-2.0) and not checked live, nor how a source is named that we do not own.
 
 **Pet rules.** Open the Autopet menu. A card beside it shows whether two rules equip a Griffin with a Four-Eyed Fish: digging a burrow
 (+2,000 coins) and a Mythological kill (+5 Magic Find on the drop, with the gain at your current value when another pet or pet item was out).

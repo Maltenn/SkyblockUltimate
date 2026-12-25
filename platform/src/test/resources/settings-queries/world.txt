@@ -22,6 +22,7 @@ crown of avarice coins > world.diana_crown
 crown of greed > world.diana_crown
 best diana armor > world.diana_gear
 mythos set upgrade > world.diana_gear
+missing magic find sources > world.diana_gear
 compare diana events > world.diana_history
 diana last year profit > world.diana_history
 king minos hits > world.diana_info
@@ -33,6 +34,7 @@ chimera magic find > world.diana_magic_find
 inquisitor alert > world.diana_rare
 inq highlight > world.diana_rare
 rare diana mob > world.diana_rare
+inquisitor loot share party > world.diana_rare
 inquisitor chance > world.diana_rates
 diana odds > world.diana_rates
 share inquisitor > world.diana_share
@@ -58,6 +60,7 @@ where is the chocolate egg > world.hoppity_eggs
 hoppity egg waypoints > world.hoppity_eggs
 easter egg finder > world.hoppity_eggs
 next egg timer > world.hoppity_eggs
+unique egg locations left > world.hoppity_eggs
 mcgrubber burger > world.mcgrubber
 upside down parkour > world.mirror_routes
 mirrorverse lava maze > world.mirror_routes

@@ -1,0 +1,23 @@
+# Permanent Magic Find and Tracking that is not gear: SkyblockOverhaul (SBO), https://github.com/SkyblockOverhaul/SBO,
+# guide/diana.json, commit 05b339c9230e9900057a45e0c95356340144a33c, Apache-2.0 (diana_sources.LICENSE.txt).
+# Changed: only permanent sources, with our own names and hints. Not checked live by us, except the names
+# Combat Skill, Pet Score Bonus, Divine Gift, Magic Find (Community Shop), Pulse, Anguish and both perks.
+# match: words in the source's name in the menu, | between choices. price: the id to ask a price for, if it is sold.
+stat,id,name,match,full,price,how
+Magic Find,COMBAT_SKILL,Combat Skill,Combat Skill,20,,Combat 60
+Magic Find,PET_SCORE,Pet Score,Pet Score,13,,more pets
+Magic Find,DIVINE_GIFT,Divine Gift,Divine Gift,5,,20M each · Regalia Room
+Magic Find,COMMUNITY_SHOP,Community Shop,Magic Find/Community Shop,5,,Bits · Elizabeth
+Magic Find,FOUR_LEAF_CLOVER,Four-leaf Clover,Four-leaf Clover,4,FOUR_LEAF_CLOVER,
+Magic Find,DIANAS_FAVOR,Diana's Favor,perk/Diana's Favor,3,,Carnival perk
+Magic Find,PULSE_RING,Pulse Ring,Pulse,2,PULSE_RING,upgrade it
+Magic Find,ANGUISH_ARTIFACT,Anguish Artifact,Anguish,1.5,ANGUISH_ARTIFACT,upgrade it
+Magic Find,BEASTSLAYER,Beastslayer accessory,Beastslayer|Bestiary Talisman,1,,Bestiary
+Magic Find,DIANAS_BOOKSHELF,Diana's Bookshelf,Diana's Bookshelf,1,DIANAS_BOOKSHELF,
+Magic Find,NECRONS_LADDER,Necron's Ladder,Necron's Ladder,1,NECRONS_LADDER,
+Tracking,BRAIN_FOOD,Brain Food,Brain Food,5,BRAIN_FOOD,
+Tracking,ENDERMAN_SLAYER,Enderman Slayer 9,Voidgloom,5,,slayer level
+Tracking,ELUSIVE_HUNTER,Elusive Hunter,perk/Elusive Hunter,5,,Carnival perk
+Tracking,BEASTSLAYER,Beastslayer accessory,Beastslayer|Bestiary Talisman,2,,Bestiary
+Tracking,DIANAS_BOOKSHELF,Diana's Bookshelf,Diana's Bookshelf,1,DIANAS_BOOKSHELF,
+Tracking,FUTURE_CALORIES,Future Calories Talisman,Future Calories,0.5,FUTURE_CALORIES,
