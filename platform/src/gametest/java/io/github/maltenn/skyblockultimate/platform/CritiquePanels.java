@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.platform;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.domain.fact.FactCodec;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
@@ -214,7 +215,7 @@ final class CritiquePanels {
     /** What our features drew: a picture nobody has to open to see that a sample menu was not recognised. */
     private String drawn(Minecraft client) {
         if (!(client.gui.screen() instanceof AbstractContainerScreen<?> screen)) return "NOTHING (no menu)";
-        var menu = mod.session().menu();
+        var menu = mod.kernel().services().get(SkyblockState.class).menu();
         var overlays = mod.services().slotOverlays();
         Set<Integer> marked = new HashSet<>();
         Set<Integer> named = new HashSet<>();
