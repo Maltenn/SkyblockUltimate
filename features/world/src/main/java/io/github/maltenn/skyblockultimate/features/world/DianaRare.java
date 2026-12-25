@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.feature.Kept;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -73,6 +74,10 @@ public final class DianaRare implements Feature {
     public static final Setting<String> COLOR_MAYBE = Setting.color(PREFIX + "color_maybe", "FFBB9AF7");
     public static final Setting<String> COLOR_OTHER = Setting.color(PREFIX + "color_other", "FFE0AF68");
 
+    /** The mobs that are not rare. */
+    public static final Setting<String> COMMON = Setting.choice(PREFIX + "common", "off", "off", "yours", "all");
+    public static final Setting<String> COLOR_COMMON = Setting.color(PREFIX + "color_common", "FF7DCFFF").onlyIfNot(COMMON, "off");
+
     private static final ValueKey<Boolean> RITUAL = ValueKey.of("mayor.perk.mythological_ritual.active", Boolean.class);
     static final ValueKey<String> KIND = ValueKey.of("diana.rare_kind", String.class);
     static final ValueKey<String> OWNER = ValueKey.of("diana.rare_owner", String.class);
@@ -89,6 +94,9 @@ public final class DianaRare implements Feature {
     public static final Setting<Boolean> LOOTSHARE_ALERT = Setting.toggle(PREFIX + "lootshare_alert", true).more().onlyIf(LOOTSHARE);
     public static final Setting<Double> LOOTSHARE_PERCENT = Setting.number(PREFIX + "lootshare_percent", 1, .1, 10).onlyIf(LOOTSHARE);
     public static final Setting<Boolean> HIDE_PLAYERS = Setting.toggle(PREFIX + "hide_players", false).more();
+    public static final Setting<String> PLAYERS_LOOK = Setting.choice(PREFIX + "players_look", "hide", "hide", "fade").more().onlyIf(HIDE_PLAYERS);
+    public static final Setting<Long> PLAYERS_OPACITY = Setting.wholeNumber(PREFIX + "players_opacity", 30, RenderLimits.FAINTEST, 70)
+            .more().onlyIf(HIDE_PLAYERS).onlyIf(PLAYERS_LOOK, "fade");
     public static final Setting<Boolean> LOOTSHARE_PARTY = Setting.toggle(PREFIX + "lootshare_party", true).onlyIf(LOOTSHARE);
     /** SBO only knows lines with its mark, Skysoft only the line without. */
     public static final Setting<String> LOOTSHARE_REPORT = Setting.choice(PREFIX + "lootshare_report", "plain", "plain", "sbo", "off").more().onlyIf(LOOTSHARE);
@@ -132,6 +140,7 @@ public final class DianaRare implements Feature {
     private Subscription demand, chat, timer, widget;
     private WorldShapes.Handle shapes;
     private RoomPlayers crowd;
+    private CommonMarks common;
     private record Mark(RareKind kind, Owner owner, Box box, Vec3 label, long hp, long max, int colour, Long share) {}
     private final List<Mark> marks = new ArrayList<>();
     private List<Mark> drawn = List.of();
@@ -156,7 +165,8 @@ public final class DianaRare implements Feature {
         triggers = context.service(Triggers.class);
         hunter = new DianaHunter(context, this::refresh);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
-        crowd = new RoomPlayers(context, HIDE_PLAYERS);
+        crowd = new RoomPlayers(context, HIDE_PLAYERS, PLAYERS_LOOK, PLAYERS_OPACITY);
+        common = new CommonMarks(context, hunter);
         kind = context.own(values.publish(KIND));
         owner = context.own(values.publish(OWNER));
         health = context.own(values.publish(HEALTH));
@@ -207,7 +217,7 @@ public final class DianaRare implements Feature {
         context.own(settings.onChange(HIDE_PLAYERS, ignored -> refresh()));
         context.own(values.observe(RITUAL, ignored -> refresh()));
         for (var setting : List.of(ALERT_OWN, TITLE, SOUND, ALERT_OTHER, SOUND_OTHER, ALERT_END,
-                OUTLINE, LABELS, OTHERS, RANGE, HUD, LOOTSHARE, LOOTSHARE_PARTY, LOOTSHARE_PERCENT, COLOR_OWN, COLOR_MAYBE, COLOR_OTHER))
+                OUTLINE, LABELS, OTHERS, RANGE, HUD, COMMON, COLOR_COMMON, LOOTSHARE, LOOTSHARE_PARTY, LOOTSHARE_PERCENT, COLOR_OWN, COLOR_MAYBE, COLOR_OTHER))
             context.own(settings.onChange(setting, ignored -> refresh()));
         extras = RareKind.extras(settings.get(EXTRA_NAMES));
         context.own(settings.onChange(EXTRA_NAMES, ignored -> {
@@ -230,6 +240,7 @@ public final class DianaRare implements Feature {
         if (demand == null) return;
         stopDamage();
         crowd.leave();
+        common.stop();
         demand.close();
         chat.close();
         if (timer != null) timer.close();
@@ -251,6 +262,7 @@ public final class DianaRare implements Feature {
 
     private void scan(List<Mob> read, Vec3 feet) {
         player = feet;
+        common.scan(read, feet, extras);
         visible.clear();
         names.begin(extras);
         names.retain(book::remembers);
@@ -399,6 +411,7 @@ public final class DianaRare implements Feature {
             chat = context.service(ChatPatterns.class).on(context.featureId(), RarePatterns.DUG,
                     match -> RareKind.match(match.group("name"), extras).ifPresent(this::dug));
         }
+        common.start();
         if (!settings.get(LOOTSHARE_PARTY)) {
             if (partyChat != null) partyChat.close();
             partyChat = null;
