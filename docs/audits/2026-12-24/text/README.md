@@ -69,6 +69,11 @@ The features that landed the same night, issue #1445. Dungeons (PR 1433): [bosse
 is Odin, Skyblocker and SkyHanni. Wrong live: the next floor's XP was not read from the Dungeoneering menu, and level 0
 stayed unknown. Both fixed.
 
+Rounds 12 and 13 of the rival gaps (PR 1443): [garden, foraging, mining](r5-riv1.md), [items](r5-riv2.md),
+[everyday and chat](r5-riv3.md), [combat, fishing, world](r5-riv4.md). Wrong live, most players first: the filter for
+Bazaar order lines missed the `[Bazaar] ` in front, "This menu has been throttled!" stayed in chat, `/warp safari` was on
+the wrong island, pest and Bal shards had no price, and another player's Personal Vault counted as your own.
+
 ## Lessons
 
 - A menu can arrive over two ticks. Ask `MenuChanged.contentsArrived()`, which capture now holds back until it is whole.
