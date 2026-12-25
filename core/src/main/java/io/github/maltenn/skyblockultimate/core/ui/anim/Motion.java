@@ -43,7 +43,7 @@ public final class Motion {
     public static final double CARD_MS = 200;
     /** A new value rising into its place, and how far below it starts. */
     public static final double RISE_MS = 220;
-    public static final float RISE = 4;
+    public static final float RISE = 3;
 
     /** How much of {@link #OPEN_MS} one part takes; the rest is spread over the parts as delays. */
     private static final double PART = 0.6;

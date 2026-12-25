@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Toggle;
+import io.github.maltenn.skyblockultimate.features.everyday.CollectionView;
 import io.github.maltenn.skyblockultimate.platform.radial.RadialScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.CollectionLogScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.Looks;
@@ -33,6 +34,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
@@ -188,7 +191,7 @@ final class MotionSheets {
         hold(true);
         Function<Minecraft, AnimationClock> clock = client -> mod.hud().clock();
         AtomicReference<Subscription> shown = new AtomicReference<>();
-        context.runOnClient(client -> shown.set(hud().add(HudWidget.builder(id.value()).show(Show.ALWAYS)
+        context.runOnClient(client -> shown.set(hud().add(HudWidget.builder(id.value()).show(Show.ALWAYS).rows(6)
                 .placement(Placement.screen(Anchor.TOP_RIGHT, 8, 40)).content(v -> content.get()).build())));
         Rect area = context.computeOnClient(client -> new Rect(client.getWindow().getGuiScaledWidth() - 170, 30, 170, 90));
         sheet(look + "-card-in", clock, area, 0, 20, 30, 30, 40, 40, 60, 60);
@@ -243,7 +246,7 @@ final class MotionSheets {
 
     private void log(String look) {
         context.setScreen(() -> {
-            var screen = new CollectionLogScreen(mod.hud(), mod.kernel().services().get(Values.class), "");
+            var screen = new CollectionLogScreen(mod.hud(), logValues(), "");
             screen.clock().hold(true);
             return screen;
         });
@@ -255,6 +258,26 @@ final class MotionSheets {
         context.runOnClient(client -> ((CollectionLogScreen) client.gui.screen()).page().selectTab(1));
         sheet(look + "-log-tab", clock, null, 0, 30, 40, 50, 60, 100);
         close();
+    }
+
+    /** A filled log, so there are tabs and slots to watch. */
+    private static Values logValues() {
+        List<CollectionView.Tab> tabs = new ArrayList<>();
+        for (String tab : List.of("Slayers", "Dungeons", "Fishing")) {
+            List<CollectionView.Source> sources = new ArrayList<>();
+            for (int s = 0; s < 6; s++) {
+                List<CollectionView.Item> items = new ArrayList<>();
+                for (int i = 0; i < 14 + s; i++) {
+                    items.add(new CollectionView.Item(i % 2 == 0 ? "ENCHANTED_BREAD" : "SUMMONING_EYE", "Drop " + i,
+                            OptionalDouble.empty(), i % 3, 1_700_000_000_000L, 5, 1_700_000_000_000L, 9));
+                }
+                sources.add(new CollectionView.Source(tab + s, tab + " " + (s + 1), "Kills", 120, true, items));
+            }
+            tabs.add(new CollectionView.Tab(tab, sources));
+        }
+        var view = new CollectionView(tabs, 40, 120);
+        return (Values) java.lang.reflect.Proxy.newProxyInstance(MotionSheets.class.getClassLoader(), new Class<?>[] {Values.class},
+                (self, method, args) -> method.getReturnType() == Optional.class ? Optional.of(view) : null);
     }
 
     /** The command wheel opening, then one tile leaning out. */

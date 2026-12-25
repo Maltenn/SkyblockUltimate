@@ -453,7 +453,7 @@ visit shows 3 cards covering 7.7 % of the game-test window (6.1 % at 480 × 270)
 | Widget appears | `duration` 120 ms | .2, .8, .2, 1 | Fades in while it slides its last `SLIDE_CARD` 12 px from its side of the screen (from below in the middle), 200 ms |
 | Widget disappears | `duration_exit` 80 ms | .4, 0, 1, 1 | Fades out towards that side (old content kept for the fade); a card that takes its exact place cross-fades instead |
 | Widget gains or loses a line | `CARD_MS` 200 ms | ease-out | Unrolls or closes to its new size (`SizePainter`) |
-| Value changes after 2.5 s or more | `RISE_MS` 220 ms | ease-out | The new value rises 4 px into place (`ListChange`); countdowns stay still |
+| Value changes after 2.5 s or more | `RISE_MS` 220 ms | ease-out | The new value rises 3 px into place (`ListChange`); countdowns stay still |
 | Meter | 160 ms | ease-out | The fill travels from the length on screen |
 | World mark or guide line | 160 ms in, 120 ms out | linear | Fades (`MarkFades`); one that moves or is handed on never flickers |
 | Widget moves (stack reflow, context change) | `duration_slow` 160 ms | .2, .8, .2, 1 | Glides to the new place |
