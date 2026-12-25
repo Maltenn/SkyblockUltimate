@@ -106,7 +106,7 @@ public final class TerminalOrder implements Feature {
         board.next().ifPresentOrElse(number -> next.set((long) number), next::clear);
         left.set(remaining);
         total.set(count);
-        if (!opened) {
+        if (!opened && view.complete()) {
             opened = true;
             triggers.fire(Id.of("dungeon.terminal_opened"),
                     Map.of("terminal", "order", "left", remaining, "total", count));

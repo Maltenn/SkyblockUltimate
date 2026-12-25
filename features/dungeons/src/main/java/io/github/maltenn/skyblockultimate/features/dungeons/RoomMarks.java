@@ -390,13 +390,14 @@ public final class RoomMarks implements Feature {
     /** What is open in this room, each secret once. */
     private Map<RoomGoal, RoomMark> goals() {
         var open = new LinkedHashMap<RoomGoal, RoomMark>();
-        var seen = new ArrayList<RoomRoute.Step>();
+        var seen = new LinkedHashMap<RoomRoute.Step, RoomMark>();
         int secrets = 0, left = 0;
         for (var m : all()) {
             if (!m.secret() || !m.known() && (m.learned() || !settings.get(PLACED) || !book.shown(m))) continue;
             var step = new RoomRoute.Step(m.kind(), m.x(), m.y(), m.z());
-            if (seen.stream().anyMatch(o -> RoomRoute.same(o, step))) continue;
-            seen.add(step);
+            // A mark somebody placed may stand on a found secret. Found and listed ones are each their own, also side by side.
+            if (seen.entrySet().stream().anyMatch(o -> !(o.getValue().known() && m.known()) && RoomRoute.same(o.getKey(), step))) continue;
+            seen.put(step, m);
             boolean taken = run.taken.contains(m.spot());
             if (!step.kind().equals("lever")) {
                 secrets++;
