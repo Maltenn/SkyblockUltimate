@@ -1102,9 +1102,12 @@ it would undo a choice made for a weak PC.
 
 ### Not verified yet
 
-- **FPS on a real graphics card**, with and without Sodium. Here the picture is drawn by the processor, which says nothing.
-  `-PsbuTerrain=cost` prints frames a second with and without remembered ground at 8, 16 and 32 chunks: run it on a PC
-  with a graphics card (10 minutes, also with `-PsbuMods=<folder with Sodium>`).
+- **What it costs on a real graphics card**, with and without Sodium. Here the picture is drawn by the processor, which says
+  nothing. `-PsbuTerrain=cost` prints the time of a whole frame, of the client thread and of the graphics card, with and
+  without remembered ground at 8, 16 and 32 chunks: run it on a PC with a graphics card (also with
+  `-PsbuMods=<folder with Sodium>`). Two runs on an RTX 5080 (2026-12-25) counted frames a second and showed about 500 every
+  time, on and off: the window held them there, so they say nothing about the cost. The test no longer hands its frames to
+  the window for that reason.
 - **Real islands on Hypixel:** how many chunks the server sends there (if it sends 8 or more, a distance of 8 adds nothing),
   how large the files get (the Hub and the Crimson Isle are built denser than this test's terrain), whether the "map has
   changed" check holds on a real rebuild, and that nothing shows in a dungeon or on a private island.
