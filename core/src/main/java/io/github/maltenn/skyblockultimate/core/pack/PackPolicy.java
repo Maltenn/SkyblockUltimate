@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.core.pack;
 
 import com.google.gson.JsonPrimitive;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -55,6 +56,10 @@ public final class PackPolicy {
 
     /** Whether this value may be stored. A colour setting takes nothing but a colour. */
     static boolean fits(Setting<?> setting, JsonPrimitive value) {
-        return setting.kind() != Setting.Kind.TEXT || value.isString() && COLOR.matcher(value.getAsString()).matches();
+        return switch (setting.kind()) {
+            case TEXT -> value.isString() && COLOR.matcher(value.getAsString()).matches();
+            case COLOR -> value.isString() && (value.getAsString().isEmpty() || ColorCode.parse(value.getAsString()).isPresent());
+            default -> true;
+        };
     }
 }

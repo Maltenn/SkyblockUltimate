@@ -28,7 +28,7 @@ public final class PackHome {
     public static final Setting<Boolean> PESTS = Setting.toggle("garden.pests.enabled", true);
     public static final Setting<Boolean> TITLE = Setting.toggle("garden.pests.title", false);
     public static final Setting<Long> AT = Setting.wholeNumber("garden.pests.at", 4, 1, 8);
-    public static final Setting<String> COLOR = Setting.text("garden.pests.color", "FF55FF55");
+    public static final Setting<String> COLOR = Setting.color("garden.pests.color", "FF55FF55");
     public static final Setting<String> NAMES = Setting.text("garden.pests.names", "");
     public static final Setting<String> FORGET = Setting.choice("garden.pests.forget", "off", "off", "all");
     /** Stops a wrong click, as in items.chocolate_shop. */
