@@ -289,7 +289,7 @@ class AttributesTest {
         var parts = new java.util.IdentityHashMap<io.github.maltenn.skyblockultimate.api.ui.Element,
                 io.github.maltenn.skyblockultimate.api.item.PanelPart>();
         var row = new AttributePlan.Row(new AttributeEntry("Echo", "Starborn", "SHARD_STARBORN", Optional.empty(), 1,
-                Optional.empty(), 3, 2, 9, Optional.empty(), true, 1), -1, 1, 5);
+                Optional.empty(), 3, 2, 9, Optional.empty(), true, 1), -1, 1, 5, 0);
         assertEquals(1, row.buyNext());
         assertEquals(8, row.buyMax());
         AttributeCard.overview(new AttributePlan(Map.of(), List.of(row), List.of(), 1, 0, 3, 1, 10, 0, 0, 8, 40, true, true,

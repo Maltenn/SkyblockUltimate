@@ -58,6 +58,8 @@ public final class Attributes implements Feature {
     static final ValueKey<Boolean> STALE = ValueKey.of("foraging.attr_stale", Boolean.class);
     static final ValueKey<String> CHEAPEST = ValueKey.of("foraging.attr_cheapest", String.class);
 
+    private static final ValueKey<Long> HUNTING = ValueKey.of("skill.hunting.level", Long.class);
+
     private final Map<ValueKey<Long>, ValuePublisher<Long>> numbers = new HashMap<>();
     private ValuePublisher<Boolean> open, stale;
     private ValuePublisher<String> cheapest;
@@ -139,6 +141,7 @@ public final class Attributes implements Feature {
         }));
         values.get(SkyblockValues.PROFILE_ID).ifPresent(this::load);
         context.on(PricesUpdated.class, ignored -> refresh());
+        context.own(values.observe(HUNTING, ignored -> refresh()));
         var buying = ValueKey.of("items.bazaar_buy_orders", BuyOrders.class);
         orders = shards(values.get(buying));
         context.own(values.observe(buying, next -> {
@@ -293,7 +296,7 @@ public final class Attributes implements Feature {
             table.set(snapshot);
         }
         var stock = box.coverage(now);
-        var plan = AttributePlan.build(book, amounts, settings.get(USE_ORDERS) ? orders : Map.of(),
+        var plan = AttributePlan.build(book, values.get(HUNTING).orElse(-1L), amounts, settings.get(USE_ORDERS) ? orders : Map.of(),
                 stock.read() == 0 && amounts.isEmpty() ? -1 : stock.minutes(),
                 prices, settings.get(PRICE_SOURCE), settings.get(USE_BOX), settings.get(SORT), settings.get(FOCUS),
                 settings.get(HIDE_MAXED));

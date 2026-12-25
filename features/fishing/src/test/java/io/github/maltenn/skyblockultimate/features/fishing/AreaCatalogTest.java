@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 class AreaCatalogTest {
     @Test
     void referencesAndChances() {
-        assertEquals(10, AreaCatalog.ALL.size());
+        assertEquals(11, AreaCatalog.ALL.size());
         assertEquals(List.of("puddle_jumper", "frog_prince"), AreaCatalog.byKey("lotus").tracked());
         assertEquals(List.of("silkbreeze", "giant_isopod"), AreaCatalog.byKey("torrhus").tracked());
         // Each rare belongs to the creatures of that water, so a wrong key cannot hide in the table.

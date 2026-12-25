@@ -312,7 +312,7 @@ The Copper, Iron and Gold Golem pets are not from here. Golemsmith Gertrude make
 
 ## For the mod
 
-- **We have:** the Forges card and one alert per finished item, on every island (`mining.forge`).
+- **We have:** the Forges card and one alert per finished item, on every island (`mining.forge`). The recipe book says each recipe's HotM tier, from this guide where NotEnoughUpdates-REPO differs.
 - **What to load next:** on a free slot, name the best item for the player's HotM tier and usual gap between visits, with both the quick and the patient margin. Never show reforge stones by their sell offer alone.
 - **Drill planner:** missing parts from the current drill to the target, real slot hours, make or buy.
 - **Crystal hint:** crystal found and 5 Flawless of that gem in the sacks or storage: show the Perfect margin before the player places it.

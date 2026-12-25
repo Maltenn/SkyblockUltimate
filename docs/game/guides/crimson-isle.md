@@ -283,7 +283,7 @@ The Kuudra fight, chests, armor and profit are in [kuudra.md](kuudra.md). Each t
 
 ## For the mod
 
-- **Daily checklist** (`combat.crimson_quests`, `combat.crimson_npcs`): add Pomtair, Suus and the Rollim or Kaus day number; today Pablo, Sirih and Avorius are guided. The game has its own Daily Quests tab widget with these timers: read it instead of guessing cooldowns.
+- **Daily checklist** (`combat.crimson_quests`, `combat.crimson_npcs`): add Suus and the Rollim or Kaus day number; today Pablo, Sirih and Avorius are guided and Pomtair is on the list. The game has its own Daily Quests tab widget with these timers: read it instead of guessing cooldowns.
 - **Counting Kuudra per tier** in `FactionQuestBook` agrees with the video.
 - **Swap warning:** below 12,000, say at the board that today's quests stay done after a swap.
 - **Reputation forecast:** "Honored in 6 days" from the last days' gains, shown only at the board.

@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "checked": "2026-12-24",
+  "checked": "2026-12-25",
   "patch": "0.28",
   "guides": [
     {
@@ -50,9 +50,10 @@
         },
         {
           "id": "librarian",
-          "title": "Enchant an item",
-          "text": ["The Librarian's quest", "+110 Enchanting XP"],
+          "title": "Talk to the Librarian",
+          "text": ["He gives 100 Enchanting XP", "Enchant any item later for 10 more"],
           "at": {"island": "hub", "kind": "npc", "name": "Librarian"},
+          "done": {"type": "npc", "name": "Master Librarian"},
           "source": "first-day.md#2-the-hub-in-walking-order-order-is-ours"
         },
         {
@@ -197,6 +198,13 @@
           "source": "islands-and-travel-scrolls.md#opening-the-islands-in-a-sensible-order"
         },
         {
+          "id": "sam",
+          "title": "Do Sam's four quests",
+          "text": ["Bring 125 Wheat and about 7,000 coins", "The last one opens visitors"],
+          "at": {"island": "garden"},
+          "source": "garden.md#the-first-hour"
+        },
+        {
           "id": "wheat",
           "title": "Farm wheat",
           "text": ["Crop milestones give Garden XP", "The first 5 tiers give 150"],
@@ -236,7 +244,7 @@
         {
           "id": "pests",
           "title": "Keep pests below four",
-          "text": ["Kill them with a vacuum from SkyMart", "From 4 on they cut your Farming Fortune"],
+          "text": ["Pesthunter Phillip gives a free vacuum", "From 4 on they cut your Farming Fortune"],
           "at": {"island": "garden"},
           "source": "garden.md#the-short-version"
         }
@@ -259,8 +267,8 @@
         {
           "id": "dungeon_hub",
           "title": "Go to the Dungeon Hub",
-          "text": ["Portal in the Hub, or through the Crypts", "Once there, the warp is unlocked"],
-          "at": {"island": "hub", "kind": "place", "name": "Crypts"},
+          "text": ["Through the portal in the Village", "Once there, the warp is unlocked"],
+          "at": {"island": "hub", "name": "Dungeon Hub portal", "spot": [-34, 72, 23]},
           "done": {"type": "island", "name": "dungeon_hub"},
           "source": "dungeons.md#the-short-version"
         },
@@ -301,7 +309,7 @@
         {
           "id": "chest",
           "title": "Earn your reward chest",
-          "text": ["Reach Milestone 2 of your class", "The Wood chest is free"],
+          "text": ["Reach Milestone 3 of your class", "The Wood chest is free"],
           "source": "dungeons.md#the-short-version"
         },
         {
@@ -329,7 +337,7 @@
         {
           "id": "first_5",
           "title": "Find 5 souls",
-          "text": ["Right-click each one once", "The Village has nine"],
+          "text": ["Right-click each one once", "The Village has eleven on foot"],
           "at": {"island": "hub"},
           "done": {"type": "souls", "amount": 5},
           "source": "fairy-souls.md#route"
@@ -361,6 +369,457 @@
           "title": "Do the other islands",
           "text": ["Take an island's souls while you are there", "295 souls in all"],
           "source": "fairy-souls.md#route"
+        }
+      ]
+    },
+    {
+      "id": "first_slayer",
+      "title": "Your first Slayer quest",
+      "summary": "Revenant Horror, and what comes after it",
+      "icon": "minecraft:rotten_flesh",
+      "words": "slayer maddox revenant horror zombie tarantula sven boss quest graveyard crypts batphone combat",
+      "steps": [
+        {
+          "id": "sword",
+          "title": "Get the Undead Sword",
+          "text": ["Free from the Bartender, for a new player", "It deals double damage to undead", "Have a sword? /sbu guides next"],
+          "at": {"island": "hub", "name": "Bartender", "spot": [-41, 69, -73]},
+          "done": {"type": "npc", "name": "Bartender"},
+          "source": "first-day.md#2-the-hub-in-walking-order-order-is-ours"
+        },
+        {
+          "id": "maddox",
+          "title": "Talk to Maddox",
+          "text": ["In the basement of the Hub Tavern", "Have 2,000 coins with you"],
+          "at": {"island": "hub", "kind": "npc", "name": "Maddox the Slayer"},
+          "done": {"type": "menu", "name": "slayer"},
+          "source": "slayers.md#the-short-version"
+        },
+        {
+          "id": "start",
+          "title": "Start Revenant Horror I",
+          "text": ["Pick Revenant Horror, then Tier I", "It has no other requirement"],
+          "at": {"island": "hub", "kind": "npc", "name": "Maddox the Slayer"},
+          "done": {"type": "event", "name": "slayer_started"},
+          "source": "slayers.md#every-line-at-a-glance-tier-i-numbers"
+        },
+        {
+          "id": "zombies",
+          "title": "Kill zombies",
+          "text": ["About 20 in the Graveyard", "The sidebar shows how far you are"],
+          "at": {"island": "hub", "kind": "area", "name": "Graveyard"},
+          "done": {"type": "event", "name": "slayer_boss"},
+          "source": "slayers.md#what-to-kill-to-fill-the-bar"
+        },
+        {
+          "id": "boss",
+          "title": "Kill the boss",
+          "text": ["It appears where the last zombie died", "You have 3 minutes, so stay close to it", "In the Village the quest fails"],
+          "done": {"type": "event", "name": "slayer_done"},
+          "source": "slayers.md#before-the-first-quest"
+        },
+        {
+          "id": "combat_5",
+          "title": "Reach Combat V",
+          "text": ["Needed for every Tier II"],
+          "done": {"type": "skill", "name": "Combat", "amount": 5},
+          "source": "slayers.md#the-short-version"
+        },
+        {
+          "id": "tier_2",
+          "title": "Do Revenant Horror II",
+          "text": ["7,500 coins. It opens Tarantula", "Crypt Ghouls fill the bar faster", "No bow: arrows heal the boss"],
+          "at": {"island": "hub", "kind": "place", "name": "Crypts"},
+          "source": "slayers.md#revenant-horror-zombie"
+        },
+        {
+          "id": "zombie_3",
+          "title": "Reach Zombie Slayer III",
+          "text": ["Opens the Maddox Batphone recipe", "And the Revenant Falchion, a good sword"],
+          "source": "slayers.md#the-short-version"
+        },
+        {
+          "id": "tarantula",
+          "title": "Do Tarantula I and II",
+          "text": ["2,000 and 7,500 coins", "Kill spiders in the Arachne area", "Fight with your back in a corner"],
+          "at": {"island": "spiders_den", "kind": "area", "name": "Arachne's Sanctuary"},
+          "source": "slayers.md#tarantula-broodfather-spider"
+        },
+        {
+          "id": "sven",
+          "title": "Gear up before Sven",
+          "text": ["Tier I has 10,000 Health and hits for 200", "Arrows and abilities do nothing to it"],
+          "source": "slayers.md#the-short-version"
+        }
+      ]
+    },
+    {
+      "id": "crimson_isle",
+      "title": "Start the Crimson Isle",
+      "summary": "The way there, Elle, and a faction",
+      "icon": "minecraft:netherrack",
+      "words": "crimson isle nether elle faction mage barbarian reputation town board miniboss blaze scarleton dragontail",
+      "steps": [
+        {
+          "id": "combat_22",
+          "title": "Reach Combat XXII",
+          "text": ["Needed to get in", "Bring gear for mobs with 500,000 Health"],
+          "done": {"type": "skill", "name": "Combat", "amount": 22},
+          "source": "crimson-isle.md#before-you-go"
+        },
+        {
+          "id": "travel",
+          "title": "Go to the Crimson Isle",
+          "text": ["Launch pad at the back of Spider's Den"],
+          "at": {"island": "spiders_den", "name": "Crimson Isle launch pad", "spot": [-356, 88, -353]},
+          "done": {"type": "island", "name": "crimson_isle"},
+          "source": "crimson-isle.md#the-short-version"
+        },
+        {
+          "id": "elle",
+          "title": "Help Elle",
+          "text": ["At the spawn, against 3 Blazes"],
+          "at": {"island": "crimson_isle", "kind": "npc", "name": "Elle"},
+          "source": "crimson-isle.md#both-factions"
+        },
+        {
+          "id": "chunks",
+          "title": "Get 4 Magma Chunk",
+          "text": ["Magma Cubes in the Crimson Fields", "1 in 5 drops one", "Future Mages: keep 10 more for later"],
+          "at": {"island": "crimson_isle", "kind": "area", "name": "Crimson Fields"},
+          "source": "crimson-isle.md#both-factions"
+        },
+        {
+          "id": "ashes",
+          "title": "Get 3 Blaze Ashes",
+          "text": ["Plain Blazes in the Stronghold", "Smoldering Blazes rarely drop them"],
+          "at": {"island": "crimson_isle", "kind": "area", "name": "Stronghold"},
+          "source": "crimson-isle.md#both-factions"
+        },
+        {
+          "id": "dust",
+          "title": "Get 2 Spectre Dust",
+          "text": ["Wither Spectres, in the rooms to Elle's", "left"],
+          "at": {"island": "crimson_isle"},
+          "source": "crimson-isle.md#both-factions"
+        },
+        {
+          "id": "bring",
+          "title": "Bring it all to Elle",
+          "text": ["The two towns come next"],
+          "at": {"island": "crimson_isle", "kind": "npc", "name": "Elle"},
+          "done": {"type": "npc", "name": "Elle"},
+          "source": "crimson-isle.md#both-factions"
+        },
+        {
+          "id": "towns",
+          "title": "Visit both towns",
+          "text": ["First upstairs in a Community Center", "Then talk to 4 villagers in each town", "Green particles show who"],
+          "at": {"island": "crimson_isle", "kind": "inside", "name": "Community Center (Mage)"},
+          "source": "crimson-isle.md#both-factions"
+        },
+        {
+          "id": "faction",
+          "title": "Tell Elle your faction",
+          "text": ["Barbarian is the faster start", "You can swap later and lose nothing"],
+          "at": {"island": "crimson_isle", "kind": "npc", "name": "Elle"},
+          "source": "crimson-isle.md#the-short-version"
+        },
+        {
+          "id": "rod",
+          "title": "Get a lava rod",
+          "text": ["Odger gives you one for free", "Both factions ask for a trophy fish"],
+          "at": {"island": "crimson_isle", "kind": "npc", "name": "Odger"},
+          "source": "crimson-isle.md#before-you-go"
+        },
+        {
+          "id": "board",
+          "title": "Visit your Town Board",
+          "text": ["5 quests a day, they start by themselves", "Claim them at the board"],
+          "at": {"island": "crimson_isle"},
+          "source": "crimson-isle.md#every-day-both-factions"
+        },
+        {
+          "id": "minibosses",
+          "title": "Kill the easy minibosses",
+          "text": ["Bladesoul, Mage Outlaw, Barbarian Duke X", "Each gives 20 reputation once a day"],
+          "at": {"island": "crimson_isle"},
+          "source": "crimson-isle.md#every-day-both-factions"
+        },
+        {
+          "id": "questline",
+          "title": "Do the faction questline",
+          "text": ["It gives 600 reputation or more", "It ends with your first Kuudra run"],
+          "at": {"island": "crimson_isle"},
+          "source": "crimson-isle.md#the-questline"
+        }
+      ]
+    },
+    {
+      "id": "first_kuudra",
+      "title": "Your first Kuudra run",
+      "summary": "Basic Kuudra as a Specialist",
+      "icon": "minecraft:magma_cream",
+      "words": "kuudra basic crimson isle elle crag specialist supply crate ballista fuel cell key chest vulcan essence",
+      "steps": [
+        {
+          "id": "questline",
+          "title": "Do the faction questline",
+          "text": ["Elle takes you to Kuudra near its end", "See the guide \"Start the Crimson Isle\""],
+          "at": {"island": "crimson_isle"},
+          "source": "kuudra.md#the-short-version"
+        },
+        {
+          "id": "pack",
+          "title": "Pack your things",
+          "text": ["A lava rod and a stack of Ender Pearls", "A bow or a mage weapon for the mobs", "We know no safe minimum for your armor"],
+          "source": "kuudra.md#your-first-runs"
+        },
+        {
+          "id": "party",
+          "title": "Find a party",
+          "text": ["Party Finder at Crag, Basic tier", "The run is free, you need no key"],
+          "at": {"island": "crimson_isle", "kind": "npc", "name": "Crag"},
+          "done": {"type": "menu", "name": "party_finder"},
+          "source": "kuudra.md#unlocking-and-keys"
+        },
+        {
+          "id": "arena",
+          "title": "Enter the arena",
+          "text": ["Start the run with your party"],
+          "done": {"type": "island", "name": "kuudras_hollow"},
+          "source": "kuudra.md#the-short-version"
+        },
+        {
+          "id": "specialist",
+          "title": "Become a Specialist",
+          "text": ["The easiest role to start with", "It costs 50 tokens in the shop"],
+          "source": "kuudra.md#your-first-runs"
+        },
+        {
+          "id": "crate",
+          "title": "Fish up a supply crate",
+          "text": ["Say which one you take", "Pull it in, stand still until 100%", "Place it in the middle"],
+          "source": "kuudra.md#1-supplies-six-crates"
+        },
+        {
+          "id": "ballista",
+          "title": "Build the Ballista",
+          "text": ["Sneak and left-click a pile until 100%", "Then help where the fewest build"],
+          "source": "kuudra.md#2-build-the-ballista"
+        },
+        {
+          "id": "fire",
+          "title": "Beat Kuudra",
+          "text": ["Fish up 4 Fuel Cells for the Ballista", "Mount it and hit him above the lava"],
+          "done": {"type": "event", "name": "kuudra_down"},
+          "source": "kuudra.md#3-basic-and-hot-fuel-and-fire"
+        },
+        {
+          "id": "chest",
+          "title": "Open your free chest",
+          "text": ["Look into the paid one before you buy", "Unopened chests wait 72 hours at Vesuvius"],
+          "source": "kuudra.md#the-short-version"
+        },
+        {
+          "id": "vulcan",
+          "title": "Buy perks at Vulcan",
+          "text": ["With your first Crimson Essence", "Headstart, Fresh Tools, then Strongarm"],
+          "at": {"island": "crimson_isle", "kind": "npc", "name": "Vulcan"},
+          "source": "kuudra.md#the-short-version"
+        },
+        {
+          "id": "hot",
+          "title": "Reach 1,000 reputation",
+          "text": ["With either faction. It opens Hot Kuudra"],
+          "at": {"island": "crimson_isle"},
+          "done": {"type": "reputation", "amount": 1000},
+          "source": "kuudra.md#unlocking-and-keys"
+        }
+      ]
+    },
+    {
+      "id": "rift_timecharms",
+      "title": "The Rift's Timecharms",
+      "summary": "Seven charms, each opens the next zone",
+      "icon": "minecraft:clock",
+      "words": "rift timecharm timecharms supreme mirrored chicken n egg citizen living globulate vampiric celestial motes enigma wizard",
+      "steps": [
+        {
+          "id": "level_12",
+          "title": "Reach SkyBlock Level 12",
+          "text": ["Opens the Rift"],
+          "done": {"type": "level", "amount": 12},
+          "source": "rift.md#the-short-version"
+        },
+        {
+          "id": "enter",
+          "title": "Enter the Rift",
+          "text": ["Wizard Portal, top of the Wizard Tower", "A free visit every 4 hours, up to 3 wait"],
+          "at": {"island": "hub", "kind": "place", "name": "Rift Portal"},
+          "done": {"type": "island", "name": "the_rift"},
+          "source": "rift.md#the-short-version"
+        },
+        {
+          "id": "cloak",
+          "title": "Buy the Enigma Cloak",
+          "text": ["100 Motes, before you pick up souls", "Each soul adds 20 seconds to a visit"],
+          "at": {"island": "the_rift", "kind": "inside", "name": "Enigma's Crib"},
+          "source": "rift.md#the-short-version"
+        },
+        {
+          "id": "supreme",
+          "title": "Craft Supreme",
+          "text": ["4 Leech Supreme Fragment", "4 Bottled Odonata, 32 Lil' Pad", "24 Deadgehog Spine"],
+          "at": {"island": "the_rift"},
+          "source": "rift.md#1-supreme"
+        },
+        {
+          "id": "gallery",
+          "title": "Place it in the Gallery",
+          "text": ["Follow Elise from the Wizard Tower", "Now go to the West Village"],
+          "at": {"island": "the_rift", "kind": "npc", "name": "Elise"},
+          "done": {"type": "area", "name": "West Village"},
+          "source": "rift.md#1-supreme"
+        },
+        {
+          "id": "mirrored",
+          "title": "Buy Mirrored",
+          "text": ["Finish the Mirrorverse: 60,000 Motes", "It costs 10,000 and 10 Shadow Crux", "Your time stands still in there"],
+          "at": {"island": "the_rift", "kind": "area", "name": "Mirrorverse"},
+          "source": "rift.md#2-mirrored"
+        },
+        {
+          "id": "chicken",
+          "title": "Craft Chicken N Egg",
+          "text": ["Bring Shania plants for a Proto-Chicken", "Shoot chickens for 8 Metaphoric Egg", "Place both charms: Village Plaza opens"],
+          "at": {"island": "the_rift", "kind": "npc", "name": "Shania"},
+          "done": {"type": "area", "name": "Village Plaza"},
+          "source": "rift.md#3-chicken-n-egg"
+        },
+        {
+          "id": "citizen",
+          "title": "Buy SkyBlock Citizen",
+          "text": ["Settle 7 complaints at Barry Center", "Then 16 Scribe Crux and Barry's pen", "Place it: the Living Cave opens"],
+          "at": {"island": "the_rift", "kind": "inside", "name": "Barry Center"},
+          "done": {"type": "area", "name": "Living Cave"},
+          "source": "rift.md#4-skyblock-citizen"
+        },
+        {
+          "id": "living",
+          "title": "Craft Living",
+          "text": ["160 Living Metal and 20 Frosty Crux", "Wear full Living Metal in the Stillness,", "or it takes 60 seconds every second"],
+          "at": {"island": "the_rift", "kind": "area", "name": "Living Cave"},
+          "source": "rift.md#5-living"
+        },
+        {
+          "id": "globulate",
+          "title": "Craft Globulate",
+          "text": ["8 Bacte Fragment and 20 Shy Crux", "Bring a few people for Bacte"],
+          "at": {"island": "the_rift", "kind": "place", "name": "Bacte"},
+          "source": "rift.md#6-globulate"
+        },
+        {
+          "id": "boat",
+          "title": "Get the Rift Boat",
+          "text": ["Reed in the Lagoon Hut sells it", "He wants five deliveries first"],
+          "at": {"island": "the_rift", "kind": "inside", "name": "Lagoon Hut"},
+          "source": "rift.md#7-vampiric"
+        },
+        {
+          "id": "vampiric",
+          "title": "Craft Vampiric",
+          "text": ["6 Bloodbadge, at Vampire Slayer III", "And 3 Wilted Berberis Bunch", "Place it: the Mountaintop opens"],
+          "at": {"island": "the_rift", "kind": "npc", "name": "Maddox the Slayer"},
+          "done": {"type": "area", "name": "Mountaintop"},
+          "source": "rift.md#7-vampiric"
+        },
+        {
+          "id": "celestial",
+          "title": "Stop here, or go on",
+          "text": ["Seven charms are a good place to stop", "The eighth needs five armor sets", "and five Legendary pets"],
+          "source": "rift.md#the-short-version"
+        }
+      ]
+    },
+    {
+      "id": "first_diana",
+      "title": "Your first Diana event",
+      "summary": "Dig up Griffin burrows in the Hub",
+      "icon": "minecraft:golden_shovel",
+      "words": "diana mythological ritual griffin burrow ancestral spade mayor minister minos chain kat feather",
+      "steps": [
+        {
+          "id": "office",
+          "title": "Wait for the ritual",
+          "text": ["Diana as mayor or minister, with the", "perk Mythological Ritual"],
+          "done": {"type": "perk", "name": "mythological_ritual"},
+          "source": "diana.md#the-short-version"
+        },
+        {
+          "id": "diana",
+          "title": "Go to Diana",
+          "text": ["In the Community Center in the Hub", "Bring 30,000 coins and 32 Gold Ingots"],
+          "at": {"island": "hub", "kind": "inside", "name": "Community Center"},
+          "done": {"type": "near"},
+          "source": "diana.md#the-short-version"
+        },
+        {
+          "id": "spade",
+          "title": "Buy an Ancestral Spade",
+          "text": ["5,000 coins and 32 Gold Ingots"],
+          "at": {"island": "hub", "kind": "inside", "name": "Community Center"},
+          "source": "diana.md#the-short-version"
+        },
+        {
+          "id": "griffin",
+          "title": "Buy a Common Griffin",
+          "text": ["5,000 or 25,000 coins, sources disagree", "Then summon it"],
+          "at": {"island": "hub", "kind": "inside", "name": "Community Center"},
+          "source": "diana.md#the-griffin"
+        },
+        {
+          "id": "burrow",
+          "title": "Dig your first burrow",
+          "text": ["Right-click with the spade in the Hub", "Follow the trail, left-click the block", "No trail? Raise /particlequality"],
+          "at": {"island": "hub"},
+          "done": {"type": "event", "name": "burrow"},
+          "source": "diana.md#how-burrows-and-chains-work"
+        },
+        {
+          "id": "arrow",
+          "title": "Follow the arrow",
+          "text": ["It leads to the next burrow", "3 of 4 hold a creature, 1 a treasure"],
+          "at": {"island": "hub"},
+          "done": {"type": "event", "name": "creature"},
+          "source": "diana.md#how-burrows-and-chains-work"
+        },
+        {
+          "id": "chain",
+          "title": "Finish the chain",
+          "text": ["Kill it, then dig the block once more", "It leaves after 5 minutes or if you die", "4 burrows with the Ancestral Spade"],
+          "at": {"island": "hub"},
+          "done": {"type": "event", "name": "burrow_chain"},
+          "source": "diana.md#how-burrows-and-chains-work"
+        },
+        {
+          "id": "feathers",
+          "title": "Sell Griffin Feathers",
+          "text": ["2 of 3 treasures are a feather", "They pay for your first upgrades"],
+          "source": "diana.md#the-short-version"
+        },
+        {
+          "id": "upgrade",
+          "title": "Raise your Griffin",
+          "text": ["At Kat, with an upgrade stone", "Epic is a good first goal", "That last step takes her a day"],
+          "at": {"island": "hub", "kind": "npc", "name": "Kat"},
+          "source": "diana.md#the-griffin"
+        },
+        {
+          "id": "gear",
+          "title": "Get better gear",
+          "text": ["Challenger's: +40% damage to creatures", "Keep the Griffin out until they are dead"],
+          "source": "diana.md#the-short-version"
         }
       ]
     }

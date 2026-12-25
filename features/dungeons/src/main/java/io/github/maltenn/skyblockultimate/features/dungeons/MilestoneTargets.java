@@ -19,18 +19,26 @@ final class MilestoneTargets {
             {3_750, 15_000, 60_000, 450_000}
     };
 
+    /** Tank and Healer on Master floors: rounded wiki numbers, the even floors halfway between, none of it checked live. */
+    static boolean estimated(String floor, DungeonClass cls) {
+        return floor != null && floor.startsWith("M") && (cls == DungeonClass.TANK || cls == DungeonClass.HEALER);
+    }
+
     static OptionalLong next(String floor, DungeonClass cls, int step) {
         if (cls == null || floor == null || floor.length() != 2) return OptionalLong.empty();
         int i = floor.charAt(1) - '1';
         boolean master = floor.startsWith("M");
         if (i < 0 || i >= DAMAGE.length || (!master && !floor.startsWith("F"))) return OptionalLong.empty();
         if (cls == DungeonClass.HEALER) {
-            if (master || step < 0 || (step > 2 && step != 8)) return OptionalLong.empty();
+            // docs/game/guides/master-mode.md, What opens each floor. Only the second and third milestone are listed.
+            if (master) return step == 1 || step == 2 ? OptionalLong.of((17_000L + i * 2_000) * (step == 1 ? 1 : 4))
+                    : OptionalLong.empty();
+            if (step < 0 || step > 2 && step != 8) return OptionalLong.empty();
             return OptionalLong.of(HEALER[i][step == 8 ? 3 : step]);
         }
         long base = master ? 850_000 + i * 100_000 : DAMAGE[i];
         if (cls == DungeonClass.TANK) {
-            if (master || step == 3) return OptionalLong.empty();
+            if (master ? step != 1 && step != 2 : step == 3) return OptionalLong.empty();
             base = base * 3 / 5;
         }
         return switch (step) {

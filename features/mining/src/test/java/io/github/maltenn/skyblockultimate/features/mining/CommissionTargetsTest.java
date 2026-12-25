@@ -32,6 +32,15 @@ class CommissionTargetsTest {
                 OptionalLong.of(1_000_000), true, Optional.empty(), false, List.of(), new Vec3(0, 0, 0), Optional.empty());
         var open = CommissionTargets.open(List.of("Team Treasurite Member Slayer: 0%", "Corleone Slayer: 0%"));
         assertEquals("Corleone Slayer", CommissionTargets.match(open, boss).orElseThrow().commission());
+        var renamed = CommissionTargets.open(List.of("Team Treasurite Member Slayer: 0%", "Boss Corleone Slayer: 0%"));
+        assertEquals("Boss Corleone Slayer", CommissionTargets.match(renamed, boss).orElseThrow().commission());
+    }
+
+    @Test
+    void powderIsNoMithrilBlock() {
+        var target = CommissionTargets.open(List.of("2x Mithril Powder Collector: 10%")).getFirst();
+        assertEquals("Mithril Powder", target.material());
+        assertEquals("", target.area());
     }
 
     @Test
@@ -43,6 +52,10 @@ class CommissionTargetsTest {
         assertFalse(matches("Golden Goblin Slayer", "Goblin"));
         assertFalse(matches("Golden Goblin Slayer", "Weakling"));
         assertTrue(matches("Goblin Raid Slayer", "Goblin"));
+        // Its name since 0.24.3. "Goblin" alone still does not count.
+        assertTrue(matches("Elusive Goblin Slayer", "Golden Goblin"));
+        assertTrue(matches("Elusive Goblin Slayer", "Diamond Goblin"));
+        assertFalse(matches("Elusive Goblin Slayer", "Goblin"));
         assertTrue(matches("Raid", "Goblin"));
     }
 

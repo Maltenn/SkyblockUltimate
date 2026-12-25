@@ -162,6 +162,31 @@ class MuseumTest {
         assertEquals("ahs Sword", found.iterator().next().click().orElseThrow().command());
     }
 
+    /** On Ironman the sell price to an NPC is no cost: the shop that sells the sword is. */
+    @Test void withoutAMarketTheShopIsNamed(@TempDir Path folder) {
+        catalog = List.of(MuseumChainsTest.item("ROGUE_SWORD", null, null), MuseumChainsTest.item("X", null, null));
+        start(folder);
+        game.prices().name("ROGUE_SWORD", "Rogue Sword").npc("ROGUE_SWORD", 10).npc("X", 3)
+                .valuation(io.github.maltenn.skyblockultimate.api.price.Valuation.NPC);
+        game.menuInTwoParts(1, "Museum ➜ Weapons", List.of(
+                new SlotItem(10, "minecraft:gray_dye", null, 1, GameText.of("Sword"), List.of()),
+                new SlotItem(11, "minecraft:gray_dye", null, 1, GameText.of("Rogue Sword"), List.of())));
+        var panels = game.services().menuPanels();
+        for (int i = 0; i < 20; i++) panels.tick();
+        panels.update(new MenuContents(game.kernel().services().get(SkyblockState.class).menu(), List.of()),
+                Themes.MODERN, new ElementLayout(new FixedWidthMeasurer()));
+        var canvas = new TextCanvas(200, 80);
+        panels.drawList().replay(canvas);
+        String text = canvas.toString();
+        assertTrue(text.contains("Sold by Weaponsmith") && text.contains("+4 XP · 100"), text);
+        assertEquals("Rogue Sword · 100 · +4 XP", game.session().values()
+                .get(ValueKey.of("items.museum_cheapest", String.class)).orElseThrow());
+        var clicks = new LinkedHashSet<String>();
+        for (float y = 0; y < 80; y += 2) panels.partAt(20, y).flatMap(PanelPart::click).ifPresent(c -> clicks.add(c.command()));
+        assertEquals(Set.of("sbu area Weaponsmith"), clicks, "nothing to search for the one without a price");
+        assertEquals(List.of(), game.errors());
+    }
+
     private List<String> museumLines(String... lore) {
         return game.services().tooltips().lines(sword(false, lore)).stream().map(TooltipLine::text)
                 .filter(text -> text.startsWith("Museum") || text.startsWith("Donating")).toList();

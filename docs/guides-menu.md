@@ -7,9 +7,17 @@ one is started. Part of the free mod ([client.md](client.md) section 2). Quests,
 | --- | --- | --- |
 | First days | 12 | [first-day.md](game/guides/first-day.md), [skyblock-level.md](game/guides/skyblock-level.md) |
 | Skills and collections | 10 | [skills.md](game/guides/skills.md), [collections.md](game/guides/collections.md), [skyblock-level.md](game/guides/skyblock-level.md) |
-| Unlock the Garden | 8 | [garden.md](game/guides/garden.md), [islands-and-travel-scrolls.md](game/guides/islands-and-travel-scrolls.md) |
+| Unlock the Garden | 9 | [garden.md](game/guides/garden.md), [islands-and-travel-scrolls.md](game/guides/islands-and-travel-scrolls.md) |
 | Your first Dungeon | 9 | [dungeons.md](game/guides/dungeons.md) |
 | Hub Fairy Souls | 6 | [fairy-souls.md](game/guides/fairy-souls.md) |
+| Your first Slayer quest | 10 | [slayers.md](game/guides/slayers.md), [first-day.md](game/guides/first-day.md) |
+| Start the Crimson Isle | 13 | [crimson-isle.md](game/guides/crimson-isle.md) |
+| Your first Kuudra run | 11 | [kuudra.md](game/guides/kuudra.md) |
+| The Rift's Timecharms | 13 | [rift.md](game/guides/rift.md) |
+| Your first Diana event | 10 | [diana.md](game/guides/diana.md) |
+
+All ten were checked against those notes on 2026-12-25 (patch 0.28). The last five are issue #1490. They say so where the notes are not sure: the
+price of a Common Griffin, and the armor a first Basic Kuudra needs. The Celestial charm is only named, not guided.
 
 ## Following one
 
@@ -18,7 +26,8 @@ one is started. Part of the free mod ([client.md](client.md) section 2). Quests,
 - **Way:** on the right island a marker and a line along known ground lead to the step's place, as in [Areas](combat-fishing.md#areas). They leave
   once you were there, also after a warp. One guide line at a time: its rank is `STARTED`. On another island the card names the island.
 - **Ticked off by itself** where the game shows it: SkyBlock level, skill level (tab list "Skills", Your Skills menu), Garden level, Fairy Souls, the
-  island you are on, a menu that opened, an NPC that spoke. A step that is done already is passed at once. Everything else is yours to tick.
+  island you are on, a menu that opened, an NPC that spoke, Slayer quest started, boss there and quest done, Kuudra down, a Griffin burrow, a creature
+  and the end of a chain, the Mythological Ritual perk, reputation, and the Rift zone that a Timecharm opened. A step that is done already is passed at once. Everything else is yours to tick.
 - **By hand:** `/sbu guides next`, `back`, `stop`, `/sbu guides <name>`, or the list, where a press on any step goes on from there. A step you
   picked stays, even when its goal is reached. These commands can sit on a [command key](customization.md).
 - Progress is kept per profile and per guide. The mod never clicks, warps or types for you.
@@ -36,8 +45,8 @@ a reader in `core/data`; not built). A guide that does not read is left out and 
 | `id` of guide and step | Kept in the save: never rename one. New steps can go anywhere |
 | `title` | 24 characters at most, so that it fits a line of the list |
 | `text` | One to three lines of 42 characters at most. What to do first, why second |
-| `at` | `island`, and with a place `kind` (`npc`, `area`, `inside`, `place`) and `name` exactly as in `area_places.csv` |
-| `done` | `type`: `island`, `npc`, `menu` (a type in `MenuTypes`), each with `name`; `level`, `garden_level`, `souls`, each with `amount`; `skill` with both; `near`. Without it: by hand |
+| `at` | `island`, and with a place `kind` (`npc`, `area`, `inside`, `place`) and `name` exactly as in `area_places.csv`. A place that file lacks: `name` and `spot` `[x, y, z]` from our notes, without `kind` |
+| `done` | `type`: `island`, `npc`, `menu` (a type in `MenuTypes`), each with `name`; `level`, `garden_level`, `souls`, each with `amount`; `skill` with both; `near`; `area` (sidebar name; only a zone nobody can enter before the step is done); `perk` (`mythological_ritual`); `reputation` with `amount`; `event` with a `name` from `GuideCatalog.EVENTS`. Without it: by hand |
 | `source` | File and heading in `docs/game/guides` that says so |
 
 Take facts from those notes only, and leave out what they call disputed. When a note changes, change the step. `GuideCatalogTest` checks lengths,
@@ -46,3 +55,6 @@ places, goals and that every source heading exists.
 ## Not checked live
 
 Every place and text. The names NPCs speak under come from SkyHanni-REPO's map and may differ in chat; then the step waits for `next`.
+The Bartender stands at -40.5 69 -72.5 until his quests are done, then in the Tavern: the Slayer guide leads to the first place.
+The Living and Globulate charms are ticked off by hand: the sidebar may say "Colosseum" outside its gate, and the Château also needs the Rift Boat.
+Whether a second dig after a creature counts as a burrow in chat is not known either, so that step waits for the end of the chain.

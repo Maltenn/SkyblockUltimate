@@ -96,6 +96,11 @@ final class BestiaryPatterns {
             "Bestiary Milestone CCCXX",
             "Bestiary Milestone 320");
 
+    /** Source: recording 2026-12-14 menus (not committed); VERIFIED */
+    static final TextPattern TIERS = TextPattern.anchored("menu.combat.bestiary_tiers", "Total Tiers Unlocked: ",
+            "Total Tiers Unlocked: (?<tiers>[0-9]{1,3}(?:,[0-9]{3})?)",
+            "Total Tiers Unlocked: 2,937");
+
     /** Source: recording 2026-12-14 menus (not committed), SBO BestiaryReader.kt; VERIFIED */
     static final TextPattern CAP = TextPattern.anchored("menu.combat.bestiary_cap", "Capped at Tier ",
             ".*?Capped at Tier (?<tier>" + T + ")\\b.*",
@@ -115,7 +120,7 @@ final class BestiaryPatterns {
             " Ghost 25: MAX");
 
     static final List<TextPattern> ALL = List.of(TITLE, SEARCH, FAMILY, VARIANT, NEXT, OVERALL, FRACTION,
-            KILLS, LOCKED, FAMILIES, HIDDEN, MILESTONE, CAP, MAGIC_FIND, TAB);
+            KILLS, LOCKED, FAMILIES, HIDDEN, MILESTONE, TIERS, CAP, MAGIC_FIND, TAB);
 
     private BestiaryPatterns() {}
 }

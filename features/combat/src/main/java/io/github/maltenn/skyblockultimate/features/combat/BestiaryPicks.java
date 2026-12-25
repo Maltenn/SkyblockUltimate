@@ -111,6 +111,6 @@ final class BestiaryPicks {
 
     List<String> suggest(Collection<Family> known) {
         var names = Stream.concat(picked.values().stream(), known.stream().map(Family::name).sorted()).distinct();
-        return Stream.concat(names, Stream.of("off")).toList();
+        return Stream.concat(names, Stream.of("next", "off")).toList();
     }
 }

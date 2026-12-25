@@ -211,9 +211,8 @@ A portal stands on your Private Island, works for every rank, and only starts fr
 
 ## For the mod
 
-- **Our warp list is behind the game.** `features/world/.../data/world/warps.csv` has no `lotus`, `torrhus`, `springs`, `safari`, `soul`, `spirit`, `restless` or `moonglade`, still names the Gold Mine, and marks Howling Cave Epic. Dragon's Nest, Void Sepulture, Smoldering Tomb, Forgotten Skull and the three Bingo warps are marked as not Epic. The tables above can replace it. The first name in the live menu is `moonglade`, `golem` and `nether`.
+- **Our warp list** (`features/world/.../data/world/warps.csv`) has the warps of 0.28 since #1423. The first name in the live menu is `moonglade`, `golem` and `nether`.
 - **Warp planner:** the menu tells you what is missing. Live text of a locked warp: the command (`/warp rift`), a source line (`Scroll bought from NPC!`), where to get it, then `Warp not unlocked!`. An open one ends with `Click to warp!` or `Right-Click to warp!`. List missing warps by cheapest source, sorted by what the player can already do.
-- **The recording is proof** for `world.warp.menu_command` and `world.warp.menu_locked`, which [game-state.md](../../game-state.md) still lists without a reference.
 - **Say "portal" before "scroll"** when the collection only reaches the portal tier, and never suggest an Epic scroll to a player without MVP+, unless a Portalizer is meant.
 - **Island tracker (Lucas):** the gates in the first table are natural quest steps. Chapters, collection tiers and skill levels can all be proven from menus.
 - One command per key press, never timed or looped ([Hypixel rules](../../research/hypixel-rules.md)).

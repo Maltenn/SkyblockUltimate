@@ -37,6 +37,32 @@ class SoulBookTest {
         assertEquals(1, restored.found("jerrys_workshop"));
     }
 
+    @Test void whatWaitsForTiaNeedsBothMenus() {
+        var book = new SoulBook();
+        book.report("hub", new GuideMenuRead.Count(3, 3), 1, DATA);
+        book.other(9);
+        assertFalse(book.tia().ready(), "nobody knows what she has");
+        book.handedMore(5);
+        assertFalse(book.tia().ready());
+        book.handed(5);
+        assertEquals(new Tia(7, 5), book.tia());
+        assertEquals(12, book.overall());
+        assertEquals(book.tia(), SoulBook.decode(book.encode(), DATA).tia());
+        book.handedMore(5);
+        assertEquals(new Tia(2, 10), book.tia());
+        assertFalse(book.tia().ready(), "she takes five at a time");
+        var old = SoulBook.decode("{\"tab\":4,\"islands\":{}}", DATA);
+        assertEquals(4, old.overall(), "saved before Tia was counted");
+        assertEquals(Tia.UNKNOWN, old.tia());
+    }
+
+    @Test void whatTiaGives() {
+        assertEquals("+10 SkyBlock XP and a backpack slot", new Tia(7, 5).gain());
+        assertEquals("+10 SkyBlock XP \u00b7 next backpack slot at 65", new Tia(9, 50).gain());
+        assertEquals("+40 SkyBlock XP and 3 backpack slots", new Tia(20, 0).gain());
+        assertEquals("+10 SkyBlock XP", new Tia(5, 270).gain(), "all seventeen slots are there from 220");
+    }
+
     @Test void importOnlyCurrentProfileAndKnownCoordinates() {
         String text = """
                 {"abc":{"hub":["1,70,0","3,1,2"],"winter":["1,70,2"]},"def":{"hub":["4,70,0"]}}

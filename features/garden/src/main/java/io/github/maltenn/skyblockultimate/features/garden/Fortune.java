@@ -7,6 +7,8 @@ import io.github.maltenn.skyblockultimate.api.hud.*;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.StatPatterns;
+import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
+import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.price.*;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
@@ -27,6 +29,7 @@ public final class Fortune implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".menu_panel", true);
     public static final Setting<Boolean> ADVICE = Setting.toggle(ID + ".advice", true);
+    public static final Setting<Boolean> TURBO = Setting.toggle(ID + ".turbo", true);
     public static final Setting<String> PREFER = Setting.choice(ID + ".prefer", "auto", "auto", "tab", "menu");
     public static final Setting<Long> STEP = Setting.wholeNumber(ID + ".change_step", 1, 1, 100);
     static final ValueKey<Long> TOTAL = ValueKey.of(ID, Long.class);
@@ -88,6 +91,8 @@ public final class Fortune implements Feature {
     private int lastPenalty;
     private long fired;
     private boolean identified;
+    private ValuePublisher<CropMedals> medalsOut;
+    private CropMedals medals = new CropMedals(Map.of());
     /** Menus read before the profile id came. They belong to the profile it names. */
     private record Early(Menu menu, String pet, long time) {}
     private final List<Early> early = new ArrayList<>();
@@ -110,8 +115,9 @@ public final class Fortune implements Feature {
         next = publish(NEXT);
         per = publish(PER);
         card = publish(CARD);
+        medalsOut = publish(CropMedals.KEY);
         CROPS.forEach((name, key) -> crops.put(name, publish(key)));
-        for (var option : List.of(HUD, PANEL, ADVICE, PREFER, STEP)) {
+        for (var option : List.of(HUD, PANEL, ADVICE, TURBO, PREFER, STEP)) {
             settings.get(option);
             ctx.own(settings.onChange(option, ignored -> refresh()));
         }
@@ -121,6 +127,12 @@ public final class Fortune implements Feature {
                 open != null && open.equals(contents.menu().orElse(null)) ? panel : Element.EMPTY));
         ctx.own(panels.addHover(ctx.featureId(), (menu, item, shift) ->
                 menu.equals(open) && FortuneRead.matches(FortunePatterns.STATS, item.name()) ? hover : Element.EMPTY));
+
+        ctx.own(ctx.service(Tooltips.class).add(ctx.featureId(), item -> {
+            var wasted = turbo(item);
+            return wasted.isEmpty() ? List.of() : wasted.stream()
+                    .map(book -> new TooltipLine(book.title() + " " + book.text(), TooltipLine.YELLOW)).toList();
+        }));
 
         early.clear();
         price();
@@ -132,6 +144,10 @@ public final class Fortune implements Feature {
             if (waiting) menu(ctx.service(SkyblockState.class).menu());
             // The widget came before the id and does not repeat itself.
             tab(ctx.service(SkyblockState.class).tabList().widget("Stats"));
+            refresh();
+        }));
+        ctx.own(values.observe(ContestRewards.BEST, ignored -> {
+            medals();
             refresh();
         }));
         ctx.own(values.observe(SkyblockValues.ISLAND, ignored -> reset()));
@@ -162,6 +178,16 @@ public final class Fortune implements Feature {
         });
     }
 
+    private void medals() {
+        medals = CropMedals.of(book.brackets(), values.get(ContestRewards.BEST).map(CropMedals::best).orElse(Map.of()));
+        if (medals.best().isEmpty()) medalsOut.clear();
+        else medalsOut.set(medals);
+    }
+
+    private List<TurboCrop> turbo(SkyblockItem item) {
+        return medals.best().isEmpty() || !settings.get(TURBO) ? List.of() : TurboCrop.wasted(item, medals);
+    }
+
     private void price() {
         brass = VisitorQuote.best(prices).map(best -> OptionalDouble.of(best.rate())).orElse(OptionalDouble.empty());
         gearLines = List.of();
@@ -177,6 +203,7 @@ public final class Fortune implements Feature {
         if (!garden() || widget.isEmpty()) return;
         var read = FortuneRead.tab(widget.get().lines(), now());
         book.accept(read);
+        if (identified) book.saveChance(tracker);
         // Unchanged lines are not posted again, but they are still what the game shows.
         if (!read.stats().isEmpty()) expiry = ctx.scheduler().after(20 * (FortuneBook.FRESH - 1), () -> {
             tab(ctx.service(SkyblockState.class).tabList().widget("Stats"));
@@ -214,6 +241,7 @@ public final class Fortune implements Feature {
             book.save(tracker);
         }
         early.clear();
+        medals();
         reset();
     }
 
@@ -283,6 +311,7 @@ public final class Fortune implements Feature {
                 early.add(new Early(screen.get(), values.get(PET).orElse(""), now()));
                 if (early.size() > 20) early.removeFirst();
             }
+            medals();
             refresh();
         }
     }
@@ -347,10 +376,11 @@ public final class Fortune implements Feature {
         set(next, best == null ? null : best.step());
         set(per, best == null || best.coins().isEmpty() ? null : best.per());
         changed(current, reading, origin);
+        var wasted = values.get(SkyblockValues.HELD_ITEM).map(this::turbo).orElse(List.of());
         boolean recent = fired >= 0 && clock.millis() - fired < 10_000 && !lastFarmed.isEmpty();
         if (garden && settings.get(HUD) && (!farming.isEmpty() || recent && reading != null)) {
             String icon = values.get(FarmingRate.CROP_ICON).orElseGet(() -> icon(current));
-            card.set(new FortuneCards.Card(icon, reading, cut, breakdown, advice));
+            card.set(new FortuneCards.Card(icon, reading, cut, breakdown, advice, wasted));
         } else card.clear();
 
         panel = hover = Element.EMPTY;
@@ -359,7 +389,7 @@ public final class Fortune implements Feature {
             panel = FortuneCards.panel(book.menu(), focus);
             var saved = FortuneBook.total(book.menu(), focus, time);
             if (saved != null) hover = FortuneCards.hover(focus, new FortuneCards.Card(icon(focus), saved, cut,
-                    book.breakdown(focus, saved, live), advice));
+                    book.breakdown(focus, saved, live), advice, wasted));
         }
     }
 

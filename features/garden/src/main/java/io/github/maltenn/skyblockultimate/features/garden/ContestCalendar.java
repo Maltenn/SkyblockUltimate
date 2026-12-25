@@ -73,16 +73,23 @@ public final class ContestCalendar implements Feature {
         marks = null;
         ctx.own(() -> marks.close());
         marks();
-        for (Setting<?> setting : List.of(ContestWatch.WANTED, PANEL, MARKS)) {
+        for (Setting<?> setting : List.of(ContestWatch.WANTED, ContestWatch.MEDAL, PANEL, MARKS)) {
             settings.get(setting);
             ctx.own(settings.onChange(setting, ignored -> {
-                chosen = ContestWatch.chosen(settings.get(ContestWatch.WANTED));
+                chosen = ContestWatch.mine(settings, values);
                 refresh();
                 marks();
             }));
         }
-        chosen = ContestWatch.chosen(settings.get(ContestWatch.WANTED));
+        chosen = ContestWatch.mine(settings, values);
         load();
+        ctx.own(values.observe(CropMedals.KEY, ignored -> {
+            var mine = ContestWatch.mine(settings, values);
+            if (mine.equals(chosen)) return;
+            chosen = mine;
+            refresh();
+            marks();
+        }));
         ctx.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> load()));
         ctx.on(MenuChanged.class, event -> menu(event.menu().orElse(null)));
         menu(ctx.service(SkyblockState.class).menu().orElse(null));

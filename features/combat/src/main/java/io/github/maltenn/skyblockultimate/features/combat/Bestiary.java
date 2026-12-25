@@ -87,6 +87,7 @@ public final class Bestiary implements Feature {
     private Menu menu;
     private BestiaryPage page;
     private Element panel;
+    private BestiaryPlan plan;
     private long panelSecond;
     private boolean profileDirty;
     private boolean panelHasPace;
@@ -123,7 +124,10 @@ public final class Bestiary implements Feature {
         }));
         context.own(values.observe(Ghosts.IN_MIST, ignored -> publish.run()));
         for (var setting : List.of(HUD, PANEL, ROWS, SORT, HIDE_LOCKED, NEAR, TIER_LINE, GHOSTS)) {
-            context.own(settings.onChange(setting, ignored -> refresh()));
+            context.own(settings.onChange(setting, ignored -> {
+                if (page != null && setting == PANEL) plan = plan();
+                refresh();
+            }));
         }
         context.own(settings.onChange(MobHighlight.NAMES, ignored -> picked(context)));
         context.own(settings.onChange(MARKS, ignored -> picked(context)));
@@ -135,7 +139,7 @@ public final class Bestiary implements Feature {
         context.own(context.service(ModCommands.class).add(context.featureId(), "bestiary", new ModCommands.Command() {
             @Override
             public String run(String input) {
-                return picks.run(input, memory.all(), page);
+                return input.equalsIgnoreCase("next") ? next() : picks.run(input, memory.all(), page);
             }
 
             @Override
@@ -184,17 +188,30 @@ public final class Bestiary implements Feature {
         panel = Element.EMPTY;
         if (page == null) return;
         page.milestone().ifPresent(memory::milestone);
+        page.tiers().ifPresent(memory::tiers);
         var currentFamilies = new java.util.ArrayList<Family>();
         for (Family family : page.families()) {
             Family merged = memory.merge(family, true);
             currentFamilies.add(merged);
             if (merged.readAt() == now) changed(merged, false, now);
         }
-        page = new BestiaryPage(page.kind(), List.copyOf(currentFamilies), page.areas(), page.milestone(),
+        page = new BestiaryPage(page.kind(), List.copyOf(currentFamilies), page.areas(), page.milestone(), page.tiers(),
                 page.progressHidden(), page.variants(), page.slots());
         picks.learn(page);
         if (page.kind() == BestiaryPage.Kind.VARIANTS) buttons.invalidate();
+        plan = settings.get(PANEL) ? plan() : null;
         refresh();
+    }
+
+    private BestiaryPlan plan() {
+        var milestone = memory.milestone();
+        return milestone.isEmpty() ? null : BestiaryPlan.of(milestone.getAsInt(), memory.tiers(), memory::get);
+    }
+
+    private String next() {
+        if (memory.milestone().isEmpty()) return "Open /bestiary once, so that your milestone is known";
+        var next = plan();
+        return next == null ? "No more milestones with a reward" : next.text();
     }
 
     private boolean bestiary(String shown) {
@@ -285,7 +302,7 @@ public final class Bestiary implements Feature {
         for (var f : memory.all()) pace.perHour(f.key(), now).ifPresent(r -> rates.put(f.key(), r));
         var ranked = BestiaryRank.first(settings.get(ROWS).intValue(), memory.all(), settings.get(SORT), rates,
                 settings.get(HIDE_LOCKED));
-        panel = new BestiaryPanel(page, ranked, Map.copyOf(rates),
+        panel = new BestiaryPanel(page, plan, ranked, Map.copyOf(rates),
                 memory.milestone(), memory.all().isEmpty(), widgetSeen, now, picks.names()).render();
         panelSecond = now / 1000;
         panelHasPace = !rates.isEmpty() || pace.focus(now).isPresent();

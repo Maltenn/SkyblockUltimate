@@ -74,6 +74,13 @@ final class SoulBook {
         return names.contains(soul.key()) || soul.pos().filter(positions::contains).isPresent();
     }
 
+    /** The furthest part of the Rift with a soul of ours, see {@link SoulReach#stage}. */
+    int furthest() {
+        int stage = 0;
+        for (Soul soul : entries) if (done(soul)) stage = Math.max(stage, SoulReach.stage(soul.zone()));
+        return stage;
+    }
+
     boolean checked(Soul soul) { return checked.contains(soul.key()); }
 
     /**

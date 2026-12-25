@@ -40,13 +40,19 @@ final class FortuneRead {
 
     static FortuneSnapshot tab(List<String> lines, long time) {
         var stats = new HashMap<String, Double>();
+        Double chance = null;
         for (String line : lines) {
+            if (line.contains("Pest Chance")) {
+                var bonus = TAB_CHANCE.compiled().matcher(line);
+                if (bonus.matches()) chance = value(bonus);
+                continue;
+            }
             var universal = TAB.compiled().matcher(line);
             if (universal.matches()) stats.put("Farming", value(universal));
             var crop = CROP.compiled().matcher(line);
             if (crop.matches()) stats.put(canonical(crop.group("crop")), value(crop));
         }
-        return new FortuneSnapshot(Source.TAB, time, stats, Gear.EMPTY, Gear.EMPTY, null);
+        return new FortuneSnapshot(Source.TAB, time, stats, Gear.EMPTY, Gear.EMPTY, chance);
     }
 
     static Gear gear(List<String> lines) {
@@ -159,6 +165,16 @@ final class FortuneRead {
             if (medal.matches()) medals = Objects.requireNonNullElse(medal.group("amount"), "1") + " " + medal.group("tier");
         }
         return current < 0 ? null : new Anita(current, gain, medals, tickets);
+    }
+
+    /** The best medal per crop, from Anita's list. */
+    static Map<String, Integer> brackets(List<String> lore) {
+        var best = new HashMap<String, Integer>();
+        for (String line : lore) {
+            var row = BRACKET.compiled().matcher(line.strip());
+            if (row.matches()) best.put(canonical(row.group("crop")), row.group("dots").lastIndexOf('\u25CF') + 1);
+        }
+        return best;
     }
 
     static double reward(List<String> lore, boolean plot) {

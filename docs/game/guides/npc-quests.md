@@ -310,4 +310,4 @@ Rusty (-3.5 76 -272.5) sells back what you already earned once. A few prices:
 
 - **Marked unconfirmed on the wiki:** the Redstone Miner's +5 SkyBlock XP, whether the Woods Race opens only after The Rebuild, and what starts Beth's quests.
 - **Unlisted rewards:** We Need to Go Deeper and the four Crystal Hollows quests. Needs a recording.
-- **The Viking's place:** this guide and [islands-and-travel-scrolls.md](islands-and-travel-scrolls.md) have z 73.5, in the Spruce Woods. The wiki's history line says -73.5, which would be outside that area. Look for him near Gustave.
+- **The Viking's place** is settled: z 73.5 as here. SkyHanni-REPO's map has him at -336 92 72 (`area_places.csv`); the -73.5 of the wiki's history line is a slip.

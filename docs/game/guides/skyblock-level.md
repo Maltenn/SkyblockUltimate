@@ -259,7 +259,7 @@ Accessory Power, Pet Score and Power Stones come on top. With their last known m
 
 ## For the mod
 
-- **"What is still open"** (planned helper): read the Ways to Level Up menu once and keep have/max per task. Sort by our effort order, not by XP left. It only reads menus.
+- **"What is still open"** is built (`everyday.level_tasks`, [everyday.md](../../everyday.md)): it reads the Ways to Level Up menu once and keeps have/max per task. Sort by our effort order, not by XP left. It only reads menus.
 - **What the text looks like:** the overview items list `▶ <task>` with `have/max XP` on the next line. Single tasks have `Total Progress: n%`. **Accessory Bag, Pet Score and
   Unlocking Powers have no maximum** but `XP Gained from Task: n XP`. Long lists end with `And n more...`. Use the menu's maximum, never a fixed table: it changes with patches.
 - **Gains** appear in the action bar as `+5 SkyBlock XP (Fairy Souls) (45/100)`; the pattern `actionbar.skyblock_xp` is verified ([game-state.md](../../game-state.md)).

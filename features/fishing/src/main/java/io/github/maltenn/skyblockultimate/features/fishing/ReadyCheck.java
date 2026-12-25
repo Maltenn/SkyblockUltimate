@@ -47,6 +47,7 @@ public final class ReadyCheck implements Feature {
     public static final Setting<String> ARMOR_EXTRA = Setting.text(PREFIX + "armor_extra", "FROZEN_BLAZE_,EMBER_").onlyIf(ARMOR);
     public static final Setting<Boolean> ROD_LIQUID = Setting.toggle(PREFIX + "rod_liquid", true);
     public static final Setting<Boolean> TROPHY = Setting.toggle(PREFIX + "trophy", true);
+    public static final Setting<Boolean> HUNTER_ARMOR = Setting.toggle(PREFIX + "hunter_armor", true);
     public static final Setting<Boolean> WASTED_SPEED = Setting.toggle(PREFIX + "wasted_speed", true);
     public static final Setting<Boolean> WRONG_TOOL = Setting.toggle(PREFIX + "wrong_tool", true);
     public static final Setting<Long> TOOL_TENTHS = Setting.wholeNumber(PREFIX + "tool_tenths", 20, 5, 100).onlyIf(WRONG_TOOL);
@@ -298,17 +299,22 @@ public final class ReadyCheck implements Feature {
         if (settings.get(ROD_LIQUID) && rod == RodKind.Kind.ROD && liquid.equals("lava")) {
             found.add(Issue.ROD_LIQUID);
         }
-        boolean hunting = TrophyBlock.here(Islands.id(island), liquid)
-                && trophies.hunting(SLOTS.stream().map(values::get).flatMap(Optional::stream).toList(), clock.millis());
+        var worn = SLOTS.stream().map(values::get).flatMap(Optional::stream).toList();
+        boolean trophyWater = TrophyBlock.here(Islands.id(island), liquid);
+        boolean hunting = trophyWater && trophies.hunting(worn, clock.millis());
         var blockers = settings.get(TROPHY) && hunting
                 ? trophies.blockers(values.get(HELD_ITEM), necklace()) : List.<String>of();
         if (!blockers.isEmpty()) found.add(Issue.TROPHY);
+        if (settings.get(HUNTER_ARMOR) && !trophyWater && TrophyBlock.treaty(worn, TextPattern::compiled)) {
+            found.add(Issue.PEACE_TREATY);
+        }
         ready.set(found.isEmpty());
         issues.set(ids(found));
         var fresh = found.stream().filter(issue -> switch (issue) {
             case ARMOR -> session.shouldWarn(issue, armor.fingerprint());
             case BAIT_SACK -> session.shouldWarn(issue, Long.toString(disabledRevision));
             case TROPHY -> trophies.tell(blockers, clock.millis());
+            case PEACE_TREATY -> trophies.tellTreaty(clock.millis());
             default -> session.shouldWarn(issue, "");
         }).toList();
         // Wasted speed is a tip: the setup still works, so it is no issue and does not touch READY.

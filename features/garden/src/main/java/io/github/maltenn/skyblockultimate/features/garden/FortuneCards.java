@@ -8,7 +8,12 @@ import static io.github.maltenn.skyblockultimate.features.garden.FortuneSnapshot
 final class FortuneCards {
     private FortuneCards() {}
 
-    record Card(String icon, Total total, int penalty, Breakdown breakdown, List<FortuneAdvice.Candidate> advice) {}
+    record Card(String icon, Total total, int penalty, Breakdown breakdown, List<FortuneAdvice.Candidate> advice,
+                List<TurboCrop> turbo) {
+        Card(String icon, Total total, int penalty, Breakdown breakdown, List<FortuneAdvice.Candidate> advice) {
+            this(icon, total, penalty, breakdown, advice, List.of());
+        }
+    }
     static final Card PREVIEW = new Card("wheat", new Total(564.1, Source.MENU, 0), 0,
             new Breakdown(List.of(new Row("Other", 327.1), new Row("Pet", 160), new Row("Armor", 77)), 327.1),
             FortuneAdvice.rank(3, 0, OptionalDouble.empty(), new Anita(12, 4, "2 Gold", 100), OptionalDouble.empty()));
@@ -44,8 +49,13 @@ final class FortuneCards {
             String effective = menu ? " · counts as " + number(card.total.effective(card.penalty)) : "";
             rows.add(Ui.row("Pests", "−" + card.penalty + "%" + effective, Tone.WARNING));
         }
+        turbo(rows, card);
         if (expanded) details(rows, card, 3);
         return Ui.card(Element.EMPTY, rows);
+    }
+
+    private static void turbo(List<Element> rows, Card card) {
+        for (var book : card.turbo) rows.add(Ui.row(book.title(), book.text(), Tone.WARNING));
     }
 
     private static void details(List<Element> rows, Card card, int limit) {
@@ -69,6 +79,7 @@ final class FortuneCards {
         if (card == null || card.total == null) return Element.EMPTY;
         var rows = new ArrayList<Element>();
         rows.add(Ui.row(crop, number(card.total.value())));
+        turbo(rows, card);
         details(rows, card, Integer.MAX_VALUE);
         return Ui.card(Element.EMPTY, rows);
     }

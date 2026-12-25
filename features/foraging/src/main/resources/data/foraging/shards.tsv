@@ -1,4 +1,5 @@
 # tools/foraging/build_shards.py. S: shard, code, attribute, from our recording of 2026-12-14.
+# A fifth field, open: no Hunting level needed, whatever its rarity. Same source as D.
 # D: who drops the shard above, place, needs, chance: NotEnoughUpdates-REPO f03698a9757d2979880b0b93c5279be19dda1b64 (MIT), see shards.LICENSE.txt
 S	Grove	C1	Nature Elemental
 S	Mist	C2	Fog Elemental
@@ -114,7 +115,7 @@ S	Field Mouse	U10	Pest Luck
 D	Field Mouse	Garden		
 S	Mossybit	U11	Forest Trap
 D	Mossybit	Galatea		
-S	Rain Slime	U12	Mana Steal
+S	Rain Slime	U12	Mana Steal	open
 D	Rain Slime	Spider's Den		
 D	Slimey Slime	Spider's Den		
 D	Toxic Rain Slime	Spider's Den		
@@ -124,7 +125,7 @@ S	Seer	U15	Dragon Shortbow Improvement
 D	Seer	The End		
 S	Heron	U16	Mangrove Sharpening
 S	Sea Witch	U17	Witch's Fortune
-S	Obsidian Defender	U18	Speed
+S	Obsidian Defender	U18	Speed	open
 D	Obsidian Defender	The End		
 S	Cricket	U19	Pest Fortune
 D	Cricket	Garden		
@@ -135,7 +136,7 @@ S	Praying Mantis	U22	Pest Ruler
 D	Praying Mantis	Garden		
 S	Lotum	U23	Lily Tracker
 D	Lotum	Lotus Atoll		
-S	Zombie Soldier	U24	Undead Ruler
+S	Zombie Soldier	U24	Undead Ruler	open
 D	Zombie Commander	The Catacombs		
 D	Zombie Knight	The Catacombs		
 D	Zombie Lord	The Catacombs		
@@ -144,22 +145,22 @@ S	Bambuleaf	U25	Strong Arms
 D	Bambuleaf	Galatea		
 S	Treasure Hoarder	U26	Dwarven Training
 D	Treasure Hoarder	Dwarven Mines		
-S	Sycophant	U27	Life Recovery
+S	Sycophant	U27	Life Recovery	open
 D	Revenant Sycophant	Hub		
 S	Seagull	U28	Mangrove Collector
 S	Ent	U29	Woodland Ruler
 D	Ent	Galatea		
-S	Soul of the Alpha	U30	Combo
+S	Soul of the Alpha	U30	Combo	open
 D	Soul of the Alpha	The Park		
 S	Mochibear	U31	Strong Legs
 D	Mochibear	Galatea		
-S	Magma Slug	U32	Infection
+S	Magma Slug	U32	Infection	open
 D	Baby Magma Slug	Crimson Isle	Fishing 27	
 D	Magma Slug	Crimson Isle	Fishing 27	
-S	Flaming Spider	U33	Arthropod Ruler
+S	Flaming Spider	U33	Arthropod Ruler	open
 D	Flaming Spider	Crimson Isle		
 S	Kiwi	U34	Kat's Favorite
-S	Zealot Bruiser	U36	Ender Ruler
+S	Zealot Bruiser	U36	Ender Ruler	open
 D	Zealot Bruiser	The End		
 S	Stridersurfer	U38	Magmatic Ruler
 D	Stridersurfer	Galatea		
@@ -174,7 +175,7 @@ S	Bayou Sludge	U44	Compost Speed
 D	Bayou Sludge	Backwater Bayou	Fishing 15	
 D	Bayou Sludgling	Backwater Bayou		
 S	Areita	U45	Battle Arachnid
-S	Bluebird	U46	Airborne Ruler
+S	Bluebird	U46	Airborne Ruler	open
 S	Osedax	U47	Flexible Fisher
 S	Duplico	U48	Arcane Ruler
 S	Litterbug	U49	Buckle Fisher
@@ -233,7 +234,7 @@ S	Mosquito	U103	Enchanted Farmer
 D	Mosquito	Garden		
 S	Rabbit Cat	U106	Legendary Rabbit Luck
 S	Sylvan	R1	Forest Elemental
-S	Cascade	R2	Torrent Elemental
+S	Cascade	R2	Torrent Elemental	open
 S	Bolt	R3	Lightning Elemental
 S	Bambloom	R4	Animal Expertise
 S	Toad	R5	Frog Legs
@@ -250,6 +251,9 @@ S	Lapis Skeleton	R15	Bone Font
 S	Beetle	R16	Crop Bug
 D	Beetle	Garden		
 S	Drowned	R18	Undead Fortune
+D	Hydrospear	Galatea		
+D	Seacurse	Galatea		
+D	Tidetot	Galatea		
 S	Vulture	R19	Helix Sharpening
 S	Star Sentry	R21	Atomized Mithril
 D	Star Sentry	Dwarven Mines		
@@ -263,7 +267,7 @@ S	Revenant	R27	Essence of Unliving
 D	Revenant Horror III+	Hub		1%
 S	Folf	R28	Catacombs Cap
 S	Silentdepth	R29	Crystal Serendipity
-S	Skeletor	R30	Deadeye
+S	Skeletor	R30	Deadeye	open
 D	Skeletor	The Catacombs		
 S	Thyst	R31	Atomized Crystals
 D	Thyst	Crystal Hollows		
@@ -272,7 +276,7 @@ D	Seashine	Lotus Atoll
 S	Quartzfang	R33	Quartz Speed
 S	Hideonring	R34	Accessory Size
 S	Snowfin	R35	Winter's Serendipity
-S	Kada Knight	R36	Lifeline
+S	Kada Knight	R36	Lifeline	open
 D	Kada Knight	Crimson Isle		
 S	Hummingbird	R37	Chop
 D	Fig Tree Gift	Galatea		0.15%
@@ -280,10 +284,10 @@ D	Helix Tree Gift	Torrhus Canyon		0.03%
 D	Mangrove Tree Gift	Galatea		0.25%
 S	Carrot King	R38	Rabbit Crew
 D	Carrot King	Any water	Fishing 15, Carrot Bait	
-S	Wither Spectre	R39	Breeze
+S	Wither Spectre	R39	Breeze	open
 D	Wither Spectre	Crimson Isle		
 S	Badger	R40	Battle Tracker
-S	Matcho	R42	Ignition
+S	Matcho	R42	Ignition	open
 D	Matcho	Crimson Isle		
 S	Ladybug	R43	Visitor Brass
 S	Lumisquid	R44	Extreme Pressure
@@ -301,7 +305,7 @@ S	Eel	R53	Eelastic
 S	King Cobra	R54	Hunter's Grasp
 S	Hewver	R55	Critter Fortune
 D	Hewver	Galatea		
-S	Lava Flame	R56	Blazing Fortune
+S	Lava Flame	R56	Blazing Fortune	open
 D	Lava Flame	Crimson Isle	Fishing 33	
 S	Draconic	R57	Essence of Dragons
 S	Falcon	R58	Battle Experience
@@ -355,7 +359,7 @@ S	Drybark	R97	Axe Cooldown
 D	Drybark	Torrhus Canyon		
 D	Helix Tree Gift	Torrhus Canyon		5%
 S	Terra	E1	Earth Elemental
-S	Cryo	E2	Frost Elemental
+S	Cryo	E2	Frost Elemental	open
 S	Aero	E3	Wind Elemental
 S	Pandarai	E4	Foraging Wisdom
 S	Leviathan	E5	Excellent Karma
@@ -370,17 +374,17 @@ S	Moray Eel	E11	Lucky Rod
 S	Special Zealot	E12	Special Upgrades
 S	Lunar Moth	E13	Lunar Power
 D	Lunar Moth	Garden		
-S	Fire Eel	E14	Trophy Hunter
+S	Fire Eel	E14	Trophy Hunter	open
 D	Fire Eel	Crimson Isle	Fishing 34	
 S	Bal	E15	Deep Technique
 D	Bal	Crystal Hollows		
 S	Hideonsack	E16	Sack Size
-S	Water Hydra	E17	Fishing Speed
+S	Water Hydra	E17	Fishing Speed	open
 D	Water Hydra	Any water	Fishing 1	
-S	Flare	E18	Infernal Ruler
+S	Flare	E18	Infernal Ruler	open
 D	Flare	Crimson Isle		
 S	Murderwing	E19	Sky High
-S	Loch Emperor	E20	Sea Wisdom
+S	Loch Emperor	E20	Sea Wisdom	open
 D	Loch Emperor	Galatea	Fishing 20	
 S	Prince	E21	Reborn
 S	Komodo Dragon	E22	Echo of Essence
@@ -390,7 +394,7 @@ D	Mimic	The Catacombs
 S	Wolverine	E25	Slayer Progress
 S	Shellwise	E26	Shell
 D	Shellwise	Galatea		
-S	Barbarian Duke X	E27	Warrior
+S	Barbarian Duke X	E27	Warrior	open
 D	Barbarian Duke X	Crimson Isle		
 S	Toucan	E28	Why Not More
 S	Caiman	E30	Echo of Ruler
@@ -399,7 +403,7 @@ D	Firefly	Garden
 S	Sea Serpent	E32	Echo of Hunter
 S	Ghost	E33	Veil
 D	Ghost	Dwarven Mines		
-S	XYZ	E34	Mana Regeneration
+S	XYZ	E34	Mana Regeneration	open
 D	Exe	Crimson Isle		
 D	Wai	Crimson Isle		
 D	Zee	Crimson Isle		
@@ -425,7 +429,7 @@ S	Bonzo	E51	Catacombs Explorer
 S	Beeheemoth	E52	Lathering Greed
 D	Beeheemoth	Torrhus Canyon		
 S	Scarf	E54	Catacombs Graduate
-S	Thorn	E57	Dominance
+S	Thorn	E57	Dominance	open
 S	Mountain Goat	E58	Social Wisdom
 D	Mountain Goat	Torrhus Canyon		
 S	Scatha	E60	Glossy Fortune
@@ -434,9 +438,9 @@ S	Nilbog	E63	Royal Riches
 S	Littlefoot	E66	Freezing Spread
 D	Littlefoot	Glacite Mineshafts		
 S	Tenebris	L1	Shadow Elemental
-S	Blizzard	L2	Snow Elemental
-S	Tempest	L3	Storm Elemental
-S	Chameleon	L4	Reptiloid
+S	Blizzard	L2	Snow Elemental	open
+S	Tempest	L3	Storm Elemental	open
+S	Chameleon	L4	Reptiloid	open
 D	Fig Tree Gift	Galatea		0.08%
 D	Helix Tree Gift	Torrhus Canyon		0.01%
 D	Mangrove Tree Gift	Galatea		0.08%
@@ -445,7 +449,7 @@ D	Nessie	Galatea
 S	Tiamat	L6	Echo of Echoes
 S	Wyvern	L7	Echo of Wisdom
 S	Tortoise	L8	Cloak Improvement
-S	End Stone Protector	L9	Unlimited Fortitude
+S	End Stone Protector	L9	Unlimited Fortitude	open
 D	End Stone Protector	The End		
 S	Rabbit Godfather	L10	Egg Finder
 S	Naga	L11	Charmed
@@ -453,27 +457,27 @@ S	Lapis Creeper	L12	Book Wisdom
 S	Wartybug	L13	Wart Eater
 S	Spike	L14	Payback
 D	Spike	Galatea		
-S	Kraken	L15	Vitality
+S	Kraken	L15	Vitality	open
 S	Taurus	L17	Unlimited Torment
 D	Taurus	Crimson Isle	Fishing 35	
 S	Daemon	L18	Pity
 S	Moltenfish	L20	Star Bait
 S	Doomspiral	L21	Echo of Tracking
 S	Macaw	L22	Splendor
-S	Shinyfish	L23	Help From Above
+S	Shinyfish	L23	Help From Above	open
 S	Ananke	L24	Wings of Destiny
 S	Hideonbox	L25	Tuning Box
-S	Lord Jawbus	L26	Crimson Hook
+S	Lord Jawbus	L26	Crimson Hook	open
 D	Lord Jawbus	Crimson Isle	Fishing 45	
 S	Hellwisp	L27	Matriarch Cubs
 D	Hellwisp	Crimson Isle		
-S	Cinderbat	L28	Magic Find
+S	Cinderbat	L28	Magic Find	open
 D	Cinderbat	Crimson Isle		
 S	Megalith	L29	Hunter's Karma
-S	Power Dragon	L30	Elite
+S	Power Dragon	L30	Elite	open
 S	Condor	L31	Pet Wisdom
 S	Sun Fish	L32	Starborn
-S	Apex Dragon	L33	Veteran
+S	Apex Dragon	L33	Veteran	open
 S	Dodo	L34	Tracking
 S	Queen Snake	L35	Queenly Echo
 S	Jormung	L36	Unlimited Power
@@ -488,7 +492,7 @@ S	Starborn	L44	Echo of Elemental
 S	Primordial	L45	Cocoon Chance
 D	Tarantula Broodfather V+	Spider's Den		1%
 S	Cocoaleech	L46	Groovy Radar
-S	Titanoboa	L47	Bayou Hook
+S	Titanoboa	L47	Bayou Hook	open
 D	Titanoboa	Backwater Bayou	Fishing 30	
 S	Rainbug	L49	Miracle Chance
 S	Packmaster	L51	Fragment Extract

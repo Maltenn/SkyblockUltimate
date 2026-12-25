@@ -16,6 +16,7 @@ import java.time.Duration;
 import java.time.InstantSource;
 import java.util.*;
 import java.util.Locale;
+import java.util.stream.Collectors;
 
 @RegisterFeature(id = "foraging.contest", islands = {"galatea", "foraging_2", "torrhus_canyon", "foraging_3"})
 public final class Contest implements Feature {
@@ -26,6 +27,8 @@ public final class Contest implements Feature {
     public static final ValueKey<Long> BEST = ValueKey.of("foraging.contest_best", Long.class);
     public static final ValueKey<Boolean> PB = ValueKey.of("foraging.contest_personal_best", Boolean.class);
     public static final ValueKey<String> HISTORY = ValueKey.of("foraging.contest_history", String.class);
+    /** Only ever true: the first three contests of a real day pay extra, and this one is surely among them. */
+    public static final ValueKey<Boolean> BONUS = ValueKey.of("foraging.contest_bonus", Boolean.class);
     public static final ValueKey<Long> LEFT = ValueKey.of("foraging.contest_seconds", Long.class);
 
     // Display runs synchronously. The original facts arrive separately, even for hidden chat.
@@ -33,7 +36,7 @@ public final class Contest implements Feature {
     private final ContestBlock facts = new ContestBlock();
     private ValuePublisher<String> name, bracket, history;
     private ValuePublisher<Long> points, best, seconds;
-    private ValuePublisher<Boolean> pb;
+    private ValuePublisher<Boolean> pb, bonus;
     private InstantSource clock;
     private Tracker tracker;
     private Values values;
@@ -53,6 +56,7 @@ public final class Contest implements Feature {
         bracket = context.own(values.publish(BRACKET));
         best = context.own(values.publish(BEST));
         pb = context.own(values.publish(PB));
+        bonus = context.own(values.publish(BONUS));
         history = context.own(values.publish(HISTORY));
         seconds = context.own(values.publish(LEFT));
         var settings = context.service(Settings.class);
@@ -82,6 +86,7 @@ public final class Contest implements Feature {
         String title = reader.get(SISTER).orElseThrow() + "'s Contest";
         var rows = new ArrayList<Element>();
         reader.get(BEST).ifPresent(n -> rows.add(Ui.row("Best seen", String.format(Locale.US, "%,d points", n))));
+        if (reader.get(BONUS).orElse(false)) rows.add(Ui.row("Daily bonus", "Open", Tone.SUCCESS));
         return Ui.card(Ui.header(title, Ui.value(SkyblockCalendar.countdown(Duration.ofSeconds(left)) + " left")), rows);
     }
 
@@ -102,7 +107,30 @@ public final class Contest implements Feature {
         if (values.get(SkyblockValues.PROFILE_ID).isPresent()) load();
     }
 
+    /**
+     * Sources do not say whether the three count per host, nor when the day turns. Fewer than three results from both
+     * hosts in the last 24 hours is enough either way. The first day of watching says nothing.
+     */
+    private boolean bonusOpen() {
+        long time = clock.millis() / 1000, day = 86_400;
+        double since = tracker.total("since");
+        if (tracker.label("watching").isEmpty() || time - since < day) return false;
+        return paid().stream().filter(at -> time - at < day).count() < 3;
+    }
+
+    private List<Long> paid() {
+        var times = new ArrayList<Long>();
+        for (String at : tracker.label("results").orElse("").split(",")) {
+            if (at.matches("\\d{1,12}")) times.add(Long.parseLong(at));
+        }
+        return times;
+    }
+
     private void load() {
+        if (tracker.label("watching").isEmpty()) {
+            tracker.replace("since", clock.millis() / 1000);
+            tracker.setLabel("watching", "true");
+        }
         double saved = tracker.total(key + "best");
         if (saved > 0 && saved <= Integer.MAX_VALUE && saved == Math.rint(saved)) {
             high = (long) saved;
@@ -156,6 +184,10 @@ public final class Contest implements Feature {
                 if (older.isPresent()) tracker.setLabel(key + i, older.get());
                 else tracker.removeLabel(key + i);
             }
+            var times = paid();
+            times.add(clock.millis() / 1000);
+            tracker.setLabel("results", times.subList(Math.max(0, times.size() - 3), times.size()).stream()
+                    .map(String::valueOf).collect(Collectors.joining(",")));
             tracker.setLabel(key + 0, result.points() + " " + result.bracket() + (result.personalBest() ? " PB" : " -"));
             load();
         }
@@ -201,6 +233,7 @@ public final class Contest implements Feature {
 
     private void join() {
         playing = true;
+        if (values.get(SkyblockValues.PROFILE_ID).isPresent() && bonusOpen()) bonus.set(true);
         tick();
     }
 
@@ -210,6 +243,7 @@ public final class Contest implements Feature {
         end = 0;
         inventory = -1;
         seconds.clear();
+        bonus.clear();
     }
 
     private void tick() {

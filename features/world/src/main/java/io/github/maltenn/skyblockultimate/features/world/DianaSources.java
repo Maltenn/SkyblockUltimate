@@ -18,11 +18,15 @@ final class DianaSources {
     record Source(String stat, String id, String name, List<String> match, double full, String price, String how) {
         String key() { return stat + "/" + id; }
         boolean perk() { return match.getFirst().startsWith("perk/"); }
+        /** Costs nothing at all, as our own hint says. Without a price is not the same: a skill level costs time. */
+        boolean free() { return how.startsWith("free"); }
     }
 
     /** One source below its full amount. The price is for the whole item, so only when nothing of it is there. */
     record Step(Source source, double have, Long cost) {
         double missing() { return source.full() - have; }
+
+        double perPoint() { return cost == null ? Double.POSITIVE_INFINITY : cost / missing(); }
 
         Element row() {
             String way = cost != null ? DianaCrownCard.compact(cost) : have > 0 || source.price().isEmpty() ? source.how() : "";
@@ -32,6 +36,7 @@ final class DianaSources {
 
     static final List<Source> ALL = load();
     static final int ROWS = 8;
+    private static final String ATTRIBUTE = "MAGIC_FIND_ATTRIBUTE";
     private static final String LABEL = "sources1";
     /** Amount by {@link Source#key()}, 0 when the page was read without it. No entry: never read. */
     private final Map<String, Double> have = new TreeMap<>();
@@ -115,7 +120,9 @@ final class DianaSources {
         var parts = new ArrayList<String>();
         for (String stat : List.of("Magic Find", "Tracking")) {
             if (!known(stat)) return "Other sources: open " + stat + " ➜ Flat Bonuses";
-            double left = steps(stat, hide, id -> Optional.empty()).stream().mapToDouble(Step::missing).sum();
+            // The attribute stands in the gear panel's own list already.
+            double left = steps(stat, hide, id -> Optional.empty()).stream()
+                    .filter(s -> !s.source().id().equals(ATTRIBUTE)).mapToDouble(Step::missing).sum();
             if (left > .01) parts.add("+" + DianaGearCard.number(Math.round(left * 10) / 10d) + " " + stat);
         }
         return parts.isEmpty() ? "" : "Not from gear: " + String.join(", ", parts) + " left";
@@ -132,6 +139,22 @@ final class DianaSources {
         if (steps.size() > ROWS) rows.add(Ui.hint("+" + (steps.size() - ROWS) + " more"));
         for (var source : ALL) if (source.perk() && source.stat().equals(stat) && !hide.contains(source.id())
                 && !have.containsKey(source.key())) rows.add(Ui.hint(source.name() + "? Open Tasks ➜ Event"));
+        return card(stat, rows);
+    }
+
+    /** Without Diana: only Magic Find, without her own perks. What is free first, then the fewest coins for a point. */
+    Element anyDay(Menu menu, Set<String> hide, Function<String, Optional<CraftQuote>> quotes) {
+        var title = LineMatch.of(TITLE, menu.title());
+        if (title == null || !title.group(1).equals("Magic Find") || !known("Magic Find")) return Element.EMPTY;
+        var steps = steps("Magic Find", hide, quotes).stream().filter(step -> !step.source().perk())
+                .sorted(Comparator.comparing((Step step) -> !step.source().free()).thenComparingDouble(Step::perPoint)).toList();
+        var rows = new ArrayList<Element>();
+        for (var step : steps.stream().limit(ROWS).toList()) rows.add(step.row());
+        if (steps.size() > ROWS) rows.add(Ui.hint("+" + (steps.size() - ROWS) + " more"));
+        return card("Magic Find", rows);
+    }
+
+    private static Element card(String stat, List<Element> rows) {
         return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header(stat, Ui.chip("Still missing", Tone.ACCENT)), rows);
     }
 

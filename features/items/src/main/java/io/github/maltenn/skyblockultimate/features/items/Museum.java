@@ -43,6 +43,7 @@ public final class Museum implements Feature, ItemGuard.Guard {
     private ValuePublisher<MuseumNeeds> needs;
     private Prices prices;
     private CraftCosts crafts;
+    private Recipes recipes;
     private ItemUpgrades items;
     private Tracker tracker;
     private Supplier<StorageStore> storage;
@@ -74,6 +75,11 @@ public final class Museum implements Feature, ItemGuard.Guard {
             crafts = ctx.service(CraftCosts.class);
         } catch (IllegalStateException absent) {
             crafts = null;
+        }
+        try {
+            recipes = ctx.service(Recipes.class);
+        } catch (IllegalStateException absent) {
+            recipes = null;
         }
         clock = ctx.service(InstantSource.class);
         triggers = ctx.service(Triggers.class);
@@ -312,7 +318,7 @@ public final class Museum implements Feature, ItemGuard.Guard {
         for (String id : book.observed()) {
             if (covered.contains(id) || book.status(id, now) != MISSING) continue;
             var entry = chains.entries.get(id);
-            if (entry != null) ranked.add(MuseumRanking.row(entry, prices, crafts, owned, bound));
+            if (entry != null) ranked.add(MuseumRanking.row(entry, prices, crafts, recipes, owned, bound));
         }
         ranked.sort(MuseumRanking.order(settings.get(SORT), settings.get(OWNED), settings.get(RESALE)));
         openCategory = category;
@@ -331,7 +337,7 @@ public final class Museum implements Feature, ItemGuard.Guard {
             if (openCategory == null || openCategory.equals(book.category(id))) rows.add(row);
         }
         if (best == null) cheapest.clear();
-        else cheapest.set(best.name() + " · " + best.cost() + " · " + best.xp());
+        else cheapest.set(best.name() + " · " + (best.cost().isEmpty() ? "" : best.cost() + " · ") + best.xp());
         parts.clear();
         panel = MuseumPanel.build(rows, book, settings.get(ROWS), prices, settings.get(RESALE), parts);
     }

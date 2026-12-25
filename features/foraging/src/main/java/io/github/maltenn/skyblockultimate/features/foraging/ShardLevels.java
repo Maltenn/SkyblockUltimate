@@ -9,6 +9,7 @@ import java.util.OptionalInt;
 final class ShardLevels {
     private ShardLevels() {}
 
+    // In this order each one needs five more Hunting levels to be syphoned, Common none.
     // Syphon costs for levels I through X, docs/game/fishing-foraging-hunting.md (Hunting).
     enum Rarity {
         COMMON(1, 3, 5, 6, 7, 8, 10, 14, 18, 24),
