@@ -21,7 +21,7 @@ final class HollowsMapCard {
         if (expanded) {
             if (hint != null) {
                 rows.add(Ui.row("Search " + hint.zone(), model.tracking() ? hint.percent() + "% walked"
-                        : hint.crystal().display, Tone.ACCENT));
+                        : hint.crystal().display));
             }
             int percent = model.walked().cardinality() * 100 / HollowsGrid.TOTAL;
             int limit = percent > 0 && hint == null ? Ui.MAX_ROWS - 1 : Ui.MAX_ROWS;

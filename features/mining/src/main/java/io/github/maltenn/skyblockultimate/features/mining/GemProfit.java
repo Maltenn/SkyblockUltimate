@@ -456,7 +456,7 @@ public final class GemProfit implements Feature {
         boolean unknown = total == 0 && values.get(ROUGH).orElse(0L) > 0;
         rows.add(Ui.row("Profit", Span.of(unknown ? "?" : CorpseLedger.signed(total), tone.text()),
                 Span.of(Ui.perHour(hourly, compact(hourly)), ThemeTokens.HUD_LABEL)));
-        if (idle) rows.add(Ui.chip("Paused", Tone.WARNING));
+        if (idle) rows.add(Ui.chip("Paused", Tone.NEUTRAL));
         var gems = new ArrayList<Row>();
         for (Type type : TYPES) {
             long coins = values.get(COINS.get(type)).orElse(0L);

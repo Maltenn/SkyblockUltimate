@@ -266,7 +266,7 @@ public final class Breakpoints implements Feature {
                         speed.base() == 0 ? Ui.hint("Add Mining Speed to /tab Stats") : Element.EMPTY, badge);
             }
             var time = Ui.value((unverified ? "~" : "") + tickLabel(count) + String.format(Locale.ROOT, " · %.2fs a block", count * 0.05),
-                    count <= 4 ? Tone.SUCCESS : Tone.ACCENT);
+                    Tone.NEUTRAL);
             var rows = new ArrayList<Element>();
             if (goal.isPresent()) {
                 var g = goal.get();

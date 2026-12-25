@@ -216,7 +216,7 @@ public final class FossilSolver implements Feature {
         for (var odds : plan.fossils().subList(0, Math.min(3, plan.fossils().size()))) {
             var spans = new ArrayList<Span>();
             boolean known = plan.fossils().size() == 1;
-            if (!known) spans.add(Span.of(percent(odds.chance()), Tone.ACCENT.text()));
+            if (!known) spans.add(Span.of(percent(odds.chance()), Tone.NEUTRAL.text()));
             double price = CorpseLedger.priceId(prices, odds.name() + " Fossil")
                     .map(id -> CorpseLedger.price(prices, id)).orElse(0.0);
             if (price > 0) spans.add(Span.of((known ? "" : " · ") + compact(Math.round(price)), ThemeTokens.HUD_LABEL));

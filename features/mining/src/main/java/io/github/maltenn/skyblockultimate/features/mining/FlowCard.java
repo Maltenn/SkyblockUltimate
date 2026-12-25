@@ -13,11 +13,11 @@ record FlowCard(long blocks, long bonus, long tenths, long best, long warning, b
         rows.add(Ui.row("~+" + bonus + " Mining Speed", tenths / 10 + "." + tenths % 10 + "s left", time));
         if (record) rows.add(Ui.chip("New best", Tone.SUCCESS));
         if (details) {
-            rows.add(Ui.meter(blocks / 200f, Tone.ACCENT));
+            rows.add(Ui.meter(blocks / 200f));
             rows.add(Ui.row("Best streak", best + " blocks"));
             if (direct) rows.add(Ui.hint("Own breaks only"));
         }
         return Ui.card(Ui.header("Flowstate", blocks >= 200 ? Ui.value(blocks + " blocks", Tone.SUCCESS)
-                : Ui.value(blocks + "/200 blocks", Tone.ACCENT)), rows);
+                : Ui.value(blocks + "/200 blocks", Tone.NEUTRAL)), rows);
     }
 }

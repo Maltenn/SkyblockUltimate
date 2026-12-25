@@ -115,7 +115,7 @@ class MuncherTest {
         assertTrue(values.get(FOSSIL).isEmpty());
         assertFalse(get(SHOW));
         chat(CLAW);
-        row("Claw Fossil", Tone.INFO);
+        row("Claw Fossil", Tone.NEUTRAL);
         assertTrue(values.get(COST).isEmpty());
         assertTrue(game.alerts().getLast().endsWith("Claw Fossil · you have 0"));
         game.prices().lowestBin("CLAW_FOSSIL", 500_000);
@@ -123,7 +123,7 @@ class MuncherTest {
         assertEquals(500_000.0, get(COST));
         game.prices().bazaar("CLAW_FOSSIL", 412_000, 1);
         chat(CLAW);
-        row("Claw Fossil · 412k coins", Tone.INFO);
+        row("Claw Fossil · 412k coins", Tone.NEUTRAL);
         assertTrue(game.alerts().getLast().endsWith("Fossil Muncher: Claw Fossil · ~412,000 coins"));
         area("Royal Mines");
         assertEquals(Element.EMPTY, MiningHud.content(values));
@@ -200,7 +200,7 @@ class MuncherTest {
         var requests = listen("request");
         now = now.plusSeconds(1);
         game.ticks(40);
-        row("Webbed Fossil?", Tone.INFO);
+        row("Webbed Fossil?", Tone.NEUTRAL);
         assertEquals(List.of(Map.of("fossil", "Webbed Fossil")), reset);
         assertEquals(List.of(Map.of("fossil", "Webbed Fossil", "source", "predicted")), requests);
         chat(ASK + "lived underwater");

@@ -335,7 +335,7 @@ public final class NucleusProfit implements Feature {
             values.get(COST).filter(coins -> coins != 0).ifPresent(coins -> rows.add(Ui.row("Cost", signed(-coins))));
             values.get(LAST).ifPresent(s -> rows.add(Ui.row("Last run", s.replace(" · ", " in "))));
         }
-        if (waiting) rows.add(Ui.row("Loot Bundle", "Waiting", Tone.WARNING));
+        if (waiting) rows.add(Ui.row("Loot Bundle", "Waiting", Tone.SUCCESS));
         values.get(TOP).ifPresent(s -> MiningTab.topRows(s, rows));
         values.get(BEST).ifPresent(n -> rows.add(Ui.row("Best run", signed(n))));
         values.get(AVERAGE).ifPresent(n -> rows.add(Ui.row("Avg all time", amount(n, partial.profile()))));

@@ -247,8 +247,8 @@ class ScathaTest {
         values.publish(Scatha.SCATHAS_SINCE_PET).set(41L);
         assertEquals(Element.EMPTY, MiningHud.content(values));
         values.publish(Scatha.WORM_COOLDOWN).set(12L);
-        assertEquals(Ui.card(Element.EMPTY, List.of(Ui.row("Next worm in", "12s", Tone.WARNING),
-                Ui.row("Scathas", "2 · 9 worms", Tone.ACCENT), Ui.row("Since last pet", "41 Scathas"))),
+        assertEquals(Ui.card(Element.EMPTY, List.of(Ui.row("Next worm in", "12s"),
+                Ui.row("Scathas", "2 · 9 worms"), Ui.row("Since last pet", "41 Scathas"))),
                 MiningHud.content(values));
     }
 }

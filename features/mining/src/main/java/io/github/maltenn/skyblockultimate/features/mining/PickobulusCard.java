@@ -22,6 +22,6 @@ record PickobulusCard(long blocks, List<PickobulusModel.Material> materials, Lon
         if (last != null) rows.add(Ui.row("Last", last.actual + "/" + last.predicted + " blocks"));
         // Only visible blocks are counted, so the number is about right, never exact.
         return Ui.card(Ui.header("Pickobulus", Ui.value("~" + blocks + (blocks == 1 ? " block" : " blocks"),
-                seconds > 0 ? Tone.NEUTRAL : Tone.ACCENT)), rows);
+                seconds > 0 ? Tone.NEUTRAL : Tone.SUCCESS)), rows);
     }
 }
