@@ -1051,7 +1051,9 @@ public final class HudEditor {
 
     /** Places copied cards in the edited scope and selects them; every other card stays. */
     public void paste(Map<Id, WidgetLayout> cards) {
-        remember(cards.keySet());
+        remember(List.of()); // ends a drag that is still on
+        // A card of another island is not there now and has no place here yet, but its entry counts.
+        cards.keySet().forEach(id -> rawBefore.put(id, layout.at(scope, id).orElse(null)));
         cards.forEach((id, entry) -> layout.put(scope, id, entry));
         commit("Paste cards");
         List<Id> here = widgets();

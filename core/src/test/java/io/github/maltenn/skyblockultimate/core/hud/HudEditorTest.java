@@ -133,6 +133,19 @@ class HudEditorTest {
         assertEquals(0, editor.useEverywhere());
     }
 
+    /** A card whose feature runs on one island only is not there where it is pasted. */
+    @Test
+    void cardsThatAreNotHereNowArePastedToo() {
+        Id away = Id.of("test.away");
+        WidgetLayout made = WidgetLayout.of(Placement.screen(Anchor.TOP_LEFT, 44, 55));
+        editor.paste(Map.of(away, made, purse, made));
+        assertEquals(made, layout.at(null, away).orElseThrow());
+        assertEquals(made, layout.at(null, purse).orElseThrow());
+        assertEquals(Set.of(purse), editor.selection());
+        assertTrue(editor.undo());
+        assertTrue(layout.base().isEmpty());
+    }
+
     /** The wheel, an arrow key or Delete while the button is still down edits the same card. */
     @Test
     void anEditInTheMiddleOfADragEndsTheDrag() {
