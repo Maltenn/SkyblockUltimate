@@ -51,7 +51,7 @@ record BingoCard(long done, long total, List<Open> open, String how, String bonu
         if (!craft.isEmpty()) lines.add(Ui.row("Craft", craft, Tone.SUCCESS));
         if (all) {
             if (open.size() > LONG) lines.add(Ui.hint("+" + (open.size() - LONG) + " more in /bingo"));
-            if (!bonus.isEmpty()) lines.add(Ui.row("Next bonus", bonus, Tone.INFO));
+            if (!bonus.isEmpty()) lines.add(Ui.row("Next bonus", bonus));
             if (hintMinutes >= 0) {
                 lines.add(Ui.row("Next hint", "in " + SkyblockCalendar.countdown(Duration.ofMinutes(hintMinutes))));
             }

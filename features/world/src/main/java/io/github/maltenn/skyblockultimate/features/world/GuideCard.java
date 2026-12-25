@@ -3,7 +3,6 @@ package io.github.maltenn.skyblockultimate.features.world;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
-import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import java.util.ArrayList;
@@ -31,9 +30,9 @@ record GuideCard(String guide, int number, int total, String step, List<String> 
     private Element render() {
         List<Element> rows = new ArrayList<>();
         rows.add(Ui.line(step));
-        if (metres != null) rows.add(Ui.row(place, metres + " m", Tone.ACCENT));
+        if (metres != null) rows.add(Ui.row(place, metres + " m"));
         else if (!place.isEmpty()) rows.add(Ui.hint("On: " + place));
         for (String line : text) rows.add(Ui.hint(line));
-        return Ui.card(Ui.header(guide, Ui.value(number + "/" + total, Tone.ACCENT)), rows);
+        return Ui.card(Ui.header(guide, Ui.value(number + "/" + total)), rows);
     }
 }

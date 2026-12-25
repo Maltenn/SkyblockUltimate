@@ -263,7 +263,7 @@ public final class ChestLoot implements Feature {
     private static void parts(ValueReader values, List<Element> rows, boolean expanded) {
         long have = values.get(PARTS).orElse(0L);
         if (have == 0) return;
-        rows.add(Ui.row("Robot parts", have + "/6", have == 6 ? Tone.SUCCESS : Tone.INFO));
+        rows.add(Ui.row("Robot parts", have + "/6", have == 6 ? Tone.SUCCESS : Tone.NEUTRAL));
         String missing = values.get(PARTS_MISSING).orElse("");
         if (!missing.isEmpty() && (expanded || have >= 4)) {
             for (String name : missing.split(", ")) rows.add(Ui.hint("Missing " + name));

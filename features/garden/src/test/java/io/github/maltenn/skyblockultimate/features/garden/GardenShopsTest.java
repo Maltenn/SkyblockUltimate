@@ -211,6 +211,6 @@ class GardenShopsTest {
         book.put(ShopRead.Kind.ANITA, "", List.of(new ShopBook.Entry("A", "A", 1, GOLD, 1, 0,
                 List.of(new ShopRead.Material("Jacob's Ticket", Optional.of("JACOBS_TICKET"), 32)), true)), 0);
         var tip = ShopCards.breakdown(ShopRates.price(book, game.prices(), "npc", 0).rows().getFirst());
-        assertEquals(List.of("Sells for 100", "Jacob's Ticket x32: -32", "Leaves 68 for 1 Gold", "9 per Bronze"), tip.lore());
+        assertEquals(List.of("Sells for 100", "Jacob's Ticket ×32: −32", "Leaves 68 for 1 Gold", "9 per Bronze"), tip.lore());
     }
 }

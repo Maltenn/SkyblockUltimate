@@ -211,8 +211,9 @@ public final class VanillaMoves implements HudParts {
                 x = box.x() + Math.round(x - box.x());
                 y = box.y() + Math.round(y - box.y());
             }
-            moves.put(part, new Move(box, new Rect(x, y, box.width() * placed.scale(), box.height() * placed.scale()),
-                    placed.scale()));
+            Move move = new Move(box, new Rect(x, y, box.width() * placed.scale(), box.height() * placed.scale()),
+                    placed.scale());
+            moves.put(part, part == VanillaElement.ACTION_BAR ? whole(move, parts.places().get(part), space.guiWidth()) : move);
         }
         int w = Math.round(space.guiWidth());
         int h = Math.round(space.guiHeight());
@@ -223,6 +224,20 @@ public final class VanillaMoves implements HudParts {
         places.putAll(parts.places());
         moves.forEach((part, move) -> places.computeIfPresent(part, (key, place) -> move.apply(place)));
         return new Moved(Map.copyOf(places), Map.copyOf(moves), bottom(w, h, parts, moves));
+    }
+
+    /** The action bar's text is often wider than its box: near the side of the screen it steps in, so no word is cut. */
+    private static Move whole(Move move, Rect text, float guiWidth) {
+        if (text == null) {
+            return move;
+        }
+        Rect at = move.apply(text);
+        float in = at.x() < 0 ? -at.x() : Math.min(0, guiWidth - at.right());
+        if (in == 0 || at.width() > guiWidth) {
+            return move;
+        }
+        int step = (int) (in > 0 ? Math.ceil(in) : Math.floor(in));
+        return new Move(move.from(), move.to().translate(step, 0), move.scale());
     }
 
     /** The bars still at the bottom as one zone, which holds whether or not each of them shows; then the moved ones. */

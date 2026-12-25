@@ -1,18 +1,21 @@
 package io.github.maltenn.skyblockultimate.platform;
 
-import io.github.maltenn.skyblockultimate.platform.ui.WaypointsScreen;
-import io.github.maltenn.skyblockultimate.core.world.IslandNames;
-import io.github.maltenn.skyblockultimate.core.world.WaypointCodec;
-import io.github.maltenn.skyblockultimate.core.world.WaypointFormat;
-import io.github.maltenn.skyblockultimate.core.world.RouteNames;
-import io.github.maltenn.skyblockultimate.core.world.WaypointsPage;
-import io.github.maltenn.skyblockultimate.api.world.Waypoint;
-import io.github.maltenn.skyblockultimate.api.price.Prices;
-import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
-import net.minecraft.world.item.Items;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.ui.Anchor;
+import io.github.maltenn.skyblockultimate.api.world.Waypoint;
+import io.github.maltenn.skyblockultimate.core.hud.VanillaMoves;
+import io.github.maltenn.skyblockultimate.core.hud.WidgetLayout;
 import io.github.maltenn.skyblockultimate.core.item.MenuLayout;
+import io.github.maltenn.skyblockultimate.core.world.IslandNames;
+import io.github.maltenn.skyblockultimate.core.world.RouteNames;
+import io.github.maltenn.skyblockultimate.core.world.WaypointCodec;
+import io.github.maltenn.skyblockultimate.core.world.WaypointFormat;
+import io.github.maltenn.skyblockultimate.core.world.WaypointsPage;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.platform.ui.CollectionLogScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
@@ -23,8 +26,10 @@ import io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost;
 import io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.StylesScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.VanillaMenus;
+import io.github.maltenn.skyblockultimate.platform.ui.WaypointsScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.WelcomeScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.VanillaStyle;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -55,6 +60,7 @@ import net.minecraft.client.gui.screens.social.SocialInteractionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignTextSlot;
@@ -177,6 +183,7 @@ final class CritiqueSheets {
         context.getInput().holdKey(options -> options.keyPlayerList);
         context.waitTicks(6);
         shot("tab");
+        ownTabList();
         context.getInput().releaseKey(options -> options.keyPlayerList);
         context.runOnClient(client -> SbuClientGameTest.removeTabEntries(client, fakes));
 
@@ -190,9 +197,61 @@ final class CritiqueSheets {
         context.waitTicks(6);
         shot("chat");
         context.setScreen(() -> null);
+        movedParts(server);
         server.runCommand("bossbar remove sbu:c1");
         server.runCommand("bossbar remove sbu:c2");
         context.waitTicks(3);
+    }
+
+    /** The player's own list (/sbu tablist): no levels, names alone, narrow, one section hidden. */
+    private void ownTabList() {
+        var settings = mod.kernel().settings();
+        context.runOnClient(client -> {
+            mod.services().modCommands().run("tablist hide skills");
+            settings.override(VanillaStyle.TAB_NAMES, "name");
+            settings.override(VanillaStyle.TAB_LEVELS, false);
+            settings.override(VanillaStyle.TAB_NARROW, true);
+        });
+        context.waitTicks(6);
+        shot("tab-own");
+        context.runOnClient(client -> mod.services().modCommands().run("tablist edit"));
+        context.waitTicks(6);
+        shot("tab-own-editor");
+        context.runOnClient(client -> {
+            client.gui.setScreen(null);
+            mod.services().modCommands().run("tablist reset");
+            settings.clearOverride(VanillaStyle.TAB_NAMES);
+            settings.clearOverride(VanillaStyle.TAB_LEVELS);
+            settings.clearOverride(VanillaStyle.TAB_NARROW);
+        });
+    }
+
+    /** The game's own parts, moved to the lower left as a player might; the scoreboard smaller, at the bottom right. */
+    private void movedParts(net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext server) {
+        var layout = mod.hud().layout();
+        var saved = context.computeOnClient(client -> layout.copy());
+        context.runOnClient(client -> {
+            place(VanillaElement.HOTBAR, Anchor.BOTTOM_LEFT, 8, -8, 1);
+            place(VanillaElement.EXPERIENCE_BAR, Anchor.BOTTOM_LEFT, 8, -34, 1);
+            place(VanillaElement.HEALTH_AND_FOOD, Anchor.BOTTOM_LEFT, 8, -42, 1);
+            place(VanillaElement.HELD_ITEM_NAME, Anchor.BOTTOM_LEFT, 8, -66, 1);
+            place(VanillaElement.ACTION_BAR, Anchor.BOTTOM_LEFT, 8, -80, 1);
+            place(VanillaElement.SIDEBAR, Anchor.BOTTOM_RIGHT, -8, -8, 0.8f);
+        });
+        server.runCommand("title @a actionbar \"§c1450/1450❤     §a612❈ Defense     §b1290/1290✎ Mana\"");
+        context.waitTicks(10);
+        shot("hud-moved");
+        context.setScreen(() -> new HudEditorScreen(mod.hud()));
+        context.waitTicks(10);
+        shot("hud-moved-editor");
+        context.setScreen(() -> null);
+        context.runOnClient(client -> layout.replaceWith(saved));
+        context.waitTicks(3);
+    }
+
+    private void place(VanillaElement part, Anchor at, float x, float y, float scale) {
+        mod.hud().layout().put(null, VanillaMoves.id(part),
+                WidgetLayout.of(new Placement(Placement.Target.SCREEN, at, at, x, y, scale)));
     }
 
     private void containers(TestSingleplayerContext world) {

@@ -32,6 +32,11 @@ final class TabListCommand implements ModCommands.Command {
         return all;
     }
 
+    /** What to turn on first, or empty: with the game's own list, as in the Classic look, sections change nothing. */
+    private String off() {
+        return settings.get(VanillaStyle.TAB_LIST) ? "" : "To see it, turn on Our player list: /sbu settings player list";
+    }
+
     @Override
     public String run(String input) {
         String[] words = input.split(" ", 2);
@@ -43,7 +48,7 @@ final class TabListCommand implements ModCommands.Command {
                 if (!editor.open(list)) {
                     throw new IllegalArgumentException("The editor is not available");
                 }
-                return "";
+                return off();
             }
             case "list" -> {
                 return list.entries().stream().map(entry -> entry.id() + " · " + entry.name() + (entry.on() ? "" : " (hidden)"))
@@ -55,7 +60,7 @@ final class TabListCommand implements ModCommands.Command {
                         .orElseThrow(() -> new IllegalArgumentException("No such section, see /sbu tablist list"));
                 boolean show = words[0].equals("show");
                 list.set(id, "on", Boolean.toString(show));
-                return entry.name() + (show ? " shows" : " is hidden");
+                return (entry.name() + (show ? " shows" : " is hidden") + "\n" + off()).strip();
             }
             case "here" -> {
                 if (island.isEmpty()) {

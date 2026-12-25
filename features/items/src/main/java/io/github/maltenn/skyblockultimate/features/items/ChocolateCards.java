@@ -78,7 +78,7 @@ final class ChocolateCards {
         var lines = new ArrayList<Element>();
         row.value().ifPresent(v -> lines.add(Ui.row(p.count() > 1 ? "Worth ×" + p.count() : "Worth",
                 coins(v) + " coins", Tone.NEUTRAL)));
-        if (p.coins() > 0) lines.add(Ui.row("Coins", "-" + coins(p.coins()), Tone.NEUTRAL));
+        if (p.coins() > 0) lines.add(Ui.row("Coins", "−" + coins(p.coins())));
         for (var m : p.materials()) lines.add(Ui.row(m.name(), "×" + shortNumber(m.amount()), Tone.NEUTRAL));
         if (!row.missing().isEmpty()) lines.add(Ui.row("No price", row.missing(), Tone.WARNING));
         row.net().ifPresent(v -> lines.add(Ui.row(v < 0 ? "Loss" : "Gain", coins(Math.abs(v)) + " coins",

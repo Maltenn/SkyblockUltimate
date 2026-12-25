@@ -439,7 +439,7 @@ class FishingNetProfitTest {
         for (int used = 0; used < 99; used++) lost("WHALE_BAIT", 1);
         assertTrue(values.get(FishingTracker.BAIT_LOSS).isEmpty());
         lost("WHALE_BAIT", 1);
-        assertEquals("Whale Bait -10k", values.get(FishingTracker.BAIT_LOSS).orElseThrow());
+        assertEquals("Whale Bait −10k", values.get(FishingTracker.BAIT_LOSS).orElseThrow());
         assertTrue(card().contains("Bait at a loss"));
         replay.prices().bazaar("MAGMA_CORE", 12_000, 10_001);
         gained("MAGMA_CORE", 1);
