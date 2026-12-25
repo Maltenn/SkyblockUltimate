@@ -20,9 +20,25 @@ final class ProfileIcons {
             Map.entry("sword", "iron_sword"), Map.entry("bow", "bow"), Map.entry("pickaxe", "iron_pickaxe"),
             Map.entry("axe", "iron_axe"), Map.entry("hoe", "iron_hoe"), Map.entry("pet", "player_head"),
             Map.entry("head", "player_head"), Map.entry("worth", "gold_ingot"), Map.entry("collection", "book"),
-            Map.entry("back", "arrow"), Map.entry("close", "barrier"), Map.entry("accessory", "emerald"));
+            Map.entry("back", "arrow"), Map.entry("close", "barrier"), Map.entry("accessory", "emerald"),
+            Map.entry("armor", "diamond_chestplate"), Map.entry("equipment", "gold_nugget"),
+            Map.entry("accessories", "emerald"), Map.entry("pets", "bone"), Map.entry("storage", "ender_chest"),
+            Map.entry("museum", "painting"), Map.entry("purse", "gold_nugget"), Map.entry("bank", "gold_ingot"));
 
-    static String id(String type) {
+    /** A row's icon for one item: its kind, for a picture without the item list, and its own id. */
+    static String of(String type, String iconId) {
+        return iconId.isEmpty() ? type : type + "#" + iconId;
+    }
+
+    /** The item's own id, if the row has one; rows saved before that have only the kind. */
+    static Optional<String> item(String icon) {
+        int at = icon.indexOf('#');
+        return at < 0 ? Optional.empty() : Optional.of(icon.substring(at + 1));
+    }
+
+    static String id(String icon) {
+        int at = icon.indexOf('#');
+        String type = at < 0 ? icon : icon.substring(0, at);
         String word = type.substring(type.lastIndexOf(' ') + 1).toLowerCase(Locale.ROOT);
         return "minecraft:" + ICONS.getOrDefault(word, "paper");
     }

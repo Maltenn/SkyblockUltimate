@@ -1184,7 +1184,12 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 return Optional.of(new ItemAppearance("minecraft:player_head", skin, java.util.OptionalInt.empty(), false));
             return items.catalog().appearance("PET");
         }
-        return items.catalog().appearance(key);
+        if (key.startsWith("PET:")) { // SkyblockItem.iconId
+            var skin = itemHooks.bridge().skins().skin(key);
+            return skin.isPresent() ? Optional.of(new ItemAppearance("minecraft:player_head", skin,
+                    java.util.OptionalInt.empty(), false)) : items.catalog().appearance("PET");
+        }
+        return items.catalog().picture(key);
     }
 
     ItemCatalogService items() {

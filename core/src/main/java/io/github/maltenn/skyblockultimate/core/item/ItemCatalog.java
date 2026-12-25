@@ -135,7 +135,9 @@ public final class ItemCatalog {
                     modern = "minecraft:player_head";
                 }
                 String key = id.toUpperCase(Locale.ROOT);
-                items.put(key, new ItemAppearance(modern, skin, color(string(item, "color")), bool(item, "glowing")));
+                if (modern.equals(ItemStandIns.PAPER)) modern = ItemStandIns.of(key, string(item, "category"));
+                items.put(key, new ItemAppearance(modern, skin, color(string(item, "color")), bool(item, "glowing"),
+                        Optional.ofNullable(string(item, "item_model")).filter(model -> !model.isBlank())));
                 // Some head skins are shared (Overflux and the Dungeon Master Key). For a
                 // stand, prefer a deployable to a generic item regardless of catalogue order.
                 skin.flatMap(ItemCatalog::textureHash).ifPresent(hash -> {
@@ -393,6 +395,11 @@ public final class ItemCatalog {
     /** The appearance of a SkyBlock item id, in any letter case. */
     public Optional<ItemAppearance> appearance(String skyblockId) {
         return Optional.ofNullable(items.get(skyblockId.toUpperCase(Locale.ROOT)));
+    }
+
+    /** {@link #appearance}, else a stand-in for the kinds of key the list leaves out: essence, shards, {@code INK_SACK:15}. */
+    public Optional<ItemAppearance> picture(String key) {
+        return appearance(key).or(() -> ItemStandIns.missing(key).map(ItemAppearance::of));
     }
 
     boolean flag(String skyblockId, int bit) {

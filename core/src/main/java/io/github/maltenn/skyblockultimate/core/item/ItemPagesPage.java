@@ -54,6 +54,8 @@ public final class ItemPagesPage extends Component {
     /** A line of a list: the name over where it is. */
     static final float ROW = 22;
     private static final float FIELD = 130;
+    /** Room under the header for the line that says why there is no page. */
+    static final float EMPTY = 20;
     /** Pages drawn on one layer of the game's. */
     private static final int BATCH = 3;
     private static final double GLIDE_MS = 45;
@@ -73,7 +75,10 @@ public final class ItemPagesPage extends Component {
     private Rect[] places = {};
     private int[] lines = {};
     private float content;
-    /** The most pages and the tallest content so far, so the sheet does not jump while words are typed. */
+    /**
+     * The most pages and the tallest content so far: the search box stays where it is while words are
+     * typed, and only the lower edge follows what was found.
+     */
     private int most;
     private float tallest;
 
@@ -167,8 +172,10 @@ public final class ItemPagesPage extends Component {
         place();
         tallest = Math.max(tallest, content);
         float w = across * (COLUMNS * cell + GAP) - GAP + 2 * PAD + GUTTER;
-        float h = Math.min(b.height() - 2 * margin, HEAD + tallest + PAD);
-        sheet = new Rect(Math.round(b.x() + (b.width() - w) / 2), Math.round(b.y() + (b.height() - h) / 2), w, Math.round(h));
+        float room = b.height() - 2 * margin;
+        float full = Math.min(room, HEAD + tallest + PAD);
+        float h = Math.min(room, HEAD + content + PAD);
+        sheet = new Rect(Math.round(b.x() + (b.width() - w) / 2), Math.round(b.y() + (b.height() - full) / 2), w, Math.round(h));
         view = Rect.between(sheet.x() + PAD, sheet.y() + HEAD, sheet.right() - PAD - GUTTER, sheet.bottom() - PAD);
         float right = sheet.right() - PAD;
         if (other != null) {
@@ -201,7 +208,7 @@ public final class ItemPagesPage extends Component {
             lines[i] = line;
             height = Math.max(height, h);
         }
-        content = top + height;
+        content = places.length == 0 ? EMPTY : top + height;
     }
 
     private static boolean list(Page page) {
@@ -226,6 +233,10 @@ public final class ItemPagesPage extends Component {
 
     private float high(Page page) {
         return list(page) ? ROW : cell;
+    }
+
+    Rect sheet() {
+        return sheet;
     }
 
     /** Where a page is on the screen now. It may be out of view. */
@@ -549,7 +560,8 @@ public final class ItemPagesPage extends Component {
         float x = sheet.x() + PAD;
         text(out, shown.title(), x, sheet.y() + 8, 80, TextStyle.TITLE, ThemeTokens.ACCENT_TEXT);
         x += ctx.measurer().width(shown.title(), TextStyle.TITLE) + 7;
-        text(out, shown.summary(), x, sheet.y() + 8, field.bounds().x() - 6 - x, TextStyle.CAPTION, ThemeTokens.TEXT_SECONDARY);
+        float room = field.bounds().x() - 6 - x;
+        text(out, whole(shown.summary(), room), x, sheet.y() + 8, room, TextStyle.CAPTION, ThemeTokens.TEXT_SECONDARY);
         field.paint(out, ctx);
         if (other != null) other.paint(out, ctx);
         if (places.length == 0) {
@@ -576,6 +588,15 @@ public final class ItemPagesPage extends Component {
             out.fillRect(thumb.x(), thumb.y(), thumb.width(), thumb.height(), 0,
                     theme.color(hot ? ThemeTokens.TEXT_SECONDARY : ThemeTokens.TEXT_MUTED));
         }
+    }
+
+    /** As many of the parts between the dots as have room: a number cut in half says nothing. */
+    private String whole(String summary, float room) {
+        String kept = summary;
+        for (int dot; context.measurer().width(kept, TextStyle.CAPTION) > room && (dot = kept.lastIndexOf(" · ")) > 0;) {
+            kept = kept.substring(0, dot);
+        }
+        return kept;
     }
 
     /** One kind after the other: in turns, icons, veils and numbers would need a layer each for the game. */
@@ -693,7 +714,12 @@ public final class ItemPagesPage extends Component {
         float noteWidth = context.measurer().width(note, TextStyle.CAPTION);
         ColorRef noteColor = lit && p.opens() ? ThemeTokens.ACCENT_TEXT
                 : !lit && p.tone() != Tone.NEUTRAL ? p.tone().text() : ThemeTokens.TEXT_MUTED;
-        text(out, p.title(), at.x() + 2, at.y() + 2, at.width() - noteWidth - 8, TextStyle.MEDIUM,
+        // Where both have no room the note gives way: without its name a page says nothing. What a press
+        // does stays whole; the name was read before pointing at it.
+        float room = at.width() - 4;
+        if (!lit) noteWidth = Math.clamp(room - 4 - context.measurer().width(p.title(), TextStyle.MEDIUM), 0, noteWidth);
+        else room -= noteWidth + 4;
+        text(out, p.title(), at.x() + 2, at.y() + 2, room, TextStyle.MEDIUM,
                 p.size() == 0 && !lit ? ThemeTokens.TEXT_SECONDARY : ThemeTokens.TEXT);
         text(out, note, at.right() - 2 - noteWidth, at.y() + 2, noteWidth + 1, TextStyle.CAPTION, noteColor);
     }

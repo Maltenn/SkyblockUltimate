@@ -458,8 +458,11 @@ are checked in the game by the client game test.
   `ENCHANTMENT_GLINT_OVERRIDE` components; stacks are cached per id and dropped when a new list
   arrives. `/sbu status` shows an "Items" line. The format of the list was written from
   knowledge of the API and could not be fetched from the cloud; the parser is lenient (unknown
-  entries are skipped and counted). Not done: textures from texture packs (Catharsis), and the
-  item's own `item_model` should Hypixel add one.
+  entries are skipped and counted). While Hypixel's resource pack is loaded, `ITEM_MODEL` is set from the
+  list's `item_model` (stacks are built again after a resource reload). About 1,060 entries have the material
+  `PAPER` and only that model; `core.item.ItemStandIns` gives them a fitting game item for when the pack is
+  not there, and `ItemCatalog.picture` does so for keys the list leaves out (essence, shards, `INK_SACK:15`).
+  Not done: textures from texture packs (Catharsis).
 - **Every vanilla element.** `core.hud.VanillaLayout` computes all ten rectangles from vanilla's
   layout rules plus a `State` the platform measures once per tick (`VanillaHudRects.tick`): boss
   bar count (`BossHealthOverlayMixin` hands over the overlay when the game creates it, since the
