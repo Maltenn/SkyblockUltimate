@@ -174,7 +174,7 @@ users can rebuild or restyle it (architecture §8.1).
 
 ### 1. HUD, customization and general QoL
 
-**Status (2026-12-25):** open: "what's new" in the settings, one combined pack for settings, layouts and rules together, movable vanilla elements beyond their saved positions (#26). Lines of the scoreboard: `/sbu scoreboard edit`.
+**Status (2026-12-25):** open: "what's new" in the settings, movable vanilla elements beyond their saved positions (#26). Lines of the scoreboard: `/sbu scoreboard edit`.
 
 Our main difference from SkyHanni, Skyblocker and SBO: everything below is built on the same
 Values, Triggers and Actions that users get.
@@ -198,7 +198,7 @@ Values, Triggers and Actions that users get.
 
 ### 2. Economy and prices
 
-**Status (2026-12-25):** built, fee calculator included (`/sbu fee`). Open: how many Bazaar order slots are left, and a purse check before the Dark Auction (#27).
+**Status (2026-12-25):** built, fee calculator included (`/sbu fee`). Open: how many Bazaar order slots are left, which needs a recording (#27).
 
 | Rank | Feature | Value | Effort | Needs | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -268,7 +268,7 @@ Values, Triggers and Actions that users get.
 
 ### 6. Garden and farming
 
-**Status (2026-12-25):** built except mutation recipes and chip prices (#31).
+**Status (2026-12-25):** built; chip prices wait for a recording of Manage Chips (#31, #1437).
 
 | Rank | Feature | Value | Effort | Needs | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -366,7 +366,7 @@ Values, Triggers and Actions that users get.
 
 ### 12. The Rift
 
-**Status (2026-12-25):** built except the Montezuma soul pieces (#37).
+**Status (2026-12-25):** built, soul pieces not checked live (#37, #1437).
 
 | Rank | Feature | Value | Effort | Needs | Notes |
 | --- | --- | --- | --- | --- | --- |

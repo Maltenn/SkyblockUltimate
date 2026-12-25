@@ -213,6 +213,11 @@ Read the last one before picking up anything the other side started.
   their colours through `ColorCodes`. A full visitor queue is `garden.visitor_queue_full`. Rarities come from NotEnoughUpdates item lore, not SkyHanni-REPO's sea creatures.
   Facts that the guides correct (#1423) are overridden in the build tools (`tools/recipes`, `tools/fairysouls`), so a rebuild keeps them.
 
+- **Second wave of open issues (#1437, 2026-12-25):** `/sbu pack` shares settings, look, HUD places, widgets, rules and waypoints as one code or file, with a backup and Undo;
+  a new setting that is private, online, guards items or sends something must be kept out in `core/pack/PackPolicy` (its test stops on suspicious names).
+  Coins after the Bazaar tax come from the experimental `api.price.BazaarTax`, never from a rate of a feature's own. Magical Power is called Accessory Power (AP) in
+  everything players read; ids keep `magical_power` and `mp`. New: `garden.mutations`, `garden.chips` (menu text assumed), `world.montezuma`, the entry money of the Dark Auction.
+
 - **Second text audit (#1429, 2026-12-24/25):** all game text added since 2026-12-21, checked against Marc's recordings and nine mods:
   [report](docs/audits/2026-12-24/text/README.md). What nobody could prove, most players first, with a walk that settles it:
   [docs/unproven-text.md](docs/unproven-text.md) (built by `tools/playtest/unproven.py`; add a row for new unproven text). Ids of renamed books and shards:

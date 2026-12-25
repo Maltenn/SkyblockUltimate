@@ -1591,7 +1591,7 @@ except the chance of Ashwreath and Lonelily, where the guide's 15% and 6% stand.
 
 Beside **Manage Chips** (`/chips`) a card lists what each chip needs next, cheapest level first and green when your Sowdust is enough. A chip at its
 cap (level 10 or 15) needs copies of itself: the card says how many and what they cost on the Bazaar. Point at a chip for what is missing, how
-long that takes at your [Sowdust pace](#sowdust-pace-gardensowdust), what SkyMart (Brass) or Anita (Gold medals) ask instead, and the Sowdust from this cap to the next.
+long that takes at your [Sowdust pace](#farming-alerts-gardenpest_cooldown-gardenmilestone_alert-gardensowdust-gardenseason_perk), what SkyMart (Brass) or Anita (Gold medals) ask instead, and the Sowdust from this cap to the next.
 On Ironman the Bazaar price is left out. Nothing shows outside this menu.
 
 **Where the numbers come from.** The price of a level is read from the chip's own lore, never guessed: without a price there the chip has no level
