@@ -270,9 +270,12 @@ final class BurrowTracker {
         return all;
     }
 
-    /** Burrows belong to the player and stay after a lobby change. Half-seen ones do not. */
+    /**
+     * Burrows belong to the player and stay after a lobby change. Half-seen ones do not. The found ones stay in the
+     * sample window too: their particles in the next lobby are more of the same, not a second burrow beside them.
+     */
     void leave() {
-        clusters.clear();
+        clusters.removeIf(c -> c.block == null);
         for (Cluster c : confirmed.values()) c.near = -1;
     }
 
