@@ -19,10 +19,36 @@ public record RoomFrame(int x, int top, int z, int degrees) {
                 new Vec3(east, top, south), new Vec3(west, top, south));
     }
 
-    static RoomFrame resolve(List<Vec3> corners, Set<Vec3> clay) {
-        if (clay.size() != 1) return null;
-        var p = clay.iterator().next();
-        return new RoomFrame((int) p.x(), (int) p.y(), (int) p.z(), corners.indexOf(p) * 90);
+    static RoomFrame at(List<Vec3> corners, int degrees) {
+        var p = corners.get(degrees / 90);
+        return new RoomFrame((int) p.x(), (int) p.y(), (int) p.z(), degrees);
+    }
+
+    /**
+     * The ways a room of this shape can lie on these cells, in degrees. An L has one, shown by the missing cell. A long room
+     * has two and a square four, and only the blue clay tells which: Skyblocker, Odin and IllegalMap all look for it at
+     * every corner. Empty for cells that do not fit the shape.
+     */
+    static List<Integer> turns(String shape, Set<Integer> cells) {
+        int west = 6, east = 0, north = 6, south = 0;
+        for (int cell : cells) {
+            west = Math.min(west, cell % 6);
+            east = Math.max(east, cell % 6);
+            north = Math.min(north, cell / 6);
+            south = Math.max(south, cell / 6);
+        }
+        int wide = east - west + 1, deep = south - north + 1;
+        if (shape.equals("L")) {
+            if (wide != 2 || deep != 2) return List.of();
+            var around = List.of(north * 6 + west, north * 6 + east, south * 6 + east, south * 6 + west);
+            int missing = 0;
+            while (cells.contains(around.get(missing))) if (++missing == 4) return List.of();
+            return List.of((missing + 3) % 4 * 90);
+        }
+        if (cells.size() != wide * deep) return List.of();
+        if (wide == deep) return wide <= 2 ? List.of(0, 90, 180, 270) : List.of();
+        if (wide > 1 && deep > 1) return List.of();
+        return wide > 1 ? List.of(0, 180) : List.of(90, 270);
     }
 
     public Vec3 toRelative(Vec3 world) {

@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.item.ClientMenus;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.core.item.MenuSearchState;
+import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.item.SearchBox;
 import io.github.maltenn.skyblockultimate.platform.item.SlotWidgets;
 import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
@@ -108,7 +109,7 @@ public final class ClientMenuScreen extends ContainerScreen implements ClientOnl
             if (slot.container == menu.getContainer() && widget.isMouseOver(event.x(), event.y())) {
                 // MouseHandler flags even rapid clicks on different slots as double clicks.
                 lastSlot = slot.index;
-                if (doubleClick && previous == lastSlot && lastButton == button) return true;
+                if (doubleClick && previous == lastSlot && lastButton == button && !handle.rapidClicks()) return true;
                 lastButton = button;
                 handle.click(slot.index, button);
                 break;
@@ -154,6 +155,20 @@ public final class ClientMenuScreen extends ContainerScreen implements ClientOnl
 
     /** Where the search box was last drawn, for the client game test. */
     public Rect searchBox() { return box; }
+
+    void drawHints(GuiGraphicsExtractor graphics) {
+        if (broken) return;
+        try {
+            for (var widget : SlotWidgets.of(this)) {
+                if (widget.slot().container != menu.getContainer()) continue;
+                var hint = handle.hint(widget.slot().index);
+                if (hint.isPresent()) ItemHooks.mark(graphics, widget, hint.get());
+            }
+        } catch (RuntimeException | LinkageError error) {
+            broken = true;
+            LoggerFactory.getLogger("skyblockultimate").warn("Menu marks unavailable", error);
+        }
+    }
 
     void drawSearch(GuiGraphicsExtractor graphics, HudHost hud) {
         box = Rect.EMPTY;

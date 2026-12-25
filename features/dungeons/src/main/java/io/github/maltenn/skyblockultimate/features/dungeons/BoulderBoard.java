@@ -6,8 +6,19 @@ import io.github.maltenn.skyblockultimate.features.dungeons.BoulderSolver.Push;
 /** Origin is the corner block of (0,0). Depth points towards the entrance.
  * Facing the goal, right is (dz, -dx) in the XZ plane. */
 record BoulderBoard(long boxes, int x, int z, int dx, int dz, int floor, boolean exact) {
+    /** The board of the known room. Source: Skyblocker Boulder.java and Odin BoulderSolver.kt. */
+    static BoulderBoard in(RoomFrame frame) {
+        Vec3 corner = PuzzleRoom.world(frame, 25, 0, 25), next = PuzzleRoom.world(frame, 25, 0, 24);
+        return new BoulderBoard(0, (int) corner.x(), (int) corner.z(), (int) (next.x() - corner.x()),
+                (int) (next.z() - corner.z()), 0, true);
+    }
+
     boolean has(int row, int col) {
         return (boxes & 1L << (row * 7 + col)) != 0;
+    }
+
+    BoulderBoard on(int y) {
+        return new BoulderBoard(boxes, x, z, dx, dz, y, exact);
     }
 
     BoulderBoard with(long mask) {

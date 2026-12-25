@@ -44,6 +44,8 @@ final class RolePlanner {
     private final Set<Integer> given = new HashSet<>();
     private final Map<Integer, Long> leaving = new HashMap<>();
     private int branch = -1, target = -1, here = -1;
+    /** The room whose secrets the player was last asked to take while standing in it. */
+    private int asked = -1;
     private View view;
     private Map<Integer, List<Link>> links;
     private Ways ways;
@@ -51,7 +53,7 @@ final class RolePlanner {
     void reset() {
         given.clear();
         leaving.clear();
-        branch = target = here = -1;
+        branch = target = here = asked = -1;
     }
 
     /** Null when the role asks for nothing the map can show. */
@@ -62,6 +64,14 @@ final class RolePlanner {
         links = links();
         ways = walk(own, false);
         watch(own, time);
+        var step = choose(own, need);
+        // Nobody else may be at Blood, and it opens the boss.
+        if (step == null && need.camping >= 0 && !need.cleared) step = toBlood(own);
+        asked = step != null && step.id().equals("role_secrets") && step.tile() == own ? own : -1;
+        return step;
+    }
+
+    private RoleStep choose(int own, Need need) {
         if (need.enough && !need.cleared && need.role != SpeedrunRole.CAMP) return toBlood(own);
         if (need.enough) return null;
         if (need.role.rushes && need.camping < 0) return rush(own, need);
@@ -117,11 +127,14 @@ final class RolePlanner {
         return List.copyOf(doors);
     }
 
-    /** Leaving a cleared room for a while says that its other secrets are not wanted. */
+    /**
+     * Leaving a room for a while although its secrets were asked for says that they are not wanted. Leaving it because
+     * the way led on, as in a rush or to the end of a branch, says nothing.
+     */
     private void watch(int own, long time) {
         if (own != here) {
             var left = here < 0 ? null : at(here);
-            if (left != null && left.state() == State.WHITE) leaving.put(left.first(), time);
+            if (left != null && left.state() == State.WHITE && asked >= 0 && room(asked) == left.first()) leaving.put(left.first(), time);
             here = own;
         }
         leaving.remove(own);

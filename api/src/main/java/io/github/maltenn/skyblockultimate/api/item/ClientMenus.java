@@ -39,7 +39,9 @@ public interface ClientMenus {
         default void sent(int slot) {}
         /** Advances one tick while open. */
         default void tick() {}
-        /** Optional mark for hosts that support slot decorations. */
+        /** True when each press of a fast double click on one slot counts, as in a server menu. */
+        default boolean rapidClicks() { return false; }
+        /** A mark drawn over this chest slot, asked every frame. */
         default Optional<SlotDecoration> hint(int slot) { return Optional.empty(); }
         /** Text of a search box above the menu. Empty for no box. */
         default Optional<String> searchText() { return Optional.empty(); }

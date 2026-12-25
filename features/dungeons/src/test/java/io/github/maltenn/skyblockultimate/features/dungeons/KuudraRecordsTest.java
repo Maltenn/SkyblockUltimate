@@ -65,6 +65,10 @@ class KuudraRecordsTest {
         game.ticks(2);
     }
 
+    private String command(String text) {
+        return game.services().modCommands().run(text).text();
+    }
+
     private void finish() {
         now += 151400;
         cue(DOWN);
@@ -101,6 +105,9 @@ class KuudraRecordsTest {
         assertTrue(content(values).toString().contains("2:31.4"));
         chest("Paid Chest Chest", "Reward");
         assertEquals(1000L, paid.getFirst().get("coins"));
+        assertEquals("T5: 1 run · best 2:31.4 · typical 2:31.4 · last 2:31.4 (1k)", command("kuudra"));
+        assertEquals("No T4 runs yet.", command("kuudra 4"));
+        assertTrue(command("kuudra six").contains("Type a tier"));
         settings.set(CHEST, false);
         assertEquals(1000L, values.get(OFFER).orElseThrow());
         healthy();

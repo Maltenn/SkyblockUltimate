@@ -93,6 +93,10 @@ public final class SkyblockValues {
     public static final ValueKey<String> ARMOR_STACK_SYMBOL = ValueKey.of("skyblock.armor_stack_symbol", String.class);
     /** Rift seconds remaining on the latest readable bar. */
     public static final ValueKey<Long> RIFT_SECONDS = ValueKey.of("skyblock.rift_seconds", Long.class);
+    /** Secrets found in the dungeon room you are in, by anyone, while the action bar shows them. */
+    public static final ValueKey<Long> ROOM_SECRETS_FOUND = ValueKey.of("skyblock.room_secrets_found", Long.class);
+    /** All secrets of the dungeon room you are in, beside {@link #ROOM_SECRETS_FOUND}. */
+    public static final ValueKey<Long> ROOM_SECRETS_TOTAL = ValueKey.of("skyblock.room_secrets_total", Long.class);
     /** Title-cased race name while the timer is visible. */
     public static final ValueKey<String> RACE = ValueKey.of("skyblock.race", String.class);
     /** Elapsed milliseconds shown on the race timer. */

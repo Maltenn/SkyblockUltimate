@@ -297,7 +297,7 @@ class TermSoundsTest {
         session.tick();
         assertTrue(reactions.isEmpty());
         session.tick();
-        assertEquals(13, Collections.frequency(reactions, TermReaction.CLICK));
+        assertEquals(9, Collections.frequency(reactions, TermReaction.CLICK));
         assertEquals(TermReaction.DONE, reactions.getLast());
         session.start("order");
         session.tick();
@@ -305,6 +305,6 @@ class TermSoundsTest {
         session.close();
         session.tick();
         session.tick();
-        assertEquals(14, reactions.size());
+        assertEquals(10, reactions.size());
     }
 }

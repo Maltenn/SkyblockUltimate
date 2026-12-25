@@ -435,14 +435,15 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Water Board](dungeons.md#water-board-dungeonswater_board) | `dungeon.water_board_` values `state`, `next`, `next_in`, `steps_left`, `finish`, `gates` | `dungeons.water_board.enabled`, `.marks`, `.path`, `.preview`, `.hud`, `.color_next`, `.color_later` |
 | [Ice Fill](dungeons.md#ice-fill-dungeonsice_fill-issue) | Board, cells left, route status and unread obstacles | `dungeons.ice_fill.enabled`, `.hud`, `.route`, `.ahead`, `.full_route`, `.turn_marks`, `.color_route`, `.color_next` |
 | [Simon Says](dungeons.md#simon-says-dungeonssimon_says-446) | Stage, sequence, next press, repair and uncertainty | `dungeons.simon_says.enabled`, `.hud`, `.marks`, `.ahead`, `.numbers`, `.fill`, `.alert_wrong`, `.sound`, `.color_next`, `.color_later` |
-| [Dungeonbreaker](dungeons.md#dungeonbreaker-dungeonsbreaker) | Charges and refill estimate | `dungeons.breaker.enabled`, `.card`, `.slot`, `.slot_everywhere`, `.show_full`, `.empty_line` |
+| [Dungeonbreaker](dungeons.md#dungeonbreaker-dungeonsbreaker) | Charges and refill estimate | `dungeons.breaker.enabled`, `.card`, `.slot`, `.slot_everywhere`, `.show_full`, `.empty_line`, `.hide_lines` |
 | [Blessings](dungeons.md#blessings-dungeonsblessings) | Team levels, recent gains and finder | `dungeons.blessings.enabled`, `.hud`, `.finder`, `.flash_seconds`, `.show_life`, `.show_stone`, `.show_wisdom`, `.alert_time` |
 | [Room marks](#room-marks) | Your marks, the secrets of the current room and the way to the next | `dungeons.room_marks` and `dungeons.rooms` |
 | [Dungeon rooms](#dungeon-rooms) | Entered room names and optional line | `dungeons.rooms.enabled` and `.map_names` on, `.hud` off |
-| [Dungeon map](#dungeon-map-954) | Magical Map grid and legend | `dungeons.map.enabled`, `.hud`, `.cell` (6–16, default 10), `.legend`, `.players`, `.own_arrow`, `.checkmarks`, `.unopened`, `.puzzle_names`, `.hide_in_boss` (switches default on) |
+| [Dungeon map](#dungeon-map-954) | Magical Map grid and legend | `dungeons.map.enabled`, `.hud`, `.cell` (6–16, default 10), `.legend`, `.players`, `.heads`, `.leap_names`, `.secrets`, `.own_arrow`, `.checkmarks`, `.unopened`, `.puzzle_names`, `.hide_in_boss` (switches default on), `.color_<kind>` for eight kinds of room |
 | [Room done](#dungeon-map-954) | Personal map checks | `dungeons.map.room_done` (`off`, `cleared`, `both`, default `secrets`), `.room_done_line` (on), `.room_done_sound` (SoundChoice, default `none`, invalid entries are silent) |
 | [Dungeon copilot](dungeons.md#dungeon-copilot-dungeonscopilot) | One next action | `dungeons.copilot.enabled`, `.hud`, `.alert`, `.ready_up`, `.keys_and_doors`, `.puzzles`, `.blood_everyone`, `.score_check`, `.target_score`, `.boss`, `.chests`, `.distances` |
 | [Speedrun roles](dungeons.md#speedrun-roles-dungeonsroles) | Your job and the way to it | `dungeons.roles.enabled`, `.role`, `.line`, `.map_mark`, `.boss_jobs` |
+| [Boss phases](dungeons.md#boss-phases-dungeonsboss_guide) | What to do in a boss phase | `dungeons.boss_guide.enabled`, `.phases`, `.countdown`, `.class_jobs`, `.ultimate` |
 | [Finished runs](dungeons.md#croesus-dungeonscroesus-216) | `dungeon.croesus_finished` counts exhausted Catacombs runs on the current Croesus page and clears on close | `dungeons.croesus.finished` defaults to `dim`, or choose `keep` |
 | [Architect's First Draft](dungeons.md#puzzle-status-dungeonspuzzle_status) | `dungeon.drafts_owned` gives the known count at the preferred location (inventory first, then sacks). `dungeons.draft_available` carries `puzzle`, `player`, `where` (`inventory` or `sacks`) | `dungeons.puzzle_status.draft` defaults on |
 | [Puzzles](dungeons.md#puzzle-status-dungeonspuzzle_status) | Puzzle states and who solved them | `dungeons.puzzle_status.enabled`, `.hud`, `.who`, `.hide_done`, `.before_run` |
@@ -457,7 +458,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Class milestones](dungeons.md#class-milestones-dungeonsclass_milestone-782) | Step on the score card or a separate card with the next known target. Details show the last amount and team share. | `dungeons.class_milestone.enabled`, `.hud`, `.boss_warn`, `.sound`, `.summary_line`, `.show_after` |
 | [Save animation](dungeons.md#save-animation-dungeonssave_animation) | Local totem effect anywhere on SkyBlock. Boolean `dungeon.save_animation_available` reports hook health. Trigger `dungeon.save_animation` supplies `saver` (`bonzo`, `spirit`, `phoenix` or `remnant`) | `dungeons.save_animation.enabled` off by default. `.bonzo`, `.spirit`, `.phoenix`, `.remnant`, `.item`, `.particles` on. `.sound` defaults to `game:minecraft:item.totem.use 50%` and accepts a custom file or `none` |
 | [Invincibility](dungeons.md#invincibility-dungeonsinvincibility-488) | Save window, mask and Phoenix cooldowns, inferred worn mask and swap hint | `dungeons.invincibility.enabled`, `.hud`, `.title`, `.sound`, `.ready_alert`, `.swap_hint`, `.item_bar`, `.item_text`, `.tooltip`, `.bonzo_cooldown`, `.spirit_cooldown`, `.phoenix_cooldown`, `.bonzo_invincible`, `.spirit_invincible`, `.phoenix_invincible`, `.mage_reduction`, `.learn`, `.phoenix` |
-| [Tick timers](dungeons.md#tick-timers-dungeonstick_timers-issue) | F7 and M7 Storm pads, lightning and purple pillar, Goldor ticks, start countdowns and phase and run lag | `dungeons.tick_timers.enabled`, `.hud`, `.storm`, `.lightning`, `.pillar`, `.pillar_alert`, `.goldor`, `.necron`, `.unit`, `.start_alert`, `.title`, `.sound`, `.cycle_sound`, `.goldor_warn_sound`, `.warn_ticks`, `.storm_cycle_ticks`, `.lightning_ticks`, `.pillar_ticks`, `.goldor_start_ticks`, `.goldor_cycle_ticks`, `.necron_start_ticks` |
+| [Tick timers](dungeons.md#tick-timers-dungeonstick_timers-issue) | F7 and M7 Storm pads, lightning and purple pillar, Goldor ticks, start countdowns and phase and run lag | `dungeons.tick_timers.enabled`, `.hud`, `.storm`, `.lightning`, `.pillar`, `.pillar_alert`, `.crushes`, `.goldor`, `.necron`, `.unit`, `.start_alert`, `.title`, `.sound`, `.cycle_sound`, `.goldor_warn_sound`, `.warn_ticks`, `.storm_cycle_ticks`, `.lightning_ticks`, `.pillar_ticks`, `.goldor_start_ticks`, `.goldor_cycle_ticks`, `.necron_start_ticks` |
 | [Spring Boots](dungeons.md#spring-boots-dungeonsspring_boots) | Charge steps and your measured jump height while charging. Ready call during Maxor | `dungeons.spring_boots.enabled`, `.hud`, `.alert_where`, `.ready_steps`, `.ready_height`, `.title`, `.sound`, `.gap_ms`, `.forget` |
 | [Kuudra splits](dungeons.md#kuudra-splits-dungeonskuudra_splits) | Phase and run times against your bests per tier, pace, server ticks and lag | `dungeons.kuudra_splits` with `enabled`, `hud`, `lines`, `summary`, `ticks`, `best_sound`, `result_seconds` |
 | [Kuudra history](dungeons.md#kuudra-history-dungeonskuudra_records) | Runs, times, trend, unfinished attempts and paid chest offers per tier | `dungeons.kuudra_records` with `enabled`, `hud`, `on_isle`, `result_seconds`, `chest` |
@@ -466,8 +467,8 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Terminal practice](dungeons.md#terminal-practice-dungeonsterm_practice) | `/sbu practice` opens six local boards or a four-board section | `dungeons.term_practice.enabled`, `.ping`, `.jitter`, `.melody_speed`, `.best_line` |
 | [Goldor tasks](dungeons.md#goldor-tasks-dungeonsterminal_hud-758) | Section, counter, device, gate, nearest open task and player tally | `dungeons.terminal_hud.enabled`, `.hud`, `.compact`, `.tally`, `.nearest`, `.marks`, `.mark_terminals`, `.mark_levers`, `.mark_devices`, `.max_marks`, `.alert_last`, `.sound` |
 | [Target Practice and Lights On](dungeons.md#devices-dungeonsdevices-870) | Live target, hits and off levers at the device | `dungeons.devices.enabled`, `.hud`, `.targets`, `.lights`, `.marks_hit`, `.color_target`, `.color_hit`, `.color_lever` |
-| [King relics](dungeons.md#king-relics-dungeonsrelics) | Marks the cauldron for the relic you carry in M7 and times its placement | `dungeons.relics.enabled`, `.beam`, `.outline`, `.timer`, `.guide_line`, `.line`, `.best_sound` |
-| [M7 dragons](dungeons.md#m7-dragons-dungeonsm7_dragons) | Shows spawn times, your split target, health and fifth-dragon warnings | `dungeons.m7_dragons.enabled`, `.hud`, `.boxes`, `.timers`, `.health_labels`, `.guide_line`, `.title`, `.danger`, `.sound`, `.kill_line`, `.unit`, `.order`, `.side`, `.healer_side`, `.split_ticks`, `.split_power` |
+| [King relics](dungeons.md#king-relics-dungeonsrelics) | Marks the cauldron for the relic you carry in M7 and times its placement | `dungeons.relics.enabled`, `.spots`, `.spawn_ticks`, `.beam`, `.outline`, `.timer`, `.guide_line`, `.line`, `.best_sound` |
+| [M7 dragons](dungeons.md#m7-dragons-dungeonsm7_dragons) | Shows spawn times, your split target, health and fifth-dragon warnings | `dungeons.m7_dragons.enabled`, `.hud`, `.boxes`, `.timers`, `.health_labels`, `.guide_line`, `.title`, `.danger`, `.sound`, `.kill_line`, `.unit`, `.order`, `.together`, `.side`, `.healer_side`, `.split_ticks`, `.split_power`, `.split_power_purple`, `.missed_line`, `.spray`, `.hide_tint` |
 | [Totem of Corruption](combat-fishing.md#totem-of-corruption-fishingtotem-424) | Remaining time and meter, owner, distance, range, catches and nearby count | `fishing.totem` with `.hide_particles`, `.hud`, `.own_only`, `.range`, `.ring`, `.label`, `.ring_color`, `.warn_seconds`, `.warn_sound` and `.range_warning` |
 | [Maddox](combat-fishing.md#slayer-rewards-and-maddox-430-combatslayer_rewards) | Unclaimed Slayer levels by line, seconds without a quest and phone cooldown | `combat.slayer_rewards` with `.hud`, `.menu_marks`, `.color`, `.claim_reminder`, `.quest_reminder`, `.on_kill`, `.on_fail`, `.delay_seconds` and `.sound` |
 | [Wrong quest](combat-fishing.md#wrong-quest-warnings-570-combatslayer_wrong) | Wrong area, wrong target, kills not counting and no-quest warnings, Maddox menu marks | `combat.slayer_wrong` with `.title`, `.sound`, `.chat`, `.arrival`, `.row`, `.wrong_target`, `.uncounted`, `.no_quest`, `.menu_marks`, `.kills`, `.uncounted_kills`, `.cooldown_seconds`, `.grace_seconds`, `.learned` |
@@ -1244,7 +1245,8 @@ for B and C. Rules can use `timers.started`, `timers.paused`, `timers.finished`,
 [Chest profit](dungeons.md#chest-profit-dungeonschest_profit) publishes `dungeon.chest_best`
 and `dungeon.chest_best_profit` for a positive winner, `dungeon.chest_second` for a recommended
 second tier, `dungeon.chest_open_profit` while the open cost is known, and the flags
-`dungeon.chest_incomplete` and `dungeon.chest_rerolled`. A minimum can include partial loot.
+`dungeon.chest_incomplete` and `dungeon.chest_rerolled`. `dungeon.croesus_expiring` (`count`, `seconds`) fires
+once before unopened Croesus runs are lost. A minimum can include partial loot.
 `dungeon.chest_profit_ready` fires once when the run icons are read (`best`, `profit`, `chests`,
 `floor`). Without a winner the name is empty and profit is zero. `dungeon.chest_valuable`
 fires once per qualifying drop per run (`name`, `value`) when the alert threshold is positive.
@@ -1290,7 +1292,7 @@ The `dungeon.rare_room_possible` trigger carries `room`, `puzzles`, `floor` and
 
 [Tick timers](dungeons.md#tick-timers-dungeonstick_timers-issue) supplies `dungeon.tick_phase`,
 `dungeon.tick_next`, `dungeon.tick_count`, `dungeon.tick_cycles`, `dungeon.tick_lightning`,
-`dungeon.tick_pillar`, `dungeon.tick_lag`,
+`dungeon.tick_pillar`, `dungeon.tick_crushes`, `dungeon.tick_lag`,
 `dungeon.tick_lag_run` and `dungeon.tick_source`. Rules can use `dungeon.tick_phase_start`,
 `dungeon.tick_countdown_done`, `dungeon.tick_cycle`, `dungeon.tick_storm` and `dungeon.tick_phase_end`.
 
@@ -1338,7 +1340,7 @@ Terminal practice supplies `dungeon.practice_open`, `dungeon.practice_last`, `du
 Goldor tasks supplies `dungeon.p3_section`, `dungeon.p3_done`, `dungeon.p3_total`, `dungeon.p3_left`, `dungeon.p3_terminals_left`, `dungeon.p3_levers_left`, `dungeon.p3_device_done`, `dungeon.p3_gate`, `dungeon.p3_state`, `dungeon.p3_nearest`, `dungeon.p3_nearest_name` and `dungeon.p3_nearest_distance`. Rules can use `dungeon.p3_task_done`, `dungeon.p3_last_task`, `dungeon.p3_gate_destroyed`, `dungeon.p3_section_done` and `dungeon.p3_phase_done`.
 
 Devices supplies `dungeon.device_at`, `dungeon.device_state`, `dungeon.target_hits`, `dungeon.target_up` and `dungeon.lights_left`. Rules can use `dungeon.target_hit` (hits, seconds), `dungeon.device_done` (device, by_you, how, seconds, hits for Target Practice) and `dungeon.device_reset` (device, hits).
-King relics supplies `dungeon.relic_current`, `dungeon.relic_seconds`, `dungeon.relic_last`, `dungeon.relic_last_seconds`, `dungeon.relic_last_ticks`, `dungeon.relic_best` and `dungeon.relic_delta`. Rules can use `dungeon.relic_picked`, `dungeon.relic_placed` and `dungeon.relic_lost`.
+King relics supplies `dungeon.relic_spawn_ticks`, `dungeon.relic_current`, `dungeon.relic_seconds`, `dungeon.relic_last`, `dungeon.relic_last_seconds`, `dungeon.relic_last_ticks`, `dungeon.relic_best` and `dungeon.relic_delta`. Rules can use `dungeon.relic_picked`, `dungeon.relic_placed` and `dungeon.relic_lost`.
 
 [Clean dungeon view](dungeons.md#clean-dungeon-view-dungeonscleanup) publishes `dungeons.cleanup_active` (Boolean, any limit requested), `dungeons.cleanup_hidden` (Long, props and splashes hidden since startup), `dungeons.cleanup_end` (Boolean, clean end running) and `dungeons.cleanup_available` (Boolean, entity hook working). These refresh every second. `dungeons.boss_defeated` (Boolean) turns true at the floor’s death cue or run summary even with clean end off and resets on transfer. All clear on stop.
 
@@ -2219,9 +2221,9 @@ Under `dungeons.room_marks`, `enabled`, `placed` (own and imported), `secrets` (
 | Value or trigger | Meaning |
 | --- | --- |
 | `dungeon.room_marks` | Placed and imported here, in packs that are on |
-| `dungeon.room_known_secrets` | Learned here with enough finds to show |
-| `dungeon.room_known_left` | Known or built in and still untaken this run, zero in a green room |
-| `dungeon.room_route_secrets` | Secrets on the way kept for this room |
+| `dungeon.room_known_secrets` | Learned here with enough finds to show, without levers |
+| `dungeon.room_known_left` | Known or built in and still untaken this run, without levers; never more than the action bar leaves, zero in a green room |
+| `dungeon.room_route_secrets` | Secrets of this room that your own ways lead to |
 | `dungeon.tracked_secret` | Blocks to where the Secret Tracker pointed (`dungeons.secret_tracker`) |
 | `dungeons.room_secret_learned` | New spot, with `room`, `kind`, `known` |
 | `dungeons.room_secret_taken` | Repeat find on a later run, with `room`, `kind`, `left` |
@@ -2257,6 +2259,7 @@ Values clear outside an identified room. Loading, entering and importing fire no
 | `dungeon.map_room_state` | Current discovered room state, `discovered`, `white`, `green` or `failed` |
 | `dungeon.map_marks_unsure` | True on a marker count mismatch |
 | `dungeon.map_blood_open` | True after Blood appears |
+| `skyblock.room_secrets_found`, `skyblock.room_secrets_total` | Secrets of the room you are in, from the action bar, absent in rooms without a count |
 | `dungeons.map_room_state` | Trigger on changed checks of known rooms, with `type`, `state`, zero-based `tile` (x,y) and optional `puzzle` |
 | `dungeons.room_done` | Once per new check in your room or the one left within two seconds, even with `room_done` off. Fields are `state` (`white` or `green`), `type` as in `dungeon.map_room`, and `room` only when known. Requires the map feature. |
 

@@ -2,9 +2,10 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 
 import java.util.random.RandomGenerator;
 
-// Four playable rows and the default ten-tick beat still need live timing.
+// Three rows since SkyBlock 0.27.2 (6 Oct 2026, community wiki "Terminal"), and in Odin MelodySim.kt with a step every
+// ten ticks. The beat still needs live timing.
 final class PracticeMelody {
-    static final int ROWS = 4;
+    static final int ROWS = 3;
     private final RandomGenerator random;
     private final int speed;
     private int ticks;

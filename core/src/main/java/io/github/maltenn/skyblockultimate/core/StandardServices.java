@@ -137,6 +137,8 @@ import io.github.maltenn.skyblockultimate.api.world.Particles;
 import io.github.maltenn.skyblockultimate.api.world.SoundHeard;
 import io.github.maltenn.skyblockultimate.api.world.Sounds;
 import io.github.maltenn.skyblockultimate.api.world.BlockChanges;
+import io.github.maltenn.skyblockultimate.api.world.GroundBlocks;
+import io.github.maltenn.skyblockultimate.core.world.GroundReader;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import java.util.Map;
 import java.util.Set;
@@ -185,6 +187,7 @@ public final class StandardServices {
     private PlayerPosition position;
     private DungeonMaps maps = new DungeonMaps() {};
     private VisibleBlocks visible = new VisibleBlocks() {};
+    private final GroundReader ground = new GroundReader();
     private InventoryQuery inventory = match -> false;
     private WornLooks wornLooks = new WornLooks() {};
     private final QuiverStore quivers;
@@ -505,6 +508,7 @@ public final class StandardServices {
                 return blockChanges == null ? () -> {} : blockChanges.watch(types);
             }
         });
+        services.register(GroundBlocks.class, ground);
         services.register(InventoryQuery.class, match -> inventory.contains(match));
         services.register(WornLooks.class, new WornLooks() {
             @Override public boolean available() { return wornLooks.available(); }
@@ -699,6 +703,11 @@ public final class StandardServices {
 
     public void setBlockChanges(BlockChanges source) {
         blockChanges = Objects.requireNonNull(source);
+    }
+
+    /** Set its source and tick it. */
+    public GroundReader ground() {
+        return ground;
     }
 
     public void setWornLooks(WornLooks source) {

@@ -127,6 +127,7 @@ The standalone item decoder uses the declared expressions because it has no sess
 | `chat.profile.id` | SkyHanni ChatFilter.kt | matched | Kept wording |
 | `actionbar.skyblock_xp` | SkyHanni ActionBarStatsData.kt / Skyblocker SkyblockXpMessages.java | fixed | Broader reasons and numeric targets |
 | `actionbar.ability_used` | Skyblocker StatusBarTracker.java, StatusBarTrackerTest.java | matched | Kept wording |
+| `actionbar.room_secrets` | Skyblocker Room.java, Odin ActionBarListener.kt, NoammAddons ActionBarParser.kt | new | Found anywhere in the bar |
 | `actionbar.treasure_distance` | SkyHanni MetalDetectorSolver.kt | fixed | Trailing decimal point |
 | `actionbar.health` | Skyblocker StatusBarTrackerTest.java | fixed | Heart and healing suffix |
 | `actionbar.defense` | Skyblocker StatusBarTrackerTest.java | fixed | Legacy symbol and Defense label |

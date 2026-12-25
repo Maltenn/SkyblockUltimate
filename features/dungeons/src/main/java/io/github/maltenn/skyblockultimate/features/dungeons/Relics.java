@@ -25,6 +25,10 @@ public final class Relics implements Feature {
     public static final Setting<Boolean> LINE = Setting.toggle(ID + ".line", true);
     public static final Setting<Boolean> BEST_SOUND = Setting.toggle(ID + ".best_sound", false);
 
+    public static final Setting<Boolean> SPOTS = Setting.toggle(ID + ".spots", true);
+    public static final Setting<Long> SPAWN_TICKS = Setting.wholeNumber(ID + ".spawn_ticks", 42, 0, 100).more();
+
+    public static final ValueKey<Long> SPAWN = ValueKey.of("dungeon.relic_spawn_ticks", Long.class);
     public static final ValueKey<String> CURRENT = ValueKey.of("dungeon.relic_current", String.class);
     public static final ValueKey<Double> SECONDS = ValueKey.of("dungeon.relic_seconds", Double.class);
     public static final ValueKey<String> LAST = ValueKey.of("dungeon.relic_last", String.class);
@@ -35,6 +39,12 @@ public final class Relics implements Feature {
 
     private final RelicWatch watch = new RelicWatch();
     private final TickClock clock = new TickClock();
+    private final RelicSpots spots = new RelicSpots();
+    private final TickClock spotClock = new TickClock();
+    private long spotsFrom, spotLeft;
+    private Subscription spotTask;
+    private WorldShapes.Handle spotMarks;
+    private ValuePublisher<Long> spawn;
     private RunClock run = new RunClock();
     private boolean sampled;
     private FeatureContext context;
@@ -59,7 +69,9 @@ public final class Relics implements Feature {
         alerts = context.service(Alerts.class);
         book = new RelicBook(context.service(Trackers.class).tracker(context.featureId()));
         marks = context.own(context.service(WorldShapes.class).add(List.of()));
+        spotMarks = context.own(context.service(WorldShapes.class).add(List.of()));
         var values = context.service(Values.class);
+        spawn = context.own(values.publish(SPAWN));
         current = context.own(values.publish(CURRENT));
         seconds = context.own(values.publish(SECONDS));
         last = context.own(values.publish(LAST));
@@ -76,6 +88,12 @@ public final class Relics implements Feature {
             watch.clearCarry();
             clearRun();
         }));
+        context.own(chat.on(context.featureId(), SplitCues.NECRON.cue(), m -> appear()));
+        context.own(chat.on(context.featureId(), RelicSpots.PICKED, m -> {
+            spots.picked(m.group("colour"));
+            drawSpots();
+        }));
+        context.own(settings.onChange(SPOTS, ignored -> drawSpots()));
         context.own(chat.on(context.featureId(), SplitCues.END, m -> reset()));
         context.on(ProfileChanged.class, e -> reset());
         context.own(values.observe(SkyblockValues.SERVER, v -> {
@@ -89,8 +107,12 @@ public final class Relics implements Feature {
             if (sample.fresh() && sampled) reset();
             sampled = true;
             if (RelicWatch.eligible(floor())) clock.accept(sample, time.millis());
+            spotClock.accept(sample, time.millis());
         });
-        context.on(ServerHeartbeat.class, beat -> clock.accept(beat, time.millis()));
+        context.on(ServerHeartbeat.class, beat -> {
+            clock.accept(beat, time.millis());
+            spotClock.accept(beat, time.millis());
+        });
         context.on(InventorySnapshot.class, this::inventory);
         context.on(BlockUsed.class, use -> watch.use(use, clock));
     }
@@ -129,8 +151,54 @@ public final class Relics implements Feature {
 
     private void clearRun() {
         clock.clear();
+        spotClock.clear();
+        spots.clear();
+        drawSpots();
         stop();
         clearLast();
+    }
+
+    /** On M7 the relics appear a moment after Necron's last words, one beside each statue. */
+    private void appear() {
+        if (!"M7".equals(floor()) || spotTask != null) return;
+        spotsFrom = time.millis();
+        spotClock.since(spotsFrom, spotsFrom);
+        spots.start(settings.get(SPAWN_TICKS));
+        spotTask = context.scheduler().every(1, this::waitForRelics);
+        spotLeft = spots.left();
+        drawSpots();
+    }
+
+    private void waitForRelics() {
+        spots.update(spotClock.since(spotsFrom, time.millis()).ticks());
+        long left = spots.left();
+        if (left == spotLeft && !spots.waiting().isEmpty()) return;
+        spotLeft = left;
+        drawSpots();
+    }
+
+    private void drawSpots() {
+        if (spots.waiting().isEmpty()) {
+            if (spotTask != null) spotTask.close();
+            spotTask = null;
+        }
+        if (spotTask == null) {
+            spotMarks.set(List.of());
+            spawn.clear();
+            return;
+        }
+        if (spotLeft > 0) spawn.set(spotLeft);
+        else spawn.clear();
+        var shapes = new ArrayList<Shape>();
+        // The one in your hands comes first.
+        if (settings.get(SPOTS) && watch.current() == null) {
+            long tenths = (spotLeft + 1) / 2;
+            for (var kind : spots.waiting()) {
+                shapes.add(new Shape.Label(kind.spot.add(0, 2, 0), spotLeft == 0 ? kind.label
+                        : kind.label + " · " + tenths / 10 + "." + tenths % 10 + "s", 0xFF000000 | kind.rgb, true, false));
+            }
+        }
+        spotMarks.set(shapes);
     }
 
     private void inventory(InventorySnapshot snapshot) {
@@ -139,6 +207,8 @@ public final class Relics implements Feature {
         var placed = watch.inventory(floor(), snapshot, now);
         var carry = watch.current();
         if (before == carry) return;
+        if (carry != null) spots.picked(carry.kind());
+        drawSpots();
         if (before != null) {
             stop();
             if (placed != null) finish(placed);
