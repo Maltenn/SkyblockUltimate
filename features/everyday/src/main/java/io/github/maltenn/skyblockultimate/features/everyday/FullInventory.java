@@ -177,7 +177,7 @@ public final class FullInventory implements Feature {
     static Element content(ValueReader values) {
         int free = values.get(CARD).orElse(-1);
         if (free < 0) return Element.EMPTY;
-        return Ui.card(Ui.header("Inventory", Ui.value(free + (free == 1 ? " slot free" : " slots free"), free == 0 ? Tone.DANGER : Tone.WARNING)));
+        return Ui.card(Ui.header("Inventory", Ui.value(free + (free == 1 ? " slot free" : " slots free"), free == 0 ? Tone.WARNING : Tone.NEUTRAL)));
     }
 
     private void notifyPlayer(SlotSpace.Alert alert) {

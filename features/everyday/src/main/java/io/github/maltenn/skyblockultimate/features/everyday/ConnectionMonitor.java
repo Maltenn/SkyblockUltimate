@@ -218,8 +218,7 @@ public final class ConnectionMonitor implements Feature {
         Double speed = v.get(TPS).orElse(null);
         Long latency = v.get(PING).orElse(null);
         long warn = v.get(PING_LIMIT).orElse(250L);
-        Tone serverTone = speed == null ? Tone.NEUTRAL : speed >= 19.5 ? Tone.SUCCESS
-                : speed < 10 ? Tone.DANGER : speed < v.get(LAG_LIMIT).orElse(15L) ? Tone.WARNING : Tone.NEUTRAL;
+        Tone serverTone = speed == null ? Tone.NEUTRAL : speed < 10 ? Tone.DANGER : speed < v.get(LAG_LIMIT).orElse(15L) ? Tone.WARNING : Tone.NEUTRAL;
         Tone pingTone = latency == null ? Tone.NEUTRAL : latency > 2 * warn ? Tone.DANGER
                 : latency > warn ? Tone.WARNING : Tone.NEUTRAL;
         long length = v.get(STALL_MS).orElse(0L);
@@ -227,8 +226,8 @@ public final class ConnectionMonitor implements Feature {
                 + ("listed".equals(v.get(PING_SOURCE).orElse("")) ? " listed" : "");
         Element cause = switch (v.get(LAST_CAUSE).orElse("")) {
             case "network" -> Ui.chip("Network", Tone.WARNING);
-            case "server" -> Ui.chip("Server", Tone.DANGER);
-            case "client" -> Ui.chip("Your game", Tone.INFO);
+            case "server" -> Ui.chip("Server", Tone.WARNING);
+            case "client" -> Ui.chip("Your game", Tone.WARNING);
             case "unclear" -> Ui.chip("Unclear", Tone.NEUTRAL);
             default -> Element.EMPTY;
         };
@@ -245,7 +244,7 @@ public final class ConnectionMonitor implements Feature {
         if (game > 0) freezes.add(game + " game");
         return Ui.card(Ui.header("Connection", Ui.value(pingText, pingTone)), List.of(
                 server,
-                speed == null ? Element.EMPTY : Ui.meter(speed.floatValue() / 20, serverTone),
+                speed == null ? Element.EMPTY : Ui.meter(speed.floatValue() / 20, serverTone == Tone.NEUTRAL ? Tone.SUCCESS : serverTone),
                 v.get(MISSING).orElse(false) ? Ui.hint("Timing hook missing · /sbu status") : Element.EMPTY,
                 latency == null ? Ui.hint("Open F3 network chart for exact ping") : Element.EMPTY,
                 cause == Element.EMPTY ? Element.EMPTY : Ui.header("Froze " + seconds(v.get(LAST_LENGTH).orElse(length))

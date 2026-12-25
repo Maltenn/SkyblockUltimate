@@ -22,7 +22,7 @@ record ServerCard(String id, String state, long here, long settled, List<Row> ro
         Element badge = switch (state) {
             case "back" -> Ui.chip("Back", Tone.ACCENT);
             case "restarted" -> Ui.chip("Restarted", Tone.WARNING);
-            default -> id.isEmpty() ? Element.EMPTY : Ui.value(id, Tone.ACCENT);
+            default -> id.isEmpty() ? Element.EMPTY : Ui.value(id);
         };
         var lines = new ArrayList<Element>();
         lines.add(Ui.row("Time here", here + "m"));

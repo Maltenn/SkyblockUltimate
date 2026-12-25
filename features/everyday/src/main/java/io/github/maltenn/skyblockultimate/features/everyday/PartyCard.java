@@ -24,7 +24,7 @@ final class PartyCard {
             if (!lootshare) return Ui.row(name, roleText, Tone.NEUTRAL);
             String label = roleText.isEmpty() ? name : name + " · " + roleText;
             return switch (mark) {
-                case IN -> Ui.row(label, distance + " m", Tone.SUCCESS);
+                case IN -> Ui.row(label, distance + " m");
                 case EDGE -> Ui.row(label, distance + " m · edge", Tone.WARNING);
                 case OUT -> Ui.row(label, distance + " m · too far", Tone.DANGER);
                 case UNSEEN -> Ui.row(label, "here", Tone.NEUTRAL);

@@ -17,12 +17,12 @@ record WinterCard(Long seconds, String player, WinterBook.Defense defense) {
     Element render() {
         var rows = new ArrayList<Element>();
         if (seconds != null) rows.add(Ui.row("Workshop closes", "in " + SkyblockCalendar.countdown(Duration.ofSeconds(seconds)), Tone.WARNING));
-        if (player != null) rows.add(Ui.row("Reindrake", "from " + player, Tone.INFO));
+        if (player != null) rows.add(Ui.row("Reindrake", "from " + player));
         if (defense != null && defense.participating()) {
             add(rows, "Wave", defense.wave());
             Long next = defense.next();
             if (next != null) rows.add(Ui.row("Next wave", next == 0 ? "Soon"
-                    : "in " + SkyblockCalendar.countdown(Duration.ofSeconds(next)), Tone.INFO));
+                    : "in " + SkyblockCalendar.countdown(Duration.ofSeconds(next))));
             add(rows, "Damage", defense.damage());
             add(rows, "Cube damage", defense.cube());
             add(rows, "Magma Cubes", defense.magma());

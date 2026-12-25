@@ -57,7 +57,7 @@ public final class Todos implements Feature {
     private record Card(int done, int total, List<Row> rows, int more, boolean invalidZone) {}
     private static final ValueKey<Card> CARD = ValueKey.of("todos.card", Card.class);
     private static final Card PREVIEW = new Card(1, 3, List.of(
-            new Row("runs", "Dungeon runs", "2/5", Tone.ACCENT),
+            new Row("runs", "Dungeon runs", "2/5", Tone.NEUTRAL),
             new Row("minions", "Collect minions", "Open", Tone.NEUTRAL),
             new Row("fetchur", "Fetchur", "Done · resets in 4h 12m", Tone.SUCCESS)), 0, false);
 
@@ -241,7 +241,7 @@ public final class Todos implements Feature {
             if (state.progress() < task.count()) {
                 boolean multiple = task.count() > 1;
                 rows.add(new Row(task.id(), task.label(), multiple ? state.progress() + "/" + task.count() : "Open",
-                        multiple ? Tone.ACCENT : Tone.NEUTRAL));
+                        Tone.NEUTRAL));
             } else {
                 var reset = TodoClock.nextReset(task, now, zone, Optional.of(Instant.ofEpochMilli(state.finishedAtMillis())));
                 String status = "Done";
@@ -280,6 +280,6 @@ public final class Todos implements Feature {
         if (c.more > 0) rows.add(Ui.hint("+" + c.more + " more"));
         if (c.invalidZone) rows.add(Ui.hint("Invalid zone · using " + DEFAULT_ZONE));
         return Ui.card(Ui.header("To-do", Ui.value(c.done + "/" + c.total + " done",
-                c.done == c.total ? Tone.SUCCESS : Tone.ACCENT)), rows);
+                c.done == c.total ? Tone.SUCCESS : Tone.NEUTRAL)), rows);
     }
 }

@@ -100,12 +100,12 @@ public final class Raffle implements Feature {
             publish(LEFT, left);
             publish(COMPLETED, slots.size() - left);
             return left == 0 ? Element.EMPTY
-                    : Ui.card(Ui.row("Tasks left", left + "/" + slots.size(), Tone.WARNING));
+                    : Ui.card(Ui.row("Tasks left", left + "/" + slots.size()));
         }
         long waiting = slots.stream().filter(slot -> slot.state() == State.PRIZE_WAITING).count();
         publish(WAITING, waiting);
         return waiting == 0 ? Element.EMPTY
-                : Ui.card(Ui.row("To reveal", waiting + (waiting == 1 ? " prize" : " prizes"), Tone.WARNING));
+                : Ui.card(Ui.row("To reveal", waiting + (waiting == 1 ? " prize" : " prizes"), Tone.SUCCESS));
     }
 
     private void publish(ValueKey<Long> key, long count) {

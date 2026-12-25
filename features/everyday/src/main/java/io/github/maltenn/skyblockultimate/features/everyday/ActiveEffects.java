@@ -352,7 +352,7 @@ public final class ActiveEffects implements Feature {
     private record Card(long god, boolean off, boolean incomplete, long threshold, List<EffectBook.Effect> rows) {
         Element draw() {
             List<Element> elements = new ArrayList<>();
-            if (off) elements.add(Ui.itemRow("potion", "God Potion", "Off", Tone.DANGER));
+            if (off) elements.add(Ui.itemRow("potion", "God Potion", "Off", Tone.WARNING));
             else if (god > 0) elements.add(Ui.itemRow("potion", "God Potion", shortTime(god) + " left",
                     god < 86400 ? Tone.WARNING : Tone.NEUTRAL));
             for (var row : rows) elements.add(Ui.row(row.name(), row.seconds() == 0 ? "Ends soon" : shortTime(row.seconds()) + " left",

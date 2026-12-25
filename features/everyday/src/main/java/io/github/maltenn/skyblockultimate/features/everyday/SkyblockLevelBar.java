@@ -11,7 +11,6 @@ import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
-import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import java.util.ArrayList;
@@ -226,13 +225,12 @@ public final class SkyblockLevelBar implements Feature {
         if (current.isEmpty()) return Element.EMPTY;
         var p = current.get();
         String title = p.level().isPresent() ? "Level " + p.level().getAsLong() : "SkyBlock XP";
-        Tone tone = p.fresh() ? Tone.SUCCESS : Tone.NEUTRAL;
         var rows = new ArrayList<Element>();
         Element fraction = Element.EMPTY;
         if (p.progress().isPresent()) {
             long xp = p.progress().getAsLong();
-            fraction = Ui.value(xp + "/100 XP", tone);
-            rows.add(Ui.meter(xp / 100f, tone));
+            fraction = Ui.value(xp + "/100 XP");
+            rows.add(Ui.meter(xp / 100f));
         }
         if (!p.unlock().isEmpty()) rows.add(Ui.line(p.unlock()));
         if (!p.fresh()) rows.add(Ui.hint("Saved, not confirmed yet"));

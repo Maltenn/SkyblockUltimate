@@ -29,7 +29,7 @@ final class XpCard {
         if (p.progress().isPresent()) {
             long xp = p.progress().getAsLong();
             progress = Ui.value(xp + "/100 XP");
-            rows.add(Ui.meter(xp / 100f, Tone.SUCCESS));
+            rows.add(Ui.meter(xp / 100f));
         }
         rows.add(Ui.row("Session XP", "+" + p.session() + (p.rate() > 0 ? " · " + p.rate() + "/h" : ""), Tone.SUCCESS));
         if (!p.sources().isEmpty()) rows.add(Ui.line(p.sources()));

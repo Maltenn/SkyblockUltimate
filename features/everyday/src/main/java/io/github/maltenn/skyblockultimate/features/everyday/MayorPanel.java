@@ -23,7 +23,6 @@ import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
-import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
@@ -94,7 +93,7 @@ public final class MayorPanel implements Feature {
     private record Card(String name, String perks, String minister, String perk, String leaders,
                         String booth, String rotation, String prediction) {
         Element draw() {
-            return Ui.card(Ui.row("Mayor " + name, booth, Tone.ACCENT),
+            return Ui.card(Ui.row("Mayor " + name, booth),
                     rotation.isEmpty() ? Element.EMPTY : Ui.row("Rotation", rotation),
                     leaders.isEmpty() ? Element.EMPTY : Ui.row("Votes", leaders),
                     perks.isEmpty() ? Element.EMPTY : Ui.line(perks),

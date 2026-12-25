@@ -628,8 +628,8 @@ public final class Timers implements Feature {
         if (c == null || !visible(slot, reader)) return Element.EMPTY;
         // Name and time share one line. A running timer is seen running; the other states have their word.
         Element status = switch (c.state) {
-            case RUNNING -> Ui.value(c.time, c.warn ? Tone.WARNING : Tone.ACCENT);
-            case PAUSED -> Ui.value(c.time + " · paused", Tone.WARNING);
+            case RUNNING -> Ui.value(c.time, c.warn ? Tone.WARNING : Tone.NEUTRAL);
+            case PAUSED -> Ui.value(c.time + " · paused");
             case DONE -> Ui.value(c.time + " · done", Tone.SUCCESS);
             case IDLE -> Ui.value(c.time, Tone.NEUTRAL);
         };

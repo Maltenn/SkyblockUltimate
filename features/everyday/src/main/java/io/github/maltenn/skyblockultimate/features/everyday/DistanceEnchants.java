@@ -340,10 +340,10 @@ public final class DistanceEnchants implements Feature {
         var fishing = groupFishing ? new ArrayList<Element>() : rows;
         row(reader, fishing, HOOKS, DistanceEnchant.BOBBIN);
         reader.get(BUCKETS).ifPresent(n -> {
-            Tone tone = n == ChumcapCount.CAP ? Tone.SUCCESS : Tone.ACCENT;
+            Tone tone = n == ChumcapCount.CAP ? Tone.SUCCESS : Tone.NEUTRAL;
             fishing.add(Ui.row("Chumcap", n + "/" + ChumcapCount.CAP + " \u00b7 +"
                     + reader.get(SPEED).orElseThrow() + " speed", tone));
-            if (reader.get(METERS).orElse(true)) fishing.add(Ui.meter((float) n / ChumcapCount.CAP, tone));
+            if (reader.get(METERS).orElse(true)) fishing.add(Ui.meter((float) n / ChumcapCount.CAP, bar(tone)));
         });
         if (groupFishing) rows.add(new Element.Flow(false, fishing, Ui.ROW_GAP, Align.STRETCH));
         return Ui.card(Element.EMPTY, rows);
@@ -353,13 +353,17 @@ public final class DistanceEnchants implements Feature {
         var count = reader.get(keys.count);
         if (count.isEmpty()) return;
         long n = count.get();
-        Tone tone = n >= kind.cap() ? Tone.SUCCESS : n > 0 ? Tone.ACCENT : Tone.NEUTRAL;
+        Tone tone = n >= kind.cap() ? Tone.SUCCESS : Tone.NEUTRAL;
         String noun = keys == PLAYERS ? "player" : "bobber";
         String text = n + " " + noun + (n == 1 ? "" : "s");
         if (reader.get(keys.levels).orElse(0L) > 0) {
             text = n + "/" + kind.cap() + " \u00b7 +" + Format.shortNumber(reader.get(keys.bonus).orElse(0.0)) + "%";
         }
         rows.add(Ui.row(kind.label(), text, tone));
-        if (reader.get(METERS).orElse(true)) rows.add(Ui.meter((float) n / kind.cap(), tone));
+        if (reader.get(METERS).orElse(true)) rows.add(Ui.meter((float) n / kind.cap(), bar(tone)));
+    }
+
+    private static Tone bar(Tone text) {
+        return text == Tone.NEUTRAL ? Tone.ACCENT : text;
     }
 }

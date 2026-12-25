@@ -327,7 +327,7 @@ public final class GriffinCheck implements Feature {
     static Element content(ValueReader values) {
         Card view = values.get(CARD).orElse(null);
         if (view == null) return Element.EMPTY;
-        Tone tone = view.verdict().bad() ? Tone.WARNING : view.verdict() == Verdict.OK ? Tone.SUCCESS : Tone.INFO;
+        Tone tone = view.verdict().bad() ? Tone.WARNING : Tone.NEUTRAL;
         String label = view.pet().isEmpty() ? view.verdict() == Verdict.NO_PET ? "None" : "Unknown"
                 : (view.rarity().isEmpty() ? "" : view.rarity() + " ") + view.pet();
         return Ui.card(Ui.header("Pet", Ui.value(label, tone)), List.of(

@@ -20,7 +20,7 @@ final class GiftCard {
         if (unique > 0) {
             long goal = values.get(Gifts.UNIQUE_GOAL).orElse(600L);
             rows.add(Ui.row("Unique players", unique + "/" + goal));
-            rows.add(Ui.meter(Math.min(1f, (float) unique / goal), Tone.INFO));
+            rows.add(Ui.meter(Math.min(1f, (float) unique / goal)));
         }
         long cost = values.get(Gifts.COST).orElse(0L);
         if (used > 0) {

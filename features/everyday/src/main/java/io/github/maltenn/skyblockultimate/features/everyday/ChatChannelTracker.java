@@ -213,15 +213,9 @@ public final class ChatChannelTracker implements Feature {
         }
         String text = v.get(LABEL).orElse("");
         boolean danger = v.get(RISKY).orElse(false);
-        Tone tone = switch (channel) {
-            case "party" -> Tone.ACCENT;
-            case "guild" -> Tone.SUCCESS;
-            case "coop", "private" -> Tone.INFO;
-            default -> Tone.NEUTRAL;
-        };
+        Tone tone = Tone.NEUTRAL;
         if (!v.get(CONFIRMED).orElse(false)) {
             text += "?";
-            tone = Tone.NEUTRAL;
         } else {
             if (danger) tone = Tone.WARNING;
             if (channel.equals("party") && danger) text += " · no party";

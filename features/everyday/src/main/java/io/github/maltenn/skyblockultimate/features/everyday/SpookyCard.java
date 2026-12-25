@@ -18,11 +18,11 @@ final class SpookyCard {
         if (values.get(Spooky.ACTIVE).orElse(false)) {
             long left = values.get(Spooky.SECONDS_LEFT).orElse(-1L);
             rows.add(Ui.row("Spooky Festival", left < 0 ? "Now" : duration(left) + " left"));
-            if (left >= 0) rows.add(Ui.meter(Math.max(0, 1 - left / 3600f), Tone.INFO));
+            if (left >= 0) rows.add(Ui.meter(Math.max(0, 1 - left / 3600f)));
             long age = values.get(Spooky.SINCE_CHEST).orElse(0L);
             if (values.get(Spooky.CHEST_UP).orElse(false)) {
                 String label = "party".equals(values.get(Spooky.LAST_CHEST).orElse("")) ? "Party chest" : "Chest";
-                rows.addFirst(Ui.row(label, age + "s ago", Tone.WARNING));
+                rows.addFirst(Ui.row(label, age + "s ago", Tone.SUCCESS));
             }
             long party = values.get(Spooky.PARTY_CHESTS).orElse(0L);
             long chests = values.get(Spooky.CHESTS).orElse(0L);

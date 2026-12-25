@@ -332,6 +332,6 @@ public final class MagicalPower implements Feature {
         else values.get(TUNING).filter(s -> !s.isEmpty()).ifPresent(s -> rows.add(Ui.row("Tuning", compact(s))));
         rows.add(old ? Ui.hint("Open Your Bags to refresh")
                 : Ui.row("To next point", values.get(NEXT).orElse(PowerMath.toNextPoint(mp)) + " MP"));
-        return Ui.card(Ui.header("Magical Power", Ui.value(number, Tone.ACCENT)), rows);
+        return Ui.card(Ui.header("Magical Power", Ui.value(number)), rows);
     }
 }

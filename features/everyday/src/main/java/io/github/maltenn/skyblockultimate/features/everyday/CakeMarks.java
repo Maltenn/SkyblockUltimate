@@ -45,9 +45,9 @@ record CakeMarks(Map<Integer, SlotDecoration> marks, Set<Integer> missing, boole
         int elsewhere = book.owned().size() - book.bag().size();
         if (missing.size() == 0 && elsewhere == 0) return Element.EMPTY;
         var rows = new ArrayList<Element>();
-        rows.add(Ui.row("Owned", book.owned().size() + "/" + newest, Tone.ACCENT));
-        if (missing.size() > 0) rows.add(Ui.row("Missing", missing.ranges(4), Tone.WARNING));
-        if (elsewhere > 0) rows.add(Ui.row("Elsewhere", Integer.toString(elsewhere), Tone.INFO));
+        rows.add(Ui.row("Owned", book.owned().size() + "/" + newest));
+        if (missing.size() > 0) rows.add(Ui.row("Missing", missing.ranges(4)));
+        if (elsewhere > 0) rows.add(Ui.row("Elsewhere", Integer.toString(elsewhere)));
         return Ui.card(Ui.header("New Year Cakes"), rows);
     }
 }
