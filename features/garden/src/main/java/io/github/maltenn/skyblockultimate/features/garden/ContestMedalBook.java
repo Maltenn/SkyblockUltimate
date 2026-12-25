@@ -8,7 +8,8 @@ import java.util.*;
 
 final class ContestMedalBook {
     record Estimate(long score, int count, long safe, Date newest, boolean mixed) {}
-    record Pace(long rate, Instant when) {}
+    /** @param fortune the farming fortune for this crop while the pace was measured, 0 when unknown */
+    record Pace(long rate, Instant when, long fortune) {}
     private record Row(Date date, Bracket placed, Map<Bracket, Long> scores, Map<Bracket, Integer> percents) {}
     private record Key(String crop, Optional<Boolean> goated, int history) {}
     private final Map<String, NavigableMap<Long, Row>> rows = new HashMap<>();
@@ -35,14 +36,18 @@ final class ContestMedalBook {
 
     void merge(ContestMedalBook pending) {
         pending.rows.forEach((crop, history) -> history.values().forEach(row -> put(crop, row)));
-        pending.rates.forEach((crop, pace) -> savePace(crop, pace.rate, pace.when));
+        pending.rates.forEach((crop, pace) -> savePace(crop, pace.rate, pace.fortune, pace.when));
     }
 
     boolean savePace(String crop, long rate, Instant now) {
+        return savePace(crop, rate, 0, now);
+    }
+
+    boolean savePace(String crop, long rate, long fortune, Instant now) {
         if (rate <= 0 || !ContestPace.CROPS.contains(crop)) return false;
         Pace previous = rates.get(crop);
         if (previous != null && now.isBefore(previous.when.plusSeconds(60))) return false;
-        rates.put(crop, new Pace(rate, now));
+        rates.put(crop, new Pace(rate, now, Math.max(0, fortune)));
         return true;
     }
 
@@ -58,6 +63,11 @@ final class ContestMedalBook {
 
     long pace(String crop) {
         return rates.containsKey(crop) ? rates.get(crop).rate : 0;
+    }
+
+    /** The fortune that the saved pace was measured with, 0 when unknown. */
+    long fortune(String crop) {
+        return rates.containsKey(crop) ? rates.get(crop).fortune : 0;
     }
 
     boolean goated(String crop, Optional<Boolean> perk) {
@@ -101,8 +111,9 @@ final class ContestMedalBook {
         for (String crop : ContestPace.CROPS) {
             if (!rows.containsKey(crop) && !rates.containsKey(crop)) continue;
             var data = new StringJoiner("|");
-            Pace pace = rates.getOrDefault(crop, new Pace(0, Instant.EPOCH));
-            data.add("1," + pace.rate + "," + pace.when.getEpochSecond());
+            Pace pace = rates.getOrDefault(crop, new Pace(0, Instant.EPOCH, 0));
+            data.add("1," + pace.rate + "," + pace.when.getEpochSecond()
+                    + (pace.fortune > 0 ? "," + pace.fortune : ""));
             if (rows.containsKey(crop)) for (Row r : rows.get(crop).values()) {
                 var line = new StringJoiner(",");
                 line.add(Integer.toString(r.date.year())).add(r.date.season().name())
@@ -136,8 +147,9 @@ final class ContestMedalBook {
     private void restore(String crop, String data) {
         var lines = data.split("[|]", -1);
         var head = lines[0].split(",");
-        if (head.length != 3 || !head[0].equals("1") || lines.length > 21) throw new IllegalArgumentException();
-        savePace(crop, Long.parseLong(head[1]), Instant.ofEpochSecond(Long.parseLong(head[2])));
+        if (head.length < 3 || head.length > 4 || !head[0].equals("1") || lines.length > 21) throw new IllegalArgumentException();
+        savePace(crop, Long.parseLong(head[1]), head.length == 4 ? Long.parseLong(head[3]) : 0,
+                Instant.ofEpochSecond(Long.parseLong(head[2])));
         for (int i = 1; i < lines.length; i++) {
             String[] fields = lines[i].split(",");
             if (fields.length != 14) throw new IllegalArgumentException();

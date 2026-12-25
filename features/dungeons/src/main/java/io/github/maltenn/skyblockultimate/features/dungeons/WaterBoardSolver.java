@@ -473,6 +473,12 @@ public final class WaterBoardSolver implements Feature {
     }
 
     private void tick() {
+        // First: while water runs the countdown below changes every tick and would keep the hint until the last lever.
+        if (hintUntil > 0 && time.millis() >= hintUntil) {
+            hintUntil = 0;
+            corrected = false;
+            if (planner == null) update();
+        }
         if (planner != null) {
             planner.slice(6000);
             if (!planner.done()) return;
@@ -490,10 +496,6 @@ public final class WaterBoardSolver implements Feature {
             update();
         } else if (near && timed && start >= 0 && board.closed != 0 && current() == null && elapsed() > end()) {
             search("water");
-            update();
-        } else if (hintUntil > 0 && time.millis() >= hintUntil) {
-            hintUntil = 0;
-            corrected = false;
             update();
         }
     }

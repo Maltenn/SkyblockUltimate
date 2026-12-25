@@ -65,6 +65,8 @@ final class RoomMarksGameTest {
             context.runOnClient(c -> {
                 var settings = mod.kernel().settings();
                 settings.set(rooms, false);
+                // The way through the room draws its own mark over the next secret.
+                settings.set(RoomMarks.ROUTE, false);
                 settings.set(RoomMarks.BUILT_IN, false);
                 settings.set(RoomMarks.SAVED, BOOK);
                 mod.session().accept(new Facts.HypixelHello("PRODUCTION"));
@@ -77,8 +79,8 @@ final class RoomMarksGameTest {
                 room.set(new RoomInfo("Andesite", "normal", "1x1", Set.of(0), new RoomFrame(-200, 160, -200, 0)));
             });
             context.waitTicks(15);
-            // Eight marks and the box around the goal of the guide line.
-            check.accept("room marks draw their own looks " + outlines(), outlines() == 9);
+            check.accept("room marks draw their own looks "
+                    + context.computeOnClient(c -> marks().toString()), outlines() == 8);
             SbuClientGameTest.frameShot(context, "sbu-room-marks");
             way();
             hand(true);
@@ -103,6 +105,7 @@ final class RoomMarksGameTest {
                 if (info.get() != null) info.get().close();
                 mod.kernel().settings().reset(RoomMarks.SAVED);
                 mod.kernel().settings().reset(RoomMarks.BUILT_IN);
+                mod.kernel().settings().reset(RoomMarks.ROUTE);
                 mod.kernel().settings().set(rooms, true);
                 mod.session().accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of()));
                 mod.session().accept(previous.orElse(new Facts.Location("gametest", "SKYBLOCK", null, "hub", "Hub")));
@@ -119,6 +122,7 @@ final class RoomMarksGameTest {
     private void way() {
         world.getServer().runCommand("fill -199 150 -186 -174 153 -186 stone_bricks");
         context.runOnClient(c -> {
+            mod.kernel().settings().set(RoomMarks.ROUTE, true);
             mod.kernel().settings().set(RoomMarks.SAVED, "Andesite|chest|13|-10|18|0|own|Behind the wall|Route|||");
         });
         context.waitTicks(80);
@@ -130,6 +134,7 @@ final class RoomMarksGameTest {
         check.accept("a hole in the wall makes it shorter " + dashes(), dashes() > 1 && dashes() < 8);
         world.getServer().runCommand("fill -199 150 -186 -174 153 -186 air");
         context.runOnClient(c -> {
+            mod.kernel().settings().set(RoomMarks.ROUTE, false);
             mod.kernel().settings().set(RoomMarks.SAVED, BOOK);
         });
         context.waitTicks(10);
@@ -142,7 +147,14 @@ final class RoomMarksGameTest {
     }
 
     private long outlines() {
-        return context.computeOnClient(c -> mod.services().worldShapes().shapes().stream().filter(Shape.Outline.class::isInstance).count());
+        return context.computeOnClient(c -> marks().size());
+    }
+
+    /** The outlines in the room; other features may mark something elsewhere. */
+    private List<Shape> marks() {
+        return mod.services().worldShapes().shapes().stream().filter(shape -> shape instanceof Shape.Outline outline
+                && outline.box().min().x() > -215 && outline.box().max().x() < -155
+                && outline.box().min().z() > -215 && outline.box().max().z() < -155).toList();
     }
 
     private void hand(boolean warp) {

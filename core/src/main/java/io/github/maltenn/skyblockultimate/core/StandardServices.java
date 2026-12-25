@@ -348,6 +348,11 @@ public final class StandardServices {
             }
 
             @Override
+            public Optional<Vec3> bobber() {
+                return available() ? position.bobber() : Optional.empty();
+            }
+
+            @Override
             public boolean sneaking() {
                 return available() && position.sneaking();
             }
