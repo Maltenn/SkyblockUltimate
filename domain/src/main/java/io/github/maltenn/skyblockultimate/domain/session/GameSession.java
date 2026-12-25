@@ -36,6 +36,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.HubPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.ClockPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.GummyPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.CenturyPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.FruitBowlPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.StonksPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.ServerHeartbeat;
@@ -234,6 +235,10 @@ public final class GameSession {
                 FruitBowlPatterns.MISSING, FruitBowlPatterns.NAMES);
         patterns.observed("SkyHanni PresentWaypoints.kt event.lobby.waypoint.presents",
                 LobbyPatterns.ALL.toArray(TextPattern[]::new));
+        patterns.observed("SkyHanni CenturyPartyInvitation.kt misc.century-party-invitation", CenturyPatterns.MISSING,
+                CenturyPatterns.COLOR, CenturyPatterns.PLAYER);
+        patterns.observed("SkyHanni Year400Features.kt event.anniversary-celebration.400.team-finder",
+                CenturyPatterns.TEAM, CenturyPatterns.FULL);
         patterns.observed("SkyHanni EnchantedClockHelper.kt (names of the six boosts, from SkyHanni-REPO misc/EnchantedClock.json)", ClockPatterns.ACTIVITY);
         patterns.observed("SkyHanni EnchantedClockHelper.kt", ClockPatterns.USED, ClockPatterns.STATUS, ClockPatterns.COOLDOWN);
         patterns.observed("SkyHanni SackApi.kt", SackPatterns.ROW, SackPatterns.MORE);

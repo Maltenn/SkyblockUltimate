@@ -204,6 +204,8 @@ where spade messages go > everyday.chat_filter
 hide radio messages > everyday.chat_filter
 blazetekk radio spam > everyday.chat_filter
 where radio messages go > everyday.chat_filter
+century party level colors > everyday.century_guests
+who can i feed cake > everyday.century_guests
 fruit bowl missing names > everyday.fruit_bowl
 which profile names am i missing > everyday.fruit_bowl
 witches stew ingredients > everyday.witch_stew

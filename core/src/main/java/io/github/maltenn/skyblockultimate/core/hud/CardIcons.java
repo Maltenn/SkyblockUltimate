@@ -137,6 +137,7 @@ public final class CardIcons {
             Map.entry("everyday.inventory_hud", new Icon("minecraft:blue_bundle", 0x7AA2F7)),
             Map.entry("everyday.inventory_hud.armor", new Icon("minecraft:diamond_chestplate", 0x8FE6FF)),
             Map.entry("everyday.inventory_hud.equipment", new Icon("minecraft:chainmail_chestplate", 0xDFE4FF)),
+            Map.entry("everyday.century_guests", new Icon("minecraft:cake", 0xFF9AD5)),
             Map.entry("everyday.fruit_bowl", new Icon("minecraft:apple", 0xFF7A7A)),
             Map.entry("everyday.beach_ball", new Icon("minecraft:slime_ball", 0x6FD8FF)),
             Map.entry("everyday.gifts", new Icon("minecraft:red_bundle", 0xFF7A7A)),

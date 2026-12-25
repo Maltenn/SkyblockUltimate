@@ -1564,6 +1564,24 @@ history API. The proposed follow-up is **Chat: counted merge for non-adjacent re
 [Skysoft](mods/Skysoft.md) documents counted repeats and blank removal. Its source
 was unavailable, so its timing and matching rules are unknown.
 
+## Century party and cake (`everyday.century_guests`)
+
+Two items of the Raffle of the Century work on other players. While one is in your hand, the players in view it
+works on get a green arrow behind their name plate and an outline (`outline`, on). Nobody else is marked, and
+everything leaves with the item.
+
+- **Century Party Invitation** (`party`): the card counts the level colours still missing, names the nearest player
+  for each and lists the colours nobody in view has. Colours come from the item's own list and players are
+  compared by the SkyBlock level on their name plate.
+- **Slice of cake** (`cake`): the players of the slice's team, nearest first. Teams are told by the colour of the
+  ⛃ on the name plate; the gold one is the Extreme Banker emblem. A player who "has had too much cake today"
+  loses the mark until midnight in New York, also after a warp.
+
+A player's plate has to be drawn once before the outline can appear, and a
+[player tag](combat-fishing.md#player-tags-combatplayer_tags) on the same player wins over the arrow and the outline.
+The card shares the mayor card's place. Nothing is clicked or sent. Not verified live: the raffle runs in June, and
+both items may not return.
+
 ## Fruit Bowl (`everyday.fruit_bowl`)
 
 Hold a Fruit Bowl to see how many profile names it still needs and which ones. Long lists end in

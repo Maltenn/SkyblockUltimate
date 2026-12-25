@@ -4357,6 +4357,19 @@ On `dynamic` (`private_island`), the first menu after an `EntityUsed` must have 
 `minion` type within one second. A block use cancels the pending match. Server and island
 changes discard the positions. Check both features in the optional **Opened minions and Piggy Bank** step.
 
+### Century party and cake
+
+Read in SkyHanni CenturyPartyInvitation.kt and Year400Features.kt, whole lines without colours. The team is the
+colour of the part with ⛃: pink `FF55FF`, blue `5555FF`, yellow `FFFF55`, green `55FF55`, red `FF5555`.
+
+| Pattern | Confidence | Example |
+| --- | --- | --- |
+| `lore.century.party_missing` | observed | `Level colors missing:`, `Level color missing:` |
+| `lore.century.party_color` | observed | `[80] - [119] Yellow`, `[480]+ Dark Red` |
+| `nametag.century.player` | observed | `[172] _Player2 ⛃`, `[29] player4 ⛃♲` |
+| `nametag.century.team` | observed | `⛃` |
+| `chat.century.cake_full` | observed | `This person has had too much cake today!` |
+
 ### Fruit Bowl
 
 Read in SkyHanni FruitBowlFeatures.kt (`misc.fruit-bowl`), whole lines without colours.

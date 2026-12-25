@@ -11196,6 +11196,51 @@
           "optional": true
         },
         {
+          "id": "fishy_treats",
+          "title": "Fishy Treat prices",
+          "where": "Lukas the Aquarist, Hub well, in the Year of the Seal",
+          "todo": [
+            "Open his shop with a few Fishy Treats on you",
+            "Look at the Resale card, then hover an upgrade stone"
+          ],
+          "judge": [
+            "The card says Coins per Fishy Treat, best item first",
+            "Items you cannot pay for are listed too",
+            "The stone's rate leaves out its fish or clay and 2M coins"
+          ],
+          "features": [
+            "price-npc-shops"
+          ],
+          "enable": [
+            "items.npc_shop"
+          ],
+          "optional": true
+        },
+        {
+          "id": "century_guests",
+          "title": "Century party and cake",
+          "where": "A busy Hub, during a Century Raffle",
+          "todo": [
+            "Hold a Century Party Invitation and look around",
+            "Click a marked player",
+            "Hold a slice of cake and look around",
+            "Feed a marked player"
+          ],
+          "judge": [
+            "Marked players have a level colour you still miss",
+            "The colour leaves the card after the click",
+            "Cake marks only players of that slice's team",
+            "Too much cake today: that player loses the mark"
+          ],
+          "features": [
+            "event-raffle"
+          ],
+          "enable": [
+            "everyday.century_guests"
+          ],
+          "optional": true
+        },
+        {
           "id": "raffle",
           "title": "Century Raffle",
           "where": "SkyBlock Menu, during a Century Raffle",

@@ -1506,7 +1506,8 @@ precedence over SlotText enchantment and pet levels in these shops. Hover for pr
 Shift for each cost and the sale source. The feature is SAFE, on by default and display only.
 It excludes the Rift, Bazaar, auctions and Community Shop from the ranking.
 
-The reader requires `menu.npc_trade.click` (trade or buy). It reads after the last
+The reader requires `menu.npc_trade.click` (trade or buy), or `menu.npc_trade.short` ("You can't afford this
+upgrade!") on an item with a price, since upgrade menus use that line too. It reads after the last
 `items.essence_cost_label` (Cost or Cost:) until a blank line or click prompt.
 `menu.npc_trade.cost_coins`, `.cost_currency` and `.cost_item` cover coins, named currencies
 and materials with quantities on either side. Names resolve through the item list.
@@ -1522,7 +1523,14 @@ listing and claim fees. NPC sell is the final fallback without fees.
 
 Missing prices never count as 0. Only complete trades get profit. For a single material,
 divide net resale less coins by the quantity to see the return per unit, even for Copper
-or medals. The card highlights the best return when a majority of trades use that material.
+or medals. When one of several costs has no price, that one gets what is left after paying for the others.
+The card highlights the best return when a majority of trades use that material.
+
+A shop with its own currency is ranked by rate, not profit: one without any price (Copper, Pelts), or one the item
+list calls soulbound (Fishy Treats at Lukas the Aquarist in the Year of the Seal, for which an NPC pays 500). Its card
+says **Coins per Fishy Treat** and lists the best rate first, in green, with extra materials and coins already paid and
+how often you can buy it now. A rate no better than what an NPC pays for the currency itself is red, and an item
+nobody sells says `no price`. Slots, tooltips and values keep the profit, with the currency at its NPC price.
 
 ### Settings
 
@@ -1552,7 +1560,8 @@ the threshold, with `shop`, `item`, `profit` and `profitable`.
 
 Record Fear Mongerer, Junker Joel and Terry on 26.x. SkyHanni confirms the generic forms.
 Check each title (display only), Cost header, coloured Green Candy x80 suffix, 250,000 Coins,
-click prompt and whether Bat Talisman shows x1. Confirm the cost covers the whole displayed stack.
+click prompt and whether Bat Talisman shows x1. Lukas the Aquarist's costs are from NotEnoughUpdates-REPO and his
+lore form from SkyHanni; nobody has played his shop with this card yet. Confirm the cost covers the whole displayed stack.
 
 ## Chocolate Shop (items.chocolate_shop)
 

@@ -44,6 +44,7 @@ public final class NpcShopProfit implements Feature {
 
     private Settings settings;
     private Prices prices;
+    private ItemUpgrades list;
     private Values values;
     private Triggers triggers;
     private SlotOverlays overlays;
@@ -63,6 +64,7 @@ public final class NpcShopProfit implements Feature {
         owner = context.featureId();
         settings = context.service(Settings.class);
         prices = context.service(Prices.class);
+        list = ItemValue.upgrades(context);
         values = context.service(Values.class);
         triggers = context.service(Triggers.class);
         overlays = context.service(SlotOverlays.class);
@@ -141,7 +143,13 @@ public final class NpcShopProfit implements Feature {
     }
 
     private ShopPricer pricer() {
-        return new ShopPricer(prices, settings.get(PRICE_MODE), settings.get(SellMethod.TAX_PERCENT));
+        return new ShopPricer(prices, settings.get(PRICE_MODE), settings.get(SellMethod.TAX_PERCENT),
+                id -> list != null && list.soulbound(id).isPresent());
+    }
+
+    private Optional<ShopQuote> quote(ShopPricer pricer, SkyblockItem item) {
+        return ShopTrade.read(item, prices::idForName).map(pricer::quote)
+                .filter(q -> !q.trade().blocked() || q.value().isPresent());
     }
 
     private Element panel(MenuContents contents) {
@@ -163,7 +171,7 @@ public final class NpcShopProfit implements Feature {
         boolean showSlots = settings.get(SLOT_TEXT);
         TradeSlots.assign(menu, contents.items()).placed().forEach((slot, item) -> {
             if (ChocolateRead.paysChocolate(item)) return;
-            ShopTrade.read(item, prices::idForName).map(pricer::quote).ifPresent(q -> {
+            quote(pricer, item).ifPresent(q -> {
                 ranked.add(q);
                 boolean payable = own && stock.times(q.trade()).orElse(0) > 0;
                 if (showSlots && q.profit().isPresent()) {
@@ -176,7 +184,9 @@ public final class NpcShopProfit implements Feature {
         });
         if (!ranked.isEmpty() && own && following == null) following = stock.follow(overlays, owner);
         updateMarks(next);
-        ranked.sort(Comparator.comparingDouble((ShopQuote q) -> q.profit().orElse(Double.NEGATIVE_INFINITY)).reversed());
+        ranked.sort(Comparator.comparingDouble((ShopQuote q) -> q.profit().orElse(Double.NEGATIVE_INFINITY))
+                .thenComparingDouble(q -> q.perUnit().map(ShopPricer.PerUnit::coins).orElse(Double.NEGATIVE_INFINITY))
+                .reversed());
         publish(menu.title(), ranked, minimum);
         // SkyHanni StarlynSisterType.kt, same titles as foraging's menu.foraging.coupon_shop.
         boolean couponCard = (menu.title().equals("Agatha's Shop") || menu.title().equals("Miria's Shop"))
@@ -225,9 +235,9 @@ public final class NpcShopProfit implements Feature {
 
     private List<TooltipLine> tooltip(SkyblockItem item, boolean shift) {
         if (!settings.get(TOOLTIP) || rift()) return List.of();
-        var trade = ShopTrade.read(item, prices::idForName);
-        if (trade.isEmpty() || ChocolateRead.paysChocolate(item)) return List.of();
-        var q = pricer().quote(trade.get());
+        var quote = quote(pricer(), item);
+        if (quote.isEmpty() || ChocolateRead.paysChocolate(item)) return List.of();
+        var q = quote.get();
         var lines = new ArrayList<TooltipLine>();
         String resale = q.value().isPresent() ? Format.coins(q.value().getAsDouble()) : "no price";
         if (q.profit().isPresent()) {

@@ -866,6 +866,8 @@ everyday.clock_next_left	Time until the next boost is ready
 everyday.clock_ready	Boosts that are ready
 everyday.distance_enchants.meters	Range the bonus counts in blocks
 everyday.distance_enchants.unavailable	Nearby bonuses cannot be read
+everyday.century_colors_left	Colours your Century Party still needs
+everyday.century_players_nearby	Players in view for your cake or party item
 everyday.fruit_bowl_left	Players left for your Fruit Bowl
 everyday.hunt_duplicate_chocolate	Chocolate from duplicates in this hunt
 everyday.hunt_rabbits_duplicate	Duplicate rabbits in this hunt
