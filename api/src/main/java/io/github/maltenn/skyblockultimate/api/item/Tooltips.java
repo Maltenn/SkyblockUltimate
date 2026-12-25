@@ -102,6 +102,7 @@ public interface Tooltips {
         List<MenuLine> lines(Menu menu, MenuItem item);
     }
 
+    /** Adds lines to menu icons. Several features can write on one icon: all their lines show, in lore order. */
     @Experimental
     default Subscription addMenu(Id owner, MenuProvider provider) {
         return () -> {};

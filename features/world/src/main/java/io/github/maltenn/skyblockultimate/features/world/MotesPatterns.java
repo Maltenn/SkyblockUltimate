@@ -29,7 +29,7 @@ public final class MotesPatterns {
     /** Source: SkyHanni TabWidget.kt; OBSERVED */
     public static final TextPattern WIDGET = TextPattern.of("tab.rift.motes_widget",
             "(?i)(?:Good to know|Rift Info):?", "Good to know:", "Good to know", "Rift Info");
-    /** Source: SkyHanni ScoreboardPattern.kt; OBSERVED */
+    /** Source: SkyHanni 9.8.0 ScoreboardPattern.kt; OBSERVED */
     public static final TextPattern BALANCE = TextPattern.of("sidebar.rift.motes_present",
             "Motes:.*", "Motes: 137,242", "Motes: 2,868,062.5 (+10)");
     public static final List<TextPattern> ALL = List.of(SELL, ORB, GRUBBER, LIFETIME, WIDGET, BALANCE);

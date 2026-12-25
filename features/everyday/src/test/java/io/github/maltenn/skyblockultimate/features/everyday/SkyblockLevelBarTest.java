@@ -119,7 +119,7 @@ class SkyblockLevelBarTest {
     }
 
     @Test
-    void menusRequireBothLinesOnOneItem() {
+    void menusGiveLevelAndProgress() {
         settings.set(MENU, false);
         game.accept(new Facts.MenuOpened(1, GameText.of("SkyBlock Menu"), 54));
         game.accept(new Facts.MenuContents(1, List.of(item(17, "SkyBlock Leveling",
@@ -130,11 +130,15 @@ class SkyblockLevelBarTest {
         reading(287, 24, "menu");
         game.accept(new Facts.MenuClosed(1));
         game.accept(new Facts.MenuOpened(2, GameText.of("SkyBlock Leveling"), 54));
-        game.accept(new Facts.MenuContents(2, List.of(item(1, "A", "Level 301"), item(2, "B", "5/100 XP"))));
+        game.accept(new Facts.MenuContents(2, List.of(item(1, "A", "Your level: 301"), item(2, "B", "5 XP"))));
         reading(287, 24, "menu");
-        game.accept(new Facts.MenuContents(2, List.of(item(3, "C", "Level 302", "---------- 45/100 XP"),
-                item(4, "D", "Level 303", "50/100 XP"))));
-        reading(302, 45, "menu");
+        // Live recording 2026-12-14: the level is on the ranking icon, the XP on the next level's icon.
+        game.accept(new Facts.MenuContents(2, List.of(
+                item(4, "Your SkyBlock Level Ranking", "Classic Mode", "", "Your level: 399", "You have: 39,920 XP"),
+                item(19, "Level 399", "Your Level", "", "Reward:", " +5 Health", "", "UNLOCKED"),
+                item(20, "Level 400", "Next Level", "", "Rewards:", " Gold Level Prefix", "",
+                        "Progress to Level Up:", "                          20/100 XP", "", "Click to view rewards!"))));
+        reading(399, 20, "menu");
     }
 
     @Test

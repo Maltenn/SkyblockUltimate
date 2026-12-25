@@ -50,6 +50,8 @@ public final class CommissionRoute implements Feature {
     public static final ValueKey<Long> UNKNOWN = ValueKey.of(ID + "_unknown", Long.class);
     public static final ValueKey<Long> PLACELESS = ValueKey.of(ID + "_placeless", Long.class);
     public static final ValueKey<Boolean> RETURNING = ValueKey.of(ID + "_hand_in", Boolean.class);
+    /** Blocks to whoever takes commissions nearest to here. */
+    static final ValueKey<Long> HAND_IN_DISTANCE = ValueKey.of(ID + "_hand_in_distance", Long.class);
     /** The way to the next stop is ours. False at a bundled vein without a walked way: one the player saw is better. */
     static final ValueKey<Boolean> LEADS = ValueKey.of(ID + "_leads", Boolean.class);
 
@@ -77,7 +79,7 @@ public final class CommissionRoute implements Feature {
     private WalkedPaths.Route way = WalkedPaths.Route.NONE;
     private int wayColor;
     private ValuePublisher<String> route, next;
-    private ValuePublisher<Long> distance, stops, unknown, placeless;
+    private ValuePublisher<Long> distance, stops, unknown, placeless, handInDistance;
     private ValuePublisher<Boolean> returning, leads;
     private final Map<Waypoint, Subscription> markers = new HashMap<>();
     private List<Shape.Label> labels = List.of();
@@ -116,6 +118,7 @@ public final class CommissionRoute implements Feature {
         placeless = context.own(values.publish(PLACELESS));
         returning = context.own(values.publish(RETURNING));
         leads = context.own(values.publish(LEADS));
+        handInDistance = context.own(values.publish(HAND_IN_DISTANCE));
         context.own((Subscription) this::release);
         enter(values.get(SkyblockValues.ISLAND).orElse(""));
         area = values.get(SkyblockValues.AREA).orElse("");
@@ -133,6 +136,9 @@ public final class CommissionRoute implements Feature {
                 lead(feet());
             }));
         }
+        context.own(values.observe(CallKey.HAND_IN, ignored -> {
+            if (!done.isEmpty()) refresh();
+        }));
         for (Setting<?> setting : List.of(HAND_IN, PIGEON, RADIUS)) {
             context.own(settings.onChange(setting, ignored -> refresh()));
         }
@@ -254,7 +260,13 @@ public final class CommissionRoute implements Feature {
     }
 
     private List<Spot> handIn() {
-        if (done.isEmpty() || !settings.get(HAND_IN) || settings.get(PIGEON) || origin == null) return List.of();
+        if (done.isEmpty() || !settings.get(HAND_IN) || settings.get(PIGEON) || origin == null
+                || values.get(CallKey.HAND_IN).orElse(false)) return List.of();
+        return takers();
+    }
+
+    /** Who takes commissions nearest to the player. */
+    private List<Spot> takers() {
         if (MiningPatterns.CAMP.compiled().matcher(area).matches() || MiningPatterns.GLACITE.compiled().matcher(area).matches()
                 || done.stream().anyMatch(name -> CommissionPlaces.gem(name).isPresent())) {
             return places.spots("Lissandra");
@@ -271,6 +283,10 @@ public final class CommissionRoute implements Feature {
     private void refresh() {
         plan();
         lead(origin);
+        // Last, because the call feature answers to it and may ask for a new plan.
+        var near = origin == null || open.isEmpty() && done.isEmpty() ? List.<Spot>of() : takers();
+        near.stream().mapToDouble(s -> origin.distanceTo(s.pos())).min()
+                .ifPresentOrElse(d -> handInDistance.set(Math.round(d)), handInDistance::clear);
     }
 
     private void plan() {

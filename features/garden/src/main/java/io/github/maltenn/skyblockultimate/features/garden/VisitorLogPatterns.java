@@ -14,10 +14,10 @@ final class VisitorLogPatterns {
     /** Source: SkyHanni GardenVisitorDropStatistics.kt, GardenVisitorCompactChat.kt; OBSERVED */
     static final TextPattern BONUS = TextPattern.of("garden.visitor.bonus_amount",
             "(?i)\\+\\s*(?<amount>\\d+(?:,\\d{3})*(?:\\.\\d+)?[kmb]?)\\s+"
-                    + "(?<kind>Garden Experience|Farming (?:XP|Experience)|Bits|Mithril Powder|Gemstone Powder|Pelts)"
+                    + "(?<kind>Garden Experience|Farming (?:XP|Experience)|Bits|Mithril Powder|Gemstone Powder|Pelts?)"
                     + "(?:\\s*(?:[❤♥]\uFE0F?|\\(charmed\\)))?",
             "+20 Garden Experience", "+18.2k Farming XP", "+12 Bits", "+968 Mithril Powder",
-            "+754 Gemstone Powder", "+2 Pelts", "+1,241 Gemstone Powder", "+5k Farming XP", "+11k Farming XP");
+            "+754 Gemstone Powder", "+2 Pelts", "+1 Pelt", "+1,241 Gemstone Powder", "+5k Farming XP", "+11k Farming XP");
     /** Source: SkyHanni LogBookStats.kt, Skyblocker VisitorLookup.java; OBSERVED */
     static final TextPattern TITLE = TextPattern.of("menu.garden.logbook",
             "(?:\\((?<page>\\d+)/(?<pages>\\d+)\\) )?Visitor's Logbook",
@@ -29,5 +29,9 @@ final class VisitorLogPatterns {
     static final TextPattern COUNT = TextPattern.of("menu.garden.logbook_accepted",
             "Offers Accepted: (?<count>\\d+(?:,\\d{3})*)", "Offers Accepted: 21");
 
-    static final List<TextPattern> ALL = List.of(ACCEPTED, BONUS, TITLE, VISITED, COUNT);
+    /** The name of an item in the offer. Source: SkyHanni GardenCharmedVisitors.kt; OBSERVED */
+    static final TextPattern CHARMED = TextPattern.of("menu.garden.visitor_charmed",
+            "This Visitor has been Charmed!.*", "This Visitor has been Charmed! ❤");
+
+    static final List<TextPattern> ALL = List.of(ACCEPTED, BONUS, TITLE, VISITED, COUNT, CHARMED);
 }

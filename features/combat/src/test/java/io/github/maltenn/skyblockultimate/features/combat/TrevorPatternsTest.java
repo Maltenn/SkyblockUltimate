@@ -14,7 +14,7 @@ class TrevorPatternsTest {
         var catalog = new PatternCatalog();
         catalog.observed("SkyHanni TrevorFeatures.kt", START, RETURN, TIMEOUT, ABOVE, BELOW, LEVEL, ZONE);
         catalog.observed("SkyHanni TrevorTracker.kt", KILL, DIED);
-        catalog.observed("SkyHanni ScoreboardPattern.kt and ScoreboardEventTrapper.kt", LOCATION, PELTS);
+        catalog.observed("SkyHanni 9.8.0 ScoreboardPattern.kt and ScoreboardEventTrapper.kt", LOCATION, PELTS);
         catalog.observed("Skyblocker MushroomDesertGlowAdder.java and SkyHanni TrevorSolver.kt", ANIMAL);
         catalog.add(TIME, Confidence.UNVERIFIED, "no reference example, SkyHanni TrevorFeatures.kt checks prefix only");
         assertEquals(13, ALL.size());

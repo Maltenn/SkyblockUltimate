@@ -174,6 +174,8 @@ Read the last one before picking up anything the other side started.
 - **Batch #1336 (2026-12-24):** your click or the owner line decides whose deployable it is, and `/sbu area safari bell` is a round (`EACH` in `AreaPlaces`).
   Before a constant or an owner is guessed, look in the live recordings: they settled both here.
 - **Batch #1343 (2026-12-24):** Income features default to a price source `auto`, which follows `prices.valuation` (NPC on Ironman). A saved source wins, no NPC price means unknown, and market costs are left out there.
+- **Swarm batch 1 (2026-12-24):** Beach Ball, players still to gift, Carnival perks, contest calendar, Egglocator trail, commission calls, fishing cues and Garden
+  alerts. Several features may now write lines on one menu icon (`Tooltips.addMenu`). A player name in a pattern example must be made up, never copied from a mod's comment or a recording.
 - **Own kills (PR #1359, #1361, 2026-12-24):** to count the player's kills use the experimental `api.world.KillCredited` (left clicks, and bow or ability kills through
   Combat XP); `MobDied` is every death in sight. A feature test that posts a hand-made event does not prove the game ever sends it: also feed real facts once.
 - **One guide line at a time (PR #1348, 2026-12-24):** the experimental `api.world.GuideLines` decides which guide of all modules draws its ground line. A guide that
@@ -196,6 +198,12 @@ Read the last one before picking up anything the other side started.
   over design-system.md where they differ); build order in its section 13, mocks in `mocks/`.
   Pictures of every screen in every look at one size: `:platform:runClientGameTest -PsbuCritique=<GUI scale>`
   ([self-critique](docs/design/overhaul/self-critique.md)); add new screens to `CritiqueSheets`.
+
+- **Second text audit (#1429, 2026-12-24/25):** all game text added since 2026-12-21, checked against Marc's recordings and nine mods:
+  [report](docs/audits/2026-12-24/text/README.md). What nobody could prove, most players first, with a walk that settles it:
+  [docs/unproven-text.md](docs/unproven-text.md) (built by `tools/playtest/unproven.py`; add a row for new unproven text). Ids of renamed books and shards:
+  `api.item.ProductNames`. Lore keeps icons behind numbers, menus split a label and its value over two lines, the sidebar cuts long lines.
+  SkyHanni dropped its sidebar patterns after 9.8.0: use that tag.
 
 - **Setup tour (#691, 2026-12-21):** three looks, then an optional self-guided tour with a live sample
   screen (`WelcomeScreen`, `TourPanel`, `TourStage`). Every new look setting goes into `Looks.known()` and
@@ -236,6 +244,10 @@ Read the last one before picking up anything the other side started.
   [stress-test.md](docs/audits/2026-12-23/stress-test.md), tools in [docs/testing.md](docs/testing.md) (`:bench:longSession`, `-PsbuEverything`,
   `-PsbuWindow`, `-PsbuLanguage`). The build stops on `String.format` without `Locale.ROOT` and on `.formatted(...)`.
   A new kind of card beside menus also goes into `MenuExtras.around`, so JEI, REI and Reliable Recipe Viewer keep off it.
+
+- **Game test in parts (#1383, 2026-12-25):** every pull request with code runs the full client game test on GitHub in five parts, about 8 minutes;
+  in the cloud `tools/cloud/setup.sh` once, then `tools/cloud/gametest.sh [sections]`. All of it must be green, no failure is expected anywhere any more.
+  How to run one section and write a steady check: [testing.md](docs/testing.md#the-game-test).
 
 - **Bug hunt (#985, 2026-12-22):** every module and the engine read for bugs, about 160 fixes; reports in
   [docs/audits/2026-12-22/](docs/audits/2026-12-22/README.md). Its lesson for every feature: **a warp is a restart.** Hypixel opens a new

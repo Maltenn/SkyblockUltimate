@@ -61,7 +61,7 @@ track it on GitHub, `/start` when someone begins, `/done` when finished. `#board
 - `/idea title [details]`: new issue labelled `idea`.
 - `/todo title [details]`: new issue labelled `todo`. `/todo from_idea:12` turns idea #12 into a to-do.
 - `/start number`: labels the issue `doing`, comments who started, and assigns them if their Discord id
-  is in `USER_MAP` (in `wrangler.toml`).
+  is in `USER_MAP` (in `wrangler.toml`). An issue somebody else has claimed stays theirs.
 - `/done number [note]`: comments the note and closes the issue as completed.
 - `/priority number level`: sets 🔴 high, 🟡 medium, 🟢 low, or clears it. `/idea` and `/todo` also take
   an optional `priority`.

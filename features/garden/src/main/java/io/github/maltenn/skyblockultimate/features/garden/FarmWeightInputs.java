@@ -37,7 +37,16 @@ final class FarmWeightInputs {
     }
 
     void merge(FarmWeightInputs pending) {
-        pending.data.forEach(this::put);
+        pending.data.forEach((id, next) -> {
+            if (next.seenAt() > 0) {
+                put(id, next);
+                return;
+            }
+            // Only harvested, never read in a menu: it comes on top of what this profile has.
+            var old = get(id);
+            data.put(id, new Reading(old.amount(), old.state(), old.seenAt(), old.pending() + next.pending()));
+            corrections++;
+        });
     }
 
     String encode() {

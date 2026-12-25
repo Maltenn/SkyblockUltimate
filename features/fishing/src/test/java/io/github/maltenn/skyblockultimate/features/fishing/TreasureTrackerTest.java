@@ -156,6 +156,7 @@ class TreasureTrackerTest {
         chat(FISH);
         assertNotEquals(Element.EMPTY, content(values));
         assertNotEquals(Element.EMPTY, content(widget().previewReader()));
+        assertTrue(content(values).toString().contains("under 0.1% by now · 1 in 1M"), content(values).toString());
         replay.kernel().settings().set(SHOW_VALUE, false);
         assertFalse(content(values).toString().contains("Value"));
         tracker.resetSession();

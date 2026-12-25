@@ -127,7 +127,8 @@ final class ItemsHelpGameTest {
         point(context.computeOnClient(c -> ((ClientMenuScreen) c.gui.screen()).searchBox()));
         context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
         for (int i = 0; i < 12; i++) context.getInput().pressKey(InputConstants.KEY_BACKSPACE);
-        type("bruiser");
+        // The mob, not the shard it drops.
+        type("zealot bruiser");
         context.waitTicks(4);
         context.takeScreenshot("sbu-recipe-typed");
         check.accept("typing searches in the screen " + title(), title().equals("Recipe book")
@@ -140,7 +141,9 @@ final class ItemsHelpGameTest {
                 context.computeOnClient(c -> c.gui.screen() instanceof ClientMenuScreen));
         context.getInput().pressKey(InputConstants.KEY_BACKSPACE);
         context.waitTicks(3);
-        slot(0);
+        // Items stand before mobs: the Zealot Bruiser Shard, then the Zealot Bruiser that drops it.
+        slot(context.computeOnClient(c -> ((ClientMenuScreen) c.gui.screen()).getMenu().getSlot(0).getItem()
+                .getHoverName().getString().contains("Shard") ? 1 : 0));
         context.waitTicks(4);
         check.accept("a mob shows its drops " + title(), title().equals("Mob drops"));
         context.takeScreenshot("sbu-recipe-mob");
@@ -214,7 +217,7 @@ final class ItemsHelpGameTest {
     }
 
     private void type(String text) {
-        for (char c : text.toCharArray()) context.getInput().pressKey(InputConstants.KEY_A + (c - 'a'));
+        for (char c : text.toCharArray()) context.getInput().pressKey(c == ' ' ? InputConstants.KEY_SPACE : InputConstants.KEY_A + (c - 'a'));
     }
 
     private void slot(int index) {

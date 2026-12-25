@@ -206,6 +206,58 @@ class MiningDailiesTest {
         assertEquals(List.of(Map.of("count", 8L)), attended);
     }
 
+    private String cultRow() {
+        return MiningTest.plain(MiningHud.content(values)).lines().filter(line -> line.startsWith("Star Cult "))
+                .findFirst().orElse("");
+    }
+
+    private void at(Instant time) {
+        now = time;
+        game.ticks(20);
+    }
+
+    @Test
+    void thePanelCountsDownToTheCultAndThroughIt() {
+        island(MINES);
+        at(MEETING.minusSeconds(601));
+        assertEquals("", cultRow());
+        at(MEETING.minusSeconds(600));
+        assertEquals("Star Cult in 10m 00s", cultRow());
+        at(MEETING.minusSeconds(1));
+        assertEquals("Star Cult in 1s", cultRow());
+        at(MEETING);
+        assertEquals("Star Cult now · 5m 00s left", cultRow());
+        at(MEETING.plusSeconds(299));
+        assertEquals("Star Cult now · 1s left", cultRow());
+        at(MEETING.plusSeconds(300));
+        assertEquals("", cultRow());
+    }
+
+    @Test
+    void theCultRowStaysThroughAWarpAndOnlyInTheMines() {
+        String id = FIRST.substring("Profile ID: ".length());
+        now = MEETING.plusSeconds(60);
+        game.warp("mini1A", MINES, "Apple", id);
+        assertEquals("Star Cult now · 4m 00s left", cultRow());
+        game.warp("mini2B", MINES, "Apple", id);
+        assertEquals("Star Cult now · 4m 00s left", cultRow());
+        game.warp("mini3C", "hub", "Apple", id);
+        assertEquals("", cultRow());
+        game.warp("mini4D", MINES, "Apple", id);
+        game.kernel().settings().set(HUD, false);
+        assertEquals("", cultRow());
+    }
+
+    @Test
+    void zeroMinutesShowsOnlyTheMeetingItself() {
+        island(MINES);
+        game.kernel().settings().set(CULT_HUD_MINUTES, 0L);
+        at(MEETING.minusSeconds(1));
+        assertEquals("", cultRow());
+        at(MEETING);
+        assertEquals("Star Cult now · 5m 00s left", cultRow());
+    }
+
     @Test
     void optInElsewhere() {
         island("hub");

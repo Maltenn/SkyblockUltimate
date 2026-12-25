@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.core.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -14,6 +15,8 @@ import io.github.maltenn.skyblockultimate.api.render.RenderLimits.FishingFocus;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Limits;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.OtherHooks;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.ParticleRules;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Unridden;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.WhipTrails;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.StatusIcons;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Lava;
@@ -426,5 +429,62 @@ class RenderLimitRegistryTest {
         assertTrue(elsewhere.get().none(), "another thread never merges");
         assertEquals(fog, registry.current(), "and does not take the change from the client thread");
         assertEquals(5, registry.version());
+    }
+
+    private static RenderLimitRegistry registry() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        return new RenderLimitRegistry(thread);
+    }
+
+    /** Whether the third point of a straight dust line at this distance is hidden. */
+    private static boolean thinned(RenderLimitRegistry registry, boolean flay, double distance) {
+        boolean hidden = false;
+        for (int i = 0; i < 3; i++) {
+            hidden = registry.whipDust().hide(0, 1, 1, 1, flay ? 1 : 59 / 255.0, flay ? 0 : 13 / 255.0, flay ? 0 : 8 / 255.0,
+                    i, 0, 0, distance * distance, i);
+        }
+        return hidden;
+    }
+
+    @Test
+    void theWidestWhipRangeCountsAndClosingTwiceLeavesTheOtherFeature() {
+        var registry = registry();
+        assertNull(registry.whipDust());
+        var one = registry.hideWhipTrails(new WhipTrails(4, 0));
+        var same = registry.hideWhipTrails(new WhipTrails(4, 0));
+        assertFalse(thinned(registry, false, 1));
+        var other = registry.hideWhipTrails(new WhipTrails(2, 3));
+        assertTrue(thinned(registry, true, 4) && thinned(registry, false, 3));
+        assertFalse(thinned(registry, true, 4.1) || thinned(registry, false, 3.1));
+        one.close();
+        one.close();
+        assertTrue(thinned(registry, true, 4), "the second feature asked for the same");
+        same.close();
+        assertTrue(thinned(registry, true, 2));
+        assertFalse(thinned(registry, true, 4));
+        other.close();
+        assertNull(registry.whipDust());
+    }
+
+    @Test
+    void equalRulesOfTwoFeaturesEndOneByOne() {
+        var registry = registry();
+        var rule = new Unridden(Set.of("minecraft:minecart"), 5);
+        var one = registry.hideUnridden(rule);
+        var two = registry.hideUnridden(rule);
+        one.close();
+        one.close();
+        assertEquals(List.of(rule), registry.unridden());
+        two.close();
+        assertTrue(registry.unridden().isEmpty());
+
+        var first = registry.skipUnseenWork();
+        var second = registry.skipUnseenWork();
+        first.close();
+        first.close();
+        assertTrue(registry.skipsUnseenWork());
+        second.close();
+        assertFalse(registry.skipsUnseenWork());
     }
 }

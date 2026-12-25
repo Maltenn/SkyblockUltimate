@@ -171,6 +171,46 @@ class GardenToolsTest {
         assertTrue(game.said().isEmpty());
     }
 
+    @Test void theNextGroupWarnsAgainAfterFiveMinutes() {
+        kills(5);
+        at(400_000);
+        kills(5);
+        at(570_000);
+        farm();
+        at(571_000);
+        at(969_000);
+        farm();
+        assertEquals(1, endings.size());
+        at(970_000);
+        assertEquals(List.of(Map.of("count", 5L, "stacks", 10L), Map.of("count", 5L, "stacks", 5L)), endings);
+    }
+
+    @Test void anyMantidPieceCountsAndAnotherReforgeDoesNot() {
+        var helmet = values.publish(SkyblockValues.ARMOR_HELMET);
+        helmet.set(ToolCheckTest.tool("HELMET", 1));
+        chat(LOOT);
+        assertEquals(0L, values.get(Mantid.STACKS).orElseThrow());
+        helmet.set(BOOTS);
+        chat(LOOT);
+        assertEquals(1L, values.get(Mantid.STACKS).orElseThrow());
+    }
+
+    @Test void switchingItOffTakesTheRowAwayAndBackOnStartsEmpty() {
+        kills(3);
+        var on = Setting.toggle("garden.mantid.enabled", false);
+        settings.set(on, false);
+        game.kernel().features().refresh();
+        assertTrue(values.get(Mantid.STACKS).isEmpty());
+        assertTrue(values.get(Mantid.NEXT).isEmpty());
+        assertFalse(GardenHud.content(values).toString().contains("Mantid"));
+        kills(2);
+        settings.set(on, true);
+        game.kernel().features().refresh();
+        assertEquals(0L, values.get(Mantid.STACKS).orElseThrow());
+        kills(1);
+        assertEquals(1L, values.get(Mantid.STACKS).orElseThrow());
+    }
+
     @Test void idleOrUnequippedIsSilent() {
         kills(5);
         farm();

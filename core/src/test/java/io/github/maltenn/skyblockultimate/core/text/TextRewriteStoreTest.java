@@ -38,4 +38,48 @@ class TextRewriteStoreTest {
                     .findFirst().orElseThrow()));
         }
     }
+
+    private static Rule rule(String find, String replace, boolean whole, boolean matchCase) {
+        return new Rule(find, replace, whole, matchCase, Set.of(Place.CHAT), true);
+    }
+
+    private TextRewriteStore active(Rule... rules) {
+        var store = new TextRewriteStore(folder, Runnable::run, ignored -> {});
+        store.account(UUID.randomUUID());
+        store.save(List.of(rules));
+        store.activate();
+        return store;
+    }
+
+    @Test void theLongestMatchWinsAndAReplacementIsNotReadAgain() {
+        var store = active(rule("rare", "common", false, false), rule("rare drop", "rare rare", false, false));
+        assertEquals("rare rare! common pet", store.preview(Place.CHAT, "RARE DROP! Rare pet"));
+        assertEquals("RARE DROP!", store.preview(Place.TAB, "RARE DROP!"), "only where the player asked for it");
+    }
+
+    @Test void wholeWordsAndCapitals() {
+        var store = active(rule("cat", "dog", true, true), rule("\ud835\udd38", "A", true, false));
+        assertEquals("dog cats concat dog-Cat cat_1 dog", store.preview(Place.CHAT, "cat cats concat cat-Cat cat_1 cat"));
+        assertEquals("A x\ud835\udd38 A", store.preview(Place.CHAT, "\ud835\udd38 x\ud835\udd38 \ud835\udd38"));
+        assertEquals("cat\u0301", store.preview(Place.CHAT, "cat\u0301"), "an accent belongs to the word");
+    }
+
+    @Test void aLineThatWouldGrowTooLongStaysAsItIs() {
+        var store = active(rule("a", "b".repeat(128), false, false), rule("c", "d", false, false));
+        assertEquals("b".repeat(128 * 64), store.preview(Place.CHAT, "a".repeat(64)));
+        String tooLong = "a".repeat(65);
+        assertEquals(tooLong, store.preview(Place.CHAT, tooLong));
+        assertEquals("d".repeat(256), store.preview(Place.CHAT, "c".repeat(256)));
+        assertEquals("c".repeat(257), store.preview(Place.CHAT, "c".repeat(257)));
+        assertEquals("c" + " ".repeat(4096), store.preview(Place.CHAT, "c" + " ".repeat(4096)));
+    }
+
+    @Test void rememberedLinesFollowTheRules() {
+        var store = active(rule("x", "y", false, false));
+        for (int round = 0; round < 2; round++) {
+            for (int i = 0; i < 300; i++) assertEquals("y" + i, store.preview(Place.CHAT, "x" + i));
+        }
+        store.save(List.of(rule("x", "z", false, false)));
+        assertEquals("z299", store.preview(Place.CHAT, "x299"));
+    }
 }

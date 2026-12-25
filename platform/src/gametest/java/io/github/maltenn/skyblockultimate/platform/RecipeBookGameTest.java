@@ -1,7 +1,10 @@
 package io.github.maltenn.skyblockultimate.platform;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import io.github.maltenn.skyblockultimate.api.item.RecipeKind;
+import io.github.maltenn.skyblockultimate.api.item.RecipeStack;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
+import io.github.maltenn.skyblockultimate.platform.compat.RecipeStacks;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TooltipStyle;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -18,7 +21,25 @@ import net.minecraft.world.item.Items;
 
 record RecipeBookGameTest(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod,
                           BiConsumer<String, Boolean> check) {
+    /** The recipe viewers show no price keys: every item of the bundled recipes has a name in words. */
+    static void names(ClientGameTestContext context, SkyblockUltimateClient mod, BiConsumer<String, Boolean> check) {
+        context.runOnClient(c -> {
+            check.accept("viewer names a book by its enchantment", "Looting V Book".equals(name("ENCHANTMENT_LOOTING_NEW_5")));
+            check.accept("viewer names a shard by its creature", "Bogged Shard".equals(name("SHARD_SEA_ARCHER")));
+            check.accept("viewer names a potion as the game does", "Speed V Potion".equals(name("POTION_SPEED;5")));
+            var raw = java.util.Arrays.stream(RecipeKind.values()).flatMap(kind -> mod.services().recipes().byKind(kind).stream())
+                    .flatMap(r -> java.util.stream.Stream.concat(r.inputs().stream(), r.outputs().stream()))
+                    .map(part -> name(part.key())).filter(name -> name.matches(".*[_;].*")).distinct().toList();
+            check.accept("no viewer item shows a raw id " + raw, raw.isEmpty());
+        });
+    }
+
+    private static String name(String key) {
+        return RecipeStacks.stack(new RecipeStack(key, 1, 0)).getHoverName().getString();
+    }
+
     void run() {
+        names(context, mod, check);
         var previous = context.computeOnClient(c -> mod.session().location().orElseThrow());
         var mapping = context.computeOnClient(c -> KeyMapping.get("key.skyblockultimate.item_recipe"));
         var original = context.computeOnClient(c -> KeyMappingHelper.getBoundKeyOf(mapping));
@@ -26,9 +47,11 @@ record RecipeBookGameTest(ClientGameTestContext context, TestSingleplayerContext
             context.runOnClient(c -> {
                 mod.session().accept(new Facts.Location("gametest", "SKYBLOCK", null, "hub", "Hub"));
                 mapping.setKey(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_F6));
-                c.getConnection().sendCommand("sbu recipe hyper");
             });
-            context.waitTicks(5);
+            context.waitTicks(5); // features settle on the new island first
+            context.runOnClient(c -> c.getConnection().sendCommand("sbu recipe hyper"));
+            for (int i = 0; i < 40 && context.computeOnClient(c -> c.gui.screen() == null); i++) context.waitTick();
+            context.waitTicks(2);
             int result = context.computeOnClient(c -> {
                 var menu = ((ClientMenuScreen) c.gui.screen()).getMenu();
                 return IntStream.range(0, 45).filter(i -> menu.getSlot(i).getItem().getHoverName()
@@ -88,7 +111,7 @@ record RecipeBookGameTest(ClientGameTestContext context, TestSingleplayerContext
         point(16);
         context.waitTicks(8);
         check.accept("crafting panel leaves quick craft tooltip clear", context.computeOnClient(c -> {
-            int[] tip = TooltipStyle.lastShown(200);
+            int[] tip = TooltipStyle.lastShown(Pace.recent(200));
             Rect card = mod.menuExtras().panelBounds().orElse(null);
             return tip != null && card != null && !card.intersects(new Rect(tip[0], tip[1], tip[2], tip[3]));
         }));

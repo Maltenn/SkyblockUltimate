@@ -67,6 +67,19 @@ class ActiveEffectsTest {
                 List.of(GameText.of("Remaining: " + time)));
     }
 
+    /** Live recording 2026-12-14: the footer says the God Potion in words, and the effects after a hint line. */
+    @Test
+    void godPotionAndEffectsFromTheRealFooter() {
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.of("\nActive Effects\nYou have a God Potion active! 4 days\n"
+                + "You have 1 non-god effects.\nUse \"/effects\" to see them!\nCelestial Mason Jar I 8h\n\nCookie Buff\n"
+                + "12 days, 10 hours\n\nUpgrades\nEnder Chest Pages IV 5 Days\n\nRanks, Boosters & MORE! STORE.HYPIXEL.NET"),
+                List.of(GameText.of("Info"))));
+        advance(1);
+        assertEquals(345600L, values.get(ActiveEffects.GOD_SECONDS).orElseThrow(), 2);
+        assertEquals("Celestial Mason Jar", values.get(ActiveEffects.NEXT_NAME).orElseThrow());
+        assertNotEquals("god_off", values.get(ActiveEffects.STATE).orElseThrow());
+    }
+
     @Test
     void tabThenExactMenuAndJump() {
         game.accept(new Facts.TabList(GameText.EMPTY, GameText.of("You have 1 non-god effect."),
@@ -124,6 +137,18 @@ class ActiveEffectsTest {
         advance(1);
         assertEquals("incomplete", values.get(ActiveEffects.STATE).orElseThrow());
         assertNotEquals(Element.EMPTY, ActiveEffects.content(values));
+    }
+
+    /** Live 2026-12-17: the card said "God Potion Off" under a footer that says four days are left. */
+    @Test
+    void aGodPotionInTheFooterIsNotOff() {
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.of("\nActive Effects\nYou have a God Potion active! 4 days\n"
+                + "You have 1 non-god effects.\nUse \"/effects\" to see them!\nCelestial Mason Jar I 7h\n\nCookie Buff\n"
+                + "9 days, 4 hours"), List.of(GameText.of("Info"))));
+        advance(1);
+        assertEquals(345600L, values.get(ActiveEffects.GOD_SECONDS).orElseThrow());
+        assertEquals("ok", values.get(ActiveEffects.STATE).orElseThrow());
+        assertEquals(Element.EMPTY, ActiveEffects.content(values), "days left and nothing ends soon: quiet");
     }
 
     @Test
@@ -261,5 +286,29 @@ class ActiveEffectsTest {
         assertTrue(values.get(ActiveEffects.NEXT_NAME).isEmpty());
         assertTrue(events.isEmpty());
         assertTrue(game.alerts().isEmpty());
+    }
+
+    @Test
+    void refinedJyrreRunsAnHourAcrossWarpsAndMenus() {
+        chat("You consumed a Refined Bottle of Jyrre and gained +300\uE003 Intelligence for 60m!");
+        assertEquals("Refined Jyrre", values.get(ActiveEffects.NEXT_NAME).orElseThrow());
+        assertEquals(3600L, values.get(ActiveEffects.NEXT_SECONDS).orElseThrow());
+        advance(600);
+        game.warp("mini2", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        assertEquals(3000L, values.get(ActiveEffects.NEXT_SECONDS).orElseThrow());
+        // Whether /effects lists it is not known: a list without it must not end it, another name must not double it.
+        game.accept(new Facts.MenuOpened(1, GameText.of("Active Effects"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(item(1, "Speed Potion", "2h"))));
+        assertEquals(1L, values.get(ActiveEffects.COUNT).orElseThrow());
+        game.accept(new Facts.MenuOpened(2, GameText.of("Active Effects"), 54));
+        game.accept(new Facts.MenuContents(2, List.of(item(1, "Refined Bottle of Jyrre", "49m 10s"))));
+        assertEquals(1L, values.get(ActiveEffects.COUNT).orElseThrow());
+        assertEquals(2950L, values.get(ActiveEffects.NEXT_SECONDS).orElseThrow());
+        // Another bottle starts the hour again.
+        chat("You consumed a Refined Bottle of Jyrre and gained +300 Intelligence for 60m!");
+        assertEquals(3600L, values.get(ActiveEffects.NEXT_SECONDS).orElseThrow());
+        assertTrue(game.alerts().isEmpty(), game.alerts().toString());
+        advance(3545);
+        assertEquals(List.of("effects.expiring"), events);
     }
 }
