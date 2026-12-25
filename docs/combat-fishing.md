@@ -3332,6 +3332,8 @@ disappearing and whether area weapons end every track within the three-second gr
 - Values `fishing.caught_session`, `fishing.caught_per_hour`, `fishing.since_rare`,
   `fishing.last_rare`, `fishing.trophy_total`, `fishing.trophy_last`, `fishing.active`; trigger
   `fishing.trophy` (`fish`, `tier`, `first`).
+- `fishing.active` (a cast or a counted catch in the last three minutes) stays when the panel is off, as the
+  other fishing cards and alerts follow it.
 - Casting shows the panel. The Caught row shows `!!!` during a bite.
 
 #### Bite alert (#262)

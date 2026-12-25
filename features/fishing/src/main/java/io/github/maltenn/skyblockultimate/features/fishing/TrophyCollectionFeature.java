@@ -132,6 +132,7 @@ public final class TrophyCollectionFeature implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        FishingActivity.READING.join(context);
         context.own(menus::clear);
         var values = context.service(Values.class);
         tracker = context.service(Trackers.class).tracker(TRACKER);
