@@ -153,7 +153,7 @@ public final class InventoryHud implements Feature {
     private Element inventory(ValueReader values) {
         var data = values.get(STORAGE).orElse(null);
         if (data == null || data.details && !values.get(HudWidget.EXPANDED).orElse(false)) return Element.EMPTY;
-        var count = Ui.row("Inventory", data.free == 0 ? "Full" : data.free + (data.free == 1 ? " slot free" : " slots free"));
+        var count = Ui.row("Inventory", data.free == 0 ? "Full" : data.free + " free");
         if (settings.get(COMPACT)) return Ui.card(count, Ui.meter((27 - data.free) / 27f));
         var rows = new ArrayList<Element>(3);
         for (int start = 0; start < MAIN; start += 9) {
