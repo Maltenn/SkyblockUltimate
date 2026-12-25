@@ -88,7 +88,7 @@ function slim(q) {
   if (typeof q?.id !== 'string' || !QUEST_ID.test(q.id) || !Array.isArray(requires) || !requires.every((r) => typeof r === 'string')) {
     throw new Error(`damaged quest in the bundle: ${String(q?.id).slice(0, 128)}`);
   }
-  return { id: q.id, kind: q.kind, chain: q.chain, step: q.step, proof: q.proof, requires };
+  return { id: q.id, kind: q.kind, chain: q.chain, step: q.step, proof: q.proof, requires, skipOn: Array.isArray(q.skipOn) ? q.skipOn : [] };
 }
 
 /**
