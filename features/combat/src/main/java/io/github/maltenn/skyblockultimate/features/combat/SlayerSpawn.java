@@ -41,7 +41,6 @@ final class SlayerSpawn {
     private final Alerts alerts;
     private final Triggers triggers;
     private final Settings settings;
-    private final ValuePublisher<Long> current;
     private final ValuePublisher<Long> needed;
     private final ValuePublisher<Long> left;
     private final ValuePublisher<Double> percent;
@@ -69,7 +68,6 @@ final class SlayerSpawn {
         triggers = context.service(Triggers.class);
         settings = context.service(Settings.class);
         Values values = context.service(Values.class);
-        current = context.own(values.publish(SlayerTracker.XP_CURRENT));
         needed = context.own(values.publish(SlayerTracker.XP_NEEDED));
         left = context.own(values.publish(SlayerTracker.XP_LEFT));
         percent = context.own(values.publish(SlayerTracker.SPAWN_PERCENT));
@@ -168,7 +166,6 @@ final class SlayerSpawn {
 
     private void hide() {
         visible = false;
-        current.clear();
         needed.clear();
         left.clear();
         percent.clear();
@@ -232,7 +229,6 @@ final class SlayerSpawn {
         visible = true;
         remaining = progress.total() - xp;
         double completion = 100.0 * xp / progress.total();
-        current.set(xp);
         needed.set(progress.total());
         left.set(remaining);
         percent.set(completion);

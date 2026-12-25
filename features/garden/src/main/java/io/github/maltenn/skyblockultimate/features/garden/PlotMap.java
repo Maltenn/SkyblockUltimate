@@ -38,6 +38,7 @@ public final class PlotMap implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        GardenReadings.PESTS.join(context);
         values = context.service(Values.class);
         settings = context.service(Settings.class);
         clock = context.service(InstantSource.class);

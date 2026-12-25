@@ -109,6 +109,7 @@ public final class SlayerRewards implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        SlayerSidebar.READING.join(context);
         owner = context.featureId();
         values = context.service(Values.class);
         settings = context.service(Settings.class);

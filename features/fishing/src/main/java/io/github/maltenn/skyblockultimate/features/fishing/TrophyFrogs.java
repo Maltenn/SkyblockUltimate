@@ -97,6 +97,7 @@ public final class TrophyFrogs implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        FishingActivity.READING.join(context);
         values = context.service(Values.class);
         tracker = context.service(Trackers.class).tracker(TRACKER);
         settings = context.service(Settings.class);

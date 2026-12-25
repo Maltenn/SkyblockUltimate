@@ -66,6 +66,7 @@ public final class MiningWeight implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        HotmReading.READING.join(context);
         settings = context.service(Settings.class);
         values = context.service(Values.class);
         clock = context.service(InstantSource.class);

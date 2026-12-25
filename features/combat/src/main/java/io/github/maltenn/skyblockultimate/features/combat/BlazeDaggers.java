@@ -91,6 +91,7 @@ public final class BlazeDaggers implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        SlayerSidebar.READING.join(context);
         clock = context.service(InstantSource.class);
         inventory = context.service(InventoryQuery.class);
         settings = context.service(Settings.class);

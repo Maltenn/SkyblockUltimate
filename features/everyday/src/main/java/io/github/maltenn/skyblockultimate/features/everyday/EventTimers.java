@@ -148,6 +148,7 @@ public final class EventTimers implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        MayorPerks.READING.join(context);
         primed = false;
         sidebarTime = null;
         sidebarTimeSince = Instant.MIN;

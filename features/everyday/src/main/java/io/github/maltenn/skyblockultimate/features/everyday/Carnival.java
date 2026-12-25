@@ -92,6 +92,7 @@ public final class Carnival implements Feature {
 
     @Override
     public void activate(FeatureContext ctx) {
+        MayorPerks.READING.join(ctx);
         context = ctx;
         values = ctx.service(Values.class);
         settings = ctx.service(Settings.class);

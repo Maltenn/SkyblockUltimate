@@ -206,6 +206,9 @@ minute until `lastUpdated` passes the boundary.
 | `election.leader`, `election.leader_percent` | Leading candidate and percentage from 0 to 100 while known |
 | `election.year`, `election.special_candidate` | Current or upcoming ballot year and predicted name, empty in regular years and in those that were Scorpius' (gone since 2026-12-07; his successor is not known) |
 
+The perk values stay when the mayor panel is off: slayer prices, minion estimates, the carnival and Diana
+features read them. The `pet.*` values stay in the same way without the pet panel.
+
 Rules can listen for `mayor.changed` and `minister.changed` (fields `previous`, `name`),
 `election.opened` and `election.closed` (`year`), `election.closing_soon` (`seconds`, five
 minutes left) and `mayor.jerry_rotated` (zero-based `step`). Initial readings are silent.

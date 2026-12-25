@@ -81,6 +81,7 @@ public final class FishingAreas implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        FishingActivity.READING.join(context);
         values = context.service(Values.class);
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);

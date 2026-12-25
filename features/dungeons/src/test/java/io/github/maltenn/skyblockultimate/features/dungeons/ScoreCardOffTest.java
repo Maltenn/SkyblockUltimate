@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -21,7 +22,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** A player without the score card, so nothing publishes {@code dungeon.floor} or {@code dungeon.seconds}. */
+/** A player without the score card. The floor and the run time do not depend on it. */
 class ScoreCardOffTest {
     private ReplayHarness game;
     private Settings settings;
@@ -63,9 +64,46 @@ class ScoreCardOffTest {
     }
 
     @Test
+    void theFloorAndTheRunTimeAreStillThere() {
+        sidebar("F5", "07m 00s");
+        game.ticks(10);
+        assertEquals(Optional.of("F5"), values.get(DungeonRun.FLOOR));
+        assertEquals(Optional.of(420L), values.get(DungeonRun.SECONDS));
+        assertEquals(List.of(), game.errors());
+    }
+
+    @Test
     void theCleanEndStillStartsAtTheLastBossLine() {
         sidebar("F1", "03m 00s");
         game.accept(chat("[BOSS] Bonzo: Alright, maybe I'm just weak after all.."));
         assertEquals(Optional.of(true), values.get(DungeonCleanup.DEFEATED));
+    }
+
+    /** The chest count, the arrow check and to-dos wait for the end of a run, also without run statistics. */
+    @Test
+    void aRunEndsOnceWithTheStatisticsOnOrOff(@TempDir Path folder) {
+        var all = new GeneratedModule().modules().getFirst();
+        game = ReplayHarness.withServices(folder, () -> Instant.EPOCH, all);
+        values = game.kernel().services().get(Values.class);
+        List<Map<String, Object>> finished = new ArrayList<>();
+        List<Map<String, Object>> bosses = new ArrayList<>();
+        game.services().triggers().listen(Id.of("dungeon.run_finished"), finished::add);
+        game.services().triggers().listen(DungeonStats.BOSS_DEFEATED, bosses::add);
+        for (boolean on : List.of(true, false)) {
+            game.kernel().settings().set(Setting.toggle("dungeons.stats.enabled", true), on);
+            game.kernel().features().refresh();
+            game.warp(on ? "mini1" : "mini2", "dungeon", "Apple", "11111111-1111-1111-1111-111111111111");
+            sidebar("F5", "07m 00s");
+            game.accept(chat("Team Score: 250 (B)"));
+            assertEquals(1, finished.size(), "statistics on: " + on);
+            assertEquals("F5", finished.getFirst().get("floor"));
+            assertEquals(420L, finished.getFirst().get("seconds"));
+            assertEquals(List.of(), bosses, "not proven yet");
+            game.accept(chat("☠ Defeated Livid in 06m 30s"));
+            assertEquals(List.of(Map.of("floor", "F5")), bosses);
+            finished.clear();
+            bosses.clear();
+        }
+        assertEquals(List.of(), game.errors());
     }
 }

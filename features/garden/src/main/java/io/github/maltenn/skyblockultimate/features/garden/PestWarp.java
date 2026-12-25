@@ -55,6 +55,7 @@ public final class PestWarp implements Feature {
 
     @Override
     public void activate(FeatureContext ctx) {
+        GardenReadings.PESTS.join(ctx);
         context = ctx;
         clock = ctx.service(InstantSource.class);
         values = ctx.service(Values.class);

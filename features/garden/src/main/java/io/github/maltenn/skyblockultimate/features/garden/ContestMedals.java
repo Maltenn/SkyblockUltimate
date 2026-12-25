@@ -57,6 +57,7 @@ public final class ContestMedals implements Feature {
     private Subscription panel;
 
     @Override public void activate(FeatureContext context) {
+        GardenReadings.CONTEST.join(context);
         ctx = context;
         clock = ctx.service(InstantSource.class);
         values = ctx.service(Values.class);

@@ -10,8 +10,6 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
-import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
-import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -36,13 +34,10 @@ public final class Visitors implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
-        Values values = context.service(Values.class);
+        GardenReadings.VISITORS.join(context);
         Settings settings = context.service(Settings.class);
         Alerts alerts = context.service(Alerts.class);
         Triggers triggers = context.service(Triggers.class);
-        ValuePublisher<Long> count = context.own(values.publish(COUNT));
-        ValuePublisher<String> names = context.own(values.publish(NAMES));
-        ValuePublisher<String> next = context.own(values.publish(NEXT));
         last = null;
 
         GardenTab.watch(context, "Visitors", widget -> {
@@ -50,15 +45,8 @@ public final class Visitors implements Feature {
                 return;
             }
             TabWidget w = widget.get();
-            List<String> waiting = new ArrayList<>();
-            for (String line : w.lines()) {
-                String name = GardenTab.name(line);
-                if (!name.isEmpty()) waiting.add(name);
-            }
-            long n = GardenTab.number(w.headerValue()).orElse(waiting.size());
-            count.set(n);
-            names.set(String.join(", ", waiting));
-            w.value("Next Visitor").ifPresentOrElse(next::set, next::clear);
+            List<String> waiting = waiting(w);
+            long n = count(w, waiting);
             if (last != null) {
                 for (String name : waiting) {
                     if (!last.contains(name)) {
@@ -76,5 +64,18 @@ public final class Visitors implements Feature {
             }
             last = List.copyOf(waiting);
         });
+    }
+
+    static List<String> waiting(TabWidget visitors) {
+        List<String> waiting = new ArrayList<>();
+        for (String line : visitors.lines()) {
+            String name = GardenTab.name(line);
+            if (!name.isEmpty()) waiting.add(name);
+        }
+        return waiting;
+    }
+
+    static long count(TabWidget visitors, List<String> waiting) {
+        return GardenTab.number(visitors.headerValue()).orElse(waiting.size());
     }
 }

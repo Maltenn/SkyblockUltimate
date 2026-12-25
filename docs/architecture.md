@@ -336,6 +336,8 @@ Three registries in the kernel, filled by domain and features, are the basis of 
 - **Values**: every useful piece of state is published as a named, typed, observable value with a
   display format (`skyblock.purse`, `dungeon.secrets.found`, `garden.visitors.count`,
   `player.held_item.id`). Declared by annotation on domain state, so publishing is nearly free.
+  A value that other features read must not go away with one feature's switch: put its reading in a
+  `SharedReading` (`api.feature`) and let everyone who needs it `join` when it activates.
 - **Triggers**: events exposed with named fields (`slayer.boss.spawned`, `chat.matched:<key>`).
 - **Actions**: a fixed, reviewed list of things the mod can do in response: show a title, play a
   sound, send a local chat line, add a waypoint, highlight a mob or slot, show or hide a widget,

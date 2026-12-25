@@ -68,6 +68,7 @@ public final class VisitorWorld implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        GardenReadings.VISITORS.join(context);
         var values = context.service(Values.class);
         settings = context.service(Settings.class);
         listed = false;

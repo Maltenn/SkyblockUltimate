@@ -54,6 +54,13 @@ class ContestRewardsTest {
         assertTrue(game.alerts().isEmpty());
     }
 
+    /** The tab list's contest widget with these crops. */
+    private void contest(String... crops) {
+        var lines = new ArrayList<>(List.of("Info", "Jacob's Contest:", " Starts in: 1h"));
+        lines.addAll(List.of(crops));
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, lines.stream().map(GameText::of).toList()));
+    }
+
     private static SlotItem item(int slot, String name, String... lore) {
         return new SlotItem(slot, "minecraft:paper", null, 1, GameText.of(name),
                 Arrays.stream(lore).map(GameText::of).toList());
@@ -233,14 +240,14 @@ class ContestRewardsTest {
         settings.set(Setting.toggle("garden.contest.enabled", true), false);
         settings.set(Setting.toggle("garden.farming.enabled", true), false);
         game.kernel().features().refresh();
+        game.ticks(1);
         var likely = new ArrayList<Map<String, Object>>();
         game.services().triggers().listen(Id.of("garden.contest_likely"), likely::add);
         try (var running = values.publish(ContestWatch.RUNNING);
-             var crops = values.publish(ContestWatch.CROPS);
              var crop = values.publish(FarmingRate.CROP)) {
             running.set(true);
-            crops.set("Wheat, Potato");
-            crops.clear();
+            contest(" ○ Wheat", " ○ Potato");
+            contest();
             crop.set("Wheat");
             game.ticks(1200);
             running.set(false);

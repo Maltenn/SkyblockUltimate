@@ -70,6 +70,7 @@ public final class BestCrop implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        GardenReadings.CONTEST.join(context);
         settings = context.service(Settings.class);
         values = context.service(Values.class);
         tracker = context.service(Trackers.class).tracker(Id.of("garden.milestones"));
