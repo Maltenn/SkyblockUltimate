@@ -233,15 +233,17 @@ public final class BazaarWatch implements Feature {
     private void refresh() {
         long now = clock.millis();
         resolveIds();
+        var messages = new ArrayList<String>();
         for (Tracked o : book.checkPrices(prices::bazaarSell, prices::bazaarBuy, now)) {
             triggers.fire(Id.of("items.bazaar_order_outbid"), Map.of("side", o.side(), "item", o.product,
                     "price", o.price, "best", o.best));
             if (settings.get(ALERT_OUTBID) && (o.beatenAlertAt < 0
                     || now - o.beatenAlertAt >= settings.get(OUTBID_COOLDOWN) * 60000)) {
                 o.beatenAlertAt = now;
-                alert((o.buy ? "Outbid" : "Undercut") + " · " + o.product + " · top " + Format.coins(o.best));
+                messages.add((o.buy ? "Outbid" : "Undercut") + " · " + o.product + " · top " + Format.coins(o.best));
             }
         }
+        alert(messages);
         publish();
     }
 
@@ -249,24 +251,32 @@ public final class BazaarWatch implements Feature {
         long now = clock.millis();
         pending.removeIf(event -> now - event.at() > 120000);
         if (profile == null) return;
+        var messages = new ArrayList<String>();
         for (Tracked o : book.orders) {
             if (!o.alertedStale && o.stale(now, settings.get(STALE_HOURS))) {
                 o.alertedStale = true;
                 long hours = (now - o.progressAt) / HOUR;
                 triggers.fire(Id.of("items.bazaar_order_stale"), Map.of("side", o.side(), "item", o.product,
                         "hours", hours));
-                if (settings.get(ALERT_STALE)) alert("No progress · " + o.product + " · " + hours + "h");
+                if (settings.get(ALERT_STALE)) messages.add("No progress · " + o.product + " · " + hours + "h");
             }
             if (!o.alertedExpiry && o.expiring(now, settings.get(EXPIRE_WARN_HOURS))) {
                 o.alertedExpiry = true;
                 long left = Math.max(0, o.expiresAt - now);
                 triggers.fire(Id.of("items.bazaar_order_expiring"), Map.of("side", o.side(), "item", o.product,
                         "hours_left", left / HOUR));
-                alert((o.estimated ? "Estimated · " : "") + o.product
+                messages.add((o.estimated ? "Estimated · " : "") + o.product
                         + (left == 0 ? " expired" : " expires in " + OrderCard.age(left)));
             }
         }
+        alert(messages);
         publish();
+    }
+
+    /** There is one line above the action bar: several orders at once share it. */
+    private void alert(List<String> messages) {
+        if (messages.isEmpty()) return;
+        alert(messages.getFirst() + (messages.size() > 1 ? " · +" + (messages.size() - 1) + " more" : ""));
     }
 
     private void alert(String message) {
