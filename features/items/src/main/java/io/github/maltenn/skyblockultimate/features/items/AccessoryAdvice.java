@@ -108,7 +108,7 @@ final class AccessoryAdvice {
                     OptionalDouble.empty(), item.hint()));
             details.put(pos, choices);
         }
-        if (recombs && !item.recomb() && !id.equals("RIFT_PRISM")
+        if (recombs && !item.recomb()
                 && items.facts(id).flatMap(CatalogFacts::recombobulatable).orElse(true)) {
             int gain = item.rarity().map(r -> AccessoryPower.recomb(r, id)).orElse(0);
             if (gain > 0) choices.add(new Candidate(pos, Kind.RECOMB, id, "Recomb " + name(id),
