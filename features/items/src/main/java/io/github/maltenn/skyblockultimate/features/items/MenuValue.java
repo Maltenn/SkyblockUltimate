@@ -70,6 +70,11 @@ public final class MenuValue implements Feature {
             return Element.EMPTY;
         }
         List<Line> lines = lines(contents.items(), prices, upgrades);
+        contents.menu().filter(m -> m.type().equals("minion")).map(MinionHoppers::held).ifPresent(held -> held.ifPresent(coins -> {
+            if (coins == 0) return;
+            lines.add(new Line("gold_ingot", "Hopper coins", 1, coins, false));
+            lines.sort(Comparator.comparingDouble(Line::value).reversed());
+        }));
         double total = lines.stream().mapToDouble(Line::value).sum();
         if (lines.isEmpty() || total <= 0 || total < settings.get(MIN_TOTAL)) {
             return Element.EMPTY;

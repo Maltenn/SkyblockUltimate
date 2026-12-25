@@ -161,6 +161,11 @@ final class TreasureLog {
     }
 
     Optional<Dye> dye(Instant now, Source source) {
+        return dye(now, source, 1);
+    }
+
+    /** @param count 2 when the Archfiend Helmet doubled it */
+    Optional<Dye> dye(Instant now, Source source, long count) {
         if (!recent(lastTreasure, now)) {
             if (source == Source.CHAT) run.others = next(run.others);
             return Optional.empty();
@@ -169,7 +174,7 @@ final class TreasureLog {
         // Both sources belong to the catch window, even when the first arrives near its end.
         lastDye = lastTreasure;
         var result = new Dye(read("treasures_since_dye"), dryDye());
-        store.add("dye", 1);
+        store.add("dye", count);
         write("dry_dye", 0);
         write("treasures_since_dye", 0);
         sinceDye(new Grades(0, 0, 0));

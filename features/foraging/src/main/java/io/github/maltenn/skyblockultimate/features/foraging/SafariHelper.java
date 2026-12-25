@@ -57,6 +57,8 @@ public final class SafariHelper implements Feature {
     private ValuePublisher<Long> biomeLeft;
     private SafariCritter.Biome biome;
     private String area = "";
+    /** The game's own biome at the last look. */
+    private String gameBiome = "";
     private SafariCard.Area left;
     private ValuePublisher<Long> captured;
     private ValuePublisher<Long> capturesRun;
@@ -264,7 +266,7 @@ public final class SafariHelper implements Feature {
         if (search != null && search.seconds(now) >= settings.get(SEARCH_MINUTES) * 60) {
             end("timeout");
             redraw();
-        } else if (sight.expire(now) || turned()) redraw();
+        } else if (sight.expire(now) || turned() || !player.biome().orElse("").equals(gameBiome)) redraw();
         else if (search != null && displayedSecond != search.seconds(now)) refresh();
     }
 
@@ -375,12 +377,18 @@ public final class SafariHelper implements Feature {
         refresh();
     }
 
-    /** The biome is the one the sidebar names, or else the one the nearest critters live in. */
-    private void checklist(List<Tag> visible) {
-        biome = SafariCritter.Biome.in(area).or(() -> visible.stream()
+    /** The game's own biome, or else the one the sidebar names, or else the one the nearest critters live in. */
+    private SafariCritter.Biome biome(List<Tag> visible) {
+        gameBiome = player.biome().orElse("");
+        if (gameBiome.equals(SafariCritter.Biome.CENTRE)) return null;
+        return SafariCritter.Biome.ofGame(gameBiome).or(() -> SafariCritter.Biome.in(area)).or(() -> visible.stream()
                 .filter(tag -> tag.position().distanceTo(drawnAt) <= 32)
                 .flatMap(tag -> SafariCritter.of(tag.name()).stream()).map(SafariCritter::biome).findFirst())
                 .orElse(biome);
+    }
+
+    private void checklist(List<Tag> visible) {
+        biome = biome(visible);
         left = null;
         if (biome == null) {
             biomeName.clear();

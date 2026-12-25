@@ -25,11 +25,13 @@ final class CompactorCard {
                 case OFF -> Tone.DANGER;
                 case UNKNOWN -> Tone.INFO;
             };
-            String id = "PERSONAL_" + device.kind() + "_" + device.tier();
-            rows.add(Ui.header(id, device.title(), Ui.chip(words(device.status().name()), tone)));
-            if (device.entries().isEmpty()) rows.add(Ui.hint("No items set"));
+            // The compactor of a skill has no switch of its own that anybody has seen.
+            rows.add(device.ofSkill() ? Ui.header(device.id(), device.title(), Element.EMPTY)
+                    : Ui.header(device.id(), device.title(), Ui.chip(words(device.status().name()), tone)));
+            if (device.entries().isEmpty() && device.hint().isEmpty()) rows.add(Ui.hint("No items set"));
             device.entries().stream().limit(contents.rows())
                     .forEach(e -> rows.add(Ui.itemRow(e.skyblockId(), names.apply(e.skyblockId()), "")));
+            if (!device.hint().isEmpty()) rows.add(Ui.hint(device.hint()));
         }
         if (rows.isEmpty()) rows.add(Ui.hint("No Compactor or Deletor with you"));
         return Ui.card(Ui.header("Compactors"), rows);

@@ -30,7 +30,9 @@ class TypedLinesTest {
             "chat.world.channel_message", "chat.format.public", "chat.format.private", "chat.format.prefix",
             "chat.format.channel", "chat.filter.ads", "chat.bridge.guild_line", "chat.current_channel.dm",
             "chat.everyday.player_line", "chat.channel.public", "chat.channel.party", "chat.channel.guild",
-            "chat.channel.coop", "chat.channel.private_from", "chat.fold.ads", "chat.keep.warning");
+            "chat.channel.coop", "chat.channel.private_from", "chat.fold.ads", "chat.keep.warning",
+            // Another SBO player's loot share, sent as a party message.
+            "chat.diana.loot_report");
     /** Never asked about a whole chat line of a player. */
     private static final Set<String> PARTS = Set.of(
             // The text after [NPC] Elle:.

@@ -237,6 +237,25 @@ class SlayerProfitTest {
         assertFalse(SlayerTracker.content(values).toString().contains("Quest cost"));
     }
 
+    private void wear() {
+        harness.session().values().publish(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues.ARMOR_HELMET).set(
+                io.github.maltenn.skyblockultimate.domain.item.ItemReader.read(Map.of("id",
+                        io.github.maltenn.skyblockultimate.api.skyblock.HelmetDrops.HELMET), "Hat", List.of(), 1).orElseThrow());
+    }
+
+    @Test
+    void theArchfiendHelmetDoublesOrDeletesADrop() {
+        wear();
+        start(REV);
+        chat("RARE DROP! Foul Flesh");
+        chat("WOMP WOMP! You just DELETED a Foul Flesh!");
+        harness.ticks(10);
+        assertEquals(0, tracker.session("profit_drops"));
+        chat("RARE DROP! Foul Flesh");
+        chat("JACKPOT! You just DOUBLED a Foul Flesh!");
+        assertEquals(50000, tracker.session("profit_drops"));
+    }
+
     @Test
     void diggingAndFarmingAreNoSlayerDrops() {
         var drops = listen("drop");

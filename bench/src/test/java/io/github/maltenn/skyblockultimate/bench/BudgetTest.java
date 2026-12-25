@@ -144,6 +144,16 @@ class BudgetTest {
             assertTrue(shares.owners().get(seen.getKey()).stream()
                     .anyMatch(cost -> cost.owner().toString().equals(seen.getValue()) && cost.bytes() > 0), seen.toString());
         }
+        // A fight in a crowd: the clear view and the hidden names each stay within what Sludge crowds may cost.
+        long fights = shares.counts().getOrDefault("slayer fight mobs", 0L);
+        for (String owner : List.of("combat.slayer_focus", "combat.quest_cleanup")) {
+            var cost = shares.owners().getOrDefault("slayer fight mobs", List.of()).stream()
+                    .filter(share -> share.owner().toString().equals(owner) && share.bytes() > 0).findFirst()
+                    .orElseThrow(() -> new AssertionError(owner + " did nothing in the slayer fight"));
+            double micros = cost.nanos() / 1e3 / fights;
+            long bytes = cost.bytes() / fights;
+            assertTrue(micros <= 440 && bytes <= 7_700, owner + " in a crowded fight: " + micros + " us, " + bytes + " bytes");
+        }
         assertEquals(List.of(), Budget.over(shares), "Over budget in a made-up scene: docs/own-cost.md");
     }
 

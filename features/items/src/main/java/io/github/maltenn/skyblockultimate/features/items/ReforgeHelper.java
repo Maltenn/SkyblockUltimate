@@ -39,7 +39,7 @@ public final class ReforgeHelper implements Feature {
     static final ValueKey<Long> ROLLS = ValueKey.of("reforge.rolls", Long.class);
     static final ValueKey<Double> SPENT = ValueKey.of("reforge.coins_spent", Double.class);
     static final ValueKey<Double> EXPECTED = ValueKey.of("reforge.rolls_expected", Double.class);
-    // Optional integration. The XP tracker alone cannot establish a player's level.
+    /** From the Skill XP feature, once the menu, tab list or action bar told it. Unknown rules nothing out. */
     static final ValueKey<Long> MINING = ValueKey.of("skill.mining.level", Long.class);
 
     private ValuePublisher<String> name, current, best, focus;

@@ -118,7 +118,8 @@ public final class NpcSkins {
 
     /** A name as it is compared: no colours, signs, brackets or case, and one kind of apostrophe. */
     static String fold(String name) {
-        String plain = CODES.matcher(name).replaceAll("").replace('\u2019', '\'').replace('\u00a0', ' ').strip();
+        String plain = CODES.matcher(name).replaceAll("").replace('\u2019', '\'')
+                .replaceAll("\\p{Zs}+", " ").strip();
         String unbracketed = BRACKETS.matcher(plain).replaceFirst("");
         plain = unbracketed.isEmpty() ? plain : unbracketed;
         String level = plain.startsWith("[") ? plain : SIGNS.matcher(plain).replaceAll("");

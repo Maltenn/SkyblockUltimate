@@ -76,7 +76,8 @@ record BoxCard(String value, String surplus, long staleHours, boolean partial) {
         return row.price().isPresent() ? number(Math.round(amount)) : "no price";
     }
 
-    static Element hover(BoxBook.Row row, boolean pricing, boolean include) {
+    /** @param island where the player is, or null for no word on who drops the shard */
+    static Element hover(BoxBook.Row row, boolean pricing, boolean include, String island) {
         var s = row.shard();
         var lines = new ArrayList<Element>();
         String pending = row.pending() == 0 ? "" : " +" + row.pending() + (include ? " on the way" : " on the way, not counted");
@@ -91,6 +92,7 @@ record BoxCard(String value, String surplus, long staleHours, boolean partial) {
             lines.add(Ui.row("Worth of all", coins(row, row.value())));
             if (row.surplus() > 0) lines.add(Ui.row("Worth of spare", coins(row, row.sell()), Tone.SUCCESS));
         }
+        if (island != null && !s.maxed()) lines.addAll(ShardCatalog.rows(s.id(), island, 3));
         return Ui.card(Ui.header(s.name()), lines);
     }
 

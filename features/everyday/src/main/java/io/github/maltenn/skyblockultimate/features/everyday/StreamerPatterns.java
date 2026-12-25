@@ -9,11 +9,15 @@ final class StreamerPatterns {
     // mega is shape only (SkyHanni HypixelData.kt). No recorded example yet.
     private static final String ID = "(?<server>(?:mini|mega|[mM])\\d+[A-Z]*)";
 
-    /** Source: Recording 2026-12-14_09-51-05, SkyHanni DungeonApi.kt room; VERIFIED */
+    /**
+     * Source: Recording 2026-12-14_09-51-05, SkyHanni DungeonApi.kt room, MiningApi.kt mineshaftRoomId;
+     * VERIFIED without a room, OBSERVED with one
+     */
     static final TextPattern SIDEBAR = TextPattern.of("streamer.sidebar_server",
-            "(?<date>[0-9/]+) (?<server>[mM]\\w+)(?: (?<room>-?\\d+,-?\\d+))?",
+            "(?<date>[0-9/]+) (?<server>[mM]\\w+)(?: +(?<room>[\\w,-]+))?",
             "12/14/26 m1A", "11/15/24 m10DH", "01/02/27 M24B", "12/14/26 m115BD",
-            "12/14/26 m13DV", "12/14/26 m70CE", "12/14/26 m74K", "11/15/24 m4F 830,-420");
+            "12/14/26 m13DV", "12/14/26 m70CE", "12/14/26 m74K", "11/15/24 m4F 830,-420",
+            "12/24/26 m12A JASP_1");
     /** Source: SkyHanni ServerRestartTitle.kt; OBSERVED */
     static final TextPattern CLOSING = TextPattern.of("streamer.sidebar_closing",
             "Server closing: (?<time>\\d+:\\d+) ?" + ID, "Server closing: 03:11 m77A");

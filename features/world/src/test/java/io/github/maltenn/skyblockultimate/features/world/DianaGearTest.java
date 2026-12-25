@@ -326,6 +326,118 @@ class DianaGearTest {
         assertEquals(7, DianaBlade.load(tracker).steps(true, id -> Optional.empty()).size());
     }
 
+    private static MenuItem source(int slot, String name, String... lore) {
+        return new MenuItem(slot, "minecraft:paper", Optional.empty(), 1, name, List.of(lore));
+    }
+
+    private static final MenuItem BACK = source(48, "Go Back", "To Stats");
+
+    private String page(String title, MenuItem... items) {
+        var menu = new Menu("unknown", title, Optional.empty(), 54, List.of(items));
+        game.kernel().events().post(new MenuChanged(Optional.of(menu), Optional.empty()));
+        game.ticks(20);
+        return draw(menu);
+    }
+
+    private void close() {
+        game.kernel().events().post(new MenuChanged(Optional.empty(), Optional.empty()));
+    }
+
+    private static final String FIND_PAGE = "Magic Find ➜ Flat Bonuses";
+
+    @Test void thePageOfAStatSaysWhatIsStillMissing() {
+        values.publish(ACTIVE).set(true);
+        assertTrue(draw("MYTHOS_CLOAK").contains("Other sources: open Magic Find"));
+        String panel = page(FIND_PAGE, source(10, "Combat Skill", "Skill", "Value: +19\uE01A"),
+                source(11, "Magic Find", "Attribute", "Value: +5\uE01A"),
+                source(12, "Magic Find", "Community Shop", "Value: +4\uE01A"),
+                source(13, "Pulse Artifact", "Accessory Bag", "Value: +1\uE01A"),
+                source(14, "Four-leaf Clover", "Accessory Bag", "Value: +4\uE01A"),
+                source(15, "Divine Gift", "Consumable", "Value: +5\uE01A"), BACK);
+        for (String line : List.of("Still missing", "Combat Skill", "+1 · Combat 60", "Pet Score", "+13", "Community Shop",
+                "Pulse Ring", "+1 · upgrade it", "Anguish Artifact", "+1.5", "Diana's Favor? Open Tasks"))
+            assertTrue(panel.contains(line), line + "\n" + panel);
+        assertFalse(panel.contains("Clover") || panel.contains("Divine Gift"), panel);
+        assertTrue(panel.indexOf("Pet Score") < panel.indexOf("Anguish"), panel);
+
+        // The perk page answers the last question, and all of it is kept across a warp.
+        page("Tasks ➜ Event", source(20, "Perk Shop", " ✔ Diana's Favor (1/3)", " ✖ Elusive Hunter (0/2)"), BACK);
+        warp("garden", 1);
+        var menu = new Menu("unknown", FIND_PAGE, Optional.empty(), 54, List.of(BACK));
+        game.ticks(20);
+        panel = draw(menu);
+        assertTrue(panel.contains("Diana's Favor") && panel.contains("+2 · Carnival perk"), panel);
+        page("Tracking ➜ Flat Bonuses", source(10, "Brain Food", "Consumable", "Value: +5\uE077"),
+                source(11, "Voidgloom Seraph", "Slayer", "Value: +5\uE077"),
+                source(12, "Beastslayer's Codex", "Accessory Bag", "Value: +2\uE077"), BACK);
+        close();
+        game.ticks(20);
+        panel = draw("MYTHOS_CLOAK");
+        assertTrue(panel.contains("Not from gear: +22.5 Magic Find, +6.5 Tracking left"), panel);
+
+        game.kernel().settings().set(SOURCES, false);
+        game.ticks(20);
+        assertFalse(draw(menu).contains("Still missing"));
+        game.kernel().settings().set(SOURCES, true);
+        warp("hub", 2);
+        game.ticks(20);
+        assertFalse(draw(menu).contains("Still missing"), "another profile");
+    }
+
+    @Test void onlyACompletePageCallsAnythingMissing() {
+        values.publish(ACTIVE).set(true);
+        var skill = source(10, "Combat Skill", "Skill", "Value: +20\uE01A");
+        assertFalse(page(FIND_PAGE, skill).contains("Still missing"), "the last row has not arrived");
+        assertFalse(page(FIND_PAGE, source(10, "Skills", " +20\uE01A Combat Skill", "And 6 more..."), BACK)
+                .contains("Still missing"), "a shortened list");
+        assertFalse(page("(1/2) " + FIND_PAGE, skill, BACK).contains("Still missing"), "half of the pages");
+        close();
+        assertFalse(page("(2/2) " + FIND_PAGE, source(10, "Pet Score Bonus", "Innate", "Value: +13\uE01A"), BACK)
+                .contains("Still missing"), "the first page is of an earlier visit");
+        String panel = page("(1/2) " + FIND_PAGE, skill, BACK);
+        assertTrue(panel.contains("Divine Gift") && !panel.contains("Combat") && !panel.contains("Pet Score"), panel);
+        // Sorted by category: the same names, the other way round.
+        close();
+        panel = page(FIND_PAGE, source(10, "Community Shop", "Adds up to: +5\uE01A", " +5\uE01A Magic Find"),
+                source(11, "Attribute", " +5\uE01A Magic Find"), BACK);
+        assertTrue(panel.contains("Combat Skill") && !panel.contains("Community Shop"), panel);
+        game.kernel().settings().set(HIDE, "combat_skill");
+        game.ticks(20);
+        assertFalse(draw(new Menu("unknown", FIND_PAGE, Optional.empty(), 54, List.of(BACK))).contains("Combat Skill"));
+    }
+
+    @Test void theRiftHasItsOwnStats() {
+        values.publish(ACTIVE).set(true);
+        page(FIND_PAGE, source(10, "Combat Skill", "Skill", "Value: +20\uE01A"), BACK);
+        close();
+        warp("rift", 1);
+        page(FIND_PAGE, source(10, "Rift Charm", "Accessory Bag", "Value: +1\uE01A"),
+                source(11, "Combat Skill", "Skill", "Value: +2\uE01A"), BACK);
+        page("Tasks ➜ Event", source(20, "Perk Shop", " ✔ Diana's Favor (1/3)"), BACK);
+        close();
+        var book = DianaGearBook.load(game.kernel().services()
+                .get(io.github.maltenn.skyblockultimate.api.track.Trackers.class).tracker(Id.of("world.diana_gear")));
+        assertEquals(20, book.source("Magic Find", "Combat Skill"));
+        assertNull(book.source("Magic Find", "Rift Charm"));
+        assertNotNull(book.get("flat/perk/Diana's Favor"), "perks are the same everywhere");
+        warp("hub", 1);
+        game.ticks(20);
+        String panel = draw(new Menu("unknown", FIND_PAGE, Optional.empty(), 54, List.of(BACK)));
+        assertTrue(panel.contains("Pet Score") && !panel.contains("Combat Skill"), panel);
+    }
+
+    @Test void damagedSourcesAreReadAgain() {
+        var tracker = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class)
+                .tracker(Id.of("world.diana_gear"));
+        tracker.setLabel("sources1", "Magic Find/COMBAT_SKILL:x,:,nothing,Tracking/OLD:3,Magic Find/PET_SCORE:NaN");
+        var sources = DianaSources.load(tracker);
+        assertFalse(sources.known("Magic Find") || sources.known("Tracking"));
+        assertEquals(17, DianaSources.ALL.size());
+        for (String table : List.of("diana_gear", "diana_rates", "diana_sources"))
+            assertNotNull(DianaSources.class.getResource("/data/world/" + table + ".LICENSE.txt"), table);
+        for (var source : DianaSources.ALL) if (source.perk()) assertTrue(DianaGearTable.DATA.containsKey(source.id()));
+    }
+
     @Test void armorIsReadAsItIsWornAndForgottenWhenTakenOff() {
         values.publish(ACTIVE).set(true);
         values.publish(DianaCreatures.SPADE).set(true);
@@ -351,7 +463,7 @@ class DianaGearTest {
                         i.slot(), i.itemId(), null, 1, io.github.maltenn.skyblockultimate.domain.fact.GameText.of(i.name()),
                         i.lore().stream().map(io.github.maltenn.skyblockultimate.domain.fact.GameText::of).toList())).toList()));
         String favor = hoverCard("Tasks", "✔ Diana's Favor (3/3)");
-        assertTrue(favor.contains("Diana's Favor 3") && favor.contains("~+3 Magic Find"), favor);
+        assertTrue(favor.contains("Diana's Favor 3") && favor.contains("~+3 Magic Find") && !favor.contains("SBO"), favor);
         assertEquals("", hoverCard("Tasks", "✖ Elusive Hunter (0/2)").strip());
         String skill = hoverCard("Magic Find/Combat Skill");
         assertTrue(skill.contains("Flat Bonuses") && skill.contains("+19 · menu"), skill);

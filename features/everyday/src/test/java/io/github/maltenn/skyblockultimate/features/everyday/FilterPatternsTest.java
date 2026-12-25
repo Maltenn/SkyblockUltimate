@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsStore;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -26,18 +27,22 @@ class FilterPatternsTest {
     @Test
     void keysAreUniqueAndAllNewExamplesMatch() {
         var keys = new HashSet<Id>();
-        assertEquals(27, ChatFilters.CATEGORIES.size());
+        assertEquals(40, ChatFilters.CATEGORIES.size());
         for (var category : ChatFilters.CATEGORIES) {
             for (var pattern : category.patterns()) {
                 if (pattern == FilterPatterns.UNCOVERED) assertEquals("chat.mining.chest_found", pattern.key().value());
                 else if (pattern == FilterPatterns.METAL) assertEquals("chat.mining.metal_found", pattern.key().value());
+                else if (pattern == FilterPatterns.EGG_SPAWN) assertEquals("chat.hoppity.egg_spawned", pattern.key().value());
                 else assertTrue(pattern.key().value().startsWith("chat.filter."));
                 assertTrue(keys.add(pattern.key()), pattern.key().value());
             }
         }
         assertEquals(FilterPatterns.ALL, ChatFilters.CATEGORIES.stream().skip(7)
                 .flatMap(category -> category.patterns().stream()).toList());
-        for (var pattern : FilterPatterns.ALL) {
+        var every = new ArrayList<>(FilterPatterns.ALL);
+        every.addAll(FilterPatterns.FOLLOWING);
+        for (var pattern : FilterPatterns.FOLLOWING) assertTrue(keys.add(pattern.key()), pattern.key().value());
+        for (var pattern : every) {
             assertTrue(pattern.examples().size() >= 2);
             for (String line : pattern.examples()) assertTrue(pattern.compiled().matcher(line).matches(), line);
         }

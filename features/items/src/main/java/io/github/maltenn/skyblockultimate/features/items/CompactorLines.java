@@ -18,12 +18,15 @@ final class CompactorLines {
             case UNKNOWN -> TooltipLine.GRAY;
         };
         var result = new ArrayList<TooltipLine>();
-        result.add(new TooltipLine(device.title() + " · " + count + " · " + words(device.status().name()), color));
+        result.add(new TooltipLine(!device.ofSkill()
+                ? device.title() + " · " + count + " · " + words(device.status().name())
+                : size == 0 ? device.title() : device.title() + " · " + count, color));
         int limit = shift ? size : Math.min(size, 6);
         for (var entry : device.entries().subList(0, limit)) {
             result.add(new TooltipLine(names.apply(entry.skyblockId()), TooltipLine.GRAY));
         }
         if (size > limit) result.add(new TooltipLine("+" + (size - limit) + " more", TooltipLine.GRAY));
+        if (!device.hint().isEmpty()) result.add(new TooltipLine(device.hint(), TooltipLine.GRAY));
         return List.copyOf(result);
     }
 }

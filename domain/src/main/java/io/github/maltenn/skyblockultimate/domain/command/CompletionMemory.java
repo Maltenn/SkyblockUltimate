@@ -127,6 +127,14 @@ public final class CompletionMemory {
         quietTicks = 0;
     }
 
+    void forget(String profile, String command, String text) {
+        if (bucket(profile, command).remove(lower(text)) == null) return;
+        cachedScores = null;
+        generation++;
+        dirty = true;
+        quietTicks = 0;
+    }
+
     public void tick() {
         if (dirty && enabled && ++quietTicks >= 40) schedule();
     }

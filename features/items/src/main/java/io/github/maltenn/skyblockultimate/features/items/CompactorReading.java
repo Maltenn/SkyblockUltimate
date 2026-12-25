@@ -10,13 +10,30 @@ final class CompactorReading {
     enum Status { ON, OFF, UNKNOWN }
 
     record Entry(int slot, String skyblockId) {}
-    record Device(Kind kind, int tier, List<Entry> entries, Status status, OptionalInt capacity) {
+    /**
+     * @param skill for the compactor of one skill, which keeps its contents in its menu and not on the item; else empty
+     * @param hint what is still missing to know the contents, or empty
+     */
+    record Device(Kind kind, String skill, int tier, List<Entry> entries, Status status, OptionalInt capacity,
+                  String hint) {
         Device {
             entries = List.copyOf(entries);
         }
 
+        Device(Kind kind, int tier, List<Entry> entries, Status status, OptionalInt capacity) {
+            this(kind, "", tier, entries, status, capacity, "");
+        }
+
+        boolean ofSkill() {
+            return !skill.isEmpty();
+        }
+
         String title() {
-            return words(kind.name()) + " " + tier;
+            return (ofSkill() ? words(skill) + " " : "") + words(kind.name()) + " " + tier;
+        }
+
+        String id() {
+            return "PERSONAL_" + kind + "_" + (ofSkill() ? skill + "_" : "") + tier;
         }
     }
 
@@ -32,6 +49,10 @@ final class CompactorReading {
         int tier = index(id.group("tier"));
         if (tier < 0) return Optional.empty();
         Kind kind = Kind.valueOf(id.group("type"));
+        if (id.group("skill") != null) {
+            return Optional.of(new Device(kind, id.group("skill"), tier, List.of(), Status.UNKNOWN,
+                    OptionalInt.empty(), SkillCompactors.UNOPENED));
+        }
         String prefix = kind == Kind.COMPACTOR ? "compact" : "deletor";
         var entries = new TreeMap<Integer, Entry>();
         Status status = Status.UNKNOWN;

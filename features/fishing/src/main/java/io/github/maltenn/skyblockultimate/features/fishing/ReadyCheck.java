@@ -7,14 +7,17 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.EquipmentSnapshot;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
@@ -43,6 +46,8 @@ public final class ReadyCheck implements Feature {
     public static final Setting<Long> ARMOR_PIECES = Setting.wholeNumber(PREFIX + "armor_pieces", 3, 1, 4);
     public static final Setting<String> ARMOR_EXTRA = Setting.text(PREFIX + "armor_extra", "FROZEN_BLAZE_,EMBER_");
     public static final Setting<Boolean> ROD_LIQUID = Setting.toggle(PREFIX + "rod_liquid", true);
+    public static final Setting<Boolean> TROPHY = Setting.toggle(PREFIX + "trophy", true);
+    public static final Setting<Boolean> WASTED_SPEED = Setting.toggle(PREFIX + "wasted_speed", true);
     public static final Setting<Boolean> WRONG_TOOL = Setting.toggle(PREFIX + "wrong_tool", true);
     public static final Setting<Long> TOOL_TENTHS = Setting.wholeNumber(PREFIX + "tool_tenths", 20, 5, 100);
     public static final Setting<Long> IDLE_MINUTES = Setting.wholeNumber(PREFIX + "idle_minutes", 10, 1, 120);
@@ -62,6 +67,10 @@ public final class ReadyCheck implements Feature {
     private static final List<ValueKey<SkyblockItem>> SLOTS =
             List.of(ARMOR_HELMET, ARMOR_CHESTPLATE, ARMOR_LEGGINGS, ARMOR_BOOTS);
 
+    // Optional values of other features: the pet in use, and the necklace by name with changes seen in chat.
+    private static final ValueKey<String> PET = ValueKey.of("pet.name", String.class);
+    private static final ValueKey<String> NECKLACE = ValueKey.of("items.equipment_necklace", String.class);
+
     private final BaitReadings.Storage storage = new BaitReadings.Storage();
     private Values values;
     private Settings settings;
@@ -76,6 +85,8 @@ public final class ReadyCheck implements Feature {
     private ValuePublisher<String> kind;
     private ReadySession session;
     private BaitSackState sack;
+    private TrophyBlock trophies;
+    private SpeedCap speed;
     private FishingArmor.Reading armor;
     private Instant castAt;
     private Instant lastFishingCast;
@@ -99,10 +110,24 @@ public final class ReadyCheck implements Feature {
         kind = context.own(values.publish(KIND));
         session = new ReadySession(idle());
         var tracker = context.service(Trackers.class).tracker(Id.of("fishing_ready"));
-        sack = new BaitSackState(new BaitSackState.Store() {
+        var store = new BaitSackState.Store() {
             public Optional<String> get(String key) { return tracker.label(key); }
             public void set(String key, String value) { tracker.setLabel(key, value); }
+        };
+        sack = new BaitSackState(store);
+        trophies = new TrophyBlock(store);
+        speed = new SpeedCap(store);
+        for (var trophy : List.of(FishingTracker.TROPHY, FrogPatterns.CATCH)) {
+            context.own(context.service(ChatPatterns.class).on(context.featureId(), trophy,
+                    match -> trophies.caught(clock.millis(), necklace())));
+        }
+        context.own(values.observe(EquipmentSnapshot.KEY, ignored -> necklace().ifPresent(trophies::necklace)));
+        context.own(values.observe(PET, name -> name.ifPresent(pet -> speed.pet(pet, clock.millis()))));
+        values.get(PET).ifPresent(pet -> speed.pet(pet, clock.millis()));
+        context.on(TabWidgetChanged.class, event -> {
+            if (event.name().equals("Stats")) speed.tab(event.widget());
         });
+        speed.tab(state.tabList().widget("Stats"));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), ReadyPatterns.TOGGLE, match -> {
             if (!allowed()) return;
             sack.chat("enabled".equals(match.group("state")), clock.instant());
@@ -172,7 +197,23 @@ public final class ReadyCheck implements Feature {
         }
     }
 
+    private Optional<String> necklace() {
+        // The snapshot knows menus only. A necklace put on by hand since then shows in the name.
+        return values.get(EquipmentSnapshot.KEY).map(worn -> worn.ids().get("necklace"))
+                .map(id -> id.equals(TrophyBlock.NECKLACE_ID)
+                        && values.get(NECKLACE).filter(name -> !name.contains(TrophyBlock.NECKLACE)).isPresent() ? "" : id);
+    }
+
+    private void gearChanged() {
+        String rod = values.get(HELD_ITEM).filter(BaitReadings::rod)
+                .map(item -> item.id() + ":" + item.uuid().orElse("")).orElse("");
+        String worn = SLOTS.stream().map(slot -> values.get(slot).map(SkyblockItem::id).orElse(""))
+                .collect(Collectors.joining(","));
+        speed.gear(rod, worn, clock.millis());
+    }
+
     private void heldChanged() {
+        gearChanged();
         var held = values.get(HELD_ITEM);
         var current = RodKind.of(held, TextPattern::compiled);
         if (current != RodKind.Kind.TOOL || !held.orElseThrow().id().equals(tool)) tool = null;
@@ -181,6 +222,7 @@ public final class ReadyCheck implements Feature {
     }
 
     private void armorChanged() {
+        gearChanged();
         if (!allowed()) {
             pieces.clear();
             return;
@@ -256,24 +298,50 @@ public final class ReadyCheck implements Feature {
         if (settings.get(ROD_LIQUID) && rod == RodKind.Kind.ROD && liquid.equals("lava")) {
             found.add(Issue.ROD_LIQUID);
         }
+        boolean hunting = TrophyBlock.here(Islands.id(island), liquid)
+                && trophies.hunting(SLOTS.stream().map(values::get).flatMap(Optional::stream).toList(), clock.millis());
+        var blockers = settings.get(TROPHY) && hunting
+                ? trophies.blockers(values.get(HELD_ITEM), necklace()) : List.<String>of();
+        if (!blockers.isEmpty()) found.add(Issue.TROPHY);
         ready.set(found.isEmpty());
         issues.set(ids(found));
-        var fresh = found.stream().filter(issue -> session.shouldWarn(issue, switch (issue) {
-            case ARMOR -> armor.fingerprint();
-            case BAIT_SACK -> Long.toString(disabledRevision);
-            default -> "";
-        })).toList();
-        if (fresh.isEmpty()) return;
+        var fresh = found.stream().filter(issue -> switch (issue) {
+            case ARMOR -> session.shouldWarn(issue, armor.fingerprint());
+            case BAIT_SACK -> session.shouldWarn(issue, Long.toString(disabledRevision));
+            case TROPHY -> trophies.tell(blockers, clock.millis());
+            default -> session.shouldWarn(issue, "");
+        }).toList();
+        // Wasted speed is a tip: the setup still works, so it is no issue and does not touch READY.
+        var tip = settings.get(WASTED_SPEED) ? speed.over(island, clock.millis()).filter(over -> speed.tell(island, over))
+                : Optional.<SpeedCap.Tip>empty();
+        if (fresh.isEmpty()) {
+            tip.ifPresent(over -> warn("Fishing tip", "Fishing tip", label(over), fix(over, hunting)));
+            return;
+        }
         String labels = fresh.stream().map(issue -> switch (issue) {
             case ARMOR -> String.format(Locale.ROOT, issue.label, armor.fishing());
+            case TROPHY -> String.format(Locale.ROOT, issue.label, String.join(", ", blockers));
             case BAIT_SACK -> issue.label + (left.orElse(0L) > 0 ? " · inventory bait only" : "");
             default -> issue.label;
         }).collect(Collectors.joining(" · "));
-        String fixes = fresh.stream().map(issue -> issue == Issue.ARMOR ? String.format(Locale.ROOT, issue.fix, minimum) : issue.fix)
-                .collect(Collectors.joining("\n"));
-        warn("Not ready", "Not ready to fish", labels, fixes);
+        String fixes = fresh.stream().map(issue -> switch (issue) {
+            case ARMOR -> String.format(Locale.ROOT, issue.fix, minimum);
+            case TROPHY -> String.format(Locale.ROOT, issue.fix, TrophyBlock.fix(blockers));
+            default -> issue.fix;
+        }).collect(Collectors.joining("\n"));
+        warn("Not ready", "Not ready to fish", labels + tip.map(over -> " · " + label(over)).orElse(""),
+                fixes + tip.map(over -> "\n" + fix(over, hunting)).orElse(""));
         triggers.fire(Id.of("fishing.not_ready"), Map.of("issues", ids(fresh), "island", island,
                 "area", area, "liquid", liquid));
+    }
+
+    private static String label(SpeedCap.Tip tip) {
+        return "Fishing Speed " + tip.speed() + ", the cap here is " + tip.cap();
+    }
+
+    private static String fix(SpeedCap.Tip tip, boolean hunting) {
+        return tip.over() + " does nothing here. Swap speed gear or bait for "
+                + (hunting ? "Trophy Chance" : "Sea Creature Chance");
     }
 
     private static String ids(List<Issue> found) {
@@ -288,6 +356,7 @@ public final class ReadyCheck implements Feature {
     }
 
     private void menu(Menu menu) {
+        speed.menu(menu, clock.millis());
         if (menu.items().isEmpty() || !allowed() || storage.classify(menu) != BaitReadings.Storage.Kind.SACK) return;
         var toggle = ReadyPatterns.ITEM.compiled().matcher("");
         for (var item : menu.items()) {

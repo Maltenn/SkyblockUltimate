@@ -66,6 +66,9 @@ public final class MinionHelper implements Feature {
     public static final Setting<Boolean> MARK_OPENED = Setting.toggle(PREFIX + "mark_opened", false);
     public static final Setting<Long> MARK_SECONDS = Setting.wholeNumber(PREFIX + "mark_seconds", 60, 10, 600);
     public static final Setting<String> MARK_COLOR = Setting.text(PREFIX + "mark_color", "55BBFF");
+    public static final Setting<Boolean> HOPPER = Setting.toggle(PREFIX + "hopper", true);
+    public static final ValueKey<Long> HOPPER_COINS = ValueKey.of("items.minion_hopper_coins", Long.class);
+    public static final ValueKey<Double> HOPPER_PER_DAY = ValueKey.of("items.minion_hopper_per_day", Double.class);
     public static final ValueKey<Long> OPENED = ValueKey.of("items.minions_opened", Long.class);
 
     static final ValueKey<Double> COST = ValueKey.of("items.minion_next_cost", Double.class);
@@ -118,6 +121,7 @@ public final class MinionHelper implements Feature {
     private final Set<String> announced = new HashSet<>();
     private final Map<Integer, Element> cards = new HashMap<>();
     private MinionStatus status;
+    private MinionHoppers hoppers;
     private Set<String> active = Set.of();
     /** Minions already reported and not seen working since. A warp must not report them again. */
     private static final AcrossWarps<Set<String>> TOLD = new AcrossWarps<>(HashSet::new);
@@ -214,6 +218,8 @@ public final class MinionHelper implements Feature {
             if (e.name().equals("Minions") && home()) update(e.widget().flatMap(widget -> MinionStatus.read(widget, entries)).orElse(null));
         });
         reset(values.get(SkyblockValues.PROFILE_ID).isPresent());
+        hoppers = null;
+        hoppers = new MinionHoppers(context, this::home, this::islandCard);
         var state = context.service(SkyblockState.class);
         state.menu().filter(m -> m.type().equals("minion") || m.type().equals("crafted_minions")).ifPresent(this::read);
         if (home()) state.tabList().widget("Minions").flatMap(widget -> MinionStatus.read(widget, entries)).ifPresent(this::update);
@@ -390,7 +396,7 @@ public final class MinionHelper implements Feature {
             placed.set(next.placed());
             slots.set(next.slots());
             attention.set(problems.stream().mapToLong(MinionStatus.Entry::count).sum());
-            card.set(MinionCards.island(next, problems));
+            islandCard();
         }
         visibility();
         // The tab list arrives before the profile id: what was reported on this profile is not known yet.
@@ -418,6 +424,11 @@ public final class MinionHelper implements Feature {
         active = current;
     }
 
+    private void islandCard() {
+        if (status != null) card.set(MinionCards.island(status, status.attention(settings.get(OK)),
+                hoppers == null ? 0 : hoppers.coins()));
+    }
+
     static HudWidget widget() {
         var example = new MinionStatus.Entry("Snow Minion", 11, 1, "BLOCKED");
         return HudWidget.builder("items.minion_helper").name("Minions")
@@ -434,7 +445,7 @@ public final class MinionHelper implements Feature {
                             ? Ui.card("Minions", Ui.hint("Add Minions in /widget to see them here")) : Element.EMPTY);
                 })
                 .preview(VISIBLE, true).preview(PLACED, 20L).preview(SLOTS, 25L).preview(ATTENTION, 1L)
-                .preview(CARD, MinionCards.island(new MinionStatus(20, 25, List.of(example)), List.of(example)))
+                .preview(CARD, MinionCards.island(new MinionStatus(20, 25, List.of(example)), List.of(example), 1_900_000))
                 .build();
     }
 }

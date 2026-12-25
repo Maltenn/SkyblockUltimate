@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.platform;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.EventPriority;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.world.SoundHeard;
 import io.github.maltenn.skyblockultimate.api.world.Sounds;
 import java.io.ByteArrayInputStream;
@@ -55,6 +56,8 @@ final class SoundsHookGameTest {
     private static final String CRY = "minecraft:entity.phantom.ambient";
     private static final String HARP = "minecraft:block.note_block.harp";
     private static final Id OWNER = Id.of("test.sounds");
+    /** Listens to every sound, so these checks could not tell whether their own watch is closed. */
+    private static final Setting<Boolean> MUTE_LIST = Setting.toggle("everyday.mute_sounds.enabled", true);
     private final ClientGameTestContext context;
     private final TestSingleplayerContext world;
     private final SkyblockUltimateClient mod;
@@ -70,6 +73,8 @@ final class SoundsHookGameTest {
     }
 
     void run() {
+        muteList(false);
+        context.waitTicks(2);
         SoundEventListener engine = (sound, events, range, _) -> played.add(sound.getIdentifier().toString());
         context.runOnClient(c -> c.getSoundManager().addListener(engine));
         try {
@@ -88,7 +93,16 @@ final class SoundsHookGameTest {
         } finally {
             context.setScreen(() -> null);
             context.runOnClient(c -> c.getSoundManager().removeListener(engine));
+            muteList(true);
         }
+    }
+
+    /** A switch counts from the next refresh on, which may be a while after it was set. */
+    private void muteList(boolean on) {
+        context.runOnClient(c -> {
+            mod.kernel().settings().set(MUTE_LIST, on);
+            mod.kernel().features().refresh();
+        });
     }
 
     /** Whether the engine got the sound. */

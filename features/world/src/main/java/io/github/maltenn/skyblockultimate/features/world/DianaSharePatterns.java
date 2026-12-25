@@ -32,6 +32,20 @@ public final class DianaSharePatterns {
             "[SBO] King Minos killed in 20s (cocoon hatch: 3s)",
             "[SBO] Took 9s to kill the Manticore! (cocoon hatch time unavailable)");
 
+    /** Source: SBO LootshareParty.kt (lootsharedRegex), Skysoft DianaLootshareReadyMessage.kt; OBSERVED.
+     *  The plain line is also the one our own Share key sends (DianaRare). */
+    public static final TextPattern LOOT = TextPattern.of("chat.diana.loot_report",
+            "(?i)\\[SBO] Lootshared .+!|.*\\[SBO-LS]|Loot share secured!",
+            "[SBO] Lootshared Minos Inquisitor!", "[SBO] Lootshared King Minos!", "Loot share secured!",
+            "Loot share secured! [SBO-LS]");
+
+    /** Source: SBO LootshareParty.kt (spawnShareRegex), SkyHanni RareMobWaypointShare.kt; OBSERVED */
+    public static final TextPattern SPAWN = TextPattern.of("chat.diana.spawn_share",
+            "(?i)(?:\\[SBO] )?x: -?\\d+,? y: -?\\d+,? z: -?\\d+ (?:\\| )?(?:.*\\b)?(?<kind>" + NAME + ")\\b.*",
+            "x: 1, y: 2, z: 3 | King Minos", "x: -144, y: 59, z: -119 | Sphinx",
+            "x: -67, y: 75, z: 116 | Minos Inquisitor spawned at [ ⏣ Mountain ]!",
+            "x: 86, y: 73, z: -29 I dug up an inquisitor come over here!");
+
     // SBO and SkyHanni accept any reason after the name; the verb list keeps boss and name-tag lines out.
     /** Source: SBO WaypointManager.kt (deathRegex), SkyHanni PlayerDeathManager.kt, SkyHanni DungeonDeathCounter.kt, SkyHanni MiningApi.kt; OBSERVED */
     public static final TextPattern PLAYER_DEATH = TextPattern.anchored("chat.diana.player_death", "☠",
@@ -43,7 +57,7 @@ public final class DianaSharePatterns {
             " ☠ You were killed by Bladesoul.", " ☠ You froze to death.", " ☠ You burnt to death and became a ghost.",
             " ☠ You died to a trap and became a ghost.", " ☠ You suffocated and became a ghost.");
 
-    public static final List<TextPattern> ALL = List.of(NOTE, DEAD, PLAYER_DEATH);
+    public static final List<TextPattern> ALL = List.of(NOTE, DEAD, LOOT, SPAWN, PLAYER_DEATH);
 
     static RareKind kind(String word) {
         return "Inquisitor".equalsIgnoreCase(word) ? RareKind.INQUISITOR : RareKind.of(word).orElse(null);

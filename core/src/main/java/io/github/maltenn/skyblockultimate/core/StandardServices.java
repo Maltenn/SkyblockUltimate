@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.PartyChanged;
 import io.github.maltenn.skyblockultimate.api.command.PromptKeys;
 import io.github.maltenn.skyblockultimate.api.command.ShareOffers;
+import io.github.maltenn.skyblockultimate.api.feature.GameContextChanged;
 import io.github.maltenn.skyblockultimate.api.feature.ServerChanged;
 import io.github.maltenn.skyblockultimate.core.command.PromptRegistry;
 import io.github.maltenn.skyblockultimate.core.command.ShareRegistry;
@@ -23,8 +24,12 @@ import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.api.presence.RichPresence;
 import io.github.maltenn.skyblockultimate.core.presence.PresenceRegistry;
 import io.github.maltenn.skyblockultimate.api.world.CameraInput;
+import io.github.maltenn.skyblockultimate.api.world.GroundItems;
 import io.github.maltenn.skyblockultimate.api.ui.ListEditor;
+import io.github.maltenn.skyblockultimate.api.world.ReeledItems;
+import io.github.maltenn.skyblockultimate.core.world.ReeledItemRegistry;
 import io.github.maltenn.skyblockultimate.core.world.CameraLockRegistry;
+import io.github.maltenn.skyblockultimate.core.world.GroundItemRegistry;
 import io.github.maltenn.skyblockultimate.api.render.BlockLooks;
 import io.github.maltenn.skyblockultimate.api.render.CameraViews;
 import io.github.maltenn.skyblockultimate.api.render.HudFixes;
@@ -42,6 +47,7 @@ import io.github.maltenn.skyblockultimate.api.render.ScreenEffects;
 import io.github.maltenn.skyblockultimate.api.render.ShulkerLooks;
 import io.github.maltenn.skyblockultimate.api.render.BlockOutlines;
 import io.github.maltenn.skyblockultimate.api.render.DropOutlines;
+import io.github.maltenn.skyblockultimate.api.render.BodyFades;
 import io.github.maltenn.skyblockultimate.api.render.DropSizes;
 import io.github.maltenn.skyblockultimate.api.render.HeldItems;
 import io.github.maltenn.skyblockultimate.api.render.SmoothSwaps;
@@ -73,6 +79,7 @@ import io.github.maltenn.skyblockultimate.core.render.ScreenEffectRegistry;
 import io.github.maltenn.skyblockultimate.core.render.ShulkerLookRegistry;
 import io.github.maltenn.skyblockultimate.core.render.BlockOutlineRegistry;
 import io.github.maltenn.skyblockultimate.core.render.DropOutlineRegistry;
+import io.github.maltenn.skyblockultimate.core.render.BodyFadeRegistry;
 import io.github.maltenn.skyblockultimate.core.render.DropSizeRegistry;
 import io.github.maltenn.skyblockultimate.core.render.HeldItemRegistry;
 import io.github.maltenn.skyblockultimate.core.render.ItemFlourishQueue;
@@ -89,7 +96,9 @@ import io.github.maltenn.skyblockultimate.api.item.ItemGuard;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.MenuSearch;
 import io.github.maltenn.skyblockultimate.api.command.CommandAliases;
+import io.github.maltenn.skyblockultimate.api.command.CommandOffers;
 import io.github.maltenn.skyblockultimate.core.command.CommandAliasRegistry;
+import io.github.maltenn.skyblockultimate.core.command.CommandOfferRegistry;
 import io.github.maltenn.skyblockultimate.api.item.MenuButtons;
 import io.github.maltenn.skyblockultimate.api.command.ClipboardText;
 import io.github.maltenn.skyblockultimate.api.command.ModCommands;
@@ -213,6 +222,7 @@ public final class StandardServices {
     private final RadialRegistry radialMenus;
     private final ShareRegistry shareOffers;
     private final PromptRegistry promptKeys;
+    private final CommandOfferRegistry commandOffers;
     private final ModCommandRegistry modCommands;
     private ListEditor listEditor;
     private final RecipeRegistry recipes;
@@ -245,6 +255,9 @@ public final class StandardServices {
     private final BlockOutlineRegistry blockOutlines;
     private final DropOutlineRegistry dropOutlines;
     private final DropSizeRegistry dropSizes;
+    private final BodyFadeRegistry bodyFades;
+    private final ReeledItemRegistry reeledItems;
+    private final GroundItemRegistry groundItems;
     private final HeldItemRegistry heldItems;
     private final SmoothSwapRegistry smoothSwaps;
     private final ItemFlourishQueue itemFlourish;
@@ -362,6 +375,11 @@ public final class StandardServices {
             @Override
             public Optional<Vec3> bobber() {
                 return available() ? position.bobber() : Optional.empty();
+            }
+
+            @Override
+            public Optional<String> biome() {
+                return available() ? position.biome() : Optional.empty();
             }
 
             @Override
@@ -579,6 +597,17 @@ public final class StandardServices {
         promptKeys = new PromptRegistry(kernel.clientThread(), errors, clock, values.publish(PromptKeys.READY));
         services.register(PromptKeys.class, promptKeys);
         kernel.events().subscribe(OWNER, ServerChanged.class, EventPriority.NORMAL, ignored -> promptKeys.worldChanged());
+        commandOffers = new CommandOfferRegistry(kernel.clientThread(), errors, clock, values.publish(CommandOffers.KEYS));
+        services.register(CommandOffers.class, commandOffers);
+        kernel.events().subscribe(OWNER, ServerChanged.class, EventPriority.NORMAL, ignored -> commandOffers.worldChanged());
+        // A warp is a new connection, which posts no ServerChanged. Only the moment nothing is known counts:
+        // on arrival the features have started already, and what they offered then is about this server.
+        kernel.events().subscribe(OWNER, GameContextChanged.class, EventPriority.NORMAL, change -> {
+            if (change.current().onHypixel()) return;
+            shareOffers.worldChanged();
+            promptKeys.worldChanged();
+            commandOffers.worldChanged();
+        });
         modCommands = new ModCommandRegistry(kernel.clientThread(), errors, kernel.features()::state,
                 () -> kernel.pause().paused());
         services.register(ModCommands.class, modCommands);
@@ -626,6 +655,9 @@ public final class StandardServices {
         blockOutlines = new BlockOutlineRegistry(kernel.clientThread(), values.publish(BlockOutlines.AVAILABLE));
         dropOutlines = new DropOutlineRegistry(kernel.clientThread());
         dropSizes = new DropSizeRegistry(kernel.clientThread());
+        bodyFades = new BodyFadeRegistry(kernel.clientThread());
+        reeledItems = new ReeledItemRegistry(kernel.clientThread());
+        groundItems = new GroundItemRegistry(kernel.clientThread());
         heldItems = new HeldItemRegistry(kernel.clientThread());
         smoothSwaps = new SmoothSwapRegistry(kernel.clientThread());
         itemFlourish = new ItemFlourishQueue(kernel.clientThread());
@@ -653,6 +685,9 @@ public final class StandardServices {
         services.register(BlockOutlines.class, blockOutlines);
         services.register(DropOutlines.class, dropOutlines);
         services.register(DropSizes.class, dropSizes);
+        services.register(BodyFades.class, bodyFades);
+        services.register(ReeledItems.class, reeledItems);
+        services.register(GroundItems.class, groundItems);
         services.register(HeldItems.class, heldItems);
         services.register(SmoothSwaps.class, smoothSwaps);
         services.register(ItemFlourish.class, itemFlourish);
@@ -798,6 +833,7 @@ public final class StandardServices {
     public RadialRegistry radialMenus() { return radialMenus; }
     public ShareRegistry shareOffers() { return shareOffers; }
     public PromptRegistry promptKeys() { return promptKeys; }
+    public CommandOfferRegistry commandOffers() { return commandOffers; }
 
     public ModCommandRegistry modCommands() { return modCommands; }
 
@@ -904,9 +940,15 @@ public final class StandardServices {
 
     public DropOutlineRegistry dropOutlines() { return dropOutlines; }
 
+    public BodyFadeRegistry bodyFades() { return bodyFades; }
+
+    public ReeledItemRegistry reeledItems() { return reeledItems; }
+
     public DropSizeRegistry dropSizes() {
         return dropSizes;
     }
+
+    public GroundItemRegistry groundItems() { return groundItems; }
 
     public ItemFlourishQueue itemFlourish() {
         return itemFlourish;

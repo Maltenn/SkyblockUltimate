@@ -36,12 +36,16 @@ import java.util.function.Supplier;
  */
 public final class PriceService implements Prices {
     private ItemCatalog namedCatalog;
+    private boolean namedMarket;
     private long nameRevision;
 
+    /** Also a new one once the Bazaar is known, which decides between two items of one name. */
     @Override public long catalogVersion() {
         var current = catalog.get();
-        if (namedCatalog != current) {
+        boolean market = !bazaar.table().prices().isEmpty();
+        if (namedCatalog != current || namedMarket != market) {
             namedCatalog = current;
+            namedMarket = market;
             nameRevision++;
         }
         return nameRevision;
@@ -310,7 +314,13 @@ public final class PriceService implements Prices {
 
     @Override
     public Optional<String> idForName(String displayName) {
-        return catalog.get().idForName(displayName)
+        var ids = catalog.get().idsForName(displayName);
+        if (ids.size() > 1) {
+            for (String id : ids) {
+                if (bazaarBuy(id).isPresent() || bazaarSell(id).isPresent()) return Optional.of(id);
+            }
+        }
+        return ids.stream().findFirst()
                 .or(() -> ProductNames.find(displayName, bazaar.table().prices()::containsKey));
     }
 

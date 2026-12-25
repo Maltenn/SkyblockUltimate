@@ -9,8 +9,6 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
-import io.github.maltenn.skyblockultimate.api.price.Prices;
-import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Election;
@@ -20,8 +18,6 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Profiles;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockEvent;
-import io.github.maltenn.skyblockultimate.api.track.Tracker;
-import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
@@ -94,10 +90,6 @@ public final class FishingBait implements Feature {
     private final Map<String, Long> gains = new HashMap<>();
     private boolean snapshot;
     private boolean out;
-    private Instant fished = Instant.MIN;
-    private final BaitSpend spend = new BaitSpend();
-    private Tracker costs;
-    private Prices prices;
     private String selected;
     private Values values;
     private Settings settings;
@@ -122,8 +114,6 @@ public final class FishingBait implements Feature {
         state = context.service(SkyblockState.class);
         clock = context.service(InstantSource.class);
         election = context.service(Election.class);
-        prices = context.service(Prices.class);
-        costs = context.service(Trackers.class).tracker(FishingProfit.TRACKER);
         type = context.own(values.publish(TYPE));
         left = context.own(values.publish(LEFT));
         bag = context.own(values.publish(BAG));
@@ -157,15 +147,11 @@ public final class FishingBait implements Feature {
         var storage = new BaitReadings.Storage();
         context.on(MenuChanged.class, event -> {
             if (event.menu().isEmpty()) update(false);
-            else {
-                spend.rebase();
-                BaitReadings.read(event.menu().get(), storage, profile.bag, profile.sack);
-            }
+            else BaitReadings.read(event.menu().get(), storage, profile.bag, profile.sack);
         });
         context.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> update(false)));
         context.own(values.observe(SkyblockValues.BOBBER_TENTHS, tenths -> {
             boolean cast = !out && tenths.isPresent();
-            if (out || cast) fished = clock.instant();
             out = tenths.isPresent();
             if (cast) update(true);
             if (tenths.orElse(0L) > 0 && (cast || tenths.orElseThrow() == 1)
@@ -195,7 +181,6 @@ public final class FishingBait implements Feature {
         profiles.put("", profile);
         slots = Map.of();
         gains.clear();
-        spend.rebase();
         snapshot = false;
         selected = null;
         out = values.get(SkyblockValues.BOBBER_TENTHS).isPresent();
@@ -244,9 +229,7 @@ public final class FishingBait implements Feature {
             reserve = Math.max(reserve, BaitReadings.remaining(item));
         }
         long stored = reserve >= 0 ? 0 : profile.bag.getOrDefault(id, 0L) + profile.sack.getOrDefault(id, 0L);
-        total += Math.max(0, reserve);
-        if (snapshot) spent(id, spend.read(id, reserve >= 0, total, fished, clock.instant()));
-        total += stored;
+        total += Math.max(0, reserve) + stored;
         Stock stock = profile.stocks.computeIfAbsent(id, ignored -> new Stock());
         // What the game shows right now needs no guess. A cast that caught nothing never takes its bait.
         if (stored == 0 && stock.charged.isBefore(clock.instant().minus(LAG))) stock.pending = 0;
@@ -271,16 +254,6 @@ public final class FishingBait implements Feature {
         }
         warn(stock, name, count, eta, cast || out);
         if (cast && values.get(SkyblockValues.BOBBER_LIQUID).isPresent()) checkPlace();
-    }
-
-    /** Priced when it is used, as catches are. The Fishing panel takes it off the profit. */
-    private void spent(String id, int count) {
-        if (count == 0) return;
-        costs.add(FishingProfit.BAIT_USED, count);
-        double each = prices.valuation() == Valuation.NPC ? prices.worthOf(id).orElse(0)
-                : prices.bazaarBuy(id).orElseGet(() -> prices.averageBin(id, 1)
-                        .orElseGet(() -> prices.averageBin(id, 3).orElse(0)));
-        if (Double.isFinite(each) && each > 0) costs.add(FishingProfit.BAIT_COST, count * each);
     }
 
     private void warn(Stock stock, String name, long count, double eta, boolean fishing) {

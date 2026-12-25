@@ -14,7 +14,7 @@ class RabbitBookTest {
     void replacementsAndCap() {
         var book = new RabbitBook();
         var menu = new RabbitMenuRead(new RabbitMenuRead.Summary(1, 2, 50, null, null),
-                List.of(new RabbitMenuRead.Head("Test", null, true, 9L)));
+                List.of(new RabbitMenuRead.Head("Test", null, true, 9L, null)), 0, 0);
         book.read(menu, 1);
         book.apply(new RabbitFind("Test", Rarity.RARE, Source.FACTORY, Outcome.DUPLICATE, 5, 0, Instant.EPOCH));
         assertEquals(1, book.capped(10));

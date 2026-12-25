@@ -82,6 +82,10 @@ public final class SlayerTracker implements Feature {
             Setting.wholeNumber("combat.slayer.spawn_soon_seconds", 10, 0, 300);
     public static final Setting<Long> SPAWN_SOON_KILLS =
             Setting.wholeNumber("combat.slayer.spawn_soon_kills", 2, 0, 100);
+    /** One line after a boss while a menu has shown that this meter has no drop selected. */
+    public static final Setting<Boolean> RNG_EMPTY = Setting.toggle("combat.slayer.rng_empty", true);
+    /** Hides the stored XP line while the card shows the same meter. */
+    public static final Setting<Boolean> RNG_HIDE_CHAT = Setting.toggle("combat.slayer.rng_hide_chat", false);
 
     /** Source: SkyHanni SlayerApi.kt; OBSERVED */
     public static final TextPattern STARTED = TextPattern.anchored("chat.combat.slayer_started",
@@ -248,7 +252,8 @@ public final class SlayerTracker implements Feature {
                 // A kill, a new quest, boss health in a fight, profit; the rates decay on their own.
                 .activity(SESSION, BOSS, XP_CURRENT, BossHighlight.HEALTH, SlayerProfit.PROFIT_SESSION,
                         SlayerRng.PERCENT, SlayerLevel.XP, BlazeDaggers.ATTUNEMENT, VoidGlyphs.STATE, VoidGlyphs.SKULLS,
-                        SlayerWrong.STATE, Bloodfiend.PHASE, Bloodfiend.HEALTH, Packmaster.STATE, Packmaster.FRENZY)
+                        SlayerWrong.STATE, Bloodfiend.PHASE, Bloodfiend.HEALTH, SvenPups.COUNT,
+                        Packmaster.STATE, Packmaster.FRENZY)
                 .preview(Bloodfiend.PHASE, "mania")
                 .preview(Bloodfiend.MANIA_SECONDS, 14.2)
                 .preview(Bloodfiend.MANIA_SAFE, true)
@@ -404,6 +409,7 @@ public final class SlayerTracker implements Feature {
         Revenant.rows(rows, values);
         Packmaster.rows(rows, values);
         Tarantula.rows(rows, values);
+        SvenPups.rows(rows, values);
         if (shield.isPresent()) {
             String count = values.get(BlazeDaggers.HITS_LEFT).map(n -> " · " + n + (n == 1 ? " hit" : " hits")).orElse("");
             rows.add(Ui.row("Shield", shield.get().toUpperCase(Locale.ROOT) + count,

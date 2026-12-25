@@ -38,6 +38,8 @@ public final class DiagnosticsReport {
                 + v.fabricApi() + ", Java " + v.java() + " (" + v.vendor() + "), " + v.os() + " " + v.arch()
                 + (v.development() ? " (development)" : "") + ", " + in.mods().size() + " other mods";
         add(scrubber, "Versions", "versions", List.of(versions), List.of());
+        // Game settings worth a look. Not a fault of the mod, so they never count as a problem.
+        if (!in.hints().isEmpty()) add(scrubber, "Game settings", "game", in.hints(), List.of());
         List<String> mods = new ArrayList<>(), conflicts = new ArrayList<>();
         for (var mod : in.mods().stream().sorted(Comparator.comparing(ModInfo::id).thenComparing(ModInfo::version)).toList()) {
             String line = mod.id() + " " + mod.version();

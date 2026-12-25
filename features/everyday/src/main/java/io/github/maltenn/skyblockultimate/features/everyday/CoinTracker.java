@@ -81,8 +81,8 @@ public final class CoinTracker implements Feature {
         });
         context.own(context.service(ChatPatterns.class).on(context.featureId(), BankPatterns.MOVED, match -> {
             String shown = match.group("coins");
-            double coins = BankPatterns.coins(shown).orElse(0);
-            if (coins == 0) return;
+            double coins = BankPatterns.coins(shown);
+            if (coins <= 0) return;
             boolean out = match.group("way").toLowerCase(Locale.ROOT).startsWith("withdr");
             bank.moved(out ? coins : -coins, BankPatterns.slack(shown), clock.millis()).ifPresent(counted -> {
                 tracker.add(NET, -counted);

@@ -136,6 +136,50 @@ class MinionStorageTest {
     }
 
     @Test
+    void theNextTierShowsWhenItPaysBack() {
+        game.prices().bazaar("COBBLESTONE", 2, 1).bazaar("ENCHANTED_COBBLESTONE", 400, 390);
+        open();
+        assertTrue(text(-1).contains("Tier VII"), "VI only adds storage: " + text(-1));
+        assertTrue(text(-1).contains("/day"), text(-1));
+        assertTrue(text(-1).contains("Pays back in"), text(-1));
+        assertFalse(text(-1).contains("One more"), "slots unknown: " + text(-1));
+        double days = values.get(PAYBACK_DAYS).orElseThrow();
+        try (var turbo = values.publish(TURBO)) {
+            turbo.set(true);
+            assertEquals(days, values.get(PAYBACK_DAYS).orElseThrow(), 1e-9, "Derpy leaves after five days");
+        }
+        game.prices().bazaar("COBBLESTONE", 2, 2);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        assertEquals(days / 2, values.get(PAYBACK_DAYS).orElseThrow(), days / 10);
+        game.kernel().settings().set(PAYBACK, false);
+        assertFalse(text(-1).contains("Pays back"));
+        assertTrue(values.get(PAYBACK_DAYS).isEmpty());
+        game.kernel().settings().set(PAYBACK, true);
+        game.accept(new Facts.MenuClosed(1));
+        assertTrue(values.get(PAYBACK_DAYS).isEmpty());
+    }
+
+    private String oneMoreAt(String seconds) {
+        game.accept(new Facts.MenuOpened(1, GameText.of("Cobblestone Minion V"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(new SlotItem(1, "minecraft:player_head", null, 1, GameText.of("Info"),
+                List.of(GameText.of("Time Between Actions: " + seconds), GameText.of("Max Storage: 256"))))));
+        var row = java.util.regex.Pattern.compile("One more V[\\s.]+(~[\\d.,]+ ?\\w+)").matcher(text(-1));
+        assertTrue(row.find(), text(-1));
+        return row.group(1);
+    }
+
+    @Test
+    void oneMoreMinionStartsWithoutThisOnesFuel() {
+        game.prices().bazaar("COBBLESTONE", 2, 1).bazaar("ENCHANTED_COBBLESTONE", 400, 390);
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of(GameText.of("Guests (1)"),
+                GameText.of("Minions: 20/25"), GameText.of(" 2x Snow Minion XI [ACTIVE]"))));
+        String plain = oneMoreAt("10s");
+        double days = values.get(PAYBACK_DAYS).orElseThrow();
+        assertEquals(plain, oneMoreAt("5s"), "fuel doubles this minion, not the new one");
+        assertEquals(days / 2, values.get(PAYBACK_DAYS).orElseThrow(), 1e-9);
+    }
+
+    @Test
     void livePricesTurboSettingsAndDeactivation() {
         game.prices().lowestBin("COBBLESTONE", 3).npc("COBBLESTONE", 1);
         open();

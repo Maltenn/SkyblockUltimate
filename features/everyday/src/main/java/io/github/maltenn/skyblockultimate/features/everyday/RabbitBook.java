@@ -5,10 +5,11 @@ import com.google.gson.JsonParseException;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.features.everyday.RabbitFind.Outcome;
 import java.util.TreeMap;
+import java.util.TreeSet;
 
 final class RabbitBook {
     private static final Gson CODEC = new Gson();
-    record Rabbit(Rarity rarity, boolean found, Long duplicates, long seenAt) {}
+    record Rabbit(Rarity rarity, boolean found, Long duplicates, long seenAt, RabbitMenuRead.Tie tie) {}
 
     final TreeMap<String, Rabbit> rabbits = new TreeMap<>();
     RabbitMenuRead.Summary summary;
@@ -16,6 +17,9 @@ final class RabbitBook {
     long added;
     boolean completed;
     String last;
+    /** Pages of the collection menu, and which of them were open once. */
+    int pages;
+    TreeSet<Integer> opened = new TreeSet<>();
 
     void read(RabbitMenuRead menu, long now) {
         if (menu.summary() != null) {
@@ -24,11 +28,16 @@ final class RabbitBook {
             added = 0;
             completed |= found() == summary.total();
         }
+        if (menu.page() > 0) {
+            if (pages != menu.pages()) opened.clear();
+            pages = menu.pages();
+            opened.add(menu.page());
+        }
         for (var head : menu.heads()) {
             Rabbit old = rabbits.get(head.name());
             Rarity rarity = old != null && old.rarity != null ? old.rarity : head.rarity();
             Long count = head.duplicates() == null && old != null ? old.duplicates : head.duplicates();
-            rabbits.put(head.name(), new Rabbit(rarity, head.found(), count, now));
+            rabbits.put(head.name(), new Rabbit(rarity, head.found(), count, now, head.tie()));
         }
     }
 
@@ -51,12 +60,17 @@ final class RabbitBook {
             if (summary != null && found() < summary.total()) added++;
         }
         found |= find.outcome() == Outcome.NEW || find.outcome() == Outcome.DUPLICATE;
-        rabbits.put(find.name(), new Rabbit(find.rarity(), found, count, find.at().toEpochMilli()));
+        rabbits.put(find.name(), new Rabbit(find.rarity(), found, count, find.at().toEpochMilli(),
+                old == null ? null : old.tie));
         if (!completed && summary != null && found() == summary.total()) {
             completed = true;
             return true;
         }
         return false;
+    }
+
+    int unread() {
+        return Math.max(0, pages - opened.size());
     }
 
     long counted() {
@@ -74,7 +88,7 @@ final class RabbitBook {
     static RabbitBook decode(String label) {
         try {
             RabbitBook book = CODEC.fromJson(label, RabbitBook.class);
-            if (book != null && book.rabbits != null) return book;
+            if (book != null && book.rabbits != null && book.opened != null) return book;
         } catch (JsonParseException ignored) {
             // A damaged label must not disable live tracking.
         }
