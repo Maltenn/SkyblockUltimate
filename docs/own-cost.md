@@ -29,7 +29,10 @@ more than its share per tick, frame, chat line, mob update, sidebar, tab list, m
 tooltip. The limits are in `Budget`. Allocated bytes are the real check, since they hardly depend on
 the machine; the time limits are about ten times what is normal and only catch disasters. Each time is
 the fastest of three rounds, so one pause of a busy build machine does not fail the build, and a failure
-prints what was measured next to its limit. Over budget? Make the feature cheaper with the rules below. Raise a limit only when the work is really
+prints what was measured next to its limit. Two more things keep a slow machine from failing it (since 2026-12-25):
+`Pace` times a fixed piece of work in between, and time limits grow by how much slower than normal that ran, at most
+six times; and whoever is over is measured a second time, where the faster time counts. `Pace` never changes a limit
+in bytes. Over budget? Make the feature cheaper with the rules below. Raise a limit only when the work is really
 needed, and say why in the pull request.
 
 ### Made-up scenes (#1237)
