@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.world;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.GuidePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.NucleusPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.stream.Stream;
@@ -12,6 +13,7 @@ class WorldPatternExamplesTest {
     @TestFactory
     Stream<DynamicTest> examplesByKey() {
         return Stream.of(
+                GuidePatterns.ALL.stream(),
                 UbikPatterns.ALL.stream(),
                 BarnPatterns.ALL.stream(),
                 BactePatterns.ALL.stream(),

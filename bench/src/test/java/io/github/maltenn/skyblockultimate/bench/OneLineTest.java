@@ -205,6 +205,16 @@ class OneLineTest {
         });
     }
 
+    /** A guide for new players, at a step with a place in the Hub. */
+    private Guide newPlayer() {
+        var step = ValueKey.of("world.guides_step", String.class);
+        return guide("world.guides", "Guides", Rank.STARTED, 0x7AA2F7, () -> {
+            game.services().modCommands().run("guides your first dungeon");
+            if (!game.session().values().get(step).orElseThrow().equals("Go to the Dungeon Hub"))
+                game.services().modCommands().run("guides next");
+        });
+    }
+
     /** The guides whose line is drawn now. */
     private List<Guide> drawn(List<Guide> guides) {
         var colors = new HashSet<Integer>();
@@ -289,7 +299,7 @@ class OneLineTest {
     @Test
     void theHub() {
         warp("hub", new Vec3(54.5, 68, -21.5));
-        var guides = List.of(byHand(), souls(), hotspot(new Vec3(40.5, 68.492, -52.5)));
+        var guides = List.of(byHand(), souls(), hotspot(new Vec3(40.5, 68.492, -52.5)), newPlayer());
         pairs(guides);
         breaksAndWarps(guides.get(2), guides.get(1));
     }

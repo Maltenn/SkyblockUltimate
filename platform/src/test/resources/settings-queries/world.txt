@@ -123,3 +123,6 @@ rabbit the fish > world.hoppity_fish
 spade reminder > world.diana_burrows
 spade reminder distance > world.diana_burrows
 spade reminder sound > world.diana_burrows
+beginner tutorial > world.guides
+how to start skyblock > world.guides
+new player guide > world.guides

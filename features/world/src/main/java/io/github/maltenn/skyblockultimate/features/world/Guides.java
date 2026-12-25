@@ -1,0 +1,406 @@
+package io.github.maltenn.skyblockultimate.features.world;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.command.FeatureKeyPressed;
+import io.github.maltenn.skyblockultimate.api.command.ModCommands;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.Kept;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.item.ClientMenus;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.GuidePatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.GuideLines;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Route;
+import io.github.maltenn.skyblockultimate.api.world.Waypoint;
+import io.github.maltenn.skyblockultimate.api.world.Waypoints;
+import io.github.maltenn.skyblockultimate.features.world.AreaAtlas.Point;
+import io.github.maltenn.skyblockultimate.features.world.GuideCatalog.Goal;
+import io.github.maltenn.skyblockultimate.features.world.GuideCatalog.Guide;
+import io.github.maltenn.skyblockultimate.features.world.GuideCatalog.Type;
+import io.github.maltenn.skyblockultimate.features.world.collect.LeadLine;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * Short step-by-step guides for new players ({@code /sbu guides}). Nothing shows until one is started. Then a card holds
+ * the step to do now, a line leads to its place, and it is ticked off where the game shows that it is done. The player does
+ * everything: this only shows. Local text only; quests, experience and rewards are not part of it (docs/client.md).
+ */
+@RegisterFeature(id = "world.guides")
+public final class Guides implements Feature, ModCommands.Command {
+    public static final Setting<Boolean> WAY = Setting.toggle("world.guides.way", true);
+    public static final Setting<Boolean> AUTO = Setting.toggle("world.guides.auto", true);
+
+    static final ValueKey<String> NAME = ValueKey.of("world.guides_name", String.class);
+    static final ValueKey<String> STEP = ValueKey.of("world.guides_step", String.class);
+    static final ValueKey<Long> NUMBER = ValueKey.of("world.guides_step_number", Long.class);
+    static final ValueKey<Long> TOTAL = ValueKey.of("world.guides_steps", Long.class);
+    /** Read by another module, absent while its feature is off: then the player ticks the step off. */
+    private static final ValueKey<Long> GARDEN = ValueKey.of("garden.level", Long.class);
+    static final Id STEP_BEGAN = Id.of("world.guides_step_began");
+    static final Id FINISHED = Id.of("world.guides_finished");
+    static final Id TRACKER = Id.of("world_guides");
+    static final int COLOR = 0xFF7AA2F7;
+    /** Close enough to count as having been there, and entrances compared by the way to them. */
+    private static final double THERE = 5;
+    private static final int DOORS = 3;
+
+    /** Skill levels as the game showed them last. */
+    private static final Kept<Map<String, Integer>> SKILLS = new Kept<>(HashMap::new);
+
+    private FeatureContext context;
+    private Values values;
+    private Settings settings;
+    private Alerts alerts;
+    private SkyblockState state;
+    private Triggers triggers;
+    private PlayerPosition player;
+    private Waypoints waypoints;
+    private Tracker tracker;
+    private WalkedPaths paths;
+    private WalkedPaths.Trail trail;
+    private AreaReach reach;
+    private GuideLines.Line ground;
+    private LeadLine line;
+    private GuideProgress progress;
+    private Map<String, Integer> skills;
+    private ValuePublisher<String> name, step;
+    private ValuePublisher<Long> number, total;
+    private ValuePublisher<GuideCard> card;
+    private Subscription timer, marker, screen;
+    private GuideList list;
+    /** Where the step can be done on this island, and the one the line goes to. */
+    private List<Point> places = List.of();
+    private Point target, marked;
+
+    @Override
+    public void activate(FeatureContext context) {
+        this.context = context;
+        values = context.service(Values.class);
+        settings = context.service(Settings.class);
+        alerts = context.service(Alerts.class);
+        state = context.service(SkyblockState.class);
+        triggers = context.service(Triggers.class);
+        player = context.service(PlayerPosition.class);
+        waypoints = context.service(Waypoints.class);
+        paths = context.service(WalkedPaths.class);
+        tracker = context.service(Trackers.class).tracker(TRACKER);
+        progress = new GuideProgress(GuideCatalog.bundled(), key -> tracker.label(key).orElse(""), this::save);
+        skills = SKILLS.open(context);
+        name = context.own(values.publish(NAME));
+        step = context.own(values.publish(STEP));
+        number = context.own(values.publish(NUMBER));
+        total = context.own(values.publish(TOTAL));
+        card = context.own(values.publish(GuideCard.CARD));
+        line = new LeadLine(context);
+        ground = context.own(context.service(GuideLines.class).join(context.featureId(), GuideLines.Rank.STARTED, this::walk));
+        context.own(context.service(Hud.class).add(GuideCard.widget(this::open)));
+        context.own(context.service(ModCommands.class).add(context.featureId(), "guides", this));
+        context.on(FeatureKeyPressed.class, key -> {
+            if (key.feature().equals(context.featureId())) open();
+        });
+        context.own(context.service(ChatPatterns.class).on(context.featureId(), GuidePatterns.NPC,
+                said -> happened(Type.NPC, said.group("npc"))));
+        context.on(MenuChanged.class, this::menu);
+        context.on(TabWidgetChanged.class, changed -> changed.widget().ifPresent(this::tab));
+        for (var key : List.of(SkyblockValues.SKYBLOCK_LEVEL, SkyblockValues.FAIRY_SOULS, GARDEN))
+            context.own(values.observe(key, ignored -> settle()));
+        context.own(values.observe(SkyblockValues.ISLAND, ignored -> settle()));
+        context.own(values.observe(SkyblockValues.ALPHA, ignored -> show()));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
+            skills = SKILLS.of(values);
+            closeList();
+            settle();
+        }));
+        context.own(settings.onChange(WAY, ignored -> show()));
+        context.own(settings.onChange(AUTO, ignored -> settle()));
+        context.own(() -> {
+            closeList();
+            rest();
+        });
+        state.tabList().widget("Skills").ifPresent(this::tab);
+        settle();
+    }
+
+    private void save(String key, String value) {
+        if (tracker.label(key).orElse("").equals(value)) return;
+        if (value.isEmpty()) tracker.removeLabel(key);
+        else tracker.setLabel(key, value);
+    }
+
+    private String island() { return Islands.id(values.get(SkyblockValues.ISLAND).orElse("")); }
+
+    // What the game shows.
+
+    private void tab(TabWidget widget) {
+        if (!widget.name().equalsIgnoreCase("Skills")) return;
+        widget.lines().forEach(text -> skill(GuidePatterns.TAB_SKILL, text));
+        settle();
+    }
+
+    private void menu(MenuChanged changed) {
+        Menu menu = changed.menu().orElse(null);
+        if (menu == null) return;
+        if (menu.type().equals("your_skills")) {
+            menu.items().forEach(item -> skill(GuidePatterns.MENU_SKILL, item.name().strip()));
+            settle();
+        }
+        if (changed.opened()) happened(Type.MENU, menu.type());
+    }
+
+    /** Levels never fall, so an old reading that comes late changes nothing. */
+    private void skill(TextPattern pattern, String text) {
+        var match = state.compiled(pattern).matcher(text);
+        if (match.matches()) skills.merge(match.group("skill"), GuidePatterns.level(match.group("level")), Math::max);
+    }
+
+    /** Something a step may wait for. It counts only while that step is the one to do. */
+    private void happened(Type type, String what) {
+        var now = progress.step();
+        if (now == null || now.done().type() != type || !settings.get(AUTO)
+                || !fold(now.done().name()).equals(fold(what))) return;
+        advance();
+    }
+
+    private static String fold(String name) { return name.strip().toLowerCase(Locale.ROOT); }
+
+    private boolean reached(Goal goal) {
+        return switch (goal.type()) {
+            case HAND, NPC, MENU -> false;
+            case ISLAND -> island().equals(goal.name());
+            case NEAR -> progress.visited();
+            case LEVEL -> values.get(SkyblockValues.SKYBLOCK_LEVEL).orElse(0L) >= goal.amount();
+            case GARDEN_LEVEL -> values.get(GARDEN).orElse(0L) >= goal.amount();
+            case SOULS -> values.get(SkyblockValues.FAIRY_SOULS).orElse(0L) >= goal.amount();
+            case SKILL -> skills.getOrDefault(goal.name(), 0) >= goal.amount();
+        };
+    }
+
+    // Steps.
+
+    private void advance() {
+        var finished = progress.next();
+        if (finished == null) settle();
+        else finish(finished);
+    }
+
+    private void settle() {
+        var finished = settings.get(AUTO) ? progress.settle(this::reached) : null;
+        if (finished == null) show();
+        else finish(finished);
+    }
+
+    private void finish(Guide guide) {
+        show();
+        alerts.line(guide.title() + " · done", 4);
+        triggers.fire(FINISHED, Map.of("guide", guide.id()));
+    }
+
+    /** Makes card, values and line those of the step to do now. */
+    private void show() {
+        var guide = progress.following();
+        var now = progress.step();
+        // The tracker answers for no profile yet, or none is followed.
+        if (guide == null) {
+            rest();
+            if (timer != null) timer.close();
+            timer = null;
+            for (var value : List.of(name, step, number, total, card)) value.clear();
+            if (list != null) list.render();
+            return;
+        }
+        long at = progress.reached(guide) + 1;
+        boolean fresh = !now.title().equals(values.get(STEP).orElse("")) || !guide.title().equals(values.get(NAME).orElse(""));
+        boolean known = values.get(NAME).isPresent();
+        name.set(guide.title());
+        step.set(now.title());
+        number.set(at);
+        total.set((long) guide.steps().size());
+        places = places(now);
+        if (target != null && !places.contains(target)) rest();
+        if (timer == null) timer = context.scheduler().every(10, this::walk);
+        walk();
+        if (list != null) list.render();
+        // A warp shows the same step again. That is no beginning.
+        if (fresh && known) triggers.fire(STEP_BEGAN, Map.of("guide", guide.id(), "step", now.id(), "number", at));
+    }
+
+    private List<Point> places(GuideCatalog.Step now) {
+        // The Alpha network can have a newer map.
+        if (now.at() == null || now.at().kind() == null || !island().equals(now.at().island())
+                || values.get(SkyblockValues.ALPHA).orElse(false)) return List.of();
+        return AreaPlaces.on(now.at().island()).stream()
+                .filter(place -> place.kind() == now.at().kind() && place.name().equals(now.at().name()))
+                .findFirst().map(AreaPlaces.Place::points).orElse(List.of());
+    }
+
+    /** Also while the player stands still: ways load in the background, and another guide can go first. */
+    private void walk() {
+        var guide = progress.following();
+        if (guide == null) return;
+        Vec3 feet = player.feet().orElse(null);
+        Double away = feet == null || places.isEmpty() ? null
+                : places.stream().mapToDouble(place -> place.distance(feet)).min().orElseThrow();
+        if (away != null && away <= THERE && !progress.visited()) {
+            progress.visit();
+            if (progress.step().done().type() == Type.NEAR) {
+                settle();
+                return;
+            }
+        }
+        card(guide, away);
+        if (away == null || progress.visited() || !settings.get(WAY)) rest();
+        else lead(feet);
+    }
+
+    private void card(Guide guide, Double away) {
+        var now = progress.step();
+        String where = now.at() == null ? "" : away != null ? now.at().name()
+                : island().equals(now.at().island()) ? "" : AreaList.island(now.at().island());
+        card.set(new GuideCard(guide.title(), progress.reached(guide) + 1, guide.steps().size(), now.title(), now.text(),
+                where, away == null ? null : Math.round(away)));
+    }
+
+    private void lead(Vec3 feet) {
+        if (trail == null) {
+            trail = paths.trail();
+            reach = new AreaReach(paths);
+        }
+        boolean waits = ground.waits();
+        if (target == null) target = waits ? AreaReach.near(feet, places).getFirst() : reach.best(feet, places, DOORS).point();
+        else if (!waits && places.size() > 1) {
+            // Ways load late and doors are on all sides: another one can turn out nearer.
+            var best = reach.best(feet, places, DOORS);
+            if (best.beats(reach.to(feet, target))) target = best.point();
+        }
+        if (!target.equals(marked)) {
+            if (marker != null) marker.close();
+            marked = target;
+            marker = waypoints.temporary(values.get(SkyblockValues.ISLAND).orElseThrow(),
+                    new Waypoint(progress.step().at().name(), target.x(), target.y(), target.z(), COLOR));
+        }
+        Route way = waits ? Route.NONE : trail.to(feet, new Vec3(target.x() + .5, target.y() + .5, target.z() + .5));
+        if (!waits) ground.lead(!way.isEmpty());
+        line.show(way, COLOR);
+    }
+
+    private void rest() {
+        if (marker != null) marker.close();
+        marker = null;
+        target = marked = null;
+        line.show(Route.NONE, COLOR);
+        ground.rest();
+    }
+
+    // Commands and the list.
+
+    @Override
+    public List<String> suggest(String typed) {
+        var all = new ArrayList<String>();
+        if (progress.following() != null) all.addAll(List.of("next", "back", "stop"));
+        for (Guide guide : GuideCatalog.bundled()) all.add(fold(guide.title()));
+        return all;
+    }
+
+    @Override
+    public String run(String input) {
+        String text = fold(input);
+        if (text.isEmpty()) {
+            // Let the chat finish closing before the screen opens.
+            context.scheduler().after(1, this::open);
+            return "";
+        }
+        switch (text) {
+            case "next", "done" -> {
+                requireGuide();
+                advance();
+                return "";
+            }
+            case "back" -> {
+                requireGuide();
+                if (!progress.back()) return "This is the first step";
+                show();
+                return "";
+            }
+            case "stop", "off" -> {
+                requireGuide();
+                progress.stop();
+                show();
+                return "Guide stopped, your place is kept";
+            }
+            default -> {
+                var found = GuideCatalog.bundled().stream().filter(guide -> fold(guide.title()).contains(text)
+                        || guide.id().equals(text)).toList();
+                if (found.isEmpty()) throw new IllegalArgumentException("No guide \"" + input + "\". See /sbu guides");
+                if (found.size() > 1) throw new IllegalArgumentException("Which one? "
+                        + String.join(", ", found.stream().map(Guide::title).toList()));
+                follow(found.getFirst());
+                return "";
+            }
+        }
+    }
+
+    private void requireGuide() {
+        if (progress.following() == null) throw new IllegalArgumentException("No guide started. See /sbu guides");
+    }
+
+    private void follow(Guide guide) {
+        progress.follow(guide);
+        settle();
+    }
+
+    private void open() {
+        if (screen != null) return;
+        list = new GuideList(GuideCatalog.bundled(), progress, new GuideList.Host() {
+            @Override public void follow(Guide guide) { Guides.this.follow(guide); }
+            @Override public void pick(Guide guide, int step) {
+                progress.pick(guide, step);
+                show();
+            }
+            @Override public void next() { advance(); }
+            @Override public void stop() {
+                progress.stop();
+                show();
+            }
+            @Override public void close() { closeList(); }
+            @Override public void closed() {
+                screen = null;
+                list = null;
+            }
+        });
+        context.service(ClientMenus.class).open(context.featureId(), list)
+                .ifPresentOrElse(handle -> screen = handle, () -> list = null);
+    }
+
+    private void closeList() {
+        if (screen != null) screen.close();
+        screen = null;
+        list = null;
+    }
+}

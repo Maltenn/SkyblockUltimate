@@ -1,0 +1,368 @@
+{
+  "format": 1,
+  "checked": "2026-12-24",
+  "patch": "0.28",
+  "guides": [
+    {
+      "id": "first_days",
+      "title": "First days",
+      "summary": "From a new island to the Bazaar",
+      "icon": "minecraft:grass_block",
+      "words": "new player beginner start tutorial first day what to do early game minions bank coins bazaar",
+      "steps": [
+        {
+          "id": "getting_started",
+          "title": "Do Jerry's first task",
+          "text": ["Break an oak log", "Craft a crafting table and wooden pickaxe"],
+          "at": {"island": "private_island"},
+          "source": "first-day.md#the-short-version"
+        },
+        {
+          "id": "minions",
+          "title": "Craft more minions",
+          "text": ["80 cobblestone around a wooden pickaxe", "You start with 5 minion slots"],
+          "at": {"island": "private_island"},
+          "source": "first-day.md#the-short-version"
+        },
+        {
+          "id": "hub",
+          "title": "Go to the Hub",
+          "text": ["Through the portal on your island"],
+          "at": {"island": "hub"},
+          "done": {"type": "island", "name": "hub"},
+          "source": "first-day.md#the-short-version"
+        },
+        {
+          "id": "lazy_miner",
+          "title": "Talk to the Lazy Miner",
+          "text": ["He gives you a Stone Pickaxe", "16 cobblestone: a Silverfish pet"],
+          "at": {"island": "hub", "kind": "npc", "name": "Lazy Miner"},
+          "done": {"type": "npc", "name": "Lazy Miner"},
+          "source": "first-day.md#the-short-version"
+        },
+        {
+          "id": "rigby",
+          "title": "Talk to Farmer Rigby",
+          "text": ["Farm wheat for him", "You get a Rookie Hoe"],
+          "at": {"island": "hub", "kind": "npc", "name": "Farmer Rigby"},
+          "done": {"type": "npc", "name": "Farmer Rigby"},
+          "source": "first-day.md#early-hub-quests-minecraft-wiki-quests"
+        },
+        {
+          "id": "librarian",
+          "title": "Enchant an item",
+          "text": ["The Librarian's quest", "+110 Enchanting XP"],
+          "at": {"island": "hub", "kind": "npc", "name": "Librarian"},
+          "source": "first-day.md#early-hub-quests-minecraft-wiki-quests"
+        },
+        {
+          "id": "bank",
+          "title": "Bank your coins",
+          "text": ["A death costs 10% of your purse", "The bank costs nothing"],
+          "at": {"island": "hub", "kind": "npc", "name": "Banker"},
+          "done": {"type": "menu", "name": "bank_deposit"},
+          "source": "first-day.md#the-short-version"
+        },
+        {
+          "id": "level_3",
+          "title": "Reach SkyBlock Level 3",
+          "text": ["Hub quests and new skill levels count", "Opens the Community Shop"],
+          "done": {"type": "level", "amount": 3},
+          "source": "skyblock-level.md#the-short-version"
+        },
+        {
+          "id": "elizabeth",
+          "title": "Get more minion slots",
+          "text": ["Free profile upgrade at Elizabeth", "Each level takes days, so start early"],
+          "at": {"island": "hub", "kind": "npc", "name": "Elizabeth"},
+          "done": {"type": "menu", "name": "community_shop"},
+          "source": "first-day.md#the-short-version"
+        },
+        {
+          "id": "unique",
+          "title": "Craft 5 unique minions",
+          "text": ["Each new type and tier counts", "5 give one more slot"],
+          "source": "first-day.md#the-short-version"
+        },
+        {
+          "id": "storage",
+          "title": "Add minion storage",
+          "text": ["Small Storage: Oak Log collection IV", "A full minion stops working"],
+          "at": {"island": "private_island"},
+          "source": "first-day.md#first-upgrades-fuels-and-storage"
+        },
+        {
+          "id": "level_7",
+          "title": "Reach SkyBlock Level 7",
+          "text": ["Opens the Bazaar", "Many small firsts beat one long grind"],
+          "done": {"type": "level", "amount": 7},
+          "source": "skyblock-level.md#the-short-version"
+        }
+      ]
+    },
+    {
+      "id": "skills_collections",
+      "title": "Skills and collections",
+      "summary": "What to level first, and why",
+      "icon": "minecraft:experience_bottle",
+      "words": "skill level collection unlock recipe backpack sack accessory bag reforge pet taming experiments",
+      "steps": [
+        {
+          "id": "skills",
+          "title": "Look at your skills",
+          "text": ["SkyBlock Menu, Your Skills", "New levels also give SkyBlock XP"],
+          "done": {"type": "menu", "name": "your_skills"},
+          "source": "skyblock-level.md#the-short-version"
+        },
+        {
+          "id": "pet",
+          "title": "Keep a pet out",
+          "text": ["Taming levels from your skill XP", "A pet of the same skill is best"],
+          "source": "skills.md#the-short-version"
+        },
+        {
+          "id": "collections",
+          "title": "Open your collections",
+          "text": ["Type /collection", "Each tier gives 4 SkyBlock XP"],
+          "done": {"type": "menu", "name": "collections"},
+          "source": "collections.md#the-short-version"
+        },
+        {
+          "id": "gather",
+          "title": "Fill them by gathering",
+          "text": ["You and your minions count", "Bazaar, shops and trades do not"],
+          "source": "collections.md#the-short-version"
+        },
+        {
+          "id": "sacks",
+          "title": "Unlock your first sacks",
+          "text": ["100 Wheat, Coal and Rotten Flesh", "Tier II of each gives a sack"],
+          "source": "collections.md#the-short-version"
+        },
+        {
+          "id": "backpack",
+          "title": "Get a Small Backpack",
+          "text": ["250 Leather: collection III"],
+          "source": "collections.md#the-short-version"
+        },
+        {
+          "id": "accessories",
+          "title": "Unlock accessory slots",
+          "text": ["250 Redstone Dust: collection II", "6 slots, and 6 more with each tier"],
+          "source": "collections.md#the-short-version"
+        },
+        {
+          "id": "mining_5",
+          "title": "Reach Mining V",
+          "text": ["Needed for reforging", "Golemforge chapters give Mining XP"],
+          "done": {"type": "skill", "name": "Mining", "amount": 5},
+          "source": "skills.md#the-short-version"
+        },
+        {
+          "id": "enchanting_10",
+          "title": "Reach Enchanting X",
+          "text": ["Opens the Experimentation Table", "Play it every day for Enchanting XP"],
+          "done": {"type": "skill", "name": "Enchanting", "amount": 10},
+          "source": "skills.md#the-short-version"
+        },
+        {
+          "id": "combat_12",
+          "title": "Reach Combat XII",
+          "text": ["Opens The End", "Fight in the Hub and the Spider's Den"],
+          "done": {"type": "skill", "name": "Combat", "amount": 12},
+          "source": "skills.md#the-short-version"
+        }
+      ]
+    },
+    {
+      "id": "garden",
+      "title": "Unlock the Garden",
+      "summary": "Your own farm, up to Garden Level V",
+      "icon": "minecraft:wheat",
+      "words": "garden farm farming crop visitor plot pest brass copper milestone",
+      "steps": [
+        {
+          "id": "level_5",
+          "title": "Reach SkyBlock Level 5",
+          "text": ["New skill levels and collections count"],
+          "done": {"type": "level", "amount": 5},
+          "source": "garden.md#the-short-version"
+        },
+        {
+          "id": "visit",
+          "title": "Go to the Garden",
+          "text": ["Type /warp garden", "Locked? Talk to Sam first"],
+          "at": {"island": "garden"},
+          "done": {"type": "island", "name": "garden"},
+          "source": "islands-and-travel-scrolls.md#islands-and-how-to-reach-them"
+        },
+        {
+          "id": "wheat",
+          "title": "Farm wheat",
+          "text": ["Crop milestones give Garden XP", "The first 5 tiers give 150"],
+          "at": {"island": "garden"},
+          "source": "garden.md#the-short-version"
+        },
+        {
+          "id": "visitors",
+          "title": "Accept visitors",
+          "text": ["They give Garden XP and Brass", "Early on, take nearly every offer"],
+          "at": {"island": "garden"},
+          "source": "garden.md#the-short-version"
+        },
+        {
+          "id": "garden_2",
+          "title": "Reach Garden Level II",
+          "text": ["70 Garden XP", "Unlocks carrots"],
+          "at": {"island": "garden"},
+          "done": {"type": "garden_level", "amount": 2},
+          "source": "garden.md#garden-levels"
+        },
+        {
+          "id": "plots",
+          "title": "Buy your first plots",
+          "text": ["At the Desk, with Compost", "The first four cost 1, 2, 4 and 8"],
+          "at": {"island": "garden"},
+          "source": "garden.md#plots-and-crop-upgrades"
+        },
+        {
+          "id": "garden_5",
+          "title": "Reach Garden Level V",
+          "text": ["520 Garden XP in total", "Farm each new crop to tier 5"],
+          "at": {"island": "garden"},
+          "done": {"type": "garden_level", "amount": 5},
+          "source": "garden.md#garden-levels"
+        },
+        {
+          "id": "pests",
+          "title": "Keep pests below four",
+          "text": ["Kill them with a vacuum from SkyMart", "From 4 on they cut your Farming Fortune"],
+          "at": {"island": "garden"},
+          "source": "garden.md#the-short-version"
+        }
+      ]
+    },
+    {
+      "id": "first_dungeon",
+      "title": "Your first Dungeon",
+      "summary": "From Combat XV to Floor I",
+      "icon": "minecraft:wither_skeleton_skull",
+      "words": "catacombs dungeons floor mort party finder class healer tank mage berserk archer entrance bonzo",
+      "steps": [
+        {
+          "id": "combat_15",
+          "title": "Reach Combat XV",
+          "text": ["Needed for the Entrance", "Slayers and the Graveyard are quick"],
+          "done": {"type": "skill", "name": "Combat", "amount": 15},
+          "source": "dungeons.md#the-short-version"
+        },
+        {
+          "id": "dungeon_hub",
+          "title": "Go to the Dungeon Hub",
+          "text": ["Portal in the Hub, or through the Crypts", "Once there, the warp is unlocked"],
+          "at": {"island": "hub", "kind": "place", "name": "Crypts"},
+          "done": {"type": "island", "name": "dungeon_hub"},
+          "source": "dungeons.md#the-short-version"
+        },
+        {
+          "id": "mort",
+          "title": "Talk to Mort",
+          "text": ["He starts every run"],
+          "at": {"island": "dungeon_hub", "kind": "npc", "name": "Mort"},
+          "done": {"type": "menu", "name": "catacombs_gate"},
+          "source": "dungeons.md#the-short-version"
+        },
+        {
+          "id": "party",
+          "title": "Find a party",
+          "text": ["2 to 5 players, through Party Finder", "Solo opens after Floor III"],
+          "at": {"island": "dungeon_hub"},
+          "done": {"type": "menu", "name": "party_finder"},
+          "source": "dungeons.md#the-short-version"
+        },
+        {
+          "id": "class",
+          "title": "Pick a class",
+          "text": ["Healer and Tank are easiest at first", "The only one of a class: double bonus"],
+          "source": "dungeons.md#picking-a-class"
+        },
+        {
+          "id": "entrance",
+          "title": "Play the Entrance",
+          "text": ["Learn the rooms, secrets and the map", "Its boss is The Watcher"],
+          "source": "dungeons.md#floor-by-floor"
+        },
+        {
+          "id": "floor_1",
+          "title": "Clear Floor I",
+          "text": ["Needs Catacombs Level 1", "Boss: Bonzo"],
+          "source": "dungeons.md#floor-by-floor"
+        },
+        {
+          "id": "chest",
+          "title": "Earn your reward chest",
+          "text": ["Reach Milestone 2 of your class", "The Wood chest is free"],
+          "source": "dungeons.md#the-short-version"
+        },
+        {
+          "id": "daily",
+          "title": "Come back every day",
+          "text": ["The first 5 runs a day give 40% more XP"],
+          "source": "dungeons.md#the-short-version"
+        }
+      ]
+    },
+    {
+      "id": "fairy_souls",
+      "title": "Hub Fairy Souls",
+      "summary": "81 souls in the Hub, and what they give",
+      "icon": "minecraft:pink_dye",
+      "words": "fairy soul tia backpack slot storage skyblock xp collect",
+      "steps": [
+        {
+          "id": "guide",
+          "title": "Open the souls guide",
+          "text": ["SkyBlock Menu, Quest Log", "It counts your souls on each island"],
+          "done": {"type": "menu", "name": "fairy_souls"},
+          "source": "fairy-souls.md#the-short-version"
+        },
+        {
+          "id": "first_5",
+          "title": "Find 5 souls",
+          "text": ["Right-click each one once", "The Village has nine"],
+          "at": {"island": "hub"},
+          "done": {"type": "souls", "amount": 5},
+          "source": "fairy-souls.md#route"
+        },
+        {
+          "id": "tia",
+          "title": "Bring them to Tia",
+          "text": ["5 souls give 10 SkyBlock XP", "Early ones also give a backpack slot"],
+          "at": {"island": "hub", "kind": "npc", "name": "Tia The Fairy"},
+          "done": {"type": "npc", "name": "Tia the Fairy"},
+          "source": "fairy-souls.md#the-short-version"
+        },
+        {
+          "id": "easy",
+          "title": "Do the easy areas",
+          "text": ["Village, Colosseum, Graveyard, Farm", "Forest, Wizard Tower, Wilderness"],
+          "at": {"island": "hub"},
+          "source": "fairy-souls.md#route"
+        },
+        {
+          "id": "climbs",
+          "title": "Climb Ruins and Mountain",
+          "text": ["The two long climbs, so go last", "An Ender Pearl helps with some"],
+          "at": {"island": "hub"},
+          "source": "fairy-souls.md#route"
+        },
+        {
+          "id": "others",
+          "title": "Do the other islands",
+          "text": ["Take an island's souls while you are there", "295 souls in all"],
+          "source": "fairy-souls.md#route"
+        }
+      ]
+    }
+  ]
+}
