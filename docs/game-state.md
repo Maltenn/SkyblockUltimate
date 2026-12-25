@@ -263,7 +263,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `item.lore.shortbow` | observed | Skysoft ShortbowCooldownHider.kt · `Shortbow: Instantly shoots!` |
 | `item.name_stars` | observed | Skyblocker ItemUtilsTest.java · `Withered Dark Claymore ✪✪✪✪✪➎` |
 | `mob.keeper` | observed | Skyblocker MetalDetector.java · `Keeper of Lapis` |
-| `sidebar.guest_title` | unverified | SkyHanni HypixelLocationApi.kt checks the GUEST suffix. The full example `SKYBLOCK GUEST` needs a recording. |
+| `sidebar.guest_title` | observed | SkyHanni HypixelLocationApi.kt and Skyblocker Utils.java check the GUEST suffix. The full example `SKYBLOCK GUEST` needs a recording. |
 | `sidebar.plain_title` | observed | SBO World.kt · `SKYBLOCK` |
 | `tab.pet.header` | verified | testkit recordings/live; SkyHanni TabWidget.kt · `Pet` |
 | `sidebar.server` | verified | testkit recordings/live · `12/14/26 m1A` |
@@ -1173,6 +1173,7 @@ UNVERIFIED variants include outer spaces and a treasure article or amount (`a`, 
 | Key | Confidence | Plain chat or tag examples and source |
 | --- | --- | --- |
 | `chat.jerry.found` | observed | `☺ There is a Green Jerry!`, `☺ You found a Golden Jerry!`, `☺ Some Jerry was hiding, but now it's a Blue Jerry!`, `☺ A Purple Jerry appeared!` · observed · Skyblocker JerryTimer.java |
+| `mob.boss_line` | observed | `BOSS` under Arachne · live recording 2026-12-17 |
 | `mob.jerry_owner` | observed | `aThunderblade73's Golden Jerrya` after removing level, icons and hits · SkyHanni MobFilter.kt jerryPattern |
 | `mob.jerry.tag` | observed | `[Lv1]  Throwpo's Green Jerry 3 Hits` · SkyHanni MobFilter.kt jerryPattern, including type glyphs. HighlightJerries.kt confirms Blue and Purple colours only. |
 

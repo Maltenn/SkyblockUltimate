@@ -30,8 +30,13 @@ final class FightPatterns {
     /** Source: no reference; UNVERIFIED */
     static final TextPattern SINGLE_MOB = TextPattern.of("mob.combat.single_word",
             "[A-Z][a-z]+", "Revenant", "Zealot");
-    /** Source: SkyHanni MobFilter.kt; OBSERVED */
-    static final TextPattern SKULL = TextPattern.of("mob.combat.slayer_skull", ".*☠.*", "☠ Revenant Champion");
+    /**
+     * A line that marks a slayer boss or miniboss. Live tags have no skull, but a line of their own under the name.
+     * Source: SkyHanni MobFilter.kt, live recordings 2026-12-14 and 2026-12-17; OBSERVED
+     */
+    static final TextPattern SKULL = TextPattern.of("mob.combat.slayer_skull",
+            ".*☠.*|\\w{1,16}'s? SLAYER BOSS|SLAYER MINIBOSS", "☠ Revenant Champion", "Player1's SLAYER BOSS",
+            "Players' SLAYER BOSS", "SLAYER MINIBOSS");
 
     private FightPatterns() {}
 
