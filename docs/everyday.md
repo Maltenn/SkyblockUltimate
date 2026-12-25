@@ -2996,7 +2996,8 @@ An empty island list clears that filter. Try `/sbu nav add equipment minecraft:i
 and raise `max_buttons` to 15. Use a SkyBlock item ID or `minecraft:` ID. Commands take one word
 or `warp <destination>` here. For other arguments use the editor.
 `/sbu nav share` gives a clickable copy link. Use `/sbu nav import clipboard` or
-`/sbu nav import <string>` to replace the list. Only import trusted layouts and review the commands
+`/sbu nav import <string>` to replace the list. Commands that give items away, write in chat or change a party, guild or
+co-op are left out and named, as with command keys. Still review the commands
 with `list` before clicking. The `sbu-nav1:` string contains Base64 of compact JSON.
 
 SAFE under architecture §10.2. One deliberate left click can send one logged command on Hypixel,
