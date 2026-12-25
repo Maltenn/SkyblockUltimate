@@ -16,7 +16,7 @@ import java.util.Set;
  * A word shortly before a crop milestone, in time to change to the pet that should get its experience,
  * and the way to a tier the player chose. Reads the counts and the rate of {@code garden.farming}.
  */
-@RegisterFeature(id = "garden.milestone_alert", islands = {"garden"})
+@RegisterFeature(id = "garden.milestone_alert", islands = {"garden"}, ownOnly = true)
 public final class MilestoneAlert implements Feature {
     public static final Setting<Long> GOAL =
             Setting.wholeNumber("garden.milestone_alert.goal", 0, 0, MilestoneTable.MAX);
@@ -46,6 +46,7 @@ public final class MilestoneAlert implements Feature {
 
     @Override
     public void activate(FeatureContext ctx) {
+        GardenReadings.FARMING.join(ctx);
         values = ctx.service(Values.class);
         settings = ctx.service(Settings.class);
         alerts = ctx.service(Alerts.class);

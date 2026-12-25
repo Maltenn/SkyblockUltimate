@@ -66,6 +66,26 @@ class RouteWalkerTest {
         assertEquals(5000, walk.bestLapMillis());
     }
 
+    /** The last or the first stop may be the skipped one: the round is walked all the same. */
+    @Test
+    void aStopSkippedAtTheWrapStillEndsTheLap() {
+        for (int i = 1; i <= 4; i++) walk.sample(at(i), i * 1000L);
+        assertEquals(Outcome.LAP, walk.sample(at(1), 6000));
+        assertEquals(5000, walk.lapMillis());
+        assertEquals(1, walk.skipped());
+        for (int i = 2; i <= 5; i++) walk.sample(at(i), 5000 + i * 1000L);
+        assertEquals(Outcome.LAP, walk.sample(at(2), 13000));
+        assertEquals(7000, walk.lapMillis());
+        assertEquals(2, walk.lap());
+    }
+
+    @Test
+    void turningBackToTheStartIsNoLap() {
+        for (int i = 1; i <= 3; i++) walk.sample(at(i), i * 1000L);
+        assertEquals(Outcome.CAUGHT_UP, walk.sample(at(1), 4000));
+        assertEquals(0, walk.lap());
+    }
+
     @Test
     void finishWaitsForJump() {
         walk.configure(new Rules(3, false, 2, true, false, false));

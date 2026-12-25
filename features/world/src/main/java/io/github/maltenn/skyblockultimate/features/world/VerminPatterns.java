@@ -22,7 +22,7 @@ public final class VerminPatterns {
     // SkyHanni allows text before and after the count, so this does too.
     /** Source: SkyHanni ShowMotesNpcSellPrice.kt; OBSERVED */
     public static final TextPattern STACKS = TextPattern.anchored("chat.rift.grubber_stacks", "Grubber Stack",
-            "(?:.*? )?You have (?<stacks>[0-5]) Grubber Stacks?(?:[!.,:;]? .*|[!.])?",
+            "(?:[^:]*? |(?:\\[NPC] )?(?:Motes |Mc)Grubber: )?You have (?<stacks>[0-5]) Grubber Stacks?(?:[!.,:;]? .*|[!.])?",
             "You have 3 Grubber Stacks", "You have 5 Grubber Stacks", "You have 1 Grubber Stack");
 
     /** Source: Skyblocker McGrubberUpdater.java; OBSERVED */

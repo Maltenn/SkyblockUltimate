@@ -41,7 +41,6 @@ final class SlayerSpawn {
     private final Alerts alerts;
     private final Triggers triggers;
     private final Settings settings;
-    private final ValuePublisher<Long> current;
     private final ValuePublisher<Long> needed;
     private final ValuePublisher<Long> left;
     private final ValuePublisher<Double> percent;
@@ -69,7 +68,6 @@ final class SlayerSpawn {
         triggers = context.service(Triggers.class);
         settings = context.service(Settings.class);
         Values values = context.service(Values.class);
-        current = context.own(values.publish(SlayerTracker.XP_CURRENT));
         needed = context.own(values.publish(SlayerTracker.XP_NEEDED));
         left = context.own(values.publish(SlayerTracker.XP_LEFT));
         percent = context.own(values.publish(SlayerTracker.SPAWN_PERCENT));
@@ -168,7 +166,6 @@ final class SlayerSpawn {
 
     private void hide() {
         visible = false;
-        current.clear();
         needed.clear();
         left.clear();
         percent.clear();
@@ -232,7 +229,6 @@ final class SlayerSpawn {
         visible = true;
         remaining = progress.total() - xp;
         double completion = 100.0 * xp / progress.total();
-        current.set(xp);
         needed.set(progress.total());
         left.set(remaining);
         percent.set(completion);
@@ -282,7 +278,7 @@ final class SlayerSpawn {
         long count = updateKills(now);
         long seconds = updateEta(now);
         double completion = 100.0 * bar.current() / bar.total();
-        if (warned || remaining == 0 || !settings.get(SlayerTracker.SPAWN_SOON)) {
+        if (warned || remaining == 0) {
             return;
         }
         boolean nearKills = count > 0 && count <= settings.get(SlayerTracker.SPAWN_SOON_KILLS);
@@ -296,6 +292,9 @@ final class SlayerSpawn {
             }
             triggers.fire(Id.of("slayer.spawn_soon"), Map.of("boss", boss, "percent", completion,
                     "xp_left", remaining, "kills_left", count, "eta_seconds", seconds));
+            if (!settings.get(SlayerTracker.SPAWN_SOON)) {
+                return;
+            }
             String title = nearTime && !nearKills ? "Boss in ~" + seconds + "s"
                     : count > 0 ? "Boss in " + killsLabel(count) : "Boss soon (" + (int) completion + "%)";
             alerts.line(title, 3);

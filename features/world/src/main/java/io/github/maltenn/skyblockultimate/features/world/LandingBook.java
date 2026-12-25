@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.features.world.WarpList.Warp;
 import java.util.HashMap;
@@ -29,6 +31,9 @@ final class LandingBook {
         }
     }
 
+    static final String ACCESS = "access";
+    /** Whether the text itself said what is locked. */
+    private boolean told;
     private final Map<String, Access> access = new HashMap<>();
     private final Map<String, Landing> learned = new HashMap<>();
     private final Map<String, Landing> candidates = new HashMap<>();
@@ -75,15 +80,40 @@ final class LandingBook {
         read(text, true);
     }
 
-    // Separate records let one damaged entry fail without losing the rest, even for the same warp.
+    /** The landings are the same for everyone; which warps are locked belongs to a profile. */
+    static LandingBook load(Settings settings, Tracker profile) {
+        var book = decode(settings.get(WarpSuggest.LEARNED));
+        var own = profile.label(ACCESS);
+        // Until a profile has its own list, one saved with the landings by an older version counts.
+        if (own.isPresent() || !book.told) {
+            book.access.clear();
+            own.ifPresent(text -> book.read(text, false));
+        }
+        return book;
+    }
+
     String encode() {
+        String places = landings();
+        String own = locks();
+        return places + (places.isEmpty() || own.isEmpty() ? "" : ";") + own;
+    }
+
+    String locks() {
+        var records = new StringJoiner(";");
+        for (Warp warp : WarpList.BUNDLED.all()) {
+            if (access.containsKey(warp.id())) records.add(warp.id() + " " + access.get(warp.id()));
+        }
+        return records.toString();
+    }
+
+    // Separate records let one damaged entry fail without losing the rest, even for the same warp.
+    String landings() {
         var records = new StringJoiner(";");
         for (Warp warp : WarpList.BUNDLED.all()) {
             String id = warp.id();
             Landing point = learned.get(id);
             if (point != null) records.add(id + " " + point.coordinates() + " " + point.seen());
             if (candidates.containsKey(id)) records.add(id + " ? " + candidates.get(id).coordinates());
-            if (access.containsKey(id)) records.add(id + " " + access.get(id));
         }
         return records.toString();
     }
@@ -104,6 +134,7 @@ final class LandingBook {
             try {
                 if (!overrides && fields.length == 2) {
                     access(id, Access.valueOf(fields[1]));
+                    told = true;
                     continue;
                 }
                 if (fields.length != (overrides ? 4 : 5)) continue;

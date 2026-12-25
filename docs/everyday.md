@@ -211,6 +211,9 @@ minute until `lastUpdated` passes the boundary.
 | `election.leader`, `election.leader_percent` | Leading candidate and percentage from 0 to 100 while known |
 | `election.year`, `election.special_candidate` | Current or upcoming ballot year and predicted name, empty in regular years and in those that were Scorpius' (gone since 2026-12-07; his successor is not known) |
 
+The perk values stay when the mayor panel is off: slayer prices, minion estimates, the carnival and Diana
+features read them. The `pet.*` values stay in the same way without the pet panel.
+
 Rules can listen for `mayor.changed` and `minister.changed` (fields `previous`, `name`),
 `election.opened` and `election.closed` (`year`), `election.closing_soon` (`seconds`, five
 minutes left) and `mayor.jerry_rotated` (zero-based `step`). Initial readings are silent.
@@ -227,7 +230,7 @@ Jerrypocalypse, gathering or killing mobs can reveal a Hidden Jerry. The card be
 counts down from the announcement, then shows Ready for two minutes. Pin it to see Waiting
 when the mayor is unknown. A recent Golden replaces the session line for one minute.
 
-A matching line overrides missing or stale mayor data until another non-Jerry mayor is named.
+A matching line overrides missing or stale mayor data, also after a warp, until another non-Jerry mayor is named.
 Lines less than five seconds apart count once. A confirmed inactive perk hides the card and
 silences alerts while detection continues. With no mayor information or live evidence, a saved
 spawn less than 30 minutes old can still show the timer. Only an active perk or live find arms
@@ -412,7 +415,8 @@ not openings. Nothing changes chat or marks the world.
 The sidebar countdown takes priority over the calendar. With neither source, a chest
 keeps the card active for five minutes without an end estimate. The meter tracks the
 elapsed part of an hour. After two chests, the average divides active session time by
-chests. The candy rows disappear when the footer reading disappears. Points gained start
+chests. Average, points gained and the final score go on after a warp; the **Chest** highlight does not,
+because that chest stands on the server you left. The candy rows disappear when the footer reading disappears. Points gained start
 at the first reading and reset when points fall. The final score and rank stay visible
 for five minutes and are saved as `last_candy` and `last_position` for a known profile.
 
@@ -626,7 +630,8 @@ an equipped item, Autopet, summon and despawn.
 ## Chat channel
 
 **Chat** shows where your next message will go. A server reply updates it after a command
-or a calm chat tab click with `appearance.chat.tab_sends` enabled. Incoming party or guild
+or a calm chat tab click with `appearance.chat.tab_sends` enabled. A tab does not repeat the
+command sent last, so going from All to Chat sends `/chat a` once. Incoming party or guild
 messages alone never change it. Hover or hold the HUD details key for the party count or
 `/chat a to leave`.
 
@@ -692,7 +697,8 @@ Values under `accessory.` include `magical_power`, `power`, `power_multiplier`, 
 
 Triggers are `accessory.magical_power_changed` (previous, current, delta), `accessory.power_changed`
 (previous, name), `accessory.tuning_point_gained` (points gained, unassigned or −1 if unknown)
-and `accessory.tuning_unassigned` (points, once per profile per session).
+and `accessory.tuning_unassigned` (points, once per profile per session). The first reading of a profile
+after a game start is the baseline for the first and third. A warp between two readings does not matter.
 
 ```
 /sbu widget add {accessory.power} | {accessory.magical_power} MP
@@ -961,7 +967,7 @@ within five seconds count once. Further changes during the title cooldown still 
 the card and [rules](customization.md). Use Hypixel's original CLICK to return to the auction.
 
 The `auctions` tracker saves bids by display name on each profile. Identically named auctions
-can overlap. Entries leave the card at the estimated end and are removed ten minutes later.
+can overlap. Entries leave the card at the estimated end and are removed ten minutes later. An expired one is remembered for a day after you last saw it, so it is named once.
 Without a known end they age out after fourteen days. The leading reminder is saved with
 the bid so reopening a menu won't repeat it. [Text patterns](game-state.md#auctions)
 await live verification.
@@ -1000,6 +1006,7 @@ Open chat and scroll past the **Earlier chat** divider to see the previous sessi
 keeps colours, formatting, click actions and hovers. Tabs and folds still apply. Restoring lines
 doesn't replay chat alerts. Saved messages keep their arrival time even when chat times are off.
 History works on all servers and in singleplayer.
+A warp keeps the chat as it is: earlier chat is added once per connection to a server, not on every island.
 
 Under `chat.history.`, `enabled`, `save` and `divider` default on. The live `limit` defaults to
 900 messages (100–900). The newest `saved` messages (300 by default, 0–5,000 up to the live
@@ -1022,7 +1029,8 @@ trigger reports `count` and the newest line's `age_minutes` once per restored bl
 **Not verified yet**
 
 - Ranked Hypixel DMs including `[YOUTUBE]` in both directions on 26.x.
-- One restore across join, limbo, lobby switches, warps and configuration transfers.
+- One restore across join, limbo, lobby switches, warps and configuration transfers (unit tested since
+  2026-12-24; the client game test plays one island change).
 - Item hovers after a full restart and no flash on the unfocused HUD.
 
 ## Command autocomplete (#325)
@@ -1153,7 +1161,7 @@ with over a day left and no upcoming expiry leaves the screen clear.
 The God Potion stands for its bundled effects. `/effects` lists them one by one with the
 same time left, so four or more with one time are read as the God Potion. Mixins such as Hot Chocolate pause while
 it is off. Other timers, including Pest Repellent and unfamiliar names, run independently.
-The Cookie Buff stays with Cookie and Bits. Open `/effects` for exact times. Only an unfiltered,
+The Cookie Buff stays with Cookie and Bits. Open `/effects` for exact times; the footer's whole days never replace a counted time that fits them. Only an unfiltered,
 unpaged menu replaces the list. The footer count prompts you to open it if entries are missing.
 Timed drinks set deadlines, and mixin drinks extend them. Untimed lines wait for a reading
 instead of guessing a duration. Tab estimates yield to menu or chat for 60 seconds and
@@ -1305,7 +1313,7 @@ Existing settings carry over. Changes apply to the next line.
 | `dungeon_noise` | Locked or searched chests, idle levers and stones, Fairy revive stones | `dungeon` only | No |
 | `achievements` | Achievement unlocks and rewards | Any | No |
 | `blank_lines` | Whitespace and separators of at least ten `▬`, `-` or `=` characters | Any | No |
-| `ads` | Public player messages containing advertising keywords | Any | No |
+| `ads` | Other players' public messages containing advertising keywords | Any | No |
 | `chest_notices` | Uncovered a chest, picked the lock or already looted | Any | No |
 | `metal` | Metal Detector finds except Scavenged tools, plus the immediately following pickup prompt within one second (never routed, it names nothing) | Crystal Hollows | No |
 | `spade` | Arrow hint, blocked path, missing burrow and defender warning | Hub | No |
@@ -1407,7 +1415,7 @@ Leave `adjacent` off with the overhaul. Its `appearance.chat.merge_repeats` merg
 consecutive displayed copies within 10 seconds into a formatted line with a ×N
 count and keeps click events. On vanilla chat, turn `adjacent` on to hide consecutive
 copies too. This filter checks adjacency against the last arrival it saw, including
-hidden lines. It never rewrites a message.
+hidden lines. It never rewrites a message. Separator lines always stay, so a block keeps both edges.
 
 Hover text protects item details and prompts by default. A click action alone
 is invisible to the filter. Hidden copies still reach readers and rules. Filters
@@ -1546,8 +1554,7 @@ back as a title.
 
 The first filter to hide or replace a line wins. Normally Compact chat registers
 before Chat filter and Chat repeats. Unmatched lines continue down the chain.
-If Chat filter runs first and hides separators with `blank_lines`, the original
-closing border still releases the summary through raw chat dispatch.
+Only `blank_lines` runs after every other filter, so whatever folds a block still sees its edges.
 
 ### Reward summaries
 
@@ -2585,7 +2592,7 @@ counts, reading rates from lore and changes to the items module's `Equipment` ar
 
 The card appears on SkyBlock when someone else is in your party. It puts the leader first and labels moderators. The official Mod API answer supplies membership and roles, including after login. We also accept replies requested by other mods. Chat updates apply immediately between answers. We read `/party list` only when you type it and never send commands.
 
-Activation without a snapshot, roster changes and a Party tab count mismatch lasting over three seconds can request an update. Requests share a five-second cooldown and a rolling limit of six per minute. Without the Mod API the roster is only as good as the lines seen this session. A name can remain `Member` until the player shares your lobby. Known names survive lobby changes.
+Activation without a snapshot, roster changes and a Party tab count mismatch lasting over three seconds can request an update. Requests share a five-second cooldown and a rolling limit of six per minute. Without the Mod API the roster is only as good as the lines seen this session. A name can remain `Member` until the player shares your lobby. Known names survive lobby changes. After a warp the first official answer is compared with the roster from before it, so rules hear only real joins, leaves and leader changes.
 
 A check shows a visible member inside your radius, turning amber in the last three blocks. It stays checked until they move more than one block beyond the radius. A cross means outside. Distances are straight-line blocks rounded down. `here` means listed without a visible position and `away` means absent from the lobby list. The radius estimates proximity to you and cannot confirm a drop.
 
@@ -2611,7 +2618,7 @@ This excludes lootshare against a particular mob (fishing and Diana), inferring 
 
 Open a SkyBlock container or your inventory outside creative. Click an icon to open Storage, Pets,
 Wardrobe, Sacks, Accessories, Skills, Collections, Auction House, Bazaar or Craft. Island, Hub, Garden
-and Dungeon Hub hide at their destinations. Click a warp twice within three seconds. Another click
+and Dungeon Hub hide at their destinations, but on another player's island or Garden the way back stays. Click a warp twice within three seconds. Another click
 cancels confirmation. Equipment is optional. In the Rift the server decides which commands work.
 
 The current menu updates on menu changes and its tab ignores clicks. Tabs wrap into two rows below
@@ -2623,12 +2630,12 @@ name, command, icon with its picture, second click, islands and order. Buttons p
 Commands with arguments work in the editor.
 
 Search `/sbu settings nav`. Under `everyday.quicknav.` the defaults are `enabled`, `confirm_warps`,
-`hide_current_island`, `mark_current` and `inventory` on, `max_buttons` 14 (4 to 16), `layout` auto
-(also below, right or left), and `buttons` empty for defaults. Turning off marking leaves the current
+`hide_current_island`, `mark_current` and `inventory` on, `max_buttons` 14 (4 to 16), `layout` top
+(or side), and `buttons` empty for defaults. Turning off marking leaves the current
 tab inert. The JSON array stores id, label, icon, command, confirm, currentTypes, currentKeys, island,
 islands and hideIslands. A malformed entry is skipped. Imports reject invalid entries as a group.
 
-Use `/sbu nav list` to see the order. After `/sbu nav`, use `add <id> <icon> <command> [label...]`,
+Use `/sbu nav list` to see the order. Until the list is your own, commands start from the buttons you see. After `/sbu nav`, use `add <id> <icon> <command> [label...]`,
 `remove <id>`, `move <id> <position>` (starting at 1), `label <id> <text>`, `icon <id> <item id>`,
 `confirm <id> on|off`, `only <id> <islands...>`, `hide <id> <islands...>` or `reset`.
 An empty island list clears that filter. Try `/sbu nav add equipment minecraft:iron_chestplate equipment Equipment`
@@ -3270,7 +3277,7 @@ Current destinations and commands missing a value such as `{skyblock.island}` ar
 - `enabled` and `click_select` start on. The key starts unbound. Reduce motion skips the 120 ms fade.
 - `slices` is a JSON array in settings. Each entry has `id`, `label`, `icon`, `command` and optional
   `islands` and `hide` arrays. Live modes and data ids work alike. Use `[]` for an empty wheel.
-- Blank text restores Island (`/is`, hidden at home), Hub (`/hub`), Garden (`/warp garden`),
+- Blank text restores Island (`/is`, hidden at home but not on another player's island), Hub (`/hub`), Garden (`/warp garden`),
   Storage (`/storage`), Pets (`/pets`), Wardrobe (`/wardrobe`), Sacks (`/sacks`) and Bazaar (`/bz`).
 
 `/sbu radial edit`, or **Edit** at **My own shortcuts** in the settings, opens the wheel in the

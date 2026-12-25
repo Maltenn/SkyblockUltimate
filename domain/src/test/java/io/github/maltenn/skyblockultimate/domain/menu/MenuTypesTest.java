@@ -204,4 +204,15 @@ class MenuTypesTest {
             assertFalse(MenuTypes.isChest(menu), menu);
         }
     }
+
+    /** Hypixel's shop button reads "Click items in your inventory to sell them": a plain click is enough. */
+    @Test
+    void aPlainClickHandsAnItemOverToo() {
+        for (Action action : List.of(Action.SELL, Action.SALVAGE, Action.TRADE)) {
+            assertEquals(List.of(action, Action.MOVE), GuardMenus.ownItemClick(Optional.of(action), true));
+            assertEquals(List.of(Action.MOVE), GuardMenus.ownItemClick(Optional.of(action), false), "putting one down");
+        }
+        assertEquals(List.of(Action.MOVE), GuardMenus.ownItemClick(Optional.of(Action.CRAFT), true));
+        assertEquals(List.of(Action.MOVE), GuardMenus.ownItemClick(Optional.empty(), true));
+    }
 }

@@ -28,6 +28,8 @@ public final class DataRepoClient {
     static final String INDEX = "index.json";
     static final String SIGNATURE = "index.json.sig";
     static final String BUNDLE = "bundle.json.gz";
+    /** Before the names above: the release before the first with a data set that is bad now. */
+    static final String WHOLE = "whole-";
 
     /**
      * @param releases the data repository's releases URL, for example
@@ -79,24 +81,45 @@ public final class DataRepoClient {
      * small local files, so it may run during startup.
      */
     public GameData start(GameData bundled) {
-        current = bundled;
+        current = cached("", cached(WHOLE, bundled));
+        return current;
+    }
+
+    /** The cached release under this name if it is newer than {@code previous}, else {@code previous}. */
+    private GameData cached(String prefix, GameData previous) {
         try {
             Path dir = config.cacheDir();
-            byte[] indexBytes = read(dir.resolve(INDEX), DataLimits.MAX_INDEX_BYTES);
-            byte[] signature = readOptional(dir.resolve(SIGNATURE));
+            byte[] indexBytes = read(dir.resolve(prefix + INDEX), DataLimits.MAX_INDEX_BYTES);
+            byte[] signature = readOptional(dir.resolve(prefix + SIGNATURE));
             DataIndex index = DataIndex.parse(indexBytes);
-            if (index.sequence() > bundled.sequence()) {
+            if (index.sequence() > previous.sequence()) {
                 verify(indexBytes, signature);
-                byte[] bundle = read(dir.resolve(BUNDLE), DataLimits.MAX_BUNDLE_DOWNLOAD);
-                current = GameDataParser.parse(BundleCodec.decode(index, bundle), index.sequence(),
-                        GameData.Origin.CACHE, bundled);
+                byte[] bundle = read(dir.resolve(prefix + BUNDLE), DataLimits.MAX_BUNDLE_DOWNLOAD);
+                return GameDataParser.parse(BundleCodec.decode(index, bundle), index.sequence(),
+                        GameData.Origin.CACHE, previous);
             }
         } catch (NoSuchFileException e) {
             // nothing cached yet
         } catch (IOException | DataFormatException | RuntimeException e) {
             // a damaged or stale cache is ignored; the next refresh replaces it
         }
-        return current;
+        return previous;
+    }
+
+    /**
+     * Before a release with a bad data set replaces the cache: sets the one before it aside. {@link #start} takes that
+     * data set from there. Otherwise a restart would go back to the copy in the jar and lose its kill switches.
+     */
+    private void keepWhole(GameData fresh) throws IOException {
+        Path dir = config.cacheDir();
+        if (fresh.problems().isEmpty()) {
+            Files.deleteIfExists(dir.resolve(WHOLE + INDEX));
+        } else if (!current.problems().keySet().containsAll(fresh.problems().keySet())
+                && Files.exists(dir.resolve(INDEX))) {
+            for (String file : new String[] {BUNDLE, SIGNATURE, INDEX}) {
+                AtomicFiles.write(dir.resolve(WHOLE + file), Files.readAllBytes(dir.resolve(file)));
+            }
+        }
     }
 
     /** Checks for a newer release and, if there is one, downloads, verifies and caches it. Never throws. */
@@ -128,6 +151,7 @@ public final class DataRepoClient {
             try {
                 // The index goes last: a crash between the writes leaves an index that does not match
                 // the bundle, which start() then ignores.
+                keepWhole(data);
                 AtomicFiles.write(config.cacheDir().resolve(BUNDLE), bundle);
                 AtomicFiles.write(config.cacheDir().resolve(SIGNATURE), signature);
                 AtomicFiles.write(config.cacheDir().resolve(INDEX), indexBytes);

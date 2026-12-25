@@ -86,6 +86,7 @@ public final class CollectionLogPage extends Component {
     private float mouseX = -1;
     private float mouseY = -1;
     private Rect sheet = Rect.EMPTY;
+    private boolean opened;
     private double openedAt = Double.NaN;
     private double switchedAt = Double.NaN;
     private UiContext context;
@@ -186,8 +187,7 @@ public final class CollectionLogPage extends Component {
         source = index;
         side = -1;
         // The keys go past what is in view: the list follows.
-        float top = index * ROW_H;
-        if (listRect().height() > 0) listScroll = Math.clamp(listScroll, Math.max(0, top + ROW_H - listRect().height()), top);
+        showSource();
         switched();
     }
 
@@ -235,6 +235,8 @@ public final class CollectionLogPage extends Component {
         // A larger window shows more, so there is less to scroll.
         listScroll = Math.min(listScroll, mostList());
         gridScroll = Math.min(gridScroll, mostGrid());
+        if (!opened) showSource();
+        opened = true;
     }
 
     private float mostList() {
@@ -244,6 +246,13 @@ public final class CollectionLogPage extends Component {
     private float mostGrid() {
         int rows = (slots().size() + columns() - 1) / columns();
         return Math.max(0, rows * (CELL + GAP) - gridRect().height());
+    }
+
+    /** Scrolls the list as far as the chosen source needs. */
+    private void showSource() {
+        float top = source * ROW_H;
+        listScroll = Math.clamp(listScroll, Math.clamp(top + ROW_H - listRect().height(), 0, top), top);
+        repaint();
     }
 
     // Areas of the sheet.

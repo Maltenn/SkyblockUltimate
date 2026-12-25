@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.item.PetInfo;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.item.ProductNames;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.core.data.DataFetcher;
 import io.github.maltenn.skyblockultimate.core.data.DataFormatException;
@@ -98,6 +99,49 @@ class PriceServiceTest {
                 Map.of("runes", Map.of("MUSIC", 3.0)), 1)));
         assertEquals("POTION_CRITICAL;4", PriceService.key(item("POTION", Map.of(), Optional.empty(),
                 Map.of("potion", "critical", "potion_level", 4.0), 1)));
+    }
+
+    private static SkyblockItem shard(String name) {
+        return new SkyblockItem("ATTRIBUTE_SHARD", Optional.empty(), name, List.of(), 1, Optional.empty(), "", false,
+                Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.empty(), Map.of());
+    }
+
+    @Test
+    void aShardIsPricedByItsName() {
+        assertEquals("SHARD_NESSIE", PriceService.key(shard("Nessie Shard")));
+        assertEquals("SHARD_NESSIE", PriceService.key(shard("SELL Nessie Shard")));
+        assertEquals("SHARD_CINDER_BAT", PriceService.key(shard("§9Cinderbat Shard x2")));
+        assertEquals("ATTRIBUTE_SHARD", PriceService.key(shard("Attribute Shard")));
+        assertEquals("ATTRIBUTE_SHARD", PriceService.key(shard("Fig Sharpening")));
+    }
+
+    @Test
+    void namesOutsideTheItemListNeedAProduct() throws DataFormatException {
+        String products = BAZAAR.replace("\"BROKEN\"", "\"SHARD_CINDER_BAT\":{\"quick_status\":{\"buyPrice\":9,"
+                + "\"sellPrice\":7}},\"ENCHANTMENT_TURBO_CANE_4\":{\"quick_status\":{\"buyPrice\":5,\"sellPrice\":4}},"
+                + "\"BROKEN\"");
+        var catalog = ItemCatalog.parse(ITEMS.getBytes(StandardCharsets.UTF_8));
+        var prices = new PriceService((uri, etag, max) ->
+                new DataFetcher.Response(200, products.getBytes(StandardCharsets.UTF_8), Optional.empty()),
+                Optional.empty(), folder, Runnable::run, Clock.systemUTC(), () -> catalog, event -> {});
+        prices.tick(true);
+        prices.tick(true);
+        assertEquals(Optional.of("ENCHANTED_DIAMOND"), prices.idForName("Enchanted Diamond"));
+        assertEquals(Optional.of("SHARD_CINDER_BAT"), prices.idForName("Cinderbat Shard"));
+        assertEquals(Optional.of("ENCHANTMENT_TURBO_CANE_4"), prices.idForName("Turbo-Cane IV"));
+        assertEquals(Optional.of("ENCHANTMENT_ULTIMATE_WISE_5"), prices.idForName("Ultimate Wise V"));
+        assertEquals(Optional.of("ENCHANTMENT_ULTIMATE_WISE_5"), prices.idForName("§d§lWise V"));
+        for (String none : List.of("Nessie Shard", "Attribute Shard", "Wise IV", "Coal Minion IV", "V", "")) {
+            assertEquals(Optional.empty(), prices.idForName(none), none);
+        }
+    }
+
+    /** Hypixel moved Looting to a new product and left the old one listed without orders. */
+    @Test
+    void lootingMeansTheProductThatIsTraded() {
+        var listed = java.util.Set.of("ENCHANTMENT_LOOTING_7", "ENCHANTMENT_LOOTING_NEW_7", "ENCHANTMENT_LOOTING_3");
+        assertEquals(Optional.of("ENCHANTMENT_LOOTING_NEW_7"), ProductNames.find("Looting VII", listed::contains));
+        assertEquals(Optional.of("ENCHANTMENT_LOOTING_3"), ProductNames.find("Looting III", listed::contains));
     }
 
     @Test

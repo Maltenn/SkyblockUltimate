@@ -108,7 +108,11 @@ public final class CrimsonNpcs implements Feature {
         card = context.own(values.publish(CARD));
         reload();
         context.on(ProfileChanged.class, ignored -> reload());
-        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> reload()));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            reload();
+            // The faction came before the id and the tab list does not repeat itself.
+            if (id.isPresent()) context.service(SkyblockState.class).tabList().widgets().forEach(this::tab);
+        }));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> showCard()));
         context.on(TabWidgetChanged.class, event -> event.widget().ifPresent(this::tab));
         context.service(SkyblockState.class).tabList().widgets().forEach(this::tab);

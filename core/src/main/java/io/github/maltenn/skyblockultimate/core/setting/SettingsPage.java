@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.core.hud.CardSwitches;
 import io.github.maltenn.skyblockultimate.core.hud.WidgetCatalog;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.Constraints;
@@ -125,7 +126,7 @@ public final class SettingsPage {
     private final IconButton close;
     private final ScrollList list;
     private final QuietButton undoButton;
-    private final Deque<Undo<?>> undo = new ArrayDeque<>();
+    private final Deque<Undo> undo = new ArrayDeque<>();
     private List<Item> items = List.of();
     private List<SettingsCatalog.Row> rows = List.of();
     private String area;
@@ -485,9 +486,9 @@ public final class SettingsPage {
 
     /** Undoes the last change of this session. */
     public void undo() {
-        Undo<?> last = undo.poll();
+        Undo last = undo.poll();
         if (last != null) {
-            last.restore();
+            last.restore().run();
             afterValueChange(last.setting);
             rebuild(false);
         }
@@ -1020,10 +1021,16 @@ public final class SettingsPage {
 
     // ---- changes and undo -----------------------------------------------------------------------
 
-    private record Undo<T>(Settings settings, Setting<T> setting, T old) {
-        void restore() {
-            settings.set(setting, old);
-        }
+    /** @param restore puts back what was stored, not what a remote switch-off showed in its place */
+    private record Undo(Setting<?> setting, Runnable restore) {
+    }
+
+    private <T> Undo before(Setting<T> setting, T old) {
+        return new Undo(setting, switch (settings) {
+            case SettingsStore store -> store.remember(setting);
+            case CardSwitches cards -> cards.remember(setting);
+            default -> () -> settings.set(setting, old);
+        });
     }
 
     private <T> void change(Setting<T> setting, T value) {
@@ -1031,9 +1038,9 @@ public final class SettingsPage {
         if (Objects.equals(old, value)) {
             return;
         }
-        Undo<?> top = undo.peek();
+        Undo top = undo.peek();
         if (top == null || !top.setting().equals(setting)) {
-            undo.push(new Undo<>(settings, setting, old));
+            undo.push(before(setting, old));
         }
         settings.set(setting, value);
         afterValueChange(setting);
@@ -1046,7 +1053,7 @@ public final class SettingsPage {
         if (Objects.equals(old, setting.defaultValue())) {
             return;
         }
-        undo.push(new Undo<>(settings, setting, old));
+        undo.push(before(setting, old));
         settings.reset(setting);
         afterValueChange(setting);
         rebuild(false);
@@ -1117,13 +1124,20 @@ public final class SettingsPage {
                 if (Swatch.parse(settings.get(s)).isPresent()) {
                     yield field(label, settings.get(s), 9, c -> c == '#' || Character.digit(c, 16) >= 0, v -> {
                         if (Swatch.parse(v).isPresent()) {
-                            change(s, v);
+                            change(s, colour(s, v));
                         }
                     });
                 }
-                yield field(label, settings.get(s), MAX_TEXT, c -> c >= ' ', v -> change(s, v));
+                yield field(label, settings.get(s), MAX_TEXT, c -> c >= ' ', v -> change(s, colour(s, v)));
             }
         };
+    }
+
+    /** Features read a colour as plain hex digits. One pasted with its # loses it, unless the setting itself is written so. */
+    private static String colour(Setting<String> setting, String text) {
+        String plain = text.strip();
+        return plain.startsWith("#") && !setting.defaultValue().startsWith("#") && Swatch.parse(plain).isPresent()
+                ? plain.substring(1) : text;
     }
 
     private static TextField field(String label, String value, int max, java.util.function.IntPredicate allowed,

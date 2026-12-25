@@ -72,8 +72,16 @@ public final class QuickNav implements Feature, MenuButtons.Provider {
             context.own(settings.onChange(option, ignored -> rebuild(registry, state.menu())));
         }
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> rebuild(registry, state.menu())));
+        context.own(values.observe(SkyblockValues.GUEST, ignored -> rebuild(registry, state.menu())));
         context.on(MenuChanged.class, change -> refresh(registry, change.menu()));
         rebuild(registry, state.menu());
+    }
+
+    /** Our island id for shortcuts. Another player's island or Garden is not home: the way back must stay. */
+    static String here(Values values) {
+        String island = Islands.id(values.get(SkyblockValues.ISLAND).orElse(""));
+        boolean guest = values.get(SkyblockValues.GUEST).orElse(false);
+        return guest && (island.equals("private_island") || island.equals("garden")) ? "" : island;
     }
 
     private void rebuild(MenuButtons registry, Optional<Menu> menu) {
@@ -105,7 +113,7 @@ public final class QuickNav implements Feature, MenuButtons.Provider {
     @Override public List<MenuButton> buttons(Optional<Menu> menu) {
         if (prepared == null) {
             var context = new NavContext(settings.get(HIDE), settings.get(MARK), settings.get(CONFIRM), settings.get(MAX));
-            prepared = context.prepare(shown(), values.get(SkyblockValues.ISLAND).orElse(""));
+            prepared = context.prepare(shown(), here(values));
         }
         List<MenuButton> result = menu.isEmpty() && !settings.get(INVENTORY) ? List.of()
                 : prepared.buttons(menu, patterns);

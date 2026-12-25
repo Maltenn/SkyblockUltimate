@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /** Where secrets are from the first visit on. A place the player found is more exact, so it takes the place of ours. */
 final class RoomSecrets {
@@ -48,6 +49,12 @@ final class RoomSecrets {
         // One find is one secret: a second lever next to it stays.
         for (var m : found) if (m.known()) out.remove(taken(out, m.kind(), m.position(), Set.of()));
         return out;
+    }
+
+    /** Chests of a room that are secrets of their own, in the world. */
+    static Set<Vec3> chests(String room, RoomFrame frame) {
+        return ROOMS.getOrDefault(room, List.of()).stream().filter(p -> p.kind.equals("chest"))
+                .map(p -> frame.toWorld(new Vec3(p.x, p.y - frame.top(), p.z))).collect(Collectors.toUnmodifiableSet());
     }
 
     /** A key is a head too, and would pass for Wither Essence. */

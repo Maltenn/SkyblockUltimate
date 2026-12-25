@@ -29,7 +29,7 @@ public final class NavCommand {
             }
             case "reset" -> { return new Result("Navigation reset", "", null); }
             case "remove" -> book.remove(id);
-            case "move" -> book.move(id, Integer.parseInt(value));
+            case "move" -> book.move(id, position(value));
             case "add" -> {
                 String[] parts = value.split("\\s+", 3);
                 if (parts.length < 2) throw new IllegalArgumentException("add <id> <icon> <command> [label]");
@@ -56,6 +56,11 @@ public final class NavCommand {
             default -> throw new IllegalArgumentException("Use edit, list, add, remove, move, label, icon, confirm, only, hide, reset, share or import");
         }
         return new Result("Navigation updated", book.json(), null);
+    }
+
+    private static int position(String text) {
+        if (!text.matches("[0-9]{1,4}")) throw new IllegalArgumentException("Use move <id> <position>");
+        return Integer.parseInt(text);
     }
 
     /** A button of the player's own: it knows its menu or island when the command is one of ours or a warp. */

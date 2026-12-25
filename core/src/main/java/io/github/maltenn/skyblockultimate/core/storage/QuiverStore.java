@@ -19,17 +19,14 @@ public final class QuiverStore implements QuiverHistory {
     private final Gson gson = new Gson();
     private final Map<String, QuiverHistory.Snapshot> profiles = new HashMap<>();
     private final Path file;
-    private final Executor io;
-    private final Consumer<String> problems;
+    private final SaveSlot saves;
     private int pending;
-    private volatile long revision;
 
     public QuiverStore(Path file, Executor io, Consumer<String> problems) {
         this.file = file;
-        this.io = io;
-        this.problems = problems;
+        saves = new SaveSlot(io, e -> problems.accept("Cannot save quiver history: " + e));
         try {
-            AtomicFiles.read(file, this::valid).ifPresent(bytes -> profiles.putAll(decode(bytes).profiles()));
+            saves.read(file, this::valid).ifPresent(bytes -> profiles.putAll(decode(bytes).profiles()));
         } catch (IOException | RuntimeException e) {
             problems.accept("Cannot read quiver history: " + e);
         }
@@ -63,26 +60,20 @@ public final class QuiverStore implements QuiverHistory {
 
     public void tick() {
         if (pending > 0 && --pending == 0) {
-            long next = ++revision;
-            Snapshot data = new Snapshot(1, Map.copyOf(profiles));
-            io.execute(() -> write(next, data));
+            saves.later(file, snapshot());
         }
     }
 
     public void flush() {
         if (pending > 0) {
             pending = 0;
-            write(++revision, new Snapshot(1, profiles));
+            saves.now(file, snapshot());
+        } else {
+            saves.flush();
         }
     }
 
-    private synchronized void write(long current, Snapshot data) {
-        if (current == revision) {
-            try {
-                AtomicFiles.write(file, gson.toJson(data).getBytes(UTF_8));
-            } catch (IOException | RuntimeException e) {
-                problems.accept("Cannot save quiver history: " + e);
-            }
-        }
+    private byte[] snapshot() {
+        return gson.toJson(new Snapshot(1, profiles)).getBytes(UTF_8);
     }
 }

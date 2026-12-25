@@ -314,4 +314,60 @@ class WarpTest {
         chat(SLAIN);
         assertEquals(60.0, tracker("slayer").session("seconds"), 5);
     }
+
+    @Test
+    void aLateSidebarAfterTheKillIsNoSecondBoss() {
+        var spawned = listen("slayer.boss_spawned");
+        chat("  SLAYER QUEST STARTED!");
+        quest(BOSS, "(0/1,000) Combat XP");
+        quest(BOSS, "Slay the boss!");
+        chat(SLAIN);
+        // The purse line changes first, the boss line a moment later.
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),
+                Stream.of("12/14/26 m1A", "Purse: 1,200", "Slayer Quest", BOSS, "Slay the boss!")
+                        .map(GameText::of).toList()));
+        quest(BOSS, "Boss slain!");
+        assertEquals(1, spawned.size());
+        assertEquals(1, alerts("Boss spawned"));
+        chat("  SLAYER QUEST STARTED!");
+        quest(BOSS, "(0/1,000) Combat XP");
+        quest(BOSS, "Slay the boss!");
+        assertEquals(2, spawned.size());
+    }
+
+    @Test
+    void theQuestReminderComesWhileTheBossWaitsToBeClaimed() {
+        var reminders = listen("slayer.no_quest");
+        chat("  SLAYER QUEST STARTED!");
+        quest(BOSS, "Slay the boss!");
+        chat(SLAIN);
+        quest(BOSS, "Boss slain!");
+        seconds(10);
+        assertEquals(1, reminders.size());
+        assertEquals(10L, value("slayer.no_quest_seconds"));
+        chat(CLAIMED);
+        seconds(10);
+        assertEquals(1, reminders.size());
+        assertEquals(20L, value("slayer.no_quest_seconds"));
+    }
+
+    @Test
+    void aSlainBossHasNoWrongArea() {
+        var wrong = listen("slayer.wrong_area");
+        var enderman = "Voidgloom Seraph III";
+        warp("mini2A", "combat_3");
+        chat("  SLAYER QUEST STARTED!");
+        quest(enderman, "(0/1,000) Combat XP");
+        quest(enderman, "Slay the boss!");
+        chat(SLAIN);
+        quest(enderman, "Boss slain!");
+        warp("mini3A", "hub");
+        quest(enderman, "Boss slain!");
+        assertNull(value("slayer.wrong_state"));
+        assertEquals(0, wrong.size());
+        chat("  SLAYER QUEST STARTED!");
+        quest(enderman, "(0/1,000) Combat XP");
+        assertEquals("wrong_area", value("slayer.wrong_state"));
+        assertEquals(1, wrong.size());
+    }
 }

@@ -231,4 +231,29 @@ class GardenWarpTest {
         hubAndBack(tab);
         assertEquals(1, low.size());
     }
+
+    @Test void emptyingOneOfTwoTrapsIsNoNews() {
+        tab("Pest Traps: 2/3", " Full Traps: #1, #2", " No Bait: #1, #3");
+        assertEquals(1, trapAlerts("full"));
+        assertEquals(1, trapAlerts("needs bait"));
+        tab("Pest Traps: 1/3", " Full Traps: #2", " No Bait: #3");
+        assertEquals(1, trapAlerts("full"), game.alerts().toString());
+        assertEquals(1, trapAlerts("needs bait"), game.alerts().toString());
+        tab("Pest Traps: 2/3", " Full Traps: #1, #2", " No Bait: #1, #3");
+        assertEquals(2, trapAlerts("full"));
+        assertEquals(2, trapAlerts("needs bait"));
+    }
+
+    private long trapAlerts(String what) {
+        return game.alerts().stream().filter(a -> a.contains("Pest trap " + what)).count();
+    }
+
+    @Test void visitorLogKeepsTheFullQueueReadBeforeTheProfile() {
+        var gone = listen("garden.visitor_gone");
+        hubAndBack("Visitors: (2)", " Duke", " Sam", " Next Visitor: Queue Full!");
+        tab("Visitors: (1)", " Sam", " Next Visitor: 5m");
+        wait(4);
+        game.ticks(20);
+        assertEquals(List.of(Map.of("name", "Duke", "outcome", "left")), gone);
+    }
 }

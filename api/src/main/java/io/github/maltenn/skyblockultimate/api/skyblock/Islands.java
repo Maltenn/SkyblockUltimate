@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.api.skyblock;
 
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
+import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.util.Locale;
 import java.util.Map;
 
@@ -35,5 +36,14 @@ public final class Islands {
     public static String id(String mode) {
         String key = mode.strip().toLowerCase(Locale.ROOT);
         return IDS.getOrDefault(key, key);
+    }
+
+    /**
+     * Whether the player is on their own (or their co-op's) {@code private_island} or {@code garden}. A visit to
+     * another player's has the same mode, and its tab list, minions and menus are the owner's.
+     */
+    public static boolean own(Values values, String id) {
+        return values.get(SkyblockValues.ISLAND).map(Islands::id).filter(id::equals).isPresent()
+                && !values.get(SkyblockValues.GUEST).orElse(false);
     }
 }

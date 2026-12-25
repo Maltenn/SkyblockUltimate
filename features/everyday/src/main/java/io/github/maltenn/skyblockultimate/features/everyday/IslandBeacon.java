@@ -159,7 +159,7 @@ public final class IslandBeacon implements Feature {
     }
 
     private void menu(Menu menu) {
-        if (bingo() || !values.get(SkyblockValues.ISLAND).map(Islands::id).orElse("").equals("private_island")) return;
+        if (bingo() || !Islands.own(values, "private_island")) return;
         var reading = BeaconPatterns.read(menu);
         long now = clock.millis();
         if (reading == null) {

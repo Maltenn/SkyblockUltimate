@@ -96,7 +96,7 @@ public final class M7Dragons implements Feature {
         }));
         context.own(values.observe(SkyblockValues.SERVER, v -> reset()));
         context.own(values.observe(SkyblockValues.ISLAND, v -> reset()));
-        context.on(ProfileChanged.class, e -> reset());
+        ProfileSwitch.on(context, this::reset);
         context.on(SidebarChanged.class, e -> sidebar());
         context.on(ConnectionSample.class, e -> clock.accept(e, time.millis()));
         context.on(ServerHeartbeat.class, e -> clock.accept(e, time.millis()));

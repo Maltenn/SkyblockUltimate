@@ -39,7 +39,7 @@ import java.util.stream.Collectors;
  * Display only. Finds bait by SkyBlock id and uses SprayAdvice with garden.sprays.aim.
  * SprayTable matches the recorded Pest Handbook; Moondew draws the Lunar Moth into traps only.
  */
-@RegisterFeature(id = "garden.pest_bait", islands = {"garden"})
+@RegisterFeature(id = "garden.pest_bait", islands = {"garden"}, ownOnly = true)
 public final class PestBait implements Feature {
     private static final String PREFIX = "garden.pest_bait.";
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
@@ -78,6 +78,7 @@ public final class PestBait implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        GardenReadings.CONTEST.join(context);
         settings = context.service(Settings.class);
         prices = context.service(Prices.class);
         values = context.service(Values.class);

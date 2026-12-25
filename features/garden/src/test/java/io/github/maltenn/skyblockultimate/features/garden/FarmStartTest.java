@@ -169,7 +169,10 @@ class FarmStartTest {
         farm("wheat", 1, -96, 30);
         assertTrue(starts.isEmpty());
         held.set(ToolCheckTest.tool("THEORETICAL_HOE_SUNFLOWER", 10));
-        settings.set(Setting.toggle("garden.farming.enabled", true), false);
+        // Everything that reads the crop from the tool, as the test says it here.
+        for (String id : List.of("farming", "milestone_alert", "sowdust")) {
+            settings.set(Setting.toggle("garden." + id + ".enabled", true), false);
+        }
         game.kernel().features().refresh();
         values.publish(FarmingRate.CROP).set("Moonflower");
         farm("sunflower", 1, -96, 30);

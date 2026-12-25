@@ -12,6 +12,14 @@ final class FightClock {
     private long start = -1, missing = -1, death = -1;
     private int body = -1;
     private long sighting = -1;
+    /** The last kill: for a moment its body and the sidebar's boss line are still there. */
+    private long slainAt = Long.MIN_VALUE;
+    private int slainBody = -1;
+    private boolean oldLine;
+
+    private boolean justSlain(long now) {
+        return now >= slainAt && slainAt != Long.MIN_VALUE && now - slainAt <= 5000;
+    }
 
     Tier tier(long now) {
         if (missing >= 0 && now - missing > 5000) reset();
@@ -36,6 +44,8 @@ final class FightClock {
         missing = -1;
         if (start >= 0) return;
         String progress = quest.get().progress();
+        oldLine &= SlayerTracker.fighting(progress);
+        if (oldLine) return;
         if (SlayerTracker.fighting(progress)) {
             // A body seen before any progress line can improve the estimate, never earn a record.
             start = sighting >= 0 && now - sighting <= 2000 ? sighting : now;
@@ -46,7 +56,7 @@ final class FightClock {
     }
 
     void ownBoss(int id, Optional<String> timerTag, long now) {
-        if (tier(now) == null) return;
+        if (tier(now) == null || id == slainBody && (armed || oldLine) && justSlain(now)) return;
         if (start < 0) {
             if (!armed) {
                 if (sighting < 0) sighting = now;
@@ -80,6 +90,9 @@ final class FightClock {
     Optional<Fight> slain(long now) {
         long end = death >= start && death >= 0 && death <= now && now - death <= 3000 ? death : now;
         Optional<Fight> result = tier(now) == null ? Optional.empty() : running(end);
+        oldLine = true;
+        slainAt = now;
+        slainBody = body;
         reset();
         return result;
     }
