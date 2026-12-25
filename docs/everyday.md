@@ -294,6 +294,41 @@ check whether Hits falls on each hit. Confirm the paired `a…Jerrya` owner, com
 **Not done yet** — Marks stop at read range. The line follows scans and can trail fast movement
 by a few ticks. No aiming, attacks, clicks, box pricing or profit tracking.
 
+## Bank interest (`everyday.bank`)
+
+Says when coins in the purse belong in the bank. One line in the hour before interest ("Interest in 58m · 6M in
+your personal account adds 120k"), only if a deposit adds at least `min_gain` (10k), once per payout. The card comes up
+for the last ten minutes; the details key shows it any time, with the next payout.
+
+- **When:** interest comes as a SkyBlock season begins, every 31 hours. The countdowns of the recordings of 2026-12-14
+  and 2026-12-17 end there to the second, so no tab widget is needed.
+- **How much:** each bracket of the balance at its rate, times the Museum bonus, read from "Information" in the bank. A
+  co-op member's own account has the same brackets at a fifth of the size. The sum matches both projections of the
+  recording to the coin. The list of transactions shows that the balance at the payout counts: a deposit made between two
+  payouts earned in full, and interest already paid was not counted twice.
+- Before the bank was opened once, the brackets of the Starter account count, which every account pays: "at least".
+- Only brackets of 0.1% and more count as a reason to go. If the menu projects another payout than we do, that
+  account stays silent until the menu agrees again.
+- Balances come from the tab list's Bank line. Without it, a balance from the bank menu counts for one hour, not past a
+  payout and not once a deposit or withdrawal was opened: co-op members, Auto-Slayer and dungeon chests move coins too.
+  An unknown balance means silence. A co-op's projection needs both accounts.
+- Works the same on Ironman and Bingo. A Stranded profile hears nothing before its bank was opened once.
+- **In the bank:** "Deposit Coins" says what the purse would add and how much room is left at which rate. "Bank Account
+  Upgrades" says what the next account adds at your balance and when it has paid for itself, Enchanted Gold Blocks at the
+  Bazaar price (left out on Ironman).
+
+**Coins lost on death** (`death`): a death takes 10% of the purse. One line when that is at least `min_loss` (500k), on
+arrival somewhere dangerous, or anywhere at the moment the Cookie Buff ends. Then quiet until the purse was emptied, and
+at most once a day. Silent with a Cookie Buff, a Piggy Bank (inventory, or the Accessory Bag page you last opened),
+Emerald Armor, a Phoenix above Epic or two pieces with Bank V; a Cracked Piggy Bank (95%) and single Bank pieces lower
+the amount. Silent too in dungeons, Kuudra, the Rift, Glacite Mineshafts and the Safari, and while the Cookie Buff is unknown (it is read by
+`items.cookie_bits`).
+
+Values: `bank.interest_minutes`, `interest_projected`, `deposit`, `deposit_gain`, `deposit_soon`, `death_loss`. Triggers
+`bank.interest_soon` (minutes, deposit, gain, personal) and `bank.death_risk` (loss, purse, cookie_ended).
+
+**Not verified yet:** the payout after a reminder, what a new solo profile's bank menu says, and the Phoenix' rarity name.
+
 ## Archfiend Dice (`everyday.dice_ledger`)
 
 Counts every roll of both Archfiend Dice, the sixes and sevens, and the coins in and out, per profile,

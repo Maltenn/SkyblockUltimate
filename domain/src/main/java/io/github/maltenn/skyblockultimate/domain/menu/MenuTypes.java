@@ -113,6 +113,8 @@ public final class MenuTypes {
             verified("bank_deposit", "Bank Deposit", "Bank Deposit"),
             /* Source: live recording 2026-12-14; VERIFIED */
             verified("bank_withdrawal", "Bank Withdrawal", "Bank Withdrawal"),
+            /* Source: live recording 2026-12-14; VERIFIED */
+            verified("bank_upgrades", "Bank Account Upgrades", "Bank Account Upgrades"),
             /* Source: SkyHanni EffectApi.kt; OBSERVED */
             observed("effects", "SkyHanni EffectApi.kt", paged("Active Effects"), "Active Effects", "(1/2) Active Effects"),
             /* Source: live recording 2026-12-14; VERIFIED */

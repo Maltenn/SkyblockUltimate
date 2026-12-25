@@ -10895,6 +10895,27 @@
           ]
         },
         {
+          "id": "bank_interest",
+          "title": "Bank interest",
+          "where": "The bank, then any time in the hour before interest",
+          "todo": [
+            "Open your bank account and look at Deposit Coins",
+            "Open Bank Upgrades and look at the next account",
+            "Keep some coins in your purse until interest is near",
+            "Deposit them and compare Last interest after the payout"
+          ],
+          "judge": [
+            "One line in the last hour, only if a deposit helps",
+            "The payout grew by what the line said",
+            "No cookie, big purse: one line, none with a Piggy Bank"
+          ],
+          "features": [],
+          "enable": [
+            "everyday.bank"
+          ],
+          "optional": true
+        },
+        {
           "id": "dice_ledger",
           "title": "Archfiend Dice results",
           "where": "Anywhere, only if you roll dice anyway",

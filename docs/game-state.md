@@ -510,6 +510,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.bank` | verified | testkit recordings/live · `Personal Bank Account` |
 | `menu.bank_deposit` | verified | testkit recordings/live · `Bank Deposit` |
 | `menu.bank_withdrawal` | verified | testkit recordings/live · `Bank Withdrawal` |
+| `menu.bank_upgrades` | verified | testkit recordings/live · `Bank Account Upgrades` |
 | `menu.effects` | observed | SkyHanni EffectApi.kt · `(1/2) Active Effects`, `Active Effects` |
 | `menu.booster_cookie` | verified | testkit recordings/live · `Booster Cookie` |
 | `menu.community_shop` | verified | testkit recordings/live · `Community Shop` |
