@@ -21,6 +21,8 @@ PR 1476 (rival mods, rounds 14 and 15) was read by four reviewers: r10-a to r10-
 visitors and Jerries got the same rule as other mobs (no waypoint look shows them through walls), and the pause of all
 trackers also stops hunting shards and coins.
 
+PR 1479 (the look of everything) and PR 1478 (text audit, round six) were read by four reviewers: r11-a to r11-d.
+
 ## New checks for every feature
 
 `AfterEveryTest` now also plays, after every feature test: the profile lines last, a tracker reset, a change of profile,
