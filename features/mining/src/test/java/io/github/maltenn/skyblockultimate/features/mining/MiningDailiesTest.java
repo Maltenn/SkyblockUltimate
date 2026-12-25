@@ -270,6 +270,57 @@ class MiningDailiesTest {
         assertFalse(get(CULT_SHOW));
     }
 
+    private String raffleRow() {
+        return MiningTest.plain(MiningHud.content(values));
+    }
+
+    @Test
+    void theRaffleCountsTicketsAndRemindsOnce() {
+        island(MINES);
+        var event = values.publish(MiningEvents.EVENT);
+        var left = values.publish(MiningEvents.LEFT);
+        var ending = listen("raffle_ending");
+        event.set("Raffle");
+        left.set(80L);
+        assertTrue(values.get(RAFFLE_TICKETS).isEmpty());
+        sidebar("Tickets: 0", "Pool: 38");
+        assertTrue(raffleRow().contains("Raffle 0/10 tickets · 1m 20s left"), raffleRow());
+        left.set(30L);
+        game.ticks(20);
+        assertTrue(game.alerts().isEmpty(), "who takes no part hears nothing");
+        left.set(80L);
+        sidebar("Tickets: 8 (17.4%)", "Pool: 46");
+        game.ticks(20);
+        assertEquals(8L, get(RAFFLE_TICKETS));
+        assertTrue(game.alerts().isEmpty());
+        left.set(29L);
+        game.ticks(40);
+        assertEquals(1, game.alerts().size());
+        assertTrue(game.alerts().getFirst().contains("Raffle ends in 29s · 2 more tickets or no reward"));
+        assertEquals(List.of(Map.of("seconds", 29L, "tickets", 8L)), ending);
+        sidebar("Tickets: 12 (21%)", "Pool: 57");
+        assertTrue(raffleRow().contains("Raffle 12 tickets · 29s left"), raffleRow());
+        event.clear();
+        assertTrue(values.get(RAFFLE_TICKETS).isEmpty());
+        assertTrue(values.get(RAFFLE_SHOW).isEmpty());
+        assertFalse(raffleRow().contains("Raffle"));
+    }
+
+    @Test
+    void enoughTicketsOrTheSwitchKeepTheRaffleQuiet() {
+        island(MINES);
+        values.publish(MiningEvents.EVENT).set("Raffle");
+        values.publish(MiningEvents.LEFT).set(20L);
+        game.kernel().settings().set(RAFFLE, false);
+        sidebar("Tickets: 9 (50%)");
+        game.ticks(20);
+        assertTrue(game.alerts().isEmpty());
+        sidebar("Tickets: 10 (50%)");
+        game.kernel().settings().set(RAFFLE, true);
+        game.ticks(20);
+        assertTrue(game.alerts().isEmpty());
+    }
+
     @Test
     void gourmand() {
         island(MINES);

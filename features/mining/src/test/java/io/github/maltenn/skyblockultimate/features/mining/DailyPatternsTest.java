@@ -29,7 +29,7 @@ class DailyPatternsTest {
     void rejectsLookalikes() {
         for (String line : new String[]{"Party > [MVP+] Someone: You have received a King Talisman!",
                 "[MVP+] Someone: [NPC] Don Expresso: I DON'T FEEL SO GOOD...", "Commissions Milestones",
-                "Your Commissions", "Royal Mines", "Royal Quarters", "Remaining: 80 Mithril", "Your Mithril: 70",
+                "Your Commissions", "Royal Mines", "Royal Quarters", "Remaining: 80 Mithril", "Your Mithril: 70", "Tickets: many", "[MVP+] Someone: Tickets: 8 (17.4%)",
                 "[NPC] Dalir: You’ve now attended 8 meetings of the Cult of the Fallen Star!"}) {
             for (var pattern : DailyPatterns.ALL) assertFalse(pattern.compiled().matcher(line).matches(), line);
         }
