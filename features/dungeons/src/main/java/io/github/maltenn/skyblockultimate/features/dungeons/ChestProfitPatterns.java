@@ -83,6 +83,10 @@ final class ChestProfitPatterns {
     static final TextPattern REROLLED = TextPattern.of("menu.chest_profit.rerolled",
             "You already rerolled a chest!",
             "You already rerolled a chest!");
+    /** A button that looks like loot. Source: SkyHanni InstanceChestProfit.kt; OBSERVED */
+    static final TextPattern REROLL_SHARD = TextPattern.of("menu.chest_profit.reroll_shard",
+            "Reroll Shard",
+            "Reroll Shard");
     static final List<TextPattern> ALL = List.of(CHEST_NAME, CHEST_TITLE, COST_HEADER, KEY, NEEDS_KEY,
-            OPENED, BOOK, SHARD, PET, OPEN_BUTTON, REROLL_BUTTON, REROLLED);
+            OPENED, BOOK, SHARD, PET, OPEN_BUTTON, REROLL_BUTTON, REROLLED, REROLL_SHARD);
 }
