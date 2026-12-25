@@ -118,4 +118,18 @@ class HelpRegistryTest {
         assertTrue(chat.isEmpty() && sent.isEmpty());
         assertEquals(0, scheduler.pending());
     }
+
+    @Test
+    void aPressMeantForTheReplacedErrandOfTheSameOwnerDoesNothing() {
+        npc.set(ROSE, "", 60_000);
+        now += 5_000;
+        npc.set(new Fetch("ENCHANTED_POPPY", 2), "", 60_000);
+        assertEquals(Result.WAIT, help.press(command -> false), "A new count is the same errand");
+        npc.set(new Fetch("ENCHANTED_COAL", 64), "", 60_000);
+        now += HelpRegistry.GLANCE_MILLIS - 1;
+        assertEquals(Result.NOTHING, help.press(sent::add), "Meant for the poppies");
+        now += 1;
+        assertEquals(Result.SENT, help.press(sent::add));
+        assertEquals(List.of("gfs ENCHANTED_COAL 64"), sent);
+    }
 }
