@@ -405,7 +405,6 @@
 39 paper #LOTUS_BRACELET: §9Blooming Lotus Bracelet
 | §9§lRARE BRACELET
 49 barrier: §cClose
-== tuning-template | Stat Tuning Template | rec once
 == storage | Storage | rec hover=9
 == ender-chest | Ender Chest (1/5) | rec
 == backpack | Jumbo Backpack (Slot #1) | rec hover=9
@@ -561,9 +560,10 @@ own 11 bow #MACHINE_GUN_BOW {"baseStatBoostPercentage":22}: §5Machine Gun Short
 | §d6,400 Wither Essence
 49 barrier: §cClose
 
-== craft | Craft Item | hover=19 rows=5
-19,20 blaze_rod x2 #ENCHANTED_BLAZE_ROD *: §aEnchanted Blaze Rod
-11 diamond #GIANT_FRAGMENT_LASER: §6L.A.S.R.'s Eye
+== craft | Craft Item | hover=20 rows=5
+10-12 diamond #GIANT_FRAGMENT_LASER: §5L.A.S.R.'s Eye
+20 iron_sword #NECRON_BLADE: §6Necron's Blade (Unrefined)
+23 barrier: §cRecipe Required
 40 barrier: §cClose
 == quick-craft | Craft Item | hover=16 rows=5
 16 iron_sword #HYPERION: §6Hyperion
@@ -660,30 +660,27 @@ own 11 bow #MACHINE_GUN_BOW {"baseStatBoostPercentage":22}: §5Machine Gun Short
 |
 | §eClick to trade!
 49 barrier: §cClose
-== rabbits | (1/17) Hoppity's Collection | hover=11
-4 player_head: §6Hoppity's Collection
-| §7Rabbits Found: §e61.2%
-10 player_head: §fAaron
-| §f+1 Chocolate §7and §f+0.002x Chocolate
-| §f§lCOMMON RABBIT
+== rabbit-hitman | Rabbit Hitman | hover=12 on=items.hoppity_rabbits.panel
+4 bow: §6Rabbit Hitman
+| §7Available eggs: §a14
+| §7Purchased slots: §e15§7/§a28
+| §7Slot cooldown: §a8m 6s
+| §7All slots in: §a4h 12m 6s
+10-11 egg: §aHitman Slot
+12 gray_dye: §cHitman Slot
+| §7Cost
+| §610,000,000 Coins
 |
-| §7Duplicates Found: §a9
-11 gray_dye: §aAlice
-| §7Requires eggs from the Hub.
-|
-| §cYou have not found this rabbit yet!
-| §a§lUNCOMMON RABBIT
-12 player_head: §9Angus
-| §9§lRARE RABBIT
-|
-| §7Duplicates Found: §a2
+| §eClick to purchase!
+13 gray_dye: §cHitman Slot
+| §7Cost
+| §620,000,000 Coins
 49 barrier: §cClose
-50 player_head: §aHoppity's Collection
-| §e317§6/§e518
-53 arrow: §aNext Page
 == rabbit-fish | Chocolate Lunch Egg | once
-22 player_head: §6Rabbit the Fish
-== museum | Your Museum | hover=20
+20 cod: §6Rabbit the Fish
+22 player_head: §6Chocolate Lunch Egg
+| §eClick to open Chocolate Factory!
+== museum | Your Museum | hover=19
 4 gold_block: §6Your Museum
 | §7Donate items to your Museum!
 19 diamond_sword: §aWeapons
@@ -1046,14 +1043,6 @@ chat: Autopet equipped your [Lvl 100] Griffin! VIEW RULE
 46 emerald_block: §aRefresh
 49 barrier: §cClose
 50 nether_star: §aSearch Settings
-== dungeon-gate | Catacombs Gate | island=dungeon_hub once
-13 player_head: §aFloor VII
-| §7Boss: §cNecron
-|
-| §eClick to enter!
-45 player_head: §aSelect a class
-| §7Currently Selected: §bMage
-49 barrier: §cClose
 == leap | Spirit Leap | island=dungeon on=dungeons.leap.numbers rows=4
 tab: [212] Moss_Lantern (Mage XLII)
 tab: [188] Quillfin (Archer XXXIX)
@@ -1175,23 +1164,6 @@ tab: [201] Corvid (Healer XXXI)
 34 gold_nugget: §aRNG Meter
 | §eClick to view!
 49 barrier: §cClose
-== slayer-meter | Revenant Horror RNG Meter | hover=11
-10 enchanted_book: §9Smite VII
-| §7Odds: §9Rare §7(§a0.8%§7)
-| §7Slayer XP: §d8,500§5/§d114,000
-|
-| §eClick to select!
-11 diamond #SCYTHE_BLADE: §6Scythe Blade
-| §7Odds: §5Extraordinary §7(§a0.04%§7)
-| §7Slayer XP: §d218,500§5/§d1.2M
-|
-| §a§lSELECTED
-12 player_head #WARDEN_HEART: §6Warden Heart
-| §7Odds: §cRNGesus Incarnate §7(§a0.01%§7)
-| §7Slayer XP: §d218,500§5/§d4.6M
-|
-| §eClick to select!
-49 barrier: §cClose
 == slayer-rewards | Wolf Slayer LVL Rewards |
 10 lime_stained_glass_pane: §aWolf Slayer LVL I
 | §aClaimed
@@ -1214,6 +1186,7 @@ tab: [201] Corvid (Healer XXXI)
 | §7Kills: §a54
 49 barrier: §cClose
 == dojo | Challenges | island=crimson_isle
+side: §7⏣ §cDojo
 10 iron_sword: §aTest of Force
 | §7Your Rank: §9D §8(300)
 11 golden_boots: §aTest of Stamina
@@ -1503,10 +1476,19 @@ own 9 paper x37 #AGATHA_COUPON: §9Agatha Coupon
 | §c§lLOCKED
 49 barrier: §cClose
 
-== desk | Desk | rec island=garden
+== desk | Desk | rec island=garden hover=4
+chat:     +15 Garden Experience
+4 sunflower: §aGarden Level XII
+| §7Earn Garden experience by
+| §7accepting visitors' offers and
+| §7unlocking new milestones!
+|
+| §7Progress to Level XIII: §e45.7%
+| §2§m      §f§m      §r §e4,570§6/§e10,000
+|
+| §eClick to view!
 == plots | Configure Plots | rec island=garden hover=13
 == crop-milestones | Crop Milestones | rec island=garden hover=12
-== garden-levels | Garden Levels | rec island=garden
 == composter | Composter | island=garden hover=13
 0-8 lime_stained_glass_pane: §aOrganic Matter
 9-12,14-17 black_stained_glass_pane: §f
@@ -1558,7 +1540,6 @@ own 9 paper x37 #AGATHA_COUPON: §9Agatha Coupon
 |
 | §eClick to upgrade!
 49 barrier: §cClose
-== skymart | SkyMart | rec island=garden hover=11
 == anita | Anita | rec island=garden hover=11
 == brass-shop | SkyMart Pests | island=garden hover=12
 side: Brass: 260
@@ -1682,10 +1663,10 @@ tab:  Sam
 33 red_terracotta: §cRefuse Offer
 own 9 hay_block x64 #ENCHANTED_HAY_BLOCK *: §9Enchanted Hay Bale
 == dna | Phantomleaf DNA | island=garden
-9,17,20,25,30,35,38,43 paper: §aDNA
-10,14,19,24,29,34,37,42 paper: §eDNA
-11,15,18,23,28,33,40,41 paper: §9DNA
-12,13,16,21,22,26,27,31,32,36,39,44 paper: §cDNA
+9,10,20,30,31,41-44 paper: §cDNA
+11,12,15,16,18,19,22,23,26 paper: §eDNA
+13,14,21,24,27-29,34,35 paper: §9DNA
+17,25,32,33,36-40 paper: §aDNA
 49 barrier: §cClose
 
 == hotm | Heart of the Mountain | island=mining_3 hover=22
@@ -1771,13 +1752,7 @@ own 9 hay_block x64 #ENCHANTED_HAY_BLOCK *: §9Enchanted Hay Bale
 19-25 paper: §aA
 13 paper: §eC
 22 paper: §eC
-== rift-colors | Hacked Terminal Color Picker | island=rift
-10 red_dye: §cRed
-11 blue_dye: §9Blue
-12 lime_dye: §aGreen
-13 paper: §eHint
-| §7Click to select §cRED§7!
-== rift-motes | Motes Grubber | island=rift
+== rift-motes | Motes Grubber | island=rift hover=9 own
 own 9 paper x32 #AGARICUS_CAP: §fAgaricus Cap
 own 10 paper x64 #WILTED_BERBERIS: §fWilted Berberis
 own 11 paper x12 #LIVING_METAL_HEART: §9Living Metal Heart

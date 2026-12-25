@@ -83,7 +83,13 @@ final class CritiquePanels {
     void run() {
         load();
         long start = System.nanoTime();
-        context.runOnClient(c -> prices());
+        context.runOnClient(c -> {
+            // Many features keep what they read per profile and stay silent until they know which one it is.
+            for (String line : List.of("You are playing on profile: Apple", "Profile ID: 00000000-0000-4000-8000-000000000001")) {
+                mod.session().accept(new Facts.Chat(GameText.of(line), false));
+            }
+            prices();
+        });
         List<String> left = new ArrayList<>();
         for (Sheet sheet : sheets) {
             if (sheet.once && !look.equals("overhaul")) {
