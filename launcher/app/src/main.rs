@@ -39,6 +39,8 @@ const MSA_CLIENT_ID: Option<&str> = match option_env!("SBU_MSA_CLIENT_ID") {
 const CONTENT_KEYS: &str = include_str!("../keys/content-keys.txt");
 /// Keychain entry holding the Microsoft refresh token.
 const REFRESH_KEY: &str = "microsoft-refresh";
+/// The signed-in player's name, id and skin (no tokens), so the launcher can start the game without internet.
+const PROFILE_FILE: &str = "account.json";
 /// Signed manifests live on this repository's release `content-<channel>` (Launcher content workflow).
 const MANIFEST_BASE: &str = "https://github.com/Maltenn/SkyblockUltimate/releases/download/content-";
 
@@ -183,6 +185,9 @@ struct AppState {
     received: Arc<AtomicU64>,
     microsoft: MicrosoftAuth,
     account: Mutex<Option<Account>>,
+    /// The account above is the saved profile from an earlier start (no game token yet): the launcher started
+    /// without internet. It lets the installed game start; a real sign-in replaces it once Microsoft answers.
+    account_saved: AtomicBool,
     prepared: Mutex<Option<own::Prepared>>,
     /// The game we started in own mode, while it runs.
     game: Mutex<Option<std::process::Child>>,
@@ -210,8 +215,23 @@ impl AppState {
         if let Some(token) = &account.refresh_token {
             let _ = auth::save_token(&secrets::Keychain, REFRESH_KEY, token);
         }
+        if account.kind == AccountKind::Microsoft {
+            // Name, id and skin only: tokens are never serialized (`Account`).
+            if let Ok(bytes) = serde_json::to_vec(&account) {
+                let _ = std::fs::create_dir_all(&self.data_dir);
+                let _ = sbu_launcher_core::instance::write_atomic(&self.data_dir.join(PROFILE_FILE), &bytes);
+            }
+        }
+        self.account_saved.store(false, Ordering::SeqCst);
         *self.account.lock().unwrap() = Some(account);
         view
+    }
+    /// Forgets the player: keychain token, saved profile and the account in memory.
+    fn forget(&self) {
+        let _ = auth::delete_token(&secrets::Keychain, REFRESH_KEY);
+        let _ = std::fs::remove_file(self.data_dir.join(PROFILE_FILE));
+        self.account_saved.store(false, Ordering::SeqCst);
+        *self.account.lock().unwrap() = None;
     }
     fn settings_path(&self) -> PathBuf {
         self.data_dir.join("settings.json")
@@ -712,15 +732,37 @@ fn account_for_play(app: &tauri::AppHandle) -> Result<Account, String> {
             Ok(fresh)
         }
         Err(e @ AuthError::Expired) => {
-            let _ = auth::delete_token(&secrets::Keychain, REFRESH_KEY);
-            *state.account.lock().unwrap() = None;
+            state.forget();
             let _ = app.emit("account-changed", ());
             Err(e.to_string())
         }
         // Mojang or Microsoft is down, but the token we have still works.
         Err(_) if !account.is_expired() => Ok(account),
+        // No internet at all: the installed game starts for singleplayer; servers need a sign-in anyway.
+        Err(AuthError::Fetch(FetchError::Network { .. })) => Ok(offline_ready(account)),
         Err(e) => Err(e.to_string()),
     }
+}
+
+/// An account without a valid game token, for a start with no internet: Minecraft needs some token text.
+fn offline_ready(mut account: Account) -> Account {
+    if account.access_token.is_empty() {
+        account.access_token = "0".into();
+    }
+    account
+}
+
+/// The profile saved at the last sign-in, when the keychain still has its refresh token.
+fn saved_account(data_dir: &Path) -> Option<Account> {
+    let bytes = std::fs::read(data_dir.join(PROFILE_FILE)).ok()?;
+    let mut account: Account = serde_json::from_slice(&bytes).ok()?;
+    if account.kind != AccountKind::Microsoft || account.name.is_empty() || account.uuid.is_empty() {
+        return None;
+    }
+    account.refresh_token = Some(auth::load_token(&secrets::Keychain, REFRESH_KEY)?);
+    account.access_token.clear();
+    account.expires_at = 0;
+    Some(account)
 }
 
 fn watch_game(app: &tauri::AppHandle, paths: &own::Paths, started: std::time::SystemTime) {
@@ -870,9 +912,11 @@ fn sign_in_offline(state: State<AppState>, name: String) -> Result<AccountView, 
 
 #[tauri::command]
 fn sign_out(state: State<AppState>) {
-    let was = state.account.lock().unwrap().take();
+    let was = state.account.lock().unwrap().clone();
     if was.is_some_and(|a| a.kind == AccountKind::Microsoft) {
-        let _ = auth::delete_token(&secrets::Keychain, REFRESH_KEY);
+        state.forget();
+    } else {
+        *state.account.lock().unwrap() = None;
     }
 }
 
@@ -885,7 +929,7 @@ fn restore_account(app: tauri::AppHandle) {
         }
         for n in 0.. {
             std::thread::sleep(Duration::from_secs(auth::restore_wait(n)));
-            if state.account.lock().unwrap().is_some() {
+            if state.account.lock().unwrap().is_some() && !state.account_saved.load(Ordering::SeqCst) {
                 return; // the player was faster
             }
             if state.sign_in.lock().unwrap().is_some() {
@@ -893,10 +937,16 @@ fn restore_account(app: tauri::AppHandle) {
             }
             match auth::restore(&state.microsoft, &secrets::Keychain, REFRESH_KEY) {
                 Restored::SignedIn(account) => {
-                    if state.account.lock().unwrap().is_none() {
+                    if state.account.lock().unwrap().is_none() || state.account_saved.load(Ordering::SeqCst) {
                         state.remember(*account);
                         let _ = app.emit("account-changed", ());
                     }
+                    return;
+                }
+                // Microsoft said the sign-in is over: the saved profile goes too.
+                Restored::Nothing if state.account_saved.load(Ordering::SeqCst) => {
+                    state.forget();
+                    let _ = app.emit("account-changed", ());
                     return;
                 }
                 Restored::NotNow(e) if n < 4 || e.is_passing() => {}
@@ -942,13 +992,16 @@ fn main() {
             ));
             let microsoft =
                 MicrosoftAuth::new(MSA_CLIENT_ID.map(str::to_string), loopback::REDIRECT_URI, fetcher.clone());
+            // Shown at once and usable offline; `restore_account` swaps in a fresh sign-in when it can.
+            let saved = if microsoft.status() == ProviderStatus::Ready { saved_account(&data_dir) } else { None };
             app.manage(AppState {
                 data_dir,
                 settings: Mutex::new(settings),
                 fetcher,
                 received,
                 microsoft,
-                account: Mutex::new(None),
+                account_saved: AtomicBool::new(saved.is_some()),
+                account: Mutex::new(saved),
                 prepared: Mutex::new(None),
                 game: Mutex::new(None),
                 stopped: AtomicBool::new(false),
@@ -1016,6 +1069,26 @@ mod tests {
         let written = serde_json::to_vec(&s).unwrap();
         assert_eq!(Settings::read(&written).unwrap().window, GameWindow::FullHd);
         assert_eq!(Settings::read(b"\xef\xbb\xbf{\"memoryMb\":7}").unwrap().memory_mb, 2048);
+    }
+
+    #[test]
+    fn an_offline_start_has_a_token_text_and_the_saved_profile_no_secrets() {
+        let account = Account {
+            kind: AccountKind::Microsoft,
+            name: "Player".into(),
+            uuid: "u".into(),
+            xuid: None,
+            access_token: String::new(),
+            expires_at: 0,
+            refresh_token: Some("SECRET-REFRESH".into()),
+            skin_url: None,
+        };
+        let saved = String::from_utf8(
+            serde_json::to_vec(&Account { access_token: "SECRET-MC".into(), ..account.clone() }).unwrap(),
+        )
+        .unwrap();
+        assert!(!saved.contains("SECRET") && saved.contains("Player"), "{saved}");
+        assert_eq!(super::offline_ready(account).access_token, "0");
     }
 
     #[test]

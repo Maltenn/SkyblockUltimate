@@ -6,7 +6,7 @@ import * as admin from './admin.js';
 import * as auth from './auth.js';
 import * as cosmetics from './cosmetics.js';
 import { HttpError, errorResponse, json } from './http.js';
-import { callerOf, limit, limitsWork } from './limits.js';
+import { callerOf, limit, limitRare, limitsWork } from './limits.js';
 import * as moderation from './moderation.js';
 import * as party from './party.js';
 import * as progress from './progress.js';
@@ -27,13 +27,13 @@ const WRITE = 'write';
 /** Sent on to every open finder screen, or reads all there is about a player: a person does this now and then. */
 const RARE = 'rare';
 
-/** Calls without a session that end in a question to Mojang: counted per address. */
-const SIGN_IN = new Set(['/v1/auth/start', '/v1/auth/finish', '/v1/access/check']);
+/** No session yet: it starts or ends a join at Mojang. Counted per address. */
+const JOIN = 'join';
 
 /** [method, pattern, handler(request, env, ...params), what it counts as] */
 const ROUTES = [
-  ['POST', /^\/v1\/auth\/start$/, auth.start],
-  ['POST', /^\/v1\/auth\/finish$/, auth.finish],
+  ['POST', /^\/v1\/auth\/start$/, auth.start, JOIN],
+  ['POST', /^\/v1\/auth\/finish$/, auth.finish, JOIN],
   ['POST', /^\/v1\/auth\/logout$/, auth.logout],
   ['GET', /^\/v1\/me$/, accounts.me],
   ['PUT', /^\/v1\/profiles\/([^/]+)$/, accounts.putProfile],
@@ -42,9 +42,11 @@ const ROUTES = [
   ['PUT', /^\/v1\/profiles\/([^/]+)\/quests\/([^/]+)$/, progress.complete],
   ['GET', /^\/v1\/privacy\/export$/, accounts.exportData, RARE],
   ['DELETE', /^\/v1\/privacy\/account$/, accounts.deleteAccount, RARE],
+  ['POST', /^\/v1\/privacy\/export$/, accounts.exportByJoin, JOIN],
+  ['POST', /^\/v1\/privacy\/delete$/, accounts.deleteByJoin, JOIN],
   ['PUT', /^\/v1\/privacy\/leaderboard$/, accounts.setLeaderboardOptIn, RARE],
   ['GET', /^\/v1\/access$/, access.mine],
-  ['POST', /^\/v1\/access\/check$/, access.check],
+  ['POST', /^\/v1\/access\/check$/, access.check, JOIN],
   ['GET', /^\/v1\/cosmetics\/catalogue$/, cosmetics.catalogue],
   ['GET', /^\/v1\/cosmetics\/mine$/, cosmetics.mine],
   ['PUT', /^\/v1\/cosmetics\/equipped$/, cosmetics.equip],
@@ -82,15 +84,12 @@ const ROUTES = [
  * before the database is asked.
  */
 async function checkLimits(request, env, pathname, kind) {
-  if (SIGN_IN.has(pathname)) {
-    return limit(env.SIGN_IN_IP, callerOf(request));
-  }
+  if (kind === JOIN) return limit(env.SIGN_IN_IP, callerOf(request));
   const session = await auth.verifyToken(env, auth.bearerToken(request));
   if (!session) return;
   if (kind === READ) return limit(env.ACCOUNT_READS, session.u);
   if (kind === WRITE) return limit(env.ACCOUNT_WRITES, session.u);
-  // Party and privacy count apart: a busy party leader can still delete their account.
-  return limit(env.ACCOUNT_RARE, `${pathname.split('/')[2]} ${session.u}`);
+  return limitRare(env, pathname.split('/')[2], session.u);
 }
 
 function decode(params) {
