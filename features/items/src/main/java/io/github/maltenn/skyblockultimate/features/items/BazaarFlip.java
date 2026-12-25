@@ -244,6 +244,8 @@ public final class BazaarFlip implements Feature {
         tracker.add("kept", ledger.expire(now, settings.get(STOCK_DAYS)));
         ledger.crafts = settings.get(CRAFTS) ? crafts : FlipCrafts.NONE;
         var trade = ledger.apply(match, now, tax.rate(), settings.get(INSTANT_BUYS), settings.get(INSTANT_SALES));
+        // The ledger outlives a warp, the recipes behind this do not.
+        ledger.crafts = FlipCrafts.NONE;
         tracker.setLabel("last_trade", Long.toString(now));
         if (trade instanceof FlipLedger.Purchase purchase) {
             var lot = purchase.lot();
