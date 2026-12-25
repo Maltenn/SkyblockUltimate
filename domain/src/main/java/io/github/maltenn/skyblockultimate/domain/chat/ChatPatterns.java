@@ -219,6 +219,8 @@ public final class ChatPatterns {
         catalog.observed("Feesh ChumBucketAutoPickupAlert.kt CHUM_BUCKET_PICKED_UP_MESSAGE",
                 io.github.maltenn.skyblockultimate.api.skyblock.FishingPatterns.CHUM);
         catalog.unverified(io.github.maltenn.skyblockultimate.api.skyblock.FishingPatterns.CHUMCAP);
+        catalog.observed("Feesh ConsumablesPublishers.kt MOBY_DUCK_CONSUMED_MESSAGE",
+                io.github.maltenn.skyblockultimate.api.skyblock.FishingPatterns.MOBY);
         catalog.observed("Skyblocker AbilityFilterTest.java, ComboFilterTest.java / SkyHanni ChatFilter.kt, GhostTracker.kt", ABILITY);
         catalog.observed("Skyblocker AdFilter.java", ADS);
         catalog.observed("Skyblocker SkyMallFilterTest.java", SKY_MALL);

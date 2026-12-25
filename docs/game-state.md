@@ -1321,6 +1321,7 @@ extensions after a late bid. [Bids](everyday.md#auctions) uses the latest visibl
 | Signal | Confidence | Evidence and interpretation |
 | --- | --- | --- |
 | `chat.fishing.chum_returned` | observed | Feesh `ChumBucketAutoPickupAlert.kt`. The full chat line supplies `bucket`. |
+| `chat.fishing.moby_consumed` | observed | Feesh `ConsumablesPublishers.kt`. The icon before Fishing Wisdom may be any glyph. |
 | `chat.fishing.chumcap_returned` | unverified | Feesh mentions both buckets in settings but only matches Chum Bucket. Record both pickups and check whether a warp produces either line. |
 | `fishing.night` | derived | Verified `sidebar.time` via `SkyblockValues.TIME`. True from 7pm to before 6am. When `skyblock.time_visible` is false, fishing withdraws the value even though the sidebar reader keeps the previous time. |
 | Banshee | observed | SkyHanni `MuteBanshee.kt` observes 20 raw pitches of `entity.ghast.ambient`. Its `ItemAbilityCooldown.kt` identifies Atomsplit at 31/63 and volume 0.15. Banshee volume and completeness of the pitch list need a Bayou recording. |
