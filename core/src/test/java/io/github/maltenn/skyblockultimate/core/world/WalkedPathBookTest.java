@@ -284,6 +284,31 @@ class WalkedPathBookTest {
     }
 
     @Test
+    void aDangerCountsForEveryTrailBesideItsOwnPlaces() {
+        twoWays();
+        var target = new Vec3(40, 70, 0);
+        var here = new Avoided(new Vec3(20, 70, 0), 3);
+        var there = new Avoided(new Vec3(20, 70, 12), 3);
+        var first = book.trail();
+        var second = book.trail();
+        second.avoid(List.of(there));
+        assertTrue(open(first.to(feet(), target)) < 45);
+        var dangers = book.dangers(Id.of("test.dangers"));
+        dangers.set(List.of(here));
+        Route round = first.to(feet(), target);
+        assertTrue(open(round) > 55, "asked for before the danger, led round it now");
+        assertSame(Route.NONE, second.to(feet(), target), "its own place closes the other way");
+        dangers.set(List.of(new Avoided(new Vec3(20, 70, 0), 3)));
+        assertSame(round, first.to(feet(), target), "the same places are no news");
+        second.avoid(List.of());
+        assertTrue(open(second.to(feet(), target)) > 55, "dangers stay when a trail drops its own");
+        dangers.close();
+        assertTrue(open(first.to(feet(), target)) < 45);
+        dangers.set(List.of(here));
+        assertTrue(open(first.to(feet(), target)) < 45, "closed for good");
+    }
+
+    @Test
     void walkedToTheEndItNeverComesBackThroughThePlace() {
         twoWays();
         var target = new Vec3(40, 70, 0);

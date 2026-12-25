@@ -31,7 +31,11 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Box;
+import io.github.maltenn.skyblockultimate.api.world.BlockUsed;
 import io.github.maltenn.skyblockultimate.api.world.GuideLines;
+import io.github.maltenn.skyblockultimate.api.world.ItemUsed;
+import io.github.maltenn.skyblockultimate.api.world.Mobs;
+import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
@@ -40,18 +44,21 @@ import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
 import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
+import io.github.maltenn.skyblockultimate.features.world.ButtonSpots.Spot;
 import io.github.maltenn.skyblockultimate.features.world.SoulCatalog.Soul;
 import io.github.maltenn.skyblockultimate.features.world.collect.Lead;
 import io.github.maltenn.skyblockultimate.features.world.collect.LeadLine;
 import java.time.Duration;
 import java.time.InstantSource;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -74,6 +81,7 @@ public final class EnigmaSouls implements Feature {
     public static final Setting<Boolean> MENU_MARKS = Setting.toggle(PREFIX + "menu_marks", true);
     public static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "alert", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false).more();
+    public static final Setting<Boolean> BUTTONS = Setting.toggle(PREFIX + "buttons", true);
     public static final Setting<String> COLOR = Setting.text(PREFIX + "color", "");
     public static final Setting<String> IMPORT = Setting.text(PREFIX + "import", "");
     static final Setting<String> LEARNED = Setting.text(PREFIX + "learned", "");
@@ -86,6 +94,8 @@ public final class EnigmaSouls implements Feature {
     static final ValueKey<Double> NEAREST_DISTANCE = ValueKey.of("world.enigma_nearest_distance", Double.class);
     static final ValueKey<Long> ZONE_LEFT = ValueKey.of("world.enigma_zone_left", Long.class);
     static final ValueKey<Boolean> GUIDING = ValueKey.of("world.enigma_guiding", Boolean.class);
+    static final ValueKey<Long> BUTTONS_HIT = ValueKey.of("world.enigma_buttons", Long.class);
+    static final ValueKey<Long> BUTTONS_HERE = ValueKey.of("world.enigma_buttons_here", Long.class);
     static final Id SOUL_FOUND = Id.of("world.enigma_soul_found");
     static final Id ALL_FOUND = Id.of("world.enigma_all_found");
     private static final int PURPLE = 0xFFBB9AF7;
@@ -93,6 +103,13 @@ public final class EnigmaSouls implements Feature {
     static final long LASTS = Duration.ofMinutes(30).toMillis();
     /** How close a missing soul has to be for a mark while nobody looks for souls. */
     static final int PASSING_BY = 24;
+    private static final String BLOWGUN = "BERBERIS_BLOWGUN";
+    /** How long the buttons lead after the last one, how close the guide has to come first, and where they are drawn. */
+    static final long PRESSING = Duration.ofMinutes(10).toMillis();
+    private static final double BUTTONS_NEAR = 48, BUTTONS_SEEN = 15, IN_PLACE = 2.5;
+    /** A shot reaches its button and the button is let go again within this. */
+    private static final long SHOT = 2500;
+    private static final Kept<ButtonBook> PRESSED = new Kept<>(ButtonBook::new);
     /** Until when this profile is looking for souls. */
     private static final Kept<AtomicLong> UNTIL = new Kept<>(AtomicLong::new);
 
@@ -108,6 +125,7 @@ public final class EnigmaSouls implements Feature {
     private Triggers triggers;
     private WorldShapes.Handle shapes;
     private Lead<Soul> lead;
+    private Lead<Spot> places;
     private LeadLine line;
     /** While the player hunts, and for a line that is there on every visit because they want it so. */
     private GuideLines.Line hunting, always;
@@ -116,6 +134,14 @@ public final class EnigmaSouls implements Feature {
     private boolean hunts;
     /** Whether the guide leads now, and so draws the way to the next one. */
     private boolean leads;
+    private ButtonBook buttons;
+    private Mobs mobs;
+    private Subscription scan;
+    private long pressing, shot;
+    /** Until when the guide's own arrival leads to the buttons; past and not 0, they rest until the player has left. */
+    private long led;
+    /** Whether the way goes from button to button, and not to a soul. */
+    private boolean pressesNow;
     private Subscription timer;
     private Subscription widget;
     private Subscription marks;
@@ -131,6 +157,7 @@ public final class EnigmaSouls implements Feature {
     private ValuePublisher<Double> nearestDistance;
     private ValuePublisher<Long> zoneLeft;
     private ValuePublisher<Boolean> guiding;
+    private ValuePublisher<Long> buttonsHit, buttonsHere;
 
     @Override
     public void activate(FeatureContext context) {
@@ -142,13 +169,16 @@ public final class EnigmaSouls implements Feature {
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         shapes.category(MarkerLook.HELPERS);
         lead = new Lead<>(context.service(WalkedPaths.class), settings, s -> s.pos().orElseThrow().center(), Soul::distance, false);
+        places = new Lead<>(context.service(WalkedPaths.class), settings, Spot::feet, Spot::distance, false);
         line = new LeadLine(context);
+        mobs = context.service(Mobs.class);
         var lines = context.service(GuideLines.class);
         hunting = context.own(lines.join(context.featureId(), GuideLines.Rank.STARTED, this::refresh));
         always = context.own(lines.join(context.featureId(), GuideLines.Rank.COLLECTIBLE, this::refresh));
         values = context.service(Values.class);
         clock = context.service(InstantSource.class);
         UNTIL.open(context);
+        PRESSED.open(context);
         found = context.own(values.publish(FOUND));
         total = context.own(values.publish(TOTAL));
         missing = context.own(values.publish(MISSING));
@@ -157,6 +187,8 @@ public final class EnigmaSouls implements Feature {
         nearestDistance = context.own(values.publish(NEAREST_DISTANCE));
         zoneLeft = context.own(values.publish(ZONE_LEFT));
         guiding = context.own(values.publish(GUIDING));
+        buttonsHit = context.own(values.publish(BUTTONS_HIT));
+        buttonsHere = context.own(values.publish(BUTTONS_HERE));
         context.own(this::close);
         load();
         applyImport(settings.get(IMPORT));
@@ -164,7 +196,7 @@ public final class EnigmaSouls implements Feature {
         context.own(settings.onChange(LEARNED, text -> {
             if (!text.equals(book.learned())) load();
         }));
-        for (var setting : List.of(HUNTING_ONLY, MARKERS, MAX_MARKERS, ZONE_ONLY, RANGE, BEAM, SHOW_FOUND, COLOR))
+        for (var setting : List.of(HUNTING_ONLY, MARKERS, MAX_MARKERS, ZONE_ONLY, RANGE, BEAM, SHOW_FOUND, COLOR, BUTTONS))
             context.own(settings.onChange(setting, ignored -> refresh()));
         context.own(settings.onChange(HUD, ignored -> updateWidget()));
         context.own(settings.onChange(MENU_MARKS, ignored -> updateMarks()));
@@ -180,6 +212,15 @@ public final class EnigmaSouls implements Feature {
             save();
             if (!complete && book.missing() == 0) complete();
         }));
+        context.own(chat.on(context.featureId(), EnigmaPatterns.BUTTON, m -> counted(m.number("count"))));
+        context.own(chat.on(context.featureId(), EnigmaPatterns.BUTTONS_DONE, m -> counted(ButtonBook.TOTAL)));
+        context.on(BlockUsed.class, use -> {
+            if (settings.get(BUTTONS)) buttons.press(SoulCatalog.Pos.block(use.position()), true, clock.millis());
+        });
+        context.on(ItemUsed.class, use -> {
+            if (use.item().id().equals(BLOWGUN)) shoot(use.eye());
+        });
+        context.on(MobsUpdated.class, ignored -> shots());
         context.on(MenuChanged.class, e -> e.menu().ifPresent(this::read));
         context.service(SkyblockState.class).menu().ifPresent(this::read);
     }
@@ -187,8 +228,85 @@ public final class EnigmaSouls implements Feature {
     /** The player deals with souls now. */
     private void look() { until.set(clock.millis() + LASTS); }
 
+    private Optional<Soul> buttonSoul() {
+        return book.named("Dreadfarm", "Buttons").filter(s -> s.pos().isPresent() && !book.done(s));
+    }
+
+    private void counted(long number) {
+        if (!settings.get(BUTTONS)) return;
+        boolean complete = buttons.complete();
+        buttons.counted(number, clock.millis());
+        if (buttonSoul().isEmpty()) return;
+        look();
+        pressing = clock.millis() + PRESSING;
+        if (!complete && buttons.complete() && settings.get(ALERT)) alerts.line("All 56 buttons hit · now the soul", 3);
+        refresh();
+    }
+
+    /** Buttons are only read for a moment after a shot beside them. */
+    private void shoot(Vec3 eye) {
+        if (!settings.get(BUTTONS) || buttons.complete() || buttonSoul().isEmpty()
+                || ButtonSpots.ALL.stream().noneMatch(s -> s.distance(eye) <= BUTTONS_SEEN)) return;
+        shot = clock.millis() + SHOT;
+        if (scan != null) return;
+        var need = mobs.need();
+        var watch = mobs.watchBlocks(Set.of("minecraft:oak_button"), 24, 12);
+        scan = () -> {
+            watch.close();
+            need.close();
+        };
+    }
+
+    private void shots() {
+        if (scan == null) return;
+        if (clock.millis() >= shot) {
+            endShot();
+            return;
+        }
+        boolean seen = false;
+        for (var button : ButtonSpots.BUTTONS) {
+            if (!mobs.blockPowered(new Vec3(button.x(), button.y(), button.z())).orElse(false)) continue;
+            buttons.press(button, false, clock.millis());
+            seen = true;
+        }
+        if (seen) refresh();
+    }
+
+    private void endShot() {
+        if (scan != null) scan.close();
+        scan = null;
+    }
+
+    /**
+     * From a counted button on, or while the player is beside them because the guide led there. Ten minutes without a
+     * button end either, until the next one counts or the player has been away.
+     */
+    private boolean pressing(Optional<Vec3> feet) {
+        if (!settings.get(BUTTONS) || !leads || feet.isEmpty() || buttonSoul().isEmpty()) return false;
+        long now = clock.millis();
+        if (now < pressing) return true;
+        Vec3 at = feet.get();
+        if (ButtonSpots.ALL.stream().noneMatch(s -> s.distance(at) <= BUTTONS_NEAR)) {
+            led = 0;
+            return false;
+        }
+        // While buttons lead, the next soul is always theirs: only the soul line may start this.
+        if (led == 0 && pressesNow) led = now;
+        else if (led == 0 && next.equals(buttonSoul())) led = now + PRESSING;
+        return now < led;
+    }
+
+    /** Where buttons are left, or the soul once all are hit. */
+    private List<Spot> spots(Vec3 feet) {
+        if (buttons.complete()) return List.of(new Spot("", buttonSoul().orElseThrow().pos().orElseThrow().center(), List.of()));
+        return ButtonSpots.ALL.stream().filter(s -> !buttons.left(s).isEmpty())
+                .sorted(Comparator.comparingDouble(s -> s.distance(feet))).toList();
+    }
+
     private void load() {
         until = UNTIL.of(values);
+        buttons = PRESSED.of(values);
+        pressing = led = 0;
         Map<String, String> labels = new HashMap<>();
         for (String key : List.of("found", "found_at", "zones", "count", "guide", "pending"))
             tracker.label(key).ifPresent(value -> labels.put(key, value));
@@ -333,6 +451,7 @@ public final class EnigmaSouls implements Feature {
         missing.set((long) book.missing());
         known.set(book.known());
         book.zone(area()).ifPresentOrElse(p -> zoneLeft.set((long) p.total() - p.done()), zoneLeft::clear);
+        buttons.settle(clock.millis());
         boolean rift = values.get(SkyblockValues.ISLAND).filter(RiftTime.ISLAND::equals).isPresent();
         boolean markers = rift && settings.get(MARKERS);
         hunts = rift && clock.millis() < until.get();
@@ -357,14 +476,28 @@ public final class EnigmaSouls implements Feature {
         Optional<String> zone = settings.get(ZONE_ONLY) ? Optional.of(area()) : Optional.empty();
         List<Soul> missing = feet.map(p -> book.nearestMissing(p, Integer.MAX_VALUE, zone, settings.get(RANGE))).orElse(List.of());
         leads = markers && guides;
+        boolean presses = pressing(feet);
+        if (presses != pressesNow) {
+            pressesNow = presses;
+            if (presses) lead.follow(null, false);
+            else places.clear();
+        }
         // When a hunt ends, a guide that goes before our line without one takes it here, before we look.
         if (!hunts) hunting.rest();
-        if (feet.isEmpty()) lead.rest();
+        if (presses) {
+            var left = spots(feet.orElseThrow());
+            if (ground().waits()) places.pause(feet.get(), left);
+            else places.choose(feet.get(), left, true);
+        } else if (feet.isEmpty()) lead.rest();
         // Nobody looks for souls, or another guide leads: the nearest counts, our line waits.
         else if (!leads || ground().waits()) lead.pause(feet.get(), missing);
         else lead.choose(feet.get(), missing, true);
-        List<Soul> ahead = lead.marked(missing, settings.get(MAX_MARKERS).intValue());
+        List<Soul> ahead = presses ? buttonSoul().stream().toList() : lead.marked(missing, settings.get(MAX_MARKERS).intValue());
         next = ahead.stream().findFirst();
+        if (!presses) {
+            buttonsHit.clear();
+            buttonsHere.clear();
+        }
         follow();
         if (next.isEmpty()) {
             nearest.clear();
@@ -383,18 +516,46 @@ public final class EnigmaSouls implements Feature {
                     shown.put(s, waypoint(s, color == PURPLE ? DIM : 0x80000000 | (color & 0xFFFFFF)));
             }
         }
-        draw(shown, guides);
+        List<Shape> marks = presses ? marks(feet.get(), color(settings.get(COLOR))) : List.of();
+        if (presses && !buttons.complete()) shown.remove(ahead.getFirst());
+        draw(shown, guides, marks);
+    }
+
+    /** The buttons left around the player, and how many wait at the next place. */
+    private List<Shape> marks(Vec3 feet, int color) {
+        buttonsHit.set((long) buttons.count());
+        List<Shape> looks = new ArrayList<>();
+        long here = 0;
+        if (!buttons.complete()) {
+            for (Spot spot : ButtonSpots.ALL) {
+                if (spot.distance(feet) > BUTTONS_SEEN) continue;
+                for (var b : buttons.left(spot)) looks.add(new Shape.Outline(Box.block(b.x(), b.y(), b.z()), color, false, true));
+            }
+            Spot to = places.target();
+            if (to != null) {
+                int left = buttons.left(to).size();
+                if (to.distance(feet) <= BUTTONS_SEEN) here = left;
+                if (to.distance(feet) > IN_PLACE) {
+                    if (settings.get(BEAM)) looks.add(new Shape.Beam(to.feet(), color));
+                    looks.add(new Shape.Label(to.feet().add(0, 1.5, 0), left == 1 ? "1 button" : left + " buttons", color, true, true));
+                }
+            }
+        }
+        if (here > 0) buttonsHere.set(here);
+        else buttonsHere.clear();
+        return looks;
     }
 
     /** Also while the player stands still: ways load in the background. */
     private void follow() {
         Vec3 feet = leads ? context.service(PlayerPosition.class).feet().orElse(null) : null;
-        var way = lead.follow(feet, feet != null);
+        Lead<?> now = pressesNow ? places : lead;
+        var way = now.follow(feet, feet != null);
         if (feet == null) {
             hunting.rest();
             always.rest();
         } else {
-            ground().lead(!way.isEmpty() || ground().leads() && lead.there(feet));
+            ground().lead(!way.isEmpty() || ground().leads() && now.there(feet));
             if (hunts) always.rest();
         }
         line.show(way, color(settings.get(COLOR)));
@@ -404,7 +565,7 @@ public final class EnigmaSouls implements Feature {
 
     private void step() {
         follow();
-        if (lead.news()) refresh();
+        if ((pressesNow ? places : lead).news()) refresh();
     }
 
     private static int color(String text) {
@@ -421,7 +582,7 @@ public final class EnigmaSouls implements Feature {
         return new Waypoint(soul.label() + (book.done(soul) ? "" : doubt(soul)), p.x(), p.y(), p.z(), argb);
     }
 
-    private void draw(Map<Soul, Waypoint> shown, boolean guides) {
+    private void draw(Map<Soul, Waypoint> shown, boolean guides, List<Shape> marks) {
         registered.entrySet().removeIf(e -> {
             if (e.getValue().waypoint.equals(shown.get(e.getKey()))) return false;
             e.getValue().handle.close();
@@ -437,6 +598,7 @@ public final class EnigmaSouls implements Feature {
                 looks.add(new Shape.Label(w.center().add(0, 1.5, 0), w.name(), w.argb(), true, true));
             }
         });
+        looks.addAll(marks);
         if (!drawn.equals(looks)) {
             drawn = List.copyOf(looks);
             shapes.set(drawn);
@@ -456,14 +618,21 @@ public final class EnigmaSouls implements Feature {
         if (reader.get(FOUND).isEmpty() || !reader.get(GUIDING).orElse(false)) return Element.EMPTY;
         long done = reader.get(FOUND).orElseThrow();
         long max = reader.get(TOTAL).orElse(52L);
-        // Quiet until the player has found one, read a Guide page or brought places along.
-        if (done == 0 && !book.synced() && !book.hasWanted()) return Element.EMPTY;
+        // Quiet until the player has found one, read a Guide page, hit a button or brought places along.
+        if (done == 0 && !book.synced() && !book.hasWanted() && reader.get(BUTTONS_HIT).isEmpty()) return Element.EMPTY;
         Tone tone = done == max ? Tone.SUCCESS : Tone.ACCENT;
         List<Element> rows = new ArrayList<>();
         rows.add(Ui.row("Found", done + "/" + max, tone));
         rows.add(Ui.meter((float) done / max, tone));
         reader.get(NEAREST).ifPresent(name -> rows.add(Ui.row(name + next.map(this::doubt).orElse(""),
                 reader.get(NEAREST_DISTANCE).map(d -> d + " m").orElse(""), tone)));
+        var pressed = reader.get(BUTTONS_HIT);
+        var here = reader.get(BUTTONS_HERE);
+        if (pressed.isPresent()) {
+            rows.add(Ui.row("Buttons", pressed.get() + "/" + ButtonBook.TOTAL, tone));
+            here.ifPresent(left -> rows.add(Ui.row("Left here", Long.toString(left), tone)));
+            if (buttons.unknown() > 0) rows.add(Ui.hint(buttons.unknown() + " hit before, marked too"));
+        }
         String area = reader.get(SkyblockValues.AREA).orElse("");
         reader.get(ZONE_LEFT).ifPresent(left -> book.zone(area).ifPresent(p -> rows.add(Ui.row(area, p.encode(), tone))));
         if (done < max) {
@@ -476,6 +645,7 @@ public final class EnigmaSouls implements Feature {
     }
 
     private void close() {
+        endShot();
         if (timer != null) timer.close();
         if (marks != null) marks.close();
         if (widget != null) widget.close();

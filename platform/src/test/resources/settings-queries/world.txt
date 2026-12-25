@@ -106,6 +106,10 @@ living metal snake > world.rift_snake
 living metal armor progress > world.rift_suit
 how long left in the rift > world.rift_time
 rift timer > world.rift_time
+rift zone minimum time > world.rift_time
+temporal pillar > world.rift_pillar
+avoid big enderman in the rift > world.rift_pillar
+wooden buttons soul > world.enigma_souls
 timite aging > world.rift_timite
 obsolite timer > world.rift_timite
 split or steal cooldown > world.rift_ubik

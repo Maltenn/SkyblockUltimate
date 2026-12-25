@@ -24,6 +24,9 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -41,6 +44,8 @@ public final class RiftTime implements Feature {
     public static final Setting<Boolean> SOUND = Setting.toggle("world.rift_time.sound", true);
     public static final Setting<Boolean> CHANGES = Setting.toggle("world.rift_time.changes", true);
     public static final Setting<Boolean> REAL_TIME = Setting.toggle("world.rift_time.real_time", true);
+    public static final Setting<Boolean> GATES = Setting.toggle("world.rift_time.gates", true);
+    public static final Setting<String> GATE_TIMES = Setting.text("world.rift_time.gate_times", RiftGates.TIMES).more();
 
     public static final ValueKey<Long> SECONDS = ValueKey.of("world.rift_seconds", Long.class);
     public static final ValueKey<Long> MAX_SECONDS = ValueKey.of("world.rift_max_seconds", Long.class);
@@ -83,6 +88,8 @@ public final class RiftTime implements Feature {
     private long changeUntil;
     private boolean collapsed;
     private boolean paused;
+    private PlayerPosition player;
+    private GateWatch gates;
 
     @Override
     public void activate(FeatureContext context) {
@@ -108,6 +115,7 @@ public final class RiftTime implements Feature {
         paused = false;
         changeUntil = 0;
         configure(settings.get(THRESHOLDS));
+        gates(context, values);
         context.own(settings.onChange(THRESHOLDS, this::configure));
         context.own(settings.onChange(RiftUbik.ROW, ignored ->
                 context.service(Hud.class).invalidate(context.featureId())));
@@ -137,6 +145,37 @@ public final class RiftTime implements Feature {
         thresholds = new long[] {20, 60};
     }
 
+    /** What a zone needs to let the player in. See {@link GateWatch} for when that is said. */
+    private void gates(FeatureContext context, Values values) {
+        player = context.service(PlayerPosition.class);
+        WalkedPaths paths = context.service(WalkedPaths.class);
+        gates = new GateWatch(settings.get(GATE_TIMES));
+        context.own(settings.onChange(GATE_TIMES, gates::times));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            gates.known(id.isPresent() ? tracker.label("zones").orElse("") : "");
+            values.get(SkyblockValues.AREA).ifPresent(area -> entered(area, id.isPresent()));
+        }));
+        context.own(values.observe(SkyblockValues.AREA, area -> area.ifPresent(
+                name -> entered(name, values.get(SkyblockValues.PROFILE_ID).isPresent()))));
+        context.own(triggers.listen(GuideLine.SET, data -> {
+            if (!(boolean) data.get("has_y") || !settings.get(GATES)) return;
+            Vec3 target = new Vec3((int) data.get("x") + .5, (int) data.get("y") + .5, (int) data.get("z") + .5);
+            gates.lead(target, (String) data.get("name"), paths.trail());
+        }));
+        context.own(triggers.listen(GuideLine.CLEARED, data -> {
+            // A line that is replaced goes on to another entrance, or a new wish is on its way.
+            if (!"replaced".equals(data.get("reason"))) gates.stop();
+        }));
+        context.scheduler().every(10, () -> {
+            if (!gates.asking() || !visit.hasReading() || visit.state(clock.millis()).equals("stale")) return;
+            player.feet().flatMap(feet -> gates.ask(feet, visit.seconds(), visit.rate())).ifPresent(alerts::chat);
+        });
+    }
+
+    private void entered(String area, boolean save) {
+        if (gates.area(area) && save) tracker.setLabel("zones", gates.known());
+    }
+
     private void read(long left) {
         long now = clock.millis();
         long jump = visit.read(now, left);
@@ -162,6 +201,7 @@ public final class RiftTime implements Feature {
         }
         if (jump != 0) triggers.fire(CHANGE, Map.of("seconds", jump, "left", left));
         warn(left, real, mode);
+        if (settings.get(GATES)) player.feet().flatMap(feet -> gates.approach(feet, left)).ifPresent(text -> alerts.line(text, 4));
     }
 
     private long storedMax() {

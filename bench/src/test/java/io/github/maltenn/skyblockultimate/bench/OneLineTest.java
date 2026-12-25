@@ -46,6 +46,9 @@ class OneLineTest {
     private String mode;
     /** How often each feature asked for a way or a round. */
     private final Map<String, Integer> asked = new HashMap<>();
+    /** Hears what is told to all trails at once. */
+    private java.util.function.Consumer<List<WalkedPaths.Avoided>> dangers = places -> {};
+    private boolean closed;
 
     /** @param color of its line, without alpha */
     private record Guide(String feature, String name, Rank rank, int color, Runnable begin, Runnable end) {
@@ -97,6 +100,17 @@ class OneLineTest {
             } catch (InvocationTargetException e) {
                 throw e.getCause();
             }
+            if (result instanceof WalkedPaths.Dangers told) return new WalkedPaths.Dangers() {
+                @Override public void set(List<WalkedPaths.Avoided> places) {
+                    dangers.accept(places);
+                    told.set(places);
+                }
+
+                @Override public void close() {
+                    closed = true;
+                    told.close();
+                }
+            };
             if (result instanceof WalkedPaths.Trail) return counted(WalkedPaths.Trail.class, result, feature());
             return result instanceof WalkedPaths.Round ? counted(WalkedPaths.Round.class, result, feature()) : result;
         }));
@@ -514,6 +528,57 @@ class OneLineTest {
         now += 31 * 60_000;
         game.ticks(20);
         assertEquals(List.of(enigma), drawn(guides));
+    }
+
+    /** The 56 buttons are led to by the same feature, but from place to place and by another lead. */
+    @Test
+    void theButtonsOfTheRift() {
+        // Beside Gunther: at a place itself there is no way left to draw.
+        warp("rift", new Vec3(-69.5, 71, -61.5));
+        var buttons = guide("world.enigma_souls", "EnigmaSouls", Rank.STARTED, 0xBB9AF7,
+                () -> chat("You have hit 1/56 of the wooden buttons!"));
+        var guides = List.of(byHand(), buttons);
+        pairs(guides);
+        breaksAndWarps(guides.get(0), buttons);
+        // After ten minutes without a button they rest: no soul is led to that the Guide has not shown as missing.
+        line("off");
+        buttons.begin.run();
+        now += 10 * 60_000;
+        game.ticks(40);
+        assertEquals(List.of(), drawn(guides));
+        assertTrue(game.session().values().get(ValueKey.of("world.enigma_buttons", Long.class)).isEmpty());
+        // With one it did show, the line goes over to that.
+        enigma().begin.run();
+        buttons.begin.run();
+        game.ticks(20);
+        assertEquals("Buttons Soul", game.session().values().get(ValueKey.of("world.enigma_nearest", String.class)).orElseThrow());
+        now += 10 * 60_000;
+        game.ticks(40);
+        assertEquals(List.of(buttons), drawn(guides));
+        assertTrue(game.session().values().get(ValueKey.of("world.enigma_nearest", String.class)).orElseThrow().contains("Fleespook"));
+    }
+
+    /** A pillar is only looked for in the Rift, and leaving it takes its dangers along. */
+    @Test
+    void theTemporalPillarStaysInTheRift() {
+        var told = new ArrayList<List<WalkedPaths.Avoided>>();
+        dangers = told::add;
+        warp("hub", new Vec3(54.5, 68, -21.5));
+        var pillar = new SeenEntity[] {new SeenEntity(7, SeenEntity.MOB, "minecraft:enderman", 60.5, 68, -21.5, .6, 2.9),
+                new SeenEntity(8, SeenEntity.NAME_TAG, "Temporal Pillar", 60.5, 71, -21.5, 0, 0)};
+        read(pillar);
+        game.ticks(40);
+        assertEquals(List.of(), told, "nothing is told outside the Rift");
+        warp("rift", new Vec3(54.5, 68, -21.5));
+        read(pillar);
+        game.ticks(1);
+        assertEquals(1, told.getLast().size());
+        int before = told.size();
+        warp("hub", new Vec3(54.5, 68, -21.5));
+        assertTrue(closed);
+        read(pillar);
+        game.ticks(40);
+        assertEquals(before, told.size());
     }
 
     private Guide quest(boolean ready) {

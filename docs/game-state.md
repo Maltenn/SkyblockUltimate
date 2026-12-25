@@ -1968,6 +1968,8 @@ player is on (80/81 in the Hub, 12/12 in The End, recordings 2026-12-14 and -17)
 | `chat.rift.soul_found` | observed | SkyHanni EnigmaSoulWaypoints.kt — `SOUL! You unlocked an Enigma Soul!` |
 | `chat.rift.soul_count` | unverified | no reference — `You have found 31/52 Souls in the Rift Dimension!` gives `found` and `total`. |
 | `chat.rift.soul_already` | observed | SkyHanni EnigmaSoulWaypoints.kt — `You have already found this Enigma Soul!` |
+| `chat.rift.button_hit` | observed | SkyHanni WoodenButtonsHelper.kt — `You have hit 10/56 of the wooden buttons!` gives `count`. |
+| `chat.rift.buttons_done` | observed | SkyHanni WoodenButtonsHelper.kt — `You've hit all 56 wooden buttons!` |
 | `menu.rift.enigma_souls` | observed | SkyHanni EnigmaSoulWaypoints.kt — `Wyld Woods ➜ Enigma Souls` with optional `zone`. |
 | `menu.rift.soul_item` | observed | SkyHanni EnigmaSoulWaypoints.kt — only `(✔ )Enigma: <name>` items are souls; `✔ Enigma: Tough Bark` gives `name`. A soul is found unless its lore has `✖ Not completed yet!` (`menu.rift.soul_done` removed 2026-12-21). |
 | `menu.rift.soul_missing` | observed | SkyHanni EnigmaSoulWaypoints.kt — `✖ Not completed yet!` anywhere in the lore. |

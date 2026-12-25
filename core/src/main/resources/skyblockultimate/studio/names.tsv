@@ -2888,6 +2888,8 @@ world.effigies_line	~The sidebar shows the effigies
 world.effigies_standing	Effigies standing
 world.effigy_next_index	Number of the effigy that comes back next
 world.effigy_next_seconds	Time until an effigy is back
+world.enigma_buttons	Wooden buttons hit
+world.enigma_buttons_here	Wooden buttons left here
 world.enigma_found	Souls found
 world.enigma_guiding	You are looking for Enigma Souls
 world.enigma_known	Souls with a known place

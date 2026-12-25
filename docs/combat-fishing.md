@@ -4209,9 +4209,33 @@ shows real time during slow drain when the difference reaches ten seconds.
   `change` (signed seconds, left), `paused`, `resumed` and `collapsing` (final chat warning
   once per visit).
 
+**What a zone needs (`gates`, on).** Some zones let nobody in below some Rift Time. Two moments are worth a word:
+
+- You ask for a way (`/sbu area`, `/sbu line`, a click in the Rift Guide) and it leads through such a zone's entrance: one chat line, for example
+  `Village Plaza needs about 8:00 · about 7:40 left when you get there`. The walk is counted at sprinting speed and at the speed the time
+  really runs. Without a known way only the zone you asked for itself is checked, by the straight line.
+- You walk up to a zone this profile has been in before, with too little time: one small line for each zone and visit, within 30 blocks
+  and only while you come closer. Zones you never entered stay silent, and so do those you have passed on this visit.
+
+The times are from the wikis, not observed: Black Lagoon 4:00, West Village 3:00, Mirrorverse 3:30 (3:00 elsewhere), Village Plaza 8:00,
+Living Cave 5:00, Mountaintop 9:00. Correct them in `gate_times`. The Colosseum has none: its 15:00 stands in one source only and equals
+what the zones before it add up to. Not known: whether the time is only needed or also taken, and whether it is asked for once
+for each visit, as we assume. No other mod has this.
+
 **Live checks.** Skyblocker reads both time glyphs. Record feature activation on `rift`, the exact glyph (U+E020 or ф), spacing,
 `Left`, times over an hour, paused visibility and grey text, Gunther's race, the collapse line,
 and actual drain in the Colosseum, upper Wizard Tower, Rift Gallery and Mirrorverse.
+
+## Temporal Pillar (`world.rift_pillar`)
+
+The big enderman of the Rift takes all your Rift Time. While one is in sight, every guide line of the mod keeps 8 blocks away from it
+(experimental `WalkedPaths.dangers`, for all trails at once), and for ten seconds after it was last seen. Where no way around is known
+there is no line, and marks stay. Coming within 10 blocks shows one small line; it speaks again only after you were 20 blocks away.
+`avoid` and `warn` turn off either half.
+
+SkyHanni switches path nodes within 7 blocks off and reroutes every second, for its own path finder only, and does not warn. Ours looks for a new
+way only when the pillar has moved a block. This does not make a way safe: a pillar out of sight is not known.
+**Live check:** that the name tag reads `Temporal Pillar`, and from how far it takes the time.
 
 ## Ubik's Cube (`world.rift_ubik`)
 
@@ -4420,6 +4444,18 @@ previous reading must agree on zone (any area if the page gives no zone). Ambigu
 keep their location label. The Guide marks missing entries with `●` for mapped or `?` for
 unmapped. Found entries have no mark.
 
+**The 56 wooden buttons.** The Dreadfarm's "Buttons" soul only counts once every button in five houses is hit. When the guide has led
+you within 48 blocks of them, or with the first `You have hit 1/56`, the line goes from place to place (14 of them, in a round by walking
+distance), the buttons left within 15 blocks are outlined, and the card shows the count and how many are left where you are. At 56 it leads to
+the soul. It rests ten minutes after the last button (or after arriving, without one). A button is ticked only when the game counts and we saw your press, or saw the button
+pressed in within 2.5 seconds of your Blowgun shot. Whether Hypixel keeps the count after you leave the Rift is not known: ours stays
+for the session and starts over when the game counts lower. If the game counts more than we saw, the card says how many, and those stay
+marked until you press them once more. SkyHanni has the same places, forgets them on every world change and picks the nearest place
+as the crow flies. Places: SkyHanni-REPO, MIT (`rift_buttons.csv`). `buttons` turns it off.
+
+**Left out: the drop to the Rose's End flower pot.** SkyHanni marks where to jump down, but the place stands only in its LGPL-2.1 code,
+not in its MIT data, and we have no recording of our own. The optional playtest step asks for it.
+
 Skyblocker draws 52 positions at once and infers finds by proximity. SkyHanni tracks
 Guide clicks for the session. SBO has no equivalent. Here the Guide corrects guesses per
 profile, positions carry across profiles, and the nearest named markers appear automatically.
@@ -4442,7 +4478,7 @@ Moving the list into a `waypoints` data set in SkyblockUltimate-Data needs a fut
 DataService change. This release has no Guide click tracking (no menu click
 API), pre-find entity or head detection (needs orb recordings), bulk mark commands
 (platform work, use Guide sync), or export string. Montezuma pieces, Timecharms,
-the Buttons helper and other Rift helpers are separate work.
+and other Rift helpers are separate work.
 
 ### Settings
 
@@ -4453,7 +4489,7 @@ All keys start with `world.enigma_souls.`.
   `range` is 0–500 blocks with 0 for unlimited. `zone_only` defaults off and compares
   the sidebar area with the zone. `show_found` defaults off and adds dim outlines within
   30 blocks. `color` accepts `RRGGBB` or `AARRGGBB`. Empty uses the default purple.
-- `hud`, `menu_marks` and `alert` default on. `sound` defaults off.
+- `hud`, `menu_marks`, `alert` and `buttons` default on. `sound` defaults off.
 - Paste `[zone/]name=x,y,z` into `import`, separating entries with semicolons or newlines.
   Example syntax with illustrative coordinates is `Wyld Woods/Tough Bark=10,70,-20; Some Soul=1,2,3`.
   Spaces around parts are fine. Use integers, Y from -64 to 319 and X/Z from -10000
@@ -4468,6 +4504,7 @@ All keys start with `world.enigma_souls.`.
 - `world.enigma_nearest` and `world.enigma_nearest_distance` (one decimal, straight) are the soul the guide leads to,
   the next of the round, or without known ways and outside a hunt the nearest. They clear when no
   eligible destination or player position is available.
+- `world.enigma_buttons` and `world.enigma_buttons_here` are there while the buttons are led to: hit so far, and left where you are.
 - `world.enigma_soul_found` fires on a new unlock only, with `name` (empty if unknown),
   `zone`, `found`, `total`, `learned` (new position) and `x`, `y`, `z` when available.
   `world.enigma_all_found` supplies `total` on completion.

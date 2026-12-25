@@ -10232,6 +10232,35 @@
           ]
         },
         {
+          "id": "rift_buttons",
+          "title": "Buttons, gates and the pillar",
+          "where": "West Village, then the Mountaintop",
+          "optional": true,
+          "todo": [
+            "Hit four wooden buttons in one house",
+            "Shoot two more with the Blowgun",
+            "Leave the Rift, come back and hit one",
+            "With little time left: /sbu area Village Plaza",
+            "Walk near a Temporal Pillar with a line on",
+            "At the Rose's End pots: /sbu note where to drop"
+          ],
+          "judge": [
+            "Only counted buttons lose their outline",
+            "Does the count go on after leaving",
+            "Time a gate asks for against our text",
+            "The line bends around the pillar"
+          ],
+          "features": [
+            "rift-enigma",
+            "rift-time"
+          ],
+          "enable": [
+            "world.enigma_souls",
+            "world.rift_time",
+            "world.rift_pillar"
+          ]
+        },
+        {
           "id": "vermin",
           "title": "Vermin and burgers",
           "where": "West Village then SkyBlock Menu",
