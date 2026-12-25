@@ -47,7 +47,7 @@ final class RabbitCards {
 
     private static void eggs(ValueReader r, List<Element> lines) {
         r.get(EGGS).ifPresent(n -> lines.add(Ui.row("Hitman", n + " to claim"
-                + r.get(OPEN).map(o -> " · " + o + " open").orElse(""), Tone.NEUTRAL)));
+                + r.get(OPEN).map(o -> " · " + o + (o == 1 ? " free slot" : " free slots")).orElse(""), Tone.NEUTRAL)));
     }
 
     static Element hud(ValueReader r) {
@@ -59,7 +59,7 @@ final class RabbitCards {
     }
 
     private static Element waitRow(long seconds) {
-        return Ui.row("Stray wait", seconds < 10 ? "0:0" + seconds : "0:" + seconds, Tone.INFO);
+        return Ui.row("Next stray within", seconds < 10 ? "0:0" + seconds : "0:" + seconds, Tone.INFO);
     }
 
     static Element waitOnly(ValueReader r) {
@@ -71,16 +71,16 @@ final class RabbitCards {
         r.get(WAIT).ifPresent(s -> lines.add(waitRow(s)));
         long caught = r.get(STRAYS).orElse(0L);
         long escaped = r.get(ESCAPED).orElse(0L);
-        if (caught + escaped > 0) lines.add(Ui.row("Strays", caught + " · " + escaped + " ran", Tone.NEUTRAL));
-        r.get(CHOCOLATE).filter(n -> n > 0).ifPresent(n -> lines.add(Ui.row("From strays", Format.shortNumber(n)
-                + r.get(SECONDS).filter(s -> s > 0).map(s -> " · " + time(s)).orElse(""), Tone.SUCCESS)));
+        if (caught + escaped > 0) lines.add(Ui.row("Strays", caught + " · " + escaped + " missed", Tone.NEUTRAL));
+        r.get(CHOCOLATE).filter(n -> n > 0).ifPresent(n -> lines.add(Ui.row("From strays", Format.shortNumber(n) + " chocolate"
+                + r.get(SECONDS).filter(s -> s > 0).map(s -> " · " + time(s) + " of production").orElse(""), Tone.SUCCESS)));
         String kinds = tracker.sessionCounters().stream().filter(k -> k.startsWith("golden_")).sorted()
                 .map(k -> k.substring(7).replace('_', ' ') + " " + (long) tracker.session(k))
                 .collect(Collectors.joining(" · "));
         if (!kinds.isEmpty()) lines.add(Ui.row("Golden", kinds, Tone.ACCENT));
         eggs(r, lines);
         r.get(NEXT_SLOT).ifPresent(s -> lines.add(Ui.row("Next slot", time(s), Tone.INFO)));
-        r.get(NEXT).ifPresent(n -> lines.add(Ui.row("Next milestone", Format.shortNumber(n)
+        r.get(NEXT).ifPresent(n -> lines.add(Ui.row("Next milestone", Format.shortNumber(n) + " chocolate"
                 + r.get(ETA).map(s -> " · " + time(s)).orElse(""), Tone.ACCENT)));
         return card("Hoppity", lines);
     }
@@ -90,8 +90,8 @@ final class RabbitCards {
         var lines = new ArrayList<Element>();
         if (state.purchased() >= 0) lines.add(Ui.row("Slots", state.purchased() + "/" + state.max(), Tone.NEUTRAL));
         if (!state.slotCosts().isEmpty()) {
-            lines.add(Ui.row("Next slot", Format.coins(state.nextCost()) + " coins", Tone.INFO));
-            lines.add(Ui.row("All slots", Format.coins(state.costLeft()) + " coins", Tone.ACCENT));
+            lines.add(Ui.row("Next slot costs", Format.coins(state.nextCost()) + " coins", Tone.INFO));
+            lines.add(Ui.row("All slots cost", Format.coins(state.costLeft()) + " coins", Tone.ACCENT));
         }
         return card("Rabbit Hitman", lines);
     }

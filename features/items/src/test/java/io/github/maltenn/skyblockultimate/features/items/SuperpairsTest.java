@@ -151,7 +151,7 @@ class SuperpairsTest {
         assertEquals(1, power.size());
         assertEquals(1L, values.get(Superpairs.KNOWN_PAIRS).orElseThrow());
         assertEquals(PairMarks.PAIR, mark(10).orElseThrow().highlight().orElseThrow());
-        assertTrue(panel(-1).contains("Clicks for 0 of 1"));
+        assertTrue(panel(-1).contains("Enough clicks for 0 of 1"));
     }
 
     @Test void unrelatedMenus() {

@@ -154,7 +154,7 @@ class SackContentsTest {
         chat(add);
         assertEquals(6L, values.get(UNACCOUNTED).orElseThrow());
         assertTrue(tips("COAL").getFirst().contains("~"));
-        assertTrue(draw(-1, false).contains("6 changes unknown"));
+        assertTrue(draw(-1, false).contains("6 changes missed"));
         mining(20160);
         assertEquals(2, fills.size());
     }
@@ -172,14 +172,14 @@ class SackContentsTest {
         game.kernel().settings().set(REQUIRE_SHIFT, true);
         assertTrue(draw(11, false).isBlank());
         assertTrue(draw(11, true).contains("Mining Sack"));
-        assertEquals(List.of("In sacks: 1,204 (6%)"), tips("COAL"));
+        assertEquals(List.of("In sacks: 1,204 (6% full)"), tips("COAL"));
         assertTrue(tips("IRON").isEmpty());
         var source = commands.get("gfs");
         var query = new CompletionQuery("gfs", 0, "", List.of());
         var list = source.candidates(query);
         assertEquals("Coal", list.getFirst().text());
         assertEquals(2, list.getFirst().boost());
-        assertEquals("1,204 · 6% · Mining Sack", list.getFirst().tooltip().orElseThrow());
+        assertEquals("1,204 · 6% full · Mining Sack", list.getFirst().tooltip().orElseThrow());
         assertTrue(list.getLast().dim());
         assertEquals(-1, list.getLast().boost());
         assertEquals("1204", source.candidates(new CompletionQuery("gfs", 1, "", List.of("coal"))).getFirst().text());
@@ -274,7 +274,7 @@ class SackContentsTest {
         game.prices().npc("COAL", 0);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.NPC));
         assertTrue(values.get(VALUE).isEmpty());
-        assertEquals("? NPC", values.get(SackCard.KEY).orElseThrow().coins());
+        assertEquals("no price NPC", values.get(SackCard.KEY).orElseThrow().coins());
         game.kernel().settings().set(PRICE, "sell_order");
         assertEquals(600, values.get(VALUE).orElseThrow());
         assertFalse(values.get(SackCard.KEY).orElseThrow().coins().contains("NPC"));

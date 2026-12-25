@@ -83,7 +83,7 @@ class ItemWikiTest {
         assertTrue(replay.links().offers().isEmpty());
         assertTrue(replay.alerts().isEmpty());
         command("✪");
-        assertEquals(List.of("chat [SBU] Type an item name"), replay.alerts());
+        assertEquals(List.of("chat [SBU] Hold an item or type a name: /sbu wiki hyperion"), replay.alerts());
         command("Golden Dragon");
         assertEquals("Wiki: Golden Dragon", replay.links().offers().getFirst().text());
     }
@@ -95,7 +95,8 @@ class ItemWikiTest {
         post(sword);
         command("Wheat");
         assertEquals(2, replay.links().offers().size());
-        assertEquals(List.of("chat [SBU] Custom wiki URL is not valid, using Fandom"), replay.alerts());
+        assertEquals(List.of("chat [SBU] Your own wiki address does not work, so Fandom opens. "
+                + "It must start with https:// and hold {title} or {query}"), replay.alerts());
     }
 
     @Test

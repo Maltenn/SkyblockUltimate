@@ -269,3 +269,24 @@ cheapest galatea fish > items.coral_fish
 crafting table steps > items.crafting_helper
 rename my sword > items.custom_look
 bid on dark auction > items.dark_auction
+buy list > items.shopping_list
+which chest has my item > items.island_chests
+where did i put my item > items.island_chests
+preview sack > items.sack_contents
+sack running low alert > items.sack_pins
+pin sack items > items.sack_pins
+sack chat message > items.sack_changes
+overpriced trade > items.trade_value
+daily npc sales > items.npc_limit
+500m npc limit > items.npc_limit
+wardrobe set numbers > items.loadouts
+dont drop my items > items.protection
+do i have enough to craft > items.supercraft_max
+cheapest museum donation > items.museum
+sword value with upgrades > items.value
+peek backpack without opening > items.storage_preview
+rarity color background > items.rarity_background
+pet maxed notification > items.pet_leveling
+minion problem alert > items.minion_helper
+stonks bid reminder > items.stonks
+coins from selling to npc > items.npc_limit

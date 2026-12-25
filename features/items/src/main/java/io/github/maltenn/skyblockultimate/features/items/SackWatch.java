@@ -331,8 +331,8 @@ public final class SackWatch implements Feature {
                 var detail = new StringJoiner("\n");
                 for (var n : batch) {
                     Gain item = reading(n.item().name(), n.item().id(), 0);
-                    String stored = item.stored() < 0 ? "?" : marked(item, SackCard.number(item.stored()));
-                    detail.add(item.name() + " · +" + SackCard.number(n.session()) + " session · " + stored + " stored");
+                    String stored = item.stored() < 0 ? "stored amount unknown" : marked(item, SackCard.number(item.stored())) + " stored";
+                    detail.add(item.name() + " · +" + SackCard.number(n.session()) + " this session · " + stored);
                 }
                 alerts.chat(message, detail.toString());
             }

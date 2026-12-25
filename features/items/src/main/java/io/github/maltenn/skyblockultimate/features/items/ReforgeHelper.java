@@ -206,7 +206,7 @@ public final class ReforgeHelper implements Feature {
         if (smith && settings.get(WARN) && existing.flatMap(Reforge::stone).isPresent()) {
             marks.put(reading.kind().button, SlotDecoration.highlight(0x60FF5555));
             var price = ReforgeAdvice.price(existing.orElseThrow(), prices);
-            warning = Optional.of("Stone reforge: rolling replaces " + modifier
+            warning = Optional.of("Rolling replaces the stone reforge " + modifier
                     + (price.isPresent() ? " (~" + Format.shortNumber(price.getAsDouble()) + ")" : ""));
             if (!warned) {
                 warned = true;

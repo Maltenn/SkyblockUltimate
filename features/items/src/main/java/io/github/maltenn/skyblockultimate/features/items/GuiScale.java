@@ -45,25 +45,25 @@ public final class GuiScale implements Feature {
     }
 
     public static String command(Settings settings, MenuScale scale, String args) {
-        if (!settings.get(ENABLED)) return "Turn on items.gui_scale first.";
+        if (!settings.get(ENABLED)) return "Turn on Menu and tooltip size first: /sbu settings menu size";
         String[] parts = args.strip().split("\\s+");
         boolean tooltip = parts[0].equals("tooltip");
         boolean last = parts[0].equals("last");
         if (tooltip ? !scale.tooltipsAvailable() : !scale.menusAvailable()) {
-            return (tooltip ? "Tooltip" : "Menu") + " scale unavailable (hook missing). /sbu diagnostics";
+            return (tooltip ? "Tooltip" : "Menu") + " size cannot be changed right now. See /sbu diagnostics";
         }
         if (args.isBlank()) {
             var c = config(settings);
             return "Menus " + MenuScaleTable.size(c.menu()) + "x, tooltips " + MenuScaleTable.size(c.tooltip())
-                    + "x. /sbu settings gui_scale";
+                    + "x. Change it: /sbu guiscale 1.25 or /sbu guiscale tooltip 1.25";
         }
-        String invalid = "Choose a size from 0.50 to 2.00.";
+        String invalid = "Choose a size from 0.5 to 2, like /sbu guiscale 1.25";
         if (parts.length != (last || tooltip ? 2 : 1)) return invalid;
         String type = scale.lastMenuType().orElse("");
-        if (last && type.isEmpty()) return "Open a menu first, then run this again.";
+        if (last && type.isEmpty()) return "Open a menu and close it, then run this again.";
         if (last && parts[1].equals("reset")) {
             settings.set(MENUS, MenuScaleTable.format(MenuScaleTable.without(MenuScaleTable.parse(settings.get(MENUS)), type)));
-            return "This menu now uses the default size.";
+            return "That menu has the normal menu size again.";
         }
         double f;
         try {
@@ -76,7 +76,7 @@ public final class GuiScale implements Feature {
         String label = tooltip ? "Tooltips" : "Menus";
         if (last) {
             var next = MenuScaleTable.with(MenuScaleTable.parse(settings.get(MENUS)), type, f);
-            if (!next.containsKey(type)) return "Remove a menu size first (limit 64).";
+            if (!next.containsKey(type)) return "64 menus have their own size already. Open one of them, then /sbu guiscale last reset";
             settings.set(MENUS, MenuScaleTable.format(next));
             label = Character.toUpperCase(type.charAt(0)) + type.substring(1).replace('_', ' ') + " menus";
         } else {

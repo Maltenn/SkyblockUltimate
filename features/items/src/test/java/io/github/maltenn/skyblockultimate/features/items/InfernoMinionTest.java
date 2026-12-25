@@ -96,7 +96,7 @@ class InfernoMinionTest {
         assertTrue(panel().contains("None"), panel());
         contents(HOT, 3, 5);
         assertTrue(panel().contains("Hypergolic"), panel());
-        assertTrue(panel().contains("Expected"), panel());
+        assertTrue(panel().contains("Profit per day"), panel());
         assertTrue(panel().contains("Rare"), panel());
         assertEquals(HOT, values.get(FUEL).orElseThrow());
         assertEquals(3L, values.get(COUNT).orElseThrow());
@@ -119,7 +119,7 @@ class InfernoMinionTest {
         contents(HOT, 1, 5);
         contents(HOT, 2, 0);
         String text = panel();
-        for (String label : List.of("Cost", "Expected", "Profit", "Per fuel")) assertFalse(text.contains(label), text);
+        for (String label : List.of("Cost", "Profit per day", "Profit", "Per fuel")) assertFalse(text.contains(label), text);
         assertTrue(values.get(PROFIT).isEmpty());
         assertTrue(values.get(COST).isEmpty());
         assertEquals(1L, values.get(USED).orElseThrow());
@@ -201,7 +201,7 @@ class InfernoMinionTest {
         game.kernel().settings().set(EXPECTED, false);
         game.kernel().settings().set(RARE, false);
         contents(HOT, 3, 2);
-        assertFalse(panel().contains("Expected"));
+        assertFalse(panel().contains("Profit per day"));
         assertFalse(panel().contains("Rare"));
         assertTrue(values.get(RECENT).isEmpty());
         assertEquals(8.0, values.get(PROFIT).orElseThrow());
