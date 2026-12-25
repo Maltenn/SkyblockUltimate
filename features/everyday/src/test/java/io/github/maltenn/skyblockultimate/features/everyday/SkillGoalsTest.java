@@ -151,6 +151,16 @@ class SkillGoalsTest {
         assertTrue(refuse("taming 60").contains("raise its level cap"));
     }
 
+    /** VERIFIED in form 2026-12-17 (amounts made up): a skill at its own maximum below 60 counts from that level. */
+    @Test void aLowerMaximumCountsFromThatLevel() {
+        book().read(SkillXp.tab(" Foraging 57: MAX").orElseThrow());
+        bar("+12.4 Foraging (2,000,012/0)");
+        assertEquals(SkillLevels.total(57) + 2_000_012, book().xp("Foraging"), 1e-6);
+        bar("+12.4 Foraging (2,000,024/0)");
+        assertEquals(SkillLevels.total(57) + 2_000_024, book().xp("Foraging"), 1e-6);
+        assertEquals(57, book().level("Foraging"));
+    }
+
     @Test void theMiningLevelIsKnownWhateverWasTrainedLast() {
         var mining = ValueKey.of("skill.mining.level", Long.class); // the key the reforge helper reads
         assertTrue(values.get(mining).isEmpty(), "unknown is not level 0");
