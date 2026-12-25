@@ -32,7 +32,7 @@ record SafariVisitCard(SafariVisit visit) {
         rows.add(Ui.row("Time", visit.time()));
         if (!visit.shared().isEmpty()) rows.add(Ui.row("Caught by you", visit.own().size() + ""));
         for (var biome : Biome.values()) {
-            rows.add(Ui.row(biome.display, visit.in(biome) + " of " + SafariCritter.of(biome).size()));
+            rows.add(Ui.row(biome.display, visit.in(biome) + "/" + SafariCritter.of(biome).size()));
         }
         if (visit.coins() >= 0) rows.add(Ui.row("Shards", WoodCard.number(visit.coins()) + " coins"));
         int kinds = visit.kinds().size();

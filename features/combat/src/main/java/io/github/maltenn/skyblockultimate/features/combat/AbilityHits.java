@@ -113,7 +113,7 @@ final class AbilityHits {
         if (name.isEmpty()) return;
         long count = values.get(MOBS).orElse(0L);
         rows.add(Ui.row(name.get(), HealthLabel.number(values.get(DAMAGE).orElse(0L)) + " · " + count
-                + (count == 1 ? " mob" : " mobs"), Tone.INFO));
+                + (count == 1 ? " mob" : " mobs"), Tone.NEUTRAL));
         values.get(AVERAGE).ifPresent(n -> rows.add(Ui.row("Average / best", HealthLabel.number(n) + " / "
                 + HealthLabel.number(values.get(BEST).orElse(n)), Tone.NEUTRAL)));
     }

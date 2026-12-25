@@ -150,9 +150,9 @@ class SafariHelperTest {
                 display(6, "minecraft:player_head", 6, 3L), display(7, "minecraft:lectern", 9, 1L), bat, tag(8, "Bloodbat", 12)};
         read(0, haunted);
         read(0, haunted);
-        assertEquals(List.of("Bloodbat"), labels(), "nothing a player sees tells a Duplico apart");
+        assertEquals(List.of(""), labels(), "nothing a player sees tells a Duplico apart");
         settings.set(UNTAGGED, false);
-        assertEquals(List.of("Bloodbat"), labels());
+        assertEquals(List.of(""), labels());
     }
 
     private void scoreboard(String line) {

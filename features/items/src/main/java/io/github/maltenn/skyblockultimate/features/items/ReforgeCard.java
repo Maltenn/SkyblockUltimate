@@ -114,10 +114,16 @@ final class ReforgeCard {
                 + (one ? number(value) : stat(key, value)), (value > 0 ? Tone.SUCCESS : Tone.DANGER).text())));
         if (one) {
             if (!cost.isEmpty()) spans.add(Span.of(" · " + cost));
-            rows.add(Ui.row(name, spans.toArray(Span[]::new)));
+            choice(rows, Ui.row(name, spans.toArray(Span[]::new)), option, parts);
         } else {
-            rows.add(Ui.row(name, cost));
-            rows.add(Ui.row("", spans.toArray(Span[]::new)));
+            choice(rows, Ui.row(name, cost), option, parts);
+            choice(rows, Ui.row("", spans.toArray(Span[]::new)), option, parts);
         }
+    }
+
+    /** A line a click aims with. */
+    private static void choice(List<Element> rows, Element row, Option option, Map<Element, Reforge> parts) {
+        parts.put(row, option.reforge());
+        rows.add(row);
     }
 }

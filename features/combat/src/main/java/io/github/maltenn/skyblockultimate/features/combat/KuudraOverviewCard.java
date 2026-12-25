@@ -37,7 +37,7 @@ final class KuudraOverviewCard {
                 case "supplies" -> "Supplies in";
                 case "build" -> "Building in";
                 default -> "Swallowed in";
-            }, String.format(Locale.ROOT, "%.1fs", left), left <= 2 ? Tone.WARNING : Tone.ACCENT));
+            }, String.format(Locale.ROOT, "%.1fs", left), left <= 2 ? Tone.WARNING : Tone.NEUTRAL));
         });
         switch (step) {
             case "supplies" -> supplies(reader, rows, objective);

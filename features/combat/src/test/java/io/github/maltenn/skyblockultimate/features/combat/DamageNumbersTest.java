@@ -131,11 +131,11 @@ class DamageNumbersTest {
     @Test
     void abilityHitsWithAverageAndBest() {
         chat("Your Spirit Sceptre hit 1 enemy for 40,000.4 damage.");
-        assertEquals(Ui.card(Ui.header("Ability hit"), List.of(Ui.row("Spirit Sceptre", "40k · 1 mob", Tone.INFO))),
+        assertEquals(Ui.card(Ui.header("Ability hit"), List.of(Ui.row("Spirit Sceptre", "40k · 1 mob", Tone.NEUTRAL))),
                 content(values));
         chat("Your Implosion hit 2 enemies for 9,000,000 damage.");
         chat("Your Spirit Sceptre hit 3 enemies for 20,000 damage.");
-        assertEquals(Ui.card(Ui.header("Ability hit"), List.of(Ui.row("Spirit Sceptre", "20k · 3 mobs", Tone.INFO),
+        assertEquals(Ui.card(Ui.header("Ability hit"), List.of(Ui.row("Spirit Sceptre", "20k · 3 mobs", Tone.NEUTRAL),
                 Ui.row("Average / best", "30k / 40k", Tone.NEUTRAL))), content(values));
         read(1, "2000");
         assertTrue(content(values).toString().contains("Damage/s") && content(values).toString().contains("Spirit Sceptre"));

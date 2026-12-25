@@ -74,7 +74,7 @@ class VengeanceTest {
         pass(4);
         see("Me", "ASHEN ♨7");
         assertEquals(6.0, left(), 0.01);
-        assertTrue(card().contains("break shield · 6.0s"), card());
+        assertTrue(card().contains("Break shield · 6.0s"), card());
         pass(20);
         see("Me", "ASHEN ♨3");
         assertEquals(5.0, left(), 0.01);

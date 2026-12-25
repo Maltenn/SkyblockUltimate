@@ -174,8 +174,8 @@ class SupercraftPresetsTest {
         game.kernel().events().post(new InventorySnapshot(Map.of(0, ItemReader.read(
                 Map.of("id", "ENCHANTED_DIAMOND_BLOCK"), "Enchanted Diamond Block", List.of(), 4).orElseThrow())));
         assertEquals(0, values.get(MISSING_ITEMS).orElseThrow());
-        assertTrue(values.get(CARD).orElseThrow().rows().getFirst().value().contains("ready to forge ×2")
-                || values.get(CARD).orElseThrow().rows().getFirst().value().contains("open your sacks once"),
+        assertTrue(values.get(CARD).orElseThrow().rows().getFirst().value().contains("Ready to forge ×2")
+                || values.get(CARD).orElseThrow().rows().getFirst().value().contains("Open your sacks once"),
                 values.get(CARD).orElseThrow().rows().toString());
     }
 
