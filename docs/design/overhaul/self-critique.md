@@ -30,6 +30,12 @@ values. A new screen of ours or of the game gets a line in `CritiqueSheets`.
 | New feature cards (2026-12-22) | Barn clues and Races ran out of their panel; Trevor lay on the slayer card; the rabbit card had no preview; `≈` and `≥` in the pixel font; "ttk", "DPS", "Per hour", "12 blocks" | Rows of their own, one shared place, a preview, `~12` and `12+`, "dies in", "Damage/s", "Profit/h", "12 m". `HudCardsTest` now fails on the first, third and fourth |
 | Shortcut wheel | The middle ring ran behind the picked name | The ring shows only while nothing is picked |
 | Dungeon terminals | Menu tabs around the board, one wrong click away | No tabs beside a dungeon menu they do not belong to, and none in terminal practice |
+| Resource pack question of a server, pop-up windows, messages ("Saving world", "Out of memory") | The game's pixel font, grey or black boxes | Our font, panel and border |
+| World Options, resource packs, credits, player report, dialogs | Underlined bold headings, a grey lock and warning button, a grey text area | Our headings, buttons and wells |
+| Loading a world, tutorial toast | A black and green bar, a light toast | Our track and accent on our panel |
+| Titles over option lists, languages and packs | On the bright sky, about 3 : 1 | On a dark strip, like the one beside the tabs |
+
+`GameScreenSheet` (gametest) takes the pictures of these screens, `crit-<scale>-overhaul-game-*`.
 
 ## Left as it is
 

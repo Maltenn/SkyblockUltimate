@@ -30,6 +30,7 @@ import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.options.LanguageSelectScreen;
+import net.minecraft.client.gui.screens.packs.PackSelectionScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import org.slf4j.Logger;
@@ -569,8 +570,8 @@ public final class VanillaSkin {
             if (title) {
                 colour = theme.color(ThemeTokens.ACCENT_TEXT);
                 y = Math.max(3, y - 2);
-                // The languages stand centred, and so does their title.
-                Integer left = screen instanceof LanguageSelectScreen ? null : VanillaMenus.listLeft(screen);
+                // The languages stand centred, and so does their title; the packs have two lists.
+                Integer left = screen instanceof LanguageSelectScreen || screen instanceof PackSelectionScreen ? null : VanillaMenus.listLeft(screen);
                 if (left != null) {
                     x = Math.max(4, left); // a list can be wider than a small screen
                 }
@@ -621,6 +622,37 @@ public final class VanillaSkin {
                 p.strokeRect(x - 4, y - 3, width + 8, 15, 1, Surfaces.round(theme, 3), theme.color(ThemeTokens.FOCUS_RING));
             }
         });
+    }
+
+    /** Whether a text is one of the game's group headers: bold and underlined all through. */
+    static boolean isHeading(Component message) {
+        Style style = message.getStyle();
+        return style.isBold() && style.isUnderlined() && !hasOwnColour(message) && !hasLink(message);
+    }
+
+    /** A text widget that is such a header (World Options), drawn like the headers in the option lists. */
+    public static boolean heading(AbstractWidget widget, GuiGraphicsExtractor graphics) {
+        return isHeading(widget.getMessage()) && listHeader(widget, graphics);
+    }
+
+    /** The same header written by the screen itself (the two columns of the resource packs). */
+    static boolean heading(Component message, int centre, int y, GuiGraphicsExtractor graphics) {
+        if (!isHeading(message) || !active(Hook.LIST_TEXT)) {
+            return false;
+        }
+        String text = message.getString();
+        float width = MEASURER.width(text, TextStyle.MEDIUM);
+        return run(Hook.LIST_TEXT, graphics, (out, theme) -> out.text(text, Math.round(centre - width / 2), y + 1,
+                TextStyle.MEDIUM, theme.color(ThemeTokens.TEXT_SECONDARY), TextShadow.NONE));
+    }
+
+    /** The black box and light frame round a message ("Saving world", "Out of memory"): our panel and border. */
+    public static int boxColor(int color, boolean frame, boolean focused) {
+        if (!active(Hook.TEXT)) {
+            return color;
+        }
+        int ours = theme().color(!frame ? ThemeTokens.SURFACE : focused ? ThemeTokens.FOCUS_RING : ThemeTokens.BORDER);
+        return Colors.withAlpha(ours, color >>> 24);
     }
 
     /** A list row's own label (a key bind's action name) in Oxanium Body, {@code text}. */
@@ -826,6 +858,19 @@ public final class VanillaSkin {
         });
     }
 
+    /** World Options lays its page out itself: the list's band between the same strips as over and under a list. */
+    public static boolean listPage(int y, int w, int h, GuiGraphicsExtractor graphics) {
+        Screen screen = currentScreen();
+        if (screen == null || !active(Hook.LIST)) {
+            return false;
+        }
+        int band = Colors.withAlpha(theme().color(ThemeTokens.SURFACE), 0xB0);
+        return listBackground(0, y, w, h, graphics) && run(Hook.LIST, graphics, (out, theme) -> {
+            out.fillRect(0, 0, w, y, 0, band);
+            out.fillRect(0, y + h, w, screen.height - y - h, 0, band);
+        });
+    }
+
     /** The header and footer separators of a list: one {@code divider} line each. */
     public static boolean separators(int left, int top, int bottom, int width, GuiGraphicsExtractor graphics) {
         if (!active(Hook.SEPARATOR)) {
@@ -858,6 +903,41 @@ public final class VanillaSkin {
             if (editing) {
                 out.fillRect(x + r, y + h - 1, w - 2 * r, 1, 0, theme.color(ThemeTokens.ACCENT));
             }
+        });
+    }
+
+    /** The two small square buttons the game keeps as grey pictures: the difficulty's lock and a dialog's warning. */
+    enum Mark { LOCKED, UNLOCKED, WARNING }
+
+    static boolean markButton(Mark mark, int x, int y, int w, int h, boolean enabled, boolean lit, GuiGraphicsExtractor graphics) {
+        if (!active(Hook.BUTTON)) {
+            return false;
+        }
+        return run(Hook.BUTTON, graphics, (out, theme) -> {
+            float r = Math.min(theme.number(ThemeTokens.RADIUS, 3), h / 2f);
+            float top = y;
+            if (enabled) {
+                top = Surfaces.control(out, theme, Surfaces.Kind.RAISED, x, y, w, h, Surfaces.BUTTON_DEPTH, 0,
+                        theme.color(lit ? ThemeTokens.SURFACE_HOVER : ThemeTokens.SURFACE_RAISED));
+            } else {
+                out.strokeRect(x - 1, y - 1, w + 2, h + 2, 1, r, Colors.scaleAlpha(theme.color(ThemeTokens.PIXEL_OUTLINE), 0.7f));
+                out.fillRect(x, y, w, h, r, Colors.scaleAlpha(theme.color(ThemeTokens.SURFACE_SUNKEN), 0.7f));
+            }
+            int colour = theme.color(!enabled ? ThemeTokens.TEXT_MUTED : mark == Mark.WARNING ? ThemeTokens.WARNING
+                    : lit ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY);
+            float cx = x + w / 2; // whole pixels
+            float cy = top + h / 2 - 1;
+            if (mark == Mark.WARNING) {
+                out.fillRect(cx - 1, cy - 5, 2, 7, 0, colour);
+                out.fillRect(cx - 1, cy + 3, 2, 2, 0, colour);
+                return;
+            }
+            // The body, and the bow over it: closed on both sides, or lifted off on the left.
+            float bow = mark == Mark.LOCKED ? cy - 5 : cy - 6;
+            out.fillRect(cx - 4, cy - 1, 8, 6, 0, colour);
+            out.fillRect(cx - 3, bow, 6, 1, 0, colour);
+            out.fillRect(cx + 2, bow, 1, cy - 1 - bow, 0, colour);
+            out.fillRect(cx - 3, bow, 1, mark == Mark.LOCKED ? cy - 1 - bow : 3, 0, colour);
         });
     }
 
@@ -961,7 +1041,8 @@ public final class VanillaSkin {
         boolean tabs = false;
         for (var child : screen.children()) {
             tabs |= child instanceof MenuTabBar;
-            if (child instanceof AbstractSelectionList<?> each && each.getWidth() >= screen.width) {
+            if (child instanceof AbstractSelectionList<?> each
+                    && (each.getWidth() >= screen.width || screen instanceof PackSelectionScreen)) {
                 list = each;
             }
         }

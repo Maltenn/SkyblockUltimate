@@ -56,7 +56,7 @@ public final class MenuSkin {
             "container/villager/scroller", "container/stonecutter/", "container/loom/", "container/cartography_table/",
             "container/anvil/text_field", "container/enchanting_table/enchantment_slot", "container/beacon/button", "advancements/tab_", "friends/background");
     /** The same in the game's menus only: a container's own slots have their wells already. */
-    private static final List<String> MENU_SPRITES = List.of("popup/background", "widget/locked_button", "widget/unlocked_button",
+    private static final List<String> MENU_SPRITES = List.of("popup/background",
             "statistics/header", "container/slot", "advancements/task_frame_unobtained", "advancements/goal_frame_unobtained",
             "advancements/challenge_frame_unobtained");
     /** The game's two quiet greys (a server's address, a field's name), dull on our blue. */
@@ -302,16 +302,26 @@ public final class MenuSkin {
         return Math.min(255, value) << shift;
     }
 
-    /** Instead of a sprite of the game's menus: a text area's frame. {@code false} leaves the game's. */
+    /** Instead of a sprite of the game's menus: a text area's frame, a small picture button. {@code false} leaves the game's. */
     public static boolean instead(Identifier sprite, int x, int y, int w, int h, GuiGraphicsExtractor graphics) {
         String path = sprite.getPath();
-        return path.startsWith("widget/text_field") && mode() == Mode.MENU
+        if (mode() != Mode.MENU) {
+            return false;
+        }
+        VanillaSkin.Mark mark = path.startsWith("widget/locked_button") ? VanillaSkin.Mark.LOCKED
+                : path.startsWith("widget/unlocked_button") ? VanillaSkin.Mark.UNLOCKED
+                : path.startsWith("dialog/warning_button") ? VanillaSkin.Mark.WARNING : null;
+        if (mark != null) {
+            return VanillaSkin.markButton(mark, x, y, w, h, !path.endsWith("disabled"), path.endsWith("highlighted"), graphics);
+        }
+        return path.startsWith("widget/text_field")
                 && VanillaSkin.textArea(x, y, w, h, path.endsWith("highlighted"), graphics);
     }
 
-    /** A title a screen of the game writes itself; {@code false} leaves the game's. */
+    /** A title or group header a screen of the game writes itself; {@code false} leaves the game's. */
     public static boolean title(Component text, int centre, int y, GuiGraphicsExtractor graphics) {
-        return mode() == Mode.MENU && VanillaSkin.title(text, centre, y, graphics);
+        return mode() == Mode.MENU && (VanillaSkin.title(text, centre, y, graphics)
+                || VanillaSkin.heading(text, centre, y, graphics));
     }
 
     // ---- toasts ---------------------------------------------------------------------------------

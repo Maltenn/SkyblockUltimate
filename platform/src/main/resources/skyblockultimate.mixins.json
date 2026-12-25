@@ -139,6 +139,7 @@
     "skin.AbstractStringWidgetSkinMixin",
     "skin.CheckboxSkinMixin",
     "skin.EditBoxSkinMixin",
+    "skin.FocusableTextSkinMixin",
     "skin.FriendsTabSkinMixin",
     "skin.KeyEntrySkinMixin",
     "skin.ListHeaderSkinMixin",
@@ -153,7 +154,8 @@
     "skin.TextCollectorSkinMixin",
     "skin.TitleScreenSkinMixin",
     "skin.ToastSkinMixin",
-    "skin.TutorialToastSkinMixin"
+    "skin.TutorialToastSkinMixin",
+    "skin.WorldOptionsSkinMixin"
   ],
   "injectors": {
     "defaultRequire": 0
