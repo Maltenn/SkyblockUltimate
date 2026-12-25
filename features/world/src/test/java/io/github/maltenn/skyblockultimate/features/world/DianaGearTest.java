@@ -171,7 +171,7 @@ class DianaGearTest {
         game.kernel().settings().set(MAX, 1L); // any change that rebuilds the panel
         game.ticks(20);
         panel = draw(menu);
-        assertTrue(panel.contains("stale"), panel);
+        assertTrue(panel.contains("80h ago · old"), panel);
     }
 
     private void carry(SkyblockItem item) {
@@ -306,7 +306,7 @@ class DianaGearTest {
         assertTrue(panel.contains("Digging a burrow") && panel.contains("set"), panel);
         assertFalse(panel.contains("missing"), "one rule can be the page that edits it\n" + panel);
         panel = rules(rule(1, burrow, "Griffin", "Four-Eyed Fish", false), rule(2, kill, "Griffin", "Minos Relic", true));
-        assertTrue(panel.contains("off") && panel.contains("missing") && panel.contains("+5 MF (~+1."), panel);
+        assertTrue(panel.contains("off") && panel.contains("missing") && panel.contains("+5 Magic Find (~+1."), panel);
         warp("garden", 1);
         game.ticks(20);
         assertTrue(draw("MYTHOS_CLOAK").contains("Autopet: no Griffin rule for digging a burrow, mythological kill"));

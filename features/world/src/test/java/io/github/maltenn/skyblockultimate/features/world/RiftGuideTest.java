@@ -175,7 +175,7 @@ class RiftGuideTest {
         now += 90_000_000;
         boot();
         assertEquals("Explore", values.get(NEXT).orElseThrow());
-        assertTrue(hud().contains("Synced 25h ago"));
+        assertTrue(hud().contains("Read 25h ago"));
         assertTrue(changes.isEmpty());
         assertTrue(completed.isEmpty());
     }

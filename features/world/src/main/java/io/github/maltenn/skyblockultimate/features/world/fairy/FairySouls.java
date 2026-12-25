@@ -259,9 +259,13 @@ public final class FairySouls implements Feature {
         settings.reset(IMPORT);
         if (book.importProfile(text, profile, data)) {
             status.set("Imported Fairy Souls for this profile");
+            context.service(Alerts.class).chat("Fairy Souls imported for this profile");
             hunt.note(clock.millis(), true);
             changed();
-        } else status.set("No matching Fairy Souls for this profile");
+        } else {
+            status.set("No matching Fairy Souls for this profile");
+            context.service(Alerts.class).chat("No Fairy Souls of this profile in that text. Paste all of found_fairy_souls.json");
+        }
     }
 
     private void tab(long amount) {

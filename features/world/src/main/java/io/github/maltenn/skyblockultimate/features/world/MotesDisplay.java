@@ -36,7 +36,7 @@ final class MotesDisplay {
         if (stack && count > 1) amount = full.format(unit * count) + " (" + count + " × " + amount + ")";
         TooltipLine line = new TooltipLine("Motes: " + amount, PINK);
         if (!shift) return List.of(line);
-        String source = listed ? "Grubber list" : "learned";
+        String source = listed ? "Price list" : "Seen in the shop";
         return List.of(line, new TooltipLine(source + " · " + bonus(percent), TooltipLine.GRAY));
     }
 
@@ -60,7 +60,7 @@ final class MotesDisplay {
         rows.add(Ui.row("Total", full.format(total), Tone.ACCENT));
         items.stream().sorted(Comparator.comparingDouble(Row::value).reversed()).limit(limit)
                 .forEach(row -> rows.add(Ui.row(row.label(), full.format(row.value()), Tone.INFO)));
-        if (learned) rows.add(Ui.hint("learned"));
+        if (learned) rows.add(Ui.hint("Some prices as last seen in the shop"));
         return Ui.card("Motes", rows.toArray(Element[]::new));
     }
 }

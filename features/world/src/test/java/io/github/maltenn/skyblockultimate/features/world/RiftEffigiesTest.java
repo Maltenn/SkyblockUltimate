@@ -81,7 +81,7 @@ class RiftEffigiesTest {
         var shapes = game.services().worldShapes().shapes();
         assertEquals(12, shapes.size());
         for (var shape : shapes) {
-            if (shape instanceof Shape.Label label) assertTrue(label.text().endsWith(" ?") && !label.throughWalls());
+            if (shape instanceof Shape.Label label) assertTrue(label.text().endsWith(" not seen") && !label.throughWalls());
             else assertFalse(((Shape.Outline) shape).throughWalls());
         }
         assertTrue(lines.isEmpty());

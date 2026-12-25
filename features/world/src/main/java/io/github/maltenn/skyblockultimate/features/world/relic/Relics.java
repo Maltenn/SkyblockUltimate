@@ -33,6 +33,7 @@ import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -190,14 +191,14 @@ public final class Relics implements Feature {
     }
 
     private String command(String input) {
-        switch (input) {
+        switch (input.toLowerCase(Locale.ROOT)) {
             case "" -> { }
             case "all" -> book.all();
             case "none" -> book.none();
-            default -> throw new IllegalArgumentException("Use /sbu relics all or /sbu relics none");
+            default -> throw new IllegalArgumentException("/sbu relics all ticks off every relic, /sbu relics none starts over");
         }
         look();
-        return "Relics " + book.found() + "/" + book.total();
+        return book.found() + " of " + book.total() + " relics found";
     }
 
     private void refresh(boolean force) {

@@ -129,7 +129,7 @@ class AreaPlacesTest {
         run("dragon's");
         assertEquals("Dragon's Nest", target());
         assertEquals("", run("off"));
-        assertEquals("No area line", run("off"));
+        assertEquals("No line to end. Pick a place with /sbu area", run("off"));
         assertFalse(settings.get(LEARNED).contains("Dragon"));
     }
 
@@ -150,7 +150,7 @@ class AreaPlacesTest {
 
     @Test
     void leadsOnTheSafari() {
-        assertEquals("Hunter Tobias (safari) is on another island", run("hunter tobias"));
+        assertEquals("Hunter Tobias (Safari) is on another island", run("hunter tobias"));
         arrive("safari", "Critter Safari", at("safari", "Safari Manager", 0));
         assertEquals("Hunter Tobias", target());
         assertTrue(run("near").matches("To Hunter Tobias · \\d+ m · .*"), run("near"));
@@ -262,7 +262,7 @@ class AreaPlacesTest {
         assertEquals("Hexatorum", target());
         run("off");
         assertTrue(error("merchant").startsWith("Which one? "));
-        assertEquals("No place called \"qqq\" known", error("qqq"));
+        assertEquals("No place called \"qqq\". Type /sbu area to search the list", error("qqq"));
     }
 
     @Test
@@ -282,10 +282,10 @@ class AreaPlacesTest {
         run("bank");
         assertEquals("Bank", target());
         assertEquals(place("hub", "Bank").points().getFirst().x(), game.services().waypoints().on("hub").getFirst().x());
-        assertEquals("Bank (gold_mine) is on another island · /warp gold", run("bank (Gold Mine)"));
+        assertEquals("Bank (Gold Mine) is on another island · /warp gold", run("bank (Gold Mine)"));
         arrive("combat_3", "The End", at("the_end", "Pearl Dealer", 0));
-        assertEquals("Which one? Bank (hub), Bank (gold_mine), Bank (deep_caverns)", error("bank"));
-        assertEquals("Bank (hub) is on another island · /warp hub", run("bank (hub)"));
+        assertEquals("Which one? Bank (Hub), Bank (Gold Mine), Bank (Deep Caverns)", error("bank"));
+        assertEquals("Bank (Hub) is on another island · /warp hub", run("bank (Hub)"));
         // A name with brackets of its own.
         assertEquals("Bank (Mage) is on another island · /warp isle", run("bank (mage)"));
     }
@@ -301,14 +301,14 @@ class AreaPlacesTest {
         assertEquals("", target());
 
         arrive("foraging_1", "Birch Park", at("the_park", "Birch Park", 0));
-        assertEquals("Wizard Tower (hub) is on another island · /warp wizard_tower", run("wizard tower (hub)"));
+        assertEquals("Wizard Tower (Hub) is on another island · /warp wizard_tower", run("wizard tower (Hub)"));
         settings.set(WarpSuggest.LEARNED, "wizard_tower LOCKED");
-        assertEquals("Wizard Tower (hub) is on another island · /warp hub", run("wizard tower (hub)"));
+        assertEquals("Wizard Tower (Hub) is on another island · /warp hub", run("wizard tower (Hub)"));
         settings.set(WarpSuggest.LEARNED, "wizard_tower LOCKED;hub LOCKED;museum -40 70 -80 1;castle -250 130 45 1");
         assertEquals("Trade Center is on another island · /warp stonks", run("trade center"));
         assertEquals("Alda is on another island · /warp " + nearer("Alda"), run("alda"));
         // No warp known to us: at least where it is.
-        assertEquals("Torrhus Springs (torrhus_canyon) is on another island", run("torrhus springs"));
+        assertEquals("Torrhus Springs (Torrhus Canyon) is on another island", run("torrhus springs"));
     }
 
     private static String nearer(String name) {
@@ -332,7 +332,7 @@ class AreaPlacesTest {
         assertNotEquals(-200, game.services().waypoints().on("hub").getFirst().x());
         assertEquals("Forest comes with the mod, nothing of yours to forget", run("forget forest"));
         assertEquals("Forest", target());
-        assertEquals("Not been to \"jacob\" yet", error("forget jacob"));
+        assertEquals("Nothing to forget: you have not been to \"jacob\"", error("forget jacob"));
     }
 
     @Test
@@ -466,7 +466,7 @@ class AreaPlacesTest {
     @Test
     void theAlphaNetworkHasOwnPlacesOnly() {
         game.accept(new Facts.HypixelHello("ALPHA"));
-        assertEquals("No place called \"jacob\" known", error("jacob"));
+        assertEquals("No place called \"jacob\". Type /sbu area to search the list", error("jacob"));
     }
 
     @Test

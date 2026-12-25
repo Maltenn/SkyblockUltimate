@@ -25,7 +25,7 @@ record RelicCard(int found, int total, int unknown, Long nearest) {
         rows.add(Ui.row("Found", found + "/" + total, Tone.ACCENT));
         rows.add(Ui.meter((float) found / total, Tone.ACCENT));
         if (nearest != null) rows.add(Ui.row("Next", nearest + " m", Tone.ACCENT));
-        if (unknown > 0) rows.add(Ui.hint(unknown + " not ticked: click them again"));
+        if (unknown > 0) rows.add(Ui.hint(unknown + " found, place unknown: click them again"));
         return Ui.card("Relics", rows.toArray(Element[]::new));
     }
 }
