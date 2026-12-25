@@ -265,9 +265,9 @@ public final class WorldShapeRenderer {
         out.addText(at, text, new TextGizmo.Style(lighter(style.color()), style.scale(), style.adjustLeft()));
     }
 
-    /** Half way to white: the mark's own colour stays recognisable, and thin letters do not sink into the outline. */
+    /** Three quarters to white: a hint of the mark's colour, while blue letters stay readable on the sky. */
     private static int lighter(int argb) {
-        return argb & 0xFF000000 | 0x808080 + (argb >> 1 & 0x7F7F7F);
+        return argb & 0xFF000000 | 0xC0C0C0 + (argb >> 2 & 0x3F3F3F);
     }
 
     private static void label(String text, Vec3 at, int color, float scale, boolean outline, boolean throughWalls, Facing facing) {
