@@ -47,6 +47,10 @@ class WeightReadersTest {
         assertEquals(79313598, read.get("xp").amount());
         assertFalse(WeightReaders.menu(menu("your_skills", "", "Mining LX", "Max Skill level reached!"),
                 "", 1).containsKey("xp"));
+        // As recorded on other maxed skills: all the XP stands alone on the next line.
+        var maxed = WeightReaders.menu(menu("your_skills", "", "Mining LX", "Mine ores to earn Mining EXP!", "",
+                "Max Skill level reached!", "                      123,456,789.1", "", "Click to view!"), "", 1);
+        assertEquals(new WeightInputs.Reading(123456789, State.KNOWN, 1), maxed.get("xp"));
         var empty = OptionalDouble.empty();
         var percent = new SkillXpGained("Mining", 1.1, empty, empty, OptionalDouble.of(48.39));
         assertTrue(WeightReaders.xp(percent, -1, 1).isEmpty());
