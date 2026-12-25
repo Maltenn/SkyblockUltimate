@@ -43,6 +43,7 @@ public final class Packmaster implements Feature {
     public static final Setting<String> COLOR = Setting.color(PREFIX + "color", "FF55FFFF");
     public static final Setting<Boolean> VULNERABLE_ALERT = Setting.toggle(PREFIX + "vulnerable_alert", false);
     public static final Setting<Long> FRENZY_ALERT = Setting.wholeNumber(PREFIX + "frenzy_alert", 0, 0, 20);
+    public static final Setting<Boolean> MUTE_REPELLENT = Setting.toggle(PREFIX + "mute_repellent", false);
 
     public static final ValueKey<Long> PHASE = ValueKey.of("slayer.packmaster_phase", Long.class);
     /** {@code seen}, {@code possessing} or {@code vulnerable}. */
@@ -57,6 +58,10 @@ public final class Packmaster implements Feature {
     private static final Set<String> SOUNDS = Set.of("minecraft:entity.evoker_fangs.attack",
             "minecraft:entity.llama.spit", "minecraft:entity.enderman.teleport", "minecraft:entity.generic.explode");
 
+    /** The Wolf Repellent's two sounds, each known by its pitch. Source: SkyHanni WolfSlayerFeatures.kt; OBSERVED */
+    static final List<Sounds.Exact> REPELLENT = List.of(pitched("minecraft:item.trident.riptide_1", 113),
+            pitched("minecraft:entity.generic.extinguish_fire", 100));
+
     private final PackFight fight = new PackFight();
     private Settings settings;
     private Alerts alerts;
@@ -69,6 +74,7 @@ public final class Packmaster implements Feature {
     private ValuePublisher<Long> phase, seconds, shield, frenzy;
     private ValuePublisher<String> state, wolf;
     private Subscription demand, heard, seen;
+    private final List<Subscription> muted = new ArrayList<>();
     private boolean active, enraged;
     private String shownState = "", shownWolf = "";
 
@@ -95,7 +101,10 @@ public final class Packmaster implements Feature {
         context.own(() -> {
             listen(false);
             if (demand != null) demand.close();
+            demand = null;
+            mute();
         });
+        context.own(settings.onChange(MUTE_REPELLENT, ignored -> mute()));
         quest(values.get(SlayerTracker.BOSS));
         context.own(values.observe(SlayerTracker.BOSS, this::quest));
         for (var key : List.of(SkyblockValues.PROFILE_ID, SkyblockValues.SERVER, SkyblockValues.ISLAND)) {
@@ -119,6 +128,23 @@ public final class Packmaster implements Feature {
             demand.close();
             demand = null;
             reset();
+        }
+        mute();
+    }
+
+    private static Sounds.Exact pitched(String id, int step) {
+        float pitch = step / 63f, half = (float) Sounds.Level.SAME_PITCH;
+        return new Sounds.Exact(Set.of(id), 0, Float.MAX_VALUE, pitch - half, pitch + half, 0);
+    }
+
+    /** Only during your own wolf quest: elsewhere these sounds may belong to something else. */
+    private void mute() {
+        boolean on = demand != null && settings.get(MUTE_REPELLENT);
+        if (on == !muted.isEmpty()) return;
+        if (on) REPELLENT.forEach(rule -> muted.add(sounds.quiet(rule)));
+        else {
+            muted.forEach(Subscription::close);
+            muted.clear();
         }
     }
 

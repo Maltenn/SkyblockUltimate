@@ -3,6 +3,8 @@ package io.github.maltenn.skyblockultimate.features.items;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.ProductNames;
+import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
@@ -10,9 +12,12 @@ import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
 import java.util.OptionalDouble;
 
 /**
@@ -28,6 +33,10 @@ public final class PriceTooltips implements Feature {
     /** For stacks, show the price of the whole stack beside the price of one. */
     public static final Setting<Boolean> STACK = Setting.toggle("items.price_tooltips.stack", true);
 
+    /** The hovered drop of the RNG meter: a tooltip is made again on every frame. */
+    private MenuItem rngItem;
+    private List<Tooltips.MenuLine> rngLines = List.of();
+
     @Override
     public void activate(FeatureContext context) {
         Prices prices = context.service(Prices.class);
@@ -35,18 +44,55 @@ public final class PriceTooltips implements Feature {
         Tooltips tooltips = context.service(Tooltips.class);
         context.own(tooltips.add(context.featureId(), item -> lines(item, prices, settings)));
         var cards = new PriceCards(prices, settings, context.service(InstantSource.class));
-        context.on(PricesUpdated.class, event -> cards.refresh());
+        rngItem = null;
+        context.on(PricesUpdated.class, event -> {
+            cards.refresh();
+            rngItem = null;
+        });
         for (Setting<Boolean> option : List.of(BAZAAR, LOWEST_BIN, NPC, STACK)) {
-            context.own(settings.onChange(option, ignored -> cards.refresh()));
+            context.own(settings.onChange(option, ignored -> {
+                cards.refresh();
+                rngItem = null;
+            }));
         }
         context.own(tooltips.addPrice(context.featureId(), cards));
+        context.own(tooltips.addMenu(context.featureId(), (menu, item) -> item.skyblockId().isEmpty()
+                && ExperimentPatterns.RNG_METER.compiled().matcher(menu.title()).matches()
+                ? rngDrop(item, prices, settings) : List.of()));
     }
 
     static List<TooltipLine> lines(SkyblockItem item, Prices prices, Settings settings) {
         if (MenuPicture.is(item, prices)) return List.of();
-        List<TooltipLine> lines = new ArrayList<>();
-        String key = prices.priceKey(item);
         int count = settings.get(STACK) ? Math.max(1, item.count()) : 1;
+        return lines(prices.priceKey(item), item.id(), count, prices, settings);
+    }
+
+    /** The Experimentation Table's RNG meter shows drops without an id: only the name says what they are. */
+    private List<Tooltips.MenuLine> rngDrop(MenuItem item, Prices prices, Settings settings) {
+        if (item != rngItem) {
+            rngLines = findRngDrop(item, prices, settings);
+            rngItem = item;
+        }
+        return rngLines;
+    }
+
+    private static List<Tooltips.MenuLine> findRngDrop(MenuItem item, Prices prices, Settings settings) {
+        String key = switch (RewardLine.parse(item.name().strip(), Optional.empty())) {
+            case RewardLine.Bottle bottle -> bottle.id();
+            case RewardLine.Book book -> ProductNames.book(book.enchant(), book.level());
+            case RewardLine.Pet pet -> Rarity.ofColour(item.nameColor()).map(rarity -> pet.type()
+                    .toUpperCase(Locale.ROOT).replace(' ', '_') + ";" + rarity.ordinal()).orElse("");
+            case RewardLine.Item other -> new RewardPricer(prices).id(other.name());
+            case RewardLine.Xp ignored -> "";
+            case RewardLine.Clicks ignored -> "";
+        };
+        if (key.isEmpty()) return List.of();
+        int after = item.lore().size() - 1;
+        return lines(key, key, 1, prices, settings).stream().map(line -> new Tooltips.MenuLine(after, line)).toList();
+    }
+
+    private static List<TooltipLine> lines(String key, String id, int count, Prices prices, Settings settings) {
+        List<TooltipLine> lines = new ArrayList<>();
         if (settings.get(BAZAAR)) {
             OptionalDouble buy = prices.bazaarBuy(key);
             OptionalDouble sell = prices.bazaarSell(key);
@@ -63,7 +109,7 @@ public final class PriceTooltips implements Feature {
             }
         }
         if (settings.get(NPC)) {
-            OptionalDouble npc = prices.npcSell(item.id());
+            OptionalDouble npc = prices.npcSell(id);
             if (npc.isPresent()) {
                 lines.add(new TooltipLine("NPC sell: " + price(npc, count), TooltipLine.YELLOW));
             }

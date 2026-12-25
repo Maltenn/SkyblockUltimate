@@ -31,8 +31,38 @@ class McGrubberBookTest {
     }
 
     @Test
+    void anOrbTellsTheCountUntilSomethingBetterDoes() {
+        assertFalse(book.orb(10));
+        assertFalse(book.orb(28.5));
+        assertFalse(book.orb(60));
+        assertFalse(book.orb(265));
+        assertEquals(-1, book.stacks());
+        for (int burgers = 0; burgers <= 5; burgers++) {
+            assertTrue(book.orb(25 + 40 * burgers));
+            assertEquals(burgers, book.stacks());
+        }
+        assertEquals("Read from an orb", book.hint());
+        assertEquals(5, McGrubberBook.restore(book.labels()).stacks());
+        assertTrue(book.motes(10));
+        assertFalse(book.orb(225));
+        assertEquals(2, book.stacks());
+    }
+
+    @Test
+    void seenOrbsWinOverTheFormula() {
+        var other = McGrubberBook.restore(java.util.Map.of("orb_seen", "25@3,85@4,x@y,7"));
+        assertTrue(other.orb(25));
+        assertEquals(3, other.stacks());
+        assertTrue(other.orb(85));
+        assertEquals(4, other.stacks());
+        assertFalse(other.orb(65), "the formula is wrong here, so it says nothing");
+        var same = McGrubberBook.restore(java.util.Map.of("orb_seen", "25@0,65@1"));
+        assertTrue(same.orb(105));
+        assertEquals(2, same.stacks());
+    }
+
+    @Test
     void overrideAndDiagnostics() {
-        assertFalse(book.orb(25));
         book.menu(50);
         assertFalse(book.orb(10));
         for (int i = 25; i < 34; i++) book.orb(i);

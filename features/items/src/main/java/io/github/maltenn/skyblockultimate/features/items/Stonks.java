@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.command.HelpOffers;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -25,6 +26,7 @@ import java.time.InstantSource;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 @RegisterFeature(id = "items.stonks")
 public final class Stonks implements Feature {
@@ -58,6 +60,10 @@ public final class Stonks implements Feature {
     private List<StonksReading.Rank> ranks = List.of();
     private StonksPanel panel = StonksPanel.EMPTY;
     private boolean open;
+    private Values values;
+    private HelpOffers.Handle help;
+    /** The reminder came in this lobby, and the auction was not opened since. */
+    private boolean offered;
 
     @Override
     public void activate(FeatureContext context) {
@@ -69,7 +75,9 @@ public final class Stonks implements Feature {
         triggers = context.service(Triggers.class);
         prices = context.service(Prices.class);
         election = context.service(Election.class);
-        var values = context.service(Values.class);
+        values = context.service(Values.class);
+        help = context.own(context.service(HelpOffers.class).open(owner));
+        offered = false;
         seconds = context.own(values.publish(SECONDS));
         bid = context.own(values.publish(BID));
         position = context.own(values.publish(POSITION));
@@ -104,6 +112,8 @@ public final class Stonks implements Feature {
         if (Objects.equals(profile, id)) return;
         if (profile != null) {
             open = false;
+            offered = false;
+            help.clear();
             seconds.clear();
             round = StonksRound.EMPTY;
             ranks = List.of();
@@ -140,6 +150,8 @@ public final class Stonks implements Feature {
             open = false;
             return;
         }
+        offered = false;
+        help.clear();
         var read = StonksReading.parse(paper.lore());
         long now = now();
         if (round.ended(now)) tick();
@@ -204,14 +216,31 @@ public final class Stonks implements Feature {
         if (settings.get(NEW_ROUND)) alerts.line("New Stonks round", 3);
     }
 
+    /** A warp from here ends a run or a paid visit. */
+    private static final Set<String> BUSY = Set.of("dungeon", "kuudras_hollow", "the_rift");
+
+    /** One press or click warps there, for as long as a bid can still be placed. */
+    private void offer(Long left, String line) {
+        String island = values.get(SkyblockValues.ISLAND).map(Islands::id).orElse("");
+        boolean elsewhere = !island.isEmpty() && !island.equals("hub");
+        if (BUSY.contains(island) || left == null || left <= 0 || profile == null || !round.reminded() || round.hasBid()
+                || settings.get(REMIND_MINUTES) == 0 || !offered && !elsewhere) {
+            help.clear();
+            return;
+        }
+        help.set(new HelpOffers.Warp(HelpOffers.Place.STONKS), line, Math.min(left, 600) * 1000);
+    }
+
     private void tick() {
         if (round == StonksRound.EMPTY) {
+            help.clear();
             seconds.clear();
             estimate(now(), 0);
             return;
         }
         long now = now();
         if (round.ended(now)) {
+            help.clear();
             if (!round.told()) {
                 bid.clear();
                 position.clear();
@@ -232,6 +261,7 @@ public final class Stonks implements Feature {
         Long left = round.late() == 0 ? null : Math.max(0, round.early() - now);
         if (left == null) seconds.clear();
         else seconds.set(left);
+        String line = "";
         // Wait for saved flags before speaking, even if the paper arrived before the profile on a warp.
         if (profile != null && round.opened() && !round.hasBid() && !round.reminded() && left != null && left > 0) {
             long minutes = settings.get(REMIND_MINUTES);
@@ -240,10 +270,13 @@ public final class Stonks implements Feature {
                 triggers.fire(Id.of(ID + "_ending"), Map.of("seconds", left));
                 if (minutes > 0) {
                     alerts.line("Stonks Auction ends soon · you have no bid", 3);
+                    line = "Stonks Auction · no bid yet";
+                    offered = true;
                     if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
                 }
             }
         }
+        offer(left, line);
         boolean recent = round.hasBid() && round.lastBidAt() > 0 && now - round.lastBidAt() < 60;
         boolean active = (round.opened() || round.hasBid()) && (recent || left != null && left <= 600);
         if (settings.get(HUD) && (left != null || round.hasBid())) {

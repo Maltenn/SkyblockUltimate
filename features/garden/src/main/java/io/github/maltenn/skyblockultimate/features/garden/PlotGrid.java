@@ -65,6 +65,11 @@ final class PlotGrid {
         return TABLE[row][col] == null ? Optional.empty() : Optional.of(new Cell(col, row));
     }
 
+    /** The middle, with the barn: no plot. */
+    static boolean middle(double x, double z) {
+        return x >= -SIZE / 2 && x < SIZE / 2 && z >= -SIZE / 2 && z < SIZE / 2;
+    }
+
     Optional<String> plotAt(double x, double z) {
         return locate(x, z).flatMap(this::plotAt);
     }

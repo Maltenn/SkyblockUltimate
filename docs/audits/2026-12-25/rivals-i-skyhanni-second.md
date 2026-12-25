@@ -67,7 +67,9 @@ was read next to theirs, not that it was seen live.
 ## New features, not built
 
 - Prices for items without an id in the Experimentation Table RNG menu (cb6fdb6b7).
+  **Built (#1504):** in `items.price_tooltips`.
 - Choose whether "Double Hook" stands before or after the catch line (a38a791f).
+  **We have it:** the catch line already merges it into "Caught 2×".
 
 ## Not checked
 

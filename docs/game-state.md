@@ -970,6 +970,8 @@ Rare alerts use the same messages under `chat.fishing.<species>` without the spe
 | --- | --- | --- |
 | `items.essence_shop_title` | observed | SkyHanni EssenceShopHelper.kt · Wither Essence Shop, Crimson Essence Shop |
 | `items.essence_shop_owned` | observed | SkyHanni EssenceShopHelper.kt · Your Wither Essence: 2,275 |
+| `menu.npc_trade.balance` | observed | SkyHanni CurrencyApi.kt · What an icon of the open shop says you hold: `Premium Safari Tickets: 0`, `GOLD medals: 4` (also in our recording), `Pelts: 815`, `Your Tokens: 2,136`, `Your Kernels: 12` |
+| `menu.npc_trade.ticket_sign` | observed | SkyHanni CurrencyApi.kt · `- Basic: 1`, `- First-Class: 0` |
 | `items.essence_cost_label` | observed | Skyblocker EssenceShopPrice.java · Cost or Cost: |
 | `items.essence_cost` | observed | Skyblocker EssenceShopPrice.java · 1,500 Wither Essence after the label, or Cost: 100 Forest Essence |
 | `items.essence_perk_done` | observed | Skyblocker EssenceShopAdder.java / SkyHanni EssenceShopHelper.kt · UNLOCKED, Maxed out! |
@@ -3452,6 +3454,7 @@ The feature reuses the verified `pets` menu type and pet item data for type, tie
 | `chat.experiment.claimed` | observed | SkyHanni ExperimentationTableApi.kt (claim), CompactExperimentRewards.kt (message) · `You claimed the Superpairs rewards!` |
 | `chat.experiment.drop` | observed | SkyHanni ExperimentationTableApi.kt (drop), CompactExperimentRewards.kt (drop) · ` +Metaphysical Serum` |
 | `chat.experiment.bonus_charge` | observed | SkyHanni ExperimentationTableApi.kt (renew) · `☕ You bought a bonus charge for the Experimentation Table! (1/3)` |
+| `menu.experiment.rng_meter` | observed | Skyblocker ItemUtils.java, SkyHanni ItemResolutionQuery.kt · `Experimentation Table RNG` |
 
 ## End Stone Protector (#562)
 

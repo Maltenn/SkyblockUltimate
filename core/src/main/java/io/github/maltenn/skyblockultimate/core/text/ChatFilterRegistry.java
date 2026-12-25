@@ -13,6 +13,7 @@ import java.util.Set;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 /**
  * The {@link ChatFilter} service. The platform asks {@link #decide} for every chat line it is
@@ -71,6 +72,21 @@ public final class ChatFilterRegistry implements ChatFilter {
         return () -> {
             if (filters.remove(entry)) last--;
         };
+    }
+
+    private Predicate<List<String>> chat = lines -> false;
+
+    /** @param chat takes these lines out of the shown chat, all or none, and says whether it did */
+    public void onTakeBack(Predicate<List<String>> chat) {
+        this.chat = Objects.requireNonNull(chat);
+    }
+
+    @Override
+    public boolean takeBack(Id owner, List<String> lines, Kind kind) {
+        thread.check("ChatFilter.takeBack");
+        if (lines.stream().allMatch(String::isBlank) || !chat.test(List.copyOf(lines))) return false;
+        for (String line : lines) if (!line.isBlank()) hiddenLines.add(line, owner, Optional.of(kind));
+        return true;
     }
 
     private record Group(Id owner, Folder folder) {}

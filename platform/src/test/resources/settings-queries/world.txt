@@ -42,6 +42,7 @@ annoying spade music > world.diana_spade_sound
 mute ancestral spade sound > world.diana_spade_sound
 sphinx question answer > world.diana_sphinx
 sphinx riddle > world.diana_sphinx
+hide sphinx question > world.diana_sphinx
 how fast did i kill the inquisitor > world.diana_times
 diana kill time > world.diana_times
 enigma soul waypoints > world.enigma_souls
@@ -187,5 +188,8 @@ hide burrows while inquisitor is alive > world.diana_burrows
 no spade particles > world.diana_burrows
 siamese lynx > world.diana_info
 hide players around inquisitor > world.diana_rare
+fade players around inquisitor > world.diana_rare
+highlight all diana mobs > world.diana_rare
+harpy minotaur outline > world.diana_rare
 line to shared inquisitor > world.diana_share
 all eggs out > world.hoppity_eggs

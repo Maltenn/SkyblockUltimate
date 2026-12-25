@@ -30,6 +30,19 @@ public interface ChatFilter {
         return () -> {};
     }
 
+    /**
+     * Takes a block that was shown earlier out of the chat again, such as a question that has been answered. Other
+     * lines may have come in between and stay. Nothing goes when a line of the block is missing, changed or signed
+     * by a player. The player finds the block under the hidden lines.
+     *
+     * @param lines the block's lines as they came, oldest first; blank ones go where they stand beside the others
+     * @return whether it is gone
+     */
+    @Experimental
+    default boolean takeBack(Id owner, List<String> lines, Kind kind) {
+        return false;
+    }
+
     /** Asked after every other filter, for a line that others still read before it goes, such as the edge of a block. */
     default Subscription addLast(Id owner, Filter filter) {
         return add(owner, filter);

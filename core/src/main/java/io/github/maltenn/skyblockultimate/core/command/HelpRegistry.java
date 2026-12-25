@@ -19,6 +19,8 @@ import java.util.regex.Pattern;
 public final class HelpRegistry implements HelpOffers {
     /** Shorter than anyone reads and reacts: a press this soon was meant for whatever was offered before. */
     static final long GLANCE_MILLIS = 400;
+    /** A warp that moves up after another errand waits longer: a second press for that one must not take the player away. */
+    static final long WARP_PAUSE_MILLIS = 3_000;
     private static final Pattern ITEM = Pattern.compile("[A-Z0-9_]{2,64}(?::[0-9]{1,2})?");
 
     private static final Pattern PRODUCT = Pattern.compile("[A-Za-z][A-Za-z0-9' -]{1,39}");
@@ -41,6 +43,8 @@ public final class HelpRegistry implements HelpOffers {
     private Next last;
     private Slot shown;
     private long shownSince;
+    /** When an errand went out last; negative before the first. */
+    private long sentAt = -1;
 
     /**
      * @param chat writes a line with a button to the player's own chat
@@ -111,6 +115,7 @@ public final class HelpRegistry implements HelpOffers {
         thread.check("HelpOffers.press");
         refresh();
         if (shown == null || clock.millis() - shownSince < GLANCE_MILLIS) return Result.NOTHING;
+        if (shown.errand instanceof Warp && sentAt >= 0 && clock.millis() - sentAt < WARP_PAUSE_MILLIS) return Result.NOTHING;
         return send(shown, gateway);
     }
 
@@ -128,6 +133,7 @@ public final class HelpRegistry implements HelpOffers {
         if (!gateway.test(command(slot.errand))) return Result.WAIT;
         var sent = new Next(slot.owner, slot.errand.button(), Objects.requireNonNullElse(keyName, ""));
         slot.done = slot.errand;
+        sentAt = clock.millis();
         slot.errand = null;
         refresh();
         onSent.accept(sent);
@@ -143,6 +149,10 @@ public final class HelpRegistry implements HelpOffers {
             case Call call -> switch (call.contact()) {
                 case MADDOX -> "call slayer";
             };
+            // Source: SkyHanni StonksAuctionTimer.kt.
+            case Warp warp -> switch (warp.place()) {
+                case STONKS -> "warp stonks";
+            };
         };
     }
 
@@ -151,6 +161,7 @@ public final class HelpRegistry implements HelpOffers {
             case Fetch fetch -> fetch.count() <= 9_999_999 && ITEM.matcher(fetch.itemId()).matches();
             case Bazaar bazaar -> PRODUCT.matcher(bazaar.product()).matches();
             case Call ignored -> true;
+            case Warp ignored -> true;
         };
     }
 

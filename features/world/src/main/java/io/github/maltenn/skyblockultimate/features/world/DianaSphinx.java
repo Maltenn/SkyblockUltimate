@@ -25,6 +25,8 @@ public final class DianaSphinx implements Feature {
     public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", false);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
 
+    public static final Setting<Boolean> TIDY = Setting.toggle(PREFIX + "tidy", false).onlyIf(MARK);
+
     static final ValueKey<String> QUESTION = ValueKey.of("diana.sphinx_question", String.class);
     static final ValueKey<String> ANSWER = ValueKey.of("diana.sphinx_answer", String.class);
     static final ValueKey<String> STATE = ValueKey.of("diana.sphinx_state", String.class);
@@ -32,6 +34,8 @@ public final class DianaSphinx implements Feature {
     static final ValueKey<Long> WRONG = ValueKey.of("diana.sphinx_wrong", Long.class);
 
     private final SphinxRound round = new SphinxRound();
+    private final SphinxBlock block = new SphinxBlock();
+    private ChatFilter chatFilter;
     private FeatureContext context;
     private InstantSource clock;
     private Alerts alerts;
@@ -72,7 +76,8 @@ public final class DianaSphinx implements Feature {
         wrong = output(WRONG);
         card = output(SphinxCard.CARD);
         filter = new SphinxFilter(clock);
-        context.own(context.service(ChatFilter.class).add(context.featureId(), filter));
+        chatFilter = context.service(ChatFilter.class);
+        context.own(chatFilter.add(context.featureId(), filter));
         context.own(context.service(Hud.class).add(SphinxCard.widget()));
         context.own(() -> enabled(false));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> refresh()));
@@ -92,6 +97,7 @@ public final class DianaSphinx implements Feature {
         if (!enabled) {
             clearLine();
             closeRound();
+            block.clear();
             right.set(null);
             wrong.set(null);
         }
@@ -128,7 +134,19 @@ public final class DianaSphinx implements Feature {
         header = matched = false;
     }
 
+    /** Whether it was right stays in the chat, the question goes. */
+    private void tidy(String line) {
+        if (result == null) {
+            block.read(line, header, option != null, clock.millis());
+            return;
+        }
+        var lines = block.answered(clock.millis());
+        if (lines.isEmpty() || !settings.get(TIDY)) return;
+        chatFilter.takeBack(context.featureId(), lines, ChatFilter.Kind.of("Answered Sphinx questions", settings, TIDY));
+    }
+
     private void receive(String line) {
+        tidy(line);
         if (!header && round.phase() == SphinxRound.Phase.IDLE) return;
         long now = clock.millis();
         if (header) {

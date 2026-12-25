@@ -52,6 +52,7 @@ their title only: their position editor, item list, inventory buttons, custom ba
 ## New features, not built
 
 - A pest key that warps to the plot and later back to the saved place (949da6f7, bdf87dad). Ours only warps to the plot.
+  **Built (#1504):** `garden.pest_warp_back`.
 
 ## Not checked
 

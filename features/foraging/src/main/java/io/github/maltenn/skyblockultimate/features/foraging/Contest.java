@@ -140,7 +140,7 @@ public final class Contest implements Feature {
         for (int i = 0; i < 5; i++) {
             String line = tracker.label(key + i).orElse("");
             String[] fields = line.split(" ", 3);
-            if (fields.length != 3 || !ContestBlock.RANKS.contains(fields[1])
+            if (fields.length != 3 || !StarlynPatterns.BRACKETS.contains(fields[1])
                     || !(fields[2].equals("PB") || fields[2].equals("-"))) continue;
             try {
                 int score = Integer.parseInt(fields[0]);
