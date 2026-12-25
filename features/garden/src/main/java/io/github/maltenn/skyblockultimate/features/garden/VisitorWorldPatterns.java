@@ -16,7 +16,8 @@ final class VisitorWorldPatterns {
             "(?i)Missing items!?", "Missing items!");
     /** Source: SkyHanni VisitorListener.kt (NPC info item, last lore line), LogBookStats.kt; OBSERVED */
     static final TextPattern OFFERS_ACCEPTED = TextPattern.of("garden.visitor.offers_accepted",
-            "Offers Accepted: (?<count>\\d{1,6})", "Offers Accepted: 0", "Offers Accepted: 12");
+            "Offers Accepted: (?<count>\\d{1,3}(?:,\\d{3})+|\\d{1,6})",
+            "Offers Accepted: 0", "Offers Accepted: 21", "Offers Accepted: 1,021");
     /** Source: SkyHanni VisitorReward.kt display names; OBSERVED */
     static final TextPattern REWARD_TIER = TextPattern.of("garden.visitor.reward_tier",
             "(?<name>.+?) (?<tier>[IVX]{1,4})", "Dedication IV", "Cultivating I", "Replenish I", "Delicate V", "Harvest Harbinger V");

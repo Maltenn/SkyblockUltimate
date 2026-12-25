@@ -21,9 +21,33 @@ never committed), then a reference mod that reads the same text live. Nothing he
 | Carnival prompts without keys | Each choice is on its own line | [everyday2](everyday2.md) |
 | Mining weight had no XP with Mining maxed | A maxed skill shows only the total | [minefish](minefish.md) |
 
+What could not be proven, most players first, with a walk to settle it: [unproven texts](../../../unproven-text.md).
+
+## Second round (2026-12-25)
+
+12 more passes over the joined result (`r2-*.md`): Marc's recordings replayed through all features, a review of every
+fix, SkyHanni 9.8.0 for the sidebar, what the reference mods changed since October, and patterns older than the last
+audit. The review found no wrong fix. Newly found, dead or wrong live, most players first:
+
+| What | Why | Report |
+| --- | --- | --- |
+| "God Potion Off" while one was running | The tab footer says it in words | [replay2](r2-replay2.md), [replay1](r2-replay1.md) |
+| Chat lines of Crimson Isle faction members not seen as player chat | Their badge follows the name | [old1](r2-old1.md), [mutate](r2-mutate.md) |
+| Your own slayer miniboss never announced | The live line has no "SLAYER" | [replay2](r2-replay2.md) |
+| Collection tier numbers missing, Crafted Minions wrong, Bits per cookie 20 % low, Fairy Souls guide half read | Tests used made-up pages | [replay1](r2-replay1.md), [replay2](r2-replay2.md) |
+| Slayer progress lost, objective lost with four of eight arrows, server not read in dungeons | The sidebar cuts long lines and adds words | [board](r2-board.md) |
+| Pages of starred backpacks unknown | The star is part of the title | [drift1](r2-drift1.md) |
+| Power Stone tiers, labels of Bazaar books | Arabic levels, other words | [old2](r2-old2.md) |
+| Mining ticks of 7 gemstones | Strengths from before patch 0.27.3 | [drift2](r2-drift2.md) |
+| Raw ids of shards and books in the recipe viewers | Old ids, new names | [platform](r2-platform.md) |
+
+What nobody could prove is in one ranked list for a live playtest: [unproven-text.md](../../../unproven-text.md).
+
 ## Lessons
 
 - SkyHanni removed `ScoreboardPattern.kt` after 9.8.0. Check sidebar text against the tag `9.8.0`, not the newest version.
 - Lore keeps the icons Hypixel puts behind numbers. A whole-line pattern for lore needs them optional.
 - A menu often splits a label and its value over two lines. Test with a recorded page, not a made-up one.
+- The sidebar cuts long lines anywhere. Read what is left of a word, too.
+- Replay the recordings through a new feature before calling it done. It found faults that careful reading had missed.
 - An example nobody can find in a recording or a reference mod is a guess, whatever its label says.

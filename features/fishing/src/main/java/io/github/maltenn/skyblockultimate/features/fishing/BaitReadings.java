@@ -32,18 +32,18 @@ final class BaitReadings {
             "Stored: 28,183/60.5k", "Stored: 0/60.5k", "Stored: 200/20,160", "Amount: 45");
 
     /** Source: no reference for the Fishing Festival line itself; shape follows the SkyHanni
-     * ScoreboardPattern.kt event countdowns ("Spooky Festival 50:54"), and the "Bonus" name comes
+     * 9.8.0 ScoreboardPattern.kt event countdowns ("Spooky Festival 50:54"), and the "Bonus" name comes
      * from SkyHanni CalendarApi.kt ("All day: Bonus Fishing Festival (40h)"); UNVERIFIED */
     static final TextPattern FESTIVAL = TextPattern.of("sidebar.fishing.festival",
             "(?:Event: )?(?:Bonus )?Fishing Festival(?: .*)?", "Fishing Festival", "Event: Fishing Festival 12m",
             "Fishing Festival 50:54", "Bonus Fishing Festival 39:12", "Event: Fishing Festival");
 
-    /** Source: SkyHanni ScoreboardPattern.kt tablist-no-color eventtime (WRAPPED-REGEX-TEST " Ends In: 27h"),
-     * read under the tab EVENT widget as ScoreboardEventActiveTablist.kt does; OBSERVED. Live recording
+    /** Source: live recording 2026-12-17 (" Ends In: 30h"), Skysoft SkyBlockEventState.kt; VERIFIED. It is
+     * read under the tab EVENT widget. Live recording
      * 2026-12-14 shows the widget as "Event: Fishing Festival" with " Starts In: 4h" when it is only
      * upcoming, so only an "Ends In" line means the festival is on. */
     static final TextPattern EVENT_ENDS = TextPattern.of("tab.fishing.event_ends",
-            "\\s*Ends In: (?<time>.+)", "Ends In: 27h", " Ends In: 27h", "Ends In: 59m");
+            "\\s*Ends In: (?<time>.+)", " Ends In: 30h", "Ends In: 29h", "Ends In: 59m");
 
     /** Source: SBO PartyEventHints.kt; OBSERVED */
     static final TextPattern ROD = TextPattern.anchored("item.fishing.rod_type", "FISHING ",

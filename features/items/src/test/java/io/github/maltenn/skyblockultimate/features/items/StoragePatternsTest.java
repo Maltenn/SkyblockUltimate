@@ -34,6 +34,7 @@ class StoragePatternsTest {
         assertEquals("rift.1", StorageLayout.page("Rift Storage").orElseThrow().key());
         assertEquals("ender.4", StorageLayout.page("Ender Chest (4/5)").orElseThrow().key());
         assertEquals("backpack.18", StorageLayout.page("Jumbo Backpack (Slot #18)").orElseThrow().key());
+        assertEquals("backpack.9", StorageLayout.page("Small Backpack ✦ (Slot #9)").orElseThrow().key());
         for (String none : List.of("Rift Storage (3/3)", "Jumbo Backpack (Slot #19)", "Storage", "Chest")) {
             assertTrue(StorageLayout.page(none).isEmpty(), none);
         }
