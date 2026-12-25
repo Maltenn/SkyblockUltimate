@@ -21,10 +21,21 @@ final class SilverfishScan {
 
     static Snapshot snapshot(List<BlockSeen> blocks, Function<Vec3, Optional<String>> above,
                              boolean available, List<BodySeen> bodies, Vec3 player) {
-        var floor = new HashMap<Vec3, Optional<String>>();
-        for (var block : blocks) {
-            if (block.holder() == BlockSeen.Holder.PLACED && FLOOR.contains(block.block()))
-                floor.put(block.position(), available ? above.apply(block.position()) : Optional.empty());
+        return snapshot(null, blocks, above, available, bodies, player);
+    }
+
+    /**
+     * What the room looks like, or {@code before} itself while nothing in it changed. The room is read five times a
+     * second for as long as the puzzle is open, and the fish and the walls hardly ever move.
+     */
+    static Snapshot snapshot(Snapshot before, List<BlockSeen> blocks, Function<Vec3, Optional<String>> above,
+                             boolean available, List<BodySeen> bodies, Vec3 player) {
+        var floor = before != null && same(before.floor, blocks, above, available) ? before.floor : null;
+        if (floor == null) {
+            floor = new HashMap<>();
+            for (var block : blocks) {
+                if (isFloor(block)) floor.put(block.position(), above(block, above, available));
+            }
         }
         Vec3 base = null;
         double nearest = Double.POSITIVE_INFINITY;
@@ -40,7 +51,28 @@ final class SilverfishScan {
                 base = pos;
             }
         }
-        return new Snapshot(base, floor);
+        return before != null && floor == before.floor && Objects.equals(base, before.base) ? before
+                : new Snapshot(base, floor);
+    }
+
+    private static boolean isFloor(BlockSeen block) {
+        return block.holder() == BlockSeen.Holder.PLACED && FLOOR.contains(block.block());
+    }
+
+    private static Optional<String> above(BlockSeen block, Function<Vec3, Optional<String>> above, boolean available) {
+        return available ? above.apply(block.position()) : Optional.empty();
+    }
+
+    /** Whether {@code blocks} hold exactly this floor. The scan reads each place once, so equal counts are enough. */
+    private static boolean same(Map<Vec3, Optional<String>> floor, List<BlockSeen> blocks,
+                                Function<Vec3, Optional<String>> above, boolean available) {
+        int count = 0;
+        for (var block : blocks) {
+            if (!isFloor(block)) continue;
+            if (!above(block, above, available).equals(floor.get(block.position()))) return false;
+            count++;
+        }
+        return count == floor.size();
     }
 
     static Read read(Snapshot snapshot, Vec3 entry) {

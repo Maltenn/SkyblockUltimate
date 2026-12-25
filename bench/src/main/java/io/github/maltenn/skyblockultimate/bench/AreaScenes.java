@@ -521,7 +521,7 @@ final class AreaScenes {
         return new SlotItem(slot, "minecraft:player_head", null, 1, GameText.of(name), texts(lore));
     }
 
-    private static List<GameText> texts(String... lines) {
+    static List<GameText> texts(String... lines) {
         return Arrays.stream(lines).map(GameText::of).toList();
     }
 }

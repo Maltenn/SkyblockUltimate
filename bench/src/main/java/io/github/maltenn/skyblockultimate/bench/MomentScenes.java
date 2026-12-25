@@ -20,17 +20,20 @@ import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
 import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.IntConsumer;
 import java.util.function.IntFunction;
 import java.util.stream.IntStream;
 
 /**
  * Moments that only happen in one room, one fight or one season: terminals, dungeon puzzles, the last phases of floor 7,
- * a commission in the Dwarven Mines, a Mineshaft, a fishing hotspot with a flare beside it and Hoppity's Hunt.
+ * a commission in the Dwarven Mines, a Mineshaft, a fishing hotspot with a flare beside it, Hoppity's Hunt, the ballista
+ * of Kuudra's Hollow, a dragon, and the tooltips of an inventory.
  *
  * <p>Their features sleep on the {@link TourScenes tour}, so nothing knew what they cost. Each scene names a value
  * its feature publishes and fails when that value does not change.
@@ -75,7 +78,7 @@ final class MomentScenes {
 
             @Override
             public Optional<TargetBlock> aimed(double raise, int reach) {
-                return Optional.of(new TargetBlock("minecraft:stone", new Vec3(4 + seen / 4, 70, 3)));
+                return Optional.of(new TargetBlock("minecraft:stone", new Vec3(4 + seen / 3, 70, 3)));
             }
 
             @Override
@@ -96,6 +99,9 @@ final class MomentScenes {
         shaft();
         hotspot();
         eggs();
+        ballista();
+        nest();
+        hover();
     }
 
     private void terminals() {
@@ -131,15 +137,15 @@ final class MomentScenes {
         puzzle("ice fill", "Ice Fill", "dungeon.ice_fill_left", new Vec3(0, 67, 0), this::iceFill, step -> { });
         puzzle("ice path", "Ice Path", "dungeon.silverfish_pushes_left", new Vec3(8.5, 71, 18), this::icePath, step -> { });
         puzzle("creeper", "Creeper Beams", "dungeon.creeper_beams_done", new Vec3(3, 71, 3), step -> creeper(), step -> {
-            Vec3 lantern = lantern(step / 2 % 12);
-            game.kernel().events().post(new BlockChanged(step / 24 % 2 == 0 ? LANTERN : "minecraft:prismarine",
-                    step / 24 % 2 == 0 ? "minecraft:prismarine" : LANTERN, lantern, scenes.millis[0]));
+            Vec3 lantern = lantern(step / 6 % 12);
+            game.kernel().events().post(new BlockChanged(step / 72 % 2 == 0 ? LANTERN : "minecraft:prismarine",
+                    step / 72 % 2 == 0 ? "minecraft:prismarine" : LANTERN, lantern, scenes.millis[0]));
         });
         puzzle("boulder", "Boulder", "dungeon.boulder_next", new Vec3(10, 71, 22), this::boulder, step -> { });
     }
 
     private void puzzle(String name, String title, String reached, Vec3 at, IntFunction<List<SeenEntity>> room,
-                        java.util.function.IntConsumer change) {
+                        IntConsumer change) {
         scenes.join("m31" + (char) ('A' + PUZZLES.indexOf(name)), "dungeon", FLOOR);
         scenes.accept("", AreaScenes.tab("Party (3)", "[31] Ash α (Mage XXXIV)", "", "Dungeon: Catacombs", "Opened Rooms: 20",
                 "Completed Rooms: 18", "Secrets Found: 2", "Time: 05m 12s", "", "Puzzles: (1)", title + ": [✦]", ""));
@@ -151,8 +157,11 @@ final class MomentScenes {
             }
             List<SeenEntity> rows = new ArrayList<>(room.apply(step));
             rows.addAll(AreaScenes.crowd(step, 6, 1, 0, "[Lv90] Zombie"));
-            scenes.work(PUZZLE + name, () -> change.accept(step));
-            scenes.accept(PUZZLE + name, areas.entities(rows));
+            var read = areas.entities(rows);
+            scenes.work(PUZZLE + name, () -> {
+                change.accept(step);
+                game.accept(read);
+            });
             scenes.frame("puzzle frame");
         });
     }
@@ -183,10 +192,10 @@ final class MomentScenes {
         return rows;
     }
 
-    /** A room of 17 x 17 with walls, one opening, and a fish that slides somewhere else every fourth step. */
+    /** A room of 17 x 17 with walls, one opening, and a fish that is hit every two seconds or so. */
     private List<SeenEntity> icePath(int step) {
         List<SeenEntity> rows = new ArrayList<>();
-        int stop = step / 4 % 5;
+        int stop = step / 12 % 5;
         rows.add(new SeenEntity(1, SeenEntity.BODY, "minecraft:silverfish", 2 + stop * 3 + .5, 71, 14.5, .4, .3));
         for (int i = 0; i < 17 * 17; i++) {
             int x = i % 17, z = i / 17;
@@ -214,11 +223,11 @@ final class MomentScenes {
         return rows;
     }
 
-    /** Boxes of 3 x 3 x 3 planks; one of them stands somewhere else every fourth step. */
+    /** Boxes of 3 x 3 x 3 planks; one of them is pushed every two seconds or so. */
     private List<SeenEntity> boulder(int step) {
         String board = "......." + "......#" + "######." + "......." + "#......" + ".######" + ".......";
         List<SeenEntity> rows = new ArrayList<>();
-        int moved = 28 + step / 4 % 4;
+        int moved = 28 + step / 12 % 4;
         for (int i = 0; i < 49; i++) {
             if (i == 28 ? moved != 28 : board.charAt(i) != '#' && i != moved) {
                 continue;
@@ -305,7 +314,7 @@ final class MomentScenes {
         scenes.hold("", drill);
         areas.scene("mining.pickobulus_blocks", STEPS, step -> {
             scenes.feet = new Vec3(step % 20 * .3, 70, .5);
-            seen = step;
+            seen = step / 4;
             if (step % 4 == 0) {
                 scenes.target = new TargetBlock("minecraft:gold_ore", new Vec3(4 + step / 12, 70, 3));
             }
@@ -400,5 +409,87 @@ final class MomentScenes {
 
     private boolean hunt() {
         return game.session().values().get(Id.of("world.hoppity_hunt_active")).isPresent();
+    }
+
+    /** Six piles that get built, once all supplies are in. */
+    private void ballista() {
+        scenes.join("mini38A", "kuudra", "Kuudra's Hollow (T5)");
+        scenes.say("", "[NPC] Elle: The supplies are in the lava!");
+        for (int i = 1; i <= 6; i++) {
+            scenes.say("", "Ash recovered one of Elle's supplies! (" + i + "/6)");
+        }
+        areas.scene("combat.kuudra_build_percent", STEPS, step -> {
+            scenes.feet = new Vec3(step % 20 * .3, 70, .5);
+            scenes.tick("build tick");
+            if (step % 4 == 0) {
+                List<SeenEntity> rows = new ArrayList<>(AreaScenes.crowd(step, 15, 4, 0, "[Lv400] Blaze"));
+                for (int i = 0; i < 6; i++) {
+                    rows.add(new SeenEntity(20 + i, SeenEntity.NAME_TAG, i < step / 24 ? "Complete!" : i == 5
+                            ? "Building Progress " + step * 100 / STEPS + "% (3 Players Helping)"
+                            : "Progress " + (step + i * 7) % 100 + "%", i * 5, 72, 6, 0, 0));
+                    rows.add(new SeenEntity(30 + i, SeenEntity.NAME_TAG, "Sneak and punch to build!", i * 5, 71.7, 6, 0, 0));
+                }
+                scenes.accept("build mobs", areas.entities(rows));
+            }
+            scenes.frame("build frame");
+        });
+    }
+
+    /** A protector and then a dragon, whose health and the player's damage the sidebar repeats all the time. */
+    private void nest() {
+        scenes.join("mini39A", "combat_3", "Dragon's Nest");
+        scenes.accept("", AreaScenes.tab("Area: The End", "Protector: Stage: 3", ""));
+        scenes.say("", "☬ You placed a Summoning Eye! (2/8)");
+        scenes.say("", "☬ The Old Dragon has spawned!");
+        scenes.say("", "BEWARE - An End Stone Protector has risen!");
+        Set<Object> damage = new HashSet<>();
+        areas.scene("protector.hp", STEPS, step -> {
+            scenes.feet = new Vec3(step % 20 * .3 - 650, 70, -300);
+            scenes.tick("nest tick");
+            if (step % 4 == 0) {
+                scenes.accept("nest sidebar", new Facts.Scoreboard(GameText.of("SKYBLOCK"), AreaScenes.texts(
+                        " Late Winter 12th", " 6:30pm ☽", " ⏣ Dragon's Nest", "",
+                        (step < STEPS * 2 / 3 ? "Protector" : "Dragon") + " HP: "
+                                + String.format(Locale.ROOT, "%,d", 5_000_000 - step * 20_000) + " ❤",
+                        "Your Damage: " + String.format(Locale.ROOT, "%,d", step * 9_000) + ".5", "", "www.hypixel.net")));
+                scenes.accept("nest mobs", areas.entities(AreaScenes.crowd(step, 30, 4, 0, "[Lv55] Zealot")));
+            }
+            game.session().values().get(Id.of("dragon.fight_damage")).ifPresent(damage::add);
+            scenes.frame("nest frame");
+        });
+        if (damage.size() < 2) {
+            throw new IllegalStateException("The dragon's fight does not follow the sidebar: " + damage);
+        }
+    }
+
+    /** The mouse goes over the inventory and rests on each item. The game asks for the same tooltip again every frame. */
+    private void hover() {
+        scenes.join("mini40A", "hub", "Village");
+        scenes.fill();
+        var tooltips = game.services().tooltips();
+        Set<Object> lines = new HashSet<>();
+        for (int step = 0; step < STEPS; step++) {
+            scenes.counted = step >= Scenes.SETTLE;
+            scenes.tick("");
+            var item = step % 9 == 0 ? pet(step) : Scenes.item(step % 16, step);
+            boolean shift = step % 2 == 0;
+            for (String work : List.of("hover", "hover unchanged", "hover unchanged")) {
+                scenes.work(work, () -> {
+                    tooltips.ownedEdits(item, shift);
+                    tooltips.priceCard(item);
+                    lines.add(tooltips.ownedLinesBesideCard(item, shift));
+                });
+            }
+        }
+        scenes.counted = false;
+        if (lines.size() < 2) {
+            throw new IllegalStateException("No tooltip says anything");
+        }
+    }
+
+    private static SkyblockItem pet(int step) {
+        return ItemReader.read(Map.of("id", "PET", "petInfo", "{\"type\":\"GRIFFIN\",\"active\":false,\"exp\":"
+                + (1_353_230 + step * 1_000) + ".0,\"tier\":\"LEGENDARY\"}"), "[Lvl 60] Griffin",
+                List.of("Combat Pet", "", "LEGENDARY"), 1).orElseThrow();
     }
 }

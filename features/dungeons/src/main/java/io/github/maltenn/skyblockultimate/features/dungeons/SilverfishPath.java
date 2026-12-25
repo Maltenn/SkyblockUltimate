@@ -213,7 +213,7 @@ public final class SilverfishPath implements Feature {
             missing("unreadable");
             return;
         }
-        var snapshot = SilverfishScan.snapshot(mobs.blocks(), mobs::blockAbove, mobs.blockAboveAvailable(),
+        var snapshot = SilverfishScan.snapshot(signature, mobs.blocks(), mobs::blockAbove, mobs.blockAboveAvailable(),
                 mobs.bodies(), player);
         // A second identical frame is meaningful only while waiting for a stop.
         if (!"sliding".equals(status) && snapshot.equals(signature)) return;

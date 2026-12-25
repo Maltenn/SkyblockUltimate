@@ -30,18 +30,25 @@ import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
+import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.BlockBroken;
+import io.github.maltenn.skyblockultimate.api.world.BlockChanged;
+import io.github.maltenn.skyblockultimate.api.world.BlockUsed;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.api.world.ParticleSeen;
+import io.github.maltenn.skyblockultimate.api.world.ParticleSent;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -145,6 +152,14 @@ class BudgetTest {
         for (String work : Budget.PLAY.keySet()) {
             assertTrue(shares.counts().getOrDefault(work, 0L) > 0, "the scenes no longer hold any \"" + work + "\"");
         }
+        for (String work : Budget.MOMENTS.keySet()) {
+            assertTrue(shares.counts().getOrDefault(work, 0L) > 0, "the scenes no longer hold any \"" + work + "\"");
+        }
+        for (String terminal : MomentScenes.TERMINALS) {
+            for (String kind : Budget.TERMINALS.keySet()) {
+                assertTrue(shares.counts().getOrDefault(MomentScenes.TERMINAL + terminal + kind, 0L) > 0, terminal + kind);
+            }
+        }
         for (String island : TourScenes.ISLANDS) {
             for (String kind : Budget.ISLANDS.keySet()) {
                 assertTrue(shares.counts().getOrDefault(TourScenes.AT + island + " " + kind, 0L) > 0, island + " " + kind);
@@ -163,6 +178,21 @@ class BudgetTest {
             for (String kind : Budget.GUIDES.keySet()) {
                 assertOwner(shares, GuideScenes.GUIDE + seen.getKey() + " " + kind, seen.getValue());
             }
+        }
+        for (var seen : List.of(Map.entry("terminal order", "dungeons.terminal_order"),
+                Map.entry("terminal colour", "dungeons.terminal_color"), Map.entry("terminal starts with", "dungeons.terminal_text"),
+                Map.entry("terminal panes", "dungeons.terminal_lights"),
+                Map.entry("terminal same colour", "dungeons.terminal_same_color"), Map.entry("puzzle ice fill", "dungeons.ice_fill"),
+                Map.entry("puzzle ice path", "dungeons.silverfish"), Map.entry("puzzle creeper", "dungeons.creeper"),
+                Map.entry("puzzle boulder", "dungeons.boulder"), Map.entry("goldor block", "dungeons.simon_says"),
+                Map.entry("goldor mobs", "dungeons.devices"), Map.entry("goldor tick", "dungeons.tick_timers"),
+                Map.entry("dragon tick", "dungeons.m7_dragons"), Map.entry("commission tab", "mining.commissions"),
+                Map.entry("commission mobs", "mining.commission_target"), Map.entry("commission tick", "mining.pickobulus"),
+                Map.entry("shaft mobs", "mining.mineshaft_marks"), Map.entry("hotspot mobs", "fishing.hotspots"),
+                Map.entry("hotspot tick", "combat.deployables"), Map.entry("egg tick", "world.hoppity_eggs"),
+                Map.entry("build mobs", "combat.kuudra_build"), Map.entry("nest sidebar", "combat.dragon_profit"),
+                Map.entry("hover", "items.pet_xp"))) {
+            assertOwner(shares, seen.getKey(), seen.getValue());
         }
         assertOwner(shares, "role tick", "dungeons.roles");
         assertOwner(shares, "role tick", "dungeons.map");
@@ -187,7 +217,10 @@ class BudgetTest {
     /** Reads every stack again on each change, looks at lore while drawing, and does heavy work for each mob update. */
     private static void wasteful(FeatureContext context) {
         context.on(InventorySnapshot.class, snapshot -> read(snapshot.slots().values()));
-        context.on(MobsUpdated.class, event -> read(sample()));
+        context.on(MobsUpdated.class, event -> {
+            read(sample());
+            read(sample());
+        });
         context.on(PricesUpdated.class, event -> read(sample()));
         context.on(ParticleSeen.class, event -> read(sample()));
         context.own(context.service(Values.class).observe(SkyblockValues.HELD_ITEM, item -> read(sample())));
@@ -214,7 +247,17 @@ class BudgetTest {
             return ChatFilter.Decision.KEEP;
         }));
         context.on(SidebarChanged.class, event -> read(sample()));
+        context.on(TabWidgetChanged.class, event -> read(sample()));
+        context.own(context.service(ChatPatterns.class).on(context.featureId(),
+                TextPattern.of("chat.test.waste", ".*", "Anything"), match -> everyExpression()));
         context.on(BlockBroken.class, event -> read(sample()));
+        context.on(BlockChanged.class, event -> read(sample()));
+        context.on(BlockUsed.class, event -> read(sample()));
+        context.on(ParticleSent.class, event -> read(sample()));
+        context.own(context.service(Tooltips.class).add(context.featureId(), item -> {
+            read(sample());
+            return List.of();
+        }));
         // A card made again each tick, since a value it reads never stays the same.
         var ticks = context.own(context.service(Values.class).publish(TICKS));
         context.scheduler().every(1, () -> {
@@ -256,15 +299,13 @@ class BudgetTest {
         List<String> over = overInBytes(Bench.scenes(folder, 0, waste()));
         for (String work : List.of("inventory change", "diana inventory", "rift inventory", "player slots",
                 "player slots unchanged", "player slots, menu", "player slots, menu unchanged", "diana mobs", "rift mobs",
-                "diana prices", "diana burrow")) {
+                "diana prices", "diana burrow", "diana held item")) {
             assertTrue(over.stream().anyMatch(line -> line.startsWith("test.waste, each \"" + work + "\"")), work + over);
         }
         for (String work : Budget.AREAS.keySet()) {
             String owner = work.endsWith(", panel") ? AreaScenes.PANELS.toString() : "test.waste";
             assertTrue(over.stream().anyMatch(line -> line.startsWith(owner + ", each \"" + work + "\"")), work + over);
         }
-        assertTrue(over.stream().anyMatch(line -> line.startsWith(Scenes.HELD + ", each \"diana held item\"")),
-                over.toString());
         assertTrue(length > 0);
     }
 
@@ -282,7 +323,7 @@ class BudgetTest {
                 missed.add(work);
             }
         }
-        System.out.println("MISSED " + missed.size() + " of " + shares.counts().size() + " " + missed);
+        assertEquals(List.of(), missed);
         assertTrue(shares.owners().values().stream().flatMap(List::stream)
                 .anyMatch(cost -> cost.owner().equals(ReplayHarness.BACKGROUND)));
         assertTrue(over.stream().noneMatch(line -> line.startsWith(ReplayHarness.BACKGROUND.toString())));
