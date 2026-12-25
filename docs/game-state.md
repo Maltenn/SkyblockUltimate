@@ -730,7 +730,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `cooldowns.on_cooldown` | observed | `This ability is on cooldown for 4s.` · Skyblocker AbilityFilter.java |
 | `cooldowns.charge` | observed | `No more charges, next one in 1.5s!` · Skyblocker AbilityFilter.java |
 | `actionbar.skill_xp` | verified | testkit recordings/live · `+14.9 Combat (720,909,385/0)`, `+12.5 Farming (1,234.5/50,000)`, `+3 Mining (45.2%)` |
-| `mob.name` | observed | SkyHanni MobFilter.kt, Feesh EntityUtils.kt, SBO OverlayExamples.kt · `[Lv90] Zombie 2,000/2,000❤`, `☠ Voidgloom Seraph 15M❤` · fixed · Separate tiers, hit shields, frames, bars and health. Ignore the F5 intro label |
+| `mob.name` | observed | SkyHanni MobFilter.kt, MobFinder.kt, Feesh EntityUtils.kt, SBO OverlayExamples.kt · `[Lv90] Zombie 2,000/2,000❤`, `☠ Voidgloom Seraph 15M❤` · fixed · Separate tiers, hit shields, frames, bars and health. The Demonlord's demons are in circled letters (`ⓆⓊⒶⓏⒾⒾ`). Ignore the F5 intro label |
 | `mob.spawned_by` | observed | SkyHanni MobFilter.kt · `Spawned by: Player` · `Ernor's SLAYER BOSS`, `cutelybarks' SLAYER BOSS`, legacy `Spawned by: Me` · fixed · Read possessive owner tags, including names ending in s |
 | `world.fishing.bite_marker` | observed | SkyHanni FishingHookDisplay.kt · `!!!`, `1.2`, `0.5` |
 | `world.deployable.timer` | observed | SkyHanni Deployable.kt, Feesh DeployablesTimer.kt, live capture 2026-12-17 · `Radiant 32s`, `Mana Flux 60s`, `Umberella 298s`, `Black Hole 179s`, and `Black Hole` alone in its first second |
@@ -3136,6 +3136,7 @@ confidence beside the declaration. Shared entries use the domain catalogue.
 | `chat.combat.slayer_rng` | SkyHanni SlayerRngMeterDisplay.kt | OBSERVED | fixed | Scale fractional k/M values |
 | `menu.combat.slayer_rng` | SkyHanni SlayerRngMeterDisplay.kt | OBSERVED | matched | Retained and tested |
 | `menu.combat.slayer_rng_selected` | SkyHanni SlayerRngMeterDisplay.kt | OBSERVED | fixed | Allow decoration while excluding NOT SELECTED |
+| `menu.combat.slayer_rng_selectable` | Our 2026-12-17 recording, SkyHanni SlayerRngMeterDisplay.kt reads the same page | OBSERVED | added | `Click to select!`. A meter page with these, no `SELECTED` and no drop on its own button has nothing selected |
 | `menu.combat.slayer_rng_progress` | SkyHanni TestCopyRngMeterValues.kt | OBSERVED | fixed | Scale fractional k/M values. The selected drop has its amounts under `Progress: 10.5%` (`menu.combat.slayer_rng_percent`) |
 | `menu.combat.slayer_rng_none` | SkyHanni RngMeterInventory.kt | OBSERVED | fixed 2026-12-21 | Contains-style match on the no-drop-selected line |
 | `chat.combat.slayer_rng_changed` | SkyHanni SlayerRngMeterDisplay.kt | OBSERVED | added | `You set your Revenant Horror RNG Meter to drop Matcha Dye!` ends the reminder for an empty meter |
@@ -3476,6 +3477,8 @@ Also reuses `chat.fishing.treasure`, `chat.fishing.double_hook(_alt)`, `chat.fis
 | --- | --- | --- |
 | `mob.combat.slayer_line_mob` | observed | SkyHanni HideMobNames.kt (slayer.hidemobname) · `Crypt Ghoul` |
 | `mob.combat.sven_pup` | observed | Skyblocker EntityRenderDispatcherMixin.java (hideSvenPupNametag) · `Sven Pup` |
+| `mob.combat.sven_chief` | observed | SkyHanni WolfSlayerFeatures.kt · `Warrior Wolf`, `Ranger Wolf`, `Howling Wolf`, `Explosive Wolf` beside Packmaster Soul |
+| `mob.combat.demonlord_demon` | observed | SkyHanni MobFinder.kt · `ⓆⓊⒶⓏⒾⒾ`, `ⓉⓎⓅⒽⓄⒺⓊⓈ`, in circled letters |
 | `mob.combat.sven_pups` | unverified | `Sven Pup`, `Alpha Chief Pup`, `Alpha Pup` · no reference for the tags since 0.28, the names follow the boss menu · Record `sven` |
 | `sidebar.combat.slayer_area` | observed | SkyHanni SlayerApi.kt (checkTypeForCurrentArea) · `Graveyard` (sidebar spellings on the `slayer_wrong` playtest step) |
 | `menu.combat.slayer_not_spawnable` | observed | SkyHanni BlockNotSpawnable.kt (slayer.notspawnable) · `Doesn't exist here!` |
