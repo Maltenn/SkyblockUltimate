@@ -68,7 +68,7 @@ and any Pity menu title in `glacite`. The tab fraction itself is observed.
 | `mining.corpse_profit` | Dwarven Mines and mineshafts | Frozen Corpse profit by type, key costs, valuable drops and a hover breakdown |
 | `mining.gem_profit` | Crystal Hollows, Dwarven Mines and mineshafts | [Gemstone profit](#gemstone-profit-348), active and live rates, Pristine share and sell tiers |
 | `mining.ability` | mining islands | `You used your … Pickaxe Ability!` starts the countdown, `… is now available!` ends it and teaches the real cooldown (Sky Mall, fuel tanks and pets included); the `Pickaxe Ability` widget is read too. A small line without a sound when ready |
-| `mining.events` | mining islands | `⚑ The … event starts in 20 seconds!` (alert off by default, chat and card say it), `… STARTED!` / `… ENDED!`, elapsed time. Rare alerts: Golden/Diamond Goblin, Fallen Star with the place, Powder Ghast with the place, mineshaft portal, Worm/Scatha |
+| `mining.events` | mining islands | `⚑ The … event starts in 20 seconds!` (alert off by default, chat and card say it), `… STARTED!` / `… ENDED!`, time left. An event that already runs when you join, or that you warp into, is read from the tab list (`Mining Event: …`, `Ends in: …`, needs the Event widget), without an alert. Rare alerts: Golden/Diamond Goblin, Fallen Star with the place, Powder Ghast with the place, mineshaft portal, Worm/Scatha |
 | `mining.goblins` | mining islands | Dwarven raid panel, alerts and Superprotectrons. Personal Golden and Diamond Goblin countdown and distance on all three islands. |
 
 Values (all in `/sbu values`, usable in rules and custom widgets): `mining.commissions`,
@@ -76,7 +76,7 @@ Values (all in `/sbu values`, usable in rules and custom widgets): `mining.commi
 `mining.commission_target`, `mining.commission_target_kind`, `mining.commission_targets`,
 `mining.commission_target_near`, `mining.commission_target_unknown`,
 `mining.powder_<mithril|gemstone|glacite>[_session|_per_hour]`, `mining.forge`, `mining.forge_ready`,
-`mining.forge_next`, `mining.ability`, `mining.ability_left`, `mining.event`, `mining.event_elapsed`,
+`mining.forge_next`, `mining.ability`, `mining.ability_left`, `mining.event`, `mining.event_elapsed`, `mining.event_left`,
 `mining.event_soon`. Triggers: `mining.commission_done` (`name`), `mining.forge_ready` (`item`),
 `mining.commission_target_changed` (`target`, `kind`, `commission`),
 `mining.commission_target_near` (`target`, `count`), `mining.event` (`name`, `state`), `mining.rare` (`what`).
@@ -91,6 +91,28 @@ Metal Detector values under `mining.metal_` include `state`, `distance` (metres)
 `x`, `y`, `z` (chest block), `error`, `hint`, `found_session` and `last_seconds`. Triggers with the same
 prefix are `solved` (x, y, z, readings, error, learned), `found` (seconds, readings), `failed`
 (reason `restarted`) and `all_tools`. Fire `mining.metal_reset` to clear the session.
+
+## Mined blocks
+
+Mining islands break blocks on the server ([game/mining.md](game/mining.md)), so the client's own break event
+(`BlockBroken`, a prediction) may never come. Mining features therefore listen to the experimental
+`api.world.BlockMined`, which works either way and tells each block once (`MinedBlocks` in `domain`):
+
+- **Predicted:** the client breaks the block itself. If the server refuses and breaks it later, or confirms it, it stays one block.
+- **By the server:** the server turns a block into air or bedrock, Mithril into Titanium or stone into a treasure chest, and you were
+  digging that very block within the last 750 ms. Digging is the first hit and every tick the button is held on the block, so
+  the answer still counts when a slow connection brings it after you moved on to the next block.
+
+Blocks taken away anywhere else are another player's or Mining Spread's and are not told. A block that grew back counts again.
+It comes before the `BlockChanged` of the same block. If another player finishes the very block you are digging, it counts as yours:
+nothing the client receives tells the two apart.
+
+SkyHanni (`MiningApi.kt`, `PowderChestTimer.kt`) reads the server's changes on these islands and finds the ore still in place when they
+arrive, so there the second way is the expected one. SkyHanni also waits for the break sound, and its own setting warns that the sounds
+may not arrive; we need none. It also shows that the spread blocks go before the player's own, which Flowstate and the spread map allow for.
+
+Used by gemstone profit, Flowstate, the spread map, Mineshafts (`count_breaks`), Dark Monoliths, treasure chests, Glacite gem veins,
+the Puzzler and Hollows veins. **Not checked live by us:** step 9 of `/sbu playtest start quick` (mine one gem vein) shows it at once.
 
 ## Crystal Nucleus (314)
 
@@ -471,7 +493,7 @@ Settings under `mining.mineshaft` include `pity` (card), `pity_alert`, `pity_ste
 `/pity` title and lore, spawn chat and widget reset order, sidebar area names, weights, perk
 bonuses, portal lifetime and entrance closure timing. Check whether a lobby swap preserves
 the shaft server ID. Look for a closure title or chat line to key later and learn the duration.
-Record with `count_breaks` on to see whether `BlockBroken` fires in the Tunnels.
+Record with `count_breaks` on to see whether mined blocks count in the Tunnels ([mined blocks](#mined-blocks)).
 
 Outside #334 are shaft type and counts since each type (record sidebar or instance ID first),
 [Mineshaft markers](#mineshaft-markers-miningmineshaft_marks), and independent block counting (needs a
@@ -645,7 +667,7 @@ Use `/sbu record` in the Crystal Hollows. Mine with a Gemstone Sack for three mi
 summaries including a long one with “and N other items”, then mine without the sack for one minute.
 Withdraw 64 Rough of one gem with `/gfs`, craft a Flawed with enough Rough, deposit manually and
 stop. Capture inventory changes, a Pristine line (wording, glyph and count format), the drill type
-and whether `BlockBroken` fires with the expected glass or pane id. Repeat in the Glacite Tunnels
+and whether the block count rises with every glass block or pane. Repeat in the Glacite Tunnels
 or a gemstone mineshaft to check Onyx, Aquamarine, Citrine and Peridot names. The patterns are observed.
 Conversion assumptions and transfer timing await this recording.
 
@@ -930,8 +952,8 @@ everyday chat filter are unchanged. The manager handles the `/sbu playtest` step
 Use `/sbu record` in the Crystal Hollows. Mine until two chests spawn, open one
 and stand nearby while the other expires. Walk away from a third and collect a
 structure loot chest. Capture the discovery line, both headers, reward formats
-and closing separator. Check whether hard stone and gemstone breaks emit
-`BlockBroken`, whether the chest appears at that block or one away, and whether
+and closing separator. Check whether hard stone and gemstone breaks are
+seen ([mined blocks](#mined-blocks)), whether the chest appears at that block or one away, and whether
 its id is `minecraft:chest` or a trapped chest. Check how quickly opening removes
 the block and whether chat arrives first. Repeat nearby expiries to measure the
 median. Treasure spawns in the Dwarven Mines and Glacite Tunnels remain unconfirmed.
@@ -1320,7 +1342,7 @@ break without confirming a reward. Listen for `expired` or fire `reset` to clear
 - Record the exact 26.x prefix, glyphs, count and spacing after formatting is stripped.
 - Mine the marked block to check the start, floor height and direction map.
 - Capture the reward and already-done replies for future success and daily tracking.
-- Check that the predicted local break emits `BlockBroken` on this floor.
+- Check that mining the marked block clears the mark ([mined blocks](#mined-blocks)).
 
 ## Dwarven dailies (#617, `mining.dailies`)
 
@@ -1561,7 +1583,7 @@ Under `mining.fossil_solver_` use `slot` (0 to 53), `chance` and `finish` in per
 ## Flowstate (`mining.flowstate`)
 
 Hold a Flowstate pickaxe, drill or gauntlet in the Dwarven Mines, Crystal Hollows,
-Mineshafts, the End or the Crimson Isle. The card counts predicted breaks of known
+Mineshafts, the End or the Crimson Isle. The card counts [your own breaks](#mined-blocks) of known
 mining blocks and shows the time left. Estimated Mining Speed is the enchantment
 level times the first 200 blocks. The estimate stays separate from Breakpoints
 because Tab may already include it. Expand the card for progress and your best.
@@ -1572,7 +1594,8 @@ updates the estimate. Changing island, sidebar server, profile or counting mode
 ends the streak. Each profile keeps separate live records for the two modes.
 
 With `count_spread` on, matching material within three blocks on each axis and
-500 ms of your break can count as spread. Pickobulus suppresses these changes
+500 ms of your break, or up to 250 ms before it, can count as spread: when the server
+breaks the blocks, it takes the spread ones first. Pickobulus suppresses these changes
 until the result arrives or five seconds pass. Turn this setting off to count
 only direct breaks. Without the block change feed, Pickobulus chat still works.
 
@@ -1589,7 +1612,7 @@ seconds, maxed, best) with the same prefix.
 ### Not verified yet
 
 Record the optional Flowstate step with Tab Stats open. Check whether
-`BlockBroken` fires for every custom mining break, whether spread and Pickobulus
+every custom mining break counts, whether spread and Pickobulus
 count, the bonus per level and the ten-second deadline. Test tool swaps, warps
 and changes of block type. Check the 500 ms and three-block limits at high ping
 and watch for a nearby miner's breaks counted as spread. Note any direct streak
@@ -1987,9 +2010,8 @@ single find goes first. A damaged book starts empty.
 
 Only the five ordinary Hollows zones qualify. The Nucleus, structure areas, unknown
 areas and breaks within 16 blocks of a known structure location are excluded. The seven
-Hollows glass and pane colours come from BlockTable. A break counts when the client predicts it, or
-when the server removes the gem block under your crosshair, because mining islands break blocks on
-the server. Blocks broken by Mining Spread or by other players do not count.
+Hollows glass and pane colours come from BlockTable. Only [blocks you mined](#mined-blocks) count,
+not those of Mining Spread or of other players.
 Stained-glass use on a support excludes adjacent cells in that lobby because the client
 doesn't confirm placement or the clicked face. Identical decorative glass outside known
 structures can still produce a single find.

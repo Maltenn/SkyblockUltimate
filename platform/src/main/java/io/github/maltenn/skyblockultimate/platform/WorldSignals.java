@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.core.Kernel;
 import io.github.maltenn.skyblockultimate.core.world.WornQuietRegistry;
 import io.github.maltenn.skyblockultimate.core.world.WornQuietRegistry.Wearer;
 import io.github.maltenn.skyblockultimate.core.world.SoundQuietRegistry;
+import io.github.maltenn.skyblockultimate.domain.world.MinedBlocks;
 import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
 import io.github.maltenn.skyblockultimate.platform.item.ItemBridge;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
@@ -44,6 +45,7 @@ import net.fabricmc.fabric.api.event.client.player.ClientPlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import io.github.maltenn.skyblockultimate.api.world.EntityAttacked;
 import io.github.maltenn.skyblockultimate.api.world.EntityUsed;
@@ -56,6 +58,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import org.slf4j.LoggerFactory;
 
 /** Optional, read-only client hooks. Each fails independently. */
@@ -68,6 +72,8 @@ public final class WorldSignals implements Particles {
     private final ItemBridge items;
     private final BooleanSupplier active;
     private final IntConsumer attacked;
+    private final MinedBlocks mined;
+    private boolean digFailed;
     private final Map<String, Integer> notes = new HashMap<>();
     private boolean soundFailed;
     private final SoundQuietRegistry quietRules = new SoundQuietRegistry();
@@ -109,11 +115,14 @@ public final class WorldSignals implements Particles {
         }
     }
 
-    WorldSignals(Kernel kernel, ItemBridge items, BooleanSupplier active, IntConsumer attacked) {
+    WorldSignals(Kernel kernel, ItemBridge items, BooleanSupplier active, IntConsumer attacked,
+                 MinedBlocks mined) {
         this.kernel = kernel;
         this.items = items;
         this.active = active;
         this.attacked = attacked;
+        this.mined = mined;
+        mined.seesChanges(blockHookApplied());
         current = this;
         try {
             AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
@@ -160,6 +169,15 @@ public final class WorldSignals implements Particles {
             LoggerFactory.getLogger("skyblockultimate").warn("Entity click callback unavailable", error);
         }
         try {
+            // The first tick of digging a block. An instant break may come back before the tick ends.
+            AttackBlockCallback.EVENT.register((player, level, hand, pos, side) -> {
+                if (player == Minecraft.getInstance().player) dig(pos);
+                return InteractionResult.PASS;
+            });
+        } catch (RuntimeException | LinkageError error) {
+            LoggerFactory.getLogger("skyblockultimate").warn("Block attack callback unavailable", error);
+        }
+        try {
             UseItemCallback.EVENT.register((player, level, hand) -> use(player, hand, false));
             UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
                 try {
@@ -202,6 +220,24 @@ public final class WorldSignals implements Particles {
             });
         } catch (RuntimeException | LinkageError e) {
             disableBreak(e);
+        }
+    }
+
+    /** Holding the button on one block, tick after tick, sends no further attack callback. */
+    static void digTick(Minecraft client) {
+        if (current != null && client.gameMode != null && client.gameMode.isDestroying()
+                && client.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) {
+            current.dig(hit.getBlockPos());
+        }
+    }
+
+    private void dig(BlockPos pos) {
+        if (digFailed || !mined.wanted()) return;
+        try {
+            if (active.getAsBoolean()) mined.digging(corner(pos), System.currentTimeMillis());
+        } catch (RuntimeException | LinkageError error) {
+            digFailed = true;
+            LoggerFactory.getLogger("skyblockultimate").warn("Mined block observations disabled", error);
         }
     }
 
@@ -276,7 +312,7 @@ public final class WorldSignals implements Particles {
 
     public static boolean watchingBlocks() {
         return current != null && !current.changesFailed && Minecraft.getInstance().isSameThread()
-                && !current.blocks.isEmpty() && current.active.getAsBoolean();
+                && (!current.blocks.isEmpty() || current.mined.wanted()) && current.active.getAsBoolean();
     }
 
     static Optional<Vec3> otherHalf(BlockPos pos, Direction facing, ChestType type) {
@@ -298,10 +334,16 @@ public final class WorldSignals implements Particles {
     public static void blockChange(BlockState before, BlockState after, BlockPos pos) {
         try {
             if (before.getBlock() == after.getBlock() || !watchingBlocks()) return;
+            Vec3 at = corner(pos);
+            boolean mining = current.mined.wanted() && current.mined.follows(at);
+            if (!mining && current.blocks.isEmpty()) return;
             String from = blockId(before);
             String to = blockId(after);
+            long now = System.currentTimeMillis();
+            // First, so that a listener of both knows its own block before it sees the change.
+            if (mining) current.mined.changed(from, to, at, now);
             if (current.blocks.containsKey(from) || current.blocks.containsKey(to)) {
-                current.kernel.events().post(new BlockChanged(from, to, corner(pos), System.currentTimeMillis()));
+                current.kernel.events().post(new BlockChanged(from, to, at, now));
             }
         } catch (RuntimeException | LinkageError error) {
             disableChanges(error);
@@ -311,6 +353,7 @@ public final class WorldSignals implements Particles {
     public static void disableChanges(Throwable error) {
         if (current == null || current.changesFailed) return;
         current.changesFailed = true;
+        current.mined.seesChanges(false);
         LoggerFactory.getLogger("skyblockultimate").warn("Block changes disabled", error);
     }
 

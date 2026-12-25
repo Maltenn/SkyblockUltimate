@@ -29,14 +29,27 @@ class FlowStreakTest {
     @Test
     void spreadRequiresNearbyDirectHitAndNeverRefreshes() {
         assertFalse(run.spread(edge, "Ore", 0));
-        run.own(origin, "Ore", 0);
-        assertFalse(run.spread(origin, "Ore", 1));
-        assertFalse(run.spread(edge, "Stone", 2));
-        assertFalse(run.spread(new Vec3(0, 4, 0), "Ore", 3));
-        assertTrue(run.spread(edge, "Ore", 500));
-        assertFalse(run.spread(new Vec3(1, 1, 1), "Ore", 501));
-        assertFalse(run.own(edge, "Ore", 600));
-        assertEquals(2, run.expire(10000).orElseThrow().blocks());
+        run.own(origin, "Ore", 300);
+        assertFalse(run.spread(origin, "Ore", 301));
+        assertFalse(run.spread(edge, "Stone", 302));
+        assertFalse(run.spread(new Vec3(0, 4, 0), "Ore", 303));
+        assertTrue(run.spread(edge, "Ore", 800));
+        assertFalse(run.spread(new Vec3(1, 1, 1), "Ore", 801));
+        assertFalse(run.own(edge, "Ore", 900));
+        assertEquals(2, run.expire(10300).orElseThrow().blocks());
+    }
+
+    @Test
+    void spreadJustBeforeTheBreakCountsOnce() {
+        run.spread(edge, "Ore", 0);
+        run.spread(new Vec3(1, 0, 0), "Stone", 100);
+        run.spread(new Vec3(0, 4, 0), "Ore", 100);
+        run.own(origin, "Ore", FlowStreak.BEFORE);
+        assertEquals(2, run.blocks(FlowStreak.BEFORE));
+        assertFalse(run.spread(edge, "Ore", 300));
+        assertEquals(100, run.tenths(FlowStreak.BEFORE));
+        run.own(new Vec3(0, 1, 0), "Ore", 1000);
+        assertEquals(3, run.blocks(1000));
     }
 
     @Test

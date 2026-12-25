@@ -462,7 +462,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         services.setVisibleBlocks(visibleBlocks);
         services.setDungeonMaps(dungeonMaps);
         WorldSignals signals = new WorldSignals(kernel, itemHooks.bridge(), () -> session.context().onSkyblock(),
-                id -> session.mobs().attacked(id));
+                id -> session.mobs().attacked(id), session.minedBlocks());
         services.setParticles(signals);
         services.setSounds(signals.sounds());
         services.setBlockChanges(signals.blockChanges());
@@ -790,6 +790,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             BlockLookHook.tick(services.blockLooks(),
                     client.level != null && client.player != null && session.context().onSkyblock());
             if (visibleBlocks != null) visibleBlocks.tick(client);
+            WorldSignals.digTick(client);
             SteadyBlockHook.tick(services.steadyBlocks(), session.context().onSkyblock());
             RenderLimitHook.tick(client);
             UnseenWork.tick(client);

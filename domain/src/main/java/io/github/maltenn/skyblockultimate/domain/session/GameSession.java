@@ -21,6 +21,9 @@ import io.github.maltenn.skyblockultimate.api.skyblock.MetalPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.DancePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.DungeonBossPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.TitleShown;
+import io.github.maltenn.skyblockultimate.api.event.EventPriority;
+import io.github.maltenn.skyblockultimate.api.world.BlockBroken;
+import io.github.maltenn.skyblockultimate.api.world.BlockMined;
 import io.github.maltenn.skyblockultimate.api.world.BorderWarning;
 import io.github.maltenn.skyblockultimate.api.skyblock.NucleusPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.HollowsPatterns;
@@ -69,6 +72,7 @@ import io.github.maltenn.skyblockultimate.domain.text.FactoryCatalog;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import io.github.maltenn.skyblockultimate.domain.text.UnparsedReport;
 import io.github.maltenn.skyblockultimate.domain.world.BiteMarker;
+import io.github.maltenn.skyblockultimate.domain.world.MinedBlocks;
 import io.github.maltenn.skyblockultimate.domain.world.MobReader;
 import io.github.maltenn.skyblockultimate.domain.world.MobState;
 import java.time.InstantSource;
@@ -99,6 +103,7 @@ public final class GameSession {
     private static final Id MENU = Id.of("domain.menu");
     private static final Id ACTION_BAR = Id.of("domain.actionbar");
     private static final Id MOBS = Id.of("domain.mobs");
+    private static final Id BLOCKS = Id.of("domain.blocks");
 
     private final Kernel kernel;
     private final ChatDispatcher chat;
@@ -111,6 +116,7 @@ public final class GameSession {
     private final ProfileState profile;
     private final ActionBarState actionBarState;
     private final MobState mobs;
+    private final MinedBlocks minedBlocks;
     private final PublishedValues contextValues;
     private final PublishedValues networkValues;
     private String environment;
@@ -272,6 +278,9 @@ public final class GameSession {
         this.mobs = new MobState(new MobReader(patterns), kernel.events());
         actionBarState.onCombatXp(mobs::combatXpShown);
         kernel.services().register(Mobs.class, mobs);
+        this.minedBlocks = new MinedBlocks(kernel.events()::post, () -> kernel.events().hasSubscribers(BlockMined.class));
+        kernel.events().subscribe(BLOCKS, BlockBroken.class, EventPriority.NORMAL,
+                broken -> minedBlocks.predicted(broken.block(), broken.position(), broken.atMillis()));
         profile.listen(chat);
         values.observe(SkyblockValues.PROFILE, next -> {
             if (profileName.isPresent()) {
@@ -387,6 +396,7 @@ public final class GameSession {
                 onHypixel = true;
                 if (location != null && !Objects.equals(location.serverName(), newLocation.serverName())) {
                     guard(MOBS, "mobs", mobs::clear);
+                    minedBlocks.clear();
                     kernel.events().post(new ServerChanged());
                     guard(TAB, "tab list", () -> tab.forgetWidget("Commissions"));
                     guard(TAB, "tab list", () -> tab.forgetWidget("Crystals"));
@@ -530,9 +540,11 @@ public final class GameSession {
             guard(MENU, "menu", menus::leaveSkyblock);
             guard(ACTION_BAR, "action bar", actionBarState::leaveSkyblock);
             guard(MOBS, "mobs", mobs::clear);
+            minedBlocks.clear();
             profile.leaveSkyblock();
         } else if (previous.onSkyblock()) {
             guard(MOBS, "mobs", mobs::clear);
+            minedBlocks.clear();
             guard(SIDEBAR, "sidebar", sidebar::changeIsland);
             guard(TAB, "tab list", tab::changeIsland);
             guard(TAB, "tab list", () -> tab.forgetWidget("Crystals"));
@@ -591,6 +603,11 @@ public final class GameSession {
     /** Text the readers did not recognise, for the debug report. */
     public UnparsedReport unparsed() {
         return unparsed;
+    }
+
+    /** Which blocks the player mined. The platform tells it what the player digs and what the server changes. */
+    public MinedBlocks minedBlocks() {
+        return minedBlocks;
     }
 
     /** The mob reader: {@code platform} asks it whether entities need reading. */
