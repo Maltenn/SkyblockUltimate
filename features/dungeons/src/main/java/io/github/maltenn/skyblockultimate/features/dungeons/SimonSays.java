@@ -223,7 +223,8 @@ public final class SimonSays implements Feature {
         if (watch == null || !BUTTON.equals(event.block())) return;
         var hit = board.cellOf(event.position());
         if (hit.isEmpty()) {
-            if (board.start(event.position())) {
+            // Before the first flash nobody knows where the start button is.
+            if (!board.known() || board.start(event.position())) {
                 seq.started(event.atMillis());
                 redraw();
             }
