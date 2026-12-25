@@ -69,6 +69,16 @@ class CustomProfitTest {
     private double coins(String key) { return values.get(ValueKey.of("profit.mine." + key, Double.class)).orElseThrow(); }
     private CustomProfit.Panel card() { return values.get(CustomProfit.CARD).orElseThrow(); }
 
+    @Test void answersNameTheWordsOfTheHelp() {
+        make("Mine");
+        var modCommands = game.services().modCommands();
+        assertEquals("No /sbu profit nonsense. Try /sbu profit list, or see /sbu help profit", modCommands.run("profit nonsense").text());
+        assertEquals("Type only /sbu profit import", modCommands.run("profit import now").text());
+        // The usual words reach the command as its own, so asking twice still deletes.
+        assertEquals("Type it again within 10 seconds to delete Mine", run("remove Mine"));
+        assertEquals("Deleted Mine", run("remove Mine"));
+    }
+
     @Test void liveModeAreasAndCorrectionsAway() {
         area("Village");
         make("Mine");

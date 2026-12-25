@@ -58,3 +58,5 @@ No setting or feature id changed, no default changed. The area tests and `Settin
 - Starlyn contests said "-120 to your best"; now "120 below your best seen", because only results you read are known.
 - Attributes: the hint says again that Advanced Mode has to be turned on.
 - Barn timer: "Some are older than the timer".
+- Catches per area: "none in 80" is "none in the last 80". The share hint says "Enter fills it in" like its neighbors.
+- Checked and kept: "creatures in range" (the old "players" was wrong), "No Bazaar on this profile".

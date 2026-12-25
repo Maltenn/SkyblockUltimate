@@ -185,7 +185,7 @@ class GuideLineTest {
         command("");
         assertEquals("[SBU] No line yet. Try /sbu line 100 70 -50 or /sbu line and a waypoint's name", chat.getLast());
         command("off");
-        assertEquals("[SBU] There is no line to remove", chat.getLast());
+        assertEquals("[SBU] No line to end", chat.getLast());
         command("0 70 0");
         assertEquals("[SBU] Already there", chat.getLast());
         empty();
@@ -194,7 +194,7 @@ class GuideLineTest {
         command("");
         assertEquals("[SBU] Line to 20 0 · 20 m", chat.getLast());
         command("off");
-        assertEquals("[SBU] Line removed", chat.getLast());
+        assertEquals("[SBU] Line ended", chat.getLast());
         command("20 0");
         int replies = chat.size();
         island("dynamic");

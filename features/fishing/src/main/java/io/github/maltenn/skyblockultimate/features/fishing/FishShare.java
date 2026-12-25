@@ -234,7 +234,7 @@ public final class FishShare implements Feature {
         boolean repeat = line.equals(session.filled);
         boolean absent = outsideParty && channel.equals("party");
         String title = spot ? "Fishing spot" : title(session.last.name());
-        String label = repeat ? "Same as last share: Hypixel may refuse it" : title + " · Enter fills · " + channel;
+        String label = repeat ? "Same as last share: Hypixel may refuse it" : title + " · Enter fills it in · " + channel;
         if (absent) label += " · not in a party";
         return Optional.of(new Hint(label, repeat || absent ? Tone.WARNING : Tone.SUCCESS, Optional.of(line)));
     }

@@ -163,7 +163,7 @@ public final class GuideLine implements Feature {
         switch (result.request()) {
             case GuideLineInput.Status ignored -> reply(track == null ? "No line yet. Try /sbu line 100 70 -50 or /sbu line and a waypoint's name" : status());
             case GuideLineInput.Off ignored -> {
-                reply(track == null ? "There is no line to remove" : "Line removed");
+                reply(track == null ? "No line to end" : "Line ended");
                 clear("command");
             }
             case GuideLineInput.Problem problem -> reply(problem.message());

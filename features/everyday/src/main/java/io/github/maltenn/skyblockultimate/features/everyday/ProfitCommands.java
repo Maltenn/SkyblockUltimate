@@ -67,10 +67,10 @@ final class ProfitCommands implements ModCommands.Command {
         String verb = parts[0].toLowerCase(Locale.ROOT);
         String rest = parts.length == 2 ? parts[1].strip() : "";
         if (verb.isEmpty()) verb = "list";
-        require(WORDS.contains(verb), feature.book.entries.isEmpty() ? START : "Use " + String.join(", ", WORDS)
-                + ". For example /sbu profit list");
+        require(WORDS.contains(verb), feature.book.entries.isEmpty() ? START : "No /sbu profit " + verb
+                + ". Try /sbu profit list, or see /sbu help profit");
         if (verb.equals("list")) {
-            require(rest.isEmpty(), "Use /sbu profit list");
+            require(rest.isEmpty(), "Type only /sbu profit list");
             var lines = new ArrayList<String>();
             for (Spec s : book.entries) lines.add(s.name() + " (price: " + s.price() + ", id: " + s.id() + "): "
                     + String.join(", ", s.items().keySet().stream().map(k -> prices.nameForId(k).orElse(k)).toList()));
@@ -88,7 +88,7 @@ final class ProfitCommands implements ModCommands.Command {
                 drafts.add(rest);
                 return "Now add items: /sbu profit add " + rest + " Coal, or held for the item in your hand" + hint;
             }
-            require(rest.isEmpty(), "Use /sbu profit paste");
+            require(rest.isEmpty(), "Type only /sbu profit import");
             Spec s = ProfitBook.paste(clipboard.read().orElse(""));
             String name = s.name();
             for (int i = 2; !tracker(name).isEmpty() && tracker(name).equalsIgnoreCase(name); i++) {

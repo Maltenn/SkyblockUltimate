@@ -55,3 +55,4 @@ About 280 setting texts, about 100 card and message texts, and 48 new searches (
 
 - Garden texts: no fault that needed a change. Distances say "blocks" here and "m" on the world, mining and fishing cards.
 - `/sbu terrain` answers with `clear`, the word the help shows.
+- Farming speed showed "?, aim for ?" before the first reading; it says "unknown".

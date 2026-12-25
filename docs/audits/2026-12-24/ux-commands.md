@@ -123,3 +123,8 @@ Every command text and answer was read again against the code. Fixed, with tests
 - `/sbu nav reset farm` and `/sbu radial reset farm` reset everything; they now say how to take one away.
 - Capital letters work in `alias`, `todo`, `nav` and `radial`. `/sbu help timer start` shows `timer`. `/sbu compass clear` works.
 - "a what to do" and "an on or off" read as sentences now. `crown`, `veins`, `paths` and `terrain` say the same words as the help.
+- `/sbu profit` named its old words (`delete`, `copy`, `paste`) and every use at once; it now points to the list and the help.
+  Typing `remove` twice still deletes: the test proves it.
+- Checked and left: every click only fills the chat box, so no command runs by one click. `todo clear`, `tag clear`,
+  `alias reset` and `find forget all` run at once without asking: they need Marc's choice (ask first, as `veins clear` does?).
+- Known limit: a player called Add, Remove or Clear is tagged with `/sbu tag add Remove <note>`.

@@ -53,3 +53,4 @@ Longer lines ("needs 80 · you gave 6 · give 4 more") are worth a look at a sma
 - The Excavator card showed the raw key `hud.mining.fossil_profit` as its title. It says "Excavation", and a test reads it.
 - The Wishing Compass row still said "Tracing…" before its first hint.
 - `/sbu veins` answers with `share` and `remove`, the words the help shows.
+- Sharing a place says "Enter fills it in", as the world, fishing and calculator hints do.

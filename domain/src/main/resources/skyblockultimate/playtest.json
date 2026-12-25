@@ -3043,7 +3043,7 @@
             "Line leads to the nearest missing soul",
             "A soul is there, within a block of the mark",
             "Line moves on after you left the second mark",
-            "Details say 18 are not on our list",
+            "Details say 18 are in places we do not know",
             "Card counts up by one after the click",
             "No line or trigger after the warp",
             "Note the exact chat lines and the menu lore"
@@ -4843,7 +4843,7 @@
           "title": "Zone borders",
           "where": "Crystal Hollows",
           "todo": [
-            "Show the Zone border card in /sbu hud",
+            "Show the Zone borders card in /sbu hud",
             "Cross from one zone to another, wait 3 s each side",
             "Go down into the Magma Fields and back up",
             "Walk in and out of the Nucleus on all four sides",
@@ -6320,7 +6320,7 @@
           ],
           "judge": [
             "Offer shows cost and profit",
-            "Stock panel have/need = sacks + inventory",
+            "What you have: have/need = sacks + inventory",
             "Shopping list shows only what is missing",
             "Craft counts crops once and lists only missing ingredients",
             "Visitor log counts one accepted and one refused",
@@ -6606,7 +6606,7 @@
           ],
           "judge": [
             "Do purse steps follow blocks or counter gains?",
-            "Check seeds, both mushrooms, rare crops and the est. marks"
+            "Check seeds, both mushrooms, rare crops and the estimated marks"
           ],
           "features": ["farm-income-sources"],
           "enable": ["garden.farming", "garden.hud", "garden.bps"],

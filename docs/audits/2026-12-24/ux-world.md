@@ -54,3 +54,6 @@ Small behavior fixes, with tests changed where they covered them:
 - `/sbu area` named the switch "Guide line"; it is called "My own guide line".
 - `/sbu paths` answers with `clear`, the word the help shows.
 - The test for `(hub)` in small letters is back beside `(Hub)`.
+- The line ends with one word everywhere: `/sbu line off` says "Line ended" and "No line to end", as `/sbu area off` does.
+- Card lines over 45 letters shortened: the warp card ("No known warp is closer. Using one learns it") and three Diana gear notes.
+- Playtest steps quote the new words (Fairy Souls, Zone borders).
