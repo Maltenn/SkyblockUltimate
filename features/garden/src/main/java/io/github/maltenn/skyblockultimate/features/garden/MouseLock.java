@@ -93,7 +93,7 @@ public final class MouseLock implements Feature {
         Alerts alerts = context.service(Alerts.class);
         context.on(CameraLockToggled.class, event -> {
             if (!camera.available()) {
-                alerts.chat("Mouse lock is unavailable (hook missing). See /sbu diagnostics.");
+                alerts.chat("Mouse lock does not work right now. See /sbu diagnostics.");
             } else if (wanted.active()) {
                 release(event.source());
             } else {
@@ -210,8 +210,8 @@ public final class MouseLock implements Feature {
                     String label = v.get(LOCK_AXES).orElse(null);
                     if (label == null) return Element.EMPTY;
                     return Ui.card(Ui.line(switch (label) {
-                        case "yaw" -> "Yaw locked";
-                        case "pitch" -> "Pitch locked";
+                        case "yaw" -> "Left and right locked";
+                        case "pitch" -> "Up and down locked";
                         default -> "Mouse locked";
                     }));
                 }).preview(LOCK_AXES, "both").build();

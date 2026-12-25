@@ -244,6 +244,6 @@ class ComposterUpgradeTest {
         assertEquals("<1h", ComposterUpgradeCards.shortTime(3599));
         assertEquals("47h", ComposterUpgradeCards.shortTime(47 * 3600));
         assertEquals("2d", ComposterUpgradeCards.shortTime(48 * 3600));
-        assertEquals("99+", ComposterUpgradeCards.shortTime(100 * 86400));
+        assertEquals("99d+", ComposterUpgradeCards.shortTime(100 * 86400));
     }
 }

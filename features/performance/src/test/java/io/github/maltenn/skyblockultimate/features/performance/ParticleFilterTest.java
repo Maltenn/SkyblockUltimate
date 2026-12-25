@@ -137,15 +137,15 @@ class ParticleFilterTest {
 
         registry.report(Stats.NONE);
         harness.ticks(10);
-        assertFalse(ParticleFilter.content(values).toString().contains("Block hook off"));
+        assertFalse(ParticleFilter.content(values).toString().contains("Block pieces not hidden"));
         settings.set(ParticleFilter.CRACKS, true);
-        assertTrue(ParticleFilter.content(values).toString().contains("Block hook off"));
+        assertTrue(ParticleFilter.content(values).toString().contains("Block pieces not hidden"));
     }
 
     @Test
     void preview() {
-        assertEquals(Ui.card(Ui.header("Particles", Ui.chip("busy", Tone.INFO)), List.of(
-                Ui.row("Dropped", "820/s · 64% of all"), Ui.row("Block effects", "40/s"), Ui.row("Kept", "6 watched types"))),
+        assertEquals(Ui.card(Ui.header("Particles", Ui.chip("Crowded island", Tone.INFO)), List.of(
+                Ui.row("Hidden", "820 a second · 64% of all"), Ui.row("Block effects hidden", "40 a second"), Ui.row("Kept", "6 kinds for helpers"))),
                 ParticleFilter.content(ParticleFilter.widget().previewReader()));
     }
 }

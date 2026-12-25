@@ -149,7 +149,7 @@ class ContestRewardsTest {
     @Test void pagesLoadingAndEmptyContents() {
         profile(1);
         open("(1/2) Your Contests", GOLD);
-        assertTrue(render(-1).contains("page 1 of 2 read"));
+        assertTrue(render(-1).contains("Page 1 of 2 read"));
         open("(2/2) Your Contests", SILVER);
         assertFalse(render(-1).contains("page"));
         assertEquals(2L, values.get(UNCLAIMED).orElseThrow());
@@ -157,7 +157,7 @@ class ContestRewardsTest {
         game.accept(new Facts.MenuOpened(1, GameText.of("(1/2) Your Contests"), 54));
         assertEquals(2L, values.get(UNCLAIMED).orElseThrow());
         game.accept(new Facts.MenuContents(1, List.of(BUTTON)));
-        assertTrue(render(-1).contains("page 1 of 2 read"));
+        assertTrue(render(-1).contains("Page 1 of 2 read"));
         assertEquals(1L, values.get(UNCLAIMED).orElseThrow());
         open("Your Contests", BUTTON);
         assertTrue(values.get(UNCLAIMED).isEmpty());
@@ -172,7 +172,7 @@ class ContestRewardsTest {
         assertEquals("B", mark(12).orElseThrow().text().orElseThrow());
         assertTrue(mark(12).orElseThrow().highlight().isEmpty());
         assertTrue(render(10).contains("Platinum in 31k crops"), render(10));
-        assertTrue(render(10).contains("Waiting"));
+        assertTrue(render(10).contains("To claim"));
         assertEquals("", render(49));
         settings.set(TINT, false);
         assertTrue(mark(10).orElseThrow().highlight().isEmpty());
@@ -181,7 +181,7 @@ class ContestRewardsTest {
         settings.set(TINT, true);
         claim(1);
         assertTrue(mark(10).isEmpty());
-        assertFalse(render(10).contains("Waiting"));
+        assertFalse(render(10).contains("To claim"));
         settings.set(HOVER, false);
         assertEquals("", render(10));
         assertTrue(render(-1).contains("Carrot"));

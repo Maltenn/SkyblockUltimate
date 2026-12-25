@@ -113,7 +113,7 @@ public final class FarmWeight implements Feature {
             error = "";
         } catch (IllegalArgumentException ex) {
             table = FarmWeightTable.DEFAULT;
-            error = ex.getMessage() + " · using defaults";
+            error = ex.getMessage() + ". Using the built-in numbers";
         }
     }
 

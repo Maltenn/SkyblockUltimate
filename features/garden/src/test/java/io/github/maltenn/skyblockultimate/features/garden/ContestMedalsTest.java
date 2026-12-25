@@ -104,7 +104,7 @@ class ContestMedalsTest {
         assertTrue(panel().contains("15m at 8.2k/min"));
         now = now.plusSeconds(60);
         farm("Collected 12,300");
-        assertTrue(panel().contains("needs 1.6x pace"), panel());
+        assertTrue(panel().contains("needs 1.6 times your pace"), panel());
         game.accept(new Facts.MenuOpened(2, GameText.of("Other"), 54));
         assertFalse(panel().contains("Medal targets"));
     }

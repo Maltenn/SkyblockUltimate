@@ -22,7 +22,7 @@ record ContestCards(ContestTally tally, ContestBook book) {
         return Ui.card(Ui.row("Claim", card.claim(), Tone.SUCCESS),
                 card.medals().isEmpty() ? Element.EMPTY : Ui.row("Medals", card.medals()),
                 card.last().isEmpty() ? Element.EMPTY : Ui.row("Last", card.last()),
-                !card.seen().isEmpty() ? Ui.row("Seen", card.seen()) : card.tickets() > 0
+                !card.seen().isEmpty() ? Ui.row("List read", card.seen()) : card.tickets() > 0
                         ? Ui.row("Claimed", compact(card.tickets()) + " tickets") : Element.EMPTY);
     }
 
@@ -30,8 +30,8 @@ record ContestCards(ContestTally tally, ContestBook book) {
         var rows = new ArrayList<Element>();
         if (tally.count() > 0) rows.add(Ui.row("Claim", tally.brackets().replace(", ", " · "), Tone.SUCCESS));
         String medals = tally.medals().text();
-        if (!medals.isEmpty()) rows.add(Ui.row("Medals", medals + " waiting"));
-        if (!book.complete) rows.add(Ui.hint("page " + book.page + " of " + book.pages + " read"));
+        if (!medals.isEmpty()) rows.add(Ui.row("Medals", medals + " to claim"));
+        if (!book.complete) rows.add(Ui.hint("Page " + book.page + " of " + book.pages + " read, open the rest"));
         int index = 0;
         for (var row : tally.rows()) {
             if (index >= limit) break;
@@ -47,7 +47,7 @@ record ContestCards(ContestTally tally, ContestBook book) {
         if (tally.claimedMedals() > 0) claimed.add(compact(tally.claimedMedals()) + " medals");
         if (tally.bits() > 0) claimed.add(compact(tally.bits()) + " Bits");
         if (claimed.length() > 0) rows.add(Ui.row("Claimed", claimed.toString()));
-        if (tally.likely() > 0) rows.add(Ui.row("Likely", "+" + tally.likely() + " since last look"));
+        if (tally.likely() > 0) rows.add(Ui.row("Probably", "+" + tally.likely() + " since last look"));
         if (rows.isEmpty()) return Element.EMPTY;
         return Ui.card(tally.count() == 0 ? Ui.header("Contests")
                 : Ui.header("Contests", Ui.chip(tally.count() + " to claim", Tone.SUCCESS)), rows);
@@ -59,7 +59,7 @@ record ContestCards(ContestTally tally, ContestBook book) {
         rows.add(Ui.row("When", LOCAL.format(start)));
         if (e.score().isPresent()) rows.add(Ui.row("Score", score(e.score().getAsLong()) + " crops"));
         int next = e.bracket().map(Enum::ordinal).orElse(Bracket.values().length) - 1;
-        if (next < 0) rows.add(Ui.row("Next", "Top bracket"));
+        if (next < 0) rows.add(Ui.row("Next", "Highest medal reached"));
         else if (e.score().isPresent()) {
             var target = Bracket.values()[next];
             var required = e.thresholds().get(target);
@@ -76,7 +76,7 @@ record ContestCards(ContestTally tally, ContestBook book) {
         }
         if (best >= 0) rows.add(best == e.score().orElse(-1) ? Ui.chip("Best", Tone.SUCCESS)
                 : Ui.row("Best", score(best) + " crops"));
-        if (e.claimable()) rows.add(Ui.chip("Waiting", Tone.SUCCESS));
+        if (e.claimable()) rows.add(Ui.chip("To claim", Tone.SUCCESS));
         String title = e.crop() + " · " + SkyblockCalendar.at(start).dateText();
         return Ui.card(e.bracket().isPresent() ? Ui.header(title, Ui.chip(e.bracket().get().title(), Tone.ACCENT))
                 : Ui.header(title), rows);

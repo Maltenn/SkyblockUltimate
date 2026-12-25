@@ -132,7 +132,7 @@ class GardenShopsTest {
         var sky = menu("SkyMart Tools", a, item("C", "Cost", "1 Brass", "Jacob's Ticket x32"),
                 item("D", "Cost", "2 Brass"), item("B", "Cost", "10 Brass", "???"));
         String text = panel(sky);
-        for (String token : List.of("short 7", "1 unread", "1 no resale", "no price: Jacob's Ticket")) {
+        for (String token : List.of("7 more needed", "1 not readable", "1 not sellable", "no price for Jacob's Ticket")) {
             assertTrue(text.contains(token), text);
         }
         var book = new ShopBook();

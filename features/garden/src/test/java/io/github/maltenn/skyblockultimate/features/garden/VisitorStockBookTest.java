@@ -64,7 +64,7 @@ class VisitorStockBookTest {
         var row = r.visitors().get("Sam").rows().getFirst();
         assertEquals(2, row.missing());
         assertEquals("Duke", row.shared());
-        assertEquals("Sacks not read", row.flag());
+        assertEquals(VisitorStockCard.NO_SACKS, row.flag());
         var skip = book.calculate(Map.of("HAY", 1L), stock, prices, true, 0, 1, "★ duKe ❤, Lazy Miner");
         assertEquals(List.of("Duke", "Lazy Miner"), skip.skipped());
         assertEquals(2, skip.items());
