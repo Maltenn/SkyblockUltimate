@@ -74,10 +74,14 @@ final class SettingMoves {
         if (is(take("dungeons.breaker.slot"), false)) put("dungeons.breaker_slots.enabled", new JsonPrimitive(false));
     }
 
-    /** The notice for a new Trophy Fish moved from the Fishing card to Trophy Fish. */
+    /** The notices for Trophy Fish, new ones and every Gold, moved from the Fishing card to Trophy Fish. */
     private void trophyFish() {
         JsonElement alert = take("fishing.tracker.trophy_alerts");
         if (alert != null) saved.putIfAbsent(id("fishing.trophy_collection.catch_alert"), alert);
+        JsonElement gold = take("fishing.tracker.gold_alerts");
+        if (gold != null && on("fishing.tracker.enabled", true)) {
+            saved.putIfAbsent(id("fishing.trophy_collection.gold_alert"), gold);
+        }
     }
 
     /** "Small notice with picture" is what every small notice looks like now. */
