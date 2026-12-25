@@ -158,6 +158,21 @@ class SackPinsTest {
         assertEquals("No room for more than 12 pins", values.get(LINE).orElseThrow());
     }
 
+    /** Lapis is INK_SACK:4, and a colon starts the goal in the list of pins. */
+    @Test
+    void theKeyPinsAnItemWithAColonInItsId() {
+        settings.set(ITEMS, "");
+        game.accept(new Facts.MenuOpened(1, GameText.of("Mining Sack"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(new SlotItem(11, "minecraft:lapis_lazuli", "INK_SACK:4", 1,
+                GameText.of("Lapis Lazuli"), List.of(GameText.of("Stored: 20/40,320"))))));
+        key("Lapis Lazuli");
+        assertEquals("Pinned Lapis Lazuli · card in /sbu hud", values.get(LINE).orElseThrow());
+        assertEquals("Lapis Lazuli", settings.get(ITEMS));
+        assertEquals(1L, values.get(COUNT).orElseThrow());
+        key("Lapis Lazuli");
+        assertEquals("", settings.get(ITEMS));
+    }
+
     @Test
     void takingItemsOutOfTheOpenSackCountsOnce() {
         mining(20);
