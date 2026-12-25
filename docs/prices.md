@@ -1051,6 +1051,22 @@ The Taming 60 helper is separate work. Kat upgrade costs and a George data-repo 
 are outside this feature. A dataset needs a proven source. The feature never clicks,
 accepts, sends commands or sells anything.
 
+### Pets for the Taming cap (`items.george.taming`)
+
+George's menu lists the pets he still wants to raise your Taming cap from 50 to 60. A second card there
+shows each one with the cheapest way to it, cheapest first:
+
+- **have**: a copy of that exact rarity at level 30 or lower, in your inventory or on a page of the Pets menu
+  you opened. George keeps the pet, so a trained one does not count. The pages are remembered per profile.
+- The lowest BIN, or a lower rarity (yours or bought) with Kat's fee and materials: `10.1M · Kat ×2`.
+  Kat's fee is the one for a level 1 pet, so a trained pet pays less. The days Kat takes are not shown.
+- **no price** when nothing is known. Such a pet is never counted as free: the sum ends in `+`.
+  Without a market (Ironman, Stranded, Bingo) nothing is priced at the auction house.
+
+Taming XP keeps counting above the cap. Your Skills tells how much, and the table of XP per level (4.3M for
+51, then 0.3M more each) gives the **levels waiting**. Hover Taming in Your Skills to see them and what the
+cheapest pets for them cost. The pet list and its place (slot 41) come from SkyHanni's reader, not our recording.
+
 ## Pet Exp Sharing
 
 Open Pets → Exp Sharing. The panel shows the last level and share rate for each filled slot.
@@ -1650,6 +1666,15 @@ Record the exact lines after PROMOTE and UPGRADE for employees, Coach and Time T
 Check total versus delta, unemployed hire text, unaffordable costs and the active tower
 multiplier breakdown. Capture a non-max prestige requirement, ready prompt and next
 multiplier. Check production while offline and panel clearance alongside hovered tooltips.
+
+### Rabbit Barn (`items.chocolate_factory.barn`)
+
+A new rabbit that finds the barn full is crushed. The factory's own `Your Barn: 386/398 Rabbits` is kept per
+profile and every `NEW RABBIT!` line adds one. During Hoppity's Hunt one line tells when 4 places or fewer
+are left (`barn_low`) and one more when it is full, each with what the next level costs. A visit to the factory
+counts as told: the panel has the row there. Quiet outside the Hunt, with a maxed barn, and when the barn
+already holds every rabbit there is (known after a look at Hoppity's Collection).
+Value `items.barn_free`, trigger `items.barn_low` (`free`, `cost`).
 
 ## Essence and stars
 
@@ -2783,7 +2808,16 @@ and the island tab list. Check the requirement wording, wrapping and slot, both 
 the upgrade icon name, tier marks, whether icons carry IDs, widget lines and status words.
 Confirm the slot milestones against the game. The tests use synthetic readings.
 
-Not included: daily hopper coins and last-emptied markers in the world. The Bazaar key works on
+**Hopper coins** (`hopper`) stand in a card beside a minion with a hopper: what it holds, and coins a day after
+a second look at least ten minutes later. The time while you are away counts, as minions work then too. Fewer
+coins than before means somebody emptied it, so the measurement starts again. Below that: the sum of all your
+hoppers, their coins a day and the three fullest others with the age of the reading. Sums are what was last
+seen, so they end in `+`. Places are kept per profile (the latest 64), only on your own island, and go when
+the minion is picked up or the hopper is gone. Minion value also counts the coins. Values
+`items.minion_hopper_coins` and `items.minion_hopper_per_day`, trigger `items.minion_hopper_emptied`
+(`minion`, `tier`, `coins`, `per_day`).
+
+Not included: last-emptied markers in the world. The Bazaar key works on
 the materials of the [shopping list](#shopping-list).
 
 ## Minion storage XP and production (#514, `items.minion_storage`)
@@ -2890,7 +2924,7 @@ empties it, and the usual drops above.
 Check the base XP: collect one raw and one compacted stack without boosts and compare, first of all the
 items listed above as odd. Check Enchanted Sugar's skill, and whether MOAR SKILLZ counts for minions.
 
-Outside #514 are second drops of mob minions, daily hopper or shipping coins, in-world markers and an island-wide
+Outside #514 are second drops of mob minions, shipping coins, in-world markers and an island-wide
 income overview, which would need readings from every minion.
 
 ## Inferno minion

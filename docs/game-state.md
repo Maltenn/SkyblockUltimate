@@ -486,6 +486,9 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.crafted_minions` | verified | testkit recordings/live · `(1/3) Crafted Minions` |
 | `menu.minion` | verified | testkit recordings/live · `Cobblestone Minion I`, `Inferno Minion 1` · SkyHanni InfernoMinionFeatures.kt |
 | `menu.minion.need_more` | observed | SkyHanni MinionUpgradeHelper.kt · `You need 64 more Enchanted Cobblestone.` |
+| `menu.minion.held_coins` | observed | SkyHanni MinionFeatures.kt updateCoinsPerDay and Skyblocker ChestValue.java · `Held Coins: 151,389` |
+| `chat.minion.hopper_emptied` | observed | SkyHanni MinionFeatures.kt minion.chat.coin-colorless · `You received 3,520,690 coins!` |
+| `chat.minion.picked_up` | observed | SkyHanni MinionFeatures.kt minion.chat.pickup · `You picked up a minion!` |
 | `menu.minion.action_time` | unverified | no reference for menu · `Time Between Actions: 14s`, `12.5s`, `1,013s` (Skysoft items.json item lore) |
 | `menu.minion.fuel_speed` | observed | Skysoft items.json · `Speed multiplier: 20x` |
 | `menu.minion.fuel_specialty` | observed | Skysoft items.json · `Specialty: Nether Wart` |
@@ -3179,6 +3182,11 @@ The echo reuses `chat.world.channel_message` and `chat.world.public_message`.
 | --- | --- | --- |
 | `menu.george.title` | observed | SkyHanni GeorgeHelper.kt · `Offer Pets` |
 | `menu.george.offer` | unverified (no reference) | The offer amount in George's menu |
+| `menu.george.wanted` | observed | SkyHanni GeorgeHelper.kt george.taming-sixty needed-pet.loreline, slot 41 · `  Mythic Enderman` |
+| `menu.your_skills.taming` | verified | Recording 2026-12-14_09-51-05 · `Taming LI` |
+| `menu.your_skills.taming_xp` | verified | Recording 2026-12-14_09-51-05 · `295,729,633/4.6M` |
+| `menu.your_skills.taming_cap` | verified | Recording 2026-12-14_09-51-05 · `Increase your Taming level cap by` |
+| `menu.pets.page` | verified | The title of `menu.pets` without a search · `Pets (1/3)` |
 
 ## Pet leveling (#580)
 
@@ -3778,6 +3786,7 @@ The tower's temporary contribution uses the source in `part` plus Everyday's act
 | `lore.chocolate_factory.produces` | verified | Recording 2026-12-14_09-51-05 and Skyblocker CPS_INCREASE_PATTERN · `Rabbit Bro is a Board Member. They are on the Board of Rabbits and produce +230 Chocolate per second!` |
 | `lore.chocolate_factory.coach` | verified | Recording 2026-12-14_09-51-05 and Skyblocker MULTIPLIER_INCREASE_PATTERN · `by granting +0.2x Chocolate per second!` |
 | `lore.chocolate_factory.tower_boost` | verified | Recording 2026-12-14_09-51-05 and Skyblocker TIME_TOWER_MULTIPLIER_PATTERN · `When active, this ancient building increases the production of your Chocolate Factory by +2.2x for 1h.` |
+| `lore.chocolate_factory.barn` | verified | Recording 2026-12-14_09-51-05 and SkyHanni CFDataLoader.kt barn.amount · `Your Barn: 386/398 Rabbits` |
 | `lore.chocolate_factory.upgrade` | verified | Recording 2026-12-14_09-51-05 and SkyHanni CFApi.kt item.lore.upgrade · `UPGRADE ➜ Rabbit Barn CXCI` |
 | `lore.chocolate_factory.next_rate` | unverified | Skyblocker ChocolateFactorySolver.java, no example strings · `+231 Chocolate per second` |
 | `lore.chocolate_factory.maxed` | verified | Recording 2026-12-14_09-51-05 · `Rabbit Bro has climbed as far as the corporate ladder will allow!` |
@@ -4084,9 +4093,9 @@ Read only `DUNGEONBREAKER` lore, stopping at the first charge line under 100 cha
 | Key | Confidence | Source and plain example |
 | --- | --- | --- |
 | `chat.everyday.hoppity_rabbit` | OBSERVED | SkyHanni HoppityEggsManager.kt rabbit.found · `HOPPITY'S HUNT You found Arnie (COMMON)!` |
-| `chat.everyday.hoppity_new` | OBSERVED | SkyHanni HoppityEggsManager.kt rabbit.found.new · `NEW RABBIT! +2 Chocolate and +0.003x Chocolate per second!` |
+| `chat.everyday.hoppity_new` | observed | SkyHanni HoppityEggsManager.kt rabbit.found.new · `NEW RABBIT! +2 Chocolate and +0.003x Chocolate per second!` |
 | `chat.everyday.hoppity_duplicate` | OBSERVED | SkyHanni HoppityEggsManager.kt rabbit.duplicate · `DUPLICATE RABBIT! +6,759,912 Chocolate` |
-| `chat.everyday.hoppity_crushed` | OBSERVED | SkyHanni CFBarnManager.kt rabbit.crushed · `BARN FULL! Arnie got crushed! +1,234 Chocolate` |
+| `chat.everyday.hoppity_crushed` | observed | SkyHanni CFBarnManager.kt rabbit.crushed · `BARN FULL! Arnie got crushed! +1,234 Chocolate` |
 | `chat.everyday.hoppity_egg` | OBSERVED | SkyHanni HoppityEggsManager.kt egg.found · `HOPPITY'S HUNT You found a Chocolate Lunch Egg near the Diamond Essence Shop!` |
 | `chat.everyday.hoppity_hitman` | OBSERVED | SkyHanni HoppityEggsManager.kt egg.found.hitman · `HOPPITY'S HUNT You found a Hitman Egg!` |
 | `chat.everyday.hoppity_bought` | OBSERVED | SkyHanni HoppityEggsManager.kt egg.bought · `You bought Casanova for 970,000 Coins!` |

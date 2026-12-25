@@ -43,6 +43,7 @@ undercut alert bazaar > items.bazaar_watch
 best chocolate factory upgrade > items.chocolate_factory
 cf upgrade > items.chocolate_factory
 which rabbit should i upgrade > items.chocolate_factory
+rabbit barn full > items.chocolate_factory
 what to buy in chocolate shop > items.chocolate_shop
 coins per chocolate > items.chocolate_shop
 chronomatron solver > items.chronomatron
@@ -91,6 +92,7 @@ low fuel warning > items.fuel_bar
 pickonimbus durability > items.fuel_bar
 george pet price > items.george
 sell pet to george or ah > items.george
+pets for taming 60 > items.george
 make tooltips bigger > items.gui_scale
 menu too small > items.gui_scale
 gui scale for chests > items.gui_scale
@@ -234,6 +236,7 @@ piggy bank repair > items.piggy_bank
 last clicked minion > items.minion_helper
 minion outline color > items.minion_helper
 minion mark duration > items.minion_helper
+minion hopper coins per day > items.minion_helper
 city project materials > items.city_project
 city project prices > items.city_project
 contribution reminder > items.city_project

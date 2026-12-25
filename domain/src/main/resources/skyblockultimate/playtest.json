@@ -1005,6 +1005,24 @@
           ]
         },
         {
+          "id": "taming_cap",
+          "title": "Pets for the Taming cap",
+          "where": "Hub, at George, below Taming 60",
+          "todo": [
+            "Record with /sbu record, open every page of /pets",
+            "Open George and read the Taming cap card",
+            "Hover Taming in Your Skills"
+          ],
+          "judge": [
+            "The list matches what George wants",
+            "Pets you have say have",
+            "Levels waiting match your Taming XP"
+          ],
+          "features": ["price-george"],
+          "enable": ["items.george"],
+          "optional": true
+        },
+        {
           "id": "wardrobe",
           "title": "Wardrobe overview",
           "where": "Anywhere",
@@ -1747,6 +1765,26 @@
             "items.minion_helper",
             "items.minion_storage"
           ],
+          "optional": true
+        },
+        {
+          "id": "minion_hopper",
+          "title": "Minion hopper coins",
+          "where": "Private Island, with a hopper in a minion",
+          "todo": [
+            "Record with /sbu record, open a minion with a hopper",
+            "Close it, wait ten minutes and open it again",
+            "Open a second minion with a hopper",
+            "Empty one hopper, then close the menu"
+          ],
+          "judge": [
+            "Hopper card matches Held Coins",
+            "Coins a day look right",
+            "The emptied hopper drops to 0",
+            "Note the line in chat word for word"
+          ],
+          "features": ["qol-minion"],
+          "enable": ["items.minion_helper"],
           "optional": true
         },
         {
@@ -9460,6 +9498,24 @@
             "Note the lines after PROMOTE and UPGRADE word for word",
             "Note the Time Tower line in the multiplier breakdown",
             "Note how an unemployed rabbit's hire line reads"
+          ],
+          "features": ["hoppity-factory"],
+          "enable": ["items.chocolate_factory"],
+          "optional": true
+        },
+        {
+          "id": "barn_space",
+          "title": "Rabbit Barn space",
+          "where": "Anywhere, during Hoppity's Hunt",
+          "todo": [
+            "Record with /sbu record, then type /cf and close it",
+            "Set Warn at this many free just below your free places",
+            "Find new rabbits until the line shows"
+          ],
+          "judge": [
+            "The Barn row matches the barn",
+            "One line when low, none after a warp",
+            "Note the NEW RABBIT and BARN FULL lines word for word"
           ],
           "features": ["hoppity-factory"],
           "enable": ["items.chocolate_factory"],

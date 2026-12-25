@@ -1669,6 +1669,7 @@ items.anvil_right	Item to put right
 items.anvil_useful	You can combine something
 items.anvil_value_change	Value gained or lost
 items.anvil_warning	Something would be wasted
+items.barn_free	Free places in the Rabbit Barn
 items.bazaar_affordable	Items your purse can pay for
 items.bazaar_cancelled_amount	Amount of the cancelled order
 items.bazaar_cancelled_item	Item of the cancelled order
@@ -1863,6 +1864,8 @@ items.minion_actions_per_hour	Actions per hour
 items.minion_coins_per_hour	Coins per hour
 items.minion_crafts_to_next_slot	Crafts to the next minion slot
 items.minion_full_in_minutes	Minutes until the minion is full
+items.minion_hopper_coins	Coins in your minion hoppers
+items.minion_hopper_per_day	Coins a day from minion hoppers
 items.minion_items_per_hour	Items per hour
 items.minion_next_cost	Price of the next upgrade
 items.minion_next_ready	You have all items for the upgrade
@@ -3563,6 +3566,7 @@ zealots.since_eye	Zealots since the last eye
 !items.ah_search_done	You search the Auction House
 !items.anvil_ready	Two books in the anvil can be combined
 !items.anvil_wasted	The anvil would waste an enchantment
+!items.barn_low	The Rabbit Barn is nearly full
 !items.bazaar_cancelled	You cancel a Bazaar order
 !items.bazaar_fill_likely_filled	A Bazaar order is likely filled
 !items.bazaar_fill_status	The place of a Bazaar order in line changes
@@ -3615,6 +3619,7 @@ zealots.since_eye	Zealots since the last eye
 !items.inferno_guarded	A wrong Inferno Minion fuel is stopped
 !items.island_chest_saved	The contents of an island chest are saved
 !items.low_fuel	Your drill has little fuel
+!items.minion_hopper_emptied	You empty a minion hopper
 !items.minion_ready	You have all items for a minion upgrade
 !items.minion_status	A minion needs your attention
 !items.minion_storage_full	The storage of a minion is full
