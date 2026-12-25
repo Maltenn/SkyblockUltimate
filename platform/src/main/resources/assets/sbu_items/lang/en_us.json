@@ -376,7 +376,7 @@
   "skyblockultimate.setting.items.experiment_profit.panel": "Totals beside the table's menus",
   "skyblockultimate.setting.items.experiment_profit.hover": "Value on the reward item",
   "skyblockultimate.setting.items.experiment_profit.claim_summary": "Chat message after Superpairs",
-  "skyblockultimate.setting.items.experiment_profit.addon_summary": "Message after the other experiments",
+  "skyblockultimate.setting.items.experiment_profit.addon_summary": "Chat message after the other two",
   "skyblockultimate.setting.items.experiment_profit.addon_summary.desc": "In chat, after Chronomatron and Ultrasequencer.",
   "skyblockultimate.setting.items.experiment_profit.rare_alert": "Chat message about ultra-rare books",
   "skyblockultimate.setting.items.experiment_profit.rare_alert.desc": "When one is on the board, when you miss it and when you get it.",

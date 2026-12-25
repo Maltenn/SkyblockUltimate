@@ -268,7 +268,7 @@ public final class Auctions implements Feature {
         for (Row row : warnings) {
             triggers.fire(Id.of("auction.ending_soon"), Map.of("item", row.item, "seconds", row.seconds, "leading", true));
             if (settings.get(ENDING_SOON)) {
-                alerts.notice("minecraft:gold_ingot", row.item + " · your bid leads, ends in " + row.seconds + "s", 3);
+                alerts.notice("minecraft:gold_ingot", row.item + " · you lead · " + row.seconds + "s left", 3);
             }
         }
     }

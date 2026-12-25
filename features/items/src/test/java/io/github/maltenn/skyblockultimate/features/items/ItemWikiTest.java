@@ -96,7 +96,7 @@ class ItemWikiTest {
         command("Wheat");
         assertEquals(2, replay.links().offers().size());
         assertEquals(List.of("chat [SBU] Your own wiki address does not work, so Fandom opens. "
-                + "It must start with https:// and hold {title} or {query}"), replay.alerts());
+                + "Both must start with https://, with {title} in the page and {query} in the search"), replay.alerts());
     }
 
     @Test

@@ -27,7 +27,7 @@ record GreatSpookCard(boolean visible, long left, OptionalLong fear, long fears,
         if (fear.orElse(0) > 0) rows.add(Ui.row("Fear stat", Long.toString(fear.getAsLong())));
         if (fears > 0) rows.add(Ui.row("Fears met", Long.toString(fears)));
         if (math > 0) rows.add(Ui.row("Math solved", Long.toString(math)));
-        if (left >= 0 && fear.isEmpty()) rows.add(Ui.hint("Turn on Fear under Stats in /tab for the exact time"));
+        if (left >= 0 && fear.isEmpty()) rows.add(Ui.hint("Exact time: turn on Fear in /tab, Stats"));
         return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Great Spook"), rows);
     }
 }
