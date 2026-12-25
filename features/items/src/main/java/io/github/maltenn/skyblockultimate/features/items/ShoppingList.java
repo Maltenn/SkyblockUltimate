@@ -217,7 +217,7 @@ public final class ShoppingList implements Feature, ModCommands.Command {
                 : change(key, 1), 2);
     }
 
-    /** {@code /sbu buy Enchanted Bread 64}, the same again to take it off, or {@code clear}. */
+    /** {@code /sbu buy Enchanted Bread 64}, another amount to change it, the same again to take it off, or {@code clear}. */
     @Override public String run(String input) {
         if (input.isEmpty()) return settings.get(ITEMS).isBlank() ? "Name an item, then how many" : "Buy list: "
                 + String.join(", ", ShoppingListBook.resolve(settings.get(ITEMS), "", prices, recipes).goals().stream()
@@ -235,8 +235,10 @@ public final class ShoppingList implements Feature, ModCommands.Command {
         // A name may end in a number, so the whole text goes first.
         String name = input;
         long count = 1;
+        boolean counted = false;
         var book = ShoppingListBook.resolve(ShoppingListBook.targetKey(input), "", prices, recipes);
         if (book.goals().isEmpty() && amount.matches()) {
+            counted = true;
             name = amount.group("name");
             count = PinList.parse("x:" + amount.group("count")).pins().stream().findFirst()
                     .map(PinList.Pin::goal).filter(OptionalLong::isPresent).map(OptionalLong::getAsLong)
@@ -244,7 +246,18 @@ public final class ShoppingList implements Feature, ModCommands.Command {
             book = ShoppingListBook.resolve(ShoppingListBook.targetKey(name), "", prices, recipes);
         }
         if (book.goals().isEmpty()) return "Unknown item: " + name;
-        return change(book.goals().getFirst().key(), count);
+        String key = book.goals().getFirst().key();
+        // An amount on a listed item changes it; only the same line again takes it off.
+        if (counted) {
+            String listed = ShoppingListBook.name(prices, key);
+            var resized = ShoppingListBook.resize(settings.get(ITEMS), key, listed, count);
+            if (resized.isPresent()) {
+                settings.set(ITEMS, resized.get());
+                panels.refresh();
+                return listed + ": " + ShoppingListCard.count(count) + " on the buy list";
+            }
+        }
+        return change(key, count);
     }
 
     @Override public List<String> suggest(String typed) {

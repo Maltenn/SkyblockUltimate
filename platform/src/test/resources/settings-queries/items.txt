@@ -180,6 +180,7 @@ lock hotbar slot > items.slot_lock
 slot locking > items.slot_lock
 favourite slot so i cant drop it > items.slot_lock
 numbers on items > items.slot_text
+move item numbers to another corner > items.slot_text
 pet level on icon > items.slot_text
 minion tier number > items.slot_text
 stars on item icon > items.slot_text

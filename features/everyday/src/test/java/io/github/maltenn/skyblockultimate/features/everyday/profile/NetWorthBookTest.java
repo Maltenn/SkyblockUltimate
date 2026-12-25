@@ -151,11 +151,17 @@ class NetWorthBookTest {
         }
         assertFalse(book.menu(page("", "1/1", bait), 30));
         assertEquals(2, book.holdings().get(POTION_BAG).items().size());
+        var baits = new Menu("", "Bait Bag", Optional.empty(), 54, page("x", "1/1", bait).menu().orElseThrow().items());
+        assertTrue(book.menu(new MenuContents(Optional.of(baits), List.of(bait)), 30));
+        assertEquals(2, book.holdings().get(FISHING_BAG).items().size(), "the Bait Bag does not replace the Fishing Bag");
+        var rods = new Menu("", "Fishing Bag", Optional.empty(), 54, page("x", "1/1", bait).menu().orElseThrow().items());
+        book.menu(new MenuContents(Optional.of(rods), List.of(bait)), 400_000);
+        assertEquals(2, book.holdings().get(FISHING_BAG).items().size(), "and the other way round");
         assertTrue(book.value("items.essence_owned", Map.of("Wither", 5L, "Ice", 0L), 40));
         assertFalse(book.value("items.essence_owned", Map.of("Wither", 5L), 400_000));
         assertEquals("ESSENCE_WITHER", book.holdings().get(ESSENCE).items().getFirst().key());
         assertTrue(book.value("foraging.box_value", 700L, 40));
-        assertEquals(20 + 40 + 50 + 700, NetWorth.compute(book.holdings(), ten, false, true, 5).total());
+        assertEquals(20 + 40 + 10 + 50 + 700, NetWorth.compute(book.holdings(), ten, false, true, 5).total());
     }
 
     @Test void codecAndBadData() {

@@ -31,6 +31,21 @@ record ShoppingListBook(List<Goal> goals, List<String> errors) {
         return amount <= 1 ? next : next.map(n -> n.pinned() ? new PinList.Toggled(n.text() + ":" + amount, true) : n);
     }
 
+    /**
+     * The list with a listed item's amount changed, in its place. Empty when the item is not listed or holds that
+     * amount already, so the caller toggles as before.
+     */
+    static Optional<String> resize(String text, String key, String name, long amount) {
+        var parts = new ArrayList<String>();
+        boolean changed = false;
+        for (var pin : PinList.parse(text).pins()) {
+            boolean match = pin.query().equalsIgnoreCase(targetKey(key)) || pin.query().equalsIgnoreCase(name);
+            if (match && pin.goal().orElse(1) != amount) changed = true;
+            parts.add(pin.query() + ":" + (match ? amount : pin.goal().orElse(1)));
+        }
+        return changed ? Optional.of(String.join("; ", parts)) : Optional.empty();
+    }
+
     static boolean lists(String text, String key, String name) {
         return PinList.parse(text).pins().stream()
                 .anyMatch(p -> p.query().equalsIgnoreCase(targetKey(key)) || p.query().equalsIgnoreCase(name));

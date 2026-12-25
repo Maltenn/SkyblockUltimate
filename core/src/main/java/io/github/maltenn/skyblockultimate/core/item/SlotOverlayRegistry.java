@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.item.ItemBar;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.SlotBackground;
+import io.github.maltenn.skyblockultimate.api.item.SlotCorner;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.item.SlotSurface;
@@ -364,6 +365,18 @@ public final class SlotOverlayRegistry implements SlotOverlays {
         BarEntry entry = new BarEntry(Objects.requireNonNull(owner), Objects.requireNonNull(provider));
         movingBars = with(movingBars, movingBars.size(), entry);
         return () -> movingBars = without(movingBars, entry);
+    }
+
+    private SlotCorner textCorner = SlotCorner.BOTTOM_RIGHT;
+
+    @Override
+    public void textCorner(SlotCorner corner) {
+        thread.check("SlotOverlays.textCorner");
+        textCorner = Objects.requireNonNull(corner);
+    }
+
+    public SlotCorner textCorner() {
+        return textCorner;
     }
 
     @Override
