@@ -463,7 +463,7 @@ public final class EnigmaSouls implements Feature {
         rows.add(Ui.row("Found", done + "/" + max));
         rows.add(Ui.meter((float) done / max, tone));
         reader.get(NEAREST).ifPresent(name -> rows.add(Ui.row(name + next.map(this::doubt).orElse(""),
-                reader.get(NEAREST_DISTANCE).map(d -> Math.round(d) + " m").orElse(""), tone)));
+                reader.get(NEAREST_DISTANCE).map(d -> Math.round(d) + " m").orElse(""))));
         String area = reader.get(SkyblockValues.AREA).orElse("");
         reader.get(ZONE_LEFT).ifPresent(left -> book.zone(area).ifPresent(p -> rows.add(Ui.row(area, p.encode()))));
         if (done < max) {

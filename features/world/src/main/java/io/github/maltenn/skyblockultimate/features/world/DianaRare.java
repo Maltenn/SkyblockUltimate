@@ -504,13 +504,13 @@ public final class DianaRare implements Feature {
                 case GONE -> "Gone";
                 case LEFT -> "Left behind";
                 case RESET -> "Reset";
-            }, tone));
+            }, TimeText.plain(tone)));
         } else if (reader.get(DISTANCE).isEmpty()) {
             rows.add(Ui.hint("Waiting for mob"));
         } else {
             reader.get(PROGRESS).filter(p -> p > 0).ifPresent(p -> rows.add(p == 100
                     ? Ui.row("Loot share", "~Secured", Tone.SUCCESS)
-                    : Ui.row("Loot share", "~" + p + "%", tone)));
+                    : Ui.row("Loot share", "~" + p + "%")));
             reader.get(HEALTH).ifPresent(h -> rows.add(Ui.row("Health", hp(h, s.max))));
             rows.add(Ui.row("Distance", reader.get(DISTANCE).orElseThrow() + " m"));
         }

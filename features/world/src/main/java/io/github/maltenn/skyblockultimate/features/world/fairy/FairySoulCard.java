@@ -63,7 +63,7 @@ record FairySoulCard(String island, String progress, int unlisted, Long distance
     private Element render(boolean expanded) {
         List<Element> rows = new ArrayList<>();
         rows.add(Ui.row(island, progress));
-        if (distance != null) rows.add(Ui.row("Next", distance + " m", Tone.ACCENT));
+        if (distance != null) rows.add(Ui.row("Next", distance + " m"));
         // With nothing left to lead to, this says why the count is not full.
         if (unlisted > 0 && (expanded || distance == null)) rows.add(Ui.hint(unlisted + " here not on our list"));
         rows.add(Ui.row("Overall", overall));

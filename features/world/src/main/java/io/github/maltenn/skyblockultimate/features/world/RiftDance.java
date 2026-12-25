@@ -81,7 +81,7 @@ public final class RiftDance implements Feature {
             // While the dance simply goes on, the moving bar already says so.
             if (!status.equals("Dancing")) rows.add(Ui.chip(status, tone));
             // The move sits in the header: a folded card drops rows, and the game's own title is hidden for it.
-            return Ui.card(Ui.header("Dance " + count, Ui.value(prompt, Tone.ACCENT)), rows);
+            return Ui.card(Ui.header("Dance " + count, Ui.value(prompt)), rows);
         }
     }
     static final ValueKey<Card> CARD = ValueKey.of("world.dance_card", Card.class);

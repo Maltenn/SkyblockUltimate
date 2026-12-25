@@ -33,7 +33,7 @@ record SnakeCard(SnakeChain.State state, int left, boolean tail, long distance, 
                 : Ui.chip(calm ? "Calm" : "Moving", calm ? Tone.SUCCESS : Tone.WARNING);
         var rows = new ArrayList<Element>();
         if (left > 0) rows.add(Ui.row("Blocks left", Integer.toString(left)));
-        rows.add(Ui.row("Target", (tail ? "Tail" : "Head") + " · " + distance + " m", Tone.ACCENT));
+        rows.add(Ui.row("Target", (tail ? "Tail" : "Head") + " · " + distance + " m"));
         if (calm && samples >= 3) rows.add(Ui.row("Moves in", "~" + seconds(remaining)));
         if (broken > 0) rows.add(Ui.row("Broken", Integer.toString(broken)));
         if (expanded) {

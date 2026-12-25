@@ -28,6 +28,11 @@ final class TimeText {
         return SkyblockCalendar.countdown(Duration.ofSeconds(seconds));
     }
 
+    /** A value stays plain while its tone says nothing special; the accent is for bars and badges. */
+    static Tone plain(Tone tone) {
+        return tone == Tone.ACCENT ? Tone.NEUTRAL : tone;
+    }
+
     /** How many entries a list card leaves out, or nothing: the rows show the rest themselves. */
     static Element more(long left) {
         return left > 0 ? Ui.chip("+" + left + " more", Tone.ACCENT) : Element.EMPTY;

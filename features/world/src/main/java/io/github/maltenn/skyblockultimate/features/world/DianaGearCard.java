@@ -16,13 +16,13 @@ record DianaGearCard(String name, String detail) {
         return new DianaGearCard(row.name(), gain + (row.cost() == null ? "" : " · " + DianaCrownCard.compact(row.cost())));
     }
 
-    Element render() { return Ui.card("Diana gear", Ui.row(name, detail, Tone.ACCENT)); }
+    Element render() { return Ui.card("Diana gear", Ui.row(name, detail)); }
 
     static Element panel(DianaGearPlan plan, DianaGearMath math, int limit, String age, List<String> notes) {
         var rows = new ArrayList<Element>();
         for (var row : plan.rows().stream().limit(limit).toList()) {
             var card = of(row);
-            rows.add(Ui.row(card.name(), card.detail(), rows.isEmpty() ? Tone.ACCENT : Tone.NEUTRAL));
+            rows.add(Ui.row(card.name(), card.detail()));
         }
         for (String note : notes) if (!note.isEmpty()) rows.add(Ui.hint(note));
         rows.add(Ui.hint("Magic Find " + number(math.mf()) + " · Tracking " + number(math.tracking())

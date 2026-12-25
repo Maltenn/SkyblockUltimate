@@ -23,7 +23,7 @@ record BarnCard(String place, String hint, boolean positioned, Long distance, Hi
         var rows = new ArrayList<Element>();
         if (place != null) {
             rows.add(Ui.row("Treasure", place + (!positioned ? " · spot unknown"
-                    : distance != null ? " · " + distance + " m" : ""), Tone.ACCENT));
+                    : distance != null ? " · " + distance + " m" : "")));
         }
         if (food != null) rows.add(Ui.itemRow(food.icon, "Hiker wants",
                 food.item + (carried ? " · carried" : " · not carried"), carried ? Tone.SUCCESS : Tone.WARNING));

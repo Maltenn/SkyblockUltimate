@@ -786,7 +786,7 @@ public final class DianaBurrows implements Feature {
     private Element card(ValueReader reader) {
         var rows = new ArrayList<Element>();
         long blocks = reader.get(DISTANCE).orElse(Long.MAX_VALUE);
-        Tone tone = blocks <= 4 ? Tone.SUCCESS : Tone.ACCENT;
+        Tone tone = blocks <= 4 ? Tone.SUCCESS : Tone.NEUTRAL;
         reader.get(NEXT).ifPresent(value -> {
             String suffix = settings.get(CHAIN_STEP) && reader.get(CHAIN_NEXT_STEP).isPresent()
                     ? " " + reader.get(CHAIN_NEXT_STEP).orElseThrow() + "/" + reader.get(CHAIN_NEXT_LENGTH).orElseThrow() : "";

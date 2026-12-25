@@ -91,7 +91,7 @@ public final class OrderedRoute implements Feature {
             }
             if (pace > 0) rows.add(Ui.row("Pace", String.format(Locale.ROOT, "%.1f stops/min", pace)));
             if (skipped > 0) rows.add(Ui.row("Skipped", Integer.toString(skipped)));
-            return Ui.card(Ui.header(name, Ui.value(done ? "Done" : "Stop " + number + "/" + count, tone)), rows);
+            return Ui.card(Ui.header(name, Ui.value(done ? "Done" : "Stop " + number + "/" + count, TimeText.plain(tone))), rows);
         }
     }
 

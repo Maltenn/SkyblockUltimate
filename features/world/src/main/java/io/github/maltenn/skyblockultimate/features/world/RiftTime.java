@@ -250,6 +250,6 @@ public final class RiftTime implements Feature {
                     ready ? Tone.SUCCESS : Tone.NEUTRAL));
         });
         if (max > left && reader.get(HudWidget.EXPANDED).orElse(false)) rows.add(Ui.row("Full time", RiftClock.format(max)));
-        return Ui.card(Ui.header("Rift Time", Ui.value(RiftClock.format(left), tone == Tone.ACCENT ? Tone.NEUTRAL : tone)), rows);
+        return Ui.card(Ui.header("Rift Time", Ui.value(RiftClock.format(left), TimeText.plain(tone))), rows);
     }
 }

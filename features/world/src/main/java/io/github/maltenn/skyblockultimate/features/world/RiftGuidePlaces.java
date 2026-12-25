@@ -76,7 +76,7 @@ final class RiftGuidePlaces {
         var rows = new ArrayList<Element>();
         for (Stop stop : stops.subList(0, Math.min(ROWS, stops.size()))) {
             boolean now = stop.goal.name().equals(leading);
-            Element row = Ui.row(stop.goal.name(), now ? "On the way" : AreaReach.metres(stop.to), now ? Tone.SUCCESS : Tone.ACCENT);
+            Element row = Ui.row(stop.goal.name(), now ? "On the way" : AreaReach.metres(stop.to), now ? Tone.SUCCESS : Tone.NEUTRAL);
             parts.put(row, stop.goal);
             rows.add(row);
         }

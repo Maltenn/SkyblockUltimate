@@ -336,9 +336,9 @@ public final class RiftEffigies implements Feature {
             for (Row row : snapshot.rows()) {
                 String name = "#" + ++index;
                 switch (row.state()) {
-                    case STANDING -> rows.add(Ui.row(name, "Break", Tone.DANGER));
+                    case STANDING -> rows.add(Ui.row(name, "Break", Tone.WARNING));
                     case BROKEN -> rows.add(Ui.row(name, "Back in " + time(row.seconds())));
-                    case DUE -> rows.add(Ui.row(name, "Back?", Tone.WARNING));
+                    case DUE -> rows.add(Ui.row(name, "Back?"));
                     case UNKNOWN -> unseen.add(name);
                 }
             }
@@ -347,6 +347,6 @@ public final class RiftEffigies implements Feature {
             if (snapshot.reset()) rows.add(Ui.hint("States reset on a new server"));
         });
         return Ui.card(Ui.header("Effigies", Ui.value((seen ? count : "?") + "/6 standing",
-                !seen ? Tone.NEUTRAL : count > 0 ? Tone.DANGER : Tone.SUCCESS)), rows);
+                !seen ? Tone.NEUTRAL : count > 0 ? Tone.WARNING : Tone.SUCCESS)), rows);
     }
 }

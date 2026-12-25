@@ -46,7 +46,7 @@ record DianaHistoryCard(DianaArchive archive, DianaEvent chosen, String metric, 
             case "rate" -> money(number, valuation()) + "/h";
             case "burrow" -> money(number, valuation()) + " each";
             default -> money(number, valuation());
-        }, Tone.ACCENT);
+        });
         return Ui.header("Diana " + chosen.year(), chosen.running()
                 ? Element.row(4, Ui.chip("Now", Tone.ACCENT), value) : value);
     }

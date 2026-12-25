@@ -146,9 +146,9 @@ final class TimiteDisplay {
         v.get(MOTES).ifPresent(n -> rows.add(Ui.row("Motes", "+" + numbers.compact(n)
                 + rate(v, MOTES_PER_HOUR))));
         v.get(HIGHLITE).ifPresent(n -> rows.add(Ui.row("Highlite", n + " craftable")));
-        if (v.get(AT_TARGET).orElse(false)) rows.add(Ui.row("Evolve", "Stop", Tone.ACCENT));
+        if (v.get(AT_TARGET).orElse(false)) rows.add(Ui.row("Evolve", "Stop", Tone.SUCCESS));
         else v.get(EVOLVE_LEFT_TENTHS).filter(n -> n > 0)
-                .ifPresent(n -> rows.add(Ui.row("Evolve", TimiteClock.seconds(n), Tone.ACCENT)));
+                .ifPresent(n -> rows.add(Ui.row("Evolve", TimiteClock.seconds(n))));
         v.get(EXPIRING).ifPresent(n -> v.get(NEXT_EXPIRY).ifPresent(s ->
                 rows.add(Ui.row("Expiring", n + " · next " + s + "s"))));
         var times = new StringJoiner(" · ");
