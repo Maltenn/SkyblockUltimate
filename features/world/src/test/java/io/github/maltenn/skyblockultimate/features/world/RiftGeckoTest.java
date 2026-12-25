@@ -189,7 +189,7 @@ class RiftGeckoTest {
         game.services().setInventory(test -> test.test(TimiteSignalsTest.item("TIME_KNIFE")));
         bar(3, 5);
         bar(3, 4);
-        assertEquals("Throw a shuriken · x3", titles.getLast());
+        assertEquals("Throw a shuriken · ×3", titles.getLast());
         assertEquals(1, sounds.size());
         settings.set(CUE, false);
         bar(3, 5);
