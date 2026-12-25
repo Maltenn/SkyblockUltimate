@@ -2155,8 +2155,8 @@ your last ten gains), the next level and session XP. On reaching the goal one sm
 
 Trigger `skill.goal_reached` has `skill` and `level`.
 
-**Not proven live.** No recording holds an action bar of a maxed skill. `(5,183,244/0)` is read as XP since the maximum, as
-SkyHanni does. If it turns out to be all XP, a total known from the menu decides.
+**A maxed skill (recorded 2026-12-17).** `(5,183,244/0)` is the XP since the skill's own maximum, which can lie below 60:
+at Foraging 57 the bar plus the XP up to level 57 is the total in Your Skills.
 
 ## Earnings
 
