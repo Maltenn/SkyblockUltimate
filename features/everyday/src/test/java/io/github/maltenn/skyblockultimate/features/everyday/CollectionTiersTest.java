@@ -151,6 +151,46 @@ class CollectionTiersTest {
         assertEquals(14_375L + 64, value("have"));
     }
 
+    @Test void insertingIntoSacksInAMenuIsNoSecondGain() {
+        look("Sand Collection");
+        gain("SAND", 64);
+        pass(1);
+        game.kernel().events().post(new InventoryShifted(Map.of("SAND", -64)));
+        pass(5);
+        sack(5, " +64 Sand (Mining Sack)");
+        pass(1);
+        assertEquals(14_375L + 64, value("have"));
+        // Crafted by hand, or put away in another form: later sand is new.
+        game.kernel().events().post(new InventoryShifted(Map.of("SAND", -160, "ENCHANTED_SAND", 1)));
+        game.kernel().events().post(new InventoryShifted(Map.of("ENCHANTED_SAND", -64)));
+        pass(1);
+        sack(5, " +100 Sand (Mining Sack)");
+        pass(1);
+        assertEquals(14_375L + 164, value("have"));
+    }
+
+    @Test void theRateIsOfThisCollectionAlone() {
+        look("Mining Collections");
+        for (int i = 0; i < 60; i++) {
+            gain("COAL", 10);
+            pass(20);
+        }
+        look("Sand Collection");
+        for (int i = 0; i < 4; i++) {
+            gain("SAND", 10);
+            pass(20);
+        }
+        long rate = (Long) value("per_hour");
+        assertTrue(rate >= 1_500, "10 every 20 seconds, whatever was mined before: " + rate);
+    }
+
+    @Test void aFinishedCoopCollectionIsNoLongerOpen() {
+        var book = new TierBook();
+        book.put(new TierEntry("SAND", "Sand", 8, 49_950, 0, List.of(50_000L), "", 5, true));
+        book.put(new TierEntry("SAND", "Sand", 9, 50_000, 200, List.of(), "", 9, false));
+        assertEquals(List.of(), book.closest());
+    }
+
     @Test void sackMessageOverlappingTheMenuCountsItsRest() {
         pass(20);
         look("Sand Collection");

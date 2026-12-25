@@ -63,6 +63,7 @@ public final class CollectionTiers implements Feature, ModCommands.Command {
     private Prices prices;
     private Recipes recipes;
     private SkyblockState state;
+    private Trackers trackers;
     private Tracker tracker;
     private Triggers triggers;
     private Alerts alerts;
@@ -90,7 +91,8 @@ public final class CollectionTiers implements Feature, ModCommands.Command {
         prices = context.service(Prices.class);
         recipes = context.service(Recipes.class);
         state = context.service(SkyblockState.class);
-        tracker = context.service(Trackers.class).tracker(context.featureId());
+        trackers = context.service(Trackers.class);
+        tracker = trackers.tracker(context.featureId());
         triggers = context.service(Triggers.class);
         alerts = context.service(Alerts.class);
         clock = context.service(InstantSource.class);
@@ -111,6 +113,7 @@ public final class CollectionTiers implements Feature, ModCommands.Command {
         context.own(this::save);
         context.on(ItemGained.class, e -> queue(e.priceKey(), e.name(), e.count()));
         context.on(ItemLost.class, e -> queue(e.priceKey(), e.name(), -e.count()));
+        context.on(InventoryShifted.class, this::shifted);
         context.on(ChatReceived.class, this::sacks);
         context.on(MenuChanged.class, this::menu);
         context.own(panels.add(context.featureId(), contents -> settings.get(PANEL)
@@ -215,6 +218,22 @@ public final class CollectionTiers implements Feature, ModCommands.Command {
                 (share.count() == 1 ? raw : made).merge(share.id(), delta * share.count(), Long::sum));
     }
 
+    /** What went into or came out of sacks in a menu: the sack message that follows is no gain of its own. */
+    private void shifted(InventoryShifted event) {
+        if (profile == null || book.all().isEmpty()) return;
+        flush();
+        var raw = new HashMap<String, Long>();
+        var made = new HashMap<String, Long>();
+        event.net().forEach((key, count) -> sort(key, count, raw, made));
+        long now = clock.millis();
+        raw.forEach((id, delta) -> {
+            // What was crafted did not go into a sack.
+            long other = made.getOrDefault(id, 0L);
+            long moved = delta < 0 ? Math.min(0, delta + Math.max(0, other)) : Math.max(0, delta + Math.min(0, other));
+            apply(id, moved, PickupBook.Source.SHIFT, 0, now);
+        });
+    }
+
     private void sacks(ChatReceived chat) {
         if (!chat.text().startsWith("[Sacks]") || profile == null || book.all().isEmpty()) return;
         var summary = state.compiled(SackPatterns.SUMMARY).matcher(chat.text());
@@ -256,10 +275,16 @@ public final class CollectionTiers implements Feature, ModCommands.Command {
         if (changed) publish();
     }
 
+    /** One tracker for each: time spent on another collection must not lower the rate of this one. */
+    private Tracker counter(String id) {
+        String word = id.toLowerCase(Locale.ROOT).replace(":", "__").replaceAll("[^a-z0-9_]", "_");
+        return trackers.tracker(Id.of(ID + ".of_" + word));
+    }
+
     private boolean apply(String id, long delta, PickupBook.Source source, long window, long now) {
         if (delta == 0) return false;
         var entry = book.get(id);
-        long counted = live.basket.apply(tracker, now, new ProfitBasket.Move(id, entry.name(), delta), source, true, false);
+        long counted = live.basket.apply(counter(id), now, new ProfitBasket.Move(id, entry.name(), delta), source, true, false);
         if (counted == 0) return false;
         double part = counted;
         // A sack message covers up to half a minute. What came before the menu was read is in its number already.
@@ -322,7 +347,7 @@ public final class CollectionTiers implements Feature, ModCommands.Command {
         }
         long target = target(entry);
         double rest = Math.max(0, target - entry.have());
-        long rate = Math.round(tracker.perHour(entry.id()));
+        long rate = Math.round(counter(entry.id()).perHour(entry.id()));
         long time = rate > 0 ? Math.round(rest * 3600 / rate) : 0;
         boolean own = target != entry.goal();
         double share = Math.min(1, entry.have() / target);

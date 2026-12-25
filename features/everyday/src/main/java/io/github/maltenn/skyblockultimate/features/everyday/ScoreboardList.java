@@ -60,7 +60,7 @@ public final class ScoreboardList implements EditList {
     }
 
     private Entry own(String id, ScoreboardBook.Own own) {
-        var filled = lines.fill(own.text());
+        var filled = ScoreboardPlan.filled(own.text(), lines::fill);
         return new Entry(id, filled.map(text -> text.replaceAll("§.", "")).orElse(own.text()),
                 filled.isPresent() ? "Yours" : "Yours, waits for its value", own.on(),
                 List.of(new Field("text", "Text", Type.LINE, own.text()), Field.onOff("on", "Show", own.on())));

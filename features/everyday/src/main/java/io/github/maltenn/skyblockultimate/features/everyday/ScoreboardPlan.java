@@ -112,7 +112,7 @@ final class ScoreboardPlan {
             gap |= part.gap();
             boolean mine = part.lines().isEmpty();
             var text = mine ? Optional.of(book.own.get(part.id())).filter(ScoreboardBook.Own::on)
-                    .flatMap(own -> fill.apply(own.text())) : Optional.<String>empty();
+                    .flatMap(own -> filled(own.text(), fill)) : Optional.<String>empty();
             if (mine ? text.isEmpty() : book.hidden.contains(part.id())) continue;
             // A heading owns what stands under it up to the next blank line, and a line under the place reads as part of it.
             boolean apart = above != null && (above.heading() && !fixed(part.id())
@@ -131,6 +131,15 @@ final class ScoreboardPlan {
             }
         }
         return rows.stream().map(Line::row).toList();
+    }
+
+    /** Empty for a text that cannot be read, as in a save edited by hand: the other lines still follow the player. */
+    static Optional<String> filled(String text, Function<String, Optional<String>> fill) {
+        try {
+            return fill.apply(text);
+        } catch (IllegalArgumentException damaged) {
+            return Optional.empty();
+        }
     }
 
     private enum Need { AIR, APART, OWN, SERVED }

@@ -29,7 +29,10 @@ final class TierBook {
     void put(TierEntry read) {
         TierEntry old = entries.get(read.id());
         // A co-op's rounded sum says nothing new while our number fits it.
-        if (old != null && read.error() > 0 && Math.abs(old.have() - read.have()) <= read.error()) return;
+        // Except when it reached the last tier meanwhile: then it is no longer open.
+        boolean finished = old != null && old.unfinished() && !read.unfinished()
+                && read.have() + read.error() >= old.goals().getLast();
+        if (old != null && !finished && read.error() > 0 && Math.abs(old.have() - read.have()) <= read.error()) return;
         if (old == null && entries.size() >= MAX) return;
         // The category page names only the next tier. Keep the later ones from the collection's own page.
         if (old != null && read.goals().size() == 1 && old.goals().contains(read.goal())) {

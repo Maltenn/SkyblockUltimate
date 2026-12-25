@@ -147,6 +147,15 @@ class ScoreboardLinesTest {
         assertEquals(book.save(), new ScoreboardBook(book.save()).save());
     }
 
+    @Test void aDamagedTextCostsOnlyItsLine() {
+        game.kernel().settings().set(ScoreboardLines.LINES, "hide bits\nown 1 on Bank: {skyblock.bank\nown 2 on Hello");
+        String text = shown();
+        assertTrue(text.contains("Hello") && !text.contains("Bits"), text);
+        assertTrue(run("list").contains("Bank: {skyblock.bank"));
+        run("remove 1");
+        assertEquals(List.of(), game.errors());
+    }
+
     @Test void theEditorHidesWhatStreamerModeHides() {
         var masks = game.kernel().services().get(DisplayMasks.class);
         masks.add(io.github.maltenn.skyblockultimate.api.Id.of("test.mask"), (surface, line) ->
