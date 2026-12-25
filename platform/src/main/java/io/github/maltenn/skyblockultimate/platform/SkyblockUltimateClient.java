@@ -359,6 +359,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io,
                 problem -> LOG.warn("Skyblock Ultimate: {}", problem));
         services.textRewrites().account(Minecraft.getInstance().getUser().getProfileId());
+        services.trackers().setAccount(Minecraft.getInstance().getUser().getProfileId());
         services.setOutput(new PlayerOutput());
         diagnostics = new DiagnosticsSession(this);
         SettingsScreen.installSounds(back -> Minecraft.getInstance().gui.setScreen(
@@ -416,7 +417,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         session.values().observe(SkyblockValues.PROFILE, ignored -> inventoryWatch.refreshSnapshot());
         BlockOutlineHook.install(services.blockOutlines(), hud.clock()::reducedMotion);
         new WorldShapeRenderer(services.worldShapes(), services.markerLooks(), () -> hud.runtime().theme(),
-                () -> session.context().onSkyblock()).register();
+                // Also in Hypixel's lobbies, never in its other games. Features of SkyBlock are off there.
+                () -> session.context().onSkyblock() || session.values().get(SkyblockValues.LOBBY).isPresent()).register();
         // Applying bundled data refreshes ALWAYS features synchronously. Their first
         // subscription must already reach the host, even before joining a world.
         MenuScaleHook.install(services.menuScale(), session.patterns());

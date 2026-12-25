@@ -455,6 +455,27 @@ class OneLineTest {
         pairs(guides);
     }
 
+    /** Outside SkyBlock no other guide runs: the presents get the line when they begin and leave none behind. */
+    @Test
+    void theLobby() {
+        warp("hub", new Vec3(54.5, 68, -21.5));
+        var guides = List.of(souls(), guide("world.lobby_hunt", "LobbyHunt", Rank.STARTED, 0xFF7A7A,
+                () -> chat("You found a present! (1/40)")));
+        guides.getFirst().begin.run();
+        game.ticks(20);
+        assertEquals(List.of(guides.getFirst()), drawn(guides));
+        now = Instant.parse("2026-12-24T12:00:00Z").toEpochMilli();
+        game.accept(new Facts.Connection(true)).accept(new Facts.Location("dynamiclobby1A", "MAIN", "lobby5", null, null));
+        game.ticks(20);
+        assertEquals(List.of(), drawn(guides));
+        guides.getLast().begin.run();
+        game.ticks(20);
+        assertEquals(List.of(guides.getLast()), drawn(guides));
+        warp("hub", new Vec3(54.5, 68, -21.5));
+        assertFalse(drawn(guides).contains(guides.getLast()));
+        assertEquals(List.of(), game.errors());
+    }
+
     private Guide enigma() {
         return guide("world.enigma_souls", "EnigmaSouls", Rank.STARTED, 0xBB9AF7,
                 () -> menu("Wyld Woods ➜ Enigma Souls", "Enigma: Fleespook", "✖ Not completed yet!"));

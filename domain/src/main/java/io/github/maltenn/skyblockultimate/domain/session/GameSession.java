@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.domain.session;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.PayoutPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.DojoPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.LobbyPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.DungeonCopilotPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.StarlynPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.AbiphonePatterns;
@@ -231,6 +232,8 @@ public final class GameSession {
         patterns.observed("SkyHanni FruitBowlFeatures.kt misc.fruit-bowl", FruitBowlPatterns.ASKED,
                 FruitBowlPatterns.DUPLICATE, FruitBowlPatterns.ADDED, FruitBowlPatterns.COMPLETE,
                 FruitBowlPatterns.MISSING, FruitBowlPatterns.NAMES);
+        patterns.observed("SkyHanni PresentWaypoints.kt event.lobby.waypoint.presents",
+                LobbyPatterns.ALL.toArray(TextPattern[]::new));
         patterns.observed("SkyHanni EnchantedClockHelper.kt (names of the six boosts, from SkyHanni-REPO misc/EnchantedClock.json)", ClockPatterns.ACTIVITY);
         patterns.observed("SkyHanni EnchantedClockHelper.kt", ClockPatterns.USED, ClockPatterns.STATUS, ClockPatterns.COOLDOWN);
         patterns.observed("SkyHanni SackApi.kt", SackPatterns.ROW, SackPatterns.MORE);
@@ -405,6 +408,9 @@ public final class GameSession {
                 } else {
                     networkValues.clear(SkyblockValues.LIMBO);
                 }
+                String lobby = lobbyKind(newLocation);
+                if (lobby.isEmpty()) networkValues.clear(SkyblockValues.LOBBY);
+                else networkValues.set(SkyblockValues.LOBBY, lobby);
                 updateContext();
                 if (moved && context.onSkyblock()) {
                     guard(SIDEBAR, "sidebar", () -> sidebar.changeServer(newLocation.serverName()));
@@ -480,6 +486,12 @@ public final class GameSession {
                 // A fact type this version does not use yet (for example from a newer recording).
             }
         }
+    }
+
+    /** {@code bedwarslobby3} is a {@code bedwarslobby}. Empty outside lobbies. */
+    private static String lobbyKind(Facts.Location location) {
+        if (location.lobbyName() == null || "SKYBLOCK".equalsIgnoreCase(location.serverType())) return "";
+        return location.lobbyName().strip().toLowerCase(Locale.ROOT).replaceFirst("\\d+$", "");
     }
 
     private void setNetwork(boolean onAlpha) {

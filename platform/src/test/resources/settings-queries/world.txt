@@ -49,6 +49,8 @@ rift souls > world.enigma_souls
 fairy soul waypoints > world.fairy_souls
 spider den relics > world.relics
 missing relics > world.relics
+christmas presents lobby > world.lobby_hunt
+present waypoints > world.lobby_hunt
 missing fairy souls > world.fairy_souls
 glowing mushroom cave > world.glowing_mushrooms
 navigate to waypoint > world.guide_line

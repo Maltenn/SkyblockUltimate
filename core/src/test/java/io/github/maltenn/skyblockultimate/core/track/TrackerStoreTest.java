@@ -14,6 +14,7 @@ import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -29,6 +30,28 @@ class TrackerStoreTest {
         ClientThread thread = new ClientThread();
         thread.bindToCurrentThread();
         return new TrackerStore(thread, clock, folder, Runnable::run, problems::add);
+    }
+
+    @Test
+    void whatBelongsToTheAccountStaysThroughProfilesAndNetworks() {
+        UUID me = new UUID(0, 1), other = new UUID(0, 2);
+        TrackerStore store = store();
+        store.setAccount(me);
+        store.setProfile(Optional.of("A"));
+        store.account(Id.of("finds")).setLabel("found", "1,2");
+        store.tracker(Id.of("finds")).setLabel("found", "profile");
+        store.setProfile(Optional.of("B"));
+        store.setNetwork(true);
+        assertEquals(Optional.of("1,2"), store.account(Id.of("finds")).label("found"));
+        for (int tick = 0; tick < TrackerStore.SAVE_DELAY_TICKS; tick++) store.tick();
+        assertTrue(Files.exists(folder.resolve("account-" + me + ".json")), "saved without a flush");
+        TrackerStore reopened = store();
+        assertTrue(reopened.account(Id.of("finds")).label("found").isEmpty());
+        reopened.setAccount(other);
+        assertTrue(reopened.account(Id.of("finds")).label("found").isEmpty());
+        reopened.setAccount(me);
+        assertEquals(Optional.of("1,2"), reopened.account(Id.of("finds")).label("found"));
+        assertTrue(problems.isEmpty());
     }
 
     @Test

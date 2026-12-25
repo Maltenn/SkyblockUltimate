@@ -55,7 +55,7 @@ public final class WorldShapeRenderer {
     private GhostBlocks ghosts = new GhostBlocks();
     private GhostHeads heads = new GhostHeads();
 
-    /** @param active true while shapes may be drawn (on SkyBlock) */
+    /** @param active true while shapes may be drawn (on SkyBlock and in Hypixel's lobbies) */
     public WorldShapeRenderer(WorldShapeRegistry shapes, BooleanSupplier active) {
         this(shapes, null, () -> Themes.MODERN, active);
     }

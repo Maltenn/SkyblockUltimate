@@ -25,6 +25,7 @@ class WorldPatternExamplesTest {
                 PunchPatterns.ALL.stream(),
                 BurrowPatterns.ALL.stream(), ChatCoordPatterns.ALL.stream(), CruxPatterns.ALL.stream(),
                 io.github.maltenn.skyblockultimate.features.world.relic.RelicPatterns.ALL.stream(),
+                io.github.maltenn.skyblockultimate.api.skyblock.LobbyPatterns.ALL.stream(),
                 EnigmaPatterns.ALL.stream(), InfoPatterns.ALL.stream(), MotesPatterns.ALL.stream(),
                 RarePatterns.ALL.stream(), RiftGuidePatterns.ALL.stream(), WarpPatterns.ALL.stream(),
                 VerminPatterns.ALL.stream(), DianaSharePatterns.ALL.stream(), EggWarpPatterns.ALL.stream(), PadPatterns.ALL.stream(),

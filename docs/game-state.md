@@ -1967,6 +1967,17 @@ The import string and CSV are local formats defined by SBU.
 | `chat.world.relic_already` | observed | SkyHanni SpiderDenRelicPathfinder.kt misc.spider-relic.chat.duplicate, Skyblocker Relics.java · `You've already found this relic!` |
 | `chat.world.relic_all` | observed | SkyHanni SpiderDenRelicPathfinder.kt misc.spider-relic.chat.duplicate (no test line there) · `You've already found all the relics!` |
 
+## Presents in the lobbies
+
+`hypixel.lobby` is the location packet's lobby name in small letters without its number (`bedwarslobby3` gives `bedwarslobby`, the main lobby
+is `lobby`), as in SkyHanni HypixelLocationApi.kt `lobbytype`. Absent on SkyBlock, in games and in Limbo. Needs recording.
+
+| Pattern | Confidence | Source and example |
+| --- | --- | --- |
+| `chat.lobby.present` | observed | SkyHanni PresentWaypoints.kt event.lobby.waypoint.presents.found · `You found a present! (3/40)`, made from their expression: no example there |
+| `chat.lobby.present_again` | observed | SkyHanni PresentWaypoints.kt event.lobby.waypoint.presents.foundalready · `You have already found this present!` |
+| `chat.lobby.presents_all` | observed | SkyHanni PresentWaypoints.kt event.lobby.waypoint.presents.foundall · `Congratulations! You found all the presents in every lobby!` |
+
 ## Hoppity calls and meal egg contents
 
 | Key | Confidence | Source and example |

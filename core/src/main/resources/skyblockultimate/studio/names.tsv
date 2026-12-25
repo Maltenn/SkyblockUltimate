@@ -1693,6 +1693,7 @@ great_spook.fears_total	Primal Fears in total
 great_spook.math_answer	Answer to the maths question
 great_spook.math_answered	Maths questions answered
 great_spook.next_fear_seconds	Time until a Primal Fear can appear
+hypixel.lobby	Kind of lobby you are in
 hypixel.limbo	You are in Limbo
 inventory.full	Your inventory is full
 inventory.low	Your inventory is almost full
@@ -2892,6 +2893,8 @@ world.kloon_rows_aligned	Rows that fit
 world.kloon_visor	You wear the Retro-Encabulating Visor
 world.larva_distance	Distance to the nearest Larva in blocks
 world.larvas_near	Larvas near you
+world.lobby_present_distance	Distance to the present you go to in blocks
+world.lobby_presents_left	Presents left in this lobby
 world.mcgrubber_hint	What to do next
 world.mcgrubber_left	Burgers left
 world.mcgrubber_motes_percent	Motes from burgers in %
@@ -4047,6 +4050,7 @@ zealots.since_eye	Zealots since the last eye
 !world.kloon_aligned	A row of the Kloon terminal fits
 !world.kloon_all_done	All Kloon terminals are hacked
 !world.kloon_terminal	A Kloon terminal is hacked
+!world.lobby_present_found	You find a present in a lobby
 !world.mcgrubber_changed	Your McGrubber's Burgers change
 !world.metal_moved	The Living Metal moves
 !world.mirror_done	You finish a Mirrorverse parkour

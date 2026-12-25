@@ -27,6 +27,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.UUID;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
@@ -44,6 +45,7 @@ public final class TrackerStore implements Trackers {
     /** Farming or fishing never settles: save after a minute of changes at the latest, so a crash costs no more. */
     static final int LONGEST_UNSAVED_TICKS = 1200;
     static final String UNKNOWN = "unknown";
+    static final String ACCOUNT = "account";
     private static final Pattern SAFE_NAME = Pattern.compile("[A-Za-z0-9_-]{1,64}");
     private static final Gson GSON = new Gson();
 
@@ -52,13 +54,15 @@ public final class TrackerStore implements Trackers {
     private final Path folder;
     private final Consumer<String> problems;
     private final Map<Id, Handle> handles = new LinkedHashMap<>();
-    private String profile = UNKNOWN;
+    private String profile;
     private String lastMain = UNKNOWN;
     private boolean alpha;
     private Map<String, Map<String, Double>> totals = new TreeMap<>();
     private JsonObject labels = new JsonObject();
     private final Map<Id, Session> sessions = new HashMap<>();
     private final SaveSlot saves;
+    /** What belongs to the account, in a file of its own. Null in that store itself. */
+    private final TrackerStore account;
     private boolean dirty;
     private int quietTicks;
     private int dirtyTicks;
@@ -68,6 +72,12 @@ public final class TrackerStore implements Trackers {
      * @param io runs file writes, one at a time and in order
      */
     public TrackerStore(ClientThread thread, InstantSource clock, Path folder, Executor io, Consumer<String> problems) {
+        this(thread, clock, folder, io, problems, UNKNOWN, true);
+    }
+
+    private TrackerStore(ClientThread thread, InstantSource clock, Path folder, Executor io, Consumer<String> problems,
+            String profile, boolean accounts) {
+        this.profile = profile;
         this.thread = Objects.requireNonNull(thread);
         this.clock = Objects.requireNonNull(clock);
         this.folder = Objects.requireNonNull(folder);
@@ -75,12 +85,23 @@ public final class TrackerStore implements Trackers {
         this.problems = Objects.requireNonNull(problems);
         saves = new SaveSlot(io, e -> problems.accept("Trackers could not be saved: " + e));
         totals = load(profile);
+        account = accounts ? new TrackerStore(thread, clock, folder, io, problems, ACCOUNT, false) : null;
     }
 
     @Override
     public Tracker tracker(Id id) {
         Objects.requireNonNull(id);
         return handles.computeIfAbsent(id, Handle::new);
+    }
+
+    @Override
+    public Tracker account(Id id) {
+        return account.tracker(id);
+    }
+
+    /** Whose {@link #account} trackers these are. Call it once, before features start. */
+    public void setAccount(UUID id) {
+        account.setProfile(Optional.of(ACCOUNT + "-" + id));
     }
 
     /** Keep early counters apart until chat identifies the copied profile. */
@@ -115,6 +136,7 @@ public final class TrackerStore implements Trackers {
 
     /** For tests: every saved label holds text no feature wrote, as in a file damaged or edited by hand. */
     public void damageLabels() {
+        if (account != null) account.damageLabels();
         for (var tracker : labels.entrySet()) {
             JsonObject group = tracker.getValue().getAsJsonObject();
             for (String key : Set.copyOf(group.keySet())) {
@@ -130,6 +152,7 @@ public final class TrackerStore implements Trackers {
 
     /** Call once per client tick. Starts a save when changes have settled. */
     public void tick() {
+        if (account != null) account.tick();
         if (dirty && (++dirtyTicks >= LONGEST_UNSAVED_TICKS | ++quietTicks >= SAVE_DELAY_TICKS)) {
             saves.later(fileOf(profile), snapshot());
         }
@@ -137,10 +160,14 @@ public final class TrackerStore implements Trackers {
 
     /** Saves pending changes now, on the calling thread. For shutdown and profile switches. */
     public void flush() {
-        if (dirty) {
-            saves.now(fileOf(profile), snapshot());
-        } else {
-            saves.flush();
+        try {
+            if (dirty) {
+                saves.now(fileOf(profile), snapshot());
+            } else {
+                saves.flush();
+            }
+        } finally {
+            if (account != null) account.flush();
         }
     }
 

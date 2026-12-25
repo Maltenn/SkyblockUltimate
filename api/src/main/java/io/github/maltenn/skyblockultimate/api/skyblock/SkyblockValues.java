@@ -17,6 +17,13 @@ public final class SkyblockValues {
     @Experimental
     public static final ValueKey<Boolean> LIMBO = ValueKey.of("hypixel.limbo", Boolean.class);
 
+    /**
+     * The kind of Hypixel lobby the player is in, from the location packet's lobby name without its number: {@code lobby}
+     * for the main lobby, {@code bedwarslobby}, {@code swlobby} and so on. Absent in games, in Limbo and on SkyBlock.
+     */
+    @Experimental
+    public static final ValueKey<String> LOBBY = ValueKey.of("hypixel.lobby", String.class);
+
     /** On Hypixel from hello to disconnect, even outside SkyBlock. The sidebar can also confirm Alpha. */
     public static final ValueKey<Boolean> ALPHA = ValueKey.of("skyblock.alpha", Boolean.class);
     /** Lowercase Hypixel environment from hello to disconnect, including time outside SkyBlock. */

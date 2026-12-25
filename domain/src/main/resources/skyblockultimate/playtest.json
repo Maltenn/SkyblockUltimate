@@ -4168,6 +4168,30 @@
           "optional": true
         },
         {
+          "id": "lobby_presents",
+          "title": "Presents in the lobbies",
+          "where": "Hypixel main lobby, in December",
+          "todo": [
+            "Walk through the lobby, then click a present",
+            "Click the same present again",
+            "Follow the line, then visit another lobby"
+          ],
+          "judge": [
+            "Nothing shows before the first click",
+            "Each mark is on a present",
+            "Clicked presents lose their mark, others stay",
+            "Way in leads into closed places",
+            "Back on SkyBlock everything is gone"
+          ],
+          "features": [
+            "event-lobby"
+          ],
+          "enable": [
+            "world.lobby_hunt"
+          ],
+          "optional": true
+        },
+        {
           "id": "arachne_chat",
           "title": "Quiet Arachne chat",
           "where": "Spider's Den, outside Arachne's Sanctuary",

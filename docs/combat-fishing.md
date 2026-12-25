@@ -4457,6 +4457,40 @@ No way was walked by us either.
 
 **Not done yet.** Ready-made paths reach 20 of the 28 relics from the warp. The other eight come last, without a line, until you have walked there.
 
+## Presents in the lobbies (world.lobby_hunt)
+
+In December Hypixel hides presents in its lobbies, outside SkyBlock: 40 in the main lobby and three to five in each game's lobby. On by
+default, and the only world feature that also runs outside SkyBlock.
+
+**Quiet until you click a present.** Then a card says how many are left in this lobby and how far the next one is, the three nearest get
+a mark (through walls within 48 blocks), the next one a beam and a line. It goes on in the next lobby and leaves 30 minutes after the last
+present, so passing through a lobby on the way to SkyBlock stays quiet. When none is left here, the card names the lobby with the most left.
+On SkyBlock, in games, in Limbo and on the Alpha network nothing shows.
+
+**The way.** There are no known ways in lobbies, so the line points straight at the next present, the nearest as the crow flies, and hides
+behind blocks. It takes part in [one line at a time](#one-line-at-a-time). Seven presents in closed places have a way in: beam, line and the
+mark "Way in" lead there first. A place you stood at and left without a find comes last.
+
+**How a find is matched.** A new present and "You have already found this present!" both tick the place within seven blocks of your feet
+(no two are closer than 15). Clicking an old one again repairs the list, and never ticks its neighbour. "You found all the presents in every
+lobby!" ends it for this winter. Finds are saved per Minecraft account, not per SkyBlock profile (the experimental `Trackers.account`).
+
+**Only for its own winter.** `data/world/lobby_presents.csv` holds the 95 places of **winter 2026** in 18 lobbies, from
+[SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO) `constants/EventWaypoints.json`, commit cf1cf3a7, MIT
+(`lobby_presents.LICENSE.txt`), built by `tools/world/build_places.py`. The file's history has a list for each year since 2023, and not one
+place of 2025 was used again in 2026. So the feature does nothing in another winter (January and February count to the one before) until the
+list is taken over again: set `WINTER` in the script. **Your own finds win:** three more finds beside our places than at them, and the list is not used for that lobby.
+
+**Halloween baskets and Easter eggs are left out.** The baskets in SkyHanni-REPO's `MAIN_LOBBY.json` are those of 2025, which replaced
+the ones before, and nobody updated them for 2026. The eggs are of 2024 and stand in SkyHanni's own code (LGPL-2.1), which we do not copy.
+
+Settings under `world.lobby_hunt.`: `markers` (on, off also removes the line), `max_markers` (3, 1–40), `beam` (on) and `line` (on).
+Values: `world.lobby_presents_left` (this lobby), `world.lobby_present_distance` (one decimal) and `hypixel.lobby`. Trigger:
+`world.lobby_present_found` (`lobby`, `found` and `total` as the chat says, `left` in this lobby on our list, and `x`, `y`, `z` when matched).
+
+**Not verified yet.** No place, way in or chat line was checked in the game by us. SkyHanni has only the expression for a found present, no
+example of the line. Record a new present, a second click and the lobby's name in `/sbu record`.
+
 ## Rift Guide (#401)
 
 `world.rift_guide` is on by default in the Rift. Open the Guide at the Wizard on the
@@ -7378,6 +7412,7 @@ ask for no ways, and draw their line again by themselves when the first one ends
 | `SEARCH` | [Hideyho](foraging.md#critter-safari-foragingsafari), [Hotspot Radar](#fishing-hotspots-fishinghotspots) | You just began it, and it is over in minutes: a guess of the radar lasts 90 seconds |
 | `TIMED` | [Shiny Pig](#shiny-pigs-worldshiny_pigs) to its orb, Rescue to the agent and on the route, [a quest that is ready](#faction-reputation-and-quests-combatcrimson_quests) to the Town Board | A time limit, or a reward to fetch today |
 | `STARTED` | The next open quest after reading the board, [Honeyhives](foraging.md#honeyhives-589) after a loot, [Floor Drops](foraging.md#floor-drops-foragingfloor_drops) after a pickup, a [Fairy Soul](#fairy-souls-worldfairy_souls) hunt (guide opened or second find), [relics](#spiders-den-relics-worldrelics) after a click or `/sbu relics`, [Enigma Souls](#enigma-souls-382) after a find or a Guide page | You are doing it now, and each ends by itself when you stop: the hunts 30 minutes after the last sign |
+| `STARTED` | The next open quest after reading the board, [Honeyhives](foraging.md#honeyhives-589) after a loot, [Floor Drops](foraging.md#floor-drops-foragingfloor_drops) after a pickup, a [Fairy Soul](#fairy-souls-worldfairy_souls) hunt (guide opened or second find), [relics](#spiders-den-relics-worldrelics) after a click or `/sbu relics`, [Enigma Souls](#enigma-souls-382) after a find or a Guide page, [presents](#presents-in-the-lobbies-worldlobby_hunt) in a lobby after a click | You are doing it now, and each ends by itself when you stop: the hunts 30 minutes after the last sign |
 | `CHOSEN` | [Gem to farm](mining.md#glacite-gem-veins-miningtunnel_gems), the line to [Critter](foraging.md#critters-395) places (`spot_beam`) | You switched it on, but it is there on every visit |
 | `TASK` | [Commission route](mining.md#commission-route-362), [Park quests](foraging.md#park-access-quests-foragingquests) | On by default, and the task waits as long as it has to |
 | `SPARE` | Gem veins for a commission | Only leads where the commission route knows no way |

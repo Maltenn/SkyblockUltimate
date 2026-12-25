@@ -1,5 +1,5 @@
 """Places for features/world from a SkyHanni-REPO checkout (MIT): Enigma Souls, Spider's Den relics, Mirrorverse routes,
-Hoppity eggs, Blood Effigies, Wilted Berberis fields, the way down the Deep Caverns and the Dungeon Hub races. With a Skyblocker checkout (LGPL-3.0-or-later) also the Treasure Hunter's places.
+Hoppity eggs, Blood Effigies, Wilted Berberis fields, the way down the Deep Caverns, the Dungeon Hub races and the presents in the lobbies. With a Skyblocker checkout (LGPL-3.0-or-later) also the Treasure Hunter's places.
 
 python tools/world/build_places.py <SkyHanni-REPO folder> <its commit> [<Skyblocker folder> <its commit>]
 """
@@ -45,6 +45,11 @@ NEAR = 4
 
 RACES = "constants/DungeonHubRaces.json"
 CATEGORY = "nothing:no_return"  # The only one with stops in the file.
+
+LOBBY = "constants/EventWaypoints.json"
+# The winter the list is for, by the commit that changed it: "Add Present Gift Waypoints 2026 (#892)", 2026-12-07. No place of
+# 2024 or 2025 was used again, so a list is worth nothing in another year. Set this whenever the list is taken over again.
+WINTER = 2026
 
 HUNTER = "src/main/java/de/hysky/skyblocker/skyblock/barn/TreasureHunter.java"
 ENCHANTS = "constants/Enchants.json"
@@ -180,6 +185,22 @@ def races(source):
             yield ",".join(map(str, (race, number, *point(text), "SKYHANNI_REPO", "")))
 
 
+def lobby(source):
+    """Presents by lobby, with the ways in that the file knows, outermost first."""
+    for where, places in source["presents"].items():
+        ways = {}
+        for way in source["presents_entrances"].get(where, ()):
+            for number in re.match(r"Present ([\d &]+) Entrance", way["name"])[1].split("&"):
+                ways.setdefault(int(number), []).append(" ".join(map(str, point(way["position"]))))
+        for index, place in enumerate(places, 1):
+            if place["name"] != f"Present {index}":
+                raise ValueError(f"Out of order: {where} {place}")
+            yield ",".join(map(str, (WINTER, where, index, *point(place["position"]),
+                                     ";".join(ways.pop(index, ())), "SKYHANNI_REPO", "")))
+        if ways:
+            raise ValueError(f"Ways to no present: {where} {ways}")
+
+
 def treasures(java, ours):
     """Our riddles and place names with Skyblocker's positions, joined by the riddle. A row with a position of our own stays."""
     theirs = {hint: ",".join(place.split()) for hint, place in re.findall(r'locations\.put\("([^"]+)", "([-\d ]+)"\);', java)}
@@ -256,6 +277,10 @@ def main(folder, commit):
         "Changed: only the category with stops (no abilities or pearls, one way), numbered, heights without their fraction.",
         "The block you stand on. Other source: RECORDED (world.races.record, or a /sbu record capture)."],
         "race,stop,x,y,z,source,note", races(read(RACES)))
+    write("lobby_presents", LOBBY, commit, [
+        f"Changed: one list. The presents of winter {WINTER}, numbered by lobby. ways: how to get in, outermost first.",
+        "Finds are saved by number: never change the numbers of a year."],
+        "year,lobby,index,x,y,z,ways,source,note", lobby(read(LOBBY)))
 
 
 if __name__ == "__main__":
