@@ -62,6 +62,7 @@ final class CommonMarks {
     private List<Shape> drawn = List.of();
     private Subscription chat;
     private boolean first = true;
+    private long scanned;
 
     CommonMarks(FeatureContext context, DianaHunter hunter) {
         this.context = context;
@@ -119,7 +120,11 @@ final class CommonMarks {
         Seen gone = null;
         for (int id : own) {
             Seen mob = seen.get(id);
-            if (mob.species.equals(species) && now - mob.last <= AFTER && (gone == null || mob.last > gone.last)) gone = mob;
+            if (!mob.species.equals(species) || now - mob.last > AFTER) continue;
+            // The one that vanished went into the cocoon, not its twin that still stands there.
+            boolean vanished = mob.last < scanned;
+            if (gone == null || vanished && gone.last == scanned
+                    || vanished == (gone.last < scanned) && mob.last > gone.last) gone = mob;
         }
         if (gone != null) digs.add(new Dig(species, gone.where, now, now + HATCH, 1));
     }
@@ -141,6 +146,7 @@ final class CommonMarks {
             bodies.add(mob);
         }
         first = false;
+        scanned = now;
         digs.removeIf(dig -> now > dig.until);
         for (Dig dig : digs) claim(dig, next);
         digs.removeIf(dig -> dig.left == 0);

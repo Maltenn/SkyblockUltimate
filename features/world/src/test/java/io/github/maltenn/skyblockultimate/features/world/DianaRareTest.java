@@ -520,6 +520,33 @@ class DianaRareTest {
         assertEquals(List.of(), shapes());
     }
 
+    @Test
+    void theLynxesHaveNamesOfTheirOwn() {
+        settings.set(COMMON, "yours");
+        scan();
+        dig("Siamese Lynxes");
+        now = 200;
+        scan(mobs(10, "Bagheera", 3, 20, "Azrael", 5));
+        assertEquals(List.of(3, 5), outlined());
+    }
+
+    @Test
+    void theTwinThatIsStillThereDidNotGoIntoTheCocoon() {
+        settings.set(COMMON, "yours");
+        scan();
+        dig("Minotaur");
+        dig("Minotaur");
+        now = 200;
+        scan(mobs(10, "Minotaur", 1, 20, "Minotaur", 7));
+        assertEquals(List.of(1, 7), outlined());
+        now = 1000;
+        scan(mobs(10, "Minotaur", 1));
+        game.accept(new Facts.Chat(GameText.of("CAUGHT! You cocooned a Minotaur!"), false, List.of()));
+        now = 7000;
+        scan(mobs(10, "Minotaur", 1, 70, "Minotaur", 14));
+        assertEquals(List.of(1, 14), outlined(), "14 is seven blocks from the one that vanished, thirteen from its twin");
+    }
+
     private final List<String> sent = new ArrayList<>();
     private boolean asked;
 
