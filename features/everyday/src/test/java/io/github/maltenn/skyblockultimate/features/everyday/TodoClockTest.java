@@ -67,6 +67,7 @@ class TodoClockTest {
         assertEquals(1, current(task, done, evening.plusSeconds(86_400), ET).progress());
         assertEquals(0, current(task, done, Instant.parse("2026-12-29T00:00:00Z"), ET).progress());
         assertThrows(IllegalArgumentException.class, () -> new TodoTask("a", "A", "someday", 0, 0, 1, "", "", "", "", List.of()));
+        assertThrows(IllegalArgumentException.class, () -> new TodoTask("a", "A", ",", 0, 0, 1, "", "", "", "", List.of()));
         assertThrows(IllegalArgumentException.class, () -> new TodoTask("a", "A", "monkey", 0, 0, 1, "", "", "", "", List.of()));
     }
 }

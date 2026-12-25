@@ -227,4 +227,38 @@ class RemindersTest {
         assertEquals(Instant.parse("2027-04-02T06:00:00Z"), book.all().getFirst().due());
         assertFalse(book.again(Instant.parse("2027-04-02T09:00:00Z"), zone));
     }
+
+    @Test
+    void aRepeatingOneMissedForHoursIsToldOnce() {
+        run("every 1h Drink water");
+        now = now.plusSeconds(5 * 3600 + 60); // the game was closed
+        game.warp("mini2", "hub", "Apple", "12345678-1234-1234-1234-123456789012");
+        game.ticks(20);
+        advance(1);
+        advance(1);
+        assertEquals(1, fired.size(), "told again a second later");
+        assertEquals(60L, fired.getFirst().get("late_seconds"));
+        advance(3540);
+        assertEquals(2, fired.size(), "it keeps its times");
+    }
+
+    @Test
+    void aDailyOneMissedForDaysIsDueSinceToday() {
+        var zone = java.time.ZoneId.of("Europe/Berlin");
+        var book = new ReminderBook("");
+        book.add(new ReminderTime(Instant.parse("2026-12-20T07:00:00Z"), false, "Dailies"), "Dailies", 86_400);
+        assertFalse(book.again(Instant.parse("2026-12-20T06:00:00Z"), zone));
+        assertFalse(book.again(Instant.parse("2026-12-20T09:00:00Z"), zone));
+        assertTrue(book.again(Instant.parse("2026-12-24T09:00:00Z"), zone));
+        assertEquals(Instant.parse("2026-12-24T07:00:00Z"), book.all().getFirst().due());
+    }
+
+    @Test
+    void theEditorTakesTheWholeLengthWhileTheClockRuns() {
+        var list = new ReminderList(game.kernel().settings(), () -> now = now.plusMillis(3));
+        String id = list.add(Map.of("text", "Water", "when", "every 1m"));
+        assertTrue(list.entries().getFirst().detail().endsWith(" · every 1m"), list.entries().toString());
+        list.set(id, "when", "every 1h");
+        assertTrue(list.entries().getFirst().detail().endsWith(" · every 1h"), list.entries().toString());
+    }
 }

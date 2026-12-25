@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.ui.EditList;
+import java.time.Instant;
 import java.time.InstantSource;
 import java.time.ZoneId;
 import java.util.List;
@@ -43,19 +44,21 @@ public final class ReminderList implements EditList {
         if (field.equals("text")) book.rename(number, value);
         else if (value.isBlank()) return;
         else {
-            var time = when(value);
-            book.move(number, time, every(value, time));
+            var now = clock.instant();
+            var time = when(value, now);
+            book.move(number, time, every(value, time, now));
         }
         save(book);
     }
 
-    private long every(String value, ReminderTime time) {
-        return ReminderTime.repeated(value) == null ? 0 : time.every(clock.instant());
+    /** @param now the moment the time was read at, or a length comes out a second short */
+    private static long every(String value, ReminderTime time, Instant now) {
+        return ReminderTime.repeated(value) == null ? 0 : time.every(now);
     }
 
-    private ReminderTime when(String value) {
+    private static ReminderTime when(String value, Instant now) {
         String repeated = ReminderTime.repeated(value);
-        var time = ReminderTime.parse(repeated == null ? value : repeated, clock.instant(), ZoneId.systemDefault());
+        var time = ReminderTime.parse(repeated == null ? value : repeated, now, ZoneId.systemDefault());
         if (!time.text().isEmpty()) throw new IllegalArgumentException("Only a time here: " + WHEN);
         return time;
     }
@@ -73,8 +76,9 @@ public final class ReminderList implements EditList {
 
     @Override public String add(Map<String, String> values) {
         var book = book();
-        var time = when(values.get("when"));
-        var added = book.add(time, values.get("text"), every(values.get("when"), time));
+        var now = clock.instant();
+        var time = when(values.get("when"), now);
+        var added = book.add(time, values.get("text"), every(values.get("when"), time, now));
         save(book);
         return Long.toString(added.id());
     }
