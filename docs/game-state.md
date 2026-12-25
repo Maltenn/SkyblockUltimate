@@ -1903,7 +1903,8 @@ in the domain pattern catalogue, which currently has no registration hook for fe
 | `menu.world.fairy_souls_island` | VERIFIED | live 2026-12 recordings, SkyHanni FastFairySoulsPathfinder.kt misc.fairy-souls.lore · `Fairy Souls: 11/11`, `Fairy Souls: 3/12`, `Fairy Souls: 0/81` |
 
 Use the verified `menu.fairy_souls` type and only the first lore line. Skip and count
-unknown island names. The verified `tab.fairy_souls` supplies overall finds.
+unknown island names. The tab line under `Area:` counts the island the
+player is on (80/81 in the Hub, 12/12 in The End, recordings 2026-12-14 and -17), not all of SkyBlock.
 
 ## Enigma Souls (#382)
 

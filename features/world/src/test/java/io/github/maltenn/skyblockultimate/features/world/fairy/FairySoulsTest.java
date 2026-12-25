@@ -130,7 +130,7 @@ class FairySoulsTest {
         warp("hub");
         guide(1);
         game.accept(new Facts.TabList(GameText.of(""), GameText.of(""),
-                List.of(GameText.of("Info"), GameText.of("Fairy Souls: 4/5"))));
+                List.of(GameText.of("Info"), GameText.of("Area: Hub"), GameText.of(" Fairy Souls: 4/5"))));
         assertEquals(4L, values.get(OVERALL).orElseThrow());
         guide(3);
         assertTrue(shapes().isEmpty());
@@ -321,6 +321,37 @@ class FairySoulsTest {
         feet = new Vec3(60.5, 70.5, 17);
         game.ticks(20);
         assertEquals("60, 70, 0", values.get(NEXT).orElseThrow(), "all seen: from the start again");
+    }
+
+    /**
+     * The tab line counts the island the player is on: 80/81 in the Hub and 29/29 on the Crimson Isle in the live
+     * recordings of 2026-12-14 and -17. It was taken for the count of all of SkyBlock, so the Hub stood at 0/81.
+     */
+    @Test void theTabLineCountsThisIsland() {
+        boot(FairySoulData.bundled());
+        game.ticks(100);
+        tab("Hub", "80/81");
+        assertEquals(List.of(80L, 81L, 80L), counts());
+        realWarp("crimson_isle");
+        game.ticks(20);
+        assertEquals(List.of(0L, 29L, 80L), counts(), "the Hub's list is still up: it says nothing about this island");
+        tab("Crimson Isle", "29/29");
+        assertEquals(List.of(29L, 29L, 109L), counts(), "the Hub's count is kept");
+        realWarp("hub");
+        tab("Hub", "80/81");
+        assertEquals(List.of(80L, 81L, 109L), counts());
+        assertTrue(values.get(FairySoulCard.CARD).isEmpty(), "nobody hunts: no card");
+        assertTrue(game.alerts().isEmpty() && finds.isEmpty() && completed.isEmpty());
+    }
+
+    private List<Long> counts() {
+        return List.of(values.get(FOUND).orElseThrow(), values.get(TOTAL).orElseThrow(), values.get(OVERALL).orElseThrow());
+    }
+
+    private void tab(String area, String souls) {
+        game.accept(new Facts.TabList(GameText.of(""), GameText.of(""), List.of(GameText.of("               Info"),
+                GameText.of("Area: " + area), GameText.of(" Server: mini1A"), GameText.of(" Gems: 1"),
+                GameText.of(" Fairy Souls: " + souls))));
     }
 
     /** The bundled list with live modes, and with a restart of every feature between them as on Hypixel. */

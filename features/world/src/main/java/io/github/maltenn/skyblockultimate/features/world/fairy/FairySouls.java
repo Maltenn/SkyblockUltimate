@@ -217,7 +217,7 @@ public final class FairySouls implements Feature {
         distance = context.own(values.publish(DISTANCE));
         card = context.own(values.publish(FairySoulCard.CARD));
         context.own(context.service(Hud.class).add(FairySoulCard.widget()));
-        context.own(values.observe(SkyblockValues.FAIRY_SOULS, value -> value.ifPresent(this::tab)));
+        context.on(TabWidgetChanged.class, change -> change.widget().ifPresent(this::tab));
         context.own(values.observe(HIDEYHO, ignored -> refresh(false)));
         context.on(MenuChanged.class, change -> {
             if (change.contentsArrived() || change.opened()) change.menu().ifPresent(this::guide);
@@ -230,7 +230,7 @@ public final class FairySouls implements Feature {
         context.own(settings.onChange(RESET, enabled -> { if (enabled) action(RESET); }));
         loadProfile();
         enter();
-        values.get(SkyblockValues.FAIRY_SOULS).ifPresent(this::tab);
+        context.service(SkyblockState.class).tabList().widgets().forEach(this::tab);
         context.service(SkyblockState.class).menu().ifPresent(this::guide);
     }
 
@@ -264,10 +264,22 @@ public final class FairySouls implements Feature {
         } else status.set("No matching Fairy Souls for this profile");
     }
 
-    private void tab(long amount) {
-        book.tab(amount);
-        save();
-        refresh(true);
+    /**
+     * The tab line under "Area:" counts the island the player is on (live recording 2026-12-17: 80/81 in the Hub,
+     * 12/12 in The End, 19/19 in the Spider's Den), not all of SkyBlock. A list still left from another island is skipped.
+     */
+    private void tab(TabWidget widget) {
+        if (points.isEmpty() || !widget.name().equals("Area")
+                || !widget.headerValue().equals(GuideMenuRead.name(island))) return;
+        for (String line : widget.lines()) {
+            var match = FairySoulPatterns.ISLAND.compiled().matcher(line.strip());
+            if (!match.matches() || match.group("found").length() > 4 || match.group("total").length() > 4) continue;
+            if (!book.here(island, Integer.parseInt(match.group("found")), Integer.parseInt(match.group("total")),
+                    clock.millis(), data)) return;
+            save();
+            refresh(true);
+            return;
+        }
     }
 
     private void guide(Menu menu) {
