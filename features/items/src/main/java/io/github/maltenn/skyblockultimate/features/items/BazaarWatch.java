@@ -213,7 +213,8 @@ public final class BazaarWatch implements Feature {
         } else {
             boolean buy = pattern.equals(OrderPatterns.BUY_CLAIM);
             double value = number(match.group("coins"));
-            book.claimed(buy, item, amount, value, number(match.group("price")), now);
+            book.claimed(buy, item, amount, value, OrderPatterns.step(match.group("coins")),
+                    number(match.group("price")), OrderPatterns.step(match.group("price")), now);
             triggers.fire(Id.of("items.bazaar_order_claimed"), Map.of("side", buy ? "buy" : "sell",
                     "item", item, "amount", amount, "coins", value));
         }

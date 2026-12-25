@@ -114,6 +114,13 @@ public final class OrderPatterns {
         return text == null || text.isEmpty() ? 0 : abbreviated(text.replace(",", ""));
     }
 
+    /** The size of the last digit shown of a shortened number: 1000 for "202k", 100,000 for "4.8M", 0 for a full one. */
+    static double step(String text) {
+        if (text == null || text.isEmpty() || Character.isDigit(text.charAt(text.length() - 1))) return 0;
+        int dot = text.indexOf('.');
+        return abbreviated("1" + text.charAt(text.length() - 1)) / Math.pow(10, dot < 0 ? 0 : text.length() - dot - 2);
+    }
+
     private static double abbreviated(String text) {
         if (text.isEmpty()) return 0;
         int multiplier = switch (Character.toLowerCase(text.charAt(text.length() - 1))) {
