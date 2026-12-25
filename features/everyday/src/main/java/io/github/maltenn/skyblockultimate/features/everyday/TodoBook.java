@@ -82,6 +82,14 @@ final class TodoBook {
         entries.add(position - 1, task);
     }
 
+    /** The task under an id of its own when another task has it: ids of other mods' tasks are only made from labels. */
+    TodoTask beside(TodoTask task) {
+        if (entries.contains(task) || entries.stream().noneMatch(t -> t.id().equals(task.id()))) return task;
+        String id = ListIds.free(task.label(), "task", 24, taken -> entries.stream().anyMatch(t -> t.id().equals(taken)));
+        return new TodoTask(id, task.label(), task.reset(), task.hour(), task.hours(), task.count(), task.trigger(),
+                task.field(), task.value(), task.chat(), task.islands(), task.minutes());
+    }
+
     record Added(int added, int skipped) {}
 
     Added appendAll(List<TodoTask> tasks) {

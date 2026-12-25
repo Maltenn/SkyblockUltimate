@@ -58,9 +58,36 @@ class TodoImportTest {
             var said = assertThrows(IllegalArgumentException.class, () -> read(bad[0]));
             assertTrue(said.getMessage().contains(bad[1]), said.getMessage());
         }
-        assertEquals("daily 5", read("{\"label\":\"x\",\"cronEnabled\":true,\"cronExpression\":\"0 0 5 * * ?\"}")
+        assertEquals(0, TodoImport.hypixelHour(5, java.time.ZoneOffset.UTC, java.time.Instant.parse("2026-12-25T12:00:00Z")));
+        assertEquals(5, TodoImport.hypixelHour(5, java.time.ZoneId.of("America/New_York"), java.time.Instant.now()));
+        assertEquals("daily " + TodoImport.hypixelHour(5, java.time.ZoneId.systemDefault(), java.time.Instant.now()), read("{\"label\":\"x\",\"cronEnabled\":true,\"cronExpression\":\"0 0 5 * * ?\"}")
                 .description().split(" · ")[2]);
         assertThrows(IllegalArgumentException.class, () -> TodoBook.importShare("aGVsbG8="));
+    }
+
+    @Test
+    void hostileTextIsRefusedAndNeverCrashes() {
+        for (String text : List.of("(".repeat(5000), "(".repeat(2000) + "abc" + ")".repeat(2000), ".".repeat(5000),
+                "(".repeat(400) + "abc" + ")".repeat(400), " ".repeat(5000) + "x", "a|".repeat(2500))) {
+            String json = "{\"label\":\"x\",\"triggerMatcher\":\"REGEX\",\"trigger\":\"" + text + "\"}";
+            try {
+                assertTrue(read(json).chat().length() <= 1000);
+            } catch (IllegalArgumentException said) {
+                assertTrue(said.getMessage().contains("chat pattern"), said.getMessage());
+            }
+        }
+        assertThrows(IllegalArgumentException.class, () -> read("[".repeat(3000)));
+        assertEquals(1, read("{\"label\":\"x\",\"totalTriggers\":1e99999999,\"timer\":-5}").minutes());
+    }
+
+    @Test
+    void anotherTaskWithTheSameShortIdIsStillAdded() {
+        String nest = code("SH:CUSTOMTODO/", "{\"label\":\"Kill 10 special zealots in the Nest\",\"timer\":600}");
+        String saved = TodoCommand.run("", "import " + nest).saved();
+        saved = TodoCommand.run(saved, "import " + code("SH:CUSTOMTODO/",
+                "{\"label\":\"Kill 10 special zealots in the End\",\"timer\":600}")).saved();
+        assertEquals(2, new TodoBook(saved).tasks().size());
+        assertTrue(TodoCommand.run(saved, "import " + nest).message().contains("skipped 1"));
     }
 
     @Test
