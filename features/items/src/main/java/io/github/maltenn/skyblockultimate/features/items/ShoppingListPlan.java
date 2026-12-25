@@ -23,6 +23,8 @@ record ShoppingListPlan(List<Target> targets, List<Leaf> leaves, List<String> er
     }
 
     double cost() { return orders ? order : instant; }
+    /** Something on the list costs another currency than coins. */
+    boolean shops() { return leaves.stream().anyMatch(leaf -> leaf.price().shop().isPresent()); }
     long ready() { return targets.stream().filter(Target::ready).count(); }
     Leaf find(String key) {
         for (var leaf : leaves) if (leaf.key().equals(key)) return leaf;
@@ -108,8 +110,8 @@ record ShoppingListPlan(List<Target> targets, List<Leaf> leaves, List<String> er
             double sum = 0;
             for (var leaf : leaves) {
                 double value = leaf.total(orders);
-                if (value < 0) return -1;
-                sum += value;
+                if (value >= 0) sum += value;
+                else if (leaf.price().shop().isEmpty()) return -1;
             }
             return Double.isFinite(sum) && sum > 0 ? sum : -1;
         }
