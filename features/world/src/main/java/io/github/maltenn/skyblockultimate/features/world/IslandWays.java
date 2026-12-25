@@ -29,6 +29,12 @@ final class IslandWays {
         }
     }
 
+    /** Whether a skill we know is too low for this step. */
+    static boolean lacks(Way way, Map<String, Integer> skills) {
+        Integer have = skills.get(way.skill());
+        return have != null && have < way.level();
+    }
+
     private static final class Loaded {
         private static final Map<String, Way> BUNDLED = load();
     }

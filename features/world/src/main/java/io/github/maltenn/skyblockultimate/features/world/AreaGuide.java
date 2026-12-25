@@ -423,11 +423,16 @@ public final class AreaGuide implements Feature, ModCommands.Command {
     }
 
     private void guide(Goal next, Point p, Vec3 feet, boolean quiet, String source) {
+        guide(next, p, feet, quiet, source, false);
+    }
+
+    /** @param offered nobody asked for this line: it waits for whatever the player began */
+    private void guide(Goal next, Point p, Vec3 feet, boolean quiet, String source, boolean offered) {
         String name = next.name();
         // Replacing a line synchronously clears its old marker and target.
         replacing = true;
         triggers.fire(GuideLine.GUIDE, Map.of("x", p.x(), "y", p.y(), "z", p.z(), "name", name, "quiet", quiet,
-                "silent", !next.kind().area()));
+                "silent", !next.kind().area(), "offered", offered));
         replacing = false;
         if (!values.get(GuideLine.ACTIVE).orElse(false)) return;
         goal = next;
@@ -717,18 +722,31 @@ public final class AreaGuide implements Feature, ModCommands.Command {
         return needs.isEmpty() ? "" : " \u00b7 " + AreaList.island(to) + " " + needs;
     }
 
-    /** The server just refused the warp the player sent. The chat line says how to get it, this shows the way without. */
+    /**
+     * The server just refused the warp the player sent. The chat line says how to get it, this shows the way without. Nobody
+     * asked for a line, so it is drawn here only, waits for what the player began, and does not come back on another island.
+     * A place asked for with /sbu area before keeps its way over several islands.
+     */
     private void refused(String to) {
         if (alpha() || to.equals(island) || !settings.get(LINE)) return;
         var leg = onFoot(to);
         if (leg == null) return;
         var wish = memory.wish;
+        var skills = Guides.skills(values);
+        // The pad would send them back: what is missing is all there is to say.
+        var shut = IslandWays.lacks(leg.way, skills) ? leg.way
+                : IslandWays.lacks(IslandWays.to(to).getLast(), skills) ? IslandWays.to(to).getLast() : null;
+        if (shut != null) {
+            alerts.line(AreaList.island(shut.island()) + " " + shut.needs(skills), 5);
+            return;
+        }
         String text = (leg.warp.isEmpty() ? "" : "/warp " + leg.warp + ", then ") + step(leg) + gate(leg, to);
         // A line that is running was asked for, this one was not: it stays, and the way is only said.
         if (!values.get(GuideLine.ACTIVE).orElse(false)) {
+            Vec3 feet = leg.warp.isEmpty() ? player.feet().orElse(null) : null;
             // They may have asked for a place there first.
-            walk(wish != null && wish.goal.island().equals(to) ? wish.goal
-                    : new Goal(to, Kind.PLACE, AreaList.island(to), false), leg);
+            if (wish != null && wish.goal.island().equals(to)) walk(wish.goal, leg);
+            else if (feet != null) guide(new Goal(island, Kind.PLACE, leg.way.label(), false), leg.way.at(), feet, true, null, true);
         }
         alerts.line(text, 5);
     }

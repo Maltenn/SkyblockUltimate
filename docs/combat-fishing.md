@@ -8018,7 +8018,7 @@ ask for no ways, and draw their line again by themselves when the first one ends
 | `TIMED` | Rescue to the agent and on the route, [a quest that is ready](#faction-reputation-and-quests-combatcrimson_quests) to the Town Board | A time limit, or a reward to fetch today |
 | `STARTED` | The next open quest after reading the board, [Honeyhives](foraging.md#honeyhives-589) after a loot, [Floor Drops](foraging.md#floor-drops-foragingfloor_drops) after a pickup, a step of a [guide for new players](guides-menu.md), a [Fairy Soul](#fairy-souls-worldfairy_souls) hunt (guide opened or second find), [relics](#spiders-den-relics-worldrelics) after a click or `/sbu relics`, [Enigma Souls](#enigma-souls-382) after a find or a Guide page, [Montezuma](#montezumas-soul-worldmontezuma) with the detector in hand | You are doing it now, and each ends by itself when you stop: the hunts 30 minutes after the last sign |
 | `CHOSEN` | [Gem to farm](mining.md#glacite-gem-veins-miningtunnel_gems), the line to [Critter](foraging.md#critters-395) places (`spot_beam`) | You switched it on, but it is there on every visit |
-| `TASK` | [Commission route](mining.md#commission-route-362), [Park quests](foraging.md#park-access-quests-foragingquests) | On by default, and the task waits as long as it has to |
+| `TASK` | [Commission route](mining.md#commission-route-362), [Park quests](foraging.md#park-access-quests-foragingquests), the pad after a [refused warp](#areas) | On by default, and the task waits as long as it has to. The refused warp asked for no line |
 | `SPARE` | Gem veins for a commission | Only leads where the commission route knows no way |
 | `COLLECTIBLE` | Fairy Souls and Enigma Souls outside a hunt (`hunting_only` off) | There on every visit, whether you look for them now or not |
 
@@ -8166,9 +8166,13 @@ the answer leads to the launch pad, portal or person instead and names what open
 Pad to Spider's Den · needs Combat 1 · The End needs Combat 12". If you have a warp to an island further along, that comes first ("so /warp spider first, then
 Pad to The End"). After each arrival the line goes on to the next step, and on the last island to the place you asked for. A skill level the [guides](guides-menu.md)
 saw as reached is left out; one that is too low says what you have.
-A warp you typed (or its short command) and that the server refused begins the same way, with one small line; the chat line stays the one about the
-[scroll](everyday.md#bundled-names-by-destination). Nothing begins without a question or a refusal. `/sbu area off`, any other line, another area command or ten
-minutes without an arrival end it. It is the ordinary [guide line](#one-line-at-a-time), so its rank and its way around walls are the same.
+A warp you typed (or its short command) and that the server refused shows the first step, with one small line; the chat line stays the one about the
+[scroll](everyday.md#bundled-names-by-destination). Nobody asked for that line, so it is less than a question: it is drawn on the island of the refusal only
+and does not go on from the next one, it leaves a line of yours alone, and it ranks `TASK` in the [order of guide lines](#one-line-at-a-time), below
+everything you began yourself. When a skill level we know is too low for the pad or the island, no line is drawn and the small line only says what is
+missing ("The End needs Combat 12, you have 9"). A place you asked for with `/sbu area` before the refusal keeps its `ASKED` rank and its way over
+several islands. Nothing begins without a question or a refusal. `/sbu area off`, any other line, another area command or ten
+minutes without an arrival end a way you asked for. It is the ordinary guide line, so its way around walls is the same.
 
 The 16 steps are `data/world/island_ways.csv`: places from the `jump_pad` nodes of SkyHanni-REPO's island graphs (MIT), conditions from
 [our guide](game/guides/islands-and-travel-scrolls.md). Rebuild with `python tools/world/build_island_ways.py <SkyHanni-REPO folder> <commit>`. The pad from the Park to

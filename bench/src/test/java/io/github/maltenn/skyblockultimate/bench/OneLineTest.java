@@ -357,6 +357,39 @@ class OneLineTest {
         breaksAndWarps(guides.get(2), guides.get(1));
     }
 
+    /** The line after a refused warp was not asked for: it waits for what the player began, and a place they name goes first again. */
+    @Test
+    void aRefusedWarp() {
+        warp("hub", new Vec3(54.5, 68, -21.5));
+        var own = byHand();
+        var souls = souls();
+        var both = List.of(own, souls);
+        var active = ValueKey.of("world.guide_line_active", Boolean.class);
+        souls.begin.run();
+        game.ticks(20);
+        assertEquals(List.of(souls), drawn(both));
+        game.services().textInputs().hint(new io.github.maltenn.skyblockultimate.api.text.TextInputs.Input(
+                io.github.maltenn.skyblockultimate.api.text.TextInputs.Kind.CHAT, "/warp end", List.of(), -1));
+        chat("You haven't unlocked this fast travel destination!");
+        game.ticks(20);
+        assertTrue(game.session().values().get(active).orElse(false), "the way to the pad is there");
+        assertEquals(List.of(souls), drawn(both), "TASK waits for STARTED");
+        souls.end.run();
+        game.ticks(20);
+        assertEquals(List.of(own), drawn(both), "and is drawn when the hunt ends");
+        souls.begin.run();
+        game.ticks(20);
+        assertEquals(List.of(souls), drawn(both), "a hunt they begin takes it");
+        own.begin.run();
+        game.ticks(20);
+        assertEquals(List.of(own), drawn(both), "ASKED: a place they named");
+        own.end.run();
+        souls.end.run();
+        game.ticks(1);
+        assertEquals(List.of(), drawn(both));
+        assertEquals(List.of(), game.errors());
+    }
+
     @Test
     void thePark() {
         warp("foraging_1", new Vec3(-350.5, 94, 32.5));

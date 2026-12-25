@@ -177,6 +177,34 @@ class IslandWaysTest {
         assertEquals("", target(), "off is off for the whole way");
     }
 
+    /** Nobody asked for that line: it is for this island, and no way goes on from the next one. */
+    @Test
+    void theLineOfARefusalEndsWithTheIsland() {
+        refuse("/warp end");
+        assertEquals("Pad to Spider's Den", target());
+        arrive("combat_1", "Spider's Den", new Vec3(-200, 84, -230));
+        assertEquals("", target(), "nothing was asked for");
+        assertFalse(values.get(GuideLine.ACTIVE).orElse(false));
+        arrive("hub", "Village", VILLAGE);
+        assertEquals("", target(), "and it does not come back");
+        assertEquals(1, lines.size());
+    }
+
+    /** With a skill that is known to be too low the pad sends them back: say what is missing, lead nowhere. */
+    @Test
+    void aRefusalWithASkillTooLowOnlySaysSo() {
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY,
+                List.of(GameText.of("Info"), GameText.of("Area: Hub"), GameText.of("Skills:"), GameText.of(" Combat 9: 50%"))));
+        refuse("/warp end");
+        assertEquals("", target());
+        assertFalse(values.get(GuideLine.ACTIVE).orElse(false));
+        assertEquals(List.of("The End needs Combat 12, you have 9"), lines);
+        // A place they ask for is still answered with the whole way.
+        assertEquals("Pearl Dealer is on another island \u00b7 no warp yet, so on foot: Pad to Spider's Den"
+                + " \u00b7 The End needs Combat 12, you have 9", run("pearl dealer"));
+        assertEquals("Pad to Spider's Den", target());
+    }
+
     @Test
     void aRefusedWarpLeavesTheLineThePlayerAskedFor() {
         game.services().triggers().fire(GuideLine.COMMAND, Map.of("text", "50 60 0 Test"));
