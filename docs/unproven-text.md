@@ -1,6 +1,6 @@
 # Game texts nobody could prove
 
-The mod waits for 338 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
+The mod waits for 339 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
 stays silent or shows something wrong. One walk with the recorder on settles the most important ones.
 
 <!-- Built by tools/playtest/unproven.py from docs/audits/2026-12-24/text/unproven.tsv. Do not edit by hand. -->
@@ -198,7 +198,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Off and done marks | Click to enable! and Click to disable! on the effects in Toggle Potion Effects (recorded on other switches) | Open /effects, then Toggle Potion Effects, with one effect switched off (`events.effects`) | Effects that are off get no red background |
 | Accessory Power (off) | Your Tuning Points: 126 | Talk to Maxwell and open Stats Tuning (`hub.tuning`) | The number of tuning points stays unknown |
 
-### Regulars of one activity (198, 8 off by default)
+### Regulars of one activity (199, 8 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -327,6 +327,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Dungeon teammates | Ultimate: 17s or Ultimate: READY under a teammate in the tab list (only N/A was captured) | Open the tab list in a party run after a teammate used the ultimate (`dungeons.run`) | Ult ready and the seconds never show on the team card |
 | Blood room | ﴾ <icon> The Watcher ﴿ on his name tag | Compare Mobs left with the mobs in the Blood room (`dungeons.blood_camp`) | Mobs left counts him as one more mob to kill |
 | Crypts left | Crypts per room from Odin's list, such as 34 in Admin | Count the crypts in one room and compare with the card (`dungeons.blood_camp`) | The number of crypts left in a room is wrong |
+| Speedrun role | Alex picked up an Energy Crystal! 1/2 Energy Crystals are now active! [BOSS] Maxor: THAT BEAM! IT HURTS! IT HURTS!! | Record Maxor's phase on F7 while somebody carries the crystals (`dungeons.speedrun_role`) | No reminder to place Maxor's crystal |
 | F7 boss timers | [BOSS] Storm: Oof / Ouch, that hurt! | Crush Storm under a pillar and look at the count (`dungeons.boss_phases`) | Storm's crushes are not counted |
 | Boss phases | Wish is ready to use! Press DROP to activate it! | Play Healer and record the line when Wish is ready (`dungeons.boss_phases`) | A Healer gets no reminder that Wish is ready at the boss |
 | Livid finder | [BOSS] Azure Livid: Wrong one! / [BOSS] Livid: Oh my shadows! / the health sign after Livid 7M | Fight Livid on Floor 5 and hit a wrong one once (`dungeons.livid`) | Little: the wool still decides and other lines start the fight |

@@ -50,6 +50,8 @@ class DungeonPatternTest {
         patterns.addAll(QuizData.ALL);
         patterns.addAll(ChestProfitPatterns.ALL);
         patterns.addAll(GoldorPatterns.ALL);
+        patterns.addAll(CrystalPatterns.ALL);
+        patterns.add(MelodyCalls.CALL);
         patterns.addAll(DevicePatterns.ALL);
         patterns.addAll(MilestonePatterns.ALL);
         patterns.addAll(BossGuidePatterns.ALL);
