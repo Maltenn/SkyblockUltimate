@@ -51,7 +51,7 @@ public final class OnlineHost {
     }
 
     /** Real accounts the player can see: no invisible players, and no NPCs, which carry version 2 ids. */
-    private static List<UUID> inView(Minecraft client) {
+    static List<UUID> inView(Minecraft client) {
         var out = new ArrayList<UUID>();
         if (client.level != null) {
             for (var player : client.level.players()) {

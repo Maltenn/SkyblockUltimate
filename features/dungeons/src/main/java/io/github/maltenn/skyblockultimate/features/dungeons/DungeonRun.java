@@ -301,7 +301,7 @@ public final class DungeonRun implements Feature {
         boolean bat = values.get(DungeonSpecial.BAT_KILLED).orElse(false);
         String label = switch (mimic) {
             case "open" -> "Mimic – ";
-            case "guess" -> "Mimic ? ";
+            case "guess" -> "Mimic likely ✓ ";
             case "killed" -> "Mimic ✓ ";
             default -> "";
         };
@@ -319,11 +319,11 @@ public final class DungeonRun implements Feature {
         return switch (state) {
             case "failed" -> Ui.row("Blaze", "Failed", Tone.DANGER);
             case "done" -> Ui.row("Blaze", "Done", Tone.SUCCESS);
-            case "searching" -> Ui.row("Blaze", "Find blazes", Tone.NEUTRAL);
+            case "searching" -> Ui.row("Blaze", "Looking for Blazes", Tone.NEUTRAL);
             case "mismatch" -> Ui.row("Blaze", "Check order", Tone.WARNING);
             default -> {
                 String order = values.get(BlazeOrder.DIRECTION).orElse("unknown");
-                if (order.equals("unknown")) yield Ui.row("Blaze", "Order ?", Tone.WARNING);
+                if (order.equals("unknown")) yield Ui.row("Blaze", "Order not known", Tone.WARNING);
                 boolean guess = state.equals("tie") || values.get(BlazeOrder.SOURCE).orElse("").startsWith("height");
                 String first = order.equals("lowest_first") ? "Lowest first" : "Highest first";
                 yield Ui.row("Blaze", first + (guess ? "? · " : " · ") + values.get(BlazeOrder.LEFT).orElse(0L)
@@ -378,7 +378,7 @@ public final class DungeonRun implements Feature {
                 case "solved" -> Ui.row("Weirdos", values.get(ThreeWeirdos.CHEST).orElse("?"), Tone.SUCCESS);
                 case "solved_loose" -> Ui.row("Weirdos", values.get(ThreeWeirdos.CHEST).orElse("") + "?", Tone.WARNING);
                 case "narrowed" -> Ui.row("Weirdos", values.get(ThreeWeirdos.CANDIDATES).orElse("?"), Tone.WARNING);
-                case "conflict" -> Ui.row("Weirdos", "Conflict", Tone.DANGER);
+                case "conflict" -> Ui.row("Weirdos", "Clues disagree", Tone.DANGER);
                 case "unknown_line" -> Ui.row("Weirdos", "Unknown clue", Tone.WARNING);
                 // Listed in the tab list and nobody heard yet: the puzzle count says that already.
                 default -> Element.EMPTY;

@@ -36,6 +36,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -305,7 +306,7 @@ public final class SlayerWrong implements Feature {
             case WRONG_TARGET -> {
                 active = "wrong_target";
                 String target = shortName(w.mobLine());
-                alert("Wrong slayer", shortName(quest) + " quest · " + w.mob() + " is " + target,
+                alert("Wrong slayer", shortName(quest) + " quest, but " + w.mob() + " counts for " + target,
                         w.kills() + " kills, no progress · " + target + " mobs: " + SlayerAreas.where(w.mobLine()));
                 triggers.fire(Id.of("slayer.wrong_target"), Map.of("quest", boss, "mob", w.mob(),
                         "mob_line", w.mobLine().type, "kills", w.kills()));
@@ -347,7 +348,7 @@ public final class SlayerWrong implements Feature {
     private Optional<SlotDecoration> decorate(MenuItem item, Menu menu) {
         if (!enabled()) return Optional.empty();
         if (menu.type().equals("slayer") && notSpawnable.any(item.lore())) {
-            return Optional.of(SlotDecoration.highlight(0x60F7768E));
+            return Optional.of(new SlotDecoration(Optional.of("✖"), 0xF7768E, OptionalInt.of(0x60F7768E)));
         }
         var pattern = SlayerLevelMenus.TITLE.compiled();
         if (pattern != titlePattern || !menu.title().equals(lastTitle)) {

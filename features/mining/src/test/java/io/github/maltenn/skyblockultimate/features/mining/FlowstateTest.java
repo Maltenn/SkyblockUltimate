@@ -206,7 +206,7 @@ class FlowstateTest {
         assertEquals(201L, get(Flowstate.BEST));
         chat("Your Pickobulus destroyed 202 blocks!");
         advance(10000);
-        assertEquals("Best streak · 202", values.get(Id.of("sbu.alert.line")).orElseThrow());
+        assertEquals("Best Flowstate streak · 202 blocks", values.get(Id.of("sbu.alert.line")).orElseThrow());
     }
 
     @Test

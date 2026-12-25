@@ -46,8 +46,8 @@ record GoldorCard(Section section, boolean compact, String nearest, List<Integer
         String terminals = s.terminals() + "/" + (s.total() - 3);
         String levers = s.levers() + "/2";
         if (compact) {
-            rows.add(Ui.value("T " + terminals + " · L " + levers + " · D " + check(s.device())
-                    + (s.number() == 4 ? "" : " · G " + check(s.gate()))));
+            rows.add(Ui.value("Term " + terminals + " · Lever " + levers + " · Dev " + check(s.device())
+                    + (s.number() == 4 ? "" : " · Gate " + check(s.gate()))));
         } else {
             // Numbers of the open ones whose tags we see. Others may be too far away.
             String which = open.isEmpty() || s.terminals() == s.total() - 3 ? ""
@@ -58,8 +58,21 @@ record GoldorCard(Section section, boolean compact, String nearest, List<Integer
             if (s.number() != 4) rows.add(Ui.row("Gate", s.gate() ? "Destroyed" :
                     s.left() == 0 ? "Opening" : "Closed", tone(s.gate())));
         }
-        if (s.unknown() > 0) rows.add(Ui.hint("+" + s.unknown() + " unknown"));
+        if (s.unknown() > 0) rows.add(Ui.hint("+" + s.unknown() + " not read"));
         if (nearest != null) rows.add(Ui.row("Nearest", nearest, Tone.NEUTRAL));
+    }
+
+    private static String work(Player p) {
+        var parts = new StringJoiner(" · ").setEmptyValue("Nothing yet");
+        add(parts, p.terminals(), "terminal", "");
+        add(parts, p.levers(), "lever", "");
+        add(parts, p.devices() - p.early(), "device", "");
+        add(parts, p.early(), "device", " early");
+        return parts.toString();
+    }
+
+    private static void add(StringJoiner parts, long n, String what, String suffix) {
+        if (n > 0) parts.add(n + " " + what + (n == 1 ? "" : "s") + suffix);
     }
 
     private static String check(boolean done) { return done ? "✔" : "✘"; }

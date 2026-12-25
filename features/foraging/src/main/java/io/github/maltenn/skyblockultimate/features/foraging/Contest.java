@@ -123,7 +123,7 @@ public final class Contest implements Feature {
                     bracket.set(fields[1]);
                     pb.set(record);
                 }
-                rows.add(score + " " + fields[1] + (record ? " PB" : ""));
+                rows.add(score + " " + fields[1] + (record ? " · personal best" : ""));
             } catch (NumberFormatException damaged) {
                 // Keep the other saved contests.
             }

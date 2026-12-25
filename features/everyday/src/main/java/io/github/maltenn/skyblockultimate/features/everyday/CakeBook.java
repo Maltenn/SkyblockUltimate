@@ -77,6 +77,16 @@ final class CakeBook {
         return labels;
     }
 
+    /** Every place there can be with its label, made once: an island change asks for all of them. */
+    private static final Map<String, String> PLACES = new LinkedHashMap<>();
+    static {
+        for (String place : List.of("inventory", "bag", "chest")) PLACES.put(place, "cakes.place." + place);
+        for (int i = 1; i <= 99; i++) {
+            PLACES.put("ender:" + i, "cakes.place.ender:" + i);
+            PLACES.put("backpack:" + i, "cakes.place.backpack:" + i);
+        }
+    }
+
     static CakeBook decode(Function<String, Optional<String>> label) {
         var book = new CakeBook();
         var meta = label.apply("cakes.meta").orElse("").split("\\|");
@@ -88,11 +98,8 @@ final class CakeBook {
             if (meta.length >= 5) book.lastCallYear = number(meta[4], 0);
         }
         // Tracker has no label enumeration. The two title captures allow 1..99.
-        for (String place : List.of("inventory", "bag", "chest")) book.load(label, place);
-        for (int i = 1; i <= 99; i++) {
-            book.load(label, "ender:" + i);
-            book.load(label, "backpack:" + i);
-        }
+        PLACES.forEach((place, key) -> label.apply(key)
+                .ifPresent(text -> book.places.put(place, CakeYears.decode(text))));
         book.rebuild();
         return book;
     }
@@ -103,9 +110,5 @@ final class CakeBook {
         } catch (NumberFormatException ignored) {
             return fallback;
         }
-    }
-
-    private void load(Function<String, Optional<String>> label, String place) {
-        label.apply("cakes.place." + place).ifPresent(text -> places.put(place, CakeYears.decode(text)));
     }
 }

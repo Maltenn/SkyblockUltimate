@@ -241,7 +241,7 @@ public final class ChatAlerts implements Feature {
 
         fields.put("count_text", line.count() > 1 ? " ×" + line.count() : "");
         fields.put("mf_text", line.magicFind().isPresent() ? " +" + fields.get("magic_find") + "% MF" : "");
-        fields.put("ls_text", shared ? " LS" : "");
+        fields.put("ls_text", shared ? " loot share" : "");
         fields.put("value_text", price.isPresent() ? " · " + Format.shortNumber(price.getAsDouble() * line.count()) + (prices.valuation() == Valuation.NPC ? " NPC" : " coins") : "");
         fields.put("gap_text", seen.first() ? "first on this profile"
                 : "after " + DropTemplate.time(seen.sinceMs().orElseThrow() / 1000)
@@ -261,7 +261,7 @@ public final class ChatAlerts implements Feature {
                 + " / " + DropTemplate.time(seen.avgGapMs().orElseThrow() / 1000);
         String mf = seen.bestMf().isEmpty() ? "—" : seen.bestMf().getAsLong() + " / "
                 + Format.shortNumber(seen.avgMf().orElseThrow());
-        return "Lifetime " + seen.total() + " · Lootshared " + seen.lsTotal() + "\nFirst seen " + date
+        return "Lifetime " + seen.total() + " · From loot share " + seen.lsTotal() + "\nFirst seen " + date
                 + "\nGap (shortest / average) " + gaps + "\nMagic Find (best / average) " + mf
                 + "\nKnown value " + Format.shortNumber(seen.coins()) + " coins";
     }

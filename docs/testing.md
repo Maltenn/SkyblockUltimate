@@ -70,14 +70,14 @@ more than its share. A new menu, mob or sidebar feature that no scene reaches is
 
 ## The game test
 
-The client game test starts Minecraft, makes a world and checks the mod there. The full run is a list of about 86
+The client game test starts Minecraft, makes a world and checks the mod there. The full run is a list of about 100
 **sections** (`SbuClientGameTest.sections`), each with a name and its time. Every section starts from the same scene
 (the Garden, no screen open, three usual cards), so it runs alone, in any part and in any order (#1383).
 
 | Where | How |
 | --- | --- |
-| On GitHub | The workflow **game test** runs on every pull request that touches code: five parts at once, about 8 minutes. The result, failed checks and times are in each job's summary, pictures and logs in its artifacts for 7 days. Start it by hand (Actions, Run workflow) for other tests, such as `-Dsbu.gametest.critique=2` |
-| In a cloud container | `tools/cloud/setup.sh` once, then `tools/cloud/gametest.sh` (two parts at once), `-j 3` for three, `gametest.sh chat,menus` for single sections, `gametest.sh -Dsbu.gametest.slots=true` for another test. Results: `platform/build/run/gametest/<part>` |
+| On GitHub | The workflow **game test** runs on every pull request that touches code: five parts at once, and the short tests beside it (notes, HUD editor, setup tour, far terrain), about 8 minutes. The result, failed checks and times are in each job's summary, pictures and logs in its artifacts for 7 days. Start it by hand (Actions, Run workflow) for other tests, such as `-Dsbu.gametest.critique=2` |
+| In a cloud container | `tools/cloud/setup.sh` once, then `tools/cloud/gametest.sh` (two parts at once), `-j 3` for three, `gametest.sh chat,menus` for single sections, `gametest.sh more` for the short tests, `gametest.sh -Dsbu.gametest.slots=true` for another test. Results: `platform/build/run/gametest/<part>` |
 | On a PC | `./gradlew :platform:runClientGameTest`, with `-PsbuPart=1/2`, `-PsbuOnly=chat,menus` or `-PsbuShuffle=7` |
 
 Run the sections you touched here, and leave the full run to the pull request. Never merge while a part is red.
@@ -95,12 +95,18 @@ balances the parts; the log prints `TIME <name>`). Rules that keep it steady:
 **Without Minecraft's skin servers** (a cloud container) a drawn skin stands in (`StandInSkins`); the report says how many.
 No failure is expected there any more: a red check is a real one.
 
+**What it reaches** (measured with JaCoCo on 2026-12-25, before the last four sections): 81 % of the lines in `platform`,
+18,688 of 22,945. Mixin classes, other mods' plugins and the self-test are left out, because a mixin is merged into the
+game's class and cannot be counted. The microphone, pictures on the Windows clipboard and opening a folder are not tested.
+Unit tests reach 92 % of `core` and 96 % of `domain`.
+
 ## Long sessions, old saves and unusual setups
 
 Results of the first round (issue #1249): [stress-test.md](audits/2026-12-23/stress-test.md).
 
 - **What grows:** `LongSessionTest` plays half an hour with every feature on in each build: no feature may fail, and the
-  second half may not keep more memory than the first. `./gradlew :bench:longSession -Phours=8` plays longer and
+  second half may not keep more memory than the first. The whole mod may not keep more than 26 MB
+  there either (23 MB on 2026-12-25). `./gradlew :bench:longSession -Phours=8` plays longer and
   prints memory, tick time and file sizes per hour, and the classes that grew most.
 - **Digits:** `String.formatted(...)` and `String.format` without a `Locale` write other digits on some computers
   (Arabic, for one), and a decimal comma on others. The build stops on both (`checkFormats`); use `Locale.ROOT`.
@@ -116,6 +122,8 @@ Results of the first round (issue #1249): [stress-test.md](audits/2026-12-23/str
   card beside menus belongs in that list.
 - **Far terrain:** `-PsbuTerrain` (3 min) compares remembered ground with the real one, pixel for pixel; repeat with `-PsbuMods` and
   Sodium, Iris or Bobby after touching anything in `platform/terrain`. With Bobby it checks that ours steps aside.
+  `-PsbuTerrain=cost` (10 min) prints what it costs at 8, 16 and 32 chunks instead: memory, bytes and time of each hook on the
+  client thread, sections and vertices drawn, and frames a second with and without remembered ground (those need a real graphics card).
 - **Shader packs:** `-PsbuShaders` with `-PsbuMods=<folder with Sodium and Iris>` and `-PsbuShaderPack=<zip>`; see below.
 
 ## With a shader pack

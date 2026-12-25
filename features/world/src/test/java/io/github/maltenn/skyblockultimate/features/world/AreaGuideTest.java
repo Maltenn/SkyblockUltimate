@@ -91,12 +91,12 @@ class AreaGuideTest {
         assertEquals(List.of("area Village", "area Farm", "area Forest", "area off", "area forget "),
                 game.services().modCommands().suggest("area "));
         assertEquals("Which one? Forest, Farm", error("f"));
-        assertEquals("No place called \"x\" known", error("x"));
+        assertEquals("No place called \"x\". Type /sbu area to search the list", error("x"));
         assertEquals("", run("for"));
         assertTrue(run("near").startsWith("To Forest · ~200 m"));
         assertEquals("command", guides.getFirst().get("source"));
         assertEquals("", run("stop"));
-        assertEquals("No area line", run("off"));
+        assertEquals("No line to end. Pick a place with /sbu area", run("off"));
         assertEquals("", run("farm"));
         assertEquals("", run("off"));
         assertEquals("Forgot Farm", run("forget farm"));
@@ -104,7 +104,7 @@ class AreaGuideTest {
         feet = null;
         assertEquals("Position unknown, try again", error("forest"));
         settings.set(Setting.toggle("world.guide_line.enabled", true), false);
-        assertEquals("Guide line is off. /sbu settings guide line", error("forest"));
+        assertEquals("Turn on Guide line first: /sbu settings guide line", error("forest"));
     }
 
     @Test
@@ -179,7 +179,7 @@ class AreaGuideTest {
         run("Forest");
         game.services().triggers().fire(GuideLine.COMMAND, Map.of("text", "50 60 0 Test"));
         assertTrue(game.services().waypoints().on("hub").isEmpty());
-        assertEquals("No area line", run("off"));
+        assertEquals("No line to end. Pick a place with /sbu area", run("off"));
         assertEquals("Test", values.get(GuideLine.NAME).orElseThrow());
     }
 
@@ -298,8 +298,8 @@ class AreaGuideTest {
     @Test
     void otherIslands() {
         settings.set(LEARNED, "the_park|Jungle||i 0 50 0\nthe_end|Jungle||i 50 50 0\nother|Hill||i 30 60 0");
-        assertEquals("Which one? Jungle (the_park), Jungle (the_end)", error("jungle"));
-        assertEquals("Hill (other) is on another island", run("hill"));
+        assertEquals("Which one? Jungle (The Park), Jungle (The End)", error("jungle"));
+        assertEquals("Hill (Other) is on another island", run("hill"));
         empty();
     }
 }

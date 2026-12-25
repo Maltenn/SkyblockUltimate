@@ -213,7 +213,7 @@ class CarnivalTest {
         chat("TREASURE! There is an Apple nearby.");
         dig(-111, 20);
         chat("ANCHOR! There are no fruits nearby!");
-        for (String text : List.of("2 bombs", "Apple", "none")) assertTrue(labels().contains(text), text + labels());
+        for (String text : List.of("2 bombs", "Apple", "no fruit")) assertTrue(labels().contains(text), text + labels());
         assertEquals(1, labels().stream().filter(t -> t.endsWith("% bomb") || t.contains("% bomb ")).count());
         game.kernel().settings().set(Carnival.SHOW_FRUIT_LABELS, false);
         game.kernel().settings().set(Carnival.SHOW_FRUIT_SOLVER, false);

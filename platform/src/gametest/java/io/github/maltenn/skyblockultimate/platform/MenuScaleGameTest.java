@@ -98,7 +98,7 @@ final class MenuScaleGameTest {
             check.accept("unknown title leaves overrides alone", context.computeOnClient(client -> {
                 var settings = mod.kernel().settings();
                 var r = mod.services().menuScale();
-                return r.lastMenuType().isEmpty() && GuiScale.command(settings, r, "last 0.8").startsWith("Open a menu first")
+                return r.lastMenuType().isEmpty() && GuiScale.command(settings, r, "last 0.8").startsWith("Open a menu and close it")
                         && settings.get(GuiScale.MENUS).equals("bazaar_item=1.25");
             }));
             close();

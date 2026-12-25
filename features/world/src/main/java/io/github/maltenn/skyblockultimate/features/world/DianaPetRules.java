@@ -24,7 +24,15 @@ final class DianaPetRules {
         }
     }
 
-    enum State { SET, OFF, MISSING }
+    enum State {
+        SET("Set"), OFF("Off"), MISSING("Missing");
+
+        private final String label;
+
+        State(String label) {
+            this.label = label;
+        }
+    }
 
     private static final String LABEL = "rules1";
     private final Map<Rule, State> states = new EnumMap<>(Rule.class);
@@ -64,13 +72,13 @@ final class DianaPetRules {
     Element panel(DianaGearMath math) {
         if (states.isEmpty()) return Element.EMPTY;
         var rows = new ArrayList<Element>();
-        states.forEach((rule, state) -> rows.add(Ui.row(rule.label, state.name().toLowerCase(Locale.ROOT),
+        states.forEach((rule, state) -> rows.add(Ui.row(rule.label, state.label,
                 state == State.SET ? Tone.SUCCESS : Tone.WARNING)));
         rows.add(Ui.hint("Equip a Griffin with Four-Eyed Fish"));
         var gain = math.gain(0d, 0d, DianaGearTable.amount("FOUR_EYED_FISH", "mf"), 0d);
-        rows.add(Ui.hint("+2,000 coins per burrow · +5 MF"
+        rows.add(Ui.hint("+2,000 coins per burrow · +5 Magic Find"
                 + (gain.isPresent() ? String.format(Locale.ROOT, " (~+%.1f%%)", gain.getAsDouble() * 100) : "")));
-        return Ui.card(Ui.header("Diana gear", Ui.chip("Pet rules", Tone.ACCENT)), rows);
+        return Ui.card(Ui.header("Diana gear", Ui.value("Pet rules")), rows);
     }
 
     /** One line for the upgrade panel, empty when nothing is known to be missing. */

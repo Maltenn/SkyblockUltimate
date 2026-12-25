@@ -71,13 +71,13 @@ public final class PriceTooltips implements Feature {
         return lines;
     }
 
-    /** The 1-day and 3-day typical lowest BIN of one item, on the same line: {@code  · 1d 940M · 3d 930M}. */
+    /** The 1-day and 3-day typical lowest BIN of one item, on the same line: {@code  · average 1d 940M · 3d 930M}. */
     static String trend(Prices prices, String key, int count) {
         StringBuilder out = new StringBuilder();
         for (int days : new int[] {1, 3}) {
             OptionalDouble average = prices.averageBin(key, days);
             if (average.isPresent()) {
-                out.append(" · ").append(days).append("d ").append(Format.coins(average.getAsDouble()));
+                out.append(out.isEmpty() ? " · average " : " · ").append(days).append("d ").append(Format.coins(average.getAsDouble()));
             }
         }
         return out.length() > 0 && count > 1 ? out.append(" each").toString() : out.toString();

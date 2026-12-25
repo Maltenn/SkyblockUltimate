@@ -162,12 +162,12 @@ public final class ConnectionMonitor implements Feature {
         for (var stall : stalls) {
             triggers.fire(Id.of("connection.stall"), Map.of("cause", stall.cause(), "millis", stall.millis()));
             if (stall.cause().equals("network") || stall.cause().equals("server")) {
-                alert(at, (stall.cause().equals("network") ? "Network" : "Server") + " stall " + seconds(stall.millis()));
+                alert(at, "Froze " + seconds(stall.millis()) + " · " + (stall.cause().equals("network") ? "your network" : "the server"));
             }
         }
         if (lag.fire(at, slow, speed != null && speed >= floor + 2, 5000)) {
             triggers.fire(Id.of("connection.server_lag"), Map.of("tps", rounded(speed)));
-            alert(at, "Server lag: " + decimal(speed) + " TPS");
+            alert(at, "Slow server: " + decimal(speed) + " of 20 TPS");
         }
         if (high.fire(at, delayed, latency != null && latency < limit, 10_000)) {
             triggers.fire(Id.of("connection.high_ping"), Map.of("ping", latency));
@@ -223,7 +223,7 @@ public final class ConnectionMonitor implements Feature {
                 : latency > warn ? Tone.WARNING : Tone.NEUTRAL;
         long length = v.get(STALL_MS).orElse(0L);
         String pingText = latency == null ? "?" : latency + " ms ping"
-                + ("listed".equals(v.get(PING_SOURCE).orElse("")) ? " listed" : "");
+                + ("listed".equals(v.get(PING_SOURCE).orElse("")) ? " from tab list" : "");
         Element cause = switch (v.get(LAST_CAUSE).orElse("")) {
             case "network" -> Ui.chip("Network", Tone.WARNING);
             case "server" -> Ui.chip("Server", Tone.WARNING);
@@ -234,7 +234,7 @@ public final class ConnectionMonitor implements Feature {
         // The shared two-line layout counts the header as a line, so the title carries the ping: both
         // readings stay visible, each with one label.
         Element server = "waiting".equals(v.get(STATE).orElse(""))
-                ? Ui.row("Server", "No ticks · " + seconds(length), Tone.WARNING)
+                ? Ui.row("Server", "No answer · " + seconds(length), Tone.WARNING)
                 : Ui.row("Server", speed == null ? "?" : decimal(speed) + " TPS", serverTone);
         long network = v.get(NETWORK_STALLS).orElse(0L), lag = v.get(SERVER_STALLS).orElse(0L);
         long game = v.get(CLIENT_STALLS).orElse(0L);
@@ -245,12 +245,12 @@ public final class ConnectionMonitor implements Feature {
         return Ui.card(Ui.header("Connection", Ui.value(pingText, pingTone)), List.of(
                 server,
                 speed == null ? Element.EMPTY : Ui.meter(speed.floatValue() / 20, serverTone == Tone.NEUTRAL ? Tone.SUCCESS : serverTone),
-                v.get(MISSING).orElse(false) ? Ui.hint("Timing hook missing · /sbu status") : Element.EMPTY,
+                v.get(MISSING).orElse(false) ? Ui.hint("Server speed cannot be read · /sbu status") : Element.EMPTY,
                 latency == null ? Ui.hint("Open F3 network chart for exact ping") : Element.EMPTY,
                 cause == Element.EMPTY ? Element.EMPTY : Ui.header("Froze " + seconds(v.get(LAST_LENGTH).orElse(length))
                         + " · " + v.get(SINCE_STALL).orElse(0L) + "s ago", cause),
                 v.get(JITTER).filter(j -> latency != null).map(j -> Ui.row("Ping varies", "± " + j + " ms")).orElse(Element.EMPTY),
-                v.get(SESSION_TPS).map(a -> Ui.row("Avg here", decimal(a) + " TPS")).orElse(Element.EMPTY),
+                v.get(SESSION_TPS).map(a -> Ui.row("Average here", decimal(a) + " TPS")).orElse(Element.EMPTY),
                 v.get(DisplayMasks.STREAMER).isPresent() ? Element.EMPTY : v.get(SkyblockValues.SERVER).map(id -> Ui.row("Server name", id)).orElse(Element.EMPTY),
                 freezes.length() == 0 ? Element.EMPTY : Ui.row("Freezes", freezes.toString())));
     }

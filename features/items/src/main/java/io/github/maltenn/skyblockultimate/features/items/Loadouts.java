@@ -117,7 +117,7 @@ public final class Loadouts implements Feature, CompletionSource {
         context.service(SkyblockState.class).menu().ifPresent(this::read);
         context.own(context.service(MenuPanels.class).add(context.featureId(), this::panel));
         context.own(context.service(SlotOverlays.class).addMenuSlots(context.featureId(), this::decorate));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Loadout").hiddenByDefault()
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Wardrobe loadouts").hiddenByDefault()
                 .placement(Placement.below(Id.of("items.sack_changes"), 4))
                 .show(Show.WHEN_ACTIVE).activity(WARDROBE_SLOT, LOADOUT_SLOT).content(Loadouts::content)
                 .preview(WARDROBE_SLOT, 3L).preview(WARDROBE_LABEL, "Necron")
@@ -212,7 +212,7 @@ public final class Loadouts implements Feature, CompletionSource {
     Optional<SlotDecoration> decorate(MenuItem item, Menu menu) {
         Kind kind = kind(menu);
         if (kind == null) return Optional.empty();
-        var info = SetBook.parse(kind, menu, item, SetBook.page(menu));
+        var info = SetBook.parse(kind, menu, item, SetBook.page(menu), false);
         if (info == null || info.state() == State.LOCKED || info.state() == State.UNUSED) return Optional.empty();
         boolean highlight = info.state() == State.EQUIPPED && settings.get(HIGHLIGHT);
         if (!settings.get(NUMBERS)) {
@@ -247,7 +247,9 @@ public final class Loadouts implements Feature, CompletionSource {
         for (var info : entries) {
             if (rows.size() == limit) break;
             String number = Integer.toString(info.number());
-            if (info.page() != page) number += " · p" + info.page();
+            if (info.page() != page) number += " · page " + info.page();
+            if (info.state() == State.EQUIPPED) number += " ✓";
+            if (book.favourite(kind, info.number())) number += " ★";
             Tone tone = info.state() == State.EQUIPPED ? Tone.SUCCESS
                     : book.favourite(kind, info.number()) ? Tone.ACCENT : Tone.NEUTRAL;
             rows.add(Ui.row(number, label(info), tone));

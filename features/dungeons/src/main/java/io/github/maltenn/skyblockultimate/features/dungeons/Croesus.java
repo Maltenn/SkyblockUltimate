@@ -191,7 +191,7 @@ public final class Croesus implements Feature {
         var highlight = java.util.OptionalInt.empty();
         if (tint && ranking.best() == row) highlight = java.util.OptionalInt.of(0x403adf86);
         else if (tint && ranking.second() == row) highlight = java.util.OptionalInt.of(0x28ffcf55);
-        return new SlotDecoration(Optional.of(ChestProfitCard.profit(row)), 0xffffff, highlight);
+        return new SlotDecoration(ChestProfitCard.slot(row), 0xffffff, highlight);
     }
 
     static Optional<SlotDecoration> decorate(String name, List<String> lore, Menu menu, Prices prices) {

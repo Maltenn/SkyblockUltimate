@@ -146,7 +146,7 @@ final class AwayBook {
         boolean kicked = count > 0;
         long seconds = kicked ? kickTime : limboTime;
         if (seconds < minimum) return "";
-        String text = (kicked ? "Kicked for " : "In Limbo ") + duration(seconds);
+        String text = (kicked ? "Kicked out for " : "In Limbo ") + duration(seconds);
         if (!kicked && record) return text + " · longest yet";
         long times = kicked ? count : visits;
         return times > 1 ? text + " · " + times + " times this session" : text;

@@ -270,7 +270,7 @@ public final class Relics implements Feature {
         if (result.previous() == 0) delta.clear();
         else delta.set(difference);
         if (settings.get(LINE)) {
-            String suffix = carry.partial() ? " · partial" : !result.recorded() ? ""
+            String suffix = carry.partial() ? " · picked up earlier" : !result.recorded() ? ""
                     : result.previous() == 0 ? " · first"
                     : String.format(Locale.ROOT, " · %+.2fs", difference).replace('-', '−')
                             + (result.improved() ? ", new best" : " vs best");

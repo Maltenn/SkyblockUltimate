@@ -98,7 +98,7 @@ class RareDropsTest {
         now = now.plusSeconds(1);
         chat(CORE);
         assertEquals(true, drops.getLast().get("lootshare"));
-        assertTrue(game.alerts().getLast().contains(" LS"));
+        assertTrue(game.alerts().getLast().contains(" loot share"));
         now = now.plusSeconds(4);
         chat(CORE);
         assertEquals(false, drops.getLast().get("lootshare"));

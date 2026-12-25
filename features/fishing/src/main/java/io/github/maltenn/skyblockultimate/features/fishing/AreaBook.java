@@ -94,11 +94,11 @@ record AreaBook(Tracker tracker) {
         String chance = drop.chance() < 0 ? "" : " · " + BigDecimal.valueOf(drop.chance()).stripTrailingZeros().toPlainString() + "% chance";
         OptionalDouble rate = rate(drop);
         long dry = dropSince(drop);
-        String observed = dry + " since";
+        String observed = "none in " + dry;
         if (count > 0 && rate.isPresent()) {
             double ratio = rate.getAsDouble();
             observed = ratio > 1 ? Math.round(100 * ratio) + "%" : "1 in " + Math.round(1 / ratio);
-            if (dry > 0) observed += " · " + dry + " since";
+            if (dry > 0) observed += " · none in " + dry;
         }
         return item + " ×" + count + " · " + observed + chance;
     }

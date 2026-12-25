@@ -32,11 +32,11 @@ final class BarnAlarm {
         if (notice) noticeAt = own;
         boolean fullOwn = own >= limits.cap() || noticeAt > 0;
         if (limits.capAlert() && !capped && fullOwn) {
-            alarms.add(new Alarm("cap", "Sea creature cap reached"));
+            alarms.add(new Alarm("cap", "Creature limit reached"));
         }
         capped = fullOwn && limits.capAlert();
         if (limits.nearAlert() && own > previous && own == limits.cap() - 1 && !notice) {
-            alarms.add(new Alarm("near_cap", "One creature below your cap"));
+            alarms.add(new Alarm("near_cap", "One creature below your limit"));
         }
         previous = own;
         boolean full = limits.total() > 0 && cycle.total() >= limits.total();

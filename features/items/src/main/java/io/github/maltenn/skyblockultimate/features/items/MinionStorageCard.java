@@ -44,7 +44,7 @@ final class MinionStorageCard {
             output.coinsPerHour().ifPresent(c -> rows.add(Ui.row("Coins", "~" + Format.coins(c) + "/h")));
         }
         if (reading.full()) {
-            rows.add(Ui.row("Full in", "Full", Tone.DANGER));
+            rows.add(Ui.row("Storage", "Full", Tone.DANGER));
         } else if (output.hoursToFull().isPresent()) {
             long minutes = output.minutes();
             rows.add(Ui.row("Full in", minutes / 60 + "h " + minutes % 60 + "m",
@@ -58,6 +58,7 @@ final class MinionStorageCard {
         if (around.unread()) rows.add(Ui.hint("Open its chest to count it"));
         if (missing > 0 && !xp.totals().isEmpty()) rows.add(Ui.hint(missing + (missing == 1 ? " item type" : " item types") + " not learned yet"));
         if (around.plain() && output.actionsPerHour() > 0) rows.add(Ui.hint("Tier speed, without fuel"));
+        if (xp.base() || mainRate.filter(XpRates.Rate::base).isPresent()) rows.add(Ui.hint("base: without your XP boosts"));
         if (turbo) rows.add(Ui.hint("Derpy: output doubled"));
         return Ui.card(Ui.header("Storage"), rows);
     }

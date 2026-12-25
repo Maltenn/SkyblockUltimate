@@ -198,9 +198,9 @@ class CrimsonMinibossesTest {
         chat(DOWN);
         read("Magma Boss", 5);
         assertEquals(List.of("chat [SBU] Bladesoul down, back in 2:00–2:00"), game.alerts());
-        assertEquals(Ui.card("Minibosses", Ui.row("Magma Boss", "Up", Tone.SUCCESS),
+        assertEquals(Ui.card("Minibosses", Ui.row("Magma Boss", "Alive", Tone.SUCCESS),
                 Ui.row("Ashfang", "in ~1:55", Tone.NEUTRAL), Ui.row("Bladesoul", "in ~2:00", Tone.NEUTRAL),
-                Ui.row("Mage Outlaw", "–", Tone.NEUTRAL), Ui.row("Barbarian Duke X", "–", Tone.NEUTRAL)),
+                Ui.row("Mage Outlaw", "Not seen", Tone.NEUTRAL), Ui.row("Barbarian Duke X", "Not seen", Tone.NEUTRAL)),
                 content(values));
         advance(105);
         assertEquals("chat [SBU] Bladesoul respawns in 0:15", game.alerts().getLast());

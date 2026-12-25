@@ -63,7 +63,7 @@ class ConnectionMonitorTest {
         assertTrue(hud.contains(Ui.value("550 ms ping listed", Tone.DANGER).toString()));
         run(16, 10, 550);
         assertEquals(List.of("connection.server_lag", "connection.high_ping"), events);
-        assertTrue(game.alerts().stream().anyMatch(a -> a.contains("Server lag: 10.0 TPS")));
+        assertTrue(game.alerts().stream().anyMatch(a -> a.contains("Slow server: 10.0 of 20 TPS")));
         run(25, 20, 40);
         assertFalse(happening(values));
         run(25, 10, 550);
@@ -82,7 +82,7 @@ class ConnectionMonitorTest {
         assertEquals("network", values.get(STATE).orElseThrow());
         assertEquals(2, events.size());
         assertTrue(content(values).toString().contains("1.3s · 0s ago"));
-        assertTrue(game.alerts().stream().anyMatch(a -> a.contains("Network stall 1.3s")));
+        assertTrue(game.alerts().stream().anyMatch(a -> a.contains("Froze 1.3s · your network")));
         assertEquals(2, game.alerts().size());
         run(31, 20, 45);
         sample(20, 45, 50, 800);
@@ -90,7 +90,7 @@ class ConnectionMonitorTest {
         assertEquals(2, game.alerts().size());
         sample(10, 45, 1300, 50);
         sample(10, 45, 50, 50);
-        assertTrue(game.alerts().stream().anyMatch(a -> a.contains("Server stall 1.3s")));
+        assertTrue(game.alerts().stream().anyMatch(a -> a.contains("Froze 1.3s · the server")));
         game.accept(new Facts.Location("lobby2", "LOBBY", null, null, null));
         sample(10, 45, 1300, 50);
         assertTrue(values.get(LAST_CAUSE).isEmpty());
@@ -99,9 +99,9 @@ class ConnectionMonitorTest {
     @Test void noTiming() {
         game.accept(new Facts.Network(1000, 1000, null, null, null, null, null, null, null, null, null, 800));
         String card = content(values).toString();
-        assertTrue(card.contains("Timing hook missing · /sbu status"));
+        assertTrue(card.contains("Server speed cannot be read · /sbu status"));
         assertTrue(card.contains("Open F3 network chart for exact ping"));
-        assertTrue(card.contains("?"));
+        assertTrue(card.contains("Not known yet"));
         assertFalse(happening(values));
         assertTrue(values.get(PING).isEmpty());
         assertTrue(values.get(TPS).isEmpty());

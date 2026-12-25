@@ -158,15 +158,15 @@ class BazaarReorderTest {
         open(WHEAT);
         open(COUNT);
         var answers = sign(BUY);
-        assertEquals(new Suggestion("64", "Cancelled order"), answers.getFirst());
+        assertEquals(new Suggestion("64", "Canceled order"), answers.getFirst());
         assertTrue(answers.size() > 1);
         assertEquals(1, answers.stream().filter(s -> s.text().equals("64")).count());
-        assertTrue(sign(SELL).stream().noneMatch(s -> s.label().equals("Cancelled order")));
+        assertTrue(sign(SELL).stream().noneMatch(s -> s.label().equals("Canceled order")));
         open(null);
         assertEquals(answers, sign(List.of()));
         open(COST);
         assertTrue(values.get(SIGN).isEmpty());
-        assertEquals(List.of(new Suggestion("5.1", "Old price, top 5.3")), sign(PRICE_LINES));
+        assertEquals(List.of(new Suggestion("5.1", "Old price · best now 5.3")), sign(PRICE_LINES));
         open(null);
         assertEquals(sign(PRICE_LINES), sign(List.of()));
         settings.set(SIGN_PRICE, false);
@@ -186,7 +186,7 @@ class BazaarReorderTest {
         assertTrue(sign(BUY).isEmpty());
         open(WHEAT);
         open(COUNT);
-        assertEquals(List.of(new Suggestion("64", "Cancelled order")), sign(BUY));
+        assertEquals(List.of(new Suggestion("64", "Canceled order")), sign(BUY));
         assertTrue(sign(SELL).isEmpty());
         assertTrue(sign(List.of("", "", "Enter amount", "of crafts")).isEmpty());
         assertTrue(sign(List.of("unknown")).isEmpty());

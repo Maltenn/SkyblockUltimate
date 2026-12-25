@@ -10,14 +10,14 @@ final class ChronoCard {
 
     static Element panel(ChronoBoard board, SuperpairsTier tier, int goal, boolean observed, boolean follow) {
         var rows = new ArrayList<Element>();
-        String round = board.round() > 0 ? Integer.toString(board.round()) : "?";
+        String round = board.round() > 0 ? Integer.toString(board.round()) : "unknown";
         rows.add(Ui.row("Round", round));
         int length = board.sequence().size();
         int start = 0;
         if (board.phase() == ChronoFrame.Phase.WATCH) {
-            rows.add(Ui.row("Seen", length + "/" + round));
+            rows.add(Ui.row("Seen", board.round() > 0 ? length + "/" + round : Integer.toString(length)));
         } else if (!board.trusted()) {
-            rows.add(Ui.hint("Missed a beat, trust your eyes"));
+            rows.add(Ui.hint("Missed a color, use your memory"));
         } else if (follow) {
             start = board.position();
             board.next().ifPresent(color -> rows.add(Ui.row("Next",
@@ -32,8 +32,8 @@ final class ChronoCard {
             }
             rows.add(Element.row(2, icons));
         }
-        if (length > end) rows.add(Ui.hint("+" + (length - end)));
-        rows.add(Ui.row("Goal", (observed ? "" : "~") + goal,
+        if (length > end) rows.add(Ui.hint((length - end) + " more"));
+        rows.add(Ui.row("Goal", (observed ? "" : "about ") + goal,
                 board.round() > goal ? Tone.SUCCESS : Tone.NEUTRAL));
         return Ui.card(Ui.header("Chronomatron", Ui.chip(tier.label(), Tone.ACCENT)), rows);
     }

@@ -59,7 +59,7 @@ final class RabbitCards {
     }
 
     private static Element waitRow(long seconds) {
-        return Ui.row("Stray wait", seconds + "s");
+        return Ui.row("Next stray within", seconds + "s");
     }
 
     static Element waitOnly(ValueReader r) {
@@ -71,9 +71,9 @@ final class RabbitCards {
         r.get(WAIT).ifPresent(s -> lines.add(waitRow(s)));
         long caught = r.get(STRAYS).orElse(0L);
         long escaped = r.get(ESCAPED).orElse(0L);
-        if (caught + escaped > 0) lines.add(Ui.row("Strays", caught + " caught · " + escaped + " ran", Tone.NEUTRAL));
-        r.get(CHOCOLATE).filter(n -> n > 0).ifPresent(n -> lines.add(Ui.row("From strays", Format.shortNumber(n)
-                + r.get(SECONDS).filter(s -> s > 0).map(s -> " · " + time(s)).orElse(""), Tone.SUCCESS)));
+        if (caught + escaped > 0) lines.add(Ui.row("Strays", caught + " caught · " + escaped + " missed", Tone.NEUTRAL));
+        r.get(CHOCOLATE).filter(n -> n > 0).ifPresent(n -> lines.add(Ui.row("From strays", Format.shortNumber(n) + " chocolate"
+                + r.get(SECONDS).filter(s -> s > 0).map(s -> " caught · " + time(s) + " of production").orElse(""), Tone.SUCCESS)));
         String kinds = tracker.sessionCounters().stream().filter(k -> k.startsWith("golden_")).sorted()
                 .map(k -> k.substring(7).replace('_', ' ') + " " + (long) tracker.session(k))
                 .collect(Collectors.joining(" · "));
@@ -90,8 +90,8 @@ final class RabbitCards {
         var lines = new ArrayList<Element>();
         if (state.purchased() >= 0) lines.add(Ui.row("Slots", state.purchased() + "/" + state.max(), Tone.NEUTRAL));
         if (!state.slotCosts().isEmpty()) {
-            lines.add(Ui.row("Next slot", Format.coins(state.nextCost()) + " coins"));
-            lines.add(Ui.row("All slots", Format.coins(state.costLeft()) + " coins"));
+            lines.add(Ui.row("Next slot costs", Format.coins(state.nextCost()) + " coins"));
+            lines.add(Ui.row("All slots cost", Format.coins(state.costLeft()) + " coins"));
         }
         return card("Rabbit Hitman", lines);
     }

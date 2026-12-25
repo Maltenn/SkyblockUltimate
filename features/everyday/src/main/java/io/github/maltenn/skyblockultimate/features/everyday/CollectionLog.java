@@ -182,7 +182,14 @@ public final class CollectionLog implements Feature {
 
     private void publish() {
         if (betweenProfiles) return;
-        var v = CollectionView.of(catalog, book, name -> prices.idForName(name).orElse(""));
+        show(CollectionView.of(catalog, book, this::idForName));
+    }
+
+    private String idForName(String name) {
+        return prices.idForName(name).orElse("");
+    }
+
+    private void show(CollectionView v) {
         view.set(v);
         filled.set((long) v.filled());
         size.set((long) v.size());
@@ -193,6 +200,14 @@ public final class CollectionLog implements Feature {
         publish();
     }
 
+    /** Kills come all evening and change one number: only the parts of the log they touch are built again. */
+    private void save(List<CollectionCatalog.Source> changed, boolean drop) {
+        tracker.setLabel("log", book.save());
+        var v = values.get(CollectionView.VIEW).orElseThrow();
+        for (var source : changed) v = v.with(catalog, book, this::idForName, source, drop);
+        show(v);
+    }
+
     private void setRun(String value) {
         if (value == null || value.isBlank() || value.equals("K")) return;
         run = value.toUpperCase(Locale.ROOT);
@@ -201,14 +216,14 @@ public final class CollectionLog implements Feature {
 
     private void kill(List<CollectionCatalog.Source> sources, Map<String, Object> fields) {
         if (betweenProfiles) return;
-        boolean changed = false;
+        var changed = new ArrayList<CollectionCatalog.Source>(sources.size());
         for (var source : sources) {
             if (source.count().orElseThrow().counts(fields)) {
                 book.addKill(source.id());
-                changed = true;
+                changed.add(source);
             }
         }
-        if (changed) save();
+        if (!changed.isEmpty()) save(changed, false);
     }
 
     private void gained(ItemGained event) {
@@ -253,7 +268,7 @@ public final class CollectionLog implements Feature {
         var source = slot.source();
         long kc = book.kills(source.id());
         var result = book.record(slot.key(), count, now, kc);
-        save();
+        save(List.of(source), true);
         var tab = catalog.tabs().stream().filter(t -> t.name().equals(source.tab())).findFirst().orElseThrow();
         int sourceFilled = 0;
         for (var candidate : catalog.slots(source)) {
@@ -296,7 +311,8 @@ public final class CollectionLog implements Feature {
     private void discover(String name, long count, long now, String key) {
         String where = values.get(SkyblockValues.ISLAND).map(Islands::id).orElse("");
         book.discover(name, count, now, where, key);
-        save();
+        tracker.setLabel("log", book.save());
+        show(values.get(CollectionView.VIEW).orElseThrow().withDiscovered(catalog, book, this::idForName));
         triggers.fire(LOGGED, Map.of("item", name, "count", count, "source", "", "first", false, "discovered", true));
     }
 

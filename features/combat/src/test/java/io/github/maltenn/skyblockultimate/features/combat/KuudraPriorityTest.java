@@ -153,9 +153,11 @@ class KuudraPriorityTest {
     @Test
     void liveSettingsAndEnd() {
         settings.set(TITLE, false);
+        settings.set(SOUND, true);
         begin(EQUALS);
         chat(CALL);
         assertFalse(game.alerts().contains("title Square → place on Shop"));
+        assertTrue(game.alerts().contains("sound PING"), "The sound does not need the big message");
         settings.set(PRE, "x");
         assertEquals("Go X Cannon", values.get(PRIORITY).orElseThrow());
         settings.set(HUD, false);

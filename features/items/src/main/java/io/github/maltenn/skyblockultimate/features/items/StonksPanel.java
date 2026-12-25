@@ -40,6 +40,6 @@ record StonksPanel(Element panel, Long best) {
             rows.add(Ui.row(label, value, tone));
         }
         rows.add(Ui.hint(priced ? "Before Bazaar tax. Minimums move until the end." : "Minimums move until the end."));
-        return new StonksPanel(Ui.card(Ui.header("Stonks"), rows), best);
+        return new StonksPanel(Ui.card(Ui.header("Stonks Auction"), rows), best);
     }
 }

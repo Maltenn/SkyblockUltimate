@@ -160,7 +160,7 @@ public final class NpcLimit implements Feature {
             since.set(time);
             coverage = " since " + time + " UTC";
         } else since.clear();
-        var card = Ui.card(Ui.row("NPC sales" + coverage, Format.coins(sold) + "/" + Format.coins(LIMIT)));
+        var card = Ui.card(Ui.row((coverage.isEmpty() ? "NPC sales today" : "NPC sales" + coverage), Format.coins(sold) + "/" + Format.coins(LIMIT)));
         panel = panels.add(Id.of(ID), contents -> {
             var menu = contents.menu().orElse(null);
             if (menu == null) return Element.EMPTY;
@@ -168,7 +168,7 @@ public final class NpcLimit implements Feature {
             return MenuFocusRules.group(menu, island) == MenuFocusRules.Group.NPC_SHOP ? card : Element.EMPTY;
         });
         if (crossing) {
-            alerts.line("NPC sales " + (long) share + "%" + coverage, 4);
+            alerts.line((long) share + "% of the daily NPC sale limit used" + coverage, 4);
             triggers.fire(Id.of(ID + "_near"), Map.of("used", sold, "left", LIMIT - sold, "percent", share));
         }
     }

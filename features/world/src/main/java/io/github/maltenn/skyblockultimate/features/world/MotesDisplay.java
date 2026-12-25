@@ -3,7 +3,6 @@ package io.github.maltenn.skyblockultimate.features.world;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
-import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -36,22 +35,20 @@ final class MotesDisplay {
         if (stack && count > 1) amount = full.format(unit * count) + " (" + count + " × " + amount + ")";
         TooltipLine line = new TooltipLine("Motes: " + amount, PINK);
         if (!shift) return List.of(line);
-        String source = listed ? "Grubber list" : "learned";
+        String source = listed ? "Price list" : "Learned price";
         return List.of(line, new TooltipLine(source + " · " + bonus(percent), TooltipLine.GRAY));
     }
 
     private record Row(String label, double value) {}
 
-    Element panel(MenuContents contents, MotesPricer pricer, Prices prices, int limit) {
+    Element panel(MenuContents contents, MotesPricer pricer, int limit) {
         if (contents.menu().isEmpty()) return Element.EMPTY;
         List<Row> items = new ArrayList<>();
         double total = 0;
-        boolean learned = false;
         for (SkyblockItem item : contents.items()) {
             double value = pricer.stack(item);
             if (value <= 0) continue;
             total += value;
-            learned |= prices.motesSell(item.id()).isEmpty();
             String name = item.name().isBlank() ? item.id() : item.name();
             items.add(new Row(name + " ×" + item.count(), value));
         }
@@ -60,7 +57,6 @@ final class MotesDisplay {
         rows.add(Ui.row("Total", full.format(total)));
         items.stream().sorted(Comparator.comparingDouble(Row::value).reversed()).limit(limit)
                 .forEach(row -> rows.add(Ui.row(row.label(), full.format(row.value()))));
-        if (learned) rows.add(Ui.hint("Some prices learned"));
         return Ui.card("Motes", rows.toArray(Element[]::new));
     }
 }

@@ -110,13 +110,13 @@ class TeammatesTest {
         assertEquals(4L, values.get(SIZE).orElseThrow());
         assertEquals("berserk,healer", values.get(MISSING_CLASSES).orElseThrow());
         assertTrue(card().contains("Missing: Berserk, Healer"), card());
-        assertTrue(card().contains("Doubled: Mage ×2"));
+        assertTrue(card().contains("Twice: Mage ×2"));
         assertTrue(card().contains("Sun"));
-        assertTrue(card().contains("Ult ready"));
+        assertTrue(card().contains("Ultimate ready"));
         settings.set(SHOW_SELF, false);
         assertFalse(card().contains("Sun"));
         hp("10k");
-        assertFalse(card().contains("Doubled"));
+        assertFalse(card().contains("Twice"));
         settings.set(HUD, false);
         assertEquals(Element.EMPTY, TeamCard.render(values));
         assertTrue(values.get(SIZE).isPresent());

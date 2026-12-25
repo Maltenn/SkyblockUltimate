@@ -19,19 +19,19 @@ final class AttributeCard {
         var lines = new ArrayList<Element>();
         String hint = hint(plan, coverage, staleHours);
         if (plan.maxed() < plan.all()) {
-            if (plan.levels() > 0) lines.add(Ui.row("Levels", plan.levels() + "/" + plan.levelsMax()));
+            if (plan.levels() > 0) lines.add(Ui.row("Levels", grouped(plan.levels()) + "/" + grouped(plan.levelsMax())));
             if (plan.shardsToMax() > 0) {
                 String coins = plan.costToMax() > 0 ? number(plan.costToMax()) + " coins"
                         + (plan.unpriced().isEmpty() ? "" : "+") + " · " : "";
-                lines.add(Ui.row("To max", coins + plan.shardsToMax() + " shards"));
+                lines.add(Ui.row("To max", coins + number(plan.shardsToMax()) + " shards"));
             }
-            if (plan.ready() > 0) lines.add(Ui.row("In box", plan.ready() + " ready", Tone.SUCCESS));
+            if (plan.ready() > 0) lines.add(Ui.row("Ready to level", plan.ready() + (plan.ready() == 1 ? " attribute" : " attributes"), Tone.SUCCESS));
             if (plan.coming() > 0) lines.add(Ui.row("On order", plan.coming() + " levels", Tone.SUCCESS));
             int count = 0;
             for (var row : plan.ranked()) {
                 if (count++ >= limit || lines.size() >= (hint.isEmpty() ? 8 : 7)) break;
                 var e = row.entry();
-                String step = e.level() == 0 ? "unlock" : row.maxed() ? "maxed"
+                String step = e.level() == 0 ? "Unlock" : row.maxed() ? "Maxed"
                         : ROMAN.get(e.level()) + "→" + ROMAN.get(e.level() + 1);
                 lines.add(Ui.row(e.name(), step + purchase(row.buyNext(), row.costNext())));
             }
@@ -40,12 +40,16 @@ final class AttributeCard {
         return Ui.card(header, lines);
     }
 
+    private static String grouped(long n) {
+        return String.format(java.util.Locale.ROOT, "%,d", n);
+    }
+
     private static String hint(AttributePlan p, AttributeBook.Coverage c, long staleHours) {
         if (c.stale()) return "Open the Attribute Menu";
-        if (c.read() < c.pages()) return c.read() + "/" + c.pages() + " pages read" + (c.filtered() ? " · filter on" : "");
+        if (c.read() < c.pages()) return c.read() + "/" + c.pages() + " pages read" + (c.filtered() ? " · clear the menu's filter" : "");
         if (c.filtered()) return "Filter on";
         if (c.advanced() == AttributeRead.Advanced.OFF || c.advanced() == AttributeRead.Advanced.LOCKED)
-            return "Advanced Mode off: unfound not listed";
+            return "Advanced Mode lists the missing ones";
         if (p.maxed() == p.all()) return "";
         if (p.usingBox() && !p.boxRead()) return "Box not read";
         if (p.usingBox() && p.boxMinutes() >= staleHours * 60) return "Box read " + p.boxMinutes() / 60 + "h ago";
@@ -74,8 +78,8 @@ final class AttributeCard {
             if (e.toMax() > 0) lines.add(Ui.row("Max", e.toMax() + purchase(row.buyMax(), row.costMax())));
         }
         if (row.ordered() > 0) lines.add(Ui.row("On order", number(row.ordered())));
-        if (row.unit() > 0) lines.add(Ui.row("Price", number(Math.round(row.unit()))));
-        if (!e.enabled().orElse(true)) lines.add(Ui.hint("Off"));
+        if (row.unit() > 0) lines.add(Ui.row("Price", number(Math.round(row.unit())) + " coins each"));
+        if (!e.enabled().orElse(true)) lines.add(Ui.hint("Switched off in the menu"));
         String suffix = e.level() == 0 ? " · unlock" : e.level() > 0 ? " " + ROMAN.get(e.level()) : "";
         return Ui.card(Ui.header(e.name() + suffix), lines);
     }

@@ -118,7 +118,7 @@ final class KuudraChestValue {
             String key = stack ? drop.stack().id() : prices.idForName(drop.name()).orElseGet(() -> fallback(drop));
             var unit = stack ? prices.worth(drop.stack()) : key == null ? OptionalDouble.empty() : prices.worthOf(key);
             var salvage = options.compare() && gear ? salvage(drop, key, prices, options.upgrades()) : null;
-            String label = drop.name() + (drop.count() > 1 ? " x" + drop.count() : "");
+            String label = drop.name() + (drop.count() > 1 ? " ×" + String.format(java.util.Locale.ROOT, "%,d", drop.count()) : "");
             if (unit.isEmpty()) {
                 missing.add(drop.name());
                 if (salvage != null) lines.add(new Line(label, 0, salvage));
@@ -149,7 +149,7 @@ final class KuudraChestValue {
             var tier = chest.key();
             var offer = book.plan(tier, new KeyBook.Resources(Map.of(), null, false, null, prices)).offer();
             boolean coins = npc || options.keyCost().equals("coins");
-            source = (offer.materialsRead() || offer.coins() != tier.coins ? "your shop" : "~ default")
+            source = (offer.materialsRead() || offer.coins() != tier.coins ? "your shop" : "usual price")
                     + (coins ? " · coins only" : "");
             if (coins) cost = offer.coins();
             else {

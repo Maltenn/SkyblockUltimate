@@ -34,7 +34,7 @@ record PunchCard(long count, long max, long seconds, boolean known, List<String>
             if (known && left.isEmpty()) details.add(Ui.hint("Everyone here punched"));
             for (int i = 0; i < Math.min(10, left.size()); i++) details.add(Ui.hint(left.get(i)));
             if (left.size() > 10) details.add(Ui.hint("… and " + (left.size() - 10) + " more"));
-            if (repeats > 0) details.add(Ui.row("Repeats", Long.toString(repeats)));
+            if (repeats > 0) details.add(Ui.row("Punched again", Long.toString(repeats)));
             if (!details.isEmpty()) rows.add(Element.column(Ui.ROW_GAP, details));
         }
         return Ui.card(Ui.header("Punchcard", Ui.chip(count + "/" + max, Tone.ACCENT)), rows);

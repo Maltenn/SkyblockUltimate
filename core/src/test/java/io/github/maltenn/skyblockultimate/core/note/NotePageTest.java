@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
 import io.github.maltenn.skyblockultimate.core.ui.RecordingPainter;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.core.ui.WithoutMouse;
 import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
 import io.github.maltenn.skyblockultimate.core.ui.input.Clipboard;
 import io.github.maltenn.skyblockultimate.core.ui.input.Key;
@@ -88,5 +89,11 @@ class NotePageTest {
         for (var child : page.children()) {
             assertTrue(child.bounds().bottom() <= 240 - 44, child.bounds().toString());
         }
+    }
+
+    @Test
+    void itIsUsedWithoutAMouseOnEveryScreenSize() {
+        open(3, 640, 360);
+        WithoutMouse.check(root);
     }
 }

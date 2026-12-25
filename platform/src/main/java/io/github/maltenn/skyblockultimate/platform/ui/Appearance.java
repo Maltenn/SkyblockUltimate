@@ -11,6 +11,8 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.hud.CardLook;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
+import io.github.maltenn.skyblockultimate.core.ui.HighContrast;
+import io.github.maltenn.skyblockultimate.core.ui.SafeColors;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextEdge;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
@@ -63,6 +65,8 @@ public final class Appearance {
     /** The slow colour loops of section 7.1 (the drifting signature gradient). Reduce motion stops them too. */
     public static final Setting<Boolean> AMBIENT_MOTION = Setting.toggle("appearance.style.ambient_motion", true);
     public static final Setting<Boolean> REDUCE_MOTION = Setting.toggle("appearance.style.reduce_motion", false);
+    /** Colour-blind safe colours for good, soon, bad and information (docs/accessibility.md). */
+    public static final Setting<Boolean> SAFE_COLORS = Setting.toggle("appearance.style.safe_colors", false);
     /**
      * Our look on the inventory, vanilla containers and SkyBlock chest menus (sections 9.4 and
      * 9.5). Off is "Use pack menus": the vanilla textures, or a resource pack's, come back.
@@ -101,7 +105,7 @@ public final class Appearance {
     static final Id FEATURE = Id.of("appearance.style");
     private static final List<Setting<?>> SETTINGS = java.util.stream.Stream.concat(List.<Setting<?>>of(LOOK, THEME, ACCENT, CARD_LOOK, CARD_OPACITY,
             TEXT_ONLY, FONT, TEXT_EDGE, MENU_SKIN,
-            AMBIENT_MOTION, REDUCE_MOTION, MENU_LOOK, FILLER_PANES, RARITY_TINT, VANILLA_MENUS, SURFACE_PAUSE, TITLE_SPLASH,
+            AMBIENT_MOTION, REDUCE_MOTION, SAFE_COLORS, MENU_LOOK, FILLER_PANES, RARITY_TINT, VANILLA_MENUS, SURFACE_PAUSE, TITLE_SPLASH,
             TITLE_REALMS, TITLE_HYPIXEL, LevelPlate.DISPLAY, HudEditorScreen.ACTIVITIES, SURFACE_CONTAINERS, SURFACE_NPC_DIALOGUE).stream(),
             io.github.maltenn.skyblockultimate.platform.MenuSounds.SETTINGS.stream()).toList();
 
@@ -121,7 +125,6 @@ public final class Appearance {
                     return;
                 }
                 UiFonts.setGameFont("game".equals(settings.get(FONT)));
-                hud.clock().setReducedMotion(settings.get(REDUCE_MOTION));
                 hud.ambient().setEnabled(settings.get(AMBIENT_MOTION));
                 // Also re-measures every widget, so a font change takes effect at once.
                 Theme chosen = theme(settings.get(THEME), settings.get(ACCENT), settings.get(CARD_OPACITY),
@@ -134,7 +137,7 @@ public final class Appearance {
             apply.run();
             applyNow = apply;
             for (Setting<?> setting : SETTINGS) {
-                if (setting != LOOK) {
+                if (setting != LOOK && setting != REDUCE_MOTION && setting != SAFE_COLORS) {
                     context.own(settings.onChange(setting, value -> apply.run()));
                 }
             }
@@ -144,17 +147,56 @@ public final class Appearance {
                 applyNow = null;
                 UiFonts.setGameFont(false);
                 UiFonts.setPixelShadow(false);
-                hud.clock().setReducedMotion(false);
                 hud.ambient().setEnabled(true);
                 hud.setTextEdge(null);
                 hud.runtime().setCardLook(CardLook.PLAIN);
-                hud.runtime().setTheme(Themes.MODERN);
+                hud.runtime().setTheme(comfortable(Themes.MODERN));
             });
         };
         return new ModuleDescriptor(Id.of("appearance"), Set.of(), List.of(new FeatureDescriptor(FEATURE,
                 Scope.always(), RulesRating.SAFE, true, () -> feature, () -> SETTINGS),
                 io.github.maltenn.skyblockultimate.platform.ui.vanilla.VanillaStyle.feature(host),
                 io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle.feature(), dialogue));
+    }
+
+    /**
+     * What the player needs rather than likes: reduced motion, safe colours and the game's High Contrast. These
+     * follow the settings for as long as the game runs, also while the custom look is switched off.
+     */
+    static void comfort(HudHost hud, Settings settings) {
+        hud.clock().setReducedMotion(settings.get(REDUCE_MOTION));
+        settings.onChange(REDUCE_MOTION, hud.clock()::setReducedMotion);
+        safeColors = settings.get(SAFE_COLORS);
+        settings.onChange(SAFE_COLORS, on -> {
+            safeColors = on;
+            reapply(hud);
+        });
+        reapply(hud);
+    }
+
+    /** The game's High Contrast option, asked every tick: it has no event. */
+    static void setHighContrast(HudHost hud, boolean on) {
+        if (highContrast != on) {
+            highContrast = on;
+            reapply(hud);
+        }
+    }
+
+    private static void reapply(HudHost hud) {
+        SKINS.clear();
+        if (applyNow != null) {
+            applyNow.run();
+        } else {
+            hud.runtime().setTheme(comfortable(Themes.MODERN));
+        }
+    }
+
+    private static boolean safeColors;
+    private static boolean highContrast;
+
+    /** The theme itself while both are off. */
+    private static Theme comfortable(Theme theme) {
+        return HighContrast.apply(SafeColors.apply(theme, safeColors), highContrast);
     }
 
     /**
@@ -199,7 +241,7 @@ public final class Appearance {
         Themes.Accent choice = Themes.accent(accent);
         if (parent != Themes.VANILLA && choice == Themes.DEFAULT_ACCENT && !textOnly
                 && opacityPercent == OWN_OPACITY) {
-            return parent;
+            return comfortable(parent);
         }
         Map<Id, Integer> colors = new HashMap<>();
         if (parent == Themes.MODERN) {
@@ -218,6 +260,6 @@ public final class Appearance {
             colors.put(Id.of("hud_border"), Colors.scaleAlpha(parent.color(ThemeTokens.HUD_BORDER),
                     Math.min(1, opacityPercent / 75f)));
         }
-        return parent.derive(Id.of("custom_" + parent.id().value()), colors, Map.of());
+        return comfortable(parent.derive(Id.of("custom_" + parent.id().value()), colors, Map.of()));
     }
 }

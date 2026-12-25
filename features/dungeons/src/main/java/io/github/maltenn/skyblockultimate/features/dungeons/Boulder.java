@@ -98,10 +98,10 @@ public final class Boulder implements Feature {
         next = context.own(values.publish(NEXT));
         exact = context.own(values.publish(EXACT));
         card = context.own(values.publish(CARD));
-        context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.boulder").takesTurns("dungeons.score", 50).name("Boulder")
+        context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.boulder").takesTurns("dungeons.score", 50).name("Boulder puzzle")
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 214)).show(Show.ALWAYS)
                 .content(Boulder::content)
-                .preview(CARD, new Card(2, 5, "Press 3: left", Tone.ACCENT)).build()));
+                .preview(CARD, new Card(2, 5, "Button 3: push left", Tone.ACCENT)).build()));
         context.own(this::release);
         for (var setting : List.of(HUD, MARKS, PATH, AHEAD, COLOR_NEXT, COLOR_LATER)) {
             context.own(settings.onChange(setting, value -> redraw()));
@@ -257,11 +257,10 @@ public final class Boulder implements Feature {
         }
         var missing = missing(player);
         if (missing == null) return;
-        var blocks = mobs.blocks().stream().filter(b -> b.holder() == BlockSeen.Holder.PLACED
-                && BoulderScan.IDS.contains(b.block())).toList();
         long hash = Objects.hash(Math.floor(player.x()), Math.floor(player.y()), Math.floor(player.z()), missing);
         // Nearest-first order changes as the player moves within one block.
-        for (var b : blocks) {
+        for (var b : mobs.blocks()) {
+            if (!ofRoom(b)) continue;
             Vec3 pos = b.position();
             long key = ((long) pos.x() << 38) ^ (((long) pos.z() & 0x3ffffff) << 12)
                     ^ ((long) pos.y() & 0xfff) ^ b.block().hashCode();
@@ -270,6 +269,7 @@ public final class Boulder implements Feature {
         }
         if (signature != null && signature == hash) return;
         signature = hash;
+        var blocks = mobs.blocks().stream().filter(Boulder::ofRoom).toList();
         var read = BoulderScan.read(blocks, player, memory, known, missing);
         memory = read.memory();
         if (read.board().isEmpty()) {
@@ -280,6 +280,10 @@ public final class Boulder implements Feature {
         }
         buttons = blocks.stream().filter(b -> BoulderScan.BUTTON.equals(b.block())).map(BlockSeen::position).toList();
         update(read.board().orElseThrow());
+    }
+
+    private static boolean ofRoom(BlockSeen b) {
+        return b.holder() == BlockSeen.Holder.PLACED && BoulderScan.IDS.contains(b.block());
     }
 
     private void update(BoulderBoard current) {
@@ -353,11 +357,11 @@ public final class Boulder implements Feature {
 
     private Card view() {
         String hint = switch (status) {
-            case "plan" -> pending == null ? "Press " + (done + 1) + ": " + direction()
+            case "plan" -> pending == null ? "Button " + (done + 1) + ": push " + direction()
                     : "Box is moving";
             case "open" -> "Walk to the chest";
             case "no_route" -> "No way from here";
-            case "unreadable" -> "Board not readable";
+            case "unreadable" -> "Cannot read the boxes";
             default -> "Move closer";
         };
         boolean tentative = board != null && !board.exact() && !status.equals("reading");

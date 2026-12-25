@@ -177,7 +177,7 @@ class FossilProfitTest {
         assertEquals(true, runs.getFirst().get("partial"));
         assertEquals(1, tracker.session("unpriced.Enchanted Book"));
         assertEquals("Enchanted Book", values.get(FossilProfit.UNPRICED).orElseThrow());
-        assertTrue(values.get(FossilProfit.LAST).orElseThrow().contains("+?"));
+        assertTrue(values.get(FossilProfit.LAST).orElseThrow().contains(", some unknown"));
     }
 
     @Test
@@ -215,7 +215,7 @@ class FossilProfitTest {
                 }
             };
             var card = FossilProfit.content(fake);
-            assertTrue(card.toString().contains("?"));
+            assertTrue(card.toString().contains("not seen"));
             assertTrue(hasTone(card, n > 0 ? Tone.SUCCESS : n < 0 ? Tone.DANGER : Tone.NEUTRAL));
             assertFalse(hasTone(card, Tone.WARNING)); // a cost is not a warning
         }

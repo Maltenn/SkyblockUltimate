@@ -862,7 +862,7 @@ class RacesTest {
     void theCardComparesWithTheBestRun() {
         assertEquals("", text(true));
         bar(0);
-        assertEquals("Windy Ledge  0:00.0 | Recording route", text(false));
+        assertEquals("Windy Ledge  0:00.0 | Recording your way", text(false));
         assertEquals("Windy Ledge  0:00.0 | 1 run | Recording route", text(true));
         walk(3);
         game.ticks(101);

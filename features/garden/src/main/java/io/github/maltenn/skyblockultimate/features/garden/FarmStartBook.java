@@ -110,11 +110,25 @@ final class FarmStartBook {
         return book;
     }
 
-    private void load(String crop, Function<String, Optional<String>> read) {
+    /** Where a farm's three labels are kept. */
+    private record Labels(Farm farm, String start, String pin, String stop) {}
+    /** Every farm there can be, by crop: the labels cannot be listed, and every island change asks for all of them. */
+    private static final Map<String, List<Labels>> LABELS = new HashMap<>();
+
+    private static List<Labels> labels(String crop) {
+        List<Labels> all = new ArrayList<>();
         for (int plot = 1; plot <= 24; plot++) {
             Farm farm = new Farm(crop, Integer.toString(plot));
             String key = farm.key();
-            read.apply("start_" + key).filter(s -> s.length() <= 512).ifPresent(text -> {
+            all.add(new Labels(farm, "start_" + key, "pin_" + key, "stop_" + key));
+        }
+        return all;
+    }
+
+    private void load(String crop, Function<String, Optional<String>> read) {
+        for (Labels labels : LABELS.computeIfAbsent(crop, FarmStartBook::labels)) {
+            Farm farm = labels.farm;
+            read.apply(labels.start).filter(s -> s.length() <= 512).ifPresent(text -> {
                 for (String entry : fields(text, ';')) {
                     parse(entry, false).ifPresent(p -> {
                         var runs = recent.computeIfAbsent(farm, ignored -> new ArrayList<>());
@@ -123,8 +137,8 @@ final class FarmStartBook {
                     });
                 }
             });
-            read.apply("pin_" + key).flatMap(s -> parse(s, false)).ifPresent(p -> pins.put(farm, p.start));
-            read.apply("stop_" + key).flatMap(s -> parse(s, true)).ifPresent(p ->
+            read.apply(labels.pin).flatMap(s -> parse(s, false)).ifPresent(p -> pins.put(farm, p.start));
+            read.apply(labels.stop).flatMap(s -> parse(s, true)).ifPresent(p ->
                     stops.put(farm, new Stop(p.start.feet, p.start.time, p.blocks)));
         }
     }

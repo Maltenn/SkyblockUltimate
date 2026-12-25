@@ -105,7 +105,7 @@ class DamageNumbersTest {
 
     @Test
     void cardAndWindow() {
-        assertEquals(Ui.hint("Hit something"), content(values));
+        assertEquals(Ui.hint("Hit a mob to see your damage"), content(values));
         profile(6);
         read(1, "✧1000✧", "✧1000✧", "✧1000✧", "1000", "2000");
         assertEquals(Ui.card(Ui.header("Damage/s", Ui.value("1.2k")), List.of(

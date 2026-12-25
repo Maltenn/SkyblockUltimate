@@ -291,7 +291,7 @@ public final class ExperimentProfit implements Feature {
         if (!seen.add(name)) return;
         triggers.fire(Id.of("items.experiment_rare_seen"), Map.of("name", name, "tier", tier.id(),
                 "dry_attempts", dry.attempts()));
-        if (settings.get(RARE_ALERT)) alerts.chat("Ultra-rare on the board · " + name + " · dry " + dry.attempts());
+        if (settings.get(RARE_ALERT)) alerts.chat("Ultra-rare reward on the board: " + name + " · " + dry.attempts() + " attempts since the last");
     }
 
     private static final class Claim {
@@ -414,7 +414,7 @@ public final class ExperimentProfit implements Feature {
             for (String name : done.seen) {
                 if (won.contains(name)) continue;
                 dry.seen(name);
-                if (settings.get(RARE_ALERT)) alerts.chat("Seen, not matched · " + name);
+                if (settings.get(RARE_ALERT)) alerts.chat("Ultra-rare reward not matched: " + name);
             }
         }
         sync();
@@ -423,7 +423,7 @@ public final class ExperimentProfit implements Feature {
         ended.ifPresent(end -> {
             triggers.fire(Id.of("items.experiment_dry_ended"), Map.of("name", end.name(), "tier", end.tier().id(),
                     "attempts", end.attempts(), "xp", end.xp()));
-            if (settings.get(RARE_ALERT)) alerts.chat("Dry streak ended · " + end.name() + " · "
+            if (settings.get(RARE_ALERT)) alerts.chat("Ultra-rare reward: " + end.name() + " · after "
                     + end.attempts() + " attempts · " + number(end.xp()) + " XP");
         });
         long threshold = settings.get(ALERT_VALUE);
@@ -449,7 +449,7 @@ public final class ExperimentProfit implements Feature {
         }
         text.add(number(quote.xp()) + " XP");
         hoverText.add(number(quote.xp()) + " XP").add("Profit today " + number(book.today()))
-                .add("Dry: " + dry.attempts() + (ended ? " (ended)" : ""));
+                .add(ended ? "Rare drop: yes" : "Attempts since rare drop: " + dry.attempts());
         alerts.chat(text.toString(), hoverText.toString());
     }
 

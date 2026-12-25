@@ -239,7 +239,7 @@ public final class Scatha implements Feature {
             notified = true;
             triggers.fire(Id.of("mining.worm_ready"), Map.of());
             if (settings.get(READY_ALERT)) {
-                alerts.notice("minecraft:stone", "Worm ready", 1.5);
+                alerts.notice("minecraft:stone", "Next worm can spawn", 1.5);
                 alerts.sound(Alerts.Sound.PING);
             }
         }

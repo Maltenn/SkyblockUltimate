@@ -21,7 +21,7 @@ final class ExperimentCard {
     }
 
     static String value(RewardPricer.Priced line) {
-        if (line.each() == 0) return "?";
+        if (line.each() == 0) return "no price";
         String amount = number(line.value());
         return switch (line.note()) {
             case "" -> amount;
@@ -32,7 +32,7 @@ final class ExperimentCard {
 
     static String total(RewardPricer.Quote quote) {
         if (!quote.npc()) return number(quote.loot());
-        if (quote.unpriced() && quote.loot() == 0) return "?";
+        if (quote.unpriced() && quote.loot() == 0) return "unknown";
         return number(quote.loot()) + (quote.unpriced() ? "+" : "") + " NPC";
     }
 
@@ -55,7 +55,7 @@ final class ExperimentCard {
         if (tier != SuperpairsTier.UNKNOWN) {
             rows.add(Ui.row(tier.label(), dry.byTier().get(tier) + " dry · longest " + dry.best(tier)));
         }
-        rows.add(Ui.row("Unclaimed", Long.toString(unclaimed)));
+        if (unclaimed > 0) rows.add(Ui.row("Rewards not claimed", Long.toString(unclaimed)));
         return Ui.card("Rewards", rows.toArray(Element[]::new));
     }
 

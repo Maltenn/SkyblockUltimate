@@ -313,7 +313,7 @@ public final class LootshareRange implements Feature {
         String name = s == null ? "" : s.species().name();
         boolean covered = s != null && s.covered();
         String result = s == null ? "no creature seen" : name + (covered ? " in range"
-                : " " + blocks(radius - s.distance()) + " blocks out");
+                : " " + blocks(radius - s.distance()) + " m too far");
         if (settings.get(CALL_ALERT)) {
             alerts.notice("minecraft:fishing_rod", "Lootshare · " + result, 2);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
@@ -444,7 +444,7 @@ public final class LootshareRange implements Feature {
             rows.add(Ui.row(s.species().name(), blocks(remaining) + (remaining >= 0 ? " m to spare" : " m too far")));
             rows.add(Ui.meter((float) Math.min(1, s.distance() / c.radius()), s.own() ? Tone.ACCENT : tone));
             if (s.percent() >= 0) rows.add(Ui.row("Your damage", Math.round(s.percent()) + "%"));
-        } else if (c.shared() + c.missed() == 0) rows.add(Ui.hint("Checking share"));
+        } else if (c.shared() + c.missed() == 0) rows.add(Ui.hint("Waiting for the loot message"));
         if (c.visible() > 1) rows.add(Ui.row("Creatures in range", c.inside() + "/" + c.visible()));
         if (c.shared() + c.missed() > 0) rows.add(Ui.row("This session", c.shared() + " shared · " + c.missed() + " missed"));
         if (c.best() > c.radius()) rows.add(Ui.row("Farthest share", tenth(c.best()) + " m"));

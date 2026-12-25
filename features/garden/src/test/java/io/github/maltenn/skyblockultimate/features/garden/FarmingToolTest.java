@@ -125,7 +125,7 @@ class FarmingToolTest {
         }
         assertEquals("wrong", values.get(FarmingTool.STATE).orElseThrow());
         assertEquals("counter", values.get(FarmingTool.SOURCE).orElseThrow());
-        assertEquals("Not counting", values.get(FarmingTool.NEEDED).orElseThrow());
+        assertEquals("Crops not counting", values.get(FarmingTool.NEEDED).orElseThrow());
         assertTrue(values.get(FarmingTool.CROP).isEmpty());
         assertTrue(values.get(FarmingTool.CROP_ICON).isEmpty());
         assertTrue(GardenHud.content(values::get).toString().contains("Wrong crop"));

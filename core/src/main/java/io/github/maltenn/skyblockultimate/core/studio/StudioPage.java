@@ -818,10 +818,10 @@ public final class StudioPage extends Component implements CloseButton.Host {
                     : names.event(rule.event).map(Entry::full).orElse(rule.event), "Pick an event", this::pickEvent));
         }, 0)));
         rows.addAll(conditionRows("Runs", rule.condition));
-        text(rows, "title", "Big text", "Middle of the screen");
+        text(rows, "title", "Big message", "Middle of the screen");
         text(rows, "line", "Small line", "Above the hotbar");
-        text(rows, "toast", "Card", "Corner of the screen");
-        text(rows, "chat", "Chat note", "Only you see it");
+        text(rows, "toast", "Small notice", "Corner of the screen");
+        text(rows, "chat", "Chat message", "Only you see it");
         rows.add(row("Sound", new Cell(keep("sound", () -> new PickButton("Sound", () -> rule.sound == null ? "" : words(rule.sound), "None",
                 () -> host.pickSound(rule.name, () -> rule.sound == null ? "" : rule.sound.spec(), spec -> {
                     rule.sound = spec.isBlank() ? null : SoundChoice.parse(spec).orElse(rule.sound);

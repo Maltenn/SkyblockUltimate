@@ -17,7 +17,7 @@ class WaypointStyleCommandTest {
         var game = ReplayHarness.withServices(folder, () -> Instant.EPOCH,
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         Settings settings = game.kernel().settings();
-        assertEquals("Waypoints use the normal look.", WaypointStyleCommand.run(settings, "").message());
+        assertEquals("All markers use the normal look. Change one with /sbu waypoint style diana opacity 60", WaypointStyleCommand.run(settings, "").message());
         assertEquals("diana: normal look", WaypointStyleCommand.run(settings, "diana").message());
         var all = WaypointStyleCommand.run(settings, "all opacity 70");
         assertEquals(new WaypointStyleCommand.Change<>(OPACITY, 70L), all.changes().getFirst());
@@ -36,12 +36,12 @@ class WaypointStyleCommandTest {
         settings.set(DIANA, "bad=x");
         settings.set(ENABLED, false);
         String listing = WaypointStyleCommand.run(settings, "").message();
-        assertTrue(listing.contains("(ignored: bad=x (unknown key))"));
-        assertTrue(listing.contains("Waypoint style is off (world.waypoint_style)."));
+        assertTrue(listing.contains("(ignored: bad=x (no such setting))"));
+        assertTrue(listing.contains("Waypoint look is off, so nothing changes. Turn it on: /sbu settings waypoint look"));
         for (String args : new String[]{"all beam_hieght 20", "race opacity bad", "helpers beam yes", "bad"}) {
             assertTrue(WaypointStyleCommand.run(settings, args).changes().isEmpty());
         }
-        assertTrue(WaypointStyleCommand.run(settings, "bad").message().startsWith("Use /sbu waypoint style"));
+        assertTrue(WaypointStyleCommand.run(settings, "bad").message().contains("/sbu waypoint style diana opacity 60"));
         assertTrue(WaypointStyleCommand.run(settings, "all beam_hieght 20").message().contains("'beam_hieght'"));
         assertTrue(WaypointStyleCommand.run(settings, "race opacity bad").message().contains("bad"));
         assertEquals(2.0, WaypointStyleCommand.run(settings, "all label_size 9").changes().getFirst().value());

@@ -46,6 +46,10 @@ public final class ElementLayout {
         this(measurer, maxCardLines, foldHint, false, null);
     }
 
+    /**
+     * The same layout for a card with less room than it asks for: a name and its value that do not fit on one line
+     * take two, and a longer text wraps at its words, so no name is lost to its value ({@link NarrowRows}).
+     */
     public ElementLayout forNarrowPanels() {
         return new ElementLayout(measurer, maxCardLines, foldHint, true, null);
     }
@@ -131,17 +135,33 @@ public final class ElementLayout {
 
     private static boolean shows(Element e, ColorRef color) {
         return switch (e) {
-            case Element.Text t -> t.spans().stream().anyMatch(span -> color.equals(span.color()));
+            case Element.Text t -> {
+                for (int i = 0; i < t.spans().size(); i++) {
+                    if (color.equals(t.spans().get(i).color())) {
+                        yield true;
+                    }
+                }
+                yield false;
+            }
             case Element.Box b -> shows(b.child(), color);
             case Element.Flex f -> shows(f.child(), color);
-            case Element.Flow f -> f.children().stream().anyMatch(child -> shows(child, color));
-            case Element.Stack s -> s.children().stream().anyMatch(child -> shows(child, color));
+            case Element.Flow f -> anyShows(f.children(), color);
+            case Element.Stack s -> anyShows(s.children(), color);
             default -> false;
         };
     }
 
+    private static boolean anyShows(List<Element> children, ColorRef color) {
+        for (int i = 0; i < children.size(); i++) {
+            if (shows(children.get(i), color)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** A line of a card: anything but a meter (bare or in its spacing box) or a spacer. */
-    private static boolean isLine(Element e) {
+    public static boolean isLine(Element e) {
         if (e instanceof Element.Bar || e instanceof Element.Spacer || e instanceof Element.Empty) {
             return false;
         }
@@ -154,9 +174,10 @@ public final class ElementLayout {
         return switch (element) {
             case Element.Empty e -> LayoutNode.leaf(e, c.minWidth(), c.minHeight());
             case Element.Text t -> {
-                float w = 0;
-                for (Span span : t.spans()) {
-                    w += measurer.width(span.text(), TextStyle.of(t.scale(), span.bold()));
+                float w = NarrowRows.width(measurer, t);
+                if (narrow && w > c.maxWidth() + NarrowRows.SLACK) {
+                    LayoutNode wrapped = NarrowRows.wrap(measurer, t, c, false);
+                    if (wrapped != null) yield wrapped;
                 }
                 yield LayoutNode.leaf(t, c.clampWidth(w), c.clampHeight(measurer.lineHeight(TextStyle.of(t.scale(), false))));
             }
@@ -210,6 +231,21 @@ public final class ElementLayout {
         return known;
     }
 
+    /**
+     * A child's share of the leftover space, 0 for one that takes its own size. A row inside a row stretches to all
+     * it is given, so before other children it waits for them; else it would push them out of the card.
+     */
+    private static float weight(Element.Flow flow, int i, float maxMain) {
+        Element kid = flow.children().get(i);
+        if (kid instanceof Element.Flex flex) return flex.weight();
+        if (!flow.horizontal() || i == flow.children().size() - 1 || !Float.isFinite(maxMain)
+                || !(kid instanceof Element.Flow inner) || !inner.horizontal()) return 0;
+        for (Element part : inner.children()) {
+            if (part instanceof Element.Flex) return 1;
+        }
+        return 0;
+    }
+
     private LayoutNode flow(Element.Flow flow, Constraints c) {
         boolean h = flow.horizontal();
         List<Element> kids = flow.children();
@@ -225,25 +261,21 @@ public final class ElementLayout {
             boolean grid = n > 1 && kids.stream().allMatch(k -> k instanceof Element.ItemIcon
                     || k instanceof Element.Stack || k instanceof Element.Spacer);
             if (gaps > maxMain || grid && flow(flow, Constraints.UNBOUNDED).width() > maxMain) return OMIT;
+            LayoutNode two = NarrowRows.twoLines(this, measurer, flow, c);
+            if (two != null) return two;
         }
 
-        // Ui.row and itemRow: measure the value before spending the remainder on the label.
-        boolean valueFirst = narrow && h && n >= 3 && kids.get(n - 2) instanceof Element.Flex flexGap
-                && flexGap.child() instanceof Element.Spacer && kids.getLast() instanceof Element.Text;
         int omitted = 0;
+        // With too little room a badge waits for the texts beside it: a number counts more.
+        boolean badgesLast = narrow && h && Float.isFinite(maxMain) && n > 1 && Ui.isChip(kids.getFirst());
         for (int step = 0; step < n; step++) {
-            int i = step;
-            if (valueFirst && step == n - 3) i = n - 1;
-            if (valueFirst && step == n - 1) i = n - 3;
-            if (kids.get(i) instanceof Element.Flex flex) {
-                weights += flex.weight();
+            int i = badgesLast ? (step + 1) % n : step;
+            float weight = weight(flow, i, maxMain);
+            if (weight > 0) {
+                weights += weight;
                 continue;
             }
             float left = Math.max(0, maxMain - used);
-            if (valueFirst && i == n - 3 && kids.get(n - 2) instanceof Element.Flex space
-                    && space.child() instanceof Element.Spacer gap) {
-                left = Math.max(0, left - gap.width());
-            }
             nodes[i] = layout(kids.get(i), h ? Constraints.loose(left, maxCross) : Constraints.loose(maxCross, left));
             if (nodes[i] == OMIT) {
                 if (h) return OMIT;
@@ -257,9 +289,11 @@ public final class ElementLayout {
         // Flexible children share the rest, or take their natural size when the axis is unbounded.
         float free = Float.isFinite(maxMain) ? Math.max(0, maxMain - used) : 0;
         for (int i = 0; i < n; i++) {
-            if (kids.get(i) instanceof Element.Flex flex) {
+            Element flex = kids.get(i);
+            float weight = weight(flow, i, maxMain);
+            if (weight > 0) {
                 if (Float.isFinite(maxMain)) {
-                    float share = free * flex.weight() / weights;
+                    float share = free * weight / weights;
                     nodes[i] = layout(flex, h ? new Constraints(share, share, 0, maxCross)
                             : new Constraints(0, maxCross, share, share));
                 } else {
@@ -282,6 +316,9 @@ public final class ElementLayout {
             for (int i = 0; i < n; i++) {
                 if (nodes[i] == OMIT || !h && Ui.isChip(kids.get(i))) {
                     continue; // a badge is as wide as its words
+                }
+                if (simple(kids.get(i)) && (h ? nodes[i].height() : nodes[i].width()) == cross) {
+                    continue; // it has that size already: a line of text is measured once
                 }
                 float main = h ? nodes[i].width() : nodes[i].height();
                 nodes[i] = layout(kids.get(i), h ? Constraints.tight(main, cross) : Constraints.tight(cross, main));
@@ -310,6 +347,11 @@ public final class ElementLayout {
         }
         float main = h ? c.clampWidth(used) : c.clampHeight(used);
         return new LayoutNode(flow, h ? main : cross, h ? cross : main, List.of(nodes), xs, ys);
+    }
+
+    /** Its layout is its size alone, whatever the constraints were. */
+    private static boolean simple(Element e) {
+        return e instanceof Element.Text || e instanceof Element.Spacer || e instanceof Element.Bar;
     }
 
     private LayoutNode stack(Element.Stack stack, Constraints c) {
@@ -385,6 +427,9 @@ public final class ElementLayout {
     private void paint(LayoutNode node, float x, float y, Theme theme, DrawList out, boolean onSurface) {
         boolean surface = onSurface;
         switch (node.element()) {
+            case Element.Text t when !node.children().isEmpty() -> {
+                // Wrapped: its lines are its children.
+            }
             case Element.Text t -> {
                 float cx = x;
                 int base = theme.color(t.color());
@@ -478,7 +523,7 @@ public final class ElementLayout {
         for (Span span : text.spans()) {
             total += measurer.width(span.text(), TextStyle.of(text.scale(), span.bold()));
         }
-        if (total <= width) return text.spans();
+        if (total <= width + NarrowRows.SLACK) return text.spans();
         List<Span> result = new ArrayList<>();
         for (Span span : text.spans()) {
             TextStyle style = TextStyle.of(text.scale(), span.bold());

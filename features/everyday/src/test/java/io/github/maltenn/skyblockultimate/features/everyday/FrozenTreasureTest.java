@@ -168,7 +168,7 @@ class FrozenTreasureTest {
         advance(3);
         gain(22);
         assertTrue(values.get(FrozenTreasure.COINS).isEmpty());
-        assertTrue(card().toString().contains("1 unmeasured"));
+        assertTrue(card().toString().contains("1 without an amount"));
         assertEquals(1L, values.get(FrozenTreasure.UNPRICED).orElseThrow());
         chat(ICE);
         gain(7);

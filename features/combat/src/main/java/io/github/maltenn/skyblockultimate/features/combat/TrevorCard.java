@@ -23,7 +23,7 @@ record TrevorCard(String rarity, String zone, boolean inside, Long zoneDistance,
         }
         // Once the animal is in sight the estimates only repeat it.
         if (animal == null && height != null) rows.add(Ui.row("Height", "~" + height + " m", Tone.NEUTRAL));
-        if (animal == null && spotDistance != null) rows.add(Ui.row("Spot", "~" + spotDistance + " m", Tone.NEUTRAL));
+        if (animal == null && spotDistance != null) rows.add(Ui.row("Likely spot", "~" + spotDistance + " m", Tone.NEUTRAL));
         if (seconds != null && seconds > 0) {
             rows.add(Ui.row("Time", seconds / 60 + ":" + (seconds % 60 < 10 ? "0" : "")
                     + seconds % 60 + " left", Tone.NEUTRAL));

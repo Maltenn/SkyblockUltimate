@@ -18,7 +18,7 @@ final class InfernoCard {
             if (expected && (estimate.low() != 0 || estimate.high() != 0)) {
                 String range = Format.coins(estimate.low());
                 if (estimate.low() != estimate.high()) range += " – " + Format.coins(estimate.high());
-                rows.add(Ui.row("Expected", "~" + range + "/day"));
+                rows.add(Ui.row("Profit per day", "~" + range));
             }
             if (rare && estimate.rare() != null) {
                 double vertex = estimate.rare().vertex();
@@ -27,16 +27,16 @@ final class InfernoCard {
             }
         }
         if (profit != null && profit != 0) {
-            rows.add(Ui.row("Profit", "~" + Format.coins(profit)));
+            rows.add(Ui.row("Profit so far", "~" + Format.coins(profit)));
             if (used > 0) rows.add(Ui.row("Per fuel", "~" + Format.coins(profit / used)));
         }
-        return Ui.card(Ui.header("Inferno"), rows);
+        return Ui.card(Ui.header("Inferno Minion"), rows);
     }
 
     static Element collection(double value, Double profit) {
         var rows = new ArrayList<Element>();
-        rows.add(Ui.row("Collected", Format.coins(value)));
-        if (profit != null && profit != 0) rows.add(Ui.row("Profit", Format.coins(profit)));
-        return Ui.card(Ui.header("Inferno"), rows);
+        rows.add(Ui.row("Collected", Format.coins(value) + " coins"));
+        if (profit != null && profit != 0) rows.add(Ui.row("Profit so far", Format.coins(profit)));
+        return Ui.card(Ui.header("Inferno Minion"), rows);
     }
 }

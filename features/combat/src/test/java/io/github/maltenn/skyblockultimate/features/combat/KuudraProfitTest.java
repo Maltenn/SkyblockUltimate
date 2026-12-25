@@ -161,7 +161,7 @@ class KuudraProfitTest {
         open("Free", "Already opened!");
         assertTrue(claims.isEmpty());
         open("Free", "Click to open!");
-        assertTrue(open("Paid", "Click to open!").contains("Difference"));
+        assertTrue(open("Paid", "Click to open!").contains("Paid"));
         open("Free", "Already opened!");
         open("Free", "Already opened!");
         assertEquals(1, claims.size());
@@ -178,7 +178,7 @@ class KuudraProfitTest {
         assertEquals(0x403adf86, mark(0).highlight().orElseThrow());
         assertEquals("992k", mark(1).text().orElseThrow());
         assertTrue(mark(1).highlight().isEmpty());
-        assertTrue(panel().contains("Difference"));
+        assertTrue(panel().contains("Free") && panel().contains("Paid"), this::panel);
         assertTrue(values.get(RECENT).isEmpty());
         settings.set(KEY_COST, "off");
         assertTrue(mark(1).highlight().isPresent());
@@ -201,7 +201,7 @@ class KuudraProfitTest {
         assertTrue(mark(0).highlight().isPresent());
         assertTrue(mark(1).highlight().isPresent());
         assertTrue(mark(2).highlight().isEmpty());
-        assertEquals("?", mark(2).text().orElseThrow());
+        assertTrue(mark(2).text().isEmpty());
         assertTrue(panel().contains("skip"));
         game.prices().valuation(Valuation.NPC);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));

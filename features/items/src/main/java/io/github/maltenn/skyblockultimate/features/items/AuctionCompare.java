@@ -374,19 +374,24 @@ public final class AuctionCompare implements Feature {
         var v = quote.verdict();
         String basis = switch (v.basis()) {
             case "lowest" -> "lowest BIN";
-            case "npc" -> "NPC";
+            case "npc" -> "NPC price";
             case "estimate" -> "estimated value";
-            default -> v.basis() + " typical";
+            default -> "usual price";
         };
         String text;
-        if (v.cheap()) text = -v.percent() + "% under " + basis + " (" + Format.coins(v.reference()) + ")";
+        if (v.cheap()) text = apart(v) + basis + " " + Format.coins(v.reference());
         else if (v.over()) {
-            text = signed(v) + " over " + basis + " " + Format.coins(v.reference());
+            text = apart(v) + basis + " " + Format.coins(v.reference());
             if (screen == Screen.OWN) text += " (+" + Format.coins(quote.listing().price() - v.reference()) + ")";
-        } else if (v.level() == FAIR) text = "Fair: " + signed(v) + " vs " + basis;
-        else text = "Unknown";
+        } else if (v.level() == FAIR) text = "Fair price: " + apart(v) + basis;
+        else text = "Price not checked";
         if (!v.reason().isEmpty()) text += " · " + v.reason();
         return List.of(new TooltipLine(text, v.cheap() ? TooltipLine.GREEN : v.over() ? TooltipLine.RED : TooltipLine.GRAY));
+    }
+
+    /** "20% below ", "5% above " or "same as ", to read on into what the price is compared with. */
+    private static String apart(FairPrice.Verdict v) {
+        return v.percent() == 0 ? "same as " : Math.abs(v.percent()) + (v.percent() < 0 ? "% below " : "% above ");
     }
 
     private static String signed(FairPrice.Verdict v) {
@@ -401,9 +406,9 @@ public final class AuctionCompare implements Feature {
             rows.add(Ui.itemRow(l.item().iconId(), l.item().name(), Format.coins(l.price()) + " · " + signed(deal.verdict())));
             if (deal.verdict().uncertain()) rows.add(Ui.hint(deal.verdict().reason()));
         }
-        if (prices.lowestBinUpdated().isEmpty()) rows.add(Ui.hint("Prices missing update time"));
+        if (prices.lowestBinUpdated().isEmpty()) rows.add(Ui.hint("Age of prices unknown"));
         FairPrice.ageNote(prices, clock.instant()).ifPresent(note -> rows.add(Ui.hint(note)));
-        return Ui.card(Ui.header(null, "Auctions", Ui.value(low + " cheap · " + high + " over", Tone.NEUTRAL)), rows);
+        return Ui.card(Ui.header(null, "Auctions", Ui.value(low + " cheap · " + high + " overpriced", Tone.NEUTRAL)), rows);
     }
 
     private Element listingCard(Quote quote, Screen screen) {
@@ -421,21 +426,25 @@ public final class AuctionCompare implements Feature {
         var rows = new ArrayList<Element>();
         if (warning) rows.add(Ui.chip("Check before you confirm", Tone.DANGER));
         rows.add(Ui.row("Price", Format.coins(l.price())));
-        rows.add(Ui.row("Typical (" + market.basis() + ")", market.typical() > 0 ? Format.coins(market.typical()) : "?"));
-        rows.add(Ui.row("Lowest BIN", market.lowest() > 0 ? Format.coins(market.lowest()) : "?"));
+        rows.add(switch (market.basis()) {
+            case "3d" -> Ui.row("Usual (3 days)", Format.coins(market.typical()));
+            case "1d" -> Ui.row("Usual (today)", Format.coins(market.typical()));
+            default -> Ui.row("Usual", "Unknown");
+        });
+        rows.add(Ui.row("Lowest BIN", market.lowest() > 0 ? Format.coins(market.lowest()) : "Unknown"));
         double estimate = quote.estimate().orElse(0) * l.item().count();
         if (estimate > market.lowest()) rows.add(Ui.row("Est. value", Format.coins(estimate)));
-        if (v.basis().equals("npc")) rows.add(Ui.row("NPC", Format.coins(v.reference())));
+        if (v.basis().equals("npc")) rows.add(Ui.row("NPC sell", Format.coins(v.reference())));
         if (!v.reason().isEmpty()) rows.add(Ui.hint(v.reason()));
-        if (prices.lowestBinUpdated().isEmpty()) rows.add(Ui.hint("Prices missing update time"));
+        if (prices.lowestBinUpdated().isEmpty()) rows.add(Ui.hint("Age of prices unknown"));
         FairPrice.ageNote(prices, clock.instant()).ifPresent(note -> rows.add(Ui.hint(note)));
         String label = switch (v.level()) {
             case STEAL -> "Steal";
             case CHEAP -> "Cheap";
             case FAIR -> "Fair";
-            case OVER -> "Over";
-            case FAR_OVER -> "Far over";
-            case UNKNOWN -> "Unknown";
+            case OVER -> "Overpriced";
+            case FAR_OVER -> "Far overpriced";
+            case UNKNOWN -> "Not checked";
         };
         if (v.level() != UNKNOWN) label += " " + signed(v);
         return Ui.card(Ui.header(l.item().iconId(), "Listing", Ui.chip(label, tone)), rows);

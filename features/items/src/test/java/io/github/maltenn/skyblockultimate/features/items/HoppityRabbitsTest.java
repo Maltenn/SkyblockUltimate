@@ -128,7 +128,7 @@ class HoppityRabbitsTest {
         factory(pane);
         String meal = HoppityEggPatterns.FOUND.examples().getFirst();
         chat(meal);
-        assertTrue(panel().contains("Stray wait"));
+        assertTrue(panel().contains("Next stray within"));
         factory(normal);
         assertTrue(values.get(WAIT).isEmpty());
         show(null);
