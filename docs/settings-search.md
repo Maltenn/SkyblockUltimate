@@ -92,6 +92,8 @@ What a feature may do before the player asked for anything:
      `OneVoice.tell(...)` (`api.feature`) when it really showed it. The other asks one tick later with
      `unlessTold(...)`, because the order in which two features see a line is not fixed. A card the player may have
      hidden only `promise`s, and tells once it is on screen. Triggers and values go on, for the player's own rules.
+     News that reaches the two from different places (chat, tab list, inventory) comes seconds apart: wait a little
+     longer and look further back with `told(news, within)`. Nothing can wait while a feature stops: then speak at once.
      Whatever the player asked for by name is said in any case. Check it in `OneVoiceTest` (`bench`).
    - Two settings for one thing become one. The old value goes to the one that stays in `SettingMoves` (`core.setting`),
      with a case in `SettingMovesTest`: what the player saved keeps its effect, and an old value without effect gets none.

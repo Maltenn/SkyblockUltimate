@@ -3035,6 +3035,8 @@ and respects NPC valuation. Edit the 18 comma-separated `items` without regard
 to case or a leading Shiny. Set `min_value` (default 5,000,000 coins) to zero
 to use only the list and server flags. Changes apply to the next chat line.
 
+When the Collection log shows its banner for the same item, this notice stays out. It waits half a second to know.
+
 Your first claim starts `dungeon.rare_rewards_session` (count),
 `dungeon.rare_reward_last` (item) and `dungeon.rare_reward_value_session`
 (known coins). Repeats show the item's session count as “2nd today” and so on.

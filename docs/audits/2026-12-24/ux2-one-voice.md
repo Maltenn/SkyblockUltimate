@@ -18,10 +18,10 @@ Not checked live.
 
 | Event | Speaks | Quiet then |
 | --- | --- | --- |
-| Rare drop | Collection log banner, once it is on screen, else Chat alerts | Slayer profit, Ghosts and Corpse profit. `always` and an own text still get their notice |
+| Rare drop | Collection log banner, once it is on screen, else Chat alerts | Slayer profit, Ghosts, Corpse profit, Pest profit, and the rare reward of a dungeon chest (which waits half a second for the banner). `always` and an own text still get their notice |
 | Pet at its last level | Pet leveling profit, with the price | Pet panel |
 | Puzzle failed | Puzzle status, with the First Draft | Dungeon callouts |
-| End Stone Protector soon | its own line, with the place | Area bosses' line |
+| End Stone Protector soon | its own line, with the place | Area bosses' line. It comes from the tab list, so it waits a second and looks back a minute |
 | Jacob's contest | Garden contest alert, with the crops | Event timers, for ten minutes |
 | Dojo quest done | Dojo, which now says where to claim | Crimson quests, for a minute |
 | Stored goal of an item | Pinned sack items | Sack alerts |
@@ -35,8 +35,14 @@ notice with the direction. Weather and Honeyhives: notice or line, not both. A s
 
 ## Looks alike, is not
 
+Away and Recent servers both had "Tell me when I am back": now "Say how long I was away" and "Tell me on a server I know".
+
 `performance.max_items` is how many, `performance.distance.items` how far: both now say so. Superior Dragon, Broodmother and
 Diana loot share already step back for each other.
+
+Settings with the same name in two features were compared by name only; the rest read as different things.
+Checked and left, because each says something else or starts off: Goblin Raid (start) and Mining events (20 seconds before),
+Worm coming and Scatha, New Year Cake and Event timers, Blood camp and callouts, Superior Dragon and Dragon profit.
 
 ## For Marc: whole features that overlap
 
