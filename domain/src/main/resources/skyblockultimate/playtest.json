@@ -11553,6 +11553,7 @@
             "Follow the burrow markers",
             "Kill two rare mobs of one type, watch the timer",
             "Share a rare mob with !inq in party",
+            "Turn on Outline the other Diana mobs, and let players around a rare mob fade",
             "Join a party with an SBO or SkyHanni user if you can"
           ],
           "judge": [
@@ -11563,6 +11564,8 @@
             "Magic Find card matches the drop line in chat",
             "Cocooned rare: note the exact CAUGHT line",
             "Shared rare mobs show a label",
+            "Other mobs: an outline in plain sight only",
+            "Players around a rare mob are see-through, your party is not",
             "Dug-up mob health shows, glyph heart too",
             "No lobby alert when your own party joins"
           ],
