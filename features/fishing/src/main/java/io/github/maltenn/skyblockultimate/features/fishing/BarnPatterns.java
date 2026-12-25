@@ -5,9 +5,8 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 final class BarnPatterns {
     private BarnPatterns() {}
 
-    /** Source: no reference; UNVERIFIED */
-    static final TextPattern CAP = TextPattern.of("chat.fishing.creature_cap",
-            "(?i)(?!.*:)(?=.*\\bsea\\s+creatures?\\b).*\\b(?:limit|maximum|cap)\\b.*",
-            "You have reached your Sea Creature limit!",
-            "You already have the maximum number of sea creatures alive!");
+    /** Source: Feesh BarnFishingTimer.kt; OBSERVED */
+    static final TextPattern CAP = TextPattern.anchored("chat.fishing.creature_cap", "another Sea Creature",
+            "\\s*There is not enough space for another Sea Creature!.*",
+            "There is not enough space for another Sea Creature! Kill some to make space for new ones!");
 }

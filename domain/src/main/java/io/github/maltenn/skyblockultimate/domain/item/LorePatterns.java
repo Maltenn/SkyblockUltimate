@@ -52,7 +52,7 @@ public final class LorePatterns {
             "Cooldown: 2s (per \uE02F Bloodfrenzy)");
     /** A drill's tank. Source: Skyblocker ItemUtils.java, ItemUtilsTest.java; OBSERVED */
     public static final TextPattern FUEL = TextPattern.of("item.lore.fuel",
-            "Fuel: (?<current>[0-9][0-9,]*)/(?<max>[0-9][0-9,.]*)(?<unit>[kKmM]?)", "Fuel: 5,395/10k", "Fuel: 1,234/3k");
+            "Fuel: (?<current>[0-9][0-9,]*)/(?<max>[0-9][0-9,.]*)(?<unit>[kKmM]?)", "Fuel: 9,748/10k", "Fuel: 1,619/3k", "Fuel: 26,272/50k", "Fuel: 91,144/100k");
     /** Source: SkyHanni PetStoragePatterns.kt; OBSERVED */
     public static final TextPattern PET_PROGRESS = TextPattern.of("item.lore.pet_progress",
             "Progress to Level (?<next>[0-9]+): (?<percent>[0-9.]+)%", "Progress to Level 52: 29.7%",

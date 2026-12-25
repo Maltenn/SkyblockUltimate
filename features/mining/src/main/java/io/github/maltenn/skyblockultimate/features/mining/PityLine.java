@@ -7,7 +7,7 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 /** Observed on tab. Menu lore still needs a recording. */
 final class PityLine {
     private static final String NUMBER = "(?:\\d{1,3}(?:,\\d{3})+|\\d+)";
-    /** Source: SkyHanni MineshaftPityDisplay.kt; OBSERVED */
+    /** Source: SkyHanni MineshaftPityDisplay.kt, SkyOcean PityMessage.kt; OBSERVED */
     static final TextPattern LINE = TextPattern.of("tab.mining.mineshaft_pity",
             "(?i)\\s*Glacite Mineshafts\\s*:?\\s*(?<current>" + NUMBER + ")\\s*/\\s*(?<max>" + NUMBER + ")\\s*",
             " Glacite Mineshafts: 124/2,000", "Glacite Mineshafts: 640/2,000", "  Glacite Mineshafts: 1,999/2,000");

@@ -152,6 +152,14 @@ class CrystalNucleusTest {
         assertEquals(1, fired.stream().filter(Id.of("mining.nucleus_ready")::equals).count());
     }
 
+    @Test
+    void crystalInTheInventoryIsNotMissing() {
+        crystals("✖ Not Found");
+        assertEquals(4L, values.get(CrystalNucleus.FOUND).orElseThrow());
+        crystals("✖ Not Placed");
+        assertEquals(5L, values.get(CrystalNucleus.FOUND).orElseThrow());
+    }
+
     private void crystals(String jade) {
         harness.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of("               Info",
                 "Area: Crystal Hollows", " Server: mini12B", "Crystals:", " Jade: " + jade,

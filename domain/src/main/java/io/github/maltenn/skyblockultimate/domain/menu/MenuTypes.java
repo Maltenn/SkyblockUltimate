@@ -40,8 +40,8 @@ public final class MenuTypes {
             CHEST,
             observed("ender_chest", "SkyHanni StorageApi.kt", "Ender Chest(?: \\(\\d+/\\d+\\))?",
                     "Ender Chest", "Ender Chest (1/9)", "Ender Chest (4/5)"),
-            observed("backpack", "SkyHanni StorageApi.kt", ".+ Backpack \\(Slot #\\d+\\)",
-                    "Jumbo Backpack (Slot #2)", "Small Backpack (Slot #12)"));
+            observed("backpack", "SkyHanni StorageApi.kt, ChestValue.kt", ".+ Backpack(?: ✦)? \\(Slot #\\d+\\)",
+                    "Jumbo Backpack (Slot #2)", "Small Backpack (Slot #12)", "Small Backpack ✦ (Slot #9)"));
 
     /** Every built-in type, in matching order. */
     public static final List<Type> ALL = List.of(

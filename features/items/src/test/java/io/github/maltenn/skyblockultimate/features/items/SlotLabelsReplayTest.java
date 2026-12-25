@@ -117,10 +117,11 @@ class SlotLabelsReplayTest {
                     overlays.menuSlotDecoration(wise, menu(type, "Bazaar", wise)));
             game.kernel().settings().set(BOOK_NAME, false);
             check(BOOK_LEVEL, type, "Bazaar", wise, "V", AQUA);
+            check(BOOK_LEVEL, type, "(1/4) Enchantments ➜ Normal Enc", book("Angler 6"), "VI", AQUA);
             game.kernel().settings().reset(BOOK_NAME);
             absent(type, "Bazaar", book("BUY Ultimate Wise V"));
             absent(type, "Bazaar", book("SELL Ultimate Wise V"));
-            absent(type, "Bazaar", book("Ultimate Wise 5"));
+            absent(type, "Bazaar", book("Wisdom 1-5"));
             absent(type, "Bazaar", icon("Ultimate Wise V"));
         }
     }
