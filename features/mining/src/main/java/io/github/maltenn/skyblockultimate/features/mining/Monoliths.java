@@ -61,6 +61,9 @@ public final class Monoliths implements Feature {
     private MonolithHunt hunt;
     private String saved;
     private String server;
+    /** The area read last, and whether it belongs to the Glacite Tunnels. */
+    private String readArea;
+    private boolean glacite;
     private ValuePublisher<Long> distance, checked, spots, found, total, coins, powder;
     private ValuePublisher<Boolean> visible, hunting, available;
     private ValuePublisher<String> next;
@@ -131,8 +134,12 @@ public final class Monoliths implements Feature {
     private String area() { return values.get(SkyblockValues.AREA).orElse(""); }
 
     private boolean here() {
-        return "dwarven_mines".equals(Islands.id(values.get(SkyblockValues.ISLAND).orElse("")))
-                && !MiningPatterns.GLACITE.compiled().matcher(area()).matches();
+        String area = area();
+        if (!area.equals(readArea)) {
+            readArea = area;
+            glacite = MiningPatterns.GLACITE.compiled().matcher(area).matches();
+        }
+        return !glacite && "dwarven_mines".equals(Islands.id(values.get(SkyblockValues.ISLAND).orElse("")));
     }
 
     private void touch(String block, Vec3 p, long now) {
@@ -225,8 +232,7 @@ public final class Monoliths implements Feature {
         hunt.expire(now, settings.get(RECHECK));
         boolean active = settings.get(SHOW).equals("always") || hunt.hunting(now, settings.get(HUNT_MINUTES));
         Vec3 feet = player.feet().orElse(null);
-        List<Spot> open = feet == null ? List.of() : hunt.unchecked(feet);
-        Spot target = feet == null ? null : hunt.next(open);
+        Spot target = feet == null ? null : hunt.next(feet);
         Vec3 egg = feet == null ? null : hunt.nearestEgg(feet);
         int known = hunt.book.spots.size();
         int done = hunt.checked.size();
@@ -253,7 +259,7 @@ public final class Monoliths implements Feature {
                     finds, money, dust));
         } else card.clear();
         if (!settings.get(MARKERS) || feet == null) draw(List.of());
-        else markers(active ? open : List.of());
+        else markers(active ? hunt.unchecked(feet) : List.of());
     }
 
     /** A spot is only a place to look at. An egg gets its own mark once it is in view. */

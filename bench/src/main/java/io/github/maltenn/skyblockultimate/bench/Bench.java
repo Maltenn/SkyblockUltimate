@@ -58,6 +58,9 @@ public final class Bench {
     private static final int MEMORY_ROUNDS = 8;
     private static final int IDLE_BYTES = 2_000;
     private static CostMeter meter;
+    private static Pace pace;
+    private static final int PACE_EVERY = 1_000;
+    private static long measured;
     /** Changes every made-up mob and player, so a round never sees the ones before it again. */
     private static int strangers;
     private static final ThreadMXBean THREAD = (ThreadMXBean) ManagementFactory.getThreadMXBean();
@@ -162,8 +165,16 @@ public final class Bench {
                 cost.count / MEASURED, cost.nanos / 1e3 / cost.count, cost.worst / 1e3, cost.bytes / cost.count));
     }
 
-    /** Who each kind of work was for: how often it happened, and what every owner took of it. */
-    record Shares(Map<String, Long> counts, Map<String, List<CostMeter.Cost>> owners) {
+    /**
+     * Who each kind of work was for: how often it happened, and what every owner took of it.
+     *
+     * @param slowness how many times slower than normal the machine was then ({@link Pace})
+     */
+    record Shares(Map<String, Long> counts, Map<String, List<CostMeter.Cost>> owners, double slowness) {
+        Shares(Map<String, Long> counts, Map<String, List<CostMeter.Cost>> owners) {
+            this(counts, owners, 1);
+        }
+
         private void print() {
             System.out.printf("%n%-18s %-38s %9s %9s%n", "work", "costliest", "mean us", "bytes");
             owners.forEach((work, list) -> (work.startsWith(TourScenes.LINE) ? Stream.<CostMeter.Cost>empty() : list.stream())
@@ -246,9 +257,11 @@ public final class Bench {
 
     static Shares round(BiConsumer<Painter, Map<String, Cost>> play) {
         Map<String, Cost> table = new TreeMap<>();
+        pace = new Pace();
         meter = CostMeter.start();
         try {
             play.accept(new Counter(), table);
+            pace.sample();
             Map<String, Long> counts = new TreeMap<>();
             Map<String, List<CostMeter.Cost>> owners = new TreeMap<>();
             table.forEach((work, cost) -> {
@@ -256,10 +269,11 @@ public final class Bench {
                 owners.put(work, work.endsWith(", panel") ? together(AreaScenes.PANELS, meter.costs(work))
                         : work.equals("diana held item") ? together(Scenes.HELD, meter.costs(work)) : meter.costs(work));
             });
-            return new Shares(counts, owners);
+            return new Shares(counts, owners, pace.slowness());
         } finally {
             CostMeter.stop();
             meter = null;
+            pace = null;
         }
     }
 
@@ -275,6 +289,15 @@ public final class Bench {
         return out;
     }
 
+    /**
+     * Looks twice when somebody was over budget, and keeps the faster time of each. One pause of the machine or a compiler
+     * that comes late makes few calls look slow, seldom the same ones twice; the bytes are those of the second look.
+     */
+    static Shares lookedAt(java.util.function.IntFunction<Shares> look) {
+        Shares first = look.apply(0);
+        return Budget.over(first).isEmpty() ? first : fastest(List.of(first, look.apply(1)));
+    }
+
     /** The last round, with every owner's shortest time of all rounds. */
     static Shares fastest(List<Shares> rounds) {
         Shares last = rounds.getLast();
@@ -284,7 +307,7 @@ public final class Bench {
                     .filter(other -> other.owner().equals(cost.owner())).mapToLong(CostMeter.Cost::nanos).min().orElseThrow();
             return new CostMeter.Cost(cost.owner(), cost.calls(), nanos, cost.bytes());
         }).toList()));
-        return new Shares(last.counts(), owners);
+        return new Shares(last.counts(), owners, rounds.stream().mapToDouble(Shares::slowness).min().orElse(1));
     }
 
     /** Plays the same hours over and over in one game, each time with new mobs and players: what is kept must level off. */
@@ -429,6 +452,9 @@ public final class Bench {
         cost.nanos += nanos;
         cost.worst = Math.max(cost.worst, nanos);
         cost.count++;
+        if (pace != null && ++measured % PACE_EVERY == 0) {
+            pace.sample();
+        }
     }
 
     static final class Cost {

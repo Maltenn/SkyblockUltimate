@@ -58,13 +58,13 @@ class MonolithHuntTest {
     @Test void orderAndRotation() {
         var b = hunt.book.learn(p.add(6, 0, 0), "B");
         Vec3 mid = p.add(3, 0, 0);
-        assertEquals(spot, hunt.next(hunt.unchecked(mid)));
+        assertEquals(spot, hunt.next(mid));
         assertEquals(spot, hunt.scan(mid));
         assertEquals(b, hunt.scan(mid));
         assertNull(hunt.scan(p.add(40, 0, 0)));
         hunt.checked.put(b, 1L);
         hunt.checked.put(spot, 2L);
-        assertEquals(b, hunt.next(hunt.unchecked(mid)));
+        assertEquals(b, hunt.next(mid));
     }
 
     @Test void savedAndConfirmed() {
