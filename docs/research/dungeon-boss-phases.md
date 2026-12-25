@@ -48,7 +48,7 @@ Source: the wiki's Master Mode guide. An older guide (2021) shares M4 and M6 dif
 first wand. For M5 the wiki describes two different tactics, so we name no jobs there.
 
 **Ultimates.** The game writes `Ragnarok is ready to use! Press DROP to activate it!`, and the same for Rapid Fire,
-Castle of Stone and Thunderstorm (SkyHanni `DungeonChatFilter.kt`). No mod we read has the Healer's line, so Wish is a guess
+Castle of Stone and Thunderstorm (SkyHanni `DungeonChatFilter.kt`). The Dungeoneering menu calls Rapid Fire Machine Gun Bow, so both names count. No mod we read has the Healer's line, so Wish is a guess
 until it is recorded. No line says that one was used. The card therefore names it once per ready line, for six seconds, when it fits:
 
 - Wish: a teammate at 25% or less, or two who are low. Players advise it when somebody is in the red or several are hurt (2023).

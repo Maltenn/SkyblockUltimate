@@ -60,8 +60,9 @@ final class OwnClasses {
                 : DungeonClass.of(match.group("cls")).map(cls -> learn(cls, level)).orElse(false);
     }
 
-    /** A level in digits or Roman numerals, or -1. */
+    /** A level in digits or Roman numerals, 0 when the name has none, or -1. */
     static int number(String level) {
+        if (level == null) return 0;
         return Character.isDigit(level.charAt(0)) ? Integer.parseInt(level) : Roman.parse(level).orElse(-1);
     }
 
