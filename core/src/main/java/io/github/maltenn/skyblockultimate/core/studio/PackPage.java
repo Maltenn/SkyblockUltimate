@@ -17,6 +17,7 @@ import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.input.Key;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Button;
+import io.github.maltenn.skyblockultimate.core.ui.widget.CloseButton;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Role;
 import io.github.maltenn.skyblockultimate.core.ui.widget.ScrollList;
@@ -32,7 +33,7 @@ import java.util.Set;
  * First it makes the player's own pack. With a friend's code it shows what that would change, and adds it only
  * when Add is pressed.
  */
-public final class PackPage extends Component {
+public final class PackPage extends Component implements CloseButton.Host {
     static final float MAX_W = 460, MAX_H = 250, PAD = 8, ROW = 13, STEP = 20, LABEL = 74, BUTTON_H = 18;
 
     public interface Host {
@@ -57,7 +58,7 @@ public final class PackPage extends Component {
     private final Button save = adopt(new Button("Save file", this::save));
     private final Button paste = adopt(new Button("Paste code", this::paste));
     private final Button undo = adopt(new Button("Undo last", this::undo));
-    private final Button done = adopt(new Button("Done", this::leave));
+    private final CloseButton close = adopt(new CloseButton());
     private final Button add = adopt(new Button("Add", this::add));
     private final Button back = adopt(new Button("Back", () -> make("")));
     private List<Toggle> toggles = List.of();
@@ -75,6 +76,7 @@ public final class PackPage extends Component {
         this.packs = packs;
         this.names = names;
         this.host = host;
+        close.onClose(host::close);
         make("");
     }
 
@@ -179,8 +181,9 @@ public final class PackPage extends Component {
         }
     }
 
-    private void leave() {
-        host.close();
+    @Override
+    public CloseButton closeButton() {
+        return close;
     }
 
     private void say(String text) {
@@ -230,8 +233,9 @@ public final class PackPage extends Component {
     public List<Component> children() {
         var all = new ArrayList<Component>(toggles);
         all.add(rows);
-        if (plan == null) all.addAll(List.of(undo, paste, save, copy, done));
+        if (plan == null) all.addAll(List.of(undo, paste, save, copy));
         else all.addAll(List.of(back, add));
+        all.add(close);
         return all;
     }
 
@@ -245,6 +249,7 @@ public final class PackPage extends Component {
         Rect b = bounds();
         float w = Math.round(Math.min(MAX_W, b.width() - 16)), h = Math.round(Math.min(MAX_H, b.height() - 12));
         sheet = Form.rect(Math.round(b.x() + (b.width() - w) / 2), Math.round(b.y() + (b.height() - h) / 2), w, h);
+        close.place(sheet, sheet.y() + 14, ctx);
         float top = sheet.y() + 38, foot = sheet.bottom() - PAD - BUTTON_H, left = sheet.x() + PAD;
         float partW = Math.min(104, Math.round(w * 0.28f));
         float step = Math.min(STEP, (float) Math.floor((foot - 6 - top) / toggles.size()));
@@ -258,9 +263,8 @@ public final class PackPage extends Component {
                 button.setBounds(Form.rect(right - bw, foot, bw, BUTTON_H), ctx);
                 right -= bw + 4;
             }
-            float dw = Math.round(done.measure(ctx, Constraints.UNBOUNDED).width()), uw = Math.round(undo.measure(ctx, Constraints.UNBOUNDED).width());
-            done.setBounds(Form.rect(left, foot, dw, BUTTON_H), ctx);
-            undo.setBounds(Form.rect(left + dw + 4, foot, uw, BUTTON_H), ctx);
+            float uw = Math.round(undo.measure(ctx, Constraints.UNBOUNDED).width());
+            undo.setBounds(Form.rect(left, foot, uw, BUTTON_H), ctx);
         } else {
             back.setBounds(Form.rect(right - 48, foot, 48, BUTTON_H), ctx);
             add.setBounds(Form.rect(right - 48 - 4 - 48, foot, 48, BUTTON_H), ctx);
@@ -287,7 +291,7 @@ public final class PackPage extends Component {
     }
 
     private static void add(UiContext ctx, List<Line> out, String label, String text, boolean warn, float room) {
-        var parts = SharePreview.wrap(ctx, text, Math.max(20, room));
+        var parts = SharePreview.wrap(ctx, text, Math.max(20, room), TextStyle.BODY);
         for (int i = 0; i < parts.size(); i++) out.add(new Line(label, parts.get(i), warn, i == 0, false));
     }
 
@@ -306,7 +310,7 @@ public final class PackPage extends Component {
         Surfaces.sheet(out, theme, sheet.x(), sheet.y(), sheet.width(), sheet.height(),
                 Surfaces.round(theme, theme.number(ThemeTokens.RADIUS_LARGE, 5)), theme.color(ThemeTokens.SURFACE), true);
         float x = sheet.x() + PAD, width = sheet.width() - 2 * PAD;
-        Picker.text(out, ctx, title(), x, sheet.y() + 9, width, TextStyle.TITLE, ThemeTokens.ACCENT_TEXT);
+        Picker.text(out, ctx, title(), x, sheet.y() + 9, width - CloseButton.SIZE, TextStyle.TITLE, ThemeTokens.ACCENT_TEXT);
         String hint = !message.isEmpty() ? message : plan == null ? "Pick what to share, or paste a friend's code"
                 : "Nothing changes until you press Add. What it replaces is kept";
         Picker.text(out, ctx, hint, x, sheet.y() + 24, width, TextStyle.CAPTION, message.isEmpty() ? ThemeTokens.TEXT_MUTED : ThemeTokens.TEXT);

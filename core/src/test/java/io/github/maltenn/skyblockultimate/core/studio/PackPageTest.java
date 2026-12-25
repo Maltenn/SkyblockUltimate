@@ -115,7 +115,7 @@ class PackPageTest {
         assertEquals(0, me.custom.rules().size());
         click("Undo last");
         assertEquals(before, me.all());
-        click("Done");
+        click("Close");
         assertEquals(1, closed);
     }
 
