@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Arrival;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Mover;
+import io.github.maltenn.skyblockultimate.core.ui.input.Clipboard;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Feel;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Label;
 import io.github.maltenn.skyblockultimate.core.ui.widget.ScrollList;
@@ -221,7 +222,7 @@ class MotionTest {
     void theWheelMovesTheListAtOnceAndItsPictureFollows() {
         Theme theme = Themes.MODERN;
         ScrollList list = new ScrollList(100, 10, i -> new Label("Row " + i));
-        UiRoot root = new UiRoot(list, new UiContext(new FixedWidthMeasurer(), theme, clock, null));
+        UiRoot root = new UiRoot(list, new UiContext(new FixedWidthMeasurer(), theme, clock, new Clipboard.Memory()));
         root.resize(new Rect(0, 0, 200, 100));
         root.render(new RecordingPainter());
         assertTrue(list.onScroll(5, 5, -3));

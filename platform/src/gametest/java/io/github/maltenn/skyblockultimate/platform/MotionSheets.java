@@ -269,7 +269,7 @@ final class MotionSheets {
         hold(true);
         List<MenuButton> slices = new ArrayList<>();
         for (String word : List.of("Hub", "Garden", "Storage", "Pets", "Wardrobe", "Dungeon Hub")) {
-            slices.add(new MenuButton(word, word, "COMPASS", word, MenuButtons.State.NORMAL, false));
+            slices.add(new MenuButton(word.toLowerCase(java.util.Locale.ROOT).replace(" ", "_"), word, "COMPASS", "hub", MenuButtons.State.NORMAL, false));
         }
         context.setScreen(() -> new RadialScreen(mod.hud(), key, slices, new boolean[] {true, true, true, true, true, true},
                 true, false, () -> true, slice -> {}));
