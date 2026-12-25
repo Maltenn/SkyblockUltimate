@@ -1066,10 +1066,12 @@
             "Hover the compactor in the inventory, then hold Shift",
             "Hover the deletor, then one item it lists",
             "Toggle the device on and off in its menu",
+            "Open the compactor of one skill, look at every page, then hover it",
             "Open the HUD editor and show the Compactors card"
           ],
           "judge": [
             "Listed items match what the device menu shows",
+            "The compactor of a skill lists what its menu shows as ENABLED",
             "On and off marks follow the toggle at once",
             "Unknown status is shown as unknown, not off",
             "Note the slot count of each tier you own",
