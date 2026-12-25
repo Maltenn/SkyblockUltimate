@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.core.price.PriceService;
 import io.github.maltenn.skyblockultimate.features.items.RecipeViewer;
 import io.github.maltenn.skyblockultimate.platform.RecipeAccess;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
+import io.github.maltenn.skyblockultimate.platform.ui.PackPictures;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -28,6 +29,7 @@ public final class RecipeStacks {
     private static final Map<String, ItemStack> CACHE = new HashMap<>();
     private static ItemCatalog catalog;
     private static int skins;
+    private static Object packs;
 
     private RecipeStacks() {}
 
@@ -56,12 +58,15 @@ public final class RecipeStacks {
 
     public static ItemStack stack(RecipeStack part) {
         var seen = RecipeAccess.bridge().skins();
-        if (catalog != RecipeAccess.catalog() || skins != seen.revision()) {
+        if (catalog != RecipeAccess.catalog() || skins != seen.revision()
+                || packs != PackPictures.packs()) {
             catalog = RecipeAccess.catalog();
             skins = seen.revision();
+            packs = PackPictures.packs();
             CACHE.clear();
         }
-        return CACHE.computeIfAbsent(part.key(), RecipeStacks::build).copyWithCount(Math.toIntExact(part.count()));
+        return PackPictures.tag(CACHE.computeIfAbsent(part.key(), RecipeStacks::build)
+                .copyWithCount(Math.toIntExact(part.count())), part.key());
     }
 
     private static ItemStack build(String key) {

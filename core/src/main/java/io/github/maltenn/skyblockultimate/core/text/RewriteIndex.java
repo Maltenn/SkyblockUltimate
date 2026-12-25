@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.core.text;
 
+import io.github.maltenn.skyblockultimate.api.text.ColorCodes;
+import io.github.maltenn.skyblockultimate.api.text.ColorCodes.Span;
 import io.github.maltenn.skyblockultimate.api.text.TextRewrites.Rule;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -10,14 +12,16 @@ import java.util.Map;
 
 /** One surface. Cache offsets only, never styles, actions or components from another line. */
 public final class RewriteIndex {
-    public record Edit(int start, int end, String replacement) {}
+    public record Edit(int start, int end, String replacement, List<Span> spans) {}
 
     private final Map<Integer, List<Rule>> starts = new HashMap<>();
+    private final Map<String, List<Span>> spans = new HashMap<>();
     private final LinkedHashMap<String, List<Edit>> memo = new LinkedHashMap<>(128, .75f, true);
 
     void add(Rule rule) {
         var bucket = starts.computeIfAbsent(fold(rule.find().codePointAt(0)), ignored -> new ArrayList<>());
         bucket.add(rule);
+        spans.computeIfAbsent(rule.replace(), ColorCodes::parse);
         bucket.sort(Comparator.comparingInt((Rule r) -> r.find().length()).reversed());
     }
 
@@ -47,7 +51,7 @@ public final class RewriteIndex {
                     if (size > 8192) return List.of();
                     if (result == null) result = new ArrayList<>();
                     if (result.size() >= 256) return List.of();
-                    result.add(new Edit(i, end, rule.replace()));
+                    result.add(new Edit(i, end, rule.replace(), spans.get(rule.replace())));
                     i = end;
                     continue outer;
                 }
