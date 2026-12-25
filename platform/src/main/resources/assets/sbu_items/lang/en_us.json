@@ -675,7 +675,7 @@
   "skyblockultimate.feature.items.search.words": "find ctrl f filter box bar item chest highlight look for",
   "skyblockultimate.feature.items.sell_method.words": "npc instant sell sell offer best way sell order insta where compare tax",
   "skyblockultimate.setting.items.sell_method.tax_percent": "Bazaar tax, 125 = 1.25 %",
-  "skyblockultimate.setting.items.sell_method.tax_percent.desc": "Used by every feature that works out Bazaar profit.",
+  "skyblockultimate.setting.items.sell_method.tax_percent.desc": "Used everywhere until a Bazaar page shows your own rate. 0 leaves the tax out.",
   "skyblockultimate.setting.items.sell_method.min_gain_percent": "Sell offer must pay, % more",
   "skyblockultimate.setting.items.sell_method.npc_only": "Show NPC price alone too",
   "skyblockultimate.feature.items.shopping_list": "Shopping list",

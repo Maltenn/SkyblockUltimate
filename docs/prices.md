@@ -1037,7 +1037,8 @@ Even with the panel hidden, rules can read `items.sell_method_best` (`insta_sell
 
 Live recordings still need to confirm the tax rate and how the Community Shop Bazaar Flipper
 upgrade appears, the `bazaar_item` title, the product slot and whether it has a SkyBlock ID.
-Check actual NPC payouts against the item list. The tax setting is manual for now.
+Check actual NPC payouts against the item list. Your own Bazaar page sets the rate
+([one Bazaar tax](#one-bazaar-tax-for-every-feature-1437)); the setting only counts until then.
 
 ## George pet sale (#552, `items.george`)
 
@@ -3727,6 +3728,29 @@ auction. Check all menu and chat text, especially the position, final rank,
 glyphs and last seconds. Check round length, whether a term change cuts a
 round short and when Richard allows claims. Use the optional `stonks` step.
 
+## One Bazaar tax for every feature (#1437)
+
+Every feature that shows coins after tax asks the experimental `api.price.BazaarTax`: Selling prices, crafting cost,
+the recipe book, NPC and chocolate shops, accessories, flips, Garden shops and Starlyn coupons. No feature may keep a rate
+or a second `Setting` of its own. In order:
+
+1. `items.sell_method.tax_percent` at 0 leaves the tax out everywhere.
+2. The rate your own Bazaar page showed last (`Current tax: 1%`), kept per profile, whichever features are on.
+3. Else the setting (hundredths of a percent, 125 by default). Its id stayed, so saved choices still count.
+
+While a mayor with `QUAD TAXES!!!` rules, a rate read before his term and the setting count four times; a rate read during
+the term is taken as it stands, and a quarter of it counts again afterwards. **Not checked live:** whether the page shows
+the quadrupled rate, and that `1.1%` is how it writes 1.125%. Derpy may rule again from 2027-01-11.
+
+Use `points()` or `rate()`, `BazaarTax.points(values)` where only the values are at hand, and observe
+`BazaarTax.PERCENT` (value `prices.bazaar_tax_percent`) to work a shown figure out again. Stonks and custom profit
+lists show coins before tax and say so. The Auction House's own fees are `AuctionFees`; they do not follow Quad Taxes yet.
+
+**Free order slots are not shown.** The guide gives 14, 21 and 28 orders for Bazaar Flipper 0, I and II, but no reference
+mod and none of our recordings has a line with the limit, and nothing says whether filled orders you have not claimed
+or a co-op member's orders take a slot. A guess would call the list full too early or too late. To settle it: record
+**Your Bazaar Orders** and the refusal when one order too many is placed, with one order filled but not claimed.
+
 ## Bazaar flips (items.bazaar_flip)
 
 Flips follows your Bazaar chat on every island. It only displays information. Invested coins
@@ -3741,7 +3765,7 @@ less their cost. Unmatched units contribute only to No cost, counted by sale and
 We treat offer claims as received and estimate tax from the difference between the listed
 price times quantity and the receipt. Only exact figures with a positive gap up to 6% qualify.
 An unknown tax displays as ?. Instant sales deduct the current rate. The last Bazaar menu
-reading for this profile takes priority over `items.sell_method.tax_percent` (default 1.25%).
+reading for this profile comes first, see [one Bazaar tax](#one-bazaar-tax-for-every-feature-1437).
 A rate change affects future sales only.
 
 Expected shows profit on the stock covering open offers, after estimated tax. For direct flips

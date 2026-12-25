@@ -39,11 +39,13 @@ public final class CraftCost implements Feature, Tooltips.ShiftProvider {
     private SkyblockItem previous;
     private Hover hover;
     private CraftCostLines.View view;
+    private BazaarTax tax;
 
     @Override public void activate(FeatureContext context) {
         graph = context.service(CraftCosts.class);
         settings = context.service(Settings.class);
         prices = context.service(Prices.class);
+        tax = context.service(BazaarTax.class);
         triggers = context.service(Triggers.class);
         var values = context.service(Values.class);
         item = context.own(values.publish(ITEM));
@@ -59,7 +61,7 @@ public final class CraftCost implements Feature, Tooltips.ShiftProvider {
         context.own(settings.onChange(FORGE, ignored -> reset()));
         context.own(settings.onChange(PROFIT, ignored -> reset()));
         context.own(settings.onChange(MIN_SAVING, ignored -> reset()));
-        context.own(settings.onChange(SellMethod.TAX_PERCENT, ignored -> reset()));
+        context.own(values.observe(BazaarTax.PERCENT, ignored -> reset()));
         context.own(settings.onChange(PriceTooltips.STACK, ignored -> reset()));
         context.own(context.service(Tooltips.class).addWithShift(context.featureId(), this));
     }
@@ -107,11 +109,7 @@ public final class CraftCost implements Feature, Tooltips.ShiftProvider {
     }
 
     private double sale(String key, int count) {
-        return sale(prices, settings, key, count);
-    }
-
-    static double sale(Prices prices, Settings settings, String key, int count) {
-        return sale(prices, settings.get(SellMethod.TAX_PERCENT), key, count);
+        return sale(prices, tax.points(), key, count);
     }
 
     /** What selling pays after Bazaar tax or auction fees, 0 without a price. */

@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.item.EssencePatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.BazaarPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
@@ -27,7 +28,7 @@ class ItemPatternAuditTest {
         for (Class<?> holder : List.of(
                 ItemDetailPatterns.class,
                 AccessoryPatterns.class, AnvilPatterns.class, AuctionComparePatterns.class, BazaarMenus.class, CompactorPatterns.class, ConsumeHints.class, CraftPlanPatterns.class,
-                EnchantBlock.class, EquipmentPatterns.class, FamePatterns.class, FillPatterns.class, FlipPatterns.class, GeorgePatterns.class,
+                EnchantBlock.class, EquipmentPatterns.class, FamePatterns.class, FillPatterns.class, BazaarPatterns.class, GeorgePatterns.class,
                 FactoryPatterns.class,
                 ChocolatePatterns.class, RabbitPatterns.class, ItemPatterns.class, LoadoutPatterns.class, MenuFocusPatterns.class, MinionPatterns.class,
                 MinionStorageReading.class, NpcShopPatterns.class, OrderPatterns.class, PetLevelingPatterns.class, SackContentPatterns.class,

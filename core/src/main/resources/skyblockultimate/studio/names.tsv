@@ -2440,6 +2440,7 @@ power_stones.learned	Power Stones you know
 power_stones.missing	Stones you do not have
 power_stones.missing_cost	Price of all missing stones
 power_stones.total	All Power Stones
+prices.bazaar_tax_percent	Share the Bazaar keeps of a sale in %
 privacy.masked	Names hidden this session
 privacy.streamer	Streamer mode is on
 profile.known_worth	Value of what was read
