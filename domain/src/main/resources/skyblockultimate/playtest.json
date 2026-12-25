@@ -6055,7 +6055,7 @@
             "Find Hideyho, wait for No peeking, search",
             "Find him again (or note someone else did)",
             "Type /sbu area icy and walk there",
-            "Type /sbu area safari bell, visit two bells"
+            "Type /sbu area safari bells, visit one, then /sbu area skip and back"
           ],
           "judge": [
             "New kinds are marked, caught kinds are not",
@@ -8422,13 +8422,14 @@
           "where": "West Village then SkyBlock Menu",
           "optional": true,
           "todo": [
-            "Hold the Turbomax Vacuum",
+            "Hold the Turbomax Vacuum near flies, spiders and silverfish",
             "Vacuum one Silverfish, one Spider and one Fly",
             "Open the Vermin Bin",
             "Open /sblevels then Consumable Items and check the burger",
             "Eat a burger if you have one and read the stacks line"
           ],
           "judge": [
+            "Outlines sit on all three kinds and on nothing else",
             "Counts per kind match the vacuum item",
             "The Vermin card follows each vacuum chat line",
             "Burger stacks match the Consumable Items percentage"
@@ -8640,12 +8641,13 @@
           "optional": true,
           "todo": [
             "Walk past all six effigy marks",
+            "Look at the card before you walk near one",
             "Break one that stands"
           ],
           "judge": [
             "Each mark sits at the foot of its effigy",
             "Numbers match the order of the sidebar symbols",
-            "Not seen until you are near, then Break or a countdown"
+            "The card tells all six from the sidebar, and red symbols are the broken ones"
           ],
           "features": [
             "rift-effigy"
@@ -8864,6 +8866,7 @@
           ],
           "judge": [
             "No card before the first punch",
+            "Then only players you have not punched have an outline",
             "Count, Rift Time and names left look right",
             "Second punch of the same player not counted",
             "Marks sit where hits land, sizes match",

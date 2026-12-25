@@ -1,7 +1,7 @@
 {
   "skyblockultimate.feature.world.areas": "Area guide",
   "skyblockultimate.feature.world.areas.desc": "A list of places to be led to: /sbu area, or a key in Controls. Remembers where you walked.",
-  "skyblockultimate.feature.world.areas.words": "find place list location where is farm graveyard forest village zone npc shop navigate",
+  "skyblockultimate.feature.world.areas.words": "find place list round visit all bells skip next location where is farm graveyard forest village zone npc shop navigate",
   "skyblockultimate.setting.world.areas.learn": "Remember places you visit",
   "skyblockultimate.setting.world.areas.enter_line": "Line when you enter an area",
   "skyblockultimate.feature.world.barn_clues": "Barn clues",
@@ -344,7 +344,7 @@
   "skyblockultimate.setting.world.mirror_routes.color_ahead": "Colour of the steps after it",
   "skyblockultimate.feature.world.ordered_route": "Ordered routes",
   "skyblockultimate.feature.world.ordered_route.desc": "Follow numbered waypoints one after the other: gemstone, mining or farming loops.",
-  "skyblockultimate.feature.world.ordered_route.words": "coleweight skytils import path lap loop next vein order sequence",
+  "skyblockultimate.feature.world.ordered_route.words": "coleweight skytils import mineshaft shaft path lap loop next vein order sequence",
   "skyblockultimate.setting.world.ordered_route.route": "Route name (empty: nearby one)",
   "skyblockultimate.setting.world.ordered_route.start": "Start at",
   "skyblockultimate.choice.world.ordered_route.start.nearest": "Nearest stop",
