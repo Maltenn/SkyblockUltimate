@@ -582,11 +582,11 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.sack` | observed | SkyHanni SackApi.kt / SBO DianaState.kt · `Large Mining Sack`, `Sack of Sacks` |
 | `menu.items.sack_of_sacks` | observed | SkyHanni HideNotClickableItemsFeature.kt and SackApi.kt / SBO DianaState.kt via `menu.sack` · `Sack of Sacks` |
 | `menu.items.sack_opens` | verified | live recording 2026-12-14 (every sack in the Sack of Sacks) · `Right Click to open!` |
-| `autocomplete.warp` | unverified | no reference · `Command: /warp garden` |
-| `autocomplete.lock` | unverified | no reference · `Locked!`, `Click to warp!` |
+| `autocomplete.warp` | observed | live recording 2026-12-14 · `/warp dungeon_hub` |
+| `autocomplete.lock` | observed | live recording 2026-12-14 · `Click to warp!`, `Warp not unlocked!` |
 | `autocomplete.player` | observed | SkyHanni AdvancedPlayerList.kt · `[123] [MVP+] Name` |
 | `autocomplete.stored` | observed | SkyHanni SackApi.kt · `Stored: 1,024/20,160` |
-| `autocomplete.control` | unverified | no reference · `Go Back`, `Not Added` |
+| `autocomplete.callable` | observed | live recording 2026-12-17 · `Left-click to call!` |
 | `autocomplete.friend_added` | observed | SkyHanni FriendApi.kt · `You are now friends with [MVP+] Throwpo` |
 | `autocomplete.friend_removed` | observed | SkyHanni FriendApi.kt · `You removed [MVP+] Throwpo from your friends list!` |
 | `autocomplete.friend_request` | observed | Skysoft ChatTabMessageRouter.kt (wording only) · `Friend request from [VIP] Name` |

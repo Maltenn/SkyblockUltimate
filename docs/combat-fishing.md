@@ -6227,9 +6227,10 @@ Rules get `diana.chains_active` above zero and `diana.chain_next_step`,
 **Other blocks.** An arrow can fit several blocks. The likely one is marked; `arrow_others` (off) outlines up to
 twelve of the rest in grey.
 
-**No trail.** At a low Hypixel particle setting the spade shows nothing and no guess is possible. After three casts in a row
-without a trail, one line per game start says **No spade particles · try /pq extreme** (`particle_hint`, on). The mod never
-types that command. The setting's name and command come from Skysoft; not checked live.
+**No trail.** At a low Hypixel particle setting the spade shows nothing and no guess is possible. After three casts without a
+trail, one line per game start says **No spade particles · try /pq extreme** (`particle_hint`, on). Casts while a burrow or a
+guess is known do not count: the spade stays silent next to a burrow. The mod never types that command. The setting's name and
+command come from Skysoft and SkyHanni (`DianaFixChat.kt`); not checked live.
 
 **Line.** `line` is on by default and starts at your body, clear of the crosshair, so it does not lag on a fast flight.
 `rare_focus` (off) hides all burrow markers while a rare mob is near you or a shared one is marked.
