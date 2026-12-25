@@ -27,4 +27,14 @@ class ProfileSheetCodecTest {
         ProfileSheetCodec.save(sheets.getLast());
         assertEquals(sheets.getFirst(), ProfileSheetCodec.load(one));
     }
+
+    /** Another profile's text is not written again. The whole has to read as if it were. */
+    @Test void sheetsWrittenBeforeKeepTheirText() {
+        var banana = ProfilePagesTest.sample("Banana").summary();
+        assertSame(banana, banana.summary());
+        ProfileSheetCodec.save(List.of(banana, ProfilePagesTest.sample("Apple").summary()));
+        var apple = ProfileSheet.empty("Apple", "Apple");
+        assertEquals(new com.google.gson.Gson().toJson(List.of(apple, banana)), ProfileSheetCodec.save(List.of(apple, banana)));
+        assertEquals("[]", ProfileSheetCodec.save(List.of()));
+    }
 }
