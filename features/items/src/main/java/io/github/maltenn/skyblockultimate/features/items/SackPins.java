@@ -379,7 +379,8 @@ public final class SackPins implements Feature {
 
     private String detail(PinBoard.Row row, SackBook.Entry e) {
         return switch (settings.get(DETAIL)) {
-            case "value" -> Double.isFinite(row.value()) ? Format.coins(row.value()) + " coins" : "No price";
+            case "value" -> Double.isFinite(row.value()) ? Format.coins(row.value()) + " coins"
+                    : settings.get(PRICE).equals("off") ? "" : "No price";
             case "fill" -> e.fill() < 0 ? "Size unknown" : (e.approx() ? "~" : "") + Math.round(e.fill() * 100) + "% full";
             default -> row.perHour().isEmpty() ? "" : (row.perHour().getAsDouble() > 0 ? "+" : "")
                     + Format.shortNumber(row.perHour().getAsDouble()) + "/h";
