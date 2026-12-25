@@ -33,6 +33,8 @@ final class UiCost {
             GuiRenderState state = (GuiRenderState) field.get(client.gui);
             long[] layout = new long[FRAMES];
             long[] build = new long[FRAMES];
+            long[] bytes = new long[FRAMES];
+            var threads = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
             int[] counts = new int[3];
             VertexConsumer[] sink = new VertexConsumer[1];
             sink[0] = (VertexConsumer) Proxy.newProxyInstance(UiCost.class.getClassLoader(),
@@ -43,12 +45,15 @@ final class UiCost {
             VertexConsumer nothing = new Nothing();
             for (int i = -WARMUP; i < FRAMES; i++) {
                 state.reset();
+                long before = threads.getCurrentThreadAllocatedBytes();
                 long start = System.nanoTime();
                 client.gui.extractRenderState(client.getDeltaTracker(), true, true);
                 long laid = System.nanoTime();
                 state.forEachElement(e -> e.buildVertices(nothing), GuiRenderState.TraverseRange.ALL);
                 long built = System.nanoTime();
+                long after = threads.getCurrentThreadAllocatedBytes();
                 if (i >= 0) {
+                    bytes[i] = after - before;
                     layout[i] = laid - start;
                     build[i] = built - laid;
                 }
@@ -59,8 +64,9 @@ final class UiCost {
             }, GuiRenderState.TraverseRange.ALL);
             state.forEachText(t -> counts[1]++);
             state.reset();
-            return String.format(Locale.ROOT, "COST %-28s layout %7.1f us  vertices %7.1f us  %5d elements %5d texts %7d vertices",
-                    scene, median(layout), median(build), counts[0], counts[1], counts[2]);
+            return String.format(Locale.ROOT, "COST %-28s layout %7.1f us  vertices %7.1f us  %5d elements %5d texts %7d vertices %,11d B",
+                    scene, median(layout), median(build), counts[0], counts[1], counts[2],
+                    (long) (median(bytes) * 1000));
         } catch (ReflectiveOperationException e) {
             return "COST " + scene + " unavailable: " + e;
         }
