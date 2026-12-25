@@ -141,6 +141,7 @@ public final class SlayerProfit implements Feature {
     private Scheduler scheduler;
     private Triggers triggers;
     private InstantSource clock;
+    private Trackers trackers;
     private Tracker tracker;
     private SkyblockState state;
     private String key = "";
@@ -175,7 +176,8 @@ public final class SlayerProfit implements Feature {
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
         state = context.service(SkyblockState.class);
-        tracker = context.service(Trackers.class).tracker(SlayerTracker.TRACKER);
+        trackers = context.service(Trackers.class);
+        tracker = trackers.tracker(SlayerTracker.TRACKER);
         ChatPatterns chat = context.service(ChatPatterns.class);
         written = null;
         lastDrop = context.own(values.publish(LAST_DROP));
@@ -378,7 +380,8 @@ public final class SlayerProfit implements Feature {
 
     /** Boss loot without a sack for it comes with no message at all. */
     private void pickup(ItemGained gain) {
-        if (!looting()) {
+        // Remembered as counted, a sack could later take back what never was.
+        if (!looting() || trackers.paused()) {
             return;
         }
         sync();

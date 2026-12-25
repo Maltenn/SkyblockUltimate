@@ -337,4 +337,19 @@ class SlayerProfitTest {
         picked(10);
         assertEquals(0, tracker.session("tokens_revenant"));
     }
+
+    @Test
+    void whatCameWhilePausedIsNotTakenBackAfterwards() {
+        start(REV);
+        picked(10);
+        var trackers = harness.kernel().services().get(Trackers.class);
+        trackers.setPaused(true);
+        picked(30);
+        trackers.setPaused(false);
+        chat(SUMMARY, " -5 Revenant Flesh (Combat Sack)");
+        assertEquals(50, tracker.session("profit"));
+        chat(SUMMARY, " -30 Revenant Flesh (Combat Sack)");
+        assertEquals(0, tracker.session("profit"), "never below what was counted");
+        assertEquals(0, tracker.session("tokens_revenant"));
+    }
 }
