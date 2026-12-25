@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.command.HelpOffers.Call;
 import io.github.maltenn.skyblockultimate.api.command.HelpOffers.Contact;
+import io.github.maltenn.skyblockultimate.api.command.HelpOffers;
 import io.github.maltenn.skyblockultimate.api.command.HelpOffers.Fetch;
 import io.github.maltenn.skyblockultimate.api.command.HelpOffers.Handle;
 import io.github.maltenn.skyblockultimate.api.command.HelpOffers.Next;
@@ -117,6 +118,17 @@ class HelpRegistryTest {
         assertThrows(IllegalArgumentException.class, () -> new Fetch("ROSE", 0));
         assertTrue(chat.isEmpty() && sent.isEmpty());
         assertEquals(0, scheduler.pending());
+    }
+
+    @Test
+    void opensOneBazaarPage() {
+        assertTrue(npc.set(new HelpOffers.Bazaar("Booster Cookie"), "", 5_000));
+        now += HelpRegistry.GLANCE_MILLIS;
+        assertEquals(Result.SENT, help.press(sent::add));
+        assertEquals(List.of("bz Booster Cookie"), sent);
+        for (String name : List.of("", "Rose; hub", "Rose\nhub", "/hub")) {
+            assertFalse(npc.set(new HelpOffers.Bazaar(name), "", 5_000), name);
+        }
     }
 
     @Test
