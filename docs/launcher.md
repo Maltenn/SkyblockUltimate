@@ -401,7 +401,8 @@ after sign-in.
   A player who signed in before stays signed in without internet: the last sign-in's name, id and skin
   (`account.json` in the app data folder, never a token; written only after a successful Microsoft sign-in
   on this PC, and used only while the keychain still holds its refresh token) start the installed game for singleplayer, and a
-  real sign-in replaces it once Microsoft answers. Servers such as Hypixel need that real sign-in; nothing
+  real sign-in replaces it once Microsoft answers. When it answers that the account has no
+  licence any more (Game Pass ended), the saved name goes too, so it does not start the game offline either. Servers such as Hypixel need that real sign-in; nothing
   plays online without internet. Never signed in on this PC: "Offline. Connect to sign in." (fixed after
   the 2026-12-25 bug review: before, a launcher started without internet had no account and could not play.)
 - **Installs:** speed and time left follow the step ("Downloading game · 4.2 MB/s · 2 min left"): the
