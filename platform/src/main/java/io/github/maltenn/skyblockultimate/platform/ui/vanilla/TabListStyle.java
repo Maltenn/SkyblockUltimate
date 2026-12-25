@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Arrival;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
 import io.github.maltenn.skyblockultimate.platform.mixin.PlayerTabOverlayAccessor;
+import io.github.maltenn.skyblockultimate.domain.tab.TabChoice;
 import io.github.maltenn.skyblockultimate.domain.tab.TabSheet;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
@@ -67,6 +68,8 @@ public final class TabListStyle {
     /** The list is read again this often; it is on screen every frame while the key is held. */
     private static final long READ_NANOS = 50_000_000L;
     private static Read read;
+    /** Hypixel's usual list as it was sorted last, before the player's choice of sections: what the editor offers. */
+    private static TabSheet.Plan seen;
     private static final Arrival ARRIVAL = new Arrival();
     private static long shownAt = System.nanoTime() - SHOWN_NANOS;
 
@@ -86,6 +89,36 @@ public final class TabListStyle {
     /** Whether our list is asking for the rows right now; it draws the marks behind names itself. */
     public static boolean drawing() {
         return drawing;
+    }
+
+    /** The sections of the list that was drawn last, or null before the first. */
+    static TabSheet.Plan seen() {
+        return seen;
+    }
+
+    /**
+     * What the two halves last said, for the game test: the player lists, the top line and the sections, then
+     * the first player's line as drawn and the width of the sheet.
+     */
+    public static String report() {
+        Read list = read;
+        if (list == null) {
+            return "";
+        }
+        StringBuilder out = new StringBuilder();
+        list.plan().players().forEach(group -> out.append(group.title()).append(' '));
+        out.append("| ");
+        list.plan().strip().forEach(block -> out.append(block.title()).append(' '));
+        out.append("| ");
+        list.plan().groups().forEach(group -> out.append(group.title()).append(", "));
+        for (Row row : list.rows()) {
+            if (row != null && row.kind() == Kind.PLAYER) {
+                out.append("| ").append(row.head() == null ? "" : "head ").append(row.left())
+                        .append(row.right() == null ? "" : " " + row.right());
+                break;
+            }
+        }
+        return out.append(" | width ").append((int) TabHalves.drawnWidth).toString();
     }
 
     /** Where the tab list's patterns live; set once the session is up. */
@@ -212,7 +245,8 @@ public final class TabListStyle {
             }
             columnsWidth += widths[c];
         }
-        int columnGap = TabListFit.columnGap(columnsWidth, columns.size(), screenWidth, PAD);
+        boolean narrow = VanillaStyle.setting(VanillaStyle.TAB_NARROW);
+        int columnGap = narrow ? TabListFit.GAP_NARROW : TabListFit.columnGap(columnsWidth, columns.size(), screenWidth, PAD);
         float contentWidth = columnsWidth + columnGap * (columns.size() - 1);
 
         // Hypixel's header and footer (ads, store links), only when the player asks for them.
@@ -242,7 +276,7 @@ public final class TabListStyle {
         int footerHeight = 0;
         float sheetHeight = 0;
         int room = graphics.guiHeight() - 8 - 4;
-        for (int candidate : new int[] {LINE, LINE_COMPACT}) {
+        for (int candidate : narrow ? new int[] {LINE_COMPACT} : new int[] {LINE, LINE_COMPACT}) {
             line = candidate;
             contentHeight = columnHeight(columns, candidate);
             headerHeight = header.isEmpty() ? 0 : header.size() * candidate + PAD;
@@ -319,7 +353,10 @@ public final class TabListStyle {
                 read = null;
                 return false;
             }
-            list = new Read(now, plan.get(), List.copyOf(infos), new Row[infos.size()], look, UiFonts.guiScale());
+            seen = plan.get();
+            // With nothing chosen this is the same plan.
+            list = new Read(now, VanillaStyle.tabChoice().apply(seen), List.copyOf(infos), new Row[infos.size()], look,
+                    UiFonts.guiScale());
             read = list;
         }
         Read shown = list;
@@ -331,7 +368,9 @@ public final class TabListStyle {
                 shown.rows()[slot] = row;
             }
             return row;
-        }, screenWidth, theme);
+        }, screenWidth, theme, VanillaStyle.setting(VanillaStyle.TAB_NARROW),
+                "right".equals(VanillaStyle.choice(VanillaStyle.TAB_PLAYERS)),
+                VanillaStyle.tabChoice().hidden().contains(TabChoice.STRIP));
     }
 
     static void drawRow(GuiGraphicsExtractor graphics, MinecraftPainter painter, Theme theme, Row row, float x, float y,
@@ -352,14 +391,20 @@ public final class TabListStyle {
                         theme.color(ThemeTokens.TEXT), TextShadow.NONE);
             }
             case PLAYER -> {
-                face(graphics, row.head(), x, y + (line - HEAD) / 2f);
-                painter.text(row.left(), x + HEAD + 4, textY, TextStyle.BODY, theme.color(ThemeTokens.TEXT), TextShadow.NONE);
+                float tx = x;
+                if (row.head() != null) {
+                    face(graphics, row.head(), x, y + (line - HEAD) / 2f);
+                    tx += HEAD + 4;
+                }
+                painter.text(row.left(), tx, textY, TextStyle.BODY, theme.color(ThemeTokens.TEXT), TextShadow.NONE);
                 if (row.mark() != null) {
-                    painter.text(row.mark().text(), x + HEAD + 4 + MEASURE.width(row.left(), TextStyle.BODY) + MARK_GAP, textY,
+                    painter.text(row.mark().text(), tx + MEASURE.width(row.left(), TextStyle.BODY) + MARK_GAP, textY,
                             TextStyle.MEDIUM, 0xFF000000 | row.mark().rgb(), TextShadow.NONE);
                 }
-                painter.text(row.right(), right - MEASURE.width(row.right(), TextStyle.MEDIUM), textY, TextStyle.MEDIUM,
-                        LevelPlate.color(Long.parseLong(row.right())), TextShadow.NONE);
+                if (row.right() != null) {
+                    painter.text(row.right(), right - MEASURE.width(row.right(), TextStyle.MEDIUM), textY, TextStyle.MEDIUM,
+                            LevelPlate.color(Long.parseLong(row.right())), TextShadow.NONE);
+                }
             }
             case TEXT -> {
                 float tx = x;
@@ -415,12 +460,22 @@ public final class TabListStyle {
         }
         Matcher player = PLAYER.matcher(stripped);
         if (player.matches()) {
+            // The player's choices; with none of them made, the head, all Hypixel sends after the name, and the level.
+            boolean heads = VanillaStyle.choice(VanillaStyle.TAB_HEADS);
+            boolean levels = VanillaStyle.choice(VanillaStyle.TAB_LEVELS);
             String who = player.group(2);
-            String level = player.group(1);
-            float width = HEAD + 4 + MEASURE.width(who, TextStyle.BODY) + LABEL_GAP + MEASURE.width(level, TextStyle.MEDIUM);
+            int clutter = who.indexOf(' ');
+            if (clutter > 0 && "name".equals(VanillaStyle.choice(VanillaStyle.TAB_NAMES))) {
+                who = who.substring(0, clutter);
+            }
+            String level = levels ? player.group(1) : null;
+            float width = (heads ? HEAD + 4 : 0) + MEASURE.width(who, TextStyle.BODY)
+                    + (levels ? LABEL_GAP + MEASURE.width(level, TextStyle.MEDIUM) : 0);
             var mark = NameTagTextHook.tabMark(stripped);
-            if (mark != null) width += MARK_GAP + MEASURE.width(mark.text(), TextStyle.MEDIUM);
-            return new Row(Kind.PLAYER, who, level, null, info, width, mark);
+            if (mark != null) {
+                width += MARK_GAP + MEASURE.width(mark.text(), TextStyle.MEDIUM);
+            }
+            return new Row(Kind.PLAYER, who, level, null, heads ? info : null, width, mark);
         }
         Matcher labelled = LABELLED.matcher(stripped);
         if (labelled.matches()) {

@@ -3653,6 +3653,30 @@
           ]
         },
         {
+          "id": "vanilla_hud",
+          "title": "Move the game's HUD",
+          "where": "Hub, then any other island",
+          "todo": [
+            "/sbu hud, Tab, open Game HUD",
+            "Switch on Move hotbar and Move scoreboard",
+            "Drag both somewhere else, Done",
+            "Use the hotbar, read the action bar, open chat",
+            "Warp to another island and back",
+            "Switch both off again in /sbu hud"
+          ],
+          "judge": [
+            "Before the drag nothing has moved by a pixel",
+            "Hotbar and scoreboard are where you dropped them",
+            "Item counts, cooldowns and numbers moved along",
+            "No card lies on a moved part",
+            "After the warp they are still there",
+            "Switched off, the HUD is the usual one"
+          ],
+          "optional": true,
+          "features": ["hud-vanilla-position"],
+          "enable": ["everyday.vanilla_hud"]
+        },
+        {
           "id": "radial",
           "title": "Shortcut wheel",
           "where": "Hub, then the Garden; key bound in Controls",
