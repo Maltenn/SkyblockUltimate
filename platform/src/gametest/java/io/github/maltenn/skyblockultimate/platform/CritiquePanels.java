@@ -4,10 +4,13 @@ import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.core.ui.DrawList;
+import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
 import io.github.maltenn.skyblockultimate.domain.fact.FactCodec;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.platform.ui.MinecraftTextMeasurer;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -137,6 +140,7 @@ final class CritiquePanels {
         SbuClientGameTest.clearToasts(context);
         shot.accept("panel-" + sheet.name);
         log(sheet.name + ": " + context.computeOnClient(this::drawn));
+        context.computeOnClient(this::lost).forEach(line -> log("LOST " + look + " panel " + sheet.name + " " + line));
         close();
         if (!sheet.own.isEmpty()) {
             world.getServer().runOnServer(server ->
@@ -243,6 +247,28 @@ final class CritiquePanels {
         return (panel.isEmpty() && hover.isEmpty() && named.isEmpty() ? "NOTHING of its own, " : "")
                 + "type " + menu.map(m -> m.type()).orElse("none") + ", panel " + panel.map(Object::toString).orElse("-")
                 + ", hover " + hover.map(Object::toString).orElse("-") + ", menu marks " + named + ", item marks " + marked;
+    }
+
+    /** The same panels with less room beside the menu: what words are gone. */
+    private List<String> lost(Minecraft client) {
+        var panels = mod.services().menuPanels();
+        var contents = panels.built();
+        if (contents == null || mod.menuExtras().panelBounds().isEmpty()) return List.of();
+        var layout = new ElementLayout(new MinecraftTextMeasurer());
+        var theme = mod.hud().runtime().theme();
+        var all = new DrawList();
+        List<String> out = new ArrayList<>();
+        panels.refresh();
+        panels.update(contents, theme, layout);
+        panels.drawList().replay(all);
+        for (float width : CardSheet.NARROW) {
+            panels.refresh();
+            panels.update(contents, theme, layout, width);
+            var lost = CardSheet.lost(all, panels.drawList());
+            if (!lost.isEmpty()) out.add("at " + width + ": " + lost);
+        }
+        panels.refresh();
+        return out;
     }
 
     private static void log(String line) {

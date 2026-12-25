@@ -1,6 +1,8 @@
 package io.github.maltenn.skyblockultimate.platform;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -294,8 +296,9 @@ final class CritiquePages {
 
     /** Every tab of the profile viewer that has something to show. */
     private void profiles() {
+        context.runOnClient(c -> savedPages());
         page("pv", null);
-        for (int tab = 0; tab < 9; tab++) {
+        for (int tab : new int[] {0, 1, 2, 3, 4, 5, 6, 7, 8, 46, 47, 51, 52}) {
             int at = tab;
             String name = client(c -> c.gui.screen() instanceof ClientMenuScreen screen
                     && !screen.getMenu().getSlot(at).getItem().isEmpty()
@@ -309,6 +312,36 @@ final class CritiquePages {
         slot(9, -1);
         shot.accept("profile-tip");
         close();
+    }
+
+    /** What the museum, bestiary, garden and minion features would have saved, for the pages made from it. */
+    private void savedPages() {
+        var trackers = mod.kernel().services().get(Trackers.class);
+        long now = System.currentTimeMillis();
+        trackers.tracker(Id.of("items.museum")).setLabel("museum", "{\"seen\":{\"a\":{\"seenAt\":" + now
+                + ",\"category\":\"Weapons\",\"status\":\"DONATED\"},\"b\":{\"seenAt\":" + now + ",\"category\":\"Weapons\",\"status\":\"MISSING\"},"
+                + "\"c\":{\"seenAt\":" + now + ",\"category\":\"Armor Sets\",\"status\":\"DONATED\"}},"
+                + "\"done\":212,\"total\":441,\"milestone\":14,\"xp\":61,\"xpTotal\":100,\"special\":37}");
+        var bestiary = trackers.tracker(Id.of("bestiary"));
+        bestiary.setLabel("milestone", "21.4");
+        bestiary.setLabel("index", "a;b;c");
+        bestiary.setLabel("family.a", "1;" + now + ";12;8420;0;0;10000;0;0;false;false;The End;Zealot");
+        bestiary.setLabel("family.b", "1;" + now + ";15;25000;0;0;25000;0;0;true;false;The End;Enderman");
+        bestiary.setLabel("family.c", "1;" + now + ";4;310;0;0;4000;0;0;false;false;Crimson Isle;Magma Cube");
+        trackers.tracker(Id.of("garden_level")).setLabel("level", "XII");
+        trackers.tracker(Id.of("garden_level")).setLabel("total", "v1:24310");
+        for (int i = 1; i <= 24; i++) {
+            trackers.tracker(Id.of("garden.plot_cost")).setLabel("state_" + i, i < 18 ? "OPEN" : "LOCKED");
+        }
+        var minions = trackers.tracker(Id.of("items.minion_helper"));
+        minions.setLabel("crafted", "snow,wheat");
+        minions.setLabel("crafted.snow", "Snow Minion\t2047\t4095");
+        minions.setLabel("crafted.wheat", "Wheat Minion\t4095\t4095");
+        if (trackers.tracker(Id.of("garden_visitors")).total("accepted") > 0) return;
+        trackers.tracker(Id.of("garden_visitors")).add("accepted", 1_382);
+        trackers.tracker(Id.of("garden_visitors")).add("refused", 41);
+        trackers.tracker(Id.of("garden.milestones")).add("Wheat", 1_250_001);
+        trackers.tracker(Id.of("garden.milestones")).add("Wheat.tier", 25);
     }
 
     private void auctions() {

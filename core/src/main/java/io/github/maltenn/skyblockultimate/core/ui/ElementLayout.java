@@ -246,6 +246,42 @@ public final class ElementLayout {
         return 0;
     }
 
+    /** A row of small buttons that does not fit goes on below, under the first button; null for any other row. */
+    private LayoutNode buttonLines(Element.Flow flow, Constraints c) {
+        List<Element> kids = flow.children();
+        boolean buttons = false;
+        for (Element kid : kids) {
+            if (kid instanceof Element.Box box && box.child() instanceof Element.Stack) buttons = true;
+            else if (!(kid instanceof Element.ItemIcon || kid instanceof Element.Spacer)) return null;
+        }
+        if (!buttons) return null;
+        var widths = new float[kids.size()];
+        float all = flow.gap() * (kids.size() - 1);
+        for (int i = 0; i < widths.length; i++) all += widths[i] = layout(kids.get(i), Constraints.UNBOUNDED).width();
+        if (all <= c.maxWidth()) return null;
+        // What leads the row, an icon or the room for one, is kept free on the lines below.
+        boolean lead = !(kids.getFirst() instanceof Element.Box);
+        float indent = lead ? widths[0] + flow.gap() : 0;
+        for (int i = lead ? 1 : 0; i < widths.length; i++) {
+            if (indent + widths[i] > c.maxWidth()) return null;
+        }
+        List<Element> lines = new ArrayList<>();
+        List<Element> line = new ArrayList<>();
+        float used = 0;
+        for (int i = 0; i < widths.length; i++) {
+            if (!line.isEmpty() && used + widths[i] > c.maxWidth()) {
+                lines.add(new Element.Flow(true, line, flow.gap(), flow.cross()));
+                line = new ArrayList<>();
+                used = indent;
+                if (lead) line.add(new Element.Spacer(widths[0], 0));
+            }
+            line.add(kids.get(i));
+            used += widths[i] + flow.gap();
+        }
+        lines.add(new Element.Flow(true, line, flow.gap(), flow.cross()));
+        return flow(new Element.Flow(false, lines, flow.gap(), Align.START), c);
+    }
+
     private LayoutNode flow(Element.Flow flow, Constraints c) {
         boolean h = flow.horizontal();
         List<Element> kids = flow.children();
@@ -261,6 +297,8 @@ public final class ElementLayout {
             boolean grid = n > 1 && kids.stream().allMatch(k -> k instanceof Element.ItemIcon
                     || k instanceof Element.Stack || k instanceof Element.Spacer);
             if (gaps > maxMain || grid && flow(flow, Constraints.UNBOUNDED).width() > maxMain) return OMIT;
+            LayoutNode lines = buttonLines(flow, c);
+            if (lines != null) return lines;
             LayoutNode two = NarrowRows.twoLines(this, measurer, flow, c);
             if (two != null) return two;
         }

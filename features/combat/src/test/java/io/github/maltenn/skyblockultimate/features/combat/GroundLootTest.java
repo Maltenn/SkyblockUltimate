@@ -72,7 +72,7 @@ class GroundLootTest {
     @Test
     void equalDropsShareOneLabelAndCountTogether() {
         assertTrue(show(flesh(1, 1, 0)).isEmpty());
-        assertEquals(List.of("3x Revenant Flesh · 60k"), texts(show(flesh(1, 1, 0), flesh(2, 2, 2))));
+        assertEquals(List.of("Revenant Flesh ×3 · 60k"), texts(show(flesh(1, 1, 0), flesh(2, 2, 2))));
         assertTrue(show(flesh(1, 1, 0), flesh(2, 2, 9)).isEmpty());
         assertTrue(show().isEmpty());
     }
@@ -80,7 +80,7 @@ class GroundLootTest {
     @Test
     void bestFirstWithoutOverlap() {
         var labels = show(flesh(1, 5, 0), drop(2, "SCYTHE_BLADE", "Scythe Blade", Rarity.LEGENDARY, 1, 0.4));
-        assertEquals(List.of("Scythe Blade · 18.2M", "5x Revenant Flesh · 100k"), texts(labels));
+        assertEquals(List.of("Scythe Blade · 18.2M", "Revenant Flesh ×5 · 100k"), texts(labels));
         assertEquals(0xFFFFAA00, labels.getFirst().argb());
         assertEquals(0.3, labels.get(1).position().y() - labels.getFirst().position().y(), 0.001);
         assertFalse(labels.getFirst().throughWalls());
@@ -99,10 +99,10 @@ class GroundLootTest {
     void aDropAnotherFeatureNamesGetsNoSecondLabel() {
         var other = game.services().groundItems().label();
         other.set(Set.of(1));
-        assertEquals(List.of("5x Revenant Flesh · 100k"), texts(show(flesh(1, 5, 0), flesh(2, 5, 1))));
+        assertEquals(List.of("Revenant Flesh ×5 · 100k"), texts(show(flesh(1, 5, 0), flesh(2, 5, 1))));
         other.close();
         game.ticks(1);
-        assertEquals(List.of("10x Revenant Flesh · 200k"), texts(game.services().worldShapes().shapes().stream()
+        assertEquals(List.of("Revenant Flesh ×10 · 200k"), texts(game.services().worldShapes().shapes().stream()
                 .map(Shape.Label.class::cast).toList()));
     }
 
