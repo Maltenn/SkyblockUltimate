@@ -232,4 +232,46 @@ class FarmAlertsTest {
         assertEquals("Winter", SeasonPerk.season(winter));
         assertEquals(winter.plusSeconds(SkyblockCalendar.DAY_SECONDS), SeasonPerk.next(winter));
     }
+
+    @Test void aCropHasAGoalOfItsOwn() {
+        milestone("Wheat 10: 0%");
+        hoe(1000);
+        long count = wheat(1000, 5, 20);
+        var commands = game.services().modCommands();
+        assertEquals("Goal: Wheat 12", commands.run("cropgoal 12").text());
+        assertEquals("Goal: Carrot 40", commands.run("cropgoal carrot 40").text());
+        assertEquals("Wheat 12, Carrot 40", settings.get(MilestoneAlert.GOALS));
+        settings.set(MilestoneAlert.GOAL, 20L);
+        wheat(count, 2, 20);
+        assertEquals(12L, values.get(MilestoneAlert.GOAL_TIER).orElseThrow());
+        assertEquals("No goal for Wheat", commands.run("cropgoal wheat off").text());
+        wheat(count, 2, 20);
+        assertEquals(20L, values.get(MilestoneAlert.GOAL_TIER).orElseThrow());
+        assertEquals("Carrot 40", commands.run("cropgoal").text());
+        assertEquals("No crop called \"corn\"", commands.run("cropgoal corn 5").text());
+        assertEquals("The last tier is 46", commands.run("cropgoal wheat 60").text());
+        assertEquals(Map.of("Carrot", 40), MilestoneAlert.goals("carrot 40, corn 3, wheat, Wheat off, Wheat 99"));
+    }
+
+    @Test void thePestWarningRepeatsUntilTheWardrobeOpens() {
+        settings.set(PestCooldown.ALERT, true);
+        settings.set(PestCooldown.REPEAT, 5L);
+        pests(1, "12s");
+        farm(15);
+        assertTrue(said("Pests can spawn").size() >= 3, game.said().toString());
+        game.accept(new Facts.MenuOpened(1, GameText.of("Wardrobe (1/2)"), 54));
+        int before = said("Pests can spawn").size();
+        farm(12);
+        assertEquals(before, said("Pests can spawn").size());
+        pests(1, "READY");
+        farm(12);
+        assertEquals(before, said("Pests can spawn").size());
+        pests(2, "12s");
+        farm(10);
+        assertTrue(said("Pests can spawn").size() > before);
+        pests(3, "4m 0s");
+        before = said("Pests can spawn").size();
+        farm(12);
+        assertEquals(before, said("Pests can spawn").size());
+    }
 }

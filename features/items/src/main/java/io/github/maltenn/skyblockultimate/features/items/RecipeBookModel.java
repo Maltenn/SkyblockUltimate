@@ -47,6 +47,8 @@ final class RecipeBookModel implements ClientMenus.Model {
     private String typed;
     private Map<String, RecipeBookNow.Row> now = Map.of();
     private RecipeBookNow.Sort sort = RecipeBookNow.Sort.PROFIT;
+    /** Whether "Can craft now" also crafts missing parts first. */
+    private boolean steps;
 
     /** @param sources where the item comes from instead of its recipes */
     private record Page(RecipeBookCommand request, List<String> keys, String key, int number, boolean sources) {
@@ -131,7 +133,7 @@ final class RecipeBookModel implements ClientMenus.Model {
 
     /** Read again each time the list is made; it does not move below the pointer while it is open. */
     private List<String> craftable(RecipeBookCommand request) {
-        now = RecipeBookNow.list(index.find(request).keys(), details, sort);
+        now = RecipeBookNow.list(index.find(request).keys(), details, sort, steps);
         return List.copyOf(now.keySet());
     }
 
@@ -217,6 +219,10 @@ final class RecipeBookModel implements ClientMenus.Model {
                                 : List.of("Open your sacks once to count them")));
                 button(46, "comparator", "Sort: " + sort.label, () -> {
                     sort = sort.next();
+                    open(request);
+                });
+                button(48, "crafting_table", steps ? "Crafting parts first" : "Only what is ready", () -> {
+                    steps = !steps;
                     open(request);
                 });
                 button(47, "hopper", "Show every recipe", () -> filter(false, null, false));

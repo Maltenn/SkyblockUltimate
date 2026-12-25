@@ -9,6 +9,8 @@ import io.github.maltenn.skyblockultimate.api.item.ClientMenus;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.MenuSearch;
+import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
+import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -39,6 +41,7 @@ public final class StorageBrowser implements Feature {
     public static final Setting<Long> ROWS = Setting.wholeNumber("items.storage.rows", 8, 4, 16);
     /** The player's own words for items, see {@link StorageTags}. */
     public static final Setting<String> TAGS = Setting.text("items.storage.tags", "").more();
+    public static final Setting<Boolean> TAG_LINE = Setting.toggle("items.storage.tag_line", true).more();
     private static final long HOUR = 3_600_000L;
     private static final int SUGGESTIONS = 20;
 
@@ -71,6 +74,10 @@ public final class StorageBrowser implements Feature {
         });
         tags = new StorageTags(settings, context.service(Prices.class));
         context.own(search.tags(context.featureId(), tags::words));
+        context.own(context.service(Tooltips.class).add(context.featureId(), item -> {
+            String words = settings.get(TAG_LINE) ? tags.words(item.id().toLowerCase(Locale.ROOT)) : "";
+            return words.isEmpty() ? List.of() : List.of(new TooltipLine("Tags: " + words, TooltipLine.GRAY));
+        }));
         context.own(settings.onChange(TAGS, ignored -> {
             // What a search found may be found by other words now.
             tags.read();

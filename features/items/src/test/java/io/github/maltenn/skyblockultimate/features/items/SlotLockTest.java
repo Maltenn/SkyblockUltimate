@@ -129,4 +129,24 @@ class SlotLockTest {
         assertTrue(guard.check(stack, Action.DROP, 3).isPresent(), "only the coin");
         assertTrue(guard.check(coin, Action.SELL, 3).isPresent(), "only a drop");
     }
+
+    @Test
+    void eachProfileCanHaveItsOwnLocks() {
+        String apple = "00000000-0000-0000-0000-000000000001";
+        String pear = "00000000-0000-0000-0000-000000000002";
+        settings.set(SlotLock.SLOTS, "5");
+        settings.set(SlotLock.PER_PROFILE, true);
+        harness.warp("mini2", "hub", "Apple", apple);
+        var guard = harness.services().itemGuard();
+        harness.kernel().events().post(key);
+        assertEquals("5", settings.get(SlotLock.SLOTS), "the shared set stays");
+        assertTrue(guard.check(stack, Action.MOVE, 3).isPresent());
+        harness.warp("mini3", "hub", "Pear", pear);
+        assertTrue(guard.check(stack, Action.MOVE, 3).isEmpty());
+        assertTrue(guard.check(stack, Action.MOVE, 5).isPresent());
+        harness.warp("mini4", "garden", "Apple", apple);
+        assertEquals(2L, harness.session().values().get(SlotLock.COUNT).orElseThrow());
+        settings.set(SlotLock.PER_PROFILE, false);
+        assertEquals(1L, harness.session().values().get(SlotLock.COUNT).orElseThrow());
+    }
 }
