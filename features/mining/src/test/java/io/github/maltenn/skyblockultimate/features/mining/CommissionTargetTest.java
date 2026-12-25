@@ -225,4 +225,14 @@ class CommissionTargetTest {
         tab("Royal Mines Titanium: DONE");
         assertTrue(shapes().isEmpty());
     }
+
+    @Test
+    void noWaypointLookShowsAMobThroughWalls() {
+        tab("Goblin Slayer: 25%");
+        read(goblin);
+        var marks = harness.services().worldShapes().tagged().stream()
+                .filter(group -> group.shapes().stream().anyMatch(Shape.Outline.class::isInstance)).toList();
+        assertEquals(1, marks.size());
+        assertTrue(marks.getFirst().living());
+    }
 }
