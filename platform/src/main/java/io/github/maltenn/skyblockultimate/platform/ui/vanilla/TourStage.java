@@ -327,7 +327,7 @@ public final class TourStage {
             lines = lines.subList(lines.size() - room, lines.size());
         }
         if (typing && ours) {
-            ChatSheet.paint(out, theme, Math.round(w), Math.round(h), lines.size(), -1, -1);
+            ChatSheet.paint(out, theme, Math.round(w), Math.round(h), lines.size(), false, -1, -1);
         } else if (typing) {
             out.fillRect(2, h - 14, w - 4, 12, 0, 0x80000000);
         }

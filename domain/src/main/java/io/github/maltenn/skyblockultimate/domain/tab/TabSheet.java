@@ -1,6 +1,8 @@
 package io.github.maltenn.skyblockultimate.domain.tab;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.PetPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.domain.item.LorePatterns;
 import io.github.maltenn.skyblockultimate.domain.text.CleanText;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import java.util.ArrayList;
@@ -116,7 +118,7 @@ public final class TabSheet {
         Widget pet = find(widgets, "Pet");
         if (pet != null && !pet.slots.isEmpty()) {
             String name = text(slots, pet.slots.removeFirst());
-            strip.add(new Block(name, pet.slots.isEmpty() ? "" : text(slots, pet.slots.removeFirst())));
+            strip.add(petBlock(name, pet.slots.isEmpty() ? "" : text(slots, pet.slots.removeFirst())));
         }
 
         List<Group> here = new ArrayList<>();
@@ -135,6 +137,17 @@ public final class TabSheet {
         here.addAll(you);
         here.addAll(soon);
         return Optional.of(new Plan(players, strip, here));
+    }
+
+    /** "Bee" over "Level 100, max", like the profile beside it; a line we cannot read stays as sent. */
+    private Block petBlock(String line, String progress) {
+        Matcher pet = catalog.compiled(PetPatterns.LABEL).matcher(line);
+        if (!pet.matches()) {
+            return new Block(line, progress);
+        }
+        String level = "Level " + pet.group("level");
+        boolean max = catalog.compiled(LorePatterns.PET_MAX).matcher(progress).matches();
+        return new Block(pet.group("name"), progress.isEmpty() ? level : level + ", " + (max ? "max" : progress));
     }
 
     /** "Level 246, bank 24.6M", from the lines we can read; the rest of the profile stays a group. */

@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.maltenn.skyblockultimate.domain.tab.TabSheet.Block;
 import io.github.maltenn.skyblockultimate.domain.tab.TabSheet.Group;
 import io.github.maltenn.skyblockultimate.domain.tab.TabSheet.Part;
+import io.github.maltenn.skyblockultimate.api.skyblock.PetPatterns;
+import io.github.maltenn.skyblockultimate.domain.item.LorePatterns;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,6 +19,8 @@ class TabSheetTest {
 
     TabSheetTest() {
         TabPatterns.register(catalog);
+        LorePatterns.register(catalog);
+        catalog.observed("SkyHanni PetStoragePatterns.kt", PetPatterns.LABEL);
         sheet = new TabSheet(catalog);
     }
 
@@ -34,7 +38,7 @@ class TabSheetTest {
         var plan = sheet.plan(GARDEN).orElseThrow();
         assertEquals(List.of(new Group(Part.PLAYERS, "Coop", "3", List.of(1, 2))), plan.players());
         assertEquals(List.of(new Block("Garden", "mini12AB"), new Block("Kiwi", "Level 246, bank 24.6M"),
-                new Block("[Lvl 100] Bee", "MAX LEVEL")), plan.strip());
+                new Block("Bee", "Level 100, max")), plan.strip());
         assertEquals(List.of(
                 new Group(Part.HERE, "This place", "", List.of(9, 10)),
                 new Group(Part.HERE, "Visitors", "5", List.of(27)),

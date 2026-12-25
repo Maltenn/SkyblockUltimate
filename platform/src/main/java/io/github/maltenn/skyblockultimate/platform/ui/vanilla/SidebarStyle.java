@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform.ui.vanilla;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
@@ -58,7 +59,13 @@ public final class SidebarStyle {
             io.github.maltenn.skyblockultimate.api.Id.of("everyday.event_timers");
     private static final MinecraftTextMeasurer MEASURE = new MinecraftTextMeasurer();
 
-    private static final float MARGIN = 5;
+    /** The HUD's own margin, so the board and the cards over and under it end at one line. */
+    private static final float MARGIN = 8;
+    private static final float NEWS_GAP = 4;
+    private static final Id NEWS = Id.of("sbu.alert.toast");
+    /** Where the board stands or is moving to, in GUI pixels: cards set against it follow it once, not every frame. */
+    private static Rect placed;
+    private static Mover down;
     private static final String BITS = "minecraft:diamond";
 
     /** A game tick: the server's lines cannot change more often. */
@@ -171,12 +178,22 @@ public final class SidebarStyle {
                     (theme.color(ThemeTokens.HUD_BACKGROUND) >>> 24) / 255f, live ? SidebarStyle::risen : BoardLook.Rise.STILL);
             BoardLook.Drawn drawn = live ? laid(board, look, pen) : look.draw(board, pen, look.width(board, pen));
             float tall = live ? settledHeight(drawn.height()) : drawn.height();
-            float top = Math.round(height / 2f - tall * 2 / 3f);
+            float top = Math.max(MARGIN, Math.round(height / 2f - tall * 2 / 3f));
+            if (live) {
+                float x = Math.round(right - laid.want());
+                float under = underNews(top, drawn.height(), height);
+                float stands = top + under;
+                if (placed == null || placed.x() != x || placed.y() != stands || placed.height() != drawn.height()
+                        || placed.right() != right + MARGIN) {
+                    placed = new Rect(x, stands, right + MARGIN - x, drawn.height());
+                }
+                top += moved(under);
+            }
             // It comes in from its edge of the screen when it was not there, and unrolls when it gains a line.
             float there = live && !still() ? ARRIVAL.of(VanillaStyle.host().clock(), Motion.PAGE_MS) : 1;
             painter.withEdge(VanillaStyle.edge());
             painter.pushTransform(Math.round(right - drawn.width()) - Motion.slide(there, Motion.SLIDE_MENU, !UiFonts.smooth()),
-                    Math.max(MARGIN, top), 1);
+                    top, 1);
             if (tall == drawn.height()) {
                 drawn.list().replay(painter);
             } else {
@@ -189,6 +206,36 @@ public final class SidebarStyle {
                 UiFonts.setGameFont(gameFont);
             }
         }
+    }
+
+    /**
+     * Where the player's board stands, up to the screen's right edge so that a card set against it keeps the
+     * HUD's margin; null until it was drawn on a screen this wide.
+     */
+    public static Rect place(int guiWidth) {
+        return placed != null && placed.right() == guiWidth ? placed : null;
+    }
+
+    /** How far down the board belongs while news at the top right would lie on it. */
+    private static float underNews(float top, float tall, float height) {
+        var host = VanillaStyle.host();
+        if (host == null) {
+            return 0;
+        }
+        Rect news = host.card(NEWS);
+        return news == null ? 0 : Math.clamp(news.bottom() + NEWS_GAP - top, 0, Math.max(0, height - MARGIN - tall - top));
+    }
+
+    private static float moved(float want) {
+        var host = VanillaStyle.host();
+        if (host == null) {
+            return want;
+        }
+        if (down == null) {
+            down = new Mover(host.clock(), 0);
+        }
+        down.to(want, 200, 0);
+        return Math.round(down.value());
     }
 
     private static BoardLook.Drawn laid(Board board, BoardLook look, BoardLook.Pen pen) {

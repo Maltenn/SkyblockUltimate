@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.feature.RulesRating;
 import io.github.maltenn.skyblockultimate.api.feature.Scope;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatChannel;
@@ -24,6 +25,7 @@ import net.minecraft.client.multiplayer.chat.GuiMessage;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.entity.player.ChatVisiblity;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -300,6 +302,21 @@ public final class ChatStyle {
         float bottom = window.getGuiScaledHeight() - 40
                 - io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost.closedChatLift(guiWidth);
         return ChatRoom.lines(wanted, bottom, Math.min(width() + 10, guiWidth / 2f), lineHeight * scale(), host.cards());
+    }
+
+    /**
+     * Where the closed chat's newest lines are, whether or not there are any now: the {@link ChatRoom#LEAST} it
+     * never goes under. Cards at their default spot keep out of it. Null while the game shows no chat.
+     */
+    public static Rect leastPlace(int guiWidth, int guiHeight) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (!on() || minecraft.options.chatVisibility().get() == ChatVisiblity.HIDDEN) {
+            return null;
+        }
+        int line = (int) (9 * (spacing(minecraft.options.chatLineSpacing().get()) + 1.0));
+        float lift = StatBars.chatMeetsBar(guiWidth) ? StatBars.CHAT_CLEARANCE : 0;
+        float top = guiHeight - 40 - lift - ChatRoom.LEAST * line * scale() - ChatRoom.GAP;
+        return new Rect(0, top, Math.min(width() + 10, guiWidth / 2f), guiHeight - 37 - top);
     }
 
     /** The fold settings, for the game test. */

@@ -19,7 +19,7 @@ public final class CardIcons {
     }
 
     /** A card's icon; the player's own widgets share one, and the mod's own panels have none. */
-    static Icon of(Id widget) {
+    public static Icon of(Id widget) {
         return widget.value().startsWith("sbu.") ? null : ICONS.getOrDefault(widget.value(), OWN);
     }
 

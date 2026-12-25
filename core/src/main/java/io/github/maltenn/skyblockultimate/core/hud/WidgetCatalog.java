@@ -32,6 +32,11 @@ public interface WidgetCatalog {
     /** Content size of the editor preview, before the widget's own scale. */
     Size previewSize(Id widget);
 
+    /** How far the preview's badge stands out of its panel at the left and top, before scaling. */
+    default float hang(Id widget) {
+        return 0;
+    }
+
     /** Records the editor preview with its top-left corner at 0, 0, before scaling. */
     void paintPreview(Id widget, DrawList out);
 
