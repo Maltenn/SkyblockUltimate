@@ -20,6 +20,9 @@ final class MinionPatterns {
     /** Source: Skysoft items.json (the lore of the minion item); UNVERIFIED in an opened minion's menu (no reference) */
     static final TextPattern MAX_STORAGE = TextPattern.of("menu.minion.max_storage",
             "\\s*Max Storage: *(?<storage>" + NUMBER + ")\\s*", "Max Storage: 64", "Max Storage: 1,024");
+    /** Source: SkyHanni MinionFeatures.kt, Skyblocker ChestValue.java (hopper in slot 28); OBSERVED */
+    static final TextPattern HELD_COINS = TextPattern.of("menu.minion.held_coins",
+            "\\s*Held Coins: *(?<coins>" + NUMBER + ")(?:\\.\\d+)?\\s*", "Held Coins: 151,389", "Held Coins: 0");
     /**
      * Source: Skyblocker profileviewer2/widgets/MinionWidget.java (rebuilds the Crafted Minions
      * lore line "✔ Tier I" / "✖ Tier II"), SkyOcean MinionStorage.kt (counts the ✔ lines of each

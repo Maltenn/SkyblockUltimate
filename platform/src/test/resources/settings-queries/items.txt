@@ -116,6 +116,8 @@ cheapest minion to craft > items.minion_helper
 next minion slot > items.minion_helper
 minion upgrade cost > items.minion_helper
 when is my minion full > items.minion_storage
+label above minion > items.minion_storage
+which minion to empty > items.minion_storage
 minion coins per hour > items.minion_storage
 minion xp > items.minion_storage
 what is the star in tooltips > items.modified_mark

@@ -7438,6 +7438,16 @@ one entrance; mapper notes, landmarks, souls, eggs, mobs and ores are left out.
 - Not included: the Crystal Hollows (differ per lobby),
   private islands, the Garden, and the Alpha network, whose map can be newer.
 
+### Signs to new areas
+
+`signs` (off by default) writes the names of areas you have not been to where they begin: at most three, the nearest ones in plain sight
+within 40 blocks, fainter with distance. A name is gone for good once you were there, also with `learn` off until the game closes.
+
+- A place is the mapper's sign just inside an area where another one begins. Signs within 48 blocks are one, so on a wide border the name can
+  stand to the side of your way. An area without such a sign has its name in the middle.
+- `signs_small` adds houses and caves. Not every one has a sidebar name, and those keep their sign. The Safari's biomes count as such.
+- The area your line leads to has the mark of the line instead. Nothing on the Alpha network, in the Crystal Hollows or before the sidebar names an area.
+
 ### What gets saved
 
 `world.areas` and `learn` default on. Learning is silent. Optional `enter_line` shows
@@ -7459,7 +7469,9 @@ Check sidebar lag at high Speed, launch pads crossing the jump threshold, unexpe
 names and vertically stacked areas in the Dwarven Mines. Try the Hub “Find an area” step. Bundled places: whether NPCs still stand
 there, whether area names match the sidebar (on the Safari whether it names the biomes at all), and whether three seconds are enough before an entrance is set aside.
 Not done: an inventory
-list or HUD card, world border labels and sharing.
+list or HUD card and sharing.
+
+Signs to new areas: whether they stand well on Galatea (28 areas close together) and in the Rift.
 
 ## Not done yet
 

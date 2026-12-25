@@ -343,7 +343,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Dungeon quality](prices.md#dungeon-item-quality-541-itemsdungeon_quality) | Quality and floor tier on dungeon drops, quality on slots | `items.dungeon_quality` with `tooltip`, `tier`, `slot`, `slot_min` |
 | [Dungeon salvage](prices.md#dungeon-salvage-546-itemsdungeon_salvage) | Marks dungeon drops safe to salvage or sell, guards good ones | `items.dungeon_salvage` with `marks`, `tooltip`, `guard`, `safe_value`, `keep_quality`, `keep_starred`, `keep_shiny` |
 | [Minions](prices.md#minion-helper-481-itemsminion_helper) | Placed minions, available slots and statuses needing attention on your private island | `items.minion_helper` with `hud`, `ok_statuses`, `status_alert`, `sound` |
-| [Minion storage XP and production](prices.md#minion-storage-xp-and-production-514-itemsminion_storage) | Storage and stack XP (yours, or base XP before the first collection), actions, items, coins and XP per hour, time until full | `items.minion_storage` with `panel`, `hover`, `xp_rate`, `items_per_action`, `price`, `window_ms`, `full_alert` |
+| [Minion storage XP and production](prices.md#minion-storage-xp-and-production-514-itemsminion_storage) | Storage and stack XP (yours, or base XP before the first collection), actions, items, coins and XP per hour, time until full | `items.minion_storage` with `panel`, `hover`, `xp_rate`, `items_per_action`, `price`, `window_ms`, `full_alert`, `labels`, `label_name`, `label_range` |
 | [Inferno minion](prices.md#inferno-minion) | Fuel cost, daily range, profit and a brief collection card | `items.inferno_minion` with `panel`, `expected`, `rare`, `after_collect`, `guard` (off), `guard_grade` |
 | [Starred mobs](dungeons.md#starred-mobs-dungeonsstarred-399) | Nearby stars, last star hint, closest miniboss with health and run kills | `dungeons.starred.enabled`, `.hud`, `.range`, `.last_hint`, `.minibosses` |
 | [Quiz](dungeons.md#quiz-dungeonsquiz-404) | Round, question label and answer or uncertainty | `dungeons.quiz.enabled`, `.hud`, `.unknown_line`, `.wrong_options`, `.button`, `.vote_check`, `.hide_chatter`, `.sound` |
@@ -638,7 +638,7 @@ Chat peek publishes `everyday.chat_peek_open` and `everyday.chat_peek_available`
 `world.relay_finished` fires once with `number` and `island` when maintenance succeeds.
 
 [Areas](combat-fishing.md#areas) defaults to `world.areas.enabled` and `world.areas.learn` on,
-`world.areas.enter_line` off. Turning learning off keeps the shared `world.areas.learned` atlas.
+`world.areas.enter_line`, `signs` and `signs_small` off. Turning learning off keeps the shared `world.areas.learned` atlas.
 Use `/sbu area` for a list to click (also a key), `/sbu area <name>`, `/sbu area near`, `/sbu area forget <name>` or `/sbu area off` (also `stop`).
 `world.areas_known` counts places you visited here. `world.area_target` names an active destination.
 During [a round](combat-fishing.md#a-round-over-the-safari-bells) `world.guide_line_reached` fires for each place the line leads to.

@@ -32,13 +32,17 @@ import io.github.maltenn.skyblockultimate.features.world.AreaSearch.Goal;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @RegisterFeature(id = "world.areas")
 public final class AreaGuide implements Feature, ModCommands.Command {
     public static final Setting<Boolean> LEARN = Setting.toggle("world.areas.learn", true);
     public static final Setting<Boolean> ENTER = Setting.toggle("world.areas.enter_line", false);
+    public static final Setting<Boolean> SIGNS = Setting.toggle("world.areas.signs", false);
+    public static final Setting<Boolean> SIGNS_SMALL = Setting.toggle("world.areas.signs_small", false);
     static final Setting<String> LEARNED = Setting.text("world.areas.learned", "");
     private static final Setting<Boolean> LINE = Setting.toggle("world.guide_line.enabled", true);
     static final ValueKey<Long> KNOWN = ValueKey.of("world.areas_known", Long.class);
@@ -52,7 +56,10 @@ public final class AreaGuide implements Feature, ModCommands.Command {
     static final Id LEAD = Id.of("world.area_lead");
 
     private record Wish(Goal goal, long expires) {}
-    private static final class Memory { Wish wish; }
+    private static final class Memory {
+        Wish wish;
+        final Set<String> been = new HashSet<>();
+    }
     private static final AcrossWarps<Memory> MEMORY = new AcrossWarps<>(Memory::new);
     /** @param there whether the player came close: the line can end sixteen blocks early, which proves nothing */
     private record Check(Goal goal, Point point, long due, boolean there) {
@@ -82,6 +89,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
     private Subscription marker;
     private Subscription sampling, screen;
     private AreaList list;
+    private AreaSigns signs;
     private FeatureContext context;
     private String island, mode, saved, closest;
     private Goal goal;
@@ -113,6 +121,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
         saved = settings.get(LEARNED);
         atlas = AreaAtlas.decode(saved);
         nextSave = clock.millis() + 30000;
+        signs = new AreaSigns(context, memory.been, () -> new AreaSigns.Situation(island, current(), goal, search()));
         relocate();
         context.own(settings.onChange(LEARNED, text -> {
             if (text.equals(saved)) return;
@@ -120,11 +129,15 @@ public final class AreaGuide implements Feature, ModCommands.Command {
             atlas = AreaAtlas.decode(text);
             checks.clear();
             dirty = false;
+            signs.changed();
             known.set((long) atlas.names(island).size());
         }));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> relocate()));
         context.own(values.observe(SkyblockValues.SERVER, ignored -> relocate()));
-        context.own(values.observe(SkyblockValues.ALPHA, ignored -> sampler.reset(clock.millis())));
+        context.own(values.observe(SkyblockValues.ALPHA, ignored -> {
+            sampler.reset(clock.millis());
+            signs.changed();
+        }));
         context.on(AreaChanged.class, this::entered);
         context.own(triggers.listen(GuideLine.CLEARED, data -> {
             if (goal != null && goal.named() && "arrived".equals(data.get("reason")) && !goal.is(current()))
@@ -157,6 +170,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
         sampler.reset(clock.millis());
         forgotten = false;
         checks.clear();
+        signs.moved();
         known.set((long) atlas.names(island).size());
         publish(null, -1);
         // Opened before the island was known, right after a warp.
@@ -189,6 +203,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
 
     private void changed() {
         dirty = true;
+        signs.changed();
         known.set((long) atlas.names(island).size());
     }
 

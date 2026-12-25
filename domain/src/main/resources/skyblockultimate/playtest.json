@@ -1577,6 +1577,24 @@
           "enable": ["world.areas", "world.guide_line", "world.warp_suggest"]
         },
         {
+          "id": "area_signs",
+          "title": "Signs to new areas",
+          "where": "Galatea, then the Rift",
+          "optional": true,
+          "todo": [
+            "Turn on Signs to new areas",
+            "Walk towards a name you see and past it",
+            "Turn around and look back"
+          ],
+          "judge": [
+            "At most three names, each where its area begins",
+            "The name is gone once the sidebar shows that area",
+            "No name through a wall"
+          ],
+          "features": ["nav-area"],
+          "enable": ["world.areas"]
+        },
+        {
           "id": "walked_paths",
           "title": "Walked paths",
           "where": "Hub",
@@ -1818,6 +1836,32 @@
           ],
           "enable": [
             "items.minion_helper",
+            "items.minion_storage"
+          ],
+          "optional": true
+        },
+        {
+          "id": "minion_labels",
+          "title": "Labels over minions",
+          "where": "Private Island",
+          "todo": [
+            "Turn on Label over each minion",
+            "Open a minion, one with a hopper and one with a chest",
+            "Open that chest, then walk around the minions",
+            "Pick one of them up and place it elsewhere",
+            "Warp to the Hub and back"
+          ],
+          "judge": [
+            "Each label is above its minion and easy to read",
+            "Full in matches the minion's own card",
+            "Hopper coins match the menu",
+            "The picked up minion's label is gone",
+            "The other labels are back after the warp"
+          ],
+          "features": [
+            "qol-minion-storage"
+          ],
+          "enable": [
             "items.minion_storage"
           ],
           "optional": true

@@ -2794,7 +2794,7 @@ and the island tab list. Check the requirement wording, wrapping and slot, both 
 the upgrade icon name, tier marks, whether icons carry IDs, widget lines and status words.
 Confirm the slot milestones against the game. The tests use synthetic readings.
 
-Not included: daily hopper coins and last-emptied markers in the world. The Bazaar key works on
+Labels over the minions belong to [Minion storage](#labels-over-minions). The Bazaar key works on
 the materials of the [shopping list](#shopping-list).
 
 ## Minion storage XP and production (#514, `items.minion_storage`)
@@ -2860,6 +2860,25 @@ how many raw items one holds.
 The panel omits missing rates and prices. Time to full uses remaining item capacity divided
 by items/h, rounded up to minutes. Under an hour gets a warning. Full storage shows **Full**.
 
+### Labels over minions
+
+`labels` (off by default) writes over each minion you opened on your own island, so you see which one is worth the walk:
+
+| Label | Meaning |
+| --- | --- |
+| `XI · full in 3h` | From your last look: what it held, its speed and its storage |
+| `XI · full in 3h+`, `maybe full` | A chest stands beside it that you never opened, so this is the earliest time |
+| `XI · full` | Red. Amber is less than an hour, or the uncertain one |
+| `XI · 151k coins` | It has a hopper, sells what no longer fits and never stops. The coins it held |
+| `XI · ~240k coins` | The same with what it earned since, from two looks at least ten minutes apart |
+
+- A minion you never opened has no label: nothing tells what is inside.
+- A chest beside it counts with 64 items per free slot, also when you open it later. Collect All empties it; after a last stack taken by hand it counts as not opened (`+`).
+- Grey after seven days without a look. Someone else in the co-op may have emptied it, which nothing tells us.
+- Up to 64 minions per profile are saved (tracker label `placed`). One is dropped after `You picked up a minion!`, and when its
+  stand is missing for five seconds while you are within 12 blocks. Both need that you opened it, the second also that we once saw its head.
+- `label_name` adds the name, `label_range` (24, 4 to 48 blocks) the distance. Walls hide the labels. Never on another player's island.
+
 ### Settings
 
 All settings use the `items.minion_storage.` prefix and apply immediately.
@@ -2871,6 +2890,7 @@ All settings use the `items.minion_storage.` prefix and apply immediately.
 | `price` | `auto` | Instant sell, or the NPC price where [item values](#item-values-pricesvaluation) are NPC (Ironman, Stranded, Bingo). `bazaar_sell`, `bazaar_buy` and `npc` count on every profile. Bazaar prices fall back to lowest BIN, NPC prices to nothing: then the Coins row is absent |
 | `window_ms` | 2500 | Wait 500–10000 ms for collection XP |
 | `full_alert` | off | Show a local line on the first full reading per name and tier this session |
+| `labels`, `label_name`, `label_range` | off, off, 24 | [Labels over minions](#labels-over-minions) |
 
 ### Values and triggers
 
@@ -2901,7 +2921,10 @@ empties it, and the usual drops above.
 Check the base XP: collect one raw and one compacted stack without boosts and compare, first of all the
 items listed above as odd. Check Enchanted Sugar's skill, and whether MOAR SKILLZ counts for minions.
 
-Outside #514 are second drops of mob minions, daily hopper or shipping coins, in-world markers and an island-wide
+Check the labels: that a minion's stand wears a head and keeps its place, that the hopper's coins are in slot 28 (SkyHanni and
+Skyblocker read them there), the height of the text, and what stands behind `You picked up a minion!`.
+
+Outside #514 are second drops of mob minions, shipping coins and an island-wide
 income overview, which would need readings from every minion.
 
 ## Inferno minion
