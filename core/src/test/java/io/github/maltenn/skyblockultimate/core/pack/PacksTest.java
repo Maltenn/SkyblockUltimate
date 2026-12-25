@@ -406,7 +406,7 @@ class PacksTest {
 
     /** Everything a pack can change, as text. */
     private String state() {
-        return me.settings.toJson() + me.look + io.github.maltenn.skyblockultimate.core.hud.LayoutCodec.write(me.hud)
+        return me.settings.toJson() + me.look + me.rest + io.github.maltenn.skyblockultimate.core.hud.LayoutCodec.write(me.hud)
                 + me.custom.widgets() + me.custom.rules() + me.waypoints.all();
     }
 
@@ -499,6 +499,62 @@ class PacksTest {
         assertTrue(new PackHome(me.backups.getParent()).packs.updated(next));
         me.packs.undo();
         assertFalse(me.packs.updated(next));
+    }
+
+    /** Going back from the new version leaves the player with the old one, which still has an update. */
+    @Test
+    void goingBackFromAnUpdateKeepsTheMark() {
+        full();
+        var old = pack("2026-12-20");
+        var first = me.packs.plan(old.content());
+        me.packs.add(first, first.open(), old);
+        friend.settings.set(PackHome.AT, 8L);
+        var next = pack("2026-12-24");
+        var plan = me.packs.plan(next.content());
+        me.packs.tryOut(plan, plan.open(), next);
+        me.packs.undo();
+        assertTrue(me.packs.updated(next));
+        me.packs.add(plan, plan.open(), next);
+        assertFalse(me.packs.updated(next));
+        me.packs.undo();
+        assertTrue(new PackHome(me.backups.getParent()).packs.updated(next));
+        me.packs.undo();
+        assertFalse(me.packs.updated(next));
+    }
+
+    /** "Last mix" holds what a look replaced for good, not what was only looked at. */
+    @Test
+    void onlyAKeptLookReplacesTheLastMix() {
+        full();
+        var plan = me.packs.plan(ok(code()));
+        me.packs.tryOut(plan, plan.open(), null);
+        me.packs.compare(true);
+        me.packs.compare(false);
+        me.packs.undo();
+        assertEquals(List.of(), me.kept);
+        me.packs.tryOut(plan, plan.open(), null);
+        me.packs.keepTried();
+        assertEquals(List.of("SBU1-mine"), me.kept);
+        me.packs.undo();
+        me.packs.add(plan, plan.open());
+        assertEquals(List.of("SBU1-mine", "SBU1-mine"), me.kept);
+    }
+
+    /** A backup from before the rest of the look was kept still comes back. */
+    @Test
+    void anOlderBackupComesBack() throws Exception {
+        full();
+        var plan = me.packs.plan(ok(code()));
+        me.packs.tryOut(plan, plan.open(), null);
+        try (var files = Files.list(me.backups)) {
+            Path file = files.findFirst().orElseThrow();
+            JsonObject before = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+            before.remove("look_rest");
+            Files.writeString(file, before.toString());
+        }
+        me.packs.undo();
+        assertEquals("SBU1-mine", me.look);
+        assertEquals(List.of(), me.problems);
     }
 
     @Test

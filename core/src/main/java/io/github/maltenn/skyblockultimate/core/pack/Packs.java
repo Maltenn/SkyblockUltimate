@@ -70,6 +70,19 @@ public final class Packs {
         Optional<String> name(String code);
 
         void wear(String code);
+
+        /** What wearing one takes over and its code does not hold, such as the game's own chat sliders, as text. */
+        default String rest() {
+            return "";
+        }
+
+        /** Puts that back. */
+        default void rest(String before) {
+        }
+
+        /** The player gave this look up for a pack's. Not called while they only try one. */
+        default void replaced(String code) {
+        }
     }
 
     private final SettingsStore settings;
@@ -423,6 +436,7 @@ public final class Packs {
         origin.addProperty("name", from.name());
         origin.addProperty("id", from.id());
         origin.addProperty("updated", from.updated());
+        if (taken().containsKey(from.id())) origin.addProperty("had", taken().get(from.id()));
         before.add("from", origin);
         if (trying) before.addProperty("trying", true);
         Path file = keep(before);
@@ -445,7 +459,7 @@ public final class Packs {
             newest = null;
             changed.run();
         }
-        if (!trying) remember(from, true);
+        if (!trying) decided(before, from);
     }
 
     // Trying one -------------------------------------------------------------------------------
@@ -525,7 +539,10 @@ public final class Packs {
             }
             out.add("settings", values);
         }
-        if (before.has("look")) out.addProperty("look", look.code());
+        if (before.has("look")) {
+            out.addProperty("look", look.code());
+            out.addProperty("look_rest", look.rest());
+        }
         if (before.has("hud")) out.add("hud", JsonParser.parseString(LayoutCodec.write(hud)));
         if (before.has("widgets")) out.add("widgets", widgetsNow(before.getAsJsonObject("widgets").keySet()));
         if (before.has("rules")) out.add("rules", rulesNow(before.getAsJsonObject("rules").keySet()));
@@ -573,7 +590,13 @@ public final class Packs {
             throw new IllegalStateException("That could not be saved. Try again");
         }
         newest = null;
-        remember(from(before), true);
+        decided(before, from(before));
+    }
+
+    /** The player took this pack for good. */
+    private void decided(JsonObject before, From from) {
+        if (before.has("look")) look.replaced(before.get("look").getAsString());
+        remember(from.id(), Optional.of(from.updated()));
     }
 
     // Featured packs in use --------------------------------------------------------------------
@@ -596,10 +619,10 @@ public final class Packs {
         return taken;
     }
 
-    private void remember(From from, boolean uses) {
-        if (from.id().isEmpty()) return;
-        if (uses) taken().put(from.id(), from.updated());
-        else if (taken().remove(from.id()) == null) return;
+    /** @param version the one in use now, or empty when the player has none of this pack */
+    private void remember(String id, Optional<String> version) {
+        if (id.isEmpty() || version.equals(Optional.ofNullable(taken().get(id)))) return;
+        version.ifPresentOrElse(v -> taken().put(id, v), () -> taken().remove(id));
         JsonObject out = new JsonObject();
         taken().forEach(out::addProperty);
         try {
@@ -631,7 +654,10 @@ public final class Packs {
             }
             out.add("settings", old);
         }
-        if (parts.contains(Part.LOOK)) out.addProperty("look", look.code());
+        if (parts.contains(Part.LOOK)) {
+            out.addProperty("look", look.code());
+            out.addProperty("look_rest", look.rest());
+        }
         if (parts.contains(Part.HUD)) out.add("hud", JsonParser.parseString(LayoutCodec.write(hud)));
         if (parts.contains(Part.WIDGETS)) out.add("widgets", widgetsNow(plan.widgets().stream().map(w -> w.widget().id()).toList()));
         if (parts.contains(Part.RULES)) out.add("rules", rulesNow(plan.rules().stream().map(r -> r.rule().name()).toList()));
@@ -689,9 +715,18 @@ public final class Packs {
         if (whole) drop(file);
         else aside(file);
         newest = null;
-        remember(from(before), false);
+        remember(from(before).id(), had(before));
         changed.run();
         if (!whole) throw new IllegalStateException("Not all of it came back. The backup stays in " + folder.getFileName());
+    }
+
+    /** Which version of that pack the player had before. */
+    private static Optional<String> had(JsonObject before) {
+        try {
+            return Optional.of(before.getAsJsonObject("from").get("had").getAsString());
+        } catch (RuntimeException none) {
+            return Optional.empty();
+        }
     }
 
     private static JsonObject readBackup(Path file) throws IOException {
@@ -719,7 +754,10 @@ public final class Packs {
                 else LookPreset.decode(setting, e.getValue()).ifPresent(value -> set(setting, value));
             });
         });
-        whole &= part(before, "look", old -> look.wear(old.getAsString()));
+        whole &= part(before, "look", old -> {
+            look.wear(old.getAsString());
+            if (before.has("look_rest")) look.rest(before.get("look_rest").getAsString());
+        });
         whole &= part(before, "hud", old -> {
             HudLayout back = LayoutCodec.read(old.toString()).layout();
             // A widget made since keeps its place. The pack's own go, and so do their places.

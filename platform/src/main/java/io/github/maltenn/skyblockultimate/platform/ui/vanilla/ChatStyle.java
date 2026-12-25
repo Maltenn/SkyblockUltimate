@@ -288,6 +288,23 @@ public final class ChatStyle {
         }
     }
 
+    /** The game's own chat width and size sliders, which {@link #adoptSliders} takes over; empty before the options exist. */
+    public static double[] sliders() {
+        var options = Minecraft.getInstance() == null ? null : Minecraft.getInstance().options;
+        return options == null ? new double[0] : new double[] {options.chatWidth().get(), options.chatScale().get()};
+    }
+
+    /** Puts the sliders back where {@link #sliders} found them. */
+    public static void sliders(double width, double scale) {
+        var options = Minecraft.getInstance() == null ? null : Minecraft.getInstance().options;
+        if (options == null || options.chatWidth().get() == width && options.chatScale().get() == scale) {
+            return;
+        }
+        options.chatWidth().set(Math.clamp(width, 0, 1));
+        options.chatScale().set(Math.clamp(scale, 0, 1));
+        options.save();
+    }
+
     /** Whether the player moved this slider away from full, which is where the game starts it. */
     private static boolean own(net.minecraft.client.OptionInstance<Double> slider) {
         return slider.get() < 0.999;

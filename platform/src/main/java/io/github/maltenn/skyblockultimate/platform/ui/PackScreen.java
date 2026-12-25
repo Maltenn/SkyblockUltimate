@@ -118,10 +118,25 @@ public final class PackScreen extends PageScreen<PackPage> {
         @Override
         public void wear(String code) {
             try {
-                Styles.wear(settings, Styles.read(code), "");
+                Styles.tryOn(settings, Styles.read(code));
             } catch (BadCode e) {
                 throw new IllegalArgumentException(e.getMessage());
             }
+        }
+
+        @Override
+        public String rest() {
+            return Styles.rest(settings);
+        }
+
+        @Override
+        public void rest(String before) {
+            Styles.rest(settings, before);
+        }
+
+        @Override
+        public void replaced(String code) {
+            Styles.replaced(code);
         }
     }
 

@@ -44,6 +44,10 @@ public final class PackHome {
     public final Path backups;
     public final List<String> problems = new ArrayList<>();
     public String look = "SBU1-mine";
+    /** What of the look its code does not hold: the game's own chat sliders. Wearing a look takes them over. */
+    public String rest = "sliders at 70%";
+    /** The looks kept as "Last mix". */
+    public final List<String> kept = new ArrayList<>();
     public boolean lookFails;
     public int changes;
 
@@ -95,6 +99,22 @@ public final class PackHome {
             public void wear(String code) {
                 if (lookFails && !code.equals("SBU1-mine")) throw new IllegalStateException("broken");
                 look = code;
+                rest = "taken over";
+            }
+
+            @Override
+            public String rest() {
+                return rest;
+            }
+
+            @Override
+            public void rest(String before) {
+                rest = before;
+            }
+
+            @Override
+            public void replaced(String code) {
+                kept.add(code);
             }
         }, backups, () -> changes++, problems::add);
     }
@@ -109,6 +129,6 @@ public final class PackHome {
 
     /** Everything a pack could change, to compare before and after. */
     public String all() {
-        return settings.toJson() + look + io.github.maltenn.skyblockultimate.core.hud.LayoutCodec.write(hud) + custom.toJson() + waypoints.all();
+        return settings.toJson() + look + rest + io.github.maltenn.skyblockultimate.core.hud.LayoutCodec.write(hud) + custom.toJson() + waypoints.all();
     }
 }
