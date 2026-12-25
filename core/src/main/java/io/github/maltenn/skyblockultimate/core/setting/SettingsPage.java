@@ -1117,13 +1117,20 @@ public final class SettingsPage {
                 if (Swatch.parse(settings.get(s)).isPresent()) {
                     yield field(label, settings.get(s), 9, c -> c == '#' || Character.digit(c, 16) >= 0, v -> {
                         if (Swatch.parse(v).isPresent()) {
-                            change(s, v);
+                            change(s, colour(s, v));
                         }
                     });
                 }
-                yield field(label, settings.get(s), MAX_TEXT, c -> c >= ' ', v -> change(s, v));
+                yield field(label, settings.get(s), MAX_TEXT, c -> c >= ' ', v -> change(s, colour(s, v)));
             }
         };
+    }
+
+    /** Features read a colour as plain hex digits. One pasted with its # loses it, unless the setting itself is written so. */
+    private static String colour(Setting<String> setting, String text) {
+        String plain = text.strip();
+        return plain.startsWith("#") && !setting.defaultValue().startsWith("#") && Swatch.parse(plain).isPresent()
+                ? plain.substring(1) : text;
     }
 
     private static TextField field(String label, String value, int max, java.util.function.IntPredicate allowed,
