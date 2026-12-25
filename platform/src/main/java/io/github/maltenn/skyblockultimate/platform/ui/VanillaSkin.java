@@ -593,7 +593,7 @@ public final class VanillaSkin {
     private static float clearOfNeighbour(Screen screen, AbstractWidget label, float x, float width) {
         float out = x;
         for (var child : screen.children()) {
-            if (child instanceof AbstractWidget other && other != label && other.visible
+            if (child instanceof AbstractWidget other && other != label && other.isVisible()
                     && other.getX() >= label.getX() + label.getWidth()
                     && other.getY() < label.getY() + label.getHeight() && other.getY() + other.getHeight() > label.getY()
                     && other.getX() - TITLE_GAP < out + width) {
