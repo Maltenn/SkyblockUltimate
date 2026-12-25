@@ -436,7 +436,7 @@ public final class EnigmaSouls implements Feature {
 
     /** Being in a part of the Rift proves that it is open, and so are those before it. */
     private void reached() {
-        int next = Math.max(SoulReach.stage(area()), book.furthest());
+        int next = Math.max(SoulReach.reached(area()), book.furthest());
         if (next <= stage) return;
         stage = next;
         tracker.setLabel("stage", Integer.toString(stage));
@@ -525,7 +525,7 @@ public final class EnigmaSouls implements Feature {
             else if (!book.synced()) rows.add(Ui.hint("Open the Rift Guide to see what you miss"));
             else if (next.isEmpty()) rows.add(Ui.hint("Open more areas in the Rift Guide"));
             else if (!book.checked(next.get())) rows.add(Ui.hint("Open its area in the Rift Guide to check it"));
-            else reader.get(LATER).ifPresent(n -> rows.add(Ui.hint(n + " more in zones you have not been to")));
+            else reader.get(LATER).ifPresent(n -> rows.add(Ui.hint(n + " more further in")));
         }
         return Ui.card("Enigma Souls", rows.toArray(Element[]::new));
     }

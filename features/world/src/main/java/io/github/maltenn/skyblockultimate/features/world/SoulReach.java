@@ -15,6 +15,16 @@ final class SoulReach {
             List.of("West Village", "Dreadfarm"), List.of("Village Plaza"), List.of("Living Cave"), List.of("Colosseum"),
             List.of("Stillgore Château"), List.of("Mountaintop"));
 
+    /**
+     * Places the sidebar names instead of their zone, and how far in they lie: inside a zone, or behind the same Timecharm.
+     * Only those the Rift guide places for certain. A name that is missing proves nothing, which hides souls a little longer;
+     * a name too far in would show souls behind a closed gate.
+     */
+    private static final Map<String, Integer> WITHIN = Map.ofEntries(Map.entry("Mirrorverse", 1), Map.entry("Infested House", 1),
+            Map.entry("Barry Center", 2), Map.entry("Half-Eaten Cave", 2), Map.entry("Living Stillness", 3),
+            Map.entry("Photon Pathway", 5), Map.entry("Oubliette", 5), Map.entry("Walk of Fame", 6),
+            Map.entry("Cerebral Citadel", 6), Map.entry("Wizardman Bureau", 6));
+
     private record Need(String text, String id, int count) {}
 
     private static final Need BLOWGUN = new Need("Berberis Blowgun", "BERBERIS_BLOWGUN", 1);
@@ -35,6 +45,12 @@ final class SoulReach {
     static int stage(String zone) {
         for (int i = 1; i < STAGES.size(); i++) if (STAGES.get(i).contains(zone)) return i;
         return 0;
+    }
+
+    /** How far in the player is who stands in this area: a zone, or a place we know to lie in one. 0 for any other name. */
+    static int reached(String area) {
+        int zone = stage(area);
+        return zone > 0 ? zone : WITHIN.getOrDefault(area, 0);
     }
 
     /** A saved stage. Anything else than one of ours says nothing. */

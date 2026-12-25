@@ -4712,8 +4712,12 @@ the mod saw: if you found 30 before installing it, nobody knows which, so the ca
 `?` was not checked in the Guide yet. Three marks at once, one beam at the next one.
 
 **Only what you can get.** The parts of the Rift open one after the other with the Timecharms. A soul in a part behind the furthest
-one you have been to waits, and the card counts those: `10 more in zones you have not been to`. Having been there means that the
-sidebar named the zone or that you have a soul of it, kept per profile (from this version on; if that leaves nothing, all count).
+one you have been to waits, and the card counts those: `10 more further in`. Having been there means that the
+sidebar named the zone, or a place in it that the [Rift guide](game/guides/rift.md) puts there (Mirrorverse, Infested House, Barry Center,
+Half-Eaten Cave, Living Stillness, Photon Pathway, Oubliette, Walk of Fame, Cerebral Citadel, Wizardman Bureau), or that you have a soul of it,
+kept per profile (from this version on; if that leaves nothing, all count). The card does not say "not visited": a player who was there
+before this version has been, we just did not see it. Barrier Street, the Rift Gallery and Around Colosseum prove nothing yet: nobody
+showed us on which side of their gates the sidebar names them.
 We do not read the charms themselves: no recording has their text. Places you imported always count. Turn `visited_only` off for all.
 
 Some souls ask for something in your inventory: a Berberis Blowgun (the four balloon souls), Larva Silk (the four "Between" souls), a Horsezooka
@@ -4792,7 +4796,7 @@ All keys start with `world.enigma_souls.`.
 
 - `world.enigma_found`, `world.enigma_total`, `world.enigma_missing` and `world.enigma_known`
   are counts. Known counts mapped places. `world.enigma_zone_left` is available for read zones.
-- `world.enigma_later` counts missing souls in zones you have not been to, and is absent without any.
+- `world.enigma_later` counts missing souls in zones further in than the mod saw you, and is absent without any.
 - `world.enigma_guiding` is true while the guide is up: during a hunt, or on every visit with `hunting_only` off.
 - `world.enigma_nearest` and `world.enigma_nearest_distance` (one decimal, straight) are the soul the guide leads to,
   the next of the round, or without known ways and outside a hunt the nearest. They clear when no

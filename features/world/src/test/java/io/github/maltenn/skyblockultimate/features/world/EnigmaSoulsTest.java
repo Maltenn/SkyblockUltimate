@@ -286,7 +286,7 @@ class EnigmaSoulsTest {
         zonePage("Village Plaza", "Horsing Around");
         assertTrue(labels().contains("Next to Enigma") && !labels().contains("Horsing Around"), labels());
         assertEquals(1L, values.get(EnigmaSouls.LATER).orElseThrow());
-        assertTrue(card().contains("1 more in zones you have not been to"), card());
+        assertTrue(card().contains("1 more further in"), card());
         settings.set(EnigmaSouls.VISITED_ONLY, false);
         assertTrue(labels().contains("Horsing Around"), labels());
         settings.set(EnigmaSouls.VISITED_ONLY, true);
@@ -302,6 +302,29 @@ class EnigmaSoulsTest {
         zonePage("Wyld Woods", "Next to Enigma");
         zonePage("Village Plaza", "Horsing Around");
         assertFalse(labels().contains("Horsing Around"), "but not on another profile");
+    }
+
+    /** The sidebar often names a house or a cave instead of its zone. Where we know the zone, that is as good. */
+    @Test
+    void aPlaceInsideAZoneCountsAsTheZone() {
+        newPlayer();
+        settings.set(EnigmaSouls.MAX_MARKERS, 52L);
+        zonePage("Wyld Woods", "Next to Enigma");
+        zonePage("Village Plaza", "Horsing Around");
+        zonePage("Mountaintop", "Ikrus");
+        assertEquals(2L, values.get(EnigmaSouls.LATER).orElseThrow());
+        area("Enigma's Crib");
+        assertEquals(2L, values.get(EnigmaSouls.LATER).orElseThrow(), "a place we cannot put proves nothing");
+        area("Barry Center");
+        assertTrue(labels().contains("Horsing Around") && !labels().contains("Ikrus"), labels());
+        assertEquals(1L, values.get(EnigmaSouls.LATER).orElseThrow());
+        area("Cerebral Citadel");
+        assertTrue(labels().contains("Ikrus"), labels());
+        assertTrue(values.get(EnigmaSouls.LATER).isEmpty());
+        assertEquals(0, SoulReach.reached("Wyld Woods"));
+        assertEquals(1, SoulReach.reached("Mirrorverse"));
+        assertEquals(5, SoulReach.reached("Stillgore Château"));
+        assertEquals(0, SoulReach.reached("Barrier Street"), "its name may show in front of the barrier");
     }
 
     @Test
