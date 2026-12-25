@@ -17,9 +17,10 @@ import java.util.*;
 @RegisterFeature(id = "world.diana_history")
 public final class DianaHistory implements Feature, ModCommands.Command {
     private static final String ID = "world.diana_history";
-    private static final List<String> WORDS = List.of("profit", "rate", "burrow", "creatures", "copy", "close");
+    private static final List<String> WORDS = List.of("profit", "rate", "burrow", "creatures", "chimeras", "copy", "close");
     public static final Setting<String> METRIC = Setting.choice(ID + ".metric", "profit",
-            "profit", "rate", "burrow", "creatures");
+            "profit", "rate", "burrow", "creatures", "chimeras");
+    private static final String HIDDEN = "history_hidden";
     public static final Setting<String> PRICES = Setting.choice(ID + ".prices", "today", "today", "then");
     public static final Setting<Long> EVENTS = Setting.wholeNumber(ID + ".events", 12, 3, 20);
     public static final Setting<Long> SECONDS = Setting.wholeNumber(ID + ".seconds", 60, 10, 600);
@@ -86,7 +87,7 @@ public final class DianaHistory implements Feature, ModCommands.Command {
         var trackers = context.service(Trackers.class);
         var mobs = trackers.tracker(DianaCreatures.TRACKER);
         reader = new DianaArchive.Reader(trackers.tracker(DianaLoot.TRACKER)::label,
-                key -> Math.round(mobs.total(key)), prices::worthOf, settings.get(DianaLoot.CROWN));
+                key -> Math.round(mobs.total(key)), prices::worthOf, settings.get(DianaLoot.CROWN), hidden());
         var now = clock.instant();
         current = MythTerm.termYear(now);
         archive = reader.read(now, settings.get(PRICES).equals("then"), settings.get(MINUTES));
@@ -163,9 +164,37 @@ public final class DianaHistory implements Feature, ModCommands.Command {
         card.clear();
     }
 
+    private Set<Integer> hidden() {
+        String saved = context.service(Trackers.class).tracker(DianaLoot.TRACKER).label(HIDDEN).orElse("");
+        if (saved.isEmpty()) return Set.of();
+        var years = new TreeSet<Integer>();
+        for (String year : saved.split(","))
+            if (year.matches("\\d{1,7}")) years.add(Integer.parseInt(year));
+        return years;
+    }
+
+    /** Nothing is deleted: a year left out can come back. */
+    private String leaveOut(String year, boolean hide) {
+        if (!year.matches("[1-9]\\d{0,6}")) throw new IllegalArgumentException("Add a year, as in /sbu diana hide 421");
+        var years = new TreeSet<>(hidden());
+        if (hide) {
+            rebuild();
+            if (archive.events().stream().noneMatch(e -> year.equals(Integer.toString(e.year()))))
+                return "No Diana event saved for year " + year;
+            years.add(Integer.parseInt(year));
+        } else if (!years.remove(Integer.parseInt(year))) return "Year " + year + " is not hidden";
+        var tracker = context.service(Trackers.class).tracker(DianaLoot.TRACKER);
+        if (years.isEmpty()) tracker.removeLabel(HIDDEN);
+        else tracker.setLabel(HIDDEN, String.join(",", years.stream().map(String::valueOf).toList()));
+        rebuild();
+        return hide ? "Diana " + year + " is left out · /sbu diana show " + year : "Diana " + year + " counts again";
+    }
+
     @Override
     public String run(String input) {
         String word = input.toLowerCase(Locale.ROOT);
+        if (word.startsWith("hide")) return leaveOut(word.substring(4).strip(), true);
+        if (word.startsWith("show")) return leaveOut(word.substring(4).strip(), false);
         if (word.equals("close") || word.isEmpty() && timer != null) {
             close();
             return "Diana history closed";
@@ -199,7 +228,11 @@ public final class DianaHistory implements Feature, ModCommands.Command {
         var options = new ArrayList<>(WORDS);
         if (current > 0 && archive.events().stream().noneMatch(DianaEvent::running)
                 && reader.event(current, true).isPresent()) options.add(Integer.toString(current));
-        for (var event : archive.events()) options.add(Integer.toString(event.year()));
+        for (var event : archive.events()) {
+            options.add(Integer.toString(event.year()));
+            options.add("hide " + event.year());
+        }
+        for (int year : hidden()) options.add("show " + year);
         return options;
     }
 }

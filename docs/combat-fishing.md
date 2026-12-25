@@ -6212,7 +6212,8 @@ Hub death wording, actual despawn time and the duplicate-message refusal text.
 ### Not in this run
 
 Automatic spawn, death, cocoon and kill-time messages are excluded permanently.
-Generic chat markers keep their own style and lifetime. No new `/sbu` command or
+Generic chat markers keep their own style and lifetime, except that the marker of a shared mob goes
+as soon as the mob is known to be dead or gone. No new `/sbu` command or
 per-mob toggles are included. Fight timers
 (`diana-kill-time`) are separate work.
 
@@ -6471,7 +6472,8 @@ Bars run from oldest to newest. The accent marks your selection and green marks
 the best eligible finished event. Open chat and click to go back one event,
 wrapping to the newest. Use `/sbu diana 421` to jump to a saved year. Hold
 details or hover to see time, burrows, creatures, rares, the three most valuable
-drops today and any unpriced items by name. `/sbu diana copy` copies one local
+drops today and any unpriced items by name. `/sbu diana hide 421` leaves a year out of the bars and averages and
+`/sbu diana show 421` brings it back, so a bad year is never lost. `/sbu diana copy` copies one local
 summary of the selected event or the latest if closed. Nothing goes to chat.
 
 **Then** is the last saved estimate during the term. It can be partial when
@@ -6484,7 +6486,7 @@ Rates need a full minute of active time.
 
 | Setting under `world.diana_history.` | Default | Effect |
 | --- | --- | --- |
-| `metric` | `profit` | Use `/sbu diana profit`, `rate` (per hour), `burrow` (per burrow) or `creatures` to select and open |
+| `metric` | `profit` | Use `/sbu diana profit`, `rate` (per hour), `burrow` (per burrow), `creatures` or `chimeras` (your Chimeras for every hundred of your Inquisitors) to select and open |
 | `prices` | `today` | `then` uses saved worth where available and today's prices otherwise |
 | `events` | 12 | Show 3–20 bars, scrolling to include the selected year |
 | `seconds` | 60 | Stay open 10–600 seconds after a click, year or metric selection |
