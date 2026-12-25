@@ -28,7 +28,7 @@ public final class HudLayout {
     }
 
     public void setHudScale(float value) {
-        hudScale = Math.max(0.25f, Math.min(4f, value));
+        hudScale = Float.isFinite(value) ? Math.max(0.25f, Math.min(4f, value)) : 1f;
         revision++;
     }
 
