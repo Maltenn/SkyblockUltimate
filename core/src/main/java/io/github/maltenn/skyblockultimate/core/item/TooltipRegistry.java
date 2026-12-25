@@ -212,6 +212,13 @@ public final class TooltipRegistry implements Tooltips {
     private record PriceEntry(Id owner, PriceProvider provider) { }
 
     private final List<PriceEntry> priced = new ArrayList<>();
+    /**
+     * What a tooltip walks, or null after a change. The game asks every frame of a hover, and a copy is needed:
+     * reporting an error can switch the feature off, which removes its provider meanwhile.
+     */
+    private List<Entry> asked;
+    private List<PriceEntry> askedPrices;
+    private java.util.Set<Id> pricedBy = java.util.Set.of();
 
     @Experimental
     @Override
@@ -219,7 +226,11 @@ public final class TooltipRegistry implements Tooltips {
         thread.check("Tooltips.addPrice");
         PriceEntry entry = new PriceEntry(Objects.requireNonNull(owner), Objects.requireNonNull(provider));
         priced.add(entry);
-        return () -> priced.remove(entry);
+        askedPrices = null;
+        return () -> {
+            priced.remove(entry);
+            askedPrices = null;
+        };
     }
 
     /** The one price card of this item: the first estimate, else the first card. */
@@ -227,7 +238,7 @@ public final class TooltipRegistry implements Tooltips {
     public Optional<PriceCard> priceCard(SkyblockItem item) {
         thread.check("Tooltips.priceCard");
         Optional<PriceCard> found = Optional.empty();
-        for (PriceEntry entry : List.copyOf(priced)) {
+        for (PriceEntry entry : prices()) {
             Id before = CostMeter.enter(entry.owner());
             try {
                 var card = entry.provider().card(item);
@@ -246,11 +257,19 @@ public final class TooltipRegistry implements Tooltips {
         return found;
     }
 
+    private List<PriceEntry> prices() {
+        if (askedPrices == null) {
+            askedPrices = List.copyOf(priced);
+            pricedBy = askedPrices.stream().map(PriceEntry::owner).collect(java.util.stream.Collectors.toSet());
+        }
+        return askedPrices;
+    }
+
     @Experimental
     public List<OwnedLine> ownedLinesBesideCard(SkyblockItem item, boolean shiftDown) {
         if (providers.isEmpty()) return List.of();
-        var owners = priced.stream().map(PriceEntry::owner).collect(java.util.stream.Collectors.toSet());
-        return collect(item.id(), owners, provider -> provider.lines(item, shiftDown));
+        prices();
+        return collect(item.id(), pricedBy, provider -> provider.lines(item, shiftDown));
     }
 
     public TooltipRegistry(ClientThread thread, ErrorSink errors) {
@@ -269,7 +288,11 @@ public final class TooltipRegistry implements Tooltips {
         thread.check("Tooltips.add");
         Entry entry = new Entry(Objects.requireNonNull(owner), Objects.requireNonNull(provider));
         providers.add(entry);
-        return () -> providers.remove(entry);
+        asked = null;
+        return () -> {
+            providers.remove(entry);
+            asked = null;
+        };
     }
 
     /** Every provider's lines for this item, in order. Call on the client thread. */
@@ -305,7 +328,8 @@ public final class TooltipRegistry implements Tooltips {
     private List<OwnedLine> collect(String label, java.util.Set<Id> without,
                                       java.util.function.Function<ShiftProvider, List<TooltipLine>> read) {
         List<OwnedLine> lines = new ArrayList<>();
-        for (Entry entry : List.copyOf(providers)) {
+        if (asked == null) asked = List.copyOf(providers);
+        for (Entry entry : asked) {
             if (without.contains(entry.owner())) {
                 continue;
             }

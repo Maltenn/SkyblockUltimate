@@ -212,7 +212,7 @@ public final class Loadouts implements Feature, CompletionSource {
     Optional<SlotDecoration> decorate(MenuItem item, Menu menu) {
         Kind kind = kind(menu);
         if (kind == null) return Optional.empty();
-        var info = SetBook.parse(kind, menu, item, SetBook.page(menu));
+        var info = SetBook.parse(kind, menu, item, SetBook.page(menu), false);
         if (info == null || info.state() == State.LOCKED || info.state() == State.UNUSED) return Optional.empty();
         boolean highlight = info.state() == State.EQUIPPED && settings.get(HIGHLIGHT);
         if (!settings.get(NUMBERS)) {
