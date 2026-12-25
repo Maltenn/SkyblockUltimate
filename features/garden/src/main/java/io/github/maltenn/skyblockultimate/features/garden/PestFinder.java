@@ -171,7 +171,14 @@ public final class PestFinder implements Feature {
         layout = ctx.own(values.publish(LAYOUT));
         ctx.own((Subscription) this::stop);
         profile(values.get(SkyblockValues.PROFILE_ID));
-        ctx.own(values.observe(SkyblockValues.PROFILE_ID, this::profile));
+        ctx.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            profile(id);
+            // After a warp the plot on the sidebar came before the id and does not repeat itself.
+            if (id.isPresent()) {
+                sidebar(ctx.service(SkyblockState.class).sidebar());
+                refresh();
+            }
+        }));
         server = values.get(SkyblockValues.SERVER).orElse("");
         ctx.own(values.observe(SkyblockValues.SERVER, id -> {
             if (!server.isEmpty()) reset();
