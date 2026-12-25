@@ -938,7 +938,9 @@ after rewards. `mining.chest_loot` gives `powder` separately. Fire
 `mining.chests_reset` to clear session counters while keeping lifetime samples.
 
 Everything stays local. There is no lock-spot highlight, lock counter, aiming,
-clicking, Great Explorer chance estimate or structure waypoint. The manager handles the `/sbu playtest` step.
+clicking, sound muting, pricing, gemstone profit split, Great Explorer chance
+estimate, structure waypoint or separate widget. `mining.gem_profit` and the
+everyday chat filter are unchanged. The manager handles the `/sbu playtest` step.
 
 ### Not verified yet
 

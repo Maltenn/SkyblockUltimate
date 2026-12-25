@@ -103,6 +103,15 @@ class DianaRareTest {
     }
 
     @Test
+    void ringAroundTheNearest() {
+        scan(body(), tag("Minos Inquisitor"));
+        assertTrue(shapes().stream().noneMatch(Shape.Round.class::isInstance));
+        settings.set(LOOTSHARE_RING, true);
+        assertEquals(30, assertInstanceOf(Shape.Round.class, shapes().getFirst()).radius());
+        settings.set(LOOTSHARE_RING, false);
+    }
+
+    @Test
     void localDigThroughDeath() {
         dig("Minotaur");
         dig("Minos Inquisitor");
@@ -395,14 +404,5 @@ class DianaRareTest {
         scan(new SeenEntity(1, SeenEntity.DEAD, "", 3, 64, 0, 0, 0), splash(3, "500k"));
         receipt();
         assertEquals(500000L, results.getFirst().get("damage"));
-    }
-
-    @Test
-    void ringAroundTheNearest() {
-        scan(body(), tag("Minos Inquisitor"));
-        assertTrue(shapes().stream().noneMatch(Shape.Round.class::isInstance));
-        settings.set(LOOTSHARE_RING, true);
-        assertEquals(30, assertInstanceOf(Shape.Round.class, shapes().getFirst()).radius());
-        settings.set(LOOTSHARE_RING, false);
     }
 }

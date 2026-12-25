@@ -83,9 +83,6 @@ public final class DianaRare implements Feature {
     public static final Setting<Boolean> LOOTSHARE = Setting.toggle(PREFIX + "lootshare", true);
     public static final Setting<Boolean> LOOTSHARE_ALERT = Setting.toggle(PREFIX + "lootshare_alert", true).more();
     public static final Setting<Double> LOOTSHARE_PERCENT = Setting.number(PREFIX + "lootshare_percent", 1, .1, 10);
-    public static final Setting<Boolean> LOOTSHARE_RING = Setting.toggle(PREFIX + "lootshare_ring", false);
-    /** Blocks around the mob in which a kill is shared. Source: Skysoft's Diana loot share settings. */
-    private static final double SHARE_RANGE = 30;
     static final Setting<Boolean> FISHING = Setting.toggle("fishing.lootshare.enabled", true);
     static final ValueKey<Long> DAMAGE = ValueKey.of("diana.lootshare_damage", Long.class);
     static final ValueKey<Long> PROGRESS = ValueKey.of("diana.lootshare_progress", Long.class);
@@ -121,6 +118,9 @@ public final class DianaRare implements Feature {
     private record Mark(RareKind kind, Owner owner, Box box, Vec3 label, long hp, long max, int colour, Long share) {}
     private final List<Mark> marks = new ArrayList<>();
     private List<Mark> drawn = List.of();
+    public static final Setting<Boolean> LOOTSHARE_RING = Setting.toggle(PREFIX + "lootshare_ring", false);
+    /** Blocks around the mob in which a kill is shared. Source: Skysoft's Diana loot share settings. */
+    private static final double SHARE_RANGE = 30;
     /** The nearest mob that is drawn, and where the ring around it stands now. */
     private Vec3 ring, drawnRing;
     private Vec3 player;
@@ -180,9 +180,10 @@ public final class DianaRare implements Feature {
             refresh();
         }));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> { stop(); refresh(); }));
+        context.own(settings.onChange(LOOTSHARE_RING, ignored -> refresh()));
         context.own(values.observe(RITUAL, ignored -> refresh()));
         for (var setting : List.of(ALERT_OWN, TITLE, SOUND, ALERT_OTHER, SOUND_OTHER, ALERT_END,
-                OUTLINE, LABELS, OTHERS, RANGE, HUD, LOOTSHARE, LOOTSHARE_PERCENT, LOOTSHARE_RING, COLOR_OWN, COLOR_MAYBE, COLOR_OTHER))
+                OUTLINE, LABELS, OTHERS, RANGE, HUD, LOOTSHARE, LOOTSHARE_PERCENT, COLOR_OWN, COLOR_MAYBE, COLOR_OTHER))
             context.own(settings.onChange(setting, ignored -> refresh()));
         extras = RareKind.extras(settings.get(EXTRA_NAMES));
         context.own(settings.onChange(EXTRA_NAMES, ignored -> {

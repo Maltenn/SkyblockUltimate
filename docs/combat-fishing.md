@@ -5845,6 +5845,8 @@ damage and contention are known. Damage is capped at maximum health. A new id
 of the same kind within three seconds and eight blocks can inherit a missing
 body's total unless killed. A confirmed own spawn loses its estimate.
 
+**Range on the ground.** `lootshare_ring` (off) draws the 30 block share range around the nearest rare mob.
+
 With fishing loot share enabled, a LOOT SHARE message and a qualifying kill
 pair oldest first within five seconds in either order. Unrelated shares can
 coincide. The result trigger compares the estimate with that observation.
@@ -5852,8 +5854,6 @@ Record both strong and weak assists with a friend. Check the threshold, Hub
 message, Griffin requirement, ability and arrow eligibility, King hit phase,
 Sphinx body id and click delay. Capture video as well because `/sbu record`
 saves tags and chat but omits attacks.
-
-**Range on the ground.** `lootshare_ring` (off) draws the 30 block share range around the nearest rare mob.
 
 ### Values and triggers
 

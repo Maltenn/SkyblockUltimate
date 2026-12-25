@@ -89,11 +89,11 @@ glacite tunnels map > mining.tunnels_map
 way back to base camp > mining.tunnels_map
 wishing compass solver > mining.compass
 gemstone locations crystal hollows > mining.hollows_veins
+vanguard mineshaft alert > mining.mineshaft
+count gems from treasure chests > mining.gem_profit
 mute mining sounds > mining.quiet
 wolf panting > mining.quiet
 mute metal detector > mining.quiet
 organ donor pings > mining.quiet
 ironman gemstone profit > mining.gem_profit
 ironman corpse profit > mining.corpse_profit
-vanguard mineshaft alert > mining.mineshaft
-count gems from treasure chests > mining.gem_profit

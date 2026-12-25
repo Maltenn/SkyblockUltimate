@@ -53,10 +53,10 @@ public final class DianaGear implements Feature {
     private Settings settings;
     private InstantSource clock;
     private Tracker tracker;
+    private final DianaArmor armor = new DianaArmor();
     private DianaGearBook book;
     private DianaBlade blade = new DianaBlade();
     private DianaPetRules rules = new DianaPetRules();
-    private final DianaArmor armor = new DianaArmor();
     private DianaHunter hunter;
     private boolean identified;
     private ValuePublisher<String> next;

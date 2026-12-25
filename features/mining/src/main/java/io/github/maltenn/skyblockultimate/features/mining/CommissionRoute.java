@@ -263,7 +263,7 @@ public final class CommissionRoute implements Feature {
     }
 
     private List<Spot> handIn() {
-        if (done.isEmpty() || !settings.get(HAND_IN) || settings.get(PIGEON) || carried || origin == null) return List.of();
+        if (done.isEmpty() || !settings.get(HAND_IN) || settings.get(PIGEON) || origin == null) return List.of();
         if (MiningPatterns.CAMP.compiled().matcher(area).matches() || MiningPatterns.GLACITE.compiled().matcher(area).matches()
                 || done.stream().anyMatch(name -> CommissionPlaces.gem(name).isPresent())) {
             return places.spots("Lissandra");
@@ -299,7 +299,7 @@ public final class CommissionRoute implements Feature {
                 }
             }
         }
-        var destinations = handIn();
+        var destinations = carried ? List.<Spot>of() : handIn();
         if (!destinations.isEmpty()) {
             for (String name : done) needs.add(new Need(RETURN, destinations, name + " DONE"));
         }
