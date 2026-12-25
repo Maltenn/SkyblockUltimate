@@ -11,6 +11,7 @@ def texts(o):
     elif t=='scoreboard': yield f['title']; yield from f['lines']
     elif t=='tab_list': yield f['header']; yield f['footer']; yield from f['entries']
     elif t=='menu_opened': yield f['title']
+    elif t=='title': yield f['text']
     elif t=='menu_contents':
         for it in f['items']: yield it['name']; yield from it['lore']
 for o in lines:
@@ -58,6 +59,19 @@ for o in lines:
         pet=it.get('pet')
         if pet and pet.get('uuid'):
             pet['uuid']=pets.setdefault(pet['uuid'],f'00000000-0000-4000-9000-{len(pets)+1:012x}')
+# the rest: chat hovers, party members' account ids, names in entity tags. Made-up ids stay as they are, one id stays one id
+ids={}; seen={}
+KEEP=('plain','formatted','kind','role','itemId','skyblockId','serverType','mode')
+def rest(v,key=None):
+    if isinstance(v,dict): return {k:rest(x,k) for k,x in v.items()}
+    if isinstance(v,list): return [rest(x,key) for x in v]
+    if not isinstance(v,str) or key in KEEP: return v
+    if v in seen: return seen[v]
+    was=v
+    for (p,a),(f,_) in zip(pres,fres): v=f.sub(a,p.sub(a,v))
+    seen[was]=UUID.sub(lambda m: m[0] if m[0].startswith('00000000-') else ids.setdefault(m[0],f'00000000-0000-4000-a000-{len(ids)+1:012x}'),v)
+    return seen[was]
+for o in lines: o['fact']=rest(o['fact'])
 with open(dst,'w',encoding='utf-8',newline='\n') as out:
     for o in lines: out.write(json.dumps(o,ensure_ascii=False,separators=(',',':'))+'\n')
 # leftovers to review by eye

@@ -131,7 +131,10 @@ def transcribe(audio: Path, model: str, language: str | None) -> list[dict]:
     """Segments [{start, end, text}] in seconds from the start of the file; cached beside it."""
     cache = audio.with_name(audio.name + ".transcript.json")
     if cache.is_file() and cache.stat().st_mtime >= audio.stat().st_mtime:
-        return json.loads(cache.read_text(encoding="utf-8"))["segments"]
+        saved = json.loads(cache.read_text(encoding="utf-8"))
+        # Another --model or --language asks for a new transcript. Older files do not say the language.
+        if saved.get("model") == model and saved.get("language", language) == language:
+            return saved["segments"]
     segments = None
     try:
         from faster_whisper import WhisperModel  # type: ignore
@@ -148,7 +151,7 @@ def transcribe(audio: Path, model: str, language: str | None) -> list[dict]:
         except ImportError:
             raise SystemExit("No local Whisper found. Install one:  pip install faster-whisper\n"
                              "(or run with --no-audio for a report without speech).")
-    cache.write_text(json.dumps({"model": model, "segments": segments}, ensure_ascii=False, indent=1),
+    cache.write_text(json.dumps({"model": model, "language": language, "segments": segments}, ensure_ascii=False, indent=1),
                      encoding="utf-8")
     return segments
 
