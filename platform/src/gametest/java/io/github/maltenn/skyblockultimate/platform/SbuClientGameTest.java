@@ -36,6 +36,7 @@ import io.github.maltenn.skyblockultimate.core.world.WaypointCodec;
 import io.github.maltenn.skyblockultimate.core.world.WaypointFormat;
 import io.github.maltenn.skyblockultimate.core.world.WaypointSet.Group;
 import io.github.maltenn.skyblockultimate.core.world.WaypointSet.Point;
+import io.github.maltenn.skyblockultimate.platform.net.CosmeticsCacheGameTest;
 import io.github.maltenn.skyblockultimate.platform.world.WorldShapeRenderer;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
@@ -262,6 +263,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 new Section("lists", 43, () -> new ListsGameTest(context, mod, this::check).run()),
                 new Section("studio", 55, () -> new StudioGameTest(context, mod, this::check).run()),
                 new Section("online", 1, () -> new OnlineGameTest(context, mod, this::check).run()),
+                new Section("cosmetics_cache", 15, () -> new CosmeticsCacheGameTest(context, this::check).run()),
+                new Section("playtest", 15, () -> new PlaytestGameTest(context, mod, this::check).run()),
+                new Section("sounds_hook", 10, () -> new SoundsHookGameTest(context, world, mod, this::check).run()),
+                new Section("render_limits", 20, () -> new RenderLimitsGameTest(context, world, mod, this::check).run()),
                 new Section("area_list", 11, () -> new AreaListGameTest(context, mod, this::check).run()),
                 new Section("collection_log", 80, () -> new CollectionLogGameTest(context, mod, this::check).run()),
                 new Section("commands", 20, () -> new CommandsGameTest(context, mod, this::check).run()),

@@ -28,6 +28,9 @@ public final class HudLayout {
     }
 
     public void setHudScale(float value) {
+        if (!Float.isFinite(value)) {
+            throw new IllegalArgumentException("HUD scale must be finite");
+        }
         hudScale = Math.max(0.25f, Math.min(4f, value));
         revision++;
     }

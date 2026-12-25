@@ -76,7 +76,8 @@ public final class ElectionService implements Election {
         if (changed) {
             publish();
         }
-        if (active && pending == null && !now.isBefore(due)) {
+        // Further off than any wait of ours: the PC's clock was set back meanwhile.
+        if (active && pending == null && (!now.isBefore(due) || due.isAfter(now.plusSeconds(REFRESH)))) {
             Copy previous = copy;
             try {
                 pending = loading ? CompletableFuture.supplyAsync(this::load, io)

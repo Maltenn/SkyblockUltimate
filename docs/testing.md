@@ -51,7 +51,7 @@ more than its share. A new menu, mob or sidebar feature that no scene reaches is
 
 ## The game test
 
-The client game test starts Minecraft, makes a world and checks the mod there. The full run is a list of about 86
+The client game test starts Minecraft, makes a world and checks the mod there. The full run is a list of about 90
 **sections** (`SbuClientGameTest.sections`), each with a name and its time. Every section starts from the same scene
 (the Garden, no screen open, three usual cards), so it runs alone, in any part and in any order (#1383).
 

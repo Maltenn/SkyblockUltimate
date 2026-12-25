@@ -105,4 +105,57 @@ class SavedStylesTest {
         }
         assertEquals(6, problems.size());
     }
+
+    @Test
+    void aNamedLastMixCostsNoStyleOfAFullList() {
+        for (int i = 0; i < SavedStyles.MOST; i++) {
+            styles.add("Style", "SBU1-" + i);
+        }
+        styles.keepLast("SBU1-x");
+        styles.rename(styles.entries().getFirst(), "Named");
+        styles.keepLast("SBU1-y");
+        var before = styles.entries();
+        open();
+        assertEquals(before, styles.entries(), "the newest style must not be gone after a restart");
+    }
+
+    @Test
+    void aNameIsNeverCutInsideACharacter() {
+        styles.add("a" + "\uD83C\uDF3B".repeat(15), "SBU1-a");
+        styles.add("a" + "\uD83C\uDF3B".repeat(15), "SBU1-b");
+        var before = styles.entries();
+        for (String name : names()) {
+            assertTrue(name.length() <= SavedStyles.NAME_LENGTH);
+            assertTrue(name.codePoints().noneMatch(c -> Character.getType(c) == Character.SURROGATE), name);
+        }
+        open();
+        assertEquals(before, styles.entries());
+    }
+
+    @Test
+    void oddFilesAreAnEmptyListAndOneBrokenStyleCostsOnlyItself() throws IOException {
+        Path file = folder.resolve("styles.json");
+        for (String bad : List.of("", "null", "[]", "{}", "{\"version\": 2, \"styles\": []}", "{\"version\": 1, \"styles\": {}}")) {
+            Files.writeString(file, bad);
+            open();
+            assertEquals(List.of(), names(), bad);
+        }
+        Files.writeString(file, """
+                {"version": 1, "styles": [{"name": "A", "code": "1"}, {"name": "§\u0007", "code": "2"}, {"name": "B"}, 7,
+                  {"name": "C", "code": "3", "last": true}]}""");
+        open();
+        assertEquals(List.of("A", "C"), names());
+    }
+
+    @Test
+    void anotherLookKeepsNameAndPlace() {
+        var farm = styles.add("Farm", "SBU1-a").orElseThrow();
+        styles.add("Mine", "SBU1-b");
+        var better = styles.replace(farm, "SBU1-c");
+        assertEquals(List.of("Farm", "Mine"), names());
+        assertEquals("SBU1-c", styles.entries().getFirst().code());
+        assertEquals(farm, styles.replace(farm, "SBU1-d"), "it is not in the list any more");
+        assertEquals(-1, styles.remove(farm));
+        assertEquals(0, styles.remove(better));
+    }
 }

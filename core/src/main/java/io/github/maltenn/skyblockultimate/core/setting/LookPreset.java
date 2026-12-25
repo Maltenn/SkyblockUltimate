@@ -192,11 +192,19 @@ public final class LookPreset {
         }
         Object value = switch (setting.kind()) {
             case TOGGLE -> primitive.isBoolean() ? primitive.getAsBoolean() : null;
-            case WHOLE_NUMBER -> primitive.isNumber() && primitive.getAsDouble() == Math.rint(primitive.getAsDouble())
-                    ? primitive.getAsLong() : null;
+            case WHOLE_NUMBER -> whole(primitive) ? primitive.getAsLong() : null;
             case NUMBER -> primitive.isNumber() ? primitive.getAsDouble() : null;
             case TEXT, CHOICE -> primitive.isString() ? primitive.getAsString() : null;
         };
         return value == null ? Optional.empty() : setting.validate(setting.valueType().cast(value));
+    }
+
+    /** Also false for one no {@code long} can hold: that would throw, or turn into some other number. */
+    private static boolean whole(JsonPrimitive primitive) {
+        if (!primitive.isNumber()) {
+            return false;
+        }
+        double value = primitive.getAsDouble();
+        return value == Math.rint(value) && Math.abs(value) < 0x1p63;
     }
 }

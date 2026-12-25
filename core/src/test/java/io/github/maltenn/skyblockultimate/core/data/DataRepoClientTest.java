@@ -172,4 +172,66 @@ class DataRepoClientTest {
         cache = Files.writeString(cache.resolve("a-file"), "x").resolve("below"); // no folder can be made here
         assertInstanceOf(DataRepoClient.Result.Updated.class, client(key).refresh());
     }
+
+    private String failure(DataRepoClient client) {
+        String reason = assertInstanceOf(DataRepoClient.Result.Failed.class, client.refresh()).reason();
+        assertEquals(GameData.Origin.BUNDLED, client.current().origin(), reason);
+        assertTrue(Files.notExists(cache.resolve("index.json")), reason);
+        return reason;
+    }
+
+    @Test
+    void anIndexSignatureOrBundleThatIsNotOneIsRefused() throws Exception {
+        URI index = URI.create(RELEASES + "/latest/download/index.json");
+        URI signature = URI.create(RELEASES + "/download/data-" + NEWER + "/index.json.sig");
+        URI bundle = URI.create(RELEASES + "/download/data-" + NEWER + "/bundle.json.gz");
+        for (String bad : List.of("", "null", "[]", "<html>", "{}", "{\"format\":1,\"sequence\":1e99999}")) {
+            publish(NEWER, KILL, key);
+            server.put(index, bad.getBytes(UTF_8));
+            failure(client(key));
+        }
+        for (String bad : List.of("", "not base64!", "AAAA", Base64.getEncoder().encodeToString(new byte[64]))) {
+            publish(NEWER, KILL, key);
+            server.put(signature, bad.getBytes(UTF_8));
+            assertTrue(failure(client(key)).contains("signature"));
+        }
+        publish(NEWER, KILL, key);
+        server.remove(bundle);
+        assertTrue(failure(client(key)).contains("404"));
+        publish(NEWER, KILL, key);
+        server.put(bundle, java.util.Arrays.copyOf(server.get(bundle), 20));
+        failure(client(key));
+    }
+
+    @Test
+    void aSecondTrustedKeyIsEnough() throws Exception {
+        KeyPair next = KeyPairGenerator.getInstance("Ed25519").generateKeyPair();
+        publish(NEWER, KILL, next);
+        assertInstanceOf(DataRepoClient.Result.Updated.class, client(key, next).refresh());
+    }
+
+    @Test
+    void aCacheThatIsHalfThereOrSignedByAnotherIsIgnored() throws Exception {
+        for (String gone : List.of("bundle.json.gz", "index.json.sig", "index.json")) {
+            publish(NEWER, KILL, key);
+            client(key).refresh();
+            assertEquals(GameData.Origin.CACHE, client(key).current().origin());
+            Files.delete(cache.resolve(gone));
+            DataRepoClient again = client(key);
+            assertEquals(GameData.Origin.BUNDLED, again.current().origin(), gone);
+            assertInstanceOf(DataRepoClient.Result.Updated.class, again.refresh(), "the next check brings it back");
+        }
+        KeyPair other = KeyPairGenerator.getInstance("Ed25519").generateKeyPair();
+        assertEquals(GameData.Origin.BUNDLED, client(other).current().origin());
+    }
+
+    @Test
+    void aServerThatSaysNotModifiedChangesNothing() {
+        DataRepoClient client = new DataRepoClient(new DataRepoClient.Config(URI.create(RELEASES), cache, false),
+                (uri, etag, limit) -> new DataFetcher.Response(304, new byte[0], etag),
+                new SignatureVerifier(List.of(key.getPublic())));
+        client.start(bundled);
+        assertEquals(new DataRepoClient.Result.Unchanged(bundled.sequence()), client.refresh());
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () -> SignatureVerifier.publicKey("AAAA"));
+    }
 }

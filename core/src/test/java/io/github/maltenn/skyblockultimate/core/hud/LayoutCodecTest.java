@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -97,5 +98,58 @@ class LayoutCodecTest {
         Files.writeString(file, "{ broken", StandardCharsets.UTF_8);
         assertEquals(sample(), LayoutCodec.load(file).orElseThrow().layout());
         assertTrue(LayoutCodec.load(dir.resolve("missing.json")).isEmpty());
+    }
+
+    @Test
+    void oneBrokenPartDoesNotLoseTheCards() {
+        String cards = "\"base\":{\"a\":{\"target\":\"screen\",\"at\":\"top_left\",\"self\":\"top_left\",\"x\":1,\"y\":2}}";
+        for (String broken : List.of("\"hud_scale\":null", "\"hud_scale\":\"big\"", "\"hud_scale\":[]", "\"hud_scale\":\"NaN\"",
+                "\"constant_pixel_size\":{}", "\"contexts\":[]", "\"contexts\":{\"island.garden\":7,\"Not An Id\":{}}")) {
+            var loaded = LayoutCodec.read("{\"format\":1," + broken + "," + cards + "}");
+            assertEquals(1, loaded.layout().base().size(), broken);
+            assertEquals(1f, loaded.layout().hudScale(), broken);
+            assertTrue(!loaded.problems().isEmpty(), broken);
+        }
+        var noBase = LayoutCodec.read("{\"hud_scale\":2,\"base\":[]}");
+        assertEquals(2f, noBase.layout().hudScale());
+        assertEquals(1, noBase.problems().size());
+        for (String none : List.of("", "null", "[]", "7", "{\"format\":\"x\"}", "{\"format\":{}}")) {
+            assertThrows(IllegalArgumentException.class, () -> LayoutCodec.read(none), none);
+        }
+    }
+
+    @Test
+    void impossibleSizesInAPastedStyleAreRefused() {
+        for (String value : List.of("\"NaN\"", "\"Infinity\"", "1e39", "-5", "100000")) {
+            for (String field : List.of("padding", "radius")) {
+                var loaded = LayoutCodec.read("{\"base\":{\"a\":{\"target\":\"screen\",\"at\":\"top_left\",\"self\":\"top_left\","
+                        + "\"x\":1,\"y\":2,\"style\":{\"" + field + "\":" + value + "}}}}");
+                var style = loaded.layout().base().values().stream().map(WidgetLayout::style).findFirst().orElse(WidgetStyle.NONE);
+                Float read = field.equals("padding") ? style.padding() : style.radius();
+                assertTrue(read == null || read >= 0 && read <= WidgetStyle.MOST, field + " " + value + " became " + read);
+            }
+        }
+    }
+
+    @Test
+    void aShareStringCannotExhaustStackOrMemory() throws Exception {
+        assertThrows(IllegalArgumentException.class, () -> LayoutCodec.fromShareString(share("", 40_000)));
+        assertThrows(IllegalArgumentException.class,
+                () -> LayoutCodec.fromShareString(share(" ".repeat(LayoutCodec.MAX_SHARE_BYTES + 1), 1)));
+        String good = LayoutCodec.toShareString(sample());
+        for (int end = LayoutCodec.SHARE_PREFIX.length(); end < good.length() - 2; end++) {
+            String cut = good.substring(0, end);
+            assertThrows(IllegalArgumentException.class, () -> LayoutCodec.fromShareString(cut));
+        }
+    }
+
+    private static String share(String json, int members) throws Exception {
+        var one = new java.io.ByteArrayOutputStream();
+        try (var gzip = new java.util.zip.GZIPOutputStream(one)) {
+            gzip.write(json.getBytes(StandardCharsets.UTF_8));
+        }
+        var all = new java.io.ByteArrayOutputStream();
+        for (int i = 0; i < members; i++) all.write(one.toByteArray());
+        return LayoutCodec.SHARE_PREFIX + java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(all.toByteArray());
     }
 }

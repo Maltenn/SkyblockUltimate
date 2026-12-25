@@ -215,18 +215,7 @@ public final class SettingsStore implements Settings {
 
     private <T> Optional<T> userValue(Setting<T> setting) {
         JsonElement raw = userValues.get(setting.id());
-        if (raw == null || !raw.isJsonPrimitive()) {
-            return Optional.empty();
-        }
-        JsonPrimitive primitive = raw.getAsJsonPrimitive();
-        Object value = switch (setting.kind()) {
-            case TOGGLE -> primitive.isBoolean() ? (Object) primitive.getAsBoolean() : null;
-            case WHOLE_NUMBER -> primitive.isNumber() && primitive.getAsDouble() == Math.rint(primitive.getAsDouble())
-                    ? (Object) primitive.getAsLong() : null;
-            case NUMBER -> primitive.isNumber() ? (Object) primitive.getAsDouble() : null;
-            case TEXT, CHOICE -> primitive.isString() ? primitive.getAsString() : null;
-        };
-        return value == null ? Optional.empty() : setting.validate(setting.valueType().cast(value));
+        return raw == null ? Optional.empty() : LookPreset.decode(setting, raw);
     }
 
     private static JsonElement encode(Object value) {

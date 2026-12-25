@@ -9,7 +9,7 @@ import com.google.gson.JsonParser;
 import io.github.maltenn.skyblockultimate.api.alert.SoundChoice;
 import io.github.maltenn.skyblockultimate.core.custom.CustomContent.CustomWidget;
 import io.github.maltenn.skyblockultimate.core.custom.CustomContent.Rule;
-import java.io.ByteArrayInputStream;
+import io.github.maltenn.skyblockultimate.core.storage.SingleMemberGzip;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.Base64;
@@ -18,7 +18,6 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
-import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
 /**
@@ -148,7 +147,7 @@ public final class ShareCode {
         } catch (IllegalArgumentException wrong) {
             throw new IllegalArgumentException(DAMAGED);
         }
-        try (var zip = new GZIPInputStream(new ByteArrayInputStream(zipped))) {
+        try (var zip = new SingleMemberGzip(zipped)) {
             // Never more than this is unpacked, however much the code promises.
             byte[] raw = zip.readNBytes(MAX_JSON + 1);
             if (raw.length > MAX_JSON) throw new IllegalArgumentException("This code holds too much");
