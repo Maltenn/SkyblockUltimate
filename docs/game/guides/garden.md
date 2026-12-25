@@ -1,8 +1,8 @@
 # How to level the Garden: levels, visitors, milestones and pests
 
-> **Topic:** Garden: first quests, levels, plots, crop milestones, visitors, pests, Composter · **Area file:** [farming-garden.md](../farming-garden.md) (Fandom snapshot, older than October 2026) · Related guides: [greenhouse.md](greenhouse.md) (Greenhouse, chips, Sowdust), [jacobs-contests.md](jacobs-contests.md), [skills.md](skills.md), [npc-quests.md](npc-quests.md), [making-money.md](making-money.md)
+> **Topic:** Garden: first quests, levels, plots, crop milestones, visitors, pests, Composter · **Area file:** [farming-garden.md](../farming-garden.md) (brought up to 0.28 on 2026-12-25; it keeps the rules and the game text a mod reads) · Related guides: [greenhouse.md](greenhouse.md) (Greenhouse, chips, Sowdust), [jacobs-contests.md](jacobs-contests.md), [skills.md](skills.md), [npc-quests.md](npc-quests.md), [making-money.md](making-money.md)
 > **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08) and its fixes of 2026-12-15. The Garden currency is called **Brass** since 0.28; older guides and videos say Copper.
-> **Fact-checked:** 2026-12-25, second reader
+> **Fact-checked:** 2026-12-25, second reader; compared with its neighbour guides and the area file on 2026-12-25
 > **Sources:**
 > - [Minecraft Wiki](https://hypixelskyblock.minecraft.wiki/w/The_Garden) (MCW), whole pages with History, by revision: The Garden 893226, Visitors 895018, Better Advertising 866779, Crop Milestones 699259, Pest 902200, Bonus Pest Chance 880075, Pesthunter Phillip 898061, Pesthunter Pamela 892111, SkyMart 896431, Vacuums 897063, Sprayonator 898455, Juicy Sprayonator 898456, Salty Sprayonator 895011, Tater Armor 893594, Pest Vest 893902, Pest Trap 898047, Composter 901047, Garden Chips 891870, Farming Tools 869448, Farming Fortune 895012, Green Thumb 899458, Bachelor's Rose 891576, Farming quests 897896, SkyBlock Level tasks 891108.
 > - [Fandom](https://hypixel-skyblock.fandom.com/wiki/The_Garden): The Garden 625344 (2026-10-25), Visitors 616470, Crop Milestones 618473, Pest 624628 (2026-05-03).
@@ -12,8 +12,11 @@
 
 ## The short version
 
-1. **Unlock:** SkyBlock Level 5, then `/warp garden`. Do Sam's four quests at once. The last one, Crop 'n Profit,
-   opens visitors.
+Three words first. A **visitor** is an NPC who comes to your Barn and trades crops for Garden XP and Brass. **Brass** is the
+Garden's own currency. A **crop milestone** is a tier you reach by breaking enough of one crop in the Garden.
+
+1. **Unlock:** SkyBlock Level 5, then `/warp garden`. You need 125 Wheat and about 7,000 coins. Do Sam's four quests at
+   once. The last one, Crop 'n Profit, opens visitors.
 2. **Garden XP** comes from crop milestones, accepted visitors and visitor milestones. Level X needs 10,120 in
    total, level XV 60,120.
 3. **Farm every new crop a little, not one crop a lot.** The first ten tiers of a crop are cheap and pay 550
@@ -28,6 +31,8 @@
 8. **First Brass:** a 25 Brass hoe or axe, then the 250 Brass special tool of your main crop, then the first
    crop upgrades and Better Advertising I.
 9. **At Garden VII accept the Carpenter.** He opens the [Greenhouse](greenhouse.md).
+10. **Where it ends:** Garden XV is the last level. After it only milestones, Brass upgrades and the Composter go on,
+    and none of them is urgent.
 
 ## The first hour
 
@@ -57,23 +62,24 @@ Commands inside the Garden: `/gardenlevels`, `/desk`, `/cropmilestones`, `/visit
 | Level | Garden XP (level / total) | Visitors in all | Crop | New pests | Crop upgrade cap | Also new |
 | --- | --- | --- | --- | --- | --- | --- |
 | I | first visit | 47 | Wheat | | | Plots 1 to 4 |
-| II | 70 / 70 | 56 | Carrot | | I | Composter Speed |
-| III | 70 / 140 | 69 | Potato | | I | Plots 5 to 8, mayors as visitors |
+| II | 70 / 70 | 55 | Carrot | | I | Composter Speed |
+| III | 70 / 140 | 68 | Potato | | I | Plots 5 to 8, mayors as visitors |
 | IV | 140 / 280 | 74 | Pumpkin | | II | Jeff and chips, Composter Multi Drop |
-| V | 240 / 520 | 79 | Sugar Cane | Fly, Cricket, Locust, Rat, Mosquito, Field Mouse, Lunar Moth | II | Phillip, Pamela, plots 9 to 20 |
-| VI | 600 / 1,120 | 85 | Melon | Earthworm | III | Composter Fuel Cap |
-| VII | 1,500 / 2,620 | 95 | Cactus | Mite | III | Greenhouse, plots 21 to 24 |
-| VIII | 2,000 / 4,620 | 104 | Cocoa Beans | Moth | IV | Composter Organic Matter Cap |
-| IX | 2,500 / 7,120 | 112 | Mushroom | Slug | IV | |
-| X | 3,000 / 10,120 | 121 | Nether Wart | Beetle | V | Composter Cost Reduction |
-| XI | 10,000 / 20,120 | 125 | Sunflower, Moonflower | Dragonfly, Firefly | V | |
-| XII | 10,000 / 30,120 | 134 | Wild Rose | Praying Mantis | VI | |
-| XIII | 10,000 / 40,120 | 136 | | | VII | |
-| XIV | 10,000 / 50,120 | 138 | | | VIII | |
-| XV | 10,000 / 60,120 | 140 | | | IX | Sam as a visitor |
+| V | 240 / 520 | 82 | Sugar Cane | Fly, Cricket, Locust, Rat, Mosquito, Field Mouse, Lunar Moth | II | Phillip, Pamela, plots 9 to 20 |
+| VI | 600 / 1,120 | 88 | Melon | Earthworm | III | Composter Fuel Cap |
+| VII | 1,500 / 2,620 | 99 | Cactus | Mite | III | Greenhouse, plots 21 to 24 |
+| VIII | 2,000 / 4,620 | 108 | Cocoa Beans | Moth | IV | Composter Organic Matter Cap |
+| IX | 2,500 / 7,120 | 116 | Mushroom | Slug | IV | |
+| X | 3,000 / 10,120 | 125 | Nether Wart | Beetle | V | Composter Cost Reduction |
+| XI | 10,000 / 20,120 | 133 | Sunflower, Moonflower | Dragonfly, Firefly | V | |
+| XII | 10,000 / 30,120 | 141 | Wild Rose | Praying Mantis | VI | |
+| XIII | 10,000 / 40,120 | 143 | | | VII | |
+| XIV | 10,000 / 50,120 | 145 | | | VIII | |
+| XV | 10,000 / 60,120 | 148 | | | IX | Sam as a visitor |
 
-Barn skins come at III (Medieval), VI (Sunny), VIII (Red), XI (Cabin) and XV (Mansion Heights). The level table counts 140
-visitors. The visitor list has 148, two of them Special, so a few newer ones are missing in the table.
+Barn skins come at III (Medieval), VI (Sunny), IX (Red), XI (Cabin) and XV (Mansion Heights). The visitor numbers and the
+Red Barn come from the Garden Levels menu in our recording of 2026-12-14. The wiki's table still adds up to 140 visitors and
+has the Red Barn at VIII. Of the 148, the two Special visitors do not count for milestones, so 146 do.
 
 ## A route through the levels *(ours)*
 
@@ -138,6 +144,9 @@ Drops needed in all, by crop (MCW and SkyHanni's data agree):
 
 \* Moonflower needs 350 more from tier 5 on.
 
+**Read Melon from your own menu.** In our recording tier XXI starts at 5,342,050 and tier 46 shows 101.1M, a little
+more than the row above. The other 12 crops fit the table exactly.
+
 Fortune raises your drops, so it shortens every row. The tiers were cut by 68% in December 2025: older videos show far
 higher numbers.
 
@@ -193,7 +202,7 @@ cheap time to meet many different visitors *(ours)*. Keep a few stacks of each e
 
 **What they give:** Farming XP, Garden XP, at least 2 Brass, 5 Bits (times your Bits multiplier) and sometimes an extra:
 
-- **Any visitor:** Hypercharge or Quickdraw Chip (3% each), Flowering Bouquet (2%), Fruit Bowl (0.2%), Overgrown Grass (0.1%).
+- **Any visitor:** Hypercharge or Quickdraw Chip (3% each on the wiki's visitor page, 2% on the chips' own pages), Flowering Bouquet (2%), Fruit Bowl (0.2%), Overgrown Grass (0.1%).
   From Rare up also a Green Bandana (0.4%).
 - **Own gifts worth an accept:** Librarian (a farming book), Seymour (a Special Armor piece), Shaggy (Arachne Fragment), Odawa (Jungle Key),
   Gwendolyn (Crystal Hollows Pass), Gemma and Frozen Alex (10 essence each), Odger (Blobfish Hat, new in 0.28), Sam (Tool Exp Capsule),
@@ -219,7 +228,7 @@ Declining frees the place in the queue.
 
 | Track | Tiers at | Reachable | Garden XP in all |
 | --- | --- | --- | --- |
-| Unique Visitors Served | 1, 5, 10, 20, then every 10 | Tier 16 at 140 visitors; tier 17 needs 150, more than exist | 4,080 |
+| Unique Visitors Served | 1, 5, 10, 20, then every 10 | Tier 16 at 140 visitors; tier 17 needs 150, and only 146 count | 4,080 |
 | Offers Accepted | 1, 5, 10, 20, 30, 50, 75, 100, 150, 200, then every 100 to 1,800, then 1,950, 2,100, 2,300, 2,500 | All 30 tiers | 13,950 |
 
 ## Pests
@@ -292,7 +301,7 @@ Necklace, Belt and Gloves (40 Pests each) with Squeaky Toys, the Pest Vest from 
 Other uses: Pest Trap 50, Mouse Trap 75, Vermin Trap 200, the badge line up to the Pesthunter Relic 375 in all, A Beginner's Guide to Pesthunting (Pesterminator VI) 500, Hedgehog
 Pet 500, Vinyl Sack 100. Buy the badge and the three Pesthunter pieces first (145 Pests), then traps *(ours)*.
 
-**Traps** catch about one pest in 15 minutes, also offline, and use one bait for each. You can place three. Each holds up to four pests (video, about minute 25).
+**Traps** catch about one pest in 15 minutes, also offline, and use one bait for each. You can place three. A Vermin Trap holds up to four pests (video, about minute 25), a Mouse Trap three.
 They are the only way to a Field Mouse: 1 in 36 in a Pest Trap, 1 in 12.7 in a Mouse Trap, 1 in 9.75 in a Vermin Trap.
 
 **Practice from the video:** build a glass roof over the farm at the height limit, so pests are caught from above without breaking crops `[v 17:34]`. Press set-spawn

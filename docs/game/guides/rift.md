@@ -15,7 +15,11 @@
 
 ## The short version
 
-1. **Get in:** SkyBlock Level 12, then the Wizard Portal in the Hub. One free infusion every 4 hours, up to 3 stored.
+The Rift is a second world with its own gear and a clock: your **Rift Time** runs down, and at zero you are sent home. **Motes** are its coins.
+The eight **Timecharms** are the story goals, each opening the next zone. The 52 **Enigma Souls** are hidden orbs that make your visits longer.
+Nothing here needs strong gear until the Vampire boss and the last charm.
+
+1. **Get in:** SkyBlock Level 12, then the Wizard Portal in the Hub. Each visit uses up one infusion (the entry ticket). One is free every 4 hours, up to 3 stored.
 2. **First visit:** buy the **Enigma Cloak** (100 Motes) before picking up souls. Every soul gives it +20 seconds, so
    souls are what make the later zones possible. Ask Wizard But Weird at the top of the tower for the Rift Guide.
 3. **The charms are a chain.** Each one, once placed in the Rift Gallery, opens the next zone:
@@ -26,7 +30,9 @@
 5. **Calm each of Porhtal's eyes** as you reach it. They give 280 seconds in all, and a warp back to that zone.
 6. **Kill bosses in a group.** Everyone gets the full fragments from Leech Supreme and Bacte, so ask the lobby.
 7. **Prepare outside:** the Mountaintop mirror puzzles are done in the normal game with real armor and Legendary pets.
-   Have Wolf Slayer III before you count on Vampire Slayer (open question 2).
+   Kill a Sven Packmaster III before you count on Vampire Slayer (open question 2).
+8. **Where to stop:** seven charms and the 42 souls below the Mountaintop are a normal goal. The eighth charm needs five armor sets
+   and five Legendary pets in the normal game (one per skill), so it waits until you own them.
 
 ## Getting in and staying in
 
@@ -415,5 +421,5 @@ Each piece adds 15 seconds of Rift Time. Places from Fandom only:
 ## Open questions
 
 1. **Plaza Fleespook start:** both wikis have -65 76 **95**, which is not in the Plaza. Probably -95; only a visit can tell.
-2. **Vampire Slayer unlock:** the wikis disagree on the Wolf Slayer level it needs: II (MCW, Slayer page), III (MCW, boss page) or none (Fandom). III is
-   safe under all three. See also [slayers.md](slayers.md).
+2. **Vampire Slayer unlock:** the wikis disagree on the Sven Packmaster tier you must have killed: II (MCW, Slayer page), III (MCW, boss page) or none
+   (Fandom, which names only the Healing Melon). A Sven III kill is safe under all three. See also [slayers.md](slayers.md#open-questions).

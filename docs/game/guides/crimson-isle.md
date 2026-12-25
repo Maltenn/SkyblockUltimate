@@ -13,13 +13,18 @@
 
 ## The short version
 
+The Crimson Isle has two towns that are at war, the Mages and the Barbarians. You join one, and work for it earns **reputation**,
+a number per faction. Reputation opens the tiers of **Kuudra**, the island's team boss, and makes its keys cheaper. You need Combat XXII
+and gear for mobs with 500,000 Health.
+
 1. **Combat XXII**, then the launch pad at the back of the Spider's Den. Help Elle at the spawn.
 2. **Pick a faction.** You can swap later without losing anything. **Barbarian is the faster first climb** *(ours)*: 900 reputation from its questline against 600, and Pomtair alone gives 50 a day.
 3. **Finish the questline.** It ends with your first Basic Kuudra.
-4. **Every day:** the Town Board (5 quests), the easy minibosses (20 each), your faction's errands. That is about 230 to 650 reputation a day *(ours)*.
+4. **Every day:** the Town Board in your town (5 quests that start by themselves), the easy minibosses (20 each), your faction's errands. That is about 230 to 650 reputation a day *(ours)*.
 5. **Bring one faction to 12,000 before you start the other.** The board is shared: a quest done as a Mage stays done when you swap.
 6. **Reputation opens Kuudra tiers:** 1,000 Hot, 3,000 Burning, 7,000 Fiery, 12,000 Infernal. Either faction counts.
-7. **Buy Kuudra Keys at the Emissary, do not craft them up.** Your reputation cuts the coin price by up to 20%.
+7. **Buy Kuudra Keys at the Emissary** (your faction's shop NPC), **do not craft them up.** Your reputation cuts the coin price by up to 20%.
+8. **Where to stop:** 12,000 in one faction opens everything that matters. The second faction to 12,000 only adds 75 SkyBlock XP and a second key shop.
 
 ## Before you go
 
@@ -207,7 +212,7 @@ One round gives 175 essence and a 46% chance of at least one key, Basic or Hot *
 - **Bladesoul:** circling particles announce a ring of skulls. MCW still calls it an instant kill, while the 0.26.1 notes made his skull attack 7,500 normal damage. Dodge it either way. A block of coal turns into a Wither Guard after 10 seconds: kill it (5M Health), or the boss keeps 12.5M more.
 - **Mage Outlaw:** while the crystal zaps you, you cannot leave the Courtyard. Stop hitting when the blue shield is up, it reflects damage. Step off blocks that turn into Nether Brick or Sea Lantern. Kill the two skulls within 8 seconds.
 - **Barbarian Duke X:** can only be hurt inside the circle of particles (the Flame Domain). Keep it in there: outside, its leap covers nearly the whole arena. Leave the purple circle before it lands.
-- **Magma Boss:** use a bow. Every 32M damage it splits; then kill the Magma Glares first, because each one that targets you raises the damage you take (2 x their number). At the end it shrinks to 10M and runs, first towards negative X and Z. Do not leave the server before the drops lie there, or you get none.
+- **Magma Boss:** it comes every 2 minutes, at the same time on every server. Use a bow. Every 32M damage it splits; then kill the Magma Glares first, because each one that targets you raises the damage you take (2 x their number, at most 14). At the end it shrinks to 10M and runs, first towards negative X and Z. Do not leave the server before the drops lie there, or you get none.
 
 **Ashfang, step by step.** It is immobile, does nothing until you hit it, and only Blazing Souls hurt it.
 
@@ -221,7 +226,8 @@ Stay out of the ring of flames (40% of your Health each second) and the orbs (5,
 
 ## Vanquishers and the Matriarch
 
-**Vanquisher** (5M Health): 1 in 640 from any kill on the isle, and **2 Nether Stars** (3 before 0.27.3), exactly one key's worth. After 640 dry kills the chance doubles, after 960 it triples, after 1,280 it is four times as high. That makes about **506 kills on average** *(ours, no boosts)*.
+**Vanquisher** (5M Health): 1 in 640 from any kill on the isle, and **2 Nether Stars** (3 before 0.27.3), exactly one key's worth. After 640 kills without one the chance doubles, and **after 750 the next kill brings one for sure** (pity since 0.27.2, shown by `/pity`). That makes about **440 kills on average**, and one hunt in four runs into the pity *(ours, no boosts)*.
+MCW's Vanquisher page also lists a triple chance after 960 kills and four times after 1,280. With the guarantee at 750 from MCW's Pity page and the 0.27.2 notes, those steps can never be reached.
 It takes little damage in its first seconds, and arrows do nothing below half Health, so finish it with a sword or magic. If you only help to kill one, you get 1 star. Boosts: a level 100 Kuudra Pet (1.1x to 1.2x), Vulcan's Wither Piper (up to 1.1x), Tracking, and the Crimson Serendipity attribute (up to 20%).
 
 **The Matriarch** (-531 41 -888, deep below The Dukedom) holds **3 Heavy Pearls a day**, new at midnight UTC.
@@ -284,15 +290,15 @@ The Kuudra fight, chests, armor and profit are in [kuudra.md](kuudra.md). Each t
 - **Weather and fishing quests:** "Ashfall in 5m" only while a trophy fish quest is open.
 - **Ashfang:** name the right attack per blaze colour, and count the souls that are left.
 - **Key advice** (`combat.kuudra_keys`): the discounted price, and a warning before crafting a key that costs more than buying it.
-- **Vanquisher:** the pity steps 640, 960 and 1,280 in `PityCount` match MCW.
-- **Miniboss clock** (`combat.crimson_minibosses`): its learned respawn times can settle question 1.
+- **Vanquisher:** `PityCount` has the steps 640, 960 and 1,280 of MCW's Vanquisher page, but not the guarantee at 750 kills. The card should count down to 750.
+- **Miniboss clock** (`combat.crimson_minibosses`): its learned respawn time for Bladesoul can settle question 1.
 - Every chat line, menu and sidebar text here stays `UNVERIFIED` until recorded (rule 14).
 
 ## Open questions
 
 None of these changes the order above. No source we read settles them; a recording would.
 
-1. **Respawn times.** MCW and Fandom both contradict themselves. Bladesoul: 5 minutes on his own page, 2 on the island page. Magma Boss: every 2 minutes at the same time on all servers on its own page, 5 after a kill on the island page. Ashfang is 2 on both; Mage Outlaw and Duke X are 2 on the island page.
+1. **Bladesoul's respawn time:** 5 minutes on his own page, 2 on the island page, on both wikis. The others are settled at 2 minutes: the Magma Boss by its own page on both wikis (every 2 minutes, same time on all servers; the island page's "5 after a kill" is older), Ashfang on both pages, Mage Outlaw and Duke X on the island page.
 2. **Suus and Sirih.** Their own pages say 2 days and 24 hours, the Factions pages and the video 5 days and 2 days. Look at the Daily Quests widget, or let them call you.
 3. **The board:** the odds per tier, the hour of the reset, and whether an unclaimed quest is lost.
 4. **Bladesoul's ring of skulls:** instant kill or 7,500 damage since 0.26.1.

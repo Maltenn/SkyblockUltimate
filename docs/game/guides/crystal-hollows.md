@@ -13,6 +13,8 @@
 
 ## The short version
 
+A **Nucleus run** means earning one crystal in each of five regions and placing all five in the centre for a bundle of loot.
+
 1. **Get in at Heart of the Mountain (HotM) 4.** Pay Gwendolyn in the Dwarven Mines (88.5 198 -98.5) **10,000 coins for 6 hours**.
    At HotM 7, Dulin's quest makes entry free for good.
 2. **Bring for each Nucleus run:** 1 Jungle Key, 1 Goblin Egg of any colour, 1 Precursor Apparatus. Add a stack
@@ -170,8 +172,8 @@ gives it for sure. It works on every roll (confirmed by Hypixel staff, September
 | How | Aim at the particle 5 times in a row; aim slightly above it. Great Explorer removes the locks | Just open it |
 | Good ones | 5% are high tier | Tell your party when you find a good one, because they get the same items |
 
-**Chance per Hard Stone:** 0.2% base, **plus** 0.2 to 1.0 points from Great Explorer, plus 0.5 points from a level 100 Legendary Scatha.
-Great Explorer at its maximum therefore makes chests six times as common, and the ceiling is 1.7% (1 in 59).
+**Chance per Hard Stone:** 0.2% base, **plus** 0.2 to 0.96 points from Great Explorer (the perk text says +20% to +96%), plus 0.5 points from a level 100 Legendary Scatha.
+Great Explorer at its maximum therefore makes chests almost six times as common (1.16%), and the ceiling is 1.66% (1 in 60).
 
 **What a chest holds:** 3 to 6 rolls, 4.5 on average and up to 5.15 with the shard attributes. About every fourth roll is powder: 80 to 240 usually,
 240 to 1,200 or 1,200 to 4,800 rarely. A normal chest holds roughly 340 to 370 Gemstone Powder before boosts. Great Explorer alone

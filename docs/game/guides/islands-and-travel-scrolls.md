@@ -14,6 +14,9 @@
 
 ## The short version
 
+**Do first:** follow the island table from the top; each row names the one thing that opens the next place. **You need** no scroll for that.
+**Stop buying scrolls** after the free ones and the Wizard Tower until an island is part of your daily round; the cave scrolls come last.
+
 1. **Two different things:** an *island* opens by progress (a skill level, a quest, chapters). Its *warp* opens by a **Travel Scroll** you use once. You can visit an island for months without owning its warp.
 2. **Free warps, no scroll:** Private Island, Hub, Elizabeth, Taylor and Trade Center in the Hub, Dungeon Hub (after you walk through its portal once), Garden, Crystal Hollows entrance (after the first visit), Moonglade Marsh, the Carnival and Jerry's Workshop while they are open.
 3. **27 scrolls are Rare:** everybody can use them. **10 are Epic:** they need the **MVP+** rank, and they give no SkyBlock XP. Never buy an Epic one without the rank. The Lonely Philosopher will not even open his shop for you.
@@ -56,7 +59,7 @@ The order follows what a new Classic profile reaches first *(ours)*. How to earn
 | --- | --- |
 | Iron Mine, Gold Mine | Golemforge Chapter I, Chapter II |
 | Spruce Woods, Dark Thicket, Savanna Woodland, Jungle Island | one log quest each; the list is in [foraging.md](foraging.md). Portals there still name Foraging II to V |
-| Howling Cave, Soul Cave | cracked walls in the Dark Thicket and the Savanna Woodland. Bring Superboom TNT |
+| Howling Cave, Soul Cave, Spirit Cave | cracked walls in the Dark Thicket, in the Savanna Woodland and by Jungle Island. Bring Superboom TNT |
 | Restless Cave (wolves with 125,000 to 500,000 health) | three cracked walls in the Marsh: -629.5 90 46.5, -694.5 87 7.5 and -725.5 93 20.5 |
 | Zealot Bruiser Hideout, Void Sepulture | Combat XX, Combat XXV |
 | Catacombs | [dungeons.md](dungeons.md) |

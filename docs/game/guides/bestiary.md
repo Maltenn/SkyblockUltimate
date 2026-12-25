@@ -1,7 +1,7 @@
 # Bestiary: the cheapest tiers first, what they give, and where they end
 
-> **Topic:** how families, brackets, tiers and milestones work, every kill threshold, the rewards after 0.27.3, and a route from the first milestone to the last · **Area files:** [combat-slayers.md](../combat-slayers.md#bestiary), [skills-collections-progression.md](../skills-collections-progression.md#bestiary) (both still hold the kill caps from before August 2026) · Related guides: [skyblock-level.md](skyblock-level.md), [magic-find-pet-growth.md](magic-find-pet-growth.md), [diana.md](diana.md), [hunting.md](hunting.md), [garden.md](garden.md), [dragons-and-the-end.md](dragons-and-the-end.md)
-> **Checked:** 2026-12-24 · **Current as of:** patch 0.28 (2026-12-08). The fixes of 2026-12-15 do not touch the Bestiary.
+> **Topic:** how families, brackets, tiers and milestones work, every kill threshold, the rewards after 0.27.3, and a route from the first milestone to the last · **Area files:** [combat-slayers.md](../combat-slayers.md#bestiary), [skills-collections-progression.md](../skills-collections-progression.md#bestiary) (short summaries that follow this guide) · Related guides: [skyblock-level.md](skyblock-level.md), [magic-find-pet-growth.md](magic-find-pet-growth.md), [diana.md](diana.md), [hunting.md](hunting.md), [garden.md](garden.md), [dragons-and-the-end.md](dragons-and-the-end.md)
+> **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08). The fixes of 2026-12-15 do not touch the Bestiary.
 > **Fact-checked:** 2026-12-25, second reader
 > **Sources:**
 > - Patch notes on the Minecraft Wiki (MCW), searched for the Bestiary: [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (902630), [12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (900593), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636), [08-24](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/August_24) (823335), [08-19](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/August_19) (821607), [0.27](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/August_4) (807306).
@@ -14,6 +14,10 @@
 
 ## The short version
 
+The Bestiary counts your kills of every kind of mob. Each kind is a **family** with its own list of
+kill goals, called **tiers**. Every 10 tiers, from any families, make one **milestone**. You need
+nothing to begin, and you can stop at any point: nothing is lost.
+
 1. **Talk to Bramass Beastslayer** at -271 113 -196, on top of the hill in the Spider's Den, outside Grandma's House. Kills from before that still count. **Talk to Grandma Wolf too**, on the top floor of the house (-281 122 -190): her pet is free and helps without being out.
 2. **Open `/bestiary` (or `/be`).** Every family has its own counter and its own end. A tier is a tier: the first tier of a rare boss is worth as much SkyBlock XP as the last tier of Zealots.
 3. **Go wide, not deep.** Most families give their first five tiers for 7 to 20 kills. The cheapest 1,000 tiers of the game cost about 1,400 kills in all; the last 600 or so cost most of the other half a million *(ours)*.
@@ -22,6 +26,7 @@
 6. **Use shared kills:** in the Catacombs and in Kuudra some or all mobs count for the whole party.
 7. **Claim milestones** in the menu, bottom right. They hold Combat XP and wait until you take them.
 8. **Come back to the hill:** Grandma Wolf upgrades the pet at milestones 5, 10, 15 and 20, and Bramass gives the Beastslayer's Codex at milestone 50.
+9. **Where to stop:** milestone 50 is the first goal (the Codex), milestone 300 the last one with a reward of its own (Mythic Codex). Past that only do families you farm anyway.
 
 ## How it works
 
@@ -172,7 +177,7 @@ The order needs little gear at the start and more later. Kills are what you need
 | 16. Catacombs | All 35 families | 5 | 175 | 595 | 83 |
 | 17. Kuudra | All 13 families | 5 | 65 | 215 | 90 |
 
-**901 tiers for about 6,400 kills**, without one fish, event or critter. **If you want the numbers up as fast as possible**, leave out stops 1, 2 and 7
+**901 tiers for about 6,400 kills** *(ours)*, without one fish, event or critter. **If you want the numbers up as fast as possible**, leave out stops 1, 2 and 7
 at first: they are 70 tiers for 2,650 kills, the worst rate on this list. They are here because a new player can do them in starter gear.
 
 **Then the other half that is just as cheap:**
@@ -283,12 +288,16 @@ At the other end, 29 families need 10,000 kills or more. They hold 600 tiers and
 | --- | --- |
 | Tiers | 5,135 |
 | Milestones | 513, with 5 tiers left over |
-| SkyBlock XP | **5,645**: 5,135 from tiers and 510 from milestones. More than 56 levels |
-| Health | +513 (see open question 1) |
+| SkyBlock XP | 5,645 by this count: 5,135 from tiers and 510 from milestones. **The game's own menu says 5,665** (see below) |
+| Health | +513, one per milestone |
 | Combat XP | 86,605,000 |
 
+**The live menu wins.** The SkyBlock Level menu recorded on 2026-12-14 (patch 0.28) gives the Bestiary a maximum of **5,665 XP**, which is 5,155 tiers and
+515 milestones: 20 tiers more than our tables hold. We do not know which families they are, so read your own total from the menu and treat the
+"Total" row above as 20 tiers short. [skyblock-level.md](skyblock-level.md) uses 5,665.
+
 MCW's task page says 5,635. It was last edited two days before 0.28. That patch brought Restless Spirit and Poochtergeist (+30 tiers), merged two Park
-families (-15) and gave the Hub Guardian five tiers fewer, which makes exactly the 10 XP of difference.
+families (-15) and gave the Hub Guardian five tiers fewer, which explains 10 of the 30 XP between the page and the menu.
 
 ## What changed when
 
@@ -319,7 +328,7 @@ families (-15) and gave the Hub Guardian five tiers fewer, which makes exactly t
 
 ## Open questions
 
-1. **Health per milestone.** MCW's Bestiary page, Fandom and a reward tooltip in the preview picture of video A (2023) say +1. MCW's Health page says +2, but its total is built on the old list. We use +1; the claim menu settles it.
+1. **Which 20 tiers are missing from our tables?** The live menu's maximum is 5,665 XP, ours 5,645. (Health per milestone is settled at +1: MCW's Bestiary page and Fandom agree, and MCW's Health page with +2 builds on the old list.)
 2. **Is Bramass still needed?** The 0.19.2 notes say the menu has no requirement; both wikis ask you to talk to him first. It costs one walk.
 3. **Standing still:** how long until kills stop counting, minutes or an hour.
 4. **Which floors hold which Catacombs family** is not listed here; the wiki pages give levels, not a table by floor.

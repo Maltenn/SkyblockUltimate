@@ -77,7 +77,7 @@ Start with a crop you have the special tool for (250 Brass at SkyMart, see [gard
 
 **One or two days before**
 
-1. **Look up the next three crops** in the calendar and choose one. Prefer a crop that is also in season during the [Harvest Feast](events-calendar.md).
+1. **Look up the next three crops** in the calendar and choose one. Prefer a crop that is also in season during the [Harvest Feast](events-calendar.md#harvest-feast-early-autumn-1-to-late-autumn-31).
 2. **Fill the Greenhouse with that crop.** Most crops need about a day, the three flowers about two ([growth](greenhouse.md)). Water them. See the sums below.
 3. **Bait your traps** for the pest of that crop. Three traps are the most you can place. A Vermin Trap holds four pests, a Mouse Trap three `[X 6:57]`.
    One pest takes about 15 minutes, and not every catch is the right kind, so give them a few hours.

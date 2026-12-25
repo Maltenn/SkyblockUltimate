@@ -1,7 +1,7 @@
 # Trading: Bazaar, Auction House, player trades and the Dark Auction
 
 > **Topic:** where to sell what, every fee and limit, how to price an item, which flips are worth trying, how scams work, and the Dark Auction · **Area file:** [economy-minions.md](../economy-minions.md) · Related guides: [making-money.md](making-money.md) (income by stage, NPC prices), [minions.md](minions.md), [pets.md](pets.md) (Kat), [events-calendar.md](events-calendar.md), [accessories.md](accessories.md)
-> **Checked:** 2026-12-24 · **Current as of:** patch 0.28 (2026-12-08; the fixes of 2026-12-15 do not mention trading). The last big changes: **2026-12-07** (Darker Auctions gone, their items spread out), **0.27.2** (2026-10-06: Dark Auction books, cheaper Seal of the Family).
+> **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08; the fixes of 2026-12-15 do not mention trading). The last big changes: **2026-12-07** (Darker Auctions gone, their items spread out), **0.27.2** (2026-10-06: Dark Auction books, cheaper Seal of the Family).
 > **Fact-checked:** 2026-12-24, second reader
 > **Sources:**
 > - Patch notes on the Minecraft Wiki: [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (rev 902630), [2026-12-07](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_7/0) (rev 895231), [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (rev 900593), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (rev 878636), [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (rev 864524), [2024-10-21](https://hypixelskyblock.minecraft.wiki/w/Changelog/2024/October_21) (rev 803239), [0.23.5](https://hypixelskyblock.minecraft.wiki/w/Changelog/2025/October_15) (rev 844907), [0.19.1](https://hypixelskyblock.minecraft.wiki/w/Changelog/2023/July_12) (rev 836715). The long ones were searched for trading words, not read whole.
@@ -22,7 +22,7 @@
 6. **Sell as BIN** (Buy It Now) in most cases. Use a bidding auction for things without a known price.
 7. **First flip:** one fast Bazaar item, a small amount, buy order then sell offer. Look for items that leave about 3% **after** tax, so a gap of about 4.3% *(SkyCofl's advice, our sum)*. With a gap below 1.3% you lose.
 8. **Never trade in two steps,** never lend, and read every item again if a trade is reopened. Hypixel does not give scammed items back.
-9. **Leave the Dark Auction** until you have millions to spare. The door asks for 400,000 coins in your purse, but most items start between 500,000 and 20M.
+9. **Leave the Dark Auction** (an hourly auction of rare items in the Hub) until you have millions to spare. The door asks for 400,000 coins in your purse, but most items start between 500,000 and 20M.
 
 ## Where to sell what
 
@@ -139,7 +139,8 @@ The collect tax never pushes your payout below 1M. For a bidding auction, 5% of 
 | **Diaz** | Shopping Spree: NPC daily stock 10 times as high | The best time for buying from NPCs. Not at Kiara |
 | **Diaz** | Stock Exchange: a Stonks Auction every SkyBlock month, bids from 2M, Trade Center (-32.5 70 -80.5) | The top 100 bidders get 25 Stocks of Stonks, everybody at least 1. Compare the cost per Stock with the Bazaar first: 3.5M to 3.7M on 2026-12-24, but expect less while the auctions supply more *(ours)* |
 
-Derpy last ran in the Year 512 election (2026-09-05). The wiki expects him again in Year 536, which is about **2027-01-07** *(date ours)*.
+Derpy last ran in the Year 512 election (2026-09-05). The wiki expects him again on the ballot of Year 536. Voting opens on **2027-01-07**, and if he wins his term starts on
+**2027-01-11 07:15 UTC** and lasts five days and four hours *(dates ours)*. So claim your sales before 01-11.
 He no longer closes the Auction House. That was his perk before July 2024.
 
 ## Trading with a player

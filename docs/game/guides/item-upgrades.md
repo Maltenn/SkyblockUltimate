@@ -1,7 +1,7 @@
 # How to upgrade an item in the right order: reforge, stars, books, gems, recombobulator
 
-> **Topic:** every upgrade you can put on one weapon, armor piece or tool, which to buy first, what it costs, and what you get back when you sell · **Area file:** [items-gear.md](../items-gear.md#mechanics) (its reforge costs are from before October 2026) · Related guides: [enchanting.md](enchanting.md), [accessories.md](accessories.md), [dungeons.md](dungeons.md), [crimson-isle.md](crimson-isle.md), [crystal-hollows.md](crystal-hollows.md) (where gems come from), [museum.md](museum.md) (opens the Hex)
-> **Checked:** 2026-12-24 · **Current as of:** patch 0.28 (2026-12-08: all reforging needs Mining V, new stones). The big change is **0.27.2** (2026-10-06): reforging costs no longer depend on the item.
+> **Topic:** every upgrade you can put on one weapon, armor piece or tool, which to buy first, what it costs, and what you get back when you sell · **Area file:** [items-gear.md](../items-gear.md#mechanics) (what the game shows, and the full list of reforge stones) · Related guides: [enchanting.md](enchanting.md), [accessories.md](accessories.md), [dungeons.md](dungeons.md), [crimson-isle.md](crimson-isle.md), [crystal-hollows.md](crystal-hollows.md) (where gems come from), [museum.md](museum.md) (opens the Hex)
+> **Checked:** 2026-12-25 (prices 2026-12-24) · **Current as of:** patch 0.28 (2026-12-08: all reforging needs Mining V, new stones). The big change is **0.27.2** (2026-10-06): reforging costs no longer depend on the item.
 > **Fact-checked:** 2026-12-24, second reader
 > **Sources:**
 > - Patch notes on the Minecraft Wiki, searched for upgrade words, not read whole: [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (rev 902630), [2026-12-15 fixes](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (900593, nothing on this topic), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636), [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (864524), [0.26.1](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/July_22/Main) (822669), [0.24.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/March_31/Main) (803312), [0.24.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/February_24) (818905), [0.24.1](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/January_27) (902629).
@@ -12,6 +12,9 @@
 > - Video: [Weapon Progression Guide](https://www.youtube.com/watch?v=P3WQrIZftjY) (Asxent, 2026-12-07): about which weapon to own, hardly about upgrades. No video on upgrade order was read. Lines marked *(ours)* are our own sums or advice.
 
 ## The short version
+
+An upgrade here is anything you add to one item: a reforge (a stat bonus with a name, such as Fabled), stars, books, gemstones, a recombobulator (one rarity up).
+**You need** Mining V for any reforge; stars go only on dungeon and Kuudra items. **Stop** at the step where the next item is closer than the next upgrade.
 
 1. **First choose an item you will keep.** Most upgrades never come off again. If the next weapon is a week away, stop after step 4.
 2. **Basic reforge:** 500 coins a roll at any Blacksmith, from Mining V. Roll until you get the right one.
@@ -224,7 +227,7 @@ Compare with buying the next tier ready-made before you start *(ours)*.
 | Weapon | The Art of War | +5 Strength, once | 23M | Last. The Pig Shop sells it only in the Year of the Pig |
 | Armor | The Art of Peace | +40 Health, once | 51.5M | Last. With Shen's Regalia the Regalia Room sells it for 50M, up to 4 a day |
 | Item with a right-click ability | Power Scroll | A small buff for 5 s; one scroll. Jasper +10 Strength, Sapphire +5 Mana, Amber +30 Mining Speed | Craft: 16 Fine gems, 48 Enchanted Paper (Gemstone VII) | After the gems; Sapphire for mages |
-| Wands and deployables | Mana Disintegrator | -1% Mana each, 10 times (Power Orbs -2%) | 14k | Early |
+| Wands and deployables | Mana Disintegrator | -1% Mana each, 10 times (on Power Orbs its own page says -2%, the Power Orbs page -1%) | 14k | Early |
 | Power Orbs and flares | Jalapeno Book | +5 Crit Damage and +1 Crit Chance to those in range, once. Not for lanterns; no effect on a Totem of Corruption | 42M, order 24M | Craft it at Chili Pepper VII |
 | Drill | Divan's Powder Coating | +500 Mining Speed, once (on Armor or Pendant of Divan: +10 Mining Fortune each) | 55M | Before the third Polarvoid Book *(ours)* |
 | Drill | Polarvoid Book | +10 Mining Speed, 5 times; the first also +5 Mining Fortune | 3.2M | One for the fortune, the rest late |

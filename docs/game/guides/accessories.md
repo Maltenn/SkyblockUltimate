@@ -1,6 +1,6 @@
 # How to raise Accessory Power the cheapest way
 
-> **Topic:** accessories, Accessory Power (AP, called Magical Power until July 2026), bag slots, Powers and tuning, in the cheapest order · **Area file:** [items-gear.md](../items-gear.md) (older than the 0.27.3 bag; this guide wins) · Related guides: [npc-quests.md](npc-quests.md) and [skill-tests.md](skill-tests.md) (accessories from quests and races), [abiphone-contacts.md](abiphone-contacts.md), [slayers.md](slayers.md), [item-upgrades.md](item-upgrades.md) (recombobulators), [cookies-bits-potions.md](cookies-bits-potions.md) (Bits), [gear-progression.md](gear-progression.md) (AP targets), [skyblock-level.md](skyblock-level.md)
+> **Topic:** accessories, Accessory Power (AP, called Magical Power until July 2026), bag slots, Powers and tuning, in the cheapest order · **Area file:** [items-gear.md](../items-gear.md#accessories-accessory-power-and-powers) (menu text, the Power formula and all Power Stones) · Related guides: [npc-quests.md](npc-quests.md) and [skill-tests.md](skill-tests.md) (accessories from quests and races), [abiphone-contacts.md](abiphone-contacts.md), [slayers.md](slayers.md), [item-upgrades.md](item-upgrades.md) (recombobulators), [cookies-bits-potions.md](cookies-bits-potions.md) (Bits), [gear-progression.md](gear-progression.md) (AP targets), [skyblock-level.md](skyblock-level.md)
 > **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08) and the fixes of 2026-12-15. The big change is **0.27.3 (2026-11-17)**: one slot per accessory, 18 free slots, a cheaper Jacobus.
 > **Fact-checked:** 2026-12-25, second reader
 > **Sources:**
@@ -13,7 +13,7 @@
 
 ## The short version
 
-1. **AP depends only on rarity**, and only the highest piece of a family counts. So many cheap
+1. **AP depends only on rarity**, and only the highest piece of a family counts (a family is one upgrade line, such as Talisman, Ring and Artifact). So many cheap
    accessories beat one dear one. Your first 30 or so cost almost nothing but give more than 110 AP *(ours)*.
 2. **Buy four at the Combat Merchant today** (Hub, -49.5 69 -66.5): Zombie and Skeleton Talisman
    (500 coins each), Village Affinity (2,500), Intimidation (10,000).
@@ -22,7 +22,7 @@
 4. **Do the easy quests and races:** Safety Badge, Campfire Badge, Compass, the first three Romero and
    Juliette steps, Wolf Paw, and above all the Cheetah Talisman (12 AP).
 5. **Start Elizabeth's free slot upgrades on day one.** They are permanent, and only waiting is needed.
-   Then Redstone IV (1,500 Redstone Dust) and the Redstone Miner. That makes 40 slots, before a coin goes to Jacobus.
+   Then Redstone IV (1,500 Redstone Dust) and the Redstone Miner. With the 18 you start with, that makes 40 slots before Elizabeth's first one is ready and before a coin goes to Jacobus.
 6. **Choose a Power at Maxwell** (Hub, -66.5 70 -66.5). With no Power selected, AP gives you only Tuning Points.
 7. **Bits:** the Sumsung G3 Abicase first (5,000 Bits, 8 AP plus 1 per 2 contacts). Accessory Enrichments last.
 8. **Do not max Jacobus.** All 163 families fit after 36 of his 99 upgrades, 245M coins instead of 875M *(ours, sum below)*.

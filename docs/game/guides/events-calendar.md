@@ -124,7 +124,7 @@ A bracket also holds the items of all lower ones. **Every bracket pays its SkyBl
 - **Trick or Treat Chests** come from 1% of kills, 3% of spooky ones. Open them before you walk 20 blocks away: three in four are loot, the rest is a spooky mob, which drops candy too.
 - **Fishing counts as well:** a Phantom Fisher is 72 points, a Grim Reaper 224 *(ours)*. Take the Spooky Hook, Spooky Bait and the Bat Pet ([fishing](fishing.md)).
 - Candy from Bat Piñatas gives no points. On Stranded the score stops at 5,000 and spooky mobs drop only 1 to 3 Green.
-- **The Fear Mongerer** (-32 69 6) opens one hour before and closes one hour after. Rewards wait at him or in the calendar menu for 10 SkyBlock years (52 days).
+- **The Fear Mongerer** (-32.5 69 6.5) opens one hour before and closes one hour after. Rewards wait at him or in the calendar menu for 10 SkyBlock years (52 days).
 - **As an Abiphone contact** (64 Purple Candy and 6 Ectoplasm) he sells all year, but only at night. Set your island or Garden to night and call him at any hour.
 - **Too busy to fight?** Candy is sold on the Bazaar, so his shop is open to you without a single kill.
 
@@ -172,7 +172,7 @@ Hold a gift and look at the mark over each head: green is somebody new. Level 20
 
 ## Year of the Seal, Witch and Pig
 
-Each returns every 12 SkyBlock years, that is **every 62 days**, and lasts one SkyBlock year. *(Dates ours, from the start years both wikis count from: 476, 479 and 486.)*
+Each returns every 12 SkyBlock years, that is **every 62 days**, and lasts one SkyBlock year. *(Dates ours, from the years the wikis' timers count from: Witch 476, Pig 479, Seal 486. Our mod's calendar gives the same dates.)*
 
 | Event | Next start | End | Do this |
 | --- | --- | --- | --- |

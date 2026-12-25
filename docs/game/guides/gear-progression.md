@@ -1,12 +1,12 @@
 # Gear by stage: armor, weapon, bow, equipment and pet from no gear to endgame
 
 > **Topic:** what to wear and hold at each stage of combat, per class, what it needs, what it costs and what to skip · **Area file:** [items-gear.md](../items-gear.md) · Related guides: [first-day.md](first-day.md), [dungeons.md](dungeons.md), [slayers.md](slayers.md), [accessories.md](accessories.md), [pets.md](pets.md), [crimson-isle.md](crimson-isle.md), [making-money.md](making-money.md)
-> **Checked:** 2026-12-24 · **Current as of:** patch 0.28 (2026-12-08) and its fixes of 2026-12-15. The notes of 2026-12-16 are for the alpha server and are not used.
+> **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08) and its fixes of 2026-12-15. The notes of 2026-12-16 are for the alpha server and are not used.
 > **Fact-checked:** 2026-12-24, second reader
 > **Sources:**
 > - Patch notes on the Minecraft Wiki (MCW): [0.26](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/July_8) (rev 865313), [0.26.1](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/July_22/Main) (rev 822669), 07-23 (rev 794202), 0.27 (rev 807306), 08-06 (rev 809061), 0.27.1 (rev 829692), [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (rev 864524), 0.27.3 RC 2 (rev 872446), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (rev 878636), [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (rev 902630), 12-15 (rev 900593). The long ones were filtered for gear, not read line by line.
 > - MCW community guides: [Ultimate Guide](https://hypixelskyblock.minecraft.wiki/w/Tutorials/Ultimate_Guide) (rev 901472, 2026-12-18), Armor Guide (rev 898627, says itself that parts are outdated), Berserk (rev 868538), Archer (rev 890738), Right-Click Mage (rev 868690), Left-Click Mage (rev 868699), Tank (rev 868693), Healer (rev 868659), Kuudra (rev 865238, outdated).
-> - MCW item pages, found under their own names, among them [Crimson Armor](https://hypixelskyblock.minecraft.wiki/w/Crimson_Armor) (rev 880517), Glacite Armor (rev 881503), Golem Armor (rev 903388), Ender Armor (rev 891802), Void Sword (rev 898373), Warden Helmet (rev 895510), Primordial Helmet (rev 904636), Terminator (rev 895690), Hyperion (rev 900898), Kuudra (rev 888602), Loadouts (rev 863710), Lone Adventurer (rev 893845), Dragon Shortbow (rev 898232), Enderman (rev 899115), Ophelia (rev 898542), Unstable Dragon Armor (rev 903110). Older requirement changes: the notes of [2023-09-12](https://hypixelskyblock.minecraft.wiki/w/Changelog/2023/September_12) (rev 808534).
+> - MCW item pages, found under their own names, among them [Crimson Armor](https://hypixelskyblock.minecraft.wiki/w/Crimson_Armor) (rev 880517), Glacite Armor (rev 881503), Golem Armor (rev 903388), Ender Armor (rev 891802), Void Sword (rev 898373), Warden Helmet (rev 895510), Primordial Helmet (rev 904636), Terminator (rev 895690), Hyperion (rev 900898), Kuudra (rev 888602), Loadouts (rev 863710), Lone Adventurer (rev 893845), Dragon Shortbow (rev 898232), Enderman (rev 899115), Ophelia (rev 898542), Unstable Dragon Armor (rev 903110), [Master Mode Guide](https://hypixelskyblock.minecraft.wiki/w/Tutorial:Master_Mode_Guide) (rev 884998). Older requirement changes: the notes of [2023-09-12](https://hypixelskyblock.minecraft.wiki/w/Changelog/2023/September_12) (rev 808534).
 > - Fandom, for cross-checks: [Crimson Armor](https://hypixel-skyblock.fandom.com/wiki/Crimson_Armor) (rev 622557), Glacite Armor (rev 622697), Shadow Assassin (rev 624997), Warden Helmet (rev 623629), Terminator (rev 624980), Hyperion (rev 625358). Most of that wiki stopped between April and August 2026.
 > - Item stats and requirements: [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) (MIT).
 > - Videos by Asxent, automatic transcripts, one player's opinion: **[V1]** [armor](https://www.youtube.com/watch?v=bH7ZIoUVfCM) (2026-12-10), **[V2]** [weapons](https://www.youtube.com/watch?v=P3WQrIZftjY) (2026-12-07, one day before 0.28), **[V3]** [dungeon weapons](https://www.youtube.com/watch?v=xZjrtiFPUqw) (2026-12-17). V2 and V3 are cited by minute.
@@ -25,7 +25,7 @@
 7. **In between:** raise Accessory Power, slayer levels and pets. A weapon with weak accessories behind it is wasted money. See [accessories.md](accessories.md).
 8. **F7:** three pieces of Necron's (melee, bow) or Storm's (mage) and a better helmet: Primordial or Warden for damage, Wither Goggles for mages.
 9. **Bow:** Juju or Mosquito Shortbow, not both. Then save for a Terminator.
-10. **Crimson Isle, Combat 22:** Basic Kuudra armor is cheap and good while you have no F7 armor. You must clear Kuudra's Basic tier once to wear it. If you own Necron's or Storm's, wait for the **Burning** tier before you switch.
+10. **Crimson Isle, Combat 22:** Basic Kuudra armor is cheap and good while you have no F7 armor. You must clear Kuudra's Basic tier once to wear it. If you own Necron's or Storm's, keep them: Basic and Hot Kuudra armor have lower stats, and **Burning** is the first tier that has more. Inside dungeons Necron's and Storm's stay better at every tier.
 11. **Endgame:** Terminator, Hyperion with its scrolls, Warden Helmet, then Fiery and Infernal Kuudra armor.
 
 Three rules that save the most coins *(ours)*:
@@ -86,6 +86,7 @@ All dragon sets cost 240 fragments of their dragon if you craft them (helmet 50,
 | Strong | 350 / 500 | 100 Strength; Aspect of the End gets 75 Damage and 2 blocks more | 2,700 | 12 | about 3.3M |
 | **Wise** | 350 / 500 | 350 Intelligence, abilities cost two thirds of the mana | 2,700 | 12 | about 2.4M without the leggings |
 | Old | 450 / 500 | tank set | 3,300 | 10 | about 2.1M |
+| Protector | 350 / 600 | tank set, most Defense | 3,150 | 12 | not priced |
 | Holy | 545 / 500 | 40 Mending, 75 Health Regen for you and players near you | 3,870 | 10 | about 2.9M |
 | Superior (Combat 20) | 450 / 600 | 40 Strength, 8 Crit Chance, 40 Crit Damage, 100 Intelligence, 5% more combat stats | 3,850 | 14 | about 5.6M |
 
@@ -165,7 +166,24 @@ Crimson, Terror and Aurora have the same body: 725 Health, 210 Defense, EHP 2,55
 | Fervor | tank | 815 Health, 440 Defense, EHP 4,941 | about 0.25M |
 | Hollow | support | 800 Health, 230 Defense, EHP 2,970; 385 Intelligence, 20 Mending | not priced |
 
-**When to switch.** Basic Aurora is the best buy in this guide *(ours)*: 0.8M for more than twice the Intelligence of Wise Dragon Armor. But it is weak on defense and is not a dungeon set. If you already have Necron's or Storm's, stay with them until you can pay for **Burning** Crimson or Aurora (V1 3:35 and 7:54, one source).
+**When to switch.** Basic Aurora is the best buy in this guide *(ours)*: 0.8M for more than twice the Intelligence of Wise Dragon Armor. But it is weak on defense and is not a dungeon set.
+
+If you already have Necron's or Storm's, the item data says when Kuudra armor passes them. Four pieces without upgrades *(sums ours, from NotEnoughUpdates-REPO)*:
+
+| Set | Health / Defense | EHP | Damage stats |
+| --- | --- | ---: | --- |
+| Necron's | 815 / 450 | 5,032 | 160 Strength, 120 Crit Damage |
+| Hot Crimson | 914 / 264 | 3,691 | 152 Strength, 100 Crit Damage |
+| **Burning Crimson** | 1,150 / 333 | 5,412 | 192 Strength, 128 Crit Damage |
+| Fiery Crimson | 1,450 / 420 | 8,060 | 240 Strength, 160 Crit Damage |
+| Storm's | 815 / 370 | 4,300 | 1,150 Intelligence |
+| Hot Aurora | 914 / 264 | 3,691 | 1,010 Intelligence, 20% ability damage |
+| **Burning Aurora** | 1,150 / 333 | 5,412 | 1,271 Intelligence, 25% ability damage |
+
+- **Burning is the first tier with more of everything.** Hot is still behind in Strength, Crit Damage, Intelligence and EHP. So Hot is a step back from a Wither set; go straight to Burning or wait.
+- Crimson's Dominus bonus says the same: it gives only swing range on Basic and Hot, 1 Ferocity per stack from Burning, 2 from Fiery, and 10% damage on Infernal (MCW Crimson Armor).
+- V1 (3:35 and 7:54) gives the same advice from play. Nobody measured damage for this guide.
+- **This is for outside dungeons.** Necron's and Storm's are dungeon items and get the Catacombs bonus and five times the star bonus inside; Kuudra armor does not. Keep the Wither set for runs.
 
 **Equipment for this stage:**
 
@@ -215,7 +233,7 @@ Bows use the same Strength and Crit Damage as swords, so **the armor is the Bers
 - Ophelia sells the goggles: Dark for 80,000 coins, then 800,000 and 5M for the two upgrades (V1 6:48). On the Auction House today they are 174k, 1.0M and 6.1M.
 - Storm's set costs about 89M, three pieces with Wither Goggles about 75M.
 - **Hyperion** (F7) is about 495M empty. The three scrolls add about 502M, so the useful version is close to **1 billion** *(ours)*. Without them it lacks its famous ability, so keep the Spirit Sceptre until you can pay for all of it.
-- **Left-click mage** (melee hits as a beam) is the best mage in high Master Mode, but needs about Cata 40, an M7 clear for the Dark Claymore (178M clean) and, says its guide, 2 to 10 billion coins for the whole setup. V3 (minute 9) advises most players to buy a Terminator and play another class. A Giant's Sword (F6, 42M) is the budget form for bosses.
+- **Left-click mage** (melee hits as a beam) is the best mage in high Master Mode, but needs at least Cata 40 by its own guide (the Master Mode guide says 45), an M7 clear for the Dark Claymore (178M clean) and, says its guide, 2 to 10 billion coins for the whole setup. V3 (minute 9) advises most players to buy a Terminator and play another class. A Giant's Sword (F6, 42M) is the budget form for bosses.
 
 ### Tank
 
@@ -284,7 +302,7 @@ Use the sword made for that boss. The lists and the order are in [slayers.md](sl
 
 ## Accessory Power targets
 
-From the MCW Berserk and Mage guides, written before the November accessory revamp, so take them as rough: 300 for F1 to F3, 550 for F5 and F6, 700 for F7, 950 for M3, 1,200 for M5, 1,500 for M7. How to get there cheaply is in [accessories.md](accessories.md).
+From the MCW Berserk and Mage guides, written before the November accessory revamp, so take them as rough: 300 for F1 to F3, 550 for F5 and F6, 700 for F7, 950 for M3, 1,200 for M5, 1,500 for M7. The Master Mode guide is lower: 800 to start, more than 1,000 from M4, 1,200 on M6. Treat the lower number as the least a party accepts and the higher one as comfortable *(ours)*. How to get there cheaply is in [accessories.md](accessories.md).
 
 ## What changed when
 
@@ -308,6 +326,6 @@ From the MCW Berserk and Mage guides, written before the November accessory reva
 
 ## Open questions
 
-1. No damage measurements were made. The order of sets follows guides and base stats. "Burning is where Kuudra armor beats Necron's" rests on one video.
+1. No damage measurements were made. The order of sets follows guides and base stats. That Burning is the first Kuudra tier above Necron's and Storm's follows from the base stats and the Dominus tiers; how much Dominus adds in a real fight is not measured.
 2. The Accessory Power targets are older than the 0.27.3 revamp. No newer list was found.
 3. No price was found for Young Dragon Armor, Wise leggings, the Spirit Shortbow, two Terror pieces and the Atomsplit Katana.

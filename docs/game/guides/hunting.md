@@ -1,7 +1,7 @@
 # How to hunt: shards, attributes and fusion
 
 > **Topic:** unlocking Hunting, every way to get a shard, tools by stage, syphoning, fusion, which attributes to raise first, and Hunting XP · **Area files:** [fishing-foraging-hunting.md](../fishing-foraging-hunting.md#hunting), [crimson-kuudra-rift.md](../crimson-kuudra-rift.md#attributes-current-system) · Related guides: [foraging.md](foraging.md) (Heart of the Forest, trees, Starlyn contests), [skills.md](skills.md), [fishing.md](fishing.md), [slayers.md](slayers.md), [crimson-isle.md](crimson-isle.md), [garden.md](garden.md), [abiphone-contacts.md](abiphone-contacts.md)
-> **Checked:** 2026-12-24 · **Current as of:** patch 0.28 (2026-12-08: Packmaster Shard). The [2026-12-15 fixes](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (rev 900593) do not mention hunting. The XP rules are from **2026-08-19**, the attribute list mostly from **0.27** (2026-08-04).
+> **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08: Packmaster Shard). The [2026-12-15 fixes](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (rev 900593) do not mention hunting. The XP rules are from **2026-08-19**, the attribute list mostly from **0.27** (2026-08-04).
 > **Fact-checked:** 2026-12-24, second reader
 > **Sources:**
 > - Patch notes on the Minecraft Wiki (MCW), searched for hunting terms, not read whole: [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (rev 902630), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636), [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (864524), [2026-08-19](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/August_19) (821607), [0.27](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/August_4) (807306), [0.23.5](https://hypixelskyblock.minecraft.wiki/w/Changelog/2025/October_15) (844907). On Fandom: [0.23](https://hypixel-skyblock.fandom.com/wiki/Changelog/2025/June_23) (587608), [0.23.3](https://hypixel-skyblock.fandom.com/wiki/Changelog/2025/August_5) (606693).
@@ -12,6 +12,9 @@
 > - No YouTube guide was read. Lines marked *(ours)* are our own sums or advice.
 
 ## The short version
+
+Hunting means catching creatures instead of killing them. Each catch gives an **Attribute Shard**. **Syphoning** shards (using them up in the Hunting Box) raises a
+permanent **attribute**, a small bonus such as Sweep or Magic Find, from level I to X. **Fusion** turns shards into other shards.
 
 1. **Reach Foraging XII**, go to the Moonglade Marsh, unlock the Heart of the Forest at Hina and finish Swoop's tasks
    ([foraging.md](foraging.md)). The hunting teachers send you away before that.
@@ -206,7 +209,7 @@ Since 0.27 Charm Chance is a normal stat, in percent per kill. Every Hunting lev
 | --- | --- |
 | **Kiara**, North Reaches, -654 113 -70 | Viper 100,000 (10), Crocodile 300,000 (6), Eel 350,000 (6), Gecko 600,000 (4). One more of each with her Abiphone contact, which costs a Chameleon Shard |
 | **Sanger**, Torrhus Canyon, moves daily between -632 94 160, -746 93 261 and -526 97 218 | Red Panda and Osedax 250,000 (10), Black Widow and Badger 500,000 (6), Wolverine 750,000 (3) |
-| **Agatha**, -649 89 -4 | Crow (Agatha Milestone II) and Heron (IV), 15 coupons each |
+| **Agatha**, -648.5 89 -3.5 | Crow (Agatha Milestone II) and Heron (IV), 15 coupons each |
 | **Miria**, -655 98 220 | Woodpecker 15 coupons (Miria Milestone II), Vulture 25 (IV) |
 | Brynmor (Dwarven Tavern), only in Cole's Mining Fiesta | Packrat 250,000 (64 per SkyBlock year) |
 | Elizabeth (Hub) | Bitbug 5,000 Bits |
