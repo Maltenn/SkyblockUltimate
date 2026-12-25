@@ -20,6 +20,8 @@ import java.util.Set;
 final class HuntLoot {
     /** How long after the tool was put away an item still counts. */
     static final long PICKUP_MILLIS = 10_000;
+    /** A sack message can come this many seconds after what it sums up. */
+    private static final long SACK_LAG = 5;
     private static final String COUNT = "i_";
     private static final String NAME = "iname_";
     /** The five huntaxes and the Black Holes, as {@code combat.catch_ready} knows them. Lassos and nets go by their ending. */
@@ -42,6 +44,8 @@ final class HuntLoot {
     private Held held = Held.OTHER;
     private long hunted = Long.MIN_VALUE;
     private long gathered = Long.MIN_VALUE;
+    private long menu = Long.MIN_VALUE;
+    private boolean menuOpen;
 
     HuntLoot(Tracker tracker, Prices prices) {
         this.tracker = tracker;
@@ -57,6 +61,12 @@ final class HuntLoot {
         held = item.isEmpty() ? Held.OTHER : tool(item.get().id()) ? Held.HUNTING
                 : GATHERING.stream().anyMatch(item.get().type()::endsWith) ? Held.GATHERING : Held.OTHER;
         seen(now);
+    }
+
+    /** A menu opened, changed or closed. */
+    void menu(boolean open, long now) {
+        menuOpen = open;
+        menu = now;
     }
 
     private void seen(long now) {
@@ -86,12 +96,17 @@ final class HuntLoot {
         return take(priceKey, count);
     }
 
-    /** What came out of a sack is in the inventory now, or became part of something else. */
+    /**
+     * What came out of a sack is in the inventory now, or became part of something else. Around a menu a row says
+     * nothing: storing what was picked up, Bazaar claims, taking out and selling look just like loot found and lost.
+     */
     boolean sacks(ChatReceived chat, long now) {
         if (chat.hover().isEmpty()) return false;
         var summary = SackPatterns.SUMMARY.compiled().matcher(chat.text());
         if (!summary.matches()) return false;
-        boolean hunting = window(now, Long.parseLong(summary.group("seconds")));
+        long seconds = Long.parseLong(summary.group("seconds"));
+        if (menuOpen || menu != Long.MIN_VALUE && now - menu <= (seconds + SACK_LAG) * 1000) return false;
+        boolean hunting = window(now, seconds);
         boolean changed = false;
         for (String part : chat.hover()) {
             for (String line : part.split("\n")) {
