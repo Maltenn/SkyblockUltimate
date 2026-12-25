@@ -62,6 +62,7 @@ import io.github.maltenn.skyblockultimate.features.everyday.PartyPanel;
 import io.github.maltenn.skyblockultimate.features.everyday.QuickNav;
 import io.github.maltenn.skyblockultimate.features.everyday.Bingo;
 import io.github.maltenn.skyblockultimate.features.everyday.Raffle;
+import io.github.maltenn.skyblockultimate.features.foraging.ShardGoals;
 import io.github.maltenn.skyblockultimate.features.items.BazaarKey;
 import io.github.maltenn.skyblockultimate.features.items.SackKey;
 import io.github.maltenn.skyblockultimate.features.items.RecipeBook;
@@ -466,6 +467,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         });
         itemKeys.sack(() -> session.context().onSkyblock()
                 && kernel.features().state(SackKey.ID) == FeatureState.ACTIVE && !menuExtras.searchFocused(), this::takeFromSack);
+        itemKeys.shardGoals(() -> session.context().onSkyblock()
+                && kernel.features().state(Id.of("foraging.shard_goals")) == FeatureState.ACTIVE && !menuExtras.searchFocused(),
+                item -> ShardGoals.shard(item).isPresent());
         itemKeys.register(keyCategory);
         CameraLock.install(services.cameraInput(), this, keyCategory);
         shareKeys = new ShareKeys(keyCategory);

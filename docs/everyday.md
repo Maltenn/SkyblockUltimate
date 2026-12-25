@@ -1995,7 +1995,7 @@ use the first and latest gain after three gains or a minute between gains. The h
 totals visible rows. The footer shows net session coins and coins per active hour.
 
 Under `everyday.pickup_log`, `lifetime` defaults to 8 seconds after the last change (2–60)
-and `rows` to 8 (1–20). `sacks`, `removed` (loss rows and triggers) and `session` (footer)
+and `rows` to 8 (1–20). `sacks`, `shards`, `removed` (loss rows and triggers) and `session` (footer)
 start on. Choose `market` (default) or `npc` for `price`. Set `min_value` to filter by absolute
 row value (default 0). Hidden rows still count. `ignore` takes comma-separated IDs and
 starts with the menu star, `SKYBLOCK_MENU`.
@@ -2024,11 +2024,15 @@ Profile changes clear the values.
 `pickup.item` fires for each surviving gain, `pickup.lost` for losses with `removed` on
 and `pickup.valuable` for one gain reaching `alert_value` (default 0 disables it,
 maximum 1 billion). Each carries `item_id`, `item`, `count`, `value` and `source`
-(`inventory` or `sacks`). Inventory changes fire immediately. Drops and withdrawals
+(`inventory`, `sacks` or `hunting_box`). Inventory changes fire immediately. Drops and withdrawals
 can appear until matched. Corrections adjust live rows and session totals even when
 the original row has expired. They cannot retract triggers already fired.
 
-Outside #358 are hunting-box shards, purse changes (CoinTracker handles coins),
+Shards that go straight into the Hunting Box count as pickups through the shard tracker (`foraging.shards`), which has
+to be on. One that also shows in the inventory within two seconds counts once, and shards you send to the box are not
+losses. Fusions are left out.
+
+Outside #358 are purse changes (CoinTracker handles coins),
 individual pickups during screens, draggable columns and merging with `items.sack_changes`.
 
 ### Not verified yet

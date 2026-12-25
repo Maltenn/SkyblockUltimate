@@ -30,6 +30,7 @@ for the measurements and workloads.
 | [Invisibug](#invisibug-395) (`foraging.invisibug`) | Galatea including `foraging_2` | Sparkle trail marks (off by default) |
 | [Hunting Box](#hunting-box-406) (`foraging.hunting_box`) | All SkyBlock islands | Whole-box value, surplus list, ready attributes and shard details |
 | [Shard fusion](#shard-fusion-foragingfusion) (`foraging.fusion`) | All SkyBlock islands | Learned input counts, output progress, profit, repeats and fusion log |
+| [Shard goals](#shard-goals-foragingshard_goals) (`foraging.shard_goals`) | All SkyBlock islands | Shards you picked, what is missing, what it costs and who drops them |
 | [Attribute levels](#attribute-levels-foragingattributes) (`foraging.attributes`) | All SkyBlock islands | Levels, box coverage and cheapest upgrades in the Attribute Menu and Bazaar |
 
 ## Tree progress (303)
@@ -753,6 +754,7 @@ Values: `foraging.box_value`, `box_shards`, `box_kinds`, `box_unpriced`, `box_su
 `box_surplus_shards`, `box_ready`, `box_pages_unread`, `box_read_age_minutes`, `box_sent_pending`,
 `box_top_sell` (all under `foraging.`). Triggers: `foraging.box_read` (page, pages),
 `foraging.box_level_ready` (name, id, owned) and `foraging.box_forget` (clears the stored box).
+`api.item.HuntingBoxStock` (`foraging.box_stock`) lets other modules, such as the storage search, count the shards.
 HUD widget `foraging.hunting_box`, shown once the box was read on this profile.
 
 ### Settings
@@ -837,6 +839,38 @@ and unsuitable for this distribution. Build a future planner from our own record
 pairs and results in SkyblockUltimate-Data under our own licence. Machine muting through
 `Sounds.quiet` is separate work. No automated keys or loss guard.
 
+## Shard goals (foraging.shard_goals)
+
+Pick the shards you want; nothing shows until you do. Hover a shard in the Hunting Box, Attribute Menu, Fusion
+Machine or Bazaar and press F7 (Controls, "Hovered shard as a goal"), once more to take it away. Over anything but
+a shard the key is left to others on F7. Or type
+`/sbu shard add <name> [amount|max]`, `remove <name>`, `list`, `clear`, or `/sbu shard edit` for the editor.
+A goal is what the attribute still needs to its maximum, or a number of shards in the box. Up to 60 per profile.
+
+- **Count:** the Hunting Box as last read, plus shards caught, sent and fused since, minus syphons. A catch that also shows in the
+  inventory within two seconds counts once when it is sent to the box. The next read of a page settles that page. `?` means no menu told yet what the attribute needs: open the Attribute Menu.
+- **Beside the shard menus:** each goal with have/need and what the rest costs at the Attribute levels price source.
+  Hover a line for the missing number and who drops the shard, click it for its Bazaar page. No coins on Ironman,
+  Stranded and Bingo. Enough to max comes first.
+- **HUD:** the card shows after a goal moved and hides `stay` minutes later (default 3).
+- **Reached:** one line, once. What a menu read shows as reached is not announced, nor is anything after a warp.
+  A maxed attribute leaves the list by itself.
+
+Settings under `foraging.shard_goals.`: `panel`, `rows` (5), `stay` (3), `reached`. Values: `foraging.goals_open`,
+`goals_missing`, `goals_cost`. Trigger: `foraging.goal_reached` (name, id, have, need).
+
+Not in: importing a SkyShards list. Two mods read two different formats and there is no real export to test against.
+Not verified yet: the key and panel in the live menus, and that a syphon line lowers the count once.
+
+### Who drops a shard
+
+`data/foraging/shards.tsv` lists the 326 shards of our recording of 2026-12-14 with their code and attribute, and for
+151 of them the creature, place, needed Fishing level and chance from NotEnoughUpdates-REPO (MIT, notice beside the file).
+The Safari's critters come from our own list. Rebuild it with `python -X utf8 tools/foraging/build_shards.py`. The hover
+cards of the Hunting Box and Attribute Menu show up to three, those of this island first (`foraging.attributes.sources`).
+It is not complete and not checked live: a shard without a creature says nothing there, and "not known who drops it" on
+a goal.
+
 ## Attribute levels (foraging.attributes)
 
 The API value `foraging.attr_table` shares observed levels by shard product ID, page completeness and the oldest reading time. Missing keys remain unknown.
@@ -879,7 +913,7 @@ All keys below start with `foraging.`. Unknown values are absent.
 
 ### Settings
 
-Under `foraging.attributes.`, panel, hover, slot_text, bazaar_panel, use_box and hide_maxed
+Under `foraging.attributes.`, panel, hover, slot_text, sources, bazaar_panel, use_box and hide_maxed
 default on. require_shift defaults off. rows defaults to 5 (1–12), subject to nine lines
 including the header and hint. sort defaults to next, with max, level and name available.
 price_source defaults to insta_buy. buy_order uses the instant sell quote and none hides

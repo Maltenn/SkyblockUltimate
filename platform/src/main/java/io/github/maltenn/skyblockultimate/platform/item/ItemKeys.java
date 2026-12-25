@@ -53,7 +53,6 @@ public final class ItemKeys {
     private BooleanSupplier sackEnabled = () -> false;
     private BiPredicate<ItemKeyPressed, Boolean> grab = (item, fill) -> false;
     private boolean sackHeld;
-    private boolean available;
 
     /** @param grab asked once per press, with whether Shift is down; true when the key was used up */
     public void sack(BooleanSupplier enabled, BiPredicate<ItemKeyPressed, Boolean> grab) {
@@ -75,7 +74,7 @@ public final class ItemKeys {
                     boolean pressed = false;
                     while (sack.consumeClick()) pressed = true;
                     if (sackHeld) sackHeld = down(sack);
-                    else if (pressed && client.gui.screen() == null && client.player != null && sackEnabled.getAsBoolean()) {
+                    else if (pressed && !goalHeld && client.gui.screen() == null && client.player != null && sackEnabled.getAsBoolean()) {
                         sackHeld = true;
                         var stack = client.player.getMainHandItem();
                         if (!stack.isEmpty()) grab(stack, Optional.empty(), InputConstants.isKeyDown(InputConstants.KEY_LSHIFT)
@@ -118,6 +117,24 @@ public final class ItemKeys {
                 || !grab(hovered.slot().getItem(), Optional.of(GameTexts.plain(screen.getTitle())), fill);
     }
 
+    private KeyMapping goal;
+    private BooleanSupplier goalEnabled = () -> false;
+    private Predicate<ItemKeyPressed> goalItem = item -> false;
+    private boolean goalHeld;
+    /** Whether the press that is still held was for a goal. */
+    private boolean goalTook;
+    private boolean available;
+
+    /**
+     * When the key over a shard may turn it into a goal, or no goal any more.
+     *
+     * @param shard whether the item is one; over anything else the press is left to the other keys
+     */
+    public void shardGoals(BooleanSupplier enabled, Predicate<ItemKeyPressed> shard) {
+        goalEnabled = enabled;
+        goalItem = shard;
+    }
+
     public ItemKeys(ItemBridge bridge, BooleanSupplier wikiEnabled, BooleanSupplier historyEnabled,
                     BooleanSupplier recipeEnabled, Consumer<ItemKeyPressed> post,
                     BooleanSupplier slotsEnabled, Consumer<SlotKeyPressed> postSlot,
@@ -155,6 +172,7 @@ public final class ItemKeys {
             registerSlot(category);
             registerBazaar(category);
             registerSack(category);
+            registerGoal(category);
             recipe = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.item_recipe",
                     InputConstants.UNKNOWN.getValue(), category));
             try {
@@ -214,6 +232,44 @@ public final class ItemKeys {
         }
     }
 
+    public boolean goalAvailable() {
+        return available && goal != null;
+    }
+
+    private void registerGoal(KeyMapping.Category category) {
+        try {
+            // Vanilla 26.4 binds F1 to F6 and F11, and the Bazaar key is F8.
+            goal = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.item_shard_goal",
+                    InputConstants.KEY_F7, category));
+            ClientTickEvents.END_CLIENT_TICK.register(client -> {
+                if (!goalHeld || goal == null) return;
+                var bound = KeyMappingHelper.getBoundKeyOf(goal);
+                goalHeld = bound.getType() == InputConstants.Type.KEYBOARD && InputConstants.isKeyDown(bound.getValue());
+            });
+        } catch (RuntimeException | LinkageError missing) {
+            goal = null;
+        }
+    }
+
+    /**
+     * Whether this press is for a goal. A held key repeats, and a second press takes the goal away again: one
+     * physical press counts once, and stays with the key that took it when the pointer moves on.
+     */
+    private boolean pressGoal(Screen screen) {
+        if (goalHeld) return goalTook;
+        goalHeld = true;
+        goalTook = false;
+        var hovered = ((AbstractContainerScreenInvoker) screen).sbu$hoveredSlot();
+        if (hovered == null || !hovered.slot().hasItem()) return false;
+        var stack = hovered.slot().getItem();
+        var plain = ItemBridge.plain(stack);
+        var event = new ItemKeyPressed("shard_goal", bridge.read(stack), plain.name(), plain.lore(),
+                Optional.of(GameTexts.plain(screen.getTitle())));
+        goalTook = goalItem.test(event);
+        if (goalTook) post.accept(event);
+        return goalTook;
+    }
+
     /** One physical press asks for at most one jump, also when the command opens the next menu below the pointer. */
     private boolean openBazaar(Screen screen) {
         if (bazaarHeld) return false;
@@ -248,6 +304,13 @@ public final class ItemKeys {
             if (bazaar != null && bazaar.matches(key) && bazaarEnabled.getAsBoolean()) return openBazaar(screen);
         } catch (RuntimeException | LinkageError missing) {
             bazaar = null;
+            return true;
+        }
+        try {
+            // Before every other key that may share F7: over a shard only the goal acts, elsewhere only the others.
+            if (goal != null && goal.matches(key) && goalEnabled.getAsBoolean() && pressGoal(screen)) return false;
+        } catch (RuntimeException | LinkageError missing) {
+            goal = null;
             return true;
         }
         try {

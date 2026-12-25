@@ -1939,6 +1939,8 @@ Chat accepts data repository overrides. Sidebar and tab patterns are feature-loc
 | `menu.storage.ender_page` | observed | SkyHanni StorageApi.kt · `Ender Chest (2/9)` captures `page` and `pages`. Bare `Ender Chest` means page 1. |
 | `menu.storage.backpack_page` | observed | SkyHanni StorageApi.kt · `Jumbo Backpack (Slot #4)` captures `slot`. Check skinned names too. |
 | `menu.storage.rift_page` | observed | SkyHanni StorageApi.kt · `Rift Storage (1/2)` captures `page` and `pages`. Bare `Rift Storage` means page 1. |
+| `menu.storage.hunting_toolkit` | observed | SkyHanni HuntrapMisclickPrevention.kt, SkyOcean GalateaItemStorage.kt · titles that begin with `Hunting Toolkit`. |
+| `menu.storage.huntaxe` | unverified | no reference for the whole title. SkyOcean GalateaItemStorage.kt looks for the word `Huntaxe`; titles with `Recipe` are left out. |
 
 The page commands are `/backpack 3` (the icon's own lore in the 2026-12-14 recording: "Also accessible via
 /backpack 3") and `/enderchest 2` (Skyblocker StorageOverlayScreen.java). The slot map lives in `StorageLayout`. Use the same recording to verify Ender Chest slots 9–17,

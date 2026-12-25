@@ -2144,6 +2144,9 @@ nothing changes.
 | Sacks | Sack contents, with the sack's name; a count that is not sure shows as `~` | `/sacks` |
 | Wardrobe | Wardrobe, by page and set; the worn set is counted under With you when that is known | `/wd <page>` |
 | Accessory Bag | the Accessory helper, by page | `/accessories` |
+| Hunting Toolkit | its menu, read when you open it; items keep their lore | `/huntingtoolkit` |
+| Huntaxe | the weapon your Huntaxe absorbed, read from the Huntaxe's own menu | nothing: no command opens it |
+| Hunting Box | the Hunting Box, shards by name; `~` while shards were sent since | `/huntingbox` |
 | Island chests | Island chests, at home and away; guest islands are never read | at home: closes the view and outlines that chest, as `/sbu find` does; away: nothing |
 
 Each line says what, how many, where and how old. Old is amber: `items.island_chests.stale_days` for chests, `items.storage_preview.stale_hours`
@@ -2152,7 +2155,7 @@ An item with its own id (gear and accessories) that was seen in two places count
 id: if you or a co-op member moved one since, both sightings count until one is opened again. A place whose feature
 is switched off is missing. Streamer mode hides chest coordinates. In the Rift no line sends a command.
 
-Not searched, because the contents are not remembered today: Personal Vault, minions, Forge slots and the Hunting Box.
+Not searched, because the contents are not remembered today: Personal Vault, minions and Forge slots.
 Museum donations and compactor filters are left out on purpose, since the item does not lie there. Chests keep only the
 name and id of an item, so an enchantment does not find a book in a chest.
 
@@ -2184,7 +2187,9 @@ under 8 KB. Pages saved by earlier versions still load. Until such a page is ope
 card says "names only".
 
 Not verified yet: Rift Storage's page size and titles on the live server (`menu.storage.rift_page`, optional
-playtest step `storage-search`).
+playtest step `storage-search`), and the Hunting Toolkit and Huntaxe menus: no recording has them, their titles come from
+SkyHanni and SkyOcean. A Huntaxe menu with more than one other item is not read, since that is a recipe or an upgrade
+(optional step `hunting-tools`).
 
 ## Last storage page (`items.last_storage`)
 

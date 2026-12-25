@@ -1242,6 +1242,31 @@
           "optional": true
         },
         {
+          "id": "hunting-tools",
+          "title": "Hunting tools in the search",
+          "where": "Anywhere, with a Hunting Toolkit and a Huntaxe",
+          "todo": [
+            "Open your Hunting Toolkit",
+            "Open your Huntaxe's own menu",
+            "Open every page of your Hunting Box",
+            "Type /sbu storage and a tool, the absorbed weapon, a shard"
+          ],
+          "judge": [
+            "Each is found in the right place",
+            "Counts of shards match the box",
+            "Note the title of the Huntaxe menu",
+            "Take the weapon out: it is gone from the search"
+          ],
+          "features": [
+            "item-storage"
+          ],
+          "enable": [
+            "items.storage",
+            "foraging.hunting_box"
+          ],
+          "optional": true
+        },
+        {
           "id": "compactor",
           "title": "Compactor and deletor contents",
           "where": "Anywhere, with a Personal Compactor or Deletor",
@@ -7048,6 +7073,36 @@
           "enable": [
             "foraging.attributes",
             "foraging.hunting_box"
+          ],
+          "optional": true
+        },
+        {
+          "id": "shard-goals",
+          "title": "Shard goals",
+          "where": "Galatea, with a lasso",
+          "todo": [
+            "Open your Hunting Box and the Attribute Menu",
+            "Press F7 over two shards you can catch here",
+            "Hover a line of the goal list, click one",
+            "Catch one of them, then warp",
+            "Syphon one of them"
+          ],
+          "judge": [
+            "Have and need match the menus",
+            "The list does not cover the item tooltip",
+            "Who drops it is right, note a wrong one",
+            "The card counts the catch once, then goes",
+            "Pickup log shows the shard once, if you use it"
+          ],
+          "features": [
+            "hunt-shards",
+            "hunt-box"
+          ],
+          "enable": [
+            "foraging.shard_goals",
+            "foraging.shards",
+            "foraging.hunting_box",
+            "foraging.attributes"
           ],
           "optional": true
         },
