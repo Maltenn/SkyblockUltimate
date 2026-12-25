@@ -185,7 +185,8 @@ The card ranks the top two by votes from Hypixel's public election data. Enable 
 tab widget for more recent percentages. Each visible percentage replaces that candidate's
 API estimate. Missing vote totals leave the lead unknown. Voting in year Y opens on Late
 Summer 27 and ends on Late Spring 27 of Y+1. The special every eight years is a prediction
-from the [calendar cycle](game/islands-events-mayors.md#4-mayors-ministers-elections).
+from the [calendar cycle](game/islands-events-mayors.md#4-mayors-ministers-elections); the card
+names it as the game does, by the year the ballot closes (`Derpy Y537` opens in Year 536).
 
 Jerry's timer runs without a Calendar visit. His borrowed perks change every six hours,
 with four hours in the last step. Opening Calendar and Events can identify the borrowed
@@ -1157,7 +1158,8 @@ Rift and dungeons. Elsewhere it appears for a missing or low God Potion, an inco
 a visible timer within ten minutes or an earlier configured warning. A healthy God Potion
 with over a day left and no upcoming expiry leaves the screen clear.
 
-The God Potion stands for its bundled effects. Mixins such as Hot Chocolate pause while
+The God Potion stands for its bundled effects. `/effects` lists them one by one with the
+same time left, so four or more with one time are read as the God Potion. Mixins such as Hot Chocolate pause while
 it is off. Other timers, including Pest Repellent and unfamiliar names, run independently.
 The Cookie Buff stays with Cookie and Bits. Open `/effects` for exact times; the footer's whole days never replace a counted time that fits them. Only an unfiltered,
 unpaged menu replaces the list. The footer count prompts you to open it if entries are missing.
@@ -1220,6 +1222,8 @@ updates every two ticks until the last row clears, then stops scheduling work.
 
 The action bar confirms mana uses. We match the ability name to the held item's lore, keeping
 each ability's costs and cooldown together. No known duration means no estimated timer.
+The Gyrokinetic Wand's Gravity Storm has no mana line any more, so its sound starts the timer while the wand is held;
+another player's pull nearby at that moment starts it too.
 Plain right-clicks can start a no-mana ability with a lore cooldown. Soulflow is separate.
 Chat about cooldowns or depleted charges replaces the remaining time and can recover a
 missed use. We prefer a single active timer for the held item, then a unique eligible lore

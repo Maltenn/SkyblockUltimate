@@ -302,8 +302,8 @@ public final class PersonalSecrets implements Feature {
         }
         mySecrets.set((long) run.ledger.mine());
         mySource.set(run.ledger.source());
-        others.set((long) run.ledger.others());
-        if (run.ledger.team() > 0) myShare.set(share());
+        if (run.ledger.known()) others.set((long) run.ledger.others());
+        if (run.ledger.known() && run.ledger.team() > 0) myShare.set(share());
         else myShare.clear();
         show.set(settings.get(HUD));
     }
@@ -320,6 +320,8 @@ public final class PersonalSecrets implements Feature {
         run.finished = true;
         stopWatching();
         cancelTimeout();
+        // Neither the tab list nor the summary was readable: no run of 0 secrets.
+        if (!run.ledger.known() && !run.ledger.source().equals("hypixel")) return;
         boolean improved = history.record(floor, run.ledger.mine());
         history.tracker().setLabel("last", Integer.toString(run.ledger.mine()));
         boolean settled = run.ledger.source().equals("hypixel");
@@ -329,11 +331,12 @@ public final class PersonalSecrets implements Feature {
         publish();
         String display = floor.toUpperCase(Locale.ROOT);
         triggers.fire(Id.of("dungeon.my_secrets_final"), Map.of("floor", display, "secrets", (long) run.ledger.mine(),
-                "team", (long) run.ledger.team(), "party", (long) party, "share", share(),
+                "team", run.ledger.known() ? (long) run.ledger.team() : 0L, "party", (long) party, "share", run.ledger.known() ? share() : 0L,
                 "source", run.ledger.source(), "best", Boolean.toString(improved)));
         if (settings.get(SUMMARY_CHAT)) {
-            alerts.chat("Secrets: you " + (settled ? "" : "~") + run.ledger.mine() + " of " + run.ledger.team()
-                    + (run.ledger.team() > 0 ? " (" + share() + "%)" : "") + " · " + display + " avg "
+            alerts.chat("Secrets: you " + (settled ? "" : "~") + run.ledger.mine()
+                    + (run.ledger.known() ? " of " + run.ledger.team() : "")
+                    + (run.ledger.known() && run.ledger.team() > 0 ? " (" + share() + "%)" : "") + " · " + display + " avg "
                     + String.format(Locale.ROOT, "%.1f", history.average(floor).orElse(0))
                     + (improved ? " · new best" : ""));
         }

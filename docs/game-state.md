@@ -522,7 +522,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `sidebar.city.fight` | observed | SkyHanni SlayerApi.kt · `Slay the boss!` |
 | `menu.calendar.day` | observed | SkyHanni CalendarApi.kt · `Day 3`. The stack count as day remains UNVERIFIED. |
 | `menu.calendar.timer` | observed | Skyblocker DateCalculatorTooltip.java, SkyHanni CalendarApi.kt and recorded menus · `Starts in: 44h`, `Ends in: 23h`, `All day: Traveling Zoo (40h)` |
-| `menu.calendar.zoo_day` | observed | SkyHanni CalendarApi.kt · `All day: Traveling Zoo (40h)`, or without a countdown |
+| `menu.calendar.zoo_day` | observed | SkyHanni CalendarApi.kt · `All day: Traveling Zoo (40h)`, or without a countdown; near days as `(04h 36m 05s)`, from the festival lines of 2026-12-14 |
 | `menu.calendar` | verified | testkit recordings/live · `Calendar and Events` |
 | `menu.stash` | observed | Skyblocker ChestValue.java · `View Stash` |
 | `menu.fast_travel` | verified | testkit recordings/live · `Fast Travel` · Skyblocker FastTravelMenu.java |
@@ -705,6 +705,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `sidebar.world.rift_race_area` | observed | SkyHanni RiftApi.kt inWestVillage · West Village or Infested House on `rift` (`the_rift`). |
 | `actionbar.race` | observed | SkyHanni DungeonsRaceGuide.kt · `PRECURSOR RUINS RACE 00:05.443` sets `skyblock.race` and `skyblock.race_millis` until three missed bars or leaving SkyBlock. No reference reads Dungeon Hub race finish or cancel lines. |
 | `actionbar.rift_combo` | observed | SkyHanni SunGeckoHelper.kt · Two groups of five squares around the multiplier. Each reading posts `ComboBar` including repeats. Filled counts black squares of any colour. Green counts §a squares, or −1 without colours. Its timing meaning is inferred. |
+| `actionbar.room_secrets` | observed | Skyblocker Room.java, Odin ActionBarListener.kt, NoammAddons ActionBarParser.kt · `6/10 Secrets` posts `SecretsShown`, every bar, and sets `skyblock.room_secrets_found` and `skyblock.room_secrets_total` until three bars without it. Just after a door it may still be the last room's |
 | `actionbar.treasure_distance` | observed | SkyHanni MetalDetectorSolver.kt · `TREASURE: 79.2m`, `TREASURE: 5m` (every segment, including repeats) |
 | `actionbar.ability_used` | observed | Skyblocker StatusBarTracker.java, StatusBarTrackerTest.java · `-24 Mana (Instant Transmission)`, `-300 Mana (Wither Impact)`. Check U+E003 after or instead of Mana. One event per distinct consecutive segment |
 | `cooldowns.lore_ability` | observed | `Ability: Instant Transmission  RIGHT CLICK`, `⦾ Item Ability: Ether Transmission  SNEAK RIGHT CLICK` · Skyblocker ItemAbility.java |
@@ -1436,7 +1437,8 @@ See the [source table](#everyday-pattern-sources) and [Active effects](everyday.
 
 | Key | Expected input |
 | --- | --- |
-| `effects.remaining`, `effects.partial` | `Remaining: 1h 23m 45s`, filter or page controls in `menu.effects` |
+| `effects.remaining`, `effects.infinite` | `Remaining: 1h 23m 45s`, or `Infinite` in its place, in `menu.effects` |
+| `effects.active_count` | VERIFIED · `Currently Active: 35` in `menu.effects`, also on a page or under a filter that lists fewer · live recording 2026-12-14 |
 | `effects.tab` | observed · `God Potion: 4d`, `Agility IV 12:34` or `Hot Chocolate 1h 2m` · SkyHanni EffectApi.kt |
 | `effects.footer_header`, `effects.footer_count` | `Active Effects:` and `You have 10 non-god effects.` |
 | `effects.footer_god`, `effects.footer_hint` | VERIFIED · `You have a God Potion active! 4 days` and `Use "/effects" to see them!` · live recordings 2026-12-14 and -17, SkyHanni TabListReader.kt (`12 Hours`) |
@@ -2293,6 +2295,8 @@ they identify real members, leaving one outsider. All examples await a room reco
 | `chat.dungeon.quiz.correct` | observed | Skyblocker Trivia.java — Statue confirms question `number` (1–3) answered correctly |
 | `chat.dungeon.quiz.done` | observed | Skyblocker Trivia.java — Statue announces all questions answered or test passed |
 | `chat.dungeon.quiz.failed` | observed | Skyblocker Trivia.java — Statue reports a wrong answer or failed test |
+| `chat.dungeon.quiz.start` | observed | Odin QuizSolver.kt — Oruo's greeting, the first question comes 11 seconds later |
+| `chat.dungeon.quiz.more` | observed | Odin QuizSolver.kt — `2 questions left...` or `One more question!`, the next one comes 5 seconds later |
 | `chat.dungeon.quiz.statue` | observed | Skyblocker Trivia.java — Any line from Oruo or Ouro the Omniscient |
 | `chat.dungeon.quiz.q_watcher` | observed | Skyblocker Trivia.java — Watcher status |
 | `chat.dungeon.quiz.a_watcher` | observed | Skyblocker Trivia.java — Stalker |
@@ -2881,6 +2885,9 @@ These keys are local to `items.ah_search`. Result titles reuse `menu.ah_compare.
 | `lore.saver.cooldown` | observed | Odin InvincibilityTimer.kt (mask lore line) (audit 2026-12-21) · `Cooldown: 360s` with whole seconds captured as `seconds` |
 | `chat.dungeon.f7.storm_defeated` | observed | Skyblocker GoldorWaypointsManager.java — Storm says he stood no chance or his son died by your hands |
 | `chat.dungeon.f7.storm_charge` | observed | Odin TickTimers.kt — Storm calls ENERGY or THUNDER, 55 ticks before the purple pillar crush |
+| `chat.dungeon.f7.necron_drop` | observed | OdinLegacy TickTimers.kt — `[BOSS] Necron: I'm afraid, your journey ends now.` 60 ticks before the drop |
+| `chat.dungeon.m7.dragon_counted` | observed | OdinLegacy WitherDragons.kt — `[BOSS] Wither King: Oh, this one hurts!`, `I have more of those.` or `My soul is disposable.` |
+| `chat.dungeon.m7.relic_picked` | observed | NoammAddons M7Relics.kt — `Notch picked the Corrupted Green Relic!` with the colour captured |
 | `chat.dungeon.f7.necron_intro` | unverified | no reference — Necron opens with “Finally, I heard so much about you” |
 
 ## Golden Fish (#517)
@@ -3094,7 +3101,8 @@ auction chat, sack and action bar entries appear in the domain tables above.
 | `effects.moby_duck_expired` | observed | Feesh ConsumablesTimer.kt |
 | `effects.salt_expired` | observed | Feesh SaltExpiredAlert.kt |
 | `effects.remaining` | observed | SkyHanni EffectApi.kt |
-| `effects.partial` | observed | SkyHanni EffectApi.kt |
+| `effects.active_count` | VERIFIED | live recording 2026-12-14 |
+| `effects.infinite` | VERIFIED | live recording 2026-12-14 |
 | `effects.footer_count` | observed | SkyHanni EffectApi.kt |
 | `effects.footer_header` | observed | SkyHanni EffectApi.kt |
 | `effects.footer_god` | VERIFIED | live recordings 2026-12-14 and -17, SkyHanni TabListReader.kt |
@@ -3104,7 +3112,6 @@ auction chat, sack and action bar entries appear in the domain tables above.
 | `effects.mixin_extended` | observed | SkyHanni EffectApi.kt · mixin extension chat; extends the mixin timer (new 2026-12-21) |
 | `effects.tier` | observed | SkyHanni EffectApi.kt |
 | `effects.potion` | unverified | no reference |
-| `effects.prefix` | observed | SkyHanni EffectApi.kt |
 | `chat.diana.spade` | unverified | no reference |
 | `chat.diana.griffin` | observed | SBO PetReader.kt |
 | `pet.combat.extinguish_wisp` | observed | SkyHanni GeorgeHelper.kt needed-pet.loreline and Skysoft pets.json (Frost Wisp, Glacial Wisp, Subzero Wisp) |
@@ -3834,7 +3841,7 @@ Reuses `menu.experiment.addon`, `menu.experiment.chrono_watch`, `menu.experiment
 | `chat.dungeon.kuudra_down` | OBSERVED | SkyHanni KuudraApi.kt · `KUUDRA DOWN!` |
 | `menu.dungeon.kuudra_chest` | OBSERVED | SkyHanni KuudraApi.kt (kuudrachest), Skyblocker ChestValue.java · `Paid Chest`, `Paid Chest Chest`, `Free Chest`, `Free Chest Chest` |
 | `chat.dungeon.kuudra_supplies_done` | observed | Odin SplitsManager.kt, KuudraUtils.kt (audit 2026-12-21) · `[NPC] Elle: OMG! Great work collecting my supplies!` |
-| `chat.dungeon.kuudra_stunned` | unverified | no reference · `[NPC] Elle: That looks like it hurt! Quickly, while Kuudra is distracted shoot him with the Ballista!` |
+| `chat.dungeon.kuudra_stunned` | observed | Odin SplitsManager.kt (pods), Elle's line has no reference · `Player1 destroyed one of Kuudra's pods!` |
 
 ## Kuudra spots
 
@@ -4054,7 +4061,7 @@ keys need recordings. The shared Time Left line is read only alongside a game ti
 | `menu.everyday.carnival_perk` | OBSERVED | SkyHanni EssenceShopHelper.kt essence.upgrade | `Forbidden Speed III` |
 | `menu.everyday.carnival_tokens_item` | OBSERVED | SkyHanni CurrencyApi.kt carnivaltoken.item | `Carnival Tokens` |
 | `menu.everyday.carnival_tokens_owned` | OBSERVED | SkyHanni CurrencyApi.kt carnivaltoken.amount | `Your Tokens: 2,136` |
-| `menu.everyday.carnival_perk_cost` | OBSERVED | SkyHanni SkyblockCurrency.kt and LoreCostUtils.kt | `Cost: 1,000 Carnival Tokens` |
+| `menu.everyday.carnival_perk_cost` | UNVERIFIED | Built from SkyHanni SkyblockCurrency.kt and LoreCostUtils.kt | `Cost: 1,000 Carnival Tokens` |
 
 | Game data, all UNVERIFIED until playtest | Source |
 | --- | --- |
@@ -4106,6 +4113,7 @@ Read only `DUNGEONBREAKER` lore, stopping at the first charge line under 100 cha
 | --- | --- | --- |
 | `lore.dungeons.breaker_charges` | VERIFIED | our recording (Auctions Browser), Odin BreakerDisplay.kt chargesRegex · `Charges: 17/20⸕`. Also accepts U+E015, either glyph spaced, or no glyph. |
 | `chat.dungeons.breaker_empty` | OBSERVED | Skyblocker DungeonBreakerFilter.java · `You don't have enough charges to break this block right now!` |
+| `chat.dungeons.breaker_forbidden` | OBSERVED | Skyblocker DungeonBreakerFilter.java · `A mystical force prevents you digging there!`, also `from digging that block` and `digging in this room` |
 | `lore.dungeons.breaker_recharge` | VERIFIED | our recording (Auctions Browser) · `10s. 2⸕ charges are regenerated each`, not used for the estimate. |
 ## Rabbit collection
 
@@ -4328,6 +4336,7 @@ but no example strings, so the examples are ours and each source says "pattern o
 | Pattern | Confidence | Source · example |
 | --- | --- | --- |
 | `tab.garden.visitor_queue_full` | observed | SkyHanni GardenVisitorTimer.kt and our recording of 2026-12-14 · `Queue Full!` |
+| `tab.garden.visitors_locked` | observed | SkyHanni GardenVisitorTimer.kt · `Not Unlocked!` |
 | `tab.garden.pest_cooldown` | observed | SkyHanni PestSpawnTimer.kt · `READY`, `1m 58s`, `1m`, `58s`, `MAX PESTS` (the last also in our recording) |
 | `sidebar.garden.sowdust` | observed | SkyHanni ScoreboardPattern.kt and our live recording · `Sowdust: 116,235,794`, `Sowdust: 30.1M (+798)` |
 | `item.garden.filter_season` | observed | Our recording of 2026-12-14 · `✦ Winter`, `✧ Spring` |

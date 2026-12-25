@@ -31,7 +31,13 @@ final class TermSections {
             if (number > 0) number++;
             start = null;
             gate = false;
-        } else if (done < previous || previous > 0 && total != previousTotal) {
+        } else if (done < previous) {
+            // From one /7 to the next: three to four, or after missing all of section two unknown.
+            if (number == 2 || number == 4) return false;
+            number = number == 1 ? 0 : 4;
+            start = null;
+            gate = false;
+        } else if (previous > 0 && total != previousTotal) {
             return false;
         }
         if (number == 0 && total == 8) number = 2;

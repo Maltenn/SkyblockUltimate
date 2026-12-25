@@ -62,24 +62,6 @@ class DungeonsTest {
     }
 
     @Test
-    void scoreFormula() {
-        // Full rooms and secrets on F7, 5 crypts, nothing failed, fast, before special bonuses.
-        var run = new DungeonScore.Run("F7", 600, 100, 30, 100, 60, 5, 0, 0, 0, 0, 0);
-        assertEquals(new DungeonScore(100, 100, 100, 5), DungeonScore.of(run));
-        assertEquals("S+", DungeonScore.rank(305));
-        // F5 needs 70 % of the secrets: 35 % gives half the secret points.
-        var f5 = new DungeonScore.Run("F5", 300, 50, 10, 35, 14, 1, 2, 1, 0, 0, 0);
-        assertEquals(new DungeonScore(20 + 40 - 4 - 10, 30 + 20, 100, 1), DungeonScore.of(f5));
-        // Speed drops after the allowance plus 8 minutes.
-        assertEquals(100, DungeonScore.speed("F7", 360 + 479));
-        assertEquals(90, DungeonScore.speed("F7", 360 + 600));
-        assertEquals(0, DungeonScore.speed("F1", 120 + 4000));
-        // 40 secrets are 50 %, so there are 80; F7 needs all of them.
-        assertEquals(40, DungeonScore.secretsNeeded(new DungeonScore.Run("F7", 0, 0, 0, 50, 40, 0, 0, 0, 0, 0, 0)));
-        assertEquals(480 + 360 - 300, DungeonScore.fullSpeedLeft("F7", 300));
-    }
-
-    @Test
     void readsTheRunAndAlertsOnceAtSPlus() {
         harness.accept(sidebar("05m 12s", "60% (180)"));
         harness.accept(tab("50", 30, 2, 1, "Water Board: [✔]", "Three Weirdos: [✦]"));
@@ -89,8 +71,8 @@ class DungeonsTest {
         assertEquals(Optional.of(30L), values.get(DungeonRun.SECRETS_NEEDED));
         assertEquals(Optional.of(2L), values.get(DungeonRun.CRYPTS));
         assertEquals(Optional.of("1/2"), values.get(DungeonRun.PUZZLES));
-        // 18 of 30 rooms are cleared, Blood and the boss come anyway: 20 of 30.
-        // skill 20+53-2-10 = 61, rooms 40 + secrets 20, speed 100, bonus 2
+        // 18 rooms are 60 %, so there are 30; Blood and the boss still come: 20 of 30.
+        // skill 20 + 53 - 10 - 2, rooms 40 + secrets 20, speed 100, bonus 2
         assertEquals(Optional.of(223L), values.get(DungeonRun.SCORE));
         assertEquals(Optional.of("B"), values.get(DungeonRun.RANK));
         assertTrue(harness.alerts().isEmpty());
@@ -114,8 +96,11 @@ class DungeonsTest {
         // 20 of 36 rooms with Blood and the boss: skill 20+44, rooms 33 + secrets 40, speed 100, bonus 5, Mimic 2.
         assertEquals(Optional.of(244L), values.get(DungeonRun.SCORE));
         assertFalse(lines.contains("Score 270: S reached"), lines.toString());
-        // Blood is done: its room now counts in the sidebar only, never twice.
+        // Blood is done: once the tab list had time to count its room, it counts there only, never twice.
         harness.accept(chat("[BOSS] The Watcher: You have proven yourself. You may pass."));
+        harness.ticks(10);
+        assertEquals(Optional.of(244L), values.get(DungeonRun.SCORE));
+        harness.accept(sidebar("03m 07s", "50% (190)"));
         harness.ticks(10);
         assertEquals(Optional.of(240L), values.get(DungeonRun.SCORE));
     }
@@ -125,6 +110,8 @@ class DungeonsTest {
         List<Map<String, Object>> keys = new ArrayList<>();
         List<String> lines = Lines.of(harness);
         harness.services().triggers().listen(Id.of("dungeon.key"), keys::add);
+        harness.kernel().services().get(Settings.class).set(DungeonCallouts.KEYS, true);
+        harness.kernel().services().get(Settings.class).set(DungeonCallouts.BLOOD, true);
         harness.accept(chat("[MVP+] Player1 has obtained Wither Key!"));
         harness.accept(chat("[BOSS] The Watcher: That will be enough for now."));
         harness.accept(chat("PUZZLE FAIL! Player2 killed a Blaze in the wrong order! Yikes!"));

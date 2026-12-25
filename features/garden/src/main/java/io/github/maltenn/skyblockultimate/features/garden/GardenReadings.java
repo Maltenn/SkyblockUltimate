@@ -55,7 +55,7 @@ final class GardenReadings {
                 var waiting = Visitors.waiting(w);
                 count.set(Visitors.count(w, waiting));
                 names.set(String.join(", ", waiting));
-                var coming = w.value("Next Visitor");
+                var coming = Visitors.next(w);
                 set(next, coming);
                 full.set(Visitors.full(coming));
             }));

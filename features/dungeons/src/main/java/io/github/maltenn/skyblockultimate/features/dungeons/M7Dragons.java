@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.hud.*;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
@@ -18,6 +19,9 @@ import java.util.*;
 
 @RegisterFeature(id = "dungeons.m7_dragons", islands = {"dungeon"}, enabledByDefault = true)
 public final class M7Dragons implements Feature {
+    private static final String ICE = "minecraft:packed_ice";
+    /** What a Blessing of Time adds to Power when a party decides about a split. */
+    private static final double TIME_POWER = 2.5;
     private static final String ID = "dungeons.m7_dragons";
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<Boolean> BOXES = Setting.toggle(ID + ".boxes", true);
@@ -29,11 +33,16 @@ public final class M7Dragons implements Feature {
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false);
     public static final Setting<Boolean> KILL_LINE = Setting.toggle(ID + ".kill_line", false).more();
     public static final Setting<String> UNIT = Setting.choice(ID + ".unit", "seconds", "seconds", "ticks").more();
-    public static final Setting<String> ORDER = Setting.text(ID + ".order", DragonKind.DEFAULT);
+    public static final Setting<String> ORDER = Setting.text(ID + ".order", DragonKind.SPLIT);
+    public static final Setting<String> TOGETHER = Setting.text(ID + ".together", DragonKind.TOGETHER).more();
     public static final Setting<String> SIDE = Setting.choice(ID + ".side", "auto", "auto", "first", "second", "none");
     public static final Setting<String> HEALER_SIDE = Setting.choice(ID + ".healer_side", "first", "first", "second");
     public static final Setting<Long> SPLIT_TICKS = Setting.wholeNumber(ID + ".split_ticks", 10, 0, 40);
-    public static final Setting<Long> SPLIT_POWER = Setting.wholeNumber(ID + ".split_power", 0, 0, 100);
+    public static final Setting<Long> SPLIT_POWER = Setting.wholeNumber(ID + ".split_power", 22, 0, 100);
+    public static final Setting<Long> SPLIT_PURPLE = Setting.wholeNumber(ID + ".split_power_purple", 19, 0, 100).more();
+    public static final Setting<Boolean> MISSED_LINE = Setting.toggle(ID + ".missed_line", true).more();
+    public static final Setting<Boolean> SPRAY = Setting.toggle(ID + ".spray", true).more();
+    public static final Setting<Boolean> HIDE_TINT = Setting.toggle(ID + ".hide_tint", true);
 
     static final ValueKey<String> PRIORITY = ValueKey.of("dungeon.dragon_priority", String.class);
     static final ValueKey<Long> PRIORITY_TICKS = ValueKey.of("dungeon.dragon_priority_ticks", Long.class);
@@ -44,6 +53,8 @@ public final class M7Dragons implements Feature {
     static final ValueKey<Double> LAST_SECONDS = ValueKey.of("dungeon.dragon_last_seconds", Double.class);
     static final ValueKey<Double> BEST = ValueKey.of("dungeon.dragon_best", Double.class);
     static final ValueKey<DragonCard> CARD = ValueKey.of("dungeon.dragon_card", DragonCard.class);
+    static final ValueKey<Long> DONE = ValueKey.of("dungeon.dragons_done", Long.class);
+    static final ValueKey<Long> TIME = ValueKey.of("dungeon.blessing_time", Long.class);
     static final ValueKey<Long> POWER = ValueKey.of("dungeon.blessing_power", Long.class);
 
     private FeatureContext context;
@@ -73,7 +84,12 @@ public final class M7Dragons implements Feature {
                 .content(v -> v.get(CARD).map(DragonCard::render).orElse(Element.EMPTY))
                 .preview(CARD, DragonCard.preview()).build()));
         var chat = context.service(ChatPatterns.class);
-        context.own(chat.on(context.featureId(), SplitCues.NECRON.cue(), m -> enter()));
+        context.own(chat.on(context.featureId(), SplitCues.NECRON.cue(), m -> enter(true)));
+        context.own(chat.on(context.featureId(), DragonPatterns.ADMITTED, m -> {
+            if (phase == null) return;
+            phase.board.admitted(phase.now());
+            phase.flush();
+        }));
         context.own(chat.on(context.featureId(), SplitCues.END, m -> {
             ended = true;
             stop();
@@ -87,11 +103,12 @@ public final class M7Dragons implements Feature {
         context.on(ParticleSent.class, p -> {
             if (p.count() != 20 || phase == null || !phase.packets || !DragonSpawn.isSpawn(p)) return;
             var k = DragonKind.atParticle(Math.rint(p.position().x()), Math.rint(p.position().z()));
-            if (k != null) phase.spawn(k);
+            if (k != null) phase.spawn(k, DragonSpawn.high(p));
         });
         context.on(BlockChanged.class, e -> {
-            if (phase != null && "minecraft:air".equals(e.to())) {
-                phase.board.statue(e.position());
+            if (phase != null && "minecraft:air".equals(e.to())
+                    && phase.board.statue(e.position(), phase.now())) {
+                phase.redraw = true;
                 phase.flush();
             }
         });
@@ -102,8 +119,9 @@ public final class M7Dragons implements Feature {
             }
         });
         context.own(values.observe(POWER, v -> configure()));
+        context.own(values.observe(TIME, v -> configure()));
         context.own(values.observe(Teammates.MY_CLASS, v -> configure()));
-        for (var key : List.of(ORDER, SIDE, HEALER_SIDE, SPLIT_TICKS, SPLIT_POWER, HUD, BOXES,
+        for (var key : List.of(ORDER, TOGETHER, SIDE, HEALER_SIDE, SPLIT_TICKS, SPLIT_POWER, SPLIT_PURPLE, HUD, BOXES,
                 UNIT, TIMERS, HEALTH_LABELS, GUIDE_LINE)) {
             context.own(settings.onChange(key, v -> configure()));
         }
@@ -133,15 +151,16 @@ public final class M7Dragons implements Feature {
         if (!ended && "M7".equals(run.floor()) && probe == null && phase == null) {
             probe = context.scheduler().every(20, () -> {
                 var p = context.service(PlayerPosition.class).feet().orElse(null);
-                if (p != null && p.y() < 45 && p.x() >= 0 && p.x() <= 115 && p.z() >= 40 && p.z() <= 140) enter();
+                if (p != null && p.y() < 45 && p.x() >= 0 && p.x() <= 115 && p.z() >= 40 && p.z() <= 140) enter(false);
             });
         }
     }
 
-    private void enter() {
+    /** @param whole seen from its first moment, so broken statues are all counted */
+    private void enter(boolean whole) {
         if (ended || phase != null || !"M7".equals(run.floor())) return;
         stop();
-        phase = new Phase();
+        phase = new Phase(whole);
         phase.start();
         configure();
         phase.refresh();
@@ -158,8 +177,12 @@ public final class M7Dragons implements Feature {
                 default -> "none";
             };
         }
-        if (values.get(POWER).orElse(0L) < settings.get(SPLIT_POWER)) side = "none";
-        phase.choice = new DragonBoard.Choice(DragonKind.order(settings.get(ORDER)), side, settings.get(SPLIT_TICKS));
+        phase.choice = new DragonBoard.Choice(DragonKind.order(settings.get(TOGETHER), DragonKind.TOGETHER),
+                DragonKind.order(settings.get(ORDER), DragonKind.SPLIT), side, settings.get(SPLIT_TICKS),
+                settings.get(SPLIT_POWER), settings.get(SPLIT_PURPLE));
+        phase.power = values.get(POWER)
+                .map(p -> OptionalDouble.of(p + (values.get(TIME).orElse(0L) > 0 ? TIME_POWER : 0)))
+                .orElse(OptionalDouble.empty());
         phase.redraw = true;
     }
 
@@ -176,12 +199,16 @@ public final class M7Dragons implements Feature {
         final ValuePublisher<Long> priorityHealth = own(values.publish(PRIORITY_HEALTH));
         final ValuePublisher<Long> alive = own(values.publish(ALIVE));
         final ValuePublisher<Long> spawning = own(values.publish(SPAWNING));
+        final ValuePublisher<Long> done = own(values.publish(DONE));
         final ValuePublisher<String> last = own(values.publish(LAST));
         final ValuePublisher<Double> lastSeconds = own(values.publish(LAST_SECONDS));
         final ValuePublisher<Double> best = own(values.publish(BEST));
         final ValuePublisher<DragonCard> card = own(values.publish(CARD));
         final WorldShapes.Handle marks = own(context.service(WorldShapes.class).add(List.of()));
+        final boolean whole;
         DragonBoard.Choice choice;
+        OptionalDouble power = OptionalDouble.empty();
+        Subscription ice, tint;
         boolean packets, redraw, danger;
         Vec3 feet;
         DragonKind target;
@@ -190,6 +217,8 @@ public final class M7Dragons implements Feature {
         final long[] displayed = new long[5];
         final Shape.Label[] labels = new Shape.Label[5];
         final Box[] positions = new Box[5];
+
+        Phase(boolean whole) { this.whole = whole; }
 
         <T extends Subscription> T own(T resource) {
             resources.add(resource);
@@ -204,18 +233,59 @@ public final class M7Dragons implements Feature {
             own(mobs.watchBodies(Set.of(DragonBoard.TYPE)));
             var blocks = context.service(BlockChanges.class);
             if (blocks.available()) own(blocks.watch(Set.of("minecraft:air")));
+            tint();
+            own(settings.onChange(HIDE_TINT, v -> tint()));
             own(context.scheduler().every(2, this::refresh));
         }
 
         @Override public void close() {
             for (var resource : resources.reversed()) resource.close();
+            if (ice != null) ice.close();
+            if (tint != null) tint.close();
+        }
+
+        void tint() {
+            if (tint != null) tint.close();
+            tint = settings.get(HIDE_TINT) ? context.service(RenderLimits.class).hideDragonTint() : null;
+        }
+
+        /** Ice Spray puts packed ice on stands around the dragon. Read only while a dragon could still get it. */
+        void spray() {
+            boolean open = false;
+            for (var k : DragonKind.ALL) open |= sprayable(board.get(k));
+            if (!open || !settings.get(SPRAY)) {
+                if (ice != null) ice.close();
+                ice = null;
+                return;
+            }
+            if (ice == null) {
+                ice = mobs.watchBlocks(Set.of(ICE));
+                return;
+            }
+            for (var block : mobs.blocks()) {
+                if (block.holder() != BlockSeen.Holder.WORN || !ICE.equals(block.block())) continue;
+                for (var k : DragonKind.ALL) {
+                    var s = board.get(k);
+                    if (!sprayable(s)) continue;
+                    var c = s.box.center();
+                    if (new Vec3(c.x(), s.box.min().y(), c.z()).distanceTo(block.position()) > 8) continue;
+                    s.sprayed = redraw = true;
+                    triggers.fire(Id.of("dungeon.dragon_sprayed"), Map.of("dragon", k.id));
+                }
+            }
+        }
+
+        static boolean sprayable(DragonBoard.Slot s) {
+            return s.state == DragonBoard.State.ALIVE && s.box != null && !s.sprayed;
         }
 
         double now() { return clock.since(anchor, time.millis()).ticks(); }
 
-        void spawn(DragonKind k) {
+        void spawn(DragonKind k, boolean high) {
             double now = now();
             if (board.spawn(k, now) == null) return;
+            board.get(k).high = high;
+            drain();
             redraw = true;
             update(now);
         }
@@ -226,12 +296,13 @@ public final class M7Dragons implements Feature {
             board.tick(now);
             board.bodies(mobs.bodies(), now);
             redraw |= before != board.order.size();
+            spray();
             drain();
             update(now);
         }
 
         void flush() {
-            if (board.changes.isEmpty()) return;
+            if (!redraw && board.changes.isEmpty() && board.verdicts.isEmpty()) return;
             drain();
             update(now());
         }
@@ -243,6 +314,16 @@ public final class M7Dragons implements Feature {
                 if (change.state() == DragonBoard.State.ALIVE) {
                     triggers.fire(Id.of("dungeon.dragon_spawned"), Map.of("dragon", change.kind().id));
                 } else killed(change);
+            }
+            while (!board.verdicts.isEmpty()) {
+                var verdict = board.verdicts.remove();
+                redraw = true;
+                if (whole) done.set((long) board.done());
+                triggers.fire(Id.of(verdict.counted() ? "dungeon.dragon_counted" : "dungeon.dragon_missed"),
+                        Map.of("dragon", verdict.kind().id));
+                if (!verdict.counted() && settings.get(MISSED_LINE)) {
+                    alerts.line(verdict.kind().label + " missed its statue, it spawns again", 4);
+                }
             }
         }
 
@@ -289,7 +370,7 @@ public final class M7Dragons implements Feature {
         }
 
         void update(double now) {
-            if (redraw) pick = board.priority(choice);
+            if (redraw) pick = board.priority(choice, power);
 
             target = pick.kind();
             boolean ticks = "ticks".equals(settings.get(UNIT));
@@ -332,7 +413,7 @@ public final class M7Dragons implements Feature {
                 else priority.set(target.id);
                 if (target == null || board.get(target).health <= 0) priorityHealth.clear();
                 else priorityHealth.set(board.get(target).health);
-                var next = settings.get(HUD) ? DragonCard.read(board, target, now, ticks) : null;
+                var next = settings.get(HUD) ? DragonCard.read(board, target, now, ticks, whole) : null;
                 if (next == null) card.clear();
                 else card.set(next);
             }
@@ -357,7 +438,8 @@ public final class M7Dragons implements Feature {
                 }
                 int i = k.ordinal();
                 if (labels[i] == null && slot.state == DragonBoard.State.SPAWNING && settings.get(TIMERS)) {
-                    labels[i] = new Shape.Label(k.spawn, DragonCard.timer(displayed[i], ticks), color, true, false);
+                    labels[i] = new Shape.Label(slot.high
+                            ? k.spawn.add(0, DragonSpawn.HIGH - DragonSpawn.LOW, 0) : k.spawn, DragonCard.timer(displayed[i], ticks), color, true, false);
                 }
                 if (labels[i] == null && settings.get(HEALTH_LABELS) && slot.health > 0) {
                     var center = slot.box.center();

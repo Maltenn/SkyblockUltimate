@@ -12,6 +12,8 @@ import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
+import io.github.maltenn.skyblockultimate.api.skyblock.ConnectionSample;
+import io.github.maltenn.skyblockultimate.api.skyblock.ServerHeartbeat;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabList;
@@ -49,6 +51,8 @@ public final class Quiz implements Feature {
     public static final ValueKey<String> ANSWER = ValueKey.of("dungeon.quiz_answer", String.class);
     public static final ValueKey<String> QUESTION = ValueKey.of("dungeon.quiz_question", String.class);
     public static final ValueKey<Long> ROUND = ValueKey.of("dungeon.quiz_round", Long.class);
+    /** Seconds until the next question. */
+    public static final ValueKey<Double> NEXT_IN = ValueKey.of("dungeon.quiz_next_in", Double.class);
     static final ValueKey<Card> CARD = ValueKey.of("dungeon.quiz_card", Card.class);
     private static final System.Logger LOG = System.getLogger(Quiz.class.getName());
 
@@ -67,18 +71,23 @@ public final class Quiz implements Feature {
     private Triggers triggers;
     private SkyblockState game;
     private InstantSource clock;
+    private Values values;
     private QuizFilter filter;
     private QuizButton button;
     private ValuePublisher<String> state;
     private ValuePublisher<String> answer;
     private ValuePublisher<String> question;
     private ValuePublisher<Long> number;
+    private ValuePublisher<Double> nextIn;
     private ValuePublisher<Card> card;
+    private final TickClock ticks = new TickClock();
+    private long asked;
+    private int wait;
     private final PuzzleRows puzzleRows = new PuzzleRows();
     private TabList previous;
     private boolean tabSeen;
     private boolean listed;
-    private boolean finished;
+    private final PuzzleEnd end = new PuzzleEnd();
     private int index = 1;
     private QuizRound round = new QuizRound();
     private boolean published;
@@ -97,11 +106,12 @@ public final class Quiz implements Feature {
         triggers = context.service(Triggers.class);
         game = context.service(SkyblockState.class);
         clock = context.service(InstantSource.class);
-        var values = context.service(Values.class);
+        values = context.service(Values.class);
         state = context.own(values.publish(STATE));
         answer = context.own(values.publish(ANSWER));
         question = context.own(values.publish(QUESTION));
         number = context.own(values.publish(ROUND));
+        nextIn = context.own(values.publish(NEXT_IN));
         card = context.own(values.publish(CARD));
         context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.quiz").takesTurns("dungeons.score", 50).name("Quiz")
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 170)).show(Show.ALWAYS)
@@ -118,13 +128,16 @@ public final class Quiz implements Feature {
             if (run.update(DungeonText.lines(event.sidebar())) && hadFloor) {
                 clear();
                 previous = game.tabList();
-                finished = false;
+                end.clear();
                 tabSeen = false;
                 listed = false;
             }
         });
         context.on(TabWidgetChanged.class, event -> tab());
         context.scheduler().every(5, this::tab);
+        context.scheduler().every(2, this::count);
+        context.on(ConnectionSample.class, sample -> ticks.accept(sample, clock.millis()));
+        context.on(ServerHeartbeat.class, beat -> ticks.accept(beat, clock.millis()));
         tab();
     }
 
@@ -143,6 +156,8 @@ public final class Quiz implements Feature {
             }
         }
         context.own(chat.on(owner, QuizData.OPTION, m -> option = m));
+        context.own(chat.on(owner, QuizData.START, m -> countdown(220)));
+        context.own(chat.on(owner, QuizData.MORE, m -> countdown(100)));
         context.own(chat.on(owner, QuizData.VOTE, m -> vote = m));
         context.own(chat.on(owner, QuizData.CORRECT, m -> correct = m));
         context.own(chat.on(owner, QuizData.DONE, m -> terminal = "done"));
@@ -159,12 +174,13 @@ public final class Quiz implements Feature {
     }
 
     private boolean active() {
-        return !finished && (listed || !tabSeen);
+        return !end.over() && (listed || !tabSeen);
     }
 
     private void tab() {
         var current = game.tabList();
-        if (finished || current == previous) return;
+        if (end.reopened(current, puzzleRows, CluePatterns.QUIZ.compiled())) previous = null;
+        if (end.over() || current == previous) return;
         previous = current;
         tabSeen |= !current.equals(TabList.EMPTY);
         for (String statusLine : puzzleRows.read(current, DungeonText.PUZZLE.compiled(), CluePatterns.QUIZ.compiled())) {
@@ -173,6 +189,7 @@ public final class Quiz implements Feature {
             listed = true;
             if (!"✦".equals(statusLine)) {
                 finish("✔".equals(statusLine) ? "done" : "failed", seen);
+                end.shown();
             } else if (!published) {
                 waiting();
             }
@@ -207,6 +224,26 @@ public final class Quiz implements Feature {
                 waiting();
             }
         }
+    }
+
+    private void countdown(int length) {
+        if (!active()) return;
+        asked = clock.millis();
+        wait = length;
+        ticks.since(asked, asked);
+        count();
+    }
+
+    private void count() {
+        if (wait == 0) return;
+        double left = wait - ticks.since(asked, clock.millis()).ticks();
+        if (left <= 0 || round.entry() != null || published || !active()) {
+            wait = 0;
+            nextIn.clear();
+        } else {
+            nextIn.set(Math.ceil(left / 2) / 10);
+        }
+        updateCard();
     }
 
     private void waiting() {
@@ -273,7 +310,8 @@ public final class Quiz implements Feature {
         if (!active() || !settings.get(HUD) || (!listed && round.entry() == null && !published)) {
             card.clear();
         } else if (!published) {
-            card.set(new Card(index, round.entry() == null ? "" : round.slug(), "waiting", Tone.NEUTRAL));
+            card.set(new Card(index, round.entry() == null ? "" : round.slug(),
+                    values.get(NEXT_IN).map(s -> "in " + s + "s").orElse("waiting"), Tone.NEUTRAL));
         } else {
             card.set(new Card(index, round.slug(), round.answer().map(QuizRound.Option::label).orElse(round.state()),
                     round.answer().isPresent() ? Tone.ACCENT : Tone.WARNING));
@@ -281,8 +319,8 @@ public final class Quiz implements Feature {
     }
 
     private void finish(String outcome, boolean news) {
-        if (finished) return;
-        finished = true;
+        if (end.over()) return;
+        end.puzzle();
         state.set(outcome);
         if (news) triggers.fire(Id.of("dungeon.quiz_" + outcome), Map.of());
         clear();
@@ -302,6 +340,8 @@ public final class Quiz implements Feature {
         next();
         filter.reset();
         index = 1;
+        wait = 0;
+        nextIn.clear();
         number.clear();
         state.clear();
         card.clear();

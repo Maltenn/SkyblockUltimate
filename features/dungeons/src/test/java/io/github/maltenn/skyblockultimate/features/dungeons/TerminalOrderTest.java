@@ -125,6 +125,7 @@ class TerminalOrderTest {
         assertEquals(List.of(Map.of("terminal", "order", "seconds", 2.25, "total", 4L)), cleared);
         game.accept(new Facts.MenuClosed(1));
         inactive();
+        now = now.plusSeconds(1);
         open();
         contents(0);
         assertEquals(2, opened.size());
@@ -195,7 +196,59 @@ class TerminalOrderTest {
         assertEquals(1.0, cleared.getFirst().get("seconds"));
     }
 
-    /** The items arrive from the top: 57 of 1003 menus in our live recordings show half filled for one tick. */
+    private void click(int slot) {
+        game.kernel().events().post(new io.github.maltenn.skyblockultimate.api.item.MenuClick(slot, 0, now.toEpochMilli()));
+    }
+
+    @Test
+    void ownClicksMoveTheMarksAtOnceAndAQuickReopenGoesOn() {
+        var green = Optional.of(SlotDecoration.highlight(0x403adf86));
+        open();
+        contents(0);
+        click(10);
+        assertEquals(green, overlay(11));
+        click(11);
+        assertEquals(green, overlay(12));
+        assertEquals(3L, values.get(NEXT).orElseThrow());
+        click(13);
+        assertEquals(green, overlay(12), "a wrong click moves nothing");
+        // Hypixel closes and reopens the menu with only the first click done.
+        game.accept(new Facts.MenuClosed(1));
+        now = now.plusMillis(150);
+        open();
+        contents(1);
+        assertEquals(green, overlay(12));
+        contents(2);
+        assertEquals(green, overlay(12));
+        assertEquals(1, opened.size());
+        assertTrue(resets.isEmpty());
+        // The second click never arrives.
+        click(12);
+        assertEquals(green, overlay(13));
+        now = now.plusMillis(TermClicks.WAIT);
+        game.ticks(2);
+        assertEquals(green, overlay(12));
+        // Four predicted clicks are no solved terminal until the server says so.
+        click(12);
+        click(13);
+        assertEquals(0L, values.get(LEFT).orElseThrow());
+        assertTrue(cleared.isEmpty());
+        contents(4);
+        assertEquals(1, cleared.size());
+        // The next one, straight after.
+        game.accept(new Facts.MenuClosed(1));
+        now = now.plusSeconds(1);
+        open();
+        contents(0);
+        assertEquals(green, overlay(10));
+        assertEquals(2, opened.size());
+        settings.set(INSTANT, false);
+        click(10);
+        assertEquals(green, overlay(10));
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
+    /** The items arrive from the top: some menus in our live recordings show half filled for one tick. */
     private void framed(int slots, int done) {
         var items = new ArrayList<SlotItem>();
         for (int i = 0; i < slots; i++) {

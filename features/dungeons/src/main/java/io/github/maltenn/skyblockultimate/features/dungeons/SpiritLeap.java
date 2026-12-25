@@ -51,12 +51,15 @@ public final class SpiritLeap implements Feature {
     public static final Setting<String> CLASS_ORDER = Setting.text("dungeons.leap.class_order", LeapRoster.DEFAULT_ORDER).more();
     public static final Setting<Boolean> KEYS = Setting.toggle("dungeons.leap.keys", true);
     public static final Setting<Boolean> DEATHS = Setting.toggle("dungeons.leap.deaths", true);
+    public static final Setting<Boolean> ROOMS = Setting.toggle("dungeons.leap.rooms", true);
+    public static final Setting<Boolean> MAP = Setting.toggle("dungeons.leap.map", true);
     public static final Setting<Boolean> LAST = Setting.toggle("dungeons.leap.last", true).more();
     public static final ValueKey<Long> TARGETS = ValueKey.of("dungeon.leap_targets", Long.class);
     public static final ValueKey<String> LAST_LEAP = ValueKey.of("dungeon.last_leap", String.class);
 
     private final LeapRoster roster = new LeapRoster();
     private SkyblockState game;
+    private Values values;
     private InstantSource clock;
     private Settings settings;
     private Triggers triggers;
@@ -79,7 +82,7 @@ public final class SpiritLeap implements Feature {
         clock = context.service(InstantSource.class);
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
-        var values = context.service(Values.class);
+        values = context.service(Values.class);
         ready = context.own(values.publish(TARGETS));
         last = context.own(values.publish(LAST_LEAP));
         overlays = context.service(SlotOverlays.class);
@@ -111,7 +114,7 @@ public final class SpiritLeap implements Feature {
         context.on(MenuChanged.class, change -> update(change.opened()));
         subscribeChat(context);
         for (var setting : List.of(PANEL, SLOTS, SLOT_LEVEL, NUMBERS, DIM_UNAVAILABLE, CHIPS, KEYS, DEATHS,
-                LAST, SORT, CLASS_ORDER)) {
+                ROOMS, MAP, LAST, SORT, CLASS_ORDER)) {
             context.own(settings.onChange(setting, ignored -> {
                 if (menu == null) return;
                 // Both registries cache answers for identical contents.
@@ -219,10 +222,15 @@ public final class SpiritLeap implements Feature {
         if (!settings.get(PANEL)) return Element.EMPTY;
         var header = Ui.header("Spirit Leap", Ui.value(count(Status.READY) + "/" + targets.size()));
         long now = clock.millis();
-        return Ui.card(header, targets.stream().map(t -> row(roster.details(t, now))).toList());
+        // Hidden in the boss room, where the map says nothing any more.
+        var known = values.get(MapCard.KEY).orElse(null);
+        var rows = new ArrayList<Element>();
+        for (var t : targets) rows.add(row(roster.details(t, now), known));
+        if (known != null && settings.get(MAP)) rows.add(MapCard.picture(known.leaping()));
+        return Ui.card(header, rows);
     }
 
-    private Element row(Target t) {
+    private Element row(Target t, MapCard map) {
         var spans = new ArrayList<Span>();
         String role = t.cls().map(cls -> cls.display).orElse("?");
         if (t.level().isPresent()) role += " " + t.level().getAsInt();
@@ -233,6 +241,9 @@ public final class SpiritLeap implements Feature {
             spans.add(Span.of(" · Dead" + age, Tone.DANGER.text()));
         } else if (t.status() == Status.OFFLINE) {
             spans.add(Span.of(" · Offline", Tone.NEUTRAL.text()));
+        } else if (map != null && settings.get(ROOMS)) {
+            String where = map.where(t.name());
+            if (!where.isEmpty()) spans.add(Span.of(" · " + where, Tone.INFO.text()));
         }
         if (settings.get(KEYS)) {
             if (t.witherKeys() > 0) {

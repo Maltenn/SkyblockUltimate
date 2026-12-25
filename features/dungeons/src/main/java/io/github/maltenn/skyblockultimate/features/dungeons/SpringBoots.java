@@ -53,7 +53,7 @@ public final class SpringBoots implements Feature {
     private SpringHeights heights;
     private Subscription watch, timeout, sampling;
     private boolean maxor, boss, alerted, pinging;
-    private int displayed;
+    private int displayed, level;
     private long hideAt;
 
     @Override
@@ -80,7 +80,7 @@ public final class SpringBoots implements Feature {
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Spring Boots")
                 .placement(Placement.below(Id.of("dungeons.splits"), 4)).show(Show.WHEN_ACTIVE)
                 .activity(SpringCard.KEY).happening(v -> v.get(SpringCard.KEY).isPresent())
-                .content(SpringCard::content).preview(SpringCard.KEY, new SpringCard(6, 18.5, .8f, false))
+                .content(SpringCard::content).preview(SpringCard.KEY, new SpringCard(6, 18.5, false, .8f, false))
                 .build()));
 
         var chat = context.service(ChatPatterns.class);
@@ -185,6 +185,7 @@ public final class SpringBoots implements Feature {
             case NONE -> { return; }
             case STEP -> {
                 displayed = charge.steps();
+                level = charge.level();
                 hideAt = 0;
                 if (before == 0) alerted = false;
                 if (timeout == null) timeout = context.scheduler().every(1, this::checkTimeout);
@@ -271,8 +272,9 @@ public final class SpringBoots implements Feature {
         Double blocks = heights.blocks(count);
         if (blocks == null) height.clear();
         else height.set(blocks);
+        Double own = heights.blocks(displayed);
         if (displayed == 0 || !settings.get(HUD)) card.clear();
-        else card.set(new SpringCard(displayed, heights.blocks(displayed),
+        else card.set(new SpringCard(displayed, own == null ? SpringHeights.known(level) : own, own == null,
                 Math.min(1f, (float) displayed / target), maxor));
     }
 }

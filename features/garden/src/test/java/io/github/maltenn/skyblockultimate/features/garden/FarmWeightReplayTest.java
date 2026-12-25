@@ -33,8 +33,7 @@ class FarmWeightReplayTest {
     }
 
     private void open(String title, SlotItem... items) {
-        game.accept(new Facts.MenuOpened(1, GameText.of(title), 54));
-        game.accept(new Facts.MenuContents(1, List.of(items)));
+        game.menuInTwoParts(1, title, List.of(items));
     }
 
     private double weight(String suffix) {

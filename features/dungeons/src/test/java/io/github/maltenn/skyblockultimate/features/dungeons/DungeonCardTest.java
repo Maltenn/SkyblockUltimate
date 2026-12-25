@@ -49,6 +49,17 @@ class DungeonCardTest {
         assertSame(Element.EMPTY, DungeonRun.content(reader));
     }
 
+    /** A warning value holds a card up while nothing changes: the step below ❸ would pin it for the whole fight. */
+    @Test
+    void aShortMilestoneDoesNotHoldTheCardUpInTheBoss() {
+        clearing();
+        values.put(DungeonCard.STAGE, "boss");
+        values.put(ClassMilestone.STEP, 2L);
+        values.put(ClassMilestone.CARD, new MilestoneCard(2, false, DungeonClass.MAGE, 15_000_000L, true, false, null, null, null));
+        assertTrue(card().contains("Milestone "), card());
+        assertFalse(io.github.maltenn.skyblockultimate.core.ui.ElementLayout.warns(DungeonRun.content(reader)));
+    }
+
     @Test
     void clearingShowsWhatCanStillRaiseTheScore() {
         clearing();

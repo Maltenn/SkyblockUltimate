@@ -34,8 +34,7 @@ class MiningWeightReplayTest {
     }
 
     private void open(String title, List<SlotItem> items) {
-        game.accept(new Facts.MenuOpened(1, GameText.of(title), 54));
-        game.accept(new Facts.MenuContents(1, items));
+        game.menuInTwoParts(1, title, items);
     }
 
     private SlotItem icon(int slot, String id, String name, String line) {

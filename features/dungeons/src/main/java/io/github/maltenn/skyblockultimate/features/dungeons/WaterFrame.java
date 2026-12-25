@@ -7,9 +7,25 @@ import java.util.*;
 record WaterFrame(Vec3 origin, int dx, int dz) {
     static final String LEVER = "minecraft:lever";
     static final int SOURCE = 6;
+    private static final WaterFrame LEVERS = new WaterFrame(new Vec3(0, 0, 0), 0, 1);
     static final List<String> NAMES = List.of("Coal", "Gold", "Quartz", "Diamond", "Emerald", "Terracotta", "Water");
     static final List<String> IDS = List.of("minecraft:coal_block", "minecraft:gold_block", "minecraft:quartz_block",
             "minecraft:diamond_block", "minecraft:emerald_block", "minecraft:terracotta", "minecraft:water");
+
+    static WaterFrame of(RoomFrame room) {
+        var origin = PuzzleRoom.world(room, 0, 0, 0);
+        var forward = PuzzleRoom.world(room, 0, 0, 1);
+        return new WaterFrame(origin, (int) (forward.x() - origin.x()), (int) (forward.z() - origin.z()));
+    }
+
+    /** Ticks from one lever to the next: both in reach, or a run at the normal speed. */
+    static int walk(double distance) {
+        return 4 + (int) (Math.max(0, distance - 8) * 20 / 5.6);
+    }
+
+    static int walk(int from, int to) {
+        return walk(LEVERS.lever(from).distanceTo(LEVERS.lever(to)));
+    }
 
     Vec3 at(int x, int y, int z) {
         return origin.add(x * dz + z * dx, y, z * dz - x * dx);

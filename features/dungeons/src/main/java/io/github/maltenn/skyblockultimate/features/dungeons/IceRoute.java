@@ -9,6 +9,8 @@ import java.util.Set;
 /** At most 49 cells, so both the frontier and the remaining board fit in one long. */
 final class IceRoute {
     static final int BUDGET = 200_000;
+    /** Steps spent on fewer turns once a way is found. */
+    static final int POLISH = 9_000;
     enum Status { FOUND, NONE, BUDGET }
     record Result(Status status, List<Cell> route, int steps) {}
 
@@ -26,11 +28,22 @@ final class IceRoute {
             return new Result(Status.NONE, List.of(), 0);
         }
         var search = new IceRoute(n, end, budget);
-        Status status = search.visit(from.index(n), open, 0);
+        Status status = search.visit(from.index(n), open, 0, 0, 0);
+        if (search.best < Integer.MAX_VALUE && status == Status.BUDGET) {
+            // The first choices were not exhausted. From the other end they are the last ones.
+            var back = new IceRoute(n, from.index(n), POLISH);
+            back.best = search.best;
+            back.visit(end, open, 0, 0, 0);
+            if (back.best < search.best) {
+                for (int i = 0, last = Long.bitCount(open) - 1; i <= last; i++) search.found[i] = back.found[last - i];
+            }
+            search.steps += back.steps;
+        }
+        if (search.best < Integer.MAX_VALUE) status = Status.FOUND;
         var path = new ArrayList<Cell>();
         if (status == Status.FOUND) {
             for (int i = 0; i < Long.bitCount(open); i++) {
-                int index = search.path[i];
+                int index = search.found[i];
                 path.add(new Cell(index % n, index / n));
             }
         }
@@ -38,15 +51,26 @@ final class IceRoute {
     }
 
     private final int end;
-    private final int budget;
+    private final int n;
+    private final long left;
+    private final long right;
+    private int budget;
+    private int best = Integer.MAX_VALUE;
     private final long[] neighbours;
     private final int[] path;
+    private final int[] found;
     private int steps;
 
     private IceRoute(int n, int end, int budget) {
         this.end = end;
+        this.n = n;
+        long column = 0;
+        for (int i = 0; i < n; i++) column |= 1L << (i * n);
+        left = column;
+        right = column << (n - 1);
         this.budget = budget;
         path = new int[n * n];
+        found = new int[n * n];
         neighbours = new long[n * n];
         for (int i = 0; i < neighbours.length; i++) {
             if (i >= n) neighbours[i] |= 1L << (i - n);
@@ -56,32 +80,49 @@ final class IceRoute {
         }
     }
 
-    private Status visit(int at, long open, int depth) {
+    /** Looks at every way with fewer turns than the best so far. {@code step} is the last move, 0 at the start. */
+    private Status visit(int at, long open, int depth, int step, int turns) {
+        if (turns >= best) return Status.NONE;
         if (steps >= budget) return Status.BUDGET;
         steps++;
         path[depth] = at;
         long rest = open & ~(1L << at);
-        if (at == end) return rest == 0 ? Status.FOUND : Status.NONE;
+        if (at == end) {
+            if (rest != 0) return Status.NONE;
+            budget = Math.min(budget, steps + POLISH);
+            best = turns;
+            System.arraycopy(path, 0, found, 0, depth + 1);
+            return Status.NONE;
+        }
         long choices = neighbours[at] & rest;
         if (rest != (1L << end)) choices &= ~(1L << end);
-        if (choices == 0 || !connected(rest)) return Status.NONE;
+        if (choices == 0 || turns + corners(rest, at) >= best || !connected(rest)) return Status.NONE;
 
-        // Lowest onward degree first. Equal degrees keep row-major order (north, west, east, south).
+        // Lowest onward degree first. Of equal degrees going straight on, then row-major order.
         while (choices != 0) {
-            int best = -1, degree = 5;
+            int pick = -1, degree = Integer.MAX_VALUE;
             for (long bits = choices; bits != 0; bits &= bits - 1) {
                 int next = Long.numberOfTrailingZeros(bits);
-                int count = Long.bitCount(neighbours[next] & rest);
+                int count = 2 * Long.bitCount(neighbours[next] & rest) + (next - at == step ? 0 : 1);
                 if (count < degree) {
                     degree = count;
-                    best = next;
+                    pick = next;
                 }
             }
-            var result = visit(best, rest, depth + 1);
+            var result = visit(pick, rest, depth + 1, pick - at,
+                    step == 0 || pick - at == step ? turns : turns + 1);
             if (result != Status.NONE) return result;
-            choices &= ~(1L << best);
+            choices &= ~(1L << pick);
         }
         return Status.NONE;
+    }
+
+    /** Cells that no straight line can cross any more. Each will cost a turn. */
+    private int corners(long rest, int at) {
+        long open = rest | 1L << at;
+        long across = (open & ~left) >>> 1 & (open & ~right) << 1;
+        long down = open >>> n & open << n;
+        return Long.bitCount(rest & ~(1L << end) & ~across & ~down);
     }
 
     private boolean connected(long rest) {

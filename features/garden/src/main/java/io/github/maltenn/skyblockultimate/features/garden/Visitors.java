@@ -49,7 +49,7 @@ public final class Visitors implements Feature {
             }
             TabWidget w = widget.get();
             List<String> waiting = waiting(w);
-            var coming = w.value("Next Visitor");
+            var coming = next(w);
             boolean isFull = full(coming);
             if (last != null) {
                 for (String name : waiting) {
@@ -79,6 +79,10 @@ public final class Visitors implements Feature {
             if (!name.isEmpty()) waiting.add(name);
         }
         return waiting;
+    }
+
+    static Optional<String> next(TabWidget visitors) {
+        return visitors.value("Next Visitor").filter(text -> !GardenPatterns.VISITORS_LOCKED.compiled().matcher(text).matches());
     }
 
     static boolean full(Optional<String> nextVisitor) {

@@ -173,7 +173,8 @@ public final class DungeonRooms implements Feature {
             return true;
         });
         if (watches.size() < scan.requests().size()) {
-            for (var r : scan.requests()) watches.computeIfAbsent(r, key -> mobs.watchArea(key.min(), key.max()));
+            for (var r : scan.requests()) watches.computeIfAbsent(r, key -> key.column()
+                    ? mobs.watchArea(key.min(), key.max()) : mobs.watchBlock(key.min()));
         }
         if (last != scan.core()) {
             last = scan.core();

@@ -114,6 +114,7 @@ class TerminalLightsTest {
         inactive();
         assertTrue(cleared.isEmpty());
         assertTrue(resets.isEmpty());
+        now = now.plusSeconds(1);
         open();
         now = now.plusSeconds(1);
         contents(10, 11, 12, 19, 20, 21, 28, 29, 30);

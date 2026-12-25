@@ -61,8 +61,9 @@ final class PracticeSession {
         version++;
     }
 
-    void click(int slot, int button) {
-        if (!ready || board == null || !board.accepts(slot, button)) return;
+    /** False when the board takes no click there. */
+    boolean click(int slot, int button) {
+        if (!ready || board == null || !board.accepts(slot, button)) return false;
         if (!timing) {
             start = now();
             timing = true;
@@ -89,6 +90,7 @@ final class PracticeSession {
             finish.accept(new Run(section ? "section" : kind.id(), section ? "Section" : kind.label(),
                     Math.max(1, now() - start), clicks, optimal, misses, ping));
         });
+        return true;
     }
 
     void tick() {

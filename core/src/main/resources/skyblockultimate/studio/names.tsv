@@ -590,6 +590,8 @@ dungeon.croesus_finished	Finished runs on this page
 dungeon.croesus_next_expiry_seconds	Time until the next chest is lost
 dungeon.croesus_unclaimed	Runs with a free chest left
 dungeon.crypts	Crypts opened
+dungeon.crypts_here	Crypts left in this room
+dungeon.crypts_room	Nearest other room with crypts left
 dungeon.deaths	Deaths
 dungeon.device_at	Device you are at
 dungeon.device_state	State of the device
@@ -602,6 +604,7 @@ dungeon.dragon_priority	Dragon to go to
 dungeon.dragon_priority_health	Health of this dragon
 dungeon.dragon_priority_ticks	Ticks until this dragon spawns
 dungeon.dragons_alive	Dragons alive
+dungeon.dragons_done	Statues broken
 dungeon.dragons_spawning	Dragons about to spawn
 dungeon.floor	Dungeon floor
 dungeon.full_speed_left	Seconds left for the full speed score
@@ -677,6 +680,7 @@ dungeon.puzzles_solved	Puzzles solved
 dungeon.puzzles_state	State of the puzzles
 dungeon.puzzles_total	All puzzles
 dungeon.quiz_answer	Right answer
+dungeon.quiz_next_in	Seconds until the next question
 dungeon.quiz_question	Question
 dungeon.quiz_round	Round of the quiz
 dungeon.quiz_state	State of the quiz
@@ -693,6 +697,7 @@ dungeon.relic_last	Last relic placed
 dungeon.relic_last_seconds	Time for the last relic
 dungeon.relic_last_ticks	Ticks for the last relic
 dungeon.relic_seconds	Time with this relic
+dungeon.relic_spawn_ticks	Ticks until the relics appear
 dungeon.rng.drop	Drop of the RNG meter
 dungeon.rng.floor	Floor of the RNG meter
 dungeon.rng.percent	RNG meter in %
@@ -721,7 +726,7 @@ dungeon.seconds	Run time
 dungeon.secret_chimes	Sounds this run
 dungeon.secret_chimes_confirmed	Chests confirmed this run
 dungeon.secret_last_kind	Kind of the last secret
-dungeon.secrets_needed	Secrets needed for the next rank
+dungeon.secrets_needed	Secrets needed for S+
 dungeon.shadow_alert	A warning is on
 dungeon.shadow_jumps	Jumps this run
 dungeon.silverfish_next	Direction of the next push
@@ -781,6 +786,8 @@ dungeon.terminal_letter	Letter to look for
 dungeon.terminal_lights_left	Panes left
 dungeon.terminal_lights_rule	How panes change
 dungeon.terminal_lights_total	All panes
+dungeon.terminal_melody_left	Rows left
+dungeon.terminal_melody_total	All rows
 dungeon.terminal_order_left	Numbers left
 dungeon.terminal_order_next	Next number
 dungeon.terminal_order_total	All numbers
@@ -793,6 +800,7 @@ dungeon.terracotta_next	Seconds until the next one comes back
 dungeon.terracotta_seconds	Time until the phase ends
 dungeon.terracotta_waiting	Terracottas that come back
 dungeon.tick_count	Ticks left
+dungeon.tick_crushes	Times Storm was crushed
 dungeon.tick_cycles	Times the timer started again
 dungeon.tick_lag	Seconds lost to lag in this phase
 dungeon.tick_lag_run	Seconds lost to lag in this run
@@ -2541,6 +2549,8 @@ skyblock.profile_mode	Ironman, Stranded or Bingo
 skyblock.race	Race time as text
 skyblock.race_millis	Race time in milliseconds
 skyblock.rift_seconds	Rift time left
+skyblock.room_secrets_found	Secrets found in this room
+skyblock.room_secrets_total	All secrets of this room
 skyblock.time	SkyBlock time in the sidebar
 skyblock_level_bar.level	Level on the bar
 skyblock_level_bar.progress	XP in this level
@@ -3213,15 +3223,19 @@ zealots.since_eye	Zealots since the last eye
 !dungeon.creeper_done	The Creeper Beams puzzle is solved
 !dungeon.creeper_found	The Creeper Beams puzzle is found
 !dungeon.creeper_off_plan	You shoot another beam than planned
+!dungeon.croesus_expiring	Unopened Croesus runs are gone soon
 !dungeon.croesus_near_full	Croesus is almost full
 !dungeon.death	A player dies in the dungeon
 !dungeon.device_done	A boss device is done
 !dungeon.device_reset	A boss device starts again
 !dungeon.door_near	A locked dungeon door is near
 !dungeon.door_opened	A dungeon door is opened
+!dungeon.dragon_counted	An M7 dragon breaks its statue
 !dungeon.dragon_killed	An M7 dragon is killed
+!dungeon.dragon_missed	An M7 dragon dies away from its statue
 !dungeon.dragon_spawned	An M7 dragon spawns
 !dungeon.dragon_spawning	An M7 dragon spawns soon
+!dungeon.dragon_sprayed	An M7 dragon gets Ice Spray
 !dungeon.dragons_danger	Too many M7 dragons are alive
 !dungeon.entered	You enter a dungeon
 !dungeon.guardian_ahead	One F3 Guardian has too little health

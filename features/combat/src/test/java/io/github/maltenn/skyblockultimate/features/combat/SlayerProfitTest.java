@@ -150,6 +150,20 @@ class SlayerProfitTest {
         assertEquals(1, tracker.session("bosses_revenant_4"));
     }
 
+    /** Live recordings 2026-12-14 and 2026-12-17: +5 every minute, quest or not, fight or not. */
+    @Test
+    void theCoinsOfATalismanAreNotSlayerProfit() {
+        start(REV);
+        for (int minute = 0; minute < 10; minute++) {
+            now = now.plusSeconds(60);
+            harness.kernel().events().post(new PurseChanged(minute * 5, minute * 5 + 5));
+        }
+        harness.kernel().events().post(new PurseChanged(50, 51));
+        assertEquals(0, tracker.session("profit_mob_coins"));
+        harness.kernel().events().post(new PurseChanged(51, 60));
+        assertEquals(9, tracker.session("profit_mob_coins"));
+    }
+
     @Test
     void purseFiltersAndGoal() {
         settings.set(SlayerProfit.GOAL, 300L);

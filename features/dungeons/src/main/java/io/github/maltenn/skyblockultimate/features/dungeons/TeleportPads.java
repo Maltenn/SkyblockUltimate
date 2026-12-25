@@ -9,6 +9,7 @@ final class TeleportPads {
     static final int VERTICAL = 4;
     private static final int MIN_PADS = 6;
     private static final int MAX_RADIUS = 20;
+    private static final int CELL = 6;
 
     record Pad(int x, int y, int z) {
         Vec3 top() {
@@ -37,16 +38,51 @@ final class TeleportPads {
         return new Vec3(x / n + .5, y / n + .8125, z / n + .5);
     }
 
+    /** Without the room only the pads themselves tell where the centre is. */
     static Layout read(Set<Pad> pads) {
+        return read(pads, null);
+    }
+
+    /** With the frame of the room its centre pads are known: the start, then the end towards the chest. */
+    static Layout read(Set<Pad> pads, RoomFrame frame) {
+        if (frame != null) {
+            Pad start = pad(PuzzleRoom.world(frame, 15, 69, 12)), end = pad(PuzzleRoom.world(frame, 15, 69, 14));
+            var inside = pads.stream().filter(p -> p.top().distanceTo(PuzzleRoom.world(frame, 15, 69, 17)) <= MAX_RADIUS)
+                    .sorted(Comparator.comparingInt(Pad::x).thenComparingInt(Pad::z)).toList();
+            return new Layout(inside, Set.of(start, end), start);
+        }
         var mean = centroid(pads);
         var local = pads.stream().filter(p -> p.top().distanceTo(mean) <= MAX_RADIUS).toList();
         var middle = centroid(local);
         var sorted = local.stream().sorted(Comparator.comparingDouble((Pad p) -> p.top().distanceTo(middle))
                 .thenComparingInt(Pad::x).thenComparingInt(Pad::z).thenComparingInt(Pad::y)).toList();
-        return new Layout(sorted, Set.copyOf(sorted.subList(0, Math.min(2, sorted.size()))));
+        return new Layout(sorted, lonePair(sorted).orElseGet(() ->
+                Set.copyOf(sorted.subList(0, Math.min(2, sorted.size())))), null);
     }
 
-    record Layout(List<Pad> pads, Set<Pad> centre) {
+    /** Every outer pad is a corner of a cell, six blocks from the next corner. The two centre pads are not. */
+    private static Optional<Set<Pad>> lonePair(List<Pad> pads) {
+        var alone = pads.stream().filter(p -> pads.stream().noneMatch(q -> q != p && sameCell(p, q))).toList();
+        for (Pad p : alone) {
+            for (Pad q : alone) {
+                if (p.y == q.y && Math.abs(p.x - q.x) + Math.abs(p.z - q.z) == 2 && (p.x == q.x || p.z == q.z)) {
+                    return Optional.of(Set.of(p, q));
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    static boolean sameCell(Pad p, Pad q) {
+        int dx = Math.abs(p.x - q.x), dz = Math.abs(p.z - q.z);
+        return (dx == 0 || dx == CELL) && (dz == 0 || dz == CELL);
+    }
+
+    private static Pad pad(Vec3 p) {
+        return new Pad((int) p.x(), (int) p.y(), (int) p.z());
+    }
+
+    record Layout(List<Pad> pads, Set<Pad> centre, Pad start) {
         Layout {
             pads = List.copyOf(pads);
             centre = Set.copyOf(centre);

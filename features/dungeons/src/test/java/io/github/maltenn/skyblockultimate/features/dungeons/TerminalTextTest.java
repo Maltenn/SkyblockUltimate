@@ -96,6 +96,7 @@ class TerminalTextTest {
         assertEquals(List.of(Map.of("terminal", "starts_with", "letter", "S", "seconds", 2.25)), cleared);
         game.accept(new Facts.MenuClosed(1));
         inactive();
+        now = now.plusSeconds(1);
         open();
         contents(2);
         assertEquals(2, opened.size());
@@ -170,7 +171,8 @@ class TerminalTextTest {
         star(0, "Stone");
         click(10);
         star(0, "Stone");
-        assertEquals(4L, values.get(LEFT).orElseThrow());
+        // Shown as done at once, as every click is, until the server's answer says otherwise.
+        assertEquals(3L, values.get(LEFT).orElseThrow());
         click(11);
         reopen();
         star(1, "Stone");
