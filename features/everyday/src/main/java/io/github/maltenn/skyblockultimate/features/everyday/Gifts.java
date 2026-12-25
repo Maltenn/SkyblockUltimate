@@ -272,7 +272,7 @@ public final class Gifts implements Feature {
                 "left", Math.max(0, goal - book.unique)));
         if (book.unique == goal) {
             triggers.fire(Id.of("gifts.goal"), Map.of("count", goal, "goal", goal));
-            if (settings.get(GOAL_LINE)) alerts.line("Unique gifts · " + goal + "/" + goal, 2);
+            if (settings.get(GOAL_LINE)) alerts.line("Goal reached · gifts for " + goal + " players", 2);
         }
     }
 

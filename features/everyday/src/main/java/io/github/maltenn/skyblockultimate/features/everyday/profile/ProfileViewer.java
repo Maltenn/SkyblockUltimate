@@ -255,12 +255,12 @@ public final class ProfileViewer implements Feature {
             target = book.profiles().stream().filter(p -> ProfileCommand.choice(p).equalsIgnoreCase(command.profile()))
                     .findFirst().orElse(null);
             if (target == null) {
-                alerts.chat("Unknown profile " + command.profile() + ". Try /sbu pv list.");
+                alerts.chat("No profile \"" + command.profile() + "\". See /sbu pv list");
                 return;
             }
         }
         if (target.key().isBlank() || !net.visible() && book.profiles().stream().allMatch(p -> ProfilePages.known(p).isEmpty())) {
-            alerts.chat("Open /skills, /wardrobe, /pets, /accessories or /equipment first.");
+            alerts.chat("Nothing to show yet. Open /skills, /wardrobe, /pets, /accessories or /equipment first.");
             return;
         }
         var model = new ProfileMenu(book, target.key(), command.list(), clock::millis, () -> screen.close(), () -> {

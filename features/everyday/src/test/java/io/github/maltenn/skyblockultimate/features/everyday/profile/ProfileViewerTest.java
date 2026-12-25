@@ -171,7 +171,7 @@ class ProfileViewerTest {
         assertTrue(game.alerts().getFirst().contains("/skills"));
         show("Pear");
         assertNull(model);
-        assertTrue(game.alerts().getLast().contains("Unknown profile"));
+        assertTrue(game.alerts().getLast().contains("No profile"));
     }
 
     @Test void lateIdKeepsEarlyReadingsAndSeparatesTwoIds() {

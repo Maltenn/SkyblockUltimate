@@ -226,7 +226,7 @@ public final class EnchantedClock implements Feature {
         }
         for (String name : news) triggers.fire(Id.of("everyday.clock_ready"), Map.of("boost", name));
         if (!news.isEmpty() && settings.get(ALERT)) {
-            alerts.line("Clock ready · " + String.join(", ", news), 3);
+            alerts.line("Enchanted Clock ready · " + String.join(", ", news), 3);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
         }
     }

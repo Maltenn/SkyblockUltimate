@@ -56,14 +56,14 @@ final class DropShare implements TextInputs.Provider {
         }
         String message = DropTemplate.fill(text(settings, SHARE_TEXT), last);
         if (message.isBlank() || message.length() > 252) {
-            return Optional.of(new Hint("Check share length (1–252 characters)", Tone.WARNING, Optional.empty()));
+            return Optional.of(new Hint("The message must be 1 to 252 letters", Tone.WARNING, Optional.empty()));
         }
         String item = last.get("item").toString();
         pending = new Offer("/pc " + message, item);
         if (pending.text.equals(filled)) {
             return Optional.of(new Hint("Same as last share: Hypixel may refuse it", Tone.WARNING, Optional.of(filled)));
         }
-        String label = (item.length() > 55 ? item.substring(0, 54) + "…" : item) + " · Enter fills · party";
+        String label = (item.length() > 55 ? item.substring(0, 54) + "…" : item) + " · Enter fills in a party message";
         return Optional.of(new Hint(label, Tone.SUCCESS, Optional.of(pending.text)));
     }
 }

@@ -112,7 +112,7 @@ public final class SkyblockLevelBar implements Feature {
                         Anchor.CENTER_RIGHT, Anchor.CENTER_LEFT, 6, 0, 1f))
                 .show(Show.WHEN_ACTIVE).activity(LEVEL, PROGRESS).rows(1).content(SkyblockLevelBar::content)
                 .preview(PANEL, new Panel(OptionalLong.of(302), OptionalLong.of(45), true,
-                        "Level 320 prefix colour in 1,755 XP")).build()));
+                        "Level 320 prefix color in 1,755 XP")).build()));
     }
 
     private void identify(String id) {
@@ -236,7 +236,7 @@ public final class SkyblockLevelBar implements Feature {
             rows.add(Ui.row(p.level().isPresent() ? "To level " + (p.level().getAsLong() + 1) : "To next level", (100 - xp) + " XP"));
         }
         if (!p.unlock().isEmpty()) rows.add(Ui.line(p.unlock()));
-        if (!p.fresh()) rows.add(Ui.hint("saved, not confirmed yet"));
+        if (!p.fresh()) rows.add(Ui.hint("From last time, not read yet"));
         return Ui.card(Ui.header(title, fraction), rows);
     }
 }

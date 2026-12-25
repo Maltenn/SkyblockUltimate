@@ -74,7 +74,7 @@ public final class MayorPanel implements Feature {
                 .show(Show.WHEN_ACTIVE).happening(r -> r.get(SHOW).orElse(false))
                 .content(r -> r.get(CARD).map(Card::draw).orElse(Element.EMPTY))
                 .preview(CARD, new Card("Cole", "Mining Fiesta, Molten Forge", "Aatrox", "Pathfinder",
-                        "Marina 52.3% · Paul 31.0%", "Closes 4m 10s", "", "Derpy Y536"))
+                        "Marina 52.3% · Paul 31.0%", "Closes 4m 10s", "", "Derpy, year 536"))
                 .build()));
     }
 
@@ -100,7 +100,7 @@ public final class MayorPanel implements Feature {
                     leaders.isEmpty() ? Element.EMPTY : Ui.row("Votes", leaders),
                     perks.isEmpty() ? Element.EMPTY : Ui.line(perks),
                     !rotation.isEmpty() || (office + prediction).isEmpty() ? Element.EMPTY
-                            : Ui.row(office.isEmpty() ? "Special" : office, prediction));
+                            : Ui.row(office.isEmpty() ? "Next special mayor" : office, prediction));
         }
     }
 
@@ -227,7 +227,7 @@ public final class MayorPanel implements Feature {
                     + SkyblockCalendar.countdown(Duration.ofSeconds(until)) : "";
             card.set(new Card(data == null ? "unknown" : data.name(), perkNames, ministerName, ministerPerk,
                     leaders, (voting ? "Closes " : "Opens ") + SkyblockCalendar.countdown(Duration.ofSeconds(left)),
-                    rotation, special(predicted).isEmpty() ? "" : special(predicted) + " Y" + predicted));
+                    rotation, special(predicted).isEmpty() ? "" : special(predicted) + ", year " + predicted));
 
             if (primed && wasOpen != voting) {
                 triggers.fire(Id.of(voting ? "election.opened" : "election.closed"),

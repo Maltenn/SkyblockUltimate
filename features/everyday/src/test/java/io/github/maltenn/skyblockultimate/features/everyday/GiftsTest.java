@@ -100,7 +100,7 @@ class GiftsTest {
         assertEquals(List.of("Santa gift · Cryopowder Shard"), lines);
         assertEquals(0L, payloads.getLast().get("coins"));
         assertEquals(1L, values.get(Gifts.UNPRICED).orElseThrow());
-        assertTrue(GiftCard.content(values).toString().contains("1 unpriced"));
+        assertTrue(GiftCard.content(values).toString().contains("1 without a price"));
         chat("PARTY TIER! Snow Suit Helmet gift with Alex!");
         assertEquals("Party gift · Snow Suit Helmet", lines.getLast());
         assertEquals(5L, values.get(Gifts.REWARDS).orElseThrow());
@@ -168,7 +168,7 @@ class GiftsTest {
         chat("+1 Unique Gift given! To Alex!");
         assertEquals(List.of("gifts.unique", "gifts.goal", "gifts.unique"), events);
         assertEquals(Map.of("count", 124L, "player", "oBlazin", "left", 0L), payloads.getFirst());
-        assertEquals(List.of("Unique gifts · 124/124"), lines);
+        assertEquals(List.of("Goal reached · gifts for 124 players"), lines);
         assertEquals(125L, values.get(Gifts.UNIQUE).orElseThrow());
         assertEquals(0L, values.get(Gifts.UNIQUE_LEFT).orElseThrow());
     }

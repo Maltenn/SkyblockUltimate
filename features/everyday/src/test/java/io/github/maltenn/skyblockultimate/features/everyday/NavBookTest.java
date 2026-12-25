@@ -49,6 +49,10 @@ class NavBookTest {
         assertTrue(pets.hideIslands().contains("garden"));
         assertThrows(IllegalArgumentException.class, () -> NavCommand.run("", "add a A /pets;is"));
         assertThrows(IllegalArgumentException.class, () -> NavCommand.run("", "confirm pets no"));
+        for (String wrong : new String[]{"move pets x", "move pets", "remove nobody", "add", "nonsense", "import"}) {
+            String said = assertThrows(IllegalArgumentException.class, () -> NavCommand.run("", wrong), wrong).getMessage();
+            assertTrue(said.contains("/sbu nav "), said);
+        }
         assertEquals("", NavCommand.run(saved, "reset").saved());
     }
 }
