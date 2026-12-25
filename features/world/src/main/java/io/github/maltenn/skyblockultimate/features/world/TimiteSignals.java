@@ -20,6 +20,7 @@ final class TimiteSignals {
     /** Source: no reference. Purple is provisional until recorded. */
     static final String OBSOLITE_BLOCK = "minecraft:purple_stained_glass_pane";
     static final Set<String> BLOCKS = Set.of(YOUNG_BLOCK, TIMITE_BLOCK, OBSOLITE_BLOCK);
+    static final Set<String> AGED = Set.of(TIMITE_BLOCK, OBSOLITE_BLOCK);
 
     /** Source: SkyHanni TimiteTracker.validItems. Ordered by required tool reach. */
     enum Ore {

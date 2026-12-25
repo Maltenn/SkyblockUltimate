@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * The items the player just reeled in: dropped items that appeared where their own hook was, at the
  * moment it was pulled in. Other players' catches and items that already lay there are left out, and
- * so are items without SkyBlock data. The game does not say whose an item is, so this is a close match,
+ * so are items without SkyBlock data, except {@link ReeledItem#COINS coins}. The game does not say whose an item is, so this is a close match,
  * not proof.
  */
 @Experimental

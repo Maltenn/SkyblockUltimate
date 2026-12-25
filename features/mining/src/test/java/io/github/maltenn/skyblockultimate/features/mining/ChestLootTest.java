@@ -204,4 +204,29 @@ class ChestLootTest {
         assertEquals(Element.EMPTY, ChestLoot.content(values));
         assertTrue(card(true).contains("All time"));
     }
+
+    @Test
+    void hardStoneFromTheCompactorCountsBetweenChests() {
+        game.prices().bazaar("ENCHANTED_HARD_STONE", 2_000, 1_500);
+        chat("COMPACT! You found an Enchanted Hard Stone!");
+        assertEquals(0L, values.get(ChestLoot.COINS).orElse(0L));
+        chestSaying("CHEST LOCKPICKED", "Fine Ruby Gemstone");
+        long chest = values.get(ChestLoot.COINS).orElseThrow(), each = values.get(ChestLoot.PER_CHEST).orElseThrow();
+        chat("COMPACT! You found an Enchanted Hard Stone!");
+        chat("COMPACT! You found an Enchanted Hard Stone!");
+        assertTrue(values.get(ChestLoot.COINS).orElseThrow() > chest);
+        assertEquals(each, values.get(ChestLoot.PER_CHEST).orElseThrow());
+        assertTrue(ChestLoot.content(values).toString().contains("Enchanted Hard Stone ×2"));
+    }
+
+    @Test
+    void pausedTrackersCountNothing() {
+        var trackers = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class);
+        trackers.setPaused(true);
+        chestSaying("CHEST LOCKPICKED", "Fine Ruby Gemstone");
+        assertEquals(0L, values.get(ChestLoot.CHESTS).orElse(0L));
+        trackers.setPaused(false);
+        chestSaying("CHEST LOCKPICKED", "Fine Ruby Gemstone");
+        assertEquals(1L, values.get(ChestLoot.CHESTS).orElseThrow());
+    }
 }

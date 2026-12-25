@@ -10,6 +10,7 @@ final class SafariLog {
     static final int KEPT = 30;
     private static final int LISTED = 5;
     private static final int MISSES_LISTED = 6;
+    private static final int PLAYERS_LISTED = 4;
 
     private final List<SafariVisit> visits = new ArrayList<>();
 
@@ -47,6 +48,10 @@ final class SafariLog {
         lines.add("Safari visits: " + Math.max(total, visits.size()) + " · about " + average
                 + (average == 1 ? " kind" : " kinds") + " each");
         for (var visit : visits.stream().limit(LISTED).toList()) lines.add(ago(now - visit.end()) + ": " + result(visit));
+        for (var player : visits.getFirst().players().stream().limit(PLAYERS_LISTED).toList()) {
+            lines.add(player.getKey() + " caught " + String.join(", ", player.getValue().stream().limit(MISSES_LISTED).toList())
+                    + (player.getValue().size() > MISSES_LISTED ? " and " + (player.getValue().size() - MISSES_LISTED) + " more" : ""));
+        }
         var never = never();
         if (visits.size() > 1 && !never.isEmpty()) {
             lines.add("Not caught in the last " + visits.size() + " visits: "

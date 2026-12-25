@@ -87,7 +87,7 @@ class SafariRunsTest {
         assertTrue(lines().getFirst().contains("Safari: 2 kinds (1 yours) in 12m 4s, shards worth 23k"), lines().getFirst());
         assertTrue(values.get(SafariVisitCard.KEY).isEmpty());
         assertEquals(1L, values.get(VISITS).orElseThrow());
-        assertEquals("Safari visits: 1 · about 2 kinds each\nJust now: 2 kinds (1 yours) in 12m 4s, shards worth 23k", history());
+        assertEquals("Safari visits: 1 · about 2 kinds each\nJust now: 2 kinds (1 yours) in 12m 4s, shards worth 23k\nFinch caught Areita", history());
     }
 
     @Test void shardsElsewhereAndEmptyVisitsAreNoVisit() {
@@ -148,7 +148,7 @@ class SafariRunsTest {
 
     @Test void theLogKeepsThirtyAndNamesWhatNeverCame() {
         var log = new SafariLog();
-        for (int i = 0; i < 35; i++) log.add(SafariVisit.begin(i).caught("Wumpa", true, -1).caught("Foxtrot", false, 10));
+        for (int i = 0; i < 35; i++) log.add(SafariVisit.begin(i).caught("Wumpa", true, -1, "").caught("Foxtrot", false, 10, ""));
         assertEquals(SafariLog.KEPT, log.visits().size());
         assertEquals(log.visits(), SafariLog.decode(log.encode()).visits());
         String text = log.text(35, 100);
@@ -157,5 +157,27 @@ class SafariRunsTest {
         assertTrue(SafariLog.decode("damaged\n1|0|0||\nx|2|3||\n5|9|-7|Foxtrot|").visits()
                 .equals(List.of(new SafariVisit(5, 9, -1, Set.of("Foxtrot"), Set.of()))));
         assertFalse(SafariVisitCard.render(SafariVisitCard.widget().previewReader()).toString().isEmpty());
+    }
+
+    @Test void whoCaughtWhatSurvivesAWarpAndAClosedGame() {
+        warp("mini2B", "safari", PROFILE);
+        chat("LOOT SHARE! You received an Areita Shard from Finch catching an Areita!");
+        warp("mini2B", "safari", PROFILE);
+        chat("LOOT SHARE! You received a Gazer Shard for assisting Finch!");
+        chat("LOOT SHARE! You received 2x Tepid Shard from Moss catching a Tepid!");
+        String card = SafariVisitCard.render(values).toString();
+        assertTrue(card.indexOf("Finch") > 0 && card.indexOf("Finch") < card.indexOf("Moss"), card);
+        game.services().flush();
+        launch();
+        warp("mini9B", "hub", PROFILE);
+        assertTrue(history().endsWith("\nFinch caught Areita, Gazer\nMoss caught Tepid"), history());
+    }
+
+    @Test void visitsWithoutNamesAreReadAsBefore() {
+        var old = SafariVisit.decode("1000|2000|-1|Areita|Tepid").orElseThrow();
+        assertEquals(List.of(), old.players());
+        assertEquals("1000|2000|-1|Areita|Tepid", old.encode());
+        var named = old.caught("Gazer", false, 5, "Finch");
+        assertEquals(named, SafariVisit.decode(named.encode()).orElseThrow());
     }
 }

@@ -340,4 +340,19 @@ class ShardTrackerTest {
         assertEquals(0L, get(ITEM_COUNT));
         assertTrue(values.get(HUNT_COINS).isEmpty());
     }
+
+    @Test void pausedTrackersCountNothingButTheCatchIsStillTold() {
+        var trackers = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class);
+        chat(HUNT);
+        long before = get(ShardTracker.SESSION);
+        gains.clear();
+        trackers.setPaused(true);
+        chat(FISH);
+        assertEquals(before, get(ShardTracker.SESSION));
+        assertEquals(1, gains.size());
+        assertEquals("Water Snake", gains.getFirst().get("name"));
+        trackers.setPaused(false);
+        chat(FISH);
+        assertEquals(before + 1, get(ShardTracker.SESSION));
+    }
 }
