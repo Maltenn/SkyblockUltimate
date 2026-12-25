@@ -383,8 +383,9 @@ public final class TreeProgress implements Feature {
             return Element.EMPTY;
         }
         var rows = new ArrayList<Element>();
+        Element trailing;
         if (view.done()) {
-            rows.add(Ui.chip(reader.get(LAST).map(s -> "Felled in " + s + "s").orElse("Felled"), Tone.SUCCESS));
+            trailing = Ui.chip(reader.get(LAST).map(s -> "Felled in " + s + "s").orElse("Felled"), Tone.SUCCESS);
             if (!view.compact() && view.contribution() != null) {
                 String bonus = reader.get(TreeGifts.BONUS).map(name -> " · " + name).orElse("");
                 rows.add(Ui.row("Your share", view.contribution() + "%" + bonus));
@@ -395,7 +396,7 @@ public final class TreeProgress implements Feature {
             long progress = reader.get(PERCENT).orElse(0L);
             Tone tone = !reader.get(OWN).orElse(false) ? Tone.WARNING
                     : progress >= view.threshold() ? Tone.SUCCESS : Tone.ACCENT;
-            rows.add(Ui.row("Progress", progress + "%", tone));
+            trailing = Ui.value(progress + "%", tone);
             rows.add(Ui.meter(progress / 100f, tone));
             if (!view.compact()) {
                 reader.get(LEFT).ifPresent(s -> rows.add(Ui.row("Falls in", "~" + s + "s", Tone.INFO)));
@@ -405,9 +406,9 @@ public final class TreeProgress implements Feature {
         if (!view.compact()) {
             long hourly = Math.round(reader.get(RATE).orElse(0.0));
             rows.add(Ui.row("Trees cut", reader.get(SESSION).orElse(0L) + Ui.perHour(hourly, Long.toString(hourly))));
-            if (view.best() != null) rows.add(Ui.hint("Best time " + view.best() + "s"));
-            reader.get(CUTTERS).filter(n -> n > 1).ifPresent(n -> rows.add(Ui.chip(n + " players", Tone.NEUTRAL)));
+            if (view.best() != null) rows.add(Ui.row("Best time", view.best() + "s"));
+            reader.get(CUTTERS).filter(n -> n > 1).ifPresent(n -> rows.add(Ui.row("Players", n.toString())));
         }
-        return Ui.card(display(view.type()), rows.toArray(Element[]::new));
+        return Ui.card(Ui.header(display(view.type()), trailing), rows);
     }
 }

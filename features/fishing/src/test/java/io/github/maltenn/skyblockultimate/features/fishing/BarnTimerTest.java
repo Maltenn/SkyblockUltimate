@@ -112,7 +112,7 @@ class BarnTimerTest {
         assertTrue(game.services().worldShapes().shapes().isEmpty());
         advance(30);
         advance(1);
-        assertEquals(List.of("title Barn timer reached 30s", "sound WARNING"), game.alerts());
+        assertEquals(List.of("title Barn timer · 30s", "sound WARNING"), game.alerts());
         assertEquals(1, alarms.size());
         assertEquals("time", alarms.getFirst().get("kind"));
         assertEquals(30L, alarms.getFirst().get("seconds"));

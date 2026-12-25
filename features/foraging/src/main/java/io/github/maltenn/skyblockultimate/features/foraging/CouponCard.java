@@ -22,14 +22,14 @@ final class CouponCard {
                 insert = false;
             }
             if (row.rate().isEmpty()) {
-                rows.add(Ui.row(row.name(), "no price: " + row.missing(), Tone.WARNING));
+                rows.add(Ui.row(row.name(), "No price: " + row.missing(), Tone.WARNING));
                 parts.put(rows.getLast(), tip(row));
                 continue;
             }
             auction |= row.auction();
             double rate = row.rate().getAsDouble();
             Tone tone = rate <= 0 ? Tone.DANGER : row == best && rate >= sell.orElse(0) ? Tone.SUCCESS : Tone.NEUTRAL;
-            String quantity = row.buys() > 0 ? " · x" + row.buys() : "";
+            String quantity = row.buys() > 0 ? " · ×" + row.buys() : "";
             String mark = row == affordable && row != best ? " · best now" : "";
             rows.add(Ui.row(row.name(), each(rate) + quantity + mark + (row.slow() ? " · slow" : ""), tone));
             parts.put(rows.getLast(), tip(row));
@@ -37,7 +37,7 @@ final class CouponCard {
         if (insert) rows.add(sale(sell.getAsDouble()));
         // The row limit must not hide a missing ingredient behind the priced rewards.
         rates.rows().stream().skip(limit).filter(row -> row.rate().isEmpty()).map(CouponRates.Row::missing)
-                .distinct().forEach(name -> rows.add(Ui.hint("no price: " + name)));
+                .distinct().forEach(name -> rows.add(Ui.hint("No price: " + name)));
         var hints = new StringJoiner(" · ");
         hints.add(rates.npc() ? "NPC values" : rates.offer() ? "Sell offer" : "Instant sell");
         if (auction) hints.add("AH after fees");

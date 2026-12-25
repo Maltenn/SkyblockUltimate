@@ -261,8 +261,8 @@ public final class TreasureTracker implements Feature {
         }
         boolean profile = settings.get(SHOW).equals("profile");
         long reels = amount("reels", profile);
-        String percent = reels < 20 ? "—" : String.format(Locale.ROOT, "%.1f%% of reels",
-                100.0 * amount("matched", profile) / reels);
+        String percent = reels < 20 ? "" : String.format(Locale.ROOT, "%.1f",
+                100.0 * amount("matched", profile) / reels).replace(".0", "") + "% of reels";
         long hourly = Math.round(tracker.perHour("value"));
         String money = settings.get(SHOW_VALUE) ? FishingProfit.amount(amount("value", profile),
                 amount(UNPRICED, profile) > 0)
@@ -270,8 +270,9 @@ public final class TreasureTracker implements Feature {
         card.set(new Card(percent, amount("good", profile) + " good · " + amount("great", profile)
                 + " great · " + amount("outstanding", profile) + " outstanding", money,
                 log.streak() + " in a row · best " + (profile ? log.bestProfile() : log.bestSession()),
-                log.dryAny() + " reels · great " + log.dryGreat() + " · outstanding " + log.dryOutstanding(),
-                threshold > 0 && log.dryAny() >= threshold, amount("dye", profile) + " found · " + log.dryDye() + " reels since"));
+                log.dryAny() + " · great " + log.dryGreat() + " · outstanding " + log.dryOutstanding(),
+                threshold > 0 && log.dryAny() >= threshold, (amount("dye", profile) > 0 ? amount("dye", profile) + " found · " + log.dryDye() + " reels since"
+                : "None in " + log.dryDye() + " reels")));
     }
 
     static HudWidget widget() {
@@ -282,9 +283,9 @@ public final class TreasureTracker implements Feature {
                 .happening(reader -> reader.get(CARD).isPresent())
                 .content(TreasureTracker::content)
                 .preview(FishingTracker.ACTIVE, true)
-                .preview(CARD, new Card("12.0% of reels", "8 good · 3 great · 1 outstanding", "420k · 950k/h",
-                        "2 in a row · best 4", "0 reels · great 8 · outstanding 43", false,
-                        "0 found · 100 reels since"))
+                .preview(CARD, new Card("12% of reels", "8 good · 3 great · 1 outstanding", "420k · 950k/h",
+                        "2 in a row · best 4", "0 · great 8 · outstanding 43", false,
+                        "None in 100 reels"))
                 .build();
     }
 
@@ -295,8 +296,8 @@ public final class TreasureTracker implements Feature {
         rows.add(Ui.row("Catches", view.grades()));
         if (view.value() != null) rows.add(Ui.row("Profit", view.value()));
         rows.add(Ui.row("Streak", view.streak()));
-        rows.add(Ui.row("Since last", view.dry(), view.warning() ? Tone.WARNING : Tone.NEUTRAL));
+        rows.add(Ui.row("Reels since last", view.dry(), view.warning() ? Tone.WARNING : Tone.NEUTRAL));
         rows.add(Ui.row("Dye", view.dye()));
-        return Ui.card(Ui.header("Treasure", Ui.value(view.share())), rows);
+        return Ui.card(view.share().isEmpty() ? Ui.header("Treasure") : Ui.header("Treasure", Ui.value(view.share())), rows);
     }
 }

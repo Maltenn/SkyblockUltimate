@@ -131,7 +131,7 @@ class WoodRateTest {
         fig(10);
         assertEquals(8L, values.get(WoodRate.LOGS_SESSION).orElseThrow());
         advance(21);
-        header("1.4k logs/h", Tone.NEUTRAL);
+        header("1.4k logs/h · paused", Tone.NEUTRAL);
         held.clear();
         assertEquals(Element.EMPTY, WoodCard.render(values));
     }
@@ -170,8 +170,8 @@ class WoodRateTest {
         assertTrue(values.get(WoodRate.LOGS_PER_HOUR_LIVE).isEmpty());
         assertTrue(values.get(WoodRate.WOOD_PAUSED).orElseThrow());
         String card = WoodCard.render(values).toString();
-        assertTrue(card.contains("Paused"), card);
-        header("878 logs/h", Tone.NEUTRAL);
+        assertTrue(card.contains("paused"), card);
+        header("878 logs/h · paused", Tone.NEUTRAL);
         settings.set(WoodRate.AXE_ONLY, true);
         assertEquals(Element.EMPTY, WoodCard.render(values));
     }

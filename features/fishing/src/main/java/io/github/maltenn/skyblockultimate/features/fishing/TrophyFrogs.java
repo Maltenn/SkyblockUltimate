@@ -322,11 +322,10 @@ public final class TrophyFrogs implements Feature {
         if (!happening(v)) return Element.EMPTY;
         List<Element> rows = new ArrayList<>();
         long count = v.get(CELLS).orElse(0L);
-        rows.add(Ui.row("Tiers found", count + "/48"));
         rows.add(Ui.meter(count / 48f, Tone.INFO));
+        rows.add(Ui.row("Frogs found", v.get(FOUND).orElse(0L) + "/12"));
         String masks = v.get(TIER_MASKS).orElse("");
         String names = v.get(MISSING).orElse("");
-        if (!names.isEmpty()) rows.add(Ui.row("Missing", ""));
         for (String name : names.split(" · ")) {
             FrogCatalog.byName(name).ifPresent(frog -> {
                 int i = FrogCatalog.all().indexOf(frog);
@@ -335,6 +334,6 @@ public final class TrophyFrogs implements Feature {
         }
         v.get(LAST_NEW).ifPresent(text -> rows.add(Ui.row("Last new", VolcanoCard.tierWords(text))));
         if (!v.get(SYNCED).orElse(false)) rows.add(Ui.hint("Open the frog collection to sync"));
-        return Ui.card(Ui.header("Frogs", Ui.value(v.get(FOUND).orElse(0L) + "/12 found")), rows);
+        return Ui.card(Ui.header("Trophy Frogs", Ui.value(count + "/48 tiers")), rows);
     }
 }

@@ -29,12 +29,12 @@ record HiveCard(long ready, long known, String nearest, boolean round, String lo
         var card = values.get(KEY).orElse(null);
         if (card == null) return Element.EMPTY;
         var rows = new ArrayList<Element>();
-        rows.add(Ui.row("Ready to loot", Long.toString(card.ready), card.ready > 0 ? Tone.ACCENT : Tone.NEUTRAL));
         if (!card.nearest.isEmpty()) rows.add(Ui.row(card.round ? "Next hive" : "Nearest", card.nearest));
         if (!card.look.isEmpty()) rows.add(Ui.row("Look at", card.look));
         if (card.next > 0) rows.add(Ui.row("Next in", minutes(card.next)));
         if (card.all >= 0) rows.add(Ui.row("All ready in", minutes(card.all)));
         if (!card.hint.isEmpty()) rows.add(Ui.hint(card.hint));
-        return Ui.card(Ui.header("Honeyhives", Ui.value(card.ready + "/" + card.known + " ready")), rows);
+        return Ui.card(Ui.header("Honeyhives", Ui.value(card.ready + "/" + card.known + " ready",
+                card.ready > 0 ? Tone.ACCENT : Tone.NEUTRAL)), rows);
     }
 }

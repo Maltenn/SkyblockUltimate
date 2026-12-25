@@ -160,7 +160,7 @@ class HotfTest {
         tab("Forest Whispers: 48,210");
         assertEquals(1, events.size());
         var card = Hotf.content(values);
-        assertTrue(plain(card).contains("Whispers 48.2k\nNext level Sweep for 2.7k"), plain(card));
+        assertTrue(plain(card).contains("Whispers 48.2k\nNext perk Sweep for 2.7k"), plain(card));
         assertTrue(card.toString().contains(Tone.SUCCESS.text().toString()));
         tab("Forest Whispers: 2");
         tab("Forest Whispers: 2,744");

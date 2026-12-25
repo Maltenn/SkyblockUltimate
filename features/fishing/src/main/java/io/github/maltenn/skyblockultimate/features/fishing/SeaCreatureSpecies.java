@@ -40,7 +40,7 @@ import java.util.stream.Collectors;
 @RegisterFeature(id = "fishing.species")
 public final class SeaCreatureSpecies implements Feature {
     public static final Id TRACKER = Id.of("sea_creature_species");
-    public static final Setting<Long> ROWS = Setting.wholeNumber("fishing.species.rows", 3, 1, 8);
+    public static final Setting<Long> ROWS = Setting.wholeNumber("fishing.species.rows", 2, 1, 8);
     public static final Setting<Boolean> COUNT_DOUBLE = Setting.toggle("fishing.species.count_double", true);
     public static final Setting<Boolean> FIRST_ALERT = Setting.toggle("fishing.species.first_alert", false);
     public static final ValueKey<Long> TOTAL = ValueKey.of("fishing.species_total", Long.class);
@@ -293,7 +293,7 @@ public final class SeaCreatureSpecies implements Feature {
                 .activity(FishingTracker.ACTIVE, TOTAL, DOUBLE_HOOKS)
                 .preview(FishingTracker.ACTIVE, true)
                 .preview(TOTAL, 77L).preview(SEEN, 31L).preview(KNOWN, (long) SeaCreatureCatalog.all().size())
-                .preview(TOP, "Squid 42 · Night Squid 12 · Sea Walker 9")
+                .preview(TOP, "Squid 42 · Night Squid 12")
                 .preview(CATEGORIES, "Water 63 · Crimson 14").preview(DROUGHT, "Water Hydra 412")
                 .preview(DOUBLE_HOOKS, 4L).preview(LAST, "Night Squid").preview(LAST_TOTAL, 37L)
                 .build();
@@ -311,7 +311,7 @@ public final class SeaCreatureSpecies implements Feature {
             rows.add(Ui.row("Longest without", text + " catches", gap > 500 ? Tone.WARNING : Tone.NEUTRAL));
         });
         values.get(DOUBLE_HOOKS).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Double Hooks", n.toString())));
-        values.get(LAST).ifPresent(name -> rows.add(Ui.hint("Last  " + name + " · " + values.get(LAST_TOTAL).orElse(0L) + " caught")));
-        return Ui.card(Ui.header("Species", Ui.value(values.get(SEEN).orElse(0L) + "/" + values.get(KNOWN).orElse(0L) + " found")), rows);
+        values.get(LAST).ifPresent(name -> rows.add(Ui.row("Last", name + " · " + values.get(LAST_TOTAL).orElse(0L) + " caught")));
+        return Ui.card(Ui.header("Sea Creatures", Ui.value(values.get(SEEN).orElse(0L) + "/" + values.get(KNOWN).orElse(0L) + " found")), rows);
     }
 }

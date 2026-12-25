@@ -55,7 +55,6 @@ record WoodCard(long rows, boolean axeOnly, boolean coins, boolean partial, bool
         Tone tone = reached ? Tone.SUCCESS : paused ? Tone.NEUTRAL : Tone.ACCENT;
         long rate = reader.get(WoodRate.LOGS_PER_HOUR_LIVE).orElseGet(() -> reader.get(WoodRate.LOGS_PER_HOUR).orElse(0L));
         var lines = new ArrayList<Element>();
-        if (paused) lines.add(Ui.chip("Paused", Tone.NEUTRAL));
         record Row(Woods.Wood wood, long count) {}
         Woods.ALL.stream().map(w -> new Row(w, reader.get(WoodRate.KEYS.get(w.type()).session()).orElse(0L)))
                 .filter(row -> row.count > 0).sorted(Comparator.comparingLong(Row::count).reversed())
@@ -73,7 +72,7 @@ record WoodCard(long rows, boolean axeOnly, boolean coins, boolean partial, bool
                 if (!region.isEmpty() && seconds > 0) {
                     String time = seconds >= 60 ? seconds / 60 + "m"
                             : SkyblockCalendar.countdown(java.time.Duration.ofSeconds(seconds));
-                    lines.add(Ui.value("Frog Mask · " + region + " · " + time + " left",
+                    lines.add(Ui.row("Frog Mask", region + " · " + time + " left",
                             reader.get(FrogMask.ACTIVE).orElse(false) ? Tone.SUCCESS : Tone.NEUTRAL));
                 }
             }
@@ -90,6 +89,7 @@ record WoodCard(long rows, boolean axeOnly, boolean coins, boolean partial, bool
                     .map(s -> "~" + (s < 60 ? s + "s" : (s + 59) / 60 + "m") + " to ").orElse("");
             lines.add(Ui.hint((reached ? "Reached " : eta) + number(view.goal) + " " + name(view.target)));
         }
-        return Ui.card(rate > 0 ? Ui.header("Wood", Ui.value(number(rate) + " logs/h", tone)) : Ui.header("Wood"), lines);
+        if (rate == 0) return Ui.card(paused ? Ui.header("Wood", Ui.chip("Paused", Tone.NEUTRAL)) : Ui.header("Wood"), lines);
+        return Ui.card(Ui.header("Wood", Ui.value(number(rate) + " logs/h" + (paused ? " · paused" : ""), tone)), lines);
     }
 }

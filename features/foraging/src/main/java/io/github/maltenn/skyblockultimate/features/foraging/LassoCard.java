@@ -41,7 +41,7 @@ record LassoCard(LassoRun.Outcome result, Long reaction, long elapsed, boolean s
                 case EARLY -> Ui.chip("Too early", Tone.DANGER);
                 case ESCAPED, GONE -> Ui.chip("Escaped", Tone.WARNING);
             };
-            if (card.reaction != null) rows.add(Ui.row("Reaction", card.reaction + " ms"));
+            if (card.reaction != null) rows.add(Ui.row("Reaction", card.reaction + "ms"));
         } else {
             boolean ready = reader.get(LassoHunt.READY).orElse(false);
             Long progress = reader.get(LassoHunt.PROGRESS).orElse(null);
@@ -58,14 +58,14 @@ record LassoCard(LassoRun.Outcome result, Long reaction, long elapsed, boolean s
                 String prefix = reader.get(LassoHunt.LEARNING).orElse(false) ? "~" : "";
                 trailing = ready ? Ui.chip("REEL", tone) : Ui.value(prefix + progress + "%", tone);
                 rows.add(Ui.meter(progress / 100f, tone));
-                if (left != null) hint.add(left + "s left");
+                if (left != null) rows.add(Ui.row("Time left", left + "s"));
             }
             if (hint.length() > 0) rows.add(Ui.hint(hint.toString()));
         }
         long attempts = reader.get(LassoHunt.ATTEMPTS_SESSION).orElse(0L);
         if (card.sessionRow && attempts > 0) {
             long caught = reader.get(LassoHunt.CAUGHT_SESSION).orElse(0L);
-            rows.add(Ui.row("This session", WoodCard.number(caught) + " of " + WoodCard.number(attempts) + " caught"
+            rows.add(Ui.row("This session", WoodCard.number(caught) + "/" + WoodCard.number(attempts) + " caught"
                     + " · " + Math.round(reader.get(LassoHunt.CATCH_RATE).orElse(0.0)) + "%"));
         }
         return Ui.card(Ui.header("Lasso", trailing), rows);

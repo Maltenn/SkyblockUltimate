@@ -65,8 +65,8 @@ class CouponsTest {
                     .mapToObj(y -> game.services().menuPanels().partAt(15, y)).flatMap(Optional::stream)
                     .findFirst().orElseThrow();
             assertTrue(part.click().isEmpty());
-            assertEquals(List.of("Resale x2 · 1185000", "Coupons · 10", "Coins · -50",
-                    "Profit per purchase · 1184950", "Profit per coupon · 118495"), part.tip().orElseThrow().lore());
+            assertEquals(List.of("Resale ×2 · 1,185,000", "Price · 10 coupons", "Coins · -50",
+                    "Profit per purchase · 1,184,950", "Profit per coupon · 118,495"), part.tip().orElseThrow().lore());
             var slot = new io.github.maltenn.skyblockultimate.api.skyblock.MenuItem(10, "minecraft:paper",
                     Optional.of(prize.id()), 2, prize.name(), prize.lore());
             var marks = game.services().slotOverlays();
@@ -103,7 +103,7 @@ class CouponsTest {
         assertFalse(draw(shop).contains("need 15"));
         assertTrue(java.util.stream.IntStream.range(0, 150)
                 .mapToObj(y -> game.services().menuPanels().partAt(15, y)).flatMap(Optional::stream)
-                .flatMap(part -> part.tip().stream()).anyMatch(tip -> tip.lore().contains("Coupons missing · 15")));
+                .flatMap(part -> part.tip().stream()).anyMatch(tip -> tip.lore().contains("Missing · 15 coupons")));
         try (var sacks = values.publish(SackStock.STOCK)) {
             for (boolean exact : List.of(false, true)) {
                 sacks.set(new SackStock(List.of(new SackStock.Entry("Coupon", Optional.of("AGATHA_COUPON"), 75, exact, 1))));
@@ -156,11 +156,11 @@ class CouponsTest {
         inventory();
         String text = draw(contents);
         assertTrue(text.contains("best now"), text);
-        assertTrue(text.contains("no price: Moonglade Talisman"), text);
+        assertTrue(text.contains("No price: Moonglade Talisman"), text);
         settings.set(ROWS, 1L);
         text = draw(contents);
         assertFalse(text.contains("Small Frog Treat"), text);
-        assertTrue(text.contains("no price: Moonglade Talisman"), text);
+        assertTrue(text.contains("No price: Moonglade Talisman"), text);
         game.prices().valuation(Valuation.NPC);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
         text = draw(contents);

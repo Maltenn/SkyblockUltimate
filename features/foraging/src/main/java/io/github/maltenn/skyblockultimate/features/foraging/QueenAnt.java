@@ -282,6 +282,7 @@ public final class QueenAnt implements Feature {
             if (queen.health().isPresent()) {
                 text += " · " + compact(queen.health().getAsLong());
                 if (queen.maxHealth().isPresent()) text += "/" + compact(queen.maxHealth().getAsLong());
+                text += " HP";
             }
             marks.add(new Shape.Label(new Vec3(target.x(), top + .6, target.z()), text, COLOR, false, true));
         }

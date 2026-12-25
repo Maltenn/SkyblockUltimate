@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.fishing;
 
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -48,7 +50,7 @@ final class BarnAlarm {
             warned = cycle.oldest();
         }
         if (limits.timeAlert() && !timed && own > 0 && cycle.since().orElse(-1) >= limits.seconds()) {
-            alarms.add(new Alarm("time", "Barn timer reached " + limits.seconds() + "s"));
+            alarms.add(new Alarm("time", "Barn timer · " + SkyblockCalendar.countdown(Duration.ofSeconds(limits.seconds()))));
             timed = true;
         }
         return alarms;

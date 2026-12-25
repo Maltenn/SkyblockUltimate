@@ -29,7 +29,7 @@ record PlantCard(int total, List<Row> rows, long picked) {
         for (var row : card.rows) {
             lines.add(Ui.row(row.name, row.text, lines.isEmpty() ? Tone.ACCENT : Tone.NEUTRAL));
         }
-        if (card.picked > 0) lines.add(Ui.hint("Picked " + card.picked));
+        if (card.picked > 0) lines.add(Ui.row("Picked", Long.toString(card.picked)));
         return Ui.card(Ui.header("Plants", Ui.value(card.total + " near")), lines);
     }
 }

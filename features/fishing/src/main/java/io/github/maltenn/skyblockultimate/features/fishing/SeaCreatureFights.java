@@ -335,8 +335,8 @@ public final class SeaCreatureFights implements Feature {
             double pct = fight.percent();
             Tone tone = !fight.own() ? Tone.INFO : pct < 0 || pct >= 50 ? Tone.NEUTRAL
                     : pct < 25 ? Tone.DANGER : Tone.WARNING;
-            String detail = (fight.own() ? "" : "other ") + compact(fight.health())
-                    + (fight.maximum().isPresent() ? "/" + compact(fight.maximum()) : "") + "❤";
+            String detail = (fight.own() ? "" : "Other · ") + compact(fight.health())
+                    + (fight.maximum().isPresent() ? "/" + compact(fight.maximum()) : "") + " HP";
             if (fight.firstHit().isPresent()) detail += " · " + fight.seconds(now) + "s in";
             return new Row(fight.species().name(), detail, tone, target ? Math.round(pct) : -1);
         }
@@ -367,6 +367,7 @@ public final class SeaCreatureFights implements Feature {
         }
         for (Summary s : rows.leaders()) body.add(Ui.row(s.name() + " ×" + s.count(), s.times()));
         if (!rows.hint().isEmpty()) body.add(Ui.hint(rows.hint()));
-        return Ui.card(Ui.header("Fights"), body);
+        // A closed card shows two lines: a live fight names itself, so no title in front of it.
+        return Ui.card(rows.live().isEmpty() ? Ui.header("Kill times") : Element.EMPTY, body);
     }
 }

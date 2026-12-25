@@ -460,7 +460,7 @@ public final class TrophyCollectionFeature implements Feature {
         long duplicates = v.get(DUPLICATES_HELD).orElse(0L);
         long keep = v.get(KEEP_HELD).orElse(0L);
         if (duplicates > 0 || keep > 0) {
-            rows.add(Ui.row("Odger", duplicates + " to fillet" + (keep > 0 ? " + " + keep + " keep" : ""), Tone.INFO));
+            rows.add(Ui.row("Odger", duplicates + " to fillet" + (keep > 0 ? " · " + keep + " to keep" : ""), Tone.INFO));
         }
         if (!v.get(SYNCED).orElse(false) || v.get(STALE).orElse(false)) {
             rows.add(Ui.hint("Open Odger's Trophy Fish to sync"));

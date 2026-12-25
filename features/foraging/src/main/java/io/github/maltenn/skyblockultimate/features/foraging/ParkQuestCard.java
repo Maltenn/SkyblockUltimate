@@ -23,10 +23,9 @@ record ParkQuestCard(ParkQuestChain quest, List<String> done, Long have, boolean
             Long count = live.map(ParkQuestRead::have).orElse(have);
             long target = live.map(ParkQuestRead::need).orElseGet(quest.asks()::getAsLong);
             boolean ready = count != null && count >= target;
-            Tone tone = ready ? Tone.SUCCESS : Tone.WARNING;
+            Tone tone = ready ? Tone.SUCCESS : Tone.ACCENT;
             String amount = count == null ? "?" : (estimated && live.isEmpty() ? "~" : "") + count;
-            Element logs = Ui.row(quest.item(), amount + "/" + target, tone);
-            rows.add(ready ? Element.row(Ui.ROW_GAP, Element.flex(logs), Ui.chip("Ready", tone)) : logs);
+            rows.add(Ui.row(quest.item(), amount + "/" + target + (ready ? " · ready" : ""), tone));
             if (count != null) rows.add(Ui.meter(Math.min(1, (float) count / target), tone));
         }
         objective.ifPresent(o -> rows.add(Ui.row("Objective", (o.text() + " " + o.progress()).strip())));

@@ -59,6 +59,6 @@ final class FrogMenus {
     static Element panel(FrogBook book) {
         var rows = FrogCatalog.all().stream()
                 .map(f -> TrophyMenus.row(f.name(), book.mask(f.key()), Rank.NONE)).toList();
-        return Ui.card(Ui.header("Trophy frogs", Ui.value(book.cells() + "/48")), rows);
+        return Ui.card(Ui.header("Trophy Frogs", Ui.value(book.cells() + "/48 tiers")), rows);
     }
 }

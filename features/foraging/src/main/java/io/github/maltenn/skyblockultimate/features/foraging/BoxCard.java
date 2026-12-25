@@ -49,7 +49,7 @@ record BoxCard(String value, String surplus, long staleHours, boolean partial) {
         lines.add(Ui.row("Surplus", card.surplus));
         lines.add(Ui.row("Ready to level", number(reader.get(READY).orElse(0L)) + " shards"));
         lines.add(Ui.row("Oldest read", (minutes < 60 ? minutes + "m" : minutes / 60 + "h") + " ago"));
-        if (card.partial) lines.add(Ui.hint(unread > 0 ? unread + " pages unread" : "Partial box"));
+        if (card.partial) lines.add(Ui.hint(unread > 0 ? unread + (unread == 1 ? " page unread" : " pages unread") : "Partial box"));
         if (minutes >= card.staleHours * 60) lines.add(Ui.chip("Stale · reopen box", Tone.WARNING));
         return Ui.card(card.header(), lines);
     }

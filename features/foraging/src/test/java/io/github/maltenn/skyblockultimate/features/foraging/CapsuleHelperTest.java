@@ -248,7 +248,7 @@ class CapsuleHelperTest {
                 settings.set(SKIP_SURE, true);
             }
             advance(1500);
-            if (i >= 3) assertTrue(card().contains("any moment"));
+            if (i >= 3) assertTrue(card().contains("Any moment"));
             chat(i == 5 ? ESCAPE : CATCH);
         }
         aim();

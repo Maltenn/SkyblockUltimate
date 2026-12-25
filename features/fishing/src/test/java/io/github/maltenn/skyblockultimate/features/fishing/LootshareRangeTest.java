@@ -91,16 +91,16 @@ class LootshareRangeTest {
         assertEquals(49, shapes().size());
         for (Shape shape : shapes().subList(0, 48)) assertFalse(((Shape.Line) shape).throughWalls());
         var label = (Shape.Label) shapes().getLast();
-        assertEquals("in · 10", label.text());
+        assertEquals("10 m to spare", label.text());
         assertFalse(label.throughWalls());
         assertFalse(label.showDistance());
         assertTrue(values.get(LootshareRange.IN).orElseThrow());
         assertEquals(20., values.get(LootshareRange.DISTANCE).orElseThrow());
-        assertEquals(Ui.card("Lootshare", Ui.row("Thunder 20.0 m", "In range · 10 m to spare · 40% of damage", Tone.SUCCESS),
-                Ui.meter(20f / 30, Tone.SUCCESS)), LootshareRange.content(values));
+        assertEquals(Ui.card(Ui.header("Lootshare", Ui.value("In range", Tone.SUCCESS)), List.of(
+                Ui.row("Thunder", "10 m to spare"), Ui.meter(20f / 30, Tone.SUCCESS), Ui.row("Your damage", "40%"))), LootshareRange.content(values));
         read(33, Facts.SeenEntity.MOB);
         read(33, Facts.SeenEntity.MOB);
-        assertEquals(List.of("Leaving lootshare · Thunder 33"), lines);
+        assertEquals(List.of("Leaving lootshare · Thunder 33 m"), lines);
         assertEquals(0x99C0CAF5, ((Shape.Line) shapes().getFirst()).argb());
         read(33, Facts.SeenEntity.DEAD);
         advance(4);

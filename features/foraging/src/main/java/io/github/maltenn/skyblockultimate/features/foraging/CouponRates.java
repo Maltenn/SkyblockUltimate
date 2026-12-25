@@ -43,8 +43,8 @@ record CouponRates(List<Row> rows, OptionalDouble sell, OptionalLong owned, bool
             if (auction) resale = AuctionFees.afterBin(resale);
             double proceeds = resale - trade.coins();
             var details = new ArrayList<String>();
-            details.add("Resale x" + item.count() + " · " + coins(resale));
-            details.add("Coupons · " + trade.coupons());
+            details.add("Resale ×" + item.count() + " · " + coins(resale));
+            details.add("Price · " + trade.coupons() + " coupons");
             if (trade.coins() > 0) details.add("Coins · -" + coins(trade.coins()));
             String missing = "";
             for (var extra : trade.materials()) {
@@ -52,16 +52,16 @@ record CouponRates(List<Row> rows, OptionalDouble sell, OptionalLong owned, bool
                 var cost = id.map(k -> purchase(prices, k, npc)).orElse(OptionalDouble.empty());
                 if (!(cost.orElse(0) > 0)) {
                     missing = extra.name();
-                    details.add(extra.name() + " x" + extra.amount() + " · no price");
+                    details.add(extra.name() + " ×" + extra.amount() + " · no price");
                     continue;
                 }
                 double amount = cost.orElseThrow() * extra.amount();
-                details.add(extra.name() + " x" + extra.amount() + " · -" + coins(amount));
+                details.add(extra.name() + " ×" + extra.amount() + " · -" + coins(amount));
                 proceeds -= amount;
             }
             long buys = trade.available() ? owned.orElse(0) / trade.coupons() : 0;
             long need = owned.isPresent() ? Math.max(0, trade.coupons() - owned.getAsLong()) : 0;
-            if (need > 0) details.add("Coupons missing · " + need);
+            if (need > 0) details.add("Missing · " + need + " coupons");
             boolean slow = market && buys > 0 && prices.bazaarBook(key)
                     .map(book -> buys > capacity(book, offer) / item.count()).orElse(false);
             var rate = missing.isEmpty() ? OptionalDouble.of(proceeds / trade.coupons()) : OptionalDouble.empty();
@@ -76,6 +76,7 @@ record CouponRates(List<Row> rows, OptionalDouble sell, OptionalLong owned, bool
     }
 
     private static String coins(double amount) {
+        if (Math.abs(amount) >= 100) return String.format(java.util.Locale.US, "%,.0f", amount);
         return java.math.BigDecimal.valueOf(amount).setScale(2, java.math.RoundingMode.HALF_UP)
                 .stripTrailingZeros().toPlainString();
     }

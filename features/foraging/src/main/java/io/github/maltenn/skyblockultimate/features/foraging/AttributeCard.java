@@ -40,17 +40,17 @@ final class AttributeCard {
     }
 
     private static String hint(AttributePlan p, AttributeBook.Coverage c, long staleHours) {
-        if (c.stale()) return "open the Attribute Menu";
+        if (c.stale()) return "Open the Attribute Menu";
         if (c.read() < c.pages()) return c.read() + " of " + c.pages() + " pages read" + (c.filtered() ? " · filter on" : "");
-        if (c.filtered()) return "filter on";
+        if (c.filtered()) return "Filter on";
         if (c.advanced() == AttributeRead.Advanced.OFF || c.advanced() == AttributeRead.Advanced.LOCKED)
             return "Advanced Mode off: unfound not listed";
         if (p.maxed() == p.all()) return "";
-        if (p.usingBox() && !p.boxRead()) return "box not read";
-        if (p.usingBox() && p.boxMinutes() >= staleHours * 60) return "box " + p.boxMinutes() / 60 + "h ago";
+        if (p.usingBox() && !p.boxRead()) return "Box not read";
+        if (p.usingBox() && p.boxMinutes() >= staleHours * 60) return "Box read " + p.boxMinutes() / 60 + "h ago";
         int missing = p.unpriced().size();
-        if (missing > 0) return "no price: " + p.unpriced().getFirst() + (missing > 1 ? " +" + (missing - 1) : "");
-        return p.market() ? "" : "no market";
+        if (missing > 0) return "No price: " + p.unpriced().getFirst() + (missing > 1 ? " +" + (missing - 1) : "");
+        return p.market() ? "" : "No market";
     }
 
     private static String purchase(long buy, long cost) {
@@ -64,18 +64,18 @@ final class AttributeCard {
         e.category().ifPresent(detail::add);
         e.rarity().ifPresent(r -> detail.add(r.name()));
         if (detail.length() > 0) lines.add(Ui.hint(detail.toString()));
-        if (!e.syphonable()) lines.add(Ui.hint("cannot syphon"));
-        else if (e.maxed()) lines.add(Ui.hint("maxed"));
+        if (!e.syphonable()) lines.add(Ui.hint("Cannot syphon"));
+        else if (e.maxed()) lines.add(Ui.hint("Maxed"));
         else {
             if (e.need() > 0) {
-                String stock = row.owned() >= 0 ? row.owned() + " of " + e.need() + " in box" : "" + e.need();
+                String stock = row.owned() >= 0 ? row.owned() + "/" + e.need() + " in box" : "" + e.need();
                 lines.add(Ui.row("Next", stock + purchase(row.buyNext(), row.costNext()),
                         row.ready() ? Tone.SUCCESS : Tone.NEUTRAL));
             }
             if (e.toMax() > 0) lines.add(Ui.row("Max", e.toMax() + purchase(row.buyMax(), row.costMax())));
         }
         if (row.unit() > 0) lines.add(Ui.row("Price", number(Math.round(row.unit()))));
-        if (!e.enabled().orElse(true)) lines.add(Ui.hint("off"));
+        if (!e.enabled().orElse(true)) lines.add(Ui.hint("Off"));
         String suffix = e.level() == 0 ? " · unlock" : e.level() > 0 ? " " + ROMAN.get(e.level()) : "";
         return Ui.card(Ui.header(e.name() + suffix), lines);
     }

@@ -2,8 +2,10 @@ package io.github.maltenn.skyblockultimate.features.foraging;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.*;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import io.github.maltenn.skyblockultimate.api.value.*;
+import java.time.Duration;
 import java.util.ArrayList;
 
 record SafariCard(long captured, long kinds, String search, String sparkling, String nearest, Area area) {
@@ -26,7 +28,7 @@ record SafariCard(long captured, long kinds, String search, String sparkling, St
     }
 
     static String hiding(long seconds, long places) {
-        String time = (seconds >= 60 ? seconds / 60 + "m " : "") + seconds % 60 + "s";
+        String time = SkyblockCalendar.countdown(Duration.ofSeconds(seconds));
         return "hiding " + time + (places == 0 ? "" : " · " + places + (places == 1 ? " place" : " places") + " left");
     }
 

@@ -158,11 +158,11 @@ final class TrophyMenus {
         book.pity().ifPresent(p -> rows.add(Ui.row("Pity", p.display())));
         rows.add(Ui.row("Fillet", held.fillet() + " fish → " + String.format(Locale.US, "%,d", held.magma())
                 + " Magmafish" + TrophyInventory.estimate(held.coins(), 1)));
-        held.bait().forEach((fish, n) -> rows.add(Ui.hint("Keep " + n + " " + fish + " (bait) – move to storage first")));
+        held.bait().forEach((fish, n) -> rows.add(Ui.hint("Keep " + n + " " + fish + " for bait · store it first")));
         if (held.sell() > 0) rows.add(Ui.row("Store before filleting", held.sell() + " to sell on AH", Tone.WARNING));
         if (synced) rows.add(Ui.hint("Synced from Odger"));
         if (comparison != null && comparison.mismatch(book)) rows.add(Ui.chip("Check Odger", Tone.WARNING));
         for (Fish fish : TrophyCatalog.all()) rows.add(row(fish.name(), mask(book, fish), next));
-        return Ui.card(Ui.header("Trophy collection", Ui.value(book.cells() + "/72")), rows);
+        return Ui.card(Ui.header("Trophy Fish", Ui.value(book.cells() + "/72 tiers")), rows);
     }
 }

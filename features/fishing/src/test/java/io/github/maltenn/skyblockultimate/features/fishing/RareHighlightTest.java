@@ -88,7 +88,7 @@ class RareHighlightTest {
         assertFalse(outline.throughWalls());
         assertFalse(outline.filled());
         var label = (Shape.Label) shapes().getLast();
-        assertEquals("Lord Jawbus  12.3M HP  6:00", label.text());
+        assertEquals("Lord Jawbus · 12.3M HP · 6m 00s left", label.text());
         assertFalse(label.throughWalls());
         assertFalse(label.showDistance());
         assertEquals(1L, values.get(RareHighlight.OWN).orElseThrow());
@@ -129,17 +129,17 @@ class RareHighlightTest {
         chat(JAWBUS);
         read("Thunder", "Lord Jawbus");
         assertEquals("Thunder", values.get(RareHighlight.NEAREST).orElseThrow());
-        assertEquals(Ui.card("Rare creatures", Ui.row("Lord Jawbus", "12.3M HP · 6:00 left", Tone.DANGER),
-                Ui.row("Thunder", "Other player · 6:00 left", Tone.INFO)), RareHighlight.content(values));
+        assertEquals(Ui.card(Ui.row("Lord Jawbus", "12.3M HP · 6m 00s left", Tone.NEUTRAL),
+                Ui.row("Thunder", "Other player · 6m 00s left", Tone.INFO)), RareHighlight.content(values));
         now = now.plusSeconds(301);
         game.ticks(100);
         assertFalse(values.get(FishingTracker.ACTIVE).orElseThrow());
         assertTrue(game.session().mobs().wanted());
-        assertEquals(Ui.card("Rare creatures",
-                Ui.row("Lord Jawbus", new Span("12.3M HP · ", Tone.DANGER.text(), true),
-                        new Span("0:59 left", Tone.WARNING.text(), true)),
+        assertEquals(Ui.card(
+                Ui.row("Lord Jawbus", new Span("12.3M HP · ", Tone.NEUTRAL.text(), true),
+                        new Span("59s left", Tone.WARNING.text(), true)),
                 Ui.row("Thunder", new Span("Other player · ", Tone.INFO.text(), true),
-                        new Span("0:59 left", Tone.WARNING.text(), true))), RareHighlight.content(values));
+                        new Span("59s left", Tone.WARNING.text(), true))), RareHighlight.content(values));
         assertEquals(1, soon.size());
         assertEquals(59L, soon.getFirst().get("seconds"));
         assertTrue(game.alerts().contains("title Lord Jawbus despawns soon"));

@@ -260,7 +260,7 @@ class FrogMaskTest {
         game.kernel().events().post(new InventorySnapshot(Map.of(0, WoodsTest.stack("LOG", 3))));
         var card = (Element.Box) WoodCard.render(values);
         assertTrue(((Element.Flow) card.child()).children().contains(
-                Ui.value("Frog Mask · Dark Thicket · 12m left", Tone.SUCCESS)));
+                Ui.row("Frog Mask", "Dark Thicket · 12m left", Tone.SUCCESS)));
         expanded.set(false);
         assertFalse(WoodCard.render(values).toString().contains("Frog Mask"));
         expanded.set(true);

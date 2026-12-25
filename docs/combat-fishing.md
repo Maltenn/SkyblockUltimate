@@ -3139,7 +3139,7 @@ you must move more than one block back inside to re-enter. A damaged creature ca
 leaving warning. Each tracked kill uses the last visible sample, even for a one-hit kill.
 The next LOOT SHARE line confirms the oldest waiting kill. With several simultaneous kills
 this is an estimate. Only an unconfirmed outside kill of someone else's creature counts as
-missed. A confirmed share beyond the estimate adds a farthest-share hint. Adjust the radius
+missed. A confirmed share beyond the estimate adds a **Farthest share** row. Adjust the radius
 yourself after checking repeated results. A party call shows your local range or “no creature
 seen” at most every five seconds. Your own call can also alert. No chat or commands are sent.
 Dungeon, Kuudra and Kuudra's Hollow are excluded.
@@ -3264,7 +3264,8 @@ Island, server and profile changes discard the pile, history and learned cap.
 A private tracker matches catch lines (including Double Hook) to nearby named bodies.
 Nearby includes yours and other tracked creatures. Anything outside name-tag range can
 go unseen, so the lobby count is an estimate. The despawn row estimates the time left
-for your oldest creature. A ≥ hint flags ages measured from the first snapshot after reset.
+for your oldest creature. The hint **Some creatures are older** flags ages measured from the first
+snapshot after reset.
 
 #### Settings
 
@@ -3406,17 +3407,17 @@ for the catch counts, rare drought and trophies. Before any priced loot the coun
 
 ### Sea creature species (#276)
 
-On any island, **Species** appears below Fishing while fishing is active and at least one
+On any island, **Sea Creatures** appears below Fishing while fishing is active and at least one
 sea creature has been logged this session. The header shows distinct species seen on this
-profile out of the catalogue size. Top ranks the last catch's category by session count.
-Areas ranks all categories caught this session. Last shows the catch and its profile count.
+profile out of the catalogue size. Most caught ranks the last catch's category by session count.
+Caught by area ranks all categories caught this session. Last shows the catch and its profile count.
 Double counts doubled catches. Trophy fish stay separate.
 
 - Drought shows the longest gap in the current category among rare species you've already
   caught on this profile. Every sea creature counts toward the gap, even in another area.
   The warning tone starts at 501. Before the first session catch only a lava bobber on the
   Crimson Isle selects a category (`crimson`).
-- Under `fishing.species`, `rows` sets the number of leaders (1–8, default 3).
+- Under `fishing.species`, `rows` sets the number of leaders (1–8, default 2, so the row stays short).
   `count_double` defaults on. Inline Double Hook or a standalone announcement up to one
   second before the next catch counts two, even if both signals appear. Another recognized
   catch consumes the announcement. `first_alert` (off) adds a new species title and
@@ -3531,7 +3532,7 @@ in either order. A second catch can still count. An inventory ID fills an empty 
 regardless of stack size. If inventory arrives first, matching chat within three seconds shares
 that first count. Later snapshots leave it alone. Fish discoveries are ignored.
 
-While fishing is active, the Frogs card appears on Galatea or Torrhus Canyon, or anywhere for
+While fishing is active, the Trophy Frogs card appears on Galatea or Torrhus Canyon, or anywhere for
 ten minutes after a frog chat catch or discovery. It shows species and tier totals, the last new
 tier and unseen frogs in catalogue order. Once all 12 are known, frogs with the most empty tiers
 come first. Highlighted B S G D letters mark collected tiers.
@@ -7659,7 +7660,7 @@ The Treasure card appears while fishing in water or lava on any island. It shows
 Great and Outstanding counts, the share of reels that yielded treasure (after 20 reels),
 value and session coins per active hour, current and best streak, three dry counts and
 Treasure Dye count with reels since the last dye. The dry counts run left to right
-from any treasure to Great or better to Outstanding. All four dry counts and the best
+(**Reels since last**) from any treasure to Great or better to Outstanding. All four dry counts and the best
 record persist per profile. Switch the card between session and profile totals.
 `/sbu tracker reset fishing_treasure` clears the session, including the current streak.
 
