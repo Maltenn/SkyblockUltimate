@@ -614,8 +614,8 @@ public final class SettingsPage {
         }
     }
 
-    /** The title over the search results (round 7); without a match "No matches" says it all. */
-    private record Results() implements Item {
+    /** The title over the search results (round 7); without a match the line under the bar says it all. */
+    private record Results(int count) implements Item {
         public String key() {
             return "r";
         }
@@ -784,7 +784,7 @@ public final class SettingsPage {
             int count = (int) found.stream().filter(r -> r.kind() != SettingsCatalog.Kind.SECTION).count();
             shown.addAll(found);
             if (!found.isEmpty()) {
-                out.add(new Results());
+                out.add(new Results(count));
             }
             for (int i = 0; i < found.size(); i++) {
                 SettingsCatalog.Row row = found.get(i);
@@ -1127,7 +1127,7 @@ public final class SettingsPage {
             case Spacer s -> new Blank(s);
             case AreaHead a -> new AreaRow(a.area());
             case Section s -> new SectionRow(s);
-            case Results r -> new ResultsRow();
+            case Results r -> new ResultsRow(r.count());
             case FeatureItem f -> new SettingRow(f.row(), true, f.openable(), f.chevron(), f.nested(), false, () -> fullHeight(f));
             case OptionItem o -> new SettingRow(o.row(), false, false, false, o.nested(), o.last(), () -> fullHeight(o));
             case OptionPair p -> new PairRow(p);
@@ -1620,7 +1620,7 @@ public final class SettingsPage {
         }
 
         /**
-         * The bar keeps the same buttons whatever is open or searched. Only a window too small for all of
+         * The bar keeps the same four buttons whatever is open or searched. Only a window too small for all of
          * them beside the search shows each where it belongs: the tour with Appearance, the others with
          * Everyday or a search for them.
          */
@@ -1628,15 +1628,36 @@ public final class SettingsPage {
             if (context == null) {
                 return true;
             }
+            return barRoom() - width(soundsButton, keysButton, studioButton, tourButton) >= LEAST_SEARCH;
+        }
+
+        /** What the search field and the buttons beside it share. */
+        private float barRoom() {
+            float margin = bounds().width() < NARROW ? 8 : 16;
+            return Math.min(SHEET_W, bounds().width() - 2 * margin) - 2 * PAD - 24;
+        }
+
+        private float width(QuietButton... buttons) {
             float sum = 0;
-            for (QuietButton button : List.of(soundsButton, keysButton, studioButton, hudButton, tourButton, changedButton)) {
-                if (button == hudButton && !showsHud() || button == changedButton && !showsChanged()) {
-                    continue;
-                }
+            for (QuietButton button : buttons) {
                 sum += button.measure(context, Constraints.UNBOUNDED).width() + 4;
             }
-            float margin = bounds().width() < NARROW ? 8 : 16;
-            return Math.min(SHEET_W, bounds().width() - 2 * margin) - 2 * PAD - 24 - sum >= LEAST_SEARCH;
+            return sum;
+        }
+
+        /**
+         * "HUD editor" and "Changed" join the bar only for the plain list of areas and a search for the HUD. Where
+         * they leave the search no room, the tour makes way, then the studio; every area still has both.
+         */
+        private boolean makesWay(QuietButton button) {
+            boolean hud = showsHud();
+            boolean changed = showsChanged();
+            if (context == null || !hud && !changed) {
+                return false;
+            }
+            float left = barRoom() - LEAST_SEARCH - width(soundsButton, keysButton, studioButton)
+                    - (hud ? width(hudButton) : 0) - (changed ? width(changedButton) : 0) - (canUndo() ? width(undoButton) : 0);
+            return left < (button == tourButton ? width(tourButton) : 0);
         }
 
         private boolean belongs(String... words) {
@@ -1645,7 +1666,7 @@ public final class SettingsPage {
         }
 
         private boolean showsTour() {
-            return tour != null && (showsAll() || "appearance".equals(area) && query.isEmpty());
+            return tour != null && (showsAll() && !makesWay(tourButton) || "appearance".equals(area) && query.isEmpty());
         }
 
         private boolean showsSounds() {
@@ -1657,7 +1678,7 @@ public final class SettingsPage {
         }
 
         private boolean showsStudio() {
-            return studio != null && (showsAll() || belongs("widget", "rule"));
+            return studio != null && (showsAll() && !makesWay(studioButton) || belongs("widget", "rule"));
         }
 
         private boolean showsHud() {
@@ -2253,6 +2274,13 @@ public final class SettingsPage {
 
     /** "Results" over the search results. */
     private final class ResultsRow extends ClippedRow {
+        /** Only read out: on screen the rows speak for themselves. */
+        private final int count;
+
+        ResultsRow(int count) {
+            this.count = count;
+        }
+
         @Override
         float full() {
             return RESULTS_STEP;
@@ -2265,7 +2293,7 @@ public final class SettingsPage {
 
         @Override
         public String label() {
-            return "Results for " + query;
+            return count + (count == 1 ? " result for " : " results for ") + query;
         }
 
         @Override
@@ -2276,7 +2304,7 @@ public final class SettingsPage {
         }
     }
 
-    /** "No matches" and a quiet Clear button. */
+    /** What to try when nothing was found, and a quiet Clear button. */
     private final class EmptyRow extends Component {
         private final QuietButton clear = adopt(new QuietButton("Clear", () -> search.setText("")));
 

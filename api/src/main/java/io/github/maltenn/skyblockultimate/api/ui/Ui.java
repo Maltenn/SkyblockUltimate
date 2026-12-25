@@ -164,8 +164,17 @@ public final class Ui {
     }
 
     private static Span[] weighted(Span... value) {
-        return Arrays.stream(value).map(s -> s.bold() || s.color() == null || ThemeTokens.HUD_LABEL.equals(s.color())
-                ? s : new Span(s.text(), s.color(), true)).toArray(Span[]::new);
+        Span[] out = value;
+        for (int i = 0; i < value.length; i++) {
+            Span s = value[i];
+            if (!s.bold() && s.color() != null && !ThemeTokens.HUD_LABEL.equals(s.color())) {
+                if (out == value) {
+                    out = value.clone(); // cards are built all the time: most rows need no copy
+                }
+                out[i] = new Span(s.text(), s.color(), true);
+            }
+        }
+        return out;
     }
 
     /** A value run: Medium weight, so the value leads its label by colour and weight. */

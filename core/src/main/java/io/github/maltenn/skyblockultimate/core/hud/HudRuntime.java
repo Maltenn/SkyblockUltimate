@@ -769,7 +769,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
 
     /** Whether another card of its place is on screen: they take turns in place, like pages of one card. */
     private boolean swapping(Slot slot) {
-        List<Slot> cards = focus == null ? places.get(slot.widget.place()) : null;
+        List<Slot> cards = focus == null ? places().get(slot.widget.place()) : null;
         if (cards == null) {
             return false;
         }
