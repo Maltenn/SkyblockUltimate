@@ -72,6 +72,7 @@ public final class DungeonStats implements Feature {
         ValuePublisher<Long> runs = context.own(values.publish(RUNS));
         ValuePublisher<Long> last = context.own(values.publish(LAST_SCORE));
         runs.set(Math.round(tracker.session("runs")));
+        context.own(tracker.onReset(() -> runs.set(0L)));
         context.on(SidebarChanged.class, change -> clock.update(DungeonText.lines(change.sidebar())));
         clock.update(DungeonText.lines(context.service(SkyblockState.class).sidebar()));
 

@@ -122,6 +122,7 @@ public final class Mineshafts implements Feature {
         clock = context.service(InstantSource.class);
         values = context.service(Values.class);
         tracker = context.service(Trackers.class).tracker(Id.of("mining_mineshaft"));
+        context.own(tracker.onReset(this::stats));
         triggers = context.service(Triggers.class);
         alerts = context.service(Alerts.class);
         settings = context.service(Settings.class);
@@ -180,10 +181,7 @@ public final class Mineshafts implements Feature {
         context.own(values.observe(SkyblockValues.AREA, ignored -> update()));
         context.own(values.observe(Cold.LEFT, ignored -> update()));
         context.own(values.observe(Hotm.TREE, ignored -> update()));
-        context.own(triggers.listen(Id.of("mining.mineshaft_reset"), ignored -> {
-            tracker.resetSession();
-            stats();
-        }));
+        context.own(triggers.listen(Id.of("mining.mineshaft_reset"), ignored -> tracker.resetSession()));
         ChatPatterns chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), MiningEvents.MINESHAFT_PORTAL, ignored -> spawn()));
         context.own(chat.on(context.featureId(), PickaxeAbility.USED, match -> {

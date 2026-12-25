@@ -65,6 +65,7 @@ public final class FarmWeight implements Feature {
         clock = context.service(InstantSource.class);
         triggers = context.service(Triggers.class);
         tracker = context.service(Trackers.class).tracker(Id.of("garden_weight"));
+        context.own(tracker.onReset(() -> refresh(Change.NONE)));
         for (String suffix : List.of("", "_crops", "_bonus", "_session", "_today", "_per_hour")) {
             numbers.put(suffix, context.own(values.publish(ValueKey.of(ID + suffix, Double.class))));
         }
@@ -105,11 +106,11 @@ public final class FarmWeight implements Feature {
         context.own(() -> {
             if (current() && !profile.isEmpty()) history.save();
         });
-    }
         // Whoever stops farming before midnight has gained nothing today.
         context.scheduler().every(1200, () -> {
             if (shownDay != null && !today().equals(shownDay)) refresh(Change.NONE);
         });
+    }
 
     private void configure() {
         islands = Arrays.stream(settings.get(ISLANDS).split(",")).map(String::strip).collect(Collectors.toSet());
@@ -122,11 +123,11 @@ public final class FarmWeight implements Feature {
         }
     }
 
-    private boolean current() {
     private LocalDate today() {
         return LocalDate.ofInstant(clock.instant(), ZoneId.systemDefault());
     }
 
+    private boolean current() {
         return profile.equals(values.get(SkyblockValues.PROFILE_ID).orElse(""));
     }
 

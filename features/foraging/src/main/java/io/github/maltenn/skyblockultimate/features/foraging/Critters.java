@@ -125,6 +125,7 @@ public final class Critters implements Feature {
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         tracker = context.service(Trackers.class).tracker(Id.of("foraging_critters"));
+        context.own(tracker.onReset(() -> redraw(clock.millis())));
         context.own(mobs.need());
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         path = context.own(context.service(WorldShapes.class).add(List.of()));
@@ -150,8 +151,8 @@ public final class Critters implements Feature {
             save();
         });
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> changeIsland()));
-        context.own(values.observe(Invisibugs.DISTANCE, ignored -> redraw(clock.millis())));
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> redraw(clock.millis())));
+        context.own(values.observe(Invisibugs.DISTANCE, ignored -> redraw(clock.millis())));
         for (var setting : List.of(BIRRIES, HIDEONLEAF, HIDEONSUN, SHELLWISE, CORALOT, BLUE_JAY, LOTUM)) {
             context.own(settings.onChange(setting, ignored -> {
                 subscribe();

@@ -14,8 +14,11 @@ import io.github.maltenn.skyblockultimate.api.feature.Scope;
 import io.github.maltenn.skyblockultimate.api.feature.Told;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -82,5 +85,56 @@ class AfterEveryTestTest {
         });
         var error = assertThrows(AssertionError.class, () -> AfterEveryTest.check(game));
         assertTrue(error.getMessage().contains("damaged"), error.getMessage());
+    }
+
+    private static final ValueKey<Long> RUNS = ValueKey.of("test.runs", Long.class);
+
+    @Test
+    @NoWarpAfter("ignores the reset on purpose")
+    void anAmountLeftAfterATrackerResetFails() {
+        var game = game(context -> {
+            Tracker tracker = context.service(Trackers.class).tracker(FEATURE);
+            context.own(context.service(Values.class).publish(RUNS)).set((long) tracker.session("runs"));
+        });
+        game.services().trackers().tracker(FEATURE).add("runs", 3);
+        var error = assertThrows(AssertionError.class, () -> AfterEveryTest.check(game));
+        assertTrue(error.getMessage().contains("test.runs = 3"), error.getMessage());
+    }
+
+    @Test
+    void anAmountThatFollowsTheResetPasses() {
+        var game = game(context -> {
+            Tracker tracker = context.service(Trackers.class).tracker(FEATURE);
+            var runs = context.own(context.service(Values.class).publish(RUNS));
+            Runnable show = () -> runs.set((long) tracker.session("runs"));
+            show.run();
+            context.own(tracker.onReset(show));
+            context.own(context.service(Values.class).observe(SkyblockValues.PROFILE_ID, id -> show.run()));
+        });
+        game.services().trackers().tracker(FEATURE).add("runs", 3);
+        assertDoesNotThrow(() -> AfterEveryTest.check(game));
+    }
+
+    @Test
+    void whatEveryWarpChangesIsNotBlamedOnTheReset() {
+        var game = game(context -> {
+            Tracker tracker = context.service(Trackers.class).tracker(FEATURE);
+            tracker.add("visits", 1);
+            context.own(context.service(Values.class).publish(RUNS)).set((long) tracker.total("visits"));
+        });
+        assertDoesNotThrow(() -> AfterEveryTest.check(game));
+    }
+
+    @Test
+    @NoWarpAfter("keeps the other profile's total on purpose")
+    void aTotalOfTheProfileBeforeFails() {
+        var game = game(context -> {
+            Tracker tracker = context.service(Trackers.class).tracker(FEATURE);
+            context.own(context.service(Values.class).publish(RUNS)).set((long) tracker.total("runs"));
+        });
+        game.services().trackers().tracker(FEATURE).replace("runs", 3);
+        var error = assertThrows(AssertionError.class, () -> AfterEveryTest.check(game));
+        assertTrue(error.getMessage().contains("profile before") && error.getMessage().contains("test.runs = 3"),
+                error.getMessage());
     }
 }

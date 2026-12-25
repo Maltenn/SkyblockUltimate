@@ -163,6 +163,10 @@ public final class GemProfit implements Feature {
         settings.get(MILESTONE_CHAT);
         state = context.service(SkyblockState.class);
         tracker = context.service(Trackers.class).tracker(Id.of("mining_gem"));
+        context.own(tracker.onReset(() -> {
+            tracker.add("powder_start", powderSession()); // powder from before belongs to the old session
+            travel();
+        }));
         powder = context.service(Trackers.class).tracker(Powder.TRACKER);
         prices = new GemPrices(context.service(Prices.class));
         triggers = context.service(Triggers.class);
@@ -205,11 +209,7 @@ public final class GemProfit implements Feature {
                 PRICE_SOURCE, SELL_TIER, POWDER_COINS, HUD_ROWS)) {
             context.own(settings.onChange(setting, ignored -> configure()));
         }
-        context.own(triggers.listen(Id.of("mining.gem_reset"), ignored -> {
-            tracker.resetSession();
-            tracker.add("powder_start", powderSession());
-            travel();
-        }));
+        context.own(triggers.listen(Id.of("mining.gem_reset"), ignored -> tracker.resetSession()));
         context.on(PricesUpdated.class, ignored -> {
             prices.forget();
             publish(false);

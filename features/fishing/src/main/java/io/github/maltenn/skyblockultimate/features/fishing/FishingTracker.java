@@ -266,6 +266,7 @@ public final class FishingTracker implements Feature {
                 publish.run();
             }
         }));
+        context.own(creatures.onReset(publish));
         context.scheduler().every(100, publish);
         publish.run();
 

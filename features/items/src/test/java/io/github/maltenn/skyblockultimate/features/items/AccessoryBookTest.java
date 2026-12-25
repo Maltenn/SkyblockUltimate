@@ -25,6 +25,7 @@ class AccessoryBookTest {
         public double perHour(String key) { throw new AssertionError(); }
         public Duration activeTime() { throw new AssertionError(); }
         public void resetSession() { throw new AssertionError(); }
+        public io.github.maltenn.skyblockultimate.api.event.Subscription onReset(Runnable listener) { throw new AssertionError(); }
     }
 
     @Test void replaceRestoreAndInvalidate() {

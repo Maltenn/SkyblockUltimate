@@ -114,6 +114,7 @@ public final class PersonalSecrets implements Feature {
         scheduler = context.scheduler();
         mobs = context.service(Mobs.class);
         history = new SecretHistory(context.service(Trackers.class).tracker(context.featureId()));
+        context.own(history.tracker().onReset(this::publishHistory));
         values = context.service(Values.class);
         RUN.open(context);
         team = context.own(values.publish(TEAM));

@@ -74,6 +74,7 @@ public final class MiningWeight implements Feature {
         triggers = context.service(Triggers.class);
         party = context.service(Party.class);
         tracker = context.service(Trackers.class).tracker(Id.of("mining_weight"));
+        context.own(tracker.onReset(() -> refresh(Change.NONE)));
         for (String key : List.of("", "experience", "collection", "powder", "misc", "session", "today", "per_hour")) {
             String name = key.isEmpty() ? ID : ID + "_" + key;
             outputs.put(key, context.own(values.publish(ValueKey.of(name, Double.class))));
@@ -129,11 +130,11 @@ public final class MiningWeight implements Feature {
         context.own(() -> {
             if (attached()) history.save(clock.millis());
         });
-    }
         // Whoever stops mining before midnight has gained nothing today.
         context.scheduler().every(1200, () -> {
             if (shownDay != null && !today().equals(shownDay)) refresh(Change.NONE);
         });
+    }
 
     private void configure() {
         islands.clear();
@@ -147,11 +148,11 @@ public final class MiningWeight implements Feature {
         }
     }
 
-    private boolean attached() {
     private LocalDate today() {
         return LocalDate.ofInstant(clock.instant(), ZoneId.systemDefault());
     }
 
+    private boolean attached() {
         return !profile.isEmpty() && values.get(SkyblockValues.PROFILE_ID).orElse("").equals(profile);
     }
 

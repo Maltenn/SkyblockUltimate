@@ -85,6 +85,7 @@ public final class Commissions implements Feature {
             session.set(Math.round(tracker.session("done")));
             perHour.set(Math.round(tracker.perHour("done")));
         };
+        context.own(tracker.onReset(publishRate));
         MiningTab.watch(context, "Commissions", widget -> {
             if (widget.isEmpty()) {
                 return;
