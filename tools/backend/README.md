@@ -35,13 +35,17 @@ npm run dev            # http://localhost:8787/v1/health
 | File | What |
 | --- | --- |
 | `src/index.js` | Entry module: `fetch`, the 10-minute cron, and the `PartyLobby` export. It may export nothing else (workerd refuses it) |
-| `src/app.js` | Routes, the off switch, housekeeping (expired nonces, voice leases, accounts unused for 18 months) |
+| `src/app.js` | Routes, the off switch, housekeeping (used nonces and voice leases every 10 minutes; accounts unused for 18 months, old reports and log lines once a day) |
+| `src/limits.js` | Rate limits through Cloudflare's bindings; the numbers are in `wrangler.toml` |
 | `src/auth.js` | Mojang join sign-in and HMAC session tokens |
 | `src/accounts.js` | `/v1/me`, profiles, privacy export, delete and leaderboard opt-in |
 | `src/cosmetics.js`, `src/catalogue.js` | What a player owns and wears, the batched lookup, the placeholder catalogue |
 | `src/party.js`, `src/lobby.js` | Party finder routes and the `PartyLobby` Durable Object (SQLite, alarm expiry, hibernating WebSockets) |
 | `src/voice.js` | Fixed pool of Discord voice channels and invites |
-| `src/filter.js` | Filter for party notes (links, contact details) |
+| `src/activities.js` | Activities, preset tags and report reasons |
+| `src/reports.js`, `src/moderation.js` | Reports of party listings, and the admin side of them |
+| `src/access.js` | Who bought the client (#700): records, the launcher's question, admin changes. Knows nothing about a store |
+| `src/filter.js`, `src/words.json` | Filter for party texts: links, contact details, and our own word list in ten languages |
 | `src/progress.js`, `src/datarepo.js` | Quest progress per profile; the quest catalogue read from SkyblockUltimate-Data's signed releases |
 | `src/admin.js` | Admin endpoints (grants, flags, voice pool, audit log) |
 | `migrations/` | D1 schema; add a new numbered file for every change, never edit an applied one |
@@ -55,7 +59,7 @@ Errors are `{error, message}` with a fitting status.
 
 | Call | What |
 | --- | --- |
-| `POST /v1/auth/start {name}` | Returns `{nonce, expires}`: 40 hex, single use, 60 s, bound to the name; at most 5 a minute per name |
+| `POST /v1/auth/start {name}` | Returns `{nonce, expires}`: 40 hex, single use, 60 s, bound to the name; about 5 a minute per name and address, and 30 sign-in calls a minute per address |
 | *(mod)* | Mojang `POST /session/minecraft/join` with the SHA-1 of `skyblockultimate-auth:` + nonce as `serverId` (Fabric: the session service's `joinServer`) |
 | `POST /v1/auth/finish {name, nonce}` | Server asks Mojang `hasJoined`; returns `{token, uuid, name, expires}` (12 h). The UUID comes from Mojang's answer |
 | `POST /v1/auth/logout` | Session. Ends every session of the account |
@@ -68,7 +72,7 @@ Errors are `{error, message}` with a fitting status.
 | `PUT /v1/profiles/:profileId {cuteName?, gameMode?}` | Session. Registers or touches a SkyBlock profile (at most 12) |
 | `DELETE /v1/profiles/:profileId` | Session |
 | `GET /v1/privacy/export` | Session. Everything kept about the caller (`/sbu privacy export`) |
-| `DELETE /v1/privacy/account` | Session. Deletes the account, profiles, unlocks, equipped items and party listings (`/sbu privacy delete`) |
+| `DELETE /v1/privacy/account` | Session. Deletes the account, profiles, unlocks, equipped items and party listings (`/sbu privacy delete`). Answers 200 with a note when a purchase record is kept, otherwise 204. A ban or shadow marker stays, with the uuid only |
 | `PUT /v1/privacy/leaderboard {optIn}` | Session. Off by default |
 
 **Quest progress** (per profile; quests come from the signed `datasets/quests/v1` of SkyblockUltimate-Data)
@@ -97,24 +101,55 @@ not treated specially, until #93 decides both; `via` is kept so either answer ca
 | --- | --- |
 | `GET /v1/party/activities` | Public. Activities and preset tags |
 | `GET /v1/party/:activity/listings` | Session. Open listings |
-| `POST /v1/party/:activity/listings {tier, slotsMax, slotsFilled?, tags?, requirements?, note?, voice?}` | Session. One per player per activity; lasts 30 min |
+| `POST /v1/party/:activity/listings {tier, slotsMax, slotsFilled?, tags?, requirements?, note?, voice?}` | Session. One per player over all activities; lasts 30 min |
 | `PATCH /v1/party/:activity/listings/mine {slotsFilled?, note?, tags?}` | Session. Renews it; a full party closes it |
 | `DELETE /v1/party/:activity/listings/mine` | Session |
 | `POST /v1/party/:activity/listings/:id/join` | Session. "Ask to join"; the leader then clicks Invite in game (`/party invite <name>`) |
 | `GET /v1/party/:activity/listings/mine/requests` | Session. Pending requests (fallback without a socket) |
-| `GET /v1/party/:activity/ws` | Session, WebSocket. `snapshot`, `listing.upsert`, `listing.remove`, and `join.request` (leader only); send `{"type":"ping"}` for `{"type":"pong"}` |
+| `POST /v1/party/:activity/listings/mine/requests/:uuid/accept` | Session, leader. Send it with the Invite click; that player may then see the voice channel |
+| `DELETE /v1/party/:activity/listings/:id/join` | Session. Withdraws a request |
+| `GET /v1/party/:activity/listings/:id/voice` | Session. The voice channel and invite, for the leader and accepted players only |
+| `POST /v1/party/:activity/listings/:id/report {reason}` | Session. Reasons are in `/v1/party/activities`; one per player and listing, 10 a day |
+| `GET /v1/party/:activity/ws` | Session, WebSocket. `snapshot`, `listing.upsert`, `listing.remove`, `join.request` (leader only) and `join.accepted` (that player only); send `{"type":"ping"}` for `{"type":"pong"}` |
+
+**Who owns the client** (#700; one purchase, one Minecraft account)
+
+| Call | What |
+| --- | --- |
+| `GET /v1/access` | Session. `{uuid, ownsClient, statement}` |
+| `POST /v1/access/check {name, nonce}` | The same after a Mojang join, without a session or an account; also works for players banned from the online features |
+
+`statement` is signed and valid for 7 days, so the launcher can work offline. It is `null` until the optional
+secret `ACCESS_SIGNING_KEY` (Ed25519, PKCS#8, base64) is set.
 
 **Admin** (`Authorization: Bearer <ADMIN_TOKEN>`, optional `X-Admin-Actor: <who>`; all logged)
 
 | Call | What |
 | --- | --- |
 | `POST /v1/admin/unlocks {uuid, cosmeticId, source}` / `DELETE` | Grant or take back an item (only for players who signed in) |
-| `POST /v1/admin/flags {uuid, banned?, shadow?}` | A ban ends sessions at once; shadow hides cosmetics from others |
+| `POST /v1/admin/flags {uuid, banned?, shadow?}` | A ban ends sessions and closes the listing and open screens; shadow hides cosmetics and listings from others. `lobbiesReached: false` in the answer: send it again |
 | `PUT /v1/admin/voice-channels {channels: [{id, name}]}` | Sets the voice channel pool |
 | `GET /v1/admin/audit?limit=50` | Latest admin actions |
+| `GET /v1/admin/reports?status=open&limit=50` | Reports of party listings, open ones oldest first |
+| `POST /v1/admin/reports/:id/close {outcome}` | `no_action`, `listing_removed`, `shadowed` or `banned` |
+| `DELETE /v1/admin/party/:activity/listings/:id` | Takes a listing down |
+| `GET /v1/admin/access?uuid=`, `?name=` or `?orderRef=` | Purchase records. A name is looked up at Mojang |
+| `POST /v1/admin/access {orderRef, uuid or name}` | Gives access. The same order never counts twice |
+| `POST /v1/admin/access/move {orderRef, from, uuid or name}`, `/revoke {orderRef}`, `/restore {orderRef}` | Moves it to another account, takes it back, gives it back |
+
+The same as Discord commands: [docs/discord.md](../../docs/discord.md#backend-admin-commands).
+
+**Rate limits.** 429 `rate_limited` with `Retry-After`. Per minute and account: 240 reads, 120 writes, 10 party
+changes, 10 privacy calls. Sign-in counts per IP address, which is only a counter key and never stored. A limiter that is
+missing or fails lets calls through; `/v1/health` then says `"limits": false`.
 
 `GET /v1/health` always answers. With `BACKEND_ENABLED` set to anything but `"true"`, every other
 call answers 503 (the off switch; the data repository's kill switch turns the mod side off).
+
+## Updating a running backend
+
+`npm run db:migrate` first, then `npm run deploy`. The old code runs on the new tables, but the new code does not run on
+the old ones. Then open `<address>/v1/health`: it must say `"ok":true` and `"limits":true`.
 
 ## Going live (Marc does these; never paste a token into a chat)
 
@@ -135,7 +170,7 @@ Windows PowerShell on Marc's PC. Every command runs in `G:\SkyblockUltimate\tool
 4. **Create the tables:** `npm run db:migrate` (answer `y` when it asks).
 5. **Deploy:** `npm run deploy`. It prints the address, like
    `https://skyblockultimate-backend.<your-subdomain>.workers.dev`. Open `<address>/v1/health` in a
-   browser: it should show `"ok":true`.
+   browser: it should show `"ok":true` and `"limits":true`.
 6. **Secrets:** `npm run secrets`. It makes both secrets itself and hands them to Cloudflare
    without showing them; there is nothing to type or paste.
    - `SESSION_SECRET` is never shown or saved anywhere else. Changing it later
@@ -144,7 +179,8 @@ Windows PowerShell on Marc's PC. Every command runs in `G:\SkyblockUltimate\tool
      for admin calls. Copy it from there into your password manager, then delete the file.
 7. **Voice channels** (optional, can wait):
    1. In Discord, make a "Parties" category with voice channels "Party 1" to "Party 10", and give
-      the existing bot "Create Invite" there.
+      the existing bot "Create Invite" and "Manage Channels" there (it needs the second to take invites back). Hide the
+      channels from everyone else, or any member can walk in without an invite.
    2. `npx wrangler secret put DISCORD_BOT_TOKEN`; paste the bot's token from `tools\discord\.env`
       at the prompt (it hides what you paste).
    3. With Developer Mode on in Discord, right-click each channel, Copy Channel ID, and register

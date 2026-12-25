@@ -6,12 +6,13 @@
 //   3. POST /v1/auth/finish {name, nonce} -> {token, uuid, name, expires}
 //      we ask Mojang's hasJoined and take the UUID from Mojang's answer, never from the client.
 
-import { HttpError, isMinecraftName, json, now, randomHex, readJson } from './http.js';
+import { HttpError, isMinecraftName, json, now, randomHex, readJson, safeEqual } from './http.js';
+import { callerOf, limit } from './limits.js';
 
 export const NONCE_TTL_MS = 60_000;
 export const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
-/** Sign-in attempts per name per minute (Mojang itself allows only a few joins per 30 s). */
-const STARTS_PER_MINUTE = 5;
+/** Shorter than the 10 seconds the mod waits for us, so it hears "Mojang is down" instead of nothing. */
+const MOJANG_TIMEOUT_MS = 5000;
 
 export const FLAG_BANNED = 1;
 export const FLAG_SHADOW = 2;
@@ -20,45 +21,76 @@ export const FLAG_BOARD_OPT_IN = 4;
 export async function start(request, env) {
   const { name } = await readJson(request);
   if (!isMinecraftName(name)) throw new HttpError(400, 'bad_name');
-  const t = now();
-  const recent = await env.DB.prepare(
-    'SELECT COUNT(*) AS n FROM auth_nonces WHERE name = ?1 AND expires > ?2',
-  )
-    .bind(name, t)
-    .first('n');
-  if (recent >= STARTS_PER_MINUTE) throw new HttpError(429, 'too_many_attempts');
-  // 20 bytes = 40 hex characters, the same shape as the server hash vanilla sends to Mojang.
-  const nonce = randomHex(20);
-  const expires = t + NONCE_TTL_MS;
-  await env.DB.prepare('INSERT INTO auth_nonces (nonce, name, expires) VALUES (?1, ?2, ?3)')
-    .bind(nonce, name, expires)
-    .run();
-  return json({ nonce, expires });
+  // Per name and caller, never per name alone: then anybody could lock a player out by asking in their name.
+  await limit(env.SIGN_IN_NAME, `${callerOf(request) ?? ''} ${name.toLowerCase()}`);
+  return json(await issueNonce(env, name));
 }
 
-export async function finish(request, env) {
+// A nonce is 40 hex characters, the same shape as the server hash vanilla sends to Mojang: when it ends (8, Unix
+// seconds), chance (12) and our signature over both and the name (20). So we know our own nonces without storing
+// them, and calling start, which anybody can, costs no database write. Only used ones are stored, until they end.
+
+async function nonceSignature(env, unsigned, name) {
+  // The ":" keeps this apart from session tokens, whose signed text is base64url and never has one.
+  const text = `nonce:${unsigned}:${name.toLowerCase()}`;
+  const mac = await crypto.subtle.sign('HMAC', await hmacKey(env), enc.encode(text));
+  return hex(mac).slice(0, 20);
+}
+
+async function issueNonce(env, name) {
+  const end = Math.ceil((now() + NONCE_TTL_MS) / 1000);
+  const unsigned = end.toString(16).padStart(8, '0') + randomHex(6);
+  return { nonce: unsigned + (await nonceSignature(env, unsigned, name)), expires: end * 1000 };
+}
+
+/** When our nonce for this name ends, or null when it is not ours, not for this name, or over. */
+async function nonceEnd(env, nonce, name) {
+  const unsigned = nonce.slice(0, 20);
+  if (!safeEqual(nonce.slice(20), await nonceSignature(env, unsigned, name))) return null;
+  const expires = parseInt(unsigned.slice(0, 8), 16) * 1000;
+  return expires < now() ? null : expires;
+}
+
+/**
+ * Reads {name, nonce} and answers who that is: {uuid, name} from Mojang. The nonce is used up by it.
+ * Also for access.js, which needs to know the account without a session.
+ */
+export async function confirmJoin(request, env) {
   const { name, nonce } = await readJson(request);
   if (!isMinecraftName(name) || typeof nonce !== 'string' || !/^[0-9a-f]{40}$/.test(nonce)) {
     throw new HttpError(400, 'bad_request');
   }
-  // Single use: the row is gone whatever happens next.
-  const row = await env.DB.prepare('DELETE FROM auth_nonces WHERE nonce = ?1 RETURNING name, expires')
-    .bind(nonce)
-    .first();
-  if (!row || row.expires < now() || row.name.toLowerCase() !== name.toLowerCase()) {
-    throw new HttpError(401, 'bad_nonce', 'unknown, used or expired nonce; start again');
-  }
+  const badNonce = () => new HttpError(401, 'bad_nonce', 'unknown, used or expired nonce; start again');
+  const nonceExpires = await nonceEnd(env, nonce, name);
+  if (nonceExpires === null) throw badNonce();
   const profile = await hasJoined(env, name, await serverIdOf(nonce));
   if (!profile) throw new HttpError(401, 'not_joined', 'Mojang did not confirm the join');
+  // Single use: of two calls with the same nonce only one gets to add the row.
+  const first = await env.DB.prepare(
+    "INSERT INTO auth_nonces (nonce, name, expires) VALUES (?1, '', ?2) ON CONFLICT DO NOTHING RETURNING nonce",
+  )
+    .bind(nonce, nonceExpires)
+    .first();
+  if (!first) throw badNonce();
+  return profile;
+}
+
+export async function finish(request, env) {
+  const profile = await confirmJoin(request, env);
   const t = now();
+  // session_gen starts at the current time, not at 0: an account deleted and made again must not accept the tokens
+  // of the old one. A shadow marker has no creation date and gets one, or the 0 would show the player that there
+  // is a marker. A banned account is not touched, because its marker holds no data besides the uuid.
   const account = await env.DB.prepare(
-    `INSERT INTO accounts (uuid, name, created, last_seen) VALUES (?1, ?2, ?3, ?3)
-     ON CONFLICT (uuid) DO UPDATE SET name = excluded.name, last_seen = excluded.last_seen
-     RETURNING uuid, name, flags, session_gen`,
+    `INSERT INTO accounts (uuid, name, created, last_seen, session_gen) VALUES (?1, ?2, ?3, ?3, ?3)
+     ON CONFLICT (uuid) DO UPDATE SET name = excluded.name, last_seen = excluded.last_seen,
+       created = iif(created = 0, excluded.created, created)
+     WHERE (flags & ${FLAG_BANNED}) = 0
+     RETURNING uuid, name, session_gen`,
   )
     .bind(profile.uuid, profile.name, t)
     .first();
-  if (account.flags & FLAG_BANNED) throw new HttpError(403, 'banned');
+  if (!account) throw new HttpError(403, 'banned');
   const expires = t + SESSION_TTL_MS;
   const token = await signToken(env, { u: account.uuid, n: account.name, g: account.session_gen, e: expires });
   return json({ token, uuid: account.uuid, name: account.name, expires });
@@ -73,7 +105,7 @@ const JOIN_PREFIX = 'skyblockultimate-auth:';
  */
 export async function serverIdOf(nonce) {
   const hash = await crypto.subtle.digest('SHA-1', enc.encode(JOIN_PREFIX + nonce));
-  return Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, '0')).join('');
+  return hex(hash);
 }
 
 /**
@@ -85,7 +117,12 @@ export async function hasJoined(env, name, serverId) {
   const url = `${base}/session/minecraft/hasJoined?username=${encodeURIComponent(name)}&serverId=${encodeURIComponent(serverId)}`;
   let res;
   try {
-    res = await fetch(url, { headers: { accept: 'application/json' } });
+    // No redirects: who the player is, is only for Mojang to say.
+    res = await fetch(url, {
+      headers: { accept: 'application/json' },
+      redirect: 'manual',
+      signal: AbortSignal.timeout(MOJANG_TIMEOUT_MS),
+    });
   } catch {
     throw new HttpError(502, 'mojang_unreachable');
   }
@@ -103,6 +140,7 @@ export async function hasJoined(env, name, serverId) {
 // request also checks the account's session_gen, so a ban or a privacy delete ends them at once.
 
 const enc = new TextEncoder();
+const hex = (buf) => Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('');
 
 function b64url(bytes) {
   let s = '';
@@ -149,14 +187,17 @@ export async function verifyToken(env, token) {
   return payload;
 }
 
+export function bearerToken(request) {
+  const header = request.headers.get('authorization') ?? '';
+  return header.startsWith('Bearer ') ? header.slice(7) : null;
+}
+
 /**
  * The signed-in caller: {uuid, name, flags}. Throws 401 without a valid session, 403 when banned.
  * Touches last_seen at most every 10 minutes.
  */
 export async function requireSession(request, env) {
-  const header = request.headers.get('authorization') ?? '';
-  const token = header.startsWith('Bearer ') ? header.slice(7) : null;
-  const payload = await verifyToken(env, token);
+  const payload = await verifyToken(env, bearerToken(request));
   if (!payload) throw new HttpError(401, 'unauthorized', 'sign in again');
   const account = await env.DB.prepare('SELECT uuid, name, flags, session_gen, last_seen FROM accounts WHERE uuid = ?1')
     .bind(payload.u)

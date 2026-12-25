@@ -14,6 +14,10 @@ import java.util.UUID;
 /** Reads the backend's answers. A part that is not what it should be is left out, never passed on. */
 final class BackendJson {
     private static final int MOST_LISTINGS = 500;
+    private static final int MOST_PARTS = 16;
+    private static final int LARGEST_PARTY = 100;
+    /** The largest whole number JSON carries exactly. */
+    private static final double MOST = 1L << 53;
 
     private BackendJson() {
     }
@@ -26,7 +30,9 @@ final class BackendJson {
 
     static long number(JsonObject from, String key) {
         JsonElement value = from.get(key);
-        return value != null && value.isJsonPrimitive() && value.getAsJsonPrimitive().isNumber() ? value.getAsLong() : 0;
+        double number = value != null && value.isJsonPrimitive() && value.getAsJsonPrimitive().isNumber()
+                ? value.getAsDouble() : 0;
+        return Math.abs(number) <= MOST ? (long) number : 0;
     }
 
     static String plain(UUID id) {
@@ -79,10 +85,15 @@ final class BackendJson {
         if (id.isEmpty() || leader.isEmpty() || name.isEmpty() || !(from.get("slots") instanceof JsonObject slots)) {
             return Optional.empty();
         }
+        long max = number(slots, "max");
+        long filled = number(slots, "filled");
+        if (max < 1 || max > LARGEST_PARTY || filled < 0 || filled > max) {
+            return Optional.empty();
+        }
         var tags = new ArrayList<String>();
         if (from.has("tags") && from.get("tags").isJsonArray()) {
             for (JsonElement tag : from.getAsJsonArray("tags")) {
-                if (tag.isJsonPrimitive() && tag.getAsString().matches("[a-z_]{1,24}")) {
+                if (tag.isJsonPrimitive() && tag.getAsString().matches("[a-z_]{1,24}") && tags.size() < MOST_PARTS) {
                     tags.add(tag.getAsString());
                 }
             }
@@ -91,7 +102,8 @@ final class BackendJson {
         if (from.get("requirements") instanceof JsonObject requirements) {
             for (var need : requirements.entrySet()) {
                 if (need.getKey().matches("[a-z0-9_.]{1,32}") && need.getValue().isJsonPrimitive()
-                        && need.getValue().getAsJsonPrimitive().isNumber()) {
+                        && need.getValue().getAsJsonPrimitive().isNumber()
+                        && Double.isFinite(need.getValue().getAsDouble()) && needs.size() < MOST_PARTS) {
                     needs.put(need.getKey(), need.getValue().getAsDouble());
                 }
             }
@@ -99,7 +111,7 @@ final class BackendJson {
         String invite = from.get("voice") instanceof JsonObject voice
                 ? text(voice, "invite", "https://discord\\.(gg|com/invite)/[A-Za-z0-9-]{1,64}") : "";
         return Optional.of(new Listing(id, leader.get(), name, text(from, "tier", "[A-Za-z0-9_ .-]{1,24}"),
-                (int) number(slots, "max"), (int) number(slots, "filled"), tags, needs,
+                (int) max, (int) filled, tags, needs,
                 text(from, "note", "[^\\p{Cc}\u00a7]{0,80}"), Optional.of(invite).filter(link -> !link.isEmpty()),
                 Instant.ofEpochMilli(number(from, "created")), Instant.ofEpochMilli(number(from, "expires"))));
     }
