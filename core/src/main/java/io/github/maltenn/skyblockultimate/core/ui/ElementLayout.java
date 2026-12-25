@@ -258,18 +258,19 @@ public final class ElementLayout {
         var widths = new float[kids.size()];
         float all = flow.gap() * (kids.size() - 1);
         for (int i = 0; i < widths.length; i++) all += widths[i] = layout(kids.get(i), Constraints.UNBOUNDED).width();
-        if (all <= c.maxWidth()) return null;
+        float max = c.maxWidth() + NarrowRows.SLACK;
+        if (all <= max) return null;
         // What leads the row, an icon or the room for one, is kept free on the lines below.
         boolean lead = !(kids.getFirst() instanceof Element.Box);
         float indent = lead ? widths[0] + flow.gap() : 0;
         for (int i = lead ? 1 : 0; i < widths.length; i++) {
-            if (indent + widths[i] > c.maxWidth()) return null;
+            if (indent + widths[i] > max) return null;
         }
         List<Element> lines = new ArrayList<>();
         List<Element> line = new ArrayList<>();
         float used = 0;
         for (int i = 0; i < widths.length; i++) {
-            if (!line.isEmpty() && used + widths[i] > c.maxWidth()) {
+            if (!line.isEmpty() && used + widths[i] > max) {
                 lines.add(new Element.Flow(true, line, flow.gap(), flow.cross()));
                 line = new ArrayList<>();
                 used = indent;
@@ -278,6 +279,8 @@ public final class ElementLayout {
             line.add(kids.get(i));
             used += widths[i] + flow.gap();
         }
+        // Added up in another order it may fit after all: the same row again would never end.
+        if (lines.isEmpty()) return null;
         lines.add(new Element.Flow(true, line, flow.gap(), flow.cross()));
         return flow(new Element.Flow(false, lines, flow.gap(), Align.START), c);
     }
