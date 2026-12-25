@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 
 class BoardLinesTest {
     private static final Setting<String> LINES = Setting.text("test.lines", "");
+    private static final Setting<String> ADDED = Setting.text("test.added", "");
 
     private static Row value(String label, String value) {
         return new Value(label, value, -1, null, false);
@@ -87,7 +88,7 @@ class BoardLinesTest {
         var store = new SettingsStore(thread);
         var seen = BoardLines.words(HUB);
         assertEquals("Talk to Jerry", seen.get("Objective"));
-        var list = new BoardLinesList(store, LINES, () -> seen);
+        var list = new BoardLinesList(store, LINES, ADDED, () -> seen);
         assertEquals(List.of("Location", "Date and time", "Purse", "Bits", "Other lines", "Objective"),
                 list.entries().stream().map(e -> e.id()).toList());
         list.set("Bits", "show", "false");
@@ -98,5 +99,44 @@ class BoardLinesTest {
         assertTrue(store.get(LINES).startsWith("#"));
         list.set("Bits", "show", "true");
         assertEquals("Purse,Bits,Objective,Talk to Jerry,Festival 5m,Extra", said(BoardLines.parse(store.get(LINES)).apply(HUB)));
+    }
+
+    @Test
+    void linesOfThePlayersOwn() {
+        var values = new java.util.HashMap<String, Object>(java.util.Map.of("skyblock.bank", 1_250_000L, "mining.cold", 0L));
+        var extras = BoardExtras.parse("Bank={skyblock.bank:short};Cold={mining.cold};Pet={pet.name};Bad={;Bits={skyblock.bank}");
+        var board = extras.apply(HUB, values::get, -1);
+        assertEquals(said(HUB) + ",Bank", said(board), "no zero, no unknown value, no second Bits, no broken text");
+        assertEquals("1.3M", ((Value) board.rows().getLast()).value());
+        assertEquals("Bank,Purse,Bits,Festival 5m,Objective,Talk to Jerry,Extra",
+                said(BoardLines.parse("#+Bank;Purse;Bits").apply(board)), "it moves like any other line");
+        assertSame(HUB, BoardExtras.NONE.apply(HUB, values::get, -1));
+        assertSame(HUB, BoardExtras.parse("Pet={pet.name}").apply(HUB, values::get, -1));
+        for (String text : BoardExtras.READY.values()) assertFalse(extras.with("x", text).lines().isEmpty(), text);
+    }
+
+    @Test
+    void theEditorAddsLines() {
+        var thread = new io.github.maltenn.skyblockultimate.core.ClientThread();
+        thread.bindToCurrentThread();
+        var store = new SettingsStore(thread);
+        var seen = BoardLines.words(HUB);
+        var list = new BoardLinesList(store, LINES, ADDED, () -> seen);
+        assertEquals("Bank", list.add(java.util.Map.of("pick", "Bank", "name", "", "text", "")));
+        assertEquals("Vault", list.add(java.util.Map.of("pick", "Bank", "name", "Vault", "text", "{skyblock.bank}; all")));
+        assertEquals("Bank={skyblock.bank:short};Vault={skyblock.bank}, all", store.get(ADDED));
+        assertThrows(IllegalArgumentException.class, () -> list.add(java.util.Map.of("pick", "", "name", "Mine", "text", "")));
+        assertThrows(IllegalArgumentException.class, () -> list.add(java.util.Map.of("pick", "", "name", "", "text", "hi")));
+        assertThrows(IllegalArgumentException.class, () -> list.set("Vault", "text", "{"));
+        assertTrue(list.removable("Vault"));
+        assertFalse(list.removable("Purse"));
+        list.move("Vault", -1);
+        list.set("Bank", "show", "false");
+        list.set("Vault", "text", "{skyblock.bank:comma}");
+        assertEquals("Bank={skyblock.bank:short};Vault={skyblock.bank:comma}", store.get(ADDED));
+        assertTrue(store.get(LINES).contains("+Vault;-Bank"), store.get(LINES));
+        list.remove("Vault");
+        assertEquals("Bank={skyblock.bank:short}", store.get(ADDED));
+        assertFalse(store.get(LINES).contains("Vault"));
     }
 }

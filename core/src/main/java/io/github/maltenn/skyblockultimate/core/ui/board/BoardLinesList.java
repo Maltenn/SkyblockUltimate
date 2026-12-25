@@ -9,16 +9,22 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
-/** The scoreboard's lines in the list editor: a switch for each, and the order. */
+/** The scoreboard's lines in the list editor: a switch for each, the order, and lines of the player's own. */
 public final class BoardLinesList implements EditList {
     private final Settings settings;
     private final Setting<String> setting;
+    private final Setting<String> added;
     private final Supplier<Map<String, String>> seen;
 
-    /** @param seen the words seen this session with what each said last */
-    public BoardLinesList(Settings settings, Setting<String> setting, Supplier<Map<String, String>> seen) {
+    /**
+     * @param added where the player's own lines are saved ({@link BoardExtras})
+     * @param seen the words seen this session with what each said last
+     */
+    public BoardLinesList(Settings settings, Setting<String> setting, Setting<String> added,
+            Supplier<Map<String, String>> seen) {
         this.settings = settings;
         this.setting = setting;
+        this.added = added;
         this.seen = seen;
     }
 
@@ -29,7 +35,7 @@ public final class BoardLinesList implements EditList {
 
     @Override
     public String hint() {
-        return "Lines appear here once the scoreboard has shown them.";
+        return "Lines appear here once the scoreboard has shown them. Add more of your own.";
     }
 
     /** As the board has them: the location and date lead, and a line without a place of the player's own follows its neighbour. */
@@ -49,6 +55,7 @@ public final class BoardLinesList implements EditList {
             if (known < 0) words.add(at++, word);
             else at = known + 1;
         }
+        extras().lines().keySet().stream().filter(word -> !words.contains(word)).forEach(words::add);
         words.forEach(word -> all.put(word, saved.getOrDefault(word, true)));
         return all;
     }
@@ -56,14 +63,44 @@ public final class BoardLinesList implements EditList {
     @Override
     public List<Entry> entries() {
         var entries = new ArrayList<Entry>();
-        all().forEach((word, on) -> entries.add(new Entry(word, word, seen.get().getOrDefault(word, ""), on,
-                List.of(Field.onOff("show", "Show", on)))));
+        var own = extras().lines();
+        all().forEach((word, on) -> {
+            var fields = new ArrayList<>(List.of(Field.onOff("show", "Show", on)));
+            var text = own.get(word);
+            if (text != null) fields.add(new Field("text", "Text", Type.LINE, text.source(), "{skyblock.bank:short}"));
+            entries.add(new Entry(word, word, seen.get().getOrDefault(word, text == null ? "" : text.source()), on, fields));
+        });
         return entries;
+    }
+
+    private BoardExtras extras() {
+        return BoardExtras.parse(settings.get(added));
+    }
+
+    @Override
+    public List<Field> blank() {
+        return List.of(new Field("pick", "Line", Type.CHOICE, "Bank", BoardExtras.options()),
+                new Field("name", "Name", Type.LINE, "", "Its own name"),
+                new Field("text", "Text", Type.LINE, "", "{skyblock.bank:short}"));
+    }
+
+    @Override
+    public String add(Map<String, String> values) {
+        String pick = values.getOrDefault("pick", "");
+        String name = values.getOrDefault("name", "").strip();
+        String text = values.getOrDefault("text", "");
+        var next = extras().with(name.isEmpty() ? pick : name, text.isBlank() ? BoardExtras.READY.getOrDefault(pick, "") : text);
+        settings.set(added, next.save());
+        return next.lines().keySet().stream().reduce((first, last) -> last).orElseThrow();
     }
 
     @Override
     public void set(String id, String field, String value) {
         var all = all();
+        if (field.equals("text") && extras().lines().containsKey(id)) {
+            settings.set(added, extras().with(id, value).save());
+            return;
+        }
         if (!all.containsKey(id) || !field.equals("show")) return;
         all.put(id, Boolean.parseBoolean(value));
         var now = BoardLines.parse(settings.get(setting));
@@ -103,9 +140,18 @@ public final class BoardLinesList implements EditList {
 
     @Override
     public boolean removable(String id) {
-        return false;
+        return extras().lines().containsKey(id);
     }
 
     @Override
-    public void remove(String id) {}
+    public void remove(String id) {
+        settings.set(added, extras().without(id).save());
+        var now = BoardLines.parse(settings.get(setting));
+        if (!now.shown().containsKey(id)) return;
+        var shown = new LinkedHashMap<>(now.shown());
+        shown.remove(id);
+        var moved = new java.util.HashSet<>(now.moved());
+        moved.remove(id);
+        settings.set(setting, new BoardLines(shown, now.ordered(), moved).save());
+    }
 }
