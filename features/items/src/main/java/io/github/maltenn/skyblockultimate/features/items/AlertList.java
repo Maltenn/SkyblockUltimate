@@ -21,7 +21,7 @@ final class AlertList {
     /** A price must leave its target by this share before the alert can speak again. */
     static final double BACK = 0.02;
     private static final Pattern ENTRY = Pattern.compile("(?<id>[^<>,]{1,80})(?<side>[<>])(?<coins>[0-9]{1,14}(?:[.][0-9]{1,2})?)"
-            + "(?:;v(?<traded>[0-9]{1,13}))?(?:;a(?<amount>[0-9]{1,13}))?");
+            + "(?:;v(?<traded>[0-9]{1,14}))?(?:;a(?<amount>[0-9]{1,14}))?");
     private static final Pattern AMOUNT = Pattern.compile("(?<n>[0-9][0-9,]{0,18}(?:[.][0-9]{1,9})?)(?<unit>[kmb]?)");
     private static final Pattern TYPED = Pattern.compile("(?i)(?:(?<item>.+?)\\s+)??(?<side>below|under|above|over|<|>)\\s*(?<coins>\\S+)"
             + "(?<tail>(?:\\s+(?:volume|amount)\\s+\\S+)*)");
