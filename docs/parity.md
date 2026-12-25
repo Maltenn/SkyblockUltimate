@@ -8,7 +8,7 @@ points to a mod doc that shows how that mod already goes further than the row sa
 writing the brief. A row
 is finished only when ours beats theirs (CLAUDE.md rule 11), and docs/better-than.md says how.
 
-**Manager settings:** slots = 6 (Codex workers running at once, max 6). Lowered to 5 on 2026-12-18 after the usage limit hit at 02:22; raised back on 2026-12-21 15:10 after clean runs. The weekly window reset on 2026-12-21 at 12:52 (2% used at 13:00, next reset 2026-12-28 12:52), so workers run again.
+**Manager settings:** slots = 6 (Codex workers running at once, max 6). Lowered to 5 on 2026-12-18 after the usage limit hit at 02:22; raised back on 2026-12-21 15:10 after clean runs. Codex was at its weekly limit from about 2026-12-22 until 2026-12-25; it was reset early (0% used at 18:02 on 2026-12-25, next reset 2027-01-01 18:02), so Codex workers run again.
 
 States: `todo` (not started), `next` (in the queue below), `codex` (a worker is on it),
 `review` (finished, manager reviewing or PR open), `done` (merged; PR linked in Notes),
@@ -25,6 +25,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 
 | # | ID | Feature | Issue | Started |
 |---|---|---|---|---|
+| 0 | mine-shaft-arrival | Mineshaft exit mark from the arrival position | #1518 | codex, 2026-12-25 18:05 |
 | 1 | farm-pest-warp | Key to teleport to the latest pest plot | #728 | done: PR #818 |
 | 2 | combat-area-effects | Fire Veil and Gyro ability area previews | #730 | done: PR #818 |
 | 3 | ah-history-link | Open external auction history | #799 | done: PR #818 |
@@ -181,6 +182,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 
 ## Log
 
+- 2026-12-25 18:02: Codex is back before its date (probe answered, 0% used, next reset 2027-01-01 18:02), so new work goes to Codex again. No finished worker, no open PR, no failed CI. No row was `next`; read the open lists of docs/audits/2026-12-25 and docs/audits/options. One item was ready: mine-shaft-arrival (#1518), started with Codex. New blocked row farm-keys (own keys while farming, SkyHanni) waits for Marc: a rules question. The rest waits for recordings, a server, licences, or Marc and Lucas.
 - 2026-12-25 16:02: Codex still at its weekly limit (probed 16:05, back 2026-12-28 12:52, no free reset offered). The swarm session's lock had expired and its batch 7 (PR #1511) was merged, so this run took over. No row was `next`; the two faults left open in docs/audits/2026-12-25/r18-1512.md were ready, so one Claude worker (Opus 5.6) did pack-moves (#1516), landed as PR #1517: clean gate 14,958 tests, CI and its client game test green. What is left waits for recordings, a server, data with a licence we can use, or Marc and Lucas.
 - 2026-12-24 15:42: Codex still at its weekly limit (probed this run, no free reset offered). No finished worker and an empty queue, so the manager built sale-fees (#1362) itself, landed as PR #1364: clean gate 11,374 tests, CI green. Found from the still-behind line on Starlyn coupons in better-than.md; Garden shops had the same fault and disagreed with the Resale card beside the same menu. The two cards can still differ on trades with extra materials: Garden shops counts those at full price, Resale after selling costs. The client game test was not run: no new card, default place or input handling. Nothing is checked live, and the fee rates come from the wiki. #837 waits for a Kuudra recording. The queue is empty again.
 - 2026-12-24 15:06: Codex still at its weekly limit (probed this run, no free reset offered). No finished worker, so the manager built kill-credit-users (#1360) itself, landed as PR #1361: clean gate 11,370 tests, CI green on the final commit. The client game test was not run: no new card, default place or input handling. Nothing is checked live: whether Keepers and worms show Combat XP needs a recording. Followed the last run's lesson and scanned every api event and value key for ones nothing ever fills: none found (the scan does not see record fields that always hold the same value). The queue is empty again.
@@ -917,6 +919,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | farm-fever-fx | Crop Fever visual and sound effects | SO | done | low | M | done | PR #1091 (#1078). `garden.fever_fx`, off by default; adds api `ScreenEffects`. Needs a live check (comfort, frame cost). |
 | farm-pest-warp | Key to teleport to the latest pest plot | SS | missing | med | S | done | PR #818 (rebased onto main 2026-12-21 19:45: gate 6,359 tests, game test 621 checks, CI green; merged). In batch PR #818 (local gate 6,356 tests and game test 616 checks green; merge on green CI); game test passed in the first gate. Built and reviewed 2026-12-21; held out of PR #733: the client game test (input change) lost the graphics device twice (NVIDIA driver reset while another game was open), all six new pest-key checks passed. Squashed on local branch manager/pest-warp-held; land it once the game test completes. #728. Started 2026-12-21 13:03. Promoted 2026-12-18 02:23 to keep 10 queued. Exactly one teleport per key press; no /setspawn chain (Skysoft chains them). Brief ready (G:\sbu-manager\briefs\farm-pest-warp.md); touches command keys in core and platform, needs the client game test, so do not run it beside ah-history-link. #1504: the key also leads back to the farm. |
 | farm-mouse-lock | Lock mouse rotation while farming | SS | missing | med | S | done | #901, PR #909 (`garden.mouse_lock`; game test fixed: 26.4 drops the first cursor move after grabbing). Needs recording. |
+| farm-keys | Own movement and break keys while farming | SH | missing | med | M | blocked | Waits for Marc (docs/review-sheet.md, question 7): our design rules (docs/research/hypixel-rules.md, section 5) allow no input or movement capability. SkyHanni has it, off by default. |
 | farm-crop-rotation | Render crops without random offset or rotation | SS | missing | low | S | done | #1060, PR #1062. `garden.steady_crops`, off by default, adds `SteadyBlocks`. Live check pending. |
 | farm-pest-esp | Through-wall pest boxes | CW | missing | med | S | skip | ESP on entities; farm-pest-waypoints gives plot-level guidance instead. |
 | farm-income-sources | Bountiful, Mooshroom, seeds and rare crops in coins per hour | SH | done | high | M | done | PR #1150, #1143. In `garden.farming`. Bountiful payment timing, mushroom and seed estimates need a recording. Live check pending. |
@@ -1197,6 +1200,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | mine-forge-profit | What a free Forge slot could earn per hour | own | missing | med | M | done | #1490, in `mining.forge`. Needs the HotM tier in the recipe data and a look at the `/hotm` tier line. |
 | mine-raffle-tickets | Raffle tickets toward the 10 that pay | own | missing | med | S | done | #1490, in `mining.dailies`. Needs a recording: the Raffle's sidebar. |
 | mine-shaft-keys | Corpse keys you lack in this mineshaft | SH/SS | missing | med | S | done | #1381, `mining.shaft_supplies`. |
+| mine-shaft-arrival | Exit and ladder marks from the arrival position | SH | partial | med | S | codex | #1518. Whoever walks or turns before the island is known gets a shifted Exit mark. Open item of docs/audits/2026-12-25/rivals-i-skyhanni-second.md. |
 | mine-rope-reminder | Escape Rope before the cold gets you | SH | missing | low | S | done | #1381, `mining.shaft_supplies`. |
 | rift-enigma-data | Bundled Enigma Soul positions | SH/SB | done | med | S | done | PR #1285 (#397). 52 places from SkyHanni-REPO (MIT), not checked live. Path to the soul: PR #1303. |
 | rift-zone-minimum | Whether the time left is enough for this Rift zone | own | missing | med | S | done | #1396. |

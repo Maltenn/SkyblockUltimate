@@ -46,7 +46,7 @@ Links: [marc-steps §0](https://github.com/Maltenn/SkyblockUltimate/blob/main/do
 
 **Also:** may one line in `ContainerStyle` let `items.inventory_tidy` hide the 2x2 crafting grid (#1073)?
 
-### 7. Six rule and privacy calls
+### 7. Seven rule and privacy calls
 
 *Marc · 6 min*
 
@@ -57,6 +57,8 @@ The Inferno minion fuel guard stops your first click on the fuel or the pickup b
 **Also:** a carry tracker (`combat-carry`) would count slayer, dungeon and Kuudra runs per customer. It sends nothing and SkyHanni has one, but Hypixel's rules list boosting as disallowed. The brief is ready; it stays on hold until you answer.
 
 **Also:** a visitor guard (`farm-visitor-guard`) would stop your first click when you are about to refuse a rare Garden visitor or accept a loss, like the Inferno guard. On hold until you answer.
+
+**Also:** may players set other movement and break keys that count only while they hold a farming tool (`farm-keys`)? One key stays one action, nothing is held or repeated for them, and SkyHanni has it. Our own rules say the mod has no part in input or movement. On hold until you answer.
 
 **Also:** may one key press click one slot of an open menu? It would let the arrow keys turn pages in the Auction House, as Skyblocker does. One press, one click, never a series. On hold until you answer.
 
