@@ -19,7 +19,7 @@ final class GiftLoot {
             Map.entry("Foraging Wisdom Booster", "FORAGING_WISDOM_BOOSTER"),
             Map.entry("First Impression I", "ENCHANTMENT_ULTIMATE_FIRST_IMPRESSION_1"),
             Map.entry("Missile I", "ENCHANTMENT_ULTIMATE_MISSILE_1"), Map.entry("Karma I", "ENCHANTMENT_KARMA_1"),
-            Map.entry("Chameleon", "ATTRIBUTE_SHARD_REPTILOID;1"), Map.entry("Tree the Fish", "TREE_THE_FISH"),
+            Map.entry("Chameleon", "SHARD_CHAMELEON"), Map.entry("Tree the Fish", "TREE_THE_FISH"),
             Map.entry("Fading White Rune I", "AXE_FADING_WHITE_RUNE;1"),
             Map.entry("Fading Green Rune I", "AXE_FADING_GREEN_RUNE;1"),
             Map.entry("Fading Blue Rune I", "AXE_FADING_BLUE_RUNE;1"),
@@ -51,7 +51,7 @@ final class GiftLoot {
                     tree.equals("fig") || tree.equals("mangrove");
             case "ENCHANTMENT_KARMA_1", "PET_ITEM_FORAGING_SKILL_BOOST_EPIC", "FORESTS_FAVOR",
                     "AXE_FADING_BLUE_RUNE;1" -> tree.equals("helix");
-            case "ATTRIBUTE_SHARD_CHOP;1", "ATTRIBUTE_SHARD_REPTILOID;1", "DYE_MANGO", "TREE_THE_FISH" ->
+            case "ATTRIBUTE_SHARD_CHOP;1", "SHARD_CHAMELEON", "DYE_MANGO", "TREE_THE_FISH" ->
                     tree.equals("helix") || tree.equals("fig") || tree.equals("mangrove");
             default -> false;
         };

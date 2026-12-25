@@ -60,6 +60,17 @@ class TreeGiftsTest {
         line("  You helped cut " + percent + "% of the " + type + " Tree.");
     }
 
+    @Test void aChameleonIsWorthItsShard() {
+        game.prices().bazaar("SHARD_CHAMELEON", 60_000, 50_000);
+        open("Fig", "15.2");
+        line(REWARD, "Forest Whispers x40");
+        line("BONUS GIFT");
+        line("Chameleon (0.08%)");
+        line(EDGE);
+        assertEquals(50_000L, events.getFirst().get("value"));
+        assertTrue(values.get(UNPRICED).isEmpty());
+    }
+
     @Test void fixedLootShareAndAllBonuses() {
         game.prices().bazaar("ESSENCE_FOREST", 6, 5).bazaar("ENCHANTMENT_ULTIMATE_FIRST_IMPRESSION_1", 20, 10);
         open("Fig", "15.2");
