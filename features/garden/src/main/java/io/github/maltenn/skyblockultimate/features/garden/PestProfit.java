@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.HelmetDrops;
 import io.github.maltenn.skyblockultimate.api.skyblock.PurseChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
@@ -119,6 +120,7 @@ public final class PestProfit implements Feature {
     private long killValue;
     private boolean paid;
     private Long bits;
+    private HelmetDrops helmet;
 
     @Override
     public void activate(FeatureContext context) {
@@ -183,6 +185,7 @@ public final class PestProfit implements Feature {
                 .preview(PROFIT_PER_KILL, 30_000L).preview(PROFIT_UNPRICED, false)
                 .preview(RANKING, new Ranking(List.of(new Bucket("Locust", 1_200_000, 40, false)), false)).preview(SPRAY_COST, 0L)
                 .preview(LAST_DROP, "Enchanted Potato x7 4.5k").build()));
+        helmet = HelmetDrops.open(context);
     }
 
     private void refresh() {
@@ -245,6 +248,18 @@ public final class PestProfit implements Feature {
         boolean pet = line.group("kind").equals("PET");
         Drop drop = quote(line, pet);
         if (pet) pets.add(drop);
+        helmet.offer(drop.name, settled -> rare(drop, settled.outcome()));
+    }
+
+    private void rare(Drop drop, HelmetDrops.Outcome outcome) {
+        if (outcome == HelmetDrops.Outcome.DELETED) {
+            pets.remove(drop);
+            return;
+        }
+        if (outcome == HelmetDrops.Outcome.DOUBLED) {
+            drop.count *= 2;
+            drop.value *= 2;
+        }
         ledger.rare(drop.name, drop.time).ifPresentOrElse(owner -> {
             book(drop, owner, true);
             publish();
@@ -301,7 +316,7 @@ public final class PestProfit implements Feature {
     private static final class Drop {
         final String id;
         final String name;
-        final long count;
+        long count;
         final long time;
         final boolean pet;
         /** Whether it was valued at NPC prices only. */

@@ -28,6 +28,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.PickobulusPatterns;
 import io.github.maltenn.skyblockultimate.api.feature.GameContext;
 import io.github.maltenn.skyblockultimate.api.feature.ServerChanged;
 import io.github.maltenn.skyblockultimate.api.feature.GameContextChanged;
+import io.github.maltenn.skyblockultimate.api.feature.GameContextLeaving;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.HubPatterns;
@@ -429,7 +430,7 @@ public final class GameSession {
                 } else if (!line.text().plain().startsWith(AlertCenter.CHAT_PREFIX)) {
                     // What the mod writes itself comes back here. A chat rule that writes the line it saw would
                     // otherwise start itself, forever and within one tick.
-                    chat.dispatch(line.text().plain());
+                    chat.dispatch(line.text().plain(), line.text().formatted());
                     if (onHypixel) {
                         kernel.events().post(new ChatReceived(line.text().plain(), line.hover()));
                     }
@@ -521,6 +522,7 @@ public final class GameSession {
             return;
         }
         GameContext previous = context;
+        kernel.events().post(new GameContextLeaving(previous));
         context = next;
         if (next.island().isPresent()) {
             contextValues.set(SkyblockValues.ISLAND, next.island().get());

@@ -317,4 +317,34 @@ class DianaLootTest {
         var tracker = game.kernel().services().get(Trackers.class).tracker(Id.of("diana_loot"));
         assertTrue(tracker.label(old + "loot").isPresent());
     }
+
+    private void wear() {
+        game.session().values().publish(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues.ARMOR_HELMET).set(
+                io.github.maltenn.skyblockultimate.domain.item.ItemReader.read(Map.of("id",
+                        io.github.maltenn.skyblockultimate.api.skyblock.HelmetDrops.HELMET), "Hat", List.of(), 1).orElseThrow());
+    }
+
+    @Test
+    void aDeletedDyeIsNotLootAndADoubledOneIsTwo() {
+        game.kernel().events().post(new MobsUpdated(List.of(), "Name"));
+        wear();
+        chat("WOW! [MVP+] Name found a Mythological Dye!");
+        chat("Tragically, this item was DELETED by their High Class Archfiend Helmet!");
+        game.ticks(30);
+        assertTrue(drops.isEmpty());
+        chat("WOW! [MVP+] Name found a Mythological Dye!");
+        chat("Miraculously, this item was DOUBLED by their High Class Archfiend Helmet!");
+        assertEquals(1, drops.size());
+        assertEquals(2L, ((Number) drops.getFirst().get("count")).longValue());
+    }
+
+    @Test
+    void aDyeTheHelmetStillHoldsIsLootWhenYouWarpAway() {
+        game.kernel().events().post(new MobsUpdated(List.of(), "Name"));
+        wear();
+        chat("WOW! [MVP+] Name found a Mythological Dye!");
+        assertTrue(drops.isEmpty());
+        game.warp("mini2", "mining_3", "Apple", "00000000-0000-0000-0000-000000000001");
+        assertEquals(1, drops.size());
+    }
 }

@@ -207,4 +207,42 @@ class TreasureTrackerTest {
         assertEquals(240, values.get(VALUE).orElseThrow());
         assertTrue(content(values).toString().contains("~240"));
     }
+
+    private void wear() {
+        replay.session().values().publish(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues.ARMOR_HELMET).set(
+                io.github.maltenn.skyblockultimate.domain.item.ItemReader.read(Map.of("id",
+                        io.github.maltenn.skyblockultimate.api.skyblock.HelmetDrops.HELMET), "Hat", List.of(), 1).orElseThrow());
+    }
+
+    @Test
+    void theArchfiendHelmetDoublesOrDeletesTheDye() {
+        var dyes = listen("dye");
+        replay.prices().lowestBin("DYE_TREASURE", 700);
+        wear();
+        chat(FISH);
+        chat(DYE);
+        chat("Tragically, this item was DELETED by their High Class Archfiend Helmet!");
+        replay.ticks(40);
+        assertTrue(dyes.isEmpty());
+        assertEquals(0L, values.get(DYES).orElseThrow());
+        chat(DYE);
+        pickup(1);
+        chat("Miraculously, this item was DOUBLED by their High Class Archfiend Helmet!");
+        pickup(1);
+        assertEquals(1, dyes.size());
+        assertEquals(1400L, dyes.getFirst().get("value"));
+        assertEquals(2L, values.get(DYES).orElseThrow());
+    }
+
+    @Test
+    void theHelmetWithoutAWordKeepsTheDye() {
+        var dyes = listen("dye");
+        wear();
+        chat(FISH);
+        chat(DYE);
+        assertTrue(dyes.isEmpty());
+        replay.ticks(21);
+        assertEquals(1, dyes.size());
+        assertEquals(1L, values.get(DYES).orElseThrow());
+    }
 }

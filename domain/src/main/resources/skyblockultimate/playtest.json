@@ -668,7 +668,9 @@
             "Item and count are clean",
             "Count, gap and value in the line match",
             "Hover shows the history",
-            "Enter fills /pc text; nothing is sent by itself"
+            "Enter fills /pc text; nothing is sent by itself",
+            "Pet lines say the rarity, plain book lines the enchantment",
+            "Archfiend Helmet: doubled counts twice, deleted not at all"
           ],
           "features": [
             "chat-drop-custom"

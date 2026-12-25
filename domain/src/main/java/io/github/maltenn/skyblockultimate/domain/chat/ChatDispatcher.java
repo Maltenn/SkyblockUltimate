@@ -114,6 +114,11 @@ public final class ChatDispatcher implements ChatPatterns {
 
     /** Called by the capture layer for every chat line, with colour codes already removed. */
     public void dispatch(String plainText) {
+        dispatch(plainText, plainText);
+    }
+
+    /** @param formatted the same line with its colour codes, for {@link TextMatch#colour} */
+    public void dispatch(String plainText, String formatted) {
         clientThread.check("ChatDispatcher.dispatch");
         if (plainText.length() > MAX_TEXT_LENGTH) {
             return;
@@ -130,7 +135,7 @@ public final class ChatDispatcher implements ChatPatterns {
             if (!matches) {
                 continue;
             }
-            TextMatch match = new TextMatch(group.declared, plainText, matcher.toMatchResult());
+            TextMatch match = new TextMatch(group.declared, plainText, matcher.toMatchResult(), formatted);
             for (Registration registration : group.registrations) {
                 if (registration.active) {
                     Id before = CostMeter.enter(registration.owner);

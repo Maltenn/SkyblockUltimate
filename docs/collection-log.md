@@ -57,7 +57,12 @@ as that chest's loot. The floor is the Croesus run page that was open before the
 InstanceChestAPI.kt.
 
 **Unnamed books.** `RARE DROP! Enchanted Book` names no enchant. The book that arrives within 3 s
-says which (its price key, such as `SMITE;6`); without one the drop is kept as a discovery.
+says which. [Rare drops](everyday.md#full-names) reads its enchantment within a second and names the
+drop; without a book the drop is kept as a discovery.
+The log keeps the drop tables' id (`SMITE;6`); the game's `ENCHANTMENT_SMITE_6` fills the same slot.
+
+**High Class Archfiend Helmet.** A drop it doubled fills the slot twice, a drop it deleted not at all.
+Dyes you find or lootshare are logged from their own announcement.
 
 **Kill counts** come from the kill triggers named in each source: `slayer.boss_slain` (by boss),
 `dungeon.boss_defeated` (won runs only, by floor, F and M together), `kuudra.run_done`, `fishing.species_caught`,

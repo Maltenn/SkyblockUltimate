@@ -187,4 +187,26 @@ class ZealotTest {
         assertEquals(1, tracker.total("kills"));
         assertTrue(game.errors().isEmpty(), game.errors().toString());
     }
+
+    private void wear() {
+        game.session().values().publish(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues.ARMOR_HELMET).set(
+                io.github.maltenn.skyblockultimate.domain.item.ItemReader.read(Map.of("id",
+                        io.github.maltenn.skyblockultimate.api.skyblock.HelmetDrops.HELMET), "Hat", List.of(), 1).orElseThrow());
+    }
+
+    @Test
+    void theArchfiendHelmetDoublesOrDeletesAnEye() {
+        var drops = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("zealots.eye_dropped"), drops::add);
+        wear();
+        chat("RARE DROP! Summoning Eye");
+        chat("WOMP WOMP! You just DELETED a Summoning Eye!");
+        game.ticks(10);
+        assertEquals(0, tracker.total("eyes"));
+        chat("RARE DROP! Summoning Eye");
+        chat("JACKPOT! You just DOUBLED a Summoning Eye!");
+        assertEquals(2, tracker.total("eyes"));
+        assertEquals(2L, drops.getFirst().get("count"));
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
 }

@@ -1,6 +1,8 @@
 package io.github.maltenn.skyblockultimate.domain.chat;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.AuctionPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.DyePatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.HelmetPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.RiftRacePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.NpcSalePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.StashPatterns;
@@ -214,6 +216,9 @@ public final class ChatPatterns {
         catalog.observed("SkyHanni AcceptLastPartyInvite.kt, Skyblocker AcceptRepartyTest.java", PARTY_INVITE);
         catalog.observed("Skysoft ChatTabMessageRouter.kt", FRIEND_REQUEST, GUILD_INVITE);
         catalog.observed("SkyHanni RareDropMessages.kt", RARE_DROP);
+        catalog.observed("Feesh RareDropsPublisher.kt", HelmetPatterns.ALL.toArray(TextPattern[]::new));
+        catalog.observed("Feesh RareDropsPublisher.kt", DyePatterns.SHARED);
+        catalog.observed("Skyblocker DyeSpecialEffects.java, DyeSpecialEffectsTest.java", DyePatterns.FOUND);
         catalog.observed("SkyHanni ChatFilter.kt", SEPARATORS, TRAVEL, PRESENCE);
         catalog.observed("SkyHanni ChatFilter.kt, WatchdogHider.kt, Skyblocker ChatRulesHandlerTest.java", LOBBY);
         catalog.observed("SkyHanni FishingProfitTracker.kt, ChatFilter.kt, RareDropMessages.kt, AttributeShardsData.kt, Feesh TreasureCatchPublisher.kt",

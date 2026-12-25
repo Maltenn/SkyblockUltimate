@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.HelmetDrops;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
@@ -89,6 +90,7 @@ public final class SpecialMobs implements Feature {
     private WorldShapes.Handle shapes;
     private List<Shape> drawn = List.of();
     private Subscription need;
+    private HelmetDrops helmet;
     private ValuePublisher<Long> runicNear;
     private ValuePublisher<Long> corruptedNear;
     private ValuePublisher<String> nearest;
@@ -135,10 +137,15 @@ public final class SpecialMobs implements Feature {
                 return;
             }
             long count = match.group("count") == null ? 1 : Long.parseLong(match.group("count"));
-            tracker.add("runes", count);
-            refresh.run();
-            triggers.fire(Id.of("combat.rune_drop"), Map.of("rune", match.group("rune"), "tier", match.group("tier"),
-                    "count", count, "after_runic", clock.millis() - lastRunicKill <= 5000));
+            boolean afterRunic = clock.millis() - lastRunicKill <= 5000;
+            helmet.offer(match.group("rune") + " Rune " + match.group("tier"), settled -> {
+                long got = settled.outcome().count(count);
+                if (got == 0) return;
+                tracker.add("runes", got);
+                refresh.run();
+                triggers.fire(Id.of("combat.rune_drop"), Map.of("rune", match.group("rune"),
+                        "tier", match.group("tier"), "count", got, "after_runic", afterRunic));
+            });
         }));
         context.own(context.service(Hud.class).add(HudWidget.builder("combat.special_mobs")
                 .name("hud.combat.special_mobs").hiddenByDefault()
@@ -148,6 +155,7 @@ public final class SpecialMobs implements Feature {
                 .preview(RUNIC_NEAR, 1L).preview(CORRUPTED_NEAR, 2L)
                 .preview(SPECIAL_NEAREST, "Runic Zombie").preview(SPECIAL_DISTANCE, 12L)
                 .preview(RUNIC_KILLS, 3L).preview(CORRUPTED_KILLS, 41L).preview(RUNES_DROPPED, 2L).build()));
+        helmet = HelmetDrops.open(context);
     }
 
     private void release() {

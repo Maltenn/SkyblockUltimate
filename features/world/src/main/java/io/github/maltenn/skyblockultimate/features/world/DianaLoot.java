@@ -60,6 +60,7 @@ public final class DianaLoot implements Feature {
     private Subscription demand;
     private DianaDrops drops;
     private LootWindow window;
+    private HelmetDrops helmet;
     private DianaLootBook session, term, profile;
     private String prefix, self = "", lastId = "";
     private boolean sessionStarted;
@@ -104,6 +105,7 @@ public final class DianaLoot implements Feature {
         context.on(MobsUpdated.class, e -> self = e.self());
         listenForRewards(context);
         context.scheduler().every(20, this::tick);
+        helmet = HelmetDrops.open(context);
     }
 
     private void listenForRewards(FeatureContext context) {
@@ -118,6 +120,8 @@ public final class DianaLoot implements Feature {
         }));
         context.own(triggers.listen(Id.of("drop.rare"), fields -> {
             if (!active() || !settings.get(DianaMagicFind.RARE)) return;
+            // The dye's own line and the arriving book are both counted here already.
+            if ("dye".equals(fields.get("rarity")) || Boolean.TRUE.equals(fields.get("named_by_item"))) return;
             String id = drops.resolve(prices, fields.getOrDefault("item", "").toString(),
                     fields.getOrDefault("item_id", "").toString());
             drop(id, count(fields), Boolean.TRUE.equals(fields.get("lootshare")), "chat");
@@ -158,7 +162,8 @@ public final class DianaLoot implements Feature {
             }
         }));
         context.own(chat.on(context.featureId(), DianaLootPatterns.DYE, m -> {
-            if (self.equalsIgnoreCase(m.group("player"))) drop(DianaDrops.DYE, 1, false, "chat");
+            if (!self.equalsIgnoreCase(m.group("player"))) return;
+            helmet.offer("Mythological Dye", settled -> drop(DianaDrops.DYE, settled.outcome().count(1), false, "chat"));
         }));
         context.own(chat.on(context.featureId(), DianaLootPatterns.FISH,
                 m -> drop("MYTH_THE_FISH", 1, false, "chat")));

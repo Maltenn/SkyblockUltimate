@@ -2376,15 +2376,42 @@ All settings below start with `everyday.chat_alerts.`. Set `drops` to `off`, `ra
 empty. A name on both lists stays silent. These settings gate the title, sound and
 local line together. Rules still receive every drop.
 
-- `title_text` defaults to `{item}`. The title lasts three seconds. Pets and CRAZY RARE
+- `title_text` defaults to `{name}{doubled_text}`. The title lasts three seconds. Pets and CRAZY RARE
   or higher ring a bell. Other announced drops ping.
 - Turn on `line` (off by default) for a local message. Its `line_text` starts as
-  `{item}{count_text} · #{total}{ls_text}{value_text} · {gap_text}`.
+  `{name}{count_text}{doubled_text} · #{total}{ls_text}{value_text} · {gap_text}`.
   Hover for lifetime quantity, lootshared quantity, first date, shortest and average
   intervals, best and average personal Magic Find and known coins.
 - Add **Rare drops** in the HUD editor. It starts hidden. `card_rows` shows 1–10 recent
   drops (default 5) with quantities, values when available, LS marks and ages.
   The footer totals this session's drop lines and known value.
+
+### Full names
+
+A pet's rarity is only the colour of its name. The title, the lines and `{name}` say it
+in words (`EPIC Slug`), and the price is the one for that rarity. A plain
+`RARE DROP! Enchanted Book` waits up to a second for the book and becomes
+`Enchanted Book (Smite VI)`, with its own history and price. Today's
+`RARE DROP! Baby Yeti Pet` counts as a pet drop.
+
+`full_names` (on) writes the same words into Hypixel's line, as it does for pets you
+catch, claim or get from Oringo and for the ones others obtain. Two unnamed books at once
+stay plain in chat, because which line is which would be a guess.
+
+### High Class Archfiend Helmet
+
+While you wear it, a drop waits a quarter of a second for the helmet's line. A doubled
+drop counts twice. A deleted one is left out of the history, the value and every
+`drop.rare` rule, and shows one small line (`Isopod Husk deleted · 1.2m`) where the drop
+would have had a title. The Rare drops card gets a row with this session's doubled and
+deleted drops and the coins won or lost. The slayer, ghost, Zealot, rune, Scatha, pest,
+fishing area, Treasure Dye and Diana trackers follow the helmet too (`api.skyblock.HelmetDrops`). A warp
+during the wait counts the drop as kept, for the place it fell in.
+
+### Dyes
+
+`WOW! … found a … Dye!` and `SUPER WOW! … lootshared a … Dye!` count when the player is
+you. Other players' dyes are ignored. The Treasure Dye keeps its fishing notice.
 
 ### History and placeholders
 
@@ -2406,13 +2433,15 @@ rules and in the three templates. Missing numbers are omitted.
 | --- | --- |
 | `kind`, `rarity`, `line` | Full label including DROP!, lower snake case rarity, original plain line |
 | `item`, `count`, `item_id` | Clean name, quantity (default 1), resolved ID when known |
+| `name`, `pet_rarity` | Full name (`EPIC Slug`, `Smite VI`), a pet's rarity |
+| `doubled`, `named_by_item` | The helmet doubled it (already in `count`), a book named by the item that arrived |
 | `magic_find`, `bonus` | Magic Find and separate numeric bonus such as Farming Fortune |
 | `price`, `value` | Known unit price and quantity times price at drop time |
 | `total`, `ls_total`, `session` | Item quantities on this profile, lootshared subset, this session |
 | `lootshare`, `first` | Shared drop and first sighting flags |
 | `since_seconds`, `drops_since` | Time and other drop lines since this item, absent on first sighting |
 | `best_magic_find`, `average_magic_find` | Personal readings for this item |
-| `count_text`, `mf_text`, `ls_text`, `value_text`, `gap_text` | Templates only. Optional ×count, +% MF, LS and coins with spacing, then first sighting or elapsed time and intervening drops |
+| `count_text`, `doubled_text`, `mf_text`, `ls_text`, `value_text`, `gap_text` | Templates only. Optional ×count, +% MF, LS and coins with spacing, then first sighting or elapsed time and intervening drops |
 
 Try `{item} #{total} · {value:short}`. Formats are `short`, `comma`, `int`, `time`
 (seconds), `percent`, `upper` and `lower`. In the three templates, absent fields
@@ -2421,7 +2450,9 @@ one plain line up to 256 characters.
 
 Values for widgets and rules include `drop.session_count`, `drop.session_value`,
 `drop.total_count`, `drop.last_item` and `drop.last_value`. Counts here measure drop
-lines. An unpriced drop clears the last value.
+lines. An unpriced drop clears the last value. `drop.helmet_doubled`, `drop.helmet_deleted`
+and `drop.helmet_net` cover this session. `drop.deleted` fires with `item`, `name`, `count`,
+`kind` and `value`.
 
 ### Share by hand
 
@@ -2432,7 +2463,7 @@ over 256 characters including the command gets no replacement. Sharing is SAFE u
 [our rules](research/hypixel-rules.md) because drops, timers and rules never send chat.
 
 Change `share_token` (default `!drop`), `share_minutes` (1–60, default 5) and
-`share_text` (default `RARE DROP! {item}{count_text}{mf_text} #{total}`). Switching
+`share_text` (default `RARE DROP! {name}{count_text}{mf_text} #{total}`). Switching
 profiles or restarting clears the share offer.
 
 ### Not verified yet
@@ -2441,12 +2472,12 @@ Use `/sbu record` for RARE, VERY RARE, CRAZY RARE, PET and, if available, INSANE
 and PRAY TO RNGESUS. Include a kill with Magic Find and someone else's kill without it,
 a counted drop (`(2x …)`), pest Farming Fortune, a Diana dig and a shared drop.
 Check LOOT SHARE order and delay, whether 26.4 prefixes a private-use icon and
-whether one drop can print twice. Run **Rare drop history** in the Hub playtest.
+whether one drop can print twice. With the Archfiend Helmet on, check the order and delay of
+its lines, and whether `x32` is the amount dropped or the amount after doubling. Run **Rare drop history** in the Hub playtest.
 
 ### Not in this run
 
-Plain chat lacks pet rarity colours. There is no pricing by enchantment or pet,
-per-mob kill count or chance (slayer and Diana have separate trackers), dungeon RNG
+There is no per-mob kill count or chance (slayer and Diana have separate trackers), dungeon RNG
 Meter or chest tracking. Slayer meters use `chat.combat.slayer_rng`. UNCOMMON DROP!
 and FLOOR DROP! shards, totem effects, a history browser, a `/sbu drops` command
 (no feature command API) and automatic messages are excluded.

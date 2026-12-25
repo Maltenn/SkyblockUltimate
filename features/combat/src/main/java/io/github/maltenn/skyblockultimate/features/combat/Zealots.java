@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.HelmetDrops;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
@@ -35,6 +36,7 @@ import java.util.Map;
 /** Counts the player's own kills. Only the player's own rare drop line ends a streak. */
 @RegisterFeature(id = "combat.zealots", islands = {"combat_3"})
 public final class Zealots implements Feature {
+    private HelmetDrops helmet;
     static final Id TRACKER = Id.of("zealots");
     public static final Setting<Boolean> COUNT_BRUISERS = Setting.toggle("combat.zealots.count_bruisers", true);
     public static final Setting<Boolean> SPAWN_ALERT = Setting.toggle("combat.zealots.spawn_alert", true);
@@ -124,13 +126,15 @@ public final class Zealots implements Feature {
                 alerts.sound(Alerts.Sound.RARE);
             }
         }));
-        context.own(chat.on(context.featureId(), DROP, match -> {
+        context.own(chat.on(context.featureId(), DROP, match -> helmet.offer("Summoning Eye", settled -> {
+            long count = settled.outcome().count(1);
+            if (count == 0) return;
             long streak = Math.round(tracker.total("since_eye"));
-            tracker.add("eyes", 1);
+            tracker.add("eyes", count);
             tracker.replace("since_eye", 0);
             refresh.run();
-            triggers.fire(Id.of("zealots.eye_dropped"), Map.of("kills_since_previous", streak));
-        }));
+            triggers.fire(Id.of("zealots.eye_dropped"), Map.of("kills_since_previous", streak, "count", count));
+        })));
         context.on(MenuChanged.class, e -> e.menu().ifPresent(menu -> bestiary(menu, tracker)));
         context.own(context.service(Hud.class).add(HudWidget.builder("combat.zealots").hiddenByDefault()
                 .name("hud.combat.zealots")
@@ -139,6 +143,7 @@ public final class Zealots implements Feature {
                 .content(Zealots::content).activity(KILLS, EYES)
                 .preview(SINCE, 315L).preview(KILLS, 1260L).preview(EYES, 3L)
                 .preview(KPH, 840.0).preview(EPH, 2.0).preview(AVERAGE, 420.0).build()));
+        helmet = HelmetDrops.open(context);
     }
 
     private static boolean bruiser(String line) {

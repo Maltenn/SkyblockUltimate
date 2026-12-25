@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.HelmetDrops;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
@@ -28,6 +29,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.Instant;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.Locale;
@@ -76,6 +78,9 @@ public final class TreasureTracker implements Feature {
     private InstantSource clock;
     private Tracker tracker;
     private TreasureLog log;
+    private HelmetDrops helmet;
+    /** Dye lines the helmet has not answered yet. */
+    private int undecided;
     private static final Setting<Boolean> ENABLED = Setting.toggle("fishing.treasure.enabled", true);
     /** The streaks and last catch outlive the restart that every island change brings. */
     private static final AcrossWarps<TreasureLog.Run> RUN = new AcrossWarps<>(TreasureLog.Run::new);
@@ -154,16 +159,28 @@ public final class TreasureTracker implements Feature {
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), TreasurePatterns.TREASURE, this::caught));
         context.own(chat.on(context.featureId(), TreasurePatterns.DYE, match -> {
-            if ("Treasure Dye".equals(match.group("dye"))) dye(TreasureLog.Source.CHAT);
+            if (!"Treasure Dye".equals(match.group("dye"))) return;
+            Instant at = clock.instant();
+            undecided++;
+            helmet.offer("Treasure Dye", settled -> {
+                undecided--;
+                long count = settled.outcome().count(1);
+                if (count > 0) dye(TreasureLog.Source.CHAT, at, count);
+            });
         }));
         context.on(ItemGained.class, gain -> {
-            if (gain.count() > 0 && DYE_ID.equals(gain.id())) dye(TreasureLog.Source.ITEM);
+            // While the helmet decides, its answer counts the dye.
+            if (undecided == 0 && gain.count() > 0 && DYE_ID.equals(gain.id())) {
+                dye(TreasureLog.Source.ITEM, clock.instant(), 1);
+            }
         });
         context.scheduler().every(20, () -> {
             if (previousReels != 0 || previousCatches != 0) refresh();
         });
         publish();
         context.own(context.service(Hud.class).add(widget()));
+        undecided = 0;
+        helmet = HelmetDrops.open(context);
     }
 
     private void caught(TextMatch match) {
@@ -191,10 +208,10 @@ public final class TreasureTracker implements Feature {
         if (grade == TreasureGrade.OUTSTANDING && settings.get(ALERT_OUTSTANDING)) alert("Outstanding catch!");
     }
 
-    private void dye(TreasureLog.Source source) {
+    private void dye(TreasureLog.Source source, Instant at, long count) {
         checkReset();
-        log.dye(clock.instant(), source).ifPresent(drop -> {
-            long amount = Math.round(prices.valuation() == Valuation.NPC ? prices.worthOf(DYE_ID).orElse(0)
+        log.dye(at, source, count).ifPresent(drop -> {
+            long amount = count * Math.round(prices.valuation() == Valuation.NPC ? prices.worthOf(DYE_ID).orElse(0)
                     : prices.lowestBin(DYE_ID).orElseGet(() -> prices.averageBin(DYE_ID, 1).orElse(0)));
             if (FishingProfit.unknown(prices, amount)) tracker.add(UNPRICED, 1);
             log.credit(amount);

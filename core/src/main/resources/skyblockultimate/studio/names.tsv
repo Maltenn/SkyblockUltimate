@@ -536,6 +536,9 @@ dragon.superior	This dragon is a Superior
 dragon.superior_share	Superior Dragons in %
 dragon.superior_total	Superior Dragons seen
 dragon.with_eyes_total	Dragons with your eyes
+drop.helmet_deleted	Drops your Archfiend Helmet deleted
+drop.helmet_doubled	Drops your Archfiend Helmet doubled
+drop.helmet_net	Coins your Archfiend Helmet won or lost
 drop.last_value	Value of the last drop
 drop.session_value	Value of the drops this session
 drop.total_count	Rare drops in total
@@ -3188,6 +3191,7 @@ zealots.since_eye	Zealots since the last eye
 !dragon.result	A dragon fight shows its results
 !dragon.spawned	A dragon spawns
 !dragon.superior	A Superior Dragon spawns
+!drop.deleted	Your Archfiend Helmet deletes a drop
 !drop.share_filled	Your drop message is in the chat box
 !dungeon.arrow_done	The Arrow Align device is solved
 !dungeon.arrow_found	The Arrow Align device is found

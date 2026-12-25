@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.HelmetDrops;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
@@ -73,6 +74,7 @@ public final class FishingAreas implements Feature {
     private ValuePublisher<String> area, name, since, last;
     private ValuePublisher<Long> catches, catchRate, earned, coinRate, top;
     private ValuePublisher<Card> card;
+    private HelmetDrops helmet;
     private Area current;
     private String liquid;
     private Instant hotspot;
@@ -149,7 +151,10 @@ public final class FishingAreas implements Feature {
         SeaCreatureSpecies.listen(context, counter, clock, this::caught);
         context.own(context.service(ChatPatterns.class).on(context.featureId(), AreaPatterns.DROP, match -> {
             long count = match.group("count") == null ? 1 : match.number("count");
-            if (count > 0 && count <= Integer.MAX_VALUE) dropped(match.group("item"), (int) count);
+            helmet.offer(match.group("item"), settled -> {
+                long got = settled.outcome().count(count);
+                if (got > 0 && got <= Integer.MAX_VALUE) dropped(match.group("item"), (int) got);
+            });
         }));
         // Dyes never come as a DROP! line: the server announces "WOW! <player> found a Carmine Dye #1!" to
         // everyone (Feesh RareDropsPublisher.kt, Skyblocker DyeSpecialEffects.java), so count the item itself.
@@ -161,6 +166,7 @@ public final class FishingAreas implements Feature {
         context.scheduler().every(20, this::refresh);
         update();
         context.own(context.service(Hud.class).add(widget()));
+        helmet = HelmetDrops.open(context);
     }
 
     private void moved() {

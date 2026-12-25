@@ -353,6 +353,7 @@ public final class StandardServices {
                 return available() ? position.bobber() : Optional.empty();
             }
 
+            @Override
             public Optional<String> biome() {
                 return available() ? position.biome() : Optional.empty();
             }

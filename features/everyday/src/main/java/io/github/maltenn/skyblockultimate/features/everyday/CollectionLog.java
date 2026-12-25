@@ -3,8 +3,10 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.alert.SoundChoice;
+import io.github.maltenn.skyblockultimate.api.event.EventPriority;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.GameContextLeaving;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
@@ -62,6 +64,8 @@ public final class CollectionLog implements Feature {
     static final ValueKey<String> FLOOR = ValueKey.of("dungeon.floor", String.class);
     /** The same drop reported by two features (a chat line and a tracker) is logged once. */
     static final long SAME_DROP_MS = 1500;
+    /** Two features reading one chat line. */
+    static final long SAME_LINE_MS = 200;
     /** How long after a reward chest closes an arriving item still counts as its loot. */
     static final long CHEST_MS = 4000;
     /** How long a run's floor stays the context for its chests. */
@@ -92,6 +96,8 @@ public final class CollectionLog implements Feature {
     /** "RARE DROP! Enchanted Book" names no enchant: the book that arrives next says which. */
     private long bookPendingUntil;
     private long bookPendingCount;
+    /** A named book was logged before the feature that only says "Enchanted Book" told of the same one. */
+    private long bookNamedUntil;
 
     @Override
     public void activate(FeatureContext context) {
@@ -125,7 +131,8 @@ public final class CollectionLog implements Feature {
         drops(context, "garden.fever_drop", "item", "amount");
         drops(context, "garden.visitor_rare_reward", "item", "");
         drops(context, "mining.corpse_valuable", "item", "count");
-        context.own(triggers.listen(Id.of("zealots.eye_dropped"), f -> drop("Summoning Eye", "", 1, Optional.empty())));
+        context.own(triggers.listen(Id.of("zealots.eye_dropped"), f -> drop("Summoning Eye", "",
+                f.get("count") instanceof Number n ? n.longValue() : 1, Optional.empty())));
 
         var counted = new HashMap<String, List<CollectionCatalog.Source>>();
         for (var tab : catalog.tabs()) {
@@ -145,6 +152,8 @@ public final class CollectionLog implements Feature {
             if (wasOpen && !chestOpen) chestOpenUntil = clock.millis() + CHEST_MS;
         });
         context.on(ItemGained.class, this::gained);
+        // Last: what the other features still held arrives first.
+        context.on(GameContextLeaving.class, EventPriority.LATE, ignored -> bookWithoutName());
         context.scheduler().every(10, this::tick);
     }
 
@@ -163,6 +172,7 @@ public final class CollectionLog implements Feature {
         recent.clear();
         shown = null;
         bookPendingCount = 0;
+        bookNamedUntil = 0;
         banner.clear();
         if (betweenProfiles) {
             book = new CollectionBook();
@@ -239,7 +249,16 @@ public final class CollectionLog implements Feature {
         recent.values().removeIf(t -> now - t > SAME_DROP_MS);
         if (recent.containsKey(dedupe)) return;
         recent.put(dedupe, now);
+        if (DropNames.bookTitle(name).isPresent()) {
+            if (bookPendingCount == 0) bookNamedUntil = now + SAME_LINE_MS;
+            bookPendingCount = 0;
+        }
         if (slots.isEmpty() && name.equalsIgnoreCase("Enchanted Book") && forcedRun.isEmpty()) {
+            if (now <= bookNamedUntil) {
+                bookNamedUntil = 0;
+                recent.remove(dedupe);
+                return;
+            }
             bookPendingUntil = now + 3000;
             bookPendingCount += count;
             recent.remove(dedupe);
@@ -364,12 +383,15 @@ public final class CollectionLog implements Feature {
     private void tick() {
         long now = clock.millis();
         if (shown != null && now >= bannerUntil) next();
-        if (bookPendingCount > 0 && now > bookPendingUntil) {
-            // No book arrived (a full inventory sends it to the stash): keep it as a plain discovery.
-            long count = bookPendingCount;
-            bookPendingCount = 0;
-            discover("Enchanted Book", count, now, String.join(" ", CollectionCatalog.keys("Enchanted Book")));
-        }
+        if (now > bookPendingUntil) bookWithoutName();
+    }
+
+    /** No book arrived (a full inventory sends it to the stash, or a warp came first): keep it as a plain discovery. */
+    private void bookWithoutName() {
+        if (bookPendingCount == 0 || betweenProfiles) return;
+        long count = bookPendingCount;
+        bookPendingCount = 0;
+        discover(DropNames.BOOK, count, clock.millis(), String.join(" ", CollectionCatalog.keys(DropNames.BOOK)));
     }
 
     private void edit(Map<String, Object> fields) {

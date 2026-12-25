@@ -5,7 +5,16 @@ import io.github.maltenn.skyblockultimate.api.ui.*;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import java.util.*;
 
-record DropCard(List<DropBook.Recent> rows, long seconds, long count, double value, boolean npc) {
+record DropCard(List<DropBook.Recent> rows, long seconds, long count, double value, boolean npc, Helmet helmet) {
+    /** What the High Class Archfiend Helmet did this session: drops, and coins won less coins lost. */
+    record Helmet(long doubled, long deleted, double net) {
+        static final Helmet NONE = new Helmet(0, 0, 0);
+    }
+
+    DropCard(List<DropBook.Recent> rows, long seconds, long count, double value, boolean npc) {
+        this(rows, seconds, count, value, npc, Helmet.NONE);
+    }
+
     DropCard(List<DropBook.Recent> rows, long seconds, long count, double value) {
         this(rows, seconds, count, value, false);
     }
@@ -21,6 +30,11 @@ record DropCard(List<DropBook.Recent> rows, long seconds, long count, double val
             lines.add(r.lootshare() ? Element.row(4, Ui.chip("LS", Tone.SUCCESS), Element.flex(row)) : row);
         }
         lines.add(Ui.row("Session · " + count + (count == 1 ? " drop" : " drops"), npc && value == 0 ? "?" : Format.shortNumber(value) + (npc ? " NPC" : " coins"), Tone.SUCCESS));
+        if (helmet.doubled + helmet.deleted > 0) {
+            String coins = helmet.net == 0 ? "" : (helmet.net > 0 ? " · +" : " · -") + Format.shortNumber(Math.abs(helmet.net));
+            lines.add(Ui.row("Helmet", helmet.doubled + " doubled, " + helmet.deleted + " deleted" + coins,
+                    helmet.net < 0 ? Tone.WARNING : Tone.NEUTRAL));
+        }
         return Ui.card(Ui.header("Rare drops"), lines);
     }
 

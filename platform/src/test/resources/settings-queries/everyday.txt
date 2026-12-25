@@ -30,6 +30,8 @@ minister in calendar > everyday.mayor
 jyrre timer > everyday.effects
 rare drop > everyday.chat_alerts
 rng drop alert > everyday.chat_alerts
+pet rarity in chat > everyday.chat_alerts
+archfiend helmet > everyday.chat_alerts
 server restart warning > everyday.chat_alerts
 discord bot in guild chat > everyday.chat_bridge
 guild bridge > everyday.chat_bridge
