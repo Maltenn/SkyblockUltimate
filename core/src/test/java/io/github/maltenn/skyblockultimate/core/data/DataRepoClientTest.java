@@ -108,6 +108,27 @@ class DataRepoClientTest {
     }
 
     @Test
+    void aBadDataSetKeepsItsLastGoodCopyAfterARestartToo() throws Exception {
+        publish(NEWER, KILL, key);
+        client(key).refresh();
+        // Two bad releases in a row, the second one seen by a game that was started again.
+        for (long sequence = NEWER + 1; sequence <= NEWER + 2; sequence++) {
+            publish(sequence, "{\"schema\":1,\"entries\":[{\"id\":\"broken\"}]}", key);
+            DataRepoClient client = client(key);
+            client.refresh();
+            assertEquals(1, client.current().killSwitch().size());
+            GameData restarted = client(key).current();
+            assertEquals(sequence, restarted.sequence());
+            assertEquals(1, restarted.killSwitch().size(), "the feature must stay off");
+        }
+        publish(NEWER + 3, "{\"schema\":1,\"entries\":[]}", key);
+        client(key).refresh();
+        GameData restarted = client(key).current();
+        assertEquals(NEWER + 3, restarted.sequence());
+        assertEquals(0, restarted.killSwitch().size());
+    }
+
+    @Test
     void anUnchangedIndexDownloadsNothingElse() throws Exception {
         publish(NEWER, KILL, key);
         DataRepoClient client = client(key);
