@@ -15,7 +15,8 @@ import java.util.TreeMap;
  * <p>The bytes are the real check: they come out nearly the same on every machine, and wasteful
  * code shows in them. They are about twice what the costliest feature took when the budget was
  * made, last set on 2026-12-25 (#1374). The times only catch disasters (a runaway expression, a loop in a loop), because a busy
- * build machine is easily ten times slower; they are the fastest of several rounds ({@link Bench#shares}).
+ * build machine is easily ten times slower; they are the fastest of several rounds ({@link Bench#shares}), and on a
+ * slow machine the limits grow with how much slower a fixed piece of work ran in those rounds ({@link Pace}).
  */
 final class Budget {
     record Limit(int micros, int bytes) {
@@ -261,9 +262,10 @@ final class Budget {
                 Limit limit = OWN.getOrDefault(new Own(work, cost.owner().toString()), common);
                 double micros = cost.nanos() / 1e3 / count;
                 long bytes = cost.bytes() / count;
-                if (micros > limit.micros() || bytes > limit.bytes()) {
-                    out.add(String.format(Locale.ROOT, "%s, each \"%s\": %.1f us of %d, %,d bytes of %,d",
-                            cost.owner(), work, micros, limit.micros(), bytes, limit.bytes()));
+                double allowed = limit.micros() * shares.slowness();
+                if (micros > allowed || bytes > limit.bytes()) {
+                    out.add(String.format(Locale.ROOT, "%s, each \"%s\": %.1f us of %.0f, %,d bytes of %,d",
+                            cost.owner(), work, micros, allowed, bytes, limit.bytes()));
                 }
             }
         });
