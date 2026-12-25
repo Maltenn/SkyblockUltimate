@@ -115,7 +115,7 @@ class DungeonMeterTest {
     @Test void anIconWithoutTheEmptyLineIsNoLongerMissing() {
         menu(MENU, item(10, "RNG Meter", "Catacombs (F1)", NONE, "Stored Score: 1,234"));
         menu(MENU, item(10, "RNG Meter", "Catacombs (F1)", "Selected Drop", "Necron's Handle"));
-        assertEquals(new MeterReading(null, 1234, -1), MeterReading.decode(tracker.label("F1").orElseThrow()));
+        assertEquals(new MeterReading("Necron's Handle", 1234, -1), MeterReading.decode(tracker.label("F1").orElseThrow()));
         run("F1");
         assertTrue(lines.isEmpty(), lines.toString());
     }
@@ -188,6 +188,22 @@ class DungeonMeterTest {
         assertEquals(1, alerts.size());
     }
 
+    // The layout of a selected drop in our recording of a slayer meter. The numbers are made up.
+    @Test void selectedDropHasOnlyThePaddedProgressLine() {
+        menu("Catacombs (F1) RNG Meter",
+                item(10, "Book", "Progress: 10.0%", "                    1,234/12,340", "", "SELECTED"),
+                item(11, "Handle", "Dungeon Score: 1,234/75,000", "", "Click to select!"),
+                item(48, "Reset RNG Drop", "Selected Drop", "Book"));
+        assertEquals(new MeterReading("Book", 1234, 12_340), MeterReading.decode(tracker.label("F1").orElseThrow()));
+        assertEquals("10%", mark(10).orElseThrow().text().orElseThrow());
+        assertTrue(mark(11).isEmpty());
+        assertTrue(mark(48).isEmpty());
+        menu(MENU, item(10, "RNG Meter", "Catacombs (M1)", "", "Selected Drop", "Matcha Dye", "",
+                "Progress: 50.0%", "                    5k/10k"));
+        assertEquals(new MeterReading("Matcha Dye", 5000, 10_000),
+                MeterReading.decode(tracker.label("M1").orElseThrow()));
+    }
+
     @Test void reselectionReplacesEmptyWithoutInventingProgress() {
         menu(MENU, item(10, "RNG Meter", "Catacombs (F1)", NONE));
         chat(MeterPatterns.RESELECT.examples().getFirst());
@@ -203,8 +219,8 @@ class DungeonMeterTest {
                 MeterPatterns.ICON, MeterPatterns.FLOOR, MeterPatterns.EMPTY, MeterPatterns.SELECTED);
         catalog.observed("SkyHanni TestCopyRngMeterValues.kt", MeterPatterns.SCORE);
         catalog.observed("SkyHanni DungeonsAchievements.kt", MeterPatterns.RESELECT);
-        catalog.observed("SkyHanni ScoreboardPattern.kt, Odin DungeonQueue.kt", MeterPatterns.QUEUE, MeterPatterns.TIER);
-        catalog.unverified(MeterPatterns.DETAIL, MeterPatterns.STORED);
+        catalog.unverified(MeterPatterns.DETAIL, MeterPatterns.STORED, MeterPatterns.QUEUE, MeterPatterns.TIER,
+                MeterPatterns.HEADER, MeterPatterns.PROGRESS);
         for (var entry : catalog.entries()) {
             var pattern = entry.declared();
             assertEquals(entry.source().equals("no reference") ? Confidence.UNVERIFIED : Confidence.OBSERVED,

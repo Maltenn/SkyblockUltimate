@@ -16,6 +16,7 @@ class MiningWeightPatternsTest {
         catalog.observed("SkyHanni CollectionApi.kt counter.new", COUNTER);
         catalog.observed("SkyHanni CollectionApi.kt singlecounter.new", TOTAL);
         catalog.observed("SkyHanni CollectionApi.kt playercounter.new", MEMBER);
+        catalog.observed("SkyHanni SkillApi.kt onUpdateMax", REACHED);
         catalog.observed("SkyHanni CollectionApi.kt Co-op Contributions", COOP);
         for (var pattern : ALL) {
             assertTrue(catalog.contains(pattern.key()));

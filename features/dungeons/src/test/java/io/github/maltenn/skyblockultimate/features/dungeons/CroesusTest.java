@@ -160,6 +160,10 @@ class CroesusTest {
         assertEquals("T5", kuudra.label());
         assertEquals(CroesusLore.Status.OPENED, kuudra.status());
         assertFalse(kuudra.decoration().highlight().isPresent());
+        // Kuudra has no "No chests opened yet!" line.
+        var fresh = CroesusLore.run("Kuudra", List.of("Hot Tier", "")).orElseThrow();
+        assertEquals(CroesusLore.Status.UNOPENED, fresh.status());
+        assertEquals("T2", fresh.label());
         assertEquals(CroesusLore.Status.DONE, CroesusLore.run("Run", List.of(DONE, OPEN)).orElseThrow().status());
         assertTrue(CroesusLore.run("Next Page", List.of("Floor V")).isEmpty());
     }
@@ -210,7 +214,7 @@ class CroesusTest {
         assertEquals(1L, values.get(Croesus.UNCLAIMED).orElseThrow());
         travel("dungeon_hub");
         assertEquals(1, harness.alerts().size());
-        page("Croesus", new SlotItem(22, "minecraft:chest", null, 1, GameText.of("No Treasures!"), List.of()));
+        page("Croesus", new SlotItem(22, "minecraft:chest", null, 1, GameText.of("No treasures!"), List.of()));
         assertEquals(60L, values.get(Croesus.LEFT).orElseThrow());
         page("Croesus", icon(10, DONE), icon(11, OPEN));
         travel("hub");

@@ -20,7 +20,7 @@ final class ServerPlaces {
             case "the_park", "foraging_1" -> "The Park";
             case "galatea", "foraging_2" -> "Galatea";
             case "torrhus_canyon", "foraging_3" -> "Torrhus Canyon";
-            case "gold_mine", "mining_1" -> "Gold Mine";
+            case "gold_mine", "mining_1" -> "Golemforge";
             case "deep_caverns", "mining_2" -> "Deep Caverns";
             case "dwarven_mines", "mining_3" -> "Dwarven Mines";
             case "crystal_hollows" -> "Crystal Hollows";

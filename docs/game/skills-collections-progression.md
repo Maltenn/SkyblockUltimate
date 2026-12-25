@@ -1,64 +1,66 @@
 # Skills, Collections and Overall Progression
 
-> **Out of date in places (organizer, 2026-12-20):** the Collections section is pre-0.28 (`x/83`, old mining tiers). 0.28 (2026-12-08) added the Copper Ingot collection and cut or reshuffled Iron, Gold, Lapis, Cobblestone, Coal and Sand tiers; every tier and key unlock from Hypixel's game data 0.28.0.13 is in [guides/collections.md](guides/collections.md), and SkyBlock Level maximums after 0.28 are in [guides/skyblock-level.md](guides/skyblock-level.md). The guides win where they differ.
+> **Brought up to date 2026-12-25 to patch 0.28** (2026-12-08). The how-to guides are newer and win where the two differ: [skills](guides/skills.md), [collections](guides/collections.md), [skyblock-level](guides/skyblock-level.md), [bestiary](guides/bestiary.md), [museum](guides/museum.md), [fairy-souls](guides/fairy-souls.md), [hunting](guides/hunting.md), [accessories](guides/accessories.md), [magic-find-pet-growth](guides/magic-find-pet-growth.md), [skill-tests](guides/skill-tests.md), [profile-types](guides/profile-types.md), [bingo](guides/bingo.md). They own the player tables; this file keeps what a mod can read.
 
-> Sources: community Fandom wiki (hypixel-skyblock.fandom.com), full-text snapshot 2026-12-14. Main pages: Skills, Skills/UI, Skill XP Calculation, Hunting, Hunting/Skill UI, Hunting/Leveling Rewards, Attributes, Carpentry, Taming, George, Collections, Collections/UI, Collections/List, Bestiary, Bestiary/UI, Museum, Museum/Milestones, Curator/UI, Fairy Souls, Fairy Souls/UI, Essence, Stats, Magical Power, Harp, Melody/UI, SkyBlock Levels, SkyBlock Levels/UI, SkyBlock Levels/Tasks, SkyBlock Guide, Settings, Profile, Profile/UI, Co-op, Ironman, Stranded, Bingo.
->
-> Wiki caveats: several pages carry an "Outdated" banner (Museum, Fairy Souls, Stranded). Stat icons and many chat messages are not on the wiki; those items are tagged `[unverified]`. Chat/action-bar strings that are not quoted from a wiki page must be checked in game before a mod depends on them.
+> Sources:
+> - **[rec]** = our live recordings of 2026-12-14 (after 0.28), `testkit/src/test/resources/recordings/live`. They beat every wiki.
+> - Minecraft Wiki (page, revision): Skills 901947, Stats 904620, Combat 885883, Mining 897198, Essence 881080, SkyBlock Guide 900760, SkyBlock Levels 889516 (also reached as Emblems), Settings 843999, Profile 868111, Harp 730722, Dungeoneering 903301, Personal Bank 899279, and the 0.28 notes 902630.
+> - Older text comes from the Fandom snapshot of 2026-12-14 (Skills/UI, Melody/UI, Curator/UI, Profile/UI, Co-op). Chat and action bar strings not marked [rec] must be checked in [game-state.md](../game-state.md) before a mod depends on them; `[unverified]` marks the unsure ones.
 
 ## Overview
 
-SkyBlock progression is a set of parallel number-go-up systems, and nearly all of them feed one meta number, the **SkyBlock Level** (1 level per 100 SkyBlock XP, hard cap 500).
+SkyBlock progression is a set of parallel number-go-up systems, and nearly all of them feed one meta number, the **SkyBlock Level** (1 level per 100 SkyBlock XP; the rewards menu ends at 500, although more XP than that exists).
 
-- **Skills** (12 real skills plus 2 cosmetic ones) give coins, stats, unlocks and SkyBlock XP per level.
+- **Skills** (11 real skills, counting Dungeoneering, plus 2 cosmetic ones) give coins, stats, unlocks and SkyBlock XP per level. Dungeoneering has its own SkyBlock XP task.
 - **Collections** (cumulative item counts) give recipes and 4 SkyBlock XP per tier.
-- **Fairy Souls, Museum, Bestiary, Magical Power, Pet Score, Minions, Harp, Dojo, Garden, Heart of the Mountain/Forest** and dozens more all pay SkyBlock XP once (see the task table).
+- **Fairy Souls, Museum, Bestiary, Accessory Power, Pet Score, Minions, Harp, Dojo, Garden, Heart of the Mountain/Forest, Attributes** and dozens more pay SkyBlock XP once (see the task table).
 - **Stats** (Health, Strength, Fortunes, Wisdoms ...) come from gear, skills, pets and accessories and decide how fast the next activity goes.
-- **Profile types** (Classic, co-op, Ironman, Stranded, Bingo) change what is allowed (trading, Auction House, Bazaar, Museum, travel).
+- **Profile types** (Classic, Ironman, Stranded, Bingo; the first three alone or as a co-op) change what is allowed (trading, Auction House, Bazaar, Museum, travel).
 
-The in-game guide for all of this is the **SkyBlock Guide** (7 stages, 1,619 tasks in total, each stage unlocks at 50% completion of the previous one) and the **SkyBlock Levels** menu.
+The in-game guide for all of this is the **SkyBlock XP Guide** (7 stages, each unlocks at 50% completion of the previous one, `/skyblockxp`) and the **SkyBlock Leveling** menu (`/levels`).
 
 ## Mechanics
 
 ### Skills overview
 
-The wiki counts twelve skills. Ranks and cap numbers below are current as of the 2026 pages.
+The wiki counts thirteen skills with the two cosmetic ones. How to level each: [guides/skills.md](guides/skills.md).
 
-| Skill | Base max level | Main XP source | Per-level rewards (besides coins and SkyBlock XP) |
+| Skill | Max level | Main XP source | Per-level rewards (besides coins and SkyBlock XP) |
 | --- | --- | --- | --- |
-| Combat | 60 | Killing mobs, slayer bosses, combat minions, Bestiary milestones | Crit Chance, +% damage to mobs |
-| Farming | 60 (base cap 50, +10 via Anita's Shop upgrades) | Harvesting natural crops, shearing sheep, farming minions | Health, Farming Fortune |
-| Fishing | 50 | Fishing up loot, killing sea creatures, fishing minions | Health, Treasure Chance, unlocks sea creatures |
-| Mining | 60 | Mining ores/stone, Commissions and milestones, Snow Minions | Defense, Mining Fortune, unlocks reforge stones |
-| Foraging | 54 (the Skills table prints LIV) | Chopping trees, picking flowers, foraging minions | Strength, Foraging Fortune |
-| Enchanting | 60 | Enchanting table, anvil with books (book+book gives none), Experimentation Table | Intelligence, Ability Damage, +% XP orbs, unlocks enchantments |
-| Alchemy | 50 | Brewing potions, Alchemy minions | Intelligence, +% potion duration |
-| Carpentry | 50 | Crafting items (3% of NPC sell value of ingredients) | Health, furniture recipes |
-| Taming | 60 (base 50, raised by George) | Pet XP gained (pets get a quarter of any skill XP) | Pet Luck, extra pet XP, Exp Share rate |
-| Hunting | 50 | Hunting mobs, fusing and syphoning shards, Trap/Salt milestones | Hunter Fortune, Charm chance |
-| Dungeoneering (Catacombs + 5 classes) | 50 (class levels separate) | Dungeon runs | Health, +% stats of dungeon items |
+| Combat | 60 | Killing mobs, combat minions, Bestiary milestones. Slayer bosses pay only 5 since 0.27.2 | Warrior: +4% damage to mobs (+1% from 51), +0.5% Crit Chance, Magic Find (0.1 to 0.5 a level, +20 at 60) |
+| Farming | 60 (base cap 50, +10 from Anita) | Harvesting natural crops, pests, visitors, shearing sheep, farming minions | Farmhand: +4 Farming Fortune, Health |
+| Fishing | 50 | Fishing up loot, killing sea creatures, fishing minions | Fast Fisher: +1 Fishing Speed; Trawler: +4% damage to sea creatures (0.28); Health; unlocks sea creatures |
+| Mining | 60 | Mining ores and stone, chapters, Commissions and their milestones, minions | Spelunker: +4 Mining Fortune, Defense, unlocks reforge stones |
+| Foraging | 57 (base cap 50, +7 from three log collections, Agatha and Miria) | Chopping trees, picking flowers, Starlyn Contests, foraging minions | Logger: +4 Foraging Fortune, Strength |
+| Enchanting | 60 | Enchanting table, anvil with books (book+book gives none), Experimentation Table | Conjurer: +5% XP orbs, Intelligence, +0.5% Ability Damage, unlocks enchantments |
+| Alchemy | 50 | Brewing potions, Nether Wart minions | Brewer: +1% potion duration, Intelligence |
+| Carpentry | 50 | Crafting items (3% of NPC sell value of ingredients) | +1 Health, `Furniture Recipe (COMING SOON)` [rec] |
+| Taming | 60 (base cap 50, +10 from George) | XP your pets gain | +1 Pet Growth, +0.2% Exp Share rate |
+| Hunting | 50 (25 before 0.27) | Hunting, charming and fusing shards, Critter Safari, Trap and Salt milestones | Charming: +0.04 Charm Chance, +1 Hunting Fortune |
+| Dungeoneering (Catacombs + 5 classes) | 50 (class levels separate) | Dungeon runs | Health inside the Catacombs, +% stats of dungeon items |
 | Runecrafting (cosmetic) | 25 | Runic mobs and bosses (Ender Dragons), fusing runes | Higher level runes |
-| Social (cosmetic) | 25 | Unique visitors on your island, visiting others | Amelia's Shop items and coins |
+| Social (cosmetic) | 25 | Unique visitors on your island, hosting, visiting others | Amelia's Shop items and coins |
 
 Facts:
-- Hunting was added on 2025-06-05 (alpha) / 2025-06-23 (live, v0.23). Its max level is 50 and it uses the universal XP table.
-- Foraging's wiki table says level 54; the other pages state 50 for Foraging in older text. The Skills page of this snapshot is authoritative: `LIV (54)`. `[unverified]` whether the cap was raised again by a 2026 update.
-- Skill average (SkyBlock Menu, Skills item) is the mean over all skills except Social, Runecrafting and Dungeoneering. Carpentry became non-cosmetic and counts for Health since 2022-08-18. Hunting is a normal skill in the table.
-- Runecrafting and Carpentry used to scale XP by rank; the rank multipliers still listed for Runecrafting are Default x1.0, VIP x1.1, VIP+ x1.25, MVP x1.5, MVP+ x2, MVP++ x3 (unranked players are stuck at Runecrafting level 3).
+- Hunting was added on 2025-06-05 (alpha) / 2025-06-23 (live, v0.23). It uses the universal XP table and gives the same SkyBlock XP as the other skills.
+- **Skill average** (`51.2 Skill Avg. (non-cosmetic)` in the Skills menu [rec]) is the mean over all skills except Social, Runecrafting and Dungeoneering, so over ten skills. Carpentry became non-cosmetic and counts for Health since 2022-08-18.
+- **A capped skill keeps counting XP.** Under a cap that can still be raised, the menu shows more than 100%: `Progress to Level LII: 6,428.9%`, `295,729,633/4.6M` [rec]. At the real end it shows `Max Skill level reached!` and only the total. Do not clamp or reject such lines.
+- Runecrafting XP scales by rank: Default x1.0, VIP x1.1, VIP+ x1.25, MVP x1.5, MVP+ x2, MVP++ x3 (unranked players are stuck at Runecrafting level 3). Carpentry lost its rank bonus in 0.14 (2022-08-18).
 - Players get no combat XP for mobs killed on the Private Island (since 2020-05-21).
-- There is an internal "level 0" (50 XP is needed for level I).
+- There is a "level 0" (50 XP is needed for level I); the profile menu then says `Fishing: No level` [rec].
 
 ### Skill XP formulas
 
-`Skill XP = BaseExp x CookieBoost x PotionBoost x PetBoost x ReforgeBoost` (Skill XP Calculation page).
+`Skill XP = base XP x (1 + Wisdom / 100)`. All Wisdom points for a skill are added together first; cookie, potion, pet and reforge no longer multiply each other. Sources per skill: [guides/skills.md](guides/skills.md#wisdom-the-multiplier).
 
-- Booster Cookie factor 1.2 when the cookie buff is active.
-- Skill XP Boost potions give Wisdom: +5/+10/+20 (potion tiers I-III, 12/24/36 minutes), displayed as 1.05/1.1/1.2 in the formula page. Potions exist for Farming, Mining, Combat, Foraging, Fishing, Enchanting, Alchemy (gifts).
-- Pets: Rabbit (Farming), Silverfish (Mining), Wolf (Combat), Squid (Fishing), Ocelot (Foraging), Guardian (Enchanting); there is no Alchemy pet.
-- Wisdom stats exist for every skill: Combat, Farming, Fishing, Mining, Foraging, Enchanting, Alchemy, Carpentry, Runecrafting, Taming, Social, Hunting.
-- Bestiary combat XP is not affected by Combat Wisdom but by pet XP boosts.
-- Example from the Wheat page: collecting Wheat gives +4 Farming XP.
-- Past boosts: +20% skill XP March-October 2020, 2x skill XP 2021-06-23 to 2021-07-02.
+- Booster Cookie: **+25 Wisdom** for every skill (since 2022-08-27; the old x1.2 factor is gone).
+- Skill XP Boost potions: +5/+10/+20 Wisdom (tiers I to III, 12/24/36 minutes, from gifts); a God Potion holds +20. For Farming, Mining, Combat, Foraging, Fishing, Enchanting and Alchemy.
+- Pets: Rabbit (Farming), Silverfish (Mining), Wolf (Combat, others against one mob type), Squid (Fishing), Ocelot (Foraging), Guardian (Enchanting), Witch (Alchemy, only +5), Owl (Taming).
+- Wisdom stats exist for every skill: Combat, Farming, Fishing, Mining, Foraging, Enchanting, Alchemy, Carpentry, Runecrafting, Taming, Social, Hunting. Global Wisdom adds to all of them.
+- Mayor Derpy's +50% skill XP multiplies on top of Wisdom.
+- **Mob XP since 0.27.2:** mob level = (log10(health x damage) - 2)^2.6, XP = level x 1.5, both rounded down. Some mobs have hand-set values.
+- Milestone XP (Bestiary, commissions, crops, visitors) and Starlyn Contests ignore Wisdom.
+- Example: a block of Wheat gives 4 Farming XP. Farming Fortune gives more items, not more XP.
 
 ### Universal skill XP table (all skills except Runecrafting, Social, Dungeoneering)
 
@@ -97,11 +99,11 @@ Columns: level, XP needed for that level, cumulative XP, coin reward for reachin
 | 29 | 1,100,000 | 6,822,425 | 325,000 | 59 | 6,700,000 | 104,672,425 | 1,000,000 |
 | 30 | 1,200,000 | 8,022,425 | 350,000 | 60 | 7,000,000 | 111,672,425 | 1,000,000 |
 
-The cumulative coin rewards for all eight main skills through level 50 total 9,644,400 coins (wiki trivia, for the whole set).
+The coins add up to 17,259,100 per skill through level 50 and 27,259,100 through 60 (raised a lot in 0.19.3).
 
 Other skills with their own curves:
 
-**Runecrafting (cap 25)**: per level 50, 100, 125, 160, 200, 250, 315, 400, 500, 625 (lvl 1-10, cum 2,725 at 10), 785, 1000, 1250, 1600, 2000, 2465, 3125, 4000, 5000, 6200 (lvl 11-20, cum 30,200 at 20), 7800, 9800, 12200, 15300, 19050 (lvl 21-25, cum 94,450).
+**Runecrafting (cap 25)**: per level 50, 100, 125, 160, 200, 250, 315, 400, 500, 625 (lvl 1-10, cum 2,725 at 10), 785, 1000, 1250, 1600, 2000, 2465, 3125, 4000, 5000, 6200 (lvl 11-20, cum 30,150 at 20), 7800, 9800, 12200, 15300, 19050 (lvl 21-25, cum 94,300). The totals are our own sums; the wiki prints 30,200 and 94,450, which do not match its own steps.
 
 **Social (cap 25)**: per level 50, 100, 150, 250, 500, 750, 1000, 1250, 1500, 2000 (cum 7,550 at 10), 2500, 3000, 3750, 4500, 6000, 8000, 10000, 12500, 15000, 20000 (cum 92,800 at 20), 25000, 30000, 35000, 40000, 50000 (cum 272,800 at 25).
 
@@ -135,137 +137,129 @@ Other skills with their own curves:
 | 24 | 132,000 | 488,640 | 49 | 93,000,000 | 453,559,640 |
 | 25 | 180,000 | 668,640 | 50 | 116,250,000 | 569,809,640 |
 
-(Level 50 Catacombs gives +465% dungeon item stats at most; going beyond 50 adds no more. Catacombs level 15 on Combat is required to enter: "Requires Combat Level 15 to enter a Dungeon".)
+(Since 0.26.1 dungeon items get +10% at level 0, +15% at 1, +225% at 24 and +485% at 50; levels past 50 are cosmetic, 200M XP each. Combat 15 is needed to enter: `Requires Combat Level 15 to enter a Dungeon.` [rec]. The menu line is `Your Dungeon Items' stats are increased by 225% while in The Catacombs.` [rec].)
 
-### Per-skill rewards seen in the Skills menu (level I)
+### Per-skill rewards seen in the Skills menu
 
-Exact lore taken from Skills/UI for level I, useful for parsing the menu:
+Lore of the level panes, useful for parsing. Each pane is named `Combat Level XXXVII`, starts with `Rewards:` (or `Reward:` when there is one), and ends with `UNLOCKED`, with `Progress: 14.2%` and `106.7/750` for the level in work, or with nothing for later ones [rec].
 
-| Skill | Level I rewards |
+| Skill | Lines of a pane (level from the recording) |
 | --- | --- |
-| Combat | Access to Spider's Den; Warrior I (deal 4% more damage to mobs); +0.5% Crit Chance; 100 coins; +5 SkyBlock XP |
-| Farming | Access to The Barn; Farmhand I (+4 Farming Fortune); +2 Health; 100 coins; +5 SkyBlock XP |
-| Fishing | ??? Sea Creature x2; Treasure Hunter I (+0.1 Treasure Chance); +2 Health; 100 coins; +5 SkyBlock XP |
-| Mining | Access to Gold Mine; Spelunker I (+4 Mining Fortune); +1 Defense; Jerry Stone reforge; 100 coins; +5 SkyBlock XP |
-| Foraging | Access to The Park; Logger I (+4 Foraging Fortune); +1 Strength; 100 coins; +5 SkyBlock XP |
-| Enchanting | Conjurer I (5% more XP orbs); +0.5% Ability Damage; +1 Intelligence; Scavenger enchantment; 100 coins; +5 SkyBlock XP |
-| Alchemy | Brewer I (1% longer potions); +1 Intelligence; 100 coins; +5 SkyBlock XP |
-| Taming | Zoologist I (+1% extra pet XP, +0.2% Exp Share rate); +1 Pet Luck; 100 coins; +5 SkyBlock XP |
-| Hunting | Charming I (0.04% charm chance); +1 Hunter Fortune; 100 coins; +5 SkyBlock XP (older UI page); the later Leveling Rewards page lists +20 SkyBlock XP per level, see below |
-| Social | Ability to buy Parkour Blocks from Amelia; 100 coins |
-| Runecrafting | Access to Level 1 Runes |
-| Carpentry | Locked until you talk to the Carpenter in the Hub ("Not unlocked!"); needs 64 Wool; Quick Crafting at Carpentry 3 (VIP+ only; free on Bingo; VIP+ on Stranded) |
-| Dungeoneering | Menu item "Mort Skull"; opens the Catacombs/class page |
+| Combat | `Warrior LX`, `Deal 209➜210% more damage to mobs.`, `+0.5% Crit Chance`, `+0.5 Magic Find` |
+| Farming | `Farmhand XXXV`, `Grants +136➜140 Farming Fortune, which increases your chance for multiple crops.`, `+5 Health` |
+| Fishing | `Magma Slug Sea Creature` (or `??? Sea Creature` when not reached), `Fast Fisher XXVII`, `Grants +26➜27 Fishing Speed.`, `Trawler XXVII`, `Deal 104➜108% more damage to Sea Creatures.`, `+5 Health` |
+| Mining | `Spelunker XXXVII`, `Grants +144➜148 Mining Fortune, ...`, `+2 Defense`; some levels name reforge stones |
+| Foraging | `Logger XXXVII`, `Grants +144➜148 Foraging Fortune, ...`, `+2 Strength` |
+| Enchanting | `Conjurer XXXVII`, `Earn 180➜+185% XP Orbs from all sources.` (plus sign only on the second number), `+0.5% Ability Damage`, `+2 Intelligence`, `Inferno Enchantment` |
+| Alchemy | `Brewer XXVII`, `Potions that you brew have a 26➜27% longer duration.`, `+2 Intelligence` |
+| Carpentry | `+1 Health`, `Furniture Recipe (COMING SOON)`. Locked until you bring the Carpenter 64 Wool (`Not unlocked!`, older UI page) |
+| Taming | `+Gain 6.8➜7% Exp Share rate.`, `+1 Pet Growth` |
+| Hunting | `Charming XXVII`, `Grants +1.04➜1.08 ❣ Charm Chance.`, `+1 Hunting Fortune` |
+| Social | `Ability to purchase Parkour Blocks from Amelia` (level I) |
+| Runecrafting | `Access to Level 5 Runes` |
 
-Max-level totals (all skills at their normal cap):
-- +7,700 SkyBlock XP (= 77 SkyBlock Levels)
-- Health +534 (242 Farming, 192 Fishing, 100 Catacombs), Defense +106 (Mining), Crit Chance +30% (Combat), Strength +86 (Foraging), Intelligence +192 (106 Enchanting, 86 Alchemy), Ability Damage +30 (Enchanting), Pet Luck +50 (divided by 5 effectively), Farming Fortune +240, Mining Fortune +240, Foraging Fortune +200, Hunter Fortune +25.
-- +210% damage to mobs (Combat), +10% treasure chance (Fishing), +300% XP orbs (Enchanting), +50% potion duration (Alchemy), +50% pet XP (Taming), +465% dungeon item stats (Catacombs 1-50), +1% charm chance (Hunting).
-- Carpentry cumulative: level 25 = 25 Health, 1,334,100 coins, 200 SkyBlock XP; level 50 = 49 Health, 17,259,100 coins, 700 SkyBlock XP.
+Every pane except Social and Runecrafting also has a SkyBlock XP line (`+20 SkyBlock XP`, amount by level); all except Runecrafting have a coin line (`+550,000 Coins`, amount by level). Lines wrap at about 40 characters, so join them before matching. The quotes in this file leave out the private-use stat icon, which stands before the stat name in the raw text (between `148` and `Mining Fortune`). Early Combat levels open places (I Spider's Den, XII The End, XXII Crimson Isle). Mining levels no longer open the Deep Caverns or Dwarven Mines (0.28, chapters do), although the wiki's level table still says so. Quick Crafting comes at Carpentry 3 (VIP; VIP+ on Stranded; free on Bingo).
+
+Level I lines from the older UI page (Fandom), for the first pane of each skill; the early panes were not recorded after 0.28, so treat them as `[unverified]`: `Access to Spider's Den` (Combat), `Access to The Barn` (Farming), `Access to Gold Mine` and the Jerry Stone reforge (Mining; the island is Golemforge now), `Access to The Park` (Foraging), Scavenger enchantment (Enchanting), `Access to Level 1 Runes` (Runecrafting). Each also gave 100 coins and +5 SkyBlock XP. The Dungeoneering item is a Mort Skull.
+
+Max-level totals (MCW Skills, checked against the caps above):
+- 8,710 SkyBlock XP from the ten skills [rec]; the wiki's 8,120 is older. Dungeoneering is a separate task.
+- Health +534 (242 Farming, 192 Fishing, 100 Catacombs, the last only inside) plus about 50 from Carpentry, Defense +106 (Mining), Crit Chance +30% (Combat), Strength +100 (Foraging), Intelligence +192 (106 Enchanting, 86 Alchemy), Ability Damage +30 (Enchanting), Pet Growth +60 (Taming), Magic Find +20 (Combat), Farming Fortune +240, Mining Fortune +240, Foraging Fortune +228, Hunting Fortune +50, Fishing Speed +50.
+- +210% damage to mobs (Combat), +200% damage to sea creatures (Fishing), +300% XP orbs (Enchanting), +50% potion duration (Alchemy), +12% Exp Share (Taming), +485% dungeon item stats (Catacombs 50), 2% Charm Chance (Hunting).
 
 ### Hunting, shards and attributes
 
-- **Hunting menu** (Skill UI): title `Hunting Skill`. Slots: Lead item (progress), a `Hunting Box` chest ("This is where all your Shards are stored!", "Shards: N"), an `Attribute Menu` lead ("View a complete list of all Attributes!"), and a pane per level ("Hunting Level I ...").
-- **Rewards**: every level +1 Hunter Fortune, coins and SkyBlock XP. The current Leveling Rewards page lists +20 SkyBlock XP per level, coins equal to the universal table (100 at level 1 up to 1,000,000 at 45-50), and `Charming N` stage per level: +0.04% charm chance per level (0.04, 0.08, ... up to 1% at level 25, continuing to level 50). The older UI page showed +5 / +10 SkyBlock XP and a 25 level cap; the snapshot 2026-08 says max level 50.
-- **Hunting XP from a shard**: Common 75, Uncommon 150, Rare 300, Epic 500, Legendary 1000 (per shard captured). Syphoning gives less per shard (wiki notes: Coralot 10, Harpy 10, Goldfin 150, Zombie Soldier and Revenant about 15-20; marked as needing info). Also from Trap Hunts and Salt Hunts milestones (David Hunterborough), and collections Lushlilac IV, Tender Wood VIII, Vinesap VIII.
-- **Methods**: Forest (Lasso: cast and wait for stamina to empty until `REEL` appears; Abysmal Lasso or better), Water (Fishing Net, damage by the Pull stat), Combat (Huntaxe, use melee weapon inside; reduce mob to 1 HP; below 10% HP place a Pocket Black Hole to absorb it), Salt Hunts (kill while a Salt is active for a small charm chance), Trap Hunts (Huntraps capture shards over time).
-- **Attributes** (1 to X): upgraded by syphoning Attribute Shards in the Hunting Box (right-click shard to put into Box; left-click an attribute in the box to syphon). Shards needed for max (cumulative at level X): Common 96, Uncommon 64, Rare 48, Epic 32, Legendary 24. Level requirement to syphon: Common 0, Uncommon 5, Rare 10, Epic 15, Legendary 20 Hunting. Five attributes can be fused (2 for Reptilian, Elemental and Amphibian). Hunting adds the stats Hunter Fortune (base 20; every 100 gives one extra shard), Pull (fishing net strength) and Hunting Wisdom.
+How to hunt, all tools and shards: [guides/hunting.md](guides/hunting.md).
+
+- **Hunting menu**: title `Hunting Skill`. Slots: `Hunting Box` ("This is where all your Shards are stored!", `Shards: 68`), `Attribute Menu` ("View a complete list of all Attributes!"), and a pane per level [rec].
+- **Hunting Box** (`(1/3) Hunting Box`, `/huntingbox`) [rec]: item name is the shard's creature (`Phanpyre`), lore has the family, a line `Nocturnal Animal X (Foraging)` with attribute, level and skill, the effect, `Owned: 81 Shards` and `Attribute Maxed!`. Buttons `Search`, `Sort`, `Mass Syphon`, `Hunting Toolkit`. Numbers raised by an Echo attribute appear twice: `Grants +40 +52 Defense`.
+- **Attribute Menu** (`(1/12) Attribute Menu`) [rec]: name `Cold Resistance X`, lore with the skill, effect, `Source: Wumpa Shard (L60)`, `Rarity: LEGENDARY`, `Enabled: Yes`, `Attribute Level: 10 (MAX!)`, or `Syphon 2 shards to level up!` and `Syphon 17 shards to max!`, or `Syphon 1 shard to unlock!`. Attributes can be switched off one by one.
+- **Hunting XP from a shard**: Common 75, Uncommon 150, Rare 300, Epic 500, Legendary 1,000 when hunted; ten times that when **charmed**; a quarter when **fused** (since 2026-08-19). In the Critter Safari 5,000 per different critter. Also from Trap Hunt and Salt Hunt milestones and the collections Lushlilac IV, Tender Wood VIII, Vinesap VIII.
+- **Methods**: Lasso (forest creatures: keep looking and right-click when `REEL` appears), Fishing Net (water creatures, damage by the Pull stat, on Galatea and the Lotus Atoll), Huntaxe and Pocket Black Hole (combat creatures under 10% health), charming (any kill, chance from the Charm Chance stat and salts), Huntraps (up to five, hours), Critter Capsules (only in the Safari), fusion.
+- **Attributes** (1 to X): shards for level X in total: Common 96, Uncommon 64, Rare 48, Epic 32, Legendary 24; level I always costs one. Hunting level to syphon: Common 0, Uncommon 5, Rare 10, Epic 15, Legendary 20, with older attributes as exceptions. There are 326 shards; 325 can be syphoned, 1 SkyBlock XP per level, 3,250 in all.
+- **Stats**: Hunting Fortune (named Hunter Fortune before 0.27; 100 gives one extra shard), Charm Chance, Pull, Hunting Wisdom.
 
 ### Collections
 
-- Menu path: SkyBlock Menu -> `Collections` (Painting), or the `/collection` command (searchable since 2023-12-12). Menu title `Collections` with category items: `Farming Collections` (17 items), `Mining Collections` (25), `Combat Collections` (11), `Foraging Collections` (12), `Fishing Collections` (11), `Boss Collections` (8), `Rift Collections` (7), plus `Crafted Minions`. Total unlocked line: `Collections Unlocked: N%` with a bar and `x/83`.
-- Item lore: `Progress to Cactus I: 0%` then bar `0/100`, `Cactus I Reward:` with recipe or trade lines and `+4 SkyBlock XP`.
-- Each tier gives recipes, minion recipes, trades, items, SkyBlock XP (+4 per resource tier; boss tiers more). From 25,000 collected a global ranking can be shown. Bazaar, merchant and trade acquisitions do not count. Since patch 0.19.10 a maxed collection shows the total in a tooltip; since 0.20.2 all collection items show their collection in lore.
-- Thresholds vary per item: Cactus I = 100, Carrot I = 100, Cocoa I = 75, Feather I = 50, Melon I = 250, Mushroom I = 50 (from the Farming menu).
-- Sources: Collections/List describes where items come from (for example Cactus in the Mushroom Desert, Carrot in the Barn, Seeds from Wheat).
-- Farming items on the list: Cactus, Carrot, Cocoa Beans, Feather, Leather, Melon, Mushroom, Mutton, Nether Wart, Potato, Pumpkin, Raw Chicken, Raw Porkchop, Raw Rabbit, Seeds, Sugar Cane, Wheat (17). Mining items include Coal, Cobblestone, Diamond, Emerald, End Stone, Gemstone, Glacite, Glowstone Dust, Gold Ingot, Gravel, Hard Stone, Ice, Iron Ingot, Lapis, Mithril, Mycelium, Red Sand, Redstone, Quartz, Obsidian, Sand, Sulphur, Tungsten, Umber, ... (25).
-- Collections added over time (history): Gemstone and Hard Stone (0.12), Mycelium/Red Sand/Sulphur/Magmafish (0.13), Chili Pepper (2022-08), Kuudra boss collection (0.17.1), Agaricus Cap, Caducous Stem, Half-Eaten Carrot, Living Metal Heart, Wilted Berberis, Hemovibe (Rift, 2023-05), Glacite/Umber/Tungsten (0.20).
-- Co-op: unlocking a collection recipe unlocks it for the whole co-op; the menu shows each member's contribution (Co-op page). Ironman co-ops share collections too.
-- Collections give 4 SkyBlock XP per milestone, max 3,024 XP in the task table (`Per Collection Milestone: +4`).
-- Taming and Hunting have their own collections-like milestones (Lushlilac, Tender Wood, Vinesap).
+Every tier, unlock and threshold: [guides/collections.md](guides/collections.md). 0.28 changed most mining tiers and added Copper Ingot, so take numbers from Hypixel's collections resource, not from an old table.
+
+- Menu path: SkyBlock Menu, `Collections` (Painting), or `/collection` (searchable since 2023-12-12). Header `Collections Unlocked: 90.1%`, `82/91`. The categories [rec]: `Farming Collections` (20), `Mining Collections` (26), `Combat Collections` (11), `Foraging Collections` (15), `Fishing Collections` (12), `Rift Collections` (7), together **91**, and separately `Boss Collections` (8). Also `Crafted Minions` (`Crafted minions: 668/798`, `Minion limit: 31/33`) and `Show Collection Rankings`.
+- A category shows `Collections Unlocked: 96.2%`, or **`Collections Maxed Out: 91.7%`** once all in it are unlocked [rec].
+- Not maxed item: `Progress to Cactus I: 0%`, a bar, `0/100`, `Cactus I Reward:` and the rewards. Boss collections use the same shape: `Progress to Bonzo I: 88%`, `22/25` [rec].
+- **Collection page** (`Carrot Collection`) [rec]: slot 4 `Carrot IX` with `Total Collected: 6,097,579` and `Co-op Contributions:` with one line per member (`[MVP+] Name: 6.1M`, shortened). Tier panes `Carrot IV` with `Progress: 100%`, `6,097,579/1.8k` (**the target is rounded**: 1.8k means 1,750), `Rewards:`, recipe lines that may wrap, `+4 SkyBlock XP`, `Click to view rewards!`.
+- Each item tier gives +4 SkyBlock XP: 792 tiers, 3,168 XP [rec]. Boss tiers pay 10 to 30, 1,015 in all.
+- What counts: items gathered by hand or by minions you empty. Bazaar, shop and trade items and items a hopper sold do not count. Ranking shows from 25,000 items (5,000 for Fishing, 250 for Rift).
+- Thresholds vary per item: Cactus I = 100, Carrot I = 100, Cocoa Beans I = 75, Feather I = 50, Melon Slice I = 250, Mushroom I = 50.
+- **Farming (20):** Cactus, Carrot, Cocoa Beans, Feather, Leather, Melon Slice, Moonflower, Mushroom, Nether Wart, Potato, Pumpkin, Raw Chicken, Raw Mutton, Raw Porkchop, Raw Rabbit, Seeds, Sugar Cane, Sunflower, Wheat, Wild Rose.
+- **Mining (26):** Coal, Cobblestone, Copper Ingot, Diamond, Emerald, End Stone, Gemstone, Glacite, Glowstone Dust, Gold Ingot, Gravel, Hard Stone, Ice, Iron Ingot, Lapis Lazuli, Mithril, Mycelium, Nether Quartz, Netherrack, Obsidian, Red Sand, Redstone Dust, Sand, Sulphur, Tungsten, Umber.
+- **Combat (11):** Blaze Rod, Bone, Chili Pepper, Ender Pearl, Ghast Tear, Gunpowder, Magma Cream, Rotten Flesh, Slimeball, Spider Eye, String.
+- **Foraging (15):** Acacia, Birch, Dark Oak, Fig, Helix, Jungle, Mangrove, Oak and Spruce Log, Honeycomb, Lushlilac, Ruby Veilshroom, Sea Lumies, Tender Wood, Vinesap.
+- **Fishing (12):** Clay Ball, Ink Sac, Lily Pad, Lotus, Magmafish, Prismarine Crystals, Prismarine Shard, Pufferfish, Raw Cod, Raw Salmon, Sponge, Tropical Fish.
+- **Rift (7):** Agaricus Cap, Caducous Stem, Half-Eaten Carrot, Hemovibe, Living Metal Heart, Timite, Wilted Berberis. **Bosses (8):** Bonzo, Scarf, The Professor, Thorn, Livid, Sadan, Necron, Kuudra. Their rewards are claimed in the menu.
+- Collections added over time: Gemstone and Hard Stone (0.12), Mycelium/Red Sand/Sulphur/Magmafish (0.13), Chili Pepper (2022-08), Kuudra (0.17.1), Rift (2023-05), Glacite/Umber/Tungsten (0.20), Galatea's (0.23), Sunflower/Moonflower/Wild Rose (0.24), Lotus (0.25), Helix Log and Honeycomb (0.27), Copper Ingot (0.28).
+- Co-op: members share the counts and the recipes, also on Ironman.
 
 ### Bestiary
 
-- Starts by talking to **Bramass Beastslayer**. The wiki says **214** mobs/families (menu header: `Families Found: ... /218` in the UI snapshot; the wiki prose says 214). Menu title `Bestiary` (Book and Quill). Sub menus per area: Private Island, Hub, The Farming Islands, Garden (pests), Spider's Den, The End, Crimson Isle, Deep Caverns, Dwarven Mines, Crystal Hollows, The Park, Galatea, Spooky Festival, The Catacombs, Fishing, Mythological Creatures, Jerry, Kuudra. Slots also include `Search Bestiary` (Sign) and the Bestiary Milestone item (`Bestiary Milestone XIX` style).
-- Credit: top 5 damage dealers get credit. Dungeon and Kuudra mobs share credit in the instance; a fisher always gets the sea creature.
-- **Kill brackets** (cumulative kills to reach tier N, by bracket 1-7):
+Kill thresholds for every tier, where each family ends, and a route: [guides/bestiary.md](guides/bestiary.md). Machine-readable: `constants/bestiary.json` in NotEnoughUpdates-REPO (MIT), behind on five families that the guide names.
 
-| Tier | B1 | B2 | B3 | B4 | B5 | B6 | B7 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 20 | 5 | 4 | 2 | 1 | 1 | 1 |
-| 2 | 40 | 10 | 8 | 4 | 2 | 2 | 2 |
-| 3 | 60 | 15 | 12 | 6 | 3 | 3 | 3 |
-| 4 | 100 | 25 | 16 | 10 | 5 | 5 | 5 |
-| 5 | 200 | 50 | 20 | 15 | 7 | 7 | 7 |
-| 6 | 400 | 100 | 40 | 20 | 10 | 9 | 9 |
-| 7 | 800 | 200 | 80 | 25 | 15 | 14 | 11 |
-| 8 | 1,400 | 350 | 140 | 35 | 20 | 17 | 14 |
-| 9 | 2,000 | 500 | 200 | 50 | 25 | 21 | 17 |
-| 10 | 3,000 | 750 | 300 | 75 | 30 | 25 | 20 |
-| 11 | 6,000 | 1,500 | 600 | 150 | 60 | 50 | 30 |
-| 12 | 12,000 | 3,000 | 1,200 | 300 | 120 | 80 | 40 |
-| 13 | 20,000 | 5,000 | 2,000 | 500 | 200 | 125 | 55 |
-| 14 | 30,000 | 7,500 | 3,000 | 750 | 300 | 175 | 75 |
-| 15 | 40,000 | 10,000 | 4,000 | 1,000 | 400 | 250 | 100 |
-| 16 | 50,000 | 12,500 | 5,000 | 1,350 | 500 | 325 | 150 |
-| 17 | 60,000 | 15,000 | 6,000 | 1,650 | 600 | 425 | 200 |
-| 18 | 72,000 | 18,000 | 7,200 | 2,000 | 720 | 525 | 275 |
-| 19 | 86,000 | 21,500 | 8,600 | 2,500 | 860 | 625 | 375 |
-| 20 | 100,000 | 25,000 | 10,000 | 3,000 | 1,000 | 750 | 500 |
-| 21 | 200,000 | 50,000 | 20,000 | 5,000 | 2,000 | 1,500 | 1,000 |
-| 22 | 400,000 | 100,000 | 40,000 | 10,000 | 4,000 | 3,000 | 1,500 |
-| 23 | 600,000 | 150,000 | 60,000 | 15,000 | 6,000 | 4,500 | 2,000 |
-| 24 | 800,000 | 200,000 | 80,000 | 20,000 | 8,000 | 6,000 | 2,500 |
-| 25 | 1,000,000 | 250,000 | 100,000 | 25,000 | 10,000 | 7,500 | 3,000 |
-
-  Example families: Hub Crypt Ghoul tier 15, 40,000 kills, bracket 1; Golden Ghoul tier 15, 4,000 kills, bracket 3; Old Wolf 4,000 bracket 3; Island mobs (Creeper, Zombie, Spider, ...) tier 5, 200 kills, bracket 1.
-- **Family level rewards**: bonus Magic Find and Strength vs that mob, extra coins, chance of extra XP orbs.
-- **Milestones**: each milestone gives +1 Health; every 10 milestones +10 SkyBlock XP; Combat XP at every 5th milestone (not affected by Combat Wisdom): V 5,000; X 10,000; XV 20,000; XX 30,000; XXV 45,000; XXX 50,000; XXXV 65,000; XL 80,000; XLV 100,000; L 125,000; LV 150,000; LX 175,000; LXV 200,000; LXX 250,000; LXXV 300,000; LXXX 350,000; LXXXV 400,000; XC 500,000; XCV 750,000; from C on 1,000,000 each. Rewards are stored and claimed in the menu.
-- SkyBlock XP task: +1 per family tier gained, plus +10 per 10 milestones (max 4,370).
+- NPC: **Bramass Beastslayer** (Spider's Den). Command `/bestiary` or `/be`. **360 families** [rec].
+- Menu `Bestiary`: header lines `Families Found: 87.8%`, `316/360`, `Families Completed: 26.7%`, `96/360`, and the same two per area [rec]. Areas and family counts [rec]: Your Island 8, Hub 7, The Farming Islands 6, The Garden 17 (also `Garden Bonus`, `+57.6 Farming Fortune`), Spider's Den 12, The End 9, Crimson Isle 20, Deep Caverns 6, Dwarven Mines 14, Crystal Hollows 10, The Park 2, Moonglade Marsh 35, Torrhus Canyon 30, Critter Safari 37, Spooky Festival 7, The Catacombs 35, Fishing 65, Mythological Creatures 12, Jerry 4, Kuudra 13, Lotus Atoll 11. Buttons `Search Bestiary` and `Toggle Families Completed Display` (when hidden, `Overall Progress` lines are missing).
+- **Family item** (menu `Bestiary ➜ Your Island`) [rec]: name `Creeper II` (no numeral at tier 0), `Mob Type: ...`, `Kills: 14`, `Deaths: 0`, `Creeper Bonuses`, `+6 Strength`, `+6 Magic Find`, `+4% coin gain`, `Progress to Tier III: 80%`, **`4/5`** (kills since the last tier, not the total), `Overall Progress: 28%`, `14/50`, `Capped at Tier V`. Finished: `Overall Progress: 100% (MAX!)`. Unknown: `You haven't unlocked this Family yet!`.
+- Credit: help is enough, limited to the top 5 damage dealers. Many dungeon mobs and all Kuudra mobs count for the whole party; a fisher always gets the own sea creature.
+- **Brackets:** eight kill tables for mobs, five for critters. A family ends at tier 5, 10, 15, 20 or 25. The largest number anybody needs is 25,000 kills.
+- **Per tier** (since 0.27.3): +3 Magic Find and +3 Strength against that family, +2% coins, XP orbs, 1 SkyBlock XP. Garden pests give +0.4 Farming Fortune instead of the stats, critters +1 Hunting Fortune and +10% Hunting XP. Not for slayer bosses.
+- **Milestones:** one per 10 tiers. Item `Bestiary Milestone CCXCIII` with `Total Tiers Unlocked: 2,937`, `Progress to Milestone CCXCIV: 70%`, `7/10` [rec]. Each gives **+1 Health** (`+293 Health` at milestone 293 [rec]), every 5th Combat XP (5,000 at V up to 1,000,000 from C on, not affected by Wisdom), every 10th 10 SkyBlock XP. Rewards wait in the menu until claimed.
+- SkyBlock XP task: at most 5,665 [rec].
 
 ### Museum
 
-> **Out of date in places (organizer, 2026-12-24):** 0.24.2 (2026-02-24) moved the Museum into the Hub Village (Eleanor 33.5 73 11.5) and sorted donations by skill (Combat, Dungeoneering, Mining, Farming, Fishing, Hunting, Foraging) instead of Weapons, Armor Sets and Rarities. There are 647 donations for 3,698 SkyBlock XP. [guides/museum.md](guides/museum.md) wins where the two differ.
+Milestones, chains, cheapest order: [guides/museum.md](guides/museum.md).
 
-Heavily changed since 2022 (Museum page flagged outdated); the Curator menu and milestone pages are from 2026.
-
-- Location: in the Mountain in the Village; the Curator and **Madame Eleanor Q. Goldsworth III** (appraisal) are the NPCs (the old "Curator" NPC alone is gone in newer pages). A Travel Scroll to Museum unlocks via milestone 5.
-- Menu `Your Museum`: `Weapons` (0/128 donated), `Armor Sets` (0/117), `Rarities` (0/116), `Special Items` (not counted for progress, 48 max), `Museum Rewards`, `Museum Browser` (friends, top valued), `Museum Search`, `Museum Appraisal Service` (shows `Your Museum Value`). Overall progress line `Items Donated: 0% ... 0/500`.
-- Donate by clicking the item in your inventory while the Museum menu is open (`Click on this item in your inventory to add it to your Museum!`). Armor sets must be complete. Donated items become Co-op Soulbound (not Special Items). Creation date and number are shown; first 1,000 created show their number.
-- Chat messages: donate `You donated your <item> to the Museum!`; retrieve `You retrieved your <item> from the Museum! It still counts towards your Museum progress, but not towards your total item value.`; milestone `You have earned a reward for donating an item! CLICK HERE to claim it!`.
-- **Milestones**: one per 100 Museum SkyBlock XP; each gives +1% Bits multiplier and +2% bank interest. Selected rewards: M3 Deluxe Bank Upgrade + Museum Appraisal Service; M5 Travel Scroll to Museum; M6 Super Deluxe Bank Upgrade; M8 The Hex; M10 Dust the Fish, Premier Bank Upgrade, Shen's Auction, Flower Minion XII recipe; M12 Collecting Top Hat emblem; M14 Luxurious Bank Upgrade; M18 Palatial Bank Upgrade; M20 Eon the Fish and Shen's Special; M24 Golden Collecting Top Hat emblem.
-- SkyBlock XP from Museum progression: up to 3,522 XP.
-- Not available on Stranded and Bingo profiles. Emblems: Collecting Top Hat at 100 donations, Golden at 300.
+- Place: in the Hub Village since 0.24.2 (2026-02-24). **Madame Eleanor Q. Goldsworth III** at 33.5 73 11.5 takes donations and appraises.
+- Donations are sorted by skill: Combat, Dungeoneering, Mining, Farming, Fishing, Hunting, Foraging, plus Special Items (48 at most, no XP). The old wings Weapons, Armor Sets and Rarities are gone, but reference mods still match their titles. 647 donations are worth 3,698 SkyBlock XP.
+- Menu `Your Museum` with `Museum Rewards` (`Milestone: 20/40`, an example from SkyHanni), a browser, search and the appraisal service. Progress is `Items Donated:` with a percentage, or `Items Donated: 12/647` and `Special Items Donated: 1` on another player's profile [rec]. Verified titles and lines: `menu.items.museum_*` in [game-state.md](../game-state.md).
+- Donate by clicking the item in your inventory while the Museum menu is open (`Click on this item in your inventory to add it to your Museum!`, older UI page). Armor and equipment sets must be complete. Donated items become Co-op Soulbound (not Special Items). An upgraded item can also tick off the ones below it.
+- Chat messages (older UI page, `[unverified]`): donate `You donated your <item> to the Museum!`; retrieve `You retrieved your <item> from the Museum! It still counts towards your Museum progress, but not towards your total item value.`; milestone `You have earned a reward for donating an item! CLICK HERE to claim it!`.
+- **Milestones**: one per 100 Museum SkyBlock XP, each +1% Bits multiplier and +2% bank interest. The useful ones: 3 Deluxe Bank and appraisal, 5 travel scroll, 6 Super Deluxe Bank, 8 The Hex, 10 Premier Bank, Shen's Auction and the Flower Minion XII recipe, 12 Collecting Top Hat emblem, 14 Luxurious Bank, 18 Palatial Bank, 20 Shen's Special, 24 Golden Collecting Top Hat. The table runs to 40; 36 is the last one reachable today.
+- Not available on Stranded and Bingo profiles.
 
 ### Fairy Souls
 
-- **267** souls in the wiki text (Fairy Souls page is flagged outdated): The Park 12, Spider's Den 19, Galatea 12, Gold Mine 12, Hub 80, Dungeon Hub 7, Deep Caverns 21, The Farming Islands 20, Crimson Isle 29, Jerry's Workshop 5, The Rift 1, Dwarven Mines 15, The End 12, Backwater Bayou 5, and `Miscellaneous` 17 (Dungeons 9, Fishing 4, Garden 2, Placeable 1, Glacite Mineshafts 1). Sum equals 267.
-- Interact by right-click (left click may work). A chat line tells whether you found it or already found it; exact strings are not on the wiki `[unverified]` (commonly `SOUL! You found a Fairy Soul!` and `You have already found that Fairy Soul!`).
-- Exchange in groups of 5 with **Tia the Fairy** (Wilderness): +10 SkyBlock XP each; Storage backpack slots at exchanges 1, 2, 4, 6, 8, 10, 13, 16, 19, 22, 25, 28, 31, 34, 37, 41. Permanent stat bonuses were removed in 0.15. SkyBlock XP total 530.
-- Menu `Fairy Souls Guide` (from the Quest Log). Misc: fishing treasure catches 2, 9 and 24 are guaranteed souls; Fairy Grotto has 0.5% chance for two more; Garden orders from Tia and Bruuh give one each; Fairy Armor plays a sound near uncollected souls; Placeable Fairy Soul item exists.
-- Existing community mods (NEU, Skyblocker) show waypoints; Skyblocker's setting is Helpers -> Fairy Souls Helper.
+Every soul with coordinates: [guides/fairy-souls.md](guides/fairy-souls.md).
+
+- **295** souls [rec]. The menu `Fairy Souls Guide` (from the Quest Log) lists [rec]: Hub 81, Crimson Isle 29, Deep Caverns 22, The Farming Islands 20, Spider's Den 19, Golemforge 15, Dwarven Mines 15, Moonglade Marsh 13, The End 12, The Park 12, Torrhus Canyon 12, Dungeon Hub 7, Lotus Atoll 6, Backwater Bayou 5, Jerry's Workshop 5, Safari 4, The Rift 1, and `Miscellaneous` 17 (Dungeons 8, Fishing 5, Garden 2, Placeable 1, Glacite Mineshafts 1; no found count per kind).
+- Line per island `Fairy Souls: 80/81`. The Quest Log itself says `Find all Fairy Souls` and `Found: 274/295` [rec]. The tab list shows **only the current island**: `Fairy Souls: 29/29` on the Crimson Isle [rec].
+- Interact by right-click. Chat: `SOUL! You found a Fairy Soul!` and `You have already found that Fairy Soul!` (SkyHanni and Skyblocker; not in our recordings yet).
+- Exchange in groups of 5 with **Tia the Fairy** (Hub Wilderness, 119.5 65 147.5): +10 SkyBlock XP each, 590 in all. A Storage backpack slot at exchanges 1, 2, 4, 6, 8, 10, 13, 16, 19, 22, 25, 28, 31, 34, 37, 40 and 44. Permanent stat bonuses were removed in 0.15.
+- Misc: fishing treasure catches 2, 9 and 24 are guaranteed souls; a Fairy Grotto has a 0.5% chance for two more; Garden orders from Tia and Bruuh give one each; Fairy Armor alerts you near uncollected souls.
+- Ours: `world.fairy_souls`. Other mods with waypoints: NEU, SkyHanni, Skyblocker (Helpers, Fairy Souls Helper).
 
 ### Essence
 
-- Types: Wither, Undead, Crimson, Spider, Dragon, Gold, Diamond, Ice, Forest, Sun Gecko. Cap 2 billion each. Bazaar essence purchases need Catacombs 20 (except Forest).
-- Uses: star upgrades (+2% stats per star outside dungeons, +10% in the Catacombs; 5 stars, 15 with Crimson), dungeonizing, and Essence Shops.
-- Sources and shop NPCs: Wither/Undead at Malik (Catacombs Entrance, Dungeon Hub); Crimson at Vulcan (Forgotten Skull, Dungeon Hub); Spider at Spider Tamer (Arachne's Sanctuary); Dragon at Tyzzo (Void Slate); Gold at Marigold (Royal Mines); Diamond at Gemma (Crystal Nucleus); Ice at Frozen Alex (Jerry Pond); Forest at Rosemary (Murkwater Outpost); Sun Gecko at Oruo the Almighty (Continuum).
-- The Essence Guide (Essence Guide/UI, 41 KB) lists every essence use; it is reached from Malik's `Essence Crafting` menu.
-- SkyBlock XP for buying Essence Shop perks (about 2 per early tier, up to 10 for later tiers of 10-tier perks).
+- Types: Wither, Undead, Crimson, Spider, Dragon, Gold, Diamond, Ice, Forest, Fossil (Fossil Dust until 0.24.4), Safari (0.27), Sun Gecko. Cap 2 billion each. Buying essence on the Bazaar needs Catacombs 20, except Forest and Fossil. Sun Gecko is not on the Bazaar.
+- Uses: star upgrades (+2% stats per star everywhere, +10% on dungeon items in the Catacombs; 5 stars there, up to 15 on some other items), dungeonizing, and Essence Shops. Costs: [guides/item-upgrades.md](guides/item-upgrades.md).
+- Shop NPCs: Wither/Undead at Malik (Catacombs Entrance, Dungeon Hub); Crimson at Vulcan (Forgotten Skull, Dungeon Hub); Spider at Spider Tamer (Arachne's Sanctuary); Dragon at Tyzzo (Void Slate); Gold at Marigold (Royal Mines); Diamond at Gemma (Crystal Nucleus); Ice at Frozen Alex (Jerry Pond); Forest at Rosemary (Murkwater Outpost); Fossil at Researcher Beryl (Dwarven Base Camp); Safari at Archie (Critter Safari and its entrance); Sun Gecko at Oruo the Almighty (Continuum).
+- The Essence Guide lists every essence use; it is reached from Malik's `Essence Crafting` menu.
+- SkyBlock XP for Essence Shop perks: 2, 2, 3, 5, 7, 8, 8, 8, 9, 10 for perk tiers I to X; eleven shops count, 2,140 XP in all.
 
 ### Melody's Harp
 
-- Location: Melody's Plateau (Village/Hub area). Menu title `Melody` with song books, plus `Personal Harp` for 600,000 coins (furniture on your island). Claim item `Claim Reward`.
-- Songs (difficulty, int, SkyBlock XP on mastering): Hymn to the Joy, Frere Jacques, Amazing Grace (Easy, +1 Int, +4 XP); Brahm's Lullaby, Happy Birthday to You, Greensleeves (Hard, +2, +8); Geothermy?, Minuet, Joy to the World (Expert, +3, +16); Godly Imagination, La Vie en Rose (Virtuoso, +4, +28; La Vie en Rose also gives **Melody's Hair**); Pachelbel and Through the Campfire only on the Personal Harp. Total permanent +26 Intelligence, +140 SkyBlock XP.
-- SkyBlock Levels task: each song gives 1/2/4/7/12 XP at 50/70/80/90% (best score).
+Songs, scoring and practice: [guides/skill-tests.md](guides/skill-tests.md#melodys-harp).
+
+- Place: Melody in the Savanna Woodland of The Park (-411.5 109 71.5), after The Rebuild quest. The `Personal Harp` costs 600,000 coins once Greensleeves is at 90%.
+- Menu title `Melody ♫` [rec]; while playing `Harp - Hymn to the Joy` [rec]. `Claim Reward` item for Melody's Hair.
+- 11 songs, plus Pachelbel and Through the Campfire only on the Personal Harp. SkyBlock XP comes in four equal steps at 50/70/80/90% (1, 2, 4, 7 or 12 each): 236 in all [rec], 140 without the Personal Harp. **90% is full marks** since 2025-08-05: the 11 songs then give +26 Intelligence and Melody's Hair.
 - Menu items per song: `Hymn to the Joy`, `Easy Song`, `Best: 100%!`, `Click to select song!`. The harp inventory is a menu where note blocks must be clicked in time.
-- Chat: `[Harp] Song Completed!` / `[Harp] You scored N% on <song>!` / `[Harp] Earned +N Intelligence from mastering a new Song!`, `[Harp] <player> is already using the Harp!`, `[Harp] Song canceled!`.
+- Chat: `[Harp] Song Completed!` / `[Harp] You scored N% on <song>!` / `[Harp] Earned +N Intelligence from mastering a new Song!` (an icon may stand before the stat), `[Harp] <player> is already using the Harp!`, `[Harp] Song canceled!`. From wikis, not recorded.
 - Emblems: Harp Note (all songs completed), Harp Master (all songs perfected).
 - Harp macros are banned by Hypixel (rules risk).
 
 ### Stats
 
-Stat names and base values from the Stats page (2026-04). Symbols are not shown on the wiki; the Skills UI pages quote `❤ Health`, `❈ Defense`, `❁ Strength`, `☣ Crit Chance`, `✎ Intelligence`, `☘ Hunter Fortune`, `⛃ Treasure Chance`, `♣ Pet Luck`, `๑ Ability Damage`; others `[unverified]`.
+Names, bases and caps from the MCW Stats page (revision 904620). Most stat symbols are now private-use glyphs of Hypixel's resource pack: the table with codes and where each appears is [audits/2026-12-21/glyphs.md](../audits/2026-12-21/glyphs.md). `❣ Charm Chance` and `☯` (Wisdom) are still ordinary characters.
+
+How bonuses combine: (sum of flat bonuses with the base) x (1 + sum of additive buffs) x product of multiplicative buffs. Bonuses against one mob or block type do not appear in `/stats` and get no buffs.
 
 | Category | Stat | Base | Cap | Effect |
 | --- | --- | --- | --- | --- |
@@ -275,148 +269,129 @@ Stat names and base values from the Stats page (2026-04). Symbols are not shown 
 | | Strength | 0 | - | Raises damage |
 | | Crit Chance | 30% | - | At 100% always crits |
 | | Crit Damage | 50% | - | Crit multiplier |
-| | Bonus Attack Speed | 0 | 100 | Attack cooldown |
+| | Attack Speed (menu name; also Bonus Attack Speed) | 0 | 100 | Attack cooldown |
 | | Ferocity | 0 | 500 | Each 100 = another hit |
 | | Swing Range | 3 | 15 | Melee reach |
-| | Intelligence | 100 | - | Mana, regen, magic damage |
+| | Intelligence | 0 | - | Mana (100 + Intelligence), magic damage |
 | | Ability Damage | 0 | - | Multiplies magic damage |
 | | Health Regen | 100 | - | Natural regen |
-| | Vitality | 100 | - | Multiplies incoming healing |
+| | Vitality | 100 | - | Size of the Vitality pool, a resource for healing abilities |
 | | Mending | 100 | - | Healing given to others |
 | Mining | Breaking Power, Mining Speed | 0 | - | Hardness and speed |
 | | Mining Spread | 0 | 10,000 | Adjacent blocks (every 100 more) |
 | | Gemstone Spread, Pristine | 0 | - | Gemstones |
 | | Mining Fortune (+Ore, Block, Dwarven Metal, Gemstone variants) | 0 | - | Every 100 = extra drop |
-| Farming | Farming Fortune and per-crop fortune (Wheat, Carrot, Potato, Pumpkin, Sugar Cane, Melon, Cactus, Cocoa, Mushroom, Nether Wart, Sunflower, Moonflower, Wild Rose), Bonus Pest Chance | 0 | - | Every 100 = extra drop |
-| Foraging | Sweep, Foraging Fortune, Fig Fortune, Mangrove Fortune | 0 | - | Logs |
-| Fishing | Fishing Speed | 0 | 300 (350 Crimson Isle) | Catch speed |
+| Farming | Farming Fortune and per-crop fortune (Wheat, Carrot, Potato, Pumpkin, Sugar Cane, Melon Slice, Cactus, Cocoa Beans, Mushroom, Nether Wart, Sunflower, Moonflower, Wild Rose) | 0 | - | Every 100 = extra drop |
+| | Bonus Pest Chance, Overbloom (rare crops) | 0 | - | Garden |
+| Foraging | Sweep, Foraging Fortune, Fig, Mangrove and Helix Fortune | 0 | - | Logs |
+| | Timber | 0 | 100 | Chance to fell the whole tree at once |
+| Fishing | Fishing Speed | 0 | Hub 100, Bayou 200, Atoll 250, Crimson Isle 350, elsewhere 300 | Catch speed |
 | | Sea Creature Chance | 20 | - | |
-| | Double Hook Chance, Trophy Fish Chance (150?), Treasure Chance (100) | 0 | - | |
-| Hunting | Pull, Hunter Fortune (base 20) | 0/20 | - | Shards |
+| | Double Hook Chance (100), Trophy Chance (150), Treasure Chance (100) | 0 | in brackets | |
+| Hunting | Pull, Hunting Fortune | 0 | - | Shards |
+| | Charm Chance | 0 | 100 | Shard from a kill |
 | Misc | Speed | 100 | 400 | Movement |
-| | Magic Find | 0 | 900 | Rare drops |
-| | Pet Luck | 0 | - | Pet drops |
-| | Heat Resistance, Cold Resistance, Respiration (30), Pressure Resistance, Fear, Trophy/Elusive | 0 | - | Zone stats |
-| Wisdom | Combat, Farming, Fishing, Mining, Foraging, Enchanting, Alchemy, Carpentry, Runecrafting, Taming, Social, Hunting Wisdom | 0 | - | XP multipliers per skill |
-| Rift | Rift Time 480, Rift Damage 20, Mana Regen, Hearts 10 | | | |
-| Other | Mana (100+Int), Absorption, True Damage, Heat (burn at 90), Cold (die at 100, -0.5% Mining Speed per point) | | | |
+| | Magic Find | 0 | 500 (900 before 0.27.3) | +1% of the base chance per point on nearly every mob drop, over 100% gives extra copies ([guide](guides/magic-find-pet-growth.md)) |
+| | Pet Growth (Pet Luck before 0.28) | 0 | - | +1% pet XP per point, no effect on drops |
+| | Heat Resistance, Cold Resistance, Respiration (base 30), Pressure Resistance, Fear, Tracking (Elusive mobs) | 0 | - | Zone stats |
+| Wisdom | Combat, Farming, Fishing, Mining, Foraging, Enchanting, Alchemy, Carpentry, Runecrafting, Taming, Social, Hunting Wisdom | 0 | - | +1% skill XP per point |
+| Rift | Rift Time 480, Rift Damage 20, Rift Speed 100, Rift Intelligence, Mana Regen, Hearts 10 | | | |
+| Other | Mana, Overflow Mana and Soulflow (cap 4,999,999), Absorption, True Damage, Crux Fortune, Heat (burn at 90), Cold (die at 100, -0.5% Mining Speed per point) | | | |
 
 ### Magical Power
 
-- Accessory Bag gives Magical Power by rarity: Common 3, Uncommon 5, Rare 8, Epic 12, Legendary 16, Mythic 22, Special 3, Very Special 5. Dungeon accessories count double inside dungeons. Stat multiplier = 29.97 x ln(0.0019 x MP + 1)^1.2.
-- Each Magical Power gives +1 SkyBlock XP (max 2,007). Emblems: Magical Sigma (1,000), Golden Magical Sigma (2,000).
+Renamed **Accessory Power** in 0.26.1 (2026-07-22); Maxwell's menu still said `Magical Power` on 2026-12-14, so read both. All details: [guides/accessories.md](guides/accessories.md).
+
+- By rarity: Common 3, Uncommon 5, Rare 8, Epic 12, Legendary 16, Mythic 22; Special and Very Special **0** since 0.27.3. Only accessories in the bag count. Dungeon accessories count double inside dungeons, the Hegemony Artifact always. Stat multiplier of the chosen Power = 29.97 x ln(0.0019 x AP + 1)^1.2.
+- Each point gives +1 SkyBlock XP (the menu names no maximum; 2,184 on the wiki for 0.27.2). Emblems: Magical Sigma (1,000), Golden Magical Sigma (2,000).
+- Menu [rec]: `Accessory Power: 1,290`, `Selected Power: Hurtful`, `Tuning:`, on each accessory `Accessory Power: +19`, `Current Accessory Bag Slots: 129/142`.
 
 ### SkyBlock Level
 
-- 100 SkyBlock XP per level; cap 500. The level menu shows `Your SkyBlock Level Ranking`, `Level N`, `Progress to Level Up`, `x/100 XP`, rewards. Level-ups give **+5 Health per level** and **+1 Strength per 5 levels**.
-- Menu title `SkyBlock Leveling`: `Your SkyBlock Level Ranking` (Painting; ranking needs SkyBlock Level 10), `Ways to Level Up` (Redstone Torch), `SkyBlock Guide` (Map), `Leveling Rewards` (Chest), `Prefix Emblems` (Name Tag), toggle `SkyBlock Levels in Chat` (setting, default on; Gray Dye when DISABLED).
-- `Level 0` pane green: `UNLOCKED`; next level panes `Level 1`... with `Next Level`, `Reward: +5 Health`.
-- Level-up changelog: introduced 0.15 (2022-09-02): `You need 100 XP at any level to level up. Your Level is displayed in the tab list as well as in your chat messages.`
+What to do first, all tasks with their XP: [guides/skyblock-level.md](guides/skyblock-level.md).
+
+- 100 SkyBlock XP per level. Each level gives **+5 Health**, every fifth **+1 Strength**. The rewards menu ends at 500; the tasks add up to at least 62,450 XP, level 624 *(ours)*.
+- Menu `SkyBlock Leveling` (`/levels`) [rec]: `Your SkyBlock Level Ranking` (`Your level: 399`, `You have: 39,920 XP`, `You have completed 68.4% of the total SkyBlock XP Tasks.`, `Global Ranking: #30,935`), `Ways to Level Up`, `SkyBlock XP Guide`, `Leveling Rewards` (`Progress to Max: 84.3%`, `43/51`), `Prefix Emblems`, toggle `SkyBlock Levels in Chat`. The ranking needs level 10.
+- The old icons, useful as a fallback: ranking Painting, Ways to Level Up Redstone Torch, guide Map, Leveling Rewards Chest, Prefix Emblems Name Tag, chat toggle Gray Dye while DISABLED `[unverified]` for 0.28.
+- Level panes [rec]: `Level 399` with `Your Level` and `UNLOCKED`, `Level 400` with `Next Level`, `Progress to Level Up:` and `20/100 XP`; a second `Level 400` item says `Next Milestone Level` and `XP Left to Gain: 80 XP (1 Level)`.
+- **Ways to Level Up** [rec]: nine category items (`Core Tasks`, `9 Tasks`), each task as `▶ Skill Level Up` with `7,580/8,710 XP` on the next line, then `Progress to Complete Category: 35.7%`. Inside (`Tasks ➜ Core`): `Total Progress: 87%`, `7,580/8,710 XP`, `This task is worth 19% of your Total SkyBlock XP!`. Accessory Bag, Pet Score and Unlocking Powers have no maximum, only `XP Gained from Task: 1,294 XP`. Read maximums from the menu, never from a fixed table.
+- **SkyBlock XP Guide** (`/skyblockxp`, title `(1/3) Guide ➜ Professional`) [rec]: stages Starter 146 tasks, Amateur 291, Intermediate 514, Skilled 570, Expert 537, Professional 335; Master was still locked (153 on MCW, whose other counts are older). Entries `✖ Skills`, `10 tasks`, `Total Worth: ... XP`, `Total Progress: 0%`, single lines `✔`/`✖`.
+- **Gains** show in the action bar: `+5 SkyBlock XP (Fairy Souls) (45/100)` (verified).
 - **Feature rewards**: Community Shop (level 3), Garden and Wardrobe (5), Auto-pickup of block and mob drops (6), Bazaar (7), Wizard Portal (12), daily coin trading limit 1B (50) and 10B (100).
 - **Prefix color** (shown as `[level]` in Tab and chat, brackets dark gray): default gray, White 40, Yellow 80, Green 120, Dark Green 160, Aqua 200, Cyan (Dark Aqua) 240, Blue 280, Pink 320, Purple 360, Gold 400, Red 440, Dark Red 480.
 - **Prefix emblems from level** (symbol, level): Diamond ♦ 10, Spade ♠ 20, Heart ❤ 30, Pristine ✧ 40, Arc Reactor ⎊ 50, Marker ፠ 60, Badge ☬ 70, Star ⚝ 80, Boxes ⧉ 90, Jerry ꈔ 100, Globe ㋖ 120, Soulflow ⸎ 140, Warning ⚠ 160, Mustache ꕁ 180, Helmet 〠 200, Sideways Smiley ツ 250, Spaceship ⥈ 300, Toxic ☢ 350, Biohazard ☣ 400, Florette ✾ 450, Golden Fleur De Lis ⚜ 500.
-- **Other emblem groups**: Skills (Mining ⸕ at L/LX, Farming ✿, Combat ❁, Foraging ⸙, Fishing α, Enchanting ✎, Alchemy ☕, Carpentry ☖, Taming ♣, Social ℻ at XV/XXV); Catacombs (⚔ at XL/L, class emblems at XL/L, Dungeon Runner ☠ F7 clear, Dungeon Master ☠ M7 clear, Class Master ⚛ at class avg XXX/XL/L); Slayer emblems (silver on tier clear, gold at slayer level 9; Vampire gold at 5); Achievement emblems (Harp ♪/♫, Kuudra Ӄ 2000/5000, bank ⛁/⛃, Mining Helix ᛝ HotM 5/7/10, Foraging Clover ☘, Agatha's Jewel, Gardener ꀾ, Collecting Top Hat ᱪ, Magical Sigma Σ, Trophy King ♔, Chocolate Bar ▒ 5M/50B, Jacob completion ꕪ etc.); MVP++ subscriber stars (✩ ✬ ✮ ✯ ✶ ✳ ✴ ✷ ✸ ✹ ✺); special (staff, Century raffle).
-- **Bonus rewards (Book of Progression)** at 25 (book + Stacked Healing), 50 (Defensive Strongarm), 75 (Uncommon + Extra Infliction), 150 Rare, 225 Epic, 300 Legendary, 400 Mythic.
-- **SkyBlock XP sources** (max per task as in the wiki, 2026-04):
+- **Other emblem groups** (menu `Emblems`, `/emblems` since 0.27.2): Skills (Mining ⸕, Farming ✿, Combat ❁, Enchanting ✎, Taming ♣ at L and LX; Foraging ⸙, Fishing α, Alchemy ☕, Carpentry ☖ at L; Social ℻ at XV and XXV); Catacombs (⚔ at XL/L; Archer ➶, Mage ⚡, Berserk ☄, Healer ⚚, Tank ⚓ at XL/L; Dungeon Runner ☠ F7 clear, Dungeon Master ☠ M7 clear, Class Master ⚛ at class average XXX/XL/L); Slayer (Zombie ௐ and Vampire ჶ on a Tier V clear, Spider ੭, Wolf ❂, Enderman ᛃ, Blaze 〣 on Tier IV; gold at slayer level 9, Vampire 5); Achievement (Rift Time ф, Harp ♪/♫, Kuudra Ӄ 2000/5000, bank ⛁ Luxurious/⛃ Palatial, Mining Helix ᛝ from HotM 5, Foraging Clover ☘, Agatha's Jewel, Gardener ꀾ, Collecting Top Hat ᱪ, Magical Sigma Σ, Trophy King ♔, Chocolate Bar ▒ 5M/50B, Jacob completion ꕪ etc.); MVP++ subscriber stars (✩ ✬ ✮ ✯ ✶ ✳ ✴ ✷ ✸ ✹ ✺); Discord ⌬; special (staff ዞ, Century Raffle ⛃).
+- **Bonus rewards (Book of Progression)**: Common at 25, then Uncommon 100, Rare 200, Epic 300, Legendary 400, Mythic 500 (every 75 levels before 0.27.3).
+- **Task categories** (maximums [rec]; every single task is in the guide):
 
-| Tab | Task | XP | Max |
-| --- | --- | --- | --- |
-| Core | Skill Level Up | 5 (1-10), 10 (11-25), 20 (26-50), 30 (51-60) | 8,120 |
-| Core | Museum Progression | see milestones | 3,522 |
-| Core | Fairy Souls | 10 per 5 | 530 |
-| Core | Accessory Bag | 1 per Magical Power | 2,007 |
-| Core | Pet Score | 3 per point | 1,518 |
-| Core | Collections | 4 per milestone | 3,024 |
-| Core | Craft Minions | 1 each tier I-VI, 2/3/4/6/12/24 for VII-XII | 2,963 |
-| Core | Bank Upgrades | 20/25/30/35/40/50 (Gold ... Palatial) | 200 |
-| Core | Fast Travels | 15 per scroll | 300 |
-| Event | Mining Fiesta | 1 per 5,000 ores (cap 1M) | 200 |
-| Event | Fishing Festival | 1 per 50 sharks | 100 |
-| Event | Spooky Festival | brackets 10/20/30/40/50/75 | 225 |
-| Event | Hoppity | prestige 25, Mythic rabbit 10, Divine 10 | 125/110/50 |
-| Event | Jacob gold medals | 10 per crop | 130 |
-| Event | Perk shops (Spooky, Jerry, Fishing Festival, Mining Fiesta, Mythological Ritual) | 2/2/3/5/7 per tier | 49 each |
-| Dungeon | Catacombs Level Up | 20 (1-39), 40 (40-50) | 1,220 |
-| Dungeon | Class Level Up | 4 per level | 1,000 |
-| Dungeon | Complete Dungeons | 20-50 per floor, 50 per Master Mode floor | 190 + 350 |
-| Essence Shop | each perk tier | 2-10 | about 120-195 per shop |
-| Slaying | Slayer Level Up | 15/25/35/50/70/100/125/150/150 (levels 1-9) | 3,825 |
-| Slaying | Boss Collections | varies | 1,015 |
-| Slaying | Bestiary Progress | 1 per tier, 10 per 10 milestones | 4,370 |
-| Slaying | Mythological | 1 per 100 kills (cap 10,000) | 100 |
-| Slaying | Dragons | first kill: Superior 50, others 25 | 200 |
-| Slaying | Slayer bosses | 25/25/50/50/75 per tier | 150-225 each |
-| Slaying | Kuudra tiers | 20/40/60/80/100 | 300 |
-| Slaying | Arachne | 20 and 40 | 60 |
-| Skill-related | Heart of the Mountain | tier 1-10: 35/45/60/75/90/110/130/180/210/240 | 1,175 + powder 1,942 |
-| | Peak of the Mountain | 25 to 200 per tier | 1,000 |
-| | Commission Milestones | 20/30/30/50/50/75 | 255 |
-| | Garden tasks | level 10 each, plots 5 each, composter 1-4, chips ... | see wiki |
-| | Trophy Fish | 4/8/16/32 per fish (bronze..diamond) | 60 each |
-| | Heart of the Forest | 35 ... 130 | 545 + whispers 620 |
-| | Center of the Forest | 25 to 75 | 255 |
-| Misc | Dojo belts | 20/30/50/75/100/150 | 425 |
-| | Harp songs | 1-12 per threshold | see above |
-| | Abiphone contacts | 10 each | 800 |
-| | Timecharms | 100 each | 800 |
-| | Taming cap increases | 10 each | 100 |
-| | Community Shop upgrades | 10 each | 50 per upgrade line |
-| | Reputation | 5/10/20/40 per status, Mage and Barbarian | 75 each |
-| | Attribute levels | 1 per level | 1,820 |
-| Story | Rift Guide / Chapters | 3 per objective, 5 per objective, 140 per chapter | 360, 212, 140 |
-| Consumables | Reaper Pepper 10 each, others 2-5 | | 50 max for peppers |
-
-  Total maximum per skill level sum is large; the Guide stage task counts are Starter 58, Amateur 147, Intermediate 302, Skilled 415, Expert 348, Professional 227, Master 122.
+| Menu category | Max XP | Largest tasks |
+| --- | --- | --- |
+| Core | 20,214 and two without a maximum | Skill Level Up 8,710 (5 per level to 10, 10 to 25, 20 to 50, 30 to 60), Museum Donations 3,698, Craft Minions 3,443, Collections 3,168, Fairy Souls 590, Fast Travels 405, Bank Upgrades 200, Accessory Bag, Pet Score (3 per point) |
+| Event | 1,439 | Hoppity's Hunt 285, Spooky Festival 225, Mining Fiesta 200, Jacob's Contest 130, six perk shops 49 each |
+| Dungeon | 2,760 | Catacombs 1,220, classes 1,000, floors 540 |
+| Essence Shop | 2,140 | Safari 414, Diamond and Fossil 226 each |
+| Slaying | 12,400 | Bestiary 5,665, Slayer Level Up 3,825 (level 5 pays 75, the wikis say 70), Defeat Slayers 1,200, Boss Collections 1,015, Kuudra 300, Dragons 200 |
+| Skill Related | 11,560 | Heart of the Mountain 3,117, Heart of the Forest 1,965, Trophy Fish 1,080, Core of the Mountain 1,000 |
+| Miscellaneous | 6,316 and one without a maximum | Attribute Levels 3,250, Abiphone Contacts 850, Timecharms 800, Dojo 425, Harp Songs 236 |
+| Story | 1,232 | Chapters 670, Rift Guide 360, Complete Objectives 202 |
+| Consumables | 327 | Reaper Peppers 50 |
 
 ### Profiles and game modes
 
-- 5 profile slots: 2 default, 3rd VIP, 4th MVP+, 5th reserved for Bingo (or Gems purchase `Profile Slot #5` for 2,750 SkyBlock Gems in the menu). Profile Management menu is reached from the SkyBlock Menu (name tag item). Message on join: `You are playing on profile: <name> (<type>)`, switch: `Your profile was changed to: <name> (<type>)`. Names are random fruit/vegetable names. 90 second cooldown after starting the island.
-- Modes (menu `Choose a SkyBlock Mode`): **Classic** ("default rules"), and `Special Modes`: **Ironman** (icon ♲; no Auction House except cosmetics, no Bazaar except Special Bazaar instant-buy of Booster Cookies, no trade except co-op, can only receive gifts from other Ironman players; convertible to Classic after a 35-day wait) and **Stranded** (icon ☀; only Private Island and Garden, no public islands, special NPC placing and Villagers; officially end of life on 2025-08-13, last update 2026-02-24; mob level equals Combat level with halved health/damage).
-- **Co-op**: up to 5 players (more via Elizabeth/Community Shop upgrades), shared island/bank/auctions/minions/collection recipe unlocks; skills are not shared; minion skill XP is shared in part; personal bank 20% of co-op bank capacity; +3 auction slots per extra member; commands `/coop`, `/coopadd`, `/coopview`, `/coopkick`, `/coopsalvage`, `/coopchat` (`/cc`), `/togglecoopchat`; leaving keeps items salvageable for 36 hours; kicking needs a vote.
-- **Bingo**: temporary profile in its own slot, first 7 real-world days of each month, needs SkyBlock Level 10. No Auction House, Bazaar, Museum, Gem Shop, Trading. 5x5 card with 20 personal and 5 community goals on the diagonal. Rank perks: +30% skill XP, +20 Magic Find, auto-pickup, Carpentry unlocked, Quick Crafting, Abiphone with Maddox, Bingo Pet by rank. Bingo Rank upgrades cost 50/100/150/200 points. Up to 10 non-soulbound items can be transferred to a Classic or Ironman profile (claimed from Jerry on the Private Island).
-- Settings relevant to mods: `Skill Numerals` (Roman numerals for skill levels), `SkyBlock Levels in Chat`, `Player List Info`, `Zones in Action Bar`, `Chat Feedback`, `API Settings` (Skills/Collections/Inventory toggles for third-party APIs), `Tablist Widgets`.
+Rules per mode, Ironman order, co-op details: [guides/profile-types.md](guides/profile-types.md) and [guides/bingo.md](guides/bingo.md).
+
+- Profile slots: 2 for everybody, the 3rd with VIP, the 4th with MVP+, the 5th for 2,750 SkyBlock Gems (`Profile Slot #5`), and a separate Bingo slot during the event. Names are random fruits or vegetables and never change. 90 seconds between two profile actions.
+- Menu `Profile Management` (`/profiles`) [rec]: items `Profile: Peach` with `Slot in use` or `Selected slot`, `Co-op with 2 players:` and names, `+ 4 ex-members`, skill levels in Roman numerals, `Collection Unlocked: 60.4%` with `55/91`, `Recipe Book Unlocked`, `Purse Coins:`, `Age: 7 years, 6 months`.
+- Join message `You are playing on profile: Blueberry (Co-op)` [rec] (a solo Classic profile has no brackets: `You are playing on profile: Banana`), then `Profile ID: <uuid>`. Switch: `Your profile was changed to: <name> (<type>)`.
+- Modes (menu `Choose a SkyBlock Mode`): **Classic** ("default rules"), and `Special Modes`:
+  - **Ironman** (icon ♲, also in the sidebar title `SKYBLOCK ♲`): Auction House only to buy most cosmetics, Bazaar only to instant-buy Booster Cookies, trades and dropped items only within the co-op, gifts only from Ironman and Bingo players, an own Shen's Auction. Convertible to Classic, never back; the wait is 0 days below SkyBlock Level 25, then 2, 7 (from 50) and 35 (from 100).
+  - **Stranded** (icon ☀): only Private Island and Garden, NPCs come through `Island NPCs`, Villagers are the market. Hypixel ended its support on 2025-08-13, last update 2026-02-24. Mob level equals Combat level, with half health and damage.
+- **Co-op**: up to 5 players, 8 with three more slots from Elizabeth (600 Gems each). Shared: island, minions, co-op bank, auctions, Bazaar orders, Garden, collections and recipes. Own: skills, SkyBlock Level, purse, pets, accessories, a personal bank account with 20% of the limit and interest. +3 auction slots per extra member. Commands `/coop`, `/coopmode`, `/coopadd`, `/coopview`, `/coopcheck`, `/coopmanage`, `/coopkick` (vote), `/coopsalvage`, `/cc` (co-op chat), `/togglecoopchat`, `/coopparty`. After somebody leaves, the others have 36 hours for `/coopsalvage`. A solo profile can become a co-op, not the other way round.
+- **Bingo** (icon Ⓑ): temporary profile, first 7 real-world days of each month (Extreme and Secret events 14), needs SkyBlock Level 10. No Auction House, Bazaar, Museum, Gem Shop or trading. 5x5 card with 20 personal goals and 5 community goals on the diagonal. Every profile starts with +30% skill XP, +20 Magic Find, auto-pickup, Carpentry, Quick Crafting, all travel scrolls, Maddox on an Abiphone and a Bingo Pet whose rarity follows the Bingo Rank. Ranks cost 50/100/150/200 points. Up to 10 slots of non-soulbound items can move to a Classic or Ironman profile.
+- Settings relevant to mods (`/viewsettings`): `Skill Numerals` (Roman or Arabic skill levels: **accept both**), `SkyBlock Levels in Chat`, `Player List Info`, `Dynamic Slayer Sidebar`, `Zones in Action Bar`, `Chat Feedback` (ability, Pristine, Compact and sack messages can be off), `API Settings` (Skills, Collections, Inventory, Personal Vault, Museum; Banking under Island Settings), `Tablist Widgets`.
 
 ### Typical progression path
 
-1. Start on the Private Island (Classic); set up minions, farm and chop, collect Cactus/Wheat/Cobblestone for minion recipes. Fairy souls and the Guide Starter stage.
-2. SkyBlock Level 3-12 unlocks the Community Shop, Garden, Wardrobe, auto-pickup, Bazaar and Wizard Portal.
-3. Hub activities and early skills 15-25: Spider's Den, Mining (Gold Mine, Deep Caverns), Fishing.
-4. Slayers, Dwarven Mines (Heart of the Mountain), early Catacombs, Bestiary, Museum donations.
-5. Crystal Hollows, Kuudra, Catacombs 24-40, Magical Power and Accessory Bag, Garden.
-6. Endgame: Catacombs 50, all skills at 50-60, Hunting, high Bestiary, Museum, 500 SkyBlock Level.
+1. Start on the Private Island (Classic); minions, farm and chop, first skills to 10, Hub quests, Fairy Souls and the Guide's Starter stage ([first-day.md](guides/first-day.md)).
+2. SkyBlock Level 3 to 12 unlocks the Community Shop, Garden, Wardrobe, auto-pickup, Bazaar and Wizard Portal.
+3. Golemforge and Deep Caverns chapters open the Dwarven Mines (0.28); Spider's Den, Fishing Outpost chapters, early skills 15 to 25.
+4. The End (Combat 12), Galatea (Foraging 12), Catacombs (Combat 15), Slayers, Lotus Atoll (Fishing 10), Bestiary, Museum donations.
+5. Crystal Hollows, Glacite Tunnels, Crimson Isle and Kuudra (Combat 22), Critter Safari (Hunting 15), Accessory Power, Garden.
+6. Endgame: Catacombs 50, skills at their caps, attributes, high Bestiary, Museum, SkyBlock Level 500.
 
 ## What the game shows
 
 | Data | Where | Details |
 | --- | --- | --- |
-| Skill menu | SkyBlock Menu -> Skills, title `Your Skills` | Diamond Sword item `Your Skills`, one item per skill with `Progress to Level I: 0%`, bar and `0/50`, then `Level I Rewards:`; click shows ranking (`Ranking requires skill level 15`). Each skill opens a sub menu with level panes (red pane, `Combat Level II` etc). `Dungeoneering` goes to the Catacombs menu; `Carpentry` shows `Not unlocked!` until the Carpenter quest |
-| Skill XP gain | Action bar (second line) | `+X Skill (percent or cur/need)`; since 2021-05-31 it shows percentage; at max level `+1/0` (wiki) `[unverified]` exact color/format |
+| Skill menu | SkyBlock Menu, Skills (`/skills`), title `Your Skills` [rec] | Item `Your Skills` with `51.2 Skill Avg. (non-cosmetic)`; one item per skill (`Combat LVIII`) with `Progress to Level LIX: 61%`, bar, `4,084,866.8/6.7M` (target shortened), `Level LIX Rewards:`; or `Max Skill level reached!` and the total. `Show Skill Rankings` toggles rankings (need skill level 15, older page). Each skill opens a sub menu `Combat Skill` with level panes. `Dungeoneering` goes to the Catacombs menu |
+| Skill XP gain | Action bar (second line) | Verified (`actionbar.skill_xp`): `+14.9 Combat (720,909,385/0)` at the maximum (target 0), `+12.5 Farming (1,234.5/50,000)`, `+3 Mining (45.2%)` |
 | Skill level up | Chat box | Contains the skill and `Level X` (wiki mentions `SKILL LEVEL UP`); exact lines not documented `[unverified]` |
-| Collection tier up | Chat | Message `COLLECTION LEVEL UP` style and a clickable message that navigates to the item's menu (2024-09-11 changelog mentions the "level up messages navigating you") |
-| Collections menu | `Collections` (Painting) | Category items `Farming Collections` etc. with `Collections Unlocked: N%` and `x/83`; `Collection Ranked` view |
-| Bestiary | `Bestiary` menu | Area items with `Families Found`, `Families Completed` bars; `Bestiary Milestone <roman>` |
-| Museum | `Your Museum`, `Weapons`/`Armor Sets`/`Rarities` pages `Weapons Wing Slot #n` | Donation items, `Items Donated: 0/128` |
+| Collection tier up | Chat | Message `COLLECTION LEVEL UP` style and a clickable message that navigates to the item's menu (2024-09-11 changelog). 0.28 reworded the "collection unlocked" message and its hover, so it needs a new recording `[unverified]`. Boss collections have a chat message since 0.24.2 |
+| Collections menu | `Collections` (Painting) | Category items `Farming Collections` etc. with `Collections Unlocked: N%` or `Collections Maxed Out: N%` and `x/91`; `Show Collection Rankings` |
+| Bestiary | `Bestiary` menu | Area items with `Families Found`, `Families Completed` bars; family pages `Bestiary ➜ <area>`, long ones `(1/2) Bestiary ➜ Critter Safari`; `Bestiary Milestone <roman>`. The tab list can show ` Ghost 21: 29,614/40,000` or `MAX` |
+| Museum | `Your Museum`, pages such as `(2/5) Museum ➜ Armor Sets` (titles after 0.24.2 need a recording) | Donation items, `Items Donated: 12/647` |
 | SkyBlock Level | Tab/chat `[level]` prefix, `SkyBlock Leveling` menu | Prefix colors by level, emblem after name; rankings from level 10 |
-| Fairy Souls | `Fairy Souls Guide` menu | Per-area counts `Fairy Souls: n/80` |
-| Harp | `Melody` menu, harp inventory | Song items `Hymn to the Joy`, `Best: 100%!`; chat `[Harp] ...` |
-| Profile | `Profile Management` menu, chat `You are playing on profile: ...` | Profile mode icon ♲ ☀ next to name |
-| Magical Power | Accessory Bag menu | Magical Power value |
-| Stats | Tab list `Stats` widget, SkyBlock Menu `Stats`, Settings `Tablist Widgets` | per-stat values `[unverified]` format |
-| Profile widget | Tab list `Profile` widget | Shows SkyBlock Level, Bank, Interest timer, Soulflow |
+| Fairy Souls | `Fairy Souls Guide` menu, Quest Log, tab list | Per-area counts `Fairy Souls: n/81`; the tab list shows the current island |
+| Harp | `Melody ♫` menu, `Harp - <song>` inventory | Song items `Hymn to the Joy`, `Best: 100%!`; chat `[Harp] ...` |
+| Profile | `Profile Management` menu, chat `You are playing on profile: ...`, `Profile ID: ...` | Profile mode icon ♲ ☀ next to name |
+| Accessory Power | `Your Bags`, `(1/6) Accessory Bag`; Maxwell's menu says Magical Power | `Accessory Power: 1,290` |
+| Stats | `/stats`: `Stats & Equipment`, then `Your Stats Breakdown`, then one page per stat (`Stats ➜ Strength`, `Strength ➜ Flat Bonuses`) [rec]; tab list `Stats` widget | `Strength 1,099.55`, `Crit Damage 1,205.89%`; breakdown items `Flat:`, `Stat Cap:`, `Chance for triple drops: 38%`. The tab widget's lines are in game-state.md |
+| Profile widget | Tab list `Profile` widget [rec] | `Profile: Blueberry`, `SB Level: [399] 20/100 XP`, `Bank: 999.5M / 43.3M` (co-op / personal), `Interest: 14 Hours (959.1k)`; Soulflow if switched on |
+| Players | Tab list | `[399] Name ☘` with emblem, faction and mode icons after the name [rec] |
 
 ## Where a mod can help
 
 1. **Skill XP tracker HUD** (XP/hour, time to next level and to max, ETA) from the action bar (`+X Skill (...)`) with the XP tables above. Safe.
 2. **Skill average and skill progress overview**; embed the universal table (60 levels) and Dungeoneering/Runecrafting/Social curves; show coins and SkyBlock XP of the next level. Safe.
-3. **Hunting helper**: show shard counts, Hunter Fortune, attribute progress and next syphon cost (cumulative shard table above); HUD for lasso stamina and `REEL` prompt is borderline (automating reeling would be rules risk, only display).
+3. **Hunting helper**: show shard counts, Hunting Fortune, attribute progress and next syphon cost (cumulative shard table above); HUD for lasso stamina and `REEL` prompt is borderline (automating reeling would be rules risk, only display).
 4. **Collection tracker and "next tier" notifier** from the Collections menus plus recipe unlock hints. Safe.
 5. **Fairy soul waypoints** (bundled list, hide after chat message). Safe.
-6. **SkyBlock Level and Guide helper**: show XP to next level, remaining tasks per category (the Tasks table gives max XP per task so the mod can show what is left), emblems and prefix preview. Safe.
+6. **SkyBlock Level and Guide helper**: show XP to next level, remaining tasks per category (the Ways to Level Up menu gives have and max per task, so the mod can show what is left), emblems and prefix preview. Safe.
 7. **Stats HUD** from the tab list widget with Wisdoms and fortunes. Safe.
-8. **Bestiary tracker**: kills to next tier using the bracket table and the family bracket from the menu lore. Safe.
+8. **Bestiary tracker**: kills to next tier from the menu lore, and the bracket data for families not met yet. Safe.
 9. **Museum helper**: missing items, value, milestone preview. Safe.
 10. **Profile-type indicator** and profile warnings (Ironman/Stranded/Bingo). Safe.
-11. **Magical Power / accessory advisor**. Safe.
+11. **Accessory Power / accessory advisor**. Safe.
 12. **Bingo helper** (goal overlay, points). Safe.
 13. **Harp helper**: highlighting the next note is a gray area; auto-clicking is **rules risk** (Hypixel bans harp macros).
 14. **FPS optimizations that fit this mod's menus** (out of Game scope but requested): cache parsed menu lore and tab list lines; avoid rescanning inventories on every tick; throttle action bar parsing. Safe.
@@ -424,11 +399,9 @@ Stat names and base values from the Stats page (2026-04). Symbols are not shown 
 
 ## Open questions
 
-- Exact chat strings for skill level-up, collection tier-up, fairy soul pickup and action bar format in 26.x (not on the wiki).
-- Whether Foraging cap is 54 and whether Farming cap above 60 exists after 2026 updates.
-- The Hunting skill reward numbers conflict between the old UI page (5/10 SkyBlock XP, 25 cap) and the new rewards page (20 XP, cap 50).
-- Whether the Bestiary family total is 214 or 218 (wiki text vs UI page).
-- Full list of items per collection category and tier thresholds (per item pages not read).
-- Stat symbols/colors for the tab list; Stats page has no icons.
-- Total SkyBlock XP needed for level 500 vs summed task maxima (the wiki does not give a sum).
-- Stranded content is partly outdated (end of life 2025-08-13).
+- Exact chat strings for skill level-up, collection tier-up (reworded in 0.28), Bestiary tier-up and fairy soul pickup: not in our recordings yet.
+- Titles and lines of the Museum's category pages after 0.24.2. The 2026-12-14 recording opened `Your Museum`, but holds no contents of it.
+- The Harp chat lines and the `Best:` line come from wikis only.
+- How much Taming XP a point of skill XP gives (MCW disagrees with itself, see [guides/skills.md](guides/skills.md#open-questions)).
+- Whether Health and Strength go on above SkyBlock Level 500.
+- Early skill panes (levels I to XXV) were not recorded, so which reforge stones and sea creatures they name after 0.28 is open.

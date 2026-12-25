@@ -23,6 +23,15 @@ class AbilityLoreTest {
         assertEquals(List.of(), AbilityLore.read(item("Cooldown: 3s")));
     }
 
+    /** Lore as recorded live on 2026-12-17: a glyph ends the cost, and some abilities have other activations. */
+    @Test
+    void readsLiveLore() {
+        assertEquals(List.of(new AbilityLore.Ability("Soulcry", "RIGHT CLICK", 180, 4)),
+                AbilityLore.read(item("⦾ Ability: Soulcry RIGHT CLICK", "Soulflow Cost: 2", "Mana Cost: 180\uE003", "Cooldown: 4s")));
+        assertEquals(List.of(new AbilityLore.Ability("Double Jump", "DOUBLE TAP JUMP", 0, 0)),
+                AbilityLore.read(item("Ability: Double Jump DOUBLE TAP JUMP")));
+    }
+
     @Test
     void recognizesAlternateHeadersAndFractionalSeconds() {
         assertEquals(List.of(new AbilityLore.Ability("Leap", "RIGHT CLICK", 0, 0.5),

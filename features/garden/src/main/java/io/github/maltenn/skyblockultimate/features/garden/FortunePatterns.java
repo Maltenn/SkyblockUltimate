@@ -12,7 +12,10 @@ final class FortunePatterns {
     private static final String NAMES = String.join("|", FortuneRead.CROPS) + "|Melon";
     private static final String CROP_NAME = "(?<crop>" + NAMES + ")";
 
-    /** Source: SkyHanni FarmingFortuneDisplay.kt tablist.universal-no-color; OBSERVED */
+    /**
+     * Source: SBU raw recording 2026-12-14_09-51-05 (not committed),
+     * SkyHanni FarmingFortuneDisplay.kt tablist.universal-no-color; VERIFIED
+     */
     static final TextPattern TAB = TextPattern.of("tab.garden.fortune",
             "\\s*Farming Fortune:\\s*" + ICON + VALUE,
             " Farming Fortune: \uE051297",
@@ -28,12 +31,12 @@ final class FortunePatterns {
             " Cocoa Beans Fortune: \uE05160",
             " Wild Rose Fortune: 12");
 
-    /** Source: no reference; UNVERIFIED (recording 2026-12-14_09-51-05) */
+    /** Source: SBU raw recording 2026-12-14_09-51-05 (not committed); VERIFIED */
     static final TextPattern STATS = TextPattern.of("menu.garden.farming_stats",
             "Farming Stats",
             "Farming Stats");
 
-    /** Source: no reference; UNVERIFIED (recording 2026-12-14_09-51-05) */
+    /** Source: SBU raw recording 2026-12-14_09-51-05 (not committed); VERIFIED */
     static final TextPattern TOTAL = TextPattern.of("menu.garden.fortune_total",
             "\\s*" + ICON + "\\s*(?<crop>Farming|" + NAMES + ") Fortune " + VALUE,
             " \uE051 Farming Fortune 506.6",
@@ -43,13 +46,16 @@ final class FortunePatterns {
             " \uE051 Wild Rose Fortune 47.19",
             "Farming Fortune 506.6");
 
-    /** Source: no reference; UNVERIFIED (recording 2026-12-14_09-51-05) */
+    /** Source: SBU raw recording 2026-12-14_09-51-05 (not committed); VERIFIED */
     static final TextPattern DETAIL = TextPattern.of("menu.garden.fortune_detail",
             "Total Fortune: \\+" + VALUE + ICON,
             "Total Fortune: +57.5\uE051",
             "Total Fortune: +54.76\uE051");
 
-    /** Source: Skyblocker GardenUpgradesAdder.java TIER_PATTERN; OBSERVED */
+    /**
+     * Source: SBU raw recording 2026-12-14_09-51-05 (not committed),
+     * Skyblocker GardenUpgradesAdder.java TIER_PATTERN; VERIFIED
+     */
     static final TextPattern TIER = TextPattern.anchored("menu.garden.crop_upgrade_tier",
             "Current Tier:", "Current Tier: (?<tier>\\d{1,3})/(?<max>[1-9]\\d{0,2})",
             "Current Tier: 5/9",
@@ -59,12 +65,15 @@ final class FortunePatterns {
             "Current Tier: 10/10",
             "Current Tier: 3/5");
 
-    /** Source: SkyHanni CropUpgrades.kt; OBSERVED */
+    /**
+     * Source: SBU raw recording 2026-12-14_09-51-05 (not committed),
+     * SkyHanni CropUpgrades.kt; VERIFIED
+     */
     static final TextPattern UPGRADES = TextPattern.of("menu.garden.crop_upgrades",
             "Crop Upgrades",
             "Crop Upgrades");
 
-    /** Source: no reference; UNVERIFIED (recording 2026-12-14_09-51-05) */
+    /** Source: SBU raw recording 2026-12-14_09-51-05 (not committed); VERIFIED */
     static final TextPattern UPGRADE = TextPattern.anchored("menu.garden.crop_upgrade_fortune", " Fortune: +",
             CROP_NAME + " Fortune: \\+" + VALUE + ICON,
             "Wheat Fortune: +25\uE051",
@@ -72,50 +81,59 @@ final class FortunePatterns {
             "Sugar Cane Fortune: +25\uE051",
             "Sunflower Fortune: +30\uE051");
 
-    /** Source: SkyHanni AnitaExtraFarmingFortune.kt farmingfortune; OBSERVED */
+    /**
+     * Source: SBU raw recording 2026-12-14_09-51-05 (not committed),
+     * SkyHanni AnitaExtraFarmingFortune.kt farmingfortune; VERIFIED
+     */
     static final TextPattern ANITA = TextPattern.of("menu.garden.anita_fortune",
             "You have: \\+" + VALUE + ICON + " Farming Fortune",
             "You have: +12\uE051 Farming Fortune",
             "You have: +4 Farming Fortune");
 
-    /** Source: SkyHanni AnitaExtraFarmingFortune.kt realamount.new; OBSERVED */
+    /**
+     * Source: SBU raw recording 2026-12-14_09-51-05 (not committed),
+     * SkyHanni AnitaExtraFarmingFortune.kt realamount.new; VERIFIED
+     */
     static final TextPattern TICKETS = TextPattern.of("menu.garden.anita_tickets",
             "Jacob's Ticket x(?<count>\\d[\\d,]*)",
             "Jacob's Ticket x100",
             "Jacob's Ticket x450");
 
-    /** Source: SkyHanni AnitaExtraFarmingFortune.kt; OBSERVED */
+    /**
+     * Source: SBU raw recording 2026-12-14_09-51-05 (not committed),
+     * SkyHanni AnitaExtraFarmingFortune.kt; VERIFIED
+     */
     static final TextPattern EXTRA = TextPattern.of("menu.garden.anita_extra",
             "Extra Farming Fortune",
             "Extra Farming Fortune");
 
-    /** Source: no reference; UNVERIFIED (recording 2026-12-14_09-51-05) */
+    /** Source: SBU raw recording 2026-12-14_09-51-05 (not committed); VERIFIED */
     static final TextPattern GAIN = TextPattern.of("menu.garden.anita_gain",
             "Permanently gain \\+" + VALUE + ICON + " Farming",
             "Permanently gain +4\uE051 Farming");
 
-    /** Source: no reference; UNVERIFIED (recording 2026-12-14_09-51-05) */
+    /** Source: SBU raw recording 2026-12-14_09-51-05 (not committed); VERIFIED */
     static final TextPattern BONUS = TextPattern.anchored("menu.garden.bestiary_fortune", " Farming Fortune",
             "\\+" + VALUE + ICON + " Farming Fortune",
             "+57.6\uE051 Farming Fortune",
             "+3\uE051 Farming Fortune");
 
-    /** Source: no reference; UNVERIFIED (recording 2026-12-14_09-51-05) */
+    /** Source: SBU raw recording 2026-12-14_09-51-05 (not committed); VERIFIED */
     static final TextPattern GARDEN = TextPattern.of("menu.garden.bestiary_garden",
             "The Garden",
             "The Garden");
 
-    /** Source: no reference; UNVERIFIED (recording 2026-12-14_09-51-05) */
+    /** Source: SBU raw recording 2026-12-14_09-51-05 (not committed); VERIFIED */
     static final TextPattern HEADER = TextPattern.of("menu.garden.bestiary_bonus",
             "Garden Bonus",
             "Garden Bonus");
 
-    /** Source: no reference; UNVERIFIED (recording 2026-12-14_09-51-05) */
+    /** Source: SBU raw recording 2026-12-14_09-51-05 (not committed); VERIFIED */
     static final TextPattern CHANCE = TextPattern.of("menu.garden.bonus_pest_chance",
             "\\s*\uE019?\\s*Bonus Pest Chance " + VALUE + "%",
             " \uE019 Bonus Pest Chance 118%");
 
-    /** Source: no reference; UNVERIFIED (recording 2026-12-14_09-51-05) */
+    /** Source: SBU raw recording 2026-12-14_09-51-05 (not committed); VERIFIED */
     static final TextPattern INFESTATION = TextPattern.of("menu.garden.infestation",
             "\\s*\uE07F?\\s*(?:\\((?<base>\\d+)-(?<baseTo>\\d+)\\) )?"
                     + "(?:(?<from>\\d+)-)?(?<to>\\d+) Pests (?:SAFE|-(?<cut>\\d+)% ?"+ ICON + ")",

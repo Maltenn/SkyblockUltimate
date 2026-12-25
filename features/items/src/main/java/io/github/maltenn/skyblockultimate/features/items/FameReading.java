@@ -16,10 +16,10 @@ record FameReading(String rank, long total, String next, long need, double mult,
             }
         }
         if (!menu.type().equals("booster_cookie")) return null;
-        var fame = menu.item("Fame Rank").orElse(null);
+        var fame = ItemMatches.named(menu, FamePatterns.BUTTON).orElse(null);
         if (fame == null) return null;
         var lore = fame.lore();
-        var bits = menu.item("Bits").map(item -> item.lore()).orElse(List.of());
+        var bits = ItemMatches.named(menu, FamePatterns.BITS).map(item -> item.lore()).orElse(List.of());
         String rank = field(lore, FamePatterns.RANK, "rank");
         if (rank.isEmpty()) return null;
         String next = "";

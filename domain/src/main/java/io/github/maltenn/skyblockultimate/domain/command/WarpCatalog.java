@@ -7,7 +7,8 @@ import java.util.List;
 /**
  * Extra destinations from docs/game/islands-events-mayors.md, section 6. Not game text: the words are the
  * warp names players type, checked on 2026-12-21 against the warp words in skysoft WarpAliases.kt, Skyblocker
- * Shortcuts.java and feesh ("warp springs" for Torrhus Springs). Island ids are ours (data/datasets/islands).
+ * Shortcuts.java and feesh ("warp springs" for Torrhus Springs), and on 2026-12-24 against the Fast Travel menu in
+ * our recording 2026-12-14-menus ("golem", "moonglade"; it lists neither "gold" nor "galatea"). Island ids are ours (data/datasets/islands).
  */
 record WarpCatalog(String warp, List<String> aliases, String island, String name, String requirement, boolean epic) {
     private static final String TRAVEL = """
@@ -30,9 +31,9 @@ record WarpCatalog(String warp, List<String> aliases, String island, String name
             the_park|The Park|park|Charlie quest
             the_park|The Park|jungle|!Melancholic Viking, 70,000 coins
             the_park|The Park|howl howling_cave|!Soul of the Alpha or Howling Spirit
-            galatea|Galatea|galatea|Visit once
+            galatea|Galatea|galatea moonglade|Visit once
             galatea|Galatea|murkwater murk loch|Mangrove Log 1
-            gold_mine|Gold Mine|gold|Coal 6
+            gold_mine|Golemforge|golem gold golemforge|Coal 6
             deep_caverns|Deep Caverns|deep|Redstone 7
             dwarven_mines|Dwarven Mines|dwarves mines dmines|Commission IV or Rusty
             dwarven_mines|Dwarven Mines|forge|Forge

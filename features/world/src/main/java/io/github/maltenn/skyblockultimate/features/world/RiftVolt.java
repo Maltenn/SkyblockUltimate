@@ -50,8 +50,13 @@ public final class RiftVolt implements Feature {
     private static final String PREFIX = "world.rift_volt.";
     public static final Setting<String> NAMES = Setting.text(PREFIX + "names", "Volt");
     public static final Setting<Long> RADIUS = Setting.wholeNumber(PREFIX + "radius", 8, 3, 20);
-    public static final Setting<Long> CHARGE_SECONDS = Setting.wholeNumber(PREFIX + "charge_seconds", 10, 2, 30);
-    public static final Setting<String> TEXTURES = Setting.text(PREFIX + "textures", "");
+    public static final Setting<Long> CHARGE_SECONDS = Setting.wholeNumber(PREFIX + "charge_seconds", 12, 2, 30);
+    // SkyHanni-REPO constants/Skulls.json VOLT_* (MIT, notice in data/world/head_skins.LICENSE.txt), read by SkyHanni
+    // VoltHighlighter.kt, which also has the 12 seconds. Not seen in our recordings.
+    public static final Setting<String> TEXTURES = Setting.text(PREFIX + "textures",
+            "charging=e1b1bfb536b6416b26a283d2d8ad4b1771bbe5b76896e2727d5e833bc894982d, "
+                    + "friendly=7aea6251e58e3d20552a035d424561eaee083feacd1e6cb3c2a5cf945ce6d76e, "
+                    + "hostile=8f9ede970d40c5b245cbd651349ee166f695d250345f8f0e63fcb10cfb5a2b78");
     public static final Setting<String> STRIKE_SOUNDS = Setting.text(PREFIX + "strike_sounds",
             "minecraft:entity.lightning_bolt.thunder, minecraft:entity.lightning_bolt.impact");
     public static final Setting<Boolean> LEARN = Setting.toggle(PREFIX + "learn", true).more();
