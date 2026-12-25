@@ -1,4 +1,6 @@
 copy chat > chat.copy
+what does this chat link do > chat.click_target
+see command before clicking > chat.click_target
 right click chat message > chat.copy
 tab complete > chat.autocomplete
 command suggestions > chat.autocomplete

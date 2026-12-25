@@ -132,6 +132,7 @@ final class DiagnosticsGather {
             watch(result, watch);
         }
         read("completion", () -> watch(result, CommandCompletion.HOOK), false);
+        read("click target", () -> watch(result, io.github.maltenn.skyblockultimate.platform.chat.ClickTarget.HOOK), false);
         flag(result, "Menu scale", MenuScaleHook::menusApplied);
         flag(result, "Tooltip scale", MenuScaleHook::tooltipsApplied);
         detail(result, "Recipe viewer", () -> RecipeAccess.viewer() + ", " + mod.services().recipes().size() + " recipes");

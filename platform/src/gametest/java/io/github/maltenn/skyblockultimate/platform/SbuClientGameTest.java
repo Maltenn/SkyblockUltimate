@@ -4194,6 +4194,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.waitTicks(10);
             context.takeScreenshot("sbu-chat-tab-" + tab.name().toLowerCase(java.util.Locale.ROOT));
         }
+        clickTarget(context);
         context.setScreen(() -> null);
         context.waitTicks(3);
 
@@ -4241,6 +4242,24 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         replacements(context);
         check("chat never failed", !VanillaStyle.broken(VanillaStyle.Area.CHAT)
                 && !VanillaStyle.broken(VanillaStyle.Area.ACTION_BAR));
+    }
+
+    /** Points at a clickable line in the open chat: the game asks our hook for its tooltip. */
+    private void clickTarget(ClientGameTestContext context) {
+        context.runOnClient(client -> client.gui.hud.getChat().addClientSystemMessage(
+                Component.literal("Click here to join the co-op of Lumen!").withStyle(style -> style
+                        .withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/coopadd Lumen"))
+                        .withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(Component.literal("Click!"))))));
+        var hook = io.github.maltenn.skyblockultimate.platform.chat.ClickTarget.HOOK;
+        var working = io.github.maltenn.skyblockultimate.core.health.HookWatch.Status.WORKING;
+        double[] size = context.computeOnClient(client -> new double[] {client.getWindow().getGuiScale(),
+                client.getWindow().getGuiScaledHeight()});
+        for (double up = 16; up < 90 && hook.status() != working; up += 4) {
+            context.getInput().setCursorPos(40 * size[0], (size[1] - up) * size[0]);
+            context.waitTicks(2);
+        }
+        check("pointing at clickable chat asks for what the click does", hook.status() == working);
+        context.takeScreenshot("sbu-chat-click-target");
     }
 
     /**

@@ -1046,6 +1046,15 @@ separator characters and Windows/macOS modifier delivery, especially layouts whe
 The optional hook logs once if the first chat screen closes without an observed right click.
 If hit testing fails, the client logs it once and leaves the click alone.
 
+## What a click does (`chat.click_target`)
+
+Open chat and point at clickable text: one line under its tooltip says what the click does, such as `Runs /warp hub`,
+`Types /visit Lumen`, `Opens hypixel.net/threads/1` or `Copies 12 70 -4`. It is amber when the command gives something
+away or speaks for you (`/coopadd`, `/trade`, a chat message; the same list that guards shared key codes). It is left out when
+the tooltip already names the command or address, but never for a risky one. Long text is cut, a website's name never is.
+On by default. Only the drawn tooltip changes: the click, the message and what is copied stay as sent. Item and player tooltips
+are left alone. The hook is optional; without it the sender's tooltip shows. The `chat` game test draws one, not run yet.
+
 ## Chat history (#604, `chat.history`)
 
 Open chat and scroll past the **Earlier chat** divider to see the previous session. The client

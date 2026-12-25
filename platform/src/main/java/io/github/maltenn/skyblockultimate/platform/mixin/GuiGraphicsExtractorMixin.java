@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.platform.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
+import io.github.maltenn.skyblockultimate.platform.chat.ClickTarget;
 import io.github.maltenn.skyblockultimate.platform.item.CooldownShadeHook;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.ui.MenuSkin;
@@ -12,6 +13,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
+import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
@@ -38,6 +40,12 @@ abstract class GuiGraphicsExtractorMixin {
         if (TooltipStyle.draw((GuiGraphicsExtractor) (Object) this, font, lines, xo, yo, positioner, style)) {
             ci.cancel();
         }
+    }
+
+    /** Optional: without it, clickable chat has only the tooltip its sender gave it. */
+    @ModifyVariable(method = "componentHoverEffect", at = @At("HEAD"), argsOnly = true, require = 0)
+    private Style sbu$clickTarget(Style style) {
+        return ClickTarget.hovered(style);
     }
 
     /** Optional: without it, ItemStackMixin still gives the game the same bar in its 13 steps. */
