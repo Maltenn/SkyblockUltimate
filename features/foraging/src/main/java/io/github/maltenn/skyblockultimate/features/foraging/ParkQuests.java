@@ -95,6 +95,7 @@ public final class ParkQuests implements Feature {
     private Set<String> empty = Set.of();
     private int looks;
     private NameTag sighting;
+    private VisibleBlocks blocks;
 
     @Override
     public void activate(FeatureContext context) {
@@ -106,6 +107,7 @@ public final class ParkQuests implements Feature {
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
         mobs = context.service(Mobs.class);
+        blocks = context.service(VisibleBlocks.class);
         context.own(() -> { if (demand != null) demand.close(); });
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         path = context.own(context.service(WorldShapes.class).add(List.of()));
@@ -420,7 +422,7 @@ public final class ParkQuests implements Feature {
         }
         NameTag nearest = tagOf(null, player);
         if (nearest != null) {
-            if (!nearest.equals(sighting)) {
+            if (!nearest.equals(sighting) && player != null && blocks.clearTo(player, nearest.position())) {
                 book.learn(nearest.text().strip(), nearest.position());
                 saveSpots();
                 sighting = nearest;

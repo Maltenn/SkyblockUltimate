@@ -36,6 +36,9 @@ class CritterWaysTest {
         var module = new GeneratedModule().modules().getFirst();
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), new ModuleDescriptor(module.id(),
                 module.dependsOn(), module.features().stream().filter(f -> f.id().equals(Id.of("foraging.critters"))).toList()));
+        game.services().setVisibleBlocks(new VisibleBlocks() {
+            @Override public boolean available() { return true; }
+        });
         game.services().setPlayerPosition(new PlayerPosition() {
             @Override public boolean available() { return true; }
             @Override public Optional<Vec3> feet() { return Optional.of(feet); }

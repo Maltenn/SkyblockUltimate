@@ -212,6 +212,8 @@ impl AppState {
     /// Keeps the sign-in for the next start. Best effort: without the keychain the player signs in again.
     fn remember(&self, account: Account) -> AccountView {
         let view = AccountView { name: account.name.clone(), kind: account.kind };
+        // Before the token changes: `restore_account` may be at work and must not take this one for the saved one.
+        self.account_saved.store(false, Ordering::SeqCst);
         if let Some(token) = &account.refresh_token {
             let _ = auth::save_token(&secrets::Keychain, REFRESH_KEY, token);
         }
@@ -222,9 +224,15 @@ impl AppState {
                 let _ = sbu_launcher_core::instance::write_atomic(&self.data_dir.join(PROFILE_FILE), &bytes);
             }
         }
-        self.account_saved.store(false, Ordering::SeqCst);
         *self.account.lock().unwrap() = Some(account);
         view
+    }
+    /// The account cannot play any more, for one because its Game Pass ended: the saved profile must not start the
+    /// game offline either. The sign-in is kept, and the Sign in button asks for another account.
+    fn drop_profile(&self) {
+        let _ = std::fs::remove_file(self.data_dir.join(PROFILE_FILE));
+        self.account_saved.store(false, Ordering::SeqCst);
+        *self.account.lock().unwrap() = None;
     }
     /// Forgets the player: keychain token, saved profile and the account in memory.
     fn forget(&self) {
@@ -728,6 +736,9 @@ fn account_for_play(app: &tauri::AppHandle) -> Result<Account, String> {
     }
     match state.microsoft.refresh(&account) {
         Ok(fresh) => {
+            if state.account.lock().unwrap().is_none() {
+                return Err("Sign in first.".into()); // signed out meanwhile
+            }
             state.remember(fresh.clone());
             Ok(fresh)
         }
@@ -738,6 +749,11 @@ fn account_for_play(app: &tauri::AppHandle) -> Result<Account, String> {
         }
         // Mojang or Microsoft is down, but the token we have still works.
         Err(_) if !account.is_expired() => Ok(account),
+        Err(e) if e.cannot_play() => {
+            state.drop_profile();
+            let _ = app.emit("account-changed", ());
+            Err(e.to_string())
+        }
         // No internet at all: the installed game starts for singleplayer; servers need a sign-in anyway.
         Err(AuthError::Fetch(FetchError::Network { .. })) => Ok(offline_ready(account)),
         Err(e) => Err(e.to_string()),
@@ -946,6 +962,11 @@ fn restore_account(app: tauri::AppHandle) {
                 // Microsoft said the sign-in is over: the saved profile goes too.
                 Restored::Nothing if state.account_saved.load(Ordering::SeqCst) => {
                     state.forget();
+                    let _ = app.emit("account-changed", ());
+                    return;
+                }
+                Restored::Refused(e) if e.cannot_play() && state.account_saved.load(Ordering::SeqCst) => {
+                    state.drop_profile();
                     let _ = app.emit("account-changed", ());
                     return;
                 }

@@ -8,9 +8,15 @@ final class RoomMarkBook {
     static final int MAX = 600, PACKS = 20;
     static final Set<String> ROOMS = RoomCatalog.CORES.values().stream().map(RoomCatalog.Room::name)
             .collect(Collectors.toUnmodifiableSet());
+    private static final int PER_ROOM = 24, PER_BOSS = 100;
     private final List<RoomMark> marks = new ArrayList<>();
     private final Set<String> off = new TreeSet<>();
     private String current = RoomMark.MINE;
+
+    static boolean known(String room) { return ROOMS.contains(room) || BossRoom.is(room); }
+
+    /** A boss room holds the marks of all phases and classes. */
+    private static int most(String room) { return BossRoom.is(room) ? PER_BOSS : PER_ROOM; }
 
     List<RoomMark> all() { return List.copyOf(marks); }
 
@@ -29,12 +35,13 @@ final class RoomMarkBook {
             String[] f = row.split("\\|", -1);
             // No room is called "pack".
             if (f.length == 3 && f[0].equals("pack")) state(f[1], f[2]);
-            if (f.length != 8 && f.length != 12 || !ROOMS.contains(f[0])) continue;
+            if (f.length != 8 && f.length != 12 && f.length != 14 || !known(f[0])) continue;
             try {
                 int x = Integer.parseInt(f[2]), y = Integer.parseInt(f[3]), z = Integer.parseInt(f[4]), hits = Integer.parseInt(f[5]);
                 var m = f.length == 8 ? new RoomMark(f[0], f[1], x, y, z, f[7], hits, f[6])
                         : new RoomMark(f[0], f[1], x, y, z, f[7], hits, f[6],
-                                new RoomMarkLook(RoomMarkLook.color(f[9]), f[10], f[11]), f[8]);
+                                new RoomMarkLook(RoomMarkLook.color(f[9]), f[10], f[11]), f[8],
+                                f.length == 14 ? f[12] : "", f.length == 14 ? f[13] : "");
                 if (!m.learned() && !packs.contains(m.pack()) && packs.size() >= PACKS) continue;
                 // A placed chest may stand on a learned one.
                 if (full(m.room()) || !(m.learned() ? seen : placed).add(m.spot())) continue;
@@ -60,7 +67,8 @@ final class RoomMarkBook {
         var rows = new ArrayList<String>();
         for (var m : marks) {
             String row = m.room() + "|" + m.kind() + "|" + m.x() + "|" + m.y() + "|" + m.z() + "|" + m.hits() + "|" + m.source() + "|" + m.label();
-            rows.add(m.plain() ? row : row + "|" + m.pack() + "|" + m.look().hex() + "|" + m.look().shape() + "|" + m.look().size());
+            rows.add(m.plain() ? row : row + "|" + m.pack() + "|" + m.look().hex() + "|" + m.look().shape() + "|" + m.look().size()
+                    + (m.limited() ? "|" + m.phase() + "|" + m.cls() : ""));
         }
         for (String pack : off) if (packs().containsKey(pack)) rows.add("pack|" + pack + "|off");
         if (!current.equals(RoomMark.MINE)) rows.add("pack|" + current + "|use");
@@ -125,12 +133,15 @@ final class RoomMarkBook {
     }
 
     private boolean full(String room) {
-        return marks.size() >= MAX || inRoom(room).size() >= 24;
+        return marks.size() >= MAX || inRoom(room).size() >= most(room);
     }
 
     boolean place(String room, Vec3 p, String label) { return place(room, p, label, "mark"); }
 
-    boolean place(String room, Vec3 p, String label, String kind) {
+    boolean place(String room, Vec3 p, String label, String kind) { return place(room, p, label, kind, ""); }
+
+    /** @param phase of a boss fight a new mark belongs to, empty for the whole fight */
+    boolean place(String room, Vec3 p, String label, String kind, String phase) {
         for (var m : inRoom(room)) {
             if (!m.learned() && m.position().equals(p)) {
                 if (!shown(m)) throw new IllegalArgumentException("A mark of " + m.pack() + " is here, and that pack is off");
@@ -145,7 +156,7 @@ final class RoomMarkBook {
         if (full(room)) throw new IllegalArgumentException("This room is full");
         room(current);
         off.remove(current);
-        marks.add(new RoomMark(room, kind, (int) p.x(), (int) p.y(), (int) p.z(), label, 0, "own", RoomMarkLook.PLAIN, current));
+        marks.add(new RoomMark(room, kind, (int) p.x(), (int) p.y(), (int) p.z(), label, 0, "own", RoomMarkLook.PLAIN, current, phase, ""));
         return true;
     }
 
@@ -247,12 +258,12 @@ final class RoomMarkBook {
         }
         for (var m : incoming) {
             if (m.learned() || !occupied.add(new Block(m.room(), m.position()))) continue;
-            if (counts.merge(m.room(), 1, Integer::sum) > 24)
-                throw new IllegalArgumentException(m.room() + " would exceed 24 marks");
+            if (counts.merge(m.room(), 1, Integer::sum) > most(m.room()))
+                throw new IllegalArgumentException(m.room() + " would exceed " + most(m.room()) + " marks");
             if (marks.size() + staged.size() >= MAX)
                 throw new IllegalArgumentException("Would exceed 600 marks");
             String pack = names.computeIfAbsent(m.pack(), this::importName);
-            staged.add(new RoomMark(m.room(), m.kind(), m.x(), m.y(), m.z(), m.label(), 0, "imported", m.look(), pack));
+            staged.add(new RoomMark(m.room(), m.kind(), m.x(), m.y(), m.z(), m.label(), 0, "imported", m.look(), pack, m.phase(), m.cls()));
             packs.add(pack);
             if (packs.size() > PACKS) throw new IllegalArgumentException("Would exceed " + PACKS + " packs");
         }

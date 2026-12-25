@@ -65,6 +65,14 @@ public final class MarkerMath {
         return !look.box().equals("off");
     }
 
+    /** The look for shapes that follow a mob or a player: walls hide those, whatever the player picked for places. */
+    public static MarkerLook living(MarkerLook look) {
+        if (!look.throughWalls().equals("always")) return look;
+        return new MarkerLook(look.opacity(), look.fadeNear(), look.fadeFar(), look.maxDistance(), look.beam(),
+                look.beamHeight(), look.beamHideNear(), look.box(), look.labels(), look.distanceText(), look.labelSize(),
+                look.labelFar(), look.labelHideNear(), "keep", look.labelOpacity(), look.labelShadow(), look.lineWidth());
+    }
+
     public static boolean throughWalls(MarkerLook look, boolean feature) {
         return look.throughWalls().equals("keep") ? feature : look.throughWalls().equals("always");
     }

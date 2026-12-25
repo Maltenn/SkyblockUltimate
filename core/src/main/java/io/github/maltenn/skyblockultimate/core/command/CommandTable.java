@@ -264,9 +264,10 @@ public final class CommandTable {
             cmd("room", Group.FIND, "Your marks in this dungeon room").also("rooms", "secrets")
                     .needs("dungeons.room_marks", "in a dungeon").same(Map.of("list", "", "share", "copy"))
                     .form("", "This room and its marks").form("edit", "Open the editor")
+                    .form("edit <room>", "Any room with marks, or a boss", "edit Floor 7 boss")
                     .form("add", "Mark the block you look at").form("add <name>", "Mark it with a name", "add lever")
                     .form("warp", "Mark an Etherwarp spot")
-                    .form("set <look>", "Change the nearest: color, shape, size or kind", "set red box large")
+                    .form("set <look>", "Change the nearest: color, shape, size, kind, class or phase", "set red box large")
                     .form("remove", "Take the nearest away")
                     .form("share", "Copy this room's").form("share all", "Copy every room's")
                     .form("import", "Look at marks you copied").form("import confirm", "Add them")
@@ -379,6 +380,9 @@ public final class CommandTable {
             cmd("ticks", Group.TRACK, "Mining Speed for each tick").also("breakpoints", "miningspeed", "softcap")
                     .needs("mining.breakpoints", "in the mines")
                     .form("", "At your own speed").form("<mining speed>", "At another speed", "5000"),
+            cmd("runs", Group.TRACK, "Your last dungeon runs").also("dungeons", "splits")
+                    .needs("dungeons.run_log", SKYBLOCK)
+                    .form("", "The last ten").form("<floor>", "One floor, with best and typical time", "f7"),
             cmd("tracker", Group.TRACK, "Start a tracker's session again").also("trackers", "session")
                     .form("", "Show the trackers").form("list", "Show the trackers")
                     .form("reset <tracker>", "Its session back to zero", "reset skills"),
@@ -587,6 +591,10 @@ public final class CommandTable {
         String own = entry.verbs().get(verb);
         if (own == null) return input;
         if (own.contains("%s")) return rest.isEmpty() ? input : own.replace("%s", rest);
+        // "/sbu line clear water" is the waypoint "clear water": the verb takes nothing after it there.
+        if (!rest.isEmpty() && entry.forms().stream().anyMatch(f -> f.open() && f.fixed().isEmpty())
+                && entry.forms().stream().noneMatch(f -> f.open() && (f.fixed().equals(List.of(verb))
+                || f.fixed().equals(List.of(own))))) return input;
         return (own + " " + rest).strip();
     }
 

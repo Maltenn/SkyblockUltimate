@@ -186,6 +186,12 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         }
     }
 
+    @Override
+    public boolean switchedOn(Id widget) {
+        Slot slot = slots.get(widget);
+        return slot == null || !slot.off;
+    }
+
     /** Every card builds its content again. A card may read settings, and those are not reactive values. */
     public void invalidateAll() {
         for (Slot slot : slots.values()) {

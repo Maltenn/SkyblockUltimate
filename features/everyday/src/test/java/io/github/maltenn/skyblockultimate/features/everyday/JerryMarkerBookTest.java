@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.*;
 import java.util.*;
 import org.junit.jupiter.api.Test;
@@ -32,7 +33,7 @@ class JerryMarkerBookTest {
         assertEquals(4, book.entries().size());
         assertEquals(List.of(new Shape.Line(new Vec3(0, 1, 0), new Vec3(0, .5, 1), 0xFF55FF55, false),
                 new Shape.Label(new Vec3(0, 1.2, 1), "Green Jerry", 0xFF55FF55, false, true),
-                new Shape.Beam(new Vec3(0, 0, 2), 0xFFFFAA00)), book.shapes(FEET, true, true, true, true));
+                new Shape.Outline(Box.around(new Vec3(0, 0, 2), .3, 5), 0x59FFAA00, true, false)), book.shapes(FEET, true, true, true, true));
     }
 
     @Test

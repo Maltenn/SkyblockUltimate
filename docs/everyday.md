@@ -328,7 +328,7 @@ it to your full username ignoring case. A leading `a` is stripped only for the `
 The mob's name stays intact. The nearest four matching Jerries fit on the board.
 
 Under `everyday.jerry_marker`, `enabled`, `outline`, `line`, `label`, `golden_beam` and `hud`
-default on. Each body gets its colour outline and Golden gets a beam. The line and label guide
+default on. Each body gets its colour outline and Golden gets a short column that walls hide. The line and label guide
 you to your nearest Jerry. The card shows e.g. **Green Jerry** 12 m ↖ ahead left, plus up or
 down at four blocks of height difference, positive Hits and a count of additional Jerries.
 It uses compass words without a view angle. Turn on `others` for other players' outlines only.
@@ -881,8 +881,8 @@ and Skysoft get them from a server of their own.
 
 **Dark Auction and the purse** (`AuctionEntry`, #1437): the door asks for 400,000 coins in the purse. With less, the event's
 name says so from five minutes before the start, on the card and in the one reminder: `Dark Auction · bring 400k in 4m 10s`.
-No extra alert, and nothing at all while it cannot be acted on: an unread purse, a bank that would not cover the rest, or a
-Bingo profile, which cannot join. The amount is from both wikis; nobody has recorded being turned away at the door.
+No extra alert, and nothing at all while it cannot be acted on: an unread purse, a bank that would not cover the rest
+(in a co-op both accounts count), or a Bingo or Stranded profile, which cannot join. The amount is from both wikis; nobody has recorded being turned away at the door.
 
 An event that runs for hours (`isLong()`) leads the card only for the first `soon_minutes`; after that it
 stands behind whatever starts within the hour, so the Hunt or the Feast never hides the next Dark Auction.

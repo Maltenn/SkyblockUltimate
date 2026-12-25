@@ -27,7 +27,7 @@ public final class WorldShapeRegistry implements WorldShapes {
     private List<Tagged> tagged = List.of();
     private boolean safeColors;
 
-    public record Tagged(String category, List<Shape> shapes, Tone target) {}
+    public record Tagged(String category, List<Shape> shapes, Tone target, boolean living) {}
 
     public List<Tagged> tagged() {
         shapes();
@@ -68,7 +68,7 @@ public final class WorldShapeRegistry implements WorldShapes {
                         : List.copyOf(group.shapes.subList(0, remaining));
                 if (safeColors) batch = batch.stream().map(SafeColors::map).toList();
                 all.addAll(batch);
-                next.add(new Tagged(group.category, batch, group.target));
+                next.add(new Tagged(group.category, batch, group.target, group.living));
             }
             tagged = List.copyOf(next);
             snapshot = List.copyOf(all);
@@ -82,6 +82,7 @@ public final class WorldShapeRegistry implements WorldShapes {
         private boolean closed;
         private String category;
         private Tone target;
+        private boolean living;
 
         @Override
         public void visibleTarget(Tone tone) {
@@ -98,6 +99,15 @@ public final class WorldShapeRegistry implements WorldShapes {
             if (next != null && !MarkerLook.category(next)) throw new IllegalArgumentException(next);
             if (!closed && !Objects.equals(category, next)) {
                 category = next;
+                dirty = true;
+            }
+        }
+
+        @Override
+        public void living() {
+            thread.check("WorldShapes.living");
+            if (!closed && !living) {
+                living = true;
                 dirty = true;
             }
         }
