@@ -1,0 +1,74 @@
+/* Guides and Help pages. Linked after style.css; reuses its surfaces (.sf, .bt, .shot, .head, .faq). */
+.page{padding:72px 0 24px}
+.page .head{margin-bottom:40px}
+nav.links a[aria-current]{color:var(--accent-text)}
+
+code,kbd{font:600 .88em ui-monospace,"Cascadia Mono",Consolas,monospace;color:var(--accent-text);background:#0b0c20;padding:1px 6px;box-shadow:0 0 0 2px var(--key);white-space:nowrap}
+kbd{color:var(--ink)}
+
+/* Guide cards: jump links to each guide. */
+.glist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.glist a{display:grid;gap:6px;height:100%;padding:20px 22px;transition:translate .12s var(--ease)}
+.glist a:hover{--hi:#8b85ff;--lo:#262668;translate:0 calc(var(--g)*-1)}
+.glist .gn{font-size:13px;font-weight:700;color:var(--accent-text);letter-spacing:.08em}
+.glist b{color:var(--ink);font-size:17px;line-height:1.25}
+.glist span{font-size:14.5px;color:var(--muted)}
+@media(max-width:960px){.glist{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.glist{gap:14px}.glist a{padding:14px 16px}.glist a>span:last-child{display:none}.glist b{font-size:15.5px}}
+
+/* One guide: steps beside a picture. */
+.guide{padding:80px 0}
+.guide .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:start}
+.guide.solo .wrap{grid-template-columns:minmax(0,1fr)}
+.guide .txt{display:grid;gap:18px;justify-items:start}
+.guide .txt>p{font-size:18px}
+.guide .gn{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.08em}
+.guide figure{margin:0}
+.guide figcaption{margin-top:14px;font-size:13px;color:var(--muted);text-align:right}
+.guide .chip{margin-top:-4px}
+.top-link{font-size:14px;color:var(--muted)}
+.top-link:hover{color:var(--ink)}
+@media(max-width:900px){.guide .wrap{grid-template-columns:minmax(0,1fr);gap:32px}.guide{padding:64px 0}}
+
+ol.gsteps{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:s;width:100%}
+ol.gsteps li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:14px;align-items:start}
+ol.gsteps li::before{content:counter(s);display:grid;place-items:center;width:30px;height:30px;font-size:14px;font-weight:700;color:#fff;
+  background:linear-gradient(#8f88ff,#675ee9);box-shadow:0 0 0 2px var(--key),inset 2px 2px #b5b0ff,inset -2px -2px #4138ad}
+ol.gsteps li span{padding-top:2px}
+ol.gsteps b{color:var(--ink)}
+
+/* Setup tour: four pictures. */
+.quad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.quad figure{display:grid;gap:10px;align-content:start}
+.quad figcaption{margin:0;text-align:left}
+@media(max-width:520px){.quad{grid-template-columns:1fr}}
+
+/* Code examples */
+pre.ex{margin:0;width:100%;padding:16px 18px;overflow-x:auto;font:600 14px/1.7 ui-monospace,"Cascadia Mono",Consolas,monospace;color:var(--accent-text)}
+
+/* Commands cheat sheet */
+.cmds{width:100%}
+.cmds td:first-child{width:36%}
+.cmds td{color:var(--soft)}
+.cmds code{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:600px){
+  .cmds thead{display:none}
+  .cmds tr{display:grid;gap:6px;padding:12px 14px;border-bottom:2px solid #1c1f40}
+  .cmds tr:last-child{border-bottom:0}
+  .cmds td{padding:0;border:0;width:auto!important}
+}
+
+/* Help */
+.help{padding:80px 0}
+.help .head{margin-bottom:0}
+.help .faq p+p{margin-top:-6px}
+.help a.accent:hover{color:var(--ink)}
+.contact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.contact .sf{padding:26px;display:grid;gap:10px;align-content:start}
+.contact p{color:var(--muted);font-size:15.5px}
+.contact .cta{margin-top:8px}
+.contact .bt{max-width:100%;white-space:normal}
+@media(max-width:860px){.contact{grid-template-columns:1fr}}
+.legal-links{margin-top:28px;font-size:15px;color:var(--muted)}
+.legal-links a{color:var(--soft);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:860px){.help .head{margin-bottom:24px}.help{padding:64px 0}}

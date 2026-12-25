@@ -40,10 +40,21 @@ pub enum MojangError {
     Shape(String),
     #[error("{0}")]
     Io(String),
-    #[error("{path} arrived damaged. Try again.")]
-    Mismatch { path: String },
+    #[error("{} arrived damaged twice ({what}). Try again.", file_name(.path))]
+    Mismatch { path: String, what: String },
+    #[error("{} couldn't be downloaded. {source}", file_name(.path))]
+    Download { path: String, source: FetchError },
+    #[error("unexpected answer from Mojang: a file would land outside its folder ({0})")]
+    UnsafePath(String),
+    #[error(transparent)]
+    NoSpace(#[from] files::NoSpace),
     #[error(transparent)]
     Fetch(#[from] FetchError),
+}
+
+/// The last part of a relative path: what the player recognises in a message.
+fn file_name(path: &str) -> &str {
+    path.rsplit('/').next().unwrap_or(path)
 }
 
 fn shape(what: &str) -> MojangError {
@@ -142,7 +153,7 @@ pub fn java_items(manifest: &Value) -> Result<Vec<Item>, MojangError> {
             continue;
         }
         if !files::stays_inside(path) {
-            return Err(shape("unsafe path in runtime"));
+            return Err(MojangError::UnsafePath(path.clone()));
         }
         let raw = &f["downloads"]["raw"];
         items.push(Item {
@@ -188,10 +199,15 @@ pub fn download_all(
 ) -> Result<usize, MojangError> {
     for item in items {
         if !files::stays_inside(&item.path) {
-            return Err(shape("unsafe path"));
+            return Err(MojangError::UnsafePath(item.path.clone()));
         }
     }
     let todo: Vec<&Item> = items.iter().filter(|i| !present(&root.join(&i.path), i)).collect();
+    for item in &todo {
+        // Left by a launcher that was closed or crashed in the middle of this file.
+        let _ = std::fs::remove_file(files::beside(&root.join(&item.path), PART));
+    }
+    files::room_for(root, todo.iter().filter_map(|i| i.size).sum())?;
     let total = todo.len();
     let next = AtomicUsize::new(0);
     let done = AtomicUsize::new(0);
@@ -220,27 +236,39 @@ pub fn download_all(
     }
 }
 
-fn fetch_one(root: &Path, item: &Item, fetcher: &dyn Fetcher) -> Result<(), MojangError> {
-    let bytes = fetcher.get(&item.url)?;
-    if item.size.is_some_and(|s| s != bytes.len() as u64)
-        || item.sha1.as_ref().is_some_and(|h| !Expected::Sha1(h.clone()).matches(&bytes))
-    {
-        return Err(MojangError::Mismatch { path: item.path.clone() });
+/// Suffix of a file while it downloads: the whole name plus `.part`, as `java.exe` and `java.dll`
+/// are fetched at the same time.
+const PART: &str = ".part";
+
+/// What is wrong with a download, or `None` when it is the file the list names.
+fn damage(item: &Item, bytes: &[u8]) -> Option<String> {
+    if let Some(size) = item.size.filter(|s| *s != bytes.len() as u64) {
+        return Some(format!("{} instead of {size} bytes", bytes.len()));
     }
+    if item.sha1.as_ref().is_some_and(|h| !Expected::Sha1(h.clone()).matches(bytes)) {
+        return Some("wrong SHA-1".into());
+    }
+    None
+}
+
+/// Fetches one file, checks it, and moves it into place whole. A damaged download is asked for once
+/// more (a proxy or a busy mirror may cut one); the network layer already retries broken connections.
+fn fetch_one(root: &Path, item: &Item, fetcher: &dyn Fetcher) -> Result<(), MojangError> {
+    let mut second = false;
+    let bytes = loop {
+        let bytes =
+            fetcher.get(&item.url).map_err(|source| MojangError::Download { path: item.path.clone(), source })?;
+        match damage(item, &bytes) {
+            None => break bytes,
+            Some(_) if !second => second = true,
+            Some(what) => return Err(MojangError::Mismatch { path: item.path.clone(), what }),
+        }
+    };
     let path = root.join(&item.path);
     let io = |e: std::io::Error| MojangError::Io(files::explain(&path, &e));
     std::fs::create_dir_all(path.parent().unwrap()).map_err(io)?;
-    // The whole name plus `.part`: `java.exe` and `java.dll` are fetched at the same time.
-    let tmp = files::beside(&path, ".part");
-    let placed = (|| {
-        std::fs::write(&tmp, &bytes)?;
-        #[cfg(unix)]
-        if item.executable {
-            use std::os::unix::fs::PermissionsExt;
-            std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(0o755))?;
-        }
-        files::replace(&tmp, &path)
-    })();
+    let tmp = files::beside(&path, PART);
+    let placed = files::write_part(&tmp, &bytes, item.executable).and_then(|()| files::replace(&tmp, &path));
     placed.map_err(|e| {
         let _ = std::fs::remove_file(&tmp);
         io(e)
@@ -403,5 +431,178 @@ mod tests {
         let runtime = |path: &str| json!({"files":{path:{"type":"file","downloads":{"raw":{"url":"https://x"}}}}});
         assert!(java_items(&runtime("..\\..\\evil.exe")).is_err());
         assert!(java_items(&runtime("C:/Windows/evil.exe")).is_err());
+    }
+
+    /// Answers each URL from a queue, the last answer repeating: a file that arrives damaged once.
+    /// A body, or the HTTP status of a refusal.
+    type Answer<B> = Result<B, u16>;
+    struct Queue(Mutex<std::collections::HashMap<String, Vec<Answer<Vec<u8>>>>>, AtomicUsize);
+
+    impl Queue {
+        fn new(answers: &[(&str, Vec<Answer<&[u8]>>)]) -> Self {
+            let map = answers
+                .iter()
+                .map(|(url, a)| (url.to_string(), a.iter().map(|r| r.map(<[u8]>::to_vec)).collect()))
+                .collect();
+            Queue(Mutex::new(map), AtomicUsize::new(0))
+        }
+    }
+
+    impl Fetcher for Queue {
+        fn send(&self, request: &crate::fetch::Request) -> Result<Vec<u8>, FetchError> {
+            self.1.fetch_add(1, Ordering::SeqCst);
+            let url = request.url().to_string();
+            let mut map = self.0.lock().unwrap();
+            let answers = map.get_mut(&url).ok_or(FetchError::NotFound { url: url.clone() })?;
+            let answer = if answers.len() > 1 { answers.remove(0) } else { answers[0].clone() };
+            answer.map_err(|status| FetchError::Status { url, status, body: String::new() })
+        }
+    }
+
+    fn item_for(path: &str, body: &[u8]) -> Item {
+        Item {
+            url: format!("https://x/{path}"),
+            path: path.into(),
+            sha1: Some(sha1_hex(body)),
+            size: Some(body.len() as u64),
+            executable: false,
+        }
+    }
+
+    #[test]
+    fn a_download_damaged_once_is_asked_again_and_twice_is_an_error_naming_the_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let good = b"client jar bytes";
+        let item = item_for("versions/26.4/26.4.jar", good);
+        let cut = Queue::new(&[(&item.url, vec![Ok(&good[..4]), Ok(good)])]);
+        assert_eq!(download_all(dir.path(), std::slice::from_ref(&item), &cut, 1, &|_, _| {}).unwrap(), 1);
+        assert_eq!(cut.1.load(Ordering::SeqCst), 2);
+        assert_eq!(std::fs::read(dir.path().join(&item.path)).unwrap(), good);
+
+        let lib = item_for("libraries/org/x/x-1.jar", b"library");
+        let wrong = Queue::new(&[(&lib.url, vec![Ok(b"libr4ry")])]);
+        let err = download_all(dir.path(), std::slice::from_ref(&lib), &wrong, 1, &|_, _| {}).unwrap_err();
+        assert_eq!(wrong.1.load(Ordering::SeqCst), 2, "asked once more, then given up");
+        assert_eq!(err.to_string(), "x-1.jar arrived damaged twice (wrong SHA-1). Try again.");
+        let short = Queue::new(&[(&lib.url, vec![Ok(b"lib")])]);
+        let err = download_all(dir.path(), std::slice::from_ref(&lib), &short, 1, &|_, _| {}).unwrap_err();
+        assert!(err.to_string().contains("(3 instead of 7 bytes)"), "{err}");
+        assert!(!dir.path().join("libraries/org/x/x-1.jar").exists(), "nothing damaged is left in place");
+        assert!(!dir.path().join("libraries/org/x/x-1.jar.part").exists());
+
+        let busy = Queue::new(&[(&lib.url, vec![Err(503)])]);
+        let err = download_all(dir.path(), std::slice::from_ref(&lib), &busy, 1, &|_, _| {}).unwrap_err();
+        assert!(matches!(&err, MojangError::Download { path, .. } if path == "libraries/org/x/x-1.jar"));
+        assert!(err.to_string().starts_with("x-1.jar couldn't be downloaded. x is busy"), "{err}");
+    }
+
+    #[test]
+    fn a_second_install_repairs_every_store() {
+        let shared = tempfile::tempdir().unwrap();
+        let runtime = tempfile::tempdir().unwrap();
+        let asset = b"sound";
+        let hash = sha1_hex(asset);
+        let game = vec![
+            item_for("versions/26.4/26.4.jar", b"the client jar"),
+            item_for("libraries/com/a/a-1.jar", b"library a"),
+            item_for("libraries/com/b/b-1-natives-linux.jar", b"natives b"),
+            Item {
+                url: format!("{ASSET_HOST}/{}/{hash}", &hash[..2]),
+                ..item_for(&format!("assets/objects/{}/{hash}", &hash[..2]), asset)
+            },
+        ];
+        let java = vec![
+            Item { executable: true, ..item_for("bin/java", b"java launcher") },
+            item_for("lib/modules", b"java modules image"),
+        ];
+        let mut fetcher = MemoryFetcher::new();
+        let bodies: Vec<(Item, &[u8])> = vec![
+            (game[0].clone(), b"the client jar"),
+            (game[1].clone(), b"library a"),
+            (game[2].clone(), b"natives b"),
+            (game[3].clone(), asset),
+            (java[0].clone(), b"java launcher"),
+            (java[1].clone(), b"java modules image"),
+        ];
+        for (i, body) in &bodies {
+            fetcher = fetcher.with(&i.url, body.to_vec());
+        }
+        assert_eq!(download_all(shared.path(), &game, &fetcher, 4, &|_, _| {}).unwrap(), 4);
+        assert_eq!(download_all(runtime.path(), &java, &fetcher, 4, &|_, _| {}).unwrap(), 2);
+
+        // Damage each store a different way: cut off, same size but changed, gone, emptied.
+        std::fs::write(shared.path().join(&game[0].path), b"the cli").unwrap();
+        std::fs::write(shared.path().join(&game[1].path), b"library A").unwrap();
+        std::fs::remove_file(shared.path().join(&game[2].path)).unwrap();
+        std::fs::write(shared.path().join(&game[3].path), b"").unwrap();
+        std::fs::write(runtime.path().join(&java[0].path), b"java launchex").unwrap();
+        std::fs::write(runtime.path().join(&java[1].path), b"java").unwrap();
+        // And a half download from a launcher that crashed.
+        std::fs::write(files::beside(&shared.path().join(&game[1].path), PART), b"lib").unwrap();
+
+        assert_eq!(download_all(shared.path(), &game, &fetcher, 4, &|_, _| {}).unwrap(), 4);
+        assert_eq!(download_all(runtime.path(), &java, &fetcher, 4, &|_, _| {}).unwrap(), 2);
+        for (i, body) in &bodies {
+            let root =
+                if i.path.starts_with("bin") || i.path.starts_with("lib/") { runtime.path() } else { shared.path() };
+            assert_eq!(std::fs::read(root.join(&i.path)).unwrap(), *body, "{}", i.path);
+        }
+        assert!(!files::beside(&shared.path().join(&game[1].path), PART).exists());
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = std::fs::metadata(runtime.path().join("bin/java")).unwrap().permissions().mode();
+            assert_eq!(mode & 0o111, 0o111, "the repaired java can still be started");
+        }
+        assert_eq!(download_all(shared.path(), &game, &fetcher, 4, &|_, _| {}).unwrap(), 0, "and then all is well");
+    }
+
+    #[test]
+    fn a_download_that_cannot_fit_is_refused_before_it_starts() {
+        let dir = tempfile::tempdir().unwrap();
+        let huge = Item { size: Some(u64::MAX / 4), ..item_for("versions/26.4/26.4.jar", b"x") };
+        let fetcher = MemoryFetcher::new().with(&huge.url, b"x".to_vec());
+        let err = download_all(dir.path(), &[huge], &fetcher, 1, &|_, _| {}).unwrap_err();
+        assert!(matches!(err, MojangError::NoSpace(_)), "{err}");
+        assert!(fetcher.requested().is_empty());
+    }
+
+    #[test]
+    fn no_listed_path_may_leave_its_folder() {
+        let dir = tempfile::tempdir().unwrap();
+        let fetcher = MemoryFetcher::new();
+        for bad in [
+            "../evil.jar",
+            "libraries/../../evil.jar",
+            "/etc/evil",
+            "C:/Windows/evil.exe",
+            "C:evil.exe",
+            "\\\\server\\share\\evil.jar",
+            "libraries\\..\\..\\evil.jar",
+            "versions/../../x/x.jar",
+            "",
+        ] {
+            let item = item_for(bad, b"x");
+            let err = download_all(dir.path(), &[item], &fetcher, 1, &|_, _| {}).unwrap_err();
+            assert!(matches!(err, MojangError::UnsafePath(_)), "{bad}: {err}");
+            let runtime = json!({"files":{bad:{"type":"file","downloads":{"raw":{"url":"https://x"}}}}});
+            assert!(matches!(java_items(&runtime), Err(MojangError::UnsafePath(_))), "{bad}");
+        }
+        assert!(fetcher.requested().is_empty(), "refused before anything is fetched");
+
+        // A version file whose id climbs out still ends at the check.
+        let mut v: VersionFile = serde_json::from_str(include_str!("../tests/fixtures/minecraft-sample.json")).unwrap();
+        v.id = "../../escape".into();
+        v.inherits_from = None;
+        v.downloads = Some(
+            [(
+                "client".to_string(),
+                serde_json::from_value(json!({"url":"https://x/c.jar","sha1":"c","size":1})).unwrap(),
+            )]
+            .into(),
+        );
+        let ctx = RuleContext { os: Os::Linux, arch: "x86_64".into(), features: Default::default() };
+        let items = game_items(&v, &ctx).unwrap();
+        assert!(matches!(download_all(dir.path(), &items, &fetcher, 1, &|_, _| {}), Err(MojangError::UnsafePath(_))));
     }
 }
