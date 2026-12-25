@@ -7,7 +7,7 @@ import java.util.Set;
 record LavaViewPlan(String island, boolean fishing, long until, Lava lava) {
     /**
      * Where a rod catches something in lava. Galatea has the Stridersurfer (Feesh SeaCreatures.kt), and a Stranded
-     * private island the Golden Fish.
+     * private island the Golden Fish (SkyHanni GoldenFishTimer.kt).
      */
     private static final Set<String> ISLANDS = Set.of("crimson_isle", "crystal_hollows", "galatea", "private_island");
     static final LavaViewPlan OFF = new LavaViewPlan("", false, 0, Lava.NONE);

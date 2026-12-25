@@ -384,7 +384,10 @@ public final class SlotOverlayRegistry implements SlotOverlays {
 
     private final Map<Id, SlotLabelKey> labelOwners = new HashMap<>();
     private boolean labelKeyBound;
+    /** Held in a menu, where it counts. */
     private boolean labelKeyDown;
+    /** Held anywhere. */
+    private boolean labelKeyHeld;
     /** Stays through warps: this registry lives as long as the game. */
     private boolean labelsOff;
 
@@ -399,12 +402,22 @@ public final class SlotOverlayRegistry implements SlotOverlays {
         };
     }
 
-    /** What the platform sees of the slot labels key, once per tick. */
-    public void labelKey(boolean bound, boolean down) {
+    /**
+     * What the platform sees of the slot labels key, once per tick.
+     *
+     * @param held whether the key is down on the keyboard, whatever is on screen
+     * @param usable whether a menu is open and the player is not typing in it
+     */
+    public void labelKey(boolean bound, boolean held, boolean usable) {
+        // Held from the game, from a text field or from the menu before: not a new press.
+        boolean pressed = held && !labelKeyHeld && usable;
+        boolean down = held && usable;
+        labelKeyHeld = held;
         if (bound == labelKeyBound && down == labelKeyDown) {
             return;
         }
-        if (down && !labelKeyDown) {
+        // Holding to show or hide must not leave a switch behind for a player who changes the mode later.
+        if (pressed && labelOwners.containsValue(SlotLabelKey.PRESS_TO_SWITCH)) {
             labelsOff = !labelsOff;
         }
         if (!bound) {
@@ -415,6 +428,10 @@ public final class SlotOverlayRegistry implements SlotOverlays {
         if (!labelOwners.isEmpty()) {
             refreshMarks();
         }
+    }
+
+    public void labelKey(boolean bound, boolean down) {
+        labelKey(bound, down, true);
     }
 
     /** Asked only when an answer is not cached. */

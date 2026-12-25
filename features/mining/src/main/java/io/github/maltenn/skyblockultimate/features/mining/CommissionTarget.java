@@ -89,6 +89,7 @@ public final class CommissionTarget implements Feature {
         clock = context.service(InstantSource.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         shapes.category(MarkerLook.HELPERS);
+        shapes.living();
         values = context.service(Values.class);
         world = context.service(VisibleBlocks.class);
         blocks = context.own(context.service(WorldShapes.class).add(List.of()));

@@ -79,6 +79,7 @@ class VerminMarksTest {
         assertEquals(3, shapes().size());
         var first = (Shape.Outline) shapes().getFirst();
         assertEquals(VerminMarks.NEAREST, first.argb());
+        assertTrue(game.services().worldShapes().tagged().getFirst().living(), "no look shows them through walls");
         assertEquals(3, first.box().center().x(), .01, "the silverfish is nearest");
         assertTrue(shapes().stream().noneMatch(s -> ((Shape.Outline) s).throughWalls()));
         assertEquals(List.of(VerminMarks.COLOR, VerminMarks.COLOR),

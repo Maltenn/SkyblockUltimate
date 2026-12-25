@@ -100,7 +100,7 @@ public final class FarmingRate implements Feature {
     record Crop(String name, String itemId, String icon) {
     }
 
-    /** Tool id prefixes to crops. Unverified ids, from the wiki. */
+    /** Tool id prefixes to crops. Source: SkyHanni CropType.kt; OBSERVED */
     static final Map<String, Crop> TOOLS = Map.ofEntries(
             Map.entry("THEORETICAL_HOE_WHEAT", new Crop("Wheat", "WHEAT", "wheat")),
             Map.entry("THEORETICAL_HOE_CARROT", new Crop("Carrot", "CARROT_ITEM", "carrot")),

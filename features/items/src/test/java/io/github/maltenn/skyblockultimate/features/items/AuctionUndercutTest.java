@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
@@ -164,6 +165,18 @@ class AuctionUndercutTest {
         var button = ItemReader.read(java.util.Map.of("id", io.github.maltenn.skyblockultimate.api.item.ItemGuard.MENU_ICON_ID),
                 "Create BIN Auction", List.of("Click to submit!"), 1).orElseThrow();
         return harness.services().itemGuard().check(button, io.github.maltenn.skyblockultimate.api.item.ItemGuard.Action.MENU);
+    }
+
+    /** The menu as recorded live on 2026-12-17, with a made-up price: the button itself says it too. */
+    @Test
+    void theCreateBinPageSaysItsPrice() {
+        var lore = List.of("This item will be added to the auction", "house for other players to", "purchase.", "",
+                "Item: Some Boots", "Auction duration: 6 Hours", "Item price: 12,500 coins", "", "Creation fee: 170 coins", "",
+                "Click to submit!");
+        assertEquals(12_500, ListingGuard.asked(lore, Optional.empty()).orElseThrow());
+        assertTrue(ListingGuard.button("Create BIN Auction"));
+        assertTrue(ListingGuard.asked(List.of("No item selected!"), Optional.empty()).isEmpty());
+        assertFalse(ListingGuard.button("Switch to Auction"));
     }
 
     @Test

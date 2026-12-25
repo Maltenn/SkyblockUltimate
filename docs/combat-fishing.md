@@ -2252,7 +2252,7 @@ uses the bounds of the vanilla selection shape. Feet start at the next whole cel
 above the collision top (minimum one up). Both that cell and the next must be free.
 
 **Short teleports** (`short`, off) get a faint outline on the block you would stand on: Aspect of the End and
-Void (8 plus tuning), Wither Impact (10), Sinseeker (4 plus tuning) and Leech (3, 4, 5). Nothing shows when the
+Void (8 plus tuning), Wither Impact (10, a blade with all three scrolls), Sinseeker (4 plus tuning) and Leech (3, 4, 5). Nothing shows when the
 jump ends in the air or against a wall. The steps follow Skyblocker's prediction (LGPL-3.0-or-later), without its
 rules for diagonal walls, so a corner can differ. Not checked live.
 
@@ -2287,7 +2287,7 @@ to hide the label and dim that ring. No card, sound or automatic alert.
 **Ichor Pool** (`ichor`, on): the Hollow Wand's `Casting Spell: Ichor Pool!` puts a ring of 8 blocks where you stand,
 with the seconds left of 20 above it. Cast again on the same spot, the time starts again. The ring turns pale while you are in it. In Kuudra your place is offered on the
 [Share key](everyday.md#share-key-everydayshare) for 8 seconds as `Ichor pool casted at -101 79 -106`, and that line from a
-teammate (Athen writes it too) puts a ring there, within 100 blocks. Nothing is sent by itself. Radius and time are the wand's text.
+teammate (Athen writes it too) puts a ring there, within 100 blocks. Nothing is sent by itself. Radius and time are the wikis'.
 The pet check reads the summoned name (`pet.combat.extinguish_wisp`, SkyHanni
 `GeorgeHelper.kt` and Skysoft `pets.json`). Frost, Glacial and Subzero Wisps
 have Extinguish. Droplet does not. Until the pet is known, detection stays on.
@@ -2408,7 +2408,7 @@ the value observer. The card cannot identify which buff caused a Ferocity gain.
   log. The menu suggests a tier V only from that line's level 7. Which name the sidebar shows is not
   recorded, so both are read.
 - `combat.boss_highlight.line` and `combat.slayer_minibosses.line` (both off) draw a line from the crosshair
-  to your boss or your nearest miniboss. Blocks in front hide it. To a [Packmaster Soul](#packmaster-soul-combatpackmaster)
+  to your boss or your nearest miniboss while you can see it, never to one behind a wall. To a [Packmaster Soul](#packmaster-soul-combatpackmaster)
   it follows into the wolf it possesses.
 - `slayer.boss`, `slayer.progress` and `slayer.xp_current` stay when the card is off, as the other slayer
   features follow your quest through them.
@@ -3845,7 +3845,7 @@ The line keeps its own colours. Hold the mouse over the count for all four tiers
 `fishing.tracker.gold_alerts` (off) announces every Gold, not only a new tier or a Diamond.
 
 `odger` (on) marks Odger with a beam and the distance while you carry fish to fillet and have had no bobber out and no
-lava rod in hand for 30 seconds. His place is from NotEnoughUpdates-REPO, not checked live.
+lava rod in hand for 30 seconds. His place is from SkyHanni-REPO, not checked live.
 
 **Rule values** use the `trophy.` prefix.
 
@@ -4023,7 +4023,7 @@ See [Command keys](customization.md#command-keys) for combinations, the editor, 
   **Vengeance** (`vengeance`, on): your first hit with a fire dagger on a new Ashen or Auric shield starts six
   seconds in server ticks, on your own boss only. Burning Vengeance strikes again then only if the shield has changed,
   so the row says `break shield` with the time until it has, and just the time after that. Values are
-  `slayer.blaze_vengeance` (seconds) and `slayer.blaze_vengeance_ready`. Delay from Athen (BSD-3-Clause) and both wikis.
+  `slayer.blaze_vengeance` (seconds) and `slayer.blaze_vengeance_ready`. Six seconds from the dagger's own text, counted from the first hit as Athen does.
 - **Time to kill**: your damage per second on the boss over the last 5 s (from its shown health;
   healing or a new phase starts over) and the seconds left at that rate, shown as `~8s` after the
   health. Values `slayer.boss_dps`, `slayer.boss_time_to_kill`.
@@ -4229,7 +4229,7 @@ splash ids once within `dps_range` (8 blocks, adjustable from 2 to 32), includin
 Nearby players' hits and numeric holograms may count too. This measures nearby splashes across
 mobs. Target measures one mob's health drops. The card disappears after five quiet seconds.
 
-**Ability hits.** The game's line `Your Implosion hit 3 enemies for 1,234,567.8 damage.` adds a row for five seconds:
+**Ability hits.** The game's line `Your Implosion hit 7 enemies for 4,452,817.4 damage.` adds a row for five seconds:
 the ability, its damage and mobs, and from the second hit on the average and best of that ability this session. It also shows
 the card alone when the mobs stood too far away to count. The totals last over warps and go with a profile switch or
 `/sbu tracker reset`. The **Chat filter** can hide the line itself. Values: `combat.ability_hit`, `combat.ability_hit_mobs`,
@@ -6244,9 +6244,10 @@ Rules get `diana.chains_active` above zero and `diana.chain_next_step`,
 **Other blocks.** An arrow can fit several blocks. The likely one is marked; `arrow_others` (off) outlines up to
 twelve of the rest in grey.
 
-**No trail.** At a low Hypixel particle setting the spade shows nothing and no guess is possible. After three casts in a row
-without a trail, one line per game start says **No spade particles · try /pq extreme** (`particle_hint`, on). The mod never
-types that command. The setting's name and command come from Skysoft; not checked live.
+**No trail.** At a low Hypixel particle setting the spade shows nothing and no guess is possible. After three casts without a
+trail, one line per game start says **No spade particles · try /pq extreme** (`particle_hint`, on). Casts while a burrow or a
+guess is known do not count: the spade stays silent next to a burrow. The mod never types that command. The setting's name and
+command come from Skysoft and SkyHanni (`DianaFixChat.kt`); not checked live.
 
 **Line.** `line` is on by default and starts at your body, clear of the crosshair, so it does not lag on a fast flight.
 `rare_focus` (off) hides all burrow markers while a rare mob is near you or a shared one is marked.

@@ -35,6 +35,51 @@ class IconSearchTest {
     }
 
     @Test
+    void aLetterThatFitsEverythingDoesNotFreezeTheGame() {
+        var many = new HashMap<String, String>();
+        for (int i = 0; i < 7000; i++) many.put("ENCHANTED_DRAGON_HELMET_" + i, "Enchanted Dragon Helmet " + i);
+        var all = new IconSearch(() -> many);
+        assertEquals(12, all.find("helmet").size());
+        long start = System.nanoTime();
+        for (int i = 0; i < 30; i++) all.find("e");
+        // It took 150 ms for each letter on the client thread.
+        assertTrue(System.nanoTime() - start < 1_500_000_000L);
+    }
+
+    @Test
+    void onASmallWindowTheResultsStayOnTheSheet() {
+        var names = new HashMap<String, String>();
+        for (int i = 10; i < 30; i++) names.put("GEM_" + i, "Gem " + i);
+        var page = new ListPage(new EditList() {
+            public String title() { return "Shortcuts"; }
+            public String hint() { return ""; }
+            public List<Entry> entries() {
+                return List.of(new Entry("a", "Forge", "", "", true, 0, "", true,
+                        List.of(new Field("icon", "Icon", Type.ICON, "minecraft:stone"))));
+            }
+            public void set(String id, String field, String value) {}
+            public void remove(String id) {}
+        }).icons(new IconSearch(() -> names));
+        var clock = new AnimationClock();
+        clock.setReducedMotion(true);
+        var root = new UiRoot(page, new UiContext(new FixedWidthMeasurer(5, 9), Themes.blocky(Themes.MODERN), clock, new Clipboard.Memory()));
+        root.resize(new Rect(0, 0, 320, 240));
+        root.render(new RecordingPainter());
+        var field = (TextField) page.control("icon");
+        root.focus(field);
+        field.setText("gem");
+        root.render(new RecordingPainter());
+        int at = page.children().indexOf(field);
+        int shown = 0;
+        for (var child : page.children().subList(at + 1, page.children().size())) {
+            if (!child.label().startsWith("Gem")) continue;
+            shown++;
+            assertTrue(child.bounds().right() <= 312, () -> child.label() + " at " + child.bounds());
+        }
+        assertTrue(shown >= 6, "shown " + shown);
+    }
+
+    @Test
     void resultsShowOnlyWhileTheFieldIsInUseAndOneClickTakesOne() {
         var saved = new ArrayList<String>();
         var page = new ListPage(new EditList() {

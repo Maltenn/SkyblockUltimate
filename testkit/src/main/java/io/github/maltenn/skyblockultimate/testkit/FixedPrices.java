@@ -83,7 +83,7 @@ public final class FixedPrices implements Prices {
     public FixedPrices name(String id, String displayName) {
         displayNames.put(id, displayName);
         catalogVersion++;
-        names.put(displayName.toLowerCase(Locale.ROOT), id);
+        names.put(ProductNames.withoutIcon(displayName).toLowerCase(Locale.ROOT), id);
         return this;
     }
 
@@ -94,7 +94,7 @@ public final class FixedPrices implements Prices {
 
     @Override
     public Optional<String> idForName(String displayName) {
-        return Optional.ofNullable(names.get(displayName.strip().toLowerCase(Locale.ROOT)))
+        return Optional.ofNullable(names.get(ProductNames.withoutIcon(displayName.strip()).toLowerCase(Locale.ROOT)))
                 .or(() -> ProductNames.find(displayName, bazaar::containsKey));
     }
 

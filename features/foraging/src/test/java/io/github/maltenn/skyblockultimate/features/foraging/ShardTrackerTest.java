@@ -341,18 +341,50 @@ class ShardTrackerTest {
         assertTrue(values.get(HUNT_COINS).isEmpty());
     }
 
-    @Test void pausedTrackersCountNothingButTheCatchIsStillTold() {
-        var trackers = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class);
+    /** Storing a full inventory or selling from the sacks also makes a sack message. */
+    @Test void aMenuFillsAndEmptiesSacksWithoutAHunt() {
+        game.prices().bazaar("SEA_LUMIES", 3000, 2000).name("SEA_LUMIES", "Sea Lumies");
+        values.publish(SkyblockValues.HELD_ITEM).set(tool("ENTANGLER_LASSO", "LASSO"));
+        gain("SEA_LUMIES", 3);
+        now = now.plusSeconds(60);
+        game.accept(new Facts.MenuOpened(1, GameText.of("Sack of Sacks"), 54));
+        sacks(5, "+3 Sea Lumies (Fishing Sack)");
+        game.accept(new Facts.MenuClosed(1));
+        now = now.plusSeconds(4);
+        sacks(5, "+640 Sea Lumies (Fishing Sack)");
+        assertEquals(3L, get(ITEM_COUNT), "stored, not found");
+        sacks(5, "-640 Sea Lumies (Fishing Sack)");
+        assertEquals(3L, get(ITEM_COUNT), "sold, still earned");
+        now = now.plusSeconds(30);
+        sacks(5, "+4 Sea Lumies (Fishing Sack)");
+        assertEquals(7L, get(ITEM_COUNT));
+    }
+
+    @Test void aResetAlsoClearsLootWithoutAShard() {
+        values.publish(SkyblockValues.HELD_ITEM).set(tool("ENTANGLER_LASSO", "LASSO"));
+        gain("SEA_LUMIES", 3);
+        assertEquals(3L, get(ITEM_COUNT));
+        tracker.resetSession();
+        assertEquals(0L, get(ITEM_COUNT));
+    }
+
+    @Test void aPauseOfTheTrackersStopsTheCountButNotTheNews() {
+        var trackers = game.kernel().services().get(Trackers.class);
         chat(HUNT);
-        long before = get(ShardTracker.SESSION);
-        gains.clear();
+        long coins = get(COINS);
         trackers.setPaused(true);
+        now = now.plusSeconds(5);
+        chat(HUNT);
         chat(FISH);
-        assertEquals(before, get(ShardTracker.SESSION));
-        assertEquals(1, gains.size());
-        assertEquals("Water Snake", gains.getFirst().get("name"));
+        assertEquals(2, get(SESSION));
+        assertEquals(coins, get(COINS));
+        assertEquals(2, tracker.total("all"));
+        assertEquals(3, gains.size(), "the lists that follow a hunt still hear of it");
+        assertEquals(10_000L, gains.getLast().get("value"));
         trackers.setPaused(false);
-        chat(FISH);
-        assertEquals(before + 1, get(ShardTracker.SESSION));
+        now = now.plusSeconds(5);
+        chat(HUNT);
+        assertEquals(4, get(SESSION));
+        assertEquals(4, tracker.total("all"));
     }
 }

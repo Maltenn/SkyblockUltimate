@@ -177,7 +177,8 @@ public final class CardFlow {
      * bars, the chat's newest lines). A card on one of those is better than a card on a card, so when not all cards
      * fit, the last reserved place is given up first, then all of them and the margin.
      *
-     * @param docked the free cards that belong to the bars: they stay with them, unless nothing is reserved
+     * @param docked the free cards that belong to the bars: they stay with them, unless nothing is reserved, and
+     *     make room only for each other, for placed cards and for what the game draws
      * @param hang how far a card's badge stands out of its panel, 0 without one
      */
     public static void flow(Map<Id, Rect> rects, List<Id> order, Function<Id, Placement> placements, Set<Id> free,
@@ -186,6 +187,13 @@ public final class CardFlow {
         Map<Id, Rect> home = new HashMap<>(rects);
         Set<Id> movable = new HashSet<>(free);
         movable.removeAll(docked);
+        Map<Id, Rect> start = home;
+        if (!docked.isEmpty() && !reserved.isEmpty()) {
+            List<Id> bars = new ArrayList<>(order);
+            bars.removeAll(movable);
+            settle(rects, bars, placements, docked, loose, fixed, screen, 0);
+            start = new HashMap<>(rects);
+        }
         for (int keep = reserved.size(); keep >= Math.max(0, reserved.size() - 1); keep--) {
             List<Rect> clear = new ArrayList<>(fixed);
             clear.addAll(reserved.subList(0, keep));
@@ -194,8 +202,9 @@ public final class CardFlow {
                 hang(rects, free, hang, screen);
                 return;
             }
-            rects.putAll(home);
+            rects.putAll(start);
         }
+        rects.putAll(home);
         settle(rects, order, placements, free, loose, fixed, screen);
     }
 

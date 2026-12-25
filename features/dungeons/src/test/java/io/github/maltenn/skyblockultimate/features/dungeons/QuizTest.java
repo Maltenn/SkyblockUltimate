@@ -103,7 +103,7 @@ class QuizTest {
         harness.ticks(5);
         burst("[STATUE] Oruo the Omniscient: I am Oruo the Omniscient. I have lived many lives. I have learned all there is to know.");
         assertEquals(11.0, values.get(NEXT_IN).orElseThrow());
-        assertEquals("in 11.0s", values.get(CARD).orElseThrow().label());
+        assertEquals("Next in 11.0s", values.get(CARD).orElseThrow().label());
         now = now.plusMillis(9_000);
         harness.ticks(2);
         assertEquals(2.0, values.get(NEXT_IN).orElseThrow());
@@ -118,7 +118,8 @@ class QuizTest {
         now = now.plusMillis(6_000);
         harness.ticks(2);
         assertTrue(values.get(NEXT_IN).isEmpty());
-        assertEquals("Waiting", values.get(CARD).orElseThrow().label());
+        assertEquals("", values.get(CARD).orElseThrow().label());
+        assertFalse(values.get(CARD).orElseThrow().render().toString().contains("Waiting"));
         burst("[STATUE] Oruo the Omniscient: One more question!");
         assertEquals(5.0, values.get(NEXT_IN).orElseThrow());
         harness.accept(tab("10", 2, 1, 0, "Quiz: [✖]"));
@@ -221,6 +222,7 @@ class QuizTest {
         burst(NEXT);
         assertTrue(burst("  Who invented clouds?", "  ⓐ Rick", "  ⓑ Pat", "  ⓒ Bob").stream().allMatch(Decision::keeps));
         assertEquals("unknown", values.get(STATE).orElseThrow());
+        assertEquals("Answer not known", values.get(CARD).orElseThrow().label());
         assertTrue(harness.alerts().getLast().endsWith("Quiz: answer not known"));
         settings.set(UNKNOWN_LINE, false);
         String[] outdated = {NPC + "Question 2 answered correctly!", RICK[0], "  ⓐ Joe", "  ⓑ Bob", "  ⓒ Pat"};

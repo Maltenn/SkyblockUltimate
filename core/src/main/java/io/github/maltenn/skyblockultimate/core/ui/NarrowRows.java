@@ -173,7 +173,9 @@ final class NarrowRows {
         if (value.width > max + SLACK) {
             value = group(layout, measurer, kids.subList(from, n), gap, max, true);
         }
-        float height = beside ? Math.max(name.height, value.height) : name.height + value.height;
+        // A value that goes on under the line before has no name: it leaves no empty line.
+        boolean unnamed = name.width <= SLACK;
+        float height = beside || unnamed ? Math.max(name.height, value.height) : name.height + value.height;
         List<LayoutNode> nodes = new ArrayList<>(n);
         nodes.addAll(name.nodes);
         if (from > at) nodes.add(LayoutNode.leaf(kids.get(at), 0, 0));

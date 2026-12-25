@@ -51,11 +51,11 @@ class CroesusKeysTest {
 
     private static SlotItem run(int slot, String mate, String ago, String status) {
         return icon(slot, "The Catacombs", "Floor VII", "", "Players:", mate + ": Mage (41)", "",
-                "Completed: " + ago + " ago", status);
+                "Completed: " + ago, status);
     }
 
     private static SlotItem taken(int slot, String mate) {
-        return run(slot, mate, "4 minutes", "Opened Chest: Wood");
+        return run(slot, mate, "4 minutes ago", "Opened Chest: Wood");
     }
 
     private static SlotItem chest(int slot, String tier, String drop, String cost, String status) {
@@ -92,8 +92,10 @@ class CroesusKeysTest {
         assertFalse(marked(10));
         assertTrue(marked(11), "never looked into");
         look(11, "600 Coins");
-        page("Croesus", run(10, "Finch", "9 minutes", "Opened Chest: Wood"), taken(11, "River"));
+        page("Croesus", run(10, "Finch", "9 minutes ago", "Opened Chest: Wood"), taken(11, "River"));
         assertFalse(marked(10), "the time on the icon moves on");
+        page("Croesus", run(10, "Finch", "Oct 18, 2026 09:32", "Opened Chest: Wood"), taken(11, "River"));
+        assertFalse(marked(10), "a date instead of an age");
         assertTrue(marked(11), "100 coins of profit");
         settings.set(ChestProfit.KEY_MARGIN, 101L);
         page("Croesus", taken(10, "Finch"), taken(11, "River"));
@@ -105,13 +107,13 @@ class CroesusKeysTest {
 
     @Test
     void theChestTakenLaterNoLongerCounts() {
-        page("Croesus", run(10, "Finch", "4 minutes", "No chests opened yet!"));
+        page("Croesus", run(10, "Finch", "4 minutes ago", "No chests opened yet!"));
         look(10, chest(11, "Wood", "Apple", "900 Coins", ""), chest(12, "Gold", "Gem", "FREE", ""));
         page("Croesus", taken(10, "Finch"));
         assertTrue(marked(10), "Gold is left");
-        page("Croesus", run(10, "Finch", "4 minutes", "Opened Chest: Gold"));
+        page("Croesus", run(10, "Finch", "4 minutes ago", "Opened Chest: Gold"));
         assertFalse(marked(10), "only Wood is left, at a loss");
-        page("Croesus", run(10, "Finch", "4 minutes", "Opened Chest:"));
+        page("Croesus", run(10, "Finch", "4 minutes ago", "Opened Chest:"));
         assertTrue(marked(10), "which one is gone is not known");
     }
 

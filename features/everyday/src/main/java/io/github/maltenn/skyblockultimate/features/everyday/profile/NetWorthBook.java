@@ -29,7 +29,8 @@ final class NetWorthBook {
     private Pattern soulbound;
 
     void pricing(NetWorthPrices pricer) { live = pricer; }
-    private record Saved(int worn, List<Reading> readings) {}
+    /** @param baitPages false in older files, where the Bait Bag was saved over the Fishing Bag's pages */
+    private record Saved(int worn, List<Reading> readings, boolean baitPages) {}
 
     NetWorthBook(Prices prices) { this.prices = prices; }
 
@@ -40,6 +41,8 @@ final class NetWorthBook {
             var saved = JSON.fromJson(json, Saved.class);
             book.worn = saved.worn;
             for (var r : saved.readings) {
+                // Nobody can tell which of the two bags this was. Kept, the Bait Bag would soon count twice.
+                if (!saved.baitPages && r.page != null && r.page.category == FISHING_BAG) continue;
                 book.pages.put(Objects.requireNonNull(r.page), Objects.requireNonNull(r.data));
             }
             return book;
@@ -72,7 +75,7 @@ final class NetWorthBook {
             sheet.parts().stream().filter(part -> part.category() == STORAGE).findFirst().ifPresent(part ->
                     readings.add(new Reading(STORAGE_SUM, new Holding(part.seen(), List.of(), (double) part.value()))));
         }
-        return JSON.toJson(new Saved(worn, readings));
+        return JSON.toJson(new Saved(worn, readings, true));
     }
 
     Map<Category, Holding> holdings() {

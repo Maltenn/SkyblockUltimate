@@ -1,13 +1,13 @@
 # Game texts nobody could prove
 
-The mod waits for 356 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
+The mod waits for 360 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
 stays silent or shows something wrong. One walk with the recorder on settles the most important ones.
 
 <!-- Built by tools/playtest/unproven.py from docs/audits/2026-12-24/text/unproven.tsv. Do not edit by hand. -->
 
 ## The walk
 
-14 stops, about 67 minutes. It can settle 82 texts, 45 of them among the 64 that most players meet.
+14 stops, about 67 minutes. It can settle 81 texts, 43 of them among the 64 that most players meet.
 
 1. Type `/sbu record start`.
 2. Do the stops, in any order. Leave out what you cannot do, and stop whenever you like.
@@ -151,6 +151,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Museum donations | Museum ➜ Weapons, and (2/5) in front on later pages | Open each category of Your Museum, one second page and one search sign (`hub.museum`) | No missing donations beside the page, no suggestions on its search sign |
 | Museum donations | Names and lore of armor sets, donated and not | Open Armor Sets in the Museum (`hub.museum`) | Sets are left out of or wrong in the missing list |
 | Profile viewer | You currently own 1,234 <type> Essence in the essence menus, never recorded | Open a menu that lists your essence, then look at the net worth rows (`hub.profile_networth`) | Essence is missing from your net worth |
+| Bits left to earn | 23 hours, 59 minutes, then 59 minutes, under Cookie Buff in the tab footer (recorded only with days) | Press Tab on the last day of a Booster Cookie and compare the time left (`hub.hud`) | The reminder a day or an hour before the Booster Cookie ends is missing or early |
 | Clock and events | Harvest Feast runs Early Autumn 1 to Late Autumn 31 | Compare the Harvest Feast timer with the in-game calendar (`hub.hud`) | The event timer counts to the wrong day |
 | Active pet and level | Autopet and summon messages with the star of a favourite pet | Make a pet a favourite, then let Autopet equip it and read the chat (`hub.hud`) | The pet card keeps the old pet until the tab list updates |
 | Spooky Festival | 1 Green, 0 Purple (1 pts.) after Your Candy: (the start is proven) | Pick up candy in the festival, then press Tab (`hub.spooky`) | No candy count or points during the festival |
@@ -158,12 +159,11 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Auction price check | Cost: 9,000 coins on Confirm Purchase | Click a Buy It Now item, open Confirm Purchase and cancel (`hub.auction`) | No price comparison on the confirm screen |
 | Auction deals | Bids: 1 bid | Set the filter to Auctions Only and hover one with bids (`hub.ah_browser`) | No bid count on the row |
 | Auction deals | Filtered: and what you searched for | Search for bow in the Auctions Browser (`hub.ah_browser`) | The page does not show or restore the typed search |
-| Auction listing price | Create BIN Auction, and Item price: 5,000 coins on the button or the price icon | Create a BIN auction far under the lowest BIN, up to the button (`hub.auction_sell`) | No question before a BIN far from the market (never a wrong one) |
-| Bazaar order check | Confirm Buy Order, the button Buy Order with Price per unit: and Order: 64x Coal | Set up a buy order at ten times the price, up to its confirm page (`hub.order_guard`) | No question before a mistyped Bazaar order (never a wrong one) |
 | Island chests | SKYBLOCK GUEST | Visit another player's island (`hub.island_chests`) | A visited island counts as your own |
 | Wardrobe overview | Slot 9: Empty / Slot 14: Locked | Open /wardrobe with an empty and a locked slot (`hub.wardrobe`) | The dye colour decides instead, so little breaks |
 | Sack key | Materials of a recipe page as F7 takes them (no recipe page is recorded) | In a recipe page, hover a material and press F7 (`hub.sack_craft`) | F7 on a material asks for the wrong amount or does nothing |
 | Supercraft loss guard | The Supercraft button of a recipe page and its amount (reference mods only, no recipe page with it is recorded) | Open a recipe page with a Supercraft button and hover it while recording (`hub.sack_craft`) | No loss line and no stopped click on a losing craft |
+| Command and warp shortcuts | The server has no command of its own named /b or /e (then ours stays out) | Type /b 1 and /e 1 (`hub.chat`) | /b 3 or /e 2 does something else than open the page |
 | Rare drops and restarts | [Important] This server will restart soon: Scheduled Reboot | Stay on a server until it announces its restart (`hub.chat`) | No alert before a server restarts |
 | Chat filter | Your inventory is full! / [VIP] Player1 has sent you a trade request. | Fill your inventory, and let somebody ask you for a trade (`hub.trade`) | A warning could be filtered away |
 | Craft plan | Supercraft in slot 32 of a recipe page, with the ingredient lines | Open a recipe with Supercraft and set an amount (`hub.supercraft_plan`) | Craft goals and the most you can craft are missing |
@@ -200,7 +200,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Off and done marks | Click to enable! and Click to disable! on the effects in Toggle Potion Effects (recorded on other switches) | Open /effects, then Toggle Potion Effects, with one effect switched off (`events.effects`) | Effects that are off get no red background |
 | Accessory Power (off) | Your Tuning Points: 126 | Talk to Maxwell and open Stats Tuning (`hub.tuning`) | The number of tuning points stays unknown |
 
-### Regulars of one activity (213, 11 off by default)
+### Regulars of one activity (216, 10 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -219,13 +219,17 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Carnival perk planner | 150 Carnival Tokens, alone or after Cost:, in the lore of a perk with tiers left | Open one of the six Carnival perk shops and hover a perk with tiers left (`hub.carnival_perks`) | The next tier's price falls back to the bundled list, a perk that is not in it stays out |
 | Clock and events | What Oringo asks for each Legendary pet, from the wiki; the order is also SkyHanni's | Compare Oringo's shop with the calendar note during a zoo (`hub.calendar_notes`) | A wrong price under the calendar icon |
 | Auction alerts | Bid of 1,000,000 coins placed for Hyperion! / then Bidder: [VIP+] Player1 in its lore | Bid on an auction, then open it again (`hub.auction`) | Your bid is not noted, or does not count as leading |
+| Auction alerts | You have been outbid! or Status: Ended! on an auction in Your Bids | Open Your Bids while somebody has outbid you (`hub.auction`) | No orange mark on an auction somebody outbid you on, no green one on an ended auction |
 | Auction deals | Can buy in: 5s | Hover a listing that is a few seconds old (`hub.ah_browser`) | A new listing shows as ready to buy |
+| Bazaar order check | The sell side only: title Confirm Sell Offer, button Sell Offer, line Selling: 64x Coal (BtrBz; the buy side is recorded) | Set up a sell offer at a tenth of the price, up to its confirm page (`hub.order_guard`) | No question before a mistyped sell offer (never a wrong one) |
 | Cheaper enchanted books | The first lore line of Buy Instantly on a book page is its name and level, "Legion V" (only seen on other products) | Open an ultimate book in the Bazaar and hover Buy Instantly while recording (`hub.bulk_sell`) | No "Combine books" card beside a book |
 | Storage search | Small Backpack ✦ (Slot #9) | Open a backpack whose title has a star, then search in /sbu storage (`hub.storage-search`) | A starred backpack is missing from the storage browser |
 | Storage search | Personal Vault with nothing in it stays without any item for a second | Empty the vault, close it, then search its last item (`hub.storage-search`) | An emptied vault keeps its old items in storage search |
 | Storage search | Title of the Huntaxe's own menu; only the word Huntaxe is known, from SkyOcean | Open your Huntaxe's own menu while recording, then search for the absorbed weapon (`hub.hunting-tools`) | The weapon absorbed by the Huntaxe is not found in /sbu storage |
 | Compactors and Deletors | (1/2) Personal Farming Compactor and the line ENABLED under an item | Open the compactor of one skill, look at every page, then hover it (`hub.compactor`) | The compactor of a skill keeps saying Open it once, or No enabled items seen |
 | Bazaar price graph | Titles of stat pages other than Flat Bonuses and Additive Buffs | Open /stats, click a stat and open every page behind it (`hub.menus`) | Bazaar cards open beside a stats page |
+| Enchantment tooltips | Hover of an item in chat (/show): first line is the item's name | Hover an item that somebody shows in chat with /show (`hub.tooltips`) | The tooltip of an item shown in chat stays unchanged |
+| Slot labels | Click to enable! as the last lore line of a line that is off in a tab widget's settings | Open the settings of one tab widget with /tab and switch a line off (`hub.tooltips`) | Lines that are off get no cross in the widget settings, lines that are on keep their tick |
 | Ability cooldowns | Item lore in a dungeon shows the full cooldown, not the one already shortened for a Mage | As Mage compare an ability's Cooldown line in the run with the one in the Hub (`hub.abilities`) | A Mage's ability timers end too early |
 | Command and warp shortcuts | /warp trees, foraging, canyon, spring, deeper, mound, dragon and sepulture | Type each /warp once (`hub.chat`) | A completed or short command answers with an unknown destination |
 | Command and warp shortcuts | /atoll, /torrhus and /springs warp there | Type /atoll, /torrhus and /springs once each (`hub.chat`) | Short commands for the newest islands fail |
@@ -244,6 +248,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Power Stones | Click to select power! / Combat level required: XXV | Open Accessory Bag Thaumaturgy and hover a power you can pick and one you cannot (`hub.power_stones`) | A power that can be chosen reads as not chosen; a missing level goes unnoticed |
 | Stonks Auction | Stonks Auction page and its bid lines | Open the Stonks Auction and compare rank and bid (`hub.stonks`) | The rank and bid estimate are missing |
 | Fame rank | Fame ranks above the one we recorded | Open the Community Shop on a profile with a high rank (`hub.fame`) | Wrong fame to the next rank |
+| Your XP beside level costs | A price such as 45 Exp Levels in the Enchanting Table and the Anvil (only Apply Cost was recorded) | Hover an enchantment in the Enchanting Table (`hub.anvil`) | Your own level is not shown under the price |
 | Slot labels | The name of the middle slot of an idle Brewing Stand | Open an idle Brewing Stand and hover its middle slot (`hub.brewing`) | An idle stand may show the brewing panel |
 | Slot labels | A time in the name of the Brewing Stand's progress slot, such as 12s | Hover the middle slot of a Brewing Stand while it brews (`hub.brewing`) | No time on the slot and no brewing panel |
 | Slayer reminders | There is no reception in here! / Seems like it's not picking up! | Call Maddox somewhere without reception (`combat.slayer_start`) | A failed call to Maddox is not noticed |
@@ -340,8 +345,6 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Dungeon teammates | Ultimate: 17s or Ultimate: READY under a teammate in the tab list (only N/A was captured) | Open the tab list in a party run after a teammate used the ultimate (`dungeons.run`) | Ult ready and the seconds never show on the team card |
 | Blood room | ﴾ <icon> The Watcher ﴿ on his name tag | Compare Mobs left with the mobs in the Blood room (`dungeons.blood_camp`) | Mobs left counts him as one more mob to kill |
 | Crypts left | Crypts per room from Odin's list, such as 34 in Admin | Count the crypts in one room and compare with the card (`dungeons.blood_camp`) | The number of crypts left in a room is wrong |
-| Speedrun role | Alex picked up an Energy Crystal! 1/2 Energy Crystals are now active! [BOSS] Maxor: THAT BEAM! IT HURTS! IT HURTS!! | Record Maxor's phase on F7 while somebody carries the crystals (`dungeons.speedrun_role`) | No reminder to place Maxor's crystal |
-| F7 boss timers | [BOSS] Storm: Oof / Ouch, that hurt! | Crush Storm under a pillar and look at the count (`dungeons.boss_phases`) | Storm's crushes are not counted |
 | Boss phases | Wish is ready to use! Press DROP to activate it! | Play Healer and record the line when Wish is ready (`dungeons.boss_phases`) | A Healer gets no reminder that Wish is ready at the boss |
 | Livid finder | [BOSS] Azure Livid: Wrong one! / [BOSS] Livid: Oh my shadows! / the health sign after Livid 7M | Fight Livid on Floor 5 and hit a wrong one once (`dungeons.livid`) | Little: the wool still decides and other lines start the fight |
 | Dungeon map | The colour of a Fairy door on the map | Open the map in a run with a Fairy room and compare the doors (`dungeons.map`) | The Fairy door is drawn as a normal door |
@@ -391,6 +394,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Gift tracker | The green sign over a player you have not gifted; SkyHanni names it but only uses the red one | Hold a gift in a crowd and look for signs over players (`events.gifts`) | A wrong tick stays on a player |
 | Share rare Diana mobs | [SBO] Took 12s to kill the Minos Inquisitor! and other mods' lines | Stay in a party with an SBO or SkyHanni user during Diana (`events.diana`) | A shared mob's mark stays until it runs out |
 | Diana's burrows | Ancestral Spade and Archaic Spade (Deific is proven) | Hold each spade (`events.diana`) | The spade is not recognised by name |
+| Diana's burrows | A spade cast shows no particles at all at a low /pq setting | Turn the particle setting down with /pq, cast the spade a few times far from any burrow, then set /pq extreme and cast again (`events.diana_spade`) | The hint to raise the particle setting does not come, or comes without a reason |
 | Diana's burrows | You dug out a Griffin Burrow! (1/4), Poof! You have cleared your griffin burrows!, ☠ You were killed by Minos Hunter. | Dig one chain, clear the burrows and die once (`events.diana_chains`) | Burrow marks and chains stay or vanish wrongly |
 | Diana odds | Chances of the creatures, taken from the wiki | Not shown in the game: compare many burrows (`events.diana_rates`) | Wrong odds |
 | Diana odds | Magic Find and Tracking in the stats widget of the tab list | Turn Magic Find and Tracking on in the tab list (`events.diana_rates`) | Diana odds ask for the stats menu |
@@ -412,13 +416,12 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Chat filter (off) | The same lines for Pickobulus, Maniac Miner and the other pickaxe abilities (only Mining Speed Boost is known) | Turn on the pickaxe ability category and use Pickobulus (`hub.chat`) | Those lines stay in chat with the category on |
 | Player tags (off) | [179] [MVP+] Name <badge>: hi, what stands between the name and the colon | Tag an Ironman player and read their next public message (`hub.player_tags`) | A tagged player has no tag in chat |
 | Minion storage (off) | A placed minion is an armor stand with a head at the place that was clicked | Turn labels on, open a minion, close it, then pick it up (`hub.minion_labels`) | The label goes away or stays after the minion was picked up |
-| Damage numbers (off) | Your Implosion hit 3 enemies for 1,234,567.8 damage. | Hit several mobs with Implosion or a Spirit Sceptre (`combat.mobs`) | The Damage card names no ability |
 | Arachne fight (off) | ... placed an Arachne's Calling! (1/4) to (3/4) | Watch four Callings being placed (`combat.arachne_chat`) | Other players' first three Callings are not hidden (quiet_outside) |
 | Treasure chests (off) | minecraft:block.chest.open, pitch 1, at the middle of the chest | Mute both chest sounds and open three powder chests (`mining.hollows-chest-sounds`) | The opening chord starts before it is muted |
 | Hollows gem veins (off) | 5,338 vein blocks from an old list | Mine for a while in the Precursor Remnants and compare (`mining.hollows-veins`) | Marks on places without a vein |
 | Chat filter (off) | Follow the arrows! and Follow the arrows to find the treasure! (do both exist?) | Dig a treasure burrow with Diana (`events.diana_loot`) | One spade line stays in chat |
 
-### Rare or end-game (79, 5 off by default)
+### Rare or end-game (80, 5 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -449,7 +452,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Summons | Player1's Tank Zombie 2.1M | Summon a necromancy mob (`combat.summons`) | Summons are not counted |
 | Barn clues | '[NPC] Treasure Hunter: ✆ ...' and '[NPC] Hungry Hiker: ✆ ...' when called by phone | Call the Treasure Hunter or Hungry Hiker with an Abiphone (`combat.barn_clues`) | No clue from a phone call; talking to the NPC still works |
 | Sea creature collection | The Sea Emperor arises from the depths. (caught in the Hub) | Catch a Sea Emperor in the Hub, if it still exists (`fishing.rare`) | That catch is not counted |
-| Rare creature highlights, Sea creature fights | Name tag Jawbus Follower beside Lord Jawbus | Bring Lord Jawbus below 60% health and kill his followers (`fishing.fishing_cues`) | The shield and its followers are not shown |
+| Rare creature highlights, Sea creature fights | Lord Jawbus takes no damage at 60, 40 and 20 percent until his followers, first seen within 8 blocks, are dead | Bring Lord Jawbus below 60% health and kill his followers (`fishing.fishing_cues`) | The shield is announced at the wrong health, or its end is wrong |
 | Slugfish timer | The quest line keeps its cross until the reward is claimed | Take the Slugfish quest, catch it and look at the tab list before handing it in (`fishing.fishing_cues`) | The timer stays or leaves too early during the quest |
 | Nessie and Puddle Jumper | RIBBIT / COME AND GET ME! / Wow! You caught me! / Wow! You're a master jumper! Here's a bonus; on me! | Catch a Puddle Jumper on the Lotus Atoll and finish the ride (`fishing.creature_routes`) | No hop or wait call, and the route does not end by itself |
 | Short catch messages | Woah! A Double Hook! | Fish until a double hook (`fishing.compact_catch`) | This wording is not counted as a double hook |
@@ -473,11 +476,12 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Dungeon quiz | How a vote is written, other than "Player1 thinks the answer is ⓐ" | Vote in a Quiz room with a teammate (`dungeons.puzzles`) | A wrong vote by a teammate gets no warning |
 | M7 relics | Ids ending in _KING_RELIC and the cauldron or anvil each goes to | Carry one relic to its cauldron on M7 (`dungeons.relics`) | No beam on the cauldron and no time |
 | M7 dragons | Flame particles and statue places before each dragon | Watch two dragons spawn on M7 (`dungeons.m7_dragons`) | No timer or box before a dragon appears |
+| M7 relics | Where each relic appears | Look at the relic marks after Necron in M7 (`dungeons.m7_dragons`) | Marks stay on a relic that is gone or stand in the wrong place |
 | M7 dragons | [BOSS] Wither King: Oh, this one hurts! / I have more of those. / My soul is disposable. | Kill a dragon at its statue in M7 (`dungeons.m7_dragons`) | A counted kill may be called missed |
-| M7 relics | Player1 picked the Corrupted Green Relic!, and where each relic appears | Look at the relic marks after Necron in M7 (`dungeons.m7_dragons`) | Marks stay on a relic that is gone or stand in the wrong place |
 | Ashfang fight | ☠ You were killed by Ashfang. (the form is known, not with this name) | Die to Ashfang once (`crimson.ashfang`) | A lost fight is not closed at once |
 | Ability areas | Casting Spell: Ichor Pool! | Cast Ichor Pool with a Hollow Wand while looking away from your feet (`crimson.ichor_pool`) | No ring, or a ring beside the pool |
 | Dojo tests | -10 pts on a zombie that costs points | Play the Test of Force and look at a zombie that costs points (`crimson.dojo`) | Force guide marks zombies that cost points as good ones |
+| Kuudra overview | Crates 178 ticks after the start line, building 102 after the thanks, swallowed 35 ticks after the title 1 | Watch the short waits on the card in one Kuudra run, best as the stunner (`crimson.kuudra_stunner`) | A countdown on the Kuudra card ends too early or too late |
 | Kuudra overview | You purchased Human Cannonball! and the titles 3, 2, 1; the three pods | Buy Human Cannonball in a tier 3 or higher Kuudra run and break a pod (`crimson.kuudra_stunner`) | No swallow countdown for the stunner, or a mark beside the pod |
 | Yes and No prompts | Queue again for Kuudra? [Requeue] | Finish a Kuudra run (`crimson.kuudra`) | No key prompt for a requeue |
 | Kuudra pearl throws | Standing places from Skyblocker | Stand on each spot in one Kuudra run (`crimson.kuudra`) | Marks off by a few blocks |
@@ -500,7 +504,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Fire Sale (off) | A stock without k, such as 1,234/2000 | Look at the tab list during a sale of fewer than 1,000 items (`hub.fire_sale`) | A small sale shows no stock |
 | Quiet Slayer fights (off) | The game's own wolf sounds in a Wolf fight | Mute wolf sounds and fight a Wolf boss (`combat.slayer_cleanup`) | Wolf sounds stay loud |
 | Hide far Sludges (off) | The name Sludge and the commission Sludge Slayer: 12% | Turn it on in the Jungle with and without the commission (`mining.sludge_crowd`) | Sludges are not thinned out, or also during the commission |
-| Kuudra overview (off) | Alex recovered a Fuel Cell and charged the Ballista! (40%) / ☠ You were killed by Kuudra Follower. | Turn on Who did what and finish one Kuudra run (`crimson.kuudra_stunner`) | Fuel or deaths are missing after the run |
+| Kuudra overview (off) | Alex recovered a Fuel Cell and charged the Ballista! (40%) | Turn on Who did what and finish one Kuudra run (`crimson.kuudra_stunner`) | Fuel is missing after the run |
 
 ## When something is settled
 

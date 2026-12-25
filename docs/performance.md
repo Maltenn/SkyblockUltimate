@@ -1466,6 +1466,7 @@ them, so the Banker is not buried under a crowd. It works on every island except
   you and the NPC still takes it. Step aside as before.
 - Your party always stays. It asks Hypixel's own party packet once per lobby and hides nobody before the answer, or for two seconds.
 - We know no friends list, so friends outside your party are hidden like others.
+- A nicked player stays drawn, so somebody of your party who is nicked is never hidden by mistake.
 
 ## Horsezooka (`performance.horsezooka`)
 

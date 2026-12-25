@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
@@ -185,6 +186,28 @@ class CardFlowTest {
         r = PlacementResolver.resolve(placements::get, sizes, Set.of(), SCREEN, Map.of());
         CardFlow.flow(r, List.of(A, B, C), placements::get, Set.of(A, B, C), Set.of(), Set.of(), List.of(), List.of(chat), id -> 0, SCREEN);
         assertFalse(r.get(A).intersects(r.get(B)) || r.get(B).intersects(r.get(C)) || r.get(A).intersects(r.get(C)), r.toString());
+    }
+
+    /** The level bar and the extra stats both start beside the hotbar's right end: reserved places do not freeze them there. */
+    @Test
+    void cardsDockedToTheBarsStillMakeRoomForEachOtherAndForPlacedOnes() {
+        Rect bars = new Rect(60, 70, 80, 30);
+        Map<VanillaElement, Rect> vanilla = Map.of(VanillaElement.HOTBAR, new Rect(60, 88, 80, 12),
+                VanillaElement.EXPERIENCE_BAR, new Rect(60, 82, 80, 4));
+        card(A, 40, 14, new Placement(new Placement.Target.Vanilla(VanillaElement.HOTBAR), Anchor.TOP_RIGHT, Anchor.BOTTOM_LEFT, 4, -4, 1));
+        card(B, 40, 10, new Placement(new Placement.Target.Vanilla(VanillaElement.EXPERIENCE_BAR), Anchor.CENTER_RIGHT, Anchor.CENTER_LEFT, 6, 0, 1));
+        Map<Id, Rect> r = PlacementResolver.resolve(placements::get, sizes, Set.of(), SCREEN, vanilla);
+        Rect home = r.get(A);
+        CardFlow.flow(r, List.of(A, B), placements::get, Set.of(A, B), Set.of(A, B), Set.of(), List.of(), List.of(bars), id -> 0, SCREEN);
+        assertFalse(r.get(A).intersects(r.get(B)), r.toString());
+        assertEquals(home, r.get(A), "the first one stays with the bars");
+
+        // The player put B there: A, still at its default spot, makes room.
+        r = PlacementResolver.resolve(placements::get, sizes, Set.of(), SCREEN, vanilla);
+        Rect placed = r.get(B);
+        CardFlow.flow(r, List.of(A, B), placements::get, Set.of(A), Set.of(A), Set.of(), List.of(), List.of(bars), id -> 0, SCREEN);
+        assertFalse(r.get(A).intersects(r.get(B)), r.toString());
+        assertEquals(placed, r.get(B));
     }
 
     @Test
