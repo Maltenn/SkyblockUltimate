@@ -77,9 +77,9 @@ public final class SlayerTracker implements Feature {
     public static final Setting<Boolean> SPAWN_ALERT = Setting.toggle("combat.slayer.spawn_alert", true);
     public static final Setting<Boolean> SPAWN_SOON = Setting.toggle("combat.slayer.spawn_soon", true);
     public static final Setting<Long> SPAWN_SOON_PERCENT =
-            Setting.wholeNumber("combat.slayer.spawn_soon_percent", 85, 50, 99).onlyIf(SPAWN_SOON);
+            Setting.wholeNumber("combat.slayer.spawn_soon_percent", 85, 50, 99);
     public static final Setting<Long> SPAWN_SOON_SECONDS =
-            Setting.wholeNumber("combat.slayer.spawn_soon_seconds", 10, 0, 300).onlyIf(SPAWN_SOON);
+            Setting.wholeNumber("combat.slayer.spawn_soon_seconds", 10, 0, 300);
     public static final Setting<Long> SPAWN_SOON_KILLS =
             Setting.wholeNumber("combat.slayer.spawn_soon_kills", 2, 0, 100);
     /** One line after a boss while a menu has shown that this meter has no drop selected. */

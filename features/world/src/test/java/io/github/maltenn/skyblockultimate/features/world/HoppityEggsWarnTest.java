@@ -264,4 +264,10 @@ class HoppityEggsWarnTest {
     }
 
     private io.github.maltenn.skyblockultimate.api.setting.Settings settings() { return game.kernel().settings(); }
+
+    /** The trigger world.hoppity_egg_wasting goes by these minutes too, for the player's own rules. */
+    @Test
+    void theMinutesCountWithoutTheLine() {
+        assertEquals(java.util.List.of(), HoppityEggs.WARN_MINUTES.needs());
+    }
 }
