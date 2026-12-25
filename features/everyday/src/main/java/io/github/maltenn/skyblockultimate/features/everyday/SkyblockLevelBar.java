@@ -125,6 +125,8 @@ public final class SkyblockLevelBar implements Feature {
         if (!state.fresh()) {
             state.clear();
             if (profile != null && settings.get(SAVED)) tracker.label(LABEL).ifPresent(state::restore);
+        } else if (profile != null && settings.get(SAVED)) {
+            tracker.label(LABEL).ifPresent(state::complete);
         }
         publish(true);
     }

@@ -15,6 +15,13 @@ import org.junit.jupiter.api.TestFactory;
 
 class FishingPatternsTest {
     @Test
+    void theGameWritesTwoArticlesBeforeSomeShards() {
+        var match = FishingPatterns.CATCH.compiled().matcher("GOOD CATCH! You caught an a Shinyfish Shard!");
+        assertTrue(match.matches());
+        assertEquals("Shinyfish Shard", match.group("item"));
+    }
+
+    @Test
     void blazingVolcanoArea() {
         var catalog = new PatternCatalog();
         var area = TrophySpotSignals.VOLCANO;

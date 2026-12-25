@@ -111,7 +111,7 @@ class HoppityRabbitsTest {
             assertEquals(30L, values.get(WAIT).orElseThrow());
             advance(7);
             factory(total);
-            assertTrue(panel().contains("0:23"));
+            assertTrue(panel().contains("23s"));
             show(null);
             assertTrue(values.get(WAIT).isEmpty());
             factory(pane);
@@ -231,6 +231,22 @@ class HoppityRabbitsTest {
     private MenuItem timer() {
         return head(51, "Rabbit Hitman", "Available eggs: 5", "Purchased slots: 15/28",
                 "Slot cooldown: 2s", "All slots in: 2s");
+    }
+
+    @Test
+    void aFactoryOpenedBeforeTheProfileIdKeepsTheSlotCosts() {
+        String id = "00000000-0000-0000-0000-000000000001";
+        game.warp("mini1A", "hub", "Apple", id);
+        show("Rabbit Hitman", head(4, "Rabbit Hitman", "Available eggs: 14", "Purchased slots: 15/28"),
+                head(12, "Slot", "Cost 20,000,000 Coins"), head(13, "Slot", "Cost", "10,000,000 Coins"));
+        assertEquals(30000000, values.get(COST).orElseThrow());
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2B", "SKYBLOCK", null, "hub", null));
+        factory(head(30, "Rabbit Hitman", "Available eggs: 11", "Purchased slots: 15/28"));
+        profile(1);
+        assertEquals(11, values.get(EGGS).orElseThrow());
+        assertEquals(30000000, values.get(COST).orElseThrow());
     }
 
     @Test

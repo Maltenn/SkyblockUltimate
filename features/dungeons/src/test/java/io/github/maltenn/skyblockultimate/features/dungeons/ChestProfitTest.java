@@ -216,4 +216,53 @@ class ChestProfitTest {
         values.publish(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues.SERVER).set("mini2");
         assertTrue(values.get(BEST).isEmpty());
     }
+
+    @Test
+    void marksTheRerollOfAGoodChest() {
+        game.prices().lowestBin("A", 6_000_000).bazaar("ESSENCE_WITHER", 6000, 5000);
+        run("");
+        page("Gold Chest", item(1, "Wither Essence x8"), item(31, "Open Reward Chest", "FREE"), item(32, "Reroll Chest"));
+        assertFalse(panel().contains("Keep this"));
+        assertTrue(decoration(state.menu().orElseThrow(), 32).isEmpty(), "a poor chest may be rerolled");
+        run("");
+        page("Wood Chest", item(1, "Wither Essence x800"), item(31, "Open Reward Chest", "FREE"), item(32, "Reroll Chest"));
+        assertTrue(panel().contains("Wood"));
+        assertEquals(4_000_000L, values.get(OPEN_PROFIT).orElseThrow());
+        assertTrue(decoration(state.menu().orElseThrow(), 32).isEmpty());
+        settings.set(KEEP_FROM, 4_000_000L);
+        assertTrue(decoration(state.menu().orElseThrow(), 32).orElseThrow().highlight().isPresent());
+        assertTrue(panel().contains("Keep this"));
+        settings.set(KEEP_FROM, 0L);
+        assertTrue(decoration(state.menu().orElseThrow(), 32).isEmpty());
+        assertFalse(panel().contains("Keep this"));
+    }
+
+    @Test
+    void starsWhatThePlayerWaitsFor() {
+        settings.set(FAVORITES, "Pear, Wither Essence");
+        Menu menu = run("");
+        assertEquals("★", decoration(menu, 11).orElseThrow().corner().orElseThrow());
+        assertTrue(decoration(menu, 12).orElseThrow().corner().isEmpty());
+        assertTrue(panel().contains("★"));
+        page("Gold Chest", item(1, "Wither Essence x8"), item(31, "Open Reward Chest", "FREE"), item(32, "Reroll Chest"));
+        Menu open = state.menu().orElseThrow();
+        assertTrue(panel().contains("Keep this"), "whatever it is worth");
+        assertEquals("★", decoration(open, 1).orElseThrow().corner().orElseThrow());
+        assertTrue(decoration(open, 32).orElseThrow().highlight().isPresent());
+    }
+
+    @Test
+    void npcProfilesCountNpcPrices() {
+        game.prices().lowestBin("A", 100).valuation(io.github.maltenn.skyblockultimate.api.price.Valuation.NPC);
+        run("");
+        assertTrue(values.get(INCOMPLETE).orElseThrow(), "no NPC price is unknown, not the market's");
+        game.prices().npc("A", 25);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        assertTrue(panel().contains("NPC"));
+        assertEquals("Wood", values.get(BEST).orElseThrow());
+        assertEquals(15L, values.get(BEST_PROFIT).orElseThrow());
+        settings.set(PRICE, "sell");
+        assertFalse(panel().contains("NPC"));
+        assertEquals(140L, values.get(BEST_PROFIT).orElseThrow());
+    }
 }

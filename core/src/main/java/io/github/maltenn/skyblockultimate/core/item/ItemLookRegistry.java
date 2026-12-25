@@ -4,7 +4,6 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 
 import com.google.gson.Gson;
 import io.github.maltenn.skyblockultimate.api.item.ItemLooks;
-import io.github.maltenn.skyblockultimate.core.storage.AtomicFiles;
 import io.github.maltenn.skyblockultimate.core.storage.SaveSlot;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -53,7 +52,7 @@ public final class ItemLookRegistry implements ItemLooks {
         drawable = models;
         suggestions = complete;
         try {
-            var saved = AtomicFiles.read(file, bytes -> decode(bytes) != null);
+            var saved = saves.read(file, bytes -> decode(bytes) != null);
             saved.ifPresent(bytes -> replace(decode(bytes)));
             if (saved.isEmpty() && Files.exists(file)) {
                 problems.accept("Item looks could not be read; none loaded");

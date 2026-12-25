@@ -37,6 +37,7 @@ final class TeleportLog {
     }
 
     Optional<Pad> start() {
+        if (layout.start() != null) return Optional.of(layout.start());
         return stood.stream().filter(layout.centre()::contains).findFirst();
     }
 
@@ -61,6 +62,25 @@ final class TeleportLog {
         var ray = new HashSet<>(along);
         ray.remove(arrival);
         if (!ray.isEmpty()) rays.add(Set.copyOf(ray));
+    }
+
+    /** The pad to take in the cell of {@code at} when the answer is in another one. */
+    Optional<Pad> next(Pad at, double yaw, Answer answer) {
+        if (layout.centre().contains(at)) return Optional.empty();
+        var cell = layout.pads().stream()
+                .filter(p -> !p.equals(at) && !layout.centre().contains(p) && TeleportPads.sameCell(p, at)).toList();
+        if (answer.pad().filter(p -> p.equals(at) || cell.contains(p)).isPresent()) return Optional.empty();
+        // A pad already seen to lead there, then one that may be the answer, then the one most in view.
+        return answer.pad().flatMap(goal -> cell.stream().filter(p -> destination(p)
+                        .filter(to -> TeleportPads.sameCell(to, goal)).isPresent()).findFirst())
+                .or(() -> cell.stream().filter(p -> !used.contains(p))
+                        .min(Comparator.comparing((Pad p) -> !candidates.contains(p))
+                                .thenComparingDouble(p -> turn(at, p, yaw))));
+    }
+
+    private static double turn(Pad from, Pad to, double yaw) {
+        double angle = Math.toDegrees(Math.atan2(from.x() - to.x(), to.z() - from.z()));
+        return Math.abs(Math.IEEEremainder(angle - yaw, 360));
     }
 
     Set<Pad> used() { return Set.copyOf(used); }

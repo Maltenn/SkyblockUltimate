@@ -11,12 +11,20 @@ import java.util.OptionalInt;
  * @param skin the base64 {@code textures} property of a player head, if the item is one
  * @param dyeColor the RGB colour of dyed leather armour, if any
  * @param glint whether the item shows the enchantment glint
+ * @param model the item model Hypixel's resource pack has for it, such as
+ *              {@code hypixel_skyblock:item/...}; only of use while that pack is loaded
  */
-public record ItemAppearance(String item, Optional<String> skin, OptionalInt dyeColor, boolean glint) {
+public record ItemAppearance(String item, Optional<String> skin, OptionalInt dyeColor, boolean glint,
+                             Optional<String> model) {
     public ItemAppearance {
         Objects.requireNonNull(item);
         Objects.requireNonNull(skin);
         Objects.requireNonNull(dyeColor);
+        Objects.requireNonNull(model);
+    }
+
+    public ItemAppearance(String item, Optional<String> skin, OptionalInt dyeColor, boolean glint) {
+        this(item, skin, dyeColor, glint, Optional.empty());
     }
 
     public static ItemAppearance of(String item) {

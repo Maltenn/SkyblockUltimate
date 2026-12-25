@@ -71,7 +71,7 @@ public final class Blessings implements Feature {
             boolean known = clock.floor() != null;
             if (clock.update(DungeonText.lines(event.sidebar())) && known) reset();
         });
-        context.on(ProfileChanged.class, ignored -> reset());
+        ProfileSwitch.on(context, this::reset);
         serverKnown = values.get(SkyblockValues.SERVER).isPresent();
         context.own(values.observe(SkyblockValues.SERVER, server -> {
             // The first sidebar can arrive after Tab and establishes the server baseline.

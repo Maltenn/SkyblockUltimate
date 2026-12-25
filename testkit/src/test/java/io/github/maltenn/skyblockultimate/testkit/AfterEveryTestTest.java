@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureDescriptor;
@@ -13,15 +14,26 @@ import io.github.maltenn.skyblockultimate.api.feature.RulesRating;
 import io.github.maltenn.skyblockultimate.api.feature.Scope;
 import io.github.maltenn.skyblockultimate.api.feature.Told;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.ProfileSwitch;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.BiConsumer;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -33,7 +45,10 @@ class AfterEveryTestTest {
     private Instant now = Instant.EPOCH;
 
     private ReplayHarness game(Feature feature) {
-        var descriptor = new FeatureDescriptor(FEATURE, Scope.islands("hub"), RulesRating.SAFE, true, () -> feature);
+        return game(new FeatureDescriptor(FEATURE, Scope.islands("hub"), RulesRating.SAFE, true, () -> feature));
+    }
+
+    private ReplayHarness game(FeatureDescriptor descriptor) {
         return ReplayHarness.withServices(folder, () -> now,
                         new ModuleDescriptor(Id.of("test"), Set.of(), List.of(descriptor)))
                 .accept(new Facts.HypixelHello("PRODUCTION"))
@@ -61,6 +76,22 @@ class AfterEveryTestTest {
     }
 
     @Test
+    @NoWarpAfter("breaks on purpose")
+    void aFeatureThatCannotBeSwitchedOnAgainFails() {
+        var warps = new AcrossWarps<>(AtomicBoolean::new);
+        var game = game(context -> {
+            var values = context.service(Values.class);
+            var settings = context.service(Settings.class);
+            if (warps.of(values).get()) throw new IllegalStateException("still off");
+            context.own(() -> {
+                if (!settings.get(Setting.toggle(FEATURE.value() + ".enabled", true))) warps.of(values).set(true);
+            });
+        });
+        var error = assertThrows(AssertionError.class, () -> AfterEveryTest.check(game));
+        assertTrue(error.getMessage().contains("switching off and on"), error.getMessage());
+    }
+
+    @Test
     void oldOrFinishedNewsIsNewsAgain() {
         var game = game(context -> {
             var news = TOLD.open(context);
@@ -82,5 +113,107 @@ class AfterEveryTestTest {
         });
         var error = assertThrows(AssertionError.class, () -> AfterEveryTest.check(game));
         assertTrue(error.getMessage().contains("damaged"), error.getMessage());
+    }
+
+    private static final ValueKey<String> PLACE = ValueKey.of("test.place", String.class);
+
+    /** Reads the place off the tab list, and forgets it when {@code forget} says so. */
+    private ReplayHarness place(BiConsumer<FeatureContext, Runnable> forget) {
+        var game = game(context -> {
+            var place = context.own(context.service(Values.class).publish(PLACE));
+            context.on(TabWidgetChanged.class, change -> change.widget().ifPresent(w -> place.set(w.header())));
+            forget.accept(context, place::clear);
+        });
+        return game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY,
+                List.of(GameText.of("Info"), GameText.of("Area: Hub"))));
+    }
+
+    @Test
+    @NoWarpAfter("forgets on purpose")
+    void forgettingTheTabListWhenTheIdComesFails() {
+        var game = place((context, clear) -> context.own(context.service(Values.class)
+                .observe(SkyblockValues.PROFILE_ID, id -> clear.run())));
+        var error = assertThrows(AssertionError.class, () -> AfterEveryTest.check(game));
+        assertTrue(error.getMessage().contains("test.place is null instead of"), error.getMessage());
+    }
+
+    @Test
+    void forgettingItOnARealSwitchPasses() {
+        var game = place(ProfileSwitch::on);
+        assertTrue(game.session().values().get(PLACE).isPresent());
+        assertDoesNotThrow(() -> AfterEveryTest.check(game));
+        game.accept(new Facts.Chat(GameText.of("You are playing on profile: Pear"), false));
+        assertTrue(game.session().values().get(PLACE).isEmpty());
+    }
+
+    private static final ValueKey<Long> RUNS = ValueKey.of("test.runs", Long.class);
+
+    @Test
+    @NoWarpAfter("ignores the reset on purpose")
+    void anAmountLeftAfterATrackerResetFails() {
+        var game = game(context -> {
+            Tracker tracker = context.service(Trackers.class).tracker(FEATURE);
+            context.own(context.service(Values.class).publish(RUNS)).set((long) tracker.session("runs"));
+        });
+        game.services().trackers().tracker(FEATURE).add("runs", 3);
+        var error = assertThrows(AssertionError.class, () -> AfterEveryTest.check(game));
+        assertTrue(error.getMessage().contains("test.runs = 3"), error.getMessage());
+    }
+
+    @Test
+    void anAmountThatFollowsTheResetPasses() {
+        var game = game(context -> {
+            Tracker tracker = context.service(Trackers.class).tracker(FEATURE);
+            var runs = context.own(context.service(Values.class).publish(RUNS));
+            Runnable show = () -> runs.set((long) tracker.session("runs"));
+            show.run();
+            context.own(tracker.onReset(show));
+            context.own(context.service(Values.class).observe(SkyblockValues.PROFILE_ID, id -> show.run()));
+        });
+        game.services().trackers().tracker(FEATURE).add("runs", 3);
+        assertDoesNotThrow(() -> AfterEveryTest.check(game));
+    }
+
+    @Test
+    void whatEveryWarpChangesIsNotBlamedOnTheReset() {
+        var game = game(context -> {
+            Tracker tracker = context.service(Trackers.class).tracker(FEATURE);
+            tracker.add("visits", 1);
+            context.own(context.service(Values.class).publish(RUNS)).set((long) tracker.total("visits"));
+        });
+        assertDoesNotThrow(() -> AfterEveryTest.check(game));
+    }
+
+    @Test
+    @NoWarpAfter("keeps the other profile's total on purpose")
+    void aTotalOfTheProfileBeforeFails() {
+        var game = game(context -> {
+            Tracker tracker = context.service(Trackers.class).tracker(FEATURE);
+            context.own(context.service(Values.class).publish(RUNS)).set((long) tracker.total("runs"));
+        });
+        game.services().trackers().tracker(FEATURE).replace("runs", 3);
+        var error = assertThrows(AssertionError.class, () -> AfterEveryTest.check(game));
+        assertTrue(error.getMessage().contains("profile before") && error.getMessage().contains("test.runs = 3"),
+                error.getMessage());
+    }
+
+    @Test
+    @NoWarpAfter("breaks on purpose")
+    void aSettingWhoseEndBreaksTheFeatureFails() {
+        Setting<Long> size = Setting.wholeNumber("test.boss.size", 4, 0, 8);
+        Setting<String> names = Setting.text("test.boss.names", "Boss");
+        for (Setting<?> broken : List.of(size, names)) {
+            Feature feature = context -> {
+                Settings settings = context.service(Settings.class);
+                context.own(settings.onChange(broken, value -> {
+                    if (value instanceof Long number) assertTrue(100 / number > 0);
+                    else Pattern.compile((String) value);
+                }));
+            };
+            var descriptor = new FeatureDescriptor(FEATURE, Scope.islands("hub"), RulesRating.SAFE, true, () -> feature,
+                    () -> List.of(broken));
+            var error = assertThrows(AssertionError.class, () -> AfterEveryTest.check(game(descriptor)));
+            assertTrue(error.getMessage().contains("setting"), error.getMessage());
+        }
     }
 }

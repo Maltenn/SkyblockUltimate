@@ -91,7 +91,7 @@ class RecipeBookModelTest {
         open("blade");
         assertEquals(2, slot(10).count());
         assertEquals("GEM", slot(30).skyblockId().orElseThrow());
-        assertEquals("1/2", slot(49).name());
+        assertEquals("Page 1/2", slot(49).name());
         assertEquals(List.of("Cost 300", "Sells 400", "Profit 95", "Missing: 3 items"), slot(40).lore());
         assertEquals(95.0, viewed.getFirst().get("profit"));
         assertEquals(0, details.missing(Map.of("GEM", 3L), Map.of("GEM", 3L)));
@@ -102,7 +102,7 @@ class RecipeBookModelTest {
         menu.click(51, 0);
         assertTrue(slot(40).lore().contains("Can make now"));
         menu.click(53, 0);
-        assertEquals("2/2", slot(49).name());
+        assertEquals("Page 2/2", slot(49).name());
         assertTrue(slot(40).lore().containsAll(List.of("6h", "Cost ?")));
         assertFalse(viewed.getLast().containsKey("profit"));
         menu.click(45, 0);
@@ -111,19 +111,19 @@ class RecipeBookModelTest {
 
     @Test void pagingFilterUsesAndZeroRows() {
         open("test");
-        assertEquals("1/2", slot(49).name());
+        assertEquals("Page 1/2", slot(49).name());
         menu.click(53, 0);
-        assertEquals("2/2", slot(49).name());
+        assertEquals("Page 2/2", slot(49).name());
         menu.click(0, 0);
         assertEquals(List.of("Sells ?", "Can make now"), slot(40).lore());
         menu.click(51, 0);
-        assertEquals("2/2", slot(49).name());
+        assertEquals("Page 2/2", slot(49).name());
         menu.click(47, 0);
         assertEquals("Kind: Craft", slot(47).name());
         open("uses:gem");
         assertEquals("Blade", slot(25).name());
         menu.click(25, 0);
-        assertEquals("1/2", slot(49).name());
+        assertEquals("Page 1/2", slot(49).name());
     }
 
     private int find(String name) {
@@ -142,6 +142,7 @@ class RecipeBookModelTest {
         assertEquals("Mob drops", menu.title());
         assertTrue(slot(find("Ender Pearl")).lore().contains("~20 per kill"), slot(find("Ender Pearl")).lore().toString());
         assertEquals("Zealot", slot(48).name());
+        assertEquals("minecraft:enderman_spawn_egg", slot(48).itemId(), "the mob it looks like");
         menu.click(51, 0);
         assertEquals("Sources", menu.title());
         assertTrue(viewed.isEmpty());

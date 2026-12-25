@@ -49,12 +49,12 @@ final class TuningCard {
     static Element panel(TuningBook book, ValueReader values, Optional<Long> total, Optional<Long> next) {
         List<Element> rows = new ArrayList<>();
         if (book.stale) {
-            rows.add(Ui.hint("Auto-assigned — reopen Stats Tuning"));
+            rows.add(Ui.hint("Auto-assigned · reopen Stats Tuning"));
             return Ui.card(header(values), rows);
         }
         for (Stat stat : ranked(book)) {
             String points = stat.points().isPresent() ? stat.points().getAsLong() + " pts" : "? pts";
-            rows.add(Ui.row(label(stat),
+            rows.add(Ui.row(stat.name(),
                     points + (stat.bonus().isPresent() ? " · " + bonus(book, stat) : "")));
         }
         Long free = values.get(UNSPENT).orElse(null);
@@ -96,11 +96,22 @@ final class TuningCard {
 
     static Element content(ValueReader values) {
         if (values.get(SkyblockValues.ISLAND).filter("rift"::equals).isPresent()) return Element.EMPTY;
-        if (values.get(STALE).orElse(false)) return Ui.card(header(values), Ui.hint("Auto-assigned — reopen Stats Tuning"));
+        if (values.get(STALE).orElse(false)) return Ui.card(header(values), Ui.hint("Auto-assigned · reopen Stats Tuning"));
         if (values.get(ASSIGNED).isEmpty() && values.get(UNSPENT).isEmpty() && values.get(BONUS).isEmpty()) {
             return Element.EMPTY;
         }
         return Ui.card(header(values), values.get(BONUS).stream().flatMap(s -> Arrays.stream(s.split(", ")))
-                .limit(4).map(Ui::line).toList());
+                .limit(4).map(TuningCard::line).toList());
+    }
+
+    /** "+68 icon Strength" as a row. The icon stays out: the smooth font has none of the game's stat symbols. */
+    private static Element line(String bonus) {
+        String[] parts = bonus.split(" ", 2);
+        if (parts.length < 2) return Ui.line(bonus);
+        String name = parts[1];
+        if (name.length() > 2 && !Character.isLetter(name.codePointAt(0)) && name.indexOf(' ') > 0) {
+            name = name.substring(name.indexOf(' ') + 1);
+        }
+        return Ui.row(name, parts[0]);
     }
 }

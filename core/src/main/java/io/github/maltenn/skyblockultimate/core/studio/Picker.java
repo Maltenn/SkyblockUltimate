@@ -239,6 +239,17 @@ final class Picker extends Component {
         text(out, ctx, chosen.id(), b.x(), foot + 6, right - 8 - b.x(), TextStyle.CAPTION, ThemeTokens.TEXT_MUTED);
     }
 
+    /** The same in up to two lines around the middle of a foot or head this high. */
+    static void lines(DrawList out, UiContext ctx, String text, float x, float middle, float width, ColorRef color) {
+        var lines = SharePreview.wrap(ctx, text, width, TextStyle.CAPTION);
+        if (lines.size() == 1) {
+            text(out, ctx, text, x, middle - 4, width, TextStyle.CAPTION, color);
+            return;
+        }
+        text(out, ctx, lines.getFirst().strip(), x, middle - 9, width, TextStyle.CAPTION, color);
+        text(out, ctx, String.join("", lines.subList(1, lines.size())), x, middle, width, TextStyle.CAPTION, color);
+    }
+
     static void text(DrawList out, UiContext ctx, String text, float x, float y, float width, TextStyle style, ColorRef color) {
         out.text(Marks.fit(ctx, text, width, style), x, y, style, ctx.theme().color(color), TextShadow.NONE);
     }
@@ -290,7 +301,7 @@ final class Picker extends Component {
             }
             boolean selected = index == chosenRow;
             Marks.row(out, ctx.theme(), b, selected, isHovered());
-            String value = Marks.fit(ctx, valueText(), b.width() * 0.4f, TextStyle.CAPTION);
+            String value = Marks.fit(ctx, TextField.grouped(valueText()), b.width() * 0.4f, TextStyle.CAPTION);
             float vw = ctx.measurer().width(value, TextStyle.CAPTION);
             float room = b.width() - vw - 20;
             String name = Marks.fit(ctx, line.entry().name(), room, TextStyle.BODY);

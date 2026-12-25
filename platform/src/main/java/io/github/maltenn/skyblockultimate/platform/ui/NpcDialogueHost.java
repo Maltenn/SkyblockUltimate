@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.feature.RulesRating;
 import io.github.maltenn.skyblockultimate.api.feature.Scope;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.dialogue.DialogueView;
@@ -17,6 +18,7 @@ import io.github.maltenn.skyblockultimate.core.dialogue.NpcSkins;
 import io.github.maltenn.skyblockultimate.core.dialogue.PortraitIdle;
 import io.github.maltenn.skyblockultimate.core.ui.AlphaPainter;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatClassifier;
+import io.github.maltenn.skyblockultimate.platform.chat.PressOnce;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StatBars;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle;
@@ -121,6 +123,7 @@ public final class NpcDialogueHost {
     private ChatClassifier classifier;
     private Settings settings;
     private KeyMapping nextKey;
+    private final PressOnce nextOnce = new PressOnce();
     private boolean active;
     /** Dialogue time: runs only while no screen is open, so the box waits behind menus. */
     private double clock;
@@ -290,6 +293,15 @@ public final class NpcDialogueHost {
         return host.model.open() || host.fade() > 0;
     }
 
+    /** The box and its portrait while it is on screen, in GUI pixels; null otherwise. */
+    static Rect place(int guiWidth, int guiHeight) {
+        if (!coversHotbar()) {
+            return null;
+        }
+        DialogueView.Layout layout = DialogueView.Layout.of(guiWidth, guiHeight);
+        return layout.box().union(layout.frame());
+    }
+
     /** 0..1: how far the box has faded in (or is left while it fades out). */
     private float fade() {
         if (model.open()) {
@@ -324,6 +336,13 @@ public final class NpcDialogueHost {
         double delta = (nanos - lastNanos) / 1e6;
         lastNanos = nanos;
         ticks++;
+        // Read before anything returns: Enter still held from sending a chat line is not a press.
+        boolean clicked = false;
+        while (nextKey != null && nextKey.consumeClick()) {
+            clicked = true;
+        }
+        boolean next = nextKey != null
+                && nextOnce.fresh(clicked, client.gui.screen() != null, () -> PressOnce.down(nextKey));
         if (!active) {
             return;
         }
@@ -340,9 +359,7 @@ public final class NpcDialogueHost {
         }
         clock += Math.min(delta, 250);
         model.setInstant(hud.get() != null && hud.get().clock().reducedMotion());
-        while (nextKey != null && nextKey.consumeClick()) {
-            model.advance(clock);
-        }
+        if (next) model.advance(clock);
         model.tick(clock);
         boolean open = model.open();
         if (open && !wasOpen) {

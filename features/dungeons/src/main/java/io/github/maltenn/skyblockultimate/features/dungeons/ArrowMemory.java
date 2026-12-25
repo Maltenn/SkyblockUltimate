@@ -4,6 +4,12 @@ import java.util.*;
 
 /** One fixed-width key and answer per entry. Ignore individual damaged entries. */
 final class ArrowMemory {
+    /**
+     * The one layout in the game whose paths do not decide every arrow. Its middle arrow points up
+     * in Odin (BSD-3, 925f0863) and Skyblocker (LGPL-3.0, a82a6ab4).
+     */
+    static final String TWO_WAYS = "SAA....AAESAA....AAESAA..";
+
     private final LinkedHashMap<String, String> entries = new LinkedHashMap<>();
 
     ArrowMemory(String text) {
@@ -37,7 +43,13 @@ final class ArrowMemory {
 
     ArrowSolver.Result solve(ArrowBoard board) {
         String answer = entries.get(board.layout());
-        if (answer == null) return ArrowSolver.solve(board);
+        if (answer == null) {
+            var result = ArrowSolver.solve(board);
+            if (!board.layout().equals(TWO_WAYS) || !result.targets().containsKey(12)) return result;
+            var targets = new TreeMap<>(result.targets());
+            targets.put(12, Set.of(7));
+            return new ArrowSolver.Result(Collections.unmodifiableMap(targets), true);
+        }
         var targets = new TreeMap<Integer, Set<Integer>>();
         board.arrows().keySet().forEach(i -> targets.put(i, Set.of(answer.charAt(i) - '0')));
         return new ArrowSolver.Result(Collections.unmodifiableMap(targets), true);

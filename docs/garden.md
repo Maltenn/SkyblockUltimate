@@ -38,11 +38,14 @@ source in use, never `auto`. Without an NPC price a crop or drop is **Unpriced**
 | `garden.tool` | Crop icon and suggested tool after pests, or `Tool  Wrong crop` for a stalled counter | Title and ping, optional chat and generic tool hints |
 | `garden.greenhouse` | `Greenhouse Ready` / `Greenhouse 1h 40m` | Title and ping when a stage is ready (`garden.greenhouse.ready_alert`) |
 | `garden.sprays` | Current plot, repellent, spray recommendation, active plots in expiry order | Expiry notice and ping, one return summary, lead warnings if switched on |
-| `garden.pests` | `Pests 8  plots 3, 5, 13` (or the cooldown when none are alive) | Title when the count reaches `garden.pests.alert_at` (default 4, 0 = off); chat when a pest trap is full or has no bait (`garden.pests.trap_alerts`) |
+| `garden.pests` | `Pests 8  plots 3, 5, 13` (or the cooldown when none are alive) | Title when the count reaches `garden.pests.alert_at` (default 4, 0 = off); chat when another pest trap is full or out of bait (`garden.pests.trap_alerts`) |
 | `garden.visitors` | `Visitors 3`, `Next visitor in 4m 12s`, or `Visitors 7 · full` | Notice when the tab list says **Queue Full!** (`garden.visitors.full_alert`), so it also fits a queue raised with Max Occupancy; chat per new visitor (`garden.visitors.arrival_alert`, off by default) |
 | `garden.composter` | `Next compost in 2h 5m`, then matter and fuel | Title when it stops (`garden.composter.stop_alert`) |
 | `garden.composter_cost` | `Compost/h +212k` (profit), `Empty in 3h 10m` | Low supply by default, loss and cheapest change optional |
 | `garden.contest` | `Contest Mushroom, Carrot, Pumpkin  in 9m` | Notice with the crops `garden.contest.warn_minutes` (default 2) before a contest with one of your crops (`garden.contest.crops`, such as `Wheat, Carrot`; empty for any) |
+
+Switching off `garden.pests`, `garden.visitors` or `garden.contest` ends its alerts and its rows on the
+panel. The values stay, as the pest finder, plot map, visitor marks and spray advice read them.
 
 Values for your own widgets and rules (`/sbu values`): `garden.pests`, `garden.pest_plots`,
 `garden.pest_cooldown`, `garden.spray`, `garden.repellent`, `garden.pest_traps`, `garden.visitors`,
@@ -138,7 +141,7 @@ Open **Configure Plots** to learn names, presets, locked plots and the Greenhous
 The 2026-12-14 menus recording shows 19 unlocked plots, including the Greenhouse, and
 plot 5 named CLEARED. A cost line marks a locked plot. A named plot without a cost or
 Greenhouse line counts as open, even without a preset. The sidebar can also teach the
-grid a name when you're at least three blocks inside a plot. Tracker labels keep the
+grid a name when you're at least three blocks inside a plot (not on a Garden you visit). Tracker labels keep the
 results per profile across restarts. This uses the pest finder's self-correcting grid logic.
 Each feature still learns its own map.
 
@@ -278,7 +281,7 @@ for pest counts alongside costs.
 Hold the details key on the Garden card to check the current plot and Pest Repellent.
 The card shows the next plot to expire. Hover it with chat open for all plots in expiry order.
 A spray that just ended moves up for ten seconds. The tab timer corrects the estimate from
-chat for the plot you stand in. A Portable Washer clears sprays across the Garden.
+chat for the plot you stand in, never on a Garden you visit. A Portable Washer clears sprays across the Garden.
 The estimate uses the Sprayonator in hand or one put away in the last five seconds
 (basic 30 minutes, Juicy 45, Salty 60, fallback 30). Timers save per known profile.
 Repellent normally lasts an hour. Regular halves spawns and MAX quarters them. MAX takes precedence.
@@ -753,7 +756,8 @@ the same prefix with these triggers.
 - `unprofitable` (profit_per_hour, matter, fuel) fires once below zero and rearms above 5% of cost.
   `unprofitable_alert` defaults off.
 - `running_low` (minutes, limit) warns below `warn_minutes` (30, zero disables).
-  A refill above twice the threshold rearms it.
+  A refill above twice the threshold rearms it, or above half way from the threshold to a full tank
+  when that is less (a base tank lasts 100 minutes). A lead longer than a full tank warns once.
 
 **Needs recording.** The 2026-12-14 captures verify both titles only. Record menu contents,
 high-tier names, cycle timing and every factor and shop price in `composter_inputs.json`.
@@ -842,7 +846,8 @@ provides `crop` and `tier` on an increase from known progress. Learning the firs
   `mined_crops`. Changing tool UUID, counter source or crop starts a fresh baseline.
   The shared flower hoe uses SkyBlock time to select Moonflower from 18:00 to 06:00.
 - The tracker saves known totals and the last measured 30-second-window rate by profile ID.
-  Before identification they stay in memory. Fastest compares remaining crops divided by
+  Before identification they stay in memory. A pace replaces a measured one only after 10 seconds of
+  farming, and a pause of 20 seconds or more starts a new window. Fastest compares remaining crops divided by
   each crop's own rate. The default is 72,000/h for Wheat scaled by the crop's tier-one
   requirement divided by 30. It is a rough estimate and does not model fortune.
 - [Cumulative thresholds](../features/garden/src/main/resources/data/garden/milestones.csv)
@@ -854,6 +859,7 @@ provides `crop` and `tier` on an increase from known progress. Learning the firs
 
 Nothing here speaks up until you ask for it, except one notice when your Atmospheric Filter changes
 with the season. The lines are in the Garden card's details (Left Alt).
+The milestone goal and Sowdust also work with Farming rate off.
 
 - **Pest cooldown.** The card counts down between tab list updates and says **Can spawn** at the end.
   Turn on `alert` for one notice and a soft sound per spawn, `lead_seconds` (10) before pests can come,
@@ -1407,8 +1413,8 @@ Use `/sbu record` for an accepted, a refused, a partly paid and a charmed offer.
 Capture confirmation and rewards, any refusal chat, seconds until the name leaves tab,
 head lore before and after, and remaining request lore after partial payment. Check
 both timing assumptions. Record every logbook page, including never-met visitors and
-page buttons. Check whether guests see the same widget on another player’s Garden.
-If so, guest visits must be excluded.
+page buttons. Guest visits are excluded: features about the state of the Garden rest while the sidebar title
+says GUEST (`ownOnly`, [game-state.md](game-state.md#private-island-chest-observations)).
 
 ### Not in this run
 

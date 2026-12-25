@@ -9,9 +9,11 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -85,6 +87,78 @@ class HudRuntimeTest {
         hud.setHeld(true, false);
         frame(null);
         assertEquals(1, hud.presence(id));
+    }
+
+    @Test
+    void defaultsKeepOutOfReservedPlacesButCardsDockedToTheBarsStay() {
+        Id corner = Id.of("test.corner");
+        Id docked = Id.of("test.docked");
+        Id moved = Id.of("test.moved");
+        hud.add(HudWidget.builder(corner.value()).placement(Placement.screen(Anchor.BOTTOM_LEFT, 8, -8))
+                .content(v -> Element.text("Card")).build());
+        hud.add(HudWidget.builder(docked.value()).placement(new Placement(
+                new Placement.Target.Vanilla(VanillaElement.HOTBAR), Anchor.TOP_LEFT, Anchor.TOP_LEFT, 0, 0, 1))
+                .content(v -> Element.text("Bar")).build());
+        hud.add(HudWidget.builder(moved.value()).content(v -> Element.text("Mine")).build());
+        layout.put(null, moved, WidgetLayout.of(Placement.screen(Anchor.BOTTOM_LEFT, 20, -2)));
+        var bars = new Rect(100, 220, 200, 80);
+        var chat = new Rect(0, 240, 90, 60);
+        hud.setReserved(List.of(bars, chat));
+        hud.frame(new RecordingPainter(), space, Map.of(VanillaElement.HOTBAR, new Rect(110, 270, 180, 22)), null);
+        var drawn = hud.drawnRects();
+        assertFalse(drawn.get(corner).intersects(chat) || drawn.get(corner).intersects(bars), drawn.toString());
+        assertEquals(110, drawn.get(docked).x());
+        assertEquals(270, drawn.get(docked).y());
+        assertTrue(drawn.get(moved).intersects(chat), "a card the player placed stays");
+    }
+
+    @Test
+    void defaultsShareOneMarginAndAPlacedCardStaysToThePixel() {
+        hud.setCardLook(CardLook.BADGE);
+        Id badge = Id.of("everyday.pet");
+        Id plain = Id.of("test.plain");
+        Id mine = Id.of("test.mine");
+        Id right = Id.of("test.right");
+        for (Id id : List.of(badge, plain, mine)) {
+            hud.add(HudWidget.builder(id.value()).placement(Placement.screen(Anchor.TOP_LEFT, 4, id.equals(plain) ? 60 : 4))
+                    .content(v -> id.equals(plain) ? Element.text("Plain") : io.github.maltenn.skyblockultimate.api.ui.Ui.card(
+                            io.github.maltenn.skyblockultimate.api.ui.Ui.row("Word", "1"))).build());
+        }
+        hud.add(HudWidget.builder(right.value()).placement(Placement.screen(Anchor.TOP_RIGHT, -4, 60))
+                .content(v -> Element.text("Right")).build());
+        layout.put(null, mine, WidgetLayout.of(Placement.screen(Anchor.TOP_LEFT, 5, 120)));
+        frame(null);
+        var drawn = hud.drawnRects();
+        // The badge hangs 5 into the margin, so both panels start at 8.
+        assertEquals(3, drawn.get(badge).x());
+        assertEquals(3, drawn.get(badge).y());
+        assertEquals(8, drawn.get(plain).x());
+        assertEquals(392, drawn.get(right).right());
+        assertEquals(5, drawn.get(mine).x());
+        assertEquals(120, drawn.get(mine).y());
+    }
+
+    @Test
+    void aCardUnderTheOpenChatFadesOutAndComesBackWithoutCountingAsHidden() {
+        var clock = new io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock();
+        hud = withClock(clock);
+        Id under = Id.of("test.under");
+        Id beside = Id.of("test.beside");
+        List<Boolean> told = new ArrayList<>();
+        hud.add(HudWidget.builder(under.value()).content(v -> Element.text("Under")).build(), told::add);
+        hud.add(HudWidget.builder(beside.value()).placement(Placement.screen(Anchor.TOP_RIGHT, -4, 4))
+                .content(v -> Element.text("Beside")).build());
+        run(hud, clock, space, 500);
+        Rect card = hud.drawn(under);
+        hud.setCovers(List.of(card));
+        run(hud, clock, space, 500);
+        assertFalse(hud.drawnRects().containsKey(under));
+        assertEquals(java.util.Optional.empty(), hud.cardAt(card.centerX(), card.centerY()));
+        assertTrue(hud.drawnRects().containsKey(beside));
+        hud.setCovers(List.of());
+        run(hud, clock, space, 500);
+        assertEquals(card, hud.drawn(under));
+        assertEquals(List.of(true), told);
     }
 
     @Test
@@ -403,7 +477,7 @@ class HudRuntimeTest {
         assertEquals(List.of(), frame(null), "nothing to show while the purse is unknown");
         purse.set(100L);
         List<String> calls = frame(null);
-        assertEquals(List.of("transform 344,2 x1", "text Purse 100 0,0 #FFFFFFFF", "untransform"), calls);
+        assertEquals(List.of("transform 338,8 x1", "text Purse 100 0,0 #FFFFFFFF", "untransform"), calls);
         long builds = hud.builds();
         for (int i = 0; i < 100; i++) {
             frame(null);
@@ -412,7 +486,7 @@ class HudRuntimeTest {
         frame(null);
         assertEquals(builds, hud.builds());
         purse.set(1_000L);
-        assertEquals("transform 338,2 x1", frame(null).get(0), "wider text, still right-aligned");
+        assertEquals("transform 332,8 x1", frame(null).get(0), "wider text, still right-aligned");
         assertEquals(builds + 1, hud.builds());
     }
 
@@ -520,7 +594,7 @@ class HudRuntimeTest {
         moving.frame(painter, space, Map.of(), null);
         String transform = painter.calls.get(0);
         float y = Float.parseFloat(transform.split(" ")[1].split(",")[1]);
-        assertEquals(2f, y, 0.001f, "slides sideways, no rise: " + transform);
+        assertEquals(8f, y, 0.001f, "slides sideways, no rise: " + transform);
         assertTrue(painter.calls.get(1).contains("#") && !painter.calls.get(1).endsWith("#FFEDEEFF"), "still faded");
         for (int i = 0; i < 10; i++) {
             clock.advanceMillis(100);
@@ -752,6 +826,77 @@ class HudRuntimeTest {
         purse.set(4L);
         run(moving, clock, space, 300);
         assertTrue(moving.onScreen(tracker.id()), "a real gain wakes it");
+    }
+
+    /** Defaults hang on other cards, also on ones of an island the player is not on or that are switched off. */
+    @Test
+    void aCardUnderOneThatIsAwayStaysInItsColumn() {
+        Id top = Id.of("test.top");
+        Id gone = Id.of("test.gone");
+        Id under = Id.of("test.under");
+        hud.add(text(top, Placement.screen(Anchor.TOP_LEFT, 8, 8)).build());
+        var handle = hud.add(text(gone, Placement.below(top, 4)).build());
+        hud.add(text(under, Placement.below(gone, 4)).build());
+        frame(null);
+        io.github.maltenn.skyblockultimate.api.ui.Rect first = hud.drawnRects().get(top);
+        assertEquals(first.bottom() + 2 * 4 + first.height(), hud.drawnRects().get(under).y());
+        handle.close();
+        frame(null);
+        assertEquals(8, hud.drawnRects().get(under).x());
+        assertEquals(first.bottom() + 4, hud.drawnRects().get(under).y());
+        layout.put(null, gone, WidgetLayout.of(Placement.screen(Anchor.TOP_LEFT, 90, 40)));
+        frame(null);
+        assertEquals(90, hud.drawnRects().get(under).x(), "it hangs on where the player put that card");
+    }
+
+    @Test
+    void aCardUnderOneThatTakesTurnsHangsUnderTheSharedPlace() {
+        Id place = Id.of("test.run");
+        Id under = Id.of("test.under");
+        hud.add(text(place, Placement.screen(Anchor.TOP_LEFT, 8, 8)).build());
+        hud.add(text(Id.of("test.boss"), Placement.screen(Anchor.TOP_LEFT, 8, 8)).takesTurns("test.run", 9).build());
+        hud.add(text(under, Placement.below(Id.of("test.boss"), 4)).build());
+        frame(null);
+        assertEquals(8 + hud.drawnRects().get(under).height() + 4, hud.drawnRects().get(under).y());
+        assertEquals(8, hud.drawnRects().get(under).x());
+    }
+
+    private static HudWidget.Builder text(Id id, Placement at) {
+        return HudWidget.builder(id.value()).placement(at).show(io.github.maltenn.skyblockultimate.api.hud.Show.ALWAYS)
+                .content(v -> Element.text("Card"));
+    }
+
+    /** Shown or hidden is all the player chose: a later version may give the card another place. */
+    @Test
+    void aSwitchedCardFollowsItsDefaultPlace() {
+        Id id = Id.of("test.moved");
+        var old = hud.add(text(id, Placement.screen(Anchor.TOP_LEFT, 8, 8)).hiddenByDefault().build());
+        layout.put(null, id, hud.defaultLayout(id).withHidden(false));
+        frame(null);
+        assertEquals(8, hud.drawnRects().get(id).x());
+        old.close();
+        hud.add(text(id, Placement.screen(Anchor.TOP_LEFT, 90, 40)).hiddenByDefault().build());
+        frame(null);
+        assertEquals(90, hud.drawnRects().get(id).x());
+    }
+
+    /** With the first card of the right column away the next one keeps the column's margin. */
+    @Test
+    void aCardUnderAHiddenFirstOneKeepsTheRightMargin() {
+        Id top = Id.of("test.top");
+        Id under = Id.of("test.under");
+        hud.add(text(top, Placement.screen(Anchor.TOP_RIGHT, -8, 8)).build());
+        hud.add(text(under, Placement.below(top, 4)).build());
+        frame(null);
+        float edge = hud.drawnRects().get(top).right();
+        assertEquals(edge, hud.drawnRects().get(under).right());
+        layout.put(null, top, hud.defaultLayout(top).withHidden(true));
+        frame(null);
+        assertEquals(edge, hud.drawnRects().get(under).right());
+        // The same when the player placed the hidden one.
+        layout.put(null, top, WidgetLayout.of(Placement.screen(Anchor.TOP_RIGHT, -20, 30)).withHidden(true));
+        frame(null);
+        assertEquals(380, hud.drawnRects().get(under).right());
     }
 
     private static HudWidget words(String id, String words) {

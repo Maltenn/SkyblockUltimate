@@ -117,9 +117,16 @@ public final class Matriarch implements Feature {
         session = publisher(context, "pearls_session", Long.class);
         coins = publisher(context, "value_session", Long.class);
 
+        travel();
         load();
+        profiled = values.get(SkyblockValues.PROFILE_ID).isPresent();
         configureTextures();
-        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresent(ignored -> load())));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresent(ignored -> {
+            // Only another profile ends the visit: the first id comes after the area.
+            if (profiled) travel();
+            profiled = true;
+            load();
+        })));
         context.own(values.observe(SkyblockValues.SERVER, ignored -> travel()));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> travel()));
         context.own(values.observe(SkyblockValues.AREA, area -> area(area.orElse(""))));
@@ -148,9 +155,10 @@ public final class Matriarch implements Feature {
         return Islands.id(values.get(SkyblockValues.ISLAND).orElse("")).equals("crimson_isle");
     }
 
+    private boolean profiled;
+
     private void load() {
         clock = MatriarchClock.restore(tracker.label("clock").orElse(""), time.instant());
-        travel();
         publish(time.instant());
     }
 

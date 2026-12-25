@@ -31,6 +31,13 @@ class RepeatWindowTest {
     }
 
     @Test
+    void aBlockKeepsItsClosingEdge() {
+        assertEquals(SHOW, at(0, "▬".repeat(64)));
+        assertEquals(SHOW, at(0, "  REWARDS"));
+        assertEquals(SHOW, at(0, "▬".repeat(64)));
+    }
+
+    @Test
     void alternatingSpamRenewsBothWindows() {
         assertEquals(SHOW, at(0, "alpha"));
         assertEquals(SHOW, at(3, "beta"));

@@ -53,6 +53,9 @@ public final class SecretTracker implements Feature {
     private Subscription watch;
     private long usedAt;
     private Vec3 spot;
+    /** The known secret that the spot is, and its room. */
+    private Vec3 known;
+    private String room;
     private String name;
 
     @Override public void activate(FeatureContext context) {
@@ -98,13 +101,17 @@ public final class SecretTracker implements Feature {
         if (found == null) return;
         spot = found;
         name = "Secret";
+        known = null;
         double near = SAME;
-        for (var known : values.get(RoomMarks.PLACES).map(RoomMarks.Places::open).orElse(Map.of()).entrySet()) {
-            Vec3 centre = known.getKey().add(.5, .5, .5);
+        var places = values.get(RoomMarks.PLACES).orElse(new RoomMarks.Places("", Map.of()));
+        for (var open : places.open().entrySet()) {
+            Vec3 centre = open.getKey().add(.5, .5, .5);
             if (centre.distanceTo(found) >= near) continue;
             near = centre.distanceTo(found);
             spot = centre;
-            name = known.getValue();
+            name = open.getValue();
+            known = open.getKey();
+            room = places.room();
         }
         update();
     }
@@ -113,6 +120,11 @@ public final class SecretTracker implements Feature {
         long now = time.millis();
         if (watch != null && now - usedAt > WATCH_MS) stop();
         if (spot == null) return;
+        // Taken from further away than three blocks.
+        if (known != null && values.get(RoomMarks.PLACES).filter(p -> p.room().equals(room) && !p.open().containsKey(known)).isPresent()) {
+            clear();
+            return;
+        }
         var feet = player.feet().orElse(null);
         if (feet == null) return;
         double far = feet.add(0, 1, 0).distanceTo(spot);

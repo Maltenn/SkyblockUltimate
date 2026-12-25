@@ -69,4 +69,9 @@ class ShardLinesTest {
         check(SENT, "You sent a Grove Shard to your Hunting Box", "Grove", 1);
         check(CHARM, "CHARM! You charmed the Slug and received 1 Keeled Slug Shard!", "Keeled Slug", 1);
     }
+
+    @Test void aDoubledArticleIsNotPartOfTheName() {
+        // Source: SkyHanni AttributeShardsData.kt caught-multiple.shards.
+        check(FISHING, "\uE025 GOOD CATCH! You caught an a Shinyfish Shard!", "Shinyfish", 1);
+    }
 }

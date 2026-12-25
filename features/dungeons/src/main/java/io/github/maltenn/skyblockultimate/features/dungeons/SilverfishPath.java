@@ -53,6 +53,7 @@ public final class SilverfishPath implements Feature {
     private final PuzzleRows puzzleRows = new PuzzleRows();
     private TabList previous;
     private boolean finished;
+    private PuzzleRoom room;
     private boolean tabOpen;
     private Subscription need;
     private Subscription watch;
@@ -77,6 +78,7 @@ public final class SilverfishPath implements Feature {
         triggers = context.service(Triggers.class);
         time = context.service(InstantSource.class);
         marks = new SilverfishMarks(context);
+        room = new PuzzleRoom(context, () -> signature = null, "Ice Path");
         var values = context.service(Values.class);
         state = context.own(values.publish(STATE));
         left = context.own(values.publish(LEFT));
@@ -99,6 +101,7 @@ public final class SilverfishPath implements Feature {
             boolean running = clock.floor() != null;
             if (clock.update(DungeonText.lines(e.sidebar())) && running) {
                 finished = false;
+                room.forget();
                 reset();
             }
         });
@@ -217,7 +220,8 @@ public final class SilverfishPath implements Feature {
         // A second identical frame is meaningful only while waiting for a stop.
         if (!"sliding".equals(status) && snapshot.equals(signature)) return;
         signature = snapshot;
-        var read = SilverfishScan.read(snapshot, entry);
+        var read = room.frame() == null ? SilverfishScan.read(snapshot, entry)
+                : SilverfishScan.read(snapshot, room.frame());
         if (read.board().isEmpty()) {
             missing(read.status());
             return;

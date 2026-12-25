@@ -67,6 +67,7 @@ public final class ContestRewards implements Feature {
     private Subscription cropChanges;
 
     @Override public void activate(FeatureContext context) {
+        GardenReadings.CONTEST.join(context);
         ctx = context;
         values = ctx.service(Values.class);
         settings = ctx.service(Settings.class);

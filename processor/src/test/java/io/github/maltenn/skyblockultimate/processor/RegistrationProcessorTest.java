@@ -155,4 +155,20 @@ class RegistrationProcessorTest {
                         + "    public Other(int x) { }\n"
                         + "    public void activate(" + API + "FeatureContext context) { }\n}\n");
     }
+
+    @Test
+    void ownOnlyRestsOnAVisitAndNeedsAnIsland() throws Exception {
+        String good = "public final class Timer implements " + API + "Feature";
+        assertTrue(compile("demo.garden.package-info", MODULE, "demo.garden.timer.Timer",
+                feature("id = \"garden.timer\", islands = {\"garden\"}, ownOnly = true", good)), () -> errors.toString());
+        try (URLClassLoader loader = new URLClassLoader(new URL[] {out.toUri().toURL()}, getClass().getClassLoader())) {
+            var provider = (ModuleProvider) loader.loadClass("demo.garden.GeneratedModule")
+                    .getDeclaredConstructor().newInstance();
+            var scope = provider.modules().getFirst().features().getFirst().scope();
+            assertTrue(scope.matches(GameContext.skyblock("garden")));
+            assertFalse(scope.matches(GameContext.skyblock("garden").visiting(true)));
+        }
+        assertRejected("ownOnly needs islands", "demo.garden.package-info", MODULE,
+                "demo.garden.timer.Timer", feature("id = \"garden.timer\", ownOnly = true", good));
+    }
 }

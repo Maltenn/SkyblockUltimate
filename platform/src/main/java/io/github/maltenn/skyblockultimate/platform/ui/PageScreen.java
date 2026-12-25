@@ -1,7 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform.ui;
 
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
-import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.ui.AlphaPainter;
 import io.github.maltenn.skyblockultimate.core.ui.Painter;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
@@ -14,6 +13,7 @@ import io.github.maltenn.skyblockultimate.core.ui.input.Clipboard;
 import io.github.maltenn.skyblockultimate.core.ui.input.Key;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
+import io.github.maltenn.skyblockultimate.core.ui.widget.CloseButton;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiContext;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiRoot;
 import io.github.maltenn.skyblockultimate.platform.MenuSounds;
@@ -60,6 +60,7 @@ public abstract class PageScreen<P extends io.github.maltenn.skyblockultimate.co
             }
         }));
         root.onSound(MenuSounds::screen);
+        if (page instanceof CloseButton.Host sheet) sheet.closeButton().onClose(this::leave);
     }
 
     /** What has the focus when the screen opens, or null. */
@@ -102,6 +103,11 @@ public abstract class PageScreen<P extends io.github.maltenn.skyblockultimate.co
         return false;
     }
 
+    /** What the cross does: closes, unless the page still has something to say first. */
+    void leave() {
+        onClose();
+    }
+
     @Override
     public void onClose() {
         if (minecraft != null) minecraft.gui.setScreen(back.get());
@@ -109,7 +115,7 @@ public abstract class PageScreen<P extends io.github.maltenn.skyblockultimate.co
 
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics) {
-        graphics.fill(0, 0, width, height, theme().color(ThemeTokens.SCRIM_OPAQUE));
+        Backdrop.draw(host, theme(), graphics, width, height, false, this::extractBlurredBackground);
     }
 
     @Override

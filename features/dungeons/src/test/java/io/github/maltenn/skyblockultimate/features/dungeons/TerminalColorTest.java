@@ -52,6 +52,7 @@ class TerminalColorTest extends ColorReplay {
         inactive();
         assertTrue(cleared.isEmpty());
         assertTrue(resets.isEmpty());
+        now = now.plusSeconds(1);
         open(TITLE);
         now = now.plusSeconds(1);
         contents(0);
@@ -65,6 +66,21 @@ class TerminalColorTest extends ColorReplay {
                 Map.of("terminal", "color", "left", 2L, "total", 2L, "colour", "light_blue")), opened);
         assertEquals(List.of(Map.of("terminal", "color", "done_before", 1L)), resets);
         assertEquals(List.of(Map.of("terminal", "color", "total", 2L, "seconds", 1.25)), cleared);
+    }
+
+    @Test
+    void reopeningAfterEachClickIsOneVisit() {
+        open(TITLE);
+        contents(0);
+        for (int done : List.of(1, 0, 2)) {
+            now = now.plusSeconds(1);
+            close();
+            open(TITLE);
+            contents(done);
+        }
+        assertEquals(1, opened.size());
+        assertEquals(1, resets.size());
+        assertEquals(3.0, cleared.getFirst().get("seconds"));
     }
 
     @Test

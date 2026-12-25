@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -61,6 +62,14 @@ public final class Todos implements Feature {
             new Row("minions", "Collect minions", "Open", Tone.NEUTRAL),
             new Row("fetchur", "Fetchur", "Done · resets in 4h 12m", Tone.SUCCESS)), 0, false);
 
+    /** Ticks made before the game named a profile, as in the main lobby: they belong to the first one it names. */
+    private static final class Lobby {
+        final Map<String, TodoState> ticks = new HashMap<>();
+        boolean over;
+    }
+    private static final AcrossWarps<Lobby> LOBBY = new AcrossWarps<>(Lobby::new);
+
+    private Lobby lobby;
     private FeatureContext context;
     private Settings settings;
     private Tracker tracker;
@@ -99,7 +108,11 @@ public final class Todos implements Feature {
                 .preview(CARD, PREVIEW).content(Todos::content).build()));
         for (Setting<?> key : List.of(TASKS, ZONE, SHOW_DONE, MAX_ROWS, ALERT, ALL_DONE_ALERT, SOUND))
             context.own(settings.onChange(key, ignored -> configure()));
-        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> reload()));
+        lobby = LOBBY.of(values);
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            if (id.isPresent()) join();
+            reload();
+        }));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> reload()));
         context.own(triggers.listen(Id.of("everyday.todo_mark"), fields -> {
             if (fields.get("done") instanceof Boolean mark)
@@ -111,6 +124,37 @@ public final class Todos implements Feature {
             listening = chatting = ticking = null;
         });
         configure();
+        if (values.get(SkyblockValues.PROFILE_ID).isPresent()) {
+            join();
+            reload();
+        }
+    }
+
+    /** What was ticked in the lobby counts on top of what this profile had done. */
+    private void join() {
+        if (lobby.over) return;
+        lobby.over = true;
+        Instant now = time.instant();
+        for (var task : tasks) {
+            var ticked = TodoClock.current(task, lobby.ticks.getOrDefault(task.id(), TodoState.EMPTY), now, zone);
+            var saved = TodoClock.current(task, saved(task.id()), now, zone);
+            if (ticked.progress() == 0 || saved.progress() >= task.count()) continue;
+            int progress = Math.min(task.count(), saved.progress() + ticked.progress());
+            long at = ticked.finishedAtMillis() > 0 ? ticked.finishedAtMillis() : now.toEpochMilli();
+            save(task.id(), new TodoState(saved.period(), progress, progress == task.count() ? at : 0));
+        }
+        lobby.ticks.clear();
+    }
+
+    private TodoState saved(String id) {
+        if (!lobby.over) return lobby.ticks.getOrDefault(id, TodoState.EMPTY);
+        return tracker.label("state." + id).map(TodoState::decode).orElse(TodoState.EMPTY);
+    }
+
+    private void save(String id, TodoState state) {
+        if (!lobby.over) lobby.ticks.put(id, state);
+        else if (state.progress() == 0) tracker.removeLabel("state." + id);
+        else tracker.setLabel("state." + id, state.encode());
     }
 
     private void configure() {
@@ -119,7 +163,7 @@ public final class Todos implements Feature {
         tasks = book.tasks();
         if (book.problems().isEmpty()) {
             for (var old : previous)
-                if (tasks.stream().noneMatch(t -> t.id().equals(old.id()))) tracker.removeLabel("state." + old.id());
+                if (tasks.stream().noneMatch(t -> t.id().equals(old.id()))) save(old.id(), TodoState.EMPTY);
         }
         try {
             zone = ZoneId.of(settings.get(ZONE).strip());
@@ -166,16 +210,13 @@ public final class Todos implements Feature {
 
     private void reload() {
         states.clear();
-        for (var task : tasks)
-            states.put(task.id(), tracker.label("state." + task.id()).map(TodoState::decode).orElse(TodoState.EMPTY));
+        for (var task : tasks) states.put(task.id(), saved(task.id()));
         refresh(time.instant(), false);
     }
 
     private void store(TodoTask task, TodoState state) {
         states.put(task.id(), state);
-        String key = "state." + task.id();
-        if (state.progress() == 0) tracker.removeLabel(key);
-        else tracker.setLabel(key, state.encode());
+        save(task.id(), state);
     }
 
     private boolean visible(TodoTask task) {

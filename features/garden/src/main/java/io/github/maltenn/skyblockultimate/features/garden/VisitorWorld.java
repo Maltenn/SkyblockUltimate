@@ -26,7 +26,7 @@ import io.github.maltenn.skyblockultimate.features.garden.VisitorBook.State;
 import java.util.*;
 
 /** Marks waiting Garden visitors and warns about rare rewards. Never blocks a click. */
-@RegisterFeature(id = "garden.visitor_world", islands = {"garden"})
+@RegisterFeature(id = "garden.visitor_world", islands = {"garden"}, ownOnly = true)
 public final class VisitorWorld implements Feature {
     public static final Setting<Boolean> LABELS = Setting.toggle("garden.visitor_world.labels", true);
     public static final Setting<Boolean> OUTLINE = Setting.toggle("garden.visitor_world.outline", false);
@@ -67,6 +67,7 @@ public final class VisitorWorld implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        GardenReadings.VISITORS.join(context);
         var values = context.service(Values.class);
         settings = context.service(Settings.class);
         listed = false;

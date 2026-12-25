@@ -18,6 +18,7 @@ final class PartyCatchPatterns {
             "Party > [MVP++] Finch: --> A YETI has spawned <--",
             "Party > [MVP++] Finch: --> A YETI was cocooned <--",
             "Party > [MVP++] River_7: --> A THE LOCH EMPEROR has spawned <--",
+            "Party > Finch: --> A VANQUISHER has spawned <--",
             "Party > Finch: --> DOUBLE HOOK! Two YETIs have spawned <--");
     /** Source: SkyHanni SeaCreatureFeatures.kt, Feesh RareCatchAlert.kt SH_PCHAT_PATTERN; OBSERVED */
     static final TextPattern SKYHANNI = TextPattern.anchored("chat.fishing.party_catch_skyhanni", "I caught a",

@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.text.PatternOverride;
@@ -116,6 +117,17 @@ class HotmKeptTest {
         panels.update(new MenuContents(Optional.of(menu), List.of()), Themes.MODERN, layout);
         panels.drawList().replay(canvas);
         return canvas.toString();
+    }
+
+    @Test
+    void thePlansStayWhenThePageMarksAreOff() {
+        game.kernel().settings().set(Setting.toggle("mining.hotm.enabled", true), false);
+        game.ticks(1);
+        paint(SPEED, FORTUNE, MOLE);
+        assertEquals("Mining Speed: 2/50 enabled\nMining Fortune: 1/50 enabled\nMole: 4/200 enabled",
+                values.get(Hotm.PERKS).orElseThrow());
+        game.warp("mini2", MiningTab.DWARVEN_MINES, "Apple", APPLE);
+        assertEquals(3, values.get(Hotm.TREE).orElseThrow().perks().size(), "saved for the next visit");
     }
 
     @Test

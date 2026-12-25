@@ -21,6 +21,15 @@ final class LevelBarState {
         provisionalLevel = true;
     }
 
+    /** A tab list with the bare level, read before the profile was known: the saved fraction still completes it. */
+    void complete(String label) {
+        var match = LABEL.matcher(label);
+        if (fresh() && progress().isEmpty() && match.matches()
+                && level().orElse(-1) == Long.parseLong(match.group(1))) {
+            xp.seed(level().getAsLong(), Long.parseLong(match.group(2)), 100);
+        }
+    }
+
     String label() {
         if (level().isEmpty() || progress().isEmpty()) return "";
         return level().getAsLong() + ":" + progress().getAsLong();

@@ -45,10 +45,9 @@ class TermSectionsTest {
     }
 
     @Test
-    void onlyLowerCountWithNewTotalRecoversMissedBoundary() {
+    void lowerCountRecoversMissedBoundary() {
         sections.greeting(0);
         line(6, 7, 100);
-        line(1, 7, 120);
         line(6, 8, 150);
         line(7, 8, 180);
         assertEquals(1, sections.number());
@@ -83,5 +82,31 @@ class TermSectionsTest {
         assertEquals(0, sections.elapsed(190));
         sections.gateDestroyed();
         assertEquals(new TermSections.Split(3, 500), line(7, 7, 700));
+    }
+
+    @Test
+    void lowerCountOfTheSameSizeIsTheLastSection() {
+        sections.greeting(0);
+        line(6, 7, 100);
+        line(4, 8, 200);
+        line(3, 7, 300);
+        assertEquals(3, sections.number());
+        line(1, 7, 400);
+        assertEquals(4, sections.number());
+        assertEquals(4, sections.mine("me"));
+        assertNull(line(1, 7, 500));
+        assertEquals(4, sections.number());
+    }
+
+    @Test
+    void sameSizeAfterMissingAWholeSectionStaysUnknown() {
+        sections.greeting(0);
+        line(6, 7, 100);
+        line(1, 7, 200);
+        assertEquals(0, sections.number());
+        assertFalse(sections.timed());
+        line(3, 7, 300);
+        line(1, 7, 400);
+        assertEquals(4, sections.number());
     }
 }

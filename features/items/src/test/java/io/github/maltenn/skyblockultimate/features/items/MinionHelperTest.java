@@ -212,7 +212,7 @@ class MinionHelperTest {
         assertTrue(panel.contains("256") && panel.contains("2+") && panel.contains("Snow Minion II"), panel);
         assertTrue(values.get(SLOT_COST).isEmpty());
         var hover = draw(menu, 7);
-        assertTrue(hover.contains("32 × Snow Block") && hover.contains("256"), hover);
+        assertTrue(hover.contains("Snow Block") && hover.contains("×32") && hover.contains("256"), hover);
         game.prices().bazaar("SNOW_BLOCK", 12, 11);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
         assertTrue(draw(menu, -1).contains("352"));
@@ -250,7 +250,7 @@ class MinionHelperTest {
         var own = open("Snow Minion I", icon(3, "Upgrade", "You need 32 more Unlisted Material."));
         assertTrue(values.get(COST).isEmpty());
         assertFalse(values.get(READY).orElseThrow());
-        assertTrue(draw(own, -1).contains("no price"));
+        assertTrue(draw(own, -1).contains("No price"));
         var page = open("(1/3) Crafted Minions", icon(7, "Snow Minion", "✔ Tier I", "✖ Tier II"));
         game.accept(new Facts.Chat(GameText.of("Profile ID: 00000000-0000-0000-0000-000000000003"), false));
         assertTrue(draw(page, -1).contains("320"));
@@ -285,7 +285,7 @@ class MinionHelperTest {
         // Without the menu's own line the recipe still says what tier II takes.
         game.accept(new Facts.MenuClosed(1));
         own = open("Snow Minion I", icon(3, "Info", "Time Between Actions: 13s"));
-        assertTrue(draw(own, -1).contains("32 × Snow Block"), draw(own, -1));
+        assertTrue(draw(own, -1).contains("×32"), draw(own, -1));
     }
 
     private void sacks(long blocks) {
@@ -321,6 +321,31 @@ class MinionHelperTest {
         return game.hud().live(ID);
     }
 
+    /** On the own island the tab list comes back before the profile id. */
+    private void comeHome(int n, String status) {
+        game.accept(new Facts.Connection(true));
+        location("dynamic");
+        tab(status);
+        profile(n);
+    }
+
+    @Test
+    void comingHomeDoesNotReportTheSameMinionsAgain() {
+        var events = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("items.minion_status"), events::add);
+        comeHome(1, "BLOCKED");
+        assertEquals(1, events.size());
+        comeHome(1, "BLOCKED");
+        assertEquals(1, events.size());
+        assertEquals(2, values.get(ATTENTION).orElseThrow());
+        tab("ACTIVE");
+        now += 31000;
+        comeHome(1, "BLOCKED");
+        assertEquals(2, events.size());
+        comeHome(2, "BLOCKED");
+        assertEquals(3, events.size());
+    }
+
     @Test
     void alertsRequireAQuietIntervalOnTheIsland() {
         location("dynamic");
@@ -352,7 +377,7 @@ class MinionHelperTest {
         tab("BLOCKED");
         assertEquals(2, events.size());
         assertEquals(Map.of("tier", 11L, "minion", "Snow Minion", "status", "BLOCKED"), events.getLast());
-        assertEquals("Snow Minion XI: BLOCKED", values.get(Id.of("sbu.alert.line")).orElseThrow());
+        assertEquals("Snow Minion XI · Blocked", values.get(Id.of("sbu.alert.line")).orElseThrow());
         assertEquals(1, game.alerts().stream().filter("sound WARNING"::equals).count());
         game.kernel().settings().set(OK, "active, blocked");
         assertEquals(0, values.get(ATTENTION).orElseThrow());
@@ -363,5 +388,16 @@ class MinionHelperTest {
         assertTrue(values.get(SLOTS).isEmpty());
         assertTrue(values.get(ATTENTION).isEmpty());
         assertEquals(2, events.size());
+    }
+
+    @Test
+    void aVisitedIslandsMinionsAreNotYours() {
+        location("dynamic");
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK GUEST"), List.of()));
+        game.kernel().settings().set(MARK_OPENED, true);
+        click(1);
+        visit();
+        assertTrue(marks().isEmpty());
+        assertTrue(values.get(OPENED).isEmpty());
     }
 }

@@ -137,6 +137,18 @@ class LootshareRangeTest {
         assertEquals(Element.EMPTY, LootshareRange.content(values));
     }
 
+    /** Turning the built-in notice off is what a player with an own rule for it does. */
+    @Test
+    void callsStillFireForOwnRulesWithTheNoticeOff() {
+        List<Map<String, Object>> calls = new ArrayList<>();
+        game.services().triggers().listen(Id.of("fishing.lootshare_called"), calls::add);
+        game.kernel().settings().set(LootshareRange.CALL_ALERT, false);
+        read(20, Facts.SeenEntity.MOB);
+        chat("Party > Finch: LS");
+        assertEquals("Thunder", calls.getFirst().get("name"));
+        assertEquals(List.of(), game.alerts());
+    }
+
     @Test
     void callsAndExcludedIsland() {
         chat(SHARE);
@@ -203,5 +215,17 @@ class LootshareRangeTest {
         game.kernel().settings().set(Setting.toggle("fishing.lootshare.enabled", true), false);
         game.kernel().features().refresh();
         assertTrue(shapes().isEmpty());
+    }
+
+    @Test
+    void theCardCountsCreaturesNotPlayers() {
+        String tag = "[Lv100] Thunder 8M/20M\u2764";
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
+                new Facts.SeenEntity(2, Facts.SeenEntity.MOB, null, 5, 64, 0, .6, 2.9),
+                new Facts.SeenEntity(3, Facts.SeenEntity.NAME_TAG, tag, 5, 67.4, 0, .5, 1.975),
+                new Facts.SeenEntity(4, Facts.SeenEntity.MOB, null, 40, 64, 0, .6, 2.9),
+                new Facts.SeenEntity(5, Facts.SeenEntity.NAME_TAG, tag, 40, 67.4, 0, .5, 1.975))));
+        String card = LootshareRange.content(values).toString();
+        assertTrue(card.contains("Creatures in range") && card.contains("text=1/2"), card);
     }
 }

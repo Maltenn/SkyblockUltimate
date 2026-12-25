@@ -156,7 +156,7 @@ final class ProfileCapture {
     }
 
     private Row stack(Page page, SkyblockItem item, String icon, long now, String source) {
-        return new Row(page, item.name(), icon, Math.max(1, item.count()), item.lore(),
+        return new Row(page, item.name(), ProfileIcons.of(icon, item.iconId()), Math.max(1, item.count()), item.lore(),
                 Math.round(prices.worth(item).orElse(0) * item.count()), now, source);
     }
 

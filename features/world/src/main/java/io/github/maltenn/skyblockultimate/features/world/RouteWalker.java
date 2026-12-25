@@ -8,13 +8,15 @@ import java.util.OptionalDouble;
 final class RouteWalker {
     record Rules(double radius, boolean ignoreHeight, int catchUp, boolean resync, boolean loop, boolean reverse) {}
     enum Outcome { NONE, REACHED, CAUGHT_UP, RESYNCED, LAP, FINISHED }
-    record Snapshot(int target, int last, int lap, int reached, int skipped, boolean finished, boolean reverse,
+    record Snapshot(int target, int last, int lap, int reached, int skipped, boolean finished, boolean reverse, int round,
                     long started, long lapMillis, long best, long[] times) {}
 
     private final RouteBook.Route route;
     private Rules rules;
     private int target, last = -1, candidate = -1;
     private int lap, reached, skipped;
+    /** Stops reached since the clock of this lap began. */
+    private int round;
     private boolean finished;
     private long started, lapMillis, best;
     private final long[] times = new long[10];
@@ -77,7 +79,7 @@ final class RouteWalker {
         target = first();
         last = candidate = -1;
         finished = false;
-        lap = reached = skipped = 0;
+        lap = reached = skipped = round = 0;
         started = lapMillis = best = 0;
         if (nearest) {
             double min = squared(feet, target);
@@ -161,17 +163,29 @@ final class RouteWalker {
         return false;
     }
 
+    /** A skip took the last or the first stop. Most of the round was walked, else the player only turned back. */
+    private boolean wrapped(int index) {
+        return last >= 0 && target == offset(last, 1) && round * 3 > size() * 2
+                && (target == first() || Math.abs(index - first()) < Math.abs(target - first()));
+    }
+
     private Outcome reach(int index, long now, Outcome how) {
         candidate = -1;
         boolean again = !rules.loop() && index == first() && last == size() - 1 - first();
-        if (reached == 0 || again) started = now;
+        if (reached == 0 || again) {
+            started = now;
+            round = 0;
+        }
         // Only crossing the wrap counts. A backward re-sync to the start is not a lap.
-        else if (rules.loop() && index == first() && last == offset(first(), -1) && how != Outcome.RESYNCED) {
+        else if (rules.loop() && how != Outcome.RESYNCED
+                && (index == first() && last == offset(first(), -1) || wrapped(index))) {
             lapMillis = elapsed(now);
             if (lap++ == 0 || lapMillis < best) best = lapMillis;
             started = now;
+            round = 0;
             how = Outcome.LAP;
         }
+        round++;
         times[reached++ % times.length] = now;
         last = index;
         target = offset(index, 1);
@@ -193,8 +207,26 @@ final class RouteWalker {
     }
 
     Snapshot snapshot() {
-        return new Snapshot(target, last, lap, reached, skipped, finished, rules.reverse(),
+        return new Snapshot(target, last, lap, reached, skipped, finished, rules.reverse(), round,
                 started, lapMillis, best, times.clone());
+    }
+
+    /** Goes on where {@code old} was after stops were added or removed: their numbers stay, their places move. */
+    void take(RouteWalker old) {
+        restore(old.snapshot());
+        if (old.last >= 0) last = nearest(old.number(old.last), !rules.reverse(), -1);
+        if (!finished) target = nearest(old.number(old.target), rules.reverse(), rules.loop() ? first() : size() - 1 - first());
+    }
+
+    private int number(int index) { return route.stops().get(index).number(); }
+
+    /** The stop with this number, or the closest one below or above it. */
+    private int nearest(int number, boolean below, int none) {
+        for (int n = 0; n < size(); n++) {
+            int i = below ? size() - 1 - n : n;
+            if (below ? number(i) <= number : number(i) >= number) return i;
+        }
+        return none;
     }
 
     void restore(Snapshot s) {
@@ -204,6 +236,7 @@ final class RouteWalker {
         reached = s.reached();
         skipped = s.skipped();
         finished = s.finished();
+        round = s.round();
         started = s.started();
         lapMillis = s.lapMillis();
         best = s.best();

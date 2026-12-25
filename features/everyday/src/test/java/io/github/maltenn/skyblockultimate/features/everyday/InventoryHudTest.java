@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
+import io.github.maltenn.skyblockultimate.core.hud.VanillaLayout;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
@@ -75,7 +76,7 @@ class InventoryHudTest {
         assertEquals(4L, value("main_free"));
         assertEquals(Element.EMPTY, card(BAG));
         settings.set(THRESHOLD, 4L);
-        assertTrue(card(BAG).toString().contains("4 slots free"));
+        assertTrue(card(BAG).toString().contains("4 free"));
         settings.set(THRESHOLD, 3L);
         fill(24);
         game.ticks(5);
@@ -199,11 +200,17 @@ class InventoryHudTest {
     @Test void previewsFitBesideOtherDefaultsAtGuiScaleTwo() {
         var cards = Set.of(BAG, SUIT, GEAR, Id.of("everyday.event_timers"), Id.of("everyday.skill_tracker"));
         game.hud().preview(cards);
-        for (int width : List.of(427, 960)) {
-            int height = width == 427 ? 240 : 540;
+        for (int width : List.of(427, 480, 960)) {
+            int height = width * 9 / 16;
+            game.hud().setReserved(List.of(VanillaLayout.bottomZone(width, height)));
             frame(width, height);
             var drawn = game.hud().drawnRects();
             var hotbar = new Rect(width / 2f - 91, height - 22, 182, 22);
+            // Armor and equipment stand in one row under the chat, which ends 39 over the bottom.
+            assertEquals(drawn.get(SUIT).y(), drawn.get(GEAR).y());
+            assertTrue(width < 480 || drawn.get(SUIT).y() > height - 39, drawn.get(SUIT).toString());
+            assertTrue(width < 480 || drawn.get(BAG).x() >= hotbar.right(), drawn.get(BAG).toString());
+            assertTrue(width < 480 || drawn.get(BAG).bottom() == height - 8, drawn.get(BAG).toString());
             for (Id id : List.of(BAG, SUIT, GEAR)) {
                 var rect = drawn.get(id);
                 assertNotNull(rect, id.value());

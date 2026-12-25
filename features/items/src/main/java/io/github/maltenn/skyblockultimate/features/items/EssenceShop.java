@@ -173,7 +173,7 @@ record EssenceShop(String type, Long header, List<Perk> perks, long needed, long
         String amount = Essence.number(cost) + (partial ? "+" : "");
         if (owned == null) return Ui.row(label, amount);
         long missing = missing(cost, owned);
-        return missing > 0 ? Ui.row(label, amount + " \u00b7 short " + Essence.number(missing), Tone.WARNING)
+        return missing > 0 ? Ui.row(label, amount + " \u00b7 short " + Essence.number(missing))
                 : Ui.row(label, amount + " \u00b7 enough", partial ? Tone.NEUTRAL : Tone.SUCCESS);
     }
 

@@ -51,6 +51,7 @@ public final class HotmCost implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        HotmReading.READING.join(context);
         Values values = context.service(Values.class);
         Settings settings = context.service(Settings.class);
         for (Powder.Type type : Powder.Type.values()) {

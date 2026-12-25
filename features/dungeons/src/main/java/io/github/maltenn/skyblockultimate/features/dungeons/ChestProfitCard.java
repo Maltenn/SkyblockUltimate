@@ -10,8 +10,11 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 final class ChestProfitCard {
+    static final String STAR = "★";
+
     private ChestProfitCard() {}
 
     static String number(double coins) {
@@ -35,21 +38,28 @@ final class ChestProfitCard {
         return r.profit() > 0 ? Tone.SUCCESS : Tone.DANGER;
     }
 
-    private static Element summary(Ranking ranking, Result r) {
+    private static Element summary(Ranking ranking, Result r, boolean favorite) {
         if (r.chest().opened()) return Ui.header(r.tier(), Ui.chip("Opened", Tone.NEUTRAL));
+        String tier = favorite ? STAR + " " + r.tier() : r.tier();
         String chip = r == ranking.best() ? (r == ranking.second() ? "Best, also with key" : "Best")
                 : r == ranking.second() ? "With key" : "";
-        if (chip.isEmpty()) return Ui.row(r.tier(), profit(r), tone(r));
-        return Ui.header(r.tier(), Element.row(4, Ui.chip(chip, Tone.ACCENT), Ui.value(profit(r), tone(r))));
+        if (chip.isEmpty()) return Ui.row(tier, profit(r), tone(r));
+        return Ui.header(tier, Element.row(4, Ui.chip(chip, Tone.ACCENT), Ui.value(profit(r), tone(r))));
     }
 
-    private static Element line(Line line) {
+    /** What the panel knows besides prices: NPC prices in use, a chest not to reroll, and drops the player waits for. */
+    record Notes(boolean npc, boolean keep, Predicate<Line> favorite) {
+        static final Notes NONE = new Notes(false, false, line -> false);
+    }
+
+    private static Element line(Line line, Notes notes) {
+        String name = notes.favorite().test(line) ? STAR + " " + line.name() : line.name();
         return switch (line.status()) {
-            case UNKNOWN -> Ui.row(line.name(), "No price");
-            case NO_MARKET -> Ui.row(line.name(), "Not sold");
-            case IGNORED -> Ui.hint(line.name());
-            case MINIMUM -> Ui.row(line.name(), number(line.value()) + " min");
-            case PRICED -> Ui.row(line.name(), number(line.value()));
+            case UNKNOWN -> Ui.row(name, "No price");
+            case NO_MARKET -> Ui.row(name, "Not sold");
+            case IGNORED -> Ui.hint(name);
+            case MINIMUM -> Ui.row(name, number(line.value()) + " min");
+            case PRICED -> Ui.row(name, number(line.value()));
         };
     }
 
@@ -57,32 +67,37 @@ final class ChestProfitCard {
         return cost < 0 ? "Unknown" : number(cost);
     }
 
-    private static void detail(List<Element> rows, Result r, boolean breakdown) {
-        if (breakdown) r.lines().forEach(l -> rows.add(line(l)));
+    private static void detail(List<Element> rows, Result r, boolean breakdown, Notes notes) {
+        if (breakdown) r.lines().forEach(l -> rows.add(line(l, notes)));
         rows.add(Ui.row("Cost", quote(r.chest().coins())));
         if (r.key() != 0) rows.add(Ui.row("Key", quote(r.key())));
         if (r.feather() != 0) rows.add(Ui.row("Kismet", quote(r.feather())));
         rows.add(Ui.row("Profit", profit(r), tone(r)));
     }
 
-    static Element hover(Result r) {
+    static Element hover(Result r, Notes notes) {
         var rows = new ArrayList<Element>();
-        detail(rows, r, true);
+        detail(rows, r, true, notes);
         return Ui.card(Ui.header(r.tier()), rows);
     }
 
     static Element panel(Ranking ranking, String floor, Result open, boolean breakdown, boolean hint) {
+        return panel(ranking, floor, open, breakdown, hint, Notes.NONE);
+    }
+
+    static Element panel(Ranking ranking, String floor, Result open, boolean breakdown, boolean hint, Notes notes) {
         var rows = new ArrayList<Element>();
         if (open != null) {
-            detail(rows, open, breakdown);
-            if (hint) rows.add(Ui.row("Reroll costs", quote(ranking.featherPrice())));
+            detail(rows, open, breakdown, notes);
+            if (notes.keep()) rows.add(Ui.row("Reroll", "Keep this", Tone.SUCCESS));
+            else if (hint) rows.add(Ui.row("Reroll costs", quote(ranking.featherPrice())));
         }
         for (var r : ranking.rows()) {
             if (r == open) continue;
-            rows.add(summary(ranking, r));
+            rows.add(summary(ranking, r, r.lines().stream().anyMatch(notes.favorite())));
             if (open == null && breakdown && r == ranking.best()) {
                 r.lines().stream().sorted(Comparator.comparingDouble(Line::value).reversed())
-                        .limit(4).forEach(l -> rows.add(line(l)));
+                        .limit(4).forEach(l -> rows.add(line(l, notes)));
                 if (r.lines().size() > 4) rows.add(Ui.hint("+" + (r.lines().size() - 4) + " more"));
                 rows.add(Ui.row("Cost", quote(r.chest().coins())));
                 if (r.key() != 0) rows.add(Ui.row("Key", quote(r.key())));
@@ -91,6 +106,6 @@ final class ChestProfitCard {
         if (ranking.best() == null && ranking.rows().stream().allMatch(Result::complete)) {
             rows.add(Ui.hint("Nothing worth opening"));
         }
-        return Ui.card(Ui.header(open == null ? "Chest profit" : open.tier() + " Chest", Ui.value(floor)), rows);
+        return Ui.card(Ui.header(open == null ? "Chest profit" : open.tier() + " Chest", Ui.value(notes.npc() ? floor + " · NPC prices" : floor)), rows);
     }
 }

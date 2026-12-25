@@ -167,7 +167,7 @@ class ItemsTest {
     void priceLinesForAStack() {
         List<String> lines = tooltip(item("{\"id\":\"ENCHANTED_DIAMOND\"}", "Enchanted Diamond", 64,
                 "RARE"));
-        assertEquals(List.of("Bazaar (x64): Buy 10.9k (170.5 each) / Sell 10.2k (160 each)",
+        assertEquals(List.of("Bazaar (×64): Buy 10.9k (170.5 each) / Sell 10.2k (160 each)",
                 "NPC sell: 8.2k (128 each)"), lines);
     }
 
@@ -236,6 +236,10 @@ class ItemsTest {
         SkyblockItem shopItem = item("{\"id\":\"GOD_POTION_2\"}", "God Potion", 1, "Cost", "1,500 Bits", "", "Click to trade!");
         harness.prices().bazaar("GOD_POTION_2", 0, 3_000_000);
         assertTrue(tooltip(shopItem).contains("Coins per Bit: 2k"));
+        // The Bits shop sells Inferno Fuel Blocks one at a time for 75 Bits and as a stack of 64 for 3,600.
+        SkyblockItem stack = item("{\"id\":\"INFERNO_FUEL_BLOCK\"}", "Inferno Fuel Block", 64, "Cost", "3,600 Bits");
+        harness.prices().bazaar("INFERNO_FUEL_BLOCK", 0, 45_000);
+        assertTrue(tooltip(stack).contains("Coins per Bit: 800"), tooltip(stack).toString());
         assertTrue(harness.hud().widgets().contains(io.github.maltenn.skyblockultimate.api.Id.of("items.cookie_bits")));
     }
 

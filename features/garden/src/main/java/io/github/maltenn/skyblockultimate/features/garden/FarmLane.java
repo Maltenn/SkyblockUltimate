@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-@RegisterFeature(id = "garden.lane_alerts", islands = {"garden"})
+@RegisterFeature(id = "garden.lane_alerts", islands = {"garden"}, ownOnly = true)
 public final class FarmLane implements Feature {
     static final String ID = "garden.lane_alerts";
     public static final Setting<Long> BEFORE = Setting.wholeNumber(ID + ".seconds_before", 3, 1, 10).main();

@@ -17,7 +17,15 @@ final class NetWorthPrices implements NetWorth.Pricer {
         cache.clear();
     }
 
-    String label() { return mode.equals("npc") ? "NPC only" : mode.replace('_', ' '); }
+    String label() {
+        return switch (mode) {
+            case "npc" -> "NPC prices";
+            case "instant_sell" -> "Instant sell prices";
+            case "sell_order" -> "Sell order prices";
+            case "lowest_bin" -> "Lowest BIN prices";
+            default -> "Market prices";
+        };
+    }
 
     void observe(String key, SkyblockItem item) {
         if ("auto".equals(mode) || "npc".equals(mode) && prices.valuation() == Valuation.NPC) {
