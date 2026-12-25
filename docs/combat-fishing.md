@@ -6523,7 +6523,8 @@ All settings use `world.warp_suggest.` as the prefix.
 | `hud`, `hud_learning` | on, off | Show the card and a learning hint when a target has no known landings on its island |
 | `notify`, `sound` | off, off | Optional local line and ping once per target and warp |
 
-The hidden `learned` setting stores observations and access. The shortest walk wins,
+The hidden `learned` setting stores the observed landings. Which warps are locked is
+kept per profile, because every profile unlocks its own. The shortest walk wins,
 with alphabetical ids breaking ties. A still-eligible suggestion changes only when
 another saves at least ten more blocks. Routes update every ten ticks while targeting.
 
