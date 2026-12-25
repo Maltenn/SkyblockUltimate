@@ -18,10 +18,11 @@ final class RoomScan {
         final int top;
         final Set<Integer> cells = new LinkedHashSet<>();
         final Set<Integer> candidates = new LinkedHashSet<>();
-        final Set<Vec3> checked = new HashSet<>(), clay = new HashSet<>();
+        final Set<Vec3> checked = new HashSet<>();
         List<Vec3> corners;
         RoomInfo info;
-        int rounds, failedAt = -1;
+        int rounds;
+        boolean failed;
 
         Match(RoomCatalog.Room room, int top) {
             this.room = room;
@@ -30,9 +31,12 @@ final class RoomScan {
 
         void add(int cell) {
             if (!cells.add(cell)) return;
-            info = new RoomInfo(room.name(), room.type(), room.shape(), cells, null);
-            if (cells.size() == room.size()) {
-                corners = RoomFrame.corners(cells, top);
+            if (room.shape().equals("2x2") && cells.size() == 3) cells.add(fourth());
+            boolean whole = cells.size() == room.size();
+            info = new RoomInfo(room.name(), room.type(), room.shape(), cells,
+                    whole && room.size() > 1 ? RoomFrame.of(room.shape(), cells, top) : null);
+            if (whole) {
+                if (room.size() == 1) corners = RoomFrame.corners(cells, top);
                 candidates.clear();
             } else {
                 candidates.addAll(RoomGrid.neighbours(cell));
@@ -40,18 +44,37 @@ final class RoomScan {
             }
         }
 
-        void probe(Vec3 p, boolean blue, int here) {
-            checked.add(p);
-            if (blue) clay.add(p);
-            if (checked.size() < 4) return;
-            rounds++;
-            var frame = RoomFrame.resolve(corners, clay);
-            if (frame == null) failedAt = here;
-            else info = new RoomInfo(room.name(), room.type(), room.shape(), cells, frame);
+        /** The cell that makes three of a square whole. */
+        private int fourth() {
+            int x = 0, z = 0;
+            for (int cell : cells) {
+                x ^= cell % 6;
+                z ^= cell / 6;
+            }
+            return x + 6 * z;
         }
 
-        boolean finished(int here) {
-            return info.frame() != null || rounds >= 8 || failedAt == here;
+        /** One corner of the roof is blue, the others never are. */
+        void probe(Vec3 p, boolean blue) {
+            checked.add(p);
+            if (blue) {
+                info = new RoomInfo(room.name(), room.type(), room.shape(), cells, RoomFrame.at(corners, corners.indexOf(p) * 90));
+                return;
+            }
+            if (checked.size() < 4) return;
+            rounds++;
+            failed = true;
+        }
+
+        /** Coming back to the room looks at the corners again. */
+        void retry() {
+            if (!failed) return;
+            failed = false;
+            checked.clear();
+        }
+
+        boolean finished() {
+            return info.frame() != null || rounds >= 8 || failed;
         }
     }
 
@@ -84,6 +107,8 @@ final class RoomScan {
         if (here != cell) {
             cancel();
             here = cell;
+            var again = known.get(cell);
+            if (again != null) again.retry();
         }
         current = null;
         core = null;
@@ -103,14 +128,9 @@ final class RoomScan {
         if (room == null) return;
         current = known.get(here);
         if (current == null) attach(here, value, room);
-        if (current.finished(here)) return;
-        if (current.failedAt >= 0) {
-            current.failedAt = -1;
-            current.checked.clear();
-            current.clay.clear();
-        }
+        if (current.finished()) return;
         if (!pending.isEmpty()) consume(tick, feet, reads);
-        if (tick < next || current.finished(here)) return;
+        if (tick < next || current.finished()) return;
         if (current.corners == null) {
             if (pending.size() >= 3) return;
             for (int n : current.candidates) {
@@ -165,7 +185,7 @@ final class RoomScan {
             } else if (!r.column()) {
                 var p = r.min;
                 current.probe(p, area.at((int) p.x(), (int) p.y(), (int) p.z())
-                        .orElseThrow().equals("minecraft:blue_terracotta"), here);
+                        .orElseThrow().equals("minecraft:blue_terracotta"));
             } else {
                 // MobState retains the same snapshot between reads. Never count it twice.
                 var prior = first.put(r, area);
@@ -174,7 +194,7 @@ final class RoomScan {
                 if (r.cell == here) cores.put(here, result);
                 else if (result.isPresent() && current.room.equals(catalog.get(result.get().hash()))) {
                     attach(r.cell, result.get(), current.room);
-                    if (current.corners != null) {
+                    if (current.candidates.isEmpty()) {
                         cancel();
                         return;
                     }

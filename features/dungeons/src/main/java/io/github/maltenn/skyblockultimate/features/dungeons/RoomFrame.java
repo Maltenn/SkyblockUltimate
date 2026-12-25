@@ -19,10 +19,38 @@ public record RoomFrame(int x, int top, int z, int degrees) {
                 new Vec3(east, top, south), new Vec3(west, top, south));
     }
 
-    static RoomFrame resolve(List<Vec3> corners, Set<Vec3> clay) {
-        if (clay.size() != 1) return null;
-        var p = clay.iterator().next();
-        return new RoomFrame((int) p.x(), (int) p.y(), (int) p.z(), corners.indexOf(p) * 90);
+    static RoomFrame at(List<Vec3> corners, int degrees) {
+        var p = corners.get(degrees / 90);
+        return new RoomFrame((int) p.x(), (int) p.y(), (int) p.z(), degrees);
+    }
+
+    /**
+     * Rooms of several cells need no look at the clay: a square always lies the same way, a long room has two ways,
+     * and an L shows its own by the missing cell. Null for cells that do not fit the shape.
+     */
+    static RoomFrame of(String shape, Set<Integer> cells, int top) {
+        int west = 6, east = 0, north = 6, south = 0;
+        for (int cell : cells) {
+            west = Math.min(west, cell % 6);
+            east = Math.max(east, cell % 6);
+            north = Math.min(north, cell / 6);
+            south = Math.max(south, cell / 6);
+        }
+        int wide = east - west + 1, deep = south - north + 1, degrees;
+        if (shape.equals("2x2") || shape.equals("L")) {
+            if (wide != 2 || deep != 2) return null;
+            if (shape.equals("2x2")) degrees = 0;
+            else {
+                var around = List.of(north * 6 + west, north * 6 + east, south * 6 + east, south * 6 + west);
+                int missing = 0;
+                while (cells.contains(around.get(missing))) if (++missing == 4) return null;
+                degrees = (missing + 3) % 4 * 90;
+            }
+        } else {
+            if (cells.size() != wide * deep || wide > 1 && deep > 1) return null;
+            degrees = wide > 1 ? 0 : 90;
+        }
+        return at(corners(cells, top), degrees);
     }
 
     public Vec3 toRelative(Vec3 world) {

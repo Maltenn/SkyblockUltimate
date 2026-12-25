@@ -1184,10 +1184,18 @@ up to 61 blocks away. Blocks in front still hide it. Whether a landing would wor
 
 ### Secrets from the first visit
 
-`built_in` (on) marks 447 places in 119 rooms (chests, essence, items, bats and the levers that open something) as soon as
+`built_in` (on) marks 470 places in 122 rooms (chests, essence, items, bats and the levers that open something) as soon as
 the room and its rotation are known. The list (`data/dungeons/secrets.csv`) holds room, kind and position only. It is **not
-checked live and not complete**: 21 rooms have none. A place of your own find replaces the one from the list, and the list is
-never saved, copied or counted as yours. Rooms nobody has entered are not named or marked.
+checked live**, and levers may be missing. The other 18 rooms have no secrets by the room table. Apart from Golden Oasis (two more here) every room
+has as many places as that table counts; a test keeps it so. One find of yours replaces one place from the list, and the list
+is never saved, copied or counted as yours. Rooms nobody has entered are not named or marked.
+
+Golden Oasis, Redstone Crypt and Redstone Key also mark the **Redstone Key** and the block it goes on. Placing it is the secret, so
+only that block counts as left. A key is never learned as Wither Essence, and one that an older version saved is ignored there.
+
+When the **action bar** shows all secrets of the room as found (`6/6 Secrets`), the marks, the line and the count left are done,
+whoever found them. The count is used only if its total fits the room, and not in the first 1.5 seconds after a door, when it
+may still be the last room's. Which chest a teammate opened is not known, so while some are open its mark stays.
 
 ### The way from secret to secret
 
@@ -1200,7 +1208,7 @@ never saved, copied or counted as yours. Rooms nobody has entered are not named 
   next. Levers are marked but are no goal. This is a direction, not a path: it does not know the walls.
 
 The line waits while the [speedrun role](#speedrun-roles-dungeonsroles) leads to another room, and while a line you asked for
-leads. It ends in a green room and in the boss fight. A secret that a teammate took stays until the room turns green.
+leads. It ends in a green room and in the boss fight. A secret that a teammate took stays until the action bar shows all as found or the room turns green.
 
 | After `/sbu room route` | Result |
 | --- | --- |
@@ -1227,12 +1235,13 @@ hides all learned spots. Boss entry and Team Score clear the display.
 
 Record the same room in two rotations. Check the clay corner, roof height and delay until
 rotation resolves. Check item and bat distances. A nearby teammate's bat can be learned.
-Decorative player heads and Redstone Keys can register as Essence.
+Decorative player heads can register as Essence. Check that the action bar's count ends the round.
+Golden Oasis shows two more than the table counts, and Stone Window may have an item where we mark one of two bats.
 
 ### Not in this run
 
 Odin or Skyblocker imports, an edit mode with mouse and keys, sizes as numbers, a path around walls before the first walk,
-superboom and stonk spots, Redstone Keys, room preview, boss room marks and party sync.
+superboom and stonk spots, places where a Prince may stand (nothing tells whether one is there), room preview, boss room marks and party sync.
 
 ## Secret Tracker (`dungeons.secret_tracker`, #1369)
 
@@ -3362,11 +3371,14 @@ from both so the name stays unknown. Skyblocker's skeletons and secret locations
 derive from GPL DungeonRoomsMod. Keep them out of future waypoint data.
 
 Only a room you enter can be named. In a multi-cell room, adjacent columns can confirm
-additional segments of that same room. Other results are discarded. Once all segments
-are known, four single-block reads check the bounding corners at roof height. Exactly
-one blue terracotta block fixes the rotation. Missing reads wait for you to move closer.
-Zero or multiple hits leave it unknown until you enter another segment, up to eight rounds.
-Even Fairy requires evidence. `RoomFrame` uses the clay block as the origin on all axes.
+additional segments of that same room. Other results are discarded.
+
+A room of several cells shows its rotation by its shape, as soon as its cells are known: a long room is 0 along x and 90 along z,
+a 2x2 is always 0 (three cells are enough), and an L follows from the missing cell. This needs no look at the roof, which is
+often more than the 40 blocks away that a read may reach. A 1x1 room has blue terracotta in exactly one roof corner: single-block
+reads look at the corners until one is blue. Missing reads wait for you to move closer. Without a hit it looks again when you
+come back, up to eight times. You are in the room everywhere below its roof. Only Supertall's roof (159) is above the
+column that is read. Even Fairy requires evidence. `RoomFrame` uses the clay block as the origin on all axes.
 Degrees run clockwise from northwest (0) through northeast (90), southeast (180) and
 southwest (270). This differs from both Odin and Skyblocker.
 
@@ -3382,7 +3394,7 @@ baseline. Boss entry releases all reads and clears the run.
 Record full F1+ and F4+ runs with `/sbu record`. Check cell edges, doors, roof heights,
 the Block{id} hash format, leading air and gold, bedrock padding, unknown cores and
 catalogue counts. Check blue clay position and height in each shape, especially Fairy,
-Entrance, Blood and Trap. Test both ends of a 1x4 against the 40-block 3D limit.
+Entrance, Blood and Trap. Check the rotation of a 1x4 and an L, which comes from the shape alone.
 Exact matching can miss a room after a single column block changes.
 
 ## Dungeon map (dungeons.map, #954)
