@@ -456,6 +456,8 @@ public final class CommandTable {
             cmd("note", Group.TROUBLE, "Save a remark with a picture").also("feedback", "remark", "screenshot")
                     .form("", "Open the note box").form("<text>", "Save it now", "the clock is too big"),
             cmd("notes", Group.TROUBLE, "Open the folder with your notes").form("", "Say how many there are"),
+            cmd("recent", Group.TROUBLE, "What the mod told you lately").also("missed", "said")
+                    .form("", "Open the list, with switches to turn an alert off"),
             cmd("update", Group.TROUBLE, "Is there a newer version?").also("version", "upgrade", "download")
                     .form("", "Check, with a link"),
             cmd("notices", Group.TROUBLE, "News and warnings from us").also("news")

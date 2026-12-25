@@ -7,7 +7,9 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.text.DisplayMasks;
 import io.github.maltenn.skyblockultimate.api.ui.EditList;
 import io.github.maltenn.skyblockultimate.core.Kernel;
+import io.github.maltenn.skyblockultimate.core.alert.AlertHistory;
 import io.github.maltenn.skyblockultimate.core.keys.KeyShare;
+import io.github.maltenn.skyblockultimate.core.setting.SettingsCatalog;
 import io.github.maltenn.skyblockultimate.features.combat.PlayerTagList;
 import io.github.maltenn.skyblockultimate.features.combat.PlayerTags;
 import io.github.maltenn.skyblockultimate.features.everyday.AliasList;
@@ -21,6 +23,7 @@ import io.github.maltenn.skyblockultimate.features.everyday.TodoList;
 import io.github.maltenn.skyblockultimate.features.everyday.Todos;
 import io.github.maltenn.skyblockultimate.features.everyday.WarpAlias;
 import io.github.maltenn.skyblockultimate.platform.chat.AliasHost;
+import io.github.maltenn.skyblockultimate.platform.ui.Words;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
@@ -44,6 +47,17 @@ final class PlayerLists {
                     kernel.services().get(SidebarLines.class), kernel.services().get(DisplayMasks.class)));
         }
         return Optional.ofNullable(LISTS.get(setting)).map(list -> list.apply(kernel.settings()));
+    }
+
+    /** What the mod said this session. */
+    static EditList recent(SkyblockUltimateClient mod) {
+        var catalog = new SettingsCatalog(mod.kernel().modules(), (key, fallback) -> {
+            String full = "skyblockultimate." + key;
+            String text = Words.of(full);
+            return text.equals(full) ? fallback : text;
+        });
+        return new AlertHistory(mod.services().alerts().log(), catalog, mod.kernel().settings(),
+                () -> mod.kernel().features().refresh(), System::currentTimeMillis);
     }
 
     /** Opens the editor for {@code edit}. False for any other input. */

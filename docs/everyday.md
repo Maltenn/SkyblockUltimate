@@ -1046,6 +1046,14 @@ separator characters and Windows/macOS modifier delivery, especially layouts whe
 The optional hook logs once if the first chat screen closes without an observed right click.
 If hit testing fails, the client logs it once and leaves the click alone.
 
+## Recent alerts (`/sbu recent`)
+
+What the mod told you this session, newest first, up to 120: the words, how long ago and which feature said it. A sound stands
+there only when it came without words. Beside the chosen one are the feature's own switch and up to six of its settings, those
+about alerts first, so an alert that should not have come is switched off without looking for it. Alerts of your own rules and of the
+mod itself have no switch there. Kept until the game closes, never saved. The list is the editor all lists share; its game test
+(`lists`) has a check for it, not run yet.
+
 ## What a click does (`chat.click_target`)
 
 Open chat and point at clickable text: one line under its tooltip says what the click does, such as `Runs /warp hub`,
