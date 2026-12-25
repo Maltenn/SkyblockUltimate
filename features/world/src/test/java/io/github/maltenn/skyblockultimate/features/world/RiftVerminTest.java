@@ -8,9 +8,7 @@ import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
-import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
-import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
 import io.github.maltenn.skyblockultimate.core.ui.TextCanvas;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -96,57 +94,6 @@ class RiftVerminTest extends VerminReplay {
         settings.set(Setting.toggle("world.rift_vermin.enabled", true), false);
         harness.kernel().features().refresh();
         assertTrue(harness.session().values().get(RiftVermin.TOTAL).isEmpty());
-    }
-
-    @Test
-    void outlinesVerminWithTheVacuumInTheHand() {
-        var hand = harness.session().values().publish(SkyblockValues.HELD_ITEM);
-        String[] skins = RiftSkins.VERMIN.toArray(String[]::new);
-        area("West Village");
-        see(head(1, skins[0], 9));
-        assertTrue(harness.services().worldShapes().shapes().isEmpty());
-        hand.set(RiftMotesTest.stack("TURBOMAX_VACUUM", 1, Map.of()));
-        see(head(1, skins[0], 9), head(2, skins[1], 5), head(3, "ab", 2),
-                body(4, 3, 8), body(5, 4, 20), head(6, skins[0], 60));
-        var boxes = harness.services().worldShapes().shapes().stream().map(Shape.Outline.class::cast).toList();
-        assertEquals(3, boxes.size());
-        assertTrue(boxes.stream().noneMatch(Shape.Outline::throughWalls));
-        assertEquals(3, boxes.getFirst().box().center().x(), "the nearest comes first and stands out");
-        assertNotEquals(boxes.get(0).argb(), boxes.get(1).argb());
-        assertEquals(boxes.get(1).argb(), boxes.get(2).argb());
-        assertEquals(3L, get(VerminMarks.NEAR));
-        see();
-        assertEquals(0L, get(VerminMarks.NEAR));
-        assertTrue(harness.services().worldShapes().shapes().isEmpty());
-        see(head(1, skins[0], 9));
-        for (Runnable end : List.<Runnable>of(() -> area("Wyld Woods"), hand::clear,
-                () -> settings.set(RiftVermin.OUTLINE, false))) {
-            assertEquals(1, harness.services().worldShapes().shapes().size());
-            end.run();
-            assertTrue(harness.services().worldShapes().shapes().isEmpty());
-            see(head(1, skins[0], 9));
-            assertTrue(harness.services().worldShapes().shapes().isEmpty());
-            area("Infested House");
-            hand.set(RiftMotesTest.stack("TURBOMAX_VACUUM", 1, Map.of()));
-            see(head(1, skins[0], 9));
-        }
-        assertTrue(harness.services().worldShapes().shapes().isEmpty());
-    }
-
-    private void area(String name) {
-        harness.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("\u23e3 " + name))));
-    }
-
-    private static Facts.SeenEntity head(int id, String skin, double x) {
-        return new Facts.SeenEntity(id, Facts.SeenEntity.HEAD, "texture:" + skin, x, 64, 0, .5, 2, 4L);
-    }
-
-    private static Facts.SeenEntity body(int id, double x, double health) {
-        return new Facts.SeenEntity(id, Facts.SeenEntity.BODY, "minecraft:silverfish", x, 64, 0, .4, .3, "", 1L, health, health);
-    }
-
-    private void see(Facts.SeenEntity... seen) {
-        harness.accept(new Facts.Entities("Me", 0, 64, 0, List.of(seen)));
     }
 
     @Test

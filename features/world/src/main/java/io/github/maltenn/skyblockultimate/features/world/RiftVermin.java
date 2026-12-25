@@ -29,7 +29,6 @@ import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
-import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.features.world.VerminBook.Kind;
 import java.time.InstantSource;
 import java.util.ArrayList;
@@ -39,14 +38,14 @@ import java.util.Map;
 
 @RegisterFeature(id = "world.rift_vermin", islands = {RiftTime.ISLAND})
 public final class RiftVermin implements Feature {
-    private static final String PREFIX = "world.rift_vermin.", VACUUM = "TURBOMAX_VACUUM";
+    private static final String PREFIX = "world.rift_vermin.";
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
-    public static final Setting<Boolean> OUTLINE = Setting.toggle(PREFIX + "outline", true);
     public static final Setting<Boolean> EVERYWHERE = Setting.toggle(PREFIX + "show_everywhere", false);
     public static final Setting<Long> GOAL = Setting.wholeNumber(PREFIX + "goal", 0, 0, 100000);
     public static final Setting<Long> MINUTES = Setting.wholeNumber(PREFIX + "recent_minutes", 10, 1, 60);
     public static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "alert", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
+    public static final Setting<Boolean> OUTLINE = Setting.toggle(PREFIX + "outline", true);
 
     public static final ValueKey<Long> SILVERFISH = ValueKey.of("world.vermin_silverfish", Long.class);
     public static final ValueKey<Long> SPIDER = ValueKey.of("world.vermin_spider", Long.class);
@@ -72,7 +71,6 @@ public final class RiftVermin implements Feature {
     private ValuePublisher<Long> silverfish, spider, fly, total, session, bin, left, rate;
     private ValuePublisher<View> view;
     private Subscription widget, timer, expiry;
-    private VerminMarks marks;
     private boolean waiting, holding, seen, goalAnnounced;
     /** The first vacuum read after a start only says where the counts stand. */
     private boolean baseline;
@@ -98,12 +96,7 @@ public final class RiftVermin implements Feature {
             if (timer != null) timer.close();
             if (!settings.get(ENABLED)) BOOKS.of(values).forget();
         });
-        marks = new VerminMarks(context);
-        context.on(MobsUpdated.class, ignored -> marks.read());
-        context.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> aim()));
-        context.own(values.observe(SkyblockValues.AREA, ignored -> aim()));
-        context.own(settings.onChange(OUTLINE, ignored -> aim()));
-        aim();
+        new VerminMarks(context);
         start(false);
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> start(id.isEmpty())));
         context.on(ProfileChanged.class, event -> {
@@ -117,12 +110,6 @@ public final class RiftVermin implements Feature {
         context.own(values.observe(SkyblockValues.AREA, ignored -> refresh()));
         for (var setting : List.of(HUD, EVERYWHERE, GOAL, MINUTES))
             context.own(settings.onChange(setting, ignored -> refresh()));
-    }
-
-    /** Marks belong to the vacuum in the hand, where vermin live. */
-    private void aim() {
-        marks.want(settings.get(OUTLINE) && inside()
-                && values.get(SkyblockValues.HELD_ITEM).filter(item -> item.id().equals(VACUUM)).isPresent());
     }
 
     private boolean inside() {
@@ -170,7 +157,7 @@ public final class RiftVermin implements Feature {
 
     private void inventory(InventorySnapshot snapshot) {
         if (waiting) return;
-        var vacuum = snapshot.slots().values().stream().filter(item -> item.id().equals(VACUUM))
+        var vacuum = snapshot.slots().values().stream().filter(item -> item.id().equals(VerminMarks.VACUUM))
                 .findFirst();
         if (vacuum.isEmpty() && !holding) return;
         holding = vacuum.isPresent();

@@ -4,7 +4,6 @@ card opacity > appearance.style
 colours of the mod > appearance.style
 minecraft look back > appearance.style
 scoreboard > appearance.game_ui
-hide scoreboard lines > appearance.game_ui
 hide sidebar > appearance.game_ui
 tooltip look > appearance.game_ui
 tab list look > appearance.game_ui
@@ -15,4 +14,3 @@ chat tabs > appearance.chat
 action bar > appearance.chat
 npc text box > appearance.npc_dialogue
 npc portrait > appearance.npc_dialogue
-add a line to the scoreboard > appearance.game_ui

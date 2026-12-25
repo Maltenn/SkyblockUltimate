@@ -44,6 +44,14 @@ public final class RenderPlan {
     private static final TextPattern COUNT = TextPattern.of("fishing.chum.count", ".*/10 Chums.*", "3/10 Chums");
     private static final TextPattern BUCKET = TextPattern.of("fishing.chum.bucket",
             "Empty Chum(cap)? Bucket", "Empty Chum Bucket", "Empty Chumcap Bucket");
+    /**
+     * A pet's name tag: level, name, and a star for a skin. A mob's tag goes on with its health or hits, or has
+     * icons before the name. It does not say whose pet it is. Source: SkyHanni PetNametag.kt; OBSERVED
+     */
+    private static final TextPattern PET = TextPattern.of("render.pet_tag", "\\[Lv\\d+] (?<name>[\\w\\s-]+?)(?: ✦)?",
+            "[Lv99] Ammonite", "[Lv100] Endermite ✦");
+    /** How near its owner a pet is taken to stay, how near you every pet stays drawn, and how far its body is from its name. */
+    private static final double PET_OWNER = 5, PET_YOURS = 4, PET_BODY = 1, PET_HEIGHT = 2.5;
     private static final Pattern COLOR = Pattern.compile("\u00a7.");
 
     private RenderPlan() {
@@ -184,9 +192,10 @@ public final class RenderPlan {
                         && inside(local.players(), e.x(), e.y(), e.z())) hidden.add(e.id());
             }
         }
+        pets(entities, byRole.getOrDefault(Role.OTHER_PLAYER, List.of()), hidden);
         List<Seen> tags = new ArrayList<>();
         for (Seen e : byRole.getOrDefault(Role.NAME_TAG, List.of())) {
-            if (kept(e, limits)) {
+            if (hidden.contains(e.id()) || kept(e, limits)) {
                 continue;
             }
             if (limits.nameTagDistance() > 0 && e.distance() > limits.nameTagDistance()) {
@@ -199,6 +208,60 @@ public final class RenderPlan {
         cap(byRole.getOrDefault(Role.DAMAGE_NUMBER, List.of()), limits.maxDamageNumbers(), hidden);
         cap(byRole.getOrDefault(Role.GROUND_ITEM, List.of()), limits.maxItems(), hidden);
         return hidden;
+    }
+
+    /**
+     * A pet goes with its owner: when the player nearest to it is not drawn, neither is the pet. The game never says
+     * whose it is, so in doubt it stays: within {@value #PET_YOURS} blocks of you, or nearer to you than to them.
+     */
+    private static void pets(List<Seen> entities, List<Seen> players, Set<Integer> hidden) {
+        boolean any = false;
+        for (Seen player : players) any |= hidden.contains(player.id());
+        if (!any) return;
+        List<Seen> bodies = null;
+        for (Seen tag : entities) {
+            if (tag.kind() != Kind.ARMOR_STAND || !tag.nameVisible() || tag.distance() <= PET_YOURS
+                    || petName(tag.name()) == null) continue;
+            Seen owner = nearest(tag, players, PET_OWNER, PET_OWNER);
+            if (owner == null || !hidden.contains(owner.id()) || apart(tag, owner) >= tag.distance()) continue;
+            hidden.add(tag.id());
+            if (tag.wearsSomething()) continue;
+            if (bodies == null) {
+                bodies = new ArrayList<>();
+                for (Seen e : entities) {
+                    if (e.kind() == Kind.ARMOR_STAND && e.invisible() && e.wearsSomething() && !e.nameVisible()) bodies.add(e);
+                }
+            }
+            Seen body = nearest(tag, bodies, PET_BODY, PET_HEIGHT);
+            if (body != null) hidden.add(body.id());
+        }
+    }
+
+    private static Seen nearest(Seen from, List<Seen> among, double sideways, double height) {
+        Seen best = null;
+        double least = Double.POSITIVE_INFINITY;
+        for (Seen e : among) {
+            double dx = e.x() - from.x(), dz = e.z() - from.z();
+            if (dx * dx + dz * dz > sideways * sideways || Math.abs(e.y() - from.y()) > height) continue;
+            double apart = apart(from, e);
+            if (apart < least) {
+                least = apart;
+                best = e;
+            }
+        }
+        return best;
+    }
+
+    private static double apart(Seen a, Seen b) {
+        double dx = a.x() - b.x(), dy = a.y() - b.y(), dz = a.z() - b.z();
+        return Math.sqrt(dx * dx + dy * dy + dz * dz);
+    }
+
+    /** The pet's own name, or null when the tag is not a pet's. */
+    static String petName(String name) {
+        if (name.indexOf("[Lv") < 0 && name.indexOf('\u00a7') < 0) return null;
+        var match = PET.compiled().matcher(plain(name).strip());
+        return match.matches() ? match.group("name") : null;
     }
 
     private static boolean inside(Set<Box> boxes, double x, double y, double z) {
@@ -321,7 +384,9 @@ public final class RenderPlan {
         if (limits.keepNames().isEmpty()) {
             return false;
         }
-        String name = e.name().toLowerCase(Locale.ROOT);
+        // The level keeps mobs, not every pet of a crowded Hub. A pet is kept by its own name.
+        String pet = petName(e.name());
+        String name = (pet == null ? e.name() : pet).toLowerCase(Locale.ROOT);
         return limits.keepNames().stream().anyMatch(name::contains);
     }
 

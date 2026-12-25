@@ -233,10 +233,6 @@ final class SbuCommands {
                                     return builder.buildFuture();
                                 })
                                 .executes(ctx -> practice(ctx, mod, StringArgumentType.getString(ctx, "terminal")))))
-                .then(ClientCommands.literal("scoreboard").executes(ctx -> {
-                    PlayerLists.edit(mod, io.github.maltenn.skyblockultimate.platform.ui.vanilla.VanillaStyle.SCOREBOARD_LINES, "edit");
-                    return 1;
-                }))
                 .then(ClientCommands.literal("log").executes(ctx -> log(ctx, mod, ""))
                         .then(ClientCommands.argument("search", StringArgumentType.greedyString())
                                 .executes(ctx -> log(ctx, mod, StringArgumentType.getString(ctx, "search")))))
@@ -1320,6 +1316,7 @@ final class SbuCommands {
                 + mod.services().trackers().profile());
         say(ctx, mod.services().chatFilter().status());
         say(ctx, DisplayMaskHook.status());
+        say(ctx, io.github.maltenn.skyblockultimate.platform.capture.SidebarLinesHook.status());
         say(ctx, "Recording: " + (mod.recorder().isRecording() ? mod.recorder().file() : "off"));
         say(ctx, "Playtest: " + (mod.playtest().running() ? mod.playtest().logFile() : "off")
                 + ", microphone " + (mod.playtest().mic().isOn() ? "recording to " + mod.playtest().mic().file()

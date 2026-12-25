@@ -176,7 +176,7 @@ Read the last one before picking up anything the other side started.
   Menu focus lists, and known head skins (`HeadSkins` in `features/combat`). Before a feature waits for a recorded skin or table, look in SkyHanni-REPO's `constants/`.
 - **Batch #1332 (2026-12-24):** `/sbu area` on the Safari and Lotus Atoll, the edge of a deployable's reach (off by default) and its mana bonus, and
   Hypixel's own item flags in `ItemUpgrades` (`auctionable`, `tradeable`, `salvageable`, `soulbound`): ask those before a bundled list, and never for `ENCHANTED_BOOK` or `ATTRIBUTE_SHARD`.
-- **Batch #1336 (2026-12-24):** your click or the owner line decides whose deployable it is, and `/sbu area safari bell` is a round (`EACH` in `AreaPlaces`).
+- **Batch #1336 (2026-12-24):** your click or the owner line decides whose deployable it is, and `/sbu area safari bell` is a round (`ROUNDS` in `build_areas.py`).
   Before a constant or an owner is guessed, look in the live recordings: they settled both here.
 - **Batch #1343 (2026-12-24):** Income features default to a price source `auto`, which follows `prices.valuation` (NPC on Ironman). A saved source wins, no NPC price means unknown, and market costs are left out there.
 - **Swarm batch 1 (2026-12-24):** Beach Ball, players still to gift, Carnival perks, contest calendar, Egglocator trail, commission calls, fishing cues and Garden
@@ -212,6 +212,19 @@ Read the last one before picking up anything the other side started.
   over design-system.md where they differ); build order in its section 13, mocks in `mocks/`.
   Pictures of every screen in every look at one size: `:platform:runClientGameTest -PsbuCritique=<GUI scale>`
   ([self-critique](docs/design/overhaul/self-critique.md)); add new screens to `CritiqueSheets`.
+
+- **Open issues round (2026-12-25):** one pass over every open roadmap issue. New: `everyday.scoreboard_lines`, `everyday.collections`, `everyday.level_tasks`,
+  `everyday.bank_interest`, `everyday.auctions`, `items.shop_upgrades`, `/sbu fee`, `garden.sowdust`, `world.rift_buttons`, `combat.packmaster`, `combat.kuudra_lair_health`,
+  and `/sbu guides` ([docs/guides-menu.md](docs/guides-menu.md); never rename a guide or step id).
+  Rules it left: on mining islands listen to the experimental `api.world.BlockMined`, not `BlockBroken`. Ask `Election.window(event, now)` for a mayor's event, never
+  `SkyblockEvent` alone. Auction end times go through `AuctionBid.slack`. A new `Shape` needs its room in `ShapeBounds`, or it is not drawn. Player names in our own text keep
+  their colours through `ColorCodes`. A full visitor queue is `garden.visitor_queue_full`. Rarities come from NotEnoughUpdates item lore, not SkyHanni-REPO's sea creatures.
+  Facts that the guides correct (#1423) are overridden in the build tools (`tools/recipes`, `tools/fairysouls`), so a rebuild keeps them.
+
+- **Second wave of open issues (#1437, 2026-12-25):** `/sbu pack` shares settings, look, HUD places, widgets, rules and waypoints as one code or file, with a backup and Undo;
+  a new setting that is private, online, guards items or sends something must be kept out in `core/pack/PackPolicy` (its test stops on suspicious names).
+  Coins after the Bazaar tax come from the experimental `api.price.BazaarTax`, never from a rate of a feature's own. Magical Power is called Accessory Power (AP) in
+  everything players read; ids keep `magical_power` and `mp`. New: `garden.mutations`, `garden.chips` (menu text assumed), `world.montezuma`, the entry money of the Dark Auction.
 
 - **Second text audit (#1429, 2026-12-24/25):** all game text added since 2026-12-21, checked against Marc's recordings and nine mods:
   [report](docs/audits/2026-12-24/text/README.md). What nobody could prove, most players first, with a walk that settles it:

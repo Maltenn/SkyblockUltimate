@@ -20,6 +20,10 @@ final class DianaLootBook {
         items.merge((shared ? "+" : "") + id, count, Long::sum);
     }
 
+    void remove(String id, long count, boolean shared) {
+        items.computeIfPresent((shared ? "+" : "") + id, (key, had) -> had > count ? had - count : null);
+    }
+
     void compact(long batches) {
         for (boolean shared : List.of(false, true)) {
             String key = (shared ? "+" : "") + DianaDrops.CLAW;

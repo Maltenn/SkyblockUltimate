@@ -51,6 +51,8 @@ def fix(g):
     g['formatted']=UUID.sub('00000000-0000-0000-0000-000000000000',f)
 for o in lines:
     for g in texts(o): fix(g)
+# looks for the quest menus (since 2026-12-24) never name a player on purpose: drop one that does after all
+lines=[o for o in lines if o['type']!='entity_look' or not any(r.search(o['fact']['name']) for r,a in pres)]
 # pet identities (since 2026-12-23): other ids, but twins stay apart and a pet stays the same pet
 pets={}
 for o in lines:

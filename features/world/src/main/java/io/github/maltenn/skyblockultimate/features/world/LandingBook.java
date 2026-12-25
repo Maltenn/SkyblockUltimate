@@ -65,7 +65,7 @@ final class LandingBook {
     List<Landing> usable(String island) {
         return WarpList.BUNDLED.on(island).stream().filter(warp -> access.get(warp.id()) != Access.LOCKED).map(warp -> {
             Landing own = landing(warp.id());
-            return own != null || warp.epic() && access.get(warp.id()) != Access.UNLOCKED ? own : warp.landing();
+            return own != null || !warp.common() && access.get(warp.id()) != Access.UNLOCKED ? own : warp.landing();
         }).filter(Objects::nonNull).toList();
     }
 

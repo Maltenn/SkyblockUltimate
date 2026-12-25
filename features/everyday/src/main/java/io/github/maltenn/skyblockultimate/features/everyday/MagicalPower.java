@@ -75,7 +75,7 @@ public final class MagicalPower implements Feature {
     private final Map<String, String> pending = new HashMap<>();
     private String profile;
     private Tracker tracker;
-    /** Contacts on the Abiphone, or null while it was not opened. An Abicase gives half as much Magical Power. */
+    /** Contacts on the Abiphone, or null while it was not opened. An Abicase gives half as much Accessory Power. */
     private Long contacts;
     private Values values;
     private Settings settings;
@@ -153,7 +153,7 @@ public final class MagicalPower implements Feature {
                 ? Optional.of(SlotDecoration.corner(Integer.toString(power(item)), 0xFFFFFF)) : Optional.empty()));
         context.own(settings.onChange(SLOTS, on -> overlays.refreshMarks()));
         context.own(context.service(Hud.class).add(HudWidget.builder("everyday.magical_power").hiddenByDefault()
-                .name("Magical Power").placement(Placement.below(Id.of("everyday.quiver"), 4))
+                .name("Accessory Power").placement(Placement.below(Id.of("everyday.quiver"), 4))
                 .show(Show.WHEN_ACTIVE).rows(2).activity(MP, POWER, UNASSIGNED).content(MagicalPower::content)
                 .preview(MP, 1263L).preview(POWER, "Bloody").preview(MULTIPLIER, 52.3)
                 .preview(TUNING, "34 Strength, 20 Crit Damage, 7 Crit Chance")
@@ -315,8 +315,9 @@ public final class MagicalPower implements Feature {
                 .collect(Collectors.joining(" "));
     }
 
+    /** An accessory that gives power: Special and Very Special ones do not. */
     private static boolean accessory(SkyblockItem item) {
-        return item.rarity().isPresent() && (item.type().contains("ACCESSORY") || item.type().contains("HATCESSORY"));
+        return item.rarity().filter(rarity -> PowerMath.mpFor(rarity, false) > 0).isPresent() && (item.type().contains("ACCESSORY") || item.type().contains("HATCESSORY"));
     }
 
     private static int factor(SkyblockItem item) {
@@ -324,7 +325,6 @@ public final class MagicalPower implements Feature {
     }
 
     private int power(SkyblockItem item) {
-        if (item.id().equals("RIFT_PRISM")) return 11;
         int phone = phoneCase(item) && contacts != null ? (int) (contacts / 2) : 0;
         return phone + factor(item) * PowerMath.mpFor(item.rarity().orElseThrow(), item.recombobulated());
     }
@@ -335,10 +335,9 @@ public final class MagicalPower implements Feature {
 
     private List<TooltipLine> tooltip(SkyblockItem item) {
         if (!settings.get(TOOLTIP) || !accessory(item)) return List.of();
-        int mp = power(item);
-        int gain = item.id().equals("RIFT_PRISM") || item.recombobulated() ? 0
-                : factor(item) * PowerMath.gain(item.rarity().orElseThrow());
-        return List.of(new TooltipLine("+" + mp + " Magical Power" + (gain > 0 ? " · recomb +" + gain : "")
+        int ap = power(item);
+        int gain = item.recombobulated() ? 0 : factor(item) * PowerMath.gain(item.rarity().orElseThrow());
+        return List.of(new TooltipLine("+" + ap + " Accessory Power" + (gain > 0 ? " · recomb +" + gain : "")
                 + (phoneCase(item) && contacts == null ? " · open your Abiphone to add contacts" : ""), TooltipLine.GRAY));
     }
 
@@ -372,7 +371,7 @@ public final class MagicalPower implements Feature {
         if (values.get(STALE).orElse(false)) rows.add(Ui.hint("Open Stats Tuning to refresh"));
         else values.get(TUNING).filter(s -> !s.isEmpty()).ifPresent(s -> rows.add(Ui.row("Tuning", compact(s))));
         rows.add(Ui.hint(old ? "Open Your Bags to refresh"
-                : values.get(NEXT).orElse(PowerMath.toNextPoint(mp)) + " MP to next point"));
-        return Ui.card(Ui.header("Magical Power", Ui.value(number, Tone.ACCENT)), rows);
+                : values.get(NEXT).orElse(PowerMath.toNextPoint(mp)) + " AP to next point"));
+        return Ui.card(Ui.header("Accessory Power", Ui.value(number, Tone.ACCENT)), rows);
     }
 }

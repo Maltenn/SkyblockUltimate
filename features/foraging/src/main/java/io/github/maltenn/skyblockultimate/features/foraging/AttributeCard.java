@@ -31,13 +31,14 @@ final class AttributeCard {
                 lines.add(Ui.row("To max", coins + plan.shardsToMax() + " shards", Tone.ACCENT));
             }
             if (plan.ready() > 0) lines.add(Ui.row("In box", plan.ready() + " ready", Tone.SUCCESS));
+            if (plan.coming() > 0) lines.add(Ui.row("On order", plan.coming() + (plan.coming() == 1 ? " level" : " levels"), Tone.SUCCESS));
             int count = 0;
             for (var row : plan.ranked()) {
                 if (count++ >= limit || lines.size() >= (hint.isEmpty() ? 8 : 7)) break;
                 var e = row.entry();
                 String step = e.level() == 0 ? "unlock" : row.maxed() ? "maxed"
                         : ROMAN.get(e.level()) + "→" + ROMAN.get(e.level() + 1);
-                var line = Ui.row(e.name(), step + (row.waiting() ? " · on order" : purchase(row.buyNext(), row.costNext())));
+                var line = Ui.row(e.name(), step + purchase(row.buyNext(), row.costNext()));
                 lines.add(line);
                 parts.put(line, part(row, plan.market()));
             }

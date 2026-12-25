@@ -33,7 +33,7 @@ final class AccessoryCards {
         for (int i = listing.start(); i < end; i++) {
             var c = ranked.get(i);
             var row = Ui.itemRow(c.kind() == Kind.RECOMB ? RECOMBOBULATOR : c.target(), c.label(),
-                    "+" + c.gain() + (c.coins().isPresent() ? " · " + Format.shortNumber(c.rate()) + "/MP" : " MP"));
+                    "+" + c.gain() + (c.coins().isPresent() ? " · " + Format.shortNumber(c.rate()) + "/AP" : " AP"));
             body.add(row);
             listing.parts().put(row, c);
             if (advice.npc && !c.hint().isEmpty()) hint(body, c.hint());
@@ -44,7 +44,7 @@ final class AccessoryCards {
             listing.parts().put(more, Part.MORE);
         }
         plan.filter(p -> p.steps().size() > 1).ifPresent(p -> body.add(Ui.row(purse ? "With purse" : "With budget",
-                "+" + p.mp() + " MP · " + Format.shortNumber(p.coins()))));
+                "+" + p.mp() + " AP · " + Format.shortNumber(p.coins()))));
         if (book.slots.isPresent() && book.slots.get().free() == 0) {
             for (var c : advice.ranked) {
                 if (c.needsSlot()) {
@@ -74,7 +74,7 @@ final class AccessoryCards {
             body.add(Ui.hint("Open pages " + ranges + " to see all"));
         }
         if (advice.npc) body.add(Ui.hint("Prices off on this profile"));
-        return Ui.card(plan.isPresent() ? Ui.header("Accessories", Ui.value("+" + plan.get().mp() + " MP", Tone.ACCENT))
+        return Ui.card(plan.isPresent() ? Ui.header("Accessories", Ui.value("+" + plan.get().mp() + " AP", Tone.ACCENT))
                 : Ui.header("Accessories"), body);
     }
 
@@ -107,13 +107,13 @@ final class AccessoryCards {
         var body = new ArrayList<Element>();
         for (var c : choices) {
             if (c.gain() <= 0) continue;
-            body.add(Ui.row(c.label(), "+" + c.gain() + " MP" + (c.coins().isPresent()
-                    ? " · " + Format.shortNumber(c.coins().getAsDouble()) + " · " + Format.shortNumber(c.rate()) + "/MP" : "")));
+            body.add(Ui.row(c.label(), "+" + c.gain() + " AP" + (c.coins().isPresent()
+                    ? " · " + Format.shortNumber(c.coins().getAsDouble()) + " · " + Format.shortNumber(c.rate()) + "/AP" : "")));
         }
         String hint = choices.getFirst().hint();
         if (!hint.isEmpty()) hint(body, hint);
         if (body.isEmpty()) return Element.EMPTY;
-        return Ui.card(total.isPresent() ? Ui.header("Accessories", Ui.value(total.get() + " MP"))
+        return Ui.card(total.isPresent() ? Ui.header("Accessories", Ui.value(total.get() + " AP"))
                 : Ui.header("Accessories"), body);
     }
 
@@ -159,7 +159,7 @@ final class AccessoryCards {
 
     private static List<TooltipLine> status(AccessoryAdvice advice, String id, int gain, String label) {
         var price = advice.buy(id);
-        String rate = price.isPresent() ? " · " + Format.shortNumber(price.getAsDouble() / gain) + "/MP" : "";
-        return List.of(new TooltipLine(label + " · +" + gain + " MP" + rate, TooltipLine.AQUA));
+        String rate = price.isPresent() ? " · " + Format.shortNumber(price.getAsDouble() / gain) + "/AP" : "";
+        return List.of(new TooltipLine(label + " · +" + gain + " AP" + rate, TooltipLine.AQUA));
     }
 }

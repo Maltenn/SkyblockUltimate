@@ -141,8 +141,10 @@ class RiftTimiteTest {
         assertEquals("off", settings.get(FORGET));
     }
 
+    private int mined = 1;
+
     private void mine(String block, String id, int count) {
-        game.kernel().events().post(new BlockBroken(block, p, now));
+        game.kernel().events().post(new BlockBroken(block, new Vec3(++mined, 64, 0), now));
         game.kernel().events().post(new ItemGained(id, id, "", count));
     }
 
@@ -221,5 +223,20 @@ class RiftTimiteTest {
         assertTrue(shapes().isEmpty());
         assertTrue(values.get(ACTIVE).isEmpty());
         assertTrue(values.get(EVOLVING).isEmpty());
+    }
+
+    /** The server takes the block the player digs, and the client predicts no break. */
+    private void serverMined(String block, Vec3 at, String to, long millis) {
+        game.session().minedBlocks().digging(at, millis);
+        game.session().minedBlocks().changed(block, to, at, millis);
+        game.kernel().events().post(new BlockChanged(block, to, at, millis));
+    }
+
+    @Test
+    void countsWhenOnlyTheServerTakesTheBlock() {
+        area("Continuum");
+        serverMined(TIMITE_BLOCK, p, "minecraft:air", now);
+        game.kernel().events().post(new ItemGained("TIMITE", "TIMITE", "", 3));
+        assertEquals(3L, values.get(TIMITE).orElseThrow());
     }
 }

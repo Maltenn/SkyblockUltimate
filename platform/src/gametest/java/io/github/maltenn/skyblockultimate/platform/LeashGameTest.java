@@ -3,14 +3,17 @@ package io.github.maltenn.skyblockultimate.platform;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.EventPriority;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.world.BlockMined;
 import io.github.maltenn.skyblockultimate.api.world.KillCredited;
 import io.github.maltenn.skyblockultimate.api.world.MobDied;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
@@ -69,6 +72,7 @@ final class LeashGameTest {
             context.waitTicks(10);
             check.accept("no water once it is gone", !inWater());
             ownKill();
+            ownBlocks();
         } finally {
             context.runOnClient(c -> need.close());
         }
@@ -115,6 +119,52 @@ final class LeashGameTest {
             context.waitTicks(10);
         } finally {
             context.runOnClient(c -> listen.forEach(Subscription::close));
+        }
+    }
+
+    /**
+     * Two blocks side by side, the player digs one. The server takes both away, as on the mining islands. Then a
+     * break the client predicts itself.
+     */
+    private void ownBlocks() {
+        var mined = new ArrayList<BlockMined>();
+        var listen = context.computeOnClient(c -> mod.kernel().events()
+                .subscribe(Id.of("test.blocks"), BlockMined.class, EventPriority.NORMAL, mined::add));
+        boolean creative = context.computeOnClient(c -> c.player.getAbilities().instabuild);
+        var server = world.getServer();
+        server.runCommand("gamemode survival @a");
+        server.runCommand("execute as @p at @s run tp @s ~ ~ ~ 0 0");
+        context.waitTicks(5);
+        try {
+            server.runCommand("execute at @p run setblock ~ ~1 ~2 minecraft:obsidian");
+            server.runCommand("execute at @p run setblock ~1 ~1 ~2 minecraft:obsidian");
+            context.waitTicks(5);
+            var dug = context.computeOnClient(c -> {
+                c.mouseHandler.grabMouse();
+                return c.player.blockPosition().offset(0, 1, 2);
+            });
+            context.getInput().holdKey(options -> options.keyAttack);
+            // Longer than a click is remembered: only holding the button keeps the block the player's own.
+            context.waitTicks(30);
+            server.runCommand("execute at @p run setblock ~1 ~1 ~2 minecraft:air");
+            server.runCommand("execute at @p run setblock ~ ~1 ~2 minecraft:bedrock");
+            context.waitTicks(5);
+            context.getInput().releaseKey(options -> options.keyAttack);
+            check.accept("only the block you dig is yours when the server breaks it " + mined, mined.size() == 1
+                    && mined.getFirst().block().equals("minecraft:obsidian")
+                    && mined.getFirst().position().equals(new Vec3(dug.getX(), dug.getY(), dug.getZ())));
+            mined.clear();
+            server.runCommand("execute at @p run setblock ~1 ~1 ~2 minecraft:slime_block");
+            context.waitTicks(5);
+            context.runOnClient(c -> c.gameMode.startDestroyBlock(dug.east(), Direction.NORTH));
+            context.waitTicks(10);
+            check.accept("a break the client predicts counts once " + mined, mined.size() == 1
+                    && mined.getFirst().block().equals("minecraft:slime_block"));
+        } finally {
+            server.runCommand("execute at @p run fill ~ ~1 ~2 ~1 ~1 ~2 minecraft:air");
+            if (creative) server.runCommand("gamemode creative @a");
+            context.waitTicks(5);
+            context.runOnClient(c -> listen.close());
         }
     }
 

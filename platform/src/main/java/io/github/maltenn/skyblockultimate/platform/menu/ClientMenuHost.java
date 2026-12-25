@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.features.items.RecipeBook;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
 import io.github.maltenn.skyblockultimate.platform.ui.ItemPagesScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.PackPictures;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -76,7 +77,7 @@ public final class ClientMenuHost implements ClientMenus {
         /** The item as the SkyBlock item list or, for a pet, its head shows it; empty when unknown. */
         ItemStack picture(String key) {
             return key.startsWith("PET:") ? hud.painter().stack(key).copy()
-                    : icons.apply(key).map(MinecraftPainter::build).orElse(ItemStack.EMPTY);
+                    : icons.apply(key).map(MinecraftPainter::build).map(stack -> PackPictures.tag(stack, key)).orElse(ItemStack.EMPTY);
         }
         private long version;
         private boolean failed;

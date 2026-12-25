@@ -52,11 +52,11 @@ class PickobulusModelTest {
         var model = PickobulusModel.at("dwarven_mines", "Glacite Tunnels");
         var result = model.estimate(cube, DEFAULT);
         assertEquals(13, result.blocks());
-        assertEquals(32L, result.pity());
+        assertEquals(18L, result.pity());
         assertEquals(3, result.materials().size());
         assertEquals(new PickobulusModel.Material("Tungsten", 6), result.materials().get(0));
         assertEquals(new PickobulusModel.Material("Hard Stone", 4), result.materials().get(1));
-        assertEquals(15L, model.estimate(cube, PityModel.parseWeights("mithril=7, gemstone=1")).pity());
+        assertEquals(8L, model.estimate(cube, PityModel.parseWeights("mithril=7, gemstone=1")).pity());
         var outside = PickobulusModel.at("mining_3", "Royal Mines").estimate(cube, DEFAULT);
         assertNull(outside.pity());
         assertEquals(7, outside.blocks());
@@ -68,5 +68,16 @@ class PickobulusModelTest {
         assertEquals(16, PickobulusModel.at("mining_3", "Royal Mines").estimate(visible(ids), DEFAULT).powder());
         // Grey wool is rock in the Hollows.
         assertEquals(14, PickobulusModel.at("crystal_hollows", "Mithril Deposits").estimate(visible(ids), DEFAULT).powder());
+    }
+
+    @Test
+    void tunnelGemsFillThePityFaster() {
+        var model = PickobulusModel.at("dwarven_mines", "Glacite Tunnels");
+        for (String colour : List.of("blue", "brown", "black", "green")) {
+            var cube = visible(Map.of("minecraft:" + colour + "_stained_glass_pane", 4));
+            assertEquals(20L, model.estimate(cube, DEFAULT).pity());
+            assertEquals(6L, model.estimate(cube, PityModel.parseWeights("gemstone=3")).pity());
+        }
+        assertEquals(16L, model.estimate(visible(Map.of("minecraft:red_stained_glass", 4)), DEFAULT).pity());
     }
 }

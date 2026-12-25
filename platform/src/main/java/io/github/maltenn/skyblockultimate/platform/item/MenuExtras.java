@@ -28,6 +28,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import io.github.maltenn.skyblockultimate.platform.ui.KeyText;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftTextMeasurer;
+import io.github.maltenn.skyblockultimate.platform.ui.PackPictures;
 import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TooltipStyle;
 import java.util.ArrayList;
@@ -471,7 +472,7 @@ public final class MenuExtras {
         if (!client.player.containerMenu.getCarried().isEmpty()) return;
         if (!tip.equals(shownTip)) {
             shownTip = tip;
-            tipStack = TipStack.of(tip, hud.painter().stack(tip.itemId()));
+            tipStack = PackPictures.tag(TipStack.of(tip, hud.painter().stack(tip.itemId())), tip.itemId());
         }
         List<Component> lines = new ArrayList<>(Screen.getTooltipFromItem(client, tipStack));
         click.ifPresent(button -> lines.add(Component.literal("Click · " + button.label())

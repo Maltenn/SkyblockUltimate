@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
@@ -78,6 +79,8 @@ public final class FishingAreas implements Feature {
     private Instant hotspot;
     private Long baseline;
     private Long unpriced;
+    private Long bait;
+    private Tracker profits;
 
     @Override
     public void activate(FeatureContext context) {
@@ -88,6 +91,7 @@ public final class FishingAreas implements Feature {
         alerts = context.service(Alerts.class);
         clock = context.service(InstantSource.class);
         var trackers = context.service(Trackers.class);
+        profits = trackers.tracker(FishingProfit.TRACKER);
         for (Area a : AreaCatalog.ALL) {
             var tracker = trackers.tracker(Id.of("fishing_area_" + a.key()));
             books.put(a, new AreaBook(tracker));
@@ -109,6 +113,7 @@ public final class FishingAreas implements Feature {
         liquid = values.get(SkyblockValues.BOBBER_LIQUID).orElse(null);
         baseline = values.get(FishingTracker.PROFIT).orElse(null);
         unpriced = values.get(FishingTracker.UNPRICED).orElse(null);
+        bait = values.get(FishingTracker.BAIT_COST).orElse(null);
         counter.cancel();
         warned.clear();
         settings.get(DRY_ALERT);
@@ -122,6 +127,7 @@ public final class FishingAreas implements Feature {
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
             baseline = values.get(FishingTracker.PROFIT).orElse(null);
             unpriced = values.get(FishingTracker.UNPRICED).orElse(null);
+            bait = values.get(FishingTracker.BAIT_COST).orElse(null);
             warned.clear();
             moved();
         }));
@@ -147,6 +153,17 @@ public final class FishingAreas implements Feature {
                 books.get(current).unpriced(items - unpriced);
             }
             unpriced = items;
+            publish();
+        }));
+        context.own(values.observe(FishingTracker.BAIT_COST, next -> {
+            Long cost = next.orElse(null);
+            resolve();
+            // A bait that came back lowers it again, down to 0 for the only one. A reset has no bait in it at all.
+            if (current != null && cost != null && bait != null && !cost.equals(bait)
+                    && (cost != 0 || profits.sessionCounters().contains(FishingProfit.BAIT_COST))) {
+                books.get(current).spent(cost - bait);
+            }
+            bait = cost;
             publish();
         }));
         SeaCreatureSpecies.listen(context, counter, clock, this::caught);

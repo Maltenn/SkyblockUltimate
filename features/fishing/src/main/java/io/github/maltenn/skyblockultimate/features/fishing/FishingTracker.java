@@ -56,6 +56,13 @@ public final class FishingTracker implements Feature {
     public static final ValueKey<String> TOP = ValueKey.of("fishing.top", String.class);
     /** Items this session without a value, where only NPC prices count. */
     public static final ValueKey<Long> UNPRICED = ValueKey.of("fishing.profit_unpriced", Long.class);
+    /** What the bait of this session cost, off while {@link #BAIT_COSTS} is. */
+    public static final ValueKey<Long> BAIT_COST = ValueKey.of("fishing.bait_cost", Long.class);
+    public static final ValueKey<Long> BAIT_USED = ValueKey.of("fishing.bait_used", Long.class);
+    /** {@link #PROFIT} without the bait. */
+    public static final ValueKey<Long> NET = ValueKey.of("fishing.profit_net", Long.class);
+    public static final ValueKey<Long> NET_PER_HOUR = ValueKey.of("fishing.profit_net_per_hour", Long.class);
+    public static final Setting<Boolean> BAIT_COSTS = Setting.toggle("fishing.tracker.bait_costs", true);
     public static final Setting<Long> CATCH_VALUE = Setting.wholeNumber("fishing.tracker.catch_value",
             100_000, 0, 10_000_000_000L);
     public static final Setting<String> LEAVE_OUT = Setting.text("fishing.tracker.leave_out", "").more();
@@ -308,11 +315,13 @@ public final class FishingTracker implements Feature {
             rows.add(Ui.row("Bait", label, values.get(FishingBait.LOW).orElse(false) ? Tone.WARNING : Tone.NEUTRAL));
         });
         values.get(TOP).ifPresent(t -> {
-            long hourly = values.get(PROFIT_PER_HOUR).orElse(0L);
-            rows.add(Ui.row("Profit", FishingProfit.amount(values.get(PROFIT).orElse(0L),
+            long hourly = values.get(NET_PER_HOUR).or(() -> values.get(PROFIT_PER_HOUR)).orElse(0L);
+            rows.add(Ui.row("Profit", FishingProfit.amount(values.get(NET).or(() -> values.get(PROFIT)).orElse(0L),
                     values.get(UNPRICED).orElse(0L) > 0)
                     + Ui.perHour(hourly, FishingProfit.compact(hourly))));
             rows.add(Ui.row("Top earners", t));
+            values.get(BAIT_COST).filter(cost -> cost > 0).ifPresent(cost -> rows.add(Ui.row("Bait used",
+                    values.get(BAIT_USED).orElse(0L) + " \u00B7 " + FishingProfit.compact(cost))));
         });
         long catches = values.get(CAUGHT_PER_HOUR).orElse(0L);
         rows.add(Ui.row("Catches", Span.of(Long.toString(values.get(CAUGHT_SESSION).orElse(0L)), ThemeTokens.TEXT),

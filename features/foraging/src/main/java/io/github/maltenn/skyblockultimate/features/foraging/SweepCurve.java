@@ -11,22 +11,17 @@ import java.util.regex.Pattern;
 final class SweepCurve {
     record Estimate(OptionalDouble logs, String confidence, double mismatch) {}
 
-    private record Formula(double a, double b, double c) {
-        double logs(double sweep) {
-            return sweep <= c ? 0 : Math.max(0, a * Math.log(sweep - c) + b);
-        }
-
-        double inverse(double logs) {
-            return Math.exp((logs - b) / a) + c;
-        }
-    }
-
-    private static final Map<String, Formula> FORMULAS = Map.of(
-            "fig", new Formula(3.21, -1.441, 1.355),
-            "mangrove", new Formula(3.32, -6.589, 40.986));
-    /** Sweep needed for 1, 2, 3… logs of a Helix Tree. Source: Skyblocker SweepOverlay.java (LGPL-3.0-or-later). */
-    private static final double[] HELIX = {150, 160, 170, 200, 230, 260, 320, 380, 440, 540, 640, 740, 890, 1040, 1190,
-            1390, 1590, 1790, 1990, 2190};
+    /**
+     * The Sweep each whole log needs, first log first, on a trunk. Since 2026-08-24, from Skyblocker's
+     * SweepOverlay.java (LGPL-3.0-or-later); docs/game/guides/foraging.md has the same steps.
+     */
+    private static final Map<String, int[]> STEPS = Map.of(
+            "fig", new int[]{7, 9, 11, 16, 21, 26, 34, 42, 50, 62, 74, 86, 102, 118, 134, 154, 174, 194, 214, 234},
+            "mangrove", new int[]{50, 55, 60, 75, 90, 105, 130, 155, 180, 230, 280, 330, 405, 480, 555, 655, 755, 855,
+                    955, 1055},
+            "helix", new int[]{150, 160, 170, 200, 230, 260, 320, 380, 440, 540, 640, 740, 890, 1040, 1190, 1390, 1590,
+                    1790, 1990, 2190});
+    private static final Map<String, Double> TOUGHNESS = Map.of("fig", 10.0, "mangrove", 50.0, "helix", 150.0);
     private static final Pattern TREE = Pattern.compile("[a-z]+(?:_[a-z]+)*");
     private final Map<String, LinkedHashMap<Double, Double>> data = new HashMap<>();
     private int revision;
@@ -35,21 +30,23 @@ final class SweepCurve {
     int revision() { return revision; }
 
     static OptionalDouble expected(String tree, double sweep) {
-        Formula formula = FORMULAS.get(tree);
-        if (formula != null) return OptionalDouble.of(formula.logs(sweep));
+        int[] steps = STEPS.get(tree);
+        if (steps != null) {
+            int logs = 0;
+            while (logs < steps.length && sweep >= steps[logs]) logs++;
+            return OptionalDouble.of(logs);
+        }
         return switch (tree) {
             case "oak", "spruce", "birch", "acacia", "jungle", "dark_oak" ->
                     OptionalDouble.of(Math.clamp(sweep, 0, 35));
-            case "helix" -> OptionalDouble.of(helix(sweep));
             default -> OptionalDouble.empty();
         };
     }
 
-    private static double helix(double sweep) {
-        int logs = 0;
-        while (logs < HELIX.length && sweep >= HELIX[logs]) logs++;
-        if (logs == 0 || logs == HELIX.length) return logs;
-        return logs + (sweep - HELIX[logs - 1]) / (HELIX[logs] - HELIX[logs - 1]);
+    /** Branches are half as tough and follow steps we do not know. */
+    static boolean branch(String tree, Double toughness) {
+        Double trunk = TOUGHNESS.get(tree);
+        return trunk != null && toughness != null && toughness * 2 == trunk;
     }
 
     // Missile and Precursor Drone soften throws. Reported results always take priority.
@@ -65,10 +62,9 @@ final class SweepCurve {
 
     static OptionalDouble threshold(String tree, double logs) {
         if (logs <= 0) return OptionalDouble.of(0);
-        Formula formula = FORMULAS.get(tree);
-        if (formula != null) return OptionalDouble.of(formula.inverse(logs));
-        if (tree.equals("helix")) return logs <= HELIX.length
-                ? OptionalDouble.of(HELIX[(int) Math.ceil(logs) - 1]) : OptionalDouble.empty();
+        int[] steps = STEPS.get(tree);
+        if (steps != null) return logs <= steps.length ? OptionalDouble.of(steps[(int) Math.ceil(logs) - 1])
+                : OptionalDouble.empty();
         return logs <= 35 && expected(tree, logs).isPresent() ? OptionalDouble.of(logs) : OptionalDouble.empty();
     }
 

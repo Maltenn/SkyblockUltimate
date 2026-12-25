@@ -50,6 +50,7 @@ public final class Accessories implements Feature {
     private Values values;
     private Settings settings;
     private Prices prices;
+    private BazaarTax tax;
     private ItemUpgrades items;
     private InstantSource clock;
     private Tracker tracker;
@@ -78,6 +79,7 @@ public final class Accessories implements Feature {
         values = ctx.service(Values.class);
         settings = ctx.service(Settings.class);
         prices = ctx.service(Prices.class);
+        tax = ctx.service(BazaarTax.class);
         clock = ctx.service(InstantSource.class);
         tracker = ctx.service(Trackers.class).tracker(ctx.featureId());
         triggers = ctx.service(Triggers.class);
@@ -125,8 +127,8 @@ public final class Accessories implements Feature {
             panels.refresh();
         }));
         ctx.own(settings.onChange(RECOMB, v -> compute(false)));
-        ctx.own(settings.onChange(SellMethod.TAX_PERCENT, v -> compute(false)));
         ctx.own(panels.add(ctx.featureId(), this::panel, this::part));
+        ctx.own(values.observe(BazaarTax.PERCENT, v -> compute(false)));
         ctx.own(ctx.service(SlotOverlays.class).addMenuSlots(ctx.featureId(), (slot, menu) ->
                 current(menu) ? Optional.ofNullable(marks.get(slot.slot())) : Optional.empty()));
         var state = ctx.service(SkyblockState.class);
@@ -257,7 +259,7 @@ public final class Accessories implements Feature {
         if (profile == null || book.pages.isEmpty()) kept.clear();
         else kept.set(KeptItems.of(book));
         advice = book.pages.isEmpty() ? null : new AccessoryAdvice(book, prices, items, settings.get(RECOMB),
-                settings.get(SellMethod.TAX_PERCENT));
+                tax.points());
         if (advice == null) {
             removeHover();
             for (var value : List.of(missing, upgradable, duplicates, freeSlots, pagesUnread, best, bestMp,

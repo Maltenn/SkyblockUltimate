@@ -25,7 +25,6 @@ public final class GardenShops implements Feature {
     public static final Setting<Boolean> OTHERS = Setting.toggle(PREFIX + "others", true);
     public static final Setting<String> PRICE = Setting.choice(PREFIX + "price", "auto", "auto", "offer", ShopRates.NPC);
     public static final Setting<Long> STALE = Setting.wholeNumber(PREFIX + "stale_days", 14, 1, 90);
-    private static final Setting<Long> TAX = Setting.wholeNumber("items.sell_method.tax_percent", 125, 0, 300);
 
     static final ValueKey<Double> WALLET = ValueKey.of("garden.shop_wallet_value", Double.class);
     static final ValueKey<String> OPEN = ValueKey.of("garden.shop_open", String.class);
@@ -47,6 +46,7 @@ public final class GardenShops implements Feature {
     private Values values;
     private Tracker tracker;
     private Prices prices;
+    private BazaarTax tax;
     private InstantSource clock;
     private Triggers triggers;
     private ShopBook book = new ShopBook();
@@ -64,6 +64,7 @@ public final class GardenShops implements Feature {
         settings = ctx.service(Settings.class);
         values = ctx.service(Values.class);
         prices = ctx.service(Prices.class);
+        tax = ctx.service(BazaarTax.class);
         tracker = ctx.service(Trackers.class).tracker(ctx.featureId());
         clock = ctx.service(InstantSource.class);
         triggers = ctx.service(Triggers.class);
@@ -89,7 +90,7 @@ public final class GardenShops implements Feature {
         var panels = ctx.service(MenuPanels.class);
         panelView = panels.add(ctx.featureId(), this::panel, this::part);
         ctx.own(() -> panelView.close());
-        for (Setting<?> s : List.of(PANEL, ROWS, OTHERS, PRICE, STALE, TAX)) {
+        for (Setting<?> s : List.of(PANEL, ROWS, OTHERS, PRICE, STALE)) {
             settings.get(s);
             ctx.own(settings.onChange(s, ignored -> {
                 refresh();
@@ -98,6 +99,7 @@ public final class GardenShops implements Feature {
                 panelView = panels.add(ctx.featureId(), this::panel, this::part);
             }));
         }
+        ctx.own(values.observe(BazaarTax.PERCENT, ignored -> refresh()));
         ctx.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> load()));
         ctx.own(values.observe(SkyblockValues.BRASS, ignored -> balances()));
         ctx.own(values.observe(VacuumTracker.PESTS, ignored -> balances()));
@@ -258,7 +260,7 @@ public final class GardenShops implements Feature {
 
     private void refresh() {
         var previous = quotes;
-        quotes = ShopRates.price(book, prices, settings.get(PRICE), settings.get(TAX));
+        quotes = ShopRates.price(book, prices, settings.get(PRICE), tax.points());
         for (Unit u : Unit.values()) {
             var row = Optional.ofNullable(quotes.best().get(u));
             publish(rates.get(u), row.map(r -> r.rate().orElseThrow()));

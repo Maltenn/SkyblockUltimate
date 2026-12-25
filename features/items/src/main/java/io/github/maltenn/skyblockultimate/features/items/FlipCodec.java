@@ -12,7 +12,8 @@ final class FlipCodec {
 
     static String encode(FlipLedger ledger) {
         var out = new StringJoiner("\n").add("flip1");
-        out.add("state\t" + ledger.readRate + "\t" + ledger.unsure + "\t" + ledger.unknownTotalTax);
+        // The first number was the tax rate, which BazaarTax remembers now.
+        out.add("state\t0.0\t" + ledger.unsure + "\t" + ledger.unknownTotalTax);
         for (var o : ledger.orders) {
             out.add("open\t" + URLEncoder.encode(o.item(), UTF_8) + "\t" + o.amount() + "\t" + o.unit()
                     + "\t" + o.buy() + "\t" + o.done() + "\t" + o.expected() + "\t" + o.at());
@@ -48,7 +49,6 @@ final class FlipCodec {
             double rate = number(f[1]);
             boolean unsure = flag(f[2]);
             if (rate <= .1) {
-                ledger.readRate = rate;
                 ledger.unsure = unsure;
                 ledger.unknownTotalTax = f.length > 3 && Boolean.parseBoolean(f[3]);
             }

@@ -16,17 +16,15 @@ import java.util.Objects;
  * @param barPercent coloured segment bars by zero-based line index, absent when colour is unknown
  * @param symbolColors for lines that end in a row of one repeated symbol, such as {@code Effigies: ⧯⧯⧯}: the legacy colour of
  *     each symbol, 0 to 15, by zero-based line index; absent when a colour is unknown
+ * @param kinds what each line is, one per line, in words that stay the same while its numbers change:
+ *     {@code purse}, {@code objective} for that heading and every line under it, or the line's own label
+ *     as an id ({@code north_stars}). Empty for a blank line
  */
 @Experimental
 public record Sidebar(String title, List<String> lines, List<List<String>> sections, List<String> unparsed,
-                      Map<Integer, Integer> barPercent, Map<Integer, List<Integer>> symbolColors) {
-    public Sidebar(String title, List<String> lines, List<List<String>> sections, List<String> unparsed,
-                   Map<Integer, Integer> barPercent) {
-        this(title, lines, sections, unparsed, barPercent, Map.of());
-    }
-
+                      Map<Integer, Integer> barPercent, Map<Integer, List<Integer>> symbolColors, List<String> kinds) {
     public Sidebar(String title, List<String> lines, List<List<String>> sections, List<String> unparsed) {
-        this(title, lines, sections, unparsed, Map.of());
+        this(title, lines, sections, unparsed, Map.of(), Map.of(), List.of());
     }
 
     public static final Sidebar EMPTY = new Sidebar("", List.of(), List.of(), List.of());
@@ -38,5 +36,6 @@ public record Sidebar(String title, List<String> lines, List<List<String>> secti
         unparsed = List.copyOf(unparsed);
         barPercent = Map.copyOf(barPercent);
         symbolColors = Map.copyOf(symbolColors);
+        kinds = List.copyOf(kinds);
     }
 }

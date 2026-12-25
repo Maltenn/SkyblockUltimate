@@ -51,7 +51,7 @@ final class BurrowFaces {
         }
         var near = new ArrayList<Burrow>();
         for (Burrow b : all) {
-            if ((b.kind() != BurrowKind.GUESS || radius == 0) && b.centre().distanceTo(feet) <= 7) near.add(b);
+            if ((radius == 0 || !b.id().equals(SpadeGuess.ID)) && b.centre().distanceTo(feet) <= 7) near.add(b);
         }
         if (near.isEmpty()) {
             clear();

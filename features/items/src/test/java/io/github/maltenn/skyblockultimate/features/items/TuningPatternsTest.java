@@ -30,6 +30,7 @@ class TuningPatternsTest {
         assertTrue(m.reset("You have: 1.2M + 7.5 ✦").matches());
         assertEquals("7.5", m.group("bonus"));
         assertFalse(m.reset("You have: 0 Magical Power").matches());
+        assertFalse(m.reset("You have: 0 Accessory Power").matches());
         assertFalse(m.reset("Stat has: 3 points").matches());
     }
 

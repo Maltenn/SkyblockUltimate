@@ -139,7 +139,9 @@ Center of the Forest stays. A question mark means evidence is missing.
 
 Lore supplies the cap and replaces the next cost exactly once. Level one normally
 uses a token. Sweep uses the cube of target level plus one. Daily Wishes projects
-the visible fixed step only, pending confirmation. Center is free. For other power
+the visible fixed step only, pending confirmation. Center of the Forest costs
+nothing, 50,000 and 100,000 Forest Whispers for levels 1 to 3; levels 4 and 5 cost Desert
+Whispers and show `?`. For other power
 costs we round log(price) / log(target + 1) to three decimals and require the
 floored prediction to match. One observation gives a tentative estimate. A different
 level confirms it. Conflicts discard the estimate and show a warning. These estimates
@@ -215,16 +217,16 @@ wrong style normally halve Sweep each. The server’s last amount wins.
 Start Fig at the trunk then cut branches. For Mangrove cut branches, trunk,
 then roots. The style cue repeats at most once every three seconds.
 
-The [documented curves](game/fishing-foraging-hunting.md) give clean logs
-of 3.21 ln(Sweep − 1.355) − 1.441 for Fig and 3.32 ln(Sweep − 40.986) − 6.589
-for Mangrove, floored at zero outside the domain or when negative. Classic
-woods cap at 35. The next whole log uses the inverse documented curve.
+Since 2026-08-24 every Galatea and Torrhus tree cuts whole logs, 20 at most, each at its own Sweep: Fig
+from 7 to 234, Mangrove from 50 to 1,055, Helix from 150 to 2,190 (steps from Skyblocker's SweepOverlay,
+LGPL-3.0-or-later; the foraging guide has the same). Classic woods cap at 35. **Next log at** shows the
+Sweep for one more. Branches are half as tough and follow steps nobody has published, so branch hits
+teach the estimate nothing.
 Each profile remembers 40 distinct Sweep readings per tree rounded to tenths.
 Two agreeing samples confirm a curve. Until then a tilde marks documented
 estimates. An error over 0.25 logs (2% above 12 logs) flags the largest
 residual and switches to measured amounts, interpolation, then the curve
-shifted by mean error outside the samples. Helix starts from the 20 steps of
-Skyblocker's `SweepOverlay.java` (150 to 2,190 Sweep), evened out between two steps.
+shifted by mean error outside the samples.
 
 HotF Sweep adds one per level up to 50. We show the level beside Sweep
 and estimate the next cost in Forest Whispers as (level + 2)³. We read
@@ -255,9 +257,9 @@ matched lines with one local summary and leaves other chat visible.
 
 Record clean, thrown, wrong-style and combined hits on both Fig and Mangrove,
 a classic Hub or Park tree, Helix in Torrhus Canyon and Garden cleanup.
-Check whether Hypixel requires a chat option, the Stats line, the HotF Sweep
-icon and whether the game guarantees a first log (the formula gives 0.71
-at 50 Sweep on Mangrove). Both ∮ and the U+E023 icon work in chat and Stats.
+Check whether Hypixel requires a chat option, the Stats line and the HotF Sweep
+icon, whether Sweep Details now prints whole logs, and whether a throw halves the
+Sweep or the logs (we halve the logs, as Skyblocker does). Both ∮ and the U+E023 icon work in chat and Stats.
 
 Run `/sbu record`, enable Sweep in `/tablist` Stats and on Galatea hit a
 Fig trunk, start another Fig at a branch, throw at a Fig and start Mangrove
@@ -284,9 +286,7 @@ recent one. Putting the axe away or changing worlds clears pending throws.
 [Clean tree view](#clean-tree-view-foragingclean_trees) can hide the sparks while keeping these marks.
 
 The estimate starts with [Sweep](#sweep-349)'s per-profile clean count,
-falling back to documented curves (35 extra logs maximum in The Park).
-Helix starts from the 20 steps in Skyblocker's `SweepOverlay.java` (LGPL-3.0-or-later), 150 to 2,190 Sweep, until your own
-swings say otherwise. The multiplier starts at 0.5. Each matched throw without
+falling back to the documented steps (20 logs at most, or 35 extra in The Park). The multiplier starts at 0.5. Each matched throw without
 a style penalty gives final logs divided by base logs, limited to 0.05–1.5.
 We use the median of the last five on this profile. Equipment and temporary
 buff changes can take several throws to show up.
@@ -784,6 +784,12 @@ anywhere. The feature is SAFE and on by default. Nothing is clicked, sent or fus
 - **Fusion Box** shows how many fusions each stack covers. Visit Confirm Fusion to teach it
   the required count for a shard. A later reading replaces that count. Unknown requirements
   stay blank. The panel ranks positive counts and shows the value of one input set.
+- **Worth repeating.** Above that, up to three fusions you confirmed before, that your shards
+  allow now and that earn coins at the current prices: result, repeats, what all of them earn
+  and the two inputs. Hover a shard for the fusions it goes into. Without a market the list
+  leaves out finished attributes instead of losses. Each profile learns its fusions from
+  Confirm Fusion (the last 300) and how many shards come out from chat; the smallest result
+  seen counts, so a Pure Reptile double never raises it. Each takes two of the panel's `rows`.
 - **Shard Fusion** ranks shard icons on this page by unit value. Hover for owned count,
   level and remaining shards for the next level. The layout may include inputs too.
 - **Confirm Fusion** shows each input's cost, stock and remainder, the output and its
@@ -800,8 +806,9 @@ repeats unknown. Only a complete copy can infer new shards from absence. The exp
 `NEW SHARD` flag also counts. Locked attributes have no level projection.
 
 Prices are gross Bazaar prices like the Hunting Box, before tax. Missing prices leave profit
-unknown. Ironman, Stranded and Bingo show counts only. The preview assumes one output and
-no extra fee. Chat supplies the real quantity, including special fusions and doubles.
+unknown. Ironman, Stranded and Bingo show counts only. The preview counts the shards this
+fusion gave you before. The first time it counts one and says so, because no menu line is known
+to tell the number. There is no extra fee. Chat supplies the real quantity.
 
 The log accepts `FUSION!` while a readable fusion menu is open or up to ten seconds later.
 Lines before profile identification are dropped. A name matching the last confirmation
@@ -821,7 +828,7 @@ All keys below start with `foraging.`. Unknown values are absent.
 
 ### Settings
 
-Under `foraging.fusion.`, panel, hover, slot_text and log default on. require_shift defaults
+Under `foraging.fusion.`, panel, hover, slot_text, known (fusions worth repeating) and log default on. require_shift defaults
 off. rows defaults to 5 (1–12). price_source defaults to insta_sell (instant sell), with
 sell_order (instant buy) and none available.
 
@@ -836,10 +843,11 @@ insufficient stock wording. Capture the full `PURE REPTILE` tail and order relat
 
 ### Not done yet
 
-No shipped recipes or guessed family costs. Skysoft's wiki-derived table is CC BY-NC-SA 3.0
-and unsuitable for this distribution. Build a future planner from our own recorded input
-pairs and results in SkyblockUltimate-Data under our own licence. Machine muting through
-`Sounds.quiet` is separate work. No automated keys or loss guard.
+No fusions you never did: that needs a recipe list. Skysoft's wiki-derived table is CC BY-NC-SA 3.0
+and unsuitable for this distribution. SkyShards (github.com/Campionnn/SkyShards, checked 2026-12-24
+at `dee7f05`) publishes a full list under MIT, but its parser builds it from a page of the same
+kind of wiki, so the MIT label may not cover the data: Marc decides. Until then the planner knows
+what you confirmed yourself. No automated keys or loss guard.
 
 ## Attribute levels (foraging.attributes)
 
@@ -867,8 +875,8 @@ seconds of a syphon mark the copy stale until a full unfiltered read. Filtered p
 update individual entries. Menu reads never announce gains.
 
 Open Bazaar buy orders count as bought: what they still bring (unfilled plus unclaimed) comes off every
-purchase, a level they cover says `on order` and moves to the end of the list. This needs the
-[order watch](prices.md) and one look at your orders.
+purchase. A level they cover leaves the list and counts under **On order**. This needs the
+[order watch](prices.md#bazaar-order-watch-403-itemsbazaar_watch).
 
 Owned counts include pending transfers in the Hunting Box copy, less shards syphoned since
 that page of the box was read. Without a copy, costs assume no stock. Costs use gross Bazaar prices
@@ -889,9 +897,13 @@ All keys below start with `foraging.`. Unknown values are absent.
 
 ### Settings
 
-Under `foraging.attributes.`, `focus` lists one category only (`all`, or `fishing`, `combat` and so on).
-panel, hover, slot_text, bazaar_panel, use_box, use_orders and hide_maxed
-default on. require_shift defaults off. rows defaults to 5 (1–12), subject to nine lines
+Under `foraging.attributes.`, `focus` lists one category only (`all`, or `fishing`, `combat` and so on; totals still
+count everything). panel, hover, slot_text, bazaar_panel, use_box, use_orders and
+hide_maxed default on. use_orders counts shards in your own Bazaar buy orders, still open or ready
+to collect, as bought: the panel says how many levels they cover and the hover how many are on
+order. They never make a level ready. Orders come from `items.bazaar_watch`; when a cancelled order
+could not be told apart they are left out until you open your orders again. In a co-op only orders
+whose setup line you saw count, since the menu lists everybody's. require_shift defaults off. rows defaults to 5 (1–12), subject to nine lines
 including the header and hint. sort defaults to next, with max, level and name available.
 price_source defaults to insta_buy. buy_order uses the instant sell quote and none hides
 coins. stale_hours defaults to 24 (1–720) for the box age hint.

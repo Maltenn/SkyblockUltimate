@@ -98,6 +98,8 @@ highlight a mob i choose > combat.mob_highlight
 zealot esp > combat.mob_highlight
 undead arthropod icons in mob names > combat.mob_types
 mob type symbols > combat.mob_types
+wolf slayer tier 5 possessed wolf > combat.packmaster
+bloodfrenzy stacks > combat.packmaster
 note on a player > combat.player_tags
 remember scammer name > combat.player_tags
 ragnarock axe cooldown > combat.ragnarock

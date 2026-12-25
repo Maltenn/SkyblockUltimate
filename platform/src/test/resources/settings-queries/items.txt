@@ -2,6 +2,7 @@
 accessory bag missing talismans > items.accessories
 what accessories should i buy next > items.accessories
 cheapest magical power > items.accessories
+cheapest accessory power > items.accessories
 talisman upgrades > items.accessories
 accessories without enrichment > items.accessories
 best deals on ah > items.ah_browser
@@ -211,6 +212,8 @@ ultrasequencer solver > items.ultrasequencer
 ultrasequencer numbers > items.ultrasequencer
 missing hot potato books > items.upgrade_audit
 is my sword recombobulated > items.upgrade_audit
+missing enchants > items.upgrade_audit
+what can i still add to my sword > items.upgrade_audit
 estimated item value > items.value
 what is my hyperion worth > items.value
 builders wand > items.wand_preview
@@ -235,6 +238,9 @@ piggy bank repair > items.piggy_bank
 last clicked minion > items.minion_helper
 minion outline color > items.minion_helper
 minion mark duration > items.minion_helper
+account upgrade done > items.shop_upgrades
+profile upgrade timer > items.shop_upgrades
+community shop upgrade > items.shop_upgrades
 city project materials > items.city_project
 city project prices > items.city_project
 contribution reminder > items.city_project
@@ -250,7 +256,6 @@ place npc on island > items.island_npcs
 ironman minion coins > items.minion_storage
 what is my equipment worth > items.equipment
 sack name in slot > items.slot_text
-rename my sword > items.custom_look
 open bazaar for missing craft materials > items.supercraft_presets
 what sharing pets earn > items.exp_share
 stop selling items i need for museum > items.museum

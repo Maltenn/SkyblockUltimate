@@ -34,12 +34,14 @@ final class ArrowChain {
         return chain;
     }
     List<Fit> blocks() { return List.copyOf(blocks); }
+    /** Also a block the map left out. */
+    boolean holds(Fit block) { return blocks.contains(block) || spare.contains(block); }
     Fit current() { return blocks.getFirst(); }
     int size() { return blocks.size(); }
     int index() { return index; }
 
-    void watch(Mobs mobs) {
-        while (columns.size() < Math.min(32, size())) {
+    void watch(Mobs mobs, int limit) {
+        while (columns.size() < Math.min(limit, size())) {
             Fit b = blocks.get(columns.size());
             columns.add(mobs.watchColumn(new Vec3(b.x(), b.y(), b.z())));
         }

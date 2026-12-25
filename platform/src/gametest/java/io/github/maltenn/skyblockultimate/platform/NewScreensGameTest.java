@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.core.ui.page.ListPage;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.features.everyday.CustomProfit;
+import io.github.maltenn.skyblockultimate.features.everyday.ScoreboardLines;
 import io.github.maltenn.skyblockultimate.platform.menu.ClientMenuScreen;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatSearchBar;
 import io.github.maltenn.skyblockultimate.platform.ui.ListScreen;
@@ -85,9 +86,9 @@ record NewScreensGameTest(ClientGameTestContext context, TestSingleplayerContext
 
     /** Hiding a line in the editor takes it off the scoreboard at once. */
     private void scoreboard() {
-        var saved = client(() -> mod.kernel().settings().get(VanillaStyle.SCOREBOARD_LINES));
+        var saved = client(() -> mod.kernel().settings().get(ScoreboardLines.LINES));
         try {
-            context.runOnClient(c -> mod.kernel().settings().reset(VanillaStyle.SCOREBOARD_LINES));
+            context.runOnClient(c -> mod.kernel().settings().reset(ScoreboardLines.LINES));
             SbuClientGameTest.sidebar(world, SbuClientGameTest.SIDEBAR_GARDEN);
             context.waitTicks(20);
             check.accept("the scoreboard shows the purse " + client(SidebarStyle::report), client(SidebarStyle::report).contains("Purse"));
@@ -95,17 +96,17 @@ record NewScreensGameTest(ClientGameTestContext context, TestSingleplayerContext
             boolean open = client(() -> screen() instanceof ListScreen list && list.getTitle().getString().equals("Scoreboard lines"));
             check.accept("/sbu scoreboard opens its lines", open);
             if (!open) return;
-            check.accept("the editor lists the purse", client(() -> choose("Purse")));
+            check.accept("the editor lists the purse", client(() -> choose("purse")));
             context.waitTicks(5);
             context.takeScreenshot("sbu-scoreboard-lines");
-            context.runOnClient(c -> press(list().control("show")));
+            context.runOnClient(c -> press(list().control("on")));
             context.getInput().pressKey(InputConstants.KEY_ESCAPE);
             context.waitTicks(20);
             String now = client(SidebarStyle::report);
             check.accept("a line switched off is gone, its neighbour stays " + now, !now.contains("Purse") && now.contains("Copper"));
         } finally {
             context.setScreen(() -> null);
-            context.runOnClient(c -> mod.kernel().settings().set(VanillaStyle.SCOREBOARD_LINES, saved));
+            context.runOnClient(c -> mod.kernel().settings().set(ScoreboardLines.LINES, saved));
             world.getServer().runCommand("scoreboard objectives remove sbu");
             context.waitTicks(3);
         }

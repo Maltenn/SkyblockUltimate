@@ -42,7 +42,7 @@ class WarpCatalogTest {
             var rows = WarpCatalog.merge(data);
             assertEquals("gold_mine", find(rows, "golem").island());
             assertEquals(find(rows, "golem"), find(rows, "gold"));
-            assertEquals("Coal 6", find(rows, "golem").requirement());
+            assertEquals("Golemforge Chapter 1", find(rows, "golem").requirement());
             assertEquals(data == OLD ? "Gold Mine" : "Golemforge", find(rows, "golem").name());
             assertEquals("galatea", find(rows, "moonglade").island());
             assertEquals(find(rows, "moonglade"), find(rows, "galatea"));
@@ -52,6 +52,19 @@ class WarpCatalogTest {
             assertTrue(find(rows, "da").epic());
         }
         assertEquals(WarpCatalog.merge(List.of()), WarpCatalog.merge(NEW), "the mod and the data agree");
+    }
+
+    /** The ten Epic scrolls ask for MVP+; the wolf cave scrolls and the Howling Cave do not (guide islands-and-travel-scrolls.md). */
+    @Test
+    void epicScrollsAndNewPlaces() {
+        var rows = WarpCatalog.merge(NEW);
+        for (String word : List.of("da", "castle", "crypt", "jungle", "top", "arachne", "drag", "void", "smold", "kuudra"))
+            assertTrue(find(rows, word).epic(), word);
+        assertEquals(10, rows.stream().filter(WarpCatalog::epic).count());
+        assertEquals("the_park", find(rows, "soul_cave").island());
+        assertEquals("the_park", find(rows, "spirit").island());
+        assertEquals("galatea", find(rows, "restless").island());
+        assertEquals("torrhus_canyon", find(rows, "safari").island());
     }
 
     @Test

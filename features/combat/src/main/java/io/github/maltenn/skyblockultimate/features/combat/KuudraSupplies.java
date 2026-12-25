@@ -98,7 +98,8 @@ public final class KuudraSupplies implements Feature {
                 self = event.self();
                 name.set(self);
             }
-            mobs.player().ifPresent(player -> run.scan(mobs.blocks(), mobs.nameTags(), player, clock.instant()));
+            mobs.player().ifPresent(player -> run.scan(
+                    mobs.blocks(), mobs::holderYaw, mobs.nameTags(), player, clock.instant()));
             refresh();
         });
         var chat = context.service(ChatPatterns.class);

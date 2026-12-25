@@ -6,7 +6,10 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
 
-/** One display name per profile. Zero means unknown for amounts and deadlines. */
+/**
+ * One display name per profile. Zero means unknown for amounts and deadlines. A countdown of days shows whole hours at
+ * best, so {@code end} is the earliest end and {@code slack} how many seconds later it may be.
+ */
 final class AuctionBid {
     enum State { VIEWED, LEADING, OUTBID, UNKNOWN, ENDED, EXPIRED }
 
@@ -43,7 +46,7 @@ final class AuctionBid {
 
     final String item;
     String id = "";
-    long end, mine, top, seen;
+    long end, slack, mine, top, seen;
     State state = State.VIEWED;
     boolean warned;
 
@@ -59,49 +62,75 @@ final class AuctionBid {
         // An expired auction stays in the menu until it is claimed. Forgetting it would announce it again.
         if (state == State.EXPIRED) return now - seen >= 86400;
         // Chat alone has no deadline. Bound how long an unseen bid can affect a later auction.
-        return end == 0 ? now - seen >= 14 * 86400 : now - end >= 600;
+        return end == 0 ? now - seen >= 14 * 86400 : now - end - slack >= 600;
+    }
+
+    /** The end has surely passed. */
+    boolean over(long now) {
+        return end != 0 && end + slack <= now;
+    }
+
+    /** Seconds to the end. With an unsure end first the least, then the most it can still be. */
+    long left(long now) {
+        return end == 0 ? 0 : end > now ? end - now : Math.max(0, end + slack - now);
     }
 
     private static long unit(Matcher matcher, String group) {
         return matcher.group(group) == null ? 0 : Long.parseLong(matcher.group(group));
     }
 
+    /** What the lore of one auction says. {@code status} is null when it has none. */
+    record Lore(long price, long own, String bidder, State status, long end, long slack) {
+        boolean over() {
+            return status == State.EXPIRED || status == State.ENDED;
+        }
+
+        static Lore read(MenuItem slot, long now) {
+            String bidder = "";
+            State status = null;
+            long price = 0, own = 0, deadline = 0, slack = 0;
+            for (String raw : slot.lore()) {
+                String line = raw.strip();
+                Matcher amount = PRICE.compiled().matcher(line);
+                Matcher name = BIDDER.compiled().matcher(line);
+                Matcher ends = ENDS.compiled().matcher(line);
+                Matcher result = STATUS.compiled().matcher(line);
+                if (amount.matches()) {
+                    long coins = Long.parseLong(amount.group("coins").replace(",", ""));
+                    if (amount.group("kind").startsWith("Your")) {
+                        own = coins;
+                    } else {
+                        price = coins;
+                        if (amount.group("bidder") != null) bidder = amount.group("bidder");
+                    }
+                } else if (name.matches()) {
+                    bidder = name.group("name");
+                } else if (ends.matches()) {
+                    deadline = now + unit(ends, "d") * 86400 + unit(ends, "h") * 3600
+                            + unit(ends, "m") * 60 + unit(ends, "s");
+                    slack = ends.group("m") != null || ends.group("s") != null ? 0 : ends.group("h") != null ? 3600 : 86400;
+                } else if (result.matches()) {
+                    String text = result.group("state").toLowerCase(Locale.ROOT);
+                    if (text.endsWith("expired")) status = State.EXPIRED;
+                    else if (text.endsWith("outbid")) status = State.OUTBID;
+                    else if (text.endsWith("leading") || text.endsWith("winning") || text.endsWith("bidder")) {
+                        status = State.LEADING;
+                    } else status = State.ENDED;
+                }
+            }
+            return new Lore(price, own, bidder, status, deadline, slack);
+        }
+    }
+
     /** Ignore controls and unrelated lore. A viewed item alone is never evidence of our bid. */
     boolean read(MenuItem slot, String menu, long now) {
-        String bidder = "";
-        State status = null;
-        long price = 0, own = 0, deadline = 0;
-        for (String raw : slot.lore()) {
-            String line = raw.strip();
-            Matcher amount = PRICE.compiled().matcher(line);
-            Matcher name = BIDDER.compiled().matcher(line);
-            Matcher ends = ENDS.compiled().matcher(line);
-            Matcher result = STATUS.compiled().matcher(line);
-            if (amount.matches()) {
-                long coins = Long.parseLong(amount.group("coins").replace(",", ""));
-                if (amount.group("kind").startsWith("Your")) {
-                    own = coins;
-                } else {
-                    price = coins;
-                    if (amount.group("bidder") != null) bidder = amount.group("bidder");
-                }
-            } else if (name.matches()) {
-                bidder = name.group("name");
-            } else if (ends.matches()) {
-                deadline = now + unit(ends, "d") * 86400 + unit(ends, "h") * 3600
-                        + unit(ends, "m") * 60 + unit(ends, "s");
-            } else if (result.matches()) {
-                String text = result.group("state").toLowerCase(Locale.ROOT);
-                if (text.endsWith("expired")) status = State.EXPIRED;
-                else if (text.endsWith("outbid")) status = State.OUTBID;
-                else if (text.endsWith("leading") || text.endsWith("winning") || text.endsWith("bidder")) {
-                    status = State.LEADING;
-                } else status = State.ENDED;
-            }
-        }
+        Lore lore = Lore.read(slot, now);
+        String bidder = lore.bidder;
+        State status = lore.status;
+        long price = lore.price, own = lore.own, deadline = lore.end;
         if (price == 0 && own == 0 && deadline == 0 && status == null) return false;
         // A fresh countdown after a completed listing belongs to a new auction of this name.
-        if (deadline > now && end != 0 && end <= now && status != State.EXPIRED && status != State.ENDED) {
+        if (deadline > now && over(now) && status != State.EXPIRED && status != State.ENDED) {
             state = State.VIEWED;
             mine = top = 0;
             id = "";
@@ -112,11 +141,16 @@ final class AuctionBid {
         if (price > 0) top = price;
         if (own > 0) mine = own;
         if (status == State.EXPIRED || status == State.ENDED) {
-            if (end == 0 || end > now) end = now;
+            if (end == 0 || end + slack > now) end = now;
+            slack = 0;
             state = status;
             return true;
         }
-        if (deadline > 0) end = deadline;
+        if (deadline > 0) {
+            if (slack > 0 && lore.slack == 0) warned = false; // the exact end is known now
+            end = deadline;
+            slack = lore.slack;
+        }
         if (status != null) state = status;
         else if (bidder.equalsIgnoreCase("You")) state = State.LEADING;
         else if ((price > 0 || own > 0) && mine > 0 && top >= mine) {
@@ -128,7 +162,7 @@ final class AuctionBid {
     }
 
     String encode() {
-        return end + "\t" + mine + "\t" + top + "\t" + seen + "\t" + state + "\t" + warned + "\t" + id + "\t" + item;
+        return end + (slack > 0 ? "~" + slack : "") + "\t" + mine + "\t" + top + "\t" + seen + "\t" + state + "\t" + warned + "\t" + id + "\t" + item;
     }
 
     static void restore(String snapshot, Map<String, AuctionBid> bids) {
@@ -138,7 +172,9 @@ final class AuctionBid {
             if (fields.length != 8) continue;
             try {
                 AuctionBid bid = new AuctionBid(fields[7]);
-                bid.end = Long.parseLong(fields[0]);
+                int unsure = fields[0].indexOf('~');
+                bid.end = Long.parseLong(unsure < 0 ? fields[0] : fields[0].substring(0, unsure));
+                bid.slack = unsure < 0 ? 0 : Long.parseLong(fields[0].substring(unsure + 1));
                 bid.mine = Long.parseLong(fields[1]);
                 bid.top = Long.parseLong(fields[2]);
                 bid.seen = Long.parseLong(fields[3]);

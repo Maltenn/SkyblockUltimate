@@ -122,18 +122,21 @@ class BurrowChainsTest {
         assertEquals(0, book.active());
     }
 
-    @Test void lobbyKeepsOnlyProgress() {
+    @Test void lobbyKeepsProgressAndPredictions() {
         book.dug(1, 8, origin, 0);
         book.linkSpade(a, 1);
         book.mob(origin, 2);
         book.forgetLobby();
-        book.linkSpade(b, 3);
+        assertEquals(0, book.linkSpade(b, 3), "a cast after a lobby change points at the nearest burrow");
+        assertEquals(0, book.current());
         book.death(4);
-        assertNull(step(0));
+        assertEquals(2, step(0).step());
         assertNull(step(100));
         assertEquals(1, book.active());
+        assertTrue(book.running(step(0).chain()));
         book.clear();
         assertEquals(0, book.active());
+        assertNull(step(0));
         assertTrue(failures.isEmpty());
     }
 
