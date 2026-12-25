@@ -681,7 +681,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | combat-mob-icons | Spell out mob type icons in name tags | SO | missing | med | S | done | PR #595 (#588). Promoted 2026-12-17 21:20 to keep 10 queued. Readable type names with custom colours. |
 | combat-saved-anim | Totem animation when an item saves you | SO | done | low | S | done | PR #1091 (#1077). `dungeons.save_animation`, off by default; adds api `ItemFlourish`. Needs a live check (order of Hypixel's own effect, Remnant line). |
 | combat-shuriken | Shuriken applied status on mobs | SS | missing | low | S | done | #1064, PR #1062. `combat.shuriken`. Needs recording. |
-| combat-bonemerang | How many mobs a Bonemerang throw passes | Firmament | missing | low | S | not needed | #1490. Left out on purpose: a number that changes with every turn of the camera says where to aim, which is too close to aim help (docs/research/hypixel-rules.md). The 15 block reach is also known from Firmament alone. |
+| combat-bonemerang | How many mobs a Bonemerang throw passes | Firmament | missing | low | S | skip | #1490. Left out on purpose: a number that changes with every turn of the camera says where to aim, which is too close to aim help (docs/research/hypixel-rules.md). The 15 block reach is also known from Firmament alone. |
 | combat-healing-pool | Wisp healing pool marker | SS | done | low | S | done | PR #1039 (#1025). In `combat.ability_areas`; packet numbers come from Skysoft alone, needs a screen recording. |
 | combat-ichor-pool | Ichor Pool area and time | Athen/IQ | missing | low | S | done | #1462. `combat.ability_areas.ichor`. The place goes to the party on the Share key, never by itself. Cast line and place need a recording. |
 
