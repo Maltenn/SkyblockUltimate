@@ -253,7 +253,7 @@ class BitsStatusTest {
         sidebar(500);
         sidebar(700);
         assertEquals(5000, count());
-        values.publish(ValueKey.of("cookie.seconds_left", Long.class)).set(86400L);
+        values.publish(ValueKey.of("cookie.seconds_left", Long.class)).set(4 * 86400L);
         sidebar(600);
         sidebar(5601);
         assertEquals(5000, count());

@@ -94,7 +94,7 @@ final class AliasBook {
     Optional<String> lookup(String word, String rest, String island) {
         String name = entry(word);
         var row = rows.get(name);
-        if (row == null || row.excluded().contains(Islands.id(island))) return Optional.empty();
+        if (row == null || word.equals(NUMBER) || row.excluded().contains(Islands.id(island))) return Optional.empty();
         String command = row.command();
         if (name.equals(NUMBER)) {
             return rest.isBlank() && command.contains(NUMBER) ? Optional.of(command.replace(NUMBER, word)) : Optional.empty();
