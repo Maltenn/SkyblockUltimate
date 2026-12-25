@@ -2,19 +2,19 @@
 # One line each: the id, a tab, the name. An event has a "!" before its id.
 # A value reads like a label: what it is, with its unit. An event reads on from "When": "A pet levels up".
 accessory.best	Best accessory to get
-accessory.best_coins_per_mp	Coins per Magical Power of the best one
+accessory.best_coins_per_mp	Coins per Accessory Power of the best one
 accessory.best_cost	Price of the best accessory
-accessory.best_mp	Magical Power of the best one
+accessory.best_mp	Accessory Power of the best one
 accessory.duplicates	Accessories you have twice
 accessory.free_slots	Free slots in your bag
-accessory.magical_power	Magical Power
+accessory.magical_power	Accessory Power
 accessory.missing	Accessories you do not have
-accessory.mp_to_next_point	Magical Power to the next tuning point
+accessory.mp_to_next_point	Accessory Power to the next tuning point
 accessory.pages_unread	Bag pages not read yet
 accessory.plan_cost	Price of the whole plan
-accessory.plan_mp	Magical Power of the whole plan
-accessory.power	Accessory power you use
-accessory.power_multiplier	Strength of your Magical Power
+accessory.plan_mp	Accessory Power of the whole plan
+accessory.power	Power you chose at Maxwell
+accessory.power_multiplier	Strength of your Accessory Power
 accessory.read_age_hours	Hours since your bag was read
 accessory.stale_days	Days after which the bag counts as old
 accessory.tuning	How your points are used
@@ -2973,9 +2973,9 @@ zealots.kills_per_eye	Zealots per Summoning Eye
 zealots.kills_per_hour	Zealots per hour
 zealots.since_eye	Zealots since the last eye
 zealots.special_left	Zealots until a Special Zealot is certain
-!accessory.cheap_mp	Magical Power is cheap to get now
-!accessory.magical_power_changed	Your Magical Power changes
-!accessory.power_changed	You choose another accessory power
+!accessory.cheap_mp	Accessory Power is cheap to get now
+!accessory.magical_power_changed	Your Accessory Power changes
+!accessory.power_changed	You choose another Power at Maxwell
 !accessory.tuning_point_gained	You get a tuning point
 !accessory.tuning_unassigned	You have unused tuning points
 !arachne.bored	Arachne leaves without a fight

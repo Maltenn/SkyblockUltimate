@@ -97,7 +97,7 @@ Combat Wisdom does not raise this XP. Pet XP boosts do count for the pet, so **h
 | What | Needs | Gives |
 | --- | --- | --- |
 | Grandma Wolf Pet | nothing for Common; milestone 5, 10, 15, 20 for Uncommon, Rare, Epic, Legendary | Combat Wisdom and coins for kill combos, without being out. Talk to her again after each step. She lives on the top floor of the house beside Bramass |
-| Beastslayer's Codex | milestone 50, then every 50 up to 300 | An accessory from Common to Mythic. Free Magical Power at each step. Mythic: +6 Strength, +5 Intelligence, +4 Crit Damage, +3 Ability Damage, +2 Tracking, +1 Magic Find. It has to be in your inventory to upgrade. Lost: Rusty sells it back for 1,000,000 coins |
+| Beastslayer's Codex | milestone 50, then every 50 up to 300 | An accessory from Common to Mythic. Free Accessory Power at each step. Mythic: +6 Strength, +5 Intelligence, +4 Crit Damage, +3 Ability Damage, +2 Tracking, +1 Magic Find. It has to be in your inventory to upgrade. Lost: Rusty sells it back for 1,000,000 coins |
 | Daedalus Blade | tiers of all twelve mythological families | +1% damage and +0.1 Magic Find per tier against them, +1.5% and +0.2 with fragments: [diana.md](diana.md) |
 | Hedgehog Pet, Legendary | pest tiers | +0.7 Farming Fortune per tier on pests, up to 157.5 |
 | Brown Bandana (pet item) | pest tiers | +0.2 Bonus Pest Chance per tier, up to 45 *(ours)*. Zombuddy and Timestalk Clone do not count |

@@ -2,6 +2,7 @@
 accessory bag missing talismans > items.accessories
 what accessories should i buy next > items.accessories
 cheapest magical power > items.accessories
+cheapest accessory power > items.accessories
 talisman upgrades > items.accessories
 best deals on ah > items.ah_browser
 ah sniper > items.ah_browser

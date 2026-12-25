@@ -404,7 +404,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hud-beacon | Beacon power and fuel remaining | SH | missing | med | S | done | #408, merged in batch PR #419 (2026-12-17). Needs recording. |
 | hud-ping | Connection ping and server TPS | SH/SBO | missing | high | M | done | #346, PR #357; needs recording. Distinguish network delay from server slowdown. |
 | hud-restart | Server restart warning | SH | done | high | S | done | Built-in title, sound and rule trigger. |
-| hud-magical-power | Current Magical Power display | SH/SB | missing | high | M | done | #271, PR #281. Needs recording. Combine with accessory and tuning information. |
+| hud-magical-power | Current Accessory Power display | SH/SB | missing | high | M | done | #271, PR #281. Needs recording. Combine with accessory and tuning information. |
 | hud-weather | Weather forecast, timers and alerts per island | Feesh/SO | missing | med | M | done | PR #486 (#478). `everyday.weather`: forecast by source, alerts, warp as chat-field hint. Needs recording. |
 | hud-sack-pins | Pinned sack item counts | SO/SS | missing | med | S | done | #490, PR #495. Done 2026-12-17. Needs recording. `items.sack_pins`; pins via text setting. Player picks items from item-sacks data; live counts, flash on [Sacks] changes. Promoted 2026-12-17 15:27 to keep 10 queued. |
 | hud-queue | Server queue position and wait estimate | SO | missing | low | S | done | #1067, PR #1062. `everyday.queue`; no recording holds a queue. |

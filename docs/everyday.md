@@ -620,23 +620,26 @@ limit. A `dungeon.run_finished` event repeats the reminder if still low. The `qu
 provides `type`, `arrows` and `minutes_left` (−1 if unknown). Server warnings can still fire
 the rule once without a second title, even with both local limits off.
 
-## Magical Power
+## Accessory Power
 
-Open Your Bags with `/bags` to read MP and the selected power from the Accessory Bag button.
+Patch 0.26.1 (July 2026) renamed Magical Power to Accessory Power (AP). Ids and rule names keep `magical_power`
+and `mp`, the search finds both words, and the menus are read in both.
+
+Open Your Bags with `/bags` to read AP and the selected power from the Accessory Bag button.
 At Maxwell in the Hub, Accessories Breakdown gives the total, the selected slot names the power
 and the Stats Tuning button gives the point counts. Open Stats Tuning for the split by stat.
-The card remembers each profile separately. It stays hidden until it knows MP. A missing line
-keeps the last reading. A Redstone lock means zero. Dungeon MP is ignored.
+The card remembers each profile separately. It stays hidden until it knows AP. A missing line
+keeps the last reading. A Redstone lock means zero. Dungeon AP is ignored.
 The per-stat bonus and tuning templates are in [Tuning overview](prices.md#tuning-overview-587-itemstuning).
 
-The card shows the power's stat multiplier and the gap to the next point (one per 10 MP).
-A warning puts unused points first. A `~` on that count means an estimate from MP minus the
-last split. Auto-assignment suspends estimates until you reopen Stats Tuning. A `~` on MP means
+The card shows the power's stat multiplier and the gap to the next point (one per 10 AP).
+A warning puts unused points first. A `~` on that count means an estimate from AP minus the
+last split. Auto-assignment suspends estimates until you reopen Stats Tuning. A `~` on AP means
 the reading is old. Open Your Bags to refresh it. Power selection chat updates the name immediately.
 
 Under `everyday.magical_power`, `stale_days` defaults to 7 (0 disables the age mark, maximum 60).
 `unassigned_alert` enables a title and a soft bell once per profile per session. `tooltip` shows
-accessory MP and potential recombination gain. Both switches start on. Hegemony doubles MP.
+accessory AP and potential recombination gain. Both switches start on. Hegemony doubles AP.
 Other items use their displayed rarity; Special and Very Special give none since patch 0.27.3 and show no line.
 
 Values under `accessory.` include `magical_power`, `power`, `power_multiplier`, `mp_to_next_point`,
@@ -648,14 +651,14 @@ Triggers are `accessory.magical_power_changed` (previous, current, delta), `acce
 and `accessory.tuning_unassigned` (points, once per profile per session).
 
 ```
-/sbu widget add {accessory.power} | {accessory.magical_power} MP
+/sbu widget add {accessory.power} | {accessory.magical_power} AP
 /sbu rule add tuning trigger accessory.tuning_point_gained do title "Tuning points gained: {points}"
 ```
 
 **Needs a live capture.** Record Your Bags, Accessory Bag Thaumaturgy and Stats Tuning titles and lore.
-Check Magical vs Accessory Power on the bag and breakdown, the Redstone lock, the selected
+Check which of the two names stands on the bag and breakdown, the Redstone lock, the selected
 marker, tuning button and stat lines, both power chat messages, auto-assignment and whether
-dungeon doubling appears in the menus. See [the pattern list](game-state.md#magical-power).
+dungeon doubling appears in the menus. See [the pattern list](game-state.md#accessory-power).
 
 [What to buy next: items.accessories](prices.md#accessory-helper-926-itemsaccessories)
 

@@ -11,15 +11,14 @@ import java.util.TreeMap;
 final class MagicalPowerPatterns {
     private static final String PREFIX = "menu.magical_power.";
     private static final String NUMBER = "\\d{1,12}|\\d{1,3}(?:,\\d{3}){1,3}";
-    /** Source: live recording, Accessory Bag in Your Bags, SkyHanni MaxwellApi.kt; VERIFIED */
+    /** Source: live recording, Accessory Bag in Your Bags, SkyHanni MaxwellApi.kt; VERIFIED. "Magical Power" is the name before patch 0.26.1 */
     private static final TextPattern TOTAL = TextPattern.of(PREFIX + "total",
-            "(?:Magical|Accessory) Power: (?<mp>" + NUMBER + ")", "Magical Power: 1,263", "Accessory Power: 419");
+            "(?:Magical|Accessory) Power: (?<mp>" + NUMBER + ")", "Accessory Power: 1,290", "Accessory Power: 419", "Magical Power: 1,263");
     /** Source: SkyHanni MaxwellApi.kt; OBSERVED */
     private static final TextPattern BREAKDOWN = TextPattern.of(PREFIX + "breakdown_total",
             "Total: (?<mp>" + NUMBER + "|\\d{1,3}(?:\\.\\d{3}){1,3}) (?:Magical|Accessory) Power",
-            "Total: 419 Magical Power", "Total: 1,263 Accessory Power",
-            "Total: 419 Accessory Power",
-            "Total: 1.263 Accessory Power");
+            "Total: 419 Accessory Power", "Total: 1,263 Accessory Power",
+            "Total: 1.263 Accessory Power", "Total: 419 Magical Power");
     /** Source: live recording, Accessory Bag in Your Bags, SkyHanni MaxwellApi.kt; VERIFIED */
     private static final TextPattern SELECTED = TextPattern.of(PREFIX + "selected",
             "Selected Power: (?<power>.+)", "Selected Power: Bloody", "Selected Power: Silky",

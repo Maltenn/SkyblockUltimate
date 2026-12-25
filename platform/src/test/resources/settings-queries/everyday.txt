@@ -97,6 +97,8 @@ show cards while holding a key > everyday.hud_layer
 hidden jerry > everyday.jerry
 jerrypocalypse > everyday.jerry
 where is the jerry > everyday.jerry_marker
+accessory power > everyday.magical_power
+magical power > everyday.magical_power
 magic power > everyday.magical_power
 tuning points > everyday.magical_power
 mp > everyday.magical_power

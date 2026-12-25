@@ -75,7 +75,7 @@ players would notice. Playing the walk below once with `/sbu record start` on se
 
 - City Project: Cost lines such as 1.5k Coal or 8x Enchanted Pork
 - Fame rank: Bits Shop as a menu title
-- Magical Power: Your Tuning Points: 126
+- Accessory Power: Your Tuning Points: 126
 
 **Stop 9** (6 min). Maddox: open a boss with a locked tier and Boss Leveling Rewards, then kill one slayer boss.
 
@@ -213,7 +213,7 @@ What is on by default comes first in each group. The name in brackets is the pla
 | Garden level | Earn Garden experience by as the first lore line of the Garden icon in the SkyBlock Menu | Open the SkyBlock Menu in the Garden and hover the Garden icon (`garden.level_stereo`) | Garden XP is not read from that one menu (Desk and Garden Levels are proven) |
 | Rabbit collection | COMMON RABBIT to SPECIAL RABBIT in the lore of a rabbit | Open a page of Hoppity's Collection in /cf (`events.hoppity_collection`) | Opening the collection does not store rabbits by rarity |
 | Factory upgrades | The next level's rate in an employee's lore, such as +10 Chocolate per second | Open /cf and hover an employee that is not maxed (`events.chocolate_factory`) | The gain of an upgrade is estimated from fixed numbers |
-| Magical Power (off) | Your Tuning Points: 126 | Talk to Maxwell and open Stats Tuning (`hub.tuning`) | The number of tuning points stays unknown |
+| Accessory Power (off) | Your Tuning Points: 126 | Talk to Maxwell and open Stats Tuning (`hub.tuning`) | The number of tuning points stays unknown |
 
 ### Regulars of one activity (136, 6 off by default)
 

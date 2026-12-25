@@ -1047,7 +1047,7 @@
             "A renamed loadout keeps its number",
             "Pet XP and level match the menu",
             "George offer matches the tooltip",
-            "Magical Power matches the bag"
+            "Accessory Power matches the bag"
           ],
           "features": [
             "item-loadouts",
@@ -2262,7 +2262,7 @@
             "In the Auction House, hover an owned accessory"
           ],
           "judge": [
-            "Rows go from cheapest MP per coin up",
+            "Rows go from cheapest coins per Accessory Power up",
             "Missing count matches the grey items",
             "With purse fits the coins you carry",
             "Slots 1 to 5 match the card's order",
