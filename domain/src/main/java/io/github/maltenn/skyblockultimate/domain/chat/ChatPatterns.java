@@ -93,11 +93,11 @@ public final class ChatPatterns {
             "RARE DROP! Enchanted Bone", "PET DROP! Enderman", "VERY RARE DROP!", "CRAZY RARE DROP!",
             "INSANE DROP!", "PRAY TO RNGESUS DROP!", "PET DROP! Baby Yeti (+168% ✯ Magic Find)",
             "RARE DROP! Enchanted Book (+208% ✯ Magic Find)");
-    /** Source: no reference; UNVERIFIED */
+    /** Source: no reference; UNVERIFIED, except the death line (live recording 2026-12-17) */
     public static final TextPattern WARNING = TextPattern.of(
             "chat.keep.warning",
             "(?i)☠ .*|.*(?:warning|inventory is full).*|\\[Important\\] This server will restart soon.*",
-            "☠ You died!", "WARNING! Low health", "WARNING: Your inventory is full!", "Your inventory is full!",
+            "☠ Player1 was killed by Revenant Horror V.", "☠ You died!", "WARNING! Low health", "WARNING: Your inventory is full!", "Your inventory is full!",
             "[Important] This server will restart soon: Scheduled Reboot");
 
     /** Source: SkyHanni ChatFilter.kt; live recording 2026-12-14; VERIFIED */

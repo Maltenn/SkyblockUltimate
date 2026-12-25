@@ -7855,7 +7855,7 @@ known percentage. `fishing.bottles_full` and `fishing.bottles_charging` count ca
 bottles and clear when none remain. Switching profiles resets all four and the cooldown.
 
 **Recording needed.** SkyHanni's ChargeBottleNotification.kt confirms the six item IDs.
-No reference reads `lore.fishing.bottle_charge` or the fallback key `thunder_charge`.
+`lore.fishing.bottle_charge` follows the item lore in NotEnoughUpdates-REPO (`Charge: 0/50,000`). No reference reads the fallback key `thunder_charge`.
 Both are UNVERIFIED. Use the optional Thunder Bottle charge playtest for each kind.
 Capture exact lore with and without a maximum, custom data before and after kills and
 whether Storm and Hurricane share that key. Separately record a natural fill to confirm

@@ -219,8 +219,8 @@ public final class GameSession {
         patterns.unverified(DojoPatterns.PROTECTION);
         patterns.observed("SkyHanni damageindicator/MobFinder.kt (handleChat)", DungeonBossPatterns.DEATH);
         patterns.observed("Skyblocker Area.java, SkyHanni RiftApi.kt", DancePatterns.AREA);
-        patterns.observed("SkyHanni DanceRoomHelperConfig.kt (title wording)", DancePatterns.START, DancePatterns.CHEER);
-        patterns.unverified(DancePatterns.STEP);
+        patterns.observed("SkyHanni DanceRoomHelperConfig.kt (title wording)", DancePatterns.CHEER);
+        patterns.unverified(DancePatterns.START, DancePatterns.STEP);
         io.github.maltenn.skyblockultimate.domain.command.CompletionLearner.register(patterns);
         patterns.observed("SBO Pickuplog.kt, Skyblocker SackMessagePrice.java, SkyHanni SackApi.kt", SackPatterns.SUMMARY);
         patterns.observed("SkyHanni HubSelectorCapacityHighlight.kt", HubPatterns.PLAYERS);
@@ -251,7 +251,7 @@ public final class GameSession {
         patterns.observed("Skyblocker EssenceShopPrice.java", EssencePatterns.COST);
         patterns.observed("SkyHanni LoreCostUtils.kt", EssencePatterns.LABEL);
         patterns.observed("Skyblocker EssenceShopAdder.java / SkyHanni EssenceShopHelper.kt", EssencePatterns.DONE);
-        patterns.unverified(EssencePatterns.TAB);
+        patterns.observed("SkyHanni CurrencyApi.kt", EssencePatterns.TAB);
         patterns.observed("SkyHanni GardenLevelDisplay.kt", GardenIconPatterns.NEXT, GardenIconPatterns.BAR,
                 GardenIconPatterns.GAIN);
         // Seen on a Garden at its highest level, in Desk, Farming Skill and Garden Levels. No mod matches the icon line.

@@ -14,11 +14,11 @@ final class SprayPatterns {
     static final TextPattern WASHED = TextPattern.anchored("chat.garden.spray_washed", "SPLASH!",
             "SPLASH! Your Garden was cleared of all active Sprayonator effects!",
             "SPLASH! Your Garden was cleared of all active Sprayonator effects!");
-    /** Source: SkyHanni NonGodPotEffect.kt; OBSERVED */
+    /** Source: SkyHanni NonGodPotEffect.kt (an icon follows "YUM!"); OBSERVED */
     static final TextPattern DRANK = TextPattern.anchored("chat.garden.repellent", "YUM!",
             "YUM! .*Pests will now spawn (?<factor>\\d+)x less while you break crops for the next (?<time>[0-9dhms ]+)!",
-            "YUM! Pests will now spawn 4x less while you break crops for the next 60m!",
-            "YUM!  Pests will now spawn 2x less while you break crops for the next 60m!",
+            "YUM! \uE018 Pests will now spawn 4x less while you break crops for the next 60m!",
+            "YUM! \uE018 Pests will now spawn 2x less while you break crops for the next 60m!",
             "YUM!  Pests will now spawn 4x less while you break crops for the next 60m!");
     /** Source: SkyHanni GardenPlotApi.kt; OBSERVED */
     static final TextPattern SPRAY = TextPattern.of("tab.garden.spray",
