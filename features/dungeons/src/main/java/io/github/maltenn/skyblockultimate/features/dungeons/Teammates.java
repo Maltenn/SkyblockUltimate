@@ -60,6 +60,8 @@ public final class Teammates implements Feature {
     static final ValueKey<Long> LOWEST_PERCENT = ValueKey.of("dungeon.team_lowest_percent", Long.class);
     static final ValueKey<Long> TEAM_DEATHS = ValueKey.of("dungeon.team_deaths", Long.class);
     static final ValueKey<String> MISSING_CLASSES = ValueKey.of("dungeon.team_missing_classes", String.class);
+    /** Percent off ability cooldowns as Mage. Read by the ability cooldowns of the everyday module. */
+    static final ValueKey<Long> MAGE_REDUCTION = ValueKey.of("dungeon.team_mage_reduction", Long.class);
     static final ValueKey<String> MY_CLASS = ValueKey.of("dungeon.team_my_class", String.class);
 
     private final LeapRoster roster = new LeapRoster();
@@ -76,7 +78,7 @@ public final class Teammates implements Feature {
     private Alerts alerts;
     private Triggers triggers;
     private Values values;
-    private ValuePublisher<Long> size, alive, dead, low, lowestPercent, deaths;
+    private ValuePublisher<Long> size, alive, dead, low, lowestPercent, deaths, mageReduction;
     private ValuePublisher<String> lowest, missing, myClass;
     private ValuePublisher<MapMarks.Roster> mapRoster;
     private ValuePublisher<TeamCard> card;
@@ -99,6 +101,7 @@ public final class Teammates implements Feature {
         lowestPercent = context.own(values.publish(LOWEST_PERCENT));
         deaths = context.own(values.publish(TEAM_DEATHS));
         missing = context.own(values.publish(MISSING_CLASSES));
+        mageReduction = context.own(values.publish(MAGE_REDUCTION));
         myClass = context.own(values.publish(MY_CLASS));
         card = context.own(values.publish(TeamCard.KEY));
         context.own(context.service(Hud.class).add(TeamCard.widget()));
@@ -169,6 +172,21 @@ public final class Teammates implements Feature {
         update(changes);
     }
 
+    /**
+     * A quarter, and one percent more for every two levels, which counts twice as the only Mage. Source: Odin
+     * DungeonUtils.kt. SkyHanni ItemAbility.kt has more below level 50 for a lone Mage; the smaller one never says
+     * ready too early.
+     */
+    static OptionalLong mageReduction(List<Mate> mates) {
+        long mages = mates.stream().filter(m -> m.cls().filter(c -> c == DungeonClass.MAGE).isPresent()).count();
+        for (var mate : mates) {
+            if (!mate.self() || mate.level().isEmpty() || mate.cls().filter(c -> c == DungeonClass.MAGE).isEmpty()) continue;
+            boolean alone = mages == 1 && mates.stream().allMatch(m -> m.cls().isPresent());
+            return OptionalLong.of(25 + mate.level().getAsInt() / 2 * (alone ? 2L : 1L));
+        }
+        return OptionalLong.empty();
+    }
+
     private void update(List<Change> changes) {
         var tabOrder = book.mates(TeamBook.Sort.TAB);
         mapRoster.set(new MapMarks.Roster(tabOrder));
@@ -176,7 +194,7 @@ public final class Teammates implements Feature {
         sight.look(mates);
         DungeonClass mine = null;
         if (mates.isEmpty()) {
-            for (var value : List.of(size, alive, dead, low, lowest, lowestPercent, deaths, missing, myClass, card)) {
+            for (var value : List.of(size, alive, dead, low, lowest, lowestPercent, deaths, missing, myClass, mageReduction, card)) {
                 value.clear();
             }
         } else {
@@ -206,6 +224,9 @@ public final class Teammates implements Feature {
             }
             if (mine == null) myClass.clear();
             else myClass.set(mine.id);
+            var reduction = mageReduction(mates);
+            if (reduction.isPresent()) mageReduction.set(reduction.getAsLong());
+            else mageReduction.clear();
             var absent = book.missingClasses();
             if (absent.isEmpty()) missing.clear();
             else missing.set(absent.stream().map(c -> c.id).collect(Collectors.joining(",")));
