@@ -151,6 +151,7 @@ public final class Critters implements Feature {
         });
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> changeIsland()));
         context.own(values.observe(Invisibugs.DISTANCE, ignored -> redraw(clock.millis())));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> redraw(clock.millis())));
         for (var setting : List.of(BIRRIES, HIDEONLEAF, HIDEONSUN, SHELLWISE, CORALOT, BLUE_JAY, LOTUM)) {
             context.own(settings.onChange(setting, ignored -> {
                 subscribe();
