@@ -976,7 +976,7 @@ Two remaining Jacobs mean neither gets marked. Changing barn skin or leaving cle
 the positions. No desk menu or saved profile is needed.
 
 Open an offer to see rare items in red above the status for this Garden session.
-A cyan **First offer** means the head reports zero accepted offers. The card beside
+A cyan **New to you** means the head reports zero accepted offers. The card beside
 the menu says **Do not refuse** and names the rare items. Red highlights Refuse.
 Only the offer valuation feature colours Accept. The warning never blocks either
 button or the NPC. The notice (item and visitor) and ping play once per visitor and item.

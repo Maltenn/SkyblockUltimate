@@ -61,7 +61,7 @@ class CropFeverTest {
         wheat();
         begin();
         assertTrue(values.get(ACTIVE).orElseThrow());
-        assertEquals(List.of("title Crop Fever · Unknown"), game.alerts());
+        assertEquals(List.of("title Crop Fever"), game.alerts());
         assertEquals("Unknown", starts.getFirst().get("crop"));
         wheat();
         wheat();

@@ -15,7 +15,7 @@ record FlowCard(long blocks, long bonus, long tenths, long best, long warning, b
         if (details) {
             rows.add(Ui.meter(blocks / 200f));
             rows.add(Ui.row("Best streak", best + " blocks"));
-            if (direct) rows.add(Ui.hint("Own breaks only"));
+            if (direct) rows.add(Ui.hint("Only blocks you break"));
         }
         return Ui.card(Ui.header("Flowstate", blocks >= 200 ? Ui.value(blocks + " blocks", Tone.SUCCESS)
                 : Ui.value(blocks + "/200 blocks", Tone.NEUTRAL)), rows);

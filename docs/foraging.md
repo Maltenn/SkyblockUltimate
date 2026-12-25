@@ -221,7 +221,7 @@ then roots. The style cue repeats at most once every three seconds.
 
 Since 2026-08-24 every Galatea and Torrhus tree cuts whole logs, 20 at most, each at its own Sweep: Fig
 from 7 to 234, Mangrove from 50 to 1,055, Helix from 150 to 2,190 (steps from Skyblocker's SweepOverlay,
-LGPL-3.0-or-later; the foraging guide has the same). Classic woods cap at 35. **Next log at** shows the
+LGPL-3.0-or-later; the foraging guide has the same). Other trees cap at 35. **Next log at** shows the
 Sweep for one more. Branches are half as tough and follow steps nobody has published, so branch hits
 teach the estimate nothing.
 Each profile remembers 40 distinct Sweep readings per tree rounded to tenths.

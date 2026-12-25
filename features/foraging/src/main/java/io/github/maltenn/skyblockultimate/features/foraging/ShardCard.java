@@ -66,7 +66,8 @@ record ShardCard(List<Row> rows, Long lifetime, long highlightUntil, InstantSour
         String count = WoodCard.number(reader.get(SESSION).orElse(0L));
         var coins = reader.get(COINS);
         String partial = reader.get(UNPRICED).orElse(0L) > 0 ? "+" : "";
-        Element trailing = coins.isPresent() ? Ui.value(coins.get() < 0 ? "No price" : compact(coins.get()) + partial + " coins") : Ui.value(count + " shards");
+        Element trailing = Ui.value(coins.isEmpty() ? count + " shards" : coins.get() < 0 ? "No price"
+                : WoodCard.number(coins.get()) + partial + " coins");
         lines.add(Ui.row("This session", count + " shards" + reader.get(RATE).map(r -> " · " + rate(r)).orElse("")));
         String newest = reader.get(LAST).orElse("");
         boolean fresh = card.clock.millis() < card.highlightUntil;

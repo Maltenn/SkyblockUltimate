@@ -239,7 +239,7 @@ class HuntingBoxTest {
         assertFalse(panel.contains("coins") || panel.contains("?") || panel.contains("without a price"), panel);
         assertTrue(panel.indexOf("Birries") < panel.indexOf(".Bat.") && panel.indexOf(".Bat.") < panel.indexOf("Cinderbat"),
                 "most owned first: " + panel);
-        assertFalse(draw(10, false).contains("Unit price"));
+        assertFalse(draw(10, false).contains("Price each"));
         assertTrue(mark(10).isPresent());
         game.prices().npc("SHARD_BIRRIES", 3);
         valuation(Valuation.NPC);

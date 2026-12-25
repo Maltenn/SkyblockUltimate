@@ -564,7 +564,7 @@ public final class SweepStats implements Feature {
         // Out of reach at first: no "0" beside every Galatea reading.
         r.get(EXPECTED_HELIX).filter(n -> n > 0).ifPresent(n -> expected.add("Helix " + mark(confidence, "helix") + fmt(n)));
         rows.add(Ui.row("Logs per swing", expected.toString(), confidence.contains("mismatch") ? Tone.WARNING : Tone.NEUTRAL));
-        if (!card.classic().isEmpty()) rows.add(Ui.row("Classic woods", card.classic().substring("Classic ".length())));
+        if (!card.classic().isEmpty()) rows.add(Ui.row("Other trees", card.classic().substring("Other trees ".length())));
         String type = r.get(TreeProgress.TYPE).or(() -> r.get(TREE)).orElse("fig");
         if (Set.of("fig", "mangrove", "helix").contains(type)) {
             SweepCurve.nextLog(type, amount).ifPresent(next -> {
@@ -575,7 +575,7 @@ public final class SweepStats implements Feature {
         }
         r.get(HOTF).ifPresent(level -> rows.add(Ui.row("Heart of the Forest", "+" + level + " Sweep")));
         r.get(HOTF_NEXT_COST).ifPresent(cost -> rows.add(Ui.row("Next +1 Sweep",
-                "~" + (cost >= 1000 ? fmt(cost / 1000.0) + "k" : cost) + " Whispers")));
+                "about " + (cost >= 1000 ? fmt(cost / 1000.0) + "k" : cost) + " Whispers")));
         rows.add(Ui.row("Swings", r.get(SWINGS).orElse(0L) + r.get(CLEAN_PERCENT)
                 .map(n -> " · " + n + "% without a penalty").orElse(""), Tone.NEUTRAL));
         r.get(LOGS_LOST).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Lost this session", fmt(n) + " logs")));

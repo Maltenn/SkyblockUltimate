@@ -24,7 +24,7 @@ final class VisitorStockCard {
             boolean flagged = !row.flag().isEmpty();
             Tone tone = flagged || visitor.stale() ? Tone.WARNING
                     : row.missing() == 0 ? Tone.SUCCESS : Tone.WARNING;
-            lines.add(Ui.row(row.name(), (flagged && !row.flag().equals("Sacks not read") ? "~" : "")
+            lines.add(Ui.row(row.name(), (flagged && !row.flag().equals(NO_SACKS) ? "~" : "")
                     + grouped(row.have()) + "/" + grouped(row.need()), tone));
             if (!visitor.stale() && row.crafting()) {
                 var plan = row.plan();
@@ -72,10 +72,10 @@ final class VisitorStockCard {
         }
         if (cost && result.complete() && result.craftCost() >= 0)
             savings(lines, result.cost() - result.craftCost());
-        if (result.unread() > 0) lines.add(Ui.hint(result.unread() + (result.unread() == 1 ? " offer" : " offers") + " not read yet"));
-        if (result.shopping().stream().anyMatch(r -> r.flag().equals("Sacks not read")))
-            lines.add(Ui.hint("Sacks not read"));
-        if (!result.skipped().isEmpty()) lines.add(Ui.hint("Skipped " + String.join(", ", result.skipped())));
+        if (result.unread() > 0) lines.add(Ui.hint(result.unread() + (result.unread() == 1 ? " visitor" : " visitors") + " not opened yet"));
+        if (result.shopping().stream().anyMatch(r -> r.flag().equals(NO_SACKS)))
+            lines.add(Ui.hint(NO_SACKS));
+        if (!result.skipped().isEmpty()) lines.add(Ui.hint("Left out: " + String.join(", ", result.skipped())));
         result.visitors().values().stream().filter(Visitor::stale)
                 .forEach(v -> lines.add(Ui.hint("Open the offer again: " + v.name())));
         long total = result.visitors().values().stream().filter(v -> !v.skipped()).count() + result.unread();

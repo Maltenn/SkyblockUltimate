@@ -244,8 +244,8 @@ public final class CropFever implements Feature {
         rows.add(Ui.row("Fever time", Sprays.time(p.seconds)));
         p.tiers.forEach((tier, total) -> rows.add(Ui.row(RareCropCard.tier(tier), total + (p.count == 0 ? "" :
                 String.format(Locale.ROOT, " · %.2f per fever", (double) total / p.count)))));
-        if (p.unknown > 0) rows.add(Ui.hint("Unknown fever ×" + p.unknown));
-        p.missing.forEach((item, amount) -> rows.add(Ui.row(item + " ×" + amount, "Unpriced", Tone.WARNING)));
+        if (p.unknown > 0) rows.add(Ui.hint(p.unknown + (p.unknown == 1 ? " drop" : " drops") + " from a fever we did not see start"));
+        p.missing.forEach((item, amount) -> rows.add(Ui.row(item + " ×" + amount, "No price", Tone.WARNING)));
         return Ui.card(Ui.header("Crop Fever", active ? Ui.value(p.left + "s left") : Ui.value(count)), rows);
     }
 }

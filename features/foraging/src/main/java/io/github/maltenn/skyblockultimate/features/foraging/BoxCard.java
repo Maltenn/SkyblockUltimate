@@ -50,8 +50,8 @@ record BoxCard(String value, String surplus, long staleHours, boolean partial) {
         long ready = reader.get(READY).orElse(0L);
         if (ready > 0) lines.add(Ui.row("Ready to level", number(ready) + (ready == 1 ? " shard" : " shards"), Tone.SUCCESS));
         lines.add(Ui.row("Oldest read", (minutes < 60 ? minutes + "m" : minutes / 60 + "h") + " ago"));
-        if (card.partial) lines.add(Ui.hint(unread > 0 ? unread + (unread == 1 ? " page unread" : " pages unread") : "Partial box"));
-        if (minutes >= card.staleHours * 60) lines.add(Ui.chip("Stale · reopen box", Tone.WARNING));
+        if (card.partial) lines.add(Ui.hint(unread > 0 ? unread + (unread == 1 ? " page" : " pages") + " not read yet" : "Not every page read"));
+        if (minutes >= card.staleHours * 60) lines.add(Ui.chip("Old count · reopen the box", Tone.WARNING));
         return Ui.card(card.header(), lines);
     }
 
@@ -80,20 +80,20 @@ record BoxCard(String value, String surplus, long staleHours, boolean partial) {
     static Element hover(BoxBook.Row row, boolean pricing, boolean include) {
         var s = row.shard();
         var lines = new ArrayList<Element>();
-        String pending = row.pending() == 0 ? "" : " +" + row.pending() + (include ? " sent" : " excluded");
+        String pending = row.pending() == 0 ? "" : " +" + row.pending() + (include ? " on the way" : " on the way, not counted");
         s.rarity().ifPresent(r -> lines.add(Ui.row("Rarity", r.word())));
         lines.add(Ui.row("Level", s.level() + "/10"));
         if (s.locked()) lines.add(Ui.chip("Locked", Tone.NEUTRAL));
         lines.add(Ui.row("Owned", number(s.owned()) + pending));
         if (!s.maxed()) {
-            s.need().ifPresent(n -> lines.add(Ui.row("To next", number(n), row.ready() ? Tone.SUCCESS : Tone.NEUTRAL)));
+            s.need().ifPresent(n -> lines.add(Ui.row("To next level", number(n), row.ready() ? Tone.SUCCESS : Tone.NEUTRAL)));
             s.toMax().ifPresent(n -> lines.add(Ui.row("To max", number(n))));
         }
-        lines.add(Ui.row("Surplus", row.surplus() == 0 ? "Keep all" : number(row.surplus())));
+        lines.add(Ui.row("Spare", row.surplus() == 0 ? "Keep all" : number(row.surplus())));
         if (pricing && row.price().isPresent()) {
-            lines.add(Ui.row("Unit price", coins(row.price().orElse(0))));
-            lines.add(Ui.row("Stack value", coins(row.value())));
-            if (row.surplus() > 0) lines.add(Ui.row("Surplus value", coins(row.sell())));
+            lines.add(Ui.row("Price each", coins(row.price().orElse(0))));
+            lines.add(Ui.row("Worth of all", coins(row.value())));
+            if (row.surplus() > 0) lines.add(Ui.row("Worth of spare", coins(row.sell())));
         } else if (pricing) lines.add(Ui.hint("No price"));
         return Ui.card(Ui.header(s.name()), lines);
     }

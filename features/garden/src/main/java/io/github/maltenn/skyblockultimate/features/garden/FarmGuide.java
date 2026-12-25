@@ -458,8 +458,8 @@ public final class FarmGuide implements Feature {
         };
         var rows = new ArrayList<Element>();
         String speedStatus = v.get(SPEED_STATE).orElse("unknown");
-        rows.add(Ui.row("Speed", v.get(SPEED).map(Object::toString).orElse("?") + ", aim for "
-                + v.get(SPEED_TARGET).map(Object::toString).orElse("?") + switch (speedStatus) {
+        String aim = v.get(SPEED_TARGET).map(n -> "aim for " + n).orElse("");
+        rows.add(Ui.row("Speed", v.get(SPEED).map(n -> n + (aim.isEmpty() ? "" : ", ")).orElse("") + aim + switch (speedStatus) {
                     case "slow" -> " · too slow";
                     case "fast" -> " · too fast";
                     default -> "";
