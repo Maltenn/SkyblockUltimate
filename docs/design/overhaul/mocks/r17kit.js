@@ -21,7 +21,7 @@ const K17 = (() => {
     hoe: tool(({ line, p }) => { line(6, 2, 12, 2, M[0]); line(6, 3, 13, 3, M[1]); line(11, 4, 13, 4, M[2]); line(12, 5, 13, 6, M[2]); p(5, 3, M[2]); }),
     pick: tool(({ line }) => { line(5, 2, 9, 2, '#b9fff6'); line(4, 3, 11, 3, '#4fe0d2'); line(12, 4, 12, 11, '#4fe0d2'); line(13, 6, 13, 10, '#2ba79d'); line(11, 4, 12, 5, '#2ba79d'); }),
     sword: item(({ line, p, stick }) => { for (let i = 0; i < 9; i++) { p(5 + i, 10 - i, I[1]); p(5 + i, 9 - i, I[0]); p(6 + i, 10 - i, I[2]); } line(3, 8, 7, 12, '#7c74ff'); line(4, 8, 8, 12, '#4f48c4'); stick(1, 14, 3, 12); }),
-    scythe: item(({ line, p, stick }) => { stick(2, 14, 9, 4); line(4, 2, 12, 2, '#e9f6ff'); line(3, 3, 13, 3, '#8fd8ff'); line(11, 4, 14, 6, '#5aa6dc'); line(13, 6, 14, 10, '#5aa6dc'); line(14, 7, 14, 11, '#3b78b4'); p(9, 4, '#ffd84f'); p(10, 4, '#e0a62b'); }),
+    scythe: item(({ p }) => { ['...........ww...', '.........wwii...', '.......wwiibb...', '.....wwiiibb....', '....wiiibbb.....', '...wiiibb.......', '..wiiibb........', '..wiibb.........', '.wiibb..........', '.wiibb..........', '.wiib...........', '.gggg...........', '..Gg............'].forEach((l, y) => [...l].forEach((c, x) => c !== '.' && p(x + 1, y + 1, { w: '#f2fbff', i: '#8fd8ff', b: '#4a93cc', g: '#ffd84f', G: '#e0a62b' }[c]))); }),
     bone: item(({ line, disc, p }) => { line(4, 11, 11, 4, '#f4f1e2'); line(5, 11, 11, 5, '#d6d1ba'); line(4, 10, 10, 4, '#ffffff'); disc(3, 10, 1.4, '#f4f1e2'); disc(5, 12.4, 1.4, '#e6e1cc'); disc(10.4, 3, 1.4, '#f4f1e2'); disc(12.4, 5, 1.4, '#e6e1cc'); }),
     bow: item(({ line, p }) => { line(4, 2, 9, 2, '#9b6b3a'); line(9, 3, 12, 6, '#9b6b3a'); line(13, 7, 13, 11, '#7b5029'); line(10, 3, 13, 6, '#6a4422'); line(3, 3, 12, 12, '#e6e6ee'); }),
     wheat: item(({ line, p }) => { for (const [x, t] of [[4, 5], [7, 2], [10, 3], [12, 6]]) { line(x, t, 7.5, 14, '#c79a36'); for (let k = 0; k < 4; k++) { p(x - 1, t + k * 2 - 1, '#ffe07a'); p(x + 1, t + k * 2, '#e4b53f'); p(x, t + k, '#ffd357'); } } line(5, 11, 10, 11, '#a8483c'); }),
@@ -32,7 +32,7 @@ const K17 = (() => {
     coin: item(({ disc, line }) => { disc(7.5, 7.5, 6, '#f4be3f'); disc(7.5, 7.5, 3.8, '#dd9a2a'); line(7, 5, 7, 10, '#fff0b5'); line(8, 5, 8, 10, '#ffd76a'); }),
     emerald: item(({ p }) => { for (let y = 2; y < 14; y++) for (let x = 4; x < 12; x++) if (Math.abs(x - 7.5) + Math.max(0, 5 - y, y - 10) * 1.2 < 4.2) p(x, y, x < 6 ? '#8ff5b2' : x > 9 ? '#168a44' : y < 5 ? '#c8ffdb' : '#35cc70'); }),
     chest: item(({ rect, line, p }) => { rect(2, 4, 13, 13, '#a9742f'); line(2, 7, 13, 7, '#4a3014'); p(7, 7, '#f2f4ff'); p(8, 7, '#c3c9dc'); p(7, 8, '#dfe3f0'); p(8, 8, '#9aa1ba'); }),
-    book: item(({ rect, line }) => { rect(3, 2, 12, 12, '#8a56e8'); line(4, 13, 12, 13, '#f1ecd8'); line(5, 5, 10, 5, '#ffd84f'); line(5, 7, 8, 7, '#ffd84f'); line(3, 13, 3, 13, '#5b33ab'); }),
+    book: item(({ rect, line }) => { rect(3, 2, 12, 12, '#8a56e8'); line(4, 13, 12, 13, '#f1ecd8'); line(5, 5, 10, 5, '#ffd84f'); line(5, 7, 8, 7, '#ffd84f'); }),
     compass: item(({ disc, line }) => { disc(7.5, 7.5, 6.4, '#a7b0cf'); disc(7.5, 7.5, 4.6, '#262b4a'); line(7, 4, 8, 7, '#ff5f6c'); line(8, 8, 9, 11, '#eef1ff'); }),
     star: item(({ line, p }) => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const a = Math.abs(x - 7.5), b = Math.abs(y - 7.5); if (a * b < 3.4 && a + b < 7.6) p(x, y, a + b < 3 ? '#ffffff' : y < 8 ? '#ffe9a0' : '#ffc545'); } }),
     door: item(({ rect, line, p }) => { rect(3, 1, 12, 14, '#3a3a48'); rect(5, 3, 10, 6, '#22222d'); rect(5, 8, 10, 12, '#22222d'); p(11, 8, '#b7b4ff'); p(11, 7, '#7c74ff'); }),
@@ -54,6 +54,7 @@ const K17 = (() => {
   const ic = (n, u = 1) => sprite(ICO[n], u + 'rem').outerHTML;
 
   // ---- game-font text ---------------------------------------------------------------------------------------
+  const css = c => c.startsWith('color(srgb') ? str(c.match(/[\d.]+/g).slice(0, 3).map(v => v * 255)) : R8.toHex(c); // color-mix() answers in 0..1
   const inked = {};
   function gameText(t, colour, look, bold, z) {
     const key = [t, colour, look, bold, z].join('|'); let s = inked[key];
@@ -63,8 +64,8 @@ const K17 = (() => {
     const i = document.createElement('i'); i.className = 'gt'; i.setAttribute('aria-hidden', 'true'); i.style.cssText = `width:${s[1] * z}rem;height:${10 * z}rem;margin:${-z}rem ${-z}rem ${-z}rem ${-z}rem;background-image:url(${s[0]})`; return i; }
   function pix(root, look) { // replaces every text node by game-font pixels; .wr text may break between words
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = [], rem = parseFloat(getComputedStyle(document.documentElement).fontSize); while (w.nextNode()) if (w.currentNode.data.trim() && !w.currentNode.parentElement.closest('.sr,.smooth')) list.push(w.currentNode);
-    for (const n of list) { const p = n.parentElement, cs = getComputedStyle(p), z = Math.max(1, Math.round(parseFloat(cs.fontSize) / rem / 9.4)), col = R8.toHex(cs.color), t = n.data.replace(/\s+/g, ' ').replace(/[’]/g, "'"), up = cs.textTransform === 'uppercase' ? t.toUpperCase() : t, words = p.closest('.wr') ? up.trim().split(' ') : [up.trim()], f = document.createDocumentFragment();
-      const lead = /^\s/.test(t) && n.previousSibling, end = /\s$/.test(t) && n.nextSibling; words.forEach((q, i) => { const s = gameText(q, col, look, look === 2 && +cs.fontWeight >= 600, z); if (i || lead) s.style.marginLeft = 3 * z + 'rem'; if (i === words.length - 1 && end) s.style.marginRight = 3 * z + 'rem'; f.append(s); }); f.append($(up, 'sr', 'span')); n.replaceWith(f); }
+    for (const n of list) { const p = n.parentElement, cs = getComputedStyle(p), z = Math.max(1, Math.round(parseFloat(cs.fontSize) / rem / 9.4)), col = css(cs.color), t = n.data.replace(/\s+/g, ' ').replace(/[’]/g, "'"), up = cs.textTransform === 'uppercase' ? t.toUpperCase() : t, words = p.closest('.wr') ? up.trim().split(' ') : [up.trim()], f = document.createDocumentFragment();
+      const lead = /^\s/.test(t) && n.previousSibling, end = /\s$/.test(t) && n.nextSibling; words.forEach((q, i) => { const s = gameText(q, col, look, look === 2 && z === 1 && +cs.fontWeight >= 600, z); if (i || lead) s.style.marginLeft = 3 * z + 'rem'; if (i === words.length - 1 && end) s.style.marginRight = 3 * z + 'rem'; f.append(s); }); f.append($(up, 'sr', 'span')); n.replaceWith(f); }
     return root; }
 
   // ---- HUD pieces ----------------------------------------------------------------------------------------------

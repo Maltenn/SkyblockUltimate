@@ -43,7 +43,8 @@ const W17 = (() => {
   function build(name) {
     const v = new Uint8Array(NX * NY * NZ), r = rng(4242), n1 = lattice(77), n2 = lattice(991), set = (x, y, z, b) => { if (x >= 0 && y >= 0 && z >= 0 && x < NX && y < NY && z < NZ) v[idx(x, y, z)] = b && ID[b] || 0; }, get = (x, y, z) => x < 0 || y < 0 || z < 0 || x >= NX || y >= NY || z >= NZ ? 0 : v[idx(x, y, z)];
     const box = (x0, y0, z0, x1, y1, z1, b) => { for (let z = z0; z <= z1; z++) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) set(x, y, z, typeof b === 'function' ? b(x, y, z) : b); };
-    const w = { v, get, top: (x, z) => { for (let y = NY - 1; y >= 0; y--) { const b = v[idx(x, y, z)]; if (b && !B[b].hole) return y + 1; } return 0; } };
+    const w = { v, get, top: (x, z) => { for (let y = NY - 1; y >= 0; y--) { const b = v[idx(x, y, z)]; if (b && !B[b].hole) return y + 1; } return 0; },
+      floor: (x, z) => { let y = 0; while (y < NY - 2 && v[idx(x, y, z)]) y++; return y; } };
     const way = z => 47.5 + Math.sin((z - 4) / 10) * 6.5 * Math.min(1, z / 24);
     if (name === 'Field' || name === 'Snow') {
       const snow = name === 'Snow', H = (x, z) => { const far = Math.max(0, (z - 58) / 50), side = Math.max(0, Math.abs(x - 47) - 20) / 26; return Math.round(10 + n1(x / 13, z / 13) * 3 * (.35 + far) + far * far * 15 * n2(x / 17 + 9, 3) + side * side * 13 * n1(x / 9, z / 11) + (z > 30 && z < 58 ? 1 : 0)); };
@@ -67,12 +68,12 @@ const W17 = (() => {
       for (const x of [34, 60]) for (const z of [10, 22, 34]) { box(x, 9, z, x + 1, 21, z + 1, 'sbrick'); box(x - 1, 9, z - 1, x + 2, 9, z + 2, 'cbrick'); box(x - 1, 20, z - 1, x + 2, 21, z + 2, 'cbrick'); set(x, 14, z - 1, 'lamp'); set(x + (x < 47 ? 2 : -1), 14, z, 'lamp'); }
       box(42, 9, 42, 52, 18, 46, br); box(45, 9, 42, 49, 14, 46, 'wither'); box(43, 9, 42, 44, 15, 42, 'cbrick'); box(50, 9, 42, 51, 15, 42, 'cbrick'); set(43, 13, 41, 'lamp'); set(51, 13, 41, 'lamp'); box(28, 9, 20, 28, 13, 24, 'blood'); box(67, 9, 14, 67, 13, 18, 'dplank');
       for (let i = 0; i < 46; i++) { const x = 29 + r() * 38 | 0, z = 5 + r() * 36 | 0; if (Math.abs(x - 47) > 6 && !get(x, 9, z)) { set(x, 9, z, r() > .5 ? 'cobble' : 'cbrick'); } } set(62, 9, 28, 'chest'); set(63, 9, 28, 'chest'); box(30, 9, 38, 33, 10, 41, 'cobble'); box(28, 21, 2, 67, 21, 42, (x, y, z) => x % 8 === 0 || z % 10 === 0 ? 'dplank' : '');
-      Object.assign(w, { sky: 0, base: 8.5, cam: [47.5, 10.62, 3.5], yaw: 0, pitch: -.06, fog: ['#0c0d14', '#0c0d14', 95], way: z => 47.5 + Math.sin((z - 4) / 8) * 3.4 * Math.min(1, z / 14), len: 41, end: [47.5, 11.5, 41.6] });
+      Object.assign(w, { sky: 0, base: 10.5, cam: [47.5, 10.62, 3.5], yaw: 0, pitch: -.06, fog: ['#0c0d14', '#0c0d14', 95], way: z => 47.5 + Math.sin((z - 4) / 8) * 3.4 * Math.min(1, z / 14), len: 41, end: [47.5, 11.5, 41.6] });
     } else if (name === 'Cave') {
       for (let z = 0; z < NZ; z++) for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) { const f = 8 + n1(x / 8, z / 8) * 5 * Math.min(1, Math.abs(x - way(z)) / 7), c = 23 + n2(x / 9, z / 9) * 10 - Math.abs(x - 47) * .12, wall = Math.abs(x - 47 + Math.sin(z / 14) * 5) > 21 + n1(z / 7, y / 6) * 9; if (y < f || y > c || wall || z > 88) set(x, y, z, n2(x / 5 + 40, (y + z) / 5) > .62 ? 'stone' : 'deep'); }
       for (let i = 0; i < 40; i++) { const x = 22 + r() * 52 | 0, z = 12 + r() * 72 | 0; if (Math.abs(x - way(z)) < 5) continue; const c = ['amethyst', 'jade', 'amber'][z / 24 % 3 | 0], up = r() > .35, y = w.top(x, z); let g = 0; for (let k = 0; k < NY; k++) if (!get(x, k, z)) { g = k; break; } let q = g; while (q < NY && !get(x, q, z)) q++; const hh = 2 + r() * 4 | 0; for (let k = 0; k < hh; k++) { const yy = up ? g + k : q - 1 - k; set(x, yy, z, c); if (k < hh - 2) { set(x + 1, yy, z, c); set(x, yy, z + 1, c); } } }
-      for (let z = 9; z < 80; z += 11) for (const q of [-1, 1]) { const x = Math.round(way(z) + q * (4 + z % 3)), y = w.top(x, z); if (z % 2) { set(x, y, z, 'log'); set(x, y + 1, z, 'lamp'); } }
-      Object.assign(w, { sky: 0, base: 9, cam: [47.5, 10.6, 3.5], yaw: 0, pitch: -.02, fog: ['#0a0b16', '#0a0b16', 80], way, len: 60, end: null });
+      for (let z = 9; z < 80; z += 11) for (const q of [-1, 1]) { const x = Math.round(way(z) + q * (4 + z % 3)), y = w.floor(x, z); if (z % 2) { set(x, y, z, 'log'); set(x, y + 1, z, 'lamp'); } }
+      Object.assign(w, { sky: 0, base: 13, cam: [47.5, 10.6, 3.5], yaw: 0, pitch: -.02, fog: ['#0a0b16', '#0a0b16', 80], way, len: 60, end: null });
     } else { // Crimson
       for (let z = 0; z < NZ; z++) for (let x = 0; x < NX; x++) { const near = Math.abs(x + .5 - way(z)), h = Math.round(7 + n1(x / 10, z / 10) * 7 + Math.max(0, z - 60) / 50 * 18 * n2(x / 11, 5) + Math.max(0, Math.abs(x - 47) - 24) * .4), k = near < 3.2 && z < 60 ? 11 : h; for (let y = 0; y < Math.max(k, 9); y++) set(x, y, z, y >= k ? 'lava' : y === k - 1 && n2(x / 6, z / 6) > .45 ? 'nyl' : n1(x / 5, y / 5) > .6 ? 'basalt' : 'nether'); }
       for (const [x, z, t] of [[36, 26, 9], [60, 34, 11], [26, 44, 12], [68, 52, 10], [40, 56, 8], [75, 30, 9]]) { const y = w.top(x, z); box(x, y, z, x, y + t, z, 'dplank'); for (let k = 0; k < 4; k++) { const q = 3 - (k >> 1); for (let a = -q; a <= q; a++) for (let b = -q; b <= q; b++) if (Math.abs(a) + Math.abs(b) < q * 2) set(x + a, y + t - 1 + k, z + b, r() > .9 ? 'shroom' : 'wart'); } }
@@ -112,7 +113,7 @@ const W17 = (() => {
     g.putImageData(im, 0, 0);
     const project = p => { const a = p[0] - cam[0], b = p[1] - cam[1], c = p[2] - cam[2], z = a * F[0] + b * F[1] + c * F[2]; return { x: ((a * R[0] + b * R[1] + c * R[2]) / (z * tan * asp) + 1) / 2 * W, y: (1 - (a * U[0] + b * U[1] + c * U[2]) / (z * tan)) / 2 * H, z }; };
     const seen = p => p.z > 0 && p.x >= 0 && p.y >= 0 && p.x < W && p.y < H && depth[(p.y / coarse | 0) * cw + (p.x / coarse | 0)] > p.z - .35;
-    const path = []; for (let z = 5; z <= w.len; z += .25) { const x = w.way(z), y = w.top(Math.floor(x), Math.floor(z)); path.push([x, y + .06, z]); }
+    const path = []; for (let z = 5; z <= w.len; z += .25) { const x = w.way(z), y = (w.sky ? w.top : w.floor)(Math.floor(x), Math.floor(z)); path.push([x, y + .06, z]); }
     return shots[key] = { canvas: cv, depth, project, seen, path, end: w.end || [w.way(w.len), path.at(-1)[1] + 1.4, w.len], cam, k: H / 2 / tan };
   }
   const render = (n, W, H, c = 1) => { const g = trace(n, W, H, c); let r; do r = g.next(); while (!r.done); return r.value; };
