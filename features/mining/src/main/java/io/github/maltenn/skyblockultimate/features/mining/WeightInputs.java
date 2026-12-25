@@ -38,6 +38,11 @@ final class WeightInputs {
         version++;
     }
 
+    /** A reset gives the spent powder back, so the old amounts may not be added to the new balance. */
+    void forgetSpent() {
+        if (readings.keySet().removeIf(id -> id.startsWith("spent_"))) version++;
+    }
+
     void powder(String id, boolean held, long amount, long now) {
         Reading oldSpent = get("spent_" + id);
         Reading total = get(id);
@@ -46,8 +51,9 @@ final class WeightInputs {
         Reading invested = get("spent_" + id);
         // HotM may update before the tab balance falls. Wait for the matching balance
         // instead of permanently counting the transferred amount twice.
+        // The same when the last amount is unknown, after a reset.
         if (!held && total.present() && amount > oldSpent.amount
-                && balance.amount + oldSpent.amount >= total.amount) return;
+                && (!oldSpent.present() || balance.amount + oldSpent.amount >= total.amount)) return;
         if (balance.present() && invested.present()) {
             put(id, new Reading(balance.amount + invested.amount, State.KNOWN, now));
         }

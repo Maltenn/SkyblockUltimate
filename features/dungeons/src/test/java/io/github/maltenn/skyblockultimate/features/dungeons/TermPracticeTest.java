@@ -99,7 +99,7 @@ class TermPracticeTest {
                         for (int i = 0; i < Math.abs(n); i++) model.click(slot, n < 0 ? 1 : 0);
                     });
             case MELODY -> {
-                for (int row = 1; row <= 4; row++) {
+                for (int row = 1; row <= 3; row++) {
                     for (int t = 0; t < 90; t++) {
                         var items = model.items();
                         int target = items.stream().filter(i -> i.name().equals("magenta")).findFirst().orElseThrow().slot();
@@ -112,6 +112,51 @@ class TermPracticeTest {
         }
         assertNotEquals(title, model.title());
         return kind;
+    }
+
+    @Test
+    void marksAloneSolveEveryBoard() {
+        assertFalse(settings.get(PING) != 0);
+        settings.set(PING, 200L);
+        for (var kind : PracticeKind.values()) {
+            open(kind.id());
+            assertTrue(model.rapidClicks());
+            model.tick();
+            String title = model.title();
+            int clicks = 0;
+            for (int t = 0; t < 4000 && model.title().equals(title); t++) {
+                now += 50;
+                for (int slot = 0; slot < model.rows() * 9; slot++) {
+                    var mark = model.hint(slot).orElse(null);
+                    if (mark == null || mark.equals(ColorTerminal.DIM)) continue;
+                    int light = mark.highlight().orElse(0);
+                    boolean go = switch (kind) {
+                        case ORDER -> light == 0x403adf86;
+                        case MELODY -> slot % 9 == 7;
+                        default -> true;
+                    };
+                    if (!go || kind == PracticeKind.MELODY && t % 5 != 0) continue;
+                    model.click(slot, mark.text().orElse("").endsWith("R") ? 1 : 0);
+                    clicks++;
+                    break;
+                }
+                model.tick();
+            }
+            assertEquals("Terminal practice", model.title(), kind + " after " + clicks);
+            assertTrue(model.hint(10).isEmpty());
+            if (kind != PracticeKind.MELODY) assertEquals(0, done.getLast().get("misses"), kind.id());
+            assertFalse(model.rapidClicks());
+            close();
+        }
+        open("");
+        assertEquals("Marks on", model.items().get(18).name());
+        long version = model.version();
+        model.click(18, 0);
+        assertTrue(model.version() > version);
+        assertEquals("Marks off", model.items().get(18).name());
+        model.click(10, 0);
+        for (int slot = 0; slot < 36; slot++) assertTrue(model.hint(slot).isEmpty());
+        close();
     }
 
     @Test
@@ -144,7 +189,7 @@ class TermPracticeTest {
         order(4210);
         assertEquals(4.21, values.get(ORDER).orElseThrow());
         assertEquals(1, done.size());
-        assertEquals(14, done.getFirst().get("best_clicks"));
+        assertEquals(10, done.getFirst().get("best_clicks"));
         assertTrue(best.isEmpty());
         assertTrue(values.get(ALERT).isEmpty());
         settings.set(LINE, true);
@@ -155,7 +200,7 @@ class TermPracticeTest {
         assertEquals(1, best.size());
         assertEquals(4.21, best.getFirst().get("previous"));
         assertEquals("Order 3.50s · best", values.get(ALERT).orElseThrow());
-        assertEquals(List.of("Best 3.50s", "Median 4.21s", "Last 3.50s", "Clicks 14/14"),
+        assertEquals(List.of("Best 3.50s", "Median 4.21s", "Last 3.50s", "Clicks 10/10"),
                 model.items().get(10).lore());
         settings.set(ENABLED, false);
         game.kernel().features().refresh();
@@ -209,7 +254,7 @@ class TermPracticeTest {
         model.tick();
         assertEquals("Terminal practice", model.title());
         assertEquals(1L, values.get(MISSES).orElseThrow());
-        assertEquals(15, done.getFirst().get("clicks"));
+        assertEquals(11, done.getFirst().get("clicks"));
         assertEquals(0.55, values.get(ORDER).orElseThrow());
         assertEquals(100, done.getFirst().get("ping"));
         assertTrue(values.get(ALERT).isEmpty());
@@ -232,7 +277,7 @@ class TermPracticeTest {
         OrderBoard.read(new Menu(Menu.UNKNOWN, model.title(), Optional.empty(), 36, model.items()), 0)
                 .orElseThrow().panes().stream().filter(p -> !p.done()).forEach(p -> model.click(p.slot(), 0));
         assertEquals(0.75, values.get(ORDER).orElseThrow());
-        assertEquals(14, done.getFirst().get("clicks"));
+        assertEquals(10, done.getFirst().get("clicks"));
         assertEquals(0L, values.get(MISSES).orElseThrow());
     }
 

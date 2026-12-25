@@ -4,7 +4,14 @@ import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.core.hud.VanillaLayout;
 import io.github.maltenn.skyblockultimate.platform.mixin.BossHealthOverlayAccessor;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.SidebarStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.VanillaStyle;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.client.Minecraft;
@@ -45,6 +52,9 @@ public final class VanillaHudRects {
     private int width = -1;
     private int height = -1;
     private Map<VanillaElement, Rect> rects = Map.of();
+    private Rect board;
+    private Rect chat;
+    private List<Rect> reserved = List.of();
     private int actionBarWidth;
     private int actionBarTicks;
     private int titleWidth;
@@ -86,9 +96,39 @@ public final class VanillaHudRects {
         if (guiWidth != width || guiHeight != height) {
             width = guiWidth;
             height = guiHeight;
-            rects = VanillaLayout.compute(guiWidth, guiHeight, state);
+            rects = measured(guiWidth, guiHeight);
         }
         return rects;
+    }
+
+    /** The game's rules, with our own scoreboard where it really stands. */
+    private Map<VanillaElement, Rect> measured(int guiWidth, int guiHeight) {
+        Map<VanillaElement, Rect> out = VanillaLayout.compute(guiWidth, guiHeight, state);
+        boolean sidebar = state.sidebarLines() > 0;
+        board = sidebar && VanillaStyle.on(VanillaStyle.Area.SCOREBOARD) ? SidebarStyle.place(guiWidth) : null;
+        if (board != null) {
+            out = new EnumMap<>(out);
+            out.put(VanillaElement.SIDEBAR, board);
+        }
+        List<Rect> keep = new ArrayList<>();
+        keep.add(VanillaLayout.bottomZone(guiWidth, guiHeight));
+        if (sidebar) {
+            keep.add(out.get(VanillaElement.SIDEBAR));
+        }
+        chat = ChatStyle.leastPlace(guiWidth, guiHeight);
+        if (chat != null) {
+            keep.add(chat);
+        }
+        reserved = List.copyOf(keep);
+        return out;
+    }
+
+    /**
+     * What cards at their default spot keep out of, for the screen last asked about: the scoreboard, the bars at
+     * the bottom and the chat's newest lines.
+     */
+    public List<Rect> reserved() {
+        return reserved;
     }
 
     /** What is measured now, for the game test and {@code /sbu status}. */
@@ -119,7 +159,9 @@ public final class VanillaHudRects {
             failures++;
             return;
         }
-        if (!next.equals(state)) {
+        boolean moved = width >= 0 && (next.sidebarLines() > 0 && VanillaStyle.on(VanillaStyle.Area.SCOREBOARD)
+                && !Objects.equals(SidebarStyle.place(width), board) || !Objects.equals(ChatStyle.leastPlace(width, height), chat));
+        if (moved || !next.equals(state)) {
             state = next;
             width = -1; // recompute on the next frame
         }

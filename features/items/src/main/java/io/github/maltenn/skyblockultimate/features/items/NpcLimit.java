@@ -160,7 +160,7 @@ public final class NpcLimit implements Feature {
             since.set(time);
             coverage = " since " + time + " UTC";
         } else since.clear();
-        var card = Ui.card(Ui.row("NPC sales" + coverage, Format.coins(sold) + " / " + Format.coins(LIMIT)));
+        var card = Ui.card(Ui.row("NPC sales" + coverage, Format.coins(sold) + "/" + Format.coins(LIMIT)));
         panel = panels.add(Id.of(ID), contents -> {
             var menu = contents.menu().orElse(null);
             if (menu == null) return Element.EMPTY;

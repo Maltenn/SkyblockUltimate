@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.core.ui.input.Key;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Button;
+import io.github.maltenn.skyblockultimate.core.ui.widget.CloseButton;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Dropdown;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Marks;
@@ -43,7 +44,7 @@ import java.util.function.Consumer;
  * Changes are saved as they are made. Nothing here can send a command.
  */
 @SuppressWarnings("this-escape")
-public class ListPage extends Component {
+public class ListPage extends Component implements CloseButton.Host {
     static final float MAX_W = 460, MAX_H = 230, PAD = 8, LIST_W = 150, ROW_H = 18, STEP = 24, BUTTON_H = 18;
     /** Fainter than this a marker is as good as gone, and the look has its own switch for that. */
     static final int FAINTEST = 10;
@@ -69,6 +70,7 @@ public class ListPage extends Component {
     private final Button delete = adopt(new Button("Delete", this::delete));
     private final Button add = adopt(new Button("Add", this::add));
     private final Button cancel = adopt(new Button("Cancel", this::cancel));
+    private final CloseButton close = adopt(new CloseButton());
     private List<Entry> shown = List.of();
     private List<Line> lines = List.of();
     private List<Control> controls = List.of();
@@ -78,6 +80,8 @@ public class ListPage extends Component {
     /** What was wrong or done last, in place of the entry's own line. */
     private String message = "";
     private boolean refused;
+    /** The cross was pressed once over text that was refused. */
+    private boolean leaving;
     /** Delete was pressed once. */
     private boolean sure;
     private Rect sheet = Rect.EMPTY;
@@ -137,6 +141,18 @@ public class ListPage extends Component {
         relayout();
     }
 
+    @Override
+    public CloseButton closeButton() {
+        return close;
+    }
+
+    /** Whether the cross may close the page: not the first time some text was refused. */
+    public boolean leaves() {
+        if (draft != null || finish() || leaving) return true;
+        leaving = true;
+        return false;
+    }
+
     private void buttons() {
         var entry = entry();
         delete.setEnabled(entry != null && list.removable(entry.id()));
@@ -161,6 +177,7 @@ public class ListPage extends Component {
     private void say(String text, boolean wrong) {
         message = text;
         refused = wrong;
+        if (!wrong) leaving = false;
         ask(false);
         repaint();
     }
@@ -448,6 +465,7 @@ public class ListPage extends Component {
             }
             all.add(delete);
         }
+        all.add(close);
         return all;
     }
 
@@ -461,6 +479,7 @@ public class ListPage extends Component {
         Rect b = bounds();
         float w = Math.round(Math.min(MAX_W, b.width() - 16)), h = Math.round(Math.min(MAX_H, b.height() - 12));
         sheet = new Rect(Math.round(b.x() + (b.width() - w) / 2), Math.round(b.y() + (b.height() - h) / 2), w, h);
+        close.place(sheet, sheet.y() + 14, ctx);
         float top = sheet.y() + 28, bottom = sheet.bottom() - PAD, right = sheet.right() - PAD;
         float listW = Math.min(LIST_W, Math.round(w * 0.35f));
         float listBottom = addable() ? bottom - BUTTON_H - 5 : bottom;

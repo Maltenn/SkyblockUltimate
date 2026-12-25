@@ -28,6 +28,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.PlayerFaceExtractor;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.client.renderer.item.MissingItemModel;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -62,7 +66,9 @@ import org.slf4j.LoggerFactory;
 public final class MinecraftPainter implements Painter {
     private static final int OUTLINE_COLOR = 0xFF000000;
     private static final int PLACEHOLDER = 0x80808080;
+    private static final Identifier STICK = Identifier.withDefaultNamespace("stick");
     private static final String PET = "PET:";
+    private static final String FACE = "player:";
 
     private static final Identifier GRAIN = Identifier.fromNamespaceAndPath("skyblockultimate", "grain");
     private static final Identifier SHADOW = Identifier.fromNamespaceAndPath("skyblockultimate", "shadow");
@@ -78,6 +84,8 @@ public final class MinecraftPainter implements Painter {
     private final WornFigure figure = new WornFigure();
     private boolean figureBroken;
     private final Map<String, ItemStack> items = new HashMap<>();
+    private final Map<String, PlayerInfo> faces = new HashMap<>();
+    private ClientPacketListener facesFrom;
     /** Reused for every rounded shape, so drawing one allocates nothing. */
     private final RoundedRect.Sink sink = this::fillCovered;
     private final RoundedRect.Sink gradientSink = this::fillGradientPiece;
@@ -99,6 +107,7 @@ public final class MinecraftPainter implements Painter {
     private boolean lightBroken;
     private ItemCatalogService catalog;
     private int catalogRevision = -1;
+    private Object models;
     private SeenSkins skins = new SeenSkins();
     private int skinsRevision;
     private int sinkColor;
@@ -351,7 +360,21 @@ public final class MinecraftPainter implements Painter {
         items.clear();
     }
 
+    /**
+     * The game's model of a stick, another object after every resource reload: joining SkyBlock loads Hypixel's
+     * pack, whose item models {@link #build} may then use.
+     */
+    public static Object modelsLoaded() {
+        return Minecraft.getInstance().getModelManager().getItemModel(STICK);
+    }
+
     private void refreshCatalog() {
+        Object loaded = modelsLoaded();
+        if (loaded != models) {
+            models = loaded;
+            items.clear();
+            figure.clear();
+        }
         if (catalog != null && catalog.revision() != catalogRevision) {
             // A new item list arrived: stacks built from the old one (or placeholders) are stale.
             catalogRevision = catalog.revision();
@@ -360,8 +383,33 @@ public final class MinecraftPainter implements Painter {
         }
     }
 
+    /** The face of a player by name. Whoever is in the tab list has a skin; their last one stays when they leave it. */
+    private void face(String name, float x, float y, float size) {
+        var connection = Minecraft.getInstance().getConnection();
+        if (connection != facesFrom) {
+            facesFrom = connection;
+            faces.clear();
+        }
+        PlayerInfo info = faces.get(name);
+        if (info == null && connection != null) {
+            info = connection.getPlayerInfo(name);
+            if (info != null) faces.put(name, info);
+        }
+        if (info == null) return;
+        Matrix3x2fStack pose = graphics.pose();
+        pose.pushMatrix();
+        pose.translate(x, y);
+        pose.scale(size / 8f);
+        PlayerFaceExtractor.extractRenderState(graphics, info.getSkin(), 0, 0, 8);
+        pose.popMatrix();
+    }
+
     @Override
     public void item(String itemId, float x, float y, float size) {
+        if (itemId.startsWith(FACE)) {
+            face(itemId.substring(FACE.length()), x, y, size);
+            return;
+        }
         if (skins.revision() != skinsRevision) {
             skinsRevision = skins.revision();
             items.keySet().removeIf(id -> id.startsWith(PET));
@@ -443,7 +491,9 @@ public final class MinecraftPainter implements Painter {
                 return stack;
             }
         }
-        return vanilla(itemId);
+        ItemStack stack = vanilla(itemId);
+        return !stack.isEmpty() || catalog == null ? stack
+                : catalog.catalog().picture(itemId).map(MinecraftPainter::build).orElse(ItemStack.EMPTY);
     }
 
     private static ItemStack vanilla(String itemId) {
@@ -476,10 +526,17 @@ public final class MinecraftPainter implements Painter {
             if (appearance.glint()) {
                 stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
             }
+            appearance.model().map(Identifier::tryParse).filter(MinecraftPainter::loaded)
+                    .ifPresent(model -> stack.set(DataComponents.ITEM_MODEL, model));
         } catch (RuntimeException | LinkageError e) {
             // The plain item is still a fair icon if the game changed how components are made.
         }
         return stack;
+    }
+
+    /** Whether a loaded pack has that model; without Hypixel's pack its models would draw as missing. */
+    private static boolean loaded(Identifier model) {
+        return !(Minecraft.getInstance().getModelManager().getItemModel(model) instanceof MissingItemModel);
     }
 
     /**

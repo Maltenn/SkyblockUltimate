@@ -5,8 +5,8 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.Kept;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
-import io.github.maltenn.skyblockultimate.api.feature.ServerChanged;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.item.InventoryQuery;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -44,7 +44,9 @@ public final class BarnClues implements Feature {
     private static final int COLOR = 0xff55aaff;
 
     private final TreasureHints table;
-    private final BarnBook book = new BarnBook();
+    /** The food is bought elsewhere, and a chest can wait for a trip: both outlive a warp. */
+    private static final Kept<BarnBook> KEPT = new Kept<>(BarnBook::new);
+    private BarnBook book;
     private FeatureContext context;
     private Settings settings;
     private Values values;
@@ -93,11 +95,14 @@ public final class BarnClues implements Feature {
         context.own(chat.on(context.featureId(), BarnPatterns.WANT, match -> {
             if (here() && settings.get(HIKER)) request(match.group("food"), match.group("kind").startsWith("I asked"));
         }));
-        context.own(values.observe(SkyblockValues.ISLAND, ignored -> reset()));
-        context.own(values.observe(SkyblockValues.SERVER, ignored -> reset()));
-        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> reset()));
-        // A same-island transfer can precede the next sidebar server value.
-        context.on(ServerChanged.class, ignored -> reset());
+        context.own(values.observe(SkyblockValues.ISLAND, ignored -> resume()));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
+            var next = KEPT.of(values);
+            if (next == book) return;
+            withdraw();
+            book = next;
+            resume();
+        }));
         context.own(settings.onChange(MARKER, ignored -> draw()));
         context.own(settings.onChange(CARD, ignored -> show()));
         context.own(settings.onChange(TREASURE, on -> {
@@ -106,6 +111,23 @@ public final class BarnClues implements Feature {
         context.own(settings.onChange(HIKER, on -> {
             if (!on) clearRequest();
         }));
+        book = KEPT.open(context);
+        resume();
+    }
+
+    /** Shows again what was asked before the warp, without saying it again. */
+    private void resume() {
+        withdraw();
+        if (!here()) return;
+        if (book.hint != null) {
+            if (!settings.get(TREASURE) || book.expired(clock.instant())) book.clearTreasure();
+            else follow();
+        }
+        if (book.request != null) {
+            if (!settings.get(HIKER) || book.requestExpired(clock.instant())) book.clearRequest();
+            else await();
+        }
+        show();
     }
 
     private boolean here() {
@@ -118,16 +140,21 @@ public final class BarnClues implements Feature {
             show();
             return;
         }
+        follow();
+        boolean known = hint.position().isPresent();
+        if (!known) show();
+        triggers.fire(HINT, Map.of("place", hint.place(), "known", known));
+        if (known) track(true);
+    }
+
+    private void follow() {
+        var hint = book.hint;
         if (treasureTimer != null) treasureTimer.close();
         place.set(hint.place());
         if (hint.position().isEmpty()) distance.clear();
         hint.position().ifPresentOrElse(p -> target.set(p.x() + " " + p.y() + " " + p.z()), target::clear);
         draw();
-        boolean known = hint.position().isPresent();
-        treasureTimer = context.scheduler().every(known ? 10 : 20, () -> track(false));
-        if (!known) show();
-        triggers.fire(HINT, Map.of("place", hint.place(), "known", known));
-        if (known) track(true);
+        treasureTimer = context.scheduler().every(hint.position().isPresent() ? 10 : 20, () -> track(false));
     }
 
     private void track(boolean initial) {
@@ -174,12 +201,16 @@ public final class BarnClues implements Feature {
             show();
             return;
         }
-        if (foodTimer != null) foodTimer.close();
-        food.set(wanted.item);
-        carried.set(book.carried);
-        foodTimer = context.scheduler().every(20, this::checkFood);
+        await();
         show();
         triggers.fire(WANTS, Map.of("food", wanted.item, "reminder", reminder, "carried", book.carried));
+    }
+
+    private void await() {
+        if (foodTimer != null) foodTimer.close();
+        food.set(book.request.food().item);
+        carried.set(book.carried);
+        foodTimer = context.scheduler().every(20, this::checkFood);
     }
 
     private void checkFood() {
@@ -224,9 +255,8 @@ public final class BarnClues implements Feature {
         marker = treasureTimer = foodTimer = null;
     }
 
-    private void reset() {
+    private void withdraw() {
         stopTasks();
-        book.reset();
         shapes.set(List.of());
         place.clear();
         target.clear();

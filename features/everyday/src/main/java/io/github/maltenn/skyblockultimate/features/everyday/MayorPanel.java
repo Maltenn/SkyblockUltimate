@@ -54,6 +54,7 @@ public final class MayorPanel implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        MayorPerks.READING.join(context);
         var session = new Session(context);
         var settings = context.service(Settings.class);
         CalendarNotes.add(context, (menu, item) -> settings.get(CALENDAR)
@@ -79,7 +80,7 @@ public final class MayorPanel implements Feature {
                 .show(Show.WHEN_ACTIVE).happening(r -> r.get(SHOW).orElse(false))
                 .content(r -> r.get(CARD).map(Card::draw).orElse(Element.EMPTY))
                 .preview(CARD, new Card("Cole", "Mining Fiesta, Molten Forge", "Aatrox", "Pathfinder",
-                        "Marina 52.3% · Paul 31.0%", "Vote ends in 4m 10s", "", "Derpy · Year 536"))
+                        "Marina 52.3% · Paul 31.0%", "Vote ends in 4m 10s", "", "Derpy · Year 537"))
                 .build()));
     }
 
@@ -89,6 +90,12 @@ public final class MayorPanel implements Feature {
      */
     static String special(int year) {
         return year % 8 == 0 ? List.of("", "Derpy", "Jerry").get(year / 8 % 3) : "";
+    }
+
+    /** The card's line for the next special candidate, named as the game names the ballot. */
+    static String nextSpecial(int year) {
+        int predicted = (year + 7) / 8 * 8;
+        return special(predicted).isEmpty() ? "" : special(predicted) + " · Year " + (predicted + 1);
     }
 
     static long rotationSeconds(Term term, Instant now) {
@@ -109,12 +116,23 @@ public final class MayorPanel implements Feature {
     }
 
     /** What the calendar said about Jerry's rotation. True on every server until the next step. */
-    private static final class Borrowed {
+    static final class Borrowed {
         Instant learnedAt;
         String mayor = "";
+
+        void learn(String name, Instant now) {
+            learnedAt = now;
+            mayor = name;
+        }
+
+        /** Whether Jerry has moved on to the next mayor since. */
+        boolean over(Term term, Instant now) {
+            long elapsed = now.getEpochSecond() - term.start().getEpochSecond();
+            return learnedAt != null && learnedAt.isBefore(term.start().plusSeconds(elapsed / STEP * STEP));
+        }
     }
 
-    private static final AcrossWarps<Borrowed> BORROWED = new AcrossWarps<>(Borrowed::new);
+    static final AcrossWarps<Borrowed> BORROWED = new AcrossWarps<>(Borrowed::new);
 
     /** One activation. The HUD observes formatted data so long countdowns do not rebuild every second. */
     private static final class Session {
@@ -123,7 +141,6 @@ public final class MayorPanel implements Feature {
         private final InstantSource clock;
         private final Triggers triggers;
         private final Settings settings;
-        private final PerkFlags flags;
         private final ValuePublisher<Card> card;
         private final ValuePublisher<Boolean> happening, known, open;
         private final ValuePublisher<String> name, perks, minister, perk, borrowed, leader, special;
@@ -150,7 +167,6 @@ public final class MayorPanel implements Feature {
             clock = context.service(InstantSource.class);
             triggers = context.service(Triggers.class);
             settings = context.service(Settings.class);
-            flags = new PerkFlags(context);
             card = context.own(values.publish(CARD));
             happening = context.own(values.publish(SHOW));
             name = publish("mayor.name", String.class);
@@ -180,8 +196,7 @@ public final class MayorPanel implements Feature {
 
         void learn(String mayor) {
             // The menu can arrive before the initial HTTP response. Keep only this step's evidence.
-            borrowing.learnedAt = clock.instant();
-            borrowing.mayor = mayor;
+            borrowing.learn(mayor, clock.instant());
             dirty = true;
             update();
         }
@@ -204,7 +219,7 @@ public final class MayorPanel implements Feature {
             long elapsed = now.getEpochSecond() - term.start().getEpochSecond();
             long nextStep = jerry ? elapsed / STEP : -1;
             boolean rotated = !handover && step >= 0 && nextStep >= 0 && nextStep != step;
-            if (borrowing.learnedAt != null && borrowing.learnedAt.isBefore(term.start().plusSeconds(elapsed / STEP * STEP))) {
+            if (borrowing.over(term, now)) {
                 borrowing.mayor = "";
                 borrowing.learnedAt = null;
                 dirty = true;
@@ -232,12 +247,13 @@ public final class MayorPanel implements Feature {
                 dirty = false;
                 displayed = data;
             }
-            int predicted = (term.year() + 7) / 8 * 8;
+            // The game names a ballot after the year it closes in. VERIFIED (live recording 2026-12-17, in Year 532):
+            // menu "Election, Year 533", and "Upcoming Special Mayor..." says "Derpy", "Year 537 Candidate".
             String rotation = jerry ? (borrowing.mayor.isEmpty() ? "Perks" : borrowing.mayor)
                     + " · " + SkyblockCalendar.countdown(Duration.ofSeconds(until)) + " left" : "";
             card.set(new Card(data == null ? "unknown" : data.name(), perkNames, ministerName, ministerPerk,
                     leaders, (voting ? "Vote ends in " : "Vote in ") + SkyblockCalendar.countdown(Duration.ofSeconds(left)),
-                    rotation, special(predicted).isEmpty() ? "" : special(predicted) + " · Year " + predicted));
+                    rotation, nextSpecial(term.year())));
 
             if (primed && wasOpen != voting) {
                 triggers.fire(Id.of(voting ? "election.opened" : "election.closed"),
@@ -278,7 +294,6 @@ public final class MayorPanel implements Feature {
             perk.set(ministerPerk);
             String extra = step >= 0 ? borrowing.mayor : "";
             borrowed.set(extra);
-            flags.update(data, extra);
             var shares = voting ? ElectionReadings.leaders(data == null ? List.of() : data.candidates(), tab)
                     : List.<ElectionReadings.Share>of();
             leaders = shares.stream().map(ElectionReadings.Share::display).collect(Collectors.joining(" · "));

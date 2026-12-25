@@ -217,4 +217,36 @@ class SpookyTest {
         assertTrue(Spooky.takingPart(values));
         assertTrue(card().contains("Chests"));
     }
+
+    private void warp(int id) {
+        game.warp("mini7", "hub", "Apple", "00000000-0000-0000-0000-00000000000" + id);
+        advance(1);
+    }
+
+    @Test
+    void theAverageGoesOnAfterAWarp() {
+        chat(TRICK);
+        advance(120);
+        chat(TRICK);
+        advance(120);
+        assertEquals(120L, values.get(Spooky.GAP).orElseThrow());
+        chat(TRICK);
+        warp(1);
+        assertEquals(3L, values.get(Spooky.CHESTS).orElseThrow());
+        assertEquals(80L, values.get(Spooky.GAP).orElseThrow());
+        assertFalse(values.get(Spooky.CHEST_UP).orElseThrow(), "the chest stands on the server just left");
+        assertFalse(card().contains("Last 0s ago"), card());
+        warp(2);
+        assertTrue(values.get(Spooky.GAP).isEmpty());
+        assertTrue(values.get(Spooky.LAST_CHEST).isEmpty());
+    }
+
+    @Test
+    void theResultStaysOnTheCardAfterAWarp() {
+        chat(RESULT);
+        warp(1);
+        assertTrue(card().contains("4,036 · #342"));
+        advance(300);
+        assertTrue(values.get(Spooky.FINAL_CANDY).isEmpty());
+    }
 }

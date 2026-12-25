@@ -177,6 +177,11 @@ public final class ScrollList extends Component {
 
     /** Scrolls the least amount that shows the row. */
     public void reveal(int index) {
+        if (bounds().height() <= 0) {
+            // What is in view is not known yet: it is shown once the list has a size.
+            waiting = index;
+            return;
+        }
         float top = top(index);
         float bottom = top(index + 1);
         if (top < scroll) {
@@ -185,6 +190,9 @@ public final class ScrollList extends Component {
             scrollTo(bottom - bounds().height());
         }
     }
+
+    /** A row to bring into view as soon as the list has a size, or -1. */
+    private int waiting = -1;
 
     private float clampScroll(float value) {
         return Math.max(0, Math.min(value, Math.max(0, contentHeight() - bounds().height())));
@@ -268,6 +276,11 @@ public final class ScrollList extends Component {
     @Override
     protected void arrange(UiContext ctx) {
         context = ctx;
+        if (waiting >= 0 && bounds().height() > 0) {
+            int index = waiting;
+            waiting = -1;
+            scroll = Math.max(Math.min(scroll, top(index)), top(index + 1) - bounds().height());
+        }
         scroll = clampScroll(scroll);
         Rect b = bounds();
         int first = firstVisible();

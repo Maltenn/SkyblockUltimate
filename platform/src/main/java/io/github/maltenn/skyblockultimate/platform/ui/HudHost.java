@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.Executor;
 import java.util.function.Supplier;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatSheet;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
@@ -59,6 +60,7 @@ public final class HudHost {
     private String lastIsland;
     private Id contextId;
     private long frames;
+    private static final Id NEWS = Id.of("sbu.alert.toast");
     private int drawFailures;
     /** UI time for the HUD's motion; shared with the editor and settings screens. */
     private final AnimationClock clock = new AnimationClock();
@@ -83,7 +85,7 @@ public final class HudHost {
         this.file = configDir.resolve(FILE_NAME);
         this.saves = new SaveSlot(io, e -> LOG.error("Skyblock Ultimate could not save {}", FILE_NAME, e));
         this.context = context;
-        this.layout = load(file);
+        this.layout = load(file, saves);
         this.runtime = new HudRuntime(values, layout, new MinecraftTextMeasurer(), Themes.MODERN,
                 (owner, during, error) -> LOG.error("Skyblock Ultimate HUD widget {} failed while {}", owner, during, error),
                 kernel.clientThread(), clock);
@@ -136,9 +138,9 @@ public final class HudHost {
         return clock;
     }
 
-    private static HudLayout load(Path file) {
+    private static HudLayout load(Path file, SaveSlot saves) {
         try {
-            Optional<LayoutCodec.Loaded> loaded = LayoutCodec.load(file);
+            Optional<LayoutCodec.Loaded> loaded = LayoutCodec.load(file, saves);
             if (loaded.isEmpty()) {
                 return new HudLayout();
             }
@@ -190,11 +192,14 @@ public final class HudHost {
             HudSpace space = HudSpace.of(graphics.guiWidth(), graphics.guiHeight(), client.getWindow().getGuiScale(), layout);
             lastSpace = space;
             hover(client, space);
+            var places = vanilla.at(graphics.guiWidth(), graphics.guiHeight());
             runtime.setKeepClear(vanilla.showing());
+            runtime.setReserved(vanilla.reserved());
+            runtime.setCovers(covers(client, card(NEWS), graphics.guiWidth(), graphics.guiHeight()));
             // The cards step aside for the tab list and come back softly.
             float back = arrival.of(clock, runtime.theme().number(ThemeTokens.DURATION, 0));
             Painter target = painter.begin(graphics).withEdge(edge);
-            runtime.frame(back >= 1 ? target : fader.wrap(target, back), space, vanilla.at(graphics.guiWidth(), graphics.guiHeight()), contextId());
+            runtime.frame(back >= 1 ? target : fader.wrap(target, back), space, places, contextId());
             frames++;
         } catch (RuntimeException | LinkageError | AssertionError e) {
             if (drawFailures++ < 3) {
@@ -203,6 +208,18 @@ public final class HudHost {
         } finally {
             painter.end();
         }
+    }
+
+    /** The open chat, the dialogue box and news at the top right: cards under them would show through. */
+    private static List<Rect> covers(Minecraft client, Rect news, int width, int height) {
+        if (client.gui.screen() instanceof ChatScreen) {
+            return ChatSheet.places(width, height);
+        }
+        Rect box = NpcDialogueHost.place(width, height);
+        if (box == null) {
+            return news == null ? List.of() : List.of(news);
+        }
+        return news == null ? List.of(box) : List.of(box, news);
     }
 
     /**
@@ -227,7 +244,8 @@ public final class HudHost {
      */
     public static boolean click(double x, double y) {
         HudHost host = current;
-        if (host == null || host.lastSpace == null) {
+        // With the HUD hidden (F1) no card is drawn, but the places of the last frame are still known.
+        if (host == null || host.lastSpace == null || Minecraft.getInstance().gui.hud.isHidden()) {
             return false;
         }
         Optional<Id> card = host.runtime.cardAt(host.lastSpace.toLayout((float) x), host.lastSpace.toLayout((float) y));
@@ -284,6 +302,13 @@ public final class HudHost {
                     .map(r -> new Rect(r.x() * f, r.y() * f, r.width() * f, r.height() * f)).toList();
         }
         return cards;
+    }
+
+    /** Where one card is drawn now, in GUI pixels; null while it is not on screen. */
+    public Rect card(Id widget) {
+        Rect r = runtime.drawn(widget);
+        float f = lastSpace == null ? 1 : lastSpace.factor();
+        return r == null || f == 1 ? r : new Rect(r.x() * f, r.y() * f, r.width() * f, r.height() * f);
     }
 
     public HudRuntime runtime() {

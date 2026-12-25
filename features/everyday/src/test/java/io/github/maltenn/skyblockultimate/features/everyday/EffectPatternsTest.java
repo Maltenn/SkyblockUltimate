@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -20,22 +21,57 @@ class EffectPatternsTest {
         return new Menu("effects", "Active Effects", Optional.empty(), 54, List.of(items));
     }
 
+    private MenuItem head(int active) {
+        return item(4, "Active Effects", "View and manage all of your active", "potion effects and buffs.", "",
+                "Currently Active: " + active, "", "Also accessible via /effects.");
+    }
+
     @Test
     void onlyFullMenuEndsMissingEffects() {
-        var pest = item(1, "Pest Repellent", "Remaining: 1h 23m 45s");
-        var potion = item(2, "§aGod Potion", "Remaining: 2d");
-        var reading = EffectPatterns.read(menu(pest, potion));
+        var pest = item(10, "Pest Repellent", "Remaining: 1h 23m 45s");
+        var potion = item(11, "§aGod Potion", "Remaining: 2d");
+        var filter = item(51, "Filter", "", "▶ None", "  God Potion Effects");
+        var reading = EffectPatterns.read(menu(head(2), pest, potion, filter));
+        assertTrue(reading.full());
         assertEquals(Map.of("God Potion", 172800L, "Pest Repellent", 5025L), reading.times());
         EffectBook book = new EffectBook();
         book.read(reading, "menu", 0);
-        for (String button : List.of("Filter: All", "Next Page", "Previous Page")) {
-            var page = EffectPatterns.read(menu(pest, item(9, button)));
-            assertFalse(page.full());
-            book.read(page, "menu", 0);
+        // Another page or filter, half a menu, a clicked icon: the number above still says two.
+        for (var page : List.of(menu(head(2), pest, filter), menu(head(2)), menu(pest))) {
+            assertFalse(EffectPatterns.read(page).full());
+            book.read(EffectPatterns.read(page), "menu", 0);
             assertEquals(2, book.active(0).size());
+            assertTrue(book.tick(0).isEmpty());
         }
-        book.read(EffectPatterns.read(menu(pest)), "menu", 0);
+        book.read(EffectPatterns.read(menu(head(1), pest, filter)), "menu", 0);
         assertEquals(EffectBook.GOD, book.tick(0).getFirst().effect().name());
+    }
+
+    /** Live recording 2026-12-14: 35 active, 27 of the 28 on the first page with a time, the jar its own. */
+    @Test
+    void theGodPotionIsOneRow() {
+        String paused = "This timer is currently paused, but";
+        List<MenuItem> page = new ArrayList<>(List.of(head(35)));
+        for (String name : List.of("Absorption VIII", "Adrenaline VIII", "Agility IV", "Alchemy XP Boost III",
+                "Burning IV", "Dodge IV", "Jerry Candy I", "Mana VIII")) {
+            page.add(item(10 + page.size(), name, "", "Grants something.", "", "Remaining: 100:11:57", "", paused));
+        }
+        page.add(item(39, "Night Vision II", "", "Grants greater visibility at night.", "", "Infinite", "", "COMMON"));
+        page.add(item(16, "Celestial Mason Jar I", "", "Grants the following:", "", "Remaining: 8:12:47", "", paused));
+        page.add(item(53, "Next Page", "Page 2"));
+        var first = EffectPatterns.read(new Menu("effects", "(1/2) Active Effects", Optional.of("1/2"), 54, page));
+        assertEquals(Map.of("God Potion", 360717L, "Celestial Mason Jar", 29567L), first.times());
+        assertFalse(first.full());
+        EffectBook book = new EffectBook();
+        // Rows saved before the potion was read as one go without a word.
+        book.set("Absorption", 360000, "menu", 0);
+        book.read(first, "menu", 0);
+        book.read(EffectPatterns.read(new Menu("effects", "(2/2) Active Effects", Optional.of("2/2"), 54,
+                List.of(head(35), item(10, "Spelunker V", "Remaining: 100:11:57"), item(11, "Stun IV", "Remaining: 100:11:50"),
+                        item(12, "Wisp's Ice-Flavored Water I", "Remaining: 0:12:00")))), "menu", 8000);
+        assertEquals(List.of("Wisp's Ice-Flavored Water", "Celestial Mason Jar", "God Potion"),
+                book.active(8000).stream().map(EffectBook.Effect::name).toList());
+        assertTrue(book.tick(8000).isEmpty());
     }
 
     @Test

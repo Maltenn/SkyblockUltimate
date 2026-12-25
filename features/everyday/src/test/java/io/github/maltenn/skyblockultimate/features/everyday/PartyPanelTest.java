@@ -202,4 +202,52 @@ class PartyPanelTest {
         game.kernel().settings().set(PartyPanel.IN_DUNGEONS, true);
         assertNotEquals(Element.EMPTY, card());
     }
+
+    private void warp() {
+        game.warp("mini9", "garden", "Lime", "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee");
+    }
+
+    private void answer(int... members) {
+        var list = new ArrayList<Facts.PartyInfo.Member>();
+        for (int i : members) list.add(new Facts.PartyInfo.Member(id(i), i == 2 ? "LEADER" : "MEMBER", i == 0));
+        game.accept(new Facts.PartyInfo(!list.isEmpty(), list));
+    }
+
+    /** The others are still in the old lobby: only what was learned there names them. */
+    @Test void aWarpKeepsNamesAndIsNoNewParty() {
+        names.putAll(Map.of(id(0), "Me", id(1), "Sam", id(2), "Bob"));
+        answer(0, 1, 2);
+        events.clear();
+        names.keySet().removeIf(k -> !k.equals(id(0)));
+        warp();
+        assertEquals(0L, value("size"));
+        warp();
+        answer(0, 1, 2);
+        assertEquals("Bob", value("leader"));
+        assertEquals("Sam, Bob", value("members"));
+        assertEquals(List.of(), events);
+        warp();
+        answer(0, 2);
+        assertEquals(List.of("left"), events);
+        events.clear();
+        warp();
+        answer();
+        assertEquals(List.of("ended"), events);
+        events.clear();
+        warp();
+        answer(0, 1, 2);
+        assertEquals(List.of("joined", "joined", "leader_changed"), events);
+    }
+
+    @Test void aJoinLineRightAfterAWarpAddsOnlyThatPlayer() {
+        names.putAll(Map.of(id(0), "Me", id(1), "Sam", id(2), "Bob"));
+        answer(0, 1, 2);
+        events.clear();
+        warp();
+        line("Kim joined the party.");
+        assertEquals(4L, value("size"));
+        names.put(id(3), "Kim");
+        answer(0, 1, 2, 3);
+        assertEquals(List.of("joined"), events);
+    }
 }

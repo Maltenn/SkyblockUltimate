@@ -65,6 +65,10 @@ public final class CreeperBeams implements Feature {
     private int stable, done, nearest = -1;
     private CreeperScan.Memory memory = CreeperScan.Memory.EMPTY;
     private CreeperRoom room;
+    private PuzzleRoom place;
+    private final List<Subscription> ceiling = new ArrayList<>();
+    private Set<Vec3> above = Set.of();
+    private RoomFrame watched;
     private CreeperMatch.Result plan;
     private List<BodySeen> visible = List.of();
     private List<CreeperMatch.Beam> history = List.of();
@@ -80,6 +84,11 @@ public final class CreeperBeams implements Feature {
         triggers = context.service(Triggers.class);
         time = context.service(InstantSource.class);
         marks = new CreeperMarks(context);
+        place = new PuzzleRoom(context, () -> {
+            if (need == null) return;
+            lookUp();
+            if (player != null) update(memory);
+        }, CreeperPlaces.ROOM);
         var values = context.service(Values.class);
         state = context.own(values.publish(STATE));
         completed = context.own(values.publish(DONE));
@@ -104,6 +113,7 @@ public final class CreeperBeams implements Feature {
             if (clock.update(DungeonText.lines(e.sidebar())) && running) {
                 finished = false;
                 reset();
+                place.forget();
             }
         });
         context.on(TabWidgetChanged.class, e -> refresh());
@@ -140,6 +150,7 @@ public final class CreeperBeams implements Feature {
                     bodies = mobs.watchBodies(Set.of(CreeperScan.CREEPER));
                     events = changes.watch(CreeperScan.IDS);
                     widen();
+                    lookUp();
                     state.set(status = "waiting");
                     redraw();
                 }
@@ -167,12 +178,26 @@ public final class CreeperBeams implements Feature {
         if (watch == null) watch = mobs.watchBlocks(CreeperScan.IDS, CreeperScan.HORIZONTAL, CreeperScan.VERTICAL);
     }
 
+    /** The block search ends twelve blocks above the player. The room says where the other lanterns can be. */
+    private void lookUp() {
+        var frame = place.frame();
+        if (frame == null || frame.equals(watched)) return;
+        ceiling.forEach(Subscription::close);
+        ceiling.clear();
+        watched = frame;
+        above = Set.copyOf(CreeperPlaces.high(frame));
+        for (Vec3 p : above) ceiling.add(mobs.watchArea(p, p));
+    }
+
     private void release() {
         if (need == null) return;
         if (watch != null) watch.close();
         events.close();
         bodies.close();
         need.close();
+        ceiling.forEach(Subscription::close);
+        ceiling.clear();
+        watched = null;
         need = watch = bodies = events = null;
     }
 
@@ -214,6 +239,11 @@ public final class CreeperBeams implements Feature {
                 watch = null;
             }
         }
+        for (var area : ceiling.isEmpty() ? List.<BlockArea>of() : mobs.areas()) {
+            if (area.ids().size() != 1 || !above.contains(area.min())) continue;
+            var seen = next.observe(area.min(), area.ids().getFirst());
+            if (!seen.equals(next)) next = seen;
+        }
         // Order-independent block snapshot. Movement alone only changes guidance and reach.
         boolean moved = !player.equals(before);
         if (next.equals(memory) && current.equals(visible) && before != null && !(moved && current.size() > 1)) {
@@ -243,7 +273,7 @@ public final class CreeperBeams implements Feature {
     private void update(CreeperScan.Memory next) {
         var prior = memory;
         memory = next;
-        var read = CreeperScan.read(visible, player, memory);
+        var read = CreeperScan.read(visible, player, memory, place.frame());
         if (Objects.equals(room, read.room()) && room != null) {
             high.set((long) reach());
             redraw();
@@ -304,7 +334,7 @@ public final class CreeperBeams implements Feature {
     }
 
     private int reach() {
-        return CreeperMatch.outOfReach(room, player, plan.isolated());
+        return place.frame() != null ? 0 : CreeperMatch.outOfReach(room, player, plan.isolated());
     }
 
     private void redraw() {

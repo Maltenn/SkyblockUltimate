@@ -17,12 +17,16 @@ public final class NavList implements EditList {
     @Override public String hint() { return "A button on your menus. It sends one command."; }
     @Override public boolean ordered() { return true; }
 
-    private NavBook book() {
-        var book = new NavBook(settings.get(QuickNav.BUTTONS));
-        // Beside the menu fewer are shown until the list is the player's own: start from what they see.
+    private NavBook book() { return new NavBook(saved(settings)); }
+
+    /** Beside the menu fewer are shown until the list is the player's own: an edit starts from what they see. */
+    public static String saved(Settings settings) {
+        String saved = settings.get(QuickNav.BUTTONS);
+        if (!saved.isBlank()) return saved;
+        var book = new NavBook(saved);
         for (var b : book.buttons())
             if (!QuickNav.shown(settings, b)) book.remove(b.id());
-        return book;
+        return book.json();
     }
 
     private void save(NavBook book) { settings.set(QuickNav.BUTTONS, book.json()); }

@@ -949,9 +949,10 @@ final class ItemCard {
                     TextStyle.CARD_TITLE.withWeight(TextStyle.Weight.MEDIUM), classic ? GOLD : 0xFFD27A);
         }
 
-        /** The name in the game's colours, or in the rarity colour of our table. */
+        /** The name in the game's colours, or in the rarity colour of our table; the player's own name in theirs. */
         private FormattedCharSequence named(FormattedCharSequence text, TextStyle style) {
             FormattedCharSequence styled = look(text, style);
+            if (TooltipStyle.OWN_NAME.equals(StyledText.firstStyle(text).getInsertion())) return styled;
             if (rarity != 0 && pixel && !classic) {
                 // Lighter than the band it stands on: the game's dark purple would sink into it.
                 return flat(styled, null, Colors.mix(0xFF000000 | rarity, 0xFFFFFFFF, 0.3f));

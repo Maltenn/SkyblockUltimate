@@ -126,6 +126,11 @@ public final class BazaarFlip implements Feature {
         triggers = context.service(Triggers.class);
         alerts = context.service(Alerts.class);
         tracker = context.service(Trackers.class).tracker(owner);
+        context.own(tracker.onReset(() -> {
+            if (profile == null) return;
+            ledger.reset(false);
+            refresh();
+        }));
         prices = context.service(Prices.class);
         scheduler = context.scheduler();
         invested = output(context, INVESTED);

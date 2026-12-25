@@ -335,6 +335,25 @@ class PestFinderTest {
         assertEquals("table", values.get(LAYOUT).orElseThrow());
     }
 
+    @Test
+    void anIdAfterTheTabListTellsNoPlotTwice() {
+        String id = "12345678-1234-1234-1234-123456789abc";
+        game.warp("mini70CE", "garden", "Apple", id);
+        var infested = listen("pest_plot_infested");
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        location("garden");
+        tab(4, "3, 11");
+        assertEquals(2, infested.size());
+        area("Plot - 3  x1");
+        move(96);
+        game.accept(new Facts.Chat(GameText.of("Profile ID: " + id), false));
+        waitFor(250);
+        assertEquals(2, infested.size());
+        assertEquals("3", values.get(PLOT).orElseThrow());
+        assertEquals(1L, values.get(PLOT_PESTS).orElseThrow());
+    }
+
     private static Recording recording(String suffix) {
         return Recording.read(Path.of("../../testkit/src/test/resources/recordings/live/2026-12-14-" + suffix));
     }

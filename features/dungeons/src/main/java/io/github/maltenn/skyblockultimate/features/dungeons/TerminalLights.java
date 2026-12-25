@@ -10,7 +10,6 @@ import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
-import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
@@ -30,6 +29,7 @@ public final class TerminalLights implements Feature {
     public static final Setting<Boolean> SHOW_COUNT = Setting.toggle("dungeons.terminal_lights.show_count", false);
     public static final Setting<Boolean> LEARN_RULE = Setting.toggle("dungeons.terminal_lights.learn_rule", true);
     public static final Setting<Boolean> DIM_DONE = Setting.toggle("dungeons.terminal_lights.dim_done", true);
+    public static final Setting<Boolean> INSTANT = Setting.toggle("dungeons.terminal_lights.instant", true).more();
     public static final Setting<Boolean> FLOOR7_ONLY = Setting.toggle("dungeons.terminal_lights.floor7_only", true);
     public static final ValueKey<String> RULE = ValueKey.of("dungeon.terminal_lights_rule", String.class);
     public static final ValueKey<Long> LEFT = ValueKey.of("dungeon.terminal_lights_left", Long.class);
@@ -45,9 +45,13 @@ public final class TerminalLights implements Feature {
     private SlotOverlays overlays;
     private Id owner;
     private Subscription overlay;
+    private TermView view;
+    /** The board as the server last had it, for learning what a click does. */
+    private PaneBoard.Board seen;
     private PaneBoard.Board board;
     private PaneRule learned = PaneRule.SINGLE;
     private PaneRule solvedRule;
+    private boolean told;
     private Set<Integer> answer = Set.of();
     private final Map<Integer, SlotDecoration> marks = new HashMap<>();
     private long start;
@@ -72,7 +76,7 @@ public final class TerminalLights implements Feature {
         context.own(settings.onChange(SHOW_COUNT, ignored -> refresh()));
         context.own(settings.onChange(DIM_DONE, ignored -> refresh()));
         context.own(settings.onChange(FLOOR7_ONLY, ignored -> refresh()));
-        context.on(MenuChanged.class, change -> update(change.opened()));
+        view = new TermView(context, TermKind.PANES, INSTANT, this::update, this::refresh);
         context.on(SidebarChanged.class, ignored -> {
             if (game.menu().filter(PaneBoard::matches).isPresent() && allowed() != (board != null)) {
                 update(false);
@@ -94,9 +98,14 @@ public final class TerminalLights implements Feature {
             cleared = false;
             lastLit = 0;
             board = null;
+            seen = null;
         }
+        boolean learn = settings.get(LEARN_RULE);
+        boolean discovered = learn && learn();
+        PaneRule active = learn ? learned : PaneRule.SINGLE;
+        view.sure(active == PaneRule.SINGLE);
         var previous = board;
-        board = game.menu().flatMap(PaneBoard::read).orElse(null);
+        board = view.menu().flatMap(PaneBoard::read).orElse(null);
         if (board == null || !allowed()) {
             board = null;
             removeOverlay();
@@ -107,11 +116,6 @@ public final class TerminalLights implements Feature {
             return;
         }
 
-        boolean learn = settings.get(LEARN_RULE);
-        boolean discovered = learn && learned == PaneRule.SINGLE && previous != null
-                && RuleWatch.evidence(previous, board).orElse(PaneRule.SINGLE) == PaneRule.CROSS;
-        if (discovered) learned = PaneRule.CROSS;
-        PaneRule active = learn ? learned : PaneRule.SINGLE;
         if (active != solvedRule || !board.equals(previous)) {
             solvedRule = active;
             answer = PaneSolver.solve(board, active)
@@ -120,30 +124,45 @@ public final class TerminalLights implements Feature {
         prepareMarks();
         if (overlay == null) overlay = overlays.addMenuSlots(owner, this::decorate);
 
+        boolean settled = view.settled();
         int before = lastLit;
-        lastLit = board.lit();
+        if (settled) lastLit = board.lit();
         long count = board.total();
         long remaining = answer.size();
         String name = active == PaneRule.CROSS ? "cross" : "single";
         rule.set(name);
         left.set(remaining);
         total.set(count);
-        if (discovered) {
+        if (discovered && !told) {
+            told = true;
             triggers.fire(Id.of("dungeon.terminal_rule_learned"), Map.of("terminal", "lights", "rule", name));
         }
-        if (!opened) {
+        if (!opened && view.complete()) {
             opened = true;
             triggers.fire(Id.of("dungeon.terminal_opened"),
                     Map.of("terminal", "lights", "left", remaining, "total", count, "rule", name));
         }
-        if (before > 0 && lastLit == 0) {
+        if (settled && before > 0 && lastLit == 0) {
             triggers.fire(Id.of("dungeon.terminal_reset"), Map.of("terminal", "lights", "done_before", (long) before));
         }
-        if (!cleared && board.unlit() == 0) {
+        if (settled && !cleared && board.unlit() == 0) {
             cleared = true;
             triggers.fire(Id.of("dungeon.terminal_cleared"), Map.of("terminal", "lights",
                     "total", count, "seconds", Math.max(0, clock.millis() - start) / 1000.0));
         }
+    }
+
+    /** True when a cross was seen for the first time. Several clicks answered at once can look like one. */
+    private boolean learn() {
+        var now = game.menu().flatMap(PaneBoard::read).orElse(null);
+        if (now == null || now.equals(seen)) return false;
+        var before = seen;
+        seen = now;
+        if (before == null || view.takeClicks() > 1 || !allowed()) return false;
+        var rule = RuleWatch.evidence(before, now).orElse(learned);
+        boolean discovered = rule == PaneRule.CROSS && learned == PaneRule.SINGLE;
+        learned = rule;
+        return discovered;
     }
 
     private void prepareMarks() {

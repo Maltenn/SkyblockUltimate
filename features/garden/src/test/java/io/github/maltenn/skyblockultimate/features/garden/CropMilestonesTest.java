@@ -188,4 +188,40 @@ class CropMilestonesTest {
         crops.tab("Wheat 46: MAX");
         assertEquals("Carrot in 9s", crops.best());
     }
+
+    @Test
+    void aStrayCropAfterAPauseIsNoPace() {
+        var held = values.publish(SkyblockValues.HELD_ITEM);
+        harness.accept(new Facts.HypixelHello("PRODUCTION"));
+        harness.accept(new Facts.Location("mini70CE", "SKYBLOCK", null, "garden", null));
+        profile(1);
+        var tracker = harness.kernel().services().get(Trackers.class).tracker(Id.of("garden.milestones"));
+        held.set(hoe("a", 0));
+        for (int i = 1; i <= 30; i++) {
+            now = now.plusSeconds(1);
+            held.set(hoe("a", 20 * i));
+        }
+        assertEquals(72_000, tracker.total("Wheat.rate"), 0.5);
+        // Five minutes at the Desk, then one more crop.
+        now = now.plusSeconds(300);
+        held.set(hoe("a", 612));
+        assertEquals(43_200L, values.get(FarmingRate.PER_HOUR).orElseThrow());
+        assertEquals(72_000, tracker.total("Wheat.rate"), 0.5);
+        for (int i = 1; i <= 10; i++) {
+            now = now.plusSeconds(1);
+            held.set(hoe("a", 612 + 10 * i));
+        }
+        assertEquals(36_655, tracker.total("Wheat.rate"), 1);
+        // The same right after a warp, before the profile id is known.
+        harness.accept(new Facts.Connection(true));
+        harness.accept(new Facts.HypixelHello("PRODUCTION"));
+        harness.accept(new Facts.Location("mini71CE", "SKYBLOCK", null, "garden", null));
+        assertTrue(values.get(SkyblockValues.PROFILE_ID).isEmpty());
+        now = now.plusSeconds(4);
+        held.set(hoe("a", 713));
+        now = now.plusSeconds(4);
+        held.set(hoe("a", 714));
+        profile(1);
+        assertEquals(36_655, tracker.total("Wheat.rate"), 1);
+    }
 }

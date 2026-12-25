@@ -10,7 +10,6 @@ import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
-import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
@@ -26,6 +25,7 @@ import java.util.Optional;
 public final class TerminalOrder implements Feature {
     public static final Setting<Long> AHEAD = Setting.wholeNumber("dungeons.terminal_order.ahead", 2, 0, 4);
     public static final Setting<Boolean> DIM_DONE = Setting.toggle("dungeons.terminal_order.dim_done", false);
+    public static final Setting<Boolean> INSTANT = Setting.toggle("dungeons.terminal_order.instant", true).more();
     public static final Setting<Boolean> FLOOR7_ONLY = Setting.toggle("dungeons.terminal_order.floor7_only", true);
     public static final ValueKey<Long> NEXT = ValueKey.of("dungeon.terminal_order_next", Long.class);
     public static final ValueKey<Long> LEFT = ValueKey.of("dungeon.terminal_order_left", Long.class);
@@ -41,6 +41,7 @@ public final class TerminalOrder implements Feature {
     private SlotOverlays overlays;
     private Id owner;
     private Subscription overlay;
+    private TermView view;
     private OrderBoard.Board board;
     private long start;
     private int lastDone;
@@ -63,7 +64,7 @@ public final class TerminalOrder implements Feature {
         context.own(settings.onChange(AHEAD, ignored -> refresh()));
         context.own(settings.onChange(DIM_DONE, ignored -> refresh()));
         context.own(settings.onChange(FLOOR7_ONLY, ignored -> refresh()));
-        context.on(MenuChanged.class, change -> update(change.opened()));
+        view = new TermView(context, TermKind.ORDER, INSTANT, this::update, this::refresh);
         context.on(SidebarChanged.class, ignored -> {
             if (game.menu().filter(OrderBoard::matches).isPresent() && allowed() != (board != null)) {
                 update(false);
@@ -85,7 +86,7 @@ public final class TerminalOrder implements Feature {
             cleared = false;
             lastDone = 0;
         }
-        board = game.menu().flatMap(menu -> OrderBoard.read(menu, settings.get(AHEAD).intValue())).orElse(null);
+        board = view.menu().flatMap(menu -> OrderBoard.read(menu, settings.get(AHEAD).intValue())).orElse(null);
         if (board == null || !allowed()) {
             board = null;
             removeOverlay();
@@ -97,22 +98,23 @@ public final class TerminalOrder implements Feature {
         if (overlay == null) {
             overlay = overlays.addMenuSlots(owner, this::decorate);
         }
+        boolean settled = view.settled();
         int before = lastDone;
-        lastDone = board.done();
+        if (settled) lastDone = board.done();
         long count = board.total();
         long remaining = board.left();
         board.next().ifPresentOrElse(number -> next.set((long) number), next::clear);
         left.set(remaining);
         total.set(count);
-        if (!opened) {
+        if (!opened && view.complete()) {
             opened = true;
             triggers.fire(Id.of("dungeon.terminal_opened"),
                     Map.of("terminal", "order", "left", remaining, "total", count));
         }
-        if (before > 0 && lastDone == 0) {
+        if (settled && before > 0 && lastDone == 0) {
             triggers.fire(Id.of("dungeon.terminal_reset"), Map.of("terminal", "order", "done_before", (long) before));
         }
-        if (!cleared && remaining == 0) {
+        if (settled && !cleared && remaining == 0) {
             cleared = true;
             triggers.fire(Id.of("dungeon.terminal_cleared"), Map.of("terminal", "order",
                     "total", count, "seconds", Math.max(0, clock.millis() - start) / 1000.0));

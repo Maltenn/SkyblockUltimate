@@ -15,7 +15,7 @@ record OrderCard(List<Row> rows, long ready, long locked, long offers, String hi
 
     static OrderCard preview() {
         return new OrderCard(List.of(new Row("Wheat", "64/64 · Claim", Tone.SUCCESS),
-                new Row("Clay", "38% · Undercut", Tone.DANGER)), 1, 3400, 15200, "");
+                new Row("Clay", "38% · Undercut", Tone.WARNING)), 1, 3400, 15200, "");
     }
 
     static OrderCard snapshot(OrderBook book, OrderBook.Totals totals, long now, long stale, long warn, long limit) {
@@ -39,7 +39,7 @@ record OrderCard(List<Row> rows, long ready, long locked, long offers, String hi
             tone = Tone.WARNING;
         } else if (o.rank == Rank.BEATEN) {
             state = o.buy ? "Outbid" : "Undercut";
-            tone = Tone.DANGER;
+            tone = Tone.WARNING;
         } else if (o.stale(now, stale)) {
             state = "Stale";
             tone = Tone.WARNING;
@@ -69,7 +69,7 @@ record OrderCard(List<Row> rows, long ready, long locked, long offers, String hi
         rows.add(Ui.row("Coins in buy orders", Format.coins(totals.coins())));
         rows.add(Ui.row("Coins in sell offers", Format.coins(totals.offers())));
         rows.add(Ui.row("Oldest", totals.open() == 0 ? "—" : age(now - oldest) + " ago"));
-        rows.add(Ui.row("Orders beaten", Long.toString(totals.beaten()), totals.beaten() > 0 ? Tone.DANGER : Tone.NEUTRAL));
+        rows.add(Ui.row("Orders beaten", Long.toString(totals.beaten()), totals.beaten() > 0 ? Tone.WARNING : Tone.NEUTRAL));
         if (book.unsure) rows.add(Ui.hint("Check Manage Orders"));
         return Ui.card(header(totals.claimable()), rows);
     }

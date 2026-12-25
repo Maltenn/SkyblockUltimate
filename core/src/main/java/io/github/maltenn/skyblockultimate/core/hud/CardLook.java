@@ -40,7 +40,8 @@ public enum CardLook {
     private static final float RING_ICON = 12;
     private static final float BADGE_ICON = 12;
     /** How far the badge stands out of the card, to the left and up. */
-    private static final float BADGE_OUT = 5;
+    static final float BADGE_OUT = 5;
+    private static final BoxStyle BADGE_ROOM = BoxStyle.NONE.withPadding(new Insets(BADGE_OUT, BADGE_OUT, 0, 0));
     private static final float BIG = 1.6f;
     /** Scaled text sits high on its line; this puts it back in the middle between the edge and its word. */
     private static final float BIG_DROP = 3;
@@ -237,17 +238,22 @@ public enum CardLook {
                 : new Element.Flow(true, List.of(picture, new Element.Flex(rows, 1)), 4, Align.CENTER), back);
     }
 
+    /** Whether this card, as {@link #apply} returned it, has a badge that stands out of its panel. */
+    static boolean hangs(Element card) {
+        return card instanceof Element.Box box && box.child() instanceof Element.Stack(List<Element> parts, Anchor at)
+                && at == Anchor.TOP_LEFT && parts.getFirst() instanceof Element.Box panel && panel.style() == BADGE_ROOM;
+    }
+
     private static Element.Box badge(Pictured p) {
         Element.Box card = new Element.Box(p.rows(), BoxStyle.HUD_PANEL);
         Element picture = p.picture(BADGE_ICON);
         if (picture == null) {
             return card;
         }
-        card = new Element.Box(p.rows(), BoxStyle.HUD_PANEL.withPadding(new Insets(12, 3, 5, 3)));
+        card = new Element.Box(p.rows(), BoxStyle.HUD_PANEL.withPadding(new Insets(14, 3, 5, 3)));
         Element block = new Element.Box(picture, new BoxStyle(ColorRef.argb(Colors.mix(NIGHT, p.tint(), 0.38f)),
                 ColorRef.argb(0xFF05061A), 1, 0, Insets.all(1), 0, 0, 0));
-        return new Element.Box(new Element.Stack(List.of(
-                new Element.Box(card, BoxStyle.NONE.withPadding(new Insets(BADGE_OUT, BADGE_OUT, 0, 0))), block),
+        return new Element.Box(new Element.Stack(List.of(new Element.Box(card, BADGE_ROOM), block),
                 Anchor.TOP_LEFT), BoxStyle.NONE);
     }
 

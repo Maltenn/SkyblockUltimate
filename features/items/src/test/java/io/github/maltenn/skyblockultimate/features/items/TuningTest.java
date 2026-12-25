@@ -181,7 +181,7 @@ class TuningTest {
         assertEquals(Element.EMPTY, content(values));
         open(stats(strength(34), summary(3), load(13)));
         assertTrue(content(values).toString().contains("Tuning"));
-        assertTrue(content(values).toString().contains("+68 ❁ Strength"));
+        assertTrue(content(values).toString().contains("text=Strength") && content(values).toString().contains("text=+68"));
         game.accept(new Facts.MenuClosed(1));
         profile("Pear", 2);
         assertTrue(values.get(ASSIGNED).isEmpty());

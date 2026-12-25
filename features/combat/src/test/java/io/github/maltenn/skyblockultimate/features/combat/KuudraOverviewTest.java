@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -126,6 +127,14 @@ class KuudraOverviewTest {
         elle(KuudraPatterns.LAIR);
         assertTrue(card().toString().contains("Finish Kuudra"));
         finish("pre", "supplies", "build", "eaten", "pods", "dps", "lair", "done");
+    }
+
+    @Test
+    void infernalRouteWithKuudraHealthOff() {
+        settings.set(Setting.toggle("combat.kuudra_health.enabled", true), false);
+        game.kernel().features().refresh();
+        assertTrue(values.get(KuudraHealth.SEEN).isEmpty());
+        infernal();
     }
 
     @Test

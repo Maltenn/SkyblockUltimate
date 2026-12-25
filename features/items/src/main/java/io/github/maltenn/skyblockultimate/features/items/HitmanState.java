@@ -71,6 +71,13 @@ record HitmanState(long eggs, long purchased, long max, Instant readAt, Optional
         }
     }
 
+    /** The factory shows no slot costs: those saved with the same slots still hold. */
+    HitmanState withCosts(HitmanState saved) {
+        return saved == null || !slotCosts.isEmpty() || purchased < 0 || purchased == max || purchased != saved.purchased
+                || max != saved.max ? this
+                : new HitmanState(eggs, purchased, max, readAt, nextSlotAt, allSlotsAt, saved.slotCosts, claims);
+    }
+
     static HitmanState read(Menu menu, boolean factory, Instant now, HitmanState previous) {
         var old = previous == null ? new HitmanState(-1, -1, -1, now, Optional.empty(), Optional.empty(), List.of(), 0)
                 : previous;

@@ -193,10 +193,5 @@ public final class StudioScreen extends PageScreen<StudioPage> {
         public String soundNote() {
             return SoundPickerScreen.note(settings);
         }
-
-        @Override
-        public void close() {
-            screen.onClose();
-        }
     }
 }

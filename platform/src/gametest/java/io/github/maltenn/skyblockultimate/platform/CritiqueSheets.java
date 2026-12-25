@@ -159,7 +159,7 @@ final class CritiqueSheets {
         context.runOnClient(client -> {
             var alerts = mod.services().alerts();
             alerts.forFeature(Id.of("garden.pests")).title("Pests in plot 4", 6);
-            alerts.forFeature(Id.of("everyday.event_timers")).notice("", "Dark Auction · in 2 minutes", 6);
+            alerts.forFeature(Id.of("everyday.event_timers")).notice("minecraft:clock", "Dark Auction · in 2 minutes", 6);
             alerts.forFeature(Id.of("items.cookie_bits")).notice("BOOSTER_COOKIE", "Booster Cookie · ends in 6 hours", 6);
         });
         context.waitTicks(8);
@@ -321,6 +321,17 @@ final class CritiqueSheets {
         screen("settings-areas", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), ""));
         screen("settings-area", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "Garden"));
         screen("settings-feature", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "everyday.event_timers"));
+        // The worst cases: the most settings with the fine tuning open, and the longest names and choices.
+        screen("settings-many", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "everyday.chat_filter"));
+        context.runOnClient(client -> {
+            var page = ((SettingsScreen) client.gui.screen()).page();
+            page.toggleMore();
+            page.list().scrollTo(page.list().contentHeight() / 2);
+        });
+        context.waitTicks(12);
+        shot("settings-many-more");
+        screen("settings-long", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "combat.ragnarock"));
+        screen("settings-long-names", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "combat.ghosts"));
         screen("settings-search", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "timer"));
         screen("settings-none", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "zzzz"));
         screen("log", () -> new CollectionLogScreen(mod.hud(), mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.value.Values.class), ""));

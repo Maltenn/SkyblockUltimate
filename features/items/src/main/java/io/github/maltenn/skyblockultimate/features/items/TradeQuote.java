@@ -107,11 +107,10 @@ record TradeQuote(Side you, Side them, boolean partial) {
         double total;
 
         void add(int slot, SkyblockItem item, Prices prices, ItemUpgrades upgrades, long threshold) {
-            var stars = EssenceCosts.invested(item, upgrades, prices);
             String key = prices.priceKey(item);
             long count = MenuValue.count(item);
             double value = ItemValue.estimate(item, prices, upgrades).orElse(0) * count;
-            var entry = new Entry(slot, key, item.iconId(), item.name(), count, value, stars.unknown(),
+            var entry = new Entry(slot, key, item.iconId(), item.name(), count, value, ItemValue.partial(item, prices, upgrades),
                     ItemEstimate.of(item, prices, upgrades).filter(ItemEstimate::upgraded).isPresent(),
                     prices.averageBin(key, 3));
             entries.add(entry);

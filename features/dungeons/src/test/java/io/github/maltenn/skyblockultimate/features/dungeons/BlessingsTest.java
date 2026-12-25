@@ -141,4 +141,16 @@ class BlessingsTest {
         harness.kernel().features().refresh();
         empty();
     }
+
+    @Test
+    void aRejoinKeepsWhatTheTabShowedBeforeTheProfileLine() {
+        harness.accept(new Facts.Connection(true));
+        harness.accept(new Facts.HypixelHello("PRODUCTION"));
+        location("m77CK", "dungeon");
+        tab("Blessing of Power V");
+        harness.accept(DungeonsTest.chat("You are playing on profile: Banana"));
+        harness.ticks(20);
+        assertEquals(5L, values.get(Id.of("dungeon.blessing_power")).orElseThrow());
+        assertEquals("Power 5", values.get(SUMMARY).orElseThrow());
+    }
 }

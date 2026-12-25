@@ -34,7 +34,7 @@ class QuizTest {
     private static final String NPC = "[NPC] Oruo the Omniscient: ";
     private static final String[] RICK = {"   Which brother lives in the Spider's Den?", "  ⓐ Bob", "  ⓑ Rick", "  ⓒ Pat"};
     private static final String NEXT = NPC + "Question 1 answered correctly!";
-    private final Instant now = Instant.ofEpochSecond(SkyblockCalendar.EPOCH_SECOND + 499 * SkyblockCalendar.YEAR_SECONDS + 300);
+    private Instant now = Instant.ofEpochSecond(SkyblockCalendar.EPOCH_SECOND + 499 * SkyblockCalendar.YEAR_SECONDS + 300);
     private ReplayHarness harness;
     private Values values;
     private Settings settings;
@@ -95,6 +95,35 @@ class QuizTest {
         burst(NEXT);
         String[] last = {first[0], "  ⓐ Old Dragon", "  ⓑ Wise Dragon", "  ⓒ Boomer Dragon"};
         assertEquals(List.of(Decision.KEEP, wrong(last[1]), wrong(last[2]), right(last[3])), burst(last));
+    }
+
+    @Test
+    void countsDownToEachQuestion() {
+        harness.accept(tab("10", 2, 1, 0, "Quiz: [✦]"));
+        harness.ticks(5);
+        burst("[STATUE] Oruo the Omniscient: I am Oruo the Omniscient. I have lived many lives. I have learned all there is to know.");
+        assertEquals(11.0, values.get(NEXT_IN).orElseThrow());
+        assertEquals("in 11.0s", values.get(CARD).orElseThrow().label());
+        now = now.plusMillis(9_000);
+        harness.ticks(2);
+        assertEquals(2.0, values.get(NEXT_IN).orElseThrow());
+        burst(RICK);
+        harness.ticks(2);
+        assertTrue(values.get(NEXT_IN).isEmpty());
+        assertEquals("ⓑ Rick", values.get(CARD).orElseThrow().label());
+        burst(NEXT, "[STATUE] Oruo the Omniscient: 2 questions left... Then you will have proven your worth to me!");
+        assertEquals(5.0, values.get(NEXT_IN).orElseThrow());
+        assertEquals(2, values.get(CARD).orElseThrow().number());
+        // The question never came: back to plain waiting.
+        now = now.plusMillis(6_000);
+        harness.ticks(2);
+        assertTrue(values.get(NEXT_IN).isEmpty());
+        assertEquals("waiting", values.get(CARD).orElseThrow().label());
+        burst("[STATUE] Oruo the Omniscient: One more question!");
+        assertEquals(5.0, values.get(NEXT_IN).orElseThrow());
+        harness.accept(tab("10", 2, 1, 0, "Quiz: [✖]"));
+        harness.ticks(5);
+        assertTrue(values.get(NEXT_IN).isEmpty());
     }
 
     private void room(String name, RoomFrame frame) {
@@ -276,6 +305,25 @@ class QuizTest {
         assertEquals(1L, values.get(ROUND).orElseThrow());
     }
 
+    @Test
+    void aDraftOpensTheFailedRoomAgain() {
+        harness.accept(tab("10", 2, 1, 0, "Quiz: [✦]"));
+        harness.ticks(5);
+        burst(RICK);
+        burst(NPC + "Incorrect answer!");
+        harness.accept(tab("11", 2, 1, 0, "Quiz: [✦]"));
+        harness.ticks(5);
+        burst(RICK);
+        cleared();
+        harness.accept(tab("12", 2, 1, 0, "Quiz: [✖] (Bob)"));
+        harness.ticks(5);
+        harness.accept(tab("13", 2, 1, 0, "Quiz: [✦]"));
+        harness.ticks(5);
+        burst(RICK);
+        assertEquals(2, answers.size());
+        assertEquals(1L, values.get(ROUND).orElseThrow());
+    }
+
     private void sidebar(String time) {
         harness.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),
                 List.of(GameText.of(" ⏣ The Catacombs (F7)"), GameText.of("Time Elapsed: " + time))));
@@ -299,5 +347,16 @@ class QuizTest {
 
     private void cleared() {
         for (var key : List.of(ANSWER, QUESTION, ROUND, STATE, CARD)) assertTrue(values.get(key).isEmpty());
+    }
+
+    /** Turning the built-in alert off is what a player with an own rule for it does. */
+    @Test
+    void aWrongPickStillFiresForOwnRulesWithTheLineOff() {
+        var warnings = listen("vote_wrong");
+        settings.set(VOTE_CHECK, false);
+        burst(RICK);
+        burst(NPC + "Player2 picked ⓐ Bob! Press the button to confirm.");
+        assertEquals(1, warnings.size());
+        assertTrue(values.get(ValueKey.of("sbu.alert.line", String.class)).filter(l -> l.contains("picked")).isEmpty());
     }
 }

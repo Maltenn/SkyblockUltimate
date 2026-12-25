@@ -174,10 +174,14 @@ public final class Broodmother implements Feature {
     private static String id(Source source) { return source.name().toLowerCase(Locale.ROOT); }
     private boolean atNest(Instant now) { return nest != null && !now.isAfter(nest.plusSeconds(10)); }
 
-    /** The tab list often comes before the profile line and does not repeat itself. */
+    /** Sidebar and tab list often come before the profile line and do not repeat themselves. */
     private void identified() {
         load(!profiled && !server.isBlank());
-        if (!profiled) context.service(SkyblockState.class).tabList().widgets().forEach(this::areaTab);
+        if (!profiled) {
+            var state = context.service(SkyblockState.class);
+            state.tabList().widgets().forEach(this::areaTab);
+            sidebar(state.sidebar());
+        }
         profiled = true;
     }
 

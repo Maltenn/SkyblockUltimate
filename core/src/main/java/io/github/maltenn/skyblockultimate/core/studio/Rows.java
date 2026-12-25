@@ -111,10 +111,7 @@ final class Rows extends Component {
 
     @Override
     protected void arrange(UiContext ctx) {
-        boolean first = list.bounds().height() == 0;
         list.setBounds(bounds(), ctx);
-        // Before it had a size there was no telling what is in view.
-        if (first && at >= 0) list.reveal(at);
     }
 
     @Override
@@ -152,7 +149,6 @@ final class Rows extends Component {
         Surfaces.fill(out, theme, Surfaces.Kind.SUNKEN, b.x() - 1, b.y() - 1, b.width() + 2, b.height() + 2,
                 Surfaces.round(theme, 2), theme.color(ThemeTokens.SURFACE_SUNKEN));
         list.paint(out, ctx);
-        if (focusVisible()) Marks.focusRing(out, theme, b.x(), b.y(), b.width(), b.height(), Surfaces.round(theme, 2));
     }
 
     private final class Line extends Component {
@@ -195,6 +191,10 @@ final class Rows extends Component {
             var theme = ctx.theme();
             var item = items.get(index);
             Marks.row(out, theme, b, index == at, isHovered());
+            // The keyboard is on this row, not on the whole list.
+            if (index == at && Rows.this.focusVisible()) {
+                out.strokeRect(b.x() + 1, b.y() + 1, b.width() - 2, b.height() - 2, 1, 0, theme.color(ThemeTokens.FOCUS_RING));
+            }
             float ew = ctx.measurer().width(item.end(), TextStyle.CAPTION);
             float room = b.width() - 12 - (ew > 0 ? ew + 4 : 0);
             draw(out, ctx, item.name(), b.x() + 7, b.y() + 4, room, TextStyle.BODY, index == at ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY);

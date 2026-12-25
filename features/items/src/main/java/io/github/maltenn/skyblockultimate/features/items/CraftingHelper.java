@@ -101,7 +101,7 @@ public final class CraftingHelper implements Feature {
         if (settings.get(Setting.toggle("items.recipe_book.enabled", true)))
             rows.add(action("Search recipes", () -> triggers.fire(RecipeBook.OPEN, Map.of("query", "@craft"))));
         var output = recipe.outputs().getFirst();
-        return Ui.card(Ui.header((output.count() > 1 ? output.count() + "x " : "") + name(output.key())), rows);
+        return Ui.card(Ui.header((output.count() > 1 ? output.count() + "× " : "") + name(output.key())), rows);
     }
 
     /** Short enough for the panel to fit beside the menu on a 480 pixel wide screen (1080p at GUI scale 4). */
@@ -114,8 +114,8 @@ public final class CraftingHelper implements Feature {
         var mark = switch (cell.state()) {
             case EMPTY -> null;
             case RIGHT -> SlotDecoration.text("\u2713", TooltipLine.GREEN);
-            case WRONG -> SlotDecoration.text("x" + cell.left(), TooltipLine.RED);
-            case EXTRA -> SlotDecoration.text("x", TooltipLine.RED);
+            case WRONG -> SlotDecoration.text("×" + cell.left(), TooltipLine.RED);
+            case EXTRA -> SlotDecoration.text("×", TooltipLine.RED);
             case MISSING -> SlotDecoration.text(Long.toString(cell.left()), TooltipLine.AQUA);
             case SHORT -> SlotDecoration.text("+" + cell.left(), TooltipLine.GOLD);
         };

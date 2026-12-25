@@ -7,6 +7,9 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Sidebar;
+import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -15,6 +18,7 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -27,7 +31,8 @@ import java.util.Map;
  * and {@code dungeon.last_score}; fires {@code dungeon.run_finished} (fields {@code floor},
  * {@code score}, {@code rank}, {@code seconds}, {@code best}) and, once per won run,
  * {@code dungeon.boss_defeated} (field {@code floor}). The best time is kept as the setting
- * {@code dungeons.stats.best.<floor>} (seconds, 0 for none), so it survives restarts.
+ * {@code dungeons.stats.best.<floor>} (seconds, 0 for none), so it survives restarts. The end of a run also makes the
+ * {@link RunSummary} that the dungeon card then shows.
  */
 @RegisterFeature(id = "dungeons.stats", islands = {"dungeon"})
 public final class DungeonStats implements Feature {
@@ -52,6 +57,10 @@ public final class DungeonStats implements Feature {
 
     private Settings settings;
     private Alerts alerts;
+    /** Read here, not from the score card, which the player can switch off. */
+    private final RunClock clock = new RunClock();
+    private ValuePublisher<Long> best;
+    private ValuePublisher<RunSummary> summary;
     /** The defeat line came before the score. */
     private boolean defeated;
     /** What a low-scored run still owes until the defeat line proves it was a win. */
@@ -59,30 +68,25 @@ public final class DungeonStats implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        DungeonClock.READING.join(context);
         Values values = context.service(Values.class);
         settings = context.service(Settings.class);
         alerts = context.service(Alerts.class);
         Triggers triggers = context.service(Triggers.class);
         Tracker tracker = context.service(Trackers.class).tracker(TRACKER);
-        ValuePublisher<Long> best = context.own(values.publish(BEST));
+        best = context.own(values.publish(BEST));
+        summary = context.own(values.publish(RunSummary.KEY));
         ValuePublisher<Long> runs = context.own(values.publish(RUNS));
         ValuePublisher<Long> last = context.own(values.publish(LAST_SCORE));
         runs.set(Math.round(tracker.session("runs")));
+        context.own(tracker.onReset(() -> runs.set(0L)));
 
-        Runnable showBest = () -> values.get(DungeonRun.FLOOR).ifPresentOrElse(f -> {
-            long b = settings.get(best(f));
-            if (b > 0) {
-                best.set(b);
-            } else {
-                best.clear();
-            }
-        }, best::clear);
-        context.scheduler().every(40, showBest);
-        showBest.run();
+        context.on(SidebarChanged.class, change -> sidebar(change.sidebar()));
+        sidebar(context.service(SkyblockState.class).sidebar());
 
         context.own(context.service(ChatPatterns.class).on(context.featureId(), TEAM_SCORE, m -> {
-            String floor = values.get(DungeonRun.FLOOR).orElse("");
-            long seconds = values.get(DungeonRun.SECONDS).orElse(0L);
+            String floor = clock.floor() == null ? "" : clock.floor();
+            long seconds = clock.seconds();
             long score = m.number("score");
             String rank = m.group("rank");
             String f = floor.toLowerCase(Locale.ROOT);
@@ -98,12 +102,16 @@ public final class DungeonStats implements Feature {
             last.set(score);
             // A failed run also ends with a Team Score, but 30% lower: never an S.
             boolean won = defeated || rank.startsWith("S");
+            var result = new RunSummary(floor, seconds, score, rank, won, floor.isEmpty() ? 0 : settings.get(best(floor)),
+                    values.get(DungeonRun.LOSSES).map(DungeonRun.Losses::points).orElse(List.of()));
+            summary.set(result);
             defeated = false;
             unproven = won ? null : () -> {
-                saveBest(floor, seconds, best);
+                summary.set(result.victory());
+                saveBest(floor, seconds);
                 triggers.fire(BOSS_DEFEATED, Map.of("floor", floor));
             };
-            boolean newBest = won && saveBest(floor, seconds, best);
+            boolean newBest = won && saveBest(floor, seconds);
             triggers.fire(Id.of("dungeon.run_finished"), Map.of("floor", floor, "score", score, "rank", rank,
                     "seconds", seconds, "best", newBest));
             if (won) triggers.fire(BOSS_DEFEATED, Map.of("floor", floor));
@@ -115,7 +123,25 @@ public final class DungeonStats implements Feature {
         }));
     }
 
-    private boolean saveBest(String floor, long seconds, ValuePublisher<Long> best) {
+    private void sidebar(Sidebar sidebar) {
+        String before = clock.floor();
+        boolean fresh = clock.update(DungeonText.lines(sidebar));
+        if (fresh && before != null) {
+            // Another run on the same connection owes nothing to the one before.
+            defeated = false;
+            unproven = null;
+            summary.clear();
+        }
+        if (fresh) showBest();
+    }
+
+    private void showBest() {
+        long seconds = settings.get(best(clock.floor()));
+        if (seconds > 0) best.set(seconds);
+        else best.clear();
+    }
+
+    private boolean saveBest(String floor, long seconds) {
         if (floor.isEmpty() || seconds <= 0) return false;
         Setting<Long> setting = best(floor);
         long old = settings.get(setting);

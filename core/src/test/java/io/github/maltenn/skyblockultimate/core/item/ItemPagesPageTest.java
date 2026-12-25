@@ -226,6 +226,41 @@ class ItemPagesPageTest {
         assertEquals(top, below, 40, "in the middle, without an empty rest");
     }
 
+    /** The panel's own height: the first and largest thing drawn. */
+    private float bottom() {
+        draw();
+        return page.sheet().bottom();
+    }
+
+    @Test
+    void theSheetEndsWhereWhatWasFoundEndsAndTheSearchBoxStays() {
+        open(960, 540, storage(27));
+        Rect box = page.field().bounds();
+        float all = bottom();
+        page.show(pages(List.of(unseen(3))));
+        assertTrue(bottom() < all / 3, "one title line, not an empty window");
+        assertEquals(box, page.field().bounds(), "typing goes on in the same place");
+        page.show(storage(27));
+        assertEquals(all, bottom());
+    }
+
+    @Test
+    void theLineForNothingLiesOnThePanel() {
+        open(480, 270, pages(List.of()));
+        assertTrue(page.sheet().height() >= ItemPagesPage.HEAD + ItemPagesPage.EMPTY, page.sheet().toString());
+        assertTrue(draw().stream().anyMatch(call -> call.contains("Nothing")));
+    }
+
+    @Test
+    void theHeaderDropsWholePartsAndAPageKeepsItsName() {
+        var bag = new Page(0, "Accessory Bag of mine", "12 pages unopened", Tone.NEUTRAL, 0, List.of(), Optional.empty(), "");
+        open(320, 240, new ItemPages("20 pages · 310 free · 1 never opened", "Nothing", List.of(bag), Optional.empty()));
+        String all = String.join("\n", draw());
+        assertTrue(all.contains("20 pages") && !all.contains("1 never"), all);
+        assertFalse(all.contains("310 f…") || all.contains("fr…"), all);
+        assertTrue(all.contains("Accessory Bag of mine"), all);
+    }
+
     @Test
     void aPageThatCannotOpenIgnoresThePress() {
         var closed = new Page(3, "Rift Storage 1", "44 free · 1d", Tone.WARNING, 45, List.of(new Item(0, "DIAMOND", 1)),

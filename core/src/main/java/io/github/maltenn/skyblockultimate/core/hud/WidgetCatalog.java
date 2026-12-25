@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
 import java.util.List;
+import java.util.Optional;
 
 /** What the HUD editor needs to know about the installed widgets. {@link HudRuntime} implements it. */
 public interface WidgetCatalog {
@@ -21,7 +22,7 @@ public interface WidgetCatalog {
      * player adds in the editor (density first).
      */
     default WidgetLayout defaultLayout(Id widget) {
-        return WidgetLayout.of(defaultPlacement(widget));
+        return WidgetLayout.byDefault(defaultPlacement(widget));
     }
 
     /** When the widget shows unless the player picked otherwise. */
@@ -31,6 +32,11 @@ public interface WidgetCatalog {
 
     /** Content size of the editor preview, before the widget's own scale. */
     Size previewSize(Id widget);
+
+    /** How far the preview's badge stands out of its panel at the left and top, before scaling. */
+    default float hang(Id widget) {
+        return 0;
+    }
 
     /** Records the editor preview with its top-left corner at 0, 0, before scaling. */
     void paintPreview(Id widget, DrawList out);
@@ -78,6 +84,20 @@ public interface WidgetCatalog {
     /** The widgets that take turns at this place, the first to show first; only itself for most cards. */
     default List<Id> turns(Id place) {
         return List.of(place);
+    }
+
+    /**
+     * A card that other cards may be placed against but that has no rectangle of its own now.
+     *
+     * @param place the card whose place it shares, or itself
+     * @param placement where it starts
+     */
+    record Away(Id place, Placement placement) {
+    }
+
+    /** What is known of a widget that is not there (its feature is off or sleeps), or that takes turns at another's place. */
+    default Optional<Away> away(Id widget) {
+        return Optional.empty();
     }
 
     /** What right-clicking the widget opens. */

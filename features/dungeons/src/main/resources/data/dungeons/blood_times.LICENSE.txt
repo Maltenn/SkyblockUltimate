@@ -1,5 +1,7 @@
 The times and distances in BloodTimes.java come from BloodCamp.kt of Odin
-(https://github.com/odtheking/Odin, commit 925f086354c732296fabd362b50d9b74bffef9af), under this licence:
+(https://github.com/odtheking/Odin, commit 925f086354c732296fabd362b50d9b74bffef9af). The latest move and the spread
+of a flight come from BloodCamp.kt of OdinLegacy (https://github.com/odtheking/OdinLegacy, commit d0dd8fe,
+Copyright (c) 2023-2025, odtheking). Both are under this licence:
 
 BSD 3-Clause License
 

@@ -27,6 +27,8 @@ public final class VanillaLayout {
     static final int TYPICAL_TITLE_WIDTH = 50;
     static final int TYPICAL_SIDEBAR_WIDTH = 120;
     static final int TYPICAL_SIDEBAR_LINES = 10;
+    /** From the screen's bottom to just over the action bar's row. */
+    private static final int BOTTOM_ZONE = 76;
 
     /**
      * What the platform measured this tick. Widths are in unscaled GUI pixels; 0 means "not
@@ -72,6 +74,14 @@ public final class VanillaLayout {
         // Sound subtitles: bottom right, above the hotbar row; three typical lines.
         out.put(VanillaElement.SUBTITLES, new Rect(w - 104, h - 65, 102, 30));
         return Map.copyOf(out);
+    }
+
+    /**
+     * The middle of the screen's bottom edge, from the hotbar up to the action bar's row: cards at their
+     * default spot stay out of it whether or not every part shows, so nothing moves as they come and go.
+     */
+    public static Rect bottomZone(int w, int h) {
+        return new Rect(w / 2f - 91, h - BOTTOM_ZONE, 182, BOTTOM_ZONE);
     }
 
     /** Hearts rows pack closer as they add up (vanilla: max(10 - (rows - 2), 3) apart), armour sits on top. */

@@ -20,7 +20,7 @@ final class ChronoMarks {
         var marks = new HashMap<Integer, SlotDecoration>();
         board.next().ifPresent(color -> {
             int run = board.nextRun();
-            var tint = new SlotDecoration(run > 1 ? Optional.of("x" + run) : Optional.empty(),
+            var tint = new SlotDecoration(run > 1 ? Optional.of("×" + run) : Optional.empty(),
                     0xffffff, OptionalInt.of(0x603adf86));
             for (int slot : slots.getOrDefault(color, List.of())) marks.put(slot, tint);
         });

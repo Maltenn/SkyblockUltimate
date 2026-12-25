@@ -70,9 +70,8 @@ class GiftsTest {
     }
 
     private void sync(String count) {
-        game.accept(new Facts.MenuOpened(1, GameText.of("Generow"), 54));
-        game.accept(new Facts.MenuContents(1, List.of(new SlotItem(7, "minecraft:paper", null, 1,
-                GameText.of("Stats"), List.of(GameText.of("Unique Players Gifted: " + count))))));
+        game.menuInTwoParts(1, "Generow", List.of(new SlotItem(7, "minecraft:paper", null, 1,
+                GameText.of("Stats"), List.of(GameText.of("Unique Players Gifted: " + count)))));
         game.accept(new Facts.MenuClosed(1));
     }
 
@@ -215,7 +214,7 @@ class GiftsTest {
         game.accept(new Facts.Connection(true));
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "hub", null));
-        chat("You are playing on profile: P" + profile);
+        chat("You are playing on profile: " + (profile == 1 ? "Apple" : "Pear"));
         identify(profile);
     }
 

@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.core.text.ChatFilterRegistry;
 import io.github.maltenn.skyblockultimate.core.text.ChatInserts;
 import io.github.maltenn.skyblockultimate.core.text.ChatLayout;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
+import io.github.maltenn.skyblockultimate.domain.chat.ChatClassifier;
 import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
 import java.util.ArrayList;
@@ -41,7 +42,8 @@ public final class ChatFilterHook {
 
     private static final java.util.Map<Component, Boolean> SUMMARIES = new MapMaker().weakKeys().makeMap();
 
-    static String beforeLayout(Component message, String plain) {
+    /** The server's own words for a line that this hook rearranged or marked, else {@code plain}. */
+    public static String beforeLayout(Component message, String plain) {
         String source = SOURCES.get(message);
         if (source != null) return source;
         if (message.getSiblings().size() == 2) {
@@ -53,6 +55,11 @@ public final class ChatFilterHook {
             }
         }
         return plain;
+    }
+
+    /** Earlier chat comes back from disk without its server text: tell it again. */
+    public static void restored(Component message, String source) {
+        if (!source.equals(message.getString())) SOURCES.put(message, source);
     }
 
     private static Component pending;
@@ -77,13 +84,23 @@ public final class ChatFilterHook {
     static boolean compact(List<GuiMessage> messages, ChatFilter.Decision decision) {
         var lines = decision.block();
         boolean carry = decision.onHoverCompact().isPresent();
-        if (lines.size() < 2 || lines.size() > (carry ? ChatFilter.Decision.MAX_HOVER_LINES : 8)
-                || messages.size() < lines.size()) return false;
+        if (lines.size() < 2 || lines.size() > (carry ? ChatFilter.Decision.MAX_HOVER_LINES : 8)) return false;
+        // The filter for blank and separator lines may have hidden some of the block's own: they are only decoration.
+        int[] rows = new int[lines.size()];
+        int used = 0;
+        for (int i = lines.size() - 1; i >= 0; i--) {
+            Component text = used < messages.size() ? messages.get(used).content() : null;
+            if (text != null && lines.get(i).equals(beforeLayout(text, GameTexts.plain(text)))) rows[i] = used++;
+            else if (i < lines.size() - 1 && ChatClassifier.isSeparator(lines.get(i))) rows[i] = -1;
+            else return false;
+        }
+        if (used < 2) return false;
         var original = Component.empty();
         for (int i = 0; i < lines.size(); i++) {
-            var row = messages.get(lines.size() - 1 - i);
+            if (rows[i] < 0) continue;
+            var row = messages.get(rows[i]);
             Component text = row.content();
-            if (row.signature() != null || !lines.get(i).equals(beforeLayout(text, GameTexts.plain(text)))) return false;
+            if (row.signature() != null) return false;
             var details = new java.util.LinkedHashSet<Component>();
             if (text.<Boolean>visitUnbounded((style, part) -> {
                 if (style.getClickEvent() != null) return Optional.of(true);
@@ -92,7 +109,7 @@ public final class ChatFilterHook {
                 details.add(show.value());
                 return Optional.empty();
             }, Style.EMPTY).isPresent()) return false;
-            if (i > 0) original.append("\n");
+            if (!original.getSiblings().isEmpty()) original.append("\n");
             // A rolling summary already carries every original. Never include its obsolete label.
             if (carry && SUMMARIES.containsKey(text)) {
                 if (details.size() != 1) return false;
@@ -108,7 +125,7 @@ public final class ChatFilterHook {
         var result = new GuiMessage(top.addedTime(), summary, null, top.source(), top.tag());
         if (carry) SUMMARIES.put(summary, true);
         messages.set(0, result);
-        messages.subList(1, lines.size()).clear();
+        messages.subList(1, used).clear();
         decision.onHoverCompact().ifPresent(Runnable::run);
         return true;
     }
@@ -149,7 +166,7 @@ public final class ChatFilterHook {
             if (decision.decorates() || !decision.spans().isEmpty()) {
                 try {
                     if (decision.decorates()) return arriving(message, lastPlain, decision);
-                    return styled(message, decision);
+                    return replaced(message, lastPlain, decision);
                 } catch (RuntimeException | LinkageError e) {
                     if (!failed) {
                         failed = true;
@@ -157,23 +174,61 @@ public final class ChatFilterHook {
                     }
                 }
             }
-            return decision.replacement().<Component>map(Component::literal).orElse(message);
+            return decision.replacement().isPresent()
+                    ? remember(Component.literal(decision.replacement().get()), lastPlain) : message;
         });
+    }
+
+    /** The chat tabs still go by the server's words: a Discord bridge line in our words stays guild chat. */
+    public static Component replaced(Component message, String plain, ChatFilter.Decision decision) {
+        return remember(styled(message, decision), plain);
+    }
+
+    private static Component remember(Component shown, String plain) {
+        SOURCES.put(shown, plain);
+        return shown;
     }
 
     /** A replacement in colour. A web address in it stays the link that the server made of it. */
     static Component styled(Component message, ChatFilter.Decision decision) {
         var line = Component.empty();
+        var actions = actions(message);
         for (var span : decision.spans()) {
             var link = span.text().startsWith("http") ? link(message, span.text()) : null;
-            line.append(Component.literal(span.text()).withStyle(style -> {
-                Style own = style.withColor(span.rgb()).withBold(span.bold());
-                return link == null ? own : own.withClickEvent(link).withUnderlined(true);
-            }));
+            Style own = Style.EMPTY.withColor(span.rgb()).withBold(span.bold());
+            if (link != null) line.append(Component.literal(span.text()).setStyle(own.withClickEvent(link).withUnderlined(true)));
+            else appendWithActions(line, span.text(), own, actions);
         }
         decision.hover().ifPresent(text -> line.withStyle(style ->
                 style.withHoverEvent(new HoverEvent.ShowText(Component.literal(text)))));
         return line;
+    }
+
+    /** The words that do something when clicked, other than links, such as the CLICK of an auction line. */
+    private static java.util.Map<String, ClickEvent> actions(Component message) {
+        var found = new java.util.LinkedHashMap<String, ClickEvent>();
+        message.visitUnbounded((style, run) -> {
+            String words = run.replaceAll("§.", "").strip();
+            if (words.length() > 1 && style.getClickEvent() != null
+                    && !(style.getClickEvent() instanceof ClickEvent.OpenUrl)) found.putIfAbsent(words, style.getClickEvent());
+            return Optional.empty();
+        }, Style.EMPTY);
+        return found;
+    }
+
+    /** Words the filter kept still do what the server made them do. */
+    private static void appendWithActions(MutableComponent line, String text, Style style,
+                                          java.util.Map<String, ClickEvent> actions) {
+        for (var action : actions.entrySet()) {
+            int at = text.indexOf(action.getKey());
+            if (at < 0) continue;
+            int end = at + action.getKey().length();
+            if (at > 0) line.append(Component.literal(text.substring(0, at)).setStyle(style));
+            line.append(Component.literal(action.getKey()).setStyle(style.withClickEvent(action.getValue())));
+            if (end < text.length()) appendWithActions(line, text.substring(end), style, actions);
+            return;
+        }
+        line.append(Component.literal(text).setStyle(style));
     }
 
     /** The original line's own link for exactly this text, or null: a filter cannot make up a target. */
@@ -184,7 +239,7 @@ public final class ChatFilterHook {
                 Style.EMPTY).orElse(null);
     }
 
-    static Component arriving(Component message, String plain, ChatFilter.Decision decision) {
+    public static Component arriving(Component message, String plain, ChatFilter.Decision decision) {
         Component result = decorate(message, plain, decision);
         if (result != message) SOURCES.put(result, plain);
         return result;

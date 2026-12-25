@@ -5,8 +5,11 @@ import java.util.*;
 
 /** Bounded encounter history. A chat event can confirm at most one newly arrived stand. */
 final class CocoonWatch {
-    record Cocoon(int standId, Vec3 position, String name, long firstSeenMillis) {}
-    record Ended(Cocoon cocoon, long lifetimeMillis, boolean hatched) {}
+    record Cocoon(int standId, Vec3 position, String name, long firstSeenMillis, long startedMillis) {}
+    record Ended(Cocoon cocoon, long lifetimeMillis, boolean hatched) {
+        /** Whether it was seen from its start, so its time says how long a cocoon takes. */
+        boolean whole() { return cocoon.startedMillis == cocoon.firstSeenMillis; }
+    }
     record Update(List<Cocoon> live, List<Ended> ended) {}
     private record Missing(Cocoon cocoon, long gone) {}
 
@@ -70,7 +73,7 @@ final class CocoonWatch {
             } else if (stand.position().distanceTo(origin) > 32) {
                 active.remove(i);
             } else if (!stand.position().equals(c.position)) {
-                active.set(i, new Cocoon(c.standId, stand.position(), c.name, c.firstSeenMillis));
+                active.set(i, new Cocoon(c.standId, stand.position(), c.name, c.firstSeenMillis, c.startedMillis));
             }
         }
         resolve(mobs, now);
@@ -142,7 +145,8 @@ final class CocoonWatch {
     private void add(HeadStand h, String override, long now) {
         for (int i = 0; i < active.size(); i++) if (active.get(i).standId == h.id()) return;
         String name = override.isBlank() ? nearest(h.position()) : override;
-        active.add(new Cocoon(h.id(), h.position(), name == null ? "Mob" : name, now));
+        long age = h.ageTicks().orElse(0);
+        active.add(new Cocoon(h.id(), h.position(), name == null ? "Mob" : name, now, age > 20 ? now - age * 50 : now));
     }
 
     private void remember(List<Mob> mobs, long now) {

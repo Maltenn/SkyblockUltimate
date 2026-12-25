@@ -92,6 +92,19 @@ class SoundPickerPageTest {
         click(list.children().stream().filter(c -> c.label().equals(label)).findFirst().orElseThrow());
     }
 
+    /** The list was filled before it had a size, and then stood just below the chosen sound. */
+    @Test
+    void theSoundInUseIsInViewFromTheStart() {
+        for (String spec : List.of("ping", "game:filler.150")) {
+            saved[0] = spec;
+            open();
+            var list = page.children().stream().filter(c -> c instanceof io.github.maltenn.skyblockultimate.core.ui.widget.ScrollList)
+                    .findFirst().orElseThrow();
+            var row = list.children().stream().filter(c -> c.label().equals(page.picked().label())).findFirst().orElseThrow();
+            assertTrue(row.bounds().y() >= list.bounds().y() && row.bounds().bottom() <= list.bounds().bottom(), spec);
+        }
+    }
+
     @Test
     void clickPlaysAndOnlyUseSaves() {
         clickRow("block.bell.use");

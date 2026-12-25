@@ -88,6 +88,19 @@ class SlugfishTimerTest {
         assertEquals(Element.EMPTY, SlugfishTimer.content(values));
     }
 
+    /** The tab list comes first after a warp and does not repeat itself. */
+    @Test
+    void aQuestReadBeforeTheProfileIdCounts() {
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2A", "SKYBLOCK", null, "crimson_isle", null));
+        quest(" ✖ Slugfish x1");
+        game.accept(new Facts.Chat(GameText.of("You are playing on profile: Apple"), false));
+        game.accept(new Facts.Chat(GameText.of("Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16"), false));
+        cast(50);
+        assertTrue(card().contains("15s"), card());
+    }
+
     @Test
     void biteByBite() {
         quest(" ✖ Slugfish x1");

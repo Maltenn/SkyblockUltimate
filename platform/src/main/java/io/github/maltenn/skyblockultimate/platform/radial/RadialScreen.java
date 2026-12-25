@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.core.ui.Painter;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Arrival;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Mover;
@@ -177,7 +178,7 @@ public final class RadialScreen extends Screen implements ClientOnlyScreen {
             hud.advanceClocks();
             var painter = hud.painter().begin(graphics);
             try {
-                draw(painter, hud.runtime().theme());
+                draw(painter, Themes.blocky(hud.runtime().theme()));
             } finally {
                 painter.end();
             }
@@ -192,9 +193,10 @@ public final class RadialScreen extends Screen implements ClientOnlyScreen {
         float fade = instant ? 1 : Math.min(1, there * 1.3f);
         if (fade <= 0) return; // a face without any strength counts as "no colour of its own" and would be solid
         float cx = width / 2f, cy = height / 2f;
-        boolean block = Surfaces.blocky(theme);
         int border = Colors.scaleAlpha(theme.color(ThemeTokens.BORDER), fade);
         int surface = Colors.scaleAlpha(theme.color(ThemeTokens.SURFACE), fade);
+        // Solid faces: the wheel opens over whatever card or world is there.
+        int face = Colors.scaleAlpha(theme.color(ThemeTokens.SURFACE) | 0xFF000000, fade);
         out.radialLight(cx, cy, radius + 36, radius + 36, surface);
         if (hover < 0) out.strokeRect(cx - DEAD, cy - DEAD, DEAD * 2, DEAD * 2, 1, DEAD, border);
         for (int i = 0; i < slices.size(); i++) {
@@ -206,22 +208,20 @@ public final class RadialScreen extends Screen implements ClientOnlyScreen {
             boolean pixel = Surfaces.pixel(theme);
             float x = cx + layout.centerX(i) - 12 + Motion.px(ux * further, pixel);
             float y = cy + layout.centerY(i) - 12 + Motion.px(uy * further, pixel);
-            float round = block ? 0 : 12;
-            int fill = selected ? Colors.scaleAlpha(theme.color(ThemeTokens.SURFACE_HOVER), fade) : surface;
-            if (block) Surfaces.control(out, theme, Surfaces.Kind.RAISED, x, y, 24, 24, 1, 0, fill);
-            else out.fillRect(x, y, 24, 24, round, fill);
-            if (selected) out.fillRect(x, y, 24, 24, round, Colors.scaleAlpha(theme.color(Tone.ACCENT.soft()), fade));
-            out.strokeRect(x, y, 24, 24, 1, round,
-                    selected ? Colors.scaleAlpha(theme.color(Tone.ACCENT.color()), fade) : border);
+            int fill = selected ? Colors.scaleAlpha(theme.color(ThemeTokens.SURFACE_HOVER) | 0xFF000000, fade) : face;
+            Surfaces.control(out, theme, Surfaces.Kind.RAISED, x, y, 24, 24, 1, 0, fill);
+            if (selected) out.fillRect(x, y, 24, 24, 0, Colors.scaleAlpha(theme.color(Tone.ACCENT.soft()), fade));
+            out.strokeRect(x, y, 24, 24, 1, 0, selected ? Colors.scaleAlpha(theme.color(Tone.ACCENT.color()), fade)
+                    : hover == i ? Colors.scaleAlpha(theme.color(ThemeTokens.TEXT_MUTED), fade) : border);
             out.item(slices.get(i).icon(), x + 4, y + 4, 16);
             if (!enabled[i] || fade < 1) {
-                out.fillRect(x, y, 24, 24, round, Colors.scaleAlpha(theme.color(ThemeTokens.SURFACE),
+                out.fillRect(x + 1, y + 1, 22, 22, 0, Colors.scaleAlpha(theme.color(ThemeTokens.SURFACE),
                         enabled[i] ? 1 - fade : 1 - fade * .45f));
             }
         }
         if (hover >= 0) {
             float x = cx - widths[hover] / 2;
-            out.fillRect(x - 4, cy - 7, widths[hover] + 8, 14, block ? 0 : 4, surface);
+            out.fillRect(x - 4, cy - 7, widths[hover] + 8, 14, 0, face);
             int color = theme.color(enabled[hover] ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY);
             out.text(labels[hover], x, cy - 4, TextStyle.MEDIUM, Colors.scaleAlpha(color, fade), TextShadow.NONE);
         }

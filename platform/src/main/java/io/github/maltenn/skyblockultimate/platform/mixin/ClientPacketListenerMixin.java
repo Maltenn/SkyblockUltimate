@@ -87,6 +87,12 @@ abstract class ClientPacketListenerMixin implements CaptureHooks.Applied {
         CaptureHooks.fullContainer(packet.containerId());
     }
 
+    @Inject(method = "handleContainerSetSlot", at = @At("TAIL"), require = 0)
+    private void sbu$slotArrived(net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket packet,
+                                 CallbackInfo ci) {
+        CaptureHooks.containerSlot(packet.getContainerId(), packet.getSlot());
+    }
+
     @Inject(method = {"handleContainerContent", "handleContainerSetSlot"}, at = @At("TAIL"))
     private void sbu$menuChanged(CallbackInfo ci) {
         CaptureHooks.menuChanged();

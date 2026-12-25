@@ -2,14 +2,19 @@ package io.github.maltenn.skyblockultimate.core.hud;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.function.ToDoubleFunction;
 
 /**
  * Keeps cards nobody has placed out of each other's way (round 8). Every feature picks a default
@@ -23,11 +28,15 @@ import java.util.function.Function;
 public final class CardFlow {
     /** Space between two cards the flow puts next to each other. */
     static final float GAP = 4;
+    /** The HUD's margin to the screen's edges, {@code hud_margin}. */
+    static final float MARGIN = 8;
     /** Default spots this close to the same edge count as one column, and line up. */
     private static final float SAME_COLUMN = 8;
     private static final int MAX_STEPS = 200;
     /** Other orders to try when a card finds no gap. Rare, and only on a full screen. */
     private static final int MAX_ORDERS = 12;
+    /** Fewer while places are reserved: there is still a way out. */
+    private static final int RESERVED_ORDERS = 2;
 
     /** A card this much narrower than its stack's widest still lines up with it. */
     private static final float SNUG = 14;
@@ -50,6 +59,17 @@ public final class CardFlow {
      */
     public static boolean untouched(Placement placement, Placement byDefault) {
         return placement.withScale(1).equals(byDefault.withScale(1));
+    }
+
+    /**
+     * Whether a card belongs to the bars at the bottom of the screen (over the hotbar, beside the experience
+     * bar): it stays with them, though they are a zone other cards keep out of.
+     */
+    public static boolean docked(Placement placement) {
+        return placement.target() instanceof Placement.Target.Vanilla(VanillaElement element) && switch (element) {
+            case HOTBAR, EXPERIENCE_BAR, HEALTH_AND_FOOD, ACTION_BAR -> true;
+            default -> false;
+        };
     }
 
     /**
@@ -97,6 +117,47 @@ public final class CardFlow {
     }
 
     /**
+     * Puts the free cards whose default spot is in a screen corner or at a side on the HUD's margin
+     * ({@link #MARGIN}, design-language.md 9.11), before they settle: features picked 4 in one place and 8 in another.
+     * At the top a badge hangs into the margin, so it is the panel that keeps it.
+     *
+     * @param hang how far a card's badge stands out of its panel, 0 without one
+     */
+    private static void margin(Map<Id, Rect> rects, Function<Id, Placement> placements, Set<Id> free,
+                              ToDoubleFunction<Id> hang, Rect screen) {
+        for (Id id : free) {
+            Rect r = rects.get(id);
+            Placement p = placements.apply(id);
+            if (r == null || !(p.target() instanceof Placement.Target.Screen)) {
+                continue;
+            }
+            float x = r.x();
+            float y = r.y();
+            if (p.at().fx() == 0 && p.self().fx() == 0 && p.offsetX() <= MARGIN) {
+                x = screen.x() + MARGIN;
+            } else if (p.at().fx() == 1 && p.self().fx() == 1 && p.offsetX() >= -MARGIN) {
+                x = screen.right() - MARGIN - r.width();
+            }
+            if (p.at().fy() == 0 && p.self().fy() == 0 && p.offsetY() <= MARGIN) {
+                y = screen.y() + MARGIN - (float) hang.applyAsDouble(id);
+            } else if (p.at().fy() == 1 && p.self().fy() == 1 && p.offsetY() >= -MARGIN) {
+                y = screen.bottom() - MARGIN - r.height();
+            }
+            rects.put(id, r.withPosition(x, y));
+        }
+    }
+
+    /** After they settled: the cards of the left column stand with their panels in one line, badges in the margin. */
+    private static void hang(Map<Id, Rect> rects, Set<Id> free, ToDoubleFunction<Id> hang, Rect screen) {
+        for (Id id : free) {
+            Rect r = rects.get(id);
+            if (r != null && solid(r) && Math.abs(r.x() - screen.x() - MARGIN) < 0.01f) {
+                rects.put(id, r.translate(-(float) hang.applyAsDouble(id), 0));
+            }
+        }
+    }
+
+    /**
      * Moves the free cards in {@code rects} clear of everything else.
      *
      * @param rects resolved rectangles, changed in place
@@ -107,16 +168,49 @@ public final class CardFlow {
      */
     public static void settle(Map<Id, Rect> rects, List<Id> order, Function<Id, Placement> placements, Set<Id> free,
                               Set<Id> loose, List<Rect> fixed, Rect screen) {
+        settle(rects, order, placements, free, loose, fixed, screen, MAX_ORDERS);
+    }
+
+    /**
+     * The HUD's whole flow: the same, on the HUD's margin and clear of {@code reserved} as well (the scoreboard, the
+     * bars, the chat's newest lines). A card on one of those is better than a card on a card, so when not all cards
+     * fit, the last reserved place is given up first, then all of them and the margin.
+     *
+     * @param docked the free cards that belong to the bars: they stay with them, unless nothing is reserved
+     * @param hang how far a card's badge stands out of its panel, 0 without one
+     */
+    public static void flow(Map<Id, Rect> rects, List<Id> order, Function<Id, Placement> placements, Set<Id> free,
+                            Set<Id> docked, Set<Id> loose, List<Rect> fixed, List<Rect> reserved,
+                            ToDoubleFunction<Id> hang, Rect screen) {
+        Map<Id, Rect> home = new HashMap<>(rects);
+        Set<Id> movable = new HashSet<>(free);
+        movable.removeAll(docked);
+        for (int keep = reserved.size(); keep >= Math.max(0, reserved.size() - 1); keep--) {
+            List<Rect> clear = new ArrayList<>(fixed);
+            clear.addAll(reserved.subList(0, keep));
+            margin(rects, placements, free, hang, screen);
+            if (settle(rects, order, placements, keep == 0 ? free : movable, loose, clear, screen, keep == 0 ? 0 : RESERVED_ORDERS)) {
+                hang(rects, free, hang, screen);
+                return;
+            }
+            rects.putAll(home);
+        }
+        settle(rects, order, placements, free, loose, fixed, screen);
+    }
+
+    /** Whether every card found a place of its own. */
+    private static boolean settle(Map<Id, Rect> rects, List<Id> order, Function<Id, Placement> placements, Set<Id> free,
+                                  Set<Id> loose, List<Rect> fixed, Rect screen, int orders) {
         Map<Id, Rect> home = new HashMap<>(rects);
         Id covered = pass(rects, order, placements, free, loose, fixed, screen);
         if (covered == null) {
-            return;
+            return true;
         }
         // A full screen (every card of an activity in the editor): a late card found no gap. Seat the cards
         // that did not fit first, the small ones then fill what is left.
         Map<Id, Rect> first = new HashMap<>(rects);
         List<Id> again = new ArrayList<>(order);
-        for (int i = 0; i < MAX_ORDERS && covered != null; i++) {
+        for (int i = 0; i < orders && covered != null; i++) {
             again.remove(covered);
             again.addFirst(covered);
             rects.putAll(home);
@@ -124,6 +218,59 @@ public final class CardFlow {
         }
         if (covered != null) {
             rects.putAll(first);
+            if (orders == MAX_ORDERS) {
+                pack(rects, order, free, loose, fixed, screen);
+            }
+        }
+        return covered == null;
+    }
+
+    /**
+     * The last try on a full screen: no stacks and no columns, each free card in a gap, the big ones first. Leaves
+     * {@code rects} alone when that does not get them all clear of each other either.
+     */
+    private static void pack(Map<Id, Rect> rects, List<Id> order, Set<Id> free, Set<Id> loose, List<Rect> fixed, Rect screen) {
+        List<Rect> placed = new ArrayList<>(fixed);
+        List<Id> cards = new ArrayList<>();
+        double area = 0;
+        for (Id id : order) {
+            Rect r = rects.get(id);
+            if (r == null || !solid(r) || loose.contains(id)) {
+                continue;
+            }
+            if (free.contains(id)) {
+                cards.add(id);
+                area += r.width() * r.height();
+            } else {
+                placed.add(PlacementResolver.clamp(r, screen));
+            }
+        }
+        if (area > screen.width() * screen.height()) {
+            return;
+        }
+        // Near its own place first, so the screen looks familiar; filled from the top left when that wastes too much room.
+        for (boolean near : new boolean[] {true, false}) {
+            for (Comparator<Rect> size : List.<Comparator<Rect>>of(Comparator.comparingDouble(r -> r.width() * r.height()),
+                    Comparator.comparingDouble(Rect::height), Comparator.comparingDouble(Rect::width))) {
+                List<Id> big = new ArrayList<>(cards);
+                big.sort(Comparator.comparing(rects::get, size).reversed());
+                Map<Id, Rect> seats = new HashMap<>();
+                List<Rect> taken = new ArrayList<>(placed);
+                for (Id id : big) {
+                    Rect r = rects.get(id);
+                    Rect at = nearestFree(near ? r : r.withPosition(screen.x(), screen.y()), taken, screen);
+                    at = PlacementResolver.clamp(at, screen);
+                    if (firstHit(at, taken) != null) {
+                        break;
+                    }
+                    seats.put(id, at);
+                    taken.add(at);
+                }
+                if (seats.size() == cards.size()) {
+                    rects.putAll(seats);
+                    return;
+                }
+            }
         }
     }
 
@@ -140,7 +287,12 @@ public final class CardFlow {
                 continue;
             }
             if (!free.contains(id)) {
-                if (solid(r)) {
+                if (follows(id, rects, placements, free, loose, order.size())
+                        && placements.apply(id).target() instanceof Placement.Target.Widget(Id above)) {
+                    // Attached by the player to a card that may move: before the default ones, which make room.
+                    List<Id> beside = under.computeIfAbsent(above, a -> new ArrayList<>());
+                    beside.add((int) beside.stream().filter(other -> !free.contains(other)).count(), id);
+                } else if (solid(r)) {
                     taken.add(PlacementResolver.clamp(r, screen));
                 }
                 continue;
@@ -158,7 +310,7 @@ public final class CardFlow {
             // Two cards that both sit "under the Garden card" take turns first.
             List<Rect> own = new ArrayList<>();
             for (Id id : stack) {
-                own(id, rects, placements, own, stack, screen);
+                own(id, rects, placements, own, stack, free.contains(id), screen);
             }
             if (own.isEmpty()) {
                 continue;
@@ -225,7 +377,7 @@ public final class CardFlow {
                 Rect at = start.withPosition(x, y);
                 double away = Math.hypot(x - start.x(), y - start.y());
                 if (away < least && x >= screen.x() && y >= screen.y() && at.right() <= screen.right()
-                        && at.bottom() <= screen.bottom() && firstHit(at, taken) == null) {
+                        && at.bottom() <= screen.bottom() && firstHit(room(at, gap), taken) == null) {
                     best = at;
                     least = away;
                 }
@@ -234,9 +386,15 @@ public final class CardFlow {
         return best;
     }
 
+    /** The rectangle with the space it needs around it; the edges of its neighbours may touch that. */
+    private static Rect room(Rect r, float gap) {
+        float by = Math.max(0, gap - 0.01f);
+        return new Rect(r.x() - by, r.y() - by, r.width() + 2 * by, r.height() + 2 * by);
+    }
+
     /** Puts one card of a stack under its parent's new place and under the stack's earlier cards. */
     private static void own(Id id, Map<Id, Rect> rects, Function<Id, Placement> placements, List<Rect> own,
-                            List<Id> stack, Rect screen) {
+                            List<Id> stack, boolean free, Rect screen) {
         Rect r = rects.get(id);
         Placement p = placements.apply(id);
         if (!id.equals(stack.getFirst()) && p.target() instanceof Placement.Target.Widget(Id above)) {
@@ -245,14 +403,18 @@ public final class CardFlow {
             float gap = !solid(r) && stacked(p) ? 0 : p.offsetY();
             r = r.withPosition(p.at().xIn(parent) + p.offsetX() - p.self().fx() * r.width(),
                     p.at().yIn(parent) + gap - p.self().fy() * r.height());
-            if (stacked(p) && solid(parent) && solid(r) && rightSide(parent, screen)) {
+            Rect beside = free && stacked(p) && solid(r) ? cardAbove(above, rects, placements, stack) : null;
+            if (beside != null && rightSide(beside, screen)) {
                 // Cards differ in width (round 11): at the right of the screen they line up on the right.
-                r = r.withPosition(parent.right() - r.width(), r.y());
+                r = r.withPosition(beside.right() - r.width(), r.y());
+            } else if (beside == null && solid(r)
+                    && hangsAtRight(p, above, placements, i -> rects.containsKey(i) && !solid(rects.get(i)), parent, screen)) {
+                r = r.withPosition(parent.x() - r.width(), r.y());
             }
         }
         if (solid(r)) {
             boolean up = upward(p);
-            for (int i = 0; i < MAX_STEPS; i++) {
+            for (int i = 0; free && i < MAX_STEPS; i++) {
                 Rect hit = firstHit(r, own);
                 if (hit == null) {
                     break;
@@ -262,6 +424,42 @@ public final class CardFlow {
             own.add(r);
         }
         rects.put(id, r);
+    }
+
+    /**
+     * Whether a card stacked on hidden ones has its right edge where they are: a hidden card has no width, so when
+     * the top one hangs by its right side, all that is left of the column is that edge.
+     */
+    static boolean hangsAtRight(Placement p, Id above, Function<Id, Placement> placements, Predicate<Id> hidden,
+                                Rect at, Rect screen) {
+        if (!stacked(p) || p.at().fx() != 0 || !hidden.test(above) || !rightSide(at, screen)) {
+            return false;
+        }
+        Placement top = placements.apply(above);
+        for (int i = 0; i < MAX_STEPS && stacked(top) && top.at().fx() == 0
+                && top.target() instanceof Placement.Target.Widget(Id next); i++) {
+            if (!hidden.test(next)) {
+                return false; // the left edge of a card that is there
+            }
+            top = placements.apply(next);
+        }
+        return top.self().fx() == 1;
+    }
+
+    /** The nearest card of the column that is really there: hidden ones at its left edge do not count. Null for none. */
+    private static Rect cardAbove(Id above, Map<Id, Rect> rects, Function<Id, Placement> placements, List<Id> stack) {
+        Id at = above;
+        for (int i = 0; i <= stack.size(); i++) {
+            if (solid(rects.get(at))) {
+                return rects.get(at);
+            }
+            Placement p = placements.apply(at);
+            if (!stacked(p) || p.at().fx() != 0 || !(p.target() instanceof Placement.Target.Widget(Id next)) || !stack.contains(next)) {
+                return null;
+            }
+            at = next;
+        }
+        return null;
     }
 
     /** Where a stack goes: down its column past what is taken, then one column further in. */
@@ -324,6 +522,23 @@ public final class CardFlow {
         for (Id child : under.getOrDefault(id, List.of())) {
             collect(child, under, out);
         }
+    }
+
+    /** Whether a card the player placed hangs on a card at its default spot, directly or through others. */
+    private static boolean follows(Id id, Map<Id, Rect> rects, Function<Id, Placement> placements, Set<Id> free,
+                                   Set<Id> loose, int limit) {
+        Id at = id;
+        for (int i = 0; i <= limit; i++) {
+            if (!(placements.apply(at).target() instanceof Placement.Target.Widget(Id next)) || !rects.containsKey(next)
+                    || loose.contains(next)) {
+                return false;
+            }
+            if (free.contains(next)) {
+                return !loops(id, rects, placements, limit);
+            }
+            at = next;
+        }
+        return false;
     }
 
     private static boolean loops(Id id, Map<Id, Rect> rects, Function<Id, Placement> placements, int limit) {

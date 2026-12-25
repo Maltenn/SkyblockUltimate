@@ -84,7 +84,7 @@ class ChocolateFactoryTest {
         var icon = ChocolateReadTest.icon(employee.name(), employee.lore().toArray(String[]::new));
         var tips = game.services().tooltips().lines(icon, true).stream().map(TooltipLine::text).toList();
         assertTrue(tips.contains("Best upgrade"), tips.toString());
-        assertTrue(tips.contains("M 4x · base 100/s"));
+        assertTrue(tips.contains("Multiplier ×4 · base 100/s"));
         assertTrue(tips.getFirst().contains("pays back"));
         assertTrue(values.get(CARD).isPresent());
         var other = new Menu(Menu.UNKNOWN, "Elsewhere", Optional.empty(), 54, m.items());

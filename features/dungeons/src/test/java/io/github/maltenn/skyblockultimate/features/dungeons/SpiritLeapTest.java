@@ -135,6 +135,29 @@ class SpiritLeapTest {
     }
 
     @Test
+    void theMapSaysWhoIsWhere() {
+        open("Spirit Leap");
+        assertFalse(panel().contains("m"), panel());
+        settings.set(Setting.toggle("dungeons.map.enabled", true), false);
+        game.kernel().features().refresh();
+        try (var map = values.publish(MapCard.KEY)) {
+            var f = new MapFixtures().tile(0, MapColors.GREEN).tile(1, 63);
+            map.set(new MapCard(f.decode(), f.layout, new MapMarks(List.of(new MapMarks.Player(1, "Player1", DungeonClass.MAGE)), false,
+                    List.of(new MapMarks.Spot(33, 13, "Player1", DungeonClass.MAGE))), new MapMarks.Spot(13, 13, "", null), 0, "↑",
+                    new MapCard.Options(10, true, true, true, true, true, true, true, true, false, MapPalette.DEFAULTS),
+                    Map.of(1, "Altar"), Map.of(), -1));
+            game.services().menuPanels().refresh();
+            assertTrue(panel().contains("Player1Lv 42 · Altar ~30 m"), panel());
+            assertTrue(panel().contains("↑"), "the map is below");
+            assertFalse(panel().contains("Entrance"), "without its colour key");
+            settings.set(SpiritLeap.MAP, false);
+            settings.set(SpiritLeap.ROOMS, false);
+            assertFalse(panel().contains("Altar"), panel());
+            assertFalse(panel().contains("↑"));
+        }
+    }
+
+    @Test
     void runTrackingAndElapsedTime() {
         floor("F6");
         chat("Player1 has obtained Wither Key!");
@@ -155,6 +178,34 @@ class SpiritLeapTest {
         floor("F7");
         assertTrue(values.get(LAST_LEAP).isEmpty());
         assertEquals("?", decoration(state.menu().orElseThrow(), 10).orElseThrow().text().orElseThrow());
+    }
+
+    /** Any teammate can use a key, whoever picked it up. */
+    @Test
+    void aDoorTakesTheKeyOfWhoeverHasOne() {
+        floor("F6");
+        chat("Player1 has obtained Wither Key!");
+        chat("A Wither Key was picked up!");
+        open("Spirit Leap");
+        assertTrue(panel().contains("Wither key"), panel());
+        chat("Player2 opened a WITHER door!");
+        for (int i = 0; i < 20; i++) game.services().menuPanels().tick();
+        assertFalse(panel().contains("Wither key"), panel());
+    }
+
+    @Test
+    void aKeyWithoutANameIsUsedBeforeSomeoneElses() {
+        floor("F6");
+        chat("Player1 has obtained Wither Key!");
+        now = now.plusSeconds(5);
+        chat("A Wither Key was picked up!");
+        open("Spirit Leap");
+        chat("Player2 opened a WITHER door!");
+        for (int i = 0; i < 20; i++) game.services().menuPanels().tick();
+        assertTrue(panel().contains("Wither key"), panel());
+        chat("Player2 opened a WITHER door!");
+        for (int i = 0; i < 20; i++) game.services().menuPanels().tick();
+        assertFalse(panel().contains("Wither key"), panel());
     }
 
     private void floor(String floor) {
