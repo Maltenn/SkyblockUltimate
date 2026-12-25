@@ -25,6 +25,7 @@ import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.features.mining.ChestBook.Chest;
 import java.time.InstantSource;
@@ -125,6 +126,7 @@ public final class TreasureChests implements Feature {
         sounds = new ChestSounds(context, book);
         mobs = context.service(Mobs.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.category(MarkerLook.HELPERS);
         context.own(this::disarm);
         tracker = context.service(Trackers.class).tracker(context.featureId());
         triggers = context.service(Triggers.class);

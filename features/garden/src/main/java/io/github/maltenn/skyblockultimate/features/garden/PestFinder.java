@@ -30,6 +30,7 @@ import io.github.maltenn.skyblockultimate.api.world.Particles;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import java.time.InstantSource;
 import java.util.ArrayList;
@@ -155,6 +156,7 @@ public final class PestFinder implements Feature {
         position = ctx.service(PlayerPosition.class);
         particles = ctx.service(Particles.class);
         shapes = ctx.own(ctx.service(WorldShapes.class).add(List.of()));
+        shapes.category(MarkerLook.HELPERS);
         snapshot = ctx.own(values.publish(ROUTE));
         plot = ctx.own(values.publish(PLOT));
         plotPests = ctx.own(values.publish(PLOT_PESTS));

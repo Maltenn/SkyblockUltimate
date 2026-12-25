@@ -21,6 +21,7 @@ import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
+import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import java.time.InstantSource;
 import java.util.ArrayList;
@@ -83,6 +84,7 @@ public final class Puzzler implements Feature {
         active = ctx.own(values.publish(ACTIVE));
         active.set(false);
         shapes = ctx.own(ctx.service(WorldShapes.class).add(List.of()));
+        shapes.category(MarkerLook.HELPERS);
         ctx.own((Subscription) this::clear);
         profile = values.get(SkyblockValues.PROFILE_ID).orElse(null);
         server = values.get(SkyblockValues.SERVER).orElse(null);

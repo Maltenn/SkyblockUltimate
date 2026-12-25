@@ -25,6 +25,7 @@ import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
+import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import java.time.InstantSource;
 import java.util.ArrayList;
@@ -101,6 +102,7 @@ public final class MetalDetector implements Feature {
         foundSession = ctx.own(values.publish(FOUND_SESSION));
         lastSeconds = ctx.own(values.publish(LAST_SECONDS));
         shapes = ctx.own(ctx.service(WorldShapes.class).add(List.of()));
+        shapes.category(MarkerLook.HELPERS);
         ctx.own((Subscription) this::closeMarker);
         ctx.own(values.observe(SkyblockValues.SERVER, ignored -> reset()));
         ctx.own(values.observe(SkyblockValues.ISLAND, ignored -> reset()));

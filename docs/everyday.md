@@ -3018,7 +3018,7 @@ traded says so. It works for `/crypt` and `/warp crypt`, not for a warp from a c
 | Dungeon Hub | `dungeon_hub`, `dungeons`, `dhub`, `dh` |
 | Farming Islands | `barn`, `desert`, `trapper`, `trap`, `glowing`, `moby`, `farming` |
 | The Park | `park`, `jungle`, `howl`, `howling_cave`, `trees`, `foraging` |
-| Galatea | `galatea`, `moonglade`, `murkwater`, `murk`, `loch` |
+| Galatea | `moonglade` (the name in the Fast Travel menu), `galatea`, `murkwater`, `murk`, `loch` |
 | Torrhus Canyon | `torrhus`, `torrhus_canyon`, `canyon`, `spring`, `springs` |
 | Lotus Atoll | `atoll`, `lotus` |
 | Safari | `safari` |

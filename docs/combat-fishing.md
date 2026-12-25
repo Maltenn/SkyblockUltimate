@@ -4204,7 +4204,7 @@ Hunt end, Hitman coverage and found places per island (`hub · 3/18 found`). A s
 A ready egg about to be replaced gets one small line per cycle after the first ten seconds.
 Open Hitman slots suppress it. Missing slot data gives no assurance of cover. The last spawn
 of each meal has no replacement warning. Set `card`, `warn`, `warn_minutes` (3, range 1–15)
-and `warn_sound` (off).
+and `warn_sound` (off). `all_out` (off) adds one line when the last of the six eggs has come out.
 
 **Egglocator** (`locator`, on). During the Hunt, a use marks the one place it points at instead of all egg places: `Egg · Castle`
 with a beam and the distance, and a line along known ground (rank `SEARCH`). The first six particles are enough when they are exact.
@@ -5780,6 +5780,16 @@ Rules get `diana.chains_active` above zero and `diana.chain_next_step`,
 `diana.chain_dug`, `diana.chain_finished` and `diana.chain_failed` report progress.
 `diana.burrow_found` includes `step` when known.
 
+**Other blocks.** An arrow can fit several blocks. The likely one is marked; `arrow_others` (off) outlines up to
+twelve of the rest in grey.
+
+**No trail.** At a low Hypixel particle setting the spade shows nothing and no guess is possible. After three casts in a row
+without a trail, one line per game start says **No spade particles · try /pq extreme** (`particle_hint`, on). The mod never
+types that command. The setting's name and command come from Skysoft; not checked live.
+
+**Line.** `line` is on by default and starts at your body, clear of the crosshair, so it does not lag on a fast flight.
+`rare_focus` (off) hides all burrow markers while a rare mob is near you or a shared one is marked.
+
 ### Spade reminder
 
 After a chain finishes in the Hub during the Ritual, **Chain done · use your spade**
@@ -5930,6 +5940,9 @@ damage and contention are known. Damage is capped at maximum health. A new id
 of the same kind within three seconds and eight blocks can inherit a missing
 body's total unless killed. A confirmed own spawn loses its estimate.
 
+**Players in the way.** `hide_players` (off) leaves other players within about 5 blocks of the nearest rare mob in
+range undrawn. Party members stay; it asks for the party first and waits up to two seconds for the answer.
+
 **Range on the ground.** `lootshare_ring` (off) draws the 30 block share range around the nearest rare mob.
 
 With fishing loot share enabled, a LOOT SHARE message and a qualifying kill
@@ -5946,7 +5959,7 @@ The nearest displayed open encounter supplies `diana.rare_kind` (`minos_inquisit
 `sphinx`, `manticore`, `king_minos` or `other_rare`), `diana.rare_owner` (`own`,
 `maybe` or `other`), `diana.rare_health` when known and `diana.rare_distance` in
 rounded blocks.
-`diana.lootshare_everyone` (kind, size) fires once when all are safe. Session totals are `diana.rare_own_session` and `diana.rare_kills_session`. They survive
+Session totals are `diana.rare_own_session` and `diana.rare_kills_session`. They survive
 warps and start over with another profile or when the feature is turned off.
 
 Rules can use `diana.rare_dug` (kind), `diana.rare_seen` (kind, owner, distance and
@@ -6047,6 +6060,13 @@ common creature. It shows health, a meter and one warning or a count of other ne
 Labels sit 0.75 blocks above the tag, respect walls and show at most two status details.
 Leaving the Hub, switching servers or disabling the ritual or feature clears the fights.
 Everything stays local. Nothing is sent to the server.
+
+### Siamese Lynx
+
+Only one of the two cats takes damage at a time. The server shows angry villager particles above that one and moves
+them after every hit. **Mark the lynx you can hit** (`lynx`, on) outlines it in green, never through walls, and drops the mark
+a second after the last particle. Two cats closer than 0.2 blocks apart get no mark. Particle, ranges and margin come
+from SBO (`LynxHighlight.kt`, Apache-2.0). Cats are read only after such a particle. Not checked live.
 
 ### Phases and warnings
 
@@ -6307,6 +6327,8 @@ Its death or three consecutive missing reads within 20 blocks end a tracked targ
 stops offering one that nobody has seen for a minute; `!inq` still fills its last point.
 Minos Inquisitor, Sphinx, Manticore and King Minos have their own names.
 Names in `world.diana_rare.extra_names` share the generic “Rare creature” kind.
+
+A shared mob gets a label and, for the nearest one farther than 8 blocks, a line from your body (`line`, on).
 
 ### Received shares
 
@@ -6943,7 +6965,8 @@ a recognised destination use your current island, or are skipped if you have non
 Ordered groups become `<route> 1`, `<route> 2` and so on in list order. Skytils and
 text count as ordered when every label is a distinct positive integer. Replacing a
 route removes its old stops first, including higher numbers. Plain points keep their
-names and replace matching saved names. Repeated names in the paste get suffixes
+names and replace matching saved names. A replaced place keeps its marker type and opacity, and its colour when
+the paste has none. Places disabled in Skyblocker or Skytils arrive hidden, unless the whole group is off. Repeated names in the paste get suffixes
 like ` 2`. All go to the ordinary island store in `waypoints.json`. Two or more
 numbered stops work immediately with ordered routes, laps and the HUD.
 
@@ -6956,7 +6979,7 @@ groups and omit islands. Text also omits colours. Use SBU to keep group informat
 - At most 64 groups, 1,000 points total and 999 stops per ordered group.
 - X and Z within ±30,000,000 and Y from −2,048 to 4,096. Only finite numbers.
 - Formatting and controls stripped, group names limited to 28 characters and points
-  to 32. Colours are opaque. Missing colours use the normal waypoint blue.
+  to 32. SBU shares keep opacity and marker type, other formats come in opaque. Missing colours use the normal waypoint blue.
 
 No new values, triggers, settings, HUD or per-tick work. Existing
 `world.ordered_route` values reflect saved routes. No game text is read.
@@ -7139,7 +7162,7 @@ locations and sends nothing. Turning off a feature's beam still removes it.
 | `race` | Races and Deep Caverns descent |
 | `diana` | Burrows and shared Diana positions |
 | `shared` | Chat coordinates and guide line |
-| `helpers` | Enigma souls, Barn clues and Rift effigies |
+| `helpers` | Souls, clues, effigies and the fixed places of every module: chests, hotspots, crystals, gem veins, shafts, monoliths, pests, visitors, nodes, plants, supplies |
 
 All settings use the prefix `world.waypoint_style.`. Distances are in blocks from the camera.
 

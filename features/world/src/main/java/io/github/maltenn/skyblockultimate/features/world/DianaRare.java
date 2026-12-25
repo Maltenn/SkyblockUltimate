@@ -83,6 +83,7 @@ public final class DianaRare implements Feature {
     public static final Setting<Boolean> LOOTSHARE = Setting.toggle(PREFIX + "lootshare", true);
     public static final Setting<Boolean> LOOTSHARE_ALERT = Setting.toggle(PREFIX + "lootshare_alert", true).more();
     public static final Setting<Double> LOOTSHARE_PERCENT = Setting.number(PREFIX + "lootshare_percent", 1, .1, 10);
+    public static final Setting<Boolean> HIDE_PLAYERS = Setting.toggle(PREFIX + "hide_players", false);
     static final Setting<Boolean> FISHING = Setting.toggle("fishing.lootshare.enabled", true);
     static final ValueKey<Long> DAMAGE = ValueKey.of("diana.lootshare_damage", Long.class);
     static final ValueKey<Long> PROGRESS = ValueKey.of("diana.lootshare_progress", Long.class);
@@ -115,6 +116,7 @@ public final class DianaRare implements Feature {
     private Triggers triggers;
     private Subscription demand, chat, timer, widget;
     private WorldShapes.Handle shapes;
+    private RoomPlayers crowd;
     private record Mark(RareKind kind, Owner owner, Box box, Vec3 label, long hp, long max, int colour, Long share) {}
     private final List<Mark> marks = new ArrayList<>();
     private List<Mark> drawn = List.of();
@@ -139,6 +141,7 @@ public final class DianaRare implements Feature {
         triggers = context.service(Triggers.class);
         hunter = new DianaHunter(context, this::refresh);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        crowd = new RoomPlayers(context, HIDE_PLAYERS);
         kind = context.own(values.publish(KIND));
         owner = context.own(values.publish(OWNER));
         health = context.own(values.publish(HEALTH));
@@ -181,6 +184,7 @@ public final class DianaRare implements Feature {
         }));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> { stop(); refresh(); }));
         context.own(settings.onChange(LOOTSHARE_RING, ignored -> refresh()));
+        context.own(settings.onChange(HIDE_PLAYERS, ignored -> refresh()));
         context.own(values.observe(RITUAL, ignored -> refresh()));
         for (var setting : List.of(ALERT_OWN, TITLE, SOUND, ALERT_OTHER, SOUND_OTHER, ALERT_END,
                 OUTLINE, LABELS, OTHERS, RANGE, HUD, LOOTSHARE, LOOTSHARE_PERCENT, COLOR_OWN, COLOR_MAYBE, COLOR_OTHER))
@@ -205,6 +209,7 @@ public final class DianaRare implements Feature {
     private void stop() {
         if (demand == null) return;
         stopDamage();
+        crowd.leave();
         demand.close();
         chat.close();
         if (timer != null) timer.close();
@@ -369,6 +374,7 @@ public final class DianaRare implements Feature {
         }
         publish(nearest);
         updateCard(settings.get(HUD) ? subject(nearest) : null);
+        crowd(nearest, best);
         if (visible.isEmpty()) {
             draw(List.of());
             return;
@@ -386,6 +392,16 @@ public final class DianaRare implements Feature {
             if (e == nearest) ring = mob.position();
         }
         draw(marks);
+    }
+
+    /** Players in front of the mob, so it can be seen and hit. The box moves a block at a time. */
+    private void crowd(Encounter nearest, double blocks) {
+        if (nearest == null || blocks > settings.get(RANGE) || !settings.get(HIDE_PLAYERS)) {
+            crowd.leave();
+            return;
+        }
+        Vec3 at = nearest.lastPosition();
+        crowd.enter(Box.around(new Vec3(Math.floor(at.x()) + .5, Math.floor(at.y()) - 3, Math.floor(at.z()) + .5), 11, 9));
     }
 
     private boolean shown(Encounter e) {

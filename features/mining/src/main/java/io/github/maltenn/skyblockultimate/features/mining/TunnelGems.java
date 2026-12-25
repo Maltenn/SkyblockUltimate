@@ -27,6 +27,7 @@ import io.github.maltenn.skyblockultimate.api.world.TargetBlock;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
+import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import java.time.InstantSource;
 import java.util.ArrayList;
@@ -105,7 +106,9 @@ public final class TunnelGems implements Feature {
         triggers = context.service(Triggers.class);
         waypoints = context.service(Waypoints.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.category(MarkerLook.HELPERS);
         path = context.own(context.service(WorldShapes.class).add(List.of()));
+        path.category(MarkerLook.HELPERS);
         trail = context.service(WalkedPaths.class).trail();
         ownTrail = context.service(WalkedPaths.class).trail();
         chosenTrail = context.service(WalkedPaths.class).trail();

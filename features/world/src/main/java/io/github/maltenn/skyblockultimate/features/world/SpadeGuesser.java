@@ -159,6 +159,19 @@ final class SpadeGuesser {
     /** Every guess has the same id, so whoever remembers it must forget it here. */
     void onClear(Runnable listener) { cleared = listener; }
 
+    private Runnable silent = () -> {};
+    private int silentCasts;
+
+    /** Runs when three casts in a row, each given its full time, left no trail at all. */
+    void onSilent(Runnable listener) { silent = listener; }
+
+    /** The other blocks an arrow may point at, at most twelve. */
+    List<SpadeCurve.Fit> others() {
+        if (guess == null || guess.chain == null) return List.of();
+        var blocks = guess.chain.blocks();
+        return blocks.subList(1, Math.min(13, blocks.size()));
+    }
+
     private void install(SpadeGuess next) {
         display(next);
         installed.accept(next);
@@ -188,7 +201,11 @@ final class SpadeGuesser {
 
     Burrow refresh(List<Burrow> known, Vec3 player, long since, long now) {
         if (dust != null && shape.finished(now)) closeDust();
-        if (trail != null && trail.finished(now)) close();
+        if (trail != null && trail.finished(now)) {
+            silentCasts = trail.count() > 0 ? 0 : silentCasts + 1;
+            close();
+            if (silentCasts == 3) silent.run();
+        }
         previous = since < 0 ? null : position.look()
                 .map(view -> TrailFit.lookFromAngles(view.yaw(), view.pitch())).orElse(null);
         if (guess == null) return null;
