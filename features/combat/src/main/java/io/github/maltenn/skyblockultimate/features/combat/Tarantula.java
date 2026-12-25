@@ -57,6 +57,7 @@ public final class Tarantula implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        SlayerSidebar.READING.join(context);
         clock = context.service(InstantSource.class);
         settings = context.service(Settings.class);
         alerts = context.service(Alerts.class);

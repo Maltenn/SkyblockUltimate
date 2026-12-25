@@ -27,6 +27,8 @@ public final class ChatFilterRegistry implements ChatFilter {
     private final ClientThread thread;
     private final ErrorSink errors;
     private final List<Entry> filters = new ArrayList<>();
+    /** How many entries at the end of {@link #filters} came through {@link #addLast}. */
+    private int last;
     private final Set<Id> reported = new HashSet<>();
     private final Set<Id> layoutErrors = new HashSet<>();
     private long decorated;
@@ -42,8 +44,19 @@ public final class ChatFilterRegistry implements ChatFilter {
     public Subscription add(Id owner, Filter filter) {
         thread.check("ChatFilter.add");
         Entry entry = new Entry(Objects.requireNonNull(owner), Objects.requireNonNull(filter));
-        filters.add(entry);
+        filters.add(filters.size() - last, entry);
         return () -> filters.remove(entry);
+    }
+
+    @Override
+    public Subscription addLast(Id owner, Filter filter) {
+        thread.check("ChatFilter.addLast");
+        Entry entry = new Entry(Objects.requireNonNull(owner), Objects.requireNonNull(filter));
+        filters.add(entry);
+        last++;
+        return () -> {
+            if (filters.remove(entry)) last--;
+        };
     }
 
     private record Group(Id owner, Folder folder) {}

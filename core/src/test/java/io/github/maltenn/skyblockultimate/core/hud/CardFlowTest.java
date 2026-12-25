@@ -63,6 +63,14 @@ class CardFlowTest {
     }
 
     @Test
+    void aHiddenCardInBetweenDoesNotChangeTheSide() {
+        card(A, 60, 20, Placement.screen(Anchor.TOP_RIGHT, -4, 4));
+        card(B, 0, 0, Placement.below(A, 4));
+        card(C, 40, 20, Placement.below(B, 4));
+        assertEquals(396, settle(Set.of(A, B, C), Set.of()).get(C).right());
+    }
+
+    @Test
     void aStackThatFitsNowhereInOnePieceIsPlacedCardByCard() {
         card(C, 400, 40, Placement.screen(Anchor.TOP_LEFT, 0, 0));
         card(A, 190, 40, Placement.screen(Anchor.TOP_LEFT, 4, 4));
@@ -175,6 +183,28 @@ class CardFlowTest {
         for (int i = 0; i < drawn.size(); i++) {
             for (int j = i + 1; j < drawn.size(); j++) {
                 org.junit.jupiter.api.Assertions.assertFalse(drawn.get(i).intersects(drawn.get(j)), drawn.toString());
+            }
+        }
+    }
+
+    /** Every card of an activity on one screen, as in the editor: in no order do their columns fit. */
+    @Test
+    void aFullScreenOfCardsIsPackedWithoutOverlap() {
+        for (int seed = 0; seed < 40; seed++) {
+            placements.clear();
+            sizes.clear();
+            var random = new java.util.Random(seed);
+            for (int i = 0; i < 20; i++) {
+                Id id = Id.of("card" + i);
+                boolean under = i > 0 && random.nextInt(3) > 0;
+                card(id, 40 + random.nextInt(30), 10 + random.nextInt(15), under ? Placement.below(Id.of("card" + random.nextInt(i)), 4)
+                        : Placement.screen(random.nextBoolean() ? Anchor.TOP_LEFT : Anchor.TOP_RIGHT, 0, 4));
+            }
+            Map<Id, Rect> r = settle(sizes.keySet(), Set.of());
+            for (Id a : r.keySet()) {
+                for (Id b : r.keySet()) {
+                    assertFalse(!a.equals(b) && r.get(a).intersects(r.get(b)), seed + ": " + a + r.get(a) + " " + b + r.get(b));
+                }
             }
         }
     }

@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.everyday.profile;
 
+import io.github.maltenn.skyblockultimate.features.everyday.PetReadings;
 import static io.github.maltenn.skyblockultimate.features.everyday.profile.ProfileCapture.*;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
@@ -80,6 +81,7 @@ public final class ProfileViewer implements Feature {
     public static List<String> names(Settings settings) { return ProfileCommand.names(settings.get(SHEETS)); }
 
     public void activate(FeatureContext ctx) {
+        PetReadings.READING.join(ctx);
         context = ctx;
         settings = ctx.service(Settings.class);
         values = ctx.service(Values.class);

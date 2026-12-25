@@ -628,10 +628,12 @@ class WalkedPathBookTest {
         book.flush();
         var trail = book.trail();
         assertFalse(trail.to(feet(), new Vec3(0, 70, -8)).isEmpty());
+        Files.writeString(folder.resolve("hub.bin.broken"), "kept aside earlier");
         assertTrue(book.forget());
         assertTrue(trail.to(feet(), new Vec3(0, 70, -8)).isEmpty());
         assertEquals(0, book.known());
         assertFalse(Files.exists(AtomicFiles.backupOf(folder.resolve("hub.bin"))));
+        assertFalse(Files.exists(AtomicFiles.brokenOf(folder.resolve("hub.bin"))));
         assertEquals(0, WalkGraph.decode(Files.readAllBytes(folder.resolve("hub.bin"))).size());
         assertFalse(book.forget());
     }

@@ -82,6 +82,8 @@ public final class BossGuide implements Feature {
         }
         for (var over : List.of(BossGuidePatterns.OVER, SplitCues.NECRON.cue())) context.own(chat.on(id, over, ignored -> begin(null)));
         context.own(chat.on(id, SplitCues.END, ignored -> reset()));
+        // A lost run ends with its score alone.
+        context.own(chat.on(id, DungeonStats.TEAM_SCORE, ignored -> reset()));
         for (var line : List.of(BossGuidePatterns.ULTIMATE_READY, BossGuidePatterns.WISH_READY)) {
             context.own(chat.on(id, line, m -> fight.hint.ready(m.group("ability"))));
         }

@@ -169,7 +169,8 @@ public final class CookieAndBits implements Feature {
             if (bits <= 0 || value.isEmpty()) {
                 return List.of();
             }
-            return List.of(new TooltipLine("Coins per Bit: " + Format.coins(value.getAsDouble() / bits),
+            double stack = value.getAsDouble() * Math.max(1, item.count());
+            return List.of(new TooltipLine("Coins per Bit: " + Format.coins(stack / bits),
                     TooltipLine.AQUA));
         }
         return List.of();

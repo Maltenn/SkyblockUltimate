@@ -98,14 +98,18 @@ on the lowest BIN line: `Lowest BIN: 950M · 1d 940M · 3d 925M` (`Prices.averag
 **Price keys** (`Prices.priceKey`, shared with the data repository's script): the SkyBlock id;
 enchanted books with one enchantment `ENCHANTMENT_<NAME>_<LEVEL>` (also the Bazaar product id);
 pets `<TYPE>;<tier index>` (COMMON 0 to MYTHIC 5); runes `<NAME>_RUNE;<level>`; potions
-`POTION_<NAME>;<level>`. `Prices.value(item)` is the Bazaar sell price, else lowest BIN, else NPC.
+`POTION_<NAME>;<level>`; attribute shards `SHARD_<NAME>`, read from the item's name because its data does not say
+which shard it is. `Prices.idForName` also finds shards and single books, which Hypixel's item list does not hold, as
+long as the Bazaar trades them (`ProductNames`). Looting books are the products
+`ENCHANTMENT_LOOTING_NEW_<LEVEL>`: Hypixel can still list the old ones, without orders. `Prices.value(item)` is the Bazaar sell price, else lowest BIN, else NPC.
 Pet leveling asks for `<TYPE>;<tier>+100` and `<TYPE>;<tier>+200` (NEU convention) and shows no profit until the data repository publishes those keys in its prices release ([data PR 4](https://github.com/Maltenn/SkyblockUltimate-Data/pull/4), waiting for Marc). They hold the cheapest pet that is at least that level; pets with a Tier Boost are left out.
 
 ## Item values (prices.valuation)
 
 Search settings for **Ironman** or open Items > Item values. **Automatic** (`auto`) uses NPC
 sell prices on Ironman, Stranded and Bingo, and market prices elsewhere. It remembers the last
-mode across a transfer until the sidebar returns or the profile ID changes. **Market** (`market`)
+mode across a transfer until the sidebar returns or the profile ID changes, and while you visit
+someone, whose sidebar says nothing about your own profile. **Market** (`market`)
 and **NPC only** (`npc`) override profile detection. Explicit feature choices such as instant sell,
 sell order, NPC and experiment buy prices still win.
 
@@ -1248,6 +1252,7 @@ read Hypixel’s instructions. A × marks a lower tier owned alongside a higher 
 shows their combined sale value when all prices are known. Outside the bag, tooltips flag
 ownership and higher tiers, or show the gain and purchase rate for a new item or upgrade.
 Partial scans can miss ownership. Changing the sort or page count starts a fresh scan.
+An accessory seen on two pages (it moved since the older page was read) is ranked once, where it was seen last.
 
 Skyblocker’s AccessoriesHelper.java confirms the grey dye rule. Hypixel supplies the missing
 names (including transferable Rift items), upgrade hints after the long spacer, per-item
@@ -2143,8 +2148,9 @@ strictly less than `sell_ratio` (default 0.5) of the estimated value and the sta
 `sell_min_loss` (default 100,000 coins). Both quotes must be known for this check. For example,
 selling 25 gems worth 5,000 each at 1,000 each loses exactly 100,000 coins and triggers a warning.
 
-The optional input hook checks drops, shift-clicks from inventory and cursor placements in
-recognised menus. Sell Inventory scans player stacks. The salvage button checks staged items.
+The optional input hook checks drops, clicks and shift-clicks on your own items and cursor placements in
+recognised menus: a shop, a salvage menu and a trade take an item on a plain click too. A click that would also
+take the item out of a locked slot asks once, about the more costly of the two. Sell Inventory scans player stacks. The salvage button checks staged items.
 A bulk warning names the first protected item and counts the rest. Repeat the same action within
 3 seconds to proceed. Bulk confirmation requires the same ordered stack identities and counts.
 Rift and visitor menus are excluded. Errors allow input. Check hook availability with `/sbu status`.
@@ -2183,6 +2189,7 @@ cancel out. A one-way withdrawal is negative. These are sack flows, not wallet p
 
 Values are `sacks.last_net`, `sacks.last_change`, `sacks.window_net`, `sacks.session_net`,
 `sacks.net_per_hour` and `sacks.top_items`. Profile changes clear the window and pending batch.
+A warp does not: a summary that comes before the profile is known again counts for the last profile.
 The per-profile tracker counts messages and saves added, removed and net values from priced rows.
 
 **Unverified** until a minute of farming or mining with `/sbu record` confirms 26.4 ShowText,
@@ -2212,6 +2219,9 @@ is unknown the menu reading stays, as at least (+) or in doubt (~). Summaries wi
 sack read before such a gap stays in doubt until reopened, even after a restart. The unknown
 count is for this session. Age measures time since the last menu reading, never since a chat
 change. HUD age updates with the snapshot and hover age when the card is built.
+
+A summary or an opened sack in the seconds after a warp, before the profile is known, waits and is
+counted once the profile is known. Pinned sacks and Sack watch do the same.
 
 Fill uses only entries with known capacity. Compact capacities within 1% of one, two or three
 identical [sack tiers](game/economy-minions.md#sacks) snap to the exact capacity. **≈** marks
@@ -2270,6 +2280,7 @@ Add **Pinned sacks** in `/sbu hud`. The feature is on by default and the card st
 It reads the current profile's saved Sack contents labels into a private copy. Sack menus
 and the hover rows of `[Sacks]` summaries update that copy. Forgetting sacks clears it.
 The feature never writes those labels, opens a sack, clicks or sends anything to the server.
+With Sack contents switched off, the private copy (also Sack watch's) lasts across warps until the game closes.
 
 ### Picking pins
 
@@ -2468,6 +2479,7 @@ It recognizes [lore hints](game-state.md#consumable-lore-hints-371) so new items
 wording need no release. One use spends one item, so the guard quotes the unit price.
 Chat names the item and gives the estimated value, “locked” or “price unknown”.
 Release and right-click again within 3 seconds with the same item and stack count to confirm.
+The game asks twice for one click at a block (block, then item); one confirmation covers both.
 Holding the button after a stop silently blocks repeats until release.
 
 The hook checks `ItemGuard.Action.USE` before the cooldown listener sees the input, so a blocked
@@ -2570,7 +2582,7 @@ An exact amount in coin lore takes priority over the short name. Estimates match
 and storage, including enchantments, gemstones, potato books, Art of War, Recombobulator
 and, with `items.value.stars`, stars and prestige.
 
-A total ending in `+` is incomplete. A leading `~` marks an uncertain net. Missing prices get
+A total ending in `+` is incomplete: an item has no price, or a part on it has none, as in its tooltip. A leading `~` marks an uncertain net. Missing prices get
 a count, names and gold `?` marks. The verdict is informational if missing value could reverse
 the outcome. Otherwise gains and break-even use success, small losses warning and large losses
 danger. NPC-only prices may understate value. The panel flags the largest lowest BIN deviation
@@ -2784,6 +2796,7 @@ on your own island while a minion needs attention.
   island or without the widget. Attention includes grouped counts. `items.minion_status` carries
   `minion`, `tier` and `status` on entering attention, independently of alerts. The same name and
   tier must leave attention for 30 seconds before another notification.
+  Coming back to your island does not report the same minion again until it was seen working.
 
 ### Not verified yet
 
@@ -4043,7 +4056,7 @@ profile rate, Fame × shows the base multiplier. An implausible factor hides for
 
 A Bits purse drop in the Community Shop or Bits Shop, or within ten seconds of closing
 one, adds the difference to the last total. The first purse reading after activation,
-server change or profile change sets a baseline. An ≈ marks a lower bound because Gems
+server change or profile change sets a baseline. The profile id that arrives after a warp keeps it. An ≈ marks a lower bound because Gems
 and City Project contributions are missed. Reopening Booster Cookie replaces the estimate.
 A different rank alone invalidates the total.
 

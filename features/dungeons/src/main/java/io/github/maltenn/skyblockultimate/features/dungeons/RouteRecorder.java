@@ -19,7 +19,7 @@ final class RouteRecorder {
     static final long WARP_MS = 1_000, PEARL_MS = 6_000;
 
     /** @param at the block the feet were in, or the block of a secret */
-    private record Point(String kind, Vec3 at) {
+    private record Point(String kind, Vec3 at, long time) {
         boolean secret() { return !walk() && !kind.equals(RoomRoute.WARP) && !kind.equals(RoomRoute.PEARL); }
         boolean walk() { return kind.equals(RoomRoute.WALK); }
         /** On a block, slab or carpet, not in the middle of a jump. */
@@ -64,7 +64,7 @@ final class RouteRecorder {
 
     void used(String item, boolean sneaking, long now) {
         String kind = switch (item) {
-            case "ASPECT_OF_THE_VOID", "ASPECT_OF_THE_END", "ETHERWARP_CONDUIT", "HYPERION", "ASTRAEA", "SCYLLA", "VALKYRIE" -> RoomRoute.WARP;
+            case "ASPECT_OF_THE_VOID", "ASPECT_OF_THE_END", "ETHERWARP_CONDUIT", "NECRON_BLADE", "HYPERION", "ASTRAEA", "SCYLLA", "VALKYRIE" -> RoomRoute.WARP;
             case "ENDER_PEARL" -> RoomRoute.PEARL;
             default -> "";
         };
@@ -92,7 +92,7 @@ final class RouteRecorder {
             int hops = own.kind.equals(RoomRoute.WARP) && !own.far ? (int) Math.ceil(start.distanceTo(feet) / REACH) : 1;
             for (int i = 1; i <= hops; i++) {
                 double t = i / (double) hops;
-                points.add(new Point(own.kind, start.add((feet.x() - start.x()) * t, (feet.y() - start.y()) * t, (feet.z() - start.z()) * t)));
+                points.add(new Point(own.kind, start.add((feet.x() - start.x()) * t, (feet.y() - start.y()) * t, (feet.z() - start.z()) * t), now));
             }
             thrown.replaceAll(t -> t.kind.equals(RoomRoute.WARP) ? new Throw(t.kind, t.far, t.at, points.size() - 1) : t);
         }
@@ -100,7 +100,7 @@ final class RouteRecorder {
         if (own != null || back && !points.isEmpty() && points.getLast().at.distanceTo(feet) < 1) return;
         if (points.size() >= LIMIT) lost();
         last = feet;
-        points.add(new Point(RoomRoute.WALK, feet));
+        points.add(new Point(RoomRoute.WALK, feet, now));
     }
 
     /** The throw that brought the player here. A pearl is only believed over a distance that nobody runs. */
@@ -139,12 +139,21 @@ final class RouteRecorder {
         return Math.sqrt(x * x + y * y + z * z);
     }
 
-    /** A find, before it is clear whether it is a secret or loot. */
-    void reach(String kind, Vec3 block) {
+    /**
+     * A find, before it is clear whether it is a secret or loot. The game confirms a chest or a lever a moment after the
+     * click, so the find belongs where the player was then: steps and warps since are the way to the next one.
+     */
+    void reach(String kind, Vec3 block, long now) {
         if (find(kind, block) >= 0) return;
         dead = false;
-        points.add(new Point(kind, block));
-        leg = points.size();
+        int near = points.size() - 1;
+        for (int i = near - 1; i >= leg && now - points.get(i + 1).time <= SecretSignals.CONFIRM_MS; i--) {
+            if (points.get(i).at.distanceTo(block) < points.get(near).at.distanceTo(block)) near = i;
+        }
+        int at = Math.max(leg, near + 1);
+        points.add(at, new Point(kind, block, now));
+        leg = at + 1;
+        thrown.replaceAll(t -> t.point < at ? t : new Throw(t.kind, t.far, t.at, t.point + 1));
     }
 
     private int find(String kind, Vec3 block) {

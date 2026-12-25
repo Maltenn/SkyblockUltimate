@@ -4,7 +4,10 @@ import io.github.maltenn.skyblockultimate.api.link.Links;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.event.EventPriority;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
+import io.github.maltenn.skyblockultimate.api.item.WornSnapshot;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.skyblock.Election;
@@ -46,6 +49,7 @@ import java.util.Optional;
 public final class ReplayHarness {
     /** In a {@link CostMeter}: work the game does off the client thread. */
     public static final Id BACKGROUND = Id.of("core.background");
+    private static final Id TESTKIT = Id.of("testkit");
     private final List<String> errors = new ArrayList<>();
     private final List<String> alerts = new ArrayList<>();
     private final List<String> hovers = new ArrayList<>();
@@ -148,6 +152,8 @@ public final class ReplayHarness {
             standard = null;
         }
         kernel.features().refresh();
+        kernel.events().subscribe(TESTKIT, InventorySnapshot.class, EventPriority.NORMAL, scene::items);
+        kernel.events().subscribe(TESTKIT, WornSnapshot.class, EventPriority.NORMAL, scene::items);
         AfterEveryTest.built(this);
     }
 

@@ -7,7 +7,6 @@ import io.github.maltenn.skyblockultimate.core.storage.SaveSlot;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.Executor;
@@ -59,28 +58,29 @@ public final class SettingsPersistence {
 
     /** Reads the file into the store. Call once at startup, before features start. */
     public LoadResult load() {
+        if (!Files.exists(file) && !Files.exists(AtomicFiles.backupOf(file))) {
+            return LoadResult.FRESH;
+        }
+        Optional<byte[]> content;
         try {
-            if (!Files.exists(file) && !Files.exists(AtomicFiles.backupOf(file))) {
-                return LoadResult.FRESH;
-            }
-            Optional<byte[]> main = readIfReadable(file);
-            Optional<byte[]> content = main.isPresent() ? main : readIfReadable(AtomicFiles.backupOf(file));
+            content = saves.read(file, bytes -> SettingsStore.isReadable(new String(bytes, UTF_8)));
             if (content.isEmpty()) {
-                keepAside();
-                problems.accept("Settings could not be read and were reset to defaults. The old file was kept as "
-                        + brokenFile().getFileName());
+                Path kept = saves.setAside(file);
+                problems.accept("Settings could not be read and were reset to defaults."
+                        + (kept == null ? "" : " The old file was kept as " + kept.getFileName()));
                 return LoadResult.UNREADABLE;
             }
-            store.loadJson(new String(content.get(), UTF_8));
-            if (main.isEmpty()) {
-                problems.accept("The settings file was damaged; the previous version was restored");
-                return LoadResult.LOADED_FROM_BACKUP;
-            }
-            return LoadResult.LOADED;
         } catch (IOException e) {
+            // Perhaps another program holds it. It stays, and the first save keeps it aside.
             problems.accept("Settings could not be read: " + e);
             return LoadResult.UNREADABLE;
         }
+        store.loadJson(new String(content.get(), UTF_8));
+        if (saves.unused(file) || !Files.exists(file)) {
+            problems.accept("The settings file was damaged; the previous version was restored");
+            return LoadResult.LOADED_FROM_BACKUP;
+        }
+        return LoadResult.LOADED;
     }
 
     /** Call once per client tick. Starts a save when changes have settled. */
@@ -111,26 +111,5 @@ public final class SettingsPersistence {
         dirty = false;
         quietTicks = 0;
         return store.toJson().getBytes(UTF_8);
-    }
-
-    /** A file that cannot be read (another program holds it) counts as a damaged one: the backup is next. */
-    private static Optional<byte[]> readIfReadable(Path path) {
-        byte[] bytes;
-        try {
-            bytes = Files.readAllBytes(path);
-        } catch (IOException e) {
-            return Optional.empty();
-        }
-        return SettingsStore.isReadable(new String(bytes, UTF_8)) ? Optional.of(bytes) : Optional.empty();
-    }
-
-    private Path brokenFile() {
-        return file.resolveSibling(file.getFileName() + ".broken");
-    }
-
-    private void keepAside() throws IOException {
-        if (Files.exists(file)) {
-            Files.copy(file, brokenFile(), StandardCopyOption.REPLACE_EXISTING);
-        }
     }
 }

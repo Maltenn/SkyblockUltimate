@@ -211,6 +211,51 @@ class HudEditorTest {
         assertTrue(layout.at(null, purse).isPresent(), "the drag still lands");
     }
 
+    /** Two defaults on one corner: the second made room. What is dropped under it hangs on where it is drawn. */
+    @Test
+    void aCardDroppedUnderOneThatMadeRoomStaysThere() {
+        Id clock = catalog.add("clock", 60, 10, Placement.screen(Anchor.TOP_LEFT, 10, 10));
+        Rect parent = editor.rects().get(clock);
+        assertEquals(new Rect(10, 24, 60, 10), parent);
+        drag(15, 105, 16, 40, Modifiers.NONE);
+        assertEquals(new Placement.Target.Widget(clock), layout.at(null, bits).orElseThrow().placement().target());
+        assertEquals(parent, editor.rects().get(clock), "nobody else moves");
+        assertEquals(new Rect(10, 34, 40, 10), editor.rects().get(bits));
+        editor.key(new KeyEvent(Key.DOWN, Modifiers.NONE));
+        assertEquals(new Rect(10, 35, 40, 10), editor.rects().get(bits));
+    }
+
+    @Test
+    void theCanvasPutsACardWhoseUpperNeighbourIsAwayWhereTheHudDoes() {
+        Id gone = Id.of("gone");
+        catalog.away.put(gone, new WidgetCatalog.Away(gone, Placement.screen(Anchor.TOP_LEFT, 200, 60)));
+        Id under = catalog.add("under", 40, 10, Placement.below(gone, 4));
+        assertEquals(new Rect(200, 64, 40, 10), editor.rects().get(under));
+        assertFalse(editor.onCanvas(gone));
+        editor.select(under);
+        editor.key(new KeyEvent(Key.RIGHT, Modifiers.NONE));
+        assertEquals(new Rect(201, 64, 40, 10), editor.rects().get(under));
+        // Under a card that takes turns: under the place it shares.
+        catalog.places.put(bits, purse);
+        Id last = catalog.add("last", 40, 10, Placement.below(bits, 4));
+        assertEquals(new Rect(10, 24, 40, 10), editor.rects().get(last));
+    }
+
+    @Test
+    void aCardThatTakesTurnsHasItsOwnShowAndAResetBringsAllBack() {
+        catalog.places.put(bits, purse);
+        editor.select(bits);
+        editor.toggleShow(bits);
+        assertEquals(io.github.maltenn.skyblockultimate.api.hud.Show.WHEN_ACTIVE, editor.show(bits));
+        assertEquals(io.github.maltenn.skyblockultimate.api.hud.Show.ALWAYS, editor.show(purse));
+        editor.toggleHidden();
+        assertTrue(editor.off(purse));
+        editor.resetSelected();
+        assertFalse(editor.entry(bits).hidden() || editor.entry(purse).hidden());
+        editor.undo();
+        assertTrue(editor.off(purse));
+    }
+
     @Test
     void attachingRefusesCycles() {
         assertTrue(editor.attachBelow(bits, purse));
@@ -532,6 +577,21 @@ class HudEditorTest {
         editor.key(new KeyEvent(Key.A, Modifiers.CTRL));
         assertFalse(editor.selection().contains(notices));
         editor.resetAll();
+    }
+
+    /** A later version of the mod gives the card another place: what the player switched must not hold it at the old one. */
+    @Test
+    void hidingAndShowingACardDoesNotPinItsPlace() {
+        editor.select(purse);
+        editor.toggleHidden();
+        editor.toggleHidden();
+        Placement moved = Placement.screen(Anchor.TOP_RIGHT, -20, 40);
+        catalog.moveDefault(purse, moved);
+        assertEquals(moved, editor.entry(purse).placement());
+        // The same card once the player moved it.
+        layout.put(null, purse, editor.entry(purse).withPlacement(Placement.screen(Anchor.TOP_LEFT, 30, 30)));
+        catalog.moveDefault(purse, Placement.screen(Anchor.TOP_RIGHT, -8, 8));
+        assertEquals(Placement.screen(Anchor.TOP_LEFT, 30, 30), editor.entry(purse).placement());
     }
 
     @Test

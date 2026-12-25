@@ -139,6 +139,30 @@ class DianaCrownTest {
         assertEquals(4, gains.size());
     }
 
+    /** Live the helmet is read as soon as you land, the profile id seconds later, and the count then waits for a kill. */
+    @Test
+    void firstGainAfterAWarpCountsAlthoughTheProfileComesLate() {
+        String id = "00000000-0000-0000-0000-000000000001";
+        game.warp("mini1A", "hub", "Apple", id);
+        wear(100);
+        wear(150);
+        assertEquals(1, gains.size());
+        helmet.clear();
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        location("mini2B", "hub");
+        wear(150);
+        game.accept(new Facts.Chat(GameText.of("You are playing on profile: Apple"), false, List.of()));
+        game.accept(new Facts.Chat(GameText.of("Profile ID: " + id), false, List.of()));
+        assertEquals(1, gains.size());
+        assertEquals(150L, value("coins").orElseThrow());
+        wear(170);
+        assertEquals(2, gains.size());
+        assertEquals(20L, gains.getLast().get("coins"));
+        assertEquals(70L, value("total").orElseThrow());
+        assertTrue(values.get(CARD).isPresent());
+    }
+
     @Test
     void profilesAndRitual() {
         var ritual = values.publish(ValueKey.of("mayor.perk.mythological_ritual.active", Boolean.class));

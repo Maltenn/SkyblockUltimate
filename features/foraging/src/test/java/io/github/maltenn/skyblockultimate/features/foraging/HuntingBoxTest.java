@@ -268,4 +268,29 @@ class HuntingBoxTest {
         valuation(Valuation.NPC);
         assertEquals(20L, values.get(VALUE).orElseThrow());
     }
+
+    @Test void aBoxOpenedBeforeTheProfileIsKnownIsRead() {
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "hub", null));
+        second();
+        assertTrue(reads.isEmpty());
+        profile(1);
+        assertEquals(1, reads.size());
+        assertTrue(draw(-1, false).contains("Hunting Box"));
+        assertTrue(mark(10).isPresent());
+        profile(2);
+        assertEquals(1, reads.size(), "not taken over by another profile");
+        assertEquals(0L, values.get(SHARDS).orElseThrow());
+    }
+
+    @Test void aBoxClosedBeforeTheProfileIsKnownIsNotRead() {
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "hub", null));
+        second();
+        game.accept(new Facts.MenuClosed(1));
+        profile(1);
+        assertTrue(reads.isEmpty());
+    }
 }

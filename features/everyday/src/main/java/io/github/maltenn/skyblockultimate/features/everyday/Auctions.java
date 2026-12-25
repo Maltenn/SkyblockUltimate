@@ -220,9 +220,15 @@ public final class Auctions implements Feature {
             if (bid == null || bid.stale(now)) bid = new AuctionBid(item);
             State previous = bid.state;
             if (!bid.read(slot, menu.type(), now)) continue;
-            bids.put(item, bid);
             changed = true;
-            if (bid.state == State.EXPIRED && previous != State.EXPIRED && settings.get(SOLD)) {
+            boolean expired = bid.state == State.EXPIRED && previous != State.EXPIRED;
+            // An auction page can be anybody's. Your own expired ones are in Manage Auctions.
+            if (expired && menu.type().equals("auction_view")) {
+                bids.remove(item);
+                continue;
+            }
+            bids.put(item, bid);
+            if (expired && menu.type().equals("manage_auctions") && settings.get(SOLD)) {
                 alerts.chat("Auction expired: " + item);
             }
         }

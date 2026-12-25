@@ -170,8 +170,12 @@ export class PartyLobby extends DurableObject {
       return refuse(429, 'too_many_requests');
     }
     if (known) {
-      // Withdrawn a moment ago: back on the leader's list, without ringing them a second time.
-      this.sql.exec("UPDATE requests SET state = 'waiting', hidden = ? WHERE listing_id = ? AND uuid = ?", shadow ? 1 : 0, listingId, player.uuid);
+      // Withdrawn a moment ago: back on the leader's list, without ringing them a second time. It waits its full
+      // time again; with the old one it could be dropped a second later.
+      this.sql.exec(
+        "UPDATE requests SET state = 'waiting', hidden = ?, at = ? WHERE listing_id = ? AND uuid = ?",
+        shadow ? 1 : 0, Date.now(), listingId, player.uuid,
+      );
       return done;
     }
     const t = Date.now();

@@ -96,6 +96,7 @@ public final class Carnival implements Feature {
 
     @Override
     public void activate(FeatureContext ctx) {
+        MayorPerks.READING.join(ctx);
         context = ctx;
         values = ctx.service(Values.class);
         settings = ctx.service(Settings.class);
@@ -225,9 +226,9 @@ public final class Carnival implements Feature {
             return;
         }
         calendar();
-        if (!was && !quiet && identified && settings.get(SHOW_TICKETS) && book.remind(today)) {
+        if (!was && !quiet && identified && book.remind(today)) {
             save();
-            line("Daily Carnival Tickets ready at the Carnival Leader");
+            if (settings.get(SHOW_TICKETS)) line("Daily Carnival Tickets ready at the Carnival Leader");
             fire("tickets_ready", Map.of());
         }
         if (run.sidebar(sky.sidebar().lines(), clock.millis())) started(quiet);

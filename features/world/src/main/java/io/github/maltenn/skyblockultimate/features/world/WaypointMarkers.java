@@ -35,13 +35,19 @@ public final class WaypointMarkers implements Feature {
         Settings settings = context.service(Settings.class);
         WorldShapes.Handle shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         shapes.category(MarkerLook.PERSONAL);
-        Runnable redraw = () -> shapes.set(shapes(values.get(SkyblockValues.ISLAND), waypoints,
+        Runnable redraw = () -> shapes.set(shapes(place(values), waypoints,
                 settings.get(BEAMS), values.get(OrderedRoute.ROUTES).isPresent()));
         redraw.run();
         context.own(waypoints.onChange(redraw));
         context.own(values.observe(OrderedRoute.ROUTES, ignored -> redraw.run()));
         context.own(values.observe(SkyblockValues.ISLAND, island -> redraw.run()));
+        context.own(values.observe(SkyblockValues.GUEST, guest -> redraw.run()));
         context.own(settings.onChange(BEAMS, v -> redraw.run()));
+    }
+
+    /** Empty on another player's island or Garden: the waypoints kept for it mark places on your own. */
+    static Optional<String> place(Values values) {
+        return values.get(SkyblockValues.ISLAND).filter(id -> !values.get(SkyblockValues.GUEST).orElse(false));
     }
 
     static List<Shape> shapes(Optional<String> island, Waypoints waypoints, boolean beams) {

@@ -739,8 +739,14 @@ public final class RenderLimitHook {
         if (prop && first(COUNTED_PROPS, id)) propsHidden++;
         if (ending && first(COUNTED_SCENE, id)) sceneHidden++;
         if (VERDICTS.size() >= CLUTTER_CAP) VERDICTS.clear();
-        VERDICTS.put(id, (byte) (prop || ending ? 2 : 1));
-        return prop || ending;
+        boolean hide = prop || ending;
+        if (settled(hide, entity.tickCount)) VERDICTS.put(id, (byte) (hide ? 2 : 1));
+        return hide;
+    }
+
+    /** The name, head or stack of a new entity can come a few packets after it. */
+    static boolean settled(boolean hide, int age) {
+        return hide || age >= 10;
     }
 
     private static boolean skipDisplay(Display.ItemDisplay display) {

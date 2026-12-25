@@ -27,6 +27,7 @@ import io.github.maltenn.skyblockultimate.domain.guide.RecordingGuide;
 import io.github.maltenn.skyblockultimate.domain.playtest.Playtest;
 import io.github.maltenn.skyblockultimate.domain.playtest.PlaytestLog;
 import io.github.maltenn.skyblockultimate.domain.playtest.PlaytestScript;
+import io.github.maltenn.skyblockultimate.platform.chat.PressOnce;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -86,6 +87,7 @@ final class PlaytestHost {
     private KeyMapping nextKey;
     private KeyMapping backKey;
     private KeyMapping markKey;
+    private final PressOnce nextOnce = new PressOnce(), backOnce = new PressOnce(), markOnce = new PressOnce();
     private Runnable flagOutside = () -> { };
 
     private final Kernel kernel;
@@ -172,9 +174,9 @@ final class PlaytestHost {
 
     /** Called once per tick: the keys, and the mic chip when the microphone goes quiet. */
     void tick() {
-        boolean next = consume(nextKey);
-        boolean back = consume(backKey);
-        boolean mark = consume(markKey);
+        boolean next = consume(nextKey, nextOnce);
+        boolean back = consume(backKey, backOnce);
+        boolean mark = consume(markKey, markOnce);
         if (mark) {
             flag();
         }
@@ -202,12 +204,12 @@ final class PlaytestHost {
         }
     }
 
-    private static boolean consume(KeyMapping key) {
+    private static boolean consume(KeyMapping key, PressOnce once) {
         boolean pressed = false;
         while (key != null && key.consumeClick()) {
             pressed = true;
         }
-        return pressed;
+        return key != null && once.fresh(pressed, Minecraft.getInstance().gui.screen() != null, () -> PressOnce.down(key));
     }
 
     /** Starts (or restarts) a run over one area, or the whole route with an empty id; optional steps on request. */

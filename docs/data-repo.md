@@ -111,7 +111,8 @@ commits on `main`, so it only grows (never force-push `main`).
    index, unpack with a 4 MiB limit, parse. Then write the cache (index last) and hand out the
    new `GameData`.
 3. **Per data set**, a file that fails parsing or a schema version the mod cannot read keeps that
-   data set's previous copy; the others still update. Problems go to the debug report.
+   data set's previous copy; the others still update. Problems go to the debug report. The release before the
+   bad one is then kept beside the new one (`whole-*`), so the previous copy is still there after a restart.
 4. **Apply on the client thread**: `GameData.directivesFor(modVersion, today)` gives the kill
    switch entries, pattern overrides and notices for this version.
    - Kill switch: `KillSwitchApplier.apply(...)` overrides `<feature>.enabled` to off in memory

@@ -186,6 +186,14 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         }
     }
 
+    /** Every card builds its content again. A card may read settings, and those are not reactive values. */
+    public void invalidateAll() {
+        for (Slot slot : slots.values()) {
+            slot.dirty = true;
+            slot.previewDirty = true;
+        }
+    }
+
     @Override
     public Subscription add(HudWidget widget, java.util.function.Consumer<Boolean> visibility) {
         clientThread.check("Hud.add");
@@ -196,7 +204,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         slot.visibility = visibility;
         slots.put(widget.id(), slot);
         if (!widget.system()) {
-            known.put(widget.id(), new Known(widget.id(), widget.settings(), widget.shownByDefault(),
+            known.put(widget.id(), new Known(widget.id(), widget.place(), widget.settings(), widget.shownByDefault(),
                     defaultLayout(widget)));
         }
         order.add(slot);
@@ -240,6 +248,9 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         return places;
     }
 
+    /** Where absent cards that others are placed against would be, since the last resolve. */
+    private Map<Id, Placement> standIns = Map.of();
+
     /** What is placed under this id: a card, or whose turn it is there. Null when it is no place of its own. */
     private Seat seat(Id id) {
         Slot slot = focus == null && places().containsKey(id) ? fronts.get(id) : slots.get(id);
@@ -251,6 +262,10 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         Seat seat = seat(id);
         if (seat != null) {
             return seat.entry.placement();
+        }
+        Placement away = standIns.get(id);
+        if (away != null) {
+            return away;
         }
         Slot slot = slots.get(id);
         return slot == null ? null : slot.entry.placement();
@@ -819,14 +834,13 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             }
             seats.add(front.seat.of(place, front.entry.withPlacement(entryFor(place, front, context).placement())));
         }
+        StandIns away = standIns(context);
+        standIns = away.placements();
         // A card that shows nothing matters only while it fades and as the spot another one is placed against.
         for (int i = 0; i < seats.size(); i++) {
             Seat seat = seats.get(i);
             if (!seat.slot.gone || clock != null && presence(seat.slot) > 0) {
-                while (seat != null && !seat.needed) {
-                    seat.needed = true;
-                    seat = seat.entry.placement().target() instanceof Placement.Target.Widget(Id above) ? seat(above) : null;
-                }
+                need(seat);
             }
         }
         seats.removeIf(seat -> {
@@ -854,6 +868,10 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 asleep.add(seat.id);
             }
         }
+        for (Id id : standIns.keySet()) {
+            sizes.put(id, Size.ZERO);
+            asleep.add(id);
+        }
         Map<VanillaElement, Rect> vanilla = new HashMap<>();
         vanillaGui.forEach((k, v) -> vanilla.put(k, space.toLayout(v)));
         Rect screen = space.screen();
@@ -870,7 +888,10 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                     free.add(seat.id);
                 }
             }
-            CardFlow.settle(rects, List.copyOf(sizes.keySet()), this::placementOf, free, loose,
+            free.addAll(away.untouched());
+            List<Id> settled = new ArrayList<>(away.order());
+            settled.retainAll(sizes.keySet());
+            CardFlow.settle(rects, settled, this::placementOf, free, loose,
                     keepClear.stream().map(vanilla::get).filter(Objects::nonNull).toList(), screen);
         }
         if (focus != null) {
@@ -945,6 +966,39 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         seats.clear();
     }
 
+    /** Hidden cards at the places of absent ones that others are placed against. */
+    private StandIns standIns(Id context) {
+        // Shared places come last, as they make room for all the others.
+        Map<Id, Seat> shown = new LinkedHashMap<>();
+        for (int i = 0; i < seats.size(); i++) {
+            Seat seat = seats.get(i);
+            if (focus != null || !places().containsKey(seat.id)) {
+                shown.put(seat.id, seat);
+            }
+        }
+        for (int i = 0; i < seats.size(); i++) {
+            shown.putIfAbsent(seats.get(i).id, seats.get(i));
+        }
+        return StandIns.of(shown, id -> shown.get(id).entry.placement(), this, id -> placed(id, context));
+    }
+
+    /** Keeps a card and all it is placed against, also through the places of absent cards. */
+    private void need(Seat first) {
+        Seat seat = first;
+        while (seat != null && !seat.needed) {
+            seat.needed = true;
+            Placement at = seat.entry.placement();
+            seat = null;
+            for (int guard = 0; seat == null && at != null && guard <= standIns.size(); guard++) {
+                if (!(at.target() instanceof Placement.Target.Widget(Id above))) {
+                    break;
+                }
+                seat = seat(above);
+                at = standIns.get(above);
+            }
+        }
+    }
+
     /**
      * Cards stacked on each other (one placed straight above or below another at the same
      * horizontal anchor and scale) that are nearly as wide as the widest take its width, so they have one
@@ -1000,12 +1054,17 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     /** Shared places use the front card for the warning exemption. */
     private WidgetLayout entryFor(Id id, Slot owner, Id context) {
         if (!held || alert(owner) || owner.alert) {
-            return layout.effective(id, context).orElseGet(() -> defaultLayout(id));
+            return layout.effective(id, context).map(e -> e.at(() -> defaultPlacement(id))).orElseGet(() -> defaultLayout(id));
         }
-        return layout.effectiveHeld(id, context, replaceHeld).orElseGet(() -> {
+        return layout.effectiveHeld(id, context, replaceHeld).map(e -> e.at(() -> defaultPlacement(id))).orElseGet(() -> {
             WidgetLayout fallback = defaultLayout(id);
             return replaceHeld ? fallback.withHidden(true) : fallback;
         });
+    }
+
+    /** Where the player put a card that is not here now, if anywhere. */
+    private Optional<WidgetLayout> placed(Id id, Id context) {
+        return held ? layout.effectiveHeld(id, context, replaceHeld) : layout.effective(id, context);
     }
 
     /** Applies the user's style changes on top of the widget's own element tree. */
@@ -1037,7 +1096,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     }
 
     /** A card that was added this session: who owns it and how it starts. */
-    record Known(Id id, Id feature, boolean shownByDefault, WidgetLayout layout) {
+    record Known(Id id, Id place, Id feature, boolean shownByDefault, WidgetLayout layout) {
     }
 
     /** The one card of a feature: the one with its id, else its only one. */
@@ -1083,16 +1142,24 @@ public final class HudRuntime implements Hud, WidgetCatalog {
 
     @Override
     public Placement defaultPlacement(Id widget) {
-        return slot(widget).widget.defaultPlacement();
+        return defaultLayout(widget).placement();
+    }
+
+    @Override
+    public Optional<Away> away(Id widget) {
+        return Optional.ofNullable(known.get(widget)).map(card -> new Away(card.place(), card.layout().placement()));
     }
 
     @Override
     public WidgetLayout defaultLayout(Id widget) {
-        return defaultLayout(slot(widget).widget);
+        WidgetLayout own = defaultLayout(slot(widget).widget);
+        // A place whose own card is away: where that card starts, not where the one with the turn would.
+        return slots.containsKey(widget) || !known.containsKey(widget) ? own
+                : WidgetLayout.byDefault(known.get(widget).layout().placement()).withHidden(own.hidden());
     }
 
     private WidgetLayout defaultLayout(HudWidget widget) {
-        return WidgetLayout.of(widget.defaultPlacement()).withHidden(!widget.shownByDefault() && !everyCard);
+        return WidgetLayout.byDefault(widget.defaultPlacement()).withHidden(!widget.shownByDefault() && !everyCard);
     }
 
     @Override

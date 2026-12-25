@@ -59,7 +59,7 @@ details key to see the full breakdown.
 - Adjust `poison_min` (0–2048) and `arrow_min` (0–2880) independently. Zero still warns
   for missing poison. The arrow threshold applies only in Kuudra and leaves Quiver's own alert alone.
 - The default `scope` is `kuudra`. Choose `bow_held` to also see the card and poison
-  warnings elsewhere with a bow held. Switching back to the bow won't repeat a warning.
+  warnings elsewhere with a bow held. Switching back to the bow or warping won't repeat a warning.
   Restocking to the threshold re-arms the low warning. Running out gives a separate warning.
 - Turn off `prerun_check` to skip the arrival check, or enable `prerun_summary` to get
   the chat breakdown even when stocked. Toggle `title`, `sound` and `hud` separately.
@@ -165,7 +165,8 @@ Widgets and rules can read these values. All clear on exit.
 - `combat.kuudra_boss_max_exact` indicates whether the client maximum covers the run peak.
   `combat.kuudra_boss_percent` and `combat.kuudra_boss_distance` (metres to the box centre)
   have one decimal place. `combat.kuudra_boss_seen` reports the current scan and
-  `combat.kuudra_tier` is 1–5 when known.
+  `combat.kuudra_tier` is 1–5 when known. With this feature off, the other Kuudra features
+  and the daily quests read the tier from the sidebar themselves.
 - `combat.kuudra_boss_spotted` fires once per run with `distance` and `tier`.
   `combat.kuudra_boss_step` fires once each at 75, 50, 25 and 10 percent, including
   skipped steps, with `percent` (the step), `health` and `tier`. Both use -1 for unknown tier.
@@ -602,7 +603,8 @@ A complete Paid view arms a ten-second window for one matching key to leave inve
 The first inventory after travel sets the baseline. An affordability failure cancels
 the pending key check. A later “Already opened!” also confirms a previously offered
 chest and is required for Free. Opening old history alone counts nothing. Each kind
-counts once per run. The session survives travel. Expand the card for the tier's
+counts once per run. The session survives travel, and `/sbu tracker reset combat.kuudra_profit`
+starts a new one. Expand the card for the tier's
 lifetime total and best on this profile.
 
 `card`, `panel`, `slot_marks`, `essence` and `pet_bonus` start on. The card itself waits hidden
@@ -653,7 +655,8 @@ See [Arachne](#arachne-639-combatarachne) for the altar countdown, fight phases 
 - In the Spider's Den, Broodmother shows the estimated earliest and latest spawn times left
   in the current stage. The window starts when you first see that stage, so joining midway can
   overestimate the wait. Arachne appears on the final Calling or Crystal message, counts down
-  about 20 or 40 seconds and stays until one minute after defeat. At zero the card assumes
+  about 20 or 40 seconds and stays until one minute after defeat. Without a defeat it goes when she
+  gets bored, at the next summoning, or after eleven minutes. At zero the card assumes
   she's alive. Only her first boss message confirms the spawn for alerts. What she says while
   the countdown runs does not count, except her two arrival lines. Her last words do not either.
 - In The End, the Protector shows progress out of five stages. Zealot kills set the pace.
@@ -943,8 +946,8 @@ median and remove the approximate marker. An awakening alone shows an unknown-ki
 of 19–37 seconds and teaches nothing. Timers expire ten seconds past the upper bound.
 Server, island and profile changes discard the encounter silently.
 
-The arrival speech starts the clock, and so does any other boss line when no countdown runs.
-Awakening lines and her last words never start a fight.
+The arrival speech starts the clock, and so does any other boss line when no countdown runs, but such a
+line only gives a lower bound: she talks through the whole fight. Awakening lines and her last words never start a fight.
 A first sighting alone shows a lower bound (≥) and cannot set a record. Placement identifies
 the kind, then arrival speech, then the tag. Levels 500 and 143 or at least 100k maximum HP
 indicate Crystal. Calling includes levels 300 and 87. Runic means 80k or 400k maximum HP
@@ -1504,7 +1507,7 @@ quantity and Hero widget still need recordings.
 Progress alone does not start it: who is halfway through a quest is busy with it. It ends when you are there (5 blocks, 10 for a
 miniboss or fish), when nothing is left to do or claim there, on a new day, when you leave or change servers, and after two minutes
 without coming nearer. While [another guide](#one-line-at-a-time) leads, mark and names stay without a line, and the two minutes wait. A quest that gets ready on the way to another turns the guide to the board. It stays out while the
-rescue mission guide is active and in the Matriarch's belly, and leaves out a miniboss that `combat.crimson_minibosses` knows is dead.
+rescue mission guide is active and in the Matriarch's belly, where the two minutes wait too, and leaves out a miniboss that `combat.crimson_minibosses` knows is dead.
 
 **The other open places** (`others`) get their name and distance while the way shows, half as strong and without a beam or line: up to
 three, quests before minibosses, nearest first. A miniboss outside a quest is named while it can still give reputation today and is not
@@ -1546,6 +1549,7 @@ Talk to the Rescue Recruiter to show the card and a distance beam at the Underco
 The reputation header supplies your faction. If unknown, a recruiter within 16 blocks
 identifies it. The Rescue menu supplies the circled tier from any slot. Faction and
 tier are remembered per profile. Completion or a new UTC day clears the tier.
+A route already under way keeps it until the mission ends.
 Missing information gets a short tab or menu hint.
 
 With [walked paths](#walked-paths-worldwalked_paths) on, a line along known ground leads to the agent too, until the briefing.
@@ -2265,6 +2269,8 @@ the value observer. The card cannot identify which buff caused a Ferocity gain.
   shows while the HUD details key (Left Alt) is held and in the editor. It fades after 10 s
   without quest progress, a kill, a new quest, a boss hit or a drop (design-system.md, "When active").
 - A title and a warning sound when the boss spawns (setting `combat.slayer.spawn_alert`).
+- `slayer.boss`, `slayer.progress` and `slayer.xp_current` stay when the card is off, as the other slayer
+  features follow your quest through them.
 - Values for your own widgets and rules: `slayer.boss`, `slayer.progress`, `slayer.bosses_session`,
   `slayer.bosses_per_hour`, `slayer.average_seconds`. Triggers: `slayer.boss_spawned` (field `boss`)
   and `slayer.boss_slain` (fields `boss`, `seconds`). Kill counts are kept per profile (tracker
@@ -2614,7 +2620,8 @@ details key for coins per boss, income by source, fees and the best tier by net 
 net, their kills and per-boss results, the total and fight rate. A `~` marks missing prices.
 Reset the shared session with `/sbu tracker reset slayer`. Profile totals survive a reset.
 
-- Rare drops count during a shown quest and for 15 seconds after a kill. Positive sack hover
+- Rare drops count during a shown quest and for 15 seconds after a kill. `You dug out` and
+  `You dropped` lines (Diana, Crop Fever) are left out. Positive sack hover
   rows count during a quest and briefly after a kill or failure, anywhere. No hover means no
   estimate. Both sources use the item's Bazaar sell price, lowest BIN or NPC fallback.
   Unpriced loot adds zero coins but still counts toward token quantities where applicable.
@@ -2695,7 +2702,8 @@ Only `NICE! SLAYER BOSS SLAIN!` confirms a kill. A death of the latest body up t
 seconds before that message supplies the finish time. A replacement body keeps the original
 start and discards the earlier death. Failure, a missing quest for over five seconds, a
 different tier or boss, a server or profile change, or switching the feature off cancels timing.
-Auto-Slayer can arm the next fight immediately. Comparisons use milliseconds.
+Auto-Slayer can arm the next fight immediately. Comparisons use milliseconds. After the kill message the
+falling body and a sidebar that still says `Slay the boss!` start no new fight.
 
 ##### Settings
 
@@ -2746,7 +2754,8 @@ including zero. A level-up subtracts one if possible. An empty opening frame cha
 
 Returning to the Hub gives one reminder per waiting line per session. Entering the Rift
 also checks Vampire. After a kill, failure or cancellation the card counts seconds without
-a quest. A new quest in chat or fresh sidebar progress cancels the reminder, giving
+a quest. `Boss slain!` in the sidebar (SkyHanni SlayerApi.kt) is no quest, and claiming that boss does not
+remind again. A new quest in chat or fresh sidebar progress cancels the reminder, giving
 Auto-Slayer time to restart. Dungeons and Kuudra suppress the quest reminder.
 
 With a Batphone or Abiphone in your inventory the hint suggests calling Maddox. A call
@@ -2801,7 +2810,8 @@ cooldown. Time an Auto-Slayer restart to tune `delay_seconds`.
 - **Wrong area.** The Slayer card shows where to go. One local line appears per boss and
   island each session. The sidebar area takes priority over the tab area. An unknown area
   or a stale area from another island falls back to the island. In the Hub, for example,
-  an unknown area rules out Tarantula but leaves Revenant and Sven undecided.
+  an unknown area rules out Tarantula but leaves Revenant and Sven undecided. A slain boss
+  that waits to be claimed has no wrong area.
 - **Wrong target.** Two kills in 30 seconds from another Slayer line with no progress
   prompt a warning. Mob names come from observed tags and the names `slayer_mobs` learned
   when your own quests advanced. A name shared with your current line is allowed.
@@ -2990,7 +3000,8 @@ players. Learning stays in memory and resets on context changes. Your chat name 
 over the nearest named mob seen in the past two seconds. Unknown contents display as **Mob**.
 
 After three samples the timer uses the median of the last 20 stand lifetimes in this context,
-limited to 2–15 seconds. Lifetimes outside 1–30 seconds are discarded. A disappearance counts
+limited to 2–15 seconds. Lifetimes outside 1–30 seconds are discarded, and so is a cocoon first
+read more than 20 ticks after it appeared: its timer starts from its real age. A disappearance counts
 as a hatch only when a same-name mob appears within three blocks within one second.
 
 #### Settings
@@ -3370,6 +3381,8 @@ disappearing and whether area weapons end every track within the three-second gr
 - Values `fishing.caught_session`, `fishing.caught_per_hour`, `fishing.since_rare`,
   `fishing.last_rare`, `fishing.trophy_total`, `fishing.trophy_last`, `fishing.active`; trigger
   `fishing.trophy` (`fish`, `tier`, `first`).
+- `fishing.active` (a cast or a counted catch in the last three minutes) stays when the panel is off, as the
+  other fishing cards and alerts follow it.
 - Casting shows the panel. The Caught row shows `!!!` during a bite.
 
 #### Bite alert (#262)
@@ -3551,7 +3564,8 @@ Never synced also prompts a visit. `catch_line` defaults to `count` for running 
 tier, count), `trophy.rank_ready` (rank, progress, goal) only on a qualifying catch,
 `trophy.complete` on reaching 72 cells, and `trophy.synced` (changed fish count) once per
 changed menu opening. Rank alerts give a title and level-up sound, completion a rare sound.
-The original tracker owns first-tier and Diamond titles.
+The original tracker owns first-tier and Diamond titles. A tier read at Odger is known there too, so
+catching it again is not called new.
 
 **Not verified yet**
 
@@ -3566,8 +3580,7 @@ The original tracker owns first-tier and Diamond titles.
   fish, catch a few trophies, store anything valuable, then fillet.
 - Separate work covers API or viewer import (no profile service), an Odger waypoint, Golden
   Fish timer, geyser and Sulphur Skitter help, Trophy Fish Chance, quest-aware keeps and
-  undiscovered slot marks. Check FishingProfit's trophy ID prefix and FishingTracker's
-  first-catch titles against pre-mod history separately.
+  undiscovered slot marks. Check FishingProfit's trophy ID prefix separately.
 
 ### Trophy frogs (#640, `fishing.trophy_frogs`)
 
@@ -3577,7 +3590,7 @@ The catalogue follows Skyblocker's `TrophySpecialEffects.java` order. The Hypixe
 
 A catch adds one. A discovery for the same frog and tier within three seconds counts only once,
 in either order. A second catch can still count. An inventory ID fills an empty tier with one
-regardless of stack size. If inventory arrives first, matching chat within three seconds shares
+regardless of stack size. Items count only once the profile id is known. If inventory arrives first, matching chat within three seconds shares
 that first count. Later snapshots leave it alone. Fish discoveries are ignored.
 
 Hovering a frog adds what Ribery gives for it, `Ribery: 16 Lotus (~16k)`: Lotus for its tier and the coins
@@ -3590,7 +3603,8 @@ ten minutes after a frog chat catch or discovery. It shows species and tier tota
 tier and unseen frogs in catalogue order. Once all 12 are known, frogs with the most empty tiers
 come first. Highlighted B S G D letters mark collected tiers.
 
-The first frog of each kind and every Diamond get a title and rare sound. A new tier of a known
+The first frog of each kind (“New frog: Common Frog”) and every Diamond (“Common Frog DIAMOND”) get a
+title and rare sound. A new tier of a known
 frog gets a local chat notice. Completing 48/48 plays the level-up sound once per profile.
 Nothing is shared or sent to the server.
 
@@ -3675,7 +3689,8 @@ See [Command keys](customization.md#command-keys) for combinations, the editor, 
 - **Boss phase** shows Voidgloom's hit shield (`12 hits`) from its name tags using `slayer.boss_phase`.
 - **Blaze daggers (#275, `combat.blaze_daggers`)** adds Shield and Dagger rows to the slayer
   card on the Crimson Isle. Your tagged Inferno Demonlord takes priority, then the nearest
-  shielded mob without a different owner. A strike prompt fills gaps for up to three seconds.
+  shielded mob without a different owner. That second one needs your own Blaze quest or a dagger
+  you hold or held in the last ten seconds, so other players' demons stay quiet. A strike prompt fills gaps for up to three seconds.
   The card reads the held item's lore and tells you to hit, right-click, swap to the highest
   matching tier (and flip it if needed), or wait through immunity. It flags missing daggers
   and shows `next soon` with two hits or fewer when ready. Unknown held mode shows just
@@ -5369,7 +5384,8 @@ No reference reads the recipe text. There is no manual reset command.
 In the Mushroom Desert, the first recognized riddle opens **Barn clues**. Both
 NPCs' original lines stay in chat. Hold the details key for the full treasure
 hint and counts of unmatched hints or requests. Unknown lines alone never open
-the card. Changing island, server or profile clears both rows silently.
+the card. Both rows stay through a trip to another island and come back in the
+Mushroom Desert, until they expire. They belong to the profile that heard them.
 
 - `[NPC] Treasure Hunter: There's a treasure chest somewhere in a small cave in the gorge.`
   gives **Gorge cave** and its distance. Each new known hint replaces the
@@ -6100,7 +6116,9 @@ above it cannot change the reading. Both patterns use SBO `CrownOfAvarice.kt` an
 The first update after activation, an island, server or profile change, the Ritual
 starting or a helmet swap sets a baseline. A different UUID or lower count starts
 a new baseline too. Missing UUIDs share one key. A missing counter on a crown
-leaves the previous baseline alone. Only increases up to 1B count.
+leaves the previous baseline alone. Only increases up to 1B count. The crown this profile
+wore last is remembered by its UUID: its count as you land is the baseline at once, so the
+first gain after a warp counts and the card is there from the start.
 
 The card appears after the first session gain. It shows the current crown, active
 hourly rate, next digit and time to 1B when known. After ten quiet minutes use
@@ -6579,7 +6597,8 @@ All settings use `world.warp_suggest.` as the prefix.
 | `hud`, `hud_learning` | on, off | Show the card and a learning hint when a target has no known landings on its island |
 | `notify`, `sound` | off, off | Optional local line and ping once per target and warp |
 
-The hidden `learned` setting stores observations and access. The shortest walk wins,
+The hidden `learned` setting stores the observed landings. Which warps are locked is
+kept per profile, because every profile unlocks its own. The shortest walk wins,
 with alphabetical ids breaking ties. A still-eligible suggestion changes only when
 another saves at least ten more blocks. Routes update every ten ticks while targeting.
 
@@ -6676,7 +6695,8 @@ to re-sync in either direction. A quick pass won't pull you off course.
 Islands without routes schedule no work.
 
 The clock starts at the first reach. After wrapping, reaching the first stop
-completes a lap. Turn looping off to finish at the end. Starting over from the first stop
+completes a lap. Skipping the last or the first stop there counts too, when more than two thirds of
+the stops were reached. Adding or removing stops keeps the one you are heading for. Turn looping off to finish at the end. Starting over from the first stop
 after that starts a new clock. A jump, restart or
 re-sync can resume a finished route. Reversing targets the neighbour of the last
 stop reached. The session remembers up to 16 island, lobby and route combinations
@@ -6858,7 +6878,7 @@ the guide reached the last stop or the player was within six blocks of that
 stop at the last timer update. Without a route we guess from at least ten seconds
 and 30 blocks of displacement. A late cancellation can look like a finish.
 A first reading over three seconds counts as partial. Partial and unfinished
-attempts give no result line, best or saved route.
+attempts give no result line, best or saved route. The profile id that arrives a moment after a warp ends nothing.
 
 ### Gunther's race
 

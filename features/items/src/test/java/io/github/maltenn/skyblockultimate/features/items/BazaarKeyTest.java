@@ -53,7 +53,7 @@ class BazaarKeyTest {
     @Test
     void booksPetsAndShards() {
         prices.bazaar("ENCHANTMENT_TURBO_CANE_4", 10, 8).bazaar("ENCHANTMENT_ULTIMATE_WISE_5", 10, 8)
-                .lowestBin("BLACK_CAT;4", 5e6).name("SHARD_NESSIE", "Nessie Shard").bazaar("SHARD_NESSIE", 3, 2);
+                .lowestBin("BLACK_CAT;4", 5e6).bazaar("SHARD_NESSIE", 3, 2);
         assertEquals(command("bz Turbo-Cane IV"), press(item(Map.of("id", "ENCHANTED_BOOK", "enchantments",
                 Map.of("turbo_cane", 4)), "Enchanted Book", "Turbo-Cane IV", "Grants more.")));
         assertEquals(command("bz Wise V"), press(item(Map.of("id", "ENCHANTED_BOOK", "enchantments",

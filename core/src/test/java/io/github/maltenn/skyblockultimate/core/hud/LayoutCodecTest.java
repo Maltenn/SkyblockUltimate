@@ -73,6 +73,11 @@ class LayoutCodecTest {
     }
 
     @Test
+    void aSizeThatIsNoNumberIsTheUsualOne() {
+        assertEquals(1, LayoutCodec.read("{\"format\":1,\"hud_scale\":\"NaN\"}").layout().hudScale());
+    }
+
+    @Test
     void oneBrokenEntryDoesNotLoseTheRest() {
         String json = """
                 {"format":1,"base":{
@@ -97,5 +102,13 @@ class LayoutCodecTest {
         Files.writeString(file, "{ broken", StandardCharsets.UTF_8);
         assertEquals(sample(), LayoutCodec.load(file).orElseThrow().layout());
         assertTrue(LayoutCodec.load(dir.resolve("missing.json")).isEmpty());
+    }
+
+    @Test
+    void aCardThePlayerNeverMovedStaysThatAfterSaving() {
+        HudLayout layout = new HudLayout();
+        layout.put(null, Id.of("a"), WidgetLayout.byDefault(Placement.screen(Anchor.TOP_LEFT, 8, 8)).withHidden(true));
+        assertEquals(layout, LayoutCodec.read(LayoutCodec.write(layout)).layout());
+        assertTrue(LayoutCodec.read(LayoutCodec.write(layout)).layout().at(null, Id.of("a")).orElseThrow().atDefault());
     }
 }

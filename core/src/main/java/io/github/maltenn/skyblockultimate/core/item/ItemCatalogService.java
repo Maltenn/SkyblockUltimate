@@ -126,7 +126,7 @@ public final class ItemCatalogService {
         try {
             boolean[] backup = {!Files.exists(file)};
             var parsed = new AtomicReference<ItemCatalog>();
-            boolean cached = AtomicFiles.read(file, content -> {
+            boolean cached = AtomicFiles.readExpendable(file, content -> {
                 boolean good = parses(content, parsed);
                 backup[0] |= !good;
                 return good;

@@ -106,6 +106,7 @@ public final class SlayerWrong implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        SlayerSidebar.READING.join(context);
         owner = context.featureId();
         settings = context.service(Settings.class);
         values = context.service(Values.class);
@@ -149,7 +150,7 @@ public final class SlayerWrong implements Feature {
             if (!enabled()) return;
             check.started(clock.millis());
             active = null;
-            publish();
+            refresh();
         }));
         context.own(chat.on(owner, SlayerTracker.SLAIN, match -> ended("slain")));
         context.own(chat.on(owner, SlayerTracker.FAILED, match -> ended("failed")));
@@ -185,11 +186,16 @@ public final class SlayerWrong implements Feature {
             if (!boss.equals(next) || SlayerTracker.fighting(progress)) active = null;
             boss = next;
             var tier = SlayerLevels.Tier.parse(boss);
-            quest = tier == null ? null : tier.line();
+            quest = tier == null || finished() ? null : tier.line();
             check.quest(Optional.ofNullable(quest), progress, clock.millis());
             values.get(SlayerTracker.XP_CURRENT).ifPresent(this::progress);
         }
         location();
+    }
+
+    /** The boss is dead and its lines wait in the sidebar for the claim. Counted progress is a new quest. */
+    private boolean finished() {
+        return !boss.isEmpty() && boss.equals(kept.finishedQuest) && values.get(SlayerTracker.XP_CURRENT).isEmpty();
     }
 
     private void progress(long xp) {
@@ -204,7 +210,7 @@ public final class SlayerWrong implements Feature {
         kept.finishedQuest = boss;
         check.ended(reason, clock.millis());
         active = null;
-        publish();
+        refresh();
     }
 
     private void location() {
