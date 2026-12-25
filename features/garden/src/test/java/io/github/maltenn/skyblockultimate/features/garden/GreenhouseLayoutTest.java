@@ -235,7 +235,7 @@ class GreenhouseLayoutTest {
 
     @Test
     void savesShowsAndEditsLayouts() {
-        assertTrue(say("show x").startsWith("Nothing saved"));
+        assertTrue(say("show x").startsWith("No layouts yet"));
         assertEquals("Ash: 3 crops for 1 Dustgrain. Shown in plot 3", say("paste Ash;="));
         clipboard = GreenhouseCodeTest.code("0||" + GreenhouseCodeTest.grid(Map.of(0, "a")));
         say("paste Wheat");

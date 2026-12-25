@@ -26,8 +26,6 @@ class HollowsVeinsTest {
     private Settings settings;
     private String clipboard, name = "Miner";
     private boolean blocked;
-    private final Set<String> watched = new HashSet<>();
-    private TargetBlock target;
     private Vec3 feet = P.add(-3, 0, 0);
 
     @BeforeEach void start(@TempDir Path folder) {
@@ -50,15 +48,6 @@ class HollowsVeinsTest {
         game.services().setPlayerPosition(new PlayerPosition() {
             @Override public boolean available() { return true; }
             @Override public Optional<Vec3> feet() { return Optional.of(feet); }
-            @Override public boolean targetAvailable() { return true; }
-            @Override public Optional<TargetBlock> target() { return Optional.ofNullable(target); }
-        });
-        game.services().setBlockChanges(new BlockChanges() {
-            @Override public boolean available() { return true; }
-            @Override public io.github.maltenn.skyblockultimate.api.event.Subscription watch(Set<String> ids) {
-                watched.addAll(ids);
-                return () -> watched.removeAll(ids);
-            }
         });
         game.services().modCommands().installClipboard(() -> clipboard, text -> clipboard = text);
         enter("mini1A");
@@ -66,7 +55,7 @@ class HollowsVeinsTest {
         assertTrue(shapes().isEmpty());
         settings.set(Setting.toggle(ID + ".enabled", false), true);
         game.kernel().features().refresh();
-        assertEquals("0 veins, 0 known", command("count"));
+        assertTrue(command("count").startsWith("No veins remembered yet"));
     }
 
     private void enter(String server) {
@@ -83,10 +72,7 @@ class HollowsVeinsTest {
         game.kernel().events().post(new BlockBroken(id, P.add(x, 0, 0), 1));
     }
 
-    private void serverChange(String from, String to, int x) {
-        if (watched.contains(from) || watched.contains(to))
-            game.kernel().events().post(new BlockChanged(from, to, P.add(x, 0, 0), 1));
-    }
+    private void serverMine(int x) { ServerMining.own(game, RED, P.add(x, 0, 0), 1); }
 
     private List<Shape> shapes() {
         game.ticks(11);
@@ -104,49 +90,43 @@ class HollowsVeinsTest {
         mine(RED, 0);
         enter("mini1A");
         mine(RED + "_pane", 1);
-        assertEquals("1 vein, 0 known", command("count"));
+        assertEquals("1 vein remembered, 0 mined in more than one lobby", command("count"));
         assertTrue(shapes().isEmpty());
         settings.set(SINGLES, true);
         assertEquals("Ruby ?", ((Shape.Label) shapes().getFirst()).text());
         enter("mini2A");
         mine(RED, 0);
-        assertEquals("1 vein, 1 known", command("count"));
+        assertEquals("1 vein remembered, 1 mined in more than one lobby", command("count"));
         Shape.Label mark = (Shape.Label) shapes().getFirst();
         assertFalse(mark.throughWalls());
         assertEquals("Ruby", mark.text());
         name = "Other";
         enter("mini1A");
-        assertEquals("0 veins, 0 known", command("count"));
+        assertTrue(command("count").startsWith("No veins remembered yet"));
         name = "Miner";
         enter("mini1A");
         mine(RED, 12);
+        assertTrue(command("nonsense").startsWith("Try /sbu veins"));
         command("forget nearest");
         command("clear");
         assertEquals("Copied 1 waypoint", command("copy"));
         assertEquals("312 100 300 Ruby", clipboard);
         command("clear confirm");
         enter("mini2A");
-        assertEquals("0 veins, 0 known", command("count"));
+        assertTrue(command("count").startsWith("No veins remembered yet"));
     }
 
     /** Mining islands break blocks on the server, so the client's own break event may never come. */
-    @Test void serverBreaksOfTheAimedBlockCount() {
-        String air = "minecraft:air";
-        serverChange(RED, air, 0);
-        target = new TargetBlock(RED, P);
-        serverChange(RED, air, 1);
-        serverChange(air, RED, 0);
-        serverChange("minecraft:stone", air, 0);
-        serverChange(RED, RED + "_pane", 0);
-        assertEquals("0 veins, 0 known", command("count"));
-        serverChange(RED, air, 0);
-        assertEquals("1 vein, 0 known", command("count"));
+    @Test void serverBreaksOfTheDugBlockCount() {
+        ServerMining.gone(game, RED, P, 1);
+        ServerMining.own(game, "minecraft:stone", P, 1);
+        assertTrue(command("count").startsWith("No veins remembered yet"));
+        enter("mini1A");
+        serverMine(0);
+        assertEquals("1 vein remembered, 0 mined in more than one lobby", command("count"));
         enter("mini2A");
-        serverChange(RED, air, 0);
-        assertEquals("1 vein, 1 known", command("count"));
-        settings.set(Setting.toggle(ID + ".enabled", false), false);
-        game.kernel().features().refresh();
-        assertEquals(Set.of(), watched);
+        serverMine(0);
+        assertEquals("1 vein remembered, 1 mined in more than one lobby", command("count"));
     }
 
     @Test void structuresDecorationsAndPlacement() {
@@ -166,7 +146,7 @@ class HollowsVeinsTest {
         HollowsBook.of(game.session().values()).learn("m1A", HollowsPlace.JUNGLE_TEMPLE,
                 P.add(30, 0, 0), HollowsBook.Evidence.NPC, 1);
         mine(RED, 31);
-        assertEquals("0 veins, 0 known", command("count"));
+        assertTrue(command("count").startsWith("No veins remembered yet"));
     }
 
     @Test void distanceLimitAndCommission() {
@@ -233,7 +213,7 @@ class HollowsVeinsTest {
         area("mini2A", "Precursor Remnants");
         game.kernel().events().post(new BlockBroken(RED, place.add(1, 0, 0), 1));
         assertFalse(looks(place), "the own vein stands for it");
-        assertEquals("1 vein, 0 known", command("count"));
+        assertEquals("1 vein remembered, 0 mined in more than one lobby", command("count"));
     }
 
     private boolean looks(Vec3 place) {
@@ -272,6 +252,6 @@ class HollowsVeinsTest {
         assertEquals(1, shapes().size());
         enter("mini1A");
         assertTrue(shapes().isEmpty());
-        assertEquals("1 vein, 0 known", command("count"));
+        assertEquals("1 vein remembered, 0 mined in more than one lobby", command("count"));
     }
 }

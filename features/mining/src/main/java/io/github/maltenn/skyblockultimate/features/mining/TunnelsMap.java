@@ -109,7 +109,7 @@ public final class TunnelsMap implements Feature {
         }
         context.own(values.observe(SkyblockValues.SERVER, ignored -> clear()));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> clear()));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Tunnels map")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("hud." + ID)
                 .show(Show.WHEN_ACTIVE).activity(CELL_VALUE, PORTAL_VALUE, CAMP_DISTANCE).rows(2)
                 .placement(Placement.below(Id.of("mining.tunnel_gems"), 4))
                 .content(r -> {
@@ -238,7 +238,7 @@ public final class TunnelsMap implements Feature {
         boolean crossed = previous != null && (x != lastX || z != lastZ);
         boolean open = values.get(Mineshafts.PORTAL).isPresent();
         if (!open) opening = null;
-        else if (opening == null) opening = new Pin("Portal", feet, null);
+        else if (opening == null) opening = new Pin("Mineshaft", feet, null);
         boolean visible = open && settings.get(PORTAL);
         boolean cold = settings.get(CAMP) && (area == Area.TUNNELS || area == Area.LAKE)
                 && values.get(Cold.LEVEL).orElse(0L) >= threshold;

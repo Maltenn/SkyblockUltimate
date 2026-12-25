@@ -6,6 +6,7 @@ import net.minecraft.client.GameNarrator;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.screens.Screen;
 
 /**
  * Bridges the toolkit's accessibility description of a component ({@link Role}, label, value) to
@@ -30,6 +31,18 @@ public final class Narration {
     /** Adds a component's description to a screen's narration, as vanilla widgets do. */
     public static void describe(Component component, NarrationElementOutput output) {
         output.add(NarratedElementType.TITLE, describe(component));
+    }
+
+    /** A screen of ours: its title, the page and the control that has the keyboard. */
+    static void screen(Screen screen, String page, Component focused, NarrationElementOutput output) {
+        output.add(NarratedElementType.TITLE, screen.getTitle());
+        if (!page.isEmpty()) output.add(NarratedElementType.POSITION, page);
+        if (focused == null) return;
+        String control = describe(focused);
+        // A page that takes the keys itself already says what is chosen.
+        if (!control.equals(page) && !translate(focused.label()).equals(page)) {
+            output.add(NarratedElementType.HINT, control);
+        }
     }
 
     /** Reads text out now if the narrator is on, queued after what it is saying. */

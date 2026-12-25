@@ -119,13 +119,15 @@ class FarmingToolTest {
 
     @Test
     void stalledCounterNeverGuessesACropAndClearsOnProgress() {
-        for (int progress = 1000; progress < 1004; progress++) {
+        for (int progress = 1000; progress < 1060; progress++) {
+            assertClear();
             replay.accept(new Facts.Chat(GameText.of("+3 Farming (" + progress + "/50,000)"), true));
             now = now.plusMillis(500);
         }
+        replay.accept(new Facts.Chat(GameText.of("+3 Farming (1060/50,000)"), true));
         assertEquals("wrong", values.get(FarmingTool.STATE).orElseThrow());
         assertEquals("counter", values.get(FarmingTool.SOURCE).orElseThrow());
-        assertEquals("Not counting", values.get(FarmingTool.NEEDED).orElseThrow());
+        assertEquals("Crops not counting", values.get(FarmingTool.NEEDED).orElseThrow());
         assertTrue(values.get(FarmingTool.CROP).isEmpty());
         assertTrue(values.get(FarmingTool.CROP_ICON).isEmpty());
         assertTrue(GardenHud.content(values::get).toString().contains("Wrong crop"));

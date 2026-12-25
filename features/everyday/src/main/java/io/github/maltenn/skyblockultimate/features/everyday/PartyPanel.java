@@ -102,7 +102,7 @@ public final class PartyPanel implements Feature {
         alerts = context.service(Alerts.class);
         clock = context.service(InstantSource.class);
         var last = LAST.of(values);
-        book = new PartyBook(clock, last.get());
+        book = new PartyBook(last.get());
         last.set(book);
         inParty = context.own(values.publish(ValueKey.of("party.in_party", Boolean.class)));
         size = context.own(values.publish(ValueKey.of("party.size", Long.class)));
@@ -183,7 +183,7 @@ public final class PartyPanel implements Feature {
 
     private void line(TextMatch m) {
         if (m.pattern() == PartyPatterns.LIST_HEADER) {
-            book.listHeader((int) m.number("count"));
+            book.listHeader((int) m.number("count"), clock.millis());
             return;
         }
         PartyBook.Change change = switch (m.pattern().key().value()) {
@@ -200,7 +200,7 @@ public final class PartyPanel implements Feature {
             case "chat.party.leader_promoted" -> book.promoted(m.group("leader"));
             case "chat.party.role_changed" -> book.roleChanged(m.group("target"),
                     m.group("role").equals("Moderator") ? PartyRole.MODERATOR : PartyRole.MEMBER);
-            case "chat.party.list_row" -> book.listRow(m.group("kind"), names(m));
+            case "chat.party.list_row" -> book.listRow(m.group("kind"), names(m), clock.millis());
             default -> null;
         };
         if (change != null) update(change);
@@ -302,7 +302,7 @@ public final class PartyPanel implements Feature {
             // A long-lived party can rotate through many members. Keep only live cooldowns.
             warned.values().removeIf(at -> now - at >= 15000);
             warned.put(key, now);
-            alerts.chat(row.name() + " left lootshare range · " + row.distance() + " m");
+            alerts.chat(row.name() + " is too far for loot share · " + row.distance() + " m");
         }
     }
 }

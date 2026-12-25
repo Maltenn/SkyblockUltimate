@@ -55,7 +55,7 @@ final class RoomMarkList implements EditList {
                 new Field("kind", "Kind", Type.CHOICE, m.kind(), KINDS),
                 new Field("shape", "Marker", Type.CHOICE, m.look().shape().isEmpty() ? m.warp() ? "flat" : "edges" : m.look().shape(), SHAPES),
                 new Field("size", "Size", Type.CHOICE, m.look().size().isEmpty() ? m.warp() ? "small" : "normal" : m.look().size(), SIZES),
-                new Field("color", "Colour", Type.COLOR, m.look().hex()),
+                new Field("color", "Color", Type.COLOR, m.look().hex()),
                 new Field("pack", "Pack", Type.CHOICE, m.pack(), packs.stream().map(p -> new Option(p, p)).toList())));
     }
 

@@ -4,6 +4,8 @@ import com.mojang.blaze3d.platform.InputConstants;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.core.pack.Pack;
+import io.github.maltenn.skyblockultimate.core.pack.PackCode;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
 import io.github.maltenn.skyblockultimate.core.ui.page.ListPage;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
@@ -17,6 +19,7 @@ import io.github.maltenn.skyblockultimate.features.everyday.Todos;
 import io.github.maltenn.skyblockultimate.features.everyday.WarpAlias;
 import io.github.maltenn.skyblockultimate.platform.chat.AliasHost;
 import io.github.maltenn.skyblockultimate.platform.ui.ListScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.PackScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -83,6 +86,7 @@ final class ListsGameTest {
             scale(4);
             muting();
             refusal();
+            pack();
             fromTheSettings();
             check.accept("the lists send nothing " + sent, sent.stream().allMatch(c -> c.startsWith("sbu ")));
         } finally {
@@ -151,6 +155,41 @@ final class ListsGameTest {
                 SoundSource.NEUTRAL, 1, 1.5f, RandomSource.create(), 0, 0, 0), 1));
         check.accept("a muted sound plays at no volume " + gain, gain == 0);
         type(InputConstants.KEY_ESCAPE);
+    }
+
+    /** The whole setup as one code: copied, shown again and, as Escape says, not added. */
+    private void pack() {
+        String clipboard = client(() -> Minecraft.getInstance().keyboardHandler.getClipboard());
+        for (int size : new int[] {2, 4}) {
+            scale(size);
+            command("pack");
+            context.waitTicks(5);
+            check.accept("/sbu pack opens at scale " + size, client(() -> screen() instanceof PackScreen));
+            context.takeScreenshot("sbu-pack-" + size);
+        }
+        type(InputConstants.KEY_RETURN);
+        String code = client(() -> Minecraft.getInstance().keyboardHandler.getClipboard());
+        check.accept("a pack is copied", code.startsWith("SBU-PACK1:"));
+        check.accept("without the player's lists", client(() -> PackCode.read(code) instanceof PackCode.Read.Ok ok
+                && SAVED.stream().noneMatch(s -> ok.pack().settings().containsKey(s.id().value()))));
+        context.runOnClient(c -> c.keyboardHandler.setClipboard("SBU-PACK1:cut"));
+        command("pack import");
+        context.waitTicks(5);
+        check.accept("a damaged pack says so", client(() -> screen() instanceof PackScreen pack && !pack.page().asking()
+                && pack.page().message().contains("damaged")));
+        String strangers = PackCode.write(new Pack(java.util.Map.of("garden.pests.enabled", new com.google.gson.JsonPrimitive(false),
+                "online.account.enabled", new com.google.gson.JsonPrimitive(true)), java.util.Optional.empty(), java.util.Optional.empty(),
+                List.of(), List.of(), java.util.Map.of()));
+        String before = client(() -> mod.kernel().settings().toJson());
+        context.runOnClient(c -> c.keyboardHandler.setClipboard(strangers));
+        command("pack import");
+        context.waitTicks(5);
+        check.accept("a friend's pack asks first", client(() -> screen() instanceof PackScreen pack && pack.page().asking()));
+        context.takeScreenshot("sbu-pack-friend-4");
+        type(InputConstants.KEY_ESCAPE);
+        check.accept("and changes nothing", client(() -> mod.kernel().settings().toJson()).equals(before));
+        context.runOnClient(c -> c.keyboardHandler.setClipboard(clipboard));
+        context.setScreen(() -> null);
     }
 
     private void refusal() {

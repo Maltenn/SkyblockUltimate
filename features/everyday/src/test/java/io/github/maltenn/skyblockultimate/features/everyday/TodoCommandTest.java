@@ -29,7 +29,7 @@ class TodoCommandTest {
         var task = edit("on test mining.fetchur_done item=Red Wool").find("test");
         assertEquals("item", task.field());
         assertEquals("Red Wool", task.value());
-        assertTrue(TodoCommand.run(saved, "").message().contains("test · New label · once · 4 · mining.fetchur_done"));
+        assertTrue(TodoCommand.run(saved, "").message().contains("test · New label · once · 4 times · mining.fetchur_done"));
         assertEquals(TodoCommand.run(saved, ""), TodoCommand.run(saved, "list"));
         task = edit("chat test my line").find("test");
         assertEquals("", task.trigger());
@@ -43,17 +43,24 @@ class TodoCommandTest {
         assertTrue(edit("clear").tasks().isEmpty());
     }
 
+    @Test void answersSayWhatToDo() {
+        assertTrue(TodoCommand.run("", "").message().contains("/sbu todo add pets"));
+        for (String wrong : List.of("nonsense", "add", "add pets", "done nobody", "template nothing", "import nothing"))
+            assertTrue(assertThrows(IllegalArgumentException.class, () -> TodoCommand.run("", wrong)).getMessage()
+                    .matches(".*(/sbu todo |sbu-todo1:).*"), wrong);
+    }
+
     @Test void packs() {
         assertTrue(TodoCommand.run("", "template").message().contains("routine (2)"));
         assertEquals(1, edit("template mining").tasks().size());
-        assertEquals("Added 0, skipped 1", TodoCommand.run(saved, "template mining").message());
+        assertEquals("Added 0, already there or no room: 1", TodoCommand.run(saved, "template mining").message());
         edit("template dungeons");
         edit("template routine");
         var share = TodoCommand.run(saved, "share");
         assertTrue(share.message().contains("copy"));
         saved = "";
         assertEquals(4, edit("import " + share.share()).tasks().size());
-        assertEquals("Added 0, skipped 4", TodoCommand.run(saved, "import " + share.share()).message());
+        assertEquals("Added 0, already there or no room: 4", TodoCommand.run(saved, "import " + share.share()).message());
     }
 
     @Test void marksAndErrors() {

@@ -1,10 +1,13 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 /** Scan a player's message, giving explicit axes priority over any unlabelled numbers. */
 record CoordinateParser(boolean allowBare) {
     static final int MAX_HORIZONTAL = 10_000;
+    /** The narrow space inside a number, as French and others write 1 250 000. */
+    private static final Pattern THOUSANDS = Pattern.compile("(?<=[0-9])\u202f(?=[0-9]{3}(?![0-9]))");
 
     record Found(int x, int y, int z, String note) {}
     private record NumberAt(int block, int end) {}
@@ -16,8 +19,9 @@ record CoordinateParser(boolean allowBare) {
             if (digit(message.charAt(i))) digits++;
         }
         if (digits < 3) return Optional.empty();
-        String text = ChatCoordPatterns.SPACE.compiled().matcher(
-                ChatCoordPatterns.FORMAT.compiled().matcher(message).replaceAll("").replace('\u00a0', ' ')).replaceAll(" ");
+        String plain = ChatCoordPatterns.FORMAT.compiled().matcher(message).replaceAll("");
+        if (plain.indexOf('\u202f') >= 0) plain = THOUSANDS.matcher(plain).replaceAll("");
+        String text = ChatCoordPatterns.SPACE.compiled().matcher(plain).replaceAll(" ");
         var sbo = ChatCoordPatterns.SBO.compiled().matcher(text);
         if (sbo.matches()) text = sbo.group("body");
         var spawn = ChatCoordPatterns.INQUISITOR.compiled().matcher(text);

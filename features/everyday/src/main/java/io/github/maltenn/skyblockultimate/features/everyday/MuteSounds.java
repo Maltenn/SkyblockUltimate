@@ -80,7 +80,7 @@ public final class MuteSounds implements Feature, ModCommands.Command {
             case "", "edit" -> {
                 long now = clock.millis();
                 if (!editor.open(new MuteList(settings, heard.recent(now), now))) {
-                    throw new IllegalArgumentException("The editor is not available");
+                    throw new IllegalArgumentException("The editor cannot open here");
                 }
                 return sounds.quietAvailable() ? "" : "Sounds cannot be changed in this game version";
             }
@@ -95,7 +95,7 @@ public final class MuteSounds implements Feature, ModCommands.Command {
                 settings.reset(RULES);
                 return "Every sound plays as usual";
             }
-            default -> throw new IllegalArgumentException("Use /sbu mute, or /sbu mute list or reset");
+            default -> throw new IllegalArgumentException("Pick from the sounds you just heard with /sbu mute");
         }
     }
 }

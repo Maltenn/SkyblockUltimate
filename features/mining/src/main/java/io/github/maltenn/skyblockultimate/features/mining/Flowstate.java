@@ -22,9 +22,9 @@ import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
-import io.github.maltenn.skyblockultimate.api.world.BlockBroken;
 import io.github.maltenn.skyblockultimate.api.world.BlockChanged;
 import io.github.maltenn.skyblockultimate.api.world.BlockChanges;
+import io.github.maltenn.skyblockultimate.api.world.BlockMined;
 import java.time.InstantSource;
 import java.util.HashMap;
 import java.util.Map;
@@ -129,7 +129,7 @@ public final class Flowstate implements Feature {
         context.own(settings.onChange(HUD, ignored -> refresh()));
         context.own(settings.onChange(WARN_SECONDS, ignored -> refresh()));
         context.own(settings.onChange(WARN_FROM, ignored -> refresh()));
-        context.on(BlockBroken.class, this::own);
+        context.on(BlockMined.class, this::own);
         context.on(BlockChanged.class, this::changed);
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), PickaxeAbility.USED, match -> {
@@ -166,7 +166,7 @@ public final class Flowstate implements Feature {
         }
     }
 
-    private void own(BlockBroken event) {
+    private void own(BlockMined event) {
         if (level.current == null) return;
         BlockTable.lookup(event.block(), island, values.get(SkyblockValues.AREA).orElse("")).ifPresent(row -> {
             long now = clock.millis();
@@ -176,12 +176,11 @@ public final class Flowstate implements Feature {
     }
 
     private void changed(BlockChanged event) {
-        if (watch == null || timer == null || level.current == null || !changes.available()
+        if (watch == null || level.current == null || !changes.available()
                 || !(event.to().equals("minecraft:air") || event.to().equals("minecraft:bedrock"))) return;
         long now = clock.millis();
         if (now < suppressUntil) return;
         run.expire(now).ifPresent(this::finish);
-        if (timer == null) return;
         BlockTable.lookup(event.from(), island, values.get(SkyblockValues.AREA).orElse("")).ifPresent(row -> {
             if (run.spread(event.position(), row.name(), now)) hit(now, false);
         });
@@ -267,7 +266,7 @@ public final class Flowstate implements Feature {
         save();
         boolean record = ended.blocks() > previous;
         if (record && previous > 0 && settings.get(BEST_ALERT) && ended.blocks() >= settings.get(BEST_FROM)) {
-            alerts.line("Best streak · " + ended.blocks(), 3);
+            alerts.line("Best Flowstate streak · " + ended.blocks() + " blocks", 3);
         }
         streak.update(null);
         left.update(null);

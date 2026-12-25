@@ -292,23 +292,23 @@ public final class AuctionBrowser implements Feature {
         var key = state.key();
         if (!key.category().isEmpty()) rows.add(Ui.chip(key.category(), Tone.INFO));
         if (!key.sort().equals("Highest Price")) rows.add(Ui.chip(key.sort(), Tone.NEUTRAL));
-        if (!key.tier().equals("No filter")) rows.add(Ui.chip(key.tier().equals("?") ? "Tier ?" : key.tier(), Tone.NEUTRAL));
+        if (!key.tier().equals("No filter")) rows.add(Ui.chip(key.tier().equals("?") ? "Tier filter on" : key.tier(), Tone.NEUTRAL));
         if (!key.bin().equals("Show All")) rows.add(Ui.chip(key.bin(), Tone.NEUTRAL));
         if (!key.search().isEmpty()) rows.add(Ui.chip(key.search(), Tone.INFO));
         for (var rated : ranked.subList(0, Math.min(ranked.size(), settings.get(ROWS).intValue()))) {
             var entry = rated.entry();
             var item = entry.listing().item();
             long delta = rated.verdict().percent();
-            String text = Format.coins(rated.price()) + " · " + (delta > 0 ? "+" : "") + delta + "%";
-            if (rated.verdict().uncertain()) text += "?";
-            if (entry.end() != Long.MAX_VALUE) text += " · " + remaining(entry.end() - now);
-            if (entry.page() != state.page()) text += " · p" + entry.page();
+            String text = Format.coins(rated.price()) + " · " + (rated.verdict().uncertain() ? "about " : "")
+                    + (delta > 0 ? "+" : "") + delta + "%";
+            if (entry.end() != Long.MAX_VALUE) text += " · " + remaining(entry.end() - now) + " left";
+            if (entry.page() != state.page()) text += " · page " + entry.page();
             rows.add(Ui.itemRow(item.iconId(), item.name(), text));
         }
         rows.add(Ui.hint("Seen " + memory.pages() + (memory.pages() == 1 ? " page" : " pages")
                 + " · " + total + (total == 1 ? " listing" : " listings")));
-        if (hidden > 0) rows.add(Ui.hint(hidden + " dimmed"));
-        return Ui.card(Ui.header(null, "Browser", Ui.chip(state.page() + "/" + state.pages(), Tone.INFO)), rows);
+        if (hidden > 0) rows.add(Ui.hint(hidden + " dimmed by your filters"));
+        return Ui.card(Ui.header(null, "Auction deals", Ui.chip("Page " + state.page() + "/" + state.pages(), Tone.INFO)), rows);
     }
 
     private static String remaining(long seconds) {
@@ -328,21 +328,22 @@ public final class AuctionBrowser implements Feature {
         rows.add(Ui.row("Price", Format.coins(listing.price())));
         double three = market.basis().equals("3d") ? market.typical() : 0;
         double day = prices.averageBin(key, 1).orElse(0) * n;
-        if (three > 0) rows.add(Ui.row("Typical 3d", Format.coins(three)));
+        if (three > 0) rows.add(Ui.row("Usual (3 days)", Format.coins(three)));
         if (day > 0) {
             long trend = three > 0 ? Math.round((day / three - 1) * 100) : 0;
-            rows.add(Ui.row("Median 1d", Format.coins(day)
+            rows.add(Ui.row("Usual (today)", Format.coins(day)
                     + (three > 0 ? " · " + (trend > 0 ? "+" : "") + trend + "%" : "")));
         }
         if (market.lowest() > 0) rows.add(Ui.row("Lowest BIN", Format.coins(market.lowest())));
         prices.cleanBin(key).filter(bin -> bin.coins() > 0 && bin.listings() > 0).ifPresent(bin ->
-                rows.add(Ui.row("Clean (" + bin.listings() + ")", Format.coins(bin.coins() * n))));
+                rows.add(Ui.row("Without upgrades", Format.coins(bin.coins() * n) + " · "
+                        + bin.listings() + (bin.listings() == 1 ? " listing" : " listings"))));
         double npc = prices.valuation() == Valuation.NPC ? prices.worth(item).orElse(0) * n : market.npc();
-        if (npc > 0) rows.add(Ui.row("NPC", Format.coins(npc)));
+        if (npc > 0) rows.add(Ui.row("NPC sell", Format.coins(npc)));
         if (prices.valuation() != Valuation.NPC && settings.get(AuctionCompare.UPGRADES)) {
             double estimate = ItemValue.estimate(item, prices, settings.get(ItemValue.STARS) ? upgrades : null)
                     .orElse(0) * n;
-            if (estimate > 0) rows.add(Ui.row("Estimate", Format.coins(estimate)));
+            if (estimate > 0) rows.add(Ui.row("Est. value", Format.coins(estimate)));
         }
         if (!entry.seller().isEmpty()) rows.add(Ui.row("Seller", entry.seller()));
         if (!time.isEmpty()) rows.add(Ui.row("Ends in", time));

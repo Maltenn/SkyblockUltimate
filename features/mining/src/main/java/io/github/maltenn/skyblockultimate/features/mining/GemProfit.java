@@ -37,7 +37,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
-import io.github.maltenn.skyblockultimate.api.world.BlockBroken;
+import io.github.maltenn.skyblockultimate.api.world.BlockMined;
 import io.github.maltenn.skyblockultimate.features.mining.Gem.Tier;
 import io.github.maltenn.skyblockultimate.features.mining.Gem.Type;
 import java.time.InstantSource;
@@ -217,7 +217,7 @@ public final class GemProfit implements Feature {
         context.on(MenuChanged.class, event -> menuSeen |= event.menu().isPresent());
         context.on(InventorySnapshot.class, this::inventory);
         context.on(ChatReceived.class, this::sacks);
-        context.on(BlockBroken.class, event -> {
+        context.on(BlockMined.class, event -> {
             if (event.block().contains("stained_glass")) {
                 ledger.mining(clock.millis());
                 tracker.add("blocks", 1);
@@ -442,13 +442,13 @@ public final class GemProfit implements Feature {
             for (long i = before / every; i < lastProfit / every; i++) {
                 long mark = (i + 1) * every;
                 triggers.fire(Id.of("mining.gem_milestone"), Map.of("coins", mark));
-                if (settings.get(MILESTONE_CHAT)) alerts.chat("Gemstones · " + compact(mark));
+                if (settings.get(MILESTONE_CHAT)) alerts.chat("Gemstone profit: " + compact(mark) + " coins");
             }
         }
     }
 
     private static HudWidget widget() {
-        return HudWidget.builder("mining.gem_profit").hiddenByDefault().name("Gemstones").show(Show.WHEN_ACTIVE)
+        return HudWidget.builder("mining.gem_profit").hiddenByDefault().name("hud.mining.gem_profit").show(Show.WHEN_ACTIVE)
                 .placement(Placement.below(Id.of("mining.hud"), 4)).activity(PROFIT, ROUGH)
                 .happening(reader -> reader.get(PROFIT).orElse(0L) > 0 && !reader.get(PAUSED).orElse(false))
                 .content(GemProfit::content)
@@ -467,7 +467,7 @@ public final class GemProfit implements Feature {
         long total = values.get(PROFIT).orElse(0L);
         // Gems without any price are worth an unknown amount, not nothing.
         boolean unknown = total == 0 && values.get(ROUGH).orElse(0L) > 0;
-        rows.add(Ui.row("Profit", Span.of(unknown ? "?" : compact(total), tone.text()),
+        rows.add(Ui.row("Profit", Span.of(unknown ? CorpseLedger.UNKNOWN : compact(total), tone.text()),
                 Span.of(Ui.perHour(hourly, compact(hourly)), ThemeTokens.HUD_LABEL)));
         if (idle) rows.add(Ui.chip("Paused", Tone.WARNING));
         var gems = new ArrayList<Row>();
@@ -479,13 +479,13 @@ public final class GemProfit implements Feature {
         for (Row row : gems.subList(0, (int) Math.min(gems.size(), config.rows()))) {
             rows.add(Ui.row(row.type().label(), compact(row.coins())));
         }
-        rows.add(Ui.row("Pristine procs", compact(values.get(PRISTINE).orElse(0L))
+        rows.add(Ui.row("Pristine drops", compact(values.get(PRISTINE).orElse(0L))
                 + values.get(PRISTINE_SHARE).map(n -> " · " + Math.round(n) + "% of gems").orElse("")));
-        if (values.get(PARTIAL).orElse(false)) rows.add(Ui.chip("Partial", Tone.WARNING));
+        if (values.get(PARTIAL).orElse(false)) rows.add(Ui.chip("Some gems not counted", Tone.WARNING));
         if (values.get(HudWidget.EXPANDED).orElse(false)) {
-            values.get(PROFIT_LIVE).ifPresent(rate -> rows.add(Ui.row("Live profit/h", compact(rate))));
+            values.get(PROFIT_LIVE).ifPresent(rate -> rows.add(Ui.row("Profit per hour now", compact(rate))));
             rows.add(Ui.row("Rough gems", compact(values.get(ROUGH).orElse(0L))));
-            if (config.showPowder()) rows.add(Ui.row("Powder", compact(config.powder())));
+            if (config.showPowder()) rows.add(Ui.row("Powder value", compact(config.powder())));
             values.get(SELL_ADVICE).ifPresent(text -> text.lines().forEach(line -> rows.add(Ui.hint(line))));
         }
         return Ui.card(Ui.header("Gemstones"), rows);

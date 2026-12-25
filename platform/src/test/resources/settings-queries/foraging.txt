@@ -28,6 +28,7 @@ green sparkles on the ground > foraging.floor_drops
 where are floor drops on the safari > foraging.floor_drops
 fusion machine profit > foraging.fusion
 shard fusion > foraging.fusion
+what to fuse > foraging.fusion
 honeyhive timer > foraging.honeyhive
 beehive refill > foraging.honeyhive
 honeycomb > foraging.honeyhive
@@ -86,3 +87,23 @@ ironman shard value > foraging.shards
 shard goals > foraging.shard_goals
 track shards i need > foraging.shard_goals
 who drops the shard > foraging.attributes
+wood tracker > foraging.wood_rate
+wood rates > foraging.wood_rate
+foraging money per hour > foraging.wood_rate
+which attribute next > foraging.attributes
+spare shards > foraging.hunting_box
+how many fusions can i do > foraging.fusion
+can i afford a perk > foraging.hotf
+forest perk cost > foraging.hotf
+how much sweep do i need > foraging.sweep
+which logs will my axe cut > foraging.throwing_axe
+frog mask today > foraging.frog_mask
+lottery today > foraging.lottery
+where is the queen ant > foraging.queen_ant
+park npc quest > foraging.quests
+sparkling critter > foraging.safari
+missing critters safari > foraging.safari
+coins per coupon > foraging.coupons
+contest time left > foraging.contest
+capsule in my face > foraging.capsule_filter
+how often to click temple blocks > foraging.terracotta

@@ -75,13 +75,13 @@ the same fields plus `level` (`danger` for missing poison, `warning` for either 
 
 In Kuudra's Hollow, follow the cyan beam to the nearest supply. Orange beams mark the
 others. Once you pick one up, the beams switch to the nearest open drop-off. Green labels
-show other open spots. Filled spots disappear. On your first run, get within 48 blocks of
-each spot so the mod can learn its tag. Later runs remember the spots until you quit the
-game and treat them as open until a tag or the final delivery says otherwise.
+show other open spots. Filled spots disappear. The six drop-off spots are known from the first
+run (from Odin, BSD-3-Clause, not checked live by us). Each counts as open until its tag says
+**SUPPLIES RECEIVED** or the last delivery comes in. A tag anywhere else adds a spot of its own.
 
 The **Supplies** card shows the party count, phase, distance to the target and whether
 you're carrying. During build the markers disappear. The **Fuel** card counts visible
-cells. Carrying fuel points you to the first ballista build spot seen this session.
+cells. Carrying fuel points you to the middle of the ballista.
 A dash means there's no known target. All guidance is display only.
 
 - Under `combat.kuudra_supplies.`, set `show` to `nearest` for just the closest pile
@@ -95,7 +95,10 @@ A dash means there's no known target. All guidance is display only.
   `live` also shows it while supplies come in, `off` never. Joining after the start line shows no times.
 - Pickup is an estimate if chat is silent. A pile disappearing within four blocks of
   you counts, even if a teammate took it. Your delivery, a phase change or 60 seconds
-  clears the estimate. Markers sit at the Giant's feet and may be offset from the chest.
+  clears the estimate.
+- A Giant under the lava holds the crate about four blocks beside its feet. The mark follows the way
+  the Giant faces and lies between the places Skyblocker and Odin compute, which are 1.3 blocks apart.
+  Without that reading (older recordings) it stands above the Giant's feet.
 
 Rules can read `combat.kuudra_phase` (`arrival`, `supplies`, `build`, `fuel`, `boss`, `done`),
 `combat.kuudra_supplies_done`, `combat.kuudra_supplies_total`, `combat.kuudra_piles`,
@@ -161,12 +164,15 @@ This tolerates small size changes. The feature sends nothing and clicks nothing.
 The Kuudra card below Supplies shows percentage, a meter, current and maximum health,
 recent DPS and estimated seconds left when known. The maximum is the larger of the
 client attribute and the highest reading this run. A `~` marks an estimate from the peak.
+In the Infernal lair the last 25k of the shown 100k stand for Kuudra's own 240M (as Odin reads it), so
+there the card, the label, the overview and the big message count from 240M, and team damage follows. The trigger
+`combat.kuudra_boss_step` keeps to the shown 100k. Not checked live.
 Joining late can overstate the percentage. A body without health data gets only an outline.
 When the body disappears, shapes vanish immediately and the card says “Out of sight”.
-The last readings expire after ten seconds. A failed reader shows “Body reading unavailable”.
+The last readings expire after ten seconds. A failed reader shows “Cannot find Kuudra right now”.
 
 The card reads `combat.kuudra_phase` from Supplies. It shows Supplies, Build, DPS during
-`fuel`, Lair during `boss`, Done or `-` on arrival or without phase data. The sidebar
+`fuel`, Lair during `boss`, or Done. The row is left out until the phase is known. The sidebar
 supplies the tier when known. Returning to `arrival` or changing islands resets the run.
 
 #### Settings
@@ -184,7 +190,9 @@ Widgets and rules can read these values. All clear on exit.
   and `combat.kuudra_boss_time_to_kill` are whole numbers (time in seconds).
 - `combat.kuudra_boss_max_exact` indicates whether the client maximum covers the run peak.
   `combat.kuudra_boss_percent` and `combat.kuudra_boss_distance` (metres to the box centre)
-  have one decimal place. `combat.kuudra_boss_seen` reports the current scan and
+  have one decimal place. `combat.kuudra_lair_health` and `combat.kuudra_lair_percent` hold
+  Kuudra's own health in the Infernal lair and are absent elsewhere; there `combat.kuudra_boss_dps`
+  uses the same measure. `combat.kuudra_boss_seen` reports the current scan and
   `combat.kuudra_tier` is 1–5 when known. With this feature off, the other Kuudra features
   and the daily quests read the tier from the sidebar themselves.
 - `combat.kuudra_boss_spotted` fires once per run with `distance` and `tier`.
@@ -199,7 +207,7 @@ and whether the Infernal lair resets or rescales it. Check visibility while subm
 from the ballista platform, the sidebar tier text and the outline and label placement.
 The width threshold, colours and milestone choices are provisional.
 
-Outside this feature are true HP multipliers by tier and lair scaling, chat or stomach
+Outside this feature are true HP multipliers below Infernal, chat or stomach
 detection of stun and submerge, tentacle and danger warnings (`kuudra-danger`), safe spots
 and pearl markers (`kuudra-safe`), records and profit (`kuudra-records`, `kuudra-profit`)
 and boss bar reading.
@@ -411,7 +419,8 @@ absolute angles for the nearest pile. A local throw attempt replaces the rows wi
 and predicted miss for that throw. Switching items hides the guide while the prediction remains
 until one second after landing. Nothing turns the camera, throws or sends anything.
 
-Walk near piles once so their visible tags can be learned within the 48-block scan. The guide
+The six drop-off places are known from the first run, and nothing is aimed at between Elle's start
+line and the fall of the supplies. Tags within the 48-block scan mark places as filled and add new ones. The guide
 remembers up to 12 places per profile and separates known tiers. It prefers open piles and
 falls back to all when every pile looks filled. Each run reopens them. Three runs within
 40 blocks without confirmation retire a stale spot. Safe markers work without holding a pearl
@@ -538,8 +547,8 @@ after arrival has no matching key. It waits for both the sidebar tier and invent
 #### Values and rules
 
 Keys count **in your inventory only**. Coins come from your purse. The bank is excluded.
-Materials include inventory and, by default, sacks. A question mark on stock means the
-sack count is unknown. We count only what we can see. A tilde marks an estimate.
+Materials include inventory and, by default, sacks. The card asks you to open your
+sacks while their count is unknown. We count only what we can see. A tilde marks an estimate.
 Buy rest prices only the missing items, using Bazaar buy then lowest BIN. The purse
 shortfall is separate. Missing prices suppress the affected estimate. Ironman, Stranded
 and Bingo get quantities without market estimates.
@@ -596,7 +605,7 @@ best complete net, including ties. A loss gets a skip hint. A question mark and
 the missing names flag incomplete prices. The Crimson Isle has no profit HUD.
 
 The key uses the faction offer saved by Kuudra keys, plus the buy cost of material
-and Nether Stars. Without a learned offer, `~ default` uses the tier amounts and
+and Nether Stars. Without a learned offer, **usual price** uses the tier amounts and
 the cheaper priced material if faction is unknown. NPC valuation counts coins only.
 Free costs zero. For Crimson Essence we use the last Kuudra reading available from
 pet history. At level 100, Common adds 10%, Uncommon and Rare 15%, Epic and Legendary
@@ -679,7 +688,8 @@ See [Arachne](#arachne-639-combatarachne) for the altar countdown, fight phases 
   gets bored, at the next summoning, or after eleven minutes. At zero the card assumes
   she's alive. Only her first boss message confirms the spawn for alerts. What she says while
   the countdown runs does not count, except her two arrival lines. Her last words do not either.
-- In The End, the Protector shows progress out of five stages. Zealot kills set the pace.
+- In The End, the Protector shows progress out of five stages, as a number or by its word (Dormant, Agitated,
+  Disturbed); nothing while it rests. Zealot kills set the pace.
   The Dragon appears in the Dragon's Nest or once eyes are placed. Check the count out of
   eight, then the kind of dragon when it spawns.
 - Each boss has a switch (`broodmother`, `protector`, `dragon`, `arachne`) for its row and alerts.
@@ -704,7 +714,7 @@ count and percentage. Compare that share with the usual roughly 4% chance.
 
 The Bosses card keeps its single Dragon row and its own alerts.
 Both features read the same altar totals, egg, spawn, defeat and tab text. For a Superior the
-Superior title replaces the generic “Dragon!” line, or takes the shared title slot one tick after
+Superior title replaces the generic “Dragon spawned” line, or takes the shared title slot one tick after
 the generic banner if you turned that on. If the Dragon tab widget names
 a Superior first, you get “Superior Dragon up” for two seconds, one bell and a late-join
 message. A later chat spawn for that fight cannot count it or alert you again here.
@@ -834,7 +844,7 @@ Four sources update the Protector values. The latest signal wins during the buil
 | North-east | -639 | -328 |
 | North | -678 | -332 |
 
-At imminent, chat shows **Protector rising · North-east · 74 blocks** with coordinates
+At imminent, chat shows **End Stone Protector rising · North-east · 74 blocks** with coordinates
 on hover. Distance is horizontal. Missing distance is omitted. With an unknown spot nothing is
 said, since the game already announces the rise. The temporary waypoint lasts from imminent through the fight.
 
@@ -847,7 +857,8 @@ Weight is the place base plus up to 100 Zealots plus 50 times your share of firs
 damage, rounded down. The [game notes](game/combat-slayers.md) stop at eighth, so later
 places use the Dragon table and show ~. Missing first-place damage also gets ~ and
 contributes no bonus. Hover lists thresholds reached for Tier Boost Core (250),
-legendary Golem Pet (235) and epic Golem Pet (220), plus fights and best place.
+Protection VII and the End Stone Protector Shard (240), plus fights and best place.
+The Golem pets are gone from its drops ([guide](game/guides/dragons-and-the-end.md)).
 Only summaries with both personal damage and Zealots count toward profile history,
 which also tracks top-three finishes, best weight, average capped Zealots and last fight time.
 
@@ -893,8 +904,8 @@ in the same second with the Top of the Nest sidebar. Otherwise the newest stage 
 The boss body can also establish Alive with an unknown start. Unknown words leave the last
 reading intact. Imminent within ten seconds of Alive is ignored.
 
-The [wiki snapshot](game/combat-slayers.md) gives ten minutes after a kill. SkyHanni
-counts down from 2.5 minutes. Neither has a live timing check here. Until there is enough
+She returns 2.5 minutes after her death since 0.27.2 ([guide](game/guides/bestiary.md); SkyHanni counts the
+same); how that splits into stages has no live timing check here. Until there is enough
 evidence, the row keeps the existing BossClock estimates. A consecutive change gives the
 new stage a known start. Seeing both ends of a stage gives one sample. For each stage
 we keep the last ten durations between 5 and 900 seconds. After two samples for **each**
@@ -1065,10 +1076,10 @@ Use the optional Magma Boss phases playtest to check the bars and transition ord
 ### Crimson miniboss timers (#381, `combat.crimson_minibosses`)
 
 On the Crimson Isle the **Minibosses** card puts `Up` and `Spawning` first, followed by
-the soonest respawns, `Up?` and unknown (`–`). A warning announces a spawn once. Seeing the
+the soonest respawns, **Probably alive** and **Not seen**. A warning announces a spawn once. Seeing the
 boss afterward confirms it silently. A sighting without a warning can alert on its own.
 A kill announcement or nearby mob death starts a countdown. Signals within ten seconds
-count once. A missed deadline leaves `Up?` until new evidence arrives or the server expires.
+count once. A missed deadline leaves **Probably alive** until new evidence arrives or the server expires.
 
 The wiki disagrees on respawn times. A `~` marks the unverified 120-second fallback.
 For each boss we time confirmed kills to the next warning on that server, accepting 30–900
@@ -1194,7 +1205,7 @@ estimated kills and your session spawns. Death ends tracking. After 15 seconds m
 or leaving the island clears sightings and claims.
 
 The [game notes](game/crimson-kuudra-rift.md#vanquisher) put base odds at 1 in 640 per kill,
-then x2 at 640, x3 at 960 and x4 at 1,280. The estimate counts your own non-Vanquisher kills,
+then x2 at 640, and certain after 750 (patch 0.27.2); from 640 on the card counts down to that. The estimate counts your own non-Vanquisher kills,
 resets on your spawn and saves per profile every 25 kills, on reset and on deactivation.
 Your own kill is a mob you left-clicked within about ten seconds of its death, or a bow or ability kill
 that shows Combat XP (#1360). The multiplier is an estimate of the streak bonus only.
@@ -1497,7 +1508,7 @@ quests below Ashfang. The live card keeps the full quest list and optional daily
 It wakes on the Crimson Isle after a live reputation change,
 quest progress or a recognized Town Board page. It stays while quests are outstanding.
 On arrival or a profile switch, the first readings set a silent baseline.
-Only positive live changes count towards Rep today. The current faction determines
+Only positive live changes count towards Reputation today. The current faction determines
 the title, while the higher of the two saved counts determines Kuudra access.
 Friendly, Trusted, Honored and Hero share the Hot through Infernal gates.
 
@@ -1678,19 +1689,21 @@ timeout guide to the Quest Board, clickable retry, clicks, warps or other factio
 ### Zealots (#229, `combat.zealots`)
 
 In The End (`combat_3`), including Dragon's Nest and Zealot Bruiser Hideout, the card shows
-your Zealot kills since the last Summoning Eye, expected eyes at 1 per 420 kills, kills and
-eyes per active hour, profile eyes and average kills per eye. The expectation is a baseline,
-not a prediction of the next drop. The average stays blank until the first eye.
+your Zealot kills since the last Summoning Eye, how many kills at most until a Special Zealot, kills and
+eyes per active hour, profile eyes and average kills per eye. After 400
+Zealots and Bruisers without a Special Zealot the next kill brings one, so an eye takes about 259
+kills on average, not 420 ([guide](game/guides/dragons-and-the-end.md)). The game keeps its own count in
+`/pity`: kills we did not see only bring it closer. The average stays blank until the first eye.
 
 - Zealot Bruisers count by default (#510); turn off `combat.zealots.count_bruisers` to skip them. Special Zealots count as kills.
 - A special spawn gets a title and rare bell by default (`combat.zealots.spawn_alert`).
   Only a Summoning Eye rare drop in chat increments eyes and resets the streak.
-- The `zealots` tracker keeps session and profile counts for `kills`, `eyes`, `since_eye` and
+- The `zealots` tracker keeps session and profile counts for `kills`, `eyes`, `since_eye`, `since_special` and
   `specials_spawned`. Rates need a minute of activity and exclude gaps over three minutes.
   `/sbu tracker reset zealots` clears the session and rates. Profile totals and streak survive.
   Opening the Zealot Bestiary in The End saves its summary as `bestiary_kills` without
   changing live counts or active time.
-- Widgets can read profile `zealots.kills`, `zealots.since_eye`, `zealots.eyes`,
+- Widgets can read profile `zealots.kills`, `zealots.since_eye`, `zealots.special_left`, `zealots.eyes`,
   `zealots.kills_per_eye` and session `zealots.kills_per_hour`, `zealots.eyes_per_hour`.
   Rules can use `zealots.special_spawned` and `zealots.eye_dropped` (field `kills_since_previous`).
 - **Outlines.** The Special Zealot gets a red outline and a line from the crosshair (`special_box`, `special_line`,
@@ -1841,7 +1854,7 @@ the panel names them. Nothing in Hypixel's menu is clicked.
 Picks match the whole mob name, so Spider does not catch Cave Spider. The names listed on the
 mob's own page count too, as do corrupted mobs and mobs with a modifier such as Runic. They are
 kept in `combat.mob_highlight.names` in quotes, next to your `/sbu highlight` names, and use the
-same colour. `/sbu highlight <names>` and `/sbu highlight off` replace that whole list, picks
+same colour. `/sbu highlight add <mob>` and `remove <mob>` change one name. `/sbu highlight <names>` and `/sbu highlight clear` replace that whole list, picks
 included. Boxes need `combat.mob_highlight` on and never show through walls. Under
 `combat.bestiary.`, `highlight_button` and `highlight_marks` default on.
 
@@ -2191,7 +2204,7 @@ and ceiling edges. Compare a merged Aspect and a Conduit on the private island.
 ### Ability areas (`combat.ability_areas`)
 
 Enabled by default across SkyBlock. Right-click the Fire Veil Wand to start a ring
-that follows your feet even after you swap items. A faint ring and **~Burning**
+that follows your feet even after you swap items. A faint ring and **Maybe burning**
 mean the cast is an estimate. The Fire Veil mana line confirms it. A covered action
 bar leaves the estimate running. A second click during a confirmed burn only restarts
 the timer if confirmed. A mana line alone can start a burn while you hold the wand.
@@ -2342,13 +2355,13 @@ Markers respect walls. If placed blocks cannot be read, the card says **Glyph ma
 The first watched scan excludes existing beacons. A new block must be within three blocks of the
 last flight sample or within `link_range` (12 blocks) of your boss. A new flying stand must start
 in that range or appear within three seconds of release. Nearby simultaneous fights can overlap.
-A predicted local break within one block and one second of disappearance counts as a clear.
+Your own break (`BlockMined`) within one block and one second of disappearance counts as a clear.
 Without a break, disappearance from 0.75 seconds before expiry onward counts as a likely explosion.
 Earlier losses and blocks still present three seconds after expiry count as neither. The timer starts
 at five seconds, then uses the median of the last five inferred explosions, limited to 3–8 seconds.
 Leaving scan range late can look like a miss. Counts and learning reset on profile change.
 
-**Skulls** shows the count and nearest distance within 20 blocks. A skull is known by its skin (#1321), from
+**Heads** shows the count and nearest distance within 20 blocks. A skull is known by its skin (#1321), from
 SkyHanni-REPO (MIT); Skyblocker uses the same one. `skull_textures` adds comma-separated hashes of further skins.
 Until the first known skin since the game started, `skull_guess` marks **guessed** skulls: unknown heads first
 seen under 60 ticks old within eight blocks of your boss. After it, or with your own hashes, nothing is guessed.
@@ -2461,7 +2474,7 @@ delay before a broken stand disappears and heads per wave by tier.
 
 This feature never aims, moves the camera or clicks. Particle hiding, total fight
 damage, Tier V and Riftstalker heads are out of scope. The existing Slayer card
-Skulls row stays unchanged.
+Heads row stays unchanged.
 
 #### Fire pillars and pits (#363, `combat.blaze_fire`)
 
@@ -2514,7 +2527,7 @@ The helper is on by default and never clicks or uses an item.
 - **Mania** starts on the tag or after 40 ticks of riding. The ride supplies the countdown.
   The same row shows whether your feet are over green terracotta. Stepping off gives
   **Back on the green**. An unreadable floor leaves the status blank and gives no warning.
-- **Steak** shows the HP left to reach 20% of maximum health. Wait for **Steak!** and
+- **Steak** shows the HP left to reach 20% of maximum health. Wait for **Use the steak!** and
   the green outline. Only the ready glyph on the health tag confirms the timing.
 - **Killer Spring and Blood Ichor** show counts and the distance to the nearest effect.
   A ping marks the first effect in a group. Labels and outlines respect walls.
@@ -2618,6 +2631,38 @@ Values `slayer.sven_pups` and `slayer.sven_resistance`, trigger `slayer.sven_pup
 
 **Not verified yet.** The pups' name tag since 0.28: we read Sven Pup, Alpha Chief Pup and Alpha Pup, and
 show nothing for any other. Also open: whether they carry an owner line, and how far from the boss they appear.
+#### Packmaster Soul (`combat.packmaster`)
+
+Patch 0.28 gave the wolf line a tier V, the Packmaster Soul: 60M health and four Alpha Chiefs (Warrior, Ranger,
+Howling and Explosive Wolf). It sits in one of them, without a body of its own. Killing that wolf leaves the boss open to
+damage, killing another one hurts you and shields the boss. On your own quest the Slayer card says what to do now:
+
+- **Kill** names the possessed wolf, which also gets an outline and a "Possessed" label. Never through walls, and no name
+  until the mod is fairly sure.
+- **Hit the boss** counts the seconds in which it takes damage, with the protection it has left.
+- **Phase** 1 to 3: it possesses wolves, turns invisible in between from 66%, attacks itself from 33%.
+- **Bloodfrenzy** counts its stacks, also on tiers I to IV if the tag shows them. With an Edible Mace, Shaman Sword or Pooch
+  Sword in hand the row adds "right-click", which takes half of them away.
+
+**How it knows.** The boss's name tag floats on while its body is gone. The wolf closest under it (1.5 blocks sideways), soul
+particles at a wolf and attacks only a possessed wolf makes (Evoker fangs, three quick spits, a teleport) add up. An
+explosion at an Explosive Wolf that has not teleported rules that one out. Old evidence fades within a second, and a wolf that
+the boss only passes does not take over the mark.
+
+**Settings** under `combat.packmaster`: `mark` on, `color` FF55FFFF. Both warnings start off: `vulnerable_alert` (title
+and ping) and `frenzy_alert` (stacks from 1 to 20, one small line and a ping, 0 is off).
+
+**Everything else for slayers knows tier V too:** 1,500 Slayer XP, 100,000 coins, the fight record, minibosses Follower Soul
+and Primal Soul, and the time left when the tag also carries the boss's state. The chiefs wear the boss's skull and your name;
+they no longer count as your boss, so its health and outline stay right.
+
+**Values and triggers** use `slayer.packmaster_`. See [customization](customization.md).
+
+**Not verified yet.** Names, tag and sound ids come from SkyHanni (WolfSlayerFeatures.kt), the rest from the boss's own item
+text in NotEnoughUpdates-REPO. Record one tier V fight: the whole state tag with its glyphs, whether the tag stays over the
+wolf in phase 2, and whether tiers I to IV show the stacks.
+
+**Not done yet.** Muting the Wolf Repellent, a line to the boss, and telling a possessed Warrior Wolf by its speed.
 
 #### Tarantula Broodfather (`combat.tarantula`)
 
@@ -2760,7 +2805,7 @@ records, highest tier first within each line.
 
 Quest progress arms the clock. Timing starts at the earlier of your own boss appearing and
 the sidebar changing to `Slay the boss!`. Joining an active fight gives an estimate marked
-`not from spawn`. A body seen up to two seconds before that first active sidebar can improve
+**Start of the fight not seen**. A body seen up to two seconds before that first active sidebar can improve
 the estimate. The first countdown also disqualifies a fight if more than five seconds are
 missing from the expected three minutes for Revenant or Tarantula, or four for Sven or
 Voidgloom. The other two lines have no assumed countdown. Estimates never enter the records,
@@ -2780,7 +2825,7 @@ Under `combat.slayer_best`, `hud`, `pace` and `announce` default to on, the rest
 
 | Setting | Effect |
 | --- | --- |
-| `hud` | Show the Fight card. |
+| `hud` | Show the Slayer fight time card. |
 | `pace` | Change the clock and meter tone when slower than the best. |
 | `announce` | Tell a record in local chat with the improvement. Hover for the old time and date. |
 | `sound` | Play a level-up sound with that announcement. |
@@ -2828,7 +2873,7 @@ Auto-Slayer time to restart. Dungeons and Kuudra suppress the quest reminder.
 
 With a Batphone or Abiphone in your inventory the hint suggests calling Maddox. A call
 or unanswered attempt starts a 20-second estimate. The card shows the countdown, then
-**Phone ready** while another row remains. With no phone or no reception, visit Maddox
+**Maddox can be called** while another row remains. With no phone or no reception, visit Maddox
 in the Hub tavern basement. A dead zone lasts until the island changes. In the Rift look
 for Maddox in Stillgore Château.
 
@@ -3196,7 +3241,7 @@ time. No game text, equipment guesses or server requests are involved.
 **Fights** starts hidden: add it in the HUD editor, below Rare. It covers every rarity across SkyBlock except
 Dungeons and Kuudra. It shows health, percent when the maximum is known, and seconds since first damage.
 Your most recently damaged creature gets the meter. Before any hit, the nearest of yours gets
-it. Other players' creatures appear last with an “other” label if enabled. The card hides when
+it. Other players' creatures appear last with an “other player” label if enabled. The card hides when
 there are no rows and no kills this session. All feedback is local. Nothing is sent or clicked.
 
 Your catch line claims the nearest new matching body within 12 blocks of you and 1.5 seconds,
@@ -3363,8 +3408,8 @@ Each profile has a tracker per area. A Hub catch leaves the Jawbus count alone. 
 uses the species setting and counts both before clearing the caught creature's drought.
 Seasonal Hub rares appear after the first local catch. An average divides all area catches
 by the number of that creature caught there. Catches/h and coins/h use each tracker's own
-active time. Only positive changes in `fishing.profit` count. A decrease sets a fresh baseline,
-and the coins row hides when the profit value is unavailable.
+active time. Only positive changes in `fishing.profit` count, less all costs. A decrease sets a
+fresh baseline, and the coins row hides when the profit value is unavailable.
 
 `fishing_areas.csv` lists island ids, modes and liquids. Ordinary water uses `hub`.
 A hotspot catch in Hub, Spider's Den, `bayou` or `jerry` starts or extends `hotspot`
@@ -3478,7 +3523,7 @@ fishing nearby. Confirm the personal cap and notice wording, lobby cap and wheth
 times vary by species. Check whether every kill shows zero health or a `MobDied` event before
 disappearing and whether area weapons end every track within the three-second grace period.
 
-### Fishing panel (`features/fishing`, feature `fishing.tracker`, #119)
+### Fishing card (`features/fishing`, feature `fishing.tracker`, #119)
 
 - HUD widget **Fishing** (shows while you fish, hides 3 minutes after the last catch; no title
   and no bobber timer, which the game shows over the bobber): `Caught 148  412/h` and
@@ -3528,7 +3573,8 @@ and then the first hotbar bait. A small exclusion list filters garden and pest I
 or use the last Bait Bag and sack readings for that profile when reserve lore is missing.
 Menu readings take effect on close. Reopen storage after moving bait to refresh estimates.
 
-Each baited cast deducts one until observed decreases account for it. The last 20 intervals
+Each baited cast deducts one until the game's own count catches up, five seconds at most, so casts
+that give their bait back no longer wear the number down. The last 20 intervals
 between baited casts give casts/min, ignoring gaps over three minutes. Time left appears after
 the first usable interval and rounds up on the card. Cancelled casts and refunds need live checks.
 
@@ -3542,29 +3588,27 @@ the first usable interval and rounds up on the card. Cancelled casts and refunds
   `fishing.bait_mismatch` carries type and place. Title switches under `fishing.bait.` are
   `no_bait_alert` and `mismatch_alert` (on) and `change_alert` (off). Rules still receive events.
 - Suitability is **unverified**. Liquid comes from the bobber, with island estimates for Crimson
-  Isle, Hub, Park and Winter. Shark Bait uses the Fishing Festival sidebar line and Spooky Bait
-  uses the scheduled festival. Missing sidebar data can cause a false warning.
+  Isle, Hub, Park and Winter. Shark Bait uses the Fishing Festival sidebar line, the tab's Event widget
+  and the calendar with the mayor's perks. Spooky Bait uses the calendar with Foxy's extra festival.
 
 #### Fishing profit (#203)
 
-After the first priced catch, the compact panel leads with **Profit** (session coins and coins/h,
-after costs) and **Top** (up to three earners ranked by their combined session value). **Costs** follows
-once bait or anything else was used. Hold the details key
-for the catch counts, rare drought and trophies. Before any priced loot the counts lead as usual.
+After the first priced catch, the compact panel leads with **Profit** (session coins and coins/h, after costs) and
+**Top** (up to three earners ranked by their combined session value). **Bait used** follows with the count and its
+cost, and **Costs** once Shurikens or Moby-Ducks are in it. Hold the details key for the catch counts, rare drought
+and trophies. Before any priced loot the counts lead as usual.
 
-- Profit is the loot's value at catch time, before tax, minus what fishing used up. We take the
-  better of NPC and Bazaar **instant sell**, as in the Garden. Without a Bazaar quote we
-  compare NPC with median lowest BIN over one day, falling back to the three-day median.
+- **Loot value** is taken at catch time, before tax: the better of NPC and Bazaar **instant sell**, as in the Garden.
+  Without a Bazaar quote we compare NPC with median lowest BIN over one day, falling back to the three-day median.
   Missing prices contribute nothing. Direct coin catches count at face value.
 - On Ironman, Stranded and Bingo ([Item values](prices.md#item-values-pricesvaluation)) a catch counts at its
-  NPC price. `~` marks a total that misses catches without one, also per fishing area, and
+  NPC price. `+` marks a total that misses catches without one, also per fishing area, and
   `fishing.profit_unpriced` counts them. Earlier catches keep their value.
 - The `fishing_profit` tracker keeps lifetime totals per profile and session amounts until
   restart, profile switch or `/sbu tracker reset fishing_profit`. Reset preserves lifetime
   totals. Rates start after one active minute and exclude gaps over three minutes. The panel
   refreshes every five seconds and on rewards.
-- Widgets can use `fishing.profit`, `fishing.profit_per_hour`, `fishing.top` and
-  `fishing.profit_total`. The `fishing.valuable_catch` trigger carries `item`, `count` and
+- The `fishing.valuable_catch` trigger carries `item`, `count` and
   `value` when one reward exceeds `fishing.tracker.catch_value` (default 100,000 coins).
 - `chat.fishing.loot` recognizes You caught and You found in GOOD, GREAT and OUTSTANDING CATCH
   rewards, including items sent directly to sacks when the chat names them. The platform
@@ -3572,13 +3616,12 @@ for the catch counts, rare drought and trophies. Before any priced loot the coun
   two seconds of your bobber disappearing, a catch line or a sea creature death signal. What
   only sea creatures drop counts up to 30 seconds after the bobber was out.
   It matches chat and inventory quantities in either order to avoid counting the same loot twice.
-- Death detection tracks your announced creatures for up to two minutes. It looks for a
-  matching zero-health name or a Fishing XP gain outside an existing pickup window.
-  These signals cannot prove ownership in a crowd. A simultaneous pickup of another fishing
-  item can slip through. Unlisted drops can be missed.
-- **What counts.** `data/fishing/fishing_loot.csv` lists 366 items, most from SkyHanni-REPO (MIT, rebuild with
-  `tools/fishing/build_loot.py`), some that Feesh counts, each as `fish`, `drop`, `common` (other activities give it too) or `gear`. Shards count
-  by their catch line at the Bazaar price, those of a Pocket Black Hole only within 30 seconds of fishing. Trophy frogs, Kuudra keys and charge bottles do not count.
+- A `RARE DROP!` line for a listed item counts with the pickup that follows within 30 seconds, once, doubled or deleted
+  as the High Class Archfiend Helmet says. A shard from a lasso or net does not count.
+- **What counts.** `data/fishing/fishing_loot.csv` lists 462 items from Feesh (Apache-2.0) and SkyHanni-REPO (MIT), each as
+  `fish`, `drop`, `common` (other activities give it too) or `gear`; rebuild it with `tools/fishing/build_loot.py`. Shards count
+  by their catch line at the Bazaar price. Trophy Frogs count at their Lotus value. Charge bottles do not count, and bait
+  only when a catch line names it: the preview beside the rod and returned bait look like loot.
 - **Trophy fish** count from their TROPHY FISH! line at their fillet in Magmafish, or at a sale price if there is a
   better one. Until 2026-12-24 they never counted: the filter looked for ids that do not exist.
 - **Sacks.** The `[Sacks]` message is read when you fished in the time it covers. What chat or the inventory already
@@ -3594,13 +3637,19 @@ for the catch counts, rare drought and trophies. Before any priced loot the coun
   from Hypixel's salvage list, never at Auction House listings: a Taurus Helmet is listed at 300k and brings 50k.
 - **Costs.** Bait counts at the Bazaar instant-buy price (NPC price where only that counts), Extremely Real Shurikens after a
   throw, a Moby-Duck: Collector's Edition from its chat line. Bait use comes from the `Bait Remaining` preview in the
-  last hotbar slot, else from the inventory, else from the sack message; Hypixel gives some bait back and that lowers the
-  costs again. Steps above four, or any change after a menu, are bait being moved and do not count. `~` marks costs without a price.
+  last hotbar slot, else from the inventory, else from the sack message; Hypixel gives some bait back, and what returns within a
+  minute lowers the costs again. Steps above four, or any change after a menu, are bait being moved and do not count. `~` marks
+  costs without a price. `fishing.tracker.bait_costs` (on) turns all costs off.
 - **Bait at a loss** names the bait in use once 100 of it cost more than everything caught with it this session. It stays
   away while a catch has no known price.
-- `fishing.profit`, `fishing.profit_per_hour` and `fishing.profit_total` are after costs; earlier totals had no costs and stay as
-  they were. `fishing.profit_gross`, `fishing.costs`, `fishing.costs_per_hour`, `fishing.costs_unpriced` and `fishing.bait_loss` are new.
-  Fishing areas subtract costs too.
+- **Values.** `fishing.profit`, `fishing.profit_per_hour` and `fishing.profit_total` are before costs; `fishing.profit_net`,
+  `fishing.profit_net_per_hour` and `fishing.profit_net_total` after them. `fishing.bait_used`, `fishing.bait_cost`,
+  `fishing.costs`, `fishing.costs_per_hour`, `fishing.costs_unpriced`, `fishing.bait_loss` and `fishing.top` tell the rest.
+  Fishing areas subtract all costs too.
+- **Limits.** Death detection tracks your announced creatures for up to two minutes. It looks for a
+  matching zero-health name or a Fishing XP gain outside an existing pickup window.
+  These signals cannot prove ownership in a crowd. A simultaneous pickup of another fishing
+  item can slip through. Unlisted drops, delayed pickups and items hidden behind "and N other items" can be missed.
   Record ordinary fishing, treasure, creature kills and fast recasts to verify the wording
   and timing. Current coverage uses synthetic events in `FishingProfitTest`.
 
@@ -3663,7 +3712,7 @@ The profile tracker seeds known counters from `trophy_fish` once (`seeded=v1`), 
 shared catch messages independently. Odger replaces each complete four-tier row, even downward.
 Incomplete rows and grey dye leave history intact. A successful read records `synced_at` in
 epoch milliseconds. A conflicting reward count takes precedence on the card for that rank
-and shows **Check Odger**. Opening rewards alone does not refresh the collection timestamp.
+and shows **Odger counts differently**. Opening rewards alone does not refresh the collection timestamp.
 
 **Move bait and AH sales to storage before filleting.** Collection credit survives removing
 the item. Odger may consume the entire inventory of trophies. Keep Obfuscated 1 or 2 while
@@ -3755,7 +3804,7 @@ records the sync time, and the first change fires a sync event.
 
 Under `fishing.trophy_frogs.`, `hud`, `new_frog_alert`, `item_fallback`,
 `lotus_tooltip` and `menu_panel` default on, `new_tier_alert` off. `rows` defaults to 3 (1–6). `catch_line` defaults to `count`, which adds
-`(#1 · new)` or `(#3 · dup)`. `compact` also hides duplicate Bronze lines from display while
+`(#1 · new)` or `(#3 · duplicate)`. `compact` also hides duplicate Bronze lines from display while
 readers still count them. `off` keeps the original line.
 
 #### Values and triggers
@@ -3863,7 +3912,7 @@ See [Command keys](customization.md#command-keys) for combinations, the editor, 
   `slayer.boss_health`, `slayer.boss_max_health`, `slayer.boss_timer`.
 - **Highlight mobs by name** (`combat.mob_highlight`): `/sbu highlight Voidling Extremist, Shadow
   Assassin` boxes every visible mob whose name contains one of the names (at most 30);
-  `/sbu highlight off` stops it. A name in quotes must match the whole name; the
+  `/sbu highlight add <mob>` marks one more, `/sbu highlight clear` stops it. A name in quotes must match the whole name; the
   [Bestiary button](#highlight-a-bestiary-mob) writes those. Colour: `combat.mob_highlight.color`. Entities are read only while
   there is a name to look for.
 - **Waypoints** (`world.waypoints`, module `features/world`): `/sbu waypoint add <name>` marks the
@@ -4155,11 +4204,11 @@ The feature never changes the entity, rewrites chat or tab text, or sends anythi
 
 | Command | Effect |
 | --- | --- |
-| `/sbu tag` or `/sbu tag list` | List tags and any broken entries |
+| `/sbu tag` or `/sbu tag list` | List tags, or show an example when there are none |
 | `/sbu tag edit` | Open the [editor](ui-toolkit.md#editor-for-the-players-own-lists) to add, change and delete tags, also **Edit** at **Your tags** in the settings |
 | `/sbu tag Friend` | Look up one tag |
 | `/sbu tag Friend <note>` | Add or replace a note, keeping its colour |
-| `/sbu tag Friend colour aqua` | Pick a vanilla chat colour, also accepts `color` |
+| `/sbu tag Friend color aqua` | Pick a chat color, also accepts `colour` |
 | `/sbu tag Friend off` | Remove one tag |
 | `/sbu tag * off` | Remove all tags |
 
@@ -4290,7 +4339,7 @@ and actual drain in the Colosseum, upper Wizard Tower, Rift Gallery and Mirrorve
 
 The big enderman of the Rift takes all your Rift Time. While one is in sight, every guide line of the mod keeps 8 blocks away from it
 (experimental `WalkedPaths.dangers`, for all trails at once), and for ten seconds after it was last seen. Where no way around is known
-there is no line, and marks stay. Coming within 10 blocks shows one small line; it speaks again only after you were 20 blocks away.
+there is no line, and marks stay. Coming within 10 blocks shows one small line; each pillar is named once.
 `avoid` and `warn` turn off either half.
 
 SkyHanni switches path nodes within 7 blocks off and reroutes every second, for its own path finder only, and does not warn. Ours looks for a new
@@ -4406,25 +4455,29 @@ the Crimson Isle's Forgotten skull have no node, and its Colosseum is 13 blocks 
 
 ## Fairy Souls (world.fairy_souls)
 
-On by default, SAFE and local. It works on the 16 islands of the bundled list and stays silent elsewhere.
+On by default, SAFE and local. It works on the 17 islands of the bundled list and stays silent elsewhere.
 
-**The list** is `features/world/src/main/resources/data/world/fairy_souls.json`: 277 places from
+**The list** is `features/world/src/main/resources/data/world/fairy_souls.json`: 278 places, 276 as they are in
 [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) `constants/fairy_souls.json`, commit
-7d3fcf5b4229e45e03d99d9b9cc6ed8ebadfd3e7 (MIT, notice in `fairy_souls.LICENSE.txt` beside it; allowed by Marc on
+d4765041f8a1c2bc9b0e817265a3ba722a6cd00b (MIT, notice in `fairy_souls.LICENSE.txt` beside it; allowed by Marc on
 2026-12-24, [decisions.md](decisions.md)). To take a newer one, run
 `python tools/fairysouls/build_fairy_souls.py NEU_CHECKOUT` on a local checkout: it checks the licence and that the file
 equals its commit, sorts the positions, writes one line per island and refuses unknown keys.
+**Two places are ours**, from [our guide](game/guides/fairy-souls.md): the last soul of The Park (-475 100 -65, moved on the wiki
+on 2026-12-18; NEU still has -479 107 -60) and the one in the Rift (253 123 90, there only after [YEET FAIRY] in the
+Fairylosophy Tower). `OURS` in the script holds them, and it stops when NEU takes one over. Neither is checked live.
 
-**It is not complete.** The same file counts 295 souls in all, so 18 have no place on the list and the card's details
-say "18 not on our list". By [our guide](game/guides/fairy-souls.md) those are 8 in dungeon rooms, 5 from fishing, 2 from Garden
-visitors, and one each in the Rift, a Fairy Mineshaft and a Placeable Fairy Soul.
+**It is not complete.** The same file counts 295 souls in all, so 17 have no place on the list and the card's details
+say "17 not on our list". By [our guide](game/guides/fairy-souls.md) those are 8 in dungeon rooms, 5 from fishing, 2 from Garden
+visitors, and one each in a Fairy Mineshaft and a Placeable Fairy Soul.
 
 **Compared on 2026-12-24** with the `fairy_soul` nodes of SkyHanni-REPO's `constants/island_graphs` (MIT, commit cf1cf3a7,
 also 277) and the wiki positions in our guide. Nothing was taken from either:
 
 - Same number on every island, with Glacite Tunnels (3) and Dwarven Mines (12) as one island here. 276 of the 277 lie
   within 4.3 blocks of each other: the graph's nodes are where you stand, NEU's the soul itself.
-- The Park: NEU has -479 107 -60, the graph a node 9.4 blocks away at -475 101 -66. The wiki agrees with NEU.
+- The Park: NEU has -479 107 -60, the graph a node 9.4 blocks away at -475 101 -66. The wiki agreed with NEU until
+  2026-12-18 and has the graph's place since, so ours does too.
 - Our guide's wiki table is older in six places: Hub 25, 31, 40, 41 and 43, and the Moonglade Marsh soul added in 0.28, which it
   lacks. Both mods agree on the newer places, so the list has those.
 
@@ -4504,14 +4557,7 @@ previous reading must agree on zone (any area if the page gives no zone). Ambigu
 keep their location label. The Guide marks missing entries with `●` for mapped or `?` for
 unmapped. Found entries have no mark.
 
-**The 56 wooden buttons.** The Dreadfarm's "Buttons" soul only counts once every button in five houses is hit. When the guide has led
-you within 48 blocks of them, or with the first `You have hit 1/56`, the line goes from place to place (14 of them, in a round by walking
-distance), the buttons left within 15 blocks are outlined, and the card shows the count and how many are left where you are. At 56 it leads to
-the soul. It rests ten minutes after the last button (or after arriving, without one). A button is ticked only when the game counts and we saw your press, or saw the button
-pressed in within 2.5 seconds of your Blowgun shot. Whether Hypixel keeps the count after you leave the Rift is not known: ours stays
-for the session and starts over when the game counts lower. If the game counts more than we saw, the card says how many, and those stay
-marked until you press them once more. SkyHanni has the same places, forgets them on every world change and picks the nearest place
-as the crow flies. Places: SkyHanni-REPO, MIT (`rift_buttons.csv`). `buttons` turns it off.
+**The 56 wooden buttons** have [their own guide](#wooden-buttons-worldrift_buttons). It takes over when the way to the Buttons soul comes near.
 
 **Left out: the drop to the Rose's End flower pot.** SkyHanni marks where to jump down, but the place stands only in its LGPL-2.1 code,
 not in its MIT data, and we have no recording of our own. The optional playtest step asks for it.
@@ -4539,6 +4585,8 @@ DataService change. This release has no Guide click tracking (no menu click
 API), pre-find entity or head detection (needs orb recordings), bulk mark commands
 (platform work, use Guide sync), or export string. Montezuma pieces, Timecharms,
 and other Rift helpers are separate work.
+(platform work, use Guide sync), or export string. Timecharms and
+other Rift helpers are separate work. The buttons have [their own guide](#wooden-buttons-worldrift_buttons), and so has [Montezuma](#montezumas-soul-worldmontezuma).
 
 ### Settings
 
@@ -4564,7 +4612,6 @@ All keys start with `world.enigma_souls.`.
 - `world.enigma_nearest` and `world.enigma_nearest_distance` (one decimal, straight) are the soul the guide leads to,
   the next of the round, or without known ways and outside a hunt the nearest. They clear when no
   eligible destination or player position is available.
-- `world.enigma_buttons` and `world.enigma_buttons_here` are there while the buttons are led to: hit so far, and left where you are.
 - `world.enigma_soul_found` fires on a new unlock only, with `name` (empty if unknown),
   `zone`, `found`, `total`, `learned` (new position) and `x`, `y`, `z` when available.
   `world.enigma_all_found` supplies `total` on completion.
@@ -4677,7 +4724,7 @@ bundled Rift place. Everything else shows nothing: we do not guess. An NPC with 
 objectives was not recorded yet, so how many match is not known.
 
 Hand-written waypoints per objective need a position list, which nobody publishes under a usable licence. Mirrorverse,
-Shen, Wizardman, Montezuma and Timecharms solvers are separate work. Enigma Soul pages
+Shen, Wizardman and Timecharms solvers are separate work, [Montezuma](#montezumas-soul-worldmontezuma) has its own guide. Enigma Soul pages
 belong to `world.enigma_souls`. Progression and mod-level rewards remain Lucas's area.
 
 ### Settings
@@ -4924,6 +4971,9 @@ commands, click slots, move items or sell anything.
 **Vermin** shows Silverfish, Spider and Fly lifetime totals with session gains. Each vacuum chat
 line adds one. Inventory updates from the Turbomax Vacuum reconcile each total without opening a
 menu. A reading below the last confirmed count must repeat before it replaces that count.
+With the Turbomax Vacuum in hand, vermin in West Village and Infested House within 24 blocks get an outline that walls hide,
+the nearest a brighter one (`outline`, on). Flies and spiders are told by the skins in SkyHanni-REPO `constants/Skulls.json` (commit cf1cf3a7, MIT,
+`vermin_skins.LICENSE.txt`), silverfish by their 8 health as in SkyHanni. Nothing is read without the vacuum. Not checked live.
 The Vermin Bin row reports the contents seen this session across all slots. Empty openings wait
 for contents. Unknown kinds are counted for diagnostics and never added to a known kind.
 
@@ -4951,7 +5001,7 @@ bonus alone cannot confirm zero stacks. Orb amounts never set stacks. For menu o
 
 ### Values and triggers
 
-* `world.vermin_silverfish`, `world.vermin_spider`, `world.vermin_fly`, `world.vermin_total`,
+* `world.vermin_near` while vermin are outlined, `world.vermin_silverfish`, `world.vermin_spider`, `world.vermin_fly`, `world.vermin_total`,
   `world.vermin_session`, `world.vermin_bin` after opening the bin, `world.vermin_left` with a
   goal and `world.vermin_per_hour` once measurable.
 * `world.vermin_vacuumed` supplies `kind`, `kind_total`, `total` and `session`.
@@ -4970,6 +5020,56 @@ and `vacuumed_mosquito` (Fly). Empty the bin and compare both sets of counters f
 Capture the Consumable Items title and arrow, burger lore and percentage via `/sblevels`.
 Record eating a burger and check whether `You have N Grubber Stacks` still appears.
 Collect several orbs each at 0, 3 and 5 stacks to check the proposed orb relationship.
+
+## Wooden buttons (`world.rift_buttons`)
+
+The 56 wooden buttons in the houses of the West Village open an Enigma Soul once all are hit. On by default in the Rift.
+
+**Quiet until you hit one.** The first `You have hit N/56 of the wooden buttons!` starts it. Buttons you still need within 16 blocks get an
+outline that walls hide. The next place to stand has a label with its house and how many buttons are left there, a beam, and a
+line along [known ground](#walked-paths-worldwalked_paths), in a round by walking distance. The card shows the count and the next house. All
+of it leaves 10 minutes after the last hit. After `You've hit all 56 wooden buttons!` it leads to the soul, until you take it.
+
+**Which ones are hit.** The game counts them but never says which. A click takes the mark at once and its line confirms it. A click that
+brings no line within three seconds was hit before. With the Berberis Blowgun in hand the button that is pressed in while the count goes up is taken. When
+the game counts more than we saw, the card says how many hit ones are still marked: click one and its mark goes. When the game counts fewer, it
+started over, and so do we. It also begins within 48 blocks of the buttons when the soul guide leads to their soul, rests after ten minutes
+until you have been away, and shows nothing on a profile that has the soul already. Kept per profile, also across warps and restarts, since one visit is often too short for all.
+
+**Places.** `data/world/wooden_buttons.csv`, 14 places to stand with four buttons each, from
+[SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO) `constants/rift/RiftWoodenButtons.json`, commit cf1cf3a7, MIT, Copyright (c) 2022
+hannibal2 (`wooden_buttons.LICENSE.txt`), built by `tools/world/build_places.py`.
+
+Settings under `world.rift_buttons.`: `markers` (marks and line, on), `beam` (on), `hud` (on) and `alert` (on, one small line at the end).
+Values: `world.buttons_hit`, `world.buttons_left` and `world.button_distance`, all absent while it rests. Triggers: `world.button_hit` (`index`, 0 when
+unknown, `house`, `hit`, `total`) and `world.buttons_all_hit` (`total`).
+
+**Not verified yet.** No place was checked in the game by us. Record a new button, a second click on it, a shot, a new visit to the Rift
+(does the count go on?) and the last button. That a second click brings no line is assumed.
+
+## Montezuma's soul (`world.montezuma`)
+
+Nine pieces of Montezuma's soul lie across the Rift. Each adds 15 seconds of Rift Time once you own the cat. On by default in the Rift.
+
+**Quiet until you look for them.** Holding the Dead Cat Detector, clicking a piece or `/sbu montezuma` starts it. A box, a label, a beam and a line
+along [known ground](#walked-paths-worldwalked_paths) lead to the next piece, in a round by walking distance. The card shows the count, the
+zone, the distance and what the place takes ("Break the cracked wall: Horsezooka"). The piece in the Living Stillness comes last. Half an hour after the
+last sign of interest all of it is gone, and with nine pieces it never comes back.
+
+**Which ones you have.** `You found a piece of Montezuma's soul!` and `You have already found this Montezuma soul piece!` tick the place within 16
+blocks of you; no two are closer than 58. The detector's `Found: 6/9 Soul Pieces` corrects the count. When it knows more than we saw, the card
+says how many are not ticked: click them again, or `/sbu montezuma all` and `none` correct the list. Kept per profile.
+
+**Places.** `data/world/montezuma.csv`, nine places from [VolcAddons](https://github.com/zhenga8533/VolcAddons), commit c4c0cb01, MIT, Copyright (c) 2023
+Allen Zheng (`montezuma.LICENSE.txt`), built by `tools/world/build_places.py`. The [Rift guide](game/guides/rift.md#montezumas-nine-pieces-optional) has the same nine
+from Fandom, and SkyHanni-REPO's Rift graph has one of them. The hints are our own words.
+
+Settings under `world.montezuma.`: `markers` (marks and line, on), `beam` (on) and `alert` (on, one small line per piece).
+Values: `world.montezuma_found`, `world.montezuma_left` and, while it leads, `world.montezuma_distance`. Triggers: `world.montezuma_piece` (`index`, 0 without
+a place, `zone`, `found`, `left`) and `world.montezuma_all` (`total`).
+
+**Not verified yet.** No place was checked in the game by us. The chat lines come from VolcAddons and the lore line from NotEnoughUpdates-REPO,
+both older than patch 0.28. Record a new piece, a second click and the detector's lore after it.
 
 ## Larvas and Odonatas (world.rift_creatures)
 
@@ -5521,7 +5621,7 @@ Check the server sends dead bush to air and the item reaches inventory as
 First visits rely on sparks for the order until a burst is seen. The card shows how many bushes the field has, such as
 "Field ~21 bushes" (value `world.berberis_field`), from the six fields in `berberis_fields.csv`: SkyHanni-REPO's
 `rift/WiltedBerberisLocations.json` (MIT), built by `tools/world/build_places.py` and not checked live. What you see grow in the field replaces it.
-The file has no order, so it draws nothing. No wooden button helper.
+The file has no order, so it draws nothing.
 
 ## Timite mining (world.rift_timite)
 
@@ -5733,9 +5833,14 @@ an uncertain find. This works without assuming a packet count or spread.
 
 Smoke at the block or a dig message within four blocks clears a marker. We ignore
 that block for two seconds. Putting the spade away keeps markers and ends the watch
-after three seconds. Silence counts only within 28 blocks after three continuous
-seconds holding the spade and four seconds without enchant particles. Changing
-lobbies or leaving the Hub clears the list.
+after three seconds. Silence counts only after three continuous seconds within 28
+blocks with the spade out and four seconds without enchant particles.
+
+**Your finds wait for you.** Burrows belong to the player, not to a lobby (SBO and
+Skysoft keep them too), so markers, guesses and steps come back when you return to the
+Hub, also in another lobby. What is gone clears itself after three seconds beside it.
+A burrow nobody saw for 30 minutes goes. Poof, another profile, the Alpha network, the
+end of the ritual and turning the feature off clear everything. A game restart does too.
 
 Follow the line to number one. The Burrows card shows the next kind and direct
 distance and counts every confirmed burrow by kind. The marker limit only
@@ -5851,9 +5956,11 @@ Noise can put the burrow outside that area, especially on long trails.
 The guess joins the numbered route, line and Burrows card without increasing
 the counts. A find within three blocks takes its place. A dig within four
 blocks or three continuous seconds within 28 blocks holding the spade with
-particle detection working clears it. A successful new guess replaces it.
-A failed cast leaves it alone. It expires after ten minutes and resets on
-island or lobby changes or when the perk ends. For 1.5 seconds after each
+particle detection working clears it. A successful new guess of the same chain replaces it.
+A failed cast leaves it alone. **Every running chain keeps its own guess**: an arrow or
+cast for one chain leaves the guesses of the others on the route. A guess ends with its
+chain, one without a chain after ten minutes. A search area does not survive leaving the
+Hub, and nothing survives the end of the perk. For 1.5 seconds after each
 trail point, lava within half a block of it cannot vote for Treasure.
 
 An exact guess is checked against the ground by itself, without an arrow: the same rule
@@ -5874,7 +5981,8 @@ uses pale purple. Existing display and alert settings apply. The optional
 notice shares the two-second throttle. While a guess exists, `diana.guess_distance`
 gives whole blocks, `diana.guess_exact` indicates a unique match and
 `diana.guess_radius` is zero for exact matches. `diana.burrow_guessed` fires
-on placement and `diana.guess_cleared` on removal except silent resets.
+on placement and `diana.guess_cleared` on removal except silent resets. Its reason is
+`chain` when the chain ended. The values follow the newest guess.
 
 ### Arrow guess
 
@@ -5901,8 +6009,9 @@ zero radius.
 Every four ticks we check the current candidate and up to 31 more. Unloaded
 columns stay possible. Loaded columns need a grass block with air, short or tall
 grass, fern, dandelion, spruce fence or leaves above. Invalid ground or an empty
-close scan advances the marker silently. Finding a burrow, digging or reaching
-the ten-minute expiry ends the prediction. Server changes reset it silently.
+close scan advances the marker silently. Finding a burrow, digging the next step or
+the end of the chain ends the prediction. For a waiting guess of another chain we check
+eight columns.
 
 A spade cast narrows the list to matching exact fits, even when several fit the
 trail. An area keeps candidates within its radius plus one block. A single match
@@ -5936,7 +6045,8 @@ nearest step within ten blocks. Unrepresented steps disappear. Each chain expire
 After a creature spawns, your death within five minutes fails the linked chain
 (or the oldest if unknown). A dig within four blocks resolves that fight.
 Diana's Poof, profile changes and deactivation clear everything silently. A lobby
-change keeps progress but drops predictions, the fight and the spade link.
+change keeps progress and predictions but drops the fight and the spade link: the next
+cast points at the nearest burrow, not along the last chain.
 The observed chat keys are `chat.diana.markers_dug`, `chat.diana.creature_dug`,
 `chat.diana.own_death` and `chat.diana.burrows_cleared`.
 
@@ -6009,8 +6119,8 @@ clusters, and how vanilla particle settings affect detection.
 
 Spade trails (`diana-spade`, #952) now supplement nearby detection. Outside
 #405 are triangulation and echo lines,
-rare mob alerts and sharing (`diana-rare`, `diana-share`), marker persistence
-across lobbies and any key to dig. See [Spade music](#spade-music-worlddiana_spade_sound)
+rare mob alerts and sharing (`diana-rare`, `diana-share`), markers after a game
+restart and any key to dig. See [Spade music](#spade-music-worlddiana_spade_sound)
 for sound filtering.
 
 ## Spade music (`world.diana_spade_sound`)
@@ -6053,7 +6163,7 @@ matching creature within 15 blocks of your feet at the dig is a candidate for
 8 seconds, or 90 seconds for a Sphinx to allow for its question. We compare
 arrival distances for one second after the first candidate, up to the deadline.
 The nearest is yours if it leads by at least 3 blocks or is alone. A closer tie
-leaves all candidates marked **Yours?**. An explicit owner tag takes priority.
+leaves all candidates marked **maybe yours**. An explicit owner tag takes priority.
 **Nearby** makes no claim about party membership.
 
 The card follows the nearest open encounter. A reported death means **Killed**,
@@ -6154,7 +6264,7 @@ streaks (`diana-mobs`), cocoon tracking and any line or beam to a mob.
 ## Diana creature counts (#429)
 
 `world.diana_mobs` is SAFE and on by default. In the Hub while the Mythological Ritual is active
-or its status is unknown, **Creatures** counts your creature dig lines by species. The card shows
+or its status is unknown, **Diana mobs** counts your creature dig lines by species. The card shows
 the total, session creatures per active hour, and the most frequent species with their shares.
 Open chat and hover for detail. Click the card to cycle through the numbered pages of species
 and streaks. The shared HUD fits three rows under the header in detail view.
@@ -6220,6 +6330,8 @@ and profit (`diana-loot`), Magic Find (`diana-magic-find`), past-term charts and
 chat, party commands and achievements. `world.diana_burrows` already counts burrows.
 
 ## Diana mob info (#440)
+
+In the settings: **Diana mob health**.
 
 `world.diana_info` is SAFE and on by default. It reads visible name tags in the Hub while
 `mayor.perk.mythological_ritual.active` is true or unknown. It shares #429's creature catalogue
@@ -6309,7 +6421,7 @@ of that kind within ten blocks and 20 seconds inherits ownership and starts fres
 result lists the hatch delay separately.
 
 Only confirmed own kills measured from an undamaged baseline enter averages and bests.
-Partial (`~`), one-hit (upper bound), uncertain (`yours?`) and mixed extra-name kills
+Partial (`~`), one-hit (upper bound), uncertain (`maybe yours`) and mixed extra-name kills
 count only. Both profile and election histories update together. Under `world.diana_times`,
 `scope` selects profile (default) or term for comparison, `hud` controls the live card,
 `line` controls local results and `record_alert` (off by default) celebrates improvements from the third
@@ -6430,6 +6542,8 @@ Rules can listen for `diana.crown_gain` (`coins`, `crown`, `session`, `term`),
 
 ## Diana lobby
 
+In the settings: **Diana lobby warning**.
+
 `world.diana_lobby` is on by default in the Hub during a confirmed Mythological Ritual.
 Turn on `always` to watch the Hub even when the ritual is inactive or unknown.
 Four strangers arriving within 60 seconds give one local alert. The line shows the
@@ -6445,7 +6559,7 @@ the Hub or stopping the watch clears that history.
 
 With a roster, the watch gives new names three seconds to resolve and removes anyone
 later identified as a party member. Without one it requests a refresh once per lobby,
-counts everyone except you as a stranger and shows `party unknown` on the optional
+counts everyone except you as a stranger and shows `Party not known` on the optional
 `hud` card below the fight timer.
 
 Set `strangers` (2–15) and `window_seconds` (15–300) to tune the alert. Another
@@ -6663,7 +6777,7 @@ King Minos minimums still need a Mythic follow-up.
 Stats & Equipment and Magic Find or Tracking ➜ Flat Bonuses. Turn the pages
 of the Attribute Menu and hold the blade once. During the ritual, the first
 three menu types show upgrades and the next missing reading. Hover a piece
-for its contribution, source and next step. The local profile book remembers
+for its contribution and next step. The local profile book remembers
 when it saw worn, carried and stored pieces. A stored piece counts as owned.
 Revisit menus after changes. Old storage sightings can suppress advice after a sale.
 The age and “stale” cover worn pieces, Griffin, blade and attributes, not chests. Gear seen in the Rift is ignored.
@@ -6715,8 +6829,9 @@ multipliers are outside the base per-level estimate.
 marked ~ in `data/world/diana_gear.csv`. The table cites live lore from
 December 14 and 17, SBO's Diana data and Fandom revisions. Four-Eyed Fish
 uses live +5 MF over Fandom's +10. King of Greed uses live +25% over SBO's
-+10%. Skysoft's item data also shows SBO's +5 MF and +15 Tracking on Fleece. Crown of Avarice has no fallback
-amount because Fandom 622562 implies 25 and SBO suggests 9–10. The Mythos
++10%. Skysoft's item data also shows SBO's +5 MF and +15 Tracking on Fleece. Crown of Avarice gives
++1 MF per digit of the coins it ate, up to +10 (its lore in NotEnoughUpdates-REPO), and a Legendary Griffin the same
++0.1 MF per level as a Mythic one. The Mythos
 piece count covers four armor and four equipment slots. Replacing the cloak
 loses a set step. No number is assigned to Unearthed or Familiarity. Damage,
 survival, chain length and coin effects stay outside the ranking. Magical
@@ -6738,6 +6853,8 @@ reforges, a full window, a command, Bazaar controls and technique tips.
 
 ## Diana loot (`world.diana_loot`)
 
+In the settings: **Diana profit**.
+
 SAFE, display only, enabled by default in the Hub unless Mythological Ritual is known
 to be off. Dig once this session to see the card. It stays current for ten minutes
 after the latest dig or drop. Hold details for all drops and term and profile profit.
@@ -6751,9 +6868,11 @@ the last 30 seconds. Island, server and profile changes clear those windows.
 Matching chat quantities cancel the next inventory or sack arrival within ten
 seconds. Paired sack changes convert 160 tracked claws per enchanted claw.
 SBO DianaItemsData and Skysoft MythologicalRitualDropMapping inform the item list.
+What the High Class Archfiend Helmet did to a drop is known before the drop counts. If the helmet
+was not read, its own line corrects the drop just counted.
 Add comma-separated IDs to `extra_items` for new drops. Prices follow the profile's
 valuation and refresh with the price service. Unpriced items stay visible and
-contribute no estimate. LS marks shared items.
+contribute no estimate. **(shared)** marks loot share items.
 
 The card starts hidden in the HUD editor (#1118); counting runs either way.
 
@@ -6777,8 +6896,8 @@ When the haul contains items and none has a quote, the last worth stays intact.
 `burrows`, `coins`, `crown_coins`, `term_profit`, `profile_profit`, `last_item`,
 `last_value`, `card` and `recent`. Zero and unknown values are absent. Triggers
 with the same prefix are `drop` (item, id, count, value when priced, lootshare,
-source chat/sack/pickup/shard), `coins` (coins, kind dug/burrow/scavenger/crown)
-and `goal` (goal, profit).
+source chat/sack/pickup/shard), `coins` (coins, kind dug/burrow/scavenger/crown),
+`gamble` (item, id, count, result doubled/deleted) and `goal` (goal, profit).
 
 **Not verified yet.** Record decimal coins, Four-Eyed Fish purse timing, treasure
 delivery with and without chat, paired claw compaction, shards and Hub loot share.
@@ -7495,6 +7614,8 @@ No simultaneous targets, waypoint name completion, dedicated HUD card or key bin
 
 ## Walked paths (`world.walked_paths`)
 
+In the settings: **Guide lines around walls**.
+
 The mod remembers the ground you cover on foot and leads you along it. Where you have not walked yet it leads
 along ready-made paths, so guides go around walls from the first visit. This is one switch, on by default, for every guide that uses it: `/sbu line` (also with a waypoint's name or from `/sbu area`),
 the [commission route](mining.md#commission-route-362) to its first stop, the giver of a [Park quest](foraging.md#park-access-quests-foragingquests), the next [Fairy Soul](#fairy-souls-worldfairy_souls),
@@ -7578,6 +7699,9 @@ ask for no ways, and draw their line again by themselves when the first one ends
 | `TIMED` | [Shiny Pig](#shiny-pigs-worldshiny_pigs) to its orb, Rescue to the agent and on the route, [a quest that is ready](#faction-reputation-and-quests-combatcrimson_quests) to the Town Board | A time limit, or a reward to fetch today |
 | `STARTED` | The next open quest after reading the board, [Honeyhives](foraging.md#honeyhives-589) after a loot, [Floor Drops](foraging.md#floor-drops-foragingfloor_drops) after a pickup, a [Fairy Soul](#fairy-souls-worldfairy_souls) hunt (guide opened or second find), [relics](#spiders-den-relics-worldrelics) after a click or `/sbu relics`, [Enigma Souls](#enigma-souls-382) after a find or a Guide page | You are doing it now, and each ends by itself when you stop: the hunts 30 minutes after the last sign |
 | `STARTED` | The next open quest after reading the board, [Honeyhives](foraging.md#honeyhives-589) after a loot, [Floor Drops](foraging.md#floor-drops-foragingfloor_drops) after a pickup, a [Fairy Soul](#fairy-souls-worldfairy_souls) hunt (guide opened or second find), [relics](#spiders-den-relics-worldrelics) after a click or `/sbu relics`, [Enigma Souls](#enigma-souls-382) after a find or a Guide page, [presents](#presents-in-the-lobbies-worldlobby_hunt) in a lobby after a click | You are doing it now, and each ends by itself when you stop: the hunts 30 minutes after the last sign |
+| `SEARCH` | [Hideyho](foraging.md#critter-safari-foragingsafari), [Hotspot Radar](#fishing-hotspots-fishinghotspots), [Egglocator](#hoppity-eggs-worldhoppity_eggs), [wooden buttons](#wooden-buttons-worldrift_buttons) after a hit | You just began it, and it is over in minutes: a guess of the radar lasts 90 seconds |
+| `TIMED` | Rescue to the agent and on the route, [a quest that is ready](#faction-reputation-and-quests-combatcrimson_quests) to the Town Board | A time limit, or a reward to fetch today |
+| `STARTED` | The next open quest after reading the board, [Honeyhives](foraging.md#honeyhives-589) after a loot, [Floor Drops](foraging.md#floor-drops-foragingfloor_drops) after a pickup, a step of a [guide for new players](guides-menu.md), a [Fairy Soul](#fairy-souls-worldfairy_souls) hunt (guide opened or second find), [relics](#spiders-den-relics-worldrelics) after a click or `/sbu relics`, [Enigma Souls](#enigma-souls-382) after a find or a Guide page, [Montezuma](#montezumas-soul-worldmontezuma) with the detector in hand | You are doing it now, and each ends by itself when you stop: the hunts 30 minutes after the last sign |
 | `CHOSEN` | [Gem to farm](mining.md#glacite-gem-veins-miningtunnel_gems), the line to [Critter](foraging.md#critters-395) places (`spot_beam`) | You switched it on, but it is there on every visit |
 | `TASK` | [Commission route](mining.md#commission-route-362), [Park quests](foraging.md#park-access-quests-foragingquests) | On by default, and the task waits as long as it has to |
 | `SPARE` | Gem veins for a commission | Only leads where the commission route knows no way |
@@ -7698,6 +7822,7 @@ also when you have never been there. The line follows [known ways](#walked-paths
 | `/sbu area forest` | A line to the entrance that is closest on foot, of the five nearest in a straight line. |
 | `/sbu area blacksmith (npc)` | The NPC, where an area has the same name. Without it the area wins, and the answer says how to get the NPC. |
 | `/sbu area bank (gold mine)` | The one on that island. Without it this island comes first. |
+| `/sbu area new year`, `spooky` or `zoo` | An event of the Hub under its own name: Baker, Fear Mongerer or Oringo. Each is only there around his event. |
 | `/sbu area safari bell` | [A round](#a-round-over-the-safari-bells) over all seven bells. |
 | `/sbu area off` or `stop` | Ends the line, and a round with it. |
 | `/sbu area forget forest` | Drops what you learned about it: your own entrances, and the bundled ones you found wrong count again. What comes with the mod is not deleted. |
@@ -7857,10 +7982,9 @@ Signs to new areas: whether they stand well on Galatea (28 areas close together)
   each miniboss and which rider or mount box belongs to Primordial Jockey. Check the exact
   `SLAYER MINI-BOSS <name> has spawned!` wording, whether only the spawner gets it and the
   delay between chat and the name tag.
-- Fairy soul waypoints need the fairy soul locations as a data set in SkyblockUltimate-Data.
 - **Unverified (#329)**. Record higher-tier fights with `/sbu record`. Check the carried block,
   flying helmet and real placed `minecraft:beacon` versus a display entity, explosion timing,
-  local `BlockBroken` on a clear, landings beyond 12 blocks from the boss, decorative beacons,
+  `BlockMined` on a clear, landings beyond 12 blocks from the boss, decorative beacons,
   skull skin (built in, not seen live), height and count by tier, and which tiers use each mechanic. Watch tick time
   in `/sbu status` during the 25³ scan.
 - Hiding Voidgloom particles and a damage indicator remain separate work. Hit shields already use `slayer.boss_phase`; the laser countdown is `combat.void_laser` (#393).
@@ -8444,12 +8568,12 @@ swapping lobbies or restarting does not end a run. All messages stay on your cli
 | --- | --- | --- |
 | Double Hook | Consecutive Double Hooks among your sea creature catches. A single ends it. Puddle Jumper is ignored because it cannot double. | `fishing.double_hook_streak`, `fishing.double_hook_best` |
 | Treasure | Consecutive treasure, junk or MUSICAL catches. Plain fish, sea creatures and trophy fish break the run. | `fishing.treasure_catch_streak`, `fishing.treasure_catch_best` |
-| Great+ | GREAT or OUTSTANDING, including junk. GOOD or MUSICAL ends it. | `fishing.great_streak`, `fishing.great_best` |
+| Great or better | GREAT or OUTSTANDING, including junk. GOOD or MUSICAL ends it. | `fishing.great_streak`, `fishing.great_best` |
 | Outstanding | OUTSTANDING, including junk. GREAT, GOOD or MUSICAL ends it. | `fishing.outstanding_streak`, `fishing.outstanding_best` |
 | Sharks | All sharks in one festival. A Double Hook adds two regardless of the species card setting. | `fishing.festival_sharks`, `fishing.festival_sharks_best` |
 | Great White | Great White Sharks in one festival, also counting doubles as two. | `fishing.festival_great_whites`, `fishing.festival_great_whites_best` |
 
-Great+ and Outstanding compare only treasures, junk and MUSICAL catches. Other catches
+Great or better and Outstanding compare only treasures, junk and MUSICAL catches. Other catches
 leave both alone. The Treasure card's `fishing.treasure_streak` and
 `fishing.treasure_best_streak` still count reels, so an empty reel breaks that streak.
 Records counts catches. It combines lines and reels within one second of the first signal,
@@ -8622,7 +8746,7 @@ interval. Check whether servers share a volcano. We assume each has its own.
 Eruption forecasts, levels or danger colours,
 particles, sharing and Trophy Fish Chance.
 
-## Trophy spots (`fishing.trophy_spots`)
+## Trophy Fish spots (`fishing.trophy_spots`)
 
 On the Crimson Isle, hold a lava rod or land your bobber in lava. The markers
 stay for ten seconds after both signals stop so you can switch weapons.
@@ -8935,7 +9059,7 @@ texture stays solid, enchantment shine is left out. `/sbu status` diagnostics li
 - How each species looks at 30 percent, overlapping see-through bodies and water behind them.
 - Shader packs, and creatures built from block displays (they stay solid).
 
-## Name over your catch (`fishing.catch_name`)
+## Show what you caught (`fishing.catch_name`)
 
 Off by default. The item you reel in carries its name and amount in its rarity colour, such as
 `3x Raw Salmon`, and its worth from `value_from` coins up (10,000), such as

@@ -95,23 +95,24 @@ final class EggWarps {
     }
 
     private void read(Menu menu) {
-        if (!EggWarpPatterns.TITLE.compiled().matcher(menu.title()).matches()) return;
+        if (!HoppityEggPatterns.COLLECTION_TITLE.compiled().matcher(menu.title()).matches()) return;
         boolean changed = false;
         for (MenuItem item : menu.items()) {
             List<String> lore = item.lore();
             for (int i = 0; i < lore.size(); i++) {
-                var requirement = EggWarpPatterns.REQUIREMENT.compiled().matcher(lore.get(i));
-                if (!requirement.matches()) continue;
+                boolean met = HoppityEggPatterns.REQUIREMENT_MET.compiled().matcher(lore.get(i)).matches();
+                var open = HoppityEggPatterns.REQUIREMENT.compiled().matcher(lore.get(i));
+                if (!met && !open.matches()) continue;
                 // What it asks for follows, wrapped over lines up to an empty one.
                 var text = new StringJoiner(" ");
                 while (i + 1 < lore.size() && !lore.get(i + 1).isBlank()) text.add(lore.get(++i).strip());
-                var place = EggWarpPatterns.PLACES.compiled().matcher(text.toString());
+                var place = HoppityEggPatterns.EGG_LOCATIONS.compiled().matcher(text.toString());
                 if (!place.matches()) continue;
                 String island = island(place.group("island"));
                 int needed = Integer.parseInt(place.group("needed"));
                 if (island.isEmpty() || needed <= 0) continue;
-                int found = requirement.group("found") == null ? needed
-                        : Math.min(needed, Integer.parseInt(requirement.group("found").replace(",", "")));
+                int found = met ? needed
+                        : Math.min(needed, Integer.parseInt(open.group("found").replace(",", "")));
                 var read = new Read(found, needed, visited.applyAsInt(island));
                 changed |= !read.equals(reads.put(island, read));
             }

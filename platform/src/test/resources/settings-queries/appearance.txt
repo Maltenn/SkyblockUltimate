@@ -14,3 +14,17 @@ chat tabs > appearance.chat
 action bar > appearance.chat
 npc text box > appearance.npc_dialogue
 npc portrait > appearance.npc_dialogue
+accessibility > appearance.style
+color blind > appearance.style
+colorblind > appearance.style
+deuteranopia > appearance.style
+protanopia > appearance.style
+epilepsy > appearance.style
+motion sickness > appearance.style
+photosensitive > appearance.style
+dyslexia > appearance.style
+reduce motion > appearance.style
+high contrast > appearance.style
+big text > items.gui_scale
+big chat text > appearance.chat
+accessibility > appearance.chat

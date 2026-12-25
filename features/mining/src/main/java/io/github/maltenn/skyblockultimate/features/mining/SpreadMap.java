@@ -17,9 +17,9 @@ import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
-import io.github.maltenn.skyblockultimate.api.world.BlockBroken;
 import io.github.maltenn.skyblockultimate.api.world.BlockChanged;
 import io.github.maltenn.skyblockultimate.api.world.BlockChanges;
+import io.github.maltenn.skyblockultimate.api.world.BlockMined;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.Look;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
@@ -100,7 +100,7 @@ public final class SpreadMap implements Feature {
         metal = context.own(values.publish(METAL));
         card = context.own(values.publish(CARD));
         context.own((Subscription) this::stop);
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Spread map")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("hud." + ID)
                 .show(Show.WHEN_ACTIVE).activity(CARD).rows(2)
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 264))
                 .content(r -> r.get(CARD).map(SpreadMapCard::render).orElse(Element.EMPTY))
@@ -132,7 +132,7 @@ public final class SpreadMap implements Feature {
         }));
         context.own(settings.onChange(SHOW, ignored -> update()));
         context.own(settings.onChange(LINGER_SECONDS, ignored -> update()));
-        context.on(BlockBroken.class, this::broken);
+        context.on(BlockMined.class, this::broken);
         context.on(BlockChanged.class, this::changed);
         context.scheduler().every(1, () -> {
             tick++;
@@ -178,7 +178,7 @@ public final class SpreadMap implements Feature {
         dirty = true;
     }
 
-    private void broken(BlockBroken event) {
+    private void broken(BlockMined event) {
         if (!eligible || !visible.available()) return;
         meet(event.block());
         if (active == null || !IDS.get(active).contains(event.block())) return;

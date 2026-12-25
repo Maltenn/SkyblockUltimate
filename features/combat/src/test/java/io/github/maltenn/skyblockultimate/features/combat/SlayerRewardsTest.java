@@ -196,7 +196,7 @@ class SlayerRewardsTest {
         advance(3);
         assertTrue(gaps.isEmpty());
         advance(1);
-        assertEquals(List.of("No slayer quest · visit Maddox · claim Wolf LVL"),
+        assertEquals(List.of("No slayer quest · visit Maddox · claim Wolf levels"),
                 alerts.stream().filter(s -> s.startsWith("No slayer quest")).toList());
         advance(6);
         assertEquals(List.of(Map.of("boss", "Sven Packmaster IV", "island", "hub",
@@ -261,8 +261,8 @@ class SlayerRewardsTest {
         island("combat_1");
         chat("SLAYER QUEST FAILED!");
         advance(4);
-        assertEquals("No slayer quest · call Maddox (/sbu key)", alerts.getLast());
-        assertTrue(SlayerRewards.content(values).toString().contains("Phone ready"));
+        assertEquals("No slayer quest · call Maddox", alerts.getLast());
+        assertTrue(SlayerRewards.content(values).toString().contains("Maddox can be called"));
         settings.set(SlayerRewards.HUD, false);
         assertEquals(Element.EMPTY, SlayerRewards.content(values));
     }

@@ -24,7 +24,7 @@ class TunnelsMapCardTest {
         var open = (Element.Box) TunnelsMapCard.render(model, true);
         assertTrue(((Element.Flow) open.child()).children().size() <= Ui.MAX_ROWS);
         assertTrue(open.toString().contains("Walked"));
-        assertTrue(open.toString().contains("cells"));
+        assertTrue(open.toString().contains("squares"));
         assertTrue(open.toString().contains(" m "));
     }
 

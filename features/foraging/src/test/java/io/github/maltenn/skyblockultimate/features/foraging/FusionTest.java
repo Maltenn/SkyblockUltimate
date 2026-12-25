@@ -118,7 +118,7 @@ class FusionTest {
         box();
         confirm();
         String view = draw(-1, false);
-        for (String part : List.of("Cinderbat", "5 of 37", "Birries", "2 of 16", "Bolt", "Profit", "Repeats")) {
+        for (String part : List.of("Cinderbat", "5 of 37", "Birries", "2 of 16", "Bolt", "Profit from all 7")) {
             assertTrue(view.contains(part), view);
         }
         assertEquals(1, reads.size());
@@ -143,7 +143,7 @@ class FusionTest {
         assertEquals(4, values.get(SHARDS_SESSION).orElseThrow());
         assertEquals("5", mark(19).orElseThrow().text().orElseThrow());
         assertTrue(mark(21).isEmpty());
-        assertTrue(draw(-1, false).contains("1 not learned yet"));
+        assertTrue(draw(-1, false).contains("1 with no known fusion cost yet"));
         confirm();
         assertTrue(draw(-1, false).contains("5 of 27"));
         chat("FUSION! You obtained a Dreadwing Shard!");
@@ -229,7 +229,7 @@ class FusionTest {
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
         assertTrue(values.get(PROFIT_SESSION).isEmpty());
         assertTrue(values.get(PROFIT).isEmpty());
-        assertTrue(draw(-1, false).contains("no market"));
+        assertTrue(draw(-1, false).contains("No Bazaar on this profile"));
         assertEquals(1, reads.size());
         open("Fusion Box", icon(19, "Cinderbat", "Owned: 5,000 Shards"), icon(20, "Birries", "Owned: 1 Shard"));
         assertEquals("999+", mark(19).orElseThrow().text().orElseThrow());
@@ -244,10 +244,10 @@ class FusionTest {
         assertFalse(draw(-1, false).contains("Fusion"));
         confirm();
         assertTrue(values.get(REPEATS).isEmpty());
-        assertTrue(draw(-1, false).contains("owned ?"));
+        assertTrue(draw(-1, false).contains("needed"));
         open("Confirm Fusion", icon(20, "Birries", "Owned: 7 Shards", "Required to fuse: 2"));
         assertEquals(3, values.get(REPEATS).orElseThrow());
-        assertTrue(draw(-1, false).contains("output not read"));
+        assertTrue(draw(-1, false).contains("Result not read yet"));
     }
 
     @Test void repeatAcrossWorldsAndLateDouble() {
@@ -263,6 +263,39 @@ class FusionTest {
         chat("PURE REPTILE");
         assertEquals(0, values.get(REPTILES_SESSION).orElseThrow());
         assertEquals("6", mark(19).orElseThrow().text().orElseThrow());
+    }
+
+    @Test void fusionBoxListsWhatIsWorthRepeating() {
+        box();
+        confirm();
+        assertTrue(draw(-1, false).contains("Counts one until"));
+        page("Fusion Box");
+        String view = draw(-1, false);
+        assertTrue(view.contains("×7 · +700"), view);
+        assertTrue(view.contains("5 Cinderbat + 2 Birries"), view);
+        chat(LINE);
+        // Two shards come out: 400 for 100, six more times.
+        view = draw(-1, false);
+        assertTrue(view.contains("×6 · +1.8k"), view);
+        assertTrue(draw(19, false).contains("2 Birries"));
+        assertFalse(draw(21, false).contains("Birries"));
+        confirm();
+        assertEquals(300, values.get(PROFIT).orElseThrow());
+        assertTrue(draw(-1, false).contains("x2"));
+        assertFalse(draw(-1, false).contains("Counts one until"));
+        game.warp("mini2", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        page("Fusion Box");
+        assertTrue(draw(-1, false).contains("×6 · +1.8k"));
+        settings.set(KNOWN, false);
+        assertFalse(draw(-1, false).contains("+1.8k"));
+        assertFalse(draw(19, false).contains("2 Birries"));
+        settings.set(KNOWN, true);
+        game.prices().bazaar("SHARD_BOLT", 40, 30);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        assertFalse(draw(-1, false).contains("5 Cinderbat"));
+        game.prices().valuation(io.github.maltenn.skyblockultimate.api.price.Valuation.NPC);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
+        assertTrue(draw(-1, false).contains("5 Cinderbat"));
     }
 
     /** A warp whose profile lines come after the player already opened something. */

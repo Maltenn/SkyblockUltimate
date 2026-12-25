@@ -64,8 +64,8 @@ final class SkillGoals implements ModCommands.Command, MenuPanels.Provider, Menu
         }
         String[] words = input.split("\\s+");
         String skill = SkillXp.SKILLS.stream().filter(s -> s.equalsIgnoreCase(words[0])).findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Choose " + String.join(", ", SkillXp.SKILLS)));
-        if (words.length != 2) throw new IllegalArgumentException("Use /sbu skill " + words[0] + " <level> or off");
+                .orElseThrow(() -> new IllegalArgumentException("No skill called \"" + words[0] + "\". Try /sbu skill farming 60"));
+        if (words.length != 2) throw new IllegalArgumentException("Say which level: /sbu skill " + words[0] + " 60");
         if (words[1].equalsIgnoreCase("off")) {
             remove(skill);
             return skill + ": no goal";

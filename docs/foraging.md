@@ -97,7 +97,7 @@ With `axe_only` on, the paused card hides when you put the axe away. Switch `coi
 and `xp` off to hide those rows. `price_source` defaults to `auto`: instant Bazaar sale,
 or NPC where only [NPC prices count](prices.md#item-values-pricesvaluation). `insta_sell`,
 `sell_order` and `npc` fix it. Missing Bazaar prices fall back to NPC. Only priced woods
-contribute, at current base-log prices. With NPC prices `~` marks a total that misses a wood.
+contribute, at current base-log prices. With NPC prices `+` marks a total that misses a wood.
 
 Use `/sbu tracker reset foraging_wood` to restart. The tracker keeps `logs`,
 `logs_<type>` and `xp` across island trips. Active rates need one active minute
@@ -132,7 +132,7 @@ untinted. Missing status stays unknown. Under `foraging.hotf`, `disabled_highlig
 `panel` and `hud` default on. Set `levels` to 1–200 (default 10).
 
 The panel shows this page's next price, next N through the cap, whispers to max,
-percent invested and levels affordable per perk. T means tokens and ~ marks
+percent invested and levels affordable per perk. One line each explains T (tokens), `?` and ~, which marks
 a single observation or the tentative Daily Wishes rate. Affordability
 checks funds only. Cheapest next ranks up to five whisper upgrades across pages,
 breaking ties by name. Reset previews refundable whispers and spent tokens.
@@ -140,7 +140,9 @@ Center of the Forest stays. A question mark means evidence is missing.
 
 Lore supplies the cap and replaces the next cost exactly once. Level one normally
 uses a token. Sweep uses the cube of target level plus one. Daily Wishes projects
-the visible fixed step only, pending confirmation. Center is free. For other power
+the visible fixed step only, pending confirmation. Center of the Forest costs
+nothing, 50,000 and 100,000 Forest Whispers for levels 1 to 3; levels 4 and 5 cost Desert
+Whispers and show `?`. For other power
 costs we round log(price) / log(target + 1) to three decimals and require the
 floored prediction to match. One observation gives a tentative estimate. A different
 level confirms it. Conflicts discard the estimate and show a warning. These estimates
@@ -190,7 +192,7 @@ the previous effect.
 Hold an axe to see Lottery and its countdown on Sweep. Green means the bonus helps
 here. Fig and Mangrove apply on Galatea, Helix in Torrhus Canyon and Sweep on both
 and in The Park. The stat already includes the bonus. After a missed change the row
-says **New day · /hotf**. Honeyhives shows one Beekeeper hint for refill speed,
+says **New day, open /hotf**. Honeyhives shows one Beekeeper hint for refill speed,
 faster Critters, extra Honeycomb or a second Critter. Only the original refill
 reader changes hive timers.
 
@@ -217,16 +219,16 @@ wrong style normally halve Sweep each. The server’s last amount wins.
 Start Fig at the trunk then cut branches. For Mangrove cut branches, trunk,
 then roots. The style cue repeats at most once every three seconds.
 
-The [documented curves](game/fishing-foraging-hunting.md) give clean logs
-of 3.21 ln(Sweep − 1.355) − 1.441 for Fig and 3.32 ln(Sweep − 40.986) − 6.589
-for Mangrove, floored at zero outside the domain or when negative. Classic
-woods cap at 35. The next whole log uses the inverse documented curve.
+Since 2026-08-24 every Galatea and Torrhus tree cuts whole logs, 20 at most, each at its own Sweep: Fig
+from 7 to 234, Mangrove from 50 to 1,055, Helix from 150 to 2,190 (steps from Skyblocker's SweepOverlay,
+LGPL-3.0-or-later; the foraging guide has the same). Classic woods cap at 35. **Next log at** shows the
+Sweep for one more. Branches are half as tough and follow steps nobody has published, so branch hits
+teach the estimate nothing.
 Each profile remembers 40 distinct Sweep readings per tree rounded to tenths.
 Two agreeing samples confirm a curve. Until then a tilde marks documented
 estimates. An error over 0.25 logs (2% above 12 logs) flags the largest
 residual and switches to measured amounts, interpolation, then the curve
-shifted by mean error outside the samples. Helix needs an exact or bracketed
-sample because it has no documented curve.
+shifted by mean error outside the samples.
 
 HotF Sweep adds one per level up to 50. We show the level beside Sweep
 and estimate the next cost in Forest Whispers as (level + 2)³. We read
@@ -257,9 +259,9 @@ matched lines with one local summary and leaves other chat visible.
 
 Record clean, thrown, wrong-style and combined hits on both Fig and Mangrove,
 a classic Hub or Park tree, Helix in Torrhus Canyon and Garden cleanup.
-Check whether Hypixel requires a chat option, the Stats line, the HotF Sweep
-icon and whether the game guarantees a first log (the formula gives 0.71
-at 50 Sweep on Mangrove). Both ∮ and the U+E023 icon work in chat and Stats.
+Check whether Hypixel requires a chat option, the Stats line and the HotF Sweep
+icon, whether Sweep Details now prints whole logs, and whether a throw halves the
+Sweep or the logs (we halve the logs, as Skyblocker does). Both ∮ and the U+E023 icon work in chat and Stats.
 
 Run `/sbu record`, enable Sweep in `/tablist` Stats and on Galatea hit a
 Fig trunk, start another Fig at a branch, throw at a Fig and start Mangrove
@@ -286,8 +288,7 @@ recent one. Putting the axe away or changing worlds clears pending throws.
 [Clean tree view](#clean-tree-view-foragingclean_trees) can hide the sparks while keeping these marks.
 
 The estimate starts with [Sweep](#sweep-349)'s per-profile clean count,
-falling back to documented curves (35 extra logs maximum in The Park).
-Helix needs samples. The multiplier starts at 0.5. Each matched throw without
+falling back to the documented steps (20 logs at most, or 35 extra in The Park). The multiplier starts at 0.5. Each matched throw without
 a style penalty gives final logs divided by base logs, limited to 0.05–1.5.
 We use the median of the last five on this profile. Equipment and temporary
 buff changes can take several throws to show up.
@@ -358,7 +359,7 @@ are excluded. One known speed gives faster, slower or same (within 10%). With mo
 the nearest must be within 15%. Pitch compares bass notes with moves within 120 ms.
 Your notes teach Low, Normal and High. A majority of the last five target notes
 within 0.02 of a learned pitch gives its name. Until then expect a direction or
-“Listening…”. Simultaneous beats can leave pitch unknown. If sound observation is
+“Listening for the pitch…”. Simultaneous beats can leave pitch unknown. If sound observation is
 unavailable, colour and timing still work. Calibration and colour order are saved
 per profile.
 
@@ -503,7 +504,7 @@ the same source both count. Transfers and fusion stay outside this check.
 instant-buy quote or `none` to hide coins. If no shard of the session has an NPC price the card shows
 counts without coins, and `value` ranks by count. The card revalues the session at current Bazaar prices.
 Product IDs use `SHARD_` and the upper-case name with underscores, with 17 exceptions
-from the list in SkyHanni-REPO (`shard_name_overrides`, MIT). A missing quote shows `?` and the subtotal
+from the list in SkyHanni-REPO (`shard_name_overrides`, MIT). A missing quote shows `no price` and the subtotal
 ends in `+`. Set `alert_value` to a minimum gain in coins (0 disables it, up to
 1,000,000,000) for a local three-second line. `alert_sound` adds a ping and starts off.
 
@@ -743,7 +744,7 @@ profile, so the whole box is valued, not only the open page. It never clicks, se
 - A page read replaces only the shards last seen on that page; a one-page box replaces everything;
   while a search is active only the shown shards are updated and nothing is removed.
 - Shards sent to the box after a read (the Shards chat line) count as pending until the next read.
-- Surplus: for a maxed shard everything owned (`sell_maxed`), for a known rarity owned plus pending
+- Spare (surplus): for a maxed shard everything owned (`sell_maxed`), for a known rarity owned plus pending
   minus what is still needed to reach X minus `keep_extra`; never for a locked shard, an unknown
   rarity or a name in `keep_names`.
 - Beside the box: a panel with whole-box value, surplus, ready-to-level count and the top shards; a
@@ -784,12 +785,18 @@ anywhere. The feature is SAFE and on by default. Nothing is clicked, sent or fus
 - **Fusion Box** shows how many fusions each stack covers. Visit Confirm Fusion to teach it
   the required count for a shard. A later reading replaces that count. Unknown requirements
   stay blank. The panel ranks positive counts and shows the value of one input set.
+- **Worth repeating.** Above that, up to three fusions you confirmed before, that your shards
+  allow now and that earn coins at the current prices: result, repeats, what all of them earn
+  and the two inputs. Hover a shard for the fusions it goes into. Without a market the list
+  leaves out finished attributes instead of losses. Each profile learns its fusions from
+  Confirm Fusion (the last 300) and how many shards come out from chat; the smallest result
+  seen counts, so a Pure Reptile double never raises it. Each takes two of the panel's `rows`.
 - **Shard Fusion** ranks shard icons on this page by unit value. Hover for owned count,
   level and remaining shards for the next level. The layout may include inputs too.
 - **Confirm Fusion** shows each input's cost, stock and remainder, the output and its
   progress after one shard, gross value in and out, profit, affordable repeats and their
   total profit. Two slots using the same shard share one combined requirement. An ambiguous
-  result leaves the inputs visible and says `output not read`.
+  result leaves the inputs visible and says `Result not read yet`.
 
 ### Values and rules
 
@@ -800,8 +807,9 @@ repeats unknown. Only a complete copy can infer new shards from absence. The exp
 `NEW SHARD` flag also counts. Locked attributes have no level projection.
 
 Prices are gross Bazaar prices like the Hunting Box, before tax. Missing prices leave profit
-unknown. Ironman, Stranded and Bingo show counts only. The preview assumes one output and
-no extra fee. Chat supplies the real quantity, including special fusions and doubles.
+unknown. Ironman, Stranded and Bingo show counts only. The preview counts the shards this
+fusion gave you before. The first time it counts one and says so, because no menu line is known
+to tell the number. There is no extra fee. Chat supplies the real quantity.
 
 The log accepts `FUSION!` while a readable fusion menu is open or up to ten seconds later.
 Lines before profile identification are dropped. A name matching the last confirmation
@@ -821,7 +829,7 @@ All keys below start with `foraging.`. Unknown values are absent.
 
 ### Settings
 
-Under `foraging.fusion.`, panel, hover, slot_text and log default on. require_shift defaults
+Under `foraging.fusion.`, panel, hover, slot_text, known (fusions worth repeating) and log default on. require_shift defaults
 off. rows defaults to 5 (1–12). price_source defaults to insta_sell (instant sell), with
 sell_order (instant buy) and none available.
 
@@ -836,10 +844,11 @@ insufficient stock wording. Capture the full `PURE REPTILE` tail and order relat
 
 ### Not done yet
 
-No shipped recipes or guessed family costs. Skysoft's wiki-derived table is CC BY-NC-SA 3.0
-and unsuitable for this distribution. Build a future planner from our own recorded input
-pairs and results in SkyblockUltimate-Data under our own licence. Machine muting through
-`Sounds.quiet` is separate work. No automated keys or loss guard.
+No fusions you never did: that needs a recipe list. Skysoft's wiki-derived table is CC BY-NC-SA 3.0
+and unsuitable for this distribution. SkyShards (github.com/Campionnn/SkyShards, checked 2026-12-24
+at `dee7f05`) publishes a full list under MIT, but its parser builds it from a page of the same
+kind of wiki, so the MIT label may not cover the data: Marc decides. Until then the planner knows
+what you confirmed yourself. No automated keys or loss guard.
 
 ## Shard goals (foraging.shard_goals)
 
@@ -915,8 +924,12 @@ All keys below start with `foraging.`. Unknown values are absent.
 
 ### Settings
 
-Under `foraging.attributes.`, panel, hover, slot_text, sources, bazaar_panel, use_box and hide_maxed
-default on. require_shift defaults off. rows defaults to 5 (1–12), subject to nine lines
+Under `foraging.attributes.`, panel, hover, slot_text, sources, bazaar_panel, use_box, use_orders and
+hide_maxed default on. use_orders counts shards in your own Bazaar buy orders, still open or ready
+to collect, as bought: the panel says how many levels they cover and the hover how many are on
+order. They never make a level ready. Orders come from `items.bazaar_watch`; when a cancelled order
+could not be told apart they are left out until you open your orders again. In a co-op only orders
+whose setup line you saw count, since the menu lists everybody's. require_shift defaults off. rows defaults to 5 (1–12), subject to nine lines
 including the header and hint. sort defaults to next, with max, level and name available.
 price_source defaults to insta_buy. buy_order uses the instant sell quote and none hides
 coins. stale_hours defaults to 24 (1–720) for the box age hint.
@@ -932,7 +945,7 @@ lines still need examples.
 
 ### Not done yet
 
-Open buy orders, click to buy, planning by stat goal and per-shard Bazaar hover cards.
+Click to buy, planning by stat goal and per-shard Bazaar hover cards.
 
 ## Honeyhives (#589)
 
@@ -954,6 +967,11 @@ longer, full after 50 means no more than that. Out of sight the last seen state 
 take over; the state of a hive behind a wall is never used. A hive found full on arrival gives no
 alert, only one whose timer was still running. A full hive that empties without a loot line
 starts a new timer, which does not count for learning.
+
+Some hives keep a honey level of zero whatever they hold (#1454). So zero counts only for a hive whose block has shown honey
+before; for the others the timer decides. The text over a hive beats both: `Click to loot!` makes it ready and
+`Refill in: 23m 10s` sets its countdown to the second. Both are remembered through a warp and a restart. A text you only read in
+passing starts no round and no reminder as long as you have never looted a hive.
 
 The estimate starts at 60 minutes (unverified). An unanswered click on a previously looted
 hive raises the lower bound. A repeat loot at least a minute later lowers the upper bound.
@@ -978,7 +996,7 @@ the hive, since it hangs on a tree. It says nothing about dangers on the way. Ou
 with `beam` off, there is no line and the nearest hive counts, as the crow flies.
 
 For half an hour after a loot, while no known hive is ready, “Honeyhive?” marks the next listed place and the card shows
-“Look at” with distance and direction. `labels` and `beam` apply. `show_unknown` marks those within `range` with “?” at any time.
+“Look at” with distance and direction. `labels` and `beam` apply. `show_unknown` marks those within `range` with “Not checked” at any time.
 A nest seen or looted within 10 blocks replaces the place: a hand reaches about six blocks, and the listed places are
 at least 24 apart. A place where you stood for two seconds without a nest is left out until the game restarts.
 
@@ -1027,6 +1045,7 @@ Use `/sbu record` in Torrhus Canyon to check the following.
 - Measure the refill time with and without the Beekeeper buff.
 - Check that a hive's honey level reads 5 when full and drops after your own loot, and whether it differs per player.
 - Visit the eight listed places, which we have not checked in the game. Note missing hives and any that are not listed. Check protected trees and whether `blockAbove` reports their birch fences.
+- Stand beside a hive and compare the text over it (`Click to loot!`, `Refill in: …`, known from Skysoft and Safari Patron) with our label. Note a hive whose text says ready while its block looks empty.
 - Capture the Queen Bee message and identify which hive it refills.
 - Capture `New buff: …`, including any icon before Critters, and the new-day message. Determine whether the rotation follows SkyBlock days or real days.
 - Check whether any Honeyhives exist outside Torrhus Canyon.
@@ -1386,7 +1405,7 @@ Check whether it resets per server or stays solved per profile.
 ## Forest Temple terracotta (`foraging.terracotta`)
 
 Turn the 16 orange glazed terracotta blocks on the floor to match the wall. Blue
-`R1` and `R2` mean right click once or twice. White `L1` means left click once.
+`Right ×1` and `Right ×2` mean right click once or twice. White `Left ×1` means left click once.
 A label disappears as soon as the next scan sees the correct facing.
 
 Skyblocker's `TerracottaPuzzle.java` supplies the coordinates and direction mapping.
@@ -1534,7 +1553,7 @@ amount. Hold the details key for unlocks and completed quests.
 All switches under `foraging.quests.` default on. `enabled` controls the feature,
 `card` the HUD and `marker` the NPC label. `count_sacks` adds known sack stock
 to inventory. A question mark means inventory hasn't arrived. Missing sack
-entries leave the inventory count alone and ~ marks estimates. `ready_line`
+entries leave the inventory count alone and “about” marks estimates. `ready_line`
 shows one small line on crossing the target, at most once a minute per quest.
 Initial inventory and sack reads are silent. No input or chat is sent.
 
@@ -1632,7 +1651,7 @@ For example, Sweep Booster qualifies on Fig (0.5%) but misses the cutoff on Mang
 The tree card adds the bonus to your share and hints at the next threshold. At 10% you
 earn a gift, at 20% you get 50% more, and at 33% you get 100% more. Hold the details key
 on Wood for each tree's gift count, equivalent whole trees (shares added up) and mean share.
-With coin values on, **Gifts/h** uses the Wood price choice and lists unpriced drops separately.
+With coin values on, **Tree gifts** uses the Wood price choice and lists unpriced drops separately.
 Rates need 20 seconds of activity. Logs stay in Wood. Gift XP and whispers have separate
 counters so skill XP stays unchanged.
 

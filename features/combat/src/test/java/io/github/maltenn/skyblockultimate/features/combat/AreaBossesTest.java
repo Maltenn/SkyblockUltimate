@@ -108,7 +108,7 @@ class AreaBossesTest {
         assertEquals(List.of(Map.of("boss", "Broodmother")), spawned);
         assertTrue(values.get(AreaBosses.LATEST).isEmpty());
         assertTrue(values.get(AreaBosses.EARLIEST).isEmpty());
-        assertEquals(List.of("title Broodmother soon", "sound WARNING", "title Broodmother!", "sound MOB"),
+        assertEquals(List.of("title Broodmother soon", "sound WARNING", "title Broodmother spawned", "sound MOB"),
                 game.alerts());
         assertEquals(Ui.card("Bosses", Ui.row("Broodmother", "Alive", Tone.DANGER)), AreaBosses.content(values));
         advance(7);
@@ -180,6 +180,15 @@ class AreaBossesTest {
         chat("☬ The Wise Dragon has spawned!");
         chat("☬ The Wise Dragon has spawned!");
         assertEquals(List.of(Map.of("boss", "Dragon", "kind", "Wise")), spawned);
+    }
+
+    @Test
+    void protectorWordsAreReadAndRestIsQuiet() {
+        location("combat_3");
+        tab("Protector: Resting");
+        assertEquals(Element.EMPTY, AreaBosses.content(values));
+        tab("Protector: Agitated");
+        assertEquals(Ui.card("Bosses", Ui.row("Protector", "Stage 2/5", Tone.NEUTRAL)), AreaBosses.content(values));
     }
 
     @Test

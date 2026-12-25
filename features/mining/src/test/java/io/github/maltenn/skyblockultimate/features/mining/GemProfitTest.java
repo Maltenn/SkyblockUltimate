@@ -133,7 +133,7 @@ class GemProfitTest {
         assertEquals(160L, value("jade_coins"));
         assertEquals("Ruby 3.6k · Jade 160", value("top"));
         assertEquals(true, value("partial"));
-        assertTrue(rows().contains(Ui.chip("Partial", Tone.WARNING)));
+        assertTrue(rows().contains(Ui.chip("Some gems not counted", Tone.WARNING)));
         assertTrue(rows().contains(Ui.row("Ruby", "3.6k")));
         assertTrue(rows().contains(Ui.row("Profit", Span.of("3.8k", Tone.SUCCESS.text()),
                 Span.of("", ThemeTokens.HUD_LABEL))));
@@ -358,11 +358,11 @@ class GemProfitTest {
         valuation(Valuation.NPC);
         assertEquals("npc", value("price_source"));
         assertEquals(100L, value("profit"));
-        assertEquals("Ruby → Rough · 1/rough", value("sell_advice"));
+        assertEquals("Ruby → Rough · pays 1 per rough gem", value("sell_advice"));
         // Jade has no NPC price here: named as missing, neither 0 nor its Bazaar price.
         assertEquals("Jade", value("unpriced"));
         assertTrue(values.get(Id.of("mining.gem_jade_coins")).isEmpty());
-        assertTrue(rows().contains(Ui.chip("Partial", Tone.WARNING)));
+        assertTrue(rows().contains(Ui.chip("Some gems not counted", Tone.WARNING)));
         var procs = listen("pristine");
         chat("PRISTINE! You found ❤ Flawed Ruby Gemstone x2!");
         assertEquals(160L, procs.getFirst().get("value"));
@@ -387,7 +387,7 @@ class GemProfitTest {
     void gemsWithoutAnyPriceAreUnknownAndAWarpKeepsNpcPrices() {
         valuation(Valuation.NPC);
         sack("+10 Rough Jade Gemstone (Gemstone Sack)");
-        assertTrue(rows().toString().contains("?"), rows().toString());
+        assertTrue(rows().toString().contains("price unknown"), rows().toString());
         assertFalse(rows().contains(Ui.row("Profit", Span.of("0", Tone.SUCCESS.text()), Span.of("", ThemeTokens.HUD_LABEL))));
         sack("+100 Rough Ruby Gemstone (Gemstone Sack)");
         // The warp as the server sends it: a new connection first, the profile lines later.
@@ -398,5 +398,16 @@ class GemProfitTest {
         assertEquals(100L, value("profit"));
         game.warp("mini2", MiningTab.CRYSTAL_HOLLOWS, "Apple", "691d6a3b-23ea-4541-80b5-771facc73b16");
         assertEquals("npc", value("price_source"));
+    }
+
+    @Test
+    void blocksTheServerBreaksCountOnlyWhenDug() {
+        String glass = "minecraft:red_stained_glass_pane";
+        ServerMining.gone(game, glass, new Vec3(1, 0, 0), 0);
+        sack("+8 Rough Ruby Gemstone (Gemstone Sack)");
+        assertTrue(values.get(GemProfit.PER_BLOCK).isEmpty());
+        ServerMining.own(game, glass, new Vec3(0, 0, 0), 0);
+        ServerMining.own(game, "minecraft:stone", new Vec3(0, 1, 0), 0);
+        assertEquals(8.0, value("per_block"));
     }
 }

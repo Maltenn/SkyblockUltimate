@@ -108,7 +108,7 @@ class VolcanoTest {
         assertEquals(List.of(Map.of("from", "INACTIVE", "to", "ACTIVE", "seconds", 12L, "known", false)), changes);
         assertEquals(List.of("Volcano · INACTIVE → ACTIVE"), lines);
         assertEquals("INACTIVE", values.get(Volcano.PREVIOUS).orElseThrow());
-        assertEquals("INACTIVE · 12s+", card().before());
+        assertEquals("INACTIVE · over 12s", card().before());
         advance(60);
         assertTrue(values.get(Volcano.CARD).isEmpty());
         location("mini2B", "crimson_isle");
@@ -117,7 +117,7 @@ class VolcanoTest {
         assertEquals("Strange New Words", values.get(Volcano.STATUS).orElseThrow());
         assertEquals(1, lines.size());
         settings.set(Volcano.SHOW, "always");
-        assertEquals("0s+", card().age());
+        assertEquals("over 0s", card().age());
         location("mini2B", "hub");
         clear();
     }
@@ -159,10 +159,10 @@ class VolcanoTest {
         advance(60);
         assertTrue(values.get(Volcano.CARD).isEmpty());
         settings.set(Volcano.GUSHER, true);
-        assertEquals("~6m", card().estimate());
+        assertEquals("about 6m", card().estimate());
         advance(360);
         assertEquals("open", values.get(Volcano.WINDOW).orElseThrow());
-        assertEquals(List.of("Volcano · Calm → ERUPTING", "Gusher window open · ~9m"), lines);
+        assertEquals(List.of("Volcano · Calm → ERUPTING", "Gusher window open · about 9m"), lines);
         settings.set(Volcano.GUSHER, false);
         settings.set(Volcano.GUSHER, true);
         advance(1);

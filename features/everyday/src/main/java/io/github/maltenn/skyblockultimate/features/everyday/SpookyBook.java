@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.time.SkyblockEvent;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Function;
 
 final class SpookyBook {
     static final long DUPLICATE_MS = 2000;
@@ -54,14 +55,20 @@ final class SpookyBook {
         sidebarEnd = now + seconds * 1000;
     }
 
-    // Account only for the part of a long tick that was covered by a festival.
-    long refresh(long now) {
+    long refresh(long now) { return refresh(now, SkyblockEvent.SPOOKY_FESTIVAL::current); }
+
+    /**
+     * Account only for the part of a long tick that was covered by a festival. The book outlives a warp, so it is
+     * asked with the festivals instead of holding on to the session they come from.
+     * @param festivals the festival that runs or comes next: Foxy can add one
+     */
+    long refresh(long now, Function<Instant, SkyblockEvent.Window> festivals) {
         if (activeUntil > sampledAt) elapsed += Math.max(0, Math.min(now, activeUntil) - sampledAt);
         sampledAt = now;
         long end = sidebarEnd;
         if (end <= now) {
             var instant = Instant.ofEpochMilli(now);
-            var festival = SkyblockEvent.SPOOKY_FESTIVAL.current(instant);
+            var festival = festivals.apply(instant);
             if (festival.isActive(instant)) end = festival.end().toEpochMilli();
         }
         activeUntil = end > now || kind == null ? end : appearances.get(kind) + TAIL_MS;

@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.ui.EditList;
 import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
 import io.github.maltenn.skyblockultimate.core.ui.RecordingPainter;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.core.ui.WithoutMouse;
 import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
 import io.github.maltenn.skyblockultimate.core.ui.input.Clipboard;
 import io.github.maltenn.skyblockultimate.core.ui.input.Key;
@@ -33,7 +34,7 @@ class ListPageTest {
                 return group.entrySet().stream().sorted(Map.Entry.comparingByValue()).map(e -> new Entry(e.getKey(), e.getKey(), "1 2 3",
                         e.getValue(), two || e.getValue().equals("One"), 0xFF7AA2F7, List.of(
                                 new Field("label", "Name", Type.TEXT, e.getKey()),
-                                new Field("color", "Colour", Type.COLOR, ""),
+                                new Field("color", "Color", Type.COLOR, ""),
                                 new Field("kind", "Kind", Type.CHOICE, "k3", options(7)),
                                 new Field("pack", "Pack", Type.CHOICE, "k1", options(3))))).toList();
             }
@@ -447,6 +448,11 @@ class ListPageTest {
         assertInstanceOf(TextField.class, root.focused());
     }
 
+    @Test
+    void itIsUsedWithoutAMouseOnEveryScreenSize() {
+        WithoutMouse.check(root);
+    }
+
     /** One mark whose colour is kept as the page saves it. */
     private static final class Marks implements EditList {
         final Map<String, String> kept = new HashMap<>(Map.of("color", "7AA2F7", "size", "5000", "icon", "STONE"));
@@ -455,7 +461,7 @@ class ListPageTest {
         public String hint() { return ""; }
         public List<Entry> entries() {
             return List.of(new Entry("a", "a", "", "", true, 0xFF7AA2F7, List.of(
-                    new Field("color", "Colour", Type.COLOR, kept.get("color")), new Field("size", "Size", Type.PERCENT, kept.get("size")),
+                    new Field("color", "Color", Type.COLOR, kept.get("color")), new Field("size", "Size", Type.PERCENT, kept.get("size")),
                     new Field("icon", "Icon", Type.ICON, kept.get("icon")))));
         }
         public void set(String id, String field, String value) { kept.put(field, value); }
@@ -466,15 +472,15 @@ class ListPageTest {
     void aColourIsPickedWithPointerAndKeys() {
         var marks = new Marks();
         show(marks);
-        var dots = page.children().stream().filter(c -> c.label().startsWith("Colour ")).toList();
+        var dots = page.children().stream().filter(c -> c.label().startsWith("Color ")).toList();
         assertTrue(dots.size() > 1);
         click(dots.getLast());
-        String last = dots.getLast().label().substring("Colour ".length());
+        String last = dots.getLast().label().substring("Color ".length());
         assertEquals(last, marks.kept.get("color"));
         assertEquals(last, ((TextField) page.control("color")).state().text(), "and stands in the field");
         root.focus(dots.getFirst());
         key(Key.SPACE, 0);
-        assertEquals(dots.getFirst().label().substring("Colour ".length()), marks.kept.get("color"));
+        assertEquals(dots.getFirst().label().substring("Color ".length()), marks.kept.get("color"));
     }
 
     @Test

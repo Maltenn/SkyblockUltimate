@@ -318,6 +318,19 @@ class TreasureChestsTest {
         assertEquals(2L, values.get(EXPIRED_SESSION).orElseThrow());
     }
 
+    /** Two chests in sight: only the block the player dug says which one is new. */
+    @Test
+    void aBlockTheServerBrokeTellsWhichChest() {
+        var found = listen("found");
+        ServerMining.gone(game, "minecraft:stone", new Vec3(5, 70, 9), now);
+        ServerMining.own(game, "minecraft:stone", new Vec3(2, 70, 9), now);
+        chat(FOUND);
+        read(5, 2);
+        assertEquals(1, found.size());
+        assertEquals(2L, found.getFirst().get("x"));
+        assertEquals(false, found.getFirst().get("guessed"));
+    }
+
     @Test
     void thePanelCountsOpenChestsAndTheFirstToGo() {
         String before = MiningTest.plain(MiningHud.content(values));
@@ -325,7 +338,7 @@ class TreasureChestsTest {
         discover(2);
         advance(20);
         String text = MiningTest.plain(MiningHud.content(values));
-        assertTrue(text.contains("Treasure chests 1 open · next ends in 40s"), text);
+        assertTrue(text.contains("Treasure chests 1 to open · next gone in 40s"), text);
         read();
         chat("TREASURE CHEST LOCKPICKED!");
         text = MiningTest.plain(MiningHud.content(values));

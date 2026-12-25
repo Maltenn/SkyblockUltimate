@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.domain.session;
 import io.github.maltenn.skyblockultimate.api.skyblock.PayoutPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.DojoPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.LobbyPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.GuidePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.DungeonCopilotPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.StarlynPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.AbiphonePatterns;
@@ -22,6 +23,9 @@ import io.github.maltenn.skyblockultimate.api.skyblock.MetalPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.DancePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.DungeonBossPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.TitleShown;
+import io.github.maltenn.skyblockultimate.api.event.EventPriority;
+import io.github.maltenn.skyblockultimate.api.world.BlockBroken;
+import io.github.maltenn.skyblockultimate.api.world.BlockMined;
 import io.github.maltenn.skyblockultimate.api.world.BorderWarning;
 import io.github.maltenn.skyblockultimate.api.skyblock.NucleusPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.HollowsPatterns;
@@ -61,6 +65,7 @@ import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.menu.MenuState;
 import io.github.maltenn.skyblockultimate.domain.menu.MenuTypes;
+import io.github.maltenn.skyblockultimate.domain.menu.ProgressState;
 import io.github.maltenn.skyblockultimate.domain.pet.PetReader;
 import io.github.maltenn.skyblockultimate.domain.profile.ProfileState;
 import io.github.maltenn.skyblockultimate.domain.sidebar.SidebarParser;
@@ -75,6 +80,7 @@ import io.github.maltenn.skyblockultimate.domain.text.Confidence;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import io.github.maltenn.skyblockultimate.domain.text.UnparsedReport;
 import io.github.maltenn.skyblockultimate.domain.world.BiteMarker;
+import io.github.maltenn.skyblockultimate.domain.world.MinedBlocks;
 import io.github.maltenn.skyblockultimate.domain.world.MobReader;
 import io.github.maltenn.skyblockultimate.domain.world.MobState;
 import java.time.InstantSource;
@@ -105,6 +111,7 @@ public final class GameSession {
     private static final Id MENU = Id.of("domain.menu");
     private static final Id ACTION_BAR = Id.of("domain.actionbar");
     private static final Id MOBS = Id.of("domain.mobs");
+    private static final Id BLOCKS = Id.of("domain.blocks");
 
     private final Kernel kernel;
     private final ChatDispatcher chat;
@@ -114,9 +121,11 @@ public final class GameSession {
     private final SidebarState sidebar;
     private final TabState tab;
     private final MenuState menus;
+    private final ProgressState progress;
     private final ProfileState profile;
     private final ActionBarState actionBarState;
     private final MobState mobs;
+    private final MinedBlocks minedBlocks;
     private final PublishedValues contextValues;
     private final PublishedValues networkValues;
     private String environment;
@@ -229,6 +238,8 @@ public final class GameSession {
         patterns.observed("SkyHanni 9.8.0 ScoreboardPattern.kt dojodifficulty", DojoPatterns.DIFFICULTY);
         patterns.observed("SkyHanni 9.8.0 ScoreboardPattern.kt dojopoints", DojoPatterns.POINTS);
         patterns.observed("SkyHanni 9.8.0 ScoreboardPattern.kt dojotime", DojoPatterns.TIME);
+        patterns.observed("SkyHanni CrystalNucleusChatFilter.kt", GuidePatterns.NPC);
+        patterns.observed("SkyHanni SkillApi.kt", GuidePatterns.TAB_SKILL, GuidePatterns.MENU_SKILL);
         patterns.observed("SkyHanni DojoRankDisplay.kt inventoryName", DojoPatterns.MENU);
         patterns.observed("SkyHanni DojoRankDisplay.kt inventory.dojo.rankdisplay.name", DojoPatterns.TEST_ITEM);
         patterns.observed("SkyHanni DojoRankDisplay.kt inventory.dojo.rankdisplay.rank", DojoPatterns.RANK);
@@ -292,12 +303,16 @@ public final class GameSession {
         this.tab = new TabState(
                 new TabListParser(patterns), new PublishedValues(values), kernel.events(), profile, unparsed);
         this.menus = new MenuState(patterns, new PublishedValues(values), kernel.events(), unparsed);
+        this.progress = new ProgressState(patterns, new PublishedValues(values));
         this.actionBarState = new ActionBarState(patterns, new PublishedValues(values), kernel.events());
         this.contextValues = new PublishedValues(values);
         this.networkValues = new PublishedValues(values);
         this.mobs = new MobState(new MobReader(patterns), kernel.events());
         actionBarState.onCombatXp(mobs::combatXpShown);
         kernel.services().register(Mobs.class, mobs);
+        this.minedBlocks = new MinedBlocks(kernel.events()::post, () -> kernel.events().hasSubscribers(BlockMined.class));
+        kernel.events().subscribe(BLOCKS, BlockBroken.class, EventPriority.NORMAL,
+                broken -> minedBlocks.predicted(broken.block(), broken.position(), broken.atMillis()));
         profile.listen(chat);
         values.observe(SkyblockValues.PROFILE, next -> {
             if (profileName.isPresent()) {
@@ -310,6 +325,7 @@ public final class GameSession {
                 tab.forgetWidget("Commissions");
             }
             profileId = next;
+            guard(MENU, "progress", () -> progress.profile(next));
         });
         new PetReader(patterns, kernel.events(), chat, () -> tabList);
         kernel.services().register(SkyblockState.class, new SkyblockState() {
@@ -415,6 +431,7 @@ public final class GameSession {
                 onHypixel = true;
                 if (location != null && !Objects.equals(location.serverName(), newLocation.serverName())) {
                     guard(MOBS, "mobs", mobs::clear);
+                    minedBlocks.clear();
                     kernel.events().post(new ServerChanged());
                     guard(TAB, "tab list", () -> tab.forgetWidget("Commissions"));
                     guard(TAB, "tab list", () -> tab.forgetWidget("Crystals"));
@@ -491,6 +508,7 @@ public final class GameSession {
                 if (menu != null && menu.containerId() == contents.containerId()) {
                     menuContents = contents;
                     guard(MENU, "menu", () -> menus.contents(contents));
+                    guard(MENU, "progress", () -> menus.menu().ifPresent(progress::accept));
                 }
             }
             case Facts.MenuClosed closed -> {
@@ -610,11 +628,14 @@ public final class GameSession {
             guard(SIDEBAR, "sidebar", sidebar::leaveSkyblock);
             guard(TAB, "tab list", tab::leaveSkyblock);
             guard(MENU, "menu", menus::leaveSkyblock);
+            guard(MENU, "progress", progress::leaveSkyblock);
             guard(ACTION_BAR, "action bar", actionBarState::leaveSkyblock);
             guard(MOBS, "mobs", mobs::clear);
+            minedBlocks.clear();
             profile.leaveSkyblock();
         } else if (previous.onSkyblock()) {
             guard(MOBS, "mobs", mobs::clear);
+            minedBlocks.clear();
             guard(SIDEBAR, "sidebar", sidebar::changeIsland);
             guard(TAB, "tab list", tab::changeIsland);
             guard(TAB, "tab list", () -> tab.forgetWidget("Crystals"));
@@ -673,6 +694,11 @@ public final class GameSession {
     /** Text the readers did not recognise, for the debug report. */
     public UnparsedReport unparsed() {
         return unparsed;
+    }
+
+    /** Which blocks the player mined. The platform tells it what the player digs and what the server changes. */
+    public MinedBlocks minedBlocks() {
+        return minedBlocks;
     }
 
     /** The mob reader: {@code platform} asks it whether entities need reading. */

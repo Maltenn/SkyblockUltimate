@@ -209,7 +209,7 @@ public final class AnvilHelper implements Feature {
         reading.cost().ifPresent(n -> rows.add(Ui.line((reading.bookCost() ? "Book cost " : "Cost ") + n + " levels")));
         if (showValue) {
             long amount = delta.orElseThrow();
-            rows.add(Ui.line("Value " + (amount > 0 ? "+" : "") + Format.coins(amount)));
+            rows.add(Ui.line("Combining: " + (amount > 0 ? "+" : "") + Format.coins(amount) + " coins"));
         }
         if (shown < plan.steps().size()) rows.add(Ui.hint("+" + (plan.steps().size() - shown) + " more"));
         return Ui.card(Ui.header("Anvil", Ui.chip(plan.fromPreview() ? "Preview" : "Expected", Tone.NEUTRAL)), rows);

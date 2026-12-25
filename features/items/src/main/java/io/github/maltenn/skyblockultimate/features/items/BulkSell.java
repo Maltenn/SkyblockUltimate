@@ -23,6 +23,7 @@ public final class BulkSell implements Feature, ItemGuard.Guard {
 
     private Prices prices;
     private Settings settings;
+    private BazaarTax tax;
     private Values values;
     private Map<Integer, SkyblockItem> inventory = Map.of();
     private Set<String> keep = Set.of();
@@ -34,6 +35,7 @@ public final class BulkSell implements Feature, ItemGuard.Guard {
     public void activate(FeatureContext context) {
         prices = context.service(Prices.class);
         settings = context.service(Settings.class);
+        tax = context.service(BazaarTax.class);
         values = context.service(Values.class);
         inventory = Map.of();
         shown = null;
@@ -42,7 +44,7 @@ public final class BulkSell implements Feature, ItemGuard.Guard {
         context.own(settings.onChange(KEEP, text -> keep = NameList.parse(text)));
         context.own(settings.onChange(ItemLocks.LOCKED, text -> locks = ItemLocks.parse(text)));
         context.own(settings.onChange(MIN_GAIN_PERCENT, ignored -> shown = null));
-        context.own(settings.onChange(SellMethod.TAX_PERCENT, ignored -> shown = null));
+        context.own(values.observe(BazaarTax.PERCENT, ignored -> shown = null));
         context.on(PricesUpdated.class, ignored -> shown = null);
         context.on(MenuChanged.class, ignored -> shown = null);
         context.on(InventorySnapshot.class, snapshot -> {
@@ -68,7 +70,7 @@ public final class BulkSell implements Feature, ItemGuard.Guard {
         } else if (reading.rest() > 0) {
             inventory.values().forEach(item -> stock.merge(prices.priceKey(item), (long) item.count(), Long::sum));
         }
-        return BulkSale.check(reading, stock, prices, 1 - settings.get(SellMethod.TAX_PERCENT) / 10_000.0);
+        return BulkSale.check(reading, stock, prices, 1 - tax.rate());
     }
 
     private List<Tooltips.MenuLine> lines(BulkSale.Reading reading) {

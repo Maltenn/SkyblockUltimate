@@ -349,7 +349,7 @@ public final class Vanquisher implements Feature {
                         if (settings.get(SHARE)) alerts.chat("Your Vanquisher spawned. "
                                 + offers.key().map(key -> "Press " + key + " to share it, or type ").orElse("Type ")
                                 + share.token() + " in chat" + (offers.key().isPresent() ? "." : " to share it."),
-                                "Enter fills coordinates locally. Review and send it yourself.");
+                                "Enter puts your coordinates into the message. Enter again sends it.");
                         else alerts.chat("Your Vanquisher spawned.");
                     }
                 } else if (settings.get(NEARBY_ALERT)) {
@@ -399,11 +399,11 @@ public final class Vanquisher implements Feature {
         if (target == null) return Optional.of(new Hint("No Vanquisher seen", Tone.WARNING, Optional.empty()));
         var mob = target.tracked();
         var filled = match.apply(ShareText.fill(mob.position(), server()));
-        if (filled.isEmpty()) return Optional.of(new Hint("Vanquisher · message too long", Tone.WARNING, filled));
+        if (filled.isEmpty()) return Optional.of(new Hint("Message too long to add the Vanquisher", Tone.WARNING, filled));
         pending = new Offer(filled.get(), owner(mob), channel);
         String description = target.approximate() ? "approx." : owner(mob);
         String label = "Vanquisher (" + description + ") " + range(metres(mob.position()))
-                + " · Enter fills · " + channel;
+                + " · Enter adds it · " + channel;
         return Optional.of(new Hint(label, Tone.SUCCESS, filled));
     }
 
@@ -469,7 +469,7 @@ public final class Vanquisher implements Feature {
         var rows = new ArrayList<Row>();
         if (settings.get(HUD)) {
             if (mob != null && mob.owner() == Owner.YOURS) {
-                String prefix = target.approximate() ? "Approx." : hp(mob);
+                String prefix = target.approximate() ? "About here" : hp(mob);
                 rows.add(new Row("Yours", prefix + (!prefix.isEmpty() && d >= 0 ? " · " : "") + range(d), Tone.DANGER));
             } else if (mob != null) {
                 rows.add(new Row("Nearby", range(d), Tone.WARNING));
@@ -481,7 +481,8 @@ public final class Vanquisher implements Feature {
             boolean boosted = pity.multiplier() > 1;
             // A count alone is no news: it comes with a Vanquisher, after one, or with a better chance.
             if (settings.get(KILLS_SINCE) && pity.kills() > 0 && (boosted || count > 0 || !rows.isEmpty())) {
-                rows.add(new Row("Since last one", "~" + pity.kills() + " kills" + (boosted ? " · " + pity.multiplier() + "x chance" : ""),
+                rows.add(new Row("Since last one", "~" + pity.kills() + " kills" + (boosted ? pity.left() == 0 ? " · next is sure"
+                        : " · " + pity.multiplier() + "x, sure in " + pity.left() : ""),
                         boosted ? Tone.SUCCESS : Tone.NEUTRAL));
             }
             if (count > 0) rows.add(new Row("Spawned this session", Long.toString(count), Tone.NEUTRAL));

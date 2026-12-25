@@ -86,7 +86,8 @@ class StudioNamesTest {
         var names = names();
         for (String[] asked : new String[][] {{"money", "skyblock.purse"}, {"cookie timer", "cookie.seconds_left"}, {"lag", "connection.tps"},
                 {"mob health", "combat.target_health"}, {"visitors", "garden.visitors"}, {"skill xp", "skill.xp_per_hour"},
-                {"coins hour", "coins.per_hour"}, {"god pot", "effects.god_seconds_left"}, {"free slots", "inventory.empty_slots"}}) {
+                {"coins hour", "coins.per_hour"}, {"god pot", "effects.god_seconds_left"}, {"magical power", "accessory.magical_power"},
+                {"mp", "accessory.magical_power"}, {"accessory power", "accessory.magical_power"}, {"free slots", "inventory.empty_slots"}}) {
             var found = names.search(asked[0]).stream().map(Names.Entry::id).limit(8).toList();
             assertTrue(names.value(asked[1]).isEmpty() || found.contains(asked[1]), asked[0] + " finds " + found);
             assertTrue(names.value(asked[1]).isPresent(), asked[1]);

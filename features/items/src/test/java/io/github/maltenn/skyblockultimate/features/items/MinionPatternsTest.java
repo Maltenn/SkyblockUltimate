@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import static io.github.maltenn.skyblockultimate.api.skyblock.MinionChatPatterns.PICKED_UP;
 import static io.github.maltenn.skyblockultimate.features.items.MinionPatterns.*;
 import static org.junit.jupiter.api.Assertions.*;
 

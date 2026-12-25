@@ -110,7 +110,7 @@ class AuctionsTest {
         assertEquals(100000L, value("last_outbid_by"));
         assertEquals(List.of(new Event("auction.outbid", Map.of("item", "Hyperion", "bidder", "Alex",
                 "by", 100000L, "top_bid", 1100000L))), events);
-        assertEquals(List.of("title Outbid on Hyperion", "chat [SBU] Alex +100,000 · top 1,100,000 · 10% over lowest BIN",
+        assertEquals(List.of("title Outbid on Hyperion", "chat [SBU] Alex bid 100,000 more · top bid 1,100,000 · 10% over lowest BIN",
                 "sound WARNING"), game.alerts());
         assertTrue(game.hud().previewSize(Id.of("everyday.auctions")).width() > 0);
     }
@@ -186,7 +186,7 @@ class AuctionsTest {
     }
 
     @Test
-    void menuReconcilesOutbidAndNotesExpiryOnlyOnce() {
+    void menuReconcilesOutbidAndExpiryQuietly() {
         chat(BID);
         menu("Your Bids", "Top bid: 1,200,000 coins", "Bidder: [VIP] Sky", "Ends in: 45s");
         assertEquals(0L, value("leading"));
@@ -194,7 +194,7 @@ class AuctionsTest {
         assertTrue(events.isEmpty());
         menu("Manage Auctions", "Status: Expired!");
         menu("BIN Auction View", "Status: Expired!");
-        assertEquals(List.of("chat [SBU] Auction expired: Hyperion"), game.alerts());
+        assertEquals(List.of(), game.alerts(), "the menu shows it already");
         assertEquals(false, value("happening"));
     }
 
@@ -225,14 +225,94 @@ class AuctionsTest {
         assertTrue(game.alerts().isEmpty());
     }
 
+    private static SlotItem listing(int slot, String name, String... lore) {
+        return new SlotItem(slot, "minecraft:iron_sword", null, 1, GameText.of(name),
+                List.of(lore).stream().map(GameText::of).toList());
+    }
+
+    private void manage(String title, SlotItem... items) {
+        game.accept(new Facts.MenuOpened(1, GameText.of(title), 54));
+        game.accept(new Facts.MenuContents(1, List.of(items)));
+        game.accept(new Facts.MenuClosed(1));
+    }
+
     @Test
-    void anUnclaimedExpiredAuctionIsNamedOnceNotAtEveryVisit() {
+    void ownListingThatRunsOutIsToldOnceAlsoAfterAWarp() {
+        chat(FIRST);
+        manage("Manage Auctions",
+                listing(10, "Hyperion", "Buy it now: 870,000,000 coins", "Ends in: 10m 5s"),
+                listing(11, "Hyperion", "Buy it now: 880,000,000 coins", "Ends in: 1h 0m 0s"),
+                listing(12, "Book", "Buy it now: 5,000 coins", "Status: Sold!"),
+                listing(48, "Go Back", "To Auction House"));
+        assertEquals(2L, value("listings"));
+        game.warp("mini2", "hub", "Apple", "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
+        chat(FIRST);
+        assertEquals(2L, value("listings"));
+        advance(604);
+        assertEquals(List.of(), game.alerts());
+        advance(1);
+        assertEquals(List.of("title Hyperion: auction over, collect at the Auction House"), game.alerts());
+        assertEquals(List.of(new Event("auction.listing_ended", Map.of("item", "Hyperion", "price", 870000000L))), events);
+        advance(60);
+        assertEquals(1, game.alerts().size());
+        assertEquals(1L, value("listings"));
+    }
+
+    @Test
+    void soldListingIsNotToldAgainAndTheRightOneGoes() {
+        manage("Manage Auctions",
+                listing(10, "Hyperion", "Buy it now: 870,000,000 coins", "Ends in: 5m 0s"),
+                listing(11, "Hyperion", "Buy it now: 880,000,000 coins", "Ends in: 6m 0s"));
+        settings.set(Auctions.SOLD, false);
+        chat("[Auction] Sky bought Hyperion for 870,000,000 coins CLICK");
+        assertEquals(1L, value("listings"));
+        advance(301);
+        assertEquals(1, events.size());
+        chat("[Auction] Sky bought Hyperion for 880,000,000 coins CLICK");
+        advance(301);
+        assertEquals(List.of("auction.sold", "auction.sold"), events.stream().map(Event::id).toList());
+    }
+
+    @Test
+    void daysOnTheCountdownWaitForTheLatestEndAndPagesAdd() {
+        manage("(1/2) Manage Auctions", listing(10, "Hyperion", "Buy it now: 870,000,000 coins", "Ends in: 1d 3h"));
+        manage("(2/2) Manage Auctions", listing(10, "Book", "Starting bid: 5,000 coins", "Ends in: 1d 3h"));
+        assertEquals(2L, value("listings"));
+        advance(27 * 3600 + 3599);
+        assertEquals(List.of(), game.alerts());
+        advance(1);
+        assertEquals(List.of("title 2 auctions over, collect at the Auction House"), game.alerts());
+        manage("Manage Auctions", listing(10, "Book", "Starting bid: 5,000 coins", "Ends in: 2d"));
+        manage("Manage Auctions", listing(48, "Go Back", "To Auction House"));
+        assertEquals(0L, value("listings"));
+    }
+
+    @Test
+    void bidReadDaysAheadSaysWhatIsKnown() {
+        chat(FIRST);
+        menu("Your Bids", "Top bid: 1,000,000 coins", "Bidder: You", "Ends in: 1d 3h");
+        advance(27 * 3600 - 60);
+        assertEquals(List.of("title Hyperion · your bid leads, ends within 1h 01m"), game.alerts());
+        assertEquals(1L, value("leading"));
+        advance(1800);
+        assertEquals(1L, value("leading"), "it may still run");
+        game.warp("mini2", "hub", "Apple", "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
+        assertEquals(1L, value("leading"));
+        menu("Your Bids", "Top bid: 1,000,000 coins", "Bidder: You", "Ends in: 5m 0s");
+        advance(250);
+        assertEquals("title Hyperion · your bid leads, ends in 50s", game.alerts().getLast());
+        advance(50);
+        assertEquals(0L, value("leading"));
+    }
+
+    @Test
+    void anUnclaimedExpiredAuctionInTheOpenMenuIsNoNews() {
         menu("Manage Auctions", "Status: Expired!");
         for (int visit = 0; visit < 4; visit++) {
             advance(900);
             menu("Manage Auctions", "Status: Expired!");
         }
-        assertEquals(List.of("chat [SBU] Auction expired: Hyperion"), game.alerts());
+        assertEquals(List.of(), game.alerts(), "the player is looking at it");
     }
 
     @Test
@@ -240,6 +320,6 @@ class AuctionsTest {
         menu("BIN Auction View", "Status: Expired!");
         assertEquals(List.of(), game.alerts());
         menu("Manage Auctions", "Status: Expired!");
-        assertEquals(List.of("chat [SBU] Auction expired: Hyperion"), game.alerts());
+        assertEquals(List.of(), game.alerts(), "the player is looking at it");
     }
 }

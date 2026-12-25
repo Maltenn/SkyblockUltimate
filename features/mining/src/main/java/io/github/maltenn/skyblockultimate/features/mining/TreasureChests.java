@@ -19,7 +19,7 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
-import io.github.maltenn.skyblockultimate.api.world.BlockBroken;
+import io.github.maltenn.skyblockultimate.api.world.BlockMined;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
@@ -144,7 +144,7 @@ public final class TreasureChests implements Feature {
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> reload()));
         context.own(values.observe(SkyblockValues.SERVER, ignored -> clear()));
         context.on(GameContextChanged.class, ignored -> clear());
-        context.on(BlockBroken.class, event -> book.broke(event.position(), event.atMillis()));
+        context.on(BlockMined.class, event -> book.broke(event.position(), event.atMillis()));
         context.on(MobsUpdated.class, ignored -> scan());
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), ChestPatterns.FOUND, ignored -> found()));
@@ -188,7 +188,7 @@ public final class TreasureChests implements Feature {
             need = mobs.need();
             watch = mobs.watchBlocks(Set.of("minecraft:chest"));
         }
-        if (settings.get(FOUND_ALERT)) alerts.line("Treasure chest · " + seconds + "s", 2);
+        if (settings.get(FOUND_ALERT)) alerts.line("Treasure chest · " + seconds + "s to open it", 2);
         publish(now);
     }
 

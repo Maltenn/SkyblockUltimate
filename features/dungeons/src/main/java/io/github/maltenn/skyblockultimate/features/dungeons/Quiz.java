@@ -59,8 +59,15 @@ public final class Quiz implements Feature {
     record Card(int number, String slug, String label, Tone tone) {
         Element render() {
             return Ui.card(Ui.header("Quiz", Ui.value("Question " + number + "/3", Tone.NEUTRAL)),
-                    List.of(Ui.hint(slug.replace('_', ' ')), Ui.chip(label, tone)));
+                    List.of(Ui.hint(topic(slug)), Ui.chip(label, tone)));
         }
+    }
+
+    /** What the question is about. The question itself stands in chat. */
+    static String topic(String slug) {
+        if (slug.startsWith("souls_")) return "Fairy Souls";
+        String words = (slug.startsWith("not_") ? "Which is not from " + slug.substring(4) : slug).replace('_', ' ');
+        return words.isEmpty() ? "" : Character.toUpperCase(words.charAt(0)) + words.substring(1);
     }
 
     private final RunClock run = new RunClock();
@@ -113,7 +120,7 @@ public final class Quiz implements Feature {
         number = context.own(values.publish(ROUND));
         nextIn = context.own(values.publish(NEXT_IN));
         card = context.own(values.publish(CARD));
-        context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.quiz").takesTurns("dungeons.score", 50).name("Quiz")
+        context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.quiz").takesTurns("dungeons.score", 50).name("Dungeon quiz")
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 170)).show(Show.ALWAYS)
                 .content(v -> DungeonCard.alone(v, reader -> reader.get(CARD).map(Card::render).orElse(Element.EMPTY)))
                 .preview(CARD, new Card(2, "glass_vendor", "ⓑ Wool Weaver", Tone.ACCENT)).build()));
@@ -285,10 +292,10 @@ public final class Quiz implements Feature {
             filter.disable(slug);
             LOG.log(System.Logger.Level.WARNING, "Quiz filter disagrees with dispatch for " + slug);
             triggers.fire(Id.of("dungeon.quiz_mismatch"), Map.of("question", slug));
-            alerts.chat("Quiz data changed: answer is " + pick.label());
+            alerts.chat("Quiz correction: the answer is " + pick.label());
         } else {
-            alerts.chat("Quiz ✔ " + pick.label(), slug + (source.equals("clock")
-                    ? ", from the SkyBlock clock" : ", from our data (unverified)"));
+            alerts.chat("Quiz ✔ " + pick.label(), source.equals("clock")
+                    ? "From the SkyBlock calendar" : "From our list of answers, not checked in the game");
         }
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
         triggers.fire(Id.of("dungeon.quiz_answer"), Map.of("question", slug, "letter", String.valueOf(pick.letter()),
@@ -301,7 +308,7 @@ public final class Quiz implements Feature {
         String picked = vote.group("letter");
         String right = String.valueOf(round.answer().orElseThrow().letter());
         if (player != null && picked != null && !right.equals(picked) && warned.add(player)) {
-            if (settings.get(VOTE_CHECK)) alerts.line(player + " picked " + picked + ", answer " + right, 3);
+            if (settings.get(VOTE_CHECK)) alerts.line(player + " picked " + picked + ", the answer is " + right, 3);
             triggers.fire(Id.of("dungeon.quiz_vote_wrong"), Map.of("player", player, "picked", picked, "answer", right));
         }
     }
@@ -311,9 +318,10 @@ public final class Quiz implements Feature {
             card.clear();
         } else if (!published) {
             card.set(new Card(index, round.entry() == null ? "" : round.slug(),
-                    values.get(NEXT_IN).map(s -> "in " + s + "s").orElse("waiting"), Tone.NEUTRAL));
+                    values.get(NEXT_IN).map(s -> "in " + s + "s").orElse("Waiting"), Tone.NEUTRAL));
         } else {
-            card.set(new Card(index, round.slug(), round.answer().map(QuizRound.Option::label).orElse(round.state()),
+            card.set(new Card(index, round.slug(), round.answer().map(QuizRound.Option::label)
+                    .orElse(round.entry() == null ? "Not known" : "Not sure"),
                     round.answer().isPresent() ? Tone.ACCENT : Tone.WARNING));
         }
     }

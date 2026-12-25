@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.price.*;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.ui.*;
+import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.util.*;
 
 /** Says when lower books and an Anvil make an enchanted book for less, and when held books sell better combined. */
@@ -18,6 +19,7 @@ public final class BookRoute implements Feature {
 
     private Prices prices;
     private Settings settings;
+    private BazaarTax tax;
     private final Map<String, Integer> held = new HashMap<>();
     private final Map<String, List<TooltipLine>> tips = new HashMap<>();
     private final Map<MenuItem, List<Tooltips.MenuLine>> icons = new HashMap<>();
@@ -26,6 +28,7 @@ public final class BookRoute implements Feature {
     public void activate(FeatureContext context) {
         prices = context.service(Prices.class);
         settings = context.service(Settings.class);
+        tax = context.service(BazaarTax.class);
         held.clear();
         clear();
         context.on(PricesUpdated.class, ignored -> clear());
@@ -38,9 +41,10 @@ public final class BookRoute implements Feature {
             }
             if (!before.equals(held)) tips.clear();
         });
-        for (var setting : List.of(MIN_PERCENT, MIN_COINS, SellMethod.TAX_PERCENT)) {
+        for (var setting : List.of(MIN_PERCENT, MIN_COINS)) {
             context.own(settings.onChange(setting, ignored -> clear()));
         }
+        context.own(context.service(Values.class).observe(BazaarTax.PERCENT, ignored -> clear()));
         var tooltips = context.service(Tooltips.class);
         context.own(tooltips.add(context.featureId(), this::tooltip));
         context.own(tooltips.addMenu(context.featureId(), this::icon));
@@ -66,7 +70,7 @@ public final class BookRoute implements Feature {
             var book = BookRoutes.parse(key).orElse(null);
             if (book == null) return List.of();
             var lines = new ArrayList<TooltipLine>();
-            BookRoutes.sell(book, held.getOrDefault(key, 0), prices, settings.get(SellMethod.TAX_PERCENT) / 10_000.0,
+            BookRoutes.sell(book, held.getOrDefault(key, 0), prices, tax.rate(),
                     settings.get(MIN_PERCENT), settings.get(MIN_COINS)).ifPresent(merge -> lines.add(new TooltipLine(
                     "Combine " + merge.copies() + " to " + Format.roman(merge.to()) + " before selling: +"
                             + Format.coins(merge.gain()), TooltipLine.GREEN)));

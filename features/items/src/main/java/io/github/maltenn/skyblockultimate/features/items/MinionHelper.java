@@ -202,6 +202,10 @@ public final class MinionHelper implements Feature {
                 reset(id.isPresent());
             }
         }));
+        context.own(values.observe(SkyblockValues.CRAFTED_MINIONS, ignored -> {
+            progress();
+            if (page != null) refresh();
+        }));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> {
             if (home()) visibility();
             else update(null);
@@ -233,15 +237,20 @@ public final class MinionHelper implements Feature {
     }
 
     private void progress() {
-        var data = book.crafted();
+        var data = crafted();
         if (data.icons().isEmpty()) {
             unique.clear();
             toSlot.clear();
             return;
         }
-        int count = data.uniqueCrafts();
-        unique.set((long) count);
+        unique.set((long) data.uniqueCrafts());
         data.nextSlot().ifPresentOrElse(s -> toSlot.set((long) s.remaining()), toSlot::clear);
+    }
+
+    /** What the book has, with the profile's total: it outlives a warp, which the menu's head in the book does not. */
+    private CraftedMinions crafted() {
+        var data = book.crafted();
+        return values.get(SkyblockValues.CRAFTED_MINIONS).map(total -> data.known(total.intValue())).orElse(data);
     }
 
     private void read(Menu current) {
@@ -337,7 +346,7 @@ public final class MinionHelper implements Feature {
             slotCost.clear();
             return;
         }
-        var data = book.crafted();
+        var data = crafted();
         var next = MinionCards.open(data);
         var slot = data.nextSlot().map(s -> upgrades().path(next, s.remaining()));
         if (data.complete() && slot.filter(MinionUpgrades.Path::complete).isPresent()) slotCost.set(slot.get().coins());
@@ -433,7 +442,7 @@ public final class MinionHelper implements Feature {
                     }
                     if (!v.get(VISIBLE).orElse(false)) return Element.EMPTY;
                     return v.get(CARD).orElseGet(() -> v.get(HudWidget.EXPANDED).orElse(false)
-                            ? Ui.card("Minions", Ui.hint("Tab list Minions widget not shown")) : Element.EMPTY);
+                            ? Ui.card("Minions", Ui.hint("Add Minions in /widget to see them here")) : Element.EMPTY);
                 })
                 .preview(VISIBLE, true).preview(PLACED, 20L).preview(SLOTS, 25L).preview(ATTENTION, 1L)
                 .preview(CARD, MinionCards.island(new MinionStatus(20, 25, List.of(example)), List.of(example), 1_900_000))

@@ -95,9 +95,9 @@ class ReadyCheckTest {
         assertEquals("bait_sack,armor", warnings.getFirst().get("issues"));
         assertFalse(values.get(ReadyCheck.READY).orElseThrow());
         var toast = values.get(Id.of("sbu.alert.toast_0")).orElseThrow().toString();
-        assertTrue(toast.contains("Bait Sack off · inventory bait only · Armor 0/4"), toast);
+        assertTrue(toast.contains("Bait Sack off · inventory bait only · Fishing armor 0/4"), toast);
         assertTrue(values.get(Id.of("sbu.alert.toast_1")).isEmpty());
-        assertTrue(game.hovers().contains("/baitsack → Use Baits From Sacks\nWear 3+ fishing pieces"));
+        assertTrue(game.hovers().contains("/baitsack → Use Baits From Sacks\nWear at least 3 fishing pieces"));
         cast("water");
         assertEquals(1, warnings.size());
         assertEquals("bait_sack,armor", values.get(ReadyCheck.ISSUES).orElseThrow());

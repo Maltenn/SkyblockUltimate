@@ -22,14 +22,14 @@ class FossilLedgerTest {
     @Test
     void marketAndExchange() {
         var buy = quote("buy", "scrap");
-        assertEquals(46440, buy.profit());
-        assertEquals(240, buy.dustCoins());
+        assertEquals(47400, buy.profit());
+        assertEquals(1200, buy.dustCoins());
         assertEquals(200, buy.powderCoins());
         assertEquals(1, buy.fossils());
         assertFalse(buy.partial());
         assertFalse(buy.hover(20000).contains("Fortune"));
-        assertEquals(51320, quote("sell", "scrap").profit());
-        assertEquals(56320, quote("free", "scrap").profit());
+        assertEquals(51800, quote("sell", "scrap").profit());
+        assertEquals(56800, quote("free", "scrap").profit());
         assertEquals(56200, quote("free", "none").profit());
     }
 
@@ -39,8 +39,8 @@ class FossilLedgerTest {
                 12, 0, false), Optional.empty(), new FixedPrices().name("BOOK", "Enchanted Book").lowestBin("BOOK", 5),
                 new FossilLedger.Config("buy", "scrap", 0));
         assertTrue(missing.partial());
-        assertTrue(missing.hover(20000).contains("Enchanted Book  ?"));
-        assertTrue(missing.hover(20000).contains("Suspicious Scrap ?"));
+        assertTrue(missing.hover(20000).contains("Enchanted Book  no price"));
+        assertTrue(missing.hover(20000).contains("Suspicious Scrap no price"));
         assertEquals(0, missing.profit());
     }
 
@@ -59,11 +59,11 @@ class FossilLedgerTest {
         assertEquals(0, dig.dustCoins());
         assertFalse(dig.missingCost() || dig.missingDust());
         // The books have no NPC price.
-        assertEquals("+900 +?", dig.net());
-        assertTrue(dig.hover(0).contains("Suspicious Scrap used") && !dig.hover(0).contains("Fossil Dust"), dig.hover(0));
+        assertEquals("+900, some unknown", dig.net());
+        assertTrue(dig.hover(0).contains("Suspicious Scrap used") && !dig.hover(0).contains("Fossil Essence"), dig.hover(0));
         prices.npc("TUSK", 0);
         var unknown = FossilLedger.quote(new FossilLoot.Dig(List.of(new FossilLoot.Item("Tusk Fossil", 1)), 12, 0, false),
                 Optional.empty(), prices, new FossilLedger.Config("buy", "scrap", 0));
-        assertEquals("?", unknown.net());
+        assertEquals("price unknown", unknown.net());
     }
 }

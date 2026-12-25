@@ -28,11 +28,10 @@ final class MinionPatterns {
      */
     static final TextPattern TIER = TextPattern.of("menu.crafted_minions.tier",
             "\\s*(?<mark>[✔✓✖✗✘])\\s*Tier +" + ROMAN + "\\s*", "✔ Tier I", "✖ Tier XI", "✖ Tier II", "✔ Tier XII");
-    /** Source: live recording 2026-12-14 (the head of Crafted Minions, on every page); VERIFIED */
-    static final TextPattern CRAFTED = TextPattern.of("menu.crafted_minions.total",
-            "Crafted minions: (?<crafted>\\d{1,3}(?:,\\d{3})*|\\d+)/(?<all>\\d{1,3}(?:,\\d{3})*|\\d+)",
-            "Crafted minions: 668/798");
-    /** Source: live recording 2026-12-14 (same icon; the sentence ends on the next line, "your 32nd slot."); VERIFIED */
+    /**
+     * Source: live recording 2026-12-14 (the head of Crafted Minions, on every page, below the total that
+     * ProgressPatterns.CRAFTED reads; the sentence ends on the next line, "your 32nd slot."); VERIFIED
+     */
     static final TextPattern MORE = TextPattern.of("menu.crafted_minions.more",
             "Craft (?<left>\\d{1,3}) more unique minions? to unlock", "Craft 32 more unique minions to unlock");
     /**

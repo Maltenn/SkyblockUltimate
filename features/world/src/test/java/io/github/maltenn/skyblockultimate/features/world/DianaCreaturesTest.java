@@ -91,7 +91,7 @@ class DianaCreaturesTest {
         assertEquals(2L, value("since_minos_inquisitor"));
         assertEquals(Map.of("kind", "sphinx", "since", 1L, "seconds", -1L, "partial", true,
                 "back_to_back", false, "average", 1.0), streaks.getFirst());
-        assertTrue(values.get(LINE).orElseThrow().contains("after 1 creature (since tracking began)"));
+        assertTrue(values.get(LINE).orElseThrow().contains("after 1 mob (since counting began)"));
         assertTrue(game.alerts().isEmpty());
         settings.set(SOUND, true);
         now += 1000;
@@ -113,14 +113,14 @@ class DianaCreaturesTest {
         var ritual = values.publish(RITUAL);
         ritual.set(false);
         dig("Sphinx");
-        assertFalse(hud().contains("Creatures"));
+        assertFalse(hud().contains("Diana mobs"));
         ritual.set(true);
         dig("Manticore");
         game.accept(new Facts.Location("mini2A", "SKYBLOCK", null, "garden", null));
         dig("King Minos");
         assertEquals(1, digs.size());
         assertEquals(1, tracker.total("all"));
-        assertFalse(hud().contains("Creatures"));
+        assertFalse(hud().contains("Diana mobs"));
     }
 
     @Test
@@ -140,10 +140,10 @@ class DianaCreaturesTest {
     @Test
     void sessionResetAndCardLifetime() {
         start(false);
-        assertFalse(hud().contains("Creatures"));
+        assertFalse(hud().contains("Diana mobs"));
         var spade = values.publish(SPADE);
         spade.set(true);
-        assertTrue(hud().contains("Creatures"));
+        assertTrue(hud().contains("Diana mobs"));
         settings.set(SCOPE, "session");
         dig("Mystery Beast");
         spade.set(false);
@@ -156,12 +156,12 @@ class DianaCreaturesTest {
         assertTrue(hud().contains("Mystery Beast"));
         now += 600_000;
         game.ticks(20);
-        assertFalse(hud().contains("Creatures"));
+        assertFalse(hud().contains("Diana mobs"));
         settings.set(HUD_ALWAYS, true);
-        assertTrue(hud().contains("Creatures"));
+        assertTrue(hud().contains("Diana mobs"));
         settings.set(Setting.toggle("world.diana_mobs.enabled", true), false);
         game.kernel().features().refresh();
-        assertFalse(hud().contains("Creatures"));
+        assertFalse(hud().contains("Diana mobs"));
     }
 
     @Test
@@ -172,12 +172,13 @@ class DianaCreaturesTest {
         values.publish(RARITY).set("RARE");
         dig("Minos Hunter");
         assertEquals(0L, value("since_sphinx"));
-        nextPage();
-        assertTrue(hud().contains("Since King Minos"));
+        // Neither can come out for a Rare Griffin.
+        assertFalse(hud().contains("Since King Minos"));
         assertFalse(hud().contains("Since Sphinx"));
         settings.set(GATE, false);
         dig("Gaia Construct");
         assertEquals(1L, value("since_sphinx"));
+        nextPage();
         assertTrue(hud().contains("Since Sphinx"));
         settings.set(GATE, true);
         pet.set("Tiger");

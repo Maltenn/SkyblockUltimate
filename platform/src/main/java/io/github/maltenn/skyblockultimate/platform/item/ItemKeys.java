@@ -46,11 +46,8 @@ public final class ItemKeys {
     }
     private final BooleanSupplier recipeEnabled;
     private final BooleanSupplier historyEnabled;
-    private KeyMapping bazaar;
-    private final BooleanSupplier bazaarEnabled;
-    private final Predicate<ItemKeyPressed> jump;
-    /** Set by a press until the key is let go, so a held key never opens a second page. */
-    private boolean bazaarHeld;
+    private final Jump bazaar;
+    private final Jump compact;
     private KeyMapping sack;
     private BooleanSupplier sackEnabled = () -> false;
     private BiPredicate<ItemKeyPressed, Boolean> grab = (item, fill) -> false;
@@ -102,12 +99,16 @@ public final class ItemKeys {
         return grab.test(new ItemKeyPressed("sack", bridge.read(stack), plain.name(), plain.lore(), title), fill);
     }
 
-    /** The key may be bound to a letter, so it is off while the player types: a name field, the recipe book, JEI or REI. */
+    /** Any of our keys may be bound to a letter, so all are off while the player types: a name field, the recipe book, JEI or REI. */
     private static boolean typing(Screen screen) {
-        return screen.getFocused() instanceof EditBox
-                || screen instanceof InventoryPartsHook.ScreenAccess book
-                        && book.sbu$book() instanceof InventoryPartsHook.BookAccess search && search.sbu$typing()
-                || RecipeAccess.viewerTyping();
+        if (screen.getFocused() instanceof EditBox) return true;
+        try {
+            return screen instanceof InventoryPartsHook.ScreenAccess book
+                    && book.sbu$book() instanceof InventoryPartsHook.BookAccess search && search.sbu$typing()
+                    || RecipeAccess.viewerTyping();
+        } catch (RuntimeException | LinkageError missing) {
+            return false;
+        }
     }
 
     /** One press, at most one command, however long the key is held. */
@@ -140,9 +141,10 @@ public final class ItemKeys {
     public ItemKeys(ItemBridge bridge, BooleanSupplier wikiEnabled, BooleanSupplier historyEnabled,
                     BooleanSupplier recipeEnabled, Consumer<ItemKeyPressed> post,
                     BooleanSupplier slotsEnabled, Consumer<SlotKeyPressed> postSlot,
-                    BooleanSupplier bazaarEnabled, Predicate<ItemKeyPressed> jump) {
-        this.bazaarEnabled = bazaarEnabled;
-        this.jump = jump;
+                    BooleanSupplier bazaarEnabled, Predicate<ItemKeyPressed> openBazaar,
+                    BooleanSupplier compactEnabled, Predicate<ItemKeyPressed> openCompact) {
+        bazaar = new Jump("bazaar", bazaarEnabled, openBazaar);
+        compact = new Jump("compact", compactEnabled, openCompact);
         this.slotsEnabled = slotsEnabled;
         this.postSlot = postSlot;
         this.bridge = bridge;
@@ -172,7 +174,9 @@ public final class ItemKeys {
             });
             available = true;
             registerSlot(category);
-            registerBazaar(category);
+            // Vanilla 26.4 binds F1 to F6 and F11.
+            bazaar.register("key.skyblockultimate.item_bazaar", InputConstants.KEY_F8, category);
+            compact.register("key.skyblockultimate.item_compact", InputConstants.UNKNOWN.getValue(), category);
             registerSack(category);
             registerGoal(category);
             recipe = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.item_recipe",
@@ -219,20 +223,60 @@ public final class ItemKeys {
     }
 
     public boolean bazaarAvailable() {
-        return available && bazaar != null;
+        return available && bazaar.key != null;
     }
 
-    private void registerBazaar(KeyMapping.Category category) {
-        try {
-            // Vanilla 26.4 binds F1 to F6 and F11.
-            bazaar = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.item_bazaar",
-                    InputConstants.KEY_F8, category));
-            ClientTickEvents.END_CLIENT_TICK.register(client -> {
-                if (!bazaarHeld || bazaar == null) return;
-                bazaarHeld = down(bazaar);
-            });
-        } catch (RuntimeException | LinkageError missing) {
-            bazaar = null;
+    /** A key over an item that sends one command. */
+    private final class Jump {
+        private final String action;
+        private final BooleanSupplier enabled;
+        private final Predicate<ItemKeyPressed> open;
+        private KeyMapping key;
+        /** Set by a press until the key is let go, so a held key never opens a second page. */
+        private boolean held;
+
+        Jump(String action, BooleanSupplier enabled, Predicate<ItemKeyPressed> open) {
+            this.action = action;
+            this.enabled = enabled;
+            this.open = open;
+        }
+
+        void register(String name, int standard, KeyMapping.Category category) {
+            try {
+                key = KeyMappingHelper.registerKeyMapping(new KeyMapping(name, standard, category));
+                ClientTickEvents.END_CLIENT_TICK.register(client -> {
+                    if (!held || key == null) return;
+                    held = down(key);
+                });
+            } catch (RuntimeException | LinkageError missing) {
+                key = null;
+            }
+        }
+
+        boolean matches(KeyEvent event) {
+            try {
+                return key != null && key.matches(event) && enabled.getAsBoolean();
+            } catch (RuntimeException | LinkageError missing) {
+                key = null;
+                return false;
+            }
+        }
+
+        /** One physical press asks for at most one jump, also when the command opens the next menu below the pointer. */
+        boolean allow(Screen screen) {
+            try {
+                if (held) return false;
+                held = true;
+                var hovered = ((AbstractContainerScreenInvoker) screen).sbu$hoveredSlot();
+                if (hovered == null || !hovered.slot().hasItem()) return true;
+                var stack = hovered.slot().getItem();
+                var plain = ItemBridge.plain(stack);
+                return !open.test(new ItemKeyPressed(action, bridge.read(stack), plain.name(), plain.lore(),
+                        Optional.of(GameTexts.title(screen.getTitle()))));
+            } catch (RuntimeException | LinkageError missing) {
+                key = null;
+                return true;
+            }
         }
     }
 
@@ -274,25 +318,13 @@ public final class ItemKeys {
         return goalTook;
     }
 
-    /** One physical press asks for at most one jump, also when the command opens the next menu below the pointer. */
-    private boolean openBazaar(Screen screen) {
-        if (bazaarHeld) return false;
-        bazaarHeld = true;
-        var hovered = ((AbstractContainerScreenInvoker) screen).sbu$hoveredSlot();
-        if (hovered == null || !hovered.slot().hasItem()) return true;
-        var stack = hovered.slot().getItem();
-        var plain = ItemBridge.plain(stack);
-        return !jump.test(new ItemKeyPressed("bazaar", bridge.read(stack), plain.name(), plain.lore(),
-                Optional.of(GameTexts.title(screen.getTitle()))));
-    }
-
     /** A held key repeats: each repeat would lock the slot or unlock it again. */
     static boolean newPress(KeyEvent key) {
         return !key.repeat();
     }
 
     private boolean allowKey(Screen screen, KeyEvent key) {
-        if (screen.getFocused() instanceof EditBox) return true; // typing a name, as in an anvil
+        if (typing(screen)) return true;
         try {
             if (slotAvailable() && lock.matches(key) && slotsEnabled.getAsBoolean()) {
                 var hovered = ((AbstractContainerScreenInvoker) screen).sbu$hoveredSlot();
@@ -310,12 +342,8 @@ public final class ItemKeys {
             available = false;
             return true;
         }
-        try {
-            if (bazaar != null && bazaar.matches(key) && bazaarEnabled.getAsBoolean()) return openBazaar(screen);
-        } catch (RuntimeException | LinkageError missing) {
-            bazaar = null;
-            return true;
-        }
+        if (bazaar.matches(key)) return bazaar.allow(screen);
+        if (compact.matches(key)) return compact.allow(screen);
         try {
             // Before every other key that may share F7: over a shard only the goal acts, elsewhere only the others.
             if (goal != null && goal.matches(key) && goalEnabled.getAsBoolean() && pressGoal(screen)) return false;
@@ -324,7 +352,7 @@ public final class ItemKeys {
             return true;
         }
         try {
-            if (sack != null && sack.matches(key) && sackEnabled.getAsBoolean() && !typing(screen))
+            if (sack != null && sack.matches(key) && sackEnabled.getAsBoolean())
                 return openSack(screen, key.hasShiftDown() || Minecraft.getInstance().hasShiftDown());
         } catch (RuntimeException | LinkageError missing) {
             sack = null;

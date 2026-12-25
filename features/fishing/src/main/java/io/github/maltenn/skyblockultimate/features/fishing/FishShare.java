@@ -216,12 +216,12 @@ public final class FishShare implements Feature {
         if (!spot && !token.equalsIgnoreCase(catchToken)) return Optional.empty();
 
         refresh();
-        if (!spot && session.last == null) return warning("No recent catch");
+        if (!spot && session.last == null) return warning("No catch to share yet");
         long wait = settings.get(GAP_SECONDS) * 1000 - (now - session.filledAt);
         if (session.filled != null && wait > 0) return warning("Wait " + (wait + 999) / 1000 + "s before sharing again");
         if (spot && position.feet().isEmpty()) return warning("No fishing position");
         String body = fill(settings.get(spot ? SPOT_TEMPLATE : CATCH_TEMPLATE), spot ? null : session.last);
-        if (body.isEmpty() || body.length() > 252) return warning("Check share length (1–252 characters)");
+        if (body.isEmpty() || body.length() > 252) return warning("Your share text is empty or over 252 characters");
         String prefix = switch (channel) {
             case "party" -> "/pc ";
             case "guild" -> "/gc ";

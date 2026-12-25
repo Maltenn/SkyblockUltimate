@@ -29,7 +29,6 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.Duration;
-import java.time.Instant;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.List;
@@ -50,20 +49,28 @@ import java.util.Map;
  */
 @RegisterFeature(id = "fishing.tracker")
 public final class FishingTracker implements Feature {
+    /** Everything caught this session, before costs. */
     public static final ValueKey<Long> PROFIT = ValueKey.of("fishing.profit", Long.class);
     public static final ValueKey<Long> PROFIT_PER_HOUR = ValueKey.of("fishing.profit_per_hour", Long.class);
     public static final ValueKey<Long> LIFETIME = ValueKey.of("fishing.profit_total", Long.class);
-    /** Everything caught this session, before costs. */
-    public static final ValueKey<Long> GROSS = ValueKey.of("fishing.profit_gross", Long.class);
+    /** The same without {@link #COSTS}. Equal to them while {@link #BAIT_COSTS} is off. */
+    public static final ValueKey<Long> NET = ValueKey.of("fishing.profit_net", Long.class);
+    public static final ValueKey<Long> NET_PER_HOUR = ValueKey.of("fishing.profit_net_per_hour", Long.class);
+    public static final ValueKey<Long> NET_TOTAL = ValueKey.of("fishing.profit_net_total", Long.class);
+    /** Bait, Shurikens and Moby-Ducks used this session, off while {@link #BAIT_COSTS} is. */
     public static final ValueKey<Long> COSTS = ValueKey.of("fishing.costs", Long.class);
     public static final ValueKey<Long> COSTS_PER_HOUR = ValueKey.of("fishing.costs_per_hour", Long.class);
     /** Bait and other things used this session whose price is unknown. */
     public static final ValueKey<Long> COSTS_UNPRICED = ValueKey.of("fishing.costs_unpriced", Long.class);
+    /** The part of {@link #COSTS} that was bait. */
+    public static final ValueKey<Long> BAIT_COST = ValueKey.of("fishing.bait_cost", Long.class);
+    public static final ValueKey<Long> BAIT_USED = ValueKey.of("fishing.bait_used", Long.class);
     /** The bait in use and what it lost so far, only while it costs more than it brings. */
     public static final ValueKey<String> BAIT_LOSS = ValueKey.of("fishing.bait_loss", String.class);
     public static final ValueKey<String> TOP = ValueKey.of("fishing.top", String.class);
     /** Items this session without a value, where only NPC prices count. */
     public static final ValueKey<Long> UNPRICED = ValueKey.of("fishing.profit_unpriced", Long.class);
+    public static final Setting<Boolean> BAIT_COSTS = Setting.toggle("fishing.tracker.bait_costs", true);
     public static final Setting<Long> CATCH_VALUE = Setting.wholeNumber("fishing.tracker.catch_value",
             100_000, 0, 10_000_000_000L);
     public static final ValueKey<Long> CAUGHT_SESSION = ValueKey.of("fishing.caught_session", Long.class);
@@ -277,6 +284,10 @@ public final class FishingTracker implements Feature {
                 .activity(ACTIVE, CAUGHT_SESSION, SINCE_RARE, TROPHY_TOTAL, PROFIT, BiteAlert.REACTION)
                 .preview(PROFIT, 230000L)
                 .preview(PROFIT_PER_HOUR, 460000L)
+                .preview(NET, 192000L)
+                .preview(NET_PER_HOUR, 384000L)
+                .preview(BAIT_USED, 60L)
+                .preview(BAIT_COST, 38000L)
                 .preview(COSTS, 38000L)
                 .preview(COSTS_PER_HOUR, 76000L)
                 .preview(TOP, "Coins 130k · Ink 60k · Sponge 40k")
@@ -305,6 +316,23 @@ public final class FishingTracker implements Feature {
         return values.get(SkyblockValues.BOBBER_TENTHS).map(t -> "  " + t / 10 + "." + t % 10 + "s").orElse("");
     }
 
+    /** Bait in its own row, and all costs together once there is more than bait in them. */
+    private static void costs(ValueReader values, List<Element> rows) {
+        long spent = values.get(COSTS).orElse(0L);
+        long bait = values.get(BAIT_COST).orElse(0L);
+        long used = values.get(BAIT_USED).orElse(0L);
+        boolean partial = values.get(COSTS_UNPRICED).orElse(0L) > 0;
+        long hourly = values.get(COSTS_PER_HOUR).orElse(0L);
+        String rate = Ui.perHour(hourly, FishingProfit.compact(hourly));
+        boolean onlyBait = used > 0 && spent == bait;
+        if (used > 0) {
+            rows.add(Ui.row("Bait used", used + " \u00B7 " + FishingProfit.amount(bait, partial) + (onlyBait ? rate : "")));
+        }
+        if (!onlyBait && (spent > 0 || partial)) {
+            rows.add(Ui.row("Costs", FishingProfit.amount(spent, partial) + rate));
+        }
+    }
+
     static Element content(ValueReader values) {
         if (!values.get(ACTIVE).orElse(false)) {
             return Element.EMPTY;
@@ -317,19 +345,13 @@ public final class FishingTracker implements Feature {
             rows.add(Ui.row("Bait", label, values.get(FishingBait.LOW).orElse(false) ? Tone.WARNING : Tone.NEUTRAL));
         });
         values.get(TOP).ifPresent(t -> {
-            long hourly = values.get(PROFIT_PER_HOUR).orElse(0L);
-            rows.add(Ui.row("Profit", FishingProfit.amount(values.get(PROFIT).orElse(0L),
+            long hourly = values.get(NET_PER_HOUR).or(() -> values.get(PROFIT_PER_HOUR)).orElse(0L);
+            rows.add(Ui.row("Profit", FishingProfit.amount(values.get(NET).or(() -> values.get(PROFIT)).orElse(0L),
                     values.get(UNPRICED).orElse(0L) > 0 || values.get(COSTS_UNPRICED).orElse(0L) > 0)
                     + Ui.perHour(hourly, FishingProfit.compact(hourly))));
             rows.add(Ui.row("Top earners", t));
         });
-        long spent = values.get(COSTS).orElse(0L);
-        boolean costsPartial = values.get(COSTS_UNPRICED).orElse(0L) > 0;
-        if (spent > 0 || costsPartial) {
-            long hourly = values.get(COSTS_PER_HOUR).orElse(0L);
-            rows.add(Ui.row("Costs", FishingProfit.amount(spent, costsPartial)
-                    + Ui.perHour(hourly, FishingProfit.compact(hourly))));
-        }
+        costs(values, rows);
         values.get(BAIT_LOSS).ifPresent(bait -> rows.add(Ui.row("Bait at a loss", bait, Tone.WARNING)));
         long catches = values.get(CAUGHT_PER_HOUR).orElse(0L);
         rows.add(Ui.row("Catches", Span.of(Long.toString(values.get(CAUGHT_SESSION).orElse(0L)), ThemeTokens.TEXT),

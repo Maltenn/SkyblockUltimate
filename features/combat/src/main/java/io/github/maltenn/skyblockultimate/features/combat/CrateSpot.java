@@ -1,10 +1,12 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
-/** Map facts from Odin Supply.kt and NoPre.kt (BSD-3-Clause). */
+/** Map facts from Odin Supply.kt, NoPre.kt and BuildHelper.kt (BSD-3-Clause, kuudra_crates.LICENSE.txt). */
 enum CrateSpot {
     TRIANGLE("Triangle", -67, 77, -122, new Vec3(-94, 78, -106), 15),
     X("X", -142, 77, -151, new Vec3(-106, 78, -112), 30),
@@ -15,6 +17,11 @@ enum CrateSpot {
     SQUARE("Square", -143, 76, -80, null, 0);
 
     private static final int STANDARD_RADIUS = 18, CANNON_RADIUS = 16, SQUARE_RADIUS = 20;
+    /** The middle of the six places, where Odin writes the build progress. */
+    static final Vec3 BALLISTA = new Vec3(-101.5, 78, -105.5);
+    /** The places are at least seven blocks apart, and a tag may float well above its block. */
+    private static final double SAME = 3, TAG_HEIGHT = 8;
+    private static final List<Vec3> DROPS = Arrays.stream(values()).flatMap(spot -> spot.drop.stream()).toList();
     final String id = name().toLowerCase(Locale.ROOT);
     final String label;
     final Vec3 pickup;
@@ -36,6 +43,17 @@ enum CrateSpot {
             case SQUARE -> SQUARE_RADIUS;
             default -> STANDARD_RADIUS;
         };
+    }
+
+    /** The six places a crate is brought to. */
+    static List<Vec3> drops() { return DROPS; }
+
+    /** The known place under a tag, or where the tag is when no known place is there. */
+    static Vec3 drop(Vec3 tag) {
+        for (var place : DROPS) {
+            if (distance(place, tag) <= SAME && Math.abs(place.y() - tag.y()) <= TAG_HEIGHT) return place;
+        }
+        return tag;
     }
 
     static CrateSpot parse(String name) {

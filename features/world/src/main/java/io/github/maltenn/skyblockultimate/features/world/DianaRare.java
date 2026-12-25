@@ -316,7 +316,7 @@ public final class DianaRare implements Feature {
         for (Encounter e : shares.read(book.encounters(), mobs.nearby(), mobs.nameTags(), now,
                 settings.get(LOOTSHARE_PERCENT))) {
             Estimate total = estimate(e);
-            if (settings.get(LOOTSHARE_ALERT)) alerts.line("Loot share ~secured", 2);
+            if (settings.get(LOOTSHARE_ALERT)) alerts.line("Loot share likely safe", 2);
             offer(e, now);
             triggers.fire(REACHED, Map.of("kind", e.kind().value, "damage", total.damage(), "percent", total.percent()));
         }
@@ -472,12 +472,12 @@ public final class DianaRare implements Feature {
             if (mark.label == null) continue;
             String text = mark.kind.word + switch (mark.owner) {
                 case OWN -> "";
-                case MAYBE -> " · yours?";
-                case OTHER -> " · nearby";
+                case MAYBE -> " · maybe yours";
+                case OTHER -> " · not yours";
             };
             if (mark.hp >= 0) text += " · " + hp(mark.hp, mark.max);
             if (mark.share != null && mark.share > 0)
-                text += " · share ~" + (mark.share == 100 ? "ok" : mark.share + "%");
+                text += " · loot share " + (mark.share == 100 ? "likely safe" : "~" + mark.share + "%");
             output.add(new Shape.Label(mark.label, text, mark.colour, false, false));
         }
         shapes.set(List.copyOf(output));
@@ -540,7 +540,7 @@ public final class DianaRare implements Feature {
         if (widget != null) widget.close();
         subject = next;
         widget = next == null ? null : context.service(Hud.class).add(HudWidget.builder("world.diana_rare")
-                .name("Rare mob").happening(reader -> true).content(this::card)
+                .name("Rare Diana mobs").happening(reader -> true).content(this::card)
                 .preview(PREVIEW, true).preview(HEALTH, 12_400_000L).preview(DISTANCE, 8L)
                 .preview(PROGRESS, 64L).preview(PARTY, new PartyLoot.View(2, 3, List.of("Bob"))).preview(OWN, 2L).preview(KILLS, 1L).build());
     }
@@ -552,13 +552,13 @@ public final class DianaRare implements Feature {
                 : s.outcome == null ? Tone.WARNING : Tone.ACCENT;
         String chip = switch (s.owner) {
             case OWN -> "Yours";
-            case MAYBE -> "Yours?";
-            case OTHER -> "Nearby";
+            case MAYBE -> "Maybe yours";
+            case OTHER -> "Not yours";
         };
         var rows = new ArrayList<Element>();
         rows.add(Ui.row("", s.kind.word, tone));
         if (s.outcome != null) {
-            rows.add(Ui.row("Outcome", switch (s.outcome) {
+            rows.add(Ui.row("Result", switch (s.outcome) {
                 case KILLED -> "Killed";
                 case GONE -> "Gone";
                 case LEFT -> "Left behind";
@@ -571,7 +571,7 @@ public final class DianaRare implements Feature {
             // Your own share first while it is open, then the ones you wait for.
             if (share != null && share < 100) rows.add(Ui.row("Loot share", "~" + share + "%", tone));
             reader.get(PARTY).ifPresent(p -> p.rows(rows));
-            if (share != null && share == 100) rows.add(Ui.row("Loot share", "~Secured", Tone.SUCCESS));
+            if (share != null && share == 100) rows.add(Ui.row("Loot share", "Likely safe", Tone.SUCCESS));
             reader.get(HEALTH).ifPresent(h -> rows.add(Ui.row("Health", hp(h, s.max), tone)));
             rows.add(Ui.row("Distance", reader.get(DISTANCE).orElseThrow() + " m", tone));
         }

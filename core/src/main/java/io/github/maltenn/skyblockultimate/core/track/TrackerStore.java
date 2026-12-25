@@ -110,6 +110,11 @@ public final class TrackerStore implements Trackers {
         account.setProfile(Optional.of(ACCOUNT + "-" + id));
     }
 
+    /** Whether a feature uses this tracker or it holds something. */
+    public boolean has(String name) {
+        return totals.containsKey(name) || handles.keySet().stream().anyMatch(id -> id.value().equals(name));
+    }
+
     /** Resets the session of a tracker that exists; false for a name nothing counts under. */
     public boolean resetSession(Id id) {
         thread.check("TrackerStore.resetSession");
@@ -167,7 +172,7 @@ public final class TrackerStore implements Trackers {
         };
     }
 
-    /** For tests: the trackers with something counted this session. */
+    /** The trackers with something counted this session. */
     public List<Id> counting() {
         return sessions.entrySet().stream().filter(e -> !e.getValue().amounts.isEmpty()).map(Map.Entry::getKey)
                 .sorted(Comparator.comparing(Id::value)).toList();

@@ -102,6 +102,8 @@ highlight a mob i choose > combat.mob_highlight
 zealot esp > combat.mob_highlight
 undead arthropod icons in mob names > combat.mob_types
 mob type symbols > combat.mob_types
+wolf slayer tier 5 possessed wolf > combat.packmaster
+bloodfrenzy stacks > combat.packmaster
 note on a player > combat.player_tags
 remember scammer name > combat.player_tags
 ragnarock axe cooldown > combat.ragnarock
@@ -185,3 +187,33 @@ golden ghoul respawn > combat.area_minibosses
 voidling extremist timer > combat.area_minibosses
 loot on the ground > combat.ground_loot
 price above dropped items > combat.ground_loot
+# from the usability round (#1375)
+how much hp does this mob have > combat.health
+how much damage per second > combat.damage
+shorten damage numbers > combat.damage
+end boss timers > combat.area_bosses
+golem stage > combat.area_bosses
+where will the golem rise > combat.end_protector
+blaze slayer dagger swap > combat.blaze_daggers
+which attunement > combat.blaze_daggers
+ring around me fire veil wand > combat.ability_areas
+buff timer axe > combat.ragnarock
+freeze staff timer > combat.fire_freeze
+stun kuudra when > combat.kuudra_build
+kuudra materials needed for key > combat.kuudra_keys
+no key kuudra warning > combat.kuudra_keys
+is this kuudra chest worth opening > combat.kuudra_profit
+open paid chest or not > combat.kuudra_profit
+run out of arrow poison > combat.kuudra_poison
+kuudra where do i stand > combat.kuudra_spots
+zombie slayer explosion > combat.revenant
+vampire slayer impel mania ice > combat.vampire
+slayer rng meter > combat.slayer
+batphone reminder > combat.slayer_rewards
+half price slayer aatrox > combat.slayer_profit
+scammer list > combat.player_tags
+sell dragon armor essence > combat.sacrifice
+fewer enderman sounds > combat.enderman_sounds
+crimson isle miniboss respawn > combat.crimson_minibosses
+faction rep > combat.crimson_quests
+aote teleport block > combat.etherwarp

@@ -40,7 +40,7 @@ public final class GreenhouseLayout implements Feature, ModCommands.Command {
     private static final long MARKS_AFTER = 2000, NEWS_AFTER = 6000;
     private static final int MOST_LABELS = 6;
     private static final int BRIGHT = 90, FAINT = 25;
-    private static final String HELP = "Use paste, here, save <name>, show <name>, left, right, mirror, need, hide or edit";
+    private static final String HELP = "See your layouts with /sbu greenhouse edit";
     private static final List<String> WORDS = List.of("paste", "here", "save", "left", "right", "mirror", "need", "hide", "edit");
 
     /** For shopping elsewhere: what the beds looked like when last seen. */
@@ -333,7 +333,7 @@ public final class GreenhouseLayout implements Feature, ModCommands.Command {
             case "save" -> "Saved as " + shelf.save(rest, current());
             case "show" -> {
                 var all = shelf.all();
-                if (all.isEmpty()) throw new IllegalArgumentException("Nothing saved yet. Use /sbu greenhouse save <name>");
+                if (all.isEmpty()) throw new IllegalArgumentException("No layouts yet. Keep one: /sbu greenhouse save wheat");
                 String name = shelf.find(rest).orElseThrow(() ->
                         new IllegalArgumentException("Saved: " + String.join(", ", all.keySet())));
                 yield put(all.get(name), name + ": ");
@@ -344,7 +344,7 @@ public final class GreenhouseLayout implements Feature, ModCommands.Command {
             case "need" -> need();
             case "hide" -> hide();
             case "edit" -> {
-                if (!context.service(ListEditor.class).open(shelf)) throw new IllegalArgumentException("The editor is not available");
+                if (!context.service(ListEditor.class).open(shelf)) throw new IllegalArgumentException("The editor cannot open here");
                 yield "";
             }
             default -> throw new IllegalArgumentException(HELP);

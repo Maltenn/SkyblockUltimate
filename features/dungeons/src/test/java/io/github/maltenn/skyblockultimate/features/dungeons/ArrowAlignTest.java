@@ -173,7 +173,7 @@ class ArrowAlignTest {
         game.session().mobs().framedItemsAvailable(false);
         read();
         assertEquals("unavailable", values.get(STATE).orElseThrow());
-        assertEquals("Frames not readable", values.get(CARD).orElseThrow().hint());
+        assertEquals("Cannot read the arrows", values.get(CARD).orElseThrow().hint());
     }
 
     @Test

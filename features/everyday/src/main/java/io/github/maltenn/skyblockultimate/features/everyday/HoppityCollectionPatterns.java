@@ -57,11 +57,7 @@ final class HoppityCollectionPatterns {
     static final TextPattern VISITOR = HoppityEggPatterns.VISITOR;
 
     /** Source: SkyHanni HoppityCollectionStats.kt page.current; OBSERVED */
-    static final TextPattern COLLECTION_TITLE = TextPattern.of("menu.everyday.hoppity_collection_title",
-            "^(?:\\((?<page>\\d+)/(?<pages>\\d+)\\) )?Hoppity's Collection$",
-            "(1/17) Hoppity's Collection",
-            "(12/17) Hoppity's Collection",
-            "Hoppity's Collection");
+    static final TextPattern COLLECTION_TITLE = HoppityEggPatterns.COLLECTION_TITLE;
 
     /** Source: SkyHanni HoppityCollectionStats.kt duplicates.found; OBSERVED */
     static final TextPattern DUPLICATES = TextPattern.of("menu.everyday.hoppity_duplicates",
@@ -106,16 +102,10 @@ final class HoppityCollectionPatterns {
             "Chocolate Shop Milestones");
 
     /** Source: SkyHanni HoppityCollectionStats.kt rabbit.requirement.notmet.amount; OBSERVED */
-    static final TextPattern REQUIREMENT = TextPattern.of("menu.everyday.hoppity_requirement",
-            "^✖ Requirement (?<found>[0-9][0-9,]*)/(?<needed>[0-9][0-9,]*)$",
-            "✖ Requirement 0/15",
-            "✖ Requirement 6/20",
-            "✖ Requirement 651/1,000");
+    static final TextPattern REQUIREMENT = HoppityEggPatterns.REQUIREMENT;
 
     /** Source: SkyHanni HoppityCollectionStats.kt rabbit.requirement.location, its lines joined; OBSERVED */
-    static final TextPattern EGG_LOCATIONS = TextPattern.of("menu.everyday.hoppity_egg_locations",
-            "^Find [0-9]+ unique egg locations in (?:the )?(?<island>[^.]+)\\..*$",
-            "Find 15 unique egg locations in the Deep Caverns.");
+    static final TextPattern EGG_LOCATIONS = HoppityEggPatterns.EGG_LOCATIONS;
 
     /** Source: SkyHanni HoppityCollectionStats.kt rabbit.requirement.resident; OBSERVED */
     static final TextPattern RESIDENT = TextPattern.of("menu.everyday.hoppity_resident",

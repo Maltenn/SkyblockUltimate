@@ -53,13 +53,6 @@ record ReminderTime(Instant due, boolean length, String text) {
         return new ReminderTime(due, false, rest(words, at));
     }
 
-    /** A text that is nothing but a length, such as {@code 1d 12h} or {@code 4 days}. */
-    static Optional<Duration> total(String text) {
-        List<String> words = Arrays.asList(text.strip().split("\\s+"));
-        var length = lead(words, 0);
-        return length.words == words.size() ? Optional.of(length.sum) : Optional.empty();
-    }
-
     private record Lead(Duration sum, int words) {}
 
     /** The lengths that stand at a place, such as {@code 1h 30 minutes}. */

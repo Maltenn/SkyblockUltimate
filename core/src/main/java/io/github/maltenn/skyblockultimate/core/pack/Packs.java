@@ -1,0 +1,520 @@
+package io.github.maltenn.skyblockultimate.core.pack;
+
+import static java.nio.charset.StandardCharsets.UTF_8;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonNull;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.world.Waypoint;
+import io.github.maltenn.skyblockultimate.core.custom.CustomContent;
+import io.github.maltenn.skyblockultimate.core.custom.CustomContent.CustomWidget;
+import io.github.maltenn.skyblockultimate.core.custom.CustomContent.Rule;
+import io.github.maltenn.skyblockultimate.core.custom.ShareCode;
+import io.github.maltenn.skyblockultimate.core.hud.HudLayout;
+import io.github.maltenn.skyblockultimate.core.hud.LayoutCodec;
+import io.github.maltenn.skyblockultimate.core.hud.WidgetLayout;
+import io.github.maltenn.skyblockultimate.core.pack.Pack.Part;
+import io.github.maltenn.skyblockultimate.core.pack.PackPlan.Placed;
+import io.github.maltenn.skyblockultimate.core.pack.PackPlan.Ruled;
+import io.github.maltenn.skyblockultimate.core.pack.PackPlan.Value;
+import io.github.maltenn.skyblockultimate.core.setting.LookPreset;
+import io.github.maltenn.skyblockultimate.core.setting.SettingsCatalog;
+import io.github.maltenn.skyblockultimate.core.setting.SettingsStore;
+import io.github.maltenn.skyblockultimate.core.storage.AtomicFiles;
+import io.github.maltenn.skyblockultimate.core.world.RouteNames;
+import io.github.maltenn.skyblockultimate.core.world.WaypointStore;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+
+/**
+ * Makes a pack of this player's setup, works out what a friend's pack would change, adds it and takes it back.
+ * Nothing is added before a backup of what it replaces lies on the disk. Client thread only.
+ */
+public final class Packs {
+    /** Backups kept; each undo uses up the newest. */
+    static final int KEEP = 5;
+    private static final Pattern BACKUP = Pattern.compile("before-([0-9]{1,19})\\.json");
+    private static final int MAX_BACKUP = 16 * 1024 * 1024;
+
+    /** The mod's whole look, which has a code of its own. */
+    public interface Look {
+        String code();
+
+        /** What a code looks like, by name, or empty when it cannot be worn here. */
+        Optional<String> name(String code);
+
+        void wear(String code);
+    }
+
+    private final SettingsStore settings;
+    private final Supplier<SettingsCatalog> catalog;
+    private final HudLayout hud;
+    private final CustomContent custom;
+    private final WaypointStore waypoints;
+    private final Look look;
+    private final Path folder;
+    private final Runnable changed;
+    private final Consumer<String> problems;
+
+    /**
+     * @param folder where the backups go
+     * @param changed runs after anything was added or taken back: features look at their switches, the HUD is saved
+     */
+    public Packs(SettingsStore settings, Supplier<SettingsCatalog> catalog, HudLayout hud, CustomContent custom, WaypointStore waypoints,
+                 Look look, Path folder, Runnable changed, Consumer<String> problems) {
+        this.settings = settings;
+        this.catalog = catalog;
+        this.hud = hud;
+        this.custom = custom;
+        this.waypoints = waypoints;
+        this.look = look;
+        this.folder = folder;
+        this.changed = changed;
+        this.problems = problems;
+    }
+
+    // Making one -------------------------------------------------------------------------------
+
+    /** @param stays one short line for each thing of the player's that no friend could add */
+    public record Made(Pack pack, List<String> stays) {
+    }
+
+    private record Known(SettingsCatalog.Row row, String feature) {
+    }
+
+    /** Every setting that may travel, in the order of the settings screen. */
+    private Map<String, Known> known() {
+        var out = new LinkedHashMap<String, Known>();
+        String feature = "";
+        for (var row : catalog.get().rows("")) {
+            if (row.kind() == SettingsCatalog.Kind.FEATURE) feature = row.label();
+            if (row.setting() != null && PackPolicy.travels(row.setting())) out.putIfAbsent(row.setting().id().value(), new Known(row, feature));
+        }
+        return out;
+    }
+
+    /** The player's setup: what differs from a fresh install, and nothing about the player. */
+    public Made make() {
+        var stays = new ArrayList<String>();
+        var values = new LinkedHashMap<String, JsonPrimitive>();
+        known().forEach((id, known) -> {
+            Object own = settings.own(known.row().setting());
+            JsonPrimitive value = json(own);
+            if (!own.equals(known.row().setting().defaultValue()) && PackPolicy.fits(known.row().setting(), value)) values.put(id, value);
+        });
+        var rules = new ArrayList<Rule>();
+        for (Rule rule : custom.rules()) {
+            try {
+                ShareCode.data(rule);
+                rules.add(rule);
+            } catch (IllegalArgumentException no) {
+                stays.add("Rule \"" + rule.name() + "\": " + no.getMessage());
+            }
+        }
+        var places = new LinkedHashMap<>(waypoints.all());
+        places.remove(PackCode.OWN_ISLAND);
+        boolean empty = hud.equals(new HudLayout());
+        return new Made(new Pack(values, Optional.of(look.code()), empty ? Optional.empty() : Optional.of(hud.copy()), custom.widgets(), rules,
+                places), List.copyOf(stays));
+    }
+
+    // Looking at one ---------------------------------------------------------------------------
+
+    /** What this pack would change here. Changes nothing. */
+    public PackPlan plan(PackCode.Read.Ok read) {
+        Pack pack = read.pack();
+        var notes = new EnumMap<Part, String>(Part.class);
+        var open = EnumSet.noneOf(Part.class);
+        var left = new ArrayList<>(read.leftOut());
+        var values = values(pack, notes, left);
+        if (!values.isEmpty()) open.add(Part.SETTINGS);
+        Optional<String> style = pack.look().filter(code -> {
+            Optional<String> name = look.name(code);
+            if (name.isEmpty()) {
+                left.add("A look this version cannot show");
+                return false;
+            }
+            boolean same = code.equals(look.code());
+            notes.put(Part.LOOK, same ? "Same as yours" : "Replaces your look");
+            return !same;
+        });
+        if (style.isPresent()) open.add(Part.LOOK);
+        var ids = new HashMap<String, String>();
+        var widgets = widgets(pack, ids, notes);
+        if (!widgets.isEmpty()) open.add(Part.WIDGETS);
+        var rules = rules(pack, notes);
+        if (!rules.isEmpty()) open.add(Part.RULES);
+        var places = places(pack, notes);
+        if (!places.isEmpty()) open.add(Part.PLACES);
+        Optional<HudLayout> layout = pack.hud().map(theirs -> layout(theirs, ids)).filter(theirs -> {
+            boolean same = theirs.equals(hud);
+            notes.put(Part.HUD, same ? "Same as yours" : "Replaces where your cards are");
+            return !same;
+        });
+        if (layout.isPresent()) open.add(Part.HUD);
+        return new PackPlan(values, style, layout, widgets, rules, places, notes, open, left);
+    }
+
+    private List<Value> values(Pack pack, Map<Part, String> notes, List<String> left) {
+        if (pack.settings().isEmpty()) return List.of();
+        var known = known();
+        var all = new HashSet<String>();
+        for (var row : catalog.get().rows("")) if (row.setting() != null) all.add(row.setting().id().value());
+        var out = new ArrayList<Value>();
+        int kept = 0, unknown = 0;
+        for (var entry : pack.settings().entrySet()) {
+            Known here = known.get(entry.getKey());
+            if (here == null) {
+                if (all.contains(entry.getKey())) kept++;
+                else unknown++;
+                continue;
+            }
+            Setting<?> setting = here.row().setting();
+            Object to = PackPolicy.fits(setting, entry.getValue()) ? LookPreset.decode(setting, entry.getValue()).orElse(null) : null;
+            if (to == null) {
+                unknown++;
+                continue;
+            }
+            Object from = settings.own(setting);
+            if (from.equals(to)) continue;
+            out.add(new Value(setting, here.feature(), here.row().label(), here.row().kind() == SettingsCatalog.Kind.FEATURE, from, to));
+        }
+        if (kept > 0) left.add(PackCode.count(kept, "setting") + " a pack may not change");
+        if (unknown > 0) left.add(PackCode.count(unknown, "setting") + " this version does not know");
+        notes.put(Part.SETTINGS, out.isEmpty() ? "Same as yours" : "Changes " + out.size() + ". Your others stay");
+        return out;
+    }
+
+    private List<Placed> widgets(Pack pack, Map<String, String> ids, Map<Part, String> notes) {
+        if (pack.widgets().isEmpty()) return List.of();
+        var mine = custom.widgets();
+        var used = new HashSet<String>();
+        mine.forEach(w -> used.add(w.id()));
+        int before = used.size();
+        var out = new ArrayList<Placed>();
+        var taken = new HashSet<String>();
+        for (CustomWidget theirs : pack.widgets()) {
+            // One of the player's stands for one of theirs, also when two of theirs have one name.
+            CustomWidget twin = mine.stream().filter(w -> !taken.contains(w.id()) && w.title().equalsIgnoreCase(theirs.title())).findFirst().orElse(null);
+            String id = twin != null ? twin.id() : theirs.id();
+            for (int i = 1; twin == null && used.contains(id); i++) id = "widget" + i;
+            used.add(id);
+            taken.add(id);
+            ids.put(theirs.id(), id);
+            Optional<String> name = id.equals(theirs.title()) ? Optional.empty() : Optional.of(theirs.title());
+            CustomWidget here = new CustomWidget(id, theirs.lines(), theirs.showIf(), name);
+            if (twin == null || !CustomContent.json(twin).equals(CustomContent.json(here))) out.add(new Placed(here, twin != null));
+        }
+        if (used.size() > Math.max(before, CustomContent.MAX_WIDGETS)) {
+            notes.put(Part.WIDGETS, "No room. You have " + before + " of " + CustomContent.MAX_WIDGETS);
+            ids.clear();
+            return List.of();
+        }
+        notes.put(Part.WIDGETS, note(out.size(), out.stream().filter(Placed::replaces).count(), "Adds "));
+        return out;
+    }
+
+    private List<Ruled> rules(Pack pack, Map<Part, String> notes) {
+        if (pack.rules().isEmpty()) return List.of();
+        var mine = new HashMap<String, Rule>();
+        custom.rules().forEach(r -> mine.put(r.name(), r));
+        var out = new ArrayList<Ruled>();
+        for (Rule theirs : pack.rules()) {
+            Rule twin = mine.get(theirs.name());
+            if (twin == null || !CustomContent.json(twin).equals(CustomContent.json(theirs))) out.add(new Ruled(theirs, twin != null));
+        }
+        long added = out.stream().filter(r -> !r.replaces()).count();
+        if (added > 0 && mine.size() + added > CustomContent.MAX_RULES) {
+            notes.put(Part.RULES, "No room. You have " + mine.size() + " of " + CustomContent.MAX_RULES);
+            return List.of();
+        }
+        notes.put(Part.RULES, note(out.size(), out.size() - added, "Adds "));
+        return out;
+    }
+
+    private static String note(long all, long replaced, String verb) {
+        if (all == 0) return "Same as yours";
+        if (replaced == 0) return verb + all;
+        return (all == replaced ? "" : verb + (all - replaced) + ", ") + (all == replaced ? "Replaces " : "replaces ") + replaced
+                + " of yours";
+    }
+
+    /** The lists as they will be, only for islands where something changes. */
+    private Map<String, List<Waypoint>> places(Pack pack, Map<Part, String> notes) {
+        if (pack.places().isEmpty()) return Map.of();
+        var out = new LinkedHashMap<String, List<Waypoint>>();
+        int added = 0, replaced = 0;
+        for (var island : pack.places().entrySet()) {
+            var mine = waypoints.savedOn(island.getKey());
+            var theirs = new ArrayList<>(island.getValue());
+            var routes = RouteNames.routes(theirs);
+            var next = new ArrayList<Waypoint>();
+            for (Waypoint point : mine) {
+                Waypoint same = theirs.stream().filter(w -> w.name().equalsIgnoreCase(point.name())).findFirst().orElse(null);
+                if (same != null) {
+                    theirs.remove(same);
+                    next.add(same);
+                    if (!same.equals(point)) replaced++;
+                } else if (RouteNames.stopOf(point.name(), routes)) {
+                    // A shorter route in place of a longer one: the stops behind its end go too.
+                    replaced++;
+                } else {
+                    next.add(point);
+                }
+            }
+            added += theirs.size();
+            next.addAll(theirs);
+            if (!next.equals(mine)) out.put(island.getKey(), next);
+        }
+        notes.put(Part.PLACES, note(added + replaced, replaced, "Adds "));
+        return out;
+    }
+
+    /** Their layout as it fits here: their widgets have their new ids, and the player's own widgets keep their places. */
+    private HudLayout layout(HudLayout theirs, Map<String, String> ids) {
+        HudLayout out = new HudLayout();
+        out.setHudScale(theirs.hudScale());
+        out.setConstantPixelSize(theirs.constantPixelSize());
+        theirs.base().forEach((id, entry) -> place(out, null, id, entry, ids));
+        theirs.overrides().forEach((context, layer) -> layer.forEach((id, entry) -> place(out, context, id, entry, ids)));
+        var given = new HashSet<>(ids.values());
+        hud.base().forEach((id, entry) -> keep(out, null, id, entry, given));
+        hud.overrides().forEach((context, layer) -> layer.forEach((id, entry) -> keep(out, context, id, entry, given)));
+        return out;
+    }
+
+    private static void place(HudLayout out, Id context, Id id, WidgetLayout entry, Map<String, String> ids) {
+        Optional<Id> here = here(id, ids);
+        if (here.isEmpty()) return;
+        Placement at = entry.placement();
+        if (at.target() instanceof Placement.Target.Widget(Id on)) {
+            Optional<Id> beside = here(on, ids);
+            // Beside a widget that is not in the pack there is no place.
+            if (beside.isEmpty()) return;
+            at = new Placement(new Placement.Target.Widget(beside.get()), at.at(), at.self(), at.offsetX(), at.offsetY(), at.scale());
+        }
+        out.put(context, here.get(), new WidgetLayout(at, entry.hidden(), entry.locked(), entry.style(), entry.show()));
+    }
+
+    private static void keep(HudLayout out, Id context, Id id, WidgetLayout entry, Set<String> given) {
+        if (id.value().startsWith("custom.") && !given.contains(id.value().substring(7))) out.put(context, id, entry);
+    }
+
+    private static Optional<Id> here(Id id, Map<String, String> ids) {
+        if (!id.value().startsWith("custom.")) return Optional.of(id);
+        return Optional.ofNullable(ids.get(id.value().substring(7))).map(own -> Id.of("custom." + own));
+    }
+
+    // Adding it --------------------------------------------------------------------------------
+
+    /**
+     * Adds these parts, after a backup of what they replace was written.
+     *
+     * @throws IllegalStateException when nothing was changed, with one short line for the player
+     */
+    public void add(PackPlan plan, Set<Part> parts) {
+        var chosen = EnumSet.noneOf(Part.class);
+        for (Part part : parts) if (plan.open(part)) chosen.add(part);
+        if (chosen.isEmpty()) throw new IllegalStateException("Nothing to add");
+        JsonObject before = backup(plan, chosen);
+        Path file = keep(before);
+        try {
+            if (chosen.contains(Part.WIDGETS)) plan.widgets().forEach(w -> custom.putWidget(w.widget()));
+            if (chosen.contains(Part.RULES)) plan.rules().forEach(r -> custom.putRule(r.rule()));
+            if (chosen.contains(Part.PLACES)) plan.places().forEach(waypoints::replace);
+            if (chosen.contains(Part.HUD)) hud.replaceWith(plan.hud().orElseThrow());
+            if (chosen.contains(Part.LOOK)) look.wear(plan.look().orElseThrow());
+            if (chosen.contains(Part.SETTINGS)) plan.values().forEach(v -> set(v.setting(), v.to()));
+        } catch (RuntimeException e) {
+            problems.accept("A pack could not be added: " + e);
+            restore(before);
+            drop(file);
+            throw new IllegalStateException("It could not be added. Nothing changed");
+        } finally {
+            changed.run();
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private <T> void set(Setting<T> setting, Object value) {
+        settings.set(setting, (T) value);
+    }
+
+    private JsonObject backup(PackPlan plan, Set<Part> parts) {
+        JsonObject out = new JsonObject();
+        out.addProperty("format", 1);
+        if (parts.contains(Part.SETTINGS)) {
+            JsonObject old = new JsonObject();
+            for (Value value : plan.values()) {
+                old.add(value.setting().id().value(), value.from().equals(value.setting().defaultValue()) ? JsonNull.INSTANCE : json(value.from()));
+            }
+            out.add("settings", old);
+        }
+        if (parts.contains(Part.LOOK)) out.addProperty("look", look.code());
+        if (parts.contains(Part.HUD)) out.add("hud", JsonParser.parseString(LayoutCodec.write(hud)));
+        if (parts.contains(Part.WIDGETS)) {
+            JsonObject old = new JsonObject();
+            for (Placed w : plan.widgets()) {
+                old.add(w.widget().id(), custom.widgets().stream().filter(m -> m.id().equals(w.widget().id())).findFirst()
+                        .<JsonElement>map(CustomContent::json).orElse(JsonNull.INSTANCE));
+            }
+            out.add("widgets", old);
+        }
+        if (parts.contains(Part.RULES)) {
+            JsonObject old = new JsonObject();
+            for (Ruled r : plan.rules()) {
+                old.add(r.rule().name(), custom.rules().stream().filter(m -> m.name().equals(r.rule().name())).findFirst()
+                        .<JsonElement>map(CustomContent::json).orElse(JsonNull.INSTANCE));
+            }
+            out.add("rules", old);
+        }
+        if (parts.contains(Part.PLACES)) {
+            var old = new LinkedHashMap<String, List<Waypoint>>();
+            plan.places().keySet().forEach(island -> old.put(island, waypoints.savedOn(island)));
+            out.add("places", PackCode.places(old));
+        }
+        return out;
+    }
+
+    private Path keep(JsonObject before) {
+        try {
+            Files.createDirectories(folder);
+            var old = backups();
+            long name = Math.max(System.currentTimeMillis(), old.isEmpty() ? 0 : number(old.getFirst()) + 1);
+            Path file = folder.resolve("before-" + name + ".json");
+            AtomicFiles.write(file, before.toString().getBytes(UTF_8));
+            old.stream().skip(KEEP - 1).forEach(this::drop);
+            return file;
+        } catch (IOException e) {
+            problems.accept("The backup before a pack could not be written: " + e);
+            throw new IllegalStateException("The backup could not be saved, so nothing changed");
+        }
+    }
+
+    // Taking it back ---------------------------------------------------------------------------
+
+    /** Whether there is a pack to take back. */
+    public boolean canUndo() {
+        return !backups().isEmpty();
+    }
+
+    /**
+     * Puts back what the last pack replaced, and takes out what it added. What the player changed elsewhere since
+     * stays.
+     *
+     * @throws IllegalStateException when nothing was changed, with one short line for the player
+     */
+    public void undo() {
+        var all = backups();
+        if (all.isEmpty()) throw new IllegalStateException("No pack to undo");
+        Path file = all.getFirst();
+        JsonObject before;
+        try {
+            if (Files.size(file) > MAX_BACKUP) throw new IOException("too large");
+            before = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+        } catch (IOException | RuntimeException e) {
+            problems.accept("A backup could not be read: " + e);
+            throw new IllegalStateException("The backup cannot be read: " + file.getFileName());
+        }
+        restore(before);
+        drop(file);
+        changed.run();
+    }
+
+    /** Each part on its own: one that fails does not keep the others from coming back. */
+    private void restore(JsonObject before) {
+        part(before, "settings", old -> {
+            var known = known();
+            old.getAsJsonObject().entrySet().forEach(e -> {
+                Known here = known.get(e.getKey());
+                if (here == null) return;
+                Setting<?> setting = here.row().setting();
+                if (e.getValue().isJsonNull()) settings.reset(setting);
+                else LookPreset.decode(setting, e.getValue()).ifPresent(value -> set(setting, value));
+            });
+        });
+        part(before, "look", old -> look.wear(old.getAsString()));
+        part(before, "hud", old -> hud.replaceWith(LayoutCodec.read(old.toString()).layout()));
+        part(before, "widgets", old -> old.getAsJsonObject().entrySet().forEach(e -> {
+            if (e.getValue().isJsonNull()) custom.removeWidget(e.getKey());
+            else custom.putWidget(CustomContent.widgetFrom(e.getValue().getAsJsonObject()));
+        }));
+        part(before, "rules", old -> old.getAsJsonObject().entrySet().forEach(e -> {
+            if (e.getValue().isJsonNull()) custom.removeRule(e.getKey());
+            else custom.putRule(CustomContent.ruleFrom(e.getValue().getAsJsonObject()));
+        }));
+        part(before, "places", old -> {
+            JsonObject islands = old.getAsJsonObject();
+            var lists = PackCode.places(islands, new int[1], true);
+            islands.keySet().forEach(island -> waypoints.replace(island, lists.getOrDefault(island, List.of())));
+        });
+    }
+
+    private void part(JsonObject before, String name, Consumer<JsonElement> back) {
+        if (!before.has(name)) return;
+        try {
+            back.accept(before.get(name));
+        } catch (RuntimeException e) {
+            problems.accept("Undoing a pack: " + name + " could not be put back: " + e);
+        }
+    }
+
+    /** The newest first. */
+    private List<Path> backups() {
+        try (Stream<Path> all = Files.list(folder)) {
+            return all.filter(p -> BACKUP.matcher(p.getFileName().toString()).matches())
+                    .sorted(Comparator.comparingLong(Packs::number).reversed()).toList();
+        } catch (IOException none) {
+            return List.of();
+        }
+    }
+
+    private static long number(Path file) {
+        String name = file.getFileName().toString();
+        try {
+            return Long.parseLong(name.substring(7, name.length() - 5));
+        } catch (NumberFormatException huge) {
+            return 0;
+        }
+    }
+
+    private void drop(Path file) {
+        try {
+            Files.deleteIfExists(file);
+            Files.deleteIfExists(AtomicFiles.backupOf(file));
+        } catch (IOException e) {
+            problems.accept("An old backup could not be removed: " + e);
+        }
+    }
+
+    private static JsonPrimitive json(Object value) {
+        return switch (Objects.requireNonNull(value)) {
+            case Boolean b -> new JsonPrimitive(b);
+            case Number n -> new JsonPrimitive(n);
+            default -> new JsonPrimitive(value.toString());
+        };
+    }
+}

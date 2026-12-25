@@ -89,27 +89,27 @@ class FossilProfitTest {
         replay.accept(new Facts.MenuClosed(1));
         assertTrue(values.get(FossilProfit.CHARGES_LEFT).isEmpty());
         chat("    Tusk Fossil");
-        chat("    Fossil Dust x12");
+        chat("    Fossil Essence x12");
         chat("    Glacite Powder x400");
         chat("▬".repeat(64));
-        assertEquals(List.of(Map.of("profit", 1190240L, "loot", 1200240L, "cost", 10000L,
+        assertEquals(List.of(Map.of("profit", 1191200L, "loot", 1201200L, "cost", 10000L,
                 "charges", 14L, "fossils", 1L, "empty", false, "partial", false)), runs);
         assertEquals(List.of(Map.of("fossil", "Tusk Fossil", "count", 1L)), fossils);
         assertEquals(1200000L, valuable.getFirst().get("value"));
         assertEquals(14.0, values.get(FossilProfit.CHARGES_AVG).orElseThrow());
         assertEquals(12L, values.get(FossilProfit.DUST).orElseThrow());
         assertEquals(400L, values.get(FossilProfit.POWDER).orElseThrow());
-        assertEquals(1190240L, values.get(FossilProfit.PROFIT).orElseThrow());
+        assertEquals(1191200L, values.get(FossilProfit.PROFIT).orElseThrow());
         assertEquals(18, tracker.session("charges_max"));
         assertEquals(1, replay.alerts().stream().filter(s -> s.startsWith("chat ")).count());
-        assertTrue(replay.alerts().contains("title Fossil! Tusk Fossil"));
+        assertTrue(replay.alerts().contains("title Fossil found · Tusk Fossil"));
         assertTrue(replay.alerts().contains("title Tusk Fossil!"));
         assertTrue(replay.hovers().getFirst().contains("Suspicious Scrap -10k"));
         now = now.plusSeconds(30);
         empty();
         assertEquals(14.0, values.get(FossilProfit.CHARGES_AVG).orElseThrow());
-        assertEquals(590120L, values.get(FossilProfit.PROFIT_PER_DIG).orElseThrow());
-        assertEquals(1190240L, values.get(FossilProfit.BEST).orElseThrow());
+        assertEquals(590600L, values.get(FossilProfit.PROFIT_PER_DIG).orElseThrow());
+        assertEquals(1191200L, values.get(FossilProfit.BEST).orElseThrow());
         assertTrue(values.get(FossilProfit.PROFIT_PER_HOUR).orElseThrow() > 0);
     }
 
@@ -177,7 +177,7 @@ class FossilProfitTest {
         assertEquals(true, runs.getFirst().get("partial"));
         assertEquals(1, tracker.session("unpriced.Enchanted Book"));
         assertEquals("Enchanted Book", values.get(FossilProfit.UNPRICED).orElseThrow());
-        assertTrue(values.get(FossilProfit.LAST).orElseThrow().contains("+?"));
+        assertTrue(values.get(FossilProfit.LAST).orElseThrow().contains(", some unknown"));
     }
 
     @Test
@@ -215,7 +215,7 @@ class FossilProfitTest {
                 }
             };
             var card = FossilProfit.content(fake);
-            assertTrue(card.toString().contains("?"));
+            assertTrue(card.toString().contains("not seen"));
             assertTrue(hasTone(card, n > 0 ? Tone.SUCCESS : n < 0 ? Tone.DANGER : Tone.NEUTRAL));
             assertTrue(hasTone(card, Tone.WARNING));
         }

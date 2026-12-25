@@ -61,7 +61,7 @@ public final class ShardGoals implements Feature, ModCommands.Command {
     private static final int SUGGESTIONS = 20;
     /** The chat and the inventory tell of one catch this close together. */
     private static final long SAME_CATCH_MILLIS = 2_000;
-    private static final String HELP = "/sbu shard add <name> [amount] | remove <name> | list | clear | edit";
+    private static final String HELP = "Add one: /sbu shard add Grove 10";
     private static final List<ShardLines.Source> GAINS = List.of(ShardLines.Source.HUNT, ShardLines.Source.FISHING,
             ShardLines.Source.LOOT_SHARE, ShardLines.Source.CHARM, ShardLines.Source.CAPTURE, ShardLines.Source.FLOOR,
             ShardLines.Source.BOSS);
@@ -440,7 +440,7 @@ public final class ShardGoals implements Feature, ModCommands.Command {
         String rest = words.length < 2 ? "" : words[1].strip();
         switch (words[0].toLowerCase(Locale.ROOT)) {
             case "", "edit" -> {
-                if (!editor.open(new GoalList(this))) throw new IllegalArgumentException("The editor is not available");
+                if (!editor.open(new GoalList(this))) throw new IllegalArgumentException("The editor cannot open here");
                 return "";
             }
             case "add" -> {

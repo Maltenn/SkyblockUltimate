@@ -140,13 +140,13 @@ class CraftingHelperTest {
                 new SackStock.Entry("Fragment", Optional.of(key), 100, true, 0))));
         var blade = new SlotItem(20, "minecraft:iron_sword", "NECRON_BLADE", 1, GameText.of("Blade"), List.of());
         String first = show(blade);
-        assertTrue(first.contains("Sack 100") && first.contains("Need 8"), first);
+        assertTrue(first.contains("Sacks 100") && first.contains("Need 8"), first);
         assertTrue(first.contains("180 / 300"), first);
-        assertFalse(first.contains("Crafts from"));
+        assertFalse(first.contains("You can craft"));
         var stack = ItemReader.read(Map.of("id", key), "Fragment", List.of(), 8).orElseThrow();
         game.services().setInventory(match -> match.test(stack));
         String ready = show(blade);
-        assertTrue(ready.contains("Bag 8") && ready.contains("Crafts from") && ready.contains("8/8"), ready);
+        assertTrue(ready.contains("Carried 8") && ready.contains("You can craft") && ready.contains("8/8"), ready);
     }
 
     @Test void mirrorverseInfersFromGridAlone(@TempDir Path dir) {

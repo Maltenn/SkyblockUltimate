@@ -32,7 +32,7 @@ record CollectionBanner(String itemId, String item, String source, int filled, i
         rows.add(Ui.meter(size == 0 ? 0 : (float) filled / size, filled == size ? Tone.SUCCESS : Tone.ACCENT));
         String luck = luck();
         if (!luck.isEmpty()) rows.add(Ui.hint(luck));
-        String title = first ? (filled == size ? "Source complete" : "New collection slot") : "Collection log ×" + count;
+        String title = first ? (filled == size ? "All drops found" : "New in your log") : "Collection log ×" + count;
         return Ui.card(Ui.header(title, Ui.chip(logFilled + "/" + logSize, Tone.ACCENT)), rows);
     }
 
@@ -42,7 +42,7 @@ record CollectionBanner(String itemId, String item, String source, int filled, i
         if (kc > 0 && !kcLabel.isEmpty()) parts.add("At " + number(kc) + " " + kcLabel.toLowerCase(Locale.ROOT));
         oneIn.ifPresent(n -> {
             parts.add("1 in " + number(n));
-            if (kc > 0 && first) parts.add(kc <= n ? "lucky" : "dry ×" + String.format(Locale.ROOT, "%.1f", (double) kc / n));
+            if (kc > 0 && first) parts.add(kc <= n ? "lucky" : "unlucky ×" + String.format(Locale.ROOT, "%.1f", (double) kc / n));
         });
         return String.join(" · ", parts);
     }

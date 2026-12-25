@@ -209,7 +209,7 @@ public final class CreatureRoutes implements Feature {
             triggers.fire(AGAIN, Map.of("destination", name));
             return;
         }
-        alerts.notice("minecraft:nautilus_shell", "Nessie · " + name, 4);
+        alerts.notice("minecraft:nautilus_shell", "Nessie · goes to " + name, 4);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.BELL);
         if (settings.get(SHARE)) offers.set(new ShareOffers.Offer("nessie" + change.id(), "Nessie",
                 ShareOffers.Channel.PARTY, "Nessie is swimming to the " + name, 60_000, true));

@@ -270,7 +270,7 @@ public final class PetLevelProfit implements Feature {
                 .filter(row -> row.priced() && row.exp() < row.quote().xp()).sorted(Row.ORDER)
                 .limit(limit).map(Row::render).forEach(rows::add);
         if (settings.get(PICKS) && !picks.isEmpty()) {
-            rows.add(Ui.header("Picks"));
+            rows.add(Ui.header("Pets worth buying"));
             picks.stream().limit(limit).map(Row::render).forEach(rows::add);
         }
         if (rows.isEmpty()) return Element.EMPTY;
@@ -317,9 +317,9 @@ public final class PetLevelProfit implements Feature {
         }
         if (max) {
             if (last.net().isPresent()) lines.add(new TooltipLine("Sells for ~" + amount(last.net().getAsLong())
-                    + " net at " + curve.cap(), TooltipLine.GOLD));
+                    + " after fees at level " + curve.cap(), TooltipLine.GOLD));
         } else {
-            String text = Format.shortNumber(progress.xpToMax()) + " XP to " + curve.cap();
+            String text = Format.shortNumber(progress.xpToMax()) + " XP to level " + curve.cap();
             long rate = values.get(RATE).orElse(0L);
             if (activeFresh && rate > 0 && values.get(LEVEL).orElse(0L) == progress.level()
                     && values.get(NAME).orElse("").equalsIgnoreCase(pet.type().replace('_', ' '))
@@ -342,7 +342,7 @@ public final class PetLevelProfit implements Feature {
                     + " coins/XP", q.gain().getAsLong() < 0 ? TooltipLine.RED : TooltipLine.GREEN));
         }
         if (shift) lines.add(new TooltipLine("Buy " + price(q.buy()) + " · Sell " + detail(q.sale())
-                + " (lowest " + price(q.lowest()) + ", 1d " + price(q.median()) + ") · fees "
+                + " (lowest " + price(q.lowest()) + ", 1-day average " + price(q.median()) + ") · fees "
                 + amount(Math.round(q.sale()) - q.net().orElseThrow()), TooltipLine.GRAY));
     }
 
@@ -380,7 +380,7 @@ public final class PetLevelProfit implements Feature {
                 tier.map(Rarity::name).orElse(""), "level", level, "net", net, "gain", delta));
         if (settings.get(MAXED_CHAT) && net > 0) {
             String extra = quote.orElseThrow().gain().isPresent() ? ", " + signed(delta) + " over level 1" : "";
-            alerts.chat(name + " maxed: sells for ~" + amount(net) + " net" + extra);
+            alerts.chat(name + " maxed: sells for ~" + amount(net) + " after fees" + extra);
         }
         if (settings.get(MAXED_TITLE)) alerts.notice("minecraft:bone", name + " maxed", 2);
     }
@@ -404,7 +404,7 @@ public final class PetLevelProfit implements Feature {
         if (tier.isEmpty()) return "";
         var curve = new PetLeveling(type, tier.get());
         long xp = curve.totalFor(curve.cap()) - curve.totalFor(level);
-        String text = " · " + Format.shortNumber(xp) + " XP to " + curve.cap();
+        String text = " · " + Format.shortNumber(xp) + " XP to level " + curve.cap();
         long rate = active ? values.get(RATE).orElse(0L) : 0;
         return rate <= 0 ? text : text + " · "
                 + SkyblockCalendar.countdown(Duration.ofSeconds((long) Math.ceil(xp * 3600.0 / rate)));

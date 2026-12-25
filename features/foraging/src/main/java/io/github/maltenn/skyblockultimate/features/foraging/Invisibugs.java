@@ -118,7 +118,7 @@ public final class Invisibugs implements Feature {
                 "y", (long) Math.floor(point.y()), "z", (long) Math.floor(point.z()), "distance", rounded(d)));
         if (settings.get(ALERT) && event.atMillis() - lastAlert >= 10_000) {
             lastAlert = event.atMillis();
-            alerts.line("Invisibug · " + Math.round(d) + "m", 2);
+            alerts.line("Invisibug · " + Math.round(d) + " m", 2);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
         }
         refresh();

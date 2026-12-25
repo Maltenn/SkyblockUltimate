@@ -222,7 +222,7 @@ public final class BestCrop implements Feature {
         }
         Tone tone = first ? Tone.SUCCESS : farming ? Tone.ACCENT : Tone.NEUTRAL;
         Span detail = Span.of(text, tone.text());
-        Span estimate = Span.of(pick.estimated() ? " est." : "", Tone.INFO.text());
+        Span estimate = Span.of(pick.estimated() ? " estimated" : "", Tone.INFO.text());
         Element line = icon.isEmpty() ? Ui.row(pick.crop(), detail, estimate)
                 : Ui.itemRow(icon, pick.crop(), detail, estimate);
         return contest ? Element.row(Ui.LABEL_GAP, line, Ui.chip("Contest", Tone.WARNING)) : line;

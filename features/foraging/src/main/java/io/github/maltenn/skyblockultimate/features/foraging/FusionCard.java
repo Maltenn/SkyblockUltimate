@@ -12,7 +12,7 @@ final class FusionCard {
     private FusionCard() {}
 
     private static String amount(OptionalLong n) {
-        return n.isPresent() ? number(n.getAsLong()) : "?";
+        return n.isPresent() ? number(n.getAsLong()) : "unknown";
     }
 
     private static String progress(FusionPlan.Stock s, int gain) {
@@ -20,7 +20,7 @@ final class FusionCard {
         if (s.attribute().isEmpty()) return "";
         var shard = s.attribute().get();
         if (shard.maxed()) return "maxed · sell";
-        String level = "Lv " + shard.level();
+        String level = "level " + shard.level();
         if (shard.need().isEmpty()) return level;
         long remaining = shard.need().getAsInt() - s.owned().orElseThrow() - gain;
         return level + (remaining <= 0 ? " · ready to level" : " · need " + number(remaining) + " for next");
@@ -44,31 +44,54 @@ final class FusionCard {
             var s = i.stock();
             var owned = s.owned();
             boolean shortfall = owned.orElse(Long.MAX_VALUE) < i.required();
-            String text = number(i.required()) + (owned.isEmpty() ? " · owned ?" : " of " + amount(owned)
+            String text = number(i.required()) + (owned.isEmpty() ? " needed" : " of " + amount(owned)
                     + (shortfall ? "" : " · " + number(owned.getAsLong() - i.required()) + " left"));
             lines.add(Ui.row(s.icon().name(), text, shortfall ? Tone.DANGER : Tone.NEUTRAL));
             if (!s.age().isEmpty()) hints.add(s.age());
-            if (owned.isEmpty() && plan.noBox) hints.add("open your Hunting Box for owned counts");
+            if (owned.isEmpty() && plan.noBox) hints.add("Open your Hunting Box to count shards");
         }
         p.output().ifPresentOrElse(s -> {
-            String progress = progress(s, 1);
-            lines.add(Ui.row(s.icon().name(), "x1" + (progress.isEmpty() ? "" : " · " + progress), status(s, 1)));
+            String progress = progress(s, p.gain());
+            lines.add(Ui.row(s.icon().name(), "x" + p.gain() + (progress.isEmpty() ? "" : " · " + progress), status(s, p.gain())));
+            if (p.makes() == 0 && plan.pricing) hints.add("Counts one until you fuse it once");
             if (!s.age().isEmpty()) hints.add(s.age());
-        }, () -> hints.add("output not read"));
-        if (plan.noMarket) hints.add("no market");
-        if (!p.value().missing().isEmpty()) hints.add("no price: " + p.value().missing());
-        p.value().used().ifPresent(n -> lines.add(Ui.row("Used", number(n))));
-        p.value().made().ifPresent(n -> lines.add(Ui.row("Made", number(n))));
+        }, () -> hints.add("Result not read yet"));
+        if (plan.noMarket) hints.add("No Bazaar on this profile");
+        if (!p.value().missing().isEmpty()) hints.add("No price: " + p.value().missing());
+        p.value().used().ifPresent(n -> lines.add(Ui.row("Shards used", number(n) + " coins")));
+        p.value().made().ifPresent(n -> lines.add(Ui.row("Shard made", number(n) + " coins")));
         p.value().profit().ifPresent(n -> lines.add(coins("Profit", n)));
-        p.repeats().ifPresent(n -> lines.add(Ui.row("Repeats", "×" + number(n))));
+        p.repeats().ifPresent(n -> lines.add(Ui.row("Can repeat", number(n) + (n == 1 ? " time" : " times"))));
         p.all().ifPresent(n -> {
             if (!hints.isEmpty() && lines.size() == 7) {
                 lines.removeLast();
-                lines.add(coins("Repeats x" + amount(p.repeats()) + " · All", n));
-            } else lines.add(coins("All", n));
+                lines.add(coins("Profit from all " + amount(p.repeats()), n));
+            } else lines.add(coins("Profit from all", n));
         });
         if (!hints.isEmpty()) lines.add(Ui.hint(String.join(" · ", hints)));
         return Ui.card(Ui.header("Fusion", Ui.value(p.output().map(s -> s.icon().name()).orElse(""))), lines);
+    }
+
+    private static String recipe(FusionPlan.Preview p) {
+        return String.join(" + ", p.inputs().stream().map(i -> i.required() + " " + i.stock().icon().name()).toList());
+    }
+
+    private static Element again(FusionPlan plan, FusionPlan.Preview p) {
+        var made = p.output().orElseThrow();
+        String times = "×" + amount(p.repeats());
+        String progress = progress(made, p.gain());
+        return Ui.row(made.icon().name(), plan.pricing ? times + " · +" + amount(p.all())
+                : progress.isEmpty() ? times : times + " · " + progress, Tone.SUCCESS);
+    }
+
+    /** What this shard can make with fusions the player already knows. */
+    static Element uses(FusionPlan plan, String name, List<FusionPlan.Preview> fusions) {
+        var lines = new ArrayList<Element>();
+        for (var p : fusions.stream().limit(3).toList()) {
+            lines.add(again(plan, p));
+            lines.add(Ui.hint(recipe(p)));
+        }
+        return Ui.card(Ui.header(name), lines);
     }
 
     static Element hover(FusionPlan plan, FusionPlan.Stock s) {
@@ -77,12 +100,20 @@ final class FusionCard {
         String progress = progress(s, 0);
         if (!progress.isEmpty()) lines.add(Ui.chip(progress, status(s, 0)));
         if (!s.age().isEmpty()) lines.add(Ui.hint(s.age()));
-        if (plan.noMarket) lines.add(Ui.hint("no market"));
-        return Ui.card(Ui.header(s.icon().name(), plan.pricing ? Ui.value(amount(s.unit())) : Element.EMPTY), lines);
+        if (plan.noMarket) lines.add(Ui.hint("No Bazaar on this profile"));
+        return Ui.card(Ui.header(s.icon().name(), plan.pricing ? Ui.value(s.unit().isPresent() ? amount(s.unit()) : "no price") : Element.EMPTY), lines);
     }
 
-    static Element page(FusionPlan plan, List<FusionPlan.Ingredient> items, boolean box, long limit) {
+    /** @param known fusions that can be repeated now, best first, two lines each at the top */
+    static Element page(FusionPlan plan, List<FusionPlan.Ingredient> items, List<FusionPlan.Preview> known,
+                        boolean box, long rows) {
         var lines = new ArrayList<Element>();
+        int shown = (int) Math.min(Math.min(3, known.size()), (rows + 1) / 2);
+        for (var p : known.subList(0, shown)) {
+            lines.add(again(plan, p));
+            lines.add(Ui.hint(recipe(p)));
+        }
+        long limit = Math.max(0, rows - 2L * shown);
         var hints = new LinkedHashSet<String>();
         ToLongFunction<FusionPlan.Ingredient> rank = i -> box ? i.repeats().orElse(0) : i.stock().unit().orElse(-1);
         items.stream().filter(i -> !box || rank.applyAsLong(i) > 0)
@@ -98,13 +129,13 @@ final class FusionCard {
                         if (!plan.pricing && !s.age().isEmpty()) hints.add(s.age());
                         boolean fresh = s.fresh().orElse(false);
                         String label = s.icon().name() + (fresh ? " · new" : "");
-                        lines.add(Ui.row(label, plan.pricing ? amount(s.unit()) : amount(s.owned()) + " owned",
+                        lines.add(Ui.row(label, !plan.pricing ? amount(s.owned()) + " owned" : s.unit().isPresent() ? amount(s.unit()) : "no price",
                                 fresh ? Tone.INFO : Tone.NEUTRAL));
                     }
                 });
         long unknown = items.stream().filter(i -> i.required() == 0).count();
-        if (box && unknown > 0) hints.add(unknown + " not learned yet");
-        if (plan.noMarket) hints.add("no market");
+        if (box && unknown > 0) hints.add(unknown + " with no known fusion cost yet");
+        if (plan.noMarket) hints.add("No Bazaar on this profile");
         if (!hints.isEmpty()) lines.add(Ui.hint(String.join(" · ", hints)));
         if (lines.isEmpty()) return Element.EMPTY;
         return Ui.card(box ? Ui.header("Fusion") : Ui.header("Results", Ui.value("On this page")), lines);

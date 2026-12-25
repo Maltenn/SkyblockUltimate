@@ -75,7 +75,7 @@ class SkillGoalsTest {
         assertTrue(refuse("farming 20").contains("/skills"));
         menu("Farming XIX", "Progress to Level XX: 10%", "20,000/200k");
         assertTrue(refuse("farming 19").contains("already"));
-        assertTrue(refuse("cooking 20").startsWith("Choose Farming"));
+        assertTrue(refuse("cooking 20").startsWith("No skill called \"cooking\""));
         refuse("farming twenty");
         refuse("farming 900");
         assertEquals("Farming 20: 180k XP left", run("farming 20"));

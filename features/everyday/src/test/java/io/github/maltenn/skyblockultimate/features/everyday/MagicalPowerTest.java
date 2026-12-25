@@ -84,7 +84,7 @@ class MagicalPowerTest {
             for (String example : pattern.examples()) assertTrue(pattern.compiled().matcher(example).matches());
         }
         assertEquals(Element.EMPTY, content(values));
-        bag(" Magical Power: 1,263 ", "Selected Power: Bloody");
+        bag(" Accessory Power: 1,263 ", "Selected Power: Bloody");
         assertEquals(1263L, values.get(MP).orElseThrow());
         assertEquals("Bloody", values.get(POWER).orElseThrow());
         assertEquals(7L, values.get(NEXT).orElseThrow());
@@ -109,10 +109,10 @@ class MagicalPowerTest {
         assertEquals(126L, values.get(POINTS).orElseThrow());
         assertEquals("Strange New Power", values.get(POWER).orElseThrow());
         assertEquals(3L, values.get(UNASSIGNED).orElseThrow());
-        assertEquals(Ui.card(Ui.header("Magical Power", Ui.value("1,263", Tone.ACCENT)), List.of(
+        assertEquals(Ui.card(Ui.header("Accessory Power", Ui.value("1,263", Tone.ACCENT)), List.of(
                 Ui.row("Unassigned", "3 points", Tone.WARNING),
                 Ui.row("Strange New Power", String.format(java.util.Locale.US, "×%.1f stats", PowerMath.multiplier(1263))),
-                Ui.hint("7 MP to next point"))), content(values));
+                Ui.hint("7 AP to next point"))), content(values));
         chat("You selected the Bloody power for your Accessory Bag!");
         assertEquals("Bloody", values.get(POWER).orElseThrow());
         chat("Your selected power was set to Another Name!");
@@ -156,11 +156,11 @@ class MagicalPowerTest {
         now = now.plusSeconds(8 * 86400);
         game.ticks(20);
         assertEquals(192.0, values.get(AGE).orElseThrow());
-        assertEquals(Ui.card(Ui.header("Magical Power", Ui.value("~0", Tone.ACCENT)), List.of(
+        assertEquals(Ui.card(Ui.header("Accessory Power", Ui.value("~0", Tone.ACCENT)), List.of(
                 Ui.row("No power", "×0.0 stats"), Ui.hint("Open Your Bags to refresh"))), content(values));
         game.kernel().settings().set(STALE_DAYS, 0L);
-        assertEquals(Ui.card(Ui.header("Magical Power", Ui.value("0", Tone.ACCENT)), List.of(
-                Ui.row("No power", "×0.0 stats"), Ui.hint("10 MP to next point"))), content(values));
+        assertEquals(Ui.card(Ui.header("Accessory Power", Ui.value("0", Tone.ACCENT)), List.of(
+                Ui.row("No power", "×0.0 stats"), Ui.hint("10 AP to next point"))), content(values));
     }
 
     @Test
@@ -211,10 +211,10 @@ class MagicalPowerTest {
                 button(4, "Crit Damage", "Stat has: 20 points"), button(5, "Stats Tuning", "Unassigned Points: 1!"));
         assertEquals(1, fired("tuning_unassigned"));
         assertTrue(game.alerts().isEmpty());
-        assertEquals(Ui.card(Ui.header("Magical Power", Ui.value("630", Tone.ACCENT)), List.of(
+        assertEquals(Ui.card(Ui.header("Accessory Power", Ui.value("630", Tone.ACCENT)), List.of(
                 Ui.row("Unassigned", "1 point", Tone.WARNING),
                 Ui.row("Bloody", String.format(java.util.Locale.US, "×%.1f stats", PowerMath.multiplier(630))),
-                Ui.row("Tuning", "34 Str · 20 CD · 7 CC"), Ui.hint("10 MP to next point"))), content(values));
+                Ui.row("Tuning", "34 Str · 20 CD · 7 CC"), Ui.hint("10 AP to next point"))), content(values));
     }
 
     private List<String> tooltip(String id, String lore, int upgrades) {
@@ -225,11 +225,12 @@ class MagicalPowerTest {
 
     @Test
     void accessoriesOnly() {
-        assertEquals(List.of("+16 Magical Power · recomb +6"), tooltip("A", "LEGENDARY ACCESSORY", 0));
-        assertEquals(List.of("+22 Magical Power"), tooltip("A", "MYTHIC ACCESSORY", 1));
-        assertEquals(List.of("+32 Magical Power · recomb +12"), tooltip("HEGEMONY_ARTIFACT", "LEGENDARY ACCESSORY", 0));
-        assertEquals(List.of("+11 Magical Power"), tooltip("RIFT_PRISM", "RARE ACCESSORY", 0));
-        assertEquals(List.of("+8 Magical Power · recomb +4"), tooltip("HAT", "RARE HATCESSORY", 0));
+        assertEquals(List.of("+16 Accessory Power · +6 if recombobulated"), tooltip("A", "LEGENDARY ACCESSORY", 0));
+        assertEquals(List.of("+22 Accessory Power"), tooltip("A", "MYTHIC ACCESSORY", 1));
+        assertEquals(List.of("+32 Accessory Power · +12 if recombobulated"), tooltip("HEGEMONY_ARTIFACT", "LEGENDARY ACCESSORY", 0));
+        assertEquals(List.of("+8 Accessory Power · +4 if recombobulated"), tooltip("RIFT_PRISM", "RARE ACCESSORY", 0));
+        assertTrue(tooltip("A", "SPECIAL ACCESSORY", 0).isEmpty(), "Special gives none since 0.27.3");
+        assertEquals(List.of("+8 Accessory Power · +4 if recombobulated"), tooltip("HAT", "RARE HATCESSORY", 0));
         assertTrue(tooltip("B", "LEGENDARY SWORD", 0).isEmpty());
         game.kernel().settings().set(TOOLTIP, false);
         assertTrue(tooltip("A", "LEGENDARY ACCESSORY", 0).isEmpty());

@@ -99,7 +99,7 @@ class MonolithsTest {
         game.ticks(10);
         assertEquals(1, notices());
         assertFalse(values.get(HUNTING).orElseThrow(), "walking past one is no hunt");
-        assertEquals(new Card("Egg", 0, 0, 0, 0, 0, 0), values.get(CARD).orElseThrow());
+        assertEquals(new Card("Dark Monolith", 0, 0, 0, 0, 0, 0), values.get(CARD).orElseThrow());
         assertEquals(1, shapes().size());
         enter("mini13B", "mining_3", "Royal Mines");
         game.ticks(10);
@@ -198,5 +198,14 @@ class MonolithsTest {
                 for (String forbidden : List.of("BlockChanges", "watchBlocks", "watchArea", "watchColumn"))
                     assertFalse(Files.readString(file).contains(forbidden), file.toString());
         }
+    }
+
+    @Test void anEggTheServerTakesAwayIsLearnedOnlyWhenDug() {
+        ServerMining.gone(game, MonolithHunt.EGG, p, 500);
+        game.accept(new Facts.Chat(GameText.of(MonolithPatterns.FOUND.examples().getFirst()), false));
+        assertTrue(settings.get(LEARNED).isEmpty());
+        ServerMining.own(game, MonolithHunt.EGG, p, 500);
+        game.accept(new Facts.Chat(GameText.of(MonolithPatterns.FOUND.examples().getFirst()), false));
+        assertEquals("Royal Mines|1|2|3", settings.get(LEARNED));
     }
 }

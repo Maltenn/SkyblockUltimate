@@ -18,7 +18,7 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
-import io.github.maltenn.skyblockultimate.api.world.BlockBroken;
+import io.github.maltenn.skyblockultimate.api.world.BlockMined;
 import java.time.InstantSource;
 import java.util.Arrays;
 import java.util.List;
@@ -194,7 +194,7 @@ public final class Mineshafts implements Feature {
             visionEnd = "Tunnel Vision".equals(match.group("ability")) ? clock.millis() + 30_000 : 0;
             update();
         }));
-        context.on(BlockBroken.class, ignored -> {
+        context.on(BlockMined.class, ignored -> {
             if (settings.get(COUNT_BREAKS) && MiningTab.DWARVEN_MINES.equals(island)) {
                 readArea();
                 if (glacite) breaks.set(++seen);
@@ -287,7 +287,7 @@ public final class Mineshafts implements Feature {
                 highest = crossed;
                 triggers.fire(PITY.id(), Map.of("progress", s.progress(), "max", s.max(), "percent", s.percent()));
                 if (settings.get(PITY_ALERT)) {
-                    alerts.notice("minecraft:minecart", "Pity " + crossed + "%", 1.5);
+                    alerts.notice("minecraft:minecart", "Mineshaft pity " + crossed + "%", 1.5);
                     alerts.sound(Alerts.Sound.PING);
                 }
             }

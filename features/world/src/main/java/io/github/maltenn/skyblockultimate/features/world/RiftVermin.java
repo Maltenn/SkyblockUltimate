@@ -45,6 +45,7 @@ public final class RiftVermin implements Feature {
     public static final Setting<Long> MINUTES = Setting.wholeNumber(PREFIX + "recent_minutes", 10, 1, 60);
     public static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "alert", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
+    public static final Setting<Boolean> OUTLINE = Setting.toggle(PREFIX + "outline", true);
 
     public static final ValueKey<Long> SILVERFISH = ValueKey.of("world.vermin_silverfish", Long.class);
     public static final ValueKey<Long> SPIDER = ValueKey.of("world.vermin_spider", Long.class);
@@ -95,6 +96,7 @@ public final class RiftVermin implements Feature {
             if (timer != null) timer.close();
             if (!settings.get(ENABLED)) BOOKS.of(values).forget();
         });
+        new VerminMarks(context);
         start(false);
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> start(id.isEmpty())));
         context.on(ProfileChanged.class, event -> {
@@ -151,7 +153,7 @@ public final class RiftVermin implements Feature {
 
     private void inventory(InventorySnapshot snapshot) {
         if (waiting) return;
-        var vacuum = snapshot.slots().values().stream().filter(item -> item.id().equals("TURBOMAX_VACUUM"))
+        var vacuum = snapshot.slots().values().stream().filter(item -> item.id().equals(VerminMarks.VACUUM))
                 .findFirst();
         if (vacuum.isEmpty() && !holding) return;
         holding = vacuum.isPresent();
@@ -221,8 +223,8 @@ public final class RiftVermin implements Feature {
         if (visible) {
             List<Count> counts = new ArrayList<>();
             for (Kind kind : Kind.values()) counts.add(new Count(book.lifetime(kind), book.session(kind)));
-            String progress = recent.kills() + " kills in " + minutes + " min · "
-                    + (recent.perHour() == 0 ? "—" : recent.perHour()) + " kills/h";
+            String progress = recent.kills() + " kills in " + minutes + " min"
+                    + (recent.perHour() == 0 ? "" : " · " + recent.perHour() + " kills/h");
             view.set(new View(List.copyOf(counts), book.binRead() ? book.binTotal() : -1, book.goal(),
                     book.leftTotal(), progress, !seen && tracker.label("bin_seen").isEmpty()));
         } else view.clear();
@@ -245,7 +247,7 @@ public final class RiftVermin implements Feature {
             widget = context.service(Hud.class).add(HudWidget.builder("world.rift_vermin").takesTurns("world.rift_effigies", 35).name("Vermin")
                     .show(Show.WHEN_ACTIVE).activity(VIEW).happening(r -> r.get(VIEW).isPresent())
                     .preview(VIEW, new View(List.of(new Count(27, 4), new Count(8, 1), new Count(19, 2)), 12, 100, 46,
-                            "7 in 10 min · 42/h", false))
+                            "7 kills in 10 min · 42 kills/h", false))
                     .content(r -> r.get(VIEW).map(RiftVermin::card).orElse(Element.EMPTY)).build());
         }
     }
@@ -256,7 +258,7 @@ public final class RiftVermin implements Feature {
         for (Kind kind : Kind.values()) {
             Count count = view.counts.get(kind.ordinal());
             rows.add(Ui.row(kind.display, Span.of(Long.toString(count.lifetime), tone.text()),
-                    Span.of(" · +" + count.session + " now", Tone.INFO.text())));
+                    Span.of(" · +" + count.session + " this session", Tone.INFO.text())));
         }
         if (view.bin >= 0) rows.add(Ui.row("In the bin", Long.toString(view.bin), tone));
         if (view.goal > 0) {
@@ -264,7 +266,7 @@ public final class RiftVermin implements Feature {
             rows.add(Ui.meter(1 - (float) view.left / view.goal, tone));
         }
         rows.add(Ui.hint("Recent · " + view.recent));
-        if (view.sync) rows.add(Ui.hint("Open the Vermin Bin to sync"));
+        if (view.sync) rows.add(Ui.hint("Open the Vermin Bin to read it"));
         return Ui.card(Ui.header("Vermin"), rows);
     }
 }

@@ -89,16 +89,47 @@ class ToolCheckTest {
     @Test
     void stallNeedsFourGainsOnOneUnchangedCounterAndYieldsToFreshEvidence() {
         hold(WHEAT);
-        for (int i = 0; i < 3; i++) check.farmingXp(NOW);
+        farm(NOW.minusSeconds(60), NOW.minusSeconds(30));
         check.hold(Optional.of(tool(WHEAT, 11)));
+        farm(NOW.minusSeconds(29), NOW.minusSeconds(4));
+        for (int i = 0; i < 4; i++) check.farmingXp(NOW.minusSeconds(1));
+        assertEquals("idle", check.state(NOW.minusSeconds(1), 3, true).status(), "the counter may only be late");
+        check.hold(Optional.of(tool(WHEAT, 12)));
+        farm(NOW.minusSeconds(30), NOW.minusSeconds(4));
         for (int i = 0; i < 3; i++) check.farmingXp(NOW);
         assertEquals("idle", state().status());
         check.farmingXp(NOW);
-        assertEquals(new ToolCheck.State("wrong", "", "", "Wheat", "Not counting", "counter"), state());
+        assertEquals(new ToolCheck.State("wrong", "", "", "Wheat", "Crops not counting", "counter"), state());
         check.block("minecraft:wheat", NOW);
         assertEquals("ok", check.state(NOW, 1, true).status());
         for (int i = 0; i < 4; i++) check.farmingXp(NOW);
         assertEquals("ok", check.state(NOW, 1, true).status());
+    }
+
+    /** Farming XP once a second, as with a slow crop. */
+    private void farm(Instant from, Instant to) {
+        for (Instant at = from; !at.isAfter(to); at = at.plusSeconds(1)) check.farmingXp(at);
+    }
+
+    /** #1454: a counter sent every ten seconds, or only now and then, is no stuck counter. */
+    @Test
+    void aCounterThatArrivesLateIsNoStall() {
+        long count = 10;
+        for (int second = 0; second < 180; second++) {
+            Instant at = NOW.plusSeconds(second);
+            if (second % 25 == 0) check.hold(Optional.of(tool(WHEAT, count += 400)));
+            for (int i = 0; i < 2; i++) {
+                check.farmingXp(at.plusMillis(i * 500));
+                assertEquals("idle", check.state(at.plusMillis(i * 500), 3, true).status(), "second " + second);
+            }
+        }
+        // It really stops: said after half a minute, and a pause starts that anew.
+        Instant stop = NOW.plusSeconds(180);
+        for (int half = 0; half < 60; half++) check.farmingXp(stop.plusMillis(half * 500));
+        assertEquals("counter", check.state(stop.plusSeconds(30), 3, true).source());
+        Instant later = stop.plusSeconds(60);
+        for (int half = 0; half < 40; half++) check.farmingXp(later.plusMillis(half * 500));
+        assertEquals("idle", check.state(later.plusSeconds(20), 3, true).status());
     }
 
     @Test
@@ -115,7 +146,7 @@ class ToolCheckTest {
     @Test
     void counterWindowAndOptOut() {
         hold(WHEAT);
-        check.farmingXp(NOW.minusMillis(3001));
+        farm(NOW.minusSeconds(40).minusMillis(1), NOW.minusMillis(3001));
         for (int i = 0; i < 3; i++) check.farmingXp(NOW);
         assertEquals("idle", state().status());
         check.farmingXp(NOW);

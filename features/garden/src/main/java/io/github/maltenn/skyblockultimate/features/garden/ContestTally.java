@@ -41,7 +41,7 @@ record ContestTally(long count, String brackets, Medals medals, long likely, Lis
             silver += n * payout.silver;
             bronze += n * payout.bronze;
         }
-        if (none > 0) labels.add(none + " no bracket");
+        if (none > 0) labels.add(none + " without a medal");
         var latest = book.recent.firstEntry();
         var rows = new ArrayList<Row>();
         book.stats().forEach((crop, stats) -> rows.add(new Row(crop, stats)));
@@ -50,7 +50,7 @@ record ContestTally(long count, String brackets, Medals medals, long likely, Lis
         String last = "";
         if (latest != null) {
             var e = latest.getValue();
-            last = e.crop() + " · " + e.bracket().map(Bracket::title).orElse("no bracket")
+            last = e.crop() + " · " + e.bracket().map(Bracket::title).orElse("no medal")
                     + (e.score().isPresent() ? " · " + score(e.score().getAsLong()) + " crops" : "");
         }
         String seen = ageText(book.seenAt, now);

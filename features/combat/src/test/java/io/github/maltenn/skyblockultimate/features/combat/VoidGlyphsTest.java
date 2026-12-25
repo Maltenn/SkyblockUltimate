@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
+import io.github.maltenn.skyblockultimate.api.world.BlockChanged;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -195,10 +196,29 @@ class VoidGlyphsTest {
         read("Me", skull);
         assertEquals(1L, values.get(VoidGlyphs.SKULLS).orElseThrow());
         String card = SlayerTracker.content(values).toString();
-        assertTrue(card.contains("Skulls") && card.contains("1 · 4.0 m"));
+        assertTrue(card.contains("Heads") && card.contains("1 · 4.0 m"));
         assertTrue(card.contains("Glyph marker unavailable"));
         read("Me");
         read("Me");
         assertEquals(List.of("skulls", "skulls_clear"), events);
+    }
+
+    /** The server takes the block the player digs, and the client predicts no break. */
+    private void serverMined(String block, Vec3 at, String to, long millis) {
+        game.session().minedBlocks().digging(at, millis);
+        game.session().minedBlocks().changed(block, to, at, millis);
+        game.kernel().events().post(new BlockChanged(block, to, at, millis));
+    }
+
+    @Test
+    void clearedWhenOnlyTheServerTakesTheGlyph() {
+        read("Me");
+        read("Me");
+        read("Me", NEAR);
+        tick(3400);
+        serverMined(GlyphTracker.BEACON, new Vec3(2, 64, 0), "minecraft:air", now);
+        read("Me");
+        assertEquals(1L, values.get(VoidGlyphs.CLEARED).orElseThrow());
+        assertTrue(values.get(VoidGlyphs.MISSED).orElse(0L) == 0);
     }
 }

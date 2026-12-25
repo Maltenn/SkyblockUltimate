@@ -74,8 +74,13 @@ class MiningTest {
     @Test
     void perkProgressUsesActualPriceMeasuredRateAndFreshGainsOnly() {
         chat(FIRST);
-        open(HEART, icon(1, "Mole", "Level 46/200", "Cost: 12,500 Gemstone Powder"));
         var commands = harness.services().modCommands();
+        assertEquals("Open /hotm once, then pin a perk: /sbu perk mole", commands.run("perk mole").text());
+        open(HEART, icon(1, "Mole", "Level 46/200", "Cost: 12,500 Gemstone Powder"));
+        assertTrue(commands.run("perk").text().startsWith("Pin a perk"));
+        assertTrue(commands.run("perk zzz").text().startsWith("No perk called \"zzz\""));
+        assertTrue(commands.run("perk clear").text().startsWith("Which one?"));
+        assertEquals("No perk is pinned for Mithril Powder", commands.run("perk clear mithril").text());
         assertEquals(List.of("perk Mole"), commands.suggest("perk mo"));
         tab("Powders:\n Gemstone: 100");
         assertTrue(commands.run("perk mole").text().contains("Mole 47"));
@@ -206,7 +211,7 @@ class MiningTest {
         assertEquals(Optional.of("4"), heart.text());
         assertEquals(0x55FFFF, heart.textRgb());
         var red = overlays.iconDecoration("Mole", List.of("Level 4/10", "DISABLED"), menu).orElseThrow();
-        assertEquals(Optional.of("4"), red.text());
+        assertEquals(Optional.of("off"), red.text());
         assertEquals(0xFFFF55, red.textRgb());
         assertEquals(0x66FF5555, red.highlight().orElseThrow());
         for (String rank : List.of("Level 7", "Level 7/7")) {
@@ -588,13 +593,48 @@ class MiningTest {
         assertTrue(values.get(MiningEvents.EVENT).isPresent());
         later(10);
         tab("Event:\n Mining Event: Raffle\n Ends in: 2m");
-        assertEquals(Optional.empty(), values.get(MiningEvents.EVENT));
+        assertEquals(Optional.of("Raffle"), values.get(MiningEvents.EVENT));
+        assertEquals(Optional.of(120L), values.get(MiningEvents.LEFT));
         tab("Info");
         chat("MITHRIL GOURMAND STARTED!");
         later(590);
         assertTrue(values.get(MiningEvents.EVENT).isPresent());
         later(30);
         assertEquals(Optional.empty(), values.get(MiningEvents.EVENT));
+    }
+
+    /** Nothing in chat says what runs already when you join, or after a warp. */
+    @Test
+    void anEventThatRunsWhenYouJoinIsKnownFromTheTabList() {
+        var fired = new ArrayList<Map<String, Object>>();
+        harness.services().triggers().listen(Id.of("mining.event"), fired::add);
+        tab("Event:\n Mining Event: Gone with the Wind\n Ends in: 12m 30s");
+        assertEquals(Optional.of("Gone With The Wind"), values.get(MiningEvents.EVENT));
+        assertEquals(Optional.of(750L), values.get(MiningEvents.LEFT));
+        assertEquals(Optional.of(450L), values.get(MiningEvents.ELAPSED));
+        assertTrue(plain(MiningHud.content(values)).contains("Gone With The Wind 12m left"));
+        later(100);
+        assertEquals(Optional.of(650L), values.get(MiningEvents.LEFT));
+        tab("Event:\n Mining Event: Gone with the Wind\n Ends in: 10m");
+        assertEquals(Optional.of(600L), values.get(MiningEvents.LEFT));
+        chat("GONE WITH THE WIND ENDED!");
+        tab("Event:\n Mining Event: Gone with the Wind\n Ends in: 1s");
+        assertEquals(Optional.empty(), values.get(MiningEvents.EVENT));
+        tab("Event:\n Mining Event: Mining Fiesta\n Ends in: 3h");
+        assertEquals(Optional.empty(), values.get(MiningEvents.EVENT));
+        assertEquals(List.of("ended"), fired.stream().map(f -> f.get("state")).toList());
+        assertEquals(List.of(), harness.alerts());
+    }
+
+    /** Every widget refresh reads the whole list, and the event row still shows its old time. */
+    @Test
+    void anotherWidgetDoesNotTurnTheEventBack() {
+        tab("Event:\n Mining Event: Gone with the Wind\n Ends in: 10m");
+        later(50);
+        tab("Event:\n Mining Event: Gone with the Wind\n Ends in: 10m\nPickaxe Ability:\n Pickobulus: 34s");
+        assertEquals(Optional.of(550L), values.get(MiningEvents.LEFT));
+        tab("Event:\n Mining Event: Gone with the Wind\n Ends in: 9m");
+        assertEquals(Optional.of(540L), values.get(MiningEvents.LEFT));
     }
 
     @Test
@@ -608,6 +648,8 @@ class MiningTest {
         assertEquals(List.of(), harness.alerts());
         chat("You used your Mining Speed Boost Pickaxe Ability!");
         assertEquals(Optional.of(100L), values.get(PickaxeAbility.LEFT));
+        chat("You used your Maniac Miner Pickaxe Ability!");
+        assertEquals(Optional.of(120L), values.get(PickaxeAbility.LEFT));
     }
 
     @Test
@@ -646,7 +688,7 @@ class MiningTest {
         chat("2X POWDER STARTED!");
         String text = plain(MiningHud.content(values));
         assertEquals("Goblin Slayer 40%\nMithril Miner Done\nTarget Goblin\nMining Speed Boost in 120s\nMithril Powder 1.2M\nGemstone Powder 3.4M"
-                + "\n2x Powder for 0m", text);
+                + "\n2x Powder 15m left", text);
         ValueReader none = new ValueReader() {
             @Override
             public <T> Optional<T> get(io.github.maltenn.skyblockultimate.api.value.ValueKey<T> key) {

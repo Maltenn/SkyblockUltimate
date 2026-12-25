@@ -27,9 +27,9 @@ record DropCard(List<DropBook.Recent> rows, long seconds, long count, double val
             String coins = r.value().isPresent() ? Format.shortNumber(r.value().getAsDouble()) + " coins · " : "";
             String age = DropTemplate.time(seconds - r.time() / 1000);
             var row = Ui.row(r.item() + " ×" + r.count(), coins + age + " ago", Tone.NEUTRAL);
-            lines.add(r.lootshare() ? Element.row(4, Ui.chip("LS", Tone.SUCCESS), Element.flex(row)) : row);
+            lines.add(r.lootshare() ? Element.row(4, Ui.chip("Loot share", Tone.SUCCESS), Element.flex(row)) : row);
         }
-        lines.add(Ui.row("Session · " + count + (count == 1 ? " drop" : " drops"), npc && value == 0 ? "?" : Format.shortNumber(value) + (npc ? " NPC" : " coins"), Tone.SUCCESS));
+        lines.add(Ui.row("Session · " + count + (count == 1 ? " drop" : " drops"), npc && value == 0 ? "No price" : Format.shortNumber(value) + (npc ? " NPC" : " coins"), Tone.SUCCESS));
         if (helmet.doubled + helmet.deleted > 0) {
             String coins = helmet.net == 0 ? "" : (helmet.net > 0 ? " · +" : " · -") + Format.shortNumber(Math.abs(helmet.net));
             lines.add(Ui.row("Helmet", helmet.doubled + " doubled, " + helmet.deleted + " deleted" + coins,

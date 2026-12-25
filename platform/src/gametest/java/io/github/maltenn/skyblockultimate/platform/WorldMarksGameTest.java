@@ -123,7 +123,7 @@ final class WorldMarksGameTest {
     private void special() {
         island("combat_3", "Dragon's Nest");
         run("summon enderman 8.5 150 0.5 {Tags:[\"sbu_marks\"],NoAI:1b,Silent:1b,"
-                + "carriedBlockState:{Name:\"minecraft:end_portal_frame\"}}");
+                + "carriedBlockState:\"minecraft:end_portal_frame\"}");
         until(() -> service(Mobs.class).carriedBlocks().stream().anyMatch(c -> c.inSight()));
         var seen = client(() -> service(Mobs.class).carriedBlocks());
         check.accept("the special Zealot is known by its block " + seen, seen.size() == 1 && seen.getFirst().inSight());

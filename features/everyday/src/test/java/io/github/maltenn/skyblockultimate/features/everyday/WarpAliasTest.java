@@ -30,7 +30,7 @@ class WarpAliasTest {
         // The other feature with short commands stays out, so an empty list is really empty.
         settings.set(Setting.toggle("everyday.party_commands.enabled", true), false);
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
-        assertEquals(100L, values.get(count).orElseThrow());
+        assertEquals(107L, values.get(count).orElseThrow());
         assertTrue(values.get(last).isEmpty());
         assertEquals("warp crypt", registry.replace("crypt", "").orElseThrow());
         assertTrue(registry.replace("crypt", "now").isEmpty());
@@ -38,7 +38,7 @@ class WarpAliasTest {
         assertEquals("warp jerry", registry.replace("jerry", "").orElseThrow());
         game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "dynamic", null));
         assertTrue(registry.replace("jerry", "").isEmpty());
-        assertEquals(99L, values.get(count).orElseThrow());
+        assertEquals(106L, values.get(count).orElseThrow());
         settings.set(WarpAlias.CUSTOM, AliasCommand.run("", "", "add zz warp garden").custom());
         assertEquals("warp garden", registry.replace("zz", "").orElseThrow());
         settings.set(WarpAlias.OFF, "end");

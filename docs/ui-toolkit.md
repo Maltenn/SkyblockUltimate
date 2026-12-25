@@ -181,13 +181,18 @@ or feature match keeps everything under it). `core.setting.SettingsPage` is the 
   colour field with its swatch. A one-feature area with five or more settings shows them directly
   under a section label carrying the feature's master switch. Every row is a target: a click on
   the label flips the switch, moves to the next option, opens the dropdown or focuses the field.
-  A changed value shows the `↺` reset mark before its control. A feature's settings are disabled
-  while it is off, and the description line says why.
+  A changed value shows the `↺` reset mark before its control; pointing at it says what comes back
+  ("Back to 30"), and Delete does the same for the focused row. A feature's own `↺` puts its switch and
+  settings back in one step, but never text the player wrote. While a feature is off its settings are
+  disabled, and its open row says so.
+- A slider's number can be typed: click the number, or type while the slider has the focus. A number with
+  its own field says its range ("0 to 5,000"); one that does not fit is not stored, and the row says so.
 - Every change is stored at once; the session's changes can be undone (the quiet `Undo` at the
   right of the description line). Switching a feature restarts or stops it.
 - Search is focused only when the screen opens with a query, by Ctrl+F or by `/`. Results show
-  each area's name above its rows, with the matched letters in `accent_text`; "No matches" has a
-  quiet Clear. A query that is exactly an area's name opens that area, and a feature id opens that
+  each area's name above its rows, with the matched letters in `accent_text`; "Nothing found"
+  suggests one plain word and has a quiet Clear. `changed` (or the **Changed** button beside the list of
+  areas) lists everything that is not at its default; **HUD editor** stands beside it. A query that is exactly an area's name opens that area, and a feature id opens that
   feature. Escape clears the search, then closes an open feature, then the screen.
 - At 640 gp and wider a 150 gp **preview window** sits right of the rows: a hole in the sheet
   through which the blurred world shows, tinted toward the surface with a soft vignette, with the
@@ -460,8 +465,17 @@ are checked in the game by the client game test.
   `ENCHANTMENT_GLINT_OVERRIDE` components; stacks are cached per id and dropped when a new list
   arrives. `/sbu status` shows an "Items" line. The format of the list was written from
   knowledge of the API and could not be fetched from the cloud; the parser is lenient (unknown
-  entries are skipped and counted). Not done: textures from texture packs (Catharsis), and the
-  item's own `item_model` should Hypixel add one.
+  entries are skipped and counted).
+- **Resource packs on our icons.** `PackPictures` gives every item picture we make (cards, storage and recipe
+  screens, menus of our own, recipe viewers, `/sbu look model`) the look the real item has. An item with art in
+  Hypixel's own pack carries its `item_model` from the item list (field as read by SkyHanni and SBO; about 1,480 items in
+  NotEnoughUpdates-REPO on 2026-12-24, most of them plain paper without it), set only while a loaded pack has that model. Icons are
+  made again after every resource reload, because the pack arrives while joining. Catharsis packs (FurfSky Reborn,
+  Hypixel Plus) learn the item through Catharsis' documented entrypoint `catharsis:imc/item_id`, with the names of
+  `core.item.PackItemId`; without Catharsis nothing runs. `/sbu status` counts the items with pack art. Not checked live:
+  the pack on Hypixel, and Catharsis, which had no 26.4 build on 2026-12-24. Not done: art the list does not name
+  (SBO finds trophy fish and the Safari Belt by file name), attribute shards, and letting a pack hide our menu parts
+  (`catharsis:imc/hidden_gui_elements`, which Skyblocker offers).
 - **Every vanilla element.** `core.hud.VanillaLayout` computes all ten rectangles from vanilla's
   layout rules plus a `State` the platform measures once per tick (`VanillaHudRects.tick`): boss
   bar count (`BossHealthOverlayMixin` hands over the overlay when the game creates it, since the

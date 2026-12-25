@@ -5,7 +5,8 @@ import java.util.Locale;
 
 /**
  * Unverified thresholds, rewards and prices from docs/game/combat-slayers.md.
- * In particular Spider I might need 10 XP and Vampire V might pay 150.
+ * In particular Spider I might need 10 XP. Vampire V pays 150 since the Slayer page of the wiki and
+ * Skyblocker SlayerType.java agree on it.
  */
 enum SlayerLevels {
     ZOMBIE("Revenant Horror", 5, 15, 200, 1000),
@@ -17,7 +18,7 @@ enum SlayerLevels {
 
     private static final List<String> ROMAN = List.of("", "I", "II", "III", "IV", "V");
     private static final int[] NORMAL = {0, 5, 25, 100, 500, 1500};
-    private static final int[] RIFT = {0, 10, 25, 60, 120, 160};
+    private static final int[] RIFT = {0, 10, 25, 60, 120, 150};
     private static final int[] COINS = {0, 2000, 7500, 20000, 50000, 100000};
     private static final int[] INFERNO = {0, 10000, 25000, 60000, 150000};
     private static final int[] MOTES = {0, 2000, 4000, 5000, 7000, 10000};

@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import java.util.ArrayList;
@@ -107,6 +108,14 @@ final class UpgradeParts {
                     if (ids.size() == row.max()) break;
                 }
             }
+            case "booster_tiers" -> {
+                if (value instanceof Map<?, ?> tiers) {
+                    tiers.forEach((kind, tier) -> booster(row, key(kind), number(tier, false), prices, parts));
+                } else if (value instanceof List<?> kinds) {
+                    // Before 2026 the item kept a plain list, when each booster had one tier.
+                    for (Object kind : kinds) booster(row, key(kind), 1, prices, parts);
+                }
+            }
             case "item_id", "template" -> {
                 String key = key(value);
                 if (key.isEmpty()) return;
@@ -114,6 +123,17 @@ final class UpgradeParts {
                 parts.add(part(row.group(), Part.name(id), id, 1, prices));
             }
             default -> throw new IllegalStateException(row.read());
+        }
+    }
+
+    /** Tier 2 is an upgrade on top of tier 1 ({@code Uncommon Sweep Booster Upgrade}), so every tier was paid for. */
+    private static void booster(UpgradeTable.Row row, String kind, int tier, Prices prices, List<Part> parts) {
+        if (kind.isEmpty()) return;
+        var rarities = Rarity.values();
+        for (int i = 0; i < Math.min(tier, row.max()); i++) {
+            // Hypixel's item list names the first tier without its rarity, except for the Hunting Wisdom one.
+            String id = kind + "_BOOSTER" + (i == 0 && !kind.equals("HUNTING_WISDOM") ? "" : "_" + rarities[i]);
+            parts.add(part(row.group(), Part.name(id), id, 1, prices));
         }
     }
 
@@ -130,7 +150,7 @@ final class UpgradeParts {
         return letter ? id : "";
     }
 
-    private static int number(Object value, boolean flag) {
+    static int number(Object value, boolean flag) {
         if (Boolean.TRUE.equals(value)) return 1;
         if (value instanceof Number n) {
             double d = n.doubleValue();

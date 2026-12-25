@@ -110,14 +110,14 @@ class ChestLootTest {
     void worthFollowsPricesAndTheProfile() {
         chest("Goblin Egg", "Treasurite");
         assertEquals(2_000, value(ChestLoot.COINS));
-        assertTrue(card(false).contains("~2k"), card(false));
+        assertTrue(card(false).contains("2k or more"), card(false));
         game.prices().bazaar("GOBLIN_EGG", 9_000, 8_000);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
         assertEquals(8_000, value(ChestLoot.COINS));
         game.prices().valuation(Valuation.NPC);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
         assertEquals(0, value(ChestLoot.COINS));
-        assertTrue(card(false).contains("?"), "no NPC price means unknown, not nothing");
+        assertTrue(card(false).contains("price unknown"), "no NPC price means unknown, not nothing");
     }
 
     @Test

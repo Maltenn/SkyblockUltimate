@@ -177,7 +177,7 @@ final class SlotLabels {
                     book(slot, settings));
             case "brewing_stand" -> settings.get(SlotText.BREWING) ? BrewingStand.label(slot) : Optional.empty();
             case "bazaar_category" -> book(slot, settings);
-            case Menu.UNKNOWN, "bestiary" -> byTitle(slot, menu.title(), settings);
+            case Menu.UNKNOWN, "bestiary", "xp_task" -> byTitle(slot, menu.title(), settings);
             default -> Optional.empty();
         };
     }

@@ -111,7 +111,7 @@ class SweepStatsTest {
         here.set(false);
         assertTrue(rows().contains(Ui.row("Lottery", "+50 Fig Fortune · 12m 22s left", Tone.NEUTRAL)));
         state.set("stale");
-        assertTrue(rows().contains(Ui.row("Lottery", "New day · /hotf", Tone.NEUTRAL)));
+        assertTrue(rows().contains(Ui.row("Lottery", "New day, open /hotf", Tone.NEUTRAL)));
         show.set(false);
         assertFalse(rows().toString().contains("Lottery"));
     }
@@ -134,7 +134,7 @@ class SweepStatsTest {
         assertEquals(6.4, wrong.getFirst().get("lost"));
         assertEquals("Wrong style: Trunk first!", values.get(Id.of("sbu.alert.line")).orElseThrow());
         assertTrue(rows().contains(Ui.row("Fig", "6.4 of 12.8 logs", Tone.DANGER)));
-        assertTrue(rows().contains(Ui.row("Logs per swing", "Fig 12.8 · Mangrove ~6.9", Tone.WARNING)));
+        assertTrue(rows().contains(Ui.row("Logs per swing", "Fig 12.8 · Mangrove about 5", Tone.WARNING)));
         lines(HEADER, TREE, THROW, "done");
         assertTrue(rows().contains(Ui.row("Fig", "6.4 of 12.8 logs", Tone.WARNING)));
         lines(HEADER, TREE, STYLE, "done");
@@ -164,7 +164,7 @@ class SweepStatsTest {
         var changed = listen("changed");
         assertTrue(values.get(SweepStats.SWEEP).isEmpty());
         assertTrue(values.get(SweepStats.EXPECTED_FIG).isEmpty());
-        assertTrue(rows().contains(Ui.hint("Show Sweep in /tablist Stats")));
+        assertTrue(rows().contains(Ui.hint("Turn on Sweep under Stats in /tablist")));
         tab("100.5");
         assertEquals("tab", values.get(SweepStats.SOURCE).orElseThrow());
         assertEquals(SweepCurve.expected("fig", 100.5).orElseThrow(), values.get(SweepStats.EXPECTED_FIG).orElseThrow());

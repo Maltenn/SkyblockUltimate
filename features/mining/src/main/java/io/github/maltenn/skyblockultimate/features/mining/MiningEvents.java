@@ -18,16 +18,18 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.InstantSource;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Stream;
 
 /**
  * Mining events (roadmap area 7, feature 5) in the Dwarven Mines and Crystal Hollows: the event
- * running now and how long it has run, the one announced 20 seconds ahead, and alerts for the
+ * running now, how long it has run and what is left of it (from the tab list, also when you join halfway), the one
+ * announced 20 seconds ahead, and alerts for the
  * rare moments (Golden and Diamond Goblin, Fallen Star with its place, Powder Ghast with its place,
  * a mineshaft portal, a Worm or Scatha coming).
  *
- * <p>Publishes {@code mining.event}, {@code mining.event_elapsed} (seconds) and
+ * <p>Publishes {@code mining.event}, {@code mining.event_elapsed} and {@code mining.event_left} (seconds) and
  * {@code mining.event_soon}; fires {@code mining.event} (fields {@code name}, {@code state}:
  * {@code soon}, {@code started}, {@code ended}) and {@code mining.rare} (field {@code what}).
  * See each pattern for its source. The early warning, Fallen Star and Powder Ghast need a recording.
@@ -37,10 +39,12 @@ import java.util.stream.Stream;
 public final class MiningEvents implements Feature {
     public static final ValueKey<String> EVENT = ValueKey.of("mining.event", String.class);
     public static final ValueKey<Long> ELAPSED = ValueKey.of("mining.event_elapsed", Long.class);
+    public static final ValueKey<Long> LEFT = ValueKey.of("mining.event_left", Long.class);
     public static final ValueKey<String> SOON = ValueKey.of("mining.event_soon", String.class);
     public static final Setting<Boolean> EVENT_ALERTS = Setting.toggle("mining.events.event_alerts", false);
     public static final Setting<Boolean> RARE_ALERTS = Setting.toggle("mining.events.rare_alerts", true);
 
+    /** Gone with the Wind ended with 0.27.2 (2026-10-06, docs/game/mining.md): kept to read older recordings. */
     private static final String EVENTS = "2X POWDER|GONE WITH THE WIND|BETTER TOGETHER|MITHRIL GOURMAND|GOBLIN RAID"
             + "|RAFFLE|MINING FIESTA";
 
@@ -87,8 +91,8 @@ public final class MiningEvents implements Feature {
             new Rare(GOLDEN_GOBLIN, "{kind} Goblin", Alerts.Sound.MOB),
             new Rare(FALLEN_STAR, "Fallen Star \u00B7 {where}", Alerts.Sound.PING),
             new Rare(POWDER_GHAST, "Powder Ghast \u00B7 {where}", Alerts.Sound.MOB),
-            new Rare(MINESHAFT_PORTAL, "Mineshaft", Alerts.Sound.MOB),
-            new Rare(WORM, "Worm or Scatha", Alerts.Sound.WARNING));
+            new Rare(MINESHAFT_PORTAL, "Mineshaft found", Alerts.Sound.MOB),
+            new Rare(WORM, "Worm or Scatha coming", Alerts.Sound.WARNING));
 
     /**
      * Since patch 0.27.2 (2026-10-06) a Fiesta lasts the mayor's whole term, so it is no event to
@@ -101,8 +105,17 @@ public final class MiningEvents implements Feature {
             "Better Together", 20L, "Gone With The Wind", 20L, "2x Powder", 15L);
 
     private String event;
+    private String ended = "";
+    /** The {@code Ends in} row the times come from. Other widgets refresh while it still says the same. */
+    private String endsRow = "";
     private long startedAt;
+    private long endsAt;
+    private long endedAt;
     private long soonAt;
+    private ValuePublisher<String> current;
+    private ValuePublisher<Long> elapsed;
+    private ValuePublisher<Long> left;
+    private InstantSource clock;
 
     @Override
     public void activate(FeatureContext context) {
@@ -110,19 +123,15 @@ public final class MiningEvents implements Feature {
         Settings settings = context.service(Settings.class);
         Alerts alerts = context.service(Alerts.class);
         Triggers triggers = context.service(Triggers.class);
-        InstantSource clock = context.service(InstantSource.class);
+        clock = context.service(InstantSource.class);
         ChatPatterns chat = context.service(ChatPatterns.class);
-        ValuePublisher<String> current = context.own(values.publish(EVENT));
-        ValuePublisher<Long> elapsed = context.own(values.publish(ELAPSED));
+        current = context.own(values.publish(EVENT));
+        elapsed = context.own(values.publish(ELAPSED));
+        left = context.own(values.publish(LEFT));
         ValuePublisher<String> soon = context.own(values.publish(SOON));
         event = null;
 
         Id eventTrigger = Id.of("mining.event");
-        Runnable forget = () -> {
-            event = null;
-            current.clear();
-            elapsed.clear();
-        };
         context.own(chat.on(context.featureId(), SOON_LINE, m -> {
             String name = MiningTab.titleCase(m.group("event"));
             soon.set(name);
@@ -140,26 +149,21 @@ public final class MiningEvents implements Feature {
             if (name.equals(FIESTA)) {
                 return;
             }
-            event = name;
-            startedAt = clock.instant().getEpochSecond();
-            current.set(event);
-            elapsed.set(0L);
+            long now = clock.instant().getEpochSecond();
+            run(name, now, now + MINUTES.getOrDefault(name, 20L) * 60, now);
         }));
         context.own(chat.on(context.featureId(), ENDED, m -> {
             String name = MiningTab.titleCase(m.group("event"));
             triggers.fire(eventTrigger, Map.of("name", name, "state", "ended"));
             if (name.equals(event)) {
-                forget.run();
+                forget();
             }
         }));
-        // The end is only announced where the event runs, so a server change or a trip into a
-        // mineshaft can miss it. The tab list knows better; without it the event's length decides.
+        // Start and end are only announced where the event runs, so a server change or a trip into a
+        // mineshaft can miss them. The tab list knows better; without it the event's length decides.
         var state = context.service(SkyblockState.class);
-        context.on(TabWidgetChanged.class, e -> {
-            if (event != null && clock.instant().getEpochSecond() - startedAt >= 5 && over(state.tabList())) {
-                forget.run();
-            }
-        });
+        context.on(TabWidgetChanged.class, e -> read(state.tabList()));
+        read(state.tabList());
         for (Rare rare : RARES) {
             context.own(chat.on(context.featureId(), rare.pattern(), m -> {
                 String title = rare.title();
@@ -183,23 +187,70 @@ public final class MiningEvents implements Feature {
             if (event == null) {
                 return;
             }
-            if (now - startedAt > MINUTES.getOrDefault(event, 20L) * 60 + 10) {
-                forget.run();
+            if (now > endsAt + 10) {
+                forget();
             } else {
-                elapsed.set(now - startedAt);
+                elapsed.set(Math.max(0, now - startedAt));
+                left.set(Math.max(0, endsAt - now));
             }
         });
     }
 
-    /** Whether the tab list says that no event, or another one, is running. */
-    private boolean over(TabList tab) {
-        for (var widget : tab.widgets()) {
-            for (String row : Stream.concat(Stream.of(widget.header()), widget.lines().stream()).toList()) {
-                if (GoblinPatterns.EVENT_NONE.compiled().matcher(row.strip()).matches()) return true;
-                var running = GoblinPatterns.EVENT_WIDGET.compiled().matcher(row.strip());
-                if (running.matches()) return !running.group("event").strip().equalsIgnoreCase(event);
+    private void run(String name, long start, long end, long now) {
+        event = name;
+        endsRow = "";
+        startedAt = start;
+        endsAt = end;
+        current.set(name);
+        elapsed.set(Math.max(0, now - start));
+        left.set(Math.max(0, end - now));
+    }
+
+    private void forget() {
+        ended = event;
+        endedAt = clock.instant().getEpochSecond();
+        event = null;
+        current.clear();
+        elapsed.clear();
+        left.clear();
+    }
+
+    /**
+     * What the tab list says about the running event. Joining halfway is no news, so it brings no alert and no
+     * trigger. The tab list can lag behind the chat for a few seconds after a start or an end.
+     */
+    private void read(TabList tab) {
+        long now = clock.instant().getEpochSecond();
+        if (event != null && now >= startedAt && now - startedAt < 5) return;
+        List<String> rows = tab.widgets().stream()
+                .flatMap(widget -> Stream.concat(Stream.of(widget.header()), widget.lines().stream()))
+                .map(String::strip).toList();
+        for (int i = 0; i < rows.size(); i++) {
+            if (GoblinPatterns.EVENT_NONE.compiled().matcher(rows.get(i)).matches()) {
+                if (event != null) forget();
+                return;
             }
+            var running = GoblinPatterns.EVENT_WIDGET.compiled().matcher(rows.get(i));
+            if (!running.matches()) continue;
+            String name = MiningTab.titleCase(running.group("event").strip().toUpperCase(Locale.ROOT));
+            if (name.equals(FIESTA)) continue;
+            long seconds = 0;
+            String row = "";
+            for (int j = i + 1; j < Math.min(rows.size(), i + 3) && seconds == 0; j++) {
+                var end = GoblinPatterns.EVENT_ENDS.compiled().matcher(rows.get(j));
+                if (!end.matches()) continue;
+                row = rows.get(j);
+                seconds = MiningTab.seconds(end.group("duration")).orElse(0);
+            }
+            boolean same = name.equals(event);
+            if (same && row.equals(endsRow)) return;
+            if (event != null && !same) forget();
+            boolean late = name.equals(ended) && now - endedAt < 10;
+            if (seconds > 0 && MINUTES.containsKey(name) && (same || !late)) {
+                run(name, now + seconds - MINUTES.get(name) * 60, now + seconds, now);
+                endsRow = row;
+            }
+            return;
         }
-        return false;
     }
 }

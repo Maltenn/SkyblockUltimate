@@ -126,7 +126,7 @@ class BazaarWatchTest {
         refresh(5.3);
         assertEquals(2, events.size());
         assertEquals(1, lines.size(), lines.toString());
-        assertTrue(lines.getFirst().endsWith(" · top 5.3 · +1 more"), lines.toString());
+        assertTrue(lines.getFirst().endsWith(" · best price now 5.3 · +1 more"), lines.toString());
     }
 
     @Test
@@ -135,7 +135,7 @@ class BazaarWatchTest {
         menu(false);
         refresh(5.3);
         refresh(5.4);
-        assertEquals(List.of("Outbid · Wheat · top 5.3"), lines);
+        assertEquals(List.of("Outbid · Wheat · best price now 5.3"), lines);
         assertEquals(List.of("items.bazaar_order_outbid"), events);
         assertEquals(Map.of("item", "Wheat", "side", "buy", "best", 5.3, "price", 5.0), fields.getFirst());
         refresh(5);
@@ -167,7 +167,7 @@ class BazaarWatchTest {
         game.accept(new Facts.MenuClosed(1));
         game.prices().bazaar("SHARD_NESSIE", 8, 5.3).bazaar("ENCHANTMENT_ULTIMATE_WISE_5", 8, 5.4);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
-        assertEquals(List.of("Outbid · Nessie Shard · top 5.3 · +1 more"), lines);
+        assertEquals(List.of("Outbid · Nessie Shard · best price now 5.3 · +1 more"), lines);
         assertEquals(2, value(OUTBID));
     }
 
@@ -198,7 +198,7 @@ class BazaarWatchTest {
         lines.clear();
         start();
         profile(1);
-        assertEquals(List.of("Orders ready · 1"), lines);
+        assertEquals(List.of("1 Bazaar order ready to claim"), lines);
         game.ticks(100);
         profile(2);
         profile(1);
@@ -251,5 +251,32 @@ class BazaarWatchTest {
         game.ticks(2400);
         assertEquals(List.of("items.bazaar_order_stale", "items.bazaar_order_expiring"), events);
         assertEquals(2, lines.size());
+    }
+
+    @Test
+    void ownBuyOrdersForOtherFeatures() {
+        game.prices().name("WHEAT", "Wheat");
+        profile(1);
+        menu(false);
+        chat("[Bazaar] Buy Order Setup! 10x Coal for 44 coins.");
+        assertEquals(List.of(64L, 10L), values.get(BUYING).orElseThrow().orders().stream().map(o -> o.amount()).toList());
+        // A co-op names everybody: only the one this player set up counts.
+        game.accept(new Facts.MenuOpened(1, GameText.of("Co-op Bazaar Orders"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(order("BUY Wheat", "64x", "5", "Cloud9"),
+                order("BUY Coal", "10x", "4.4", "BlueJay"))));
+        assertEquals(List.of("Coal"), values.get(BUYING).orElseThrow().orders().stream().map(o -> o.name()).toList());
+        game.warp("mini2", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        assertEquals(1, values.get(BUYING).orElseThrow().orders().size());
+        now += 169 * OrderBook.HOUR;
+        refresh(4);
+        assertEquals(0, values.get(BUYING).orElseThrow().orders().size());
+        profile(2);
+        assertTrue(values.get(BUYING).orElseThrow().orders().isEmpty());
+    }
+
+    private SlotItem order(String name, String amount, String price, String owner) {
+        return new SlotItem(name.length(), "minecraft:wheat", null, 1, GameText.of(name),
+                List.of(GameText.of("Order amount: " + amount), GameText.of("Price per unit: " + price + " coins"),
+                        GameText.of("By: " + owner)));
     }
 }

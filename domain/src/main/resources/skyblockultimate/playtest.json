@@ -255,17 +255,41 @@
           "optional": true
         },
         {
+          "id": "scoreboard_lines",
+          "title": "Scoreboard lines",
+          "where": "Hub, then your Garden",
+          "todo": [
+            "Run /sbu scoreboard edit and switch off Bits",
+            "Add the line Bank: {skyblock.bank:short}",
+            "Go to the Garden and move Brass down",
+            "Run /sbu scoreboard reset"
+          ],
+          "judge": [
+            "Bits stay away on both islands",
+            "The bank stands under the purse",
+            "Brass moves and its number still changes",
+            "Reset brings back the scoreboard as it was"
+          ],
+          "features": [
+            "hud-scoreboard"
+          ],
+          "enable": [
+            "everyday.scoreboard_lines"
+          ],
+          "optional": true
+        },
+        {
           "id": "text_replace",
           "title": "Private text replacements",
           "where": "Hub",
           "todo": [
-            "Run /sbu replace add Sword => &aBlade",
+            "Run /sbu replace add Sword => &#55FF55-#3366FFBlade",
             "Hover a sword in inventory and the Auction House",
             "Warp and check again. Find its n with /sbu replace list",
             "Use /sbu replace where n chat, then /sbu replace remove n"
           ],
           "judge": [
-            "Green Blade in inventory, even after the warp",
+            "Blade fades green to blue in inventory, also after the warp",
             "Auction titles and mod prices stay unchanged",
             "Chat only restores the inventory name",
             "Copying a changed message gives the original"
@@ -472,6 +496,7 @@
           ],
           "judge": [
             "Clock and next event match tab",
+            "Fishing Festival (Marina) at the time tab says",
             "Clock card time = sidebar time, not 10 min behind",
             "Pet card matches your pet",
             "Cookie and Bits match tab",
@@ -701,12 +726,12 @@
             "Card shows game, score, tokens and the game's stats",
             "Goal rows count up and a finished goal gives one line",
             "Solver box sits on sand and clue numbers match chat",
-            "Yellow Fish and zombie colours match what you see",
+            "Yellow Fish and zombie colors match what you see",
             "Lamp countdown starts when the lamp lights",
             "Ticket line only once, only in the Carnival",
             "No alert after the warp",
             "Note the Fisherman's start line and Catch a Fish end title",
-            "Check Fruits: meaning and the zombies' armour slot",
+            "Check Fruits: meaning and the zombies' armor slot",
             "Record the end-of-Carnival box"
           ],
           "optional": true,
@@ -804,6 +829,31 @@
             "everyday.pickup_log",
             "items.sack_changes"
           ]
+        },
+        {
+          "id": "collections",
+          "title": "Collection progress",
+          "where": "Somewhere you fill an unfinished collection",
+          "todo": [
+            "Open /collection and the page of that collection",
+            "Gather it for two minutes, wait for the sack message",
+            "Open the page again and compare the number",
+            "Open Ways to Level Up in the SkyBlock Leveling menu"
+          ],
+          "judge": [
+            "Left on the card is close to the menu's number",
+            "A compactor or an enchanted drop adds nothing extra",
+            "Both menu panels list the right tiers and tasks"
+          ],
+          "features": [
+            "collection-progress",
+            "level-tasks"
+          ],
+          "enable": [
+            "everyday.collections",
+            "everyday.level_tasks"
+          ],
+          "optional": true
         },
         {
           "id": "custom_profit",
@@ -952,7 +1002,7 @@
         },
         {
           "id": "ah_browser",
-          "title": "Auctions Browser card",
+          "title": "Auction deals card",
           "where": "Hub, Auction House",
           "todo": [
             "Open Auctions Browser, Tools & Misc",
@@ -988,11 +1038,14 @@
             "In the Auction House menu",
             "Click Create Auction",
             "Put in any item you own",
+            "Open the price sign, press Tab, then type 5000000",
+            "Click Done, hover the confirm button for its fees",
             "Stop before you confirm"
           ],
           "judge": [
             "A suggested price appears",
-            "The copy button copies it"
+            "Tab fills the price in the right line",
+            "Under the sign: what you keep, as on the button"
           ],
           "features": [
             "ah-undercut",
@@ -1022,7 +1075,7 @@
             "Fill a small buy order, claim it, sell it by offer",
             "Claim the coins and compare with your purse",
             "Open a busy product, hold Shift on it later",
-            "Keep a product open until Refresh reaches 0:00"
+            "Keep a product open until Prices update reaches 0:00"
           ],
           "judge": [
             "Quick amounts and Max work",
@@ -1032,13 +1085,13 @@
             "Your orders show filled/outbid",
             "Note an order's Expires in line",
             "Today's traded coins match your own trades",
-            "Flips card: cost, profit and tax match your own sum",
+            "Bazaar flips card: cost, profit and tax match your own sum",
             "Sell claim coins are after tax; note the tax line",
             "Market panel: prices, chart, buy orders, offers",
-            "Depth levels match the order buttons' lore",
+            "In orders levels match the order buttons' lore",
             "Your order shows You in the ladder",
             "Age chip shows beside live orders too",
-            "Refresh counts down, then the age drops to <1m"
+            "Prices update counts down, then the age drops to <1m"
           ],
           "features": [
             "price-bazaar",
@@ -1262,7 +1315,8 @@
             "One press opens the page it names",
             "Count and page of each item are right",
             "Ages match when you last opened a page",
-            "Rift Storage 1 and 2 are remembered apart"
+            "Rift Storage 1 and 2 are remembered apart",
+            "Items there look as in the menu, not like paper"
           ],
           "features": [
             "item-storage"
@@ -1306,10 +1360,12 @@
             "Hover the compactor in the inventory, then hold Shift",
             "Hover the deletor, then one item it lists",
             "Toggle the device on and off in its menu",
+            "Open one skill's compactor, every page, then hover it",
             "Open the HUD editor and show the Compactors card"
           ],
           "judge": [
             "Listed items match what the device menu shows",
+            "A skill compactor lists what its menu shows as ENABLED",
             "On and off marks follow the toggle at once",
             "Unknown status is shown as unknown, not off",
             "Note the slot count of each tier you own",
@@ -1450,17 +1506,17 @@
         },
         {
           "id": "armor_color",
-          "title": "Armour colours",
+          "title": "Armor colors",
           "where": "Anywhere, Auction House for samples",
           "todo": [
-            "Hover a normal coloured armour piece, then hold Shift",
+            "Hover a normal colored armor piece, then hold Shift",
             "Hover a dyed piece and hold Shift",
-            "Search the Auction House for exotic armour and hover it",
-            "Hover Crystal and Fairy armour"
+            "Search the Auction House for exotic armor and hover it",
+            "Hover Crystal and Fairy armor"
           ],
           "judge": [
             "Normal pieces show nothing extra without Shift",
-            "The hex matches the colour you see",
+            "The hex matches the color you see",
             "An exotic piece names its kind, Shift shows the original",
             "Normal Crystal and Fairy pieces are not called exotic"
           ],
@@ -1485,9 +1541,10 @@
             "Check labels in Dungeon Classes, Choose Pet, Bazaar books"
           ],
           "judge": [
-            "Enchants are grouped and coloured",
+            "Enchants are grouped and colored",
             "Shift marks edited lines and names the feature",
             "Stars and essence costs show",
+            "Shift lists what the item still lacks",
             "Slot numbers match the items"
           ],
           "features": [
@@ -1543,6 +1600,7 @@
             "Try wiki lookup on a name with a progress suffix",
             "Hover a Bazaar item, a book and a shard, press F8 on each",
             "Hover an auction item and press F8",
+            "Bind Compact recipe, press it over Cobblestone in a sack",
             "Open Craft Item with a dear quick craft result"
           ],
           "judge": [
@@ -1550,6 +1608,7 @@
             "F4 opens that item's wiki page",
             "F6 asks, then opens that item's price history",
             "F8 opens that item's Bazaar page or auction search, once",
+            "The compact key opens Enchanted Cobblestone's recipe, once",
             "Dear quick crafts are dark until the first click"
           ],
           "features": [
@@ -1563,6 +1622,7 @@
             "items.wiki",
             "items.price_history",
             "items.bazaar_key",
+            "items.compact_recipe",
             "items.quick_craft"
           ]
         },
@@ -1744,7 +1804,7 @@
           ],
           "judge": [
             "Scrolling goes past 100 lines",
-            "Earlier chat line, then old messages with colours and hovers",
+            "Earlier chat line, then old messages with colors and hovers",
             "Private messages were not restored",
             "No alert or rule fired twice on join"
           ],
@@ -1836,14 +1896,16 @@
             "Walk away from a party member, then back",
             "Promote a member to moderator, then to leader",
             "Have one member switch servers, then leave the party",
-            "Turn on performance.armor next to a friend"
+            "Turn on performance.armor next to a friend",
+            "Set Hide other players to Everywhere for a moment"
           ],
           "judge": [
             "The card lists everyone with the right leader",
             "Distance and mark change near 30 blocks",
             "Roles update after promote and demote",
             "Away and leave show without /party list",
-            "Friend's armor gone, skull helmet stays; NPCs as before"
+            "Friend's armor gone, skull helmet stays; NPCs as before",
+            "Hidden players take their pets along; yours never blinks"
           ],
           "features": [
             "hud-party",
@@ -1893,7 +1955,7 @@
           "title": "Player tags",
           "where": "Hub, with a friend",
           "todo": [
-            "/sbu tag <friend> carry, then /sbu tag <friend> colour aqua",
+            "/sbu tag <friend> carry, then /sbu tag <friend> color aqua",
             "Walk up to them, then have them sneak",
             "Have them change lobby, then join yours",
             "Turn on combat.player_tags.lobby_alert, repeat the join",
@@ -1966,7 +2028,7 @@
             "Type /pc !wp test the same way",
             "In a party: bind Share, press it twice",
             "Send the same share twice",
-            "Check party notes with colours, spaces and | separators",
+            "Check party notes with colors, spaces and | separators",
             "Type /sbu line ~ ~ ~30 and walk to its end"
           ],
           "judge": [
@@ -2019,6 +2081,34 @@
           ]
         },
         {
+          "id": "guides",
+          "title": "Guides for new players",
+          "where": "Hub",
+          "optional": true,
+          "todo": [
+            "Type /sbu guides and open First days",
+            "Press step 4, Talk to the Lazy Miner",
+            "Follow the line and talk to him",
+            "Warp away and back",
+            "Type /sbu guides your first dungeon",
+            "Open Your Skills if the step still says Combat XV",
+            "Type /sbu guides stop"
+          ],
+          "judge": [
+            "The line and the marker leave at the Lazy Miner",
+            "The next step comes when he speaks",
+            "The step is the same after the warps, with no message",
+            "Combat XV is ticked off if you have it"
+          ],
+          "features": [
+            "nav-area"
+          ],
+          "enable": [
+            "world.guides",
+            "world.walked_paths"
+          ]
+        },
+        {
           "id": "area_signs",
           "title": "Signs to new areas",
           "where": "Galatea, then the Rift",
@@ -2042,7 +2132,7 @@
         },
         {
           "id": "walked_paths",
-          "title": "Walked paths",
+          "title": "Guide lines around walls",
           "where": "Hub",
           "optional": true,
           "todo": [
@@ -2399,7 +2489,7 @@
             "Warp once, then step on the pad without a destination"
           ],
           "judge": [
-            "Linked pads read → and the name in its own colour",
+            "Linked pads read → and the name in its own color",
             "The other pad reads Not set",
             "Menu labels match the pad names"
           ],
@@ -2491,9 +2581,9 @@
             "Make one wrong click at the end"
           ],
           "judge": [
-            "The list matches the colours shown",
-            "The green tint is always the next colour",
-            "Twice the same colour shows x2",
+            "The list matches the colors shown",
+            "The green tint is always the next color",
+            "Twice the same color shows x2",
             "Every click goes through, also the wrong one",
             "Round and goal match the menu"
           ],
@@ -2816,7 +2906,7 @@
             "In the Auction House, hover an owned accessory"
           ],
           "judge": [
-            "Rows go from cheapest MP per coin up",
+            "Rows go from cheapest coins per Accessory Power up",
             "Missing count matches the grey items",
             "With purse fits the coins you carry",
             "Slots 1 to 5 match the card's order",
@@ -2901,7 +2991,7 @@
             "Costs in the Shift breakdown match the lore",
             "Stacked entries count the whole stack",
             "A tick and the buy count match what you hold",
-            "All tiers adds up; the Bazaar opens on that essence",
+            "All levels adds up; the Bazaar opens on that essence",
             "Slot numbers do not cover anything else"
           ],
           "features": [
@@ -3027,7 +3117,7 @@
           ],
           "judge": [
             "The icon sits right after the name",
-            "Rank colours, hover and click on the name still work",
+            "Rank colors, hover and click on the name still work",
             "No double icon where Hypixel already shows one",
             "Note how Stranded players look in the tab list"
           ],
@@ -3046,7 +3136,7 @@
           "todo": [
             "Turn on everyday.chat_format, change nothing",
             "Remove rank from the order, set prefix short",
-            "Set name colour to level, level brackets off",
+            "Set name color to level, level brackets off",
             "Read all chat, party and guild lines",
             "Hover and click a moved name",
             "Have a guest talk on your private island",
@@ -3299,13 +3389,13 @@
           "judge": [
             "The panel beside the shop has the right time left",
             "A free kind says Free",
-            "One line when it is ready, none after the claim"
+            "One notice a minute after it is ready, none once claimed"
           ],
           "features": [
             "item-community-upgrade"
           ],
           "enable": [
-            "everyday.upgrades"
+            "items.shop_upgrades"
           ],
           "optional": true
         },
@@ -3939,7 +4029,8 @@
             "Reset the RNG drop and close Maddox, then pick one",
             "Call Maddox: answered, unanswered, poor reception",
             "Back, start any slayer quest",
-            "Hover locked tiers, open Boss Leveling Rewards"
+            "Hover locked tiers, open Boss Leveling Rewards",
+            "Hover each boss and tier: note any kill count line"
           ],
           "judge": [
             "Slayer level/XP = Maddox menu",
@@ -4086,7 +4177,7 @@
             "Warp together, then leave the party"
           ],
           "judge": [
-            "One outline per visible member, tag colours take priority",
+            "One outline per visible member, tag colors take priority",
             "Only saved tags remain after leaving"
           ],
           "enable": [
@@ -4268,7 +4359,7 @@
           "where": "The End, Void Slate",
           "todo": [
             "Use /sbu record during a planned sacrifice",
-            "Hold HUD details after bonus loot"
+            "While I hold the details key: press it after bonus loot"
           ],
           "judge": [
             "Check exact gear and loot names against price names",
@@ -4645,6 +4736,32 @@
           "optional": true
         },
         {
+          "id": "packmaster",
+          "title": "Packmaster Soul",
+          "where": "Hub Ruins or Howling Cave, tier V Sven quest",
+          "todo": [
+            "Start a tier V Sven quest and /sbu record start",
+            "Watch which wolf the boss goes into, then kill it",
+            "Hit the boss while it is open, below 66% and 33% too",
+            "Smash its Bloodfrenzy with a wolf sword once"
+          ],
+          "judge": [
+            "Possessed sits on the right wolf, also below 66%",
+            "Boss health and Time left never jump to a wolf",
+            "Hit the boss counts the seconds of the tag",
+            "Bloodfrenzy matches the tag; note its icons"
+          ],
+          "features": [
+            "slayer-wolf"
+          ],
+          "enable": [
+            "combat.packmaster",
+            "combat.slayer",
+            "combat.boss_highlight"
+          ],
+          "optional": true
+        },
+        {
           "id": "tarantula",
           "title": "Tarantula hatchlings and Egg Sacs",
           "where": "Spider's Den, tier IV or V Spider quest",
@@ -4821,7 +4938,7 @@
             "Hit a mob and open the Types card"
           ],
           "judge": [
-            "Each icon reads as the right type in its colour",
+            "Each icon reads as the right type in its color",
             "Health and name stay the same",
             "Types card shows the right enchant",
             "Unknown glyphs are listed"
@@ -5094,7 +5211,8 @@
           "judge": [
             "Bobber timer counts up",
             "Bite alert comes on the bite",
-            "Catch, species, bait cards right"
+            "Catch, species, bait cards right",
+            "Bait used goes up by one a cast, sack loot counts once"
           ],
           "features": [
             "fish-bobber",
@@ -5127,7 +5245,7 @@
             "Catch a trophy fish in lava"
           ],
           "judge": [
-            "Costs rise by about one bait per cast",
+            "Bait used rises by about one per cast",
             "Moving bait and switching tools cost nothing",
             "The trophy fish counts once at its fillet value",
             "Fish that go into sacks count once"
@@ -5457,7 +5575,7 @@
             "Frog lore tiers read like Bronze ✔ (12)",
             "Frog card and grid match the game's menu",
             "Lotus on the tooltip is what Ribery gives",
-            "New frog title once; dup line shows (#n · dup)"
+            "New frog title once; duplicate line shows (#n · duplicate)"
           ],
           "features": [
             "fish-trophy-frogs"
@@ -5790,6 +5908,7 @@
             "Go to one commission's area",
             "Mine for a minute, use ability",
             "Check ability status in Tab",
+            "In Commissions, open Commission Milestones, hover its items",
             "If a mining event is close, stay until it starts"
           ],
           "judge": [
@@ -6089,7 +6208,7 @@
           "judge": [
             "Your dot and arrow match where you face",
             "Caves you walked and looked into show their shape",
-            "Zone colours change where the sidebar does",
+            "Zone colors change where the sidebar does",
             "Card fades while mining, returns on the move",
             "Walked cells and places return in the same lobby",
             "Search names the zone of the missing crystal",
@@ -6239,7 +6358,8 @@
             "Dig the blue tile each time until the end",
             "Close and reopen the menu halfway, if it lets you",
             "On a second dig, waste charges on corners",
-            "Turn on No tooltip on dirt, hover dirt and dug tiles"
+            "Turn on No tooltip on dirt, hover dirt and dug tiles",
+            "Turn on Avoid the fossil for a dig, note what came out"
           ],
           "judge": [
             "One blue tile, never one already dug",
@@ -6268,7 +6388,7 @@
             "Aim at Ruby, Topaz and one 0.27 gem; time one block"
           ],
           "judge": [
-            "Gem name matches the glass colour",
+            "Gem name matches the glass color",
             "Ticks and speed gap match the observed break time",
             "Boost changes the estimate when tab speed rises"
           ],
@@ -6293,7 +6413,7 @@
           ],
           "judge": [
             "Box sits on the particle spot",
-            "Colour changes only when aimed",
+            "Color changes only when aimed",
             "No flicker between particles",
             "Nothing shows while mining mobs or air"
           ],
@@ -6416,7 +6536,7 @@
           ],
           "judge": [
             "Dot and arrow match where you face",
-            "Area colours change where the sidebar does",
+            "Area colors change where the sidebar does",
             "Other level is dimmed, yours is bright",
             "Landmark cells sit on the NPCs (wiki values)",
             "Camp distance points the right way home",
@@ -6510,7 +6630,7 @@
             "Weight rises while mining and per hour appears",
             "No trigger or alert after the warp",
             "Note the Copper, Timite and Living Metal Heart ids",
-            "Note the Scatha and Worm bestiary names",
+            "Stoneworm in the Bestiary gives both worms a number",
             "Record the max-level Mining action bar",
             "If you know your Coleweight from the bot, note both numbers"
           ],
@@ -6682,13 +6802,13 @@
         },
         {
           "id": "carpets",
-          "title": "Carpet colours",
+          "title": "Carpet colors",
           "where": "Dwarven Mines, any mithril vein",
           "todo": [
             "Stand at a vein that has carpets in it",
             "Turn on mining.carpets",
-            "Change the colour to lime, then back to red",
-            "Try to mine a recoloured carpet of each kind",
+            "Change the color to lime, then back to red",
+            "Try to mine a recolored carpet of each kind",
             "Do the same in the Glacite Tunnels",
             "Warp to the Hub and back"
           ],
@@ -6696,7 +6816,7 @@
             "Only carpets change, ore looks as before",
             "Note which carpet kinds can be mined",
             "The change is quick, no long stutter",
-            "Hub carpets keep their colours"
+            "Hub carpets keep their colors"
           ],
           "features": [
             "mine-carpets"
@@ -7168,10 +7288,10 @@
         },
         {
           "id": "shulker_colors",
-          "title": "Hideonleaf colour",
+          "title": "Hideonleaf color",
           "where": "Galatea canopy, then Torrhus Canyon",
           "todo": [
-            "Find a Hideonleaf, note its own colour",
+            "Find a Hideonleaf, note its own color",
             "Turn on foraging.shulker_colors",
             "Look from near and far, then from behind leaves",
             "Change hideonleaf to cyan, then to off",
@@ -7179,11 +7299,11 @@
             "Do the same with a Hideonsun in Torrhus Canyon"
           ],
           "judge": [
-            "The shulker changes colour at once",
+            "The shulker changes color at once",
             "Nothing shows through leaves or walls",
             "Critters outline and label still appear",
             "Catching works and counts as before",
-            "Note shulkers that kept their colour"
+            "Note shulkers that kept their color"
           ],
           "features": [
             "forage-shulker"
@@ -7209,6 +7329,8 @@
             "Inputs, owned and output match the menu",
             "Profit and repeats look right",
             "Fusion Box counts after one Confirm",
+            "After a fusion the Fusion Box lists it with both shards",
+            "Second preview counts as many shards as you got",
             "Note Owned lines in Fusion Box and Shard Fusion",
             "Note the full PURE REPTILE line if it shows",
             "Card does not cover the item tooltip"
@@ -7237,6 +7359,7 @@
           "judge": [
             "Levels and to-max match the menu",
             "Cheapest list and costs look right",
+            "A shard you have a buy order for is On order",
             "Syphon line updates the level and owned",
             "Note the chat lines after a mass syphon",
             "Note the Search lore while searching",
@@ -7322,7 +7445,8 @@
           "judge": [
             "Fenced beehive not marked",
             "A full hive in sight reads Ready, a looted one does not",
-            "Looted hive shows a countdown",
+            "A looted hive's countdown matches the text over it",
+            "A hive saying Click to loot! reads Ready",
             "Second click on an empty hive gives no loot count",
             "Ready reminder once",
             "Queen Bee title if it procs",
@@ -7591,7 +7715,7 @@
             "Look at one mark from behind a wall"
           ],
           "judge": [
-            "Each kind boxed in its colour, labels on the nearest",
+            "Each kind boxed in its color, labels on the nearest",
             "Only Sea Lumies with 3 or more pickles boxed",
             "No box shows through walls",
             "Plants far off get a box once in plain sight",
@@ -7731,20 +7855,18 @@
           ],
           "judge": [
             "Countdown matches Tab, one warning per spawn",
-            "Goal time and Sowdust per hour look right",
+            "Goal time looks right",
             "Filter perk matches your item, no line without one"
           ],
           "features": [
             "farm-pest-cooldown",
             "farm-milestone-soon",
-            "farm-season-perk",
-            "farm-sowdust-rate"
+            "farm-season-perk"
           ],
           "enable": [
             "garden.hud",
             "garden.pest_cooldown",
             "garden.milestone_alert",
-            "garden.sowdust",
             "garden.season_perk"
           ],
           "optional": true
@@ -7926,6 +8048,78 @@
             "garden.hud"
           ],
           "optional": true
+        },
+        {
+          "id": "sowdust",
+          "title": "Sowdust and chips",
+          "todo": [
+            "Record with /sbu record and note your Sowdust",
+            "Farm one crop for three minutes, then stand still",
+            "Set Sowdust goal a little above your Sowdust",
+            "Open /chips, hover every chip, level one if you can"
+          ],
+          "judge": [
+            "Sidebar number while farming: full or shortened?",
+            "Sowdust per hour = gain times 20 after 3 minutes",
+            "One line at the goal, none again after a warp",
+            "Chip lore shows the price of the next level"
+          ],
+          "features": [
+            "farm-sowdust-rate"
+          ],
+          "enable": [
+            "garden.sowdust",
+            "garden.farming",
+            "garden.hud"
+          ],
+          "optional": true
+        },
+        {
+          "id": "chips",
+          "title": "Chip prices",
+          "optional": true,
+          "todo": [
+            "Record with /sbu record and open /chips",
+            "Hover a chip below its cap",
+            "Hover a chip at level 10 or 15",
+            "Level one chip if you can"
+          ],
+          "judge": [
+            "The list shows the price from the chip's lore",
+            "Copies agree with the Redeem line",
+            "Green means your Sowdust is enough",
+            "List and card follow after a new level"
+          ],
+          "features": [
+            "farm-chips"
+          ],
+          "enable": [
+            "garden.chips",
+            "garden.sowdust"
+          ]
+        },
+        {
+          "id": "mutations",
+          "title": "Mutation recipes",
+          "optional": true,
+          "todo": [
+            "Open the Mutations Sack and hover a mutation",
+            "Hold Shift on it",
+            "Open the guide with all mutations, hover two",
+            "Type /sbu mutation"
+          ],
+          "judge": [
+            "The recipe agrees with the game's guide",
+            "Your stock under Shift is right",
+            "Guide icons: no recipe twice",
+            "The list names only what you can grow"
+          ],
+          "features": [
+            "farm-mutations"
+          ],
+          "enable": [
+            "garden.mutations"
+          ]
         },
         {
           "id": "visitor_world",
@@ -8664,7 +8858,9 @@
             "Hover a locked party: it names what is missing",
             "Malik's level fits the item. Do not convert it"
           ],
-          "enable": ["dungeons.next_floor"]
+          "enable": [
+            "dungeons.next_floor"
+          ]
         },
         {
           "id": "dungeon_meter",
@@ -9033,8 +9229,14 @@
             "The line for a ready Wish: exact words in chat",
             "Note any step that was wrong or late"
           ],
-          "features": ["dungeon-copilot"],
-          "enable": ["dungeons.boss_guide", "dungeons.copilot", "dungeons.teammates"]
+          "features": [
+            "dungeon-copilot"
+          ],
+          "enable": [
+            "dungeons.boss_guide",
+            "dungeons.copilot",
+            "dungeons.teammates"
+          ]
         },
         {
           "id": "livid",
@@ -9077,7 +9279,7 @@
             "With a Fairy room, compare its door with the real map"
           ],
           "judge": [
-            "Rooms, shapes and colours match the vanilla map",
+            "Rooms, shapes and colors match the vanilla map",
             "Doors: Wither amber and Blood red where the map has them",
             "White/green/✖ states match",
             "Teammate faces in the right rooms, own arrow right",
@@ -9413,6 +9615,7 @@
           "features": [
             "dungeon-terminal-text",
             "dungeon-terminal-color",
+            "dungeon-terminal-melody",
             "dungeon-arrow",
             "dungeon-term-times"
           ],
@@ -9704,7 +9907,7 @@
           "optional": true,
           "todo": [
             "Turn on the Volcano widget in /tab",
-            "Stay 15 minutes, note every status word and its colour",
+            "Stay 15 minutes, note every status word and its color",
             "If it erupts, note chat and fish for a Gusher"
           ],
           "judge": [
@@ -10387,26 +10590,58 @@
           "where": "West Village, then the Mountaintop",
           "optional": true,
           "todo": [
+            "Open the Dreadfarm soul page, walk to the houses",
             "Hit four wooden buttons in one house",
             "Shoot two more with the Blowgun",
             "Leave the Rift, come back and hit one",
             "With little time left: /sbu area Village Plaza",
             "Walk near a Temporal Pillar with a line on",
-            "At the Rose's End pots: /sbu note where to drop"
+            "At the Rose's End pots: /sbu note where to drop",
+            "Click the same button again",
+            "Hit the rest there and follow the line"
           ],
           "judge": [
             "Only counted buttons lose their outline",
             "Does the count go on after leaving",
             "Time a gate asks for against our text",
-            "The line bends around the pillar"
+            "The line bends around the pillar",
+            "Before the first click: no card, no marks",
+            "Each mark sits on a button",
+            "Second click: note whether a chat line comes",
+            "The way leads to the buttons before the soul"
           ],
           "features": [
-            "rift-buttons-soul"
+            "rift-buttons"
           ],
           "enable": [
             "world.enigma_souls",
             "world.rift_time",
-            "world.rift_pillar"
+            "world.rift_pillar",
+            "world.rift_buttons"
+          ]
+        },
+        {
+          "id": "montezuma",
+          "title": "Montezuma's soul",
+          "where": "Rift, a Dead Cat Detector helps",
+          "optional": true,
+          "todo": [
+            "Visit the Rift without holding the Detector",
+            "Hold the Dead Cat Detector and hover it",
+            "Follow the line and click the piece",
+            "Click the same piece again"
+          ],
+          "judge": [
+            "Before the Detector: no card, no marks",
+            "The box sits on the piece, the hint fits",
+            "The count goes up by one, line by line",
+            "Detector lore shows Found: N/9 Soul Pieces"
+          ],
+          "features": [
+            "rift-montezuma"
+          ],
+          "enable": [
+            "world.montezuma"
           ]
         },
         {
@@ -10416,12 +10651,14 @@
           "optional": true,
           "todo": [
             "Hold the Turbomax Vacuum",
+            "Look at a Silverfish, a Spider and a Fly",
             "Vacuum one Silverfish, one Spider and one Fly",
             "Open the Vermin Bin",
             "Open /sblevels then Consumable Items and check the burger",
             "Eat a burger if you have one and read the stacks line"
           ],
           "judge": [
+            "Each vermin has an outline around it, none behind walls",
             "Counts per kind match the vacuum item",
             "The Vermin card follows each vacuum chat line",
             "Burger stacks match the Consumable Items percentage"
@@ -10498,7 +10735,7 @@
             "Defense block gets Break and a line to its mob",
             "Mark goes when the block is broken",
             "Check marks through walls: there must be none",
-            "Note the glass colour and what lapis turns into"
+            "Note the glass color and what lapis turns into"
           ],
           "features": [
             "rift-metal"
@@ -10659,14 +10896,14 @@
           "optional": true,
           "todo": [
             "Wear the Retro-Encabulating Visor",
-            "Hack a terminal and pick its colour",
+            "Hack a terminal and pick its color",
             "Do two more terminals",
             "Hack every other terminal you pass"
           ],
           "judge": [
             "Green mark only on a lined-up button",
             "Clicks and tooltips act as normal",
-            "Note the colour picker item names and lore",
+            "Note the color picker item names and lore",
             "Line says Red terminal done with count",
             "Markers only on unfinished terminals"
           ],
@@ -10783,7 +11020,7 @@
             "Watch it for ten seconds, then step behind a wall",
             "Pick it up",
             "Find a spot with two orbs",
-            "Look at other coloured swirls in the Rift"
+            "Look at other colored swirls in the Rift"
           ],
           "judge": [
             "Only marked swirls fade. The box follows the orb",
@@ -11162,7 +11399,7 @@
             "No guess after the last burrow of a chain",
             "Spade use makes the guess exact when they agree",
             "Note whether arrow dust comes before or after the dug line",
-            "Note the three arrow colours and their distances"
+            "Note the three arrow colors and their distances"
           ],
           "features": [
             "diana-arrow"
@@ -11189,10 +11426,10 @@
           "judge": [
             "Chains count matches the chains you started",
             "Guesses and burrows show the right step, like 2/4",
-            "The last burrow of a chain has the end colour",
+            "The last burrow of a chain has the end color",
             "Finished and failed chains leave the count",
-            "Count survives a lobby change, step labels clear",
-            "Note the exact dig line, the counter colour and spacing",
+            "Burrows and guesses are still true after a lobby change",
+            "Note the exact dig line, the counter color and spacing",
             "Note whether an 8-step chain shows (n/8)"
           ],
           "features": [
@@ -11395,10 +11632,10 @@
         },
         {
           "id": "diana_loot",
-          "title": "Diana loot",
+          "title": "Diana profit",
           "where": "Hub, while Diana is mayor, spade in hand",
           "todo": [
-            "Show the Diana loot card in /sbu hud",
+            "Show the Diana profit card in /sbu hud",
             "Dig 20 burrows",
             "Kill the mobs you dig up",
             "Note a coin burrow and a treasure item",
@@ -11427,7 +11664,7 @@
           "title": "Diana history",
           "where": "Hub, while Diana is mayor",
           "todo": [
-            "Show the Diana loot card in /sbu hud",
+            "Show the Diana profit card in /sbu hud",
             "Dig 10 burrows, then type /sbu diana",
             "Hold the details key and read the rows",
             "Open chat and click the card a few times",
@@ -11436,7 +11673,7 @@
           ],
           "judge": [
             "No card before the command",
-            "This event matches the Diana loot card",
+            "This event matches the Diana profit card",
             "One bar per event, the chosen one stands out",
             "Then and Today both look right",
             "The card closes by itself"
@@ -11770,7 +12007,7 @@
           ],
           "judge": [
             "Only your own Jerry is outlined",
-            "Colour matches the Jerry's colour",
+            "Color matches the Jerry's color",
             "Card arrow points the right way",
             "Hits row changes as you hit (or not)",
             "Note a Blue or Purple tag word for word",
@@ -11803,7 +12040,7 @@
             "hud-death-coins"
           ],
           "enable": [
-            "everyday.bank"
+            "everyday.bank_interest"
           ],
           "optional": true
         },
@@ -12170,7 +12407,7 @@
             "Open your Hunting Box, then every /attributemenu page",
             "/pets: hover a favourite pet, then open Exp Sharing",
             "/wardrobe, Loadouts: hover a full, empty and locked one",
-            "SkyBlock Leveling: open Tasks, then Core"
+            "SkyBlock Leveling: open Tasks, Core, then a task's own page"
           ],
           "judge": [
             "Every panel agrees with its menu",
@@ -12221,7 +12458,7 @@
             "Croesus: hover every chest of one unopened run"
           ],
           "judge": [
-            "Live score against the end screen score",
+            "Dungeon score against the end screen score",
             "The marked Livid is the real one, nobody else vanishes",
             "Goldor timer against his real hits",
             "Score and splits go on after the rejoin",

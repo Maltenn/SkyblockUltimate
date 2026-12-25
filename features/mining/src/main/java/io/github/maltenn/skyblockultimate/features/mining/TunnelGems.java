@@ -19,7 +19,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
-import io.github.maltenn.skyblockultimate.api.world.BlockBroken;
+import io.github.maltenn.skyblockultimate.api.world.BlockMined;
 import io.github.maltenn.skyblockultimate.api.world.GuideLines;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
@@ -154,7 +154,7 @@ public final class TunnelGems implements Feature {
             want();
             refresh();
         });
-        context.on(BlockBroken.class, event -> {
+        context.on(BlockMined.class, event -> {
             if (area != null) player.feet().ifPresent(p -> observe(event.block(), event.position(), p, true));
         });
         context.scheduler().every(4, this::sample);
@@ -162,7 +162,7 @@ public final class TunnelGems implements Feature {
             if (area != null) refresh();
             if (book.changed() && clock.millis() >= nextSave) save();
         });
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Gem veins")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("hud." + ID)
                 .show(Show.WHEN_ACTIVE).activity(NEXT, KNOWN).rows(2)
                 .happening(r -> !r.get(WANTED).orElse("").isEmpty())
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 214))

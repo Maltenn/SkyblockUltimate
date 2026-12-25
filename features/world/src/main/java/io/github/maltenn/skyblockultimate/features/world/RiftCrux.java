@@ -201,7 +201,7 @@ public final class RiftCrux implements Feature {
         here().filter(k -> !k.maxed()).ifPresent(k ->
                 rows.add(Ui.row("Here: " + k.name(), CruxBook.left(k) + " kills left", tone)));
         if (book.synced() >= 0 && clock.millis() - book.synced() >= 86_400_000)
-            rows.add(Ui.hint("Synced " + (clock.millis() - book.synced()) / 3_600_000 + "h ago"));
+            rows.add(Ui.hint("Read " + (clock.millis() - book.synced()) / 3_600_000 + "h ago"));
         if (book.size() == 0) rows.add(Ui.row("Volt 2", "42/50 kills", tone));
         book.sorted().stream().limit(settings.get(HUD_ROWS)).forEach(k -> rows.add(Ui.row(
                 k.name() + " " + k.tier(), k.maxed() ? "maxed" :

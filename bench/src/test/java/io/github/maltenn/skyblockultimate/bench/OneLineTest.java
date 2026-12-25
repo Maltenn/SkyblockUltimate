@@ -220,6 +220,16 @@ class OneLineTest {
         });
     }
 
+    /** A guide for new players, at a step with a place in the Hub. */
+    private Guide newPlayer() {
+        var step = ValueKey.of("world.guides_step", String.class);
+        return guide("world.guides", "Guides", Rank.STARTED, 0x7AA2F7, () -> {
+            game.services().modCommands().run("guides your first dungeon");
+            if (!game.session().values().get(step).orElseThrow().equals("Go to the Dungeon Hub"))
+                game.services().modCommands().run("guides next");
+        });
+    }
+
     /** The guides whose line is drawn now. */
     private List<Guide> drawn(List<Guide> guides) {
         var colors = new HashSet<Integer>();
@@ -342,7 +352,7 @@ class OneLineTest {
         // During Hoppity's Hunt.
         now = SkyblockCalendar.EPOCH_SECOND * 1000 + 700_000;
         warp("hub", new Vec3(54.5, 68, -21.5));
-        var guides = List.of(byHand(), souls(), hotspot(new Vec3(40.5, 68.492, -52.5)), egg(), pig());
+        var guides = List.of(byHand(), souls(), hotspot(new Vec3(40.5, 68.492, -52.5)), newPlayer(), egg(), pig());
         pairs(guides);
         breaksAndWarps(guides.get(2), guides.get(1));
     }
@@ -510,7 +520,8 @@ class OneLineTest {
     void theRift() {
         warp("rift", new Vec3(-44.5, 122, 69.5));
         var enigma = enigma();
-        var guides = List.of(byHand(), enigma);
+        var guides = List.of(byHand(), enigma, guide("world.montezuma", "Montezuma", Rank.STARTED, 0x8FB6FF,
+                () -> chat("You have already found this Montezuma soul piece!")));
         pairs(guides);
         breaksAndWarps(guides.get(0), enigma);
         // Half an hour later nobody looks for souls, unless the player wants them always.
@@ -530,32 +541,33 @@ class OneLineTest {
         assertEquals(List.of(enigma), drawn(guides));
     }
 
-    /** The 56 buttons are led to by the same feature, but from place to place and by another lead. */
     @Test
-    void theButtonsOfTheRift() {
-        // Beside Gunther: at a place itself there is no way left to draw.
-        warp("rift", new Vec3(-69.5, 71, -61.5));
-        var buttons = guide("world.enigma_souls", "EnigmaSouls", Rank.STARTED, 0xBB9AF7,
-                () -> chat("You have hit 1/56 of the wooden buttons!"));
-        var guides = List.of(byHand(), buttons);
+    void theWestVillage() {
+        warp("rift", new Vec3(-79.5, 70, -101.5));
+        var guides = List.of(byHand(), enigma(), buttons());
         pairs(guides);
-        breaksAndWarps(guides.get(0), buttons);
-        // After ten minutes without a button they rest: no soul is led to that the Guide has not shown as missing.
-        line("off");
-        buttons.begin.run();
-        now += 10 * 60_000;
-        game.ticks(40);
-        assertEquals(List.of(), drawn(guides));
-        assertTrue(game.session().values().get(ValueKey.of("world.enigma_buttons", Long.class)).isEmpty());
-        // With one it did show, the line goes over to that.
-        enigma().begin.run();
-        buttons.begin.run();
+        breaksAndWarps(guides.get(2), guides.get(1));
+    }
+
+    private Guide buttons() {
+        return guide("world.rift_buttons", "RiftButtons", Rank.SEARCH, 0xFFD166,
+                () -> chat("You have hit 1/56 of the wooden buttons!"));
+    }
+
+    /** After ten minutes without a button the line goes over to the soul the Guide showed as missing. */
+    @Test
+    void theButtonsGiveTheLineBack() {
+        warp("rift", new Vec3(-79.5, 70, -101.5));
+        var guides = List.of(byHand(), enigma(), buttons());
+        for (var guide : guides) guide.end.run();
+        guides.get(1).begin.run();
+        guides.get(2).begin.run();
         game.ticks(20);
-        assertEquals("Buttons Soul", game.session().values().get(ValueKey.of("world.enigma_nearest", String.class)).orElseThrow());
+        assertEquals(List.of(guides.get(2)), drawn(guides));
         now += 10 * 60_000;
         game.ticks(40);
-        assertEquals(List.of(buttons), drawn(guides));
-        assertTrue(game.session().values().get(ValueKey.of("world.enigma_nearest", String.class)).orElseThrow().contains("Fleespook"));
+        assertEquals(List.of(guides.get(1)), drawn(guides));
+        assertTrue(game.session().values().get(ValueKey.of("world.buttons_hit", Long.class)).isEmpty());
     }
 
     /** A pillar is only looked for in the Rift, and leaving it takes its dangers along. */

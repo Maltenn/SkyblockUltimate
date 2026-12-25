@@ -36,12 +36,12 @@ final class SilverfishMarks {
         if (view.hit) {
             var hit = board.centre(first.hitCell());
             shapes.add(slab(hit, view.next));
-            shapes.add(new Shape.Label(hit.add(0, .35, 0), first.hitBlocked() ? "hit ?" : "hit",
+            shapes.add(new Shape.Label(hit.add(0, .35, 0), first.hitBlocked() ? "Hit from this side" : "Stand here and hit",
                     view.next, false, false));
         }
         var exit = board.centre(view.pushes.getLast().to());
         if (view.pushes.size() > 1) shapes.add(slab(exit, view.next));
-        if (!board.certain()) shapes.add(new Shape.Label(exit.add(0, .75, 0), "?", view.next, false, false));
+        if (!board.certain()) shapes.add(new Shape.Label(exit.add(0, .75, 0), "Not sure", view.next, false, false));
         handle.set(List.copyOf(shapes));
     }
 

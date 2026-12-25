@@ -145,6 +145,15 @@ class PickupLogTest {
         assertEquals(40, values.get(PickupLog.WINDOW).orElseThrow());
     }
 
+    @Test void itemsToLeaveOutByNameOrId() {
+        settings.set(PickupLog.IGNORE, "enchanted coal, ICE");
+        post(new ItemGained("ENCHANTED_COAL", "ENCHANTED_COAL", "Enchanted Coal", 1));
+        post(new ItemGained("ICE", "ICE", "Ice", 1));
+        assertTrue(fired.isEmpty());
+        post(new ItemGained("COAL", "COAL", "Coal", 1));
+        assertEquals(List.of("pickup.item"), fired);
+    }
+
     @Test void sackCompactionReadsAsOneChange() {
         replay.prices().name("OAK_LOG", "Oak Log").npc("OAK_LOG", 2)
                 .name("ENCHANTED_OAK_LOG", "Enchanted Oak Log").npc("ENCHANTED_OAK_LOG", 320);

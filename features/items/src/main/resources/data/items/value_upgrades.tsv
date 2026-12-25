@@ -1,10 +1,14 @@
-# Unverified fields and value shapes. Check with /sbu record before treating as confirmed.
+# Unverified fields and value shapes, except those SkyHanni SkyBlockItemModifierUtils.kt reads (marked in docs/prices.md).
+# Check the rest with /sbu record before treating them as confirmed.
 # group	label	fields	read	item	max	applies
-mods	Art of Peace	art_of_peace|art_of_peace_count	flag	The Art of Peace	1	HELMET|CHESTPLATE|LEGGINGS|BOOTS
+mods	Art of Peace	artOfPeaceApplied|art_of_peace|art_of_peace_count	flag	The Art of Peace	1	HELMET|CHESTPLATE|LEGGINGS|BOOTS
 mods	Farming for Dummies	farming_for_dummies|farming_for_dummies_count	count	Farming for Dummies	5
-mods	Bookworm	bookworm_book|bookworm_book_count|bookworm|bookworm_count	count	Bookworm's Favorite Book	5	VACUUM
+mods	Bookworm	bookworm_books|bookworm_book|bookworm_book_count|bookworm|bookworm_count	count	Bookworm's Favorite Book	5	VACUUM
 mods	Polarvoid	polarvoid|polarvoid_count|polarvoid_book|polarvoid_book_count	count	Polarvoid Book	5	DRILL
-mods	Jalapeno	jalapeno_book|jalapeno_book_count	flag	Jalapeno Book	1
+mods	Jalapeno	jalapeno_count|jalapeno_book|jalapeno_book_count	flag	Jalapeno Book	1
+mods	Wet Book	wet_book_count	count	Wet Book	5
+mods	Overclocker	levelable_overclocks	count	Overclocker 3000	10
+mods	Pocket Sack-in-a-Sack	sack_pss	count	Pocket Sack-in-a-Sack	3
 mods	Mana Disintegrator	mana_disintegrator|mana_disintegrator_count	count	Mana Disintegrator	10
 mods	Wood Singularity	wood_singularity|wood_singularity_count	flag	Wood Singularity	1
 mods	Transmission Tuner	transmission_tuner|transmission_tuner_count|transmission_tuners|tuned_transmission	count	Transmission Tuner	4
@@ -12,6 +16,7 @@ mods	Etherwarp Conduit	ethermerge|etherwarp	flag	Etherwarp Conduit	1
 mods	Etherwarp Merger	ethermerge|etherwarp	flag	Etherwarp Merger	1
 mods	Book of Stats	stats_book|book_of_stats|stats_book_count	flag	Book of Stats	1
 mods	Divan coating	divan_powder_coating|powder_coating|divan_powder_coating_count	flag	Divan Powder Coating	1
+mods	Boosters	booster_tiers|boosters	booster_tiers	id:{value}	8
 scrolls	Necron	ability_scroll|ability_scrolls	item_ids	id:{value}	3
 power	Power	power_ability_scroll|power_scroll	item_id	id:{value}	1
 parts	Engine	drill_part_engine|drill_engine	item_id	id:{value}	1	DRILL

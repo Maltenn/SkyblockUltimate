@@ -33,14 +33,14 @@ public final class CustomProfit implements Feature {
     record Panel(String name, String when, double coins, double rate, long seconds, List<Row> rows, int missing, boolean partial) {
         Element draw(boolean details) {
             var lines = new ArrayList<Element>();
-            String amount = coins > 0 ? Format.shortNumber(coins) + " coins" : "?";
+            String amount = coins > 0 ? Format.shortNumber(coins) + " coins" : "No price";
             lines.add(Ui.hint((when.isEmpty() ? "Before tax" : when + " · Before tax") + Ui.perHour(rate, Format.shortNumber(rate))
-                    + (missing > 0 ? " · " + missing + " unpriced" : "")));
+                    + (missing > 0 ? " · " + missing + " without a price" : "")));
             if (details) {
                 int top = 0;
                 for (Row row : rows) {
                     if (row.value > 0 && ++top > 5) continue;
-                    String value = row.value > 0 ? (row.fallback ? "~" : "") + Format.shortNumber(row.value) : "?";
+                    String value = row.value > 0 ? (row.fallback ? "~" : "") + Format.shortNumber(row.value) : "no price";
                     lines.add(Ui.row(row.name + " ×" + row.count, value));
                 }
                 if (seconds > 0) lines.add(Ui.row("Active", seconds / 60 + "m " + seconds % 60 + "s"));

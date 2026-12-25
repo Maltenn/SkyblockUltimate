@@ -46,6 +46,7 @@ public final class ChocolateShop implements Feature, ItemGuard.Guard {
     private Tracker tracker;
     private Settings settings;
     private Prices prices;
+    private BazaarTax tax;
     private SkyblockState state;
     private InstantSource clock;
     private Triggers triggers;
@@ -78,6 +79,7 @@ public final class ChocolateShop implements Feature, ItemGuard.Guard {
         owner = context.featureId();
         settings = context.service(Settings.class);
         prices = context.service(Prices.class);
+        tax = context.service(BazaarTax.class);
         state = context.service(SkyblockState.class);
         tracker = context.service(Trackers.class).tracker(owner);
         clock = context.service(InstantSource.class);
@@ -96,7 +98,7 @@ public final class ChocolateShop implements Feature, ItemGuard.Guard {
         toBuy = context.own(values.publish(TO_BUY));
         session = COUNTS.of(values);
         blocked.set(session.count);
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Chocolate")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Chocolate value")
                 .placement(Placement.below(Id.of("items.cookie_bits"), 4)).hiddenByDefault()
                 .show(Show.WHEN_ACTIVE).happening(r -> r.get(WORTH).isPresent())
                 .content(r -> r.get(WORTH).map(v -> ChocolateCards.hud(
@@ -115,8 +117,9 @@ public final class ChocolateShop implements Feature, ItemGuard.Guard {
         });
         context.on(GameContextChanged.class, e -> close());
         context.on(PricesUpdated.class, e -> refresh(context));
+        context.own(values.observe(BazaarTax.PERCENT, ignored -> refresh(context)));
         for (var setting : List.of(PANEL, ROWS, SLOT_TEXT, TOOLTIP, WARN_PERCENT, GUARD, GUARD_PERCENT,
-                ESTIMATE_MINUTES, NpcShopProfit.PRICE_MODE, SellMethod.TAX_PERCENT)) {
+                ESTIMATE_MINUTES, NpcShopProfit.PRICE_MODE)) {
             context.own(settings.onChange(setting, ignored -> refresh(context)));
         }
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> identify(id.orElse(null))));
@@ -206,7 +209,7 @@ public final class ChocolateShop implements Feature, ItemGuard.Guard {
 
     private ChocolateRates rates() {
         return new ChocolateRates(prices, new ShopPricer(prices, settings.get(NpcShopProfit.PRICE_MODE),
-                settings.get(SellMethod.TAX_PERCENT)));
+                tax.points()));
     }
 
     private void reprice() {

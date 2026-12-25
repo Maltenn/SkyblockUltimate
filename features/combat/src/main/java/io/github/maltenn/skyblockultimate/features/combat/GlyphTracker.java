@@ -1,6 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
-import io.github.maltenn.skyblockultimate.api.world.BlockBroken;
+import io.github.maltenn.skyblockultimate.api.world.BlockMined;
 import io.github.maltenn.skyblockultimate.api.world.BlockSeen;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
@@ -73,7 +73,7 @@ final class GlyphTracker {
 
     long lifetime() { return timing.lifetime(fallback); }
 
-    void broken(BlockBroken event) {
+    void broken(BlockMined event) {
         if (!BEACON.equals(event.block())) return;
         active.keySet().stream().filter(p -> p.distanceTo(event.position()) <= 1)
                 .min(Comparator.comparingDouble(event.position()::distanceTo))

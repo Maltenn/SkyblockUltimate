@@ -6,7 +6,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
 
-/** The bank's menus and its tab line. No reference mod reads them: every example is from our own recording. */
+/**
+ * The bank's chat lines, menus and tab lines. No reference mod reads the menus: every example there is from our own
+ * recording. Amounts in chat come shortened from 10,000 up ({@code 10.5k}, {@code 519M}).
+ */
 final class BankPatterns {
     private static final String AMOUNT = "[0-9][0-9,]*(?:\\.[0-9]+)?[kMBT]?";
 
@@ -34,7 +37,7 @@ final class BankPatterns {
     static final TextPattern MOST_AT = TextPattern.of("everyday.bank.most_at",
             "\\(With (?<coins>" + AMOUNT + ") balance\\)", "(With 5,160,000,000 balance)", "(With 15,000,000 balance)");
     /** Source: SBU 2026-12-14-menus, Information; VERIFIED */
-    static final TextPattern PROJECTED = TextPattern.of("everyday.bank.projected",
+    static final TextPattern MENU_INTEREST = TextPattern.of("everyday.bank.projected",
             "Projected: (?<coins>" + AMOUNT + ") coins(?: \\([0-9.]+%\\))?",
             "Projected: 812,345.6 coins (0.089%)", "Projected: 123,456.7 coins (0.35%)");
     /** Source: SBU 2026-12-14-menus, Bank Account Upgrades; VERIFIED */
@@ -57,6 +60,30 @@ final class BankPatterns {
     static final TextPattern PIGGY = TextPattern.of("everyday.bank.piggy",
             "Piggy: [0-9].*", "Piggy: 423,085,766", "Piggy: 1,234.5 (-12.5)");
 
+    private static final String COINS = "(?<coins>\\d[\\d,]*(?:\\.\\d+)?[kKmMbB]?) coins?";
+    private static final String NOW = "\\d[\\d,]*(?:\\.\\d+)?[kKmMbB]? coins? ";
+
+    /** Source: SkyHanni ShortenCoins.kt, LocalTransactionLedger BankDetection.kt (solo and co-op wording); OBSERVED */
+    static final TextPattern MOVED = TextPattern.anchored("chat.everyday.bank_moved", " account!",
+            "(?:You have )?(?<way>[Dd]eposited|[Ww]ithdrawn|[Ww]ithdrew) " + COINS
+                    + "! (?:You now have|There's now) " + NOW + "(?:left )?in (?:your|the) account!",
+            "You have withdrawn 10.5k coins! You now have 991.1M coins in your account!",
+            "You have deposited 519M coins! You now have 519M coins in your account!",
+            "Withdrew 1M coins! There's now 518M coins left in the account!",
+            "Deposited 15.7M coins! There's now 47.4M coins in the account!");
+
+    /** Source: SkyHanni ChatFilter.kt, LocalTransactionLedger BankInterestDetection.kt; OBSERVED */
+    static final TextPattern INTEREST = TextPattern.anchored("chat.everyday.bank_interest", " as interest in your ",
+            "(?:You have just received|(?<away>Since you've been away you earned)) " + COINS
+                    + " as interest in your (?<account>personal|co-op) bank account!",
+            "You have just received 0 coins as interest in your personal bank account!",
+            "You have just received 812,345 coins as interest in your co-op bank account!",
+            "Since you've been away you earned 1.2M coins as interest in your personal bank account!");
+
+    /** Source: recording 2026-12-14-menus (tab), SkyHanni TabWidget.kt; VERIFIED */
+    static final TextPattern TAB_INTEREST = TextPattern.of("tab.everyday.bank_interest",
+            "[^()]+\\((?<coins>\\d[\\d,]*(?:\\.\\d+)?[kKmMbB]?)\\)", "15 Hours (812.3k)", "14 Hours (12.1k)");
+
     private BankPatterns() {}
 
     static Matcher find(TextPattern pattern, MenuItem item) {
@@ -67,18 +94,28 @@ final class BankPatterns {
         return null;
     }
 
-    /** {@code 12,345,678.9}, {@code 5.2B}; -1 for the dots Hypixel shows while it loads a balance. */
+    /** Coins of a full or shortened amount; -1 for the dots Hypixel shows while it loads a balance. */
     static double coins(String text) {
-        if (text == null || text.startsWith(".")) return -1;
+        if (text == null || text.isEmpty() || text.startsWith(".")) return -1;
+        double unit = unit(text);
         String digits = text.replace(",", "");
-        double unit = switch (digits.charAt(digits.length() - 1)) {
-            case 'k' -> 1e3;
-            case 'M' -> 1e6;
-            case 'B' -> 1e9;
+        return Double.parseDouble(unit == 1 ? digits : digits.substring(0, digits.length() - 1)) * unit;
+    }
+
+    /** How far the real amount may lie from the shown one: a tenth of its unit, or a coin of rounding. */
+    static double slack(String text) {
+        double unit = unit(text);
+        return unit == 1 ? 1 : unit / 10 + 1;
+    }
+
+    private static double unit(String text) {
+        return text.isEmpty() ? 1 : switch (text.charAt(text.length() - 1)) {
+            case 'k', 'K' -> 1e3;
+            case 'm', 'M' -> 1e6;
+            case 'b', 'B' -> 1e9;
             case 'T' -> 1e12;
             default -> 1;
         };
-        return Double.parseDouble(unit == 1 ? digits : digits.substring(0, digits.length() - 1)) * unit;
     }
 
     static double limit(MenuItem item) {

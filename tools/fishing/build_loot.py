@@ -1,6 +1,7 @@
-"""Builds features/fishing/src/main/resources/data/fishing/fishing_loot.csv from a SkyHanni-REPO checkout (MIT).
+"""Builds features/fishing/src/main/resources/data/fishing/fishing_loot.csv from a Feesh checkout (Apache-2.0) and a
+SkyHanni-REPO checkout (MIT).
 
-    python tools/fishing/build_loot.py <SkyHanni-REPO folder> <its commit>
+    python tools/fishing/build_loot.py <Feesh folder> <its commit> <SkyHanni-REPO folder> <its commit>
 """
 import json
 import re
@@ -8,28 +9,20 @@ import sys
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parents[2] / "features/fishing/src/main/resources/data/fishing/fishing_loot.csv"
+CONSTANTS = "src/main/kotlin/com/github/sleepypanda/feesh/constants"
 
-# Read elsewhere: coins and shards from their catch line, trophy fish from trophy_fish.csv. Frogs are given to the
-# Trophy Frogs menu, Kuudra keys have no price, and a bottle that fills up was in the inventory before.
-SKIP = re.compile(r"SKYBLOCK_COIN|ATTRIBUTE_SHARD_.*|KUUDRA_.*TIER_KEY|\w+_IN_A_BOTTLE")
+# Bait comes back by refund and shows beside the rod, so it only counts when a catch line names it. Coins have no id,
+# shards and Trophy Frogs come from Feesh, trophy fish from trophy_fish.csv, and a bottle that fills up was in the
+# inventory before.
+SKIP = re.compile(r"SKYBLOCK_COIN|ATTRIBUTE_SHARD_.*|\w+_IN_A_BOTTLE|\w+_BAIT")
 SKIP_CATEGORIES = ("Trophy Fish", "Trophy Frog")
 
-# Ours, not in their list.
-EXTRA = """LILY_PAD INK_SACK:0 WET_SPONGE MAGMA_FISH_GOLD MAGMA_FISH_DIAMOND
-FISH_BAIT LIGHT_BAIT DARK_BAIT SPIKED_BAIT SPOOKY_BAIT BABY_YETI;1 BABY_YETI;2 FLYING_FISH;0 FLYING_FISH;1
-MEGALODON;0 MEGALODON;1 MEGALODON;2""".split()
+# Ours, in neither list.
+EXTRA = """LILY_PAD INK_SACK:0 WET_SPONGE MAGMA_FISH_GOLD MAGMA_FISH_DIAMOND EMPEROR_SKULL HYDRA_HEAD SHREDDER""".split()
 
-# Not in their list either: ids Feesh counts live (constants/FishingProfitDrops.kt).
-EXTRA += """DYE_MIDNIGHT DYE_PERIWINKLE MOB_THE_FISH WORM_THE_FISH BOX_OF_JUNK SEA_BRINE SPECKLED_TEACUP WINTER_WATER_ORB
-TIDAL_RUNE;1 GENERATOR_UPGRADE_STONE_LILY_PAD_12 ENCHANTED_SHARK_FIN ENCHANTED_COOKED_SALMON""".split()
-EXTRA_COMMON = """SULPHUR ENCHANTED_GUNPOWDER GLOWSTONE_DUST REDSTONE ENCHANTED_REDSTONE ENCHANTED_COAL_BLOCK
-ENCHANTED_BONE_BLOCK ENCHANTED_IRON_BLOCK ENCHANTED_RABBIT_HIDE ENCHANTED_SNOW_BLOCK PUMPKIN ENCHANTED_PUMPKIN
-POLISHED_PUMPKIN PUMPKIN_GUTS PET_ITEM_COMBAT_SKILL_BOOST_EPIC PET_ITEM_FORAGING_SKILL_BOOST_UNCOMMON FLAWED_AMBER_GEM
-FINE_AMBER_GEM FINE_JADE_GEM FINE_AMETHYST_GEM FINE_SAPPHIRE_GEM""".split()
-
-# What the rod itself brings up all the time.
-FISH = re.compile(r"(ENCHANTED_)?(RAW_FISH(:\d)?|RAW_SALMON|COOKED_(FISH|SALMON)|PUFFERFISH|CLOWNFISH|PRISMARINE_\w+|(WET_)?SPONGE"
-                  r"|INK_SACK(:0)?|WATER_LILY)|LILY_PAD|MAGMA_FISH(_\w+)?|LOTUS(_\w+)?|CHUM|\w+_BAIT")
+# What the rod itself brings up all the time, and what is only told in the moment it is caught.
+FISH = re.compile(r"(ENCHANTED_)?(RAW_FISH(:\d)?|RAW_SALMON|COOKED_FISH|COOKED_SALMON|PUFFERFISH|CLOWNFISH|PRISMARINE_\w+"
+                  r"|(WET_)?SPONGE|INK_SACK(:0)?|WATER_LILY)|LILY_PAD|MAGMA_FISH(_\w+)?|LOTUS(_\w+)?|CHUM|SHARD_\w+")
 
 # Drops that are used up or salvaged. Their Auction House listings ask many times what anybody pays.
 GEAR = set("""SLUG_BOOTS MOOGMA_LEGGINGS FLAMING_CHESTPLATE TAURUS_HELMET BLADE_OF_THE_VOLCANO STAFF_OF_THE_VOLCANO
@@ -53,46 +46,86 @@ PURPLE_CANDY SOUL_FRAGMENT ROUGH_AMBER_GEM HARD_STONE ROUGH_SAPPHIRE_GEM ROUGH_T
 FLAWED_AMETHYST_GEM FLAWED_SAPPHIRE_GEM ROUGH_JADE_GEM FLAWED_JADE_GEM ENCHANTED_MITHRIL MITHRIL_ORE
 ENCHANTED_RAW_CHICKEN RAW_CHICKEN SLIME_BALL ENCHANTED_SLIME_BALL ENCHANTED_SLIME_BLOCK ENCHANTED_JUNGLE_LOG
 ENCHANTED_CLAY_BLOCK GOLD_INGOT ENCHANTED_GOLD_BLOCK FROGCOIN HELIX_LOG ENCHANTED_HELIX_LOG RUBY_VEILSHROOM
-ENCHANTED_RUBY_VEILSHROOM WATER_HYACINTH SUBLIME_SILK DISTANT_ECHO VEILSHROOM_BUNCH MIRIA_COUPON""".split())
+ENCHANTED_RUBY_VEILSHROOM WATER_HYACINTH SUBLIME_SILK DISTANT_ECHO VEILSHROOM_BUNCH MIRIA_COUPON
+SULPHUR REDSTONE ENCHANTED_REDSTONE ENCHANTED_GUNPOWDER GLOWSTONE_DUST ENCHANTED_BONE_BLOCK ENCHANTED_COAL_BLOCK
+ENCHANTED_IRON_BLOCK PUMPKIN ENCHANTED_PUMPKIN POLISHED_PUMPKIN PUMPKIN_GUTS ENCHANTED_RABBIT_HIDE ENCHANTED_SNOW_BLOCK
+FLAWED_AMBER_GEM FINE_AMBER_GEM FINE_AMETHYST_GEM FINE_JADE_GEM FINE_SAPPHIRE_GEM CARNIVAL_TICKET KUUDRA_TIER_KEY
+KUUDRA_HOT_TIER_KEY KUUDRA_BURNING_TIER_KEY KUUDRA_FIERY_TIER_KEY KUUDRA_INFERNAL_TIER_KEY
+PET_ITEM_COMBAT_SKILL_BOOST_EPIC PET_ITEM_FORAGING_SKILL_BOOST_UNCOMMON""".split())
 
 PETS = ("GUARDIAN", "FLYING_FISH", "SQUID", "MEGALODON", "BABY_YETI")
-RUNES = ("MUSIC_RUNE",)
+RUNES = ("MUSIC_RUNE", "TIDAL_RUNE")
+
+
+def field(block, name):
+    found = re.search(rf"^\s*{name} = (.*?),?\s*(?://.*)?$", block, re.M)
+    return found[1].strip('"') if found else ""
+
+
+def feesh(folder):
+    """Name, trade-in item and its count by price key, and the frogs' keys."""
+    rows = {}
+    drops = (folder / "FishingProfitDrops.kt").read_text(encoding="utf-8")
+    for block in re.split(r"\n\s+FishingProfitDropInfo\(\n", drops)[1:]:
+        item, name = field(block, "itemId"), field(block, "itemName")
+        # Trophies have their own catalogue, and the ignored ones are not pickups.
+        if not re.fullmatch(r"[A-Z0-9_:;]+", item) or "BAIT_CATEGORY" in block or field(block, "ignoreItemPickup"):
+            continue
+        rows[item] = (re.sub(r"^\[Lvl 1] | \(COMMON\)$", "", name), "", "")
+    frogs = {}
+    source = (folder / "TrophyFrogs.kt").read_text(encoding="utf-8")
+    for block in re.split(r"= TrophyFrogInfo\(\n", source)[1:]:
+        frogs[field(block, "itemId")] = (field(block, "itemName"), "LOTUS", field(block, "amountOfLotus"))
+    return rows | frogs, set(frogs)
 
 
 def key(neu):
-    """Their id in the form of our price keys."""
+    """SkyHanni's id in the form of our price keys."""
     name, sep, level = neu.partition(";")
     if sep and name not in PETS + RUNES:
         return f"ENCHANTMENT_{name}_{level}"
     return re.sub(r"-(\d+)$", r":\1", neu)
 
 
-def kind(item):
-    if FISH.fullmatch(item):
+def skyhanni(folder):
+    source = json.loads((folder / "constants/FishingProfitItems.json").read_text(encoding="utf-8"))
+    return {key(item) for category, ids in source["categories"].items() if category not in SKIP_CATEGORIES
+            for item in ids if not SKIP.fullmatch(item)}
+
+
+def kind(item, frogs):
+    if item in frogs or FISH.fullmatch(item):
         return "fish"
     if item in GEAR:
         return "gear"
-    return "common" if item in COMMON or item in EXTRA_COMMON else "drop"
+    return "common" if item in COMMON else "drop"
 
 
 def main():
-    source = json.loads((Path(sys.argv[1]) / "constants/FishingProfitItems.json").read_text(encoding="utf-8"))
-    items = {key(item) for category, ids in source["categories"].items() if category not in SKIP_CATEGORIES
-             for item in ids if not SKIP.fullmatch(item)}
-    unknown = (GEAR | COMMON) - items
+    rows, frogs = feesh(Path(sys.argv[1]) / CONSTANTS)
+    for item in skyhanni(Path(sys.argv[3])) | set(EXTRA):
+        rows.setdefault(item, ("", "", ""))
+    unknown = (GEAR | COMMON) - set(rows)
     if unknown:
-        raise ValueError(f"no longer in their list: {sorted(unknown)}")
+        raise SystemExit(f"No longer in their lists: {sorted(unknown)}")
     lines = [
-        "# What fishing brings in, by price key.",
-        "# From tools/fishing/build_loot.py: SkyHanni-REPO, https://github.com/SkyHanniStudios/SkyHanni-REPO,",
-        f"# constants/FishingProfitItems.json, commit {sys.argv[2]}, MIT, Copyright (c) 2022 hannibal2,",
-        "# text in fishing_places.LICENSE.txt.",
-        "# Changed: our price keys, the kinds, items added; without coins, shards, trophy fish, frogs, bottles and Kuudra keys.",
+        "# What fishing brings in, by price key. worth_id and worth_count say what it is traded in for.",
+        "# From tools/fishing/build_loot.py, two lists joined:",
+        "# Feesh, https://github.com/Sleepy-Panda/Feesh, constants/FishingProfitDrops.kt and TrophyFrogs.kt,",
+        f"# commit {sys.argv[2]}, Apache-2.0, text in fishing_loot.LICENSE.txt;",
+        "# SkyHanni-REPO, https://github.com/SkyHanniStudios/SkyHanni-REPO, constants/FishingProfitItems.json,",
+        f"# commit {sys.argv[4]}, MIT, Copyright (c) 2022 hannibal2, text in fishing_places.LICENSE.txt.",
+        "# Changed: only these columns, our price keys, the kinds, a few items added; without baits, coins, trophy fish,",
+        "# bottles and what Feesh counts from chat alone. A row without a name is not in Feesh.",
         "# Not checked in the game by us yet, and there may be more.",
-        "key,kind"]
-    lines += [f"{item},{kind(item)}" for item in sorted(items | set(EXTRA + EXTRA_COMMON))]
+        "id,name,kind,worth_id,worth_count"]
+    for item, (name, worth, count) in sorted(rows.items()):
+        row = (item, name, kind(item, frogs), worth, count)
+        if any("," in value for value in row) or bool(worth) != bool(count):
+            raise SystemExit(f"Bad row {row}")
+        lines.append(",".join(row))
     OUT.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
-    print(len(lines) - 7, "items")
+    print(len(rows), "items")
 
 
 if __name__ == "__main__":

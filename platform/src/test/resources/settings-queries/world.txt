@@ -78,6 +78,11 @@ bacte tentacles > world.rift_bacte
 bacte boss fight > world.rift_bacte
 agaricus cap > world.rift_agaricus
 rift mushroom timer > world.rift_agaricus
+montezuma > world.montezuma
+dead cat detector > world.montezuma
+cat soul pieces rift > world.montezuma
+wooden buttons rift > world.rift_buttons
+button enigma soul > world.rift_buttons
 berberis solver > world.rift_berberis
 wilted berberis farming > world.rift_berberis
 blobbercyst > world.rift_blobbercysts
@@ -109,10 +114,11 @@ rift timer > world.rift_time
 rift zone minimum time > world.rift_time
 temporal pillar > world.rift_pillar
 avoid big enderman in the rift > world.rift_pillar
-wooden buttons soul > world.enigma_souls
+wooden buttons soul > world.rift_buttons
 timite aging > world.rift_timite
 obsolite timer > world.rift_timite
 split or steal cooldown > world.rift_ubik
+highlight vermin > world.rift_vermin
 turbomax vermin vacuum > world.rift_vermin
 spiders silverfish bin rift > world.rift_vermin
 volt lightning strike > world.rift_volt
@@ -137,3 +143,31 @@ spade reminder sound > world.diana_burrows
 shiny pig > world.shiny_pigs
 year of the pig > world.shiny_pigs
 shiny orb > world.shiny_pigs
+get me to the blacksmith > world.areas
+outline around the block im looking at > world.block_outline
+send my position to the party > world.coord_share
+burrow guess arrow > world.diana_burrows
+hub is getting full of strangers > world.diana_lobby
+how much did i make from diana > world.diana_loot
+minos inquisitor spawned > world.diana_rare
+mythological ritual drop chance > world.diana_rates
+fastest inquisitor kill > world.diana_times
+is my crown maxed > world.diana_crown
+what should i upgrade for diana > world.diana_gear
+missing enigma souls > world.enigma_souls
+arrow to waypoint > world.guide_line
+hoppity phone call > world.hoppity_call
+eggs left today > world.hoppity_eggs
+skytils waypoints > world.ordered_route
+where do i jump in the mirrorverse > world.mirror_routes
+time left before i get kicked from the rift > world.rift_time
+rift vampire effigies > world.rift_effigies
+pathfinding > world.walked_paths
+guide line goes through walls > world.walked_paths
+which warp do i use > world.warp_suggest
+import waypoints > world.waypoints
+beacon too bright > world.waypoint_style
+volt ring > world.rift_volt
+beginner tutorial > world.guides
+how to start skyblock > world.guides
+new player guide > world.guides

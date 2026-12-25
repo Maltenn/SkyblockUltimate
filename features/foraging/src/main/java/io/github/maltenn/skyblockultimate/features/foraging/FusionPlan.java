@@ -26,7 +26,10 @@ final class FusionPlan {
                     : OptionalLong.of(stock.owned.getAsLong() / required);
         }
     }
-    record Preview(List<Ingredient> inputs, Optional<Stock> output, Value value, OptionalLong repeats) {
+    /** @param makes shards one fusion gives, or 0 when the player never did this fusion */
+    record Preview(List<Ingredient> inputs, Optional<Stock> output, Value value, OptionalLong repeats, int makes) {
+        int gain() { return Math.max(1, makes); }
+
         OptionalLong all() {
             return repeats.isPresent() && value.profit().isPresent()
                     ? OptionalLong.of(repeats.getAsLong() * value.profit().getAsLong()) : OptionalLong.empty();
@@ -53,7 +56,7 @@ final class FusionPlan {
         var coverage = box.coverage(now);
         complete = coverage.complete();
         noBox = coverage.pages() == 0;
-        age = coverage.minutes() >= staleHours * 60 ? "box " + coverage.minutes() / 60 + "h ago" : "";
+        age = coverage.minutes() >= staleHours * 60 ? "Hunting Box read " + coverage.minutes() / 60 + "h ago" : "";
         noMarket = prices.valuation() == Valuation.NPC;
         price = noMarket || source.equals("none") ? id -> OptionalDouble.empty()
                 : source.equals("sell_order") ? prices::bazaarBuy : prices::bazaarSell;
@@ -67,6 +70,18 @@ final class FusionPlan {
         box.totals(id -> OptionalDouble.empty(), new BoxBook.Rules(0, "", false, true))
                 .rows().forEach(row -> rows.put(row.shard().id(), row));
         return rows;
+    }
+
+    /** The page's own icon of a shard. A page is short, and only a few fusions are known. */
+    private static FusionRead.Icon onPage(List<FusionRead.Icon> icons, FusionRead.Icon shard) {
+        for (var icon : icons) if (icon.name().equals(shard.name())) return icon;
+        return shard;
+    }
+
+    /** From the saved box, or -1 when it does not know this shard. */
+    private long stored(String id) {
+        var row = rows.get(id);
+        return row == null ? -1 : Math.max(0, row.amount() + book.delta(id));
     }
 
     Stock stock(FusionRead.Icon icon, boolean fresh) {
@@ -115,6 +130,33 @@ final class FusionPlan {
         var output = plan.output().map(o -> stock(new FusionRead.Icon(-1, o.name(), OptionalLong.empty()), o.fresh()));
         var repeats = inputs.stream().anyMatch(i -> i.repeats().isEmpty()) ? OptionalLong.empty()
                 : inputs.stream().mapToLong(i -> i.repeats().orElseThrow()).min();
-        return new Preview(inputs, output, value(plan.inputs(), plan.output().map(FusionRead.Output::name), 1), repeats);
+        var name = plan.output().map(FusionRead.Output::name);
+        int makes = name.flatMap(o -> book.recipe(plan.inputs(), o)).map(FusionBook.Recipe::count).orElse(0);
+        return new Preview(inputs, output, value(plan.inputs(), name, Math.max(1, makes)), repeats, makes);
+    }
+
+    /**
+     * Known fusions the stock allows now, best first: by what all repeats earn, or without a market by whether the
+     * result still has a level to gain. A fusion that loses coins is not worth a line.
+     *
+     * @param icons shards on the open page, whose own counts win over the saved box
+     */
+    List<Preview> again(List<FusionRead.Icon> icons) {
+        var found = new ArrayList<Preview>();
+        for (var recipe : book.recipes()) {
+            var inputs = new ArrayList<FusionRead.Input>(2);
+            for (var i : recipe.inputs()) {
+                var icon = onPage(icons, i.icon());
+                long owned = icon.owned().orElseGet(() -> stored(i.icon().id()));
+                if (owned >= i.required()) inputs.add(new FusionRead.Input(icon, i.required()));
+            }
+            if (inputs.size() < recipe.inputs().size()) continue;
+            var preview = preview(new FusionRead.Plan(inputs, Optional.of(new FusionRead.Output(recipe.output(), false))));
+            if (preview.repeats().orElse(0) > 0 && (pricing ? preview.value().profit().orElse(0) > 0
+                    : preview.output().flatMap(Stock::attribute).filter(BoxShard::maxed).isEmpty())) found.add(preview);
+        }
+        found.sort(Comparator.comparingLong((Preview p) -> pricing ? p.all().orElse(0) : p.repeats().orElse(0)).reversed()
+                .thenComparing(p -> p.output().orElseThrow().icon().name()));
+        return found;
     }
 }

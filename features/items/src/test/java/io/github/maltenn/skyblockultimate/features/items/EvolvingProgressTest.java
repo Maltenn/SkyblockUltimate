@@ -110,7 +110,7 @@ class EvolvingProgressTest {
         held.set(drill(156004));
         now = now.plusSeconds(240);
         held.set(drill(160004));
-        assertEquals(List.of(new TooltipLine("Compact VIII: 339,996 blocks left · ~5h 40m at 60k/h · X in ~14h",
+        assertEquals(List.of(new TooltipLine("Compact VIII: 339,996 blocks left · ~5h 40m at 60k/h · level X in ~14h",
                 TooltipLine.GRAY).asDetail()), tips.lines(drill(160004)));
         assertEquals("compact", values.get(HELD_STACKING_ENCHANT).orElseThrow());
         assertEquals(160004L, values.get(HELD_STACKING_COUNT).orElseThrow());
@@ -200,7 +200,7 @@ class EvolvingProgressTest {
         carry(done);
         carry(done);
         assertEquals(List.of(Map.of("item", "DARK_CACAO_TRUFFLE", "held", 1080000L)), ready);
-        assertEquals(List.of("title Truffle ready", "sound PING"), game.alerts());
+        assertEquals(List.of("title Truffle can evolve", "sound PING"), game.alerts());
         carry();
         assertTrue(values.get(EVOLVING_ITEMS).isEmpty());
     }

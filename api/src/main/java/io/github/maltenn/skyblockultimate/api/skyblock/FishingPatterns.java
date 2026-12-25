@@ -51,6 +51,5 @@ public final class FishingPatterns {
             "\uE025 GOOD CATCH! You caught Solar Shard!", "\uE025 OUTSTANDING CATCH! You caught a Giant Water Bug Shard x7!",
             "\uE025 GOOD CATCH! You caught an Ember Shard x2!", "♪ MUSICAL CATCH! You caught a Music Disc - Cat!",
             "\uE025 GOOD JUNK CATCH! You caught a Rusty Coin!",
-            // From a Pocket Black Hole, not a rod.
-            "You caught a Sea Archer Shard!", "You caught x4 Carrot King Shards!");
+            "You caught x4 Carrot King Shards!", "You caught x2 Loch Emperor Shards!");
 }

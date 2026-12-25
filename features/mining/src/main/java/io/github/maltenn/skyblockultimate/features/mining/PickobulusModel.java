@@ -47,7 +47,7 @@ record PickobulusModel(String mode, String area, boolean tunnels, boolean unrest
     Estimate estimate(BlockCube cube, Map<String, Integer> weights) {
         var names = new HashMap<String, Integer>();
         var positions = new ArrayList<Vec3>();
-        long pity = 0;
+        long pity = 0; // Blocks from a blast count half (docs/game/mining.md, SkyHanni).
         for (var block : cube.visible()) {
             String id = block.block();
             if (!breakable(id)) continue;
@@ -57,17 +57,16 @@ record PickobulusModel(String mode, String area, boolean tunnels, boolean unrest
             String name = row == null ? "Other" : row.name();
             names.merge(name, 1, Integer::sum);
             if (tunnels && row != null) {
-                String key = switch (row.category()) {
-                    case MITHRIL -> "Mithril";
-                    case GEMSTONE -> "Gemstone";
-                    default -> name;
+                pity += switch (row.category()) {
+                    case MITHRIL -> weights.getOrDefault("Mithril", 0);
+                    case GEMSTONE -> PityModel.gemWeight(weights, row.gem().orElseThrow());
+                    default -> weights.getOrDefault(name, 0);
                 };
-                pity += weights.getOrDefault(key, 0);
             }
         }
         var materials = names.entrySet().stream().map(e -> new Material(e.getKey(), e.getValue()))
                 .sorted(Comparator.comparingInt(Material::count).reversed().thenComparing(Material::name))
                 .limit(3).toList();
-        return new Estimate(positions.size(), materials, tunnels ? pity : null, List.copyOf(positions));
+        return new Estimate(positions.size(), materials, tunnels ? Math.ceilDiv(pity, 2) : null, List.copyOf(positions));
     }
 }

@@ -17,6 +17,7 @@ import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
+import io.github.maltenn.skyblockultimate.api.price.BuyOrders;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -67,6 +68,7 @@ public final class BazaarWatch implements Feature {
     public static final ValueKey<Long> COINS = ValueKey.of("items.bazaar_orders_coins", Long.class);
     public static final ValueKey<Long> OFFER_VALUE = ValueKey.of("items.bazaar_orders_offer_value", Long.class);
     public static final ValueKey<Long> READ_HOURS = ValueKey.of("items.bazaar_orders_read_hours", Long.class);
+    static final ValueKey<BuyOrders> BUYING = ValueKey.of("items.bazaar_buy_orders", BuyOrders.class);
     private static final ValueKey<OrderCard> CARD = ValueKey.of(ID + ".card", OrderCard.class);
     private static final ValueKey<Boolean> SHOW = ValueKey.of(ID + ".happening", Boolean.class);
 
@@ -84,6 +86,7 @@ public final class BazaarWatch implements Feature {
     private SkyblockState state;
     private ValuePublisher<Long> open, claimable, outbid, stale, coins, offers, read;
     private ValuePublisher<OrderCard> card;
+    private ValuePublisher<BuyOrders> buying;
     private ValuePublisher<Boolean> happening;
     private OrderBook book = new OrderBook();
     private String profile, saved;
@@ -108,8 +111,9 @@ public final class BazaarWatch implements Feature {
         offers = context.own(values.publish(OFFER_VALUE));
         read = context.own(values.publish(READ_HOURS));
         card = context.own(values.publish(CARD));
+        buying = context.own(values.publish(BUYING));
         happening = context.own(values.publish(SHOW));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Orders")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Bazaar orders")
                 .placement(Placement.below(Id.of("everyday.auctions"), 4))
                 .show(Show.WHEN_ACTIVE).happening(r -> r.get(SHOW).orElse(false))
                 .content(r -> r.get(CARD).map(OrderCard::draw).orElse(Element.EMPTY))
@@ -141,6 +145,7 @@ public final class BazaarWatch implements Feature {
         recentUntil = 0;
         for (var value : List.of(open, claimable, outbid, stale, coins, offers, read)) value.clear();
         card.clear();
+        buying.clear();
         happening.clear();
     }
 
@@ -152,7 +157,7 @@ public final class BazaarWatch implements Feature {
         saved = OrderCodec.encode(book);
         long now = clock.millis();
         long ready = book.totals(now, settings.get(STALE_HOURS)).claimable();
-        if (joined.add(id) && ready > 0 && settings.get(REMIND_ON_JOIN)) alert("Orders ready · " + ready);
+        if (joined.add(id) && ready > 0 && settings.get(REMIND_ON_JOIN)) alert(ready + (ready == 1 ? " Bazaar order" : " Bazaar orders") + " ready to claim");
         for (Pending event : pending) {
             if (now - event.at() <= 120000) apply(event.match(), event.at());
         }
@@ -202,7 +207,7 @@ public final class BazaarWatch implements Feature {
         if (pattern.equals(OrderPatterns.SETUP) || pattern.equals(OrderPatterns.NOTICE)) {
             boolean buy = match.group("side").equalsIgnoreCase("Buy Order");
             if (pattern.equals(OrderPatterns.SETUP)) {
-                book.setup(buy, item, amount, number(match.group("coins")), now);
+                book.setup(buy, item, amount, number(match.group("coins")), now).placed = true;
             } else {
                 filled(book.filled(buy, item, amount, now));
             }
@@ -241,7 +246,7 @@ public final class BazaarWatch implements Feature {
             if (settings.get(ALERT_OUTBID) && (o.beatenAlertAt < 0
                     || now - o.beatenAlertAt >= settings.get(OUTBID_COOLDOWN) * 60000)) {
                 o.beatenAlertAt = now;
-                messages.add((o.buy ? "Outbid" : "Undercut") + " · " + o.product + " · top " + Format.coins(o.best));
+                messages.add((o.buy ? "Outbid" : "Undercut") + " · " + o.product + " · best price now " + Format.coins(o.best));
             }
         }
         alert(messages);
@@ -259,15 +264,16 @@ public final class BazaarWatch implements Feature {
                 long hours = (now - o.progressAt) / HOUR;
                 triggers.fire(Id.of("items.bazaar_order_stale"), Map.of("side", o.side(), "item", o.product,
                         "hours", hours));
-                if (settings.get(ALERT_STALE)) messages.add("No progress · " + o.product + " · " + hours + "h");
+                if (settings.get(ALERT_STALE)) messages.add("No progress for " + hours + "h · " + o.product);
             }
             if (!o.alertedExpiry && o.expiring(now, settings.get(EXPIRE_WARN_HOURS))) {
                 o.alertedExpiry = true;
                 long left = Math.max(0, o.expiresAt - now);
                 triggers.fire(Id.of("items.bazaar_order_expiring"), Map.of("side", o.side(), "item", o.product,
                         "hours_left", left / HOUR));
-                messages.add((o.estimated ? "Estimated · " : "") + o.product
-                        + (left == 0 ? " expired" : " expires in " + OrderCard.age(left)));
+                messages.add(o.product + (o.buy ? " buy order" : " sell offer") + (left == 0
+                        ? o.estimated ? " probably expired" : " expired"
+                        : (o.estimated ? " expires in about " : " expires in ") + OrderCard.age(left)));
             }
         }
         alert(messages);
@@ -302,6 +308,8 @@ public final class BazaarWatch implements Feature {
         stale.set(totals.stale());
         coins.set(totals.coins());
         offers.set(totals.offers());
+        if (book.unsure) buying.clear();
+        else buying.set(new BuyOrders(book.buying(now)));
         if (book.lastSync < 0) read.clear();
         else read.set(Math.max(0, now - book.lastSync) / HOUR);
         boolean visible = settings.get(HUD);

@@ -101,7 +101,25 @@ class BurrowTrackerTest {
         assertTrue(tracker.expire(top, -1, 5000).isEmpty());
         assertTrue(tracker.expire(top, 5000, 7999).isEmpty());
         assertTrue(tracker.expire(top.add(29, 0, 0), 5000, 8000).isEmpty());
-        assertEquals("gone", tracker.expire(top, 5000, 8100).getFirst().reason());
+        assertTrue(tracker.expire(top, 5000, 8100).isEmpty(), "just back in range");
+        assertTrue(tracker.expire(top, 5000, 11099).isEmpty());
+        assertEquals("gone", tracker.expire(top, 5000, 11100).getFirst().reason());
+    }
+
+    @Test
+    void anotherLobbyKeepsFindsAndForgetsHalfSeenOnes() {
+        pair(top, 0);
+        puff(ENCHANT, top.add(8, 0, 0), 600);
+        assertTrue(tracker.expire(top, 600, 600).isEmpty());
+        tracker.leave();
+        puff(ENCHANT, top.add(8, 0, 0), 1200);
+        assertEquals(1, tracker.burrows().size());
+        // The next lobby shows it again, or it goes after three seconds beside it.
+        assertTrue(tracker.expire(top, 60_000, 63_000).isEmpty());
+        assertEquals("gone", tracker.expire(top, 60_000, 66_000).getFirst().reason());
+        pair(top, 70_000);
+        tracker.leave();
+        assertEquals("gone", tracker.expire(top.add(300, 0, 0), -1, 70_500 + BurrowTracker.KEEP).getFirst().reason());
     }
 
     @Test

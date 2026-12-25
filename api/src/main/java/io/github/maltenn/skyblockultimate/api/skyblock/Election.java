@@ -7,11 +7,43 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /** Client-thread view of Hypixel's public election resource. Empty until this term is confirmed. */
 @Experimental
 public interface Election {
     Optional<Snapshot> snapshot();
+
+    /** Who is in office at {@code now}; empty while only an earlier term is known. */
+    default Optional<Snapshot> office(Instant now) {
+        return snapshot().filter(s -> s.year() == Term.at(now).year());
+    }
+
+    /**
+     * The window of an event that runs at {@code now} or comes next, as this term's perks have it. Empty when
+     * nobody in office holds it, or as long as that is not known. Foxy's Extra Event puts one more Spooky or
+     * Fishing Festival on Late Summer 22 to 24; the perk's description says which. What Jerry borrows for six
+     * hours is left out: his festival, if there is one, does not follow the calendar.
+     */
+    default Optional<SkyblockEvent.Window> window(SkyblockEvent event, Instant now) {
+        Optional<SkyblockEvent.Window> usual = Optional.of(event.current(now));
+        if (event != SkyblockEvent.FISHING_FESTIVAL && event != SkyblockEvent.SPOOKY_FESTIVAL) {
+            return usual;
+        }
+        Term term = Term.at(now);
+        Snapshot office = office(now).orElse(null);
+        if (event.needsMayor() && (office == null || office.perk(event.displayName()).isEmpty()
+                || !usual.get().start().isBefore(term.end()))) {
+            usual = Optional.empty();
+        }
+        if (office == null || office.perk("Extra Event").filter(p -> p.description().contains(event.displayName())).isEmpty()) {
+            return usual;
+        }
+        Instant start = SkyblockCalendar.startOf(term.year(), new SkyblockDate(SkyblockDate.Season.LATE_SUMMER, 22));
+        var extra = new SkyblockEvent.Window(event, start, start.plusSeconds(3 * SkyblockCalendar.DAY_SECONDS));
+        boolean first = now.isBefore(extra.end()) && usual.filter(w -> w.start().isBefore(start)).isEmpty();
+        return first ? Optional.of(extra) : usual;
+    }
 
     @Experimental
     record Perk(String name, String description) {
@@ -42,6 +74,12 @@ public interface Election {
         public Snapshot {
             perks = List.copyOf(perks);
             candidates = List.copyOf(candidates);
+        }
+
+        /** The perk of this name, held by the mayor or the minister. */
+        public Optional<Perk> perk(String name) {
+            return Stream.concat(perks.stream(), minister.map(Minister::perk).stream())
+                    .filter(p -> p.name().equalsIgnoreCase(name)).findFirst();
         }
     }
 

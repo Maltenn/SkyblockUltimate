@@ -131,13 +131,13 @@ class FishingNetProfitTest {
     }
 
     private void loot(long expected) {
-        assertEquals(expected, values.get(FishingTracker.GROSS).orElseThrow(), "loot");
+        assertEquals(expected, values.get(FishingTracker.PROFIT).orElseThrow(), "loot");
     }
 
     private void costs(long expected) {
         assertEquals(expected, values.get(FishingTracker.COSTS).orElseThrow(), "costs");
-        assertEquals(values.get(FishingTracker.GROSS).orElseThrow() - expected,
-                values.get(FishingTracker.PROFIT).orElseThrow(), "profit");
+        assertEquals(values.get(FishingTracker.PROFIT).orElseThrow() - expected,
+                values.get(FishingTracker.NET).orElseThrow(), "profit");
     }
 
     private Tracker tracker() {
@@ -357,7 +357,8 @@ class FishingNetProfitTest {
         lost("WHALE_BAIT", 64);
         preview("WHALE_BAIT", 898);
         costs(200);
-        assertTrue(card().contains("Costs"));
+        assertTrue(card().contains("Bait used") && card().contains("2 \u00B7 200"), card());
+        assertFalse(card().contains("Costs"), "bait stands in its own row");
     }
 
     @Test
@@ -413,6 +414,12 @@ class FishingNetProfitTest {
         costs(75_000);
         chat("You consumed a Moby-Duck: Collector's Edition and gained +30\u262F Fishing Wisdom for 60m!");
         costs(6_075_000);
+        assertTrue(card().contains("Costs"));
+        assertFalse(card().contains("Bait used"));
+        lost("WHALE_BAIT", 1);
+        costs(6_075_100);
+        assertEquals(100L, values.get(FishingTracker.BAIT_COST).orElseThrow());
+        assertTrue(card().contains("Costs") && card().contains("Bait used"));
     }
 
     @Test
@@ -421,10 +428,10 @@ class FishingNetProfitTest {
         lost("ICE_BAIT", 2);
         costs(0);
         assertEquals(2L, values.get(FishingTracker.COSTS_UNPRICED).orElseThrow());
-        assertTrue(card().contains("Costs"));
+        assertTrue(card().contains("2 \u00B7 no price"), card());
         gained("ICE_BAIT", 2);
         assertEquals(0L, values.get(FishingTracker.COSTS_UNPRICED).orElseThrow());
-        assertFalse(card().contains("Costs"));
+        assertFalse(card().contains("Costs") || card().contains("Bait used"));
     }
 
     @Test
@@ -438,7 +445,7 @@ class FishingNetProfitTest {
         replay.prices().bazaar("MAGMA_CORE", 12_000, 10_001);
         gained("MAGMA_CORE", 1);
         assertTrue(values.get(FishingTracker.BAIT_LOSS).isEmpty());
-        assertEquals(1L, values.get(FishingTracker.PROFIT).orElseThrow());
+        assertEquals(1L, values.get(FishingTracker.NET).orElseThrow());
     }
 
     @Test
@@ -450,13 +457,15 @@ class FishingNetProfitTest {
         tracker().resetSession();
         replay.ticks(100);
         assertEquals(1000L, values.get(FishingTracker.LIFETIME).orElseThrow());
+        assertEquals(1000L, values.get(FishingTracker.NET_TOTAL).orElseThrow());
         assertEquals(0L, values.get(FishingTracker.PROFIT).orElseThrow());
         chat("A Squid appeared.");
         reel();
         chat("You caught 500 Coins!");
         cast();
         lost("WHALE_BAIT", 1);
-        assertEquals(1400L, values.get(FishingTracker.LIFETIME).orElseThrow());
+        assertEquals(1500L, values.get(FishingTracker.LIFETIME).orElseThrow());
+        assertEquals(1400L, values.get(FishingTracker.NET_TOTAL).orElseThrow());
         assertEquals(400L, values.get(Id.of("fishing.area_coins")).orElseThrow());
     }
 
@@ -560,5 +569,79 @@ class FishingNetProfitTest {
         chat("From stash: Magma Core");
         loot(500);
         assertEquals(500L, values.get(Id.of("fishing.area_coins")).orElseThrow());
+    }
+
+    @Test
+    void costsSwitchedOffAreNowhere() {
+        cast();
+        for (int used = 0; used < 100; used++) lost("WHALE_BAIT", 1);
+        chat("A Squid appeared.");
+        costs(10_000);
+        replay.kernel().settings().set(FishingTracker.BAIT_COSTS, false);
+        for (var key : List.of(FishingTracker.COSTS, FishingTracker.BAIT_COST, FishingTracker.BAIT_USED,
+                FishingTracker.BAIT_LOSS)) assertTrue(values.get(key).isEmpty(), key.toString());
+        assertEquals(0L, values.get(FishingTracker.NET).orElseThrow());
+        assertFalse(card().contains("Costs") || card().contains("Bait"));
+        replay.kernel().settings().set(FishingTracker.BAIT_COSTS, true);
+        costs(10_000);
+    }
+
+    @Test
+    void aCostIsTakenOffAnAreaOnce() {
+        chat("Profile ID: " + PROFILE);
+        chat("A Squid appeared.");
+        reel();
+        chat("You caught 500 Coins!");
+        cast();
+        lost("WHALE_BAIT", 1);
+        assertEquals(400L, values.get(Id.of("fishing.area_coins")).orElseThrow());
+        gained("WHALE_BAIT", 1);
+        assertEquals(500L, values.get(Id.of("fishing.area_coins")).orElseThrow());
+    }
+
+    @Test
+    void baitThatALineNamesIsACatch() {
+        reel();
+        gained("WHALE_BAIT", 3);
+        loot(0);
+        chat("GOOD CATCH! You caught 3x Whale Bait!");
+        loot(240);
+        wait(5);
+        reel();
+        chat("GOOD CATCH! You caught 2x Whale Bait!");
+        gained("WHALE_BAIT", 5);
+        loot(400);
+    }
+
+    @Test
+    void aRareDropCountsOnceWhenItArrivesLate() {
+        replay.prices().bazaar("MAGMA_CORE", 1200, 1000);
+        reel();
+        chat("RARE DROP! Magma Core");
+        loot(1000);
+        wait(10);
+        gained("MAGMA_CORE", 1);
+        loot(1000);
+        gained("MAGMA_CORE", 1);
+        loot(2000);
+        chat("RARE DROP! Magma Core"); // no reel and no creature: somebody else's work
+        loot(2000);
+    }
+
+    @Test
+    void aPetCountsInTheRarityItCame() {
+        replay.prices().averageBin("SQUID;0", 100, 100).averageBin("SQUID;4", 900, 900);
+        reel();
+        chat("\uE025 GREAT CATCH! You caught a [Lvl 1] Squid!");
+        gained("SQUID;4", 1);
+        loot(900);
+    }
+
+    @Test
+    void aFrogCountsAsItsLotus() {
+        replay.prices().bazaar("LOTUS", 12, 10);
+        reel();
+        gained("REALITY_HOPPER_SILVER", 1);
+        loot(400);
     }
 }

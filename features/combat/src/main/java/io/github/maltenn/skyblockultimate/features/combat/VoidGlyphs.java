@@ -15,7 +15,7 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
-import io.github.maltenn.skyblockultimate.api.world.BlockBroken;
+import io.github.maltenn.skyblockultimate.api.world.BlockMined;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.world.MobDied;
@@ -138,7 +138,7 @@ public final class VoidGlyphs implements Feature {
         context.own(values.observe(SkyblockValues.SERVER, ignored -> reset()));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> reset()));
         context.own((Subscription) this::stopWatching);
-        context.on(BlockBroken.class, event -> {
+        context.on(BlockMined.class, event -> {
             if (tracker != null) tracker.broken(event);
         });
         context.on(MobDied.class, event -> {
@@ -315,7 +315,7 @@ public final class VoidGlyphs implements Feature {
             for (var skull : live) {
                 var p = skull.position().add(0, SKULL_OFFSET, 0);
                 draw.add(new Shape.Outline(Box.around(p, .7, .7), color, false, false));
-                draw.add(new Shape.Label(p.add(0, .8, 0), "Skull", color, false, true));
+                draw.add(new Shape.Label(p.add(0, .8, 0), "Head", color, false, true));
             }
         }
         shapes.set(draw);

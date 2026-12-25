@@ -73,14 +73,14 @@ class ComposterCostTest {
         assertTrue(changes.isEmpty());
         assertEquals("Enchanted Seeds", values.get(ComposterCost.CHEAPEST_MATTER).orElseThrow());
         assertEquals("Biofuel", values.get(ComposterCost.CHEAPEST_FUEL).orElseThrow());
-        assertEquals(4000 + 40000.0 / 3, values.get(ComposterCost.COST_PER_COMPOST).orElseThrow(), 0.001);
+        assertEquals(4000 + 10000.0 / 3, values.get(ComposterCost.COST_PER_COMPOST).orElseThrow(), 0.001);
         tab(8000, 10000, "3m");
-        assertEquals(32000 + 600000, values.get(ComposterCost.FILL_COST).orElseThrow());
+        assertEquals(32000 + 150000, values.get(ComposterCost.FILL_COST).orElseThrow());
         settings.set(ComposterCost.INPUT, "order");
         assertEquals(List.of(Map.of("kind", "matter", "item", "Fine Flour", "per_thousand", 200d)), changes);
-        assertEquals(3200, values.get(ComposterCost.PROFIT_PER_COMPOST).orElseThrow());
+        assertEquals(5866.667, values.get(ComposterCost.PROFIT_PER_COMPOST).orElseThrow(), 0.001);
         settings.set(ComposterCost.OUTPUT, "order");
-        assertEquals(31200, values.get(ComposterCost.PROFIT_PER_HOUR).orElseThrow());
+        assertEquals(47200, values.get(ComposterCost.PROFIT_PER_HOUR).orElseThrow(), 0.001);
         harness.prices().bazaar("VOLTA", 5000, 4000);
         prices(10000);
         assertEquals("Volta", values.get(ComposterCost.CHEAPEST_FUEL).orElseThrow());
@@ -122,7 +122,7 @@ class ComposterCostTest {
         prices(5900);
         assertEquals(2, losses.size());
         String hud = GardenHud.content(values).toString();
-        assertTrue(hud.contains("Compost profit/h") && hud.contains("-600 base") && hud.contains(Tone.DANGER.text().toString()));
+        assertTrue(hud.contains("Compost profit/h") && hud.contains("-600 without upgrades") && hud.contains(Tone.DANGER.text().toString()));
     }
 
     @Test

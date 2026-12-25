@@ -209,7 +209,7 @@ class HoneyhivesTest {
         collect(2);
         chat(QUEEN);
         assertEquals(1L, values.get(Honeyhives.READY).orElseThrow());
-        assertTrue(output.contains("Honeyhive refilled"));
+        assertTrue(output.contains("Queen Bee · honeyhive full again"));
         assertEquals(1L, values.get(Honeyhives.QUEENS).orElseThrow());
         advance(10);
         collect(2);
@@ -285,7 +285,7 @@ class HoneyhivesTest {
         read(nest(3, "minecraft:air"), nest(6, Honeyhives.FENCE));
         assertEquals(2, marks().size());
         assertTrue(marks().contains(new Shape.Outline(Box.block(3, 64, 0), 0xFF123ABC, false, false)));
-        assertTrue(marks().stream().anyMatch(s -> s instanceof Shape.Label l && !l.throughWalls() && l.text().equals("?")));
+        assertTrue(marks().stream().anyMatch(s -> s instanceof Shape.Label l && !l.throughWalls() && l.text().equals("Not checked")));
         game.session().mobs().blockAboveAvailable(false);
         read(nest(9, "minecraft:air"));
         assertEquals(1L, values.get(Honeyhives.KNOWN).orElseThrow());
@@ -359,7 +359,73 @@ class HoneyhivesTest {
         assertEquals(3600L, values.get(Honeyhives.REFILL).orElseThrow());
         game.kernel().settings().set(Honeyhives.SHOW_UNKNOWN, true);
         look(0, 2, 6);
+        assertTrue(marks().stream().noneMatch(s -> s instanceof Shape.Label l && l.text().equals("Empty")),
+                "a hive that never showed honey may always say zero");
+        look(1, 6);
         assertTrue(marks().stream().anyMatch(s -> s instanceof Shape.Label l && l.text().equals("Empty")));
+    }
+
+    private SeenEntity text(int x, String words) {
+        return new SeenEntity(90 + x, SeenEntity.NAME_TAG, words, x + .5, 63.2, .5, .5, 2);
+    }
+
+    private long next() { return values.get(Honeyhives.NEXT).orElse(-1L); }
+
+    private long full() { return values.get(Honeyhives.READY).orElseThrow(); }
+
+    /** Some hives keep a honey level of zero whatever they hold (#1454). */
+    @Test void aHiveThatAlwaysShowsZeroFollowsItsTimer() {
+        read(nest(2, "minecraft:air"));
+        collect(2);
+        now += 61 * 60_000L;
+        look(0, 2);
+        assertEquals(1L, full(), "zero is no proof that it is still empty");
+        assertEquals(3600L, values.get(Honeyhives.REFILL).orElseThrow(), "and teaches nothing about the refill time");
+        assertEquals(List.of("Honeyhive ready · 1", Alerts.Sound.PING), output);
+    }
+
+    @Test void theTextOverAHiveWins() {
+        String profile = "00000000-0000-0000-0000-000000000001";
+        read(nest(2, "minecraft:air"), nest(8, "minecraft:air"));
+        collect(2);
+        // The text of the loot before is still there for a moment.
+        read(nest(2, "minecraft:air"), text(2, "Click to loot!"));
+        assertEquals(0L, full());
+        now += 5000;
+        read(nest(2, "minecraft:air"), text(2, "Refill in: 23m 10s"), text(30, "Refill in: 5s"));
+        assertEquals(1390L, next());
+        now += 60_000;
+        game.warp("mini2", "foraging_3", "Apple", profile);
+        read();
+        assertEquals(1330L, next(), "kept through a warp");
+        look(0, 2);
+        assertEquals(1330L, next() + 1);
+        read(nest(2, "minecraft:air"), text(2, "Click to loot!"));
+        look(0, 2);
+        assertEquals(1L, full());
+        assertEquals(1, ready.size());
+        // Its block showed honey before, and still the text is right.
+        look(5, 2);
+        read(nest(2, "minecraft:air"), text(2, "Click to loot!"));
+        look(0, 2);
+        assertEquals(1L, full());
+        now += 60 * 60_000;
+        collect(2);
+        assertEquals(0L, full());
+        assertEquals(3600L, next(), "a new loot starts the timer again");
+    }
+
+    @Test void aTextReadInPassingIsNoNews() {
+        read(nest(2, "minecraft:air"), text(2, "Refill in: 45s"));
+        assertEquals(45L, next());
+        advance(2);
+        read(nest(2, "minecraft:air"), text(2, "Click to loot!"));
+        assertEquals(1L, full());
+        assertTrue(output.isEmpty() && ready.isEmpty(), "nobody looted a hive yet");
+        assertTrue(guide().isEmpty());
+        // A text with no hive under it, such as over a chest.
+        read(text(40, "Click to loot!"));
+        assertEquals(1L, values.get(Honeyhives.KNOWN).orElseThrow());
     }
 
     private static final Vec3 PLACE = HuntPlaces.of("honeyhive").getFirst();
@@ -392,7 +458,7 @@ class HoneyhivesTest {
         game.kernel().settings().set(Honeyhives.SHOW_UNKNOWN, true);
         game.ticks(20);
         assertTrue(marks().contains(new Shape.Outline(Box.block((int) PLACE.x(), (int) PLACE.y(), (int) PLACE.z()), 0xFFAAAAAA, false, false)));
-        assertTrue(marks().stream().noneMatch(s -> s instanceof Shape.Label l && (l.throughWalls() || !l.text().equals("?"))));
+        assertTrue(marks().stream().noneMatch(s -> s instanceof Shape.Label l && (l.throughWalls() || !l.text().equals("Not checked"))));
         assertEquals(Element.EMPTY, HiveCard.render(values));
     }
 

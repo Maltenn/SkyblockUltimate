@@ -32,6 +32,7 @@ scrap excavation money > mining.fossil_profit
 fossil solver > mining.fossil_solver
 which tile to dig in the excavator > mining.fossil_solver
 hide fossil excavator dirt tooltip > mining.fossil_solver
+avoid fossils in the excavator > mining.fossil_solver
 gemstone coins per hour > mining.gem_profit
 ruby money per hour > mining.gem_profit
 low pristine proc sound > mining.gem_profit
@@ -110,3 +111,24 @@ get scrap from sacks > mining.scrap_fetch
 suspicious scrap gfs > mining.scrap_fetch
 molten forge > mining.forge_timing
 start forge under cole > mining.forge_timing
+pin a hotm perk > mining.hotm_cost
+save powder for a perk > mining.hotm_cost
+how many levels can i afford hotm > mining.hotm_cost
+turned off hotm perks > mining.hotm
+drill fuel ability ready sound > mining.ability
+excavator profit card > mining.fossil_profit
+what do the green tiles in the excavator mean > mining.fossil_solver
+mining card > mining.hud
+show fetchur on the card > mining.fetchur
+don expresso full > mining.dailies
+how long can my party enter the mineshaft > mining.mineshaft
+pity alert percent > mining.mineshaft
+share crystal hollows places with party > mining.hollows_locations
+copy my gem veins > mining.hollows_veins
+hide looted corpses > mining.mineshaft_marks
+pristine sound > mining.gem_profit
+scatha pet notice > mining.scatha
+when can the next worm spawn > mining.scatha
+suspicious scrap average > mining.scrap
+where does my wishing compass point > mining.compass
+titanium commission mobs outline > mining.commission_target

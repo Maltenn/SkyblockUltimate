@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.item.UpgradeCost;
 import io.github.maltenn.skyblockultimate.core.data.DataFormatException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -21,6 +22,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
+import java.util.stream.Stream;
 
 /**
  * The appearance of every SkyBlock item, by SkyBlock id ({@code ASPECT_OF_THE_END}). Immutable,
@@ -29,7 +31,8 @@ import java.util.OptionalInt;
  * <p>Parsed from Hypixel's keyless {@code /v2/resources/skyblock/items} answer: an {@code items}
  * array whose entries carry {@code id}, a 1.8 {@code material} name, an optional
  * {@code durability}, a player-head {@code skin} (an object with {@code value}, or the value as a
- * string), a leather {@code color} as {@code "r,g,b"} and an optional {@code glowing} flag. The
+ * string), a leather {@code color} as {@code "r,g,b"}, an optional {@code glowing} flag and, for items
+ * with art in Hypixel's own resource pack, its {@code item_model} (as SkyHanni and SBO read it). The
  * parser is lenient: an entry it cannot read is skipped and counted, never fatal.
  */
 public final class ItemCatalog {
@@ -59,7 +62,9 @@ public final class ItemCatalog {
     final Map<String, MuseumEntry> museum;
     private final long lastUpdated;
     private final int skipped;
-    private volatile Map<String, String> byName;
+    private volatile Map<String, List<String>> byName;
+    private final Comparator<String> likelier = Comparator.comparing((String id) -> id.startsWith("BUILDER_"))
+            .thenComparing(id -> npcSellPrice(id).orElse(0) <= 0).thenComparing(Comparator.naturalOrder());
 
     private ItemCatalog(Map<String, ItemAppearance> items, Map<String, Double> npcPrices,
                         Map<String, Double> motesPrices, Map<String, String> names,
@@ -135,7 +140,8 @@ public final class ItemCatalog {
                     modern = "minecraft:player_head";
                 }
                 String key = id.toUpperCase(Locale.ROOT);
-                items.put(key, new ItemAppearance(modern, skin, color(string(item, "color")), bool(item, "glowing")));
+                items.put(key, new ItemAppearance(modern, skin, color(string(item, "color")), bool(item, "glowing"),
+                        model(string(item, "item_model"))));
                 // Some head skins are shared (Overflux and the Dungeon Master Key). For a
                 // stand, prefer a deployable to a generic item regardless of catalogue order.
                 skin.flatMap(ItemCatalog::textureHash).ifPresent(hash -> {
@@ -427,19 +433,25 @@ public final class ItemCatalog {
         return Optional.ofNullable(names.get(skyblockId.toUpperCase(Locale.ROOT)));
     }
 
-    /**
-     * The id for a display name, any letter case, colour codes ignored. When several items share a
-     * name, the first in the list wins.
-     */
+    /** The first of {@link #idsForName}, which is right in nearly every case without knowing the Bazaar. */
     public Optional<String> idForName(String displayName) {
-        Map<String, String> index = byName;
+        return idsForName(displayName).stream().findFirst();
+    }
+
+    /**
+     * The ids of a display name, any letter case, colour codes ignored. About a hundred names belong to several items.
+     * The likelier meaning comes first: a builder's copy of a block ({@code BUILDER_CACTUS}, NPC 10) after the crop
+     * itself, then what an NPC buys, then the alphabet.
+     */
+    public List<String> idsForName(String displayName) {
+        Map<String, List<String>> index = byName;
         if (index == null) {
-            Map<String, String> built = new java.util.HashMap<>();
-            names.forEach((id, name) -> built.merge(name.toLowerCase(Locale.ROOT), id, (a, b) -> a.compareTo(b) <= 0 ? a : b));
+            Map<String, List<String>> built = new HashMap<>(names.size() * 2);
+            names.forEach((id, name) -> built.merge(name.toLowerCase(Locale.ROOT), List.of(id), (a, b) ->
+                    Stream.concat(a.stream(), b.stream()).sorted(likelier).toList()));
             byName = index = Map.copyOf(built);
         }
-        String key = displayName.replaceAll("§.", "").strip().toLowerCase(Locale.ROOT);
-        return Optional.ofNullable(index.get(key));
+        return index.getOrDefault(displayName.replaceAll("§.", "").strip().toLowerCase(Locale.ROOT), List.of());
     }
 
     /** Stand skin to item id. Prefer a deployable when the catalogue reuses a skin. */
@@ -465,6 +477,11 @@ public final class ItemCatalog {
         return items.size();
     }
 
+    /** How many items have art in Hypixel's resource pack; 0 would mean the list no longer says so. */
+    public long packModels() {
+        return items.values().stream().filter(item -> item.model().isPresent()).count();
+    }
+
     /** Hypixel's own timestamp of the list (milliseconds since 1970), or 0 if it gave none. */
     public long lastUpdated() {
         return lastUpdated;
@@ -484,6 +501,11 @@ public final class ItemCatalog {
             value = skin.getAsString();
         }
         return value == null || value.isBlank() ? Optional.empty() : Optional.of(value);
+    }
+
+    /** Only models of Hypixel's pack: a vanilla one says no more than the material. */
+    private static Optional<String> model(String id) {
+        return Optional.ofNullable(id).filter(value -> value.startsWith("hypixel_skyblock:"));
     }
 
     /** {@code "r,g,b"} to 0xRRGGBB. */

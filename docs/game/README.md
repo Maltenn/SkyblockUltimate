@@ -33,7 +33,7 @@ feature ideas for a mod, and open questions.
 | [farming-garden.md](farming-garden.md) | Fortune, crops, tools, Garden levels/plots, 137 visitors, composter, pests, Greenhouse and mutations, chips, Jacob's contests, Anita | Garden scoreboard/tab text unverified |
 | [fishing-foraging-hunting.md](fishing-foraging-hunting.md) | Rods and parts, sea creatures by location with spawn messages, all 18 trophy fish, hotspots, Galatea foraging, Heart of the Forest, Hunting skill, shards and tools | |
 | [economy-minions.md](economy-minions.md) | Purse, bank tiers and interest, Bazaar and AH rules, Booster Cookie, Bits, Fame, Dark Auction, sacks, minions, fuel, upgrades, slots | Per-minion speed table not in the text snapshot: read it from the game |
-| [items-gear.md](items-gear.md) | Rarities, item data, Recombobulator, books, reforges and stones, power stones, enchants, Experimentation Table, pets, accessories and Magical Power, sets, equipment, stars, gems | Pet XP table and pet chat lines not on wiki |
+| [items-gear.md](items-gear.md) | Rarities, item data, Recombobulator, books, reforges and stones, power stones, enchants, Experimentation Table, pets, accessories and Accessory Power, sets, equipment, stars, gems | Pet XP table and pet chat lines not on wiki |
 
 ## How-to guides
 
@@ -65,7 +65,7 @@ says what is still open in each. They read [both wikis whole](guides/read-source
 - [The Rift: every Enigma Soul and Timecharm](guides/rift.md)
 - [Museum: donations and milestones](guides/museum.md)
 - [Pets: leveling, Kat upgrades, best pets per area](guides/pets.md)
-- [Accessories and Magical Power, cheapest path](guides/accessories.md)
+- [Accessories and Accessory Power, cheapest path](guides/accessories.md)
 - [Magic Find and Pet Growth after the 0.27.3 and 0.28 reworks](guides/magic-find-pet-growth.md)
 - [Minions: best setups and upgrades](guides/minions.md)
 - [Bestiary milestones](guides/bestiary.md)

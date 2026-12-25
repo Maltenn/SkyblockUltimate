@@ -246,4 +246,18 @@ class FloorDropsTest {
         spark(2);
         assertTrue(shapes().isEmpty());
     }
+
+    /** The server takes the block the player digs, and the client predicts no break. */
+    private void serverMined(String block, Vec3 at, String to, long millis) {
+        game.session().minedBlocks().digging(at, millis);
+        game.session().minedBlocks().changed(block, to, at, millis);
+        game.kernel().events().post(new BlockChanged(block, to, at, millis));
+    }
+
+    @Test void removeWhenOnlyTheServerTakesTheBlock() {
+        island("safari");
+        spark(2);
+        serverMined("minecraft:grass_block", new Vec3(2, 64, 0), "minecraft:air", now);
+        assertTrue(shapes().isEmpty());
+    }
 }

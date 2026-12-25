@@ -260,7 +260,7 @@ public final class ItemHooks {
                 try {
                     graphics.pose().translate(x + 2, y + 13);
                     graphics.pose().scale(bar.get().fill(), 1);
-                    graphics.fill(0, 0, 13, 1, 0xFF000000 | bar.get().rgb());
+                    graphics.fill(0, 0, 13, 1, HudHost.slotColor(0xFF000000 | bar.get().rgb()));
                 } finally {
                     graphics.pose().popMatrix();
                 }
@@ -622,7 +622,7 @@ public final class ItemHooks {
                     var tint = overlays.playerSlotTint(slot, item.get(), menu.get());
                     if (tint.isPresent()) {
                         int x = widget.getX() + 1, y = widget.getY() + 1;
-                        graphics.fill(x, y, x + 16, y + 16, tint.getAsInt());
+                        graphics.fill(x, y, x + 16, y + 16, HudHost.slotColor(tint.getAsInt()));
                     }
                 }
             }
@@ -651,14 +651,14 @@ public final class ItemHooks {
                              SlotDecoration decoration) {
         int count = stack.getCount();
         if (decoration.outline().isPresent()) {
-            int color = decoration.outline().getAsInt();
+            int color = HudHost.slotColor(decoration.outline().getAsInt());
             graphics.fill(x - 1, y - 1, x + 17, y, color);
             graphics.fill(x - 1, y + 16, x + 17, y + 17, color);
             graphics.fill(x - 1, y, x, y + 16, color);
             graphics.fill(x + 16, y, x + 17, y + 16, color);
         }
         if (decoration.highlight().isPresent()) {
-            graphics.fill(x, y, x + 16, y + 16, decoration.highlight().getAsInt());
+            graphics.fill(x, y, x + 16, y + 16, HudHost.slotColor(decoration.highlight().getAsInt()));
         }
         // A stack's own text already sits top left.
         if (decoration.corner().isPresent() && (count <= 1 || decoration.text().isEmpty())) {
@@ -668,14 +668,14 @@ public final class ItemHooks {
             try {
                 graphics.pose().translate(x, y);
                 graphics.pose().scale(scale, scale);
-                graphics.text(font, fit.text(), 0, 0, 0xFF000000 | decoration.cornerRgb(), true);
+                graphics.text(font, fit.text(), 0, 0, HudHost.slotColor(0xFF000000 | decoration.cornerRgb()), true);
             } finally {
                 graphics.pose().popMatrix();
             }
         }
         if (decoration.text().isPresent()) {
             String text = decoration.text().get();
-            int color = 0xFF000000 | decoration.textRgb();
+            int color = HudHost.slotColor(0xFF000000 | decoration.textRgb());
             // Bottom right like the stack count; stacks keep their count there, so ours goes top left.
             // Never wider than the slot (#505): wide labels shrink, and past half size they are cut.
             SlotTextFit fit = SlotTextFit.of(text, font::width);

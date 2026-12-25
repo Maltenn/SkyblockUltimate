@@ -27,6 +27,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.price.BazaarTax;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
@@ -86,6 +87,7 @@ public final class BazaarFlip implements Feature {
     private Alerts alerts;
     private Tracker tracker;
     private Prices prices;
+    private BazaarTax tax;
     private Scheduler scheduler;
     private Subscription timer;
     private FlipLedger ledger = new FlipLedger();
@@ -94,7 +96,6 @@ public final class BazaarFlip implements Feature {
     private static final AcrossWarps<Kept> KEPT = new AcrossWarps<>(Kept::new);
     private String profile;
     private String saved;
-    private boolean scanned;
     private boolean panelOpen;
 
     private static final class Output<T> {
@@ -132,6 +133,7 @@ public final class BazaarFlip implements Feature {
             refresh();
         }));
         prices = context.service(Prices.class);
+        tax = context.service(BazaarTax.class);
         scheduler = context.scheduler();
         invested = output(context, INVESTED);
         locked = output(context, LOCKED);
@@ -150,7 +152,7 @@ public final class BazaarFlip implements Feature {
         card = output(context, CARD);
         recent = output(context, RECENT);
 
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Flips").hiddenByDefault()
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Bazaar flips").hiddenByDefault()
                 .placement(Placement.below(Id.of("items.bazaar_limit"), 4))
                 .show(Show.WHEN_ACTIVE).happening(r -> r.get(RECENT).orElse(false))
                 .content(r -> r.get(CARD).map(FlipCard::draw).orElse(Element.EMPTY))
@@ -164,24 +166,18 @@ public final class BazaarFlip implements Feature {
             context.own(chat.on(owner, pattern, this::trade));
         }
         context.on(MenuChanged.class, e -> {
-            if (e.menu().isEmpty() || !e.menu().map(Menu::title).equals(e.previous().map(Menu::title))) scanned = false;
             panelOpen = e.menu().filter(BazaarFlip::bazaar).isPresent();
             if (profile == null) return;
-            if (panelOpen && !scanned) {
-                FlipPatterns.tax(e.menu().orElseThrow()).ifPresent(rate -> {
-                    ledger.readRate = rate;
-                    scanned = true;
-                });
-            }
             if (panelOpen || timer != null || !ledger.lots.isEmpty()) refresh();
         });
         context.on(PricesUpdated.class, e -> {
             if (e.source() == PricesUpdated.Source.BAZAAR) refresh();
         });
         for (var setting : List.of(PANEL, ROWS, INSTANT_SALES, INSTANT_BUYS, STOCK_DAYS,
-                SALE_LINE, SOUND, SellMethod.TAX_PERCENT)) {
+                SALE_LINE, SOUND)) {
             context.own(settings.onChange(setting, ignored -> refresh()));
         }
+        context.own(values.observe(BazaarTax.PERCENT, ignored -> refresh()));
         for (var reset : List.of(RESET_SESSION, RESET_ALL)) {
             context.own(settings.onChange(reset, on -> {
                 if (!settings.get(reset)) return;
@@ -212,7 +208,6 @@ public final class BazaarFlip implements Feature {
     private void identify(String id) {
         if (Objects.equals(profile, id)) return;
         profile = id;
-        scanned = false;
         saved = id == null ? "" : tracker.label("ledger").orElse("");
         ledger = FlipCodec.decode(saved);
         if (id != null) {
@@ -241,13 +236,9 @@ public final class BazaarFlip implements Feature {
         refresh();
     }
 
-    private double rate() {
-        return ledger.rate(settings.get(SellMethod.TAX_PERCENT));
-    }
-
     private void book(TextMatch match, long now) {
         tracker.add("kept", ledger.expire(now, settings.get(STOCK_DAYS)));
-        var trade = ledger.apply(match, now, rate(), settings.get(INSTANT_BUYS), settings.get(INSTANT_SALES));
+        var trade = ledger.apply(match, now, tax.rate(), settings.get(INSTANT_BUYS), settings.get(INSTANT_SALES));
         tracker.setLabel("last_trade", Long.toString(now));
         if (trade instanceof FlipLedger.Purchase purchase) {
             var lot = purchase.lot();
@@ -270,7 +261,7 @@ public final class BazaarFlip implements Feature {
                     "cost", r.cost(), "revenue", r.revenue(), "profit", r.profit(), "percent", percent,
                     "tax", r.tax(), "tax_known", sale.taxKnown(), "kind", sale.kind(), "exact", sale.exact()));
             if (settings.get(SALE_LINE)) {
-                alerts.line("Flip · " + r.item() + " · " + FlipCard.signed(r.profit())
+                alerts.line("Flip profit · " + r.item() + " · " + FlipCard.signed(r.profit())
                         + " (" + Format.shortNumber(percent) + "%)", 3);
                 if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
             }
@@ -291,7 +282,7 @@ public final class BazaarFlip implements Feature {
             tracker.setLabel("ledger", encoded);
             saved = encoded;
         }
-        double rate = rate();
+        double rate = tax.rate();
         double orders = values.get(BazaarWatch.COINS).map(Long::doubleValue).orElseGet(ledger::locked);
         double basis = ledger.stock();
         double forecast = ledger.expected(rate);
@@ -303,7 +294,7 @@ public final class BazaarFlip implements Feature {
         var ranked = ledger.session.values().stream()
                 .sorted(Comparator.comparingDouble((FlipLedger.ItemResult r) -> -Math.abs(r.profit()))).toList();
         view = new FlipCard(orders, basis, profit, tracker.total("profit"), percent, forecast,
-                tracker.session("tax"), rate, ledger.readRate > 0, tracker.perHour("profit"), quote,
+                tracker.session("tax"), rate, tax.read(), tracker.perHour("profit"), quote,
                 ranked.stream().limit(settings.get(ROWS)).toList(), tracker.session("kept"),
                 Math.round(tracker.session("no_cost")), ledger.unsure, ledger.approximate, ledger.unknownTax);
         invested.set(Math.round(orders + basis));

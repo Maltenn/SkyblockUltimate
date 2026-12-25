@@ -118,7 +118,7 @@ public final class Earnings implements Feature {
             @Override
             public String run(String input) {
                 return say(input.isEmpty() ? shown() : TrackPeriod.of(input).orElseThrow(() ->
-                        new IllegalArgumentException("Choose " + String.join(", ", suggest("")))));
+                        new IllegalArgumentException("Say which time, like /sbu earned week")));
             }
 
             @Override

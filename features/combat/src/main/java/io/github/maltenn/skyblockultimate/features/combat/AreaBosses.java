@@ -66,12 +66,13 @@ public final class AreaBosses implements Feature {
             "(?:Broodmother: *)?(?<stage>Slain|Dormant|Soon|Awakening|Imminent|Alive)!?",
             "Broodmother: Soon", "Broodmother: Awakening", "Broodmother: Alive!");
     /**
-     * Source: no reference; UNVERIFIED. The words come from the wiki (docs/game/combat-slayers.md).
-     * The words seen live are in {@link ProtectorPatterns#PHASE}.
+     * Source: recording 2026-12-17 (Disturbed, Agitated); VERIFIED. The other words have no reference, they come from
+     * the wiki (docs/game/combat-slayers.md); UNVERIFIED.
      */
     static final TextPattern PROTECTOR_TAB = TextPattern.of("tab.combat.protector",
-            "(?:Protector: *)?(?:Stage:? *)?(?<stage>[1-5]|Imminent|Awakening|Summoned|Alive)(?:/5)?!?",
-            "Stage: 3", "Protector: Imminent", "Summoned");
+            "(?:Protector: *)?(?:Stage:? *)?(?<stage>[1-5]|Resting|Dormant|Agitated|Disturbed|Imminent|Awakening|Summoned|Alive)(?:/5)?!?",
+            "Stage: 3", "Protector: Imminent", "Summoned", "Protector: Resting", "Dormant", "Agitated",
+            "Protector: Disturbed");
     /** Source: SkyHanni TabWidget.kt (EYES_PLACED alternatives); OBSERVED */
     static final TextPattern EGG_STATE = TextPattern.of("tab.combat.dragon_state",
             "(?<alive>Dragon spawned!)|Egg respawning!", "Dragon spawned!", "Egg respawning!");
@@ -237,13 +238,6 @@ public final class AreaBosses implements Feature {
                 return;
             }
         }
-        if (widget.name().equals("Protector") && island.equals("combat_3")) {
-            var phase = ProtectorPatterns.PHASE.compiled().matcher(widget.header());
-            if (phase.matches()) {
-                update(now -> clock.protector(phase.group("phase"), now));
-                return;
-            }
-        }
         TextPattern pattern = switch (widget.name()) {
             case "Broodmother" -> island.equals("combat_1") ? BROOD_TAB : null;
             case "Protector" -> island.equals("combat_3") ? PROTECTOR_TAB : null;
@@ -298,12 +292,14 @@ public final class AreaBosses implements Feature {
         boolean soon = change.edge() == BossClock.Edge.SPAWNING;
         // The measured window owns the warning. Keep the rule edge above.
         if (soon && boss.equals(BossClock.BROOD) && values.get(Broodmother.LATEST).isPresent()) return;
-        String text = boss + (soon ? " soon" : "!");
+        // "Protector" alone is also the name of a dragon.
+        String name = boss.equals(BossClock.PROTECTOR) ? "End Stone Protector" : boss;
+        String text = name + (soon ? " soon" : " spawned");
         if (settings.get(TITLE)) alerts.title(text, soon ? 2 : 3);
         else if (soon || !boss.equals(BossClock.DRAGON) || !superiorTitle()) alerts.line(text, 4);
         if (settings.get(SOUND)) alerts.sound(soon ? Alerts.Sound.WARNING : Alerts.Sound.MOB);
         if (soon && settings.get(CHAT)) {
-            alerts.chat(boss + (change.seconds() > 0 ? " spawns within " + duration(change.seconds()) : " spawning soon"));
+            alerts.chat(name + (change.seconds() > 0 ? " spawns within " + duration(change.seconds()) : " spawns soon"));
         }
     }
 

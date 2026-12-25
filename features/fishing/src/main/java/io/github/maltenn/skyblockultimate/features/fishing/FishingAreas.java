@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.HelmetDrops;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
@@ -81,6 +82,7 @@ public final class FishingAreas implements Feature {
     private Long baseline;
     private Long spent;
     private Long unpriced;
+    private Tracker profits;
 
     @Override
     public void activate(FeatureContext context) {
@@ -91,6 +93,7 @@ public final class FishingAreas implements Feature {
         alerts = context.service(Alerts.class);
         clock = context.service(InstantSource.class);
         var trackers = context.service(Trackers.class);
+        profits = trackers.tracker(FishingProfit.TRACKER);
         for (Area a : AreaCatalog.ALL) {
             var tracker = trackers.tracker(Id.of("fishing_area_" + a.key()));
             books.put(a, new AreaBook(tracker));
@@ -110,7 +113,7 @@ public final class FishingAreas implements Feature {
         current = null;
         hotspot = null;
         liquid = values.get(SkyblockValues.BOBBER_LIQUID).orElse(null);
-        baseline = values.get(FishingTracker.GROSS).orElse(null);
+        baseline = values.get(FishingTracker.PROFIT).orElse(null);
         spent = values.get(FishingTracker.COSTS).orElse(null);
         unpriced = values.get(FishingTracker.UNPRICED).orElse(null);
         counter.cancel();
@@ -124,7 +127,7 @@ public final class FishingAreas implements Feature {
         context.own(settings.onChange(COINS, ignored -> publish()));
         context.own(settings.onChange(DROPS, ignored -> publish()));
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
-            baseline = values.get(FishingTracker.GROSS).orElse(null);
+            baseline = values.get(FishingTracker.PROFIT).orElse(null);
             spent = values.get(FishingTracker.COSTS).orElse(null);
             unpriced = values.get(FishingTracker.UNPRICED).orElse(null);
             warned.clear();
@@ -136,12 +139,13 @@ public final class FishingAreas implements Feature {
             update();
         })));
         context.own(values.observe(FishingTracker.ACTIVE, ignored -> update()));
-        context.own(values.observe(FishingTracker.GROSS, next -> {
+        context.own(values.observe(FishingTracker.PROFIT, next -> {
             Long amount = next.orElse(null);
             resolve();
             if (current != null && amount != null && baseline != null && amount > baseline) {
                 books.get(current).coins(amount - baseline);
-            } else if (current != null && amount != null && baseline != null && amount > 0 && amount < baseline) {
+            } else if (current != null && amount != null && baseline != null && amount < baseline
+                    && (amount > 0 || profits.sessionCounters().contains(FishingProfit.COINS))) {
                 books.get(current).spent(baseline - amount); // Taken back: it came from a sack or the stash.
             }
             baseline = amount;
@@ -150,8 +154,9 @@ public final class FishingAreas implements Feature {
         context.own(values.observe(FishingTracker.COSTS, next -> {
             Long coins = next.orElse(null);
             resolve();
-            // Bait that comes back lowers the costs; 0 is a new session.
-            if (current != null && coins != null && spent != null && coins > 0 && !coins.equals(spent)) {
+            // Bait that came back lowers it again, down to 0 for the only one. A reset has no costs in it at all.
+            if (current != null && coins != null && spent != null && !coins.equals(spent)
+                    && (coins > 0 || FishingCosts.counted(profits))) {
                 books.get(current).spent(coins - spent);
             }
             spent = coins;
@@ -234,8 +239,8 @@ public final class FishingAreas implements Feature {
         }
         for (String key : candidates) {
             if (book.dry(key, factor) && warned.add(current.key() + "." + key)) {
-                alerts.line(current.name() + " · " + SeaCreatureCatalog.byKey(key).orElseThrow().name()
-                        + " · " + book.since(key) + " dry", 3);
+                alerts.line(current.name() + " · " + book.since(key) + " catches without "
+                        + SeaCreatureCatalog.byKey(key).orElseThrow().name(), 3);
             }
         }
     }

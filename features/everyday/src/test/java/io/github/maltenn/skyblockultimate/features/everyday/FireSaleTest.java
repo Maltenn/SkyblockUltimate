@@ -92,7 +92,7 @@ class FireSaleTest {
         assertEquals(List.of("fire_sale.started"), fired);
         assertEquals(Map.of("count", 2L), payloads.getFirst());
         assertTrue(notices().isEmpty());
-        assertTrue(card().toString().contains("1,256/3,000"));
+        assertTrue(card().toString().contains("1,256 left of 3,000"));
         assertTrue(card().toString().contains("+1 more"));
         assertEquals(true, value("active"));
         assertNull(value("starts_seconds"));

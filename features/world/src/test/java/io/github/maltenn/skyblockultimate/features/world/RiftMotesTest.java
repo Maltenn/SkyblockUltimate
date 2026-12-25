@@ -125,13 +125,13 @@ class RiftMotesTest {
         harness.ticks(20);
         assertEquals(List.of(Map.of("percent", 15.0)), bonuses);
         assertEquals(15.0, get(RiftMotes.BONUS));
-        assertEquals(List.of("Motes: 46 (4 × 11.5)", "learned · +15% bonus"), lines(drop));
-        assertEquals("Grubber list · +15% bonus", lines(metal).getLast());
+        assertEquals(List.of("Motes: 46 (4 × 11.5)", "Seen in the shop · +15% bonus"), lines(drop));
+        assertEquals("Price list · +15% bonus", lines(metal).getLast());
         harness.kernel().events().post(new InventorySnapshot(Map.of(0, metal, 32, drop)));
         assertEquals(276L, get(RiftMotes.INVENTORY));
         open("Storage");
         var drawn = panel();
-        assertTrue(drawn.containsAll(List.of("276", "learned", "LIVING_METAL ×2", "DROP ×4")), drawn.toString());
+        assertTrue(drawn.containsAll(List.of("276", "Some prices as last seen in the shop", "LIVING_METAL ×2", "DROP ×4")), drawn.toString());
         assertTrue(drawn.indexOf("LIVING_METAL ×2") < drawn.indexOf("DROP ×4"));
         settings.set(RiftMotes.MENU_ROWS, 1L);
         assertFalse(panel().contains("DROP ×4"));
@@ -139,7 +139,7 @@ class RiftMotesTest {
         assertTrue(lines(metal).isEmpty());
         assertFalse(panel().contains("276"));
         location("rift");
-        assertEquals("learned · +15% bonus", lines(drop).getLast());
+        assertEquals("Seen in the shop · +15% bonus", lines(drop).getLast());
         harness.services().triggers().fire(Id.of("world.motes_reset_learned"), Map.of());
         assertEquals(0.0, get(RiftMotes.BONUS));
         assertTrue(lines(drop).isEmpty());

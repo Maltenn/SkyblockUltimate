@@ -27,12 +27,12 @@ class PowerMathTest {
 
     @Test
     void displayedRarityAlreadyIncludesRecomb() {
-        int[] expected = {3, 5, 8, 12, 16, 22, 0, 3, 5, 0, 0};
+        int[] expected = {3, 5, 8, 12, 16, 22, 0, 0, 0, 0, 0};
         for (Rarity rarity : Rarity.values()) {
             assertEquals(expected[rarity.ordinal()], PowerMath.mpFor(rarity, false));
             assertEquals(expected[rarity.ordinal()], PowerMath.mpFor(rarity, true));
         }
-        assertEquals(2, PowerMath.gain(Rarity.SPECIAL));
+        assertEquals(0, PowerMath.gain(Rarity.SPECIAL));
         assertEquals(0, PowerMath.gain(Rarity.MYTHIC));
     }
 }

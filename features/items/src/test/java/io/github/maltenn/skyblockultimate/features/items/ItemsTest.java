@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -182,7 +183,7 @@ class ItemsTest {
     @Test
     void lowestBinShowsItsDayAndThreeDayMedians() {
         assertTrue(tooltip(item("{\"id\":\"HYPERION\"}", "Hyperion", 1, "LEGENDARY DUNGEON SWORD"))
-                .contains("Lowest BIN: 950M · 1d 940M · 3d 925M"));
+                .contains("Lowest BIN: 950M · average 1d 940M · 3d 925M"));
     }
 
     @Test
@@ -197,13 +198,30 @@ class ItemsTest {
     @Test
     void upgradeAudit() {
         SkyblockItem bare = item("{\"id\":\"LIVID_DAGGER\",\"dungeon_item_level\":2,\"hot_potato_count\":10}",
-                "Livid Dagger", 1, "LEGENDARY DUNGEON SWORD");
-        assertTrue(tooltip(bare).contains("Missing: Recombobulator, Reforge, 5 Fuming Potato Books, The Art of War, 3 stars"));
+                "Livid Dagger", 1, "This item can be reforged!", "LEGENDARY DUNGEON SWORD");
+        assertTrue(tooltip(bare).stream().noneMatch(line -> line.startsWith("Missing")), "waits for Shift");
+        List<String> audit = audit(bare);
+        assertEquals("Missing upgrades", audit.getFirst());
+        assertTrue(audit.containsAll(List.of("  Recombobulator", "  Reforge", "  5 Fuming Potato Books",
+                "  The Art of War", "  3 stars", "Not enchanted: from the table")), audit.toString());
+        harness.prices().bazaar("RECOMBOBULATOR_3000", 7e6, 6e6);
+        harness.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        harness.ticks(1);
+        assertTrue(audit(bare).contains("  Recombobulator · 7M"), audit(bare).toString());
+        Settings settings = harness.kernel().services().get(Settings.class);
+        settings.set(UpgradeAudit.ENCHANTS, false);
+        assertTrue(audit(bare).stream().noneMatch(line -> line.startsWith("Not enchanted")));
         SkyblockItem done = item("{\"id\":\"HYPERION\",\"modifier\":\"heroic\",\"rarity_upgrades\":1,\"upgrade_level\":5,"
                 + "\"hot_potato_count\":15,\"art_of_war_count\":1}", "Heroic Hyperion", 1, "a MYTHIC DUNGEON SWORD a");
-        assertTrue(tooltip(done).stream().noneMatch(line -> line.startsWith("Missing")));
+        assertEquals(List.of(), audit(done));
         SkyblockItem block = item("{\"id\":\"ENCHANTED_DIAMOND\"}", "Enchanted Diamond", 1, "RARE");
-        assertTrue(tooltip(block).stream().noneMatch(line -> line.startsWith("Missing")));
+        assertEquals(List.of(), audit(block));
+    }
+
+    private List<String> audit(SkyblockItem item) {
+        return harness.services().tooltips().ownedLines(item, true).stream()
+                .filter(owned -> owned.owner().toString().equals("items.upgrade_audit"))
+                .map(owned -> owned.line().text()).toList();
     }
 
     @Test
@@ -374,7 +392,7 @@ class ItemsTest {
         List<String> lines = tooltip(hyperion);
         // Instant-buy prices at their resale shares: books 60 % of (10 × 90k + 2 × 1.1M), recombobulator 80 % of 7.5M.
         assertTrue(lines.contains("Est. value: 977.7M"), lines.toString());
-        assertTrue(lines.contains("base 950M · gems 18M · recomb 6M · books 1.9M · ult 1.8M"), lines.toString());
+        assertTrue(lines.contains("base 950M · gems 18M · recomb 6M · books 1.9M · ultimate 1.8M"), lines.toString());
         assertTrue(tooltip(item("{\"id\":\"HYPERION\"}", "Hyperion", 1)).stream().noneMatch(l -> l.startsWith("Est.")));
     }
 

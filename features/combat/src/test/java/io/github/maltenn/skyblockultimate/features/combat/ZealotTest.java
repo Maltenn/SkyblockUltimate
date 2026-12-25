@@ -110,6 +110,25 @@ class ZealotTest {
     }
 
     @Test
+    void aSpecialZealotIsCertainAfterFourHundredKills() {
+        assertEquals(401L, values.get(Zealots.LEFT).orElseThrow());
+        game.kernel().services().get(Settings.class).set(Zealots.COUNT_BRUISERS, false);
+        for (int n = 0; n < 399; n++) death("Zealot");
+        death("Zealot Bruiser");
+        // Bruisers count for it even when the card leaves them out.
+        assertEquals(399L, values.get(Zealots.KILLS).orElseThrow());
+        assertEquals(1L, values.get(Zealots.LEFT).orElseThrow());
+        assertTrue(Zealots.content(values).toString().contains("next kill"));
+        chat("A special Zealot has spawned nearby!");
+        assertEquals(401L, values.get(Zealots.LEFT).orElseThrow());
+        death("Special Zealot");
+        assertEquals(401L, values.get(Zealots.LEFT).orElseThrow());
+        // A missed spawn line: say nothing rather than something wrong.
+        for (int n = 0; n < 401; n++) death("Zealot");
+        assertTrue(values.get(Zealots.LEFT).isEmpty());
+    }
+
+    @Test
     void bestiaryIsAnIndependentProfileSnapshot() {
         String first = "Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16";
         chat(first);

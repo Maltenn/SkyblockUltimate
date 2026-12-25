@@ -35,14 +35,14 @@ public record RecipeBookCommand(String query, boolean uses, RecipeKind kind, Str
                     default -> null;
                 };
                 if (next == null || kind != null && next != kind)
-                    return new RecipeBookCommand("", false, null, "Choose one of @craft, @forge, @npc, @kat, @drop or @now");
+                    return new RecipeBookCommand("", false, null, "The filters are @craft, @forge, @npc, @kat, @drop and @now, like /sbu recipe @forge drill");
                 kind = next;
             } else if (!token.isEmpty()) words.add(token);
         }
         if (drops && (uses || kind != null))
-            return new RecipeBookCommand("", false, null, "@drop goes alone");
+            return new RecipeBookCommand("", false, null, "Use @drop without another filter, like /sbu recipe @drop blaze rod");
         if (now && (uses || drops || kind != null && kind != RecipeKind.CRAFTING))
-            return new RecipeBookCommand("", false, null, "@now goes alone");
+            return new RecipeBookCommand("", false, null, "Use @now without another filter, like /sbu recipe @now minion");
         return new RecipeBookCommand(words.toString(), uses, now ? RecipeKind.CRAFTING : kind, "", drops, now);
     }
 }

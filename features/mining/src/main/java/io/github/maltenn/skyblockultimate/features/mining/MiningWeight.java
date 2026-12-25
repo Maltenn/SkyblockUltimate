@@ -33,6 +33,8 @@ import java.util.Set;
 @RegisterFeature(id = "mining.weight")
 public final class MiningWeight implements Feature {
     private static final String ID = "mining.weight";
+    /** The one Bestiary family of both worms, with one kill count. */
+    private static final String SHARED = "Stoneworm";
     public static final Setting<Boolean> CARD = Setting.toggle(ID + ".card", true);
     public static final Setting<Boolean> MISC = Setting.toggle(ID + ".misc", true);
     public static final Setting<String> COLLECTIONS = Setting.choice(ID + ".collections", "own", "own", "profile");
@@ -40,7 +42,7 @@ public final class MiningWeight implements Feature {
     public static final Setting<Long> DAYS = Setting.wholeNumber(ID + ".history_days", 30, 7, 90);
     public static final Setting<String> ISLANDS = Setting.text(ID + ".islands",
             "gold_mine,deep_caverns,dwarven_mines,crystal_hollows,glacite_mineshafts");
-    public static final Setting<String> NAMES = Setting.text(ID + ".bestiary_names", "Scatha,Worm");
+    public static final Setting<String> NAMES = Setting.text(ID + ".bestiary_names", SHARED);
     public static final Setting<String> COSTS = Setting.text(ID + ".costs", "");
 
     private static final ValueKey<String> FAMILY = ValueKey.of("bestiary.family", String.class);
@@ -145,7 +147,7 @@ public final class MiningWeight implements Feature {
             error = "";
         } catch (IllegalArgumentException e) {
             costs = WeightCosts.DEFAULT;
-            error = e.getMessage() + " · using defaults";
+            error = e.getMessage() + ". Using ours";
         }
     }
 
@@ -218,11 +220,19 @@ public final class MiningWeight implements Feature {
             case "bestiary" -> {
                 String family = values.get(FAMILY).orElse("");
                 String[] names = settings.get(NAMES).split(",");
-                if (names.length != 2 || family.isBlank() || values.get(KILLS).isEmpty()) return;
-                String id = family.equalsIgnoreCase(names[0].strip()) ? "scatha"
-                        : family.equalsIgnoreCase(names[1].strip()) ? "worm" : "";
-                if (id.isEmpty()) return;
-                inputs.put(id, new Reading(values.get(KILLS).orElseThrow(), State.KNOWN, clock.millis()));
+                if (family.isBlank() || values.get(KILLS).isEmpty()) return;
+                long kills = values.get(KILLS).orElseThrow();
+                boolean two = names.length == 2;
+                if (family.equalsIgnoreCase("Scatha") || two && family.equalsIgnoreCase(names[0].strip())) {
+                    inputs.put("scatha", new Reading(kills, State.KNOWN, clock.millis()));
+                } else if (family.equalsIgnoreCase("Worm") || two && family.equalsIgnoreCase(names[1].strip())) {
+                    inputs.put("worm", new Reading(kills, State.KNOWN, clock.millis()));
+                } else if (family.equalsIgnoreCase(SHARED) || !two && family.equalsIgnoreCase(names[0].strip())) {
+                    // One worm in five is a Scatha, unless this player is known to have met more.
+                    long scathas = Math.min(kills, Math.max(kills / 5, inputs.get("scatha").amount()));
+                    inputs.put("scatha", new Reading(scathas, State.APPROX, clock.millis()));
+                    inputs.put("worm", new Reading(kills - scathas, State.APPROX, clock.millis()));
+                } else return;
             }
             case "your_skills", "collection_category", "collection" -> {
                 var updates = WeightReaders.menu(menu, party.localName().orElse(""), clock.millis());

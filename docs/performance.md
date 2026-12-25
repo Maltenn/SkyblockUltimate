@@ -401,30 +401,57 @@ Pick a preset in game with `/sbu perf off|light|strong|custom`.
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | `preset` | `off` | `off`, `light`, `strong`, or `custom` (the settings below, `hide_players` aside) |
+| `preset_busy` | `same` | the preset on busy islands (hub, Dungeon Hub, Crimson Isle, Dwarven Mines): `same` as above, or one of its own. `preset off` with `preset_busy strong` limits only there |
 | `decorative_stands` | true | hide decorative stands |
 | `name_tag_distance` | 0 | hide name tags farther than this (0 = no limit) |
 | `max_name_tags` | 0 | at most this many name tags, nearest first |
 | `keep_names` | | comma list; a name tag containing one is always drawn |
 | `max_damage_numbers` | 30 | cap on floating damage numbers |
 | `max_items` | 0 | cap on ground items |
-| `hide_players` | `off` | works under every preset: `off`, `busy` (hub, Dungeon Hub, Crimson Isle, Dwarven Mines), `everywhere` |
+| `hide_players` | `off` | works under every preset: `off`, `busy` (hub, Dungeon Hub, Crimson Isle, Dwarven Mines), `everywhere`. [Their pets](#pets-of-hidden-players) go with them |
 | `hidden_particles` | | comma list of particle ids (`crit`, `minecraft:flame`), capitals do not matter |
 | `particle_percent` | 100 | share of the other particles drawn |
 
 `light`: decorative stands, 30 damage numbers, 150 items. `strong`: plus name tags within 48
 blocks and at most 80, 15 damage numbers, 60 items, and 50 % particles on busy islands (75 %
-elsewhere). No preset hides other players (2026-12-17: `strong` used to on busy islands, and in
+elsewhere, all of them in Dungeons and Kuudra, where a boss warning can be a particle). No preset hides other players (2026-12-17: `strong` used to on busy islands, and in
 the playtest the hub looked empty); that is only the `hide_players` switch, which works under every preset, `off` too. Every preset keeps name tags containing `✯`, `[Lv`, `Slayer` or
-`Spawned by`, so mobs and slayer bosses stay visible.
+`Spawned by`, so mobs and slayer bosses stay visible. Names of pets carry a level too, but count as ordinary tags
+(until 2026-12-24 `[Lv` kept every pet name in a crowded Hub). Add a pet's name to `keep_names` to keep it under `custom`.
+
+### Pets of hidden players
+
+A pet is a floating name (`[Lv100] Endermite ✦`, text from SkyHanni's PetNametag.kt) and a stand that carries its head. The game
+does not say whose it is. So a pet goes with the player nearest to it, within 5 blocks, whenever that player is not drawn: through
+`hide_players`, a distance limit or a room of ours. **In doubt it stays:** every pet within 4 blocks of you, and every pet nearer to
+you than to that player. No setting of its own.
+
+Not verified live: how far a pet floats from its owner, and that its head sits within 1 block sideways and 2.5 up or down of its name.
+Check in the Hub with `hide_players everywhere`: no lone names or heads float about, and your own pet never blinks. A pet whose
+name Hypixel does not show is not recognised.
+
+## Our own marks in the world
+
+Marks, labels, beams, routes and bars of all features are built only when they can be in the picture
+(`ShapeBounds`, `ShapeSight`). Until 2026-12-24 every one was built every frame, also behind you: a list of
+Fairy Souls, a route or an area's walls paid in full whichever way you looked. This is always on and changes nothing you see: the
+room for a mark is taken too large on purpose (its letters, line width, the sway of walking), and while the whole picture is tilted
+or warped (a hit, dying, portals, nausea) every mark is drawn. Lines that start at you are always drawn. A shorter
+version of far marks was not built: the player already chooses that with [the waypoint look](combat-fishing.md#waypoint-look-worldwaypoint_style) (`max distance`, fading).
+
+Textured block previews (Builder's Wand) still go through a pass of their own each frame. The gain in FPS is not measured.
 
 ## Next
 
-Measure (above); particle rules per island from the data repository; pets of hidden players;
-our own overlays' level of detail; shareable presets as packs.
+Measure (above). After that, and only if the numbers ask for it:
+
+- particle rules per island from the data repository: the shares per island are in the mod (`ParticleProfiles`), but still
+  guesses, because no live effect ids are recorded. Signed remote numbers would only spread the guess faster;
+- shareable presets as packs: worth it once a preset is proven to gain something.
 
 ## Fishing crowds (#354, `performance.fishing`)
 
-Off by default. Enable it anywhere on SkyBlock. The **Fishing focus** card is also hidden by
+Off by default. Enable it anywhere on SkyBlock. The **Crowded fishing spot** card is also hidden by
 default and can be pinned in `/sbu hud`. It shows the reason, hidden and nearby hooks, fishing
 particles dropped per second, sounds thinned and the last FPS comparison.
 
@@ -1277,9 +1304,9 @@ drops. The marker reports the mixin class, so verify both injections in game.
 
 ### Values and triggers
 
-The hidden **Particles** card shows the profile (warning tone in a storm), drops/s and
+The hidden **Particles** card shows the profile (with "many particles" in a storm), hidden particles a second and
 share, block effects/s, protected type count and relevant missing hooks. It sits below
-Fishing focus. Values use the prefix `performance.particles_`.
+Crowded fishing spot. Values use the prefix `performance.particles_`.
 
 - `active` means this feature has rules applied. `profile` is busy, combat, garden or other.
   `storm` indicates the stronger table and `protected` counts distinct watched and manual exemptions.

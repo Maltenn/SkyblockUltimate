@@ -155,12 +155,12 @@ public final class WishingCompass implements Feature {
         if (event.item().uuid().map(id -> charges.getOrDefault(id, 0) >= 3).orElse(false)) return;
         if (particles.available()) {
             watch = particles.watch(Set.of(PARTICLE));
-            hint.set("Tracing…");
+            hint.set("Following the trail");
         } else if (settings.get(AIM)) {
             hint.set("Aim along the trail");
         } else {
             state.set("unavailable");
-            hint.set("Particles unavailable");
+            hint.set("Cannot read the particles");
             failed("Particles unavailable");
             return;
         }
@@ -194,7 +194,7 @@ public final class WishingCompass implements Feature {
         if (ray.isEmpty()) {
             failed("Trail lost");
             state.set(destination == null ? "need_second" : "solved");
-            hint.set("Trail lost");
+            hint.set("Trail lost, use it again");
             return;
         }
         uuid.ifPresent(id -> charges.merge(id, 1, Integer::sum));

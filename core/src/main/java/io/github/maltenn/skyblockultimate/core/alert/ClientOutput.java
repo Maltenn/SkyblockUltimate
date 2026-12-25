@@ -50,4 +50,8 @@ public interface ClientOutput {
     /** A notice was raised. Its card is a HUD widget and needs nothing from here; the replay harness listens. */
     default void notice(String text) {
     }
+
+    /** Reads a message out that shows on the HUD, for a player who uses the narrator. Chat lines the game reads itself. */
+    default void say(String text) {
+    }
 }

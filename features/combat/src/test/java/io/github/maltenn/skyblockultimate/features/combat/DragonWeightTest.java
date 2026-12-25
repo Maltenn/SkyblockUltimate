@@ -25,6 +25,15 @@ class DragonWeightTest {
             assertEquals(k == DragonKind.YOUNG, ids.contains("DRAGON_SCALE"));
             assertTrue(ids.contains("ENDER_DRAGON;4"));
         }
+        // 0.27.3: the Legendary pet asks for 500. Power VII only comes from a Superior.
+        var close = DragonWeight.of(1, 1, 99, 100);
+        assertEquals(499, close.total());
+        for (var k : DragonKind.values()) {
+            var ids = close.qualified(k).stream().map(DragonWeight.Gate::id).toList();
+            assertFalse(ids.contains("ENDER_DRAGON;4"));
+            assertTrue(ids.contains("ENDER_DRAGON;3"));
+            assertEquals(k == DragonKind.SUPERIOR, ids.contains("ENCHANTMENT_POWER_7"));
+        }
         assertEquals(new DragonWeight.Left(22,1,0), w.leftover(0));
         assertEquals(new DragonWeight.Left(2,0,2), w.leftover(446));
         assertTrue(DragonWeight.of(3,0,89,100).qualified(DragonKind.OLD).isEmpty());

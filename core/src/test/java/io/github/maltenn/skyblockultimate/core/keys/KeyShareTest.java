@@ -68,12 +68,12 @@ class KeyShareTest {
 
     @Test
     void damagedOrUnsupportedShares() throws IOException {
-        error("bad", KeyShare.PREFIX);
+        error("bad", "no keys code");
         error(KeyShare.PREFIX + "***", "damaged");
         error(KeyShare.PREFIX + "AAAA", "damaged");
         error(pack("{"), "damaged");
-        error(pack(" ".repeat(KeyShare.MAX_BYTES + 1)), "too large");
-        error(pack("{\"format\":2}"), "format");
+        error(pack(" ".repeat(KeyShare.MAX_BYTES + 1)), "too long");
+        error(pack("{\"format\":2}"), "newer version");
     }
 
     @Test
@@ -119,6 +119,27 @@ class KeyShareTest {
             assertEquals(plan.otherwise(), decoded.keys().get(1).otherwise());
             assertEquals("fills in a value", decoded.skipped().getFirst().reason());
         }
+    }
+
+    @Test
+    void manyEmptyGzipMembersCannotExhaustTheStack() throws Exception {
+        var empty = new ByteArrayOutputStream();
+        new GZIPOutputStream(empty).close();
+        var many = new ByteArrayOutputStream();
+        while (many.size() + empty.size() < KeyShare.MAX_BYTES * 3 / 2 - 100) many.write(empty.toByteArray());
+        String text = KeyShare.PREFIX + Base64.getUrlEncoder().withoutPadding().encodeToString(many.toByteArray());
+        Throwable[] thrown = new Throwable[1];
+        // The stack of a client thread that is already deep in a screen.
+        var thread = new Thread(null, () -> {
+            try {
+                KeyShare.read(text);
+            } catch (Throwable e) {
+                thrown[0] = e;
+            }
+        }, "small stack", 256 * 1024);
+        thread.start();
+        thread.join();
+        assertInstanceOf(IllegalArgumentException.class, thrown[0]);
     }
 
     @Test

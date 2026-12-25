@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Election;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.Profiles;
@@ -21,6 +22,8 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.InstantSource;
 import java.util.ArrayDeque;
 import java.util.HashMap;
@@ -41,9 +44,13 @@ public final class FishingBait implements Feature {
     public static final ValueKey<Double> MINUTES = ValueKey.of("fishing.bait_minutes_left", Double.class);
     static final ValueKey<Boolean> LOW = ValueKey.of("fishing.bait_is_low", Boolean.class);
 
+    /** How long the inventory may need to show a bait that a cast took. */
+    private static final Duration LAG = Duration.ofSeconds(5);
+
     private static final class Stock {
         long observed;
         long pending;
+        Instant charged = Instant.MIN;
         long lastLeft;
         boolean warned;
     }
@@ -90,6 +97,7 @@ public final class FishingBait implements Feature {
     private Alerts alerts;
     private SkyblockState state;
     private InstantSource clock;
+    private Election election;
     private ValuePublisher<String> type;
     private ValuePublisher<Long> left;
     private ValuePublisher<Long> bag;
@@ -105,6 +113,7 @@ public final class FishingBait implements Feature {
         alerts = context.service(Alerts.class);
         state = context.service(SkyblockState.class);
         clock = context.service(InstantSource.class);
+        election = context.service(Election.class);
         type = context.own(values.publish(TYPE));
         left = context.own(values.publish(LEFT));
         bag = context.own(values.publish(BAG));
@@ -205,7 +214,7 @@ public final class FishingBait implements Feature {
         }
         if (changed) {
             triggers.fire(Id.of("fishing.bait_changed"), Map.of("from", BaitReadings.name(selected), "to", name));
-            if (settings.get(CHANGE)) alerts.notice("minecraft:cod", name, 1);
+            if (settings.get(CHANGE)) alerts.notice("minecraft:cod", "Bait changed · " + name, 2);
         }
         selected = id;
         type.set(name);
@@ -219,13 +228,17 @@ public final class FishingBait implements Feature {
             total += item.count();
             reserve = Math.max(reserve, BaitReadings.remaining(item));
         }
-        total += reserve >= 0 ? reserve : profile.bag.getOrDefault(id, 0L) + profile.sack.getOrDefault(id, 0L);
+        long stored = reserve >= 0 ? 0 : profile.bag.getOrDefault(id, 0L) + profile.sack.getOrDefault(id, 0L);
+        total += Math.max(0, reserve) + stored;
         Stock stock = profile.stocks.computeIfAbsent(id, ignored -> new Stock());
+        // What the game shows right now needs no guess. A cast that caught nothing never takes its bait.
+        if (stored == 0 && stock.charged.isBefore(clock.instant().minus(LAG))) stock.pending = 0;
         // Match delayed inventory decreases against casts already charged to the estimate.
         stock.pending = Math.max(0, stock.pending - Math.max(0, stock.observed - total));
         stock.observed = total;
         if (cast && total > stock.pending) {
             stock.pending++;
+            stock.charged = clock.instant();
             profile.cast(clock.millis());
         }
         long count = total - stock.pending;
@@ -256,11 +269,11 @@ public final class FishingBait implements Feature {
         if (count == 0 && fishing && !profile.empty) {
             profile.empty = true;
             triggers.fire(Id.of("fishing.bait_empty"), Map.of());
-            if (settings.get(EMPTY)) alerts.notice("minecraft:cod", "No Bait", 2);
+            if (settings.get(EMPTY)) alerts.notice("minecraft:cod", "No bait left", 2);
         } else if (count > 0 && shortSupply && fishing && !stock.warned) {
             stock.warned = true;
             triggers.fire(Id.of("fishing.bait_low"), Map.of("type", name, "left", count, "minutes", eta));
-            alerts.notice("minecraft:cod", name + " " + count, 2);
+            alerts.notice("minecraft:cod", name + " · " + count + " left", 2);
         }
         if (count > 0) profile.empty = false;
     }
@@ -270,8 +283,18 @@ public final class FishingBait implements Feature {
             "LAVA_BAIT", "lava", "HOT_BAIT", "lava", "MAGMA_BAIT", "lava",
             "WATER_BAIT", "water", "FISH_BAIT", "water", "ICE_BAIT", "water", "SHARK_BAIT", "water");
 
-    /** Live, an active Fishing Festival shows in the tab Event widget with an "Ends In" line. */
+    /** By the calendar and who is in office: Foxy can add a Spooky or a Fishing Festival. */
+    private boolean running(SkyblockEvent event) {
+        var now = clock.instant();
+        return election.window(event, now).filter(window -> window.isActive(now)).isPresent();
+    }
+
+    /**
+     * Live, an active Fishing Festival shows in the tab Event widget with an "Ends In" line. A player can
+     * have that widget switched off, so the calendar counts too.
+     */
     private boolean festival() {
+        if (running(SkyblockEvent.FISHING_FESTIVAL)) return true;
         if (state.sidebar().lines().stream()
                 .anyMatch(line -> BaitReadings.FESTIVAL.compiled().matcher(line).matches())) return true;
         return state.tabList().widgets().stream()
@@ -294,13 +317,15 @@ public final class FishingBait implements Feature {
         if (selected.equals("SHARK_BAIT") && !festival()) {
             place = "Outside Fishing Festival";
         }
-        if (selected.equals("SPOOKY_BAIT") && !SkyblockEvent.SPOOKY_FESTIVAL.current(clock.instant())
-                .isActive(clock.instant())) place = "Outside Spooky Festival";
+        if (selected.equals("SPOOKY_BAIT") && !running(SkyblockEvent.SPOOKY_FESTIVAL)) place = "Outside Spooky Festival";
         String key = place.isEmpty() ? "" : selected + place;
         if (!key.equals(profile.mismatch) && !place.isEmpty()) {
             String name = BaitReadings.name(selected);
             triggers.fire(Id.of("fishing.bait_mismatch"), Map.of("type", name, "place", place));
-            if (settings.get(MISMATCH)) alerts.notice("minecraft:cod", name + " · " + place, 2);
+            if (settings.get(MISMATCH)) {
+                boolean liquid = place.equals("water") || place.equals("lava");
+                alerts.notice("minecraft:cod", name + " · " + (liquid ? "not for " : "") + place, 2);
+            }
         }
         profile.mismatch = key;
     }

@@ -58,6 +58,15 @@ public final class Zealots implements Feature {
     public static final ValueKey<Double> EPH = ValueKey.of("zealots.eyes_per_hour", Double.class);
     public static final ValueKey<Double> AVERAGE = ValueKey.of("zealots.kills_per_eye", Double.class);
 
+    /** The most kills until a Special Zealot is certain. */
+    public static final ValueKey<Long> LEFT = ValueKey.of("zealots.special_left", Long.class);
+
+    /**
+     * After 400 Zealots and Bruisers without a Special Zealot the next kill brings one
+     * (docs/game/guides/dragons-and-the-end.md; the game's own count is in /pity).
+     */
+    static final int CERTAIN = 401;
+
     /** Source: Skyblocker TheEnd.java; OBSERVED */
     static final TextPattern SPAWN = TextPattern.anchored("chat.combat.special_zealot", "spawned nearby",
             "\\s*A special Zealot has spawned nearby!\\s*", "A special Zealot has spawned nearby!");
@@ -79,6 +88,9 @@ public final class Zealots implements Feature {
     /** Source: no reference; UNVERIFIED (no reference mod tells Bruisers apart by name; SkyHanni MobHighlight.kt uses max health) */
     static final TextPattern BRUISER = TextPattern.of("mob.combat.zealot_bruiser",
             "(?i).*\\bZealot Bruiser\\b.*", "Zealot Bruiser");
+    /** Source: no reference; UNVERIFIED (the name is in the spawn line that Skyblocker TheEnd.java reads) */
+    static final TextPattern SPECIAL = TextPattern.of("mob.combat.special_zealot",
+            "(?i).*\\bSpecial Zealot\\b.*", "Special Zealot");
     /** Source: Skyblocker TheEnd.java (any name tag containing "zealot", Bruisers included); OBSERVED */
     static final TextPattern NAME = TextPattern.of("mob.combat.zealot", "(?i).*\\bZealot\\b.*",
             "[Lv55] Zealot 13,000❤", "Special Zealot", "Zealot Bruiser");
@@ -94,6 +106,7 @@ public final class Zealots implements Feature {
         var kills = context.own(values.publish(KILLS));
         var eyes = context.own(values.publish(EYES));
         var since = context.own(values.publish(SINCE));
+        var left = context.own(values.publish(LEFT));
         var kph = context.own(values.publish(KPH));
         var eph = context.own(values.publish(EPH));
         var average = context.own(values.publish(AVERAGE));
@@ -103,6 +116,13 @@ public final class Zealots implements Feature {
             kills.set(Math.round(count));
             eyes.set(Math.round(drops));
             since.set(Math.round(tracker.total("since_eye")));
+            // Kills we did not see only make it sooner. Past the limit a spawn line was missed.
+            long more = CERTAIN - Math.round(tracker.total("since_special"));
+            if (more > 0) {
+                left.set(more);
+            } else {
+                left.clear();
+            }
             kph.set(tracker.perHour("kills"));
             eph.set(tracker.perHour("eyes"));
             if (drops > 0) {
@@ -125,8 +145,12 @@ public final class Zealots implements Feature {
                     && death.lines().stream().noneMatch(NAME.compiled().asMatchPredicate())) {
                 return;
             }
+            if (death.lines().stream().noneMatch(Zealots::special) && !special(death.name())) {
+                tracker.add("since_special", 1);
+            }
             if (!settings.get(COUNT_BRUISERS) && (bruiser(death.name())
                     || death.lines().stream().anyMatch(Zealots::bruiser))) {
+                refresh.run();
                 return;
             }
             tracker.add("kills", 1);
@@ -135,6 +159,8 @@ public final class Zealots implements Feature {
         });
         context.own(chat.on(context.featureId(), SPAWN, match -> {
             tracker.add("specials_spawned", 1);
+            tracker.replace("since_special", 0);
+            refresh.run();
             triggers.fire(Id.of("zealots.special_spawned"), Map.of());
             if (settings.get(SPAWN_ALERT)) {
                 alerts.title("Special Zealot!", 3);
@@ -156,9 +182,13 @@ public final class Zealots implements Feature {
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
                         Anchor.TOP_RIGHT, Anchor.BOTTOM_RIGHT, -8, -8, 1f))
                 .content(Zealots::content).activity(KILLS, EYES)
-                .preview(SINCE, 315L).preview(KILLS, 1260L).preview(EYES, 3L)
-                .preview(KPH, 840.0).preview(EPH, 2.0).preview(AVERAGE, 420.0).build()));
+                .preview(SINCE, 315L).preview(LEFT, 86L).preview(KILLS, 777L).preview(EYES, 3L)
+                .preview(KPH, 840.0).preview(EPH, 3.2).preview(AVERAGE, 259.0).build()));
         helmet = HelmetDrops.open(context);
+    }
+
+    private static boolean special(String line) {
+        return SPECIAL.compiled().matcher(line).matches();
     }
 
     private static boolean bruiser(String line) {
@@ -188,10 +218,13 @@ public final class Zealots implements Feature {
         long hourly = Math.round(values.get(KPH).orElse(0.0));
         double eyes = values.get(EPH).orElse(0.0);
         return Ui.card(
-                Ui.row("Since last eye", String.format(Locale.ROOT, "%d kills · %.2f eyes expected", streak, streak / 420.0), Tone.ACCENT),
+                Ui.row("Since last eye", streak + (streak == 1 ? " kill" : " kills"), Tone.ACCENT),
+                values.get(LEFT).map(n -> Ui.row("Special Zealot", n == 1 ? "next kill" : "within " + n + " kills"))
+                        .orElse(Element.EMPTY),
                 hourly > 0 ? Ui.row("Zealots/h", Long.toString(hourly)) : Element.EMPTY,
                 Ui.row("Eyes found", values.get(EYES).orElse(0L)
                         + Ui.perHour(eyes, String.format(Locale.ROOT, "%.1f", eyes))),
-                Ui.row("Kills/eye", values.get(AVERAGE).map(n -> String.format(Locale.ROOT, "%.1f", n)).orElse("—")));
+                values.get(AVERAGE).map(n -> Ui.row("Kills per eye", String.format(Locale.ROOT, "%.1f", n)))
+                        .orElse(Element.EMPTY));
     }
 }

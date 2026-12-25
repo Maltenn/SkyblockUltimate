@@ -45,6 +45,7 @@ public final class NpcShopProfit implements Feature {
     private Settings settings;
     private Prices prices;
     private ItemUpgrades list;
+    private BazaarTax tax;
     private Values values;
     private Triggers triggers;
     private SlotOverlays overlays;
@@ -65,6 +66,7 @@ public final class NpcShopProfit implements Feature {
         settings = context.service(Settings.class);
         prices = context.service(Prices.class);
         list = ItemValue.upgrades(context);
+        tax = context.service(BazaarTax.class);
         values = context.service(Values.class);
         triggers = context.service(Triggers.class);
         overlays = context.service(SlotOverlays.class);
@@ -90,7 +92,8 @@ public final class NpcShopProfit implements Feature {
         });
         context.on(GameContextChanged.class, ignored -> clear());
         context.on(PricesUpdated.class, ignored -> refresh(context));
-        for (var setting : List.of(TOOLTIP, SLOT_TEXT, PANEL, ROWS, PRICE_MODE, MIN_PROFIT, STOCK, SellMethod.TAX_PERCENT,
+        context.own(values.observe(BazaarTax.PERCENT, ignored -> refresh(context)));
+        for (var setting : List.of(TOOLTIP, SLOT_TEXT, PANEL, ROWS, PRICE_MODE, MIN_PROFIT, STOCK,
                 COUPONS, COUPON_PANEL)) {
             context.own(settings.onChange(setting, ignored -> refresh(context)));
         }
@@ -146,7 +149,7 @@ public final class NpcShopProfit implements Feature {
     }
 
     private ShopPricer pricer() {
-        return new ShopPricer(prices, settings.get(PRICE_MODE), settings.get(SellMethod.TAX_PERCENT),
+        return new ShopPricer(prices, settings.get(PRICE_MODE), tax.points(),
                 id -> list != null && list.soulbound(id).isPresent());
     }
 

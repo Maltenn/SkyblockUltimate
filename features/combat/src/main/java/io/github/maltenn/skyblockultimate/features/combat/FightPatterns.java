@@ -6,11 +6,12 @@ import java.util.Optional;
 
 final class FightPatterns {
     /**
-     * Packmaster Soul puts its state and Bloodfrenzy stacks in front of the time.
-     * Source: SkyHanni WolfSlayerFeatures.kt; OBSERVED
+     * Packmaster Soul puts its state and Bloodfrenzy stacks in front of the time ({@link PackmasterPatterns#STATE}
+     * reads those). Source: SkyHanni WolfSlayerFeatures.kt; OBSERVED. Icons around the stacks UNVERIFIED.
      */
     static final TextPattern TIMER = TextPattern.of("name.combat.slayer_fight_timer",
-            "(?:(?:Vulnerable|Protected) \\([0-9]{1,3}[s%]\\) )*(?:[0-9]{1,3} )?(?<time>[0-9]{1,2}:[0-5][0-9])",
+            "(?:(?:Vulnerable|Protected) \\([0-9]{1,3}[s%]\\) )*"
+                    + "(?:[^\\p{L}\\p{N}(]*[0-9]{1,3}[^\\p{L}\\p{N}(]* )?(?<time>[0-9]{1,2}:[0-5][0-9])",
             "02:41", "0:09", "10:00", "03:58", "Vulnerable (2s) 1 03:18", "Vulnerable (5s) Protected (80%) 03:49");
 
     /** Source: live recording 2026-12-17, SkyHanni SlayerApi.kt; VERIFIED */
