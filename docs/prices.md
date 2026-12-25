@@ -598,7 +598,27 @@ Rules can read `items.ah_undercut_price`, `items.ah_undercut_lowest_bin`, `items
 another 30 seconds, ending early on another menu or context change. During that window any sign
 can show the offer. Check the sign before pressing Tab. Only the player confirms with Done.
 
+### One more click for a BIN far from the market
+
+A click on **Create BIN Auction** is held once, through the item guard every other protection uses ("Kept Create BIN
+Auction: lowest BIN is 6.4M, you ask 630k. Click again within 3s to click it."), when the price you typed is:
+
+- below `ask_percent` (default 50, 0 is off) of the market and at least 100k under it. The market is the lower of the
+  lowest BIN and the three-day usual price, so one overpriced listing does not make a fair price look like a mistake;
+- under what an NPC pays for it, by at least 100k;
+- under about half of what its own upgrades are worth on top (stars, books, gems), with the same floor;
+- ten times over the highest of those and the fee to list is at least 100k: a zero too many costs the fee
+  ("you ask 96M and pay 1.9M to list"). Never for pets or upgraded items, whose price no list knows.
+
+It says the two numbers and nothing else. The same click again within three seconds goes through; nothing is ever
+blocked for good. **Quiet when it cannot know:** no lowest BIN, prices older than six hours, a price it cannot read,
+or less than 100k at stake.
+
 ### Not done yet
+
+The guard reads the button's name ("Create BIN Auction") and the price from a "Item price: N coins" line on the
+button or the price icon. Both are OBSERVED from one mod each and in none of our recordings: a different text means
+the guard stays silent, never that it asks wrongly. Classic auctions are not guarded (a low starting bid is normal).
 
 Record both menu titles, the listing slot (possibly 13) and its SkyBlock ID. Capture the sign
 lines (logged once at debug level), confirm Tab edits the correct line and check acceptance
@@ -2241,6 +2261,14 @@ Not verified yet: Rift Storage's page size and titles on the live server (`menu.
 playtest step `storage-search`), and the Hunting Toolkit and Huntaxe menus: no recording has them, their titles come from
 SkyHanni and SkyOcean. A Huntaxe menu with more than one other item is not read, since that is a recipe or an upgrade
 (optional step `hunting-tools`).
+
+### Your own tags
+
+Hold an item and type `/sbu storage tag fishing set`: every search now finds it by "fishing" and "set" as well, in
+storage, sacks, the wardrobe, island chests and the search box of any menu. A tag belongs to the item's SkyBlock id,
+so every copy has it wherever it lies. `/sbu storage tag` alone clears the held item's tags and `/sbu storage tags`
+opens the list editor, which also takes an item by name. Tags are words to search by (`fishing -rod` works); they are
+never drawn on items. Up to 200 items (`items.storage.tags`). The experimental `MenuSearch.tags` is the hook.
 
 ## Last storage page (`items.last_storage`)
 
@@ -4129,6 +4157,61 @@ The form comes from the recipes the mod ships, not from the word "Enchanted", so
 crafting recipe of this item alone, that gives fewer than it takes and that the Bazaar sells (armor, hats and talismans are not sold
 there). With several, the one from 160 wins, then the one that takes most: Carrot leads to Enchanted Carrot, not to the candy.
 On 2026-12-24 that gave 217 materials a form. Forge recipes are left out. Not verified live: the command over a sack row.
+
+## Bazaar order check (`items.order_guard`)
+
+On the page that confirms a custom buy order or sell offer, one more click is asked when the order is worse than
+trading at once:
+
+- a buy order that costs more than buying the same amount right now, "costs 20.7M more than buying now";
+- a sell offer that gives less than selling right now, "gives 2M less than selling now".
+
+"Right now" walks the orders that are waiting (`Prices.bazaarBook`), so a large order is compared with what it would
+really pay, not with the best price times the amount; what lies beyond the known depth counts at the order's own
+price, which can only make the check quieter. It asks when the loss is at least `percent` (default 10) of the trade
+**and** at least `min_loss` coins (default 100k). An order at or near the market, which is nearly every order, never
+asks. The same line stands in red in the button's tooltip, so the mistake is seen before the click.
+
+The question goes through the item guard: "Kept Buy Order: costs 20.7M more than buying now. Click again within 3s to
+click it." It never blocks. **Quiet when it cannot know:** Bazaar prices older than five minutes, a product we cannot
+name, a line it cannot read. `items.bulk_sell` guards the two "sell everything" buttons; this one guards your own price.
+
+| Setting | Default | What |
+| --- | --- | --- |
+| `items.order_guard.percent` | 10 | Ask when the order is worse than trading at once by this share |
+| `items.order_guard.min_loss` | 100,000 | and by at least this many coins |
+
+### Not verified yet
+
+The titles "Confirm Buy Order" and "Confirm Sell Offer", the button names "Buy Order" and "Sell Offer" and the lore
+lines "Price per unit:", "Order: 64x Name" and "Selling: 64x Name" are OBSERVED from BtrBz only; our recordings stop
+before this page. A wrong text means no question. Playtest step `bazaar`.
+
+## Price alerts (`items.price_alerts`)
+
+`/sbu alert booster cookie below 9m` tells you once, with a small notice and a ping, when Booster Cookies can be
+bought for 9M or less: "Booster Cookie is 8.9M". `above` is for selling. On the Bazaar "below" watches what one costs
+at once and "above" what a sale gives at once; everything else watches its lowest BIN. With a Bazaar product page
+open, `/sbu alert below 9m` is enough. The answer names the price now and, with enough of our own samples, the week's
+low and high: "Alert: Booster Cookie below 9M · now 9.4M · week 8.8M to 10.1M".
+
+`/sbu alert` lists them, `/sbu alert edit` opens the shared list editor, `/sbu alert remove <item>` and
+`/sbu alert clear` take them away. Up to 30, one for each item and side.
+
+An alert speaks when the price arrives and not again until it has left by 2% and come back; a warp, a restart or the
+same price six hours later is no news. An alert whose price is already there when it is set says so once.
+Rules can use the trigger `items.price_alert` (fields `item`, `item_id`, `price`, `target`, `side`).
+
+No game text is read. Prices come from the service the mod already polls, so an alert fires only while you play, and
+a lowest BIN can be minutes old: it tells you to look, it does not promise the price is still there.
+
+## Pinned Bazaar products (`items.bazaar_pins`)
+
+Open a product in the Bazaar and click **Pin this product** on the panel beside it. From then on every Bazaar page
+has a panel **Pinned**: each product with what one costs now and how that moved since yesterday (from our own samples;
+no percent until there are enough). Hovering a line shows buy and sell price and a price alert set for it; a click
+opens the product with one `/bz <name>`, as typing it would. Up to 12; **Edit** reorders and removes them. Nothing is
+shown until something is pinned, and books and shards, whose names a command cannot carry, are shown without a click.
 
 ## Price history link (items.price_history)
 

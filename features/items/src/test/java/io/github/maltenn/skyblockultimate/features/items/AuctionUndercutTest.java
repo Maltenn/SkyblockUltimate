@@ -151,4 +151,52 @@ class AuctionUndercutTest {
     void feeCommand() {
         assertTrue(harness.services().modCommands().run("fee 12.5m").toString().contains("12,125,000"));
     }
+
+    /** The Create BIN Auction menu with one stack of 64 and a price icon. */
+    private Optional<String> list(String id, String price) {
+        var icon = new io.github.maltenn.skyblockultimate.api.skyblock.MenuItem(31, "minecraft:gold_ingot", Optional.empty(), 1,
+                "Item price: " + price + " coins", List.of(), false, 'f');
+        Menu menu = new Menu("create_bin_auction", "Create BIN Auction", Optional.empty(), 54, List.of(icon));
+        harness.kernel().events().post(new MenuChanged(Optional.of(menu), Optional.empty()));
+        var item = ItemReader.read(ItemReader.parseJson("{\"id\":\"" + id + "\"}"), "Gem", List.of(), 64).orElseThrow();
+        harness.services().menuPanels().update(new MenuContents(Optional.of(menu), List.of(item)),
+                Themes.MODERN, new ElementLayout(new FixedWidthMeasurer()));
+        var button = ItemReader.read(java.util.Map.of("id", io.github.maltenn.skyblockultimate.api.item.ItemGuard.MENU_ICON_ID),
+                "Create BIN Auction", List.of("Click to submit!"), 1).orElseThrow();
+        return harness.services().itemGuard().check(button, io.github.maltenn.skyblockultimate.api.item.ItemGuard.Action.MENU);
+    }
+
+    @Test
+    void aBinFarFromTheMarketAsksOnce() {
+        // 64 at 100k each: lowest 6.4M, usual 9.6M.
+        harness.prices().lowestBin("GEM", 100_000).averageBin("GEM", 150_000, 150_000);
+        assertTrue(list("GEM", "6,300,000").isEmpty(), "an undercut is normal");
+        assertTrue(list("GEM", "3,300,000").isEmpty(), "half the market can be a quick sale");
+        assertEquals(Optional.of("lowest BIN is 6.4M, you ask 630k"), list("GEM", "630,000"));
+        assertTrue(list("GEM", "630,000").isEmpty(), "the second click lists it");
+        assertEquals(Optional.of("lowest BIN is 6.4M, you ask 96M and pay 1.9M to list"), list("GEM", "96,000,000"));
+        assertTrue(list("GEM", "96,000,000").isEmpty());
+        // The usual price is the lower one while the lowest BIN is a lone high listing.
+        harness.prices().lowestBin("GEM", 400_000);
+        assertEquals(Optional.of("it usually sells for 9.6M, you ask 630k"), list("GEM", "630,000"));
+        assertTrue(list("GEM", "630,000").isEmpty());
+        harness.prices().npc("GEM", 20_000);
+        assertEquals(Optional.of("an NPC pays 1.3M, you ask 630k"), list("GEM", "630,000"));
+        assertTrue(list("GEM", "630,000").isEmpty());
+        assertTrue(harness.errors().isEmpty(), harness.errors().toString());
+    }
+
+    @Test
+    void noTrustworthyPriceNoQuestion() {
+        assertTrue(list("NEW", "1").isEmpty(), "no lowest BIN");
+        assertTrue(list("GEM", "500").isEmpty(), "64k at stake is too little to ask");
+        harness.prices().lowestBin("GEM", 100_000).averageBin("GEM", 100_000, 100_000).binUpdated(now.minusSeconds(7 * 3600));
+        assertTrue(list("GEM", "630,000").isEmpty(), "prices seven hours old");
+        harness.prices().binUpdated(now.minusSeconds(600));
+        assertTrue(list("GEM", "630,000").isPresent());
+        assertTrue(list("GEM", "630,000").isEmpty());
+        assertTrue(list("GEM", "a lot of").isEmpty(), "a price line we cannot read");
+        settings.set(AuctionUndercut.ASK_PERCENT, 0L);
+        assertTrue(list("GEM", "630,000").isEmpty());
+    }
 }

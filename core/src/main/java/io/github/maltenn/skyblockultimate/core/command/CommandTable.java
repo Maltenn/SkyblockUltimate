@@ -202,7 +202,10 @@ public final class CommandTable {
             cmd("storage", Group.FIND, "Search everything you own").also("backpack", "enderchest", "sacks", "items")
                     .needs("items.storage", SKYBLOCK)
                     .form("", "Open the storage screen")
-                    .form("<item>", "Open it with a search", "enchanted iron"),
+                    .form("<item>", "Open it with a search", "enchanted iron")
+                    .form("tag <words>", "Your own words for the held item", "tag fishing set")
+                    .form("tag", "Clear the held item's words")
+                    .form("tags", "Edit your item tags"),
             cmd("recipe", Group.FIND, "How to make an item, and what it is for").also("recipes", "craft", "forge")
                     .needs("items.recipe_book", "")
                     .form("", "Open the recipe book")
@@ -323,6 +326,13 @@ public final class CommandTable {
                     .form("done", "The one that rang is done").form("snooze", "Remind me again later")
                     .form("snooze <time>", "Again after that time", "snooze 10m")
                     .form("remove <number>", "Take one away", "remove 1"),
+            cmd("alert", Group.TRACK, "Tell me when a price is reached").also("alerts", "pricealert")
+                    .needs("items.price_alerts", SKYBLOCK).same(Map.of("add", "%s"))
+                    .form("", "List them").form("list", "List them").form("edit", "Open the editor")
+                    .form("<item> below <price>", "When buying gets this cheap", "booster cookie below 9m")
+                    .form("<item> above <price>", "When selling gives this much", "hyperion above 900m")
+                    .form("remove <item>", "Take its alerts away", "remove booster cookie")
+                    .form("clear", "Remove all"),
             cmd("todo", Group.TRACK, "Your to-do list").also("tasks", "todos", "daily", "dailies")
                     .needs("everyday.todos", HYPIXEL)
                     .form("", "Show it").form("list", "Show it").form("edit", "Open the editor")

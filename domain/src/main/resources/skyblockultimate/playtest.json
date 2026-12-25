@@ -1045,11 +1045,13 @@
           "judge": [
             "A suggested price appears",
             "Tab fills the price in the right line",
-            "Under the sign: what you keep, as on the button"
+            "Under the sign: what you keep, as on the button",
+            "With a price far under the lowest BIN the button asks once"
           ],
           "features": [
             "ah-undercut",
-            "ah-outbid"
+            "ah-outbid",
+            "bin-price-guard"
           ],
           "enable": [
             "items.ah_undercut",
@@ -1116,6 +1118,25 @@
             "items.bazaar_flip",
             "items.bazaar_graph"
           ]
+        },
+        {
+          "id": "order_guard",
+          "title": "A mistyped order",
+          "todo": [
+            "Open a cheap product, Create Buy Order, any amount",
+            "Custom price: ten times the price it shows",
+            "Hover the confirm button, click it once, then go back",
+            "The same with a sell offer at a tenth of the price",
+            "Pin the product on the panel, open it from another page"
+          ],
+          "judge": [
+            "A red line says what it costs more than buying now",
+            "The first click is held with that reason in chat",
+            "An order at the usual price asks nothing",
+            "Pinned line opens the product with one click"
+          ],
+          "features": ["bazaar-order-guard", "bazaar-pins"],
+          "enable": ["items.order_guard", "items.bazaar_pins"]
         },
         {
           "id": "npc_limit",
