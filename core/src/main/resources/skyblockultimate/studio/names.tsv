@@ -4282,6 +4282,7 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !world.volt_state	A Volt changes its mood
 !world.volt_strike	A Volt strikes
 !world.warp_learned	The place of a warp is learned
+!world.warp_refused	A warp you sent is refused
 !world.warp_suggested	A quicker warp is found
 !zealots.eye_dropped	A Summoning Eye drops
 !zealots.special_spawned	A Special Zealot spawns

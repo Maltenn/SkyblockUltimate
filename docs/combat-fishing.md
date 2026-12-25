@@ -7247,6 +7247,8 @@ another saves at least ten more blocks. Routes update every ten ticks while targ
 counts usable landings here. `world.warp_suggested` fires once per target and warp with
 `warp`, `target`, `saving`, `distance`. `world.warp_learned` reports each stable observation
 with `warp`, `island`, `x`, `y`, `z`, and `replaced` (true only for a confirmed move).
+`world.warp_refused` (`warp`, `island`) says that the server refused a warp you sent. That warp counts as locked until the Fast Travel menu or a
+landing says otherwise.
 
 ### Not verified yet
 
@@ -8099,6 +8101,19 @@ Command completion offers your areas and the five nearest others; once you type,
 first warp without a known lock. Where we know no warp, the answer names the island. Arrive within two minutes and the line
 starts once the sidebar and position are ready. Another area command cancels this request.
 Leaving the island clears an active line. The mod never sends commands or moves you.
+
+**Without its warp, on foot.** When the Fast Travel menu or a refusal showed that you lack the island's main warp, and you have used no other warp there,
+the answer leads to the launch pad, portal or person instead and names what opens the island: "Pearl Dealer is on another island · no warp yet, so on foot:
+Pad to Spider's Den · needs Combat 1 · The End needs Combat 12". If you have a warp to an island further along, that comes first ("so /warp spider first, then
+Pad to The End"). After each arrival the line goes on to the next step, and on the last island to the place you asked for. A skill level the [guides](guides-menu.md)
+saw as reached is left out; one that is too low says what you have.
+A warp you typed (or its short command) and that the server refused begins the same way, with one small line; the chat line stays the one about the
+[scroll](everyday.md#bundled-names-by-destination). Nothing begins without a question or a refusal. `/sbu area off`, any other line, another area command or ten
+minutes without an arrival end it. It is the ordinary [guide line](#one-line-at-a-time), so its rank and its way around walls are the same.
+
+The 16 steps are `data/world/island_ways.csv`: places from the `jump_pad` nodes of SkyHanni-REPO's island graphs (MIT), conditions from
+[our guide](game/guides/islands-and-travel-scrolls.md). Rebuild with `python tools/world/build_island_ways.py <SkyHanni-REPO folder> <commit>`. The pad from the Park to
+Galatea is on no map we know, so that step ends at Jungle Island. No place and no condition is checked live.
 
 **On the way.** Every 20 ticks the guide checks for an entrance at least 15 blocks closer, on foot where a way is known. It
 switches quietly. Entering the named area from any side ends the line immediately. At an NPC or another place the line ends by

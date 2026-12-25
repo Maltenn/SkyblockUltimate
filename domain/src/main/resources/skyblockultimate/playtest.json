@@ -1809,7 +1809,8 @@
             "Answer a prompt that is not YES or NO, or costs coins",
             "If a server restart is announced, stay and see the alert",
             "Try /warp trees, foraging, canyon, spring, deeper",
-            "Try /warp mound, dragon, sepulture"
+            "Try /warp mound, dragon, sepulture",
+            "Type a warp you lack to another island, walk the line"
           ],
           "judge": [
             "Answer 625,000 shows while typing",
@@ -1817,7 +1818,9 @@
             "Right-click copies the message",
             "The repeat is hidden; readers still fire",
             "Bot lines read Guild > Discord [name]",
-            "/crypt warps, or a line says what it needs"
+            "/crypt warps, or a line says what it needs",
+            "The scroll's source is right, no price for a quest scroll",
+            "The line ends at the pad, and the next one begins there"
           ],
           "features": [
             "qol-calculator",

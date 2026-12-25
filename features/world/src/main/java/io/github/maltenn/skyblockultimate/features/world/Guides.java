@@ -77,6 +77,9 @@ public final class Guides implements Feature, ModCommands.Command {
     /** The step shown last. A warp takes the values away, and often it is what ends a step. */
     private static final Kept<AtomicReference<String>> SHOWN = new Kept<>(AtomicReference::new);
 
+    /** By name, such as Combat. Empty for a skill nobody has seen yet, and while this feature is off. */
+    static Map<String, Integer> skills(Values values) { return SKILLS.of(values); }
+
     private FeatureContext context;
     private Values values;
     private Settings settings;
