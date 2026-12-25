@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.garden;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.hud.*;
@@ -24,6 +25,7 @@ public final class ContestRewards implements Feature {
     public static final Setting<Boolean> TINT = Setting.toggle(PREFIX + "tint", true);
     public static final Setting<Boolean> SLOT_TEXT = Setting.toggle(PREFIX + "slot_text", true);
     public static final Setting<Boolean> GUESS = Setting.toggle(PREFIX + "guess", true);
+    public static final Setting<Boolean> BEST_GAIN = Setting.toggle(PREFIX + "best_gain", true);
     public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 5, 1, 13);
 
     static final ValueKey<Long> UNCLAIMED = ValueKey.of("garden.contest_unclaimed", Long.class);
@@ -268,6 +270,9 @@ public final class ContestRewards implements Feature {
             change(b -> b.bests.put(result.crop(), best));
             triggers.fire(Id.of("garden.contest_personal_best"), Map.of("crop", result.crop(),
                     "score", best.score(), "previous", best.previous(), "fortune", best.fortune()));
+            double gain = best.gained();
+            if (gain >= 0.01 && settings.get(BEST_GAIN)) ctx.service(Alerts.class).line(String.format(Locale.ROOT,
+                    "%s best · +%.2f Fortune", result.crop(), gain), 5);
         });
         syncTimer();
     }

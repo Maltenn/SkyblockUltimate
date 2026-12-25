@@ -35,7 +35,7 @@ record WarpCatalog(String warp, List<String> aliases, String island, String name
             the_park|The Park|howl howling_cave|Pack Spirit, 1 in 4,000
             the_park|The Park|soul soul_cave|Howling Spirit, 1 in 4,000
             the_park|The Park|spirit spirit_cave|Wild Spirit, 1 in 4,000
-            galatea|Galatea|galatea moonglade|Visit once
+            galatea|Galatea|moonglade galatea|Visit once
             galatea|Galatea|murkwater murk loch|Mangrove Log 1
             galatea|Galatea|restless restless_cave|Poochtergeist or Restless Spirit
             gold_mine|Golemforge|golem gold golemforge|Golemforge Chapter 1

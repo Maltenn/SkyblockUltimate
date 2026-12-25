@@ -14,7 +14,7 @@ final class FactoryCards {
     private static final ThreadLocal<java.text.DecimalFormat> NUMBERS = ThreadLocal.withInitial(() ->
             new java.text.DecimalFormat("#,##0.###", java.text.DecimalFormatSymbols.getInstance(Locale.ROOT)));
 
-    private static String duration(long seconds) {
+    static String duration(long seconds) {
         return SkyblockCalendar.countdown(Duration.ofSeconds(seconds));
     }
 

@@ -17,6 +17,14 @@ class TodoImportTest {
     }
 
     @Test
+    void aTaskThatReadsTheTabList() {
+        assertEquals("tab: Commissions * DONE", read("{\"label\":\"x\",\"triggerTarget\":\"TAB_LIST\","
+                + "\"triggerMatcher\":\"REGEX\",\"trigger\":\"Commissions .* DONE\"}").chat());
+        assertEquals("sidebar: Boss slain", read("{\"label\":\"x\",\"triggerTarget\":\"SIDEBAR\",\"trigger\":\"Boss slain\"}").chat());
+        assertEquals("bar: Fuel empty", read("{\"label\":\"x\",\"triggerTarget\":\"ACTION_BAR\",\"trigger\":\"Fuel empty\"}").chat());
+    }
+
+    @Test
     void aTaskFromSkyHanni() {
         var cakes = read("""
                 {"label":"&&6Century Cakes","timer":172800,"trigger":"Yum! §r§eYou","icon":"cake","triggerTarget":"CHAT",
@@ -51,7 +59,7 @@ class TodoImportTest {
     @Test
     void whatCannotWorkHereSaysWhy() {
         for (String[] bad : new String[][] {
-                {"{\"label\":\"x\",\"triggerTarget\":\"TAB_LIST\"}", "tab list"},
+                {"{\"label\":\"x\",\"triggerTarget\":\"BOSS_BAR\"}", "boss bar"},
                 {"{\"label\":\"x\",\"cronEnabled\":true,\"cronExpression\":\"0 55 * * * ?\"}", "once a day"},
                 {"{\"label\":\"x\",\"triggerMatcher\":\"REGEX\",\"trigger\":\"a.*\"}", "too broad"},
                 {"[1]", "damaged"}, {"{", "damaged"}}) {

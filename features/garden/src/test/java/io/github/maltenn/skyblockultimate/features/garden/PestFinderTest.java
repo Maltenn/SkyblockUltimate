@@ -367,4 +367,26 @@ class PestFinderTest {
                     .anyMatch(line -> line.equals(example) && SIDEBAR.compiled().matcher(line).matches())));
         }
     }
+
+    @Test
+    void thePestOfYourContestStandsOut() {
+        tab(2, "3");
+        var pests = new Facts.SeenEntity[]{tag(1, "Moth", 97), tag(2, "Rat", 98)};
+        move(96, pests);
+        assertEquals(1, colors().size());
+        try (var held = values.publish(SkyblockValues.HELD_ITEM)) {
+            held.set(new SkyblockItem("SKYMART_VACUUM", Optional.empty(), "", List.of("Now Playing: Wings of Harmony (Moth)"),
+                    1, Optional.empty(), "", false, Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(),
+                    Optional.empty(), Map.of()));
+            assertEquals("Moth", values.get(GardenStereo.PEST).orElseThrow());
+            move(95, pests);
+            assertEquals(Set.of(0xffffaa00, 0xff55ff55), colors());
+        }
+    }
+
+    private Set<Integer> colors() {
+        Set<Integer> found = new java.util.HashSet<>();
+        for (Shape shape : shapes()) if (shape instanceof Shape.Label label && !label.text().contains("Plot")) found.add(label.argb());
+        return found;
+    }
 }

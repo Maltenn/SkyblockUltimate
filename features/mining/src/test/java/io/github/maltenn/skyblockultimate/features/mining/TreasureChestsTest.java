@@ -382,4 +382,21 @@ class TreasureChestsTest {
         text = MiningTest.plain(MiningHud.content(values));
         assertFalse(text.contains("Treasure chests"), text);
     }
+
+    @Test
+    void aLineLeadsToTheChestThatEndsFirstOnceThereAreTwo() {
+        discover(2);
+        assertTrue(shapes().stream().noneMatch(Shape.Lead.class::isInstance));
+        advance(5);
+        game.kernel().events().post(new BlockBroken("minecraft:stone", new Vec3(4, 70, 9), now));
+        chat(FOUND);
+        read(2, 4);
+        advance(1);
+        var lead = shapes().stream().filter(Shape.Lead.class::isInstance).map(Shape.Lead.class::cast).toList();
+        assertEquals(1, lead.size());
+        assertEquals(2.5, lead.getFirst().to().x());
+        settings.set(LEAD, false);
+        advance(1);
+        assertTrue(shapes().stream().noneMatch(Shape.Lead.class::isInstance));
+    }
 }

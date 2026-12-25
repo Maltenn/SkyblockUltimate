@@ -62,14 +62,23 @@ final class LoreSplice {
     /** Work backwards so earlier indices still refer to the original tooltip. */
     static <T> void insertMenuLines(List<T> lines, List<String> lore, List<MenuLine> extra,
                                     Function<T, String> plain, Function<TooltipLine, T> build) {
-        if (lines.isEmpty() || extra.isEmpty()) return;
+        menuLines(lines, lore, extra, new java.util.BitSet(), plain, build);
+    }
+
+    /** The same, and takes out the hidden lore lines. */
+    static <T> void menuLines(List<T> lines, List<String> lore, List<MenuLine> extra, java.util.BitSet hidden,
+                              Function<T, String> plain, Function<TooltipLine, T> build) {
+        if (lines.isEmpty() || extra.isEmpty() && hidden.isEmpty()) return;
         // Menu lore is cleaned: no icon glyphs, plain spaces, no trailing blanks.
         int start = locate(lines, lore, line -> CleanText.clean(plain.apply(line)));
+        int left = start >= 0 ? hidden.length() - 1 : -1;
         for (int i = extra.size() - 1; i >= 0; i--) {
             var entry = extra.get(i);
+            for (; left > entry.after(); left = hidden.previousSetBit(left - 1)) lines.remove(start + left);
             if (entry.after() == -1) lines.add(1, build.apply(entry.line()));
             else if (start >= 0) lines.add(start + entry.after() + 1, build.apply(entry.line()));
         }
+        for (; left >= 0; left = hidden.previousSetBit(left - 1)) lines.remove(start + left);
     }
 
     /** Sorted edits in display order, so the note can keep first appearance order. */

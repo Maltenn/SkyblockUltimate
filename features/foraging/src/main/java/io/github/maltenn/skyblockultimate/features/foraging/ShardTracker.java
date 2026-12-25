@@ -7,10 +7,13 @@ import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.item.ItemGained;
+import io.github.maltenn.skyblockultimate.api.item.ItemLost;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
@@ -36,16 +39,17 @@ import java.util.OptionalDouble;
 @RegisterFeature(id = "foraging.shards")
 public final class ShardTracker implements Feature {
     private static final String PREFIX = "foraging.shards.";
-    public static final Setting<Boolean> COUNT_FUSION = Setting.toggle(PREFIX + "count_fusion", false);
     public static final Setting<Boolean> TRACK_SENT = Setting.toggle(PREFIX + "track_sent", true);
+    public static final Setting<Boolean> COUNT_FUSION = Setting.toggle(PREFIX + "count_fusion", false);
+    public static final Setting<Boolean> ITEMS = Setting.toggle(PREFIX + "items", true);
+    public static final Setting<String> SORT = Setting.choice(PREFIX + "sort", "value", "value", "count", "recent");
+    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 3, 1, 8);
+    public static final Setting<Boolean> LIFETIME_ROW = Setting.toggle(PREFIX + "lifetime_row", true);
     public static final Setting<String> PRICE_SOURCE = Setting.choice(PREFIX + "price_source", SellSource.AUTO,
             SellSource.AUTO, "insta_sell", "sell_order", "none");
-    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 3, 1, 8);
-    public static final Setting<String> SORT = Setting.choice(PREFIX + "sort", "value", "value", "count", "recent");
-    public static final Setting<Boolean> LIFETIME_ROW = Setting.toggle(PREFIX + "lifetime_row", true);
-    public static final Setting<String> IGNORE = Setting.text(PREFIX + "ignore", "");
     public static final Setting<Long> ALERT_VALUE = Setting.wholeNumber(PREFIX + "alert_value", 0, 0, 1_000_000_000);
     public static final Setting<Boolean> ALERT_SOUND = Setting.toggle(PREFIX + "alert_sound", false);
+    public static final Setting<String> IGNORE = Setting.text(PREFIX + "ignore", "");
 
     public static final ValueKey<Long> SESSION = ValueKey.of("foraging.shards_session", Long.class);
     public static final ValueKey<Long> TOTAL = ValueKey.of("foraging.shards_total", Long.class);
@@ -62,6 +66,12 @@ public final class ShardTracker implements Feature {
     public static final ValueKey<Double> GAP = ValueKey.of("foraging.shard_last_gap_seconds", Double.class);
     public static final ValueKey<String> TOP = ValueKey.of("foraging.shard_top", String.class);
     public static final ValueKey<Long> SENT = ValueKey.of("foraging.shards_sent_session", Long.class);
+
+    public static final ValueKey<Long> ITEM_COUNT = ValueKey.of("foraging.hunting_items_session", Long.class);
+    public static final ValueKey<Long> ITEM_COINS = ValueKey.of("foraging.hunting_item_coins_session", Long.class);
+    /** Shards and everything else together. */
+    public static final ValueKey<Long> HUNT_COINS = ValueKey.of("foraging.hunting_coins_session", Long.class);
+    public static final ValueKey<Long> HUNT_RATE = ValueKey.of("foraging.hunting_coins_per_hour", Long.class);
 
     private final ShardBook book = new ShardBook();
     private final Map<String, OptionalDouble> quotes = new HashMap<>();
@@ -87,6 +97,12 @@ public final class ShardTracker implements Feature {
     private ValuePublisher<Double> gap;
     private ValuePublisher<String> top;
     private ValuePublisher<Long> sent;
+    private HuntLoot loot;
+    private ValuePublisher<ShardCard.Loot> lootCard;
+    private ValuePublisher<Long> itemCount;
+    private ValuePublisher<Long> itemCoins;
+    private ValuePublisher<Long> huntCoins;
+    private ValuePublisher<Long> huntRate;
 
     @Override
     public void activate(FeatureContext context) {
@@ -113,6 +129,24 @@ public final class ShardTracker implements Feature {
         gap = context.own(values.publish(GAP));
         top = context.own(values.publish(TOP));
         sent = context.own(values.publish(SENT));
+        lootCard = context.own(values.publish(ShardCard.LOOT));
+        itemCount = context.own(values.publish(ITEM_COUNT));
+        itemCoins = context.own(values.publish(ITEM_COINS));
+        huntCoins = context.own(values.publish(HUNT_COINS));
+        huntRate = context.own(values.publish(HUNT_RATE));
+        loot = new HuntLoot(tracker, prices);
+        context.own(values.observe(SkyblockValues.HELD_ITEM, item -> loot.hold(item, clock.millis())));
+        loot.hold(values.get(SkyblockValues.HELD_ITEM), clock.millis());
+        context.on(ItemGained.class, e -> {
+            if (settings.get(ITEMS) && loot.gained(e.id(), e.priceKey(), e.name(), e.count(), clock.millis())) publish();
+        });
+        context.on(ItemLost.class, e -> {
+            if (loot.lost(e.priceKey(), e.count())) publish();
+        });
+        context.on(ChatReceived.class, e -> {
+            if (settings.get(ITEMS) && loot.sacks(e, clock.millis())) publish();
+        });
+        context.own(settings.onChange(ITEMS, ignored -> publish()));
 
         var chat = context.service(ChatPatterns.class);
         for (Source source : Source.values()) {
@@ -275,6 +309,21 @@ public final class ShardTracker implements Feature {
             coinsRate.clear();
             unpriced.clear();
         }
+        var other = settings.get(ITEMS) ? loot.total(mode) : HuntLoot.Total.NONE;
+        itemCount.set(other.count());
+        if (other.coins() > 0) itemCoins.set(Math.round(other.coins()));
+        else itemCoins.clear();
+        if (amount > 0 && pricing || other.coins() > 0) {
+            huntCoins.set(Math.round(sum + other.coins()));
+            if (active >= 60_000) huntRate.set(Math.round((sum + other.coins()) * 3_600_000 / active));
+            else huntRate.clear();
+        } else {
+            huntCoins.clear();
+            huntRate.clear();
+        }
+        if (other.count() == 0) lootCard.clear();
+        else lootCard.set(new ShardCard.Loot(other.items().stream().limit(ShardCard.LOOT_ROWS)
+                .map(i -> new ShardCard.Row(i.name(), i.count(), Math.round(i.coins()), null)).toList()));
         Gain gain = book.last();
         if (gain == null) {
             last.clear();

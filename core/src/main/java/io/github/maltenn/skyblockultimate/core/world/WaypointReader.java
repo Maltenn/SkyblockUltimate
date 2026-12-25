@@ -5,6 +5,7 @@ import static io.github.maltenn.skyblockultimate.core.world.WaypointFormat.*;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.core.world.WaypointCodec.Read;
 import io.github.maltenn.skyblockultimate.core.world.WaypointSet.Group;
 import io.github.maltenn.skyblockultimate.core.world.WaypointSet.Point;
@@ -16,7 +17,8 @@ import java.util.regex.Pattern;
 
 /** Per-read state. Counts include disabled points and empty groups. */
 final class WaypointReader {
-    private static final int DEFAULT = 0xFF7AA2F7;
+    private static final int MIN_ALPHA = 0x1A;
+    static final int DEFAULT = 0xFF7AA2F7;
     private static final String NUMBER = "([+-]?\\d++(?:\\.\\d++)?)";
     private static final String SEP = "(?:\\s*+,\\s*+|\\s++)";
     private static final String LABEL = "(?:\\s++(.*))?";
@@ -35,7 +37,7 @@ final class WaypointReader {
     }
 
     private Read.Ok finish(String label) {
-        if (disabled > 0) notes.add("Kept " + disabled + " disabled points");
+        if (disabled > 0) notes.add(disabled + (disabled == 1 ? " disabled point stays" : " disabled points stay") + " hidden");
         return new Read.Ok(label, groups, notes);
     }
 
@@ -107,14 +109,15 @@ final class WaypointReader {
         }
         if (count + array.size() > 1000) throw new IllegalArgumentException("maximum 1000 points");
         var points = new ArrayList<Point>();
+        int skipped = 0;
         for (var element : array) {
             count++;
             try {
                 JsonObject obj = element.getAsJsonObject();
                 if (format == SKYTILS && !obj.has("name")) throw new IllegalArgumentException();
-                if (hidden || format == SKYBLOCKER && off(obj, "shouldRender") || format == SKYTILS && off(obj, "enabled")) {
-                    disabled++;
-                }
+                boolean off = hidden || format == SKYBLOCKER && off(obj, "shouldRender") || format == SKYTILS && off(obj, "enabled")
+                        || format == SBU && obj.has("hidden") && obj.get("hidden").getAsBoolean();
+                if (off) skipped++;
                 String label = switch (format) {
                     case SKYBLOCKER -> component(obj.get("name"));
                     case COLEWEIGHT -> obj.has("options") ? label(obj.getAsJsonObject("options")) : "";
@@ -126,12 +129,25 @@ final class WaypointReader {
                 int x = coordinate(pos == null ? obj.get("x") : pos.get(0), false, integer);
                 int y = coordinate(pos == null ? obj.get("y") : pos.get(1), true, integer);
                 int z = coordinate(pos == null ? obj.get("z") : pos.get(2), false, integer);
-                points.add(new Point(pointName(label, ordered, points.size() + 1), x, y, z, color(obj, format)));
+                points.add(new Point(pointName(label, ordered, points.size() + 1), x, y, z, color(obj, format),
+                        format == SBU ? mark(obj) : null, !off));
             } catch (RuntimeException ex) {
                 throw new IllegalArgumentException("invalid point " + count);
             }
         }
+        // A group that is off as a whole was still shared to be used. Importing it must show something.
+        if (skipped == points.size()) points.replaceAll(p -> new Point(p.name(), p.x(), p.y(), p.z(), p.argb(), p.mark(), true));
+        else disabled += skipped;
         groups.add(new Group(name, island, ordered || format == SKYTILS && numbered(points), points));
+    }
+
+    /** Always named in our own exports that carry one. A newer mark shows in full instead of losing the place. */
+    private static Waypoint.Mark mark(JsonObject obj) {
+        if (!obj.has("mark")) return null;
+        for (var mark : Waypoint.Mark.values()) {
+            if (mark.name().equalsIgnoreCase(obj.get("mark").getAsString())) return mark;
+        }
+        return Waypoint.Mark.FULL;
     }
 
     private static boolean off(JsonObject obj, String key) {
@@ -216,7 +232,10 @@ final class WaypointReader {
         if (format == SBU && obj.has("color")) {
             String hex = obj.get("color").getAsString();
             if (!hex.matches("[a-fA-F0-9]{8}")) throw new IllegalArgumentException();
-            rgb = Integer.parseUnsignedInt(hex, 16);
+            int argb = Integer.parseUnsignedInt(hex, 16);
+            // The opacity is part of the marker, unless nobody could see it.
+            if (argb >>> 24 >= MIN_ALPHA) return argb;
+            rgb = argb;
         } else if (format == SKYTILS && obj.has("color")) {
             double value = number(obj.get("color"));
             if (value != Math.floor(value) || value < Integer.MIN_VALUE || value > 0xffffffffL) {

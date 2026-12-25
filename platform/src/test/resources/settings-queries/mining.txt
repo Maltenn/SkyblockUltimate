@@ -8,6 +8,7 @@ royal mines carpets > mining.carpets
 change carpet color > mining.carpets
 freezing in glacite > mining.cold
 cold warning > mining.cold
+ascension rope > mining.cold
 where to go for commissions > mining.commission_route
 emissary waypoint > mining.commission_route
 highlight goblins for commission > mining.commission_target

@@ -58,7 +58,8 @@ public final class SmoothTeleport implements Feature {
         return switch (use.item().id()) {
             case "ASPECT_OF_THE_END", "ASPECT_OF_THE_VOID" -> etherwarp(use) || settings.get(ASPECT);
             case "NECRON_BLADE", "ASTRAEA", "HYPERION", "SCYLLA", "VALKYRIE" -> settings.get(WITHER);
-            case "ASPECT_OF_THE_LEECH_1", "ASPECT_OF_THE_LEECH_2", "SINSEEKER_SCYTHE" -> settings.get(OTHER);
+            case "ASPECT_OF_THE_LEECH_1", "ASPECT_OF_THE_LEECH_2", "ASPECT_OF_THE_LEECH_3",
+                    "SINSEEKER_SCYTHE" -> settings.get(OTHER);
             default -> true;
         };
     }
@@ -73,6 +74,7 @@ public final class SmoothTeleport implements Feature {
         return switch (item.id()) {
             case "ASPECT_OF_THE_LEECH_1" -> 3;
             case "ASPECT_OF_THE_LEECH_2" -> 4;
+            case "ASPECT_OF_THE_LEECH_3" -> 5;
             case "ASPECT_OF_THE_END", "ASPECT_OF_THE_VOID" ->
                     etherwarp(use)
                             ? (etherwarp ? 57 + tuning : 0) : 8 + tuning;

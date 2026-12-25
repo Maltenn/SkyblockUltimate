@@ -48,7 +48,11 @@ class SlotLabelPatternsTest {
                 Map.entry(SlotLabelPatterns.BINGO_RANK, "You were the first to"),
                 Map.entry(SlotLabelPatterns.TOOLKIT, "Hunting Toolkit"),
                 Map.entry(SlotLabelPatterns.BREW_IDLE, "Orange Dye"),
-                Map.entry(SlotLabelPatterns.BREW_TIME, "Brewing Time: 20s"));
+                Map.entry(SlotLabelPatterns.BREW_TIME, "Brewing Time: 20s"),
+                Map.entry(SlotLabelPatterns.TAB_MENU, "Widgets"),
+                Map.entry(SlotLabelPatterns.TAB_PAGE, "Widget Settings"),
+                Map.entry(SlotLabelPatterns.TAB_STATE, "Currently: "),
+                Map.entry(SlotLabelPatterns.TAB_CLICK, "Click to edit!"));
         for (var pattern : SlotLabelPatterns.ALL) {
             assertTrue(pattern.examples().size() >= 2);
             for (String example : pattern.examples()) {

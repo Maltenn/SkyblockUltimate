@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.ItemGuard;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
@@ -51,6 +52,8 @@ public final class BeaconTuner implements Feature {
     public static final Setting<Boolean> SLOT_TEXT = Setting.toggle("foraging.beacon.slot_text", true);
     public static final Setting<Boolean> HIGHLIGHT = Setting.toggle("foraging.beacon.highlight", true);
     public static final Setting<Boolean> PANEL = Setting.toggle("foraging.beacon.panel", true);
+    /** Stops one click on a dial that already matches. */
+    public static final Setting<Boolean> STOP_DONE = Setting.toggle("foraging.beacon.stop_done", true);
     public static final Setting<Boolean> READY_ALERT = Setting.toggle("foraging.beacon.ready_alert", true);
     public static final ValueKey<Long> COLOR = ValueKey.of("foraging.beacon_color_steps", Long.class);
     public static final ValueKey<Long> SPEED = ValueKey.of("foraging.beacon_speed_steps", Long.class);
@@ -109,6 +112,9 @@ public final class BeaconTuner implements Feature {
         ctx.own(ctx.service(MenuPanels.class).add(ctx.featureId(), contents ->
                 settings.get(PANEL) && menu != null && contents.menu().filter(menu::equals).isPresent()
                         ? panel : Element.EMPTY));
+        ctx.own(ctx.service(ItemGuard.class).add(ctx.featureId(), (item, action) ->
+                action == ItemGuard.Action.MENU && settings.get(STOP_DONE) && matches(item.name())
+                        ? Optional.of("already right") : Optional.empty()));
         ctx.own(settings.onChange(SLOT_TEXT, ignored -> overlay()));
         ctx.own(settings.onChange(HIGHLIGHT, ignored -> overlay()));
         ctx.on(MenuChanged.class, e -> update(e.opened()));
@@ -229,6 +235,20 @@ public final class BeaconTuner implements Feature {
         for (var beat : board.beats()) observe(beat, now);
         window.flush(now);
         refresh();
+    }
+
+    /** Whether a click on the control of this name can only undo a match. Two sets can share a name. */
+    private boolean matches(String name) {
+        if (board == null || menu == null) return false;
+        boolean found = false;
+        for (var beat : board.beats()) {
+            for (Dial dial : session(beat).dials) {
+                if (menu.item(dial.slot).filter(control -> control.name().equals(name)).isEmpty()) continue;
+                if (!dial.done()) return false;
+                found = true;
+            }
+        }
+        return found;
     }
 
     private Session session(BeaconBoard.Beat beat) {

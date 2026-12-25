@@ -3,12 +3,14 @@ package io.github.maltenn.skyblockultimate.core.world;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
 import io.github.maltenn.skyblockultimate.core.world.WaypointSet.Group;
+import io.github.maltenn.skyblockultimate.core.world.WaypointSet.Point;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Function;
 
@@ -53,7 +55,7 @@ public final class WaypointImport {
     }
 
     private static final class Destination {
-        final Set<String> saved = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        final Map<String, Waypoint> saved = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         final Map<String, List<String>> oldRoutes = new HashMap<>();
         final Set<String> taken = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
         final Set<String> routes = new TreeSet<>();
@@ -62,7 +64,7 @@ public final class WaypointImport {
         Destination(List<Waypoint> saved) {
             Map<String, Set<Integer>> numbers = new HashMap<>();
             for (Waypoint w : saved) {
-                this.saved.add(w.name());
+                this.saved.put(w.name(), w);
                 RouteNames.parse(w.name()).ifPresent(stop -> {
                     String key = RouteNames.fold(stop.name());
                     numbers.computeIfAbsent(key, k -> new TreeSet<>()).add(stop.number());
@@ -119,8 +121,8 @@ public final class WaypointImport {
             int replacements = removes.size();
             for (var point : group.points()) {
                 String label = dest.unique(group.ordered() ? name + " " + (puts.size() + 1) : point.name());
-                if (!dest.removed.contains(label) && dest.saved.contains(label)) replacements++;
-                puts.add(new Waypoint(label, point.x(), point.y(), point.z(), point.argb()));
+                if (!dest.removed.contains(label) && dest.saved.containsKey(label)) replacements++;
+                puts.add(styled(label, point, dest.saved.get(label)));
             }
             changes.add(new Change(island, group.ordered(), removes, puts, group, replacements));
             lines.add(name + " → " + island + ": " + puts.size() + (group.ordered() ? " stops" : " points")
@@ -128,6 +130,17 @@ public final class WaypointImport {
         }
         lines.add("Total: " + totals(changes));
         return new Plan(changes, lines);
+    }
+
+    /** What the text leaves open about the look comes from the saved place it replaces, as when a place is set by hand. */
+    private static Waypoint styled(String name, Point point, Waypoint old) {
+        if (old == null || point.mark() != null) {
+            return new Waypoint(name, point.x(), point.y(), point.z(), point.argb(),
+                    point.mark() == null ? Waypoint.Mark.FULL : point.mark(), point.shown());
+        }
+        int rgb = point.argb() == WaypointReader.DEFAULT ? old.argb() : point.argb();
+        return new Waypoint(name, point.x(), point.y(), point.z(), old.argb() & 0xFF000000 | rgb & 0xFFFFFF,
+                old.mark(), point.shown());
     }
 
     /** One single-use offer, with caller-supplied time in milliseconds. */

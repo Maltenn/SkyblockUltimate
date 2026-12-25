@@ -57,6 +57,13 @@ public final class ItemReader {
      */
     public static final String GEM_TYPES = "gem_types";
 
+    /** An item that somebody shows in chat: its words are all there is, and its {@code id} is empty. */
+    public static SkyblockItem shown(String name, List<String> lore) {
+        var read = read(Map.of("id", "?"), name, lore, 1).orElseThrow();
+        return new SkyblockItem("", read.uuid(), name, read.lore(), 1, read.rarity(), read.type(), false, read.reforge(),
+                0, 0, false, Map.of(), Map.of(), List.of(), read.pet(), Map.of());
+    }
+
     /**
      * @param data the custom data; an item without a SkyBlock {@code id} is not a SkyBlock item
      * @param name display name without colour codes

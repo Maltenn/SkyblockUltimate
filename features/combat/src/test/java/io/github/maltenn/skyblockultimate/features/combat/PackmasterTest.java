@@ -210,6 +210,43 @@ class PackmasterTest {
         assertFalse(card().contains("Bloodfrenzy"));
     }
 
+    /** One line at a time: to the boss while it has a body, to its wolf once that is sure. */
+    @Test
+    void theLineToTheBossFollowsItIntoTheWolf() {
+        setup("Sven Packmaster V");
+        read(20, true);
+        assertTrue(leads().isEmpty(), "off until asked for");
+        game.kernel().settings().set(BossHighlight.LINE, true);
+        read(20, true);
+        assertEquals(List.of(20.0), leads());
+        for (int i = 0; i < 3; i++) read(8, false);
+        assertEquals(List.of(8.0), leads());
+        long boxes = game.services().worldShapes().shapes().stream().filter(Shape.Outline.class::isInstance)
+                .map(Shape.Outline.class::cast).filter(o -> o.box().center().x() == 8).count();
+        assertEquals(1, boxes, "not a second box for the boss");
+    }
+
+    private List<Double> leads() {
+        return game.services().worldShapes().shapes().stream().filter(Shape.Lead.class::isInstance)
+                .map(s -> ((Shape.Lead) s).to().x()).toList();
+    }
+
+    /** The count follows a high stack back down, and a new rise warns again. The end of the fight clears it. */
+    @Test
+    void bloodfrenzyWarnsAgainAfterItFell() {
+        setup("Sven Packmaster V");
+        game.kernel().settings().set(Packmaster.FRENZY_ALERT, 5L);
+        for (String next : List.of("Vulnerable (2s) 4 03:18", "6 03:17", "7 03:16", "Protected (80%) 03:15", "5 03:10")) {
+            state = next;
+            read(20, true);
+        }
+        assertEquals(List.of("Bloodfrenzy 6", "Bloodfrenzy 5"), game.said().stream().map(Object::toString)
+                .filter(a -> a.contains("Bloodfrenzy")).map(a -> a.replaceAll(".*(Bloodfrenzy \\d+).*", "$1")).toList());
+        now += 5000;
+        game.accept(new Facts.Entities("Me", 0, 64, 5, List.of()));
+        assertTrue(values.get(Packmaster.FRENZY).isEmpty());
+    }
+
     @Test
     void anotherPlayersFightStaysQuiet() {
         owner = "Someone's SLAYER BOSS";

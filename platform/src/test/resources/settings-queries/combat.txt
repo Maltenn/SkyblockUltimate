@@ -189,6 +189,9 @@ enderman hits > combat.enderman_sounds
 enderman minimum gap > combat.enderman_sounds
 keep in voidgloom fights > combat.enderman_sounds
 party outline colour > combat.player_tags
+golden ghoul > combat.mob_highlight
+hide damage splash in fight > combat.damage
+instant transmission preview > combat.etherwarp
 huntaxe > combat.catch_ready
 when to place black hole > combat.catch_ready
 catch shard low hp > combat.catch_ready

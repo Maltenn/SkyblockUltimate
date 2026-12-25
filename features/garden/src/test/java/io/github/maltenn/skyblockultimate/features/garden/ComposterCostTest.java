@@ -210,6 +210,26 @@ class ComposterCostTest {
     }
 
     @Test
+    void panelRowsFetchFromSacksOrOpenTheBazaar() {
+        var quote = new ComposterQuote(List.of(new ComposterQuote.Input("CROPIE", "Cropie", 2500, 100)),
+                List.of(new ComposterQuote.Input("VOLTA", "Volta", 10_000, 5000)), java.util.OptionalDouble.empty());
+        var parts = new java.util.IdentityHashMap<io.github.maltenn.skyblockultimate.api.ui.Element,
+                io.github.maltenn.skyblockultimate.api.item.PanelPart>();
+        quote.panel(true, 3, 25_000, 30_000, null, null, id -> id.equals("CROPIE") ? 7 : 0, true, parts);
+        assertEquals(java.util.Set.of("gfs CROPIE 7", "bz Volta"), commands(parts));
+        parts.clear();
+        quote.panel(true, 3, 25_000, 30_000, null, null, id -> 0, false, parts);
+        assertEquals(java.util.Set.of(), commands(parts));
+        quote.panel(true, 3, 0, 0, null, null, id -> 9, true, parts);
+        assertEquals(java.util.Set.of(), commands(parts), "a full tank needs nothing");
+    }
+
+    private static java.util.Set<String> commands(Map<?, io.github.maltenn.skyblockultimate.api.item.PanelPart> parts) {
+        return parts.values().stream().map(part -> part.click().orElseThrow().command())
+                .collect(java.util.stream.Collectors.toSet());
+    }
+
+    @Test
     void aSmallTankRearmsALongLead() {
         var warnings = listen("running_low");
         settings.set(ComposterCost.WARN, 60L);

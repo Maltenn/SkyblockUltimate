@@ -1279,6 +1279,10 @@ foraging.hotf_tier	Heart of the Forest tier
 foraging.hotf_to_max_whispers	Whispers for all perks
 foraging.hotf_tokens	Tokens you have
 foraging.hotf_tokens_spent	Tokens spent
+foraging.hunting_coins_per_hour	Coins from hunting per hour
+foraging.hunting_coins_session	Coins from hunting this session
+foraging.hunting_item_coins_session	Coins from other hunting drops this session
+foraging.hunting_items_session	Hunting drops besides shards this session
 foraging.huntrap_blocked	Empty traps stopped this session
 foraging.huntrap_last	Last trap stopped
 foraging.invisibug_nearest_distance	Distance to the nearest Invisibug in blocks
@@ -1425,6 +1429,7 @@ frozen_treasure.last_item	Last treasure
 frozen_treasure.since_last	Seconds since the last treasure
 frozen_treasure.unmeasured	Treasures without a known amount
 garden.best_crop	Crop next to a milestone
+garden.best_crop_coins_per_hour	Coins per hour of the best crop
 garden.best_crop_eta	Time to this milestone
 garden.best_crop_rank	All crops in order
 garden.best_crop_xp_per_hour	Garden XP per hour
@@ -1451,6 +1456,7 @@ garden.composter_cost_per_compost	Price to make one Compost
 garden.composter_empty_in	Seconds until the Composter is empty
 garden.composter_fill_cost	Price to fill it up
 garden.composter_fuel	Fuel in the Composter
+garden.composter_left	Composter time left, anywhere
 garden.composter_levels_known	~The upgrade levels were read
 garden.composter_limit	What runs out first
 garden.composter_low	The Composter is almost empty
@@ -1568,6 +1574,8 @@ garden.milestone.eta	Time to the next milestone
 garden.milestone.goal	Crop tier you aim for
 garden.milestone.goal_eta	Time to your crop tier
 garden.milestone.goal_remaining	Crops to your crop tier
+garden.milestone.mushroom_eta	Time to the next Mushroom tier
+garden.milestone.mushroom_tier	Next Mushroom tier
 garden.milestone.percent	Milestone progress in %
 garden.milestone.remaining	Crops to the next milestone
 garden.milestone.tier	Milestone tier
@@ -1689,6 +1697,7 @@ garden.trap_menu	Trap that is open
 garden.vacuum_hand_in	Fortune you get for your pests
 garden.vacuum_pests	Pests in the vacuum
 garden.vacuum_ready	It pays to hand in your pests
+garden.visitor_behind_in	Time to a visitor who waits for room
 garden.visitor_brass	Brass from this visitor
 garden.visitor_cost	Price of the items asked for
 garden.visitor_names	Names of the visitors
@@ -1707,6 +1716,7 @@ garden.visitor_stock_text	List of items to get
 garden.visitor_stock_unread	Visitors not opened yet
 garden.visitor_unmarked	Visitors without a mark
 garden.visitors_covered	Visitors you have all items for
+garden.visitors_full_in	Time until the queue is full
 garden.visitors_new	New visitors
 garden.visitors_ready	Visitors you can serve
 garden.visitors_total_profit	Profit from all visitors
@@ -3545,6 +3555,8 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !fishing.bite_missed	You miss a bite
 !fishing.bottle_charged	A bottle is fully charged
 !fishing.bottle_full_reminder	A full bottle waits in your inventory
+!fishing.killed	A sea creature kills you
+!fishing.worm_the_fish	Worm the Fish lies near you
 !fishing.bucket_returned	You pick up a Totem or bucket again
 !fishing.creature_cocooned	You cocoon a sea creature
 !fishing.creature_killed	You kill a sea creature
@@ -3682,12 +3694,14 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !garden.bps_no_signal	Broken blocks cannot be counted here
 !garden.bps_run_end	A farming run ends and is measured
 !garden.composter_cheapest_changed	Another composter fuel or crop is cheapest
+!garden.composter_empty	The Composter ran out while you are away
 !garden.composter_running_low	The Composter is almost empty
 !garden.composter_unprofitable	The Composter makes a loss
 !garden.composter_upgraded	You upgrade the Composter
 !garden.contest_bracket_reached	You reach a contest medal bracket
 !garden.contest_claimed	You claim contest rewards
 !garden.contest_likely	A contest likely has a reward for you
+!garden.contest_over	A contest you farmed in ends
 !garden.contest_personal_best	You beat your best in a contest
 !garden.contest_rewards_waiting	New contest rewards wait for you
 !garden.contest_soon	A Jacob's contest starts soon
@@ -3754,6 +3768,7 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !garden.trap_bait_wrong	The bait of a trap fits another pest
 !garden.vacuum_ready	It pays to hand in your pests
 !garden.visitor_accepted	You accept a visitor's offer
+!garden.visitor_behind	A visitor waits for room in the queue
 !garden.visitor_covered	You have all items for a visitor
 !garden.visitor_craftable	You can craft all items for a visitor
 !garden.visitor_gone	A Garden visitor leaves

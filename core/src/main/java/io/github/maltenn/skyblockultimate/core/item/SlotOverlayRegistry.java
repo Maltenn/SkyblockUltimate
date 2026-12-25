@@ -5,7 +5,9 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.item.ItemBar;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.SlotBackground;
+import io.github.maltenn.skyblockultimate.api.item.SlotCorner;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
+import io.github.maltenn.skyblockultimate.api.item.SlotLabelKey;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.item.SlotSurface;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
@@ -15,6 +17,7 @@ import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.ErrorSink;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -226,6 +229,7 @@ public final class SlotOverlayRegistry implements SlotOverlays {
         List<MenuSlotEntry> asked = menuSlots;
         for (int i = 0; i < asked.size(); i++) {
             var entry = asked.get(i);
+            if (hidden(entry.owner())) continue;
             Id before = CostMeter.enter(entry.owner());
             try {
                 var answer = entry.provider().decorate(item, menu);
@@ -366,12 +370,66 @@ public final class SlotOverlayRegistry implements SlotOverlays {
         return () -> movingBars = without(movingBars, entry);
     }
 
+    private SlotCorner textCorner = SlotCorner.BOTTOM_RIGHT;
+
+    @Override
+    public void textCorner(SlotCorner corner) {
+        thread.check("SlotOverlays.textCorner");
+        textCorner = Objects.requireNonNull(corner);
+    }
+
+    public SlotCorner textCorner() {
+        return textCorner;
+    }
+
+    private final Map<Id, SlotLabelKey> labelOwners = new HashMap<>();
+    private boolean labelKeyBound;
+    private boolean labelKeyDown;
+    /** Stays through warps: this registry lives as long as the game. */
+    private boolean labelsOff;
+
+    @Override
+    public Subscription followLabelKey(Id owner, SlotLabelKey mode) {
+        thread.check("SlotOverlays.followLabelKey");
+        labelOwners.put(Objects.requireNonNull(owner), Objects.requireNonNull(mode));
+        refreshMarks();
+        return () -> {
+            // The owner may have chosen another mode since.
+            if (labelOwners.remove(owner, mode)) refreshMarks();
+        };
+    }
+
+    /** What the platform sees of the slot labels key, once per tick. */
+    public void labelKey(boolean bound, boolean down) {
+        if (bound == labelKeyBound && down == labelKeyDown) {
+            return;
+        }
+        if (down && !labelKeyDown) {
+            labelsOff = !labelsOff;
+        }
+        if (!bound) {
+            labelsOff = false;
+        }
+        labelKeyBound = bound;
+        labelKeyDown = down;
+        if (!labelOwners.isEmpty()) {
+            refreshMarks();
+        }
+    }
+
+    /** Asked only when an answer is not cached. */
+    private boolean hidden(Id owner) {
+        SlotLabelKey mode = labelKeyBound ? labelOwners.get(owner) : null;
+        return mode != null && mode.hides(labelKeyDown, labelsOff);
+    }
+
     @Override
     public void refreshMarks() {
         thread.check("SlotOverlays.refreshMarks");
         menuSlotCache.clear();
         cache.clear();
         drawn.clear();
+        iconCache.clear();
     }
 
     public boolean hasMovingBars() {
@@ -475,6 +533,7 @@ public final class SlotOverlayRegistry implements SlotOverlays {
         List<IconEntry> asked = iconProviders;
         for (int i = 0; i < asked.size(); i++) {
             IconEntry entry = asked.get(i);
+            if (hidden(entry.owner())) continue;
             Id before = CostMeter.enter(entry.owner());
             try {
                 Optional<SlotDecoration> decoration = entry.provider().decorate(name, lore, menu.get());
@@ -523,6 +582,7 @@ public final class SlotOverlayRegistry implements SlotOverlays {
         List<Entry> asked = providers;
         for (int i = 0; i < asked.size(); i++) {
             Entry entry = asked.get(i);
+            if (hidden(entry.owner())) continue;
             Id before = CostMeter.enter(entry.owner());
             try {
                 Optional<SlotDecoration> decoration = entry.provider().decorate(item, menu);

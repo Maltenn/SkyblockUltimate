@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.regex.Matcher;
 
 /**
@@ -79,6 +80,23 @@ final class AuctionBid {
         return matcher.group(group) == null ? 0 : Long.parseLong(matcher.group(group));
     }
 
+    /** What an auction's status line says, for a mark on its slot. Empty while it runs without a word on it. */
+    static Optional<State> status(MenuItem slot) {
+        for (String raw : slot.lore()) {
+            Matcher result = STATUS.compiled().matcher(raw.strip());
+            if (result.matches()) return Optional.of(state(result.group("state")));
+        }
+        return Optional.empty();
+    }
+
+    private static State state(String words) {
+        String text = words.toLowerCase(Locale.ROOT);
+        if (text.endsWith("expired")) return State.EXPIRED;
+        if (text.endsWith("outbid")) return State.OUTBID;
+        if (text.endsWith("leading") || text.endsWith("winning") || text.endsWith("bidder")) return State.LEADING;
+        return State.ENDED;
+    }
+
     /** What the lore of one auction says. {@code status} is null when it has none. */
     record Lore(long price, long own, String bidder, State status, long end, long slack) {
         boolean over() {
@@ -110,12 +128,7 @@ final class AuctionBid {
                             + unit(ends, "m") * 60 + unit(ends, "s");
                     slack = ends.group("m") != null || ends.group("s") != null ? 0 : ends.group("h") != null ? 3600 : 86400;
                 } else if (result.matches()) {
-                    String text = result.group("state").toLowerCase(Locale.ROOT);
-                    if (text.endsWith("expired")) status = State.EXPIRED;
-                    else if (text.endsWith("outbid")) status = State.OUTBID;
-                    else if (text.endsWith("leading") || text.endsWith("winning") || text.endsWith("bidder")) {
-                        status = State.LEADING;
-                    } else status = State.ENDED;
+                    status = state(result.group("state"));
                 }
             }
             return new Lore(price, own, bidder, status, deadline, slack);

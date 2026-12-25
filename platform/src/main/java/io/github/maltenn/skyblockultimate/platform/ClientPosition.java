@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.lang.ref.WeakReference;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.OptionalInt;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -106,6 +107,21 @@ final class ClientPosition implements PlayerPosition {
             vitalsFailed = true;
             LoggerFactory.getLogger("skyblockultimate").warn("Player vitals disabled", e);
             return Optional.empty();
+        }
+    }
+
+    private boolean levelFailed;
+
+    @Override
+    public OptionalInt experienceLevel() {
+        if (levelFailed) return OptionalInt.empty();
+        try {
+            var player = Minecraft.getInstance().player;
+            return player == null ? OptionalInt.empty() : OptionalInt.of(player.experienceLevel);
+        } catch (RuntimeException | LinkageError e) {
+            levelFailed = true;
+            LoggerFactory.getLogger("skyblockultimate").warn("Experience level read disabled", e);
+            return OptionalInt.empty();
         }
     }
 

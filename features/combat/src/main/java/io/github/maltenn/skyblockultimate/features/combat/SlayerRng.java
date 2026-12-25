@@ -137,7 +137,7 @@ final class SlayerRng {
             identified = id.isPresent();
         }));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), UPDATE, match -> {
-            if (quest != null && (expires == null || !clock.instant().isAfter(expires))) {
+            if (counting()) {
                 RngMeter previous = meter(quest);
                 RngMeter next = previous.afterBoss(number(match.group("xp")), observed.contains(quest));
                 observed.add(quest);
@@ -200,6 +200,11 @@ final class SlayerRng {
         if (displayed != null) {
             publish(meter(displayed));
         }
+    }
+
+    /** Whether a new total in chat belongs to the quest the card shows. */
+    private boolean counting() {
+        return quest != null && (expires == null || !clock.instant().isAfter(expires));
     }
 
     void sidebar(Optional<SlayerTracker.Quest> current) {

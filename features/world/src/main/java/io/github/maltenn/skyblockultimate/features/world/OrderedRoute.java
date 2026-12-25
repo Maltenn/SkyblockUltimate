@@ -23,6 +23,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.VisibleBlocks;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
 import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
@@ -57,6 +58,8 @@ public final class OrderedRoute implements Feature {
     public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", true);
     public static final Setting<Boolean> AIM_LINE = Setting.toggle(PREFIX + "aim_line", false).more();
     public static final Setting<Boolean> SNEAK_AIM = Setting.toggle(PREFIX + "sneak_aim", true).more();
+    /** For setting up a route: the blocks in sight between the last stop and the next one. */
+    public static final Setting<Boolean> BLOCKS = Setting.toggle(PREFIX + "blocks", false).more();
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<String> COLOR_TARGET = Setting.text(PREFIX + "color_target", "FF66FF99");
     public static final Setting<String> COLOR_AHEAD = Setting.text(PREFIX + "color_ahead", "FFFFD166");
@@ -119,6 +122,8 @@ public final class OrderedRoute implements Feature {
     private Settings settings;
     private Waypoints waypoints;
     private WorldShapes.Handle shapes;
+    private RouteSight sight;
+    private VisibleBlocks visible;
     private Subscription sampling;
     private List<Route> book = List.of();
     private Route active;
@@ -140,6 +145,8 @@ public final class OrderedRoute implements Feature {
         waypoints = context.service(Waypoints.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         shapes.category(MarkerLook.ROUTE);
+        sight = new RouteSight(context.own(context.service(WorldShapes.class).add(List.of())));
+        visible = context.service(VisibleBlocks.class);
         card = context.own(values.publish(CARD));
         routes = context.own(values.publish(ROUTES));
         name = context.own(values.publish(NAME));
@@ -186,7 +193,7 @@ public final class OrderedRoute implements Feature {
                 publish(feet());
                 if (setting == REVERSE || setting == LOOP) redraw();
             }));
-        for (var setting : List.of(AHEAD, BEHIND, BEAM, LINE, AIM_LINE, SNEAK_AIM,
+        for (var setting : List.of(AHEAD, BEHIND, BEAM, LINE, AIM_LINE, SNEAK_AIM, BLOCKS,
                 COLOR_TARGET, COLOR_AHEAD, COLOR_BEHIND))
             context.own(settings.onChange(setting, ignored -> redraw()));
         context.own(settings.onChange(HUD, ignored -> updateCard()));
@@ -476,6 +483,7 @@ public final class OrderedRoute implements Feature {
             publish(feet);
             redraw();
         } else if (measure(feet, now)) updateCard();
+        if (settings.get(BLOCKS)) sight.look(visible);
         if (outcome == Outcome.NONE) return;
         int missed = walker.skipped() - before;
         fire(walker.behind(), missed, sync ? "resync" : missed > 0 ? "catch_up" : "walk");
@@ -575,5 +583,17 @@ public final class OrderedRoute implements Feature {
         if (walker != null) result.addAll(RouteShapes.active(active, walker, style));
         result.addAll(RouteShapes.starts(book.stream().filter(r -> r != active).toList(), style));
         shapes.set(result);
+        aim();
+    }
+
+    private void aim() {
+        if (!settings.get(BLOCKS) || walker == null || walker.finished() || walker.behind() < 0
+                || walker.behind() == walker.target()) {
+            sight.aim(null, null);
+            return;
+        }
+        var stops = active.stops();
+        sight.aim(RouteShapes.eye(stops.get(walker.behind()).waypoint(), settings.get(SNEAK_AIM)),
+                stops.get(walker.target()).waypoint().center());
     }
 }

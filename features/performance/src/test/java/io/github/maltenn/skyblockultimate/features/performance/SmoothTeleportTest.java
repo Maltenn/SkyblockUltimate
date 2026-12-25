@@ -37,6 +37,7 @@ class SmoothTeleportTest {
         assertEquals(60, range(use("ETHERWARP_CONDUIT", false), true));
         assertEquals(3, range(use("ASPECT_OF_THE_LEECH_1", false), true));
         assertEquals(4, range(use("ASPECT_OF_THE_LEECH_2", false), true));
+        assertEquals(5, range(use("ASPECT_OF_THE_LEECH_3", false), true));
         assertEquals(7, range(use("SINSEEKER_SCYTHE", false), true));
         for (String id : List.of("NECRON_BLADE", "ASTRAEA", "HYPERION", "SCYLLA", "VALKYRIE")) {
             assertEquals(10, range(use(id, false), false));

@@ -15,6 +15,13 @@ public interface VisibleBlocks {
     default Optional<EtherwarpHit> etherwarp(int range) { return Optional.empty(); }
 
     /**
+     * The corner of the block the player would stand on after a short teleport of {@code range} blocks (clamped to
+     * 1..24) the way they look now. Empty when it would end in the air, when nothing would happen, or when unknown.
+     */
+    @Experimental
+    default Optional<Vec3> landing(int range) { return Optional.empty(); }
+
+    /**
      * Parts of this block's faces the crosshair can reach past a dying mob.
      * Empty if no dying mob covers an otherwise visible part, the block is unloaded
      * or outside block reach, or there is no player or service.

@@ -230,4 +230,14 @@ class MuseumTest {
         assertTrue(events.isEmpty());
         assertEquals(List.of(), game.errors());
     }
+
+    @Test void completeCategoriesAreGreen(@TempDir Path folder) {
+        start(folder);
+        for (String percent : List.of("99.5", "100")) {
+            home(percent);
+            var menu = game.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+            var mark = game.services().slotOverlays().menuSlotDecoration(menu.items().getLast(), menu);
+            assertEquals(percent.equals("100") ? Museum.COMPLETE : Optional.empty(), mark);
+        }
+    }
 }

@@ -23,6 +23,7 @@ import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
+import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.features.mining.CommissionPlaces.Spot;
 import io.github.maltenn.skyblockultimate.features.mining.CommissionTargets.Target;
@@ -108,7 +109,9 @@ public final class CommissionRoute implements Feature {
         waypoints = context.service(Waypoints.class);
         finished = context.service(Trackers.class).tracker(Commissions.TRACKER);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.category(MarkerLook.HELPERS);
         path = context.own(context.service(WorldShapes.class).add(List.of()));
+        path.category(MarkerLook.HELPERS);
         trail = context.service(WalkedPaths.class).trail();
         ground = context.own(context.service(GuideLines.class).join(context.featureId(),
                 GuideLines.Rank.TASK, () -> lead(feet())));

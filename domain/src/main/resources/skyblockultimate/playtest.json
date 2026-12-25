@@ -826,14 +826,16 @@
             "Go to the Hub forest or mine",
             "Break blocks for two minutes",
             "Pick up what drops",
-            "Let a sack compact a stack, e.g. 160 into 1 enchanted"
+            "Let a sack compact a stack, e.g. 160 into 1 enchanted",
+            "Type /sbu tracker pause, gather for a while, type it again"
           ],
           "judge": [
             "Skill card: XP gain = action bar",
             "Coin card goes up when you sell",
             "Pickup log lists your drops",
             "Sack message is short and right",
-            "Pickup log: compaction is one line, not -160 and +1"
+            "Pickup log: compaction is one line, not -160 and +1",
+            "Coins and XP stand still while paused, then go on"
           ],
           "features": [
             "hud-coin-rate",
@@ -843,6 +845,7 @@
           ],
           "enable": [
             "everyday.coin_tracker",
+            "everyday.tracker_pause",
             "everyday.skill_tracker",
             "everyday.pickup_log",
             "items.sack_changes"
@@ -1089,7 +1092,7 @@
             "Click Buy Instantly",
             "Then Manage Orders",
             "Hover stack and fill options, then open the price sign",
-            "Back out and check a co-op order owner and a book",
+            "Check co-op owner, book and Hide who traded with my orders",
             "Place a cheap buy order, then cancel it",
             "Click Reorder, press Tab in both signs",
             "Do the same with a sell offer",
@@ -2049,12 +2052,14 @@
             "At each corner /sbu waypoint add Zinc 1, then 3, 2, 4",
             "Use Tab to finish /sbu route optimize Zinc",
             "Run /sbu route structure Zinc 2. Warp away and back",
-            "Try /sbu route use with Zinc, Zinc short and Zinc check"
+            "Try /sbu route use with Zinc, Zinc short and Zinc check",
+            "Turn on Mark blocks between two stops, with a wall between"
           ],
           "judge": [
             "One line shows a shorter lap and blocks saved",
             "Only the original crosses. Both keep stop 1",
-            "Zinc check has two stops"
+            "Zinc check has two stops",
+            "Only the wall blocks you can see are red"
           ],
           "features": [
             "nav-route-tools"
@@ -2579,14 +2584,17 @@
           "todo": [
             "Try the Experimentation Table with a different pet",
             "Equip Guardian, reopen, then switch back and reopen",
-            "Record table lore after the last experiment"
+            "Record table lore after the last experiment",
+            "Hover something there that costs XP levels"
           ],
           "judge": [
             "Only the other pet gets a quiet hint beside the table",
-            "Item tooltips stay clear. Look for a daily lockout line"
+            "Item tooltips stay clear. Look for a daily lockout line",
+            "Under the level cost: You have, and your own XP level"
           ],
           "enable": [
             "items.guardian_check",
+            "everyday.level_cost",
             "everyday.pet"
           ],
           "optional": true
@@ -3911,11 +3919,13 @@
           "todo": [
             "Sneak with a merged Aspect. Aim at slab, carpet and fence",
             "Try a low ceiling, far block and a Conduit standing up",
-            "Hover the Aspect, spend your mana, then aim again"
+            "Hover the Aspect, spend your mana, then aim again",
+            "Turn on short teleports and jump without sneaking"
           ],
           "judge": [
             "Outline matches each landing and disappears beyond range",
-            "No room under ceiling, Mana when short, Conduit works"
+            "No room under ceiling, Mana when short, Conduit works",
+            "The faint block is the one you stand on after a short jump"
           ],
           "features": [
             "nav-etherwarp"
@@ -4120,7 +4130,8 @@
             "Keep going until the boss spawns",
             "Kill the boss, pick up the loot",
             "Afterwards, let Maddox call you on the Abiphone",
-            "Tier V Wolf: look at Time left and every miniboss"
+            "Tier V Wolf: look at Time left and every miniboss",
+            "Leave valuable loot on the ground for a moment"
           ],
           "judge": [
             "A small line came just before spawn",
@@ -4130,7 +4141,8 @@
             "Boss death and damage numbers still show",
             "Your boss is highlighted, HP shown",
             "Kill time and profit are logged",
-            "XP per kill ignores nearby player names"
+            "XP per kill ignores nearby player names",
+            "Drops worth 50k or more have a name and price"
           ],
           "features": [
             "slayer-spawn-soon",
@@ -5220,12 +5232,14 @@
           "todo": [
             "Set Day and night to Every change and fish at dawn or dusk",
             "Walk away from a Chum Bucket and then a Chumcap Bucket",
-            "Warp away from a placed bucket and check chat"
+            "Warp away from a placed bucket and check chat",
+            "Let a sea creature kill you; try a Dirt Rod"
           ],
           "judge": [
             "One line announces dawn at 6am or dusk at 7pm",
             "Record both pickup messages and check the bucket name",
-            "Chat stays visible and no reminder follows a warp"
+            "Chat stays visible and no reminder follows a warp",
+            "One line names the killer, one a Worm the Fish"
           ],
           "enable": [
             "fishing.notices"
@@ -6013,12 +6027,12 @@
             "Check the Essence tab and shop cost label",
             "Open the SkyBlock menu",
             "Click Heart of the Mountain",
-            "Hover two perks",
+            "Rest the pointer on two perks, compare the card",
             "Check tier, spent tokens and upgrade prices"
           ],
           "judge": [
             "Perk levels match the tree",
-            "Next level cost is right"
+            "Next level cost on the card is right"
           ],
           "features": [
             "mine-hotm",
@@ -6218,6 +6232,7 @@
             "Cross from one zone to another, wait 3 s each side",
             "Go down into the Magma Fields and back up",
             "Walk in and out of the Nucleus on all four sides",
+            "Turn on Zone names, stand in the middle of the Nucleus",
             "Stand on a border with F3 open in an open cave"
           ],
           "judge": [
@@ -6226,7 +6241,8 @@
             "Lines do not flicker on block faces",
             "Card names the zone ahead with the right arrow",
             "With Fill on: planes are soft, stone hides them",
-            "Nucleus lines stand where the sidebar changes"
+            "Nucleus lines stand where the sidebar changes",
+            "Each corner names the zone you find behind it"
           ],
           "features": [
             "mine-area-walls"
@@ -7313,6 +7329,7 @@
           "judge": [
             "Lasso card shows progress",
             "Shards and box value right",
+            "Other drops counts only what the hunt gave",
             "In a crowd the card follows your own leash",
             "No spot marks before the first Hideonleaf; note empty spots",
             "The next spot is the next one on foot, and does not jump"
@@ -8058,6 +8075,7 @@
           "judge": [
             "BPS and crop rate are believable",
             "Milestone card = Crop Milestones",
+            "Hover a crop there: the line to tier 46 is believable",
             "Slot tiers show for Roman item names (Wheat XXIII)",
             "Wrong tool warning fires",
             "Weight card total is close to elitebot.dev for this profile"
@@ -8098,6 +8116,7 @@
           ],
           "judge": [
             "Offer shows cost and profit",
+            "Queue full in and the next one due look right",
             "Stock panel have/need = sacks + inventory",
             "Shopping list shows only what is missing",
             "Craft counts crops once and lists only missing ingredients",
@@ -8257,7 +8276,8 @@
             "One upgrade is marked as the fastest payback",
             "Both Composter cards fit beside the menu",
             "Text of a max tier or locked upgrade (unknown)",
-            "Cheapest input is suggested"
+            "Cheapest input is suggested",
+            "A click on an input gets it or opens the Bazaar"
           ],
           "features": [
             "farm-composter",
@@ -8840,6 +8860,7 @@
             "Bracket numbers match your past contests",
             "One small line when a bracket is reached",
             "No line again after the island change",
+            "One chat line when the contest is over",
             "Note the sidebar Collected and bracket lines",
             "Note the tab Top % line"
           ],
@@ -12098,6 +12119,7 @@
             "Promote the suggested upgrade once",
             "Activate the Time Tower and reopen /cf",
             "Hover Chocolate Production",
+            "Click a Chocolate Shop item you cannot pay yet, hover it",
             "Close /cf and wait for the card to show you can buy"
           ],
           "judge": [
@@ -12105,6 +12127,7 @@
             "Gain per second matches the lore change after promoting",
             "No panel, marks or card on a fully maxed factory",
             "One line when an upgrade becomes affordable, no repeat",
+            "The clicked shop item has a gold frame and a reminder time",
             "Note the lines after PROMOTE and UPGRADE word for word",
             "Note the Time Tower line in the multiplier breakdown",
             "Note how an unemployed rabbit's hire line reads"

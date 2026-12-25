@@ -71,6 +71,8 @@ public final class TrackerStore implements Trackers {
     private boolean dirty;
     private int quietTicks;
     private int dirtyTicks;
+    private boolean paused;
+    private final List<Runnable> pauseListeners = new ArrayList<>();
 
     /**
      * @param folder where the per-profile files go
@@ -103,6 +105,35 @@ public final class TrackerStore implements Trackers {
     @Override
     public Tracker account(Id id) {
         return account.tracker(id);
+    }
+
+    @Override
+    public boolean paused() {
+        return paused;
+    }
+
+    @Override
+    public void setPaused(boolean pause) {
+        thread.check("TrackerStore.setPaused");
+        if (pause == paused) return;
+        // Time up to the pause counts, and the time in between belongs to nobody.
+        if (pause) handles.values().forEach(Handle::stopClock);
+        paused = pause;
+        for (Runnable listener : List.copyOf(pauseListeners)) {
+            try {
+                listener.run();
+            } catch (RuntimeException e) {
+                problems.accept("A tracker could not show the pause: " + e);
+            }
+        }
+    }
+
+    @Override
+    public Subscription onPause(Runnable listener) {
+        thread.check("TrackerStore.onPause");
+        Runnable own = Objects.requireNonNull(listener)::run;
+        pauseListeners.add(own);
+        return () -> pauseListeners.remove(own);
     }
 
     /** Whose {@link #account} trackers these are. Call it once, before features start. */
@@ -300,6 +331,8 @@ public final class TrackerStore implements Trackers {
     private final class Handle implements Tracker {
         private final Id id;
         private final List<Runnable> resets = new ArrayList<>();
+        /** Whether this one counts through {@link #count}, so that a pause also stops its clock. */
+        private boolean pausable;
 
         Handle(Id id) {
             this.id = id;
@@ -366,6 +399,26 @@ public final class TrackerStore implements Trackers {
         }
 
         @Override
+        public boolean count(String counter, double amount) {
+            pausable = true;
+            if (paused) return false;
+            add(counter, amount);
+            return true;
+        }
+
+        private void stopClock() {
+            Session session = sessions.get(id);
+            if (!pausable || session == null || session.lastActivity == null) return;
+            Duration since = activeTime().minus(session.active);
+            session.active = session.active.plus(since);
+            session.lastActivity = null;
+            if (since.isZero()) return;
+            periods.active(id.value(), since);
+            dirty = true;
+            quietTicks = 0;
+        }
+
+        @Override
         public void add(String counter, double amount) {
             thread.check("Tracker.add");
             Objects.requireNonNull(counter);
@@ -383,7 +436,7 @@ public final class TrackerStore implements Trackers {
                 }
             }
             periods.add(id.value(), counter, amount, active);
-            session.lastActivity = now;
+            if (!paused || !pausable) session.lastActivity = now;
             session.amounts.merge(counter, amount, Double::sum);
             totals.computeIfAbsent(id.value(), k -> new TreeMap<>()).merge(counter, amount, Double::sum);
             dirty = true;

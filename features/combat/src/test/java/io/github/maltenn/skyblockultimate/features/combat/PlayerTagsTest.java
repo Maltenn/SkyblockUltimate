@@ -286,4 +286,25 @@ class PlayerTagsTest {
         tab("Player1", "Name", "Friend");
         assertEquals(List.of(Map.of("name", "Friend")), events);
     }
+
+    @Test
+    void saysOnceWhenOneLeavesButNotWhenYouDo() {
+        settings.set(ENTRIES, "Name||yellow|\nFriend||aqua|carry");
+        settings.set(LEAVE_ALERT, true);
+        settings.set(ENABLED, true);
+        game.kernel().features().refresh();
+        scan(new ArrayList<>());
+        tab("Player1", "Name", "Friend");
+        game.ticks(80);
+        tab("Player1", "Name");
+        game.ticks(80);
+        tab("Player1", "Name");
+        assertEquals(1, game.alerts().stream().filter(a -> a.contains("Friend left")).count(),
+                game.alerts().toString());
+        game.accept(new Facts.Location("mini2A", "SKYBLOCK", null, "hub", null));
+        tab("Player1", "Other");
+        game.ticks(80);
+        tab("Player1", "Other");
+        assertFalse(game.alerts().stream().anyMatch(a -> a.contains("Name left")), game.alerts().toString());
+    }
 }

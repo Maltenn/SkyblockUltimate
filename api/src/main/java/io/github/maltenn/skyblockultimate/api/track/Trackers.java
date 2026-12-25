@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.api.track;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import java.time.Duration;
 
 /**
@@ -24,5 +25,21 @@ public interface Trackers {
     @Experimental
     default Tracker account(Id id) {
         throw new UnsupportedOperationException("No trackers per account here");
+    }
+
+    /** Whether the player has paused everything counted with {@link Tracker#count}. Never survives a restart of the game. */
+    @Experimental
+    default boolean paused() {
+        return false;
+    }
+
+    /** Pauses or goes on, only when the player asks for it. */
+    @Experimental
+    default void setPaused(boolean paused) {}
+
+    /** Runs after every pause and every going on. Hand the result to {@code context.own(...)}. */
+    @Experimental
+    default Subscription onPause(Runnable listener) {
+        return () -> {};
     }
 }

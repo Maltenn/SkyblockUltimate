@@ -21,6 +21,12 @@ import java.util.Locale;
 record ShardCard(List<Row> rows, Long lifetime, long highlightUntil, InstantSource clock) {
     static final ValueKey<ShardCard> KEY = ValueKey.of("foraging.shard_card", ShardCard.class);
 
+    static final ValueKey<Loot> LOOT = ValueKey.of("foraging.hunt_loot_card", Loot.class);
+    /** Items named while the details are held. */
+    static final int LOOT_ROWS = 3;
+
+    record Loot(List<Row> rows) {}
+
     record Row(String name, long count, long coins, Double hourly) {}
 
     static HudWidget widget() {
@@ -33,9 +39,15 @@ record ShardCard(List<Row> rows, Long lifetime, long highlightUntil, InstantSour
                 .preview(SESSION, 34L)
                 .preview(TOTAL, 1204L)
                 .preview(RATE, 18.0)
-                .preview(COINS, 1200000L)
-                .preview(COINS_RATE, 635294L)
+                .preview(COINS, 1080000L)
+                .preview(COINS_RATE, 571765L)
                 .preview(UNPRICED, 0L)
+                .preview(LOOT, new Loot(List.of(new Row("Sea Lumies", 41, 98400, null),
+                        new Row("Lushlilac", 12, 21600, null))))
+                .preview(ITEM_COUNT, 53L)
+                .preview(ITEM_COINS, 120000L)
+                .preview(HUNT_COINS, 1200000L)
+                .preview(HUNT_RATE, 635294L)
                 .preview(KINDS, 6L)
                 .preview(PER_CATCH, 1.7)
                 .preview(LAST, "Cinderbat")
@@ -56,6 +68,10 @@ record ShardCard(List<Row> rows, Long lifetime, long highlightUntil, InstantSour
         return coins < 0 ? "no price" : WoodCard.number(coins) + " coins";
     }
 
+    private static String drops(long count, long coins) {
+        return "×" + WoodCard.number(count) + (coins > 0 ? " · " + compact(coins) : "");
+    }
+
     private static String rate(double value) {
         return String.format(Locale.ROOT, "%.1f", value).replace(".0", "") + "/h";
     }
@@ -66,8 +82,9 @@ record ShardCard(List<Row> rows, Long lifetime, long highlightUntil, InstantSour
         var lines = new ArrayList<Element>();
         String count = WoodCard.number(reader.get(SESSION).orElse(0L));
         var coins = reader.get(COINS);
+        var all = reader.get(HUNT_COINS);
         String partial = reader.get(UNPRICED).orElse(0L) > 0 ? "+" : "";
-        Element trailing = coins.isPresent() ? Ui.value((coins.get() < 0 ? "no price" : WoodCard.number(coins.get()) + partial + " coins"), Tone.SUCCESS) : Ui.value(count + " shards");
+        Element trailing = all.isPresent() ? Ui.value(WoodCard.number(all.get()) + partial + " coins", Tone.SUCCESS) : Ui.value(count + " shards");
         lines.add(Ui.row("This session", count + " shards" + reader.get(RATE).map(r -> " · " + rate(r)).orElse("")));
         String newest = reader.get(LAST).orElse("");
         boolean fresh = card.clock.millis() < card.highlightUntil;
@@ -79,6 +96,14 @@ record ShardCard(List<Row> rows, Long lifetime, long highlightUntil, InstantSour
             if (coins.isPresent()) text += " · " + compact(row.coins);
             if (details && row.hourly != null) text += " · " + rate(row.hourly);
             lines.add(Ui.row(row.name, text, fresh && newest.equals(row.name) ? Tone.ACCENT : Tone.NEUTRAL));
+        }
+        long others = reader.get(ITEM_COUNT).orElse(0L);
+        if (others > 0) {
+            var worth = reader.get(ITEM_COINS);
+            lines.add(Ui.row("Other drops", drops(others, worth.orElse(0L))));
+            if (details) reader.get(LOOT).ifPresent(loot -> {
+                for (Row row : loot.rows()) lines.add(Ui.row("  " + row.name, drops(row.count, row.coins)));
+            });
         }
         if (!newest.isEmpty()) {
             String hint = "+" + reader.get(LAST_COUNT).orElse(1L) + " " + newest + " · "

@@ -139,7 +139,7 @@ public final class Powder implements Feature {
             boolean refund = clock.millis() < refundUntil;
             read(widget.get()).forEach((type, gain) -> {
                 if (gain > 0 && !refund) {
-                    tracker.add(type.counter(), gain);
+                    tracker.count(type.counter(), gain);
                 }
             });
             last.forEach((type, n) -> amount.get(type).set(n));

@@ -359,4 +359,22 @@ class FishingProfitTest {
         assertEquals(500L, values.get(FishingTracker.NET).orElseThrow());
         assertTrue(!FishingTracker.content(values::get).toString().contains("Bait used"));
     }
+
+    @Test
+    void trophyFishCountAsTheirFilletAndTrashGearAtTheNpc() {
+        replay.prices().npc("MAGMA_FISH", 20).npc("SLUG_BOOTS", 5000).averageBin("SLUG_BOOTS", 900_000, 900_000)
+                .name("SINGED_POWDER", "Singed Powder").npc("SINGED_POWDER", 1000);
+        chat("TROPHY FISH! You caught a Blobfish BRONZE.");
+        pickup("BLOBFISH_BRONZE", "Blobfish BRONZE", 1);
+        profit(80);
+        pickup("SLUG_BOOTS", "Slug Boots", 1);
+        profit(5080);
+        pickup("OBFUSCATED_FISH_3_BRONZE", "Obfuscated 3 BRONZE", 1); // the other spelling of its id
+        profit(13080);
+        chat("RARE DROP! Singed Powder (+140% ✯ Magic Find)");
+        replay.ticks(40); // a line about the Archfiend helmet could still follow
+        profit(14080);
+        sacks(30, " +1 Singed Powder (Nether Sack)");
+        profit(14080);
+    }
 }

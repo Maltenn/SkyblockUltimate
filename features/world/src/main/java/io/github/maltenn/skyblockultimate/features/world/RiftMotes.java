@@ -292,10 +292,10 @@ public final class RiftMotes implements Feature {
 
     private void publish() {
         if (!awaitingProfile) {
-            tracker.add("earned", visit.earned() - lastEarned);
-            tracker.add("spent", visit.spent() - lastSpent);
-            tracker.add("orbs", visit.orbs() - lastOrbs);
-            tracker.add("sold", visit.sold() - lastSold);
+            tracker.count("earned", visit.earned() - lastEarned);
+            tracker.count("spent", visit.spent() - lastSpent);
+            tracker.count("orbs", visit.orbs() - lastOrbs);
+            tracker.count("sold", visit.sold() - lastSold);
         }
         lastEarned = visit.earned();
         lastSpent = visit.spent();

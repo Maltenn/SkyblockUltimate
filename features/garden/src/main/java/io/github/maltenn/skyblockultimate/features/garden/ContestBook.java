@@ -8,7 +8,13 @@ import io.github.maltenn.skyblockultimate.features.garden.ContestRead.Date;
 import static io.github.maltenn.skyblockultimate.features.garden.ContestRead.*;
 
 final class ContestBook {
-    record Best(long score, long previous, double fortune) {}
+    record Best(long score, long previous, double fortune) {
+        /** What this best added. The perk grows with the score and stops at 100, where the old value is unknown. */
+        double gained() {
+            if (fortune >= 100 || score <= 0 || previous < 0 || previous >= score) return 0;
+            return fortune * (score - previous) / score;
+        }
+    }
     record Stats(long count, long score, Map<Bracket, Long> brackets) {
         static final Stats EMPTY = new Stats(0, -1, Map.of());
 

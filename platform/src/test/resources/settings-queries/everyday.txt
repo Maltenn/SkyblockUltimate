@@ -4,6 +4,7 @@ custom profit tracker > everyday.custom_profit
 test server stats separate > everyday.alpha_notice
 someone outbid me > everyday.auctions
 my auction sold > everyday.auctions
+highlight sold and expired auctions > everyday.auctions
 ah alerts > everyday.auctions
 afk limbo > everyday.away
 how long was i in limbo > everyday.away
@@ -250,6 +251,8 @@ profit today > everyday.custom_profit
 hide my hand when zooming > everyday.zoom
 real time clock > everyday.local_time
 locked warp > everyday.warp_alias
+enchanted clock repeat > everyday.enchanted_clock
+fold stash reminders > everyday.chat_compact
 resident rabbits > everyday.hoppity_collection
 rabbit hotspot > everyday.hoppity_collection
 tree is regenerating > everyday.chat_filter

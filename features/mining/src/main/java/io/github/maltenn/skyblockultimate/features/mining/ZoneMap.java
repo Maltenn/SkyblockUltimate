@@ -217,8 +217,22 @@ final class ZoneMap {
         return quadrant(px < x.line(), pz < z.line());
     }
 
-    private static HollowsZone quadrant(boolean left, boolean top) {
+    static HollowsZone quadrant(boolean left, boolean top) {
         return left ? top ? JUNGLE : GOBLIN : top ? MITHRIL : PRECURSOR;
+    }
+
+    record Corners(HollowsZone zone, Vec3 at) {}
+
+    /** The four zones of the top layer, each just inside its corner of the Nucleus. */
+    List<Corners> corners(double y) {
+        List<Corners> list = new ArrayList<>(4);
+        for (boolean left : List.of(true, false)) {
+            for (boolean top : List.of(true, false)) {
+                list.add(new Corners(quadrant(left, top), new Vec3(left ? west.line() + 3 : east.line() - 3, y,
+                        top ? north.line() + 3 : south.line() - 3)));
+            }
+        }
+        return list;
     }
 
     // Plane coordinates are z/y on an x wall, x/y on a z wall and x/z on the floor.

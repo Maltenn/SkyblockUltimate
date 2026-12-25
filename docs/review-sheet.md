@@ -46,9 +46,9 @@ Links: [marc-steps §0](https://github.com/Maltenn/SkyblockUltimate/blob/main/do
 
 **Also:** may the feature runs make small wiring edits in `platform/ui` (no styling), so the HUD editor can move the hotbar, XP bar, action bar, health and mana (`hud-vanilla-position`)? The brief is ready. The same kind of edit (one line in `ContainerStyle`) would let `items.inventory_tidy` hide the 2x2 crafting grid (#1073).
 
-### 7. Four Hypixel rule calls
+### 7. Six rule and privacy calls
 
-*Marc · 5 min*
+*Marc · 6 min*
 
 The Inferno minion fuel guard stops your first click on the fuel or the pickup button so you do not lose it. Keeping the SkyBlock resource pack between servers answers the pack request without reloading. Hypixel's rules do not clearly allow either.
 
@@ -57,6 +57,10 @@ The Inferno minion fuel guard stops your first click on the fuel or the pickup b
 **Also:** a carry tracker (`combat-carry`) would count slayer, dungeon and Kuudra runs per customer. It sends nothing and SkyHanni has one, but Hypixel's rules list boosting as disallowed. The brief is ready; it stays on hold until you answer.
 
 **Also:** a visitor guard (`farm-visitor-guard`) would stop your first click when you are about to refuse a rare Garden visitor or accept a loss, like the Inferno guard. On hold until you answer.
+
+**Also:** may one key press click one slot of an open menu? It would let the arrow keys turn pages in the Auction House, as Skyblocker does. One press, one click, never a series. On hold until you answer.
+
+**Also:** Discord status could show a button to your SkyCrypt profile, as SkyHanni's does. Everybody on Discord could then see the Minecraft name behind it. **Recommended:** leave it out.
 
 ### 8. May we ship the SkyShards fusion list?
 

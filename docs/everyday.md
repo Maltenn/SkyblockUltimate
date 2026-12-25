@@ -20,7 +20,8 @@ and never alerts. A first Ready reading is silent.
 
 When tracked charges return, one small line names them together. Charges due in the
 same minute wait for the last one. After a warp or time offline the reminder waits
-for the profile ID. Sound starts off. There are no repeat reminders.
+for the profile ID. Sound starts off. **Remind me every**
+(`repeat_minutes`, 0 to 60, 0 by default) names a charge that still waits again after that many minutes, until you use it.
 
 **Follow-up** — After a Forge use, `mining.forge` can still run an hour late until
 its next tab reading. This feature only tracks the clock charges.
@@ -346,6 +347,25 @@ check whether Hits falls on each hit. Confirm the paired `a…Jerrya` owner, com
 
 **Not done yet** — Marks stop at read range. The line follows scans and can trail fast movement
 by a few ticks. No aiming, attacks, clicks, box pricing or profit tracking.
+
+## Pause all trackers (`everyday.tracker_pause`)
+
+One key (Controls, unbound) or `/sbu tracker pause` stops every tracker that counts time and gains, and the same again
+goes on. A small card says "Trackers Paused" for as long as it lasts. It survives a warp, not a restart of the game.
+
+- **It stops:** coins, skill XP, my profit lists, slayer kills and profit, Zealots, Ghosts, powder, commissions, gemstones,
+  wood, pest profit, Rift Motes, and fishing profit with its costs. Neither the session, the day nor the total moves.
+- **It does not stop** what is no gain per hour: kills since the last rare drop, collections, records, levels and goals,
+  sea creature and trophy counts, and profit counted per run (Kuudra, corpses, Nucleus, fossils) or per trade (Bazaar).
+- `/sbu pause` is something else: it switches the whole mod off for a while.
+- For features: count gains with `Tracker.count`, state with `Tracker.add`. `count` returns false while paused, and the
+  clock of a tracker that uses it stops too. Time starts again with the first gain after the pause.
+
+## Your XP beside level costs (`everyday.level_cost`)
+
+Under a menu line such as `50 Exp Levels` or `Starting cost: 350 XP Levels` stands "You have 84", green for enough and red
+for too few. A book's own `Apply Cost` gets no line, and the Rift neither, where the game shows time as the level.
+The level comes from the experimental `PlayerPosition.experienceLevel()`. Not checked live.
 
 ## Bank interest (`everyday.bank_interest`)
 
@@ -988,6 +1008,8 @@ location and active marker. Check whether visits to other islands also report
 No tab-list widget is known. Tab reads, refill quantities and prices, minion profit impact,
 active-slot highlighting and chat-based expiry detection are outside this version.
 
+The effect in use is green in the Profile Stat Upgrades menu.
+
 ## Weather (#478)
 
 `everyday.weather` is SAFE and on by default. The Weather card sits below the event timers.
@@ -1085,6 +1107,9 @@ compares. Leading close to the end shows a pop-up notice without a sound.
 The sound changes to a warning under two minutes. Repeated messages for one item and bidder
 within five seconds count once. Further changes during the title cooldown still update
 the card and [rules](customization.md). Use Hypixel's original CLICK to return to the auction.
+
+`marks` (on) tints auctions by their status line: in Manage Auctions green for sold or ended and red
+for expired, in Your Bids also orange where you are outbid. Not seen in the game yet.
 
 The `auctions` tracker saves bids by display name on each profile. Identically named auctions
 can overlap. Entries leave the card at the estimated end and are removed ten minutes later.
@@ -1223,7 +1248,8 @@ trigger reports `count` and the newest line's `age_minutes` once per restored bl
 
 On SkyBlock, type a command and a space, then use vanilla chat suggestions and Tab to fill the
 argument. Try `/bz ench dia` for Enchanted Diamond. Only you send the line. Autocomplete sends no
-packets, registers no server commands and never rewrites your message. Server suggestions follow
+packets and registers no server commands. The one line it corrects is `/viewrecipe`: any case, spaces and the
+item's name work, with or without a page number (`/viewrecipe enchanted diamond 2`). Server suggestions follow
 local matches, with duplicates removed. Other commands, including `/sbu`, keep their usual behaviour.
 
 | Command | Suggestions |
@@ -1233,7 +1259,7 @@ local matches, with duplicates removed. Other commands, including `/sbu`, keep t
 | `/gfs`, `/getfromsacks` | Items seen in sack deposits or storage menus, followed by possible Bazaar items. These are clues, not a live count. A trailing space offers 1, 64, 160 and 640. |
 | `/viewstash` | `item` and `material`. The one with something in it comes first, with the amount from the last chat reminder. |
 | `/viewrecipe`, `/recipe` | Search by name or ID to fill an uppercase item ID. The catalog can include items without recipes. |
-| `/call` | Lowercase names from your contacts menu and previous calls. The list starts empty. |
+| `/call` | Your contacts from the Abiphone menu and previous calls first, then every known contact, each filled in as the name that works (`ahone` for Captain Ahone). |
 | `/msg`, `/w`, `/tell`, `/message`, `/boop`, `/boo`, `/visit`, `/pv`, `/invite`, `/trade`, `/duel`, `/ah` | Previous recipients and players seen in DMs, party, co-op, guild, officer chat and the island tab list. |
 | `/p`, `/party`, `/g`, `/guild`, `/f`, `/friend` | Each command's own subcommands, and after one [the names that fit it](#names-that-fit-the-command). |
 | `/pk`, `/pp`, `/pt` | Party members, for the [short party commands](#short-party-commands-everydayparty_commands). |
@@ -1830,7 +1856,7 @@ Not verified yet: the chip on a live Stranded profile (playtest step `in_water`)
 
 ## Stash reminders and Hub Selector
 
-Under Compact chat, turn on **Fold complete stash reminders** to see a line like
+Under Compact chat, **Fold complete stash reminders** shows a line like
 `Stash · 109 items (+9) · 2 types · Pick up`. The first reading has no change.
 Items and materials have separate totals. An unchanged total with a new type
 count still matters. A warp clears both readings and any unfinished reminder.
@@ -1841,7 +1867,7 @@ The original lines stay visible until both blank lines, the count, matching type
 count and pickup link are present in order. Folding requires the same messages
 at the top of chat and a single original action across the link. A missing action,
 interruption or unfamiliar line leaves the originals alone. The summary inherits
-the pickup action and hover. Nothing runs automatically. Both folds start off.
+the pickup action and hover. Nothing runs automatically. Both folds start on.
 Visible summaries count toward `chat_compact.compacted` with kind `stash`.
 
 **Hub occupancy** shows the player count on each readable SkyBlock Hub Selector
@@ -3170,7 +3196,7 @@ the slots. If they do not fit, they move to the right, then the left. Side panel
 rail and vanilla draws item tooltips last.
 
 `/sbu nav edit`, or **Edit** at **My own buttons** in the settings, opens the buttons in the [editor](ui-toolkit.md#editor-for-the-players-own-lists):
-name, command, icon with its picture, second click, islands and order. Buttons past `max_buttons` stand dimmed there.
+name, command, icon with its picture (type a word such as `compass` in the icon field and click a result), second click, islands and order. Buttons past `max_buttons` stand dimmed there.
 Commands with arguments work in the editor.
 
 Search `/sbu settings nav`. Under `everyday.quicknav.` the defaults are `enabled`, `confirm_warps`,
@@ -3236,6 +3262,9 @@ After `/sbu todo`, use these commands.
   `chat <id> <text>` looks for at least three characters anywhere in a line, ignoring
   `[SBU]` lines. `*` stands for anything in between and ` | ` separates texts of which one is enough. Both field values and chat ignore case. Each replaces the other. `off <id>`
   returns to manual completion.
+  Start the text with `sidebar:`, `tab:` or `bar:` to read the sidebar, a tab list section or the line over the
+  hotbar instead: `/sbu todo chat boss sidebar: Boss slain`. Such text stays on screen, so it counts once, when it
+  appears. What is already there in the first three seconds after a start or a warp is only noted, never counted.
 - `template` lists packs. `template mining` adds Fetchur, `template dungeons` adds dungeon runs,
   `template routine` adds manual minion and Bazaar checks, and `npcs`, `crimson` and `rift` add the daily
   visits there with the chat lines that tick them. `share` gives a clickable copy
@@ -3243,13 +3272,14 @@ After `/sbu todo`, use these commands.
   `sbu-todo1:` share (up to 8000 characters). Packs and imports append, skipping existing IDs
   and overflow.
   It also reads the to-do shares of SkyHanni and NotEnoughUpdates (`SH:CUSTOMTODO/`, `NEU:CUSTOMTODO/`). Their patterns
-  become plain words with `*`, and no pattern of theirs is ever run. A task that watches the tab list, the action
-  bar or the sidebar, or that resets on a schedule we do not have, is refused with the reason.
+  become plain words with `*`, and no pattern of theirs is ever run. Tasks that watch the tab list, the action
+  bar or the sidebar come along with `tab:`, `bar:` or `sidebar:` in front. A task that resets on a schedule we
+  do not have is refused with the reason.
 
 Rules can read `todos.open`, `todos.done`, `todos.total`, the first open label `todos.next`
 and the soonest finished task reset `todos.next_reset_seconds`. The last two are absent when
-inapplicable. Each increment fires `todos.done` with `id`, `label`, `source` (manual, trigger or
-chat), `progress`, `count`, `finished` and `open`. Undo and expiry fire `todos.undone` and
+inapplicable. Each increment fires `todos.done` with `id`, `label`, `source` (manual, trigger,
+chat, sidebar, tab or bar), `progress`, `count`, `finished` and `open`. Undo and expiry fire `todos.undone` and
 `todos.reopened` with `id` and `label`. Finishing the last visible task fires `todos.all_done`
 with `total`. The manual input `everyday.todo_mark` takes `id` and `done`.
 
@@ -3514,9 +3544,11 @@ checks as the command, so a part never sends a second command, a private message
 Each name sends `warp` followed by that same name. The list and island exceptions ship
 in `data/everyday/warp_aliases.csv`.
 
-When the server refuses a warp you typed, one line of our own says what it needs:
+When the server refuses a warp you typed, our line takes the place of the server's and says what it needs:
 **Crypts needs its Travel Scroll: 1.2M · MVP+**. Price and requirement come from the scroll itself; a scroll that cannot be
 traded says so. It works for `/crypt` and `/warp crypt`, not for a warp from a command key or menu. `locked` switches it off.
+The server's own "You haven't unlocked this fast travel destination!" is not shown beside it (it still reaches rules
+and the warp suggestions, which mark the warp as locked without a line of their own). Not checked live.
 
 | Island | Names |
 | --- | --- |
@@ -3525,7 +3557,7 @@ traded says so. It works for `/crypt` and `/warp crypt`, not for a warp from a c
 | Dungeon Hub | `dungeon_hub`, `dungeons`, `dhub`, `dh` |
 | Farming Islands | `barn`, `farming`, `desert`, `trapper`, `trap`, `glowing`, `moby` |
 | The Park | `park`, `trees`, `foraging`, `jungle`, `howl`, `howling_cave`, `soul`, `soul_cave`, `spirit`, `spirit_cave` |
-| Galatea | `galatea`, `moonglade`, `murkwater`, `murk`, `loch`, `restless`, `restless_cave` |
+| Galatea | `galatea`, `moonglade` (the name in the Fast Travel menu), `murkwater`, `murk`, `loch`, `restless`, `restless_cave` |
 | Torrhus Canyon | `torrhus`, `torrhus_canyon`, `canyon`, `spring`, `springs`, `safari` |
 | Lotus Atoll | `atoll`, `lotus` |
 | Gold Mine | `gold`, `golem`, `golemforge` |

@@ -279,4 +279,55 @@ class FishingNoticesTest {
         play(GHAST, 15 / 63f, 1, false);
         assertEquals(0, stopped);
     }
+
+    @Test
+    void namesTheCreatureThatKilledYou() {
+        var deaths = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("fishing.killed"), deaths::add);
+        chat(" ☠ You were killed by Jawbus Follower.");
+        assertEquals(List.of("Jawbus Follower killed you"), lines());
+        assertEquals(Map.of("name", "Jawbus Follower", "creature", "Lord Jawbus", "species", "lord_jawbus",
+                "rarity", "mythic"), deaths.getLast());
+        chat(" ☠ You were killed by Squid.");
+        chat(" ☠ You were killed by Ashfang.");
+        chat(" ☠ ZeroHazel was killed by Thunder.");
+        chat("Player: ☠ You were killed by Thunder.");
+        chat(" ☠ You were killed by Thunder and became a ghost.");
+        assertEquals(1, deaths.size(), "a common name counts only after a cast");
+        game.warp("mini2", "crimson_isle", "Apple", PROFILE);
+        cast();
+        chat(" ☠ You were killed by Squid.");
+        settings.set(FishingNotices.KILLED, false);
+        chat(" ☠ You were killed by Thunder.");
+        assertEquals(List.of("Jawbus Follower killed you", "Squid killed you"), lines());
+        assertEquals("thunder", deaths.getLast().get("species"));
+        assertTrue(game.alerts().isEmpty());
+    }
+
+    @Test
+    void wormTheFishIsReportedOnceAndOnlyWithADirtRod() {
+        var seen = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("fishing.worm_the_fish"), seen::add);
+        var ground = game.services().groundItems();
+        var held = values.publish(SkyblockValues.HELD_ITEM);
+        held.set(RodKindTest.item("ROD_OF_THE_SEA", "FISHING ROD"));
+        assertFalse(ground.wanted());
+        held.set(RodKindTest.item("DIRT_ROD", "FISHING ROD"));
+        assertTrue(ground.wanted());
+        var worm = new io.github.maltenn.skyblockultimate.api.world.GroundItem(7,
+                RodKindTest.item("WORM_THE_FISH", ""), new Vec3(1, 64, 1));
+        var dirt = new io.github.maltenn.skyblockultimate.api.world.GroundItem(8,
+                RodKindTest.item("DIRT", ""), new Vec3(1, 64, 1));
+        ground.update(List.of(dirt));
+        game.ticks(5);
+        assertTrue(lines().isEmpty());
+        ground.update(List.of(worm, dirt));
+        game.ticks(5);
+        ground.update(List.of(worm));
+        game.ticks(5);
+        assertEquals(List.of("Worm the Fish · pick it up"), lines());
+        assertEquals(1, seen.size());
+        settings.set(FishingNotices.WORM, false);
+        assertFalse(ground.wanted());
+    }
 }
