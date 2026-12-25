@@ -12,6 +12,7 @@ class DianaLootPatternsTest {
     void catalogue() {
         var catalog = new PatternCatalog();
         catalog.observed("SkyHanni DianaProfitTracker.kt diana.chat.coins.colorless", COINS);
+        catalog.observed("Feesh RareDropsPublisher.kt, SBO ArchfiendHelmet.kt", GAMBLE, DYE_GAMBLE);
         for (var pattern : List.of(DYE, FISH))
             catalog.observed("SBO Tracker.kt", pattern);
         for (var entry : catalog.entries()) {

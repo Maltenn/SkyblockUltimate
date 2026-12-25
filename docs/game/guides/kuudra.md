@@ -168,9 +168,9 @@ These are the video's lists, so they are for **fast** runs. A slower party clear
 
 | Tier | Armor | Bow or weapon | Kuudra accessory | Also |
 | --- | --- | --- | --- | --- |
-| Basic, Hot | 3 pieces of Storm armor and Wither Goggles; full Ember armor for crates | A full-scroll Hyperion, Fire Veil Wand | Kidney | Mana orb, about 900 Magical Power [v 0:37 to 1:52] |
+| Basic, Hot | 3 pieces of Storm armor and Wither Goggles; full Ember armor for crates | A full-scroll Hyperion, Fire Veil Wand | Kidney | Mana orb, about 900 Accessory Power [v 0:37 to 1:52] |
 | Burning | 3 Burning Terror | A fast bow (Terminator), Bouquet of Lies while building | Lung | Golden Dragon, 32 Toxic Arrow Poison, a pickaxe if you stun [v 2:02 to 2:44] |
-| Fiery | 3 Burning or Fiery Terror | Same | Heart | One budget player ran it with 3 Fiery Terror pieces and about 1,250 Magical Power [b 13:07 to 14:37] |
+| Fiery | 3 Burning or Fiery Terror | Same | Heart | One budget player ran it with 3 Fiery Terror pieces and about 1,250 Accessory Power [b 13:07 to 14:37] |
 | Infernal | 3 Infernal Terror and an Infernal Aurora helmet; the stunner in Hollow | Terminator with Duplex or Rend, Last Breath, Ragnarock | Heart (needed) | SOS Flare, 8 Twilight Arrow Poison for the stunner [v 2:49 to 3:20] |
 
 - **You cannot wear a tier's armor before you clear that tier.** For the first clear of Burning, Fiery and Infernal you are one armor tier behind this table. Join a patient party for it.
@@ -182,7 +182,7 @@ These are the video's lists, so they are for **fast** runs. A slower party clear
 
 ### Kidney, Lung and Heart
 
-| Accessory | Crates | Build | Magical Power | Tentacles in all | Cost at 3.06M each (2026-12-24, *ours*) |
+| Accessory | Crates | Build | Accessory Power | Tentacles in all | Cost at 3.06M each (2026-12-24, *ours*) |
 | --- | --- | --- | --- | --- | --- |
 | Kuudra's Kidney | 10% faster | 5% faster | 8 | 9 | 28M |
 | Kuudra's Lung | 20% | 10% | 12 | 25 | 77M |

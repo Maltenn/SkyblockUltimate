@@ -205,6 +205,21 @@ public final class CommandTable {
                     .form("<item>", "Its recipes", "aspect of the end")
                     .form("uses:<item>", "What it is needed for", "uses:diamond")
                     .form("@forge <item>", "Only one kind: @craft, @forge, @npc, @kat or @drop", "@forge drill"),
+            cmd("fee", Group.FIND, "What the auction house keeps").also("fees", "tax")
+                    .needs("items.ah_undercut", SKYBLOCK)
+                    .form("<price>", "What you keep of a Buy It Now price", "12.5m")
+                    .form("<price> auction", "The same for an auction", "12.5m auction")
+                    .form("keep <coins>", "The price you need", "keep 10m"),
+            cmd("mutation", Group.FIND, "How to grow a Greenhouse mutation").also("mutations", "greenhouse")
+                    .needs("garden.mutations", "in the Garden").same(Map.of("list", ""))
+                    .form("", "Which ones you have enough for").form("<mutation>", "What one needs", "Ashwreath"),
+            cmd("guides", Group.FIND, "Step by step guides").also("guide me", "tutorial", "howto")
+                    .needs("world.guides", SKYBLOCK).same(Map.of("list", "", "clear", "stop"))
+                    .form("", "Choose one").form("<guide>", "Start it, or go on", "first day")
+                    .form("next", "Next step").form("back", "Last step").form("stop", "Stop; your place is kept"),
+            cmd("montezuma", Group.FIND, "Pieces of Montezuma in the Rift").also("soul pieces")
+                    .needs("world.montezuma", "in the Rift").same(Map.of("clear", "none"))
+                    .form("all", "I have found all").form("none", "Start over"),
             cmd("wiki", Group.FIND, "Open an item's wiki page")
                     .needs("items.wiki", SKYBLOCK)
                     .form("", "Of the held item").form("<item>", "Of any item", "hyperion"),
@@ -266,6 +281,10 @@ public final class CommandTable {
                     .form("", "Show them").form("<time>", "Count down", "4m")
                     .form("start <timer> <time>", "Start timer a, b or c", "start a 4m")
                     .form("pause", "Pause, or go on").form("finish", "Stop it").form("reset", "Set it back"),
+            cmd("collection", Group.TRACK, "How far to the next collection tier").also("collections", "tier", "tiers")
+                    .needs("everyday.collections", SKYBLOCK).same(Map.of("clear", "off", "list", ""))
+                    .form("", "The closest ones").form("<collection>", "Follow one", "Wheat")
+                    .form("<collection> <amount>", "Follow it to an amount", "Wheat 500k").form("off", "Follow none"),
             cmd("todo", Group.TRACK, "Your to-do list").also("tasks", "todos", "daily", "dailies")
                     .needs("everyday.todos", HYPIXEL)
                     .form("", "Show it").form("list", "Show it").form("edit", "Open the editor")
@@ -363,6 +382,12 @@ public final class CommandTable {
                     .form("hide <short name> <island>", "Hide it on one island", "hide farm hub")
                     .form("share", "Copy it for a friend").form("import", "Take the one you copied")
                     .form("reset", "The built-in wheel again"),
+            cmd("scoreboard", Group.LISTS, "Hide, add or move scoreboard lines").also("sidebar")
+                    .needs("everyday.scoreboard_lines", SKYBLOCK).same(Map.of("clear", "reset"))
+                    .form("edit", "Open the editor").form("list", "List the lines")
+                    .form("hide <line>", "Hide one", "hide date").form("show <line>", "Show it again", "show date")
+                    .form("add <text>", "Add your own", "add Hello").form("remove <number>", "Take yours away", "remove 1")
+                    .form("reset", "As Hypixel sends it; it asks first").form("reset confirm", "Really delete yours"),
             cmd("tag", Group.LISTS, "Notes on players").also("tags", "friend", "player", "nick")
                     .needs("combat.player_tags", SKYBLOCK)
                     .same(Map.of("add", "%s", "remove", "%s off", "clear", "* off"))
@@ -379,6 +404,8 @@ public final class CommandTable {
                     .form("where <rule number> <places>", "Chat, sidebar, tab, tooltip, nametag or all",
                             "where 1 chat,tooltip")
                     .form("test <text>", "See what becomes of it", "test red apple"),
+            cmd("pack", Group.LISTS, "Share your whole setup, or take a friend's").also("packs", "setup", "backup")
+                    .form("", "Choose what goes in").form("import", "Look at the code you copied"),
             cmd("widget", Group.LISTS, "Your own HUD cards").also("widgets", "card", "custom")
                     .form("", "List them").form("list", "List them").form("edit", "Open the editor")
                     .form("add <text>", "Make one", "add Purse: {skyblock.purse}")

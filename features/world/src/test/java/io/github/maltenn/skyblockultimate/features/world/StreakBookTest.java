@@ -63,10 +63,14 @@ class StreakBookTest {
         book.dug(catalog.resolve("Gaia Construct"), Optional.of("RARE"), now);
         assertEquals(1L, totals.get("since.sphinx"));
         assertEquals(1L, totals.get("since.minos_inquisitor"));
-        assertEquals(2L, totals.get("since.king_minos"));
-        assertEquals(2L, totals.get("since.manticore"));
-        book.dug(catalog.resolve("Gaia Construct"), Optional.of("MYTHIC"), now);
+        assertEquals(1L, totals.get("since.king_minos"));
+        assertEquals(1L, totals.get("since.manticore"));
+        book.dug(catalog.resolve("Gaia Construct"), Optional.of("LEGENDARY"), now);
         assertEquals(2L, totals.get("since.sphinx"));
+        assertEquals(1L, totals.get("since.manticore"));
+        book.dug(catalog.resolve("Gaia Construct"), Optional.of("MYTHIC"), now);
+        assertEquals(3L, totals.get("since.sphinx"));
+        assertEquals(2L, totals.get("since.manticore"));
     }
 
     @Test
@@ -74,7 +78,7 @@ class StreakBookTest {
         assertFalse(dig("Sphinx").backToBack());
         book.dug(catalog.resolve("Minos Hunter"), Optional.of("EPIC"), now);
         assertTrue(dig("Sphinx").backToBack());
-        assertEquals(3L, totals.get("since.king_minos"));
+        assertEquals(2L, totals.get("since.king_minos"));
         // With gating disabled the feature passes an empty rarity for every pet.
         book.dug(catalog.resolve("Minos Hunter"), Optional.empty(), now);
         assertFalse(dig("Sphinx").backToBack());

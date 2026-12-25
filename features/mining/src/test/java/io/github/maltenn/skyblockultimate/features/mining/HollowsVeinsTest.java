@@ -26,8 +26,6 @@ class HollowsVeinsTest {
     private Settings settings;
     private String clipboard, name = "Miner";
     private boolean blocked;
-    private final Set<String> watched = new HashSet<>();
-    private TargetBlock target;
     private Vec3 feet = P.add(-3, 0, 0);
 
     @BeforeEach void start(@TempDir Path folder) {
@@ -50,15 +48,6 @@ class HollowsVeinsTest {
         game.services().setPlayerPosition(new PlayerPosition() {
             @Override public boolean available() { return true; }
             @Override public Optional<Vec3> feet() { return Optional.of(feet); }
-            @Override public boolean targetAvailable() { return true; }
-            @Override public Optional<TargetBlock> target() { return Optional.ofNullable(target); }
-        });
-        game.services().setBlockChanges(new BlockChanges() {
-            @Override public boolean available() { return true; }
-            @Override public io.github.maltenn.skyblockultimate.api.event.Subscription watch(Set<String> ids) {
-                watched.addAll(ids);
-                return () -> watched.removeAll(ids);
-            }
         });
         game.services().modCommands().installClipboard(() -> clipboard, text -> clipboard = text);
         enter("mini1A");
@@ -83,10 +72,7 @@ class HollowsVeinsTest {
         game.kernel().events().post(new BlockBroken(id, P.add(x, 0, 0), 1));
     }
 
-    private void serverChange(String from, String to, int x) {
-        if (watched.contains(from) || watched.contains(to))
-            game.kernel().events().post(new BlockChanged(from, to, P.add(x, 0, 0), 1));
-    }
+    private void serverMine(int x) { ServerMining.own(game, RED, P.add(x, 0, 0), 1); }
 
     private List<Shape> shapes() {
         game.ticks(11);
@@ -131,23 +117,16 @@ class HollowsVeinsTest {
     }
 
     /** Mining islands break blocks on the server, so the client's own break event may never come. */
-    @Test void serverBreaksOfTheAimedBlockCount() {
-        String air = "minecraft:air";
-        serverChange(RED, air, 0);
-        target = new TargetBlock(RED, P);
-        serverChange(RED, air, 1);
-        serverChange(air, RED, 0);
-        serverChange("minecraft:stone", air, 0);
-        serverChange(RED, RED + "_pane", 0);
+    @Test void serverBreaksOfTheDugBlockCount() {
+        ServerMining.gone(game, RED, P, 1);
+        ServerMining.own(game, "minecraft:stone", P, 1);
         assertTrue(command("count").startsWith("No veins remembered yet"));
-        serverChange(RED, air, 0);
+        enter("mini1A");
+        serverMine(0);
         assertEquals("1 vein remembered, 0 mined in more than one lobby", command("count"));
         enter("mini2A");
-        serverChange(RED, air, 0);
+        serverMine(0);
         assertEquals("1 vein remembered, 1 mined in more than one lobby", command("count"));
-        settings.set(Setting.toggle(ID + ".enabled", false), false);
-        game.kernel().features().refresh();
-        assertEquals(Set.of(), watched);
     }
 
     @Test void structuresDecorationsAndPlacement() {

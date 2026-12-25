@@ -8,8 +8,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.Set;
+import java.util.function.IntFunction;
 
 final class SupplyRun {
     /** Supply Giants hold a head (Odin KuudraUtils.kt: the held item's name ends in "Head"). */
@@ -17,6 +18,11 @@ final class SupplyRun {
     /** The Giants stand under the lava (Skyblocker KuudraWaypoints.java: below y 67) and hold the crate up to about y 75. */
     private static final int GIANT_BELOW = 67;
     private static final int CRATE_Y = 75;
+    /**
+     * The crate is in the Giant's hand, beside it: the middle between where Skyblocker (KuudraWaypoints.java: 4.5 blocks,
+     * 115 degrees from its yaw) and Odin (SupplyHelper.kt: 3.7 blocks, 130 degrees) mark it, 1.3 blocks apart.
+     */
+    private static final double CRATE_REACH = 4.06, CRATE_TURN = 121.8;
 
     enum Phase {
         ARRIVAL, SUPPLIES, BUILD, FUEL, BOSS, DONE;
@@ -30,15 +36,16 @@ final class SupplyRun {
 
     static final class Arena {
         private final Map<Vec3, Boolean> open = new LinkedHashMap<>();
-        private Vec3 ballista;
         /** The spots still open, or null once one of them changed. */
         private List<Vec3> openSpots;
         private final TagMemo<KuudraPatterns.Drop> drops = KuudraPatterns.drops();
-        private final TagMemo<Boolean> builds = new TagMemo<>(new LineMatcher(KuudraPatterns.BUILD)::matches);
+
+        Arena(List<Vec3> known) {
+            for (var place : known) open.put(place, true);
+        }
 
         private void learn(List<NameTag> tags) {
             drops.begin(KuudraPatterns.DONE.compiled(), KuudraPatterns.OPEN.compiled());
-            builds.begin(KuudraPatterns.BUILD.compiled(), null);
             for (int i = 0; i < tags.size(); i++) learn(tags.get(i));
         }
 
@@ -56,14 +63,10 @@ final class SupplyRun {
 
         private void learn(NameTag tag) {
             Vec3 p = tag.position();
-            String text = tag.text();
-            if (ballista == null && builds.get(text)) {
-                ballista = rounded(p);
-            }
-            var drop = drops.get(text);
+            var drop = drops.get(tag.text());
             if (drop == KuudraPatterns.Drop.OTHER) return;
             boolean filled = drop == KuudraPatterns.Drop.FILLED;
-            Vec3 key = rounded(p);
+            Vec3 key = CrateSpot.drop(rounded(p));
             for (var known : open.entrySet()) {
                 if (known.getKey().distanceTo(key) <= 2) {
                     if (known.setValue(!filled) == filled) openSpots = null;
@@ -82,7 +85,7 @@ final class SupplyRun {
     }
 
     record Snapshot(Phase phase, long delivered, long total, boolean carrying,
-                    List<Vec3> piles, List<Vec3> open, Optional<Vec3> ballista) {}
+                    List<Vec3> piles, List<Vec3> open) {}
 
     private final Arena arena;
     private Phase phase = Phase.ARRIVAL;
@@ -104,10 +107,8 @@ final class SupplyRun {
     Snapshot snapshot() {
         var open = arena.openSpots();
         if (last == null || last.phase != phase || last.delivered != delivered || last.total != total
-                || last.carrying != (expires != null) || lastPiles != piles || last.open != open
-                || last.ballista.orElse(null) != arena.ballista) {
-            last = new Snapshot(phase, delivered, total, expires != null, List.copyOf(piles.values()),
-                    open, Optional.ofNullable(arena.ballista));
+                || last.carrying != (expires != null) || lastPiles != piles || last.open != open) {
+            last = new Snapshot(phase, delivered, total, expires != null, List.copyOf(piles.values()), open);
             lastPiles = piles;
         }
         return last;
@@ -172,12 +173,18 @@ final class SupplyRun {
         return mine;
     }
 
-    private static Vec3 crate(Vec3 giant, Vec3 player) {
-        return giant.y() < GIANT_BELOW && player.y() >= GIANT_BELOW + 3
-                ? new Vec3(giant.x(), CRATE_Y, giant.z()) : giant;
+    private static Vec3 crate(Vec3 giant, OptionalDouble yaw, Vec3 player) {
+        if (giant.y() >= GIANT_BELOW || player.y() < GIANT_BELOW + 3) return giant;
+        if (yaw.isEmpty()) return new Vec3(giant.x(), CRATE_Y, giant.z());
+        double turn = Math.toRadians(yaw.getAsDouble() + CRATE_TURN);
+        return new Vec3(giant.x() + CRATE_REACH * Math.cos(turn), CRATE_Y, giant.z() + CRATE_REACH * Math.sin(turn));
     }
 
     void scan(List<BlockSeen> blocks, List<NameTag> tags, Vec3 player, Instant now) {
+        scan(blocks, ignored -> OptionalDouble.empty(), tags, player, now);
+    }
+
+    void scan(List<BlockSeen> blocks, IntFunction<OptionalDouble> yaws, List<NameTag> tags, Vec3 player, Instant now) {
         if (phase == Phase.BOSS || phase == Phase.DONE) return;
         arena.learn(tags);
         if (delivered == total && !arena.openSpots().isEmpty()) arena.all(false);
@@ -187,7 +194,8 @@ final class SupplyRun {
             if (block.holder() == BlockSeen.Holder.CARRIED && block.entity().isPresent()
                     && PILE_BLOCKS.contains(block.block())) {
                 if (seen.isEmpty()) seen = new LinkedHashMap<>();
-                seen.putIfAbsent(block.entity().getAsInt(), crate(block.position(), player));
+                int giant = block.entity().getAsInt();
+                seen.putIfAbsent(giant, crate(block.position(), yaws.apply(giant), player));
             }
         }
         if (!seen.isEmpty()) {

@@ -50,7 +50,7 @@ final class ReforgeMenu {
                 try {
                     return OptionalLong.of(Long.parseLong(match.group("coins").replace(",", "")));
                 } catch (NumberFormatException ignored) {
-                    // Fall back to rarity.
+                    // Fall back to the usual price.
                 }
             }
         }

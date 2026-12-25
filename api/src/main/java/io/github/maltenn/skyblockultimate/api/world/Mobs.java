@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.Set;
 
@@ -67,6 +68,13 @@ public interface Mobs {
     /** Latest watched blocks, nearest first. */
     default List<BlockSeen> blocks() {
         return List.of();
+    }
+
+    /** Way the body of a watched block's holder faces in the latest read, in degrees as the game counts them
+     * (0 south, 90 west). Known for what giants hold. Empty for other holders and older recordings. */
+    @Experimental
+    default OptionalDouble holderYaw(int entityId) {
+        return OptionalDouble.empty();
     }
 
     /** Whether placed blocks can be read. */

@@ -83,7 +83,7 @@ quests need first.
 | The Rift: every Enigma Soul and Timecharm | [rift.md](rift.md) | medium | current (8 Timecharms in order, all 52 Enigma Souls, puzzles, Walk of Fame, traps; open: Plaza Fleespook start) | 2026-12-25 |
 | Museum: donations and milestones | [museum.md](museum.md) | medium | current (milestones, chains, price ladder, route; prices of 2026-12-23) | 2026-12-25 |
 | Pets: leveling, Kat upgrades, best pets per area | [pets.md](pets.md) | medium | current (pet XP, Kat price groups, Pet Score route, best pet per job; open: highest Pet Score) | 2026-12-25 |
-| Accessories and Magical Power, cheapest path | [accessories.md](accessories.md) | high | current (cheap accessories in steps, slots, Powers, tuning, spending order; open: exact maximum power) | 2026-12-25 |
+| Accessories and Accessory Power, cheapest path | [accessories.md](accessories.md) | high | current (cheap accessories in steps, slots, Powers, tuning, spending order; open: exact maximum power) | 2026-12-25 |
 | Magic Find and Pet Growth after the 0.27.3 and 0.28 reworks | [magic-find-pet-growth.md](magic-find-pet-growth.md) | low | current (Magic Find after 0.27.3, every source, cheap order, RNG meters, Pet Growth; open: Pet Growth stacking not measured) | 2026-12-25 |
 | Minions: best setups and upgrades | [minions.md](minions.md) | medium | current (68 minions, cheapest slot path, payback, fuels, Tier XII sellers; open: what unlocks slot 33) | 2026-12-25 |
 | Bestiary milestones | [bestiary.md](bestiary.md) | low | current (brackets, rewards, a 17-stop route to milestone 90, all 360 families; open: kills per hour) | 2026-12-25 |

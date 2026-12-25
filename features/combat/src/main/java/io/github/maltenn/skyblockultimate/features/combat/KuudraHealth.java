@@ -34,6 +34,9 @@ public final class KuudraHealth implements Feature {
     public static final ValueKey<Long> MAX_HEALTH = ValueKey.of("combat.kuudra_boss_max_health", Long.class);
     public static final ValueKey<Boolean> MAX_EXACT = ValueKey.of("combat.kuudra_boss_max_exact", Boolean.class);
     public static final ValueKey<Double> PERCENT = ValueKey.of("combat.kuudra_boss_percent", Double.class);
+    /** Kuudra's own health in the Infernal lair. Absent in every other fight. */
+    public static final ValueKey<Long> LAIR_HEALTH = ValueKey.of("combat.kuudra_lair_health", Long.class);
+    public static final ValueKey<Double> LAIR_PERCENT = ValueKey.of("combat.kuudra_lair_percent", Double.class);
     public static final ValueKey<Long> DPS = ValueKey.of("combat.kuudra_boss_dps", Long.class);
     public static final ValueKey<Long> TIME_TO_KILL = ValueKey.of("combat.kuudra_boss_time_to_kill", Long.class);
     public static final ValueKey<Boolean> SEEN = ValueKey.of("combat.kuudra_boss_seen", Boolean.class);
@@ -43,6 +46,11 @@ public final class KuudraHealth implements Feature {
 
     // Our display colours and milestones, pending a live run.
     private static final int HIGH = 0xFF67E89E, MID = 0xFFFFCD65, LOW = 0xFFFF687A;
+    /**
+     * The game shows Kuudra with 100,000 health in every tier. In the Infernal lair the last quarter of that stands for
+     * 240 million (Odin KuudraInfo.kt, "scaled health").
+     */
+    private static final double SHOWN = 100_000, LAIR_SHOWN = 25_000, LAIR_REAL = 240_000_000, LAIR_SCALE = LAIR_REAL / LAIR_SHOWN;
     private static final List<Integer> STEPS = List.of(75, 50, 25, 10);
     private static final Id SPOTTED = Id.of("combat.kuudra_boss_spotted");
     private static final Id STEP = Id.of("combat.kuudra_boss_step");
@@ -56,8 +64,8 @@ public final class KuudraHealth implements Feature {
     private Triggers triggers;
     private Values values;
     private WorldShapes.Handle shapes;
-    private ValuePublisher<Long> health, maximum, dps, left, tier;
-    private ValuePublisher<Double> percent, distance;
+    private ValuePublisher<Long> health, maximum, dps, left, tier, lairHealth;
+    private ValuePublisher<Double> percent, distance, lairPercent;
     private ValuePublisher<Boolean> exact, seen, visible;
     private OptionalInt lastId = OptionalInt.empty();
     private BodySeen body;
@@ -83,6 +91,8 @@ public final class KuudraHealth implements Feature {
         maximum = context.own(values.publish(MAX_HEALTH));
         exact = context.own(values.publish(MAX_EXACT));
         percent = context.own(values.publish(PERCENT));
+        lairHealth = context.own(values.publish(LAIR_HEALTH));
+        lairPercent = context.own(values.publish(LAIR_PERCENT));
         dps = context.own(values.publish(DPS));
         left = context.own(values.publish(TIME_TO_KILL));
         seen = context.own(values.publish(SEEN));
@@ -135,6 +145,8 @@ public final class KuudraHealth implements Feature {
         maximum.clear();
         exact.clear();
         percent.clear();
+        lairHealth.clear();
+        lairPercent.clear();
         rate.reset();
         dps.clear();
         left.clear();
@@ -169,10 +181,12 @@ public final class KuudraHealth implements Feature {
             triggers.fire(STEP, Map.of("percent", (long) step, "tier", level,
                     "health", Math.round(body.health().getAsDouble())));
         }
+        // The same percentage as on the card.
+        double shown = values.get(LAIR_PERCENT).orElseGet(book::percent);
         long threshold = settings.get(ALERT_PERCENT);
-        if (!warned && threshold > 0 && book.percent() <= threshold) {
+        if (!warned && threshold > 0 && shown <= threshold) {
             warned = true;
-            alerts.title("Kuudra " + Math.round(book.percent()) + "%", 2);
+            alerts.title("Kuudra " + Math.round(shown) + "%", 2);
         }
     }
 
@@ -185,9 +199,20 @@ public final class KuudraHealth implements Feature {
         maximum.set(Math.round(book.max()));
         exact.set(book.exact());
         percent.set(tenth(book.percent()));
+        // Without the usual maximum the scale is unknown, so the shown numbers stay.
+        boolean lair = raw <= LAIR_SHOWN && Math.round(book.max()) == SHOWN && values.get(TIER).orElse(0L) == 5;
+        // The damage until now is of the other measure.
+        if (lair != values.get(LAIR_HEALTH).isPresent()) rate.reset();
+        if (lair) {
+            lairHealth.set(Math.round(raw * LAIR_SCALE));
+            lairPercent.set(tenth(100 * raw / LAIR_SHOWN));
+        } else {
+            lairHealth.clear();
+            lairPercent.clear();
+        }
         rate.sample(body.id(), now, hp);
         rate.perSecond(now).ifPresentOrElse(speed -> {
-            dps.set(Math.round(speed));
+            dps.set(Math.round(lair ? speed * LAIR_SCALE : speed));
             left.set((long) Math.ceil(hp / speed));
         }, () -> {
             dps.clear();
@@ -215,7 +240,7 @@ public final class KuudraHealth implements Feature {
             return;
         }
         Box box = body.box();
-        double pct = tenth(book.percent());
+        double pct = values.get(LAIR_PERCENT).orElseGet(() -> tenth(book.percent()));
         int color = switch (HealthLabel.tone(pct)) {
             case SUCCESS -> HIGH;
             case WARNING -> MID;
@@ -252,6 +277,8 @@ public final class KuudraHealth implements Feature {
     }
 
     private static String numbers(ValueReader reader) {
+        var lair = reader.get(LAIR_HEALTH);
+        if (lair.isPresent()) return HealthLabel.number(lair.get()) + "/" + HealthLabel.number((long) LAIR_REAL);
         return HealthLabel.number(reader.get(HEALTH).orElseThrow()) + "/"
                 + (reader.get(MAX_EXACT).orElse(false) ? "" : "~")
                 + HealthLabel.number(reader.get(MAX_HEALTH).orElseThrow());
@@ -263,7 +290,7 @@ public final class KuudraHealth implements Feature {
             return Ui.card(Ui.header("Kuudra"), List.of(Ui.hint("Cannot find Kuudra right now")));
         }
         var rows = new ArrayList<Element>();
-        var pct = reader.get(PERCENT);
+        var pct = reader.get(LAIR_PERCENT).or(() -> reader.get(PERCENT));
         var header = Ui.header("Kuudra");
         if (pct.isPresent()) {
             double value = pct.get();

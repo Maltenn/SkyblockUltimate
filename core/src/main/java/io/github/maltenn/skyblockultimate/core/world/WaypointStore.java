@@ -104,6 +104,21 @@ public final class WaypointStore implements Waypoints {
         return true;
     }
 
+    /** Every island with saved waypoints. */
+    public Map<String, List<Waypoint>> all() {
+        Map<String, List<Waypoint>> out = new LinkedHashMap<>();
+        islands.forEach((island, list) -> out.put(island, List.copyOf(list)));
+        return out;
+    }
+
+    /** Puts these in place of all saved waypoints of one island, in this order. */
+    public void replace(String island, List<Waypoint> list) {
+        thread.check("Waypoints.replace");
+        if (list.isEmpty()) islands.remove(island);
+        else islands.put(island, new ArrayList<>(list));
+        changed();
+    }
+
     /** Sets a place by hand. One that is already saved moves and keeps its colour, opacity and mark. */
     public void place(String island, String name, int x, int y, int z, int argb) {
         for (Waypoint old : savedOn(island)) {

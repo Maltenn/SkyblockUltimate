@@ -1,4 +1,4 @@
-The reforge stones and fees in reforge_fees.tsv come from the NotEnoughUpdates item data repository
+The reforges, stones and fees in reforges.tsv and reforge_fees.tsv come from the NotEnoughUpdates item data repository
 (https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO), under this licence:
 
 MIT License

@@ -481,7 +481,8 @@ public final class Vanquisher implements Feature {
             boolean boosted = pity.multiplier() > 1;
             // A count alone is no news: it comes with a Vanquisher, after one, or with a better chance.
             if (settings.get(KILLS_SINCE) && pity.kills() > 0 && (boosted || count > 0 || !rows.isEmpty())) {
-                rows.add(new Row("Since last one", "~" + pity.kills() + " kills" + (boosted ? " · " + pity.multiplier() + "x chance" : ""),
+                rows.add(new Row("Since last one", "~" + pity.kills() + " kills" + (boosted ? pity.left() == 0 ? " · next is sure"
+                        : " · " + pity.multiplier() + "x, sure in " + pity.left() : ""),
                         boosted ? Tone.SUCCESS : Tone.NEUTRAL));
             }
             if (count > 0) rows.add(new Row("Spawned this session", Long.toString(count), Tone.NEUTRAL));

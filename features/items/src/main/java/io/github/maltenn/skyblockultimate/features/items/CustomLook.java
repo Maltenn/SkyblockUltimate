@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.item.ItemLooks.Span;
 import io.github.maltenn.skyblockultimate.api.item.ItemLooks.Trim;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.ColorCodes;
 import io.github.maltenn.skyblockultimate.api.text.DisplayMasks;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -26,10 +27,6 @@ import java.util.stream.Collectors;
 
 @RegisterFeature(id = "items.custom_look")
 public final class CustomLook implements Feature, ModCommands.Command {
-    private static final int[] COLORS = {
-        0x000000, 0x0000aa, 0x00aa00, 0x00aaaa, 0xaa0000, 0xaa00aa, 0xffaa00, 0xaaaaaa,
-        0x555555, 0x5555ff, 0x55ff55, 0x55ffff, 0xff5555, 0xff55ff, 0xffff55, 0xffffff
-    };
     private Values values;
     private ItemLooks looks;
     private ItemLooks.Handle handle;
@@ -224,33 +221,9 @@ public final class CustomLook implements Feature, ModCommands.Command {
     }
 
     static List<Span> parse(String text) {
-        var spans = new ArrayList<Span>();
-        int color = -1;
-        boolean bold = false, italic = false, underline = false, strike = false;
-        int start = 0;
-        for (int i = 0; i <= text.length(); i++) {
-            char code = 0;
-            if (i < text.length()) {
-                if (text.charAt(i) != '&' || i + 1 == text.length()) continue;
-                code = Character.toLowerCase(text.charAt(i + 1));
-                if (code == 'k') throw new IllegalArgumentException("&k is not allowed in a name");
-                if ("0123456789abcdeflmnor".indexOf(code) < 0) continue;
-            }
-            if (i > start) spans.add(new Span(text.substring(start, i), color, bold, italic, underline, strike));
-            if (code == 0) break;
-            switch (code) {
-                case 'l' -> bold = true;
-                case 'o' -> italic = true;
-                case 'n' -> underline = true;
-                case 'm' -> strike = true;
-                default -> {
-                    color = code == 'r' ? -1 : COLORS[Character.digit(code, 16)];
-                    bold = italic = underline = strike = false;
-                }
-            }
-            start = ++i + 1;
-        }
+        if (text.contains("&k") || text.contains("&K")) throw new IllegalArgumentException("&k is not allowed in a name");
+        var spans = ColorCodes.parse(text);
         if (spans.isEmpty()) throw new IllegalArgumentException("Write a name after name, for example name &bBlade");
-        return List.copyOf(spans);
+        return spans.stream().map(s -> new Span(s.text(), s.rgb(), s.bold(), s.italic(), s.underline(), s.strike())).toList();
     }
 }

@@ -7,7 +7,6 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
-import io.github.maltenn.skyblockultimate.api.world.BlockArea;
 import io.github.maltenn.skyblockultimate.api.world.ItemUsed;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.Particles;
@@ -16,13 +15,16 @@ import io.github.maltenn.skyblockultimate.api.world.ParticleSent;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.features.world.BurrowTracker.Burrow;
-import java.util.function.Consumer;
 import java.util.function.LongConsumer;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Owns the short packet watch separately from the lifetime of the displayed stop. */
+/**
+ * Owns the short packet watch separately from the lifetime of the displayed stops. The newest guess
+ * is the active one. A guess of another running chain waits in {@link #parked} until its turn.
+ */
 final class SpadeGuesser {
     static final ValueKey<Long> DISTANCE = ValueKey.of("diana.guess_distance", Long.class);
     static final ValueKey<Boolean> EXACT = ValueKey.of("diana.guess_exact", Boolean.class);
@@ -46,10 +48,18 @@ final class SpadeGuesser {
     private final ValuePublisher<String> source;
     private final ValuePublisher<Long> candidates;
     private ArrowShape shape;
-    private Subscription dust, need, ground;
+    private Subscription dust, need;
+    /** Columns watched for each guess: the active one and the waiting ones. */
+    private static final int ACTIVE = 32, WAITING = 8;
+    private final BurrowChains chains;
+    /** Outlives this object, which every warp makes anew. */
+    private final List<SpadeGuess> parked;
     private long hintUntil;
 
-    SpadeGuesser(FeatureContext context, Values values, Particles particles, PlayerPosition position) {
+    SpadeGuesser(FeatureContext context, Values values, Particles particles, PlayerPosition position,
+                 BurrowChains chains, List<SpadeGuess> parked) {
+        this.chains = chains;
+        this.parked = parked;
         mobs = context.service(Mobs.class);
         source = context.own(values.publish(SOURCE));
         candidates = context.own(values.publish(CANDIDATES));
@@ -70,12 +80,36 @@ final class SpadeGuesser {
 
     boolean watching() { return watch != null || dust != null; }
     boolean within(Vec3 player, long range) {
-        if (guess == null) return false;
+        if (guess != null && within(guess, player, range)) return true;
+        for (SpadeGuess other : parked) if (within(other, player, range)) return true;
+        return false;
+    }
+
+    private static boolean within(SpadeGuess guess, Vec3 player, long range) {
         if (guess.chain == null) return guess.stop.centre().distanceTo(player) <= range;
         for (var block : guess.chain.blocks()) if (block.top().distanceTo(player) <= range) return true;
         return false;
     }
-    boolean near(Burrow b) { return guess != null && guess.stop.centre().distanceTo(b.centre()) <= 3; }
+
+    boolean near(Burrow b) {
+        if (guess != null && close(guess, b)) return true;
+        for (SpadeGuess other : parked) if (close(other, b)) return true;
+        return false;
+    }
+
+    private static boolean close(SpadeGuess guess, Burrow b) { return guess.stop.centre().distanceTo(b.centre()) <= 3; }
+
+    /** Every open guess as a stop of the route, the active one first. */
+    List<Burrow> stops() {
+        if (guess == null) return List.of();
+        if (parked.isEmpty()) return List.of(guess.stop);
+        var stops = new ArrayList<Burrow>(parked.size() + 1);
+        stops.add(guess.stop);
+        for (SpadeGuess other : parked) stops.add(other.parked());
+        return stops;
+    }
+
+    int radius(Burrow b) { return b.id().equals(SpadeGuess.ID) ? radius() : 0; }
     int radius() { return guess == null ? 0 : guess.radius; }
 
     boolean excludes(ParticleSeen event) {
@@ -101,12 +135,11 @@ final class SpadeGuesser {
                 if (guess == null) hintUntil = packet.atMillis() + 10_000;
                 return true;
             }
-            if (guess != null) clear("replaced");
             var next = new SpadeGuess(new ArrowChain(blocks), "arrow", shape.size(), packet.atMillis());
             if (next.confirm(tracker.burrows()) == null) {
-                install(next);
-                announce(position.feet().orElse(ray.origin()), alert);
-            }
+                replace(next, null, false, packet.atMillis());
+                announce(guess, position.feet().orElse(ray.origin()), alert);
+            } else if (guess != null && !foreign(guess)) clear("replaced");
             return true;
         }
         if (trail == null || !trail.accept(packet)) return false;
@@ -114,25 +147,65 @@ final class SpadeGuesser {
         if (feet == null) return false;
         boolean correction = guess != null && trail.owns(guess);
         SpadeGuess cast = trail.predict();
-        SpadeGuess next = combine(guess, cast, trail.fits(), trail.count());
+        boolean exact = cast != null && cast.exact();
+        SpadeGuess base = guess;
+        if (exact && !correction) {
+            for (SpadeGuess other : parked) if (other.holds(cast.stop)) base = other;
+        }
+        // The spade points along the chain of the last dig, so it says nothing about another chain's arrow.
+        SpadeGuess next = base != null && foreign(base) && !(exact && base.holds(cast.stop)) ? cast
+                : combine(base, cast, trail.fits(), trail.count());
         if (next == null) return false;
         boolean known = next.confirm(tracker.burrows()) != null;
-        if (cast != null && cast.exact()) casts.cast(trail.eye(), cast.stop.centre(), known);
+        if (exact) casts.cast(trail.eye(), cast.stop.centre(), known);
         if (known) {
             trail.answer();
-            if (guess == null) return false;
+            if (guess == null || !correction && foreign(guess)) return false;
             clear(correction ? "found" : "replaced");
             return true;
         }
-        if (guess != null && !correction) clear("replaced");
-        install(next);
-        if (!correction) announce(feet, next.chain == null ? alert : null);
+        replace(next, base, correction, packet.atMillis());
+        if (!correction) announce(guess, feet, next.chain == null ? alert : null);
         return true;
     }
 
-    private Consumer<SpadeGuess> installed = ignored -> {};
+    /** Whether this guess continues another chain than the one of the last dig. */
+    private boolean foreign(SpadeGuess other) {
+        return other.owner != 0 && chains.current() != 0 && other.owner != chains.current();
+    }
 
-    void onInstall(Consumer<SpadeGuess> listener) { installed = listener; }
+    private int link(SpadeGuess next, long now) {
+        var b = next.stop;
+        return next.chain != null ? chains.linkArrow(next.chain.blocks(), now)
+                : chains.linkSpade(new SpadeCurve.Fit(b.x(), b.y(), b.z()), now);
+    }
+
+    /** Makes this the active guess. What another running chain still needs waits instead of going away. */
+    private void replace(SpadeGuess next, SpadeGuess base, boolean correction, long now) {
+        boolean narrowed = next.source.equals("both") && base != null && base.owner != 0;
+        next.owner = narrowed ? base.owner : link(next, now);
+        if (narrowed && !foreign(base)) link(next, now);
+        for (int i = parked.size() - 1; i >= 0; i--) {
+            SpadeGuess other = parked.get(i);
+            if (other == base || other.owner == 0 || other.owner == next.owner || close(other, next.stop)) {
+                other.close();
+                parked.remove(i);
+            }
+        }
+        if (guess != null && !correction) {
+            if (guess.exactBlocks() && guess.owner != next.owner && chains.running(guess.owner)) park();
+            else clear("replaced");
+        }
+        display(next);
+    }
+
+    /** Off the active place without an answer. The route keeps the stop. */
+    private void park() {
+        SpadeGuess old = guess;
+        old.close();
+        hide();
+        parked.add(old);
+    }
 
     /** One settled cast: where it was made, the block it points at and whether that burrow was marked already. */
     interface Casts { void cast(Vec3 eye, Vec3 target, boolean known); }
@@ -143,28 +216,23 @@ final class SpadeGuesser {
 
     private Runnable cleared = () -> {};
 
-    /** Every guess has the same id, so whoever remembers it must forget it here. */
+    /** Every active guess has the same id, so whoever remembers it must forget it here. */
     void onClear(Runnable listener) { cleared = listener; }
-
-    private void install(SpadeGuess next) {
-        display(next);
-        installed.accept(next);
-    }
 
     private void display(SpadeGuess next) {
         hintUntil = 0;
-        release();
+        if (guess != null) guess.close();
         guess = next;
-        if (next.chain != null) {
-            need = mobs.need();
-            next.chain.watch(mobs);
-        } else if (next.exact()) {
-            need = mobs.need();
-            ground = mobs.watchColumn(new Vec3(next.stop.x(), next.stop.y(), next.stop.z()));
-        }
+        watch(next, ACTIVE);
     }
 
-    private void announce(Vec3 feet, LongConsumer alert) {
+    private void watch(SpadeGuess next, int limit) {
+        if (next.chain == null && !next.exact()) return;
+        if (need == null) need = mobs.need();
+        next.watch(mobs, limit);
+    }
+
+    private void announce(SpadeGuess guess, Vec3 feet, LongConsumer alert) {
         Burrow b = guess.stop;
         long blocks = feet == null ? -1 : Math.round(feet.distanceTo(b.centre()));
         triggers.fire(GUESSED, Map.of("x", b.x(), "y", b.y(), "z", b.z(), "exact", guess.exact(),
@@ -173,71 +241,93 @@ final class SpadeGuesser {
         if (alert != null) alert.accept(blocks);
     }
 
-    Burrow refresh(List<Burrow> known, Vec3 player, long since, long now) {
+    void refresh(List<Burrow> known, Vec3 player, long since, long now) {
         if (dust != null && shape.finished(now)) closeDust();
         if (trail != null && trail.finished(now)) close();
         previous = since < 0 ? null : position.look()
                 .map(view -> TrailFit.lookFromAngles(view.yaw(), view.pitch())).orElse(null);
-        if (guess == null) return null;
-        String reason = guess.confirm(known);
-        if (reason == null) reason = guess.expire(now);
-        if (reason == null) reason = guess.disprove(player, particles.available() ? since : -1, now);
-        ArrowChain chain = guess.chain;
-        if (reason == null && ground != null && HubGround.check(column(guess.stop)) == HubGround.INVALID) {
-            // No burrow can be on this block, so the curve matched by accident.
-            clear("invalid");
-            hintUntil = now + 10_000;
-            return null;
-        }
-        if (chain != null && (reason == null || reason.equals("disproven"))) {
-            var first = chain.current();
-            if ("disproven".equals(reason)) chain.advance();
-            boolean pruned = chain.prune(mobs.areas());
-            if (chain.size() == 0 || first != chain.current()) {
-                SpadeGuess old = guess;
-                clear(reason == null ? "invalid" : reason);
-                if (chain.size() == 0) {
-                    hintUntil = now + 10_000;
-                    return null;
-                }
-                display(new SpadeGuess(chain, old.source, old.points, old.stop.first()));
-                announce(player, null);
-                installed.accept(guess);
-                reason = guess.confirm(known);
-            } else if (pruned) {
-                chain.close();
-                chain.watch(mobs);
+        long held = particles.available() ? since : -1;
+        if (guess != null) {
+            SpadeGuess next = check(guess, known, player, held, now, ACTIVE);
+            if (next == null) hide();
+            else if (next != guess) {
+                guess = next;
+                cleared.run();
             }
         }
-        if (reason != null) {
-            clear(reason);
-            return null;
+        for (int i = parked.size() - 1; i >= 0; i--) {
+            SpadeGuess next = check(parked.get(i), known, player, held, now, WAITING);
+            if (next == null) parked.remove(i);
+            else parked.set(i, next);
+        }
+        if (guess == null && !parked.isEmpty()) {
+            long hint = hintUntil;
+            display(parked.removeLast());
+            hintUntil = hint;
+        }
+        if (guess == null) {
+            release();
+            return;
         }
         source.set(guess.source);
-        if (chain != null && chain.size() > 1) candidates.set((long) chain.size());
+        if (guess.chain != null && guess.chain.size() > 1) candidates.set((long) guess.chain.size());
         else candidates.clear();
         exact.set(guess.exact());
         radius.set((long) guess.radius);
         if (player != null) distance.set(Math.round(player.distanceTo(guess.stop.centre())));
         else distance.clear();
-        return guess.stop;
     }
 
-    private BlockArea column(Burrow b) {
-        for (BlockArea area : mobs.areas()) {
-            Vec3 at = area.min();
-            if (at.x() == b.x() && at.y() == b.y() && at.z() == b.z()) return area;
+    /** The same guess, its next candidate, or null when nothing is left of it. */
+    private SpadeGuess check(SpadeGuess at, List<Burrow> known, Vec3 player, long held, long now, int limit) {
+        watch(at, limit);
+        String reason = at.confirm(known);
+        // A guess lasts as long as its chain.
+        if (reason == null) reason = at.owner == 0 ? at.expire(now) : chains.running(at.owner) ? null : "chain";
+        if (reason == null) reason = at.disprove(player, held, now);
+        if (reason == null && at.grounded(mobs.areas()) == HubGround.INVALID) {
+            // No burrow can be on this block, so the curve matched by accident.
+            drop(at, "invalid");
+            if (at == guess) hintUntil = now + 10_000;
+            return null;
         }
+        ArrowChain chain = at.chain;
+        if (chain != null && (reason == null || reason.equals("disproven"))) {
+            var first = chain.current();
+            if ("disproven".equals(reason)) chain.advance();
+            boolean pruned = chain.prune(mobs.areas());
+            if (chain.size() == 0 || first != chain.current()) {
+                drop(at, reason == null ? "invalid" : reason);
+                if (chain.size() == 0) {
+                    if (at == guess) hintUntil = now + 10_000;
+                    return null;
+                }
+                var next = new SpadeGuess(chain, at.source, at.points, at.stop.first());
+                next.owner = at.owner;
+                watch(next, limit);
+                announce(next, player, null);
+                if (next.owner != 0 && next.owner == chains.current()) chains.linkArrow(chain.blocks(), now);
+                at = next;
+                reason = next.confirm(known);
+            } else if (pruned) {
+                chain.close();
+                chain.watch(mobs, limit);
+            }
+        }
+        if (reason == null) return at;
+        drop(at, reason);
         return null;
     }
 
     boolean hint(long now) { return guess == null && now < hintUntil; }
     boolean arrow() { return guess != null && guess.chain != null; }
 
-    String suffix() {
-        if (!arrow() || guess.chain.size() <= 1) return "";
-        int index = guess.chain.index();
-        return " " + index + "/" + (index + guess.chain.size() - 1);
+    String suffix(Burrow b) {
+        SpadeGuess at = guess;
+        for (SpadeGuess other : parked) if (other.parked() == b) at = other;
+        if (at == null || at.chain == null || at.chain.size() <= 1) return "";
+        int index = at.chain.index();
+        return " " + index + "/" + (index + at.chain.size() - 1);
     }
 
     private void closeDust() {
@@ -250,9 +340,12 @@ final class SpadeGuesser {
         shape = null;
         hintUntil = 0;
         if (arrow()) clear("reset");
+        for (SpadeGuess other : parked) if (other.chain != null) other.close();
+        parked.removeIf(other -> other.chain != null);
     }
 
-    void dug(Vec3 player, Burrow block, long now, boolean listen) {
+    /** {@code counted}: the dig named its step, so what was expected at this step of its chain is answered. */
+    void dug(Vec3 player, Burrow block, long now, boolean listen, boolean counted) {
         closeDust();
         hintUntil = 0;
         if (trail != null) trail.answer();
@@ -261,27 +354,43 @@ final class SpadeGuesser {
             shape.begin(block, player, now);
             dust = particles.watchSent(Set.of(BurrowParticles.DUST));
         }
-        if (guess != null && guess.dug(player) != null) clear("dug");
+        int chain = counted ? chains.current() : 0;
+        if (guess != null && answered(guess, player, chain)) clear("dug");
+        for (int i = parked.size() - 1; i >= 0; i--) {
+            if (answered(parked.get(i), player, chain)) drop(parked.remove(i), "dug");
+        }
+    }
+
+    private static boolean answered(SpadeGuess at, Vec3 player, int chain) {
+        return at.dug(player) != null || chain != 0 && at.owner == chain;
     }
 
     private void release() {
-        if (ground != null) ground.close();
         if (need != null) need.close();
-        ground = need = null;
+        need = null;
     }
 
     private void clear(String reason) {
-        if (guess.chain != null) guess.chain.close();
-        release();
-        source.clear();
-        candidates.clear();
+        drop(guess, reason);
+        hide();
+    }
+
+    private void hide() {
+        if (guess == null) return;
         if (trail != null && trail.owns(guess)) trail.answer();
-        Burrow b = guess.stop;
         guess = null;
         cleared.run();
+        source.clear();
+        candidates.clear();
         distance.clear();
         exact.clear();
         radius.clear();
+        if (parked.isEmpty()) release();
+    }
+
+    private void drop(SpadeGuess at, String reason) {
+        at.close();
+        Burrow b = at.stop;
         if (!reason.equals("reset"))
             triggers.fire(CLEARED, Map.of("x", b.x(), "y", b.y(), "z", b.z(), "reason", reason));
     }
@@ -292,11 +401,24 @@ final class SpadeGuesser {
         trail = null;
     }
 
-    void reset() {
-        disableArrow();
-        if (guess != null) clear("reset");
+    /** Another lobby has the same burrows, so solved guesses wait for the return. A search area does not. */
+    void leave() {
+        closeDust();
+        shape = null;
+        hintUntil = 0;
         close();
+        if (guess != null) {
+            if (guess.exactBlocks()) park();
+            else clear("reset");
+        }
+        for (SpadeGuess other : parked) other.close();
+        release();
         previous = null;
         recent = null;
+    }
+
+    void reset() {
+        leave();
+        parked.clear();
     }
 }

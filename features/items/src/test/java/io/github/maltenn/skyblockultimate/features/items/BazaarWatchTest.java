@@ -252,4 +252,31 @@ class BazaarWatchTest {
         assertEquals(List.of("items.bazaar_order_stale", "items.bazaar_order_expiring"), events);
         assertEquals(2, lines.size());
     }
+
+    @Test
+    void ownBuyOrdersForOtherFeatures() {
+        game.prices().name("WHEAT", "Wheat");
+        profile(1);
+        menu(false);
+        chat("[Bazaar] Buy Order Setup! 10x Coal for 44 coins.");
+        assertEquals(List.of(64L, 10L), values.get(BUYING).orElseThrow().orders().stream().map(o -> o.amount()).toList());
+        // A co-op names everybody: only the one this player set up counts.
+        game.accept(new Facts.MenuOpened(1, GameText.of("Co-op Bazaar Orders"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(order("BUY Wheat", "64x", "5", "Cloud9"),
+                order("BUY Coal", "10x", "4.4", "BlueJay"))));
+        assertEquals(List.of("Coal"), values.get(BUYING).orElseThrow().orders().stream().map(o -> o.name()).toList());
+        game.warp("mini2", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        assertEquals(1, values.get(BUYING).orElseThrow().orders().size());
+        now += 169 * OrderBook.HOUR;
+        refresh(4);
+        assertEquals(0, values.get(BUYING).orElseThrow().orders().size());
+        profile(2);
+        assertTrue(values.get(BUYING).orElseThrow().orders().isEmpty());
+    }
+
+    private SlotItem order(String name, String amount, String price, String owner) {
+        return new SlotItem(name.length(), "minecraft:wheat", null, 1, GameText.of(name),
+                List.of(GameText.of("Order amount: " + amount), GameText.of("Price per unit: " + price + " coins"),
+                        GameText.of("By: " + owner)));
+    }
 }

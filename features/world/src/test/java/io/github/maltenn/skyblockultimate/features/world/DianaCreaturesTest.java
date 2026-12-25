@@ -172,12 +172,13 @@ class DianaCreaturesTest {
         values.publish(RARITY).set("RARE");
         dig("Minos Hunter");
         assertEquals(0L, value("since_sphinx"));
-        nextPage();
-        assertTrue(hud().contains("Since King Minos"));
+        // Neither can come out for a Rare Griffin.
+        assertFalse(hud().contains("Since King Minos"));
         assertFalse(hud().contains("Since Sphinx"));
         settings.set(GATE, false);
         dig("Gaia Construct");
         assertEquals(1L, value("since_sphinx"));
+        nextPage();
         assertTrue(hud().contains("Since Sphinx"));
         settings.set(GATE, true);
         pet.set("Tiger");

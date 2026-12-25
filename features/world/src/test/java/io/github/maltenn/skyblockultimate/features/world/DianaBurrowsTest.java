@@ -365,9 +365,11 @@ class DianaBurrowsTest {
         location("mini1A", "hub");
         assertEquals(2L, values.get(CHAINS_ACTIVE).orElseThrow());
         assertEquals(2, events.size());
-        assertTrue(values.get(CHAIN_NEXT_STEP).isEmpty());
-        assertTrue(shapes().isEmpty());
+        assertEquals(2L, values.get(CHAIN_NEXT_STEP).orElseThrow());
+        assertTrue(shapes().toString().contains("Guess 1/2 · 2/4"));
         assertFalse(hud().contains("Chain done"));
+        settings.set(GUESS, false);
+        assertTrue(shapes().isEmpty());
         held.clear();
         assertFalse(game.hud().widgets().contains(Id.of("world.diana_burrows")));
         assertFalse(hud().contains("Chains"));
@@ -482,10 +484,97 @@ class DianaBurrowsTest {
         arrow(SLOPE, GREEN);
         assertEquals(1, guesses.size());
         assertTrue(answers.isEmpty());
+        assertTrue(shapes().toString().contains("Guess 1/2"), "the burrow is still there");
+        assertEquals("arrow", values.get(SpadeGuesser.SOURCE).orElseThrow());
+        assertEquals(2, game.session().mobs().areaRequests().size());
+        assertFalse(hud().contains("Arrow guess"));
+        location("mini2B", "garden");
         assertTrue(shapes().isEmpty());
         assertTrue(values.get(SpadeGuesser.SOURCE).isEmpty());
         assertTrue(game.session().mobs().areaRequests().isEmpty());
-        assertFalse(hud().contains("Arrow guess"));
+    }
+
+    /** Dig one step here and read the arrow it leaves. */
+    private void step(Vec3 start, int index) {
+        now += 20_000;
+        feet = start.add(0, -1, 0);
+        game.ticks(4);
+        chat("You dug out a Griffin Burrow! (" + index + "/4)");
+        for (var packet : packets(start, SLOPE, GREEN, now)) game.kernel().events().post(packet);
+    }
+
+    private long guessLabels() {
+        return shapes().stream().filter(s -> s instanceof Shape.Label l && l.text().contains("Guess")).count();
+    }
+
+    @Test void everyRunningChainKeepsItsGuess() {
+        start(true);
+        step(ArrowShapeTest.START, 1);
+        step(ArrowShapeTest.START.add(0, 0, 40), 1);
+        assertEquals(2, guessLabels());
+        assertTrue(answers.isEmpty());
+        assertEquals(2L, values.get(ROUTE_STOPS).orElseThrow());
+        assertEquals(2, shapes().stream().filter(s -> s instanceof Shape.Label l && l.text().contains("2/4")).count());
+        // Longer than a free guess lasts, both chains are still open.
+        now += 700_000;
+        game.ticks(4);
+        assertEquals(2, guessLabels());
+        // The first chain goes on, the second one waits.
+        step(new Vec3(60.5, 75, -3.5), 2);
+        assertEquals(2, guessLabels());
+        assertEquals("dug", answers.getFirst().get("reason"));
+        assertEquals(1, answers.size());
+        assertTrue(shapes().toString().contains("3/4"));
+        assertTrue(shapes().toString().contains("2/4"));
+        feet = new Vec3(110.5, 75, -28.5);
+        chat("You dug out a Griffin Burrow! (3/4)");
+        assertEquals(1, guessLabels());
+        chat("You finished the Griffin burrow chain! (4/4)");
+        assertEquals(1, guessLabels());
+        assertTrue(shapes().toString().contains("2/4"));
+        now += BurrowChains.EXPIRE;
+        game.ticks(4);
+        assertEquals(0, guessLabels());
+        assertTrue(game.session().mobs().areaRequests().isEmpty());
+        assertTrue(game.errors().isEmpty());
+    }
+
+    @Test void burrowsAndGuessesWaitForTheReturnToTheHub() {
+        String id = "00000000-0000-0000-0000-000000000001";
+        start(true);
+        game.warp("mini1A", "hub", "Apple", id);
+        equip();
+        step(ArrowShapeTest.START, 1);
+        step(ArrowShapeTest.START.add(0, 0, 40), 1);
+        target = feet.add(-20, 0, 0);
+        treasure();
+        int finds = found.size(), told = guesses.size();
+        settings.set(ALERT, true);
+        game.warp("mini3C", "dynamic", "Apple", id);
+        assertTrue(shapes().isEmpty());
+        assertTrue(game.session().mobs().areaRequests().isEmpty());
+        now += 300_000;
+        game.warp("mini2B", "hub", "Apple", id);
+        equip();
+        game.ticks(4);
+        assertEquals(2, guessLabels());
+        assertEquals(1L, values.get(TREASURE).orElseThrow());
+        assertEquals(3L, values.get(ROUTE_STOPS).orElseThrow());
+        assertEquals(finds, found.size());
+        assertEquals(told, guesses.size());
+        assertTrue(game.alerts().isEmpty());
+        // Not there anymore: beside it for three seconds and nothing shows.
+        feet = target;
+        game.ticks(4);
+        assertEquals(1L, values.get(KNOWN).orElseThrow());
+        now += 3000;
+        game.ticks(4);
+        assertEquals(0L, values.get(KNOWN).orElseThrow());
+        game.warp("mini2B", "hub", "Pear", "00000000-0000-0000-0000-000000000002");
+        equip();
+        game.ticks(4);
+        assertEquals(0, guessLabels());
+        assertTrue(game.errors().isEmpty());
     }
 
     @Test void failedArrowOnlyHints() {
@@ -734,8 +823,7 @@ class DianaBurrowsTest {
         assertTrue(shapes().isEmpty());
         game.warp("mini3C", "hub", "Apple", id);
         game.ticks(5);
-        noCover();
-        assertTrue(shapes().isEmpty());
+        assertEquals(4L, values.get(KNOWN).orElseThrow());
         assertTrue(game.alerts().isEmpty());
         assertTrue(game.errors().isEmpty());
     }
@@ -825,10 +913,11 @@ class DianaBurrowsTest {
         start(true);
         treasure();
         location("mini2B", "hub");
-        assertTrue(shapes().isEmpty());
+        assertEquals(4, shapes().size());
         equip();
         treasure();
         assertEquals(4, shapes().size());
+        assertEquals(1, found.size());
         settings.set(Setting.toggle("world.diana_burrows.enabled", true), false);
         game.kernel().features().refresh();
         assertTrue(shapes().isEmpty());
@@ -1018,8 +1107,7 @@ class DianaBurrowsTest {
         location("mini1A", "mining_3");
         now += 5000;
         location("mini1A", "hub");
-        assertTrue(shapes().isEmpty());
-        assertTrue(values.get(SpadeGuesser.EXACT).isEmpty());
+        assertTrue(values.get(SpadeGuesser.EXACT).orElseThrow());
         assertEquals(sentOpens, sentCloses);
         assertEquals(1, guesses.size());
         assertTrue(answers.isEmpty());
@@ -1219,7 +1307,7 @@ class DianaBurrowsTest {
     }
 
     @Test
-    void aWarpForgetsMarkersAndTheSameSpotIsFoundAfresh() {
+    void aWarpKeepsWhatIsFoundAndTheSameSpotIsNoNews() {
         start(true);
         String id = "00000000-0000-0000-0000-000000000001";
         game.warp("mini2B", "hub", "Apple", id);
@@ -1228,11 +1316,16 @@ class DianaBurrowsTest {
         assertEquals(1L, values.get(KNOWN).orElseThrow());
         game.warp("mini3C", "hub", "Apple", id);
         equip();
-        assertTrue(shapes().isEmpty());
-        assertEquals(0L, values.get(KNOWN).orElseThrow());
+        // The burrow is the player's, not the lobby's.
+        assertEquals(1L, values.get(KNOWN).orElseThrow());
+        assertTrue(shapes().toString().contains("1 · Treasure"));
         assertTrue(cleared.isEmpty());
         treasure();
-        assertEquals(2, found.size());
-        assertTrue(shapes().toString().contains("1 · Treasure"));
+        assertEquals(1, found.size());
+        assertEquals(1L, values.get(KNOWN).orElseThrow());
+        game.warp("mini4D", "hub", "Pear", "00000000-0000-0000-0000-000000000002");
+        equip();
+        assertTrue(shapes().isEmpty());
+        assertEquals(0L, values.get(KNOWN).orElseThrow());
     }
 }

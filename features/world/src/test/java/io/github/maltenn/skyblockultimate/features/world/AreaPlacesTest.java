@@ -114,6 +114,20 @@ class AreaPlacesTest {
         assertEquals(Kind.AREA, place("dwarven_mines", "Glacite Tunnels").kind());
     }
 
+    /** He is in the Hub for one hour a year, so the maps the other places come from do not know him. */
+    @Test
+    void eventsAreFoundByTheirName() {
+        run("new year");
+        assertEquals("New Year Celebration", target());
+        assertEquals(place("hub", "Baker").points(), place("hub", "New Year Celebration").points());
+        assertFalse(run("near").contains("~"), "there is a way to him: " + run("near"));
+        run("spooky");
+        assertEquals("Spooky Festival", target());
+        assertEquals(place("hub", "Fear Mongerer").points(), place("hub", "Spooky Festival").points());
+        run("zoo");
+        assertEquals("Traveling Zoo", target());
+    }
+
     @Test
     void leadsFromTheFirstDayOnThreeIslands() {
         run("forest");

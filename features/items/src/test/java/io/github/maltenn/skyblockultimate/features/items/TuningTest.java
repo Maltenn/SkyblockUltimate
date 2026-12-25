@@ -172,7 +172,7 @@ class TuningTest {
         assertTrue(values.get(EXACT).orElseThrow());
         free.set(0L);
         values.publish(ValueKey.of("accessory.mp_to_next_point", Long.class)).set(7L);
-        assertTrue(draw(-1).contains("Next point in 7 Magical Power"));
+        assertTrue(draw(-1).contains("Next point in 7 Accessory Power"));
         open(maxwell(summary(3)));
         assertEquals(3L, values.get(UNSPENT).orElseThrow());
     }

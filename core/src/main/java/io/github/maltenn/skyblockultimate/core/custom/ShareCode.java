@@ -1,25 +1,15 @@
 package io.github.maltenn.skyblockultimate.core.custom;
 
-import static java.nio.charset.StandardCharsets.UTF_8;
-
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonParser;
 import io.github.maltenn.skyblockultimate.api.alert.SoundChoice;
 import io.github.maltenn.skyblockultimate.core.custom.CustomContent.CustomWidget;
 import io.github.maltenn.skyblockultimate.core.custom.CustomContent.Rule;
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.util.Base64;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
-import java.util.zip.GZIPInputStream;
-import java.util.zip.GZIPOutputStream;
 
 /**
  * One widget or one rule as a code for another player, in the family of the HUD layout and key codes: a
@@ -58,10 +48,39 @@ public final class ShareCode {
     }
 
     public static String of(CustomWidget widget) {
+        return pack(WIDGET, "widget", data(widget));
+    }
+
+    /** What a code says about a widget, for a code that holds more than one. */
+    public static JsonObject data(CustomWidget widget) {
         JsonObject one = CustomContent.json(widget);
         one.remove("id");
         one.addProperty("name", widget.title());
-        return pack(WIDGET, "widget", one);
+        return one;
+    }
+
+    /**
+     * What a code says about a rule, for a code that holds more than one.
+     *
+     * @throws IllegalArgumentException when nobody could add it, with the reason
+     */
+    public static JsonObject data(Rule rule) {
+        JsonObject one = CustomContent.json(rule);
+        one.remove("enabled");
+        rule(one.deepCopy());
+        return one;
+    }
+
+    /** Reads {@link #data(CustomWidget)} as strictly as a code. @throws RuntimeException when it is not right */
+    public static CustomWidget widgetOf(JsonObject one) {
+        if (!WIDGET_FIELDS.containsAll(one.keySet())) throw new IllegalArgumentException(NEWER);
+        return widget(clean(one));
+    }
+
+    /** Reads {@link #data(Rule)} as strictly as a code. @throws RuntimeException when it is not right */
+    public static Rule ruleOf(JsonObject one) {
+        if (!RULE_FIELDS.containsAll(one.keySet())) throw new IllegalArgumentException(NEWER);
+        return rule(clean(one));
     }
 
     /** @throws IllegalArgumentException when nobody could add it, with the reason */
@@ -77,13 +96,7 @@ public final class ShareCode {
         JsonObject root = new JsonObject();
         root.addProperty("format", 1);
         root.add(kind, one);
-        var out = new ByteArrayOutputStream();
-        try (var zip = new GZIPOutputStream(out)) {
-            zip.write(root.toString().getBytes(UTF_8));
-        } catch (IOException e) {
-            throw new IllegalStateException(e);
-        }
-        return prefix + Base64.getUrlEncoder().withoutPadding().encodeToString(out.toByteArray());
+        return CodeText.pack(prefix, root);
     }
 
     /** What the text holds. Never throws, and changes nothing. */
@@ -91,7 +104,7 @@ public final class ShareCode {
         try {
             if (text == null || text.isBlank()) return new Read.Failed("Copy a code first");
             if (text.length() > MAX_CODE) return new Read.Failed("This is too long for a code");
-            return decode(bare(text));
+            return decode(CodeText.bare(text));
         } catch (NumberFormatException wrong) {
             return new Read.Failed(DAMAGED);
         } catch (IllegalArgumentException wrong) {
@@ -101,20 +114,8 @@ public final class ShareCode {
         }
     }
 
-    private static final String DAMAGED = "This code is damaged. Copy all of it";
-    private static final String NEWER = "This code needs a newer version of the mod";
-
-    /** Without the quotes a chat program puts around code, and without line breaks. */
-    private static String bare(String text) {
-        String code = text.strip();
-        for (String quote : List.of("```", "`", "\"", "'")) {
-            if (code.length() > 2 * quote.length() && code.startsWith(quote) && code.endsWith(quote)) {
-                code = code.substring(quote.length(), code.length() - quote.length()).strip();
-                break;
-            }
-        }
-        return code;
-    }
+    private static final String DAMAGED = CodeText.DAMAGED;
+    private static final String NEWER = CodeText.NEWER;
 
     private static Read decode(String code) {
         var prefix = PREFIX.matcher(code);
@@ -125,11 +126,12 @@ public final class ShareCode {
                 case "HUD" -> "This is a HUD layout. Import it in /sbu hud";
                 case "KEYS" -> "This is a key code. Use /sbu key import";
                 case "WP" -> "These are waypoints. Use /sbu waypoint import";
+                case "PACK" -> "This is a whole pack. Use /sbu pack";
                 default -> "This is another kind of code";
             });
         }
         if (!prefix.group(2).equals("1")) return new Read.Failed(NEWER);
-        JsonObject root = unpack(code.substring(code.indexOf(':') + 1).replaceAll("\\s+", ""));
+        JsonObject root = CodeText.unpack(code.substring(code.indexOf(':') + 1), MAX_JSON);
         JsonElement format = root.get("format");
         if (format == null) return new Read.Failed(DAMAGED);
         if (!format.toString().equals("1")) return new Read.Failed(NEWER);
@@ -139,23 +141,6 @@ public final class ShareCode {
         if (!(widget ? WIDGET_FIELDS : RULE_FIELDS).containsAll(one.keySet())) return new Read.Failed(NEWER);
         one = clean(one);
         return widget ? new Read.Widget(widget(one)) : new Read.OneRule(rule(one));
-    }
-
-    private static JsonObject unpack(String packed) {
-        byte[] zipped;
-        try {
-            zipped = Base64.getUrlDecoder().decode(packed);
-        } catch (IllegalArgumentException wrong) {
-            throw new IllegalArgumentException(DAMAGED);
-        }
-        try (var zip = new GZIPInputStream(new ByteArrayInputStream(zipped))) {
-            // Never more than this is unpacked, however much the code promises.
-            byte[] raw = zip.readNBytes(MAX_JSON + 1);
-            if (raw.length > MAX_JSON) throw new IllegalArgumentException("This code holds too much");
-            return JsonParser.parseString(new String(raw, UTF_8)).getAsJsonObject();
-        } catch (IOException | JsonParseException | IllegalStateException wrong) {
-            throw new IllegalArgumentException(DAMAGED);
-        }
     }
 
     /** The texts without what nobody sees. A name holds no colors either. */

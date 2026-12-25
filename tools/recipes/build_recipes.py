@@ -58,6 +58,11 @@ def convert(item, recipe, kind):
             where, recipe.get("requirement")]
 
 
+# Shop prices NEU still has from before a patch: (item, NEU's coins) to the coins of now.
+# Beginner Fishing Sack: 100 since the Fishing Outpost, wiki revision 896181 (docs/game/guides/fishing-outpost-chapters.md).
+SHOP_FIXES = {("BEGINNER_FISHING_SACK", 250): 100}
+
+
 def shard_keys(root):
     """NEU names a shard by its attribute, the Bazaar by an id of its own."""
     rows = json.loads((root / "constants/attribute_shards.json").read_text(encoding="utf8"))["attributes"]
@@ -95,7 +100,10 @@ def build(root):
                 skipped[kind] += 1
                 continue
             try:
-                rows.append(convert(item, recipe, kind))
+                row = convert(item, recipe, kind)
+                if kind == "npc_shop":
+                    row[3] = SHOP_FIXES.get((row[1][0], row[3]), row[3])
+                rows.append(row)
             except (KeyError, ValueError) as error:
                 skipped["invalid " + kind] += 1
                 print(file.name, error)

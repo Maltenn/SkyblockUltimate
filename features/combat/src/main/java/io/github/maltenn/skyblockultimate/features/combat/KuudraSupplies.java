@@ -73,7 +73,7 @@ public final class KuudraSupplies implements Feature {
     @Override
     public void activate(FeatureContext context) {
         var values = context.service(Values.class);
-        run = new SupplyRun(SESSIONS.computeIfAbsent(values, ignored -> new SupplyRun.Arena()));
+        run = new SupplyRun(SESSIONS.computeIfAbsent(values, ignored -> new SupplyRun.Arena(CrateSpot.drops())));
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
         var clock = context.service(InstantSource.class);
@@ -96,7 +96,8 @@ public final class KuudraSupplies implements Feature {
                 self = event.self();
                 name.set(self);
             }
-            mobs.player().ifPresent(player -> run.scan(mobs.blocks(), mobs.nameTags(), player, clock.instant()));
+            mobs.player().ifPresent(player -> run.scan(
+                    mobs.blocks(), mobs::holderYaw, mobs.nameTags(), player, clock.instant()));
             refresh();
         });
         var chat = context.service(ChatPatterns.class);

@@ -29,7 +29,7 @@ public final class FishingPatterns {
     public static final TextPattern CATCH = TextPattern.of("chat.fishing.loot",
             "(?:[\\p{Co}\\p{So}] )?(?:(?:(?:GOOD|GREAT|OUTSTANDING)(?: JUNK)?|MUSICAL) CATCH! (?:You (?:caught|found) )?"
                     + "|You caught )"
-                    + "(?:an? ){0,2}(?:(?<count>[0-9][0-9,]{0,12})x? )?(?:\\[Lvl 1] )?"
+                    + "(?:an? ){0,2}(?:x?(?<count>[0-9][0-9,]{0,12})x? )?(?:\\[Lvl 1] )?"
                     + "(?<item>[^!.:]{1,80}?)(?: x(?<suffix>[0-9]{1,9}))?[!.]?",
             "You caught a Raw Fish!", "GOOD CATCH! You caught 4x Enchanted Raw Fish!",
             "\uE025 GOOD CATCH! You caught 36,064 Coins!", "\uE025 GREAT CATCH! You caught 133,431 Coins!",
@@ -44,5 +44,6 @@ public final class FishingPatterns {
             "⛃ GOOD CATCH! You caught an Abyssal Lanternfish Shard!",
             "\uE025 GOOD CATCH! You caught Solar Shard!", "\uE025 OUTSTANDING CATCH! You caught a Giant Water Bug Shard x7!",
             "\uE025 GOOD CATCH! You caught an Ember Shard x2!", "♪ MUSICAL CATCH! You caught a Music Disc - Cat!",
-            "\uE025 GOOD JUNK CATCH! You caught a Rusty Coin!");
+            "\uE025 GOOD JUNK CATCH! You caught a Rusty Coin!",
+            "You caught x4 Carrot King Shards!", "You caught x2 Loch Emperor Shards!");
 }

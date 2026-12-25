@@ -11,7 +11,7 @@ class CreatureCatalogTest {
 
     @Test
     void catalogAndTiers() {
-        assertEquals(8, catalog.all().size());
+        assertEquals(13, catalog.all().size());
         assertEquals("LEGENDARY", catalog.resolve("sPhInX").minGriffin());
         assertEquals(catalog.resolve("Siamese Lynxes"), catalog.resolve("siamese lynx"));
         assertEquals("gaia_construct", catalog.resolve("Ancient Royal Gaia Construct").key());
@@ -32,19 +32,38 @@ class CreatureCatalogTest {
 
     @Test
     void aSpeciesWithoutAGriffinRankFitsEveryGriffin() {
-        var manticore = catalog.resolve("Manticore");
-        assertEquals("", manticore.minGriffin());
-        for (String rank : new String[]{"common", "MYTHIC", "???"}) assertTrue(manticore.eligible(Optional.of(rank)));
+        var beast = catalog.resolve("New Beast");
+        assertEquals("", beast.minGriffin());
+        for (String rank : new String[]{"common", "MYTHIC", "???"}) assertTrue(beast.eligible(Optional.of(rank)));
         assertFalse(catalog.resolve("Sphinx").eligible(Optional.of("epic")));
         assertTrue(catalog.resolve("Sphinx").eligible(Optional.of("legendary")));
         assertTrue(catalog.resolve("Sphinx").eligible(Optional.empty()));
+    }
+
+    /** docs/game/guides/diana.md: which Griffin digs up which creature. */
+    @Test
+    void griffinRanks() {
+        var ranks = new java.util.TreeMap<String, java.util.Set<String>>();
+        for (var species : new CreatureCatalog(Set.of()).all())
+            ranks.computeIfAbsent(species.minGriffin(), k -> new java.util.TreeSet<>()).add(species.key());
+        assertEquals(java.util.Map.of(
+                "COMMON", Set.of("minos_hunter", "siamese_lynxes"),
+                "UNCOMMON", Set.of("stranded_nymph", "cretan_bull"),
+                "RARE", Set.of("gaia_construct", "harpy"),
+                "EPIC", Set.of("minotaur", "minos_champion"),
+                "LEGENDARY", Set.of("sphinx", "minos_inquisitor"),
+                "MYTHIC", Set.of("manticore", "king_minos")), ranks);
+        assertEquals("harpy", catalog.resolve("Exalted Harpy").key());
+        assertFalse(catalog.resolve("Minos Champion").rare());
+        // A name the player adds as rare stays rare, also when we know the creature.
+        assertTrue(new CreatureCatalog(Set.of("minos champion")).resolve("Minos Champion").rare());
     }
 
     @Test
     void whatOneCatalogueLearnsStaysOutOfTheNext() {
         catalog.resolve("New Visitor");
         var fresh = new CreatureCatalog(Set.of());
-        assertEquals(7, fresh.all().size());
+        assertEquals(12, fresh.all().size());
         assertFalse(fresh.resolve("New Beast").rare());
     }
 }

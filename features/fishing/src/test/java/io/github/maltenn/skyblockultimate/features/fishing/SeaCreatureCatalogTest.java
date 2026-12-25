@@ -42,6 +42,23 @@ class SeaCreatureCatalogTest {
         }
     }
 
+    /**
+     * docs/game/guides/fishing.md, and the "RARE SEA CREATURE" line in the lore of NotEnoughUpdates-REPO's mob items
+     * (commit d4765041). SkyHanni-REPO's file is older than 0.27.2 and says something else for most of these.
+     */
+    @Test
+    void raritiesOfThisPatch() {
+        java.util.Map.ofEntries(java.util.Map.entry("Frosty", "uncommon"), java.util.Map.entry("Nurse Shark", "uncommon"),
+                java.util.Map.entry("Grinch", "rare"), java.util.Map.entry("Scarecrow", "uncommon"),
+                java.util.Map.entry("Grim Reaper", "mythic"), java.util.Map.entry("Blue Shark", "rare"),
+                java.util.Map.entry("Lava Blaze", "epic"), java.util.Map.entry("Lava Pigman", "epic"),
+                java.util.Map.entry("Moogma", "uncommon"), java.util.Map.entry("Magma Slug", "uncommon"),
+                java.util.Map.entry("Taurus", "epic"), java.util.Map.entry("Thunder", "legendary"),
+                java.util.Map.entry("Carrot King", "rare")).forEach((name, rarity) ->
+                assertEquals(rarity, SeaCreatureCatalog.all().stream().filter(s -> s.name().equals(name))
+                        .findFirst().orElseThrow().rarity(), name));
+    }
+
     private static SeaCreatureCatalog.Species unique(String line) {
         var matches = SeaCreatureSpecies.PATTERNS.entrySet().stream()
                 .filter(e -> e.getValue().compiled().matcher(line).matches()).toList();

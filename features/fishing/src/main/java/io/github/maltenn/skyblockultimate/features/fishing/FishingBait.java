@@ -9,18 +9,25 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Election;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.Profiles;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockEvent;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.InstantSource;
 import java.util.ArrayDeque;
 import java.util.HashMap;
@@ -41,9 +48,13 @@ public final class FishingBait implements Feature {
     public static final ValueKey<Double> MINUTES = ValueKey.of("fishing.bait_minutes_left", Double.class);
     static final ValueKey<Boolean> LOW = ValueKey.of("fishing.bait_is_low", Boolean.class);
 
+    /** How long the inventory may need to show a bait that a cast took. */
+    private static final Duration LAG = Duration.ofSeconds(5);
+
     private static final class Stock {
         long observed;
         long pending;
+        Instant charged = Instant.MIN;
         long lastLeft;
         boolean warned;
     }
@@ -83,6 +94,10 @@ public final class FishingBait implements Feature {
     private final Map<String, Long> gains = new HashMap<>();
     private boolean snapshot;
     private boolean out;
+    private Instant fished = Instant.MIN;
+    private final BaitSpend spend = new BaitSpend();
+    private Tracker costs;
+    private Prices prices;
     private String selected;
     private Values values;
     private Settings settings;
@@ -90,6 +105,7 @@ public final class FishingBait implements Feature {
     private Alerts alerts;
     private SkyblockState state;
     private InstantSource clock;
+    private Election election;
     private ValuePublisher<String> type;
     private ValuePublisher<Long> left;
     private ValuePublisher<Long> bag;
@@ -105,6 +121,9 @@ public final class FishingBait implements Feature {
         alerts = context.service(Alerts.class);
         state = context.service(SkyblockState.class);
         clock = context.service(InstantSource.class);
+        election = context.service(Election.class);
+        prices = context.service(Prices.class);
+        costs = context.service(Trackers.class).tracker(FishingProfit.TRACKER);
         type = context.own(values.publish(TYPE));
         left = context.own(values.publish(LEFT));
         bag = context.own(values.publish(BAG));
@@ -138,11 +157,15 @@ public final class FishingBait implements Feature {
         var storage = new BaitReadings.Storage();
         context.on(MenuChanged.class, event -> {
             if (event.menu().isEmpty()) update(false);
-            else BaitReadings.read(event.menu().get(), storage, profile.bag, profile.sack);
+            else {
+                spend.rebase();
+                BaitReadings.read(event.menu().get(), storage, profile.bag, profile.sack);
+            }
         });
         context.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> update(false)));
         context.own(values.observe(SkyblockValues.BOBBER_TENTHS, tenths -> {
             boolean cast = !out && tenths.isPresent();
+            if (out || cast) fished = clock.instant();
             out = tenths.isPresent();
             if (cast) update(true);
             if (tenths.orElse(0L) > 0 && (cast || tenths.orElseThrow() == 1)
@@ -172,6 +195,7 @@ public final class FishingBait implements Feature {
         profiles.put("", profile);
         slots = Map.of();
         gains.clear();
+        spend.rebase();
         snapshot = false;
         selected = null;
         out = values.get(SkyblockValues.BOBBER_TENTHS).isPresent();
@@ -219,13 +243,19 @@ public final class FishingBait implements Feature {
             total += item.count();
             reserve = Math.max(reserve, BaitReadings.remaining(item));
         }
-        total += reserve >= 0 ? reserve : profile.bag.getOrDefault(id, 0L) + profile.sack.getOrDefault(id, 0L);
+        long stored = reserve >= 0 ? 0 : profile.bag.getOrDefault(id, 0L) + profile.sack.getOrDefault(id, 0L);
+        total += Math.max(0, reserve);
+        if (snapshot) spent(id, spend.read(id, reserve >= 0, total, fished, clock.instant()));
+        total += stored;
         Stock stock = profile.stocks.computeIfAbsent(id, ignored -> new Stock());
+        // What the game shows right now needs no guess. A cast that caught nothing never takes its bait.
+        if (stored == 0 && stock.charged.isBefore(clock.instant().minus(LAG))) stock.pending = 0;
         // Match delayed inventory decreases against casts already charged to the estimate.
         stock.pending = Math.max(0, stock.pending - Math.max(0, stock.observed - total));
         stock.observed = total;
         if (cast && total > stock.pending) {
             stock.pending++;
+            stock.charged = clock.instant();
             profile.cast(clock.millis());
         }
         long count = total - stock.pending;
@@ -241,6 +271,16 @@ public final class FishingBait implements Feature {
         }
         warn(stock, name, count, eta, cast || out);
         if (cast && values.get(SkyblockValues.BOBBER_LIQUID).isPresent()) checkPlace();
+    }
+
+    /** Priced when it is used, as catches are. The Fishing panel takes it off the profit. */
+    private void spent(String id, int count) {
+        if (count == 0) return;
+        costs.add(FishingProfit.BAIT_USED, count);
+        double each = prices.valuation() == Valuation.NPC ? prices.worthOf(id).orElse(0)
+                : prices.bazaarBuy(id).orElseGet(() -> prices.averageBin(id, 1)
+                        .orElseGet(() -> prices.averageBin(id, 3).orElse(0)));
+        if (Double.isFinite(each) && each > 0) costs.add(FishingProfit.BAIT_COST, count * each);
     }
 
     private void warn(Stock stock, String name, long count, double eta, boolean fishing) {
@@ -270,8 +310,18 @@ public final class FishingBait implements Feature {
             "LAVA_BAIT", "lava", "HOT_BAIT", "lava", "MAGMA_BAIT", "lava",
             "WATER_BAIT", "water", "FISH_BAIT", "water", "ICE_BAIT", "water", "SHARK_BAIT", "water");
 
-    /** Live, an active Fishing Festival shows in the tab Event widget with an "Ends In" line. */
+    /** By the calendar and who is in office: Foxy can add a Spooky or a Fishing Festival. */
+    private boolean running(SkyblockEvent event) {
+        var now = clock.instant();
+        return election.window(event, now).filter(window -> window.isActive(now)).isPresent();
+    }
+
+    /**
+     * Live, an active Fishing Festival shows in the tab Event widget with an "Ends In" line. A player can
+     * have that widget switched off, so the calendar counts too.
+     */
     private boolean festival() {
+        if (running(SkyblockEvent.FISHING_FESTIVAL)) return true;
         if (state.sidebar().lines().stream()
                 .anyMatch(line -> BaitReadings.FESTIVAL.compiled().matcher(line).matches())) return true;
         return state.tabList().widgets().stream()
@@ -294,8 +344,7 @@ public final class FishingBait implements Feature {
         if (selected.equals("SHARK_BAIT") && !festival()) {
             place = "Outside Fishing Festival";
         }
-        if (selected.equals("SPOOKY_BAIT") && !SkyblockEvent.SPOOKY_FESTIVAL.current(clock.instant())
-                .isActive(clock.instant())) place = "Outside Spooky Festival";
+        if (selected.equals("SPOOKY_BAIT") && !running(SkyblockEvent.SPOOKY_FESTIVAL)) place = "Outside Spooky Festival";
         String key = place.isEmpty() ? "" : selected + place;
         if (!key.equals(profile.mismatch) && !place.isEmpty()) {
             String name = BaitReadings.name(selected);

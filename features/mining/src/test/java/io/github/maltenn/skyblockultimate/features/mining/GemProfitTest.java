@@ -399,4 +399,15 @@ class GemProfitTest {
         game.warp("mini2", MiningTab.CRYSTAL_HOLLOWS, "Apple", "691d6a3b-23ea-4541-80b5-771facc73b16");
         assertEquals("npc", value("price_source"));
     }
+
+    @Test
+    void blocksTheServerBreaksCountOnlyWhenDug() {
+        String glass = "minecraft:red_stained_glass_pane";
+        ServerMining.gone(game, glass, new Vec3(1, 0, 0), 0);
+        sack("+8 Rough Ruby Gemstone (Gemstone Sack)");
+        assertTrue(values.get(GemProfit.PER_BLOCK).isEmpty());
+        ServerMining.own(game, glass, new Vec3(0, 0, 0), 0);
+        ServerMining.own(game, "minecraft:stone", new Vec3(0, 1, 0), 0);
+        assertEquals(8.0, value("per_block"));
+    }
 }

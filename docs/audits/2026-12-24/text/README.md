@@ -62,6 +62,13 @@ shortly before a zoo, "Not Unlocked!" on a new Garden and a friend's Vanquisher 
 
 What nobody could prove is in one ranked list for a live playtest: [unproven-text.md](../../../unproven-text.md).
 
+## Fifth round (2026-12-25)
+
+The features that landed the same night, issue #1445. Dungeons (PR 1433): [bosses, puzzles, terminals](r5-dun1.md),
+[map, score, rooms](r5-dun2.md), [loot, Kuudra, next floor](r5-dun3.md). No recording holds a dungeon run, so the proof
+is Odin, Skyblocker and SkyHanni. Wrong live: the next floor's XP was not read from the Dungeoneering menu, and level 0
+stayed unknown. Both fixed.
+
 ## Lessons
 
 - A menu can arrive over two ticks. Ask `MenuChanged.contentsArrived()`, which capture now holds back until it is whole.

@@ -290,7 +290,7 @@ The Kuudra fight, chests, armor and profit are in [kuudra.md](kuudra.md). Each t
 - **Weather and fishing quests:** "Ashfall in 5m" only while a trophy fish quest is open.
 - **Ashfang:** name the right attack per blaze colour, and count the souls that are left.
 - **Key advice** (`combat.kuudra_keys`): the discounted price, and a warning before crafting a key that costs more than buying it.
-- **Vanquisher:** `PityCount` has the steps 640, 960 and 1,280 of MCW's Vanquisher page, but not the guarantee at 750 kills. The card should count down to 750.
+- **Vanquisher:** since 2026-12-25 the card counts down to the guarantee at 750 kills.
 - **Miniboss clock** (`combat.crimson_minibosses`): its learned respawn time for Bladesoul can settle question 1.
 - Every chat line, menu and sidebar text here stays `UNVERIFIED` until recorded (rule 14).
 

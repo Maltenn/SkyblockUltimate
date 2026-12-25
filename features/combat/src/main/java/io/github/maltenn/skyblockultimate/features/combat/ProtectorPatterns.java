@@ -33,12 +33,5 @@ final class ProtectorPatterns {
             "\\s*Zealots Contributed: (?<zealots>\\d{1,5})/100\\s*",
             "                       Zealots Contributed: 27/100");
 
-    /** Source: recording 2026-12-17 (Disturbed, Agitated); VERIFIED. Resting and Dormant: wiki only. */
-    static final TextPattern PHASE = TextPattern.of("tab.combat.protector_phase",
-            "(?:Protector: *)?(?<phase>Resting|Dormant|Agitated|Disturbed)!?",
-            "Protector: Resting",
-            "Dormant",
-            "Protector: Disturbed");
-
-    static final List<TextPattern> ALL = List.of(TREMOR, RISING, RISEN, DOWN, ZEALOTS, PHASE);
+    static final List<TextPattern> ALL = List.of(TREMOR, RISING, RISEN, DOWN, ZEALOTS);
 }

@@ -118,7 +118,7 @@ class FusionTest {
         box();
         confirm();
         String view = draw(-1, false);
-        for (String part : List.of("Cinderbat", "5 of 37", "Birries", "2 of 16", "Bolt", "Profit", "Can repeat")) {
+        for (String part : List.of("Cinderbat", "5 of 37", "Birries", "2 of 16", "Bolt", "Profit from all 7")) {
             assertTrue(view.contains(part), view);
         }
         assertEquals(1, reads.size());
@@ -263,6 +263,39 @@ class FusionTest {
         chat("PURE REPTILE");
         assertEquals(0, values.get(REPTILES_SESSION).orElseThrow());
         assertEquals("6", mark(19).orElseThrow().text().orElseThrow());
+    }
+
+    @Test void fusionBoxListsWhatIsWorthRepeating() {
+        box();
+        confirm();
+        assertTrue(draw(-1, false).contains("Counts one until"));
+        page("Fusion Box");
+        String view = draw(-1, false);
+        assertTrue(view.contains("×7 · +700"), view);
+        assertTrue(view.contains("5 Cinderbat + 2 Birries"), view);
+        chat(LINE);
+        // Two shards come out: 400 for 100, six more times.
+        view = draw(-1, false);
+        assertTrue(view.contains("×6 · +1.8k"), view);
+        assertTrue(draw(19, false).contains("2 Birries"));
+        assertFalse(draw(21, false).contains("Birries"));
+        confirm();
+        assertEquals(300, values.get(PROFIT).orElseThrow());
+        assertTrue(draw(-1, false).contains("x2"));
+        assertFalse(draw(-1, false).contains("Counts one until"));
+        game.warp("mini2", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        page("Fusion Box");
+        assertTrue(draw(-1, false).contains("×6 · +1.8k"));
+        settings.set(KNOWN, false);
+        assertFalse(draw(-1, false).contains("+1.8k"));
+        assertFalse(draw(19, false).contains("2 Birries"));
+        settings.set(KNOWN, true);
+        game.prices().bazaar("SHARD_BOLT", 40, 30);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        assertFalse(draw(-1, false).contains("5 Cinderbat"));
+        game.prices().valuation(io.github.maltenn.skyblockultimate.api.price.Valuation.NPC);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
+        assertTrue(draw(-1, false).contains("5 Cinderbat"));
     }
 
     /** A warp whose profile lines come after the player already opened something. */

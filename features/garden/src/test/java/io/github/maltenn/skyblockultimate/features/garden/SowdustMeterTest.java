@@ -52,11 +52,40 @@ class SowdustMeterTest {
         assertEquals(720_000, meter.perHour().orElseThrow());
         meter.farming(false, 1_121_000);
         meter.read(reading("Sowdust: 1,300,000")); // Greenhouse
-        assertTrue(meter.perHour().isEmpty());
+        assertEquals(720_000, meter.perHour().orElseThrow(), "no farming pace");
+        assertEquals(300_000, meter.gained());
         at(2000, "1,300,000");
         at(2100, "1,310,000");
         assertEquals(360_000, meter.perHour().orElseThrow());
         at(2110, "310,000"); // spent
-        assertTrue(meter.perHour().isEmpty());
+        assertEquals(360_000, meter.perHour().orElseThrow());
+        assertEquals(310_000, meter.gained());
+        at(2230, "350,000");
+        assertEquals(1_200_000, meter.perHour().orElseThrow(), "nothing from before the purchase");
+    }
+
+    /** The crop stays known for a while after the last break. */
+    @Test void theTailAfterStoppingIsNotFarming() {
+        at(0, "0");
+        meter.farming(true, 140_001);
+        meter.farming(false, 141_001);
+        meter.read(reading("Sowdust: 40,000"));
+        assertEquals(1_200_000, meter.perHour().orElseThrow());
+    }
+
+    @Test void farmingBeforeTheFirstBalanceDoesNotCount() {
+        meter.farming(true, 1);
+        at(500, "1,000,000");
+        at(560, "1,020,000");
+        assertEquals(1_200_000, meter.perHour().orElseThrow());
+    }
+
+    @Test void aShortNumberMovesTheWholeBalanceOnlyWhenItMust() {
+        assertEquals(-1, meter.balance());
+        at(0, "2,430,000");
+        at(1, "2.4M (+120)");
+        assertEquals(2_430_000, meter.balance());
+        at(100, "2.5M (+120)");
+        assertEquals(2_450_000, meter.balance());
     }
 }

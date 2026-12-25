@@ -177,6 +177,11 @@ public final class DianaLoot implements Feature {
         context.own(chat.on(context.featureId(), DianaLootPatterns.DYE, m -> {
             if (self.equalsIgnoreCase(m.group("player"))) drop(DianaDrops.DYE, 1, false, "chat");
         }));
+        context.own(chat.on(context.featureId(), DianaLootPatterns.GAMBLE, m -> gamble(
+                drops.resolve(prices, m.group("item").strip(), ""),
+                m.group("count") == null ? 1 : m.number("count"), m.group("result"))));
+        context.own(chat.on(context.featureId(), DianaLootPatterns.DYE_GAMBLE,
+                m -> gamble(DianaDrops.DYE, 1, m.group("result"))));
         context.own(chat.on(context.featureId(), DianaLootPatterns.FISH,
                 m -> drop("MYTH_THE_FISH", 1, false, "chat")));
     }
@@ -269,6 +274,7 @@ public final class DianaLoot implements Feature {
         if (shared && !settings.get(LOOT_SHARE)) return;
         activity(true);
         for (var book : books()) book.add(id, count, shared);
+        if (source.equals("chat")) window.booked(id, count, shared, now);
         lastId = id;
         lastCount = count;
         save();
@@ -283,6 +289,20 @@ public final class DianaLoot implements Feature {
         });
         triggers.fire(Id.of(OUTPUT + "drop"), fields);
         goal();
+    }
+
+    private void gamble(String id, long count, String result) {
+        boolean doubled = result.equals("DOUBLED");
+        var drop = window.gamble(id, count, doubled, clock.millis());
+        if (drop == null) return;
+        for (var book : books()) {
+            if (doubled) book.add(id, count, drop.shared());
+            else book.remove(id, count, drop.shared());
+        }
+        save();
+        triggers.fire(Id.of(OUTPUT + "gamble"), Map.of("item", DianaDrops.title(id), "id", id, "count", count,
+                "result", doubled ? "doubled" : "deleted"));
+        if (doubled) goal();
     }
 
     private void goal() {
