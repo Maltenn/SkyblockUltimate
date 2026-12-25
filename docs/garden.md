@@ -1377,8 +1377,7 @@ session, including offers the player never accepted.
 
 The logbook sums entries with both counters across pages opened this visit to the Garden.
 Reopening a page updates it. The panel hides the rate until all pages are read.
-The value `garden.logbook_open` subtracts accepted and currently waiting visitors from visits, floored
-at zero. It includes departures. The panel names up to three visitors with no accepts.
+The panel names up to three visitors with no accepts.
 
 An offer that says **This Visitor has been Charmed!** is remembered per profile. The panel then
 counts **Charmed**, and the hover card says so. Turn on `mark_uncharmed` (off by default) to colour
