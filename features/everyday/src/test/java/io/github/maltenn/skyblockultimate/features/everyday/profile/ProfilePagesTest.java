@@ -54,6 +54,12 @@ class ProfilePagesTest {
         assertFalse(ProfilePages.known(sheet.summary()).contains(INVENTORY));
     }
 
+    @Test void everyNetWorthCategoryHasAPicture() {
+        for (var category : NetWorth.Category.values()) {
+            assertNotEquals("minecraft:paper", ProfileIcons.id(category.name()), category.name());
+        }
+    }
+
     @Test void topSacksKeepTotalBeyondFirstPage() {
         var capture = new ProfileCapture(sample("Apple"), new FixedPrices().lowestBin("TEST", 10));
         var entries = new ArrayList<SackStock.Entry>();

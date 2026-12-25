@@ -20,7 +20,10 @@ final class ProfileIcons {
             Map.entry("sword", "iron_sword"), Map.entry("bow", "bow"), Map.entry("pickaxe", "iron_pickaxe"),
             Map.entry("axe", "iron_axe"), Map.entry("hoe", "iron_hoe"), Map.entry("pet", "player_head"),
             Map.entry("head", "player_head"), Map.entry("worth", "gold_ingot"), Map.entry("collection", "book"),
-            Map.entry("back", "arrow"), Map.entry("close", "barrier"), Map.entry("accessory", "emerald"));
+            Map.entry("back", "arrow"), Map.entry("close", "barrier"), Map.entry("accessory", "emerald"),
+            Map.entry("armor", "diamond_chestplate"), Map.entry("equipment", "gold_nugget"),
+            Map.entry("accessories", "emerald"), Map.entry("pets", "bone"), Map.entry("storage", "ender_chest"),
+            Map.entry("museum", "painting"), Map.entry("purse", "gold_nugget"), Map.entry("bank", "gold_ingot"));
 
     /** A row's icon for one item: its kind, for a picture without the item list, and its own id. */
     static String of(String type, String iconId) {
