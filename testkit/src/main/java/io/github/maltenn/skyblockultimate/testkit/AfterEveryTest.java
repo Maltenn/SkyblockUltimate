@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.core.FeatureState;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.ArrayList;
@@ -12,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
+import java.util.concurrent.locks.LockSupport;
 import org.junit.jupiter.api.extension.AfterEachCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
@@ -105,6 +107,10 @@ public final class AfterEveryTest implements BeforeEachCallback, AfterEachCallba
         InstantSource clock = game.kernel().services().get(InstantSource.class);
         Instant before = clock.instant();
         game.ticks(RESET_TICKS);
+        if (clock.instant().equals(before) && Duration.between(before, Instant.now()).abs().toMinutes() < 1) {
+            // The system's clock may stand still for some milliseconds, longer than a few ticks take here.
+            LockSupport.parkNanos(Duration.ofMillis(30).toNanos());
+        }
         return !clock.instant().equals(before);
     }
 
