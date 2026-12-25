@@ -1208,7 +1208,8 @@ may still be the last room's. Which chest a teammate opened is not known, so whi
   stand, steps and jumps up one block, drops of any height, jumps over gaps of up to three blocks, ladders, water and doors that stand open.
   A closed door or gate is a wall: Hypixel's maps let no hand open them (assumed for dungeons, not played).
   From that it works out the way to every open secret, about one to two seconds after the room and its rotation are known, up to
-  five in a crowded 2x2. Until then a faint line gives the direction. A wall that opens is noticed and the ways are worked out again.
+  five in a crowded 2x2. Until then a faint line gives the direction. A wall that opens is noticed and the ways are worked out again. Should the hook for changed blocks be missing
+  (`/sbu status`), the room is read again every five seconds instead.
 - **No way there** (a hidden wall, a closed gate, a ledge): the dashed line ends at the closest place you can reach, and a faint
   one points on from there. It does not know which wall breaks or which lever opens it.
 - **Your own ways.** While `learn` is on, the mod remembers how you went from a door to a secret and from secret to secret, and

@@ -467,7 +467,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         services.setParticles(signals);
         services.setSounds(signals.sounds());
         services.setBlockChanges(signals.blockChanges());
-        ground = new ClientGround(services.ground());
+        ground = new ClientGround(services.ground(), signals::changesHeard);
         signals.setGround(ground);
         kernel.features().refresh();
 

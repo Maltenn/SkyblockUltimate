@@ -12,7 +12,7 @@ class GroundReaderTest {
     private final GroundReader reader = new GroundReader();
     private final Set<Integer> unloaded = new HashSet<>();
     private boolean available = true;
-    private int reads;
+    private int reads, raised;
 
     /** Every block is as high as its x within the section, sections above 64 are empty. */
     private void connect() {
@@ -22,7 +22,7 @@ class GroundReaderTest {
                 if (unloaded.contains(x)) return GroundReader.Section.UNLOADED;
                 if (y >= 4) return GroundReader.Section.EMPTY;
                 reads++;
-                for (int i = 0; i < 4096; i++) into[i] = (byte) (i & 15);
+                for (int i = 0; i < 4096; i++) into[i] = (byte) ((i & 15) + raised);
                 return GroundReader.Section.READ;
             }
         });
@@ -83,6 +83,28 @@ class GroundReaderTest {
         available = false;
         ticks(5);
         assertFalse(ground.ready());
+    }
+
+    @Test void aWorldThatTellsNoChangesIsReadAgain() {
+        connect();
+        var ground = reader.read(new Vec3(0, 60, 0), new Vec3(31, 66, 3));
+        ticks(3);
+        assertTrue(ground.ready());
+        int version = ground.version();
+        reader.again();
+        ticks(3);
+        assertEquals(version, ground.version(), "nothing is different: no way is worked out anew");
+        raised = 1;
+        reader.again();
+        assertEquals(5, ground.at(5, 60, 0), "what was read stays until it is read again");
+        ticks(3);
+        assertTrue(ground.ready());
+        assertEquals(6, ground.at(5, 60, 0));
+        assertNotEquals(version, ground.version());
+        unloaded.add(1);
+        reader.again();
+        ticks(3);
+        assertEquals(5, ground.at(20, 60, 0), "a part that went away keeps what was known");
     }
 
     @Test void boxesHaveALimit() {

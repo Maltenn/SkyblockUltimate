@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.core.world.GroundReader;
 import io.github.maltenn.skyblockultimate.platform.world.RealChunks;
 import java.util.IdentityHashMap;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -22,13 +23,18 @@ import org.slf4j.LoggerFactory;
 /** How high the server's blocks can be stood on. */
 final class ClientGround implements GroundReader.Source {
     private static final Id COST = Id.of("reading.ground");
+    private static final int AGAIN = 100;
     private final GroundReader reader;
     private final Map<BlockState, Byte> heights = new IdentityHashMap<>();
     private ClientLevel level;
+    private final BooleanSupplier heard;
     private boolean failed;
+    private int deaf;
 
-    ClientGround(GroundReader reader) {
+    /** @param heard whether single block changes reach {@link #changed} */
+    ClientGround(GroundReader reader, BooleanSupplier heard) {
         this.reader = reader;
+        this.heard = heard;
         reader.setSource(this);
     }
 
@@ -43,6 +49,11 @@ final class ClientGround implements GroundReader.Source {
             if (level != client.level) {
                 level = client.level;
                 reader.reset();
+            }
+            // Without the hook for changed blocks the boxes are read again every five seconds.
+            if (level != null && !heard.getAsBoolean() && ++deaf >= AGAIN) {
+                deaf = 0;
+                reader.again();
             }
             if (level != null) reader.tick();
         } catch (RuntimeException | LinkageError failure) {

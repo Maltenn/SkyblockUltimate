@@ -60,6 +60,9 @@ public final class GroundReader implements GroundBlocks {
     /** The world is another one. */
     public void reset() { areas.forEach(Area::forget); }
 
+    /** Reads every box once more, for a world whose changes are not heard. What is as before changes no version. */
+    public void again() { areas.forEach(Area::again); }
+
     /** The server changed one block. */
     public void changed(int x, int y, int z, int height) {
         for (var area : areas) area.set(x, y, z, (byte) height);
@@ -91,6 +94,16 @@ public final class GroundReader implements GroundBlocks {
             missing.clear();
             version++;
             ready = false;
+            sections();
+        }
+
+        void again() {
+            if (!open.isEmpty()) return;
+            missing.clear();
+            sections();
+        }
+
+        private void sections() {
             for (int x = x0 >> 4; x <= x0 + sx - 1 >> 4; x++)
                 for (int z = z0 >> 4; z <= z0 + sz - 1 >> 4; z++)
                     for (int y = y0 >> 4; y <= y0 + sy - 1 >> 4; y++) open.add(new int[] {x, y, z});
@@ -114,18 +127,25 @@ public final class GroundReader implements GroundBlocks {
                     case EMPTY -> Arrays.fill(buffer, (byte) FREE);
                     case READ -> left--;
                 }
-                copy(at[0] << 4, at[1] << 4, at[2] << 4);
-                version++;
+                if (copy(at[0] << 4, at[1] << 4, at[2] << 4)) version++;
                 ready |= open.isEmpty();
             }
             return left;
         }
 
-        private void copy(int x, int y, int z) {
+        /** @return whether anything is different */
+        private boolean copy(int x, int y, int z) {
             int from = Math.max(x, x0), length = Math.min(x + 16, x0 + sx) - from;
-            for (int j = Math.max(y, y0); j < Math.min(y + 16, y0 + sy); j++)
-                for (int k = Math.max(z, z0); k < Math.min(z + 16, z0 + sz); k++)
-                    System.arraycopy(buffer, from - x + 16 * (k - z + 16 * (j - y)), heights, index(from, j, k), length);
+            boolean changed = false;
+            for (int j = Math.max(y, y0); j < Math.min(y + 16, y0 + sy); j++) {
+                for (int k = Math.max(z, z0); k < Math.min(z + 16, z0 + sz); k++) {
+                    int read = from - x + 16 * (k - z + 16 * (j - y)), kept = index(from, j, k);
+                    if (!changed && Arrays.equals(buffer, read, read + length, heights, kept, kept + length)) continue;
+                    changed = true;
+                    System.arraycopy(buffer, read, heights, kept, length);
+                }
+            }
+            return changed;
         }
 
         private int index(int x, int y, int z) { return x - x0 + sx * (z - z0 + sz * (y - y0)); }
