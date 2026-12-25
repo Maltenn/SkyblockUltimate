@@ -29,6 +29,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.DeathScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -173,8 +174,9 @@ public final class HudHost {
             return;
         }
         Minecraft client = Minecraft.getInstance();
-        if (staged || client.gui.screen() instanceof HudEditorScreen || client.gui.screen() instanceof DeathScreen) {
-            // The editor draws every widget itself; the death screen's buttons stand where cards do.
+        if (staged || client.gui.screen() instanceof HudEditorScreen || client.gui.screen() instanceof DeathScreen
+                || graphics.guiHeight() < 400 && client.gui.screen() instanceof AbstractSignEditScreen) {
+            // The editor draws every widget itself; the death screen's buttons and, on a low window, the sign stand where cards do.
             return;
         }
         try {

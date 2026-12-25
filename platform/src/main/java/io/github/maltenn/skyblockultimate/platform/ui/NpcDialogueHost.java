@@ -218,7 +218,7 @@ public final class NpcDialogueHost {
 
                     @Override
                     public void extractRenderState(GuiGraphicsExtractor graphics) {
-                        if (!coversHotbar()) {
+                        if (!coversHotbar() && !VanillaMenus.coversHotbar()) {
                             vanilla.extractRenderState(graphics);
                         }
                     }
