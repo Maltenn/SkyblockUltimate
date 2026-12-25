@@ -1084,19 +1084,46 @@ public final class SettingsPage {
         public boolean switches() {
             return isSwitch(setting);
         }
+
+        boolean differs() {
+            return !Objects.equals(settings.get(setting), old);
+        }
     }
 
     /** A feature that was put back to default as a whole. */
-    private record UndoAll(List<Undo<?>> parts) implements Step {
+    private final class UndoAll implements Step {
+        private final List<Undo<?>> parts;
+
+        UndoAll(List<Undo<?>> parts) {
+            this.parts = parts;
+        }
+
+        /** One setting can write others (a look sets the whole style): those end as they were too. */
         @Override
         public void restore() {
+            List<Undo<?>> now = everything();
             parts.forEach(Undo::restore);
+            Set<Setting<?>> back = new HashSet<>();
+            parts.forEach(part -> back.add(part.setting()));
+            now.stream().filter(u -> !back.contains(u.setting()) && u.differs()).forEach(Undo::restore);
+            parts.stream().filter(Undo::differs).forEach(Undo::restore);
         }
 
         @Override
         public boolean switches() {
             return parts.stream().anyMatch(Undo::switches);
         }
+    }
+
+    /** Every setting on this screen as it is now. */
+    private List<Undo<?>> everything() {
+        List<Undo<?>> out = new ArrayList<>();
+        for (SettingsCatalog.Area a : areas) {
+            for (List<SettingsCatalog.Row> f : catalog.features(a.module())) {
+                f.forEach(row -> out.add(undoOf(row.setting())));
+            }
+        }
+        return out;
     }
 
     private static boolean isSwitch(Setting<?> setting) {
@@ -1127,11 +1154,10 @@ public final class SettingsPage {
     }
 
     private void resetAll(List<Setting<?>> changed) {
-        List<Undo<?>> parts = new ArrayList<>();
-        changed.forEach(s -> parts.add(undoOf(s)));
-        UndoAll step = new UndoAll(List.copyOf(parts));
-        undo.push(step);
+        List<Undo<?>> before = everything();
         changed.forEach(settings::reset);
+        UndoAll step = new UndoAll(before.stream().<Undo<?>>filter(Undo::differs).toList());
+        undo.push(step);
         if (step.switches()) {
             featuresChanged.run();
         }
