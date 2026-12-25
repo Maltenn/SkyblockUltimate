@@ -9318,6 +9318,45 @@
           ]
         },
         {
+          "id": "kuudra_supply_times",
+          "title": "Supply times and mana",
+          "where": "Kuudra, supplies phase",
+          "optional": true,
+          "todo": [
+            "Be there before Elle's start line",
+            "Bring in at least one supply",
+            "Read the supply card during the build",
+            "Use an End Stone Sword beside a teammate",
+            "Press the Share key"
+          ],
+          "judge": [
+            "Every supply has a name and a time",
+            "Yours says You",
+            "Players nearby leaves you out",
+            "The party line goes out once, on your press"
+          ],
+          "features": ["kuudra-supplies"],
+          "enable": ["combat.kuudra_supplies", "combat.kuudra_mana", "everyday.share"]
+        },
+        {
+          "id": "boss_rewards",
+          "title": "Boss Collection rewards",
+          "where": "Anywhere, with a reward to claim",
+          "optional": true,
+          "todo": [
+            "Open Collections, then Boss Collections",
+            "Open the marked boss and its marked tier",
+            "Claim one reward, then go back"
+          ],
+          "judge": [
+            "Marks are on what can be claimed only",
+            "The claimed reward loses its mark",
+            "No mark is left after the last claim"
+          ],
+          "features": [],
+          "enable": ["combat.boss_rewards"]
+        },
+        {
           "id": "kuudra_fresh",
           "title": "Fresh Tools timers",
           "where": "Kuudra, build phase",

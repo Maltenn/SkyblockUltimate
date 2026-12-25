@@ -90,6 +90,9 @@ A dash means there's no known target. All guidance is display only.
 - `alert_done` shows **Supplies done** once per run in a corner notice. There is no sound.
   Set `color_pile`, `color_target` and `color_drop` in AARRGGBB hex. Defaults are
   `FFFFAA00`, `FF55FFFF` and `FF55FF55`.
+- `times` lists who brought each supply and when, counted from Elle's start line. Your own read **You** in
+  green. `after` (default) shows the list during the build, where the nearest crate used to be a dash.
+  `live` also shows it while supplies come in, `off` never. Joining after the start line shows no times.
 - Pickup is an estimate if chat is silent. A pile disappearing within four blocks of
   you counts, even if a teammate took it. Your delivery, a phase change or 60 seconds
   clears the estimate. Markers sit at the Giant's feet and may be offset from the chest.
@@ -99,7 +102,24 @@ Rules can read `combat.kuudra_phase` (`arrival`, `supplies`, `build`, `fuel`, `b
 `combat.kuudra_carrying` and `combat.kuudra_target_distance` (metres to one decimal,
 absent without a target). All clear on exit. The `combat.kuudra_phase` trigger reports
 `phase` on changes. `combat.kuudra_supply_recovered` reports `player`, `count`, `total`
-and `self` (true for your delivery) on each recovery line.
+and `self` (true for your delivery) on each recovery line, plus `seconds` since the start when it is known.
+
+### Share mana used (`combat.kuudra_mana`)
+
+In Kuudra's Hollow, an End Stone Sword use (`Used Extreme Focus! (1200 Mana)`) puts one party line on the
+[Share key](everyday.md#share-key-everydayshare) for 15 seconds: `Used 1200 mana (2 players nearby)`. Your press sends it.
+Players within 7 blocks count, never yourself. With nobody in reach nothing is offered. Players are read only while
+the sword is in your inventory. If they could not be read, the line leaves the count out. On by default, no other settings.
+
+### Boss Collection rewards (`combat.boss_rewards`)
+
+Marks what is left to claim: the boss in **Boss Collections**, the tier on the boss's page and the reward itself, and
+the Boss Collections icon in **Collections**. What the menus last showed is kept per profile. If you left rewards
+behind, one small line says so once per game start, on the Hub, Dungeon Hub or Crimson Isle. Looking at the menus
+yourself counts as the reminder. Only those menus tell the count, so a reward earned since your last look is unknown.
+
+Settings under `combat.boss_rewards.`: `marks` and `reminder`, both on. `combat.boss_rewards_waiting` holds the
+number for widgets and rules. Not checked live: what a page looks like right after a claim.
 
 ### Kuudra overview
 

@@ -319,6 +319,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.combat.kuudra_supply_recovered` | observed | Odin SupplyHelper.kt (supplyPickUpRegex) (audit 2026-12-21) · `[MVP+] Alex recovered one of Elle's supplies! (3/6)` · Record `kuudra` |
 | `chat.combat.kuudra_supply_picked` | unverified | `You picked up Elle's supplies!`, `You grabbed a fuel cell!` · no reference · Record `kuudra` |
 | `chat.combat.kuudra_run_start` | observed | `Okay adventurers, I will go and fish up Kuudra!` · Odin KuudraUtils.kt and SupplyHelper.kt runStartRegex · Record `kuudra` |
+| `chat.combat.extreme_focus` | observed | `Used Extreme Focus! (1200 Mana)` · Odin Misc.kt endStoneRegex · Record `kuudra` |
 | `chat.combat.kuudra_pre_window` | observed | `Head over to the main platform, I will join you when I get a bite!` · Odin NoPre.kt preRegex · Record `kuudra` |
 | `chat.combat.kuudra_crates_fell` | observed | `Not again!` · Odin NoPre.kt startRegex · Record `kuudra` |
 | `chat.combat.kuudra_fresh_self` | observed | `Your Fresh Tools Perk bonus doubles your building speed for the next 10 seconds!` · Odin KuudraUtils.kt and FreshTools.kt ownFreshRegex · Record `kuudra` |
@@ -2606,6 +2607,19 @@ patterns directly against titles and lore, including menus of unknown type.
 | `chat.combat.maddox_no_reception` | unverified | `There is no reception in here!` · no reference · Record `slayer_start` |
 | `menu.combat.slayer_level_rewards` | observed | `Wolf Slayer LVL Rewards` · Skyblocker RewardsHighlighter.java · matched · Retained and tested |
 | `menu.combat.slayer_reward_claimable` | observed | `Click to claim!` · Skyblocker RewardsHighlighter.java · matched · Retained and tested |
+
+## Boss Collection rewards
+
+`combat.boss_rewards` reads the three menus locally. Other collections share the title forms, so every pattern names
+the boss. Slot 4 of a page holds its summary. The line is gone once nothing waits.
+
+| Key | Confidence | Example |
+| --- | --- | --- |
+| `menu.combat.boss_collections` | verified | `Boss Collections` · live recording 2026-12-14, SkyHanni DungeonApi.kt |
+| `menu.combat.boss_collection` | verified | `Kuudra Collection`, `The Professor Collection` · live recording 2026-12-14 |
+| `menu.combat.boss_collection_rewards` | verified | `Kuudra I Rewards` · live recording 2026-12-14 |
+| `menu.combat.boss_collection_icon` | verified | `Kuudra I`, `Bonzo` (no tier before the first) · live recording 2026-12-14 |
+| `menu.combat.boss_collection_unclaimed` | verified | `You have 3 unclaimed rewards!` · live recording 2026-12-14. Singular from SkyHanni CFInventory.kt, not seen here |
 
 ## Blood room (#438)
 

@@ -178,6 +178,7 @@ combat.arrow_poison_state	Arrow poison state
 combat.arrow_poison_toxic	Toxic Arrow Poison
 combat.arrow_poison_twilight	Twilight Arrow Poison
 combat.atom_distance	Distance to the nearest atom in blocks
+combat.boss_rewards_waiting	Boss Collection rewards to claim
 combat.corrupted_kills	Corrupted mobs killed
 combat.corrupted_near	Corrupted mobs near you
 combat.crimson_daily_kuudra_left	Kuudra runs with reputation left today
