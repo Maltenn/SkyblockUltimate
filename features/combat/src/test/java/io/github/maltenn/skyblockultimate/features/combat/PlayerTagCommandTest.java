@@ -44,6 +44,11 @@ class PlayerTagCommandTest {
         assertEquals("Old|" + id + "|aqua|new", PlayerTagCommand.read(mine, "Renamed|" + id + "|aqua|new").saved());
         assertNull(PlayerTagCommand.read(mine, "Old|" + other + "|aqua|somebody else").saved());
         assertNull(PlayerTagCommand.read(mine, "").saved());
+        assertEquals("One: owes 2, or 3 (yellow)", run(PlayerTagCommand.read("", "One owes 2, or 3").saved(), "one").message());
+        // A clipboard may hold anything, also far too much of it.
+        var many = new StringBuilder();
+        for (int i = 0; i < 20_000; i++) many.append('p').append(i).append(", ");
+        assertEquals("Added 100 · 19900 not read", PlayerTagCommand.read("", many.toString()).message());
     }
 
     @Test

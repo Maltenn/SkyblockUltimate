@@ -36,6 +36,7 @@ public final class TodoCommand {
                             .map(k -> k + " (" + TodoTemplates.ALL.get(k).size() + ")").collect(Collectors.joining(", ")));
                 var tasks = op.equals("template") ? TodoTemplates.ALL.get(id) : TodoBook.importShare(id).tasks();
                 if (tasks == null) throw new IllegalArgumentException("Unknown template");
+                if (op.equals("import") && TodoImport.is(id)) tasks = tasks.stream().map(book::beside).toList();
                 var result = book.appendAll(tasks);
                 reply = "Added " + result.added() + ", skipped " + result.skipped();
                 if (op.equals("import") && TodoImport.is(id) && result.added() == 1)

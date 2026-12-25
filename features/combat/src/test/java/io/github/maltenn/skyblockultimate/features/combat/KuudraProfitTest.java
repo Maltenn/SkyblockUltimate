@@ -392,6 +392,10 @@ class KuudraProfitTest {
         assertFalse(panel().contains("skip"), "The chest itself is still worth its key");
         assertEquals(991_980L - 2_000_000, values.get(CHEST).orElseThrow());
         assertEquals(2_000_000L, views.getLast().get("kismet_cost"));
+        menu("Free Chest", icon(31, "Open Reward Chest", "Unmapped", "FREE", "Click to open!"), rerollButton(true));
+        assertFalse(panel().contains("Kismet"), "One feather, paid once");
+        menu("Paid Chest", paid, rerollButton(true));
+        assertTrue(panel().contains("Kismet−2M"), this::panel);
         settings.set(KISMET_COST, false);
         assertEquals(991_980L, values.get(CHEST).orElseThrow());
     }

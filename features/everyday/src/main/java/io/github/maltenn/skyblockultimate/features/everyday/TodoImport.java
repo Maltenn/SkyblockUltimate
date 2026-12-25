@@ -21,6 +21,9 @@ final class TodoImport {
     private static final List<String> PREFIXES = List.of("SH:CUSTOMTODO/", "NEU:CUSTOMTODO/");
     private static final ZoneId EASTERN = ZoneId.of("America/New_York");
 
+    /** Far more than a real task has. Longer or deeper texts would only be there to do harm. */
+    private static final int LONGEST = 1000, DEEPEST = 20;
+
     private TodoImport() {}
 
     static boolean is(String text) {
@@ -53,6 +56,8 @@ final class TodoImport {
         if (label.isEmpty()) label = "Imported task";
         if (label.length() > 40) label = label.substring(0, 40).strip();
         String wanted = string(o, "trigger", "").replaceAll("§.", "").strip();
+        if (wanted.length() > LONGEST || depth(wanted) > DEEPEST)
+            throw new IllegalArgumentException("Its chat pattern is too long to use here");
         String chat = string(o, "triggerMatcher", "CONTAINS").equals("REGEX") ? words(wanted) : wanted.replace('*', ' ').strip();
         if (!chat.isEmpty() && !TodoWords.usable(chat)) throw new IllegalArgumentException("Its chat pattern is too broad to use here");
         int count = Math.clamp(number(o, "totalTriggers", 1), 1, 100);
@@ -64,7 +69,7 @@ final class TodoImport {
                     .matcher(string(o, "cronExpression", "").strip());
             if (!daily.matches()) throw new IllegalArgumentException("Its schedule is not once a day. Add it by hand with /sbu todo edit");
             reset = "daily";
-            hour = Integer.parseInt(daily.group(1)) % 24;
+            hour = hypixelHour(Integer.parseInt(daily.group(1)) % 24, ZoneId.systemDefault(), Instant.now());
         } else if (flag(o, "isResetOffset")) {
             // They count from midnight UTC, tasks here from midnight on Hypixel.
             reset = "daily";
@@ -80,6 +85,21 @@ final class TodoImport {
         book.add(new TodoTask(ListIds.free(label, "task", 24, taken -> false), label, reset, hour, hours, count,
                 "", "", "", chat, List.of(), minutes));
         return book;
+    }
+
+    /** Their schedule goes by the computer's clock, tasks here by Hypixel's. */
+    static int hypixelHour(int hour, ZoneId zone, Instant now) {
+        return now.atZone(zone).withHour(hour).withMinute(0).withZoneSameInstant(EASTERN).getHour();
+    }
+
+    /** How deep the brackets go. */
+    private static int depth(String regex) {
+        int depth = 0, most = 0;
+        for (int i = 0; i < regex.length(); i++) {
+            if (regex.charAt(i) == '(') most = Math.max(most, ++depth);
+            else if (regex.charAt(i) == ')' && depth > 0) depth--;
+        }
+        return most;
     }
 
     private static String string(JsonObject o, String key, String otherwise) {

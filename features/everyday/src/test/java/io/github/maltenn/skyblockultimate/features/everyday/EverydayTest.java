@@ -111,6 +111,29 @@ class EverydayTest {
     }
 
     @Test
+    void theLocalClockKeepsTheChoicesOfItsOldName() {
+        start();
+        var settings = harness.kernel().settings();
+        localClock(false);
+        settings.set(LocalTime.OLD_FORMAT, "12h");
+        settings.set(LocalTime.OLD_SECONDS, true);
+        localClock(true);
+        assertEquals("12h", settings.get(LocalTime.FORMAT));
+        assertTrue(settings.get(LocalTime.SECONDS));
+        settings.set(LocalTime.FORMAT, "24h");
+        localClock(false);
+        localClock(true);
+        assertEquals("24h", settings.get(LocalTime.FORMAT), "Back to the default later stays there");
+        assertEquals(List.of(), harness.errors());
+    }
+
+    private void localClock(boolean on) {
+        harness.kernel().settings().set(io.github.maltenn.skyblockultimate.api.setting.Setting.toggle(
+                "everyday.local_time.enabled", true), on);
+        harness.kernel().features().refresh();
+    }
+
+    @Test
     void theLocalClockAlsoRunsOutsideSkyblock() {
         start();
         harness.accept(new Facts.Location("lobby1", "MAIN", null, null, "lobby"));

@@ -116,11 +116,12 @@ final class KuudraChest {
     static Chest button(Menu menu, String kind, KeyTier run) {
         for (var item : menu.items()) {
             var chest = read(kind, run, item.lore(), true);
-            if (chest != null) return rerolled(menu) ? chest.afterReroll() : chest;
+            if (chest != null) return chest.paid() && rerolled(menu) ? chest.afterReroll() : chest;
         }
         return null;
     }
 
+    /** One feather a run, for the paid chest. The free one may say the same and must not pay for it again. */
     private static boolean rerolled(Menu menu) {
         for (var item : menu.items())
             if (matches(REROLL_BUTTON, item.name().strip())

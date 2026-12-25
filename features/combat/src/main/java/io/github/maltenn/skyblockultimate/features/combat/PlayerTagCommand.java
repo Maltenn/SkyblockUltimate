@@ -22,9 +22,7 @@ public final class PlayerTagCommand {
         for (String row : text.split("\\R")) {
             String line = row.strip();
             if (line.isEmpty()) continue;
-            String[] names = line.indexOf('|') < 0 && line.matches("[A-Za-z0-9_]{1,16}(?:\\s*,\\s*[A-Za-z0-9_]{1,16})+,?")
-                    ? line.split("\\s*,\\s*") : new String[] {line};
-            for (String part : names) {
+            for (String part : names(line)) {
                 try {
                     var next = entry(part);
                     var old = next.uuid().isEmpty() ? null : book.byUuid(next.uuid());
@@ -54,6 +52,18 @@ public final class PlayerTagCommand {
         if (skipped > 0) message.add(skipped + " not read");
         if (message.length() == 0) return new Result("Nothing new in the clipboard", null);
         return new Result(message.toString(), added + changed > 0 ? book.save() : null);
+    }
+
+    /** The names of a list with commas, or the line itself. No expression: a clipboard can hold thousands of names. */
+    private static List<String> names(String line) {
+        if (line.indexOf('|') >= 0 || line.indexOf(',') < 0) return List.of(line);
+        var names = java.util.Arrays.stream(line.split(",")).map(String::strip).toList();
+        try {
+            names.forEach(PlayerTagBook::checkName);
+        } catch (IllegalArgumentException sentence) {
+            return List.of(line);
+        }
+        return names.size() > 1 ? names : List.of(line);
     }
 
     private static PlayerTagBook.Entry entry(String line) {

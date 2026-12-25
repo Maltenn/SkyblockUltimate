@@ -255,8 +255,8 @@ public final class Hotspots implements Feature {
     private void particle(String type, Vec3 point, int n, double spread, int color, long time) {
         if (type.equals(FLAME)) {
             if (flameWatch != null) trail.flame(point, n, time);
-        } else if (ringWatch != null && HotspotRing.accepts(island, type, n, spread, color)) {
-            read.particle(point, cap);
+        } else if (ringWatch != null && HotspotRing.accepts(island, type, n, spread)) {
+            read.particle(point, cap, color);
         }
     }
 
@@ -453,7 +453,7 @@ public final class Hotspots implements Feature {
                     // Dust of another colour comes from a pet or armor and stays.
                     boolean smoke = island.equals("crimson_isle");
                     cleanup.rim(centre, m.radius, Set.of(smoke ? "minecraft:smoke" : "minecraft:dust"),
-                            smoke || !sent ? -1 : HotspotRing.DUST);
+                            smoke || !sent ? -1 : read.dust());
                 }
             }
         }

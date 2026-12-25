@@ -150,7 +150,8 @@ final class NetWorthBook {
         var stacks = new ArrayList<Stack>(carried.length);
         for (int slot = 0; slot < carried.length; slot++) {
             var item = snapshot.slots().get(slot);
-            if (item == null) continue;
+            // The arrow in the last slot only shows what the quiver holds, and that is counted on its own.
+            if (item == null || item.attribute("quiver_arrow").isPresent()) continue;
             if (!item.equals(carried[slot])) {
                 carriedStacks[slot] = stack(item);
                 carried[slot] = item;

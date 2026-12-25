@@ -33,6 +33,24 @@ class NetWorthBookTest {
         assertEquals("A", book.holdings().get(ACCESSORIES).items().getFirst().key());
     }
 
+    @Test void theArrowInTheHotbarBelongsToTheQuiver() {
+        var book = new NetWorthBook(new FixedPrices());
+        var a = NetWorthTest.item("A", "1", List.of(), Map.of());
+        var arrow = NetWorthTest.item("ARROW", null, List.of(), Map.of("quiver_arrow", 1));
+        book.inventory(new InventorySnapshot(Map.of(0, a, 8, arrow)), 5);
+        assertEquals(List.of("A"), book.holdings().get(INVENTORY).items().stream().map(Stack::key).toList());
+    }
+
+    /** As saved before the bags, the essence and the vault were counted. */
+    @Test void anOldSaveStillLoads() {
+        var book = NetWorthBook.load(new FixedPrices(), """
+                {"worn":2,"readings":[{"page":{"category":"PETS","index":1},"data":{"seen":5,"items":[{"key":"BEE;4","count":1,"soulbound":false}]}},
+                {"page":{"category":"STORAGE","index":-1},"data":{"seen":7,"items":[],"lump":900.0}}]}""");
+        assertEquals("BEE;4", book.holdings().get(PETS).items().getFirst().key());
+        assertEquals(900.0, book.holdings().get(STORAGE).lump());
+        assertFalse(book.holdings().containsKey(QUIVER));
+    }
+
     @Test void petPriceKeyAndOldestSackRead() {
         var book = new NetWorthBook(new FixedPrices());
         var pet = new PetInfo("ENDER_DRAGON", Rarity.LEGENDARY, OptionalInt.of(100), 0, Optional.empty(), Optional.empty());
