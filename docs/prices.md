@@ -2579,6 +2579,8 @@ reason, the slot guard is skipped and one repeat satisfies both for that action.
 
 ### Settings
 
+One item is let go: Shining Coins in the Haunted biome of the Critter Safari, where they are thrown into the water.
+
 Under `items.slot_lock` in `/sbu settings`, `slots` starts empty. Enter comma- or space-separated
 indices from 0 through 35. Hotbar indices 0 through 8 display as slots 1 through 9. Storage
 indices 9 through 35 display as inventory slots 1 through 27, left to right from the top row.
