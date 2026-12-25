@@ -1341,6 +1341,53 @@
           "optional": true
         },
         {
+          "id": "chat_search",
+          "title": "Search the chat",
+          "where": "Hub, after some chatting",
+          "todo": [
+            "Press T, then Ctrl+F, and type a word from an old line",
+            "Click a line that is far up",
+            "Type half a message, then use the glass beside the tabs",
+            "Open Hidden after a warp and press Show again",
+            "Try /sbu chat search from:<a name>"
+          ],
+          "judge": [
+            "Chat opens at the line and marks it",
+            "The half message is still there",
+            "Hidden names the feature that hid each line",
+            "That kind shows again after the next warp"
+          ],
+          "features": [
+            "chat-search"
+          ],
+          "enable": [],
+          "optional": true
+        },
+        {
+          "id": "chat_words",
+          "title": "Words to notice in chat",
+          "where": "Hub, with a party",
+          "todo": [
+            "Type /sbu words add carry and ask a friend to write it",
+            "Ask them to write your name, twice in a row",
+            "Write your own name yourself",
+            "Open /sbu words edit and give a word another colour"
+          ],
+          "judge": [
+            "Only the word is coloured, never a sender's name",
+            "One sound for the two lines",
+            "Your own line stays plain",
+            "Old lines take the new colour"
+          ],
+          "features": [
+            "chat-word-alerts"
+          ],
+          "enable": [
+            "everyday.chat_words"
+          ],
+          "optional": true
+        },
+        {
           "id": "chat_peek",
           "title": "Peek at chat",
           "where": "Hub, near other players",

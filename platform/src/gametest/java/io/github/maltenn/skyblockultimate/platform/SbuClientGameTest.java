@@ -393,6 +393,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new RoomMarksGameTest(context, world, mod, this::check).run();
             new BarsGameTest(context, world, mod, this::check).run();
             new ListsGameTest(context, mod, this::check).run();
+            new ChatSearchGameTest(context, mod, this::check).run();
             new StudioGameTest(context, mod, this::check).run();
             new OnlineGameTest(context, mod, this::check).run();
             new AreaListGameTest(context, mod, this::check).run();
@@ -789,6 +790,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new RoomMarksGameTest(context, world, mod, this::check).run();
             new BarsGameTest(context, world, mod, this::check).run();
             new ListsGameTest(context, mod, this::check).run();
+            new ChatSearchGameTest(context, mod, this::check).run();
             new StudioGameTest(context, mod, this::check).run();
             new OnlineGameTest(context, mod, this::check).run();
             pestWarpKey(context, mod);

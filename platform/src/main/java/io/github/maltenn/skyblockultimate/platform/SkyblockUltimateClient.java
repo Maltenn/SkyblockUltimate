@@ -73,6 +73,8 @@ import io.github.maltenn.skyblockultimate.platform.chat.AliasHost;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatCopy;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatHistory;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatPeekHook;
+import io.github.maltenn.skyblockultimate.platform.chat.ChatSearch;
+import io.github.maltenn.skyblockultimate.platform.ui.ChatSearchScreen;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatMotionHook;
 import io.github.maltenn.skyblockultimate.platform.chat.CommandCompletion;
 import io.github.maltenn.skyblockultimate.platform.chat.PromptAnswerKeys;
@@ -678,6 +680,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         ScreenshotHook.install(services.screenshots());
         ChatPeekHook.install(services.chatPeek(), () -> session.context().onSkyblock());
         ChatMotionHook.install(services.chatMotion());
+        ChatSearch.install(typed -> Minecraft.getInstance().gui.setScreen(chatSearch("", typed,
+                () -> new ChatScreen(typed, false))));
     }
 
     /** Applies the kill switch and pattern overrides; only ever switches things off or corrects them. */
@@ -995,6 +999,20 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             client.gui.setScreen(new io.github.maltenn.skyblockultimate.platform.ui.CollectionLogScreen(hud,
                     session.values(), query));
         }
+    }
+
+    private ChatSearchScreen chatSearch(String query, String typed,
+            java.util.function.Supplier<net.minecraft.client.gui.screens.Screen> back) {
+        return new ChatSearchScreen(hud, services.chatFilter().hiddenLines(), query, typed, by -> {
+            if (by.value().equals("core.custom")) requestStudio(true);
+            else requestSettings(net.minecraft.locale.Language.getInstance()
+                    .getOrDefault("skyblockultimate.feature." + by.value(), by.value()));
+        }, back);
+    }
+
+    /** Opens the chat search on the next tick, with {@code query} (may be empty) typed in. */
+    void requestChatSearch(String query) {
+        openPage = () -> Minecraft.getInstance().gui.setScreen(chatSearch(query, "", () -> null));
     }
 
     /** Opens the command key editor on the next tick, once the chat is gone. */

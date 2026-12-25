@@ -5,3 +5,6 @@ command suggestions > chat.autocomplete
 old chat gone after restart > chat.history
 longer chat > chat.history
 scroll further up in chat > chat.history
+search chat > chat.search
+find an old message > chat.search
+see hidden messages > chat.search

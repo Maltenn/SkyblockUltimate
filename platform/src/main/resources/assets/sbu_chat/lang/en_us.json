@@ -26,5 +26,8 @@
   "skyblockultimate.setting.chat.history.saved": "Lines to keep",
   "skyblockultimate.setting.chat.history.keep_days": "Days to keep",
   "skyblockultimate.setting.chat.history.save_private": "Also keep private messages",
-  "skyblockultimate.setting.chat.history.divider": "Mark where old chat ends"
+  "skyblockultimate.setting.chat.history.divider": "Mark where old chat ends",
+  "skyblockultimate.feature.chat.search": "Search the chat",
+  "skyblockultimate.feature.chat.search.desc": "Press Ctrl+F in chat to find a line, or to see what our filters hid.",
+  "skyblockultimate.feature.chat.search.words": "find look up old message who said hidden missing lines filtered blocked ctrl f"
 }

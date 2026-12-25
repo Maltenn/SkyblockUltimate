@@ -313,6 +313,8 @@ final class CritiqueSheets {
         screen("settings-search", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "timer"));
         screen("settings-none", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "zzzz"));
         screen("log", () -> new CollectionLogScreen(mod.hud(), mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.value.Values.class), ""));
+        screen("chat-search", () -> new io.github.maltenn.skyblockultimate.platform.ui.ChatSearchScreen(mod.hud(),
+                mod.services().chatFilter().hiddenLines(), "", "", by -> { }, () -> null));
         screen("editor", () -> new HudEditorScreen(mod.hud()));
         double[] card = SbuClientGameTest.editorPoint(context, Id.of("everyday.skill_tracker"), 0.5f, 0.5f);
         if (card != null) {

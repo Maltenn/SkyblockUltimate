@@ -140,6 +140,9 @@ public final class ChatStyle {
         /** Lays the history out again (after a tab, fold or font change). */
         void sbu$refresh();
 
+        /** Scrolls so that this message is in the middle of the open chat. False when it is not laid out. */
+        boolean sbu$show(GuiMessage message);
+
         /** Lines visible now (scrolled position and page size applied). */
         int sbu$visibleLines();
 
@@ -409,6 +412,40 @@ public final class ChatStyle {
                 minecraft.player.connection.sendCommand(tab.command());
             }
         }
+    }
+
+    /**
+     * Goes to a tab that shows this message, when the chosen one does not. Sends nothing: where the player
+     * talks stays the same. False when no tab shows it.
+     */
+    public static boolean reveal(GuiMessage message) {
+        if (shows(message)) return true;
+        var kind = classify(message.content());
+        Tab tab = kind == null || in(Tab.ALL, kind) ? Tab.ALL : Tab.SYSTEM;
+        if (!tabsOn()) return false;
+        if (tab == Tab.ALL) java.util.Arrays.fill(UNREAD, false);
+        else UNREAD[tab.ordinal()] = false;
+        selected = tab;
+        relayout();
+        return shows(message);
+    }
+
+    /** Who could read this message, in the words of the chat search. */
+    public static String channel(Component content) {
+        var kind = classify(content);
+        return kind == null ? "System" : switch (kind.channel()) {
+            case PUBLIC -> "Public";
+            case PARTY -> "Party";
+            case GUILD -> "Guild";
+            case PRIVATE -> "Private";
+            case NPC -> "NPC";
+            case SYSTEM -> "System";
+        };
+    }
+
+    /** The player or NPC who said this, or empty. */
+    public static String sender(Component content) {
+        return classifier == null ? "" : classifier.sender(withoutChip(content.getString())).orElse("");
     }
 
     /** Lays the chat out again, so a changed tab, fold or font applies to the whole history. */

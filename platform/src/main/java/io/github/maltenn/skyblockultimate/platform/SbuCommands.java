@@ -163,12 +163,20 @@ final class SbuCommands {
                     zoom.command();
                     return 1;
                 }))
-                .then(ClientCommands.literal("chat").then(ClientCommands.literal("history")
+                .then(ClientCommands.literal("chat").then(ClientCommands.literal("search").executes(ctx -> {
+                    mod.requestChatSearch("");
+                    return 1;
+                }).then(ClientCommands.argument("words", StringArgumentType.greedyString()).executes(ctx -> {
+                    mod.requestChatSearch(StringArgumentType.getString(ctx, "words"));
+                    return 1;
+                }))).then(ClientCommands.literal("history")
                         .executes(ctx -> io.github.maltenn.skyblockultimate.platform.chat.ChatHistory.command(
                                 false, text -> reply(ctx, text)))
-                        .then(ClientCommands.literal("clear").executes(ctx ->
-                                io.github.maltenn.skyblockultimate.platform.chat.ChatHistory.command(
-                                        true, text -> reply(ctx, text))))))
+                        .then(ClientCommands.literal("clear").executes(ctx -> {
+                            mod.services().chatFilter().hiddenLines().clear();
+                            return io.github.maltenn.skyblockultimate.platform.chat.ChatHistory.command(
+                                    true, text -> reply(ctx, text));
+                        }))))
                 .then(itemLookup(mod, "wiki"))
                 .then(itemLookup(mod, "history"))
                 .then(ClientCommands.literal("protect").executes(ctx -> {

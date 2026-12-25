@@ -106,6 +106,12 @@ public final class DisplayMaskHook {
                 message.signature(), message.source(), message.tag());
     }
 
+    /** A chat line's plain text with what streamer mode covers. */
+    public static String masked(Component content) {
+        String line = GameTexts.plain(content);
+        return enabled() && skyblock.getAsBoolean() ? GameTexts.plain(rebuild(Surface.CHAT, content, line)) : line;
+    }
+
     static int firstRow(String line) {
         return io.github.maltenn.skyblockultimate.api.text.ChatFormatPatterns.firstRow(line, ChatClassifier::isSeparator);
     }

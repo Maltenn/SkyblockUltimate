@@ -10,11 +10,15 @@ import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Mover;
+import io.github.maltenn.skyblockultimate.core.ui.widget.Marks;
+import io.github.maltenn.skyblockultimate.platform.chat.ChatPeekHook;
+import io.github.maltenn.skyblockultimate.platform.chat.ChatSearch;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftTextMeasurer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ChatComponent;
+import net.minecraft.client.multiplayer.chat.GuiMessage;
 import net.minecraft.util.Mth;
 
 /**
@@ -47,6 +51,15 @@ public final class ChatSheet {
     private static float pillX;
     private static float pillW;
     private static long lastNanos;
+    private static final float SEARCH_GAP = 5;
+    private static final double MARK_SECONDS = 4;
+    private static boolean searchShown;
+    private static float searchX;
+    private static GuiMessage marked;
+    private static long markedAt;
+    private static int markFirst = -1;
+    private static int markLast = -1;
+    private static float markAlpha;
     private static long sheets;
     private static String lastSheet = "none";
 
@@ -68,6 +81,7 @@ public final class ChatSheet {
             Minecraft minecraft = Minecraft.getInstance();
             ChatComponent chat = minecraft.gui.hud.getChat();
             int lines = chat instanceof ChatStyle.View view ? view.sbu$visibleLines() : 0;
+            findMark(chat, lines);
             paint(painter, theme, screenWidth, screenHeight, lines, graphics.mouseX(), graphics.mouseY());
             return true;
         } catch (RuntimeException | LinkageError e) {
@@ -90,8 +104,9 @@ public final class ChatSheet {
 
         boolean tabs = ChatStyle.tabsOn();
         float sheetX = 2;
+        float search = tabs && ChatSearch.on() ? SEARCH_GAP + TAB_HEIGHT : 0;
         // Round 9: the tabs share the chat's own width, so the row grows and shrinks with it.
-        float tabsWidth = tabs ? layoutTabs((maxWidth + 8) * scale - sheetX - 8) : 0;
+        float tabsWidth = tabs ? layoutTabs((maxWidth + 8) * scale - sheetX - 8 - search) + search : 0;
         float sheetRight = Math.max((maxWidth + 8) * scale, sheetX + tabsWidth + 8);
         float bottom = tabs ? screenHeight - SHEET_BOTTOM_FROM_BOTTOM : chatBottom * scale + 3;
         float top = lines > 0 ? (chatBottom - lines * entry) * scale - 3
@@ -105,6 +120,13 @@ public final class ChatSheet {
                     radius, flat);
             seen.grain(sheetX, top, sheetRight - sheetX, bottom - top, radius, 0.03f);
             Surfaces.signatureHighlight(seen, theme, sheetX, top, sheetRight - sheetX, radius);
+            if (markLast >= 0) {
+                int color = theme.color(ThemeTokens.ACCENT);
+                float y = (chatBottom - (markLast + 1) * entry) * scale;
+                float h = (markLast - markFirst + 1) * entry * scale;
+                painter.fillRect(sheetX + 1, y, sheetRight - sheetX - 2, h, 0, Colors.withAlpha(color, Math.round(0x48 * markAlpha)));
+                painter.fillRect(sheetX + 1, y, 2, h, 0, Colors.withAlpha(color, Math.round(0xFF * markAlpha)));
+            }
             ChatBacking.sheetDrawn();
             sheets++;
             lastSheet = "x " + sheetX + " y " + top + " w " + (sheetRight - sheetX) + " h " + (bottom - top);
@@ -113,7 +135,9 @@ public final class ChatSheet {
             tabsLeft = sheetX + 4;
             tabsTop = screenHeight - TABS_FROM_BOTTOM;
             drawTabs(painter, theme, mouseX, mouseY);
+            if (search > 0) drawSearch(painter, theme, tabsLeft + tabsWidth - TAB_HEIGHT, mouseX, mouseY);
         }
+        searchShown = search > 0;
         tabsShown = tabs;
         drawInput(painter, theme, screenWidth, screenHeight, radius);
     }
@@ -205,6 +229,53 @@ public final class ChatSheet {
                 painter.radialLight(dx + 1.5f, dy + 1.5f, 4, 4, Colors.withAlpha(dot, Math.round(70 * breathe)));
                 painter.fillRect(dx, dy, 3, 3, Surfaces.round(theme, 1.5f), Colors.withAlpha(dot, 0xFF));
             }
+        }
+    }
+
+    /** The way into the chat search, a small button after the tabs. */
+    private static void drawSearch(MinecraftPainter painter, Theme theme, float x, int mouseX, int mouseY) {
+        searchX = x;
+        boolean hover = hit(mouseX, mouseY, x, tabsTop, TAB_HEIGHT, TAB_HEIGHT);
+        painter.strokeRect(x - 1, tabsTop - 1, TAB_HEIGHT + 2, TAB_HEIGHT + 2, 1, 0, theme.color(ThemeTokens.PIXEL_OUTLINE));
+        Surfaces.fill(painter, theme, Surfaces.Kind.RAISED, x, tabsTop, TAB_HEIGHT, TAB_HEIGHT, 0,
+                theme.color(hover ? ThemeTokens.SURFACE_HOVER : ThemeTokens.SURFACE_RAISED));
+        Marks.glass(painter, x + 2, tabsTop + 2, theme.color(hover ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY));
+    }
+
+    /** Whether a click at this place is on the search button. */
+    public static boolean searchHit(double mouseX, double mouseY) {
+        return tabsShown && searchShown && hit(mouseX, mouseY, searchX, tabsTop, TAB_HEIGHT, TAB_HEIGHT);
+    }
+
+    /** The centre of the search button, for the game test's real click; {@code null} while it is not there. */
+    public static double[] searchCenter() {
+        return tabsShown && searchShown ? new double[] {searchX + TAB_HEIGHT / 2.0, tabsTop + TAB_HEIGHT / 2.0} : null;
+    }
+
+    /** Marks this message in the open chat for a few seconds: the search went to it. */
+    public static void mark(GuiMessage message) {
+        marked = message;
+        markedAt = System.nanoTime();
+    }
+
+    /** Where the marked message is among the rows in sight, counted from the bottom one. */
+    private static void findMark(ChatComponent chat, int lines) {
+        markFirst = markLast = -1;
+        if (marked == null) return;
+        double seconds = (System.nanoTime() - markedAt) / 1e9;
+        if (seconds > MARK_SECONDS || !(chat instanceof ChatStyle.View view)
+                || !(chat instanceof ChatPeekHook.ChatApplied scrolled)) {
+            marked = null;
+            return;
+        }
+        boolean motion = VanillaStyle.host() != null && !VanillaStyle.host().clock().reducedMotion();
+        markAlpha = motion ? (float) Math.min(1, MARK_SECONDS - seconds) : 1;
+        var all = view.sbu$lines();
+        int scroll = scrolled.sbu$peekScroll();
+        for (int row = 0; row < lines && scroll + row < all.size(); row++) {
+            if (all.get(scroll + row).parent() != marked) continue;
+            if (markFirst < 0) markFirst = row;
+            markLast = row;
         }
     }
 
