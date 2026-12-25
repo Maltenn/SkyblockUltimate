@@ -34,8 +34,8 @@ class MiningHudRowsTest {
         shows();
         data.put(WishingCompass.STATE, "need_second");
         shows(Ui.row("Compass", "Trail lost", Tone.WARNING));
-        data.put(WishingCompass.HINT, "Tracing…");
-        shows(Ui.row("Compass", "Tracing…"));
+        data.put(WishingCompass.HINT, "Following the trail");
+        shows(Ui.row("Compass", "Following the trail"));
         data.remove(WishingCompass.HINT);
         shows(Ui.row("Compass", "Following the trail"));
         data.put(WishingCompass.STATE, "solved");

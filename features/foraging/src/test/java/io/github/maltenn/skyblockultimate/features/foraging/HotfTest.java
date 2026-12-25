@@ -209,7 +209,7 @@ class HotfTest {
         assertTrue(overlays.iconDecoration("New", List.of("DISABLED"), current).isEmpty());
         var plan = HotfCosts.plan(HotfPerk.read("New", List.of("Level 3/10")), Optional.empty());
         String panel = plain(Hotf.panel(menu, Map.of("New", plan), Map.of(), -1, -1, 10));
-        assertTrue(panel.contains("New ?") && !panel.contains(" / "), panel);
+        assertTrue(panel.contains("New cost not read") && !panel.contains(" / "), panel);
         assertTrue(overlays.iconDecoration("New", List.of("Level 3/10"),
                 Optional.of(open("Heart of the Mountain"))).isEmpty());
         var layout = new ElementLayout(new FixedWidthMeasurer());

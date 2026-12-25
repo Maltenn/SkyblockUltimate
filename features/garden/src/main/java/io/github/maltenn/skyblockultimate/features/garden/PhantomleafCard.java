@@ -10,7 +10,7 @@ final class PhantomleafCard {
         var rows = new ArrayList<Element>();
         Element found = Element.EMPTY;
         if (count == 1) {
-            found = Ui.value((distance < 0.5 ? "<1" : Math.round(distance)) + " blocks away", Tone.SUCCESS);
+            found = Ui.value((distance < 0.5 ? "<1" : Math.round(distance)) + " m away", Tone.SUCCESS);
         } else if (count > 1) {
             found = Ui.value((count > cap ? cap + "+" : Long.toString(count)) + " spots");
             rows.add(Ui.hint("Walk, then stop"));

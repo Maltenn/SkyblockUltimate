@@ -225,14 +225,14 @@ public final class GardenHud implements Feature {
             String count = values.get(PestFinder.NEXT_COUNT).orElse(1L)
                     + (values.get(PestFinder.NEXT_EXACT).orElse(false) ? "" : "+");
             lines.add(Ui.row("Next pests", count + " in plot " + name + " · "
-                    + (distance == 0 ? "here" : distance + " blocks"), Tone.WARNING));
+                    + (distance == 0 ? "here" : distance + " m"), Tone.WARNING));
         }, () -> pests.ifPresent(n -> values.get(Pests.PLOTS).filter(p -> n > 0 && !p.isBlank())
                 .ifPresentOrElse(p -> lines.add(Ui.row("Pests in plots", p)),
                         () -> pestCooldown(values, lines))));
         values.get(PestWarp.HINT_PLOT).ifPresent(name ->
                 lines.add(Ui.row("Warp key", "Plot " + name)));
         values.get(PestFinder.GUESS_PLOT).ifPresent(name -> lines.add(Ui.row("Pest trail",
-                "Plot " + name + " · " + values.get(PestFinder.GUESS_DISTANCE).orElse(0L) + " blocks")));
+                "Plot " + name + " · " + values.get(PestFinder.GUESS_DISTANCE).orElse(0L) + " m")));
         // A standalone content reader has no HUD key state and shows the whole card.
         if (!expanded && values.get(HudWidget.EXPANDED).isEmpty()) sprayDetails(values, lines, true);
         values.get(Composter.TIME_LEFT).ifPresent(t -> {

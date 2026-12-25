@@ -143,7 +143,7 @@ Lore supplies the cap and replaces the next cost exactly once. Level one normall
 uses a token. Sweep uses the cube of target level plus one. Daily Wishes projects
 the visible fixed step only, pending confirmation. Center of the Forest costs
 nothing, 50,000 and 100,000 Forest Whispers for levels 1 to 3; levels 4 and 5 cost Desert
-Whispers and show `?`. For other power
+Whispers and show **cost not read**. For other power
 costs we round log(price) / log(target + 1) to three decimals and require the
 floored prediction to match. One observation gives a tentative estimate. A different
 level confirms it. Conflicts discard the estimate and show a warning. These estimates
@@ -222,7 +222,7 @@ then roots. The style cue repeats at most once every three seconds.
 
 Since 2026-08-24 every Galatea and Torrhus tree cuts whole logs, 20 at most, each at its own Sweep: Fig
 from 7 to 234, Mangrove from 50 to 1,055, Helix from 150 to 2,190 (steps from Skyblocker's SweepOverlay,
-LGPL-3.0-or-later; the foraging guide has the same). Classic woods cap at 35. **Next log at** shows the
+LGPL-3.0-or-later; the foraging guide has the same). Other trees cap at 35. **Next log at** shows the
 Sweep for one more. Branches are half as tough and follow steps nobody has published, so branch hits
 teach the estimate nothing.
 Each profile remembers 40 distinct Sweep readings per tree rounded to tenths.

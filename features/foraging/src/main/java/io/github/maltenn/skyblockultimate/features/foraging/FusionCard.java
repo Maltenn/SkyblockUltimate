@@ -48,7 +48,7 @@ final class FusionCard {
                     + (shortfall ? "" : " · " + number(owned.getAsLong() - i.required()) + " left"));
             lines.add(Ui.row(s.icon().name(), text, shortfall ? Tone.DANGER : Tone.NEUTRAL));
             if (!s.age().isEmpty()) hints.add(s.age());
-            if (owned.isEmpty() && plan.noBox) hints.add("Open your Hunting Box for owned counts");
+            if (owned.isEmpty() && plan.noBox) hints.add("Open your Hunting Box to count shards");
         }
         p.output().ifPresentOrElse(s -> {
             String progress = progress(s, p.gain());
@@ -100,7 +100,7 @@ final class FusionCard {
         String progress = progress(s, 0);
         if (!progress.isEmpty()) lines.add(Ui.chip(progress, status(s, 0)));
         if (!s.age().isEmpty()) lines.add(Ui.hint(s.age()));
-        if (plan.noMarket) lines.add(Ui.hint("No market"));
+        if (plan.noMarket) lines.add(Ui.hint("No Bazaar on this profile"));
         return Ui.card(Ui.header(s.icon().name(), plan.pricing && s.unit().isPresent() ? Ui.value(amount(s.unit())) : Element.EMPTY), lines);
     }
 
@@ -136,7 +136,7 @@ final class FusionCard {
                 });
         long unknown = items.stream().filter(i -> i.required() == 0).count();
         if (box && unknown > 0 && !lines.isEmpty()) hints.add(unknown + " with no known fusion cost yet");
-        if (plan.noMarket) hints.add("No market");
+        if (plan.noMarket) hints.add("No Bazaar on this profile");
         if (!hints.isEmpty()) lines.add(Ui.hint(String.join(" · ", hints)));
         if (lines.isEmpty()) return Element.EMPTY;
         return Ui.card(box ? Ui.header("Fusion") : Ui.header("Results", Ui.value("On this page")), lines);

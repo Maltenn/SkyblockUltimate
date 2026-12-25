@@ -25,7 +25,7 @@ record VolcanoCard(String status, boolean erupting, String age, VolcanoBook.Phas
     private static String duration(VolcanoBook.Reading reading) {
         long seconds = reading.age() / 1000;
         String time = SkyblockCalendar.countdown(Duration.ofSeconds(seconds));
-        return time + (reading.sinceKnown() ? "" : "+");
+        return (reading.sinceKnown() ? "" : "over ") + time;
     }
 
     /** "ACTIVE" as the cards write it: "Active". */

@@ -39,7 +39,7 @@ final class CouponCard {
         rates.rows().stream().skip(limit).filter(row -> row.rate().isEmpty()).map(CouponRates.Row::missing)
                 .distinct().forEach(name -> rows.add(Ui.hint("No price: " + name)));
         var hints = new StringJoiner(" · ");
-        hints.add(rates.npc() ? "NPC values" : rates.offer() ? "Sell offer" : "Instant sell");
+        hints.add(rates.npc() ? "NPC prices" : rates.offer() ? "Sell offer" : "Instant sell");
         if (auction) hints.add("Auction House after fees");
         if (rates.unread() > 0) hints.add(rates.unread() + " not readable");
         if (rates.noResale() > 0) hints.add(rates.noResale() + " cannot be sold");

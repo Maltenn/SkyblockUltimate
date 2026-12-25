@@ -108,7 +108,7 @@ class VolcanoTest {
         assertEquals(List.of(Map.of("from", "INACTIVE", "to", "ACTIVE", "seconds", 12L, "known", false)), changes);
         assertEquals(List.of("Volcano · Inactive → Active"), lines);
         assertEquals("INACTIVE", values.get(Volcano.PREVIOUS).orElseThrow());
-        assertEquals("Inactive · 12s+", card().before());
+        assertEquals("Inactive · over 12s", card().before());
         advance(60);
         assertTrue(values.get(Volcano.CARD).isEmpty());
         location("mini2B", "crimson_isle");

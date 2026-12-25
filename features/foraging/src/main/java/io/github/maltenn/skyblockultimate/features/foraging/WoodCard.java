@@ -64,7 +64,7 @@ record WoodCard(long rows, boolean axeOnly, boolean coins, boolean partial, bool
                     lines.add(Ui.itemRow(row.wood.icon(), row.wood.name(), number(row.count) + " logs" + Ui.perHour(hourly, number(hourly))));
                 });
         if (view.coins) reader.get(WoodRate.WOOD_COINS_PER_HOUR)
-                .ifPresent(n -> lines.add(Ui.row("Profit/h", (view.partial ? "~" : "") + number(n))));
+                .ifPresent(n -> lines.add(Ui.row("Profit/h", number(n) + (view.partial ? "+" : ""))));
         if (reader.get(HudWidget.EXPANDED).orElse(false)) {
             if (reader.get(FrogMask.SHOW_ROW).orElse(false)) {
                 String region = reader.get(FrogMask.REGION).orElse("");
@@ -77,12 +77,12 @@ record WoodCard(long rows, boolean axeOnly, boolean coins, boolean partial, bool
                 }
             }
             if (view.coins) {
-                reader.get(TreeGifts.COINS).ifPresent(n -> lines.add(Ui.row("Gifts/h", number(n))));
-                reader.get(TreeGifts.UNPRICED).ifPresent(names -> lines.add(Ui.hint("Unpriced · " + names)));
+                reader.get(TreeGifts.COINS).ifPresent(n -> lines.add(Ui.row("Tree gifts/h", number(n))));
+                reader.get(TreeGifts.UNPRICED).ifPresent(names -> lines.add(Ui.hint("No price: " + names)));
             }
             reader.get(TreeGifts.SHARES).ifPresent(rows -> rows.lines().forEach(row -> lines.add(Ui.hint(row))));
         }
-        if (view.xp) reader.get(WoodRate.XP_PER_HOUR).ifPresent(n -> lines.add(Ui.row("Foraging XP", number(n) + "/h")));
+        if (view.xp) reader.get(WoodRate.XP_PER_HOUR).ifPresent(n -> lines.add(Ui.row("Foraging XP/h", number(n))));
         if (view.goal > 0) {
             lines.add(Ui.meter(Math.min(1f, (float) view.current / view.goal), reached ? tone : Tone.ACCENT));
             String eta = reader.get(WoodRate.WOOD_GOAL_SECONDS)

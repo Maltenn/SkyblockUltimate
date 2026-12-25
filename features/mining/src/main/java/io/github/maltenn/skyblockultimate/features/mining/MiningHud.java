@@ -366,16 +366,16 @@ public final class MiningHud implements Feature {
         });
         if (values.get(Fetchur.SHOW).orElse(false)) values.get(Fetchur.HAVE).ifPresent(have -> {
             long amount = values.get(Fetchur.AMOUNT).orElse(0L);
-            String suffix = values.get(Fetchur.SOURCE).filter("asked"::equals).isPresent() ? "" : "?";
-            String text = have + "/" + amount + " " + values.get(Fetchur.ITEM).orElse("") + suffix;
+            String guess = values.get(Fetchur.SOURCE).filter("asked"::equals).isPresent() ? "" : "probably ";
+            String text = guess + have + "/" + amount + " " + values.get(Fetchur.ITEM).orElse("");
             rows.add(Ui.row("Fetchur", text, have >= amount ? Tone.SUCCESS : Tone.NEUTRAL));
         });
         if (values.get(Muncher.SHOW).orElse(false)) values.get(Muncher.FOSSIL).ifPresent(name -> {
             long have = values.get(Muncher.HAVE).orElse(0L);
-            String suffix = values.get(Muncher.SOURCE).filter("predicted"::equals).isPresent() ? "?" : "";
+            String guess = values.get(Muncher.SOURCE).filter("predicted"::equals).isPresent() ? "probably " : "";
             String detail = have > 0 ? " · have " + have : values.get(Muncher.COST)
                     .map(coins -> " · " + MiningTab.compact(Math.round(coins)) + " coins").orElse("");
-            rows.add(Ui.row("Muncher", name + suffix + detail, have > 0 ? Tone.SUCCESS : Tone.NEUTRAL));
+            rows.add(Ui.row("Muncher", guess + name + detail, have > 0 ? Tone.SUCCESS : Tone.NEUTRAL));
         });
         if (values.get(MiningDailies.KING_SHOW).orElse(false)) {
             boolean met = values.get(MiningDailies.KING_MET_TODAY).orElse(false);
@@ -410,8 +410,8 @@ public final class MiningHud implements Feature {
         if (values.get(Commissions.LIST).filter(t -> !t.isBlank()).isPresent()
                 && (values.get(DailyCommissions.COUNT).orElse(0L) > 0 || !values.get(DailyCommissions.PARTIAL).orElse(false))) {
             values.get(DailyCommissions.LEFT).filter(n -> n > 0).ifPresent(ignored -> rows.add(Ui.row("Daily bonus",
-                    values.get(DailyCommissions.COUNT).orElse(0L) + "/" + BonusDay.BONUS
-                            + (values.get(DailyCommissions.PARTIAL).orElse(false) ? "?" : "")
+                    (values.get(DailyCommissions.PARTIAL).orElse(false) ? "at least " : "")
+                            + values.get(DailyCommissions.COUNT).orElse(0L) + "/" + BonusDay.BONUS
                             + values.get(DailyCommissions.RESET).map(s -> " · resets in "
                                     + (s >= 3_600 ? s / 3_600 + "h " : "") + s % 3_600 / 60 + "m").orElse(""))));
         }

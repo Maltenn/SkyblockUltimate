@@ -47,15 +47,15 @@ final class AttributeCard {
     private static String hint(AttributePlan p, AttributeBook.Coverage c, long staleHours) {
         if (c.stale()) return "Open the Attribute Menu";
         if (c.read() < c.pages()) return c.read() + "/" + c.pages() + " pages read" + (c.filtered() ? " · clear the menu's filter" : "");
-        if (c.filtered()) return "Filter on";
+        if (c.filtered()) return "Clear the menu's filter to see all";
         if (c.advanced() == AttributeRead.Advanced.OFF || c.advanced() == AttributeRead.Advanced.LOCKED)
             return "Advanced Mode lists the missing ones";
         if (p.maxed() == p.all()) return "";
-        if (p.usingBox() && !p.boxRead()) return "Box not read";
-        if (p.usingBox() && p.boxMinutes() >= staleHours * 60) return "Box read " + p.boxMinutes() / 60 + "h ago";
+        if (p.usingBox() && !p.boxRead()) return "Open your Hunting Box to count shards";
+        if (p.usingBox() && p.boxMinutes() >= staleHours * 60) return "Hunting Box read " + p.boxMinutes() / 60 + "h ago";
         int missing = p.unpriced().size();
         if (missing > 0) return "No price: " + p.unpriced().getFirst() + (missing > 1 ? " +" + (missing - 1) : "");
-        return p.market() ? "" : "No market";
+        return p.market() ? "" : "No Bazaar on this profile";
     }
 
     private static String purchase(long buy, long cost) {
@@ -68,7 +68,7 @@ final class AttributeCard {
         var lines = new ArrayList<Element>();
         e.category().ifPresent(category -> lines.add(Ui.hint(category)));
         e.rarity().ifPresent(r -> lines.add(Ui.row("Rarity", r.word())));
-        if (!e.syphonable()) lines.add(Ui.hint("Cannot syphon"));
+        if (!e.syphonable()) lines.add(Ui.hint("Cannot be leveled with shards"));
         else if (e.maxed()) lines.add(Ui.hint("Maxed"));
         else {
             if (e.need() > 0) {

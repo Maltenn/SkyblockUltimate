@@ -327,10 +327,10 @@ public final class FossilProfit implements Feature {
         rows.add(Ui.row("Profit", Span.of(FossilLedger.amount(net, !missing.isBlank()), tone.text()),
                 Span.of(Ui.perHour(hourly, compact(hourly)), ThemeTokens.HUD_LABEL)));
         rows.add(Ui.row("Digs", count + values.get(EMPTY_DIGS).filter(n -> n > 0).map(n -> " · " + n + " empty").orElse("")));
-        rows.add(Ui.row("Avg dig", net == 0 && !missing.isBlank() ? "?" : signed(values.get(PROFIT_PER_DIG).orElse(0L))));
+        rows.add(Ui.row("Avg dig", net == 0 && !missing.isBlank() ? CorpseLedger.UNKNOWN : signed(values.get(PROFIT_PER_DIG).orElse(0L))));
         rows.add(Ui.row("Charges", values.get(CHARGES_LEFT)
                 .map(n -> n + " left" + values.get(PROGRESS).map(p -> " · " + Math.round(p) + "% dug").orElse(""))
-                .orElseGet(() -> values.get(CHARGES).orElse("?")
+                .orElseGet(() -> values.get(CHARGES).orElse("not seen")
                         + values.get(CHARGES_AVG).map(avg -> " · avg " + Math.round(avg)).orElse(""))));
         rows.add(Ui.row("Scrap", values.get(SCRAP_USED).orElse(count) + " used"
                 + values.get(SCRAP_FOUND).map(n -> " · " + n + " found").orElse("")));
@@ -346,6 +346,6 @@ public final class FossilProfit implements Feature {
         values.get(TOP).ifPresent(s -> MiningTab.topRows(s, rows));
         values.get(LAST).ifPresent(s -> rows.add(Ui.row("Last dig", s)));
         values.get(BEST).ifPresent(n -> rows.add(Ui.row("Best dig", signed(n))));
-        return Ui.card(Ui.header("hud.mining.fossil_profit"), rows);
+        return Ui.card(Ui.header("Excavator"), rows);
     }
 }

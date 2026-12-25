@@ -40,7 +40,7 @@ record CapsuleCard(String target, int active, int number, CapsuleRun.Outcome out
             String timing = "Waiting " + elapsed / 1000 + "s";
             if (left != null) {
                 rows.add(Ui.meter(left == 0 ? 1f : (float) (elapsed / stats.meanMillis())));
-                timing = left == 0 ? "Any moment" : "~" + left + "s left";
+                timing = left == 0 ? "Any moment" : "About " + left + "s left";
             }
             rows.add(Ui.hint(timing + (number > 1 ? " · throw " + number : "")));
         }

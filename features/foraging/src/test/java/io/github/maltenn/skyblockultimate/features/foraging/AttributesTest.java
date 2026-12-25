@@ -148,10 +148,10 @@ class AttributesTest {
         assertEquals("0", mark(11).orElseThrow().text().orElseThrow());
         AttributeReadTest.replay(game, 16981);
         assertTrue(mark(10).isEmpty());
-        assertTrue(draw(10, false).contains("Cannot syphon"));
+        assertTrue(draw(10, false).contains("Cannot be leveled with shards"));
         AttributeReadTest.replay(game, 17127);
         assertEquals(3, values.get(PAGES_UNREAD).orElseThrow());
-        assertTrue(panel().contains("0/3 pages read · filter on"), panel());
+        assertTrue(panel().contains("0/3 pages read · clear the menu's filter"), panel());
     }
 
     @Test void chatAndBoxReset() {
@@ -159,11 +159,11 @@ class AttributesTest {
         page(5);
         chat("Flatten Stats Menu is now enabled!");
         chat("Flatten Stats Menu is now disabled!");
-        assertFalse(draw(9, false).contains("Off"));
+        assertFalse(draw(9, false).contains("Switched off"));
         chat("almighty echo is now disabled!");
-        assertTrue(draw(9, false).contains("Off"));
+        assertTrue(draw(9, false).contains("Switched off"));
         chat("Almighty Echo is now enabled!");
-        assertFalse(draw(9, false).contains("Off"));
+        assertFalse(draw(9, false).contains("Switched off"));
         chat("+2 Almighty Echo Attribute (Level 6) - 3 more to upgrade!");
         assertEquals(1, gains.size());
         assertEquals(5L, gains.getFirst().get("from"));
@@ -244,7 +244,7 @@ class AttributesTest {
         game.prices().valuation(io.github.maltenn.skyblockultimate.api.price.Valuation.NPC);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
         assertTrue(values.get(COST_TO_MAX).isEmpty());
-        assertTrue(panel().contains("No market"), panel());
+        assertTrue(panel().contains("No Bazaar on this profile"), panel());
         settings.set(PANEL, false);
         assertFalse(panel().contains("Attributes"));
         settings.set(PANEL, true);
@@ -269,7 +269,7 @@ class AttributesTest {
         assertTrue(reads.isEmpty());
         assertFalse(panel().contains("Attributes"));
         page(5);
-        assertTrue(panel().contains("Box not read"), panel());
+        assertTrue(panel().contains("Open your Hunting Box to count shards"), panel());
         assertEquals(445, values.get(COST_TO_MAX).orElseThrow());
         open("Attribute Transfer", icon(9, "A X", "Source: Grove Shard (C1)", "Attribute Level: 10 (MAX!)"));
         assertTrue(mark(9).isEmpty());
@@ -291,7 +291,7 @@ class AttributesTest {
                 "Source: Grove Shard (C1)", "Attribute Level: 10 (MAX!)"));
         assertTrue(panel().contains("1/1 maxed"), panel());
         assertFalse(panel().contains("Levels"));
-        assertFalse(panel().contains("Box not read"));
+        assertFalse(panel().contains("Open your Hunting Box to count shards"));
         assertTrue(draw(2, false).contains("Maxed"));
     }
 

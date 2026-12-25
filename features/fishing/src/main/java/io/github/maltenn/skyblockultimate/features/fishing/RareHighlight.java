@@ -206,8 +206,9 @@ public final class RareHighlight implements Feature {
                 shapes.add(new Shape.Outline(box, color, false, false));
                 if (settings.get(LABEL)) {
                     Vec3 at = new Vec3(box.center().x(), box.max().y() + .25, box.center().z());
-                    String text = c.species().name() + " · " + immune(c.immune()) + health(c.health()) + " · " + time(c.seconds()) + " left"
-                            + (c.own() ? "" : " · other");
+                    String text = c.species().name() + " · " + immune(c.immune())
+                            + (c.health().isPresent() ? health(c.health()) + " · " : "") + time(c.seconds()) + " left"
+                            + (c.own() ? "" : " · other player");
                     shapes.add(new Shape.Label(at, text, color, false, false));
                 }
             }
@@ -250,7 +251,7 @@ public final class RareHighlight implements Feature {
     private record Rows(List<Row> entries) {}
     private record Row(Species species, boolean mine, OptionalLong hp, long left, long immune) {
         Element element() {
-            String prefix = mine ? health(hp) : "Other player";
+            String prefix = !mine ? "Other player" : hp.isPresent() ? health(hp) : "Yours";
             if (immune > 0) return Ui.row(species.name(), "Immune " + immune + "s");
             if (left >= 60) return Ui.row(species.name(), prefix + " · " + time(left) + " left");
             return Ui.row(species.name(), new Span(prefix + " · ", Tone.NEUTRAL.text(), true),

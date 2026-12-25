@@ -600,7 +600,7 @@ public final class Hotf implements Feature {
             var next = plan.next();
             String cost = next.map(c -> c.currency().equals(HotfCosts.TOKEN)
                     ? c.amount() + (c.amount() == 1 ? " token" : " tokens") : (rough ? "~" : "") + compact(c.amount()))
-                    .orElse("?");
+                    .orElse("cost not read");
             boolean unlock = next.filter(c -> c.currency().equals(HotfCosts.TOKEN) && c.amount() <= available).isPresent();
             Span price = new Span(cost, (unlock ? Tone.SUCCESS : tone(plan, balance, learned)).text(), true);
             int levels = Math.min(count, plan.remaining().size());
@@ -653,7 +653,7 @@ public final class Hotf implements Feature {
         long cost = reader.get(CHEAPEST_COST).orElse(-1L);
         rows.add(Ui.row("Whispers", have < 0 ? "unknown" : compact(have), Tone.NEUTRAL));
         if (cost > 0) {
-            rows.add(Ui.row("Next perk", reader.get(CHEAPEST).orElse("?") + " for " + compact(cost),
+            rows.add(Ui.row("Next perk", reader.get(CHEAPEST).orElse("Perk") + " for " + compact(cost),
                     have >= cost ? Tone.SUCCESS : Tone.NEUTRAL));
             if (have >= 0 && have < cost) rows.add(Ui.meter((float) have / cost));
         } else if (reader.get(PERKS).isEmpty()) {

@@ -164,7 +164,7 @@ class CouponsTest {
         game.prices().valuation(Valuation.NPC);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
         text = draw(contents);
-        assertTrue(text.contains("NPC values") && text.contains("Small Frog Treat"), text);
+        assertTrue(text.contains("NPC prices") && text.contains("Small Frog Treat"), text);
         assertFalse(text.contains("Sell coupons"), text);
         assertTrue(values.get(SELL).isEmpty());
         assertEquals(1, events.size());

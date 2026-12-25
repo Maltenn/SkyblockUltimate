@@ -938,7 +938,7 @@ at break-even or better and red for a loss. Clicks are always yours.
   [SkyMart purchases](../features/garden/src/main/resources/data/garden/skymart.csv)
   from [Copper and SkyMart](game/farming-garden.md#copper-and-skymart). The panel names
   the winner. This estimate assumes fractional purchases and ignores unlocks.
-- A missing item price or no quote for awarded Brass shows `?`, leaves the affected
+- A missing item price or no quote for awarded Brass shows **No price**, leaves the affected
   totals unknown and suppresses the tint. Only explicit missing markers count as missing
   materials. Inventory and sacks aren't checked.
 - `garden.visitor_value.highlight_accept` defaults on. Each reward line worth at least
@@ -977,7 +977,7 @@ Two remaining Jacobs mean neither gets marked. Changing barn skin or leaving cle
 the positions. No desk menu or saved profile is needed.
 
 Open an offer to see rare items in red above the status for this Garden session.
-A cyan **First offer** means the head reports zero accepted offers. The card beside
+A cyan **New to you** means the head reports zero accepted offers. The card beside
 the menu says **Do not refuse** and names the rare items. Red highlights Refuse.
 Only the offer valuation feature colours Accept. The warning never blocks either
 button or the NPC. The notice (item and visitor) and ping play once per visitor and item.

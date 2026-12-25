@@ -239,7 +239,7 @@ public final class VisitorWorld implements Feature {
             rows.add(Ui.line(reward.item()));
         }
         boolean rare = !rows.isEmpty();
-        if (entry.firstOffer && settings.get(FIRST_OFFER)) rows.add(rare ? Ui.hint("First offer") : Ui.line("First offer"));
+        if (entry.firstOffer && settings.get(FIRST_OFFER)) rows.add(rare ? Ui.hint("New to you") : Ui.line("New to you"));
         return rare ? Ui.card(Ui.header("Do not refuse"), rows) : Ui.card(rows.toArray(Element[]::new));
     }
 

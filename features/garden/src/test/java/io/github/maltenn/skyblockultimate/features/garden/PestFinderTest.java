@@ -217,7 +217,7 @@ class PestFinderTest {
         assertEquals("3", values.get(GUESS_PLOT).orElseThrow());
         assertEquals("plot", values.get(GUESS_KIND).orElseThrow());
         assertEquals(96L, values.get(GUESS_DISTANCE).orElseThrow());
-        assertTrue(GardenHud.content(values).toString().contains("Plot 3 · 96 blocks"));
+        assertTrue(GardenHud.content(values).toString().contains("Plot 3 · 96 m"));
         assertEquals(6, shapes().size());
         assertFalse(((Shape.Outline) shapes().get(4)).throughWalls());
         assertFalse(((Shape.Label) shapes().get(5)).throughWalls());

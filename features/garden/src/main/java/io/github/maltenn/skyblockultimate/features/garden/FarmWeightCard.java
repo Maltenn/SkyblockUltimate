@@ -43,7 +43,7 @@ record FarmWeightCard(String score, FarmWeightHistory.Gains gains, Source source
                 .placement(Placement.below(Id.of("garden.hud"), 4))
                 .activity(KEY).happening(v -> v.get(KEY).isPresent())
                 .content(v -> v.get(KEY).map(c -> c.render(v.get(HudWidget.EXPANDED).orElse(false))).orElse(Element.EMPTY))
-                .preview(KEY, new FarmWeightCard("~1415.56", new FarmWeightHistory.Gains(.42, 1.1, 2), null))
+                .preview(KEY, new FarmWeightCard("~1,415.56", new FarmWeightHistory.Gains(.42, 1.1, 2), null))
                 .build();
     }
 
@@ -56,11 +56,22 @@ record FarmWeightCard(String score, FarmWeightHistory.Gains gains, Source source
         return Ui.card(Ui.header("Farming weight", Ui.value(score)), rows);
     }
 
-    private static String format(double n) { return round(BigDecimal.valueOf(n)).toPlainString(); }
+    private static String format(double n) { return format(BigDecimal.valueOf(n)); }
+
+    /** Two decimals, with a comma between thousands. */
+    static String format(BigDecimal n) {
+        String text = round(n).toPlainString();
+        int first = n.signum() < 0 ? 1 : 0;
+        int at = text.length() - 6;
+        if (at <= first) return text;
+        var out = new StringBuilder(text);
+        for (; at > first; at -= 3) out.insert(at, ',');
+        return out.toString();
+    }
 
     static FarmWeightCard build(FarmWeightMath score, FarmWeightHistory.Gains gains, List<String> days,
                                 long now, String error) {
-        return new FarmWeightCard((score.complete() ? "" : "~") + round(score.total()), gains,
+        return new FarmWeightCard((score.complete() ? "" : "~") + format(score.total()), gains,
                 new Source(score, days, now, error));
     }
 
@@ -73,9 +84,9 @@ record FarmWeightCard(String score, FarmWeightHistory.Gains gains, Source source
         lines.addAll(score.missing());
         var names = FarmWeightTable.DEFAULT.crops();
         score.weights().entrySet().stream().sorted(Map.Entry.<String, BigDecimal>comparingByValue().reversed())
-                .forEach(row -> lines.add(names.get(row.getKey()) + "  " + round(row.getValue())));
+                .forEach(row -> lines.add(names.get(row.getKey()) + "  " + format(row.getValue())));
         score.bonuses().forEach((part, amount) -> lines.add((part.equals(part.toLowerCase(Locale.ROOT)) ? medals(part) : part)
-                + "  +" + round(amount)));
+                + "  +" + format(amount)));
         score.uncounted().forEach((id, amount) -> {
             if (amount.signum() > 0) lines.add(String.format(Locale.ROOT, "%,d ", amount.longValue()) + names.get(id) + " from pests left out");
         });

@@ -288,7 +288,7 @@ class FetchurTest {
         askedBefore();
         island(MINES);
         inventory(Map.of(0, stack("STAINED_GLASS:4", "", 3)));
-        assertRow("3/20 Yellow Stained Glass?", Tone.NEUTRAL);
+        assertRow("probably 3/20 Yellow Stained Glass", Tone.NEUTRAL);
         chat(NPC + "theyre yellow and see through");
         inventory(Map.of(0, stack("STAINED_GLASS:4", "", 20)));
         assertRow("20/20 Yellow Stained Glass", Tone.SUCCESS);

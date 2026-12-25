@@ -105,6 +105,18 @@ class RareHighlightTest {
     }
 
     @Test
+    void aTagWithoutANumberKeepsTheCardAndTheLabel() {
+        chat(JAWBUS);
+        now = now.plusMillis(500);
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
+                new Facts.SeenEntity(2, Facts.SeenEntity.MOB, null, 2, 64, 0, .6, 2.9),
+                new Facts.SeenEntity(3, Facts.SeenEntity.NAME_TAG, "[Lv100] Lord Jawbus 20 Hits", 2, 67.4, 0, .5, 1.975))));
+        assertEquals("Lord Jawbus · 6m 0s left", ((Shape.Label) shapes().getLast()).text());
+        assertEquals(Ui.card(Ui.row("Lord Jawbus", "Yours · 6m 0s left")), RareHighlight.content(values));
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
+    @Test
     void aFreshThunderSaysHowLongItTakesNoDamage() {
         chat(SeaCreatureCatalog.byKey("thunder").orElseThrow().messages().getFirst());
         game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(

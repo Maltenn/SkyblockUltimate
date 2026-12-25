@@ -20,8 +20,8 @@ class VisitorStockCardTest {
         var ready = new Visitor("Duke", List.of(new Row("Wheat", 3, 4, "", "", 0)), false, false);
         assertEquals(Ui.card(Ui.header("What you have", Ui.chip("Ready", Tone.SUCCESS)),
                 List.of(Ui.row("Wheat", "4/3", Tone.SUCCESS))), VisitorStockCard.panel(ready, 1));
-        assertEquals(Ui.card(Ui.header("Stock", Ui.chip("Missing 1", Tone.WARNING)),
-                List.of(Ui.row("Wheat", "2/3", Tone.WARNING), Ui.hint("Sacks not read"))),
+        assertEquals(Ui.card(Ui.header("What you have", Ui.chip("Missing 1", Tone.WARNING)),
+                List.of(Ui.row("Wheat", "2/3", Tone.WARNING), Ui.hint(VisitorStockCard.NO_SACKS))),
                 VisitorStockCard.panel(new Visitor("Sam", List.of(wheat), false, false), 1));
     }
 
