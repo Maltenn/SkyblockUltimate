@@ -107,7 +107,7 @@ class TreasureChestsTest {
         assertTrue(shapes().stream().noneMatch(this::walls));
         assertEquals(2.0, values.get(NEAREST).orElseThrow());
         advance(50);
-        assertEquals("Treasure chest: 10s left", values.get(ValueKey.of("sbu.alert.line", String.class)).orElseThrow());
+        assertEquals("Treasure chest · 10s left", values.get(ValueKey.of("sbu.alert.line", String.class)).orElseThrow());
         read(2);
         advance(1);
         assertEquals(1, ending.size());

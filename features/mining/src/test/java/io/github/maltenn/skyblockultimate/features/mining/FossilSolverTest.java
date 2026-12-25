@@ -164,7 +164,7 @@ class FossilSolverTest {
         int miss = java.util.stream.IntStream.range(0, 54).filter(i -> (place >> i & 1) == 0).findFirst().orElseThrow();
         show(1L << miss, 7);
         assertEquals(List.of(), marked(FossilSolver.BEST));
-        assertTrue(card().contains("Charges 7") && card().contains("Finish Not possible"), card());
+        assertTrue(card().contains("Charges 7") && card().contains("Finish chance None"), card());
         assertEquals(0L, values.get(FossilSolver.FINISH).orElseThrow());
         assertEquals(List.of(Map.of("charges", 7L, "needed", 8L)), lost);
         show(1L << miss, 7);

@@ -83,12 +83,12 @@ class MiningTest {
         tab("Powders:\n Gemstone: 200");
         String first = plain(MiningHud.content(values));
         assertTrue(first.contains("Mole 47 12k left"), first);
-        assertFalse(first.contains("about"));
+        assertFalse(first.contains("~"));
         later(30);
         assertFalse(plain(MiningHud.content(values)).contains("Mole"));
         tab("Powders:\n Gemstone: 500");
         String measured = plain(MiningHud.content(values));
-        assertTrue(measured.contains("Mole 47 12k left, about"), measured);
+        assertTrue(measured.contains("Mole 47 12k left · ~"), measured);
         tab("Powders:\n Gemstone: 50");
         assertFalse(plain(MiningHud.content(values)).contains("Mole"));
         tab("Powders:\n Gemstone: 12,500");
@@ -192,8 +192,8 @@ class MiningTest {
         assertTrue(harness.services().menuPanels().update(new MenuContents(Optional.of(menu), List.of()),
                 Themes.MODERN, layout).height() > 0);
         assertTrue(panel.contains("Mithril Powder Have 1,500"), panel);
-        assertTrue(panel.contains("Mining Speed 1,234/1,359"), panel); // lore + 5 cubed
-        assertTrue(panel.contains("Mole 50/10,005"), panel);
+        assertTrue(panel.contains("Mining Speed 1,234 · 1,359 to max"), panel); // lore + 5 cubed
+        assertTrue(panel.contains("Mole 50 · 10,005 to max"), panel);
         assertEquals(53, HotmCosts.plan(HotmPerk.read("Efficient Miner", List.of("Level 1/3"))).toMax()); // 17 + 36
     }
 
@@ -385,7 +385,7 @@ class MiningTest {
         sidebar("Cold: -80❄");
         assertEquals(Optional.of(105L), values.get(Cold.LEFT));
         later(5);
-        assertEquals("Cold 80/100 · freeze in ~1m 40s", plain(MiningHud.content(values)));
+        assertEquals("Cold 80/100 · freezes in ~1m 40s", plain(MiningHud.content(values)));
         sidebar("Cold: -60❄");
         assertTrue(values.get(Cold.LEFT).isEmpty());
         later(4);

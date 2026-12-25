@@ -217,7 +217,7 @@ class FossilProfitTest {
             var card = FossilProfit.content(fake);
             assertTrue(card.toString().contains("?"));
             assertTrue(hasTone(card, n > 0 ? Tone.SUCCESS : n < 0 ? Tone.DANGER : Tone.NEUTRAL));
-            assertTrue(hasTone(card, Tone.WARNING));
+            assertFalse(hasTone(card, Tone.WARNING)); // a cost is not a warning
         }
     }
 

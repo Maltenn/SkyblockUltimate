@@ -123,7 +123,7 @@ class MuncherTest {
         assertEquals(500_000.0, get(COST));
         game.prices().bazaar("CLAW_FOSSIL", 412_000, 1);
         chat(CLAW);
-        row("Claw Fossil · 412k", Tone.INFO);
+        row("Claw Fossil · 412k coins", Tone.INFO);
         assertTrue(game.alerts().getLast().endsWith("Fossil Muncher: Claw Fossil · ~412,000 coins"));
         area("Royal Mines");
         assertEquals(Element.EMPTY, MiningHud.content(values));
