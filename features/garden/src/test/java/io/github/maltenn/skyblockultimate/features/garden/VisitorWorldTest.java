@@ -120,7 +120,7 @@ class VisitorWorldTest {
         assertFalse(hidden(6));
         assertEquals(2, game.services().worldShapes().shapes().size());
         show("Space Helmet", "Missing items!");
-        assertEquals(List.of("Waiting", "! Space Helmet !", "First offer"), labels());
+        assertEquals(List.of("Waiting", "Space Helmet", "First offer"), labels());
         assertEquals("Spaceman: Space Helmet", values.get(RARE).orElseThrow());
         assertTrue(panel().contains("Refusing loses it"), panel());
         var overlays = game.services().slotOverlays();
@@ -134,7 +134,7 @@ class VisitorWorldTest {
         assertEquals(1L, values.get(READY_COUNT).orElseThrow());
         assertEquals(List.of(Map.of("name", "Spaceman", "item", "Space Helmet", "reason", "list",
                 "value", -1d)), events);
-        assertEquals(List.of("title Rare reward: Space Helmet · Spaceman",
+        assertEquals(List.of("title Rare reward · Space Helmet · Spaceman",
                 "sound PING"), game.alerts());
         chat("You gave some of the required items!");
         assertTrue(labels().contains("Partial"));
@@ -197,7 +197,7 @@ class VisitorWorldTest {
         settings.set(USE_VALUE, false);
         assertTrue(values.get(RARE).isEmpty());
         settings.set(REWARDS, "Flowering Bouquet");
-        assertTrue(labels().contains("! Flowering Bouquet !"));
+        assertTrue(labels().contains("Flowering Bouquet"));
         assertEquals(1, events.size());
         settings.set(REWARDS, "Brass");
         assertTrue(values.get(RARE).isEmpty());

@@ -26,12 +26,17 @@ final class RareCropCard {
                         + row.since().millis() / 60000 + "m ago"));
             }
         }
-        panel.tiers().forEach(row -> lines.add(counts(row.name() + " drops", row)));
+        panel.tiers().forEach(row -> lines.add(counts(tier(row.name()), row)));
         if (!panel.crops().isEmpty() && panel.crops().getFirst().average() > 0) {
             lines.add(Ui.row("Avg per " + panel.crops().getFirst().name(), GardenHud.compact(panel.crops().getFirst().average()) + " breaks", Tone.ACCENT));
         }
         if (lines.isEmpty()) lines.add(Ui.hint("No rare crops yet"));
         return Ui.card("Rare crops", lines.toArray(Element[]::new));
+    }
+
+    /** "Rare" alone does not say what the number counts; "Pray to RNGesus" is a name of its own. */
+    static String tier(String name) {
+        return name.toLowerCase(java.util.Locale.ROOT).endsWith("rare") ? name + " drops" : name;
     }
 
     private static Element counts(String label, Row row) {

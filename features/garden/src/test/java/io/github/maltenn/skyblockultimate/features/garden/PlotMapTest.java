@@ -138,7 +138,7 @@ class PlotMapTest {
         settings.set(Setting.toggle("garden.plots.enabled", true), false);
         game.kernel().features().refresh();
         tab(4, "5, 11");
-        assertTrue(tiles().get("§bPlot 5").tip().orElseThrow().lore().contains("§7Pests: §c1 or more"));
+        assertTrue(tiles().get("§bPlot 5").tip().orElseThrow().lore().contains("§7Pests: §c1+"));
         assertFalse(tiles().get("§bPlot 6").tip().orElseThrow().lore().toString().contains("Pests"));
     }
 

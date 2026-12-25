@@ -192,7 +192,7 @@ public final class CropFever implements Feature {
         session.coins += value;
         if (session.ledger.active(now)) feverCoins += value;
         session.ledger.drop(tier.charAt(0) + tier.substring(1).toLowerCase(Locale.ROOT), item, amount, now);
-        session.summary = session.ledger.tiers().entrySet().stream().map(e -> e.getKey() + " x" + e.getValue())
+        session.summary = session.ledger.tiers().entrySet().stream().map(e -> e.getKey() + " ×" + e.getValue())
                 .collect(Collectors.joining(", "));
         refresh();
         triggers.fire(Id.of("garden.fever_drop"), Map.of("tier", tier, "item", item, "amount", amount, "value", value));
@@ -242,7 +242,7 @@ public final class CropFever implements Feature {
         if (p.count > 0) rows.add(Ui.row("Breaks per fever", String.format(Locale.US, "%,d", p.outside / p.count)));
         rows.add(Ui.row("Breaks", String.format(Locale.US, "%,d in fever · %,d outside", p.during, p.outside)));
         rows.add(Ui.row("Fever time", Sprays.time(p.seconds)));
-        p.tiers.forEach((tier, total) -> rows.add(Ui.row(tier + " drops", total + (p.count == 0 ? "" :
+        p.tiers.forEach((tier, total) -> rows.add(Ui.row(RareCropCard.tier(tier), total + (p.count == 0 ? "" :
                 String.format(Locale.ROOT, " · %.2f per fever", (double) total / p.count)))));
         if (p.unknown > 0) rows.add(Ui.hint("Unknown fever ×" + p.unknown));
         p.missing.forEach((item, amount) -> rows.add(Ui.row(item + " ×" + amount, "Unpriced", Tone.WARNING)));

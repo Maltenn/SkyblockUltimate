@@ -56,7 +56,7 @@ final class FarmStartCard {
         String crop = v.get(CROP).orElse("");
         var rows = new ArrayList<Element>();
         String trailing = v.get(CARD).orElse("").equals("at_start") ? "At start"
-                : v.get(STOP_DISTANCE).map(d -> d + " m").orElse("");
+                : v.get(STOP_DISTANCE).map(d -> d + " m away").orElse("");
         v.get(STOP_PLOT).ifPresent(plot -> {
             long age = v.get(STOP_AGE).orElse(0L);
             String elapsed = age >= 86400 ? age / 86400 + "d" : age >= 3600 ? age / 3600 + "h"

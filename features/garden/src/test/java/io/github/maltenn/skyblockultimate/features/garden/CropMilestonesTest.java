@@ -122,7 +122,7 @@ class CropMilestonesTest {
         now = now.plusSeconds(10);
         held.set(hoe("a", 530));
         assertEquals(List.of(Map.of("crop", "Wheat", "tier", 2)), alerts);
-        assertEquals("Wheat 40s", values.get(FarmingRate.BEST).orElseThrow());
+        assertEquals("Wheat in 40s", values.get(FarmingRate.BEST).orElseThrow());
         held.set(hoe("b", 10000));
         assertTrue(values.get(FarmingRate.ETA).isEmpty());
         assertTrue(values.get(FarmingRate.CROP_ICON).isEmpty());
@@ -130,7 +130,7 @@ class CropMilestonesTest {
         profile(2);
         assertTrue(values.get(FarmingRate.BEST).isEmpty());
         profile(1);
-        assertEquals("Wheat 40s", values.get(FarmingRate.BEST).orElseThrow());
+        assertEquals("Wheat in 40s", values.get(FarmingRate.BEST).orElseThrow());
         assertEquals(List.of(), harness.errors());
     }
 
@@ -178,14 +178,14 @@ class CropMilestonesTest {
     void fastestUsesIndividualRatesAndLabelsFallback() {
         crops.tab("Wheat 0: 0%");
         crops.tab("Potato 46: MAX");
-        assertEquals("Wheat 2s (default)", crops.best());
+        assertEquals("Wheat in ~2s", crops.best());
         crops.menu("Carrot 0", List.of("Total: 0"));
         crops.harvest("Wheat", 1, 3600);
         crops.harvest("Carrot", 10, 36000);
-        assertEquals("Carrot 9s", crops.best());
+        assertEquals("Carrot in 9s", crops.best());
         crops.harvest("Wheat", 27, 3600);
-        assertEquals("Wheat 2s", crops.best());
+        assertEquals("Wheat in 2s", crops.best());
         crops.tab("Wheat 46: MAX");
-        assertEquals("Carrot 9s", crops.best());
+        assertEquals("Carrot in 9s", crops.best());
     }
 }

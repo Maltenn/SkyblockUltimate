@@ -90,9 +90,9 @@ class RareCropsTest {
         assertEquals(5L, values.get(BONUS_TOTAL).orElseThrow());
         assertEquals(5L, values.get(BONUS_SESSION).orElseThrow());
         String card = RareCropCard.render(values.get(PANEL).orElseThrow()).toString();
-        for (String word : List.of("Cropie", "2 · 2 total", "Bonus drops", "Crazy rare", "Pray to RNGesus",
-                "Avg gap")) assertTrue(card.contains(word), word);
-        assertFalse(card.contains("breaks ago"), "it just dropped");
+        for (String word : List.of("Cropie", "×2 · 2 all time", "Crazy rare drops", "Pray to RNGesus",
+                "Avg per Cropie")) assertTrue(card.contains(word), word);
+        assertFalse(card.contains("Since last"), "it just dropped");
         game.kernel().settings().set(TIERS, false);
         assertTrue(values.get(PANEL).orElseThrow().tiers().isEmpty());
         game.services().triggers().fire(Id.of("garden.rare_crops_reset"), Map.of());
@@ -127,7 +127,7 @@ class RareCropsTest {
         wheat();
         chat("RARE CROP! Squash");
         assertEquals(1L, values.get(SESSION).orElseThrow());
-        assertFalse(RareCropCard.render(values.get(PANEL).orElseThrow()).toString().contains(" total"));
+        assertFalse(RareCropCard.render(values.get(PANEL).orElseThrow()).toString().contains("all time"));
         chat("Profile ID: 12345678-1234-1234-1234-123456789ab1");
         assertEquals(1L, values.get(TOTAL).orElseThrow());
         assertEquals(0L, values.get(BREAKS).orElseThrow());

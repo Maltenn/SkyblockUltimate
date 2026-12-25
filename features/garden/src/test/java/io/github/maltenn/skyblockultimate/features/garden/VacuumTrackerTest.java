@@ -101,7 +101,7 @@ class VacuumTrackerTest {
         held.clear();
         game.kernel().events().post(new InventorySnapshot(Map.of()));
         assertTrue(card().toString().contains("Vacuum not in inventory"));
-        assertEquals(List.of("Vacuum ready · +200 fortune"), lines);
+        assertEquals(List.of("Vacuum ready · +200 Fortune"), lines);
         assertEquals(List.of(Map.of("pests", 444L, "fortune", 200L)), ready);
         assertEquals(List.of("title 4 pests!", "sound BELL"), game.alerts());
 
