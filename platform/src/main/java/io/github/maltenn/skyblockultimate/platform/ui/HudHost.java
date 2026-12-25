@@ -23,6 +23,7 @@ import io.github.maltenn.skyblockultimate.core.ui.anim.Arrival;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.Executor;
@@ -62,6 +63,8 @@ public final class HudHost {
     private Id contextId;
     private long frames;
     private static final Id NEWS = Id.of("sbu.alert.toast");
+    /** The big title in the middle: on a small window it reaches the cards. */
+    private static final Id TITLE = Id.of("sbu.alert");
     private int drawFailures;
     /** UI time for the HUD's motion; shared with the editor and settings screens. */
     private final AnimationClock clock = new AnimationClock();
@@ -208,7 +211,7 @@ public final class HudHost {
             var places = vanilla.at(graphics.guiWidth(), graphics.guiHeight());
             runtime.setKeepClear(vanilla.showing());
             runtime.setReserved(vanilla.reserved());
-            runtime.setCovers(covers(client, card(NEWS), graphics.guiWidth(), graphics.guiHeight()));
+            runtime.setCovers(covers(client, card(NEWS), card(TITLE), graphics.guiWidth(), graphics.guiHeight()));
             // The cards step aside for the tab list and come back softly.
             float back = arrival.of(clock, runtime.theme().number(ThemeTokens.DURATION, 0));
             Painter target = painter.begin(graphics).withEdge(edge);
@@ -223,16 +226,23 @@ public final class HudHost {
         }
     }
 
-    /** The open chat, the dialogue box and news at the top right: cards under them would show through. */
-    private static List<Rect> covers(Minecraft client, Rect news, int width, int height) {
+    /** The open chat, the dialogue box, news at the top right and the big title: cards under them would show through. */
+    private static List<Rect> covers(Minecraft client, Rect news, Rect title, int width, int height) {
         if (client.gui.screen() instanceof ChatScreen) {
             return ChatSheet.places(width, height);
         }
+        List<Rect> out = new ArrayList<>(3);
         Rect box = NpcDialogueHost.place(width, height);
-        if (box == null) {
-            return news == null ? List.of() : List.of(news);
+        if (box != null) {
+            out.add(box);
         }
-        return news == null ? List.of(box) : List.of(box, news);
+        if (news != null) {
+            out.add(news);
+        }
+        if (title != null) {
+            out.add(title);
+        }
+        return out;
     }
 
     /**
