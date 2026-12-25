@@ -50,6 +50,9 @@ All through `api`, never by reading Minecraft or raw text:
   with the same prefix while waiting for the ID.
 - **Sack stock** (`SackStock.STOCK`, `items.sack_stock`) exposes per-profile counts,
   certainty and sack read times through `Values`. A missing entry means unknown.
+- **Profile progress** (`skyblock.xp_tasks`, `skyblock.warp_access`, `skyblock.boss_collections`,
+  `skyblock.crafted_minions`, `skyblock.minion_limit`): see
+  [below](#what-the-profile-did-before-the-mod).
 - **Store** (`SkyblockState` service): the current `Sidebar` (lines, blank-line sections, unparsed
   lines), `TabList` (players, widgets, footer) and open `Menu` (type, title detail, items with
   plain name and lore).
@@ -178,6 +181,20 @@ Verified so far: the keys in `LiveEvidence` (domain/text), from a live recording
 4. Change those patterns to `Confidence.VERIFIED`. `LiveRecordingsTest` fails if a pattern is marked
    verified that no live recording contains, so the label stays honest.
 
+## What the profile did before the mod
+
+`ProgressState` (domain/menu, #96) reads the menus that show old progress. Each page the player opens adds to
+what is known for that profile; a warp hides the values until the profile id is back; nothing is saved to disk.
+
+| Value | From | Holds |
+| --- | --- | --- |
+| `skyblock.xp_tasks` | Ways to Level Up, `Tasks ➜ X`, a task's own page | Per task: XP, maximum, steps done or open, how many steps exist |
+| `skyblock.warp_access` | Fast Travel, `Hub Warps` and the other island pages | Per `/warp` name: open or locked. A warp that says neither stays unknown |
+| `skyblock.boss_collections` | Boss Collections | Count per dungeon boss and Kuudra. Master Mode kills count twice |
+| `skyblock.crafted_minions`, `skyblock.minion_limit` | Crafted Minions, any page | `Crafted minions: 668/798`, `Minion limit: 31/33` |
+
+A step the page does not list (`And 13 more...`) is unknown, never open: `XpTasks.done` answers empty.
+
 ## Guided recording (`/sbu guide`)
 
 The mod lists every pattern that no live recording has confirmed yet, with a hint where to find it
@@ -230,7 +247,7 @@ Recorded on Minecraft 26.4 with a large tour of menus (hub, garden, Crimson Isle
   an unknown widget.
 - `Mage Reputation` and `Barbarian Reputation` are tab widgets on the Crimson Isle.
 - Not read yet (reported, not errors): the garden plot line under the area (`Plot - 12`), the
-  slayer quest section, garden sidebar currencies (`Sowdust`, `Brass`, contest medals), and about
+  slayer quest section, garden sidebar currencies (contest medals), and about
   twenty garden menus (Desk, Configure Plots, SkyMart, Crop Milestones and others).
 
 ## Pattern catalogue
@@ -277,6 +294,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `sidebar.purse` | verified | testkit recordings/live · `Purse: 1,234,567` |
 | `sidebar.bits` | verified | testkit recordings/live · `Bits: 140,965` |
 | `sidebar.copper` | verified | testkit recordings/live · `Brass: 260` |
+| `sidebar.sowdust` | verified | testkit recordings/live · `Sowdust: 116,235,794`. Short while it rises, from SkyHanni ScoreboardPattern.kt: `Sowdust: 30.1M (+798)`, not seen live yet |
 | `sidebar.motes` | verified | testkit recordings/live · SkyHanni 9.8.0 ScoreboardPattern.kt · `Motes: 2,868,062.5 (+10)` |
 | `sidebar.north_stars` | verified | testkit recordings/live · `North Stars: 1,539` |
 | `sidebar.objective` | verified | testkit recordings/live · `Objective` |
@@ -297,6 +315,8 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `mob.combat.vampire_mania` | observed | `MANIA` · Skyblocker ManiaIndicator.java · matched · Retained and tested |
 | `mob.combat.vampire_steak` | observed | `Bloodfiend III 312/1,800❤ ҉`, `☠ Bloodfiend V 580/3,000❤ ҉` · SkyHanni VampireSlayerFeatures.kt (steak-health), Skyblocker StakeIndicator.java · matched · Retained and tested |
 | `mob.combat.atoned_boom` | observed | `Boom!` · SkyHanni DamageIndicatorManager.kt · matched · Retained and tested |
+| `mob.combat.packmaster_state` | observed | `Vulnerable (2s) 1 03:18`, `Vulnerable (5s) Protected (80%) 03:49`, `03:58` · SkyHanni WolfSlayerFeatures.kt (timer-stand) · matched · Icons around the stacks are allowed, not seen |
+| `mob.wolf_chief` | observed | `Warrior Wolf`, `Ranger Wolf`, `Howling Wolf`, `Explosive Wolf` · SkyHanni WolfSlayerFeatures.kt (minion-name) · matched · Domain catalogue. Skull and owner line, but not the boss |
 | `chat.combat.tarantula_hatchlings` | observed | `You need to kill the Broodfather's hatchlings before it can be damaged again!` · SkyHanni SlayerSpiderFeatures.kt · matched · Whole line |
 | `mob.combat.tarantula_sac_shoot` | observed | `SHOOT ME!`, `Shoot me!` · SkyHanni SpiderEggSacHighlighter.kt · matched · Whole tag, case-insensitive |
 | `mob.combat.tarantula_sac_timer` | observed | `5s 1/3`, `12s 3/4` · SkyHanni SpiderEggSacHighlighter.kt · matched · Whole tag, meaning of the a/b numbers unverified |
@@ -486,12 +506,31 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.collection_category` | verified | testkit recordings/live · `Farming Collections` |
 | `menu.collection` | verified | testkit recordings/live · `Carrot Collection` |
 | `menu.bestiary` | verified | testkit recordings/live · `Bestiary`, plus `(1/2) Bestiary ➜ Critter Safari` (SkyHanni BestiaryApi.kt) |
+| `menu.xp_tasks` | verified | testkit recordings/live · `Ways to Level Up`, `Skill Related Tasks`, `Tasks ➜ Core` |
+| `menu.xp_task` | observed | SkyHanni SkyblockGuideHighlightFeature.kt · `Miscellaneous ➜ Abiphone Contac` (long titles arrive cut off) |
+| `menu.catacombs_profile` | observed | Catharsis repo/guis/npc/mort/catacombs_profile/catacombs_profile.json · title only; its lore needs a recording |
+| `menu.commission_milestones` | unverified | no reference · `Commission Milestones` |
+| `lore.progress.task` | verified | testkit recordings/live · `▶ Anita's Shop Upgrades` |
+| `lore.progress.task_xp` | verified | testkit recordings/live · `255/255 XP` |
+| `lore.progress.task_total` | verified | testkit recordings/live · `Total Progress: 100%` |
+| `lore.progress.task_gained` | verified | testkit recordings/live · `XP Gained from Task: 990 XP` |
+| `lore.progress.task_count` | verified | testkit recordings/live · `6 Tasks` |
+| `lore.progress.task_step` | verified | testkit recordings/live · `✔ SkyBlock Hub - Museum` |
+| `lore.progress.task_done` | verified | testkit recordings/live · `You have completed this task!` |
+| `lore.progress.task_open` | observed | SkyHanni SkyblockGuideHighlightFeature.kt · `This task can only be completed once!` |
+| `lore.progress.warp` | verified | testkit recordings/live · `/warp wizard_tower` |
+| `lore.progress.warp_open` | verified | testkit recordings/live · `You are here!` |
+| `lore.progress.warp_locked` | verified | testkit recordings/live · `Warp not unlocked!` |
+| `lore.progress.crafted_minions` | verified | testkit recordings/live · `Crafted minions: 668/798` |
+| `lore.progress.minion_limit` | verified | testkit recordings/live · `Minion limit: 31/33` |
+| `lore.progress.boss_next` | verified | testkit recordings/live · `Progress to Kuudra II: 14%` |
+| `lore.progress.boss_bar` | verified | testkit recordings/live · `22/1k` |
+| `lore.progress.boss_none` | observed | SkyHanni SkyblockGuideHighlightFeature.kt · `Kill this boss once to view collection` |
 | `menu.crafted_minions` | verified | testkit recordings/live · `(1/3) Crafted Minions` |
 | `menu.minion` | verified | testkit recordings/live · `Cobblestone Minion I`, `Inferno Minion 1` · SkyHanni InfernoMinionFeatures.kt |
 | `menu.minion.need_more` | observed | SkyHanni MinionUpgradeHelper.kt · `You need 64 more Enchanted Cobblestone.` |
 | `menu.minion.held_coins` | observed | SkyHanni MinionFeatures.kt updateCoinsPerDay and Skyblocker ChestValue.java · `Held Coins: 151,389` |
 | `chat.minion.hopper_emptied` | observed | SkyHanni MinionFeatures.kt minion.chat.coin-colorless · `You received 3,520,690 coins!` |
-| `chat.minion.picked_up` | observed | SkyHanni MinionFeatures.kt minion.chat.pickup · `You picked up a minion!` |
 | `menu.minion.action_time` | unverified | no reference for menu · `Time Between Actions: 14s`, `12.5s`, `1,013s` (Skysoft items.json item lore) |
 | `menu.minion.fuel_speed` | observed | Skysoft items.json · `Speed multiplier: 20x` |
 | `menu.minion.fuel_specialty` | observed | Skysoft items.json · `Specialty: Nether Wart` |
@@ -507,7 +546,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.create_auction` | observed | SkyHanni HideNotClickableItemsFeature.kt · `Create Auction` |
 | `menu.auction_house` | verified | testkit recordings/live · `Auction House` |
 | `menu.auctions_browser` | verified | testkit recordings/live · `Auctions Browser` |
-| `menu.bank` | verified | testkit recordings/live · `Personal Bank Account` |
+| `menu.bank` | verified | testkit recordings/live · `Personal Bank Account`, `Co-op Bank Account`. On a co-op with both, `Bank` opens first and leads to either (it is a choice, not an account, so it has no type) |
 | `menu.bank_deposit` | verified | testkit recordings/live · `Bank Deposit` |
 | `menu.bank_withdrawal` | verified | testkit recordings/live · `Bank Withdrawal` |
 | `menu.bank_upgrades` | verified | testkit recordings/live · `Bank Account Upgrades` |
@@ -531,7 +570,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.calendar.zoo_day` | observed | SkyHanni CalendarApi.kt · `All day: Traveling Zoo (40h)`, or without a countdown; near days as `(04h 36m 05s)`, from the festival lines of 2026-12-14 |
 | `menu.calendar` | verified | testkit recordings/live · `Calendar and Events` |
 | `menu.stash` | observed | Skyblocker ChestValue.java · `View Stash` |
-| `menu.fast_travel` | verified | testkit recordings/live · `Fast Travel` · Skyblocker FastTravelMenu.java |
+| `menu.fast_travel` | verified | testkit recordings/live · `Fast Travel`, `Hub Warps` · Skyblocker FastTravelMenu.java |
 | `menu.sack` | observed | SkyHanni SackApi.kt / SBO DianaState.kt · `Large Mining Sack`, `Sack of Sacks` |
 | `menu.items.sack_of_sacks` | observed | SkyHanni HideNotClickableItemsFeature.kt and SackApi.kt / SBO DianaState.kt via `menu.sack` · `Sack of Sacks` |
 | `autocomplete.warp` | unverified | no reference · `Command: /warp garden` |
@@ -710,7 +749,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.sacks.hover_more` | observed | SkyHanni SackApi.kt · `and 2 other items` |
 | `chat.fold.travel` | verified | testkit recordings/live; SkyHanni ChatFilter.kt · `Warping you to the Garden...`, `This menu has been throttled! Please slow down...` (seen live), spawn-point and visit notes |
 | `chat.fold.presence` | verified | testkit recordings/live; SkyHanni ChatFilter.kt · `Friend > Name joined.`, `Guild > Name left.`, `You earned 12 GEXP + 6 Event EXP from playing SkyBlock!` (seen live) |
-| `chat.fishing.loot` | observed | SkyHanni FishingProfitTracker.kt, ChatFilter.kt, RareDropMessages.kt, AttributeShardsData.kt · `GOOD CATCH! You found a Fish Bait.`, U+E025 coin, pet and shard catches · `You caught a Raw Fish!`, `GOOD CATCH! You caught 4x Enchanted Raw Fish!`, `GREAT CATCH! You caught 133,431 Coins!` |
+| `chat.fishing.loot` | observed | SkyHanni FishingProfitTracker.kt, ChatFilter.kt, RareDropMessages.kt, AttributeShardsData.kt · `GOOD CATCH! You found a Fish Bait.`, U+E025 coin, pet and shard catches; `You caught x4 Carrot King Shards!` from Feesh ShardsCaughtPublisher.kt · `You caught a Raw Fish!`, `GOOD CATCH! You caught 4x Enchanted Raw Fish!`, `GREAT CATCH! You caught 133,431 Coins!` |
 | `actionbar.health` | verified | testkit recordings/live · `5,580/5,205\ue010` (health and maximum, with Hypixel's glyph) |
 | `actionbar.defense` | verified | testkit recordings/live · `924\ue008` |
 | `actionbar.rift_time` | observed | Skyblocker StatusBarTracker.java, StatusBarTrackerTest.java · `7m32s\ue020 Left`, `45s\ue020 Left`, `7m 32sф Left`, `12m 0sф`. Record glyphs, spacing, suffix, times above an hour, paused colour and visibility, Gunther's race, Colosseum and paused drain rates, and feature activation on `rift`. |
@@ -949,18 +988,18 @@ from the cached stack reader outside the chat and menu replay stream.
 | `menu.quicknav.backpack` | observed | SkyHanni StorageApi.kt |
 | `menu.quicknav.auction_search` | observed | Skyblocker NewYearCakesHelper.java, QuickNavigationConfig.java |
 
-### Magical Power
+### Accessory Power
 
-These keys live in Everyday's `MagicalPowerPatterns`. Record the Your Bags, Accessory Bag
+Called Magical Power before patch 0.26.1. The game mixes both names (0.28), so every pattern reads both. These keys live in Everyday's `MagicalPowerPatterns`. Record the Your Bags, Accessory Bag
 Thaumaturgy and Stats Tuning titles and contents, plus all three chat lines. Check which
 power wording appears and whether dungeon accessories count double in these menus.
 
 | Key | Expected text |
 | --- | --- |
-| `menu.magical_power.total` | observed · `Magical Power: 1,263` or `Accessory Power: 419` on Accessory Bag · SkyHanni MaxwellApi.kt |
+| `menu.magical_power.total` | verified · `Accessory Power: 1,290` on Accessory Bag · live recording 2026-12-14, SkyHanni MaxwellApi.kt (`Accessory Power: 419`) · old name `Magical Power: 1,263` |
 | `menu.magical_power.selected` | observed · `Selected Power: Bloody` · SkyHanni MaxwellApi.kt |
 | `menu.magical_power.locked` | observed · `Requires 250 Redstone Collection!` · SkyHanni MaxwellApi.kt |
-| `menu.magical_power.breakdown_total` | observed · `Total: 419 Magical Power` or `Total: 419 Accessory Power` on Accessories Breakdown · SkyHanni MaxwellApi.kt |
+| `menu.magical_power.breakdown_total` | observed · `Total: 419 Accessory Power`, old name `Total: 419 Magical Power`, on Accessories Breakdown · SkyHanni MaxwellApi.kt |
 | `menu.magical_power.power_selected` | observed · `Power is selected!` as the final lore line · SkyHanni MaxwellApi.kt |
 | `menu.magical_power.tuning_points` | unverified · `Tuning Points: 126` on Stats Tuning |
 | `menu.magical_power.unassigned` | observed · `Unassigned Points: 3!!` on a separate line · Skyblocker StatsTuningAdder.java |
@@ -1142,6 +1181,9 @@ never mob matching. Older recordings simply lack these entries.
 horizontal facing in `health` for `Mobs.blockFacing` (0 north, 1 east, 2 south, 3 west).
 Older recordings leave missing fields null. Both reads are optional.
 
+`render.pet_tag` in `RenderPlan` (observed, SkyHanni PetNametag.kt) matches a pet's floating name: `[Lv99] Ammonite`,
+`[Lv100] Endermite ✦`. A mob's tag goes on with health or hits, or has icons before the name.
+
 ## Foraging plants (#638)
 
 | Pattern | Confidence | Expected text or form |
@@ -1254,7 +1296,7 @@ lore, including blank lines. The Calendar title alone does not verify the lore.
 
 | Key | Example and scope |
 | --- | --- |
-| `tab.election.vote` | verified | live recordings 2026-12-14 and 2026-12-17 · Skyblocker ElectionWidget.java · `Diana: \|\|\|\|\|\|\|\|\|\| (26%)` under Election |
+| `tab.election.vote` | verified | live recordings 2026-12-14 and 2026-12-17 · Skyblocker ElectionWidget.java · `Diana: \|\|\|\|\|\|\|\|\|\| (26%)` under Election; the form without a bar, `Cole: 52.5%`, is not recorded |
 | `menu.calendar.jerry_head` | observed · `Mayor Jerry` or `Jerry` in the calendar menu · SkyHanni ElectionApi.kt |
 | `menu.calendar.jerry_mayor` | unverified · `Current Mayor: Paul` on that head |
 | `menu.calendar.jerry_perks` | observed · `Perkpocalypse Perks:` followed by a recognizable perk such as `Mining Fiesta` · SkyHanni ElectionApi.kt |
@@ -1299,6 +1341,7 @@ slayer line `mob.spawned_by` has the same words, so position tells them apart (`
 `MobReader` and in the feature. The recordings of 2026-12-17 show no name line near any of seven orbs. An orb's tag is
 0.05 to 0.11 blocks over its head, a Black Hole's 2.5 to 2.8. Replacing a Black Hole shows both for one read.
 
+An `entity_look` line holds what one named NPC or boss looks like, once per recording ([skins.md](progression/skins.md)).
 The `entities` recording includes `head` for a stand with a player head and no visible name.
 Its name is the catalogue item ID or `texture:<hash>`. The optional texture field retains the
 hash for resolved heads. Both head and name-tag facts can include `age` in client ticks.
@@ -1928,11 +1971,11 @@ Chat accepts data repository overrides. Sidebar and tab patterns are feature-loc
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `menu.community_upgrade.type` | observed | SkyHanni UpgradeReminder.kt · lore `Account Upgrade` or `Profile Upgrade` |
-| `menu.community_upgrade.duration` | observed | SkyHanni UpgradeReminder.kt · lore `Duration: ` and a length. Its form is not shown there, except `Instant!`. |
-| `menu.community_upgrade.running` | observed | SkyHanni UpgradeReminder.kt, Skyblocker CommunityShopAdder.java · `Currently upgrading!`, `Click to instantly upgrade!` |
-| `menu.community_upgrade.ready`, `.startable` | observed | SkyHanni UpgradeReminder.kt · `Click to claim!`, `Click to start upgrade!` |
-| `chat.community_upgrade.started`, `.claimed` | observed | SkyHanni UpgradeReminder.kt · `You started the <upgrade> upgrade!`, `You claimed the <upgrade> upgrade!` |
+| `items.shop_upgrade.kind` | observed | SkyHanni UpgradeReminder.kt · lore `Account Upgrade` or `Profile Upgrade` |
+| `items.shop_upgrade.duration` | observed | SkyHanni UpgradeReminder.kt · lore `Duration: ` and a length. Its form is not shown there, except `Instant!`. |
+| `items.shop_upgrade.running` | observed | SkyHanni UpgradeReminder.kt, Skyblocker CommunityShopAdder.java · `Currently upgrading!`, `Click to instantly upgrade!` |
+| `items.shop_upgrade.done`, `.startable` | observed | SkyHanni UpgradeReminder.kt · `Click to claim!`, `Click to start upgrade!` |
+| `chat.items.shop_upgrade_started`, `chat.items.shop_upgrade_claimed` | observed | SkyHanni UpgradeReminder.kt · `You started the <upgrade> upgrade!`, `You claimed the <upgrade> upgrade!` |
 | `name_tag.cake_counter.eaten`, `.souls` | observed | SkyHanni CakeCounterFeatures.kt · `Cakes Eaten: 9,453,416`, `Souls Found: 9,341` |
 | `chat.cake_soul` | observed | SkyHanni CakeCounterFeatures.kt · `You found a Cake Soul!` |
 
@@ -1957,6 +2000,9 @@ in the domain pattern catalogue, which currently has no registration hook for fe
 
 | Key | Confidence | Source and plain example |
 | --- | --- | --- |
+| `chat.world.guide_npc` | observed | SkyHanni CrystalNucleusChatFilter.kt · `[NPC] Mort: Good luck.` |
+| `tab.world.guide_skill` | observed | SkyHanni SkillApi.kt skill.tab · ` Farming 35: 12.4%`, ` Farming 60: MAX` |
+| `menu.world.guide_skill` | observed | SkyHanni SkillApi.kt, Your Skills · `Mining LIV` |
 | `chat.world.fairy_soul_new` | observed | Skyblocker FairySouls.java and SkyHanni misc.fairy-souls.new · `SOUL! You found a Fairy Soul!` |
 | `chat.world.fairy_soul_already` | observed | Skyblocker FairySouls.java and SkyHanni misc.fairy-souls.duplicate · `You have already found that Fairy Soul!` |
 | `menu.world.fairy_souls_island` | VERIFIED | live 2026-12 recordings, SkyHanni FastFairySoulsPathfinder.kt misc.fairy-souls.lore · `Fairy Souls: 11/11`, `Fairy Souls: 3/12`, `Fairy Souls: 0/81` |
@@ -1972,13 +2018,18 @@ player is on (80/81 in the Hub, 12/12 in The End, recordings 2026-12-14 and -17)
 | `chat.rift.soul_found` | observed | SkyHanni EnigmaSoulWaypoints.kt — `SOUL! You unlocked an Enigma Soul!` |
 | `chat.rift.soul_count` | unverified | no reference — `You have found 31/52 Souls in the Rift Dimension!` gives `found` and `total`. |
 | `chat.rift.soul_already` | observed | SkyHanni EnigmaSoulWaypoints.kt — `You have already found this Enigma Soul!` |
-| `chat.rift.button_hit` | observed | SkyHanni WoodenButtonsHelper.kt — `You have hit 10/56 of the wooden buttons!` gives `count`. |
-| `chat.rift.buttons_done` | observed | SkyHanni WoodenButtonsHelper.kt — `You've hit all 56 wooden buttons!` |
 | `menu.rift.enigma_souls` | observed | SkyHanni EnigmaSoulWaypoints.kt — `Wyld Woods ➜ Enigma Souls` with optional `zone`. |
 | `menu.rift.soul_item` | observed | SkyHanni EnigmaSoulWaypoints.kt — only `(✔ )Enigma: <name>` items are souls; `✔ Enigma: Tough Bark` gives `name`. A soul is found unless its lore has `✖ Not completed yet!` (`menu.rift.soul_done` removed 2026-12-21). |
 | `menu.rift.soul_missing` | observed | SkyHanni EnigmaSoulWaypoints.kt — `✖ Not completed yet!` anywhere in the lore. |
 
 The import string and CSV are local formats defined by SBU.
+
+## Wooden buttons in the Rift
+
+| Pattern | Confidence | Source and example |
+| --- | --- | --- |
+| `chat.rift.button_hit` | observed | SkyHanni WoodenButtonsHelper.kt rift.area.dreadfarm.buttons.hit · `You have hit 10/56 of the wooden buttons!` gives `hit` and `total` |
+| `chat.rift.button_all` | observed | SkyHanni WoodenButtonsHelper.kt (a whole line, no test line there) · `You've hit all 56 wooden buttons!` gives `total` |
 
 ## Spider's Den relics
 
@@ -2480,7 +2531,7 @@ requires registration in the domain catalogue.
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `name.combat.slayer_fight_timer` | observed | Countdown on your boss in minutes and seconds, such as `02:41`; Packmaster Soul puts its state and stacks in front, `Vulnerable (2s) 1 03:18`. · SkyHanni WolfSlayerFeatures.kt · Record `slayer_fight` |
+| `name.combat.slayer_fight_timer` | observed | Countdown on your boss in minutes and seconds, such as `02:41`; Packmaster Soul puts its state and stacks in front, `Vulnerable (2s) 1 03:18`. · SkyHanni WolfSlayerFeatures.kt · `0:09` and `10:00` not seen, record `slayer_fight` |
 
 ## Auction comparison (#413)
 
@@ -2566,7 +2617,7 @@ Stat points and the unassigned count reuse `menu.slot_label.tuning_stat` and `me
 | `menu.tuning.template_selected` | observed | SkyHanni StatsTuning.kt: `Currently selected!` |
 | `menu.tuning.load_button` | observed | SkyHanni StatsTuning.kt: `Load` |
 | `menu.tuning.button` | observed | SkyHanni StatsTuning.kt, Skyblocker StatsTuningAdder.java: `Stats Tuning` |
-| `menu.accessory_bag.item_power` | unverified | no reference, recording 2026-12-14, `Accessory Power: +19`. Playtest `accessories`. |
+| `menu.accessory_bag.item_power` | verified | live recording 2026-12-14, `Accessory Power: +19`. Playtest `accessories`. |
 | `menu.accessory_bag.slots` | unverified | no reference, recording 2026-12-14, `Current Accessory Bag Slots: 129/142`. Playtest `accessories`. |
 | `menu.accessory_bag.stage` | unverified | no reference, recording 2026-12-14, `Master Game Stage`. Playtest `accessories`. |
 | `menu.accessory_bag.spacer` | unverified | no reference, recording 2026-12-14, 34 spaces in item lore. Playtest `accessories`. |
@@ -2586,7 +2637,7 @@ The selected power comes from `accessory.power`.
 | `menu.power_stones.stat_line` | verified | live recording 2026-12-14 (Select Power Stone) — `+743.93 Crit Damage`; a stat can be negative, `-324 Health` (NotEnoughUpdates-REPO items/VITAMIN_LIFE.json) |
 | `menu.power_stones.tier` | verified | live recording 2026-12-14 (Select Power Stone) — `Master Stone Power`; `Starter Power` has no reference |
 | `menu.power_stones.select_hint` | unverified | No reference — `Click to select power!`. Playtest `power_stones`. |
-| `menu.power_stones.read_mp` | observed | SkyHanni MaxwellApi.kt gui.thaumaturgy.magicalpower (`Total: 419 Accessory Power`) · live recording 2026-12-14 (`You have: 1,263 Magical Power`, Select Power Stone) |
+| `menu.power_stones.read_mp` | observed | SkyHanni MaxwellApi.kt gui.thaumaturgy.magicalpower (`Total: 419 Accessory Power`) · live recording 2026-12-14 (`You have: 1,290 Magical Power`, Select Power Stone) |
 | `menu.power_stones.combat_required` | unverified | No reference — `Combat level required: XXV`, `Combat level required: 15`. Playtest `power_stones`. |
 
 ## Reforge advice (#631)
@@ -2603,7 +2654,7 @@ generic menu type. The current modifier comes from custom data.
 | `chat.reforge.applied` | OBSERVED | SkyHanni ReforgeHelper.kt `reforge.chat.success.colorless`, second alternative |
 | `chat.reforge.wait` | OBSERVED | SkyHanni ReforgeHelper.kt `reforge.chat.fail.colorless`, both cooldown messages |
 | `lore.reforge.can_reforge` | OBSERVED | SkyHanni ItemUtilsTest.kt and Skyblocker ItemUtilsTest.java |
-| `lore.reforge.cost` | UNVERIFIED | no reference. Check `5,000 Coins` in playtest `reforge`. |
+| `lore.reforge.cost` | UNVERIFIED | no reference. Check `500 Coins` (basic, since 0.27.2) and a stone's `100,000 Coins` in playtest `reforge`. |
 
 ## Ice Fill (#423)
 
@@ -2889,7 +2940,7 @@ The counter first reads the custom-data attribute `collected_coins` (SkyHanni
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
 | `world.warp.menu_title` | VERIFIED | live 2026-12 recordings, Skyblocker FastTravelMenu.java — Fast Travel or an island sub-menu such as `Hub Warps` or `Dwarven Mines Warps`, group `island` |
-| `world.warp.menu_command` | VERIFIED | live 2026-12 recordings — Lore containing `/warp castle`, group `id` |
+| `world.warp.menu_command` | VERIFIED | live 2026-12 recordings — First lore line of a warp such as `/warp castle`, group `id` |
 | `world.warp.menu_locked` | VERIFIED | live 2026-12 recordings — `Warp not unlocked!`, `Scroll bought in Dark Auction!`, `Scroll bought from NPC!`; crafted, drops and found lines have no reference |
 | `world.warp.locked` | observed | SkyHanni BurrowWarpHelper.kt — Refusal such as `You haven't unlocked this fast travel destination!` |
 
@@ -3103,7 +3154,7 @@ confidence beside the declaration. Shared entries use the domain catalogue.
 | Key | Reference | Confidence | Result | Change or playtest step |
 | --- | --- | --- | --- | --- |
 | `tab.combat.broodmother` | SkyHanni SpidersDenApi.kt | OBSERVED | matched | Retained and tested |
-| `tab.combat.protector` | SkyHanni TabWidget.kt | OBSERVED | matched | Retained and tested |
+| `tab.combat.protector` | SkyHanni TabWidget.kt | widget line OBSERVED; Disturbed and Agitated VERIFIED (recording 2026-12-17), other stage words UNVERIFIED | matched | Record the widget through the other stages (words from the wiki) |
 | `tab.combat.dragon_state` | SkyHanni TabWidget.kt | OBSERVED | fixed | Recognize standalone spawn and egg headers |
 | `tab.combat.dragon_eyes` | SkyHanni TabWidget.kt | OBSERVED | fixed | Accept the count without /8 |
 | `tab.combat.dragon` | SkyHanni TabWidget.kt | OBSERVED | fixed | Read the type in parentheses |
@@ -3159,6 +3210,7 @@ confidence beside the declaration. Shared entries use the domain catalogue.
 | `chat.combat.summoning_eye` | no reference | UNVERIFIED | no reference | Record `zealots` |
 | `menu.combat.zealots` | Skyblocker EndStatsBestiaryUpdater.java | OBSERVED | matched | Retained and tested |
 | `menu.combat.zealot_kills` | Skyblocker EndStatsBestiaryUpdater.java | OBSERVED | matched | Retained and tested |
+| `mob.combat.special_zealot` | no reference | UNVERIFIED | no reference | Record `zealots` |
 | `mob.combat.zealot_bruiser` | no reference | UNVERIFIED | no reference | Record `zealots` |
 | `mob.combat.zealot` | Skyblocker TheEnd.java | OBSERVED | matched | Retained and tested |
 
@@ -3374,7 +3426,6 @@ The feature reuses the verified `pets` menu type and pet item data for type, tie
 | `chat.combat.protector_risen` | observed | Skyblocker TheEnd.java · `BEWARE - An Endstone Protector has risen!` |
 | `chat.combat.protector_down` | observed | SkyHanni DragonFeatures.kt (protector chat.end.boss) · `ENDSTONE PROTECTOR DOWN!` |
 | `chat.combat.protector_zealots` | observed | SkyHanni DragonFeatures.kt (chat.end.zealot) · `Zealots Contributed: 27/100` |
-| `tab.combat.protector_phase` | unverified (wiki words, no reference reads them) | wiki phase words (docs/game/combat-slayers.md) · SkyHanni TabWidget.kt reads the widget as any text · `Protector: Resting` |
 | `chat.combat.end_your_damage` | observed | SkyHanni DragonFeatures.kt (chat.end.position) · `Your Damage: 88,966 (Position #5)` |
 | `chat.combat.end_damager` | observed | SkyHanni DragonFeatures.kt (chat.end.place) · `1st Damager - [VIP] Jarre07 - 9,659,033` |
 | `sidebar.combat.end_boss_hp` | observed | SkyHanni 9.8.0 ScoreboardPattern.kt (bosshp) · `Protector HP: 4,600,000 ❤` |
@@ -4273,6 +4324,8 @@ and LimboTimeTracker.kt use the server name. No Limbo chat is inferred. Needs re
 | Key | Plain chat examples | Confidence · source |
 | --- | --- | --- |
 | `chat.everyday.kicked` | `You were kicked while joining that server!`, `A kick occurred in your connection, so you were put in the SkyBlock lobby!`, `An exception occurred in your connection, so you were put in the SkyBlock Lobby!` | OBSERVED · SkyHanni SkyBlockKickDuration.kt `misc.kickduration.kicked`, Odin DungeonQueue.kt `kickedJoiningRegex` (first line) |
+| `chat.everyday.bank_moved` | `You have withdrawn 10.5k coins! You now have 991.1M coins in your account!`, `Deposited 15.7M coins! There's now 47.4M coins in the account!` | OBSERVED · SkyHanni ShortenCoins.kt (solo withdrawal), LocalTransactionLedger BankDetection.kt (deposits and co-op wording) |
+| `chat.everyday.bank_interest` | `You have just received 817,420 coins as interest in your co-op bank account!` | OBSERVED · SkyHanni ChatFilter.kt, LocalTransactionLedger BankInterestDetection.kt |
 | `chat.everyday.join_problem` | `There was a problem joining SkyBlock, try again in a moment!` | OBSERVED · SkyHanni SkyBlockKickDuration.kt `misc.kickduration.problemjoining` |
 
 ### Profile net worth
@@ -4503,6 +4556,22 @@ but no example strings, so the examples are ours and each source says "pattern o
 | `lore.island_npcs.set` | observed | `Click to set the location of this NPC!` |
 | `lore.island_npcs.spawn` | observed | `location!`, the last line of a wrapped sentence |
 
+## Collection progress and SkyBlock XP left (#29)
+
+| Key | Status | Source and example |
+| --- | --- | --- |
+| `menu.everyday.collection_name` | verified | recording 2026-12-14 · `Sand VII` |
+| `lore.everyday.collection_next` | verified | recording 2026-12-14 · `Progress to Sand VIII: 57.5%` |
+| `lore.everyday.collection_count` | verified | recording 2026-12-14 · `14,375/25k` |
+| `lore.everyday.collection_total` | verified | recording 2026-12-14 · `Total Collected: 51,304` |
+| `lore.everyday.collection_coop` | verified | recording 2026-12-14 · `Co-op Contributions:` |
+| `lore.everyday.collection_member` | verified | recording 2026-12-14 · `[MVP+] Player15: 1.4M` |
+| `lore.everyday.collection_rewards` | verified | recording 2026-12-14 · `Sand VIII Rewards:` |
+| `menu.everyday.level_tasks` | verified | recording 2026-12-14 · `Tasks ➜ Core` |
+| `lore.everyday.level_task` | verified | recording 2026-12-14 · `▶ Skill Level Up` |
+| `lore.everyday.level_task_xp` | verified | recording 2026-12-14 · `7,580/8,710 XP` |
+| `lore.everyday.level_category` | verified | recording 2026-12-14 · `Progress to Complete Category: 76.7%` |
+
 ### Farming alerts
 
 | Pattern | Confidence | Source · example |
@@ -4510,6 +4579,5 @@ but no example strings, so the examples are ours and each source says "pattern o
 | `tab.garden.visitor_queue_full` | observed | SkyHanni GardenVisitorTimer.kt and our recording of 2026-12-14 · `Queue Full!` |
 | `tab.garden.visitors_locked` | observed | SkyHanni GardenVisitorTimer.kt · `Not Unlocked!` |
 | `tab.garden.pest_cooldown` | observed | SkyHanni PestSpawnTimer.kt · `READY`, `1m 58s`, `1m`, `58s`, `MAX PESTS` (the last also in our recording) |
-| `sidebar.garden.sowdust` | observed | SkyHanni ScoreboardPattern.kt and our live recording · `Sowdust: 116,235,794`, `Sowdust: 30.1M (+798)` |
 | `item.garden.filter_season` | observed | Our recording of 2026-12-14 · `✦ Winter`, `✧ Spring` |
 | `item.garden.filter_perk` | observed | Our recording of 2026-12-14 · `Grants +25 Farming Fortune.`, `Earn +5% Brass from Visitors.` |

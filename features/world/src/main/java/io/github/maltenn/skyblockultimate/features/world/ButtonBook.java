@@ -1,76 +1,104 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
-import io.github.maltenn.skyblockultimate.features.world.ButtonSpots.Spot;
-import io.github.maltenn.skyblockultimate.features.world.SoulCatalog.Pos;
+import io.github.maltenn.skyblockultimate.features.world.ButtonCatalog.Button;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 /**
- * Which wooden buttons the game has counted. The number in chat is the truth: a button is ticked only when a press or a
- * shot of ours goes with a count. Whether Hypixel keeps the count after the Rift is not known, so ours stays for the
- * session and starts over as soon as the game counts lower.
+ * One profile's wooden buttons. The game only says how many are hit, never which. Which ones follows from the clicks,
+ * and a count that does not fit them wins: nobody knows whether Hypixel starts over on a new server.
  */
 final class ButtonBook {
-    static final int TOTAL = 56;
-    /** How long the game may take to answer a press, and how much later than the count a shot button may be seen. */
-    static final long REPLY = 3000, LATE = 1500;
+    /** How long the line of a click may take. */
+    static final long ANSWER_MS = 3000;
 
-    private record Press(long at, boolean clicked) {}
-
-    private final Set<Pos> hit = new HashSet<>();
-    private final Map<Pos, Press> pending = new LinkedHashMap<>();
+    private final TreeSet<Integer> hit = new TreeSet<>();
+    /** Hit because a click brought no line: the game had that one already. */
+    private final Set<Integer> silent = new HashSet<>();
+    private final Map<Integer, Long> clicked = new LinkedHashMap<>();
     private int count;
-    /** Until when a count without a button still looks for the one it was for. */
-    private long owed;
+    private int total = ButtonCatalog.COUNT;
 
     int count() { return count; }
-    boolean complete() { return count >= TOTAL; }
-    /** Counted by the game, but we do not know which. */
-    int unknown() { return complete() ? 0 : Math.max(0, count - hit.size()); }
-    boolean done(Pos button) { return complete() || hit.contains(button); }
-    List<Pos> left(Spot spot) { return spot.buttons().stream().filter(b -> !done(b)).toList(); }
+    int total() { return total; }
+    boolean done() { return count >= total; }
+    /** A click counts at once. */
+    boolean hit(Button button) { return done() || hit.contains(button.index()) || clicked.containsKey(button.index()); }
+    /** Buttons the game counts and we have no place for. */
+    int unknown() { return done() ? 0 : Math.max(0, count - hit.size()); }
 
-    /** @param clicked by hand; otherwise seen pressed in just after a shot of ours, which somebody else may have done */
-    void press(Pos button, boolean clicked, long now) {
-        settle(now);
-        // A click on a ticked one is kept too: the game may be about to start over with it.
-        if (!ButtonSpots.BUTTONS.contains(button) || !clicked && done(button)) return;
-        if (!clicked && now < owed && unknown() > 0) {
-            hit.add(button);
-            owed = 0;
-        } else pending.putIfAbsent(button, new Press(now, clicked));
+    void click(Button button, long now) {
+        if (!hit(button)) clicked.put(button.index(), now);
     }
 
-    void counted(long number, long now) {
-        settle(now);
-        int next = Math.clamp(number, 0, TOTAL);
-        // The same number for a button we have not ticked, while we know all it counted: also a new start.
-        boolean again = next == count && unknown() == 0
-                && pending.entrySet().stream().anyMatch(e -> e.getValue().clicked() && !hit.contains(e.getKey()));
-        if (next < count || again) hit.clear();
-        count = next;
-        owed = 0;
-        if (complete()) {
-            pending.clear();
-            return;
+    /** The game's count after a new one. @return the button that was clicked for it, or 0 */
+    int line(int count, int total) {
+        int button = 0;
+        if (!clicked.isEmpty()) {
+            button = clicked.keySet().iterator().next();
+            clicked.remove(button);
+            hit.add(button);
         }
-        if (unknown() == 0) return;
-        var first = pending.keySet().stream().filter(b -> !hit.contains(b)).findFirst();
-        first.ifPresentOrElse(button -> {
-            pending.remove(button);
-            hit.add(button);
-        }, () -> owed = now + LATE);
+        boolean over = count < this.count;
+        if (hit.size() > count) {
+            hit.removeAll(silent);
+            silent.clear();
+            over |= hit.size() > count;
+        }
+        if (over) {
+            silent.clear();
+            hit.clear();
+            if (button > 0) hit.add(button);
+        }
+        this.count = count;
+        this.total = total;
+        return button;
     }
 
-    /** A click the game says nothing to, while it has counted more than we know: that button was done before. */
-    void settle(long now) {
-        pending.entrySet().removeIf(entry -> {
-            if (now - entry.getValue().at() < REPLY) return false;
-            if (entry.getValue().clicked() && unknown() > 0) hit.add(entry.getKey());
-            return true;
-        });
+    /** A button that is pressed in now, while the game counts one that nobody clicked: a shot. */
+    boolean shot(Button button) { return unknown() > clicked.size() && !hit(button) && hit.add(button.index()); }
+
+    /** Clicks without a line were hit before. @return whether there was one */
+    boolean settle(long now) {
+        var late = clicked.entrySet().stream().filter(e -> now - e.getValue() > ANSWER_MS).map(Map.Entry::getKey).toList();
+        late.forEach(clicked::remove);
+        hit.addAll(late);
+        silent.addAll(late);
+        return !late.isEmpty();
+    }
+
+    /** Clicks that nobody waits for a line of. */
+    void drop(long now) { clicked.values().removeIf(at -> now - at > ANSWER_MS); }
+
+    void all(int total) {
+        clicked.clear();
+        count = this.total = total;
+    }
+
+    String places() { return hit.stream().map(String::valueOf).collect(Collectors.joining(",")); }
+    String counted() { return count + "/" + total; }
+
+    static ButtonBook restore(Optional<String> places, Optional<String> counted) {
+        var book = new ButtonBook();
+        try {
+            String[] pair = counted.orElse("").split("/", -1);
+            if (pair.length != 2) return book;
+            int count = Integer.parseInt(pair[0]), total = Integer.parseInt(pair[1]);
+            if (count < 0 || count > total || total < 1 || total > 999) return book;
+            var hit = new TreeSet<Integer>();
+            for (String index : places.orElse("").split(",")) if (!index.isEmpty()) hit.add(Integer.parseInt(index));
+            if (!hit.isEmpty() && (hit.first() < 1 || hit.last() > ButtonCatalog.COUNT)) return book;
+            book.hit.addAll(hit);
+            book.count = count;
+            book.total = total;
+            return book;
+        } catch (NumberFormatException damaged) {
+            return book;
+        }
     }
 }

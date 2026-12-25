@@ -78,6 +78,11 @@ bacte tentacles > world.rift_bacte
 bacte boss fight > world.rift_bacte
 agaricus cap > world.rift_agaricus
 rift mushroom timer > world.rift_agaricus
+montezuma > world.montezuma
+dead cat detector > world.montezuma
+cat soul pieces rift > world.montezuma
+wooden buttons rift > world.rift_buttons
+button enigma soul > world.rift_buttons
 berberis solver > world.rift_berberis
 wilted berberis farming > world.rift_berberis
 blobbercyst > world.rift_blobbercysts
@@ -109,10 +114,11 @@ rift timer > world.rift_time
 rift zone minimum time > world.rift_time
 temporal pillar > world.rift_pillar
 avoid big enderman in the rift > world.rift_pillar
-wooden buttons soul > world.enigma_souls
+wooden buttons soul > world.rift_buttons
 timite aging > world.rift_timite
 obsolite timer > world.rift_timite
 split or steal cooldown > world.rift_ubik
+highlight vermin > world.rift_vermin
 turbomax vermin vacuum > world.rift_vermin
 spiders silverfish bin rift > world.rift_vermin
 volt lightning strike > world.rift_volt
@@ -137,3 +143,6 @@ spade reminder sound > world.diana_burrows
 shiny pig > world.shiny_pigs
 year of the pig > world.shiny_pigs
 shiny orb > world.shiny_pigs
+beginner tutorial > world.guides
+how to start skyblock > world.guides
+new player guide > world.guides

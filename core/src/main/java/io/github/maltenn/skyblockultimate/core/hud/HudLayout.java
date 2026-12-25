@@ -28,9 +28,7 @@ public final class HudLayout {
     }
 
     public void setHudScale(float value) {
-        // Not a number passes min and max, and then no card can be drawn.
-        if (Float.isNaN(value)) value = 1;
-        hudScale = Math.max(0.25f, Math.min(4f, value));
+        hudScale = Float.isFinite(value) ? Math.max(0.25f, Math.min(4f, value)) : 1f;
         revision++;
     }
 

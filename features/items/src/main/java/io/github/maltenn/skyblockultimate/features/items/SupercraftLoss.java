@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.item.Recipes;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
+import io.github.maltenn.skyblockultimate.api.price.BazaarTax;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
@@ -22,6 +23,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.features.items.SupercraftReading.Reading;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -48,6 +50,7 @@ public final class SupercraftLoss implements Feature, ItemGuard.Guard, Tooltips.
 
     private Settings settings;
     private Prices prices;
+    private BazaarTax tax;
     private Recipes recipes;
     private SkyblockState state;
     private Triggers triggers;
@@ -62,13 +65,14 @@ public final class SupercraftLoss implements Feature, ItemGuard.Guard, Tooltips.
     public void activate(FeatureContext context) {
         settings = context.service(Settings.class);
         prices = context.service(Prices.class);
+        tax = context.service(BazaarTax.class);
         recipes = context.service(Recipes.class);
         state = context.service(SkyblockState.class);
         triggers = context.service(Triggers.class);
-        for (var setting : List.of(MIN_LOSS, MIN_PERCENT, ALLOW, ShoppingList.ITEMS, SupercraftPresets.TARGETS,
-                SellMethod.TAX_PERCENT)) {
+        for (var setting : List.of(MIN_LOSS, MIN_PERCENT, ALLOW, ShoppingList.ITEMS, SupercraftPresets.TARGETS)) {
             context.own(settings.onChange(setting, ignored -> check()));
         }
+        context.own(context.service(Values.class).observe(BazaarTax.PERCENT, ignored -> check()));
         context.on(PricesUpdated.class, ignored -> check());
         context.on(MenuChanged.class, event -> read(event.menu().orElse(null)));
         context.own(context.service(Tooltips.class).addWithShift(context.featureId(), this));
@@ -106,7 +110,7 @@ public final class SupercraftLoss implements Feature, ItemGuard.Guard, Tooltips.
             if (part.have().isPresent() && part.have().getAsLong() / part.perCraft() < crafts) return Optional.empty();
             part.id().ifPresent(id -> parts.merge(id, part.perCraft(), Long::sum));
         }
-        long tax = settings.get(SellMethod.TAX_PERCENT);
+        long tax = this.tax.points();
         String key = reading.itemId().get();
         double result = CraftValue.best(prices, tax, key, (double) crafts * reading.perCraft());
         double materials = CraftValue.materials(prices, tax, parts, crafts);

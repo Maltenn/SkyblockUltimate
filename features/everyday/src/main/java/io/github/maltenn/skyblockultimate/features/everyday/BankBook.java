@@ -134,7 +134,7 @@ final class BankBook {
             tracker.setLabel("main_at", Long.toString(now));
             save("main_limit", mainLimit = limit);
         }
-        Matcher projected = BankPatterns.find(BankPatterns.PROJECTED, information);
+        Matcher projected = BankPatterns.find(BankPatterns.MENU_INTEREST, information);
         double ours = found.interest(coins, small ? BankRules.OWN_SCALE : 1);
         // The projection may be one deposit behind the balance, but never by a lot.
         boolean odd = Math.abs(scale - (small ? BankRules.OWN_SCALE : 1)) > 0.001 || projected != null

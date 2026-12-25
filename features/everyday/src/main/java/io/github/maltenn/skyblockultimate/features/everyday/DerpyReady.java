@@ -51,7 +51,8 @@ public final class DerpyReady implements Feature {
     private SkyblockState state;
     private InstantSource clock;
     private Tracker tracker;
-    private AuctionShelf shelf;
+    /** Its own copy: this works with the auction notices switched off too. */
+    private final AuctionListings listings = new AuctionListings();
 
     @Override
     public void activate(FeatureContext context) {
@@ -68,7 +69,7 @@ public final class DerpyReady implements Feature {
         context.on(MenuChanged.class, e -> e.menu().ifPresent(this::menu));
         state.menu().ifPresent(this::menu);
         context.own(context.service(ChatPatterns.class).on(context.featureId(), AuctionPatterns.SOLD, m -> {
-            if (shelf.sold(m.group("item"))) save();
+            if (listings.sold(m.group("item"), m.number("coins"))) save();
         }));
         context.on(ElectionUpdated.class, ignored -> check());
         context.own(settings.onChange(HOURS, ignored -> check()));
@@ -78,19 +79,17 @@ public final class DerpyReady implements Feature {
     }
 
     private void restore() {
-        shelf = AuctionShelf.decode(tracker.label("auctions").orElse(""));
+        listings.restore(tracker.label("auctions").orElse(""));
     }
 
     private void save() {
-        String next = shelf.encode();
-        if (!tracker.label("auctions").orElse("").equals(next)) tracker.setLabel("auctions", next);
+        tracker.setLabel("auctions", listings.encode());
     }
 
     private void menu(Menu menu) {
         if (AUCTION_MENUS.contains(menu.type()) && tracker.label("trades").isEmpty()) tracker.setLabel("trades", "1");
-        if (!menu.type().equals("manage_auctions") || menu.items().isEmpty()) return;
-        shelf.read(menu, clock.instant().getEpochSecond());
-        save();
+        if (!menu.type().equals("manage_auctions")) return;
+        if (listings.read(menu, clock.instant().getEpochSecond())) save();
     }
 
     private void check() {
@@ -103,7 +102,7 @@ public final class DerpyReady implements Feature {
         if (closer == null) return;
         String year = Integer.toString(term.year());
         String in = SkyblockCalendar.countdown(Duration.ofSeconds(left));
-        long open = shelf.running(now.getEpochSecond());
+        long open = listings.running(now.getEpochSecond());
         String auctions = open + (open == 1 ? " auction" : " auctions") + " still open";
         if (!said("told", year)) {
             tracker.setLabel("told", year);

@@ -76,6 +76,8 @@ public final class SidebarPatterns {
             "sidebar.copper",
             "(?:Brass|Copper): (?<amount>[\\d,]+)(?: \\(.*)?",
             "Brass: 260", "Copper: 3,416", "Copper: 3,436 (+20)");
+    /** Shared with the Garden's Sowdust pace. The whole number is VERIFIED, the short one OBSERVED. */
+    public static final TextPattern SOWDUST = io.github.maltenn.skyblockultimate.api.skyblock.SowdustPatterns.BALANCE;
     /** Source: live recording 2026-12-14; SkyHanni 9.8.0 ScoreboardPattern.kt; VERIFIED */
     public static final TextPattern MOTES = TextPattern.of(
             "sidebar.motes",
@@ -118,6 +120,6 @@ public final class SidebarPatterns {
         catalog.observed("SkyHanni HypixelLocationApi.kt onScoreboardTitle, Skyblocker Utils.java (suffix)", GUEST_TITLE);
         catalog.observed("SBO World.kt", PLAIN_TITLE);
         catalog.observed(REFERENCE, SERVER, DATE, TIME, AREA, AREA_AFTER_TIME, PROFILE_MODE,
-                PURSE, BITS, COPPER, MOTES, NORTH_STARS, OBJECTIVE, FOOTER);
+                PURSE, BITS, COPPER, SOWDUST, MOTES, NORTH_STARS, OBJECTIVE, FOOTER);
     }
 }

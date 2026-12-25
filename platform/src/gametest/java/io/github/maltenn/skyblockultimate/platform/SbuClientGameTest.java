@@ -559,6 +559,8 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             var eye = client.player.getEyePosition().add(look.x * 1.5, look.y * 1.5, look.z * 1.5);
             return mod.services().worldShapes().add(List.of(new Shape.Label(
                     new io.github.maltenn.skyblockultimate.api.world.Vec3(eye.x, eye.y, eye.z), "Hideonleaf",
+                    0xFF55FF55, true, true), new Shape.Label(new io.github.maltenn.skyblockultimate.api.world.Vec3(
+                            eye.x - look.x * 12, eye.y - look.y * 12, eye.z - look.z * 12), "Behind you",
                     0xFF55FF55, true, true)));
         });
         check("a pet's picture is learned from the pet", context.computeOnClient(client -> {
@@ -568,6 +570,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             return learned;
         }));
         context.waitTicks(10);
+        check("a mark behind the player is not built", WorldShapeRenderer.unseen() >= 1);
         frameShot(context, "sbu-gametest-near-label-and-pet");
         context.computeOnClient(client -> {
             near.close();
@@ -1110,6 +1113,13 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         check("the garden's lines keep their words: " + SidebarStyle.report(), SidebarStyle.report().equals("The Garden | 1:20pm ☀  Winter 18th | Plot - 14"
                 + " | Purse: 23,056,953 | Copper: 4,432 | Sowdust: 287,461 | Objective: ⬈ | Claim the Stone Pickaxe"));
         boardShots(context, "garden");
+        context.runOnClient(client -> List.of("hide sowdust", "add Free text")
+                .forEach(line -> check("scoreboard " + line, mod().services().modCommands().run("scoreboard " + line).done())));
+        context.waitTicks(5);
+        check("the scoreboard takes the player's lines: " + SidebarStyle.report(), !SidebarStyle.report().contains("Sowdust")
+                && SidebarStyle.report().contains("Purse: 23,056,953 | ") && SidebarStyle.report().contains("Free text | Copper: 4,432"));
+        boardShots(context, "own-lines");
+        context.runOnClient(client -> mod().services().modCommands().run("scoreboard reset"));
         sidebar(world, SIDEBAR);
         server.runCommand("execute at @p run fill ~-9 ~-1 ~-9 ~9 ~-1 ~9 minecraft:grass_block");
         server.runCommand("execute at @p run fill ~-17 ~ ~-17 ~17 ~6 ~17 minecraft:air");

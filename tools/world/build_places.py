@@ -1,7 +1,10 @@
 """Places for features/world from a SkyHanni-REPO checkout (MIT): Enigma Souls, Spider's Den relics, Mirrorverse routes,
-Hoppity eggs, Blood Effigies, wooden buttons, Wilted Berberis fields, the way down the Deep Caverns, the Dungeon Hub races and the presents in the lobbies. With a Skyblocker checkout (LGPL-3.0-or-later) also the Treasure Hunter's places.
+Hoppity eggs, Blood Effigies, Wilted Berberis fields, the wooden buttons of the West Village, the way down the Deep Caverns, the Dungeon Hub races and the presents in the lobbies. With a Skyblocker checkout (LGPL-3.0-or-later) also the Treasure Hunter's places.
 
 python tools/world/build_places.py <SkyHanni-REPO folder> <its commit> [<Skyblocker folder> <its commit>]
+
+The pieces of Montezuma's soul come from a VolcAddons checkout (MIT):
+python tools/world/build_places.py volcaddons <VolcAddons folder> <its commit>
 """
 import heapq
 import json
@@ -23,8 +26,8 @@ MIRROR = (("lava_maze", "constants/RiftLavaMazeParkour.json", 1, 0),
 
 EGGS = "constants/HoppityEggLocations.json"
 EFFIGIES = "constants/RiftEffigies.json"
-BUTTONS = "constants/rift/RiftWoodenButtons.json"
 BERBERIS = "constants/rift/WiltedBerberisLocations.json"
+BUTTONS = "constants/rift/RiftWoodenButtons.json"
 # SkyHanni's island: our id (api Islands.id) and what its position names start with.
 EGG_ISLANDS = {
     "HUB": ("hub", "hub_"), "THE_FARMING_ISLANDS": ("farming_islands", "farming_"), "THE_PARK": ("the_park", "foraging_"),
@@ -51,6 +54,15 @@ LOBBY = "constants/EventWaypoints.json"
 # The winter the list is for, by the commit that changed it: "Add Present Gift Waypoints 2026 (#892)", 2026-12-07. No place of
 # 2024 or 2025 was used again, so a list is worth nothing in another year. Set this whenever the list is taken over again.
 WINTER = 2026
+
+CATS = "json/catSouls.json"
+# Per place, in the file's order: the zone it names, and what to do there.
+PIECES = (("Wyld Woods", "Under a tree"), ("Rift Gallery", "Press the button by the door"),
+          ("Black Lagoon", "Behind the way into the leech lair"), ("West Village", "On the roof: climb the water"),
+          ("Dreadfarm", "Break the cracked wall: Horsezooka"), ("Otherside", "Beside the alley"),
+          ("Book In A Book", "Click the bookshelf"),
+          ("Living Stillness", "Under the snow: Living Metal suit"),
+          ("Photon Pathway", "Upstairs after the parkour"))
 
 HUNTER = "src/main/java/de/hysky/skyblocker/skyblock/barn/TreasureHunter.java"
 ENCHANTS = "constants/Enchants.json"
@@ -102,18 +114,20 @@ def effigies(source):
         yield ",".join(map(str, (index, *point(position), "SKYHANNI_REPO", "")))
 
 
-def buttons(source):
-    for house, spots in source["houses"].items():
-        for spot in spots:
-            x, y, z = point(spot["position"])
-            # A graph node is the block of the mapper's eyes: the feet are one lower.
-            yield ",".join(map(str, (house.removesuffix("'s"), x, y - 1, z,
-                                     ";".join(" ".join(map(str, point(b))) for b in spot["buttons"]), "SKYHANNI_REPO", "")))
-
-
 def berberis(source):
     for index, field in enumerate(source["field_centers"], 1):
         yield ",".join(map(str, (index, *point(field["position"]), field["count"], "SKYHANNI_REPO", "")))
+
+
+def buttons(source):
+    """The stands are nodes of the island's graph, so at eye height: the feet are one lower."""
+    index = 0
+    for house, spots in source["houses"].items():
+        for spot in spots:
+            x, y, z = point(spot["position"])
+            for position in spot["buttons"]:
+                index += 1
+                yield ",".join(map(str, (index, f"{house} House", x, y - 1, z, *point(position), "SKYHANNI_REPO", "")))
 
 
 def blade(source):
@@ -239,6 +253,29 @@ def hunter(folder, commit):
     file.write_text("\n".join([comment, "hint,place,x,y,z,source,note", *rows]) + "\n", encoding="utf-8", newline="\n")
 
 
+def pieces(source):
+    """Our own short hints: the file's sentences stay out. A profile saves the numbers."""
+    if len(source) != len(PIECES):
+        raise ValueError("The hints no longer fit the places")
+    for index, ((_, zone, _, x, y, z), (theirs, hint)) in enumerate(zip(source, PIECES), 1):
+        if zone != theirs:
+            raise ValueError(f"Place {index} is in {zone} now, its hint is for {theirs}")
+        if "," in zone + hint:
+            raise ValueError(f"A comma does not fit our format: {zone}, {hint}")
+        yield ",".join(map(str, (index, zone, x, y, z, hint, "VOLCADDONS", "")))
+
+
+def montezuma(folder, commit):
+    comment = f"""# VOLCADDONS rows: VolcAddons, https://github.com/volcmc/VolcAddons, {CATS},
+# commit {commit}, MIT, Copyright (c) 2023 Allen Zheng (montezuma.LICENSE.txt).
+# Built by tools/world/build_places.py volcaddons. Not checked live by us.
+# Changed: our own format and hints. Number 7 is the bookshelf that opens the room, not the piece itself.
+# A profile saves these numbers: never change them. Other source: RECORDED (our own)."""
+    rows = pieces(json.loads((Path(folder) / CATS).read_text(encoding="utf-8")))
+    (OUT / "montezuma.csv").write_text("\n".join([comment, "index,zone,x,y,z,hint,source,note", *rows]) + "\n",
+                                       encoding="utf-8", newline="\n")
+
+
 def write(name, path, commit, comment, header, rows):
     lines = [f"SKYHANNI_REPO rows: SkyHanni-REPO, {REPO}, {path},",
              f"commit {commit}, MIT, Copyright (c) 2022 hannibal2 ({name}.LICENSE.txt).",
@@ -274,9 +311,10 @@ def main(folder, commit):
         "Changed: numbered in the file's order. The middle of each field and how many bushes it has; the order is not in the file.",
         "What the player sees in the field replaces it."],
         "index,x,y,z,bushes,source,note", berberis(read(BERBERIS)))
-    write("rift_buttons", BUTTONS, commit, [
-        "Changed: one row for each place to stand at (foot height, one below the file's numbers) with the buttons in reach of it."],
-        "house,x,y,z,buttons,source,note", buttons(read(BUTTONS)))
+    write("wooden_buttons", BUTTONS, commit, [
+        "Changed: one row per button, numbered in the file's order, with the place to stand for it, lowered from the eyes to the feet.",
+        "A profile saves these numbers: never change them. Other source: RECORDED (our own)."],
+        "index,house,stand_x,stand_y,stand_z,x,y,z,source,note", buttons(read(BUTTONS)))
     write("diana_blade_enchants", ENCHANTS, commit, [
         "Changed: only enchantments we chose by effect: Looting, more damage, and Chimera, which copies the pet's stats.",
         "A group holds alternatives: with one of them on the blade the others are not missing."],
@@ -297,6 +335,9 @@ def main(folder, commit):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
-    if len(sys.argv) > 3:
-        hunter(*sys.argv[3:5])
+    if sys.argv[1] == "volcaddons":
+        montezuma(*sys.argv[2:4])
+    else:
+        main(*sys.argv[1:3])
+        if len(sys.argv) > 3:
+            hunter(*sys.argv[3:5])

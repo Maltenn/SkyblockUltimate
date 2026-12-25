@@ -44,11 +44,11 @@ import java.util.function.Consumer;
 /**
  * Skill XP per hour, the next level and a goal the player set (roadmap A4), from the XP gains the action bar shows and
  * the levels in Your Skills. Tracks every skill per profile; the widget shows the skill trained last. Publishes
- * {@code skill.last}, {@code skill.xp_per_hour}, {@code skill.session_xp}, {@code skill.level},
- * {@code skill.next_level_seconds} and, with a goal, {@code skill.goal_level}, {@code skill.goal_xp_left},
- * {@code skill.goal_seconds} and {@code skill.goal_actions_left}. {@code skill.mining.level} is there as soon as it is
- * known, whatever was trained last: the reforge helper asks for it. Fires {@code skill.xp_gained} with {@code skill} and
- * {@code gained}, and {@code skill.goal_reached} with {@code skill} and {@code level}.
+ * {@code skill.last}, {@code skill.xp_per_hour}, {@code skill.session_xp}, {@code skill.level}, for the next level
+ * {@code skill.next_level_seconds}, {@code skill.xp_left} and {@code skill.actions_left}, and, with a goal,
+ * {@code skill.goal_level}, {@code skill.goal_xp_left}, {@code skill.goal_seconds} and {@code skill.goal_actions_left}.
+ * {@code skill.mining.level} is there as soon as it is known, whatever was trained last: the reforge helper asks for it.
+ * Fires {@code skill.xp_gained} with {@code skill} and {@code gained}, and {@code skill.goal_reached} with {@code skill} and {@code level}.
  *
  * <p>The rate belongs to one skill and counts only the time spent on it: a pause, or an hour of another skill, does
  * not lower it.
@@ -68,6 +68,8 @@ public final class SkillTracker implements Feature {
     public static final ValueKey<Long> GOAL_SECONDS = ValueKey.of("skill.goal_seconds", Long.class);
     public static final ValueKey<Long> GOAL_ACTIONS = ValueKey.of("skill.goal_actions_left", Long.class);
     public static final ValueKey<Long> MINING_LEVEL = ValueKey.of("skill.mining.level", Long.class);
+    public static final ValueKey<Long> XP_LEFT = ValueKey.of("skill.xp_left", Long.class);
+    public static final ValueKey<Long> ACTIONS_LEFT = ValueKey.of("skill.actions_left", Long.class);
     static final Id XP_GAINED = Id.of("skill.xp_gained");
     static final Id GOAL_REACHED = Id.of("skill.goal_reached");
     private static final long RATE_AFTER_MS = 20_000;
@@ -95,6 +97,8 @@ public final class SkillTracker implements Feature {
     private ValuePublisher<Long> session;
     private ValuePublisher<Long> level;
     private ValuePublisher<Long> nextLevel;
+    private ValuePublisher<Long> xpLeft;
+    private ValuePublisher<Long> actionsLeft;
     private ValuePublisher<Long> goal;
     private ValuePublisher<Long> goalXp;
     private ValuePublisher<Long> goalSeconds;
@@ -117,6 +121,8 @@ public final class SkillTracker implements Feature {
         session = context.own(values.publish(SESSION));
         level = context.own(values.publish(LEVEL));
         nextLevel = context.own(values.publish(NEXT_LEVEL));
+        xpLeft = context.own(values.publish(XP_LEFT));
+        actionsLeft = context.own(values.publish(ACTIONS_LEFT));
         goal = context.own(values.publish(GOAL));
         goalXp = context.own(values.publish(GOAL_XP));
         goalSeconds = context.own(values.publish(GOAL_SECONDS));
@@ -198,6 +204,8 @@ public final class SkillTracker implements Feature {
                 .preview(PER_HOUR, 1_250_000L)
                 .preview(SESSION, 2_100_000L)
                 .preview(NEXT_LEVEL, 1_080L)
+                .preview(XP_LEFT, 375_000L)
+                .preview(ACTIONS_LEFT, 6_250L)
                 .build()));
         publish(); // what an earlier session or island already read
     }
@@ -231,14 +239,22 @@ public final class SkillTracker implements Feature {
         session.set(Math.round(tracker.session(skill)));
         boolean known = SkillBook.covers(skill) && book.xp(skill) > 0;
         put(level, known ? (long) book.level(skill) : null);
-        put(nextLevel, seconds(known ? toNextLevel() : shownLeft, rate));
+        double toNext = known ? toNextLevel() : shownLeft;
+        double usual = PACES.of(values).getOrDefault(skill, new Pace()).usual();
+        put(nextLevel, seconds(toNext, rate));
+        put(xpLeft, whole(toNext));
+        put(actionsLeft, usual > 0 ? whole(toNext / usual) : null);
         OptionalInt target = known ? book.goal(skill) : OptionalInt.empty();
         double left = target.isPresent() ? book.left(skill, target.getAsInt()) : 0;
         put(goal, left > 0 ? (long) target.getAsInt() : null);
-        put(goalXp, left > 0 ? (long) Math.ceil(left) : null);
+        put(goalXp, whole(left));
         put(goalSeconds, seconds(left, rate));
-        double usual = left > 0 ? PACES.of(values).getOrDefault(skill, new Pace()).usual() : 0;
-        put(goalActions, usual > 0 ? (long) Math.ceil(left / usual) : null);
+        put(goalActions, usual > 0 ? whole(left / usual) : null);
+    }
+
+    /** Rounded up. A sum of totals can be off by a tiny part of one XP. */
+    private static Long whole(double left) {
+        return left > 0 ? (long) Math.ceil(left - 1e-6) : null;
     }
 
     private static void put(ValuePublisher<Long> publisher, Long value) {
@@ -293,6 +309,10 @@ public final class SkillTracker implements Feature {
             rows.add(Ui.itemRow(icon, skill + " XP/h", perHour));
         }
         reader.get(NEXT_LEVEL).ifPresent(s -> rows.add(Ui.row("Next level in", time(s))));
+        if (goal == null) { // with a goal these two count to the goal
+            reader.get(XP_LEFT).ifPresent(n -> rows.add(Ui.row("XP left", Format.shortNumber(n))));
+            reader.get(ACTIONS_LEFT).ifPresent(n -> rows.add(Ui.row("Actions left", Format.shortNumber(n))));
+        }
         rows.add(Ui.row("Session XP", gained, Tone.SUCCESS));
         return Ui.card(Element.EMPTY, rows);
     }

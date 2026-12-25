@@ -184,6 +184,7 @@ Two levels, so that no feature ever parses raw game text.
 ### 5.1 Capture (in `platform`)
 
 Experimental `api.world` signals include read-only `ItemUsed`, client-predicted `BlockBroken` and watched `ParticleSeen` before render limits, with `Particles.available()` for fallback.
+Experimental `api.world.BlockMined(block, position, atMillis)` tells each block the player mined once, whether the client predicts the break or only the server takes away the block being dug (`MinedBlocks` in `domain`; [mining.md](mining.md#mined-blocks)). Use it, not `BlockBroken`, on islands with custom mining.
 Experimental `api.world.EntityAttacked(id, position, atMillis)` observes a local left-click attack at the target's feet. Fabric's attack callback always passes through. Server acceptance is unknown. Failure disables observations and recordings omit attacks.
 
 Experimental `api.world.EntityUsed(id, position, beside, atMillis)` observes a local right click on an entity the same way, with the ids of the four blocks beside its feet (north, east, south, west). One click may arrive twice.

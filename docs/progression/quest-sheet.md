@@ -92,7 +92,8 @@ group). Achievements give **no XP**, only titles and badges (Meeting topics 2, i
 3. An assistant (or anyone with Node 22) runs
    `node tools/quests/convert.mjs quests.csv quests.json`. It prints every problem with its row
    number ("row 7 (Green fingers): "Cooking" is not a skill") and writes nothing until the sheet is
-   clean; warnings (a guessed item id, a generated quest id) do not stop it.
+   clean; warnings (a guessed item id, a generated quest id, an NPC or boss whose look has
+   [not been recorded](skins.md#capturing-looks-with-a-recording-built-2026-12-24-issue-95)) do not stop it.
 4. The output goes to the data repository as `datasets/quests/v1/quests.json`, where CI checks it
    again and every release ships it to players without a mod update. (Adding the `quests` data
    set to SkyblockUltimate-Data is a follow-up issue.)

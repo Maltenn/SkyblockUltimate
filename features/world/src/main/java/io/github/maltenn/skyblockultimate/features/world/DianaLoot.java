@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.price.*;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.TextMatch;
 import io.github.maltenn.skyblockultimate.api.track.*;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -141,7 +142,15 @@ public final class DianaLoot implements Feature {
             if ("dye".equals(fields.get("rarity")) || Boolean.TRUE.equals(fields.get("named_by_item"))) return;
             String id = drops.resolve(prices, fields.getOrDefault("item", "").toString(),
                     fields.getOrDefault("item_id", "").toString());
-            drop(id, count(fields), Boolean.TRUE.equals(fields.get("lootshare")), "chat");
+            drop(id, count(fields), Boolean.TRUE.equals(fields.get("lootshare")), "chat",
+                    Boolean.TRUE.equals(fields.get("doubled")));
+        }));
+        // With the High Class Archfiend Helmet on, a drop is told once its fate is known. This one never was ours.
+        context.own(triggers.listen(Id.of("drop.deleted"), fields -> {
+            if (!active() || !settings.get(DianaMagicFind.RARE)) return;
+            String id = drops.resolve(prices, fields.getOrDefault("item", "").toString(), "");
+            // The dye has its own line below.
+            if (!id.isEmpty() && !id.equals(DianaDrops.DYE)) gambled(id, count(fields), "deleted");
         }));
         context.own(triggers.listen(Id.of("foraging.shard_gained"), fields -> {
             String id = fields.getOrDefault("id", "").toString();
@@ -180,8 +189,17 @@ public final class DianaLoot implements Feature {
         }));
         context.own(chat.on(context.featureId(), DianaLootPatterns.DYE, m -> {
             if (!self.equalsIgnoreCase(m.group("player"))) return;
-            helmet.offer("Mythological Dye", settled -> drop(DianaDrops.DYE, settled.outcome().count(1), false, "chat"));
+            helmet.offer("Mythological Dye", settled -> {
+                if (settled.outcome() != HelmetDrops.Outcome.DELETED)
+                    drop(DianaDrops.DYE, settled.outcome().count(1), false, "chat", settled.outcome() == HelmetDrops.Outcome.DOUBLED);
+                else if (active()) gambled(DianaDrops.DYE, 1, "deleted");
+            });
         }));
+        // When the helmet is on but was not read, the drop is counted already and its line corrects that.
+        context.own(chat.on(context.featureId(), HelmetPatterns.DOUBLED, m -> gamble(m, true)));
+        context.own(chat.on(context.featureId(), HelmetPatterns.DELETED, m -> gamble(m, false)));
+        context.own(chat.on(context.featureId(), HelmetPatterns.DYE,
+                m -> gamble(DianaDrops.DYE, 1, m.group("outcome").equals("DOUBLED"))));
         context.own(chat.on(context.featureId(), DianaLootPatterns.FISH,
                 m -> drop("MYTH_THE_FISH", 1, false, "chat")));
     }
@@ -266,14 +284,22 @@ public final class DianaLoot implements Feature {
         goal();
     }
 
-    private void drop(String id, long count, boolean shared, String source) {
+    private void drop(String id, long count, boolean shared, String source) { drop(id, count, shared, source, false); }
+
+    /** @param doubled the helmet doubled it, which {@code count} already holds */
+    private void drop(String id, long count, boolean shared, String source, boolean doubled) {
         if (!active() || id.isEmpty() || count <= 0) return;
         long now = clock.millis();
-        if (source.equals("chat") || source.equals("shard")) window.chat(id, count, now);
+        if (doubled) {
+            // The halves can come one by one.
+            window.chat(id, count / 2, now);
+            window.chat(id, count / 2, now);
+        } else if (source.equals("chat") || source.equals("shard")) window.chat(id, count, now);
         else if (window.duplicate(id, count, now)) return;
         if (shared && !settings.get(LOOT_SHARE)) return;
         activity(true);
         for (var book : books()) book.add(id, count, shared);
+        if (source.equals("chat") && !doubled) window.booked(id, count, shared, now);
         lastId = id;
         lastCount = count;
         save();
@@ -287,7 +313,28 @@ public final class DianaLoot implements Feature {
                 alerts.line(item + " · " + DianaCrownCard.compact(value) + (prices.valuation() == Valuation.NPC ? " NPC" : ""), 3);
         });
         triggers.fire(Id.of(OUTPUT + "drop"), fields);
+        if (doubled) gambled(id, count / 2, "doubled");
         goal();
+    }
+
+    private void gamble(TextMatch m, boolean doubled) {
+        gamble(drops.resolve(prices, m.group("item").strip(), ""), m.group("count") == null ? 1 : m.number("count"), doubled);
+    }
+
+    private void gamble(String id, long count, boolean doubled) {
+        var drop = window.gamble(id, count, doubled, clock.millis());
+        if (drop == null) return;
+        for (var book : books()) {
+            if (doubled) book.add(id, count, drop.shared());
+            else book.remove(id, count, drop.shared());
+        }
+        save();
+        gambled(id, count, doubled ? "doubled" : "deleted");
+        if (doubled) goal();
+    }
+
+    private void gambled(String id, long count, String result) {
+        triggers.fire(Id.of(OUTPUT + "gamble"), Map.of("item", DianaDrops.title(id), "id", id, "count", count, "result", result));
     }
 
     private void goal() {

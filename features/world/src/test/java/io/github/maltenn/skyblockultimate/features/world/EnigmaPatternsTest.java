@@ -8,10 +8,9 @@ import java.util.List;
 class EnigmaPatternsTest {
     @Test
     void examplesAndCaptures() {
-        assertEquals(8, EnigmaPatterns.ALL.size());
+        assertEquals(6, EnigmaPatterns.ALL.size());
         for (var pattern : EnigmaPatterns.ALL) {
-            // The last button has one fixed sentence.
-            assertTrue(pattern.examples().size() >= (pattern == EnigmaPatterns.BUTTONS_DONE ? 1 : 2));
+            assertTrue(pattern.examples().size() >= 2);
             for (String line : pattern.examples()) assertTrue(pattern.compiled().matcher(line).matches(), line);
         }
         var count = EnigmaPatterns.COUNT.compiled().matcher("You have found 12/60 Souls in the Rift Dimension!");

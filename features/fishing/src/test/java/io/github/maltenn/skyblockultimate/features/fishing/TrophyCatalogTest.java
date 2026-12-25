@@ -23,4 +23,13 @@ class TrophyCatalogTest {
             assertEquals(fish, TrophyCatalog.byName(match.group("fish")).orElseThrow());
         }
     }
+
+    /** docs/game/guides/fishing.md; -1 stands for the two whose chance is not a fixed number. */
+    @Test
+    void baseChances() {
+        var chances = new java.util.TreeMap<Double, Integer>();
+        for (var fish : TrophyCatalog.all()) chances.merge(fish.baseChance(), 1, Integer::sum);
+        assertEquals(java.util.Map.of(-1d, 2, 2d, 4, 4d, 2, 8d, 2, 10d, 1, 15d, 1, 20d, 3, 25d, 2, 30d, 1), chances);
+        assertEquals(4, TrophyCatalog.byKey("volcanic_stonefish").orElseThrow().baseChance());
+    }
 }

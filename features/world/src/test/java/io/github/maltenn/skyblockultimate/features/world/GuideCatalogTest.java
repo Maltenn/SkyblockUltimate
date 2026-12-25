@@ -1,0 +1,110 @@
+package io.github.maltenn.skyblockultimate.features.world;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.skyblock.GuidePatterns;
+import io.github.maltenn.skyblockultimate.features.world.GuideCatalog.Goal;
+import io.github.maltenn.skyblockultimate.features.world.GuideCatalog.Type;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.stream.Collectors;
+import org.junit.jupiter.api.Test;
+
+/** The guides that come with the mod, and what happens to guides that do not read. */
+class GuideCatalogTest {
+    private static final String STEP = "{\"id\":\"a\",\"title\":\"A\",\"text\":[\"Do it\"],\"source\":\"x.md\"}";
+
+    private static String guide(String id, String steps) {
+        return "{\"id\":\"" + id + "\",\"title\":\"T\",\"summary\":\"S\",\"icon\":\"minecraft:book\",\"words\":\"w\",\"steps\":[" + steps + "]}";
+    }
+
+    private static String file(String... guides) { return "{\"format\":1,\"guides\":[" + String.join(",", guides) + "]}"; }
+
+    /** Marc's five, docs/decisions.md 2026-12-19. */
+    @Test
+    void theFiveThatWereAskedForAreThere() throws Exception {
+        assertEquals(List.of("first_days", "skills_collections", "garden", "first_dungeon", "fairy_souls"),
+                GuideCatalog.bundled().stream().map(GuideCatalog.Guide::id).toList());
+        try (var stream = GuideCatalog.class.getResourceAsStream("/data/world/guides.json")) {
+            var wrong = new ArrayList<String>();
+            GuideCatalog.parse(new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8), wrong);
+            assertEquals(List.of(), wrong);
+        }
+    }
+
+    @Test
+    void everyPlaceIsOneTheMapKnows() {
+        for (var guide : GuideCatalog.bundled()) for (var step : guide.steps()) {
+            if (step.at() == null || step.at().kind() == null) continue;
+            assertTrue(AreaPlaces.on(step.at().island()).stream().anyMatch(place -> place.kind() == step.at().kind()
+                    && place.name().equals(step.at().name())), guide.id() + "/" + step.id() + ": " + step.at());
+        }
+    }
+
+    /** A goal nobody can reach would hold a player up. */
+    @Test
+    void everyGoalIsOneTheGameShows() {
+        for (var guide : GuideCatalog.bundled()) for (var step : guide.steps()) {
+            var goal = step.done();
+            if (goal.type() == Type.SKILL) assertTrue(GuidePatterns.TAB_SKILL.compiled()
+                    .matcher(" " + goal.name() + " " + goal.amount() + ": MAX").matches(), step.id());
+            if (goal.type() == Type.ISLAND)
+                assertEquals(goal.name(), io.github.maltenn.skyblockultimate.api.skyblock.Islands.id(goal.name()), step.id());
+        }
+    }
+
+    /** Each fact has its source in our own notes: the file and the heading it stands under. */
+    @Test
+    void everyStepNamesItsSource() throws Exception {
+        Map<String, List<String>> headings = new HashMap<>();
+        for (var guide : GuideCatalog.bundled()) for (var step : guide.steps()) {
+            String[] at = step.source().split("#", 2);
+            var known = headings.get(at[0]);
+            if (known == null) {
+                Path file = Path.of("../../docs/game/guides", at[0]);
+                assertTrue(Files.exists(file), step.id() + ": " + file);
+                known = Files.readAllLines(file).stream().filter(line -> line.startsWith("#")).map(GuideCatalogTest::anchor).toList();
+                headings.put(at[0], known);
+            }
+            assertTrue(known.contains(at[1]), "Step " + guide.id() + "/" + step.id() + " in guides.json names a heading that is gone: "
+                    + step.source() + ". Known: " + known.stream().collect(Collectors.joining(", ")));
+        }
+    }
+
+    private static String anchor(String heading) {
+        return heading.replaceFirst("^#+ ", "").toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9 -]", "").strip().replace(' ', '-');
+    }
+
+    @Test
+    void oneBadGuideDoesNotTakeTheOthersAlong() {
+        var wrong = new ArrayList<String>();
+        var guides = GuideCatalog.parse(file(guide("good", STEP), guide("empty", ""), guide("Bad Id", STEP), guide("good", STEP),
+                guide("twice", STEP + "," + STEP), "7", guide("long", STEP.replace("Do it", "x".repeat(43))),
+                guide("place", STEP.replace("\"source\"", "\"at\":{\"island\":\"hub\",\"kind\":\"planet\",\"name\":\"X\"},\"source\"")),
+                guide("last", STEP)), wrong);
+        assertEquals(List.of("good", "last"), guides.stream().map(GuideCatalog.Guide::id).toList());
+        assertEquals(7, wrong.size(), wrong.toString());
+    }
+
+    /** Data of a later version: what we cannot check the player ticks off. */
+    @Test
+    void anUnknownGoalIsTickedOffByHand() {
+        var guides = GuideCatalog.parse(file(guide("new", STEP.replace("\"source\"", "\"done\":{\"type\":\"pet_score\",\"amount\":5},\"source\""))),
+                new ArrayList<>());
+        assertEquals(Goal.BY_HAND, guides.getFirst().steps().getFirst().done());
+    }
+
+    @Test
+    void noFileAtAllIsNoGuides() {
+        for (String bad : List.of("", "[]", "{", "{\"format\":2,\"guides\":[]}", "{\"format\":1}")) {
+            var wrong = new ArrayList<String>();
+            assertEquals(List.of(), GuideCatalog.parse(bad, wrong), bad);
+            assertEquals(1, wrong.size(), bad);
+        }
+    }
+}

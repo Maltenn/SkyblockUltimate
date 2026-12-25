@@ -16,12 +16,16 @@ import java.util.function.Predicate;
  * bought or put away never does.
  */
 final class FishingCosts {
-    static final String COST = "cost";
+    static final String BAIT_USED = "bait_used";
+    static final String BAIT_COST = "bait_cost";
+    /** Everything but bait. */
+    static final String OTHER_COST = "other_cost";
     static final String UNPRICED = "cost_unpriced";
     private static final int PREVIEW_SLOT = 8;
     /** Hypixel takes one or two at once; anything larger was moved. */
     private static final int MAX_STEP = 4;
-    private static final long PREVIEW_MS = 60_000, REFUND_MS = 10_000, IN_USE_MS = 180_000;
+    /** Bait goes with the cast and comes back when that cast caught nothing, which can take a while. */
+    private static final long PREVIEW_MS = 60_000, REFUND_MS = 60_000, IN_USE_MS = 180_000;
     private static final int LOSS_AFTER = 100;
 
     private record Preview(String id, long left, int stack) {}
@@ -129,8 +133,9 @@ final class FishingCosts {
         baitAt = clock.millis();
         refundable = Math.min(MAX_STEP, refundable + count);
         String name = BaitReadings.name(id);
+        tracker.add(BAIT_USED, count);
         tracker.add("used." + name, count);
-        spend(id, name, count);
+        spend(id, name, count, BAIT_COST);
     }
 
     /** Bait that was not spent comes back. Returns how many of these are that. */
@@ -140,10 +145,11 @@ final class FishingCosts {
         if (back <= 0) return 0;
         refundable -= back;
         String name = BaitReadings.name(id);
+        tracker.add(BAIT_USED, -back);
         tracker.add("used." + name, -back);
         double coins = Math.min(back * price(id), tracker.session("cost." + name));
         if (coins > 0) {
-            tracker.add(COST, -coins);
+            tracker.add(BAIT_COST, -coins);
             tracker.add("cost." + name, -coins);
         } else if (tracker.session(UNPRICED) >= back) {
             tracker.add(UNPRICED, -back);
@@ -151,13 +157,18 @@ final class FishingCosts {
         return back;
     }
 
+    /** Something other than bait. */
     void spend(String id, String name, long count) {
+        spend(id, name, count, OTHER_COST);
+    }
+
+    private void spend(String id, String name, long count, String counter) {
         double unit = price(id);
         if (unit <= 0) {
             tracker.add(UNPRICED, count);
             return;
         }
-        tracker.add(COST, count * unit);
+        tracker.add(counter, count * unit);
         tracker.add("cost." + name, count * unit);
     }
 
@@ -165,6 +176,24 @@ final class FishingCosts {
     private double price(String id) {
         if (prices.valuation() == Valuation.NPC || TrophyInventory.fillet(id) > 0) return loot.value(id);
         return prices.bazaarBuy(id).orElseGet(() -> FishingProfit.price(prices, id));
+    }
+
+    double session() {
+        return Math.max(0, tracker.session(BAIT_COST)) + tracker.session(OTHER_COST);
+    }
+
+    double total() {
+        return Math.max(0, tracker.total(BAIT_COST)) + tracker.total(OTHER_COST);
+    }
+
+    double perHour() {
+        return Math.max(0, tracker.perHour(BAIT_COST)) + tracker.perHour(OTHER_COST);
+    }
+
+    /** Whether a cost of 0 is one that came back, and not a session that just began. */
+    static boolean counted(Tracker tracker) {
+        var counters = tracker.sessionCounters();
+        return counters.contains(BAIT_COST) || counters.contains(OTHER_COST);
     }
 
     /** Loot counts for the bait in use. */

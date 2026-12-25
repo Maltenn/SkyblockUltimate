@@ -215,10 +215,10 @@ final class BlockScan {
         try {
             int before = seen.size();
             if (mob.getMainHandItem().getItem() instanceof BlockItem item) {
-                capture(mob, item.getBlock(), SeenEntity.CARRIED_BLOCK, ids, seen);
+                capture(mob, item.getBlock(), SeenEntity.CARRIED_BLOCK, (double) mob.getYRot(), ids, seen);
             }
             if (seen.size() == before && mob.getOffhandItem().getItem() instanceof BlockItem item) {
-                capture(mob, item.getBlock(), SeenEntity.CARRIED_BLOCK, ids, seen);
+                capture(mob, item.getBlock(), SeenEntity.CARRIED_BLOCK, (double) mob.getYRot(), ids, seen);
             }
         } catch (RuntimeException | LinkageError failure) {
             held = false;
@@ -231,9 +231,15 @@ final class BlockScan {
     }
 
     private static void capture(LivingEntity entity, Block block, String kind, Set<String> ids, List<SeenEntity> seen) {
+        capture(entity, block, kind, null, ids, seen);
+    }
+
+    private static void capture(LivingEntity entity, Block block, String kind, Double yaw, Set<String> ids,
+            List<SeenEntity> seen) {
         String name = id(block);
         if (ids.contains(name)) {
-            seen.add(new SeenEntity(entity.getId(), kind, name, entity.getX(), entity.getY(), entity.getZ(), 0, 0));
+            seen.add(new SeenEntity(entity.getId(), kind, name, entity.getX(), entity.getY(), entity.getZ(), 0, 0,
+                    null, null, yaw, null));
         }
     }
 

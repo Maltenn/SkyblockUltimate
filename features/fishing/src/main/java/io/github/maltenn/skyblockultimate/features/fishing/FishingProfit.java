@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.FishingPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.HelmetDrops;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
@@ -52,10 +53,14 @@ import java.util.stream.Collectors;
 /** Price at catch time. Never revalue old sessions when the market moves. */
 final class FishingProfit {
     private static final Id VALUABLE = Id.of("fishing.valuable_catch");
-    private static final String COINS = "coins";
+    static final Id TRACKER = Id.of("fishing_profit");
+    static final String COINS = "coins";
+    static final String BAIT_USED = FishingCosts.BAIT_USED;
+    static final String BAIT_COST = FishingCosts.BAIT_COST;
     private static final String UNPRICED = "npc_unpriced";
     /** A sea creature's drops can reach the inventory well after the rod did its part. */
     private static final Duration FISHED = Duration.ofSeconds(30);
+    private static final Duration WINDOW = Duration.ofSeconds(2);
     private static final Duration REELED = Duration.ofSeconds(12);
     private static final Duration BAIT = Duration.ofSeconds(10);
     private static final Duration THROWN = Duration.ofSeconds(2);
@@ -125,7 +130,11 @@ final class FishingProfit {
     private final FishingLoot loot;
     private final FishingCosts costs;
     private final SkyblockState state;
-    private final ValuePublisher<Long> gross;
+    private final ValuePublisher<Long> net;
+    private final ValuePublisher<Long> netRate;
+    private final ValuePublisher<Long> netTotal;
+    private final ValuePublisher<Long> baitCost;
+    private final ValuePublisher<Long> baitUsed;
     private final ValuePublisher<Long> cost;
     private final ValuePublisher<Long> costRate;
     private final ValuePublisher<Long> costUnpriced;
@@ -142,7 +151,9 @@ final class FishingProfit {
     private final ValuePublisher<Long> unpriced;
     private final Runnable activity;
     private double ranked = -1;
+    /** What only chat (positive) or only the inventory (negative) told so far. */
     private final Map<String, Long> unmatched = new HashMap<>();
+    private Instant matched = Instant.MIN;
     private Instant until = Instant.MIN;
     private record Spawn(String name, Instant expires) {}
     private final ArrayDeque<Spawn> pending = new ArrayDeque<>();
@@ -150,6 +161,7 @@ final class FishingProfit {
     private final Mobs mobs;
     private Subscription watch;
     private boolean cast;
+    private final HelmetDrops helmet;
 
     FishingProfit(FeatureContext context, Runnable activity) {
         this.activity = activity;
@@ -157,7 +169,7 @@ final class FishingProfit {
         context.own(this::stopWatching);
         context.on(MobsUpdated.class, this::deaths);
         prices = context.service(Prices.class);
-        tracker = context.service(Trackers.class).tracker(Id.of("fishing_profit"));
+        tracker = context.service(Trackers.class).tracker(TRACKER);
         clock = context.service(InstantSource.class);
         triggers = context.service(Triggers.class);
         settings = context.service(Settings.class);
@@ -171,7 +183,11 @@ final class FishingProfit {
         recipes = context.service(Recipes.class);
         loot = new FishingLoot(prices, upgrades(context));
         costs = new FishingCosts(tracker, prices, loot, clock);
-        gross = context.own(values.publish(FishingTracker.GROSS));
+        net = context.own(values.publish(FishingTracker.NET));
+        netRate = context.own(values.publish(FishingTracker.NET_PER_HOUR));
+        netTotal = context.own(values.publish(FishingTracker.NET_TOTAL));
+        baitCost = context.own(values.publish(FishingTracker.BAIT_COST));
+        baitUsed = context.own(values.publish(FishingTracker.BAIT_USED));
         cost = context.own(values.publish(FishingTracker.COSTS));
         costRate = context.own(values.publish(FishingTracker.COSTS_PER_HOUR));
         costUnpriced = context.own(values.publish(FishingTracker.COSTS_UNPRICED));
@@ -181,17 +197,21 @@ final class FishingProfit {
         lifetime = context.own(values.publish(FishingTracker.LIFETIME));
         top = context.own(values.publish(FishingTracker.TOP));
         unpriced = context.own(values.publish(FishingTracker.UNPRICED));
-        context.own(context.service(ChatPatterns.class).on(context.featureId(), FishingPatterns.CATCH, this::chat));
-        context.own(context.service(ChatPatterns.class).on(context.featureId(), FishingPatterns.MOBY, match -> {
+        context.own(settings.onChange(FishingTracker.BAIT_COSTS, ignored -> publish()));
+        ChatPatterns chat = context.service(ChatPatterns.class);
+        context.own(chat.on(context.featureId(), FishingPatterns.CATCH, this::chat));
+        context.own(chat.on(context.featureId(), AreaPatterns.DROP, this::drop));
+        context.own(chat.on(context.featureId(), FishingPatterns.MOBY, match -> {
             costs.spend("MOBY_DUCK_COLLECTOR_EDITION", "Moby-Duck", 1);
             publish();
         }));
-        context.own(context.service(ChatPatterns.class).on(context.featureId(), StashPatterns.FROM,
+        context.own(chat.on(context.featureId(), StashPatterns.FROM,
                 match -> loot.id(match.group("item").strip()).ifPresent(this::unstashed)));
         context.scheduler().every(1, () -> {
             if (!made.isEmpty()) settle(false);
         });
         context.on(InventorySnapshot.class, inventory -> {
+            forget();
             if (costs.snapshot(inventory, fished(BAIT), id -> unmatched.getOrDefault(id, 0L) > 0)) publish();
         });
         context.on(ItemGained.class, this::pickup);
@@ -224,6 +244,7 @@ final class FishingProfit {
                 window();
             }
         });
+        helmet = HelmetDrops.open(context);
     }
 
     private static ItemUpgrades upgrades(FeatureContext context) {
@@ -296,9 +317,21 @@ final class FishingProfit {
         return clock.instant().isBefore(until);
     }
 
+    private void forget() {
+        if (inWindow() || since(matched, WINDOW)) return;
+        // A creature's drop can still arrive long after its RARE DROP! line.
+        boolean waiting = since(matched, FISHED);
+        unmatched.entrySet().removeIf(entry -> !waiting || entry.getValue() <= 0 || !late(entry.getKey()));
+    }
+
+    /** Whether it may come well after the bobber did. */
+    private static boolean late(String key) {
+        return FishingLoot.kind(key).filter(k -> k == FishingLoot.Kind.DROP || k == FishingLoot.Kind.GEAR).isPresent();
+    }
+
     void window() {
-        if (!inWindow()) unmatched.clear();
-        until = clock.instant().plusSeconds(2);
+        forget();
+        until = clock.instant().plus(WINDOW);
         kept.reeled = clock.instant();
         activity.run();
     }
@@ -309,12 +342,36 @@ final class FishingProfit {
         long count = match.group("count") != null ? match.number("count")
                 : match.group("suffix") != null ? match.number("suffix") : 1;
         if (count <= 0 || count > Integer.MAX_VALUE) return;
+        // A lasso or a net says "You caught a Birries Shard!" too. Only what the rod brought up is fishing.
+        boolean shards = name.endsWith(" Shards");
+        if ((shards || name.endsWith(" Shard")) && !match.text().contains(" CATCH! ") && !inWindow() && !hasSpawn()) return;
         window();
         if (name.equalsIgnoreCase("Coins")) {
             credit("Coins", (int) count, 1);
-        } else {
-            loot.id(name).ifPresent(id -> item(id, name, (int) count, true));
+        } else if (!FishingLoot.petName(name)) { // The pet itself says its rarity.
+            // "You caught x2 Loch Emperor Shards!"
+            String one = shards ? name.substring(0, name.length() - 1) : name;
+            loot.id(one).ifPresent(id -> item(id, one, (int) count, true));
         }
+    }
+
+    /** "RARE DROP! Thunder Shard" goes to the Hunting Box, and some drops go to a sack without a word in its summary. */
+    private void drop(TextMatch match) {
+        if (!inWindow() && !hasSpawn()) return;
+        long count = match.group("count") == null ? 1 : match.number("count");
+        String name = match.group("item").strip();
+        if (count <= 0 || count > 1_000) return;
+        if (FishingLoot.petName(name)) {
+            window(); // The pet itself says its rarity.
+            return;
+        }
+        String key = loot.id(name).filter(id -> FishingLoot.kind(id).isPresent()).orElse(null);
+        if (key == null) return;
+        window();
+        helmet.offer(name, settled -> {
+            long got = settled.outcome().count(count);
+            if (got > 0) item(key, name, (int) got, true);
+        });
     }
 
     /** The TROPHY FISH! line names the catch wherever it ends up, in the inventory or a sack. */
@@ -327,22 +384,27 @@ final class FishingProfit {
     private void pickup(ItemGained gain) {
         int count = costs.gained(gain.priceKey(), gain.count());
         if (count <= 0) return;
+        forget();
         String key = TrophyInventory.id(gain.id()).orElse(gain.priceKey());
+        if (FishingLoot.kind(key).isEmpty() && FishingLoot.kind(gain.id()).isPresent()) key = gain.id();
         if (since(kept.stash.getOrDefault(key, Instant.MIN), UNSTASHED)) return;
         if (BaitReadings.bait(gain.id()) && unmatched.getOrDefault(key, 0L) <= 0) {
             long back = costs.refund(gain.id(), count);
             if (back > 0) {
                 // A catch line that still names it must not count it a second time.
                 unmatched.merge(key, -back, Long::sum);
+                matched = clock.instant();
                 count -= (int) back;
                 publish();
                 if (count <= 0) return;
             }
         }
-        var kind = FishingLoot.kind(key);
-        if (kind.isEmpty() && !unmatched.containsKey(key)) return;
-        boolean drop = kind.filter(k -> k == FishingLoot.Kind.DROP || k == FishingLoot.Kind.GEAR).isPresent();
-        if (!inWindow() && !(drop && fished(FISHED))) return;
+        if (FishingLoot.kind(key).isEmpty()) {
+            // Returned bait and the one shown beside the rod look like a catch: only what a line named is one.
+            count = Math.clamp(unmatched.getOrDefault(key, 0L), 0, count);
+            if (count == 0) return;
+        }
+        if (!inWindow() && !(late(key) && fished(FISHED))) return;
         var sources = Compacting.sources(recipes, key);
         // A catch line that names it says that it is no compactor's work.
         if (sources.isEmpty() || unmatched.getOrDefault(key, 0L) > 0) item(key, gain.name(), count, false);
@@ -388,6 +450,8 @@ final class FishingProfit {
 
     // Positive = reported only by chat, negative = only inventory. Match partial stacks either way.
     private void item(String key, String name, int count, boolean chat) {
+        forget();
+        matched = clock.instant();
         long before = unmatched.getOrDefault(key, 0L);
         int covered = Math.clamp(chat ? -before : before, 0, count);
         unmatched.put(key, before + (chat ? count : -count));
@@ -537,16 +601,29 @@ final class FishingProfit {
 
     void publish() {
         hasSpawn();
-        gross.set(Math.round(tracker.session(COINS)));
-        cost.set(Math.round(tracker.session(FishingCosts.COST)));
-        costRate.set(Math.round(tracker.perHour(FishingCosts.COST)));
-        costUnpriced.set(Math.round(tracker.session(FishingCosts.UNPRICED)));
+        boolean counted = settings.get(FishingTracker.BAIT_COSTS);
+        if (counted) {
+            cost.set(Math.round(costs.session()));
+            costRate.set(Math.round(costs.perHour()));
+            costUnpriced.set(Math.round(tracker.session(FishingCosts.UNPRICED)));
+            baitCost.set(Math.round(tracker.session(BAIT_COST)));
+            baitUsed.set(Math.round(tracker.session(BAIT_USED)));
+        } else {
+            cost.clear();
+            costRate.clear();
+            costUnpriced.clear();
+            baitCost.clear();
+            baitUsed.clear();
+        }
         // With a catch of unknown value there may be no loss at all.
-        var losing = tracker.session(UNPRICED) > 0 ? Optional.<FishingCosts.Loss>empty() : costs.loss();
+        var losing = !counted || tracker.session(UNPRICED) > 0 ? Optional.<FishingCosts.Loss>empty() : costs.loss();
         losing.ifPresentOrElse(l -> loss.set(l.bait() + " -" + compact(l.coins())), loss::clear);
-        profit.set(Math.round(tracker.session(COINS) - tracker.session(FishingCosts.COST)));
-        rate.set(Math.round(tracker.perHour(COINS) - tracker.perHour(FishingCosts.COST)));
-        lifetime.set(Math.round(tracker.total(COINS) - tracker.total(FishingCosts.COST)));
+        profit.set(Math.round(tracker.session(COINS)));
+        rate.set(Math.round(tracker.perHour(COINS)));
+        lifetime.set(Math.round(tracker.total(COINS)));
+        net.set(Math.round(tracker.session(COINS) - (counted ? costs.session() : 0)));
+        netRate.set(Math.round(tracker.perHour(COINS) - (counted ? costs.perHour() : 0)));
+        netTotal.set(Math.round(tracker.total(COINS) - (counted ? costs.total() : 0)));
         unpriced.set(Math.round(tracker.session(UNPRICED)));
         if (ranked == tracker.session(COINS)) return;
         ranked = tracker.session(COINS);

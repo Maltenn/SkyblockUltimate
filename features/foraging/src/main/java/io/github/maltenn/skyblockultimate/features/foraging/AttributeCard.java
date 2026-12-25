@@ -26,6 +26,7 @@ final class AttributeCard {
                 lines.add(Ui.row("To max", coins + plan.shardsToMax() + " shards", Tone.ACCENT));
             }
             if (plan.ready() > 0) lines.add(Ui.row("In box", plan.ready() + " ready", Tone.SUCCESS));
+            if (plan.coming() > 0) lines.add(Ui.row("On order", plan.coming() + " levels", Tone.SUCCESS));
             int count = 0;
             for (var row : plan.ranked()) {
                 if (count++ >= limit || lines.size() >= (hint.isEmpty() ? 8 : 7)) break;
@@ -75,6 +76,7 @@ final class AttributeCard {
             }
             if (e.toMax() > 0) lines.add(Ui.row("Max", e.toMax() + purchase(row.buyMax(), row.costMax())));
         }
+        if (row.ordered() > 0) lines.add(Ui.row("On order", number(row.ordered())));
         if (row.unit() > 0) lines.add(Ui.row("Price", number(Math.round(row.unit()))));
         if (!e.enabled().orElse(true)) lines.add(Ui.hint("off"));
         if (island != null && !e.maxed()) lines.addAll(ShardCatalog.rows(e.id(), island, 3));

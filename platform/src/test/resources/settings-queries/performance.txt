@@ -22,6 +22,7 @@ sword too big > performance.held_item
 tool keeps bobbing > performance.held_still
 reequip animation > performance.held_still
 hide other players > performance.limits
+hide other players pets > performance.limits
 damage numbers > performance.limits
 more fps > performance.limits
 fps boost > performance.limits

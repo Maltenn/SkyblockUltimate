@@ -10,7 +10,6 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
-import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -76,7 +75,7 @@ class BankInterestTest {
     private void settle() { game.ticks(140); }
 
     private List<String> lines() {
-        return game.said().stream().filter(s -> s.startsWith("everyday.bank ")).map(s -> s.substring(s.indexOf(": ") + 2)).toList();
+        return game.said().stream().filter(s -> s.startsWith("everyday.bank_interest ")).map(s -> s.substring(s.indexOf(": ") + 2)).toList();
     }
 
     private static SlotItem button(int slot, String id, String name, String... lore) {
@@ -130,15 +129,15 @@ class BankInterestTest {
         var accounts = upgrades.items().stream().map(BankPatterns::rules).filter(r -> r != null).toList();
         assertEquals(List.of(350_000L, 420_000L, 490_000L, 546_000L, 700_000L, 1_400_000L, 2_100_000L),
                 accounts.stream().map(r -> Math.round(r.interest(r.lastEnd(1), 1))).toList());
-        assertEquals(960_000, live.session().values().get(BankInterest.PROJECTED).orElseThrow(), 2_000);
+        assertEquals(960_000, live.session().values().get(BankInterest.EXPECTED).orElseThrow(), 2_000);
     }
 
     @Test
     void payoutsFollowTheRecordedCountdowns() {
-        assertEquals(37 * 60 + 37, BankInterest.secondsLeft(Instant.parse("2026-12-17T19:17:23Z").getEpochSecond()));
-        assertEquals(5 * 60 + 56, BankInterest.secondsLeft(Instant.parse("2026-12-17T19:49:04Z").getEpochSecond()));
-        assertEquals(15, BankInterest.secondsLeft(Instant.parse("2026-12-14T14:51:05Z").getEpochSecond()) / 3600);
-        assertEquals(31 * 3600, BankInterest.secondsLeft(PAYOUT.getEpochSecond()));
+        assertEquals(37 * 60 + 37, BankInterest.left(Instant.parse("2026-12-17T19:17:23Z")));
+        assertEquals(5 * 60 + 56, BankInterest.left(Instant.parse("2026-12-17T19:49:04Z")));
+        assertEquals(15, BankInterest.left(Instant.parse("2026-12-14T14:51:05Z")) / 3600);
+        assertEquals(31 * 3600, BankInterest.left(PAYOUT));
     }
 
     @Test
@@ -187,6 +186,21 @@ class BankInterestTest {
     }
 
     @Test
+    void aBankNeverSeenGoesByThePurse() {
+        before(30);
+        purse("900,000");
+        settle();
+        assertEquals(List.of(), lines());
+        purse("6,000,000");
+        settle();
+        assertEquals(List.of("Bank interest in 30m 00s · 6M in purse"), lines());
+        warp("mini2", "hub");
+        purse("6,000,000");
+        settle();
+        assertEquals(1, lines().size());
+    }
+
+    @Test
     void aCoopMemberHearsWhichAccount() {
         before(30);
         tab("20M / 1M");
@@ -206,7 +220,7 @@ class BankInterestTest {
         assertEquals(List.of("More coins here earn nothing"), notes(11));
         game.accept(new Facts.MenuClosed(container));
         settle();
-        assertEquals(250_000L, values.get(BankInterest.PROJECTED).orElseThrow());
+        assertEquals(250_000L, values.get(BankInterest.EXPECTED).orElseThrow());
         soloBank("8,000,000", "40,000");
         assertEquals(List.of(), notes(11), "another payout than ours: say nothing");
         game.accept(new Facts.MenuClosed(container));
@@ -228,7 +242,7 @@ class BankInterestTest {
         settle();
         assertEquals(List.of(), lines());
         assertTrue(values.get(BankInterest.GAIN).isEmpty());
-        assertTrue(values.get(BankInterest.PROJECTED).isEmpty());
+        assertTrue(values.get(BankInterest.EXPECTED).isEmpty());
         warp("mini2", "hub");
         purse("6,000,000");
         settle();
@@ -276,10 +290,10 @@ class BankInterestTest {
         soloBank("8,000,000", "160,000");
         game.accept(new Facts.MenuClosed(container));
         settle();
-        assertTrue(values.get(BankInterest.PROJECTED).isPresent());
+        assertTrue(values.get(BankInterest.EXPECTED).isPresent());
         before(-5);
         settle();
-        assertTrue(values.get(BankInterest.PROJECTED).isEmpty());
+        assertTrue(values.get(BankInterest.EXPECTED).isEmpty());
     }
 
     @Test
@@ -306,13 +320,13 @@ class BankInterestTest {
                 "Projected: 160,000 coins", " First 10M coins yields 2% interest.", " From 10M to 15M coins yields 1% interest."));
         game.accept(new Facts.MenuClosed(container));
         settle();
-        assertTrue(values.get(BankInterest.PROJECTED).isEmpty(), "the personal account is not known");
+        assertTrue(values.get(BankInterest.EXPECTED).isEmpty(), "the personal account is not known");
         tab("8M / ...");
         settle();
-        assertTrue(values.get(BankInterest.PROJECTED).isEmpty());
+        assertTrue(values.get(BankInterest.EXPECTED).isEmpty());
         tab("8M / 1M");
         settle();
-        assertEquals(180_000L, values.get(BankInterest.PROJECTED).orElseThrow());
+        assertEquals(180_000L, values.get(BankInterest.EXPECTED).orElseThrow());
         tab("8M / ...");
         purse("2,000,000");
         settle();
@@ -455,16 +469,19 @@ class BankInterestTest {
         soloBank("8,000,000", "160,000");
         game.accept(new Facts.MenuClosed(container));
         settle();
-        assertEquals(160_000L, values.get(BankInterest.PROJECTED).orElseThrow());
+        assertEquals(160_000L, values.get(BankInterest.EXPECTED).orElseThrow());
         warp("mini2", "hub", 2);
         purse("6,000,000");
         settle();
-        assertTrue(values.get(BankInterest.PROJECTED).isEmpty());
-        assertEquals(Element.EMPTY, BankInterest.content(values));
+        assertTrue(values.get(BankInterest.EXPECTED).isEmpty());
+        for (var key : List.of(BankInterest.DEPOSIT, BankInterest.GAIN, BankInterest.LOSS, BankInterest.TOTAL)) {
+            assertTrue(values.get(key).isEmpty(), key.id().value());
+        }
+        assertFalse(BankInterest.content(values).toString().contains("160k"));
         warp("mini3", "hub", 1);
         purse("6,000,000");
         settle();
-        assertEquals(160_000L, values.get(BankInterest.PROJECTED).orElseThrow());
+        assertEquals(160_000L, values.get(BankInterest.EXPECTED).orElseThrow());
     }
 
     @Test

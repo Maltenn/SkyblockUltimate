@@ -14,7 +14,7 @@ public final class LiveEvidence {
     private static final Set<String> VERIFIED = Set.of(
             "sidebar.server", "sidebar.date", "sidebar.time", "sidebar.area_after_time", "sidebar.purse", "sidebar.bits",
             "sidebar.footer",
-            "sidebar.profile_mode", "sidebar.copper", "sidebar.motes",
+            "sidebar.profile_mode", "sidebar.copper", "sidebar.sowdust", "sidebar.motes",
             "sidebar.north_stars", "sidebar.objective", "menu.crafted_minions",
             "menu.minion", "menu.auction_house", "menu.auctions_browser",
             "menu.community_shop", "menu.hub_selector", "menu.slayer_rng",

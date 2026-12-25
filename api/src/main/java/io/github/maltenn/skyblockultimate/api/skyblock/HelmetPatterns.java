@@ -14,13 +14,13 @@ public final class HelmetPatterns {
 
     /** Source: Feesh RareDropsPublisher.kt (DROP_DOUBLED_PATTERN and its comments); OBSERVED */
     public static final TextPattern DOUBLED = TextPattern.anchored("chat.drop.helmet_doubled", "JACKPOT!",
-            "JACKPOT! You just DOUBLED " + ITEM,
+            "JACKPOT! You(?:r High Class Archfiend Helmet)? just DOUBLED " + ITEM,
             "JACKPOT! You just DOUBLED a [Lvl 1] Flying Fish!", "JACKPOT! You just DOUBLED a Enchanted Raw Cod x8!",
             "JACKPOT! You just DOUBLED a Enchanted Book (Prosperity I)!",
             "JACKPOT! You just DOUBLED a Enchanted Book (Piscary VI)!");
     /** Source: Feesh RareDropsPublisher.kt (DROP_DELETED_PATTERN and its comments); OBSERVED */
     public static final TextPattern DELETED = TextPattern.anchored("chat.drop.helmet_deleted", "WOMP WOMP!",
-            "WOMP WOMP! You just DELETED " + ITEM,
+            "WOMP WOMP! You(?:r High Class Archfiend Helmet)? just DELETED " + ITEM,
             "WOMP WOMP! You just DELETED a Isopod Husk!", "WOMP WOMP! You just DELETED a Prismarine Crystals x32!",
             "WOMP WOMP! You just DELETED a Enchanted Book (Flash I)!");
     /** Some lines after a dye's own line. Source: Feesh RareDropsPublisher.kt (DYE_DOUBLED_MESSAGE, DYE_DELETED_MESSAGE); OBSERVED */

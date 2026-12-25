@@ -113,14 +113,14 @@ class FlowstateTest {
     @Test
     void toolAndIslandScope() {
         tool(0);
-        mine(0);
+        mine(5);
         tool(11);
         mine(1);
         assertTrue(watched.isEmpty());
         tool(2);
         assertTrue(watched.contains(STONE));
         assertFalse(watched.contains("minecraft:end_stone"));
-        game.kernel().events().post(new BlockBroken("minecraft:dirt", new Vec3(0, 0, 0), 123));
+        game.kernel().events().post(new BlockBroken("minecraft:dirt", new Vec3(0, 5, 0), 123));
         assertTrue(values.get(Flowstate.STREAK).isEmpty());
         mine(0);
         assertEquals(2L, get(Flowstate.BONUS));
@@ -291,5 +291,49 @@ class FlowstateTest {
         assertEquals("2", tracker.label("best_spread").orElseThrow());
         advance(9000);
         assertTrue(values.get(Flowstate.LEFT).isEmpty());
+    }
+
+    private void serverMine(int x) { ServerMining.own(game, STONE, new Vec3(x, 0, 0), now); }
+
+    private void serverGone(int x) { ServerMining.gone(game, STONE, new Vec3(x, 0, 0), now); }
+
+    @Test
+    void serverBreaksCountWithTheSpreadThatCameFirst() {
+        tool(2);
+        serverGone(0);
+        serverGone(1);
+        assertTrue(values.get(Flowstate.STREAK).isEmpty());
+        serverMine(2);
+        assertEquals(3L, get(Flowstate.STREAK));
+        advance(8_000);
+        serverMine(3);
+        assertEquals(4L, get(Flowstate.STREAK));
+        advance(100);
+        assertEquals(99L, get(Flowstate.LEFT));
+    }
+
+    @Test
+    void anotherPlayersBlocksStartNoStreak() {
+        tool(2);
+        serverGone(0);
+        advance(400);
+        serverGone(1);
+        assertTrue(values.get(Flowstate.STREAK).isEmpty());
+        serverMine(20);
+        assertEquals(1L, get(Flowstate.STREAK));
+        advance(9_000);
+        serverGone(21);
+        assertEquals(1L, get(Flowstate.STREAK));
+        assertEquals(10L, get(Flowstate.LEFT));
+    }
+
+    @Test
+    void aPredictedBreakTheServerConfirmsCountsOnce() {
+        tool(2);
+        var at = new Vec3(0, 0, 0);
+        game.kernel().events().post(new BlockBroken(STONE, at, now));
+        now += 100;
+        serverMine(0);
+        assertEquals(1L, get(Flowstate.STREAK));
     }
 }

@@ -33,14 +33,5 @@ public final class EnigmaPatterns {
             "(?i)\\s*(?:Status:\\s*)?[✖✗✘]?\\s*(?:incomplete|not (?:yet )?(?:completed?|found|unlocked|done)(?: yet)?|missing)[!.]?\\s*",
             "✖ Not completed yet!", "✖ Not completed", "Status: Not Found");
 
-    /** Source: SkyHanni WoodenButtonsHelper.kt; OBSERVED */
-    public static final TextPattern BUTTON = TextPattern.anchored("chat.rift.button_hit", "wooden buttons",
-            "\\s*You have hit (?<count>\\d{1,2})\\s*/\\s*56 of the wooden buttons[!.]?\\s*",
-            "You have hit 1/56 of the wooden buttons!", "You have hit 10/56 of the wooden buttons!");
-    /** Source: SkyHanni WoodenButtonsHelper.kt; OBSERVED */
-    public static final TextPattern BUTTONS_DONE = TextPattern.anchored("chat.rift.buttons_done", "wooden buttons",
-            "\\s*You've hit all 56 wooden buttons[!.]?\\s*",
-            "You've hit all 56 wooden buttons!");
-
-    public static final List<TextPattern> ALL = List.of(FOUND, COUNT, ALREADY, TITLE, ITEM, MISSING, BUTTON, BUTTONS_DONE);
+    public static final List<TextPattern> ALL = List.of(FOUND, COUNT, ALREADY, TITLE, ITEM, MISSING);
 }

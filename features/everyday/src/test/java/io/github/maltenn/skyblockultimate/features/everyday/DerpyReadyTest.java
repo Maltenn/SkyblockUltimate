@@ -153,10 +153,11 @@ class DerpyReadyTest {
 
     @Test
     void auctionPagesReplaceEachOther() {
-        var shelf = AuctionShelf.decode("junk\nManage Auctions\tx\ty\n");
+        var listings = new AuctionListings();
+        listings.restore("junk\nx\t1\t1\ty\n");
         manage("Manage Auctions (1/2)", auction(10, "A", "Ends in: 4d"), auction(11, "A", "Ends in: 4d"));
         manage("Manage Auctions (2/2)", auction(10, "B", "Ends in: 4d"));
-        assertEquals(0, shelf.running(0));
+        assertEquals(0, listings.running(0));
         ballot(DERPY, 9, 1);
         manage("Manage Auctions (1/2)", auction(10, "A", "Ends in: 4d"));
         left(23 * 3600);

@@ -30,7 +30,7 @@ final class NameWords {
             Map.entry("npc", "NPC"), Map.entry("npcs", "NPCs"), Map.entry("dps", "DPS"), Map.entry("fps", "FPS"), Map.entry("tps", "TPS"),
             Map.entry("bps", "blocks per second"), Map.entry("rng", "RNG"), Map.entry("hotm", "HotM"), Map.entry("hotf", "HotF"),
             Map.entry("id", "ID"), Map.entry("eta", "time left"), Map.entry("ms", "milliseconds"), Map.entry("millis", "milliseconds"),
-            Map.entry("mf", "Magic Find"), Map.entry("mp", "Magical Power"), Map.entry("ah", "Auction House"), Map.entry("bin", "BIN"),
+            Map.entry("mf", "Magic Find"), Map.entry("mp", "Accessory Power"), Map.entry("ah", "Auction House"), Map.entry("bin", "BIN"),
             Map.entry("pv", "profile viewer"), Map.entry("hud", "card"), Map.entry("avg", "average"), Map.entry("attr", "attribute"),
             Map.entry("temp", "temperature"), Map.entry("pb", "personal best"), Map.entry("kc", "kills"), Map.entry("bz", "Bazaar"),
             Map.entry("diana", "Diana"), Map.entry("kuudra", "Kuudra"), Map.entry("bazaar", "Bazaar"), Map.entry("skyblock", "SkyBlock"),

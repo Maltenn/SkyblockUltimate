@@ -12,6 +12,8 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /** Which items count as fishing loot, and what one brings. The list is data/fishing/fishing_loot.csv. */
 final class FishingLoot {
@@ -26,13 +28,18 @@ final class FishingLoot {
         GEAR
     }
 
-    private static final Map<String, Kind> KINDS = load();
+    /**
+     * @param name what chat and the sacks call it, empty when no source says it
+     * @param worthId what it can be traded in for, or empty
+     */
+    private record Item(String key, String name, Kind kind, String worthId, int worthCount) {}
 
-    /** Shards whose Bazaar product is not their name. Source: Feesh FishingProfitDrops.kt. */
-    private static final Map<String, String> SHARDS = Map.of(
-            "ABYSSAL_LANTERNFISH", "ABYSSAL_LANTERN", "INKLING", "NIGHT_SQUID", "BOGGED", "SEA_ARCHER",
-            "LOCH_EMPEROR", "SEA_EMPEROR", "SEASHINE", "SEA_SHINE", "FLIPFLOPPER", "FLIP_FLOPPER",
-            "STRIDERSURFER", "STRIDER_SURFER");
+    /** They drop in every rarity, and a chat line does not say which. */
+    private static final Set<String> PETS = Set.of("BABY_YETI", "FLYING_FISH", "GUARDIAN", "SQUID", "MEGALODON");
+    private static final Map<String, Item> ITEMS = load();
+    private static final Map<String, String> NAMES = ITEMS.values().stream()
+            .filter(item -> !item.name().isEmpty() && !pet(item.key()))
+            .collect(Collectors.toUnmodifiableMap(item -> item.name().toLowerCase(Locale.ROOT), Item::key));
 
     private final Prices prices;
     private final ItemUpgrades upgrades;
@@ -43,33 +50,52 @@ final class FishingLoot {
         this.upgrades = upgrades;
     }
 
-    private static Map<String, Kind> load() {
+    private static Map<String, Item> load() {
         var stream = FishingLoot.class.getResourceAsStream("/data/fishing/fishing_loot.csv");
         if (stream == null) throw new IllegalStateException("Missing the fishing loot list");
-        var kinds = new HashMap<String, Kind>();
+        var items = new HashMap<String, Item>();
         try (var reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+            boolean header = false;
             for (String line; (line = reader.readLine()) != null;) {
-                if (line.startsWith("#") || line.equals("key,kind")) continue;
-                int comma = line.indexOf(',');
-                Kind kind = Kind.valueOf(line.substring(comma + 1).toUpperCase(Locale.ROOT));
-                if (kinds.put(line.substring(0, comma), kind) != null) throw new IllegalArgumentException(line);
+                if (line.startsWith("#")) continue;
+                if (!header) {
+                    if (!line.equals("id,name,kind,worth_id,worth_count")) throw new IllegalStateException(line);
+                    header = true;
+                    continue;
+                }
+                String[] c = line.split(",", -1);
+                if (c.length != 5 || c[0].isBlank()) throw new IllegalStateException(line);
+                var item = new Item(c[0], c[1], Kind.valueOf(c[2].toUpperCase(Locale.ROOT)), c[3],
+                        c[4].isEmpty() ? 0 : Integer.parseInt(c[4]));
+                if (items.put(item.key(), item) != null) throw new IllegalStateException("Twice: " + line);
             }
         } catch (IOException e) {
             throw new IllegalStateException("Cannot read the fishing loot list", e);
         }
-        return Map.copyOf(kinds);
+        return Map.copyOf(items);
+    }
+
+    private static boolean pet(String key) {
+        int tier = key.indexOf(';');
+        return tier > 0 && PETS.contains(key.substring(0, tier));
+    }
+
+    /** Whether this is the name of a pet that fishing gives. */
+    static boolean petName(String name) {
+        return PETS.contains(name.toUpperCase(Locale.ROOT).replace(' ', '_'));
     }
 
     static Optional<Kind> kind(String key) {
         if (TrophyInventory.fillet(key) > 0) return Optional.of(Kind.FISH);
-        return Optional.ofNullable(KINDS.get(key));
+        if (pet(key)) return Optional.of(Kind.DROP);
+        return Optional.ofNullable(ITEMS.get(key)).map(Item::kind);
     }
 
     /** The price key of a name in chat or in a sack message. */
     Optional<String> id(String name) {
         var trophy = TrophyInventory.id(name);
         if (trophy.isPresent()) return trophy;
-        var known = prices.idForName(name);
+        var known = named(name);
         if (known.isPresent()) return known;
         // A stat icon can stand in front of a gemstone.
         int start = 0;
@@ -77,23 +103,32 @@ final class FishingLoot {
             start += Character.charCount(name.codePointAt(start));
         }
         String plain = name.substring(start);
-        if (start > 0) known = prices.idForName(plain);
+        if (start > 0) known = named(plain);
         if (known.isPresent()) return known;
+        if (plain.endsWith(" Bait")) return Optional.of(BaitReadings.id(plain)).filter(BaitReadings::bait);
         String upper = plain.toUpperCase(Locale.ROOT).replace("'", "").replace('-', '_').replace(' ', '_');
         if (upper.endsWith("_GEMSTONE")) return Optional.of(upper.substring(0, upper.length() - "STONE".length()));
         if (upper.endsWith("_SHARD")) {
-            String shard = upper.substring(0, upper.length() - "_SHARD".length());
-            String product = "SHARD_" + SHARDS.getOrDefault(shard, shard);
+            String product = "SHARD_" + upper.substring(0, upper.length() - "_SHARD".length());
             if (prices.bazaarSell(product).isPresent()) return Optional.of(product);
         }
         return Optional.empty();
     }
 
+    /** Our list first: a shard's product and the fish have other names there than in the item list. */
+    private Optional<String> named(String name) {
+        return Optional.ofNullable(NAMES.get(name.toLowerCase(Locale.ROOT))).or(() -> prices.idForName(name));
+    }
+
     /** What one brings by the best way to turn it into coins, or 0 when that is unknown. */
     double value(String key) {
         int fillet = TrophyInventory.fillet(key);
-        double value = KINDS.get(key) == Kind.GEAR ? withoutListings(key) : FishingProfit.price(prices, key);
+        Item item = ITEMS.get(key);
+        double value = item != null && item.kind() == Kind.GEAR ? withoutListings(key) : FishingProfit.price(prices, key);
         if (fillet > 0) value = Math.max(value, fillet * FishingProfit.price(prices, "MAGMA_FISH"));
+        if (item != null && item.worthCount() > 0) {
+            value = Math.max(value, item.worthCount() * FishingProfit.price(prices, item.worthId()));
+        }
         return Math.max(value, salvage(key));
     }
 

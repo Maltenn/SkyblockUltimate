@@ -325,6 +325,8 @@
   "skyblockultimate.setting.fishing.totem.warn_seconds": "Warn before it ends, sec (0 = off)",
   "skyblockultimate.setting.fishing.totem.warn_sound": "Sound with that warning",
   "skyblockultimate.setting.fishing.totem.range_warning": "Tell me when I step out of it",
+  "skyblockultimate.setting.fishing.tracker.bait_costs": "Take bait and other costs off the profit",
+  "skyblockultimate.setting.fishing.tracker.bait_costs.desc": "Bait, Shurikens and Moby-Ducks at their Bazaar buy price.",
   "skyblockultimate.feature.fishing.party_catches": "Party catches",
   "skyblockultimate.feature.fishing.party_catches.desc": "Shows who in your party caught a rare sea creature, and how far away they are.",
   "skyblockultimate.feature.fishing.party_catches.words": "friend caught, party member rare catch, party yeti, party thunder, jawbus call, cocooned, feesh, skyhanni, loot share",

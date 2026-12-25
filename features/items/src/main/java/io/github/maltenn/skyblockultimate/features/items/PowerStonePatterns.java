@@ -50,7 +50,7 @@ final class PowerStonePatterns {
             "menu.power_stones.read_mp",
             "(?:Total|You have): (?<mp>\\d{1,3}(?:,\\d{3})*|\\d+) (?:Magical|Accessory) Power",
             "Total: 419 Accessory Power", "Total: 1,263 Accessory Power",
-            "You have: 0 Magical Power", "You have: 1,263 Magical Power", "You have: 419 Accessory Power");
+            "You have: 0 Magical Power", "You have: 1,290 Magical Power", "You have: 419 Accessory Power");
 
     /** Source: no reference; UNVERIFIED */
     static final TextPattern COMBAT_REQUIRED = TextPattern.of(

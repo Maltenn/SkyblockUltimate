@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.Recipe;
 import io.github.maltenn.skyblockultimate.api.item.RecipeKind;
 import io.github.maltenn.skyblockultimate.api.item.SackStock;
+import io.github.maltenn.skyblockultimate.api.price.BazaarTax;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import java.util.ArrayList;
@@ -45,7 +46,7 @@ final class RecipeBookNow {
     static Map<String, Row> list(List<String> keys, RecipeBookDetails details, Sort sort) {
         var prices = details.prices();
         boolean npc = prices.valuation() == Valuation.NPC;
-        long tax = details.settings().get(SellMethod.TAX_PERCENT);
+        long tax = BazaarTax.points(details.values());
         long purse = details.values().get(SkyblockValues.PURSE).orElse(0L);
         var stock = MinionStock.of(prices, details.values().get(SackStock.STOCK).orElse(null), details.inventory());
         Set<String> locked = new HashSet<>();

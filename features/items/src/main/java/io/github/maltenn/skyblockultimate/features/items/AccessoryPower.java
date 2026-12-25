@@ -4,16 +4,15 @@ import io.github.maltenn.skyblockultimate.api.item.*;
 import java.util.Optional;
 import java.util.OptionalInt;
 
-/** Game numbers, confirmed by the recording's Accessory Power: +N lines per rarity.
- * The wiki and patch notes win. */
+/** Accessory Power per rarity: Special and Very Special give none, and the Rift Prism is an ordinary Rare,
+ * since patch 0.27.3 (docs/game/guides/accessories.md). The recorded lore lines agree for the others. */
 final class AccessoryPower {
     private AccessoryPower() {}
 
     static OptionalInt of(Rarity rarity, String id) {
-        if (id.equals("RIFT_PRISM")) return OptionalInt.of(11);
         int base = switch (rarity) {
-            case COMMON, SPECIAL -> 3;
-            case UNCOMMON, VERY_SPECIAL -> 5;
+            case COMMON -> 3;
+            case UNCOMMON -> 5;
             case RARE -> 8;
             case EPIC -> 12;
             case LEGENDARY -> 16;
@@ -32,13 +31,12 @@ final class AccessoryPower {
     static int forecastRecombed(ItemUpgrades items, String id) {
         int base = forecast(items, id);
         var facts = items.facts(id);
-        if (base == 0 || id.equals("RIFT_PRISM")
-                || !facts.flatMap(CatalogFacts::recombobulatable).orElse(true)) return base;
+        if (base == 0 || !facts.flatMap(CatalogFacts::recombobulatable).orElse(true)) return base;
         return base + recomb(facts.flatMap(CatalogFacts::tier).orElse(Rarity.COMMON), id);
     }
 
     static int recomb(Rarity r, String id) {
-        if (r.ordinal() > Rarity.LEGENDARY.ordinal() && r != Rarity.SPECIAL) return 0;
+        if (r.ordinal() > Rarity.LEGENDARY.ordinal()) return 0;
         return of(Rarity.values()[r.ordinal() + 1], id).orElse(0) - of(r, id).orElse(0);
     }
 }
