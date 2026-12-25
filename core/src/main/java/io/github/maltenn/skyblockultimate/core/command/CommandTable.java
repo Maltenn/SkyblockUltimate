@@ -366,12 +366,13 @@ public final class CommandTable {
                     .form("remove <task>", "Take it away", "remove fetchur")
                     .form("label <task> <what to do>", "Change its text", "label fetchur Bring Fetchur his item")
                     .form("move <task> <position>", "Move it", "move fetchur 1")
-                    .form("reset <task> <when>", "Again once, daily, daily 18, hours 4 or minutes 30", "reset fetchur hours 4")
+                    .form("reset <task> <when>", "Again once, daily 18, mon,fri 5, 1,15 5 or hours 4", "reset fetchur hours 4")
                     .form("count <task> <how often>", "Do it more than once", "count fetchur 3")
                     .form("on <task> <trigger>", "Tick it by a trigger", "on fetchur mining.fetchur_done")
                     .form("chat <task> <chat text>", "Tick it by a chat message", "chat fetchur Thanks, take this")
                     .form("off <task>", "Tick it only by hand", "off fetchur")
                     .form("only <task> <island>", "Show it on one island", "only fetchur dwarven_mines")
+                    .form("icon <task> <item>", "Give it a picture", "icon fetchur red_wool")
                     .form("template", "Ready-made lists").form("template <list>", "Add one", "template routine")
                     .form("share", "Copy it for a friend").form("import", "Add the tasks you copied")
                     .form("clear", "Delete all; it asks first").form("clear confirm", "Really delete all"),
@@ -501,7 +502,8 @@ public final class CommandTable {
             cmd("words", Group.LISTS, "Words that stand out in chat").also("word", "mention", "keyword", "keywords")
                     .needs("everyday.chat_words", SKYBLOCK)
                     .form("list", "Show them").form("edit", "Open the editor")
-                    .form("add <word>", "Notice one more", "add carry").form("remove <word>", "Take one away", "remove carry"),
+                    .form("add <word>", "Notice one more", "add carry").form("remove <word>", "Take one away", "remove carry")
+                    .form("sound <sound> <word>", "Give it another sound", "sound game:entity.cat.ambient carry"),
             cmd("tag", Group.LISTS, "Notes on players").also("tags", "friend", "player", "nick")
                     .needs("combat.player_tags", SKYBLOCK)
                     .same(Map.of("add", "%s", "remove", "%s off", "clear", "* off"))

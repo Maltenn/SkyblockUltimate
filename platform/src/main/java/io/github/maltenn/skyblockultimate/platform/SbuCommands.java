@@ -713,7 +713,8 @@ final class SbuCommands {
             if (edit.strip().matches("(?i)import( clipboard)?")) {
                 edit = "import " + Minecraft.getInstance().keyboardHandler.getClipboard().strip();
             }
-            var result = io.github.maltenn.skyblockultimate.features.everyday.TodoCommand.run(settings.get(key), edit);
+            var result = io.github.maltenn.skyblockultimate.features.everyday.TodoCommand.run(settings.get(key), edit,
+                    settings.get(io.github.maltenn.skyblockultimate.api.time.ClockFormat.STYLE));
             if (result.saved() != null) settings.set(key, result.saved());
             if (result.mark() != null) mod.services().triggers().fire(Id.of("everyday.todo_mark"),
                     java.util.Map.of("id", result.mark(), "done", result.done()));

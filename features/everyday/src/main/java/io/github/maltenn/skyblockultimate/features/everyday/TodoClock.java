@@ -17,12 +17,12 @@ final class TodoClock {
     private static LocalDate day(TodoTask task, Instant now, ZoneId zone) {
         var date = LocalDate.ofInstant(now, zone);
         if (now.isBefore(boundary(date, task, zone))) date = date.minusDays(1);
-        while (task.weekly() && !task.on(date.getDayOfWeek())) date = date.minusDays(1);
+        while (task.dated() && !task.on(date)) date = date.minusDays(1);
         return date;
     }
 
     private static LocalDate next(TodoTask task, LocalDate day) {
-        do day = day.plusDays(1); while (task.weekly() && !task.on(day.getDayOfWeek()));
+        do day = day.plusDays(1); while (task.dated() && !task.on(day));
         return day;
     }
 
@@ -30,7 +30,7 @@ final class TodoClock {
         return switch (task.reset()) {
             case "once" -> "once";
             case "daily" -> day(task, now, zone).toString();
-            default -> task.weekly() ? day(task, now, zone).toString() : "";
+            default -> task.dated() ? day(task, now, zone).toString() : "";
         };
     }
 

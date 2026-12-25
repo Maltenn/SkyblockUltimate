@@ -895,6 +895,10 @@ Add **Local time** in `/sbu hud` to see your PC clock, on SkyBlock, in the lobby
 Under `everyday.local_time`, choose `format` (24h by default or 12h) and turn on
 `seconds` for seconds. The clock follows system time zone changes on its next tick.
 
+`format` is the one choice for the whole mod (`ClockFormat` in `api.time`): reminders, to-do tasks, the Enchanted Clock,
+screenshots and the line above earlier chat write times the same way, also while the clock itself is off. Two things do not
+follow it: times in chat have their own setting, and event times in tooltips take the way of the PC's language.
+
 ## Event timers and long events (#1341)
 
 `SkyblockEvent` holds the events that follow the clock. Since 2026-12-24 that includes **Harvest Feast**
@@ -1178,6 +1182,8 @@ with `ChatFilter.Filter.named`.
 Off by default. Switched on, it colours your own name in what others write and plays a short sound.
 `/sbu words add carry` adds a word and `/sbu words edit` opens the list, where each word has its colour,
 chats (all, or any of public, party, guild, co-op, private), sound and volume. `/sbu words remove` and `list` do the rest.
+The sound can be one of the mod's alerts, a few game sounds or one of your own files (`/sbu sound`), and plays as you choose
+it. Any other game sound goes by name: `/sbu words sound game:entity.cat.ambient carry`.
 
 A word counts in the message only, never in a sender's name or rank, in server and NPC lines or in what you
 write yourself. It is found as a whole word in any case ("ice" is not in "price") unless **Whole word** is off. Where
@@ -1700,6 +1706,7 @@ On by default, and changes nothing until you turn a sound down. Use `/sbu mute` 
 the list shows what you turned down, then up to 40 sounds of the last ten minutes, the latest first, with how long
 ago and how often. For each: **Volume** (muted, 10, 25, 50% or normal), **Pitch** (every one, or one of the last four
 heard, since Hypixel uses one sound for many things) and **Where** (everywhere, or the island you heard it on).
+A new volume or pitch plays the sound once at that level.
 Delete puts a sound back. New takes a sound's name, such as `entity.bat.ambient`.
 
 `/sbu mute list` names what is turned down, `/sbu mute reset confirm` restores everything. **Edit** at **Sounds turned down**
@@ -3183,6 +3190,9 @@ invite expires or you join a party, and it survives a warp.
   top of the card. The card must have shown that name for 0.4 s with no screen open, and a held key counts once.
 - **`/p accept` without a name** takes the newest invite, unless Hypixel lists `/p` as its own command. Then use Tab: the newest inviter is the first name.
   An invite less than a second old is named in a small line instead, so nobody is joined by a line that came in while you typed.
+- **After a boop** (`boop`, off by default): when a player sends you `/boop`, the card shows the name for 30 seconds and
+  the same key sends `/party invite <name>` once. An invite that waits goes first, players of your party are left out, and
+  a press counts only once the card has shown that name for 0.4 s. `party_invite.booped` carries `player` for rules.
 - Nothing is ever accepted by itself. `sound` (off) plays a ping.
 
 Values: `party_invite.from`, `party_invite.names` and `party_invite.seconds_left`. The trigger `party_invite.received`
@@ -3265,7 +3275,7 @@ shared across profiles. Progress follows the SkyBlock profile ID through renames
 entirely local, with no server sends.
 
 `/sbu todo edit`, or **Edit** at **Saved tasks** in the settings, opens the tasks in the
-[editor](ui-toolkit.md#editor-for-the-players-own-lists): name, reset, times, chat text or event that ticks it, islands and order.
+[editor](ui-toolkit.md#editor-for-the-players-own-lists): name, reset, times, chat text or event that ticks it (an event starts with `event:`), islands, picture and order.
 Progress stays while you rename or move a task. Deleting it, or changing how it resets, starts over.
 
 Try `/sbu todo template dungeons` to track five runs per day. For a manual reminder, run
@@ -3282,7 +3292,9 @@ After `/sbu todo`, use these commands.
 - `reset <id> once` keeps progress indefinitely. `reset <id> daily [hour]` starts a fresh
   day at local hour 0–23 (default midnight), including daylight saving changes.
   `reset <id> mon,fri [hour]` does that on some weekdays only, such as `reset boss sat 19`.
+  `reset <id> 1,15 [hour]` does it on days of the month. `31` or `last` is the last day of every month, also in February.
   `reset <id> hours <n>` waits 1–168 hours from the final completion.
+- `icon <id> <item>` puts a picture before the task: `cake`, `minecraft:cake` or a SkyBlock id. Without an item it goes.
 - `only <id> [islands...]` limits display and totals to Mod API island IDs. Omit them to clear.
 - `on <id> <trigger> [field=value]` listens for a typed event from an active feature.
   For example, `/sbu todo on runs dungeon.run_finished floor=F7` counts just that floor.
@@ -3357,6 +3369,17 @@ anyway (prices and game data), so no other service is asked. It needs three answ
 an old date, which makes the PC look fast: it is called fast only when every recent fresh answer says so, and slow only when two
 hosts do. Slow downloads do not count, and a clock set in the meantime starts the comparison over. `pc.clock_off_seconds`
 holds the difference, above zero when the PC is ahead.
+
+## Muted narrator warning (`everyday.narrator_check`)
+
+Minecraft's narrator can be on without anyone hearing it: with Master Volume or Narrator/Voice at 0 it still reads every
+line. One chat line per start of the game says so, names the slider and the key that turns the narrator off. The same
+sentence is in `/sbu diagnostics`. `pc.narrator_muted` holds it for rules and is looked at every ten seconds.
+
+## Wizard Portal piece owner (`everyday.portal_owner`)
+
+A Piece of Wizard Portal loses its "Earned by" line once it was traded. Hypixel still sends the name with the item, so the
+line goes back below the description. Display only. Not checked live.
 
 ## Extra stats (#637, `everyday.extra_stats`)
 

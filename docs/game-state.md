@@ -3504,6 +3504,7 @@ Reuses `chat.combat.arachne_calling`, `chat.combat.arachne_crystal`, `chat.comba
 | `chat.party.invited` | observed | SkyHanni AcceptLastPartyInvite.kt, Skyblocker AcceptRepartyTest.java · `[MVP+] STPREAPER has invited you to join their party!` |
 | `chat.party.invite_expired` | observed | SkyHanni AcceptLastPartyInvite.kt · `The party invite from [MVP+] OE07 has expired.` |
 | `chat.party.disbanded_by` | observed | Skyblocker AcceptRepartyTest.java · `[VIP+] KoloiYolo has disbanded the party!` |
+| `chat.party.booped` | observed | SkyHanni PartyOnBoop.kt, PlayerChatManager.kt · `From [MVP+] Eisengolem: Boop!` |
 | `chat.command.too_early` | observed | SkyHanni PreventEarlyCommands.kt · `You may only use this command after 4s on the server!` |
 
 ## Ready to fish (#568)

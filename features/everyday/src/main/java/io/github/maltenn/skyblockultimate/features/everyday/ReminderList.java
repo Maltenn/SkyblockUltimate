@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.time.ClockFormat;
 import io.github.maltenn.skyblockultimate.api.ui.EditList;
 import java.time.Instant;
 import java.time.InstantSource;
@@ -32,7 +33,7 @@ public final class ReminderList implements EditList {
     @Override public List<Entry> entries() {
         var now = clock.instant();
         return book().all().stream().map(r -> new Entry(Long.toString(r.id()), r.text(),
-                ReminderWords.when(r, now, ZoneId.systemDefault()), true,
+                ReminderWords.when(r, now, ZoneId.systemDefault(), settings.get(ClockFormat.STYLE)), true,
                 List.of(new Field("text", "Text", Type.LINE, r.text()),
                         new Field("when", "New time", Type.LINE, "", WHEN)))).toList();
     }

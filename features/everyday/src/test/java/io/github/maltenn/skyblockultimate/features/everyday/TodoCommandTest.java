@@ -27,6 +27,14 @@ class TodoCommandTest {
         assertEquals("mon,fri", edit("reset test Fri, monday 19").find("test").reset());
         assertEquals(19, edit("reset test mon,fri 19").find("test").hour());
         assertEquals("sat", edit("reset test sat").find("test").reset());
+        assertEquals("1,15", edit("reset test 15, 1 5").find("test").reset());
+        assertEquals(5, edit("reset test 1,15 5").find("test").hour());
+        assertEquals("31", edit("reset test last").find("test").reset());
+        assertEquals("minecraft:cake", edit("icon test cake").find("test").icon());
+        assertEquals("minecraft:cake", edit("label test Again").find("test").icon());
+        assertThrows(IllegalArgumentException.class, () -> TodoCommand.run(saved, "icon test a cake"));
+        assertEquals("", edit("icon test").find("test").icon());
+        edit("label test New label");
         assertEquals(12, edit("reset test hours 12").find("test").hours());
         assertEquals("once", edit("reset test once").find("test").reset());
         assertEquals(4, edit("count test 4").find("test").count());

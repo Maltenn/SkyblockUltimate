@@ -8,7 +8,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Two commands the player can send with one press of their own key: accepting a party invite, and the
+ * Commands the player can send with one press of their own key: accepting a party invite, inviting, and the
  * command the server just refused because it came too early. A feature says who invited or that the
  * refused command may be tried again. It never supplies a command and never sends: the key does, once
  * per press, and only while the feature's HUD card is on screen. All calls are on the client thread.
@@ -22,6 +22,8 @@ public interface CommandOffers {
     enum Kind {
         /** The subject is the player who invited. The press sends {@code /party accept <player>}. */
         ACCEPT_INVITE,
+        /** The subject is the player to invite. The press sends {@code /party invite <player>}, by the key that accepts. */
+        INVITE,
         /** The subject is {@link #lastSent()}, exactly. The press sends that command once more. */
         SEND_AGAIN
     }
@@ -60,7 +62,7 @@ public interface CommandOffers {
     }
 
     /**
-     * @param accept name of the key that accepts an invite, or empty while it is not bound
+     * @param accept name of the key that accepts an invite or sends one, or empty while it is not bound
      * @param again name of the key that sends the refused command again, or empty
      */
     @Experimental

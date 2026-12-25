@@ -1981,14 +1981,16 @@
             "Get the party handed over, then type /rpt",
             "Type /pk and a space, then /pt alone",
             "Type /is right after a warp",
-            "Open /f list and /g list, then type /f remove"
+            "Open /f list and /g list, then type /f remove",
+            "Turn on the boop offer, get a /boop, press the key"
           ],
           "judge": [
             "The card names the inviter and counts down",
             "One press joins, and the card goes",
             "Short commands reach Hypixel, /pt alone shows playtime",
             "Too early shows the wait, one press then sends it",
-            "Party, friend and guild names fit the command"
+            "Party, friend and guild names fit the command",
+            "The card names who booped, one press invites them"
           ],
           "features": [
             "hud-party-commands",
@@ -3396,13 +3398,15 @@
             "Add one: /sbu todo add test Test task",
             "Run /sbu todo done test, then undo test",
             "Give Fetchur his item",
-            "Run /sbu todo share and import it again"
+            "Run /sbu todo share and import it again",
+            "Give a task a picture and day 1 in /sbu todo edit"
           ],
           "judge": [
             "Card shows 0/2, then counts the test task",
             "Fetchur ticks off by itself",
             "Reset time looks right for midnight ET",
-            "Import adds nothing twice"
+            "Import adds nothing twice",
+            "The picture stands before the task on the card"
           ],
           "features": [
             "chat-todos"
