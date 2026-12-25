@@ -1519,8 +1519,8 @@ and every ingredient the others still need, added up over all of them.
 - Amounts read have / need. "Have" is your inventory plus your sacks. The largest gap comes first,
   what you already have comes last. `everyday.witch_stew.rows` (8) sets how many are listed, the rest
   fold into "+3 more".
-- `?/64` means the sack was never read, `12+/64` that you carry 12 and the sacks may hold more, and
-  `~1,100/2,000` that the sack amount is rounded or older than Sack Contents trusts. "?: open your sacks" says so once.
+- `×64` means the sack was never read, `12+/64` that you carry 12 and the sacks may hold more, and
+  `~1,100/2,000` that the sack amount is rounded or older than Sack Contents trusts. **Open your sacks once** says so once.
 - An ingredient no item is known for shows its name and the need alone. A line without a readable amount
   shows as it stands in the lore.
 - In the menu, eaten stews get a tick and stews you can hand in are gold (`everyday.witch_stew.marks`).
@@ -1847,7 +1847,7 @@ These estimates can miss simultaneous problems or multiple gaps within one sampl
 
 Ping is the median of up to 60 passive round trips over 15 seconds. Jitter is the median
 absolute change between successive readings. Exact round trips require F3 network charts
-or another mod requesting pings. Otherwise the card says **from tab list** or **Not known yet**. A listed 1 ms is Hypixel's
+or another mod requesting pings. Otherwise the card says **from tab list** or **No ping yet**. A listed 1 ms is Hypixel's
 placeholder and counts as unknown.
 
 **Outside this change** — no outgoing ping timer (architecture §10, requires Marc's decision),
