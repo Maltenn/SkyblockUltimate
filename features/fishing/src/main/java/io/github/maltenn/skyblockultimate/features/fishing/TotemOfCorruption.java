@@ -360,7 +360,7 @@ public final class TotemOfCorruption implements Feature {
                 Long caught, long others) {
         Element render() {
             List<Element> rows = new ArrayList<>();
-            if (fraction >= 0) rows.add(Ui.meter(fraction, tone == Tone.NEUTRAL ? Tone.ACCENT : tone));
+            if (fraction >= 0) rows.add(Ui.meter(fraction, tone));
             if (!owner.isEmpty()) rows.add(Ui.row("Owner", owner, Tone.NEUTRAL));
             rows.add(Ui.row(inside ? "In range" : "Out of range", distance + " m away", tone));
             if (caught != null) rows.add(Ui.row("Caught here", caught.toString()));

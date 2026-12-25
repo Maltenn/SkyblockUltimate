@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import io.github.maltenn.skyblockultimate.platform.ui.KeyText;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
+import io.github.maltenn.skyblockultimate.platform.ui.PackPictures;
 import io.github.maltenn.skyblockultimate.platform.ui.MouseButtons;
 import java.util.HashSet;
 import java.util.List;
@@ -68,7 +69,8 @@ public final class ClientMenuScreen extends ContainerScreen implements ClientOnl
                 LoggerFactory.getLogger("skyblockultimate").warn("Unknown client item {}", item.itemId());
             }
             var stack = item.skyblockId().flatMap(handle::icon).map(MinecraftPainter::build)
-                    .filter(icon -> !icon.isEmpty()).orElseGet(() -> new ItemStack(type == null ? Items.BARRIER : type));
+                    .filter(icon -> !icon.isEmpty())
+                    .map(icon -> PackPictures.tag(icon, item.skyblockId().orElseThrow())).orElseGet(() -> new ItemStack(type == null ? Items.BARRIER : type));
             stack.setCount(item.count());
             // As the server writes its own menus: upright, and without the lines about damage and speed.
             stack.remove(DataComponents.ATTRIBUTE_MODIFIERS);

@@ -19,8 +19,8 @@ class ShortNumberTest {
         assertEquals("4.5B", ShortNumber.of(4_500_000_000L));
         assertEquals("1.2T", ShortNumber.of(1_200_000_000_000L));
         assertEquals("5000T", ShortNumber.of(5_000_000_000_000_000L));
-        assertEquals("-6.1k", ShortNumber.of(-6_100L));
-        assertEquals("-9223372T", ShortNumber.of(Long.MIN_VALUE));
+        assertEquals("−6.1k", ShortNumber.of(-6_100L));
+        assertEquals("−9223372T", ShortNumber.of(Long.MIN_VALUE));
     }
 
     @Test
@@ -28,7 +28,7 @@ class ShortNumberTest {
         assertEquals("170.5", ShortNumber.of(170.5));
         assertEquals("170", ShortNumber.of(170.04));
         assertEquals("1k", ShortNumber.of(999.96));
-        assertEquals("-0.5", ShortNumber.of(-0.5));
+        assertEquals("−0.5", ShortNumber.of(-0.5));
         assertEquals("0", ShortNumber.of(-0.04));
     }
 }

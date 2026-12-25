@@ -13,7 +13,7 @@ class CalcFormatTest {
         assertEquals("-1,234.57", CalcFormat.number(-1234.567));
         assertEquals("1.5", CalcFormat.number(1.50));
         assertEquals("= 9,999", CalcFormat.chat("9999", 9999, "off", true).label());
-        assertEquals("= -10,000 (-10k) · Enter", CalcFormat.chat("-10k", -10000, "result", true).label());
+        assertEquals("= −10,000 (−10k) · Enter", CalcFormat.chat("-10k", -10000, "result", true).label());
         assertEquals(Optional.of(" 2k / 2 = 1,000"), CalcFormat.chat(" 2k / 2", 1000, "equation", true).replacement());
         assertEquals(Optional.of("1250.67"), CalcFormat.chat("x", 1250.666, "result", false).replacement());
         assertTrue(CalcFormat.chat("1".repeat(256), 1, "equation", true).replacement().isEmpty());

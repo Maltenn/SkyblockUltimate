@@ -161,11 +161,11 @@ class KeptMenusTest {
     @Test void aPriceLearnedFromTheLoreChangesTheWholeRow() {
         var game = new Game("Heart of the Forest", Set.of("foraging.hotf"));
         var unknown = icon(3, "Speed Boost", "Level 4/50", "ENABLED");
-        assertTrue(game.check(heart(100, 3), unknown).contains("? / ? / ?"));
+        assertTrue(game.check(heart(100, 3), unknown).contains("?"));
         assertTrue(game.check(heart(100, 3), icon(3, "Speed Boost", "Level 4/50", "Cost: 216 Forest Whispers", "ENABLED"))
-                .contains("Speed Boost ~"));
+                .contains("~216"));
         // The perk is what it was at first, but its price is known now.
-        assertFalse(game.paint(heart(100, 3), unknown).contains("? / ? / ?"));
+        assertFalse(game.paint(heart(100, 3), unknown).contains("?"));
     }
 
     @Test void aCorrectedPatternReadsTheForestAgain() {
@@ -258,7 +258,7 @@ class KeptMenusTest {
                         level, 3, 9, Optional.empty(), true, 4);
                 var expected = level < 0 ? Optional.<SlotDecoration>empty() : Optional.of(new SlotDecoration(
                         Optional.of("" + level), 0xFFFFFF, owned > 0 ? OptionalInt.of(0x6943CE92) : OptionalInt.empty()));
-                assertEquals(expected, AttributeCard.mark(new AttributePlan.Row(entry, owned, 1)), "" + level);
+                assertEquals(expected, AttributeCard.mark(new AttributePlan.Row(entry, owned, 0, 1)), "" + level);
             }
         }
     }

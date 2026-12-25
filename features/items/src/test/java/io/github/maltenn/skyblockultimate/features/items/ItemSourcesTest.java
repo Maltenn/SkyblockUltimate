@@ -34,5 +34,8 @@ class ItemSourcesTest {
         assertTrue(sources.count("SUMMONING_EYE") > 0);
         assertTrue(sources.count("ENCHANTMENT_PISCARY_6") > 0, "books use the recipe catalogue's ids");
         assertTrue(sources.npc("Agnes (NPC)").isPresent());
+        // Moved with the new Hub: tools/recipes/build_sources.py has the source of each place.
+        assertEquals(new ItemSources.Npc("Baker", "hub", -37, 69, 16), sources.npc("Baker (NPC)").orElseThrow());
+        assertEquals(new ItemSources.Npc("Shen's Agent", "hub", 6, 53, -15), sources.npc("Shen's Agent (NPC)").orElseThrow());
     }
 }

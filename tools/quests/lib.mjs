@@ -207,8 +207,9 @@ function guideProblem(guide) {
 /**
  * Converts the sheet's rows (first row = headers) to the quests data set.
  * Returns { data, problems, warnings }; data is only meaningful when problems is empty.
+ * With skins ({ npcs, captured }: sets of refs) it also warns about who has no skin yet.
  */
-export function convert(rows, { islands = [] } = {}) {
+export function convert(rows, { islands = [], skins = null } = {}) {
   const problems = [];
   const warnings = [];
   if (!rows.length) return { data: null, problems: ['the sheet is empty'], warnings };
@@ -332,7 +333,20 @@ export function convert(rows, { islands = [] } = {}) {
     quests,
   };
   if (!problems.length) problems.push(...check(data, { islands }));
+  if (skins) warnings.push(...missingSkins(quests, skins));
   return { data, problems, warnings };
+}
+
+/** One warning per NPC or boss that no recording has shown yet, with the quests that need it. */
+export function missingSkins(quests, { npcs = new Set(), captured = new Set() }) {
+  const missing = new Map();
+  for (const { id, skin } of quests) {
+    if (!['npc', 'boss'].includes(skin?.type) || !skin.ref) continue;
+    if (captured.has(skin.ref) || (skin.type === 'npc' && npcs.has(skin.ref))) continue;
+    const key = `${skin.type} "${skin.name}" (${skin.ref})`;
+    missing.set(key, [...(missing.get(key) ?? []), id]);
+  }
+  return [...missing].map(([who, ids]) => `no skin yet for ${who}, used by ${ids.join(', ')}: check the name against the name tag, or record it with /sbu record and run tools/quests/skins.mjs`);
 }
 
 // ---------------------------------------------------------------- checks on the data

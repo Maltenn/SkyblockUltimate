@@ -46,9 +46,9 @@ record PearlCard(double distance, String pitch, String aim, String turn, long te
             if (aim != null) {
                 // One row: the HUD shows only the first, and a throw needs both.
                 rows.add(Ui.row("Aim", aim + " · " + turn));
-                rows.add(Ui.row("Pitch", pitch));
+                rows.add(Ui.row("Pitch", pitch.replace('-', '−')));
             } else {
-                rows.add(Ui.row("Pitch", pitch));
+                rows.add(Ui.row("Pitch", pitch.replace('-', '−')));
                 rows.add(Ui.row("Yaw", turn));
             }
             rows.add(Ui.row("Flight time", time));

@@ -17,11 +17,12 @@ final class PowerMath {
         return 29.97 * Math.pow(Math.log1p(0.0019 * mp), 1.2);
     }
 
-    // Rarity already includes any recombobulation.
+    // Rarity already includes any recombobulation. Special and Very Special give none since patch 0.27.3
+    // (docs/game/guides/accessories.md).
     static int mpFor(Rarity rarity, boolean recombobulated) {
         return switch (rarity) {
-            case COMMON, SPECIAL -> 3;
-            case UNCOMMON, VERY_SPECIAL -> 5;
+            case COMMON -> 3;
+            case UNCOMMON -> 5;
             case RARE -> 8;
             case EPIC -> 12;
             case LEGENDARY -> 16;
@@ -37,7 +38,6 @@ final class PowerMath {
             case RARE -> Rarity.EPIC;
             case EPIC -> Rarity.LEGENDARY;
             case LEGENDARY -> Rarity.MYTHIC;
-            case SPECIAL -> Rarity.VERY_SPECIAL;
             default -> rarity;
         };
         return mpFor(next, true) - mpFor(rarity, false);

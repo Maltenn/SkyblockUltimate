@@ -61,7 +61,7 @@ record ComposterQuote(List<Input> matter, List<Input> fuel, OptionalDouble outpu
     }
 
     static String signed(double value) {
-        return (value < 0 ? "-" : "+") + GardenHud.compact(Math.round(Math.abs(value)));
+        return (value < 0 ? "−" : "+") + GardenHud.compact(Math.round(Math.abs(value)));
     }
 
     Element panel(boolean known, int top, long missingMatter, long missingFuel, Double hourly, Double profit) {

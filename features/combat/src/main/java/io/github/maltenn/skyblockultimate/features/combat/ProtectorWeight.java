@@ -26,11 +26,14 @@ final class ProtectorWeight {
         return base(place, damage) + Math.min(100, zealots) + (top > 0 ? (long) (50 * damage / top) : 0);
     }
 
+    /** The drops since 0.28, which removed the Golem pets (docs/game/guides/dragons-and-the-end.md). */
     static List<String> reached(long weight) {
         List<String> names = new ArrayList<>();
         if (weight >= 250) names.add("Tier Boost Core (250)");
-        if (weight >= 235) names.add("legendary Golem Pet (235)");
-        if (weight >= 220) names.add("epic Golem Pet (220)");
+        if (weight >= 240) {
+            names.add("Protection VII (240)");
+            names.add("End Stone Protector Shard (240)");
+        }
         return List.copyOf(names);
     }
 }

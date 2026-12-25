@@ -144,6 +144,30 @@ public final class Facts {
     }
 
     /**
+     * What a named NPC, boss or mob looks like, once per look while a recording runs (issue #95). Quest
+     * menus draw it later. Never a real player: {@code LookNotes} drops their bodies, names and skins.
+     *
+     * @param name the name on its tag, without level, health and icons
+     * @param type its vanilla entity type id
+     * @param boss whether its tag marks it as a boss
+     * @param skin the texture id of a player-shaped body, null for other bodies
+     * @param slim whether that skin has slim arms
+     * @param head the texture id of the player head it wears, or null
+     * @param worn what it wears and holds
+     */
+    public record EntityLook(String name, String type, boolean boss, String skin, boolean slim, String head,
+            List<Worn> worn) implements Fact {
+        public EntityLook {
+            Objects.requireNonNull(name, "name");
+            Objects.requireNonNull(type, "type");
+            worn = worn == null ? List.of() : List.copyOf(worn);
+        }
+
+        /** One item: vanilla slot name, SkyBlock id or else vanilla id, and dye colour (rrggbb) or null. */
+        public record Worn(String slot, String item, String color) {}
+    }
+
+    /**
      * One entity of {@link Entities}. {@code kind} is {@code name_tag} (an armor stand that only shows
      * a name), player, mob, dead, head, map frame, button or watched block. Head names are item ids or {@code texture:<hash>}.
      * Keep the hash even for resolved items. Age counts client ticks, null in older recordings.
@@ -188,6 +212,7 @@ public final class Facts {
         /** Palette and indices for one complete read, encoded by AreaFact. */
         public static final String BLOCK_AREA = "block_area";
         public static final String WORN_BLOCK = "worn_block";
+        /** Health carries the way a giant's body faces in degrees; other holders and older recordings leave it null. */
         public static final String CARRIED_BLOCK = "carried_block";
         public static final String HEAD = "head";
         /** Unnamed stand holding a player head in its main hand. As for HEAD, name is a catalogue

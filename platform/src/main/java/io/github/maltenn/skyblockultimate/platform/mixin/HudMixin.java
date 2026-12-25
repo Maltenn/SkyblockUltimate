@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform.mixin;
 
 import io.github.maltenn.skyblockultimate.platform.capture.DisplayMaskHook;
+import io.github.maltenn.skyblockultimate.platform.capture.SidebarLinesHook;
 import io.github.maltenn.skyblockultimate.platform.capture.TextRewriteHook;
 import io.github.maltenn.skyblockultimate.api.text.TextRewrites.Place;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -50,7 +51,7 @@ abstract class HudMixin implements ItemHooks.HotbarApplied, DisplayMaskHook.Side
     // Enclose both our cancellable HEAD and vanilla, including exceptions and early returns.
     @WrapMethod(method = "displayScoreboardSidebar", require = 0)
     private void sbu$scope(GuiGraphicsExtractor graphics, Objective objective, Operation<Void> original) {
-        if (DisplayMaskHook.enabled() || TextRewriteHook.enabled(Place.SIDEBAR)) {
+        if (DisplayMaskHook.enabled() || TextRewriteHook.enabled(Place.SIDEBAR) || SidebarLinesHook.enabled()) {
             DisplayMaskHook.drawSidebar(() -> original.call(graphics, objective));
         } else original.call(graphics, objective);
     }

@@ -458,11 +458,20 @@ are checked in the game by the client game test.
   `ENCHANTMENT_GLINT_OVERRIDE` components; stacks are cached per id and dropped when a new list
   arrives. `/sbu status` shows an "Items" line. The format of the list was written from
   knowledge of the API and could not be fetched from the cloud; the parser is lenient (unknown
-  entries are skipped and counted). While Hypixel's resource pack is loaded, `ITEM_MODEL` is set from the
-  list's `item_model` (stacks are built again after a resource reload). About 1,060 entries have the material
-  `PAPER` and only that model; `core.item.ItemStandIns` gives them a fitting game item for when the pack is
-  not there, and `ItemCatalog.picture` does so for keys the list leaves out (essence, shards, `INK_SACK:15`).
-  Not done: textures from texture packs (Catharsis).
+  entries are skipped and counted).
+- **Resource packs on our icons.** `PackPictures` gives every item picture we make (cards, storage and recipe
+  screens, menus of our own, recipe viewers, `/sbu look model`) the look the real item has. An item with art in
+  Hypixel's own pack carries its `item_model` from the item list (field as read by SkyHanni and SBO; about 1,480 items in
+  NotEnoughUpdates-REPO on 2026-12-24, most of them plain paper without it), set only while a loaded pack has that model. Icons are
+  made again after every resource reload, because the pack arrives while joining. Catharsis packs (FurfSky Reborn,
+  Hypixel Plus) learn the item through Catharsis' documented entrypoint `catharsis:imc/item_id`, with the names of
+  `core.item.PackItemId`; without Catharsis nothing runs. `/sbu status` counts the items with pack art. Not checked live:
+  the pack on Hypixel, and Catharsis, which had no 26.4 build on 2026-12-24. Not done: art the list does not name
+  (SBO finds trophy fish and the Safari Belt by file name), attribute shards, and letting a pack hide our menu parts
+  (`catharsis:imc/hidden_gui_elements`, which Skyblocker offers).
+- **Stand-ins without the pack.** About 1,060 list entries have the material `PAPER` and only a model of that pack;
+  `core.item.ItemStandIns` gives them a fitting game item, and `ItemCatalog.picture` does so for keys the list leaves out
+  (essence, shards, `INK_SACK:15`).
 - **Every vanilla element.** `core.hud.VanillaLayout` computes all ten rectangles from vanilla's
   layout rules plus a `State` the platform measures once per tick (`VanillaHudRects.tick`): boss
   bar count (`BossHealthOverlayMixin` hands over the overlay when the game creates it, since the

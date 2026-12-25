@@ -140,4 +140,61 @@ class RenderPlanTest {
         assertEquals(new Limits(true, 32, 50, List.of("boss", "slayer"), 30, 100, true,
                 Set.of("minecraft:crit", "minecraft:flame"), 80), m);
     }
+
+    private static Limits crowd(boolean noPlayers, int maxTags) {
+        return new Limits(false, 0, maxTags, List.of("[lv", "slayer"), 0, 0, noPlayers, Set.of(), 100, false);
+    }
+
+    private static Seen player(int id, double x) {
+        return new Seen(id, Kind.PLAYER, false, "", false, false, true, Math.abs(x), x, 0, List.of(), 70);
+    }
+
+    private static Seen floating(int id, String name, double x, double y, boolean worn) {
+        return new Seen(id, Kind.ARMOR_STAND, true, name, !name.isEmpty(), worn, false, Math.abs(x), x, 0, List.of(), y);
+    }
+
+    @Test
+    void petsGoWithHiddenPlayers() {
+        var seen = List.of(player(1, 20), floating(2, "[Lv99] Ammonite", 22, 71.5, false), floating(3, "", 22.2, 70.5, true),
+                floating(4, "\u00a78[\u00a77Lv100\u00a78] \u00a7dEndermite\u00a75 ✦", 18, 71, true),
+                // Not pets, not near the pet, or not near anybody.
+                floating(5, "", 26, 70.5, true), floating(6, "[Lv30] Crypt Ghoul 2,000/2,000❤", 21, 71.5, false),
+                floating(7, "Bank", 21, 71.5, false), floating(8, "[Lv80] Wolf", 40, 71, false));
+        assertEquals(Set.of(1, 2, 3, 4), RenderPlan.hidden(seen, crowd(true, 0)));
+        assertEquals(Set.of(), RenderPlan.hidden(seen, crowd(false, 0)));
+    }
+
+    @Test
+    void aHiddenPetTakesNoPlaceAmongTheNames() {
+        var seen = List.of(player(1, 20), floating(2, "[Lv99] Ammonite", 21, 71, false), floating(3, "Bank", 30, 71, false));
+        assertEquals(Set.of(1, 2), RenderPlan.hidden(seen, crowd(true, 1)));
+    }
+
+    @Test
+    void yourPetStays() {
+        // Beside you while somebody stands in it, and nearer to you than to them.
+        var seen = List.of(player(1, 3), floating(2, "[Lv100] Ender Dragon", 3, 71, true),
+                floating(3, "[Lv100] Tiger", -4.5, 71, true), player(4, -9.4));
+        assertEquals(Set.of(1, 4), RenderPlan.hidden(seen, crowd(true, 0)));
+    }
+
+    @Test
+    void aPetOfSomebodyStillDrawnStays() {
+        var room = new io.github.maltenn.skyblockultimate.api.world.Box(
+                new io.github.maltenn.skyblockultimate.api.world.Vec3(19, 60, -5),
+                new io.github.maltenn.skyblockultimate.api.world.Vec3(21, 80, 5));
+        var limits = Limits.of(new io.github.maltenn.skyblockultimate.api.render.RenderLimits.Local(
+                Set.of(room), Set.of(), Set.of(), Set.of()));
+        var seen = List.of(player(1, 20), player(2, 23), floating(3, "[Lv5] Bee", 22.5, 71, true),
+                floating(4, "[Lv5] Pig", 19, 71, true));
+        assertEquals(Set.of(1, 4), RenderPlan.hidden(seen, limits));
+    }
+
+    @Test
+    void theLevelKeepsMobsNotPets() {
+        var seen = List.of(floating(1, "[Lv100] Wolf", 10, 71, false), floating(2, "[Lv100] Wolf", 20, 71, false),
+                floating(3, "[Lv5] Zombie 100/100❤", 30, 71, false), floating(4, "[Lv100] Slayer Wolf", 31, 71, false));
+        assertEquals(Set.of(2), RenderPlan.hidden(seen, crowd(false, 1)));
+        assertEquals("Slayer Wolf", RenderPlan.petName("[Lv100] Slayer Wolf"));
+    }
 }

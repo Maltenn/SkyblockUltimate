@@ -9,7 +9,7 @@ record ShopCards(ShopRates rates, ShopWallet wallet, long now, long staleDays) {
     private static final String DOT = " · ";
 
     private static String coins(double amount) {
-        return (amount < 0 ? "-" : "") + GardenHud.compact(Math.round(Math.abs(amount)));
+        return (amount < 0 ? "−" : "") + GardenHud.compact(Math.round(Math.abs(amount)));
     }
 
     private String age(ShopRates.Row row) {

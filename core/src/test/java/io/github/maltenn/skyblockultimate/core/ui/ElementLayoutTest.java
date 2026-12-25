@@ -172,4 +172,29 @@ class ElementLayoutTest {
         assertTrue(ElementLayout.warns(new Element.Stack(List.of(new Element.Spacer(1, 1), Element.flex(warning)), Anchor.CENTER)));
         assertFalse(ElementLayout.warns(new Element.Stack(List.of(new Element.Spacer(1, 1), Element.text("Full")), Anchor.CENTER)));
     }
+
+    @Test
+    void aFoldedCardKeepsDangerThenWarningThenTheRest() {
+        java.util.function.BiFunction<String, ColorRef, Element> row = (text, color) ->
+                Element.text(new Span(text, color, false));
+        var plain = io.github.maltenn.skyblockultimate.api.ui.ThemeTokens.TEXT;
+        Element.Box card = new Element.Box(new Element.Flow(false, List.of(row.apply("A", plain),
+                row.apply("Soon", io.github.maltenn.skyblockultimate.api.ui.ThemeTokens.WARNING), row.apply("B", plain),
+                row.apply("Dead", io.github.maltenn.skyblockultimate.api.ui.ThemeTokens.DANGER)), 2, Align.START),
+                io.github.maltenn.skyblockultimate.api.ui.BoxStyle.HUD_PANEL);
+        java.util.function.IntFunction<List<String>> kept = max -> ((Element.Flow) ElementLayout.fold(card, max, false).child())
+                .children().stream().map(e -> ((Element.Text) e).spans().getFirst().text()).toList();
+        assertEquals(List.of("Dead"), kept.apply(1));
+        assertEquals(List.of("Soon", "Dead"), kept.apply(2), "in the card's own order");
+        assertEquals(List.of("A", "Soon", "Dead"), kept.apply(3));
+        assertFalse(ElementLayout.warns(row.apply("−2M", io.github.maltenn.skyblockultimate.api.ui.ThemeTokens.DANGER)),
+                "a loss does not hold a card on the HUD");
+    }
+
+    @Test
+    void aMeterWithoutAMeaningIsTheNormalGradient() {
+        var ui = io.github.maltenn.skyblockultimate.api.ui.Ui.meter(0.5f);
+        assertEquals(ui, io.github.maltenn.skyblockultimate.api.ui.Ui.meter(0.5f,
+                io.github.maltenn.skyblockultimate.api.ui.Tone.NEUTRAL), "never a white bar");
+    }
 }

@@ -154,7 +154,7 @@ class SkyMallTest {
         assertTrue(values.get(LINE).isEmpty());
         now = NEXT.minusSeconds(60);
         harness.ticks(40);
-        assertEquals("Sky Mall · 5x Titanium drops ends in 1m 00s", get(LINE));
+        assertEquals("Sky Mall · 5x Titanium drops ends in 1m 0s", get(LINE));
         assertEquals(List.of(Map.of("buff", "titanium", "seconds", 60L)), endings);
         harness.services().flush();
         start();

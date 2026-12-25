@@ -66,7 +66,7 @@ class RiftTimeTest {
         assertEquals(List.of(), warnings);
         bar(60);
         assertEquals(1, warnings.size());
-        assertEquals("Rift 1m 00s left", get(LINE));
+        assertEquals("Rift 1m 0s left", get(LINE));
         assertEquals(List.of(), harness.alerts());
         bar(20);
         assertEquals(List.of("title Rift 20s left", "sound WARNING"), harness.alerts());
@@ -79,12 +79,12 @@ class RiftTimeTest {
         assertEquals(452L, get(RiftTime.SECONDS));
         bar(61);
         assertEquals(2, warnings.size());
-        assertEquals("Rift 1m 01s left", get(LINE));
+        assertEquals("Rift 1m 1s left", get(LINE));
         assertEquals(List.of(), harness.alerts());
         assertEquals(390L, get(RiftTime.LOST_SESSION));
         bar(60);
         assertEquals(Map.of("seconds", 60L, "threshold", 60L, "real_seconds", 60L), warnings.getLast());
-        assertEquals(List.of("title Rift 1m 00s left", "sound WARNING"), harness.alerts());
+        assertEquals(List.of("title Rift 1m 0s left", "sound WARNING"), harness.alerts());
         bar(61);
         assertEquals(2L, get(RiftTime.LAST_CHANGE));
         assertEquals(2L, get(RiftTime.GAINED_SESSION));
@@ -103,7 +103,7 @@ class RiftTimeTest {
         assertEquals("slow", get(RiftTime.STATE));
         assertEquals(120L, get(RiftTime.REAL_SECONDS));
         assertEquals(60L, warnings.getLast().get("threshold"));
-        assertEquals("Rift 1m 00s left · 2m 00s real", get(LINE));
+        assertEquals("Rift 1m 0s left · 2m 0s real", get(LINE));
     }
 
     @Test

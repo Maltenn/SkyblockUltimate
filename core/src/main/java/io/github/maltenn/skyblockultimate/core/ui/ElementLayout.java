@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Align;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.ui.BoxStyle;
+import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Span;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
@@ -65,7 +66,7 @@ public final class ElementLayout {
     /**
      * A HUD card's column with its lines past {@code max} folded. With the hint: the first
      * {@code max - 1} lines, then "+n more" in the label colour. Without it: the first {@code max}
-     * lines and nothing else. Either way a {@code warning} line is kept ahead of a quiet one (a
+     * lines and nothing else. Either way a {@code danger} line is kept first, then a {@code warning} one, ahead of the quiet ones (a
      * warning always shows, design-language.md 9.11), the kept lines keep their order, and meters
      * stay with their line (the card's closing meter always stays). Anything else is returned as it is.
      */
@@ -87,10 +88,10 @@ public final class ElementLayout {
         int room = hint ? max - 1 : max;
         boolean[] keep = new boolean[children.size()];
         int kept = 0;
-        for (int pass = 0; pass < 2 && kept < room; pass++) {
+        for (int pass = 0; pass < 3 && kept < room; pass++) {
             for (int i = 0; i < children.size() && kept < room; i++) {
                 Element e = children.get(i);
-                if (!keep[i] && isLine(e) && (pass == 1 || warns(e))) {
+                if (!keep[i] && isLine(e) && (pass == 2 || shows(e, pass == 0 ? ThemeTokens.DANGER : ThemeTokens.WARNING))) {
                     keep[i] = true;
                     kept++;
                 }
@@ -120,14 +121,21 @@ public final class ElementLayout {
         return fold(card, maxCardLines, foldHint);
     }
 
-    /** True when the element shows a {@code warning} value anywhere inside it. */
+    /**
+     * True when the element shows a {@code warning} value anywhere inside it: such a card stays up. A
+     * {@code danger} value does not hold a card, since a loss in a profit list is red for hours.
+     */
     public static boolean warns(Element e) {
+        return shows(e, ThemeTokens.WARNING);
+    }
+
+    private static boolean shows(Element e, ColorRef color) {
         return switch (e) {
-            case Element.Text t -> t.spans().stream().anyMatch(span -> ThemeTokens.WARNING.equals(span.color()));
-            case Element.Box b -> warns(b.child());
-            case Element.Flex f -> warns(f.child());
-            case Element.Flow f -> f.children().stream().anyMatch(ElementLayout::warns);
-            case Element.Stack s -> s.children().stream().anyMatch(ElementLayout::warns);
+            case Element.Text t -> t.spans().stream().anyMatch(span -> color.equals(span.color()));
+            case Element.Box b -> shows(b.child(), color);
+            case Element.Flex f -> shows(f.child(), color);
+            case Element.Flow f -> f.children().stream().anyMatch(child -> shows(child, color));
+            case Element.Stack s -> s.children().stream().anyMatch(child -> shows(child, color));
             default -> false;
         };
     }

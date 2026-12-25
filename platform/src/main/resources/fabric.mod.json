@@ -13,6 +13,7 @@
     "rei_client": ["io.github.maltenn.skyblockultimate.platform.compat.rei.SbuReiPlugin"],
     "jei_mod_plugin": ["io.github.maltenn.skyblockultimate.platform.compat.jei.SbuJeiPlugin"],
     "rrv_client": ["io.github.maltenn.skyblockultimate.platform.compat.rrv.SbuRrvPlugin"],
+    "catharsis:imc/item_id": ["io.github.maltenn.skyblockultimate.platform.ui.PackPictures::itemIds"],
     "client": ["io.github.maltenn.skyblockultimate.platform.SkyblockUltimateClient"],
     "skyblockultimate:modules": ["io.github.maltenn.skyblockultimate.features.everyday.GeneratedModule",
       "io.github.maltenn.skyblockultimate.features.items.GeneratedModule",

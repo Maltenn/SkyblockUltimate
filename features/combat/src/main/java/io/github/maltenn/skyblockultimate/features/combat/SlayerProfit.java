@@ -456,7 +456,7 @@ public final class SlayerProfit implements Feature {
     }
 
     static String compact(long amount) {
-        return (amount < 0 ? "-" : "") + SlayerTracker.shortNumber(Math.abs(amount));
+        return (amount < 0 ? "−" : "") + SlayerTracker.shortNumber(Math.abs(amount));
     }
 
     static String signed(long amount) {
@@ -483,7 +483,7 @@ public final class SlayerProfit implements Feature {
                 String count = BOSS_COUNT.matcher(amounts).replaceFirst(" ×$1");
                 String worth = LAST_DOT.matcher(COUNT_BETWEEN.matcher(amounts).replaceFirst(" · ")).replaceFirst("");
                 rows.add(Ui.row(row.substring(0, split) + (count.equals(amounts) ? "" : count), prefix + worth,
-                        amounts.startsWith("-") ? Tone.DANGER : Tone.SUCCESS));
+                        amounts.startsWith("−") ? Tone.DANGER : Tone.SUCCESS));
             }
             if (rows.size() == 5) {
                 break;

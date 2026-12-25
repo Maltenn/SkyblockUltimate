@@ -26,8 +26,8 @@ import org.junit.jupiter.api.io.TempDir;
 class BackendFaultsTest {
     private static final String LOOKUP = "POST /v1/cosmetics/lookup";
     private static final String START = "POST /v1/auth/start";
-    private static final String DELETE = "DELETE /v1/privacy/account";
-    private static final String EXPORT = "GET /v1/privacy/export";
+    private static final String DELETE = "POST /v1/privacy/delete";
+    private static final String EXPORT = "POST /v1/privacy/export";
     private static final UUID OTHER = UUID.fromString("aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee");
 
     @TempDir Path dir;
@@ -131,7 +131,8 @@ class BackendFaultsTest {
         for (String nonsense : List.of("-600", "soon")) {
             fake.answer(EXPORT, 429, "{}", nonsense);
             say(desk::export);
-            assertEquals(++sent, fake.requests.size(), nonsense + " is no wait for somebody who asks again");
+            sent += 2; // the nonce and the export
+            assertEquals(sent, fake.requests.size(), nonsense + " is no wait for somebody who asks again");
         }
     }
 
@@ -198,12 +199,36 @@ class BackendFaultsTest {
     @Test
     void aBannedAccountDoesNotSilenceTheNextOne() {
         fake.answer("POST /v1/auth/finish", 403, "{\"error\":\"banned\"}");
-        assertEquals(Kind.BANNED.text, say(desk::export));
+        assertEquals(Kind.BANNED.text, say(() -> desk.leaderboard(Optional.empty())));
         clock.pass(Duration.ofHours(1));
         assertFalse(looksUp());
         fake.forget("POST /v1/auth/finish");
         player = OTHER; // an account switcher in the running game
         assertTrue(looksUp());
+    }
+
+    @Test
+    void aBannedPlayerCanStillExportAndDelete() {
+        fake.answer("POST /v1/auth/finish", 403, "{\"error\":\"banned\"}");
+        say(() -> desk.leaderboard(Optional.empty()));
+        assertTrue(say(desk::export).startsWith("Saved"), said::toString);
+        clock.pass(Duration.ofHours(1));
+        assertFalse(looksUp(), "an export does not mean that the ban is over");
+        fake.answer(DELETE, 200, "{\"kept\":[\"clientPurchases\",\"ban\"],\"note\":\"\"}");
+        desk.delete();
+        said.clear();
+        say(desk::confirmDelete);
+        assertEquals(List.of("Your online account is deleted. Online features are off now.",
+                "The block stays: the service keeps your account id for it.",
+                "Your purchase of the client stays on record, so you keep it."), said);
+        assertEquals("off", client.status());
+    }
+
+    @Test
+    void deletingMakesNoAccountFirst() {
+        desk.delete();
+        say(desk::confirmDelete);
+        assertEquals(List.of(START, DELETE), fake.lines());
     }
 
     @Test

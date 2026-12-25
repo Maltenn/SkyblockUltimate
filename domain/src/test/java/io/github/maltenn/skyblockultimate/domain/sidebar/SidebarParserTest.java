@@ -97,12 +97,16 @@ class SidebarParserTest {
     @Test
     void readsIslandCurrenciesAndReportsUnknownLines() {
         ParsedSidebar read = parse(
-                "ф Wizard Tower", "Motes: 137,242", "Copper: 3,416", "North Stars: 1,539",
+                "ф Wizard Tower", "Motes: 137,242", "Copper: 3,416", "Sowdust: 116,235,794", "North Stars: 1,539",
                 "Slayer Quest", "Revenant Horror IV", " (12/1,500) Combat XP");
         assertEquals(Optional.of("Wizard Tower"), read.area());
         assertEquals(Optional.of(137_242.0), read.motes());
         assertEquals(Optional.of(3_416L), read.copper());
+        assertEquals(Optional.of(116_235_794L), read.sowdust());
         assertEquals(Optional.of(1_539L), read.northStars());
+        ParsedSidebar rising = parse("Sowdust: 30.1M (+798)");
+        assertTrue(rising.sowdust().isEmpty(), "a shortened number is no balance");
+        assertEquals(List.of(), rising.sidebar().unparsed());
         assertTrue(read.purse().isEmpty());
         assertEquals(List.of("Slayer Quest", "Revenant Horror IV", "(12/1,500) Combat XP"), read.sidebar().unparsed());
     }
@@ -142,6 +146,21 @@ class SidebarParserTest {
         var sidebar = parser.parse(new Facts.Scoreboard(GameText.EMPTY, lines)).sidebar();
         assertEquals(java.util.Map.of(0, 0, 1, 20, 2, 80, 3, 100), sidebar.barPercent());
         assertEquals(bar, sidebar.lines().get(0));
+    }
+
+    @Test
+    void namesEachLineByWhatItIsNotByWhatItSays() {
+        assertEquals(List.of("server", "", "date", "time", "area", "area_detail", "", "purse", "bits", "brass", "sowdust", "",
+                        "objective", "objective", "", "slayer_quest", "slayer_quest", "slayer_quest", "", "jacobs_contest",
+                        "jacobs_contest", "", "footer"),
+                parse("12/14/26 m70CE", "  ", " Winter 18th", " 12:10pm ☽", " \ue067 The Garden \ue07f x8", "   Plot - 12",
+                        " ", "Purse: 23,056,953", "Bits: 16,278", "Brass: 260", "Sowdust: 5", "", "Objective ⬈", "Talk: now", "",
+                        "Slayer Quest", "Revenant Horror V", "(9,999/12k) Combat", "", "Jacob's Contest", "Wheat 12m 3s", "",
+                        "www.hypixel.net").sidebar().kinds());
+        assertEquals(parse("Cleared: 43% (98)").sidebar().kinds(), parse("Cleared: 100% (300)").sidebar().kinds());
+        assertEquals(List.of("objective", "objective", "footer"),
+                parse("Objective", "Break a log", "www.hypixel.net").sidebar().kinds());
+        assertEquals(List.of("other"), parse("⬛⬛").sidebar().kinds());
     }
 
     @Test

@@ -287,21 +287,23 @@ class BackendClientTest {
     @Test
     void aSessionTheServerNeverAcceptsIsNoLoop() {
         switchOn();
+        Runnable ask = () -> desk.leaderboard(Optional.empty());
         fake.answer("POST /v1/auth/finish", 200, "{\"token\":\"other\",\"uuid\":\"" + BackendJson.plain(FakeBackend.PLAYER)
                 + "\",\"expires\":0}");
-        assertEquals(Kind.SIGN_IN.text, say(desk::export));
+        assertEquals(Kind.SIGN_IN.text, say(ask));
         assertEquals(1, fake.count(START));
         fake.answer("POST /v1/auth/finish", 200, "{\"token\":\"other\",\"uuid\":\"" + BackendJson.plain(OTHER) + "\"}");
-        assertEquals(Kind.SIGN_IN.text, say(desk::export), "another player's session");
-        assertEquals(1, fake.count("GET /v1/privacy/export"));
+        assertEquals(Kind.SIGN_IN.text, say(ask), "another player's session");
+        assertEquals(1, fake.count("GET /v1/me"));
     }
 
     @Test
     void theAccessTokenGoesToMojangOnly() throws IOException {
         switchOn();
-        fake.answer("GET /v1/privacy/export", 200, "{\"account\":{\"name\":\"Tester\"}}");
+        fake.answer("POST /v1/privacy/export", 200, "{\"account\":{\"name\":\"Tester\"}}");
         String saved = say(desk::export);
         assertEquals(1, fake.joins.get(), "it did reach Mojang");
+        say(() -> desk.leaderboard(Optional.empty()));
         String session = fake.session;
 
         // Mojang refuses and quotes the token, as a careless library could.
@@ -450,7 +452,7 @@ class BackendClientTest {
         desk.delete();
         assertEquals(List.of(), fake.lines(), "nothing is sent before the second command");
         assertTrue(say(desk::confirmDelete).startsWith("Your online account is deleted"), said::toString);
-        assertEquals("DELETE /v1/privacy/account", fake.lines().getLast());
+        assertEquals("POST /v1/privacy/delete", fake.lines().getLast());
         assertEquals("off", client.status());
         int requests = fake.requests.size();
         lookAround();
@@ -461,7 +463,7 @@ class BackendClientTest {
     @Test
     void aFailedDeleteIsNotReportedAsDone() {
         switchOn();
-        fake.answer("DELETE /v1/privacy/account", 500, "{\"error\":\"internal\"}");
+        fake.answer("POST /v1/privacy/delete", 500, "{\"error\":\"internal\"}");
         desk.delete();
         assertEquals("Not confirmed as deleted. " + Kind.AWAY.text, say(desk::confirmDelete));
         assertTrue(client.status().startsWith("on"));
@@ -470,7 +472,7 @@ class BackendClientTest {
     @Test
     void exportAndLeaderboard() throws IOException {
         switchOn();
-        fake.answer("GET /v1/privacy/export", 200, "{\"account\":{\"name\":\"Tester\"}}");
+        fake.answer("POST /v1/privacy/export", 200, "{\"account\":{\"name\":\"Tester\"}}");
         String saved = say(desk::export);
         Path file = Path.of(saved.substring(saved.indexOf(": ") + 2));
         assertEquals("Tester", JsonParser.parseString(Files.readString(file)).getAsJsonObject()
@@ -522,7 +524,7 @@ class BackendClientTest {
         settings.set(OnlineFeatures.SWITCH, true);
         settings.set(OnlineFeatures.AGREED, fake.address().toString());
         kernel.features().refresh();
-        fake.answer("DELETE /v1/privacy/account", 500, "{}");
+        fake.answer("POST /v1/privacy/delete", 500, "{}");
         boolean[] answered = {false};
         client.delete(result -> answered[0] = true);
         until(() -> answered[0]);

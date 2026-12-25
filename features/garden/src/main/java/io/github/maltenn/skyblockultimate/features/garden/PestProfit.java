@@ -514,7 +514,7 @@ public final class PestProfit implements Feature {
     }
 
     private static String signed(long amount) {
-        return (amount < 0 ? "-" : "+") + compact(Math.abs(amount));
+        return (amount < 0 ? "−" : "+") + compact(Math.abs(amount));
     }
 
     static Element content(ValueReader values) {

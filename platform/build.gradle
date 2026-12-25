@@ -95,8 +95,9 @@ def generateFontDefinitions = tasks.register('generateFontDefinitions') {
     def weights = [r: 'medium', m: 'semibold']
     def sizes = [8, 9, 10, 12, 14, 18, 20]
     def oversamples = 1..8
+    // Beside it our own small font with the signs it lacks: ticks, arrows, stars (tools/fonts/symbols.py).
     def out = fontDefinitionsDir
-    inputs.property('fonts', "menu ${family} ${weights} ${sizes} ${oversamples}")
+    inputs.property('fonts', "menu symbols ${family} ${weights} ${sizes} ${oversamples}")
     outputs.dir(out)
     doLast {
         def dir = out.get().dir('assets/skyblockultimate/font').asFile
@@ -106,7 +107,8 @@ def generateFontDefinitions = tasks.register('generateFontDefinitions') {
         oversamples.each { scale ->
             new File(dir, "ui_menu_x${scale}.json").setText("""{
   "providers": [
-    {"type": "ttf", "file": "skyblockultimate:${family}/${family}-${weights.r}.ttf", "size": 9, "oversample": ${scale}, "shift": [0, 1]}
+    {"type": "ttf", "file": "skyblockultimate:${family}/${family}-${weights.r}.ttf", "size": 9, "oversample": ${scale}, "shift": [0, 1]},
+    {"type": "ttf", "file": "skyblockultimate:sbu/symbols.ttf", "size": 9, "oversample": ${scale}, "shift": [0, 1]}
   ]
 }
 """, 'UTF-8')
@@ -116,7 +118,8 @@ def generateFontDefinitions = tasks.register('generateFontDefinitions') {
                 oversamples.each { scale ->
                     new File(dir, "ui_${code}${size}_x${scale}.json").setText("""{
   "providers": [
-    {"type": "ttf", "file": "skyblockultimate:${family}/${family}-${file}.ttf", "size": ${size}, "oversample": ${scale}, "shift": [0, 0]}
+    {"type": "ttf", "file": "skyblockultimate:${family}/${family}-${file}.ttf", "size": ${size}, "oversample": ${scale}, "shift": [0, 0]},
+    {"type": "ttf", "file": "skyblockultimate:sbu/symbols.ttf", "size": ${size}, "oversample": ${scale}, "shift": [0, 0]}
   ]
 }
 """, 'UTF-8')

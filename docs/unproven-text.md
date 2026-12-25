@@ -1,6 +1,6 @@
 # Game texts nobody could prove
 
-The mod waits for 275 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
+The mod waits for 292 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
 stays silent or shows something wrong. One walk with the recorder on settles the most important ones.
 
 <!-- Built by tools/playtest/unproven.py from docs/audits/2026-12-24/text/unproven.tsv. Do not edit by hand. -->
@@ -188,9 +188,9 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Factory upgrades | The next level's rate in an employee's lore, such as +10 Chocolate per second | Open /cf and hover an employee that is not maxed (`events.chocolate_factory`) | The gain of an upgrade is estimated from fixed numbers |
 | Potion timers | Currently Active: 35 (on the /effects filter icon) | Open /effects with a God Potion on: one God Potion row, not 35 (`events.effects`) | Ended effects stay until their time is up |
 | Potion timers | You have a God Potion active! 1 Day, 3 Hours (only 4 days was seen, one number) | Press Tab with a God Potion on, best on its last two days (`events.effects`) | The God Potion shows too little time, or Off |
-| Magical Power (off) | Your Tuning Points: 126 | Talk to Maxwell and open Stats Tuning (`hub.tuning`) | The number of tuning points stays unknown |
+| Accessory Power (off) | Your Tuning Points: 126 | Talk to Maxwell and open Stats Tuning (`hub.tuning`) | The number of tuning points stays unknown |
 
-### Regulars of one activity (156, 6 off by default)
+### Regulars of one activity (170, 6 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -280,26 +280,41 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Contest rewards, Contest medal pace | Your score: 1,240,000 / GOLD (Top 5%): 123,000 | Open Your Contests at Jacob and hover a past contest (`garden.contest_rewards`) | No scores and medal limits from past contests |
 | Garden shops | 25 Kernels as a price line in the Grand Bakery | Open the Grand Bakery of Feast Baker Scott during a Grand Feast (`garden.contest_planning`) | No card beside the Grand Bakery |
 | Contest medal pace | Collected 8,264 / GOLD with 1,240,000 / ○ Wheat ◆ Top 1.5% | Farm in a Jacob's contest until the sidebar names a bracket, then press Tab (`garden.contest_medals`) | The medal card shows no pace, bracket or percentage |
+| Next dungeon floor | +30,000 Catacombs Experience in the summary of a run | Finish a floor and read the summary card (`dungeons.next_floor`) | No clears left to the next floor |
+| Next dungeon floor | Convert to Dungeon Item, Malik's menu title | Put a dragon armor piece in Malik's menu, do not convert (`dungeons.next_floor`) | No level check at Malik |
+| Next dungeon floor | Skills: Catacombs 42: 12.3% in the dungeon tab list | Press Tab in a run and note the Skills line (`dungeons.next_floor`) | The level is known only after opening Dungeoneering |
 | Catacombs RNG meter | Titles Catacombs (F1) RNG Meter or M7 RNG Meter, Selected Drop with the drop on the next line, 12,345/75,000, Stored Score: 1,234 | Open the Catacombs RNG Meter, then one floor with a selected drop and one without (`dungeons.dungeon_meter`) | The overview does not know the drop, its percent or the stored score |
 | Catacombs RNG meter | Queued: MM The Catacombs, or how Master Mode is written there | Queue for a Master Mode floor with no RNG drop selected (`dungeons.dungeon_meter`) | No reminder while queueing for Master Mode |
 | Spirit Bear | Sea Lantern lamps of the F4 arena on a ring of radius 28.5 to 29.8 | Kill Spirit mobs on F4 and compare the count with the lamps (`dungeons.spirit_bear`) | No kill count towards the Spirit Bear |
+| Boss phases | Machine Gun Bow or Rapid Fire is ready to use! Press DROP to activate it! | Play a floor as Archer and note the ready line (`dungeons.one-card`) | No hint to use the Archer's ultimate |
 | Rare dungeon rewards | A rare reward line: your own, and one of your party | Open a dungeon chest with a rare item (`dungeons.hub`) | No alert when a rare item drops from a chest |
 | Croesus chests | Chests expire in 1d 4h | Open Croesus with an unopened run and look at its lore (`dungeons.hub`) | The expiry countdown starts when the run was first seen, so it is too late |
 | Dungeon Party Finder | a requirement that ends in the needed class or dungeon level | Open the dungeon Party Finder with a group above your level (`dungeons.party_finder`) | Groups you cannot join are not dimmed |
+| Live score | Each player's Bat gives a point, up to five; a first death costs 2 (Odin: always 1) | Compare the card's last score with Team Score after a run with a death or a Bat (`dungeons.run`) | The live score is one to four points off |
+| Live score | Speed points after the floor's time limit: one per 12 s (wiki); Skyblocker counts by share of the limit | Finish a run two minutes over the limit and compare the card's last score with Team Score (`dungeons.run`) | The live score is a few points off in slow runs, so S+ is called early or late |
 | Blood room | You have failed to prove yourself... / You'll do. / Go, fight! | Clear a Blood room (`dungeons.run`) | Later Blood room waves start no timer |
 | Dungeon bonuses | Mimic Killed! / Mimic on the name tag | Kill the Mimic on Floor 6 or 7 without a party message (`dungeons.run`) | The Mimic bonus shows only after a party message |
 | Dungeon teammates | Player1 was revived by Player2! | Revive a teammate in a dungeon (`dungeons.run`) | A revived teammate stays marked as a ghost |
 | Personal secrets | Bat or Secret Bat on the name tag | Kill a secret bat and look at your own secret count (`dungeons.run`) | Bats are missing from your own secret count |
+| Dungeon teammates | Ultimate: 17s or Ultimate: READY under a teammate in the tab list (only N/A was captured) | Open the tab list in a party run after a teammate used the ultimate (`dungeons.run`) | Ult ready and the seconds never show on the team card |
+| Blood room | ﴾ <icon> The Watcher ﴿ on his name tag | Compare Mobs left with the mobs in the Blood room (`dungeons.blood_camp`) | Mobs left counts him as one more mob to kill |
+| Crypts left | Crypts per room from Odin's list, such as 34 in Admin | Count the crypts in one room and compare with the card (`dungeons.blood_camp`) | The number of crypts left in a room is wrong |
+| F7 boss timers | [BOSS] Storm: Oof / Ouch, that hurt! | Crush Storm under a pillar and look at the count (`dungeons.boss_phases`) | Storm's crushes are not counted |
+| Boss phases | Wish is ready to use! Press DROP to activate it! | Play Healer and record the line when Wish is ready (`dungeons.boss_phases`) | A Healer gets no reminder that Wish is ready at the boss |
 | Livid finder | [BOSS] Azure Livid: Wrong one! / [BOSS] Livid: Oh my shadows! / the health sign after Livid 7M | Fight Livid on Floor 5 and hit a wrong one once (`dungeons.livid`) | Little: the wool still decides and other lines start the fight |
 | Dungeon map | The colour of a Fairy door on the map | Open the map in a run with a Fairy room and compare the doors (`dungeons.map`) | The Fairy door is drawn as a normal door |
+| Dungeon map | White or green check drawn in the middle of the red Blood room on the map | Clear Blood and look at its square on the map (`dungeons.map`) | The Blood room never shows as cleared on the map |
+| Dungeon map | 3/7 Secrets on the action bar: where it stands and what it shows in a room without secrets | Walk through three dungeon rooms, find one secret and compare the count on the map (`dungeons.map`) | The map and the room marks do not count what teammates found |
 | Clean dungeon view | The item id JOURNAL_ENTRY on a dropped page | Walk past a Journal Entry page in a dungeon (`dungeons.cleanup`) | Journal pages on the floor stay visible |
 | Clean dungeon view | What follows DAMAGE, ABILITY DAMAGE or DEFENSE on a healer orb | Play a run with a Healer who drops orbs (`dungeons.cleanup`) | Healer orbs stay visible |
+| Dungeon room name | Blue terracotta in a roof corner of 1x2, 1x3, 1x4 and 2x2 rooms (Odin takes one fixed way without looking) | Enter a long room and a 2x2 and check that the marks sit on real secrets (`dungeons.room-marks`) | Secret marks and lines in long and square rooms stand mirrored or are missing |
 | Class milestone | Healer Milestone ❶: You have healed ..., the ending "this run!", and a time such as 1m 7s after "so far!" | Play Healer until the first milestone (`dungeons.class_milestone`) | A Healer sees no step, or the time is missing |
 | Class milestone | Your Milestone: ☠❸ and Team Damage Dealt: 1.2M❤ | Open the tab list after a milestone (`dungeons.class_milestone`) | No team share, and no step after rejoining |
 | Class milestone | Damage and healing needed per step and floor | Compare the next target on the card with the next milestone line (`dungeons.class_milestone`) | The next target on the card is wrong |
 | Dungeon quiz | The real spiders and dragons in the two "which is not" questions | Meet a "does not spawn" or "not a dragon" question in Quiz (`dungeons.puzzles`) | The question stays unsure instead of answered |
 | Blaze puzzle | Player1 killed a Blaze in the wrong order! | Fail the Blaze puzzle once (`dungeons.puzzles`) | The Blaze puzzle is not marked as failed from chat |
 | Three Weirdos | It isn't in my chest / Mira is truthful / Evan lies and similar (18 are known) | Do a Three Weirdos room and talk to all three (`dungeons.puzzles`) | Only sentences outside the 18 known ones stay unsolved |
+| F7 boss timers | [BOSS] Necron: I'm afraid, your journey ends now. | Stay until Necron drops and see if the timer ends then (`dungeons.terminals`) | No countdown to Necron's drop |
 | F7 boss timers | [BOSS] Necron: Finally, I heard so much about you. / [BOSS] Storm: At least my son died by your hands. | Kill Storm and reach Necron on Floor 7 (`dungeons.terminals`) | The Necron start timer does not begin |
 | Starts With terminal | What starts with: 'A'? with nothing in front of the item names | Open a Starts With terminal on Floor 7 (`dungeons.terminals`) | The Starts With terminal is not solved |
 | Target and lights devices | Emerald and blue terracotta plates of Target Practice, levers of Lights On | Do both devices on Floor 7 (`dungeons.devices`) | No target or lever is marked |
@@ -316,7 +331,6 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Dojo tests | Points: -10 (below zero) and Time: 1m 30s (over a minute) | Play the Test of Force and one long test (`crimson.dojo`) | Dojo card shows no points or time in that moment |
 | Kuudra keys | Key cost lore: Enchanted Mycelium x2 / Nether Star x2 | Open your Emissary and hover every Kuudra key (`crimson.kuudra_keys`) | The key card shows no material or the wrong cost |
 | Kuudra supplies | You picked up Elle's supplies! / Place a supply chest here! / COMPLETE! | Carry two supplies and finish one build pile in Kuudra (`crimson.kuudra`) | Carrying, open drop spots and finished piles are not noticed |
-| Kuudra splits | [NPC] Elle: That looks like it hurt! ... | Stun Kuudra once (`crimson.kuudra`) | The stun cue stays silent |
 | Kuudra profit | Titles Vesuvius and Kuudra - Infernal, the tier in the run list, the coloured stars on a chest item | Open Vesuvius and two paid chests (`crimson.kuudra_profit`) | No profit, a wrong tier or no salvage hint |
 | Rift time | THE RIFT IS COLLAPSING! | Let the Rift time run out once (`rift.time`) | No alert at the end of a visit |
 | Volt strikes | Three Volt head skins, name tag Volt, 12 s charge | Hit a Volt in the Dreadfarm and watch the ring and countdown (`rift.crux_tags`) | No warning before a lightning strike |
@@ -351,7 +365,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Hollows gemstone veins (off) | 5,338 vein blocks from an old list | Mine for a while in the Precursor Remnants and compare (`mining.hollows-veins`) | Marks on places without a vein |
 | Chat filter (off) | Follow the arrows! and Follow the arrows to find the treasure! (do both exist?) | Dig a treasure burrow with Diana (`events.diana_loot`) | One spade line stays in chat |
 
-### Rare or end-game (63, 3 off by default)
+### Rare or end-game (66, 3 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -398,10 +412,13 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Races and parkours | PRECURSOR RUINS RACE 00:05.443, and the item that cancels a race | Run one Dungeon Hub race (`dungeons.races`) | The race and its time are not seen |
 | Blessings | [NPC] Wizard: Granted your team a Blessing of Wisdom I | Get a blessing from the Wizard in a dungeon (`dungeons.run`) | One blessing is missing until the tab list shows it |
 | Secret found sound | This chest is locked! | Click a locked chest in a dungeon (`dungeons.secret-chime`) | Nothing if the line is always 'That chest is locked!' |
+| Dungeon quiz | The puzzle's tab mark goes from ✖ back to ✦ after Architect's First Draft | Fail a puzzle, use Architect's First Draft and watch the tab list (`dungeons.puzzles`) | The solver stays off when the room is opened again |
 | Dungeon quiz | The Gold Mine soul question, and whether 61 minions, 273 souls, Hub 80 and Deep Caverns 21 are still answers | Meet the Gold Mine question in a Quiz room (`dungeons.puzzles`) | No answer is marked for that question |
 | Dungeon quiz | How a vote is written, other than "Player1 thinks the answer is ⓐ" | Vote in a Quiz room with a teammate (`dungeons.puzzles`) | A wrong vote by a teammate gets no warning |
 | M7 relics | Ids ending in _KING_RELIC and the cauldron or anvil each goes to | Carry one relic to its cauldron on M7 (`dungeons.relics`) | No beam on the cauldron and no time |
 | M7 dragons | Flame particles and statue places before each dragon | Watch two dragons spawn on M7 (`dungeons.m7_dragons`) | No timer or box before a dragon appears |
+| M7 dragons | [BOSS] Wither King: Oh, this one hurts! / I have more of those. / My soul is disposable. | Kill a dragon at its statue in M7 (`dungeons.m7_dragons`) | A counted kill may be called missed |
+| M7 relics | Player1 picked the Corrupted Green Relic!, and where each relic appears | Look at the relic marks after Necron in M7 (`dungeons.m7_dragons`) | Marks stay on a relic that is gone or stand in the wrong place |
 | Ashfang fight | ☠ You were killed by Ashfang. (the form is known, not with this name) | Die to Ashfang once (`crimson.ashfang`) | A lost fight is not closed at once |
 | Dojo tests | -10 pts on a zombie that costs points | Play the Test of Force and look at a zombie that costs points (`crimson.dojo`) | Force guide marks zombies that cost points as good ones |
 | Yes and No prompts | Queue again for Kuudra? [Requeue] | Finish a Kuudra run (`crimson.kuudra`) | No key prompt for a requeue |

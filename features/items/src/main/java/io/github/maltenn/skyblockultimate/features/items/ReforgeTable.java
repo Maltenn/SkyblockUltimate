@@ -4,10 +4,15 @@ import io.github.maltenn.skyblockultimate.api.item.*;
 import java.util.*;
 
 final class ReforgeTable {
+    /** One basic reforge at a Blacksmith, whatever the item (patch 0.27.2, docs/game/guides/item-upgrades.md). */
+    static final long ROLL_COST = 500;
+    /** Every reforge needs this Mining level since patch 0.28; some stones ask for more. */
+    static final int MINING = 5;
+
     private ReforgeTable() {}
 
     record Reforge(String modifier, String name, Set<String> classes, Set<String> ids,
-                   Optional<String> stone, OptionalInt mining, Map<Rarity, Map<String, Double>> stats,
+                   Optional<String> stone, int mining, Map<Rarity, Map<String, Double>> stats,
                    Map<Rarity, Long> applyCost) {}
 
     private static final class Data {
@@ -38,7 +43,7 @@ final class ReforgeTable {
         }
         return new Reforge(cells[0], cells[1], specific ? Set.of() : types, specific ? types : Set.of(),
                 Optional.of(cells[3]).filter(s -> !s.isEmpty()),
-                cells[4].isEmpty() ? OptionalInt.empty() : OptionalInt.of(Integer.parseInt(cells[4])),
+                cells[4].isEmpty() ? MINING : Math.max(MINING, Integer.parseInt(cells[4])),
                 Map.copyOf(stats), Map.copyOf(costs));
     }
 
@@ -51,7 +56,7 @@ final class ReforgeTable {
     }
 
     static List<Reforge> valid(SkyblockItem item) {
-        if (item.pet().isPresent() || item.rarity().map(ReforgeTable::rollCost).orElse(0L) == 0
+        if (item.pet().isPresent() || item.rarity().filter(ReforgeTable::reforgeable).isEmpty()
                 || item.type().endsWith("ACCESSORY")) return List.of();
         var types = classes(item);
         if (types.isEmpty() && !Data.SPECIFIC.contains(item.id()) && !canReforge(item)) {
@@ -69,17 +74,8 @@ final class ReforgeTable {
         return false;
     }
 
-    /** The type without what the rarity line puts before it. VERIFIED live 2026-12-17: {@code EPIC SLAYER SWORD}. */
-    static String baseType(SkyblockItem item) {
-        String type = item.type();
-        for (String kind : List.of("DUNGEON ", "SLAYER ")) {
-            if (type.startsWith(kind)) return type.substring(kind.length());
-        }
-        return type;
-    }
-
     static Set<String> classes(SkyblockItem item) {
-        String type = baseType(item);
+        String type = MissingUpgrades.plain(item.type());
         return switch (type) {
             case "SWORD", "LONGSWORD" -> Set.of("sword");
             case "GAUNTLET" -> Set.of("sword", "pickaxe");
@@ -107,18 +103,7 @@ final class ReforgeTable {
         return Optional.ofNullable(row.stats().get(tier(rarity)));
     }
 
-    static long rollCost(Rarity rarity) {
-        return switch (rarity) {
-            case COMMON -> 250;
-            case UNCOMMON -> 500;
-            case RARE -> 1000;
-            case EPIC -> 2500;
-            case LEGENDARY -> 5000;
-            case MYTHIC -> 10000;
-            case DIVINE -> 15000;
-            case SPECIAL -> 25000;
-            case VERY_SPECIAL -> 50000;
-            default -> 0;
-        };
+    private static boolean reforgeable(Rarity rarity) {
+        return rarity.ordinal() <= Rarity.VERY_SPECIAL.ordinal();
     }
 }

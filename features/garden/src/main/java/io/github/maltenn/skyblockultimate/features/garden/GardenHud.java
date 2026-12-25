@@ -37,7 +37,7 @@ public final class GardenHud implements Feature {
     /** The pests' symbol (round 5: symbols over words); SkyBlock's pests are small vermin. */
     static final String PEST_ICON = "silverfish_spawn_egg";
     /** The coin symbol before a profit. */
-    static final String COIN_ICON = "gold_ingot";
+    static final String COIN_ICON = Ui.COIN;
     /** The price sources' short names on the card, in {@link FarmingRate#SOURCES} order. */
     static final List<String> SOURCE_NAMES = List.of("Insta", "Order", "NPC");
 
@@ -80,6 +80,7 @@ public final class GardenHud implements Feature {
                 .preview(Pests.PLOTS, "3, 5, 13")
                 .preview(Pests.COOLDOWN, "1m 30s")
                 .preview(Visitors.COUNT, 3L)
+                .preview(Visitors.FULL, false)
                 .preview(Visitors.NEXT, "4m 12s")
                 .preview(Composter.TIME_LEFT, "2h 5m")
                 .preview(Composter.ORGANIC_MATTER, 12_000L)
@@ -186,7 +187,7 @@ public final class GardenHud implements Feature {
             income(rows, "Bountiful", split.bountiful());
             income(rows, "Mooshroom Cow", split.mooshroom());
             income(rows, "Seeds", wheat ? beforePlanting(split.seeds(), split.replanting()) : split.seeds());
-            if (split.replanting() > 0) rows.add(Ui.row("Replanting", "-" + compact(split.replanting()) + "/h"));
+            if (split.replanting() > 0) rows.add(Ui.row("Replanting", "−" + compact(split.replanting()) + "/h"));
             income(rows, "Rare crops", split.rare());
             for (String item : split.missing()) rows.add(Ui.row(item, "Unpriced", Tone.WARNING));
             if (!rows.isEmpty()) lines.add(new Element.Flow(false, rows, Ui.ROW_GAP, Align.STRETCH));
@@ -215,9 +216,9 @@ public final class GardenHud implements Feature {
         shown(values, VISITORS_VISIBLE, Visitors.COUNT).ifPresent(n -> {
             boolean full = values.get(Visitors.FULL).orElse(false);
             lines.add(Ui.row("Visitors", full ? n + " · full" : Long.toString(n), full ? Tone.WARNING : Tone.NEUTRAL));
-            if (!full) {
-                values.get(Visitors.NEXT).ifPresent(t -> lines.add(Ui.row("Next visitor in", t)));
-            }
+            // The line can also say that visitors are not unlocked: only a time belongs here.
+            values.get(Visitors.NEXT).filter(t -> !full && GardenTab.seconds(t).isPresent())
+                    .ifPresent(t -> lines.add(Ui.row("Next visitor in", t)));
         });
         values.get(PestFinder.NEXT_PLOT).ifPresentOrElse(name -> {
             long distance = values.get(PestFinder.NEXT_DISTANCE).orElse(0L);
@@ -289,6 +290,7 @@ public final class GardenHud implements Feature {
 
     private static void sprayDetails(ValueReader values, List<Element> lines, boolean allPlots) {
         values.get(GardenLevel.ROW).ifPresent(text -> lines.add(Ui.value(text)));
+        Sowdust.rows(values, lines);
         GardenStereo.row(values, lines);
         values.get(Mantid.STACKS).filter(n -> n > 0).ifPresent(n -> {
             long seconds = values.get(Mantid.NEXT).orElse(0L);

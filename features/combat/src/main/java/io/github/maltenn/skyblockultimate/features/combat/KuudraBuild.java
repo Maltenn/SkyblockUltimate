@@ -219,7 +219,7 @@ public final class KuudraBuild implements Feature {
         long threshold = settings.get(DROP_ALERT);
         if (threshold > 0 && loss >= threshold) {
             if (now >= nextWarning) {
-                alerts.line("Build -" + loss + "%", 2);
+                alerts.line("Build −" + loss + "%", 2);
                 nextWarning = now + 3000;
             }
             fire("drop", n, loss);

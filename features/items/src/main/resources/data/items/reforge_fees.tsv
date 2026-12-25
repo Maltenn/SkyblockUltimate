@@ -1,4 +1,4 @@
-# NotEnoughUpdates-REPO constants/reforgestones.json e36b8e31069877fcd426f2c2b237b3c2c8799a32 (MIT, see reforge_fees.LICENSE.txt).
+# NotEnoughUpdates-REPO constants/reforgestones.json d4765041f8a1c2bc9b0e817265a3ba722a6cd00b (MIT, see reforge_fees.LICENSE.txt).
 # Rebuild: python3 -I tools/recipes/build_reforge_fees.py <checkout>. One fee stands for every rarity.
 # item modifiers	reforge	stone id	stone	fee, or RARITY=coins,...
 ambered	Ambered	AMBER_MATERIAL	Amber Material	250000

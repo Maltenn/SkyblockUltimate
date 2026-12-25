@@ -1,6 +1,9 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
 final class PityCount {
+    // Hypixel patch notes 0.27.2 (docs/game/guides/crimson-isle.md): after 750 kills the next one brings a Vanquisher.
+    private static final long SURE = 750;
+
     private long kills;
 
     long kills() {
@@ -16,9 +19,12 @@ final class PityCount {
     }
 
     long multiplier() {
-        if (kills >= 1280) return 4;
-        if (kills >= 960) return 3;
         return kills >= 640 ? 2 : 1;
+    }
+
+    /** Kills until the next one is certain. */
+    long left() {
+        return Math.max(0, SURE - kills);
     }
 
     String encode() {

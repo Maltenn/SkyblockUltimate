@@ -99,7 +99,7 @@ public final class Plants implements Feature {
             spots.changed(event);
             refresh();
         });
-        context.on(BlockBroken.class, e -> touch(e.position(), e.atMillis()));
+        context.on(BlockMined.class, e -> touch(e.position(), e.atMillis()));
         context.on(BlockUsed.class, e -> touch(e.position(), e.atMillis()));
         context.own(settings.onChange(RANGE, ignored -> rewatch()));
         context.own(settings.onChange(FAR_RANGE, ignored -> {

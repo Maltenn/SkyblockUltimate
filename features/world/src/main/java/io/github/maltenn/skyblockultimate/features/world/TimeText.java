@@ -6,7 +6,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import java.time.Duration;
 
-/** Times and counts on this area's cards, written as everywhere else: 12.3s, 40s, 2m 10s, 1h 05m. */
+/** Times and counts on this area's cards, written as everywhere else: 12.3s, 40s, 2m 10s, 1h 5m. */
 final class TimeText {
     private TimeText() {}
 

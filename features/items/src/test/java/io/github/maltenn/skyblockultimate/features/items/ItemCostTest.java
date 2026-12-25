@@ -44,7 +44,7 @@ class ItemCostTest {
     @Test
     void consecutiveNumbersKeepRoundingAndSigns() {
         assertEquals("1.3M", Format.coins(1_250_000));
-        assertEquals("-42.8", Format.coins(-42.75));
+        assertEquals("−42.8", Format.coins(-42.75));
         assertEquals("1M", Format.shortNumber(999_990));
         assertEquals("0", Format.coins(0));
     }

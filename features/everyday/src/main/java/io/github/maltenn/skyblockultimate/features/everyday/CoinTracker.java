@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.PurseChanged;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -20,14 +21,17 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.InstantSource;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Coins per hour (roadmap A3): every rise and fall of the purse, from the verified sidebar line,
  * kept per profile with the shared tracker service. Publishes {@code coins.session},
  * {@code coins.per_hour} and {@code coins.total}.
  *
- * <p>Bank deposits and withdrawals move the purse too; the session can be reset with
+ * <p>Moving coins to or from the bank is neither income nor spending: chat names each transfer, and the purse change
+ * that belongs to it is left out ({@link BankMoves}). The session can be reset with
  * {@code /sbu tracker reset coins}. The first change after a profile switch is skipped, since it is
  * the difference between two profiles.
  */
@@ -37,8 +41,10 @@ public final class CoinTracker implements Feature {
     public static final ValueKey<Long> SESSION = ValueKey.of("coins.session", Long.class);
     public static final ValueKey<Long> PER_HOUR = ValueKey.of("coins.per_hour", Long.class);
     public static final ValueKey<Long> TOTAL = ValueKey.of("coins.total", Long.class);
+    static final Id WIDGET = Id.of("everyday.coin_tracker");
     static final String NET = "net";
 
+    private final BankMoves bank = new BankMoves();
     private boolean skipNext;
 
     @Override
@@ -48,7 +54,9 @@ public final class CoinTracker implements Feature {
         ValuePublisher<Long> session = context.own(values.publish(SESSION));
         ValuePublisher<Long> perHour = context.own(values.publish(PER_HOUR));
         ValuePublisher<Long> total = context.own(values.publish(TOTAL));
+        InstantSource clock = context.service(InstantSource.class);
         skipNext = false;
+        bank.clear();
 
         Runnable publish = () -> {
             session.set(Math.round(tracker.session(NET)));
@@ -59,6 +67,7 @@ public final class CoinTracker implements Feature {
         context.on(ProfileChanged.class, e -> {
             // The first name after a warp is no switch: a purse change is never measured across connections.
             if (e.previous().isPresent()) skipNext = true;
+            bank.clear();
             publish.run();
         });
         context.on(PurseChanged.class, e -> {
@@ -66,9 +75,20 @@ public final class CoinTracker implements Feature {
                 skipNext = false;
                 return;
             }
+            if (bank.purse(e.difference(), clock.millis())) return;
             tracker.add(NET, e.difference());
             publish.run();
         });
+        context.own(context.service(ChatPatterns.class).on(context.featureId(), BankPatterns.MOVED, match -> {
+            String shown = match.group("coins");
+            double coins = BankPatterns.coins(shown).orElse(0);
+            if (coins == 0) return;
+            boolean out = match.group("way").toLowerCase(Locale.ROOT).startsWith("withdr");
+            bank.moved(out ? coins : -coins, BankPatterns.slack(shown), clock.millis()).ifPresent(counted -> {
+                tracker.add(NET, -counted);
+                publish.run();
+            });
+        }));
         // The rate decays while idle, so refresh it now and then.
         context.scheduler().every(100, publish);
         publish.run();
@@ -85,7 +105,7 @@ public final class CoinTracker implements Feature {
     }
 
     /** The coin symbol (the game's coin icons are gold up to 10M). */
-    static final String COIN_ICON = "gold_ingot";
+    static final String COIN_ICON = Ui.COIN;
 
     static Element content(ValueReader reader) {
         if (reader.get(SESSION).isEmpty() && reader.get(PER_HOUR).isEmpty()) {

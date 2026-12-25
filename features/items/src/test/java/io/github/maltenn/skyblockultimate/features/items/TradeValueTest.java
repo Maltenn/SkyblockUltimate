@@ -98,7 +98,7 @@ class TradeValueTest {
         assertTrue(overlays.menuSlotDecoration(slot, outside).isEmpty());
         offer(null);
         assertEquals(1, Collections.frequency(game.alerts(), "sound PING"));
-        assertTrue(game.alerts().contains("title Trade changed: -12M"));
+        assertTrue(game.alerts().contains("title Trade changed: −12M"));
         now = now.plusSeconds(3);
         offer("B");
         offer(null);
@@ -144,8 +144,8 @@ class TradeValueTest {
     @Test
     void verdicts() {
         check(12000000, "+2M (+20%)", Tone.SUCCESS);
-        check(9500000, "-500k (-5%)", Tone.WARNING);
-        check(9000000, "-1M (-10%)", Tone.DANGER);
+        check(9500000, "−500k (−5%)", Tone.WARNING);
+        check(9000000, "−1M (−10%)", Tone.DANGER);
         var settings = game.kernel().services().get(Settings.class);
         var watch = new TradeWatch();
         watch.open("Player");
@@ -154,7 +154,7 @@ class TradeValueTest {
         var quote = TradeQuote.of(menu(slot(0, null, "10M coins"), slot(5, "X", "Rare")),
                 List.of(item("X", "Rare", 1)), game.prices(), null);
         watch.accept(quote, now);
-        assertEquals(Ui.card(Ui.header(null, "Trade", Ui.value("~-10M (-100%)", Tone.INFO)), List.of(
+        assertEquals(Ui.card(Ui.header(null, "Trade", Ui.value("~−10M (−100%)", Tone.INFO)), List.of(
                 Ui.row("You give", "10M", Tone.NEUTRAL), Ui.row("Coins", "10M"), Ui.row("You get", "0+", Tone.NEUTRAL),
                 Ui.chip("Changed 3s ago", Tone.DANGER), Ui.hint("+Rare ?"), Ui.itemRow("X", "Rare", "?"),
                 Ui.chip("1 unpriced", Tone.WARNING), Ui.hint("Rare"), Ui.hint("Prices missing update time"))),
@@ -207,7 +207,7 @@ class TradeValueTest {
         game.accept(new Facts.MenuContents(1, slots));
         var menu = game.kernel().services().get(SkyblockState.class).menu().orElseThrow();
         String text = shown(menu, List.of(item("A", "A", 1), item("B", "B", 1)));
-        assertTrue(text.contains("-Coins 1M") && text.contains("Changed 0s ago"), text);
+        assertTrue(text.contains("−Coins 1M") && text.contains("Changed 0s ago"), text);
         assertEquals(-1000000L, events.get("trade.changed").getLast().get("coins_change"));
         chat("Trade completed with Player!");
         game.accept(new Facts.MenuClosed(1));

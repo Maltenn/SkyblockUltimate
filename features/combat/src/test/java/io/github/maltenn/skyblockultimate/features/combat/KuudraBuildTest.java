@@ -158,7 +158,7 @@ class KuudraBuildTest {
         seconds++;
         progress(48);
         progress(52);
-        assertEquals(List.of("Build -8%"), lines.stream().filter(s -> s.startsWith("Build -")).toList());
+        assertEquals(List.of("Build −8%"), lines.stream().filter(s -> s.startsWith("Build −")).toList());
         assertEquals(1, Collections.frequency(events,
                 Map.of("kind", "step", "percent", 50L, "tier", -1L, "delta", 0L)));
         chat("[NPC] Elle: The ballista is ready!");

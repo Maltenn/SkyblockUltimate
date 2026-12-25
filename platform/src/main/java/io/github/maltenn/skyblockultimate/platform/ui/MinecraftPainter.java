@@ -5,12 +5,14 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 import com.mojang.authlib.properties.PropertyMap;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.ui.WornPiece;
 import io.github.maltenn.skyblockultimate.core.item.ItemAppearance;
 import io.github.maltenn.skyblockultimate.core.item.ItemCatalogService;
 import io.github.maltenn.skyblockultimate.core.item.SeenSkins;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.Painter;
+import io.github.maltenn.skyblockultimate.core.ui.PixelArt;
 import io.github.maltenn.skyblockultimate.core.ui.RoundedRect;
 import io.github.maltenn.skyblockultimate.core.ui.TextEdge;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
@@ -31,7 +33,6 @@ import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraft.client.renderer.item.MissingItemModel;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -66,7 +67,6 @@ import org.slf4j.LoggerFactory;
 public final class MinecraftPainter implements Painter {
     private static final int OUTLINE_COLOR = 0xFF000000;
     private static final int PLACEHOLDER = 0x80808080;
-    private static final Identifier STICK = Identifier.withDefaultNamespace("stick");
     private static final String PET = "PET:";
     private static final String FACE = "player:";
 
@@ -107,7 +107,7 @@ public final class MinecraftPainter implements Painter {
     private boolean lightBroken;
     private ItemCatalogService catalog;
     private int catalogRevision = -1;
-    private Object models;
+    private Object packs;
     private SeenSkins skins = new SeenSkins();
     private int skinsRevision;
     private int sinkColor;
@@ -124,6 +124,12 @@ public final class MinecraftPainter implements Painter {
         transformDepth = 0;
         clipDepth = 0;
         scales[0] = 1;
+        Object loaded = PackPictures.packs();
+        if (loaded != packs) {
+            packs = loaded;
+            items.clear();
+            figure.clear();
+        }
         return this;
     }
 
@@ -360,21 +366,7 @@ public final class MinecraftPainter implements Painter {
         items.clear();
     }
 
-    /**
-     * The game's model of a stick, another object after every resource reload: joining SkyBlock loads Hypixel's
-     * pack, whose item models {@link #build} may then use.
-     */
-    public static Object modelsLoaded() {
-        return Minecraft.getInstance().getModelManager().getItemModel(STICK);
-    }
-
     private void refreshCatalog() {
-        Object loaded = modelsLoaded();
-        if (loaded != models) {
-            models = loaded;
-            items.clear();
-            figure.clear();
-        }
         if (catalog != null && catalog.revision() != catalogRevision) {
             // A new item list arrived: stacks built from the old one (or placeholders) are stale.
             catalogRevision = catalog.revision();
@@ -406,6 +398,10 @@ public final class MinecraftPainter implements Painter {
 
     @Override
     public void item(String itemId, float x, float y, float size) {
+        if (Ui.COIN.equals(itemId)) {
+            coin(x, y, size);
+            return;
+        }
         if (itemId.startsWith(FACE)) {
             face(itemId.substring(FACE.length()), x, y, size);
             return;
@@ -431,6 +427,21 @@ public final class MinecraftPainter implements Painter {
         pose.translate(x, y);
         pose.scale(size / 16f);
         graphics.item(stack, 0, 0);
+        pose.popMatrix();
+    }
+
+    /**
+     * Our coin in the middle of an item's square: each of its pixels is a whole number of device
+     * pixels, so it keeps its edges at every size.
+     */
+    private void coin(float x, float y, float size) {
+        float pixel = PixelArt.coinPixel(size, deviceScale());
+        float inset = (size - PixelArt.COIN * pixel) / 2;
+        Matrix3x2fStack pose = graphics.pose();
+        pose.pushMatrix();
+        pose.translate(x + inset, y + inset);
+        pose.scale(pixel);
+        PixelArt.coin(this, 0, 0);
         pose.popMatrix();
     }
 
@@ -481,14 +492,15 @@ public final class MinecraftPainter implements Painter {
         if (itemId.startsWith(PET)) {
             Optional<String> skin = skins.skin(itemId);
             return skin.isPresent()
-                    ? build(new ItemAppearance("minecraft:player_head", skin, OptionalInt.empty(), false))
+                    ? PackPictures.tag(build(new ItemAppearance("minecraft:player_head", skin, OptionalInt.empty(), false)),
+                            itemId)
                     : lookup("PET");
         }
         Optional<ItemAppearance> appearance = catalog == null ? Optional.empty() : catalog.catalog().appearance(itemId);
         if (appearance.isPresent()) {
             ItemStack stack = build(appearance.get());
             if (!stack.isEmpty()) {
-                return stack;
+                return PackPictures.tag(stack, itemId);
             }
         }
         ItemStack stack = vanilla(itemId);
@@ -513,7 +525,7 @@ public final class MinecraftPainter implements Painter {
         }
     }
 
-    /** The vanilla item with the SkyBlock item's head skin, leather dye and glint. */
+    /** The vanilla item with the SkyBlock item's head skin, leather dye, glint and, if loaded, pack model. */
     public static ItemStack build(ItemAppearance appearance) {
         Item item = item(appearance.item());
         if (item == null) {
@@ -526,17 +538,11 @@ public final class MinecraftPainter implements Painter {
             if (appearance.glint()) {
                 stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
             }
-            appearance.model().map(Identifier::tryParse).filter(MinecraftPainter::loaded)
-                    .ifPresent(model -> stack.set(DataComponents.ITEM_MODEL, model));
+            PackPictures.model(stack, appearance.model());
         } catch (RuntimeException | LinkageError e) {
             // The plain item is still a fair icon if the game changed how components are made.
         }
         return stack;
-    }
-
-    /** Whether a loaded pack has that model; without Hypixel's pack its models would draw as missing. */
-    private static boolean loaded(Identifier model) {
-        return !(Minecraft.getInstance().getModelManager().getItemModel(model) instanceof MissingItemModel);
     }
 
     /**

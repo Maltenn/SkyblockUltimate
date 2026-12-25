@@ -107,7 +107,7 @@ class RiftEffigiesTest {
         assertEquals(12, shapes.size());
         assertTrue(shapes.getFirst() instanceof Shape.Outline o && !o.throughWalls() && !o.filled());
         assertTrue(shapes.get(1) instanceof Shape.Label l && !l.throughWalls() && l.showDistance()
-                && l.text().equals("Effigy 1 1m 05s"));
+                && l.text().equals("Effigy 1 1m 5s"));
         game.accept(new Facts.Entities("Me", 146, 73, 95, List.of()));
         advance(5);
         advance(1);
@@ -212,7 +212,7 @@ class RiftEffigiesTest {
         tag("Break it!");
         assertEquals("Effigies  1/6 standing | #1  Break" + rest, card());
         tag("Respawn 1m 5s (or click!)");
-        assertEquals("Effigies  0/6 standing | #1  Back in 1m 05s" + rest, card());
+        assertEquals("Effigies  0/6 standing | #1  Back in 1m 5s" + rest, card());
         game.accept(new Facts.Entities("Me", 146, 73, 95, List.of()));
         advance(66);
         assertEquals("Effigies  0/6 standing | #1  Back?" + rest, card());

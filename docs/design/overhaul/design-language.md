@@ -454,8 +454,9 @@ font. I want something looking very clean and professional." Research:
 - **Fallback, per character.** Characters Inter lacks (Hypixel's private-use icons for stats,
   skills and mobs, `❤`, `✦`, other scripts) are kept in the game's font by `StyledText`
   (`FontCoverage` knows what our font holds), inside the same line. No `reference` in the
-  definitions: it loaded the game's whole character set once per definition. They keep their pixel look; drawn replacements for the
-  most common icons are a later task.
+  definitions: it loaded the game's whole character set once per definition. They keep their pixel look, except the
+  signs we write ourselves (ticks, crosses, arrows, stars, dots, `≈`): those are our own drawings in
+  `font/sbu/symbols.ttf`, made by `tools/fonts/symbols.py`, a second provider in every definition.
 - **Where the game font stays** (role `GAME`): chat (its scale is the player's free setting, so it
   cannot be rasterised at an exact size; a "Smooth chat font" option is offered later, off by
   default), the action bar, titles and subtitles, signs, books, name tags, item counts and our
@@ -502,7 +503,7 @@ gaps (`hud_row_gap`; 2 gp made three Inter rows read as one block).
 **Number format (one formatter everywhere):**
 - At most 3 significant digits with k, M or B (`1.24M`). The exact value is shown where a decision
   depends on it: prices, costs, thresholds.
-- Durations as `3m 05s`, `45s`, `2h 10m`. Rates as `12.4k/h`.
+- Durations as `3m 5s`, `45s`, `2h 10m`. Rates as `12.4k/h`.
 - Zero shows as `0`, and missing data as `–`.
 
 **Words:**
@@ -1614,7 +1615,7 @@ Session             1h 12m
 - Height = 8 + 9 × lines + 3 × (lines − 1), plus 4 + 3 for a meter. A one-line card is **17 gp**
   tall, a three-row card **41**, and this example (three rows and a meter) **48**.
 - **Width:** a card sizes to its widest row, at least 40 gp (`hud_min_width`); there is no fixed
-  target width (Inter 9 needs about 104 gp of text for "Jacob's contest  38m 05s", so the old 112
+  target width (Inter 9 needs about 104 gp of text for "Jacob's contest  38m 5s", so the old 112
   did not fit). *Round 11:* only cards within 14 gp of the stack's widest take its width; the rest stay as wide as their text, in their own panel.
 - There is no header bar, no rail, no shadow and no icon unless an icon replaces a word.
 - *Round 3, joined stacks ("merge related cards"):* plain cards stacked straight on each other
@@ -1646,7 +1647,7 @@ Session             1h 12m
   cursor is not built.
 - The title row is optional. Cards whose rows name themselves (the clock, an events list, the
   Garden context card) have no title. A title row always carries a value.
-- Every row says what its value is: `Next visitor 3m 05s`, not `Garden 3m 05s`.
+- Every row says what its value is: `Next visitor 3m 5s`, not `Garden 3m 5s`.
 - **Meters:** a card gets a meter only when its main value is progress toward a known total (skill
   level, slayer quest). A card with a meter drops any row that only restates what is left
   (`Next 1.84M`).

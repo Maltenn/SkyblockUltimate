@@ -65,7 +65,7 @@ class CouponsTest {
                     .mapToObj(y -> game.services().menuPanels().partAt(15, y)).flatMap(Optional::stream)
                     .findFirst().orElseThrow();
             assertTrue(part.click().isEmpty());
-            assertEquals(List.of("Resale ×2 · 1,185,000", "Price · 10 coupons", "Coins · -50",
+            assertEquals(List.of("Resale ×2 · 1,185,000", "Price · 10 coupons", "Coins · −50",
                     "Profit per purchase · 1,184,950", "Profit per coupon · 118,495"), part.tip().orElseThrow().lore());
             var slot = new io.github.maltenn.skyblockultimate.api.skyblock.MenuItem(10, "minecraft:paper",
                     Optional.of(prize.id()), 2, prize.name(), prize.lore());

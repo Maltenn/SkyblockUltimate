@@ -101,6 +101,8 @@ elite weight > garden.weight
 elitebot > garden.weight
 garden experience > garden.level
 vacuum disc > garden.stereo
+sowdust per hour > garden.sowdust
+sowdust goal > garden.sowdust
 mantid stacks > garden.mantid
 mantid group > garden.mantid
 mantid warning > garden.mantid
@@ -118,8 +120,6 @@ warn before pests spawn > garden.pest_cooldown
 pest cooldown ready > garden.pest_cooldown
 warn before crop milestone > garden.milestone_alert
 milestone goal > garden.milestone_alert
-sowdust per hour > garden.sowdust
-sowdust goal > garden.sowdust
 atmospheric filter > garden.season_perk
 season perk garden > garden.season_perk
 charmed visitors > garden.visitor_log
@@ -128,3 +128,9 @@ zorros cape claim > garden.contest_cape
 max extra farming fortune cost > garden.anita_plan
 how many medals for anita fortune > garden.anita_plan
 what to buy with kernels > garden.shops
+mutation recipe > garden.mutations
+greenhouse mutation plants > garden.mutations
+what does a mutation need > garden.mutations
+garden chips > garden.chips
+chip upgrade cost > garden.chips
+cheapest chip level > garden.chips

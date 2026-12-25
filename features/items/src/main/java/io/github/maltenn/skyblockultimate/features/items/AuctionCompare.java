@@ -390,7 +390,7 @@ public final class AuctionCompare implements Feature {
     }
 
     private static String signed(FairPrice.Verdict v) {
-        return (v.percent() > 0 ? "+" : "") + v.percent() + "%";
+        return (v.percent() > 0 ? "+" : v.percent() < 0 ? "−" : "") + Math.abs(v.percent()) + "%";
     }
 
     private Element summary(long low, long high, Quote deal) {

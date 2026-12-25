@@ -36,7 +36,7 @@ final class KuudraOverviewCard {
             case "dps", "lair" -> {
                 rows.add(Ui.line(objective));
                 if (tier >= 3) {
-                    reader.get(KuudraHealth.PERCENT).filter(n -> n > 0)
+                    reader.get(KuudraHealth.LAIR_PERCENT).or(() -> reader.get(KuudraHealth.PERCENT)).filter(n -> n > 0)
                             .ifPresent(n -> rows.add(Ui.row("Health", n + "%")));
                     reader.get(KuudraHealth.DPS).filter(n -> n > 0)
                             .ifPresent(n -> rows.add(Ui.row("Team damage/s", HealthLabel.number(n))));
@@ -47,7 +47,7 @@ final class KuudraOverviewCard {
         }
         positive(reader, rows, SECONDS, "Phase time", "s");
         reader.get(DELTA).filter(n -> n != 0)
-                .ifPresent(n -> rows.add(Ui.row("Split", String.format(Locale.ROOT, "%+.1fs vs best", n))));
+                .ifPresent(n -> rows.add(Ui.row("Split", String.format(Locale.ROOT, "%+.1fs vs best", n).replace('-', '−'))));
         reader.get(PACE).filter(n -> n > 0)
                 .ifPresent(n -> rows.add(Ui.row("Run time", "~" + AshfangCard.duration(Math.round(n)))));
         reader.get(THEN).ifPresent(next -> rows.add(Ui.row("Next", next.split(" > ", 2)[0])));

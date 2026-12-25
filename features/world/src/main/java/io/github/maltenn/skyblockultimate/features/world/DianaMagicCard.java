@@ -26,7 +26,7 @@ record DianaMagicCard(boolean profile, boolean disabled, List<Row> rows) {
             body.add(Ui.hint(average + s.drops() + (s.drops() == 1 ? " drop" : " drops")
                     + " · " + s.shared() + " shared"));
             Long trend = s.trend();
-            if (trend != null) body.add(Ui.hint("Trend " + (trend > 0 ? "+" : "") + trend));
+            if (trend != null) body.add(Ui.hint("Trend " + (trend > 0 ? "+" : trend < 0 ? "−" : "") + Math.abs(trend)));
         }
         // Keep the user-sized reward list together under the header when HUD rows fold.
         return Ui.card(header, List.of(new Element.Flow(false, body, Ui.ROW_GAP, Align.STRETCH)));

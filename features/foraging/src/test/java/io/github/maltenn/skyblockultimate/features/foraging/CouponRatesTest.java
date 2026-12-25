@@ -36,8 +36,8 @@ class CouponRatesTest {
         assertEquals(187, quote(ring, true, 30).best().orElseThrow().rate().orElseThrow());
         prices.bazaar("TALISMAN", 9000, 30).lowestBin("RING", 8700);
         var loss = quote(ring, false, 30).best().orElseThrow();
-        assertEquals(List.of("Resale ×1 · 8,613", "Price · 30 coupons", "Coins · -300",
-                "Moonglade Talisman ×1 · -9,000", "Profit per purchase · -687", "Profit per coupon · -22.9"),
+        assertEquals(List.of("Resale ×1 · 8,613", "Price · 30 coupons", "Coins · −300",
+                "Moonglade Talisman ×1 · −9,000", "Profit per purchase · −687", "Profit per coupon · −22.9"),
                 loss.breakdown());
         assertTrue(loss.auction());
         assertEquals(-22.9, loss.rate().orElseThrow());

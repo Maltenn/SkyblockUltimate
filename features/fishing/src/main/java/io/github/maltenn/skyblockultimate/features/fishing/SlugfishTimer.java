@@ -207,6 +207,6 @@ public final class SlugfishTimer implements Feature {
             case REEL -> "Reel in";
         };
         return Ui.card(Ui.header("Slugfish", Ui.value(text, tone)),
-                List.of(Ui.meter(view.step() / 20f, tone == Tone.NEUTRAL ? Tone.ACCENT : tone)));
+                List.of(Ui.meter(view.step() / 20f, tone)));
     }
 }

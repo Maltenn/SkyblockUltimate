@@ -48,7 +48,7 @@ final class HealthLabel {
 
     /** A bar in its text's tone. Without one it has the normal gradient: a bar is never white. */
     static Element meter(double progress, Tone tone) {
-        return Ui.meter((float) progress, tone == Tone.NEUTRAL ? Tone.ACCENT : tone);
+        return Ui.meter((float) progress, tone);
     }
 
     static Tone tone(double percent) {

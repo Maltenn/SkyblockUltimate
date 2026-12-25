@@ -304,7 +304,7 @@ public final class AuctionBrowser implements Feature {
             var where = new ArrayList<String>();
             if (entry.end() != Long.MAX_VALUE) where.add(remaining(entry.end() - now));
             if (entry.page() != state.page()) where.add("p" + entry.page());
-            rows.add(Ui.row(String.join(" · ", where), (delta > 0 ? "+" : "") + delta + "%"
+            rows.add(Ui.row(String.join(" · ", where), (delta > 0 ? "+" : delta < 0 ? "−" : "") + Math.abs(delta) + "%"
                     + (rated.verdict().uncertain() ? "?" : "")));
         }
         rows.add(Ui.hint(total + " seen · " + memory.pages() + (memory.pages() == 1 ? " page" : " pages")));
@@ -333,7 +333,7 @@ public final class AuctionBrowser implements Feature {
         if (day > 0) {
             long trend = three > 0 ? Math.round((day / three - 1) * 100) : 0;
             rows.add(Ui.row("Median 1d", Format.coins(day)
-                    + (three > 0 ? " · " + (trend > 0 ? "+" : "") + trend + "%" : "")));
+                    + (three > 0 ? " · " + (trend > 0 ? "+" : trend < 0 ? "−" : "") + Math.abs(trend) + "%" : "")));
         }
         if (market.lowest() > 0) rows.add(Ui.row("Lowest BIN", Format.coins(market.lowest())));
         prices.cleanBin(key).filter(bin -> bin.coins() > 0 && bin.listings() > 0).ifPresent(bin ->

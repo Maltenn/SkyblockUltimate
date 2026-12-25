@@ -96,11 +96,11 @@ class SharedReadingsTest {
         start(folder);
         String[] lore = {"Dungeon: The Catacombs", "Floor: Floor VII", " Ash: Mage (30)"};
         page("Party Finder", icon(10, "Ash's Party", lore), icon(11, "Bay's Party", lore));
-        assertEquals("F7·", mark(10).orElseThrow().text().orElseThrow());
+        assertEquals("F7", mark(10).orElseThrow().text().orElseThrow());
         repaint(icon(10, "Ash's Party", "Dungeon: Master Mode The Catacombs", "Floor: Floor III", " Ash: Mage (30)"),
                 icon(11, "Bay's Party", lore));
-        assertEquals("M3·", mark(10).orElseThrow().text().orElseThrow());
-        assertEquals("F7·", mark(11).orElseThrow().text().orElseThrow());
+        assertEquals("M3", mark(10).orElseThrow().text().orElseThrow());
+        assertEquals("F7", mark(11).orElseThrow().text().orElseThrow());
         TextPattern.applyRemote(Map.of(), PartyFinderPatterns.DUNGEON.key()::equals);
         repaint(icon(10, "Ash's Party", lore), icon(11, "Bay's Party", lore));
         assertTrue(mark(11).isEmpty());

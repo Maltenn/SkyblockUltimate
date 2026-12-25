@@ -83,7 +83,7 @@ class CorpseProfitTest {
         assertEquals(List.of(Map.of("type", "umber", "loot", 450_000L, "profit", 412_000L, "key_cost", 38_000L,
                 "key_saved", false, "powder", 5000L, "items", 2L)), looted);
         assertEquals(List.of("chat [SBU] Umber corpse +412k"), replay.alerts());
-        assertEquals(List.of("Umber Plate ×2  450k\nUmber Key -38k\nGlacite Powder +5k\nHotM XP +1k\nNet +412k"),
+        assertEquals(List.of("Umber Plate ×2  450k\nUmber Key −38k\nGlacite Powder +5k\nHotM XP +1k\nNet +412k"),
                 replay.hovers());
         assertEquals(1000, tracker.session("hotm_xp"));
         replay.prices().bazaar("PLATE", 10, 5).bazaar("UMBER_KEY", 1, 1);
@@ -107,7 +107,7 @@ class CorpseProfitTest {
         assertEquals(-28_495L, net());
         assertTrue(replay.hovers().getLast().contains("Tungsten Key saved"));
         assertEquals(true, looted.getLast().get("key_saved"));
-        assertEquals("1 used · 1 saved · -31k", values.get(CorpseProfit.KEYS).orElseThrow());
+        assertEquals("1 used · 1 saved · −31k", values.get(CorpseProfit.KEYS).orElseThrow());
         assertEquals(5010L, values.get(CorpseProfit.POWDER).orElseThrow());
     }
 
@@ -192,7 +192,7 @@ class CorpseProfitTest {
         assertFalse(text.contains("/h"), "no rate before it is measured: " + text);
         assertTrue(text.contains("Lapis ×1 +225k"), text);
         assertTrue(text.contains("Umber ×1 +187k"), text);
-        assertTrue(text.contains("Key cost -38k") && !text.contains("0 saved"), text);
+        assertTrue(text.contains("Key cost −38k") && !text.contains("0 saved"), text);
         assertTrue(text.contains("Avg Umber +187k"), text);
         settings.set(CorpseProfit.ONLY_MINESHAFT, true);
         assertEquals(Element.EMPTY, CorpseProfit.content(values));
@@ -228,7 +228,7 @@ class CorpseProfitTest {
         assertEquals(0, tracker.session("keys_unpriced.umber"));
         String card = MiningTest.plain(CorpseProfit.content(values));
         assertTrue(card.contains("Profit ~+187k") && card.contains("Umber ×2 ~+187k"), card);
-        assertTrue(card.contains("Key cost -38k") && card.contains("Avg Umber ~+94k"), card);
+        assertTrue(card.contains("Key cost −38k") && card.contains("Avg Umber ~+94k"), card);
         loot("LAPIS", "Umber Plate");
         assertTrue(MiningTest.plain(CorpseProfit.content(values)).contains("Lapis ×1 +100"), "complete, so no mark");
         valuation(Valuation.MARKET);

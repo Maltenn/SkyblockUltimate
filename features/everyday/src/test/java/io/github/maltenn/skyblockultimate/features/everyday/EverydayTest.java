@@ -115,18 +115,18 @@ class EverydayTest {
         now = Instant.parse("2026-12-14T16:53:30Z");
         start();
         var settings = harness.kernel().services().get(io.github.maltenn.skyblockultimate.api.setting.Settings.class);
-        assertTrue(EventTimers.soon(now, settings), "90 s before the Dark Auction");
-        assertTrue(EventTimers.soon(now.plusSeconds(150), settings), "a minute after it started");
+        assertTrue(soon(now, settings), "90 s before the Dark Auction");
+        assertTrue(soon(now.plusSeconds(150), settings), "a minute after it started");
         boolean idleSomewhere = false;
         for (int minute = 0; minute < 60; minute++) {
-            idleSomewhere |= !EventTimers.soon(now.plusSeconds(minute * 60L), settings);
+            idleSomewhere |= !soon(now.plusSeconds(minute * 60L), settings);
         }
         assertTrue(idleSomewhere, "most of the hour the clock is off the HUD");
         settings.set(EventTimers.SOON_MINUTES, 0L);
-        assertFalse(EventTimers.soon(now, settings), "0 minutes: only when pinned");
+        assertFalse(soon(now, settings), "0 minutes: only when pinned");
         settings.reset(EventTimers.SOON_MINUTES);
         settings.set(EventTimers.REMIND, false);
-        assertFalse(EventTimers.soon(now, settings), "no reminders, no clock");
+        assertFalse(soon(now, settings), "no reminders, no clock");
     }
 
     @Test
@@ -137,13 +137,124 @@ class EverydayTest {
         assertEquals(List.of(), harness.alerts(), "no reminder yet");
 
         seconds(31); // past the one-minute mark
-        assertEquals(List.of("title Dark Auction in 1m 00s", "sound PING"), harness.alerts());
+        assertEquals(List.of("title Dark Auction in 1m 0s", "sound PING"), harness.alerts());
 
         seconds(60);
         assertEquals(Optional.of(true), values.get(EventTimers.activeKey(SkyblockEvent.DARK_AUCTION)));
         assertEquals(Optional.of(SkyblockCalendar.at(now).clock()), values.get(EventTimers.TIME));
         String widget = plain(EventTimers.content(values, 3, event -> false));
         assertTrue(widget.contains("Dark Auction Now"), widget);
+        assertEquals(List.of(), harness.errors());
+    }
+
+    @Test
+    void aSmallPurseIsNamedBeforeTheDarkAuctionOnlyWhenCoinsCanBeFetched() {
+        now = Instant.parse("2026-12-14T16:49:00Z");
+        start();
+        harness.accept(sidebar(120_000));
+        seconds(1);
+        assertTrue(card().contains("Dark Auction in 5m 59s"), "too early to act on: " + card());
+        seconds(90);
+        assertTrue(card().contains("Dark Auction · bring 400k in 4m 2"), card());
+        harness.accept(sidebar(400_000));
+        assertTrue(card().contains("Dark Auction in 4m 2"), card());
+        harness.accept(sidebar(399_999));
+        seconds(210);
+        assertEquals(List.of("title Dark Auction · bring 400k in 1m 0s", "sound PING"), harness.alerts());
+        assertEquals(List.of(), harness.errors());
+    }
+
+    @Test
+    void theDarkAuctionNoteLeavesOutWhoCannotJoin() {
+        var known = new java.util.HashMap<Object, Object>();
+        var reader = new io.github.maltenn.skyblockultimate.api.value.ValueReader() {
+            @Override public <T> Optional<T> get(io.github.maltenn.skyblockultimate.api.value.ValueKey<T> key) {
+                return Optional.ofNullable(known.get(key)).map(key.type()::cast);
+            }
+        };
+        java.util.function.Supplier<String> name = () -> AuctionEntry.name(SkyblockEvent.DARK_AUCTION, 60, reader);
+        assertEquals("Dark Auction", name.get(), "purse not read");
+        known.put(SkyblockValues.PURSE, 100_000L);
+        assertEquals("Dark Auction · bring 400k", name.get(), "bank not read");
+        known.put(SkyblockValues.BANK, "299k");
+        assertEquals("Dark Auction", name.get(), "not enough anywhere");
+        known.put(SkyblockValues.BANK, "300,000");
+        assertEquals("Dark Auction · bring 400k", name.get());
+        known.put(SkyblockValues.PROFILE_MODE, "Bingo");
+        assertEquals("Dark Auction", name.get(), "Bingo cannot join");
+        known.remove(SkyblockValues.PROFILE_MODE);
+        assertEquals("Traveling Zoo", AuctionEntry.name(SkyblockEvent.TRAVELING_ZOO, 60, reader));
+    }
+
+    private static boolean soon(Instant at, io.github.maltenn.skyblockultimate.api.setting.Settings settings) {
+        var windows = new java.util.EnumMap<SkyblockEvent, SkyblockEvent.Window>(SkyblockEvent.class);
+        for (SkyblockEvent event : SkyblockEvent.values()) {
+            if (!event.needsMayor()) windows.put(event, event.current(at));
+        }
+        return EventTimers.soon(at, settings, windows);
+    }
+
+    private void office(String name, Election.Perk perk, boolean minister) {
+        harness.election(Optional.of(new Election.Snapshot(minister ? "Cole" : name, "key",
+                minister ? List.of() : List.of(perk),
+                minister ? Optional.of(new Election.Minister(name, perk)) : Optional.empty(),
+                Election.Term.at(now).year(), now, List.of(), false)));
+    }
+
+    /** Twelve times in Marina's year, on the first of every month; never without her perk. */
+    @Test
+    void theFishingFestivalFollowsMarinasPerk() {
+        now = SkyblockCalendar.startOf(534, new SkyblockDate(SkyblockDate.Season.SUMMER, 1)).minusSeconds(90);
+        start();
+        var seconds = EventTimers.secondsKey(SkyblockEvent.FISHING_FESTIVAL);
+        var active = EventTimers.activeKey(SkyblockEvent.FISHING_FESTIVAL);
+        assertEquals(Optional.empty(), values.get(seconds));
+        assertEquals(Optional.of(false), values.get(active));
+        assertFalse(card().contains("Fishing Festival"), card());
+
+        office("Marina", new Election.Perk("Fishing Festival", ""), false);
+        seconds(1);
+        assertEquals(Optional.of(89L), values.get(seconds));
+        assertTrue(card().contains("Fishing Festival in 1m 2"), card());
+        seconds(30);
+        assertTrue(harness.alerts().contains("title Fishing Festival in 1m 0s"), harness.alerts().toString());
+        seconds(60);
+        assertEquals(Optional.of(true), values.get(active));
+        assertTrue(card().contains("Fishing Festival Now"), card());
+
+        // Late Spring 1 is her last one: on the 27th somebody else takes over.
+        now = SkyblockCalendar.startOf(535, new SkyblockDate(SkyblockDate.Season.LATE_SPRING, 4));
+        seconds(1);
+        assertEquals(Optional.empty(), values.get(seconds));
+        assertEquals(Optional.of(false), values.get(active));
+        assertEquals(List.of(), harness.errors());
+    }
+
+    /** The mayor is known a moment after joining: a festival that already runs did not start just then. */
+    @Test
+    void learningTheMayorIsNoNewsAboutARunningFestival() {
+        now = SkyblockCalendar.startOf(534, new SkyblockDate(SkyblockDate.Season.SUMMER, 2));
+        start();
+        List<String> fired = new ArrayList<>();
+        harness.services().triggers().listenAll((id, fields) -> {
+            if (id.value().startsWith("event.")) fired.add(id.value() + " " + fields.get("event"));
+        });
+        office("Marina", new Election.Perk("Fishing Festival", ""), true);
+        seconds(1);
+        assertEquals(Optional.of(true), values.get(EventTimers.activeKey(SkyblockEvent.FISHING_FESTIVAL)));
+        assertEquals(List.of(), fired);
+        assertEquals(List.of(), harness.errors());
+    }
+
+    @Test
+    void foxysExtraEventIsOnTheCard() {
+        now = SkyblockCalendar.startOf(534, new SkyblockDate(SkyblockDate.Season.LATE_SUMMER, 22)).minusSeconds(200);
+        start();
+        assertTrue(values.get(EventTimers.secondsKey(SkyblockEvent.SPOOKY_FESTIVAL)).orElseThrow() > 3_600);
+        office("Foxy", new Election.Perk("Extra Event", "Schedules an extra §6Spooky Festival §7event during the year."), false);
+        seconds(1);
+        assertEquals(Optional.of(199L), values.get(EventTimers.secondsKey(SkyblockEvent.SPOOKY_FESTIVAL)));
+        assertEquals(Optional.empty(), values.get(EventTimers.secondsKey(SkyblockEvent.FISHING_FESTIVAL)));
         assertEquals(List.of(), harness.errors());
     }
 
@@ -272,7 +383,7 @@ class EverydayTest {
         harness.accept(sidebar(1_200_000));
         assertEquals(Optional.of(200_000L), values.get(CoinTracker.SESSION));
         assertTrue(values.get(CoinTracker.PER_HOUR).orElseThrow() > 7_000_000, "200k in 90 s is about 8M/h");
-        assertEquals("[gold_ingot] Coins/h 8M\nSession coins +200k", plain(CoinTracker.content(values)));
+        assertEquals("[sbu:coin] Coins/h 8M\nSession coins +200k", plain(CoinTracker.content(values)));
     }
 
     @Test
@@ -292,6 +403,8 @@ class EverydayTest {
         assertEquals(Optional.of(5_580L), values.get(SkyblockValues.HEALTH));
         assertEquals(Optional.of(0L), values.get(SkyblockValues.OVERFLOW_MANA));
         assertTrue(values.get(SkillTracker.NEXT_LEVEL).isPresent(), "remaining XP is known from the fraction");
+        assertEquals(Optional.of(48_988L), values.get(SkillTracker.XP_LEFT));
+        assertEquals(Optional.of(3_919L), values.get(SkillTracker.ACTIONS_LEFT));
         String card = plain(SkillTracker.content(values));
         assertTrue(card.startsWith("[minecraft:golden_hoe] Farming "), card);
         assertTrue(card.contains("XP/h 1.5k\nNext level in "), card);

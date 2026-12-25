@@ -161,7 +161,7 @@ class KuudraOverviewTest {
              var pace = values.publish(ValueKey.of("kuudra.run_pace", Double.class))) {
             delta.set(-2.5);
             pace.set(90.5);
-            assertTrue(card().toString().contains("-2.5s"));
+            assertTrue(card().toString().contains("−2.5s"));
             assertTrue(card().toString().contains("~1:31"));
         }
         assertFalse(card().toString().contains("Pace"));

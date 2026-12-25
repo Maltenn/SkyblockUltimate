@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.core.item.ItemCatalog;
 import io.github.maltenn.skyblockultimate.core.item.ItemLookRegistry;
 import io.github.maltenn.skyblockultimate.platform.capture.DisplayMaskHook;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
+import io.github.maltenn.skyblockultimate.platform.ui.PackPictures;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -45,7 +46,7 @@ public final class ItemLookHook {
     private final Supplier<ItemCatalog> catalog;
     private final BooleanSupplier streaming;
     private final LinkedHashMap<ItemStack, Picture> pictures = new LinkedHashMap<>(64, .75f, true);
-    private record Picture(Look look, ItemCatalog catalog, ItemStack original, ItemStack drawn) {}
+    private record Picture(Look look, ItemCatalog catalog, Object packs, ItemStack original, ItemStack drawn) {}
     private static long hand, hotbar, inventory;
 
     private ItemLookHook(ItemLookRegistry looks, ItemBridge bridge, Supplier<ItemCatalog> catalog,
@@ -79,7 +80,8 @@ public final class ItemLookHook {
             var vanilla = BuiltInRegistries.ITEM.getOptional(key).orElse(Items.AIR);
             if (vanilla != Items.AIR) return new ItemStack(vanilla);
         }
-        return catalog.get().appearance(id).map(MinecraftPainter::build).orElse(ItemStack.EMPTY);
+        return catalog.get().appearance(id).map(MinecraftPainter::build).map(stack -> PackPictures.tag(stack, id))
+                .orElse(ItemStack.EMPTY);
     }
 
     private List<String> suggest(String prefix) {
@@ -137,14 +139,15 @@ public final class ItemLookHook {
         if (armor != null && look.hasArmor() && look.model().isEmpty()) return armor.draw(stack, look, time());
         var cached = pictures.get(stack);
         var current = catalog.get();
-        if (cached != null && cached.look == look && cached.catalog == current
+        Object packs = PackPictures.packs();
+        if (cached != null && cached.look == look && cached.catalog == current && cached.packs == packs
                 && ItemStack.matches(stack, cached.original)) return cached.drawn;
         ItemStack drawn = look.model().isEmpty() ? stack.copy() : model(look.model());
         if (drawn.isEmpty()) return stack;
         drawn.setCount(stack.getCount());
         drawn.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE,
                 look.glint() == Glint.NORMAL ? stack.hasFoil() : look.glint() == Glint.ON);
-        pictures.put(stack, new Picture(look, current, stack.copy(), drawn));
+        pictures.put(stack, new Picture(look, current, packs, stack.copy(), drawn));
         if (pictures.size() > 128) pictures.pollFirstEntry();
         return drawn;
     }

@@ -84,7 +84,7 @@ class LookDisplayTest {
         assertTrue(values.get(SHOWN).orElseThrow());
         String card = content(values).toString();
         for (String row : List.of(Ui.itemRow("compass", "Yaw", "88.12° · W").toString(),
-                Ui.row("Pitch", "-58.50°").toString(), Ui.row("Off axis", "-1.88°").toString())) {
+                Ui.row("Pitch", "−58.50°").toString(), Ui.row("Off axis", "−1.88°").toString())) {
             assertTrue(card.contains(row), row);
         }
     }
@@ -98,7 +98,7 @@ class LookDisplayTest {
         settings.set(DECIMALS, 0L);
         assertEquals("88", values.get(YAW_TEXT).orElseThrow());
         assertEquals("-59", values.get(PITCH_TEXT).orElseThrow());
-        assertTrue(content(values).toString().contains(Ui.row("Off axis", "-2°").toString()));
+        assertTrue(content(values).toString().contains(Ui.row("Off axis", "−2°").toString()));
     }
 
     @Test
@@ -181,6 +181,6 @@ class LookDisplayTest {
     void preview() {
         String card = content(widget().previewReader()).toString();
         assertTrue(card.contains(Ui.itemRow("compass", "Yaw", "90.00° · W").toString()));
-        assertTrue(card.contains(Ui.row("Pitch", "-58.50°").toString()));
+        assertTrue(card.contains(Ui.row("Pitch", "−58.50°").toString()));
     }
 }

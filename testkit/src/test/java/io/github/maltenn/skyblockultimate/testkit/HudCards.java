@@ -42,7 +42,11 @@ final class HudCards {
         for (String island : ISLANDS) {
             game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, island, null));
             game.ticks(2);
-            game.hud().widgets().forEach(id -> cards.putIfAbsent(id, game.hud().widget(id)));
+            game.hud().widgets().forEach(id -> {
+                var card = game.hud().widget(id);
+                // A shared place answers with the card whose turn it is while its own feature is not here.
+                if (card.id().equals(id)) cards.putIfAbsent(id, card);
+            });
         }
         return cards;
     }

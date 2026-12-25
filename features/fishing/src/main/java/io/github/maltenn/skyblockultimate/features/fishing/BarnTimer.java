@@ -311,7 +311,7 @@ public final class BarnTimer implements Feature {
         Tone count = c.own >= c.cap ? Tone.DANGER : c.own == c.cap - 1 ? Tone.WARNING : Tone.NEUTRAL;
         List<Element> rows = new ArrayList<>();
         rows.add(Ui.row("Your creatures", c.own + "/" + c.cap, count));
-        rows.add(Ui.meter(Math.min(1f, (float) c.own / c.cap), count == Tone.NEUTRAL ? Tone.ACCENT : count));
+        rows.add(Ui.meter(Math.min(1f, (float) c.own / c.cap), count));
         if (c.lobby > 0) rows.add(Ui.row("All nearby", c.total + "/" + c.lobby, Tone.NEUTRAL));
         if (c.remaining >= 0) rows.add(Ui.row("Despawns in", time(c.remaining),
                 c.remaining <= c.warn ? Tone.WARNING : Tone.NEUTRAL));

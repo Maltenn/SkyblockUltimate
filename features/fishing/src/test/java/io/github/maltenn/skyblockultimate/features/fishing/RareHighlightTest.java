@@ -88,7 +88,7 @@ class RareHighlightTest {
         assertFalse(outline.throughWalls());
         assertFalse(outline.filled());
         var label = (Shape.Label) shapes().getLast();
-        assertEquals("Lord Jawbus · 12.3M HP · 6m 00s left", label.text());
+        assertEquals("Lord Jawbus · 12.3M HP · 6m 0s left", label.text());
         assertFalse(label.throughWalls());
         assertFalse(label.showDistance());
         assertEquals(1L, values.get(RareHighlight.OWN).orElseThrow());
@@ -110,7 +110,7 @@ class RareHighlightTest {
         game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
                 new Facts.SeenEntity(2, Facts.SeenEntity.MOB, null, 2, 64, 0, .6, 2.9),
                 new Facts.SeenEntity(3, Facts.SeenEntity.NAME_TAG, "[Lv100] Thunder 20M/20M❤", 2, 67.4, 0, .5, 1.975))));
-        assertEquals("Thunder · Immune 5s · 20M HP · 6m 00s left", ((Shape.Label) shapes().getLast()).text());
+        assertEquals("Thunder · Immune 5s · 20M HP · 6m 0s left", ((Shape.Label) shapes().getLast()).text());
         assertEquals(Ui.card(Ui.row("Thunder", "Immune 5s")), RareHighlight.content(values));
         now = now.plusSeconds(5);
         game.ticks(20);
@@ -142,8 +142,8 @@ class RareHighlightTest {
         chat(JAWBUS);
         read("Thunder", "Lord Jawbus");
         assertEquals("Thunder", values.get(RareHighlight.NEAREST).orElseThrow());
-        assertEquals(Ui.card(Ui.row("Lord Jawbus", "12.3M HP · 6m 00s left", Tone.NEUTRAL),
-                Ui.row("Thunder", "Other player · 6m 00s left")), RareHighlight.content(values));
+        assertEquals(Ui.card(Ui.row("Lord Jawbus", "12.3M HP · 6m 0s left", Tone.NEUTRAL),
+                Ui.row("Thunder", "Other player · 6m 0s left")), RareHighlight.content(values));
         now = now.plusSeconds(301);
         game.ticks(100);
         assertFalse(values.get(FishingTracker.ACTIVE).orElseThrow());

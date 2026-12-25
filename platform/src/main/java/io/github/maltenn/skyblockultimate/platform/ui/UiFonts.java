@@ -40,8 +40,8 @@ public final class UiFonts {
 
     private static final FontDescription[][][] FONTS =
             new FontDescription[TextStyle.Weight.values().length][SIZES.length][MAX_OVERSAMPLE];
-    /** What Oxanium has. Both weights have the same characters. */
-    private static final BitSet COVERED = FontCoverage.read("/assets/skyblockultimate/font/oxanium/oxanium-medium.ttf");
+    /** What Oxanium has (both weights have the same characters) and the signs our own small font adds to it. */
+    private static final BitSet COVERED = coverage();
     private static final Map<FontDescription, Map<String, Component>> COMPONENTS = new HashMap<>();
     private static final int COMPONENT_CACHE = 512;
 
@@ -200,6 +200,12 @@ public final class UiFonts {
                     "ui_" + style.weight().code() + SIZES[s] + "_x" + (o + 1)));
             FONTS[w][s][o] = found;
         }
+        return found;
+    }
+
+    static BitSet coverage() {
+        BitSet found = FontCoverage.read("/assets/skyblockultimate/font/oxanium/oxanium-medium.ttf");
+        found.or(FontCoverage.read("/assets/skyblockultimate/font/sbu/symbols.ttf"));
         return found;
     }
 
