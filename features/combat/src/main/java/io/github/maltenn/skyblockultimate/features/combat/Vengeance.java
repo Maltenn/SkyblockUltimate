@@ -30,7 +30,7 @@ import java.util.Locale;
 final class Vengeance {
     static final ValueKey<Double> SECONDS = ValueKey.of("slayer.blaze_vengeance", Double.class);
     static final ValueKey<Boolean> READY = ValueKey.of("slayer.blaze_vengeance_ready", Boolean.class);
-    /** Six seconds: the ability's text on both wikis, and Athen's timer. */
+    /** Six seconds: the dagger's own text (Skysoft items.json, FIREDUST_DAGGER). That they run from the first hit is Athen's. */
     static final long DELAY = 120;
     /** Without the boss's tag for this long, the fight is over. */
     private static final long GONE_MILLIS = 2000;

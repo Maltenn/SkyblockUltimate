@@ -36,7 +36,7 @@ final class IchorPools {
             "Party > [MVP+] Alex: Ichor pool casted at -101 79 -106");
     static final ValueKey<Long> SECONDS = ValueKey.of("combat.ichor_pool_seconds", Long.class);
     static final ValueKey<Boolean> INSIDE = ValueKey.of("combat.ichor_pool_inside", Boolean.class);
-    /** From the wand's text. */
+    /** Both from the wikis. The wand itself names only the spell and its 30 stacks (Skysoft items.json). */
     static final double RADIUS = 8;
     static final long LASTS = 20_000;
     /** Two lines about one pool, and further away than anybody fights together. */
