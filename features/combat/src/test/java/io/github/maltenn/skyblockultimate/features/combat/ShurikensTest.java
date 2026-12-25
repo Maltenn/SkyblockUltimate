@@ -2,6 +2,8 @@ package io.github.maltenn.skyblockultimate.features.combat;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.testkit.SafeMarks;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
@@ -112,6 +114,7 @@ class ShurikensTest {
         settings.set(Shurikens.MISSING, true);
         settings.set(Shurikens.COLOR_MISSING, "xyz");
         assertEquals(0xFFFF5555, label().argb());
+        SafeMarks.check(game, 0xFF5555, Tone.DANGER);
         read(JAWBUS + " ✯✯Ж");
         read(JAWBUS);
         read(JAWBUS + " \uE01A");
@@ -119,6 +122,11 @@ class ShurikensTest {
         assertEquals("✯", label().text());
         settings.set(Shurikens.COLOR_TAGGED, "bad");
         assertEquals(0xFF55FF55, label().argb());
+        SafeMarks.check(game, 0x55FF55, Tone.SUCCESS);
+        settings.set(Shurikens.COLOR_TAGGED, "FF12AB34");
+        SafeMarks.words(game);
+        assertEquals(0xFF12AB34, label().argb(), "a color the player picked stays");
+        settings.set(Shurikens.COLOR_TAGGED, "bad");
         settings.set(Shurikens.RANGE, 4L);
         assertTrue(shapes().isEmpty());
         settings.set(Shurikens.RANGE, 24L);

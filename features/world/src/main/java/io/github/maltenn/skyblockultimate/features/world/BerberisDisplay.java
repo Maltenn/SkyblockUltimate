@@ -33,6 +33,7 @@ final class BerberisDisplay {
 
     BerberisDisplay(FeatureContext context, Values values) {
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.meaning(0x55E07A, Tone.SUCCESS);
         active = context.own(values.publish(ACTIVE));
         show = context.own(values.publish(SHOW));
         gathered = context.own(values.publish(GATHERED));
@@ -125,11 +126,13 @@ final class BerberisDisplay {
 
     private void draw(BerberisMarker markers) {
         var list = new ArrayList<Shape>();
+        var words = new ArrayList<Shape.Label>();
         if (field != null) {
             Vec3 from = broken;
             for (int i = 0; i < COLORS.length && field.target(i) != null; i++) {
                 Vec3 p = field.target(i);
                 mark(list, p, COLORS[i], i == 0, i == 0, from);
+                if (i > 0) words.add(new Shape.Label(p.add(.5, 1.25, .5), Integer.toString(i + 1), COLORS[i], false, false));
                 from = p;
             }
         }
@@ -145,7 +148,7 @@ final class BerberisDisplay {
         }
         if (!drawn.equals(list)) {
             drawn = List.copyOf(list);
-            shapes.set(drawn);
+            shapes.set(drawn, words);
         }
     }
 

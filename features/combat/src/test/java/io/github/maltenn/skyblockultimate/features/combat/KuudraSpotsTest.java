@@ -3,6 +3,8 @@ package io.github.maltenn.skyblockultimate.features.combat;
 import static io.github.maltenn.skyblockultimate.features.combat.KuudraSpots.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.testkit.SafeMarks;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
@@ -98,6 +100,7 @@ class KuudraSpotsTest {
         game.ticks(6);
         assertTrue(values.get(ALIGNED).orElseThrow());
         assertEquals(1, game.alerts().size());
+        SafeMarks.check(game, 0x71EFAC, Tone.SUCCESS);
         settings.set(ARC, "both");
         assertEquals(4, shapes().size());
         settings.set(PITCH_OFFSET, 3.0);

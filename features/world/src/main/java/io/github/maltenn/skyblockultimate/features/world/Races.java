@@ -19,6 +19,7 @@ import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -126,6 +127,8 @@ public final class Races implements Feature {
         settings = context.service(Settings.class);
         waypoints = context.service(Waypoints.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.meaning(0x66FF99, Tone.SUCCESS);
+        shapes.meaning(0xFFD166, Tone.WARNING);
         shapes.category(MarkerLook.RACE);
         clock = context.service(InstantSource.class);
         triggers = context.service(Triggers.class);

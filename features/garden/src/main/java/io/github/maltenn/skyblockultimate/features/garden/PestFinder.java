@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
 import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -155,6 +156,8 @@ public final class PestFinder implements Feature {
         position = ctx.service(PlayerPosition.class);
         particles = ctx.service(Particles.class);
         shapes = ctx.own(ctx.service(WorldShapes.class).add(List.of()));
+        shapes.meaning(0xFF5555, Tone.DANGER);
+        shapes.meaning(0xFFAA00, Tone.WARNING);
         snapshot = ctx.own(values.publish(ROUTE));
         plot = ctx.own(values.publish(PLOT));
         plotPests = ctx.own(values.publish(PLOT_PESTS));

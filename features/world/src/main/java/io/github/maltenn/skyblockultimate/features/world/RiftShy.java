@@ -150,7 +150,8 @@ public final class RiftShy implements Feature {
         var next = cues.stream().map(c -> new Mark(c.id(), c.box(), c.facing())).toList();
         if (next.equals(marked)) return;
         marked = next;
-        shapes.set(marked.stream().map(m -> new Shape.Outline(m.box(), m.facing() ? RED : AMBER, false, false)).toList());
+        shapes.set(marked.stream().map(m -> new Shape.Outline(m.box(), m.facing() ? RED : AMBER, false, false)).toList(),
+                marked.stream().filter(Mark::facing).map(m -> Shape.Label.over(m.box(), "Sees you", RED | 0xFF000000)).toList());
     }
 
     private void change(Map<String, Object> fields) {

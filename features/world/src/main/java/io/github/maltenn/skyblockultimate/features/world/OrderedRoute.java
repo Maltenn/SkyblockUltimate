@@ -138,6 +138,8 @@ public final class OrderedRoute implements Feature {
         clock = context.service(InstantSource.class);
         waypoints = context.service(Waypoints.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.meaning(0x66FF99, Tone.SUCCESS);
+        shapes.meaning(0xFFD166, Tone.WARNING);
         shapes.category(MarkerLook.ROUTE);
         card = context.own(values.publish(CARD));
         routes = context.own(values.publish(ROUTES));

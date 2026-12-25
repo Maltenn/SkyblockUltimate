@@ -3,6 +3,8 @@ package io.github.maltenn.skyblockultimate.features.world;
 import static io.github.maltenn.skyblockultimate.features.world.Races.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.testkit.SafeMarks;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -124,6 +126,7 @@ class RacesTest {
         bar(0);
         assertEquals(6L, values.get(STOPS).orElseThrow());
         assertFalse(game.services().worldShapes().shapes().isEmpty());
+        SafeMarks.check(game, 0x66FF99, Tone.SUCCESS);
         assertTrue(game.services().worldShapes().tagged().stream().anyMatch(group -> "race".equals(group.category())));
         game.ticks(2);
         move(8, 2);

@@ -313,6 +313,7 @@ public final class TreasureChests implements Feature {
         }
         boolean throughWalls = settings.get(THROUGH_WALLS);
         List<Shape> output = new ArrayList<>();
+        List<Shape.Label> words = new ArrayList<>();
         for (var chest : book.locked().stream().filter(book::visible)
                 .sorted(Comparator.comparingDouble(c -> c.distance(player))).limit(settings.get(MAX_MARKED)).toList()) {
             var p = chest.block().orElseThrow();
@@ -323,9 +324,9 @@ public final class TreasureChests implements Feature {
             if (outline) output.add(new Shape.Outline(box.grow(0.02), color, false, walls));
             if (label) {
                 output.add(new Shape.Label(box.center().add(0, 1.2, 0), left + "s", color, walls, false));
-            }
+            } else words.add(Shape.Label.over(box, left + "s", color | 0xFF000000));
         }
-        shapes.set(output);
+        shapes.set(output, words);
     }
 
     private void publish(long now) {

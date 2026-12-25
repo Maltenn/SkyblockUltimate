@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 import static io.github.maltenn.skyblockultimate.features.dungeons.TerminalSameColor.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.ui.Comfort;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import java.util.List;
@@ -39,6 +40,11 @@ class TerminalSameColorTest extends ColorReplay {
         assertEquals(3L, values.get(TOTAL).orElseThrow());
         settings.set(SHOW_BUTTON, false);
         assertEquals(Optional.of(SlotDecoration.text("1", 0xffb86b)), overlay(12));
+        values.publish(Comfort.SAFE_COLORS).set(true);
+        assertEquals("1", overlay(10).orElseThrow().text().orElseThrow());
+        assertEquals("✔", overlay(11).orElseThrow().text().orElseThrow());
+        assertEquals("1R", overlay(12).orElseThrow().text().orElseThrow());
+        values.publish(Comfort.SAFE_COLORS).set(false);
         settings.set(DIM_DONE, false);
         assertTrue(overlay(11).isEmpty());
         settings.set(BOTH_WAYS, false);

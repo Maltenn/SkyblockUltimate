@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -90,6 +91,8 @@ public final class PlotBorders implements Feature {
         mobs = ctx.service(Mobs.class);
         triggers = ctx.service(Triggers.class);
         shapes = ctx.own(ctx.service(WorldShapes.class).add(List.of()));
+        shapes.meaning(0xFF5555, Tone.DANGER);
+        shapes.meaning(0xFFAA00, Tone.WARNING);
         name = ctx.own(values.publish(NAME));
         number = ctx.own(values.publish(NUMBER));
         preset = ctx.own(values.publish(PRESET));
@@ -238,12 +241,13 @@ public final class PlotBorders implements Feature {
             changed |= key != wallKey;
             wallKey = key;
         }
-        if (changed) display(PlotShapes.draw(book, standing, view, FLOOR_Y, p.x(), p.z()));
+        if (changed) display(PlotShapes.draw(book, standing, view, FLOOR_Y, p.x(), p.z()),
+                PlotShapes.words(standing, view, FLOOR_Y));
     }
 
-    private void display(List<Shape> next) {
+    private void display(List<Shape> next, List<Shape.Label> words) {
         if (drawn.equals(next)) return;
-        shapes.set(next);
+        shapes.set(next, words);
         drawn = next;
     }
 

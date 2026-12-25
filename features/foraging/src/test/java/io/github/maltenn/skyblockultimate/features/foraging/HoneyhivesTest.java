@@ -2,6 +2,8 @@ package io.github.maltenn.skyblockultimate.features.foraging;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.testkit.SafeMarks;
 import io.github.maltenn.skyblockultimate.api.world.*;
 import java.util.*;
 import org.junit.jupiter.api.Test;
@@ -163,6 +165,10 @@ class HoneyhivesTest {
         assertTrue(marks().contains(new Shape.Outline(Box.block(2, 64, 0), 0xFF55FF55, false, false)));
         assertTrue(marks().stream().anyMatch(s -> s instanceof Shape.Label l && l.throughWalls() && l.text().equals("Ready")));
         assertTrue(marks().stream().anyMatch(Shape.Beam.class::isInstance));
+        SafeMarks.check(game, 0x55FF55, Tone.SUCCESS);
+        settings.set(Honeyhives.LABELS, false);
+        game.ticks(20);
+        SafeMarks.check(game, 0x55FF55, Tone.SUCCESS, "Ready");
         assertTrue(HiveCard.render(values).toString().contains("Nearest"));
         game.ticks(20);
         assertEquals(1, ready.size());

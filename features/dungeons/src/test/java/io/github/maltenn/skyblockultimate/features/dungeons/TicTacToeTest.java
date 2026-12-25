@@ -5,6 +5,8 @@ import static io.github.maltenn.skyblockultimate.features.dungeons.DungeonsTest.
 import static io.github.maltenn.skyblockultimate.features.dungeons.TicTacToe.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.testkit.SafeMarks;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -76,6 +78,7 @@ class TicTacToeTest {
         assertTrue(mark.filled());
         assertFalse(mark.throughWalls());
         assertEquals("Draw", assertInstanceOf(Shape.Label.class, shapes().getLast()).text());
+        SafeMarks.check(game, 0x55FF55, Tone.SUCCESS);
         scan("a.......");
         cleared();
         scan("a........");

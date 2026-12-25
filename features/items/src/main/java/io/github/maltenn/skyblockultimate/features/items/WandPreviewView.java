@@ -69,6 +69,11 @@ final class WandPreviewView {
         return new Box(new Vec3(x, y, z), new Vec3(toX, toY, toZ));
     }
 
+    /** Placing and taking differ by colour alone. */
+    static Shape.Label takes(FacePlane plane) {
+        return new Shape.Label(label(plane, true).add(0, .3, 0), "Takes away", 0xFF000000 | REMOVE, false, false);
+    }
+
     /** In the first free cell. One that is drawn solid hides its middle, so there it goes before the aimed face. */
     private static Vec3 label(FacePlane plane, boolean before) {
         Vec3 at = plane.cells().getFirst().add(.5, .5, .5);

@@ -246,7 +246,9 @@ public final class RiftGecko implements Feature {
         if (settings.get(REAL)) marks.addAll(real);
         if (!shown.equals(marks)) {
             shown = List.copyOf(marks);
-            shapes.set(shown);
+            // Only a "?" in the name tells a copy, so it gets the word.
+            shapes.set(shown, settings.get(FAKES) ? fake.stream().map(copy -> Shape.Label.over(((Shape.Outline) copy).box(),
+                    "Copy", 0xFFFF5252)).toList() : List.of());
         }
     }
 

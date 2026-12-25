@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Comfort;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -31,6 +32,7 @@ public final class TerminalText implements Feature {
     public static final ValueKey<Long> LEFT = ValueKey.of("dungeon.terminal_left", Long.class);
 
     private Settings settings;
+    private Values values;
     private Triggers triggers;
     private InstantSource clock;
     private SkyblockState game;
@@ -51,20 +53,15 @@ public final class TerminalText implements Feature {
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
         game = context.service(SkyblockState.class);
-        var values = context.service(Values.class);
+        values = context.service(Values.class);
         terminal = context.own(values.publish(TERMINAL));
         letter = context.own(values.publish(LETTER));
         left = context.own(values.publish(LEFT));
         overlays = context.service(SlotOverlays.class);
         owner = context.featureId();
         context.own((Subscription) this::removeOverlay);
-        context.own(settings.onChange(DIM_OTHERS, ignored -> {
-            // Re-register to drop cached answers even when the menu snapshot hasn't changed.
-            removeOverlay();
-            if (board != null) {
-                addOverlay();
-            }
-        }));
+        context.own(settings.onChange(DIM_OTHERS, ignored -> refresh()));
+        context.own(values.observe(Comfort.SAFE_COLORS, ignored -> refresh()));
         context.on(MenuChanged.class, change -> update(change.opened()));
         context.own(settings.onChange(FLOOR7_ONLY, ignored -> update(false)));
         context.on(SidebarChanged.class, ignored -> {
@@ -110,6 +107,14 @@ public final class TerminalText implements Feature {
         }
     }
 
+    private void refresh() {
+        // Re-register to drop cached answers even when the menu snapshot hasn't changed.
+        removeOverlay();
+        if (board != null) {
+            addOverlay();
+        }
+    }
+
     private void addOverlay() {
         overlay = overlays.addMenuSlots(owner, this::decorate);
     }
@@ -129,10 +134,10 @@ public final class TerminalText implements Feature {
     private Optional<SlotDecoration> decorate(MenuItem item, Menu menu) {
         if (board != null && menu.equals(game.menu().orElse(null))) {
             if (board.targets().contains(item.slot())) {
-                return Optional.of(SlotDecoration.highlight(0x403adf86));
+                return Optional.of(TerminalMark.of(0x403adf86, TerminalMark.CLICK, Comfort.safeColors(values)));
             }
             if (settings.get(DIM_OTHERS) && board.others().contains(item.slot())) {
-                return Optional.of(SlotDecoration.highlight(0x90000000));
+                return Optional.of(TerminalMark.of(0x90000000, TerminalMark.WRONG, Comfort.safeColors(values)));
             }
         }
         return Optional.empty();

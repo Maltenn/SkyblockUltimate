@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 
 import static io.github.maltenn.skyblockultimate.features.dungeons.MapColors.*;
 
+import io.github.maltenn.skyblockultimate.api.ui.Comfort;
 import io.github.maltenn.skyblockultimate.api.world.*;
 import java.util.*;
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -112,6 +113,7 @@ public final class DungeonMap implements Feature {
         view = context.own(values.publish(RolePlanner.View.KEY));
         context.own(values.observe(SpeedrunRoles.MARK, ignored -> dirty = true));
         context.own(values.observe(DungeonRooms.TABLE, ignored -> dirty = true));
+        context.own(values.observe(Comfort.SAFE_COLORS, ignored -> dirty = true));
         context.own(this::stop);
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), SplitCues.START, ignored -> start()));
@@ -211,7 +213,7 @@ public final class DungeonMap implements Feature {
                     settings.get(PLAYERS), settings.get(OWN_ARROW), settings.get(CHECKMARKS),
                     settings.get(UNOPENED), settings.get(PUZZLE_NAMES));
             card.set(MapCard.render(new MapCard(labelled, marks, own, arrow, options,
-                    names, values.get(SpeedrunRoles.MARK).orElse(-1))));
+                    names, values.get(SpeedrunRoles.MARK).orElse(-1), Comfort.safeColors(values))));
         } else card.clear();
     }
 

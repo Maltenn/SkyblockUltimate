@@ -5,6 +5,7 @@ import static io.github.maltenn.skyblockultimate.features.dungeons.WeirdoSolver.
 
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
@@ -23,6 +24,8 @@ final class WeirdoMarks {
 
     WeirdoMarks(WorldShapes shapes, FeatureContext context, Settings settings) {
         this.handle = context.own(shapes.add(List.of()));
+        handle.meaning(0x55FF55, Tone.SUCCESS);
+        handle.meaning(0xFF5555, Tone.DANGER);
         this.settings = settings;
     }
 

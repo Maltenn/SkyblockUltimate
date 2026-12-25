@@ -29,6 +29,8 @@ be the same: the theme objects and marks are then the very same instances (teste
 
 ## Left, and why
 
+The first three are done since: [ux2-tones.md](ux2-tones.md).
+
 - **Game green and red in the world** (`55FF55`, `FF5555`) also name things there, so they are not swapped. These use them
   for good or bad and should take a `Tone`: Summons, Shurikens, BlazeMarks, WeirdoMarks, TicTacToeMarks, VisitorWorld,
   VisitorBook, Honeyhives, PlotShapes, PestFinder, Cocoons, BossHighlight, RiftAgaricus, WandPreviewView, partly RiftGecko.

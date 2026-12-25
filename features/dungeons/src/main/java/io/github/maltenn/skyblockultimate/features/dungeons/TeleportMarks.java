@@ -37,16 +37,20 @@ final class TeleportMarks {
                 shapes.add(label(pad, "Maybe", view.good, false));
             }
         }
+        var named = new HashSet<Pad>(view.candidates);
+        view.answer.pad().ifPresent(named::add);
+        view.start.ifPresent(named::add);
+        view.end.ifPresent(named::add);
         view.start.ifPresent(p -> shapes.add(label(p, "Start", view.good, false)));
         view.end.ifPresent(p -> shapes.add(label(p, "End?", view.good, false)));
-        handle.set(List.copyOf(shapes));
+        handle.set(shapes, view.used.stream().filter(p -> !named.contains(p)).map(p -> label(p, "Used", view.wrong, false)).toList());
     }
 
     private static Shape outline(Pad p, int color, boolean fill) {
         return new Shape.Outline(Box.block(p.x(), p.y(), p.z()), color, fill, false);
     }
 
-    private static Shape label(Pad p, String text, int color, boolean distance) {
+    private static Shape.Label label(Pad p, String text, int color, boolean distance) {
         return new Shape.Label(p.top().add(0, .6, 0), text, color, false, distance);
     }
 }

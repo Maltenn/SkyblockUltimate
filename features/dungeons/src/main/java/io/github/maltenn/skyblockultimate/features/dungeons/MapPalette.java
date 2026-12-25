@@ -20,6 +20,18 @@ final class MapPalette {
         });
     }
 
+    /** Stands for the colour with the player's colour-blind safe colours. No letters: those are the players' classes. */
+    static String symbol(Kind kind) {
+        return switch (kind) {
+            case PUZZLE -> "#";
+            case TRAP -> "▲";
+            case MINIBOSS -> "★";
+            case FAIRY -> "♥";
+            case BLOOD -> "☠";
+            case ENTRANCE, NORMAL, UNOPENED -> "";
+        };
+    }
+
     static ColorRef door(Edge edge) {
         return switch (edge) {
             case WITHER -> ColorRef.rgb(0x080C14);

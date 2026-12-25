@@ -61,6 +61,7 @@ public final class RiftAgaricus implements Feature {
         next = context.own(values.publish(NEXT));
         growing = context.own(context.service(WorldShapes.class).add(List.of()));
         harvest = context.own(context.service(WorldShapes.class).add(List.of()));
+        harvest.meaning(0x55FF55, Tone.SUCCESS);
         growing.visibleTarget(Tone.ACCENT);
         harvest.visibleTarget(Tone.SUCCESS);
         context.own((Subscription) this::stop);

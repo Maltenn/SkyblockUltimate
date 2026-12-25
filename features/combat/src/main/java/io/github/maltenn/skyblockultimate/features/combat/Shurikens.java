@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -67,6 +68,8 @@ public final class Shurikens implements Feature {
         count = context.own(values.publish(COUNT));
         nearest = context.own(values.publish(NEAREST));
         marks = context.own(context.service(WorldShapes.class).add(List.of()));
+        marks.meaning(0xFF5555, Tone.DANGER);
+        marks.meaning(0x55FF55, Tone.SUCCESS);
         context.own((Subscription) this::release);
         configure();
         for (var setting : List.of(NAMES, MISSING, TAGGED, RANGE, COLOR_MISSING, COLOR_TAGGED)) {

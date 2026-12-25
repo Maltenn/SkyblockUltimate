@@ -7,10 +7,13 @@ import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import io.github.maltenn.skyblockultimate.core.ui.SafeColors;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /**
  * The {@link WorldShapes} service. {@code platform} draws {@link #shapes()} every frame; the list is
@@ -63,10 +66,9 @@ public final class WorldShapeRegistry implements WorldShapes {
             for (Group group : groups) {
                 int remaining = MAX_SHAPES - all.size();
                 if (remaining == 0) break;
-                if (group.shapes.isEmpty()) continue;
-                List<Shape> batch = group.shapes.size() <= remaining ? group.shapes
-                        : List.copyOf(group.shapes.subList(0, remaining));
-                if (safeColors) batch = batch.stream().map(SafeColors::map).toList();
+                List<Shape> own = safeColors ? group.safe() : group.shapes;
+                if (own.isEmpty()) continue;
+                List<Shape> batch = own.size() <= remaining ? own : List.copyOf(own.subList(0, remaining));
                 all.addAll(batch);
                 next.add(new Tagged(group.category, batch, group.target));
             }
@@ -79,6 +81,8 @@ public final class WorldShapeRegistry implements WorldShapes {
 
     private final class Group implements Handle {
         private List<Shape> shapes;
+        private List<Shape.Label> words = List.of();
+        private Map<Integer, Tone> meanings = Map.of();
         private boolean closed;
         private String category;
         private Tone target;
@@ -107,10 +111,30 @@ public final class WorldShapeRegistry implements WorldShapes {
         }
 
         @Override
+        public void meaning(int rgb, Tone tone) {
+            thread.check("WorldShapes.meaning");
+            var next = new HashMap<>(meanings);
+            next.put(rgb & 0xFFFFFF, Objects.requireNonNull(tone));
+            meanings = Map.copyOf(next);
+            dirty = true;
+        }
+
+        /** With the words, all in the safe colours. */
+        private List<Shape> safe() {
+            return Stream.concat(shapes.stream(), words.stream()).map(shape -> SafeColors.map(shape, meanings)).toList();
+        }
+
+        @Override
         public void set(List<? extends Shape> next) {
+            set(next, List.of());
+        }
+
+        @Override
+        public void set(List<? extends Shape> next, List<Shape.Label> nextWords) {
             thread.check("WorldShapes.set");
             if (!closed) {
                 shapes = List.copyOf(next);
+                words = List.copyOf(nextWords);
                 dirty = true;
             }
         }

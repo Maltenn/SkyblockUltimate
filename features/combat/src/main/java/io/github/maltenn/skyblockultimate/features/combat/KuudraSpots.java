@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import io.github.maltenn.skyblockultimate.api.world.*;
 import java.time.InstantSource;
@@ -94,6 +95,7 @@ public final class KuudraSpots implements Feature {
         context.own(mobs.need());
         context.own((Subscription) this::stop);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.meaning(0x71EFAC, Tone.SUCCESS);
         distance = context.own(values.publish(DISTANCE));
         pitch = context.own(values.publish(PITCH));
         flight = context.own(values.publish(FLIGHT));

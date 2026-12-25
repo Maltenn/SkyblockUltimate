@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Comfort;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.InstantSource;
@@ -24,14 +25,15 @@ import java.util.Optional;
 
 /** One session per open menu. Both colour terminals only draw marks from server snapshots. */
 abstract class ColorTerminal<B> implements Feature {
-    static final SlotDecoration DIM = SlotDecoration.highlight(0x90000000);
-
     private final String terminal;
     private final TextPattern title;
     private final Setting<Boolean> floorOnly;
     private final List<Setting<Boolean>> options;
     final Map<Integer, SlotDecoration> marks = new HashMap<>();
     Settings settings;
+    /** Whether a mark also says in a sign what its colour says. */
+    boolean words;
+    private Values values;
     private SkyblockState game;
     private Triggers triggers;
     private InstantSource clock;
@@ -55,6 +57,8 @@ abstract class ColorTerminal<B> implements Feature {
     abstract Optional<B> read(Menu menu);
     abstract void prepare(B board);
 
+    final SlotDecoration dim(String sign) { return TerminalMark.of(0x90000000, sign, words); }
+
     @Override
     public final void activate(FeatureContext context) {
         game = context.service(SkyblockState.class);
@@ -63,9 +67,11 @@ abstract class ColorTerminal<B> implements Feature {
         clock = context.service(InstantSource.class);
         overlays = context.service(SlotOverlays.class);
         owner = context.featureId();
-        publishers = publish(context.service(Values.class));
+        values = context.service(Values.class);
+        publishers = publish(values);
         publishers.forEach(context::own);
         context.own((Subscription) this::removeOverlay);
+        context.own(values.observe(Comfort.SAFE_COLORS, ignored -> refresh()));
         context.own(settings.onChange(floorOnly, ignored -> refresh()));
         for (var option : options) context.own(settings.onChange(option, ignored -> refresh()));
         context.on(MenuChanged.class, change -> update(change.opened()));
@@ -111,6 +117,7 @@ abstract class ColorTerminal<B> implements Feature {
             overlay = overlays.addMenuSlots(owner, (item, menu) -> menu.equals(game.menu().orElse(null))
                     ? Optional.ofNullable(marks.get(item.slot())) : Optional.empty());
         }
+        words = Comfort.safeColors(values);
         prepare(board.get());
     }
 

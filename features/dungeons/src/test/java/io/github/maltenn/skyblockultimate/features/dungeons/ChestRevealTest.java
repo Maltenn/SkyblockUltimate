@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 import static io.github.maltenn.skyblockultimate.features.dungeons.ChestReveal.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.ui.Comfort;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
@@ -271,5 +272,17 @@ class ChestRevealTest {
         advance(2000);
         assertEquals(9_000_000L, events.getLast().get("value"));
         assertTrue(game.alerts().isEmpty());
+    }
+
+    @Test
+    void nothingFlashesForAPlayerWhoWantsNoFlashes() {
+        values.publish(Comfort.NO_FLASHES).set(true);
+        open("Bedrock");
+        assertEquals("minecraft:bedrock", picture(10));
+        advance(1910);
+        assertEquals("minecraft:bedrock", picture(10), "the cover stays where the pane would flash");
+        advance(90);
+        idle();
+        assertEquals(1, events.size());
     }
 }

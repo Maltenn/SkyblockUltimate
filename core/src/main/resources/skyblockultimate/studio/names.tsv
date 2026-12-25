@@ -349,6 +349,8 @@ combat.target_name	Your target
 combat.target_percent	Your target's health in %
 combat.target_time_to_kill	Seconds until your target dies
 combat.target_types	Types of your target
+comfort.no_flashes	You want no flashes
+comfort.safe_colors	Color-blind safe colors are on
 compactor.active	Compactors and deletors that are on
 compactor.carried	Compactors and deletors you carry
 compactor.deletor_on	A deletor is on

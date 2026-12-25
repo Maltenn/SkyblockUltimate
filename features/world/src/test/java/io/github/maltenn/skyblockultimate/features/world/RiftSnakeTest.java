@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.world;
 import static io.github.maltenn.skyblockultimate.features.world.RiftSnake.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.testkit.SafeMarks;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
@@ -193,6 +194,7 @@ class RiftSnakeTest {
         crawl();
         change(12, STONE, LAPIS);
         assertTrue(filled(12));
+        SafeMarks.words(game, "Aim pungi");
         settings.set(MAX_SNAKES, 1L);
         assertFalse(filled(12));
         assertEquals(2L, values.get(COUNT).orElseThrow());

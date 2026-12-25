@@ -194,6 +194,7 @@ public final class RiftVolt implements Feature {
         save();
         publish(reading.volts());
         List<Shape> markers = new ArrayList<>();
+        List<Shape.Label> words = new ArrayList<>();
         for (Volt volt : reading.volts()) {
             for (var change : reading.transitions()) {
                 if (change.headId() == volt.headId())
@@ -207,9 +208,9 @@ public final class RiftVolt implements Feature {
                 if (settings.get(SOUND)) alerts.sound(Alerts.Sound.BELL);
                 triggers.fire(CHARGING, Map.of("distance", volt.distance(), "seconds", left, "guessed", volt.guessed()));
             }
-            draw(volt, markers);
+            draw(volt, markers, words);
         }
-        shapes.set(markers);
+        shapes.set(markers, words);
     }
 
     private void heard(SoundHeard event) {
@@ -265,7 +266,7 @@ public final class RiftVolt implements Feature {
         strikes.set(count);
     }
 
-    private void draw(Volt volt, List<Shape> markers) {
+    private void draw(Volt volt, List<Shape> markers, List<Shape.Label> words) {
         Vec3 head = volt.position();
         int color = switch (volt.state()) {
             case FRIENDLY -> 0x7655DA83;
@@ -273,8 +274,16 @@ public final class RiftVolt implements Feature {
             case CHARGING -> 0x80BCDFFF;
             case UNKNOWN -> 0x709DA5AA;
         };
-        if (settings.get(OUTLINE) && volt.distance() <= 20)
+        if (settings.get(OUTLINE) && volt.distance() <= 20) {
             markers.add(new Shape.Outline(Box.around(head.add(0, -.35, 0), .7, .7), color, false, false));
+            String mood = switch (volt.state()) {
+                case FRIENDLY -> "Friendly";
+                case HOSTILE -> "Hostile";
+                case CHARGING -> "Charging";
+                case UNKNOWN -> "";
+            };
+            if (!mood.isEmpty()) words.add(new Shape.Label(head.add(0, .65, 0), mood, color | 0xFF000000, false, false));
+        }
         if (volt.state() != State.CHARGING || volt.distance() > radius + 10) return;
         if (settings.get(COUNTDOWN)) volt.chargeLeftSeconds().ifPresent(left ->
                 markers.add(new Shape.Label(head.add(0, 1, 0), "Strike " + time(left), color, false, false)));

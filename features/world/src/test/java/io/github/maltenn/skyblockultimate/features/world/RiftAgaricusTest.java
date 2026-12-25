@@ -3,6 +3,8 @@ package io.github.maltenn.skyblockultimate.features.world;
 import static io.github.maltenn.skyblockultimate.features.world.RiftAgaricus.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.testkit.SafeMarks;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
@@ -116,6 +118,7 @@ class RiftAgaricusTest {
         assertEquals(List.of("0:02 elapsed"), labels());
         look(1, RED);
         assertEquals(List.of("Harvest"), labels());
+        SafeMarks.check(game, 0x55FF55, Tone.SUCCESS);
         assertTrue(game.alerts().isEmpty());
         game.kernel().settings().set(PING, true);
         look(2, BROWN);

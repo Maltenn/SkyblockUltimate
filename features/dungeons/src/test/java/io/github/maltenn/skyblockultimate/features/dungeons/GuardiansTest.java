@@ -4,6 +4,8 @@ import static io.github.maltenn.skyblockultimate.features.dungeons.DungeonsTest.
 import static io.github.maltenn.skyblockultimate.features.dungeons.Guardians.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.testkit.SafeMarks;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
@@ -153,6 +155,7 @@ class GuardiansTest {
             assertEquals(66.8, label.position().y());
             assertEquals(label.text().startsWith("Laser") ? 0xFFF7768E : 0xFF9ECE6A, label.argb());
         }
+        SafeMarks.check(game, 0xF7768E, Tone.DANGER, "Hold");
         settings.set(LABELS, false);
         assertTrue(game.services().worldShapes().shapes().isEmpty());
         settings.set(LABELS, true);

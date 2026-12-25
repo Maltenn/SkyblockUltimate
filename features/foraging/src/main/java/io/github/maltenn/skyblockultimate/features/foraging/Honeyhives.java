@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import io.github.maltenn.skyblockultimate.api.world.*;
 import io.github.maltenn.skyblockultimate.features.foraging.HiveBook.Hive;
@@ -125,7 +126,9 @@ public final class Honeyhives implements Feature {
         triggers = context.service(Triggers.class);
         tracker = context.service(Trackers.class).tracker(Id.of("foraging_honeyhive"));
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.meaning(0x55FF55, Tone.SUCCESS);
         path = context.own(context.service(WorldShapes.class).add(List.of()));
+        path.meaning(0x55FF55, Tone.SUCCESS);
         path.category(MarkerLook.ROUTE);
         lead = new RoundLead<>(context.service(WalkedPaths.class), hive -> hive, Honeyhives::stand, HAND);
         ground = context.own(context.service(GuideLines.class).join(context.featureId(),
@@ -521,6 +524,7 @@ public final class Honeyhives implements Feature {
      */
     private void draw(List<Countdown> timers, Countdown first, Vec3 look, List<Vec3> listed) {
         var marks = new ArrayList<Shape>();
+        var words = new ArrayList<Shape.Label>();
         timers.sort(Comparator.comparing((Countdown t) -> t != first).thenComparingDouble(Countdown::distance));
         boolean beam = settings.get(BEAM);
         int green = color(settings.get(READY_COLOR), 0xFF55FF55);
@@ -535,6 +539,8 @@ public final class Honeyhives implements Feature {
             if (settings.get(LABELS)) {
                 String text = !hive.confirmed() ? timer.empty() ? "Empty" : "Not checked" : timer.ready() ? "Ready" : HiveCard.minutes(timer.seconds);
                 marks.add(new Shape.Label(box.center().add(0, 1, 0), text, argb, timer.ready(), true));
+            } else if (timer.ready()) {
+                words.add(Shape.Label.over(box, "Ready", argb));
             }
             if (beam && timer == first) marks.add(new Shape.Beam(box.center(), argb));
         }
@@ -548,7 +554,7 @@ public final class Honeyhives implements Feature {
             if (settings.get(LABELS)) marks.add(new Shape.Label(box.center().add(0, 1, 0), "Honeyhive?", grey, true, true));
             if (beam) marks.add(new Shape.Beam(box.center(), grey));
         }
-        shapes.set(marks);
+        shapes.set(marks, words);
     }
 
     /** Where to stand: the listed place within reach of the hive, else a little below it, since a hive hangs on a tree. */
