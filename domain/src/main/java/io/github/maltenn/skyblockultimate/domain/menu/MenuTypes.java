@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.item.CityProjectPatterns;
 import io.github.maltenn.skyblockultimate.api.item.CoralFishPatterns;
 import io.github.maltenn.skyblockultimate.api.item.IslandNpcPatterns;
 import io.github.maltenn.skyblockultimate.api.item.MenuItemPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.RelayPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.StewPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
@@ -36,6 +37,22 @@ public final class MenuTypes {
     // Storage is a separate allowlist. Ordinary chests must stay unknown to SkyBlock menu features.
     static final Type CHEST = observed("storage_chest", "SkyHanni PageScrolling.kt; InventoryUtils.kt isInNormalChest",
             "(?:Large )?Chest", "Chest", "Large Chest");
+
+    /**
+     * Many menus are called "X ➜ Y" (Museum, the Hex, Rift Guide). Only these sections are the Bazaar's by their
+     * title alone; any other title is a Bazaar page once {@link #bazaarPage its items} say so.
+     */
+    static final TextPattern BAZAAR_SECTION = TextPattern.of("menu.bazaar.section",
+            "(?:\\(\\d+/\\d+\\) )?(?:Farming|Mining|Combat|Woods & Fishes|Oddities|Enchantments) ➜ .+|.+ ➜ Instant Buy",
+            "Farming ➜ Wheat & Seeds", "(1/2) Woods & Fishes ➜ Baits", "(1/4) Enchantments ➜ Normal Enc",
+            "Oddities ➜ Booster Cookie", "Cobblestone ➜ Instant Buy");
+    /** A product's own buttons. */
+    static final TextPattern BAZAAR_BUTTON = TextPattern.of("menu.bazaar.button",
+            "Buy Instantly|Sell Instantly|Create Buy Order|Create Sell Offer",
+            "Buy Instantly", "Sell Instantly", "Create Buy Order", "Create Sell Offer");
+    /** The first line under "Go Back" on a page of products. */
+    static final TextPattern BAZAAR_BACK = TextPattern.of("menu.bazaar.back", "To (?:Bazaar|Enchantments)",
+            "To Bazaar", "To Enchantments");
     private static final List<Type> STORAGE = List.of(
             CHEST,
             observed("ender_chest", "SkyHanni StorageApi.kt", "Ender Chest(?: \\(\\d+/\\d+\\))?",
@@ -84,7 +101,8 @@ public final class MenuTypes {
             /* Source: live recording 2026-12-14; VERIFIED */
             verified("bazaar_category", "Bazaar ➜ (?<detail>.+)", "Bazaar ➜ Farming"),
             /* Source: live recording 2026-12-14; VERIFIED. Stats, SkyBlock XP tasks, guides, The Hex, minion
-               collections and experiments use the same arrow: titles from our recordings, SkyHanni and Skyblocker. */
+               collections and experiments use the same arrow: titles from our recordings, SkyHanni and Skyblocker.
+               Outside the Bazaar's own sections the open menu also needs a Bazaar page's items (needsProof). */
             verified("bazaar_item", "(?!(?:\\(\\d+/\\d+\\) )?(?:(?:Stats|Tasks|(?:Rift )?Guide|Core|Event|Story|Slaying"
                             + "|Miscellaneous|Essence Shop|Dungeon|Complete Dungeons|The Hex|Superpairs|Chronomatron"
                             + "|Ultrasequencer) ➜ |.+ ➜ (?:Flat Bonuses|Additive Buffs|Minions|.+ Milestones)$))"
@@ -272,6 +290,8 @@ public final class MenuTypes {
         catalog.observed("SkyHanni TiaRelayHelper.kt", RelayPatterns.HEAR, RelayPatterns.DONE);
         catalog.observed("SkyHanni StewHelper.kt event.year-of-the-witch.stew-item", StewPatterns.ITEM);
         catalog.observed("SkyHanni StewHelper.kt", StewPatterns.REQUIRES, StewPatterns.EATEN, StewPatterns.READY);
+        catalog.observed("SkyHanni BazaarApi.kt, live recordings 2026-12-14 and 2026-12-17", BAZAAR_SECTION,
+                BAZAAR_BUTTON, BAZAAR_BACK);
         for (Type type : STORAGE) {
             catalog.add(type.pattern(), type.confidence(), type.source());
         }
@@ -293,6 +313,24 @@ public final class MenuTypes {
             }
         }
         return Optional.empty();
+    }
+
+    /** Whether that title, recognised as a Bazaar page, still needs its items to prove it. */
+    static boolean needsProof(PatternCatalog catalog, Recognised recognised, String title) {
+        return recognised.type().equals("bazaar_item")
+                && !catalog.compiled(BAZAAR_SECTION).matcher(title.strip()).matches();
+    }
+
+    /** Whether these are the items of a Bazaar product, or of a page of products. */
+    static boolean bazaarPage(PatternCatalog catalog, List<MenuItem> items) {
+        for (MenuItem item : items) {
+            if (catalog.compiled(BAZAAR_BUTTON).matcher(item.name()).matches()
+                    || item.name().equals("Go Back") && !item.lore().isEmpty()
+                    && catalog.compiled(BAZAAR_BACK).matcher(item.lore().getFirst().strip()).matches()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** A recognised title. */

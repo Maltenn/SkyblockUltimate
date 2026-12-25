@@ -3,13 +3,20 @@ package io.github.maltenn.skyblockultimate.domain.menu;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import io.github.maltenn.skyblockultimate.api.item.ItemGuard;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.core.Kernel;
+import io.github.maltenn.skyblockultimate.domain.chat.ChatDispatcher;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import io.github.maltenn.skyblockultimate.api.item.ItemGuard.Action;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.domain.session.GameSession;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -50,6 +57,50 @@ class MenuTypesTest {
                 "Oddities ➜ Events", "(1/4) Enchantments ➜ Normal Enc", "Combat ➜ The End")) {
             assertEquals("bazaar_item", recognise(title).orElseThrow().type(), title);
         }
+    }
+
+    /** Titles and "Go Back" lines as our recordings of 2026-12-14 and 2026-12-17 and SkyHanni BazaarApi.kt have them. */
+    @Test
+    void onlyItsItemsMakeAnotherSectionABazaarPage() {
+        session.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
+        for (String title : List.of("Farming ➜ Wheat & Seeds", "(1/2) Woods & Fishes ➜ Baits", "Oddities ➜ Stock of Stonks",
+                "Mining ➜ Glacite Tunnels", "Combat ➜ The End", "(4/4) Enchantments ➜ Normal Enc",
+                "Cobblestone ➜ Instant Buy")) {
+            assertEquals("bazaar_item", open(title), title);
+        }
+        for (String title : List.of("Museum ➜ Weapons", "The Hex ➜ Reforges", "Rift Guide ➜ First Steps",
+                "First Steps ➜ Rift Guide", "Wyld Woods ➜ Enigma Souls", "The End ➜ Zealot", "Arachnids ➜ Enchanted String")) {
+            assertEquals("unknown", open(title), title);
+            assertEquals("unknown", open(title, icon(48, "Go Back", "To Your Museum"), icon(13, "Hyperion", "MYTHIC")), title);
+        }
+        String product = "Arachnids ➜ Enchanted String";
+        assertEquals("bazaar_item", open(product, icon(10, "Buy Instantly", "Enchanted String")));
+        assertEquals("bazaar_item", open(product, icon(30, "Go Back", "To Bazaar")));
+        assertEquals(Optional.of("Enchanted String"), menu().titleDetail());
+        // A refresh of the same menu keeps what was proved, the next menu starts anew.
+        session.accept(new Facts.MenuContents(id, List.of()));
+        assertEquals("bazaar_item", menu().type());
+        assertEquals("unknown", open("Museum ➜ Armor Sets"));
+        assertTrue(menu().titleDetail().isEmpty());
+    }
+
+    private final Kernel kernel = new Kernel(List.of(), (owner, stage, error) -> fail(error));
+    private final GameSession session = new GameSession(kernel,
+            new ChatDispatcher(kernel.clientThread(), kernel.features()));
+    private int id;
+
+    private Menu menu() {
+        return kernel.services().get(SkyblockState.class).menu().orElseThrow();
+    }
+
+    private String open(String title, SlotItem... items) {
+        session.accept(new Facts.MenuOpened(++id, GameText.of(title), 54));
+        if (items.length > 0) session.accept(new Facts.MenuContents(id, List.of(items)));
+        return menu().type();
+    }
+
+    private static SlotItem icon(int slot, String name, String lore) {
+        return new SlotItem(slot, "arrow", null, 1, GameText.of(name), List.of(GameText.of(lore)));
     }
 
     MenuTypesTest() {

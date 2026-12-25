@@ -1,0 +1,184 @@
+package io.github.maltenn.skyblockultimate.core.ui;
+
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Span;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * How a row fits into less width than it asks for. The name always wins: a name and a value that do not fit side by
+ * side stand under each other, the value at the right edge, and a text too long for a whole line wraps at its words.
+ * Only a single word wider than the card, or a fourth line, is cut with an ellipsis.
+ */
+final class NarrowRows {
+    /** Widths are sums of fractions, so a text measured twice may differ in the last digits. */
+    static final float SLACK = 0.01f;
+    private static final int MAX_LINES = 3;
+    /** Less than this holds no word: such a text is cut, not wrapped. */
+    private static final float MIN_WRAP = 40;
+    /** A name and its value may come this close before the value moves down. */
+    private static final float MIN_GAP = 4;
+
+    private NarrowRows() {
+    }
+
+    static float width(TextMeasurer measurer, Element.Text text) {
+        return width(measurer, text.spans(), text.scale());
+    }
+
+    private static float width(TextMeasurer measurer, List<Span> spans, float scale) {
+        float w = 0;
+        for (Span span : spans) {
+            w += measurer.width(span.text(), TextStyle.of(scale, span.bold()));
+        }
+        return w;
+    }
+
+    /** The text on up to three lines, each a child of its node, or null when it stays on one. */
+    static LayoutNode wrap(TextMeasurer measurer, Element.Text text, Constraints c, boolean right) {
+        float max = c.maxWidth();
+        if (max < MIN_WRAP) return null;
+        List<List<Span>> lines = lines(measurer, text, max);
+        int n = lines.size();
+        if (n < 2) return null;
+        List<LayoutNode> nodes = new ArrayList<>(n);
+        float[] xs = new float[n];
+        float[] ys = new float[n];
+        float height = measurer.lineHeight(TextStyle.of(text.scale(), false));
+        for (int i = 0; i < n; i++) {
+            float w = Math.min(max, width(measurer, lines.get(i), text.scale()));
+            nodes.add(LayoutNode.leaf(new Element.Text(lines.get(i), text.color(), text.shadow(), text.scale()), w, height));
+            xs[i] = right ? max - w : 0;
+            ys[i] = i * height;
+        }
+        return new LayoutNode(text, max, c.clampHeight(n * height), nodes, xs, ys);
+    }
+
+    private static List<List<Span>> lines(TextMeasurer measurer, Element.Text text, float max) {
+        List<List<Span>> lines = new ArrayList<>();
+        List<Span> line = new ArrayList<>();
+        float used = 0;
+        for (Span span : text.spans()) {
+            TextStyle style = TextStyle.of(text.scale(), span.bold());
+            String run = span.text();
+            for (int from = 0; from < run.length();) {
+                int to = run.indexOf(' ', from);
+                // A word brings the space before it, so a line never ends in one that counts.
+                if (to == from) to = run.indexOf(' ', from + 1);
+                if (to < 0) to = run.length();
+                String word = run.substring(from, to);
+                float w = measurer.width(word, style);
+                if (used + w > max + SLACK && !line.isEmpty() && word.startsWith(" ") && lines.size() < MAX_LINES - 1) {
+                    lines.add(ended(line));
+                    line = new ArrayList<>();
+                    word = word.substring(1);
+                    if (word.equals("\u00b7")) word = "";
+                    used = 0;
+                }
+                if (line.isEmpty()) {
+                    word = word.stripLeading();
+                    w = measurer.width(word, style);
+                }
+                if (!word.isEmpty()) {
+                    add(line, word, span);
+                    used += w;
+                }
+                from = to;
+            }
+        }
+        if (!line.isEmpty()) lines.add(line);
+        return lines;
+    }
+
+    /** A dot between two facts is not needed where the line breaks. */
+    private static List<Span> ended(List<Span> line) {
+        Span last = line.getLast();
+        if (last.text().endsWith(" \u00b7")) {
+            line.set(line.size() - 1, new Span(last.text().substring(0, last.text().length() - 2), last.color(), last.bold()));
+        }
+        return line;
+    }
+
+    private static void add(List<Span> line, String word, Span like) {
+        if (!line.isEmpty()) {
+            Span last = line.getLast();
+            if (last.bold() == like.bold() && java.util.Objects.equals(last.color(), like.color())) {
+                line.set(line.size() - 1, new Span(last.text() + word, last.color(), last.bold()));
+                return;
+            }
+        }
+        line.add(new Span(word, like.color(), like.bold()));
+    }
+
+    /** Children {@code from} to {@code to} of a row beside each other. */
+    private record Group(List<LayoutNode> nodes, float width, float height) {
+        void place(float x, float y, float gap, float[] xs, float[] ys, int at) {
+            for (int i = 0; i < nodes.size(); i++) {
+                xs[at + i] = x;
+                ys[at + i] = y + (height - nodes.get(i).height()) / 2;
+                x += nodes.get(i).width() + gap;
+            }
+        }
+    }
+
+    /** The name and the value of a row that is too wide for one line, or null when it fits or is no such row. */
+    static LayoutNode twoLines(ElementLayout layout, TextMeasurer measurer, Element.Flow row, Constraints c) {
+        List<Element> kids = row.children();
+        int n = kids.size();
+        int at = -1;
+        for (int i = 0; i < n; i++) {
+            if (kids.get(i) instanceof Element.Flex flex) {
+                if (at >= 0 || !(flex.child() instanceof Element.Spacer)) return null;
+                at = i;
+            }
+        }
+        if (at < 1 || at > n - 2) return null;
+        float max = c.maxWidth();
+        float gap = row.gap();
+        Group name = group(layout, measurer, kids.subList(0, at), gap, Float.POSITIVE_INFINITY, false);
+        Group value = group(layout, measurer, kids.subList(at + 1, n), gap, Float.POSITIVE_INFINITY, false);
+        float between = Math.max(MIN_GAP, 2 * gap);
+        if (name.width + between + value.width <= max + SLACK) return null;
+        boolean beside = false;
+        if (name.width > max + SLACK) {
+            float room = max - between - value.width;
+            beside = room >= max / 2; // the name needs a second line anyway: a short value stands at its end
+            name = group(layout, measurer, kids.subList(0, at), gap, beside ? room : max, false);
+        }
+        if (value.width > max + SLACK) {
+            value = group(layout, measurer, kids.subList(at + 1, n), gap, max, true);
+        }
+        float height = beside ? Math.max(name.height, value.height) : name.height + value.height;
+        List<LayoutNode> nodes = new ArrayList<>(n);
+        nodes.addAll(name.nodes);
+        nodes.add(LayoutNode.leaf(kids.get(at), 0, 0));
+        nodes.addAll(value.nodes);
+        float[] xs = new float[n];
+        float[] ys = new float[n];
+        name.place(0, 0, gap, xs, ys, 0);
+        value.place(max - value.width, height - value.height, gap, xs, ys, at + 1);
+        return new LayoutNode(row, max, c.clampHeight(height), nodes, xs, ys);
+    }
+
+    private static Group group(ElementLayout layout, TextMeasurer measurer, List<Element> kids, float gap, float max,
+                               boolean right) {
+        LayoutNode[] nodes = new LayoutNode[kids.size()];
+        float used = gap * (kids.size() - 1);
+        // Icons and badges first: the words share what they leave.
+        for (int pass = 0; pass < 2; pass++) {
+            for (int i = 0; i < nodes.length; i++) {
+                if (kids.get(i) instanceof Element.Text == (pass == 0)) continue;
+                Constraints left = Constraints.loose(Math.max(0, max - used), Float.POSITIVE_INFINITY);
+                LayoutNode node = null;
+                if (right && kids.get(i) instanceof Element.Text text && width(measurer, text) > left.maxWidth() + SLACK) {
+                    node = wrap(measurer, text, left, true);
+                }
+                nodes[i] = node != null ? node : layout.layout(kids.get(i), left);
+                used += nodes[i].width();
+            }
+        }
+        float height = 0;
+        for (LayoutNode node : nodes) height = Math.max(height, node.height());
+        return new Group(List.of(nodes), used, height);
+    }
+}

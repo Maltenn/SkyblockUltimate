@@ -140,6 +140,8 @@ public final class MenuExtras {
             if (screen instanceof AbstractContainerScreen<?> && !(screen instanceof ClientOnlyScreen)) {
                 search.menuOpen();
                 ScreenMouseEvents.allowMouseClick(screen).register(this::allowPress);
+                ScreenMouseEvents.allowMouseScroll(screen).register(
+                        (current, x, y, horizontal, vertical) -> !wheel(current, x, y, vertical));
                 ScreenMouseEvents.allowMouseRelease(screen).register((current, event) -> presses.release(event.button()));
                 // 26.4 drains deferred tooltips before afterExtract. Keep every menu extra under them.
                 ScreenEvents.afterForeground(screen).register(this::draw);
@@ -320,7 +322,7 @@ public final class MenuExtras {
                 List<Rect> taken = new ArrayList<>();
                 if (rail.occupied().width() > 0) taken.add(rail.occupied());
                 if (boxShown) taken.add(new Rect(boxX, boxY, boxWidth, BOX_HEIGHT));
-                Rect hover = wantHover ? drawHover(screen, graphics, painter, theme, frame, taken, minX, maxX) : null;
+                Rect hover = wantHover ? drawHover(screen, graphics, painter, theme, frame, taken, rail) : null;
                 lastHover = hover;
                 if (hover != null) taken.add(hover);
                 if (wantPanels) {
@@ -393,7 +395,7 @@ public final class MenuExtras {
 
     /** Draws the hovered slot's card on the free side of its tooltip and returns its place, if there is one. */
     private Rect drawHover(Screen screen, GuiGraphicsExtractor graphics, MinecraftPainter painter, Theme theme,
-                           Rect frame, List<Rect> taken, int minX, int maxX) {
+                           Rect frame, List<Rect> taken, MenuButtonsLayout rail) {
         if (!(screen instanceof AbstractContainerScreenInvoker invoker)) return null;
         SlotWidget slot = invoker.sbu$hoveredSlot();
         if (slot == null || slot.slot().container instanceof Inventory || slot.slot().getItem().isEmpty()) return null;
@@ -401,10 +403,17 @@ public final class MenuExtras {
         if (menu == null) return null;
         var item = menu.item(slot.slot().index);
         if (item.isEmpty()) return null;
-        Size size = panels.hover(menu, item.get(), Minecraft.getInstance().hasShiftDown(), theme, layout);
+        // As wide as the wider side, so it lies on the menu only when the tooltip takes that side.
+        PanelRoom room = PanelRoom.measure(frame, graphics.guiWidth(), graphics.guiHeight(), rail,
+                searchBox().orElse(Rect.EMPTY), null);
+        boolean fits = room.maxWidth() >= PanelRoom.MIN_WIDTH;
+        Size size = panels.hover(menu, item.get(), Minecraft.getInstance().hasShiftDown(), theme, layout,
+                fits ? room.maxWidth() : Float.POSITIVE_INFINITY,
+                fits ? Math.min(room.left().height(), room.right().height()) : graphics.guiHeight() - 2 * PanelSpot.MARGIN);
         if (size.width() <= 0) return null;
-        float x = minX - 8 - PANEL_GAP - size.width();
-        if (x < 2) x = Math.max(2, Math.min(maxX + 8 + PANEL_GAP, graphics.guiWidth() - size.width() - 2));
+        Rect side = room.hoverSide(size.width());
+        float x = side == room.left() ? side.right() - size.width() : side.x();
+        x = Math.max(PanelSpot.MARGIN, Math.min(x, graphics.guiWidth() - size.width() - PanelSpot.MARGIN));
         List<Rect> keepOff = new ArrayList<>(taken);
         keepOff.add(new Rect(slot.getX(), slot.getY(), slot.getWidth(), slot.getHeight()));
         Rect at = new PanelSpot(new Rect(x, slot.getY() + 1, size.width(), size.height()), frame, tooltip, keepOff, true,
@@ -427,7 +436,7 @@ public final class MenuExtras {
             }
             bridge.read(slot.slot().getItem()).ifPresent(items::add);
         }
-        Size size = panels.update(new MenuContents(menu, items), theme, layout, room.maxWidth());
+        Size size = panels.update(new MenuContents(menu, items), theme, layout, room);
         if (panels.naturalWidth() <= 0) return;
         Rect at = room.place(size, panels.naturalWidth(), room.frame().y(), tooltip, taken, lastPanel,
                 graphics.mouseX(), graphics.mouseY());
@@ -489,7 +498,8 @@ public final class MenuExtras {
     /** The card of the panel row under the pointer, on the other side of the menu like a slot's. */
     private void drawCard(GuiGraphicsExtractor graphics, MinecraftPainter painter, Theme theme, PanelPart part,
                           Rect frame, List<Rect> taken, Rect row, int minX) {
-        Size size = panels.card(part, Minecraft.getInstance().hasShiftDown(), theme, layout);
+        Size size = panels.card(part, Minecraft.getInstance().hasShiftDown(), theme, layout,
+                graphics.guiHeight() - 2 * PanelSpot.MARGIN);
         if (size.width() <= 0) return;
         List<Rect> keepOff = new ArrayList<>(taken);
         keepOff.add(row);
@@ -523,6 +533,13 @@ public final class MenuExtras {
         TooltipStyle.remembered(tipStack, new Rect(card.x() * ratio, card.y() * ratio,
                 card.width() * ratio, card.height() * ratio));
         graphics.setTooltipForNextFrame(client.font, lines, tipStack.getTooltipImage(), graphics.mouseX(), graphics.mouseY());
+    }
+
+    /** Over a card that does not show all its rows the wheel moves them. */
+    private boolean wheel(Screen screen, double x, double y, double vertical) {
+        return panel != null && screen == lastScreen && vertical != 0 && onSkyblock.getAsBoolean()
+                && panel.contains((float) x, (float) y)
+                && panels.wheel((float) x - panel.x(), (float) y - panel.y(), vertical > 0 ? -2 : 2);
     }
 
     private boolean allowPanelClick(Screen screen, MouseButtonEvent event) {
