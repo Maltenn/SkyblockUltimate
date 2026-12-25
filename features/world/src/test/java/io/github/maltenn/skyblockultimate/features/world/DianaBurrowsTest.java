@@ -1453,4 +1453,20 @@ class DianaBurrowsTest {
         }
         assertEquals(1, game.said().stream().filter(s -> s.contains("/pq extreme")).count());
     }
+
+    @Test
+    void castsNextToAKnownBurrowSayNothingAboutParticles() {
+        start(true);
+        target = feet.add(3, 0, 0);
+        treasure();
+        assertEquals(1L, values.get(KNOWN).orElseThrow());
+        for (int i = 0; i < 5; i++) {
+            treasure();
+            use("ANCESTRAL_SPADE");
+            now += 3500;
+            game.ticks(4);
+        }
+        assertEquals(1L, values.get(KNOWN).orElseThrow());
+        assertTrue(game.said().stream().noneMatch(s -> s.contains("/pq extreme")));
+    }
 }

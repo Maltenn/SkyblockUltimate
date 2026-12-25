@@ -28,7 +28,7 @@ final class SprayTable {
             new Target("Praying Mantis", "Wild Rose", "Jelly", "JELLY"),
             new Target("Lunar Moth", "", "Moondew", "MOONDEW")); // Trap bait only, says the Pest Handbook.
 
-    // Upgrade ids and durations unverified.
+    // Upgrade ids and minutes. Source: SkyHanni SprayonatorType.kt; OBSERVED
     private static final Map<String, Integer> MINUTES = Map.of(
             "SPRAYONATOR", 30, "JUICY_SPRAYONATOR", 45, "SALTY_SPRAYONATOR", 60);
 

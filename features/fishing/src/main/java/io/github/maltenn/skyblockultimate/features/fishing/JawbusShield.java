@@ -15,7 +15,7 @@ import java.util.OptionalLong;
  */
 final class JawbusShield {
     static final String SPECIES = "lord_jawbus";
-    /** Source: Feesh PlayerDeathAlert.kt and HpTrackableSeaCreatureTypes.kt; OBSERVED */
+    /** Source: Feesh EntityUtils.kt (whole tag), HpTrackableSeaCreatureTypes.kt; OBSERVED */
     static final String FOLLOWER = "Jawbus Follower";
     private static final int[] SHIELDS = {60, 40, 20};
     /** Percent of health above a shield from which it is named. */

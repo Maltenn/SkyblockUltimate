@@ -21,10 +21,11 @@ class WarpHoldTest {
 
     @Test void onlyWarpsAndOnlyWhileSomethingIsHeld() {
         assertFalse(hold.stop("warp garden", Optional.empty(), 0));
-        for (String free : List.of("pets", "bz yeti", "wardrobe", "plottp 3", "p warp", "warps", "")) {
+        for (String free : List.of("pets", "bz yeti", "wardrobe", "plottp 3", "p warp", "warps", "warp", "Travel ", "")) {
             assertFalse(hold.stop(free, YETI, 0), free);
         }
-        for (String away : List.of("is", "island", "visit Apple", "l", "lobby", "play sb", "joininstance catacombs_floor_seven")) {
+        for (String away : List.of("is", "island", "visit Apple", "l", "lobby", "play sb", "joininstance catacombs_floor_seven",
+                "joinkuudra normal", "warpforge", "savethejerrys", "travel garden")) {
             assertTrue(hold.stop(away, YETI, 0), away);
         }
     }

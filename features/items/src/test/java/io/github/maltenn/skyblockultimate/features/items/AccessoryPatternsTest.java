@@ -18,7 +18,7 @@ class AccessoryPatternsTest {
                 }
             }
             for (String bad : List.of("Accessory Power: 1,290", "Total: 419 Accessory Power",
-                    "Kills to next upgrade: 1,512/2,500", "rarity upgrade!", "  Rarity", "")) {
+                    "Kills to next upgrade: 1,200/2,500", "rarity upgrade!", "  Rarity", "")) {
                 assertFalse(pattern.compiled().matcher(bad).matches());
             }
         }

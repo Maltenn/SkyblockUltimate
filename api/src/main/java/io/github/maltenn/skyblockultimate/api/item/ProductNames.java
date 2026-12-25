@@ -133,6 +133,15 @@ public final class ProductNames {
         return Stream.of("ENCHANTMENT_" + plain, "ENCHANTMENT_ULTIMATE_" + plain).filter(listed).findFirst();
     }
 
+    /**
+     * The name without the icon before it: {@code (icon) Flawed Topaz Gemstone}, recorded live 2026-12-14. Menu titles
+     * and lore lose that icon when they are read, item names and tooltips keep it.
+     */
+    public static String withoutIcon(String name) {
+        return name.length() > 2 && name.charAt(1) == ' ' && !Character.isLetterOrDigit(name.charAt(0))
+                ? name.substring(2).strip() : name;
+    }
+
     private static String plain(String name) {
         return (name.indexOf('§') < 0 ? name : COLOURS.matcher(name).replaceAll("")).strip();
     }
