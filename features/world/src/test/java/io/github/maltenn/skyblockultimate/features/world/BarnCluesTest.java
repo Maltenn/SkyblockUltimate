@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.world;
 import static io.github.maltenn.skyblockultimate.features.world.BarnClues.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.world.BlockUsed;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureDescriptor;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
@@ -311,5 +312,23 @@ class BarnCluesTest {
         game.ticks(40);
         empty();
         assertTrue(lines.isEmpty());
+    }
+
+    private void open(String block, double x, double y, double z) {
+        game.kernel().events().post(new BlockUsed(block, new Vec3(x, y, z), 0));
+    }
+
+    @Test
+    void openingTheChestEndsTheHunt() throws IOException {
+        start(true);
+        open("minecraft:chest", 42, 70, 0);
+        chat(CAVE);
+        open("minecraft:chest", 60, 70, 0);
+        open("minecraft:stone", 42, 70, 0);
+        assertEquals("Gorge cave", values.get(PLACE).orElseThrow());
+        open("minecraft:chest", 42, 71, 1);
+        empty();
+        location("mini2B", "farming_1");
+        empty();
     }
 }

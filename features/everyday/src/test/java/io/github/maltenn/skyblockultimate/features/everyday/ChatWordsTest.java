@@ -128,7 +128,8 @@ class ChatWordsTest {
 
     @Test
     void theEditorChangesOneField() {
-        var list = new ChatWordList(settings);
+        var played = new java.util.ArrayList<String>();
+        var list = new ChatWordList(settings, List.of("my horn.ogg"), choice -> played.add(choice.spec()));
         assertEquals("Your name", list.entries().getFirst().name());
         assertEquals("1", list.add(Map.of("text", "carry")));
         list.set("1", "chats", "party, guild");
@@ -140,11 +141,17 @@ class ChatWordsTest {
         }
         list.set("1", "sound", "bell");
         list.set("1", "volume", "40");
+        assertEquals(List.of("bell", "bell 0.4"), played, "what was chosen is heard");
         var word = ChatWordBook.parse(settings.get(ChatWords.WORDS)).words().get(1);
         assertEquals(new ChatWord("carry", 0x55FF55, ChatWord.chats("party guild"), false, "bell", 40, true), word);
         enable();
         assertFalse(look("Guild > Bob: carrying").keeps());
         assertTrue(look("From Bob: carrying").keeps());
+        list.set("1", "sound", "file:\"my horn.ogg\"");
+        assertEquals("file:\"my horn.ogg\" 0.4", played.getLast());
+        list.set("1", "sound", ChatWord.SILENT);
+        assertEquals(3, played.size());
+        assertThrows(IllegalArgumentException.class, () -> list.set("1", "sound", "trumpet"));
         list.set("1", "on", "false");
         assertTrue(look("Guild > Bob: carrying").keeps());
         assertThrows(IllegalArgumentException.class, () -> list.set("1", "chats", "shouting"));
@@ -164,6 +171,16 @@ class ChatWordsTest {
         assertEquals("You will notice carry", run("add carry"));
         assertThrows(IllegalArgumentException.class, () -> run("add carry"));
         assertTrue(run("list").contains("Your name · all\ncarry · all"));
+        // There is no sound engine here, so nothing is played.
+        settings.set(SoundBoard.MODE, "off");
+        assertEquals("carry now plays game:minecraft:entity.cat.ambient", run("sound game:entity.cat.ambient carry"));
+        assertEquals("game:minecraft:entity.cat.ambient", ChatWordBook.parse(settings.get(ChatWords.WORDS)).words().get(1).sound());
+        assertTrue(new ChatWordList(settings, List.of(), _ -> {}).entries().get(1).fields().stream()
+                .filter(f -> f.id().equals("sound")).findFirst().orElseThrow().options().stream()
+                .anyMatch(o -> o.name().equals("Cat ambient")));
+        assertEquals("Your name now plays file:\"a b.ogg\"", run("sound file:\"a b.ogg\" your name"));
+        assertThrows(IllegalArgumentException.class, () -> run("sound bell"));
+        assertThrows(IllegalArgumentException.class, () -> run("sound bell nothing"));
         assertEquals("Removed your name", run("remove your name"));
         assertThrows(IllegalArgumentException.class, () -> run("remove nothing"));
         assertThrows(IllegalArgumentException.class, () -> run("what"));

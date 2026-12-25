@@ -1,8 +1,9 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
-import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.alert.SoundChoice;
 import java.util.EnumSet;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -13,7 +14,7 @@ import java.util.stream.Collectors;
  * @param rgb its colour in chat
  * @param chats where it counts, never empty
  * @param whole only as a word of its own, so "ice" is not found in "price"
- * @param sound an alert sound in lower case, or {@link #SILENT}
+ * @param sound an alert sound, a game sound or a file as {@link SoundChoice} writes it, or {@link #SILENT}
  * @param volume 10 to 100
  */
 record ChatWord(String text, int rgb, Set<Chat> chats, boolean whole, String sound, int volume, boolean on) {
@@ -32,20 +33,23 @@ record ChatWord(String text, int rgb, Set<Chat> chats, boolean whole, String sou
         if (text.chars().anyMatch(Character::isISOControl)) throw new IllegalArgumentException("Use plain text");
         if (chats.isEmpty()) throw new IllegalArgumentException("Choose at least one chat");
         chats = Set.copyOf(chats);
-        sound = sound.toLowerCase(Locale.ROOT);
-        if (!sound.equals(SILENT)) {
-            try {
-                Alerts.Sound.valueOf(sound.toUpperCase(Locale.ROOT));
-            } catch (IllegalArgumentException unknown) {
-                throw new IllegalArgumentException("No sound called \"" + sound + "\". See /sbu sound", unknown);
-            }
-        }
+        String wanted = sound;
+        var choice = SoundChoice.parse(wanted).orElseThrow(() ->
+                new IllegalArgumentException("No sound called \"" + wanted + "\". See /sbu sound"));
+        // The word has a volume of its own.
+        sound = new SoundChoice(choice.kind(), choice.name(), 1, 1).spec();
         rgb &= 0xFFFFFF;
         volume = Math.clamp(volume, 10, 100);
     }
 
     static ChatWord of(String text) {
         return new ChatWord(text, COLOUR, EnumSet.allOf(Chat.class), true, "ping", 100, true);
+    }
+
+    /** What to play, or empty for a silent word. */
+    Optional<SoundChoice> choice() {
+        return SoundChoice.parse(sound).filter(c -> c.kind() != SoundChoice.Kind.NONE)
+                .map(c -> new SoundChoice(c.kind(), c.name(), volume / 100.0, 1));
     }
 
     boolean own() {

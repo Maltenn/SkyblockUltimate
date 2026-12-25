@@ -42,6 +42,7 @@ public final class VanillaMover {
     private static int refused;
     private static int failures;
     private static long movedDraws;
+    private static VanillaMoves.Move drawing;
 
     private VanillaMover() {
     }
@@ -94,10 +95,17 @@ public final class VanillaMover {
             pose.scale(move.scale(), move.scale());
             pose.translate(-move.from().x(), -move.from().y());
             movedDraws++;
+            drawing = move;
             vanilla.extractRenderState(graphics);
         } finally {
+            drawing = null;
             pose.popMatrix(); // also after an error inside the game's drawing: nothing after it is shifted
         }
+    }
+
+    /** How the part being drawn now is moved, or null: for what is placed by the screen inside such a step. */
+    public static VanillaMoves.Move drawing() {
+        return drawing;
     }
 
     /** Drawing steps drawn at a moved place so far, for the game test. */

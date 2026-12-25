@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.time.ClockFormat;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -17,23 +18,17 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
-import java.util.Locale;
 
 /** The player's own clock, also in the lobby and outside Hypixel. */
 @RegisterFeature(id = "everyday.local_time", where = RegisterFeature.Where.ALWAYS)
 public final class LocalTime implements Feature {
     public static final ValueKey<String> LOCAL = ValueKey.of("clock.local", String.class);
     public static final ValueKey<Long> LOCAL_HOUR = ValueKey.of("clock.local_hour", Long.class);
-    public static final Setting<String> FORMAT = Setting.choice("everyday.local_time.format", "24h", "24h", "12h");
+    public static final Setting<String> FORMAT = ClockFormat.STYLE;
     public static final Setting<Boolean> SECONDS = Setting.toggle("everyday.local_time.seconds", false);
     /** The two choices from when this clock was part of the event timers. */
     static final Setting<String> OLD_FORMAT = Setting.choice("everyday.event_timers.local_format", "24h", "24h", "12h");
     static final Setting<Boolean> OLD_SECONDS = Setting.toggle("everyday.event_timers.local_seconds", false);
-    private static final DateTimeFormatter H24 = DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH);
-    private static final DateTimeFormatter H24_SECONDS = DateTimeFormatter.ofPattern("HH:mm:ss", Locale.ENGLISH);
-    private static final DateTimeFormatter H12 = DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH);
-    private static final DateTimeFormatter H12_SECONDS = DateTimeFormatter.ofPattern("h:mm:ss a", Locale.ENGLISH);
 
     @Override
     public void activate(FeatureContext context) {
@@ -69,8 +64,6 @@ public final class LocalTime implements Feature {
     }
 
     static String text(Instant instant, ZoneId zone, String format, boolean seconds) {
-        DateTimeFormatter formatter = "12h".equals(format)
-                ? (seconds ? H12_SECONDS : H12) : (seconds ? H24_SECONDS : H24);
-        return formatter.format(instant.atZone(zone));
+        return ClockFormat.of(seconds ? "HH:mm:ss" : "HH:mm", format).format(instant.atZone(zone));
     }
 }

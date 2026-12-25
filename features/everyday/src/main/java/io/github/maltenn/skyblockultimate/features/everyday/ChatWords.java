@@ -2,7 +2,7 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
-import io.github.maltenn.skyblockultimate.api.alert.SoundChoice;
+import io.github.maltenn.skyblockultimate.api.alert.SoundLibrary;
 import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
@@ -47,6 +47,8 @@ public final class ChatWords implements Feature, ModCommands.Command {
     private ListEditor editor;
     private Values values;
     private Party party;
+    private Alerts alerts;
+    private SoundLibrary library;
     private ChatWordBook book;
 
     @Override
@@ -57,7 +59,8 @@ public final class ChatWords implements Feature, ModCommands.Command {
         party = context.service(Party.class);
         book = ChatWordBook.parse(settings.get(WORDS));
         var display = context.service(ChatDisplay.class);
-        var alerts = context.service(Alerts.class);
+        library = context.service(SoundLibrary.class);
+        alerts = context.service(Alerts.class);
         var triggers = context.service(Triggers.class);
         var clock = context.service(InstantSource.class);
         var heard = new HashMap<String, Long>();
@@ -84,7 +87,7 @@ public final class ChatWords implements Feature, ModCommands.Command {
             }
             // One line makes one sound, however many words are in it.
             if (ring != null && settings.get(SOUND)) {
-                alerts.play(new SoundChoice(SoundChoice.Kind.CUE, ring.sound(), ring.volume() / 100.0, 1));
+                ring.choice().ifPresent(alerts::play);
             }
         }));
         context.own(context.service(ModCommands.class).add(context.featureId(), "words", this));
@@ -118,7 +121,7 @@ public final class ChatWords implements Feature, ModCommands.Command {
 
     @Override
     public List<String> suggest(String typed) {
-        return List.of("edit", "add ", "remove ", "list");
+        return List.of("edit", "add ", "remove ", "sound ", "list");
     }
 
     @Override
@@ -130,7 +133,7 @@ public final class ChatWords implements Feature, ModCommands.Command {
         var next = ChatWordBook.parse(settings.get(WORDS));
         switch (action) {
             case "edit" -> {
-                if (!editor.open(new ChatWordList(settings))) throw new IllegalArgumentException("The editor cannot open here");
+                if (!editor.open(new ChatWordList(settings, library.files(), alerts::play))) throw new IllegalArgumentException("The editor cannot open here");
                 return "";
             }
             case "add" -> {
@@ -145,6 +148,21 @@ public final class ChatWords implements Feature, ModCommands.Command {
                 }
                 settings.set(WORDS, next.save());
                 return "Removed " + word;
+            }
+            case "sound" -> {
+                String[] parts = word.split("\\s+(?=[^\"]*$)", 2);
+                if (parts.length < 2) throw new IllegalArgumentException(
+                        "Say the sound, then the word: /sbu words sound game:entity.cat.ambient carry");
+                for (int i = 0; i < next.words().size(); i++) {
+                    ChatWord w = next.words().get(i);
+                    if (!w.text().equalsIgnoreCase(parts[1]) && !w.name().equalsIgnoreCase(parts[1])) continue;
+                    var changed = new ChatWord(w.text(), w.rgb(), w.chats(), w.whole(), parts[0], w.volume(), w.on());
+                    next.set(i, changed);
+                    settings.set(WORDS, next.save());
+                    changed.choice().ifPresent(alerts::play);
+                    return w.name() + " now plays " + changed.sound();
+                }
+                throw new IllegalArgumentException("No word \"" + parts[1] + "\". See /sbu words list");
             }
             case "list" -> {
                 if (next.words().isEmpty()) return "No words. Add one: /sbu words add carry";

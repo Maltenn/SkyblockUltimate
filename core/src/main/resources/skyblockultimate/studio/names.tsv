@@ -1588,10 +1588,12 @@ garden.mouse_lock_left	Mouse speed left in %
 garden.mouse_locked	The mouse is locked
 garden.next_visitor	Time to the next visitor
 garden.organic_matter	Organic Matter
+garden.pest_average	Average seconds between pests
 garden.pest_bits_session	Bits this session
 garden.pest_bonus	Fortune you have from pests
 garden.pest_bonus_seconds	Pest bonus time left
 garden.pest_coins_session	Coins this session
+garden.pest_cooldown_measured	Your last pest cooldown in seconds
 garden.pest_cooldown	Pest cooldown
 garden.pest_guess_distance	Distance to the guess in blocks
 garden.pest_guess_kind	What was guessed
@@ -1866,6 +1868,7 @@ items.chocolate_multiplier	Chocolate multiplier
 items.chocolate_next_milestone	Chocolate for the next milestone
 items.chocolate_next_milestone_seconds	Time to the next milestone
 items.chocolate_per_second	Chocolate per second
+items.chocolate_place	Place on the chocolate leaderboard
 items.chocolate_prestige_in	Seconds until you can prestige
 items.chocolate_prestige_ready	You can prestige
 items.chocolate_shop_open	The Chocolate Shop is open

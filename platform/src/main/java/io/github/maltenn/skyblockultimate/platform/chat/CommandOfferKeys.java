@@ -48,9 +48,10 @@ public final class CommandOfferKeys {
         offers.keys(active ? new Keys(clash ? "" : name(accept), clash ? "" : name(again)) : null);
         boolean view = active && !screen && client.player != null && !client.gui.hud.isHidden();
         look(Kind.ACCEPT_INVITE, view);
+        look(Kind.INVITE, view);
         look(Kind.SEND_AGAIN, view);
         if (first == second || clash || !view) return;
-        press(first ? Kind.ACCEPT_INVITE : Kind.SEND_AGAIN);
+        press(second ? Kind.SEND_AGAIN : offers.offering(Kind.INVITE).isPresent() ? Kind.INVITE : Kind.ACCEPT_INVITE);
     }
 
     private void look(Kind kind, boolean view) {

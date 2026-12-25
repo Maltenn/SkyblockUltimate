@@ -42,7 +42,7 @@ source in use, never `auto`. Without an NPC price a crop or drop shows **No pric
 | `garden.visitors` | `Visitors 3`, `Next visitor in 4m 12s`, or `Visitors 7 · full` | Notice when the tab list says **Queue Full!** (`garden.visitors.full_alert`), so it also fits a queue raised with Max Occupancy; chat per new visitor (`garden.visitors.arrival_alert`, off by default) |
 | `garden.composter` | `Next compost in 2h 5m`, then matter and fuel | Title when it stops (`garden.composter.stop_alert`) |
 | `garden.composter_cost` | `Compost/h +212k` (profit), `Empty in 3h 10m` | Low supply by default, loss and cheapest change optional |
-| `garden.contest` | `Contest Mushroom, Carrot, Pumpkin  in 9m` | Notice with the crops `garden.contest.warn_minutes` (default 2) before a contest with one of your crops (`garden.contest.crops`, such as `Wheat, Carrot`; empty for any). `garden.contest.medal` (off) adds the crops whose best medal is below the one you pick, see [Medals](#medals-and-turbo-crop) |
+| `garden.contest` | `Contest Mushroom, Carrot, Pumpkin  in 9m` | Notice with the crops `garden.contest.warn_minutes` (default 2) before a contest with one of your crops (`garden.contest.crops`, such as `Wheat, Carrot`; empty for any). `garden.contest.medal` (off) adds the crops whose best medal is below the one you pick, see [Medals](#medals-and-turbo-crop). `garden.contest.flash` (off) also flashes the taskbar icon while the game is in the background, until you come back |
 
 Switching off `garden.pests`, `garden.visitors` or `garden.contest` ends its alerts and its rows on the
 panel. The values stay, as the pest finder, plot map, visitor marks and spray advice read them.
@@ -896,6 +896,10 @@ The milestone goal and Sowdust also work with Farming rate off.
   after a warp or when you change gear. The tab list rounds down to whole minutes at times: then the card
   shows its text and no early warning comes until seconds are known. `repeat_seconds` (0, off) says it again as
   a small line while you farm, until you open the Wardrobe or a pest comes.
+  `pace` (off) adds two rows under it. **Pests every** is your average time between spawns this session: a gap
+  counts only without a break of two minutes and without a warp, and more pests within 15 seconds are the same
+  spawn. **Your cooldown** is measured from the last spawn to the end the tab list then showed, so it has your gear in it.
+  Both need seconds in the tab list and stop while the trackers are paused.
 - **Crop milestone goal.** Set `goal` to a tier: the card shows the crops and time left for the crop you
   farm. `warn` announces your goal (default), every tier or nothing, `lead_seconds` (10) before, once per
   crop and tier. It needs five seconds of steady farming. Counts from the tab list are approximate: open
@@ -915,6 +919,7 @@ The milestone goal and Sowdust also work with Farming rate off.
 | Value or trigger | Meaning |
 | --- | --- |
 | `garden.pest_ready_in` | Seconds until pests can spawn, 0 when they can, absent at MAX PESTS or while only minutes are known |
+| `garden.pest_average`, `garden.pest_cooldown_measured` | Seconds between spawns this session, and the last cooldown measured |
 | `garden.pest_ready_soon` (`seconds`) | Once per spawn while farming, also with the notice off |
 | `garden.milestone.goal`, `garden.milestone.goal_remaining`, `garden.milestone.goal_eta` | Tier, crops and seconds, while farming below the goal |
 | `garden.milestone.soon` (`crop`, `tier`, `seconds`) | With each warning |

@@ -33,7 +33,7 @@ did not reach is in "Second pass".
   the wheel would have to click Hypixel's Next Page slot. Nothing in `api` or `platform` clicks a slot of a
   server menu for the player today, and our rule says the mod never clicks. It needs a decision from Marc
   (one key press, one click, as with one command) before anybody builds it.
-- **Chocolate Factory**: the leaderboard change in chat, and a question before `/cf` without a Mythic rabbit, cookie
+- **Chocolate Factory**: ~~the leaderboard change in chat~~ (built: `items.chocolate_factory.place_change`), and a question before `/cf` without a Mythic rabbit, cookie
   or mixin. We have no such guard yet: `ItemGuard` stops item clicks, and nothing in `api` or `platform` stops a typed
   command. It needs a small command guard first (Fabric's `ClientSendMessageEvents.ALLOW_COMMAND`).
 - **Storage reopens where you left it** (Skyblocker and Skysoft, both off by default): would change which page a

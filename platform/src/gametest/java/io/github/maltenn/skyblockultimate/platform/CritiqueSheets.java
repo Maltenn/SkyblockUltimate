@@ -409,8 +409,8 @@ final class CritiqueSheets {
         screen("settings-none", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "zzzz"));
         screen("log", () -> new CollectionLogScreen(mod.hud(), mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.value.Values.class), ""));
         // The sheets' own pictures so far; the grid needs a moment to load them.
-        screen("pictures", () -> new io.github.maltenn.skyblockultimate.platform.ui.PicturesScreen(mod.hud(), file -> true, false, () -> null));
-        screen("picture-large", () -> new io.github.maltenn.skyblockultimate.platform.ui.PicturesScreen(mod.hud(), file -> true, true, () -> null));
+        screen("pictures", () -> new io.github.maltenn.skyblockultimate.platform.ui.PicturesScreen(mod.hud(), "24h", file -> true, false, () -> null));
+        screen("picture-large", () -> new io.github.maltenn.skyblockultimate.platform.ui.PicturesScreen(mod.hud(), "24h", file -> true, true, () -> null));
         waypoints();
         screen("editor", () -> new HudEditorScreen(mod.hud()));
         double[] card = SbuClientGameTest.editorPoint(context, Id.of("everyday.skill_tracker"), 0.5f, 0.5f);

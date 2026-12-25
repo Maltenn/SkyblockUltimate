@@ -50,7 +50,7 @@ class PrefixMarkTest {
             var insert = time.mark(line);
             assertEquals(9, insert.at());
             assertEquals(expected.get(i++), insert.spans().getFirst().text());
-            assertEquals("22 Dec 2026, 14:05:09", insert.hover().orElseThrow());
+            assertEquals(mode.startsWith("12h") ? "22 Dec 2026, 2:05:09 PM" : "22 Dec 2026, 14:05:09", insert.hover().orElseThrow());
             assertNull(time.mark(new Line("    centred", 0, clock.millis())));
         }
         var time = new ChatTime("12h", clock.getZone());

@@ -1,20 +1,55 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import io.github.maltenn.skyblockultimate.api.alert.SoundChoice;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.ui.EditList;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /** Chat words for the editor ({@code /sbu words edit}). A word goes by its place in the list. */
 public final class ChatWordList implements EditList {
     private static final List<Option> SOUNDS = List.of(new Option(ChatWord.SILENT, "No sound"), new Option("ping", "Ping"),
             new Option("bell", "Bell"), new Option("level_up", "Level up"), new Option("rare", "Rare"),
-            new Option("warning", "Warning"));
+            new Option("warning", "Warning"), new Option("huge", "Huge"), new Option("mob", "Mob"), new Option("coins", "Coins"),
+            game("entity.cat.ambient"), game("entity.villager.yes"), game("entity.chicken.egg"), game("entity.item.pickup"),
+            game("entity.experience_orb.pickup"), game("block.note_block.pling"), game("block.amethyst_block.chime"),
+            game("block.anvil.land"));
     private final Settings settings;
+    private final List<String> files;
+    private final Consumer<SoundChoice> player;
 
-    public ChatWordList(Settings settings) { this.settings = settings; }
+    /**
+     * @param files the player's own sound files
+     * @param player lets a sound be heard when it is chosen
+     */
+    public ChatWordList(Settings settings, List<String> files, Consumer<SoundChoice> player) {
+        this.settings = settings;
+        this.files = List.copyOf(files);
+        this.player = player;
+    }
+
+    private static Option game(String id) {
+        return new Option(new SoundChoice(SoundChoice.Kind.GAME, id, 1, 1).spec(), SoundRule.name(id));
+    }
+
+    /** The usual ones, the player's files, and what the word has now when it is neither. */
+    private List<Option> sounds(String now) {
+        var all = new ArrayList<>(SOUNDS);
+        for (String file : files) {
+            try {
+                all.add(new Option(new SoundChoice(SoundChoice.Kind.FILE, file, 1, 1).spec(), file));
+            } catch (IllegalArgumentException unusable) {
+                // A name the mod cannot write down.
+            }
+        }
+        if (all.stream().noneMatch(o -> o.value().equals(now))) {
+            all.add(new Option(now, now.startsWith("game:") ? SoundRule.name(now.substring(5)) : now));
+        }
+        return all;
+    }
 
     @Override public String title() { return "Chat words"; }
     @Override public String hint() { return "Which word do you want to notice?"; }
@@ -30,7 +65,7 @@ public final class ChatWordList implements EditList {
             fields.add(new Field("colour", "Color", Type.COLOR, String.format(Locale.ROOT, "%06X", w.rgb())));
             fields.add(new Field("chats", "Chats", Type.LINE, w.where(), "all, or party, guild"));
             fields.add(Field.onOff("whole", "Whole word", w.whole()));
-            fields.add(new Field("sound", "Sound", Type.CHOICE, w.sound(), SOUNDS));
+            fields.add(new Field("sound", "Sound", Type.CHOICE, w.sound(), sounds(w.sound())));
             fields.add(new Field("volume", "Volume", Type.PERCENT, "" + w.volume()));
             fields.add(Field.onOff("on", "In use", w.on()));
             entries.add(new Entry("" + entries.size(), w.name(), w.where().equals("all") ? "All chats" : "In " + w.where(),
@@ -59,6 +94,7 @@ public final class ChatWordList implements EditList {
             default -> w;
         });
         save(book);
+        if (field.equals("sound") || field.equals("volume")) book.words().get(at).choice().ifPresent(player);
     }
 
     @Override public void remove(String id) {

@@ -324,3 +324,6 @@ move scoreboard > everyday.vanilla_hud
 move xp bar > everyday.vanilla_hud
 move health bar > everyday.vanilla_hud
 move action bar > everyday.vanilla_hud
+narrator is on > everyday.narrator_check
+12 hour clock > everyday.local_time
+wizard portal owner > everyday.portal_owner

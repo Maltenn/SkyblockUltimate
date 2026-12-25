@@ -37,7 +37,7 @@ final class TodoBook {
                                 for (var island : item.getAsJsonArray())
                                     if (!island.getAsJsonPrimitive().isString()) throw new IllegalArgumentException();
                             }
-                            case "id", "label", "reset", "trigger", "field", "value", "chat" -> {
+                            case "id", "label", "reset", "trigger", "field", "value", "chat", "icon" -> {
                                 if (!item.getAsJsonPrimitive().isString()) throw new IllegalArgumentException();
                             }
                             default -> throw new IllegalArgumentException("This task has a part that is not known");
@@ -87,7 +87,7 @@ final class TodoBook {
         if (entries.contains(task) || entries.stream().noneMatch(t -> t.id().equals(task.id()))) return task;
         String id = ListIds.free(task.label(), "task", 24, taken -> entries.stream().anyMatch(t -> t.id().equals(taken)));
         return new TodoTask(id, task.label(), task.reset(), task.hour(), task.hours(), task.count(), task.trigger(),
-                task.field(), task.value(), task.chat(), task.islands(), task.minutes());
+                task.field(), task.value(), task.chat(), task.islands(), task.minutes(), task.icon());
     }
 
     record Added(int added, int skipped) {}
@@ -111,7 +111,7 @@ final class TodoBook {
             if (t.count() == 1) o.remove("count");
             if (t.reset().equals("daily")) o.remove("reset");
             if (t.islands().isEmpty()) o.remove("islands");
-            for (String key : List.of("trigger", "field", "value", "chat"))
+            for (String key : List.of("trigger", "field", "value", "chat", "icon"))
                 if (o.get(key).getAsString().isEmpty()) o.remove(key);
             array.add(o);
         }

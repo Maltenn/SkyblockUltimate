@@ -9,7 +9,7 @@ public final class NpcSalePatterns {
     private NpcSalePatterns() {}
 
     private static final String NUMBER = "(?:[1-9]\\d{0,2}(?:,\\d{3}){1,3}|[1-9]\\d{0,9})";
-    private static final String STACK = ".+? x" + NUMBER + " for (?<coins>" + NUMBER + ") Coins!";
+    private static final String STACK = "(?<item>.+?) x(?<amount>" + NUMBER + ") for (?<coins>" + NUMBER + ") Coins!";
 
     public static final TextPattern SOLD = TextPattern.anchored("chat.npc.sold", "You sold ",
             "You sold " + STACK,

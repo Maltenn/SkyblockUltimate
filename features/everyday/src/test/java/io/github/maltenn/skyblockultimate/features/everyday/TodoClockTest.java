@@ -70,4 +70,21 @@ class TodoClockTest {
         assertThrows(IllegalArgumentException.class, () -> new TodoTask("a", "A", ",", 0, 0, 1, "", "", "", "", List.of()));
         assertThrows(IllegalArgumentException.class, () -> new TodoTask("a", "A", "monkey", 0, 0, 1, "", "", "", "", List.of()));
     }
+
+    @Test void daysOfTheMonth() {
+        var task = new TodoTask("a", "A", "last, 15,1", 5, 0, 1, "", "", "", "", List.of());
+        assertEquals("1,15,31", task.reset());
+        assertTrue(task.description().contains("every month, day 1, 15, last at 5:00"));
+        assertTrue(task.description("12h").contains("last at 5 AM"));
+        // Midnight in New York is 05:00 UTC in winter, so 5:00 there is 10:00 UTC.
+        assertEquals("2026-12-15", period(task, Instant.parse("2026-12-31T09:59:00Z"), ET));
+        assertEquals("2026-12-31", period(task, Instant.parse("2026-12-31T10:00:00Z"), ET));
+        // February ends on day 28, and day 31 falls there.
+        var february = Instant.parse("2027-02-20T12:00:00Z");
+        assertEquals(Optional.of(Instant.parse("2027-02-28T10:00:00Z")), nextReset(task, february, ET, Optional.empty()));
+        var first = new TodoTask("b", "B", "1", 0, 0, 1, "", "", "", "", List.of());
+        assertEquals(Optional.of(Instant.parse("2027-03-01T05:00:00Z")), nextReset(first, february, ET, Optional.empty()));
+        for (String wrong : List.of("0", "32", "1,99", "1,mon"))
+            assertThrows(IllegalArgumentException.class, () -> new TodoTask("a", "A", wrong, 0, 0, 1, "", "", "", "", List.of()));
+    }
 }

@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.time.ClockFormat;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.ListEditor;
@@ -170,7 +171,7 @@ public final class Reminders implements Feature, ModCommands.Command {
         var time = ReminderTime.parse(repeated == null ? input : repeated, now, ZoneId.systemDefault());
         var added = book.add(time, time.text(), repeated == null ? 0 : time.every(now));
         save();
-        return added.text() + " · " + ReminderWords.when(added, now, ZoneId.systemDefault());
+        return added.text() + " · " + ReminderWords.when(added, now, ZoneId.systemDefault(), settings.get(ClockFormat.STYLE));
     }
 
     private String list() {
@@ -180,7 +181,7 @@ public final class Reminders implements Feature, ModCommands.Command {
         var text = new StringBuilder("Reminders:");
         for (int i = 0; i < all.size(); i++) {
             text.append('\n').append(i + 1).append(". ").append(all.get(i).text()).append(" · ")
-                    .append(ReminderWords.when(all.get(i), now, ZoneId.systemDefault()));
+                    .append(ReminderWords.when(all.get(i), now, ZoneId.systemDefault(), settings.get(ClockFormat.STYLE)));
         }
         return text.toString();
     }
@@ -212,7 +213,7 @@ public final class Reminders implements Feature, ModCommands.Command {
         }
         save();
         return (waiting.size() == 1 ? waiting.getFirst().text() : waiting.size() + " reminders") + " again "
-                + ReminderWords.when(until.due(), now, ZoneId.systemDefault());
+                + ReminderWords.when(until.due(), now, ZoneId.systemDefault(), settings.get(ClockFormat.STYLE));
     }
 
     private List<Reminder> waiting() {

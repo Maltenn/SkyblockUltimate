@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
@@ -28,6 +29,7 @@ public final class MuteSounds implements Feature, ModCommands.Command {
     private final List<Subscription> levels = new ArrayList<>();
     private Settings settings;
     private Sounds sounds;
+    private Alerts alerts;
     private ListEditor editor;
     private InstantSource clock;
     private HeardSounds heard;
@@ -36,6 +38,7 @@ public final class MuteSounds implements Feature, ModCommands.Command {
     @Override
     public void activate(FeatureContext context) {
         settings = context.service(Settings.class);
+        alerts = context.service(Alerts.class);
         sounds = context.service(Sounds.class);
         editor = context.service(ListEditor.class);
         clock = context.service(InstantSource.class);
@@ -79,7 +82,7 @@ public final class MuteSounds implements Feature, ModCommands.Command {
         switch (input) {
             case "", "edit" -> {
                 long now = clock.millis();
-                if (!editor.open(new MuteList(settings, heard.recent(now), now))) {
+                if (!editor.open(new MuteList(settings, heard.recent(now), now, alerts::play))) {
                     throw new IllegalArgumentException("The editor cannot open here");
                 }
                 return sounds.quietAvailable() ? "" : "Sounds cannot be changed in this game version";

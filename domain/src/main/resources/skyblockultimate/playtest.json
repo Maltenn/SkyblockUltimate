@@ -1984,14 +1984,16 @@
             "Get the party handed over, then type /rpt",
             "Type /pk and a space, then /pt alone",
             "Type /is right after a warp",
-            "Open /f list and /g list, then type /f remove"
+            "Open /f list and /g list, then type /f remove",
+            "Turn on the boop offer, get a /boop, press the key"
           ],
           "judge": [
             "The card names the inviter and counts down",
             "One press joins, and the card goes",
             "Short commands reach Hypixel, /pt alone shows playtime",
             "Too early shows the wait, one press then sends it",
-            "Party, friend and guild names fit the command"
+            "Party, friend and guild names fit the command",
+            "The card names who booped, one press invites them"
           ],
           "features": [
             "hud-party-commands",
@@ -3073,7 +3075,8 @@
             "Look at the Resale card and the numbers on the slots",
             "Hover a trade, then hold Shift",
             "Hover a stacked entry if the shop has one",
-            "Open an Essence Shop, hover a perk, click Instant buy"
+            "Open an Essence Shop, hover a perk, click Instant buy",
+            "Buy one thing, sell one, then run /sbu shops"
           ],
           "judge": [
             "Each trade shows a profit or a clear no price",
@@ -3081,13 +3084,15 @@
             "Stacked entries count the whole stack",
             "A tick and the buy count match what you hold",
             "All levels adds up; the Bazaar opens on that essence",
-            "Slot numbers do not cover anything else"
+            "Slot numbers do not cover anything else",
+            "Shop history has both, with the right cost"
           ],
           "features": [
             "price-npc-shops"
           ],
           "enable": [
-            "items.npc_shop"
+            "items.npc_shop",
+            "items.npc_history"
           ],
           "optional": true
         },
@@ -3427,13 +3432,15 @@
             "Add one: /sbu todo add test Test task",
             "Run /sbu todo done test, then undo test",
             "Give Fetchur his item",
-            "Run /sbu todo share and import it again"
+            "Run /sbu todo share and import it again",
+            "Give a task a picture and day 1 in /sbu todo edit"
           ],
           "judge": [
             "Card shows 0/2, then counts the test task",
             "Fetchur ticks off by itself",
             "Reset time looks right for midnight ET",
-            "Import adds nothing twice"
+            "Import adds nothing twice",
+            "The picture stands before the task on the card"
           ],
           "features": [
             "chat-todos"
@@ -5245,7 +5252,8 @@
             "Marker sits on the treasure; if not, note where it was",
             "Food named right, carried chip right",
             "Card clears after the hand-in",
-            "Note the found-treasure and thank-you lines"
+            "Note the found-treasure and thank-you lines",
+            "Marker goes when you open the treasure chest"
           ],
           "features": [
             "nav-barn"
@@ -5384,7 +5392,8 @@
             "Bait used rises by about one per cast",
             "Moving bait and switching tools cost nothing",
             "The trophy fish counts once at its fillet value",
-            "Fish that go into sacks count once"
+            "Fish that go into sacks count once",
+            "Details list the sums by kind of catch"
           ],
           "features": [
             "fish-profit-coverage",
@@ -6531,12 +6540,14 @@
           "todo": [
             "Add Mining Speed to Stats in /tab and open /hotm",
             "Aim a drill at Jade, then use Mining Speed Boost",
-            "Aim at Ruby, Topaz and one 0.27 gem; time one block"
+            "Aim at Ruby, Topaz and one 0.27 gem; time one block",
+            "Turn on Smooth cracks, mine a few blocks, then turn it off"
           ],
           "judge": [
             "Gem name matches the glass color",
             "Ticks and speed gap match the observed break time",
-            "Boost changes the estimate when tab speed rises"
+            "Boost changes the estimate when tab speed rises",
+            "Last crack shows about when the block goes, never after"
           ],
           "features": [
             "mine-breakpoints"
@@ -8031,13 +8042,15 @@
             "Turn on the pest warning, then /sbu cropgoal wheat 30",
             "Open every page of your Accessory Bag",
             "Farm until pests spawn twice, look at Tab near the end",
-            "Hold Left Alt while farming, then pause for a minute"
+            "Hold Left Alt while farming, then pause for a minute",
+            "Turn on Show how often pests come"
           ],
           "judge": [
             "Countdown matches Tab, one warning per spawn",
             "With Say it again on, it stops at the Wardrobe",
             "Goal time looks right",
-            "Filter perk matches your item, no line without one"
+            "Filter perk matches your item, no line without one",
+            "Your cooldown fits the time Tab counts down"
           ],
           "features": [
             "farm-pest-cooldown",
@@ -8887,6 +8900,7 @@
             "Carry Zorro's Cape, claim in Your Contests",
             "Wear the cape and open it again",
             "In a Grand Feast, open the baker's shop",
+            "Turn on Flash the taskbar too, wait in another window",
             "On a plot, wait for your contest's reminder"
           ],
           "judge": [
@@ -8896,7 +8910,8 @@
             "Turbo-Crop needing a medal is on the tool",
             "The reminder names only what is missing",
             "The claim asks once, and not with the cape on",
-            "Kernels and their prices match the shop"
+            "Kernels and their prices match the shop",
+            "The icon flashes until you are back in the game"
           ],
           "features": [
             "farm-contest-calendar",
@@ -10414,7 +10429,8 @@
             "Guides line up with zombies, wool, holes and fireballs",
             "No alert after the warp",
             "Note the end grade, Time format and negative Force tags",
-            "Note Difficulty names and the protection lines"
+            "Note Difficulty names and the protection lines",
+            "With a Dojo quest, its test is outlined with the rank"
           ],
           "features": [
             "crimson-dojo"
@@ -12205,7 +12221,8 @@
             "Activate the Time Tower and reopen /cf",
             "Hover Chocolate Production",
             "Click a Chocolate Shop item you cannot pay yet, hover it",
-            "Close /cf and wait for the card to show you can buy"
+            "Close /cf and wait for the card to show you can buy",
+            "Turn on Say when my place changes, open /cf an hour later"
           ],
           "judge": [
             "Best upgrade matches the lowest payback",
@@ -12215,7 +12232,8 @@
             "The clicked shop item has a gold frame and a reminder time",
             "Note the lines after PROMOTE and UPGRADE word for word",
             "Note the Time Tower line in the multiplier breakdown",
-            "Note how an unemployed rabbit's hire line reads"
+            "Note how an unemployed rabbit's hire line reads",
+            "One line with the place the Factory shows"
           ],
           "features": [
             "hoppity-factory"
@@ -12953,7 +12971,8 @@
           ],
           "judge": [
             "XP, tier cost and rewards against the menu",
-            "Boss is highlighted, kill time and profit are logged"
+            "Boss is highlighted, kill time and profit are logged",
+            "Without a sack, picked-up boss loot adds to the profit"
           ],
           "features": [
             "slayer-quest",

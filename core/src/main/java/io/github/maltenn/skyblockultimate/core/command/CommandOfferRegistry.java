@@ -164,7 +164,7 @@ public final class CommandOfferRegistry implements CommandOffers {
         public boolean offer(String subject, long readyAt, long until) {
             thread.check("CommandOffers.offer");
             boolean fits = switch (kind) {
-                case ACCEPT_INVITE -> PLAYER.matcher(subject).matches();
+                case ACCEPT_INVITE, INVITE -> PLAYER.matcher(subject).matches();
                 case SEND_AGAIN -> last != null && last.command().equals(subject)
                         && !NAMELESS.matcher(subject).matches();
             };
@@ -172,7 +172,11 @@ public final class CommandOfferRegistry implements CommandOffers {
                 clear();
                 return false;
             }
-            String command = kind == Kind.ACCEPT_INVITE ? "party accept " + subject : subject;
+            String command = switch (kind) {
+                case ACCEPT_INVITE -> "party accept " + subject;
+                case INVITE -> "party invite " + subject;
+                case SEND_AGAIN -> subject;
+            };
             Live before = live.get(kind);
             if (before == null || before.slot != this || !before.command.equals(command)) seenSince.remove(kind);
             live.put(kind, new Live(this, command, readyAt, until));
