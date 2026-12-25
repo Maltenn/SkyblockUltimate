@@ -144,6 +144,7 @@ public final class WorldShapeRenderer {
             for (int i = 0; i < all.size(); i++) {
                 var group = all.get(i);
                 MarkerLook look = looks == null ? MarkerLook.KEEP : looks.look(group.category());
+                if (group.living()) look = MarkerMath.living(look);
                 var batch = group.shapes();
                 for (int k = 0; k < batch.size(); k++) {
                     if (look == MarkerLook.KEEP && group.target() == null) draw(batch.get(k), camera, facing);

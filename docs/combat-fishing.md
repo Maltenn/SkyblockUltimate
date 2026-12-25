@@ -7031,7 +7031,7 @@ All settings use the prefix `world.waypoint_style.`. Distances are in blocks fro
 | `label_size` | 1 | 0.5–2 times the usual scale. |
 | `label_far` | 64 | 8–256. Growth stops here, so labels appear smaller beyond it. |
 | `label_hide_near` | 0 | 0–16. Hide closer labels. |
-| `through_walls` | keep | keep, always or never for boxes, labels and lines. |
+| `through_walls` | keep | keep, always or never for boxes, labels and lines. Marks on mobs (Dojo, Carnival) stay behind walls either way. |
 
 Each category has a text setting, empty by default. Enter up to 200 characters such as
 `opacity=60 beam=off max_distance=128`. Separate pairs with spaces or semicolons. Omitted keys

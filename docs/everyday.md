@@ -279,7 +279,7 @@ it to your full username ignoring case. A leading `a` is stripped only for the `
 The mob's name stays intact. The nearest four matching Jerries fit on the board.
 
 Under `everyday.jerry_marker`, `enabled`, `outline`, `line`, `label`, `golden_beam` and `hud`
-default on. Each body gets its colour outline and Golden gets a beam. The line and label guide
+default on. Each body gets its colour outline and Golden gets a short column that walls hide. The line and label guide
 you to your nearest Jerry. The card shows e.g. **Green Jerry** 12 m ↖ ahead left, plus up or
 down at four blocks of height difference, positive Hits and a count of additional Jerries.
 It uses compass words without a view angle. Turn on `others` for other players' outlines only.
