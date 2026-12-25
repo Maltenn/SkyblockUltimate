@@ -189,6 +189,24 @@ class BestiaryTest {
         assertEquals("", panel());
     }
 
+    @Test
+    void theWayToTheNextReward() {
+        menu("Bestiary Milestone CCXCIII", "Total Tiers Unlocked: 2,937", "Progress to Milestone CCXCIV: 70%", "7/10");
+        assertTrue(panel().contains("Milestone 300Mythic Codex"), panel());
+        assertTrue(panel().contains("To go63 tiers"), panel());
+        menu("Broodmother", "You haven't unlocked this Family yet!");
+        assertTrue(panel().contains("Broodmother15 tiers · 100 kills"), panel());
+        assertTrue(panel().contains("Open more areas"), panel());
+        assertTrue(command("bestiary next").startsWith("Milestone 300 (Mythic Codex): 63 tiers\nSpider's Den: 15 tiers"),
+                command("bestiary next"));
+        assertEquals("", settings.get(MobHighlight.NAMES), "next is not a mob");
+        game.accept(new Facts.MenuClosed(1));
+        game.warp("mini9Z", "combat_3", "Pear", "691d6a3b-23ea-4541-80b5-771facc73b11");
+        assertTrue(command("bestiary next").contains("63 tiers"));
+        profile(2);
+        assertTrue(command("bestiary next").startsWith("Open /bestiary once"));
+    }
+
     private void family(String... variants) {
         var items = new ArrayList<SlotItem>();
         items.add(new SlotItem(4, "minecraft:stone", null, 1, GameText.of("Enderman V"),

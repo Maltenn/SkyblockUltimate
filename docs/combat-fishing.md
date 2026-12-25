@@ -1866,10 +1866,22 @@ kills and 30 seconds, uses up to five minutes per family and resets after a 90-s
 Focus expires after a minute. Max shows for ten seconds. Ghosts takes precedence in The Mist.
 
 Open `/bestiary` and visit areas to compare them across the profile. The panel ranks known
-families, accents this page and totals its known progress. It shows the milestone, distance
-to the next ten-tier XP bonus and the first suggestion's current Magic Find when available.
-[Reward notes](game/skills-collections-progression.md#bestiary) cover XP and the disputed
-Health amount, which we omit.
+families, accents this page and totals its known progress. It shows the milestone and the first
+suggestion's current Magic Find when available. A milestone is 10 tiers and gives +1 Health
+(live recording: `+293 Health` at milestone 293), more in the [reward notes](game/skills-collections-progression.md#bestiary).
+
+**The way to the next reward.** Below that stands the next milestone that gives something: Grandma Wolf's upgrades at 5, 10, 15
+and 20, the Codex at every 50 up to 300, then the +10 SkyBlock XP of every tenth. With it the tiers still missing, about how
+many kills they take at the least, and the three places with the most of those tiers; on a place's own page its mobs instead.
+`/sbu bestiary next` says the same in chat with the mobs of four places. Mobs not met yet count too: they are the cheapest.
+
+- Only places whose page you have opened count, since we do not know your kills elsewhere. If those are not enough for the
+  milestone, the panel says so and names no sum of kills.
+- Left out: mobs of an event (Spooky Festival, Diana, Jerry, winter, sharks, Shiny Pig) and rare finds (the bracket of Mythic
+  catches, Legendary critters, Plhlegblast, Littlefoot, Queen Ant, Tewtil). Few kills say nothing about the time those take.
+- The kill goals are in `bestiary.csv`, built by `tools/combat/build_bestiary.py` from NotEnoughUpdates-REPO (MIT), with six
+  families corrected there. They hold 5,135 tiers, the game counts 20 more. A family whose next goal in the menu differs from the list is left out.
+- `~` before the tiers means the menu's `Total Tiers Unlocked` was not read yet.
 
 [Text sources](game-state.md#bestiary-654) cover SkyHanni's menus and Ghost widget plus SBO's
 cap and Magic Find. Search and other parent titles need supporting lore. Area counts and

@@ -3782,6 +3782,7 @@ families and tierless live readings are unverified (no reference recording).
 | `menu.combat.bestiary_families` | OBSERVED | SkyHanni BestiaryApi.kt | Families found or completed |
 | `menu.combat.bestiary_hidden` | OBSERVED | SkyHanni BestiaryData.kt | Hidden overall progress |
 | `menu.combat.bestiary_milestone` | OBSERVED | SkyHanni BestiaryAchievement.kt | Milestone number |
+| `menu.combat.bestiary_tiers` | VERIFIED | recording 2026-12-14 (not committed) | All tiers unlocked, on the milestone icon: `Total Tiers Unlocked: 2,937` |
 | `menu.combat.bestiary_cap` | OBSERVED | SBO BestiaryReader.kt | Tier cap |
 | `menu.combat.bestiary_magic_find` | OBSERVED | SBO BestiaryReader.kt | Current Magic Find |
 | `tab.combat.bestiary_family` | OBSERVED | SkyHanni GhostTracker.kt | Ghost tier and counts or MAX |
