@@ -85,6 +85,7 @@ class HelmetLedgerTest {
         assertTrue(sheet().rows().stream().anyMatch(row -> row.name().equals("Flash I")));
         String shown = card().toString();
         assertTrue(shown.contains("+3 −1") && shown.contains("No price"), shown);
+        assertTrue(shown.contains("This mayor"), shown);
     }
 
     @Test
@@ -92,6 +93,11 @@ class HelmetLedgerTest {
         game.prices().bazaar("SHARD_SEA_ARCHER", 30, 20);
         chat("JACKPOT! You just DOUBLED a Bogged Shard x2!");
         assertEquals(40, sheet().gained());
+        // Items like any other, although their names end the same way.
+        game.prices().name("PRISMARINE_SHARD", "Prismarine Shard").bazaar("PRISMARINE_SHARD", 9, 5);
+        chat("JACKPOT! You just DOUBLED a Prismarine Shard x2!");
+        assertEquals(50, sheet().gained());
+        assertEquals(0, sheet().unpriced());
     }
 
     @Test
@@ -140,7 +146,7 @@ class HelmetLedgerTest {
     }
 
     @Test
-    void aNewYearStartsEmpty() {
+    void aNewMayorStartsEmpty() {
         chat("JACKPOT! You just DOUBLED a Isopod Husk!");
         now = now.plus(Duration.ofHours(125));
         game.ticks(1200);
