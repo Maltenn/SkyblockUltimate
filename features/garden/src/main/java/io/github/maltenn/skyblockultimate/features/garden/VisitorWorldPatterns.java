@@ -28,7 +28,7 @@ final class VisitorWorldPatterns {
             "CLICK", "CLICK");
     /** Source: SkyHanni GardenVisitorChat.kt; OBSERVED */
     static final TextPattern VISITOR_ARRIVED = TextPattern.of("chat.garden.visitor_arrived",
-            "(?<name>.+?) has arrived on your Garden!", "Banker Broadjaw has arrived on your Garden!");
+            "(?<name>[^:]+?) has arrived on your Garden!", "Banker Broadjaw has arrived on your Garden!");
     /** Source: SkyHanni GardenVisitorChat.kt; OBSERVED */
     static final TextPattern VISITOR_PARTIAL = TextPattern.of("chat.garden.visitor_partial",
             "You gave some of the required items!", "You gave some of the required items!");
