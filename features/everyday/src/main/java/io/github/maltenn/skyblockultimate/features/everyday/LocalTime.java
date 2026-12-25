@@ -27,6 +27,9 @@ public final class LocalTime implements Feature {
     public static final ValueKey<Long> LOCAL_HOUR = ValueKey.of("clock.local_hour", Long.class);
     public static final Setting<String> FORMAT = Setting.choice("everyday.local_time.format", "24h", "24h", "12h");
     public static final Setting<Boolean> SECONDS = Setting.toggle("everyday.local_time.seconds", false);
+    /** The two choices from when this clock was part of the event timers. */
+    static final Setting<String> OLD_FORMAT = Setting.choice("everyday.event_timers.local_format", "24h", "24h", "12h");
+    static final Setting<Boolean> OLD_SECONDS = Setting.toggle("everyday.event_timers.local_seconds", false);
     private static final DateTimeFormatter H24 = DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH);
     private static final DateTimeFormatter H24_SECONDS = DateTimeFormatter.ofPattern("HH:mm:ss", Locale.ENGLISH);
     private static final DateTimeFormatter H12 = DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH);
@@ -36,6 +39,8 @@ public final class LocalTime implements Feature {
     public void activate(FeatureContext context) {
         var values = context.service(Values.class);
         var settings = context.service(Settings.class);
+        carry(settings, OLD_FORMAT, FORMAT);
+        carry(settings, OLD_SECONDS, SECONDS);
         var clock = context.service(InstantSource.class);
         var local = context.own(values.publish(LOCAL));
         var hour = context.own(values.publish(LOCAL_HOUR));
@@ -53,6 +58,14 @@ public final class LocalTime implements Feature {
                 .content(reader -> reader.get(LOCAL).map(time -> Ui.card(Ui.itemRow("clock", "Time", time)))
                         .orElse(Element.EMPTY))
                 .preview(LOCAL, "22:41").build()));
+    }
+
+    /** Moves a choice made under the old name, once. */
+    private static <T> void carry(Settings settings, Setting<T> old, Setting<T> next) {
+        T chosen = settings.get(old);
+        if (chosen.equals(old.defaultValue())) return;
+        if (settings.get(next).equals(next.defaultValue())) settings.set(next, chosen);
+        settings.reset(old);
     }
 
     static String text(Instant instant, ZoneId zone, String format, boolean seconds) {
