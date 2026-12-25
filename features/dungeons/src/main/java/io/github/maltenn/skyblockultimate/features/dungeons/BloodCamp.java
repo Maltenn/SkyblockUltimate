@@ -43,8 +43,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @RegisterFeature(id = "dungeons.blood", islands = {"dungeon"})
 public final class BloodCamp implements Feature {
@@ -79,6 +79,7 @@ public final class BloodCamp implements Feature {
     private ValuePublisher<Double> doneIn;
     private ValuePublisher<Card> card;
     private Settings settings;
+    private Values values;
     private InstantSource clock;
     private Scheduler scheduler;
     private Alerts alerts;
@@ -90,21 +91,35 @@ public final class BloodCamp implements Feature {
     private List<Shape> drawn = List.of();
     private Subscription demand, pending;
 
+    /** What a disconnect must not forget. */
+    private static final class Camp {
+        private final BloodPhase room = new BloodPhase();
+        private final WatcherRest watcher = new WatcherRest();
+        /** Where the Watcher sets off, in server ticks after the greeting. Negative while unknown. */
+        private double target = -1;
+        /** When he said his line, on the same clock. */
+        private double spoken = -1;
+        private boolean called;
+        private double calledAt;
+        private int cell = -1;
+    }
+
+    private static final KeptRun<Camp> RUN = new KeptRun<>();
+    private final RunClock run = new RunClock();
     private final TickClock ticks = new TickClock();
     private final BloodBook book = new BloodBook();
     private final Set<String> players = new HashSet<>();
-    private BloodPhase room = new BloodPhase();
+    private Camp camp = new Camp();
+    private BloodPhase room = camp.room;
     private BloodMotion motion = new BloodMotion();
-    private Vec3 anchor;
+    private Vec3 anchor, watcherAt;
     private String floor = "";
     private long previousSeconds;
-    private Long landing;
-    /** The landing is a starting value, not learned on this floor. */
-    private boolean estimated;
-    private boolean called;
+    private double tick;
+    private long tickAt;
+    private boolean exact;
     private long count;
-    private double first, later, typical;
-    private long usualCount;
+    private double typical = -1;
 
     @Override
     public void activate(FeatureContext context) {
@@ -115,10 +130,11 @@ public final class BloodCamp implements Feature {
         tracker = context.service(Trackers.class).tracker(context.featureId());
         settings = context.service(Settings.class);
         game = context.service(SkyblockState.class);
+        RUN.open(context);
         mobs = context.service(Mobs.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         context.own(this::release);
-        Values values = context.service(Values.class);
+        values = context.service(Values.class);
         phase = context.own(values.publish(PHASE));
         seconds = context.own(values.publish(SECONDS));
         summons = context.own(values.publish(SUMMONS));
@@ -132,7 +148,7 @@ public final class BloodCamp implements Feature {
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 180)).show(Show.WHEN_ACTIVE)
                 .activity(CARD).happening(v -> v.get(CARD).isPresent() && visible(clock.millis()))
                 .content(v -> DungeonCard.alone(v, reader -> reader.get(CARD).map(Card::render).orElse(Element.EMPTY)))
-                .preview(CARD, new Card("spawning", 22, 7, 12, 21.4, true, .4, 2.1, false, 3, 52)).build()));
+                .preview(CARD, new Card("spawning", 14, 4, 16, 17.2, true, .4, 2.1, false, false, List.of(.6, 1.4), 3, 52)).build()));
 
         var id = context.featureId();
         ChatPatterns chat = context.service(ChatPatterns.class);
@@ -161,11 +177,11 @@ public final class BloodCamp implements Feature {
         floor = values.get(DungeonRun.FLOOR).orElse("");
         previousSeconds = values.get(DungeonRun.SECONDS).orElse(0L);
         context.own(values.observe(DungeonRun.FLOOR, f -> floor(f.orElse(""))));
+        context.own(values.observe(DungeonRooms.INFO, i -> i.ifPresent(this::locate)));
         context.own(values.observe(DungeonRun.SECONDS, s -> s.ifPresent(this::elapsed)));
         sidebar();
         for (Setting<?> setting : List.of(HUD, MARKS, COLOR_STOP, RADIUS, LEAD_MS)) {
             context.own(settings.onChange(setting, ignored -> {
-                if (setting == RADIUS) motion.restrict(settings.get(RADIUS));
                 if (room.active()) countMobs();
                 refresh();
             }));
@@ -178,8 +194,23 @@ public final class BloodCamp implements Feature {
         var lines = DungeonText.lines(game.sidebar());
         DungeonText.floor(lines).ifPresent(this::floor);
         DungeonText.seconds(lines).ifPresent(this::elapsed);
+        run.update(lines);
+        var kept = RUN.sync(values, run, clock.millis(), camp);
+        if (kept != camp) resume(kept);
         if (room.active()) TeamSidebar.read(lines).forEach(row -> players.add(row.name()));
         refresh();
+    }
+
+    /** Back in the run after a disconnect. */
+    private void resume(Camp kept) {
+        camp = kept;
+        room = kept.room;
+        tick = tickAt = 0;
+        if (room.active()) watch();
+    }
+
+    private void locate(RoomInfo info) {
+        if (info.type().equals("blood") && info.cells().size() == 1) camp.cell = info.cells().iterator().next();
     }
 
     private void roster() {
@@ -215,11 +246,11 @@ public final class BloodCamp implements Feature {
 
     private void reset() {
         release();
-        room = new BloodPhase();
+        camp = new Camp();
+        room = camp.room;
         motion = new BloodMotion();
-        anchor = null;
-        landing = null;
-        estimated = called = false;
+        anchor = watcherAt = null;
+        tick = tickAt = 0;
         count = 0;
         players.clear();
         draw(List.of());
@@ -241,59 +272,62 @@ public final class BloodCamp implements Feature {
             tracker.removeLabel(target + ".history");
             book.reset(target);
             if (target.equals(floor)) {
-                if (!estimated) {
-                    cancel();
-                    landing = null;
-                }
-                estimates();
+                if (camp.target >= 0) camp.target = BloodTimes.WATCHER;
+                typical = -1;
                 refresh();
             }
         }
         settings.set(RESET_FLOOR, "");
     }
 
-    private void estimates() {
-        first = book.distance(floor, 1).orElse(0);
-        later = book.distance(floor, 2).orElse(0);
-        typical = book.typicalClear(floor).orElse(-1) / 1000;
-        usualCount = Math.round(book.typicalSummons(floor).orElse(0));
-    }
-
     private void open(boolean greeting) {
         long now = clock.millis();
+        long before = room.start();
         if (greeting) room.greeting(now);
         else room.open(now);
         if (!room.active()) return;
-        ticks.since(room.start(), now);
-        if (demand == null) {
-            demand = mobs.need();
-            anchor = mobs.player().orElse(null);
-            book.read(floor, tracker.label(floor + ".history").orElse(""));
-            estimates();
-            roster();
-            TeamSidebar.read(DungeonText.lines(game.sidebar())).forEach(row -> players.add(row.name()));
+        if (demand == null) watch();
+        else if (room.start() != before) {
+            // The greeting is the new zero.
+            motion = new BloodMotion();
+            tick = tickAt = 0;
         }
-        // Until a room was measured here, the known time from the greeting is better than nothing.
-        if (greeting && !estimated && room.start() == now && !book.measured(floor)) {
-            estimated = true;
-            cancel();
-            pending = scheduler.every(2, this::refresh);
+        time(now);
+        if (greeting && camp.target < 0 && room.start() == now) {
+            camp.target = book.usualMove(floor).orElse(BloodTimes.WATCHER * 50) / 50;
         }
         refresh();
+    }
+
+    private void watch() {
+        demand = mobs.need();
+        anchor = mobs.player().orElse(null);
+        book.read(floor, tracker.label(floor + ".history").orElse(""));
+        typical = book.typicalClear(floor).orElse(-1) / 1000;
+        roster();
+        TeamSidebar.read(DungeonText.lines(game.sidebar())).forEach(row -> players.add(row.name()));
+        pending = scheduler.every(2, this::refresh);
+    }
+
+    /** Server ticks since the greeting, never backwards. */
+    private void time(long now) {
+        var reading = ticks.since(room.start(), now);
+        exact = reading.source() != TickClock.Source.CLIENT;
+        // Without the server's clock ours goes on from where it was, not from the greeting.
+        tick = exact || tickAt == 0 ? Math.max(tick, reading.ticks()) : tick + Math.max(0, now - tickAt) / 50.0;
+        tickAt = now;
     }
 
     private void move() {
         long now = clock.millis();
         if (!room.move(now, ticks.ticksBetween(room.start(), now))) return;
+        time(now);
+        camp.spoken = tick;
         var estimate = book.prediction(floor, room.delay() * 1000);
-        double predicted = estimate.isPresent() ? estimate.getAsDouble() / 1000
-                : estimated ? Math.max(0, landing - now) / 1000.0 : 0;
-        if (estimate.isPresent()) {
-            estimated = false;
-            cancel();
-            landing = now + Math.round(estimate.getAsDouble());
-            if (settings.get(ANNOUNCE)) alerts.line("Blood moves in " + shortTime(predicted), 2);
-            pending = scheduler.every(2, this::refresh);
+        if (estimate.isPresent()) camp.target = tick + estimate.getAsDouble() / 50;
+        double predicted = camp.target < 0 ? 0 : Math.max(0, camp.target - tick) / 20;
+        if (predicted > 0 && settings.get(ANNOUNCE)) {
+            alerts.line("Blood moves in " + (learned() ? "" : "about ") + shortTime(predicted), 2);
         }
         refresh();
         triggers.fire(Id.of("dungeon.blood_move"), Map.of("delay", room.delay(), "lag", room.lag(),
@@ -301,15 +335,12 @@ public final class BloodCamp implements Feature {
                 "timing", room.server() ? "server" : "client"));
     }
 
-    private String source() {
-        return landing == null ? "none" : estimated ? "default" : "learned";
+    private boolean learned() {
+        return book.measured(floor);
     }
 
-    /** Where the Watcher's time runs slower than ours, the estimate moves along until it is over. */
-    private void estimate(long now) {
-        if (!estimated || called) return;
-        double passed = ticks.ticksBetween(room.start(), now).orElse((now - room.start()) / 50.0);
-        landing = now + Math.round(Math.max(0, BloodTimes.WATCHER - passed) * 50);
+    private String source() {
+        return camp.target < 0 ? "none" : learned() ? "learned" : "default";
     }
 
     private void finish(boolean success) {
@@ -320,40 +351,58 @@ public final class BloodCamp implements Feature {
         release();
         refresh();
         if (!success) return;
-        Long observed = motion.firstArrival();
-        boolean measured = room.delay() >= 0 && observed != null && observed >= room.moved();
+        double moved = camp.watcher.left();
+        boolean measured = room.delay() >= 0 && moved >= camp.spoken && camp.spoken >= 0;
         if (settings.get(LEARN) && !floor.isEmpty()) {
-            book.add(floor, new BloodBook.Room(measured ? Math.round(room.delay() * 1000) : -1,
-                    measured ? observed - room.moved() : -1, measured ? motion.firstDistance() : 0,
-                    measured ? motion.laterDistance() : 0, room.spawnMillis(), room.elapsed(now), room.summons()));
+            book.add(floor, new BloodBook.Room(room.delay() < 0 ? -1 : Math.round(room.delay() * 1000),
+                    measured ? Math.round((moved - camp.spoken) * 50) : -1, motion.distance(true), motion.distance(false),
+                    room.spawnMillis(), room.elapsed(now), summoned(), motion.ticks(true), motion.ticks(false)));
             tracker.setLabel(floor + ".history", book.label(floor));
         }
         Map<String, Object> fields = new HashMap<>();
         fields.put("floor", floor);
         fields.put("seconds", room.elapsed(now) / 1000.0);
         fields.put("spawn_seconds", Math.max(0, room.spawnMillis()) / 1000.0);
-        fields.put("summons", room.summons());
-        if (landing != null && measured) fields.put("predicted_error", observed - landing);
+        fields.put("summons", summoned());
+        if (camp.target >= 0 && measured) fields.put("predicted_error", Math.round((moved - camp.target) * 50));
         triggers.fire(Id.of("dungeon.blood_cleared"), Map.copyOf(fields));
     }
 
-    private Optional<Vec3> countMobs() {
-        Vec3 watcher = null;
+    /** He says a line for most of them, and we see most of the heads fly. */
+    private long summoned() {
+        return Math.max(room.summons(), motion.launches());
+    }
+
+    private boolean inside(Vec3 place) {
+        if (camp.cell >= 0) return RoomGrid.cell(place) == camp.cell;
+        Vec3 centre = watcherAt != null ? watcherAt : anchor;
+        return centre != null && place.distanceTo(centre) <= settings.get(RADIUS);
+    }
+
+    private void countMobs() {
         count = 0;
+        watcherAt = null;
         double radius = settings.get(RADIUS);
         for (var mob : mobs.nearby()) {
             if (BloodPatterns.WATCHER.compiled().matcher(mob.name()).matches()) {
-                watcher = mob.position();
-            } else if (anchor != null && mob.position().distanceTo(anchor) <= radius
+                if (!mob.name().equals("Watchful Eye")) watcherAt = mob.position();
+            } else if ((camp.cell >= 0 ? inside(mob.position())
+                    : anchor != null && mob.position().distanceTo(anchor) <= radius)
                     && mob.health().orElse(1) > 0 && !players.contains(mob.name())) count++;
         }
-        return Optional.ofNullable(watcher);
     }
 
     private void scan() {
         if (!room.active()) return;
+        long now = clock.millis();
         if (anchor == null) anchor = mobs.player().orElse(null);
-        motion.update(mobs.heads(), countMobs(), anchor, settings.get(RADIUS), clock.millis());
+        time(now);
+        countMobs();
+        if (watcherAt != null) camp.watcher.see(watcherAt, tick, camp.spoken);
+        motion.update(mobs.heads(), this::inside, new BloodMotion.Read(now, tick, exact, camp.spoken >= 0,
+                book.flight(floor, true), book.flight(floor, false)));
+        // He is at work again, so the moment to kill the first ones is over.
+        if (camp.spoken >= 0 && (motion.resumed() || camp.watcher.left() >= 0)) camp.called = true;
         refresh();
     }
 
@@ -364,13 +413,13 @@ public final class BloodCamp implements Feature {
     private void refresh() {
         if (room.state() == BloodPhase.State.IDLE) return;
         long now = clock.millis();
-        if (room.active()) estimate(now);
+        if (room.active()) time(now);
         String status = room.state().name().toLowerCase(Locale.ROOT);
         double elapsed = room.elapsed(now) / 1000.0;
-        double remaining = landing == null ? -1 : Math.max(0, (landing - now) / 1000.0);
+        double remaining = camp.target < 0 ? -1 : Math.max(0, (camp.target - tick) / 20);
         phase.set(status);
         seconds.set(elapsed);
-        summons.set(room.summons());
+        summons.set(summoned());
         left.set(room.active() ? count : 0L);
         if (room.delay() >= 0) {
             moveDelay.set(room.delay());
@@ -380,41 +429,41 @@ public final class BloodCamp implements Feature {
         else killIn.clear();
         if (room.active() && typical >= 0) doneIn.set(Math.max(0, typical - elapsed));
         else doneIn.clear();
+        var flying = room.active() ? motion.flying(tick) : List.<BloodMotion.Track>of();
+        // His line can come later than the time says, and before it the first mobs must live.
+        boolean silent = camp.spoken < 0 && tick < BloodTimes.LATEST;
+        boolean over = camp.called && tick > camp.calledAt + 60;
         if (visible(now) && settings.get(HUD)) {
-            card.set(new Card(status, (long) elapsed, room.summons(), usualCount, room.delay(), room.server(),
-                    room.lag(), remaining, estimated, count, typical));
+            card.set(new Card(status, (long) elapsed, summoned(), BloodTimes.mobs(floor), room.delay(), room.server(),
+                    room.lag(), over ? -2 : remaining, silent && remaining == 0, !learned() || camp.spoken < 0,
+                    flying.stream().limit(3).map(t -> Math.round(t.left(tick) / 2) / 10.0).toList(), count, typical));
         } else card.clear();
-        marks(remaining);
-        if (room.active() && landing != null) {
-            if (!called && now >= landing - settings.get(LEAD_MS)) {
-                called = true;
-                if (settings.get(ALERT_KILL)) {
-                    alerts.title("Kill blood", 1);
-                    if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
-                }
-                triggers.fire(Id.of("dungeon.blood_kill_now"), Map.of("wave", 1L, "source", source()));
+        marks(flying);
+        if (room.raising() && remaining >= 0 && !camp.called && !silent
+                && Math.round(remaining * 1000) <= settings.get(LEAD_MS)) {
+            camp.called = true;
+            camp.calledAt = tick;
+            if (settings.get(ALERT_KILL)) {
+                alerts.title("Kill blood", 1);
+                if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
             }
-            if (now >= landing) cancel();
+            triggers.fire(Id.of("dungeon.blood_kill_now"), Map.of("wave", 1L, "source", source()));
         }
     }
 
-    private void marks(double remaining) {
-        if (!room.active() || !settings.get(MARKS)) {
+    private void marks(List<BloodMotion.Track> flying) {
+        if (!settings.get(MARKS)) {
             draw(List.of());
             return;
         }
         var next = new ArrayList<Shape>();
-        for (var track : motion.tracks()) {
-            if (!track.moving()) continue;
-            double learned = track.wave == 1 ? first : later;
-            boolean early = room.delay() < 0 || track.launched < room.moved();
-            Vec3 stop = track.predictedStop(learned > 0 ? learned : BloodTimes.distance(early));
-            String label;
-            if (track.wave == 1 && !estimated && remaining >= 0) label = remaining == 0 ? "Now" : shortTime(remaining);
-            else {
-                double left = BloodTimes.ticks(early) / 20.0 - (clock.millis() - track.launched) / 1000.0;
-                label = left <= 0 ? "Now" : "~" + shortTime(left);
-            }
+        int place = 0;
+        for (var track : flying) {
+            place++;
+            Vec3 stop = track.stop();
+            double left = track.left(tick) / 20;
+            String label = (flying.size() > 1 ? place + " · " : "")
+                    + (left <= 0 ? "Now" : shortTime(left) + " ±" + shortTime(track.margin() / 20));
             next.add(new Shape.Outline(Box.around(stop, 1, 2), color(settings.get(COLOR_STOP)), false, false));
             next.add(new Shape.Line(track.current, stop, 0x997AA2F7, false));
             next.add(new Shape.Label(stop.add(0, 2.3, 0), label, 0xFFE0AF68, false, false));
@@ -443,32 +492,47 @@ public final class BloodCamp implements Feature {
         return Math.round(seconds * 10) / 10.0 + "s";
     }
 
-    record Card(String status, long elapsed, long summons, long usual, double delay, boolean server,
-                double lag, double remaining, boolean estimated, long left, double typical) {
+    /**
+     * @param total mobs in this room, 0 if unknown
+     * @param remaining seconds until the first ones may be killed, -1 before the greeting, -2 when that is over
+     * @param silent the time is up but the Watcher has not said his line
+     * @param next seconds until the next mobs stand up
+     */
+    record Card(String status, long elapsed, long summons, long total, double delay, boolean server, double lag,
+                double remaining, boolean silent, boolean estimated, List<Double> next, long left, double typical) {
         private static String duration(long value) {
             return value / 60 + (value % 60 < 10 ? ":0" : ":") + value % 60;
         }
 
-        String kill() {
-            if (remaining < 0) return "";
-            if (remaining == 0) return "now";
-            return "in " + (estimated ? "~" + (long) Math.ceil(remaining) + "s" : shortTime(remaining));
+        /** The one thing to do now, empty when there is none. */
+        String call() {
+            if (status.equals("spawned")) return left > 0 ? "Kill the rest · " + left + " left" : "";
+            if (status.equals("done") || remaining == -2) return "";
+            if (remaining < 0) return "Wait for the Watcher";
+            if (silent) return "Wait for his line";
+            if (remaining == 0) return "Kill now";
+            return "Kill in " + (estimated ? "~" + (long) Math.ceil(remaining) + "s" : shortTime(remaining));
         }
 
         Element render() {
             var rows = new ArrayList<Element>();
             // What to do comes first: a closed card shows two lines.
-            if (!status.equals("done") && remaining >= 0) {
-                rows.add(Ui.row("Kill", kill(), remaining == 0 ? Tone.SUCCESS : remaining < 1 ? Tone.WARNING : Tone.NEUTRAL));
+            if (!call().isEmpty()) {
+                Tone tone = status.equals("spawned") || remaining < 0 || silent ? Tone.NEUTRAL
+                        : remaining == 0 ? Tone.SUCCESS : remaining < 1 ? Tone.WARNING : Tone.NEUTRAL;
+                rows.add(Ui.value(call(), tone));
             }
-            rows.add(Ui.row("Mobs summoned", summons + (usual > 0 ? "/~" + usual : ""), Tone.NEUTRAL));
-            if (delay >= 0) {
+            if (!next.isEmpty()) {
+                rows.add(Ui.row("Next", next.stream().map(s -> s <= 0 ? "now" : shortTime(s))
+                        .collect(Collectors.joining(" · "))));
+            }
+            rows.add(Ui.row("Mobs out", summons + (total >= summons && total > 0 ? "/~" + total : ""), Tone.NEUTRAL));
+            if (delay >= 0 && remaining != -2 && !status.equals("done")) {
                 String move = (server ? "" : "~") + shortTime(delay);
                 if (lag > .2) move += " · lag " + shortTime(lag);
-                rows.add(Ui.row("Watcher moves in", move, Tone.NEUTRAL));
+                rows.add(Ui.row("His line after", move, Tone.NEUTRAL));
             }
             if (status.equals("spawned")) {
-                rows.add(Ui.row("Mobs left", Long.toString(left), Tone.NEUTRAL));
                 if (typical >= 0) rows.add(Ui.row("Usually done at", "~" + duration(Math.round(typical)), Tone.NEUTRAL));
             }
             String title = Character.toUpperCase(status.charAt(0)) + status.substring(1);

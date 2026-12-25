@@ -50,7 +50,7 @@ final class GoldorBoard {
     private final Queue<String> pending = new ArrayDeque<>();
     private final List<String> actors = new ArrayList<>();
     private int number, done, total, terminals, levers, available;
-    private boolean gate, device, ended, warned;
+    private boolean gate, device, ended, warned, unsure;
 
     GoldorBoard(boolean known) {
         start(known ? 1 : 0);
@@ -68,6 +68,13 @@ final class GoldorBoard {
 
     Section section() { return new Section(number, done, total, terminals, levers, device, gate); }
     boolean ended() { return ended; }
+
+    /** After a disconnect: the team may be in a later section by now. */
+    void resume() { unsure = number > 0; }
+    boolean unsure() { return unsure; }
+    /** An open task of this section was seen, so it still runs. */
+    void confirm() { unsure = false; }
+
     int tasks() { return tally.values().stream().mapToInt(Player::tasks).sum(); }
     int mine(String self) { return tally.containsKey(self) ? tally.get(self).tasks() : 0; }
 
@@ -78,14 +85,22 @@ final class GoldorBoard {
 
     Change progress(String name, Kind kind, int count, int size, String self) {
         if (ended || size < 3 || count < 0 || count > size || count == 0 && kind != Kind.DEVICE) return null;
-        boolean early = count == done && kind == Kind.DEVICE;
+        boolean other = number != 0 && size != total;
+        boolean early = count == done && !other && kind == Kind.DEVICE;
         Change boundary = null;
-        if (!early && count <= done) {
+        if (!early && (count <= done || other)) {
             if (number != 4) boundary = finish(self);
             else if (size == 8) start(2);
             else return null;
         }
-        if (size == 8) number = 2;
+        if (size == 8) {
+            number = 2;
+            unsure = false;
+        } else if (number == 2 || unsure && count > done + 1) {
+            // Missed too much to tell the sections of seven apart.
+            number = 0;
+            unsure = false;
+        }
         total = size;
         tally.computeIfAbsent(name, key -> new Player(key, 0, 0, 0, 0));
         tally.put(name, tally.get(name).add(kind, early));

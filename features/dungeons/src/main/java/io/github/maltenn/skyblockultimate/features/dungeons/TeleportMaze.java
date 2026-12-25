@@ -27,6 +27,7 @@ public final class TeleportMaze implements Feature {
     public static final Setting<String> COLOR_USED = Setting.text("dungeons.teleport_maze.color_used", "").more();
 
     public static final Setting<Boolean> SHOW_CENTRE = Setting.toggle("dungeons.teleport_maze.show_centre", false).more();
+    public static final Setting<Boolean> NEXT = Setting.toggle("dungeons.teleport_maze.next", true);
 
     public static final ValueKey<String> STATE = ValueKey.of("dungeon.teleport_state", String.class);
     public static final ValueKey<Long> LEFT = ValueKey.of("dungeon.teleport_pads_left", Long.class);
@@ -66,6 +67,9 @@ public final class TeleportMaze implements Feature {
     private final PuzzleRows puzzleRows = new PuzzleRows();
     private TabList previous;
     private boolean finished;
+    private PuzzleRoom room;
+    private Pad arrival;
+    private double facing;
     private boolean tabOpen;
     private Subscription need;
     private Subscription watch;
@@ -93,6 +97,7 @@ public final class TeleportMaze implements Feature {
         triggers = context.service(Triggers.class);
         time = context.service(InstantSource.class);
         marks = new TeleportMarks(context);
+        room = new PuzzleRoom(context, () -> signature = null, "Teleport Maze");
         var values = context.service(Values.class);
         scheduler = context.scheduler();
         player = context.service(PlayerPosition.class);
@@ -110,7 +115,7 @@ public final class TeleportMaze implements Feature {
                 .content(TeleportMaze::content)
                 .preview(CARD, new Card(9, "Pad found · 14 m north-east", Tone.SUCCESS)).build()));
         context.own(this::release);
-        for (var setting : List.of(HUD, MARKS, SHOW_USED, SHOW_CENTRE, LOOK_HINT, COLOR_GOOD, COLOR_USED)) {
+        for (var setting : List.of(HUD, MARKS, SHOW_USED, SHOW_CENTRE, NEXT, LOOK_HINT, COLOR_GOOD, COLOR_USED)) {
             context.own(settings.onChange(setting, value -> solve()));
         }
         var chat = context.service(ChatPatterns.class);
@@ -121,6 +126,7 @@ public final class TeleportMaze implements Feature {
             boolean running = clock.floor() != null;
             if (clock.update(DungeonText.lines(e.sidebar())) && running) {
                 finished = false;
+                room.forget();
                 reset();
             }
         });
@@ -199,6 +205,7 @@ public final class TeleportMaze implements Feature {
         signature = null;
         layout = null;
         log = null;
+        arrival = null;
         feet = null;
         standing = null;
         status = null;
@@ -225,7 +232,7 @@ public final class TeleportMaze implements Feature {
         Set<Pad> next = mobs.blocksAvailable() ? TeleportPads.snapshot(mobs.blocks()) : Set.of();
         if (next.equals(signature)) return;
         signature = next;
-        layout = TeleportPads.read(next);
+        layout = TeleportPads.read(next, room.frame());
         standing = null;
         if (layout.reading()) {
             clearGuidance();
@@ -263,8 +270,12 @@ public final class TeleportMaze implements Feature {
                 if (log.jumps() == 0) started = time.millis();
                 boolean fresh = !log.used().contains(from);
                 log.jump(from, to);
-                if (settings.get(LOOK_HINT)) player.look().ifPresent(look ->
-                        log.look(to, TeleportRay.along(layout, to.top(), look, layout.centre())));
+                arrival = null;
+                if (settings.get(LOOK_HINT)) player.look().ifPresent(look -> {
+                    log.look(to, TeleportRay.along(layout, feet, look, layout.centre()));
+                    arrival = to;
+                    facing = look.yaw();
+                });
                 solve(Map.of("new_pad", fresh, "left", (long) log.padsLeft()));
                 return;
             }
@@ -302,8 +313,9 @@ public final class TeleportMaze implements Feature {
             var visible = new HashSet<>(layout.pads());
             visible.retainAll(log.used());
             marks.update(new TeleportMarks.View(settings.get(SHOW_USED) ? Set.copyOf(visible) : Set.of(),
-                    log.candidates(), answer, centre ? log.start() : Optional.empty(),
-                    centre ? log.end() : Optional.empty(), PuzzleSupport.color(settings.get(COLOR_GOOD), 0xFF9ECE6A),
+                    log.candidates(), answer, settings.get(NEXT) && settings.get(LOOK_HINT) && arrival != null
+                            ? log.next(arrival, facing, answer) : Optional.empty(), centre ? log.start() : Optional.empty(),
+                    centre ? log.end() : Optional.empty(), layout.start() != null, PuzzleSupport.color(settings.get(COLOR_GOOD), 0xFF9ECE6A),
                     PuzzleSupport.color(settings.get(COLOR_USED), 0xFFF7768E)));
         } else marks.clear();
     }

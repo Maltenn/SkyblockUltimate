@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.item.ClientMenus;
 import io.github.maltenn.skyblockultimate.api.item.ItemTip;
 import io.github.maltenn.skyblockultimate.api.item.MenuButtons;
 import io.github.maltenn.skyblockultimate.api.item.MenuButtons.MenuButton;
+import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.core.item.ItemAppearance;
 import io.github.maltenn.skyblockultimate.core.item.MenuSearchState;
 import io.github.maltenn.skyblockultimate.features.items.RecipeBook;
@@ -37,7 +38,10 @@ public final class ClientMenuHost implements ClientMenus {
         this.hud = hud;
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (screen instanceof ClientMenuScreen menu) {
-                ScreenEvents.afterForeground(screen).register((current, graphics) -> menu.drawSearch(graphics, hud));
+                ScreenEvents.afterForeground(screen).register((current, graphics) -> {
+                    menu.drawHints(graphics);
+                    menu.drawSearch(graphics, hud);
+                });
             }
         });
     }
@@ -89,6 +93,17 @@ public final class ClientMenuHost implements ClientMenus {
                 return Optional.empty();
             }
         }
+
+        Optional<SlotDecoration> hint(int slot) {
+            try {
+                return active == this ? model.hint(slot) : Optional.empty();
+            } catch (RuntimeException error) {
+                report(error);
+                return Optional.empty();
+            }
+        }
+
+        boolean rapidClicks() { return active == this && model.rapidClicks(); }
 
         @Override public void search(String text) { update(() -> model.search(text)); }
         @Override public void tick() { update(model::tick); }

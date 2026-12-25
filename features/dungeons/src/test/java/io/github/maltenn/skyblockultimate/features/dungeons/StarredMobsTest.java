@@ -171,4 +171,45 @@ class StarredMobsTest {
             assertEquals(0L, values.get(STARRED_KILLS).orElseThrow());
         }
     }
+
+    private SeenEntity bat(int id, double x, double health) {
+        return new SeenEntity(id, SeenEntity.BODY, "minecraft:bat", x, 65, 0, .5, .9, "", 10L, health, health);
+    }
+
+    @Test
+    void secretBatsOnlyAndOnlyNear() {
+        scan(0, bat(1, 5, 100), bat(2, 6, 6), bat(3, 40, 100));
+        assertEquals(2, shapes().size());
+        assertFalse(assertInstanceOf(Shape.Outline.class, shapes().getFirst()).throughWalls());
+        assertEquals("Bat", ((Shape.Label) shapes().getLast()).text());
+        assertEquals(0L, values.get(STARRED_NEAR).orElseThrow(), "no star");
+        settings.set(BATS, false);
+        assertTrue(shapes().isEmpty());
+        settings.set(BATS, true);
+        scan(0, bat(1, 5, 200));
+        assertEquals(2, shapes().size(), "twice the health under Derpy");
+        scan(0);
+        assertTrue(shapes().isEmpty());
+    }
+
+    @Test
+    void theCountGoesOnAfterADisconnect() {
+        game.warp("mini1DV", "dungeon", "Apple", "one");
+        run(100, "m1DV");
+        scan(0, body(1), tag(1));
+        scan(0, dead(1));
+        assertEquals(1L, values.get(STARRED_KILLS).orElseThrow());
+        game.warp("mini1DV", "dungeon", "Apple", "one");
+        run(110, "m1DV");
+        assertEquals(1L, values.get(STARRED_KILLS).orElseThrow());
+        game.warp("mini2DV", "dungeon", "Apple", "one");
+        run(1, "m2DV");
+        assertEquals(0L, values.get(STARRED_KILLS).orElseThrow());
+    }
+
+    private void run(int seconds, String server) {
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("12/22/26 " + server),
+                GameText.of("The Catacombs (F7)"), GameText.of("Time Elapsed: " + seconds + "s"))));
+        game.ticks(5);
+    }
 }

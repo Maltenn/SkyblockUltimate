@@ -74,7 +74,8 @@ class SmolderingTest {
         var god = item(1, "God Potion", "2h");
         game.accept(new Facts.MenuContents(1, List.of(god, item(2, "Next Page", "1m"))));
         assertTrue(values.get(ActiveEffects.SMOLDERING).isEmpty());
-        game.accept(new Facts.MenuContents(1, List.of(god)));
+        game.accept(new Facts.MenuContents(1, List.of(new SlotItem(4, "minecraft:potion", null, 1,
+                GameText.of("Active Effects"), List.of(GameText.of("Currently Active: 1"))), god)));
         assertEquals(0L, values.get(ActiveEffects.SMOLDERING).orElseThrow());
     }
 

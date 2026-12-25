@@ -46,6 +46,8 @@ final class BearLamps {
     int kills() { return lit.size(); }
     int needed() { return needed; }
     long count() { return count; }
+    /** Zero while it is not known. */
+    int rest() { return partial || called() ? 0 : Math.max(0, needed - kills()); }
     boolean called() { return lit.contains(LAST); }
 
     String progress() {

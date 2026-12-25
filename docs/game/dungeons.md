@@ -157,7 +157,7 @@ Total = Skill + Exploration + Speed + Bonus (at most 100 + 100 + 100 + 20; the m
 | S+ | 300+ |
 
 - **Skill**, likely right: `20 + 80 x cleared rooms / total rooms - 10 x failed puzzles - 2 x deaths`, never below 20.
-  Older, still in our code: `100 - 14 x failed puzzles - 2 x deaths`. The first death costs 1 if that player owns a Legendary Spirit pet.
+  `DungeonScore` counts so since 2026-12-25. Older: `100 - 14 x failed puzzles - 2 x deaths`. The first death costs 1 if that player owns a Legendary Spirit pet.
   Evidence for both is [below](#two-score-formulas-and-what-speaks-for-each).
 - Deaths that still allow an S+ with nothing else lost: 2 on F1 to F5 and M1 to M5, 3 on F6, F7, M6 and M7 (with the Mimic), 5 more with Paul's EZPZ.
 - **Exploration** = floor(60 x cleared rooms / total rooms) + floor(40 x secrets found / (secret requirement x total secrets)), capped at 40 for secrets. A room is complete when all starred mobs are dead (trap rooms: when the last secret is found). Secret requirement by floor: F1 30%, F2 40%, F3 50%, F4 60%, F5 70%, F6 85%, F7 and Master 100%. (Wiki marks this formula "Confirm".)
@@ -172,7 +172,7 @@ Neither has been checked in a recorded run of ours. One finished run with an ope
 | Skill | A: rooms count, 10 per puzzle | B: 100 minus 14 per puzzle |
 | --- | --- | --- |
 | Formula | `20 + 80 x rooms - 10 x puzzles - 2 x deaths` | `100 - 14 x puzzles - 2 x deaths` |
-| Who has it | MCW Dungeon Score (873087); Skyblocker's score code (master, read 2026-12-25), which reads the live tab list | Fandom's older text; the puzzle pages of both wikis; our `DungeonScore.java` |
+| Who has it | MCW Dungeon Score (873087); Skyblocker's score code (master, read 2026-12-25), which reads the live tab list | Fandom's older text; the puzzle pages of both wikis; our mod until 2026-12-25 |
 | Table of real runs linked by MCW | fits 11 of 15 usable runs within a point | fits 4 of 15 |
 | Example from it: 84% cleared, 22 deaths, 1 failure, real skill 33 | 20 + 67.2 - 10 - 44 = **33** | 100 - 14 - 44 = 42 |
 

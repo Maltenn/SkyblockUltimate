@@ -180,22 +180,19 @@ def page(stops, rows, steps, names):
     out = [
         "# Game texts nobody could prove",
         "",
-        f"The mod reads these {len(rows)} things from the game, but no recording and no other mod shows that they look the way we",
-        "expect. If one is wrong, its feature stays silent or shows something wrong. They are sorted by how many",
-        "players would notice. Playing the walk below once with `/sbu record start` on settles the most.",
+        f"The mod waits for {len(rows)} texts that no recording and no other mod has shown us. Where our guess is wrong, a feature",
+        "stays silent or shows something wrong. One walk with the recorder on settles the most important ones.",
         "",
         "<!-- Built by tools/playtest/unproven.py from docs/audits/2026-12-24/text/unproven.tsv. Do not edit by hand. -->",
         "",
-        "## The first hour",
+        "## The walk",
         "",
-        f"{len(walk)} stops, about {minutes} minutes by estimate. They settle {settled} of the {len(rows)} rows, and {common_settled} of the",
-        f"{len(common)} that every or most players meet. Stop whenever you like; each stop counts on its own.",
+        f"{len(walk)} stops, about {minutes} minutes. It can settle {settled} texts, {common_settled} of them among the {len(common)} that most players meet.",
         "",
-        "1. Run `/sbu record start` once. Nothing has to be written down.",
-        "2. Keep each menu open for a second, and hover what the stop names.",
-        "3. Run `/sbu record stop` at the end and hand the file over as in [recording.md](guides/recording.md#3-send-it-back).",
-        "",
-        "`/sbu playtest start quick` leads through much of the same with a panel, and records by itself.",
+        "1. Type `/sbu record start`.",
+        "2. Do the stops, in any order. Leave out what you cannot do, and stop whenever you like.",
+        "3. Leave each menu open for a second. Write nothing down: the recorder sees it all.",
+        "4. Type `/sbu record stop` and [send the file](guides/recording.md#3-send-it-back).",
         "",
     ]
     last = None
@@ -203,15 +200,14 @@ def page(stops, rows, steps, names):
         if stop["place"] != last:
             out += [f"### {stop['place']}", ""]
             last = stop["place"]
-        out.append(f"**Stop {number}** ({stop['minutes']} min). {stop['do']}.")
-        out.append("")
-        out += [f"- {names.get(split(r['feature'])[0], r['feature'])}: {r['text']}" for r in mine]
+        out += [f"**Stop {number}** ({stop['minutes']} min)", ""]
+        out += [f"- {part.rstrip('.')}" for part in re.split(r"(?<=[^.]\.) (?=[A-Z/])", stop["do"])]
         out.append("")
     out += [
         "## Everything",
         "",
-        "What is on by default comes first in each group. The name in brackets is the playtest step that visits the place:",
-        "`/sbu playtest start <area> full` walks through all steps of that area.",
+        "For looking things up; the walk needs none of it. Most players first, then what is on by default. The name in",
+        "brackets is the playtest step for it: `/sbu playtest start <area> full` leads through all steps of an area.",
         "",
     ]
     for who, title in WHO.items():

@@ -61,9 +61,8 @@ class HoppityCollectionTest {
     }
 
     private void factory() {
-        game.accept(new Facts.MenuOpened(1, GameText.of("Chocolate Factory"), 54));
-        game.accept(new Facts.MenuContents(1, List.of(new SlotItem(50, "minecraft:player_head", null, 1,
-                GameText.of("Hoppity's Collection"), RabbitMenuReadTest.LORE.stream().map(GameText::of).toList()))));
+        game.menuInTwoParts(1, "Chocolate Factory", List.of(new SlotItem(50, "minecraft:player_head", null, 1,
+                GameText.of("Hoppity's Collection"), RabbitMenuReadTest.LORE.stream().map(GameText::of).toList())));
     }
 
     private Element card() {
@@ -113,12 +112,11 @@ class HoppityCollectionTest {
 
     @Test
     void onlyLiveCompletionAndCapAreReported() {
-        game.accept(new Facts.MenuOpened(2, GameText.of("(1/17) Hoppity's Collection"), 54));
-        game.accept(new Facts.MenuContents(2, List.of(
+        game.menuInTwoParts(2, "(1/17) Hoppity's Collection", List.of(
                 new SlotItem(50, "minecraft:player_head", null, 1, GameText.of("Hoppity's Collection"),
                         List.of(GameText.of("1/2"))),
                 new SlotItem(1, "minecraft:player_head", null, 1, GameText.of("Test"),
-                        List.of(GameText.of("Duplicates Found: 9"))))));
+                        List.of(GameText.of("Duplicates Found: 9")))));
         assertTrue(events.isEmpty());
         chat(OPEN);
         chat("DUPLICATE RABBIT! +512 Chocolate");

@@ -100,7 +100,7 @@ class DungeonRoomsTest {
         assertEquals((long) hash(B), values.get(CORE).orElseThrow());
         assertTrue(values.get(CARD).isPresent());
         for (var p : RoomFrame.corners(Set.of(0), 90)) {
-            assertTrue(values.get(ROTATION).isEmpty());
+            if (values.get(ROTATION).isPresent()) break;
             read(0, new BlockArea(p, 1, 1, 1, List.of(p.x() == -170 && p.z() == -200 ? BLUE : AIR)));
             game.ticks(5);
         }
@@ -216,29 +216,69 @@ class DungeonRoomsTest {
         assertEquals(1, events.size());
     }
 
-    @Test void ambiguousCornersWaitForAnotherSegmentAndStopAtEightRounds() {
-        var scan = new RoomScan(Map.of(hash(C), new RoomCatalog.Room("Long", "rare", "1x2", 1, 0)));
+    /** A long room lies one of two ways. The corner in reach tells which, blue or not. */
+    @Test void aLongRoomAsksTheClayWhichWayItLies() {
+        for (boolean blue : new boolean[] {true, false}) {
+            var scan = new RoomScan(Map.of(hash(C), new RoomCatalog.Room("Long", "rare", "1x2", 1, 0)));
+            var centre = RoomGrid.centre(0, 70);
+            scan.step(0, centre, List.of());
+            for (int t = 5; t <= 20; t += 5)
+                scan.step(t, centre, List.of(column(t <= 10 ? 0 : 1, C)));
+            assertNull(scan.current().info.frame(), "the shape alone does not tell");
+            for (int t = 25; t <= 60 && scan.current().info.frame() == null; t += 5) {
+                var asked = scan.requests().stream().filter(r -> !r.column()).toList();
+                scan.step(t, centre, asked.stream().map(r -> new BlockArea(r.min(), 1, 1, 1,
+                        List.of(blue == r.min().equals(new Vec3(-200, 90, -200)) ? BLUE : AIR))).toList());
+            }
+            assertEquals(blue ? new RoomFrame(-200, 90, -200, 0) : new RoomFrame(-138, 90, -170, 180), scan.current().info.frame());
+            assertTrue(scan.requests().isEmpty());
+        }
+    }
+
+    @Test void aSquareMayLieAnyOfFourWays() {
+        var match = new RoomScan.Match(new RoomCatalog.Room("Square", "normal", "2x2", 1, 0), 90);
+        match.add(1);
+        match.add(7);
+        assertNull(match.info.frame());
+        match.add(6);
+        assertEquals(Set.of(0, 1, 6, 7), match.info.cells(), "three cells are enough for the fourth");
+        assertNull(match.info.frame());
+        var corners = RoomFrame.corners(match.info.cells(), 90);
+        assertEquals(corners, match.clay());
+        match.probe(corners.get(0), false);
+        match.probe(corners.get(1), false);
+        assertNull(match.info.frame());
+        match.probe(corners.get(3), false);
+        assertEquals(new RoomFrame(-138, 90, -138, 180), match.info.frame(), "the one corner left");
+        var other = new RoomScan.Match(new RoomCatalog.Room("Square", "normal", "2x2", 1, 0), 90);
+        for (int cell : List.of(0, 1, 6)) other.add(cell);
+        other.probe(corners.get(3), true);
+        assertEquals(new RoomFrame(-200, 90, -138, 270), other.info.frame());
+        // An L needs no look: the missing cell shows it.
+        var bent = new RoomScan.Match(new RoomCatalog.Room("Bent", "normal", "L", 1, 0), 90);
+        for (int cell : List.of(0, 1, 6)) bent.add(cell);
+        assertEquals(new RoomFrame(-138, 90, -200, 90), bent.info.frame());
+    }
+
+    @Test void aMissingClayIsLookedForAgainEightTimes() {
+        var scan = new RoomScan(Map.of(hash(B), new RoomCatalog.Room("First", "normal", "1x1", 1, 0)));
         var centre = RoomGrid.centre(0, 70);
         scan.step(0, centre, List.of());
-        for (int t = 5; t <= 20; t += 5)
-            scan.step(t, centre, List.of(column(t <= 10 ? 0 : 1, C)));
-        long tick = 20;
-        int cell = 0;
+        scan.step(5, centre, List.of(column(0, B)));
+        scan.step(10, centre, List.of(column(0, B)));
+        long tick = 10;
         for (int round = 1; round <= 8; round++) {
-            for (int side = 0; side < 2; side++) {
-                for (int j = 0; j < 7; j++) {
-                    var reads = scan.requests().stream().map(r -> new BlockArea(r.min(), 1, 1, 1,
-                            List.of(r.min().z() == -200 ? BLUE : AIR))).toList();
-                    tick += 5;
-                    scan.step(tick, RoomGrid.centre(cell, 70), reads);
-                    assertNull(scan.current().info.frame());
-                }
-                assertTrue(scan.requests().isEmpty());
-                cell = 1 - cell;
+            for (int j = 0; j < 14; j++) {
+                var reads = scan.requests().stream().map(r -> new BlockArea(r.min(), 1, 1, 1, List.of(AIR))).toList();
+                scan.step(tick += 5, centre, reads);
+                assertNull(scan.current().info.frame());
             }
+            assertTrue(scan.requests().isEmpty());
             assertEquals(round, scan.current().rounds);
+            // The next cell and back.
+            scan.step(tick += 5, RoomGrid.centre(1, 70), List.of());
         }
-        scan.step(tick + 10, centre, List.of());
+        for (int j = 0; j < 4; j++) scan.step(tick += 5, centre, List.of());
         assertTrue(scan.requests().isEmpty());
     }
 
@@ -281,5 +321,29 @@ class DungeonRoomsTest {
             before = Set.copyOf(active);
         }
         assertTrue(prior >= 190);
+    }
+
+    /** Under a high roof every corner is more than 40 blocks away. */
+    @Test void aHighRoofIsReadFromTheFloor() {
+        var ids = new ArrayList<>(Collections.nCopies(129, AIR));
+        ids.set(123, B);
+        var core = RoomCore.read(ids.reversed()).orElseThrow();
+        assertEquals(135, core.top());
+        var scan = new RoomScan(Map.of(core.hash(), new RoomCatalog.Room("High", "normal", "1x1", 1, 0)));
+        var centre = RoomGrid.centre(0, 70);
+        for (int t = 0; t <= 10; t += 5) scan.step(t, centre, t == 0 ? List.of() : List.of(new BlockArea(RoomGrid.centre(0, 12), 1, 129, 1, ids)));
+        for (int t = 15; t <= 80 && scan.current().info.frame() == null; t += 5) {
+            scan.step(t, centre, scan.requests().stream().map(r -> new BlockArea(r.min(), 1, 1, 1,
+                    List.of(r.min().equals(new Vec3(-170, 135, -170)) ? BLUE : AIR))).toList());
+        }
+        assertEquals(new RoomFrame(-170, 135, -170, 180), scan.current().info.frame());
+    }
+
+    @Test void onlyTheRoofCornersAreAskedForBeyondTheUsualReach() {
+        visit(0, B);
+        for (var request : game.session().mobs().areaRequests()) {
+            assertEquals(request.y() == 1, request.far());
+        }
+        assertTrue(game.session().mobs().areaRequests().stream().anyMatch(r -> r.far()));
     }
 }

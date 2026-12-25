@@ -8,8 +8,9 @@ final class RoomScan {
     record Request(Vec3 min, int cell, long started) {
         boolean column() { return cell >= 0; }
         Vec3 max() { return column() ? min.add(0, 128, 0) : min; }
+        /** The roof corners of the room the player is in are read at any distance, columns only up to 40 blocks away. */
         boolean reachable(Vec3 feet) {
-            return min.add(.5, column() ? 64.5 : .5, .5).distanceTo(feet) <= 40;
+            return !column() || min.add(.5, 64.5, .5).distanceTo(feet) <= 40;
         }
     }
 
@@ -18,10 +19,12 @@ final class RoomScan {
         final int top;
         final Set<Integer> cells = new LinkedHashSet<>();
         final Set<Integer> candidates = new LinkedHashSet<>();
-        final Set<Vec3> checked = new HashSet<>(), clay = new HashSet<>();
+        final Set<Vec3> checked = new HashSet<>();
         List<Vec3> corners;
+        List<Integer> turns = List.of();
         RoomInfo info;
-        int rounds, failedAt = -1;
+        int rounds;
+        boolean failed;
 
         Match(RoomCatalog.Room room, int top) {
             this.room = room;
@@ -30,28 +33,60 @@ final class RoomScan {
 
         void add(int cell) {
             if (!cells.add(cell)) return;
-            info = new RoomInfo(room.name(), room.type(), room.shape(), cells, null);
-            if (cells.size() == room.size()) {
+            if (room.shape().equals("2x2") && cells.size() == 3) cells.add(fourth());
+            boolean whole = cells.size() == room.size();
+            RoomFrame frame = null;
+            if (whole) {
+                turns = RoomFrame.turns(room.shape(), cells);
                 corners = RoomFrame.corners(cells, top);
+                if (turns.size() == 1) frame = RoomFrame.at(corners, turns.getFirst());
                 candidates.clear();
-            } else {
+            }
+            info = new RoomInfo(room.name(), room.type(), room.shape(), cells, frame);
+            if (!whole) {
                 candidates.addAll(RoomGrid.neighbours(cell));
                 candidates.removeAll(cells);
             }
         }
 
-        void probe(Vec3 p, boolean blue, int here) {
-            checked.add(p);
-            if (blue) clay.add(p);
-            if (checked.size() < 4) return;
-            rounds++;
-            var frame = RoomFrame.resolve(corners, clay);
-            if (frame == null) failedAt = here;
-            else info = new RoomInfo(room.name(), room.type(), room.shape(), cells, frame);
+        /** The cell that makes three of a square whole. */
+        private int fourth() {
+            int x = 0, z = 0;
+            for (int cell : cells) {
+                x ^= cell % 6;
+                z ^= cell / 6;
+            }
+            return x + 6 * z;
         }
 
-        boolean finished(int here) {
-            return info.frame() != null || rounds >= 8 || failedAt == here;
+        /** The corners of the roof where the blue clay may be. */
+        List<Vec3> clay() { return turns.stream().map(turn -> corners.get(turn / 90)).toList(); }
+
+        /**
+         * One corner of the roof is blue, the others never are. In a room of several cells the last corner left is it,
+         * even before it is read. Not in a single cell: Fairy has no clay at all.
+         */
+        void probe(Vec3 p, boolean blue) {
+            checked.add(p);
+            var left = clay().stream().filter(corner -> !checked.contains(corner)).toList();
+            if (!blue && (left.size() != 1 || room.size() == 1)) {
+                if (!left.isEmpty()) return;
+                rounds++;
+                failed = true;
+                return;
+            }
+            info = new RoomInfo(room.name(), room.type(), room.shape(), cells, RoomFrame.at(corners, corners.indexOf(blue ? p : left.getFirst()) * 90));
+        }
+
+        /** Coming back to the room looks at the corners again. */
+        void retry() {
+            if (!failed) return;
+            failed = false;
+            checked.clear();
+        }
+
+        boolean finished() {
+            return info.frame() != null || rounds >= 8 || failed;
         }
     }
 
@@ -84,6 +119,8 @@ final class RoomScan {
         if (here != cell) {
             cancel();
             here = cell;
+            var again = known.get(cell);
+            if (again != null) again.retry();
         }
         current = null;
         core = null;
@@ -103,21 +140,16 @@ final class RoomScan {
         if (room == null) return;
         current = known.get(here);
         if (current == null) attach(here, value, room);
-        if (current.finished(here)) return;
-        if (current.failedAt >= 0) {
-            current.failedAt = -1;
-            current.checked.clear();
-            current.clay.clear();
-        }
+        if (current.finished()) return;
         if (!pending.isEmpty()) consume(tick, feet, reads);
-        if (tick < next || current.finished(here)) return;
+        if (tick < next || current.finished()) return;
         if (current.corners == null) {
             if (pending.size() >= 3) return;
             for (int n : current.candidates) {
                 if (!cores.containsKey(n) && request(tick, feet, n)) return;
             }
         } else {
-            for (var p : current.corners) {
+            for (var p : current.clay()) {
                 if (!current.checked.contains(p) && offer(new Request(p, -1, tick), feet)) return;
             }
         }
@@ -165,7 +197,7 @@ final class RoomScan {
             } else if (!r.column()) {
                 var p = r.min;
                 current.probe(p, area.at((int) p.x(), (int) p.y(), (int) p.z())
-                        .orElseThrow().equals("minecraft:blue_terracotta"), here);
+                        .orElseThrow().equals("minecraft:blue_terracotta"));
             } else {
                 // MobState retains the same snapshot between reads. Never count it twice.
                 var prior = first.put(r, area);
@@ -174,7 +206,7 @@ final class RoomScan {
                 if (r.cell == here) cores.put(here, result);
                 else if (result.isPresent() && current.room.equals(catalog.get(result.get().hash()))) {
                     attach(r.cell, result.get(), current.room);
-                    if (current.corners != null) {
+                    if (current.candidates.isEmpty()) {
                         cancel();
                         return;
                     }
