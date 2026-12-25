@@ -87,6 +87,6 @@ public final class LorePatterns {
         catalog.observed("Skyblocker ItemUtils.java", FUEL);
         catalog.observed("SkyHanni PetStoragePatterns.kt", PET_PROGRESS, PET_MAX, PET_XP);
         catalog.observed("SkyHanni UtilsPatterns.kt", NOT_RARITY);
-        catalog.add(BowPatterns.INSTANT, Confidence.VERIFIED, "live recording 2026-12-14, Skysoft ShortbowCooldownHider.kt");
+        catalog.add(BowPatterns.INSTANT, Confidence.OBSERVED, "live recording 2026-12-14, Skysoft ShortbowCooldownHider.kt");
     }
 }

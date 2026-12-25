@@ -257,7 +257,7 @@ public final class GameSession {
         // Seen on a Garden at its highest level, in Desk, Farming Skill and Garden Levels. No mod matches the icon line.
         for (var pattern : List.of(GardenIconPatterns.MENU, GardenIconPatterns.NAME, GardenIconPatterns.MAX,
                 GardenIconPatterns.OVERFLOW, GardenIconPatterns.ICON)) {
-            patterns.add(pattern, Confidence.VERIFIED, "live recording 2026-12-14_09-51-05");
+            patterns.add(pattern, Confidence.OBSERVED, "live recording 2026-12-14_09-51-05");
         }
         patterns.observed("SkyHanni PestApi.kt stereo", GardenIconPatterns.STEREO,
                 GardenIconPatterns.PLAYING, GardenIconPatterns.ACTIVE);

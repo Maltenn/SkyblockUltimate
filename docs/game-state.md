@@ -24,7 +24,7 @@ These four keys are OBSERVED in SkyHanni `EnchantedClockHelper.kt` (`misc.eclock
 | `menu.enchanted_clock.status` | observed | Status followed by CHARGING, READY or PROBLEM |
 | `menu.enchanted_clock.cooldown` | observed | On cooldown followed by a single count in hours or minutes, including singular and comma groups |
 | `chat.enchanted_clock.used` | observed | TIME WARP! You have successfully warped time for your …! (Chocolate Factory, minions, forges, aging items, training pets, pets being taken care of by Kat) |
-| `menu.enchanted_clock.activity` | unverified | Candidate labels for the seven activities |
+| `menu.enchanted_clock.activity` | observed | SkyHanni EnchantedClockHelper.kt · names of the six boosts |
 
 Read each changed status item regardless of slot. The item itself is Enchanted Clock
 (`ENCHANTED_TIME_CLOCK`). Skysoft's item list gives the one-hour skip, 48-hour
@@ -3603,7 +3603,7 @@ scope, and use the live mode in tests: tests that fed our ids hid this mistake i
 | --- | --- | --- |
 | `garden.level.menu` | observed | SkyHanni GardenLevelDisplay.kt · Desk, Farming Skill, Garden Levels or SkyBlock Menu |
 | `garden.level.name` | observed | SkyHanni GardenLevelDisplay.kt · Garden Desk, Garden Levels, Garden Level 17 or Garden Level XV |
-| `garden.level.icon` | unverified | No reference mod matches the first lore line `Earn Garden experience by`. Seen in the private 2026-12-14_09-51-05 capture only. |
+| `garden.level.icon` | observed | Live recording 2026-12-14_09-51-05 (not in the repository) · Earn Garden experience by |
 | `garden.level.tab` | observed | SkyHanni TabWidget.kt GARDEN_LEVEL and recording 2026-12-14_09-51-05 · Even indented, Garden Level: XV starts a temporary widget |
 | `garden.level.progress` | observed | SkyHanni GardenLevelDisplay.kt · Progress to Level 15: 78.9% or Roman XV |
 | `garden.level.bar` | observed | SkyHanni GardenLevelDisplay.kt · 7,891/10k after a progress bar |

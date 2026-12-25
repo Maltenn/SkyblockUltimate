@@ -75,7 +75,7 @@ public final class TabPatterns {
     }
 
     public static void register(PatternCatalog catalog) {
-        catalog.add(GardenIconPatterns.TAB, Confidence.VERIFIED, "live recording 2026-12-14_09-51-05, SkyHanni TabWidget.kt GARDEN_LEVEL");
+        catalog.add(GardenIconPatterns.TAB, Confidence.OBSERVED, "live recording 2026-12-14_09-51-05, SkyHanni TabWidget.kt GARDEN_LEVEL");
         catalog.observed(REFERENCE, PLAYERS_HEADER, INFO_HEADER, KNOWN_WIDGET, AREA, PROFILE,
                 SKYBLOCK_LEVEL, GEMS, FAIRY_SOULS, BANK);
     }
