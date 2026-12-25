@@ -263,6 +263,12 @@ loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
         vmArg '-Dsbu.gametest.crowd=true'
         vmArg "-Dsbu.gametest.crowd.part=${project.property('sbuCrowd')}"
     }
+    // `-PsbuMarks`: what our marks in the world cost, and the mod's own frame and tick in an ordinary world
+    // (docs/own-cost.md). `=shapes`, `=pictures`, `=reads` or `=world`: only that part.
+    if (project.hasProperty('sbuMarks')) {
+        vmArg '-Dsbu.gametest.marks=true'
+        vmArg "-Dsbu.gametest.marks.part=${project.property('sbuMarks')}"
+    }
     // `-PsbuMods=<folder>`: with other mods' jars loaded too, such as Sodium and Entity Culling.
     if (project.hasProperty('sbuMods')) {
         def jars = file(project.property('sbuMods')).listFiles().findAll { it.name.endsWith('.jar') }
