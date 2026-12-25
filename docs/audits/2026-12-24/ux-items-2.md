@@ -72,4 +72,18 @@ Every changed text was held against the code that shows it.
 | Settings lines | named "Merge repeats" and "HUD cards key", which no longer exist | the names on the screen |
 
 A Bazaar tax test and an auction panel test had become looser with the new words and are exact again.
+
+Picked up again on 2026-12-25: about 1,150 changed texts read (450 setting words, 700 lines in code), 30 faults.
+The settings words held up; the faults were in cards and command answers.
+
+| Where | Round one said | Now |
+| --- | --- | --- |
+| Great Spook setting | `Shorter for each Fear` (a Fear is also the mob) | `Shorter per point of Fear` |
+| Own wiki address | must hold `{title} or {query}` (it needs both) | `{title}` in the page and `{query}` in the search |
+| `/sbu alias add 9a ...` | not 1 to 24 letters, digits or _ (it was) | also says: start with a letter |
+| Witches Stew | `?: open your sacks`, shown for `~` and `12+` as well | `Open your sacks` |
+| Auction ending notice | `<item> · your bid leads, ends in 30s` | `<item> · you lead · 30s left` |
+
+`ExamplesWorkTest` types every command that an everyday message suggests (alias, nav, radial, log, timer, todo);
+14 of them had no test. No test was weakened in round one, and no pattern, id or saved string was touched.
 Open: cards send the player to `/widget`, `/tab` or `/tablist` for the same Hypixel menu; one word needs a live check.
