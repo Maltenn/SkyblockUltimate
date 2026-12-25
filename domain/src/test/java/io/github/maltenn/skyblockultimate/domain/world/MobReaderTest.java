@@ -398,6 +398,29 @@ class MobReaderTest {
         need.close();
     }
 
+    /** The line of a Black Hole over Arachne, read once without its timer, does not make her the player's boss for good. */
+    @Test
+    void onlySlayerBossesKeepAnOwner() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var state = new MobState(reader, new SimpleEventBus(thread, (a, b, e) -> { throw new AssertionError(e); }));
+        var need = state.need();
+        var body = body(20, 10, 64, 10, 1.4, 0.9);
+        var line = tag(23, "Spawned by: Me", 10, 65.2, 10);
+        for (List<SeenEntity> arachne : List.of(
+                List.of(body, tag(21, "[Lv300] \uE07A Arachne 18,000/20,000❤", 10, 65.8, 10), tag(22, "BOSS", 10, 65.5, 10)),
+                List.of(body, tag(21, "﴾ [Lv300] Arachne 18,000/20,000 ﴿", 10, 65.8, 10)))) {
+            var both = new java.util.ArrayList<>(arachne);
+            both.add(line);
+            state.accept(new Facts.Entities("Me", 0, 64, 0, both));
+            state.accept(new Facts.Entities("Me", 0, 64, 0, arachne));
+            Mob later = state.nearby().getFirst();
+            assertTrue(later.boss());
+            assertTrue(later.spawnedBy().isEmpty());
+        }
+        need.close();
+    }
+
     @Test
     void aPlayerInsideABossDoesNotTakeItsOwnerLine() {
         var boss = body(30, 20, 64, 20, 0.6, 2.9);

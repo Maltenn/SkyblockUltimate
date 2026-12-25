@@ -332,7 +332,7 @@ public final class MobReader {
     private void giveOwners(List<Mob> mobs, String self) {
         for (int i = 0; i < mobs.size(); i++) {
             Mob mob = mobs.get(i);
-            if (!mob.boss() || mob.spawnedBy().isPresent()) {
+            if (!slayer(mob) || mob.spawnedBy().isPresent()) {
                 continue;
             }
             SeenEntity line = null;
@@ -357,7 +357,7 @@ public final class MobReader {
     /** The owner line can be missing for a read, but a boss does not change hands. Looks at the read before this one. */
     static void keepOwners(List<Mob> mobs, List<Mob> previous, String self) {
         for (Mob old : previous) {
-            if (!old.boss() || old.spawnedBy().isEmpty()) {
+            if (!slayer(old) || old.spawnedBy().isEmpty()) {
                 continue;
             }
             for (int i = 0; i < mobs.size(); i++) {
@@ -367,6 +367,22 @@ public final class MobReader {
                 }
             }
         }
+    }
+
+    /**
+     * Arachne and the bosses with a framed name belong to nobody. The line of a Black Hole can hang over them for a
+     * read in which its timer is missing.
+     */
+    private static boolean slayer(Mob mob) {
+        if (!mob.boss()) {
+            return false;
+        }
+        for (String line : mob.lines()) {
+            if (line.equals("BOSS") || line.startsWith("﴾")) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private boolean deployable(SeenEntity line) {
