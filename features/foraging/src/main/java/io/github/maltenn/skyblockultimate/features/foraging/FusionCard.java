@@ -37,9 +37,14 @@ final class FusionCard {
                 n < 0 ? Tone.DANGER : n > 0 ? Tone.SUCCESS : Tone.NEUTRAL);
     }
 
+    /** Said once, in the order found. A set for two or three lines costs more than looking through them. */
+    private static void hint(List<String> hints, String text) {
+        if (!hints.contains(text)) hints.add(text);
+    }
+
     static Element confirm(FusionPlan plan, FusionPlan.Preview p) {
         var lines = new ArrayList<Element>();
-        var hints = new LinkedHashSet<String>();
+        var hints = new ArrayList<String>(3);
         for (var i : p.inputs()) {
             var s = i.stock();
             var owned = s.owned();
@@ -47,17 +52,17 @@ final class FusionCard {
             String text = number(i.required()) + (owned.isEmpty() ? "" : " of " + amount(owned)
                     + (shortfall ? "" : " · " + number(owned.getAsLong() - i.required()) + " left"));
             lines.add(Ui.row(s.icon().name(), text, shortfall ? Tone.DANGER : Tone.NEUTRAL));
-            if (!s.age().isEmpty()) hints.add(s.age());
-            if (owned.isEmpty() && plan.noBox) hints.add("Open your Hunting Box to count shards");
+            if (!s.age().isEmpty()) hint(hints, s.age());
+            if (owned.isEmpty() && plan.noBox) hint(hints, "Open your Hunting Box to count shards");
         }
         p.output().ifPresentOrElse(s -> {
             String progress = progress(s, p.gain());
             lines.add(Ui.row(s.icon().name(), "×" + p.gain() + (progress.isEmpty() ? "" : " · " + progress), status(s, p.gain())));
-            if (p.makes() == 0 && plan.pricing) hints.add("Counts one until you fuse it once");
-            if (!s.age().isEmpty()) hints.add(s.age());
-        }, () -> hints.add("Result not read yet"));
-        if (plan.noMarket) hints.add("No Bazaar on this profile");
-        if (!p.value().missing().isEmpty()) hints.add("No price: " + p.value().missing());
+            if (p.makes() == 0 && plan.pricing) hint(hints, "Counts one until you fuse it once");
+            if (!s.age().isEmpty()) hint(hints, s.age());
+        }, () -> hint(hints, "Result not read yet"));
+        if (plan.noMarket) hint(hints, "No Bazaar on this profile");
+        if (!p.value().missing().isEmpty()) hint(hints, "No price: " + p.value().missing());
         p.value().used().ifPresent(n -> lines.add(Ui.row("Shards used", number(n) + " coins")));
         p.value().made().ifPresent(n -> lines.add(Ui.row("Shard made", number(n) + " coins")));
         p.value().profit().ifPresent(n -> lines.add(coins("Profit", n)));

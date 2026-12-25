@@ -199,7 +199,7 @@ class NpcShopProfitTest {
         game.prices().npc("STONE", 1000000);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
         text = panel(shop);
-        assertTrue(text.indexOf("Tidal I") < text.indexOf("Cod Minion") && text.contains("-4.5k"), text);
+        assertTrue(text.indexOf("Tidal I") < text.indexOf("Cod Minion") && text.contains("−4.5k"), text);
         assertEquals("Seal's Treat Bag", game.session().values().get(BEST).orElseThrow());
     }
 
