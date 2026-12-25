@@ -105,6 +105,7 @@ pet level > everyday.pet
 pet xp > everyday.pet
 item pickup > everyday.pickup_log
 what did i just pick up > everyday.pickup_log
+shards in the item log > everyday.pickup_log
 profile viewer > everyday.profile
 networth > everyday.profile
 pv > everyday.profile
