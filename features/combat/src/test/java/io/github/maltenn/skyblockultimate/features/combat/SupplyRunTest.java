@@ -111,6 +111,12 @@ class SupplyRunTest {
         known.scan(List.of(), List.of(new NameTag(1, "✓ SUPPLIES RECEIVED ✓", new Vec3(-98.5, 81, -112.5))), ORIGIN, NOW);
         assertEquals(5, known.snapshot().open().size());
         assertFalse(known.snapshot().open().contains(shop));
+        // An open tag beside a place is that place, not a seventh.
+        known.scan(List.of(), List.of(new NameTag(2, "Supply here", new Vec3(-94, 80, -105))), ORIGIN, NOW);
+        assertEquals(5, known.snapshot().open().size());
+        assertTrue(known.snapshot().open().contains(CrateSpot.TRIANGLE.drop.orElseThrow()));
+        known.recovered("Alex", 6, 6, "Me");
+        assertTrue(known.snapshot().open().isEmpty());
         // A tag anywhere else is still a place of its own.
         assertEquals(new Vec3(-60, 78, -60), CrateSpot.drop(new Vec3(-60, 78, -60)));
     }

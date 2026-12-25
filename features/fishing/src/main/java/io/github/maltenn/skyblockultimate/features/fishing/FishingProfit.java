@@ -39,12 +39,14 @@ import java.time.Instant;
 import java.time.InstantSource;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -161,6 +163,8 @@ final class FishingProfit {
     private final Mobs mobs;
     private Subscription watch;
     private boolean cast;
+    private List<String> leftOut = List.of();
+    private boolean open;
     private final HelmetDrops helmet;
 
     FishingProfit(FeatureContext context, Runnable activity) {
@@ -174,6 +178,8 @@ final class FishingProfit {
         triggers = context.service(Triggers.class);
         settings = context.service(Settings.class);
         settings.get(FishingTracker.CATCH_VALUE);
+        leaveOut();
+        context.own(settings.onChange(FishingTracker.LEAVE_OUT, ignored -> leaveOut()));
         Values values = context.service(Values.class);
         state = context.service(SkyblockState.class);
         kept = KEPT.of(values);
@@ -586,9 +592,18 @@ final class FishingProfit {
         return price <= 0 && prices.valuation() == Valuation.NPC;
     }
 
+    private void leaveOut() {
+        leftOut = Arrays.stream(settings.get(FishingTracker.LEAVE_OUT).toLowerCase(Locale.ROOT).split(","))
+                .map(String::strip).filter(part -> !part.isEmpty()).toList();
+    }
+
     private void credit(String name, int count, double unit) {
         double amount = count * unit;
         if (!Double.isFinite(amount) || amount <= 0) return;
+        if (!leftOut.isEmpty()) {
+            String lower = name.toLowerCase(Locale.ROOT);
+            for (String part : leftOut) if (lower.contains(part)) return;
+        }
         tracker.add(COINS, amount);
         tracker.add("item." + name, amount);
         costs.earned(amount);

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Set;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -170,6 +171,20 @@ class FishingClutterTest {
         assertFalse(limits.current().hideChum());
         assertTrue(limits.current().hideBiteMarker());
         settings.set(BiteAlert.HIDE_MARKER, false);
+        assertTrue(limits.current().none());
+    }
+
+    @Test
+    void tadgangTagsGoOnGalateaOnly() {
+        settings.set(FishingClutter.WHEN, "always");
+        var tag = new Facts.SeenEntity(7, Facts.SeenEntity.NAME_TAG, "[Lv1] Tadgang 100/100❤", 3, 66, 0, .5, 2);
+        replay.accept(new Facts.Entities("Me", 0, 64, 0, List.of(tag)));
+        assertTrue(limits.current().props().ids().isEmpty());
+        replay.accept(new Facts.Location("mini2B", "SKYBLOCK", null, "foraging_2", null));
+        replay.accept(new Facts.Entities("Me", 0, 64, 0, List.of(tag)));
+        assertEquals(Set.of(7), limits.current().props().ids());
+        settings.set(ENABLED, false);
+        replay.kernel().features().refresh();
         assertTrue(limits.current().none());
     }
 }

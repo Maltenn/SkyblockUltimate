@@ -51,6 +51,7 @@ metal detector solver > mining.metal
 divan treasure > mining.metal
 mineshaft corpses > mining.mineshaft_marks
 exit of the mineshaft > mining.mineshaft_marks
+share corpse location > mining.mineshaft_marks
 umber key reminder > mining.shaft_supplies
 ascension rope > mining.shaft_supplies
 mineshaft pity > mining.mineshaft
@@ -97,6 +98,9 @@ glacite tunnels map > mining.tunnels_map
 way back to base camp > mining.tunnels_map
 wishing compass solver > mining.compass
 gemstone locations crystal hollows > mining.hollows_veins
+vanguard mineshaft alert > mining.mineshaft
+tell party which mineshaft > mining.mineshaft
+count gems from treasure chests > mining.gem_profit
 mute mining sounds > mining.quiet
 wolf panting > mining.quiet
 mute metal detector > mining.quiet

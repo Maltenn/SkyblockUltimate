@@ -1,0 +1,8 @@
+# Source: NotEnoughUpdates-REPO constants/gemstones.json, MIT, see neu_repo.LICENSE.txt
+# Farming Fortune of a Peridot by item rarity, and the coins to take one out again.
+quality,removal,common,uncommon,rare,epic,legendary,mythic
+ROUGH,1,0.5,1,1.5,2,2.5,3
+FLAWED,100,1,1.5,2,2.5,3,4
+FINE,10000,1.5,2,3,4,5,6
+FLAWLESS,100000,2,3,4,5,6,8
+PERFECT,500000,3,4,5,6,8,10

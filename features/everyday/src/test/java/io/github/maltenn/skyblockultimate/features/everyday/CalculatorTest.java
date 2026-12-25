@@ -120,4 +120,36 @@ class CalculatorTest {
         settings.set(Calculator.SIGNS, false);
         assertTrue(sign("3s").isEmpty());
     }
+
+    private String calc(String text) {
+        return game.services().modCommands().run("calc" + (text.isEmpty() ? "" : " " + text)).text();
+    }
+
+    @Test
+    void theCommandAnswersAndRemembers() {
+        assertEquals("2.5m / 4 = 625,000 (625k)", calc("2.5m / 4"));
+        assertEquals("ans*2 = 1,250,000 (1.3M)".length(), calc("ans*2").length());
+        assertEquals("sqrt(3^2 + 4^2) = 5", calc("sqrt(3^2 + 4^2)"));
+        assertEquals(Map.of("where", "command", "expression", "sqrt(3^2 + 4^2)", "result", 5d), events.getLast());
+        assertEquals("nothing can be divided by 0 at \"/0\"", calc("1/0"));
+        assertEquals("a number is missing at the end", calc("1+"));
+        assertEquals("purse not known at \"purse\"", calc("purse"));
+        assertEquals("Type a sum, such as /sbu calc 2.5m / 4", calc(""));
+    }
+
+    @Test
+    void amountsAfterAnItemName() {
+        assertEquals(Optional.of("/gfs enchanted coal 192"), chat("/gfs enchanted coal 3*64").orElseThrow().replacement());
+        assertEquals(Optional.of("/gfs ENCHANTED_COAL 192"), chat("/gfs ENCHANTED_COAL 3s").orElseThrow().replacement());
+        assertEquals("= 192 · Enter fills it in", chat("/getfromsacks coal 3 * 64").orElseThrow().label());
+        assertEquals(Optional.of("/getfromsacks coal 192"), chat("/getfromsacks coal 3 * 64").orElseThrow().replacement());
+        assertTrue(chat("/getfromsacks coal 192").isEmpty(), "taken over");
+        assertEquals(Map.of("where", "command", "expression", "3 * 64", "result", 192d), events.getLast());
+        for (String plain : List.of("/gfs coal 64", "/gfs coal", "/gfs 3*64", "/gfs jacobs ticket 2", "/gfs absorbent coal",
+                "/gfs coal 3*", "/gfs coal 1-5", "/msg Bob 2+2", "/bz 3s", "/gfs coal 0*4", "/gfs coal  -2*3")) {
+            assertTrue(chat(plain).isEmpty(), plain);
+        }
+        settings.set(Calculator.COMMANDS, false);
+        assertTrue(chat("/gfs coal 3*64").isEmpty());
+    }
 }

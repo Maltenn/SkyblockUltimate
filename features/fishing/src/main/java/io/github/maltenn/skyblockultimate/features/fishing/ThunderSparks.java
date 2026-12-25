@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -29,10 +30,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.function.Consumer;
 
 /** Highlights Thunder Sparks the client shows and counts the ones you collect. */
-@RegisterFeature(id = "fishing.thunder_sparks", islands = {"crimson_isle"})
+@RegisterFeature(id = "fishing.thunder_sparks", islands = {"crimson_isle", "private_island", "dynamic"})
 public final class ThunderSparks implements Feature {
     private static final double BOX_LIFT = 0.0; // unverified: held skull height
     private static final String THUNDER = SeaCreatureCatalog.byKey("thunder").orElseThrow().name();
@@ -78,15 +78,21 @@ public final class ThunderSparks implements Feature {
     private static final class Session {
         private long pickups, losses;
         private Subscription leaving;
+        private String home;
+
+        /** Another island begins a new session. The same one on another server does not. */
+        void arrive(Optional<String> island) {
+            island.map(Islands::id).filter(id -> !id.isEmpty()).ifPresent(id -> {
+                if (home != null && !home.equals(id)) pickups = losses = 0;
+                home = id;
+            });
+        }
 
         /** The totals end when the player arrives on another island, which happens while the feature is off. */
         void awaitLeaving(Values values) {
             stay();
-            Consumer<Optional<String>> arrived = island -> {
-                if (island.isPresent() && !island.get().equals("crimson_isle")) pickups = losses = 0;
-            };
-            arrived.accept(values.get(SkyblockValues.ISLAND));
-            leaving = values.observe(SkyblockValues.ISLAND, arrived);
+            arrive(values.get(SkyblockValues.ISLAND));
+            leaving = values.observe(SkyblockValues.ISLAND, this::arrive);
         }
 
         void stay() {
@@ -96,6 +102,7 @@ public final class ThunderSparks implements Feature {
     }
     private static final AcrossWarps<Session> SESSION = new AcrossWarps<>(Session::new);
     private Session session;
+    private Subscription need;
 
     @Override
     public void activate(FeatureContext context) {
@@ -107,7 +114,7 @@ public final class ThunderSparks implements Feature {
             clearLive();
         }));
         mobs = context.service(Mobs.class);
-        context.own(mobs.need());
+        context.own((Subscription) this::release);
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
@@ -127,7 +134,16 @@ public final class ThunderSparks implements Feature {
         session(SESSION.of(values));
         context.own(values.observe(SkyblockValues.PROFILE_ID,
                 id -> id.ifPresent(profile -> session(SESSION.of(values, profile)))));
-        context.own(values.observe(SkyblockValues.ISLAND, ignored -> reset()));
+        session.arrive(values.get(SkyblockValues.ISLAND));
+        session(session);
+        context.own(values.observe(SkyblockValues.ISLAND, island -> {
+            reset();
+            session.arrive(island);
+            session(session);
+            demand(values);
+        }));
+        context.own(values.observe(SkyblockValues.PROFILE_MODE, ignored -> demand(values)));
+        demand(values);
         context.own(values.observe(SkyblockValues.SERVER, ignored -> reset()));
         context.on(MobDied.class, event -> {
             if (!THUNDER.equals(event.name())) return;
@@ -136,6 +152,19 @@ public final class ThunderSparks implements Feature {
             candidate.clear();
         });
         context.on(MobsUpdated.class, this::update);
+    }
+
+    /** Thunder comes to a private island only on a Stranded profile. */
+    private void demand(Values values) {
+        boolean wanted = "crimson_isle".equals(Islands.id(values.get(SkyblockValues.ISLAND).orElse("")))
+                || values.get(SkyblockValues.PROFILE_MODE).orElse("").equals("Stranded");
+        if (!wanted) release();
+        else if (need == null) need = mobs.need();
+    }
+
+    private void release() {
+        if (need != null) need.close();
+        need = null;
     }
 
     private void session(Session next) {

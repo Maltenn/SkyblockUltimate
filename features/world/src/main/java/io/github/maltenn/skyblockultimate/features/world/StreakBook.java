@@ -36,8 +36,11 @@ final class StreakBook {
 
     // Read old learned spellings alongside the canonical counter without rewriting past terms.
     long count(Species species, String scope, long now) {
-        boolean session = scope.equals("session");
-        String prefix = scope.equals("term") ? term(now) : "creature.";
+        return count(species, scope.equals("session"), scope.equals("term") ? term(now) : "creature.");
+    }
+
+    /** For a list of all species, which has the same prefix for each. */
+    long count(Species species, boolean session, String prefix) {
         long count = 0;
         for (String key : catalog.keys(species))
             count += session ? store.session(prefix + key) : store.total(prefix + key);

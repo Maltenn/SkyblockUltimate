@@ -20,6 +20,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -113,13 +114,14 @@ public final class Croesus implements Feature {
             if (menu == null) return;
             pages.observe(menu, now(), runs);
             if (menu.type().equals("croesus")) {
-                runs.replaceAll((slot, run) -> run.status() == CroesusLore.Status.OPENED
-                        && game.struckLore(slot).stream().anyMatch(line -> ChestProfitReader.matches(ChestProfitPatterns.KEY, line))
-                        ? new CroesusLore.Run(CroesusLore.Status.DONE, run.label(), run.seconds()) : run);
-                for (int slot : runs.keySet()) {
-                    if (game.struckLore(slot).stream().anyMatch(line -> ChestProfitReader.matches(CroesusLore.KISMET, line))) {
-                        rerolled.add(slot);
+                for (var entry : runs.entrySet()) {
+                    var lines = game.struckLore(entry.getKey());
+                    if (lines.isEmpty()) continue;
+                    var run = entry.getValue();
+                    if (run.status() == CroesusLore.Status.OPENED && struck(lines, ChestProfitPatterns.KEY)) {
+                        entry.setValue(new CroesusLore.Run(CroesusLore.Status.DONE, run.label(), run.seconds()));
                     }
+                    if (struck(lines, CroesusLore.KISMET)) rerolled.add(entry.getKey());
                 }
                 // Registered only while there is something to hide: menus are drawn plainly without it.
                 if (runs.values().stream().anyMatch(this::hidden)) {
@@ -172,6 +174,11 @@ public final class Croesus implements Feature {
             if (time >= counts.refreshAt()) refresh(false);
             else if (counts.unclaimed() > 0) expiry.set(counts.next() - time);
         });
+    }
+
+    private static boolean struck(List<String> lines, TextPattern pattern) {
+        for (String line : lines) if (ChestProfitReader.matches(pattern, line)) return true;
+        return false;
     }
 
     private boolean hidden(CroesusLore.Run run) {

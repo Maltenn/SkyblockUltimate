@@ -10,12 +10,14 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
+import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -38,6 +40,7 @@ public final class FossilSolver implements Feature {
     private static final String PREFIX = "mining.fossil_solver.";
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
     public static final Setting<Boolean> SHADE = Setting.toggle(PREFIX + "shade", false);
+    public static final Setting<Boolean> TILE_CHANCE = Setting.toggle(PREFIX + "tile_chance", true);
     /** Both wait while the card does not show the charges, which only the tooltip tells then. */
     public static final Setting<Boolean> HIDE_DIRT = Setting.toggle(PREFIX + "hide_dirt", false);
     public static final Setting<Boolean> HIDE_TILES = Setting.toggle(PREFIX + "hide_tiles", false);
@@ -109,6 +112,8 @@ public final class FossilSolver implements Feature {
             read(menu);
         }));
         context.own(context.service(Tooltips.class).hideMenu(context.featureId(), this::hidesTooltip));
+        settings.get(TILE_CHANCE);
+        context.own(context.service(Tooltips.class).addMenu(context.featureId(), this::tileChance));
         context.on(MenuChanged.class, event -> read(event.menu().orElse(null)));
         read(context.service(SkyblockState.class).menu().orElse(null));
     }
@@ -133,6 +138,16 @@ public final class FossilSolver implements Feature {
             announce();
         }
         show();
+    }
+
+    private List<Tooltips.MenuLine> tileChance(Menu at, MenuItem item) {
+        if (at != menu || board == null || plan.state() != FossilPlan.State.DIG || item.slot() >= FossilShapes.TILES
+                || !settings.get(TILE_CHANCE)) return List.of();
+        if (((board.found() | board.empty()) >> item.slot() & 1) != 0) return List.of();
+        double chance = solver.chanceAt(item.slot());
+        String text = chance == 0 ? "No fossil here" : percent(chance) + " fossil";
+        int colour = chance == 0 ? TooltipLine.GRAY : item.slot() == plan.best() ? TooltipLine.GREEN : TooltipLine.AQUA;
+        return List.of(new Tooltips.MenuLine(-1, new TooltipLine(text, colour)));
     }
 
     private boolean hidesTooltip(Menu at, int slot, String path) {

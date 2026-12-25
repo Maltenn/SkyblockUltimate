@@ -40,6 +40,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.OptionalDouble;
+import java.util.Set;
+import java.util.function.ToDoubleFunction;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -56,6 +58,11 @@ public final class PestProfit implements Feature {
     public static final Setting<Long> COINS_CAP = Setting.wholeNumber(PREFIX + "coins_cap", 10_000, 1000, 1_000_000);
     public static final Setting<Double> BITS_VALUE = Setting.number(PREFIX + "bits_value", 0, 0, 2000);
     public static final Setting<Boolean> SPRAYS = Setting.toggle(PREFIX + "sprays", true);
+    public static final Setting<String> PEST = Setting.choice(PREFIX + "pest", PestDrops.ALL, PestDrops.ALL, "beetle",
+            "cricket", "dragonfly", "earthworm", "field_mouse", "firefly", "fly", "locust", "lunar_moth", "mite",
+            "mosquito", "moth", "praying_mantis", "rat", "slug");
+    /** Names of drops, separated by commas, that do not count. They stay recorded and come back when removed here. */
+    public static final Setting<String> SKIP = Setting.text(PREFIX + "skip", "");
 
     public static final ValueKey<Long> PROFIT_SESSION = ValueKey.of("garden.pest_profit_session", Long.class);
     public static final ValueKey<Long> PROFIT_PER_HOUR = ValueKey.of("garden.pest_profit_per_hour", Long.class);
@@ -76,6 +83,7 @@ public final class PestProfit implements Feature {
     private static final long COIN_FLOOR = 1000;
     private static final long COIN_MS = 2000;
     private static final long PET_MS = 10_000;
+    private static final int DROP_ROWS = 8;
 
     /** @param unknown whether nothing of it has an NPC price, on a profile that only sells there */
     private record Bucket(String name, long value, long kills, boolean unknown) {
@@ -85,7 +93,7 @@ public final class PestProfit implements Feature {
                     + (kills == 0 ? "" : " " + compact(Math.round((double) value / kills)) + "/kill");
         }
     }
-    private record Ranking(List<Bucket> buckets, boolean unknown) {}
+    private record Ranking(List<Bucket> buckets, boolean unknown, List<PestDrops.Row> drops) {}
     private static final ValueKey<Ranking> RANKING = ValueKey.of("garden.pest_profit_rows", Ranking.class);
     private ValuePublisher<Ranking> ranking;
     private Settings settings;
@@ -120,6 +128,7 @@ public final class PestProfit implements Feature {
     private long killValue;
     private boolean paid;
     private Long bits;
+    private Set<String> skipped = Set.of();
     private HelmetDrops helmet;
 
     @Override
@@ -144,6 +153,8 @@ public final class PestProfit implements Feature {
         settings.get(BITS_VALUE);
         settings.get(SPRAYS);
         settings.get(FarmingRate.PRICE_SOURCE);
+        settings.get(PEST);
+        skipped = PestDrops.skipped(prices, tracker, settings.get(SKIP));
         ranking = context.own(values.publish(RANKING));
         profitSession = context.own(values.publish(PROFIT_SESSION));
         profitPerHour = context.own(values.publish(PROFIT_PER_HOUR));
@@ -163,6 +174,9 @@ public final class PestProfit implements Feature {
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), PestLootPatterns.LOOT, this::loot));
         context.own(chat.on(context.featureId(), PestLootPatterns.RARE, this::rare));
+        context.own(chat.on(context.featureId(), RareCropPatterns.CROP, this::feast));
+        context.own(chat.on(context.featureId(), PestLootPatterns.SHARD_CHARMED, this::shard));
+        context.own(chat.on(context.featureId(), PestLootPatterns.SHARD_CAUGHT, this::shard));
         context.own(chat.on(context.featureId(), SprayPatterns.SPRAYED, this::spray));
         context.own(context.service(ChatFilter.class).add(context.featureId(), ChatFilter.Filter.named(
                 new ChatFilter.Kind("Pest loot", () -> settings.set(CHAT, "keep")), this::filter)));
@@ -176,6 +190,8 @@ public final class PestProfit implements Feature {
             refresh();
         }));
         context.own(settings.onChange(FarmingRate.PRICE_SOURCE, ignored -> publish()));
+        context.own(settings.onChange(PEST, ignored -> publish()));
+        context.own(settings.onChange(SKIP, ignored -> publish()));
         context.on(PricesUpdated.class, event -> {
             if (event.source() != PricesUpdated.Source.VALUATION) return;
             // A profile can be read after a drop. What is not booked yet follows it, what is booked stays.
@@ -190,7 +206,8 @@ public final class PestProfit implements Feature {
                 .show(Show.WHEN_ACTIVE).activity(PROFIT_SESSION, LAST_DROP).content(PestProfit::content)
                 .preview(PROFIT_SESSION, 1_200_000L).preview(PROFIT_PER_HOUR, 2_100_000L)
                 .preview(PROFIT_PER_KILL, 30_000L).preview(PROFIT_UNPRICED, false)
-                .preview(RANKING, new Ranking(List.of(new Bucket("Locust", 1_200_000, 40, false)), false)).preview(SPRAY_COST, 0L)
+                .preview(RANKING, new Ranking(List.of(new Bucket("Locust", 1_200_000, 40, false)), false,
+                        List.of(new PestDrops.Row("ENCHANTED_POTATO", "Enchanted Potato", 280, 1_200_000)))).preview(SPRAY_COST, 0L)
                 .preview(LAST_DROP, "Enchanted Potato x7 4.5k").build()));
         helmet = HelmetDrops.open(context);
     }
@@ -219,7 +236,7 @@ public final class PestProfit implements Feature {
         if ("garden".equals(values.get(SkyblockValues.ISLAND).orElse(""))
                 && (values.get(FarmingRate.CROP).isPresent() || values.get(Pests.ALIVE).orElse(0L) > 0)) {
             tracker.add("active_seconds", 1);
-            profitPerHour.set(Math.round(tracker.perHour("profit")));
+            profitPerHour.set(Math.round(perHour()));
         }
     }
 
@@ -273,12 +290,32 @@ public final class PestProfit implements Feature {
         }, () -> waiting.addLast(drop));
     }
 
-    private Drop quote(TextMatch line, boolean pet) {
-        String name = line.group("item");
+    /** A Harvest Feast ingredient from a pest comes with the rare crop line instead of the pest's own. */
+    private void feast(TextMatch line) {
+        PestDrops.feastPest(line.group("item").strip(), values.get(SkyblockValues.HELD_ITEM)).ifPresent(owner -> {
+            book(quote(line.group("item").strip(), 1, false), owner, true);
+            publish();
+        });
+    }
+
+    private void shard(TextMatch line) {
+        String owner = PestLedger.pestId(line.group("pest"));
+        if (owner.equals("unknown")) return;
         long count = line.group("amount") == null ? 1 : line.number("amount");
-        String id = prices.idForName(name)
-                .orElseGet(() -> name.toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9]+", "_"));
-        var drop = new Drop(id, name, count, clock.millis(), pet);
+        String name = line.group("pest") + " Shard";
+        var drop = new Drop(prices.idForName(name).orElse("SHARD_" + owner.toUpperCase(Locale.ROOT)), name, count,
+                clock.millis(), false);
+        value(drop);
+        book(drop, owner, true);
+        publish();
+    }
+
+    private Drop quote(TextMatch line, boolean pet) {
+        return quote(line.group("item"), line.group("amount") == null ? 1 : line.number("amount"), pet);
+    }
+
+    private Drop quote(String name, long count, boolean pet) {
+        var drop = new Drop(PestDrops.id(prices, name), name, count, clock.millis(), pet);
         value(drop);
         return drop;
     }
@@ -294,7 +331,7 @@ public final class PestProfit implements Feature {
         } else if (drop.pet) {
             price = IntStream.rangeClosed(0, 5).mapToObj(tier -> prices.lowestBin(id + ";" + tier))
                     .flatMapToDouble(OptionalDouble::stream).min();
-        } else if (prices.idForName(drop.name).isPresent()) {
+        } else if (id.startsWith("SHARD_") || prices.idForName(drop.name).isPresent()) {
             price = FarmingRate.price(prices, id, FarmingRate.source(settings, prices));
             if (price.isEmpty() || (prices.bazaarSell(id).isEmpty() && prices.bazaarBuy(id).isEmpty())) {
                 price = prices.lowestBin(id);
@@ -358,7 +395,9 @@ public final class PestProfit implements Feature {
         drop.owner = owner;
         drop.kill = owner.equals(pest) && ledger.recentKill(clock.millis(), PestLedger.RARE_MS) ? killNumber : -1;
         tracker.add("item_" + drop.id, drop.count);
+        tracker.add(PestDrops.COUNT + owner + "." + drop.id, drop.count);
         tracker.setLabel("name_" + drop.id, drop.name);
+        PestDrops.remember(tracker, drop.name, drop.id);
         if (!drop.priced) tracker.add("unpriced", 1);
         if (last == null || last.time <= drop.time) last = drop;
         credit(drop, drop.value);
@@ -368,6 +407,7 @@ public final class PestProfit implements Feature {
 
     private void credit(Drop drop, long delta) {
         tracker.add("value_" + drop.id, delta);
+        tracker.add(PestDrops.VALUE + drop.owner + "." + drop.id, delta);
         tracker.add("drops", delta);
         profit(drop.owner, delta);
         if (drop.kill == killNumber) {
@@ -499,28 +539,52 @@ public final class PestProfit implements Feature {
         return Math.round(tracker.session(key));
     }
 
+    private boolean every() {
+        return settings.get(PEST).equals(PestDrops.ALL);
+    }
+
+    /** One number without the drops left out. */
+    private double net(ToDoubleFunction<String> read, String pest) {
+        boolean every = pest.equals(PestDrops.ALL);
+        double sum = read.applyAsDouble(every ? "profit" : "profit_" + pest);
+        String prefix = every ? "value_" : PestDrops.VALUE + pest + ".";
+        for (String id : skipped) sum -= read.applyAsDouble(prefix + id);
+        return sum;
+    }
+
+    private double perHour() {
+        return net(tracker::perHour, settings.get(PEST));
+    }
+
     private void publish() {
-        long kills = session("kills");
-        profitSession.set(session("profit"));
-        profitPerHour.set(Math.round(tracker.perHour("profit")));
-        profitTotal.set(Math.round(tracker.total("profit")));
+        skipped = PestDrops.skipped(prices, tracker, settings.get(SKIP));
+        String shown = settings.get(PEST);
+        long kills = session(every() ? "kills" : "kills_" + shown);
+        double profit = net(tracker::session, shown);
+        profitSession.set(Math.round(profit));
+        profitPerHour.set(Math.round(perHour()));
+        profitTotal.set(Math.round(net(tracker::total, shown)));
         if (kills == 0) profitPerKill.clear();
-        else profitPerKill.set(Math.round(tracker.session("profit") / kills));
+        else profitPerKill.set(Math.round(profit / kills));
         killsSession.set(kills);
         lootValue.set(session("drops"));
         coinsSession.set(session("coins"));
         bitsSession.set(session("bits"));
-        sprayCost.set(-session("sprays"));
+        // A spray draws every pest, so it belongs to the whole and not to one of them.
+        sprayCost.set(every() ? -session("sprays") : 0);
         profitUnpriced.set(session("unpriced") > 0);
         boolean unknown = session("unpriced") > 0 && FarmingRate.npcOnly(settings, prices);
         var buckets = tracker.sessionCounters().stream()
                 .filter(key -> key.startsWith("kills_") || key.startsWith("profit_"))
                 .map(key -> key.substring(key.indexOf('_') + 1)).distinct()
-                .sorted(Comparator.<String>comparingDouble(id -> tracker.session("profit_" + id))
-                        .reversed().thenComparing(id -> id))
-                .map(id -> new Bucket(display(id), session("profit_" + id), session("kills_" + id),
-                        unknown && session("profit_" + id) == 0)).toList();
-        ranking.set(new Ranking(buckets, unknown && session("profit") == 0));
+                .filter(id -> every() || id.equals(shown))
+                .map(id -> {
+                    long value = Math.round(net(tracker::session, id));
+                    return new Bucket(display(id), value, session("kills_" + id), unknown && value == 0);
+                })
+                .sorted(Comparator.comparingLong(Bucket::value).reversed().thenComparing(Bucket::name)).toList();
+        ranking.set(new Ranking(buckets, unknown && Math.round(profit) == 0,
+                PestDrops.rows(tracker, shown, skipped, DROP_ROWS)));
         profitByPest.set(buckets.stream().map(Bucket::summary).collect(Collectors.joining(" · ")));
     }
 
@@ -553,6 +617,11 @@ public final class PestProfit implements Feature {
         values.get(PROFIT_PER_HOUR).filter(rate -> rate != 0)
                 .ifPresent(rate -> rows.add(amount("Profit/h", mark, rate)));
         values.get(PROFIT_PER_KILL).ifPresent(value -> rows.add(amount("Profit per kill", mark, value)));
+        var drops = values.get(RANKING).map(Ranking::drops).orElse(List.of());
+        if (values.get(HudWidget.EXPANDED).orElse(false) && !drops.isEmpty()) {
+            rows.add(Ui.hint("Drops"));
+            for (var drop : drops) rows.add(Ui.row(drop.label(), drop.value() == 0 ? "no price" : compact(drop.value())));
+        }
         if (!mark.isEmpty() && values.get(HudWidget.EXPANDED).orElse(false)) rows.add(Ui.hint("~ some drops have no price"));
         return Ui.card("Pest profit", rows.toArray(Element[]::new));
     }

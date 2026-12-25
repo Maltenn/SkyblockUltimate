@@ -8,10 +8,16 @@ import java.util.Objects;
  * particle settings. Includes base position, per-axis spread, count (zero means one particle
  * with velocity) and whether the packet asks to draw at any distance.
  * @param speed max speed of the packet, NaN when the platform cannot read it
+ * @param color RGB of a dust particle, -1 for other types or when unknown
  */
 @Experimental
 public record ParticleSent(String type, Vec3 position, Vec3 spread, int count, @Experimental float speed, boolean alwaysShow,
-                           long atMillis) implements Event {
+                           long atMillis, @Experimental int color) implements Event {
+    @Experimental
+    public ParticleSent(String type, Vec3 position, Vec3 spread, int count, float speed, boolean alwaysShow, long atMillis) {
+        this(type, position, spread, count, speed, alwaysShow, atMillis, -1);
+    }
+
     @Experimental
     public ParticleSent(String type, Vec3 position, Vec3 spread, int count, boolean alwaysShow, long atMillis) {
         this(type, position, spread, count, Float.NaN, alwaysShow, atMillis);

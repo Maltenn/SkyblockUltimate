@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform.mixin;
 
+import io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle;
 import io.github.maltenn.skyblockultimate.platform.capture.DisplayMaskHook;
 import io.github.maltenn.skyblockultimate.api.text.DisplayMasks.Surface;
@@ -22,6 +23,11 @@ abstract class PlayerTabOverlayMixin implements DisplayMaskHook.Tab {
         var original = cir.getReturnValue();
         var masked = DisplayMaskHook.apply(Surface.TAB_LIST, original);
         if (masked != original) cir.setReturnValue(masked);
+        else if (!TabListStyle.drawing()) {
+            // Our own list draws the mark itself.
+            var marked = NameTagTextHook.tabRow(original);
+            if (marked != original) cir.setReturnValue(marked);
+        }
     }
 
     @Inject(method = "extractContents", at = @At("HEAD"), cancellable = true, require = 0)

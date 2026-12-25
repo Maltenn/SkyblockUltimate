@@ -22,7 +22,7 @@ class DeskPestReadTest {
         assertEquals(List.of(12, 23, 14, 30, 3, 11, 15),
                 read.infested().stream().map(DeskPestRead.Plot::slot).toList());
         var top = read.top().orElseThrow();
-        assertEquals(new DeskPestRead.Plot(12, "5", "CLEARED", 2), top);
+        assertEquals(new DeskPestRead.Plot(12, "5", "CLEARED", 2, false), top);
         assertEquals("5 · CLEARED", DeskPestRead.label(top));
         assertEquals("3", DeskPestRead.label(read.infested().get(1)));
         assertTrue(read.tabOnly().isEmpty());
@@ -31,7 +31,7 @@ class DeskPestReadTest {
 
     @Test void compareBothDirectionsOnlyWhenTabKnown() {
         var extra = DeskPestRead.read(RECORDED, Set.of("3", "5", "6", "7", "9", "13", "15", "16")).orElseThrow();
-        assertEquals(List.of(new DeskPestRead.Plot(4, "9", "9", 0)), extra.tabOnly());
+        assertEquals(List.of(new DeskPestRead.Plot(4, "9", "9", 0, false)), extra.tabOnly());
         assertTrue(extra.mismatch());
         assertTrue(DeskPestRead.read(RECORDED, Set.of("3", "5", "6", "7", "15", "16")).orElseThrow().mismatch());
         assertFalse(DeskPestRead.read(RECORDED, Set.of()).orElseThrow().mismatch());

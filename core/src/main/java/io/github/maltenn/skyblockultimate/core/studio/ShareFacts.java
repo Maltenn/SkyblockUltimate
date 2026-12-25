@@ -62,12 +62,15 @@ final class ShareFacts {
         rule.title().ifPresent(t -> facts.add(new Fact("Big message", text(t, fields, names), false)));
         rule.line().ifPresent(t -> facts.add(new Fact("Small line", text(t, fields, names), false)));
         rule.toast().ifPresent(t -> facts.add(new Fact("Small notice", text(t, fields, names), false)));
+        rule.look().heading().ifPresent(t -> facts.add(new Fact("Notice title", text(t, fields, names), false)));
+        if (!rule.look().icon().isEmpty()) facts.add(new Fact("Picture", rule.look().icon(), false));
+        if (rule.look().seconds() > 0) facts.add(new Fact("Stays", rule.look().seconds() + " seconds", false));
         rule.chat().ifPresent(t -> facts.add(new Fact("Chat message", text(t, fields, names), false)));
         rule.soundChoice().ifPresent(s -> facts.add(new Fact("Sound", s.kind() == SoundChoice.Kind.FILE
                 ? s.name() + ", a sound file of your own with that name" : StudioPage.words(s), false)));
         if (rule.cooldownSeconds() > 0) facts.add(new Fact("Wait", rule.cooldownSeconds() + " seconds between two runs", false));
         var used = new LinkedHashSet<String>();
-        for (var text : List.of(rule.title(), rule.line(), rule.toast(), rule.chat(), rule.replace())) text.ifPresent(t -> used.addAll(t.names()));
+        for (var text : List.of(rule.title(), rule.line(), rule.toast(), rule.look().heading(), rule.chat(), rule.replace())) text.ifPresent(t -> used.addAll(t.names()));
         rule.condition().ifPresent(e -> used.addAll(e.names()));
         // What an event we do not know brings is not known either, and that is said above.
         if (rule.when().trigger().filter(t -> names.event(t.value()).isEmpty()).isEmpty()) unknown(facts, used, fields, names);
@@ -123,6 +126,6 @@ final class ShareFacts {
 
     private static String same(Rule rule) {
         return new Rule("x", true, rule.when(), rule.condition(), rule.title(), rule.chat(), rule.sound(), rule.cooldownSeconds(),
-                rule.hide(), rule.replace(), rule.line(), rule.toast(), rule.soundChoice()).describe() + rule.cooldownSeconds();
+                rule.hide(), rule.replace(), rule.line(), rule.toast(), rule.soundChoice(), rule.look()).describe() + rule.cooldownSeconds();
     }
 }

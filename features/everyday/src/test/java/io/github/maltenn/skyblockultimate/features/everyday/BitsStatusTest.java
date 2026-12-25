@@ -375,7 +375,12 @@ class BitsStatusTest {
         pool(0);
         game.ticks(60);
         assertEquals(1, fired("empty"));
-        assertEquals(6, game.alerts().size());
+        assertEquals(7, game.alerts().size());
+        assertTrue(game.alerts().getLast().endsWith("No Bits left to earn [Bazaar]"), game.alerts().getLast());
+        now = now.plusSeconds(2);
+        var sent = new ArrayList<String>();
+        game.services().helpOffers().press(sent::add);
+        assertEquals(List.of("bz Booster Cookie"), sent);
         pool(50);
         pool(0);
         assertEquals(2, fired("empty"));

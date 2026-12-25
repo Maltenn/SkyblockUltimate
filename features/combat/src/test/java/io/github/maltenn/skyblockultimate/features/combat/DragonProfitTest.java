@@ -241,6 +241,40 @@ class DragonProfitTest {
         assertTrue(values.get(FIGHT_EYE_COST).isEmpty());
     }
 
+    private void fight(String... damagers) {
+        var lines = new ArrayList<>(List.of(GameText.of("Info"), GameText.of("Dragon: (Old)")));
+        for (String line : damagers) lines.add(GameText.of(line));
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, lines));
+    }
+
+    @Test void theOwnRoundedRowIsNobodyElse() {
+        chat(EYE, SPAWN);
+        fight(" Me: 7.4M❤", " Other: 3M❤", " Third: 457k❤");
+        board("Dragon's Nest", "Dragon HP: 14,659,354 ❤", "Your Damage: 7,351,234.6");
+        assertEquals(1L, values.get(FIGHT_PLACE).orElseThrow());
+        assertEquals(DragonWeight.of(1, 1, 7_351_234.6, 7_351_234.6).total(), values.get(FIGHT_WEIGHT).orElseThrow());
+        board("Dragon's Nest", "Dragon HP: 14,659,354 ❤", "Your Damage: 7,351,235");
+        fight(" Other: 7.6M❤", " Me: 7.4M❤", " Third: 457k❤");
+        assertEquals(2L, values.get(FIGHT_PLACE).orElseThrow());
+    }
+
+    @Test void theDamageListGivesThePlaceDuringTheFight() {
+        chat(EYE, SPAWN);
+        fight(" JamBeastie: 7.4M❤", " Other: 3M❤", " Third: 457k❤");
+        assertTrue(values.get(FIGHT_PLACE).isEmpty(), "No own damage yet");
+        board("Dragon's Nest", "Dragon HP: 14,659,354 ❤", "Your Damage: 100,000");
+        assertTrue(values.get(FIGHT_PLACE).isEmpty(), "Fourth or worse");
+        assertTrue(values.get(CARD).orElseThrow().toString().contains("~#4+"));
+        assertEquals(DragonWeight.of(100, 1, 100_000, 7.4e6).total(), values.get(FIGHT_WEIGHT).orElseThrow());
+        board("Dragon's Nest", "Dragon HP: 9,659,354 ❤", "Your Damage: 5,000,000");
+        assertEquals(2L, values.get(FIGHT_PLACE).orElseThrow());
+        assertEquals(DragonWeight.of(2, 1, 5e6, 7.4e6).total(), values.get(FIGHT_WEIGHT).orElseThrow());
+        fight(" JamBeastie: 9.4M❤", " Other: 8M❤", " Me: 5M❤");
+        assertEquals(3L, values.get(FIGHT_PLACE).orElseThrow());
+        chat(DOWN);
+        assertTrue(values.get(FIGHT_PLACE).isEmpty() && values.get(FIGHT_WEIGHT).isEmpty());
+    }
+
     private void area(String... lines) {
         var entries = new ArrayList<>(List.of(GameText.of("Info"), GameText.of("Area: The End")));
         for (String line : lines) entries.add(GameText.of(line));

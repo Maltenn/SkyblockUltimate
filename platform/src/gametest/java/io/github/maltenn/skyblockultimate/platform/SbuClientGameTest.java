@@ -275,6 +275,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 new Section("room_marks", 9, () -> new RoomMarksGameTest(context, world, mod, this::check).run()),
                 new Section("bars", 38, () -> new BarsGameTest(context, world, mod, this::check).run()),
                 new Section("lists", 43, () -> new ListsGameTest(context, mod, this::check).run()),
+                new Section("new_screens", 60, () -> new NewScreensGameTest(context, world, mod, this::check).run()),
                 new Section("studio", 55, () -> new StudioGameTest(context, mod, this::check).run()),
                 new Section("online", 1, () -> new OnlineGameTest(context, mod, this::check).run()),
                 new Section("cosmetics_cache", 15, () -> new CosmeticsCacheGameTest(context, this::check).run()),
@@ -910,6 +911,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new GreenhouseGameTest(context, world, mod, this::check).run();
             new BarsGameTest(context, world, mod, this::check).run();
             new ListsGameTest(context, mod, this::check).run();
+            new NewScreensGameTest(context, world, mod, this::check).run();
             new StudioGameTest(context, mod, this::check).run();
             new OnlineGameTest(context, mod, this::check).run();
             capeGuard(context, world, mod);

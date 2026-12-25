@@ -9,6 +9,8 @@ final class AxeTrees {
 
     static final Set<String> AXES = Set.of("JUNGLE_AXE", "TREECAPITATOR_AXE", "FIG_AXE", "FIGSTONE_AXE",
             "DECENT_AXE", "SERIOUSLY_DAMAGED_AXE", "HELIX_CHOPPER");
+    /** Axes that only chop. Source: Skyblocker SweepOverlay.java (LGPL-3.0-or-later). */
+    static final Set<String> CHOPPERS = Set.of("ROOKIE_AXE", "PROMISING_AXE", "SWEET_AXE", "EFFICIENT_AXE");
     private record Wood(String island, String kind, String species) {}
     private static final Map<String, Wood> WOODS = new HashMap<>();
     static {
@@ -33,7 +35,8 @@ final class AxeTrees {
     }
 
     static Optional<String> kind(String island, String block) {
-        return Optional.ofNullable(WOODS.get(block)).filter(w -> w.island.equals(Islands.id(island))).map(Wood::kind);
+        return Optional.ofNullable(WOODS.get(block)).filter(w -> w.island.equals(Islands.id(island))
+                || w.species.equals("oak") && Islands.id(island).equals("hub")).map(Wood::kind);
     }
 
     static boolean sameCut(String a, String b) {

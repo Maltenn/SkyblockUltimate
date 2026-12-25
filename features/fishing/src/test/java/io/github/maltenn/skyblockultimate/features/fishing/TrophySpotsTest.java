@@ -34,10 +34,11 @@ class TrophySpotsTest {
     private ValuePublisher<SkyblockItem> held;
     private ValuePublisher<String> liquid, area;
     private long now = 1000;
-    private int scans, probes, clouds, changes;
-    private boolean available = true, visible = true;
+    private int surveys, clouds, changes;
+    private boolean available = true;
+    private static final List<SightedBlock> SEEN = List.of(new SightedBlock(SPONGE, ORE, "minecraft:air", OptionalInt.empty()));
+    private List<SightedBlock> seen = SEEN;
     private Vec3 feet = ORE;
-    private String replacement;
     private final List<Map<String, Object>> oreEvents = new ArrayList<>(), ventEvents = new ArrayList<>();
 
     @BeforeEach
@@ -53,19 +54,14 @@ class TrophySpotsTest {
         });
         game.services().setVisibleBlocks(new VisibleBlocks() {
             public boolean available() { return true; }
-            public List<VisibleBlock> near(Set<String> ids, int radius) {
+            public Survey survey(Set<String> ids, int range) {
                 assertEquals(Set.of(SPONGE), ids);
-                assertEquals(8, radius);
-                scans++;
-                return visible ? List.of(new VisibleBlock(SPONGE, ORE, 0, 0)) : List.of();
-            }
-            public Optional<BlockCube> cube(Vec3 corner, int low, int high) {
-                assertEquals(ORE, corner);
-                assertEquals(0, low);
-                assertEquals(0, high);
-                probes++;
-                return Optional.of(new BlockCube(corner, replacement == null ? List.of()
-                        : List.of(new TargetBlock(replacement, corner))));
+                assertEquals(32, range);
+                surveys++;
+                return new Survey() {
+                    public List<SightedBlock> sighted() { return seen; }
+                    public void close() { surveys--; }
+                };
             }
         });
         game.services().setBlockChanges(new BlockChanges() {
@@ -126,6 +122,7 @@ class TrophySpotsTest {
     private void quiet() {
         assertEquals(0, clouds);
         assertEquals(0, changes);
+        assertEquals(0, surveys);
         assertTrue(game.session().mobs().watchedBodies().isEmpty());
         assertFalse(game.session().mobs().wanted());
         empty();
@@ -148,44 +145,44 @@ class TrophySpotsTest {
             tick(40);
             quiet();
         }
-        assertEquals(0, scans);
         warp("crimson_isle");
         area.set(AREA);
         held.set(ROD);
         tick(10);
-        assertEquals(1, scans);
+        assertEquals(1, surveys);
         held.clear();
         tick(199);
         assertEquals(1, changes);
         assertEquals(1, clouds);
         tick(1);
         quiet();
-        int after = scans;
-        tick(40);
-        assertEquals(after, scans);
     }
 
     @Test
-    void movementCadenceAndSightCheckedReplacement() {
+    void farOreShowsAndGoneOreDoesNot() {
         held.set(ROD);
+        feet = ORE.add(20, 0, 0);
         tick(10);
-        visible = false;
-        feet = ORE.add(.49, 0, 0);
-        tick(39);
-        assertEquals(1, scans);
-        assertEquals(1, probes);
-        tick(1);
-        assertEquals(2, scans);
-        assertTrue(values.get(IN_RANGE).orElseThrow());
-        feet = ORE.add(.99, 0, 0);
-        tick(9);
-        assertEquals(2, scans);
-        tick(1);
-        assertEquals(3, scans);
-        replacement = "minecraft:stone";
-        tick(30);
-        assertEquals(3, probes);
+        assertFalse(values.get(IN_RANGE).orElseThrow());
+        assertEquals(2, shapes().stream().filter(Shape.Outline.class::isInstance).count());
+        seen = List.of();
+        tick(10);
         empty();
+    }
+
+    @Test
+    void smokeHidesOnlyWhileTheLineIsOut() {
+        area.set(AREA);
+        liquid.set("lava");
+        cloud();
+        cloud();
+        tick(10);
+        assertTrue(game.services().renderLimits().current().local().particles().isEmpty());
+        hook("own", 10);
+        assertEquals(Set.of("minecraft:cloud"),
+                game.services().renderLimits().current().local().particles().iterator().next().types());
+        game.kernel().settings().set(HIDE_SMOKE, false);
+        assertTrue(game.services().renderLimits().current().local().particles().isEmpty());
     }
 
     @Test
@@ -193,7 +190,7 @@ class TrophySpotsTest {
         held.set(ROD);
         tick(10);
         assertTrue(values.get(IN_RANGE).orElseThrow());
-        visible = false;
+        seen = List.of();
         game.kernel().events().post(new BlockChanged(SPONGE, "minecraft:air", ORE, now));
         empty();
         game.kernel().events().post(new BlockChanged("minecraft:air", SPONGE, ORE, now));
@@ -272,10 +269,10 @@ class TrophySpotsTest {
         both();
         warp("crimson_isle");
         empty();
-        visible = false;
+        seen = List.of();
         tick(10);
         empty();
-        visible = true;
+        seen = SEEN;
         tick(40);
         both();
         assertTrue(oreEvents.isEmpty());

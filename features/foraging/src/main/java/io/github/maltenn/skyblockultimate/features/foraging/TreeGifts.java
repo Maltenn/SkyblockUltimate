@@ -22,6 +22,7 @@ public final class TreeGifts implements Feature {
     public static final ValueKey<Double> WHOLE = ValueKey.of("foraging.gifts_whole_trees", Double.class);
     public static final ValueKey<Double> AVERAGE = ValueKey.of("foraging.gift_share_average", Double.class);
     public static final ValueKey<Long> WHISPERS = ValueKey.of("foraging.gift_whispers_session", Long.class);
+    public static final ValueKey<Long> WHISPERS_HOUR = ValueKey.of("foraging.gift_whispers_per_hour", Long.class);
     public static final ValueKey<Long> HOTF = ValueKey.of("foraging.gift_hotf_xp_session", Long.class);
     public static final ValueKey<Long> COINS = ValueKey.of("foraging.gift_coins_per_hour", Long.class);
     public static final ValueKey<String> BONUS = ValueKey.of("foraging.gift_last_bonus", String.class);
@@ -32,7 +33,7 @@ public final class TreeGifts implements Feature {
     private final TreeGiftBlock display = new TreeGiftBlock();
     private final TreeGiftBlock facts = new TreeGiftBlock();
     private final Deque<List<String>> folded = new ArrayDeque<>();
-    private ValuePublisher<Long> gifts, whispers, hotf, coins;
+    private ValuePublisher<Long> gifts, whispers, whispersHour, hotf, coins;
     private ValuePublisher<Double> whole, average;
     private ValuePublisher<String> bonus, unpriced, shares;
     private Tracker tracker;
@@ -55,6 +56,7 @@ public final class TreeGifts implements Feature {
         loot = new GiftLoot(tracker, prices);
         gifts = context.own(values.publish(SESSION));
         whispers = context.own(values.publish(WHISPERS));
+        whispersHour = context.own(values.publish(WHISPERS_HOUR));
         hotf = context.own(values.publish(HOTF));
         coins = context.own(values.publish(COINS));
         whole = context.own(values.publish(WHOLE));
@@ -143,6 +145,7 @@ public final class TreeGifts implements Feature {
     private void clearSession() {
         gifts.set(0L);
         whispers.set(0L);
+        whispersHour.clear();
         hotf.set(0L);
         average.clear();
         whole.clear();
@@ -161,6 +164,9 @@ public final class TreeGifts implements Feature {
         }
         gifts.set(count);
         whispers.set((long) tracker.session("whispers"));
+        long rate = Math.round(tracker.perHour("whispers"));
+        if (rate > 0) whispersHour.set(rate);
+        else whispersHour.clear();
         hotf.set((long) tracker.session("hotf"));
         average.set(tracker.session("share") / count);
         whole.set(tracker.session("share") / 100);

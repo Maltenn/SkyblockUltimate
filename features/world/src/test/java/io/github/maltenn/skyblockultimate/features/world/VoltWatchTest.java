@@ -48,6 +48,28 @@ class VoltWatchTest {
     }
 
     @Test
+    void theKnownSkinsNeedNoSetting() {
+        String charging = skin(State.CHARGING), friendly = skin(State.FRIENDLY), hostile = skin(State.HOSTILE);
+        watch.configure("", 8, 10, true, true);
+        assertEquals(State.FRIENDLY, read(friendly, 0, 0).state());
+        assertFalse(read(hostile, 1000, 0).guessed(), "a known mood is no guess");
+        assertTrue(read("f", 1500, 0).guessed(), "a skin nobody knows still is one");
+        var volt = read(charging, 2000, 0);
+        assertEquals(State.CHARGING, volt.state());
+        assertEquals(10, volt.chargeLeftSeconds().orElseThrow());
+        assertTrue(watch.firstWarning(volt));
+        // Two strikes over a charge teach nothing new, and a skin of your own wins.
+        assertFalse(watch.strike(ORIGIN, 3000).orElseThrow().learned());
+        assertFalse(watch.strike(ORIGIN, 3000).orElseThrow().learned());
+        watch.configure("hostile=" + charging, 8, 10, true, true);
+        assertEquals(State.HOSTILE, read(charging, 4000, 0).state());
+    }
+
+    private static String skin(State state) {
+        return RiftSkins.VOLT.entrySet().stream().filter(e -> e.getValue() == state).findFirst().orElseThrow().getKey();
+    }
+
+    @Test
     void walkInAndMedian() {
         watch.configure("charging=x", 8, 10, true, true);
         assertEquals(10, read("x", 0, 25).chargeLeftSeconds().orElseThrow());

@@ -68,10 +68,14 @@ record ComposterPayback(List<Result> ranked, ComposterQuote quote, long hours, b
 
     private static double price(Prices prices, String name, boolean order) {
         var id = prices.idForName(name);
-        if (id.isEmpty()) return Double.NaN;
-        double bazaar = (order ? prices.bazaarSell(id.get()) : prices.bazaarBuy(id.get())).orElse(0);
+        return id.isEmpty() ? Double.NaN : priceOf(prices, id.get(), order);
+    }
+
+    /** Coins for one, NaN when neither the Bazaar nor the auction house has it. */
+    static double priceOf(Prices prices, String id, boolean order) {
+        double bazaar = (order ? prices.bazaarSell(id) : prices.bazaarBuy(id)).orElse(0);
         if (Double.isFinite(bazaar) && bazaar > 0) return bazaar;
-        double bin = prices.lowestBin(id.get()).orElse(0);
+        double bin = prices.lowestBin(id).orElse(0);
         return bin > 0 && Double.isFinite(bin) ? bin : Double.NaN;
     }
 

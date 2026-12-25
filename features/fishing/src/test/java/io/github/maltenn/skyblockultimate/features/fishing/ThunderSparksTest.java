@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.fishing;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -160,5 +161,35 @@ class ThunderSparksTest {
         now += 5000;
         read(0, held(3, "late", 12));
         assertEquals("unknown", values.get(ThunderSparks.CANDIDATE).orElseThrow());
+    }
+
+    @Test
+    void privateIslandsOnlyOnAStrandedProfile() {
+        location("mini5E", "dynamic");
+        read(0, held(1, HASH, 5));
+        assertFalse(game.session().mobs().wanted());
+        values.publish(SkyblockValues.PROFILE_MODE).set("Stranded");
+        assertTrue(game.session().mobs().wanted());
+        read(0, held(1, HASH, 5));
+        assertEquals(1L, values.get(ThunderSparks.NEARBY).orElseThrow());
+    }
+
+    @Test
+    void aStrandedSessionOutlivesAWarpToTheSameIsland() {
+        location("mini5E", "dynamic");
+        var mode = values.publish(SkyblockValues.PROFILE_MODE);
+        mode.set("Stranded");
+        read(10, held(1, HASH, 10));
+        read(10);
+        assertEquals(1L, values.get(ThunderSparks.COLLECTED).orElseThrow());
+        // The sidebar names the mode only after the arrival.
+        mode.clear();
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        location("mini6F", "dynamic");
+        mode.set("Stranded");
+        assertEquals(1L, values.get(ThunderSparks.COLLECTED).orElseThrow());
+        location("mini7G", "crimson_isle");
+        assertEquals(0L, values.get(ThunderSparks.COLLECTED).orElseThrow());
     }
 }

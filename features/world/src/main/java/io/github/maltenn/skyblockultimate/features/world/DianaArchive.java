@@ -40,7 +40,12 @@ record DianaArchive(List<DianaEvent> events, boolean historical, long minimumMil
     }
 
     record Reader(Function<String, Optional<String>> label, ToLongFunction<String> total,
-                  Function<String, OptionalDouble> price, boolean crown) {
+                  Function<String, OptionalDouble> price, boolean crown, Set<Integer> hidden) {
+        Reader(Function<String, Optional<String>> label, ToLongFunction<String> total,
+               Function<String, OptionalDouble> price, boolean crown) {
+            this(label, total, price, crown, Set.of());
+        }
+
         DianaArchive read(Instant now, boolean historical, long minutes) {
             int current = MythTerm.termYear(now);
             var events = new ArrayList<DianaEvent>();
@@ -57,6 +62,7 @@ record DianaArchive(List<DianaEvent> events, boolean historical, long minimumMil
         }
 
         private Optional<DianaEvent> event(YearKeys keys, int year, boolean running) {
+            if (!hidden.isEmpty() && hidden.contains(year)) return Optional.empty();
             String key = keys.prefix;
             long creatures = Math.max(0, total.applyAsLong(keys.all));
             var text = label.apply(keys.loot);

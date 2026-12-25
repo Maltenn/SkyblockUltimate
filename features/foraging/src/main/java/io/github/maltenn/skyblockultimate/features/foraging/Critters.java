@@ -72,6 +72,7 @@ public final class Critters implements Feature {
     private final LotumMatch lotums = new LotumMatch();
     private FeatureContext context;
     private Subscription attacks;
+    private Subscription uses;
     private Integer followed;
     private long hitAt;
     private long missingSince = -1;
@@ -152,6 +153,8 @@ public final class Critters implements Feature {
         context.own(() -> {
             if (watch != null) watch.close();
             attacks = null;
+            if (uses != null) uses.close();
+            uses = null;
             save();
         });
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> changeIsland()));
@@ -208,10 +211,15 @@ public final class Critters implements Feature {
         if (settings.get(LOTUM)) enabled.add(CritterKind.LOTUM);
         enabled.removeIf(kind -> !kind.livesOn(island));
         if (enabled.contains(CritterKind.LOTUM) && settings.get(LOTUM_LINE).equals("clicked")) {
-            if (attacks == null) attacks = context.on(EntityAttacked.class, this::hit);
+            if (attacks == null) attacks = context.on(EntityAttacked.class,
+                    event -> hit(event.id(), event.position(), event.atMillis()));
+            if (uses == null) uses = context.on(EntityUsed.class,
+                    event -> hit(event.id(), event.position(), event.atMillis()));
         } else {
             if (attacks != null) attacks.close();
             attacks = null;
+            if (uses != null) uses.close();
+            uses = null;
             followed = null;
         }
         var old = watch;
@@ -220,16 +228,17 @@ public final class Critters implements Feature {
         if (old != null) old.close();
     }
 
-    private void hit(EntityAttacked event) {
+    /** A left or a right click on a frog. */
+    private void hit(int id, Vec3 at, long atMillis) {
         Sighting chosen = null;
         double best = 1.5;
         for (var s : sight.visible()) {
             if (s.kind() != CritterKind.LOTUM) continue;
-            if (s.id() == event.id()) {
+            if (s.id() == id) {
                 chosen = s;
                 break;
             }
-            double d = s.position().distanceTo(event.position());
+            double d = s.position().distanceTo(at);
             if (d <= best) {
                 chosen = s;
                 best = d;
@@ -237,7 +246,7 @@ public final class Critters implements Feature {
         }
         if (chosen == null) return;
         followed = chosen.id();
-        hitAt = event.atMillis();
+        hitAt = atMillis;
         missingSince = -1;
         redraw(clock.millis());
     }

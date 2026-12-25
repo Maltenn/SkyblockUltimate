@@ -21,18 +21,13 @@ import java.util.Set;
 /**
  * Outlines vermin while the vacuum is in the hand. Hidden behind walls like the vermin themselves. Flies and spiders are
  * heads on armour stands, silverfish the real mob with 8 health (SkyHanni VerminHighlighter.kt).
- *
- * <p>The skins are from SkyHanni-REPO (https://github.com/SkyHanniStudios/SkyHanni-REPO), constants/Skulls.json, commit
- * cf1cf3a7c344fde3a1cff20dd811f41cff38f2d9, MIT License, Copyright (c) 2022 hannibal2; full notice in
- * data/world/vermin_skins.LICENSE.txt. Changed: two entries, decoded from base64 to the hash. Not checked live by us.
  */
 final class VerminMarks {
     static final String VACUUM = "TURBOMAX_VACUUM", SILVERFISH = "minecraft:silverfish";
-    static final String FLY = "7eefcb90c1030cbaff62790e690158fd18639cca5fe1f72442bd9efd5aaf422a";
-    static final String SPIDER = "8fdf62d4e03ca594c8cd21dd175327f1cf77c4bc057a0959603d83a68ba27008";
     static final ValueKey<Long> NEAR = ValueKey.of("world.vermin_near", Long.class);
+    static final ValueKey<Double> DISTANCE = ValueKey.of("world.vermin_distance", Double.class);
     static final int COLOR = 0x7058C4FF, NEAREST = 0xC058C4FF;
-    private static final int RANGE = 24, HEALTH = 8;
+    private static final int RANGE = 32, HEALTH = 8, MOST = 24;
     /** The middle of a stand's head: as a part of its height, or where that is unknown above its feet, as for larvas. */
     private static final double PART = .86, LIFT = 1.4;
 
@@ -43,6 +38,7 @@ final class VerminMarks {
     private final Values values;
     private final WorldShapes.Handle shapes;
     private final ValuePublisher<Long> near;
+    private final ValuePublisher<Double> distance;
     private Subscription reads;
     private List<Shape> drawn = List.of();
 
@@ -52,6 +48,7 @@ final class VerminMarks {
         values = context.service(Values.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         near = context.own(values.publish(NEAR));
+        distance = context.own(values.publish(DISTANCE));
         context.own((Subscription) this::stop);
         context.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> update()));
         context.own(values.observe(SkyblockValues.AREA, ignored -> update()));
@@ -80,6 +77,7 @@ final class VerminMarks {
         reads.close();
         reads = null;
         near.clear();
+        distance.clear();
         draw(List.of());
     }
 
@@ -89,7 +87,7 @@ final class VerminMarks {
         var found = new ArrayList<Found>();
         if (feet != null) {
             for (var head : mobs.heads())
-                if (head.texture().equals(FLY) || head.texture().equals(SPIDER))
+                if (RiftSkins.VERMIN.contains(head.texture()))
                     add(found, Box.around(head.position().add(0, mobs.headBox(head.id())
                             .map(b -> (b.max().y() - b.min().y()) * PART - .35).orElse(LIFT), 0), .7, .7), feet);
             for (var body : mobs.bodies())
@@ -97,8 +95,11 @@ final class VerminMarks {
         }
         found.sort(Comparator.comparingDouble(Found::distance));
         near.set((long) found.size());
+        if (found.isEmpty()) distance.clear();
+        else distance.set(Math.round(found.getFirst().distance * 10) / 10.0);
         var marks = new ArrayList<Shape>();
-        for (var one : found) marks.add(new Shape.Outline(one.box, marks.isEmpty() ? NEAREST : COLOR, false, false));
+        for (var one : found.subList(0, Math.min(MOST, found.size())))
+            marks.add(new Shape.Outline(one.box, marks.isEmpty() ? NEAREST : COLOR, false, false));
         draw(marks);
     }
 

@@ -28,7 +28,8 @@ public final class ShareCode {
     private static final Pattern PREFIX = Pattern.compile("SBU-([A-Z]{1,12})([0-9]{0,4}):.*", Pattern.DOTALL);
     private static final Set<String> WIDGET_FIELDS = Set.of("name", "lines", "showIf");
     private static final Set<String> RULE_FIELDS = Set.of("name", "chatContains", "chatMatches", "trigger", "if", "title", "chat",
-            "sound", "sound_choice", "cooldown", "hide", "replace", "bar", "toast");
+            "sound", "sound_choice", "cooldown", "hide", "replace", "bar", "toast",
+            "heading", "icon", "seconds");
     /** Can turn text around, so it reads as something else. */
     private static final Pattern UNSEEN = Pattern.compile("[\\p{Cc}\\u202a-\\u202e\\u2066-\\u2069]");
 
@@ -152,7 +153,7 @@ public final class ShareCode {
                 var lines = new com.google.gson.JsonArray();
                 value.getAsJsonArray().forEach(line -> lines.add(seen(line.getAsString())));
                 value = lines;
-            } else if (Set.of("name", "title", "chat", "replace", "bar", "toast").contains(field) && !value.isJsonNull()) {
+            } else if (Set.of("name", "title", "chat", "replace", "bar", "toast", "heading").contains(field) && !value.isJsonNull()) {
                 String text = seen(value.getAsString());
                 value = new com.google.gson.JsonPrimitive(field.equals("name") ? text.replaceAll("§.?", "").strip() : text);
             }

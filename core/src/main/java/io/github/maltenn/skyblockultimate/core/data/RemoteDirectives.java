@@ -13,14 +13,20 @@ import java.util.function.Predicate;
  * only restricts or corrects; nothing can switch a feature on.
  */
 public record RemoteDirectives(List<KillSwitchEntry> featureKills, List<KillSwitchEntry> patternKills,
-        Map<Id, PatternOverride> patternOverrides, List<Notice> notices) {
+        Map<Id, PatternOverride> patternOverrides, List<Notice> notices, List<WayFix> ways) {
     public static final RemoteDirectives NONE = new RemoteDirectives(List.of(), List.of(), Map.of(), List.of());
+
+    public RemoteDirectives(List<KillSwitchEntry> featureKills, List<KillSwitchEntry> patternKills,
+            Map<Id, PatternOverride> patternOverrides, List<Notice> notices) {
+        this(featureKills, patternKills, patternOverrides, notices, List.of());
+    }
 
     public RemoteDirectives {
         featureKills = List.copyOf(featureKills);
         patternKills = List.copyOf(patternKills);
         patternOverrides = Map.copyOf(patternOverrides);
         notices = List.copyOf(notices);
+        ways = List.copyOf(ways);
     }
 
     /** The kill switch entry that switches this feature off, if any (its reason is shown to the player). */

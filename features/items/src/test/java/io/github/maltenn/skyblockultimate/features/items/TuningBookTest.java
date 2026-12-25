@@ -28,6 +28,16 @@ class TuningBookTest {
         assertTrue(book.approximate.isEmpty());
     }
 
+    /** "Read at" is the age of the split, so a menu that shows none does not renew it. */
+    @Test void onlyAReadingRenewsTheAge() {
+        book.apply(read(stats(strength(34))).orElseThrow(), 1);
+        book.apply(read(stats(item(13, "Load", "You are loading:", "Speed: 4"))).orElseThrow(), 5);
+        assertEquals(1, book.readAt);
+        assertEquals(1, book.loads.size());
+        book.apply(read(stats(strength(35))).orElseThrow(), 7);
+        assertEquals(7, book.readAt);
+    }
+
     @Test void ratesAndDiff() {
         book.apply(read(stats(strength(34), item(20, "✦ Speed", "Stat has: 2 points"),
                 item(13, "Load", "You are loading:", "Speed: 4"))).orElseThrow(), 1);

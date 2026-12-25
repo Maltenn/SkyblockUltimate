@@ -16,10 +16,11 @@ class UpdateCommandTest {
         var status = root.getChild("status").getCommand();
         assertNotNull(status);
         var original = root.getCommand();
-        dispatcher.register(UpdateCommand.build(null, null));
+        dispatcher.register(UpdateCommand.build(null, null, () -> {}));
         var merged = dispatcher.getRoot().getChild("sbu");
         assertSame(original, merged.getCommand());
         assertSame(status, merged.getChild("status").getCommand());
         assertNotNull(merged.getChild("update").getCommand());
+        assertNotNull(merged.getChild("update").getChild("notes").getCommand());
     }
 }

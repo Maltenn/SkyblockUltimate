@@ -354,6 +354,35 @@ class StudioPageTest {
     }
 
     @Test
+    void twoComparisonsNeedNoTyping() {
+        content.putWidget(widget("one", "a").withShowIf(Optional.of(
+                io.github.maltenn.skyblockultimate.core.custom.Expression.parse("skyblock.purse > 5"))));
+        open(false);
+        click(page.control("another"));
+        assertEquals("compare1", focusedId());
+        assertEquals("Pick a value to compare", page.message());
+        key(Key.ENTER);
+        type("purse");
+        key(Key.ENTER);
+        assertEquals("to1", focusedId());
+        type("2m");
+        key(Key.TAB);
+        click(page.control("op1"));
+        key(Key.DOWN);
+        key(Key.DOWN);
+        key(Key.ENTER);
+        assertEquals("skyblock.purse > 5 and skyblock.purse < 2000000", content.widgets().getFirst().showIf().orElseThrow().source());
+        choose("join", 1);
+        assertEquals("skyblock.purse > 5 or skyblock.purse < 2000000", content.widgets().getFirst().showIf().orElseThrow().source());
+
+        open(false);
+        assertNull(page.control("raw"));
+        click(page.control("drop0"));
+        assertEquals("skyblock.purse < 2000000", content.widgets().getFirst().showIf().orElseThrow().source());
+        assertNull(page.control("join"));
+    }
+
+    @Test
     void lookingAroundWritesNothingAndAnEditOnlyItsOwnField() throws Exception {
         String file = """
                 {
@@ -583,6 +612,51 @@ class StudioPageTest {
         }
         assertEquals(odd, content.widgets().getFirst().showIf().orElseThrow().source());
         assertEquals(odd, content.rules().getFirst().condition().orElseThrow().source());
+    }
+
+    @Test
+    void aCardAsksForItsTitlePictureAndTime() {
+        content.putRule(RuleSpec.parse("r", "chat x do chat y"));
+        open(true);
+        for (String only : List.of("textheading", "icon", "stays")) assertNull(page.control(only), only);
+        click(page.control("texttoast"));
+        type("Got it");
+        assertEquals("Got it", ((TextField) page.control("texttoast")).state().text(), "the new rows do not take the keys");
+        click(page.control("textheading"));
+        type("Mine");
+        click(page.control("icon"));
+        type("two words");
+        page.commit();
+        assertEquals("The picture is one item id, such as hopper", page.message());
+        key(Key.END);
+        for (int i = 0; i < 9; i++) key(Key.BACKSPACE);
+        type("hopper");
+        click(page.control("stays"));
+        type("40");
+        page.commit();
+        assertEquals("Stays is 1 to 30 seconds", page.message());
+        key(Key.END);
+        key(Key.BACKSPACE);
+        key(Key.BACKSPACE);
+        type("9");
+        key(Key.TAB);
+        assertEquals("r: when chat contains \"x\", chat \"y\", toast \"Got it\", heading \"Mine\", icon hopper, for 9 s",
+                content.rules().getFirst().describe());
+    }
+
+    @Test
+    void whatIsWrongInAHiddenFieldDoesNotStopSaving() {
+        var draft = new RuleDraft(RuleSpec.parse("r", "chat x do chat y"));
+        draft.texts.put("toast", "Got it");
+        draft.icon = "two words";
+        draft.stays = "40";
+        assertEquals("Stays is 1 to 30 seconds", draft.problem(List.of()));
+        draft.texts.put("toast", "");
+        assertEquals("", draft.problem(List.of()));
+        assertFalse(draft.changed());
+        assertEquals("r: when chat contains \"x\", chat \"y\"", draft.build().describe());
+        draft.texts.put("toast", "Again");
+        assertEquals("Stays is 1 to 30 seconds", draft.problem(List.of()), "typed text is still there");
     }
 
     @Test
@@ -861,7 +935,7 @@ class StudioPageTest {
     void aRowDoesNotMoveAwayBetweenPressAndRelease() {
         content.putRule(RuleSpec.parse("drop", "chat \"RARE\" do title x"));
         open(true);
-        root.resize(new Rect(0, 0, 480, 230));
+        root.resize(new Rect(0, 0, 480, 248));
         draw();
         float cut = page.control("name").parent().bounds().bottom();
         Rect at = page.control("valuetextchat").bounds();
@@ -914,7 +988,7 @@ class StudioPageTest {
     }
 
     private String focusedId() {
-        for (String id : List.of("name", "on", "when", "chat", "pattern", "event", "only", "compare", "op", "to", "yes", "raw", "texttitle", "valuetexttitle",
+        for (String id : List.of("name", "on", "when", "chat", "pattern", "event", "only", "compare", "op", "to", "yes", "compare1", "to1", "raw", "texttitle", "valuetexttitle",
                 "textline", "texttoast", "textchat", "sound", "hide", "wait", "line0", "line1", "add")) {
             if (page.control(id) != null && page.control(id) == root.focused()) return id;
         }
@@ -1098,5 +1172,16 @@ class StudioPageTest {
         choose("hide", 0);
         assertTrue(content.rules().getFirst().replace().isEmpty());
         assertFalse(content.rules().getFirst().hide());
+    }
+
+    @Test
+    void aTooLongTitleOfACardThatIsGoneDoesNotBreakThePage() {
+        var draft = new RuleDraft(RuleSpec.parse("r", "chat x do chat y"));
+        draft.texts.put("toast", "Got it");
+        draft.heading = "a".repeat(io.github.maltenn.skyblockultimate.core.custom.Template.MAX_LENGTH + 1);
+        assertEquals("A text is too long", draft.problem(List.of()));
+        draft.texts.put("toast", "");
+        assertEquals("", draft.problem(List.of()));
+        assertEquals("", draft.unknown(new Names(LISTED, id -> "")), "asked with every frame once nothing is wrong");
     }
 }

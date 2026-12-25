@@ -13,9 +13,9 @@ final class PickupBook {
     /**
      * {@code COMPACTED}: what a sack's own compaction removed (#506), counted in the totals but
      * never shown as a row and never matched against inventory moves. {@code BOX}: went straight into the
-     * Hunting Box.
+     * Hunting Box. {@code COINS}: from the purse.
      */
-    enum Source { INVENTORY, SACK, SHIFT, COMPACTED, BOX }
+    enum Source { INVENTORY, SACK, SHIFT, COMPACTED, BOX, COINS }
     record Change(String key, String id, String name, long delta, Source source, double price) {}
     record Result(long remaining, long gainedDelta, double valueDelta) {}
     record Row(String id, String name, long amount, double value, boolean sack, double perMinute) {}

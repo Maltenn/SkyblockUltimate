@@ -67,6 +67,7 @@ ender node highlight > combat.ender_nodes
 ender nodes profit > combat.ender_nodes
 fire freeze staff timer > combat.fire_freeze
 when to freeze again f3 > combat.fire_freeze
+teammate fire freeze circle > combat.fire_freeze
 ghost profit > combat.ghosts
 sorrow drops mist > combat.ghosts
 mob health bar > combat.health
@@ -94,8 +95,10 @@ which crate next kuudra > combat.kuudra_priority
 no pre kuudra > combat.kuudra_priority
 kuudra chest profit > combat.kuudra_profit
 vesuvius > combat.kuudra_profit
+kuudra kismet > combat.kuudra_profit
 pearl waypoints kuudra > combat.kuudra_spots
 kuudra safe spots > combat.kuudra_spots
+which pile to throw pearl at > combat.kuudra_spots
 ender pearl trajectory kuudra supply > combat.kuudra_spots
 kuudra supply waypoints > combat.kuudra_supplies
 supply crates > combat.kuudra_supplies
@@ -123,6 +126,7 @@ revenant boom explosion > combat.revenant
 t5 rev tnt boom > combat.revenant
 dragon altar sacrifice essence > combat.sacrifice
 draconic altar > combat.sacrifice
+is it worth to sacrifice > combat.sacrifice
 extremely real shuriken > combat.shuriken
 slayer quest card > combat.slayer
 slayer boss about to spawn > combat.slayer

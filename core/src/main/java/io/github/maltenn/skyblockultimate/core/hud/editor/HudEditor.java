@@ -1076,6 +1076,66 @@ public final class HudEditor {
         commit(allLocked ? "Unlock" : "Lock");
     }
 
+    /** The selected cards as they stand in the edited scope, to place on another island. */
+    public Map<Id, WidgetLayout> copySelected() {
+        Map<Id, WidgetLayout> cards = new LinkedHashMap<>();
+        for (Id id : selection) {
+            cards.put(id, entry(id));
+        }
+        return cards;
+    }
+
+    /** Places copied cards in the edited scope and selects them; every other card stays. */
+    public void paste(Map<Id, WidgetLayout> cards) {
+        remember(List.of()); // ends a drag that is still on
+        // A card of another island is not there now and has no place here yet, but its entry counts.
+        cards.keySet().forEach(id -> rawBefore.put(id, layout.at(scope, id).orElse(null)));
+        cards.forEach((id, entry) -> layout.put(scope, id, entry));
+        commit("Paste cards");
+        List<Id> here = widgets();
+        selection.clear();
+        cards.keySet().stream().filter(here::contains).forEach(selection::add);
+    }
+
+    /**
+     * Gives the selected cards the place and look they have here on every island: they become the
+     * base entry and every island's own entry goes. One step to undo. The held layer stays as it is.
+     *
+     * @return how many cards were changed; 0 without a selection or while the held layer is edited
+     */
+    public int useEverywhere() {
+        if (selection.isEmpty() || HeldLayer.is(scope)) {
+            return 0;
+        }
+        remember(List.of()); // ends a drag that is still on
+        List<EditHistory.Change> changes = new ArrayList<>();
+        Set<Id> changed = new LinkedHashSet<>();
+        for (Map.Entry<Id, WidgetLayout> card : copySelected().entrySet()) {
+            Id id = card.getKey();
+            replace(null, id, card.getValue(), changes);
+            for (Id context : layout.overrides().keySet()) {
+                if (!HeldLayer.is(context)) {
+                    replace(context, id, null, changes);
+                }
+            }
+            if (!changes.isEmpty() && changes.getLast().widget().equals(id)) {
+                changed.add(id);
+            }
+        }
+        if (!changes.isEmpty()) {
+            history.record(new EditHistory.Edit("Every island", changes));
+        }
+        return changed.size();
+    }
+
+    private void replace(Id where, Id widget, WidgetLayout after, List<EditHistory.Change> changes) {
+        WidgetLayout before = layout.at(where, widget).orElse(null);
+        if (!Objects.equals(before, after)) {
+            layout.put(where, widget, after);
+            changes.add(new EditHistory.Change(where, widget, before, after));
+        }
+    }
+
     /** Removes the selected widgets' entries at the edited scope, so they fall back to the base or default. */
     public void resetSelected() {
         if (selection.isEmpty()) {

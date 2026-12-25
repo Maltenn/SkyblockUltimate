@@ -1,12 +1,14 @@
 # SkyHanni-REPO, https://github.com/SkyHanniStudios/SkyHanni-REPO, constants/island_graphs/*.json,
 # commit cf1cf3a7c344fde3a1cff20dd811f41cff38f2d9, MIT, Copyright (c) 2022 hannibal2 (area_places.LICENSE.txt).
 # Built by tools/world/build_areas.py. Not checked live by us, and there are more places than these.
-# Changed: only names and positions of areas, insides (houses, caves), NPCs and chosen places, one row for each name.
+# Changed: only names and positions of areas, insides (houses, caves), NPCs, chosen places and rounds (things visited in turn),
+# one row for each name.
 # Signs of one border are one entrance; notes, colour codes and typing errors are gone. Where the mapper stood, at
 # foot height: beside an NPC, just inside an area.
 # Baker is from NotEnoughUpdates-REPO (MIT), commit d4765041f8a1c2bc9b0e817265a3ba722a6cd00b; New Year Celebration
 # and Spooky Festival are our names for the places of Baker and Fear Mongerer.
-# The Safari's biomes are insides: whether the sidebar names them is not known. Left out: Crystal Hollows (differs per lobby).
+# The Safari's biomes are insides: whether the sidebar names them is not known. Crystal Hollows: what is
+# the same in every lobby, not the structures.
 island,kind,name,places
 hub,area,Coal Mine,-56 71 -127;-41 72 -198;-9 74 -126;26 79 -181
 hub,area,Combat Settlement,-44 69 -84
@@ -194,6 +196,7 @@ hub,place,Town Hall,0 78 2
 hub,place,Traveling Zoo,-32 69 4
 hub,place,Vault,-30 72 -42
 hub,place,Witches Stew,17 75 0
+hub,round,Fishing Hotspots,43 69 -60;54 68 -22;66 69 42;82 62 -25;85 64 -65;102 64 -58;114 62 -52;114 63 129
 farming_islands,area,Desert Mountain,202 100 -513;222 110 -449;227 126 -422;264 141 -473;264 157 -554;290 111 -410
 farming_islands,area,Desert Settlement,164 77 -394
 farming_islands,area,Glowing Mushroom Cave,175 43 -470;220 44 -435;222 48 -568;246 54 -505
@@ -253,6 +256,7 @@ the_park,npc,Ryan,-364 102 -92
 the_park,npc,Vanessa,-305 76 -79
 the_park,npc,Worker Xavier,-424 110 -15
 the_park,place,The Harp,-411 109 68
+the_park,round,Fishing Hotspots,-316 75 -54;-315 81 -41;-314 74 -66;-301 74 -61
 galatea,area,Ancient Ruins,-637 57 48
 galatea,area,Dive-Ember Pass,-655 72 -40
 galatea,area,Driptoad Delve,-690 85 66
@@ -324,6 +328,8 @@ galatea,place,Moonglade Beacon,-688 129 65
 galatea,place,Soul Campfire,-627 116 49
 galatea,place,Starborn Temple,-636 60 76
 galatea,place,Vault,-606 115 -37
+galatea,round,Hideonleafs,-761 119 -15;-745 119 -14;-742 114 -42;-727 94 29;-719 96 25;-712 119 82;-707 117 63;-705 94 77;-699 112 -68;-699 120 18;-698 102 32;-693 119 86;-688 95 56;-677 120 63;-676 126 -61;-676 131 -77;-672 115 -72;-670 114 -77;-668 118 86;-666 88 48;-660 97 63;-634 115 54;-632 89 42;-630 116 -39;-625 96 63;-622 118 40;-618 96 95;-612 103 -7;-610 113 -36;-603 99 21;-602 113 14;-597 113 -39;-595 113 23;-595 120 -46;-593 95 39;-593 95 83;-593 96 91;-590 113 38;-589 123 -52;-582 97 58;-582 118 -47;-578 127 24;-562 108 18;-561 121 -3;-559 124 78;-550 116 -33;-550 119 -4;-542 122 -13;-541 114 -32;-536 122 70;-533 121 41
+galatea,round,Protected Trees,-732 120 37;-716 95 43;-663 114 -79;-616 89 29;-609 96 92;-604 113 8
 torrhus_canyon,area,Ant's Cave,-629 76 191
 torrhus_canyon,area,Critter Safari Entrance,-723 107 187;-702 107 159
 torrhus_canyon,area,Hotspot Haven,-656 101 174
@@ -359,6 +365,12 @@ torrhus_canyon,place,Mega Tree,-540 110 278
 torrhus_canyon,place,Safari Essence Shop,-706 108 166
 torrhus_canyon,place,Starborn Temple,-614 43 226
 torrhus_canyon,place,Torrhus Beacon,-595 124 205
+torrhus_canyon,round,Fishing Hotspots,-707 91 187;-706 93 195;-684 91 192;-670 92 195;-665 119 174;-652 103 165;-651 103 169;-644 160 175;-636 159 190;-614 96 215
+torrhus_canyon,round,Hideonsuns,-757 92 225;-739 110 235;-738 91 196;-731 91 293;-731 97 156;-724 131 180;-718 91 206;-712 94 298;-691 115 213;-679 93 209;-676 94 278;-671 121 268;-670 90 232;-670 123 151;-661 121 167;-660 121 179;-631 93 277;-631 114 257;-622 122 277;-620 131 176;-616 144 186;-596 98 248;-587 99 289;-565 115 183;-550 97 184;-541 103 204;-541 130 209;-533 102 255
+torrhus_canyon,round,Honeyhives,-731 127 185;-724 91 208;-704 91 222;-696 92 153;-666 95 169;-608 97 274;-582 150 255;-575 100 208
+torrhus_canyon,round,Pangolin Spots,-725 91 220;-559 97 239;-543 94 225
+torrhus_canyon,round,Protected Trees,-619 98 235;-547 109 298;-540 111 286;-512 108 259
+torrhus_canyon,round,Sanger Spots,-747 93 261;-633 94 160;-527 97 218
 gold_mine,area,Copper Mine,-45 71 -263
 gold_mine,area,Gold Mine,37 85 -315
 gold_mine,area,Golemforge,-17 73 -280;-11 73 -309;11 73 -272;17 85 -302
@@ -549,6 +561,7 @@ dwarven_mines,place,Campfire,-7 125 227
 dwarven_mines,place,Drill Mechanic,-8 145 -20
 dwarven_mines,place,Fossil Excavator,19 120 228
 dwarven_mines,place,Star Cult,-46 192 45
+dwarven_mines,round,Emissaries,-132 174 -51;-74 153 -11;-38 200 -131;43 135 22;58 198 -10;88 198 -94;129 195 194;171 150 32
 spiders_den,area,Arachne's Burrow,-324 93 -199;-302 62 -192;-234 69 -311
 spiders_den,area,Arachne's Sanctuary,-299 62 -190
 spiders_den,area,Gravel Mines,-258 80 -317;-182 78 -281
@@ -565,6 +578,7 @@ spiders_den,npc,Michael,-265 94 -284
 spiders_den,npc,Rick,-264 71 -324
 spiders_den,npc,Shaggy,-280 121 -183
 spiders_den,npc,Spider Tamer,-300 62 -195
+spiders_den,round,Fishing Hotspots,-314 95 -161;-308 95 -177;-303 95 -153;-286 84 -315;-280 84 -296;-273 84 -304
 the_end,area,Dragon's Nest,-603 22 -276
 the_end,area,Void Sepulture,-568 7 -320
 the_end,area,Void Slate,-611 5 -276
@@ -579,6 +593,7 @@ the_end,place,Draconic Altar,-597 5 -276
 the_end,place,End Shop,-507 101 -281
 the_end,place,End Spire,-720 56 -230
 the_end,place,Ender Altar,-668 8 -276
+the_end,round,Golem Spawns,-727 6 -284;-689 6 -272;-678 6 -332;-648 5 -218;-644 6 -269;-638 6 -327
 crimson_isle,area,Barbarian Outpost,-413 115 -674
 crimson_isle,area,Blazing Volcano,-426 104 -717;-398 120 -765;-380 128 -863;-375 207 -803;-365 120 -686;-339 133 -769;-317 120 -701
 crimson_isle,area,Burning Desert,-687 99 -869;-661 109 -924;-640 99 -871;-551 94 -825;-538 104 -935;-531 94 -740;-516 87 -892;-510 98 -683;-508 98 -632;-472 95 -787;-471 95 -669;-461 86 -851;-447 100 -690
@@ -695,17 +710,25 @@ crimson_isle,npc,Vesuvius,-381 115 -1031
 crimson_isle,npc,Vulcan,-364 115 -1031
 crimson_isle,npc,Yoink,-613 123 -788
 crimson_isle,npc,Ziri,-82 114 -792
+crimson_isle,place,Ashfang,-485 135 -1016
 crimson_isle,place,Auction House (Mage),-61 108 -748
 crimson_isle,place,Bank (Barbarian),-612 100 -788
 crimson_isle,place,Bank (Mage),-83 108 -776
+crimson_isle,place,Barbarian Duke,-533 117 -904
 crimson_isle,place,Bazaar (Barbarian),-625 100 -796
 crimson_isle,place,Bazaar (Mage),-71 107 -759
+crimson_isle,place,Bladesoul,-295 82 -518
 crimson_isle,place,Crimson Essence Shop,-364 115 -1032
 crimson_isle,place,Fish Collection (Mage),-115 100 -845
 crimson_isle,place,Heavy Pearls,-528 40 -888
 crimson_isle,place,Kuudra Party Finder,-373 114 -1042
+crimson_isle,place,Mage Outlaw,-181 105 -860
+crimson_isle,place,Magma Boss,-407 63 -816;-407 63 -791;-373 63 -765;-366 63 -845;-329 63 -809
 crimson_isle,place,Quest Board (Barbarian),-582 100 -688
 crimson_isle,place,Quest Board (Mage),-122 92 -755
+crimson_isle,round,Crimson Minibosses,-533 117 -904;-485 135 -1016;-352 63 -840;-295 82 -518;-181 105 -860
+crimson_isle,round,Fishing Hotspots,-660 156 -843;-607 157 -782;-583 158 -715;-530 45 -593;-497 45 -488;-492 113 -472;-470 178 -508;-469 113 -454;-465 46 -423;-464 98 -741;-451 113 -436;-426 94 -871;-422 176 -508;-420 74 -578;-416 45 -442;-411 84 -636;-410 178 -471;-395 74 -580;-389 131 -709;-386 104 -876;-383 81 -703;-371 83 -598;-364 45 -423;-353 74 -583;-340 174 -504;-337 123 -704;-323 83 -614;-313 113 -471;-309 117 -720;-304 84 -651;-298 135 -555;-297 181 -516;-293 63 -883;-292 95 -856;-288 135 -567;-285 113 -483;-281 178 -540;-275 100 -755;-250 113 -508;-246 108 -631;-244 76 -729;-220 107 -568
+crimson_isle,round,Wormholes,-621 157 -800;-468 91 -825;-465 98 -742;-453 98 -728;-427 94 -870;-423 74 -569;-385 172 -491;-370 118 -820;-358 74 -565;-350 139 -807;-345 118 -796;-312 106 -576;-291 95 -855;-274 100 -754;-245 74 -727;-220 109 -565
 backwater_bayou,npc,Captain Baha,-23 75 -11
 backwater_bayou,npc,Carly,38 71 7
 backwater_bayou,npc,Hattie,16 71 14
@@ -714,6 +737,7 @@ backwater_bayou,npc,Junker Joel,5 72 4
 backwater_bayou,npc,Researcher Gilbert,-20 75 -9;27 59 -27
 backwater_bayou,npc,Roddy,22 78 -25
 backwater_bayou,place,Ship Navigation,-21 75 -13
+backwater_bayou,round,Fishing Hotspots,15 70 12;26 69 25;28 68 -10;33 70 25;34 75 -28;35 69 7;39 70 16;41 71 -13;42 70 9;49 67 -2;54 67 -8;62 87 -3;62 87 8
 jerrys_workshop,area,Glacial Cave,35 76 55;48 81 24
 jerrys_workshop,area,Hot Springs,-20 77 -21;81 84 3
 jerrys_workshop,area,Jerry Pond,-83 76 28;-45 76 57
@@ -737,6 +761,7 @@ jerrys_workshop,npc,Maaike,49 81 50
 jerrys_workshop,npc,Sherry,5 76 94
 jerrys_workshop,npc,St. Jerry,-22 76 92
 jerrys_workshop,npc,Terry,-92 78 25
+jerrys_workshop,round,Fishing Hotspots,-80 76 16;-60 76 14;-40 76 41
 the_rift,area,Black Lagoon,-133 72 -3;-117 69 51;-84 73 -11
 the_rift,area,Colosseum,-180 72 -63;-135 73 -15;-114 75 -78;-88 70 -52
 the_rift,area,Dreadfarm,-79 71 -127;-40 70 -117
@@ -893,6 +918,8 @@ the_rift,place,The Intruder,-50 104 70
 the_rift,place,The Prince,158 74 80
 the_rift,place,Vermin Bin,-37 70 -91
 the_rift,place,Windmill,-73 71 -149
+the_rift,round,Blood Effigies,150 73 95;193 87 119;235 104 147;240 123 118;262 93 94;293 90 134
+the_rift,round,Rift Eyes,-205 65 50;-166 77 -54;-50 104 70;-15 71 -174;31 69 -37;47 169 39;158 74 80
 dungeon_hub,npc,Adventurer Saul,-54 119 -3
 dungeon_hub,npc,Crag,-47 121 -24
 dungeon_hub,npc,Croesus,-28 120 34
@@ -911,8 +938,10 @@ safari,npc,Birdwatcher Tim,7 88 46
 safari,npc,Hunter Tobias,-50 66 2
 safari,npc,Safari Manager,-52 68 21
 safari,place,Birdfeeder,-2 89 44
-safari,place,Safari Bell,-96 46 -57;-90 109 16;-68 66 -43;-50 81 0;-30 125 59;-4 95 -42;47 55 -7
 safari,place,Safari Essence Shop,-38 65 2
+safari,round,Floor Drops,-141 51 21;-137 57 39;-131 54 82;-129 81 34;-128 60 57;-127 40 53;-123 54 77;-123 94 -49;-122 43 30;-121 81 -91;-120 94 -60;-119 60 47;-119 80 -34;-118 79 -106;-116 43 18;-116 80 -64;-115 81 21;-112 81 48;-112 89 -22;-111 39 80;-111 81 36;-107 57 66;-107 60 37;-105 80 -44;-104 88 -9;-102 72 -38;-101 82 59;-99 95 22;-98 78 -60;-98 100 -68;-97 77 -106;-97 79 -82;-94 39 73;-94 40 23;-92 72 42;-90 45 88;-90 71 -42;-88 59 58;-85 67 80;-82 86 86;-80 64 31;-79 40 29;-78 39 66;-78 72 -57;-77 66 89;-77 76 -95;-76 66 -30;-75 74 -75;-74 68 81;-70 40 56;-69 86 78;-65 86 82;-59 73 -79;-56 73 -78;-39 66 -40;-35 67 60;-34 66 -53;-32 69 -73;-29 89 69;-26 66 -28;-26 80 40;-25 70 -89;-24 82 52;-23 66 30;-21 66 53;-20 85 61;-19 65 34;-18 66 -22;-9 65 27;-8 69 -92;-7 66 -18;-7 66 68;-5 66 62;-5 77 11;-4 69 -39;0 66 24;0 69 -35;0 75 47;2 47 48;2 65 30;2 76 56;3 69 -100;5 66 -23;7 48 -24;7 49 60;7 50 27;7 66 -12;8 67 11;8 67 65;8 69 -94;10 89 10;11 69 -44;12 67 62;14 86 51;15 50 23;20 67 45;20 68 -22;21 51 56;22 51 -27;22 56 46;22 70 -88;23 67 55;23 69 -41;24 70 -74;25 56 45;27 68 -16;28 58 36;29 69 -58;32 49 -18;38 68 -23;40 51 -29;49 68 -22;52 54 -23
+safari,round,Hideyho Spots,-28 70 -81;-21 77 -50;-20 69 -80;-20 77 -78;-17 69 -59;-15 77 -57;-13 77 -83;-8 77 -83;-7 85 -63;-5 69 -81;-4 66 -64;0 77 -79;1 69 -54;11 69 -62;13 69 -88;13 77 -50;17 77 -63;19 68 -24;28 69 -55;37 68 -16
+safari,round,Safari Bells,-96 46 -57;-90 109 16;-68 66 -43;-50 81 0;-30 125 59;-4 95 -42;47 55 -7
 lotus_atoll,area,Lotus Eater's Cave,70 70 -3
 lotus_atoll,area,Lotus Highlands,25 111 -56
 lotus_atoll,area,Tewtil Tunnel,67 74 25;72 65 -23
@@ -928,3 +957,24 @@ lotus_atoll,npc,Researcher Timmy,10 75 30
 lotus_atoll,npc,Researcher Tina,42 70 29
 lotus_atoll,npc,The Lotus Eater,99 68 -7
 lotus_atoll,place,Ship Navigation,-25 73 0
+lotus_atoll,round,Fishing Hotspots,17 66 -11;18 66 7;28 66 -5;28 66 18;29 66 -16;31 66 14;33 66 -20;36 70 -33;40 66 -2;41 66 22;47 66 -8;49 66 -26;49 67 12;50 65 -14;56 67 3;60 67 -22;65 66 -28;76 66 16;84 66 0;84 91 -5;97 79 -7
+lotus_atoll,round,Wormholes,13 65 -2;14 73 29;17 65 -13;18 65 4;25 65 4;25 65 20;26 65 -10;36 65 -20;36 65 6;37 69 -34;42 65 19;45 65 -10;52 65 5;54 65 -20;63 65 -29;67 65 20;68 60 -7;73 60 7;79 60 -19;79 90 2;84 90 -4;92 78 -4;99 78 -4
+crystal_hollows,area,Crystal Nucleus,476 116 476;476 116 550;481 65 484;487 67 539;540 63 540;544 65 480;550 116 476;550 116 550
+crystal_hollows,area,Goblin Holdout,237 67 570;256 116 515;321 90 515;331 173 518;346 66 596;376 106 515;405 144 517;420 66 626;468 117 558;510 98 626;510 171 631
+crystal_hollows,area,Jungle,230 65 271;237 66 354;258 115 510;276 70 399;296 70 510;317 89 510;344 67 378;349 67 465;377 107 511;412 144 509;457 65 488;469 116 469;508 116 388;509 72 419;510 85 221;510 91 270;511 97 339
+crystal_hollows,area,Magma Fields,238 60 273;249 61 555;250 62 361;256 61 484;302 61 469;336 61 605;355 61 357;421 62 651;466 61 490;476 63 542;538 37 407;544 66 339;547 60 546;550 63 475;608 62 596;647 63 672;660 61 291;797 62 763
+crystal_hollows,area,Mithril Deposits,514 90 378;514 98 341;515 91 269;522 68 426;556 116 470;561 66 464;582 65 373;650 93 510;667 66 305;677 177 511;721 106 511;779 79 511
+crystal_hollows,area,Precursor Remnants,514 97 627;516 173 630;556 116 555;609 67 606;643 66 671;652 93 514;675 177 515;719 106 514;761 65 796;777 79 514
+crystal_hollows,npc,Chunk,797 128 707
+crystal_hollows,npc,Emissary Sisko,496 106 556
+crystal_hollows,npc,Gemma,476 106 512
+crystal_hollows,npc,Geonathan Greatforge,529 106 556
+crystal_hollows,place,Amber Crystal,484 109 529
+crystal_hollows,place,Amethyst Crystal,483 109 497
+crystal_hollows,place,Diamond Essence Shop,476 106 514
+crystal_hollows,place,Drill Mechanic,530 106 555
+crystal_hollows,place,Jade Crystal,540 109 498
+crystal_hollows,place,Sapphire Crystal,542 109 529
+crystal_hollows,place,Topaz Crystal,513 109 483
+crystal_hollows,place,Vault,513 106 551
+crystal_hollows,place,Worm Fishing Water,358 167 535

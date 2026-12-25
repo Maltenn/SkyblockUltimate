@@ -66,7 +66,7 @@ public final class RiftBacte implements Feature {
     private Tracker tracker;
     private Mobs mobs;
     private PlayerPosition player;
-    private Subscription need, watch;
+    private Subscription need, watch, hurts;
     private BacteFight fight;
     private TentacleBook book;
     private KillZone zone;
@@ -119,6 +119,10 @@ public final class RiftBacte implements Feature {
         }));
         c.on(MobsUpdated.class, ignored -> scan());
         c.on(BodyDeath.class, this::death);
+        // A wall that crushes one is no hit: only a player's comes as generic damage (SkyHanni TentacleWaypoint.kt).
+        c.on(BodyHurt.class, e -> {
+            if (fight != null && fight.phase > 0 && (e.source().isEmpty() || e.source().equals("generic")) && book.hurt(e.id())) refresh();
+        });
         c.on(EntityAttacked.class, e -> {
             if (fight != null && fight.phase > 0 && (e.id() == fight.id || book.hit(e.id(), e.atMillis()))) {
                 fight.participant = true;
@@ -131,8 +135,9 @@ public final class RiftBacte implements Feature {
 
     private void release() {
         if (watch != null) watch.close();
+        if (hurts != null) hurts.close();
         if (need != null) need.close();
-        watch = need = null;
+        watch = hurts = need = null;
         fight = null;
         book = null;
     }
@@ -146,6 +151,7 @@ public final class RiftBacte implements Feature {
             book = new TentacleBook();
             need = mobs.need();
             watch = mobs.watchBodies(Set.of("minecraft:slime"));
+            hurts = mobs.watchHurts();
         }
         total = (long) tracker.total("kills");
         try {

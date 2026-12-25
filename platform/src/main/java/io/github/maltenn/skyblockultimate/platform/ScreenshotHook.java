@@ -93,7 +93,9 @@ public final class ScreenshotHook {
     private static Component withResult(Component message, boolean ok) {
         try {
             return message.copy().append(" ").append(Component.translatable(
-                    ok ? "sbu.screenshot.copied" : "sbu.screenshot.failed"));
+                    ok ? "sbu.screenshot.copied" : "sbu.screenshot.failed"))
+                    .append(" ").append(Component.translatable("sbu.screenshot.view").withStyle(style -> style.withUnderlined(true)
+                            .withClickEvent(new ClickEvent.RunCommand(PicturesCommand.LAST))));
         } catch (RuntimeException | LinkageError | AssertionError error) {
             disable();
             return message;

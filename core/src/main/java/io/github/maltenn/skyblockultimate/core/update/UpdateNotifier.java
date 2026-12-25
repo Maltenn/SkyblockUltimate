@@ -23,6 +23,7 @@ import io.github.maltenn.skyblockultimate.core.data.ModRelease.Channel;
 import io.github.maltenn.skyblockultimate.core.update.UpdateCheck.Result;
 import io.github.maltenn.skyblockultimate.core.update.UpdateCheck.State;
 import java.net.URI;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -40,6 +41,9 @@ public final class UpdateNotifier {
     private static final Setting<String> CHANNEL = Setting.choice(PREFIX + "channel", "auto", "auto", "stable", "beta");
     private static final Setting<Boolean> CHAT = Setting.toggle(PREFIX + "chat", true);
     private static final Setting<Boolean> OTHER = Setting.toggle(PREFIX + "other_minecraft", true);
+    private static final Setting<Boolean> WHATS_NEW = Setting.toggle(PREFIX + "whats_new", true);
+    /** Not a choice, so not among the settings: the version that ran last, or empty on the first run. */
+    private static final Setting<String> LAST_RUN = Setting.text(PREFIX + "last_run", "");
     private static final Id FOUND = Id.of("sbu.update_found");
     private static final Link RELEASES = new Link("Release page",
             URI.create("https://github.com/Maltenn/SkyblockUltimate/releases"));
@@ -71,7 +75,7 @@ public final class UpdateNotifier {
 
     public ModuleDescriptor module() {
         var feature = new FeatureDescriptor(Id.of("sbu.update_check"), Scope.always(), RulesRating.SAFE, true,
-                () -> context -> new Activation(context).start(), () -> List.of(CHANNEL, CHAT, OTHER));
+                () -> context -> new Activation(context).start(), () -> List.of(CHANNEL, CHAT, OTHER, WHATS_NEW));
         return new ModuleDescriptor(Id.of("sbu"), Set.of(), List.of(feature, io.github.maltenn.skyblockultimate.core.PauseReminder.feature()));
     }
 
@@ -110,6 +114,24 @@ public final class UpdateNotifier {
                     + release.summary().map(s -> ": " + s).orElse("");
             links.offer(text, LINKS);
         });
+    }
+
+    public Optional<SemVer> running() {
+        return running;
+    }
+
+    /** Every listed version, newest first. The betas only for a player who follows them or runs one. */
+    public List<ModRelease> notes() {
+        return data.get().releases().stream()
+                .filter(r -> r.channel() == ModRelease.Channel.STABLE || "beta".equals(channel)
+                        || running.filter(r.version()::equals).isPresent())
+                .sorted(Comparator.comparing(ModRelease::version).reversed()).toList();
+    }
+
+    /** What this copy of the mod brought since {@code last}, newest first, without versions nobody wrote about. */
+    static List<ModRelease> since(List<ModRelease> notes, SemVer last, SemVer now) {
+        return notes.stream().filter(r -> r.version().compareTo(last) > 0 && r.version().compareTo(now) <= 0
+                && !r.lines().isEmpty()).toList();
     }
 
     private final class Activation {
@@ -170,6 +192,7 @@ public final class UpdateNotifier {
                 delay = context.scheduler().after(300, () -> {
                     ready = true;
                     delay = null;
+                    whatsNew();
                     announce();
                 });
             }
@@ -177,6 +200,7 @@ public final class UpdateNotifier {
 
         private void refresh(GameData current) {
             seen = current;
+            if (ready) whatsNew();
             String choice = settings.get(CHANNEL);
             Channel wanted = running.map(v -> UpdateCheck.channelFor(choice, v))
                     .orElse("beta".equals(choice) ? Channel.BETA : Channel.STABLE);
@@ -200,6 +224,22 @@ public final class UpdateNotifier {
                                 "same_minecraft", same)));
             }
             announce();
+        }
+
+        /** One line after an update, once. Notes can be published later than the build, so it waits for them. */
+        private void whatsNew() {
+            if (env.development() || running.isEmpty()) return;
+            SemVer now = running.get();
+            var last = SemVer.tryParse(settings.get(LAST_RUN));
+            if (last.isEmpty() || last.get().compareTo(now) > 0 || !settings.get(WHATS_NEW)) {
+                settings.set(LAST_RUN, now.toString());
+                return;
+            }
+            var news = since(notes(), last.get(), now);
+            if (news.isEmpty()) return;
+            settings.set(LAST_RUN, now.toString());
+            context.service(Links.class).offer("Skyblock Ultimate is now " + now + ": " + news.getFirst().lines().getFirst()
+                    + " · /sbu update notes", LINKS);
         }
 
         private void announce() {

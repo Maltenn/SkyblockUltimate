@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.text.DisplayMasks;
 import io.github.maltenn.skyblockultimate.api.ui.EditList;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,6 +18,24 @@ public final class ScoreboardList implements EditList {
     private static final Map<String, String> NAMES = Map.of("date", "SkyBlock date", "time", "SkyBlock time", "area", "Place",
             "area_detail", "Under the place", "server", "Real date and server", "profile_mode", "Profile type",
             "footer", "Website");
+    /** Ready-made lines, by the word they show with. */
+    static final Map<String, String> READY = ready(
+            "Bank", "{skyblock.bank:short}",
+            "Accessory Power", "{accessory.magical_power:comma}",
+            "Power stone", "{accessory.power}",
+            "Pet", "{pet.name}",
+            "Cookie", "{cookie.seconds_left:time}",
+            "Arrows", "{quiver.arrows:comma}",
+            "Party", "{party.size}",
+            "Mayor", "{mayor.name}",
+            "Mithril Powder", "{mining.powder_mithril:short}",
+            "Gemstone Powder", "{mining.powder_gemstone:short}",
+            "Glacite Powder", "{mining.powder_glacite:short}",
+            "Cold", "{mining.cold}",
+            "North Stars", "{skyblock.north_stars:comma}",
+            "Dark Auction", "{event.dark_auction.seconds:time}",
+            "My clock", "{clock.local}",
+            "Ping", "{connection.ping} ms");
     private final Settings settings;
     private final SkyblockState state;
     private final SidebarLines lines;
@@ -30,9 +49,21 @@ public final class ScoreboardList implements EditList {
     }
 
     @Override public String title() { return "Scoreboard lines"; }
-    @Override public String hint() { return "Add a line such as Bank: {skyblock.bank:short}"; }
+    @Override public String hint() { return "Pick a line or write your own, such as Bank: {skyblock.bank:short}"; }
     @Override public boolean ordered() { return true; }
     @Override public boolean removable(String id) { return id.startsWith("#"); }
+
+    private static Map<String, String> ready(String... pairs) {
+        var lines = new LinkedHashMap<String, String>();
+        for (int i = 0; i < pairs.length; i += 2) lines.put(pairs[i], pairs[i] + ": " + pairs[i + 1]);
+        return Collections.unmodifiableMap(lines);
+    }
+
+    /** The ready-made line of that name, or the text itself. */
+    static String line(String typed) {
+        return READY.entrySet().stream().filter(ready -> ready.getKey().equalsIgnoreCase(typed.strip()))
+                .map(Map.Entry::getValue).findFirst().orElse(typed);
+    }
 
     private ScoreboardBook book() { return new ScoreboardBook(settings.get(ScoreboardLines.LINES)); }
     private void save(ScoreboardBook book) { settings.set(ScoreboardLines.LINES, book.save()); }
@@ -107,12 +138,21 @@ public final class ScoreboardList implements EditList {
     }
 
     @Override public List<Field> blank() {
-        return List.of(new Field("text", "Text", Type.LINE, "", "Bank: {skyblock.bank:short}"));
+        var options = new ArrayList<Option>();
+        options.add(new Option("", "My own"));
+        READY.keySet().forEach(name -> options.add(new Option(name, name)));
+        return List.of(new Field("pick", "Line", Type.CHOICE, "Bank", options),
+                new Field("text", "Text", Type.LINE, "", "Instead of the one above"));
     }
 
     @Override public String add(Map<String, String> values) {
         var book = book();
-        String id = book.add(text(values.get("text")));
+        String typed = values.getOrDefault("text", "");
+        String text = text(typed.isBlank() ? READY.getOrDefault(values.getOrDefault("pick", ""), "") : typed);
+        if (book.own.values().stream().anyMatch(own -> own.text().equals(text))) {
+            throw new IllegalArgumentException("That line is there already");
+        }
+        String id = book.add(text);
         save(book);
         return id;
     }

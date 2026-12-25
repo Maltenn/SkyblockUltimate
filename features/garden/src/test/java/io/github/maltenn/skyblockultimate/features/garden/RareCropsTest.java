@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.garden;
 
+import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import static io.github.maltenn.skyblockultimate.features.garden.RareCrops.*;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -158,5 +160,45 @@ class RareCropsTest {
         assertTrue(values.get(TOTAL).isEmpty());
         assertTrue(values.get(LAST).isEmpty());
         assertTrue(values.get(PANEL).isEmpty());
+    }
+
+    @Test void hiddenLinesStillCount() {
+        String line = "RARE CROP! Cropie (+97)";
+        assertTrue(game.services().chatFilter().decide(line).keeps());
+        game.kernel().settings().set(CHAT, true);
+        assertTrue(game.services().chatFilter().decide(line).hide());
+        assertTrue(game.services().chatFilter().decide("Party > Me: " + line).keeps());
+        chat(line);
+        assertEquals(1L, values.get(SESSION).orElseThrow());
+    }
+
+    @Test void whatTheWornArmorShouldGive() {
+        var four = List.of("MELON_HELMET", "MELON_CHESTPLATE", "FERMENTO_LEGGINGS", "HELIANTHUS_BOOTS");
+        assertEquals(36, RareCropOdds.expected("Wheat", 20, four).orElseThrow().perHour(), 1e-6);
+        assertEquals("Squash", RareCropOdds.expected("Melon", 20, four).orElseThrow().drop());
+        assertTrue(RareCropOdds.expected("Wheat", 20, List.of("MELON_BOOTS")).isEmpty(), "one piece gives nothing");
+        assertTrue(RareCropOdds.expected("Wheat", 0, four).isEmpty());
+        assertTrue(RareCropCard.render(RareCropCard.PREVIEW, 36).toString().contains("~36"));
+    }
+
+    private static SkyblockItem worn(String id, String... lore) {
+        return ItemReader.read(ItemReader.parseJson("{\"id\":\"" + id + "\"}"), id, List.of(lore), 1).orElseThrow();
+    }
+
+    @Test void theArmorsOwnCountWins() {
+        var squash = worn("SQUASH_HELMET", "Tiered Bonus: Mento Fermento (2/4)", "Farming Sugar Cane, Cacti,",
+                "Mushrooms, and Nether Warts has a", "0.005% chance of dropping a", "Fermento. Inside the Greenhouse");
+        var feast = worn("FERMENTO_BOOTS", "Tiered Bonus: Feast (3/4)", "Farming Wild Rose, Sunflower, and",
+                "Moonflower have a 0.003% chance of", "dropping a Helianthus. Also combines the Tiered",
+                "Bonuses of wearing 3 pieces of the", "Tater Armor, Cropie Armor, and");
+        // By ids alone the two would count as two pieces of Squash.
+        assertEquals(0.006 / 100 * 20 * 3600,
+                RareCropOdds.printed("Cactus", 20, List.of(squash, feast)).orElseThrow().perHour(), 1e-6);
+        assertEquals(0.003 / 100 * 20 * 3600,
+                RareCropOdds.printed("Wild Rose", 20, List.of(feast)).orElseThrow().perHour(), 1e-6);
+        assertEquals(0.005 / 100 * 20 * 3600,
+                RareCropOdds.printed("Cactus", 20, List.of(squash)).orElseThrow().perHour(), 1e-6);
+        assertEquals(36, RareCropOdds.printed("Wheat", 20, List.of(worn("MELON_HELMET"), worn("MELON_CHESTPLATE"),
+                worn("MELON_LEGGINGS"), worn("MELON_BOOTS"))).orElseThrow().perHour(), 1e-6, "no count printed");
     }
 }

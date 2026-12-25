@@ -33,6 +33,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -55,6 +56,7 @@ public final class SeaCreatureSpecies implements Feature {
     public static final ValueKey<Long> SEEN = ValueKey.of("fishing.species_seen", Long.class);
     public static final ValueKey<Long> KNOWN = ValueKey.of("fishing.species_known", Long.class);
     public static final ValueKey<Long> DOUBLE_HOOKS = ValueKey.of("fishing.species_double_hooks", Long.class);
+    public static final ValueKey<Long> COCOONED_COUNT = ValueKey.of("fishing.species_cocooned", Long.class);
     public static final ValueKey<String> DROUGHT = ValueKey.of("fishing.species_drought", String.class);
 
     /** Source: no reference; UNVERIFIED (reported wording, not read by any reference mod; playtest step fishing.compact_catch) */
@@ -103,7 +105,16 @@ public final class SeaCreatureSpecies implements Feature {
     private ValuePublisher<Long> seen;
     private ValuePublisher<Long> known;
     private ValuePublisher<Long> doubleHooks;
+    private ValuePublisher<Long> cocooned;
     private ValuePublisher<String> drought;
+
+    /**
+     * Your own weapon turned the creature into a cocoon, a second body hatches from it.
+     * Source: Feesh SeaCreaturesCocoonPublisher.kt, SkyHanni CocoonAPI.kt, SBO; OBSERVED
+     */
+    static final TextPattern COCOONED = TextPattern.anchored("chat.fishing.cocooned", "You cocooned",
+            "CAUGHT! You cocooned an? (?<name>.{2,40})!",
+            "CAUGHT! You cocooned a Lord Jawbus!", "CAUGHT! You cocooned an Alligator!");
 
     private static TextPattern pattern(Species species) {
         return pattern("chat.fishing.species.", species);
@@ -150,11 +161,18 @@ public final class SeaCreatureSpecies implements Feature {
         seen = context.own(values.publish(SEEN));
         known = context.own(values.publish(KNOWN));
         doubleHooks = context.own(values.publish(DOUBLE_HOOKS));
+        cocooned = context.own(values.publish(COCOONED_COUNT));
         drought = context.own(values.publish(DROUGHT));
         known.set((long) SeaCreatureCatalog.all().size());
         settings.get(FIRST_ALERT);
         settings.get(COUNT_DOUBLE);
         listen(context, counter, clock, this::caught);
+        cocoons(context, species -> {
+            tracker.add("cocooned", 1);
+            publish();
+            triggers.fire(Id.of("fishing.creature_cocooned"), Map.of("species", species.key(),
+                    "name", species.name(), "rarity", species.rarity()));
+        });
         context.own(settings.onChange(ROWS, ignored -> publish()));
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
             counter.cancel();
@@ -183,6 +201,11 @@ public final class SeaCreatureSpecies implements Feature {
         pair(context, counter, clock);
         context.own(chat.onAny(context.featureId(), LINES,
                 match -> caught.accept(species(match), match.group("double") != null)));
+    }
+
+    static void cocoons(FeatureContext context, Consumer<Species> cocooned) {
+        context.own(context.service(ChatPatterns.class).on(context.featureId(), COCOONED,
+                match -> SeaCreatureCatalog.byName(match.group("name")).ifPresent(cocooned)));
     }
 
     static void pair(FeatureContext context, SpeciesCounter counter, InstantSource clock) {
@@ -235,6 +258,7 @@ public final class SeaCreatureSpecies implements Feature {
     private void publish() {
         long session = Math.round(tracker.session("total"));
         total.set(session);
+        cocooned.set(Math.round(tracker.session("cocooned")));
         doubleHooks.set(Math.round(tracker.session("double_hooks")));
         long caught = 0;
         for (Species species : SeaCreatureCatalog.all()) {
@@ -325,6 +349,7 @@ public final class SeaCreatureSpecies implements Feature {
             rows.add(Ui.row("Longest without", text + " catches", gap > 500 ? Tone.WARNING : Tone.NEUTRAL));
         });
         values.get(DOUBLE_HOOKS).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Double Hooks", n.toString())));
+        values.get(COCOONED_COUNT).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Cocooned", n.toString())));
         values.get(LAST).ifPresent(name -> rows.add(Ui.hint("Last  " + name + " · " + values.get(LAST_TOTAL).orElse(0L) + " caught")));
         return Ui.card(Ui.header("Species", Ui.value(values.get(SEEN).orElse(0L) + "/" + values.get(KNOWN).orElse(0L) + " found")), rows);
     }

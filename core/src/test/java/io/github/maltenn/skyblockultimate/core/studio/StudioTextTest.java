@@ -27,6 +27,21 @@ class StudioTextTest {
     }
 
     @Test
+    void severalComparisonsAreRead() {
+        var read = Conditions.read("skyblock.purse > 5 and area == \"a and b or \\\" c\" and ready == true", id -> Kind.NUMBER).orElseThrow();
+        assertEquals(3, read.parts().size());
+        assertEquals("a and b or \" c", read.parts().get(1).to());
+        assertEquals("skyblock.purse > 5 and area == \"a and b or \\\" c\" and ready == true", read.source());
+        assertEquals("skyblock.purse > 5 or ready == true", read.without(1).any(true).source());
+        assertTrue(Conditions.read("a.or == 1 or b.and == 2", id -> Kind.NUMBER).orElseThrow().any());
+        assertEquals("Pick a value to compare", read.add().problem());
+        for (String more : List.of("a == 1 and b == 2 or c == 3", "not a and b == 1", "a == 1 and", "(a == 1 or b == 2)",
+                "a == 1 or b == 2 or c == 3 or d == 4 or e == 5")) {
+            assertEquals(Optional.empty(), Conditions.read(more, id -> Kind.NUMBER), more);
+        }
+    }
+
+    @Test
     void oneComparisonIsRead() {
         var read = Condition.read("skyblock.purse >= 1_000", id -> Kind.NUMBER).orElseThrow();
         assertEquals(new Condition("skyblock.purse", Kind.NUMBER, ">=", "1_000"), read);

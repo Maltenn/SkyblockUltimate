@@ -178,8 +178,7 @@ Capture zero, mid and max ranks, a locked perk, a toggle on and off, each axe
 ability selected, Center, the Cost line and balance drop, reset confirmation chat
 and the Forest Whispers widget. Check bare levels, caps and Daily Wishes pricing.
 
-Separate follow-ups cover Early Bird trees remaining, whispers per hour,
-XP to the next tier and axe ability cooldowns.
+Early Bird trees remaining and XP to the next tier are open: no reference mod reads their text.
 
 ## Lottery
 
@@ -244,7 +243,7 @@ Prefix each suffix below with `foraging.sweep_`. The current number is
 | Suffix | Meaning |
 | --- | --- |
 | `source`, `best`, `hotf`, `hotf_next_cost` | Details or tab, profile high, perk level and estimated whispers |
-| `expected_fig`, `expected_mangrove`, `expected_helix`, `next_fig`, `next_mangrove`, `curve` | Clean logs, next whole-log targets and per-type documented, confirmed, observed or unknown confidence with mismatch size |
+| `expected_fig`, `expected_mangrove`, `expected_helix`, `next_fig`, `next_mangrove`, `next_helix`, `curve` | Clean logs, next whole-log targets and per-type documented, confirmed, observed or unknown confidence with mismatch size |
 | `tree`, `toughness`, `logs_base`, `logs`, `penalty`, `tip` | Last tree, toughness, before and after logs, empty/throw/style/throw+style and server tip |
 | `swings_session`, `style_misses`, `throws`, `clean_percent`, `logs_avg`, `logs_lost` | Session across islands. Header-only readings count as swings but do not dilute the measured average or clean share (five measured swings required) |
 
@@ -300,6 +299,7 @@ buff changes can take several throws to show up.
 | --- | --- |
 | `foraging.throwing_axe.enabled` | On, display only |
 | `foraging.throwing_axe.predict` | On, scan and mark while holding the axe |
+| `foraging.throwing_axe.swing` | Off. Outline the visible logs that a normal swing at the log in reach cuts, with the whole amount instead of the thrown share. Works with every foraging axe, also Rookie, Promising, Sweet and Efficient Axe, and on oaks in the Hub |
 | `foraging.throwing_axe.thrown` | On, track confirmed throws |
 | `foraging.throwing_axe.overlap` | On, fill shared logs red |
 | `foraging.throwing_axe.label` | On, show estimated extra logs |
@@ -596,12 +596,12 @@ The usual range and labels apply. Set `color` to `lotum=55D6A0` to use the defau
 Roaming Lotums never teach spots, get beams or announce sightings. The spot settings
 below apply to all six other local kinds.
 
-With `lotum_line` set to `clicked` (default), left-click a marked Lotum to follow it.
+With `lotum_line` set to `clicked` (default), left- or right-click a marked Lotum to follow it.
 The last one hit gets a light fill, a depth-tested line and the first distance and arrow
 on the Critters card. The nearest values still measure the closest frog. The line disappears
 as soon as the frog leaves view. It can resume for the same body within three seconds.
-A Lotum shard gain, warp or 30 seconds since the last hit ends tracking.
-Use `nearest` for right-click catches, since only left-clicks are reported. Choose `off`
+A Lotum shard gain, warp or 30 seconds since the last click ends tracking.
+Use `nearest` for the closest one instead. Choose `off`
 to keep marks without a line.
 
 ### Spots
@@ -716,11 +716,12 @@ There is no card, alert or new trigger. Use `foraging.critter_seen` for sighting
 | --- | --- | --- |
 | `hideonleaf` | `magenta` | Green on Galatea (`foraging_2`) |
 | `hideonsun` | `magenta` | Yellow, orange or brown in Torrhus Canyon (`foraging_3`) |
+| `others` | `off` | Every other coloured shulker on both islands |
 
 Choose any of the 16 vanilla dyes or `off` for each kind. Matching the original dye
 leaves that colour alone. Safari and all other islands keep their colours.
 Skyblocker's GalateaGlowAdder and TorrhusCanyonGlowAdder supply the dye evidence.
-SkyOcean also recolours other Galatea shulkers, which we leave alone.
+`others` gives the rest one colour, as SkyOcean does, without mixing them up with the two you hunt.
 
 `foraging.shulker_colors_active` means a rule applies here.
 `foraging.shulker_colors_available` reports renderer support, checked every 20 ticks.
@@ -893,7 +894,9 @@ or syphoned for you. Each profile learns its attributes and source shards from t
 There is no shipped attribute list.
 
 The overview shows progress, remaining purchases, levels covered by your box and the
-cheapest next levels. It also appears beside Oddities ➜ Shards in the Bazaar. Hover an
+cheapest next levels. It also appears beside Oddities ➜ Shards in the Bazaar. Point at a row for its
+details, click it to search that shard in the Bazaar (`/bz`, one command per click, only where you can buy).
+On any Bazaar page every shard carries your level and the same card. Hover an
 attribute for its category, rarity, level, stock, next and maximum costs and disabled state.
 Icons carry their level and a tint when ready. Reptiloid cannot be syphoned and is excluded
 from totals. Disabled attributes keep their levels.
@@ -905,6 +908,10 @@ The menu supplies profile totals and remaining shards, including partial progres
 Syphon chat updates levels between reads. Unknown names and an omitted batch within three
 seconds of a syphon mark the copy stale until a full unfiltered read. Filtered pages can
 update individual entries. Menu reads never announce gains.
+
+Open Bazaar buy orders count as bought: what they still bring (unfilled plus unclaimed) comes off every
+purchase. A level they cover leaves the list and counts under **On order**. This needs the
+[order watch](prices.md#bazaar-order-watch-403-itemsbazaar_watch).
 
 Owned counts include pending transfers in the Hunting Box copy, less shards syphoned since
 that page of the box was read. Without a copy, costs assume no stock. Costs use gross Bazaar prices
@@ -925,7 +932,8 @@ All keys below start with `foraging.`. Unknown values are absent.
 
 ### Settings
 
-Under `foraging.attributes.`, panel, hover, slot_text, sources, bazaar_panel, use_box, use_orders and
+Under `foraging.attributes.`, `focus` lists one category only (`all`, or `fishing`, `combat` and so on; totals still
+count everything). panel, hover, slot_text, sources, bazaar_panel, use_box, use_orders and
 hide_maxed default on. use_orders counts shards in your own Bazaar buy orders, still open or ready
 to collect, as bought: the panel says how many levels they cover and the hover how many are on
 order. They never make a level ready. Orders come from `items.bazaar_watch`; when a cancelled order
@@ -943,10 +951,6 @@ line and the `and N more...` suffix. Capture a real attribute toggle, active Sea
 Advanced Mode off and locked below 30 unique attributes. Check tooltip clearance beside
 both menus. Kysha's permanent unlock message, Bazaar shard item names and any requirement
 lines still need examples.
-
-### Not done yet
-
-Click to buy, planning by stat goal and per-shard Bazaar hover cards.
 
 ## Honeyhives (#589)
 
@@ -1055,7 +1059,7 @@ Use `/sbu record` in Torrhus Canyon to check the following.
 
 This feature has no click-to-warp or command execution. Honeycomb quantities, loot breakdowns
 and profit are outside this tracker. Other perk reminders belong to “Lottery and Beekeeper reminders”.
-Critter Safari Honeybug hives belong to `hunt-safari`.
+The bee nests of the Critter Safari belong to [its own helper](#critter-safari-foragingsafari).
 
 
 ## Huntrap guard (#598)
@@ -1176,8 +1180,8 @@ block or the block above, and clears when you change islands. The pickup line
 to the next place where drops can lie, in walking order along [known ways](combat-fishing.md#walked-paths-worldwalked_paths),
 with the words “Look for drops” there. It is no mark of a drop: there is no box, and nothing says that one lies there now.
 
-- Only a pickup starts it. Seeing or passing drops does not, so whoever ignores them sees nothing new.
-- It ends five minutes after the last pickup, and when you leave.
+- A pickup starts it, or `/sbu drops` at any time (`/sbu drops stop` ends it). Seeing or passing drops does not, so whoever ignores them sees nothing new.
+- It ends five minutes after the last pickup or command, and when you leave.
 - A place counts as looked at within six blocks with nothing in between, within two blocks in any case, and where the way ends.
   It is not named again this visit. Whether a drop comes back there is not known.
 - A marked drop that you have had in sight comes first: the line is gone until that drop is taken or out of range. A drop
@@ -1454,10 +1458,25 @@ Enable the hidden Safari card in the HUD editor to see the active search, Sparkl
 and nearest new critter, plus kinds caught. It stays quiet between sightings and searches.
 
 The card also names the biome you are in and what is left there this run, rarest first
-(“Icy: 5 left · Wumpa, Troodon, Nozzlenose”). The biome is the game's own (F3 shows it): `hypixel:cavern`,
-`forest`, `haunted`, `icy` or `icy_caves`, so it is right on entry with no critter near. `hypixel:torrhus` is the
-centre, where nothing is listed. For any other id the sidebar area counts when it names a biome, else the nearest
-tagged critter within 32 blocks, else the last biome known. The 37 critters, their biomes and rarities come from NotEnoughUpdates-REPO (MIT).
+(“Icy: 5 left · Wumpa, Troodon, Nozzlenose”). The biome is the game's own (F3 shows it):
+`hypixel:cavern`, `forest`, `haunted`, `icy` or `icy_caves`, so it is right on entry. `hypixel:torrhus` is the centre,
+where nothing is listed. For any other id the sidebar area counts when it names a biome, else the nearest tagged critter
+within 32 blocks, else the last biome known. The ids come from the code of Skysoft and Skyblocker and are not checked live. The 37 critters, their biomes and rarities come from NotEnoughUpdates-REPO (MIT).
+
+**Critters without a tag** (`untagged`, on) are marked too: the Rockmite mound in the Cavern, Hideonfloor (a green
+shulker or its box, moving or not) in the Forest, Bloodbat in the Haunted biome. Only what the game draws counts, in
+the biome it belongs to, and not until that biome is known. They follow the same rules as
+the other marks: kinds you still miss, in range, stopped by walls. A tagged critter is marked once. The card never
+names one, since it cannot tell whether a wall is between. The signs come from Skyblocker (LGPL-3.0-or-later).
+
+**Duplico is left out on purpose.** Skyblocker finds it by how many ticks its display takes to move, which no player can
+see. Its disguise is the puzzle, and we reveal nothing the player cannot see ([rules](research/hypixel-rules.md)).
+Once it shows its name it is marked like any other.
+
+**Honeybug nests** (`nests`, on): bee nests in the Forest get an outline once you had them in sight, never before; the
+nearest one says “Honeybug?”. A right click takes a nest off for this visit. The first one you search begins a round: a
+line leads to the next nest you have seen, along known ways, until two minutes after the last click. A Hideyho search has
+the line first. All of it ends when you catch a Honeybug, unless `mark` is `all`.
 
 Keep Shards enabled for captures and shared finds. Each capture counts once regardless
 of shard quantity. The card prefers Captured Mobs from the sidebar. Leaving, changing
@@ -1529,6 +1548,8 @@ find message, titles, action bar or sidebar area names. Confirm Captured Mobs, t
 tag glyph and SPARKLING position, and compare tag names with `foraging.shard_gained`
 for Mantis Shrimp and Hideyho.
 
+Check that each critter without a tag gets one mark, that decorations gliding in the Haunted biome get none, and that
+a nest loses its outline when you open it.
 The biome ids come from the code of Skysoft and Skyblocker, not from a visit of ours.
 
 The 20 listed places were not checked in the game by us, and there may be more. Note where he hides when it is at
@@ -1537,8 +1558,7 @@ only open during a visit.
 
 ### Not in this run
 
-No item displays
-(Duplico, Rockmite mounds, Gimmiegold heads), shulker or bat watches, commands, key binds, clicks or outgoing chat.
+No commands, key binds, clicks or outgoing chat. Moving Gimmiegold heads get a mark only with their tag.
 
 ## Park access quests (`foraging.quests`)
 
@@ -1670,6 +1690,7 @@ The tree card adds the bonus to your share and hints at the next threshold. At 1
 earn a gift, at 20% you get 50% more, and at 33% you get 100% more. Hold the details key
 on Wood for each tree's gift count, equivalent whole trees (shares added up) and mean share.
 With coin values on, **Tree gifts** uses the Wood price choice and lists unpriced drops separately.
+**Whispers/h** counts Forest and Desert Whispers from gifts and says when the next Heart of the Forest upgrade is paid for.
 Rates need 20 seconds of activity. Logs stay in Wood. Gift XP and whispers have separate
 counters so skill XP stays unchanged.
 

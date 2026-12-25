@@ -68,6 +68,7 @@ yeti alert > fishing.sea_creatures
 great white shark sound > fishing.sea_creatures
 share my catch with party > fishing.share_key
 send fishing coords > fishing.share_key
+share hotspot with party > fishing.share_key
 which sea creatures have i caught > fishing.species
 new sea creature message > fishing.species
 thunder sparks > fishing.thunder_sparks
@@ -88,6 +89,7 @@ volcano eruption > fishing.volcano
 gusher > fishing.volcano
 wormhole fishing > fishing.wormholes
 purple ring in water > fishing.wormholes
+froggles arrow > fishing.wormholes
 drowning warning > fishing.air
 out of breath > fishing.air
 fishing notices > fishing.notices
@@ -119,3 +121,4 @@ splash sounds > fishing.clutter
 suffocate under water > fishing.air
 transparent lava fishing > fishing.lava_view
 fishing rod wrong for lava > fishing.ready_check
+tadgang > fishing.clutter

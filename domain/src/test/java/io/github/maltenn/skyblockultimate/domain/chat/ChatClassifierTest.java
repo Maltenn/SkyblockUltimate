@@ -36,6 +36,17 @@ class ChatClassifierTest {
     }
 
     @Test
+    void namesTheSender() {
+        var senders = Map.of("Party > [MVP+] Bob: hi", "Bob", "Guild > [VIP] Alice [Officer]: hi", "Alice",
+                "Co-op > Carl: hi", "Carl", "From [MVP+] Dora: hi", "Dora", "[266] [MVP+] lrg89: hi", "lrg89",
+                "[NPC] Bazaar Agent: hi", "Bazaar Agent");
+        senders.forEach((line, sender) -> assertEquals(Optional.of(sender), classifier.sender(line), line));
+        for (String line : List.of("To [MVP+] Dora: hi", "You sold a Carrot", "")) {
+            assertEquals(Optional.empty(), classifier.sender(line), line);
+        }
+    }
+
+    @Test
     void badgesAroundThePlayerNameKeepTheChannel() {
         // Faction after the name: Odin ChatCommands.kt and TemporaryWaypoints.kt. Emblems: live tab list 2026-12-17.
         assertEquals(ChatChannel.PARTY, channel("Party > [MVP+] Player1 \u127e: hi"));

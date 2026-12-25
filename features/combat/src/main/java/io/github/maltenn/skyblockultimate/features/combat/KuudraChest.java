@@ -12,9 +12,15 @@ final class KuudraChest {
 
     record Drop(String name, long count, SkyblockItem stack, String essence, String shard, int stars) {}
     record Chest(String kind, KeyTier tier, List<Drop> drops, KeyTier key, boolean free,
-                 boolean opened, boolean blocked) {
+                 boolean opened, boolean blocked, boolean rerolled) {
+        Chest(String kind, KeyTier tier, List<Drop> drops, KeyTier key, boolean free, boolean opened, boolean blocked) {
+            this(kind, tier, drops, key, free, opened, blocked, false);
+        }
         Chest {
             drops = List.copyOf(drops);
+        }
+        Chest afterReroll() {
+            return new Chest(kind, tier, drops, key, free, opened, blocked, true);
         }
         boolean paid() { return kind.equals("Paid"); }
     }
@@ -110,9 +116,25 @@ final class KuudraChest {
     static Chest button(Menu menu, String kind, KeyTier run) {
         for (var item : menu.items()) {
             var chest = read(kind, run, item.lore(), true);
-            if (chest != null) return chest;
+            if (chest != null) return chest.paid() && rerolled(menu) ? chest.afterReroll() : chest;
         }
         return null;
+    }
+
+    /** One feather a run, for the paid chest. The free one may say the same and must not pay for it again. */
+    private static boolean rerolled(Menu menu) {
+        for (var item : menu.items())
+            if (matches(REROLL_BUTTON, item.name().strip())
+                    && item.lore().stream().anyMatch(line -> matches(REROLLED, line.strip()))) return true;
+        return false;
+    }
+
+    /** What the player reads a reward as, without amount and stars. A plain book is named by its first line. */
+    static String label(String name, List<String> lore) {
+        if (name.strip().equals("Enchanted Book") && !lore.isEmpty() && !lore.getFirst().isBlank())
+            return lore.getFirst().strip();
+        var drop = drop(name, null, 1);
+        return drop == null ? "" : drop.name();
     }
 
     static Chest stacks(Chest button, MenuContents snapshot) {
@@ -145,6 +167,7 @@ final class KuudraChest {
                 drops.add(new Drop(missing.name, -1, null, missing.essence, missing.shard, missing.stars));
             }
         }
-        return new Chest(button.kind, button.tier, drops, button.key, button.free, button.opened, button.blocked);
+        return new Chest(button.kind, button.tier, drops, button.key, button.free, button.opened, button.blocked,
+                button.rerolled);
     }
 }

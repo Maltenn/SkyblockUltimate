@@ -78,6 +78,34 @@ class CollectionLogTest {
     }
 
     @Test
+    void pinnedDropsShowOnlyWhereTheyDrop() {
+        settings.set(CollectionLog.BANNER, "off");
+        fire("collection.edit", Map.of("action", "pin", "slot", "revenant/SCYTHE_BLADE"));
+        fire("collection.edit", Map.of("action", "pin", "slot", "revenant/NONSENSE"));
+        assertEquals(java.util.Set.of("revenant/SCYTHE_BLADE"), values.get(CollectionView.VIEW).orElseThrow().pins());
+        fire("collection.edit", Map.of("action", "kc", "source", "revenant", "value", 340));
+        game.ticks(20);
+        assertTrue(values.get(CollectionPins.VIEW).isEmpty(), "no Revenant here");
+        try (var boss = values.publish(CollectionLog.SLAYER)) {
+            boss.set("Revenant Horror");
+            game.ticks(20);
+            var pin = values.get(CollectionPins.VIEW).orElseThrow().pins().getFirst();
+            assertEquals(340, pin.since());
+            assertTrue(pin.chance() > 0 && pin.chance() < 100);
+            assertTrue(values.get(CollectionPins.VIEW).orElseThrow().content().toString().contains("340 kills"));
+            chat("CRAZY RARE DROP! (Scythe Blade) (+250% ✯ Magic Find)");
+            assertEquals(0, values.get(CollectionPins.VIEW).orElseThrow().pins().getFirst().since(), "counts from the last one");
+            profile("Banana", 2);
+            assertTrue(values.get(CollectionPins.VIEW).isEmpty());
+            profile("Apple", 1);
+            game.ticks(20);
+            assertTrue(values.get(CollectionPins.VIEW).isPresent());
+        }
+        fire("collection.edit", Map.of("action", "pin", "slot", "revenant/SCYTHE_BLADE"));
+        assertTrue(values.get(CollectionView.VIEW).orElseThrow().pins().isEmpty());
+    }
+
+    @Test
     void emptySlotsStayEmptyInOldViewsAndOtherProfiles() {
         var empty = item("revenant", "Scythe Blade");
         chat("CRAZY RARE DROP! (Scythe Blade) (+250% ✯ Magic Find)");
@@ -242,6 +270,21 @@ class CollectionLogTest {
         assertEquals(2, copy.discovered().values().iterator().next().count());
         assertTrue(CollectionBook.load("{broken").isEmpty());
         assertEquals(Optional.of(1000L), Optional.of(new CollectionCatalog.Item("X", "X", OptionalDouble.of(0.1)).oneIn().orElseThrow()));
+    }
+
+    @Test
+    void aDamagedPinDoesNotCostTheLog() {
+        var book = new CollectionBook();
+        book.record("f7/NECRON_HANDLE", 1, 1000, 1);
+        book.pin("f7/NECRON_HANDLE");
+        String saved = book.save();
+        for (String pins : new String[] {"[null, {}, \"f7/NECRON_HANDLE\"]", "\"f7/NECRON_HANDLE\"", "null"}) {
+            String damaged = saved.replace("[\"f7/NECRON_HANDLE\"]", pins);
+            assertFalse(damaged.equals(saved));
+            var copy = CollectionBook.load(damaged).orElseThrow();
+            assertEquals(1, copy.filled());
+            assertEquals(pins.startsWith("[") ? 1 : 0, copy.pins().size());
+        }
     }
 
     @Test

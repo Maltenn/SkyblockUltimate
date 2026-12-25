@@ -1491,6 +1491,10 @@ All three triggers include `player` and `class` (id or `unknown`).
 (-1 when unknown). `dungeon.teammate_revived` adds `self`, `dead_seconds` and
 `by` (empty if unknown).
 
+`dungeon.team_mage_reduction` is the percent a Mage's class takes off item cooldowns, absent unless you are the Mage:
+25 plus half the class level, that half doubled when you are the only Mage (Odin's formula).
+[Item ability cooldowns](everyday.md#item-ability-cooldowns-308) use it.
+
 ### Settings
 
 Under `dungeons.teammates.`, `enabled` and `hud` start on. Turning off just the

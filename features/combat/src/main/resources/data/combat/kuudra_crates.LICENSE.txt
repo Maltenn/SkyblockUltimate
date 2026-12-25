@@ -1,4 +1,5 @@
-The places in CrateSpot.java and the advice in CratePriority.java come from Supply.kt, NoPre.kt and BuildHelper.kt of Odin
+The places in CrateSpot.java, the advice in CratePriority.java and the pile each throwing place in kuudra_spots.csv is for
+come from Supply.kt, NoPre.kt, BuildHelper.kt and PearlWaypoints.kt of Odin
 (https://github.com/odtheking/Odin, commit 925f086354c732296fabd362b50d9b74bffef9af), under this licence:
 
 BSD 3-Clause License

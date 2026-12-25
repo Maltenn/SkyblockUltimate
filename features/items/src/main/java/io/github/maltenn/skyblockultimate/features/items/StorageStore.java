@@ -120,6 +120,11 @@ final class StorageStore {
         return ready ? Collections.unmodifiableCollection(pages.values()) : List.of();
     }
 
+    /** Free slots of all pages. The vault's locked slots cannot be told from empty ones, so it is left out. */
+    int free() {
+        return pages().stream().filter(page -> page.id().kind() != Kind.VAULT).mapToInt(StoragePage::free).sum();
+    }
+
     Optional<StoragePage> get(PageId id) {
         return ready ? Optional.ofNullable(pages.get(id)) : Optional.empty();
     }
@@ -249,21 +254,23 @@ final class StorageStore {
             }
             if (full.hasNext() || known.isEmpty()) return;
             var before = get(id).map(StoragePage::details).orElse(Map.of());
-            known.keySet().removeIf(slot -> slot < StorageLayout.CONTENT_FIRST_SLOT);
+            known.keySet().removeIf(slot -> slot < id.kind().first());
             if (!before.equals(known)) capture(menu, id, known);
         });
         return Element.EMPTY;
     }
 
     private void capture(Menu menu, PageId id, Map<Integer, Details> details) {
-        int first = StorageLayout.CONTENT_FIRST_SLOT;
-        int size = menu.slots() - first;
+        int first = id.kind().first();
+        // A vault of six rows keeps its last one for buttons.
+        int size = Math.min(StorageLayout.MOST_SLOTS, menu.slots() - first);
         if (!StorageLayout.validSize(size)) return;
-        var slots = menu.items().stream().filter(item -> item.slot() >= first && item.slot() < menu.slots())
+        var slots = menu.items().stream().filter(item -> item.slot() >= first && item.slot() < first + size)
+                .filter(item -> id.kind() != Kind.VAULT || item.skyblockId().isPresent())
                 .sorted(Comparator.comparingInt(MenuItem::slot))
                 .map(item -> new Slot(item.slot() - first, item.itemId(), item.skyblockId(), item.count(), item.name(),
                         item.lore().stream().anyMatch(ItemPatterns.SOULBOUND.compiled().asMatchPredicate()),
-                        Optional.ofNullable(details.get(item.slot())), tip(item)))
+                        item.glint(), Optional.ofNullable(details.get(item.slot())), tip(item)))
                 .toList();
         StoragePage page = new StoragePage(id, menu.title(), size, slots, clock.millis());
         StoragePage old = pages.get(id);
@@ -278,8 +285,10 @@ final class StorageStore {
         visited(id);
         tell();
         if (moved) {
-            triggers.fire(SAVED, Map.of("kind", id.kind().id, "page", (long) id.number(),
-                    "used", (long) page.used(), "free", (long) page.free(), "full", page.full()));
+            var fields = new HashMap<String, Object>(Map.of("kind", id.kind().id, "page", (long) id.number(),
+                    "used", (long) page.used(), "full", page.full()));
+            if (page.counted()) fields.put("free", (long) page.free());
+            triggers.fire(SAVED, Map.copyOf(fields));
         }
     }
 

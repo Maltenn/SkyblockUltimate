@@ -55,10 +55,9 @@ public final class ShapeBounds {
                 add(b.base(), BEAM);
                 add(b.base().x(), MarkerMath.beamTop(look, b.base().y()), b.base().z());
             }
-            case Shape.Label t -> {
-                double scale = TEXT * MarkerMath.labelScale(look, distance(t.position()));
-                add(t.position(), (t.text().length() + DISTANCE_LETTERS) * LETTER * scale / 2 + scale);
-            }
+            case Shape.Label t -> text(t.position(), t.text().length(), look);
+            // The picture above it is drawn elsewhere.
+            case Shape.Icon i -> text(i.plain().position(), Math.max(i.mark().length(), i.plain().text().length()), look);
             case Shape.Bar b -> {
                 double scale = BarMesh.scale(b.marked(), distance(b.position()));
                 add(b.position(), (BarMesh.WIDTH + (b.text().length() + 1) * LETTER * BarMesh.HEIGHT * 2) * scale);
@@ -106,6 +105,11 @@ public final class ShapeBounds {
         maxY += room;
         maxZ += room;
         return true;
+    }
+
+    private void text(Vec3 at, int letters, MarkerLook look) {
+        double scale = TEXT * MarkerMath.labelScale(look, distance(at));
+        add(at, (letters + DISTANCE_LETTERS) * LETTER * scale / 2 + scale);
     }
 
     private double distance(Vec3 at) {

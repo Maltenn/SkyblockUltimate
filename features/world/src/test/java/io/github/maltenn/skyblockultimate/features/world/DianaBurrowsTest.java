@@ -70,7 +70,8 @@ class DianaBurrowsTest {
             public Optional<ClickFaces> clickFaces(Vec3 corner) {
                 reads.add(corner);
                 if (open < 0) return Optional.empty();
-                var patch = new Box(corner.add(0, 1.004, 0), corner.add(.25, 1.004, 1));
+                var patch = List.of(corner.add(0, 1.004, 0), corner.add(.25, 1.004, 0), corner.add(.4, 1.004, .5),
+                        corner.add(.25, 1.004, 1), corner.add(0, 1.004, 1));
                 return Optional.of(new ClickFaces(corner, 64, open, open == 0 ? List.of() : List.of(patch)));
             }
         });
@@ -129,6 +130,28 @@ class DianaBurrowsTest {
         assertTrue(values.get(TRAVEL_TRIPS).isEmpty());
         chat(profile);
         assertEquals(1L, values.get(TRAVEL_TRIPS).orElseThrow());
+    }
+
+    @Test void chainsSurviveAGameRestart() {
+        start(true);
+        String profile = "Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16";
+        chat(profile);
+        chat("You dug out a Griffin Burrow! (2/8)");
+        assertEquals(1L, values.get(CHAINS_ACTIVE).orElseThrow());
+        game.services().flush();
+        now += 600_000;
+        opens = closes = 0;
+        start(true);
+        assertTrue(values.get(CHAINS_ACTIVE).isEmpty());
+        chat(profile);
+        assertEquals(1L, values.get(CHAINS_ACTIVE).orElseThrow());
+        var digs = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(CHAIN_DUG, digs::add);
+        chat("You dug out a Griffin Burrow! (3/8)");
+        assertEquals(false, digs.getFirst().get("started"));
+        // Another profile has its own chains.
+        chat("Profile ID: 791d6a3b-23ea-4541-80b5-771facc73b16");
+        assertTrue(values.get(CHAINS_ACTIVE).isEmpty());
     }
 
     @Test void aTypedWarpOutsideTheRouteListIsNoFlight() {
@@ -603,6 +626,43 @@ class DianaBurrowsTest {
         assertTrue(game.session().mobs().areaRequests().isEmpty());
     }
 
+    @Test void aCastAtAChainThatRanOutAsksForAnother() {
+        beginArrow();
+        arrow(new Vec3(1, 0, 0), GREEN);
+        var goal = guesses.getLast();
+        now += BurrowChains.EXPIRE;
+        game.ticks(4);
+        assertTrue(values.get(SpadeGuesser.DISTANCE).isEmpty());
+        target = new Vec3((int) goal.get("x") + .5, (int) goal.get("y") + 1, (int) goal.get("z") + .5);
+        int before = guesses.size();
+        cast();
+        assertEquals(before, guesses.size());
+        assertTrue(hud().contains("Use the spade"), hud());
+        now += 10_000;
+        cast();
+        assertEquals(before + 1, guesses.size());
+    }
+
+    @Test void aCastAtAChainThatRanOutLeavesTheOtherChainsAlone() {
+        start(true);
+        step(ArrowShapeTest.START, 1);
+        var goal = guesses.getLast();
+        now += 1_200_000;
+        step(ArrowShapeTest.START.add(0, 0, 40), 1);
+        assertEquals(2, guessLabels());
+        now += BurrowChains.EXPIRE - 1_200_000;
+        game.ticks(4);
+        assertEquals(1, guessLabels());
+        String kept = shapes().toString();
+        int before = guesses.size();
+        target = new Vec3((int) goal.get("x") + .5, (int) goal.get("y") + 1, (int) goal.get("z") + .5);
+        cast();
+        game.ticks(4);
+        assertEquals(before, guesses.size());
+        assertEquals(kept, shapes().toString());
+        assertTrue(game.errors().isEmpty());
+    }
+
     @Test void advanceWithoutAlertThenDig() {
         beginArrow();
         settings.set(ALERT, true);
@@ -720,7 +780,7 @@ class DianaBurrowsTest {
         assertTrue(values.get(BurrowFaces.COVERED).isEmpty());
         assertTrue(values.get(BurrowFaces.PERCENT).isEmpty());
         assertFalse(shapes().toString().contains("step aside"));
-        assertFalse(shapes().stream().anyMatch(s -> s instanceof Shape.Outline o && o.box().min().y() == o.box().max().y()));
+        assertFalse(shapes().stream().anyMatch(Shape.Quad.class::isInstance));
     }
 
     @Test void patchesReplaceOnlyTheFillUntilTheBodyGoes() {
@@ -734,8 +794,11 @@ class DianaBurrowsTest {
         var marker = Box.block(3, 69, 0).grow(.02);
         int colour = BurrowKind.TREASURE.colour;
         assertTrue(shapes().contains(new Shape.Outline(marker, colour, false, true)));
-        var patch = new Box(new Vec3(3, 70.004, 0), new Vec3(3.25, 70.004, 1));
-        assertTrue(shapes().contains(new Shape.Outline(patch, colour, true, false)));
+        // Five corners: one piece with four, and a triangle.
+        Vec3 first = new Vec3(3, 70.004, 0), bend = new Vec3(3.25, 70.004, 1), last = new Vec3(3, 70.004, 1);
+        int fill = colour & 0xFFFFFF | 0x60000000;
+        assertTrue(shapes().contains(new Shape.Quad(first, new Vec3(3.25, 70.004, 0), new Vec3(3.4, 70.004, .5), bend, fill)));
+        assertTrue(shapes().contains(new Shape.Quad(first, bend, last, last, fill)));
         assertTrue(values.get(BurrowFaces.COVERED).orElseThrow());
         assertEquals(25L, values.get(BurrowFaces.PERCENT).orElseThrow());
         assertFalse(shapes().toString().contains("step aside"));
@@ -786,8 +849,8 @@ class DianaBurrowsTest {
         feet = target.add(-3, 0, 0);
         game.ticks(5);
         assertEquals(new Vec3(60, 69, 0), reads.getFirst());
-        assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Outline o && o.filled()
-                && o.argb() == BurrowKind.GUESS.colour && !o.throughWalls()));
+        assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Quad q
+                && (q.argb() & 0xFFFFFF) == (BurrowKind.GUESS.colour & 0xFFFFFF)));
     }
 
     @Test void diggingClearsImmediately() {

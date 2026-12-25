@@ -40,7 +40,8 @@ class VanillaHudTest {
         settings.set(VanillaHud.BACK, true);
         settings.set(VanillaHud.STEADY, false);
         settings.set(VanillaHud.COMPACT, false);
-        var view = new HudFixes.View(false, true, false, false);
+        settings.set(VanillaHud.FRONT, true);
+        var view = new HudFixes.View(false, true, false, false, true);
         assertEquals(view, registry.current());
         var other = registry.show(new HudFixes.View(true, false, false, true));
         assertTrue(registry.current().center());

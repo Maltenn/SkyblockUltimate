@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.fishing;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
@@ -18,6 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -28,7 +30,7 @@ class FishMuteTest {
     private static final String PARROT = "minecraft:entity.parrot.ambient";
     private static final String GIFT = "minecraft:item.totem.use";
     private int reads;
-    private final List<Map<String, Integer>> requests = new ArrayList<>();
+    private final List<Sounds.Exact> requests = new ArrayList<>();
     private ReplayHarness game;
     private Values values;
     private int open;
@@ -53,9 +55,8 @@ class FishMuteTest {
             assertFalse(ids.isEmpty());
             return stopped;
         }
-        @Override public Subscription quiet(Map<String, Integer> gaps) {
-            assertEquals(0, open);
-            requests.add(gaps);
+        @Override public Subscription quiet(Sounds.Exact rule) {
+            requests.add(rule);
             open++;
             return () -> open--;
         }
@@ -91,7 +92,7 @@ class FishMuteTest {
         game.kernel().settings().set(FishMute.GAP, 7L);
         assertEquals(1, requests.size());
         game.kernel().settings().set(FishMute.JADE, "thin");
-        assertEquals(7000, requests.getLast().get("minecraft:entity.ender_dragon.flap"));
+        assertEquals(7000, requests.getLast().gapMs());
         zone("Village");
         assertEquals(0, open);
         game.kernel().settings().set(FishMute.ZONES, "Other, Village ");
@@ -100,22 +101,40 @@ class FishMuteTest {
         assertEquals(0, open);
     }
 
+    /** Gap by sound id of the last rules asked for. */
+    private Map<String, Integer> last(int rules) {
+        return requests.subList(requests.size() - rules, requests.size()).stream()
+                .collect(Collectors.toMap(rule -> rule.ids().iterator().next(), Sounds.Exact::gapMs));
+    }
+
     @Test
     void petAndTravel() {
         location("winter");
-        assertEquals(Map.of(GIFT, 0), requests.getLast());
+        assertEquals(Map.of(GIFT, 0), last(1));
         var pet = values.publish(ValueKey.of("pet.name", String.class));
         pet.set("Dolphin");
-        assertEquals(Map.of(GIFT, 0, PARROT, 3000), requests.getLast());
+        assertEquals(2, open);
+        assertEquals(Map.of(GIFT, 0, PARROT, 3000), last(2));
         pet.set("Lvl 90 Dolphin");
-        assertEquals(2, requests.size());
+        assertEquals(3, requests.size());
         location("fishing_1");
-        assertEquals(Map.of(PARROT, 3000), requests.getLast());
+        assertEquals(1, open);
+        assertEquals(Map.of(PARROT, 3000), last(1));
         pet.clear();
         assertEquals(0, open);
         pet.set("Dolphin");
         location("garden");
         assertEquals(0, open);
+    }
+
+    @Test
+    void castQuietsOtherPlayersDolphins() {
+        location("hub");
+        assertEquals(0, open);
+        values.publish(SkyblockValues.BOBBER_TENTHS).set(1L);
+        assertEquals(Map.of(PARROT, 3000), last(1));
+        location("crimson_isle");
+        assertEquals(0, open, "a new server starts without a cast");
     }
 
     @Test

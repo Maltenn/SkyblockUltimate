@@ -107,14 +107,17 @@ public sealed interface Element {
      * that player and draws nothing until their skin is known, so put something under it in a {@link Stack}.
      */
     record ItemIcon(String itemId, float size) implements Element {
+        /** Put before an id, the icon shimmers like an enchanted item. */
+        public static final String GLINT = "glint:";
+
         public ItemIcon {
             Objects.requireNonNull(itemId);
         }
     }
 
     /**
-     * A set of armor on the player's own model: helmet, chestplate, leggings and boots. Only one shows
-     * per frame, so give it to one card at a time. Where the model cannot be drawn, the icons show.
+     * A set of armor on the player's own model: helmet, chestplate, leggings and boots. Each one
+     * on screen costs an entity draw a frame, so show a dozen at most. Where the model cannot be drawn, the icons show.
      */
     record WornSet(List<WornPiece> pieces, float width, float height) implements Element {
         public WornSet {

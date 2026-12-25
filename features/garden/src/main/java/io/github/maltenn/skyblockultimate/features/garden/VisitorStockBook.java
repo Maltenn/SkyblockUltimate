@@ -28,15 +28,13 @@ final class VisitorStockBook {
         }
         boolean ready() { return !skipped && rows.stream().allMatch(r -> r.missing() == 0); }
     }
+    /** @param unopened the waiting visitors whose offer has not been read, by name */
     record Result(Map<String, Visitor> visitors, List<Row> shopping, List<String> skipped,
-                  int unread, List<String> alerts, boolean allCovered, Map<String, Long> raw) {
-        Result(Map<String, Visitor> visitors, List<Row> shopping, List<String> skipped,
-               int unread, List<String> alerts, boolean allCovered) {
-            this(visitors, shopping, skipped, unread, alerts, allCovered, Map.of());
-        }
+                  List<String> unopened, List<String> alerts, boolean allCovered, Map<String, Long> raw) {
+        int unread() { return unopened.size(); }
 
         double craftCost() {
-            if (unread > 0) return -1;
+            if (unread() > 0) return -1;
             double total = 0;
             boolean crafting = false;
             for (var visitor : visitors.values()) {
@@ -53,7 +51,7 @@ final class VisitorStockBook {
         long covered() { return visitors.values().stream().filter(Visitor::ready).count(); }
         long items() { return shopping.stream().mapToLong(Row::missing).sum(); }
         double cost() { return shopping.stream().mapToDouble(Row::cost).filter(c -> c >= 0).sum(); }
-        boolean complete() { return unread == 0 && shopping.stream().noneMatch(r -> r.cost < 0); }
+        boolean complete() { return unread() == 0 && shopping.stream().noneMatch(r -> r.cost < 0); }
     }
 
     private static final class Offer {
@@ -206,7 +204,7 @@ final class VisitorStockBook {
         var visitors = new LinkedHashMap<String, Visitor>();
         var alerts = new ArrayList<String>();
         var skipped = new ArrayList<String>();
-        int unread = 0;
+        var unopened = new ArrayList<String>();
         boolean reliable = true;
         for (String name : names) {
             var offer = offers.get(name);
@@ -216,7 +214,7 @@ final class VisitorStockBook {
                 continue;
             }
             if (offer == null) {
-                unread++;
+                unopened.add(name);
                 continue;
             }
             var requests = new LinkedHashMap<Supply, Long>();
@@ -249,7 +247,7 @@ final class VisitorStockBook {
         }
         var shopping = supplies.values().stream().map(s -> s.row(s.need, 0)).filter(r -> r.missing() > 0)
                 .sorted(Comparator.comparingDouble(Row::cost).reversed().thenComparing(Row::name)).toList();
-        boolean all = hadMissing && reliable && unread == 0 && !alerts.isEmpty();
+        boolean all = hadMissing && reliable && unopened.isEmpty() && !alerts.isEmpty();
         hadMissing = !shopping.isEmpty();
         Map<String, Long> raw = Map.of();
         if (depth > 0 && !shopping.isEmpty() && recipes.size() > 0) {
@@ -277,7 +275,7 @@ final class VisitorStockBook {
             visitors.putAll(planned.visitors);
             raw = planned.raw;
         }
-        return new Result(Map.copyOf(visitors), shopping, List.copyOf(skipped), unread, List.copyOf(alerts), all, raw);
+        return new Result(Map.copyOf(visitors), shopping, List.copyOf(skipped), List.copyOf(unopened), List.copyOf(alerts), all, raw);
     }
 
     private record Inputs(List<Visitor> visitors, Map<String, Long> stock, long version, boolean order, int depth) {}

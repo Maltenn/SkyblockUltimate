@@ -24,6 +24,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import java.time.InstantSource;
 import java.util.ArrayList;
@@ -66,6 +67,7 @@ public final class KuudraSupplies implements Feature {
     private ValuePublisher<Times> shownTimes;
     private final SupplyTimes times = new SupplyTimes();
     private Settings settings;
+    private Values values;
     private Triggers triggers;
     private Mobs mobs;
     private Subscription watch;
@@ -78,7 +80,7 @@ public final class KuudraSupplies implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
-        var values = context.service(Values.class);
+        values = context.service(Values.class);
         run = new SupplyRun(SESSIONS.computeIfAbsent(values, ignored -> new SupplyRun.Arena(CrateSpot.drops())));
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
@@ -173,6 +175,11 @@ public final class KuudraSupplies implements Feature {
         return SupplyGuide.color(settings.get(key), key.defaultValue());
     }
 
+    /** The drop Crate priority asks for, when it asks for one. */
+    private Vec3 wanted() {
+        return values.get(KuudraPriority.DROP).map(CrateSpot::parse).flatMap(spot -> spot.drop).orElse(null);
+    }
+
     private SupplyGuide.Options options() {
         return new SupplyGuide.Options(settings.get(MARKERS), settings.get(SHOW).equals("nearest"),
                 settings.get(DROP_SPOTS), settings.get(FUEL), settings.get(LINE),
@@ -194,7 +201,7 @@ public final class KuudraSupplies implements Feature {
         carrying.set(state.carrying());
         visible.set(settings.get(HUD) && (current != SupplyRun.Phase.FUEL || settings.get(FUEL)));
         var player = current.hauling() ? mobs.player().orElse(null) : null;
-        var guide = player == null ? SupplyGuide.EMPTY : SupplyGuide.draw(state, player, options());
+        var guide = player == null ? SupplyGuide.EMPTY : SupplyGuide.draw(state, player, options(), wanted());
         // New shapes make the whole world's list again, so only hand over what differs.
         if (!guide.shapes().equals(drawn)) {
             drawn = guide.shapes();

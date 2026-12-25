@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -92,6 +93,8 @@ public final class CommissionRoute implements Feature {
     private List<String> done = List.of();
     private List<Stop> plan = List.of();
     private List<String> missing = List.of();
+    /** A Royal Pigeon in the inventory hands commissions in from anywhere. */
+    private boolean carried;
     private Vec3 origin;
     private boolean arrived;
     private long lastDistance = -1;
@@ -142,6 +145,12 @@ public final class CommissionRoute implements Feature {
         for (Setting<?> setting : List.of(HAND_IN, PIGEON, RADIUS)) {
             context.own(settings.onChange(setting, ignored -> refresh()));
         }
+        context.on(InventorySnapshot.class, snapshot -> {
+            boolean now = snapshot.slots().values().stream().anyMatch(item -> item != null && item.id().equals("ROYAL_PIGEON"));
+            if (now == carried) return;
+            carried = now;
+            if (!done.isEmpty()) refresh();
+        });
         MiningTab.watch(context, "Commissions", widget -> update(widget.map(TabWidget::lines).orElse(List.of())));
         context.scheduler().every(10, this::sample);
     }
@@ -306,7 +315,7 @@ public final class CommissionRoute implements Feature {
                 }
             }
         }
-        var destinations = handIn();
+        var destinations = carried ? List.<Spot>of() : handIn();
         if (!destinations.isEmpty()) {
             for (String name : done) needs.add(new Need(RETURN, destinations, name + " DONE"));
         }

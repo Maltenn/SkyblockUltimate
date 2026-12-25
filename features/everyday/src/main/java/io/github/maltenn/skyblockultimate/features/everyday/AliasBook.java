@@ -7,6 +7,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 final class AliasBook {
     // names our own code treats as Hypixel commands; extend after a recording
@@ -15,19 +16,32 @@ final class AliasBook {
             "tell", "message", "p", "party", "g", "guild", "f", "friend", "visit", "pv", "invite",
             "trade", "duel", "call", "coopadd", "gift", "give", "r", "reply", "pc", "gc", "oc", "ac",
             "cc", "chat", "lobby", "l", "skyblock", "sb", "tp", "plottp", "tptoplot");
+    /** On the Garden these mean something nearer than on other islands. */
+    private static final Map<String, String> GARDEN = Map.of("home", "warp garden", "barn", "tptoplot barn");
+    private static final Pattern PLOT = Pattern.compile("[A-Za-z0-9][A-Za-z0-9_' -]{0,31}");
     static final int LIMIT = 64;
     /** The part of a command the player types behind the short word, or the short word itself when that is a number. */
     static final String NUMBER = "{number}";
     static final String TEXT = "{text}";
     private final Map<String, AliasDefaults.Row> rows = new LinkedHashMap<>();
+    private final Map<String, String> garden = new LinkedHashMap<>();
+    private final boolean plots;
 
     AliasBook(boolean builtIn, String saved, String off) {
-        if (builtIn) rows.putAll(AliasDefaults.ROWS);
+        plots = builtIn;
+        if (builtIn) {
+            rows.putAll(AliasDefaults.ROWS);
+            garden.putAll(GARDEN);
+        }
         custom(saved).forEach((name, target) -> {
             var original = AliasDefaults.ROWS.get(name);
+            garden.remove(name);
             rows.put(name, new AliasDefaults.Row(target, original == null ? Set.of() : original.excluded()));
         });
-        disabled(off).forEach(rows::remove);
+        disabled(off).forEach(name -> {
+            rows.remove(name);
+            garden.remove(name);
+        });
     }
 
     static boolean allowed(String name) {
@@ -92,7 +106,14 @@ final class AliasBook {
     }
 
     Optional<String> lookup(String word, String rest, String island) {
+        boolean onGarden = Islands.id(island).equals("garden");
+        String plot = rest.strip();
+        if (onGarden && plots && word.equalsIgnoreCase("tp") && PLOT.matcher(plot).matches()) {
+            return Optional.of("tptoplot " + plot);
+        }
         String name = entry(word);
+        String near = onGarden && plot.isEmpty() ? garden.get(name) : null;
+        if (near != null) return Optional.of(near);
         var row = rows.get(name);
         if (row == null || word.equals(NUMBER) || row.excluded().contains(Islands.id(island))) return Optional.empty();
         String command = row.command();
@@ -111,6 +132,7 @@ final class AliasBook {
         rows.forEach((name, row) -> {
             if (!row.excluded().contains(id)) result.put(name, row.command());
         });
+        if (id.equals("garden")) result.putAll(garden);
         return result;
     }
 }

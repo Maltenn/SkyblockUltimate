@@ -100,7 +100,7 @@ class AreaListTest {
     void theKeyListsWhatIsNearOnFoot() {
         open();
         assertEquals("Places", pages().title());
-        assertEquals(List.of("Areas", "Houses and caves", "NPCs", "Shops and places"),
+        assertEquals(List.of("Areas", "Houses and caves", "NPCs", "Shops and places", "Rounds"),
                 pages().pages().stream().map(ItemPages.Page::title).toList());
         for (var page : pages().pages()) nearestFirst(page);
         assertTrue(page("Areas").rows().stream().noneMatch(r -> r.name().equals("Village")), "The player is there");
@@ -120,6 +120,22 @@ class AreaListTest {
         screen.click(end, 0);
         assertNull(screen);
         assertTrue(values.get(TARGET).isEmpty(), target);
+    }
+
+    @Test
+    void aRunningRoundCanBeSkippedAndTakenBackThere() {
+        open();
+        assertTrue(row("Rounds", "Fishing Hotspots").where().startsWith("8 in turn · "));
+        screen.click(row("Rounds", "Fishing Hotspots").slot(), 0);
+        var first = game.services().waypoints().on("hub").getFirst();
+        open();
+        assertEquals(List.of("Skip this one"), page("Fishing Hotspots").rows().stream().map(ItemPages.Row::name).toList());
+        screen.click(row("Fishing Hotspots", "Skip this one").slot(), 0);
+        assertNull(screen);
+        assertNotEquals(first, game.services().waypoints().on("hub").getFirst());
+        open();
+        screen.click(row("Fishing Hotspots", "Go back").slot(), 0);
+        assertEquals(first, game.services().waypoints().on("hub").getFirst());
     }
 
     @Test

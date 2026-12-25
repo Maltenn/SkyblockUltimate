@@ -27,6 +27,7 @@ public final class Zoom implements Feature {
     public static final Setting<Double> STEP = Setting.number(PREFIX + "step", 1.25, 1.05, 2);
     public static final Setting<Long> TRANSITION = Setting.wholeNumber(PREFIX + "transition_ms", 180, 0, 1000);
     public static final Setting<String> MOUSE = Setting.choice(PREFIX + "mouse", "scaled", "scaled", "cinematic", "vanilla");
+    public static final Setting<Boolean> HIDE_HAND = Setting.toggle(PREFIX + "hide_hand", false);
     public static final Setting<String> REMEMBER = Setting.choice(PREFIX + "remember", "island", "island", "session", "off");
 
     public static final ValueKey<Boolean> ZOOMED = ValueKey.of("everyday.zoomed", Boolean.class);
@@ -63,7 +64,7 @@ public final class Zoom implements Feature {
         zoomed = context.own(values.publish(ZOOMED));
         available = context.own(values.publish(AVAILABLE));
         level = context.own(values.publish(ZOOM_LEVEL));
-        for (var setting : List.of(MODE, LEVEL, SCROLL, STEP, TRANSITION, MOUSE, REMEMBER)) {
+        for (var setting : List.of(MODE, LEVEL, SCROLL, STEP, TRANSITION, MOUSE, HIDE_HAND, REMEMBER)) {
             context.own(settings.onChange(setting, ignored -> refresh()));
         }
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
@@ -114,7 +115,7 @@ public final class Zoom implements Feature {
             default -> base;
         };
         return new CameraZoom.Config(settings.get(MODE), start, settings.get(STEP),
-                settings.get(TRANSITION).intValue(), settings.get(MOUSE), settings.get(SCROLL));
+                settings.get(TRANSITION).intValue(), settings.get(MOUSE), settings.get(SCROLL), settings.get(HIDE_HAND));
     }
 
     private void refresh() {

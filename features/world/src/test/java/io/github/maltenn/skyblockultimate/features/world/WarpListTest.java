@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashSet;
@@ -17,6 +18,7 @@ class WarpListTest {
             assertTrue(names.add(row.id()));
             assertEquals(row, list.resolve(row.id()).orElseThrow());
             assertTrue(list.on(row.island()).contains(row));
+            if (row.landing() != null) assertEquals(row.island(), row.landing().island());
             for (String alias : row.aliases()) {
                 assertTrue(names.add(alias));
                 assertEquals(row, list.resolve(alias).orElseThrow());
@@ -31,6 +33,8 @@ class WarpListTest {
                 "nether", "crimson_isle").forEach((id, island) ->
                 assertEquals(island, list.resolve(id).orElseThrow().island()));
         assertEquals(list.on("dwarven_mines"), list.on("mining_3"));
+        assertEquals(45, list.all().stream().filter(row -> row.landing() != null).count());
+        assertFalse(list.resolve("Castle").orElseThrow().common());
         assertTrue(list.resolve("cn").orElseThrow().common());
         assertEquals("the_park", list.resolve("soul_cave").orElseThrow().island());
         assertEquals("lotus", list.on("lotus_atoll").getFirst().id());

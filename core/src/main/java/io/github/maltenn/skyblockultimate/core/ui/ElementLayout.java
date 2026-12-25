@@ -183,7 +183,7 @@ public final class ElementLayout {
     }
 
     private LayoutNode wrap(Element element, LayoutNode child) {
-        return new LayoutNode(element, child.width(), child.height(), List.of(child), new float[] {0}, new float[] {0});
+        return new LayoutNode(element, child.width(), child.height(), List.of(child), LayoutNode.ORIGIN, LayoutNode.ORIGIN);
     }
 
     private LayoutNode box(Element.Box original, Constraints c) {
@@ -238,6 +238,7 @@ public final class ElementLayout {
         boolean valueFirst = narrow && h && n >= 3 && kids.get(n - 2) instanceof Element.Flex flexGap
                 && flexGap.child() instanceof Element.Spacer && kids.getLast() instanceof Element.Text;
         int omitted = 0;
+        Constraints room = null;
         for (int step = 0; step < n; step++) {
             int i = step;
             if (valueFirst && step == n - 3) i = n - 1;
@@ -251,7 +252,11 @@ public final class ElementLayout {
                     && space.child() instanceof Element.Spacer gap) {
                 left = Math.max(0, left - gap.width());
             }
-            nodes[i] = layout(kids.get(i), h ? Constraints.loose(left, maxCross) : Constraints.loose(maxCross, left));
+            // Without a limit the room is the same for every child.
+            if (room == null || (h ? room.maxWidth() : room.maxHeight()) != left) {
+                room = h ? Constraints.loose(left, maxCross) : Constraints.loose(maxCross, left);
+            }
+            nodes[i] = layout(kids.get(i), room);
             if (nodes[i] == OMIT) {
                 if (h) return OMIT;
                 omitted++;
@@ -294,6 +299,10 @@ public final class ElementLayout {
                     continue; // it has that size already: a line of text is measured once
                 }
                 float main = h ? nodes[i].width() : nodes[i].height();
+                if (nodes[i].children().isEmpty() && (h ? nodes[i].height() : nodes[i].width()) == cross
+                        && !(kids.get(i) instanceof Element.Flow || kids.get(i) instanceof Element.Stack)) {
+                    continue; // a text or an icon that already fits
+                }
                 nodes[i] = layout(kids.get(i), h ? Constraints.tight(main, cross) : Constraints.tight(cross, main));
             }
         }
