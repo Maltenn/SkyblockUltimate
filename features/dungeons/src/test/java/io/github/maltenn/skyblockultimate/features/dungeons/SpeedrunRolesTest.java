@@ -244,7 +244,7 @@ class SpeedrunRolesTest {
             now += 5_000;
             wait(50);
             assertEquals("Place your crystal", next());
-            game.accept(chat("1/2 Energy Crystals are now active!"));
+            game.accept(new Facts.Title(GameText.of("1/2 Energy Crystals are now active!"), true));
             wait(50);
             assertEquals("Right crystal, twice", next());
             game.accept(chat("[BOSS] Maxor: THAT BEAM! IT HURTS! IT HURTS!!"));

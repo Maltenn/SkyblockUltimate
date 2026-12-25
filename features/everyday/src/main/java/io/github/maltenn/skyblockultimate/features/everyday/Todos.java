@@ -205,7 +205,7 @@ public final class Todos implements Feature {
         sidebar = listen(sidebar, reads(TodoWords.Where.SIDEBAR), SidebarChanged.class,
                 event -> seen(TodoWords.Where.SIDEBAR, "", event.sidebar().lines()));
         tab = listen(tab, reads(TodoWords.Where.TAB), TabWidgetChanged.class, event -> seen(TodoWords.Where.TAB,
-                event.name(), event.widget().map(Todos::text).orElse(List.of())));
+                event.name(), event.widget().map(Todos::lines).orElse(List.of())));
         bar = listen(bar, reads(TodoWords.Where.BAR), ActionBarReceived.class,
                 event -> seen(TodoWords.Where.BAR, "", List.of(event.text())));
         if (listen && listening == null) listening = triggers.listenAll(this::trigger);
@@ -264,13 +264,13 @@ public final class Todos implements Feature {
         sections = !state.tabList().widgets().isEmpty();
         if (reads(TodoWords.Where.SIDEBAR)) note(TodoWords.Where.SIDEBAR, "", state.sidebar().lines());
         if (reads(TodoWords.Where.TAB)) {
-            for (var widget : state.tabList().widgets()) note(TodoWords.Where.TAB, widget.name(), text(widget));
+            for (var widget : state.tabList().widgets()) note(TodoWords.Where.TAB, widget.name(), lines(widget));
         }
     }
 
-    /** The heading counts too: many sections, such as {@code Event: Mining Fiesta}, say it there. */
-    private static List<String> text(TabWidget widget) {
-        var lines = new ArrayList<String>();
+    /** With the header, which is all there is of a section like {@code Event: Harvest Feast}. */
+    private static List<String> lines(TabWidget widget) {
+        var lines = new ArrayList<String>(widget.lines().size() + 1);
         lines.add(widget.header());
         lines.addAll(widget.lines());
         return lines;

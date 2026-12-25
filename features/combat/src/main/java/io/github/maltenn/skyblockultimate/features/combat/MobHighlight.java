@@ -37,7 +37,7 @@ public final class MobHighlight implements Feature {
     public static final Setting<Boolean> RARE = Setting.toggle("combat.mob_highlight.rare", true);
     static final int MAX = 30;
     private static final int GOLD = 0xFFFFC857;
-    /** By island. Names from SkyHanni AreaMiniBossFeatures.kt and MobHighlight.kt. */
+    /** By island. Source: SkyHanni AreaMiniBossFeatures.kt and MobHighlight.kt, two also in live recordings; OBSERVED */
     private static final Map<String, Set<String>> ROAMERS = Map.of(
             "hub", Set.of("Golden Ghoul", "Old Wolf"),
             "the_park", Set.of("Soul of the Alpha"),

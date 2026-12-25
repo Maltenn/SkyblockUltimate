@@ -85,6 +85,46 @@ class BazaarPinsTest {
         assertTrue(game.errors().isEmpty(), game.errors().toString());
     }
 
+    private static SlotItem icon(int slot, String id, String name, String... lore) {
+        return new SlotItem(slot, "minecraft:paper", id, 1, GameText.of(name),
+                java.util.stream.Stream.of(lore).map(GameText::of).toList());
+    }
+
+    /** Titles, slots and lines of the live recording of 2026-12-14: a group of products is titled like one of them. */
+    @Test
+    void aGroupTitledLikeAProductIsNoProductPage() {
+        game.prices().name("COAL", "Coal").bazaar("COAL", 8, 6);
+        game.accept(new Facts.MenuOpened(++window, GameText.of("Mining ➜ Coal"), 36));
+        game.accept(new Facts.MenuContents(window, List.of(icon(10, "COAL", "Coal", "Common commodity", "", "Loading..."),
+                icon(12, "ENCHANTED_COAL", "Enchanted Coal", "Uncommon commodity", "", "Loading..."))));
+        assertFalse(panel().contains("Pin this product"), panel());
+        assertTrue(alert("below 5").contains("Say which item"), alert("below 5"));
+        // The product itself, and one whose title the game cuts short.
+        game.accept(new Facts.MenuOpened(++window, GameText.of("Coal ➜ Coal"), 36));
+        game.accept(new Facts.MenuContents(window, List.of(icon(10, null, "Buy Instantly", "Coal", "", "Price per unit: 8 coins"),
+                icon(13, "COAL", "Coal", "Collection Item"))));
+        assertTrue(panel().contains("Pin this product"), panel());
+        assertTrue(alert("below 5").startsWith("Alert: Coal below 5"));
+        game.accept(new Facts.MenuOpened(++window, GameText.of("Enchanted Things ➜ Enchanted Dia"), 36));
+        game.accept(new Facts.MenuContents(window, List.of(icon(10, null, "Buy Instantly", "Enchanted Diamond", "", "Loading..."))));
+        assertTrue(panel().contains("Pin this product"), panel());
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
+    private String alert(String words) {
+        return game.services().modCommands().run("alert " + words).text();
+    }
+
+    @Test
+    void aGemstoneOpensWithoutItsIcon() {
+        game.prices().name("FLAWED_TOPAZ_GEM", "\uE01C Flawed Topaz Gemstone").bazaar("FLAWED_TOPAZ_GEM", 470, 380);
+        game.kernel().settings().set(BazaarPins.LIST, "FLAWED_TOPAZ_GEM");
+        open("Bazaar ➜ Mining", "Gemstones");
+        assertTrue(panel().contains("Flawed Topaz"), panel());
+        var row = parts().stream().filter(part -> part.click().isPresent()).findFirst().orElseThrow();
+        assertEquals("bz Flawed Topaz Gemstone", row.click().orElseThrow().command());
+    }
+
     @Test
     void aShortHistoryIsNotCalledYesterday() {
         var hour = new ArrayList<PricePoint>();

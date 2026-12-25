@@ -64,8 +64,10 @@ class CompletionEngineTest {
     void warps() {
         sources.context("profile", "garden", "Self", learner);
         assertEquals("garden", names("/travel ").getLast());
-        menu("fast_travel", "Galatea", "Command: /warp galatea", "Click to warp!");
-        assertEquals("galatea", names("/warp ").getFirst());
+        menu("fast_travel", "Moonglade Marsh - Spawn", "/warp moonglade", "Right-Click to warp!");
+        // Both words of the one unlocked place come first.
+        assertEquals(List.of("galatea", "moonglade"), names("/warp ").subList(0, 2));
+        assertTrue(rows("/warp moonglade").getFirst().tooltip().orElseThrow().contains("Unlocked"));
         var epic = rows("/warp da").getFirst();
         assertTrue(epic.dim());
         assertTrue(epic.tooltip().orElseThrow().contains("Epic scroll (MVP+)"));
@@ -124,10 +126,14 @@ class CompletionEngineTest {
     void contactsAndNames() {
         assertEquals("ahone", names("/call aho").getFirst());
         assertEquals(Optional.of("Captain Ahone"), rows("/call aho").getFirst().tooltip());
-        menu("contacts", "Captain Ahone");
+        menu("contacts", "Captain Ahone", "Right-click to manage!", "Left-click to call!");
         assertEquals("ahone", names("/call ").getFirst(), "the player's own contacts first, by the name that works");
         assertFalse(names("/call ").contains("captain ahone"));
-        menu("contacts", "Newcomer");
+        for (String button : List.of("Abiphone Minigames", "Contacts Directory", "Search")) {
+            menu("contacts", button, "Click to open!");
+            assertFalse(names("/call ").contains(button.toLowerCase(java.util.Locale.ROOT)));
+        }
+        menu("contacts", "Newcomer", "Right-click to manage!", "Left-click to call!");
         engine.sent("call Jacob", on);
         assertEquals(List.of("jacob", "ahone", "newcomer"), names("/call ").subList(0, 3));
         learner.tab(new TabList(List.of("[23] [MVP+] Steve", "[VIP] Self"), List.of(), List.of()));
@@ -289,7 +295,7 @@ class CompletionEngineTest {
     @Test
     void switchesAndLimit() {
         var off = new Options(true, false, false, false, false, false, false, 10);
-        menu("contacts", "Maddox");
+        menu("contacts", "Maddox", "Right-click to manage!", "Left-click to call!");
         for (String text : List.of("/warp ", "/bz ", "/call ", "/party ")) {
             assertTrue(engine.complete(text, text.length(), off).isEmpty());
         }

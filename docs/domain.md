@@ -186,9 +186,9 @@ The standalone item decoder uses the declared expressions because it has no sess
 | `chat.fold.sacks` | SkyHanni SackApi.kt | matched | Kept wording |
 | `autocomplete.player` | SkyHanni AdvancedPlayerList.kt | matched | Kept wording |
 | `autocomplete.stored` | SkyHanni SackApi.kt | fixed | Capture the full compact amount |
-| `autocomplete.warp` | no reference | no reference | Record in `menus` |
-| `autocomplete.lock` | no reference | no reference | Record in `menus` |
-| `autocomplete.control` | no reference | no reference | Record in `menus` |
+| `autocomplete.warp` | live recording 2026-12-14 | matched | Seen on every page of Fast Travel |
+| `autocomplete.lock` | live recording 2026-12-14 | matched | `Click to warp!`, `Warp not unlocked!` |
+| `autocomplete.callable` | live recording 2026-12-17 | matched | Replaces a list of guessed phone buttons |
 | `chat.sacks.summary` | SBO Pickuplog.kt, Skyblocker SackMessagePrice.java, SkyHanni SackApi.kt | matched | Kept wording |
 | `chat.sacks.hover_row` | SkyHanni SackApi.kt | matched | Kept wording |
 | `chat.sacks.hover_more` | SkyHanni SackApi.kt | matched | Kept wording |

@@ -80,6 +80,17 @@ Rounds 12 and 13 of the rival gaps (PR 1443): [garden, foraging, mining](r5-riv1
 Bazaar order lines missed the `[Bazaar] ` in front, "This menu has been throttled!" stayed in chat, `/warp safari` was on
 the wrong island, pest and Bal shards had no price, and another player's Personal Vault counted as your own.
 
+## Sixth round (2026-12-25)
+
+[Dungeons](r6-dun.md) (PRs 1450, 1459, 1473), the batch of PR 1469 ([combat to foraging](r6-fight.md),
+[items to world](r6-items.md), [everyday and engine](r6-every.md)) and rounds 14 and 15 of the rival gaps (PR 1476:
+[combat to mining](r7-rvc.md), [items and everyday](r7-rvi.md), [garden, world, engine](r7-rvw.md)). Wrong live, most
+players first: Bazaar group lists such as "Mining ➜ Coal" counted as the product's own page, gemstones were missed by pins
+and the order guard, some warp keys left a cocooned rare mob without asking, the "no spade particles" hint came beside a known
+burrow, Maxor's crystals are announced in a subtitle and not in chat, and `tab:` tasks never read a section's header.
+Not compared again, because the mods are not in `sources/`: the Kuudra and Ichor Pool texts from Athen and IQ, and
+`contacts.tsv`.
+
 ## Lessons
 
 - A menu can arrive over two ticks. Ask `MenuChanged.contentsArrived()`, which capture now holds back until it is whole.

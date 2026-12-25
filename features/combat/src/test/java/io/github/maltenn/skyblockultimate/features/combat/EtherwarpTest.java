@@ -181,7 +181,16 @@ class EtherwarpTest {
         assertEquals(11, asked[0]);
         assertEquals(1, shapes().size());
         assertEquals("", state());
+        asked[0] = 0;
         equip(Map.of("id", "HYPERION"));
+        equip(Map.of("id", "HYPERION", "ability_scroll", List.of("SHADOW_WARP_SCROLL")));
+        assertEquals(0, asked[0], "without all three scrolls it does not teleport");
+        assertTrue(shapes().isEmpty());
+        equip(Map.of("id", "HYPERION", "ability_scroll",
+                List.of("IMPLOSION_SCROLL", "SHADOW_WARP_SCROLL", "WITHER_SHIELD_SCROLL")));
+        assertEquals(10, asked[0]);
+        asked[0] = 0;
+        equip(Map.of("id", "VALKYRIE", "ability_scroll", List.of("ULTIMATE_WITHER_SCROLL")));
         assertEquals(10, asked[0]);
         equip(Map.of("id", "DIRT"));
         assertTrue(shapes().isEmpty());

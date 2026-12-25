@@ -16,13 +16,16 @@ import java.util.Set;
 import java.util.TreeMap;
 
 public final class CompletionLearner {
-    /** The "/warp <name>" lore line of a Fast Travel item. Source: no reference; UNVERIFIED */
+    /** The "/warp <name>" lore line of a Fast Travel item. Source: live recording 2026-12-14; OBSERVED */
     private static final TextPattern WARP = TextPattern.of("autocomplete.warp",
-            "(?i).*?/warp +(?<warp>[a-z_]+)\\b.*", "Command: /warp garden", "/warp hub");
-    /** Whether a Fast Travel item is unlocked, from its lore. Source: no reference; UNVERIFIED */
+            "(?i).*?/warp +(?<warp>[a-z_]+)\\b.*", "/warp hub", "/warp dungeon_hub");
+    /**
+     * Whether a Fast Travel item is unlocked, from its lore. Source: live recording 2026-12-14 ("Click to warp!",
+     * "Right-Click to warp!", "Warp not unlocked!"; the other words are guesses); OBSERVED
+     */
     private static final TextPattern LOCK = TextPattern.of("autocomplete.lock",
             "(?i).*?\\b(?:(?<locked>locked|not unlocked|haven't unlocked|requires? .+scroll)|unlocked|click to (?:warp|travel))\\b.*",
-            "Locked!", "Click to warp!", "Unlocked", "You haven't unlocked this scroll!");
+            "Click to warp!", "Right-Click to warp!", "Warp not unlocked!");
     /** A Players column line of the tab list: level, rank, name, emblems. Source: SkyHanni AdvancedPlayerList.kt; OBSERVED */
     private static final TextPattern PLAYER = TextPattern.of("autocomplete.player",
             "\\s*(?:\\[[^]]+\\]\\s*|\\p{S}\\s*)*(?<player>[a-zA-Z0-9_]{1,16})(?:\\s+.*)?",
@@ -32,17 +35,20 @@ public final class CompletionLearner {
     private static final TextPattern STORED = TextPattern.of("autocomplete.stored",
             "(?i)\\s*(?:Stored|Amount): +(?<amount>[0-9,]+(?:\\.\\d+)?[kKmMbB]?).*", "Stored: 1,024/20,160", "Amount: 0",
             "Stored: 1.5M/2B", "Stored: 28,183/60.5k", "Stored: 0/60.5k", " Amount: 5,968");
-    /** Abiphone menu controls that are not contacts. Source: SkyHanni SnakeGame.kt ("Snake" only); UNVERIFIED */
-    private static final TextPattern CONTROL = TextPattern.of("autocomplete.control",
-            "(?i)(?:Close|Go Back|Next Page|Previous Page|Sort.*|Filter.*|Search.*|Contacts Directory|Settings|Do Not Disturb|Speed Dial|Snake|Tic Tac Toe|Not Added.*|.*not in your contacts.*)",
-            "Close", "Go Back", "Not Added", "Sort by Name", "Snake");
+    /**
+     * The lore line that only somebody you can call has. The phone's buttons (Sort, Search, Contacts Directory,
+     * Abiphone Minigames) lack it. Source: live recording 2026-12-17 (Abiphone XIII Jade); OBSERVED
+     */
+    private static final TextPattern CALLABLE = TextPattern.of("autocomplete.callable", "Left-click to call!",
+            "Left-click to call!");
     private static final List<TextPattern> CHANNELS = List.of(ChatPatterns.PRIVATE_FROM, ChatPatterns.PRIVATE_TO,
             ChatPatterns.PARTY, ChatPatterns.COOP, ChatPatterns.GUILD, ChatPatterns.OFFICER);
 
     public static void register(PatternCatalog catalog) {
         catalog.observed("SkyHanni AdvancedPlayerList.kt", PLAYER);
         catalog.observed("SkyHanni SackApi.kt", STORED);
-        catalog.unverified(WARP, LOCK, CONTROL);
+        catalog.observed("live recording 2026-12-14", WARP, LOCK);
+        catalog.observed("live recording 2026-12-17", CALLABLE);
         SocialBook.register(catalog);
     }
 
@@ -91,8 +97,7 @@ public final class CompletionLearner {
             if (name.isEmpty()) continue;
             switch (menu.type()) {
                 case "contacts" -> {
-                    var control = patterns.compiled(CONTROL);
-                    if (!control.matcher(name).matches() && item.lore().stream().noneMatch(control.asMatchPredicate())) {
+                    if (item.lore().stream().anyMatch(patterns.compiled(CALLABLE).asMatchPredicate())) {
                         contacts.add(name.toLowerCase(Locale.ROOT));
                     }
                 }

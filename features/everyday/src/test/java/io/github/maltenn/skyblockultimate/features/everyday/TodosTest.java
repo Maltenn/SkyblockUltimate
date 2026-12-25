@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -241,6 +242,26 @@ class TodosTest {
         game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY,
                 Stream.of("Info", "Quests:", " Aranya: DONE").map(GameText::of).toList()));
         assertTrue(fields.stream().anyMatch(data -> "tab".equals(data.get("source"))), fields.toString());
+    }
+
+    /** Many sections are only a header, and both places lose their icons (live recording 2026-12-14). */
+    @Test void aTabHeaderCountsAndIconsDoNotMatter() {
+        Consumer<String> tab = event -> game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY,
+                Stream.of("Info", "Area: Hub", " Gems: 298", event).map(GameText::of).toList()));
+        Consumer<String> side = area -> game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),
+                List.of(GameText.of("Late Winter 1st"), GameText.of(" \uE067 " + area))));
+        tab.accept("Event: Harvest Feast");
+        side.accept("Village");
+        advance(4);
+        edit("add feast Feast");
+        edit("chat feast tab: Event: Spooky");
+        edit("add mine Mine");
+        edit("chat mine sidebar: \uE067 Coal Mine");
+        assertTrue(fields.isEmpty());
+        tab.accept("Event: Spooky Festival");
+        assertEquals("tab", fields.getLast().get("source"));
+        side.accept("Coal Mine");
+        assertTrue(fields.stream().anyMatch(data -> "sidebar".equals(data.get("source"))), fields.toString());
     }
 
     @Test void resetsAndFallback() {

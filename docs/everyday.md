@@ -1310,8 +1310,8 @@ sending `/pickupstash` clears the amounts until the next reminder. The `items` s
 
 **Live check pending.** Record Hypixel's command tree, any red arguments and server suggestions
 to merge. Check names versus IDs, spaces and amount placement for `/bz` and `/gfs`, IDs for
-`/viewrecipe` and name spelling for `/call`. Capture locked and unlocked Fast Travel lore,
-Abiphone item names, sack menu titles and stored counts, and tab player levels and ranks.
+`/viewrecipe` and name spelling for `/call`. Capture sack menu titles and stored counts, and tab player
+levels and ranks.
 Check `/f list` and `/g list` teach the names, and which of the subcommands Hypixel already suggests by itself.
 For `/viewstash`, check both words and that opening the stash
 clears the amount (menu title `View Stash`).
@@ -3265,7 +3265,8 @@ After `/sbu todo`, use these commands.
   `chat <id> <text>` looks for at least three characters anywhere in a line, ignoring
   `[SBU]` lines. `*` stands for anything in between and ` | ` separates texts of which one is enough. Both field values and chat ignore case. Each replaces the other. `off <id>`
   returns to manual completion.
-  Start the text with `sidebar:`, `tab:` or `bar:` to read the sidebar, a tab list section (its heading too) or the line over the
+  Start the text with `sidebar:`, `tab:` or `bar:` to read the sidebar, a tab list section (its first
+  line too, such as `Event: Harvest Feast`) or the line over the
   hotbar instead: `/sbu todo chat boss sidebar: Boss slain`. Such text stays on screen, so it counts once, when it
   appears. What is already there in the first three seconds after a start or a warp is only noted, never counted.
 - `template` lists packs. `template mining` adds Fetchur, `template dungeons` adds dungeon runs,

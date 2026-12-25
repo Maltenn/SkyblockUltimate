@@ -343,11 +343,11 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.combat.kuudra_run_start` | observed | `Okay adventurers, I will go and fish up Kuudra!` · Odin KuudraUtils.kt and SupplyHelper.kt runStartRegex · Record `kuudra` |
 | `chat.combat.extreme_focus` | observed | `Used Extreme Focus! (1200 Mana)` · Odin Misc.kt endStoneRegex · Record `kuudra` |
 | `chat.combat.kuudra_cannonball` | observed | `You purchased Human Cannonball!` · Athen StunHelper.kt, IQ KuudraStunTracker.java · Record `kuudra` |
-| `chat.combat.ability_hit` | observed | `Your Implosion hit 3 enemies for 1,234,567.8 damage.`, `Your Spirit Sceptre hit 1 enemy for 47,253.4 damage.` · Skyblocker ImplosionFilter.java · Same line as `chat.filter.ability_damage` |
+| `chat.combat.ability_hit` | observed | `Your Implosion hit 7 enemies for 4,452,817.4 damage.`, `Your Spirit Sceptre hit 1 enemy for 47,253.4 damage.` · Skyblocker ImplosionFilterTest.java, SpiritSceptreFilterTest.java · Same line as `chat.filter.ability_damage` |
 | `chat.combat.ichor_cast` | observed | `Casting Spell: Ichor Pool!` · Athen IchorPool.kt, IQ AbilityAnnounceFeature.java · Record `kuudra` |
 | `chat.combat.ichor_party` | observed | `Party > [MVP+] Alex: Ichor pool casted at -101 79 -106` · Athen IchorPool.kt · Read in Kuudra only |
 | `chat.combat.kuudra_fuel_recovered` | observed | `[MVP+] Alex recovered a Fuel Cell and charged the Ballista! (40%)` · Athen KuudraBreakdown.kt · Record `kuudra` |
-| `chat.combat.kuudra_death` | observed | ` ☠ Alex was killed by Kuudra Follower and became a ghost.`, ` ☠ You were killed by Kuudra Follower.` · Athen KuudraAPI.kt deathRegex · Record `kuudra` |
+| `chat.combat.kuudra_death` | observed | ` ☠ Alex was killed by Kuudra Follower.`, ` ☠ You were killed by Kuudra Follower.` · SkyHanni PlayerDeathManager.kt, live recording 2026-12-17 · Record `kuudra` |
 | `title.combat.kuudra_cannon_count` | observed | `3`, `2`, `1` as title or subtitle, read only after the purchase line · IQ EatenTimerWidget.java · Record `kuudra` |
 | `chat.combat.kuudra_pre_window` | observed | `Head over to the main platform, I will join you when I get a bite!` · Odin NoPre.kt preRegex · Record `kuudra` |
 | `chat.combat.kuudra_crates_fell` | observed | `Not again!` · Odin NoPre.kt startRegex · Record `kuudra` |
@@ -582,11 +582,11 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.sack` | observed | SkyHanni SackApi.kt / SBO DianaState.kt · `Large Mining Sack`, `Sack of Sacks` |
 | `menu.items.sack_of_sacks` | observed | SkyHanni HideNotClickableItemsFeature.kt and SackApi.kt / SBO DianaState.kt via `menu.sack` · `Sack of Sacks` |
 | `menu.items.sack_opens` | verified | live recording 2026-12-14 (every sack in the Sack of Sacks) · `Right Click to open!` |
-| `autocomplete.warp` | unverified | no reference · `Command: /warp garden` |
-| `autocomplete.lock` | unverified | no reference · `Locked!`, `Click to warp!` |
+| `autocomplete.warp` | observed | live recording 2026-12-14 · `/warp dungeon_hub` |
+| `autocomplete.lock` | observed | live recording 2026-12-14 · `Click to warp!`, `Warp not unlocked!` |
 | `autocomplete.player` | observed | SkyHanni AdvancedPlayerList.kt · `[123] [MVP+] Name` |
 | `autocomplete.stored` | observed | SkyHanni SackApi.kt · `Stored: 1,024/20,160` |
-| `autocomplete.control` | unverified | no reference · `Go Back`, `Not Added` |
+| `autocomplete.callable` | observed | live recording 2026-12-17 · `Left-click to call!` |
 | `autocomplete.friend_added` | observed | SkyHanni FriendApi.kt · `You are now friends with [MVP+] Throwpo` |
 | `autocomplete.friend_removed` | observed | SkyHanni FriendApi.kt · `You removed [MVP+] Throwpo from your friends list!` |
 | `autocomplete.friend_request` | observed | Skysoft ChatTabMessageRouter.kt (wording only) · `Friend request from [VIP] Name` |
@@ -2611,7 +2611,7 @@ domain catalogue and are not remotely correctable yet.
 | `menu.slot_label.bingo_done` | observed | `GOAL REACHED` · SkyHanni ItemDisplayOverlayFeatures.kt |
 | `menu.slot_label.bingo_rank` | observed | `You were the 3rd to` (rank made up) · SkyHanni ItemDisplayOverlayFeatures.kt |
 | `item.slot_label.toolkit` | observed | `Part of a Toolkit!` · Skyblocker HuntingToolkitIndicatorAdder.java |
-| `item.slot_label.accessory_counter` | verified | live recording 2026-12-14 (Accessory Bag) · `Counter: 184,726`, `Charge: 150,000 Thunder`, `Relics Found: 11/28` |
+| `item.slot_label.accessory_counter` | verified | live recording 2026-12-14 (Accessory Bag) · `Counter: 123,456`, `Charge: 200,000 Thunder`, `Relics Found: 7/28` |
 | `menu.slot_label.brew_idle` | observed | any name with ` or ` (the examples are made up) · SkyHanni BrewingStandOverlay.kt |
 | `menu.slot_label.brew_time` | unverified | no reference · `12s`, `Brewing... 12s`, `Time Left: 1m 5s`. Playtest `brewing`. |
 | `chat.prompt.options` | observed | SkyHanni TrevorFeatures.kt, CarnivalQuickStart.kt · Click or select an option followed by two or more bracketed `choices`, separated by spaces or dashes or one a line behind an arrow. |

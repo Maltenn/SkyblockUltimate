@@ -234,7 +234,7 @@ final class SpadeGuesser {
     private int silentCasts;
     private boolean digging;
 
-    /** Runs when three casts in a row, each given its full time, left no trail at all. */
+    /** Runs when three casts without a known burrow, each given its full time, left no trail at all. */
     void onSilent(Runnable listener) { silent = listener; }
 
     /** The other blocks the arrow of this stop may point at, at most twelve. */
@@ -270,9 +270,12 @@ final class SpadeGuesser {
     void refresh(List<Burrow> known, Vec3 player, long since, long now) {
         if (dust != null && shape.finished(now)) closeDust();
         if (trail != null && trail.finished(now)) {
-            boolean none = trail.count() == 0 && !digging;
+            // The spade shows nothing while a burrow it could point at is close (SkyHanni DianaFixChat.kt), nor for a dig.
+            boolean open = guess == null && parked.isEmpty() && known.isEmpty() && !digging;
+            if (trail.count() > 0) silentCasts = 0;
+            else if (open) silentCasts++;
             close();
-            if (none && ++silentCasts == 3) silent.run();
+            if (open && silentCasts == 3) silent.run();
         }
         previous = since < 0 ? null : position.look()
                 .map(view -> TrailFit.lookFromAngles(view.yaw(), view.pitch())).orElse(null);
