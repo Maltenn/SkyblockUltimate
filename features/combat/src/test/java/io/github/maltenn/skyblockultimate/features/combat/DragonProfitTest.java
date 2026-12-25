@@ -247,6 +247,17 @@ class DragonProfitTest {
         game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, lines));
     }
 
+    @Test void theOwnRoundedRowIsNobodyElse() {
+        chat(EYE, SPAWN);
+        fight(" Me: 7.4M❤", " Other: 3M❤", " Third: 457k❤");
+        board("Dragon's Nest", "Dragon HP: 14,659,354 ❤", "Your Damage: 7,351,234.6");
+        assertEquals(1L, values.get(FIGHT_PLACE).orElseThrow());
+        assertEquals(DragonWeight.of(1, 1, 7_351_234.6, 7_351_234.6).total(), values.get(FIGHT_WEIGHT).orElseThrow());
+        board("Dragon's Nest", "Dragon HP: 14,659,354 ❤", "Your Damage: 7,351,235");
+        fight(" Other: 7.6M❤", " Me: 7.4M❤", " Third: 457k❤");
+        assertEquals(2L, values.get(FIGHT_PLACE).orElseThrow());
+    }
+
     @Test void theDamageListGivesThePlaceDuringTheFight() {
         chat(EYE, SPAWN);
         fight(" JamBeastie: 7.4M❤", " Other: 3M❤", " Third: 457k❤");

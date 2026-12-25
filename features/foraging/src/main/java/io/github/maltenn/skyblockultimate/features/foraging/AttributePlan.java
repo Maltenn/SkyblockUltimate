@@ -16,7 +16,7 @@ record AttributePlan(Map<String, Row> byId, List<Row> ranked, List<String> unpri
         long buyNext() { return buy(entry.need()); }
         long buyMax() { return buy(entry.toMax()); }
         /** Nothing left to buy for the next level, though it is not all in the box yet. */
-        boolean waiting() { return !ready() && buyNext() == 0; }
+        boolean waiting() { return entry.need() > 0 && !ready() && buyNext() == 0; }
         long costNext() { return cost(buyNext()); }
         long costMax() { return cost(buyMax()); }
         private long cost(long n) { return n < 0 || unit <= 0 ? -1 : Math.round(n * unit); }
