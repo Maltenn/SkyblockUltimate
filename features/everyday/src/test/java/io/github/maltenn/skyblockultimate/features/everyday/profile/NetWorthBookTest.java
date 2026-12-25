@@ -118,6 +118,28 @@ class NetWorthBookTest {
         assertNull(book.holdings().get(STORAGE), "emptied");
     }
 
+    @Test void theVaultAndTheBagsCountOnTheirOwn() {
+        var book = new NetWorthBook(new FixedPrices());
+        Pricer ten = s -> OptionalDouble.of(10);
+        var one = new StorageStock.Entry("GEM", Optional.empty(), "Gem", 1, false);
+        assertTrue(book.value("items.storage_stock", new StorageStock(List.of(storage("ender_chest", 1, 10, one),
+                storage("personal_vault", 1, 10, one), storage("rift_storage", 1, 10, one))), 20));
+        assertEquals(20, NetWorth.compute(book.holdings(), ten, false, true, 5).total(), "the vault is not page one");
+        var bait = NetWorthTest.item("BAIT", null, List.of(), Map.of());
+        assertTrue(book.menu(page("quiver", "1/1", bait), 30));
+        for (String title : List.of("Fishing Bag", "(1/2) Potion Bag", "(2/2) Potion Bag")) {
+            var menu = new Menu("", title, Optional.empty(), 54, page("x", "1/1", bait).menu().orElseThrow().items());
+            assertTrue(book.menu(new MenuContents(Optional.of(menu), List.of(bait)), 30), title);
+        }
+        assertFalse(book.menu(page("", "1/1", bait), 30));
+        assertEquals(2, book.holdings().get(POTION_BAG).items().size());
+        assertTrue(book.value("items.essence_owned", Map.of("Wither", 5L, "Ice", 0L), 40));
+        assertFalse(book.value("items.essence_owned", Map.of("Wither", 5L), 400_000));
+        assertEquals("ESSENCE_WITHER", book.holdings().get(ESSENCE).items().getFirst().key());
+        assertTrue(book.value("foraging.box_value", 700L, 40));
+        assertEquals(20 + 40 + 50 + 700, NetWorth.compute(book.holdings(), ten, false, true, 5).total());
+    }
+
     @Test void codecAndBadData() {
         var prices = new FixedPrices();
         var book = new NetWorthBook(prices);

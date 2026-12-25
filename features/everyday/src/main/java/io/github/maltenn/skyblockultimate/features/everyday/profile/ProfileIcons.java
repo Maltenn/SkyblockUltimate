@@ -29,7 +29,8 @@ final class ProfileIcons {
             Map.entry("archer", "bow"), Map.entry("tank", "leather_chestplate"),
             Map.entry("equipment", "gold_nugget"), Map.entry("armor", "diamond_chestplate"),
             Map.entry("accessories", "emerald"), Map.entry("pets", "bone"), Map.entry("storage", "ender_chest"),
-            Map.entry("museum", "painting"), Map.entry("back", "arrow"), Map.entry("close", "barrier"), Map.entry("accessory", "emerald"));
+            Map.entry("museum", "painting"), Map.entry("quiver", "arrow"), Map.entry("fishing_bag", "fishing_rod"),
+            Map.entry("potion_bag", "potion"), Map.entry("essence", "nether_star"), Map.entry("shards", "lead"), Map.entry("back", "arrow"), Map.entry("close", "barrier"), Map.entry("accessory", "emerald"));
 
     /** The item's own picture, with a plain one by its type for while the item list is not there. */
     static String of(String skyblockId, String type) {
