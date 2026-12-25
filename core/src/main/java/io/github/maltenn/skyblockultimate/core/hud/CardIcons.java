@@ -119,6 +119,7 @@ public final class CardIcons {
             Map.entry("everyday.chat_confirm", new Icon("minecraft:oak_sign", 0xC98D4E)),
             Map.entry("everyday.collection_banner", new Icon("minecraft:knowledge_book", 0xF0C541)),
             Map.entry("everyday.coin_tracker", new Icon(Ui.COIN, 0xF0C541)),
+            Map.entry("everyday.collection_pins", new Icon("minecraft:spyglass", 0xF0C541)),
             Map.entry("items.shop_upgrades", new Icon("minecraft:emerald", 0x5EE07A)),
             Map.entry("everyday.bank_interest", new Icon("minecraft:gold_block", 0xF0C541)),
             Map.entry("everyday.collections", new Icon("minecraft:painting", 0x9ECE6A)),

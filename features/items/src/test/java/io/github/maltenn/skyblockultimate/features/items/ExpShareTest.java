@@ -12,7 +12,9 @@ import io.github.maltenn.skyblockultimate.api.skyblock.AttributeLevels;
 import io.github.maltenn.skyblockultimate.api.skyblock.Election;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkillXpGained;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
 import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
@@ -45,9 +47,11 @@ class ExpShareTest {
     private final List<Map<String, Object>> changes = new ArrayList<>();
     private ReplayHarness game;
     private Values values;
+    private long now = 12345;
+    private static final ValueKey<String> ACTIVE_NAME = ValueKey.of("pet.name", String.class);
 
     @BeforeEach void start(@TempDir Path folder) {
-        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(12345),
+        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         values = game.session().values();
         game.services().triggers().listenAll((id, fields) -> {
@@ -211,6 +215,67 @@ class ExpShareTest {
         attrs.clear();
         assertTrue(values.get(RATE).isEmpty());
         assertEquals("at least 37%", view().rate(view().rows().getFirst().tenths()));
+    }
+
+    private static SkyblockItem pet(String type, double exp) {
+        return ItemReader.read(Map.of("id", "PET", "petInfo", Map.of("type", type, "tier", "LEGENDARY", "exp", exp,
+                "heldItem", "PET_ITEM_EXP_SHARE")), "[Lvl 5] " + type.charAt(0) + type.substring(1).toLowerCase(),
+                List.of(), 1).orElseThrow();
+    }
+
+    /** One look at the menu with a Lion of this much XP. */
+    private String look(double exp) {
+        var menu = new Menu("exp_sharing", "Exp Sharing", Optional.empty(), 54, List.of(cell(30, "PET", LION),
+                cell(31, null, EMPTY), cell(32, null, EMPTY)));
+        game.services().menuPanels().update(new MenuContents(Optional.of(menu), List.of(pet("LION", exp))),
+                Themes.MODERN, new ElementLayout(new FixedWidthMeasurer()));
+        return view().card(true, true).toString();
+    }
+
+    private void forage(int times) {
+        for (int i = 0; i < times; i++) {
+            now += 1000;
+            game.kernel().events().post(new SkillXpGained("Foraging", 1000, java.util.OptionalDouble.empty(),
+                    java.util.OptionalDouble.empty(), java.util.OptionalDouble.empty()));
+        }
+        game.ticks(120);
+    }
+
+    @Test void sharedXpIsWorkedOutThenCorrectedByTheMenu() {
+        mayor(false, false);
+        values.publish(ATTR).set(attribute(false));
+        menu("Your Skills", "Taming 50");
+        look(10_000);
+        forage(5);
+        assertTrue(values.get(PER_HOUR).isEmpty(), "no active pet, no share");
+        values.publish(ACTIVE_NAME).set("Monkey");
+        forage(40);
+        // 1000 a second to a foraging pet, half more from Taming, a quarter of it shared.
+        assertEquals(1_350_000, values.get(PER_HOUR).orElseThrow(), 60_000);
+        assertTrue(view().card(false, true).toString().contains("~"), "nothing confirmed it yet");
+        // 40 times 375 were expected. The menu shows half as much again.
+        String card = look(10_000 + 22_500);
+        assertTrue(card.contains("+22.5k XP"), card);
+        forage(40);
+        assertFalse(view().card(false, true).toString().contains("~"));
+        assertEquals("1.5", game.services().trackers().tracker(io.github.maltenn.skyblockultimate.api.Id.of(
+                "items.exp_share")).label("correction").orElseThrow());
+        warp(1);
+        assertFalse(view().rows().getFirst().flow().rough());
+        game.election(Optional.of(new Election.Snapshot("Diana", "", List.of(new Election.Perk("Pet XP Buff", "")),
+                Optional.empty(), 1, Instant.EPOCH, List.of(), false)));
+        assertTrue(view().rows().getFirst().flow().rough(), "Diana's own pet XP is learned apart");
+    }
+
+    @Test void worthOfSkillXp() {
+        assertEquals(1.5, ExpShareMeter.worth("Mining", "Mining").orElseThrow());
+        assertEquals(0.5, ExpShareMeter.worth("Combat", "Fishing").orElseThrow());
+        assertEquals(1 / 3.0, ExpShareMeter.worth("Mining", "Combat").orElseThrow());
+        assertEquals(1 / 12.0, ExpShareMeter.worth("Mining", "Alchemy").orElseThrow());
+        assertEquals(1.0, ExpShareMeter.worth("All", "Combat").orElseThrow());
+        assertTrue(ExpShareMeter.worth("Mining", "Carpentry").isEmpty());
+        assertEquals(Optional.of("Mining"), ExpShareMeter.skill("Mithril Golem"));
+        assertEquals(Optional.empty(), ExpShareMeter.skill("Unheard Of"));
     }
 
     private static AttributeLevels attribute(boolean enabled) {

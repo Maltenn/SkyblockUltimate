@@ -31,11 +31,12 @@ class StorageCodecTest {
                 new Slot(3, "minecraft:bone", Optional.of("PET"), 1, "Bee", true,
                         Optional.of(new StoragePage.Details("BEE;4", Optional.of("abc"))),
                         List.of("§6Bee", "", "§7Grants §a+5 | more\\", "§8* Soulbound *")),
-                new Slot(5, "minecraft:bone", Optional.of("PET"), 1, "Cow", false,
+                new Slot(5, "minecraft:bone", Optional.of("PET"), 1, "Cow", false, true,
                         Optional.of(new StoragePage.Details("COW;1", Optional.empty())), List.of("Cow"))), 9);
         assertEquals(full, StorageCodec.decode(id, StorageCodec.encode(full)).orElseThrow());
         assertEquals("§6Bee", full.slots().getFirst().title());
         assertEquals("PET:BEE|minecraft:bone", full.slots().getFirst().icon());
+        assertEquals("glint:PET:COW|minecraft:bone", full.slots().getLast().icon());
     }
 
     private static final String FIRST = "v1\nJumbo Backpack (Slot #4)|45|1234\n0|minecraft:stone||1|\n"

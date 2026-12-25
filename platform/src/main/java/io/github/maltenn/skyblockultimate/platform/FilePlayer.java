@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform;
 
+import io.github.maltenn.skyblockultimate.core.sound.Mp3;
 import java.io.BufferedInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -160,6 +161,10 @@ final class FilePlayer {
                     }
                     throw new IOException("Clip too long");
                 }
+            }
+            if (path.toString().toLowerCase(Locale.ROOT).endsWith(".mp3")) {
+                var clip = Mp3.decode(input.readNBytes(4 * 1024 * 1024), LIMIT);
+                return new Pcm(new AudioFormat(clip.rate(), 16, clip.channels(), true, false), clip.samples());
             }
             try (var wav = AudioSystem.getAudioInputStream(input)) {
                 var source = wav.getFormat();

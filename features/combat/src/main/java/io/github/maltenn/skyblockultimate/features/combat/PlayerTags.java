@@ -6,6 +6,8 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
+import io.github.maltenn.skyblockultimate.api.text.ChatSenderPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.*;
@@ -18,6 +20,8 @@ import java.util.*;
 public final class PlayerTags implements Feature {
     public static final Setting<String> ENTRIES = Setting.text("combat.player_tags.entries", "").main();
     public static final Setting<Boolean> HIGHLIGHT = Setting.toggle("combat.player_tags.highlight", true);
+    public static final Setting<Boolean> TAB = Setting.toggle("combat.player_tags.tab", true);
+    public static final Setting<Boolean> CHAT = Setting.toggle("combat.player_tags.chat", true);
     public static final Setting<Boolean> LOBBY_ALERT = Setting.toggle("combat.player_tags.lobby_alert", false);
     public static final Setting<Boolean> PARTY = Setting.toggle("combat.player_tags.party", false);
     public static final Setting<String> PARTY_COLOUR = Setting.choice("combat.player_tags.party_colour",
@@ -37,7 +41,10 @@ public final class PlayerTags implements Feature {
     private Mobs mobs;
     private SkyblockState state;
     private PlayerTagBook book;
-    private NameTagText.Handle handle;
+    private NameTagText.Handle handle, tab;
+    private Subscription chat;
+    /** What each tab row gets, kept while neither the tags nor the lobby change. */
+    private final Map<String, Optional<Span>> tabMarks = new HashMap<>();
     private WorldShapes.Handle shapes;
     private Subscription need, watch, poll;
     private ValuePublisher<Long> count, nearby;
@@ -100,6 +107,8 @@ public final class PlayerTags implements Feature {
             highlight = value;
             if (watch != null) update();
         }));
+        context.own(settings.onChange(TAB, ignored -> syncMarks()));
+        context.own(settings.onChange(CHAT, ignored -> syncMarks()));
         context.own(settings.onChange(LOBBY_ALERT, ignored -> alerts()));
         highlight = settings.get(HIGHLIGHT);
         configure(settings.get(ENTRIES));
@@ -142,7 +151,53 @@ public final class PlayerTags implements Feature {
         } else {
             handle.refresh();
         }
+        syncMarks();
         syncBodies();
+    }
+
+    private void syncMarks() {
+        tabMarks.clear();
+        boolean rows = total > 0 && settings.get(TAB), lines = total > 0 && settings.get(CHAT);
+        if (rows && tab == null) tab = context.service(NameTagText.class).addTab(context.featureId(), this::tabMark);
+        else if (!rows && tab != null) {
+            tab.close();
+            tab = null;
+        }
+        if (lines && chat == null) chat = context.service(ChatFilter.class).add(context.featureId(), this::chatMark);
+        else if (!lines && chat != null) {
+            chat.close();
+            chat = null;
+        }
+    }
+
+    /** Asked while the list is drawn. */
+    private Optional<Span> tabMark(String row) {
+        var known = tabMarks.get(row);
+        if (known != null) return known;
+        if (tabMarks.size() > 400) tabMarks.clear();
+        var match = PlayerTagPatterns.PLAYER.compiled().matcher(row);
+        var entry = match.matches() ? listed(match.group("name")) : null;
+        var mark = Optional.ofNullable(entry)
+                .map(e -> new Span(e.note().isEmpty() ? "✦" : e.note(), e.rgb(), false));
+        tabMarks.put(row, mark);
+        return mark;
+    }
+
+    /** A tag by name, unless the name now belongs to somebody else. */
+    private PlayerTagBook.Entry listed(String name) {
+        var entry = book.named(name);
+        if (entry == null || entry.uuid().isEmpty()) return entry;
+        return party.uuid(name).filter(uuid -> !uuid.equals(entry.uuid())).isPresent() ? null : entry;
+    }
+
+    private ChatFilter.Decision chatMark(String line) {
+        var match = ChatSenderPatterns.sender(line);
+        if (match == null) return ChatFilter.Decision.KEEP;
+        var entry = listed(match.group("name"));
+        if (entry == null) return ChatFilter.Decision.KEEP;
+        return ChatFilter.Decision.insert(List.of(new ChatFilter.Insert(match.end("name"),
+                List.of(new ChatFilter.Span(" ✦", entry.rgb(), false)),
+                entry.note().isEmpty() ? Optional.of("Your tag") : Optional.of("Your tag: " + entry.note()))));
     }
 
     private void syncBodies() {
@@ -171,6 +226,10 @@ public final class PlayerTags implements Feature {
             handle.close();
             handle = null;
         }
+        if (tab != null) tab.close();
+        if (chat != null) chat.close();
+        tab = null;
+        chat = null;
     }
 
     private void releaseBodies() {
@@ -255,6 +314,7 @@ public final class PlayerTags implements Feature {
         last = state.tabList();
         baseline = false;
         alone = 0;
+        tabMarks.clear();
         seen.clear();
         present.clear();
         incoming.clear();

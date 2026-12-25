@@ -2,8 +2,10 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import static io.github.maltenn.skyblockultimate.features.items.ExperimentProfit.*;
 
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import io.github.maltenn.skyblockultimate.api.value.*;
+import java.time.Duration;
 import java.util.*;
 
 final class ExperimentCard {
@@ -76,6 +78,9 @@ final class ExperimentCard {
         if (profit != 0) rows.add(Ui.row("Session profit", number(profit) + source, profit > 0 ? Tone.SUCCESS : Tone.DANGER));
         amount(rows, "All time", v.get(PROFIT_TOTAL).orElse(0L), "");
         amount(rows, "Profit per attempt", v.get(PER_ATTEMPT).orElse(0L), "");
+        amount(rows, "Profit/h", v.get(PROFIT_PER_HOUR).orElse(0L), source);
+        long seconds = v.get(SECONDS_TOTAL).orElse(0L);
+        if (seconds > 0) rows.add(Ui.row("Time spent", SkyblockCalendar.countdown(Duration.ofSeconds(seconds))));
         amount(rows, "Loot", v.get(LOOT_TOTAL).orElse(0L), source);
         long coins = v.get(COSTS_TOTAL).orElse(0L), bits = v.get(BITS_TOTAL).orElse(0L);
         if (coins != 0 || bits != 0) rows.add(Ui.row("Cost", (coins == 0 ? "" : number(coins) + " coins")

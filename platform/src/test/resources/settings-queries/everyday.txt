@@ -17,6 +17,8 @@ new year cake bag > everyday.cakes
 cake reminder > everyday.cakes
 math in chat > everyday.calculator
 calculator sign > everyday.calculator
+math in gfs > everyday.calculator
+square root > everyday.calculator
 f5 skip front view > everyday.camera_views
 third person > everyday.camera_views
 carnival tickets > everyday.carnival
@@ -130,6 +132,7 @@ pet level > everyday.pet
 pet xp > everyday.pet
 item pickup > everyday.pickup_log
 what did i just pick up > everyday.pickup_log
+shards in the item log > everyday.pickup_log
 profile viewer > everyday.profile
 networth > everyday.profile
 pv > everyday.profile
@@ -175,6 +178,7 @@ tab widget > everyday.tab_widgets
 time tower > everyday.time_tower
 chocolate factory boost > everyday.time_tower
 stopwatch > everyday.timers
+lap times > everyday.timers
 countdown > everyday.timers
 to do list > everyday.todos
 daily reminder > everyday.todos
@@ -192,7 +196,9 @@ cards on a key > everyday.hud_layer
 show my inventory on screen > everyday.inventory_hud
 armor hud > everyday.inventory_hud
 custom scoreboard > everyday.scoreboard_lines
-hide scoreboard line > everyday.scoreboard_lines
+hide scoreboard lines > everyday.scoreboard_lines
+add a line to the scoreboard > everyday.scoreboard_lines
+add bank to scoreboard > everyday.scoreboard_lines
 change sidebar > everyday.scoreboard_lines
 replace words in chat > everyday.text_replace
 enchanted time clock > everyday.enchanted_clock
@@ -214,6 +220,17 @@ hide spade messages > everyday.chat_filter
 where detector finds go > everyday.chat_filter
 where spade messages go > everyday.chat_filter
 hide radio messages > everyday.chat_filter
+slayer spam in chat > everyday.chat_filter
+hide buy order setup messages > everyday.chat_filter
+hide gift messages > everyday.chat_filter
+feast chef ted spam > everyday.chat_filter
+hide jacob messages > everyday.chat_filter
+whoa slow down there > everyday.chat_filter
+slow down message > everyday.chat_filter
+hide snow cannon > everyday.chat_filter
+mining speed boost spam > everyday.chat_filter
+hide griffin burrow messages > everyday.chat_filter
+hide useless rare drops > everyday.chat_filter
 blazetekk radio spam > everyday.chat_filter
 where radio messages go > everyday.chat_filter
 century party level colors > everyday.century_guests
@@ -227,6 +244,10 @@ witches stew ingredients > everyday.witch_stew
 year of the witch stews > everyday.witch_stew
 am i standing in water > everyday.in_water
 stranded in water > everyday.in_water
+profit today > everyday.custom_profit
+hide my hand when zooming > everyday.zoom
+real time clock > everyday.local_time
+locked warp > everyday.warp_alias
 resident rabbits > everyday.hoppity_collection
 rabbit hotspot > everyday.hoppity_collection
 tree is regenerating > everyday.chat_filter

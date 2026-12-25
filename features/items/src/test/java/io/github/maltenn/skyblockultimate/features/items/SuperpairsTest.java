@@ -154,6 +154,26 @@ class SuperpairsTest {
         assertTrue(panel(-1).contains("Enough clicks for 0 of 1"));
     }
 
+    @Test void shortOfClicksTheDearestPairsComeFirst() {
+        game.prices().name("SMALL_THING", "Small Thing").name("DEAR_THING", "Dear Thing")
+                .bazaar("SMALL_THING", 10, 1_000).bazaar("DEAR_THING", 10, 5_000_000);
+        open(TITLE);
+        show(12, ANY, Map.of(10, "Small Thing", 11, "Dear Thing", 12, "36k Enchanting Exp"));
+        assertEquals("36k", mark(12).orElseThrow().text().orElseThrow());
+        show(11, "Click a second button!", Map.of(13, "Small Thing"));
+        show(10, ANY, Map.of());
+        show(9, "Click a second button!", Map.of(14, "Dear Thing"));
+        show(8, "Click a second button!", Map.of(15, "36k Enchanting Exp"));
+        show(5, ANY, Map.of());
+        String text = panel(-1);
+        assertTrue(text.contains("5M · B") && text.contains("36k XP · C"), text);
+        assertTrue(text.indexOf("Dear Thing") < text.indexOf("Small Thing"), text);
+        assertTrue(text.contains("Enough clicks for 2 of 3: take B, A"), text);
+        assertEquals(PairMarks.PAIR, mark(11).orElseThrow().highlight().orElseThrow());
+        assertEquals(PairMarks.SINGLE, mark(15).orElseThrow().highlight().orElseThrow());
+        assertTrue(panel(11).contains("Worth"), panel(11));
+    }
+
     @Test void unrelatedMenus() {
         for (String title : List.of("Superpairs ➜ Stakes", "Chest")) {
             open(title);

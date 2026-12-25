@@ -75,6 +75,11 @@ The third batch of features (PR 1441): [bank and chat](r5-par1.md), [fishing and
 taxes), Bingo goals with a tier, George's page counter in the title, an empty RNG Meter, the Demonlord's circled letters,
 two old item ids. Some examples held amounts from our recordings; they are made up now.
 
+Rounds 12 and 13 of the rival gaps (PR 1443): [garden, foraging, mining](r5-riv1.md), [items](r5-riv2.md),
+[everyday and chat](r5-riv3.md), [combat, fishing, world](r5-riv4.md). Wrong live, most players first: the filter for
+Bazaar order lines missed the `[Bazaar] ` in front, "This menu has been throttled!" stayed in chat, `/warp safari` was on
+the wrong island, pest and Bal shards had no price, and another player's Personal Vault counted as your own.
+
 ## Lessons
 
 - A menu can arrive over two ticks. Ask `MenuChanged.contentsArrived()`, which capture now holds back until it is whole.

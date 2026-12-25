@@ -159,11 +159,12 @@ public final class EditorChrome {
                     "L|Lock in place",
                     "R|Reset (Shift: all)",
                     "E|This island only",
+                    "W|Same on every island",
                     "G|Held layer",
                     "P|Preview other screens",
                     "Ctrl+Z / Y|Undo / redo",
                     "Ctrl+A|Select all",
-                    "Ctrl+C / V|Copy / paste layout",
+                    "Ctrl+C / V|Copy / paste cards",
                     "Right-click|Settings",
                     "Tab|List of cards",
                     "F1|This sheet"))
@@ -803,7 +804,8 @@ public final class EditorChrome {
 
     private List<Group> groups(HudEditor editor) {
         Map<String, List<Id>> areas = new LinkedHashMap<>();
-        for (Id id : editor.widgets()) {
+        // By id: a card whose feature was switched off and on again keeps its row.
+        for (Id id : editor.widgets().stream().sorted(Comparator.comparing(Id::toString)).toList()) {
             Id place = editor.catalog().place(id);
             if (place.equals(id)) {
                 // Cards that take turns stand together, the one the place is named after first.

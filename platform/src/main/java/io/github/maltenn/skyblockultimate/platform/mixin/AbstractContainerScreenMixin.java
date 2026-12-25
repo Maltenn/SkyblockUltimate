@@ -1,5 +1,8 @@
 package io.github.maltenn.skyblockultimate.platform.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook;
 import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
 import io.github.maltenn.skyblockultimate.platform.item.SmoothSwapHook;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -32,6 +35,12 @@ abstract class AbstractContainerScreenMixin implements ContainerStyle.Frame {
     @Shadow
     @Final
     protected int imageHeight;
+
+    /** Around the whole method: what another mod does on a close waits too when the menu stays open. */
+    @WrapMethod(method = "onClose", require = 0)
+    private void sbu$holdClose(Operation<Void> original) {
+        if (ItemGuardHook.mayClose((AbstractContainerScreen<?>) (Object) this)) original.call();
+    }
 
     @Inject(method = "extractSlots", at = @At("HEAD"), require = 0)
     private void sbu$startMoves(GuiGraphicsExtractor graphics, CallbackInfo ci) {

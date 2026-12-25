@@ -59,12 +59,6 @@ public interface PlayerPosition {
         return false;
     }
 
-    /** Your own fishing bobber, in the air too. Empty without one or without this read. */
-    @Experimental
-    default Optional<Vec3> bobber() {
-        return Optional.empty();
-    }
-
     /** Id of the biome at the player's feet, such as {@code hypixel:forest}, as the game shows it on F3.
      * Empty without a player or when it cannot be read. */
     @Experimental
@@ -72,9 +66,21 @@ public interface PlayerPosition {
         return Optional.empty();
     }
 
+    /** Your own fishing bobber, in the air too. Empty without one or without this read. */
+    @Experimental
+    default Optional<Vec3> bobber() {
+        return Optional.empty();
+    }
+
     /** Whether the player sneaks right now. */
     @Experimental
     default boolean sneaking() {
+        return false;
+    }
+
+    /** Whether the player stands on something right now. */
+    @Experimental
+    default boolean onGround() {
         return false;
     }
 

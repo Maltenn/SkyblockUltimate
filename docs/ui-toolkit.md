@@ -267,7 +267,8 @@ The page keeps nothing: after each call it reads the entries again. Parsing, lim
 | `/sbu replace edit` | `ReplaceList` | yes | yes | yes |
 | `/sbu mute` | `MuteList` | yes | no | no |
 | `/sbu words edit` | `ChatWordList` | yes | no | yes |
-| `/sbu room edit`, `/sbu waypoint edit` | marks | in the world | no | by pack |
+| `/sbu room edit` | marks | in the world | no | by pack |
+| `/sbu waypoint edit` | `WaypointsPage` | in the world | no | by route |
 
 - **Fields.** Up to seven per entry: `TEXT` (each key counts), `LINE` (counts with Enter or on leaving the
   field, for values that do harm half typed, such as a count), `CHOICE`, `SWITCH`, `ICON` (an item id with its
@@ -339,6 +340,7 @@ warnings keep their normal layout. These are ordinary format-1 contexts, so exis
 | Multi-select | Ctrl+click, box select on empty space, Ctrl+A. Group move, align (edges and centres), distribute, centre horizontally |
 | Hide, lock, reset | Delete hides or shows (hidden widgets stay visible as ghosts). Lock blocks moves. Reset per widget or for the whole scope |
 | Undo / redo | Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z. Every action is one step, a whole drag included. Escape cancels a drag without a step |
+| Copy | **Ctrl+C** copies the selected cards (the whole layout with none selected), **Ctrl+V** places them in the edited scope beside what is there. As text (`SBU-CARDS1:`) they also go to a friend. **W** gives the selected cards the same place on every island |
 | Settings | Right-click a widget opens its settings link |
 | Per context | Choose "everywhere" (base) or a context; the editor warns when the chosen context is not the current one |
 | Held layer | **G** switches the edited scope to the held layer (everywhere or this island) |

@@ -454,6 +454,7 @@ public final class MenuExtras {
         if (at.contains(graphics.mouseX(), graphics.mouseY())) {
             panels.partAt(graphics.mouseX() - at.x(), graphics.mouseY() - at.y()).ifPresent(part -> {
                 part.tip().ifPresent(tip -> showTip(graphics, tip, part.click(), at));
+                if (!part.slots().isEmpty()) outline(graphics, painter, theme, slots, part.slots());
                 if (part.card().isPresent()) drawCard(graphics, painter, theme, part, room.frame(), taken, at, minX);
             });
         }
@@ -494,6 +495,16 @@ public final class MenuExtras {
             panels.drawList().replay(target);
         }
         target.popTransform();
+    }
+
+    /** Shows which slots of the menu the row under the pointer is about. */
+    private static void outline(GuiGraphicsExtractor graphics, MinecraftPainter painter, Theme theme,
+                                List<SlotWidget> slots, List<Integer> about) {
+        graphics.nextStratum(); // over the item icons
+        for (SlotWidget slot : slots) {
+            if (slot.slot().container instanceof Inventory || !about.contains(slot.slot().index)) continue;
+            painter.strokeRect(slot.getX(), slot.getY(), SLOT + 2, SLOT + 2, 1, 0, theme.color(ThemeTokens.FOCUS_RING));
+        }
     }
 
     /** The card of the panel row under the pointer, on the other side of the menu like a slot's. */

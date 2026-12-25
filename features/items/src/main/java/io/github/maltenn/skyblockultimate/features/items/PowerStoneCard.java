@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
+import java.util.function.BiFunction;
 
 record PowerStoneCard(Map<String, Power> powers, Set<String> approximate, Power selected, String focus,
                       Power best, Double lead, Map<String, String> favorites, long learned, long total,
@@ -41,7 +42,8 @@ record PowerStoneCard(Map<String, Power> powers, Set<String> approximate, Power 
         return value == null ? "no price" : Format.coins(value) + " coins";
     }
 
-    Element panel(boolean guide) {
+    /** @param missing told each missing power's row and its name */
+    Element panel(boolean guide, BiFunction<Element, String, Element> missing) {
         List<Element> rows = new ArrayList<>();
         if (guide) {
             rows.add(Ui.row("Learned powers", learned + "/" + total));
@@ -49,7 +51,9 @@ record PowerStoneCard(Map<String, Power> powers, Set<String> approximate, Power 
                 if (sum != null) rows.add(Ui.row("All missing", coins(sum)));
                 if (cheapest != null) {
                     rows.add(Ui.hint(sum == null ? "Cheapest with a price" : "Cheapest"));
-                    rows.add(Ui.row(cheapest, coins(costs.get(cheapest)), Tone.SUCCESS));
+                    costs.entrySet().stream().sorted(Map.Entry.comparingByValue()).limit(3).forEach(power -> rows.add(missing.apply(
+                            Ui.row(power.getKey(), coins(power.getValue()), power.getKey().equals(cheapest) ? Tone.SUCCESS : Tone.NEUTRAL),
+                            power.getKey())));
                 }
             }
             return Ui.card(Ui.header("Power Stones"), rows);

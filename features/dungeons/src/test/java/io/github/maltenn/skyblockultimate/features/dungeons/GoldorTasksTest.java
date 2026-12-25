@@ -376,4 +376,30 @@ class GoldorTasksTest {
                 GameText.of(" \u23e3 The Catacombs (F7)"), GameText.of("Time Elapsed: 5s"))));
         clear();
     }
+
+    @Test
+    void melody(@TempDir Path dir) {
+        setup(dir, false);
+        chat("Party > Bob: Melody 33%");
+        chat(START);
+        tags(true);
+        assertFalse(card().contains("Melody"), "said before the phase");
+        chat("Party > [MVP+] Bob: Melody 33%");
+        assertTrue(card().contains("Melody 1/3"));
+        chat("Party > Me: Melody 67%");
+        assertFalse(card().contains("2/3"), "you see your own");
+        chat("Bob activated a lever! (1/7)");
+        assertTrue(card().contains("Melody 1/3"));
+        chat("Bob activated a terminal! (2/7)");
+        assertFalse(card().contains("Melody"));
+        chat("Party > Bob: Melody Terminal start!");
+        assertTrue(card().contains("Melody"));
+        settings.set(MELODY, false);
+        assertFalse(card().contains("Melody"));
+        settings.set(MELODY, true);
+        now += 41_000;
+        tags(true);
+        assertFalse(card().contains("Melody"));
+        chat(END);
+    }
 }

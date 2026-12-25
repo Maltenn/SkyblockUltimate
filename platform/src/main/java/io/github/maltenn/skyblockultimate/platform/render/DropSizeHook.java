@@ -85,6 +85,22 @@ public final class DropSizeHook {
         }
     }
 
+    /** A drawn item much larger than its box would vanish at the edge of the screen. */
+    public static AABB seen(ItemEntity entity, AABB box) {
+        if (scales == null) return box;
+        try {
+            Rarity rarity = cachedRarity(entity);
+            float factor = rarity == null ? 1 : scales[rarity.ordinal()];
+            if (factor <= 1.5f) return box;
+            double side = box.getXsize() * (factor - 1) / 2;
+            return new AABB(box.minX - side, box.minY, box.minZ - side,
+                    box.maxX + side, box.maxY + box.getYsize() * 2 * factor, box.maxZ + side);
+        } catch (RuntimeException | LinkageError | AssertionError error) {
+            fail(error);
+            return box;
+        }
+    }
+
     static Rarity cachedRarity(ItemEntity entity) {
         int id = entity.getId();
         ItemStack stack = entity.getItem();

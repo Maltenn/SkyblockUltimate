@@ -199,6 +199,41 @@ class TuningTest {
         assertEquals(Element.EMPTY, content(values));
     }
 
+    /** Marc's recording: the first loadout uses template 2, and its own page says what that gives. */
+    @Test void loadoutsSayWhatTheirTemplateGives() {
+        var icon = item(14, "Loadout 1", "Power Stone: Itchy", "Tuning Template Slot: 2", "Favored Bait: None", "",
+                "Left-click to equip!");
+        var list = new Menu("loadouts", "(1/3) Loadouts", Optional.of("1/3"), 54, List.of(icon,
+                item(15, "Loadout 2", "Tuning Template Slot: None"),
+                item(36, "Stats Tuning", "Your Tuning Points: 167", "", "Your tuning:", "+50.1 Attack Speed", "", "Click to view!")));
+        open(list);
+        assertEquals("~+50.1 Attack Speed", values.get(BONUS).orElseThrow());
+        assertTrue(lines(14).isEmpty());
+        open(new Menu("unknown", "Loadout 1", Optional.empty(), 54, List.of(item(33, "Stats Tuning Slot",
+                "Current: #2", "", "Stats:", "+334 Intelligence", "", "Left-click to change!"))));
+        open(list);
+        assertEquals(List.of("  +334 Intelligence"), lines(14));
+        assertTrue(lines(15).isEmpty());
+        profile("Banana", 2);
+        assertTrue(lines(14).isEmpty());
+        profile("Apple", 1);
+        assertEquals(List.of("  +334 Intelligence"), lines(14));
+    }
+
+    private List<String> lines(int slot) {
+        return game.services().tooltips().menuLines(current(), current().item(slot).orElseThrow()).stream()
+                .map(line -> line.line().text()).toList();
+    }
+
+    @Test void anotherTemplateReplacesTheOldSplit() {
+        open(stats(strength(34)));
+        assertEquals("+68 ❁ Strength", values.get(BONUS).orElseThrow());
+        open(maxwell(item(20, "Stats Tuning", "Your tuning:", "+68 Strength")));
+        assertEquals("+68 ❁ Strength", values.get(BONUS).orElseThrow());
+        open(maxwell(item(20, "Stats Tuning", "Your tuning:", "+50.1 Attack Speed")));
+        assertEquals("~+50.1 Attack Speed", values.get(BONUS).orElseThrow());
+    }
+
     @Test void aWarpKeepsTheSplitAndSaysNothing() {
         open(stats(strength(34), summary(3), load(13)));
         game.accept(new Facts.MenuClosed(1));

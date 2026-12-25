@@ -1,6 +1,9 @@
+How each frog in trophy_frog_guide.csv is caught comes from the item texts in the NotEnoughUpdates data repository
+(https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO), under this licence:
+
 MIT License
 
-Copyright (c) 2022 hannibal2
+Copyright (c) 2020 Moulberry
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

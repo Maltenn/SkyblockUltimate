@@ -25,6 +25,17 @@ record ShoppingListBook(List<Goal> goals, List<String> errors) {
                 .collect(Collectors.joining("; "));
     }
 
+    /** The list with this item taken off, or added once. Empty when it holds its 12 already. */
+    static Optional<PinList.Toggled> toggle(String text, String key, String name, long amount) {
+        var next = PinList.toggle(text, targetKey(key), name);
+        return amount <= 1 ? next : next.map(n -> n.pinned() ? new PinList.Toggled(n.text() + ":" + amount, true) : n);
+    }
+
+    static boolean lists(String text, String key, String name) {
+        return PinList.parse(text).pins().stream()
+                .anyMatch(p -> p.query().equalsIgnoreCase(targetKey(key)) || p.query().equalsIgnoreCase(name));
+    }
+
     static String restore(Tracker tracker) {
         return tracker.label("targets").orElse("");
     }

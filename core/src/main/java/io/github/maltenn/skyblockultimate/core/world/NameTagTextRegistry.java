@@ -126,6 +126,51 @@ public final class NameTagTextRegistry implements NameTagText {
         return entry;
     }
 
+    private final List<TabEntry> tabEntries = new CopyOnWriteArrayList<>();
+
+    private final class TabEntry implements Handle {
+        final Id owner;
+        final TabMarker marker;
+
+        TabEntry(Id owner, TabMarker marker) {
+            this.owner = Objects.requireNonNull(owner);
+            this.marker = Objects.requireNonNull(marker);
+        }
+
+        @Override
+        public void close() {
+            thread.check("NameTagText.close");
+            tabEntries.remove(this);
+        }
+
+        @Override
+        public void refresh() {}
+    }
+
+    @Override
+    public Handle addTab(Id owner, TabMarker marker) {
+        thread.check("NameTagText.addTab");
+        TabEntry entry = new TabEntry(owner, marker);
+        tabEntries.add(entry);
+        return entry;
+    }
+
+    public boolean tabEmpty() {
+        return tabEntries.isEmpty();
+    }
+
+    public Optional<Span> tabMark(String row) {
+        for (TabEntry entry : tabEntries) {
+            try {
+                var mark = entry.marker.mark(row);
+                if (mark.isPresent() && !mark.get().text().isBlank() && mark.get().text().length() <= 24) return mark;
+            } catch (RuntimeException | LinkageError | AssertionError e) {
+                if (reported.add(entry.owner)) errors.report(entry.owner, "tab mark", e);
+            }
+        }
+        return Optional.empty();
+    }
+
     public boolean playersEmpty() {
         return playerEntries.isEmpty();
     }

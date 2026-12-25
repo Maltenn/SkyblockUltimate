@@ -47,7 +47,7 @@ final class ProfilePages {
             items.add(new MenuItem(tab.ordinal(), ProfileIcons.id(tab.name()), Optional.empty(), 1,
                     title(tab), List.of(), tab == page));
         }
-        items.add(item(7, "profiles", "Profiles", sheet.label()));
+        items.add(item(7, "head", "Profiles", sheet.label()));
         items.add(item(45, "back", "Back"));
         items.add(item(49, "close", "Close"));
         if (page == NETWORTH && net != null) {
@@ -87,7 +87,7 @@ final class ProfilePages {
             var lore = new ArrayList<>(r.lore());
             if (r.worth() > 0) lore.add(coins(r.worth()));
             lore.add(seen(now, r.seen(), r.source()));
-            items.add(new MenuItem(index, ProfileIcons.id(r.icon()), ProfileIcons.item(r.icon()), r.count(), r.name(), lore));
+            items.add(new MenuItem(index, ProfileIcons.id(r.icon()), ProfileIcons.skyblock(r.icon()), r.count(), r.name(), lore));
         }
         return items;
     }
@@ -137,6 +137,7 @@ final class ProfilePages {
             if (category == NetWorth.Category.MUSEUM && !net.settings.get(ProfileViewer.MUSEUM)) lines.add("Excluded");
             lines.add(switch (category) {
                 case MUSEUM -> "Estimate from base prices";
+                case SHARDS -> "Priced as in the Hunting Box";
                 case STORAGE -> part.lumpOnly() ? "Estimate from base prices" : mode;
                 case BANK, PURSE -> "Coins";
                 default -> mode;
@@ -152,7 +153,7 @@ final class ProfilePages {
             var hints = new ArrayList<String>();
             for (int i = 0; i < labels.size(); i += 3)
                 hints.add(String.join(", ", labels.subList(i, Math.min(i + 3, labels.size()))));
-            hints.add("Open /wardrobe, /pets, /accessories or /equipment");
+            hints.add("Open /wardrobe, /pets, /accessories, /equipment or /quiver");
             hints.add("Check sacks, storage, museum and the tab list");
             String title = labels.size() <= 3 ? "Not seen yet: " + hints.removeFirst() : "Not seen yet";
             items.add(item(slot, "overview", title, hints.toArray(String[]::new)));

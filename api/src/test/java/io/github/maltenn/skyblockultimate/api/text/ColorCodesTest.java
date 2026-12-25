@@ -36,6 +36,14 @@ class ColorCodesTest {
     }
 
     @Test
+    void theNearestOfTheGamesColours() {
+        assertEquals('6', ColorCodes.nearest(0xffaa00));
+        assertEquals('6', ColorCodes.nearest(0xff8800));
+        assertEquals('f', ColorCodes.nearest(0xfefefe));
+        assertEquals('0', ColorCodes.nearest(0x101010));
+    }
+
+    @Test
     void whatIsNoCodeStaysText() {
         for (String text : List.of("Salt & Vinegar", "a&", "&z", "&#12345", "&#gg0000x", "&k")) {
             assertEquals(text, ColorCodes.parse(text).stream().map(Span::text).collect(Collectors.joining()));

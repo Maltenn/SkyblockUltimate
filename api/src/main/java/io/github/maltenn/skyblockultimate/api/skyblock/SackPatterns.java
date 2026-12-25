@@ -28,6 +28,10 @@ public final class SackPatterns {
     // "Added items:" and "Removed items:" were captured live on 2026-12-17.
     public static final TextPattern HEADER = TextPattern.of("chat.sacks.hover_header",
             "\\s*(?<kind>Added|Removed) items:\\s*", "Added items:", "Removed items:");
+    /** Source: SkyHanni SuperCraftFeatures.kt (inventory.supercrafting.craft.new), Skysoft SkyBlockSupercrafts.kt; OBSERVED */
+    public static final TextPattern SUPERCRAFTED = TextPattern.anchored("chat.items.supercrafted", "You Supercrafted ",
+            "You Supercrafted (?<item>\\S.*?)" + "(?: x(?<amount>[0-9][0-9,]*))?!",
+            "You Supercrafted Enchanted Ender Pearl!", "You Supercrafted Enchanted Mithril x3!");
 
     private SackPatterns() {
     }

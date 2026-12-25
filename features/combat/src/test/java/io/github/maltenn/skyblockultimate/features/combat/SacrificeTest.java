@@ -5,7 +5,11 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.item.*;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.world.*;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -50,6 +54,58 @@ class SacrificeTest {
                 .name("FRAG", "Wise Dragon Fragment").bazaar("FRAG", 30, 20)
                 .name("RESIDUE", "Ritual Residue").lowestBin("RESIDUE", 500);
         game.warp("mini1A", "combat_3", "Apple", PROFILE);
+    }
+
+    @Test void estimateBeforeThePieceIsGone() {
+        var at = new Vec3[]{new Vec3(-595, 5, -270)};
+        game.services().setPlayerPosition(new PlayerPosition() {
+            public boolean available() { return true; }
+            public Optional<Vec3> feet() { return Optional.of(at[0]); }
+        });
+        game.prices().lowestBin("WISE_DRAGON_HELMET", 400).lowestBin("END_BOOTS", 10);
+        var hand = values.publish(SkyblockValues.HELD_ITEM);
+        hand.set(item("ASPECT_OF_THE_END", "Aspect of the End"));
+        assertTrue(values.get(BEFORE).isEmpty());
+        hand.set(item("WISE_DRAGON_HELMET", "Wise Dragon Helmet"));
+        // 25 essence at 10 less a sale at 400. Without fragment prices nothing is said about a bonus.
+        String text = values.get(BEFORE).orElseThrow().toString();
+        assertTrue(text.contains("25 essence · −150"), text);
+        assertFalse(text.contains("bonus"), text);
+        assertTrue(values.get(RECENT).orElseThrow());
+        game.prices().lowestBin("WISE_FRAGMENT", 100).lowestBin("RITUAL_RESIDUE", 0).lowestBin("SUMMONING_EYE", 0)
+                .lowestBin("DRAGON_HORN", 0);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
+        // 45% of 82% of 17.5 fragments at 100.
+        assertTrue(values.get(BEFORE).orElseThrow().toString().contains("+496"), values.get(BEFORE).toString());
+        var lines = game.services().tooltips().lines(item("WISE_DRAGON_HELMET", "Wise Dragon Helmet"));
+        assertEquals(List.of("Draconic Altar: 25 essence · −150", "With an average bonus: +496"),
+                lines.stream().map(TooltipLine::text).toList());
+        // Your own altar knows better than the table.
+        chat(WISE.replace("25", "35"));
+        assertTrue(values.get(BEFORE).orElseThrow().toString().contains("35 essence"));
+        at[0] = new Vec3(-560, 5, -270);
+        game.ticks(20);
+        assertTrue(values.get(BEFORE).isEmpty());
+        assertTrue(values.get(RECENT).isPresent(), "The result stays its minute");
+        at[0] = new Vec3(-595, 5, -270);
+        hand.set(item("END_BOOTS", "Ender Boots"));
+        assertTrue(values.get(BEFORE).orElseThrow().toString().contains("3 essence · +20"));
+        game.kernel().settings().set(ESTIMATE, false);
+        assertTrue(values.get(BEFORE).isEmpty());
+        game.kernel().settings().set(TOOLTIP, false);
+        assertEquals(List.of(), game.services().tooltips().lines(item("END_BOOTS", "Ender Boots")));
+    }
+
+    @Test void altarAmountsByKind() {
+        assertEquals(List.of(25L, 40L, 80L, 45L, 60L, 3L, 0L, 0L), java.util.stream.Stream.of("OLD_DRAGON_HELMET",
+                "YOUNG_DRAGON_CHESTPLATE", "SUPERIOR_DRAGON_CHESTPLATE", "HOLY_DRAGON_LEGGINGS",
+                "ASPECT_OF_THE_DRAGON", "ENDER_MONOCLE", "FROZEN_DRAGON_HELMET", "ENDER_DRAGON_SWORD")
+                .map(AltarEstimate::essence).toList());
+    }
+
+    private static SkyblockItem item(String id, String name) {
+        return new SkyblockItem(id, Optional.empty(), name, List.of(), 1, Optional.empty(), "", false,
+                Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.empty(), Map.of());
     }
 
     @AfterEach void healthy() { assertEquals(List.of(), game.errors()); }

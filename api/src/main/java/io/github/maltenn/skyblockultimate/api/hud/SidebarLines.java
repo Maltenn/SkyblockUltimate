@@ -50,7 +50,7 @@ public interface SidebarLines {
 
     /**
      * Fills in a line as the player's own widgets do ({@code Bank: {skyblock.bank:short}}, with {@code &a} for a
-     * colour). Empty while it names values and none of them is known.
+     * colour). Empty while it names values and each of them is unknown or zero.
      *
      * @throws IllegalArgumentException with a line for the player when the text is not valid
      */

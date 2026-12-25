@@ -77,6 +77,7 @@ public final class HudHost {
     /** The space of the last HUD frame, for pointer hits in the open chat. */
     private HudSpace lastSpace;
     private static HudHost current;
+    private final Values values;
     /** {@link #cards()} of frame {@link #cardsFrame}: the chat asks several times a frame. */
     private List<Rect> cards = List.of();
     private long cardsFrame = -1;
@@ -86,6 +87,7 @@ public final class HudHost {
 
     public HudHost(Kernel kernel, Values values, Path configDir, Executor io, Supplier<GameContext> context) {
         this.kernel = kernel;
+        this.values = values;
         this.file = configDir.resolve(FILE_NAME);
         this.saves = new SaveSlot(io, e -> LOG.error("Skyblock Ultimate could not save {}", FILE_NAME, e));
         this.context = context;
@@ -347,6 +349,10 @@ public final class HudHost {
     }
 
     /** The kernel, for screens opened from the HUD editor (settings). */
+    public Values values() {
+        return values;
+    }
+
     public Kernel kernel() {
         return kernel;
     }

@@ -21,7 +21,11 @@ final class NucleusProfitPatterns {
 
     static final TextPattern PROFESSOR = io.github.maltenn.skyblockultimate.api.skyblock.NucleusPatterns.PROFESSOR;
 
-    static final List<TextPattern> ALL = List.of(LOOT, REWARD, PROFESSOR);
+    /** Source: SkyHanni AttributeShardsData.kt (caught.shards); OBSERVED */
+    static final TextPattern BAL_SHARD = TextPattern.anchored("chat.mining.bal_shard", "Bal Shard",
+            "You caught (?:a |x(?<count>\\d{1,3}) )Bal Shards?!", "You caught a Bal Shard!", "You caught x2 Bal Shards!");
+
+    static final List<TextPattern> ALL = List.of(LOOT, REWARD, PROFESSOR, BAL_SHARD);
 
     private NucleusProfitPatterns() {}
 }

@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform.ui;
 
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.collection.CollectionLogPage;
@@ -13,6 +14,7 @@ import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiContext;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiRoot;
+import io.github.maltenn.skyblockultimate.features.everyday.CollectionLog;
 import io.github.maltenn.skyblockultimate.features.everyday.CollectionView;
 import io.github.maltenn.skyblockultimate.platform.MenuSounds;
 import java.util.ArrayList;
@@ -48,6 +50,8 @@ public final class CollectionLogScreen extends net.minecraft.client.gui.screens.
         this.values = values;
         this.page = new CollectionLogPage(() -> model(values.get(CollectionView.VIEW).orElse(null)), memory);
         if (query != null && !query.isBlank()) page.setQuery(query.strip());
+        page.onPin(slot -> host.kernel().services().get(Triggers.class).fire(CollectionLog.EDIT,
+                java.util.Map.of("action", "pin", "slot", slot)));
         Clipboard clipboard = new Clipboard() {
             @Override
             public String get() {
@@ -75,7 +79,9 @@ public final class CollectionLogScreen extends net.minecraft.client.gui.screens.
                 var slots = new ArrayList<CollectionLogPage.Slot>();
                 for (var item : source.items()) {
                     slots.add(new CollectionLogPage.Slot(LogIcons.icon(item.id(), item.name()), item.name(), item.count(),
-                            item.firstMs(), item.firstKc(), item.lastKc(), item.oneIn().orElse(0L)));
+                            item.firstMs(), item.firstKc(), item.lastKc(), item.oneIn().orElse(0L),
+                            source.id().equals("discovered") ? "" : source.id() + "/" + item.id(),
+                            view.pins().contains(source.id() + "/" + item.id())));
                 }
                 sources.add(new CollectionLogPage.Source(source.name(), source.kcLabel(), source.kc(), slots));
             }

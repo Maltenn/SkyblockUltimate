@@ -326,6 +326,30 @@ class DianaGearTest {
         assertEquals(7, DianaBlade.load(tracker).steps(true, id -> Optional.empty()).size());
     }
 
+    @Test void wornArmorSaysWhatIsLeft() {
+        assertEquals(8, DianaArmor.GOALS.size());
+        values.publish(ACTIVE).set(true);
+        values.publish(SkyblockValues.ARMOR_BOOTS).set(new SkyblockItem("MYTHOS_BOOTS", Optional.empty(), "Mythos Boots",
+                List.of(), 1, Optional.empty(), "BOOTS", false, Optional.of("fierce"), 0, 0, false,
+                Map.of("ultimate_wisdom", 5, "growth", 6, "protection", 7, "rejuvenate", 5, "strong_vitality", 10,
+                        "depth_strider", 3, "feather_falling", 10), Map.of(), List.of(), Optional.empty(), Map.of()));
+        String card = hoverCard("Mythos Boots");
+        for (String line : List.of("Growth", "6 to 7", "Sugar Rush", "missing", "Reforge", "Ancient", "Not recombobulated"))
+            assertTrue(card.contains(line), line + "\n" + card);
+        assertFalse(card.contains("Protection"), card);
+    }
+
+    @Test void aSecondGriffinForCombat() {
+        values.publish(ACTIVE).set(true);
+        var burrow = rule(1, "You dig a Griffin Burrow.", "Griffin", "Four-Eyed Fish", true);
+        var kill = rule(2, "You kill a Mythological Mob.", "Griffin", "Four-Eyed Fish", true);
+        assertTrue(rules(burrow, kill).contains("Hephaestus Relic"));
+        String panel = rules(burrow, kill, rule(3, "You enter combat.", "Griffin", "Hephaestus Relic", true));
+        assertTrue(panel.contains("Entering combat"), panel);
+        assertFalse(panel.contains("Hephaestus"), panel);
+        assertFalse(draw("MYTHOS_CLOAK").contains("Autopet"));
+    }
+
     private static MenuItem source(int slot, String name, String... lore) {
         return new MenuItem(slot, "minecraft:paper", Optional.empty(), 1, name, List.of(lore));
     }

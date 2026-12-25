@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.fishing;
 import static io.github.maltenn.skyblockultimate.features.fishing.FishShare.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.text.TextInputs;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
@@ -211,5 +212,46 @@ class FishShareTest {
         assertEquals("guild", shares.next().orElseThrow().channel().id());
         game.accept(new Facts.Location("mini2A", "SKYBLOCK", null, "hub", null));
         assertTrue(shares.next().isEmpty());
+    }
+
+    @Test
+    void aHotspotNeverPushesOutACatch() {
+        settings.set(Setting.toggle("fishing.hotspots.enabled", true), false);
+        game.kernel().features().refresh();
+        var shares = game.services().shareOffers();
+        shares.setKey("G");
+        game.accept(new Facts.PartyInfo(false, List.of()));
+        chat(THUNDER);
+        assertTrue(shares.next().isEmpty(), "Nobody to tell yet");
+        values.publish(Hotspots.PLACE).set(new Hotspots.Place("Double Hook +4", new Vec3(18.5, 65, -3.2)));
+        assertEquals(Press.NOTHING, shares.press(true, line -> true));
+        game.accept(new Facts.PartyInfo(true, List.of()));
+        assertTrue(shares.next().orElseThrow().text().startsWith("Thunder"));
+    }
+
+    @Test
+    void hotspotWaitsForThePressThatAsks() {
+        settings.set(CHANNEL, "guild");
+        settings.set(Setting.toggle("fishing.hotspots.enabled", true), false);
+        game.kernel().features().refresh();
+        var shares = game.services().shareOffers();
+        shares.setKey("G");
+        List<String> sent = new ArrayList<>();
+        now += 5000;
+        assertEquals(Press.NOTHING, shares.press(true, sent::add));
+        var place = values.publish(Hotspots.PLACE);
+        place.set(new Hotspots.Place("Double Hook +4", new Vec3(18.5, 65, -3.2)));
+        assertTrue(shares.next().isEmpty());
+        assertEquals(Press.LOOK, shares.press(true, sent::add));
+        assertEquals(List.of(), sent);
+        now += 2000;
+        assertEquals(Press.SENT, shares.press(true, sent::add));
+        assertTrue(sent.getFirst().startsWith("gc x: 18, y: 64, z: -4 | Double Hook +4 Hotspot at "), sent.toString());
+        settings.set(HOTSPOTS, false);
+        now += 5000;
+        assertEquals(Press.NOTHING, shares.press(true, sent::add));
+        settings.set(HOTSPOTS, true);
+        place.clear();
+        assertEquals(Press.NOTHING, shares.press(true, sent::add));
     }
 }

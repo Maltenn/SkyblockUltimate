@@ -5,7 +5,10 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.MenuButtons;
+import io.github.maltenn.skyblockultimate.api.item.MenuButtons.MenuButton;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
@@ -47,6 +50,8 @@ public final class PestBait implements Feature {
     public static final Setting<Boolean> TOOLTIP = Setting.toggle(PREFIX + "tooltip", true);
     public static final Setting<Boolean> PRICES = Setting.toggle(PREFIX + "prices", true);
 
+    public static final Setting<Boolean> FETCH = Setting.toggle(PREFIX + "fetch", true);
+
     public static final ValueKey<String> MENU = ValueKey.of("garden.trap_menu", String.class);
     public static final ValueKey<String> BAIT = ValueKey.of("garden.trap_bait", String.class);
     public static final ValueKey<String> PESTS = ValueKey.of("garden.trap_bait_pests", String.class);
@@ -75,6 +80,7 @@ public final class PestBait implements Feature {
     private boolean tooltip;
     private Element panel = Element.EMPTY;
     private Subscription marks;
+    private MenuButtons buttons;
 
     @Override
     public void activate(FeatureContext context) {
@@ -95,6 +101,10 @@ public final class PestBait implements Feature {
         context.own(context.service(MenuPanels.class).add(context.featureId(),
                 contents -> trap.equals(contents.menu()) ? panel : Element.EMPTY));
         context.own((Subscription) this::clearMarks);
+        buttons = context.service(MenuButtons.class);
+        context.own(buttons.add(context.featureId(), this::fetch));
+        context.own(settings.onChange(FETCH, ignored -> buttons.invalidate()));
+        context.own(values.observe(SackStock.STOCK, ignored -> buttons.invalidate()));
         context.own(values.observe(FarmingRate.CROP, ignored -> refresh(context)));
         context.own(values.observe(ContestWatch.CROPS, ignored -> refresh(context)));
         context.own(settings.onChange(Sprays.AIM, ignored -> refresh(context)));
@@ -151,6 +161,7 @@ public final class PestBait implements Feature {
             targetId = id;
             if (tint) registerMarks(context);
         }
+        buttons.invalidate();
         panel = settings.get(PANEL) ? panel(target) : Element.EMPTY;
         if (!fired && state.equals("wrong")) {
             fired = true;
@@ -158,6 +169,18 @@ public final class PestBait implements Feature {
             triggers.fire(Id.of("garden.trap_bait_wrong"), Map.of("bait", materials(),
                     "target_pest", aim.pest(), "advice", aim.material()));
         }
+    }
+
+    /** Only while the trap lacks the right bait and the sacks hold it. One click asks the game for it once. */
+    private List<MenuButton> fetch(Optional<Menu> shown) {
+        if (trap.isEmpty() || !trap.equals(shown) || targetId.isEmpty() || !settings.get(FETCH)
+                || loaded.stream().anyMatch(b -> b.id().equals(targetId))) return List.of();
+        long stock = values.get(SackStock.STOCK).flatMap(s -> s.forItem(targetId)).map(SackStock.Entry::amount).orElse(0L);
+        if (stock <= 0) return List.of();
+        long amount = Math.min(64, stock);
+        String name = BaitGuide.forId(targetId).orElseThrow().material();
+        return List.of(new MenuButton("trap_bait", "Get " + amount + " " + name, targetId,
+                "gfs " + targetId + " " + amount, MenuButtons.State.NORMAL, false));
     }
 
     private void clearMarks() {

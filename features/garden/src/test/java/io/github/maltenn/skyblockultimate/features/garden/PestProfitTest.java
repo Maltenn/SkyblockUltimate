@@ -4,16 +4,20 @@ import static io.github.maltenn.skyblockultimate.features.garden.PestProfit.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.PurseChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Decision;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.price.ValuationPolicy;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -359,5 +363,56 @@ class PestProfitTest {
         chat(SPRAY);
         assertTrue(content(values).toString().contains("Spray cost"));
         assertFalse(content(values).toString().contains("Mite"));
+    }
+
+    private void hold(ValuePublisher<SkyblockItem> hand, String id) {
+        hand.set(new SkyblockItem(id, Optional.empty(), id, List.of(), 1,
+                Optional.empty(), "", false, Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(),
+                Optional.empty(), Map.of()));
+    }
+
+    @Test void feastIngredientsAndShardsOfPests() {
+        game.prices().bazaar("DEEPFRIES", 5000, 4000).name("DEEPFRIES", "Deepfries").bazaar("SHARD_MITE", 90000, 80000);
+        var hand = values.publish(SkyblockValues.HELD_ITEM);
+        hold(hand, "THEORETICAL_HOE_WHEAT_3");
+        chat("RARE CROP! Deepfries (+97)");
+        assertEquals(0, tracker.session("profit"), "farmed, not from a pest");
+        hold(hand, "SKYMART_VACUUM");
+        chat("RARE CROP! Deepfries (+97)");
+        chat("RARE CROP! Cropie (+97)");
+        assertEquals(4000, tracker.session("profit_locust"));
+        chat("CHARM! You charmed the Mite and received 2 Mite Shards!");
+        chat("CHARM! You charmed the Haggard and received 1 Haggard Shard!");
+        chat("LASSO! You caught x1 Mite Shards!");
+        assertEquals(240000, tracker.session("profit_mite"));
+        assertEquals(244000, tracker.session("profit"));
+        // Shards whose name is not the pest's, or whose product id is not their name.
+        game.prices().bazaar("SHARD_KEELED_SLUG", 1200, 1000).bazaar("SHARD_CROPEETLE", 2500, 2000);
+        chat("CHARM! You charmed the Slug and received 1 Keeled Slug Shard!");
+        chat("You caught a Beetle Shard!");
+        assertEquals(1000, tracker.session("profit_slug"));
+        assertEquals(2000, tracker.session("profit_beetle"));
+        settings.set(SKIP, "Beetle Shard");
+        assertEquals(245000L, values.get(PROFIT_SESSION).orElseThrow());
+        settings.set(SKIP, "");
+    }
+
+    @Test void onePestAndDropsLeftOut() {
+        chat(LOOT);
+        chat(RARE);
+        chat(LOOT.replace("Locust", "Fly"));
+        settings.set(SKIP, "mutant nether wart, Nothing");
+        assertEquals(8960L, values.get(PROFIT_SESSION).orElseThrow());
+        assertEquals(8960L, values.get(PROFIT_TOTAL).orElseThrow());
+        assertEquals("Fly +4.5k (1) 4.5k/kill · Locust +4.5k (1) 4.5k/kill", values.get(PROFIT_BY_PEST).orElseThrow());
+        settings.set(SKIP, "");
+        settings.set(PEST, "locust");
+        assertEquals(1354480L, values.get(PROFIT_SESSION).orElseThrow());
+        assertEquals(1L, values.get(KILLS_SESSION).orElseThrow());
+        assertFalse(content(values).toString().contains("Fly"));
+        assertFalse(content(values).toString().contains("Drops"));
+        values.publish(HudWidget.EXPANDED).set(true);
+        String card = content(values).toString();
+        assertTrue(card.contains("Mutant Nether Wart x9") && card.contains("Enchanted Potato x7"), card);
     }
 }

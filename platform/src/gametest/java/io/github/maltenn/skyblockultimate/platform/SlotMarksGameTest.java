@@ -942,7 +942,9 @@ final class SlotMarksGameTest {
                 .map(io.github.maltenn.skyblockultimate.api.world.Shape.Ghost.class::cast)
                 .mapToLong(g -> (long) g.corners().size() * g.boxes().size()).sum());
         if (picture != null) SbuClientGameTest.frameShot(context, picture);
-        check.accept(what + " marks " + least + " to " + most + " blocks (" + blocks + " blocks, " + boxes + " boxes)",
+        check.accept(what + " marks " + least + " to " + most + " blocks (" + blocks + " blocks, " + boxes + " boxes)"
+                + (boxes == blocks * parts ? "" : " " + mod.services().worldShapes().shapes().stream()
+                        .filter(s -> !(s instanceof io.github.maltenn.skyblockultimate.api.world.Shape.Label)).limit(6).toList()),
                 blocks >= least && blocks <= most && boxes == blocks * parts);
     }
 

@@ -274,7 +274,7 @@ final class MotionSheets {
             }
             tabs.add(new CollectionView.Tab(tab, sources));
         }
-        var view = new CollectionView(tabs, 40, 120);
+        var view = new CollectionView(tabs, 40, 120, java.util.Set.of());
         return (Values) java.lang.reflect.Proxy.newProxyInstance(MotionSheets.class.getClassLoader(), new Class<?>[] {Values.class},
                 (self, method, args) -> method.getReturnType() == Optional.class ? Optional.of(view) : null);
     }

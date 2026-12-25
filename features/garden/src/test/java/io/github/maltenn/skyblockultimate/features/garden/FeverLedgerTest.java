@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.garden;
 
+import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.Map;
@@ -44,5 +45,23 @@ class FeverLedgerTest {
         assertEquals(7000, ledger.elapsed(8000));
         assertFalse(ledger.active(8000));
         assertEquals(2, ledger.count());
+    }
+
+    @Test void aFeverSplitsAtAToolSwapButNotAtAStrayBlock() {
+        ledger.start("Wheat", 60, 0);
+        ledger.broke("Wheat", 1000);
+        ledger.coins(500, 1500);
+        ledger.broke("Carrot", 2000);
+        ledger.broke("Wheat", 3000);
+        assertEquals(1, ledger.shares(3000).size(), "one stray carrot");
+        for (int i = 0; i < 3; i++) ledger.broke("Carrot", 20_000 + i * 100);
+        ledger.coins(9000, 21_000);
+        var shares = ledger.shares(30_000);
+        assertEquals(new FeverLedger.Share("Carrot", 1, 4, 0, 10_000, 9000), shares.getFirst());
+        assertEquals(new FeverLedger.Share("Wheat", 1, 2, 0, 20_000, 500), shares.getLast());
+        var end = ledger.end(40_000);
+        assertEquals(List.of("Wheat", "Carrot"), end.crops());
+        assertEquals(1, ledger.count(), "one fever in all");
+        assertEquals(40_000, ledger.shares(50_000).stream().mapToLong(FeverLedger.Share::millis).sum());
     }
 }

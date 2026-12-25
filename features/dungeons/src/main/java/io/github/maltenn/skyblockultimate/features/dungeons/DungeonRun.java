@@ -220,6 +220,8 @@ public final class DungeonRun implements Feature {
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 8, 1f))
                 .content(DungeonRun::content)
+                // All run long, then the summary until you leave (Marc, round 13). Its parts have no card of their own meanwhile.
+                .happening(v -> v.get(DungeonCard.HOST).orElse(false) || v.get(RunSummary.KEY).isPresent())
                 .activity(SCORE, SECRETS_NEEDED, CRYPTS, DEATHS, PUZZLES, Croesus.UNCLAIMED,
                         DungeonSpecial.MIMIC_STATE, DungeonSpecial.PRINCE_KILLED, DungeonSpecial.BAT_KILLED,
                         DungeonSpecial.BONUS_POINTS, DungeonSpecial.MISSING, ThreeWeirdos.STATE, ThreeWeirdos.CHEST,

@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableMultimap;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 import com.mojang.authlib.properties.PropertyMap;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.ui.WornPiece;
@@ -421,7 +422,7 @@ public final class MinecraftPainter implements Painter {
         }
         if (skins.revision() != skinsRevision) {
             skinsRevision = skins.revision();
-            items.keySet().removeIf(id -> id.startsWith(PET));
+            items.keySet().removeIf(id -> id.contains(PET));
         }
         refreshCatalog();
         ItemStack stack = items.get(itemId);
@@ -497,6 +498,13 @@ public final class MinecraftPainter implements Painter {
 
     /** A SkyBlock id ({@code ASPECT_OF_THE_END}) from the item list, else a vanilla id ({@code diamond}). */
     private ItemStack lookup(String itemId) {
+        if (itemId.startsWith(Element.ItemIcon.GLINT)) {
+            ItemStack stack = lookup(itemId.substring(Element.ItemIcon.GLINT.length()));
+            if (!stack.isEmpty()) {
+                stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+            }
+            return stack;
+        }
         int other = itemId.indexOf('|');
         if (other >= 0) {
             ItemStack known = lookup(itemId.substring(0, other));

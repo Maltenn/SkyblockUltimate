@@ -5,17 +5,18 @@ import static io.github.maltenn.skyblockultimate.features.items.OrderBook.HOUR;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.BazaarBook;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
-import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -84,10 +85,14 @@ class BazaarFillTest {
                 GameText.of("Create Buy Order"), List.of(lore).stream().map(GameText::of).toList()))));
     }
 
+    /** As the platform asks: for the icon in the open menu. It has no SkyBlock id. */
+    private List<Tooltips.MenuLine> marks(String name) {
+        var menu = game.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+        return menu.item(name).map(icon -> game.services().tooltips().menuLines(menu, icon)).orElse(List.of());
+    }
+
     private List<String> tips(String name) {
-        var item = ItemReader.read(ItemReader.parseJson("{\"id\":\"WHEAT\"}"), name, List.of(), 1).orElseThrow();
-        return game.services().tooltips().lines(item).stream().map(t -> t.text())
-                .filter(t -> t.startsWith("Your ×64")).toList();
+        return marks(name).stream().map(mark -> mark.line().text()).filter(t -> t.startsWith("Your ×64")).toList();
     }
 
     @Test void readingToRangeThenGoneAndCorrected() {
@@ -244,5 +249,20 @@ class BazaarFillTest {
         now += HOUR;
         book(0, 300, 168);
         assertTrue(row().contains("Likely done"), row());
+    }
+
+    @Test void marksYourOwnOrdersUnderTheirPrice() {
+        read(24);
+        now += 61000;
+        product("Create an order", "Top Orders:", "- 6 coins each | 1,200x in 3 orders", "- 5 coins each | 52x in 1 order",
+                "", "Click to setup!");
+        var marks = marks("Create Buy Order");
+        assertEquals(List.of(3, 3), marks.stream().map(Tooltips.MenuLine::after).toList());
+        assertEquals("  Yours: 40x", marks.getFirst().line().text());
+        assertTrue(marks.getLast().line().text().startsWith("Your 64x at 5"), marks.toString());
+        // The same price reached with rounding, not a neighbour.
+        product("- 5.1 coins each | 52x in 1 order");
+        assertEquals(1, marks("Create Buy Order").size());
+        assertTrue(marks("Buy Instantly").isEmpty());
     }
 }

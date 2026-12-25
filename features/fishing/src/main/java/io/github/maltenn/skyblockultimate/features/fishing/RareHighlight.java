@@ -51,6 +51,7 @@ public final class RareHighlight implements Feature {
     public static final Setting<Long> DESPAWN_MINUTES = Setting.wholeNumber(PREFIX + "despawn_minutes", 6, 1, 15);
     public static final Setting<Long> MAX = Setting.wholeNumber(PREFIX + "max", 10, 1, 30);
     public static final Setting<String> MIN_RARITY = Setting.text(PREFIX + "min_rarity", "legendary").main();
+    public static final Setting<String> CREATURES = Setting.text(PREFIX + "creatures", "").more();
     public static final Setting<String> COLOR_EPIC = Setting.text(PREFIX + "color_epic", "FFAA00AA");
     public static final Setting<String> COLOR_LEGENDARY = Setting.text(PREFIX + "color_legendary", "FFFFAA00");
     public static final Setting<String> COLOR_MYTHIC = Setting.text(PREFIX + "color_mythic", "FFFF55FF");
@@ -102,6 +103,9 @@ public final class RareHighlight implements Feature {
             int count = counter.count(now, inline, true);
             if (allowed()) tracker.caught(species, count, now);
         });
+        SeaCreatureSpecies.cocoons(context, species -> {
+            if (allowed()) tracker.cocooned(species, clock.instant());
+        });
         context.on(MobsUpdated.class, event -> {
             if (need == null) return;
             Instant now = clock.instant();
@@ -117,6 +121,7 @@ public final class RareHighlight implements Feature {
             context.own(settings.onChange(setting, ignored -> draw(tracker.alive(clock.instant()))));
         }
         context.own(settings.onChange(MIN_RARITY, ignored -> configure()));
+        context.own(settings.onChange(CREATURES, ignored -> configure()));
         context.own(settings.onChange(DESPAWN_MINUTES, ignored -> configure()));
         configure();
         reset();
@@ -124,7 +129,7 @@ public final class RareHighlight implements Feature {
     }
 
     private void configure() {
-        tracker.configure(settings.get(MIN_RARITY), settings.get(DESPAWN_MINUTES));
+        tracker.configure(settings.get(MIN_RARITY), settings.get(DESPAWN_MINUTES), settings.get(CREATURES));
         tick();
     }
 

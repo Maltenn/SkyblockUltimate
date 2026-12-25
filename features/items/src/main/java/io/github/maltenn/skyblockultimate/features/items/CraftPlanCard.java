@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 
 record CraftPlanCard(List<Row> rows) {
@@ -41,7 +42,7 @@ record CraftPlanCard(List<Row> rows) {
         var stock = t.weakest();
         if (t.ready()) {
             String first = t.first().isEmpty() ? "" : " · craft first " + t.first().size();
-            return new Row(name, "Ready " + stock.mark() + "×" + t.crafts() + first + stock.suffix(), Tone.SUCCESS);
+            return new Row(name, (t.forged().contains(t.name()) ? "Ready to forge " : "Ready ") + stock.mark() + "×" + t.crafts() + first + stock.suffix(), Tone.SUCCESS);
         }
         String status = t.missing().isEmpty() ? "Open your sacks once" : "Short " + stock.mark() + Format.shortNumber(units(t.missing())) + " items";
         return new Row(name, status + stock.suffix(), Tone.NEUTRAL);
@@ -67,8 +68,11 @@ record CraftPlanCard(List<Row> rows) {
         return new CraftPlanCard(rows.stream().limit(limit).toList());
     }
 
-    static Element panel(Target target, Presets presets, String unlock, int errors) {
+    /** @param toggle the row that plans the open recipe or stops doing so, empty for none */
+    static Element panel(Target target, Presets presets, String unlock, int errors,
+                         BazaarClick bazaar, Element toggle) {
         var rows = new ArrayList<Row>();
+        var items = new HashMap<Integer, String>();
         Element heading = Ui.header("Craft amounts");
         if (target != null) {
             heading = Ui.header("Craft plan", Ui.value(Format.shortNumber(target.goal()) + " · " + target.crafts() + " crafts"));
@@ -83,9 +87,10 @@ record CraftPlanCard(List<Row> rows) {
             }
             if (!target.first().isEmpty()) {
                 var first = target.first().entrySet().iterator().next();
-                rows.add(new Row("Craft first", first.getKey() + " ×" + first.getValue(), Tone.NEUTRAL));
+                rows.add(new Row(target.forged().contains(first.getKey()) ? "Forge first" : "Craft first", first.getKey() + " ×" + first.getValue(), Tone.NEUTRAL));
             }
             for (var m : target.missing().stream().limit(3).toList()) {
+                items.put(rows.size(), m.item().name());
                 rows.add(new Row(m.item().name(), "Short " + m.stock().mark() + Format.shortNumber(m.units())
                         + m.stock().suffix(), Tone.NEUTRAL));
             }
@@ -95,13 +100,17 @@ record CraftPlanCard(List<Row> rows) {
         }
         // Leave a line for every preset, even on a long plan. The heading takes the seventh line.
         var body = new ArrayList<Element>();
-        rows.stream().limit(6 - presets.rows().size()).map(Row::draw).forEach(body::add);
+        for (int i = 0; i < Math.min(6 - presets.rows().size(), rows.size()); i++) {
+            var row = rows.get(i).draw();
+            body.add(items.containsKey(i) ? bazaar.row(row, items.get(i)) : row);
+        }
         for (var p : presets.rows()) {
             body.add(Ui.row("×" + p.crafts(), p.status(),
                     p.ready() ? Tone.SUCCESS : Tone.NEUTRAL));
         }
         int invalid = errors + presets.errors();
         if (invalid > 0 && body.size() < 6) body.add(errors(invalid).draw());
+        if (!body.isEmpty() && toggle != Element.EMPTY) body.add(toggle);
         return body.isEmpty() ? Element.EMPTY : Ui.card(heading, body);
     }
 }

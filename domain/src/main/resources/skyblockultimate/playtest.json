@@ -450,6 +450,7 @@
             "Levels match Your Skills and the tab list",
             "Each section shows when it was seen",
             "No empty sections or 0 rows",
+            "Items, pets and your head show their own look",
             "Profiles keep their own data"
           ],
           "features": [
@@ -466,7 +467,8 @@
           "optional": true,
           "todo": [
             "Open /wardrobe, /pets and /accessories",
-            "Open your Ender Chest and one backpack",
+            "Open your Ender Chest, vault and one backpack",
+            "Open quiver, fishing and potion bag",
             "Run /sbu pv and open Net worth",
             "Move an item from inventory to a backpack"
           ],
@@ -860,13 +862,14 @@
           "title": "My profit",
           "where": "At an ore vein with a Mining Sack",
           "todo": [
-            "/sbu profit new Ore, then /sbu profit add Ore Coal",
+            "/sbu profit edit: add Ore with Coal, turn on Mob coins",
             "Add My profit in /sbu hud and mine coal for two minutes",
             "Wait for the sack message and hold the details key"
           ],
           "judge": [
             "Compare the coal count with the change in the sack",
-            "Record a warp, a personal compaction and one Supercraft"
+            "Record a warp, a personal compaction and one Supercraft",
+            "Mob coins rise with kills and not when you sell something"
           ],
           "features": [
             "hud-custom-profit"
@@ -950,13 +953,14 @@
           "todo": [
             "Kill a slayer boss and get any rare drop",
             "Open a reward chest and claim it",
-            "Type /sbu log and search for the item"
+            "Type /sbu log, find the item and click it"
           ],
           "judge": [
             "Banner names the item, source and kills",
             "Slot sits in the right source",
             "Kill count went up by one",
-            "Chest loot sits under its floor"
+            "Chest loot sits under its floor",
+            "The pinned drop shows only where it drops"
           ],
           "features": [
             "drops-collection-log"
@@ -1725,6 +1729,7 @@
             "Cooldown card matches the timer",
             "Quiver card counts arrows",
             "Check freeze timer and axe Strength gain",
+            "A teammate's freeze circle hits when its ring says",
             "Rings match the flames and where Gyro lands",
             "Note the action bar text of each cast (Mana, CASTING)",
             "Axe buff opens with the bar text, not before"
@@ -1769,7 +1774,7 @@
             "Right-click copies the message",
             "The repeat is hidden; readers still fire",
             "Bot lines read Guild > Discord [name]",
-            "/crypt warps or says locked; /hub is untouched"
+            "/crypt warps, or a line says what it needs"
           ],
           "features": [
             "qol-calculator",
@@ -1897,6 +1902,7 @@
             "Promote a member to moderator, then to leader",
             "Have one member switch servers, then leave the party",
             "Turn on performance.armor next to a friend",
+            "Set Keep see-through to 40 %",
             "Set Hide other players to Everywhere for a moment"
           ],
           "judge": [
@@ -1905,6 +1911,7 @@
             "Roles update after promote and demote",
             "Away and leave show without /party list",
             "Friend's armor gone, skull helmet stays; NPCs as before",
+            "At 40 % the armor is see-through, without flicker",
             "Hidden players take their pets along; yours never blinks"
           ],
           "features": [
@@ -1964,7 +1971,7 @@
           "judge": [
             "Note shows after their name, in aqua",
             "Sneaking hides it, as the vanilla name",
-            "Outline only on them, not through walls",
+            "Note on their tab row, mark in chat", "Outline only on them, not through walls",
             "One lobby line on join, none on arrival",
             "NPCs never get a tag"
           ],
@@ -3528,12 +3535,14 @@
           "todo": [
             "Press the screenshot key twice with different views",
             "Paste in a local editor and open both links in chat",
-            "Try /sbu note and paste again"
+            "Try /sbu note and paste again",
+            "Click View, then Edit: cut, cover a name, save"
           ],
           "judge": [
             "One line per shot, with Copied or Not copied",
             "The latest view pastes and both files open",
-            "The note leaves the clipboard alone"
+            "The note leaves the clipboard alone",
+            "The edit is a new file, the cover is solid"
           ],
           "optional": true,
           "features": [
@@ -3738,6 +3747,7 @@
           "todo": [
             "Hold the sword and use /sbu look name &bBlue",
             "Use /sbu look glint on and /sbu look model stick",
+            "Use /sbu look alone and blend two dyes by right-click",
             "Wear UUID leather armor and a helmet",
             "/sbu look chestplate dye #FF5500 #3366FF 3 bounce",
             "Repeat for boots. /sbu look chestplate trim gold spire",
@@ -3750,6 +3760,7 @@
             "Hand, hotbar and inventory show a shiny stick",
             "Hover shows Blue, the real name and the real price",
             "Only your armor changes. Trim and head show",
+            "The screen shows the picture, and Undo works there",
             "Dyes stay in sync. Reduce motion holds orange",
             "Menus and armor checks show truth. Undo restores head",
             "Auction House and reset show the original sword"
@@ -4038,7 +4049,8 @@
             "Meter says no drop is picked: one line after a boss",
             "Slayer card shows kills left on a Combat XP quest",
             "Check XP, tier cost and reward hints",
-            "Check answer, failed call and reception text"
+            "Check answer, failed call and reception text",
+            "After a failed quest, Call Maddox in chat calls once"
           ],
           "features": [
             "slayer-quest",
@@ -4364,7 +4376,7 @@
           "judge": [
             "Check exact gear and loot names against price names",
             "Does bonus chat follow the sacrifice within five seconds?",
-            "Does net subtract the gear value?",
+            "Held piece at the altar: essence as shown before?", "Does net subtract the gear value?",
             "Does the card fade after a minute?"
           ],
           "features": [
@@ -4389,7 +4401,7 @@
           ],
           "judge": [
             "Card shows only once you place or hit",
-            "Place and damage match the chat summary",
+            "Live place matches the tab, then the chat summary",
             "Loot matches what you picked up",
             "Eye cost uses the eyes you placed",
             "One summary line with a breakdown",
@@ -4915,7 +4927,7 @@
           ],
           "judge": [
             "No shuriken shows at the boss, not in the ground",
-            "It turns into a star right after the hit",
+            "The cross turns into a tick right after the hit",
             "Nothing shows without shurikens in the bag",
             "No mark shows through a wall",
             "Note the name line before and after the hit"
@@ -5822,7 +5834,8 @@
             "The radar's line leads to a shore near the beam",
             "One small line when your hotspot is gone",
             "No line after the island change",
-            "Note the HOTSPOT and bonus tag text"
+            "Note the HOTSPOT and bonus tag text",
+            "Share key shows the hotspot line, a second press sends it"
           ],
           "features": [
             "fish-hotspots"
@@ -5868,6 +5881,7 @@
           "where": "Lotus Atoll",
           "todo": [
             "Hold a rod and walk along the water",
+            "Wear Froggles and follow the beam of their arrows",
             "Find a wormhole by its particles",
             "Cast into it, then just outside it",
             "Fish until it closes",
@@ -6698,6 +6712,32 @@
           "optional": true
         },
         {
+          "id": "mineshaft-kind",
+          "title": "Mineshaft kind and its route",
+          "where": "Glacite Mineshaft",
+          "todo": [
+            "Bind the Share key and join a party",
+            "Enter a mineshaft, read the date line of the sidebar",
+            "Save gem 1 and gem 2, then relog into the shaft",
+            "Get the same kind again on another server"
+          ],
+          "judge": [
+            "Shaft row matches the code after the server id",
+            "The party line shows on the Share card, nothing sends itself",
+            "The relog says nothing",
+            "The route starts at stop 1, and in no other kind"
+          ],
+          "features": [
+            "mine-mineshaft",
+            "nav-ordered"
+          ],
+          "enable": [
+            "mining.mineshaft",
+            "world.ordered_route"
+          ],
+          "optional": true
+        },
+        {
           "id": "mineshaft-supplies",
           "title": "Corpse keys and rope",
           "where": "Glacite Mineshaft",
@@ -6731,6 +6771,7 @@
             "Enter a Glacite Mineshaft, note where you land",
             "Climb down the ladder, walk 10 blocks away",
             "Find every corpse, loot one with a key",
+            "Right-click a corpse the moment you see it",
             "Relog into the same shaft if you can",
             "Leave through the exit"
           ],
@@ -6739,6 +6780,7 @@
             "Ladder marker snaps to the ladder bottom",
             "Corpses marked only after you saw them",
             "Looted corpse dims with a check",
+            "A clicked corpse is marked at once",
             "Left count and the all-found line match the tab",
             "Note if looted stands vanish or change"
           ],
@@ -7650,13 +7692,15 @@
             "Walk past more of those kinds and new ones",
             "Find Hideyho, wait for No peeking, search",
             "Find him again (or note someone else did)",
+            "Forest: look at bee nests, search one, follow on",
             "Type /sbu area icy and stay until your hearts freeze",
-            "Type /sbu area safari bell, visit two bells",
+            "Type /sbu area safari bells, visit one, then skip and back",
             "Look at a Sparkling critter and the captured count"
           ],
           "judge": [
             "New kinds are marked, caught kinds are not",
             "The card names each biome as you enter it",
+            "Each nest goes once searched; none marked unseen",
             "No frost around the screen in the Icy Biome",
             "Captured Mobs on the card matches the sidebar",
             "The Hideyho timer starts on No peeking",
@@ -8314,11 +8358,13 @@
           "todo": [
             "Carry two different baits, e.g. Dung and Tasty Cheese",
             "Open a placed trap",
+            "Click Get 64 on the trap menu if it shows",
             "Hover the baits in the trap and in your inventory"
           ],
           "judge": [
             "Panel beside the menu lists each bait and its pests",
             "Bait for your crop is tinted and marked as target",
+            "The bait arrives from the sacks",
             "In trap chip matches the trap's bait. Log its slot",
             "Log what an empty bait slot shows"
           ],
@@ -8597,6 +8643,7 @@
             "Fever start and end lines are picked up",
             "Countdown ends with the real fever",
             "Drop lines are counted with their tier",
+            "Feast starts and changes crops when the card says",
             "In-season crops match the menu",
             "Melon Slice and mushrooms count as their crop",
             "Next-season times match the All Crops lore"
@@ -8771,6 +8818,7 @@
             "Card fortune matches the tab number",
             "Menu panel lists all 13 crops",
             "Breakdown rows add up, Other is small",
+            "Reforges and Gems match the brackets on the items",
             "Pests line shows only with a penalty"
           ],
           "features": [
@@ -9190,7 +9238,9 @@
             "Read your role on the Next card before the start",
             "Follow the line and the mark on the dungeon map",
             "Try /sbu role rush, then /sbu role auto",
-            "On F7, read your line in each boss phase"
+            "On F7, read your line in each boss phase",
+            "F7: carry one of Maxor's crystals slowly",
+            "F7: let your party leap to you"
           ],
           "judge": [
             "The role is what the party expects of your class",
@@ -9198,6 +9248,8 @@
             "The marked room is one worth going to next",
             "A door teammate has opened is not called locked",
             "Your terminals on F7 match who does what",
+            "Place your crystal goes away once it is placed",
+            "Leaped to you counts everyone who came",
             "Note any step you would have done differently"
           ],
           "features": [
@@ -9205,6 +9257,7 @@
           ],
           "enable": [
             "dungeons.roles",
+            "dungeons.leap_count",
             "dungeons.copilot",
             "dungeons.map",
             "dungeons.teammates"
@@ -9466,6 +9519,7 @@
             "Same room again: follow the solid line",
             "Stand at a hidden wall or closed gate, then open it",
             "Type /sbu room route",
+            "In a boss fight, type /sbu room add here in two phases",
             "Use a Secret Tracker if you have one"
           ],
           "judge": [
@@ -9479,6 +9533,7 @@
             "Etherwarp and pearl spots are where you landed",
             "All found in the action bar: marks and line are gone",
             "The Secret Tracker mark sits on the secret",
+            "Boss marks go with their phase and are back next run",
             "Import shows a preview and changes nothing yet"
           ],
           "features": [
@@ -10036,7 +10091,7 @@
           "todo": [
             "Talk to Pablo, Avorius and pig Sirih, no item held",
             "Call Pablo and Sirih with the Abiphone",
-            "Take the item from your sacks, hand it in",
+            "Click Fetch in chat, then hand the item in",
             "Talk to each again right after"
           ],
           "judge": [
@@ -10344,7 +10399,7 @@
             "Crimson Essence matches what you received",
             "Free and Paid totals match the drops",
             "Run counted once, session and per hour shown",
-            "Vesuvius marks match the chest panels",
+            "Vesuvius marks match the chest panels", "After a reroll: a Kismet row; note the button's text",
             "Note whether both chests can be opened"
           ],
           "features": [
@@ -10875,12 +10930,13 @@
           "optional": true,
           "todo": [
             "Walk past all six effigy marks",
+            "Look at the card before you walk near one",
             "Break one that stands"
           ],
           "judge": [
             "Each mark sits at the foot of its effigy",
             "Numbers match the order of the sidebar symbols",
-            "Not seen until you are near, then Break or a countdown"
+            "Card tells all six; red sidebar symbols are broken ones"
           ],
           "features": [
             "rift-effigy"
@@ -11125,6 +11181,7 @@
           ],
           "judge": [
             "No card before the first punch",
+            "Then outlines only on players not punched yet",
             "Count, Rift Time and names left look right",
             "Second punch of the same player not counted",
             "Marks sit where hits land, sizes match",
@@ -12454,14 +12511,16 @@
             "F7: keep Goldor's room in view through the terminals",
             "If your party is fine with it, leave and rejoin once",
             "Open a reward chest at the end",
-            "Croesus: hover every chest of one unopened run"
+            "Croesus: hover every chest of one unopened run",
+            "Type /sbu runs"
           ],
           "judge": [
             "Dungeon score against the end screen score",
             "The marked Livid is the real one, nobody else vanishes",
             "Goldor timer against his real hits",
             "Score and splits go on after the rejoin",
-            "Chest profit against the lore"
+            "Chest profit against the lore",
+            "/sbu runs names the run with your class, secrets and deaths"
           ],
           "features": [
             "dungeon-croesus",
@@ -12491,6 +12550,7 @@
             "dungeons.croesus",
             "dungeons.chest_profit",
             "dungeons.stats",
+            "dungeons.run_log",
             "dungeons.rare_rewards",
             "dungeons.party_finder",
             "dungeons.score",

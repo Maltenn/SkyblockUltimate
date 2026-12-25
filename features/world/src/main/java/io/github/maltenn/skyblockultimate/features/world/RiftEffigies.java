@@ -61,12 +61,17 @@ public final class RiftEffigies implements Feature {
     static final ValueKey<Long> NEXT_INDEX = ValueKey.of("world.effigy_next_index", Long.class);
     static final ValueKey<Long> NEXT_SECONDS = ValueKey.of("world.effigy_next_seconds", Long.class);
     static final ValueKey<Boolean> LINE = ValueKey.of("world.effigies_line", Boolean.class);
+    private static final int GREY = 7, RED = 12;
     static final Id LEARN = Id.of("world.effigy_learned");
     static final Id BREAK = Id.of("world.effigy_broken");
     static final Id BACK = Id.of("world.effigy_back");
 
     // The HUD cache must also notice changes to slots other than the earliest timer.
-    private record Row(State state, long seconds) {}
+    private record Row(State state, long seconds, boolean atMost) {
+        Row(State state, long seconds) { this(state, seconds, false); }
+
+        String left() { return seconds == 0 ? "soon" : (atMost ? "within " : "in ") + time(seconds); }
+    }
     private record View(List<Row> rows, boolean reset) {}
     private static final ValueKey<View> VIEW = ValueKey.of("world.effigies_view", View.class);
 
@@ -182,13 +187,38 @@ public final class RiftEffigies implements Feature {
     private void sidebar(Sidebar sidebar) {
         if (demand == null) return;
         glyphs.begin(EffigyPatterns.SIDEBAR.compiled());
-        for (String text : sidebar.lines()) {
-            if (glyphs.get(text)) {
-                line.set(true);
-                return;
-            }
+        for (int i = 0; i < sidebar.lines().size(); i++) {
+            if (!glyphs.get(sidebar.lines().get(i))) continue;
+            line.set(true);
+            colors(sidebar.symbolColors().getOrDefault(i, List.of()));
+            return;
         }
         line.set(false);
+        book.silent();
+    }
+
+    /** Red is broken, grey stands, in the order of our list (SkyHanni RiftBloodEffigies.kt). */
+    private void colors(List<Integer> colors) {
+        if (colors.size() != book.slots.size() || colors.stream().anyMatch(c -> c != GREY && c != RED)) return;
+        long now = clock.millis();
+        boolean changed = false;
+        for (int i = 0; i < colors.size(); i++) {
+            var hit = book.said(i, colors.get(i) == RED, now);
+            if (hit == null) continue;
+            changed = true;
+            reset = false;
+            // The first look tells no news.
+            if (hit.before() != State.UNKNOWN) tell(hit, now);
+        }
+        if (changed) refresh();
+    }
+
+    private void tell(EffigyBook.Observation hit, long now) {
+        Slot slot = hit.slot();
+        if (hit.before() == slot.state) return;
+        if (slot.state == State.BROKEN)
+            triggers.fire(BREAK, Map.of("index", (long) slot.index, "respawn_seconds", slot.seconds(now)));
+        else if (hit.before() == State.BROKEN) back(slot, true);
     }
 
     private static boolean chateau(ValueReader reader) {
@@ -212,10 +242,7 @@ public final class RiftEffigies implements Feature {
                 triggers.fire(LEARN, Map.of("index", (long) slot.index, "x", (long) p.x(),
                         "y", (long) p.y(), "z", (long) p.z()));
             }
-            if (hit.before() == slot.state) continue;
-            if (slot.state == State.BROKEN)
-                triggers.fire(BREAK, Map.of("index", (long) slot.index, "respawn_seconds", slot.seconds(now)));
-            else if (hit.before() == State.BROKEN) back(slot, true);
+            tell(hit, now);
         }
         if (changed) refresh();
     }
@@ -238,7 +265,7 @@ public final class RiftEffigies implements Feature {
         List<Shape> markers = new ArrayList<>();
         boolean show = chateau(values) && settings.get(MARKERS);
         for (Slot slot : book.slots) {
-            Row row = new Row(slot.state, slot.seconds(now));
+            Row row = new Row(slot.state, slot.seconds(now), slot.atMost);
             rows.add(row);
             if (slot.position == null) continue;
             positions++;
@@ -298,7 +325,7 @@ public final class RiftEffigies implements Feature {
         });
         String status = switch (row.state()) {
             case UNKNOWN -> "not seen";
-            case BROKEN -> time(row.seconds());
+            case BROKEN -> row.atMost() || row.seconds() == 0 ? row.left() : time(row.seconds());
             case STANDING -> "break";
             case DUE -> "may be back";
         };
@@ -338,7 +365,7 @@ public final class RiftEffigies implements Feature {
                 String name = "#" + ++index;
                 switch (row.state()) {
                     case STANDING -> rows.add(Ui.row(name, "Break", Tone.WARNING));
-                    case BROKEN -> rows.add(Ui.row(name, "Back in " + time(row.seconds())));
+                    case BROKEN -> rows.add(Ui.row(name, "Back " + row.left()));
                     case DUE -> rows.add(Ui.row(name, "May be back"));
                     case UNKNOWN -> unseen.add(name);
                 }

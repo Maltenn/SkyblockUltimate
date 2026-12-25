@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform.mixin;
 
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import io.github.maltenn.skyblockultimate.platform.chat.ChatSearchBar;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatSheet;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -36,7 +37,8 @@ abstract class ChatScreenMixin {
     @Inject(method = "mouseClicked", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/input/MouseButtonEvent;isLeftMouse()Z"), cancellable = true, require = 0)
     private void sbu$tab(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
-        if (event.isLeftMouse() && (ChatSheet.click(event.x(), event.y()) || HudHost.click(event.x(), event.y()))) {
+        if (event.isLeftMouse() && (ChatSheet.click(event.x(), event.y())
+                || ChatSearchBar.click(event.x(), event.y()) || HudHost.click(event.x(), event.y()))) {
             cir.setReturnValue(true);
         }
     }

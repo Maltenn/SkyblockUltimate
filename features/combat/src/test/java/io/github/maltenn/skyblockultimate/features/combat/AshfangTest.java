@@ -118,6 +118,10 @@ class AshfangTest {
         assertEquals(1, card().acolytes());
         var shapes = game.services().worldShapes().shapes();
         assertEquals(9, shapes.size(), shapes::toString);
+        var limits = game.services().renderLimits();
+        assertTrue(limits.current().local().particles().isEmpty());
+        game.kernel().settings().set(Ashfang.HIDE_PARTICLES, true);
+        assertEquals(24, limits.current().local().particles().iterator().next().radius());
         var fills = new ArrayList<Integer>();
         for (var shape : shapes) {
             if (shape instanceof Shape.Label label) {
@@ -146,6 +150,7 @@ class AshfangTest {
         assertEquals(0, card().recallMs());
         chat("    ASHFANG DOWN!");
         death(1, "Ashfang");
+        assertTrue(limits.current().local().particles().isEmpty());
         assertEquals(List.of("started", "soul_delivered", "orb_close", "frozen", "recall", "killed"), events);
         assertEquals("Killed in 0:46 · best 0:46", card().recap());
         assertEquals(1L, values.get(ValueKey.of("combat.ashfang_kills", Long.class)).orElseThrow());

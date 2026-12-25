@@ -2,6 +2,8 @@ package io.github.maltenn.skyblockultimate.features.mining;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.command.ModCommands;
+import io.github.maltenn.skyblockultimate.api.command.ShareOffers;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.GameContextChanged;
@@ -11,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
@@ -21,6 +24,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.BlockMined;
 import java.time.InstantSource;
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -54,6 +58,12 @@ public final class Mineshafts implements Feature {
     public static final ValueKey<Boolean> SHOW = ValueKey.of("mining.mineshaft_show_pity", Boolean.class);
     public static final ValueKey<Long> WARN = ValueKey.of("mining.mineshaft_warn_seconds", Long.class);
 
+    public static final ValueKey<String> KIND = ValueKey.of("mining.mineshaft_kind", String.class);
+    public static final ValueKey<Long> KIND_SINCE = ValueKey.of("mining.mineshaft_kind_since", Long.class);
+
+    public static final Setting<String> KIND_ALERT = Setting.text("mining.mineshaft.kind_alert", "");
+    /** Offers the kind to the Share key while friends can still come in. Nothing is sent without its press. */
+    public static final Setting<Boolean> KIND_SHARE = Setting.toggle("mining.mineshaft.kind_share", true);
     public static final Setting<Boolean> ENABLE_PITY = Setting.toggle("mining.mineshaft.pity", true);
     public static final Setting<Boolean> PITY_ALERT = Setting.toggle("mining.mineshaft.pity_alert", true);
     public static final Setting<String> PITY_STEPS = Setting.text("mining.mineshaft.pity_steps", "90");
@@ -94,6 +104,17 @@ public final class Mineshafts implements Feature {
     private ValuePublisher<Boolean> show;
     private ValuePublisher<Long> warn;
 
+    private ValuePublisher<String> kind;
+    private ValuePublisher<Long> kindSince;
+    private ShaftLog log;
+    private ShareOffers.Handle offers;
+    /** The kind this shaft was counted as, or null. */
+    private ShaftKind here;
+    private String corpses = "";
+    private long offerEnd;
+    /** Whether this is a shaft the player was already in before a relog. */
+    private boolean again;
+    private boolean profileWaited;
     private InstantSource clock;
     private Tracker tracker;
     private Triggers triggers;
@@ -152,6 +173,22 @@ public final class Mineshafts implements Feature {
         show = context.own(values.publish(SHOW));
         warn = context.own(values.publish(WARN));
 
+        kind = context.own(values.publish(KIND));
+        kindSince = context.own(values.publish(KIND_SINCE));
+        log = new ShaftLog(tracker, clock);
+        here = null;
+        corpses = "";
+        offerEnd = 0;
+        again = profileWaited = false;
+        settings.get(KIND_ALERT);
+        offers = context.own(context.service(ShareOffers.class).open(context.featureId(), ignored -> { }));
+        context.own(settings.onChange(KIND_SHARE, ignored -> share()));
+        MiningTab.watch(context, "Frozen Corpses", tab -> {
+            corpses = corpses(tab.map(TabWidget::lines).orElse(List.of()));
+            share();
+        });
+        context.own(context.service(ModCommands.class).add(context.featureId(), "shafts", log));
+
         configure();
         context.own(settings.onChange(WEIGHTS, ignored -> configure()));
         context.own(settings.onChange(PITY_STEPS, ignored -> configure()));
@@ -164,14 +201,25 @@ public final class Mineshafts implements Feature {
             reload();
             // The widget came before the id and does not repeat itself.
             if (id.isPresent()) context.service(SkyblockState.class).tabList().widget("Pity").ifPresent(w -> read(w.lines()));
+            kind();
             update();
         }));
+        context.own(values.observe(SkyblockValues.MINESHAFT_LAYOUT, next -> {
+            if (next.isEmpty()) forgetKind();
+            else kind();
+        }));
+        // The counts belong to a profile, which a warp hides for a moment.
+        context.scheduler().after(100, () -> {
+            profileWaited = true;
+            kind();
+        });
         // ISLAND changes before scoped features are torn down, including a warp to the hub.
         context.own(values.observe(SkyblockValues.ISLAND, next -> {
             leave();
             island = next.orElse("");
             server = "";
             cave = null;
+            forgetKind();
             resetLocation();
         }));
         context.on(GameContextChanged.class, event -> enter());
@@ -179,6 +227,7 @@ public final class Mineshafts implements Feature {
             if (!server.isEmpty() && !server.equals(id)) {
                 leave();
                 cave = null;
+                forgetKind();
                 resetLocation();
                 enter();
             }
@@ -210,6 +259,59 @@ public final class Mineshafts implements Feature {
                 .filter(menu -> pityMenu.matches(menu.title()))
                 .ifPresent(menu -> read(menu.items().stream().flatMap(item -> item.lore().stream()).toList())));
         context.scheduler().every(20, this::update);
+    }
+
+    /** The sidebar names the shaft a moment after arrival. The value ends with its server. */
+    private void kind() {
+        var code = values.get(SkyblockValues.MINESHAFT_LAYOUT);
+        if (here != null || cave == null || code.isEmpty()) return;
+        if (!profileWaited && values.get(SkyblockValues.PROFILE_ID).isEmpty()) return;
+        here = ShaftKind.of(code.get());
+        var visit = log.enter(here, values.get(SkyblockValues.SERVER).orElse(""));
+        again = !visit.fresh();
+        String name = here.name();
+        kind.set(name);
+        if (visit.since() >= 0) kindSince.set(visit.since());
+        else kindSince.clear();
+        if (!visit.fresh()) return;
+        triggers.fire(Id.of("mining.mineshaft_entered"), Map.of("kind", name, "since", visit.since(),
+                "seconds", visit.seconds()));
+        boolean wanted = Arrays.stream(settings.get(KIND_ALERT).split(",")).map(String::strip)
+                .anyMatch(word -> !word.isEmpty() && name.regionMatches(true, 0, word, 0, word.length()));
+        if (wanted) {
+            alerts.notice("minecraft:minecart", name + " shaft", 3);
+            alerts.sound(Alerts.Sound.RARE);
+        }
+        offerEnd = clock.millis() + settings.get(CAVE_IN_SECONDS) * 1000;
+        share();
+    }
+
+    /** One line for the party on the Share key, for as long as a friend can still warp in. */
+    private void share() {
+        long left = offerEnd - clock.millis();
+        if (here == null || left < 1000 || !settings.get(KIND_SHARE)) {
+            offers.clear();
+            return;
+        }
+        offers.set(new ShareOffers.Offer("kind " + here.code(), "Mineshaft", ShareOffers.Channel.PARTY,
+                here.name() + " mineshaft" + (corpses.isEmpty() ? "" : ", corpses: " + corpses), left, true));
+    }
+
+    private static String corpses(List<String> lines) {
+        var count = new EnumMap<CorpseType, Integer>(CorpseType.class);
+        for (String line : lines) {
+            var match = ShaftMarkPatterns.STATUS.compiled().matcher(line);
+            if (match.matches()) CorpseType.of(match.group("type")).ifPresent(type -> count.merge(type, 1, Integer::sum));
+        }
+        return count.entrySet().stream().map(e -> e.getValue() + " " + e.getKey().label()).collect(Collectors.joining(", "));
+    }
+
+    private void forgetKind() {
+        here = null;
+        offerEnd = 0;
+        offers.clear();
+        kind.clear();
+        kindSince.clear();
     }
 
     private void configure() {
@@ -248,7 +350,9 @@ public final class Mineshafts implements Feature {
     private void enter() {
         if (MiningTab.MINESHAFT.equals(island) && cave == null) {
             cave = new CaveIn();
+            again = false; // Kept until leave() has counted, which can be after the kind ended.
             cave.entered(clock.millis());
+            kind();
             update();
         }
     }
@@ -425,7 +529,7 @@ public final class Mineshafts implements Feature {
         if (cave == null) return;
         long seconds = cave.tick(clock.millis()).elapsed();
         tracker.add("mineshaft_seconds", seconds);
-        tracker.add("mineshafts_entered", 1);
+        if (!again) tracker.add("mineshafts_entered", 1);
         triggers.fire(Id.of("mining.mineshaft_left"), Map.of("seconds", seconds));
     }
 }

@@ -142,7 +142,7 @@ final class NetWorthTracker {
         if (!settings.get(NETWORTH) || (id.startsWith("skyblock.armor_") || id.equals("wardrobe.value")) && rift()) return;
         if (book.value(id, value, clock.millis())) {
             boolean estimate = id.startsWith("items.storage_") || id.equals("items.museum_value")
-                    || id.equals("wardrobe.value") || id.equals("wardrobe.slot");
+                    || id.equals("wardrobe.value") || id.equals("wardrobe.slot") || id.equals("foraging.box_value");
             changed(initial || estimate);
         }
     }

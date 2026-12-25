@@ -65,7 +65,7 @@ final class TooltipScroller {
         Axis axis = sideways ? x : y;
         double amount = sideways && horizontal != 0 ? horizontal : vertical;
         if (axis.overflow == 0 || amount == 0 || !Double.isFinite(amount)) return false;
-        move(axis, -amount * rules.step());
+        move(axis, (rules.reversed() ? amount : -amount) * rules.step());
         // Keep the next notch at an edge from scrolling the menu underneath.
         return true;
     }

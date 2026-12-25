@@ -80,7 +80,7 @@ public final class CameraLock {
 
     public static double yaw(double delta) {
         try {
-            return !failed && effective.yaw() ? 0 : delta;
+            return !failed && effective.yaw() ? delta * effective.kept() : delta;
         } catch (LinkageError | RuntimeException e) {
             failed = true;
             return delta;
@@ -89,7 +89,7 @@ public final class CameraLock {
 
     public static double pitch(double delta) {
         try {
-            return !failed && effective.pitch() ? 0 : delta;
+            return !failed && effective.pitch() ? delta * effective.kept() : delta;
         } catch (LinkageError | RuntimeException e) {
             failed = true;
             return delta;

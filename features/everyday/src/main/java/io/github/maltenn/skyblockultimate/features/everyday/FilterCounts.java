@@ -14,11 +14,11 @@ final class FilterCounts {
     void hide(String categoryId, String line) {
         hidden.merge(categoryId, 1L, Long::sum);
         total++;
+        dirty = true;
         lastCategory = categoryId;
         int end = Math.min(120, line.length());
         if (end > 0 && Character.isHighSurrogate(line.charAt(end - 1))) end--;
         lastLine = line.substring(0, end);
-        dirty = true;
     }
 
     long hidden(String id) {

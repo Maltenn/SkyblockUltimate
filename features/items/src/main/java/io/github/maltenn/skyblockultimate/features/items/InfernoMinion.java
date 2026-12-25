@@ -316,15 +316,26 @@ public final class InfernoMinion implements Feature, ItemGuard.Guard {
                 && slot.name().equals(item.name()) && slot.count() == item.count() && slot.lore().equals(item.lore());
     }
 
+    /** Another fuel in the player's inventory: a shift-click or the cursor puts it in place of the one inside. */
+    private boolean replaces(SkyblockItem item) {
+        return !item.id().equals(fuel.id()) && item.lore().stream()
+                .anyMatch(line -> InfernoPatterns.ANY_FUEL.compiled().matcher(line.strip()).matches());
+    }
+
     @Override public Optional<String> reason(SkyblockItem item, Action action) {
-        if (action != Action.MENU || fuel == null || !settings.get(GUARD) || !fuel.guardedAt(settings.get(GRADE)))
-            return Optional.empty();
+        if (action != Action.MENU && action != Action.MOVE || fuel == null || !settings.get(GUARD)
+                || !fuel.guardedAt(settings.get(GRADE))) return Optional.empty();
+        if (action == Action.MOVE) {
+            return !replaces(item) ? Optional.empty() : Optional.of(unit > 0
+                    ? "would replace fuel worth ≈ " + Format.coins(unit * slot.count()) : "would replace the Inferno fuel");
+        }
         if (!matchesFuel(item) && (pickup == null || !pickup.name().equals(item.name()))) return Optional.empty();
         return Optional.of(unit > 0 ? "fuel worth ~" + Format.coins(unit * slot.count()) : "Inferno fuel inside");
     }
 
     @Override public Runnable blocked(List<SkyblockItem> items, Action action) {
-        triggers.fire(GUARDED, Map.of("what", matchesFuel(items.getFirst()) ? "fuel" : "minion"));
+        triggers.fire(GUARDED, Map.of("what", action == Action.MOVE ? "replace"
+                : matchesFuel(items.getFirst()) ? "fuel" : "minion"));
         return () -> {};
     }
 }

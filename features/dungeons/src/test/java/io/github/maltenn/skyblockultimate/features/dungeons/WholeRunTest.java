@@ -92,6 +92,7 @@ class WholeRunTest {
         assertTrue(screen.mostCards <= 4, screen.crowd);
         assertTrue(screen.up.getOrDefault("dungeons.invincibility", 0) <= savers, "death savers rest: " + screen.up);
         assertTrue(screen.up.getOrDefault("dungeons.teammates", 0) <= 150, "the team rests while all are well: " + screen.up);
+        assertEquals(List.of(), screen.run("-card dungeons.score"), "up all run long, with the blood room and the boss");
         for (String noise : List.of("???", "Talk to them", "Gate: ", "Ready up")) {
             assertEquals(List.of(), screen.run(noise), "nothing to act on");
         }

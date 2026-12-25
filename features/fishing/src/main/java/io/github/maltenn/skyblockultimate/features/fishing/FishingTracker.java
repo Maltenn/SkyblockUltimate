@@ -73,6 +73,7 @@ public final class FishingTracker implements Feature {
     public static final Setting<Boolean> BAIT_COSTS = Setting.toggle("fishing.tracker.bait_costs", true);
     public static final Setting<Long> CATCH_VALUE = Setting.wholeNumber("fishing.tracker.catch_value",
             100_000, 0, 10_000_000_000L);
+    public static final Setting<String> LEAVE_OUT = Setting.text("fishing.tracker.leave_out", "").more();
     public static final ValueKey<Long> CAUGHT_SESSION = ValueKey.of("fishing.caught_session", Long.class);
     public static final ValueKey<Long> CAUGHT_PER_HOUR = ValueKey.of("fishing.caught_per_hour", Long.class);
     public static final ValueKey<Long> SINCE_RARE = ValueKey.of("fishing.since_rare", Long.class);

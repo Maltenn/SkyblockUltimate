@@ -11,7 +11,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.*;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
-import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.*;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import java.time.InstantSource;
 import java.util.*;
@@ -63,6 +63,9 @@ public final class VisitorLog implements Feature {
     static ValueKey<Long> counter(String key) {
         return ValueKey.of("garden.visitors_" + key, Long.class);
     }
+
+    private final Element startOver = Ui.chip("Reset session", Tone.NEUTRAL);
+    private MenuPanels panels;
 
     @Override
     public void activate(FeatureContext context) {
@@ -143,10 +146,11 @@ public final class VisitorLog implements Feature {
     private void renewPanels(FeatureContext context) {
         panelView.close();
         hoverView.close();
-        var panels = context.service(MenuPanels.class);
+        panels = context.service(MenuPanels.class);
         if (settings.get(PANEL)) {
             panelView = panels.add(context.featureId(), contents -> current != null
-                    && current.equals(contents.menu().orElse(null)) ? panel() : Element.EMPTY);
+                    && current.equals(contents.menu().orElse(null)) ? panel() : Element.EMPTY,
+                    element -> element == startOver ? Optional.of(PanelPart.local(this::startOver)) : Optional.empty());
         }
         if (settings.get(HOVER)) {
             hoverView = panels.addHover(context.featureId(), (menu, item, shift) ->
@@ -155,8 +159,17 @@ public final class VisitorLog implements Feature {
     }
 
     private Element panel() {
-        if (panel == null) panel = VisitorLogCard.panel(totals);
+        if (panel == null) panel = VisitorLogCard.panel(totals, tracker.session("accepted") + tracker.session("refused") > 0
+                ? List.of(startOver) : List.of());
         return panel;
+    }
+
+    /** What this session counted starts over. The profile's totals and history stay. */
+    private void startOver() {
+        tracker.resetSession();
+        panel = null;
+        publish();
+        panels.refresh();
     }
 
     private Element hover(int slot) {

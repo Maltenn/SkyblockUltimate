@@ -1,9 +1,11 @@
 package io.github.maltenn.skyblockultimate.core.world;
 
+import io.github.maltenn.skyblockultimate.core.data.WayFix;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
+import java.util.List;
 import java.util.zip.CRC32;
 
 /**
@@ -12,7 +14,7 @@ import java.util.zip.CRC32;
  */
 final class MappedWays {
     private static final String ROOT = "/skyblockultimate/ways/", HEAD = "SBU ways 1.";
-    private static final int FORTH = 1, BACK = 2, LEAP = 4;
+    static final int FORTH = 1, BACK = 2, LEAP = 4;
     private static final int CELL = 8, BUCKETS = 2048;
     /** What a leap counts as: it is quick, but the player has to look for the pad. */
     private static final double LEAP_COST = 10;
@@ -33,8 +35,8 @@ final class MappedWays {
     private final boolean[] leap;
     private final int[] cells, inCell;
 
-    private MappedWays(ByteBuffer in) {
-        size = number(in);
+    private MappedWays(ByteBuffer in, List<WayFix> fixes) {
+        int size = number(in);
         int[][] places = new int[3][size];
         for (int[] axis : places) {
             int last = 0;
@@ -43,9 +45,6 @@ final class MappedWays {
                 axis[n] = last += (step & 1) == 0 ? step >> 1 : -(step + 1 >> 1);
             }
         }
-        x = places[0];
-        y = places[1];
-        z = places[2];
         int pairs = number(in);
         int[] a = new int[pairs], b = new int[pairs], flags = new int[pairs], extra = new int[pairs];
         int last = 0;
@@ -54,6 +53,20 @@ final class MappedWays {
         for (int i = 0; i < pairs; i++) flags[i] = in.get();
         last = 0;
         for (int left = number(in); left > 0; left--) extra[last += number(in)] = number(in);
+        if (!fixes.isEmpty()) {
+            var fixed = new WayFixes(places, a, b, flags, extra).apply(fixes);
+            places = fixed.places();
+            a = fixed.a();
+            b = fixed.b();
+            flags = fixed.flags();
+            extra = fixed.extra();
+            pairs = a.length;
+            size = places[0].length;
+        }
+        this.size = size;
+        x = places[0];
+        y = places[1];
+        z = places[2];
 
         first = new int[size + 1];
         for (int i = 0; i < pairs; i++) {
@@ -132,12 +145,20 @@ final class MappedWays {
 
     /** Null when the game has none for this island. */
     static MappedWays load(String island) throws IOException {
+        return load(island, List.of());
+    }
+
+    static MappedWays load(String island, List<WayFix> fixes) throws IOException {
         try (InputStream in = MappedWays.class.getResourceAsStream(ROOT + island + ".bin")) {
-            return in == null ? null : decode(in.readAllBytes());
+            return in == null ? null : decode(in.readAllBytes(), fixes);
         }
     }
 
     static MappedWays decode(byte[] bytes) throws IOException {
+        return decode(bytes, List.of());
+    }
+
+    static MappedWays decode(byte[] bytes, List<WayFix> fixes) throws IOException {
         int text = 0;
         while (text < bytes.length && bytes[text] != '\n') text++;
         if (bytes.length < text + 5 || !new String(bytes, 0, text, java.nio.charset.StandardCharsets.US_ASCII).startsWith(HEAD)) {
@@ -148,7 +169,7 @@ final class MappedWays {
         ByteBuffer in = ByteBuffer.wrap(bytes);
         if (in.getInt(bytes.length - 4) != (int) sum.getValue()) throw new IOException("damaged");
         try {
-            return new MappedWays(in.position(text + 1).limit(bytes.length - 4));
+            return new MappedWays(in.position(text + 1).limit(bytes.length - 4), fixes);
         } catch (RuntimeException e) {
             throw new IOException("damaged", e);
         }

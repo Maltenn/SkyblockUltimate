@@ -68,11 +68,13 @@ final class ReforgeCard {
 
     static Element panel(SkyblockItem item, String current, String focus, List<Option> options,
                          boolean blacksmith, boolean stones, Optional<Reforge> target, OptionalDouble expected,
-                         long rollCost, long rolls, double spent, Optional<String> warning) {
+                         long rollCost, long rolls, double spent, Optional<String> warning,
+                         boolean picked, Map<Element, Reforge> parts) {
         var rows = new ArrayList<Element>();
         warning.ifPresent(text -> rows.add(Ui.value(text, Tone.DANGER)));
         rows.add(Ui.row(item.name(), current.equals("none") ? "" : current));
         target.ifPresent(row -> rows.add(Ui.row("You want", row.name(), Tone.ACCENT)));
+        if (!picked) rows.add(Ui.hint("Click one to aim for it"));
         if (expected.isPresent()) {
             double count = expected.getAsDouble();
             rows.add(Ui.hint("~" + (long) count + " rolls · ~" + Format.shortNumber(count * rollCost)
@@ -80,24 +82,26 @@ final class ReforgeCard {
         }
         if (rolls > 0) rows.add(Ui.row(rolls + (rolls == 1 ? " roll" : " rolls"), Format.shortNumber(spent) + " coins spent"));
         boolean one = !focus.equals("damage") && !focus.equals("ehp");
-        best(rows, options.stream().filter(o -> !blacksmith || o.reforge().stone().isEmpty()).toList(), !blacksmith, one);
+        best(rows, options.stream().filter(o -> !blacksmith || o.reforge().stone().isEmpty()).toList(), !blacksmith, one, parts);
         var stoned = options.stream().filter(o -> o.reforge().stone().isPresent()).toList();
         if (blacksmith && stones && !stoned.isEmpty()) {
             rows.add(Ui.header("Stones"));
-            best(rows, stoned, true, one);
+            best(rows, stoned, true, one, parts);
         }
         return Ui.card(Ui.header("Reforge", Ui.chip(title(focus), Tone.ACCENT)), rows);
     }
 
     /** The best few; a reforge with the stats the item already has is no choice. */
-    private static void best(List<Element> rows, List<Option> options, boolean costs, boolean one) {
+    private static void best(List<Element> rows, List<Option> options, boolean costs, boolean one,
+                             Map<Element, Reforge> parts) {
         var useful = options.stream().filter(o -> !o.allowed() || !o.diff().isEmpty()).toList();
-        for (var option : useful.subList(0, Math.min(SHOWN, useful.size()))) add(rows, option, costs, one);
+        for (var option : useful.subList(0, Math.min(SHOWN, useful.size()))) add(rows, option, costs, one, parts);
         if (useful.size() > SHOWN) rows.add(Ui.hint("+" + (useful.size() - SHOWN) + " more"));
     }
 
     /** One stat is named by the card's chip. Two are named on a line of their own. */
-    private static void add(List<Element> rows, Option option, boolean costs, boolean one) {
+    private static void add(List<Element> rows, Option option, boolean costs, boolean one,
+                             Map<Element, Reforge> parts) {
         String name = option.reforge().name();
         if (!option.allowed()) {
             rows.add(Ui.row(name, option.needs().getFirst(), Tone.WARNING));

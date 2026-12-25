@@ -45,9 +45,32 @@ tools/keygen.mjs                   creates the signing key pair (once)
 | `releases` *(optional)* | [Published mod versions](#mod-updates), channel, compatible Minecraft versions, date, summary and important fixes | empty until the first release is listed |
 
 | `menus` *(optional, read by the mod since the menu look, not in the repository yet)* | Confirmed SkyBlock menu layouts for design-language.md 9.5: `{"type": "skyblock_menu", "layout": "buttons" \| "storage", "filler": [0, 1, ...]}` (type as `Menu.type()`, slots 0 to 53). Only listed menus hide their filler panes (and only when the slot really holds a blank-named pane) or drop their button wells. A release without the data set is not a problem: no menu is confirmed and every slot is drawn as sent | none yet; to add: the 20 most-opened menus from recordings |
+| `ways` *(optional, read by the mod, not in the repository yet)* | [Corrections to the ways](#ways) that come with the mod | none yet |
 
 Later candidates, each only when a feature needs it: menu layouts, item constants, waypoint sets,
 event calendar constants, packs (architecture §8.1).
+
+### Ways
+
+When Hypixel moves a bridge or opens a new path, the ways in the jar (`tools/world/build_ways.py`) are wrong until the next
+mod release. An entry in `ways` corrects them at the next data release, also for players who are on that island:
+
+```json
+{"schema": 1, "ways": [{"id": "hub.old_bridge", "island": "hub", "modVersions": {"until": "0.3.0"},
+  "close": [{"from": [-40, 68, 12], "to": [-36, 74, 30]}],
+  "add": [{"points": [[-44, 70, 9], [-44, 70, 34], [-31, 71, 34]]},
+          {"kind": "leap", "points": [[-31, 71, 34], [80, 90, 12]]}]}]}
+```
+
+- `close`: boxes of blocks, low corner first. Every step of the jar's file that passes through one is gone. Heights are where
+  the feet are.
+- `add`: new ways as blocks at foot height, at most 64 blocks from one point to the next. A point within 1.5 blocks of a place
+  that the file knows becomes that place, so start and end a new way on the old ones. `kind` is `walk` (default),
+  `one_way` (only in this order, such as a drop) or `leap` (a launch pad).
+- Set `modVersions.until` to the release whose jar has the corrected file. At most 200 entries.
+
+What a player walked on their own is kept apart and is never changed by this. The data repository needs a schema
+(`schemas/ways.v1.schema.json`) before the first entry.
 
 ## Versioning
 
@@ -158,6 +181,7 @@ reports a problem. Across all files, list at most 100 releases and use each vers
 | `date` | ISO release date, e.g. `2026-12-20`. |
 | `summary` | Optional plain text, 1 to 120 characters, e.g. `Garden and dungeon fixes`. No links, control characters or formatting codes. |
 | `important` | Optional boolean, default false. Flag security, rules or crash fixes. |
+| `changes` | Optional list of up to 40 plain lines, each 1 to 160 characters, e.g. `Garden: visitors show their profit`. No links, control characters or formatting codes. |
 
 Stable sees stable releases only. Beta includes both channels. The default `auto` follows
 the installed build, including beta for pre-releases and snapshots. The newest compatible
@@ -175,9 +199,14 @@ never downloads or installs updates. The launcher owns installs.
 **Publishing later.** The manager will add the schema below and the first entry to the
 data repository. For each published mod release, add its entry and publish signed data.
 One release step should also put the same version in the launcher's stable or beta manifest.
-The launcher does not read this list yet. The Modrinth link awaits a project. An in-game
-changelog, a "what's new" line (requires remembering the last run) and skipping a version
-are outside this feature.
+The launcher does not read this list yet. The Modrinth link awaits a project. Skipping a version
+is outside this feature.
+
+**What's new.** `/sbu update notes` opens every listed version with its summary and changes, on the one you
+run. Betas are listed for players who follow them or run one. After an update one chat line names the new
+version and its first line, once, about 15 seconds after joining SkyBlock. It waits for notes that are
+published later than the build, says nothing without any, and nothing on a first install or after going back
+to an older version (`whats_new`, on). `last_run` in the settings file is how the mod knows.
 
 **Live check pending.** Once the data repository is public and lists a release, run an older
 build and join SkyBlock. Confirm one delayed notice, the game's confirmation screen on
@@ -221,7 +250,18 @@ also check normalized version uniqueness and the total entry limit across files.
             "pattern": "^[^\\u0000-\\u001f\\u00a7]+$",
             "not": { "pattern": "://|\\b[Ww]{3}\\.|\\b[A-Za-z0-9-]+\\.[A-Za-z]{2,}\\b" }
           },
-          "important": { "type": "boolean", "default": false }
+          "important": { "type": "boolean", "default": false },
+          "changes": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160,
+              "pattern": "^[^\\u0000-\\u001f\\u00a7]+$",
+              "not": { "pattern": "://|\\b[Ww]{3}\\.|\\b[A-Za-z0-9-]+\\.[A-Za-z]{2,}\\b" }
+            }
+          }
         }
       }
     }

@@ -476,10 +476,22 @@ public interface RenderLimits {
         }
     }
 
-    /** Real players only. Head selects armor models, heads selects skulls and worn blocks. */
+    /**
+     * Real players only. Head selects armor models, heads selects skulls and worn blocks.
+     * @param opacity percent of the armor that stays visible, 0 hides it. Worn heads are always hidden whole
+     */
     @Experimental
     record Armor(boolean others, boolean self, boolean head, boolean chest, boolean legs, boolean feet,
-            boolean heads, boolean keepPreviews) {
+            boolean heads, boolean keepPreviews, int opacity) {
+        public Armor(boolean others, boolean self, boolean head, boolean chest, boolean legs, boolean feet,
+                boolean heads, boolean keepPreviews) {
+            this(others, self, head, chest, legs, feet, heads, keepPreviews, 0);
+        }
+
+        public Armor {
+            if (opacity < 0 || opacity > 90) throw new IllegalArgumentException("Invalid armor opacity");
+        }
+
         public static final Armor NONE = new Armor(false, false, false, false, false, false, false, true);
 
         public boolean active() {
@@ -546,18 +558,26 @@ public interface RenderLimits {
     default boolean cloudsAvailable() { return false; }
     default boolean skyFogAvailable() { return false; }
 
-    /** Cloud visibility and the share of Night Vision retained in air fog. */
+    /**
+     * Cloud visibility, the share of Night Vision retained in air fog and the colour of the sky above the horizon.
+     * @param color RGB, or -1 for the island's own sky
+     */
     @Experimental
-    record Sky(boolean hideClouds, int nightVisionPercent) {
+    record Sky(boolean hideClouds, int nightVisionPercent, int color) {
+        public Sky(boolean hideClouds, int nightVisionPercent) {
+            this(hideClouds, nightVisionPercent, -1);
+        }
+
         public static final Sky NONE = new Sky(false, 100);
 
         public Sky {
             if (nightVisionPercent < 0 || nightVisionPercent > 100) {
                 throw new IllegalArgumentException("Invalid sky brightness");
             }
+            if (color < -1 || color > 0xFFFFFF) throw new IllegalArgumentException("Invalid sky colour");
         }
 
-        public boolean active() { return hideClouds || nightVisionPercent < 100; }
+        public boolean active() { return hideClouds || nightVisionPercent < 100 || color >= 0; }
     }
 
     /** Last drawn percent, or -1 without an effect or active rule. */
@@ -618,9 +638,14 @@ public interface RenderLimits {
      * @param radius blocks around the point or rim, above 0 and at most 32
      * @param ringRadius horizontal ring radius, zero for a single point
      * @param types particle ids such as {@code minecraft:firework}, empty for every type
+     * @param color RGB a dust particle must have, -1 for any
      */
     @Experimental
-    record Spot(Vec3 center, double radius, Set<String> types, double ringRadius) {
+    record Spot(Vec3 center, double radius, Set<String> types, double ringRadius, int color) {
+        public Spot(Vec3 center, double radius, Set<String> types, double ringRadius) {
+            this(center, radius, types, ringRadius, -1);
+        }
+
         public Spot(Vec3 center, double radius, Set<String> types) {
             this(center, radius, types, 0);
         }
@@ -935,7 +960,8 @@ public interface RenderLimits {
 
         public Lava {
             if (opacity < 10 || opacity > 100) throw new IllegalArgumentException("Lava opacity must be 10 to 100");
-            if (!Set.of("ember", "red", "blue", "water").contains(tint) && (see || !tint.isEmpty())) {
+            if (!Set.of("ember", "red", "blue", "water").contains(tint) && !tint.matches("#[0-9a-f]{6}")
+                    && (see || !tint.isEmpty())) {
                 throw new IllegalArgumentException("Unknown lava tint");
             }
         }

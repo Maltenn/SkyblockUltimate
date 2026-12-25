@@ -74,8 +74,7 @@ final class ChestSearch {
             long count = page.entries().stream().filter(e -> matches(e.priceKey(), e.name())).mapToLong(e -> e.count()).sum();
             if (count <= 0) continue;
             total += count;
-            lines.append(page.storage().equals("backpack") ? "\nBackpack " : "\nEnder Chest ")
-                    .append(page.number()).append(" · ×").append(count).append(" · ").append(age(page.readMillis()));
+            lines.append('\n').append(StorageLayout.place(page.storage(), page.number())).append(" · ×").append(count).append(" · ").append(age(page.readMillis()));
         }
         String text = total == 0 && chests.isEmpty() && pages.isEmpty() ? "No chests seen yet. Open your island chests and storage once."
                 : total == 0 ? "Not found in " + chests.size() + (chests.size() == 1 ? " chest" : " chests") + " and "

@@ -72,7 +72,8 @@ class SpreadMapTest {
                 radius = r;
                 assertEquals(watched, ids);
                 boolean umber = ids.contains(U);
-                assertEquals(umber ? Set.of(U, "minecraft:brown_terracotta", "minecraft:smooth_red_sandstone")
+                assertEquals(umber ? Set.of(U, "minecraft:brown_terracotta", "minecraft:red_sandstone",
+                                "minecraft:smooth_red_sandstone")
                         : Set.of(T, "minecraft:cobblestone"), ids);
                 return IntStream.rangeClosed(1, 8)
                         .mapToObj(i -> new VisibleBlock(umber ? U : T, pos(i), 2, i)).toList();

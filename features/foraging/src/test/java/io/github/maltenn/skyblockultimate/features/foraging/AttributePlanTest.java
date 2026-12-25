@@ -16,7 +16,7 @@ class AttributePlanTest {
     private Map<String, Long> orders = Map.of();
 
     private AttributePlan plan(String source, String sort, boolean hide) {
-        return AttributePlan.build(book, Map.of("SHARD_A", 3L), orders, 0, prices, source, true, sort, hide);
+        return AttributePlan.build(book, Map.of("SHARD_A", 3L), orders, 0, prices, source, true, sort, "all", hide);
     }
 
     @Test void spendingAndPrices() {
@@ -62,9 +62,10 @@ class AttributePlanTest {
         assertEquals(List.of("A", "C", "B", "Packrat"), names("max", true));
         assertEquals(List.of("Packrat", "C", "A", "B"), names("level", true));
         assertEquals(List.of("A", "B", "C", "Packrat", "Done"), names("name", false));
+        assertFalse(plan.byId().get("SHARD_DONE").coming(), "Nothing is on order for a maxed one");
         var empty = new AttributeBook();
         empty.merge(page(1, 1, false, entry("Packrat", 0, 1, 64)), 0);
-        var unknown = AttributePlan.build(empty, Map.of(), Map.of(), -1, prices, "insta_buy", true, "next", true);
+        var unknown = AttributePlan.build(empty, Map.of(), Map.of(), -1, prices, "insta_buy", true, "next", "all", true);
         assertEquals(-1, unknown.costToMax());
         assertEquals(-1, unknown.ranked().getFirst().owned());
     }

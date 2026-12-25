@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.everyday.profile;
 
+import io.github.maltenn.skyblockultimate.api.item.ClientMenus;
 import java.util.*;
 
 final class ProfileIcons {
@@ -20,25 +21,29 @@ final class ProfileIcons {
             Map.entry("sword", "iron_sword"), Map.entry("bow", "bow"), Map.entry("pickaxe", "iron_pickaxe"),
             Map.entry("axe", "iron_axe"), Map.entry("hoe", "iron_hoe"), Map.entry("pet", "player_head"),
             Map.entry("head", "player_head"), Map.entry("worth", "gold_ingot"), Map.entry("collection", "book"),
-            Map.entry("back", "arrow"), Map.entry("close", "barrier"), Map.entry("accessory", "emerald"),
-            Map.entry("armor", "diamond_chestplate"), Map.entry("equipment", "gold_nugget"),
+            Map.entry("purse", "gold_nugget"), Map.entry("bank", "gold_block"), Map.entry("bits", "diamond"),
+            Map.entry("gems", "emerald"), Map.entry("motes", "purple_dye"), Map.entry("fairy_souls", "nether_star"),
+            Map.entry("zombie", "rotten_flesh"), Map.entry("spider", "cobweb"), Map.entry("wolf", "mutton"),
+            Map.entry("enderman", "ender_pearl"), Map.entry("blaze", "blaze_powder"), Map.entry("vampire", "redstone"),
+            Map.entry("healer", "splash_potion"), Map.entry("mage", "blaze_rod"), Map.entry("berserk", "iron_sword"),
+            Map.entry("archer", "bow"), Map.entry("tank", "leather_chestplate"),
+            Map.entry("equipment", "gold_nugget"), Map.entry("armor", "diamond_chestplate"),
             Map.entry("accessories", "emerald"), Map.entry("pets", "bone"), Map.entry("storage", "ender_chest"),
-            Map.entry("museum", "painting"), Map.entry("purse", "gold_nugget"), Map.entry("bank", "gold_ingot"));
+            Map.entry("museum", "painting"), Map.entry("quiver", "arrow"), Map.entry("fishing_bag", "fishing_rod"),
+            Map.entry("potion_bag", "potion"), Map.entry("essence", "nether_star"), Map.entry("shards", "lead"), Map.entry("back", "arrow"), Map.entry("close", "barrier"), Map.entry("accessory", "emerald"));
 
-    /** A row's icon for one item: its kind, for a picture without the item list, and its own id. */
-    static String of(String type, String iconId) {
-        return iconId.isEmpty() ? type : type + "#" + iconId;
+    /** The item's own picture, with a plain one by its type for while the item list is not there. */
+    static String of(String skyblockId, String type) {
+        return skyblockId.isBlank() || skyblockId.indexOf(' ') >= 0 ? type : "@" + skyblockId + " " + type;
     }
 
-    /** The item's own id, if the row has one; rows saved before that have only the kind. */
-    static Optional<String> item(String icon) {
-        int at = icon.indexOf('#');
-        return at < 0 ? Optional.empty() : Optional.of(icon.substring(at + 1));
+    static Optional<String> skyblock(String icon) {
+        int end = icon.indexOf(' ');
+        return icon.startsWith("@") && end > 1 ? Optional.of(icon.substring(1, end)) : Optional.empty();
     }
 
-    static String id(String icon) {
-        int at = icon.indexOf('#');
-        String type = at < 0 ? icon : icon.substring(0, at);
+    static String id(String type) {
+        if (type.equals("head")) return ClientMenus.OWN_HEAD;
         String word = type.substring(type.lastIndexOf(' ') + 1).toLowerCase(Locale.ROOT);
         return "minecraft:" + ICONS.getOrDefault(word, "paper");
     }

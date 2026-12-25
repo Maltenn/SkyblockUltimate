@@ -36,7 +36,7 @@ class ChatFiltersMatchTest {
                     settings.set(category.setting(), true);
                     if (category == ChatFilters.METAL && line.contains("Scavenged")) {
                         assertTrue(ChatFilters.match(line, settings, island).isEmpty(), line);
-                    } else assertEquals(category, ChatFilters.match(line, settings, island).orElseThrow(), line);
+                    } else assertEquals(category, ChatFilters.match(line, settings, island, drop -> true).orElseThrow(), line);
                     settings.set(category.setting(), false);
                 }
             }

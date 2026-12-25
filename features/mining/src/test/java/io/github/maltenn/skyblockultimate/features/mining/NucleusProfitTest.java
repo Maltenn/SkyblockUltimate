@@ -225,4 +225,19 @@ class NucleusProfitTest {
         replay.warp("mini2", "crystal_hollows", "Apple", "691d6a3b-23ea-4541-80b5-771facc73b16");
         assertEquals(0, tracker.total("cost"));
     }
+
+    @Test
+    void whatBalDropsCountsWithTheRuns() {
+        replay.prices().bazaar("SHARD_BAL", 90_000, 80_000).lowestBin("BAL;4", 9_000_000);
+        loot("Pickonimbus 2000");
+        long run = values.get(NucleusProfit.PROFIT).orElseThrow();
+        chat("You caught x2 Bal Shards!");
+        assertEquals(run + 160_000, values.get(NucleusProfit.PROFIT).orElseThrow());
+        replay.kernel().events().post(new ItemGained("PET", "BAL;4", "[Lvl 1] Bal", 1));
+        assertEquals(run + 9_160_000, values.get(NucleusProfit.PROFIT).orElseThrow());
+        assertTrue(values.get(NucleusProfit.TOP).orElseThrow().startsWith("Legendary Bal 9"));
+        assertEquals(1L, values.get(NucleusProfit.RUNS).orElseThrow());
+        assertEquals("Nucleus \u00d71 \u00b7 avg +" + MiningTab.compact(run) + "\nPickonimbus 2000 \u00d71 \u00b7 every time",
+                replay.services().modCommands().run("nucleus").text());
+    }
 }

@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /** Ordered by refresh, oldest first. Replacing a caller in a group preserves the other callers. */
 final class ChatMarkers {
@@ -103,6 +104,12 @@ final class ChatMarkers {
         markers.add(added);
         trim(now);
         return Optional.of(added);
+    }
+
+    /** What this player pointed at is over, if their note was about it. A place others called too keeps its marker. */
+    boolean ended(String sender, Predicate<String> note) {
+        return markers.removeIf(m -> m.senders.size() == 1 && m.senders.getFirst().equalsIgnoreCase(sender)
+                && note.test(m.note));
     }
 
     double alpha(Marker marker, long now) {

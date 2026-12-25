@@ -197,7 +197,7 @@ public final class ElementLayout {
     }
 
     private LayoutNode wrap(Element element, LayoutNode child) {
-        return new LayoutNode(element, child.width(), child.height(), List.of(child), new float[] {0}, new float[] {0});
+        return new LayoutNode(element, child.width(), child.height(), List.of(child), LayoutNode.ORIGIN, LayoutNode.ORIGIN);
     }
 
     private LayoutNode box(Element.Box original, Constraints c) {
@@ -268,6 +268,7 @@ public final class ElementLayout {
         int omitted = 0;
         // With too little room a badge waits for the texts beside it: a number counts more.
         boolean badgesLast = narrow && h && Float.isFinite(maxMain) && n > 1 && Ui.isChip(kids.getFirst());
+        Constraints room = null;
         for (int step = 0; step < n; step++) {
             int i = badgesLast ? (step + 1) % n : step;
             float weight = weight(flow, i, maxMain);
@@ -276,7 +277,11 @@ public final class ElementLayout {
                 continue;
             }
             float left = Math.max(0, maxMain - used);
-            nodes[i] = layout(kids.get(i), h ? Constraints.loose(left, maxCross) : Constraints.loose(maxCross, left));
+            // Without a limit the room is the same for every child.
+            if (room == null || (h ? room.maxWidth() : room.maxHeight()) != left) {
+                room = h ? Constraints.loose(left, maxCross) : Constraints.loose(maxCross, left);
+            }
+            nodes[i] = layout(kids.get(i), room);
             if (nodes[i] == OMIT) {
                 if (h) return OMIT;
                 omitted++;
@@ -321,6 +326,10 @@ public final class ElementLayout {
                     continue; // it has that size already: a line of text is measured once
                 }
                 float main = h ? nodes[i].width() : nodes[i].height();
+                if (nodes[i].children().isEmpty() && (h ? nodes[i].height() : nodes[i].width()) == cross
+                        && !(kids.get(i) instanceof Element.Flow || kids.get(i) instanceof Element.Stack)) {
+                    continue; // a text or an icon that already fits
+                }
                 nodes[i] = layout(kids.get(i), h ? Constraints.tight(main, cross) : Constraints.tight(cross, main));
             }
         }

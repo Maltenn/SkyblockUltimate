@@ -15,6 +15,20 @@ record SacrificeCard(Element content, Element details) {
         return new SacrificeCard(card, card);
     }
 
+    /** The piece in your hand at the altar, before it is gone. */
+    static Element before(String name, AltarEstimate estimate, boolean show) {
+        var average = estimate.average();
+        var first = Ui.row(name, estimate.essence() + " essence" + coins(estimate.net(), show),
+                show && average.orElse(estimate.net().orElse(0)) < 0 ? Tone.WARNING : Tone.NEUTRAL);
+        return Ui.card(Ui.header("Altar"), !show || average.isEmpty() ? List.of(first)
+                : List.of(first, Ui.row("With an average bonus", signed(average.getAsDouble()))));
+    }
+
+    static String signed(double coins) {
+        long value = Math.round(coins);
+        return (value < 0 ? "−" : "+") + CompactNumber.format(Math.abs(value), 3);
+    }
+
     private static String coins(OptionalDouble net, boolean show) {
         if (!show || net.isEmpty()) return "";
         long value = Math.round(net.getAsDouble());

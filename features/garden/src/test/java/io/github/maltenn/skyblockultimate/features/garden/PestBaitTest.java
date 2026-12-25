@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.MenuButtons;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotSurface;
@@ -243,5 +245,31 @@ class PestBaitTest {
         settings.set(PestBait.PANEL, false);
         game.ticks(20);
         assertEquals(0, height());
+    }
+
+    private List<MenuButtons.MenuButton> buttons() {
+        return game.services().menuButtons().buttons(state.menu());
+    }
+
+    @Test
+    void aButtonFetchesTheRightBaitOnlyWhenItHelps() {
+        settings.set(Sprays.AIM, "Mite");
+        open("Pest Trap", "DUNG");
+        assertEquals(List.of(), buttons(), "the sacks are not known");
+        var stock = values.publish(SackStock.STOCK);
+        stock.set(new SackStock(List.of(
+                new SackStock.Entry("Tasty Cheese", Optional.of("CHEESE_FUEL"), 40, true, 0))));
+        assertEquals(1, buttons().size());
+        assertEquals("gfs CHEESE_FUEL 40", buttons().getFirst().command());
+        contents("CHEESE_FUEL");
+        assertEquals(List.of(), buttons(), "already in the trap");
+        contents("DUNG");
+        settings.set(PestBait.FETCH, false);
+        assertEquals(List.of(), buttons());
+        settings.set(PestBait.FETCH, true);
+        stock.set(new SackStock(List.of()));
+        assertEquals(List.of(), buttons());
+        game.accept(new Facts.MenuClosed(1));
+        assertEquals(List.of(), buttons());
     }
 }

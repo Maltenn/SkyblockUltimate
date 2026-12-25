@@ -48,6 +48,8 @@ final class StorageStore {
     /** When each page was last open, also when nothing in it had changed; 0 for a page never opened. */
     private static final String VISITS = "visits";
     private static final long VISIT_STEP = 60_000;
+    /** A vault that shows nothing for this long is empty, not still loading. */
+    private static final long EMPTY_MILLIS = 1_000;
 
     private final List<Runnable> listeners = new ArrayList<>();
     private final NavigableMap<PageId, StoragePage> pages = new TreeMap<>();
@@ -61,6 +63,11 @@ final class StorageStore {
     private String profile;
     private boolean ready;
     private Menu last;
+    /** The vault on screen while nothing lies in it: it has no buttons, so an empty one looks like one that loads. */
+    private Menu bare;
+    private long bareSince;
+    /** The vault on screen showed an item since it was opened. */
+    private boolean filled;
     private long version;
 
     private StorageStore() {}
@@ -76,7 +83,7 @@ final class StorageStore {
         });
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresentOrElse(store::identify, store::hide)));
         context.own(context.service(MenuPanels.class).add(context.featureId(), store::details));
-        context.on(MenuChanged.class, event -> event.menu().ifPresent(store::read));
+        context.on(MenuChanged.class, event -> event.menu().ifPresentOrElse(store::read, store::emptied));
         store.game.menu().ifPresent(store::read);
         return store;
     }
@@ -102,6 +109,11 @@ final class StorageStore {
 
     Collection<StoragePage> pages() {
         return ready ? Collections.unmodifiableCollection(pages.values()) : List.of();
+    }
+
+    /** Free slots of all pages. The vault's locked slots cannot be told from empty ones, so it is left out. */
+    int free() {
+        return pages().stream().filter(page -> page.id().kind() != Kind.VAULT).mapToInt(StoragePage::free).sum();
     }
 
     Optional<StoragePage> get(PageId id) {
@@ -183,7 +195,19 @@ final class StorageStore {
 
     private void read(Menu menu) {
         // Every feature hands in the same menu; the first one is enough.
-        if (!ready || menu == last || menu.items().isEmpty()) return;
+        if (!ready || menu == last || menu == bare) return;
+        boolean vault = StoragePatterns.VAULT.compiled().matcher(menu.title()).matches();
+        if (!vault) emptied();
+        if (menu.items().isEmpty()) {
+            if (vault && bare == null) {
+                bare = menu;
+                // The last item was just taken out: nothing left to load.
+                bareSince = filled ? 0 : clock.millis();
+            }
+            return;
+        }
+        bare = null;
+        filled = vault && !StorageLayout.visited(menu);
         last = menu;
         if (StorageLayout.overview(menu.title())) {
             overview(menu);
@@ -191,6 +215,15 @@ final class StorageStore {
         } else {
             StorageLayout.page(menu.title()).ifPresent(id -> capture(menu, id, Map.of()));
         }
+    }
+
+    /** The vault closed without having shown an item: what was remembered of it is gone. */
+    private void emptied() {
+        Menu vault = bare;
+        bare = null;
+        filled = false;
+        if (vault == null || !ready || clock.millis() - bareSince < EMPTY_MILLIS) return;
+        StorageLayout.page(vault.title()).filter(pages::containsKey).ifPresent(id -> capture(vault, id, Map.of()));
     }
 
     private void overview(Menu menu) {
@@ -216,7 +249,7 @@ final class StorageStore {
     private Element details(MenuContents contents) {
         if (!ready || contents.menu().isEmpty()) return Element.EMPTY;
         Menu menu = contents.menu().get();
-        StorageLayout.page(menu.title()).ifPresent(id -> {
+        StorageLayout.page(menu.title()).filter(id -> id.kind() != Kind.VAULT || !StorageLayout.visited(menu)).ifPresent(id -> {
             // Asked every second while the page is open, so its age counts from the moment it closed.
             if (pages.computeIfPresent(id, (same, page) -> page.seenAt(clock.millis())) != null) visited(id);
             var known = new HashMap<Integer, Details>();
@@ -233,21 +266,24 @@ final class StorageStore {
             }
             if (full.hasNext() || known.isEmpty()) return;
             var before = get(id).map(StoragePage::details).orElse(Map.of());
-            known.keySet().removeIf(slot -> slot < StorageLayout.CONTENT_FIRST_SLOT);
+            known.keySet().removeIf(slot -> slot < id.kind().first());
             if (!before.equals(known)) capture(menu, id, known);
         });
         return Element.EMPTY;
     }
 
     private void capture(Menu menu, PageId id, Map<Integer, Details> details) {
-        int first = StorageLayout.CONTENT_FIRST_SLOT;
-        int size = menu.slots() - first;
+        if (id.kind() == Kind.VAULT && StorageLayout.visited(menu)) return;
+        int first = id.kind().first();
+        // A vault of six rows keeps its last one for buttons.
+        int size = Math.min(StorageLayout.MOST_SLOTS, menu.slots() - first);
         if (!StorageLayout.validSize(size)) return;
-        var slots = menu.items().stream().filter(item -> item.slot() >= first && item.slot() < menu.slots())
+        var slots = menu.items().stream().filter(item -> item.slot() >= first && item.slot() < first + size)
+                .filter(item -> id.kind() != Kind.VAULT || item.skyblockId().isPresent())
                 .sorted(Comparator.comparingInt(MenuItem::slot))
                 .map(item -> new Slot(item.slot() - first, item.itemId(), item.skyblockId(), item.count(), item.name(),
                         item.lore().stream().anyMatch(ItemPatterns.SOULBOUND.compiled().asMatchPredicate()),
-                        Optional.ofNullable(details.get(item.slot())), tip(item)))
+                        item.glint(), Optional.ofNullable(details.get(item.slot())), tip(item)))
                 .toList();
         StoragePage page = new StoragePage(id, menu.title(), size, slots, clock.millis());
         StoragePage old = pages.get(id);
@@ -262,8 +298,10 @@ final class StorageStore {
         visited(id);
         tell();
         if (moved) {
-            triggers.fire(SAVED, Map.of("kind", id.kind().id, "page", (long) id.number(),
-                    "used", (long) page.used(), "free", (long) page.free(), "full", page.full()));
+            var fields = new HashMap<String, Object>(Map.of("kind", id.kind().id, "page", (long) id.number(),
+                    "used", (long) page.used(), "full", page.full()));
+            if (page.counted()) fields.put("free", (long) page.free());
+            triggers.fire(SAVED, Map.copyOf(fields));
         }
     }
 

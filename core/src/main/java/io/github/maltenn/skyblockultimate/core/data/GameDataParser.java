@@ -42,11 +42,12 @@ public final class GameDataParser {
             "killswitch", Set.of(1),
             "notices", Set.of(1),
             "menus", Set.of(1),
-            "releases", Set.of(1));
+            "releases", Set.of(1),
+            "ways", Set.of(1));
 
     /** Entries of one data set, all files together: the limits of the data repository's schemas. */
     private static final Map<String, Integer> MOST = Map.of("islands", 500, "patterns", 5000, "killswitch", 2000,
-            "notices", 50, "menus", 500, "releases", 100);
+            "notices", 50, "menus", 500, "releases", 100, "ways", 200);
 
     private static final Pattern MINECRAFT = Pattern.compile("\\d{1,3}(\\.\\d{1,3}){1,2}");
     private static final Pattern URL = Pattern.compile("(?i)://|\\bwww\\.|\\b[a-z0-9-]+\\.[a-z]{2,}\\b");
@@ -94,13 +95,15 @@ public final class GameDataParser {
                 : read("menus", "menus", byDataset, problems, GameDataParser::menu, previous.menus());
         List<ModRelease> releases = !byDataset.containsKey("releases") ? List.of()
                 : read("releases", "releases", byDataset, problems, GameDataParser::release, previous.releases());
+        List<WayFix> ways = !byDataset.containsKey("ways") ? List.of()
+                : read("ways", "ways", byDataset, problems, GameDataParser::way, previous.ways());
 
         String islandProblem = checkIslands(islands);
         if (islandProblem != null) {
             problems.put("islands", islandProblem);
             islands = previous.islands();
         }
-        return new GameData(sequence, origin, islands, overrides, kills, notices, menus, releases, problems);
+        return new GameData(sequence, origin, islands, overrides, kills, notices, menus, releases, ways, problems);
     }
 
     private static <T> List<T> read(String dataset, String field,
@@ -157,6 +160,7 @@ public final class GameDataParser {
             case KillSwitchEntry k -> k.id().value();
             case Notice n -> n.id().value();
             case MenuLayout m -> m.type();
+            case WayFix w -> w.id().value();
             case ModRelease r -> r.version().toString();
             default -> null;
         };
@@ -260,7 +264,24 @@ public final class GameDataParser {
             throw new IllegalArgumentException("important must be a boolean");
         }
         return new ModRelease(version, channel, minecraft, date(string(o, "date")), summary,
-                o.has("important") && o.get("important").getAsBoolean());
+                o.has("important") && o.get("important").getAsBoolean(), changes(o));
+    }
+
+    /** Plain lines only, so signed notes can never put a link or a colour on the player's screen. */
+    private static List<String> changes(JsonObject o) {
+        if (!o.has("changes")) return List.of();
+        List<String> lines = new ArrayList<>();
+        for (JsonElement item : o.getAsJsonArray("changes")) {
+            if (!item.isJsonPrimitive() || !item.getAsJsonPrimitive().isString()) {
+                throw new IllegalArgumentException("a change must be text");
+            }
+            String line = item.getAsString();
+            checkText("changes", line, 160);
+            if (URL.matcher(line).find()) throw new IllegalArgumentException("a change contains a link");
+            lines.add(line);
+        }
+        if (lines.size() > 40) throw new IllegalArgumentException("more than 40 changes");
+        return lines;
     }
 
     private static MenuLayout menu(JsonObject o) {
@@ -282,6 +303,58 @@ public final class GameDataParser {
             filler.add(slot);
         }
         return new MenuLayout(type, kind, filler);
+    }
+
+    private static WayFix way(JsonObject o) {
+        String island = string(o, "island");
+        if (!MODE.matcher(island).matches()) {
+            throw new IllegalArgumentException("bad island '" + island + "'");
+        }
+        List<WayFix.Box> closed = new ArrayList<>();
+        for (JsonElement e : list(o, "close", 100)) {
+            JsonObject box = e.getAsJsonObject();
+            List<Integer> a = block(box.get("from")), b = block(box.get("to"));
+            closed.add(new WayFix.Box(a.get(0), a.get(1), a.get(2), b.get(0), b.get(1), b.get(2)));
+        }
+        List<WayFix.Line> added = new ArrayList<>();
+        for (JsonElement e : list(o, "add", 100)) {
+            JsonObject line = e.getAsJsonObject();
+            List<List<Integer>> points = new ArrayList<>();
+            for (JsonElement point : list(line, "points", 200)) {
+                points.add(block(point));
+            }
+            WayFix.Kind kind = optional(line, "kind").map(k -> WayFix.Kind.valueOf(k.toUpperCase(Locale.ROOT)))
+                    .orElse(WayFix.Kind.WALK);
+            added.add(new WayFix.Line(kind, points));
+        }
+        return new WayFix(id(o, "id"), island, versions(o), closed, added);
+    }
+
+    private static JsonArray list(JsonObject o, String field, int most) {
+        if (!o.has(field)) {
+            return new JsonArray();
+        }
+        JsonArray array = o.getAsJsonArray(field);
+        if (array.size() > most) {
+            throw new IllegalArgumentException("'" + field + "' has more than " + most + " items");
+        }
+        return array;
+    }
+
+    /** {@code [x, y, z]}. */
+    private static List<Integer> block(JsonElement e) {
+        if (e == null || !e.isJsonArray() || e.getAsJsonArray().size() != 3) {
+            throw new IllegalArgumentException("a place is [x, y, z]");
+        }
+        List<Integer> at = new ArrayList<>();
+        for (JsonElement axis : e.getAsJsonArray()) {
+            int value = axis.getAsBigDecimal().intValueExact();
+            if (Math.abs(value) > 30_000) {
+                throw new IllegalArgumentException("a place is too far out");
+            }
+            at.add(value);
+        }
+        return at;
     }
 
     private static VersionRange versions(JsonObject o) {

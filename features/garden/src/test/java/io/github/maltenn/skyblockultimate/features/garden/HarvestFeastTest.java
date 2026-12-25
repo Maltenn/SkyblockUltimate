@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.garden;
 
+import java.util.Optional;
+import io.github.maltenn.skyblockultimate.api.skyblock.Election;
 import static io.github.maltenn.skyblockultimate.features.garden.HarvestFeast.*;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -117,5 +119,46 @@ class HarvestFeastTest {
         open("Harvest Feast", crop(0, "Carrot", ""), crop(4, "Potato", ""),
                 crop(8, "Melon Slice", ""), crop(9, "Red Mushroom", ""));
         assertEquals("Carrot, Potato, Melon, Mushroom", reads.getLast().get("crops"));
+    }
+
+    private void chat(String text) { game.accept(new Facts.Chat(GameText.of(text), false)); }
+
+    private static Election.Snapshot mayor(String name, String perk) {
+        return new Election.Snapshot(name, "farming", List.of(new Election.Perk(perk, "")), Optional.empty(), 500,
+                Instant.EPOCH, List.of(), false);
+    }
+
+    @Test void theCalendarAndTheMayorSayWhetherAFeastIsOn() {
+        assertFalse(values.get(ON).orElseThrow());
+        game.election(Optional.of(mayor("Jerry", "Grand Feast")));
+        assertFalse(values.get(ON).orElseThrow(), "Jerry never brings it");
+        game.election(Optional.of(mayor("Finnegan", "Grand Feast")));
+        assertTrue(values.get(GRAND).orElseThrow());
+        game.election(Optional.empty());
+        now = now.plusSeconds(10 * 3600);
+        game.ticks(20);
+        assertTrue(values.get(ON).orElseThrow());
+        assertFalse(values.get(GRAND).orElseThrow());
+        assertTrue(values.get(PANEL).isEmpty(), "nothing farmed, nothing dropped");
+    }
+
+    @Test void ownDropsNameTheCropsBeforeTed() {
+        now = now.plusSeconds(10 * 3600);
+        var steps = listen("feast_step");
+        game.ticks(20);
+        chat("RARE CROP! Cane Knot (+137.6)");
+        for (int i = 0; i < 5; i++) chat("RARE CROP! Seasoning (+115) (automatically donated)");
+        assertEquals(List.of(Map.of("seasoning", 5L)), steps);
+        String card = String.valueOf(values.get(PANEL).orElseThrow());
+        assertTrue(card.contains("known=false") && card.contains("Sugar Cane"), card);
+        game.accept(new Facts.Location("mini9", "SKYBLOCK", null, "garden", null));
+        assertEquals(5L, values.get(SEASONING).orElseThrow());
+        assertTrue(String.valueOf(values.get(PANEL).orElseThrow()).contains("Sugar Cane"));
+        now = now.plusSeconds(11 * 3600);
+        game.ticks(20);
+        assertTrue(values.get(PANEL).isEmpty(), "another month, other crops");
+        now = now.plusSeconds(124 * 3600);
+        game.ticks(20);
+        assertEquals(0L, values.get(SEASONING).orElseThrow(), "the next year's feast");
     }
 }

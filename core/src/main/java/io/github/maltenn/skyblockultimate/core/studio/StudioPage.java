@@ -517,7 +517,7 @@ public final class StudioPage extends Component implements CloseButton.Host {
         memory.rules = true;
         String name = free(one.name(), RuleDraft.LONGEST_NAME);
         if (put(() -> content.putRule(new Rule(name, true, one.when(), one.condition(), one.title(), one.chat(), one.sound(),
-                one.cooldownSeconds(), one.hide(), one.replace(), one.line(), one.toast(), one.soundChoice())))) {
+                one.cooldownSeconds(), one.hide(), one.replace(), one.line(), one.toast(), one.soundChoice(), one.look())))) {
             memory.rule = name;
         }
         added("Added and on");
@@ -676,7 +676,7 @@ public final class StudioPage extends Component implements CloseButton.Host {
         return rule != null ? rule.before : widget.before;
     }
 
-    private void keepCondition(String source, Condition picked) {
+    private void keepCondition(String source, Conditions picked) {
         if (rule != null) {
             rule.before = source;
             rule.beforePicked = picked;
@@ -686,11 +686,11 @@ public final class StudioPage extends Component implements CloseButton.Host {
         }
     }
 
-    private Condition picked() {
+    private Conditions picked() {
         return rule != null ? rule.picked : widget.picked;
     }
 
-    private void condition(String source, Condition picked) {
+    private void condition(String source, Conditions picked) {
         if (rule != null) {
             rule.condition = source;
             rule.picked = picked;
@@ -700,7 +700,7 @@ public final class StudioPage extends Component implements CloseButton.Host {
         }
     }
 
-    private void condition(Condition next) {
+    private void condition(Conditions next) {
         condition(next.problem().isEmpty() ? next.source() : "", next);
     }
 
@@ -708,9 +708,9 @@ public final class StudioPage extends Component implements CloseButton.Host {
         return fields().contains(id) ? Samples.fieldKind(id) : names.value(id).map(Entry::kind).orElse(Kind.TEXT);
     }
 
-    /** The comparison the builder shows, or empty when the condition says more than one. */
-    private Optional<Condition> simple() {
-        return picked() != null ? Optional.of(picked()) : Condition.read(condition(), this::kind);
+    /** The comparisons the builder shows, or empty when the condition says more than it can. */
+    private Optional<Conditions> simple() {
+        return picked() != null ? Optional.of(picked()) : Conditions.read(condition(), this::kind);
     }
 
     private List<Form.Row> conditionRows(String label, String source) {
@@ -724,7 +724,7 @@ public final class StudioPage extends Component implements CloseButton.Host {
             } else if (keptCondition() != null) {
                 condition(keptCondition(), rule != null ? rule.beforePicked : widget.beforePicked);
             } else {
-                condition(Condition.blank());
+                condition(Conditions.blank());
             }
             rebuilt();
         })), -1)));
@@ -737,40 +737,84 @@ public final class StudioPage extends Component implements CloseButton.Host {
             }, this::commit)), 0)));
             return rows;
         }
-        var now = simple.get();
+        for (int i = 0; i < simple.get().parts().size(); i++) rows.add(new Form.Row("", comparison(i, simple.get().parts())));
+        var more = new ArrayList<Cell>();
+        if (simple.get().parts().size() > 1) {
+            more.add(new Cell(keep("join", () -> new Segmented("Needs", List.of("all", "any"), v -> v.equals("any") ? "Any of these" : "All of these",
+                    simple.get().any() ? "any" : "all", v -> {
+                condition(simple().orElseThrow().any(v.equals("any")));
+                changed();
+                commit();
+            })), -1));
+        }
+        if (simple.get().parts().size() < Conditions.MOST) {
+            more.add(new Cell(keep("another", () -> new Button("Add another", () -> {
+                condition(simple().orElseThrow().add());
+                dropCondition();
+                build();
+                changed();
+                focus(control(part("compare", simple().orElseThrow().parts().size() - 1)));
+            })), -1));
+        }
+        if (!more.isEmpty()) rows.add(new Form.Row("", more));
+        return rows;
+    }
+
+    private static String part(String control, int at) {
+        return at == 0 ? control : control + at;
+    }
+
+    private Condition part(int at) {
+        return simple().orElseThrow().parts().get(at);
+    }
+
+    private void part(int at, Condition next) {
+        condition(simple().orElseThrow().with(at, next));
+    }
+
+    private List<Cell> comparison(int at, List<Condition> parts) {
+        var now = parts.get(at);
         var cells = new ArrayList<Cell>();
-        cells.add(new Cell(keep("compare", () -> new PickButton("Value to compare",
-                () -> simple().filter(c -> !c.value().isEmpty()).map(c -> valueName(c.value())).orElse(""), "Pick a value",
-                () -> pickValue("Compare", "Use", false, simple().map(Condition::value).orElse(""), (entry, format) -> compare(entry), null))), 0));
+        String compare = part("compare", at);
+        cells.add(new Cell(keep(compare, () -> new PickButton("Value to compare",
+                () -> simple().map(c -> c.parts().get(at)).filter(c -> !c.value().isEmpty()).map(c -> valueName(c.value())).orElse(""), "Pick a value",
+                () -> pickValue("Compare", "Use", false, part(at).value(), (entry, format) -> compare(at, entry), control(compare)))), 0));
         if (now.kind() == Kind.YESNO) {
-            cells.add(new Cell(keep("yes", () -> new Segmented("Is", List.of("true", "false"), v -> v.equals("true") ? "Yes" : "No",
+            cells.add(new Cell(keep(part("yes", at), () -> new Segmented("Is", List.of("true", "false"), v -> v.equals("true") ? "Yes" : "No",
                     now.to().equals("false") ? "false" : "true", v -> {
-                condition(simple().orElseThrow().to(v));
+                part(at, part(at).to(v));
                 changed();
                 commit();
             })), -1));
         } else {
-            cells.add(new Cell(keep("op", () -> new Dropdown("How to compare", Condition.ops(now.kind()), Condition::words, now.op(), v -> {
-                condition(simple().orElseThrow().op(v));
+            cells.add(new Cell(keep(part("op", at), () -> new Dropdown("How to compare", Condition.ops(now.kind()), Condition::words, now.op(), v -> {
+                part(at, part(at).op(v));
                 changed();
                 commit();
             }, true)), 74));
-            cells.add(new Cell(keep("to", () -> new PlainField("Compare with", now.kind() == Kind.TEXT ? "Text" : now.kind() == Kind.TIME ? "Such as 5m" : "Number", now.to(), 200, text -> {
-                condition(simple().orElseThrow().to(text));
+            cells.add(new Cell(keep(part("to", at), () -> new PlainField("Compare with", now.kind() == Kind.TEXT ? "Text" : now.kind() == Kind.TIME ? "Such as 5m" : "Number", now.to(), 200, text -> {
+                part(at, part(at).to(text));
                 changed();
             }, this::commit).numbers(now.kind() == Kind.NUMBER)), 72));
         }
-        rows.add(new Form.Row("", cells));
-        return rows;
+        if (parts.size() > 1) {
+            cells.add(new Cell(keep("drop" + at, () -> new CrossButton("Remove this comparison", () -> {
+                condition(simple().orElseThrow().without(at));
+                dropCondition();
+                rebuilt();
+                focus(control(part("compare", Math.min(at, simple().orElseThrow().parts().size() - 1))));
+            })), 14));
+        }
+        return cells;
     }
 
     private void dropCondition() {
-        List.of("compare", "op", "to", "yes", "raw").forEach(controls::remove);
+        controls.keySet().removeIf(k -> k.matches("(compare|op|to|yes|drop)\\d*|raw|join|another"));
     }
 
-    private void compare(Entry entry) {
+    private void compare(int at, Entry entry) {
         // Taken again: what it is compared with stays.
-        if (simple().filter(c -> c.value().equals(entry.id()) && c.kind() == entry.kind()).isPresent()) return;
+        if (part(at).value().equals(entry.id()) && part(at).kind() == entry.kind()) return;
         Object now = now(entry);
         String to = switch (entry.kind()) {
             case YESNO -> "true";
@@ -779,9 +823,9 @@ public final class StudioPage extends Component implements CloseButton.Host {
             case NUMBER, TIME -> "";
         };
         dropCondition();
-        condition(new Condition(entry.id(), entry.kind(), Condition.ops(entry.kind()).getFirst(), to));
+        part(at, new Condition(entry.id(), entry.kind(), Condition.ops(entry.kind()).getFirst(), to));
         rebuilt();
-        focus(control(entry.kind() == Kind.YESNO ? "yes" : "to"));
+        focus(control(part(entry.kind() == Kind.YESNO ? "yes" : "to", at)));
     }
 
     private List<Form.Row> ruleRows() {
@@ -821,6 +865,23 @@ public final class StudioPage extends Component implements CloseButton.Host {
         text(rows, "title", "Big message", "Middle of the screen");
         text(rows, "line", "Small line", "Above the hotbar");
         text(rows, "toast", "Small notice", "Corner of the screen");
+        if (!rule.text("toast").isEmpty()) {
+            var heading = keep("textheading", () -> new TemplateField("Notice title", "The name of the rule", rule.heading, this::valueName, text -> {
+                rule.heading = text;
+                changed();
+            }, this::commit));
+            rows.add(row("Notice title", new Cell(heading, 0), new Cell(value("textheading", heading, false), -1)));
+            rows.add(row("Picture", new Cell(keep("icon", () -> new PlainField("Picture on the notice", "Item, such as hopper", rule.icon, 64, text -> {
+                rule.icon = text;
+                changed();
+            }, this::commit)), 0)));
+        }
+        if (rule.shows()) {
+            rows.add(row("Stays", new Cell(keep("stays", () -> new PlainField("Seconds it stays", "3", rule.stays, 2, text -> {
+                rule.stays = text;
+                changed();
+            }, this::commit)), 48), new Cell(keep("staysseconds", () -> new Caption("seconds on screen")), -1)));
+        }
         text(rows, "chat", "Chat message", "Only you see it");
         rows.add(row("Sound", new Cell(keep("sound", () -> new PickButton("Sound", () -> rule.sound == null ? "" : words(rule.sound), "None",
                 () -> host.pickSound(rule.name, () -> rule.sound == null ? "" : rule.sound.spec(), spec -> {
@@ -854,8 +915,11 @@ public final class StudioPage extends Component implements CloseButton.Host {
 
     private void text(List<Form.Row> rows, String action, String label, String where) {
         var field = keep("text" + action, () -> new TemplateField(label, where, rule.text(action), this::valueName, text -> {
+            boolean before = rule.shows(), card = !rule.text("toast").isEmpty();
             rule.texts.put(action, text);
-            changed();
+            // How it shows can only be asked once something does.
+            if (rule.shows() != before || !rule.text("toast").isEmpty() != card) rebuilt();
+            else changed();
         }, this::commit));
         rows.add(row(label, new Cell(field, 0), new Cell(value("text" + action, field, false), -1)));
     }

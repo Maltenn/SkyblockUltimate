@@ -59,7 +59,7 @@ class ShareCodeTest {
     void aRuleComesBackAsItWasAndOn() {
         for (String spec : List.of("chat \"RARE DROP!\" do title \"{message}\" sound rare cooldown 60",
                 "matches \"^From (?!stash: )(?:\\[[^\\]]+\\] )?(?<who>\\w+): \" if a.b == \"x\" do bar \"{who}\" toast \"t\" chat \"c\" sound game:block.bell.use 0.5 2.0",
-                "chat \"x y\" do hide", "chat \"x y\" do replace \"z\"", "trigger auction.sold do sound file:\"my boo.ogg\"")) {
+                "chat \"x y\" do hide", "chat x do toast t heading \"{message}\" icon minecraft:hopper for 9", "chat \"x y\" do replace \"z\"", "trigger auction.sold do sound file:\"my boo.ogg\"")) {
             var rule = RuleSpec.parse("My rule", spec);
             assertEquals(rule.describe(), read(ShareCode.of(rule)).describe());
             assertEquals(rule.cooldownSeconds(), read(ShareCode.of(rule)).cooldownSeconds());

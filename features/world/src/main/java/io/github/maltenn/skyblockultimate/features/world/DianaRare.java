@@ -132,6 +132,11 @@ public final class DianaRare implements Feature {
     private record Mark(RareKind kind, Owner owner, Box box, Vec3 label, long hp, long max, int colour, Long share) {}
     private final List<Mark> marks = new ArrayList<>();
     private List<Mark> drawn = List.of();
+    public static final Setting<Boolean> LOOTSHARE_RING = Setting.toggle(PREFIX + "lootshare_ring", false).more();
+    /** Blocks around the mob in which a kill is shared. Source: Skysoft's Diana loot share settings. */
+    private static final double SHARE_RANGE = 30;
+    /** The nearest mob that is drawn, and where the ring around it stands now. */
+    private Vec3 ring, drawnRing;
     private Vec3 player;
     private ValuePublisher<Long> health, distance, own, kills;
     private ValuePublisher<String> kind, owner;
@@ -194,6 +199,7 @@ public final class DianaRare implements Feature {
             refresh();
         }));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> { stop(); refresh(); }));
+        context.own(settings.onChange(LOOTSHARE_RING, ignored -> refresh()));
         context.own(values.observe(RITUAL, ignored -> refresh()));
         for (var setting : List.of(ALERT_OWN, TITLE, SOUND, ALERT_OTHER, SOUND_OTHER, ALERT_END,
                 OUTLINE, LABELS, OTHERS, RANGE, HUD, LOOTSHARE, LOOTSHARE_PARTY, LOOTSHARE_PERCENT, COLOR_OWN, COLOR_MAYBE, COLOR_OTHER))
@@ -425,6 +431,7 @@ public final class DianaRare implements Feature {
             return;
         }
         marks.clear();
+        ring = null;
         for (Mob mob : visible) {
             Encounter e = book.get(mob.id());
             if (e == null || mob.position().distanceTo(player) > settings.get(RANGE)) continue;
@@ -433,6 +440,7 @@ public final class DianaRare implements Feature {
                 if (settings.get(SOUND_OTHER)) alerts.sound(Alerts.Sound.PING);
             }
             if (shown(e)) mark(e, mob);
+            if (e == nearest) ring = mob.position();
         }
         draw(marks);
     }
@@ -463,9 +471,12 @@ public final class DianaRare implements Feature {
     }
 
     private void draw(List<Mark> next) {
-        if (drawn.equals(next)) return;
+        Vec3 around = next.isEmpty() || !settings.get(LOOTSHARE_RING) ? null : ring;
+        if (drawn.equals(next) && Objects.equals(around, drawnRing)) return;
         drawn = List.copyOf(next);
+        drawnRing = around;
         var output = new ArrayList<Shape>();
+        if (around != null) output.add(new Shape.Round(around.add(0, .1, 0), SHARE_RANGE, 0xFF9ECE6A, false));
         for (Mark mark : next) {
             if (mark.box != null)
                 output.add(new Shape.Outline(mark.box.grow(.05), mark.colour, false, false));

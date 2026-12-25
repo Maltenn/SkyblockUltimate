@@ -23,14 +23,28 @@ public interface SignSuggestions {
         }
     }
 
-    /** One to fifteen digits, optionally followed by a decimal point and one digit, and a short display label. */
+    /**
+     * One to fifteen digits, optionally negative and with one decimal, and a short display label.
+     *
+     * @param last for a sign with a number above and one below its text: {@code text} then goes on the first line
+     *             and this on the fourth, in one key press. Empty for the line being edited.
+     */
     @Experimental
-    record Suggestion(String text, String label) {
+    record Suggestion(String text, String label, Optional<String> last) {
         public Suggestion {
-            if (!text.matches("[0-9]{1,15}(?:[.][0-9])?")) {
+            check(text);
+            last.ifPresent(Suggestion::check);
+            Objects.requireNonNull(label);
+        }
+
+        public Suggestion(String text, String label) {
+            this(text, label, Optional.empty());
+        }
+
+        private static void check(String text) {
+            if (!text.matches("-?[0-9]{1,15}(?:[.][0-9])?")) {
                 throw new IllegalArgumentException("Expected 1 to 15 digits with at most one decimal place");
             }
-            Objects.requireNonNull(label);
         }
     }
 }

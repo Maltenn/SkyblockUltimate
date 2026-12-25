@@ -19,6 +19,8 @@ fishing lag > performance.fishing
 small hand > performance.held_item
 swing speed > performance.held_item
 sword too big > performance.held_item
+sky color > performance.sky
+transparent armor > performance.armor
 tool keeps bobbing > performance.held_still
 reequip animation > performance.held_still
 hide other players > performance.limits

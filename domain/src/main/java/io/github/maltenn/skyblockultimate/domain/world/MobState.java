@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.world.CarriedBlock;
 import io.github.maltenn.skyblockultimate.api.world.BodySeen;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.EncasedItem;
+import io.github.maltenn.skyblockultimate.api.world.FloatingArrow;
 import io.github.maltenn.skyblockultimate.api.world.FramedItem;
 import io.github.maltenn.skyblockultimate.api.world.WornItem;
 import io.github.maltenn.skyblockultimate.api.world.ShownItem;
@@ -15,6 +16,7 @@ import io.github.maltenn.skyblockultimate.api.world.LeashEnd;
 import io.github.maltenn.skyblockultimate.api.world.MapFrame;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.world.BodyDeath;
+import io.github.maltenn.skyblockultimate.api.world.BodyHurt;
 import io.github.maltenn.skyblockultimate.api.world.MobDied;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
@@ -267,6 +269,38 @@ public final class MobState implements Mobs {
         };
     }
 
+    private int hurtWatches;
+    /** The last flash of each body, by the tick it began. */
+    private final Map<Integer, Long> hurts = new HashMap<>();
+
+    @Override
+    public Subscription watchHurts() {
+        hurtWatches++;
+        return new Subscription() {
+            private boolean open = true;
+
+            @Override
+            public void close() {
+                if (!open) return;
+                open = false;
+                if (--hurtWatches == 0) hurts.clear();
+            }
+        };
+    }
+
+    public boolean hurtsWanted() { return hurtWatches > 0; }
+
+    private void hurt(List<Facts.SeenEntity> rows) {
+        var still = new HashSet<Integer>();
+        for (var row : rows) {
+            still.add(row.id());
+            Long before = hurts.put(row.id(), row.age());
+            if (before == null || !before.equals(row.age()))
+                events.post(new BodyHurt(row.id(), row.name(), Objects.requireNonNullElse(row.texture(), "")));
+        }
+        hurts.keySet().retainAll(still);
+    }
+
     public Set<String> watchedBodies() {
         return bodyWatches.isEmpty() ? Set.of() : Set.copyOf(bodyWatches.keySet());
     }
@@ -384,6 +418,32 @@ public final class MobState implements Mobs {
         shownAvailable = available;
         if (!available) shown = List.of();
     }
+
+    private int arrowWatches;
+    private List<FloatingArrow> arrows = List.of();
+    private boolean arrowsAvailable = true;
+
+    @Override
+    public Subscription watchArrows() {
+        arrowWatches++;
+        var open = new boolean[] {true};
+        return () -> {
+            if (!open[0]) return;
+            open[0] = false;
+            if (--arrowWatches == 0) arrows = List.of();
+        };
+    }
+
+    public boolean arrowsWatched() {
+        return arrowsAvailable && arrowWatches > 0;
+    }
+
+    public void arrowsAvailable(boolean available) {
+        arrowsAvailable = available;
+        if (!available) arrows = List.of();
+    }
+
+    @Override public List<FloatingArrow> arrows() { return arrows; }
 
     private final Map<String, Integer> encasedWatches = new HashMap<>();
     private List<EncasedItem> encased = List.of();
@@ -619,6 +679,7 @@ public final class MobState implements Mobs {
         credits.clear();
         latestRows = List.of();
         dying.clear();
+        hurts.clear();
         forgetProfiles();
         colors.clear();
         above.clear();
@@ -644,6 +705,7 @@ public final class MobState implements Mobs {
         heldHeads = List.of();
         worn = List.of();
         shown = List.of();
+        arrows = List.of();
         encased = List.of();
         carried = List.of();
         player = Optional.empty();
@@ -713,13 +775,14 @@ public final class MobState implements Mobs {
         var framed = new ArrayList<FramedItem>();
         List<WornItem> equipment = null;
         List<ShownItem> displays = null;
+        List<FloatingArrow> flat = null;
         List<EncasedItem> cased = null;
         List<CarriedBlock> carriers = null;
         var switches = new ArrayList<Vec3>();
         rides.clear();
         blankTags.clear();
         List<LeashEnd> ends = null;
-        List<Facts.SeenEntity> deadBodies = null;
+        List<Facts.SeenEntity> deadBodies = null, struck = null;
         List<BlockArea> reads = null;
         for (var e : seen.entities()) {
             if (Facts.SeenEntity.BLOCK_AREA.equals(e.kind())) {
@@ -736,6 +799,13 @@ public final class MobState implements Mobs {
                 if (bodiesAvailable && !bodyWatches.isEmpty()) {
                     if (deadBodies == null) deadBodies = new ArrayList<>();
                     deadBodies.add(e);
+                }
+                continue;
+            }
+            if (Facts.SeenEntity.HURT.equals(e.kind())) {
+                if (hurtWatches > 0 && e.age() != null && e.name() != null && bodyWatches.containsKey(e.name())) {
+                    if (struck == null) struck = new ArrayList<>();
+                    struck.add(e);
                 }
                 continue;
             }
@@ -784,8 +854,17 @@ public final class MobState implements Mobs {
             }
             if (Facts.SeenEntity.ITEM_DISPLAY.equals(e.kind())) {
                 if (shownAvailable && shownWatches.containsKey(e.name())) {
+                    long glide = e.age() == null ? 0 : e.age();
                     if (displays == null) displays = new ArrayList<>();
-                    displays.add(new ShownItem(e.id(), e.name(), new Vec3(e.x(), e.y(), e.z())));
+                    displays.add(new ShownItem(e.id(), e.name(), new Vec3(e.x(), e.y(), e.z()), glide));
+                }
+                continue;
+            }
+            if (Facts.SeenEntity.ARROW.equals(e.kind())) {
+                if (arrowsWatched() && e.health() != null && e.maxHealth() != null) {
+                    if (flat == null) flat = new ArrayList<>();
+                    flat.add(new FloatingArrow(e.id(), new Vec3(e.x(), e.y(), e.z()),
+                            new Vec3(e.health(), 0, e.maxHealth())));
                 }
                 continue;
             }
@@ -870,6 +949,7 @@ public final class MobState implements Mobs {
         player = Optional.of(new Vec3(seen.x(), seen.y(), seen.z()));
         framed.sort(Comparator.comparingDouble(item -> item.block().distanceTo(player.orElseThrow())));
         items = List.copyOf(framed);
+        arrows = flat == null ? List.of() : List.copyOf(flat);
         if (displays == null) {
             shown = List.of();
         } else {
@@ -914,6 +994,8 @@ public final class MobState implements Mobs {
             deaths(previous, seen);
         }
         events.post(new MobsUpdated(nearby, seen.self()));
+        if (struck != null) hurt(struck);
+        else if (!hurts.isEmpty()) hurts.clear();
     }
 
     private static boolean same(NameTag tag, Facts.SeenEntity e) {
@@ -952,7 +1034,7 @@ public final class MobState implements Mobs {
         for (var entity : seen.entities()) {
             if ("lit".equals(entity.kind()) || "armor".equals(entity.kind())) continue;
             if (Facts.SeenEntity.RIDE.equals(entity.kind()) || Facts.SeenEntity.LEASH.equals(entity.kind())) continue;
-            if (Facts.SeenEntity.BODY.equals(entity.kind())) continue;
+            if (Facts.SeenEntity.BODY.equals(entity.kind()) || Facts.SeenEntity.HURT.equals(entity.kind())) continue;
             if (Facts.SeenEntity.PLAYER_PROFILE.equals(entity.kind())) continue;
             if (Facts.SeenEntity.NPC_NAME.equals(entity.kind())) continue;
             if (Facts.SeenEntity.HEAD_NAME.equals(entity.kind())) continue;
@@ -960,6 +1042,7 @@ public final class MobState implements Mobs {
             if (Facts.SeenEntity.WORN_ITEM.equals(entity.kind())) continue;
             if (Facts.SeenEntity.ITEM_DISPLAY.equals(entity.kind())) continue;
             if (Facts.SeenEntity.ENCASED_ITEM.equals(entity.kind())) continue;
+            if (Facts.SeenEntity.ARROW.equals(entity.kind())) continue;
             if (Facts.SeenEntity.CARRIER.equals(entity.kind())) continue;
             if (holder(entity.kind()) != null || Facts.SeenEntity.BUTTON.equals(entity.kind()) || Facts.SeenEntity.MAP_FRAME.equals(entity.kind())) {
                 continue;

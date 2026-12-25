@@ -49,6 +49,7 @@ public final class LootshareRange implements Feature {
     private static final String PREFIX = "fishing.lootshare.";
     public static final Setting<Double> RADIUS = Setting.number(PREFIX + "radius", 30.0, 5, 64);
     public static final Setting<String> MIN_RARITY = Setting.text(PREFIX + "min_rarity", "legendary");
+    public static final Setting<String> CREATURES = Setting.text(PREFIX + "creatures", "").more();
     public static final Setting<Boolean> HELPER = Setting.toggle(PREFIX + "helper", false);
     public static final Setting<Boolean> RING = Setting.toggle(PREFIX + "ring", true);
     public static final Setting<Long> RINGS = Setting.wholeNumber(PREFIX + "rings", 1, 1, 3);
@@ -151,6 +152,9 @@ public final class LootshareRange implements Feature {
                 demand();
             }
         });
+        SeaCreatureSpecies.cocoons(context, species -> {
+            if (allowed()) creatures.cocooned(species, clock.instant());
+        });
         ChatPatterns chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), LootsharePatterns.SHARE, ignored -> received()));
         context.own(chat.on(context.featureId(), LootsharePatterns.CALL, ignored -> called()));
@@ -180,6 +184,7 @@ public final class LootshareRange implements Feature {
         });
         context.scheduler().every(20, this::tick);
         context.own(settings.onChange(MIN_RARITY, ignored -> configure()));
+        context.own(settings.onChange(CREATURES, ignored -> configure()));
         context.own(settings.onChange(FORGET_MINUTES, ignored -> configure()));
         for (Setting<?> setting : List.of(RADIUS, HELPER, RING, RINGS, EDGE_LABEL, HUD, COLOR_INSIDE,
                 COLOR_EDGE, COLOR_OUTSIDE, CONFIRM_SECONDS, LEFT_ALERT, MISSED_ALERT, CALL_ALERT, SOUND)) {
@@ -219,7 +224,7 @@ public final class LootshareRange implements Feature {
     }
 
     private void configure() {
-        creatures.configure(settings.get(MIN_RARITY), settings.get(FORGET_MINUTES));
+        creatures.configure(settings.get(MIN_RARITY), settings.get(FORGET_MINUTES), settings.get(CREATURES));
         refresh();
     }
 

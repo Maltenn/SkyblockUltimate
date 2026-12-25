@@ -39,7 +39,13 @@ import java.util.function.Supplier;
  * without the game; the platform screen only bridges input and painting.
  */
 public final class CollectionLogPage extends Component implements CloseButton.Host {
-    public record Slot(String itemId, String name, long count, long firstMs, long firstKc, long lastKc, long oneIn) {
+    /** @param key what a click pins, or empty for a slot that cannot be pinned */
+    public record Slot(String itemId, String name, long count, long firstMs, long firstKc, long lastKc, long oneIn,
+            String key, boolean pinned) {
+        public Slot(String itemId, String name, long count, long firstMs, long firstKc, long lastKc, long oneIn) {
+            this(itemId, name, count, firstMs, firstKc, lastKc, oneIn, "", false);
+        }
+
         public boolean obtained() {
             return count > 0;
         }
@@ -86,6 +92,7 @@ public final class CollectionLogPage extends Component implements CloseButton.Ho
     private final TextField field = adopt(new TextField("Search", new TextEditState(32, c -> c >= ' '), this::typed)
             .hint("/").searchGlass());
     private final CloseButton close = adopt(new CloseButton());
+    private java.util.function.Consumer<String> pin = key -> {};
     private Model shown = Model.EMPTY;
     private int tab;
     private int source;
@@ -117,6 +124,11 @@ public final class CollectionLogPage extends Component implements CloseButton.Ho
             source = memory.source();
         }
         refresh();
+    }
+
+    /** Takes the key of a clicked slot; the next {@link #refresh} shows the pin. */
+    public void onPin(java.util.function.Consumer<String> value) {
+        pin = value;
     }
 
     public Memory memory() {
@@ -418,6 +430,11 @@ public final class CollectionLogPage extends Component implements CloseButton.Ho
             selectSource((int) ((event.y() - list.y() + listScroll) / ROW_H));
             return true;
         }
+        int slot = hoveredSlot();
+        if (slot >= 0 && !slots().get(slot).key().isEmpty()) {
+            pin.accept(slots().get(slot).key());
+            repaint();
+        }
         return sheet.contains(event.x(), event.y());
     }
 
@@ -648,6 +665,7 @@ public final class CollectionLogPage extends Component implements CloseButton.Ho
                 // An icon cannot fade, so an empty slot is the icon under a dark veil, as in a collection log.
                 out.fillRect(c.x() + 1, c.y() + 1, c.width() - 2, c.height() - 2, 0, (well & 0x00FFFFFF) | 0xB4000000);
             }
+            if (slot.pinned()) out.strokeRect(c.x(), c.y(), c.width(), c.height(), 1, 0, theme.color(ThemeTokens.ACCENT));
             if (slot.count() > 1) {
                 String n = slot.count() > 999 ? "999+" : Long.toString(slot.count());
                 out.text(n, c.right() - 1 - textWidth(n, TextStyle.CAPTION), c.bottom() - 8, TextStyle.CAPTION,
@@ -681,6 +699,7 @@ public final class CollectionLogPage extends Component implements CloseButton.Ho
             }
             lines.add(rate);
         }
+        if (!slot.key().isEmpty()) lines.add(slot.pinned() ? "Click to unpin" : "Click to pin to your HUD");
         float w = textWidth(slot.name(), TextStyle.MEDIUM);
         for (String line : lines) w = Math.max(w, textWidth(line, TextStyle.CAPTION));
         w += 12;

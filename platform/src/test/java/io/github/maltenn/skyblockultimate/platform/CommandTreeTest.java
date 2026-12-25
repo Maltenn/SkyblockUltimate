@@ -27,7 +27,7 @@ class CommandTreeTest {
 
     private void ours() {
         dispatcher.register(SbuCommands.build(null));
-        dispatcher.register(UpdateCommand.build(null, null));
+        dispatcher.register(UpdateCommand.build(null, null, null));
         dispatcher.register(DiagnosticsCommand.build(null));
         dispatcher.register(PrivacyCommand.build(null));
     }

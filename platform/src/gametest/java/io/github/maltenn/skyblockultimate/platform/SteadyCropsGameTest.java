@@ -22,6 +22,7 @@ import net.minecraft.world.phys.Vec3;
 final class SteadyCropsGameTest {
     private static final Setting<Boolean> ENABLED = Setting.toggle("garden.steady_crops.enabled", false);
     private static final List<Block> PLANTS = List.of(Blocks.SUNFLOWER, Blocks.ROSE_BUSH, Blocks.POPPY);
+    // The row stands on coarse dirt: grass from beside it never grows over that while the test runs.
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
     private record Reading(Vec3 offset, List<AABB> shape) {
@@ -72,7 +73,7 @@ final class SteadyCropsGameTest {
             var before = context.computeOnClient(c -> {
                 Map<BlockPos, Reading> readings = new LinkedHashMap<>();
                 row.forEach((pos, state) -> {
-                    if (!state.is(Blocks.DIRT)) readings.put(pos, Reading.at(c.level, pos));
+                    if (!state.is(Blocks.COARSE_DIRT)) readings.put(pos, Reading.at(c.level, pos));
                 });
                 return readings;
             });
@@ -127,7 +128,7 @@ final class SteadyCropsGameTest {
         for (int distance = 4; distance <= 9; distance++) {
             BlockPos middle = player.south(distance);
             if (PLANTS.stream().allMatch(b -> !b.defaultBlockState().getOffset(middle).equals(Vec3.ZERO))
-                    && row(middle).entrySet().stream().allMatch(e -> e.getValue().is(Blocks.DIRT)
+                    && row(middle).entrySet().stream().allMatch(e -> e.getValue().is(Blocks.COARSE_DIRT)
                     || !e.getValue().getOffset(e.getKey()).equals(Vec3.ZERO))) return middle;
         }
         throw new AssertionError("No shifted crop row");
@@ -138,7 +139,7 @@ final class SteadyCropsGameTest {
         for (int i = 0; i < PLANTS.size(); i++) {
             var pos = middle.offset(i - 1, 0, 0);
             var state = PLANTS.get(i).defaultBlockState();
-            row.put(pos.below(), Blocks.DIRT.defaultBlockState());
+            row.put(pos.below(), Blocks.COARSE_DIRT.defaultBlockState());
             row.put(pos, state);
             if (!state.is(Blocks.POPPY)) {
                 row.put(pos.above(), state.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER));

@@ -31,10 +31,19 @@ final class WornBook {
             if (piece == null) continue;
             var before = slots.getOrDefault(kind, WornSlot.UNKNOWN);
             var after = piece.at(now);
+            if (after.coins() == 0 && before.same(after)) after = after.worth(before.coins());
             slots.put(kind, after);
             if (!before.same(after)) changes.add(new Change(kind, before, after));
         }
         return changes;
+    }
+
+    /** Notes what a worn piece is worth. Whether that is news. */
+    boolean worth(String context, WornKind kind, double coins) {
+        var slot = slot(context, kind);
+        if (slot.state() != WornSlot.State.WORN || slot.coins() == coins) return false;
+        entries(context).put(kind, slot.worth(coins));
+        return true;
     }
 
     void merge(WornBook pending) {
@@ -46,7 +55,7 @@ final class WornBook {
         contexts.forEach((context, slots) -> slots.forEach((kind, slot) -> rows.add(String.join(",",
                 encode(context), kind.name(), slot.state().name(), encode(slot.skyblockId().orElse("")),
                 encode(slot.name()), encode(slot.typeWord()), Long.toString(slot.seenMillis()),
-                encode(String.join("\n", slot.tip()))))));
+                encode(String.join("\n", slot.tip())), Long.toString(Math.round(slot.coins()))))));
         return rows.toString();
     }
 
@@ -66,7 +75,7 @@ final class WornBook {
         try {
             for (String row : text.substring(3).split(";", -1)) {
                 String[] fields = row.split(",", -1);
-                if (fields.length != 7 && fields.length != 8) return new WornBook(); // 7: saved before tooltips
+                if (fields.length < 7 || fields.length > 9) return new WornBook(); // 7: before tooltips, 8: before values
                 String context = decode(fields[0]);
                 var kind = WornKind.valueOf(fields[1]);
                 String id = decode(fields[3]);
@@ -79,8 +88,9 @@ final class WornBook {
                     slot = WornSlot.EMPTY;
                 } else if (fields[2].equals("WORN") && !id.isBlank() && !name.isBlank()
                         && word.equals(WornKind.word(word)) && WornKind.ofType(word).orElse(null) == kind) {
-                    String tip = fields.length == 8 ? decode(fields[7]) : "";
-                    slot = WornSlot.worn(id, name, word).withTip(tip.isEmpty() ? List.of() : List.of(tip.split("\n", -1)));
+                    String tip = fields.length > 7 ? decode(fields[7]) : "";
+                    slot = WornSlot.worn(id, name, word).withTip(tip.isEmpty() ? List.of() : List.of(tip.split("\n", -1)))
+                            .worth(fields.length > 8 ? Math.max(0, Long.parseLong(fields[8])) : 0);
                 } else return new WornBook();
                 if (book.entries(context).put(kind, slot.at(millis)) != null) return new WornBook();
             }

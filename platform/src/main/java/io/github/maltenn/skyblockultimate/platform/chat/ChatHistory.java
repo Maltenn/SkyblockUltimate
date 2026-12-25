@@ -64,6 +64,7 @@ public final class ChatHistory {
     private static final Setting<Long> DAYS = Setting.wholeNumber("chat.history.keep_days", 7, 0, 30);
     private static final Setting<Boolean> PRIVATE = Setting.toggle("chat.history.save_private", false);
     private static final Setting<Boolean> DIVIDER = Setting.toggle("chat.history.divider", true);
+    private static final Setting<Boolean> SEARCH = Setting.toggle("chat.history.search", true);
     private static final ValueKey<Long> RESTORED = ValueKey.of("chat.history_restored", Long.class);
     private static final HookWatch HOOK = new HookWatch("chat history");
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMM HH:mm", Locale.ENGLISH)
@@ -107,7 +108,7 @@ public final class ChatHistory {
             });
         };
         return new FeatureDescriptor(Id.of("chat.history"), Scope.always(), RulesRating.SAFE, true,
-                () -> feature, () -> List.of(LIMIT, SAVE, SAVED, DAYS, PRIVATE, DIVIDER));
+                () -> feature, () -> List.of(SEARCH, LIMIT, SAVE, SAVED, DAYS, PRIVATE, DIVIDER));
     }
 
     public static void install(Path config, Executor io, PatternCatalog catalog, Values values) {
@@ -152,6 +153,11 @@ public final class ChatHistory {
         return stamp == null ? -1 : stamp;
     }
 
+    /** Our own line between this session and the restored chat. */
+    static boolean isDivider(GuiMessage message) {
+        return message == divider;
+    }
+
     // Batch evictions instead of scanning history on each arrival or each row of a refresh.
     static void prune(List<GuiMessage> messages) {
         // Between two islands the chat is empty, and its lines come back a moment later.
@@ -164,6 +170,16 @@ public final class ChatHistory {
 
     public static void patternsChanged() {
         if (classifier != null) classifier.clearCache();
+    }
+
+    static boolean searchOn() {
+        return active && ChatSearchBar.available() && settings.get(SEARCH);
+    }
+
+    /** {@code /sbu chat find}: whether the search will open; {@code words} may be empty. */
+    public static boolean find(String words) {
+        if (searchOn()) ChatSearchBar.next(words);
+        return searchOn();
     }
 
     public static boolean available() {

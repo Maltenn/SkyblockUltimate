@@ -60,4 +60,25 @@ class SoundQuietRegistryTest {
         assertTrue(registry.allow(FLAP, 6000));
         assertEquals(4, registry.stopped(Set.of(FLAP, CRY)));
     }
+
+    @Test
+    void exactRulesReadVolumeAndPitch() {
+        assertFalse(registry.wantsExact(CRY));
+        var rule = registry.add(new Sounds.Exact(Set.of("ENTITY.PHANTOM.AMBIENT"), 0, 9, 1.5f, 2, 0));
+        assertTrue(registry.wantsExact(CRY));
+        assertFalse(registry.wantsExact(FLAP));
+        assertTrue(registry.allowExact(CRY, 1, 1.4f, 0));
+        assertFalse(registry.allowExact(CRY, 1, 1.5f, 0));
+        assertEquals(1, registry.stopped(Set.of(CRY)));
+        rule.close();
+        rule.close();
+        assertFalse(registry.wantsExact(CRY));
+
+        registry.add(new Sounds.Exact(Set.of(FLAP), 0.5f, 0.5f, 0, 9, 2000));
+        assertTrue(registry.allowExact(FLAP, 0.5f, 1, 0));
+        assertTrue(registry.allowExact(FLAP, 1, 1, 100));
+        assertFalse(registry.allowExact(FLAP, 0.5f, 1, 1999));
+        assertTrue(registry.allowExact(FLAP, 0.5f, 1, 2000));
+        assertThrows(IllegalArgumentException.class, () -> new Sounds.Exact(Set.of(FLAP), 1, 0, 0, 1, 0));
+    }
 }

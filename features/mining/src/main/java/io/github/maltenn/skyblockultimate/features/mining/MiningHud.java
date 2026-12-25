@@ -289,6 +289,13 @@ public final class MiningHud implements Feature {
         });
         values.get(Mineshafts.PORTAL).ifPresent(s -> rows.add(Ui.row("Mineshaft closes in", s + "s",
                 s <= values.get(Mineshafts.WARN).orElse(15L) ? Tone.WARNING : Tone.NEUTRAL)));
+        values.get(Mineshafts.KIND).ifPresent(kind -> {
+            // News on arrival. Later the player knows it.
+            if (values.get(Mineshafts.CAVE_IN).orElse(0L) > 0 || values.get(HudWidget.EXPANDED).orElse(false)) {
+                rows.add(Ui.row("Shaft", kind + values.get(Mineshafts.KIND_SINCE)
+                        .map(n -> " · last " + ShaftLog.ago(n + 1)).orElse(" · first")));
+            }
+        });
         values.get(Mineshafts.CAVE_IN).ifPresent(seconds -> {
             Tone tone = seconds == 0 ? Tone.NEUTRAL
                     : seconds <= values.get(Mineshafts.WARN).orElse(15L) ? Tone.DANGER : Tone.NEUTRAL;

@@ -17,13 +17,15 @@ import java.util.Optional;
 
 /**
  * Finds the surfaced fish. SkyHanni GoldenFishTimer.kt proves that it is a stand wearing a player
- * head that appears within ten seconds of the spawn message; its skin is not in the source. So the one new
- * head near the player is taken, none when there are several, and its skin is remembered once it
- * twice left together with the fish.
+ * head that appears within ten seconds of the spawn message. Its published skin is looked for first. Should the
+ * game change it, the one new head near the player is taken, none when there are several, and its skin
+ * is remembered once it twice left together with the fish.
  */
 final class FishMark {
     /** "skin hash|times confirmed". */
     static final Setting<String> SKIN = Setting.text("fishing.golden_fish.skin", "");
+    /** Source: SkyHanni-REPO constants/Skulls.json, GOLDEN_FISH (MIT); see data/fishing/fishing_places.LICENSE.txt. */
+    static final String PUBLISHED = "120cf3c0a40fc67e0e5fe0c46b0ae409ac71030a7656da17b11ed001645888fe";
     private static final Duration PAIRING = Duration.ofSeconds(10);
     private static final Duration SETTLE = Duration.ofSeconds(1);
     private static final Duration LEAVES = Duration.ofSeconds(3);
@@ -81,7 +83,9 @@ final class FishMark {
             return;
         }
         if (spawned == null) return;
-        if (fish == null) find(player.get(), now).ifPresent(head -> {
+        // A guess gives way as soon as the published skin shows up.
+        if (fish == null || !skin.equals(PUBLISHED)) find(player.get(), now).ifPresent(head -> {
+            if (fish != null && !head.texture().equals(PUBLISHED)) return;
             fish = head.id();
             skin = head.texture();
         });
@@ -99,7 +103,7 @@ final class FishMark {
         for (var head : mobs.heads()) {
             if (head.texture().isEmpty() || head.position().distanceTo(player) > RANGE) continue;
             boolean named = head.item().filter(item -> item.startsWith("GOLDEN_FISH_")).isPresent();
-            if (named || head.texture().equals(known)) {
+            if (named || head.texture().equals(known) || head.texture().equals(PUBLISHED)) {
                 if (young == null || age(head) < age(young)) young = head;
             } else if (head.item().isEmpty() && fresh(head, now)) {
                 several |= only != null;

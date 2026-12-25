@@ -54,6 +54,7 @@ public final class DianaGear implements Feature {
     private Settings settings;
     private InstantSource clock;
     private Tracker tracker;
+    private final DianaArmor armor = new DianaArmor();
     private DianaGearBook book;
     private DianaBlade blade = new DianaBlade();
     private DianaPetRules rules = new DianaPetRules();
@@ -119,6 +120,7 @@ public final class DianaGear implements Feature {
         for (var key : ARMOR) ctx.own(values.observe(key, item -> {
             if (inRift()) return;
             String slot = SLOTS.get(ARMOR.indexOf(key));
+            armor.wear(slot, item.orElse(null));
             if (item.isPresent()) read(slot, piece(item.get()));
             else book.forget(slot);
             changed();
@@ -209,8 +211,11 @@ public final class DianaGear implements Feature {
         rules = identified ? DianaPetRules.load(tracker) : new DianaPetRules();
         sources = identified ? DianaSources.load(tracker) : new DianaSources();
         reset();
-        if (!inRift()) for (var key : ARMOR)
-            values.get(key).ifPresent(i -> read(SLOTS.get(ARMOR.indexOf(key)), piece(i)));
+        armor.clear();
+        if (!inRift()) for (var key : ARMOR) values.get(key).ifPresent(i -> {
+            armor.wear(SLOTS.get(ARMOR.indexOf(key)), i);
+            read(SLOTS.get(ARMOR.indexOf(key)), piece(i));
+        });
         // These names can arrive before the profile does.
         for (var slot : SLOTS.subList(4, 8))
             values.get(equipmentKey(slot)).ifPresent(name -> equipmentName(slot, name));
@@ -232,6 +237,7 @@ public final class DianaGear implements Feature {
 
     private void equipmentName(String slot, String name) {
         if (inRift() || book.get(slot) != null && book.get(slot).name().equals(name)) return;
+        armor.wear(slot, null);
         Piece p = book.entries().stream().map(DianaGearBook.Seen::piece).filter(i -> i.name().equals(name))
                 .findFirst().orElseGet(() -> Piece.named(name.equals("Empty") ? "EMPTY" : "UNKNOWN", name));
         read(slot, p);
@@ -304,6 +310,7 @@ public final class DianaGear implements Feature {
             String slot = slot(item);
             if (worn && SLOTS.contains(slot)) {
                 seenSlots.add(slot);
+                armor.wear(slot, item);
                 read(slot, piece(item));
             } else if (relevant(item)) {
                 Piece p = piece(item);
@@ -450,7 +457,8 @@ public final class DianaGear implements Feature {
                     book.source("Magic Find", p.name()), book.source("Tracking", p.name()),
                     slot.equals("helmet") && p.id().equals("CROWN_OF_AVARICE") && p.equals(book.get(slot))
                             ? values.get(CROWN).orElse(null) : null,
-                    p.blade() && p.equals(book.get("weapon")) ? DianaBlade.rows(steps) : List.of());
+                    p.blade() && p.equals(book.get("weapon")) ? DianaBlade.rows(steps)
+                            : p.equals(book.get(slot)) ? armor.rows(slot, this::price) : List.of());
             hovers.put(p.name(), hover);
             hovers.put(p.id(), hover);
             ctx.service(Prices.class).nameForId(p.id()).ifPresent(name -> hovers.putIfAbsent(name, hover));

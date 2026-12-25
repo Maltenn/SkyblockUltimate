@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.combat;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.core.command.HelpRegistry;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
@@ -263,9 +264,36 @@ class SlayerRewardsTest {
         island("combat_1");
         chat("SLAYER QUEST FAILED!");
         advance(4);
-        assertEquals("No slayer quest · call Maddox", alerts.getLast());
+        assertEquals("No slayer quest · visit Maddox", alerts.getLast(), "The offer in chat is the only line");
+        assertEquals("button [SBU] No slayer quest [Call Maddox]", harness.alerts().getLast());
         assertTrue(SlayerRewards.content(values).toString().contains(Ui.row("Phone", "Ready", Tone.SUCCESS).toString()));
         settings.set(SlayerRewards.HUD, false);
         assertEquals(Element.EMPTY, SlayerRewards.content(values));
+    }
+
+    @Test
+    void maddoxIsOneDeliberatePressAndNeverMore() {
+        var sent = new ArrayList<String>();
+        var help = harness.services().helpOffers();
+        help.setKey("H");
+        harness.services().setInventory(p -> p.test(DaggerAdviceTest.item("AATROX_BATPHONE")));
+        chat("SLAYER QUEST FAILED!");
+        assertEquals(HelpRegistry.Result.NOTHING, help.press(sent::add), "Not before the quest is missed");
+        advance(4);
+        assertTrue(alerts.stream().noneMatch(line -> line.startsWith("No slayer quest")), alerts.toString());
+        advance(1);
+        assertEquals(HelpRegistry.Result.SENT, help.press(sent::add));
+        assertEquals(HelpRegistry.Result.NOTHING, help.press(sent::add));
+        assertEquals(List.of("call slayer"), sent);
+        chat("[NPC] Maddox: ✆ Hello?");
+        chat("SLAYER QUEST STARTED!");
+        advance(2);
+        chat("SLAYER QUEST FAILED!");
+        advance(4);
+        assertTrue(help.next().isEmpty(), "The phone still rings");
+        advance(20);
+        assertEquals("Call Maddox", help.next().orElseThrow().button());
+        chat("SLAYER QUEST STARTED!");
+        assertTrue(help.next().isEmpty());
     }
 }

@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform.menu;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import io.github.maltenn.skyblockultimate.api.item.ClientMenus;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.core.item.MenuSearchState;
@@ -10,13 +11,12 @@ import io.github.maltenn.skyblockultimate.platform.item.SlotWidgets;
 import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import io.github.maltenn.skyblockultimate.platform.ui.KeyText;
-import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
-import io.github.maltenn.skyblockultimate.platform.ui.PackPictures;
 import io.github.maltenn.skyblockultimate.platform.ui.MouseButtons;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
@@ -34,6 +34,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.component.ResolvableProfile;
 import org.slf4j.LoggerFactory;
 
 /** Vanilla chest rendering only. No vanilla inventory input or player menu changes. */
@@ -65,12 +66,15 @@ public final class ClientMenuScreen extends ContainerScreen implements ClientOnl
             if (item.slot() < 0 || item.slot() >= rows * 9) throw new IllegalArgumentException("Invalid client slot");
             var key = Identifier.tryParse(item.itemId());
             var type = key == null ? null : BuiltInRegistries.ITEM.getOptional(key).orElse(null);
-            if (type == null && UNKNOWN.add(item.itemId())) {
+            if (type == null && !item.itemId().equals(ClientMenus.OWN_HEAD) && UNKNOWN.add(item.itemId())) {
                 LoggerFactory.getLogger("skyblockultimate").warn("Unknown client item {}", item.itemId());
             }
-            var stack = item.skyblockId().flatMap(handle::icon).map(MinecraftPainter::build)
-                    .filter(icon -> !icon.isEmpty())
-                    .map(icon -> PackPictures.tag(icon, item.skyblockId().orElseThrow())).orElseGet(() -> new ItemStack(type == null ? Items.BARRIER : type));
+            var stack = item.skyblockId().map(handle::picture)
+                    .filter(icon -> !icon.isEmpty()).orElseGet(() -> new ItemStack(type == null ? Items.BARRIER : type));
+            if (item.itemId().equals(ClientMenus.OWN_HEAD)) {
+                stack = new ItemStack(Items.PLAYER_HEAD);
+                stack.set(DataComponents.PROFILE, ResolvableProfile.createResolved(Minecraft.getInstance().getGameProfile()));
+            }
             stack.setCount(item.count());
             // As the server writes its own menus: upright, and without the lines about damage and speed.
             stack.remove(DataComponents.ATTRIBUTE_MODIFIERS);

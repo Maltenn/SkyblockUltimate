@@ -93,6 +93,34 @@ class StonksTest {
     }
 
     @Test
+    void aNewRoundIsAnnouncedOnceToWhoAskedForIt() {
+        var started = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("items.stonks_started"), started::add);
+        profile();
+        game.election(StonksRoundTest.election(true, false));
+        game.kernel().settings().set(NEW_ROUND, true);
+        advance(20);
+        assertTrue(get(CARD).estimate());
+        assertEquals(Element.EMPTY, get(CARD).draw(false));
+        long left = get(CARD).seconds();
+        assertTrue(left > 0 && left <= 37200, "" + left);
+        advance(left - 1);
+        assertTrue(lines.isEmpty());
+        warp("dynamic");
+        advance(2);
+        assertEquals(List.of("New Stonks round"), lines);
+        assertEquals(1, started.size());
+        warp("hub");
+        advance(20);
+        assertEquals(1, lines.size());
+        // Two rounds later: nothing to announce, that one is long under way.
+        now = now.plusSeconds(2 * 37200);
+        warp("hub");
+        advance(20);
+        assertEquals(1, lines.size());
+    }
+
+    @Test
     void panelRepricesAndCloses() {
         profile();
         paper("1h 10m", true);
@@ -190,7 +218,10 @@ class StonksTest {
         assertTrue(estimate.draw(true).toString().contains("~"));
         assertTrue(values.get(SECONDS).isEmpty());
         advance(37200);
-        absent();
+        assertTrue(get(CARD).estimate(), "a later round nobody opened still has an estimated end");
+        assertEquals(Element.EMPTY, get(CARD).draw(false));
+        assertTrue(values.get(SECONDS).isEmpty());
+        assertEquals(1, lines.size());
     }
 
     @Test

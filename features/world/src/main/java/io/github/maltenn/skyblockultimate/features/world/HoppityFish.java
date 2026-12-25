@@ -1,5 +1,8 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
+import io.github.maltenn.skyblockultimate.api.item.ItemGuard;
+import io.github.maltenn.skyblockultimate.api.item.ItemGuard.Action;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
@@ -15,9 +18,11 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.util.*;
 
 @RegisterFeature(id = "world.hoppity_fish")
-public final class HoppityFish implements Feature {
+public final class HoppityFish implements Feature, ItemGuard.Guard {
     private static final String ID = "world.hoppity_fish";
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false);
+    /** Holds the first close or factory click. The second within three seconds goes through. */
+    public static final Setting<Boolean> HOLD = Setting.toggle(ID + ".hold", true);
     private static final SlotDecoration GOLD = SlotDecoration.highlight(0x99FFBA28);
     private static final SlotDecoration RED = SlotDecoration.highlight(0x55EF4444);
 
@@ -43,7 +48,18 @@ public final class HoppityFish implements Feature {
         ctx.on(ProfileChanged.class, change -> {
             if (change.previous().isPresent()) reset();
         });
+        ctx.own(ctx.service(ItemGuard.class).add(ctx.featureId(), this));
         sky.menu().ifPresent(menu -> scan(menu, true));
+    }
+
+    @Override public Optional<String> reason(SkyblockItem item, Action action) {
+        if (marks.isEmpty() || action != Action.CLOSE && action != Action.MENU
+                || !context.service(Settings.class).get(HOLD)) return Optional.empty();
+        boolean stop = action == Action.CLOSE
+                ? sky.compiled(HoppityEggPatterns.FISH).matcher(item.name()).matches()
+                : item.lore().stream().anyMatch(line -> sky.compiled(HoppityEggPatterns.FACTORY).matcher(line).matches());
+        if (!stop) return Optional.empty();
+        return Optional.of(action == Action.CLOSE ? "still in the egg" : "Rabbit the Fish is still in the egg");
     }
 
     private void change(MenuChanged event) {

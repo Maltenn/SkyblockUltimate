@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.command.HelpOffers;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.Kept;
@@ -76,6 +77,7 @@ public final class BitsStatus implements Feature {
     private Tracker tracker;
     private Settings settings;
     private Alerts alerts;
+    private HelpOffers.Handle help;
     private Triggers triggers;
     private ValuePublisher<Long> available;
     private ValuePublisher<Boolean> exact;
@@ -100,6 +102,7 @@ public final class BitsStatus implements Feature {
             if (!enabled) pending.amount = 0;
         }));
         alerts = context.service(Alerts.class);
+        help = context.own(context.service(HelpOffers.class).open(context.featureId()));
         triggers = context.service(Triggers.class);
         available = context.own(values.publish(AVAILABLE));
         exact = context.own(values.publish(EXACT));
@@ -319,7 +322,12 @@ public final class BitsStatus implements Feature {
         if (title != null) {
             alerts.notice("minecraft:diamond", title, 2);
             alerts.sound(Alerts.Sound.BELL);
+            // The Bazaar opens from anywhere only with the buff, so without it there is nothing to offer.
+            if (!off && count == 0) {
+                help.set(new HelpOffers.Bazaar("Booster Cookie"), title, 300_000);
+            }
         }
+        if (off || count > 0) help.clear();
     }
 
     private List<TooltipLine> tooltip(SkyblockItem item) {

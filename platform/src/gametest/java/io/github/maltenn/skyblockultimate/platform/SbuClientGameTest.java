@@ -275,6 +275,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 new Section("room_marks", 9, () -> new RoomMarksGameTest(context, world, mod, this::check).run()),
                 new Section("bars", 38, () -> new BarsGameTest(context, world, mod, this::check).run()),
                 new Section("lists", 43, () -> new ListsGameTest(context, mod, this::check).run()),
+                new Section("new_screens", 60, () -> new NewScreensGameTest(context, world, mod, this::check).run()),
                 new Section("studio", 55, () -> new StudioGameTest(context, mod, this::check).run()),
                 new Section("online", 1, () -> new OnlineGameTest(context, mod, this::check).run()),
                 new Section("cosmetics_cache", 15, () -> new CosmeticsCacheGameTest(context, this::check).run()),
@@ -910,6 +911,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new GreenhouseGameTest(context, world, mod, this::check).run();
             new BarsGameTest(context, world, mod, this::check).run();
             new ListsGameTest(context, mod, this::check).run();
+            new NewScreensGameTest(context, world, mod, this::check).run();
             new StudioGameTest(context, mod, this::check).run();
             new OnlineGameTest(context, mod, this::check).run();
             capeGuard(context, world, mod);
@@ -2487,10 +2489,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     private void clickEditor(ClientGameTestContext context, io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action action, String label) {
         double[] at = editorButton(context, action, label);
         // A row further down the list: turn the wheel over it, down and then back up.
-        for (int i = 0; at == null && i < 60; i++) {
+        for (int i = 0; at == null && i < 160; i++) {
             double scale = context.computeOnClient(client -> client.getWindow().getGuiScale());
             context.getInput().setCursorPos(60 * scale, 150 * scale);
-            context.getInput().scroll(i < 25 ? -1 : 1);
+            context.getInput().scroll(i < 80 ? -1 : 1);
             context.waitTicks(1);
             at = editorButton(context, action, label);
         }

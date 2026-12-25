@@ -28,11 +28,23 @@ record DianaEvent(int year, boolean running, long burrows, long millis, long cre
                 : OptionalLong.of(Math.round((double) amount.getAsLong() / burrows));
     }
 
+    long chimeras() {
+        long count = 0;
+        for (var row : items) if (!row.shared() && row.id().equals(DianaDrops.CHIMERA)) count += row.count();
+        return count;
+    }
+
+    /** Own Chimeras for every hundred own Inquisitors. */
+    OptionalLong chimeraRate() {
+        return inquisitors == 0 ? OptionalLong.empty() : OptionalLong.of(Math.round(100.0 * chimeras() / inquisitors));
+    }
+
     OptionalLong metric(String metric, boolean historical) {
         if (today.isEmpty()) return OptionalLong.empty();
         return switch (metric) {
             case "rate" -> perHour(historical);
             case "burrow" -> perBurrow(historical);
+            case "chimeras" -> chimeraRate();
             case "creatures" -> OptionalLong.of(creatures);
             default -> profit(historical);
         };

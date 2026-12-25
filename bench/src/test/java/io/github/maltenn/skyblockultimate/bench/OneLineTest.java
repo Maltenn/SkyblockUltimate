@@ -399,6 +399,34 @@ class OneLineTest {
         breaksAndWarps(guides.get(1), guides.get(2));
     }
 
+    /** The round over bee nests on the Safari. Its feature also has the Hideyho line, so it stands apart. */
+    @Test
+    void theNestsOfTheSafari() {
+        Vec3 first = new Vec3(-52, 70, 24), second = new Vec3(2, 67, 30);
+        var seen = Stream.of(first, second).map(at -> new SightedBlock("minecraft:bee_nest", at, "minecraft:air", OptionalInt.of(0))).toList();
+        game.services().setVisibleBlocks(new VisibleBlocks() {
+            @Override public boolean available() { return true; }
+            @Override public Survey survey(Set<String> ids, int range) {
+                return new Survey() {
+                    @Override public List<SightedBlock> sighted() { return seen; }
+                    @Override public void close() {}
+                };
+            }
+        });
+        warp("safari", new Vec3(-49.5, 68, 22.5));
+        area("Forest Biome");
+        var guides = List.of(byHand(),
+                guide("foraging.safari", "SafariHelper", Rank.STARTED, 0xFFC04D, () -> {
+                    area("Forest Biome");
+                    read();
+                    game.kernel().events().post(new BlockUsed("minecraft:bee_nest", first, now));
+                }),
+                guide("foraging.floor_drops", "FloorDrops", Rank.STARTED, 0xFFB454,
+                        () -> chat("FLOOR DROP! You found Mossybit Shard on the ground!")));
+        pairs(guides);
+        breaksAndWarps(guides.get(0), guides.get(1));
+    }
+
     @Test
     void theDwarvenMines() {
         warp("mining_3", new Vec3(5.5, 128, 308.5));

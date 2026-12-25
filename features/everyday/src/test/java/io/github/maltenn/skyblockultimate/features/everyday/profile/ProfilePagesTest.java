@@ -60,6 +60,22 @@ class ProfilePagesTest {
         }
     }
 
+    @Test void pictures() {
+        var capture = new ProfileCapture(sample("Apple"), new FixedPrices());
+        capture.value("pet.name", "Golden Dragon", 1);
+        capture.value("slayer.level.wolf", 7, 1);
+        var sheet = capture.build(sample("Apple"), 1);
+        var pet = ProfilePages.render(sheet, List.of(sheet), GEAR, 1).stream()
+                .filter(i -> i.name().equals("Golden Dragon")).findFirst().orElseThrow();
+        assertEquals(Optional.of("PET:GOLDEN_DRAGON"), pet.skyblockId());
+        assertEquals("minecraft:player_head", pet.itemId());
+        assertTrue(ProfilePages.render(sheet, List.of(sheet), COMBAT, 1).stream()
+                .anyMatch(i -> i.name().startsWith("Wolf Slayer") && i.itemId().equals("minecraft:mutton") && i.skyblockId().isEmpty()));
+        assertEquals("minecraft:iron_sword", ProfileIcons.id("sword"), "sheets saved before the pictures");
+        assertEquals(Optional.empty(), ProfileIcons.skyblock("DUNGEON SWORD"));
+        assertEquals(io.github.maltenn.skyblockultimate.api.item.ClientMenus.OWN_HEAD, ProfileIcons.id("head"));
+    }
+
     @Test void topSacksKeepTotalBeyondFirstPage() {
         var capture = new ProfileCapture(sample("Apple"), new FixedPrices().lowestBin("TEST", 10));
         var entries = new ArrayList<SackStock.Entry>();

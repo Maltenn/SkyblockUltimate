@@ -148,6 +148,37 @@ class ReforgeHelperTest {
         assertFalse(marked(35));
     }
 
+    /** The rows that answer a click, from the top. */
+    private List<PanelPart> rows() {
+        var panels = game.services().menuPanels();
+        var found = new LinkedHashSet<PanelPart>();
+        for (int y = 0; y < 300; y++) panels.partAt(20, y).ifPresent(found::add);
+        return List.copyOf(found);
+    }
+
+    @Test void aClickAimsForAReforgeOfThisItem() {
+        open("Reforge Item");
+        assertTrue(show(sword(""), false).contains("Click one to aim for it"));
+        String first = target(sword(""));
+        rows().get(2).local().orElseThrow().run();
+        String second = target(sword(""));
+        assertNotEquals(first, second);
+        assertFalse(show(sword(""), false).contains("Click one"));
+        game.kernel().settings().set(TARGET, "epic");
+        assertEquals(second, target(sword("")), "the click wins for this item");
+        assertTrue(target(item("SECOND", "", "RARE SWORD")).startsWith("Epic"));
+        target(sword(""));
+        rows().get(2).local().orElseThrow().run();
+        assertTrue(target(sword("")).startsWith("Epic"), "again takes it back");
+    }
+
+    private String target(SkyblockItem item) {
+        String card = show(item, false);
+        int at = card.indexOf("You want");
+        assertTrue(at >= 0, card);
+        return card.substring(at + 8).replaceFirst("^\\.+", "");
+    }
+
     /** Turning the built-in alert off is what a player with an own rule for it does. */
     @Test void overwriteStillFiresForOwnRulesWithTheWarningOff() {
         game.kernel().settings().set(WARN, false);

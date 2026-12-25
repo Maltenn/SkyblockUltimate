@@ -6,8 +6,8 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 /** Client-thread player head icon sizes in real slots. 100 keeps the vanilla size. */
 @Experimental
 public interface HeadSizes {
-    int MIN = 60;
-    int MAX = 140;
+    int MIN = 50;
+    int MAX = 200;
 
     /** Newest open handle controls both surfaces. Close it to restore the previous pair. */
     Handle show(int menus, int hotbar);

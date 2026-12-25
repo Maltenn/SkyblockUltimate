@@ -59,6 +59,10 @@ final class SeaCreatureCatalog {
     private SeaCreatureCatalog() {
     }
 
+    static Optional<Species> byName(String name) {
+        return ALL.stream().filter(species -> species.name().equalsIgnoreCase(name.strip())).findFirst();
+    }
+
     static Optional<Species> byKey(String key) {
         return Optional.ofNullable(INDEX.get(key));
     }

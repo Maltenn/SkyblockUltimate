@@ -26,7 +26,8 @@ final class ChocolateCards {
     }
 
     static Element panel(Ranking ranking, Optional<Estimate> wallet, long limit, boolean npc,
-                         boolean hoppity, long available, Set<String> focus) {
+                         boolean hoppity, long available, Set<String> focus,
+                         java.util.function.BiConsumer<Row, Element> made) {
         var lines = new ArrayList<Element>();
         var hints = new ArrayList<String>();
         int unread = 0;
@@ -38,6 +39,7 @@ final class ChocolateCards {
             if (!p.readable()) unread++;
             else if (row.value().isEmpty()) unsold++;
             if (lines.size() >= limit) continue;
+            int at = lines.size();
             String label = p.name() + (p.count() > 1 ? " ×" + p.count() : "");
             if (row.rate().isPresent()) {
                 double rate = row.rate().getAsDouble();
@@ -49,6 +51,7 @@ final class ChocolateCards {
             } else {
                 lines.add(Ui.row(label, p.readable() ? "Cannot be sold" : "Not read", Tone.NEUTRAL));
             }
+            made.accept(row, lines.get(at));
         }
         if (hoppity) lines.add(Ui.row("To buy", Long.toString(available)));
         ranking.worth(wallet).ifPresent(v -> lines.add(Ui.row("Balance worth", coins(v) + " coins")));
@@ -67,6 +70,34 @@ final class ChocolateCards {
     static String sentence(List<String> hints) {
         String line = String.join(" · ", hints);
         return Character.toUpperCase(line.charAt(0)) + line.substring(1);
+    }
+
+    /** How a row's rate comes about, while the pointer is on it. */
+    static Element breakdown(Row row, Ranking ranking, Optional<Estimate> wallet) {
+        var p = row.product();
+        var lines = new ArrayList<Element>();
+        row.value().ifPresent(v -> lines.add(Ui.row(p.count() > 1 ? "Worth ×" + p.count() : "Worth",
+                coins(v) + " coins", Tone.NEUTRAL)));
+        if (p.coins() > 0) lines.add(Ui.row("Coins", "-" + coins(p.coins()), Tone.NEUTRAL));
+        for (var m : p.materials()) lines.add(Ui.row(m.name(), "×" + shortNumber(m.amount()), Tone.NEUTRAL));
+        if (!row.missing().isEmpty()) lines.add(Ui.row("No price", row.missing(), Tone.WARNING));
+        row.net().ifPresent(v -> lines.add(Ui.row(v < 0 ? "Loss" : "Gain", coins(Math.abs(v)) + " coins",
+                v < 0 ? Tone.DANGER : Tone.SUCCESS)));
+        if (p.readable()) lines.add(Ui.row("Chocolate", shortNumber(p.cost()), Tone.NEUTRAL));
+        wallet.filter(w -> p.readable()).ifPresent(w -> {
+            long buys = row.buys(w);
+            if (buys == 0) lines.add(Ui.row("Affordable", w.rate().orElse(0) > 0
+                    ? "in " + row.affordability(w) : row.affordability(w), Tone.INFO));
+            else {
+                lines.add(Ui.row("You can buy", "×" + shortNumber(buys), Tone.INFO));
+                if (buys > 1 && row.net().orElse(0) > 0) lines.add(Ui.row("All of them",
+                        coins(buys * row.net().getAsDouble()) + " coins", Tone.ACCENT));
+            }
+        });
+        var best = ranking.best().orElse(null);
+        if (best != null && best != row && row.rate().orElse(0) > 0) lines.add(Ui.hint(Math.round(
+                100 * row.rate().getAsDouble() / best.rate().orElseThrow()) + "% of " + best.product().name()));
+        return Ui.card(Ui.header(p.name()), lines);
     }
 
     static SlotDecoration mark(double rate, boolean best) {

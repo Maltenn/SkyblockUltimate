@@ -14,6 +14,8 @@ final class ShaftCorpses {
     private final Map<Spot, Saved> known = new LinkedHashMap<>();
     private final Set<Spot> live = new HashSet<>();
     private Set<Spot> previous = Set.of();
+    private static final double CLICK = 1.5;
+    private Spot clicked;
     private int found;
     private int looted;
 
@@ -68,7 +70,34 @@ final class ShaftCorpses {
         return added;
     }
 
+    /** A click reaches only a corpse in front of the player, so it finds it at once. Returns it when it was new. */
+    Optional<Spot> click(Vec3 at, List<WornItem> latest) {
+        clicked = null;
+        double best = CLICK;
+        for (var item : latest) {
+            var type = CorpseType.ofHelmet(item.item());
+            double distance = item.position().distanceTo(at);
+            if (type.isEmpty() || distance > best) continue;
+            best = distance;
+            clicked = spot(type.get(), item.position());
+        }
+        if (clicked == null) return Optional.empty();
+        var row = known.get(clicked);
+        if (row != null && row.seen() || row == null && known.size() >= LIMIT) return Optional.empty();
+        known.put(clicked, new Saved(clicked, true, false));
+        found++;
+        live.add(clicked);
+        return Optional.of(clicked);
+    }
+
+    /** The loot came from the corpse just clicked when the types agree. Else the nearest one of the type gave it. */
     boolean loot(CorpseType type, Vec3 player, List<WornItem> latest) {
+        var own = clicked == null || clicked.type() != type ? null : known.get(clicked);
+        clicked = null;
+        if (own != null && !own.looted() && own.spot().feet().distanceTo(player) <= 6) {
+            markLooted(own);
+            return true;
+        }
         Saved nearest = null;
         double best = 6;
         for (Saved row : known.values()) {

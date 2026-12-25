@@ -126,6 +126,11 @@ Read the last one before picking up anything the other side started.
   Skyblocker's dungeon secret places stay out: they come from a GPL project (its `dungeons/catacombs/attribution.md`).
   Game changes caught up in #1341: no special mayor is predicted for Scorpius' years, a Mining Fiesta lasts the whole term and
   doubles nothing, and `SkyblockEvent` knows Harvest Feast and the Year of the Seal, Witch and Pig.
+  Rounds 12 and 13 (#1373, 2026-12-25) went over every module: chat search (Ctrl+F, `/sbu chat find`), the player's own scoreboard
+  lines (`/sbu scoreboard`), the waypoint screen (`/sbu waypoint edit`), the screenshot gallery, Mineshaft layouts and routes, Safari
+  camouflage and hives, warp landings, crafting plans through the Forge, one buy list (`/sbu buy`). What each beats: better-than.md.
+  A warp word stands in three lists (`WarpCatalog`, `warps.csv`, `warp_aliases.csv`); `WarpCatalogTest` compares them.
+  In a game test, `pressKey` carries no Ctrl: send a `KeyEvent` with `MOD_CONTROL` to test a shortcut.
   Lines of this work stand here, not in the long list above, which conflicts on every merge.
 
 - **Batch #1205 (2026-12-23):** City Project (`items.city_project`), Fruit Bowl (`everyday.fruit_bowl`), clear shortbows
@@ -171,7 +176,7 @@ Read the last one before picking up anything the other side started.
   Menu focus lists, and known head skins (`HeadSkins` in `features/combat`). Before a feature waits for a recorded skin or table, look in SkyHanni-REPO's `constants/`.
 - **Batch #1332 (2026-12-24):** `/sbu area` on the Safari and Lotus Atoll, the edge of a deployable's reach (off by default) and its mana bonus, and
   Hypixel's own item flags in `ItemUpgrades` (`auctionable`, `tradeable`, `salvageable`, `soulbound`): ask those before a bundled list, and never for `ENCHANTED_BOOK` or `ATTRIBUTE_SHARD`.
-- **Batch #1336 (2026-12-24):** your click or the owner line decides whose deployable it is, and `/sbu area safari bell` is a round (`EACH` in `AreaPlaces`).
+- **Batch #1336 (2026-12-24):** your click or the owner line decides whose deployable it is, and `/sbu area safari bell` is a round (`ROUNDS` in `build_areas.py`).
   Before a constant or an owner is guessed, look in the live recordings: they settled both here.
 - **Batch #1343 (2026-12-24):** Income features default to a price source `auto`, which follows `prices.valuation` (NPC on Ironman). A saved source wins, no NPC price means unknown, and market costs are left out there.
 - **Swarm batch 1 (2026-12-24):** Beach Ball, players still to gift, Carnival perks, contest calendar, Egglocator trail, commission calls, fishing cues and Garden
@@ -212,6 +217,10 @@ Read the last one before picking up anything the other side started.
   secrets come from `SecretsShown`. The four-stage Simon Says, new score formula and boss times are not played live yet. `WholeRunTest` plays four runs in a row
   with every default and writes what the player would see to `features/dungeons/build/whole-run.txt`: read it after changing a card or a callout.
   `dungeons.next_floor` says what the next floor needs and how many +40% clears are left. One block far away: the experimental `Mobs.watchBlock`.
+
+- **Dungeon gaps from 23 more mods (#1457, 2026-12-25):** `/sbu room` marks also work in boss rooms, per phase and class (the
+  shared reading `BossRoom` says which phase runs), `/sbu runs` lists the last runs, the Next card counts who leaped to you and reminds of
+  Maxor's crystal, and the Goldor card shows who is on Melody. A new dungeon notice goes on the Next card (`CopilotRules`), not on a card of its own.
 
 - **Visual overhaul (#160, 2026-12-15):** every screen moves to one purple-blue look. The target
   is [docs/design/overhaul/design-language.md](docs/design/overhaul/design-language.md) (it wins

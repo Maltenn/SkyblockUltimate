@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.item.SignSuggestions.Suggestion;
 import io.github.maltenn.skyblockultimate.core.item.SignSuggestionRegistry;
 import io.github.maltenn.skyblockultimate.platform.mixin.AbstractSignEditScreenAccessor;
 import io.github.maltenn.skyblockultimate.platform.ui.MenuSkin;
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.IntSupplier;
@@ -106,16 +107,22 @@ public final class PriceSign {
     private boolean fill(AbstractSignEditScreen sign, Suggestion answer) {
         try {
             // 26.4 uses one EditBox per line. Its responder updates messages and the sign preview.
-            EditBox line = (EditBox) sign.getFocused();
-            line.setValue(answer.text());
-            if (!line.getValue().equals(answer.text())) {
-                throw new IllegalStateException("Sign line rejected price");
-            }
-            return true;
+            if (answer.last().isEmpty()) return write((EditBox) sign.getFocused(), answer.text());
+            var lines = sign.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast)
+                    .sorted(Comparator.comparingInt(EditBox::getY)).toList();
+            return write(lines.getFirst(), answer.text()) && write(lines.get(3), answer.last().get());
         } catch (RuntimeException | LinkageError | AssertionError e) {
             fallback(e);
             return false;
         }
+    }
+
+    private static boolean write(EditBox line, String text) {
+        line.setValue(text);
+        if (!line.getValue().equals(text)) {
+            throw new IllegalStateException("Sign line rejected the number");
+        }
+        return true;
     }
 
     private void fallback(Throwable error) {

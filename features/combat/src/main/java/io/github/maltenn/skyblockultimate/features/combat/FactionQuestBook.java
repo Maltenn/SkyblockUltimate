@@ -103,6 +103,12 @@ final class FactionQuestBook {
         return false;
     }
 
+    /** Items of this Fetch quest that still have to be in the inventory, or 0 when they were handed in. */
+    long toCarry(FactionQuest quest, long held) {
+        return quest.category() == Fetch && quest.state() == READY && unchecked.contains(quest.name())
+                ? Math.max(0, quest.amount() - held) : 0;
+    }
+
     void fetch(Map<String, Long> inventory, SackStock sacks) {
         quests.replaceAll((name, q) -> {
             if (!q.open(Fetch)) return q;

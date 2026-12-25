@@ -27,6 +27,7 @@ class ChatStyleTest {
     private final ChatStyle.View view = new ChatStyle.View() {
         @Override public List<GuiMessage> sbu$messages() { return messages; }
         @Override public void sbu$refresh() { }
+        @Override public void sbu$show(GuiMessage message) { }
         @Override public int sbu$visibleLines() { return 0; }
         @Override public List<GuiMessage.Line> sbu$lines() { return List.of(); }
     };

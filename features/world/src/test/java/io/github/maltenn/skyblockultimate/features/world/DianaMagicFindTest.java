@@ -239,4 +239,20 @@ class DianaMagicFindTest {
         assertTrue(values.get(RECENT).isEmpty());
         assertTrue(values.get(CARD).isPresent(), "the details key still shows it");
     }
+
+    @Test
+    void oneRewardStartsOver() {
+        setup(false);
+        profile("Apple", 1);
+        drop("Minos Relic", 483);
+        drop("Daedalus Stick", 300);
+        assertTrue(game.services().modCommands().run("magicfind reset").text().contains("like chimera"));
+        assertEquals("Minos Relic starts over", game.services().modCommands().run("magicfind reset relic").text());
+        assertEquals(300L, values.get(BEST).orElseThrow());
+        location("dynamic");
+        location("hub");
+        profile("Banana", 2);
+        profile("Apple", 1);
+        assertEquals(300L, values.get(BEST).orElseThrow());
+    }
 }

@@ -11,6 +11,7 @@ class RareCropPatternsTest {
             for (String example : pattern.examples()) {
                 var match = pattern.compiled().matcher(example);
                 assertTrue(match.matches(), example);
+                if (pattern != RareCropPatterns.CROP) continue;
                 assertEquals(example.startsWith("VERY "), match.group("very") != null);
                 assertEquals(example.endsWith("(automatically donated)"), match.group("donated") != null);
                 assertEquals(example.split("! ")[1].split(" \\(")[0], match.group("item"));

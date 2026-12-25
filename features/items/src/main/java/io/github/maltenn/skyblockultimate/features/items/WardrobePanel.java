@@ -12,14 +12,21 @@ import io.github.maltenn.skyblockultimate.features.items.SetBook.Kind;
 import io.github.maltenn.skyblockultimate.features.items.SetBook.State;
 import io.github.maltenn.skyblockultimate.features.items.WardrobeBook.StoredSet;
 import java.util.*;
+import java.util.function.Function;
 
 final class WardrobePanel {
     private static final BoxStyle NUMBER = new BoxStyle(null, null, 0, 0, Insets.NONE, 11, 0, 0);
 
     private WardrobePanel() {}
 
+    private static final int ACROSS = 3;
+
+    /**
+     * @param strip switches the view, empty where there is only the list
+     * @param models what a set looks like when worn, to show this page's sets side by side; null for the list
+     */
     static Element overview(WardrobeBook book, Kind kind, int page, SetBook favourites, Settings settings,
-                            Map<Element, StoredSet> shown) {
+                            Map<Element, StoredSet> shown, Element strip, Function<StoredSet, List<WornPiece>> models) {
         var sets = new ArrayList<>(book.known(kind));
         if (!settings.get(Wardrobe.PANEL) || sets.stream().noneMatch(StoredSet::usable)) return Element.EMPTY;
         if (settings.get(Wardrobe.HIDE_EMPTY)) sets.removeIf(s -> s.state() == State.EMPTY);
@@ -29,8 +36,28 @@ final class WardrobePanel {
         }
         int limit = settings.get(Wardrobe.PANEL_ROWS).intValue();
         List<Element> rows = new ArrayList<>();
+        if (strip != Element.EMPTY) rows.add(strip);
+        var here = models == null ? List.<StoredSet>of() : sets.stream().filter(s -> s.page() == page && s.usable()).toList();
+        if (!here.isEmpty()) {
+            List<Element> line = new ArrayList<>();
+            for (var set : here) {
+                boolean equipped = set.state() == State.EQUIPPED;
+                boolean favourite = favourites.favourite(kind, set.number());
+                var cell = new Element.Flow(false, List.of(Ui.wornSmall(models.apply(set)), Ui.value(set.number()
+                        + (equipped ? " ✓" : "") + (favourite ? " ★" : ""),
+                        equipped ? Tone.SUCCESS : favourite ? Tone.WARNING : Tone.NEUTRAL)), 1, Align.CENTER);
+                shown.put(cell, set);
+                line.add(cell);
+                if (line.size() == ACROSS || set == here.getLast()) {
+                    rows.add(Element.row(Ui.ROW_GAP, line.toArray(Element[]::new)));
+                    line.clear();
+                }
+            }
+            return Ui.card(Ui.header("Armor sets"), rows);
+        }
+        int above = rows.size();
         for (var set : sets) {
-            if (rows.size() == limit) break;
+            if (rows.size() - above == limit) break;
             boolean favourite = favourites.favourite(kind, set.number());
             boolean equipped = set.state() == State.EQUIPPED;
             Tone tone = equipped ? Tone.SUCCESS : favourite ? Tone.ACCENT : Tone.NEUTRAL;

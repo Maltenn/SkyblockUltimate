@@ -56,9 +56,10 @@ final class DragonCards {
         if (f.down == null) {
             var header = f.eyes == 0 ? Ui.header(title(f))
                     : Ui.header(title(f), Ui.chip(f.eyes + (f.eyes == 1 ? " eye" : " eyes"), Tone.NEUTRAL));
-            if (f.damage > 0) rows.add(Ui.row("Damage", compact(Math.max(1, Math.round(f.damage)))));
-            long min = f.minimum();
-            rows.add(Ui.row("Weight", min + "+"));
+            if (f.damage > 0) rows.add(Ui.row("Damage", compact(Math.max(1, Math.round(f.damage)))
+                    + (f.livePlace == 0 ? "" : " · " + f.standing())));
+            long min = f.live();
+            rows.add(Ui.row("Weight", f.livePlace == 0 ? min + "+" : "~" + min));
             DragonWeight.GATES.stream().filter(g -> g.allows(f.kind) && g.cost() > min).findFirst()
                     .ifPresent(g -> rows.add(Ui.row("To " + g.name(), (g.cost() - min) + " weight")));
             if (f.cost() > 0) rows.add(Ui.row("Eye cost", compact(f.cost())));

@@ -20,12 +20,22 @@ final class MarkParticles {
     }
 
     void rim(Vec3 centre, double radius, Set<String> types) {
+        rim(centre, radius, types, -1);
+    }
+
+    /** @param color RGB the dust must have, -1 for any */
+    void rim(Vec3 centre, double radius, Set<String> types, int color) {
         // Half-block radius bins allow .25 error. Keep just .10 more for scatter.
-        next.add(new Spot(centre, .35, types, radius));
+        next.add(new Spot(centre, .35, types, radius, color));
     }
 
     void totem(Vec3 centre) {
         next.add(new Spot(centre, 2, Set.of("minecraft:witch")));
+    }
+
+    /** Smoke rising from a geyser. */
+    void plume(Vec3 centre) {
+        next.add(new Spot(centre.add(0, 3, 0), 5, Set.of("minecraft:cloud")));
     }
 
     void publish() {

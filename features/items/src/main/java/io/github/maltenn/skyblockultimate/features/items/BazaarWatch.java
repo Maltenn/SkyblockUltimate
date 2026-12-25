@@ -144,6 +144,7 @@ public final class BazaarWatch implements Feature {
         book = new OrderBook();
         recentUntil = 0;
         for (var value : List.of(open, claimable, outbid, stale, coins, offers, read)) value.clear();
+        buying.clear();
         card.clear();
         buying.clear();
         happening.clear();

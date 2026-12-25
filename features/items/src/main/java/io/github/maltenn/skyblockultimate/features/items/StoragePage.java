@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.item.StorageStock;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.features.items.StorageLayout.PageId;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -17,13 +18,19 @@ record StoragePage(PageId id, String title, int size, List<Slot> slots, long see
 
     /**
      * @param details what only the full item tells, empty until it was read
+     * @param glint whether the game drew it with the enchantment glint
      * @param tip the tooltip as the game wrote it, with colour codes and the name first; empty on pages
      *     saved before tooltips were kept
      */
     record Slot(int index, String itemId, Optional<String> skyblockId, int count, String name, boolean soulbound,
-            Optional<Details> details, List<String> tip) {
+            boolean glint, Optional<Details> details, List<String> tip) {
         Slot(int index, String itemId, Optional<String> skyblockId, int count, String name) {
             this(index, itemId, skyblockId, count, name, false, Optional.empty(), List.of());
+        }
+
+        Slot(int index, String itemId, Optional<String> skyblockId, int count, String name, boolean soulbound,
+                Optional<Details> details, List<String> tip) {
+            this(index, itemId, skyblockId, count, name, soulbound, false, details, tip);
         }
 
         Slot {
@@ -38,7 +45,7 @@ record StoragePage(PageId id, String title, int size, List<Slot> slots, long see
         }
 
         Slot with(Optional<Details> details) {
-            return new Slot(index, itemId, skyblockId, count, name, soulbound, details, tip);
+            return new Slot(index, itemId, skyblockId, count, name, soulbound, glint, details, tip);
         }
 
         /**
@@ -47,7 +54,8 @@ record StoragePage(PageId id, String title, int size, List<Slot> slots, long see
          */
         String icon() {
             String known = known();
-            return known.equals(itemId) ? known : known + "|" + itemId;
+            String icon = known.equals(itemId) ? known : known + "|" + itemId;
+            return glint ? Element.ItemIcon.GLINT + icon : icon;
         }
 
         private String known() {
@@ -97,6 +105,12 @@ record StoragePage(PageId id, String title, int size, List<Slot> slots, long see
     int used() { return slots.size(); }
     int free() { return size - used(); }
     boolean full() { return free() == 0; }
+    /** Whether {@link #free} can be told: the Personal Vault's locked slots look like empty ones. */
+    boolean counted() { return id.kind() != StorageLayout.Kind.VAULT || full(); }
+    /** "Full", "12 free", or how many items lie in a vault. */
+    String room() {
+        return full() ? "Full" : counted() ? free() + " free" : used() + (used() == 1 ? " item" : " items");
+    }
 
     /** The same slots with the same items, whatever else is known about them. */
     boolean sameItems(StoragePage other) {
@@ -109,7 +123,7 @@ record StoragePage(PageId id, String title, int size, List<Slot> slots, long see
     Map<Integer, Details> details() {
         var result = new HashMap<Integer, Details>();
         for (Slot slot : slots) {
-            slot.details.ifPresent(d -> result.put(slot.index + StorageLayout.CONTENT_FIRST_SLOT, d));
+            slot.details.ifPresent(d -> result.put(slot.index + id.kind().first(), d));
         }
         return result;
     }

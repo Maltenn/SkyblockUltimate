@@ -10,6 +10,9 @@ import java.util.Optional;
 /** Client-thread chest screens with no server container or inventory transfers. */
 @Experimental
 public interface ClientMenus {
+    /** As a {@link MenuItem#itemId()}: the head of the player whose game this is. */
+    String OWN_HEAD = "skyblockultimate:own_head";
+
     /** Opens a model until closed. Empty if busy or no player exists. */
     Optional<Subscription> open(Id owner, Model model);
 
