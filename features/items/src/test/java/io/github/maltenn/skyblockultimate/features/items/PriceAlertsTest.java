@@ -201,4 +201,11 @@ class PriceAlertsTest {
         var many = java.util.stream.IntStream.range(0, 40).mapToObj(i -> new AlertLog.Fired(i, "A;1", false, 1.5)).toList();
         assertEquals(AlertLog.LIMIT, AlertLog.parse(AlertLog.save(many)).size());
     }
+
+    @Test
+    void theLargestNumberTypedCanBeReadAgain() {
+        var typed = AlertList.typed("enchanted cookie below 61k volume 10000b");
+        var alert = new AlertList.Alert("ENCHANTED_COOKIE", true, 61_000, typed.traded(), 0);
+        assertEquals(List.of(alert), AlertList.parse(AlertList.save(List.of(alert))));
+    }
 }

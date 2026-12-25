@@ -125,4 +125,13 @@ class EarningsTest {
         for (int i = 0; i < 70; i++) days.today(java.time.LocalDate.parse("2027-01-01").plusDays(i), 1, "");
         assertEquals(EarnedDays.KEPT, days.save().lines().count());
     }
+
+    @Test void aClockSetBackDoesNotWipeAKeptDay() {
+        var days = EarnedDays.read(null, "2026-12-24 5000000 Slayer\n2026-12-25 100 Gifts");
+        var eve = java.time.LocalDate.parse("2026-12-24");
+        assertFalse(days.today(eve, 0, ""), "after a flight west the day starts at nothing again");
+        assertFalse(days.today(eve, 10, "Gifts"));
+        assertEquals(5_000_000, days.on(eve).orElseThrow());
+        assertTrue(days.today(eve.plusDays(1), 0, ""), "the last day can still go back to nothing");
+    }
 }

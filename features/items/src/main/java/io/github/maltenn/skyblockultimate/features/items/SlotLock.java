@@ -22,6 +22,7 @@ import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotKeyPressed;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -57,6 +58,8 @@ public final class SlotLock implements Feature, ItemGuard.Guard {
     private ValuePublisher<Long> count;
     /** The set in use, so locks hold in the seconds after a warp when the profile is not known yet. */
     private static final AcrossWarps<String[]> LAST = new AcrossWarps<>(() -> new String[1]);
+    /** Slots switched in those seconds and whether they are locked now, for the profile that arrives. */
+    private static final AcrossWarps<Map<Integer, Boolean>> WAITING = new AcrossWarps<>(HashMap::new);
     private PlayerPosition player;
     private boolean drop;
     private boolean move;
@@ -95,7 +98,7 @@ public final class SlotLock implements Feature, ItemGuard.Guard {
             int slot = key.slot();
             if (slot < 0 || slot >= 36) return;
             boolean locked = slots.toggle(slot);
-            store();
+            store(slot, locked);
             if (feedback) alerts.line((locked ? "Locked " : "Unlocked ") + SlotNames.describe(slot), 1.5);
             triggers.fire(TOGGLED, Map.of("slot", (long) slot, "locked", locked,
                     "item", key.item().map(SkyblockItem::name).orElse("")));
@@ -106,23 +109,34 @@ public final class SlotLock implements Feature, ItemGuard.Guard {
     private void choose() {
         String[] last = LAST.of(values);
         String text = settings.get(SLOTS);
-        if (!settings.get(PER_PROFILE)) last[0] = null;
-        else if (values.get(SkyblockValues.PROFILE_ID).isPresent()) text = last[0] = own.label("slots").orElse(text);
+        var waiting = WAITING.of(values);
+        boolean known = values.get(SkyblockValues.PROFILE_ID).isPresent();
+        if (!settings.get(PER_PROFILE)) {
+            last[0] = null;
+            waiting.clear();
+        } else if (known) text = own.label("slots").orElse(text);
         else if (last[0] != null) text = last[0];
         slots = SlotSet.parse(text);
+        waiting.forEach((slot, locked) -> {
+            if (slots.contains(slot) != locked) slots.toggle(slot);
+        });
+        if (known && settings.get(PER_PROFILE)) {
+            if (!waiting.isEmpty()) own.setLabel("slots", slots.format());
+            waiting.clear();
+            last[0] = slots.format();
+        }
         count.set((long) slots.size());
     }
 
-    private void store() {
-        String text = slots.format();
-        if (settings.get(PER_PROFILE) && values.get(SkyblockValues.PROFILE_ID).isPresent()) {
-            own.setLabel("slots", text);
-            choose();
-        } else if (settings.get(PER_PROFILE) && LAST.of(values)[0] != null) {
-            // Just after a warp: the profile's own set comes back in a moment, and the shared one is not meant.
-            LAST.of(values)[0] = text;
-            choose();
-        } else settings.set(SLOTS, text);
+    private void store(int slot, boolean locked) {
+        if (!settings.get(PER_PROFILE)) {
+            settings.set(SLOTS, slots.format());
+            return;
+        }
+        // Just after a warp the profile's own set comes back in a moment, and the shared one is not meant.
+        if (values.get(SkyblockValues.PROFILE_ID).isPresent()) own.setLabel("slots", slots.format());
+        else WAITING.of(values).put(slot, locked);
+        choose();
     }
 
     private void refresh(Settings settings) {

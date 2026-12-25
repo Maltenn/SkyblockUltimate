@@ -80,6 +80,7 @@ final class CropMilestones {
                 }
                 if (counts.containsKey(crop)) {
                     save(crop, counts.get(crop) + 1);
+                    saveTier(crop, known(crop, counts.get(crop)).tier());
                 }
                 if (rates.containsKey(crop)) {
                     save(crop + ".rate", rates.get(crop));
@@ -94,6 +95,11 @@ final class CropMilestones {
         }
     }
 
+    /** For the profile viewer, which has no milestone table. One more, as zero means unknown. */
+    private void saveTier(String crop, int tier) {
+        if (identified && tracker.total(crop + ".tier") != tier + 1) save(crop + ".tier", tier + 1);
+    }
+
     private void update(String crop, long count) {
         MilestoneTable table = MilestoneTable.CROPS.get(crop);
         long capped = Math.min(count, table.total(MilestoneTable.MAX));
@@ -103,8 +109,7 @@ final class CropMilestones {
         }
         save(crop, capped + 1);
         int tier = table.progress(capped).tier();
-        // For the profile viewer, which has no milestone table. One more, as zero means unknown.
-        if (identified && tracker.total(crop + ".tier") != tier + 1) save(crop + ".tier", tier + 1);
+        saveTier(crop, tier);
         if (old != null && tier > table.progress(old).tier()) {
             triggers.fire(Id.of("garden.milestone.tier_up"), Map.of("crop", crop, "tier", tier));
         }

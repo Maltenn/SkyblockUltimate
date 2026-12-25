@@ -297,6 +297,21 @@ class ChestProfitTest {
     }
 
     @Test
+    void oneFeatherIsPaidOncePerRun() {
+        game.prices().lowestBin("A", 100).bazaar("KISMET_FEATHER", 20, 20);
+        run("");
+        // The game says so on every chest of the run.
+        for (String tier : List.of("Gold", "Wood")) {
+            page(tier + " Chest", item(1, "Wither Essence x8"), item(2, "Open Reward Chest", "FREE"),
+                    item(3, "Reroll Chest", "You already rerolled a chest!"));
+            panel();
+            game.accept(new Facts.Chat(GameText.of("    Wither Essence x8"), false));
+        }
+        assertEquals(2, claimed("opened"));
+        assertEquals(60, claimed("profit"), "40 for each chest, 20 for the one feather");
+    }
+
+    @Test
     void aChestOpenedBeforeWeLookedIsNotCounted() {
         game.prices().lowestBin("A", 100);
         run("Already opened!");

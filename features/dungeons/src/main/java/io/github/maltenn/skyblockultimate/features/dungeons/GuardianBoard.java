@@ -32,7 +32,7 @@ final class GuardianBoard {
     Long windowStart, allDown, tenths;
     boolean ready, late;
     private boolean notified;
-    private record Mark(long at, double percent) {}
+    private record Mark(long at, double percent, long max) {}
     /** What each one had left over the last seconds, oldest first. */
     private final EnumMap<GuardianKind, ArrayDeque<Mark>> marks = new EnumMap<>(GuardianKind.class);
     /** The one losing health fastest and how much, in percent a second. */
@@ -162,9 +162,9 @@ final class GuardianBoard {
         rows.forEach((kind, row) -> {
             var list = marks.computeIfAbsent(kind, ignored -> new ArrayDeque<>());
             double percent = row.percent();
-            // Back at more health: a revival, not damage.
-            if (!list.isEmpty() && percent > list.getLast().percent) list.clear();
-            if (list.isEmpty() || list.getLast().percent != percent) list.add(new Mark(now, percent));
+            // Back at more health is a revival, and a new maximum moves the percentage without a hit.
+            if (!list.isEmpty() && (percent > list.getLast().percent || row.max != list.getLast().max)) list.clear();
+            if (list.isEmpty() || list.getLast().percent != percent) list.add(new Mark(now, percent, row.max));
             while (list.size() > 2 && now - list.getFirst().at > PACE_MILLIS) list.removeFirst();
             // One hit is no pace, and an old one is over.
             if (row.hp == 0 || list.size() < 3 || now - list.getLast().at > PACE_MILLIS) return;

@@ -154,4 +154,15 @@ class GuardianBoardTest {
         board.update(9000, 10, 15, 30);
         assertNull(board.falling);
     }
+
+    @Test
+    void learningTheFullHealthIsNoDamage() {
+        side(0, "- Laser 600k");
+        tags(100, tag("Laser", "600k/1M", 4));
+        tags(1000, tag("Laser", "590k/1M", 4));
+        assertNull(board.falling, "from 100% to 60% only because the maximum is known now");
+        tags(2000, tag("Laser", "580k/1M", 4));
+        assertEquals(LASER, board.falling);
+        assertEquals(1, board.pace, .1);
+    }
 }
