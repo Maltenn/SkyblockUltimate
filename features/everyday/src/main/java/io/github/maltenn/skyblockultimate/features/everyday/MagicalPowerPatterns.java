@@ -59,12 +59,27 @@ final class MagicalPowerPatterns {
     static final TextPattern AUTO = TextPattern.anchored("chat.magical_power.auto_tuned", "Your Tuning Points",
             "Your Tuning Points were auto-assigned as convenience!\\s*",
             "Your Tuning Points were auto-assigned as convenience!", "Your Tuning Points were auto-assigned as convenience! ");
+    /** Source: SkyHanni MagicalPowerDisplay.kt (contacts); OBSERVED */
+    static final TextPattern CONTACTS = TextPattern.anchored(PREFIX + "abiphone_contacts", "Your contacts",
+            "Your contacts: (?<contacts>\\d{1,3})/\\d{1,3}", "Your contacts: 1/75", "Your contacts: 52/60", "Your contacts: 0/0");
     static final List<TextPattern> ALL = List.of(TOTAL, BREAKDOWN, SELECTED, LOCKED, POINTS, FREE, STAT,
-            MARKER, PICK, SET, AUTO);
+            MARKER, PICK, SET, AUTO, CONTACTS);
 
     private MagicalPowerPatterns() {}
 
     record Reading(Long mp, String power, Long points, Long free, Map<String, Long> split, boolean locked) {}
+
+    /** How many contacts the player's Abiphone lists, or null on any other menu. */
+    static Long contacts(Menu menu) {
+        if (!menu.type().equals("contacts")) return null;
+        for (var item : menu.items()) {
+            for (String line : item.lore()) {
+                var match = CONTACTS.compiled().matcher(line.strip());
+                if (match.matches()) return Long.valueOf(match.group("contacts"));
+            }
+        }
+        return null;
+    }
 
     static Reading read(Menu menu) {
         if (menu.items().isEmpty()) return null;

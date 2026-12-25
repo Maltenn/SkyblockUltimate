@@ -235,6 +235,17 @@ class MagicalPowerTest {
         assertTrue(tooltip("A", "LEGENDARY ACCESSORY", 0).isEmpty());
     }
 
+    @Test
+    void contactsCountForThePhoneCase() {
+        assertEquals(List.of("+8 Magical Power · recomb +4 · open your Abiphone to add contacts"),
+                tooltip("ABICASE", "RARE ACCESSORY", 0));
+        menu("Abiphone XIV Enormous Purple", button(51, "Contacts Directory", "Your contacts: 53/60"));
+        assertEquals(List.of("+34 Magical Power · recomb +4"), tooltip("ABICASE", "RARE ACCESSORY", 0));
+        assertEquals(List.of("+8 Magical Power · recomb +4"), tooltip("HAT", "RARE HATCESSORY", 0));
+        warp();
+        assertEquals(List.of("+34 Magical Power · recomb +4"), tooltip("ABICASE_BLUE", "RARE ACCESSORY", 0));
+    }
+
     /** Hypixel opens a new connection on every island change. */
     private void warp() {
         game.accept(new Facts.Connection(true));

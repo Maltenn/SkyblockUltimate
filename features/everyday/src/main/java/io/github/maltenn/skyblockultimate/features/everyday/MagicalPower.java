@@ -72,6 +72,8 @@ public final class MagicalPower implements Feature {
     private final Map<String, String> pending = new HashMap<>();
     private String profile;
     private Tracker tracker;
+    /** Contacts on the Abiphone, or null while it was not opened. An Abicase gives half as much Magical Power. */
+    private Long contacts;
     private Values values;
     private Settings settings;
     private InstantSource clock;
@@ -179,6 +181,7 @@ public final class MagicalPower implements Feature {
         readAt = number("read_at");
         points = number("points");
         free = number("unassigned");
+        contacts = number("contacts");
         lastPower = id == null ? null : tracker.label("power").orElse(null);
         stale = id != null && tracker.label("stale").isPresent();
         split = id == null ? Map.of() : decode(tracker.label("tuning").orElse(""));
@@ -211,6 +214,11 @@ public final class MagicalPower implements Feature {
     }
 
     private void menu(Menu menu) {
+        Long counted = MagicalPowerPatterns.contacts(menu);
+        if (counted != null && !counted.equals(contacts)) {
+            contacts = counted;
+            save("contacts", contacts);
+        }
         var r = MagicalPowerPatterns.read(menu);
         if (r == null) return;
         Long previous = lastMp;
@@ -309,9 +317,14 @@ public final class MagicalPower implements Feature {
         return item.id().equals("HEGEMONY_ARTIFACT") ? 2 : 1;
     }
 
-    private static int power(SkyblockItem item) {
-        return item.id().equals("RIFT_PRISM") ? 11
-                : factor(item) * PowerMath.mpFor(item.rarity().orElseThrow(), item.recombobulated());
+    private int power(SkyblockItem item) {
+        if (item.id().equals("RIFT_PRISM")) return 11;
+        int phone = phoneCase(item) && contacts != null ? (int) (contacts / 2) : 0;
+        return phone + factor(item) * PowerMath.mpFor(item.rarity().orElseThrow(), item.recombobulated());
+    }
+
+    private static boolean phoneCase(SkyblockItem item) {
+        return item.id().equals("ABICASE") || item.id().startsWith("ABICASE_");
     }
 
     private List<TooltipLine> tooltip(SkyblockItem item) {
@@ -319,7 +332,8 @@ public final class MagicalPower implements Feature {
         int mp = power(item);
         int gain = item.id().equals("RIFT_PRISM") || item.recombobulated() ? 0
                 : factor(item) * PowerMath.gain(item.rarity().orElseThrow());
-        return List.of(new TooltipLine("+" + mp + " Magical Power" + (gain > 0 ? " · recomb +" + gain : ""), TooltipLine.GRAY));
+        return List.of(new TooltipLine("+" + mp + " Magical Power" + (gain > 0 ? " · recomb +" + gain : "")
+                + (phoneCase(item) && contacts == null ? " · open your Abiphone to add contacts" : ""), TooltipLine.GRAY));
     }
 
     private static final Map<String, String> SHORT = Map.of(
