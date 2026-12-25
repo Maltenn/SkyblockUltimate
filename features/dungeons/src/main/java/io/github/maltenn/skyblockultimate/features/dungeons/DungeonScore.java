@@ -6,7 +6,7 @@ import java.util.stream.Stream;
 
 /**
  * The community score formula (Dungeon Score on hypixelskyblock.minecraft.wiki, 2026-11-14, parts marked "confirmation
- * needed" there; Skyblocker's DungeonScore.java counts the same way; docs/dungeons.md): skill + exploration + speed +
+ * needed" there; Skyblocker's DungeonScore.java has other speed steps; docs/dungeons.md): skill + exploration + speed +
  * bonus, assuming the boss dies. Unfinished puzzles count like failed ones, as they do when the run ends.
  */
 record DungeonScore(int skill, int exploration, int speed, int bonus) {
