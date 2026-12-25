@@ -26,6 +26,7 @@ import java.time.InstantSource;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -150,6 +151,20 @@ public final class ShardTracker implements Feature {
         return id.toLowerCase(Locale.ROOT);
     }
 
+    /** Moves what an older version counted under the shard's former id, so its total goes on. */
+    private void renamed(String name, String id) {
+        String former = ShardIds.formerId(name);
+        if (former.equals(id)) return;
+        var known = new LinkedHashSet<>(List.of(tracker.label("known").orElse("").split(",")));
+        if (!known.remove(former)) return;
+        known.add(id);
+        tracker.setLabel("known", String.join(",", known));
+        double before = tracker.total("n_" + key(former));
+        if (tracker.session("n_" + key(id)) > 0) return;
+        tracker.replace("n_" + key(former), 0);
+        tracker.replace("n_" + key(id), tracker.total("n_" + key(id)) + before);
+    }
+
     private void accept(Gain gain) {
         if (Arrays.stream(settings.get(IGNORE).split(",")).anyMatch(s -> s.strip().equalsIgnoreCase(gain.name()))) return;
         long now = clock.millis();
@@ -165,6 +180,7 @@ public final class ShardTracker implements Feature {
             return;
         }
 
+        renamed(gain.name(), id);
         String known = tracker.label("known").orElse("");
         boolean first = !("," + known + ",").contains("," + id + ",");
         if (first) tracker.setLabel("known", known.isEmpty() ? id : known + "," + id);

@@ -199,6 +199,18 @@ class ShardTrackerTest {
         assertEquals(false, gains.getLast().get("first_ever"));
     }
 
+    @Test void aTotalFromBeforeTheIdWasKnownGoesOn() {
+        tracker.setLabel("known", "SHARD_BAT,SHARD_BOGGED");
+        tracker.replace("n_shard_bogged", 40);
+        chat("You caught x2 Bogged Shards!");
+        assertEquals(42L, gains.getLast().get("total"));
+        assertEquals(2L, gains.getLast().get("session_count"));
+        assertEquals(false, gains.getLast().get("first_ever"));
+        chat("You caught x3 Bogged Shards!");
+        assertEquals(45L, gains.getLast().get("total"));
+        assertEquals("SHARD_BAT,SHARD_SEA_ARCHER", tracker.label("known").orElseThrow());
+    }
+
     private void valuation(Valuation next) {
         game.prices().valuation(next);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
