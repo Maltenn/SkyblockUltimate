@@ -96,7 +96,7 @@ Per area, as a first cut (tuned with Marc on screenshots before it ships):
 | Combat | boss highlight | plus slayer card (2 rows) | mob highlight, slayer profit, minibosses |
 | Fishing | sea creature alert | plus tracker (When active) | tracker 4 rows, Always |
 | Garden | pests alert | Garden panel (2 rows), contest alert | visitors, composter, farming stats cards |
-| Dungeons | score card (1 row) | plus S-score alert, callouts | run stats card |
+| Dungeons | score card (1 row) | plus S-score alert | run stats card |
 | Mining | Forge alert | Forge card (When active) | mining panel 4 rows |
 | World | waypoints you add | same | same plus shared waypoints shown |
 | Performance | maps to `performance.preset` `off` | `light` (once measured, decisions.md 1.2) | `strong` |

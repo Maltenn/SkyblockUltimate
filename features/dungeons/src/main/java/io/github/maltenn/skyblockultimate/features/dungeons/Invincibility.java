@@ -121,6 +121,9 @@ public final class Invincibility implements Feature {
 
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Invincibility")
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 320)).show(Show.WHEN_ACTIVE)
+                // Up while invincible and for a moment after a save, a swap or a mask getting ready.
+                // Not on the card itself: its countdown would keep it up for the whole cooldown.
+                .activity(PROCS, READY_COUNT, WORN).happening(Invincibility::invincible)
                 .content(Invincibility::content)
                 .preview(CARD, new Card(0, List.of(new Row(BONZO, 252, true),
                         new Row(SPIRIT, 0, false), new Row(PHOENIX, 41, false)), false, 0))
@@ -346,7 +349,13 @@ public final class Invincibility implements Feature {
     private record Row(Saver saver, long left, boolean worn) {}
     private record Card(long tenths, List<Row> rows, boolean learned, int reduction) {}
 
+    private static boolean invincible(ValueReader values) {
+        return values.get(INVINCIBLE_TENTHS).isPresent();
+    }
+
     static Element content(ValueReader values) {
+        // Read so that the HUD watches them from the start: the card alone is drawn.
+        for (var key : List.of(PROCS, READY_COUNT, WORN)) values.get(key);
         return values.get(CARD)
                 .map(card -> render(card, values.get(HudWidget.EXPANDED).orElse(false))).orElse(Element.EMPTY);
     }
@@ -357,7 +366,8 @@ public final class Invincibility implements Feature {
         // One block: every saver stays on the closed card, and its name says what the time is about.
         var savers = new ArrayList<Element>();
         for (var row : card.rows) {
-            Tone tone = row.left == 0 ? Tone.SUCCESS : row.left < 10 ? Tone.WARNING : Tone.NEUTRAL;
+            // Not a warning tone near the end: a card that warns stays up.
+            Tone tone = row.left == 0 ? Tone.SUCCESS : Tone.NEUTRAL;
             savers.add(Ui.row(row.saver.label, (row.left == 0 ? "Ready" : "Ready in " + minutes(row.left))
                     + (row.worn ? " · Worn" : ""), tone));
         }

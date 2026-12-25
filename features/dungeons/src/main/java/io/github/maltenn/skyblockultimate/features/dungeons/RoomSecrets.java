@@ -7,8 +7,6 @@ import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -45,10 +43,17 @@ final class RoomSecrets {
         for (var place : ROOMS.getOrDefault(room, List.of())) {
             int y = place.y - frame.top();
             if (!RoomMark.inBounds(place.x, y, place.z)) continue;
-            var mark = new RoomMark(room, place.kind, place.x, y, place.z, "", 2, "learned");
-            if (found.stream().noneMatch(m -> m.known() && same(m, m.kind(), mark.position()))) out.add(mark);
+            out.add(new RoomMark(room, place.kind, place.x, y, place.z, "", 2, "learned"));
         }
+        // One find is one secret: a second lever next to it stays.
+        for (var m : found) if (m.known()) out.remove(taken(out, m.kind(), m.position(), Set.of()));
         return out;
+    }
+
+    /** A key is a head too, and would pass for Wither Essence. */
+    static boolean isKey(String room, RoomFrame frame, String kind, Vec3 local) {
+        return kind.equals("essence") && open(room, frame, List.of()).stream()
+                .anyMatch(m -> m.kind().equals(RoomMark.KEY) && m.position().distanceTo(local) <= 2);
     }
 
     /** Looser than for finds: the list may be a block off. */
@@ -64,50 +69,5 @@ final class RoomSecrets {
             if (best == null || place.position().distanceTo(local) < best.position().distanceTo(local)) best = place;
         }
         return best;
-    }
-
-    /**
-     * A short round over these places from where the player is: always the nearest one next, then improved by turning
-     * stretches around and by moving single places. Straight distances, because the walls are not known.
-     */
-    static List<RoomMark> round(List<RoomMark> places, Vec3 from) {
-        var left = new ArrayList<>(places);
-        var order = new ArrayList<RoomMark>();
-        for (Vec3 at = from; !left.isEmpty(); at = order.getLast().position()) {
-            Vec3 here = at;
-            var next = left.stream().min(Comparator.comparingDouble(m -> m.position().distanceTo(here))).orElseThrow();
-            left.remove(next);
-            order.add(next);
-        }
-        double best = length(order, from);
-        for (boolean better = true; better;) {
-            better = false;
-            for (int i = 0; i < order.size(); i++) {
-                for (int j = 0; j < order.size(); j++) {
-                    if (i == j) continue;
-                    var turned = new ArrayList<>(order);
-                    if (i < j) Collections.reverse(turned.subList(i, j + 1));
-                    var moved = new ArrayList<>(order);
-                    moved.add(j, moved.remove(i));
-                    for (var other : List.of(turned, moved)) {
-                        double length = length(other, from);
-                        if (length >= best - .01) continue;
-                        best = length;
-                        order = other;
-                        better = true;
-                    }
-                }
-            }
-        }
-        return order;
-    }
-
-    private static double length(List<RoomMark> order, Vec3 from) {
-        double length = 0;
-        for (var mark : order) {
-            length += from.distanceTo(mark.position());
-            from = mark.position();
-        }
-        return length;
     }
 }

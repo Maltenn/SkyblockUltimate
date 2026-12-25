@@ -15,7 +15,7 @@ final class AccessoryCards {
         for (int i = 0; i < Math.min(rows, advice.ranked.size()); i++) {
             var c = advice.ranked.get(i);
             body.add(Ui.itemRow(c.kind() == Kind.RECOMB ? RECOMBOBULATOR : c.target(), c.label(),
-                    "+" + c.gain() + (c.coins().isPresent() ? " · " + Format.shortNumber(c.rate()) + "/MP" : " MP")));
+                    "+" + c.gain() + " MP" + (c.coins().isPresent() ? " · " + Format.shortNumber(c.rate()) + "/MP" : "")));
             if (advice.npc && !c.hint().isEmpty()) hint(body, c.hint());
         }
         plan.filter(p -> p.steps().size() > 1).ifPresent(p -> body.add(Ui.row(purse ? "With purse" : "With budget",
@@ -23,7 +23,7 @@ final class AccessoryCards {
         if (book.slots.isPresent() && book.slots.get().free() == 0) {
             for (var c : advice.ranked) {
                 if (c.needsSlot()) {
-                    body.add(Ui.row("Free slots", "0", Tone.WARNING));
+                    body.add(Ui.row("Bag", "Full", Tone.WARNING));
                     break;
                 }
             }
@@ -31,7 +31,7 @@ final class AccessoryCards {
         if (!advice.duplicates.isEmpty()) {
             double sale = 0;
             for (var item : advice.duplicates) sale += item.coins().orElse(Double.NaN);
-            body.add(Ui.row("Duplicates", advice.duplicates.size() + (sale > 0 ? " · " + Format.shortNumber(sale) : "")));
+            body.add(Ui.row("Duplicates", advice.duplicates.size() + (sale > 0 ? " · worth " + Format.shortNumber(sale) : "")));
         }
         if (!book.complete()) {
             var ranges = new StringJoiner(", ");

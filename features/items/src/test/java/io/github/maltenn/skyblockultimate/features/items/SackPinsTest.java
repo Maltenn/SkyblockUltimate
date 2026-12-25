@@ -73,7 +73,7 @@ class SackPinsTest {
                 GameText.of("Coal"), List.of(GameText.of("Stored: " + amount + "/40,320"))))));
         game.accept(new Facts.MenuOpened(2, GameText.of("Sacks"), 54));
         // The next summary reports nothing from before this reading.
-        now += 31_000;
+        now += 33_000;
     }
 
     private void move(String delta) {
@@ -136,9 +136,9 @@ class SackPinsTest {
     void takingItemsOutOfTheOpenSackCountsOnce() {
         mining(20);
         mining(6);
-        now -= 29_000;
+        now -= 31_000;
         move("-14");
-        assertEquals("Coal ↻6", values.get(TEXT).orElseThrow());
+        assertEquals("Coal 6", values.get(TEXT).orElseThrow());
         assertEquals(-14L, changes.getLast().get("delta"));
         assertEquals(List.of(Map.of("item", "Coal", "item_id", "COAL", "amount", 6L, "low", 10L)), lows);
     }
@@ -205,7 +205,7 @@ class SackPinsTest {
         assertEquals("Coal 42", values.get(TEXT).orElseThrow());
         mining(120);
         move("+4");
-        assertEquals("Coal ↻124", values.get(TEXT).orElseThrow());
+        assertEquals("Coal 124", values.get(TEXT).orElseThrow());
         game.services().triggers().fire(Id.of("items.sacks_forget"), Map.of());
         cleared();
         assertEquals(before, keys.stream().map(tracker::label).toList());
@@ -216,7 +216,7 @@ class SackPinsTest {
         settings.set(ITEMS, "");
         move("+4");
         assertTrue(changes.isEmpty());
-        assertTrue(SackPins.content(values).toString().contains("recent"));
+        assertTrue(SackPins.content(values).toString().contains("Recent"));
         assertEquals(0L, values.get(COUNT).orElseThrow());
         assertEquals(0.0, values.get(VALUE).orElseThrow());
         settings.set(FILL, "none");

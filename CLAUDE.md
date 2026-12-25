@@ -193,6 +193,12 @@ Read the last one before picking up anything the other side started.
   [decision](docs/decisions.md)), learns the player's best way through each room and leads along it (`/sbu room route`). `dungeons.secret_tracker`
   marks where the item points. A feature that needs the open secrets of a room reads `RoomMarks.PLACES`.
 
+- **Dungeons, second pass (#1432, 2026-12-25):** ten lanes and five reviews over every dungeon feature; notes in [docs/dungeons.md](docs/dungeons.md) and
+  [the audit](docs/audits/2026-12-24/dungeons.md). A way around walls asks the experimental `GroundBlocks` (budgeted reads, closed doors are walls); a room's own
+  secrets come from `SecretsShown`. The four-stage Simon Says, new score formula and boss times are not played live yet. `WholeRunTest` plays four runs in a row
+  with every default and writes what the player would see to `features/dungeons/build/whole-run.txt`: read it after changing a card or a callout.
+  `dungeons.next_floor` says what the next floor needs and how many +40% clears are left. One block far away: the experimental `Mobs.watchBlock`.
+
 - **Visual overhaul (#160, 2026-12-15):** every screen moves to one purple-blue look. The target
   is [docs/design/overhaul/design-language.md](docs/design/overhaul/design-language.md) (it wins
   over design-system.md where they differ); build order in its section 13, mocks in `mocks/`.

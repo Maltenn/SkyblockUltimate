@@ -118,8 +118,8 @@ class SupercraftPresetsTest {
         settings.set(TARGETS, "SCYTHE:5; Unknown");
         var text = panel();
         assertTrue(text.contains("Max 3") && text.contains("Limit") && text.contains("Next craft"), text);
-        assertTrue(text.contains("Plan") && text.contains("5 · 5 crafts") && text.contains("short 8"), text);
-        assertTrue(text.contains("ready") && text.contains("short 244 Ice"), text);
+        assertTrue(text.contains("Plan") && text.contains("5 · 5 crafts") && text.contains("Short 8"), text);
+        assertTrue(text.contains("Ready") && text.contains("Short 244 Ice"), text);
         settings.set(SupercraftMax.PANEL, false);
         text = panel();
         assertTrue(text.contains("Plan") && !text.contains("Max") && !text.contains("Limit") && !text.contains("Next craft"), text);
@@ -135,7 +135,7 @@ class SupercraftPresetsTest {
         assertFalse(panel().contains("Plan"));
         settings.set(HUD_ROWS, 1L);
         assertEquals(1, values.get(CARD).orElseThrow().rows().size());
-        assertEquals(List.of("short 2 items", "ready ×14", "locked · Ice X 70.8%", "2.1k Enchanted Cocoa Beans", "1.4M"),
+        assertEquals(List.of("Short 2 items", "Ready ×14", "Locked · Ice X 70.8%", "Enchanted Cocoa Beans ×2.1k", "1.4M"),
                 CraftPlanCard.preview().rows().stream().map(CraftPlanCard.Row::value).toList());
         game.prices().bazaar("ICE", 5, 4);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
@@ -243,7 +243,7 @@ class SupercraftPresetsTest {
         assertTrue(game.services().tooltips().lines(ice).contains(
                 new TooltipLine("Craft plan: 14 more · Frozen Scythe · +1", TooltipLine.YELLOW)));
         settings.set(AMOUNTS, "1k, nope");
-        assertTrue(panel().contains("1 entries not read"), panel());
+        assertTrue(panel().contains("1 entry not read"), panel());
     }
 
     @Test

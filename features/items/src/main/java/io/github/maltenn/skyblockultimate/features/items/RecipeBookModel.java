@@ -206,7 +206,7 @@ final class RecipeBookModel implements ClientMenus.Model {
             button(50, "chest", "Pinned, buy list & recent", () -> saved(0));
         if (page.number > 0) button(45, "arrow", "Previous", () -> move(-1));
         if (page.number + 1 < pages) button(53, "arrow", "Next", () -> move(1));
-        button(49, "paper", (page.number + 1) + "/" + pages, null);
+        button(49, "paper", "Page " + (page.number + 1) + "/" + pages, null);
         button(51, "oak_door", "Back", () -> {
             if (!history.isEmpty()) {
                 page = history.pop();
@@ -368,7 +368,7 @@ final class RecipeBookModel implements ClientMenus.Model {
     private void item(int slot, String key, long count, List<String> lore, Runnable action) {
         String icon = key.startsWith("ENCHANTMENT_") ? "enchanted_book" : RecipeBook.petKey(key) ? "player_head" : "paper";
         items.add(new MenuItem(slot, "minecraft:" + icon, Optional.of(key), (int) Math.min(64, count),
-                (count > 1 ? count + "x " : "") + index.name(key), lore));
+                (count > 1 ? count + "× " : "") + index.name(key), lore));
         if (action != null) actions.put(slot, action);
     }
 

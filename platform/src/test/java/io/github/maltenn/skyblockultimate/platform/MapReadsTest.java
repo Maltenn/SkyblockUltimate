@@ -20,6 +20,14 @@ class MapReadsTest {
         assertFalse(MapReads.readable(8, false, true));
     }
 
+    @Test void theMapStaysBehindTheArrowsOfABow() {
+        assertEquals(1024, MapReads.held(1024, null, false));
+        assertEquals(1024, MapReads.held(null, 1024, false));
+        assertEquals(7, MapReads.held(7, 1024, false));
+        assertNull(MapReads.held(null, 1024, true));
+        assertNull(MapReads.held(null, null, false));
+    }
+
     @Test void snapshots() {
         var reads = new MapReads();
         var pixels = new byte[16384];

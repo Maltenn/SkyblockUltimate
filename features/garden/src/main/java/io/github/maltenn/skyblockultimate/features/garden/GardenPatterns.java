@@ -47,6 +47,9 @@ final class GardenPatterns {
     /** Source: SkyHanni GardenVisitorTimer.kt, SBU raw recording 2026-12-14_09-51-05; OBSERVED */
     static final TextPattern QUEUE_FULL = TextPattern.of("tab.garden.visitor_queue_full",
             "(?i)Queue Full!?", "Queue Full!");
+    /** Said until the player unlocks visitors. Source: SkyHanni GardenVisitorTimer.kt; OBSERVED */
+    static final TextPattern VISITORS_LOCKED = TextPattern.of("tab.garden.visitors_locked",
+            "(?i)Not Unlocked!?", "Not Unlocked!");
     /** Source: SkyHanni PestSpawnTimer.kt, SBU raw recording 2026-12-14_09-51-05 (MAX PESTS); OBSERVED */
     static final TextPattern PEST_COOLDOWN = TextPattern.of("tab.garden.pest_cooldown",
             "(?<ready>READY)|(?<max>MAX PESTS)|(?<time>(?:\\d{1,2}m)?\\s*(?:\\d{1,2}s)?(?<=[ms]))",

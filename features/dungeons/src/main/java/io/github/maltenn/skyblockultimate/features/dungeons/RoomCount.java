@@ -18,9 +18,12 @@ final class RoomCount {
     private final ArrayDeque<Seen> deaths = new ArrayDeque<>();
     private Vec3 player;
     private double range;
-    private long stars;
-    private long bosses;
-    private long fels;
+    /** Of the run, also after a disconnect. */
+    static final class Kills {
+        private long stars, bosses, fels;
+    }
+
+    private Kills kills = new Kills();
 
     void ignore(int id) {
         if (!tracked.isEmpty()) tracked.remove(id);
@@ -69,24 +72,27 @@ final class RoomCount {
         nearby.remove(id);
         switch (seen.kind()) {
             case STARRED -> {
-                stars++;
+                kills.stars++;
                 deaths.addLast(new Seen(Kind.STARRED, seen.position(), now));
             }
-            case MINIBOSS -> bosses++;
-            case FEL -> fels++;
+            case MINIBOSS -> kills.bosses++;
+            case FEL -> kills.fels++;
             default -> { }
         }
         return seen.kind();
     }
 
-    long starredKills() { return stars; }
-    long minibossKills() { return bosses; }
-    long felKills() { return fels; }
+    long starredKills() { return kills.stars; }
+    long minibossKills() { return kills.bosses; }
+    long felKills() { return kills.fels; }
+
+    Kills kills() { return kills; }
+    void resume(Kills kept) { kills = kept; }
 
     void reset() {
         tracked.clear();
         nearby.clear();
         deaths.clear();
-        stars = bosses = fels = 0;
+        kills = new Kills();
     }
 }

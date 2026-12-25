@@ -33,7 +33,7 @@ final class StorageCard {
         StoragePage page = cached.get();
         long elapsed = Math.max(0, now - page.seenMillis());
         Tone tone = elapsed > staleHours * HOUR ? Tone.WARNING : Tone.NEUTRAL;
-        Element header = Ui.header(icon, id.label(), Ui.chip(age(elapsed), tone));
+        Element header = Ui.header(icon, id.label(), Ui.chip(elapsed < 60_000 ? "Just now" : age(elapsed) + " ago", tone));
         List<Element> body = new ArrayList<>();
         body.add(grid(page));
         body.add(Ui.row("Free", page.free() + "/" + page.size()));

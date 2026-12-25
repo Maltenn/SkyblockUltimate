@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -14,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
@@ -23,22 +25,29 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.InstantSource;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Consumer;
 
 @RegisterFeature(id = "dungeons.croesus")
 public final class Croesus implements Feature {
-    public static final Setting<String> FINISHED = Setting.choice("dungeons.croesus.finished", "dim", "keep", "dim");
+    public static final Setting<String> FINISHED = Setting.choice("dungeons.croesus.finished", "dim", "keep", "dim", "hide");
     public static final ValueKey<Long> FINISHED_COUNT = ValueKey.of("dungeon.croesus_finished", Long.class);
+    private static final Optional<MenuItem> BLANK = Optional.of(new MenuItem(0, "minecraft:gray_stained_glass_pane",
+            Optional.empty(), 1, "", List.of()));
     private final Map<Integer, CroesusLore.Run> runs = new HashMap<>();
+    private final Set<Integer> rerolled = new HashSet<>();
+    private Subscription blanks = () -> { };
     private boolean key;
     private boolean profileKnown;
     public static final ValueKey<Long> UNCLAIMED = ValueKey.of("dungeon.croesus_unclaimed", Long.class);
     public static final ValueKey<Long> LEFT = ValueKey.of("dungeon.croesus_capacity_left", Long.class);
     public static final ValueKey<Long> EXPIRY = ValueKey.of("dungeon.croesus_next_expiry_seconds", Long.class);
     public static final Setting<Long> THRESHOLD = Setting.wholeNumber("dungeons.croesus.threshold", 50, 1, 60);
+    public static final Setting<Long> EXPIRY_HOURS = Setting.wholeNumber("dungeons.croesus.expiry_hours", 6, 0, 48);
     private CroesusPages pages;
     private CroesusPages.Counts counts;
     private InstantSource clock;
@@ -69,12 +78,19 @@ public final class Croesus implements Feature {
         context.own(overlays.addMenuSlots(context.featureId(), (item, menu) -> {
             var run = runs.get(item.slot());
             if (run == null || !menu.type().equals("croesus")) return Optional.empty();
-            return Optional.of(run.decoration(settings.get(FINISHED).equals("dim"), key));
+            if (hidden(run)) return Optional.of(SlotDecoration.highlight(0));
+            var mark = run.decoration(settings.get(FINISHED).equals("dim"), key);
+            return Optional.of(mark.corner().isEmpty() && run.status() != CroesusLore.Status.DONE && rerolled.contains(item.slot())
+                    ? mark.withCorner("K", 0xD58CFF) : mark);
         }));
+        context.own(() -> blanks.close());
         context.own(overlays.addIcons(context.featureId(),
                 (name, lore, menu) -> decorate(name, lore, menu, prices)));
         Consumer<Optional<Menu>> read = open -> {
             runs.clear();
+            rerolled.clear();
+            blanks.close();
+            blanks = () -> { };
             var menu = open.filter(Croesus::storage).orElse(null);
             if (menu == null || !menu.type().equals("croesus")) finished.clear();
             if (menu == null) return;
@@ -83,6 +99,18 @@ public final class Croesus implements Feature {
                 runs.replaceAll((slot, run) -> run.status() == CroesusLore.Status.OPENED
                         && game.struckLore(slot).stream().anyMatch(line -> ChestProfitReader.matches(ChestProfitPatterns.KEY, line))
                         ? new CroesusLore.Run(CroesusLore.Status.DONE, run.label(), run.seconds()) : run);
+                for (int slot : runs.keySet()) {
+                    if (game.struckLore(slot).stream().anyMatch(line -> ChestProfitReader.matches(CroesusLore.KISMET, line))) {
+                        rerolled.add(slot);
+                    }
+                }
+                // Registered only while there is something to hide: menus are drawn plainly without it.
+                if (runs.values().stream().anyMatch(this::hidden)) {
+                    blanks = overlays.addMenuPictures(context.featureId(), (item, shown) -> {
+                        var run = shown.type().equals("croesus") ? runs.get(item.slot()) : null;
+                        return run != null && hidden(run) ? BLANK : Optional.empty();
+                    });
+                }
                 finished.set(runs.values().stream().filter(r -> r.status() == CroesusLore.Status.DONE).count());
                 key = runs.values().stream().anyMatch(r -> r.status() == CroesusLore.Status.OPENED)
                         && (inventory.contains(item -> item.id().equals(DungeonStock.KEY) && item.count() > 0)
@@ -92,11 +120,11 @@ public final class Croesus implements Feature {
             refresh(false);
         };
         context.on(MenuChanged.class, event -> read.accept(event.menu()));
-        context.own(triggers.listen(Id.of("dungeon.run_finished"), fields -> {
-            if (counts != null && now() >= counts.refreshAt()) refresh(false);
-            pages.finished(now());
-            refresh(true);
+        // Croesus keeps won runs only, and none of the Entrance.
+        context.own(triggers.listen(DungeonStats.BOSS_DEFEATED, fields -> {
+            if (!"E".equals(fields.get("floor"))) stored();
         }));
+        context.own(triggers.listen(Id.of("kuudra.run_recorded"), fields -> stored()));
         context.own(values.observe(SkyblockValues.ISLAND, island -> refresh(inHub(values))));
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
             // After a warp the id arrives last. An open page is this profile's: read it again so it is saved there.
@@ -117,6 +145,16 @@ public final class Croesus implements Feature {
         });
     }
 
+    private boolean hidden(CroesusLore.Run run) {
+        return run.status() == CroesusLore.Status.DONE && settings.get(FINISHED).equals("hide");
+    }
+
+    private void stored() {
+        if (counts != null && now() >= counts.refreshAt()) refresh(false);
+        pages.finished(now());
+        refresh(true);
+    }
+
     private static boolean inHub(Values values) {
         return values.get(SkyblockValues.ISLAND).map(Islands::id).orElse("").equals("dungeon_hub");
     }
@@ -132,6 +170,12 @@ public final class Croesus implements Feature {
         left.set(CroesusPages.LIMIT - counts.stored());
         if (counts.unclaimed() > 0) expiry.set(counts.next() - time);
         else expiry.clear();
+        long hours = settings.get(EXPIRY_HOURS);
+        long soon = checkpoint && profileKnown && hours > 0 ? pages.expiring(counts, time, hours * 3600) : 0;
+        if (soon > 0) {
+            triggers.fire(Id.of("dungeon.croesus_expiring"), Map.of("count", soon, "seconds", counts.next() - time));
+            alerts.chat("Croesus: " + soon + (soon == 1 ? " unopened run is" : " unopened runs are") + " gone within " + hours + "h.");
+        }
         if (pages.warn(counts.stored(), settings.get(THRESHOLD), checkpoint)) {
             triggers.fire(Id.of("dungeon.croesus_near_full"),
                     Map.of("stored", counts.stored(), "unclaimed", counts.unclaimed()));

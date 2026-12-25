@@ -22,8 +22,9 @@ import java.util.Map;
  */
 @RegisterFeature(id = "dungeons.callouts", islands = {"dungeon"})
 public final class DungeonCallouts implements Feature {
-    public static final Setting<Boolean> KEYS = Setting.toggle("dungeons.callouts.keys", true);
-    public static final Setting<Boolean> BLOOD = Setting.toggle("dungeons.callouts.blood", true);
+    // Keys and Blood are off: chat, the copilot and the dungeon card already say them.
+    public static final Setting<Boolean> KEYS = Setting.toggle("dungeons.callouts.keys", false);
+    public static final Setting<Boolean> BLOOD = Setting.toggle("dungeons.callouts.blood", false);
     public static final Setting<Boolean> PUZZLES = Setting.toggle("dungeons.callouts.puzzles", true);
     public static final Setting<Boolean> DEATHS = Setting.toggle("dungeons.callouts.deaths", false);
 

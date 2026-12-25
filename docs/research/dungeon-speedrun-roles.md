@@ -40,6 +40,8 @@ The party aims at score 300 before the Watcher lets it go; then everybody goes t
 
 ## Floor VII boss
 
+The other floors, and Goldor and Necron after the core opens: [dungeon-boss-phases.md](dungeon-boss-phases.md).
+
 Two ways to share the work exist. The newer one ("ADG", from the wiki's advanced guide and the 2026 videos) is what the mod uses.
 
 | Class | Maxor | Storm F7 | Storm M7 | Relic (M7) |

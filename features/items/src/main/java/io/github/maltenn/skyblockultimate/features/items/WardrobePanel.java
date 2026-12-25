@@ -2,7 +2,9 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.ui.Align;
+import io.github.maltenn.skyblockultimate.api.ui.BoxStyle;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Insets;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.ui.WornPiece;
@@ -12,6 +14,8 @@ import io.github.maltenn.skyblockultimate.features.items.WardrobeBook.StoredSet;
 import java.util.*;
 
 final class WardrobePanel {
+    private static final BoxStyle NUMBER = new BoxStyle(null, null, 0, 0, Insets.NONE, 11, 0, 0);
+
     private WardrobePanel() {}
 
     static Element overview(WardrobeBook book, Kind kind, int page, SetBook favourites, Settings settings,
@@ -29,18 +33,19 @@ final class WardrobePanel {
             if (rows.size() == limit) break;
             boolean favourite = favourites.favourite(kind, set.number());
             boolean equipped = set.state() == State.EQUIPPED;
-            Tone tone = equipped ? Tone.SUCCESS : favourite ? Tone.WARNING : Tone.NEUTRAL;
-            String tag = set.number() + (equipped ? " ✓" : "") + (favourite ? " ★" : "")
+            Tone tone = equipped ? Tone.SUCCESS : favourite ? Tone.ACCENT : Tone.NEUTRAL;
+            String marks = (equipped ? " · Worn" : favourite ? " · Favorite" : "")
                     + (page == set.page() ? "" : " p" + set.page());
             var parts = new ArrayList<Element>();
-            parts.add(Ui.value(tag, tone));
+            // Fixed columns: the icons of every row stand below each other, whatever the row carries.
+            parts.add(new Element.Box(Ui.value(Integer.toString(set.number()), tone), NUMBER));
             if (set.usable()) {
                 for (var piece : set.pieces()) {
-                    parts.add(piece.empty() ? Ui.hint("–") : new Element.ItemIcon(piece.skyblockId(), Ui.ICON_SIZE));
+                    parts.add(piece.empty() ? new Element.Spacer(Ui.ICON_SIZE, Ui.ICON_SIZE) : new Element.ItemIcon(piece.skyblockId(), Ui.ICON_SIZE));
                 }
-                parts.add(Element.flex(Ui.value(shorten(set.label(), 15), tone)));
+                parts.add(Element.flex(Ui.value(shorten(set.label(), 15) + marks, tone)));
                 if (settings.get(Wardrobe.VALUES) && set.total() > 0) parts.add(Ui.value(total(set), tone));
-            } else parts.add(Ui.hint(set.state() == State.LOCKED ? "Locked" : "Empty"));
+            } else parts.add(Ui.hint((set.state() == State.LOCKED ? "Locked" : "Empty") + marks));
             var row = Element.row(Ui.ROW_GAP, parts.toArray(Element[]::new));
             shown.put(row, set);
             rows.add(row);

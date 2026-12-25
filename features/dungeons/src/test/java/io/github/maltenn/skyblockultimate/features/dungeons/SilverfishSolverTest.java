@@ -51,6 +51,58 @@ class SilverfishSolverTest {
         assertEquals(Status.AT_EXIT, solve(b, gate).status());
     }
 
+    /** Random boards against trying every order of hits, one hit more each round. */
+    @Test
+    void agreesWithTryingEverything() {
+        var random = new Random(17);
+        int planned = 0;
+        for (int run = 0; run < 3000; run++) {
+            int size = 4 + random.nextInt(14);
+            var walls = new HashSet<Cell>();
+            for (int i = random.nextInt(size * 2); i > 0; i--) walls.add(new Cell(random.nextInt(size), random.nextInt(size)));
+            var from = new Cell(random.nextInt(size), random.nextInt(size));
+            var exits = Set.of(new Cell(size / 2, 0), new Cell(size / 2 - 1, 0));
+            walls.remove(from);
+            walls.removeAll(exits);
+            if (exits.contains(from)) continue;
+            var b = board(size, exits, walls.toArray(Cell[]::new));
+            Set<Cell> reached = Set.of(from);
+            int hits = 0;
+            while (Collections.disjoint(reached, exits) && hits <= size * size) {
+                var next = new HashSet<Cell>(reached);
+                for (var at : reached) {
+                    for (int[] d : new int[][] {{0, 1}, {0, -1}, {1, 0}, {-1, 0}}) {
+                        int x = at.x(), z = at.z();
+                        while (x + d[0] >= 0 && x + d[0] < size && z + d[1] >= 0 && z + d[1] < size
+                                && !walls.contains(new Cell(x + d[0], z + d[1]))) {
+                            x += d[0];
+                            z += d[1];
+                        }
+                        next.add(new Cell(x, z));
+                    }
+                }
+                if (next.equals(reached)) break;
+                reached = next;
+                hits++;
+            }
+            var result = solve(b, from);
+            if (Collections.disjoint(reached, exits)) {
+                assertEquals(Status.NONE, result.status());
+                continue;
+            }
+            planned++;
+            assertEquals(hits, result.pushes().size());
+            var at = from;
+            for (var push : result.pushes()) {
+                assertEquals(at, push.from());
+                at = slide(b, at, push.dir());
+                assertEquals(at, push.to());
+            }
+            assertTrue(exits.contains(at));
+        }
+        assertTrue(planned > 500, "only " + planned);
+    }
+
     @Test
     void largeBoard() {
         var b = board(32, Set.of(new Cell(31, 0)));

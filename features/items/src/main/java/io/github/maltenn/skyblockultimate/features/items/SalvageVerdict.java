@@ -26,6 +26,11 @@ final class SalvageVerdict {
         return item.isDungeonItem() && !item.type().equals("DUNGEON ITEM");
     }
 
+    /** Accessories and the Dungeonbreaker carry the dungeon line too, but nobody salvages them. */
+    private static boolean salvaged(SkyblockItem item) {
+        return !item.type().endsWith("ACCESSORY") && !item.type().endsWith("PICKAXE");
+    }
+
     /** Value is for the whole stack. A keeper needs no price lookup. */
     static Optional<Verdict> judge(SkyblockItem item, OptionalDouble value, Rules rules) {
         if (item.pet().isPresent() || !gear(item) && !junk(item)) {
@@ -41,7 +46,7 @@ final class SalvageVerdict {
         if (junk(item)) {
             return Optional.of(new Verdict(Kind.SAFE, "sell", value));
         }
-        if (value.getAsDouble() >= rules.safeValue()) {
+        if (value.getAsDouble() >= rules.safeValue() || !salvaged(item)) {
             return Optional.empty();
         }
         return Optional.of(new Verdict(Kind.SAFE, "~" + Format.coins(value.getAsDouble()), value));

@@ -226,7 +226,7 @@ public final class BazaarWatch implements Feature {
         triggers.fire(Id.of("items.bazaar_order_filled"), Map.of("side", o.side(), "item", o.product,
                 "amount", o.amount, "price", Double.isFinite(o.price) ? o.price : "?"));
         if (settings.get(ALERT_FILLED)) {
-            alert((o.buy ? "Buy order" : "Sell offer") + " filled · " + o.amount + "x " + o.product);
+            alert((o.buy ? "Buy order" : "Sell offer") + " filled · " + o.product + " ×" + o.amount);
         }
     }
 

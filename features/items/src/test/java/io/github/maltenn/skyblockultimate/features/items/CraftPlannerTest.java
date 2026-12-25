@@ -149,7 +149,7 @@ class CraftPlannerTest {
         assertEquals(1, presets.errors());
         assertEquals(4, presets.rows().size());
         assertTrue(presets.rows().getFirst().ready());
-        assertEquals("short 1.9k B +1 more", presets.rows().get(1).status());
+        assertEquals("Short 1.9k B +1 more", presets.rows().get(1).status());
         held.put("C", new Stock(64, "?", ""));
         assertEquals("?", planner(Valuation.MARKET).presets(recipe, PinList.parse("64")).rows().getFirst().status());
     }
