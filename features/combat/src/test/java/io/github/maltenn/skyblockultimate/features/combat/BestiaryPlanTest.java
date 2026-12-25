@@ -58,9 +58,9 @@ class BestiaryPlanTest {
     @Test
     void cheapestFirstWithMobsNotMetYet() {
         locked("Broodmother", "Spider's Den");
-        family("Silverfish", "Spider's Den", 1, 3, 5);
+        family("Silverfish", "Spider's Den", 0, 3, 5);
         family("Goblin", "Dwarven Mines", 14, 800, 1000);
-        // 8 tiers to milestone 5: Broodmother at 1, 2, 3, 5, 7, 9 and 11 kills, then two of Silverfish instead of three more.
+        // 8 tiers to milestone 5: Broodmother at 1, 2, 3, 5, 7, 9 and 11 kills, then two more of Silverfish (3 of 5) instead of three.
         var plan = plan(4, 42);
         assertEquals(8, plan.tiers());
         assertEquals(13, plan.kills());
