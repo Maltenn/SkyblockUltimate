@@ -108,7 +108,6 @@
     "ModelPartMixin",
     "ClientLevelTickMixin",
     "ParticleEngineMixin",
-    "SignSoundMixin",
     "SliderSoundMixin",
     "SlotSoundMixin",
     "PlayerTabOverlayAccessor",

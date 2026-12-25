@@ -21,6 +21,15 @@ class MappingTest(unittest.TestCase):
                                 {"result": "INK_SACK-3:1", "cost": ["SKYBLOCK_COIN:4.5"]}, "npc_shop")
         self.assertEqual(row[1:6], [["INK_SACK:3", 2], [], 9, None, "Merchant"])
 
+    def test_fixes(self):
+        fix = script["fix"]
+        belt = ["forge", ["MITHRIL_BELT", 1], [["ENCHANTED_MITHRIL", 3, 0]], 0, 3600, None, None]
+        now = [["ENCHANTED_MITHRIL", 3, 0], ["SPECKLED_BELT", 1, 1]]
+        self.assertEqual(fix(belt)[2], now)
+        self.assertEqual(fix(belt)[2], now)  # NEU may add the piece itself one day
+        sack = ["npc_shop", ["BEGINNER_FISHING_SACK", 1], [], 250, None, None, None]
+        self.assertEqual(fix(sack)[3], 100)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -4483,11 +4483,13 @@ keeps vanilla entries and hides its categories when you leave SkyBlock.
   (NPC valuation on Ironman, Stranded and Bingo). A missing price gives `?`.
 
 Rebuild with `python3 -I tools/recipes/build_recipes.py <NEU checkout>` from the project root.
-The [NEU repository](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO/tree/f03698a9757d2979880b0b93c5279be19dda1b64)
+The [NEU repository](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO/tree/d4765041f8a1c2bc9b0e817265a3ba722a6cd00b)
 supplies the recipes. The generated JSON retains its full MIT notice (Copyright (c) 2020 Moulberry).
 Update the size assertion in RecipeDataTest after regeneration. The file loads on the I/O worker,
 with no runtime clone. Hypixel's item list supplies appearances. Missing appearances use named
 placeholders. A fractional shop price is shown as the smallest whole-coin bundle.
+What NEU still has from before a patch is corrected in the script (`SHOP_FIXES`, `FORGE_FIXES`): the Beginner Fishing
+Sack's price, and the Speckled piece in each Mithril equipment recipe.
 
 No EMI, viewer item-list additions, info pages, mob drops, trades, transfer handler or automatic
 confirmation from viewed menus. The optional Hub playtest covers both viewers separately.
