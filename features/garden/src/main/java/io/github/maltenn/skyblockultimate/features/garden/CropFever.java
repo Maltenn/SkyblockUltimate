@@ -197,7 +197,7 @@ public final class CropFever implements Feature {
         if (session.ledger.active(now)) feverCoins += value;
         session.ledger.coins(value, now);
         session.ledger.drop(tier.charAt(0) + tier.substring(1).toLowerCase(Locale.ROOT), item, amount, now);
-        session.summary = session.ledger.tiers().entrySet().stream().map(e -> e.getKey() + " x" + e.getValue())
+        session.summary = session.ledger.tiers().entrySet().stream().map(e -> e.getKey() + " ×" + e.getValue())
                 .collect(Collectors.joining(", "));
         refresh();
         triggers.fire(Id.of("garden.fever_drop"), Map.of("tier", tier, "item", item, "amount", amount, "value", value));
@@ -251,24 +251,24 @@ public final class CropFever implements Feature {
 
     private static Element card(Panel p, boolean details) {
         List<Element> rows = new ArrayList<>();
-        if (p.left >= 0) {
-            rows.add(Ui.row("Time left", p.left + "s", Tone.ACCENT));
+        boolean active = p.left >= 0;
+        String count = p.count + (p.count == 1 ? " fever" : " fevers");
+        if (active) {
             rows.add(Ui.meter((float) p.left / Math.max(1, p.duration)));
+            rows.add(Ui.row("This session", count));
         }
-        rows.add(Ui.row("Fevers this session", Long.toString(p.count)));
-        rows.add(Ui.row("Breaks per fever", p.count == 0 ? "None yet" : Long.toString(p.outside / p.count)));
-        rows.add(Ui.row("Breaks", String.format(Locale.US, "%,d in fever · %,d outside", p.during, p.outside)));
-        rows.add(Ui.row("Fever time", p.seconds + "s"));
-        rows.add(Ui.hint("Drops"));
-        p.tiers.forEach((tier, total) -> rows.add(Ui.row(tier, total + (p.count == 0 ? "" :
-                String.format(Locale.ROOT, " · %.2f per fever", (double) total / p.count)))));
-        if (p.unknown > 0) rows.add(Ui.hint(p.unknown + " drops from a fever we did not see start"));
-        p.missing.forEach((item, amount) -> rows.add(Ui.row(item + " ×" + amount, "No price", Tone.WARNING)));
         if (!p.unvalued) {
             rows.add(Ui.row("Profit", GardenHud.compact(p.profit), Tone.SUCCESS));
             rows.add(Ui.row("Profit/h", GardenHud.compact(p.rate)));
         }
+        if (p.count > 0) rows.add(Ui.row("Breaks per fever", String.format(Locale.US, "%,d", p.outside / p.count)));
+        rows.add(Ui.row("Breaks", String.format(Locale.US, "%,d in fever · %,d outside", p.during, p.outside)));
+        rows.add(Ui.row("Fever time", Sprays.time(p.seconds)));
+        p.tiers.forEach((tier, total) -> rows.add(Ui.row(RareCropCard.tier(tier), total + (p.count == 0 ? "" :
+                String.format(Locale.ROOT, " · %.2f per fever", (double) total / p.count)))));
+        if (p.unknown > 0) rows.add(Ui.hint(p.unknown + (p.unknown == 1 ? " drop" : " drops") + " from a fever we did not see start"));
+        p.missing.forEach((item, amount) -> rows.add(Ui.row(item + " ×" + amount, "No price", Tone.WARNING)));
         if (details) crops(rows, p);
-        return Ui.card("Crop Fever", rows.toArray(Element[]::new));
+        return Ui.card(Ui.header("Crop Fever", active ? Ui.value(p.left + "s left") : Ui.value(count)), rows);
     }
 }

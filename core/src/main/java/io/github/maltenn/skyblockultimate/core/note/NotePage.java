@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Easing;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
 import io.github.maltenn.skyblockultimate.core.ui.input.Key;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
@@ -31,6 +32,8 @@ public final class NotePage extends Component {
     private static final float PAD = 8;
     private static final float FIELD_H = 20;
     private static final float CHIP_H = 15;
+    /** The hotbar with the hearts and the experience bar over it, and a gap, in GUI pixels. */
+    private static final float HOTBAR_ROOM = 44;
     private static final float GAP = 3;
     private static final int MAX_TEXT = 500;
 
@@ -103,7 +106,8 @@ public final class NotePage extends Component {
         float height = PAD + header + FIELD_H + PAD + chipsH;
         float left = Math.round(b.x() + (b.width() - width) / 2);
         float top = Math.round(Math.max(b.y() + 8, b.y() + b.height() * 0.72f - height / 2));
-        top = Math.round(Math.max(b.y(), Math.min(top, b.bottom() - height - 8)));
+        // Clear of the hotbar and the hearts under it; on a window too low for that, at least inside it.
+        top = Math.round(Math.max(b.y(), Math.min(top, b.bottom() - height - HOTBAR_ROOM)));
         sheet = new Rect(left, top, width, height);
         float fieldTop = top + PAD + header;
         field.setBounds(new Rect(left + PAD, fieldTop, inner, FIELD_H), ctx);
@@ -136,18 +140,20 @@ public final class NotePage extends Component {
         if (Double.isNaN(openedAt)) {
             openedAt = now;
         }
-        float arrived = ctx.clock().reducedMotion() ? 1 : (float) Math.min(1, (now - openedAt) / Motion.OPEN_MS);
+        float arrived = ctx.clock().reducedMotion() ? 1
+                : Easing.EASE_OUT.apply((float) Math.min(1, (now - openedAt) / Motion.OPEN_MS));
         if (arrived < 1) {
             repaint();
         }
         out.fade(arrived);
-        out.pushTransform(0, Motion.slide(arrived, Motion.SLIDE_PANEL, Surfaces.pixel(theme)), 1);
+        out.pushTransform(Motion.slide(arrived, Motion.SLIDE_PANEL, Surfaces.pixel(theme)), 0, 1);
         Surfaces.sheet(out, theme, sheet.x(), sheet.y(), sheet.width(), sheet.height(),
                 Surfaces.round(theme, theme.number(ThemeTokens.RADIUS_LARGE, 5)), theme.color(ThemeTokens.SURFACE), true);
         out.text("Note", sheet.x() + PAD, sheet.y() + PAD, TextStyle.TITLE, theme.color(ThemeTokens.ACCENT_TEXT),
                 TextShadow.NONE);
         String hint = "Enter saves  ·  Esc cancels";
-        out.text(hint, sheet.right() - PAD - ctx.measurer().width(hint, TextStyle.CAPTION), sheet.y() + PAD + 3,
+        out.text(hint, sheet.right() - PAD - ctx.measurer().width(hint, TextStyle.CAPTION), 
+                sheet.y() + PAD + ctx.measurer().baseline(TextStyle.TITLE) - ctx.measurer().baseline(TextStyle.CAPTION),
                 TextStyle.CAPTION, theme.color(ThemeTokens.TEXT_MUTED), TextShadow.NONE);
         children.forEach(child -> child.paint(out, ctx));
         out.popTransform();
@@ -156,7 +162,7 @@ public final class NotePage extends Component {
 
     /** One thing the note may be about: click to pick it, click again to drop it. */
     static final class Chip extends Component {
-        private static final int MAX_LABEL = 34;
+        private static final int MAX_LABEL = 60;
         private final NoteDraft.Topic topic;
         private final String shown;
         /** Gives the keyboard back to the text after a pick with the mouse. */
@@ -234,8 +240,13 @@ public final class NotePage extends Component {
             if (focusVisible()) {
                 out.fillRect(b.x() + 2, b.bottom() - 2, b.width() - 4, 1, 0, theme.color(ThemeTokens.TEXT));
             }
-            float textW = ctx.measurer().width(shown, TextStyle.CAPTION);
-            out.text(shown, b.x() + (b.width() - textW) / 2, b.y() + 4, TextStyle.CAPTION,
+            String text = shown;
+            for (int end = shown.length() - 1; end > 0
+                    && ctx.measurer().width(text, TextStyle.CAPTION) > b.width() - 6; end--) {
+                text = shown.substring(0, end).stripTrailing() + "…";
+            }
+            float textW = ctx.measurer().width(text, TextStyle.CAPTION);
+            out.text(text, b.x() + (b.width() - textW) / 2, b.y() + 4, TextStyle.CAPTION,
                     theme.color(on ? ThemeTokens.TEXT_ON_ACCENT : isHovered() ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
         }
     }

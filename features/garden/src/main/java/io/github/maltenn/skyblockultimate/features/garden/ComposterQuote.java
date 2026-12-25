@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.item.MenuButtons;
 import io.github.maltenn.skyblockultimate.api.item.MenuButtons.MenuButton;
 import io.github.maltenn.skyblockultimate.api.item.PanelPart;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -41,7 +42,7 @@ record ComposterQuote(List<Input> matter, List<Input> fuel, OptionalDouble outpu
 
         String gap(long missing) {
             long left = missing % units;
-            return left == 0 ? "" : left + " short, one more is " + (units - left) + " too much";
+            return left == 0 ? "" : "One more wastes " + String.format(Locale.ROOT, "%,d", units - left);
         }
     }
 
@@ -75,7 +76,7 @@ record ComposterQuote(List<Input> matter, List<Input> fuel, OptionalDouble outpu
     }
 
     static String signed(double value) {
-        return (value < 0 ? "-" : "+") + GardenHud.compact(Math.round(Math.abs(value)));
+        return (value < 0 ? "−" : "+") + GardenHud.compact(Math.round(Math.abs(value)));
     }
 
     Element panel(boolean known, int top, long missingMatter, long missingFuel, Double hourly, Double profit) {
@@ -91,14 +92,12 @@ record ComposterQuote(List<Input> matter, List<Input> fuel, OptionalDouble outpu
                   ToLongFunction<String> sacks, boolean bazaar, Map<Element, PanelPart> parts) {
         List<Element> rows = new ArrayList<>();
         if (!known) {
-            rows.add(Ui.row("Upgrades unknown", "Open Composter Upgrades", Tone.INFO));
+            rows.add(Ui.hint("Open Composter Upgrades"));
         }
         if (hourly != null) {
             Tone tone = hourly < 0 ? Tone.DANGER : Tone.SUCCESS;
             rows.add(Ui.row("Profit/h", signed(hourly), tone));
             rows.add(Ui.row("Per compost", signed(profit), tone));
-        } else {
-            rows.add(Ui.row("Profit/h", "No price", Tone.INFO));
         }
         section(rows, "Matter", matter, missingMatter, top, sacks, bazaar, parts);
         section(rows, "Fuel", fuel, missingFuel, top, sacks, bazaar, parts);
@@ -124,21 +123,21 @@ record ComposterQuote(List<Input> matter, List<Input> fuel, OptionalDouble outpu
 
     private static void section(List<Element> rows, String kind, List<Input> inputs, long missing, int top,
                                 ToLongFunction<String> sacks, boolean bazaar, Map<Element, PanelPart> parts) {
-        rows.add(Ui.row(kind, inputs.isEmpty() ? "No prices" : "Coins per 1,000", Tone.INFO));
+        rows.add(inputs.isEmpty() ? Ui.row(kind, "No prices") : Ui.header(kind, Ui.value("Coins per 1k")));
         for (int i = 0; i < Math.min(top, inputs.size()); i++) {
             Input item = inputs.get(i);
             String label = item.name();
-            String value = String.format(Locale.ROOT, "%,.2f", item.perThousand());
+            String value = ShortNumber.of(item.perThousand());
             if (missing >= 0) {
-                label += " x" + missing / item.units();
-                value += "  " + GardenHud.compact(Math.round(item.fillCost(missing))) + " total";
+                label += " ×" + missing / item.units();
+                value += " · " + GardenHud.compact(Math.round(item.fillCost(missing))) + " to fill";
             }
-            Element line = Ui.row(label, value, i == 0 ? Tone.ACCENT : Tone.NEUTRAL);
+            Element line = Ui.row(label, value);
             rows.add(line);
             fetch(item, missing < 0 ? 0 : missing / item.units(), sacks, bazaar)
                     .ifPresent(part -> parts.put(line, part));
-            if (missing >= 0 && !item.gap(missing).isEmpty()) {
-                rows.add(Ui.row("", item.gap(missing), Tone.INFO));
+            if (i == 0 && missing >= 0 && !item.gap(missing).isEmpty()) {
+                rows.add(Ui.hint(item.gap(missing)));
             }
         }
     }

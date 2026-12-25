@@ -18,6 +18,13 @@ final class ItemPatterns {
     /** Source: no reference; UNVERIFIED (broad fallback behind the menu type check) */
     static final TextPattern STORAGE_TITLE = TextPattern.of("menu.items.storage_title",
             "(?i).*\\b(?:chest|backpack|sack|vault|storage)\\b.*", "Personal Vault", "Ender Chest (1/9)");
+    /** Source: Skyblocker ChestValue.java and SkyHanni InstanceChestAPI.kt; OBSERVED */
+    static final TextPattern REWARD_CHEST_TITLE = TextPattern.of("menu.items.reward_chest_title",
+            "(?:Wood|Gold|Diamond|Emerald|Obsidian|Bedrock)(?: Chest)?|(?<kuudra>Paid|Free) Chest(?: Chest)?",
+            "Gold Chest", "Bedrock", "Paid Chest", "Free Chest Chest");
+    /** Source: Skyblocker ChestValue.java; OBSERVED */
+    static final TextPattern REWARD_CHEST_BUTTON = TextPattern.of("menu.items.reward_chest_button",
+            "Open Reward Chest", "Open Reward Chest");
     /** Source: SkyOcean StoragePreview.kt, ItemHighlighter.kt (locked forms "Locked Page" and
      *  Skyblocker AbstractContainerScreenMixin "Locked Backpack Slot N" correctly stay unmatched); OBSERVED */
     static final TextPattern PAGE_NAME = TextPattern.of("menu.items.storage_icon",

@@ -189,7 +189,7 @@ public final class RiftMotes implements Feature {
         priceInventory();
         if (panel != null) panel.close();
         panel = settings.get(MENU_PANEL) ? context.service(MenuPanels.class).add(context.featureId(),
-                contents -> display.panel(contents, pricer, prices, settings.get(MENU_ROWS).intValue())) : null;
+                contents -> display.panel(contents, pricer, settings.get(MENU_ROWS).intValue())) : null;
     }
 
     private void priceInventory() {
@@ -341,19 +341,20 @@ public final class RiftMotes implements Feature {
         List<Element> rows = new ArrayList<>();
         boolean preview = reader.get(SkyblockValues.ISLAND).isEmpty();
         reader.get(SkyblockValues.MOTES_EXACT).filter(amount -> preview || visit.hasBalance()).ifPresent(amount ->
-                rows.add(Ui.row("Balance", display.compact(amount), Tone.ACCENT)));
+                rows.add(Ui.row("Balance", display.compact(amount))));
         long gain = reader.get(EARNED).orElse(0L);
         long hourly = reader.get(RATE).orElse(0L);
         rows.add(Ui.row("This visit", "+" + display.compact(gain)
-                + Ui.perHour(hourly, display.compact(hourly)), Tone.INFO));
-        rows.add(Ui.row("Spent", display.compact(reader.get(SPENT).orElse(0L)), Tone.ACCENT));
-        rows.add(Ui.row("Inventory worth", display.compact(reader.get(INVENTORY).orElse(0L)), Tone.ACCENT));
-        if (gain > 0) {
+                + Ui.perHour(hourly, display.compact(hourly))));
+        reader.get(SPENT).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Spent", display.compact(n))));
+        reader.get(INVENTORY).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Inventory worth", display.compact(n))));
+        boolean expanded = reader.get(HudWidget.EXPANDED).orElse(false);
+        if (expanded && gain > 0) {
             long pickups = reader.get(ORBS).orElse(0L);
             long sales = preview ? 6000 : Math.round(visit.sold());
             rows.add(Ui.hint(split(pickups, sales, Math.max(0, gain - pickups - sales))));
         }
-        reader.get(BONUS).filter(value -> value > 0).ifPresent(value -> rows.add(Ui.hint(display.bonus(value))));
+        if (expanded) reader.get(BONUS).filter(value -> value > 0).ifPresent(value -> rows.add(Ui.hint(display.bonus(value))));
         return Ui.card("Motes", rows.toArray(Element[]::new));
     }
 }

@@ -31,6 +31,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
+import io.github.maltenn.skyblockultimate.core.hud.CardIcons;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -130,7 +131,7 @@ public final class AlertCenter implements Alerts, SoundLibrary {
                 .preview(LINE, "Autopet: Golden Dragon")
                 .build());
         Subscription cards = hud.add(HudWidget.builder("sbu.alert.toast").show(Show.ALWAYS)
-                .placement(Placement.screen(Anchor.TOP_RIGHT, -4, 4))
+                .placement(Placement.screen(Anchor.TOP_RIGHT, -8, 8))
                 .content(AlertCenter::cards)
                 .preview(SLOTS.getFirst(), new ToastStack.Card("minecraft:chest", "Inventory full", "Your sacks still have room", 1, ToastStack.STEPS))
                 .build());
@@ -141,19 +142,17 @@ public final class AlertCenter implements Alerts, SoundLibrary {
         };
     }
 
+    /** Between two pieces of news: they are separate cards. */
+    private static final int NOTICE_GAP = 4;
+
     private static Element cards(ValueReader values) {
         List<Element> cards = new ArrayList<>();
         for (var slot : SLOTS) {
             values.get(slot).ifPresent(card -> {
-                if (!card.item().isEmpty()) {
-                    cards.add(notice(card));
-                    return;
-                }
-                Element badge = card.count() > 1 ? Ui.chip("×" + card.count(), Tone.ACCENT) : Element.EMPTY;
-                cards.add(Ui.card(Ui.header(card.title(), badge), List.of(Ui.line(card.text()))));
+                cards.add(notice(card));
             });
         }
-        return cards.isEmpty() ? Element.EMPTY : new Element.Flow(false, cards, Ui.ROW_GAP, Align.END);
+        return cards.isEmpty() ? Element.EMPTY : new Element.Flow(false, cards, NOTICE_GAP, Align.STRETCH);
     }
 
     /** News: the picture in its own tile, what happened, one quiet line about it, and the time it has left. */
@@ -186,7 +185,7 @@ public final class AlertCenter implements Alerts, SoundLibrary {
         log.add(speaker, "card", limit(heading + ": " + text));
         say(heading + ": " + text);
         startExpiry();
-        stack.offer(tick, limit(heading), limit(text), duration(seconds));
+        stack.offer(tick, picture(""), limit(heading), limit(text), duration(seconds));
         publishCards();
     }
 
@@ -199,9 +198,18 @@ public final class AlertCenter implements Alerts, SoundLibrary {
         String shown = limit(text);
         output.notice(shown);
         int split = shown.indexOf(" · ");
-        stack.offer(tick, itemId, split < 0 ? shown : shown.substring(0, split),
+        stack.offer(tick, picture(itemId), split < 0 ? shown : shown.substring(0, split),
                 split < 0 ? "" : shown.substring(split + 3), Math.max(duration(seconds), NOTICE_TICKS));
         publishCards();
+    }
+
+    /** Every piece of news has a picture: its own, else the one of the card it comes from, else a bell. */
+    private String picture(String itemId) {
+        if (!itemId.isEmpty()) {
+            return itemId;
+        }
+        CardIcons.Icon icon = speaker.isEmpty() ? null : CardIcons.of(Id.of(speaker));
+        return icon == null ? "minecraft:bell" : icon.item();
     }
 
     /** Out loud, once: a countdown or a repeat says nothing new for a few seconds. */

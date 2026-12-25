@@ -11,7 +11,10 @@ import io.github.maltenn.skyblockultimate.core.ui.Painter;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
-import io.github.maltenn.skyblockultimate.core.ui.anim.Easing;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Arrival;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Mover;
 import io.github.maltenn.skyblockultimate.platform.menu.ClientOnlyScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftTextMeasurer;
@@ -35,6 +38,7 @@ public final class RadialScreen extends Screen implements ClientOnlyScreen {
     public record Anchor(double x, double y) {}
 
     private static final int DEAD = 16;
+    private static final float LIFT = 3;
     private static final MinecraftTextMeasurer MEASURE = new MinecraftTextMeasurer();
     private final HudHost hud;
     private final KeyMapping key;
@@ -45,7 +49,9 @@ public final class RadialScreen extends Screen implements ClientOnlyScreen {
     private final boolean instant;
     private final BooleanSupplier valid;
     private final Consumer<MenuButton> send;
-    private final long opened = System.nanoTime();
+    private final Arrival arrival = new Arrival();
+    /** How far each tile stands out towards the pointer. */
+    private Mover[] lifts = {};
     private RadialLayout layout;
     private Anchor anchor;
     private double lastX, lastY;
@@ -56,7 +62,7 @@ public final class RadialScreen extends Screen implements ClientOnlyScreen {
     private String[] labels;
     private float[] widths;
 
-    RadialScreen(HudHost hud, KeyMapping key, List<MenuButton> slices, boolean[] enabled, boolean clickSelect,
+    public RadialScreen(HudHost hud, KeyMapping key, List<MenuButton> slices, boolean[] enabled, boolean clickSelect,
                  boolean instant, BooleanSupplier valid, Consumer<MenuButton> send) {
         super(Component.translatable("key.skyblockultimate.radial"));
         this.hud = hud;
@@ -81,6 +87,8 @@ public final class RadialScreen extends Screen implements ClientOnlyScreen {
         hover = -1;
         labels = new String[slices.size()];
         widths = new float[slices.size()];
+        lifts = new Mover[slices.size()];
+        for (int i = 0; i < lifts.length; i++) lifts[i] = new Mover(hud.clock(), 0);
         for (int i = 0; i < labels.length; i++) {
             String label = slices.get(i).label();
             while (label.length() > 1 && MEASURE.width(label, TextStyle.MEDIUM) > radius * 2 - 34) {
@@ -178,9 +186,10 @@ public final class RadialScreen extends Screen implements ClientOnlyScreen {
                 finish(index);
                 return;
             }
+            hud.advanceClocks();
             var painter = hud.painter().begin(graphics);
             try {
-                draw(painter, hud.runtime().theme());
+                draw(painter, Themes.blocky(hud.runtime().theme()));
             } finally {
                 painter.end();
             }
@@ -191,32 +200,39 @@ public final class RadialScreen extends Screen implements ClientOnlyScreen {
     }
 
     private void draw(Painter out, Theme theme) {
-        float fade = instant ? 1 : Easing.EASE_OUT.apply(Math.min(1, (System.nanoTime() - opened) / 120_000_000f));
+        float there = arrival.of(hud.clock(), Motion.PAGE_MS);
+        float fade = instant ? 1 : Math.min(1, there * 1.3f);
+        if (fade <= 0) return; // a face without any strength counts as "no colour of its own" and would be solid
         float cx = width / 2f, cy = height / 2f;
-        boolean block = Surfaces.blocky(theme);
         int border = Colors.scaleAlpha(theme.color(ThemeTokens.BORDER), fade);
         int surface = Colors.scaleAlpha(theme.color(ThemeTokens.SURFACE), fade);
+        // Solid faces: the wheel opens over whatever card or world is there.
+        int face = Colors.scaleAlpha(theme.color(ThemeTokens.SURFACE) | 0xFF000000, fade);
         out.radialLight(cx, cy, radius + 36, radius + 36, surface);
         if (hover < 0) out.strokeRect(cx - DEAD, cy - DEAD, DEAD * 2, DEAD * 2, 1, DEAD, border);
         for (int i = 0; i < slices.size(); i++) {
-            float x = cx + layout.centerX(i) - 12, y = cy + layout.centerY(i) - 12;
             boolean selected = hover == i && enabled[i];
-            float round = block ? 0 : 12;
-            int fill = selected ? Colors.scaleAlpha(theme.color(ThemeTokens.SURFACE_HOVER), fade) : surface;
-            if (block) Surfaces.control(out, theme, Surfaces.Kind.RAISED, x, y, 24, 24, 1, 0, fill);
-            else out.fillRect(x, y, 24, 24, round, fill);
-            if (selected) out.fillRect(x, y, 24, 24, round, Colors.scaleAlpha(theme.color(Tone.ACCENT.soft()), fade));
-            out.strokeRect(x, y, 24, 24, 1, round,
-                    selected ? Colors.scaleAlpha(theme.color(Tone.ACCENT.color()), fade) : border);
+            // The tiles open out from the middle, and the one that is meant leans out; aiming is by direction alone.
+            lifts[i].to(selected ? LIFT : 0, Motion.HOVER_MS, Motion.SNAP);
+            float further = instant ? 0 : Motion.slide(there, Motion.SLIDE_PART, false) + lifts[i].value();
+            float ux = layout.centerX(i) / radius, uy = layout.centerY(i) / radius;
+            boolean pixel = Surfaces.pixel(theme);
+            float x = cx + layout.centerX(i) - 12 + Motion.px(ux * further, pixel);
+            float y = cy + layout.centerY(i) - 12 + Motion.px(uy * further, pixel);
+            int fill = selected ? Colors.scaleAlpha(theme.color(ThemeTokens.SURFACE_HOVER) | 0xFF000000, fade) : face;
+            Surfaces.control(out, theme, Surfaces.Kind.RAISED, x, y, 24, 24, 1, 0, fill);
+            if (selected) out.fillRect(x, y, 24, 24, 0, Colors.scaleAlpha(theme.color(Tone.ACCENT.soft()), fade));
+            out.strokeRect(x, y, 24, 24, 1, 0, selected ? Colors.scaleAlpha(theme.color(Tone.ACCENT.color()), fade)
+                    : hover == i ? Colors.scaleAlpha(theme.color(ThemeTokens.TEXT_MUTED), fade) : border);
             out.item(slices.get(i).icon(), x + 4, y + 4, 16);
             if (!enabled[i] || fade < 1) {
-                out.fillRect(x, y, 24, 24, round, Colors.scaleAlpha(theme.color(ThemeTokens.SURFACE),
+                out.fillRect(x + 1, y + 1, 22, 22, 0, Colors.scaleAlpha(theme.color(ThemeTokens.SURFACE),
                         enabled[i] ? 1 - fade : 1 - fade * .45f));
             }
         }
         if (hover >= 0) {
             float x = cx - widths[hover] / 2;
-            out.fillRect(x - 4, cy - 7, widths[hover] + 8, 14, block ? 0 : 4, surface);
+            out.fillRect(x - 4, cy - 7, widths[hover] + 8, 14, 0, face);
             int color = theme.color(enabled[hover] ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY);
             out.text(labels[hover], x, cy - 4, TextStyle.MEDIUM, Colors.scaleAlpha(color, fade), TextShadow.NONE);
         }

@@ -101,7 +101,7 @@ class PestProfitTest {
         assertEquals(1354480, tracker.session("profit_locust"));
         assertEquals(true, drops.getLast().get("rare"));
         assertEquals(1, valuable.size());
-        assertEquals(List.of("title Mutant Nether Wart x9 1.4M", "sound RARE"), game.alerts());
+        assertEquals(List.of("title Mutant Nether Wart ×9 1.4M", "sound RARE"), game.alerts());
         settings.set(ALERT_VALUE, 2_000_000L);
         chat(RARE);
         assertEquals(2, game.alerts().size());
@@ -274,7 +274,7 @@ class PestProfitTest {
         assertEquals("DynaMITES Vinyl", values.get(LAST_DROP).orElseThrow());
         assertEquals("Mite (1)", values.get(PROFIT_BY_PEST).orElseThrow());
         String card = content(values).toString();
-        assertTrue(card.contains("1 kills") && !card.contains("+0") && !card.contains("Session profit"), card);
+        assertTrue(card.contains("1 kill") && !card.contains("+0") && !card.contains("Profit per kill"), card);
         assertEquals(Decision.replace("+1x DynaMITES Vinyl · Mite"),
                 game.services().chatFilter().decide("You received 1x DynaMITES Vinyl for killing a Mite!"));
         chat("PET DROP! Slug (+78)");
@@ -286,7 +286,7 @@ class PestProfitTest {
         assertTrue(game.alerts().isEmpty());
         chat(LOOT);
         card = content(values).toString();
-        assertTrue(card.contains("~+3.4k") && card.contains("Session profit") && !card.contains("+0"), card);
+        assertTrue(card.contains("~+3.4k") && card.contains("Profit per kill") && !card.contains("+0"), card);
         // Trading again: the pet was booked without a price and stays so.
         valuation(Valuation.MARKET);
         game.kernel().events().post(new ItemGained("PET", "SLUG;3", "Slug", 1));
@@ -349,14 +349,14 @@ class PestProfitTest {
         assertEquals(1350000, tracker.session("profit_unknown"));
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "garden", null));
         chat(LOOT);
-        assertEquals("Mutant Nether Wart x9 1.4M", values.get(TOP_DROP).orElseThrow());
+        assertEquals("Mutant Nether Wart ×9 1.4M", values.get(TOP_DROP).orElseThrow());
     }
 
     @Test void card() {
         assertEquals(Element.EMPTY, content(values));
         for (String pest : List.of("Locust", "Slug", "Mite", "Fly")) chat(LOOT.replace("Locust", pest));
         String card = content(values).toString();
-        for (String text : List.of("Fly", "Locust", "Mite", "Session profit", "Profit per kill")) assertTrue(card.contains(text));
+        for (String text : List.of("Fly", "Locust", "Mite", "Pest profit", "Profit per kill")) assertTrue(card.contains(text));
         assertFalse(card.contains("Profit/h"), "no rate before it is measured");
         assertFalse(card.contains("Slug"));
         assertFalse(card.contains("Spray cost"));
@@ -413,6 +413,6 @@ class PestProfitTest {
         assertFalse(content(values).toString().contains("Drops"));
         values.publish(HudWidget.EXPANDED).set(true);
         String card = content(values).toString();
-        assertTrue(card.contains("Mutant Nether Wart x9") && card.contains("Enchanted Potato x7"), card);
+        assertTrue(card.contains("Mutant Nether Wart ×9") && card.contains("Enchanted Potato ×7"), card);
     }
 }

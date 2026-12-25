@@ -316,36 +316,32 @@ public final class Breakpoints implements Feature {
                 return Ui.card(Ui.header("Mining speed", Ui.chip("No data for this block", Tone.WARNING)), Ui.line(blockName(name)));
             }
             // The normal HUD keeps two lines. Put both the time and the next goal there.
-            String title = "Mining speed · " + name;
-            String status = unverified ? "Estimate" : "";
-            if (missingPerk) status = (unverified ? "Estimate · " : "") + "Open /hotm once";
-            Element badge = status.isEmpty() ? Element.EMPTY : Ui.chip(status, Tone.WARNING);
+            Element badge = missingPerk ? Ui.chip("Open /hotm once", Tone.WARNING) : Element.EMPTY;
             if (count == 0) {
                 Element warning = shortfall > 0 ? Ui.value("Needs Breaking Power " + required, Tone.WARNING) : Element.EMPTY;
-                return Ui.card(Ui.header(title, warning),
-                        Ui.header(speed.base() == 0 ? "Add Mining Speed to Stats in /tab" : "", badge));
+                return Ui.card(Ui.header(name, warning),
+                        speed.base() == 0 ? Ui.hint("Add Mining Speed to Stats in /tab") : Element.EMPTY, badge);
             }
-            var time = Ui.value(tickLabel(count) + String.format(Locale.ROOT, " · %.2fs per block", count * 0.05),
-                    count <= 4 ? Tone.SUCCESS : Tone.ACCENT);
+            var time = Ui.value((unverified ? "~" : "") + tickLabel(count) + String.format(Locale.ROOT, " · %.2fs a block", count * 0.05),
+                    Tone.NEUTRAL);
             var rows = new ArrayList<Element>();
             if (goal.isPresent()) {
                 var g = goal.get();
                 rows.add(Ui.header(String.format(Locale.US, "+%,d Mining Speed for %s",
                         g.missing(), g.ticks() == 1 ? "instant" : g.ticks() + " ticks"), badge));
             } else {
-                rows.add(Ui.header(status, Ui.chip("Instant", Tone.SUCCESS)));
+                rows.add(Ui.chip("Instant", Tone.SUCCESS));
+                rows.add(badge);
             }
             if (aimed > 0 && aimed < count) {
                 rows.add(Ui.row("On the precision spot", tickLabel(aimed), Tone.SUCCESS));
             }
             // Details mode has room for two more lines, including both gem modifiers.
-            var bonuses = new ArrayList<String>();
-            if (speed.professional() > 0) bonuses.add("Professional +" + speed.professional());
-            if (speed.lapidary() > 0) bonuses.add("Lapidary +" + speed.lapidary());
-            if (speed.strongArm() > 0) bonuses.add("Strong Arm +" + speed.strongArm());
-            if (!bonuses.isEmpty()) rows.add(Ui.chip(String.join(" · ", bonuses), Tone.ACCENT));
-            if (ping > 0) rows.add(Ui.hint("About " + (count + ping) + " ticks with ping"));
-            return Ui.card(Ui.header(title, time), rows);
+            if (speed.professional() > 0) rows.add(Ui.row("Professional", "+" + speed.professional()));
+            if (speed.lapidary() > 0) rows.add(Ui.row("Lapidary", "+" + speed.lapidary()));
+            if (speed.strongArm() > 0) rows.add(Ui.row("Strong Arm", "+" + speed.strongArm()));
+            if (ping > 0) rows.add(Ui.hint("~" + (count + ping) + " ticks with ping"));
+            return Ui.card(Ui.header(name, time), rows);
         }
     }
 }

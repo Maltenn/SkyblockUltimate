@@ -241,10 +241,10 @@ public final class FossilSolver implements Feature {
         for (var odds : plan.fossils().subList(0, Math.min(3, plan.fossils().size()))) {
             var spans = new ArrayList<Span>();
             boolean known = plan.fossils().size() == 1;
-            if (!known) spans.add(Span.of(percent(odds.chance()), Tone.ACCENT.text()));
+            if (!known) spans.add(Span.of(percent(odds.chance()), Tone.NEUTRAL.text()));
             double price = CorpseLedger.priceId(prices, odds.name() + " Fossil")
                     .map(id -> CorpseLedger.price(prices, id)).orElse(0.0);
-            if (price > 0) spans.add(Span.of((known ? "" : " ") + compact(Math.round(price)), ThemeTokens.HUD_LABEL));
+            if (price > 0) spans.add(Span.of((known ? "" : " · ") + compact(Math.round(price)), ThemeTokens.HUD_LABEL));
             rows.add(Ui.row(odds.name(), spans.toArray(Span[]::new)));
         }
         if (plan.fossils().size() > 3) rows.add(Ui.hint("+" + (plan.fossils().size() - 3) + " more"));
@@ -252,11 +252,11 @@ public final class FossilSolver implements Feature {
         boolean avoid = plan.needed() == 0;
         if (avoid) rows.add(Ui.row("Charges", Integer.toString(charges)));
         else rows.add(Ui.row("Charges", Span.of(Integer.toString(charges), (lost ? Tone.DANGER : Tone.NEUTRAL).text()),
-                Span.of(" need " + plan.needed(), ThemeTokens.HUD_LABEL)));
+                Span.of(" · needs " + plan.needed(), ThemeTokens.HUD_LABEL)));
         if (!progress.isEmpty()) rows.add(Ui.row("Progress", progress));
-        if (lost) rows.add(Ui.row("Finish", "Not possible", Tone.DANGER));
+        if (lost) rows.add(Ui.row("Finish chance", "None", Tone.DANGER));
         else if (avoid) rows.add(Ui.row("Fossil here", plan.chance() < 1e-9 ? "0%" : percent(plan.chance())));
-        else if (plan.finish() >= 0) rows.add(Ui.row("Finish", percent(plan.finish())));
+        else if (plan.finish() >= 0) rows.add(Ui.row("Finish chance", percent(plan.finish())));
         return Ui.card(Ui.header("Fossil"), rows);
     }
 

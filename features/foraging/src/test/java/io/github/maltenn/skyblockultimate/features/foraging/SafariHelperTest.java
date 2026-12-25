@@ -75,7 +75,9 @@ class SafariHelperTest {
         settings.set(RANGE, 30L);
         assertEquals(4, marks().size());
         settings.set(MAX_MARKS, 1L);
-        assertEquals("Strongarm", ((Shape.Label) marks().getLast()).text());
+        var nearest = (Shape.Label) marks().getLast();
+        assertEquals(6, nearest.position().x(), "Strongarm");
+        assertTrue(nearest.text().isEmpty() && nearest.showDistance(), "the name already stands there");
         settings.set(MARK, "off");
         assertTrue(marks().isEmpty());
         assertEquals(1, card().captured());
@@ -148,9 +150,9 @@ class SafariHelperTest {
                 display(6, "minecraft:player_head", 6, 3L), display(7, "minecraft:lectern", 9, 1L), bat, tag(8, "Bloodbat", 12)};
         read(0, haunted);
         read(0, haunted);
-        assertEquals(List.of("Bloodbat"), labels(), "nothing a player sees tells a Duplico apart");
+        assertEquals(List.of(""), labels(), "nothing a player sees tells a Duplico apart");
         settings.set(UNTAGGED, false);
-        assertEquals(List.of("Bloodbat"), labels());
+        assertEquals(List.of(""), labels());
     }
 
     private void scoreboard(String line) {

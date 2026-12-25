@@ -11,6 +11,8 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
@@ -264,7 +266,7 @@ class SlayerRewardsTest {
         advance(4);
         assertEquals("No slayer quest · visit Maddox", alerts.getLast(), "The offer in chat is the only line");
         assertEquals("button [SBU] No slayer quest [Call Maddox]", harness.alerts().getLast());
-        assertTrue(SlayerRewards.content(values).toString().contains("Maddox can be called"));
+        assertTrue(SlayerRewards.content(values).toString().contains(Ui.row("Phone", "Ready", Tone.SUCCESS).toString()));
         settings.set(SlayerRewards.HUD, false);
         assertEquals(Element.EMPTY, SlayerRewards.content(values));
     }

@@ -233,7 +233,7 @@ class PuzzleStatusTest {
     void resetsAndUnknownStates() {
         elapsed(15);
         tab("Water Board: [~]");
-        assertTrue(card().contains("unknown"));
+        assertTrue(card().contains("Not known"));
         assertTrue(clears.isEmpty());
         game.kernel().events().post(new ProfileChanged(Optional.of("Apple"), "Pear"));
         assertTrue(values.get(CARD).isEmpty());
@@ -243,7 +243,7 @@ class PuzzleStatusTest {
         assertEquals("Three Weirdos", losses.getFirst().get("puzzle"));
         // Boss entry is the same run: results and names stay.
         game.accept(DungeonsTest.chat(SplitCues.ENTRY.examples().getFirst()));
-        assertTrue(card().contains("Player2 failed"));
+        assertTrue(card().contains("Failed · Player2"));
         assertEquals(1L, values.get(FAILED).orElseThrow());
         tab("Quiz: [✦]");
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("The Catacombs (F6)"))));

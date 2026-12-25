@@ -290,12 +290,12 @@ public final class Monoliths implements Feature {
     record Card(String name, long meters, int checked, int known, long finds, long coins, long powder) {
         Element render(boolean details) {
             List<Element> rows = new ArrayList<>();
-            if (!name.isEmpty()) rows.add(Ui.row(name, meters + " m direct", Tone.ACCENT));
+            if (!name.isEmpty()) rows.add(Ui.row(name, meters + " m"));
             if (known > 0) rows.add(Ui.row("Checked", checked + "/" + known, Tone.NEUTRAL));
             if (details) {
                 if (finds > 0) rows.add(Ui.row("Found", Long.toString(finds), Tone.NEUTRAL));
-                if (coins > 0) rows.add(Ui.row("Coins", Long.toString(coins), Tone.NEUTRAL));
-                if (powder > 0) rows.add(Ui.row("Powder", Long.toString(powder), Tone.NEUTRAL));
+                if (coins > 0) rows.add(Ui.row("Coins", MiningTab.compact(coins), Tone.NEUTRAL));
+                if (powder > 0) rows.add(Ui.row("Powder", MiningTab.compact(powder), Tone.NEUTRAL));
             }
             return rows.isEmpty() ? Element.EMPTY : Ui.card(Element.EMPTY, rows);
         }

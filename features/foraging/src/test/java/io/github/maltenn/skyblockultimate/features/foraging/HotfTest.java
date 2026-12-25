@@ -156,13 +156,13 @@ class HotfTest {
         var events = listen("upgrade_affordable");
         assertTrue(plain(Hotf.content(values)).contains("Open /hotf"));
         open(HEART, icon(1, "Sweep", "Level 12/50"), icon(2, HEART, "Forest Whispers: 100"));
-        assertTrue(Hotf.content(values).toString().contains(Tone.INFO.color().toString()));
+        assertTrue(Hotf.content(values).toString().contains(Tone.ACCENT.color().toString()), "how far the whispers go");
         tab("Forest Whispers:\n Whispers: 2,744");
         assertEquals(2744L, events.getFirst().get("cost"));
         tab("Forest Whispers: 48,210");
         assertEquals(1, events.size());
         var card = Hotf.content(values);
-        assertTrue(plain(card).contains("Whispers 48.2k\nNext level Sweep for 2.7k"), plain(card));
+        assertTrue(plain(card).contains("Whispers 48.2k\nNext perk Sweep for 2.7k"), plain(card));
         assertTrue(card.toString().contains(Tone.SUCCESS.text().toString()));
         tab("Forest Whispers: 2");
         tab("Forest Whispers: 2,744");

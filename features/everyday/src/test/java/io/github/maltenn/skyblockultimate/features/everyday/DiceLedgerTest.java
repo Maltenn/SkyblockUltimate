@@ -96,7 +96,7 @@ class DiceLedgerTest {
         game.prices().lowestBin("DYE_ARCHFIEND", 0);
         roll("Archfiend Dice", 7);
         assertEquals(true, rolls.getFirst().get("unpriced"));
-        assertEquals("at least -2.7M", values.get(DiceLedger.NET_TEXT).orElseThrow());
+        assertEquals("at least −2.7M", values.get(DiceLedger.NET_TEXT).orElseThrow());
         game.prices().lowestBin("ARCHFIEND_DICE", 0);
         roll("Archfiend Dice", 6);
         assertTrue(values.get(DiceLedger.NET_TEXT).orElseThrow().startsWith("about "));

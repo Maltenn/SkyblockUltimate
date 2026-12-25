@@ -30,7 +30,7 @@ public final class WaypointStyle implements Feature {
     public static final Setting<Long> LABEL_HIDE_NEAR = Setting.wholeNumber(PREFIX + "label_hide_near", 0, 0, 16);
     public static final Setting<String> THROUGH_WALLS = Setting.choice(PREFIX + "through_walls", "keep", "keep", "always", "never");
     public static final Setting<Long> LABEL_OPACITY = Setting.wholeNumber(PREFIX + "label_opacity", 100, 0, 100);
-    public static final Setting<String> LABEL_SHADOW = Setting.choice(PREFIX + "label_shadow", "off", "off", "on").more();
+    public static final Setting<String> LABEL_SHADOW = Setting.choice(PREFIX + "label_shadow", "on", "off", "on").more();
     public static final Setting<Double> LINE_WIDTH = Setting.number(PREFIX + "line_width", MarkerLook.LINE_WIDTH, 0.5, 8);
 
     public static final Setting<String> PERSONAL = Setting.text(PREFIX + "personal", "");

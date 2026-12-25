@@ -120,7 +120,7 @@ class QueenAntTest {
         var outline = assertInstanceOf(Shape.Outline.class, shapes().getFirst());
         assertFalse(outline.throughWalls());
         assertFalse(outline.filled());
-        assertEquals(new Shape.Label(new Vec3(4, 66.6, 0), "Queen Ant · 1k/2k", 0xFFF7768E, false, true),
+        assertEquals(new Shape.Label(new Vec3(4, 66.6, 0), "Queen Ant · 1k/2k HP", 0xFFF7768E, false, true),
                 shapes().get(1));
         assertEquals(new Shape.Guide(new Vec3(4, 65, 0), false, 0xFFF7768E, false),
                 shapes().getLast());

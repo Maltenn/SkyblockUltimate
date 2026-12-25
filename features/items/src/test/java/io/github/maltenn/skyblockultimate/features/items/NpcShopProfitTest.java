@@ -191,15 +191,15 @@ class NpcShopProfitTest {
         assertTrue(text.contains("Coins per Fishy Treat") && text.contains("30k") && text.contains("20k"), text);
         assertFalse(text.contains("Best per") || text.contains("Per Fishy Treat") || text.contains("+"), text);
         // 480k / 16 = 30k beats (7.28M - 2M - 160k) / 256 = 20k, though the stone's profit is ten times the bag's.
-        // The ring's own price is unknown.
-        var order = List.of("Seal's Treat Bag", "Cod Minion", "Tidal I", "Seal Ring");
+        // The ring's own price is unknown, so it is only counted.
+        var order = List.of("Seal's Treat Bag", "Cod Minion", "Tidal I");
         for (int i = 1; i < order.size(); i++) assertTrue(text.indexOf(order.get(i - 1)) < text.indexOf(order.get(i)), text);
-        assertTrue(text.contains("no price"), text);
+        assertTrue(text.contains("1 without a price") && !text.contains("Seal Ring"), text);
         assertTrue(lines(stone, false).contains("Per Fishy Treat: 20k · sells 500"), lines(stone, false).toString());
         game.prices().npc("STONE", 1000000);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
         text = panel(shop);
-        assertTrue(text.indexOf("Tidal I") < text.indexOf("Cod Minion") && text.contains("-4.5k"), text);
+        assertTrue(text.indexOf("Tidal I") < text.indexOf("Cod Minion") && text.contains("−4.5k"), text);
         assertEquals("Seal's Treat Bag", game.session().values().get(BEST).orElseThrow());
     }
 
@@ -230,7 +230,7 @@ class NpcShopProfitTest {
         var stack = item("{\"id\":\"A\"}", "Stack", 8, "1,000 Coins");
         assertTrue(panel(menu(Menu.UNKNOWN, "Shop", stack)).contains("Stack ×8"));
         // Live recording 2026-12-14, Anita: the name already carries the count.
-        var pumps = item("{\"id\":\"A\"}", "Prismapump x4", 4, "Bronze medal", "Jacob's Ticket x2");
+        var pumps = item("{\"id\":\"A\"}", "Prismapump x4", 4, "1,000 Coins");
         String shown = panel(menu(Menu.UNKNOWN, "Anita", pumps));
         assertTrue(shown.contains("Prismapump ×4") && !shown.contains("x4"), shown);
         assertTrue(lines(stack, false).contains("Resale 40k · profit +39k"));
@@ -306,7 +306,7 @@ class NpcShopProfitTest {
         var loss = trade("CANDY_RING", "Ring", "819,456 Coins");
         var shop = menu(Menu.UNKNOWN, "Shop", loss);
         panel(shop);
-        assertEquals(SlotDecoration.text("-123k", SlotText.RED), mark(shop).orElseThrow());
+        assertEquals(SlotDecoration.text("−123k", SlotText.RED), mark(shop).orElseThrow());
         assertEquals(-123456L, game.session().values().get(BEST_PROFIT).orElseThrow());
         assertTrue(events.isEmpty());
         game.prices().name("BOOT", "Old Leather Boot");

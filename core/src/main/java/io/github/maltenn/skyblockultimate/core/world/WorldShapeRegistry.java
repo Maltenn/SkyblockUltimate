@@ -27,7 +27,8 @@ public final class WorldShapeRegistry implements WorldShapes {
     private List<Tagged> tagged = List.of();
     private boolean safeColors;
 
-    public record Tagged(String category, List<Shape> shapes, Tone target, boolean living) {}
+    /** @param owner the handle the shapes belong to, the same one for as long as it lives */
+    public record Tagged(String category, List<Shape> shapes, Tone target, Object owner, boolean living) {}
 
     public List<Tagged> tagged() {
         shapes();
@@ -68,7 +69,7 @@ public final class WorldShapeRegistry implements WorldShapes {
                         : List.copyOf(group.shapes.subList(0, remaining));
                 if (safeColors) batch = batch.stream().map(SafeColors::map).toList();
                 all.addAll(batch);
-                next.add(new Tagged(group.category, batch, group.target, group.living));
+                next.add(new Tagged(group.category, batch, group.target, group, group.living));
             }
             tagged = List.copyOf(next);
             snapshot = List.copyOf(all);

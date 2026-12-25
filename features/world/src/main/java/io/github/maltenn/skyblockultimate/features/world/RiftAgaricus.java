@@ -227,6 +227,6 @@ public final class RiftAgaricus implements Feature {
     }
 
     private static String time(long seconds) {
-        return seconds / 60 + (seconds % 60 < 10 ? ":0" : ":") + seconds % 60;
+        return TimeText.clock(seconds);
     }
 }

@@ -56,6 +56,14 @@ public final class SidebarLinesHook {
         return registry != null && !registry.isEmpty() && !failed;
     }
 
+    /** The lines as they are drawn, for whoever measures the scoreboard. */
+    public static Collection<PlayerScoreEntry> drawn(Scoreboard scoreboard, Objective objective) {
+        if (!enabled()) return scoreboard.listPlayerScores(objective);
+        var lines = new ArrayList<PlayerScoreEntry>();
+        DisplayMaskHook.drawSidebar(() -> lines.addAll(scoreboard.listPlayerScores(objective)));
+        return lines;
+    }
+
     public static Collection<PlayerScoreEntry> arrange(Scoreboard scoreboard, Objective objective,
             Collection<PlayerScoreEntry> scores) {
         if (!DisplayMaskHook.sidebar() || !enabled() || !skyblock.getAsBoolean()) {

@@ -13,7 +13,8 @@ import io.github.maltenn.skyblockultimate.api.world.*;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.value.Values;
-import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
@@ -109,6 +110,10 @@ class SacrificeTest {
 
     @AfterEach void healthy() { assertEquals(List.of(), game.errors()); }
 
+    private static boolean loss(Element card) {
+        return card.toString().contains(Tone.DANGER.text().toString());
+    }
+
     private void chat(String... lines) {
         for (String line : lines) game.accept(new Facts.Chat(GameText.of(line), false));
     }
@@ -128,12 +133,12 @@ class SacrificeTest {
     @Test void secondItemGetsBonusAndLossIsVisibleUntilThen() {
         chat(BOOTS, WISE);
         assertEquals(-50L, values.get(LAST).orElseThrow());
-        assertTrue(ElementLayout.warns(values.get(CARD).orElseThrow().content()));
+        assertTrue(loss(values.get(CARD).orElseThrow().content()));
         assertEquals(Map.of("item", "Wise Dragon Helmet", "essence", 25L, "net", -50L), own.getLast());
         assertTrue(values.get(RECENT).orElseThrow());
         chat(FRAGS);
         assertEquals(290L, values.get(LAST).orElseThrow());
-        assertFalse(ElementLayout.warns(values.get(CARD).orElseThrow().content()));
+        assertFalse(loss(values.get(CARD).orElseThrow().content()));
         assertEquals(220L, values.get(NET).orElseThrow());
         assertEquals(28L, values.get(ESSENCE).orElseThrow());
         assertEquals(2L, values.get(COUNT).orElseThrow());
@@ -211,7 +216,7 @@ class SacrificeTest {
         chat(WISE, RESIDUE);
         assertEquals(-37L, values.get(NET).orElseThrow());
         game.kernel().settings().set(SHOW_NET, false);
-        assertFalse(ElementLayout.warns(values.get(CARD).orElseThrow().content()));
+        assertFalse(loss(values.get(CARD).orElseThrow().content()));
         game.kernel().settings().set(CARD_ON, false);
         chat(BOOTS);
         assertTrue(values.get(CARD).isEmpty());

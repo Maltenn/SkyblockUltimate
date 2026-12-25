@@ -132,6 +132,9 @@ Nothing here is built yet, and the language still needs Marc's approval.
   in Oxanium, with our own drawings only.
 - **Round 12 mocks** (from [feedback-round12.md](feedback-round12.md)): `mocks/r12.html` (`#scoreboard`,
   `#tooltips`, `#cards`, `#sounds`); the sounds are found, CC0, with their sources in `mocks/snd12/SOURCES.md`.
+- **Round 17 options** ([round17-options.md](round17-options.md)): `mocks/r17.html`, new choices only, nothing decided
+  (`#lite2`, `#frame`, `#depth`, `#rhythm`, `#numbers`, `#xp`, `#lite`, `#tour`, `#accent`, `#season`, `#lines`, `#next`,
+  `#log`, `#moments`, `#hotbar`, `#warp`, `#picks`).
 - **Round 16 mocks** (from [feedback-round16.md](feedback-round16.md)): `mocks/r16.html` (`#sounds`, `#pause`).
 - **Round 15 mocks** (from [feedback-round15.md](feedback-round15.md)): `mocks/r15.html` (`#tab`, `#sounds`,
   `#settings`, `#title`, `#pause`, `#dungeon`, `#together`).

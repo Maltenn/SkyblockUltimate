@@ -73,7 +73,7 @@ class QueueEstimateTest {
         assertEquals(380L, values.get(ETA).orElseThrow());
         assertEquals(6.0, values.get(SPEED).orElseThrow());
         assertTrue(card().toString().contains("~6m"));
-        assertTrue(card().toString().contains("6/min"));
+        assertTrue(card().toString().contains("6 places/min"));
         assertTrue(card().toString().contains("<1m"));
         advance(10);
         assertEquals(370L, values.get(ETA).orElseThrow());

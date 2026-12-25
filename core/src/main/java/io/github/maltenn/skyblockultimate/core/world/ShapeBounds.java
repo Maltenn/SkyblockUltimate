@@ -23,7 +23,14 @@ public final class ShapeBounds {
     private static final double BEAM = 0.25;
 
     public double minX, minY, minZ, maxX, maxY, maxZ;
-    private double camX, camY, camZ;
+    private double camX, camY, camZ, focal = 1;
+    private int height;
+
+    /** @param focal screen pixels of one block at a depth of one, and the height of the picture in pixels */
+    public void picture(double focal, int height) {
+        this.focal = focal;
+        this.height = height;
+    }
 
     public void from(double x, double y, double z) {
         camX = x;
@@ -108,7 +115,10 @@ public final class ShapeBounds {
     }
 
     private void text(Vec3 at, int letters, MarkerLook look) {
-        double scale = TEXT * MarkerMath.labelScale(look, distance(at));
+        double d = distance(at);
+        double scale = TEXT * MarkerMath.labelScale(look, d);
+        // Letters are rounded to whole screen pixels, so they can be larger than that.
+        if (height > 0) scale = Math.max(scale, 16 * MarkerMath.labelPixels(look, d, focal, height) * d / focal);
         add(at, (letters + DISTANCE_LETTERS) * LETTER * scale / 2 + scale);
     }
 

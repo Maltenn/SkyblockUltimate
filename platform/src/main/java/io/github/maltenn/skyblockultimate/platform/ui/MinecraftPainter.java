@@ -6,12 +6,14 @@ import com.mojang.authlib.properties.Property;
 import com.mojang.authlib.properties.PropertyMap;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.ui.WornPiece;
 import io.github.maltenn.skyblockultimate.core.item.ItemAppearance;
 import io.github.maltenn.skyblockultimate.core.item.ItemCatalogService;
 import io.github.maltenn.skyblockultimate.core.item.SeenSkins;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.Painter;
+import io.github.maltenn.skyblockultimate.core.ui.PixelArt;
 import io.github.maltenn.skyblockultimate.core.ui.RoundedRect;
 import io.github.maltenn.skyblockultimate.core.ui.TextEdge;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
@@ -280,8 +282,11 @@ public final class MinecraftPainter implements Painter {
         // closest to one device pixel each, and scale by the small rest, so scaled cards stay
         // sharp instead of stretching glyph pixels unevenly (round 3: "text looks pixelated").
         // Measuring uses the generated size nearest the style's, so drawing aims at that size too.
-        float size = UiFonts.SIZES[UiFonts.sizeIndex(style)];
-        int[] pick = UiFonts.closestRaster(size, device);
+        float size = UiFonts.drawnSize(style);
+        // Small print is the smallest font drawn smaller: the one it was measured in, so width and line hold.
+        int[] pick = size < UiFonts.SIZES[0] ? new int[] {UiFonts.SIZES[0],
+                Math.clamp(Math.round(size * device / UiFonts.SIZES[0]), 1, UiFonts.MAX_OVERSAMPLE)}
+                : UiFonts.closestRaster(size, device);
         float rest = size / pick[0];
         int oversample = pick[1];
         Component component = UiFonts.component(text, UiFonts.font(style.withSize(pick[0]), oversample));
@@ -407,6 +412,10 @@ public final class MinecraftPainter implements Painter {
 
     @Override
     public void item(String itemId, float x, float y, float size) {
+        if (Ui.COIN.equals(itemId)) {
+            coin(x, y, size);
+            return;
+        }
         if (itemId.startsWith(FACE)) {
             face(itemId.substring(FACE.length()), x, y, size);
             return;
@@ -432,6 +441,21 @@ public final class MinecraftPainter implements Painter {
         pose.translate(x, y);
         pose.scale(size / 16f);
         graphics.item(stack, 0, 0);
+        pose.popMatrix();
+    }
+
+    /**
+     * Our coin in the middle of an item's square: each of its pixels is a whole number of device
+     * pixels, so it keeps its edges at every size.
+     */
+    private void coin(float x, float y, float size) {
+        float pixel = PixelArt.coinPixel(size, deviceScale());
+        float inset = (size - PixelArt.COIN * pixel) / 2;
+        Matrix3x2fStack pose = graphics.pose();
+        pose.pushMatrix();
+        pose.translate(x + inset, y + inset);
+        pose.scale(pixel);
+        PixelArt.coin(this, 0, 0);
         pose.popMatrix();
     }
 
@@ -505,7 +529,9 @@ public final class MinecraftPainter implements Painter {
                 return PackPictures.tag(stack, itemId);
             }
         }
-        return vanilla(itemId);
+        ItemStack stack = vanilla(itemId);
+        return !stack.isEmpty() || catalog == null ? stack
+                : catalog.catalog().picture(itemId).map(MinecraftPainter::build).orElse(ItemStack.EMPTY);
     }
 
     private static ItemStack vanilla(String itemId) {

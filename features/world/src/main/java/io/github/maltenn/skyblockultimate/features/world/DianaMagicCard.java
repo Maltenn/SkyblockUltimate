@@ -21,13 +21,13 @@ record DianaMagicCard(boolean profile, boolean disabled, List<Row> rows) {
             String reading = s.samples() == 0 ? (s.order() == 0 ? "none yet" : "unknown")
                     : s.samples() == 1 ? Long.toString(s.last()) : "last " + s.last() + " · best " + s.best();
             if (row.highlight) reading += " · new best";
-            body.add(Ui.row(row.reward.title, reading, row.highlight ? Tone.SUCCESS : Tone.ACCENT));
+            body.add(Ui.row(row.reward.title, reading, row.highlight ? Tone.SUCCESS : Tone.NEUTRAL));
             if (!expanded || s.order() == 0) continue;
             String average = s.samples() == 0 ? "" : "avg " + Math.round((double) s.sum() / s.samples()) + " · ";
             body.add(Ui.hint(average + s.drops() + (s.drops() == 1 ? " drop" : " drops")
                     + " · " + s.shared() + " shared"));
             Long trend = s.trend();
-            if (trend != null) body.add(Ui.hint("Trend " + (trend > 0 ? "+" : "") + trend));
+            if (trend != null) body.add(Ui.hint("Trend " + (trend > 0 ? "+" : trend < 0 ? "−" : "") + Math.abs(trend)));
         }
         // Keep the user-sized reward list together under the header when HUD rows fold.
         return Ui.card(header, List.of(new Element.Flow(false, body, Ui.ROW_GAP, Align.STRETCH)));

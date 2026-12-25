@@ -121,9 +121,12 @@ Results of the first round (issue #1249): [stress-test.md](audits/2026-12-23/str
 - **Digits:** `String.formatted(...)` and `String.format` without a `Locale` write other digits on some computers
   (Arabic, for one), and a decimal comma on others. The build stops on both (`checkFormats`); use `Locale.ROOT`.
   `./gradlew test -PtestLocale=ar-EG` runs the tests as on such a computer; also worth it with `tr-TR`.
-- **Every screen, elsewhere:** `:platform:runClientGameTest -PsbuCritique=<GUI scale>` takes these too:
+- **Every screen, elsewhere:** `:platform:runClientGameTest -PsbuCritique=<GUI scale>` (`CritiqueSheets`, our pages in `CritiquePages`) takes these too:
   `-PsbuWindow=3440x1440` (any size), `-PsbuEverything` (every feature on, every card on the HUD) and
   `-PsbuLanguage=de_de`. It fails when a feature failed; look at the pictures for the rest.
+  What our features draw beside and on SkyBlock's menus is in it too (`panel-*` and twelve `tip-*` pictures): the sample menus
+  stand in `platform/src/gametest/resources/critique/menus.txt`, so a new panel gets its menu there. The log has one
+  `CRITIQUE` line for each picture with what was drawn; `NOTHING` means that no feature recognised the sample.
 - **Other mods:** `-PsbuMods=<folder>` with `-PsbuSlots`. The clicks on our cards show at once when another mod lies over
   them. Cards beside a menu are handed to JEI, REI and Reliable Recipe Viewer (`MenuExtras.around`), so their item lists keep off; a new kind of
   card beside menus belongs in that list.

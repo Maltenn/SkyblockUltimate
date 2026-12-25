@@ -101,7 +101,7 @@ public final class DianaGear implements Feature {
                 .happening(r -> r.get(CARD).isPresent() && !r.get(HudWidget.EXPANDED).orElse(false))
                 .content(r -> r.get(HudWidget.EXPANDED).orElse(false) ? Element.EMPTY
                         : r.get(CARD).map(DianaGearCard::render).orElse(Element.EMPTY))
-                .preview(CARD, new DianaGearCard("Golden Fleece", "~+12.4% · 15M")).build()));
+                .preview(CARD, new DianaGearCard("Golden Fleece", "+12.4% · 15M")).build()));
         var panels = ctx.service(MenuPanels.class);
         ctx.own(panels.add(ctx.featureId(), this::contents));
         ctx.own(panels.addHover(ctx.featureId(), (menu, item, shift) -> settings.get(HOVER) && visible()
@@ -417,10 +417,10 @@ public final class DianaGear implements Feature {
         String note = "";
         if (cloak != null && cloak.mythos() && book.mythos() != null && !book.owns("GOLDEN_FLEECE")
                 && !cloak.id().equals("UNKNOWN") && !hide.contains("GOLDEN_FLEECE") && (cloak.mf() == null || cloak.tracking() == null))
-            note = "Golden Fleece not ranked: takes your Mythos set from " + book.mythos() + " to " + (book.mythos() - 1);
+            note = "Golden Fleece not compared: Mythos set drops from " + book.mythos() + " to " + (book.mythos() - 1);
         if (note.isEmpty() && cloak != null && !cloak.id().equals("EMPTY") && !book.owns("GOLDEN_FLEECE")
                 && !cloak.id().equals("UNKNOWN") && !hide.contains("GOLDEN_FLEECE") && (cloak.mf() == null || cloak.tracking() == null))
-            note = "Golden Fleece not ranked: your cloak's bonus is unknown";
+            note = "Golden Fleece not compared: cloak bonus not read";
         if (note.isEmpty() && helmet != null && !helmet.id().equals("EMPTY") && !book.owns("CROWN_OF_GREED")
                 && !helmet.id().equals("UNKNOWN") && !hide.contains("CROWN_OF_GREED") && (helmet.mf() == null || helmet.tracking() == null))
             note = "Crown of Greed not ranked: your helmet's bonus is unknown";
@@ -442,7 +442,7 @@ public final class DianaGear implements Feature {
                     };
                     if (!id.isEmpty()) hovers.put(name, DianaGearCard.perk(name, id, p.mf().intValue()));
                 } else if (p.mf() > 0) hovers.put(p.name(), Ui.card("Diana gear",
-                        Ui.row("Flat Bonuses", "+" + DianaGearCard.number(p.mf()) + " · menu")));
+                        Ui.row("Flat Bonuses", "+" + DianaGearCard.number(p.mf()))));
                 continue;
             }
             String slot = DianaGearTable.DATA.containsKey(p.id()) ? DianaGearTable.DATA.get(p.id()).getFirst().slot()

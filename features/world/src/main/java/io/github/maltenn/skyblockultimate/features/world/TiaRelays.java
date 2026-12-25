@@ -105,7 +105,7 @@ public final class TiaRelays implements Feature {
 
     private static Element card(int n) {
         var stop = ROUTE.get(n - 1);
-        return Ui.card("Relay " + n + " of 9 · " + stop.name(), Ui.line(stop.hint()));
+        return Ui.card(Ui.header("Relay " + n + "/9", Ui.value(stop.name())), List.of(Ui.line(stop.hint())));
     }
 
     private Stop stop() { return ROUTE.get(step - 1); }

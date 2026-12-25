@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.core.setting.StyleCatalog.Slider;
 import io.github.maltenn.skyblockultimate.core.setting.StyleCatalog.Toggle;
 import io.github.maltenn.skyblockultimate.core.setting.StyleCatalog.View;
 import io.github.maltenn.skyblockultimate.core.ui.AlphaPainter;
+import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.Painter;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
@@ -41,6 +42,8 @@ final class TourPanel {
     private static final float SEGMENT = 15;
     private static final float SLIDER = 18;
     private static final float TOGGLE = 14;
+    /** Half a switch: room for ON or OFF. */
+    private static final float HALF = 20;
     private static final float NAME = 12;
     private static final float LEAST_PICTURE = 17;
     private static final float MOST_PICTURE = 64;
@@ -63,6 +66,8 @@ final class TourPanel {
     private boolean keyboard;
     private int dragging = -1;
     private float gap = GAP;
+    /** Too little room even so: the colours stand beside their label, without names. */
+    private boolean tight;
     private float scroll;
     private float most;
     private Rect area = Rect.EMPTY;
@@ -148,7 +153,14 @@ final class TourPanel {
         return !control.name().equals("Style");
     }
 
-    private static float height(Control control, float width, float tile) {
+    private boolean beside(Control control) {
+        return tight && picture(control).equals("accent");
+    }
+
+    private float height(Control control, float width, float tile) {
+        if (beside(control)) {
+            return LEAST_PICTURE;
+        }
         return switch (control) {
             case Slider slider -> SLIDER;
             case Toggle toggle -> TOGGLE;
@@ -173,12 +185,14 @@ final class TourPanel {
     private float fit(float width, float room) {
         float tile = MOST_PICTURE;
         gap = GAP;
+        tight = false;
         while (tile > LEAST_PICTURE && total(width, tile, gap) > room) {
             tile -= 1;
         }
         while (gap > LEAST_GAP && total(width, tile, gap) > room) {
             gap -= 1;
         }
+        tight = total(width, tile, gap) > room;
         return tile;
     }
 
@@ -224,6 +238,12 @@ final class TourPanel {
             }
             y += tall + gap;
         }
+        if (scroll < most) {
+            // More below: the last row fades out instead of ending in a cut.
+            int flat = theme.color(ThemeTokens.SURFACE) & 0xFFFFFF;
+            out.fillGradient(where.x() - 3, where.bottom() - 10, where.width() + 6, 12, 0, flat, flat | 0x80000000, 0.5f,
+                    flat | 0xFF000000);
+        }
         out.popClip();
         if (most > 0) {
             float track = where.height();
@@ -240,12 +260,17 @@ final class TourPanel {
         List<String> names = names(control);
         String picture = picture(control);
         float y = box.y();
-        if (labelled(control)) {
+        boolean beside = beside(control);
+        if (beside) {
+            out.text(control.name(), box.x(), y + 4, TextStyle.CAPTION, theme.color(ThemeTokens.TEXT_MUTED), TextShadow.NONE);
+            float from = Math.round(caption(control.name())) + 8;
+            box = new Rect(box.x() + from, y, box.width() - from, box.height());
+        } else if (labelled(control)) {
             out.text(control.name(), box.x(), y, TextStyle.CAPTION, theme.color(ThemeTokens.TEXT_MUTED), TextShadow.NONE);
             y += LABEL;
         }
-        int columns = columns(names, picture, box.width());
-        float each = picture.isEmpty() ? SEGMENT : tile + NAME;
+        int columns = beside ? names.size() : columns(names, picture, box.width());
+        float each = beside ? LEAST_PICTURE : picture.isEmpty() ? SEGMENT : tile + NAME;
         int on = control instanceof Choice choice ? chosen(choice) : view;
         int hit = -1;
         for (int i = 0; i < names.size(); i++) {
@@ -260,7 +285,7 @@ final class TourPanel {
             if (live) {
                 spots.add(new Spot(r, index, i));
             }
-            option(out, base, graphics, theme, names.get(i), picture,
+            option(out, base, graphics, theme, beside ? "" : names.get(i), picture,
                     control instanceof Choice choice ? choice.options().get(i).values() : Map.of(), r, i == on, hover, live);
         }
         return hit;
@@ -271,14 +296,17 @@ final class TourPanel {
         TextStyle style = TextStyle.CAPTION;
         float tx = Math.round(r.x() + (r.width() - MEASURE.width(name, style)) / 2);
         if (picture.isEmpty()) {
-            float top = Surfaces.control(out, theme, on ? Surfaces.Kind.ACCENT : Surfaces.Kind.RAISED, r.x(), r.y(), r.width(),
-                    r.height(), 1, 0, theme.color(on ? ThemeTokens.ACCENT : hover ? ThemeTokens.SURFACE_HOVER
-                            : ThemeTokens.SURFACE_RAISED));
-            out.text(name, tx, top + 4, style, theme.color(on ? ThemeTokens.TEXT_ON_ACCENT : hover ? ThemeTokens.TEXT
-                    : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
+            // As in the settings: the chosen one is lit, accent stays for the one main button.
+            out.strokeRect(r.x() - 1, r.y() - 1, r.width() + 2, r.height() + 2, 1, 0, theme.color(ThemeTokens.PIXEL_OUTLINE));
+            Surfaces.fill(out, theme, on ? Surfaces.Kind.SELECTED : Surfaces.Kind.SUNKEN, r.x(), r.y(), r.width(), r.height(), 0,
+                    theme.color(on ? ThemeTokens.SURFACE_SELECTED : ThemeTokens.SURFACE_SUNKEN) | 0xFF000000);
+            TextStyle word = on ? TextStyle.CHIP : style;
+            out.text(name, Math.round(r.x() + (r.width() - MEASURE.width(name, word)) / 2), r.y() + 4, word,
+                    theme.color(on ? ThemeTokens.TEXT : hover ? ThemeTokens.TEXT_SECONDARY : ThemeTokens.TEXT_MUTED),
+                    TextShadow.NONE);
             return;
         }
-        float well = r.height() - NAME;
+        float well = name.isEmpty() ? r.height() : r.height() - NAME;
         out.strokeRect(r.x() - 1, r.y() - 1, r.width() + 2, well + 2, 1, 0,
                 theme.color(on ? ThemeTokens.ACCENT : ThemeTokens.PIXEL_OUTLINE));
         out.fillRect(r.x(), r.y(), r.width(), well, 0, theme.color(ThemeTokens.SURFACE_SUNKEN) | 0xFF000000);
@@ -328,8 +356,10 @@ final class TourPanel {
         float share = (value - slider.min()) / (float) (slider.max() - slider.min());
         float knob = Math.round(track.x() + (track.width() - 6) * share);
         out.fillRect(track.x(), track.y(), knob - track.x() + 2, track.height(), 0, theme.color(ThemeTokens.ACCENT));
-        Surfaces.control(out, theme, Surfaces.Kind.RAISED, knob, track.y() - 3, 6, 10, 1, 0,
-                theme.color(lit ? ThemeTokens.SURFACE_HOVER : ThemeTokens.SURFACE_SELECTED) | 0xFF000000);
+        // The settings' light handle.
+        out.strokeRect(knob - 1, track.y() - 4, 8, 12, 1, 0, theme.color(ThemeTokens.PIXEL_OUTLINE));
+        out.fillRect(knob, track.y() - 3, 6, 10, 0, lit ? 0xFFF4F4FF : 0xFFD9DAF5);
+        Surfaces.bevel(out, theme, knob, track.y() - 3, 6, 10, false);
     }
 
     private long number(Slider slider) {
@@ -347,17 +377,20 @@ final class TourPanel {
         }
         out.text(toggle.name(), box.x(), box.y() + 3, TextStyle.CAPTION,
                 theme.color(hover ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
-        String word = on ? "On" : "Off";
-        float x = box.right() - 24;
-        out.text(word, x - 5 - caption(word), box.y() + 3, TextStyle.CAPTION,
-                theme.color(on ? ThemeTokens.ACCENT_TEXT : ThemeTokens.TEXT_MUTED), TextShadow.NONE);
-        out.strokeRect(x - 1, box.y() + 1, 26, 12, 1, 0, theme.color(ThemeTokens.PIXEL_OUTLINE));
-        out.fillRect(x, box.y() + 2, 24, 10, 0,
-                theme.color(on ? ThemeTokens.ACCENT : ThemeTokens.SURFACE_SUNKEN) | 0xFF000000);
-        float knob = on ? x + 14 : x;
-        int face = (on ? theme.color(ThemeTokens.KNOB_ON) : theme.color(ThemeTokens.TEXT_MUTED)) | 0xFF000000;
-        out.fillRect(knob, box.y() + 2, 10, 10, 0, face);
-        out.fillRect(knob, box.y() + 10, 10, 2, 0, Colors.mix(face, 0xFF000000, 0.3f));
+        // The settings screen's switch: ON and OFF side by side, the one in force raised.
+        float x = box.right() - 2 * HALF - 3;
+        out.strokeRect(x - 1, box.y(), 2 * HALF + 4, 14, 1, 0, theme.color(ThemeTokens.PIXEL_OUTLINE));
+        out.fillRect(x, box.y() + 1, 2 * HALF + 2, 12, 0, theme.color(ThemeTokens.SURFACE_SUNKEN) | 0xFF000000);
+        float face = on ? x : x + HALF + 2;
+        out.fillRect(face, box.y() + 1, HALF, 12, 0,
+                theme.color(on ? ThemeTokens.ACCENT : ThemeTokens.SURFACE_SELECTED) | 0xFF000000);
+        Surfaces.bevel(out, theme, face, box.y() + 1, HALF, 12, false);
+        half(out, theme, "ON", x, box.y() + 3, on ? ThemeTokens.TEXT_ON_ACCENT : ThemeTokens.TEXT_MUTED);
+        half(out, theme, "OFF", x + HALF + 2, box.y() + 3, on ? ThemeTokens.TEXT_MUTED : ThemeTokens.TEXT);
+    }
+
+    private static void half(Painter out, Theme theme, String word, float x, float y, ColorRef color) {
+        out.text(word, Math.round(x + (HALF - caption(word)) / 2), y, TextStyle.CAPTION, theme.color(color), TextShadow.NONE);
     }
 
     // ---- input ----------------------------------------------------------------------------------

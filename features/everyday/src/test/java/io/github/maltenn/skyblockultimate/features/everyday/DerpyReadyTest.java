@@ -86,7 +86,7 @@ class DerpyReadyTest {
         assertEquals(1, said().size(), "once, also after a warp");
         left(3600);
         assertEquals(2, said().size());
-        assertTrue(said().get(1).contains("may be 4x in 1h 00m · 1 auction still open"), said().toString());
+        assertTrue(said().get(1).contains("may be 4x in 1h 0m · 1 auction still open"), said().toString());
         warp("mini3");
         left(60);
         assertEquals(2, said().size());

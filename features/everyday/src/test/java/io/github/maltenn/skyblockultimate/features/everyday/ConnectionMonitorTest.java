@@ -60,7 +60,7 @@ class ConnectionMonitorTest {
         assertEquals("slow_server", values.get(STATE).orElseThrow());
         String hud = content(values).toString();
         assertTrue(hud.contains(Ui.row("Server", "10.0 TPS", Tone.WARNING).toString()));
-        assertTrue(hud.contains(Ui.row("Ping", "550 ms from tab list", Tone.DANGER).toString()));
+        assertTrue(hud.contains(Ui.value("550 ms from tab list", Tone.DANGER).toString()));
         run(16, 10, 550);
         assertEquals(List.of("connection.server_lag", "connection.high_ping"), events);
         assertTrue(game.alerts().stream().anyMatch(a -> a.contains("Slow server: 10.0 of 20 TPS")));

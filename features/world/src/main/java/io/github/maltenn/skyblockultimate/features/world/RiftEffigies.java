@@ -311,7 +311,7 @@ public final class RiftEffigies implements Feature {
     }
 
     private static String time(long seconds) {
-        return TimeText.padded(seconds / 60) + ":" + TimeText.padded(seconds % 60);
+        return TimeText.clock(seconds);
     }
 
     private void marker(List<Shape> markers, Slot slot, Row row) {
@@ -360,19 +360,21 @@ public final class RiftEffigies implements Feature {
         boolean seen = reader.get(VIEW).stream().flatMap(v -> v.rows().stream()).anyMatch(row -> row.state() != State.UNKNOWN);
         reader.get(VIEW).ifPresent(snapshot -> {
             int index = 0;
+            var unseen = new java.util.StringJoiner(" ");
             for (Row row : snapshot.rows()) {
                 String name = "#" + ++index;
-                rows.add(switch (row.state()) {
-                    case STANDING -> Ui.row(name, "Break", Tone.DANGER);
-                    case BROKEN -> Ui.row(name, "back " + row.left(), Tone.ACCENT);
-                    case DUE -> Ui.row(name, "May be back", Tone.WARNING);
-                    case UNKNOWN -> Ui.row(name, "Not seen", Tone.NEUTRAL);
-                });
+                switch (row.state()) {
+                    case STANDING -> rows.add(Ui.row(name, "Break", Tone.WARNING));
+                    case BROKEN -> rows.add(Ui.row(name, "Back " + row.left()));
+                    case DUE -> rows.add(Ui.row(name, "May be back"));
+                    case UNKNOWN -> unseen.add(name);
+                }
             }
-            if (reader.get(KNOWN).orElse(0L) < 6) rows.add(Ui.hint("Walk near the effigies to learn them"));
+            if (!seen) rows.add(Ui.hint("Walk near the effigies"));
+            else if (unseen.length() > 0) rows.add(Ui.row("Not seen", unseen.toString()));
             if (snapshot.reset()) rows.add(Ui.hint("New server: look at them again"));
         });
-        return Ui.card(Ui.header("Effigies", Ui.value(seen ? count + "/6 standing" : "none seen yet",
-                !seen ? Tone.NEUTRAL : count > 0 ? Tone.DANGER : Tone.SUCCESS)), rows);
+        return Ui.card(Ui.header("Effigies", Ui.value(seen ? count + "/6 standing" : "None seen yet",
+                !seen ? Tone.NEUTRAL : count > 0 ? Tone.WARNING : Tone.SUCCESS)), rows);
     }
 }

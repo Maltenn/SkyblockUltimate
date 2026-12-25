@@ -84,7 +84,7 @@ record ShardCard(List<Row> rows, Long lifetime, long highlightUntil, InstantSour
         var coins = reader.get(COINS);
         var all = reader.get(HUNT_COINS);
         String partial = reader.get(UNPRICED).orElse(0L) > 0 ? "+" : "";
-        Element trailing = all.isPresent() ? Ui.value(WoodCard.number(all.get()) + partial + " coins", Tone.SUCCESS) : Ui.value(count + " shards");
+        Element trailing = Ui.value(all.isPresent() ? WoodCard.number(all.get()) + partial + " coins" : count + " shards");
         lines.add(Ui.row("This session", count + " shards" + reader.get(RATE).map(r -> " · " + rate(r)).orElse("")));
         String newest = reader.get(LAST).orElse("");
         boolean fresh = card.clock.millis() < card.highlightUntil;
@@ -95,7 +95,7 @@ record ShardCard(List<Row> rows, Long lifetime, long highlightUntil, InstantSour
             String text = "×" + WoodCard.number(row.count);
             if (coins.isPresent()) text += " · " + compact(row.coins);
             if (details && row.hourly != null) text += " · " + rate(row.hourly);
-            lines.add(Ui.row(row.name, text, fresh && newest.equals(row.name) ? Tone.ACCENT : Tone.NEUTRAL));
+            lines.add(Ui.row(row.name, text, fresh && newest.equals(row.name) ? Tone.SUCCESS : Tone.NEUTRAL));
         }
         long others = reader.get(ITEM_COUNT).orElse(0L);
         if (others > 0) {

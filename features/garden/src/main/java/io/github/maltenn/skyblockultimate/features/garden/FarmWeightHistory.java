@@ -86,7 +86,7 @@ final class FarmWeightHistory {
 
     List<String> recent() {
         if (recent == null) recent = closes.descendingMap().entrySet().stream().limit(7)
-                .map(e -> e.getKey() + "  " + BigDecimal.valueOf(e.getValue(), 2)).toList();
+                .map(e -> e.getKey() + "  " + FarmWeightCard.format(BigDecimal.valueOf(e.getValue(), 2))).toList();
         return recent;
     }
 }

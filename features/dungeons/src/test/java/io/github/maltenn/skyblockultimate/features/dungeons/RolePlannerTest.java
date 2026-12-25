@@ -94,7 +94,7 @@ class RolePlannerTest {
         room(Kind.UNOPENED, State.UNOPENED, 4);
         edges.put(6, Edge.BLOOD);
         key = false;
-        assertEquals("Key room: next · 3 doors", at(SpeedrunRole.RUSH, 0));
+        assertEquals("Go to the key room · 3 doors", at(SpeedrunRole.RUSH, 0));
         assertEquals("Clear this room for the key", at(SpeedrunRole.RUSH, 3));
         names.put(3, "Market");
         assertEquals("Clear Market for the key", at(SpeedrunRole.RUSH, 3));

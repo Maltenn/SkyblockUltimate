@@ -26,6 +26,7 @@ import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.input.Key;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Button;
+import io.github.maltenn.skyblockultimate.core.ui.widget.CloseButton;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Dropdown;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Role;
@@ -47,7 +48,7 @@ import java.util.function.Supplier;
  * nobody changes are never written again.
  */
 @SuppressWarnings("this-escape")
-public final class StudioPage extends Component {
+public final class StudioPage extends Component implements CloseButton.Host {
     static final float MAX_W = 560, MAX_H = 320, PAD = 8, LIST_W = 140, FOOT = 18, WELL = 62;
 
     /** What only the game can do. */
@@ -73,8 +74,6 @@ public final class StudioPage extends Component {
         default String soundNote() {
             return "";
         }
-
-        void close();
     }
 
     /** What the page still knows when it is opened again: where it was, and what could not be saved yet. */
@@ -95,7 +94,7 @@ public final class StudioPage extends Component {
     private final Memory memory;
 
     private final Segmented tabs;
-    private final Button done;
+    private final CloseButton close = adopt(new CloseButton());
     private final Rows list = adopt(new Rows("List", 18, this::select, ignored -> focusForm(), false));
     private final Button create = adopt(new Button("New", this::examples));
     private final Rows starts = adopt(new Rows("Start from an example", 27, ignored -> { }, this::start, true));
@@ -135,8 +134,12 @@ public final class StudioPage extends Component {
         meanwhile();
         tabs = adopt(new Segmented("Show", List.of("widgets", "rules"), v -> v.equals("rules") ? "Rules" : "Widgets",
                 memory.rules ? "rules" : "widgets", v -> tab(v.equals("rules"))));
-        done = adopt(new Button("Done", host::close));
         open();
+    }
+
+    @Override
+    public CloseButton closeButton() {
+        return close;
     }
 
     // ---- the entries ----------------------------------------------------------------------------
@@ -792,7 +795,7 @@ public final class StudioPage extends Component {
             cells.add(new Cell(keep(part("to", at), () -> new PlainField("Compare with", now.kind() == Kind.TEXT ? "Text" : now.kind() == Kind.TIME ? "Such as 5m" : "Number", now.to(), 200, text -> {
                 part(at, part(at).to(text));
                 changed();
-            }, this::commit)), 72));
+            }, this::commit).numbers(now.kind() == Kind.NUMBER)), 72));
         }
         if (parts.size() > 1) {
             cells.add(new Cell(keep("drop" + at, () -> new CrossButton("Remove this comparison", () -> {
@@ -1167,7 +1170,7 @@ public final class StudioPage extends Component {
         if (view == View.EXAMPLES) all.add(starts);
         else all.addAll(List.of(form, extra, delete));
         all.add(code);
-        all.add(done);
+        all.add(close);
         return all;
     }
 
@@ -1193,8 +1196,8 @@ public final class StudioPage extends Component {
         // At the smallest windows the fields need the room more than the names.
         float side = Math.clamp(Math.round(w * 0.302f), 90, (int) LIST_W);
         tabs.setBounds(Form.rect(x, top, side, 18), ctx);
-        done.setBounds(Form.rect(end - 44, top, 44, FOOT), ctx);
-        code.setBounds(Form.rect(end - 44 - 4 - 62, top, 62, FOOT), ctx);
+        float shut = close.place(sheet, top + FOOT / 2f, ctx);
+        code.setBounds(Form.rect(shut - 4 - 62, top, 62, FOOT), ctx);
         clipboard = ctx.clipboard();
         float body = top + 26;
         boolean alone = view == View.EXAMPLES && keys().isEmpty();
@@ -1254,17 +1257,16 @@ public final class StudioPage extends Component {
         for (Component child : children()) child.paint(out, ctx);
         if (view == View.PICK || view == View.SHARED) return;
         if (view == View.EXAMPLES) {
-            boolean say = !message.isEmpty();
-            Picker.text(out, ctx, say ? message : "Start from an example", tabs.bounds().right() + 10, done.bounds().y() + 5,
-                    code.bounds().x() - tabs.bounds().right() - 18,
-                    say ? TextStyle.CAPTION : TextStyle.TITLE, say ? ThemeTokens.WARNING : ThemeTokens.ACCENT_TEXT);
+            float x = tabs.bounds().right() + 10, room = code.bounds().x() - tabs.bounds().right() - 18;
+            if (!message.isEmpty()) Picker.lines(out, ctx, message, x, code.bounds().centerY(), room, ThemeTokens.WARNING);
+            else Picker.text(out, ctx, memory.rules ? "New rule" : "New widget", x, code.bounds().y() + 4, room, TextStyle.TITLE, ThemeTokens.ACCENT_TEXT);
             return;
         }
         if (widget != null) paintPreview(out, ctx, well, preview(), hidden());
         String say = message();
         if (!say.isEmpty()) {
             ColorRef color = !problem().isEmpty() ? ThemeTokens.WARNING : ThemeTokens.TEXT_MUTED;
-            Picker.text(out, ctx, say, right.x(), extra.bounds().y() + 5, extra.bounds().x() - 6 - right.x(), TextStyle.CAPTION, color);
+            Picker.lines(out, ctx, say, right.x(), extra.bounds().centerY(), extra.bounds().x() - 6 - right.x(), color);
         }
     }
 

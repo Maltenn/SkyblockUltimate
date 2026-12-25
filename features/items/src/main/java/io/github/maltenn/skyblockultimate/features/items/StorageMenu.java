@@ -232,7 +232,7 @@ final class StorageMenu implements ClientMenus.Model {
         }
         if (bag > 0) {
             if (!drawnRift) press(UNREAD, ACCESSORY_BAG);
-            pages.add(new ItemPages.Page(UNREAD, Kind.ACCESSORIES.label, (bag > 1 ? bag + " pages n" : "Page n") + "ever opened",
+            pages.add(new ItemPages.Page(UNREAD, Kind.ACCESSORIES.label, bag + " unopened",
                     Tone.NEUTRAL, 0, List.of(), Optional.empty(), drawnRift ? "Not from the Rift" : ""));
         }
         actions.put(VIEW, () -> view(false));

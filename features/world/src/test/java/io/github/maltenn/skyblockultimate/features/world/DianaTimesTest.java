@@ -135,7 +135,7 @@ class DianaTimesTest {
         now += 48000;
         tag("Sphinx", 32);
         kill(22000);
-        assertEquals("Sphinx 22.0s · first time · alive 1:10", values.get(MESSAGE).orElseThrow());
+        assertEquals("Sphinx 22.0s · first time · alive 1m 10s", values.get(MESSAGE).orElseThrow());
     }
 
     @Test

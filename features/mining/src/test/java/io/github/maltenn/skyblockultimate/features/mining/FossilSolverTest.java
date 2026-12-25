@@ -130,12 +130,12 @@ class FossilSolverTest {
         show(dug, charges);
         assertEquals("""
                 Fossil
-                Tusk 17% 1.2M
+                Tusk 17% · 1.2M
                 Webbed 17%
                 Clubbed 17%
                 +3 more
-                Charges 18 need 8
-                Finish 100%""", card());
+                Charges 18 · needs 8
+                Finish chance 100%""", card());
         assertEquals(204L, values.get(FossilSolver.PLACES).orElseThrow());
         while ((place & ~dug) != 0) {
             int next = best();
@@ -160,11 +160,11 @@ class FossilSolverTest {
     void saysWhenItCannotBeFinished() {
         open("Fossil Excavator");
         show(0, 8);
-        assertTrue(card().contains("Finish 1%"), card());
+        assertTrue(card().contains("Finish chance 1%"), card());
         int miss = java.util.stream.IntStream.range(0, 54).filter(i -> (place >> i & 1) == 0).findFirst().orElseThrow();
         show(1L << miss, 7);
         assertEquals(List.of(), marked(FossilSolver.BEST));
-        assertTrue(card().contains("Charges 7") && card().contains("Finish Not possible"), card());
+        assertTrue(card().contains("Charges 7") && card().contains("Finish chance None"), card());
         assertEquals(0L, values.get(FossilSolver.FINISH).orElseThrow());
         assertEquals(List.of(Map.of("charges", 7L, "needed", 8L)), lost);
         show(1L << miss, 7);
@@ -274,7 +274,7 @@ class FossilSolverTest {
         assertEquals(0, place >> best() & 1);
         assertTrue(card().contains("Fossil here 0%"), card());
         settings.set(FossilSolver.AVOID, false);
-        assertTrue(card().contains("need 7"), card());
+        assertTrue(card().contains("needs 7"), card());
     }
 
     /** The colours of the panes without a tooltip: brown is dirt, white fossil, black empty. */

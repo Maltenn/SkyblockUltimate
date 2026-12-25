@@ -198,7 +198,7 @@ public final class TrophyCollectionFeature implements Feature {
                         ? inventory.mark(item) : Optional.empty()));
         context.own(context.service(MenuPanels.class).add(owner, contents ->
                 settings.get(MENU_PANEL) && contents.menu().isPresent() && menus.relevant(contents.menu().get())
-                        ? TrophyMenus.panel(book, held, readThisOpen, settings.get(ROWS).intValue(), comparison)
+                        ? TrophyMenus.panel(book, held, settings.get(ROWS).intValue(), comparison)
                         : Element.EMPTY));
         context.own(context.service(Hud.class).add(widget()));
         var odger = new OdgerMark(context, values, clock);
@@ -459,7 +459,7 @@ public final class TrophyCollectionFeature implements Feature {
                 progress = v.get(ODGER_PROGRESS).orElse(progress);
             }
             rows.add(Ui.row(TrophyMenus.title(next) + " rank", progress + "/" + goal + " fish"));
-            rows.add(Ui.meter((float) progress / goal, Tone.INFO));
+            rows.add(Ui.meter((float) progress / goal));
             String masks = v.get(TIER_MASKS).orElse("");
             Rank target = Rank.valueOf(next.toUpperCase(Locale.ROOT));
             for (String name : v.get(NEXT_MISSING).orElse("").split(" · ")) {
@@ -473,7 +473,7 @@ public final class TrophyCollectionFeature implements Feature {
         long duplicates = v.get(DUPLICATES_HELD).orElse(0L);
         long keep = v.get(KEEP_HELD).orElse(0L);
         if (duplicates > 0 || keep > 0) {
-            rows.add(Ui.row("Odger", duplicates + " to fillet" + (keep > 0 ? " · keep " + keep : ""), Tone.INFO));
+            rows.add(Ui.row("Odger", duplicates + " to fillet" + (keep > 0 ? " · " + keep + " to keep" : "")));
         }
         if (!v.get(SYNCED).orElse(false) || v.get(STALE).orElse(false)) {
             rows.add(Ui.hint("Open Odger's Trophy Fish to sync"));

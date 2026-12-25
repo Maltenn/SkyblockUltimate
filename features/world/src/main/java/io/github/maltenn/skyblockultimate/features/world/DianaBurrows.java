@@ -875,7 +875,7 @@ public final class DianaBurrows implements Feature {
     private Element card(ValueReader reader) {
         var rows = new ArrayList<Element>();
         long blocks = reader.get(DISTANCE).orElse(Long.MAX_VALUE);
-        Tone tone = blocks <= 4 ? Tone.SUCCESS : Tone.ACCENT;
+        Tone tone = blocks <= 4 ? Tone.SUCCESS : Tone.NEUTRAL;
         reader.get(NEXT).ifPresent(value -> {
             String suffix = settings.get(CHAIN_STEP) && reader.get(CHAIN_NEXT_STEP).isPresent()
                     ? " " + reader.get(CHAIN_NEXT_STEP).orElseThrow() + "/" + reader.get(CHAIN_NEXT_LENGTH).orElseThrow() : "";
@@ -884,8 +884,8 @@ public final class DianaBurrows implements Feature {
         });
         reader.get(ROUTE_WARP).ifPresent(id -> rows.add(Ui.row("Warp", "/warp " + id, Tone.SUCCESS)));
         reader.get(ROUTE_STOPS).ifPresent(n -> rows.add(Ui.row("Route",
-                n + " stops · " + reader.get(ROUTE_SECONDS).map(s -> s + " s")
-                        .orElseGet(() -> reader.get(ROUTE_LENGTH).orElse(0L) + " m"), tone)));
+                n + " stops · " + reader.get(ROUTE_SECONDS).map(TimeText::clock)
+                        .orElseGet(() -> reader.get(ROUTE_LENGTH).orElse(0L) + " m"))));
         long starts = reader.get(START).orElse(0L);
         long mobs = reader.get(MOB).orElse(0L);
         long treasures = reader.get(TREASURE).orElse(0L);
@@ -895,10 +895,10 @@ public final class DianaBurrows implements Feature {
         if (mobs > 0) counts.add(mobs + " Mob");
         if (treasures > 0) counts.add(treasures + " Treasure");
         if (unknown > 0) counts.add(unknown + " Burrow");
-        if (counts.length() > 0) rows.add(Ui.row("", counts.toString(), tone));
-        reader.get(CHAINS_ACTIVE).ifPresent(n -> rows.add(Ui.row("Chains", n + "/" + BurrowChains.MAX_CHAINS, tone)));
+        if (counts.length() > 0) rows.add(Ui.row("Found", counts.toString()));
+        reader.get(CHAINS_ACTIVE).ifPresent(n -> rows.add(Ui.row("Chains", n + "/" + BurrowChains.MAX_CHAINS)));
         reader.get(CAST_FROM).ifPresent(place -> rows.add(Ui.row("New burrow",
-                place.equals(SpadeAdvice.HERE) ? "cast here" : "cast from /warp " + place, Tone.SUCCESS)));
+                place.equals(SpadeAdvice.HERE) ? "Cast here" : "Cast from /warp " + place, Tone.SUCCESS)));
         if (!hint.isEmpty()) rows.add(Ui.hint(hint));
         return Ui.card("Burrows", rows.toArray(Element[]::new));
     }

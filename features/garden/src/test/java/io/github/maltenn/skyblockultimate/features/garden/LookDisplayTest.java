@@ -8,7 +8,6 @@ import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
-import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -84,8 +83,8 @@ class LookDisplayTest {
         assertEquals((double) (rotation.yaw() - 90), values.get(AXIS_OFFSET).orElseThrow());
         assertTrue(values.get(SHOWN).orElseThrow());
         String card = content(values).toString();
-        for (String row : List.of(Ui.row("Yaw", "88.12°").toString(), Ui.row("Pitch", "-58.50°").toString(),
-                Ui.chip("W", Tone.INFO).toString(), Ui.row("Off straight by", "-1.88°").toString())) {
+        for (String row : List.of(Ui.itemRow("compass", "Yaw", "88.12° · W").toString(),
+                Ui.row("Pitch", "−58.50°").toString(), Ui.row("Off straight by", "−1.88°").toString())) {
             assertTrue(card.contains(row), row);
         }
     }
@@ -99,7 +98,7 @@ class LookDisplayTest {
         settings.set(DECIMALS, 0L);
         assertEquals("88", values.get(YAW_TEXT).orElseThrow());
         assertEquals("-59", values.get(PITCH_TEXT).orElseThrow());
-        assertTrue(content(values).toString().contains(Ui.row("Off straight by", "-2°").toString()));
+        assertTrue(content(values).toString().contains(Ui.row("Off straight by", "−2°").toString()));
     }
 
     @Test
@@ -181,7 +180,7 @@ class LookDisplayTest {
     @Test
     void preview() {
         String card = content(widget().previewReader()).toString();
-        assertTrue(card.contains(Ui.row("Yaw", "90.00°").toString()));
-        assertTrue(card.contains(Ui.row("Pitch", "-58.50°").toString()));
+        assertTrue(card.contains(Ui.itemRow("compass", "Yaw", "90.00° · W").toString()));
+        assertTrue(card.contains(Ui.row("Pitch", "−58.50°").toString()));
     }
 }

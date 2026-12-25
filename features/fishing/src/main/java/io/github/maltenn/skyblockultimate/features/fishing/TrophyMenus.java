@@ -143,7 +143,7 @@ final class TrophyMenus {
         return Ui.row(name, spans);
     }
 
-    static Element panel(TrophyCollection book, TrophyInventory.Totals held, boolean synced, int limit,
+    static Element panel(TrophyCollection book, TrophyInventory.Totals held, int limit,
                          Progress comparison) {
         List<Element> rows = new ArrayList<>();
         Rank next = book.next();
@@ -152,17 +152,16 @@ final class TrophyMenus {
             long progress = comparison != null && comparison.rank() == next
                     ? comparison.caught() : book.progress(next);
             rows.add(Ui.row("Next", title(next.key()) + " " + progress + "/" + book.goal(next)));
-            rows.add(Ui.meter((float) progress / book.goal(next), Tone.INFO));
+            rows.add(Ui.meter((float) progress / book.goal(next)));
             rows.add(Ui.row("Missing", missing(book, next, limit)));
         }
         book.pity().ifPresent(p -> rows.add(Ui.row("Next pity", p.display())));
-        rows.add(Ui.row("Fillet", held.fillet() + " fish → " + String.format(Locale.US, "%,d", held.magma())
+        if (held.fillet() > 0) rows.add(Ui.row("Fillet", held.fillet() + " fish → " + String.format(Locale.US, "%,d", held.magma())
                 + " Magmafish" + TrophyInventory.estimate(held.coins(), 1)));
-        held.bait().forEach((fish, n) -> rows.add(Ui.hint("Keep " + n + " " + fish + " (bait) – move to storage first")));
-        if (held.sell() > 0) rows.add(Ui.row("Store before filleting", held.sell() + " to sell on AH", Tone.WARNING));
-        if (synced) rows.add(Ui.hint("Synced from Odger"));
+        held.bait().forEach((fish, n) -> rows.add(Ui.hint("Keep " + n + " " + fish + " for bait, store it first")));
+        if (held.sell() > 0) rows.add(Ui.row("Store before filleting", held.sell() + " to auction", Tone.WARNING));
         if (comparison != null && comparison.mismatch(book)) rows.add(Ui.chip("Odger counts differently", Tone.WARNING));
         for (Fish fish : TrophyCatalog.all()) rows.add(row(fish.name(), mask(book, fish), next));
-        return Ui.card(Ui.header("Trophy collection", Ui.value(book.cells() + "/72")), rows);
+        return Ui.card(Ui.header("Trophy Fish", Ui.value(book.cells() + "/72 tiers")), rows);
     }
 }

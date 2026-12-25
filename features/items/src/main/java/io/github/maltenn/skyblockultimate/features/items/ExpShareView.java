@@ -114,8 +114,7 @@ record ExpShareView(List<Row> rows, List<String> missing, boolean kuudra) {
                 case MAXED -> menu ? rate(row.tenths) : "Maxed";
                 case EARNING -> !menu && row.flow.perHour() > 0 ? row.flow.rate() + " XP/h" : rate(row.tenths);
             };
-            lines.add(Ui.row(pet.name() + " " + pet.level(), status,
-                    row.state == State.EARNING ? Tone.ACCENT : Tone.NEUTRAL));
+            lines.add(Ui.row(pet.name() + " Lvl " + pet.level(), status));
             rates |= row.state == State.EARNING || menu && row.state == State.MAXED;
             if ((menu || details) && row.state == State.EARNING) flow(lines, row, menu);
             if (!menu) continue;

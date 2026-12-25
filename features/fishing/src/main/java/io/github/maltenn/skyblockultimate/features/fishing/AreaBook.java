@@ -91,7 +91,7 @@ record AreaBook(Tracker tracker) {
     private String summary(Drop drop) {
         long count = Math.round(tracker.total("drop." + drop.key()));
         String item = drop.item().equals("Radioactive Vial") ? "Vial" : drop.item();
-        String chance = drop.chance() < 0 ? "" : " (listed " + BigDecimal.valueOf(drop.chance()).stripTrailingZeros() + "%)";
+        String chance = drop.chance() < 0 ? "" : " · " + BigDecimal.valueOf(drop.chance()).stripTrailingZeros().toPlainString() + "% chance";
         OptionalDouble rate = rate(drop);
         long dry = dropSince(drop);
         String observed = "none in " + dry;
@@ -115,7 +115,7 @@ record AreaBook(Tracker tracker) {
         String drops = area.drops().stream().max(Comparator.comparingDouble(this::sources))
                 .map(this::summary).orElse("");
         String hint = last().map(s -> "Last " + s.name() + " · " + Math.round(tracker.total(s.counter())) + " caught"
-                + " · one every " + Math.round(average(s.key()).orElse(0)) + " catches").orElse("");
+                + " · 1 per " + Math.round(average(s.key()).orElse(0)) + " catches").orElse("");
         return new Rows(text.toString(), warning, drops, text.length() == 0 ? "Counts start with your next catch" : hint);
     }
 }

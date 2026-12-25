@@ -157,7 +157,7 @@ final class IchorPools {
         int argb = seen.inside ? seen.color >>> 25 << 24 | seen.color & 0xFFFFFF : seen.color;
         for (Pool pool : seen.pools) {
             picture.addAll(ring.lines(pool.centre, argb));
-            picture.add(new Shape.Label(pool.centre.add(0, 1.5, 0), "Ichor " + (pool.ends - now + 999) / 1000 + "s",
+            picture.add(new Shape.Label(pool.centre.add(0, 1.5, 0), "Ichor · " + (pool.ends - now + 999) / 1000 + "s",
                     seen.color, false, false));
         }
         shapes.set(picture);

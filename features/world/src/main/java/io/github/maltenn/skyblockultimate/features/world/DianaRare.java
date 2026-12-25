@@ -583,26 +583,25 @@ public final class DianaRare implements Feature {
             case OTHER -> "Not yours";
         };
         var rows = new ArrayList<Element>();
-        rows.add(Ui.row("", s.kind.word, tone));
         if (s.outcome != null) {
             rows.add(Ui.row("Result", switch (s.outcome) {
                 case KILLED -> "Killed";
                 case GONE -> "Gone";
                 case LEFT -> "Left behind";
                 case RESET -> "Reset";
-            }, tone));
+            }, TimeText.plain(tone)));
         } else if (reader.get(DISTANCE).isEmpty()) {
             rows.add(Ui.hint("Waiting for mob"));
         } else {
             Long share = reader.get(PROGRESS).filter(p -> p > 0).orElse(null);
             // Your own share first while it is open, then the ones you wait for.
-            if (share != null && share < 100) rows.add(Ui.row("Loot share", "~" + share + "%", tone));
+            if (share != null && share < 100) rows.add(Ui.row("Loot share", "~" + share + "%"));
             reader.get(PARTY).ifPresent(p -> p.rows(rows));
             if (share != null && share == 100) rows.add(Ui.row("Loot share", "Likely safe", Tone.SUCCESS));
             reader.get(HEALTH).ifPresent(h -> rows.add(Ui.row("Health", hp(h, s.max), tone)));
-            rows.add(Ui.row("Distance", reader.get(DISTANCE).orElseThrow() + " m", tone));
+            rows.add(Ui.row("Distance", reader.get(DISTANCE).orElseThrow() + " m"));
         }
-        rows.add(Ui.hint(reader.get(OWN).orElse(0L) + " dug · " + reader.get(KILLS).orElse(0L) + " killed"));
-        return Ui.card(Ui.header("Rare mob", Ui.chip(chip, tone)), rows);
+        rows.add(Ui.hint(reader.get(OWN).orElse(0L) + " dug up · " + reader.get(KILLS).orElse(0L) + " killed"));
+        return Ui.card(Ui.header(TimeText.name(s.kind), Ui.chip(chip, tone)), rows);
     }
 }

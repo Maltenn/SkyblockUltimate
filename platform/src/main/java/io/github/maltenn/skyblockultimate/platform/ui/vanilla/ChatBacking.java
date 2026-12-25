@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform.ui.vanilla;
 
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
@@ -7,6 +8,7 @@ import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextEdge;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
+import io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost;
 import java.util.function.IntSupplier;
 import java.util.function.IntUnaryOperator;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -55,6 +57,9 @@ public final class ChatBacking {
     private static boolean sheetDrawn;
     private static float backgroundOpacity = 0.5f;
     private static long chips;
+    /** The closed chat's lines as last drawn, in GUI pixels, and when. */
+    private static Rect shown;
+    private static long linesAt;
 
     private ChatBacking() {
     }
@@ -164,6 +169,11 @@ public final class ChatBacking {
         sheetDrawn = false;
     }
 
+    /** Where the closed chat's lines are now, in GUI pixels, or null while none show. */
+    static Rect lines() {
+        return System.nanoTime() - linesAt < 100_000_000L ? shown : null;
+    }
+
     /** Merge chips drawn since the game started, for the game test. */
     public static long chips() {
         return chips;
@@ -220,6 +230,11 @@ public final class ChatBacking {
         if (graphics == null || alpha == 0 || bottom <= top) {
             return;
         }
+        float scale = ChatStyle.scale();
+        // Text starts 4 in; the chat may stand higher, over the health bar or the dialogue box.
+        shown = new Rect(0, (top - PAD_Y) * scale - NpcDialogueHost.closedChatLift(graphics.guiWidth()),
+                (width + PAD_RIGHT + 4) * scale, (bottom - top + 2 * PAD_Y) * scale);
+        linesAt = System.nanoTime();
         if (!ChatStyle.backed()) {
             VanillaStyle.drawn(VanillaStyle.Area.CHAT); // the lines carry their edge alone
             return;

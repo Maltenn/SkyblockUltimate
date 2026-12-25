@@ -1,11 +1,12 @@
 package io.github.maltenn.skyblockultimate.core.hud;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import java.util.Map;
 
 /**
  * The icon and tint of every HUD card ({@link CardLook}), in one list so they can be compared:
- * the thing the card is about, as an item a player knows, and no two cards that can be on screen
+ * the thing the card is about, as an item a player knows (our own coin where that is coins), and no two cards that can be on screen
  * together alike. HudCardsTest fails when a new card has none; the game test checks the items exist.
  */
 public final class CardIcons {
@@ -19,7 +20,7 @@ public final class CardIcons {
     }
 
     /** A card's icon; the player's own widgets share one, and the mod's own panels have none. */
-    static Icon of(Id widget) {
+    public static Icon of(Id widget) {
         return widget.value().startsWith("sbu.") ? null : ICONS.getOrDefault(widget.value(), OWN);
     }
 
@@ -60,7 +61,7 @@ public final class CardIcons {
             Map.entry("combat.kuudra_health", new Icon("minecraft:fire_charge", 0xFF7A4D)),
             Map.entry("combat.kuudra_poison", new Icon("minecraft:tipped_arrow", 0x7BE87B)),
             Map.entry("combat.kuudra_keys", new Icon("minecraft:tripwire_hook", 0xFFCA64)),
-            Map.entry("combat.kuudra_profit", new Icon("minecraft:gold_block", 0xFFCA64)),
+            Map.entry("combat.kuudra_profit", new Icon(Ui.COIN, 0xFFCA64)),
             Map.entry("combat.kuudra_supplies", new Icon("minecraft:barrel", 0xC98D4E)),
             Map.entry("combat.kuudra_priority", new Icon("minecraft:chest", 0xFFCA62)),
             Map.entry("combat.melon", new Icon("minecraft:glistering_melon_slice", 0xFF8A94)),
@@ -68,7 +69,7 @@ public final class CardIcons {
             Map.entry("combat.ragnarock", new Icon("minecraft:golden_axe", 0xFFB547)),
             Map.entry("combat.slayer", new Icon("minecraft:rotten_flesh", 0xFF8A94)),
             Map.entry("combat.slayer_best", new Icon("minecraft:clock", 0xF0C541)),
-            Map.entry("combat.slayer_profit", new Icon("minecraft:gold_nugget", 0xF0C541)),
+            Map.entry("combat.slayer_profit", new Icon(Ui.COIN, 0xFF8A94)),
             Map.entry("combat.slayer_rewards", new Icon("minecraft:chest", 0xC98D4E)),
             Map.entry("combat.special_mobs", new Icon("minecraft:amethyst_shard", 0xB58CFF)),
             Map.entry("combat.stacks", new Icon("minecraft:netherite_chestplate", 0xA78BFF)),
@@ -104,8 +105,8 @@ public final class CardIcons {
             Map.entry("dungeons.simon_says", new Icon("minecraft:sea_lantern", 0x8FE6FF)),
             Map.entry("dungeons.splits", new Icon("minecraft:recovery_compass", 0x8FE6FF)),
             Map.entry("dungeons.spring_boots", new Icon("minecraft:chainmail_boots", 0x7AA2F7)),
-            Map.entry("dungeons.starred", new Icon("minecraft:nether_star", 0xFFB547)),
-            Map.entry("dungeons.teammates", new Icon("minecraft:shield", 0x7AA7FF)),
+            Map.entry("dungeons.starred", new Icon("minecraft:zombie_head", 0xFFB547)),
+            Map.entry("dungeons.teammates", new Icon("minecraft:diamond_helmet", 0x7AA7FF)),
             Map.entry("dungeons.teleport_maze", new Icon("minecraft:end_portal_frame", 0x5FD58A)),
             Map.entry("dungeons.term_times", new Icon("minecraft:command_block", 0xFFB547)),
             Map.entry("dungeons.terminal_hud", new Icon("minecraft:lever", 0xE0AF68)),
@@ -117,12 +118,12 @@ public final class CardIcons {
             Map.entry("everyday.chat_channel", new Icon("minecraft:paper", 0xDFE4FF)),
             Map.entry("everyday.chat_confirm", new Icon("minecraft:oak_sign", 0xC98D4E)),
             Map.entry("everyday.collection_banner", new Icon("minecraft:knowledge_book", 0xF0C541)),
+            Map.entry("everyday.coin_tracker", new Icon(Ui.COIN, 0xF0C541)),
             Map.entry("everyday.collection_pins", new Icon("minecraft:spyglass", 0xF0C541)),
             Map.entry("items.shop_upgrades", new Icon("minecraft:emerald", 0x5EE07A)),
             Map.entry("everyday.bank_interest", new Icon("minecraft:gold_block", 0xF0C541)),
             Map.entry("everyday.collections", new Icon("minecraft:painting", 0x9ECE6A)),
             Map.entry("everyday.tracker_pause", new Icon("minecraft:clock", 0xFFB547)),
-            Map.entry("everyday.coin_tracker", new Icon("minecraft:gold_ingot", 0xF0C541)),
             Map.entry("everyday.custom_profit", new Icon("minecraft:yellow_bundle", 0xF0C541)),
             Map.entry("everyday.earnings", new Icon("minecraft:gold_block", 0xF0C541)),
             Map.entry("everyday.connection", new Icon("minecraft:lightning_rod", 0xFF9F43)),
@@ -162,14 +163,14 @@ public final class CardIcons {
             Map.entry("everyday.quiver", new Icon("minecraft:arrow", 0xDFE4FF)),
             Map.entry("everyday.server_history", new Icon("minecraft:map", 0x7AA7FF)),
             Map.entry("everyday.share", new Icon("minecraft:bell", 0x7AA7FF)),
-            Map.entry("everyday.streamer_mode", new Icon("minecraft:shield", 0x7AA7FF)),
+            Map.entry("everyday.streamer_mode", new Icon("minecraft:tinted_glass", 0x7AA7FF)),
             Map.entry("everyday.skill_tracker", new Icon("minecraft:experience_bottle", 0xB7F06A)),
             Map.entry("everyday.skyblock_level_bar", new Icon("minecraft:experience_bottle", 0x8FE6FF)),
             Map.entry("everyday.skyblock_xp", new Icon("minecraft:experience_bottle", 0x8FE6FF)),
             Map.entry("everyday.carnival", new Icon("minecraft:firework_rocket", 0x8FE6FF)),
             Map.entry("everyday.hoppity_collection", new Icon("minecraft:rabbit_hide", 0xF0C541)),
             Map.entry("everyday.great_spook", new Icon("minecraft:jack_o_lantern", 0xF5A54A)),
-            Map.entry("everyday.networth", new Icon("minecraft:gold_block", 0xF0C541)),
+            Map.entry("everyday.networth", new Icon(Ui.COIN, 0xF0C541)),
             Map.entry("everyday.spooky", new Icon("minecraft:carved_pumpkin", 0xF5A54A)),
             Map.entry("everyday.time_tower", new Icon("minecraft:clock", 0xC98D4E)),
             Map.entry("everyday.timer_a", new Icon("minecraft:clock", 0x8FE6FF)),
@@ -241,7 +242,7 @@ public final class CardIcons {
             Map.entry("items.bazaar_fill", new Icon("minecraft:emerald", 0x5FD58A)),
             Map.entry("items.dark_auction", new Icon("minecraft:nether_brick", 0xB58CFF)),
             Map.entry("items.stonks", new Icon("minecraft:paper", 0x5FD58A)),
-            Map.entry("items.bazaar_flip", new Icon("minecraft:gold_ingot", 0x5FD58A)),
+            Map.entry("items.bazaar_flip", new Icon(Ui.COIN, 0x5FD58A)),
             Map.entry("items.bazaar_limit", new Icon("minecraft:emerald_block", 0x5FD58A)),
             Map.entry("items.bazaar_watch", new Icon("minecraft:paper", 0x5FD58A)),
             Map.entry("items.chocolate_shop", new Icon("minecraft:cocoa_beans", 0xC98D4E)),

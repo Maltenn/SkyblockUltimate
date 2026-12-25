@@ -74,7 +74,7 @@ class IchorPoolsTest {
     @Test
     void yourPoolStaysWhereYouCastItAndIsOfferedOnce() {
         chat(CAST);
-        assertEquals("Ichor 20s", labels().getFirst().text());
+        assertEquals("Ichor · 20s", labels().getFirst().text());
         assertEquals(new Vec3(-100.5, 80.5, -105.5), labels().getFirst().position());
         assertEquals(Optional.of("Ichor pool casted at -101 79 -106"), offered());
         assertTrue(values.get(IchorPools.INSIDE).orElseThrow());
@@ -84,7 +84,7 @@ class IchorPoolsTest {
         assertEquals(15L, values.get(IchorPools.SECONDS).orElseThrow());
         chat("Party > [MVP+] Me: Ichor pool casted at -101 79 -106");
         assertEquals(1, labels().size());
-        assertEquals("Ichor 15s", labels().getFirst().text());
+        assertEquals("Ichor · 15s", labels().getFirst().text());
         pass(4);
         game.ticks(20);
         assertTrue(offered().isEmpty());
@@ -98,10 +98,10 @@ class IchorPoolsTest {
         chat(CAST);
         pass(15);
         chat(CAST);
-        assertEquals(List.of("Ichor 20s"), labels().stream().map(Shape.Label::text).toList());
+        assertEquals(List.of("Ichor · 20s"), labels().stream().map(Shape.Label::text).toList());
         chat("Party > [MVP+] Me: Ichor pool casted at -101 79 -106");
         pass(6);
-        assertEquals(List.of("Ichor 14s"), labels().stream().map(Shape.Label::text).toList());
+        assertEquals(List.of("Ichor · 14s"), labels().stream().map(Shape.Label::text).toList());
     }
 
     @Test
@@ -113,7 +113,7 @@ class IchorPoolsTest {
         assertTrue(offered().isEmpty());
         pass(3);
         chat(CAST);
-        assertEquals(List.of("Ichor 17s", "Ichor 20s"), labels().stream().map(Shape.Label::text).toList());
+        assertEquals(List.of("Ichor · 17s", "Ichor · 20s"), labels().stream().map(Shape.Label::text).toList());
         location("mini2B", "crimson_isle");
         assertEquals(List.of(), labels());
         assertTrue(offered().isEmpty());

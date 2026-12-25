@@ -18,6 +18,7 @@ record CityProjectPanel(Element card, Long count, long expires, Element button, 
         int ready = 0;
         boolean uncertain = project.incomplete();
         boolean unknownPrice = false;
+        boolean unread = false;
         double total = 0;
         long expires = Long.MAX_VALUE;
         long age = settings.get(SackContents.STALE_HOURS) * 3600000;
@@ -48,7 +49,7 @@ record CityProjectPanel(Element card, Long count, long expires, Element button, 
             addName(rows, name);
             if (!exact || inventory == null) {
                 uncertain = true;
-                rows.add(Ui.hint("Open your sacks"));
+                unread = true;
                 rows.add(Ui.line("Need up to " + need));
                 continue;
             }
@@ -70,21 +71,20 @@ record CityProjectPanel(Element card, Long count, long expires, Element button, 
             } else {
                 unknownPrice = true;
                 rows.add(Ui.line("Need " + need));
-                rows.add(Ui.hint("Price unknown"));
             }
             // ShoppingList subtracts inventory and sacks itself.
             if (id != null) targets.put(id, entry.getValue());
         }
         if (ready > 0) rows.add(Ui.hint(ready + (ready == 1 ? " material" : " materials") + " ready"));
-        if (project.incomplete() && !rows.isEmpty()) rows.add(Ui.hint("Some not read"));
-        if (missing > 0 || uncertain && !rows.isEmpty()) {
-            rows.add(Ui.row("Total", uncertain || unknownPrice ? "Unknown" : Format.shortNumber(total)));
-            if (missing > 0) rows.add(Ui.hint(switch (source) {
-                case "order" -> "Buy order prices";
-                case "bin" -> "Lowest BIN prices";
-                default -> "Instant buy prices";
-            }));
-        }
+        // One hint says why the total is only a minimum.
+        if (!rows.isEmpty() && uncertain) rows.add(Ui.hint(unread ? "Open your sacks" : "Some not read"));
+        if (total > 0) rows.add(Ui.row("Total", Format.shortNumber(total) + (uncertain || unknownPrice ? "+" : "")));
+        else if (unknownPrice) rows.add(Ui.hint("No prices"));
+        if (total > 0) rows.add(Ui.hint(switch (source) {
+            case "order" -> "Buy order prices";
+            case "bin" -> "Lowest BIN prices";
+            default -> "Instant buy prices";
+        }));
         String before = settings.get(ShoppingList.ITEMS);
         String after = identified && settings.get(Setting.toggle("items.shopping_list.enabled", true))
                 ? append(before, targets, prices) : before;

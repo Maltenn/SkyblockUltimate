@@ -163,7 +163,7 @@ class ChatChannelTest {
         assertFalse(get(RISKY));
         tab("Party (3)");
         assertEquals(3L, get(SIZE));
-        assertEquals(Ui.card(Ui.row("Chat", "Party", Tone.ACCENT), Ui.hint("Party of 3")), card.content().apply(values));
+        assertEquals(Ui.card(Ui.row("Chat", "Party", Tone.NEUTRAL), Ui.hint("Party of 3")), card.content().apply(values));
         tab("Party (0)");
         assertTrue(get(RISKY));
         tab("Skills");

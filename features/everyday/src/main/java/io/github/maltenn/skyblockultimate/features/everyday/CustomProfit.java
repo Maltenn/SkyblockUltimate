@@ -38,13 +38,14 @@ public final class CustomProfit implements Feature {
     /** @param count how many, or 0 for a line that is only coins */
     record Row(String name, long count, double value, boolean fallback) {
         String label() { return count == 0 ? name : name + " ×" + count; }
-        String shown() { return value == 0 ? "?" : (fallback ? "~" : "") + Format.shortNumber(value); }
+        String shown() { return value == 0 ? "No price" : (fallback ? "~" : "") + Format.shortNumber(value) + " coins"; }
     }
     record Panel(String name, TrackPeriod period, double coins, double rate, long seconds, List<Row> rows, int missing, boolean partial) {
         Element draw(boolean details) {
             var lines = new ArrayList<Element>();
-            String amount = coins != 0 ? Format.shortNumber(coins) + " coins" : "No price";
-            lines.add(Ui.hint((period == TrackPeriod.SESSION ? "Before tax" : period.title()) + Ui.perHour(rate, Format.shortNumber(rate))
+            String amount = coins != 0 ? (partial ? "at least " : "") + Format.shortNumber(coins) + " coins" : "No price";
+            if (rate != 0) lines.add(Ui.row("Profit/h", Format.shortNumber(rate)));
+            lines.add(Ui.hint((period == TrackPeriod.SESSION ? "Before tax" : period.title() + " · Before tax")
                     + (missing > 0 ? " · " + missing + " without a price" : "")));
             if (details) {
                 int top = 0;
@@ -52,9 +53,9 @@ public final class CustomProfit implements Feature {
                     if (row.value > 0 && ++top > 5) continue;
                     lines.add(Ui.row(row.label(), row.shown()));
                 }
-                if (seconds > 0) lines.add(Ui.row("Active", seconds / 60 + "m " + seconds % 60 + "s"));
+                if (seconds > 0) lines.add(Ui.row("Active time", seconds / 60 + "m " + seconds % 60 + "s"));
             }
-            return Ui.card(Ui.header(name, Ui.value((partial ? "at least " : "") + amount, coins < 0 ? Tone.DANGER : Tone.SUCCESS)), lines);
+            return Ui.card(Ui.header(name, Ui.value(amount, coins < 0 ? Tone.DANGER : coins > 0 ? Tone.SUCCESS : Tone.NEUTRAL)), lines);
         }
     }
 

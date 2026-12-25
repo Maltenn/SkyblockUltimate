@@ -30,24 +30,31 @@ final class HotspotCards {
         Card c = values.get(Hotspots.CARD).orElse(null);
         if (c == null) return Element.EMPTY;
         List<Element> rows = new ArrayList<>();
-        if (c.inside) rows.add(Ui.row(c.main.label, "", Tone.SUCCESS));
-        else if (c.main != null) {
-            rows.add(Ui.row("Nearest", c.main.label + " · " + c.main.metres + " m"));
-            if (c.outside > 0 && c.outside <= 3)
+        if (c.main != null) {
+            rows.add(bonus(c.main.label));
+            if (!c.inside && c.outside > 0 && c.outside <= 3)
                 rows.add(Ui.row("Bobber", c.outside + " m outside", Tone.WARNING));
         }
         if (c.radar != null) {
             String prefix = switch (c.radar) {
-                case "seen" -> "seen here · ";
-                case "guess" -> "about ";
+                case "guess" -> "~";
                 default -> "";
             };
-            rows.add(Ui.row("Radar", prefix + c.distance + " m", Tone.INFO));
+            rows.add(Ui.row("Radar", prefix + c.distance + " m" + (c.radar.equals("seen") ? " · seen here" : "")));
         }
         if (values.get(HudWidget.EXPANDED).orElse(false)) {
             for (Row row : c.others) rows.add(Ui.row(row.label, row.metres + " m"));
             if (c.learned > 0) rows.add(Ui.hint(c.learned + (c.learned == 1 ? " spot" : " spots") + " seen here before"));
         }
-        return Ui.card(c.inside ? Ui.header("Hotspot", Ui.chip("In", Tone.SUCCESS)) : Ui.header("Hotspot"), rows);
+        var header = c.inside ? Ui.header("Hotspot", Ui.chip("Inside", Tone.SUCCESS))
+                : c.main != null ? Ui.header("Hotspot", Ui.value(c.main.metres + " m")) : Ui.header("Hotspot");
+        return Ui.card(header, rows);
+    }
+
+    /** "Sea Creature Chance +5" as label and value; nothing while the bonus is not read yet. */
+    private static Element bonus(String label) {
+        int amount = label.indexOf(" +");
+        if (amount >= 0) return Ui.row(label.substring(0, amount), label.substring(amount + 1));
+        return label.equals(HotspotRead.Bonus.UNKNOWN.label()) ? Element.EMPTY : Ui.row("Bonus", label);
     }
 }

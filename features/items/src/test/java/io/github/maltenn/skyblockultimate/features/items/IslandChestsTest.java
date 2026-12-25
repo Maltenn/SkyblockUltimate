@@ -270,11 +270,11 @@ class IslandChestsTest {
         read(A, null);
         assertEquals(stock, game.session().values().get(StorageStock.STOCK).orElseThrow());
         assertTrue(find("BLUE dia -enchanted").startsWith("8 found\nChest"));
-        assertTrue(find("diamond").contains("Ender Chest 1 · 7"));
+        assertTrue(find("diamond").contains("Ender Chest 1 · ×7"));
         assertTrue(find("dia -blue").contains("1 chest and 1 storage page"));
         assertEquals(0, marks());
         now += 8 * 86_400_000L;
-        assertTrue(find("diamond").contains("§8seen 8 d ago"));
+        assertTrue(find("diamond").contains("§8seen 8d ago"));
         assertEquals(1, marks());
         now += 60_001;
         game.ticks(20);

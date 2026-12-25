@@ -5,7 +5,6 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
-import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
@@ -42,7 +41,7 @@ record CritterCard(long count, List<Row> rows, String hint) {
         if (card == null) return Element.EMPTY;
         var lines = new ArrayList<Element>();
         for (var row : card.rows) {
-            lines.add(Ui.row(row.name, row.text, lines.isEmpty() ? Tone.ACCENT : Tone.NEUTRAL));
+            lines.add(Ui.row(row.name, row.text));
         }
         reader.get(Invisibugs.DISTANCE).ifPresent(d -> lines.add(Ui.row("Invisibug", Math.round(d) + " m")));
         if (!card.hint.isEmpty()) lines.add(Ui.hint(card.hint));

@@ -182,7 +182,7 @@ class StoragePlacesTest {
         assertEquals(List.of("With you", "Sacks", "Wardrobe", "Accessory Bag", "Island chests", "Ender Chest 2", "Accessory Bag"),
                 titles(), "the bag's page nobody looked at stands at the end");
         var unread = all().pages().getLast();
-        assertEquals("Page never opened", unread.note());
+        assertEquals("1 unopened", unread.note());
         assertEquals("accessories", screen.command(unread.slot()).orElseThrow().command());
         assertEquals("~795 in 7 places · 6.3k · 1 never opened", all().summary());
         assertEquals(List.of("Diamond|×13|Inventory|now|", "Diamond Cloak||Equipment|1h|Open Equipment"), lines("With you"));

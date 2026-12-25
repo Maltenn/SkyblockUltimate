@@ -156,6 +156,18 @@ class FarmWeightMathTest {
         assertEquals(score(inputs, DEFAULT, false, true), before.gained("CACTUS", inputs, DEFAULT, false, true));
     }
 
+    @Test void theCardHasACommaBetweenThousands() {
+        assertEquals("0.00", FarmWeightCard.format(BigDecimal.ZERO));
+        assertEquals("999.99", FarmWeightCard.format(new BigDecimal("999.99")));
+        assertEquals("1,000.00", FarmWeightCard.format(new BigDecimal("999.995")));
+        assertEquals("-999.00", FarmWeightCard.format(new BigDecimal("-999")));
+        assertEquals("1,234,567.80", FarmWeightCard.format(new BigDecimal("1234567.8")));
+        hundred();
+        var card = FarmWeightCard.build(score(inputs, DEFAULT, false, true), new FarmWeightHistory.Gains(0, 0, 0),
+                List.of(), 0, "");
+        assertTrue(card.score().endsWith("1,292.31"), card.score());
+    }
+
     @Test void aCardIsNewOnlyWhenItReadsDifferently() {
         set("WHEAT", 10_000_000);
         var score = score(inputs, DEFAULT, false, true);

@@ -11,8 +11,8 @@ class GreatSpookCardTest {
     void quietAndMissing() {
         assertEquals(Element.EMPTY, new GreatSpookCard(false, -1, OptionalLong.empty(), 0, 0).content());
         String card = new GreatSpookCard(true, 360, OptionalLong.empty(), 1, 0).content().toString();
-        assertTrue(card.contains("or sooner"));
-        assertTrue(card.contains("6:00"));
+        assertTrue(card.contains("in ~"));
+        assertTrue(card.contains("6m 0s"));
         assertFalse(card.contains("Math"));
         String onlyMath = new GreatSpookCard(true, -1, OptionalLong.of(0), 0, 2).content().toString();
         assertFalse(onlyMath.contains("Fear"));

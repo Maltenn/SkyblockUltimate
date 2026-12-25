@@ -131,6 +131,7 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         editor.setScreen(width, height, minecraft.getWindow().getGuiScale(), host.vanilla().at(width, height));
         editor.setCurrentContext(host.contextId());
         editor.setKeepClear(host.vanilla().showing());
+        editor.setReserved(host.vanilla().reserved());
         chrome.setKeepClear(host.vanilla().state().bossBars() > 0
                 ? Set.of(VanillaElement.SIDEBAR, VanillaElement.HOTBAR, VanillaElement.BOSS_BAR)
                 : Set.of(VanillaElement.SIDEBAR, VanillaElement.HOTBAR));
@@ -704,6 +705,11 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         }
 
         @Override
+        public float hang(Id widget) {
+            return delegate.hang(widget);
+        }
+
+        @Override
         public void paintPreview(Id widget, DrawList out) {
             delegate.paintPreview(widget, out);
         }
@@ -715,14 +721,7 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
 
         @Override
         public String name(Id widget) {
-            String key = delegate.name(widget);
-            if (net.minecraft.locale.Language.getInstance().has(key) || !key.startsWith("hud.")) {
-                return Words.of(key);
-            }
-            // No name of its own: its feature's, else the id in plain words.
-            String feature = "skyblockultimate.feature." + widget;
-            return net.minecraft.locale.Language.getInstance().has(feature) ? Words.of(feature)
-                    : io.github.maltenn.skyblockultimate.core.setting.SettingsCatalog.humanize(widget.value().substring(widget.value().indexOf('.') + 1));
+            return Words.card(delegate.name(widget), widget);
         }
 
         @Override

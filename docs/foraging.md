@@ -142,7 +142,7 @@ Lore supplies the cap and replaces the next cost exactly once. Level one normall
 uses a token. Sweep uses the cube of target level plus one. Daily Wishes projects
 the visible fixed step only, pending confirmation. Center of the Forest costs
 nothing, 50,000 and 100,000 Forest Whispers for levels 1 to 3; levels 4 and 5 cost Desert
-Whispers and show `?`. For other power
+Whispers and show **cost not read**. For other power
 costs we round log(price) / log(target + 1) to three decimals and require the
 floored prediction to match. One observation gives a tentative estimate. A different
 level confirms it. Conflicts discard the estimate and show a warning. These estimates
@@ -211,16 +211,16 @@ and the Rift, and whether Sweep helps in The Park.
 
 Show Sweep in `/tablist` Stats to see estimates before cutting. The card also reads
 Sweep Details even when hidden. Within two seconds of details, tab must differ
-by more than one to win. Unknown Sweep stays blank with a setup hint. The
+by more than one to win. Unknown Sweep shows a setup hint. The
 last result stays on the card for ten seconds and in values until travel.
-Each penalty shows its own loss from consecutive log amounts. A throw and
+The card shows the last swing first, with each penalty in percent under it. A throw and
 wrong style normally halve Sweep each. The server’s last amount wins.
 Start Fig at the trunk then cut branches. For Mangrove cut branches, trunk,
 then roots. The style cue repeats at most once every three seconds.
 
 Since 2026-08-24 every Galatea and Torrhus tree cuts whole logs, 20 at most, each at its own Sweep: Fig
 from 7 to 234, Mangrove from 50 to 1,055, Helix from 150 to 2,190 (steps from Skyblocker's SweepOverlay,
-LGPL-3.0-or-later; the foraging guide has the same). Classic woods cap at 35. **Next log at** shows the
+LGPL-3.0-or-later; the foraging guide has the same). Other trees cap at 35. **Next log at** shows the
 Sweep for one more. Branches are half as tough and follow steps nobody has published, so branch hits
 teach the estimate nothing.
 Each profile remembers 40 distinct Sweep readings per tree rounded to tenths.
@@ -534,7 +534,7 @@ ends in `+`. Set `alert_value` to a minimum gain in coins (0 disables it, up to
 (default 3). The HUD folds extra rows after two lines or four with details held.
 Details also shows each visible shard's hourly rate. The latest gain hint includes
 the shard's lifetime count when `lifetime_row` is on (default). The newest row is
-accented for three seconds, checked when the HUD rebuilds.
+green for three seconds, checked when the HUD rebuilds.
 
 The `foraging_shards` tracker stores session and lifetime counts per profile for
 each product and source. Published values use the `foraging.` prefix.
@@ -585,7 +585,7 @@ A local line announces a new sighting at most once per kind every ten seconds. A
 becomes new again after 30 seconds out of the read.
 
 Under `foraging.critters.`, switch `birries`, `hideonleaf` and `hideonsun` independently.
-`range` starts at 32 blocks (8–48). `labels` start on, `alert` and `sound` off. For custom
+`range` starts at 32 blocks (8–48). A label over a critter with a name tag gives only the distance. `labels` start on, `alert` and `sound` off. For custom
 colours set `color` to pairs such as `birries=7AA2F7,hideonleaf=9ECE6A`.
 
 ### Local species

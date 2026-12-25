@@ -465,22 +465,22 @@ public final class FarmGuide implements Feature {
                 .content(FarmGuide::content).preview(GUIDE_CROP, "Melon").preview(GUIDE_CROP_ICON, "melon")
                 .preview(SPEED, 160L).preview(SPEED_TARGET, 155L).preview(SPEED_TUNED, 152L)
                 .preview(SPEED_STATE, "fast").preview(YAW, 90.2).preview(YAW_TARGET, 90.0).preview(YAW_ERROR, -0.2)
-                .preview(PITCH, -57.9).preview(PITCH_TARGET, -55.0).preview(PITCH_ERROR, 0.0)
+                .preview(PITCH, -57.9).preview(PITCH_TARGET, -58.0).preview(PITCH_ERROR, -0.1)
                 .preview(LOOK_STATE, "on").preview(LOOK_SOURCE, "default").build();
     }
 
     static Element content(ValueReader v) {
         if (v.get(GUIDE_CROP).isEmpty()) return Element.EMPTY;
         Element chip = switch (v.get(LOOK_STATE).orElse("")) {
-            case "on" -> Ui.chip("Angle right", Tone.SUCCESS);
+            case "on" -> Ui.chip("On target", Tone.SUCCESS);
             case "close" -> Ui.chip("Almost right", Tone.INFO);
-            case "off" -> Ui.chip("Wrong angle", Tone.WARNING);
-            default -> Ui.chip("Angle unknown", Tone.INFO);
+            case "off" -> Ui.chip("Off target", Tone.WARNING);
+            default -> Ui.chip("Look unknown", Tone.INFO);
         };
         var rows = new ArrayList<Element>();
         String speedStatus = v.get(SPEED_STATE).orElse("unknown");
-        rows.add(Ui.row("Speed", v.get(SPEED).map(Object::toString).orElse("?") + ", aim for "
-                + v.get(SPEED_TARGET).map(Object::toString).orElse("?") + switch (speedStatus) {
+        String aim = v.get(SPEED_TARGET).map(n -> "aim for " + n).orElse("");
+        rows.add(Ui.row("Speed", v.get(SPEED).map(n -> n + (aim.isEmpty() ? "" : ", ")).orElse("") + aim + switch (speedStatus) {
                     case "slow" -> " · too slow";
                     case "fast" -> " · too fast";
                     default -> "";
@@ -496,6 +496,6 @@ public final class FarmGuide implements Feature {
 
     // The card shows displacement from target. Rules receive the correction to apply.
     private static String angle(double value, double correction) {
-        return value + "° · " + (correction == 0 ? "ok" : String.format(Locale.ROOT, "off by %+.1f°", -correction));
+        return value + "°" + (correction == 0 ? "" : String.format(Locale.ROOT, " · %+.1f° off", -correction).replace('-', '−'));
     }
 }

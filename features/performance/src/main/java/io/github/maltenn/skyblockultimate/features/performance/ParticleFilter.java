@@ -215,7 +215,7 @@ public final class ParticleFilter implements Feature {
         v.get(PROTECTED).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Kept", n + " kinds for helpers")));
         if (!v.get(AVAILABLE).orElse(false)) rows.add(Ui.row("Not working", "See /sbu status", Tone.WARNING));
         if (!v.get(BLOCK_HOOK).orElse(false) && v.get(NEEDS_BLOCK).orElse(false)) {
-            rows.add(Ui.row("Block pieces not hidden", "See /sbu status", Tone.WARNING));
+            rows.add(Ui.row("Blocks not working", "See /sbu status", Tone.WARNING));
         }
         boolean storm = v.get(IN_STORM).orElse(false);
         Tone tone = storm ? Tone.WARNING : Tone.INFO;

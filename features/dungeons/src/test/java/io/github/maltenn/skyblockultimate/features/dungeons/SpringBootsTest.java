@@ -214,7 +214,7 @@ class SpringBootsTest {
         charge(3);
         assertEquals(List.of(fields), calls);
         assertTrue(game.alerts().isEmpty());
-        assertTrue(SpringCard.content(values).toString().contains("18.5 blocks"));
+        assertTrue(SpringCard.content(values).toString().contains("18.5 m"));
         assertEquals(18.5, values.get(HEIGHT).orElseThrow());
         jump(12);
         assertEquals(2, jumps.size());

@@ -381,12 +381,12 @@ public final class DianaInfo implements Feature {
         String hp = reader.get(HEALTH).map(DianaInfo::compact).orElse("unknown")
                 + reader.get(MAX_HEALTH).map(max -> (reader.get(HEALTH).isPresent() ? "/" : " of ") + compact(max)).orElse("");
         var rows = new ArrayList<Element>();
-        rows.add(Ui.row("Health", counter && reader.get(HEALTH).isPresent() ? "last " + hp : hp, s.tone));
+        rows.add(Ui.row("Health", counter && reader.get(HEALTH).isPresent() ? "last " + hp : hp, TimeText.plain(s.tone)));
         float share = counter && s.initialHits > 0 ? 1 - (float) left / s.initialHits
                 : reader.get(PERCENT).orElse(0.0).floatValue() / 100;
         rows.add(Ui.meter(share, s.tone));
         long others = reader.get(NEARBY).orElse(1L) - 1;
-        if (!s.warning.isEmpty()) rows.add(Ui.row("", s.warning, Tone.WARNING));
+        if (!s.warning.isEmpty()) rows.add(Ui.value(s.warning, Tone.WARNING));
         else if (others > 0) rows.add(Ui.hint("+" + others + " nearby"));
         return Ui.card(Ui.header(reader.get(NAME).orElse(""), Ui.chip(chip, s.tone)), rows);
     }

@@ -359,7 +359,7 @@ public final class Ghosts implements Feature {
         boolean xp = values.get(SOURCE).orElse("").equals("xp");
         rows.add(Ui.row("Kills", (xp ? "~" : "") + number(values.get(KILLS).orElse(0L))
                 + hourly(values.get(KPH).orElse(0.0), false)));
-        rows.add(Ui.row("Since last Sorrow", number(values.get(SINCE).orElse(0L)) + " kills", Tone.ACCENT));
+        rows.add(Ui.row("Since last Sorrow", number(values.get(SINCE).orElse(0L)) + " kills"));
         values.get(DROPS).ifPresent(d -> rows.add(Ui.row("Drops", d)));
         rows.add(Ui.row("Kill coins", SlayerProfit.compact(values.get(COINS).orElse(0L))
                 + hourly(values.get(CPH).orElse(0L), true)));

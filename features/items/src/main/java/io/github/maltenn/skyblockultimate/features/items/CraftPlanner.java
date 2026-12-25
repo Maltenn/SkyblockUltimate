@@ -240,14 +240,14 @@ final class CraftPlanner {
         int shorts = 0;
         String status = "";
         boolean uncertain = false;
-        String ready = "ready";
+        String ready = "Ready";
         for (var m : recipe.materials()) {
             var available = have(resolve(m.item()));
             uncertain |= available.uncertain();
-            if (available.mark().equals("~")) ready = "~ready" + available.suffix();
+            if (available.mark().equals("~")) ready = "~ Ready" + available.suffix();
             long missing = product(crafts, m.perCraft()) - available.amount();
             if (missing > 0 && shorts++ == 0) {
-                status = available.prefix() + "short " + Format.shortNumber(missing) + " " + m.item().name() + available.suffix();
+                status = "Short " + available.mark() + Format.shortNumber(missing) + " " + m.item().name() + available.suffix();
             }
         }
         if (shorts > 0) return new Preset(crafts, status + (shorts > 1 ? " +" + (shorts - 1) + " more" : ""), false);

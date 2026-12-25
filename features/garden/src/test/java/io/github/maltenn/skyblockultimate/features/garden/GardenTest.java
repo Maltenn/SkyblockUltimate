@@ -30,7 +30,7 @@ import org.junit.jupiter.api.io.TempDir;
 class GardenTest {
     @Test
     void compactRoundsHalfUpAndMovesToTheNextUnit() {
-        assertEquals("-1k", GardenHud.compact(-1000));
+        assertEquals("−1k", GardenHud.compact(-1000));
         assertEquals("999", GardenHud.compact(999));
         assertEquals("1k", GardenHud.compact(1049));
         assertEquals("1.1k", GardenHud.compact(1050));
@@ -141,7 +141,7 @@ class GardenTest {
         map.put(FarmingRate.CROP_ICON, "wheat");
         map.put(FarmingRate.COINS_PER_HOUR, 462_000L);
         map.put(FarmingRate.SOURCE, "sell_order");
-        assertTrue(plain(GardenHud.content(reader)).startsWith("[wheat] Wheat/h 77k\n[gold_ingot] Profit/h 462k\nContest Now"),
+        assertTrue(plain(GardenHud.content(reader)).startsWith("[wheat] Wheat/h 77k\n[sbu:coin] Profit/h 462k\nContest Now"),
                 plain(GardenHud.content(reader)));
         map.put(io.github.maltenn.skyblockultimate.api.hud.HudWidget.HOVERED, true);
         assertTrue(plain(GardenHud.content(reader)).contains("Profit/h 462k\nInsta Order NPC\n"),
@@ -295,11 +295,13 @@ class GardenTest {
         try (var running = values.publish(ContestWatch.RUNNING)) {
             running.set(false);
             harness.accept(contest("Jacob's Contest:", " Starts in: 2m", " ○ Carrot", " ○ Cactus", " ○ Wheat"));
-            assertTrue(plain(GardenHud.content(values)).contains("Next contest Carrot, Cactus, Wheat"));
+            String crops = List.of("Carrot", "Cactus", "Wheat").stream().map(c -> "[" + FeastRead.ICONS.get(c) + "]")
+                    .collect(Collectors.joining(" "));
+            assertTrue(plain(GardenHud.content(values)).contains("Next contest " + crops), plain(GardenHud.content(values)));
             running.set(true);
             harness.accept(contest("Jacob's Contest: 19m left", " ○ Carrot", " ○ Cactus", " ○ Wheat"));
             String panel = plain(GardenHud.content(values));
-            assertTrue(panel.contains("Contest crops Carrot, Cactus, Wheat"), panel);
+            assertTrue(panel.contains("Contest crops " + crops), panel);
             assertFalse(panel.contains("Next contest"), panel);
         }
     }

@@ -113,7 +113,7 @@ class RiftAgaricusTest {
         look(1, BROWN);
         now += 2000;
         look(1, BROWN);
-        assertEquals(List.of("0:02 elapsed"), labels());
+        assertEquals(List.of("2s elapsed"), labels());
         look(1, RED);
         assertEquals(List.of("Harvest"), labels());
         assertTrue(game.alerts().isEmpty());
@@ -181,7 +181,7 @@ class RiftAgaricusTest {
         sample(3000);
         sample(5000);
         look(1, BROWN);
-        assertEquals(List.of("0:00 elapsed"), labels());
+        assertEquals(List.of("0s elapsed"), labels());
         now += 500;
         change(1, BROWN, RED);
         change(1, RED, AIR);
@@ -191,7 +191,7 @@ class RiftAgaricusTest {
         assertEquals(4L, values.get(NEXT).orElseThrow());
         now += 1000;
         look(3, BROWN);
-        assertEquals(List.of("0:03 left", "0:04 left"), labels());
+        assertEquals(List.of("3s left", "4s left"), labels());
         assertEquals(3L, values.get(NEXT).orElseThrow());
         target = null;
         now += 4000;
@@ -214,7 +214,7 @@ class RiftAgaricusTest {
         assertTrue(game.alerts().isEmpty());
         assertTrue(labels().isEmpty());
         look(2, BROWN);
-        assertEquals(List.of("0:03 left"), labels());
+        assertEquals(List.of("3s left"), labels());
         warp("rift", 2);
         look(2, BROWN);
         assertTrue(values.get(NEXT).isEmpty());
@@ -225,7 +225,7 @@ class RiftAgaricusTest {
         tracker.setLabel("growth_ms", "1000,2000,bad,3000");
         warp("rift", 1);
         look(2, BROWN);
-        assertEquals(List.of("0:00 elapsed"), labels());
+        assertEquals(List.of("0s elapsed"), labels());
     }
 
     @Test

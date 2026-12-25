@@ -296,7 +296,7 @@ public final class SackPins implements Feature {
         low.set(under);
         done.set(reached);
         text.set(names.toString());
-        render(rows, off ? "" : (partial && total == 0 ? "no price" : Format.coins(total) + (partial ? "+" : "")) + sourceLabel());
+        render(rows, off ? "" : partial && total == 0 ? "No price" : Format.coins(total) + (partial ? "+" : "") + sourceLabel());
         if (deltas.isEmpty()) return;
         List<News> news = new ArrayList<>();
         for (var row : rows) {
@@ -335,11 +335,7 @@ public final class SackPins implements Feature {
     }
 
     private String amount(SackBook.Entry e) {
-        String prefix = book.inDoubt(e) ? "~" : switch (e.certainty()) {
-            case TRACKED -> "↻";
-            default -> "";
-        };
-        return prefix + SackCard.number(e.amount()) + SackCard.more(book, e);
+        return (book.inDoubt(e) ? "~" : "") + SackCard.number(e.amount()) + SackCard.more(book, e);
     }
 
     private static String signed(long delta) {
@@ -356,18 +352,18 @@ public final class SackPins implements Feature {
                     default -> "rate";
                 }))
                 .preview(CARD, new Card("124k", List.of(
-                        Ui.itemRow("COAL", "Coal ↻8,400", Span.of("+120 ", Tone.SUCCESS.text()),
+                        Ui.itemRow("COAL", "Coal ×8,400", Span.of("+120 ", Tone.SUCCESS.text()),
                                 Span.of("+8k/h", Tone.NEUTRAL.text())),
                         Ui.meter(0.84f), Ui.hint("Goal in 12m"),
-                        Ui.itemRow("ENCHANTED_DIAMOND", "Enchanted Diamond 90", "-"),
-                        Ui.itemRow("REDSTONE", "Redstone 300", "-")), true)).build();
+                        Ui.itemRow("ENCHANTED_DIAMOND", "Enchanted Diamond ×90", ""),
+                        Ui.itemRow("REDSTONE", "Redstone ×300", "")), true)).build();
     }
 
     static Element content(ValueReader values) {
         var data = values.get(CARD).orElse(null);
         if (data == null) return Element.EMPTY;
         return Ui.card(Ui.header("Pinned items", data.coins.isEmpty() ? Element.EMPTY :
-                Ui.value(data.coins + (data.coins.startsWith("no") ? "" : " coins"), Tone.SUCCESS)), data.body);
+                Ui.value(data.coins + (data.coins.equals("No price") ? "" : " coins"))), data.body);
     }
 
     private void render(List<PinBoard.Row> rows, String coins) {
@@ -380,17 +376,17 @@ public final class SackPins implements Feature {
             }
             var e = row.entry().get();
             if (row.filled()) {
-                if (!recent) body.add(Ui.hint("Recent items"));
+                if (!recent) body.add(Ui.hint("Recent"));
                 recent = true;
             }
             boolean danger = row.state() == PinBoard.State.LOW;
             happening |= danger || row.flashDelta() != 0;
             List<Span> spans = new ArrayList<>();
-            if (danger) spans.add(Span.of(amount(e) + " ", Tone.DANGER.text()));
+            if (danger) spans.add(Span.of(SackCard.times(book, e) + " ", Tone.DANGER.text()));
             if (row.flashDelta() != 0) spans.add(Span.of(signed(row.flashDelta()) + " ",
-                    (row.flashDelta() > 0 ? Tone.SUCCESS : Tone.WARNING).text()));
+                    (row.flashDelta() > 0 ? Tone.SUCCESS : Tone.NEUTRAL).text()));
             spans.add(Span.of(detail(row, e), Tone.NEUTRAL.text()));
-            body.add(Ui.itemRow(e.id().orElse("minecraft:chest"), danger ? e.name() : e.name() + " " + amount(e),
+            body.add(Ui.itemRow(e.id().orElse("minecraft:chest"), danger ? e.name() : e.name() + " " + SackCard.times(book, e),
                     spans.toArray(Span[]::new)));
             row.pin().goal().ifPresent(goal -> body.add(Ui.meter(Math.min(1, (float) e.amount() / goal),
                     e.amount() >= goal ? Tone.SUCCESS : Tone.ACCENT)));
@@ -398,7 +394,7 @@ public final class SackPins implements Feature {
                     (s < 60 ? s + "s" : s < 3600 ? s / 60 + "m" : s / 3600 + "h"))));
         }
         if (body.isEmpty()) body.add(Ui.hint("Pick items in /sbu settings pinned sack items"));
-        if (pins.errors() > 0) body.add(Ui.hint(pins.errors() + (pins.errors() == 1 ? " entry" : " entries") + " not read: write Coal:20k<10"));
+        if (pins.errors() > 0) body.add(Ui.hint(pins.errors() + (pins.errors() == 1 ? " entry" : " entries") + " not understood: write Coal:20k<10"));
         var next = new Card(coins, List.copyOf(body), happening);
         if (!next.equals(shown)) {
             shown = next;
@@ -408,9 +404,10 @@ public final class SackPins implements Feature {
 
     private String detail(PinBoard.Row row, SackBook.Entry e) {
         return switch (settings.get(DETAIL)) {
-            case "value" -> Double.isFinite(row.value()) ? Format.coins(row.value()) + " coins" : "no price";
-            case "fill" -> e.fill() < 0 ? "size unknown" : (e.approx() ? "~" : "") + Math.round(e.fill() * 100) + "% full";
-            default -> row.perHour().isEmpty() ? "-" : (row.perHour().getAsDouble() > 0 ? "+" : "")
+            case "value" -> Double.isFinite(row.value()) ? Format.coins(row.value()) + " coins"
+                    : settings.get(PRICE).equals("off") ? "" : "No price";
+            case "fill" -> e.fill() < 0 ? "Size unknown" : (e.approx() ? "~" : "") + Math.round(e.fill() * 100) + "% full";
+            default -> row.perHour().isEmpty() ? "" : (row.perHour().getAsDouble() > 0 ? "+" : "")
                     + Format.shortNumber(row.perHour().getAsDouble()) + "/h";
         };
     }

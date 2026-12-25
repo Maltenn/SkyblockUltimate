@@ -337,15 +337,14 @@ public final class AbilityAreas implements Feature {
         Element render() {
             var rows = new ArrayList<Element>();
             if (time > 0) {
-                Tone tone = time <= 10 ? Tone.DANGER : Tone.WARNING;
-                rows.add(Ui.header("Fire Veil", Ui.value(time / 10 + "." + time % 10 + "s left", tone)));
-                if (!confirmed) rows.add(Ui.value("Maybe burning", Tone.NEUTRAL));
-                rows.add(Ui.meter(Math.min(1f, time * 100f / duration), tone));
+                Tone tone = time <= 10 ? Tone.WARNING : Tone.NEUTRAL;
+                rows.add(Ui.header("Fire Veil", Ui.value((confirmed ? "" : "~") + time / 10 + "." + time % 10 + "s left", tone)));
+                rows.add(HealthLabel.meter(Math.min(1f, time * 100f / duration), tone));
                 if (burned != null) rows.add(Ui.row("In range", label(burned), Tone.NEUTRAL));
             }
             if (targets != null && targets > 0) {
-                rows.add(Ui.header("Gyrokinetic Wand"));
-                rows.add(Ui.row("In range", label(targets), Tone.NEUTRAL));
+                rows.add(rows.isEmpty() ? Ui.header("Gyrokinetic Wand", Ui.value(label(targets)))
+                        : Ui.row("Gyrokinetic Wand", label(targets), Tone.NEUTRAL));
             }
             return Ui.card(rows.removeFirst(), rows);
         }

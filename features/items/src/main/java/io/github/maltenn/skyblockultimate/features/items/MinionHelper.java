@@ -411,7 +411,7 @@ public final class MinionHelper implements Feature {
             if (!news || active.contains(key) || left.containsKey(key)) continue;
             triggers.fire(STATUS_EVENT, Map.of("minion", entry.name(), "tier", (long) entry.tier(), "status", entry.status()));
             if (settings.get(STATUS_ALERT)) {
-                alerts.line(key + ": " + entry.status(), 3);
+                alerts.line(key + " · " + MinionCards.words(entry.status()), 3);
                 if (settings.get(SOUND)) alerts.sound(Alerts.Sound.WARNING);
             }
         }

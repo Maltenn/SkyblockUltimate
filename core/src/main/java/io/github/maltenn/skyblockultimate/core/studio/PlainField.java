@@ -16,6 +16,11 @@ final class PlainField extends TextField {
         this.left = left;
     }
 
+    PlainField numbers(boolean value) {
+        if (value) number();
+        return this;
+    }
+
     private static TextEditState state(String text, int most) {
         var state = new TextEditState(most, cp -> cp >= 32 && cp != 127);
         state.setText(text);

@@ -386,7 +386,9 @@ public final class SafariHelper implements Feature {
             }
             int color = special ? GOLD : target ? HIDE : NEW;
             marks.add(new Shape.Outline(Box.around(tag.position().add(0, -1, 0), .8, 1), color, false, false));
-            marks.add(new Shape.Label(tag.position(), tag.label(), color, false, true));
+            // A name tag says the name itself; only a body without one needs it here.
+            boolean named = tagged.contains(tag);
+            marks.add(new Shape.Label(named ? tag.position().add(0, 1, 0) : tag.position(), named ? "" : tag.label(), color, false, true));
         }
         nests.draw(drawnAt, search != null, marks);
         signs(marks);

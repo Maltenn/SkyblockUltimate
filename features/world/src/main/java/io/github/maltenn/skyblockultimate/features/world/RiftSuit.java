@@ -83,11 +83,11 @@ public final class RiftSuit implements Feature {
         var rows = new ArrayList<Element>();
         rows.add(Ui.meter(suit.percent() / 100f));
         for (var piece : suit.pieces()) {
-            rows.add(piece.percent().isEmpty() ? Ui.hint(piece.slot() + " · not started")
+            rows.add(piece.percent().isEmpty() ? Ui.row(piece.slot(), "Not started")
                     : piece.full() ? Ui.row(piece.slot(), "Full", Tone.SUCCESS)
                             : Ui.row(piece.slot(), piece.percent().get() + "%"));
         }
-        return Ui.card(Ui.header("Living Metal", Ui.value(suit.percent() + "%", Tone.ACCENT)), rows);
+        return Ui.card(Ui.header("Living Metal", Ui.value(suit.percent() + "%")), rows);
     }
 
     private void read() {

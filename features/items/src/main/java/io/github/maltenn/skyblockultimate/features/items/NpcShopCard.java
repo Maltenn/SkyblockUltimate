@@ -23,15 +23,21 @@ final class NpcShopCard {
             ranked = ranked.stream().sorted(Comparator.comparingDouble((ShopQuote q) -> rate(q, currency)).reversed()).toList();
         }
         limit += rows.size();
+        int heading = rows.size();
+        int without = 0;
         for (var quote : ranked) {
-            if (rows.size() >= limit) break;
+            if (quote.profit().isEmpty() && quote.perUnit().isEmpty()) {
+                without++;
+                continue;
+            }
+            if (rows.size() >= limit) continue;
             var rate = quote.perUnit().filter(per -> per.name().equals(currency));
             if (rate.isPresent()) {
                 var per = rate.get();
                 var now = times.apply(quote.trade());
                 // Ranked by rate, so the first row is the best one. Red: the NPC pays as much for the currency itself.
                 Tone tone = per.coins() <= per.sells().orElse(0) ? Tone.DANGER
-                        : rows.size() == 1 ? Tone.SUCCESS : Tone.INFO;
+                        : rows.size() == 1 ? Tone.SUCCESS : Tone.NEUTRAL;
                 rows.add(Ui.row(quote.label(), Format.coins(per.coins()) + (now.orElse(0) > 0
                         ? " · buy " + Format.shortNumber(now.getAsLong()) : ""), tone));
             } else if (quote.profit().isPresent()) {
@@ -40,17 +46,17 @@ final class NpcShopCard {
                 var now = times.apply(quote.trade());
                 rows.add(Ui.row(quote.label(), quote.signed() + (now.orElse(0) > 0
                         ? " · buy " + Format.shortNumber(now.getAsLong()) : ""), tone));
-            } else if (quote.perUnit().isPresent()) {
-                var per = quote.perUnit().get();
-                rows.add(Ui.row(quote.label(), "Per " + per.name() + " " + Format.coins(per.coins()), Tone.INFO));
             } else {
-                rows.add(Ui.row(quote.label(), "no price", Tone.NEUTRAL));
+                var per = quote.perUnit().orElseThrow();
+                rows.add(Ui.row(quote.label(), "Per " + per.name() + " " + Format.coins(per.coins())));
             }
         }
+        if (rows.size() <= heading && without == 0) return Element.EMPTY;
         if (currency.isEmpty()) best(ranked).ifPresent(q -> {
             var per = q.perUnit().orElseThrow();
-            rows.add(Ui.row("Best per " + per.name(), q.label() + " · " + Format.coins(per.coins()), Tone.ACCENT));
+            rows.add(Ui.row("Best per " + per.name(), q.label() + " · " + Format.coins(per.coins()), Tone.SUCCESS));
         });
+        if (without > 0) rows.add(Ui.hint(without + " without a price"));
         rows.add(Ui.hint(npc ? "NPC prices" : mode.equals("offer") ? "Sell offer · after tax" : "Instant sell · after tax"));
         return Ui.card(Ui.header(null, title, Ui.value("Resale")), rows);
     }

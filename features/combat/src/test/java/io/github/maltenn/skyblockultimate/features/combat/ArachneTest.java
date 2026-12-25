@@ -418,7 +418,7 @@ class ArachneTest {
         now += 90_000;
         chat(DOWN);
         chat("                 Your Damage: 1,155,000 (Position #1)");
-        for (String part : List.of("Killed in  1:30", "| Best |", "Best time  1:30", "Damage  1,155,000 · #1"))
+        for (String part : List.of("Killed in  1:30", "| New best |", "Best time  1:30", "Damage  1,155,000", "Damage place  #1"))
             assertTrue(card().contains(part), part + " in " + card());
     }
 

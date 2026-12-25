@@ -23,6 +23,7 @@ import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
@@ -156,7 +157,7 @@ public final class EnchantedClock implements Feature {
                 .placement(Placement.below(Id.of("everyday.beacon"), 4))
                 .content(v -> v.get(HudWidget.EXPANDED).orElse(false)
                         ? v.get(DETAILS).orElse(v.get(VIEW).orElse(Element.EMPTY)) : v.get(VIEW).orElse(Element.EMPTY))
-                .preview(VIEW, Ui.card("Enchanted Clock", Ui.row("Forge", "Ready"))).build()));
+                .preview(VIEW, Ui.card(Ui.row("Clock ready", "Forge", Tone.SUCCESS))).build()));
     }
 
     private void identify(String id) {
@@ -310,12 +311,12 @@ public final class EnchantedClock implements Feature {
             return;
         }
         List<Element> rows = new ArrayList<>();
-        if (!available.isEmpty()) rows.add(Ui.row("Ready", String.join(", ", available)));
-        if (first != null) rows.add(Ui.row(charging.getFirst(), IslandBeacon.duration(first.left(now))));
-        view.set(Ui.card(Ui.header("Enchanted Clock"), rows));
+        if (!available.isEmpty()) rows.add(Ui.row("Clock ready", String.join(", ", available), Tone.SUCCESS));
+        if (first != null) rows.add(Ui.row(charging.getFirst(), "in " + IslandBeacon.duration(first.left(now))));
+        view.set(Ui.card(Element.EMPTY, rows));
         rows.clear();
-        for (String name : available) rows.add(Ui.row(name, "Ready"));
-        for (String name : charging) rows.add(Ui.row(name, IslandBeacon.duration(charges.get(name).left(now))));
+        for (String name : available) rows.add(Ui.row(name, "Ready", Tone.SUCCESS));
+        for (String name : charging) rows.add(Ui.row(name, "in " + IslandBeacon.duration(charges.get(name).left(now))));
         rows.addAll(problems);
         details.set(Ui.card("Enchanted Clock", Element.column(Ui.ROW_GAP, rows)));
     }
@@ -342,7 +343,8 @@ public final class EnchantedClock implements Feature {
                     default -> date.format(LATER);
                 };
             }
-            lines.add(Ui.line(name + " · " + status));
+            lines.add(Ui.row(name, status, c.ready(now) ? Tone.SUCCESS
+                    : c.state() == ClockCharge.State.PROBLEM ? Tone.WARNING : Tone.NEUTRAL));
         });
         return lines.isEmpty() ? Element.EMPTY : Ui.card(Element.column(Ui.ROW_GAP, lines));
     }

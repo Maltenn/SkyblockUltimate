@@ -129,9 +129,9 @@ class SupercraftPresetsTest {
         assertTrue(panel().contains("Craft amounts"), panel());
         settings.set(TARGETS, "SCYTHE:5; Unknown");
         var text = panel();
-        assertTrue(text.contains("Max 3") && text.contains("Runs out") && text.contains("Next craft"), text);
-        assertTrue(text.contains("Craft plan") && text.contains("5 · 5 crafts") && text.contains("short 8"), text);
-        assertTrue(text.contains("ready") && text.contains("short 244 Ice"), text);
+        assertTrue(text.contains("Max 3") && text.contains("Next craft"), text);
+        assertTrue(text.contains("Craft plan") && text.contains("5 · 5 crafts") && text.contains("Short 8"), text);
+        assertTrue(text.contains("Ready") && text.contains("Short 244 Ice"), text);
         settings.set(SupercraftMax.PANEL, false);
         text = panel();
         assertTrue(text.contains("Craft plan") && !text.contains("Max") && !text.contains("Runs out") && !text.contains("Next craft"), text);
@@ -147,7 +147,7 @@ class SupercraftPresetsTest {
         assertFalse(panel().contains("Craft plan"));
         settings.set(HUD_ROWS, 1L);
         assertEquals(1, values.get(CARD).orElseThrow().rows().size());
-        assertEquals(List.of("short 2 items", "ready ×14", "locked · Ice X 70.8%", "2.1k Enchanted Cocoa Beans", "1.4M"),
+        assertEquals(List.of("Short 2 items", "Ready ×14", "Locked · Ice X 70.8%", "Enchanted Cocoa Beans ×2.1k", "1.4M"),
                 CraftPlanCard.preview().rows().stream().map(CraftPlanCard.Row::value).toList());
         game.prices().name("ICE", "Ice").bazaar("ICE", 5, 4);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
@@ -174,8 +174,8 @@ class SupercraftPresetsTest {
         game.kernel().events().post(new InventorySnapshot(Map.of(0, ItemReader.read(
                 Map.of("id", "ENCHANTED_DIAMOND_BLOCK"), "Enchanted Diamond Block", List.of(), 4).orElseThrow())));
         assertEquals(0, values.get(MISSING_ITEMS).orElseThrow());
-        assertTrue(values.get(CARD).orElseThrow().rows().getFirst().value().contains("ready to forge ×2")
-                || values.get(CARD).orElseThrow().rows().getFirst().value().contains("open your sacks once"),
+        assertTrue(values.get(CARD).orElseThrow().rows().getFirst().value().contains("Ready to forge ×2")
+                || values.get(CARD).orElseThrow().rows().getFirst().value().contains("Open your sacks once"),
                 values.get(CARD).orElseThrow().rows().toString());
     }
 
@@ -323,7 +323,7 @@ class SupercraftPresetsTest {
         assertTrue(game.services().tooltips().lines(ice).contains(
                 new TooltipLine("Craft plan: 14 more · Frozen Scythe · +1", TooltipLine.YELLOW)));
         settings.set(AMOUNTS, "1k, nope");
-        assertTrue(panel().contains("1 entry not understood"), panel());
+        assertTrue(panel().contains("1 entry not read"), panel());
     }
 
     @Test

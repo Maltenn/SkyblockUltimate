@@ -28,6 +28,8 @@ public final class MenuState {
     private final UnparsedReport unparsed;
     private int containerId = -1;
     private Menu menu;
+    /** What the title may mean, while only the items can tell. */
+    private MenuTypes.Recognised unproven;
     /** The open menu's slots as captured, for {@link #tooltip}. */
     private List<SlotItem> raw = List.of();
 
@@ -45,7 +47,11 @@ public final class MenuState {
         if (recognised.isEmpty() && catalog.compiled(MenuTypes.CHEST.pattern()).matcher(title).matches()) {
             recognised = Optional.of(new MenuTypes.Recognised(MenuTypes.CHEST.id(), Optional.empty()));
         }
-        if (recognised.isEmpty()) {
+        reportUnproven();
+        if (recognised.isPresent() && MenuTypes.needsProof(catalog, recognised.get(), title)) {
+            unproven = recognised.get();
+            recognised = Optional.empty();
+        } else if (recognised.isEmpty()) {
             unparsed.add("menu.title", title);
         }
         String type = recognised.map(MenuTypes.Recognised::type).orElse(Menu.UNKNOWN);
@@ -68,7 +74,14 @@ public final class MenuState {
             items.add(i < before.size() && i < known.size() && slot.equals(before.get(i)) ? known.get(i) : item(slot));
         }
         raw = contents.items();
-        change(new Menu(menu.type(), menu.title(), menu.titleDetail(), menu.slots(), items));
+        String type = menu.type();
+        Optional<String> detail = menu.titleDetail();
+        if (unproven != null && MenuTypes.bazaarPage(catalog, items)) {
+            type = unproven.type();
+            detail = unproven.detail();
+            unproven = null;
+        }
+        change(new Menu(type, menu.title(), detail, menu.slots(), items));
     }
 
     public void closed(Facts.MenuClosed closed) {
@@ -82,7 +95,16 @@ public final class MenuState {
         close(true);
     }
 
+    /** A title nothing proved is one we do not know. */
+    private void reportUnproven() {
+        if (unproven != null && menu != null) {
+            unparsed.add("menu.title", menu.title());
+        }
+        unproven = null;
+    }
+
     private void close(boolean reset) {
+        reportUnproven();
         raw = List.of();
         if (menu != null) {
             change(null, reset);

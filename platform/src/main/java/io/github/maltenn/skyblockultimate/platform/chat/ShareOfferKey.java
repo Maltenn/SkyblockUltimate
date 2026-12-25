@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform.chat;
 
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.command.ShareOffers;
 import io.github.maltenn.skyblockultimate.core.command.ShareRegistry;
 import io.github.maltenn.skyblockultimate.platform.CommandSend;
 import java.util.function.BooleanSupplier;
@@ -15,6 +16,9 @@ public final class ShareOfferKey {
     private final BooleanSupplier active, cardShown;
     private final SinglePress key;
     private int ticks;
+    /** How long the card may take to come up before the line stands in for it. */
+    private static final int CARD_TICKS = 5;
+    private int look;
 
     /**
      * @param active on SkyBlock with the Share feature on
@@ -30,21 +34,30 @@ public final class ShareOfferKey {
         key = new SinglePress("share", category);
     }
 
+    /** The exact line for a player who hid the Share card: what you see is what you send. */
+    static String again(ShareOffers.Next next) {
+        return next.key() + " again, to " + next.channel().place() + ": " + next.text();
+    }
+
     public boolean registered() {
         return key.registered();
     }
 
     public void tick(Minecraft client) {
         if (!key.registered()) return;
+        // The card says it all; only when none came up does the line stand above the action bar.
+        if (look > 0 && --look == 0 && active.getAsBoolean() && !cardShown.getAsBoolean()) {
+            offers.next().ifPresent(next -> alerts.line(again(next), 5));
+        }
         boolean fresh = key.fresh(client.gui.screen() != null);
         if (fresh || ticks++ % 10 == 0) {
             offers.setKey(active.getAsBoolean() ? key.name() : null);
         }
         if (!fresh || client.player == null || client.gui.hud.isHidden()
                 || !active.getAsBoolean()) return;
+        look = 0;
         switch (offers.press(cardShown.getAsBoolean(), command -> sender.send(command, "Share key", ""))) {
-            case LOOK -> offers.next().ifPresent(next -> alerts.line(next.key() + " again sends to "
-                    + next.channel().place() + ": " + next.text(), 5));
+            case LOOK -> look = CARD_TICKS;
             case NOTHING -> alerts.line("Nothing to share now", 2);
             case WAIT -> alerts.line("Too fast, press again", 2);
             case SENT -> { }

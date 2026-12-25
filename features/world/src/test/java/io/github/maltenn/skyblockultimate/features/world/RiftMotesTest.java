@@ -131,7 +131,7 @@ class RiftMotesTest {
         assertEquals(276L, get(RiftMotes.INVENTORY));
         open("Storage");
         var drawn = panel();
-        assertTrue(drawn.containsAll(List.of("276", "Some prices as last seen in the shop", "LIVING_METAL ×2", "DROP ×4")), drawn.toString());
+        assertTrue(drawn.containsAll(List.of("276", "LIVING_METAL ×2", "DROP ×4")), drawn.toString());
         assertTrue(drawn.indexOf("LIVING_METAL ×2") < drawn.indexOf("DROP ×4"));
         settings.set(RiftMotes.MENU_ROWS, 1L);
         assertFalse(panel().contains("DROP ×4"));

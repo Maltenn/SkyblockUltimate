@@ -37,7 +37,7 @@ class TemplateTest {
         assertEquals("1k", Template.shortNumber(1_000));
         assertEquals("1.5k", Template.shortNumber(1_500));
         assertEquals("1M", Template.shortNumber(999_960));
-        assertEquals("-2.5B", Template.shortNumber(-2_500_000_000.0));
+        assertEquals("−2.5B", Template.shortNumber(-2_500_000_000.0));
     }
 
     @Test

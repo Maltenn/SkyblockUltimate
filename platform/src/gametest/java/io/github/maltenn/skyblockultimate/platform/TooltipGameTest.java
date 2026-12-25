@@ -17,6 +17,7 @@ import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -297,6 +298,11 @@ final class TooltipGameTest {
     // ---- prices ----
 
     static void prices(SkyblockUltimateClient mod) {
+        prices(mod, Map.of(), Map.of());
+    }
+
+    /** The fixed prices, and these for the ids they do not name. */
+    static void prices(SkyblockUltimateClient mod, Map<String, double[]> moreBazaar, Map<String, Double> moreBins) {
         Map<String, double[]> bazaar = new HashMap<>();
         bazaar.put("RECOMBOBULATOR_3000", new double[] {7_600_000, 7_480_000});
         bazaar.put("HOT_POTATO_BOOK", new double[] {120_000, 112_000});
@@ -344,6 +350,8 @@ final class TooltipGameTest {
         Map<String, double[]> averages = new HashMap<>();
         averages.put("HYPERION", new double[] {1_031_000_000d, 1_027_500_000d});
         averages.put("GOLDEN_DRAGON;4", new double[] {1_052_000_000d, 1_061_000_000d});
+        moreBazaar.forEach(bazaar::putIfAbsent);
+        moreBins.forEach(bins::putIfAbsent);
         Prices service = mod.kernel().services().get(Prices.class);
         install(service, "bazaar", bazaarTable(bazaar));
         install(service, "lowestBin", bins);
@@ -391,6 +399,31 @@ final class TooltipGameTest {
     }
 
     // ---- items ----
+
+    /** Twelve items of different kinds, for the pictures of every look (CritiquePanels). */
+    static Map<String, ItemStack> samples() {
+        Map<String, ItemStack> all = new LinkedHashMap<>();
+        all.put("weapon-tall", hyperion(true));
+        all.put("weapon", hyperion(false));
+        all.put("armor-stars", chestplate());
+        all.put("drill", drill());
+        all.put("pet", pet());
+        all.put("book", book());
+        all.put("talisman", accessory());
+        all.put("material", material());
+        all.put("menu-item", menu());
+        all.put("cake", item(Items.CAKE, "§dNew Year Cake (Year 441)", "{id:'NEW_YEAR_CAKE',uuid:'d1',new_years_cake:441}",
+                "§7Given to every player as a", "§7celebration for the 441st SkyBlock", "§7year!", "", "§d§lMYTHIC"));
+        all.put("shard", item(Items.PLAYER_HEAD, "§9Phanpyre Shard", "{id:'ATTRIBUTE_SHARD',uuid:'d2',attributes:{unlimited_power:1}}",
+                "§8Attribute Shard", "", "§6Unlimited Power I", "§7Grants §c+1 ❁ Strength§7.", "",
+                "§7You can Syphon this shard from", "§7your §aHunting Box§7.", "", "§9§lRARE SHARD §8(ID R42)"));
+        all.put("bow", item(Items.BOW, "§6Rapid Runaan's Bow", "{id:'RUNAANS_BOW',uuid:'d3',modifier:'rapid',hot_potato_count:10,"
+                + "enchantments:{power:6,snipe:3,flame:1,ultimate_soul_eater:3}}",
+                "§7Damage: §c+180 §e(+20)", "§7Strength: §c+70 §e(+20)", "§7Shot Cooldown: §a0.5s", "",
+                "§d§lSoul Eater III§9, §9Flame I§9, §9Power VI", "§9Snipe III", "", "§6Ability: Triple-Shot",
+                "§7Shoots 3 arrows at a time! The 2", "§7extra arrows deal §a40% §7of the", "§7damage.", "", "§6§lLEGENDARY BOW"));
+        return all;
+    }
 
     private static ItemStack hyperion(boolean maxed) {
         if (!maxed) {
@@ -505,7 +538,7 @@ final class TooltipGameTest {
                 "§7apply it!", "", "§d§lMYTHIC");
     }
 
-    private static ItemStack item(Item type, String name, String data, String... lore) {
+    static ItemStack item(Item type, String name, String data, String... lore) {
         ItemStack stack = new ItemStack(type);
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of((CompoundTag) JsonOps.INSTANCE.convertTo(NbtOps.INSTANCE,
                 JsonParser.parseString(data))));

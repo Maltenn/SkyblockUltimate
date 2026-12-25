@@ -200,7 +200,7 @@ class SafariBiomesTest {
         assertEquals(List.of(), marks(), "it moves");
         read(mound, tag(9, "Rockmite", -45));
         read(mound, tag(9, "Rockmite", -45));
-        assertEquals(List.of("Rockmite"), labels(), "one mark, on the tag");
+        assertEquals(List.of(""), labels(), "one mark on the tag, which has the name");
         assertEquals(1, boxes());
         caught("Rockmite");
         now += 4000;
@@ -237,7 +237,7 @@ class SafariBiomesTest {
         assertTrue(values.get(NEAREST_NEW).isEmpty());
         assertEquals(Set.of(), game.session().mobs().watchedShown(), "item displays there are not even read");
         read(tag(4, "Duplico", -45));
-        assertEquals(List.of("Duplico"), labels(), "found, it shows its name");
+        assertEquals(List.of(""), labels(), "found, its tag shows its name");
     }
 
     @Test void batsInTheHauntedBiome() {

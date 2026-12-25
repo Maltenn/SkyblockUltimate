@@ -64,7 +64,8 @@ record WardrobeGameTest(ClientGameTestContext context, TestSingleplayerContext w
                 for (int col = 0; col < names.length; col++) {
                     hover(9 + col);
                     context.takeScreenshot("sbu-wardrobe-" + names[col] + "-" + gui);
-                    check.accept("the " + names[col] + " set shows on the model" + at, drawing() && inside(146));
+                    check.accept("the " + names[col] + " set shows on the model" + at,
+                            drawing() && inside(gui == 2 ? 176 : 146)); // whole names where there is room, wrapped at 4
                 }
                 long made = builds() - before;
                 check.accept("each set is prepared once, also after a refresh: " + made + at, made <= 6);

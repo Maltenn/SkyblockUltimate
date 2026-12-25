@@ -89,7 +89,7 @@ final class StashFold implements ChatFilter.Folder {
         boolean hide = amount < settings.get(ChatCompact.STASH_MIN)
                 || settings.get(ChatCompact.STASH_REPEATS) && now.equals(last);
         long change = last == null ? 0 : amount - last.amount();
-        String delta = change == 0 ? "" : " (" + (change > 0 ? "+" : "") + change + ")";
+        String delta = change == 0 ? "" : " (" + (change > 0 ? "+" : "−") + Math.abs(change) + ")";
         String label = hide ? "" : "Stash · " + amount + " " + kind + (amount == 1 ? "" : "s")
                 + delta + " · " + types + (types == 1 ? " type" : " types") + " · Pick up";
         if (!sink.apply(List.copyOf(prefix), "CLICK HERE", label)) return false;

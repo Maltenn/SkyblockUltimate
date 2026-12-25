@@ -58,6 +58,7 @@ needs says one example that works. A command that did something says what: `Adde
 Words that mean the same find each other (`settings.same_words` in `sbu_shared`). Endings do not matter. If nothing
 fits, one word of three may be missing, then a typo is forgiven, then any one word is enough. Filler ("how do I turn
 off") never counts. A word that few features have counts more, and so do words that stand together ("boss bar").
+Matches far weaker than the best are left out, and more of them when many features fit ("waypoint").
 `platform/src/test/resources/settings-queries/<area>.txt` holds what players type and the feature that must be in the
 first three results. Add a line with every new feature.
 

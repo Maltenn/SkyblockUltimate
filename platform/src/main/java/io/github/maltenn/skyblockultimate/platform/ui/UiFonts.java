@@ -42,8 +42,8 @@ public final class UiFonts {
 
     private static final FontDescription[][][] FONTS =
             new FontDescription[TextStyle.Weight.values().length][SIZES.length][MAX_OVERSAMPLE];
-    /** What Oxanium has. Both weights have the same characters. */
-    private static final BitSet COVERED = FontCoverage.read("/assets/skyblockultimate/font/oxanium/oxanium-medium.ttf");
+    /** What Oxanium has (both weights have the same characters) and the signs our own small font adds to it. */
+    private static final BitSet COVERED = coverage();
     private static final Map<FontDescription, Map<String, Component>> COMPONENTS = new HashMap<>();
     private static final int COMPONENT_CACHE = 512;
     private static final Map<String, Component> GAME = new HashMap<>();
@@ -143,6 +143,15 @@ public final class UiFonts {
         }
     }
 
+    /**
+     * The size a style is drawn and measured at, in GUI pixels: the generated size nearest to it, and its own
+     * size under the smallest one. Small print (a map's legend at 5 gp) is that font drawn smaller, as it is
+     * in the game's font, so it fits the room that was measured for it.
+     */
+    static float drawnSize(TextStyle style) {
+        return style.size() < SIZES[0] - 0.5f ? style.size() : SIZES[sizeIndex(style)];
+    }
+
     /** The index of the generated size nearest to the style's size. */
     static int sizeIndex(TextStyle style) {
         return sizeIndex(style.size());
@@ -207,6 +216,12 @@ public final class UiFonts {
         return found;
     }
 
+    static BitSet coverage() {
+        BitSet found = FontCoverage.read("/assets/skyblockultimate/font/oxanium/oxanium-medium.ttf");
+        found.or(FontCoverage.read("/assets/skyblockultimate/font/sbu/symbols.ttf"));
+        return found;
+    }
+
     /** Whether the UI font has this character; any other is drawn in the game's font. */
     public static boolean covers(int codepoint) {
         return COVERED.get(codepoint);
@@ -265,7 +280,7 @@ public final class UiFonts {
 
     /** Width of {@code text} in the style's UI font at the current GUI scale, in GUI pixels. */
     static float width(Font font, String text, TextStyle style) {
-        return font.width(component(text, font(style, guiScale())));
+        return font.width(component(text, font(style, guiScale()))) * drawnSize(style) / SIZES[sizeIndex(style)];
     }
 
     /** Draws a text at the origin in one colour, for {@link #edge}. */

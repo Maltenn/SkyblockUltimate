@@ -122,7 +122,7 @@ class ComposterCostTest {
         prices(5900);
         assertEquals(2, losses.size());
         String hud = GardenHud.content(values).toString();
-        assertTrue(hud.contains("Compost profit/h") && hud.contains("-600 without upgrades") && hud.contains(Tone.DANGER.text().toString()));
+        assertTrue(hud.contains("Compost profit/h") && hud.contains("−600 without upgrades") && hud.contains(Tone.DANGER.text().toString()));
     }
 
     @Test

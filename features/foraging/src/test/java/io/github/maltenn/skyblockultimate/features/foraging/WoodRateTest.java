@@ -97,7 +97,7 @@ class WoodRateTest {
         assertEquals("fig", values.get(WoodRate.WOOD_TYPE).orElseThrow());
         assertEquals(15.0 / 64, values.get(WoodRate.XP_PER_LOG).orElseThrow());
         assertEquals(3840L, values.get(WoodRate.LOGS_PER_HOUR_LIVE).orElseThrow());
-        header("3.8k logs/h", Tone.ACCENT);
+        header("3.8k logs/h", Tone.NEUTRAL);
         advance(1);
         assertEquals(List.of(Map.of("type", "fig", "source", "inventory", "session", 64L, "count", 64L)), gains);
         game.accept(new Facts.Chat(GameText.of("TIMBER! You felled the entire Fig Tree!"), false));
@@ -144,7 +144,7 @@ class WoodRateTest {
         fig(10);
         assertEquals(8L, values.get(WoodRate.LOGS_SESSION).orElseThrow());
         advance(21);
-        header("1.4k logs/h", Tone.NEUTRAL);
+        header("1.4k logs/h · paused", Tone.NEUTRAL);
         held.clear();
         assertEquals(Element.EMPTY, WoodCard.render(values));
     }
@@ -183,8 +183,8 @@ class WoodRateTest {
         assertTrue(values.get(WoodRate.LOGS_PER_HOUR_LIVE).isEmpty());
         assertTrue(values.get(WoodRate.WOOD_PAUSED).orElseThrow());
         String card = WoodCard.render(values).toString();
-        assertTrue(card.contains("Paused"), card);
-        header("878 logs/h", Tone.NEUTRAL);
+        assertTrue(card.contains("paused"), card);
+        header("878 logs/h · paused", Tone.NEUTRAL);
         settings.set(WoodRate.AXE_ONLY, true);
         assertEquals(Element.EMPTY, WoodCard.render(values));
     }
@@ -290,13 +290,14 @@ class WoodRateTest {
         valuation(Valuation.NPC);
         cut();
         assertTrue(values.get(WoodRate.WOOD_COINS_PER_HOUR).isEmpty(), "no silent market price");
-        assertTrue(!WoodCard.render(values).toString().contains("coins/h"));
+        assertTrue(!WoodCard.render(values).toString().contains("Profit/h"));
         xp("Foraging");
         game.kernel().events().post(new InventorySnapshot(Map.of(0, WoodsTest.stack("FIG_LOG", 100),
                 1, WoodsTest.stack("MANGROVE_LOG", 50))));
         long coins = values.get(WoodRate.WOOD_COINS_PER_HOUR).orElseThrow();
         assertTrue(coins > 0);
-        assertTrue(WoodCard.render(values).toString().contains(WoodCard.number(coins) + "+ coins/h"));
+        String wood = WoodCard.render(values).toString();
+        assertTrue(wood.contains("Profit/h") && wood.contains("text=" + WoodCard.number(coins) + "+,"), wood);
         // The warp as the server sends it: a new connection first, the profile lines later.
         game.accept(new Facts.Connection(true));
         game.accept(new Facts.HypixelHello("PRODUCTION"));

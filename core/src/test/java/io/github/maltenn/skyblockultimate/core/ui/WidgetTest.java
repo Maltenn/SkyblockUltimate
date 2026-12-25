@@ -192,6 +192,30 @@ class WidgetTest {
     }
 
     @Test
+    void aLongTextReadsFromItsStartWhenNobodyTypesInIt() {
+        TextField field = new TextField("Command", new TextEditState(), ignored -> { });
+        TextField number = new TextField("Coins", new TextEditState(), ignored -> { }).number();
+        UiRoot root = new UiRoot(Panel.column().add(field).add(number), ctx);
+        root.resize(new Rect(0, 0, 90, 60));
+        field.setText("first word and then very much more text that ends with last");
+        number.setText("1000000");
+        root.focus(field);
+        var typing = new RecordingPainter();
+        root.render(typing);
+        root.focus(number);
+        var resting = new RecordingPainter();
+        root.render(resting);
+        assertFalse(typing.calls.stream().anyMatch(c -> c.contains("…")));
+        assertTrue(typing.calls.stream().anyMatch(c -> c.contains("1,000,000")));
+        assertTrue(resting.calls.stream().anyMatch(c -> c.contains("first") && !c.contains("last")));
+        assertTrue(resting.calls.stream().anyMatch(c -> c.contains("…")));
+        assertTrue(resting.calls.stream().anyMatch(c -> c.contains("1000000")));
+        assertEquals("1000000", number.valueText());
+        assertEquals("19.8", TextField.grouped("19.8"));
+        assertEquals("0123", TextField.grouped("0123"));
+    }
+
+    @Test
     void scrollListCreatesOnlyVisibleRows() {
         AtomicInteger created = new AtomicInteger();
         ScrollList list = new ScrollList(10_000, 10, i -> {

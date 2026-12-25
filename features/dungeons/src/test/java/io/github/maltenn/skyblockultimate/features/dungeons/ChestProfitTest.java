@@ -131,7 +131,10 @@ class ChestProfitTest {
         assertTrue(panel().contains("Best"));
         assertTrue(decoration(menu, 11).orElseThrow().highlight().isPresent());
         assertTrue(decoration(menu, 12).orElseThrow().highlight().isPresent());
+        assertEquals(0, hover(menu), "the panel lists the best chest already");
+        settings.set(BREAKDOWN, false);
         assertTrue(hover(menu) > 0);
+        settings.set(BREAKDOWN, true);
         settings.set(HOVER, false);
         assertEquals(0, hover(menu));
         settings.set(SLOT_MARKS, false);

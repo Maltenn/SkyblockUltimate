@@ -152,7 +152,7 @@ class WinterTest {
         assertTrue(visible());
         assertTrue(values.get(Winter.EVENT_START).isEmpty());
         String rows = WinterCard.content(values).toString();
-        for (String text : List.of("13,804", "0:32", "303", "Magma Cubes")) assertTrue(rows.contains(text), rows);
+        for (String text : List.of("13,804", "in 32s", "303", "Magma Cubes")) assertTrue(rows.contains(text), rows);
         game.kernel().settings().set(Winter.DEFENSE_CARD, false);
         assertFalse(visible());
         game.kernel().settings().set(Winter.WAVE_ALERT, true);

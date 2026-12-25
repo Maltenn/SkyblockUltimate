@@ -872,8 +872,8 @@ class RacesTest {
         game.ticks(2);
         move(8, 2);
         bar(2);
-        assertEquals("Windy Ledge  0:02.0 | Ahead  −1.0s | Checkpoint  3/6 | Best 0:15.000", text(false));
-        assertEquals("Windy Ledge  0:02.0 | Ahead  −1.0s | Checkpoint  3/6 | Best 0:15.000 · 2 runs"
+        assertEquals("Windy Ledge  0:02.0 | Ahead  −1.0s | Checkpoint  3/6 | Best  0:15.000", text(false));
+        assertEquals("Windy Ledge  0:02.0 | Ahead  −1.0s | Checkpoint  3/6 | Best  0:15.000 · 2 runs"
                 + " | 6 checkpoints, learned · 6 best splits", text(true));
         move(16, 4);
         bar(6);

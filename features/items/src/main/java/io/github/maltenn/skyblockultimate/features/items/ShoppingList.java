@@ -106,7 +106,7 @@ public final class ShoppingList implements Feature, ModCommands.Command {
         context.on(ItemKeyPressed.class, event -> {
             if (event.action().equals("buy_list")) pick(event);
         });
-        var preview = Ui.card("Buy list", Ui.line("1,234× Wheat · 4.8k"), Ui.meter(0.4f));
+        var preview = Ui.card("Buy list", Ui.row("Wheat", "×1,234 · 4.8k coins"), Ui.meter(0.4f));
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Buy list")
                 .placement(Placement.below(Id.of("items.supercraft_presets"), 4))
                 .activity(CARD).happening(r -> r.get(CARD).isPresent())

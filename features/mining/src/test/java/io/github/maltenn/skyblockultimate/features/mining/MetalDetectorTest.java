@@ -252,12 +252,12 @@ class MetalDetectorTest {
         stand(TARGET.add(42.3, 0, 0), 42.3);
         long spots = values.get(MetalDetector.SPOTS).orElseThrow();
         assertEquals("narrowing", values.get(MetalDetector.STATE).orElseThrow());
-        assertTrue(panel().contains("Treasure " + spots + " possible spots · 1 reading\n"), panel());
+        assertTrue(panel().contains("Possible spots " + spots), panel());
         stand(TARGET.add(0, 0, 30), 30);
         stand(TARGET.add(0, 5, 0), 5);
         assertEquals("solved", values.get(MetalDetector.STATE).orElseThrow());
         assertTrue(panel().matches("(?s).*Treasure \\d+ m.*"), panel());
-        assertFalse(panel().contains("possible spots"), panel());
+        assertFalse(panel().contains("Possible spots"), panel());
     }
 
     @Test

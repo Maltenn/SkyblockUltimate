@@ -66,7 +66,7 @@ public final class StyledText {
                 boolean digit = codepoint >= '0' && codepoint <= '9';
                 Style in = digit && level[0] ? exact(style) : style;
                 level[0] = codepoint == '[' || digit && level[0];
-                boolean covered = UiFonts.covers(codepoint);
+                boolean covered = UiFonts.covers(codepoint) && !bar(style, codepoint);
                 if (last.in != in || last.covered != covered) {
                     last.out = style(in, look, oversample, remap, covered);
                     last.in = in;
@@ -194,7 +194,9 @@ public final class StyledText {
                 // Chat lines are Medium (round 4), so server bold there steps up once more.
                 weight = TextStyle.Weight.SEMIBOLD;
             }
-            out = (covered ? out.withFont(UiFonts.font(inter.withWeight(weight), oversample)) : out).withBold(false);
+            // A progress bar's spaces keep the game's font and weight: they are the bar's length.
+            out = covered ? out.withFont(UiFonts.font(inter.withWeight(weight), oversample)).withBold(false)
+                    : out.withBold(style.isBold() && style.isStrikethrough());
         }
         if (look.noShadow()) {
             out = out.withoutShadow();
@@ -256,6 +258,35 @@ public final class StyledText {
             boolean[] started = {false};
             return text.accept((index, style, codepoint) -> {
                 if (!started[0] && Character.isWhitespace(codepoint)) {
+                    return true;
+                }
+                started[0] = true;
+                return sink.accept(index, style, codepoint);
+            });
+        };
+    }
+
+    /** Hypixel draws progress bars as struck-through spaces. */
+    private static boolean bar(Style style, int codepoint) {
+        return style.isStrikethrough() && Character.isWhitespace(codepoint);
+    }
+
+    /** Whether {@code text} begins with a progress bar. */
+    static boolean startsWithBar(FormattedCharSequence text) {
+        boolean[] found = {false};
+        text.accept((index, style, codepoint) -> {
+            found[0] = bar(style, codepoint);
+            return !found[0] && Character.isWhitespace(codepoint);
+        });
+        return found[0];
+    }
+
+    /** {@link #stripLeading}, but a progress bar stays: its spaces are the bar. */
+    static FormattedCharSequence stripIndent(FormattedCharSequence text) {
+        return sink -> {
+            boolean[] started = {false};
+            return text.accept((index, style, codepoint) -> {
+                if (!started[0] && Character.isWhitespace(codepoint) && !bar(style, codepoint)) {
                     return true;
                 }
                 started[0] = true;

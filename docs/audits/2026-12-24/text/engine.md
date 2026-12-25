@@ -45,8 +45,8 @@ groups, Discord presence, guard menus, the stash line and the Sludge commission.
 - `sidebar.combat.magma_bar`: `▎` in the sidebar is credited to SkyHanni `ScoreboardPattern.kt`, which is not in our local
   copy. There only `DamageIndicatorManager.kt` reads `▎`, on a name tag. Label kept, needs a recording. The source of the
   other lines in `MagmaPatterns` is the same file.
-- The bare title `The End ➜ Zealot` (Skyblocker, a bestiary page) still reads as a Bazaar page: `The End` is also a Bazaar
-  category, so the title alone cannot tell them apart.
+- The bare title `The End ➜ Zealot` (Skyblocker, a bestiary page) looks like a Bazaar product. Fixed since: outside the
+  Bazaar's own sections a title counts only when the items are a Bazaar page's (Buy Instantly, Go Back "To Bazaar").
 - A live Bloodfiend is now a boss too: the slayer card shows "Boss health" with the time left for it instead of its own
   "Health" row, as the card was built to do.
 - Slayer cleanup and the special mob marks work with real bosses for the first time. They need a look in a live fight.

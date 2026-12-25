@@ -111,7 +111,7 @@ class BazaarFlipTest {
                 "profit", 49.0, "revenue", 99.0, "percent", 98.0, "tax", 1.0,
                 "tax_known", true, "exact", true)), sold);
         assertEquals(List.of("Flip profit · Coal · +49 (98%)"), lines);
-        assertTrue(get(CARD).draw().toString().contains("1.25% assumed"));
+        assertTrue(get(CARD).draw().toString().contains("~1.25%"));
         settings.set(SALE_LINE, false);
         claim();
         chat("[Bazaar] Sold 5x Coal for 0.5 coins!");
@@ -144,7 +144,7 @@ class BazaarFlipTest {
         chat("[Bazaar] Sold 2x Coal for 100 coins!");
         assertEquals(79L, get(PROFIT_SESSION));
         assertEquals(1.0, sold.getFirst().get("tax"));
-        assertTrue(get(CARD).draw().toString().contains("1%"));
+        assertTrue(get(CARD).draw().toString().contains(" · 1%"));
         game.services().flush();
         healthy();
         start();
@@ -240,7 +240,7 @@ class BazaarFlipTest {
         order();
         assertTrue(get(RECENT));
         String card = get(CARD).draw().toString();
-        for (String zero : List.of("Profit", "Total", "Per hour", "Stock now")) assertFalse(card.contains(zero), zero);
+        for (String zero : List.of("Profit", "All time", "Profit/h", "Stock value")) assertFalse(card.contains(zero), zero);
         now = now.plusSeconds(601);
         game.ticks(1200);
         assertTrue(values.get(RECENT).isEmpty(), "coins waiting in an order are not news");

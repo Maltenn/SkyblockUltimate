@@ -23,7 +23,6 @@ import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
-import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
@@ -81,7 +80,7 @@ public final class MayorPanel implements Feature {
                 .show(Show.WHEN_ACTIVE).happening(r -> r.get(SHOW).orElse(false))
                 .content(r -> r.get(CARD).map(Card::draw).orElse(Element.EMPTY))
                 .preview(CARD, new Card("Cole", "Mining Fiesta, Molten Forge", "Aatrox", "Pathfinder",
-                        "Marina 52.3% · Paul 31.0%", "Closes 4m 10s", "", "Derpy, year 537"))
+                        "Marina 52.3% · Paul 31.0%", "Vote ends in 4m 10s", "", "Derpy · Year 537"))
                 .build()));
     }
 
@@ -96,7 +95,7 @@ public final class MayorPanel implements Feature {
     /** The card's line for the next special candidate, named as the game names the ballot. */
     static String nextSpecial(int year) {
         int predicted = (year + 7) / 8 * 8;
-        return special(predicted).isEmpty() ? "" : special(predicted) + " Y" + (predicted + 1);
+        return special(predicted).isEmpty() ? "" : special(predicted) + " · Year " + (predicted + 1);
     }
 
     static long rotationSeconds(Term term, Instant now) {
@@ -107,13 +106,12 @@ public final class MayorPanel implements Feature {
     private record Card(String name, String perks, String minister, String perk, String leaders,
                         String booth, String rotation, String prediction) {
         Element draw() {
-            String office = minister.isEmpty() ? "" : "Minister " + minister + " · " + perk;
-            return Ui.card(Ui.row("Mayor " + name, booth, Tone.ACCENT),
-                    rotation.isEmpty() ? Element.EMPTY : Ui.row(rotation, prediction),
+            return Ui.card(Ui.row("Mayor " + name, booth),
+                    rotation.isEmpty() ? Element.EMPTY : Ui.row("Rotation", rotation),
                     leaders.isEmpty() ? Element.EMPTY : Ui.row("Votes", leaders),
                     perks.isEmpty() ? Element.EMPTY : Ui.line(perks),
-                    !rotation.isEmpty() || (office + prediction).isEmpty() ? Element.EMPTY
-                            : Ui.row(office.isEmpty() ? "Next special mayor" : office, prediction));
+                    !rotation.isEmpty() || minister.isEmpty() ? Element.EMPTY : Ui.row("Minister", minister + " · " + perk),
+                    prediction.isEmpty() ? Element.EMPTY : Ui.row("Next special", prediction));
         }
     }
 
@@ -251,10 +249,10 @@ public final class MayorPanel implements Feature {
             }
             // The game names a ballot after the year it closes in. VERIFIED (live recording 2026-12-17, in Year 532):
             // menu "Election, Year 533", and "Upcoming Special Mayor..." says "Derpy", "Year 537 Candidate".
-            String rotation = jerry ? (borrowing.mayor.isEmpty() ? "Perks" : borrowing.mayor) + " "
-                    + SkyblockCalendar.countdown(Duration.ofSeconds(until)) : "";
+            String rotation = jerry ? (borrowing.mayor.isEmpty() ? "Perks" : borrowing.mayor)
+                    + " · " + SkyblockCalendar.countdown(Duration.ofSeconds(until)) + " left" : "";
             card.set(new Card(data == null ? "unknown" : data.name(), perkNames, ministerName, ministerPerk,
-                    leaders, (voting ? "Closes " : "Opens ") + SkyblockCalendar.countdown(Duration.ofSeconds(left)),
+                    leaders, (voting ? "Vote ends in " : "Vote in ") + SkyblockCalendar.countdown(Duration.ofSeconds(left)),
                     rotation, nextSpecial(term.year())));
 
             if (primed && wasOpen != voting) {
@@ -298,7 +296,7 @@ public final class MayorPanel implements Feature {
             borrowed.set(extra);
             var shares = voting ? ElectionReadings.leaders(data == null ? List.of() : data.candidates(), tab)
                     : List.<ElectionReadings.Share>of();
-            leaders = shares.stream().map(ElectionReadings.Share::display).collect(Collectors.joining("   "));
+            leaders = shares.stream().map(ElectionReadings.Share::display).collect(Collectors.joining(" · "));
             if (shares.isEmpty()) {
                 leader.clear();
                 percent.clear();
