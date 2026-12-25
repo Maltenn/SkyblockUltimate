@@ -163,7 +163,6 @@ struct AppState {
     received: Arc<AtomicU64>,
     microsoft: MicrosoftAuth,
     account: Mutex<Option<Account>>,
-    manifest: Mutex<Option<ContentManifest>>,
     prepared: Mutex<Option<own::Prepared>>,
     /// The game we started in own mode, while it runs.
     game: Mutex<Option<std::process::Child>>,
@@ -399,7 +398,6 @@ async fn load_manifest(app: tauri::AppHandle) -> Result<ManifestView, String> {
                 .collect(),
             offline,
         };
-        *state.manifest.lock().unwrap() = Some(manifest);
         Ok(view)
     })
     .await
@@ -503,11 +501,8 @@ fn install_blocking(app: &tauri::AppHandle) -> Result<InstallReport, String> {
     let settings = state.settings.lock().unwrap().clone();
     let target = settings.target.ok_or("Choose where to install first.")?;
     // Asked for every time: the launcher may have been open for days.
-    let (manifest, offline) = match fetch_manifest(&state) {
-        Ok(fetched) => fetched,
-        Err(e) => (state.manifest.lock().unwrap().clone().ok_or(e)?, true),
-    };
-    *state.manifest.lock().unwrap() = Some(manifest.clone());
+    // While the server is down this is the saved list already; an error left over is one the player must hear.
+    let (manifest, offline) = fetch_manifest(&state)?;
     let detected = state.detected(&settings);
 
     progress("Preparing the profile", 0, 0);
@@ -945,7 +940,6 @@ fn main() {
                 received,
                 microsoft,
                 account: Mutex::new(None),
-                manifest: Mutex::new(None),
                 prepared: Mutex::new(None),
                 game: Mutex::new(None),
                 stopped: AtomicBool::new(false),
