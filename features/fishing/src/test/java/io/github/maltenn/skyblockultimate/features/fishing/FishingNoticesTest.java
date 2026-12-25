@@ -58,8 +58,8 @@ class FishingNoticesTest {
                 return () -> watches--;
             }
             @Override public void quietCurrent(SoundHeard play) { stopped++; }
-            @Override public Subscription quiet(Map<String, Integer> gaps) {
-                assertEquals(Map.of("minecraft:entity.parrot.ambient", 3000), gaps);
+            @Override public Subscription quiet(Sounds.Exact rule) {
+                assertEquals(new Sounds.Exact(Set.of("minecraft:entity.parrot.ambient"), 0, Float.MAX_VALUE, 1.5f, 2, 3000), rule);
                 return () -> {};
             }
             @Override public long quieted(Set<String> ids) { return dolphin; }
@@ -217,10 +217,12 @@ class FishingNoticesTest {
         play(GHAST, 31 / 63f, 1, true);
         play("minecraft:entity.ghast.hurt", 31 / 63f, 1, false);
         assertEquals(21, stopped);
+        game.ticks(20);
         assertEquals(23L, values.get(FishMute.MUTED).orElseThrow());
         assertEquals(23L, values.get(FishMute.TOTAL).orElseThrow());
         assertTrue(values.get(FishMute.AVAILABLE).orElseThrow());
         settings.set(FishMute.BANSHEE, "keep");
+        settings.set(FishMute.DOLPHIN, "keep");
         assertEquals(0, watches);
         assertFalse(values.get(FishMute.ACTIVE).orElseThrow());
         play(GHAST, 31 / 63f, 1, false);

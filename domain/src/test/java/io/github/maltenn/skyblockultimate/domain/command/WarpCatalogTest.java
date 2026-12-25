@@ -79,7 +79,7 @@ class WarpCatalogTest {
     private static List<String[]> rows(String file) throws IOException {
         Path root = Path.of("").toAbsolutePath();
         if (!Files.exists(root.resolve("features"))) root = root.getParent();
-        return Files.readAllLines(root.resolve(file)).stream().skip(1).map(line -> line.split(",", -1)).toList();
+        return Files.readAllLines(root.resolve(file)).stream().filter(line -> !line.startsWith("#")).skip(1).map(line -> line.split(",", -1)).toList();
     }
 
     /**

@@ -10,8 +10,10 @@ import java.util.function.Function;
 /**
  * The whole collection log of the current profile, for the log screen ({@code /sbu log}) and the
  * values. Rebuilt after every change; immutable.
+ *
+ * @param pins {@code <source id>/<item id>} of each drop the player pinned
  */
-public record CollectionView(List<Tab> tabs, int filled, int size) {
+public record CollectionView(List<Tab> tabs, int filled, int size, java.util.Set<String> pins) {
     public static final ValueKey<CollectionView> VIEW = ValueKey.of("collection.view", CollectionView.class);
 
     /** One slot. {@code count} is 0 while it is still empty. */
@@ -81,7 +83,8 @@ public record CollectionView(List<Tab> tabs, int filled, int size) {
             sources.set(at, drop ? source(catalog, book, source) : sources.get(at).withKills(book.kills(source.id())));
             next.set(t, new Tab(next.get(t).name(), List.copyOf(sources)));
         }
-        var view = new CollectionView(List.copyOf(next), drop ? filled(next, catalog) : filled, size);
+        var view = new CollectionView(List.copyOf(next), drop ? filled(next, catalog) : filled, size,
+                java.util.Set.copyOf(book.pins()));
         boolean named = tabs.size() > catalog.tabs().size() && tabs.getLast().sources().getFirst().items().stream()
                 .anyMatch(item -> item.id().isEmpty() && !idForName.apply(item.name()).isEmpty());
         return named ? view.withDiscovered(catalog, book, idForName) : view;
@@ -133,6 +136,6 @@ public record CollectionView(List<Tab> tabs, int filled, int size) {
             tabs.add(new Tab("Discovered", List.of(new Source("discovered", "Not in the log yet", "", 0, false,
                     List.copyOf(found)))));
         }
-        return new CollectionView(List.copyOf(tabs), filled, catalog.size());
+        return new CollectionView(List.copyOf(tabs), filled, catalog.size(), java.util.Set.copyOf(book.pins()));
     }
 }

@@ -27,12 +27,14 @@ final class AreaList implements ClientMenus.Model {
     private static final int LINES = 6, ALL_LINES = 100;
     /** Entrances of a place that are measured, and places measured in one tick once a whole kind is asked for. */
     private static final int DOORS = 2, A_TICK = 10;
-    private static final int END = 53, PAGE = 100, MORE = 200, ISLAND = 300, LINE = 1000;
+    private static final int SKIP = 51, BACK = 52, END = 53, ROUND = 90, PAGE = 100, MORE = 200, ISLAND = 300, LINE = 1000;
 
     /** What a press or closing does. */
     interface Host {
         void lead(Goal goal);
         void end();
+        void skip();
+        void back();
         void close();
         void closed();
     }
@@ -46,6 +48,8 @@ final class AreaList implements ClientMenus.Model {
     private String here;
     private Vec3 feet;
     private final boolean leading;
+    /** The round that is running, or null. */
+    private final AreaRound round;
     private final Host host;
     private final Map<Goal, Reach> known = new HashMap<>();
     private final Map<Integer, Goal> targets = new HashMap<>();
@@ -56,13 +60,14 @@ final class AreaList implements ClientMenus.Model {
     private long version;
 
     /** @param here the area the player is in, which is no place to go to */
-    AreaList(AreaSearch search, AreaReach measure, String island, String here, Vec3 feet, boolean leading, Host host) {
+    AreaList(AreaSearch search, AreaReach measure, String island, String here, Vec3 feet, boolean leading, AreaRound round, Host host) {
         this.search = search;
         this.measure = measure;
         this.island = island;
         this.here = here;
         this.feet = feet;
         this.leading = leading;
+        this.round = round;
         this.host = host;
         render();
     }
@@ -101,6 +106,10 @@ final class AreaList implements ClientMenus.Model {
         if (slot == END && leading) {
             host.close();
             host.end();
+        } else if (round != null && (slot == SKIP || slot == BACK)) {
+            host.close();
+            if (slot == SKIP) host.skip();
+            else host.back();
         } else if (slot >= LINE && targets.containsKey(slot)) {
             var goal = targets.get(slot);
             host.close();
@@ -143,6 +152,13 @@ final class AreaList implements ClientMenus.Model {
         version++;
         targets.clear();
         var lists = new ArrayList<ItemPages.Page>();
+        if (round != null && words.isEmpty()) {
+            var rows = new ArrayList<ItemPages.Row>();
+            rows.add(new ItemPages.Row(SKIP, "", "Skip this one", "", "Leads to the next", "", Tone.NEUTRAL, "Skip"));
+            if (round.begun()) rows.add(new ItemPages.Row(BACK, "", "Go back", "", "To the last one", "", Tone.NEUTRAL, "Go back"));
+            String note = round.visited() + " of " + round.total;
+            lists.add(ItemPages.Page.list(ROUND, round.goal.name(), note, Tone.ACCENT, rows, note, ""));
+        }
         for (Kind kind : Kind.values()) {
             var near = near(kind);
             if (!near.isEmpty()) lists.add(kind(kind, near));
@@ -173,7 +189,8 @@ final class AreaList implements ClientMenus.Model {
         for (Row row : measured.subList(0, shown)) {
             var p = row.to.point();
             rows.add(new ItemPages.Row(line(row.goal), "", row.goal.name(), AreaReach.metres(row.to),
-                    IncomingShares.compass(p.x() + .5 - feet.x(), p.z() + .5 - feet.z()) + (row.goal.own() ? " · visited" : ""),
+                    (kind == Kind.ROUND ? search.points(row.goal).size() + " in turn · " : "")
+                            + IncomingShares.compass(p.x() + .5 - feet.x(), p.z() + .5 - feet.z()) + (row.goal.own() ? " · visited" : ""),
                     "", Tone.NEUTRAL, "Lead me there"));
         }
         if (near.size() > shown) {
@@ -209,6 +226,7 @@ final class AreaList implements ClientMenus.Model {
             case INSIDE -> "Houses and caves";
             case NPC -> "NPCs";
             case PLACE -> "Shops and places";
+            case ROUND -> "Rounds";
         };
     }
 
@@ -218,6 +236,7 @@ final class AreaList implements ClientMenus.Model {
             case INSIDE -> "House or cave";
             case NPC -> "NPC";
             case PLACE -> "Place";
+            case ROUND -> "Round";
         };
     }
 

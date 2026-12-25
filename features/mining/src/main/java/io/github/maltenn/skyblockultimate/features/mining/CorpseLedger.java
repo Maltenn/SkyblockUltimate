@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.OptionalDouble;
 
@@ -20,6 +21,8 @@ import java.util.OptionalDouble;
 record CorpseLedger(CorpseLoot.Looted block, List<Reward> rewards, long powderCoins, long loot,
                     long cost, boolean missingKey, boolean partial) {
     private static final List<String> LEVELS = List.of("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X");
+
+    private static final String ESSENCE = " Essence";
 
     /** Counts blocks whose value misses loot without an NPC price. */
     static final String PARTIAL = "npc_unpriced.";
@@ -58,7 +61,11 @@ record CorpseLedger(CorpseLoot.Looted block, List<Reward> rewards, long powderCo
             if (level == 0) return Optional.empty();
             return Optional.of(ProductNames.book(name.substring(prefix.length(), split), level));
         }
-        return prices.idForName(name);
+        var id = prices.idForName(name);
+        if (id.isEmpty() && name.endsWith(ESSENCE)) {
+            return Optional.of("ESSENCE_" + name.substring(0, name.length() - ESSENCE.length()).toUpperCase(Locale.ROOT));
+        }
+        return id;
     }
 
     /** What one sells for, or 0 when that is unknown. */

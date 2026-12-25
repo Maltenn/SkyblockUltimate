@@ -18,7 +18,7 @@ final class AreaSearch {
         boolean named() { return own || kind == Kind.AREA; }
 
         /** Whether its points are visited one after the other. */
-        boolean each() { return !own && AreaPlaces.each(island, kind, name); }
+        boolean each() { return kind == Kind.ROUND; }
 
         boolean is(String area) {
             return kind.area() && same(area);

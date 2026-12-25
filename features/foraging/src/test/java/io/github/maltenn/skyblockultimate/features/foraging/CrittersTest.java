@@ -480,4 +480,15 @@ class CrittersTest {
         read();
         assertEquals(Element.EMPTY, CritterCard.render(values));
     }
+
+    @Test void aRightClickFollowsAFrogToo() {
+        assertFalse(game.kernel().events().hasSubscribers(EntityUsed.class));
+        location("lotus_atoll");
+        frogs(10);
+        noLine();
+        game.kernel().events().post(new EntityUsed(10, new Vec3(5, 64, 0), List.of(), now));
+        line(10);
+        game.kernel().settings().set(Critters.LOTUM_LINE, "off");
+        assertFalse(game.kernel().events().hasSubscribers(EntityUsed.class));
+    }
 }

@@ -39,6 +39,8 @@ public final class Wormholes implements Feature {
     public static final Setting<Boolean> SEEN_SPOTS = Setting.toggle(PREFIX + "seen_spots", false);
     public static final Setting<Boolean> HIDE_PARTICLES = Setting.toggle(PREFIX + "hide_particles", false);
     public static final Setting<Boolean> FILL = Setting.toggle(PREFIX + "fill", false);
+    public static final Setting<Boolean> FROGGLES = Setting.toggle(PREFIX + "froggles", true);
+    static final ValueKey<Long> FROGGLES_DISTANCE = ValueKey.of("fishing.wormhole_froggles_distance", Long.class);
     static final ValueKey<Long> COUNT = ValueKey.of("fishing.wormhole_count", Long.class);
     static final ValueKey<Long> DISTANCE = ValueKey.of("fishing.wormhole_distance", Long.class);
     static final ValueKey<Boolean> IN = ValueKey.of("fishing.wormhole_in", Boolean.class);
@@ -59,8 +61,12 @@ public final class Wormholes implements Feature {
     private ValuePublisher<Long> count, distance;
     private ValuePublisher<Boolean> in;
     private ValuePublisher<WormholeCard> card;
-    private Subscription watch, demand, timer;
+    private Subscription watch, demand, timer, flat;
     private WormholeMarkers markers;
+    private WormholeArrows arrows;
+    private HotspotWay way;
+    private ValuePublisher<Long> pointed;
+    private Vec3 lead;
     private WormholeRead read;
     private HotspotSpots learned;
     private List<Vec3> history, listed;
@@ -84,11 +90,13 @@ public final class Wormholes implements Feature {
         distance = ctx.own(values.publish(DISTANCE));
         in = ctx.own(values.publish(IN));
         card = ctx.own(values.publish(CARD));
+        pointed = ctx.own(values.publish(FROGGLES_DISTANCE));
+        way = new HotspotWay(ctx, WormholeMarkers.PURPLE);
         markers = new WormholeMarkers(ctx.own(ctx.service(WorldShapes.class).add(List.of())), new MarkParticles(ctx));
         ctx.own(ctx.service(Hud.class).add(WormholeCard.widget()));
         ctx.own(mobs.watchBodies(Set.of(BOBBER)));
         ctx.own((Subscription) this::stop);
-        for (var setting : List.of(RING, FILL, HIDE_PARTICLES, LABEL, HUD, CLOSED_LINE, LEARN, SEEN_SPOTS)) {
+        for (var setting : List.of(RING, FILL, HIDE_PARTICLES, LABEL, HUD, CLOSED_LINE, LEARN, SEEN_SPOTS, FROGGLES)) {
             settings.get(setting);
             ctx.own(settings.onChange(setting, ignored -> {
                 places();
@@ -141,6 +149,8 @@ public final class Wormholes implements Feature {
             read = new WormholeRead();
             watch = particles.watchSent(WormholeSignals.TYPES);
             demand = mobs.need();
+            flat = mobs.watchArrows();
+            arrows = new WormholeArrows();
             timer = scheduler.every(2, this::tick);
         }
     }
@@ -149,7 +159,11 @@ public final class Wormholes implements Feature {
         if (timer != null) timer.close();
         if (watch != null) watch.close();
         if (demand != null) demand.close();
-        timer = watch = demand = null;
+        if (flat != null) flat.close();
+        timer = watch = demand = flat = null;
+        lead = null;
+        way.lead(null, null, null);
+        pointed.clear();
         read = null;
         player = hook = null;
         fishingUntil = inside = last = lastInside = 0;
@@ -177,13 +191,33 @@ public final class Wormholes implements Feature {
         hook = own;
         player = mobs.player().orElse(null);
         read.update(now);
+        froggles(now);
         publish();
+    }
+
+    private void froggles(long now) {
+        lead = player == null || !settings.get(FROGGLES) ? null
+                : arrows.update(mobs.arrows(), player, mobs.arrows().isEmpty() ? List.of() : known(), now);
+        way.lead(player, null, lead);
+        if (lead == null) pointed.clear();
+        else pointed.set(Math.round(player.distanceTo(lead)));
+    }
+
+    /** Live rings first: the bundled place of an open wormhole is left out. */
+    private List<Vec3> known() {
+        var places = new ArrayList<Vec3>();
+        for (var s : read.spots) if (s.confirmed) places.add(s.centre);
+        for (var p : history) if (FishingPlaces.nearest(places, p, 15) == null) places.add(p);
+        for (var p : FishingPlaces.unseen(FishingPlaces.WORMHOLE, island, history))
+            if (FishingPlaces.nearest(places, p, 15) == null) places.add(p);
+        return places;
     }
 
     private void tick() {
         long now = clock.millis();
         gate(now);
         if (watch != null && read.update(now)) publish();
+        if (lead != null) way.lead(player, null, lead);
     }
 
     private void closed() {
@@ -243,7 +277,7 @@ public final class Wormholes implements Feature {
         inside = target == null ? 0 : target.id;
         markers.draw(read, inside, settings.get(RING), settings.get(LABEL), player,
                 settings.get(FILL), settings.get(HIDE_PARTICLES),
-                settings.get(SEEN_SPOTS) ? history : List.of(), listed);
+                settings.get(SEEN_SPOTS) ? history : List.of(), listed, lead);
         if (nearest == null) {
             count.clear();
             distance.clear();

@@ -65,13 +65,20 @@ class EarningsTest {
         gain(3);
         assertEquals(3, value("profit.mine.items"));
         game.kernel().settings().set(CustomProfit.PERIOD, "today");
-        assertEquals(13, value("profit.mine.items"));
-        assertEquals("Today", game.session().values().get(CustomProfit.CARD).orElseThrow().when());
+        assertEquals(13, shown());
+        assertEquals("Today", game.session().values().get(CustomProfit.CARD).orElseThrow().period().title());
         now = now.plusSeconds(86_400);
         game.ticks(1200);
-        assertEquals(0, value("profit.mine.items"), "a new day starts without a gain");
+        assertEquals(0, shown(), "a new day starts without a gain");
         game.kernel().settings().set(CustomProfit.PERIOD, "total");
-        assertEquals(13, value("profit.mine.items"));
+        assertEquals(13, shown());
+        assertEquals(3, value("profit.mine.items"), "the value stays with the session");
+    }
+
+    /** Items on the card of My profit, 0 without a card. */
+    private long shown() {
+        return game.session().values().get(CustomProfit.CARD)
+                .map(card -> card.rows().stream().mapToLong(CustomProfit.Row::count).sum()).orElse(0L);
     }
 
     private void gain(int count) {

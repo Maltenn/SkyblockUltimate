@@ -1,52 +1,57 @@
-id,aliases,island,name,scroll
-home,island,private_island,Private Island,
-hub,village,hub,Hub,
-museum,,hub,Museum,
-da,,hub,Dark Auction,epic
-castle,,hub,Castle,epic
-crypt,crypts,hub,Crypts,epic
-elizabeth,,hub,Elizabeth,
-taylor,,hub,Taylor,
-wizard_tower,wizard wiz tower,hub,Wizard Tower,
-carnival,,hub,Carnival,
-stonks,,hub,Trade Center,
-dungeon_hub,dungeons dhub dh,dungeon_hub,Dungeon Hub,
-barn,farming,farming_islands,Barn,
-desert,,farming_islands,Desert,
-trapper,trap,farming_islands,Trapper,
-glowing,moby,farming_islands,Glowing Mushroom Cave,
-park,trees foraging,the_park,The Park,
-jungle,,the_park,Jungle,epic
-howl,howling_cave,the_park,Howling Cave,drop
-soul,soul_cave,the_park,Soul Cave,drop
-spirit,spirit_cave,the_park,Spirit Cave,drop
-moonglade,galatea,galatea,Moonglade Marsh,
-murkwater,murk loch,galatea,Murkwater Loch,
-restless,restless_cave,galatea,Restless Cave,drop
-torrhus,canyon torrhus_canyon,torrhus_canyon,Torrhus Canyon,
-springs,spring,torrhus_canyon,Torrhus Springs,
-safari,,torrhus_canyon,Critter Safari Entrance,
-golem,gold golemforge,gold_mine,Golemforge,
-deep,deeper,deep_caverns,Deep Caverns,
-dwarves,mines dmines,dwarven_mines,Dwarven Mines,
-forge,,dwarven_mines,Forge,
-basecamp,base camp glacite tunnel tunnels gt,dwarven_mines,Base Camp,
-crystals,hollows ch,crystal_hollows,Crystal Hollows,
-nucleus,cn nuc,crystal_hollows,Crystal Nucleus,
-spider,spiders,spiders_den,Spider's Den,
-top,nest mound,spiders_den,Spider's Nest,epic
-arachne,sanctuary,spiders_den,Arachne,epic
-end,,the_end,The End,
-drag,dragon dragons,the_end,Dragon's Nest,epic
-void,sepulture,the_end,Void,epic
-isle,crimson nether ci,crimson_isle,Crimson Isle,
-smold,smoldering smoldering_tomb,crimson_isle,Smoldering Tomb,epic
-kuudra,skull,crimson_isle,Kuudra,epic
-wasteland,,crimson_isle,Wasteland,bingo
-scarleton,,crimson_isle,Scarleton,bingo
-dragontail,,crimson_isle,Dragontail,bingo
-garden,,garden,The Garden,
-jerry,winter workshop,jerrys_workshop,Jerry's Workshop,
-rift,the_rift,the_rift,The Rift,
-bayou,backwater,backwater_bayou,Backwater Bayou,
-lotus,atoll,lotus_atoll,Lotus Atoll,
+# Names: see WarpList. Landings from SkyHanni-REPO, constants/Warps.json (commit cf1cf3a7), and for carnival, murkwater,
+# deep, garden, jerry, restless, spirit and soul from NotEnoughUpdates-REPO, constants/islands.json (commit e36b8e31).
+# Both MIT: warps.LICENSE.txt and fairy_souls.LICENSE.txt. Changed: whole blocks, our own names. Where the two differ, the one
+# that lies on SkyHanni-REPO's island graph. Not checked live by us. Empty: not known.
+# scroll: why a player may well not have it. epic needs MVP+, bingo only exists there, drop is a 1 in 4,000 drop.
+id,aliases,island,name,scroll,x,y,z
+home,island,private_island,Private Island,,,,
+hub,village,hub,Hub,,0,77,-1
+museum,,hub,Museum,,29,72,1
+da,,hub,Dark Auction,epic,91,75,173
+castle,,hub,Castle,epic,-250,130,45
+crypt,crypts,hub,Crypts,epic,-161,62,-107
+elizabeth,,hub,Elizabeth,,-3,79,16
+taylor,,hub,Taylor,,29,73,-42
+wizard_tower,wizard wiz tower,hub,Wizard Tower,,44,119,93
+carnival,,hub,Carnival,,-87,71,-2
+stonks,,hub,Trade Center,,-37,70,-82
+dungeon_hub,dungeons dhub dh,dungeon_hub,Dungeon Hub,,-24,121,0
+barn,farming,farming_islands,Barn,,113,71,-207
+desert,,farming_islands,Desert,,160,76,-370
+trapper,trap,farming_islands,Trapper,,281,104,-547
+glowing,moby,farming_islands,Glowing Mushroom Cave,,205,43,-500
+park,trees foraging,the_park,The Park,,-265,79,-17
+jungle,,the_park,Jungle,epic,-467,121,-34
+howl,howling_cave,the_park,Howling Cave,drop,-395,96,-62
+soul,soul_cave,the_park,Soul Cave,drop,-437,104,54
+spirit,spirit_cave,the_park,Spirit Cave,drop,-470,118,-83
+moonglade,galatea,galatea,Moonglade Marsh,,-547,109,-22
+murkwater,murk loch,galatea,Murkwater Loch,,-645,90,2
+restless,restless_cave,galatea,Restless Cave,drop,-701,82,5
+torrhus,canyon torrhus_canyon,torrhus_canyon,Torrhus Canyon,,-720,94,141
+springs,spring,torrhus_canyon,Torrhus Springs,,-634,161,162
+safari,,torrhus_canyon,Critter Safari Entrance,,,,
+golem,gold golemforge,gold_mine,Golemforge,,-4,74,-278
+deep,deeper,deep_caverns,Deep Caverns,,-28,109,-382
+dwarves,mines dmines,dwarven_mines,Dwarven Mines,,-48,200,-121
+forge,,dwarven_mines,Forge,,0,149,-68
+basecamp,base camp glacite tunnel tunnels gt,dwarven_mines,Base Camp,,0,128,200
+crystals,hollows ch,crystal_hollows,Crystal Hollows,,,,
+nucleus,cn nuc,crystal_hollows,Crystal Nucleus,,513,106,526
+spider,spiders,spiders_den,Spider's Den,,-202,83,-232
+top,nest mound,spiders_den,Spider's Nest,epic,-189,176,-310
+arachne,sanctuary,spiders_den,Arachne,epic,-284,47,-200
+end,,the_end,The End,,-503,101,-275
+drag,dragon dragons,the_end,Dragon's Nest,epic,-607,22,-276
+void,sepulture,the_end,Void,epic,-570,7,-318
+isle,crimson nether ci,crimson_isle,Crimson Isle,,-360,80,-430
+smold,smoldering smoldering_tomb,crimson_isle,Smoldering Tomb,epic,-291,123,-997
+kuudra,skull,crimson_isle,Kuudra,epic,-374,117,-990
+wasteland,,crimson_isle,Wasteland,bingo,,,
+scarleton,,crimson_isle,Scarleton,bingo,,,
+dragontail,,crimson_isle,Dragontail,bingo,,,
+garden,,garden,The Garden,,-5,71,17
+jerry,winter workshop,jerrys_workshop,Jerry's Workshop,,-5,76,100
+rift,the_rift,the_rift,The Rift,,-45,122,69
+bayou,backwater,backwater_bayou,Backwater Bayou,,-12,74,-10
+lotus,atoll,lotus_atoll,Lotus Atoll,,-15,71,1

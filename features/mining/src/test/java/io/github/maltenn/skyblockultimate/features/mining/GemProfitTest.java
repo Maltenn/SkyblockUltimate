@@ -401,6 +401,32 @@ class GemProfitTest {
     }
 
     @Test
+    void gemsFromAChestAreNotMined() {
+        inventory();
+        inventory(item("ROUGH_RUBY_GEM", "", 10, ""));
+        assertEquals(10L, value("rough"));
+        chat("  CHEST LOCKPICKED ");
+        chat("    \uE010 Rough Ruby Gemstone x24");
+        chat("    \uE053 Flawed Jade Gemstone x2");
+        chat("------------");
+        // One stack reaches the inventory, the other a sack. Both were given.
+        inventory(item("ROUGH_RUBY_GEM", "", 34, ""));
+        sack("+2 Flawed Jade Gemstone (Gemstone Sack)");
+        assertEquals(10L, value("rough"));
+        inventory(item("ROUGH_RUBY_GEM", "", 40, ""));
+        assertEquals(16L, value("rough"));
+        // The item can also come before the line that names it.
+        inventory(item("ROUGH_RUBY_GEM", "", 45, ""));
+        chat("  UMBER CORPSE LOOT! ");
+        chat("    \uE010 Rough Ruby Gemstone x5");
+        assertEquals(16L, value("rough"));
+        settings.set(GemProfit.LOOT_GEMS, true);
+        chat("    \uE010 Rough Ruby Gemstone x5");
+        inventory(item("ROUGH_RUBY_GEM", "", 50, ""));
+        assertEquals(21L, value("rough"));
+    }
+
+    @Test
     void blocksTheServerBreaksCountOnlyWhenDug() {
         String glass = "minecraft:red_stained_glass_pane";
         ServerMining.gone(game, glass, new Vec3(1, 0, 0), 0);

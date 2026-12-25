@@ -20,7 +20,7 @@ class ShopRatesTest {
                 new ShopBook.Entry("A", "Missing", 1, Unit.BRASS, 1, 0,
                         List.of(new Material("Ticket", Optional.empty(), 1)), true),
                 new ShopBook.Entry("X", "Unknown", 1, Unit.BRASS, 1, 0, List.of(), true)), 0);
-        var rates = ShopRates.price(book, prices, false, 0);
+        var rates = ShopRates.price(book, prices, "auto", 0);
         var first = rates.best().get(Unit.BRASS);
         assertEquals(good, first.entry());
         assertEquals(120, first.value().orElseThrow());
@@ -38,11 +38,11 @@ class ShopRatesTest {
         wallet.set(Unit.BRASS, Optional.of(13L));
         assertEquals(2L, first.buys(wallet).orElseThrow());
         assertEquals(234, rates.total(wallet, Unit.values()).orElseThrow());
-        var offer = ShopRates.price(book, prices, true, 0);
+        var offer = ShopRates.price(book, prices, "offer", 0);
         assertEquals(39, offer.rows().getFirst().rate().orElseThrow());
         assertEquals(34, offer.rows().get(1).rate().orElseThrow());
         prices.valuation(Valuation.NPC);
-        var npc = ShopRates.price(book, prices, true, 0);
+        var npc = ShopRates.price(book, prices, "offer", 0);
         assertTrue(npc.best().isEmpty());
         assertEquals(16, npc.rows().getFirst().value().orElseThrow());
         assertTrue(npc.rows().getLast().value().isEmpty());
@@ -52,7 +52,7 @@ class ShopRatesTest {
         var book = new ShopBook();
         book.put(Kind.SKYMART, "Tools", List.of(
                 new ShopBook.Entry(key, key, count, Unit.BRASS, 1, 0, List.of(), true)), 0);
-        return ShopRates.price(book, prices, offer, 125).rows().getFirst().rate().orElseThrow();
+        return ShopRates.price(book, prices, offer ? "offer" : "auto", 125).rows().getFirst().rate().orElseThrow();
     }
 
     @Test void whatSellingPays() {

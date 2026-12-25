@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.item.ClientMenus;
 import io.github.maltenn.skyblockultimate.api.item.ItemLooks;
 import io.github.maltenn.skyblockultimate.api.item.ItemGuard.Action;
 import io.github.maltenn.skyblockultimate.api.item.ItemLooks.Glint;
@@ -89,7 +90,6 @@ class CustomLookTest {
             assertEquals(saved, looks.saved());
         }
         assertTrue(run("model nonsense").contains("No model called \"nonsense\""));
-        assertTrue(run("").contains("/sbu look name"));
         assertTrue(run("nonsense").contains("/sbu look name"));
         assertEquals(saved, looks.saved());
         assertEquals(List.of("look model stick"), game.services().modCommands().suggest("look model st"));
@@ -293,5 +293,104 @@ class CustomLookTest {
             install(registry, account);
             assertEquals(first, registry.saved(), bad);
         }
+    }
+
+    @Test void aLookPushedOutOfAFullListComesBack() {
+        run("glint off");
+        for (int i = 1; i < ItemLooks.LIMIT; i++) {
+            hold("k" + i);
+            run("glint off");
+        }
+        hold("two");
+        run("glint on");
+        assertNull(looks.find("one"));
+        hold("one");
+        assertEquals("Undone", run("undo"), "the item that lost its look can take it back itself");
+        assertEquals(Glint.OFF, looks.find("one").glint());
+        assertNull(looks.find("k1"));
+        run("glint on");
+        hold("two");
+        run("undo");
+        assertNull(looks.find("two"));
+        assertEquals(Glint.ON, looks.find("one").glint(), "a newer look is not overwritten");
+    }
+
+    @Test void severalStepsBack() {
+        run("glint on");
+        run("model stick");
+        run("name Blade");
+        run("name off");
+        run("undo");
+        assertEquals("Blade", looks.find("one").name().getFirst().text());
+        run("undo");
+        run("undo");
+        assertEquals("", looks.find("one").model());
+        assertEquals(Glint.ON, looks.find("one").glint());
+        run("undo");
+        assertNull(looks.find("one"));
+        assertTrue(run("undo").contains("Nothing"));
+    }
+
+    @Test void theScreenDoesWhatTheCommandDoes() {
+        armor();
+        var opened = new java.util.ArrayList<ClientMenus.Model>();
+        game.kernel().services().register(ClientMenus.class, (owner, model) -> {
+            opened.add(model);
+            return java.util.Optional.of(model::closed);
+        });
+        var values = game.kernel().services().get(Values.class);
+        try (var chest = values.publish(SkyblockValues.ARMOR_CHESTPLATE)) {
+            chest.set(ItemReader.read(Map.of("id", "COAT", "uuid", "two"), "Real coat", List.of(), 1).orElseThrow());
+            assertEquals("", run(""));
+            assertTrue(opened.isEmpty(), "after the chat box closed");
+            game.ticks(3);
+            var menu = opened.getFirst();
+            assertTrue(menu.searchText().isPresent());
+            menu.click(LookEditor.CELLS + 6, 0);
+            menu.search(menu.searchText().orElseThrow() + "Blade");
+            assertEquals("\u00a76Blade", at(menu, LookEditor.END - 5).name());
+            menu.click(LookEditor.END - 5, 0);
+            assertEquals(0xffaa00, looks.find("one").name().getFirst().rgb());
+            assertEquals("\u00a76Blade", at(menu, LookEditor.PREVIEW).name());
+            press(menu, "Glint");
+            press(menu, "Always");
+            assertEquals(Glint.ON, looks.find("one").glint());
+            press(menu, "Model");
+            menu.click(LookEditor.CELLS, 0);
+            assertEquals("stick", looks.find("one").model());
+            press(menu, "Original model");
+            assertEquals("", looks.find("one").model());
+            press(menu, "Dye");
+            assertTrue(at(menu, LookEditor.TABS + 3).lore().getFirst().contains("Not for"), "a sword has no dye");
+
+            press(menu, "Chestplate");
+            press(menu, "Dye");
+            press(menu, "Red");
+            assertEquals(List.of(0xb02e26), looks.find("two").dye().colors());
+            menu.click(slot(menu, "Blue"), 1);
+            assertEquals(new ItemLooks.Dye(List.of(0xb02e26, 0x3c44aa), 3000, false), looks.find("two").dye());
+            press(menu, "Faster");
+            press(menu, "There and back");
+            assertEquals(new ItemLooks.Dye(List.of(0xb02e26, 0x3c44aa), 2000, true), looks.find("two").dye());
+            press(menu, "Trim");
+            press(menu, "Spire");
+            assertEquals(new ItemLooks.Trim("gold", "spire"), looks.find("two").trim());
+            for (int i = 0; i < 5; i++) press(menu, "Undo");
+            assertNull(looks.find("two"));
+            assertEquals(Glint.ON, looks.find("one").glint());
+        }
+    }
+
+    private static io.github.maltenn.skyblockultimate.api.skyblock.MenuItem at(ClientMenus.Model menu, int slot) {
+        return menu.items().stream().filter(item -> item.slot() == slot).findFirst().orElseThrow();
+    }
+
+    private static int slot(ClientMenus.Model menu, String name) {
+        return menu.items().stream().filter(item -> item.name().replaceAll("\u00a7.", "").equals(name)).findFirst()
+                .orElseThrow(() -> new AssertionError(name + " in " + menu.items())).slot();
+    }
+
+    private static void press(ClientMenus.Model menu, String name) {
+        menu.click(slot(menu, name), 0);
     }
 }

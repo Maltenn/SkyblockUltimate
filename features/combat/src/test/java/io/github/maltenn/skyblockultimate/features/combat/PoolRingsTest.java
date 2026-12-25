@@ -225,4 +225,21 @@ class PoolRingsTest {
         assertEquals(3, found.size());
         assertEquals(0, entries);
     }
+
+    @Test
+    void theLineToThePoolIsForLowHealthOnly() {
+        settings.set(AbilityAreas.POOL_LINE, true);
+        ring();
+        values.publish(SkyblockValues.MAX_HEALTH).set(100L);
+        var hp = values.publish(SkyblockValues.HEALTH);
+        hp.set(90L);
+        game.ticks(1);
+        assertTrue(shapes().stream().noneMatch(Shape.Lead.class::isInstance));
+        hp.set(40L);
+        game.ticks(1);
+        assertEquals(CENTRE.add(0, .1, 0), assertInstanceOf(Shape.Lead.class, shapes().getLast()).to());
+        feet = CENTRE;
+        game.ticks(1);
+        assertTrue(shapes().stream().noneMatch(Shape.Lead.class::isInstance), "Not inside it");
+    }
 }

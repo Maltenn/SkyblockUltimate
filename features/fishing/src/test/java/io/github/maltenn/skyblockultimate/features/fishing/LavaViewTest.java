@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.fishing;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -99,5 +100,11 @@ class LavaViewTest {
         assertTrue(values.get(LavaView.ACTIVE).isEmpty());
         assertTrue(values.get(LavaView.AVAILABLE).isEmpty());
         assertTrue(values.get(LavaView.FOG_AVAILABLE).isEmpty());
+    }
+
+    @Test
+    void anOwnColourWinsOnceItIsComplete() {
+        assertThrows(IllegalArgumentException.class, () -> new Lava(true, 45, "#12345", true));
+        assertEquals("#00ff88", new Lava(true, 45, "#00ff88", true).tint());
     }
 }

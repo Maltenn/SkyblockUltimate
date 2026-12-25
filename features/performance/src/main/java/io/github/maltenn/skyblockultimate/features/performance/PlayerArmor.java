@@ -26,6 +26,7 @@ public final class PlayerArmor implements Feature {
     public static final Setting<Boolean> FEET = Setting.toggle(PREFIX + "feet", true);
     public static final Setting<Boolean> HEADS = Setting.toggle(PREFIX + "heads", false).more();
     public static final Setting<Boolean> PREVIEWS = Setting.toggle(PREFIX + "previews", true).more();
+    public static final Setting<Long> OPACITY = Setting.wholeNumber(PREFIX + "opacity", 0, 0, 90);
     public static final Setting<String> WHERE = Setting.choice(PREFIX + "where", "busy", "everywhere", "busy");
 
     static final ValueKey<Boolean> ACTIVE = ValueKey.of("performance.armor_active", Boolean.class);
@@ -51,7 +52,7 @@ public final class PlayerArmor implements Feature {
         active = context.own(values.publish(ACTIVE));
         available = context.own(values.publish(AVAILABLE));
         players = context.own(values.publish(PLAYERS));
-        for (Setting<?> setting : List.of(WHO, HEAD, CHEST, LEGS, FEET, HEADS, PREVIEWS, WHERE)) {
+        for (Setting<?> setting : List.of(WHO, HEAD, CHEST, LEGS, FEET, HEADS, PREVIEWS, OPACITY, WHERE)) {
             context.own(settings.onChange(setting, ignored -> refresh()));
         }
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> refresh()));
@@ -64,7 +65,8 @@ public final class PlayerArmor implements Feature {
         if (!IslandRules.armor(island, settings.get(WHERE))) return Armor.NONE;
         String who = settings.get(WHO);
         return new Armor(!who.equals("self"), !who.equals("others"), settings.get(HEAD), settings.get(CHEST),
-                settings.get(LEGS), settings.get(FEET), settings.get(HEADS), settings.get(PREVIEWS));
+                settings.get(LEGS), settings.get(FEET), settings.get(HEADS), settings.get(PREVIEWS),
+                settings.get(OPACITY).intValue());
     }
 
     private void refresh() {

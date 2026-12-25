@@ -18,6 +18,11 @@ final class RareCropCard {
     private RareCropCard() {}
 
     static Element render(Panel panel) {
+        return render(panel, 0);
+    }
+
+    /** @param hourly what the worn armor should give an hour, 0 when unknown */
+    static Element render(Panel panel, double hourly) {
         var lines = new ArrayList<Element>();
         for (Row row : panel.crops()) {
             lines.add(counts(row));
@@ -33,6 +38,7 @@ final class RareCropCard {
         if (!panel.crops().isEmpty() && panel.crops().getFirst().average() > 0) {
             lines.add(Ui.row("Average gap", GardenHud.compact(panel.crops().getFirst().average()) + " breaks", Tone.ACCENT));
         }
+        if (hourly > 0) lines.add(Ui.row("Armor drops/h", "~" + (hourly < 10 ? hourly : Math.round(hourly))));
         if (lines.isEmpty()) lines.add(Ui.hint("No rare crops yet"));
         return Ui.card("Rare crops", lines.toArray(Element[]::new));
     }

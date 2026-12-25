@@ -13,7 +13,7 @@ class OwnGardenScopeTest {
             // What the player breaks, holds, wears, presses, hears or picks up, whoever owns the ground.
             "garden.bps", "garden.crop_fever", "garden.farm_guide", "garden.fever_fx", "garden.mantid",
             "garden.mouse_lock", "garden.pest_profit", "garden.phantomleaf", "garden.quiet", "garden.rare_crops",
-            "garden.steady_crops", "garden.stereo", "garden.tool", "garden.tool_level", "garden.vacuum",
+            "garden.stereo", "garden.tool", "garden.tool_level", "garden.vacuum",
             // Jacob's contest is the same for everybody.
             "garden.contest", "garden.contest_medals",
             // Shows what other features read, and nothing of its own.

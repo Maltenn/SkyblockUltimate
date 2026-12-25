@@ -1,10 +1,12 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.command.ModCommands;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.ClientMenus;
 import io.github.maltenn.skyblockultimate.api.item.ItemLooks;
 import io.github.maltenn.skyblockultimate.api.item.ItemLooks.Dye;
 import io.github.maltenn.skyblockultimate.api.item.ItemLooks.Glint;
@@ -17,12 +19,15 @@ import io.github.maltenn.skyblockultimate.api.text.ColorCodes;
 import io.github.maltenn.skyblockultimate.api.text.DisplayMasks;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @RegisterFeature(id = "items.custom_look")
@@ -30,14 +35,36 @@ public final class CustomLook implements Feature, ModCommands.Command {
     private Values values;
     private ItemLooks looks;
     private ItemLooks.Handle handle;
+    private FeatureContext context;
+    private Subscription screen;
     private static final AcrossWarps<Undo> HISTORY = new AcrossWarps<>(Undo::new);
     private static final class Undo {
-        String key;
-        Look previous;
-        Map.Entry<String, Look> evicted;
+        private static final int STEPS = 20;
+        final Deque<Step> steps = new ArrayDeque<>();
+
+        void add(Step step) {
+            steps.addFirst(step);
+            if (steps.size() > STEPS) steps.removeLast();
+        }
+
+        /** Takes back the latest change of this item. */
+        Step take(String key) {
+            for (var all = steps.iterator(); all.hasNext();) {
+                var step = all.next();
+                if (!step.key.equals(key)) continue;
+                all.remove();
+                return step;
+            }
+            return null;
+        }
     }
 
+    /** @param evicted the step that brings back the look this change pushed out of a full list, or null */
+    private record Step(String key, Look previous, Step evicted) {}
+
     @Override public void activate(FeatureContext context) {
+        this.context = context;
+        context.own((Subscription) () -> { if (screen != null) screen.close(); });
         values = context.service(Values.class);
         looks = context.service(ItemLooks.class);
         handle = context.own(looks.show());
@@ -61,7 +88,7 @@ public final class CustomLook implements Feature, ModCommands.Command {
 
     private List<String> options(String typed) {
         var result = new ArrayList<>(List.of("name ", "glint on", "glint off", "glint normal", "model ",
-                "undo", "reset", "list", "dye ", "trim ", "head ", "dye off", "trim off", "head off"));
+                "name off", "model off", "undo", "reset", "list", "dye ", "trim ", "head ", "dye off", "trim off", "head off"));
         int start = typed.lastIndexOf(' ') + 1;
         String base = typed.substring(0, start);
         if (typed.startsWith("dye ")) {
@@ -95,8 +122,12 @@ public final class CustomLook implements Feature, ModCommands.Command {
             + "Press Tab for the rest";
 
     @Override public String run(String input) {
-        if (input.isBlank()) return USAGE;
         if (!looks.available()) return "Item looks do not work here. Try again on SkyBlock";
+        if (input.isBlank()) {
+            // The chat box is still open while its command runs, and would close the screen with itself.
+            context.scheduler().after(2, this::edit);
+            return "";
+        }
         String slot = input.split(" ", 2)[0];
         if (SLOTS.containsKey(slot)) input = input.substring(slot.length()).strip();
         else slot = "";
@@ -116,18 +147,29 @@ public final class CustomLook implements Feature, ModCommands.Command {
         }
         Undo undo = HISTORY.of(values);
         if (input.equals("undo")) {
-            if (!key.equals(undo.key)) return "Nothing to undo for this item";
+            var step = undo.take(key);
+            if (step == null) return "Nothing to undo for this item";
             var restored = new LinkedHashMap<>(current);
             restored.remove(key);
-            if (undo.previous != null) restored.put(key, undo.previous);
-            if (undo.evicted != null) restored.putFirst(undo.evicted.getKey(), undo.evicted.getValue());
+            if (step.previous != null) restored.put(key, step.previous);
+            // Unless that item got a new look, or its old one back, since.
+            if (step.evicted != null && !restored.containsKey(step.evicted.key) && undo.steps.remove(step.evicted)) {
+                restored.putFirst(step.evicted.key, step.evicted.previous);
+            }
+            if (restored.size() > ItemLooks.LIMIT) {
+                var oldest = restored.pollFirstEntry();
+                undo.add(new Step(oldest.getKey(), oldest.getValue(), null));
+            }
             handle.set(Collections.unmodifiableMap(restored));
-            HISTORY.forget(values);
             return "Undone";
         }
 
         Look next;
-        if (input.startsWith("name ")) {
+        if (input.equals("name off")) {
+            next = new Look(List.of(), old.glint(), old.model(), old.dye(), old.trim(), old.head());
+        } else if (input.equals("model off")) {
+            next = new Look(old.name(), old.glint(), "", old.dye(), old.trim(), old.head());
+        } else if (input.startsWith("name ")) {
             next = new Look(parse(input.substring(5).strip()), old.glint(), old.model(), old.dye(), old.trim(), old.head());
         } else if (input.startsWith("model ")) {
             String id = input.substring(6).strip();
@@ -152,10 +194,20 @@ public final class CustomLook implements Feature, ModCommands.Command {
         if (!next.equals(Look.ORIGINAL)) changed.put(key, next);
         var evicted = changed.size() > ItemLooks.LIMIT ? changed.pollFirstEntry() : null;
         handle.set(Collections.unmodifiableMap(changed));
-        undo.previous = current.get(key);
-        undo.evicted = evicted;
-        undo.key = key;
+        Step pushed = evicted == null ? null : new Step(evicted.getKey(), evicted.getValue(), null);
+        if (pushed != null) undo.add(pushed);
+        undo.add(new Step(key, current.get(key), pushed));
         return next.equals(Look.ORIGINAL) ? "Back to the original look" : "Look changed. Take it back with /sbu look undo";
+    }
+
+    private Optional<SkyblockItem> item(String slot) {
+        return values.get(SLOTS.getOrDefault(slot, SkyblockValues.HELD_ITEM));
+    }
+
+    private void edit() {
+        if (screen != null) return;
+        var model = new LookEditor(looks, this::item, this::run, () -> screen = null);
+        context.service(ClientMenus.class).open(context.featureId(), model).ifPresent(handle -> screen = handle);
     }
 
     private Look armor(Look old, String key, String slot, String[] args) {
@@ -207,7 +259,7 @@ public final class CustomLook implements Feature, ModCommands.Command {
         return new Dye(colors, (int) Math.round(Double.parseDouble(args[i]) * 1000), bounce);
     }
 
-    private static String describe(Look look) {
+    static String describe(Look look) {
         var text = new StringBuilder();
         Dye dye = look.dye();
         if (dye != null) {

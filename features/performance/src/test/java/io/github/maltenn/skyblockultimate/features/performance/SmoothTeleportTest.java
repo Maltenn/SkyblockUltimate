@@ -67,6 +67,14 @@ class SmoothTeleportTest {
         settings.set(ETHERWARP, false);
         game.kernel().events().post(click);
         assertEquals(0, distance);
+        for (var ability : Map.of("ASPECT_OF_THE_END", ASPECT, "HYPERION", WITHER, "SINSEEKER_SCYTHE", OTHER).entrySet()) {
+            var ordinary = use(ability.getKey(), false);
+            game.kernel().events().post(ordinary);
+            assertTrue(distance > 0);
+            settings.set(ability.getValue(), false);
+            game.kernel().events().post(ordinary);
+            assertEquals(0, distance);
+        }
         settings.set(REDUCE, true);
         assertEquals(0, glides.duration());
         settings.set(REDUCE, false);

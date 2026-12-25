@@ -58,6 +58,9 @@ public final class SkyblockValues {
     public static final ValueKey<Boolean> TIME_VISIBLE = ValueKey.of("skyblock.time_visible", Boolean.class);
     /** Server id from the sidebar's first line, for example {@code m1A}. */
     public static final ValueKey<String> SERVER = ValueKey.of("skyblock.server", String.class);
+    /** Layout of the Glacite Mineshaft you are in, as the sidebar writes it after the server id: {@code JASP_1}. */
+    @Experimental
+    public static final ValueKey<String> MINESHAFT_LAYOUT = ValueKey.of("skyblock.mineshaft_layout", String.class);
     /** The current objective text under the sidebar's {@code Objective} header. */
     public static final ValueKey<String> OBJECTIVE = ValueKey.of("skyblock.objective", String.class);
     /** Profile game mode shown in the sidebar: {@code Ironman}, {@code Stranded} or {@code Bingo}; absent on a normal profile. */

@@ -262,6 +262,41 @@ class AttributesTest {
         assertFalse(panel().contains("Attributes"));
     }
 
+    @Test void openOrdersCountAndRowsOpenTheBazaar() {
+        page(5);
+        assertTrue(panel().contains("2 to buy"), panel());
+        var order = values.publish(ValueKey.of("items.bazaar_buy_orders", BuyOrders.class));
+        order.set(new BuyOrders(List.of(new BuyOrders.Order("SHARD_STARBORN", "Starborn Shard", 2))));
+        // Ordered shards need no second order, so only the other one is listed.
+        assertEquals("Almighty Echo", values.get(CHEAPEST).orElseThrow());
+        assertTrue(panel().contains("On order"), panel());
+        settings.set(USE_ORDERS, false);
+        assertEquals("Echo of Elemental", values.get(CHEAPEST).orElseThrow());
+        settings.set(FOCUS, "global");
+        assertEquals("Almighty Echo", values.get(CHEAPEST).orElseThrow());
+        assertFalse(panel().contains("Elemental"), panel());
+        settings.set(FOCUS, "all");
+        settings.set(USE_ORDERS, true);
+
+        open("Bazaar ➜ \"shard\"", icon(11, "Starborn Shard"), icon(12, "Enchanted Coal"));
+        assertFalse(panel().contains("Attributes"));
+        assertTrue(draw(11, false).contains("On order"));
+        assertFalse(draw(12, false).contains("On order"));
+        assertEquals("3", mark(11).orElseThrow().text().orElseThrow());
+        assertTrue(mark(12).isEmpty());
+
+        var parts = new java.util.IdentityHashMap<io.github.maltenn.skyblockultimate.api.ui.Element,
+                io.github.maltenn.skyblockultimate.api.item.PanelPart>();
+        var row = new AttributePlan.Row(new AttributeEntry("Echo", "Starborn", "SHARD_STARBORN", Optional.empty(), 1,
+                Optional.empty(), 3, 2, 9, Optional.empty(), true, 1), -1, 1, 5);
+        assertEquals(1, row.buyNext());
+        assertEquals(8, row.buyMax());
+        AttributeCard.overview(new AttributePlan(Map.of(), List.of(row), List.of(), 1, 0, 3, 1, 10, 0, 0, 8, 40, true, true,
+                true, false, -1), new AttributeBook().coverage(0), 5, 24, null, parts);
+        assertEquals(List.of("bz Starborn Shard"), parts.values().stream().map(p -> p.click().orElseThrow().command()).toList());
+        order.close();
+    }
+
     @Test void quietOnEmptyAndUnrelatedMenus() {
         settings.set(Setting.toggle("foraging.hunting_box.enabled", true), false);
         game.kernel().features().refresh();

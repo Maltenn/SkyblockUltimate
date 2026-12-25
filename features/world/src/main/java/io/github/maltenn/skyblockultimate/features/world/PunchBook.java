@@ -13,6 +13,8 @@ final class PunchBook {
         return true;
     }
 
+    boolean has(String name) { return firstPunch.containsKey(name); }
+
     void limit(long maximum) {
         max = maximum;
         limited = true;

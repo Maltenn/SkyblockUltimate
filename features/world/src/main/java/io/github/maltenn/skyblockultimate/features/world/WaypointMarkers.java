@@ -41,6 +41,7 @@ public final class WaypointMarkers implements Feature {
         context.own(waypoints.onChange(redraw));
         context.own(values.observe(OrderedRoute.ROUTES, ignored -> redraw.run()));
         context.own(values.observe(SkyblockValues.ISLAND, island -> redraw.run()));
+        context.own(values.observe(SkyblockValues.MINESHAFT_LAYOUT, layout -> redraw.run()));
         context.own(values.observe(SkyblockValues.GUEST, guest -> redraw.run()));
         context.own(settings.onChange(BEAMS, v -> redraw.run()));
     }
@@ -62,6 +63,7 @@ public final class WaypointMarkers implements Feature {
         List<Waypoint> saved = waypoints.savedOn(island.get());
         Set<String> hidden = hideRouteStops ? RouteBook.stopNames(RouteBook.from(saved)) : Set.of();
         for (Waypoint w : saved) {
+            if (!w.shown()) continue;
             if (RouteBook.parse(w.name()).map(p -> RouteBook.reserved(p.key())).orElse(false)) continue;
             if (!hidden.isEmpty() && hidden.contains(w.name().toLowerCase(Locale.ROOT))) continue;
             if (w.mark().box()) {

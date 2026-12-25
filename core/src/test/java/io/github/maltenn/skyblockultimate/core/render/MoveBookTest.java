@@ -82,4 +82,14 @@ class MoveBookTest {
         older.close();
         assertEquals(0, registry.duration());
     }
+
+    @Test
+    void everyCurveStartsAndEndsAtItsSlots() {
+        for (var curve : io.github.maltenn.skyblockultimate.api.render.SmoothSwaps.Curve.values()) {
+            assertEquals(0, curve.at(0), 1e-6, curve.name());
+            assertEquals(1, curve.at(1), 1e-6, curve.name());
+            assertEquals(1, curve.at(5), 1e-6, curve.name());
+            for (float t = 0; t <= 1; t += .05f) assertTrue(curve.at(t) >= 0 && curve.at(t) < 1.06, curve + " " + t);
+        }
+    }
 }

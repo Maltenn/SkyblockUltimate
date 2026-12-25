@@ -25,6 +25,8 @@ final class GemLedger {
     private final ArrayDeque<Batch> credits = new ArrayDeque<>();
     private final ArrayDeque<Batch> withdrawals = new ArrayDeque<>();
     private final ArrayDeque<Batch> deposits = new ArrayDeque<>();
+    /** Gems a chest, corpse, dig or Nucleus bundle named in chat and that have not shown up yet. */
+    private final ArrayDeque<Batch> gifts = new ArrayDeque<>();
     /** Came out of a menu and was never counted: a later sack withdrawal of it has nothing to take back. */
     private final ArrayDeque<Batch> moved = new ArrayDeque<>();
     /** Taken back by a sack line that may come before the gems do: they are given back when they arrive. */
@@ -95,9 +97,17 @@ final class GemLedger {
     }
 
     private void prune(long now) {
-        for (var queue : java.util.List.of(credits, withdrawals, deposits, moved, reversed)) {
+        for (var queue : java.util.List.of(credits, withdrawals, deposits, gifts, moved, reversed)) {
             while (!queue.isEmpty() && now - queue.getFirst().at > MATCH) queue.removeFirst();
         }
+    }
+
+    /** Gems that were given, not mined. Returns what was already counted as mined, to take back. */
+    long gift(Type type, long units, long now) {
+        prune(now);
+        long left = consume(credits, type, units, now);
+        if (left > 0) gifts.add(new Batch(type, now, left));
+        return units - left;
     }
 
     void forgetInventory() {
@@ -126,7 +136,7 @@ final class GemLedger {
             long delta = reading.getOrDefault(type, 0L) - old.getOrDefault(type, 0L);
             if (delta < 0) deposits.add(new Batch(type, now, -delta));
             if (delta <= 0 || !gate(now)) continue;
-            long amount = consume(withdrawals, type, delta, now);
+            long amount = consume(gifts, type, consume(withdrawals, type, delta, now), now);
             long received = flawed.getOrDefault(type, 0L) - oldFlawed.getOrDefault(type, 0L);
             long back = amount - consume(reversed, type, amount, now);
             if (menu && amount > back) moved.add(new Batch(type, now, amount - back));
@@ -155,7 +165,7 @@ final class GemLedger {
                     reversed.add(new Batch(type, now, counted - remaining));
                 }
             } else {
-                long amount = consume(deposits, type, delta, now);
+                long amount = consume(gifts, type, consume(deposits, type, delta, now), now);
                 if (amount > 0) record(gains, type, amount, flawed.getOrDefault(type, 0L), now);
             }
         });

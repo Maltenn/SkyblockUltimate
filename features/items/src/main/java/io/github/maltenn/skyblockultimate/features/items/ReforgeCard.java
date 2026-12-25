@@ -77,11 +77,13 @@ final class ReforgeCard {
 
     static Element panel(SkyblockItem item, String current, String focus, List<Option> options,
                          boolean blacksmith, boolean stones, Optional<Reforge> target, OptionalDouble expected,
-                         long rollCost, long rolls, double spent, Optional<String> warning, Prices prices) {
+                         long rollCost, long rolls, double spent, Optional<String> warning, Prices prices,
+                         boolean picked, Map<Element, Reforge> parts) {
         var rows = new ArrayList<Element>();
         warning.ifPresent(text -> rows.add(Ui.value(text, Tone.DANGER)));
         rows.add(Ui.row(item.name(), current));
         target.ifPresent(row -> rows.add(Ui.row("You want", row.name(), Tone.ACCENT)));
+        if (!picked) rows.add(Ui.hint("Click one to aim for it"));
         if (expected.isPresent()) {
             double count = expected.getAsDouble();
             rows.add(Ui.hint("~" + (long) count + " rolls · ~" + Format.shortNumber(count * rollCost)
@@ -89,13 +91,18 @@ final class ReforgeCard {
         }
         if (blacksmith || rolls > 0) rows.add(Ui.row(rolls + " rolls", Format.shortNumber(spent) + " coins spent"));
         for (var o : options) {
-            if (!blacksmith || o.reforge().stone().isEmpty()) rows.add(row(o, false, prices));
+            if (!blacksmith || o.reforge().stone().isEmpty()) rows.add(pick(row(o, false, prices), o, parts));
         }
         if (blacksmith && stones && options.stream().anyMatch(o -> o.reforge().stone().isPresent())) {
             rows.add(Ui.header("Stones", Ui.chip("stone / with fee", Tone.NEUTRAL)));
-            for (var o : options) if (o.reforge().stone().isPresent()) rows.add(row(o, true, prices));
+            for (var o : options) if (o.reforge().stone().isPresent()) rows.add(pick(row(o, true, prices), o, parts));
         }
         return Ui.card(Ui.header("Reforge", Ui.chip(title(focus), Tone.ACCENT)), rows);
+    }
+
+    private static Element pick(Element row, Option option, Map<Element, Reforge> parts) {
+        if (option.allowed()) parts.put(row, option.reforge());
+        return row;
     }
 
     private static Element row(Option option, boolean breakdown, Prices prices) {

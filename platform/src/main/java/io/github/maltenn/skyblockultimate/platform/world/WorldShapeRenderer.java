@@ -17,6 +17,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import java.util.List;
 import java.util.OptionalDouble;
 import java.util.function.BooleanSupplier;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
@@ -27,6 +28,7 @@ import net.minecraft.gizmos.GizmoProperties;
 import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
 import net.minecraft.gizmos.TextGizmo;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionfc;
@@ -58,6 +60,7 @@ public final class WorldShapeRenderer {
     private final BooleanSupplier active;
     private final Supplier<Theme> theme;
     private GhostBlocks ghosts = new GhostBlocks();
+    private ItemMarks icons;
     private GhostHeads heads = new GhostHeads();
     private final ShapeSight sight = new ShapeSight();
 
@@ -73,13 +76,60 @@ public final class WorldShapeRenderer {
         this.active = active;
     }
 
+    /** @param stacks the picture of a SkyBlock item id, empty while it is not known */
+    public WorldShapeRenderer icons(Function<String, ItemStack> stacks) {
+        icons = new ItemMarks(stacks);
+        return this;
+    }
+
     public void register() {
         LevelRenderEvents.BEFORE_GIZMOS.register(this::draw);
         try {
             LevelRenderEvents.COLLECT_SUBMITS.register(this::ghosts);
+            LevelRenderEvents.COLLECT_SUBMITS.register(this::icons);
         } catch (LinkageError | RuntimeException unavailable) {
             noGhosts(unavailable);
+            noIcons(unavailable);
         }
+    }
+
+    /** The edge of an item and how far its centre is above the text, as parts of the text's scale. */
+    private static final float ICON = 1.4f, ICON_ABOVE = .95f;
+
+    private void icons(LevelSubmitContext context) {
+        if (icons == null || !drawAnywhere && !active.getAsBoolean()) return;
+        try {
+            boolean any = false;
+            var view = context.levelState().cameraRenderState;
+            for (var group : shapes.tagged()) {
+                MarkerLook look = looks == null ? MarkerLook.KEEP : looks.look(group.category());
+                for (Shape shape : group.shapes()) {
+                    if (!(shape instanceof Shape.Icon icon)) continue;
+                    any = true;
+                    Vec3 at = vec(icon.plain().position());
+                    double d = at.distanceTo(view.pos);
+                    if (!MarkerMath.shown(look, d) || !MarkerMath.labelShown(look, d)
+                            || MarkerMath.labelAlpha(look, d) <= 0) continue;
+                    float scale = TextGizmo.Style.forColorAndCentered(-1).scale() * MarkerMath.labelScale(look, d);
+                    Vec3 centre = new Facing(view.orientation).at(at, 0, scale * ICON_ABOVE);
+                    icons.submit(icon.itemId(), centre, scale * ICON, view.pos, view.orientation, context.poseStack(),
+                            context.submitNodeCollector());
+                }
+            }
+            if (!any) icons.forget();
+        } catch (RuntimeException | LinkageError e) {
+            noIcons(e);
+        }
+    }
+
+    private void noIcons(Throwable failure) {
+        icons = null;
+        org.slf4j.LoggerFactory.getLogger("skyblockultimate").warn("Item marks as text this session", failure);
+    }
+
+    /** What the gizmo pass draws of an icon: the text under it, or the whole label without a picture. */
+    private Shape.Label text(Shape.Icon icon) {
+        return icons != null && icons.drawable(icon.itemId()) ? icon.marked() : icon.plain();
     }
 
     /** Block textures have a pass of their own. When it fails for any reason the gizmo pass fills boxes instead. */
@@ -327,6 +377,7 @@ public final class WorldShapeRenderer {
             case Shape.Guide g -> guide(g, g.argb(), LINE_WIDTH, g.throughWalls());
             case Shape.Quad q -> quad(q, q.argb());
             case Shape.Ghost g -> ghost(g);
+            case Shape.Icon i -> draw(text(i), camera, facing);
             case Shape.GhostHead h -> ghostHead(h);
         }
     }
@@ -480,6 +531,7 @@ public final class WorldShapeRenderer {
                 if ((color >>> 24) != 0) lead(l, color, width);
             }
             case Shape.Bar b -> bar(b, camera, facing);
+            case Shape.Icon i -> draw(text(i), camera, facing, look, target);
             case Shape.Ghost g -> ghost(g);
             case Shape.GhostHead h -> ghostHead(h);
             case Shape.Quad q -> {

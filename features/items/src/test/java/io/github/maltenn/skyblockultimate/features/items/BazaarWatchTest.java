@@ -90,6 +90,7 @@ class BazaarWatchTest {
         assertTrue(values.get(READ_HOURS).isEmpty());
         menu(false);
         assertEquals(1, value(OPEN));
+        assertEquals(List.of(64L), values.get(BUYING).orElseThrow().orders().stream().map(o -> o.amount()).toList());
         assertEquals(320, value(COINS));
         assertEquals(0, value(READ_HOURS));
         game.services().flush();
@@ -184,6 +185,7 @@ class BazaarWatchTest {
         assertEquals(0, value(COINS));
         chat("[Bazaar] Claimed 64x Wheat worth 320 coins bought at 5 coins each!");
         assertEquals(0, value(OPEN));
+        assertEquals(List.of(), values.get(BUYING).orElseThrow().orders());
         assertEquals("items.bazaar_order_claimed", events.getLast());
     }
 

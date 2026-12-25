@@ -319,6 +319,19 @@ class SafariWaysTest {
         assertEquals(List.of(), labels("Look for drops"));
     }
 
+    @Test void theTourStartsAndStopsByCommand() {
+        var commands = game.services().modCommands();
+        feet = HuntPlaces.of("floor_drops").getFirst().add(.5, 0, .5);
+        second();
+        assertTrue(labels("Look for drops").isEmpty());
+        assertTrue(commands.run("drops").text().contains("places to look at"));
+        assertFalse(labels("Look for drops").isEmpty());
+        commands.run("drops stop");
+        assertTrue(labels("Look for drops").isEmpty());
+        warp("mini2B", "foraging_2");
+        assertEquals("Only on the Critter Safari", commands.run("drops").text());
+    }
+
     @Test void theTourVisitsAPlaceOncePerVisit() {
         chat(DROP);
         second();

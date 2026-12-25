@@ -376,6 +376,8 @@ public final class TrophyFrogs implements Feature {
                 rows.add(TrophyMenus.row(name, i < masks.length() ? Character.digit(masks.charAt(i), 16) : 0, Rank.NONE));
             });
         }
+        // One place to go next. The other rows say what is missing.
+        FrogCatalog.byName(names.split(" · ")[0]).ifPresent(frog -> rows.add(Ui.hint("Catch: " + FrogGuide.how(frog))));
         v.get(LAST_NEW).ifPresent(text -> rows.add(Ui.row("Last new", VolcanoCard.tierWords(text))));
         long lotus = v.get(HELD_LOTUS).orElse(0L);
         if (lotus > 0) rows.add(Ui.row("In your bag", lotus + " Lotus"));

@@ -229,6 +229,17 @@ class FishingProfitTest {
         assertTrue(total >= 20 && total % 10 == 0, "only NPC prices: " + total);
     }
 
+    @Test
+    void namesCanBeLeftOut() {
+        replay.kernel().settings().set(FishingTracker.LEAVE_OUT, "sponge, raw fish");
+        replay.prices().bazaar("RAW_FISH", 100, 50);
+        chat("GOOD CATCH! You caught 4x Raw Fish!");
+        assertEquals(0L, values.get(FishingTracker.PROFIT).orElse(0L));
+        replay.kernel().settings().set(FishingTracker.LEAVE_OUT, "sponge");
+        chat("GOOD CATCH! You caught 4x Raw Fish!");
+        profit(200);
+    }
+
     private void sacks(int seconds, String... rows) {
         replay.accept(new Facts.Chat(GameText.of("[Sacks] +9 items. (Last " + seconds + "s.)"), false,
                 List.of("Added items:\n" + String.join("\n", rows) + "\n\nThis message can be disabled.")));

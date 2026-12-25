@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.platform.ui;
 import io.github.maltenn.skyblockultimate.api.ui.WornPiece;
 import io.github.maltenn.skyblockultimate.platform.item.MenuScaleHook;
 import java.lang.ref.WeakReference;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 import net.minecraft.client.Minecraft;
@@ -23,10 +24,11 @@ import org.joml.Vector3f;
 
 /**
  * A set of armor on the player's own model ({@code Element.WornSet}): a render state of its own in the
- * player's skin, handed to the game's entity-in-GUI rendering. The player's entity is only read. The
- * state is made anew only when the set or the skin changes; a frame costs one entity draw. The game
- * keeps one picture per frame for entities in the GUI, so a second set in a frame would show the
- * last one twice.
+ * player's skin, handed to the game's entity-in-GUI rendering. The player's entity is only read. A
+ * state is made once for each set, and anew when the skin changes; a frame costs one entity draw for
+ * each set on screen. The game itself keeps one picture for entities in the GUI. Fabric API
+ * (PictureInPictureRendererPool) gives every further one in a frame its own, so several sets can stand
+ * side by side.
  */
 final class WornFigure {
     /** An item as the game sent it, without its lore. */
@@ -55,20 +57,24 @@ final class WornFigure {
     private final Quaternionf rotation = new Quaternionf().rotateZ((float) Math.PI);
     private final Quaternionf camera = new Quaternionf();
     private final Vector3f offset = new Vector3f(0, CENTRE, 0);
-    private List<WornPiece> builtFor;
+    /** A Wardrobe page holds nine sets, and one more may be under the pointer. */
+    private static final int MOST = 12;
+
+    /** @param state null when the set cannot be drawn: then the icons show */
+    private record Built(List<WornPiece> pieces, AvatarRenderState state) {}
+
+    /** The last one drawn at the end. */
+    private final List<Built> built = new ArrayList<>();
     private PlayerSkin builtSkin;
     private int builtParts;
     /** Weak: this outlives every server, and a level holds all of its chunks. */
     private WeakReference<Object> builtLevel = new WeakReference<>(null);
-    /** Null when the set cannot be drawn: then the icons show. */
-    private AvatarRenderState state;
     private long builds;
     private long draws;
 
     /** Forget the figure, for example when the item list changed. */
     void clear() {
-        builtFor = null;
-        state = null;
+        built.clear();
     }
 
     long builds() {
@@ -94,15 +100,13 @@ final class WornFigure {
                 parts |= part.getMask();
             }
         }
-        if (builtLevel.get() != client.level || skin != builtSkin || parts != builtParts || !pieces.equals(builtFor)) {
+        if (builtLevel.get() != client.level || skin != builtSkin || parts != builtParts) {
+            built.clear();
             builtLevel = new WeakReference<>(client.level);
-            builtFor = pieces;
             builtSkin = skin;
             builtParts = parts;
-            state = null; // stays so if building fails
-            state = build(client, player, pieces, byId);
-            builds++;
         }
+        AvatarRenderState state = state(client, player, pieces, byId);
         if (state == null) {
             return false;
         }
@@ -120,6 +124,28 @@ final class WornFigure {
                 Math.round(y * sx + ty), Math.round((x + width) * sx + tx), Math.round((y + height) * sx + ty));
         draws++;
         return true;
+    }
+
+    private AvatarRenderState state(Minecraft client, LocalPlayer player, List<WornPiece> pieces,
+            Function<String, ItemStack> byId) {
+        int at = find(pieces);
+        // The panel hands over the same lists every frame, so nothing is compared piece by piece then.
+        Built found = at >= 0 ? built.remove(at) : null;
+        if (found == null) {
+            if (built.size() >= MOST) built.removeFirst();
+            found = new Built(pieces, build(client, player, pieces, byId));
+            builds++;
+        } else if (found.pieces() != pieces) {
+            found = new Built(pieces, found.state());
+        }
+        built.add(found);
+        return found.state();
+    }
+
+    private int find(List<WornPiece> pieces) {
+        for (int i = 0; i < built.size(); i++) if (built.get(i).pieces() == pieces) return i;
+        for (int i = 0; i < built.size(); i++) if (built.get(i).pieces().equals(pieces)) return i;
+        return -1;
     }
 
     private static AvatarRenderState build(Minecraft client, LocalPlayer player, List<WornPiece> pieces,

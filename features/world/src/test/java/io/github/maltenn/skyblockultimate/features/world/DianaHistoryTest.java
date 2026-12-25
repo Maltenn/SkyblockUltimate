@@ -72,6 +72,34 @@ class DianaHistoryTest {
     }
 
     @Test
+    void aYearCanBeLeftOutAndComeBack() {
+        seed();
+        run("");
+        assertEquals("No Diana event saved for year 400", run("hide 400"));
+        run("hide 420");
+        assertEquals("No Diana event saved for year 420. Saved: 421, 415", run("420"));
+        assertEquals(1, value("events"));
+        assertTrue(game.services().modCommands().suggest("diana show").contains("diana show 420"));
+        run("show 420");
+        assertEquals(2, value("events"));
+        assertEquals("Year 420 is not hidden", run("show 420"));
+        assertFalse(game.services().modCommands().run("diana hide x").done());
+    }
+
+    @Test
+    void chimerasForInquisitors() {
+        seed();
+        loot.setLabel("t420.loot", "v1,3,100,20,600000," + DianaDrops.CHIMERA + ",3");
+        game.kernel().services().get(Trackers.class).tracker(DianaCreatures.TRACKER).add("t420.minos_inquisitor", 20);
+        update();
+        run("chimeras");
+        run("420");
+        assertEquals(OptionalLong.of(15), selected().chimeraRate());
+        assertTrue(values.get(CARD).orElseThrow().render(true).toString().contains("15% of them"));
+        assertTrue(values.get(CARD).orElseThrow().render(false).toString().contains("15% Chimera"));
+    }
+
+    @Test
     void commandsAndClicks() {
         assertEquals("No Diana events saved yet. The first dig starts one", run(""));
         assertTrue(values.get(CARD).isEmpty());

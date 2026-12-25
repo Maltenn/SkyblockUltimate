@@ -215,6 +215,7 @@ final class DiagnosticsGather {
         flag(result, "Head icon size", HeadSizeHook::available);
         flag(result, "Shortcut wheel key", mod::radialRegistered);
         flag(result, "Share key", mod::shareRegistered);
+        flag(result, "Help key", () -> mod.helpKey() != null && mod.helpKey().registered());
         flag(result, "Yes and No keys", mod::promptKeysRegistered);
         flag(result, "Accept and Send again keys", mod::commandOffersRegistered);
         detail(result, "Prompt commands", () -> io.github.maltenn.skyblockultimate.platform.capture.PromptHook.seen()

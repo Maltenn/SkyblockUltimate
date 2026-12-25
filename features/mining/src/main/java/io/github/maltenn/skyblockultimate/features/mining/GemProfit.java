@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
+import io.github.maltenn.skyblockultimate.api.skyblock.CorpsePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
@@ -57,6 +58,9 @@ public final class GemProfit implements Feature {
     public static final Setting<String> SELL_TIER = Setting.choice(PREFIX + "sell_tier", "auto", "auto", "rough", "flawed", "fine", "flawless");
     public static final Setting<Boolean> COUNT_SACKS = Setting.toggle(PREFIX + "count_sacks", true).more();
     public static final Setting<Boolean> COUNT_INVENTORY = Setting.toggle(PREFIX + "count_inventory", true).more();
+    public static final Setting<Boolean> LOOT_GEMS = Setting.toggle(PREFIX + "loot_gems", false).more();
+    /** Rewards follow their headline at once. */
+    private static final long LOOT_BLOCK = 3_000;
     public static final Setting<Boolean> TOOL_GUARD = Setting.toggle(PREFIX + "tool_guard", true).more();
     public static final Setting<Long> GUARD_SECONDS = Setting.wholeNumber(PREFIX + "guard_seconds", 15, 0, 120);
     public static final Setting<Long> LIVE_SECONDS = Setting.wholeNumber(PREFIX + "live_seconds", 60, 15, 300);
@@ -144,6 +148,7 @@ public final class GemProfit implements Feature {
     private PristineSizes sizes;
     private long pingedAt;
     private GemLedger ledger;
+    private long lootUntil;
     private boolean running;
     private long lastProfit;
     private boolean powderSeen;
@@ -155,6 +160,8 @@ public final class GemProfit implements Feature {
         values = context.service(Values.class);
         settings = context.service(Settings.class);
         settings.get(COUNT_SACKS);
+        settings.get(LOOT_GEMS);
+        lootUntil = 0;
         settings.get(PRISTINE_MIN);
         settings.get(PRISTINE_ALERT);
         sizes = PristineSizes.parse(settings.get(PRISTINE_SIZES));
@@ -224,7 +231,14 @@ public final class GemProfit implements Feature {
                 publish(false);
             }
         });
-        context.own(context.service(ChatPatterns.class).on(context.featureId(), PROC, this::proc));
+        var chat = context.service(ChatPatterns.class);
+        context.own(chat.on(context.featureId(), PROC, this::proc));
+        for (var pattern : List.of(ChestPatterns.OPENED, ChestPatterns.LOOT, NucleusProfitPatterns.LOOT,
+                CorpsePatterns.HEADER, FossilPatterns.DONE)) {
+            context.own(chat.on(context.featureId(), pattern, ignored -> lootUntil = clock.millis() + LOOT_BLOCK));
+        }
+        context.own(chat.on(context.featureId(), ChestPatterns.END, ignored -> lootUntil = 0));
+        context.own(chat.on(context.featureId(), ChestPatterns.REWARD, this::given));
         context.scheduler().every(20, () -> {
             prices.forget(); // the item list sends no event when it changes
             if (running || tracker.session("pristine") > 0 || lastProfit > 0) publish(false);
@@ -266,6 +280,19 @@ public final class GemProfit implements Feature {
                 .ifPresent(choice -> fields.put("value", Math.round(units * choice.perRough())));
         triggers.fire(Id.of("mining.gem_pristine"), fields);
         if (settings.get(PRISTINE_ALERT)) ping(count);
+    }
+
+    /** A gem listed in a reward block is loot. It must not raise what an hour of mining brings. */
+    private void given(TextMatch line) {
+        long now = clock.millis();
+        if (now >= lootUntil || settings.get(LOOT_GEMS)) return;
+        var hit = Gem.parse(line.group("item").strip(), names).filter(gem -> gem.tier() != Tier.PERFECT);
+        if (hit.isEmpty()) return;
+        long count = line.group("amount") == null ? 1 : MiningTab.number(line.group("amount")).orElse(0);
+        if (count <= 0 || count > Integer.MAX_VALUE) return;
+        Type type = hit.get().type();
+        long counted = ledger.gift(type, hit.get().rough(count), now);
+        if (counted > 0) apply(Map.of(type, -counted), false, false);
     }
 
     private void ping(long count) {

@@ -320,7 +320,7 @@ public final class DialogueView {
     }
 
     /** Splits a line into rows no wider than {@code width}, at spaces (a word longer than a row stays whole). */
-    static List<String> wrap(String text, float width, TextMeasurer measure) {
+    public static List<String> wrap(String text, float width, TextMeasurer measure) {
         List<String> rows = new ArrayList<>();
         StringBuilder row = new StringBuilder();
         for (String word : text.split(" ", -1)) {

@@ -93,7 +93,9 @@ class SlayerCleanupTest {
         location("combat_3");
         fight("Voidgloom Seraph", 8);
         assertEquals(Set.of("minecraft:large_smoke", "minecraft:flame", "minecraft:witch"),
-                game.services().renderLimits().current().hiddenParticles());
+                game.services().renderLimits().current().local().particles().iterator().next().types());
+        assertEquals(8, game.services().renderLimits().current().local().particles().iterator().next().center().x(),
+                "Around your boss, not around the other player's");
         settings.set(RADIUS, 4L);
         assertEquals(Limits.NONE, game.services().renderLimits().current());
         settings.set(RADIUS, 16L);

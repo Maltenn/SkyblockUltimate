@@ -22,6 +22,19 @@ final class HotspotRing {
         };
     }
 
+    /** The pink of the ring's dust. Source: SkyOcean HotspotAPI.kt (MIT), 1.0 0.4117647 0.7058824; OBSERVED. */
+    static final int DUST = 0xFF69B4;
+
+    /** How far a channel may be off: the server may round or shade it, a pet's dust is another colour altogether. */
+    private static final int SHADE = 24;
+
+    static boolean pink(int color) {
+        if (color < 0) return false;
+        for (int shift = 0; shift <= 16; shift += 8)
+            if (Math.abs((color >> shift & 255) - (DUST >> shift & 255)) > SHADE) return false;
+        return true;
+    }
+
     // A negative count denotes a client-side observation without packet metadata.
     static boolean accepts(String island, String type, int count, double spread) {
         return switch (type) {

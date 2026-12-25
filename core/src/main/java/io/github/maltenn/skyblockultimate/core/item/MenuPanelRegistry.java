@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * The {@link MenuPanels} service. The platform hands it the open menu's contents every frame; the
@@ -59,7 +60,8 @@ public final class MenuPanelRegistry implements MenuPanels {
 
     private final ClientThread thread;
     private final ErrorSink errors;
-    private final List<Entry> providers = new ArrayList<>();
+    /** Walked as it was at the start: reporting an error can switch the feature off, which removes its provider. */
+    private final List<Entry> providers = new CopyOnWriteArrayList<>();
     private final DrawList drawList = new DrawList();
     private MenuContents built;
     private Theme builtTheme;
@@ -238,7 +240,7 @@ public final class MenuPanelRegistry implements MenuPanels {
         List<Element> panels = new ArrayList<>();
         List<Entry> shown = new ArrayList<>();
         parts = List.of();
-        for (Entry entry : List.copyOf(providers)) {
+        for (Entry entry : providers) {
             Id self = CostMeter.enter(entry.owner());
             try {
                 Element panel = entry.provider().panel(contents);

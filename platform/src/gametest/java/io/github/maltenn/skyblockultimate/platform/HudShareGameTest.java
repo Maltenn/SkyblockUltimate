@@ -44,11 +44,16 @@ record HudShareGameTest(ClientGameTestContext context, SkyblockUltimateClient mo
     private void share() {
         select();
         ctrl(InputConstants.KEY_C);
+        check.accept("Ctrl+C with a card selected copies that card", LayoutCodec.cardsFromShareString(
+                context.computeOnClient(c -> c.keyboardHandler.getClipboard())).keySet().equals(Set.of(SKILL)));
+        context.runOnClient(c -> screen(c).editor().select());
+        ctrl(InputConstants.KEY_C);
         String code = context.computeOnClient(c -> c.keyboardHandler.getClipboard());
         String first = layout();
-        check.accept("Ctrl+C copies the layout as a code", code.startsWith(LayoutCodec.SHARE_PREFIX)
+        check.accept("without a selection it copies the layout as a code", code.startsWith(LayoutCodec.SHARE_PREFIX)
                 && LayoutCodec.write(LayoutCodec.fromShareString(code).layout()).equals(first));
 
+        select();
         key(InputConstants.KEY_LEFT);
         key(InputConstants.KEY_H);
         String moved = layout();

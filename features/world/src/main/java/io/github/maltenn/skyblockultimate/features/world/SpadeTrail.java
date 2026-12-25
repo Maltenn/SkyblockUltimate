@@ -105,6 +105,11 @@ final class SpadeTrail {
     }
 
     SpadeGuess place(List<SpadeCurve.Fit> fits) {
+        if (fits.size() > 1) {
+            // The first points often match several blocks. Those on open grass come first.
+            var grass = HubTerrain.hub().spots(fits);
+            if (!grass.isEmpty()) fits = grass;
+        }
         this.fits = List.copyOf(fits);
         if (fits.size() == 1) {
             placed = new SpadeGuess(fits.getFirst(), 0, points.size(), last);

@@ -236,6 +236,17 @@ class MagicalPowerTest {
         assertTrue(tooltip("A", "LEGENDARY ACCESSORY", 0).isEmpty());
     }
 
+    @Test
+    void contactsCountForThePhoneCase() {
+        assertEquals(List.of("+8 Accessory Power · +4 if recombobulated · open your Abiphone to add contacts"),
+                tooltip("ABICASE", "RARE ACCESSORY", 0));
+        menu("Abiphone XIV Enormous Purple", button(51, "Contacts Directory", "Your contacts: 53/60"));
+        assertEquals(List.of("+34 Accessory Power · +4 if recombobulated"), tooltip("ABICASE", "RARE ACCESSORY", 0));
+        assertEquals(List.of("+8 Accessory Power · +4 if recombobulated"), tooltip("HAT", "RARE HATCESSORY", 0));
+        warp();
+        assertEquals(List.of("+34 Accessory Power · +4 if recombobulated"), tooltip("ABICASE_BLUE", "RARE ACCESSORY", 0));
+    }
+
     /** Hypixel opens a new connection on every island change. */
     private void warp() {
         game.accept(new Facts.Connection(true));
@@ -253,6 +264,21 @@ class MagicalPowerTest {
         warp();
         assertEquals(3L, values.get(UNASSIGNED).orElseThrow());
         assertEquals(1, fired("tuning_unassigned"));
+    }
+
+    @Test
+    void numbersInTheBag() {
+        var item = ItemReader.read(Map.of("id", "HEGEMONY_ARTIFACT"), "Example", List.of("LEGENDARY ACCESSORY"), 1).orElseThrow();
+        game.accept(new Facts.MenuOpened(9, io.github.maltenn.skyblockultimate.domain.fact.GameText.of("Accessory Bag (1/2)"), 54));
+        game.accept(new Facts.MenuContents(9, List.of()));
+        var menu = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState.class).menu();
+        var slots = game.services().slotOverlays();
+        assertTrue(slots.decoration(item, menu).flatMap(d -> d.corner()).isEmpty(), "off until asked for");
+        game.kernel().settings().set(SLOTS, true);
+        assertEquals("32", slots.decoration(item, menu).orElseThrow().corner().orElseThrow());
+        var special = ItemReader.read(Map.of("id", "A"), "Example", List.of("SPECIAL ACCESSORY"), 1).orElseThrow();
+        assertTrue(slots.decoration(special, menu).flatMap(d -> d.corner()).isEmpty(), "Special gives none");
+        assertTrue(slots.decoration(item, java.util.Optional.empty()).flatMap(d -> d.corner()).isEmpty());
     }
 
     /** The bag is read, then the new accessory is bought on another island. */

@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
 /** Hides, moves and adds lines on the scoreboard. Until the player changes something, it does nothing. */
 @RegisterFeature(id = "everyday.scoreboard_lines")
 public final class ScoreboardLines implements Feature, ModCommands.Command {
-    private static final String HELP = "/sbu scoreboard edit | list | hide/show <line> | add <text> | remove <n> | reset";
+    private static final String HELP = "/sbu scoreboard | list | hide/show <line> | add <text> | remove <n> | reset";
     public static final Setting<String> LINES = Setting.text("everyday.scoreboard_lines.lines", "").main();
 
     private Settings settings;
@@ -60,6 +60,7 @@ public final class ScoreboardLines implements Feature, ModCommands.Command {
     @Override
     public List<String> suggest(String typed) {
         var all = new ArrayList<>(List.of("edit", "list", "add ", "reset"));
+        ScoreboardList.READY.keySet().forEach(name -> all.add("add " + name));
         for (Entry entry : list.entries()) {
             if (entry.id().startsWith("#")) all.add("remove " + entry.id().substring(1));
             else all.add((entry.on() ? "hide " : "show ") + entry.id());
@@ -75,7 +76,7 @@ public final class ScoreboardLines implements Feature, ModCommands.Command {
             throw new IllegalArgumentException("The scoreboard cannot be changed in this version of the game");
         }
         switch (words[0]) {
-            case "edit" -> {
+            case "", "edit" -> {
                 if (!editor.open(list)) throw new IllegalArgumentException("The editor cannot open here");
                 return "";
             }
@@ -92,9 +93,10 @@ public final class ScoreboardLines implements Feature, ModCommands.Command {
                 return entry.name() + (show ? " shows" : " is hidden");
             }
             case "add" -> {
-                String id = list.add(Map.of("text", rest));
-                boolean waits = lines.fill(rest).isEmpty();
-                return "Added line " + id.substring(1) + (waits ? ". It shows once its value is known, see /sbu values" : "");
+                String text = ScoreboardList.line(rest);
+                String id = list.add(Map.of("text", text));
+                boolean waits = lines.fill(text).isEmpty();
+                return "Added line " + id.substring(1) + (waits ? ". It shows once it has a value, see /sbu values" : "");
             }
             case "remove" -> {
                 String id = "#" + rest;

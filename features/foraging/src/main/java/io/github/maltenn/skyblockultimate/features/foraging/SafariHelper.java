@@ -22,6 +22,8 @@ public final class SafariHelper implements Feature {
     private static final int GOLD = 0xFFFFCF50;
     private static final int NEW = 0xFF9ECE6A;
     private static final int HIDE = 0xFF75CFFF;
+    /** A body this close to a tag of its kind is the tagged one. */
+    private static final double SAME = 3;
     /** A way ends up to this far from its place. */
     private static final double ENDS = 9;
 
@@ -36,6 +38,8 @@ public final class SafariHelper implements Feature {
     public static final Setting<Long> SEARCH_MINUTES = Setting.wholeNumber(PREFIX + "search_minutes", 5, 1, 15);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> CHECKLIST = Setting.toggle(PREFIX + "checklist", true);
+    public static final Setting<Boolean> UNTAGGED = Setting.toggle(PREFIX + "untagged", true);
+    public static final Setting<Boolean> NESTS = Setting.toggle(PREFIX + "nests", true);
     static final Setting<String> SPOTS_DATA = Setting.text(PREFIX + "spots_data", "");
 
     public static final ValueKey<Long> CAPTURED = ValueKey.of("foraging.safari_captured", Long.class);
@@ -57,8 +61,6 @@ public final class SafariHelper implements Feature {
     private ValuePublisher<Long> biomeLeft;
     private SafariCritter.Biome biome;
     private String area = "";
-    /** The game's own biome at the last look. */
-    private String gameBiome = "";
     private SafariCard.Area left;
     private ValuePublisher<Long> captured;
     private ValuePublisher<Long> capturesRun;
@@ -90,6 +92,13 @@ public final class SafariHelper implements Feature {
     private final SafariSpots spots = new SafariSpots();
     private final Set<Integer> announced = new HashSet<>();
     private SafariRun run = new SafariRun();
+    private SafariBodies bodies;
+    private List<SafariBodies.Body> drawnBodies = List.of();
+    private SafariNests nests;
+    /** The game's own biome at the last look. */
+    private String gameBiome = "";
+    /** The biome bodies are told apart by: the game's own, the area's, or that of a critter seen since the area changed. */
+    private SafariCritter.Biome sure;
     private SafariSight sight = new SafariSight();
     private SafariSearch search;
     private Vec3 previous, drawnAt;
@@ -110,6 +119,11 @@ public final class SafariHelper implements Feature {
         mobs = context.service(Mobs.class);
         player = context.service(PlayerPosition.class);
         context.own(mobs.need());
+        bodies = new SafariBodies(mobs);
+        context.own(bodies::release);
+        context.on(BlockUsed.class, used -> {
+            if (nests.search(used)) redraw();
+        });
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         path = context.own(context.service(WorldShapes.class).add(List.of()));
         path.category(MarkerLook.ROUTE);
@@ -117,6 +131,7 @@ public final class SafariHelper implements Feature {
         lead = new RoundLead<>(context.service(WalkedPaths.class), place -> place, place -> place, 0);
         ground = context.own(context.service(GuideLines.class).join(context.featureId(),
                 GuideLines.Rank.SEARCH, this::redraw));
+        nests = new SafariNests(context, this::redraw);
         values = context.service(Values.class);
         captured = context.own(values.publish(CAPTURED));
         capturesRun = context.own(values.publish(CAPTURES_RUN));
@@ -148,8 +163,10 @@ public final class SafariHelper implements Feature {
             if (profileId != null && id.isPresent() && !profileId.equals(id.get())) reset();
             profileId = id.orElse(null);
         }));
+        area = values.get(SkyblockValues.AREA).orElse("");
         context.own(values.observe(SkyblockValues.AREA, name -> {
             area = name.orElse("");
+            sure = null;
             redraw();
         }));
         context.on(SidebarChanged.class, event -> sidebar(event.sidebar()));
@@ -160,7 +177,8 @@ public final class SafariHelper implements Feature {
                 reset();
                 return;
             }
-            boolean changed = sight.update(mobs.nameTags(), clock.millis());
+            boolean changed = sight.update(mobs.nameTags(), clock.millis())
+                    | !bodies.visible().equals(drawnBodies);
             Vec3 here = feet();
             if (changed || (here == null ? drawnAt != null : drawnAt == null || here.distanceTo(drawnAt) >= 1)) redraw();
         });
@@ -170,7 +188,7 @@ public final class SafariHelper implements Feature {
         context.own(chat.on(context.featureId(), SafariPatterns.FOUND, ignored -> found()));
         context.own(triggers.listen(Id.of("foraging.shard_gained"), this::gain));
         for (var option : List.of(MARK, RANGE, MAX_MARKS, SPARKLING, SOUND, HIDEYHO, SPOT_MARKERS,
-                SPOTS_THROUGH_WALLS, SEARCH_MINUTES, HUD, CHECKLIST)) {
+                SPOTS_THROUGH_WALLS, SEARCH_MINUTES, HUD, CHECKLIST, UNTAGGED, NESTS)) {
             context.own(settings.onChange(option, ignored -> {
                 if (!settings.get(HIDEYHO)) {
                     search = null;
@@ -194,7 +212,9 @@ public final class SafariHelper implements Feature {
         run = new SafariRun();
         sight = new SafariSight();
         announced.clear();
-        biome = null;
+        biome = sure = null;
+        bodies.release();
+        nests.reset();
         sidebar = null;
         captured.clear();
         redraw();
@@ -266,7 +286,8 @@ public final class SafariHelper implements Feature {
         if (search != null && search.seconds(now) >= settings.get(SEARCH_MINUTES) * 60) {
             end("timeout");
             redraw();
-        } else if (sight.expire(now) || turned() || !player.biome().orElse("").equals(gameBiome)) redraw();
+        } else if (sight.expire(now) || turned() || nests.changed() || nests.leads()
+                || !player.biome().orElse("").equals(gameBiome)) redraw();
         else if (search != null && displayedSecond != search.seconds(now)) refresh();
     }
 
@@ -321,9 +342,15 @@ public final class SafariHelper implements Feature {
     private void redraw() {
         sight.expire(clock.millis());
         drawnAt = feet();
-        var visible = drawnAt == null ? List.<Tag>of() : sight.nearest(drawnAt);
-        var marks = new ArrayList<Shape>();
+        var tagged = drawnAt == null ? List.<Tag>of() : sight.nearest(drawnAt);
+        checklist(tagged);
         String mode = settings.get(MARK);
+        bodies.watch(settings.get(UNTAGGED) ? sure : null);
+        nests.look(sure == SafariCritter.Biome.FOREST && settings.get(NESTS) && !mode.equals("off")
+                && (!run.caught("Honeybug") || mode.equals("all")));
+        drawnBodies = bodies.visible();
+        var visible = drawnBodies.isEmpty() || drawnAt == null ? tagged : withBodies(tagged);
+        var marks = new ArrayList<Shape>();
         int ordinary = 0;
         Tag nearest = null, rare = null;
         liveDistance = null;
@@ -333,7 +360,8 @@ public final class SafariHelper implements Feature {
             boolean special = tag.sparkling() && settings.get(SPARKLING);
             boolean target = search != null && tag.hideyho();
             if (target && liveDistance == null) liveDistance = d;
-            if (fresh && nearest == null && d <= settings.get(RANGE)) nearest = tag;
+            // A body can stand behind a wall. Its mark stops there, but words on the card would not.
+            if (fresh && nearest == null && d <= settings.get(RANGE) && tagged.contains(tag)) nearest = tag;
             if (special) {
                 if (rare == null) rare = tag;
                 announce(tag);
@@ -344,8 +372,9 @@ public final class SafariHelper implements Feature {
             }
             int color = special ? GOLD : target ? HIDE : NEW;
             marks.add(new Shape.Outline(Box.around(tag.position().add(0, -1, 0), .8, 1), color, false, false));
-            marks.add(new Shape.Label(tag.position(), tag.name(), color, false, true));
+            marks.add(new Shape.Label(tag.position(), tag.label(), color, false, true));
         }
+        nests.draw(drawnAt, search != null, marks);
         Vec3 before = next;
         next = null;
         if (search == null) lead.rest();
@@ -371,24 +400,32 @@ public final class SafariHelper implements Feature {
         placesKnown.set(spots.size());
         searching.set(search != null);
         publish(placesLeft, search == null ? null : search.left());
-        checklist(visible);
         rareRow = describe(rare);
         newRow = nearest == rare || (nearest != null && nearest.hideyho() && search != null) ? null : describe(nearest);
         refresh();
     }
 
-    /** The game's own biome, or else the one the sidebar names, or else the one the nearest critters live in. */
-    private SafariCritter.Biome biome(List<Tag> visible) {
-        gameBiome = player.biome().orElse("");
-        if (gameBiome.equals(SafariCritter.Biome.CENTRE)) return null;
-        return SafariCritter.Biome.ofGame(gameBiome).or(() -> SafariCritter.Biome.in(area)).or(() -> visible.stream()
-                .filter(tag -> tag.position().distanceTo(drawnAt) <= 32)
-                .flatMap(tag -> SafariCritter.of(tag.name()).stream()).map(SafariCritter::biome).findFirst())
-                .orElse(biome);
+    /** Tags first, then the critters drawn without one. */
+    private List<Tag> withBodies(List<Tag> tagged) {
+        var all = new ArrayList<>(tagged);
+        for (var body : drawnBodies) {
+            Vec3 at = body.position().add(0, 1, 0);
+            if (tagged.stream().noneMatch(tag -> tag.name().equalsIgnoreCase(body.name())
+                    && tag.position().distanceTo(at) <= SAME)) all.add(new Tag(body.id(), body.name(), false, at, body.label()));
+        }
+        all.sort(java.util.Comparator.comparingDouble(tag -> tag.position().distanceTo(drawnAt)));
+        return all;
     }
 
+    /** The game's own biome, or else the one the sidebar names, or else the one the nearest critters live in. */
     private void checklist(List<Tag> visible) {
-        biome = biome(visible);
+        gameBiome = player.biome().orElse("");
+        if (gameBiome.equals(SafariCritter.Biome.CENTRE)) biome = sure = null;
+        else sure = SafariCritter.Biome.ofGame(gameBiome).or(() -> SafariCritter.Biome.in(area)).or(() -> visible.stream()
+                .filter(tag -> tag.position().distanceTo(drawnAt) <= 32)
+                .flatMap(tag -> SafariCritter.of(tag.name()).stream()).map(SafariCritter::biome).findFirst())
+                .orElse(sure);
+        if (sure != null) biome = sure;
         left = null;
         if (biome == null) {
             biomeName.clear();
@@ -412,7 +449,7 @@ public final class SafariHelper implements Feature {
     }
 
     private String describe(Tag tag) {
-        return tag == null ? null : tag.name() + " · " + SafariCard.metres(tag.position().distanceTo(drawnAt));
+        return tag == null ? null : tag.label() + " · " + SafariCard.metres(tag.position().distanceTo(drawnAt));
     }
 
     private static <T> void publish(ValuePublisher<T> publisher, T value) {

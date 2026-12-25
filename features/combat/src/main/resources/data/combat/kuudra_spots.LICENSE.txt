@@ -7,3 +7,5 @@ version. It is distributed in the hope that it will be useful, but WITHOUT ANY W
 of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more details.
 
 The licence text is in COPYING.LESSER and COPYING of this project and at https://www.gnu.org/licenses/lgpl-3.0.html
+
+Which pile a throwing place is for comes from Odin, under the licence in kuudra_crates.LICENSE.txt.

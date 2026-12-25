@@ -172,6 +172,27 @@ class BloodfiendTest {
         assertEquals(1L, values.get(ICHORS).orElseThrow());
     }
 
+    private static SeenEntity skin(String hash) {
+        return new SeenEntity(9, SeenEntity.HEAD, "texture:" + hash, 6, 64, 0, .5, 1.975, 3L);
+    }
+
+    @Test
+    void knownSkinsNeedNoGuess() {
+        quest("Riftstalker Bloodfiend V");
+        read("Me", NORMAL, skin(HeadSkins.ICHOR));
+        label("Ichor");
+        assertEquals(1L, values.get(ICHORS).orElseThrow());
+        assertEquals(List.of(Map.of("kind", "ichor", "count", 1L, "guessed", false)), events.get("effect"));
+        read("Me", NORMAL, skin(HeadSkins.SPRING));
+        label("Spring");
+        assertEquals(1L, values.get(SPRINGS).orElseThrow());
+        // A known skin was seen, so a strange head beside the boss is no effect any more.
+        read("Me", NORMAL, HEAD);
+        assertEquals(0L, values.get(SPRINGS).orElseThrow());
+        assertEquals(0L, values.get(EFFECTS_GUESSED).orElse(0L));
+        assertTrue(values.get(LAST_HEAD_TEXTURE).isEmpty());
+    }
+
     @Test
     void guessesDependOnTier() {
         quest("Riftstalker Bloodfiend II");

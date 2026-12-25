@@ -9,7 +9,13 @@ import io.github.maltenn.skyblockultimate.api.price.Prices;
 import java.util.*;
 
 final class AccessoryBag {
-    record Owned(int slot, String id, Optional<Rarity> rarity, boolean recomb, int mp, boolean estimated, String hint) {}
+    /** @param plain takes an enrichment (Legendary and Mythic do) and has none */
+    record Owned(int slot, String id, Optional<Rarity> rarity, boolean recomb, int mp, boolean estimated, String hint,
+                 boolean plain) {
+        Owned(int slot, String id, Optional<Rarity> rarity, boolean recomb, int mp, boolean estimated, String hint) {
+            this(slot, id, rarity, recomb, mp, estimated, hint, false);
+        }
+    }
     record Missing(int slot, String name, String id, String stage, String howTo) {}
     record Slots(int used, int total) {
         int free() { return Math.max(0, total - used); }
@@ -87,7 +93,9 @@ final class AccessoryBag {
             if (power.matches()) mp = number(power.group("mp"));
         }
         int value = mp >= 0 ? mp : item.rarity().map(r -> AccessoryPower.of(r, item.id()).orElse(0)).orElse(0);
-        return new Owned(slot, item.id(), item.rarity(), item.recombobulated(), value, mp < 0, clean(hint.toString()));
+        return new Owned(slot, item.id(), item.rarity(), item.recombobulated(), value, mp < 0, clean(hint.toString()),
+                item.rarity().filter(r -> r == Rarity.LEGENDARY || r == Rarity.MYTHIC).isPresent()
+                        && !item.id().equals("RIFT_PRISM") && item.attribute("talisman_enrichment").isEmpty());
     }
 
     static String clean(String text) {

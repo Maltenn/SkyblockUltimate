@@ -8,7 +8,8 @@ import java.util.List;
  * Extra destinations from docs/game/islands-events-mayors.md, section 6. Not game text: the words are the
  * warp names players type, checked on 2026-12-21 against the warp words in skysoft WarpAliases.kt, Skyblocker
  * Shortcuts.java and feesh ("warp springs" for Torrhus Springs), and on 2026-12-24 against the Fast Travel menu in
- * our recording 2026-12-14-menus ("golem", "moonglade"; it lists neither "gold" nor "galatea"). Island ids are ours (data/datasets/islands).
+ * our recording 2026-12-14-menus ("golem", "moonglade"; it lists neither "gold" nor "galatea"). "spirit", "soul"
+ * and "restless" are warps of NotEnoughUpdates-REPO constants/islands.json. Island ids are ours (data/datasets/islands).
  * The same words stand in features/world warps.csv and features/everyday warp_aliases.csv: WarpCatalogTest compares them.
  */
 record WarpCatalog(String warp, List<String> aliases, String island, String name, String requirement, boolean epic) {

@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.world.BlockSeen;
 import io.github.maltenn.skyblockultimate.api.world.NameTag;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -56,7 +57,11 @@ final class SupplyRun {
 
         private List<Vec3> openSpots() {
             if (openSpots == null) {
-                openSpots = open.entrySet().stream().filter(Map.Entry::getValue).map(Map.Entry::getKey).toList();
+                var spots = new ArrayList<Vec3>();
+                open.forEach((spot, still) -> {
+                    if (still) spots.add(spot);
+                });
+                openSpots = List.copyOf(spots);
             }
             return openSpots;
         }

@@ -175,7 +175,7 @@ public final class Pickobulus implements Feature {
         publish(READY, ready, seconds == 0);
         publish(TOP, top, materials.isEmpty() ? null : materials.getFirst().name());
         publish(CARD, card, hud ? new PickobulusCard(estimate.blocks(),
-                settings.get(MATERIALS) ? materials : List.of(), estimate.pity(), dim ? seconds : 0,
+                settings.get(MATERIALS) ? materials : List.of(), estimate.pity(), settings.get(MATERIALS) ? estimate.powder() : 0, dim ? seconds : 0,
                 history.peekLast()) : null);
     }
 

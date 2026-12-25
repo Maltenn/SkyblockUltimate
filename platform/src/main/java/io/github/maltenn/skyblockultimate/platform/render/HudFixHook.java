@@ -3,7 +3,6 @@ package io.github.maltenn.skyblockultimate.platform.render;
 import io.github.maltenn.skyblockultimate.api.render.HudFixes.View;
 import io.github.maltenn.skyblockultimate.core.render.HudFixRegistry;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StatBars;
-import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
@@ -53,9 +52,13 @@ public final class HudFixHook {
     public static boolean backView() {
         try {
             View view = active();
-            if (view == null || !view.back()) return false;
+            if (view == null || !view.back() && !view.front()) return false;
             Minecraft client = Minecraft.getInstance();
-            return client.options.getCameraType() == CameraType.THIRD_PERSON_BACK && !debug(client);
+            return switch (client.options.getCameraType()) {
+                case THIRD_PERSON_BACK -> view.back() && !debug(client);
+                case THIRD_PERSON_FRONT -> view.front() && !debug(client);
+                default -> false;
+            };
         } catch (RuntimeException | LinkageError error) {
             fail(error);
             return false;

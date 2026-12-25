@@ -47,6 +47,15 @@ final class ChestBook {
         breaks.addLast(new Broken(position, now));
     }
 
+    /** Whether the player broke this block or one beside it within that time. */
+    boolean mined(Vec3 position, long now, long within) {
+        for (var broken : breaks.reversed()) {
+            if (now - broken.at > within) return false;
+            if (broken.block.distanceTo(position) <= 1) return true;
+        }
+        return false;
+    }
+
     private void prune(long now) {
         while (!breaks.isEmpty() && now - breaks.getFirst().at > 10000) breaks.removeFirst();
     }

@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.core.render;
 
+import io.github.maltenn.skyblockultimate.api.render.SmoothSwaps.Curve;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -12,10 +13,9 @@ public final class MoveBook<T> {
     public static final int LIMIT = 128;
     public record Point(float x, float y) {}
     public record Change<T>(int slot, Point at, T kind, int delta, int remaining) {}
-    public record Move<T>(Point from, Change<T> target, long start, int duration) {
+    public record Move<T>(Point from, Change<T> target, long start, int duration, Curve curve) {
         public Point position(long now) {
-            float left = 1 - Math.clamp((now - start) / (float) duration, 0, 1);
-            float weight = left * left;
+            float weight = 1 - curve.at((now - start) / (float) duration);
             Point end = target.at;
             return new Point(end.x + (from.x - end.x) * weight, end.y + (from.y - end.y) * weight);
         }
@@ -37,6 +37,10 @@ public final class MoveBook<T> {
     }
 
     public void transfer(List<Change<T>> changes, long now, int duration) {
+        transfer(changes, now, duration, Curve.GLIDE);
+    }
+
+    public void transfer(List<Change<T>> changes, long now, int duration, Curve curve) {
         expire(now);
         // Resolve both halves of a swap against the same pre-click positions.
         List<Move<T>> next = new ArrayList<>();
@@ -64,7 +68,7 @@ public final class MoveBook<T> {
                     continue;
                 from = old.position(now);
             }
-            next.add(new Move<>(from, gain, now, duration));
+            next.add(new Move<>(from, gain, now, duration, curve));
         }
         for (var change : changes) moves.remove(change.slot);
         if (moves.size() + next.size() <= LIMIT) {

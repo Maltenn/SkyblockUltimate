@@ -23,6 +23,10 @@ record VisitorLogCard(long accepted, long total, long profit, boolean incomplete
     }
 
     static Element panel(LogbookBook.Totals t) {
+        return panel(t, List.of());
+    }
+
+    static Element panel(LogbookBook.Totals t, List<Element> below) {
         boolean complete = t.pagesRead() == t.pages();
         var chip = complete ? Ui.chip("All pages", Tone.SUCCESS)
                 : Ui.chip(t.pagesRead() + "/" + t.pages() + " pages", Tone.WARNING);
@@ -35,6 +39,7 @@ record VisitorLogCard(long accepted, long total, long profit, boolean incomplete
         t.never().stream().limit(3).forEach(name -> rows.add(Ui.hint(name)));
         // Nothing about charming for the many players who never did it.
         if (t.charmed() > 0) rows.add(Ui.row("Charmed", number(t.charmed()) + " of " + number(t.entries())));
+        rows.addAll(below);
         return Ui.card(Ui.header("Logbook", chip), rows);
     }
 

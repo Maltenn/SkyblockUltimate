@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.core.world.CameraLockRegistry;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -40,6 +41,7 @@ class MouseLockTest {
     private ValuePublisher<SkyblockItem> held;
     private Vec3 feet = new Vec3(96, 70, 0);
     private int reads;
+    private boolean ground = true;
 
     @BeforeEach
     void start(@TempDir Path folder) {
@@ -49,6 +51,7 @@ class MouseLockTest {
                 new ModuleDescriptor(garden.id(), garden.dependsOn(), only));
         game.services().setPlayerPosition(new PlayerPosition() {
             public boolean available() { return true; }
+            public boolean onGround() { return ground; }
             public Optional<Vec3> feet() { reads++; return Optional.ofNullable(feet); }
         });
         input = game.services().cameraInput();
@@ -242,6 +245,56 @@ class MouseLockTest {
         assertEquals(Lock.NONE, input.current());
         report(false);
         assertEquals(List.of("auto/both", "key", "auto/both", "menu", "auto/both", "teleport"), events);
+    }
+
+    @Test
+    void slowedInsteadOfStill() {
+        settings.set(KEPT, 20L);
+        enable();
+        press();
+        assertEquals(new Lock(true, true, true, 0.2), input.current());
+        report(true);
+        assertEquals(20L, values.get(LEFT).orElseThrow());
+        assertEquals(Ui.card(Ui.line("Mouse at 20%")),
+                game.hud().widget(Id.of("garden.mouse_lock")).content().apply(values));
+        settings.set(KEPT, 0L);
+        game.ticks(1);
+        assertEquals(BOTH, input.current());
+        assertTrue(values.get(LEFT).isEmpty());
+        press();
+        report(false);
+        assertEquals(List.of("key/both", "key"), events);
+    }
+
+    @Test
+    void groundPestToolsAndMousemat() {
+        settings.set(AUTO, true);
+        settings.set(GROUND, true);
+        enable();
+        equip();
+        assertEquals(BOTH, input.current());
+        ground = false;
+        game.ticks(1);
+        assertEquals(Lock.NONE, input.current());
+        ground = true;
+        game.ticks(1);
+        assertEquals(BOTH, input.current());
+        held.set(ToolCheckTest.tool("INFINI_VACUUM", 10));
+        assertEquals(Lock.NONE, input.current());
+        settings.set(TOOLS, true);
+        assertEquals(BOTH, input.current());
+        held.clear();
+        assertEquals(Lock.NONE, input.current());
+        game.accept(new Facts.Chat(GameText.of("Snapped to squeaky mousemat!"), false));
+        assertEquals(Lock.NONE, input.current());
+        settings.set(MOUSEMAT, true);
+        game.accept(new Facts.Chat(GameText.of("Snapped to squeaky mousemat!"), false));
+        assertEquals(BOTH, input.current());
+        report(true);
+        press();
+        assertEquals(Lock.NONE, input.current());
+        report(false);
+        assertEquals("key", events.getLast());
     }
 
     @Test

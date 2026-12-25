@@ -28,8 +28,10 @@ The mod writes only to the local Discord desktop app over IPC. Discord can displ
 activity publicly. Nothing goes to Hypixel. The advanced `app_id` override accepts digits only.
 
 - `details` defaults to island and `state` to activity. Either can show island, activity, area,
-  purse, bits, level, custom or none. Activity uses the dungeon floor, then slayer boss, then
-  area. Without the publishing features those values are absent. Island names use Mod API modes.
+  the item in hand, purse, bits, level, custom or none. Activity uses the first that fits: away, dungeon
+  floor, slayer boss, the crop you farm with its milestone, the stacking enchantment in your hand with
+  its count, then area. `away` (on) shows `Away for 7 min` after five minutes without moving, looking
+  around or using an item, so somebody who fishes on one spot is not away. Without the publishing features those values are absent. Island names use Mod API modes.
 - `custom_details` and `custom_state` use widget templates such as `{skyblock.purse:short} coins`.
   Hidden or missing inputs suppress a line. Treat your own text and chosen values as public.
 - `privacy` defaults to `normal`. Server, party and player identifiers are excluded. Private islands
@@ -59,5 +61,5 @@ or a replaced socket every five seconds. If the OS hides that change, use `/sbu 
 
 ### Not done yet
 
-Island artwork, AFK, crop milestone and stacking enchant activity, and Flatpak diagnosis.
+Island artwork (needs pictures uploaded to the Discord application) and Flatpak diagnosis.
 Profile links, invites and join or spectate secrets are deliberately omitted.

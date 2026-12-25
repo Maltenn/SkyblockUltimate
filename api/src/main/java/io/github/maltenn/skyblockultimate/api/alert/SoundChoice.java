@@ -29,7 +29,7 @@ public record SoundChoice(Kind kind, String name, double volume, double pitch) {
                 if (!name.contains(".")) name += ".ogg";
                 String lower = name.toLowerCase(Locale.ROOT);
                 if (!FILE.matcher(name).matches() || name.stripLeading().startsWith(".") || name.contains("..")
-                        || !(lower.endsWith(".ogg") || lower.endsWith(".wav"))) {
+                        || !(lower.endsWith(".ogg") || lower.endsWith(".wav") || lower.endsWith(".mp3"))) {
                     throw new IllegalArgumentException("Invalid sound file");
                 }
             }

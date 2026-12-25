@@ -39,7 +39,7 @@ final class StorageCodec {
                     .append(escape(slot.skyblockId().orElse(""))).append('|').append(slot.count()).append('|')
                     .append(escape(slot.name()));
             if (version >= 2) {
-                out.append('|').append(slot.soulbound() ? 1 : 0).append('|')
+                out.append('|').append((slot.soulbound() ? 1 : 0) | (slot.glint() ? 2 : 0)).append('|')
                         .append(escape(slot.details().map(Details::priceKey).orElse(""))).append('|')
                         .append(escape(slot.details().flatMap(Details::fingerprint).orElse("")));
             }
@@ -116,8 +116,11 @@ final class StorageCodec {
                 Optional<String> skyblock = Optional.of(read(fields[2])).filter(s -> !s.isBlank());
                 Optional<Details> more = details && !fields[6].isEmpty() ? Optional.of(new Details(read(fields[6]),
                         Optional.of(read(fields[7])).filter(s -> !s.isEmpty()))) : Optional.empty();
+                // 1 is soulbound, 2 the enchantment glint; files from before the glint hold 0 or 1.
+                int marks = details ? Integer.parseInt(fields[5]) : 0;
+                if (marks < 0 || marks > 3) return Optional.empty();
                 slots.add(new Slot(index, read(fields[1]), skyblock, count, read(fields[4]),
-                        details && fields[5].equals("1"), more,
+                        (marks & 1) != 0, (marks & 2) != 0, more,
                         Arrays.stream(fields).skip(8).map(StorageCodec::read).toList()));
             }
             StoragePage page = new StoragePage(id, read(meta[0]), size, slots, seen);
