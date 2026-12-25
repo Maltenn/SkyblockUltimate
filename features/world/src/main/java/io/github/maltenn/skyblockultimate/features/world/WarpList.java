@@ -12,9 +12,15 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Fast Travel names only, from our game notes and command catalogue. */
+/** Fast Travel names only, from docs/game/guides/islands-and-travel-scrolls.md and our recordings of the menu. */
 final class WarpList {
-    record Warp(String id, List<String> aliases, String island, String name, boolean epic) {}
+    /**
+     * {@code scroll} says why a player may well not have the warp: {@code epic} needs MVP+, {@code bingo} only
+     * exists there, {@code drop} is a 1 in 4,000 drop. Empty for the scrolls most players get on their way.
+     */
+    record Warp(String id, List<String> aliases, String island, String name, String scroll) {
+        boolean common() { return scroll.isEmpty(); }
+    }
 
     static final WarpList BUNDLED = new WarpList();
     private final Map<String, Warp> names = new HashMap<>();
@@ -24,9 +30,9 @@ final class WarpList {
         var stream = Objects.requireNonNull(WarpList.class.getResourceAsStream("/data/world/warps.csv"));
         try (var reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
             rows = reader.lines().skip(1).map(line -> {
-                String[] fields = line.split(",");
+                String[] fields = line.split(",", -1);
                 return new Warp(fields[0], fields[1].isEmpty() ? List.of() : List.of(fields[1].split(" ")),
-                        fields[2], fields[3], Boolean.parseBoolean(fields[4]));
+                        fields[2], fields[3], fields[4]);
             }).toList();
         } catch (IOException e) {
             throw new IllegalStateException("Cannot read warps.csv", e);
