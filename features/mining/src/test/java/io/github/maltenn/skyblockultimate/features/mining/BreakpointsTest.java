@@ -214,4 +214,27 @@ class BreakpointsTest {
         assertTrue(commands.run("ticks").text().contains("\nJade: needs BP 7"));
         assertEquals("Use /sbu ticks [mining speed]", commands.run("ticks fast").text());
     }
+
+    @Test
+    void thePrecisionSpotCountsOnOresAndMetalsOnly() {
+        mine();
+        var live = values.publish(PrecisionTarget.LIVE);
+        live.set(true);
+        assertTrue(values.get(Breakpoints.PRECISE).isEmpty(), "a gemstone has no spot");
+        island("mining_3");
+        id = "minecraft:polished_diorite";
+        held.set(SpeedReadingTest.drill(9, 0));
+        stats("4,000");
+        game.ticks(2);
+        assertEquals("Titanium", get(Breakpoints.BLOCK));
+        long plain = TickMath.ticks(2000, 4000, 60);
+        long aimed = TickMath.ticks(2000, 5200, 60);
+        assertTrue(aimed < plain);
+        assertEquals(plain, get(Breakpoints.TICKS));
+        assertEquals(aimed, get(Breakpoints.PRECISE));
+        assertTrue(card().contains("On the precision spot"), card());
+        live.set(false);
+        assertTrue(values.get(Breakpoints.PRECISE).isEmpty());
+        assertFalse(card().contains("On the precision spot"));
+    }
 }

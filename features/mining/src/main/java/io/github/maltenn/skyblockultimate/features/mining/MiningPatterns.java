@@ -43,6 +43,10 @@ final class MiningPatterns {
             "Gain +100\uE015 Mining Speed.", "Gain +100 Mining Speed.",
             "-20% Pickaxe Ability cooldowns.", "10x chance to find Golden and Diamond Goblins.", "Gain 5x Titanium drops.");
 
+    /** Source: Skyblocker SkyMallFilter.java; OBSERVED */
+    static final TextPattern COOLDOWN_CUT = TextPattern.of("mining.sky_mall_cooldown",
+            "-(?<percent>\\d{1,2})% Pickaxe Ability cooldowns?\\.?", "-20% Pickaxe Ability cooldowns.");
+
     /** Source: Skyblocker CommsWidget.java; OBSERVED */
     static final TextPattern COMMISSION = TextPattern.of("tab.mining.commission",
             "(?<name>[^:]+):\\s*(?<state>DONE|\\d{1,3}(?:\\.\\d+)?%)",

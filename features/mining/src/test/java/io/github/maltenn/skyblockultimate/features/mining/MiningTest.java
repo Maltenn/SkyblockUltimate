@@ -573,6 +573,22 @@ class MiningTest {
     }
 
     @Test
+    void skyMallShortensTheLearnedCooldownForItsDayOnly() {
+        chat("New buff: -20% Pickaxe Ability cooldowns.");
+        chat("You used your Mining Speed Boost Pickaxe Ability!");
+        assertEquals(Optional.of(96L), values.get(PickaxeAbility.LEFT));
+        later(80);
+        chat("Mining Speed Boost is now available!");
+        chat("You used your Mining Speed Boost Pickaxe Ability!");
+        assertEquals(Optional.of(80L), values.get(PickaxeAbility.LEFT));
+        later(80);
+        chat("Mining Speed Boost is now available!");
+        chat("New buff: Gain +50\u2618 Mining Fortune.");
+        chat("You used your Mining Speed Boost Pickaxe Ability!");
+        assertEquals(Optional.of(100L), values.get(PickaxeAbility.LEFT));
+    }
+
+    @Test
     void abilityFromTheWidget() {
         tab("Pickaxe Ability:\n Pickobulus: 34s");
         assertEquals(Optional.of("Pickobulus"), values.get(PickaxeAbility.ABILITY));

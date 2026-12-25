@@ -21,8 +21,8 @@ import java.util.Optional;
  * Pickaxe ability cooldown (roadmap area 7, feature 4): which ability you use and the seconds until
  * it is back, with a short alert when it is. Read from the {@code Pickaxe Ability} tab widget when
  * it is shown and from the "used" and "available" chat lines otherwise. The cooldown is learned
- * from your own last full cycle, so Sky Mall, fuel tanks and pets are already in it; until then
- * the wiki's base cooldown is used.
+ * from your own last full cycle, so fuel tanks and pets are already in it, and kept without a Sky
+ * Mall day's cut. Until then the wiki's base cooldown is used.
  *
  * <p>Publishes {@code mining.ability} and {@code mining.ability_left} (seconds, 0 when ready).
  * The cooldown widget still needs a recording.
@@ -56,6 +56,8 @@ public final class PickaxeAbility implements Feature {
     /** Chat and the tab list both say "ready", in either order and a few seconds apart. */
     private static final long SAME_READY = 10;
     private long announcedAt = -SAME_READY;
+    /** What Sky Mall left of the cooldown when the ability was used. */
+    private double share = 1;
     private final Map<String, Long> learned = new LinkedHashMap<>();
 
     @Override
@@ -94,14 +96,15 @@ public final class PickaxeAbility implements Feature {
             ability = m.group("ability");
             usedAt = clock.instant().getEpochSecond();
             announcedAt = -SAME_READY;
-            readyAt = usedAt + cooldown(ability);
+            share = skyMall(values);
+            readyAt = usedAt + Math.round(cooldown(ability) * share);
             publish.run();
         }));
         context.own(chat.on(context.featureId(), READY, m -> {
             long now = clock.instant().getEpochSecond();
             ability = m.group("ability");
             if (usedAt > 0 && now - usedAt >= 10 && now - usedAt <= 600) {
-                learned.put(ability, now - usedAt);
+                learned.put(ability, Math.round((now - usedAt) / share));
                 settings.set(LEARNED, encode(learned));
             }
             readyAt = now;
@@ -122,6 +125,15 @@ public final class PickaxeAbility implements Feature {
         context.own(values.observe(Hotm.ABILITY, ignored -> publish.run()));
         publish.run();
         context.scheduler().every(10, publish);
+    }
+
+    /** Sky Mall shortens the cooldown for one day only, so the learned time is kept without it. */
+    private static double skyMall(Values values) {
+        if (!values.get(SkyMall.BUFF).orElse("").equals(SkyMallBuff.Kind.COOLDOWN.key())
+                || !values.get(SkyMall.STATE).orElse("").equals("active")) return 1;
+        var cut = MiningPatterns.COOLDOWN_CUT.compiled().matcher(values.get(SkyMall.LABEL).orElse(""));
+        int percent = cut.find() ? Integer.parseInt(cut.group("percent")) : 20;
+        return percent > 0 && percent < 90 ? 1 - percent / 100.0 : 1;
     }
 
     /** What the widget says: the ability and seconds left (0 when available). */

@@ -245,4 +245,29 @@ class MineshaftMarksTest {
         assertTrue(values.get(EXIT_DISTANCE).isEmpty());
         assertTrue(labels().isEmpty());
     }
+
+    private void click(Vec3 at) {
+        game.kernel().events().post(new EntityUsed(1, at, List.of(), now));
+    }
+
+    @Test
+    void aClickFindsACorpseAtOnceAndGetsItsLoot() {
+        shaft("1A");
+        var near = new SeenEntity(1, SeenEntity.WORN_ITEM, "MINERAL_HELMET", 1, 80, 0, 1, 2, "sight", 1L);
+        var other = new SeenEntity(3, SeenEntity.WORN_ITEM, "MINERAL_HELMET", 4, 80, 0, 1, 2, "sight", 1L);
+        read(near, other);
+        assertTrue(found.isEmpty());
+        click(new Vec3(9, 80, 0));
+        assertTrue(found.isEmpty(), "nothing stands there");
+        click(new Vec3(4, 80, 0));
+        assertEquals(1, found.size());
+        assertEquals(4L, found.getFirst().get("x"));
+        click(new Vec3(4, 80, 0));
+        read(near, other);
+        assertEquals(2, found.size(), "each corpse is found once");
+        loot();
+        assertEquals(1L, values.get(LOOT_COUNT).orElseThrow());
+        assertEquals(1L, values.get(DISTANCE).orElseThrow(), "the clicked one is done, the nearer one is left");
+        assertEquals("Tungsten", values.get(NEXT).orElseThrow());
+    }
 }

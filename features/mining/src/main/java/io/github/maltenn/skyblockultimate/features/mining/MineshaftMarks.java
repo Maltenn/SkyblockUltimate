@@ -92,6 +92,7 @@ public final class MineshaftMarks implements Feature {
         context.own(values.observe(SkyblockValues.SERVER, id -> id.ifPresent(this::identify)));
         MiningTab.watch(context, "Frozen Corpses", widget -> tab(widget.map(TabWidget::lines).orElse(List.of())));
         context.on(MobsUpdated.class, ignored -> read());
+        context.on(EntityUsed.class, event -> clicked(event.position()));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), CorpsePatterns.HEADER,
                 line -> CorpseType.of(line.group("type")).ifPresent(this::loot)));
         for (var setting : List.of(CORPSES, LOOTED, WALLS, EXIT, LADDER)) {
@@ -168,6 +169,18 @@ public final class MineshaftMarks implements Feature {
             refresh(changed);
             return;
         }
+        report(added, changed);
+    }
+
+    private void clicked(Vec3 at) {
+        var spot = corpses.click(at, mobs.wornItems());
+        if (spot.isEmpty()) return;
+        corpses.reconcile(tabLoot);
+        if (awaitingRestore) refresh(true);
+        else report(List.of(spot.get()), true);
+    }
+
+    private void report(List<ShaftCorpses.Spot> added, boolean changed) {
         boolean finished = !added.isEmpty() && !complete && total > 0 && corpses.found() == total;
         complete |= finished;
         if (changed) save();

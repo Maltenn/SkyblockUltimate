@@ -38,7 +38,7 @@ class MiningPatternAuditTest {
                 PityLine.LINE, SkyMall.HEADER, SkyMall.ROLL,
                 SkyMall.CURRENT, WishingCompass.LOST,
                 MiningPatterns.GLACITE, MiningPatterns.SHAFT, MiningPatterns.CAMP, MiningPatterns.POWDER,
-                MiningPatterns.COLLECTOR, MiningPatterns.BUFF_KIND,
+                MiningPatterns.COLLECTOR, MiningPatterns.BUFF_KIND, MiningPatterns.COOLDOWN_CUT,
                 MetalPatterns.FOUND, SackPatterns.SUMMARY, SackPatterns.ROW, SackPatterns.HEADER, SackPatterns.MORE));
         patterns.addAll(CorpsePatterns.ALL);
         patterns.addAll(ShaftMarkPatterns.ALL);
