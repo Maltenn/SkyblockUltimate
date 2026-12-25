@@ -38,6 +38,35 @@ class RareCreaturesTest {
     }
 
     @Test
+    void immunityCountsOnlyWhenTheSpawnWasSeen() {
+        Species thunder = SeaCreatureCatalog.byKey("thunder").orElseThrow();
+        // Already here on the first read, so nobody knows how old it is.
+        assertEquals(0, read(0, mob(1, "Thunder", 5, 100)).getFirst().immune());
+        tracker.caught(thunder, 1, START.plusMillis(1000));
+        assertEquals(List.of(5L, 0L), read(1100, mob(1, "Thunder", 5, 100), mob(2, "Thunder", 3, 100)).stream()
+                .map(RareCreature::immune).toList());
+        assertEquals(4, read(2200, mob(2, "Thunder", 3, 100)).getFirst().immune());
+        // Somebody else's: full health, close, and after the first two seconds here.
+        assertEquals(List.of(3L, 5L, 0L, 0L), read(3200, mob(2, "Thunder", 3, 100), mob(3, "Yeti", 8, 100),
+                mob(4, "Yeti", 9, 60), mob(5, "Yeti", 30, 100)).stream()
+                .filter(c -> c.species() != thunder || c.own()).map(RareCreature::immune).toList());
+        // A hit that counts ends it early. Lord Jawbus never has it.
+        assertEquals(0, read(3300, mob(2, "Thunder", 3, 90)).getFirst().immune());
+        tracker.caught(JAWBUS, 1, START.plusMillis(3400));
+        assertEquals(0, read(3500, jaw(6, 2)).stream().filter(c -> c.species() == JAWBUS).findFirst()
+                .orElseThrow().immune());
+        assertEquals(0, read(8200, mob(3, "Yeti", 8, 100)).stream().filter(c -> c.distance() == 8).findFirst()
+                .orElseThrow().immune());
+        tracker.clear();
+        assertEquals(0, read(9000, mob(7, "Yeti", 5, 100)).getFirst().immune());
+    }
+
+    @Test
+    void everyImmuneSpeciesIsKnown() {
+        for (String key : SeaCreatureCatalog.IMMUNE) assertTrue(SeaCreatureCatalog.byKey(key).isPresent(), key);
+    }
+
+    @Test
     void repeatedNamesStillFollowSettingsPositionsAndWorldReset() {
         assertTrue(read(0, mob(1, "Taurus", 2, 100)).isEmpty());
         tracker.configure("epic", 6);

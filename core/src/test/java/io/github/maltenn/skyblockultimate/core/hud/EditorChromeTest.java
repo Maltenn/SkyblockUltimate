@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
@@ -16,6 +17,7 @@ import io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Button;
 import io.github.maltenn.skyblockultimate.core.hud.editor.HudEditor;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
 import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
+import io.github.maltenn.skyblockultimate.core.ui.RecordingPainter;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import java.util.List;
 import java.util.Map;
@@ -194,5 +196,108 @@ class EditorChromeTest {
         paint();
         assertFalse(buttons(Action.FEATURE).getFirst().active());
         assertTrue(buttons(Action.HIDE).isEmpty() && buttons(Action.MORE).isEmpty());
+    }
+
+    private List<String> calls(float pointerX, float pointerY) {
+        DrawList out = new DrawList();
+        chrome.paint(editor, Themes.MODERN, out, 400, 300, pointerX, pointerY, false, "", 0);
+        var painter = new RecordingPainter();
+        out.replay(painter);
+        return painter.calls;
+    }
+
+    private static boolean says(List<String> calls, String words) {
+        return calls.stream().anyMatch(c -> c.startsWith("text " + words + " "));
+    }
+
+    @Test
+    void aButtonWithoutAWordSaysItUnderThePointer() {
+        chrome.setWidgetListOpen(false);
+        editor.select(COINS);
+        paint();
+        Rect eye = buttons(Action.HIDE).getFirst().rect();
+        String hide = buttons(Action.HIDE).getFirst().label();
+        assertFalse(says(calls(0, 0), hide));
+        assertTrue(says(calls(eye.centerX(), eye.centerY()), hide));
+        editor.toggleHidden();
+        editor.select(COINS);
+        paint();
+        String show = buttons(Action.HIDE).getFirst().label();
+        assertFalse(show.equals(hide));
+        assertTrue(says(calls(eye.centerX(), eye.centerY()), show), "a hidden card's eye brings it back");
+    }
+
+    @Test
+    void editingOneIslandHasAButtonBackToAll() {
+        paint();
+        assertTrue(buttons(Action.SCOPE).isEmpty());
+        float plain = chrome.bar().width();
+        editor.setScope(Id.of("island.garden"));
+        paint();
+        Button scope = buttons(Action.SCOPE).getFirst();
+        assertTrue(scope.label().contains("Garden"), scope.label());
+        assertEquals(Action.SCOPE, chrome.hit(scope.rect().centerX(), scope.rect().centerY()));
+        assertTrue(chrome.bar().width() > plain && scope.rect().right() < chrome.bar().right());
+    }
+
+    @Test
+    void theTypedPercentTakesThreeDigitsAndIsErasedOneByOne() {
+        editor.select(COINS);
+        paint();
+        Button scale = buttons(Action.SCALE).getFirst();
+        chrome.editScale(scale);
+        "1504".codePoints().forEach(chrome::typeScale);
+        assertTrue(says(calls(0, 0), "150%"), "a fourth digit does not count");
+        chrome.eraseScale();
+        assertTrue(says(calls(0, 0), "15%"));
+        for (int i = 0; i < 5; i++) chrome.eraseScale();
+        "0".codePoints().forEach(chrome::typeScale);
+        chrome.applyScale(editor);
+        assertEquals(1f, editor.entry(COINS).placement().scale(), 0.001f, "nought percent is no size");
+        chrome.typeScale('5');
+        assertFalse(chrome.editingScale(), "typing without the field does nothing");
+    }
+
+    @Test
+    void cardsOfDifferentSizesShowNoCommonPercent() {
+        editor.select(COINS);
+        editor.setScale(1.5f);
+        editor.select(COINS, CLOCK);
+        assertTrue(says(calls(0, 0), "-%"));
+        editor.setScale(1.5f);
+        assertTrue(says(calls(0, 0), "150%"));
+    }
+
+    @Test
+    void ownWordsReplaceTheEnglishOnesAndAMissingOneFallsBack() {
+        chrome.setText(key -> key.equals("undo") ? "Zurueck" : null);
+        paint();
+        assertEquals("Zurueck", buttons(Action.UNDO).getFirst().label());
+        assertEquals("Redo", buttons(Action.REDO).getFirst().label());
+    }
+
+    @Test
+    void theStripKeepsOffABossBar() {
+        Rect bar = new Rect(109, 0, 182, 30);
+        editor.setScreen(400, 300, 2, Map.of(VanillaElement.BOSS_BAR, bar));
+        chrome.setWidgetListOpen(false);
+        paint();
+        assertTrue(chrome.bar().intersects(bar), "nothing shows there now");
+        chrome.setKeepClear(java.util.Set.of(VanillaElement.BOSS_BAR));
+        paint();
+        assertFalse(chrome.bar().intersects(bar), chrome.bar().toString());
+    }
+
+    @Test
+    void theControlsFadeWhileACardIsDraggedAndTheNoticeStays() {
+        editor.select(COINS);
+        List<String> rest = calls(0, 0);
+        chrome.setPresence(0);
+        List<String> dragged = calls(0, 0);
+        String done = rest.stream().filter(c -> c.startsWith("text Done ")).findFirst().orElseThrow();
+        String faded = dragged.stream().filter(c -> c.startsWith("text Done ")).findFirst().orElseThrow();
+        int before = Integer.parseInt(done.substring(done.indexOf('#') + 1, done.indexOf('#') + 3), 16);
+        int now = Integer.parseInt(faded.substring(faded.indexOf('#') + 1, faded.indexOf('#') + 3), 16);
+        assertTrue(now > 0 && now < before, now + " of " + before);
     }
 }

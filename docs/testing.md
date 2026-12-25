@@ -49,6 +49,33 @@ more than its share. A new menu, mob or sidebar feature that no scene reaches is
 `AreaScenes`, name a value of the feature that must change, and give the work a limit in `Budget`.
 [own-cost.md](own-cost.md) has the rules and the numbers.
 
+## The game test
+
+The client game test starts Minecraft, makes a world and checks the mod there. The full run is a list of about 86
+**sections** (`SbuClientGameTest.sections`), each with a name and its time. Every section starts from the same scene
+(the Garden, no screen open, three usual cards), so it runs alone, in any part and in any order (#1383).
+
+| Where | How |
+| --- | --- |
+| On GitHub | The workflow **game test** runs on every pull request that touches code: five parts at once, about 8 minutes. The result, failed checks and times are in each job's summary, pictures and logs in its artifacts for 7 days. Start it by hand (Actions, Run workflow) for other tests, such as `-Dsbu.gametest.critique=2` |
+| In a cloud container | `tools/cloud/setup.sh` once, then `tools/cloud/gametest.sh` (two parts at once), `-j 3` for three, `gametest.sh chat,menus` for single sections, `gametest.sh -Dsbu.gametest.slots=true` for another test. Results: `platform/build/run/gametest/<part>` |
+| On a PC | `./gradlew :platform:runClientGameTest`, with `-PsbuPart=1/2`, `-PsbuOnly=chat,menus` or `-PsbuShuffle=7` |
+
+Run the sections you touched here, and leave the full run to the pull request. Never merge while a part is red.
+
+**A new check** goes into the section it belongs to, or into a new `Section` with a rough time in seconds (it only
+balances the parts; the log prints `TIME <name>`). Rules that keep it steady:
+
+- **Wait for a state, not for a time.** `waitTicks(5)` is five drawn frames: 80 ms on a PC, over a second on a busy
+  runner. Loop until the screen, card or value is there, with an upper limit. For "drawn just now" use `Pace.recent(ms)`,
+  which allows for the frame time of this machine.
+- **One step per tick where a player could not be faster:** change the island, let the features settle, then send the command.
+- **Put back what you changed** in `finally`: settings (overrides, not `set`), game mode, items, key bindings.
+- **Try it in another order:** `-Dsbu.gametest.shuffle=<any number>`. A section that fails only there leans on an earlier one.
+
+**Without Minecraft's skin servers** (a cloud container) a drawn skin stands in (`StandInSkins`); the report says how many.
+No failure is expected there any more: a red check is a real one.
+
 ## Long sessions, old saves and unusual setups
 
 Results of the first round (issue #1249): [stress-test.md](audits/2026-12-23/stress-test.md).

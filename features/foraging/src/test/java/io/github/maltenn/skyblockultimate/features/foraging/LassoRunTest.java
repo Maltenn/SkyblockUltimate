@@ -139,4 +139,51 @@ class LassoRunTest {
         assertEquals("Bat", run.name());
         assertEquals(LassoRun.State.READY, run.state);
     }
+
+    @Test void walkingAwayLosesTheMob() {
+        hold();
+        run.reelTag(List.of(), Optional.of(new Vec3(-25, 0, 0)), List.of(BAT), Pattern.compile("REEL"), 500);
+        assertEquals(LassoRun.Outcome.GONE, run.outcome);
+    }
+
+    @Test void aMobThatVanishesWithoutAReelEscaped() {
+        hold();
+        scan(10, 500);
+        assertEquals(LassoRun.Outcome.ESCAPED, run.outcome);
+        assertNull(run.how);
+    }
+
+    @Test void aReadyReelNobodyPressedRunsOut() {
+        hold();
+        scan(10, 700, BAT);
+        run.tick(6700, false);
+        assertEquals(LassoRun.State.READY, run.state);
+        run.tick(6701, false);
+        assertEquals(LassoRun.Outcome.ESCAPED, run.outcome);
+    }
+
+    @Test void aBarOnSomebodyElsesLeashIsGivenBack() {
+        hold();
+        run.disown();
+        assertEquals(LassoRun.State.CAST, run.state);
+        assertTrue(run.bar().isEmpty());
+        assertNull(run.secondsLeft(200));
+        var mine = new LassoBar(9, 18, 20);
+        run.own(mine, new LassoBar(9, 15, 20), 300, 800);
+        assertEquals(Optional.of(9), run.bar());
+        run.disown();
+        assertEquals(Optional.of(9), run.bar(), "proven by the own leash");
+        run.own(new LassoBar(11, 18, 20), new LassoBar(11, 18, 20), 900, 900);
+        assertEquals(Optional.of(9), run.bar(), "the first proof stays");
+        run.bar(new LassoBar(12, 18, 20), 1000, true);
+        assertEquals(false, run.ambiguous);
+    }
+
+    @Test void damagedNotesStartOver() {
+        for (String summary : List.of("|3", "a|b", "0.2")) {
+            assertTrue(new LassoRun.Average(summary, "", .9).empty(), summary);
+        }
+        assertTrue(new LassoRun.Average("0.2|3", "0.1,x", .9).empty());
+        assertEquals(.2, new LassoRun.Average("0.2|3", "", .9).mean(), .000001);
+    }
 }

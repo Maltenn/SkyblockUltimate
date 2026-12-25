@@ -994,14 +994,19 @@ public final class HudEditor {
             return;
         }
         boolean allHidden = selection.stream().allMatch(this::off);
-        // A place with cards that take turns is one card here: all of them go, or come back.
-        Set<Id> cards = new java.util.LinkedHashSet<>(selection);
-        selection.forEach(id -> cards.addAll(catalog.turns(id)));
+        Set<Id> cards = placeCards();
         remember(cards);
         for (Id id : cards) {
             layout.put(scope, id, entry(id).withHidden(!allHidden));
         }
         commit(allHidden ? "Show" : "Hide");
+    }
+
+    /** The selection with every card of a shared place, which is one card here: all of them go, or come back. */
+    private Set<Id> placeCards() {
+        Set<Id> cards = new java.util.LinkedHashSet<>(selection);
+        selection.forEach(id -> cards.addAll(catalog.turns(id)));
+        return cards;
     }
 
     /** When a widget shows: the player's pick in the edited scope, else the widget's default. */
@@ -1018,10 +1023,12 @@ public final class HudEditor {
         if (selection.isEmpty()) {
             return;
         }
-        boolean allAlways = selection.stream().allMatch(id -> show(id) == Show.ALWAYS);
+        // Of cards that take turns the one in sight, which is also the one whose page shows this switch.
+        List<Id> cards = selection.stream().map(this::face).toList();
+        boolean allAlways = cards.stream().allMatch(id -> show(id) == Show.ALWAYS);
         Show next = allAlways ? Show.WHEN_ACTIVE : Show.ALWAYS;
-        remember(selection);
-        for (Id id : selection) {
+        remember(cards);
+        for (Id id : cards) {
             layout.put(scope, id, entry(id).withShow(next == catalog.defaultShow(id) ? null : next));
         }
         commit(next == Show.ALWAYS ? "Always show" : "Show when active");
@@ -1045,8 +1052,9 @@ public final class HudEditor {
         if (selection.isEmpty()) {
             return;
         }
-        remember(selection);
-        for (Id id : selection) {
+        Set<Id> cards = placeCards();
+        remember(cards);
+        for (Id id : cards) {
             layout.put(scope, id, null);
         }
         commit("Reset");

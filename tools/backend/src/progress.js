@@ -26,18 +26,19 @@ function numbers(env) {
 }
 
 async function requireProfile(env, uuid, profileId) {
-  const known = await env.DB.prepare('SELECT 1 AS x FROM profiles WHERE uuid = ?1 AND profile_id = ?2').bind(uuid, profileId).first();
+  const known = await env.DB.prepare('SELECT game_mode FROM profiles WHERE uuid = ?1 AND profile_id = ?2').bind(uuid, profileId).first();
   if (!known) throw new HttpError(404, 'no_profile', 'register the profile first (PUT /v1/profiles/:id)');
+  return known.game_mode;
 }
 
 async function context(request, env, profileRaw) {
   const me = await requireSession(request, env);
   const profileId = normalizeUuid(profileRaw);
   if (!profileId) throw new HttpError(400, 'bad_profile_id');
-  await requireProfile(env, me.uuid, profileId);
+  const mode = await requireProfile(env, me.uuid, profileId);
   const catalogue = await questCatalogue(env);
   if (!catalogue || catalogue.quests.size === 0) throw new HttpError(503, 'no_catalogue', 'no quests published yet');
-  return { me, profileId, catalogue };
+  return { me, profileId, catalogue, mode };
 }
 
 /** Only these can be stored; anything else, also a word from newer data, is the player's own tick. */
@@ -55,10 +56,10 @@ function before(catalogue, quest) {
 }
 
 /**
- * What must be done first. A quest only the player can tick is never stored, so waiting for it would block
- * everything behind it for good: what comes before that quest counts instead.
+ * What must be done first. A quest only the player can tick, or one hidden in this profile's game mode, is never
+ * stored, so waiting for it would block everything behind it for good: what comes before that quest counts instead.
  */
-function prerequisites(catalogue, quest) {
+function prerequisites(catalogue, quest, mode) {
   const needed = new Set();
   const seen = new Set([quest.id]);
   const open = [...before(catalogue, quest)];
@@ -66,7 +67,7 @@ function prerequisites(catalogue, quest) {
     if (seen.has(id)) continue;
     seen.add(id);
     const q = catalogue.quests.get(id);
-    if (q && !provable(q)) open.push(...before(catalogue, q));
+    if (q && (!provable(q) || q.skipOn?.includes(mode))) open.push(...before(catalogue, q));
     else needed.add(id);
   }
   return [...needed];
@@ -111,7 +112,7 @@ export async function get(request, env, profileRaw) {
  * live: the mod saw it happen. sync: the mod read it from current game state (only for proof "state").
  */
 export async function complete(request, env, profileRaw, questIdRaw) {
-  const { me, profileId, catalogue } = await context(request, env, profileRaw);
+  const { me, profileId, catalogue, mode } = await context(request, env, profileRaw);
   if (!QUEST_ID.test(questIdRaw)) throw new HttpError(404, 'unknown_quest');
   const quest = catalogue.quests.get(questIdRaw);
   if (!quest) throw new HttpError(404, 'unknown_quest');
@@ -127,7 +128,7 @@ export async function complete(request, env, profileRaw, questIdRaw) {
   const already = await stored();
   if (already) return json({ questId: quest.id, via: already.via, at: already.at });
 
-  const needed = prerequisites(catalogue, quest);
+  const needed = prerequisites(catalogue, quest, mode);
   if (needed.length) {
     const { results } = await env.DB.prepare(
       'SELECT quest_id FROM quest_done WHERE uuid = ?1 AND profile_id = ?2 AND quest_id IN (SELECT value FROM json_each(?3))',
