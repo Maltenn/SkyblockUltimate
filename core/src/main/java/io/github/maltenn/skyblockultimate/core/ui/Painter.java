@@ -35,6 +35,13 @@ public interface Painter {
      */
     void item(String itemId, float x, float y, float size);
 
+    /** {@link #item(String, float, float, float)} see-through; painters that cannot do that draw it solid. */
+    default void item(String itemId, float x, float y, float size, float opacity) {
+        if (opacity > 0) {
+            item(itemId, x, y, size);
+        }
+    }
+
     /** Draws four pieces of armor on the player's model; painters that cannot draw their icons, top to bottom. */
     default void worn(List<WornPiece> pieces, float x, float y, float width, float height) {
         float size = Math.min(16, Math.min(width, height / pieces.size()));

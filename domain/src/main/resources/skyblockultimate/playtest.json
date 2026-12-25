@@ -229,13 +229,13 @@
           "todo": [
             "Set the three cards to Always and close the menu",
             "Open Stats & Equipment, then close it",
-            "Check a stack of 64 at GUI scale 2 and try compact mode",
+            "Try Background 0, Items 50 and the Tall shape",
             "Restore Missing or changed, swap a helmet and warp"
           ],
           "judge": [
             "Grid matches all 27 slots, hotbar unchanged",
             "Equipment matches the last menu",
-            "Compact count matches empty main slots",
+            "Items are see-through, stack numbers readable",
             "Full armor shows briefly on swap, stays quiet after warp"
           ],
           "features": [

@@ -458,7 +458,12 @@ public final class HudEditor {
         }
         String of = Activities.of(widget);
         boolean live = catalog.turns(widget).stream().anyMatch(id -> !entry(id).hidden() && catalog.live(id));
-        return activity == null ? live : of.equals(activity) || of.equals(Activities.ALWAYS) && live;
+        return activity == null ? live : of.equals(activity) || of.equals(Activities.ALWAYS) && live && !passing(widget);
+    }
+
+    /** An alert that happens to be up right now is gone in seconds: nothing to keep an activity's cards clear of. */
+    private static boolean passing(Id widget) {
+        return widget.value().startsWith("sbu.alert");
     }
 
     /** Shows one activity's cards on the canvas ({@link Activities#ALL}), or the cards on the HUD now for null. */

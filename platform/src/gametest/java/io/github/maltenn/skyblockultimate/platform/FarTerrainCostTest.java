@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.ToDoubleFunction;
 import javax.management.JMException;
 import javax.management.ObjectName;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -63,9 +64,6 @@ final class FarTerrainCostTest {
         context.runOnClient(c -> {
             c.gui.setScreen(null);
             mod.session().accept(new Facts.HypixelHello("PRODUCTION"));
-            // For the frames a second: as fast as the graphics card goes.
-            c.options.enableVsync().set(false);
-            c.options.framerateLimit().set(net.minecraft.client.Options.UNLIMITED_FRAMERATE_CUTOFF);
             // After a minute without a key the game draws 30 frames a second, and in this test nobody presses one.
             c.options.inactivityFpsLimit().set(net.minecraft.client.InactivityFpsLimit.MINIMIZED);
         });
@@ -116,7 +114,7 @@ final class FarTerrainCostTest {
         turn();
         var off = histogram();
         long[] offDraw = turn();
-        int offFrames = frames();
+        Cost offFrames = frames();
         if (distance == 16) standing("standing, switch off");
 
         enable(true);
@@ -147,7 +145,7 @@ final class FarTerrainCostTest {
         standing("standing, " + distance, 400);
         var on = histogram();
         long[] again = turn();
-        int frames = frames();
+        Cost onFrames = frames();
         say("distance %d: heap for the larger view alone %.1f MB; for remembered ground %.1f MB just after, %.1f MB later (%.1f KB a chunk)",
                 distance, mb(empty) - mb(off), mb(early) - mb(empty), mb(on) - mb(empty), (mb(on) - mb(empty)) * 1024 / Math.max(1, shown));
         say("distance %d: biggest: %s", distance, top(empty, on));
@@ -155,15 +153,23 @@ final class FarTerrainCostTest {
                 Arrays.toString(again));
         // Says something only on a real graphics card: here the picture is drawn by the processor.
         enable(false);
-        context.waitTicks(60);
-        int offAgain = frames();
+        settle();
+        Cost offAgain = frames();
         enable(true);
         context.waitTicks(60);
-        int onAgain = frames();
-        // When "without it again" is far from "without", something else slowed the game: the numbers say nothing then.
-        say("distance %d: %d frames a second, %d without remembered ground, %d without it again, %d with it again; window in front: %s",
-                distance, frames, offFrames, offAgain, onAgain, client(Minecraft::isWindowActive));
-        for (String line : sodium()) say("distance %d: %s", distance, line);
+        settle();
+        Cost onAgain = frames();
+        say("distance %d: without  %s", distance, offFrames);
+        say("distance %d: with     %s", distance, onFrames);
+        say("distance %d: without  %s", distance, offAgain);
+        say("distance %d: with     %s", distance, onAgain);
+        // The change means something only where it is well above what the same scene differs by itself.
+        change(distance, "whole frame", Cost::frame, offFrames, onFrames, offAgain, onAgain);
+        change(distance, "client thread", Cost::processor, offFrames, onFrames, offAgain, onAgain);
+        change(distance, "graphics card", Cost::card, offFrames, onFrames, offAgain, onAgain);
+        // The server sends five chunks, so from here on the difference is remembered ground.
+        check.accept("remembered ground is drawn at " + distance + ", " + Math.round(onAgain.sections()) + " sections instead of "
+                + Math.round(offAgain.sections()), onAgain.sections() > offAgain.sections() && onFrames.sections() > offFrames.sections());
         check.accept("ground is in view at " + distance + ", " + shown, shown > 4 * distance * distance * 3 / 4);
     }
 
@@ -360,23 +366,49 @@ final class FarTerrainCostTest {
         return new long[] {visible, sections, vertices};
     }
 
-    /** The mean of three seconds to each side. */
-    private int frames() {
-        int sum = 0;
-        for (int side = 0; side < 4; side++) {
-            look(180 + 90 * side);
-            context.waitTicks(30);
-            for (int i = 0; i < 3; i++) {
-                context.waitTicks(22);
-                sum += client(Minecraft::getFps);
-            }
+    /**
+     * What one frame takes, in microseconds, and how many sections the game draws in it. The frames are not handed to the
+     * window: on a fast PC that holds them near 500 a second with and without remembered ground, which hides its cost.
+     */
+    private record Cost(double frame, double processor, double card, double sections) {
+        @Override
+        public String toString() {
+            return String.format(Locale.ROOT, "%.0f us a frame (%.0f frames a second), client thread %.0f us, graphics card %.0f us, %.0f sections",
+                    frame, 1e6 / frame, processor, card, sections);
         }
-        look(180);
-        return sum / 12;
     }
 
-    /** Nothing with Sodium, which has its own lists: see {@link #sodium}. */
+    /** The mean of the four sides, two times a second of frames to each. */
+    private Cost frames() {
+        double frame = 0, processor = 0, card = 0, sections = 0;
+        for (int side = 0; side < 8; side++) {
+            look(180 + 90 * side);
+            context.waitTicks(10);
+            sections += client(FarTerrainCostTest::drawn)[0];
+            var result = client(c -> {
+                try {
+                    return CrowdFrames.of(c, new CrowdFrames.Way(false));
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException(e);
+                }
+            });
+            frame += 1e6 / result.perSecond();
+            processor += result.processor();
+            card += result.card();
+        }
+        look(180);
+        return new Cost(frame / 8, processor / 8, card / 8, sections / 8);
+    }
+
+    private void change(int distance, String what, ToDoubleFunction<Cost> of, Cost off, Cost on, Cost offAgain, Cost onAgain) {
+        double without = (of.applyAsDouble(off) + of.applyAsDouble(offAgain)) / 2, with = (of.applyAsDouble(on) + of.applyAsDouble(onAgain)) / 2;
+        double itself = Math.max(Math.abs(of.applyAsDouble(off) - of.applyAsDouble(offAgain)), Math.abs(of.applyAsDouble(on) - of.applyAsDouble(onAgain)));
+        say("distance %d: CHANGE %s %+.0f us (%+.1f %%), by itself up to %.0f us", distance, what, with - without, (with / without - 1) * 100, itself);
+    }
+
+    /** Sections in view, those with something in them, and their vertices. Sodium has its own lists and tells only the first. */
     private static long[] drawn(Minecraft c) {
+        if (FabricLoader.getInstance().isModLoaded("sodium")) return new long[] {sodium(), 0, 0};
         long sections = 0, vertices = 0;
         for (var section : c.levelRenderer.visibleSections()) {
             boolean any = false;
@@ -391,19 +423,13 @@ final class FarTerrainCostTest {
         return new long[] {c.levelRenderer.visibleSections().size(), sections, vertices};
     }
 
-    private List<String> sodium() {
-        if (!FabricLoader.getInstance().isModLoaded("sodium")) return List.of();
-        return client(c -> {
-            try {
-                var type = Class.forName("net.caffeinemc.mods.sodium.client.render.SodiumWorldRenderer");
-                var renderer = type.getMethod("instanceNullable").invoke(null);
-                List<String> lines = new ArrayList<>();
-                for (Object line : (Iterable<?>) type.getMethod("getDebugStrings").invoke(renderer)) lines.add(String.valueOf(line));
-                return lines;
-            } catch (ReflectiveOperationException e) {
-                return List.of(e.toString());
-            }
-        });
+    private static int sodium() {
+        try {
+            var type = Class.forName("net.caffeinemc.mods.sodium.client.render.SodiumWorldRenderer");
+            return (int) type.getMethod("getVisibleChunkCount").invoke(type.getMethod("instance").invoke(null));
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private void look(int yaw) {

@@ -2802,13 +2802,25 @@ would always require a player action.
 
 ## Inventory HUD
 
-Turn on `everyday.inventory_hud` in settings. Move or hide Inventory, Armor and Equipment
-independently in `/sbu hud`. Each has a preview. The vanilla hotbar and bars stay in place.
+Turn on `everyday.inventory_hud` in settings or in the setup tour (`/sbu tour`, Inventory). The inventory then
+stays on screen while you play, as a see-through copy of its slots. Move, resize or hide Inventory, Armor and
+Equipment independently in `/sbu hud`. Each has a preview. The vanilla hotbar and bars stay in place.
 
-- Inventory shows the main three rows in slot order, with stack counts and free space.
-  It appears at three free slots or fewer by default. Change the threshold, choose Always,
-  or hold HUD details (Left Alt by default) in details mode. Compact keeps the count and
-  fill meter. An empty bag stays hidden. Changes settle in batches of five ticks.
+| Setting | What |
+| --- | --- |
+| `.mode` | Always (default), only when nearly full (`.threshold` free slots), or while HUD details (Left Alt) is held |
+| `.look` | See-through slots (default), a HUD card in the style of the others, or only the count and a bar |
+| `.background`, `.items` | How solid the slots (0 to 100 %, 0 for the items alone) and the items (10 to 100 %) are. Numbers stay readable |
+| `.shape`, `.hotbar` | Wide or tall (each row a column), with or without the hotbar's nine slots |
+| `.rarity`, `.free_slots` | Slots in their item's rarity color; a line with the free slots. Both off |
+
+- Slots and items are the player's own stacks (`Element.ItemIcon.SLOT`), so durability, cooldowns, dyes, a resource
+  pack and `/sbu look` show as in the real inventory. Armor too; equipment comes from its menu.
+- Armor and Equipment take the same look and opacity.
+- The game cannot draw an item see-through by itself: `ClearItems` (platform) changes the colour its picture is copied
+  to the screen in. If that hook is missing, items are solid. Any card may use it: `ItemIcon(id, size, opacity)`.
+- `Ui.slots` (experimental) draws such slots for any card; `ColorRef.withOpacity` gives a theme colour its own strength.
+- Changes settle in batches of five ticks.
 - Armor runs from helmet to boots. Equipment runs from necklace through cloak and belt
   to gloves or bracelet. Each card defaults to showing a gap while a known slot is empty
   and showing swaps for five seconds. Choose Always separately for each. A fully empty
@@ -2820,7 +2832,7 @@ independently in `/sbu hud`. Each has a preview. The vanilla hotbar and bars sta
   count as missing. Readings follow the equipment island settings and clear on profile
   change. The HUD ignores equipment inferred from chat.
 
-Only stacks identified by the SkyBlock item reader count. The hotbar, offhand and armor
+Only stacks identified by the SkyBlock item reader show and count. The hotbar, offhand and armor
 never affect the 27-slot count. The separate [full inventory warning](#full-inventory-515)
 counts 36 slots including the hotbar. This HUD adds no alerts or server actions.
 

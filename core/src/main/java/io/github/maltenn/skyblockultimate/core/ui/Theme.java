@@ -57,6 +57,7 @@ public final class Theme {
         return switch (ref) {
             case ColorRef.Fixed fixed -> safeColors ? SafeColors.map(fixed.argb()) : fixed.argb();
             case ColorRef.Token token -> color(token.token());
+            case ColorRef.Clear clear -> Colors.withAlpha(color(clear.of()), Math.round(clear.percent() * 2.55f));
         };
     }
 

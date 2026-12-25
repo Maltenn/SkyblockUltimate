@@ -303,6 +303,87 @@
       ]
     },
     {
+      "id": "inventory",
+      "name": "Inventory",
+      "controls": [
+        {
+          "name": "On my screen",
+          "setting": "everyday.inventory_hud.enabled"
+        },
+        {
+          "name": "Background",
+          "setting": "everyday.inventory_hud.background",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "unit": "%",
+          "only": {
+            "setting": "everyday.inventory_hud.enabled",
+            "is": [
+              true
+            ]
+          }
+        },
+        {
+          "name": "Items",
+          "setting": "everyday.inventory_hud.items",
+          "min": 10,
+          "max": 100,
+          "step": 5,
+          "unit": "%",
+          "only": {
+            "setting": "everyday.inventory_hud.enabled",
+            "is": [
+              true
+            ]
+          }
+        },
+        {
+          "name": "Shape",
+          "options": [
+            {
+              "name": "Wide",
+              "set": {
+                "everyday.inventory_hud.shape": "wide"
+              }
+            },
+            {
+              "name": "Tall",
+              "set": {
+                "everyday.inventory_hud.shape": "tall"
+              }
+            }
+          ],
+          "only": {
+            "setting": "everyday.inventory_hud.enabled",
+            "is": [
+              true
+            ]
+          }
+        },
+        {
+          "name": "Hotbar too",
+          "setting": "everyday.inventory_hud.hotbar",
+          "only": {
+            "setting": "everyday.inventory_hud.enabled",
+            "is": [
+              true
+            ]
+          }
+        },
+        {
+          "name": "Rarity colors",
+          "setting": "everyday.inventory_hud.rarity",
+          "only": {
+            "setting": "everyday.inventory_hud.enabled",
+            "is": [
+              true
+            ]
+          }
+        }
+      ]
+    },
+    {
       "id": "bars",
       "name": "Health and mana",
       "controls": [

@@ -560,7 +560,7 @@ public final class ElementLayout {
                 }
             }
             case Element.Ring r -> ring(out, x, y, r, theme.color(r.fill()), theme.color(r.track()));
-            case Element.ItemIcon i -> out.item(i.itemId(), x, y, node.width());
+            case Element.ItemIcon i -> out.item(i.itemId(), x, y, node.width(), i.opacity());
             case Element.WornSet s -> out.worn(s.pieces(), x, y, node.width(), node.height());
             default -> {
             }

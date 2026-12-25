@@ -105,13 +105,26 @@ public sealed interface Element {
     /**
      * An item's icon, for example {@code minecraft:diamond} or a SkyBlock item id. {@code player:Name} is the face of
      * that player and draws nothing until their skin is known, so put something under it in a {@link Stack}.
+     *
+     * @param opacity how solid it is drawn, 0 to 1
      */
-    record ItemIcon(String itemId, float size) implements Element {
+    record ItemIcon(String itemId, float size, float opacity) implements Element {
         /** Put before an id, the icon shimmers like an enchanted item. */
         public static final String GLINT = "glint:";
+        /**
+         * {@code slot:9|DIAMOND} is the stack in that slot of the player's own inventory (hotbar 0 to 8, storage 9 to
+         * 35, boots to helmet 36 to 39) as the game shows it, with its durability and cooldown but without its count.
+         * While the slot is empty it is the item after the bar.
+         */
+        public static final String SLOT = "slot:";
+
+        public ItemIcon(String itemId, float size) {
+            this(itemId, size, 1);
+        }
 
         public ItemIcon {
             Objects.requireNonNull(itemId);
+            opacity = Float.isNaN(opacity) ? 1 : Math.clamp(opacity, 0f, 1f);
         }
     }
 

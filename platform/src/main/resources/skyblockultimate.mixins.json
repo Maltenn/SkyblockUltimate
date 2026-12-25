@@ -146,6 +146,8 @@
     "HeldStillMixin",
     "DropSizeStateMixin",
     "BodyFadeStateMixin",
+    "ClearItemStateMixin",
+    "ClearItemCopyMixin",
     "BodyFadeExtractMixin",
     "BodyFadeSubmitMixin",
     "BodyFadeCollectMixin",

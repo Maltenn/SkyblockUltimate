@@ -22,7 +22,7 @@ pages), `TourPanel` (the controls), `TourStage` (the sample screen), `Looks` (th
 1. **Looks.** Overhaul, Lite and Vanilla side by side, the same small scene in each. **Use** takes the
    look and is done. **Customize** beside it has one small window in which a card changes design every
    few seconds; no glow, no badge. A player with their own mix is offered **Keep mine** first.
-2. **The tour.** Ten parts: Text, Chat, Scoreboard, HUD cards, Health and mana, Item tooltips, Menus,
+2. **The tour.** Eleven parts: Text, Chat, Scoreboard, HUD cards, Inventory (on screen while playing, off until picked), Health and mana, Item tooltips, Menus,
    Pause menu, Motion, Sounds (keys to press and hear them). The game screen fills the left with a sample SkyBlock moment, drawn by the real
    painters from the real settings; the part's own pieces stay lit and the rest is dimmed. The controls
    are in a panel at the right.
@@ -181,7 +181,7 @@ lets the player mix freely, and makes a style something to share.
 
 A **style** is the value of every display setting in the code table, with the look it started from.
 It never holds a feature switch, a key, a sound, the reduce-motion choice or the
-color-blind safe colors: those belong to the person, not to the style ([accessibility.md](accessibility.md)).
+color-blind safe colors, nor the inventory on screen (Tour part Inventory): those belong to the person, not to the style ([accessibility.md](accessibility.md)).
 
 ### In the game
 
