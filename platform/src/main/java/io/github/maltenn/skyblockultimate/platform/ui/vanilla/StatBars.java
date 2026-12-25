@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.domain.actionbar.ActionBarState;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
+import io.github.maltenn.skyblockultimate.platform.ui.HudEditorScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftTextMeasurer;
 import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
@@ -42,6 +43,8 @@ import net.minecraft.util.FormattedCharSequence;
 public final class StatBars {
     /** A stat older than this is not drawn, and the vanilla row comes back. */
     static final long FRESH_MS = 3000;
+    /** Health and mana in the HUD editor before any were read. */
+    private static final long SAMPLE = 100;
     /** Icon, gap and bar together: as wide as the vanilla rows, so both halves span the hotbar. */
     static final int ROW_W = 81;
     /** The heart and the crystal, in gp. */
@@ -250,7 +253,17 @@ public final class StatBars {
     }
 
     private static boolean fresh(long at, long value) {
-        return value >= 0 && clock.now() - at <= FRESH_MS;
+        return editing() || value >= 0 && clock.now() - at <= FRESH_MS;
+    }
+
+    /**
+     * Whether the HUD editor is open: the bars then stand where they will be, with the last values or
+     * full ones, so cards are placed against them. The Rift has no health and mana to show.
+     */
+    private static boolean editing() {
+        GameContext where = context.get();
+        return Minecraft.getInstance().gui.screen() instanceof HudEditorScreen
+                && where != null && !where.island().orElse("").equals("rift");
     }
 
     /**
@@ -280,7 +293,8 @@ public final class StatBars {
         }
         MinecraftPainter painter = VanillaStyle.painter().begin(graphics);
         try {
-            draw(painter, HEALTH, health, maxHealth, 0,
+            boolean read = health >= 0;
+            draw(painter, HEALTH, read ? health : SAMPLE, read ? maxHealth : SAMPLE, 0,
                     graphics.guiWidth() / 2f - 91, graphics.guiHeight() - ROWS_BOTTOM, motion());
             healthFrames++;
             return true;
@@ -299,7 +313,8 @@ public final class StatBars {
         }
         MinecraftPainter painter = VanillaStyle.painter().begin(graphics);
         try {
-            draw(painter, MANA, mana, maxMana, overflow,
+            boolean read = mana >= 0;
+            draw(painter, MANA, read ? mana : SAMPLE, read ? maxMana : SAMPLE, overflow,
                     graphics.guiWidth() / 2f + 10, graphics.guiHeight() - ROWS_BOTTOM, motion());
             manaFrames++;
             return true;

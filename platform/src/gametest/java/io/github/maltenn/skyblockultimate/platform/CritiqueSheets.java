@@ -327,6 +327,9 @@ final class CritiqueSheets {
         context.getInput().pressKey(InputConstants.KEY_TAB);
         context.waitTicks(12);
         shot("editor-list");
+        if (card != null) {
+            editorAtWork();
+        }
         screen("styles", () -> new StylesScreen(mod.hud(), null));
         new RadialGameTest(context, null, mod, (name, passed) -> { }, line -> { }).sheet(() -> shot("wheel"));
         context.setScreen(() -> null);
@@ -353,6 +356,50 @@ final class CritiqueSheets {
         }
         context.setScreen(() -> null);
         context.waitTicks(3);
+    }
+
+    /** The editor while working: a card dragged onto a guide, its own page, two cards at once. */
+    private void editorAtWork() {
+        Id skill = Id.of("everyday.skill_tracker");
+        context.getInput().pressKey(InputConstants.KEY_TAB);
+        context.waitTicks(12);
+        double unit = context.computeOnClient(client -> (double) client.getWindow().getGuiScale());
+        double[] from = SbuClientGameTest.editorPoint(context, skill, 0.5f, 0.5f);
+        double[] left = SbuClientGameTest.editorPoint(context, skill, 0, 0);
+        double[] beside = SbuClientGameTest.editorPoint(context, Id.of("everyday.inventory_hud"), 0, 0);
+        context.getInput().setCursorPos(from[0], from[1]);
+        context.waitTicks(2);
+        context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        for (int step = 1; step <= 8; step++) {
+            context.getInput().setCursorPos(from[0] + (beside[0] - left[0] + 2 * unit) * step / 8,
+                    from[1] + (beside[1] - left[1] - 36 * unit) * step / 8);
+            context.waitTicks(1);
+        }
+        context.waitTicks(8);
+        shot("editor-drag");
+        context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(4);
+        context.runOnClient(client -> ((HudEditorScreen) client.gui.screen()).editor().undo());
+        context.waitTicks(12);
+        from = SbuClientGameTest.editorPoint(context, skill, 0.5f, 0.5f);
+        context.getInput().setCursorPos(from[0], from[1]);
+        context.waitTicks(2);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(15);
+        shot("editor-page");
+        context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+        context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+        context.waitTicks(12);
+        context.runOnClient(client -> ((HudEditorScreen) client.gui.screen()).editor().select(skill, Id.of("everyday.pet")));
+        context.getInput().setCursorPos(0, 0);
+        context.waitTicks(8);
+        shot("editor-two");
+        context.getInput().pressKey(InputConstants.KEY_F1);
+        context.waitTicks(4);
+        shot("editor-keys");
+        context.getInput().pressKey(InputConstants.KEY_F1);
+        context.waitTicks(2);
     }
 
     /** Every card with its example values, in every look. */

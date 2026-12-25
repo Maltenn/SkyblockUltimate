@@ -160,7 +160,7 @@ public final class LookDisplay implements Feature {
     }
 
     static HudWidget widget() {
-        return HudWidget.builder("garden.look").name("Look").settings("garden.look")
+        return HudWidget.builder("garden.look").name("Yaw and pitch").settings("garden.look")
                 .placement(Placement.below(Id.of("garden.farm_guide"), 4)).show(Show.ALWAYS)
                 .hiddenByDefault().rows(2).activity(YAW_TEXT, PITCH_TEXT).content(LookDisplay::content)
                 .preview(YAW_TEXT, "90.00").preview(PITCH_TEXT, "-58.50").preview(FACING, "west")

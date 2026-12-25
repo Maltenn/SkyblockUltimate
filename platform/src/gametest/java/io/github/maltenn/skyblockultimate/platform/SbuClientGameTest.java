@@ -2057,7 +2057,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
 
         // The drawer's tab at the left edge slides the widget drawer in; Escape slides it out.
         double[] widgets = chromeButton(context, io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action.WIDGETS);
-        check("the drawer's tab waits at the left edge", widgets != null && widgets[0] < 40);
+        check("the drawer's tab waits at the left edge", widgets != null && widgets[0] < 200);
         if (widgets != null) {
             context.getInput().setCursorPos(widgets[0], widgets[1]);
             context.waitTicks(2);

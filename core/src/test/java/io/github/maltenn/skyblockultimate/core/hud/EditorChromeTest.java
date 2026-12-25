@@ -195,4 +195,55 @@ class EditorChromeTest {
         assertFalse(buttons(Action.FEATURE).getFirst().active());
         assertTrue(buttons(Action.HIDE).isEmpty() && buttons(Action.MORE).isEmpty());
     }
+
+    /** COINS is on the canvas at x, y of the 400 x 300 screen. */
+    private void coinsAt(float x, float y) {
+        editor.select(COINS);
+        Rect at = editor.rects().get(COINS);
+        editor.nudge(x - at.x(), y - at.y());
+    }
+
+    private Rect drawer() {
+        return buttons(Action.BACK).isEmpty() ? buttons(Action.GROUP).getFirst().rect() : buttons(Action.BACK).getFirst().rect();
+    }
+
+    @Test
+    void theDrawerComesInWhereTheSelectedCardStaysInView() {
+        chrome.setWidgetListOpen(false);
+        coinsAt(10, 10);
+        paint();
+        chrome.openCard(COINS, "Coins");
+        chrome.setWidgetListOpen(true);
+        paint();
+        Rect card = editor.rects().get(COINS);
+        assertFalse(chrome.covers(card.centerX(), card.centerY()), "the card is not under its own page");
+        assertTrue(buttons(Action.MORE).getFirst().rect().bottom() <= 296, "the whole page fits");
+        assertEquals(Rect.EMPTY, chrome.selectionBar(), "the page has the same controls");
+        float y = drawer().y();
+        coinsAt(10, 200);
+        paint();
+        assertEquals(y, drawer().y(), "it never moves while it is open");
+    }
+
+    @Test
+    void theListIsAsTallAsItsRowsAndItsTabSaysWhatIsBehindIt() {
+        chrome.openGroup(null);
+        paint();
+        Rect last = buttons(Action.GROUP).getLast().rect();
+        assertTrue(chrome.covers(20, last.bottom() + 2));
+        assertFalse(chrome.covers(20, last.bottom() + 8), "no empty panel under the last row");
+        float open = buttons(Action.WIDGETS).getFirst().rect().width();
+        chrome.setWidgetListOpen(false);
+        paint();
+        assertTrue(buttons(Action.WIDGETS).getFirst().rect().width() > open + 20, "the word stands on it");
+    }
+
+    @Test
+    void anOpenedActivityScrollsToItsCards() {
+        chrome.paint(editor, Themes.MODERN, new DrawList(), 400, 110, 0, 0, false, "", 0);
+        chrome.openGroup("mining");
+        chrome.paint(editor, Themes.MODERN, new DrawList(), 400, 110, 0, 0, false, "", 0);
+        assertEquals(List.of(MINING), buttons(Action.WIDGET).stream().map(Button::target).toList());
+        assertTrue(buttons(Action.GROUP).stream().anyMatch(b -> b.label().equals("mining")));
+    }
 }
