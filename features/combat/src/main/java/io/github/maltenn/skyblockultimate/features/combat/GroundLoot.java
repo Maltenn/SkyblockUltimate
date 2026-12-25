@@ -156,7 +156,7 @@ public final class GroundLoot implements Feature {
     }
 
     private static String text(Pile pile, boolean npc) {
-        String name = pile.count > 1 ? pile.count + "x " + pile.item.name() : pile.item.name();
+        String name = pile.count > 1 ? pile.item.name() + " ×" + pile.count : pile.item.name();
         long worth = Math.round(pile.worth());
         return worth < 1 ? name : name + " · " + CompactNumber.format(worth, 3) + (npc ? " NPC" : "");
     }

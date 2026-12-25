@@ -7,7 +7,11 @@ import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
+import io.github.maltenn.skyblockultimate.api.world.Box;
+import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
+import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.core.hud.VanillaMoves;
 import io.github.maltenn.skyblockultimate.core.hud.WidgetLayout;
 import io.github.maltenn.skyblockultimate.core.item.MenuLayout;
@@ -198,8 +202,42 @@ final class CritiqueSheets {
         shot("chat");
         context.setScreen(() -> null);
         movedParts(server);
+        marks(server);
         server.runCommand("bossbar remove sbu:c1");
         server.runCommand("bossbar remove sbu:c2");
+        context.waitTicks(3);
+    }
+
+    /** Marks of features no other picture shows: a catch, coins, Splatter hearts, Timite that turns back. */
+    private void marks(net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext server) {
+        server.runCommand("execute as @p at @s rotated as @s run tp @s ~ ~ ~ 0 12");
+        server.runCommand("execute at @p run summon item ~-2 ~1 ~5 {Item:{id:\"minecraft:cod\",count:3},NoGravity:1b,Tags:[\"crit\"]}");
+        server.runCommand("execute at @p run summon item ~2 ~1 ~5 {Item:{id:\"minecraft:gold_nugget\",count:1},NoGravity:1b,Tags:[\"crit\"]}");
+        context.waitTicks(10);
+        var handle = context.computeOnClient(client -> {
+            var feet = client.player.position();
+            var items = new java.util.ArrayList<Integer>();
+            client.level.entitiesForRendering().forEach(e -> {
+                if (e instanceof net.minecraft.world.entity.item.ItemEntity) items.add(e.getId());
+            });
+            var shapes = new java.util.ArrayList<Shape>();
+            if (!items.isEmpty()) shapes.add(new Shape.Tag(items.getFirst(), 0.7, "Enchanted Cod ×3 · 16k", 0xFF55FF55));
+            if (items.size() > 1) shapes.add(new Shape.Tag(items.get(1), 0.7, "Coins · 36.1k", 0xFFFFAA00));
+            for (int i = 0; i < 2; i++) {
+                shapes.add(new Shape.Outline(Box.around(new Vec3(feet.x - 4 + i * 2, feet.y + 0.3, feet.z + 8), 1, 1), 0xFFE05555, true, false));
+            }
+            for (int i = 0; i < 2; i++) {
+                int x = (int) Math.floor(feet.x) + 2 + i * 2, y = (int) Math.floor(feet.y), z = (int) Math.floor(feet.z) + 8;
+                int color = i == 0 ? 0xFF5A7BFF : 0xFFB04FE0;
+                shapes.add(new Shape.Outline(Box.block(x, y, z), color, false, false));
+                shapes.add(new Shape.Label(new Vec3(x + .5, y + 1.25, z + .5), i == 0 ? "<5s" : "3s", color, false, false));
+            }
+            return mod.kernel().services().get(WorldShapes.class).add(shapes);
+        });
+        context.waitTicks(6);
+        shot("marks");
+        context.runOnClient(client -> handle.close());
+        server.runCommand("kill @e[tag=crit]");
         context.waitTicks(3);
     }
 
@@ -508,6 +546,9 @@ final class CritiqueSheets {
         for (String each : Looks.LEVELS) {
             wear(each);
             CardSheet.shoot(context, mod, cards, 0, "crit-" + scale + "-" + each + "-cards");
+            CardSheet.shoot(context, mod, cards, 0, true, "crit-" + scale + "-" + each + "-held");
+            context.computeOnClient(client -> CardSheet.narrow(mod, cards)).forEach(line ->
+                    System.out.println("CRITIQUE LOST " + each + " " + line));
         }
         wear("overhaul");
         return cards.size();

@@ -286,6 +286,11 @@ public final class MenuPanelRegistry implements MenuPanels {
         return update(contents, theme, layout, Float.POSITIVE_INFINITY);
     }
 
+    /** What the panels were last built for, for the client game test. */
+    public MenuContents built() {
+        return built;
+    }
+
     /** Only constrain the column when its natural width exceeds the wider side of the menu. */
     public Size update(MenuContents contents, Theme theme, ElementLayout layout, float maxWidth) {
         return update(contents, theme, layout, Room.wide(maxWidth));

@@ -508,7 +508,7 @@ public final class SlayerProfit implements Feature {
         return Ui.card(values.get(NPC).orElse(false) ? "Slayer profit · NPC prices" : "Slayer profit", rows.toArray(Element[]::new));
     }
 
-    /** A priced drop: its label reads {@code Scythe Blade 18.2M} or {@code 2x Foul Flesh 31k}. */
+    /** A priced drop: its label reads {@code Scythe Blade 18.2M} or {@code Foul Flesh ×2 31k}. */
     record Drop(String item, long count, OptionalDouble value) {
         Drop after(HelmetDrops.Outcome outcome) {
             return outcome == HelmetDrops.Outcome.DOUBLED ? new Drop(item, count * 2,
@@ -516,7 +516,7 @@ public final class SlayerProfit implements Feature {
         }
 
         String label() {
-            String name = count > 1 ? count + "x " + item : item;
+            String name = count > 1 ? item + " ×" + count : item;
             return value.isPresent() ? name + " " + SlayerTracker.shortNumber(Math.round(value.getAsDouble())) : name;
         }
     }
