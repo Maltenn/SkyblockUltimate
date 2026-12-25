@@ -431,6 +431,11 @@ public final class StandardServices {
             }
 
             @Override
+            public Subscription quiet(Exact rule) {
+                return sounds == null ? () -> {} : sounds.quiet(rule);
+            }
+
+            @Override
             public Subscription quiet(Level level) {
                 return sounds == null ? () -> {} : sounds.quiet(level);
             }

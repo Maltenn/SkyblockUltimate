@@ -350,7 +350,8 @@ public final class RenderLimitRegistry implements RenderLimits {
                 merge(a.treeDebris(), b.treeDebris()), merge(a.props(), b.props()), merge(a.endScene(), b.endScene()),
                 merge(a.armor(), b.armor()), merge(a.nightVision(), b.nightVision()), merge(a.stale(), b.stale()),
                 new Sky(a.sky().hideClouds() || b.sky().hideClouds(),
-                        Math.min(a.sky().nightVisionPercent(), b.sky().nightVisionPercent())),
+                        Math.min(a.sky().nightVisionPercent(), b.sky().nightVisionPercent()),
+                        b.sky().color() >= 0 ? b.sky().color() : a.sky().color()),
                 merge(a.local(), b.local()));
     }
 
@@ -381,7 +382,7 @@ public final class RenderLimitRegistry implements RenderLimits {
         if (!b.active()) return a;
         return new Armor(a.others() || b.others(), a.self() || b.self(), a.head() || b.head(),
                 a.chest() || b.chest(), a.legs() || b.legs(), a.feet() || b.feet(),
-                a.heads() || b.heads(), a.keepPreviews() && b.keepPreviews());
+                a.heads() || b.heads(), a.keepPreviews() && b.keepPreviews(), Math.min(a.opacity(), b.opacity()));
     }
 
     private static <T> Set<T> union(Set<T> a, Set<T> b) {

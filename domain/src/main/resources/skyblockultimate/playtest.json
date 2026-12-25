@@ -1374,14 +1374,16 @@
             "Walk away from a party member, then back",
             "Promote a member to moderator, then to leader",
             "Have one member switch servers, then leave the party",
-            "Turn on performance.armor next to a friend"
+            "Turn on performance.armor next to a friend",
+            "Set Keep see-through to 40 %"
           ],
           "judge": [
             "The card lists everyone with the right leader",
             "Distance and mark change near 30 blocks",
             "Roles update after promote and demote",
             "Away and leave show without /party list",
-            "Friend's armor gone, skull helmet stays; NPCs as before"
+            "Friend's armor gone, skull helmet stays; NPCs as before",
+            "At 40 % the armor is see-through, without flicker"
           ],
           "features": [
             "hud-party",
@@ -4563,7 +4565,8 @@
             "The radar's line leads to a shore near the beam",
             "One small line when your hotspot is gone",
             "No line after the island change",
-            "Note the HOTSPOT and bonus tag text"
+            "Note the HOTSPOT and bonus tag text",
+            "Share key shows the hotspot line, a second press sends it"
           ],
           "features": [
             "fish-hotspots"
@@ -4609,6 +4612,7 @@
           "where": "Lotus Atoll",
           "todo": [
             "Hold a rod and walk along the water",
+            "Wear Froggles and follow the beam of their arrows",
             "Find a wormhole by its particles",
             "Cast into it, then just outside it",
             "Fish until it closes",

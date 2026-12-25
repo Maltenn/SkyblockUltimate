@@ -327,6 +327,11 @@ public final class WorldSignals implements Particles {
             }
 
             @Override
+            public Subscription quiet(Exact rule) {
+                return quietRules.add(rule);
+            }
+
+            @Override
             public Subscription quiet(Level level) {
                 return quietRules.add(level);
             }
@@ -428,10 +433,7 @@ public final class WorldSignals implements Particles {
                 || !(instance instanceof AbstractSoundInstance sound) || !Minecraft.getInstance().isSameThread()
                 || !hook.active.getAsBoolean()) return volume;
         try {
-            if (hook.volume == null) {
-                var lookup = MethodHandles.privateLookupIn(AbstractSoundInstance.class, MethodHandles.lookup());
-                hook.volume = lookup.findVarHandle(AbstractSoundInstance.class, "volume", float.class);
-            }
+            hook.levels();
             return volume * hook.quietRules.gain(instance.getIdentifier().toString(), (float) hook.volume.get(sound));
         } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
             disableQuiet(error);
@@ -439,10 +441,25 @@ public final class WorldSignals implements Particles {
         }
     }
 
-    public static boolean quietPlay(String id) {
+    public static boolean quietPlay(SoundInstance instance) throws ReflectiveOperationException {
         WorldSignals hook = current;
-        return hook != null && !hook.quietFailed && Minecraft.getInstance().isSameThread()
-                && !hook.quietRules.allow(id, System.nanoTime() / 1_000_000L);
+        if (hook == null || hook.quietFailed || !Minecraft.getInstance().isSameThread()) return false;
+        String id = instance.getIdentifier().toString();
+        long now = System.nanoTime() / 1_000_000L;
+        if (hook.quietRules.wantsExact(id) && instance instanceof AbstractSoundInstance sound) {
+            hook.levels();
+            if (!hook.quietRules.allowExact(id, (float) hook.volume.get(sound), (float) hook.pitch.get(sound), now)) {
+                return true;
+            }
+        }
+        return !hook.quietRules.allow(id, now);
+    }
+
+    private void levels() throws ReflectiveOperationException {
+        if (pitch != null && volume != null) return;
+        var lookup = MethodHandles.privateLookupIn(AbstractSoundInstance.class, MethodHandles.lookup());
+        pitch = lookup.findVarHandle(AbstractSoundInstance.class, "pitch", float.class);
+        volume = lookup.findVarHandle(AbstractSoundInstance.class, "volume", float.class);
     }
 
     public static synchronized void disableQuiet(Throwable error) {
@@ -459,11 +476,7 @@ public final class WorldSignals implements Particles {
                 || hook.notes.isEmpty() || !(instance instanceof AbstractSoundInstance sound)) return false;
         String id = sound.getIdentifier().toString();
         if (!hook.notes.containsKey(id) && !hook.notes.containsKey("*")) return false;
-        if (hook.pitch == null) {
-            var lookup = MethodHandles.privateLookupIn(AbstractSoundInstance.class, MethodHandles.lookup());
-            hook.pitch = lookup.findVarHandle(AbstractSoundInstance.class, "pitch", float.class);
-            hook.volume = lookup.findVarHandle(AbstractSoundInstance.class, "volume", float.class);
-        }
+        hook.levels();
         return sound(id, (float) hook.pitch.get(sound), (float) hook.volume.get(sound),
                 sound.getX(), sound.getY(), sound.getZ(), sound.isRelative());
     }

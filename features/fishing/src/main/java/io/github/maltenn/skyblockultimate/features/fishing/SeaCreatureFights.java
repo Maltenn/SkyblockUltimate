@@ -45,6 +45,7 @@ public final class SeaCreatureFights implements Feature {
     public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 4, 1, 8);
     public static final Setting<Boolean> OTHERS = Setting.toggle(PREFIX + "others", false);
     public static final Setting<String> MIN_RARITY = Setting.text(PREFIX + "min_rarity", "common");
+    public static final Setting<String> CREATURES = Setting.text(PREFIX + "creatures", "").more();
     public static final Setting<Long> FORGET_MINUTES = Setting.wholeNumber(PREFIX + "forget_minutes", 6, 1, 15);
     public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", false);
     public static final Setting<Boolean> RECORD_ALERT = Setting.toggle(PREFIX + "record_alert", false);
@@ -134,6 +135,9 @@ public final class SeaCreatureFights implements Feature {
             int count = counter.count(now, inline, true);
             if (allowed()) fights.caught(species, count, now);
         });
+        SeaCreatureSpecies.cocoons(context, species -> {
+            if (allowed()) fights.cocooned(species, clock.instant());
+        });
         context.on(MobsUpdated.class, event -> {
             if (need == null) return;
             Instant now = clock.instant();
@@ -151,6 +155,7 @@ public final class SeaCreatureFights implements Feature {
             context.own(settings.onChange(setting, ignored -> refresh()));
         }
         context.own(settings.onChange(MIN_RARITY, ignored -> configure()));
+        context.own(settings.onChange(CREATURES, ignored -> configure()));
         context.own(settings.onChange(FORGET_MINUTES, ignored -> configure()));
         configure();
         refresh();
@@ -158,7 +163,7 @@ public final class SeaCreatureFights implements Feature {
     }
 
     private void configure() {
-        fights.configure(settings.get(MIN_RARITY), settings.get(FORGET_MINUTES));
+        fights.configure(settings.get(MIN_RARITY), settings.get(FORGET_MINUTES), settings.get(CREATURES));
         tick();
     }
 
@@ -337,6 +342,7 @@ public final class SeaCreatureFights implements Feature {
                     : pct < 25 ? Tone.DANGER : Tone.WARNING;
             String detail = (fight.own() ? "" : "other ") + compact(fight.health())
                     + (fight.maximum().isPresent() ? "/" + compact(fight.maximum()) : "") + "❤";
+            if (fight.immune() > 0) detail += " · immune " + fight.immune() + "s";
             if (fight.firstHit().isPresent()) detail += " · " + fight.seconds(now) + "s in";
             return new Row(fight.species().name(), detail, tone, target ? Math.round(pct) : -1);
         }

@@ -45,6 +45,16 @@ class HeldItemTest {
         settings.set(HeldItem.ABILITY, true);
         var view = new HeldItems.View(90, -10, 10, -15, 160, true, true);
         assertEquals(view, registry.current());
+        settings.set(HeldItem.TIP, 30L);
+        settings.set(HeldItem.ITEMS, "Hyperion 60, , nothing, terminator: 110%");
+        var own = registry.current();
+        assertEquals(new HeldItems.Turn(30, 0, 0), own.turn());
+        assertEquals(60, own.size("Heroic Hyperion ✪✪"));
+        assertEquals(110, own.size("Terminator"));
+        assertEquals(90, own.size("Juju Shortbow"));
+        settings.set(HeldItem.TIP, 0L);
+        settings.set(HeldItem.ITEMS, "");
+        assertEquals(view, registry.current());
         h.warp("mini2A", "dynamic", "Apple", "123456781234123412341234567890ab").ticks(20);
         assertEquals(1, registry.handles());
         assertEquals(view, registry.current());

@@ -7,7 +7,7 @@ import java.util.Optional;
 import java.util.OptionalLong;
 
 record Fight(int mobId, Species species, boolean own, OptionalLong health, OptionalLong maximum,
-             Optional<Instant> firstHit, double distance, boolean visible) {
+             Optional<Instant> firstHit, double distance, boolean visible, long immune) {
     long seconds(Instant now) {
         return firstHit.map(start -> Math.max(0, Duration.between(start, now).getSeconds())).orElse(0L);
     }

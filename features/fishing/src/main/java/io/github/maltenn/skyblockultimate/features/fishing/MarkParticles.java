@@ -28,6 +28,11 @@ final class MarkParticles {
         next.add(new Spot(centre, 2, Set.of("minecraft:witch")));
     }
 
+    /** Smoke rising from a geyser. */
+    void plume(Vec3 centre) {
+        next.add(new Spot(centre.add(0, 3, 0), 5, Set.of("minecraft:cloud")));
+    }
+
     void publish() {
         if (!shown.equals(next)) {
             shown = Set.copyOf(next);

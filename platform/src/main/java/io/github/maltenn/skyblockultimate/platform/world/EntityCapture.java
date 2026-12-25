@@ -244,6 +244,23 @@ public final class EntityCapture {
         }
     }
 
+    /** A text that lies flat next to the player: standing texts (names, menus) have their top pointing up. */
+    private void captureArrow(Display.TextDisplay text, Player player, List<Facts.SeenEntity> seen) {
+        try {
+            var state = text.renderState();
+            if (state == null || text.isInvisible() || text.distanceToSqr(player) > 9) return;
+            var top = state.transformation().get(1).leftRotation().transform(new org.joml.Vector3f(0, 1, 0));
+            double flat = Math.hypot(top.x, top.z);
+            if (flat < .5) return;
+            seen.add(new Facts.SeenEntity(text.getId(), Facts.SeenEntity.ARROW, "text", text.getX(), text.getY(),
+                    text.getZ(), 0, 0, null, null, top.x / flat, top.z / flat));
+        } catch (RuntimeException | LinkageError failure) {
+            mobs.arrowsAvailable(false);
+            System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,
+                    "Flat texts unavailable this session", failure);
+        }
+    }
+
     /** What an item display draws, as a watched id. The stack stays the same object until the server changes it. */
     private record Shown(ItemStack stack, String id) {}
     private final Map<Integer, Shown> displays = new HashMap<>();
@@ -439,6 +456,7 @@ public final class EntityCapture {
         var frameItems = mobs.watchedFrames();
         var worn = mobs.watchedWorn();
         var cases = mobs.watchedEncased();
+        boolean arrows = mobs.arrowsWatched();
         var shown = mobs.shownItemsAvailable() ? mobs.watchedShown() : Set.<String>of();
         if (!shown.equals(shownIds)) {
             shownIds = shown;
@@ -528,6 +546,9 @@ public final class EntityCapture {
                         System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,
                                 "Fishing bobber bodies unavailable this session", failure);
                     }
+                }
+                if (arrows && entity instanceof Display.TextDisplay text && mobs.arrowsWatched()) {
+                    captureArrow(text, player, seen);
                 }
                 if (!shown.isEmpty() && entity instanceof Display.ItemDisplay display && mobs.shownItemsAvailable()) {
                     captureShown(display, shown, seen);

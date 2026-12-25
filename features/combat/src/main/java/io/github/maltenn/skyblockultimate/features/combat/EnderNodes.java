@@ -3,6 +3,10 @@ package io.github.maltenn.skyblockultimate.features.combat;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
+import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
@@ -77,6 +81,11 @@ public final class EnderNodes implements Feature {
     private Runnable publish;
     private Runnable updateRates;
     private long lastMined = -1;
+    private long nestUntil;
+    private SkyblockState state;
+    /** The Endermites of a nest drop it, up to a few minutes after the node. */
+    private static final String GEL = "MITE_GEL";
+    private static final long NEST_MILLIS = 180_000;
 
     @Override
     public void activate(FeatureContext context) {
@@ -92,6 +101,11 @@ public final class EnderNodes implements Feature {
         triggers = context.service(Triggers.class);
         prices = context.service(Prices.class);
         tracker = context.service(Trackers.class).tracker(Id.of("ender_nodes"));
+        state = context.service(SkyblockState.class);
+        context.on(ItemGained.class, gain -> {
+            if (gain.id().equals(GEL)) gel(gain.count());
+        });
+        context.on(ChatReceived.class, this::sacks);
         publish = publishers(context);
         context.own((Subscription) this::stop);
         context.own(values.observe(SkyblockValues.SERVER, ignored -> reset()));
@@ -231,22 +245,47 @@ public final class EnderNodes implements Feature {
         var coins = drop.value(name -> prices.idForName(name).map(prices::worthOf).orElse(OptionalDouble.empty()));
         if (drop.nest()) {
             tracker.add("nests", 1);
+            nestUntil = clock.millis() + NEST_MILLIS;
         } else {
-            String key = counter(drop.name());
-            tracker.add(key, drop.amount());
-            if (coins.isPresent()) {
-                tracker.add("coins", coins.getAsDouble());
-                tracker.add("value_" + key, coins.getAsDouble());
-            } else {
-                tracker.add("unpriced", 1);
-                tracker.add("missing_" + key, 1);
-            }
+            add(drop.name(), drop.amount(), coins);
         }
         publish.run();
         triggers.fire(Id.of("ender_nodes.mined"), Map.of("item", drop.name(), "amount", drop.amount(),
                 "value", coins.isPresent() ? Math.round(coins.getAsDouble()) : -1L,
                 "session", (long) tracker.session("nodes")));
         if (drop.nest()) triggers.fire(Id.of("ender_nodes.nest"), Map.of("session", (long) tracker.session("nests")));
+    }
+
+    private void add(String name, long amount, OptionalDouble coins) {
+        String key = counter(name);
+        tracker.add(key, amount);
+        if (coins.isPresent()) {
+            tracker.add("coins", coins.getAsDouble());
+            tracker.add("value_" + key, coins.getAsDouble());
+        } else {
+            tracker.add("unpriced", 1);
+            tracker.add("missing_" + key, 1);
+        }
+    }
+
+    private void gel(long count) {
+        if (count <= 0 || clock.millis() >= nestUntil || !tracking()) return;
+        var unit = prices.worthOf(GEL);
+        add("Mite Gel", count, unit.isPresent() && unit.getAsDouble() > 0
+                ? OptionalDouble.of(unit.getAsDouble() * count) : OptionalDouble.empty());
+        publish.run();
+    }
+
+    private void sacks(ChatReceived event) {
+        if (clock.millis() >= nestUntil || !event.text().startsWith("[Sacks]") || event.hover().isEmpty()
+                || !state.compiled(SackPatterns.SUMMARY).matcher(event.text()).matches()) return;
+        var pattern = state.compiled(SackPatterns.ROW);
+        for (String part : event.hover()) for (String line : part.lines().toList()) {
+            var row = pattern.matcher(line);
+            if (row.matches() && row.group("delta").startsWith("+") && row.group("item").strip().equals("Mite Gel")) {
+                gel(Long.parseLong(row.group("delta").replace(",", "").replace("+", "")));
+            }
+        }
     }
 
     private boolean tracking() {
