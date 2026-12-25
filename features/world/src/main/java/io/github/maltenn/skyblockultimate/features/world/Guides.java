@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.Kept;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.item.CityProjectPatterns;
 import io.github.maltenn.skyblockultimate.api.item.ClientMenus;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -17,11 +18,13 @@ import io.github.maltenn.skyblockultimate.api.skyblock.GuidePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.TextMatch;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
@@ -47,6 +50,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Function;
 
 /**
  * Short step-by-step guides for new players ({@code /sbu guides}). Nothing shows until one is started. Then a card holds
@@ -64,6 +68,10 @@ public final class Guides implements Feature, ModCommands.Command {
     static final ValueKey<Long> TOTAL = ValueKey.of("world.guides_steps", Long.class);
     /** Read by another module, absent while its feature is off: then the player ticks the step off. */
     private static final ValueKey<Long> GARDEN = ValueKey.of("garden.level", Long.class);
+    private static final ValueKey<Long> REPUTATION = ValueKey.of("combat.crimson_reputation", Long.class);
+    /** The only perk a guide waits for. */
+    static final String RITUAL = "mythological_ritual";
+    private static final ValueKey<Boolean> RITUAL_ACTIVE = ValueKey.of("mayor.perk.mythological_ritual.active", Boolean.class);
     static final Id STEP_BEGAN = Id.of("world.guides_step_began");
     static final Id FINISHED = Id.of("world.guides_finished");
     static final Id TRACKER = Id.of("world_guides");
@@ -132,10 +140,18 @@ public final class Guides implements Feature, ModCommands.Command {
         });
         context.own(context.service(ChatPatterns.class).on(context.featureId(), GuidePatterns.NPC,
                 said -> happened(Type.NPC, said.group("npc"))));
+        event(GuidePatterns.SLAYER_STARTED, said -> "slayer_started");
+        event(GuidePatterns.SLAYER_DONE, said -> "slayer_done");
+        event(GuidePatterns.KUUDRA_DOWN, said -> "kuudra_down");
+        event(BurrowPatterns.DUG, dug -> dug.group("finish") == null ? "burrow" : "burrow_chain");
+        event(RarePatterns.DUG, dug -> "creature");
+        context.on(SidebarChanged.class, this::sidebar);
         context.on(MenuChanged.class, this::menu);
         context.on(TabWidgetChanged.class, changed -> changed.widget().ifPresent(this::tab));
-        for (var key : List.of(SkyblockValues.SKYBLOCK_LEVEL, SkyblockValues.FAIRY_SOULS, GARDEN))
+        for (var key : List.of(SkyblockValues.SKYBLOCK_LEVEL, SkyblockValues.FAIRY_SOULS, GARDEN, REPUTATION))
             context.own(values.observe(key, ignored -> settle()));
+        context.own(values.observe(SkyblockValues.AREA, ignored -> settle()));
+        context.own(values.observe(RITUAL_ACTIVE, ignored -> settle()));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> settle()));
         context.own(values.observe(SkyblockValues.ALPHA, ignored -> show()));
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
@@ -163,6 +179,19 @@ public final class Guides implements Feature, ModCommands.Command {
     private String island() { return Islands.id(values.get(SkyblockValues.ISLAND).orElse("")); }
 
     // What the game shows.
+
+    private void event(TextPattern pattern, Function<TextMatch, String> name) {
+        context.own(context.service(ChatPatterns.class).on(context.featureId(), pattern,
+                said -> happened(Type.EVENT, name.apply(said))));
+    }
+
+    /** The boss has no chat line when it appears. */
+    private void sidebar(SidebarChanged changed) {
+        var now = progress.step();
+        if (now == null || !now.done().name().equals("slayer_boss")) return;
+        var boss = state.compiled(CityProjectPatterns.FIGHT);
+        if (changed.sidebar().lines().stream().anyMatch(text -> boss.matcher(text).matches())) happened(Type.EVENT, "slayer_boss");
+    }
 
     private void tab(TabWidget widget) {
         if (!widget.name().equalsIgnoreCase("Skills")) return;
@@ -198,8 +227,11 @@ public final class Guides implements Feature, ModCommands.Command {
 
     private boolean reached(Goal goal) {
         return switch (goal.type()) {
-            case HAND, NPC, MENU -> false;
+            case HAND, NPC, MENU, EVENT -> false;
             case ISLAND -> island().equals(goal.name());
+            case AREA -> values.get(SkyblockValues.AREA).orElse("").equals(goal.name());
+            case PERK -> goal.name().equals(RITUAL) && values.get(RITUAL_ACTIVE).orElse(false);
+            case REPUTATION -> values.get(REPUTATION).orElse(0L) >= goal.amount();
             case NEAR -> progress.visited();
             case LEVEL -> values.get(SkyblockValues.SKYBLOCK_LEVEL).orElse(0L) >= goal.amount();
             case GARDEN_LEVEL -> values.get(GARDEN).orElse(0L) >= goal.amount();
@@ -259,8 +291,9 @@ public final class Guides implements Feature, ModCommands.Command {
 
     private List<Point> places(GuideCatalog.Step now) {
         // The Alpha network can have a newer map.
-        if (now.at() == null || now.at().kind() == null || !island().equals(now.at().island())
+        if (now.at() == null || !now.at().exact() || !island().equals(now.at().island())
                 || values.get(SkyblockValues.ALPHA).orElse(false)) return List.of();
+        if (now.at().spot() != null) return List.of(now.at().spot());
         return AreaPlaces.on(now.at().island()).stream()
                 .filter(place -> place.kind() == now.at().kind() && place.name().equals(now.at().name()))
                 .findFirst().map(AreaPlaces.Place::points).orElse(List.of());

@@ -51,7 +51,7 @@ You can split it by area, over several days or between Marc and Lucas. Progress 
 
 | Area (`/sbu playtest start <id>`) | Where | Steps (required / all) | Minutes (required, with optional) |
 | --- | --- | --- | --- |
-| `hub`: everyday HUD values, skills and pickups, AH, Bazaar, protection, storage, menus, tooltips, search, cooldowns, chat tools, waypoints, settings | Hub | 23 / 151 | 29 to 31 |
+| `hub`: everyday HUD values, skills and pickups, AH, Bazaar, protection, storage, menus, tooltips, search, cooldowns, chat tools, waypoints, settings | Hub | 24 / 158 | 29 to 31 |
 | `combat`: mobs, slayer quest and boss, Zealots (Voidgloom and Blaze optional) | Hub, End | 4 / 43 | 15 to 30 |
 | `fishing`: bobber, bites, catches, crowd (rare and trophy optional) | any water | 2 / 29 | 10 to 20 |
 | `mining`: commissions, HotM, Forge (Hollows and Glacite optional) | Dwarven Mines | 3 / 40 | 15 to 25 |
@@ -65,7 +65,7 @@ You can split it by area, over several days or between Marc and Lucas. Progress 
 | `world`: Fairy Souls (optional) | Hub | 0 / 1 | 0 to 3 |
 | `items`: recipe book, shopping list (all optional) | any island with a Bazaar | 0 / 2 | 0 to 3 |
 
-That is **54 required steps of 469** in 12 areas, not counting `quick` (counted 2026-12-24). The minutes are older: about
+That is **55 required steps of 476** in 12 areas, not counting `quick` (counted 2026-12-25). The minutes are older: about
 **2.3 hours** for what was required when the route had 174 steps. Nobody has timed the optional steps added since, so the
 second number is far too low where an area has many.
 The optional secret chime checks fit inside the same 18 to 35 minute dungeon run.

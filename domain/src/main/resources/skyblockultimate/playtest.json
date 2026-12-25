@@ -2161,6 +2161,32 @@
           ]
         },
         {
+          "id": "guides_slayer",
+          "title": "Guide to a first Slayer",
+          "where": "Hub",
+          "optional": true,
+          "todo": [
+            "Type /sbu guides your first slayer quest",
+            "Take the sword from the Bartender",
+            "Talk to Maddox and start Revenant Horror I",
+            "Kill zombies in the Graveyard, then the boss",
+            "Type /sbu guides stop"
+          ],
+          "judge": [
+            "A line leads to the Bartender, Maddox and the Graveyard",
+            "Each step is ticked off as you do it",
+            "Kill the boss comes as the boss appears",
+            "Every fact in the guide is right"
+          ],
+          "features": [
+            "nav-area"
+          ],
+          "enable": [
+            "world.guides",
+            "world.walked_paths"
+          ]
+        },
+        {
           "id": "area_signs",
           "title": "Signs to new areas",
           "where": "Galatea, then the Rift",
