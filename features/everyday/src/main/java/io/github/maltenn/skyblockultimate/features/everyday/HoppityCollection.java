@@ -11,10 +11,12 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
@@ -22,6 +24,7 @@ import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -38,6 +41,7 @@ public final class HoppityCollection implements Feature {
     private static final String ID = "everyday.hoppity_collection";
     public static final Setting<Boolean> CARD = Setting.toggle(ID + ".card", true);
     public static final Setting<String> HIDE = Setting.text(ID + ".hide_islands", "dungeon,kuudra");
+    public static final Setting<Boolean> ISLANDS = Setting.toggle(ID + ".island_panel", true);
     public static final Setting<Boolean> LINE = Setting.toggle(ID + ".new_line", false);
     public static final Setting<Long> CAP = Setting.wholeNumber(ID + ".cap", 10, 1, 50);
     public static final Setting<Long> HISTORY = Setting.wholeNumber(ID + ".history_hunts", 5, 1, 20);
@@ -78,6 +82,10 @@ public final class HoppityCollection implements Feature {
     private HuntStats stats;
     private boolean identified, dirty, timeout;
     private int currentYear;
+    private final RabbitPlaces places = new RabbitPlaces();
+    private MenuPanels panels;
+    /** The open page of the collection, null in every other menu. */
+    private Menu page;
 
     @Override
     public void activate(FeatureContext context) {
@@ -92,6 +100,10 @@ public final class HoppityCollection implements Feature {
                 RABBITS_CAPPED, RABBIT_LAST, HUNT_YEAR, HoppityCollectionCard.VIEW)) {
             outputs.put(key, context.own(values.publish(key)));
         }
+        page = null;
+        panels = context.service(MenuPanels.class);
+        context.own(panels.add(context.featureId(), contents -> page != null && settings.get(ISLANDS)
+                && page.equals(contents.menu().orElse(null)) ? places.panel() : Element.EMPTY, places::part));
         load(values.get(SkyblockValues.PROFILE_ID).isPresent());
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
             if (id.isEmpty()) save();
@@ -113,12 +125,17 @@ public final class HoppityCollection implements Feature {
         }));
         context.on(MenuChanged.class, event -> {
             sequence.factory(event.menu().filter(RabbitMenuRead::factory).isPresent());
-            if (!event.contentsArrived()) return;
+            page = null;
+            boolean pages = event.menu().filter(RabbitMenuRead::collection).isPresent();
+            if (!event.contentsArrived() && (!pages || event.menu().orElseThrow().items().isEmpty())) return;
             var read = RabbitMenuRead.read(event.menu().orElseThrow());
-            if (read != null) {
-                long at = clock.millis();
-                update(() -> book.read(read, at));
-            }
+            if (read == null) return;
+            long at = clock.millis();
+            update(() -> book.read(read, at));
+            if (!pages) return;
+            page = event.menu().orElseThrow();
+            places.build(book, clock.instant());
+            panels.refresh();
         });
         listen(context);
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Rabbits")

@@ -50,6 +50,32 @@ class ShopPricerTest {
     }
 
     @Test
+    void theOnlyCostWithoutAPriceGetsTheRest() {
+        prices.npc("A", 1000).name("B", "Candy").npc("B", 10);
+        var one = ShopTrade.read(trade("A", "A", "Candy x10", "100 Coins", "Token x4"), prices::idForName).orElseThrow();
+        var per = instant.quote(one).perUnit().orElseThrow();
+        assertEquals("Token", per.name());
+        assertEquals(200, per.coins());
+        assertTrue(per.sells().isEmpty() && instant.quote(one).profit().isEmpty());
+        var two = ShopTrade.read(trade("A", "A", "Token x4", "Ticket x2"), prices::idForName).orElseThrow();
+        assertTrue(instant.quote(two).perUnit().isEmpty());
+    }
+
+    @Test
+    void theSoulboundCurrencyGetsTheRestThoughAnNpcBuysIt() {
+        prices.npc("A", 1000).name("B", "Candy").npc("B", 10).name("T", "Treat").npc("T", 5);
+        var pricer = new ShopPricer(prices, "instant", 125, "T"::equals);
+        var both = ShopTrade.read(trade("A", "A", "Candy x10", "100 Coins", "Treat x4"), prices::idForName).orElseThrow();
+        var q = pricer.quote(both);
+        assertEquals(new ShopPricer.PerUnit("Treat", 200, OptionalDouble.of(5), true), q.perUnit().orElseThrow());
+        assertEquals(780, q.profit().orElseThrow());
+        assertTrue(instant.quote(both).perUnit().isEmpty());
+        // Another cost without a price: what is left for a treat is unknown.
+        var open = ShopTrade.read(trade("A", "A", "Token x2", "Treat x4"), prices::idForName).orElseThrow();
+        assertEquals("Token", pricer.quote(open).perUnit().orElseThrow().name());
+    }
+
+    @Test
     void copperAndUnreadable() {
         prices.npc("A", 350000);
         var q = instant.quote(ShopTrade.read(trade("A", "A", "250 Copper"), prices::idForName).orElseThrow());

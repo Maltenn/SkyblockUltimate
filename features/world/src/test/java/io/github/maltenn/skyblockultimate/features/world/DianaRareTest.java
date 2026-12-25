@@ -396,4 +396,122 @@ class DianaRareTest {
         receipt();
         assertEquals(500000L, results.getFirst().get("damage"));
     }
+
+    private final List<String> sent = new ArrayList<>();
+    private boolean asked;
+
+    private static String id(int i) { return new java.util.UUID(0, i).toString(); }
+
+    private void party() {
+        var names = Map.of(id(0), "Me", id(1), "Alice", id(2), "Bob");
+        game.services().setParty(new io.github.maltenn.skyblockultimate.api.skyblock.Party() {
+            public boolean available() { return true; }
+            public boolean refresh() { return asked = true; }
+            public Optional<String> localName() { return Optional.of("Me"); }
+            public Optional<String> name(String uuid) { return Optional.ofNullable(names.get(uuid)); }
+            public Optional<String> uuid(String name) { return Optional.empty(); }
+            public Optional<Vec3> position(String uuid) { return Optional.empty(); }
+        });
+    }
+
+    /** Carl plays in another lobby, so nobody knows his name here. */
+    private void roster() {
+        game.accept(new Facts.PartyInfo(true, List.of(new Facts.PartyInfo.Member(id(0), "MEMBER", true),
+                new Facts.PartyInfo.Member(id(1), "LEADER", false), new Facts.PartyInfo.Member(id(2), "MEMBER", false),
+                new Facts.PartyInfo.Member(id(3), "MEMBER", false))));
+    }
+
+    private void says(String line) { game.accept(new Facts.Chat(GameText.of(line), false, List.of())); }
+
+    @Test
+    void thePartyTellsWhoHasTheShare() {
+        party();
+        roster();
+        scan(body(), tag("Manticore"));
+        assertFalse(hud().contains("Party loot"), "nobody told anything yet");
+        says("Guild > [MVP+] Bob: Loot share secured!");
+        says("Party > [MVP+] Bob: how do I get loot share?");
+        assertFalse(hud().contains("Party loot"));
+        says("Party > [MVP++] Alice: x: 3, y: 64, z: 0 | Manticore");
+        assertTrue(hud().contains("1/3"), hud());
+        assertEquals(List.of("you", "Bob"), values.get(PARTY).orElseThrow().silent());
+        says("Party > Bob: [SBO] Lootshared Manticore!");
+        assertTrue(hud().contains("2/3 · you?"), hud());
+        attack();
+        scan(body(), tag("Manticore"), splash(3, "500k"));
+        assertTrue(hud().contains("3/3") && !hud().contains("?"), hud());
+        // The next mob starts again.
+        kill();
+        now += 6000;
+        game.ticks(11);
+        scan(new SeenEntity(9, SeenEntity.MOB, "", 4, 64, 0, .6, 2),
+                new SeenEntity(10, SeenEntity.NAME_TAG, "[Lv90] Sphinx 12.4M/40M❤", 4, 66, 0, .5, 1));
+        assertFalse(hud().contains("Party loot"), hud());
+        says("Party > Bob: gg [SBO-LS]");
+        assertTrue(hud().contains("1/3"), hud());
+        settings.set(LOOTSHARE_PARTY, false);
+        assertFalse(hud().contains("Party loot"));
+    }
+
+    @Test
+    void aReportJustBeforeTheMobCountsAndAWarpForgets() {
+        party();
+        says("Party > Alice: loot share secured!");
+        assertTrue(asked, "the roster is not known yet");
+        now += 29_000;
+        scan(body(), tag("Manticore"));
+        assertTrue(hud().contains("1 reported"), hud());
+        roster();
+        assertTrue(hud().contains("1/3"), hud());
+        location("mini2B", "hub");
+        roster();
+        scan(body(), tag("Manticore"));
+        assertFalse(hud().contains("Party loot"), hud());
+        says("Party > Alice: Loot share secured!");
+        assertTrue(hud().contains("1/3"), hud());
+        scan();
+        now += 6000;
+        game.ticks(11);
+        now += 60_000;
+        scan(body(), tag("Manticore"));
+        assertTrue(hud().contains("1/3"), "the same mob in sight again");
+        location("mini3C", "hub");
+        says("Party > Alice: Loot share secured!");
+        now += 31_000;
+        scan(body(), tag("Manticore"));
+        assertFalse(hud().contains("Party loot"), "too long ago for this mob");
+    }
+
+    @Test
+    void theShareKeyTellsTheParty() {
+        party();
+        roster();
+        var offers = game.services().shareOffers();
+        offers.setKey("G");
+        scan(body(), tag("Manticore"));
+        attack();
+        scan(body(), tag("Manticore"), splash(3, "500k"));
+        assertEquals("Loot share secured!", offers.next().orElseThrow().text());
+        now += 1000;
+        offers.press(true, sent::add);
+        assertEquals(List.of("pc Loot share secured!"), sent);
+        kill();
+
+        settings.set(LOOTSHARE_REPORT, "sbo");
+        location("mini2B", "hub");
+        roster();
+        scan(body(), tag("Manticore"));
+        attack();
+        scan(body(), tag("Manticore"), splash(3, "500k"));
+        assertEquals("Loot share secured! [SBO-LS]", offers.next().orElseThrow().text());
+        kill();
+        assertTrue(offers.next().isEmpty(), "a dead mob needs no report");
+        settings.set(LOOTSHARE_REPORT, "off");
+        location("mini3C", "hub");
+        roster();
+        scan(body(), tag("Manticore"));
+        attack();
+        scan(body(), tag("Manticore"), splash(3, "500k"));
+        assertTrue(offers.next().isEmpty());
+    }
 }

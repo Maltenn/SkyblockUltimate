@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Your running auctions from Manage Auctions, so an end can be told without opening the menu. */
+/** Your running auctions from Manage Auctions, so an end can be told, or a closing warned of, without opening the menu. */
 final class AuctionListings {
     /** {@code end} is the latest moment the shown countdown allows, so "over" is never said early. */
     record Listing(String item, long price, long end, int page) {}
@@ -52,6 +52,11 @@ final class AuctionListings {
             if (listing.price == price) return listings.remove(listing);
         }
         return named.size() == 1 && listings.remove(named.getFirst());
+    }
+
+    /** How many still run. */
+    long running(long now) {
+        return listings.stream().filter(l -> l.end > now).count();
     }
 
     /** Takes out the listings whose time is up. */

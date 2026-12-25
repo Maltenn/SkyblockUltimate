@@ -167,10 +167,10 @@
       "label": "Kills",
       "trigger": "slayer.boss_slain",
       "field": "boss",
-      "match": "Sven Packmaster"
+      "match": "Sven Packmaster|Packmaster Soul"
      },
      "where": {
-      "slayer": "Sven Packmaster"
+      "slayer": "Sven Packmaster|Packmaster Soul"
      },
      "items": [
       {

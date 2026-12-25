@@ -41,6 +41,29 @@ class HiveBookTest {
         assertTrue(hive.skipLearn());
     }
 
+    @Test void refillTextAndHoneySurviveASave() {
+        book.loot(a, false, 1000);
+        var hive = book.hives().getFirst();
+        assertEquals(60_000, book.remaining(hive, 60_000, 1000));
+        assertTrue(book.seenRefilling(hive, 90_000, 2000));
+        hive = book.hives().getFirst();
+        assertFalse(book.seenRefilling(hive, 90_900, 3000), "the same second again");
+        assertTrue(book.shows(hive, true));
+        assertEquals(1000, hive.lastLoot(), "a text is not a loot");
+        var copy = new HiveBook();
+        copy.decode(book.encode());
+        var kept = copy.hives().getFirst();
+        assertEquals(80_000, copy.remaining(kept, 60_000, 10_000));
+        assertTrue(copy.shows(kept));
+        assertTrue(copy.seenFull(kept, 5000));
+        assertEquals(0, copy.remaining(copy.hives().getFirst(), 60_000, 5000));
+        copy.loot(a, false, 6000);
+        assertEquals(60_000, copy.remaining(copy.hives().getFirst(), 60_000, 6000));
+        assertTrue(copy.shows(copy.hives().getFirst()));
+        copy.decode("1,2,3,4,32,5,20;1,2,3,4,2,5,20,x");
+        assertTrue(copy.hives().isEmpty());
+    }
+
     @Test void capPrefersConfirmed() {
         book.loot(a, false, 0);
         for (int i = 1; i <= 64; i++) book.learn(a.add(i * 2, 0, 0), i);

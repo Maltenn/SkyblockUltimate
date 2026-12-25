@@ -96,6 +96,8 @@ public final class SafeColors {
             case Shape.Quad s -> new Shape.Quad(s.a(), s.b(), s.c(), s.d(), map(s.argb()));
             case Shape.Ghost s -> new Shape.Ghost(s.state(), s.corners(), s.opacity(), s.boxes(), map(s.argb()));
             case Shape.Lead s -> new Shape.Lead(s.to(), map(s.argb()));
+            case Shape.Tag s -> new Shape.Tag(s.entityId(), s.up(), s.text(), map(s.argb()));
+            case Shape.GhostHead s -> new Shape.GhostHead(s.texture(), s.corners(), s.opacity(), map(s.argb()));
         };
     }
 }

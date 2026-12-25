@@ -25,6 +25,8 @@ public final class ChatCompact implements Feature {
     static final Setting<Boolean> ENABLED = Setting.toggle(PREFIX + "enabled", true);
     public static final Setting<Boolean> CONTEST = Setting.toggle(PREFIX + "contest", true).more();
     public static final Setting<Boolean> NUCLEUS = Setting.toggle(PREFIX + "nucleus", true).more();
+    /** Level-ups in one line. On a Bingo profile dozens come in the first hours. */
+    public static final Setting<String> LEVELS = Setting.choice(PREFIX + "levels", "bingo", "bingo", "always", "never").more();
     public static final Setting<Boolean> CHESTS = Setting.toggle(PREFIX + "chests", true);
     public static final Setting<Boolean> RABBITS = Setting.toggle(PREFIX + "rabbits", true);
     public static final Setting<Boolean> EXPERIMENTS = Setting.toggle(PREFIX + "experiments", true);
@@ -78,9 +80,14 @@ public final class ChatCompact implements Feature {
             triggers.fire(TIER, Map.of("line", summary.line(), "from", summary.from(),
                     "to", summary.to(), "closed_by", summary.closedBy()));
         });
-        var payouts = new PayoutFold(settings, context.service(InstantSource.class), this::count);
+        var payouts = new PayoutFold(settings, context.service(InstantSource.class), this::count,
+                () -> switch (settings.get(LEVELS)) {
+                    case "always" -> true;
+                    case "never" -> false;
+                    default -> values.get(SkyblockValues.PROFILE_MODE).filter("Bingo"::equalsIgnoreCase).isPresent();
+                });
         var filter = new ChatCompactFilter(lines, settings, block, this::count, payouts);
-        for (var setting : java.util.List.of(CHESTS, RABBITS, EXPERIMENTS, CONTEST, NUCLEUS)) {
+        for (var setting : java.util.List.of(CHESTS, RABBITS, EXPERIMENTS, CONTEST, NUCLEUS, LEVELS)) {
             settings.get(setting);
             context.own(settings.onChange(setting, ignored -> payouts.clear()));
         }

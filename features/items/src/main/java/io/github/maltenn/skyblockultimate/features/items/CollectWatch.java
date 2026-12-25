@@ -17,6 +17,7 @@ final class CollectWatch {
     private MinionStorageReading previous;
     private long window;
     private long lastDecrease;
+    private boolean byHand;
 
     CollectWatch(XpRates rates, long window) {
         this.rates = rates;
@@ -44,7 +45,7 @@ final class CollectWatch {
     boolean onReading(MinionStorageReading next, long now, Map<String, Long> chest, boolean sure) {
         boolean all = sameMinion(next) && previous.storedTotal() > 0 && next.storedTotal() == 0;
         // The last stack taken by hand looks the same, but leaves the chest alone. Then nothing can be learned.
-        boolean byHand = all && !chest.isEmpty() && (!removed.isEmpty() && now - lastDecrease > AT_ONCE
+        byHand = all && (!removed.isEmpty() && now - lastDecrease > AT_ONCE
                 || previous.stored().size() == 1 && previous.storedTotal() <= 64);
         if (!sameMinion(next)) {
             clear();
@@ -58,12 +59,15 @@ final class CollectWatch {
             });
         }
         if (all) {
-            if (sure && !byHand) chest.forEach((id, count) -> removed.merge(id, count, Long::sum));
+            if (sure && (chest.isEmpty() || !byHand)) chest.forEach((id, count) -> removed.merge(id, count, Long::sum));
             else clear(); // The XP may be for items nobody counted.
         }
         previous = next;
         return all;
     }
+
+    /** Whether the last reading may have been emptied stack by stack, which leaves the chest as it was. */
+    boolean byHand() { return byHand; }
 
     void onXp(String skill, double gained, long now) {
         if (removed.isEmpty() || now < lastDecrease || now - lastDecrease > window

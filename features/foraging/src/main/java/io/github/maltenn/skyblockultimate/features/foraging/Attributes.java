@@ -25,6 +25,8 @@ public final class Attributes implements Feature {
     public static final Setting<Boolean> HOVER = Setting.toggle(PREFIX + "hover", true);
     public static final Setting<Boolean> REQUIRE_SHIFT = Setting.toggle(PREFIX + "require_shift", false).more();
     public static final Setting<Boolean> SLOT_TEXT = Setting.toggle(PREFIX + "slot_text", true);
+    /** Who drops the shard, on the cards here and in the Hunting Box. */
+    public static final Setting<Boolean> SOURCES = Setting.toggle(PREFIX + "sources", true);
     public static final Setting<Boolean> BAZAAR_PANEL = Setting.toggle(PREFIX + "bazaar_panel", true);
     public static final Setting<Boolean> USE_BOX = Setting.toggle(PREFIX + "use_box", true).more();
     public static final Setting<Boolean> USE_ORDERS = Setting.toggle(PREFIX + "use_orders", true).more();
@@ -68,6 +70,7 @@ public final class Attributes implements Feature {
     private SlotOverlays overlays;
     private Prices prices;
     private InstantSource clock;
+    private Values values;
     private String profile;
     private AttributeBook book;
     private final Set<String> saved = new HashSet<>();
@@ -90,7 +93,7 @@ public final class Attributes implements Feature {
         overlays = context.service(SlotOverlays.class);
         prices = context.service(Prices.class);
         clock = context.service(InstantSource.class);
-        var values = context.service(Values.class);
+        values = context.service(Values.class);
         for (var key : List.of(FOUND, MAXED, TOTAL, LEVELS, LEVELS_MAX, READY, SHARDS_TO_MAX, COST_TO_MAX,
                 UNPRICED, CHEAPEST_COST, PAGES_UNREAD, READ_AGE_MINUTES))
             numbers.put(key, context.own(values.publish(key)));
@@ -99,7 +102,7 @@ public final class Attributes implements Feature {
         table = context.own(values.publish(TABLE));
         cheapest = context.own(values.publish(CHEAPEST));
         context.own(this::reset);
-        for (Setting<?> setting : List.of(PANEL, HOVER, REQUIRE_SHIFT, SLOT_TEXT, BAZAAR_PANEL, USE_BOX, USE_ORDERS,
+        for (Setting<?> setting : List.of(PANEL, HOVER, REQUIRE_SHIFT, SLOT_TEXT, SOURCES, BAZAAR_PANEL, USE_BOX, USE_ORDERS,
                 HIDE_MAXED, ROWS, STALE_HOURS, SORT, PRICE_SOURCE)) {
             settings.get(setting);
             context.own(settings.onChange(setting, ignored -> refresh()));
@@ -331,7 +334,8 @@ public final class Attributes implements Feature {
             if (settings.get(SLOT_TEXT)) AttributeCard.mark(row).ifPresent(mark -> marks.put(entry.slot(), mark));
         }
         boolean shift = settings.get(REQUIRE_SHIFT);
-        var made = new HoverCards<>(cards, AttributeCard::hover);
+        String island = settings.get(SOURCES) ? values.get(SkyblockValues.ISLAND).orElse("") : null;
+        var made = new HoverCards<>(cards, row -> AttributeCard.hover(row, island));
         if (!cards.isEmpty()) views.add(panels.addHover(owner, (shown, item, held) ->
                 current.equals(shown) && (!shift || held) ? made.get(item.slot()) : Element.EMPTY));
         if (!marks.isEmpty()) views.add(overlays.addMenuSlots(owner, (item, shown) -> current.equals(shown)

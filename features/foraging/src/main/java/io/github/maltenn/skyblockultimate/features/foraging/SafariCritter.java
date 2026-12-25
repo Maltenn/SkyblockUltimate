@@ -28,6 +28,20 @@ record SafariCritter(String name, Biome biome, Rarity rarity) {
             for (var biome : values()) if (lower.contains(biome.display.toLowerCase(Locale.ROOT))) return Optional.of(biome);
             return Optional.empty();
         }
+
+        /** Where all visits begin. No critter lives there. */
+        static final String CENTRE = "hypixel:torrhus";
+
+        /** By the game's own biome id. Source: Skysoft SafariZoneState.kt, Skyblocker SkyBlockBiomes.java. */
+        static Optional<Biome> ofGame(String id) {
+            return Optional.ofNullable(switch (id) {
+                case "hypixel:cavern" -> CAVERN;
+                case "hypixel:forest" -> FOREST;
+                case "hypixel:haunted" -> HAUNTED;
+                case "hypixel:icy", "hypixel:icy_caves" -> ICY;
+                default -> null;
+            });
+        }
     }
 
     private static final Map<String, SafariCritter> ALL = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);

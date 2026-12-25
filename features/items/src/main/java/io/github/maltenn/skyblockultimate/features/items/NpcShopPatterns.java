@@ -12,6 +12,10 @@ final class NpcShopPatterns {
     static final TextPattern CLICK = TextPattern.of("menu.npc_trade.click",
             "(?:Left )?Click to (?:trade|buy)!", "Click to trade!", "Click to buy!");
 
+    /** Instead of the click line while the player cannot pay. Source: SkyHanni LoreCostUtils.kt (utils.lore.trade.click); OBSERVED */
+    static final TextPattern SHORT = TextPattern.of("menu.npc_trade.short",
+            "You can't afford this upgrade!", "You can't afford this upgrade!");
+
     /** Source: SkyHanni SkyblockCurrency.kt (utils.currency.amount); OBSERVED */
     static final TextPattern COST_COINS = TextPattern.of("menu.npc_trade.cost_coins",
             "(?<coins>" + NUMBER + "(?:\\.[0-9]+)?) Coins?",
@@ -27,5 +31,5 @@ final class NpcShopPatterns {
             "(?:(?<before>" + NUMBER + ")x )?(?<name>[^0-9\\s][^:]{0,79}?)(?: x(?<after>" + NUMBER + "))?",
             "Gold medal x2", "8x Enchanted Pork", "Enchanted Pork", "10x Glacite Jewel");
 
-    static final List<TextPattern> ALL = List.of(CLICK, COST_COINS, COST_CURRENCY, COST_ITEM);
+    static final List<TextPattern> ALL = List.of(CLICK, SHORT, COST_COINS, COST_CURRENCY, COST_ITEM);
 }

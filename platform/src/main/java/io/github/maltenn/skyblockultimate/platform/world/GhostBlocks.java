@@ -81,7 +81,9 @@ final class GhostBlocks {
         if (mesh == null || mesh.level != level || now - mesh.built > REBUILD_NANOS) {
             mesh = new Mesh(level, now, level == null || ghost.state().isEmpty() ? List.of() : build(ghost, level));
             // A feature replaces its shape on every new aim. The few on screen come back at once.
-            if (meshes.size() > 8) meshes.clear();
+            // A Greenhouse layout shows several kinds of crops together: only what is due anyway goes first.
+            if (meshes.size() > 8) meshes.values().removeIf(old -> now - old.built > REBUILD_NANOS);
+            if (meshes.size() > 32) meshes.clear();
             meshes.put(ghost, mesh);
         }
         return mesh;

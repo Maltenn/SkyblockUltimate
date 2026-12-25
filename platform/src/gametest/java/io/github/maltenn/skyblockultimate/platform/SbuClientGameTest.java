@@ -13,6 +13,8 @@ import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.api.world.ParticleSent;
 import io.github.maltenn.skyblockultimate.api.world.ParticleSeen;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
+import io.github.maltenn.skyblockultimate.platform.render.BodyFadeHook;
+import io.github.maltenn.skyblockultimate.platform.render.VeilHook;
 import net.minecraft.core.particles.DustParticleOptions;
 import io.github.maltenn.skyblockultimate.api.world.Particles;
 import net.minecraft.core.particles.ParticleTypes;
@@ -247,6 +249,14 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 new Section("practice", 18, () -> new PracticeGameTest(context, world, mod, this::check).run()),
                 new Section("profile", 1, () -> new ProfileGameTest(context, mod, this::check).run()),
                 new Section("city_project", 3, () -> new CityProjectGameTest(context, world, mod, this::check).run()),
+                new Section("bingo", 6, () -> new BingoGameTest(context, world, mod, this::check).run()),
+                new Section("skill_goal", 6, () -> new SkillGoalGameTest(context, world, mod, this::check).run()),
+                new Section("shard_goal", 6, () -> new ShardGoalGameTest(context, world, mod, this::check).run()),
+                new Section("fish_view", 6, () -> FishViewGameTest.run(context, world, mod, this::check)),
+                new Section("see_through", 6, () -> seeThrough(context, world, mod)),
+                new Section("greenhouse", 6, () -> new GreenhouseGameTest(context, world, mod, this::check).run()),
+                new Section("entity_looks", 6, () -> new EntityLooksGameTest(context, mod, this::check).run()),
+                new Section("command_offer", 6, () -> new CommandOfferGameTest(context, world, mod, this::check).run()),
                 new Section("recipe_book", 1, () -> new RecipeBookGameTest(context, world, mod, this::check).run()),
                 new Section("inventory_tidy", 4, () -> new InventoryTidyGameTest(context, world, mod, this::check).run()),
                 new Section("item_look", 6, () -> new ItemLookGameTest(context, world, mod, this::check).run()),
@@ -886,6 +896,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new HudFixGameTest(context, world, mod, this::check).run();
             ScreenshotGameTest.run(context, mod, this::check);
             new PromptKeyGameTest(context, world, mod, this::check).run();
+            new CommandOfferGameTest(context, world, mod, this::check).run();
             new ItemsHelpGameTest(context, world, mod, this::check).run();
             new StorageGameTest(context, world, mod, this::check).run();
             new WardrobeGameTest(context, world, mod, this::check).run();
@@ -893,8 +904,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new LeashGameTest(context, world, mod, this::check).run();
             new RoomCleanupGameTest(context, world, mod, this::check).run();
             new HorsezookaGameTest(context, mod, this::check).run();
+            new EntityLooksGameTest(context, mod, this::check).run();
             new DungeonSightGameTest(context, world, mod, this::check).run();
             new RoomMarksGameTest(context, world, mod, this::check).run();
+            new GreenhouseGameTest(context, world, mod, this::check).run();
             new BarsGameTest(context, world, mod, this::check).run();
             new ListsGameTest(context, mod, this::check).run();
             new StudioGameTest(context, mod, this::check).run();
@@ -1943,6 +1956,51 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         }
     }
 
+    /** A see-through body, a body left out, an invisible one that stays invisible, and the air fog hook. */
+    private void seeThrough(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod) {
+        var limits = mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.render.RenderLimits.class);
+        world.getServer().runCommand("execute at @p rotated ~ 0 run summon minecraft:zombie ^1 ^ ^4 "
+                + "{NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"sbu_veil\"]}");
+        context.waitTicks(10);
+        int id = context.computeOnClient(client -> {
+            for (var entity : client.level.entitiesForRendering()) {
+                if (entity instanceof net.minecraft.world.entity.monster.zombie.Zombie) return entity.getId();
+            }
+            return -1;
+        });
+        check("a zombie to fade", id != -1);
+        var veil = context.computeOnClient(client -> limits.veil());
+        try {
+            for (int opacity : new int[] {30, 0}) {
+                context.runOnClient(client -> veil.set(new io.github.maltenn.skyblockultimate.api.render.RenderLimits.Veil(
+                        Set.of(id), opacity, Set.of())));
+                context.waitTicks(2);
+                long before = context.computeOnClient(client -> BodyFadeHook.parts());
+                context.waitTicks(3);
+                context.takeScreenshot("sbu-see-through-" + opacity);
+                context.runOnClient(client -> {
+                    var entity = client.level.getEntity(id);
+                    if (entity == null) return;
+                    check("veil hook applied", limits.veilAvailable());
+                    check("air fog hook applied", limits.clearAirAvailable());
+                    check("a body at 0 is not drawn", RenderLimitHook.mayRender(entity) == (opacity != 0));
+                    check("a veiled body is asked to fade", VeilHook.fade(entity) == (opacity == 0 ? 100 : opacity));
+                    // The one fade hook draws it: none of its parts while it is left out.
+                    check("a veiled body is drawn see-through", BodyFadeHook.parts() > before == (opacity != 0));
+                    check("no fade left over between bodies", !BodyFadeHook.fading());
+                    boolean invisible = entity.isInvisible();
+                    entity.setInvisible(true);
+                    check("an invisible body stays invisible", VeilHook.fade(entity) == 100);
+                    entity.setInvisible(invisible);
+                });
+            }
+        } finally {
+            context.runOnClient(client -> veil.close());
+            world.getServer().runCommand("kill @e[tag=sbu_veil]");
+            context.waitTicks(3);
+        }
+    }
+
     private void axeTrail(ClientGameTestContext context, SkyblockUltimateClient mod) {
         var previous = context.computeOnClient(client -> mod.session().location().orElseThrow());
         var settings = mod.kernel().settings();
@@ -2240,7 +2298,8 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             }));
             check("hidden cards are not on the canvas", context.computeOnClient(client -> {
                 var e = editorScreen(client).editor();
-                return e.catalog().widgets().stream().noneMatch(id -> e.entry(id).hidden() && e.onCanvas(id)
+                // Several cards may take turns at one place: the one drawn there must not be a hidden one.
+                return e.catalog().widgets().stream().noneMatch(id -> e.entry(e.face(id)).hidden() && e.onCanvas(id)
                         && !e.selection().contains(id));
             }));
             context.takeScreenshot("sbu-gametest-editor-widgets");
@@ -3128,6 +3187,12 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.waitTicks(3);
             enterAlias(context, "/crypt");
             check("one warp for /crypt " + sent, sent.equals(List.of("warp crypt")));
+            sent.clear();
+            enterAlias(context, "/pk Steve");
+            enterAlias(context, "/pt Steve");
+            enterAlias(context, "/pt");
+            check("party short commands, and /pt alone stays Hypixel's " + sent,
+                    sent.equals(List.of("party kick Steve", "party transfer Steve", "pt")));
             enterAlias(context, "/sbu alias add zz warp garden");
             sent.clear();
             enterAlias(context, "/zz");

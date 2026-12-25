@@ -16,4 +16,13 @@ public interface Trackers {
 
     /** The tracker with this id, created on first use. */
     Tracker tracker(Id id);
+
+    /**
+     * The same for what belongs to the Minecraft account and not to a SkyBlock profile, such as progress in a Hypixel
+     * lobby, where the last profile says nothing. It stays the same through profile switches.
+     */
+    @Experimental
+    default Tracker account(Id id) {
+        throw new UnsupportedOperationException("No trackers per account here");
+    }
 }

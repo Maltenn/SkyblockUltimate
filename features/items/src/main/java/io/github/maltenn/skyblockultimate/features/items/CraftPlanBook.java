@@ -48,6 +48,15 @@ final class CraftPlanBook {
                 List.copyOf(materials), reading.locked()), now, Map.copyOf(owned));
     }
 
+    /** Ids whose recipe page said it is not unlocked, when it was last open. */
+    Set<String> locked() {
+        var ids = new HashSet<String>();
+        for (var saved : recipes.values()) {
+            if (saved.recipe().locked()) saved.recipe().item().id().ifPresent(id -> ids.add(id.toUpperCase(Locale.ROOT)));
+        }
+        return ids;
+    }
+
     int size() {
         return recipes.size();
     }

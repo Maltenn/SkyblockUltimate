@@ -756,6 +756,39 @@ both flames for flicker, try hiding them and check for a strip at maximum loweri
 Tune the defaults and compare the burning value with visible flames during Blaze
 slayer, lava exposure and Kuudra.
 
+## Fire on mobs (`performance.entity_fire`) and your own name (`performance.own_name`)
+
+Two switches without settings, both off by default and only on SkyBlock.
+
+- **Fire on mobs** leaves out the flames on burning mobs, players and other entities, so a burning boss stays
+  readable. Fire blocks, particles and the flames on your own screen ([above](#fire-overlay-performancefire))
+  are not touched.
+- **Your own name tag** shows your name in third person as the game draws other players' names. It stays away
+  from the character in the inventory, in first person, with the HUD hidden (F1), while you are invisible and
+  while something rides you.
+
+They use the experimental `RenderLimits.hideEntityFire()` and `showOwnName()`. The first clears one flag of an
+entity that is already prepared for drawing. The second lifts only vanilla's rule "not whoever the camera
+follows". A missing hook leaves vanilla drawing. **Fire on mobs** and **Own name tag** in `/sbu diagnostics` show
+their state.
+
+**Not verified live:** what Hypixel puts in your own tag (rank, level), and whether a pet or cosmetic counts as
+riding you and hides it. Optional playtest step `entity_looks`.
+## Frost overlay (`performance.frost`)
+
+Off by default. The game draws ice around the screen of a freezing player, on the Critter Safari in the Icy Biome, where it
+covers the edges you search for small critters. Turned on, the frost is gone.
+
+| Under `performance.frost.` | Default | Effect |
+| --- | --- | --- |
+| `opacity` | 0 | Keep 0 to 100% of the game's own strength. |
+| `where` | everywhere | `safari` keeps the frost as a warning on other islands. |
+
+Only the picture changes: you freeze as before, and our Cold readings stay. The strength is read once a tick; without the
+hook the game draws its frost (**Frost overlay** in `/sbu diagnostics`).
+
+Not verified yet: which other islands freeze the player this way. Glacite's cold may use it, so compare there.
+
 ## Player armor (performance.armor)
 
 Off by default. On busy islands, skip other players' chestplates, leggings and boots,
@@ -906,6 +939,23 @@ Switching worlds clears playback. Hold a tool in first person before checking
 **First-person held item** in `/sbu diagnostics`. Both optional hooks must
 have fired. A missing or failed hook leaves vanilla drawing in place.
 The Boolean `performance.held_item_available` reports the same health while enabled.
+
+## Still hand on updates (`performance.held_still`)
+
+On by default, no settings. Hypixel sends a tool again whenever its lore or a counter changes, and the
+game answers each time by lowering the hand and raising it again, as if you had changed items. On
+SkyBlock the new version now takes the old one's place without that dip, in both hands.
+
+| Update | Hand |
+| --- | --- |
+| Same SkyBlock ID and unique ID, whatever else changed (lore, name, counters, enchantments, glint) | stays still |
+| Item without a unique ID: only the lore changed | stays still |
+| Another ID, unique ID, item type, item model or stack size, or not a SkyBlock item | animates as usual |
+
+Drawing only. An update can still interrupt block breaking as in vanilla; this feature does not touch
+that. The swing from [Held item](#held-item-performanceheld_item) also goes on through such updates.
+Off SkyBlock and right after a warp the vanilla animation plays. If the hook is missing or fails it
+stays vanilla too: **Still held item** in `/sbu diagnostics`.
 
 ## Smooth teleport (`performance.smooth_teleport`)
 
@@ -1206,6 +1256,24 @@ looks right and whether Kuudra's Hollow needs darker fog too. A Nether-style Cri
 Isle would change across the whole sky. An overworld sky disc has its own colour,
 so only the horizon may change. Check Sodium and Iris on 26.4 with shaders. Only
 26.2 compatibility was inspected. Use the optional Crimson playtest step.
+
+## Less fog (`performance.air_fog`)
+
+Off by default. Moves the haze in the air farther away on the islands you list.
+
+| Under `performance.air_fog.` | Default | Effect |
+| --- | --- | --- |
+| `islands` | `crimson_isle` | Island ids or live modes separated by commas, or `all` |
+| `distance` | 256 | Blocks the air stays clear for, 96 to 512 |
+
+Only the haze moves, and only outwards. The fog at the edge of the render distance stays, so ground that is not
+loaded stays hidden. Blindness, darkness, water, lava and powder snow have fog of their own that this never touches,
+and a boss bar that asks for world fog keeps it. Dungeons, Kuudra's Hollow and unknown islands are never changed,
+also with `all`. Rain haze on a listed island moves too.
+
+The rule is `RenderLimits.clearAir(blocks)`, drawn by the optional `AirFogMixin`. Without it the game's fog stays.
+`/sbu diagnostics` shows **Air fog**. **Not verified yet:** the look on the Crimson Isle, Sodium and shader packs,
+which draw their own fog. Playtest step `slayer_view`.
 
 ## One room only (`RenderLimits.Local`)
 

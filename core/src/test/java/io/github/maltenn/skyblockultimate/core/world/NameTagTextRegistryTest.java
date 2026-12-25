@@ -45,6 +45,20 @@ class NameTagTextRegistryTest {
     }
 
     @Test
+    void hidingWinsWhoeverAskedFirst() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var registry = new NameTagTextRegistry(thread, (id, during, e) -> fail(e));
+        var text = Edit.text(List.of(new Span("one", 0, false)));
+        registry.add(Id.of("first"), t -> Optional.of(text));
+        registry.add(Id.of("second"), t -> Optional.of(Edit.text(t.spans())));
+        var hide = registry.add(Id.of("third"), t -> Optional.of(Edit.hide()));
+        assertTrue(registry.edit(tag).orElseThrow().hidden());
+        hide.close();
+        assertEquals(text, registry.edit(tag).orElseThrow());
+    }
+
+    @Test
     void validatesText() {
         assertThrows(IllegalArgumentException.class, () -> new Edit(true, tag.spans()));
         assertThrows(IllegalArgumentException.class, () -> Edit.text(List.of()));

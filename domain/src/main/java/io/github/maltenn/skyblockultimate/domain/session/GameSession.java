@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.domain.session;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.PayoutPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.DojoPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.LobbyPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.GuidePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.DungeonCopilotPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.StarlynPatterns;
@@ -33,6 +34,7 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.GameContext;
 import io.github.maltenn.skyblockultimate.api.feature.ServerChanged;
 import io.github.maltenn.skyblockultimate.api.feature.GameContextChanged;
+import io.github.maltenn.skyblockultimate.api.feature.GameContextLeaving;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
@@ -40,6 +42,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.HubPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.ClockPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.GummyPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.CenturyPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.FruitBowlPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.StonksPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.ServerHeartbeat;
@@ -200,6 +203,8 @@ public final class GameSession {
         patterns.observed("SkyHanni CompactJacobClaim.kt", PayoutPatterns.CLAIM_OPEN, PayoutPatterns.CLAIM_CONTEST,
                 PayoutPatterns.CLAIM_TICKET, PayoutPatterns.CLAIM_MEDAL, PayoutPatterns.CLAIM_BITS,
                 PayoutPatterns.CLAIM_BOOK, PayoutPatterns.CLAIM_OVERCLOCKER);
+        patterns.observed("SkyHanni CompactBingoChat.kt", PayoutPatterns.SKILL_UP, PayoutPatterns.SKYBLOCK_UP,
+                PayoutPatterns.COLLECTION_UP, PayoutPatterns.UNLOCK, PayoutPatterns.RECIPE);
         patterns.observed("SkyHanni CrystalNucleusChatFilter.kt", NucleusPatterns.PROFESSOR, NucleusPatterns.VAULT,
                 NucleusPatterns.EXPLORE, MetalPatterns.PICKUP);
         patterns.observed("SBO MessageHider.kt / ChatSettings.kt", PayoutPatterns.SPADE);
@@ -210,6 +215,8 @@ public final class GameSession {
         patterns.observed("SkyHanni HoppityCallWarning.kt hoppity.call.pickup.colorless", AbiphonePatterns.PICKUP);
         patterns.unverified(AbiphonePatterns.OTHER);
         patterns.observed("SkyHanni HoppityEggsManager.kt hoppity.visitor.accepted", HoppityEggPatterns.VISITOR);
+        patterns.observed("SkyHanni HoppityEggsManager.kt rabbit.found.new", HoppityEggPatterns.NEW);
+        patterns.observed("SkyHanni CFBarnManager.kt rabbit.crushed", HoppityEggPatterns.CRUSHED);
         patterns.observed("SkyHanni HoppityRabbitTheFishChecker.kt inventory.mealegg.name", HoppityEggPatterns.TITLE);
         patterns.observed("SkyHanni HoppityRabbitTheFishChecker.kt item.rabbitthefish", HoppityEggPatterns.FISH);
         patterns.observed("SkyHanni HoppityRabbitTheFishChecker.kt inventory.mealegg.continue", HoppityEggPatterns.FACTORY);
@@ -249,6 +256,12 @@ public final class GameSession {
         patterns.observed("SkyHanni FruitBowlFeatures.kt misc.fruit-bowl", FruitBowlPatterns.ASKED,
                 FruitBowlPatterns.DUPLICATE, FruitBowlPatterns.ADDED, FruitBowlPatterns.COMPLETE,
                 FruitBowlPatterns.MISSING, FruitBowlPatterns.NAMES);
+        patterns.observed("SkyHanni PresentWaypoints.kt event.lobby.waypoint.presents",
+                LobbyPatterns.ALL.toArray(TextPattern[]::new));
+        patterns.observed("SkyHanni CenturyPartyInvitation.kt misc.century-party-invitation", CenturyPatterns.MISSING,
+                CenturyPatterns.COLOR, CenturyPatterns.PLAYER);
+        patterns.observed("SkyHanni Year400Features.kt event.anniversary-celebration.400.team-finder",
+                CenturyPatterns.TEAM, CenturyPatterns.FULL);
         patterns.observed("SkyHanni EnchantedClockHelper.kt (names of the six boosts, from SkyHanni-REPO misc/EnchantedClock.json)", ClockPatterns.ACTIVITY);
         patterns.observed("SkyHanni EnchantedClockHelper.kt", ClockPatterns.USED, ClockPatterns.STATUS, ClockPatterns.COOLDOWN);
         patterns.observed("SkyHanni SackApi.kt", SackPatterns.ROW, SackPatterns.MORE);
@@ -431,6 +444,9 @@ public final class GameSession {
                 } else {
                     networkValues.clear(SkyblockValues.LIMBO);
                 }
+                String lobby = lobbyKind(newLocation);
+                if (lobby.isEmpty()) networkValues.clear(SkyblockValues.LOBBY);
+                else networkValues.set(SkyblockValues.LOBBY, lobby);
                 updateContext();
                 if (moved && context.onSkyblock()) {
                     guard(SIDEBAR, "sidebar", () -> sidebar.changeServer(newLocation.serverName()));
@@ -458,7 +474,7 @@ public final class GameSession {
                 } else if (!line.text().plain().startsWith(AlertCenter.CHAT_PREFIX)) {
                     // What the mod writes itself comes back here. A chat rule that writes the line it saw would
                     // otherwise start itself, forever and within one tick.
-                    chat.dispatch(line.text().plain());
+                    chat.dispatch(line.text().plain(), line.text().formatted());
                     if (onHypixel) {
                         kernel.events().post(new ChatReceived(line.text().plain(), line.hover()));
                     }
@@ -511,6 +527,12 @@ public final class GameSession {
                 // A fact type this version does not use yet (for example from a newer recording).
             }
         }
+    }
+
+    /** {@code bedwarslobby3} is a {@code bedwarslobby}. Empty outside lobbies. */
+    private static String lobbyKind(Facts.Location location) {
+        if (location.lobbyName() == null || "SKYBLOCK".equalsIgnoreCase(location.serverType())) return "";
+        return location.lobbyName().strip().toLowerCase(Locale.ROOT).replaceFirst("\\d+$", "");
     }
 
     /**
@@ -593,6 +615,7 @@ public final class GameSession {
             return;
         }
         GameContext previous = context;
+        kernel.events().post(new GameContextLeaving(previous));
         context = next;
         visiting = false;
         dropHeldTab();

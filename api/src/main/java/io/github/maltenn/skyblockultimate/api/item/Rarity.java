@@ -30,6 +30,22 @@ public enum Rarity {
         return rgb;
     }
 
+    /** The rarity a name in this colour code has ({@code '6'} is legendary); empty for other colours. */
+    public static Optional<Rarity> ofColour(char code) {
+        return Optional.ofNullable(switch (code) {
+            case 'f' -> COMMON;
+            case 'a' -> UNCOMMON;
+            case '9' -> RARE;
+            case '5' -> EPIC;
+            case '6' -> LEGENDARY;
+            case 'd' -> MYTHIC;
+            case 'b' -> DIVINE;
+            case 'c' -> SPECIAL;
+            case '4' -> ULTIMATE;
+            default -> null;
+        });
+    }
+
     /** {@code "VERY SPECIAL"} or {@code "very_special"} to the rarity. */
     public static Optional<Rarity> parse(String text) {
         try {

@@ -14,12 +14,16 @@ exe wai zee > combat.atoms
 combine exes with charminizer > combat.atoms
 bestiary next tier > combat.bestiary
 how many kills until bestiary maxed > combat.bestiary
+no rng meter drop selected > combat.slayer
 which dagger for blaze slayer > combat.blaze_daggers
 hellion shield > combat.blaze_daggers
+box around blaze slayer demons > combat.blaze_daggers
 blaze slayer pillar > combat.blaze_fire
 fire pits demonlord > combat.blaze_fire
 box around my slayer boss > combat.boss_highlight
 highlight slayer boss > combat.boss_highlight
+unclaimed boss collection rewards > combat.boss_rewards
+forgot to claim kuudra collection > combat.boss_rewards
 broodmother alive or dead > combat.broodmother
 spiders den nest stage > combat.broodmother
 cells alignment timer > combat.cells_alignment
@@ -73,6 +77,8 @@ kuudra health > combat.kuudra_health
 where is kuudra box > combat.kuudra_health
 kuudra key cost > combat.kuudra_keys
 how many kuudra keys can i craft > combat.kuudra_keys
+extreme focus mana party > combat.kuudra_mana
+end stone sword share > combat.kuudra_mana
 kuudra phase what to do > combat.kuudra_overview
 hide useless kuudra perks > combat.kuudra_perks
 toxic arrow poison low > combat.kuudra_poison
@@ -86,6 +92,7 @@ kuudra safe spots > combat.kuudra_spots
 ender pearl trajectory kuudra supply > combat.kuudra_spots
 kuudra supply waypoints > combat.kuudra_supplies
 supply crates > combat.kuudra_supplies
+kuudra supply times > combat.kuudra_supplies
 matriarch pearls > combat.matriarch
 heavy pearls belly of the beast > combat.matriarch
 healing melon > combat.melon
@@ -119,6 +126,9 @@ slayer kill time > combat.slayer_best
 mute enderman sounds > combat.slayer_cleanup
 annoying slayer sounds > combat.slayer_cleanup
 slayer particles > combat.slayer_cleanup
+transparent mobs slayer > combat.slayer_focus
+hide players slayer boss > combat.slayer_focus
+hide mob names slayer quest > combat.quest_cleanup
 xp to next slayer level > combat.slayer_level
 how many bosses until level 9 > combat.slayer_level
 slayer miniboss > combat.slayer_minibosses
@@ -138,6 +148,7 @@ necromancer summons health > combat.summons
 souls on the ground reaper scythe > combat.summons
 superior dragon alert > combat.superior_dragon
 which dragon spawned > combat.superior_dragon
+wolf slayer pups > combat.sven_pups
 spider slayer egg sacs > combat.tarantula
 tara boss invulnerable > combat.tarantula
 trevor trapper animal > combat.trevor
@@ -167,6 +178,15 @@ enderman hits > combat.enderman_sounds
 enderman minimum gap > combat.enderman_sounds
 keep in voidgloom fights > combat.enderman_sounds
 party outline colour > combat.player_tags
+huntaxe > combat.catch_ready
+when to place black hole > combat.catch_ready
+catch shard low hp > combat.catch_ready
+outline special zealot > combat.zealots
+chest zealot > combat.zealots
+golden ghoul respawn > combat.area_minibosses
+voidling extremist timer > combat.area_minibosses
+loot on the ground > combat.ground_loot
+price above dropped items > combat.ground_loot
 # from the usability round (#1375)
 how much hp does this mob have > combat.health
 how much damage per second > combat.damage

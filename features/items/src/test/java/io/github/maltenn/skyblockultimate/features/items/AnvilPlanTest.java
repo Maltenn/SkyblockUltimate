@@ -42,6 +42,22 @@ class AnvilPlanTest {
     }
 
     @Test
+    void topLevelsThatAreNeverCombinedAreAtTheirCap() {
+        for (String id : List.of("experience", "life_steal", "syphon", "dedication", "fortune", "ultimate_flowstate")) {
+            var step = AnvilPlan.plan(book(id, 3), book(id, 3), any -> OptionalInt.of(5)).steps().getFirst();
+            assertEquals(AT_CAP, step.kind(), id);
+            step = AnvilPlan.plan(book(id, 2), book(id, 2), any -> OptionalInt.of(5)).steps().getFirst();
+            assertEquals(UPGRADE, step.kind(), id);
+        }
+        check(book("first_strike", 4), book("first_strike", 4), AT_CAP, 4, "First Strike IV at max for books");
+        check(book("fire_aspect", 2), book("fire_aspect", 2), AT_CAP, 2, "Fire Aspect II at max for books");
+        check(book("feather_falling", 5), book("feather_falling", 5), AT_CAP, 5, "Feather Falling V at max for books");
+        check(book("feather_falling", 6), book("feather_falling", 6), UPGRADE, 7, "Feather Falling VI + VI → VII");
+        check(book("feather_falling", 10), book("feather_falling", 10), AT_CAP, 10, "Feather Falling X at max for books");
+        check(book("feast", 4), book("feast", 4), UPGRADE, 5, "Feast IV + IV → V");
+    }
+
+    @Test
     void specialKinds() {
         var wise = book("ultimate_wise", 4);
         check(wise, wise, UPGRADE, 5, "Ultimate Wise IV + IV → V");

@@ -36,4 +36,10 @@ public final class StashPatterns {
             "One or more " + KIND + " didn't fit in your inventory and were added to your \\k<kind> stash! Click here to pick them up!",
             "One or more items didn't fit in your inventory and were added to your item stash! Click here to pick them up!",
             "One or more materials didn't fit in your inventory and were added to your material stash! Click here to pick them up!");
+
+    /** One line per item when the stash is picked up. SkyHanni PlayerChatManager.kt has both examples. */
+    public static final TextPattern FROM = TextPattern.anchored("chat.stash.from", "From stash: ",
+            "From stash: (?<item>.+?)(?: x[\\d,]+)?",
+            "From stash: Pufferfish",
+            "From stash: Wheat");
 }

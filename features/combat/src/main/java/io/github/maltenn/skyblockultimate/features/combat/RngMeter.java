@@ -25,6 +25,11 @@ record RngMeter(String drop, String itemId, long xp, long goal, long gained, lon
         return new RngMeter(name, id, stored, required, gained, samples);
     }
 
+    /** Nothing is selected. What one boss gives is still known. */
+    RngMeter unselected() {
+        return new RngMeter("", "", xp, 0, gained, samples);
+    }
+
     RngMeter afterBoss(long stored, boolean baselineKnown) {
         // A reset, duplicate line or capped last kill isn't a measurement of XP per boss.
         boolean sample = baselineKnown && stored > xp && (goal == 0 || stored < goal);

@@ -5,17 +5,22 @@ import io.github.maltenn.skyblockultimate.core.setting.SettingsStore;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.features.performance.HeldItem;
 import io.github.maltenn.skyblockultimate.platform.render.HeldItemHook;
+import io.github.maltenn.skyblockultimate.platform.render.HeldStillHook;
 import java.util.List;
 import java.util.function.BiConsumer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.CameraType;
+import net.minecraft.client.player.FirstPersonHandsAndItems;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
@@ -25,11 +30,13 @@ record HeldItemGameTest(ClientGameTestContext context, TestSingleplayerContext w
                         SkyblockUltimateClient mod, BiConsumer<String, Boolean> check) {
     private static final Setting<Boolean> ENABLED = Setting.toggle("performance.held_item.enabled", false);
 
+    private static final Setting<Boolean> STILL = Setting.toggle("performance.held_still.enabled", true);
+
     void run() {
         var server = world.getServer();
         var previous = context.computeOnClient(c -> mod.session().location().orElseThrow());
         var settings = mod.kernel().settings();
-        var restore = context.computeOnClient(c -> List.of(save(settings, ENABLED), save(settings, HeldItem.SIZE),
+        var restore = context.computeOnClient(c -> List.of(save(settings, ENABLED), save(settings, STILL), save(settings, HeldItem.SIZE),
                 save(settings, HeldItem.SPEED), save(settings, HeldItem.STEADY), save(settings, HeldItem.ABILITY)));
         var screen = context.computeOnClient(c -> c.gui.screen());
         var mode = context.computeOnClient(c -> c.gameMode.getPlayerMode());
@@ -87,6 +94,15 @@ record HeldItemGameTest(ClientGameTestContext context, TestSingleplayerContext w
             before = draws();
             context.waitTicks(5);
             check.accept("held item transform withdrawn", draws() == before);
+            still(false);
+            give("a", 1);
+            check.accept("vanilla dips when a counter changes", give("a", 2) < .9f);
+            still(true);
+            long kept = context.computeOnClient(c -> HeldStillHook.kept());
+            check.accept("hand stays still when a counter changes", give("a", 3) == 1
+                    && context.computeOnClient(c -> HeldStillHook.available() && HeldStillHook.kept() > kept
+                    && c.player.getMainHandItem().get(DataComponents.LORE).lines().getFirst().getString().equals("Counter: 3")));
+            check.accept("another item of the same kind still dips", give("b", 3) < .9f);
         } finally {
             context.runOnClient(c -> {
                 c.options.keyAttack.setDown(false);
@@ -113,6 +129,45 @@ record HeldItemGameTest(ClientGameTestContext context, TestSingleplayerContext w
             mod.kernel().features().refresh();
         });
         context.waitTicks(12);
+    }
+
+    private void still(boolean on) {
+        context.runOnClient(c -> {
+            mod.kernel().settings().override(STILL, on);
+            mod.kernel().features().refresh();
+        });
+        context.waitTicks(5);
+    }
+
+    /** Puts this version of the tool in the hand and returns the lowest the hand went. */
+    private float give(String uuid, int counter) {
+        world.getServer().runOnServer(s -> {
+            var stack = SbuClientGameTest.skyblockItem(Items.DIAMOND_PICKAXE, "DIAMOND_PICKAXE", "Diamond Pickaxe",
+                    "Counter: " + counter);
+            CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> {
+                tag.putString("uuid", uuid);
+                tag.putInt("counter", counter);
+            });
+            s.getPlayerList().getPlayers().getFirst().setItemInHand(InteractionHand.MAIN_HAND, stack);
+        });
+        float lowest = 1;
+        for (int i = 0; i < 30; i++) {
+            context.waitTick();
+            lowest = Math.min(lowest, context.computeOnClient(c -> handHeight(c.player)));
+        }
+        return lowest;
+    }
+
+    private static float handHeight(LocalPlayer player) {
+        try {
+            var hands = LocalPlayer.class.getDeclaredField("firstPersonHandsAndItems");
+            hands.setAccessible(true);
+            var height = FirstPersonHandsAndItems.class.getDeclaredField("mainHandHeight");
+            height.setAccessible(true);
+            return height.getFloat(hands.get(player));
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
     }
 
     private long draws() {

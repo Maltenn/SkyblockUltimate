@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -38,8 +39,12 @@ class SlayerLevelsTest {
         // Tier V since patch 0.28, under its own name in the fight.
         var soul = SlayerLevels.Tier.parse("Packmaster Soul V");
         assertEquals(SlayerLevels.Tier.parse("Sven Packmaster V"), soul);
+        assertEquals(SlayerLevels.WOLF, soul.line());
         assertEquals(1500, soul.base());
         assertEquals(100_000, soul.cost());
+        assertFalse(SlayerLevels.WOLF.opens(5, 6));
+        assertTrue(SlayerLevels.WOLF.opens(5, 7));
+        assertTrue(SlayerLevels.VAMPIRE.opens(5, 1));
         assertNull(SlayerLevels.Tier.parse("Voidgloom Seraph V"));
         assertEquals(150, SlayerLevels.Tier.parse("Riftstalker Bloodfiend V").base());
         assertEquals(150_000, SlayerLevels.Tier.parse("Inferno Demonlord IV").cost());

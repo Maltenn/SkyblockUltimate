@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
 import io.github.maltenn.skyblockultimate.features.world.ButtonCatalog.Button;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
@@ -85,6 +86,16 @@ class RiftButtonsTest {
         return game.services().worldShapes().shapes().stream().filter(s -> s instanceof Shape.Label l
                 && l.argb() == RiftButtons.COLOR).map(s -> ((Shape.Label) s).text()).findFirst();
     }
+    private void page(String name, String lore) {
+        game.accept(new Facts.MenuOpened(1, GameText.of("Dreadfarm ➜ Enigma Souls"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(new SlotItem(1, "minecraft:player_head", null, 1, GameText.of(name),
+                List.of(GameText.of(lore))))));
+        game.accept(new Facts.MenuClosed(1));
+    }
+    private long souls() {
+        var at = RiftButtons.SOUL.getFirst().place();
+        return game.services().worldShapes().shapes().stream().filter(s -> s instanceof Shape.Beam beam && beam.base().equals(at)).count();
+    }
     private RiftButtons.View card() { return values.get(RiftButtons.VIEW).orElseThrow(); }
     private void equip(String id) {
         hand.set(new SkyblockItem(id, Optional.empty(), id, List.of(), 1, Optional.empty(), "", false,
@@ -147,6 +158,55 @@ class RiftButtonsTest {
         chat("SOUL! You unlocked an Enigma Soul!");
         assertTrue(values.get(RiftButtons.VIEW).isEmpty());
         assertTrue(label().isEmpty());
+    }
+
+    @Test
+    void theWayToTheSoulLeadsToTheButtonsFirst() {
+        Vec3 away = new Vec3(-44.5, 122, 69.5);
+        feet = away;
+        page("Enigma: Buttons", "✖ Not completed yet!");
+        pass(2);
+        assertEquals("Buttons Soul", values.get(EnigmaSouls.NEAREST).orElseThrow());
+        assertTrue(values.get(RiftButtons.VIEW).isEmpty(), "far away it is a soul like any other");
+        assertEquals(1, souls());
+        feet = b(1).stand();
+        pass(2);
+        pass(2);
+        for (int i = 1; i <= 4; i++) assertTrue(marked().contains(b(i).block()));
+        assertEquals(0, card().hit());
+        pass(2);
+        assertEquals(0, souls(), "it only counts with all buttons hit");
+        now += RiftButtons.LASTS;
+        game.ticks(60);
+        assertTrue(marked().isEmpty(), "ten minutes without a button");
+        assertEquals(1, souls());
+        feet = away;
+        pass(2);
+        pass(2);
+        feet = b(1).stand();
+        pass(2);
+        pass(2);
+        assertTrue(marked().contains(b(1).block()), "back again");
+        page("✔ Enigma: Buttons", "Completed!");
+        pass(2);
+        assertTrue(marked().isEmpty());
+        hit(1, 1);
+        assertTrue(marked().isEmpty(), "this profile has the soul");
+        assertEquals(1, hits.size());
+    }
+
+    @Test
+    void theSoulIsMarkedOnce() {
+        page("Enigma: Buttons", "✖ Not completed yet!");
+        hit(1, 1);
+        chat("You've hit all 56 wooden buttons!");
+        pass(2);
+        pass(2);
+        assertEquals("Buttons Soul", card().next());
+        assertEquals(1, souls());
+        settings.set(RiftButtons.MARKERS, false);
+        pass(2);
+        assertEquals(1, souls(), "then the soul guide marks it");
     }
 
     @Test
