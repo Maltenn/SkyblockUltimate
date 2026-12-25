@@ -1,0 +1,73 @@
+package io.github.maltenn.skyblockultimate.core.ui.page;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.ui.EditList;
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
+import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
+import io.github.maltenn.skyblockultimate.core.ui.RecordingPainter;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
+import io.github.maltenn.skyblockultimate.core.ui.input.Clipboard;
+import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
+import io.github.maltenn.skyblockultimate.core.ui.widget.*;
+import java.util.*;
+import org.junit.jupiter.api.Test;
+
+class IconSearchTest {
+    private final IconSearch search = new IconSearch(() -> Map.of("minecraft:compass", "Compass",
+            "minecraft:recovery_compass", "Recovery Compass", "ASPECT_OF_THE_END", "Aspect of the End",
+            "WISHING_COMPASS", "Wishing Compass", "minecraft:end_stone", "End Stone", "BEND", "Bend"));
+
+    private List<String> find(String typed) {
+        return search.find(typed).stream().map(IconSearch.Icon::id).toList();
+    }
+
+    @Test
+    void findsByWordsOfTheNameOrTheId() {
+        assertEquals(List.of("minecraft:compass", "WISHING_COMPASS", "minecraft:recovery_compass"), find("compass"));
+        assertEquals(find("compass"), find("minecraft:compass"));
+        assertEquals(List.of("ASPECT_OF_THE_END"), find("aspect end"));
+        assertEquals("minecraft:end_stone", find("end").getFirst());
+        assertEquals("BEND", find("end").getLast());
+        assertEquals(List.of(), find(" "));
+        assertEquals(List.of(), find("nothing"));
+    }
+
+    @Test
+    void resultsShowOnlyWhileTheFieldIsInUseAndOneClickTakesOne() {
+        var saved = new ArrayList<String>();
+        var page = new ListPage(new EditList() {
+            public String title() { return "Shortcuts"; }
+            public String hint() { return ""; }
+            public List<Entry> entries() {
+                String icon = saved.isEmpty() ? "minecraft:stone" : saved.getLast();
+                return List.of(new Entry("a", "Forge", "Sends /warp forge", "", true, 0, icon, true,
+                        List.of(new Field("icon", "Icon", Type.ICON, icon), new Field("label", "Name", Type.TEXT, "Forge"))));
+            }
+            public void set(String id, String field, String value) { saved.add(value); }
+            public void remove(String id) {}
+        }).icons(search);
+        var clock = new AnimationClock();
+        clock.setReducedMotion(true);
+        var root = new UiRoot(page, new UiContext(new FixedWidthMeasurer(5, 9), Themes.blocky(Themes.MODERN), clock, new Clipboard.Memory()));
+        root.resize(new Rect(0, 0, 480, 270));
+        root.render(new RecordingPainter());
+        int quiet = page.children().size();
+        var field = (TextField) page.control("icon");
+        root.focus(field);
+        field.setText("wishing");
+        root.render(new RecordingPainter());
+        assertEquals(quiet + 1, page.children().size());
+        var pick = page.children().get(page.children().indexOf(field) + 1);
+        assertEquals("Wishing Compass", pick.label());
+        assertTrue(pick.bounds().bottom() <= field.bounds().y(), "never over the fields");
+        var at = new PointerEvent(pick.bounds().x() + 5, pick.bounds().y() + 5, PointerEvent.LEFT, 0);
+        root.pointerDown(at);
+        root.pointerUp(at);
+        assertEquals("WISHING_COMPASS", saved.getLast());
+        assertSame(field, root.focused());
+        root.focus(page.control("label"));
+        assertEquals(quiet, page.children().size());
+    }
+}
