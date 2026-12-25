@@ -1467,7 +1467,7 @@ tracking other players’ goblins remain outside this feature.
 ## Fossil excavation profit (`mining.fossil_profit`)
 
 Each finished dig costs one Suspicious Scrap, including an empty result. The Excavator card appears
-after the first dig. It compares scrap spent with finds from `mining.scrap`, tracks fossils and dust,
+after the first dig. It compares scrap spent with finds from `mining.scrap`, tracks fossils and Fossil Essence,
 and shows session net, active-hour rate, average per dig, last result and profile best.
 A missing area name never prevents counting. Profile totals survive a session reset.
 
@@ -1479,12 +1479,13 @@ The bar, another header or a three-second timeout ends collection.
 **Settings** under `mining.fossil_profit.`
 
 - `scrap_price` defaults to buy. Sell uses sale proceeds and free waives the cost.
-  `dust_value` defaults to scrap at 1/500 per dust, using sell for free scrap. Choose none for zero.
+  `dust_value` defaults to scrap at 1/100 per Fossil Essence (Fossil Dust until 0.24.4), using sell for free scrap.
+  Researcher Beryl asks 100 for one. Choose none for zero.
   `powder_coins` values each Glacite Powder at 0 to 1,000 coins, initially zero.
 - `chat` shows one local line per dig. `hover_min` hides priced rewards below 20,000 coins by default.
   Fossils use market prices. Typed books use enchant prices. Missing prices show `?` and the
   net shows `+?`. Only known amounts enter the ledger, with no later repricing.
-  On Ironman, Stranded and Bingo rewards use NPC prices, and scrap and dust count on neither side.
+  On Ironman, Stranded and Bingo rewards use NPC prices, and scrap and essence count on neither side.
 - `fossil_alert` and `valuable_alert` give titles and sounds. A reward must exceed `valuable`
   (1,000,000 coins by default). `valuable_alert`, chat and `hud` start on, `fossil_alert` off (#1118). `only_center` starts off
   and restricts the card to the Fossil Research Center.
@@ -1500,7 +1501,7 @@ Fire `mining.fossil_profit_reset` to clear the session.
 
 ### Not verified yet
 
-- Capture header spacing, four-space rewards, the closing bar and dust/powder amounts including any symbols, plus signs or x suffixes.
+- Capture header spacing, four-space rewards, the closing bar and essence/powder amounts including any symbols, plus signs or x suffixes.
 - Check empty message variants and whether an empty result stands alone or follows a header.
 - Check the chisel and progress lore, their slots and update order on 26.x, and whether Start Excavator appears only before digging.
 - Check when scrap leaves the inventory and what chat shows on abandonment.
@@ -1510,7 +1511,7 @@ Fire `mining.fossil_profit_reset` to clear the session.
 ### Not done yet
 
 Abandoned digs incur no tracked cost. Bare books stay unpriced. The [Fossil solver](#fossil-solver-miningfossil_solver)
-is a feature of its own. No donation valuation, sidebar dust check, sack withdrawal, tooltip changes or powder stack overlays.
+is a feature of its own. No donation valuation, sidebar essence check, sack withdrawal, tooltip changes or powder stack overlays.
 The [Fossil Muncher](#fossil-muncher-miningfossil_muncher) has a separate daily tracker.
 
 

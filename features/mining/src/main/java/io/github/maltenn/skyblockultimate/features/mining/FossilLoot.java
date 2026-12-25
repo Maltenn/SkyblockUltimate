@@ -34,7 +34,8 @@ final class FossilLoot {
             long count = raw == null ? 1 : MiningTab.number(raw).orElse(0);
             if (count > 0 && count <= Integer.MAX_VALUE) {
                 String name = line.group("item").strip();
-                if (name.equalsIgnoreCase("Fossil Dust")) dust += count;
+                // Fossil Dust became Fossil Essence in SkyBlock 0.24.4.
+                if (name.equalsIgnoreCase("Fossil Essence") || name.equalsIgnoreCase("Fossil Dust")) dust += count;
                 else if (name.equalsIgnoreCase("Glacite Powder")) powder += count;
                 else items.merge(name, count, Long::sum);
             }

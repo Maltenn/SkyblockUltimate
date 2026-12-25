@@ -2144,8 +2144,8 @@ mining.fossil_charges_used	Charges used
 mining.fossil_cost	Price of the chisels and scrap
 mining.fossil_digs	Excavations this session
 mining.fossil_digs_total	Excavations in total
-mining.fossil_dust	Fossil Dust this session
-mining.fossil_dust_coins	Value of the Fossil Dust
+mining.fossil_dust	Fossil Essence this session
+mining.fossil_dust_coins	Value of the Fossil Essence
 mining.fossil_empty_digs	Excavations without loot
 mining.fossil_finds	Fossils this session
 mining.fossil_hidden	~The profit card is off

@@ -128,7 +128,7 @@ after it, shards `+`). `?` means nothing in it has a price. Amounts booked befor
 the total as they were. Gems, wood and shards are stored as counts, so their session follows the new prices.
 
 **Costs** nobody can pay at the market are left out where only NPC prices count: corpse keys, Nucleus keys
-and robot parts, and Suspicious Scrap, with Fossil Dust that is worth a share of it. Fishing never counts bait.
+and robot parts, and Suspicious Scrap, with Fossil Essence that is worth a share of it. Fishing never counts bait.
 
 ## Tooltips and slot overlays
 
