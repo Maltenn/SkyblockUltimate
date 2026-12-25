@@ -394,7 +394,8 @@ public final class CrimsonMinibosses implements Feature {
                     if (row.latest != row.earliest) window += "–" + duration(row.latest);
                     yield Ui.row(row.name, "in " + window, row.earliest <= display.remind ? Tone.WARNING : Tone.NEUTRAL);
                 }
-                case DUE -> Ui.row(row.name, "Probably alive", Tone.WARNING);
+                // Not a warning tone: it would hold the card up until somebody finds the boss.
+                case DUE -> Ui.row(row.name, "Probably alive", Tone.NEUTRAL);
                 case UNKNOWN -> Ui.row(row.name, "Not seen", Tone.NEUTRAL);
             });
         }
