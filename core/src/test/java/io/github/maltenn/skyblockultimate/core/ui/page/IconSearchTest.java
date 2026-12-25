@@ -35,6 +35,18 @@ class IconSearchTest {
     }
 
     @Test
+    void aLetterThatFitsEverythingDoesNotFreezeTheGame() {
+        var many = new HashMap<String, String>();
+        for (int i = 0; i < 7000; i++) many.put("ENCHANTED_DRAGON_HELMET_" + i, "Enchanted Dragon Helmet " + i);
+        var all = new IconSearch(() -> many);
+        assertEquals(12, all.find("helmet").size());
+        long start = System.nanoTime();
+        for (int i = 0; i < 30; i++) all.find("e");
+        // It took 150 ms for each letter on the client thread.
+        assertTrue(System.nanoTime() - start < 1_500_000_000L);
+    }
+
+    @Test
     void resultsShowOnlyWhileTheFieldIsInUseAndOneClickTakesOne() {
         var saved = new ArrayList<String>();
         var page = new ListPage(new EditList() {
