@@ -165,6 +165,12 @@ class RenderPlanTest {
     }
 
     @Test
+    void aHiddenPetTakesNoPlaceAmongTheNames() {
+        var seen = List.of(player(1, 20), floating(2, "[Lv99] Ammonite", 21, 71, false), floating(3, "Bank", 30, 71, false));
+        assertEquals(Set.of(1, 2), RenderPlan.hidden(seen, crowd(true, 1)));
+    }
+
+    @Test
     void yourPetStays() {
         // Beside you while somebody stands in it, and nearer to you than to them.
         var seen = List.of(player(1, 3), floating(2, "[Lv100] Ender Dragon", 3, 71, true),

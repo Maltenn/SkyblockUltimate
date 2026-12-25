@@ -72,6 +72,11 @@ export class Looks {
   result() {
     return Object.fromEntries([...this.best].map(([ref, b]) => [ref, b.look]));
   }
+
+  /** Whether this look comes from the Rift alone: it never replaces one an earlier recording gave. */
+  riftOnly(ref) {
+    return (this.best.get(ref)?.score ?? 100) < 100;
+  }
 }
 
 /** The npc and boss skins the quests name by ref: Map of ref to { type, name }. */
@@ -136,7 +141,7 @@ async function main() {
   }
   const old = o.out && existsSync(o.out) ? JSON.parse(readFileSync(o.out, 'utf8')) : dataset({});
   const found = Object.entries(looks.result()).filter(([ref]) => !wanted || wanted.has(ref));
-  const data = dataset({ ...old.skins, ...Object.fromEntries(found) });
+  const data = dataset({ ...old.skins, ...Object.fromEntries(found.filter(([ref]) => !old.skins[ref] || !looks.riftOnly(ref))) });
   if (unreadable) console.warn(`${unreadable} unreadable line(s) skipped`);
   if (looks.held.size) console.warn(`left out, may be players' names (--allow "Name" after a look in the game): ${[...looks.held].sort().join(', ')}`);
   for (const [ref, q] of wanted ?? []) {

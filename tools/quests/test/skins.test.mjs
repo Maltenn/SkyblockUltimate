@@ -83,6 +83,13 @@ test('from recordings to a data set the converter accepts', () => {
     writeFileSync(at('two.jsonl'), JSON.stringify(look('Bonzo', { boss: true })));
     tool('skins.mjs', '--out', at('skins.json'), at('two.jsonl')); // adds to the file
     assert.deepEqual(Object.keys(JSON.parse(readFileSync(at('skins.json'), 'utf8')).skins), ['bonzo', 'revenant_horror']);
+    // A recording made in the Rift alone does not replace the usual look.
+    writeFileSync(at('rift.jsonl'), [{ type: 'location', fact: { mode: 'rift' } }, look('Bonzo', { boss: true, skin: B }),
+      look('Shy Guy')].map((l) => JSON.stringify(l)).join('\n'));
+    tool('skins.mjs', '--out', at('skins.json'), at('rift.jsonl'));
+    const { skins } = JSON.parse(readFileSync(at('skins.json'), 'utf8'));
+    assert.equal(skins.bonzo.texture, A);
+    assert.ok(skins.shy_guy);
     const r = spawnSync('node', [join(ROOT, 'tools/quests/convert.mjs'), '--skins', at('skins.json'), join(ROOT, 'docs/progression/quest-template.csv')], { encoding: 'utf8' });
     assert.equal(r.status, 0, r.stderr);
     assert.ok(!r.stderr.includes('revenant_horror') && r.stderr.includes('(arachne)'), r.stderr);

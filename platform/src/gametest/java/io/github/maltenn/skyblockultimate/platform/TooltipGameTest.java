@@ -349,13 +349,13 @@ final class TooltipGameTest {
         install(service, "averages", averages);
     }
 
-    /** The Bazaar feed holds prices and order books together (since #861); the test has prices only. */
+    /** The Bazaar feed holds prices and order books together (since #861) with the time of the last rebuild; the test has prices only. */
     private static Object bazaarTable(Map<String, double[]> prices) {
         try {
             var type = Class.forName("io.github.maltenn.skyblockultimate.core.price.PriceTables$BazaarTable");
-            var make = type.getDeclaredConstructor(Map.class, Map.class);
+            var make = type.getDeclaredConstructor(Map.class, Map.class, java.util.Optional.class);
             make.setAccessible(true);
-            return make.newInstance(Map.copyOf(prices), Map.of());
+            return make.newInstance(Map.copyOf(prices), Map.of(), java.util.Optional.empty());
         } catch (ReflectiveOperationException e) {
             throw new AssertionError("The Bazaar table changed shape", e);
         }
