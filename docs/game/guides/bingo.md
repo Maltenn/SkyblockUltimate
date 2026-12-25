@@ -1,15 +1,17 @@
 # How to play Bingo: start fast, fill the card, spend the points
 
 > **Topic:** the monthly Bingo event: dates, rules, goals, the first hours, points, ranks, the shop and the special Bingos · **Area file:** [skills-collections-progression.md](../skills-collections-progression.md) (Profiles and game modes) · Related guides: [first-day.md](first-day.md), [events-calendar.md](events-calendar.md), [mining-chapters.md](mining-chapters.md), [crystal-hollows.md](crystal-hollows.md), [accessories.md](accessories.md)
-> **Checked:** 2026-12-24 · **Current as of:** patch 0.28 (2026-12-08). Its notes and those of 2026-12-15 never name Bingo, but they rebuilt the road to the Dwarven Mines. The last changes to Bingo itself are from **0.27.3** (2026-11-17) and **0.27.2** (2026-10-06).
-> **Fact-checked:** 2026-12-25, second reader
+> **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08). Its notes and those of 2026-12-15 never name Bingo, but they rebuilt the road to the Dwarven Mines. The last changes to Bingo itself are from **0.27.3** (2026-11-17) and **0.27.2** (2026-10-06).
+> **Fact-checked:** 2026-12-25, second reader; the same day a later run filled the missing eight cards, the third Extreme tools and Lucky Looter after 0.27.3
 > **Sources:**
-> - Hypixel's own card data: [`resources/skyblock/bingo`](https://api.hypixel.net/v2/resources/skyblock/bingo) (public, no key), read 2026-12-24. It still holds the finished December 2026 card with the community totals.
+> - Hypixel's own card data: [`resources/skyblock/bingo`](https://api.hypixel.net/v2/resources/skyblock/bingo) (public, no key), read 2026-12-24 and again 2026-12-25. It still holds the finished December 2026 card with the community totals.
 > - Minecraft Wiki (MCW): [Bingo](https://hypixelskyblock.minecraft.wiki/w/Bingo) (rev 899306), Bingo (NPC) (899062), [Tutorial:Bingo Guide](https://hypixelskyblock.minecraft.wiki/w/Tutorial:Bingo_Guide) (902972, 2026-12-21), Bingo/Events (663396), years 2026 (888356), 2025 (586688), 2024 (576988), 2023 (752199) and 2022 (744149), Alixer (879627), Bingo Pet (879946), Bingo Card (879942), Bingo Relic (899589), Spring Boots (902682), Book of Stats (899067), Fetchur (881193), Tasty Cheese (894155), Flint Skeleton (891855), Kat (901455), the pages of the ten special Bingo items (879934 to 880155), Bottle of Sand (902720), Personal Compactor 5000 (888091), Rock Pet (902105), Combat Merchant (897621), Dungeon Hub Race (888483), Golden Goblin (891900).
 > - Patch notes (MCW copies): [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (902630), [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (900593), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636), [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (864524), 0.27.1 (829692), 2026-04-30 (758471), 2026-03-31 (803312), 2025-07-01 (800986), 2024-10-15 (803240), 2023-11-28 (808523).
 > - Fandom: [Bingo](https://hypixel-skyblock.fandom.com/wiki/Bingo) (rev 623360, 2026-04-10), [Bingo/Events/2026](https://hypixel-skyblock.fandom.com/wiki/Bingo/Events/2026) (623142), [2025](https://hypixel-skyblock.fandom.com/wiki/Bingo/Events/2025) (586688), [2023](https://hypixel-skyblock.fandom.com/wiki/Bingo/Events/2023) (576989) and [2022](https://hypixel-skyblock.fandom.com/wiki/Bingo/Events/2022) (576990), used for the months and the exact point values on the card.
 > - Videos: `[a]` NotRedDead, [How to Bingo, December 2026](https://www.youtube.com/watch?v=c0QYif2KiM0) (2026-11-30); `[b]` AsheTheFox, [Bingo Guide, December 2026](https://www.youtube.com/watch?v=TVKne1Wh03Q) (2026-11-30); `[c]` Medua, [The PERFECT Bingo Start](https://www.youtube.com/watch?v=W6wJIUHtXws) (2024-02-29, old, used for the order only). **All from before 0.28.**
-> - Written guide: forum, [April 2025](https://hypixel.net/threads/bingo-guide-for-april-2025.5881355/). Data: [SkyHanni-REPO](https://github.com/hannibal002/SkyHanni-REPO) `constants/Bingo.json` (MIT, commit cf1cf3a, tips for the December 2026 card), [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) (MIT). Prices: sky.coflnet.com.
+> - Written guides on the forum: [December 2026](https://hypixel.net/threads/december-2026-bingo-guide.6176487/) (2026-11-28, edited 12-01), [July 2025 Extreme, day by day](https://hypixel.net/threads/july-extreme-bingo-day-by-day-guide.5942873/), [April 2025](https://hypixel.net/threads/bingo-guide-for-april-2025.5881355/).
+> - Drop chances after 0.27.3, MCW, read 2026-12-25 without revision ids: [Enderman](https://hypixelskyblock.minecraft.wiki/w/Enderman), [Graveyard Zombie](https://hypixelskyblock.minecraft.wiki/w/Graveyard_Zombie), [Goblin](https://hypixelskyblock.minecraft.wiki/w/Goblin).
+> - Data: [SkyHanni-REPO](https://github.com/hannibal002/SkyHanni-REPO) `constants/Bingo.json` (MIT, commit cf1cf3a, tips for the December 2026 card; its git history holds one card per month since January 2024), [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) (MIT). Prices: sky.coflnet.com.
 > - Lines marked *(ours)* are our own sums or advice.
 
 ## The short version
@@ -128,7 +130,7 @@ So a normal Bingo pays between about 90 and 160 points with a full card, and **1
 1. **Do one action for each community goal, then the personal diagonal.** Its four personal goals and the community goal in the middle pay a bonus of 10, twice that of any row or column.
 2. **Then take the row or column with no hard cell.** Each has four personal goals and one community goal. The wiki says hidden difficulties run from 1 to 5, and each line adds up to between 8 and 13, so a line with one very hard goal has easy neighbours.
 3. **Drop the line of the hardest goal.** One skipped cell costs its own point and up to two lines: 11 points, or 21 if it lies on the diagonal.
-4. **Go for a high place in one community goal, not in five.** Moving from "anyone" to the top 25% at tier V is only 3 points. Choose the one you farm anyway, for example Endermen while you need pearls, Lucky Looter and Combat XP.
+4. **Go for a high place in one community goal, not in five.** Moving from "anyone" to the top 25% at tier V is only 3 points. Choose the one you farm anyway, for example Goblins, which also feed Lucky Looter and Combat XP.
 
 **Example, the December card:**
 
@@ -144,34 +146,39 @@ Row 4 was the easiest full line and row 3 the next. Skipping only the Nucleus ru
 
 ## The goals that come back
 
-Counted over 26 normal cards *(ours: all the MCW lists for the 26th to the 43rd and the 54th to the 61st event, 2024 to December 2026)*.
-**Every one of them had at least one collection goal, most had three.**
+Counted over 34 normal cards *(ours: every one from January 2024 to December 2026, the 26th to the 61st event without the two special ones.
+MCW's lists for 26 of them, SkyHanni's monthly tips for August 2025 to March 2026; on the 26 both agree on how often each goal came)*.
+**Every one of them had at least one collection goal, 29 had three or four.**
 
 | Goal | On cards | What it asked | Quickest way |
 | --- | --- | --- | --- |
-| Skill Average | 16 | 14 (7 times), 17 (4), 10, 8 | Let it grow. Fill gaps with Enchanting, Alchemy, Carpentry, Hunting |
-| Fashionable | 14 | 15 armor sets (6 times), 7, 12, 4, 18 | See the list below |
-| Minion Machine | 14 | 15 or 25 unique (9 times), 60, 40, 100 | Woods to Tier IV, then every cheap Tier I and II |
-| Healthy | 13 | 500 (6 times), 250 to 1,250 | Growth V on all armor, Alixer, Ender Armor while in the End |
-| Meiser | 13 | 50,000 to 1,000,000 coins in the bank, once 3.5M | Bank before you spend. Fetchur alone brings 140,000 in seven days |
-| Collecting Data | 12 | Bestiary Milestone 3 or 5, once 6 | A few kills of many families, talk to Bramass first |
-| Pair Up! | 11 | 1, 3 or 5 pairs | Experimentation Table, needs Enchanting 10 `[c 3:50]`; play it daily |
-| Strongman | 11 | 120 or 140 Strength, up to 200 | Alixer, a strength reforge, Grandma Wolf Pet |
-| Pet Hoarder | 10 | 12 pets (5 times), 3, 9 | Bingo, Grandma Wolf, Silverfish, Rock, Bee, then egg pets: Chicken, Zombie, Horse, Jerry |
-| Slayer | 10 | Level 2 (5 times), up to 5 | Maddox is already in your phone. Wolves cost more Combat XP per boss since 0.28 |
-| Bedazzled | 9 | 12 unique accessories most often | **Since 0.27.3: 12, 17, 22 or 27.** The six Personal Compactors (one per skill plus Husbandry) are separate accessories, and Rank III hands you all of them |
-| Strange Eggs | 9 | A Golden Goblin | Throw Goblin Eggs: 2% each for the plain egg, 10% for a Blue one. Most cards want it from an egg. Since 0.27.3 more goblins drop them |
-| Rock Solid | 9 | Common, 3 times Uncommon Rock Pet | **New in 0.28:** Common for 500 coins from Old Man Limestone in the Golemforge. Uncommon: Kat, one Small Andesite Chunk from Old Man Duke in Slimehold, and **one real day** |
-| Warrior | 9 | Combat 10 or 20 | Mob types, then Endermen |
-| High Score! | 8 | 230 or 270 on Floor I, once 250 on Floor II | Needs Combat XV. Ask in the Party Finder |
-| Critical | 8 | 100% Crit Damage, twice 150% | Reforges and potions. The wiki's table says Crit Chance; every card says **Damage** |
+| Skill Average | 19 | 14 (9 times), 17 (5), 10, 8 | Let it grow. Fill gaps with Enchanting, Alchemy, Carpentry, Hunting |
+| Fashionable | 19 | 15 armor sets (7 times), 4, 7, 12, 18 | See the list below |
+| Minion Machine | 17 | 15 or 25 unique (11 times), 60, 40, 100 | Woods to Tier IV, then every cheap Tier I and II |
+| Healthy | 17 | 500 (6 times), 250 to 1,250 | Growth V on all armor, Alixer, Ender Armor while in the End |
+| Meiser | 16 | 50,000 to 1,000,000 coins in the bank, once 3.5M | Bank before you spend. Fetchur alone brings 140,000 in seven days |
+| Collecting Data | 17 | Bestiary Milestone 3 or 5, once 6 | A few kills of many families, talk to Bramass first |
+| Pair Up! | 15 | 1, 3 or 5 pairs | Experimentation Table, needs Enchanting 10 `[c 3:50]`; play it daily |
+| Strongman | 18 | 120 or 140 Strength (11 times), up to 200 | Alixer, a strength reforge, Grandma Wolf Pet |
+| Pet Hoarder | 15 | 12 pets on about half, else 3, 6 or 9 | Bingo, Grandma Wolf, Silverfish, Rock, Bee, then egg pets: Chicken, Zombie, Horse, Jerry |
+| Slayer | 14 | Level 2 (6 times), 3, up to 5 | Maddox is already in your phone. Wolves cost more Combat XP per boss since 0.28 |
+| Bedazzled | 12 | 7 or 12 unique accessories most often | **Since 0.27.3: 12, 17, 22 or 27.** The six Personal Compactors (one per skill plus Husbandry) are separate accessories, and Rank III hands you all of them |
+| Strange Eggs | 10 | A Golden Goblin | Throw Goblin Eggs: 2% each for the plain egg, 10% for a Blue one. Most cards want it from an egg. Since 0.27.3 more goblins drop them |
+| Rock Solid | 12 | Common, 3 times Uncommon, once Rare Rock Pet | **New in 0.28:** Common for 500 coins from Old Man Limestone in the Golemforge. Uncommon: Kat, one Small Andesite Chunk from Old Man Duke in Slimehold, and **one real day** |
+| Warrior | 10 | Combat 10, 18 or 20 | Mob types, then Endermen |
+| High Score! | 9 | 230 or 270 on Floor I, once 250 on Floor II | Needs Combat XV. Ask in the Party Finder |
+| Critical | 9 | 100% Crit Damage, twice 150% | Reforges and potions. The wiki's table says Crit Chance; every card says **Damage** |
 | Fairy Finder | 8 | 25 Fairy Souls, twice 10 | [fairy-souls.md](fairy-souls.md), Hub first |
-| Powder Collector | 8 | 25,000 or 50,000 Mithril Powder | Commissions, Fetchur, Puzzler, best in a 2x Powder event |
-| Diversity | 8 | 40 unique collections | One of everything you pass |
-| Carry-On, Experienced | 8 each | Small Backpack; Grand Experience Bottle | Craft as soon as the recipe opens |
-| Commission Master | 7 | 4, 8 or 15 | 4 a day keep the bonus, so begin early |
-| Trapper, Brewing IV, Runic mob, Piggy Bank, Lynx, Fetchur, Emerald Ring, Lapis or Angler Armor | 4 to 7 | One small action | Do them on the way. Angler Armor is sold by the Fishing Merchant |
-| Hard Worker, Exterminator, Podium Position, I Am Speed | 6 each | A Tier XI minion (once XII); 2,500 to 15,000 kills; a Bronze or Silver medal; 200 or 250 Speed | Pick the Tier XI minion on day one |
+| Powder Collector | 11 | 25,000 or 50,000 Mithril Powder | Commissions, Fetchur, Puzzler, best in a 2x Powder event |
+| Diversity | 9 | 40 unique collections | One of everything you pass |
+| Carry-On, Experienced | 10, 11 | Small Backpack, once Medium, once Large; Grand Experience Bottle, twice Titanic | Craft as soon as the recipe opens |
+| Commission Master | 8 | 4, 8 or 15 | 4 a day keep the bonus, so begin early |
+| New Savings | 9 | A Piggy Bank | 40 Enchanted Pork, recipe at 2,500 Raw Porkchop. Pig Minions from day one |
+| Love Is All Around | 9 | A Mediocre Ring of Love | Steps 1 to 3 of [Romero and Juliette](npc-quests.md#romero-and-juliette): a Yellow Rock, 15 Poppies (bring 16) and 64 Emeralds |
+| Sea Summoner, Emerald Treasure | 7 each | 30% Sea Creature Chance; an Emerald dungeon chest | Angler gear plus cakes and a beacon on another player's island; 230 points on Floor I, then buy the chest, within two days from Croesus |
+| A Lost Cause | 7 | Get the last hit on a Lost Adventurer | Any dungeon floor, the party may do the rest. Needs Combat XV |
+| Trapper, Brewing IV, Runic mob, Lynx, Fetchur, Emerald Ring, Lapis or Angler Armor | 4 to 8 | One small action | Do them on the way. Angler Armor is sold by the Fishing Merchant |
+| Hard Worker, Exterminator, Podium Position, I Am Speed | 6, 9, 8, 8 | A Tier XI minion (once XII); 2,500 to 15,000 kills; a Bronze or Silver medal; 200 or 250 Speed | Pick the Tier XI minion on day one |
 | Divan's Chance | 5 | A whole Nucleus run | HotM 4 and five crystals: [crystal-hollows.md](crystal-hollows.md). Go with others |
 
 **Collection goals are the long part.** Typical amounts on these cards: Cocoa Beans 185,000, Gold 72,500, Mushroom 40,000, Bone 47,500 to 60,000, Obsidian 25,000, Oak 100,000, Potato and Carrot 200,000, Rotten Flesh 47,500.
@@ -189,7 +196,20 @@ Counted over 26 normal cards *(ours: all the MCW lists for the 26th to the 43rd 
 **Cat, Lynx or Cheetah Talisman:** one, two or three different races at Guildford in the Dungeon Hub, all four time goals each. Choose **Anything without the way back**: only that setting allows Ender Pearls.
 Take about 32 pearls. Reach the finish once and throw a pearl just before you are sent back, so that it lands on the plate. Start the next run at once: it ends when the pearl lands `[a 2:44]`. The wiki describes the same trick.
 
-**Community goals seen most:** Skilled (a skill's XP), Operation: Ore, Lucky Looter, Agricultural Revolution, Enderman Slayer, Hunter, then Goblins, Sea Creatures, Crypts, Jacob's Tickets and Scavenger. A drop counts for Lucky Looter when its **base** chance is 1% or lower `[b 9:52]`.
+**Community goals seen most:** Skilled (a skill's XP, 24 of 34 cards), Lucky Looter (14), Operation: Ore (13), Enderman Slayer and Agricultural Revolution (11 each), Crypts and Scavenger (9), Jacob's Tickets (8), Hunter, Sea Creatures and Pet XP (7), Goblins (6).
+
+**Lucky Looter changed with 0.27.3, and most tips have not noticed.** A drop counts when its **base** chance is 1% or lower `[b 9:52]`. The Magic Find rework raised many drops above that line:
+
+| Mob | Drops | Before 0.27.3 | Now | Counts |
+| --- | --- | --- | --- | --- |
+| Enderman (The End) | each Ender Armor piece | 1% | 2.5% | **no longer** |
+| Graveyard Zombie (Hub) | Carrot, Potato | 1% each | 2.5% each | **no longer** |
+| Goblin (Dwarven Mines) | four Goblin Armor pieces | 0.3% each | 1% each | yes |
+| Goblin | Goblin Egg | not read | 1% | yes |
+
+So **Goblins are the best target we know**: five drops that count, and each kill also helps Goblin Slayer when that is on the card. The December forum guide says the same about Endermen; SkyHanni's tips still send you to them and to the graveyard.
+That the graveyard crops dropped out follows from their new chance *(ours)*; nobody has tested it on a card.
+Endermen keep only the Enchanted Ender Pearl (1%) and the pet. Without the Dwarven Mines, one such drop from anything is enough for your 4 points *(ours)*.
 
 ## Bingo Ranks
 
@@ -264,7 +284,7 @@ Hypixel announces them, usually only shortly before. They replace that month's n
 | 1st Extreme | Bingonimbus 2000 | Bingolibur | Combat Talisman | Bingo Lava Rod |
 | 2nd Extreme | Bingonimbus 2000 | Binghoe | Bingo Booster | Bingo Blaster |
 | 1st Secret | Combat Talisman | Bingonimbus 2000 | Bingolibur | Binghoe |
-| 3rd Extreme | Bingo Rod | Bingbow | not on the wiki | Binghoe |
+| 3rd Extreme | Bingo Rod | Bingbow | Bingonimbus 2000 | Binghoe |
 | 2nd Secret | Combat Talisman | Bingonimbus 2000 | Bingo Rift Talisman | Binghoe |
 
 - **Bingonimbus 2000:** Breaking Power 7, +1,500 Mining Speed, +100 Mining Fortune. **Do four easy goals first and mine afterwards.**
@@ -308,7 +328,7 @@ The NPC stays until about 11 January *(ours)*. **The card was not public on 24 D
 | 2026-04-30 | | The pet's boost also covers Heart of the Forest |
 | 2026-09-01 | 0.27.1 | Combat Talisman becomes Wisdom Talisman |
 | 2026-10-06 | 0.27.2 | Bingolibur and Binghoe grow with finished goals |
-| 2026-11-17 | 0.27.3 | Rank III gives every Personal Compactor; Bedazzled asks 12, 17, 22 or 27 |
+| 2026-11-17 | 0.27.3 | Rank III gives every Personal Compactor; Bedazzled asks 12, 17, 22 or 27; higher drop chances take Ender Armor and graveyard crops out of Lucky Looter |
 | 2026-12-08 | 0.28 | Nothing on Bingo itself, but see the section above |
 
 ## Traps
@@ -317,6 +337,7 @@ The NPC stays until about 11 January *(ours)*. **The card was not public on 24 D
 - **Bank before you die.** For *Meiser* the whole sum must lie in the bank at one moment, so save first and spend after.
 - ***Dirty Reforger* is no longer a purchase.** Until 0.28 the stone cost 100,000 coins. Now it is the **Bottle of Sand**: a craft at Sand IX that takes about 76,800 sand, then Mining 10 and 25,000 coins to apply. Older tips, SkyHanni's too, still name the Smithmonger. If the card has it, start Sand Minions in hour one, or leave the goal out *(ours)*.
 - ***Podium Position*:** take the first wheat, carrot or potato contest. Do not count on the last day.
+- **Do not farm Endermen or graveyard Zombies for *Lucky Looter*.** Since 0.27.3 their usual drops are too common to count.
 - **Nothing Soulbound can leave the profile.** Rare tradeable drops can, for example a Cake Soul.
 
 ## For the mod
@@ -325,6 +346,7 @@ The NPC stays until about 11 January *(ours)*. **The card was not public on 24 D
 - **Line advisor:** points per open line, the cheapest next line, and what a skipped goal costs. The point rules above are complete enough for that.
 - **"You have not contributed to Hunter yet"** is the single most useful line: five of them are worth 25 points.
 - The API's `id` is one below the event's number (60 is the 61st). `modifier` says NORMAL or the special mode, so nothing has to be guessed.
+- **Lucky Looter helper:** list the drops at 1% or below for the area you are in, from current drop tables. SkyHanni's fixed tip is wrong since 0.27.3.
 - **Do not reuse old goal texts blindly:** amounts moved in 0.27.3. Slot labels for card, done goals and placement are already in [game-state.md](../../game-state.md).
 
 ## Open questions
@@ -332,6 +354,6 @@ The NPC stays until about 11 January *(ours)*. **The card was not public on 24 D
 1. **Does a row or column need your own contribution to its community goal,** or only that the server reached tier I? The card says "complete all goals"; only the community diagonal names tier I. Contributing once makes it irrelevant.
 2. **The January 2027 card** and whether it is a normal one.
 3. **How long the seven chapters take on a Bingo profile.** No Bingo has been played since 0.28. The hours above are estimates.
-4. **Third Extreme Bingo, 12 goals:** which tool? The wiki's item pages do not say.
-5. **Bingolibur's Magic Find:** the wiki's stat box says 1 per goal, its history and Hypixel's notes say 2.5. We follow the notes.
-6. **Events 45 to 52** have no goal list on the wiki, so the count leaves them out.
+4. **Bingolibur's Magic Find:** the wiki's stat box says 1 per goal, its history and Hypixel's notes say 2.5. We follow the notes.
+
+Settled on 2026-12-25: the 12-goal tool of the third Extreme Bingo was the Bingonimbus 2000 (two July 2025 forum guides agree), and the 45th to 52nd events (August 2025 to March 2026) are now in the count.
