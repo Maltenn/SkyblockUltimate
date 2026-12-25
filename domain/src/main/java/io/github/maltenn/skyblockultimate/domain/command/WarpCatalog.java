@@ -9,6 +9,7 @@ import java.util.List;
  * warp names players type, checked on 2026-12-21 against the warp words in skysoft WarpAliases.kt, Skyblocker
  * Shortcuts.java and feesh ("warp springs" for Torrhus Springs), and on 2026-12-24 against the Fast Travel menu in
  * our recording 2026-12-14-menus ("golem", "moonglade"; it lists neither "gold" nor "galatea"). Island ids are ours (data/datasets/islands).
+ * The same words stand in features/world warps.csv and features/everyday warp_aliases.csv: WarpCatalogTest compares them.
  */
 record WarpCatalog(String warp, List<String> aliases, String island, String name, String requirement, boolean epic) {
     private static final String TRAVEL = """
@@ -28,24 +29,24 @@ record WarpCatalog(String warp, List<String> aliases, String island, String name
             farming_islands|The Farming Islands|desert|Cocoa 5
             farming_islands|The Farming Islands|trapper trap|Talbot, 100 pelts
             farming_islands|The Farming Islands|glowing moby|Moby, 64 Full Chum Bucket and 32 Glowing Mushroom
-            the_park|The Park|park|Charlie quest
+            the_park|The Park|park trees foraging|Charlie quest
             the_park|The Park|jungle|!Melancholic Viking, 70,000 coins
             the_park|The Park|howl howling_cave|!Soul of the Alpha or Howling Spirit
             galatea|Galatea|galatea moonglade|Visit once
             galatea|Galatea|murkwater murk loch|Mangrove Log 1
-            gold_mine|Golemforge|golem gold|Coal 6
-            deep_caverns|Deep Caverns|deep|Redstone 7
+            gold_mine|Golemforge|golem gold golemforge|Coal 6
+            deep_caverns|Deep Caverns|deep deeper|Redstone 7
             dwarven_mines|Dwarven Mines|dwarves mines dmines|Commission IV or Rusty
             dwarven_mines|Dwarven Mines|forge|Forge
             dwarven_mines|Dwarven Mines|basecamp base camp glacite tunnel tunnels gt|Base Camp
             crystal_hollows|Crystal Hollows|crystals hollows ch|Visit once
             crystal_hollows|Crystal Hollows|nucleus cn nuc|Commission VI or Rusty
             spiders_den|Spider's Den|spider spiders|Spider's Den
-            spiders_den|Spider's Den|top nest|!Broodmother
+            spiders_den|Spider's Den|top nest mound|!Broodmother
             spiders_den|Spider's Den|arachne|!Spider Tamer, 5,000 Spider Essence
             the_end|The End|end|The End
-            the_end|The End|drag dragons|Unstable Dragon, 250 Dragon Weight
-            the_end|The End|void|Enderman Slayer 4
+            the_end|The End|drag dragon dragons|Unstable Dragon, 250 Dragon Weight
+            the_end|The End|void sepulture|Enderman Slayer 4
             crimson_isle|Crimson Isle|isle crimson nether ci|Glowstone Dust 4
             crimson_isle|Crimson Isle|smold smoldering smoldering_tomb|Blaze Slayer 4
             crimson_isle|Crimson Isle|kuudra skull|Kuudra scroll
@@ -56,9 +57,10 @@ record WarpCatalog(String warp, List<String> aliases, String island, String name
             jerrys_workshop|Jerry's Workshop|jerry winter workshop|Winter only
             the_rift|The Rift|rift the_rift|The Rift
             backwater_bayou|Backwater Bayou|bayou backwater|Backwater Bayou
-            torrhus_canyon|Torrhus Canyon|torrhus|Torrhus Canyon
-            torrhus_canyon|Torrhus Canyon|springs|Torrhus Canyon
+            torrhus_canyon|Torrhus Canyon|torrhus canyon torrhus_canyon|Torrhus Canyon
+            torrhus_canyon|Torrhus Canyon|springs spring|Torrhus Canyon
             lotus_atoll|Lotus Atoll|lotus atoll|Lotus Atoll
+            safari|Safari|safari|Safari
             """;
 
     static List<WarpCatalog> merge(List<IslandInfo> islands) {

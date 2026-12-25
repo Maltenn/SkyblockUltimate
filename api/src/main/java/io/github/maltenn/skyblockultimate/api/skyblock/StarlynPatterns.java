@@ -64,7 +64,7 @@ public final class StarlynPatterns {
             A + "PERSONAL BEST! You've surpassed your previous record of 22,989 Fig logs collected in my Contest!");
     /** Source: SkyHanni CompactStarlynSisters.kt; OBSERVED */
     public static final TextPattern KEEP = TextPattern.of(CHAT + "keep", NPC + "Keep it up!$", A + "Keep it up!");
-    /** Source: SkyHanni ScoreboardPattern.kt; OBSERVED */
+    /** Source: SkyHanni 9.8.0 ScoreboardPattern.kt; OBSERVED */
     public static final TextPattern TIMER = TextPattern.of("sidebar.foraging.contest",
             "^(?<sister>Agatha|Miria)'s Contest (?<minutes>[0-9]{1,2})m(?<seconds>[0-5]?[0-9])s$",
             "Agatha's Contest 5m28s", "Miria's Contest 0m35s");

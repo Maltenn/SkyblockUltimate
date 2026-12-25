@@ -1377,12 +1377,9 @@ EHP (Health + Defense) are simple sums of flat stats. Neither models actual comb
 Options with equal scores sort by lower total cost, unknown last, then name.
 Missing or unknown modifiers start at zero. Pets and accessories are excluded.
 
-The bundled `data/items/reforges.tsv` was hand transcribed on 2026-12-18 from Fandom's
-[Reforging tables](https://hypixel-skyblock.fandom.com/wiki/Reforging),
-[stone stats](https://hypixel-skyblock.fandom.com/wiki/Module:Reforge/Data),
-[requirements](https://hypixel-skyblock.fandom.com/wiki/Reforge_Stones), individual stone
-pages and [Items and gear](game/items-gear.md). It covers the basic pools and selected
-stones including the existing valuation list. Fishing nets lack confirmed rows.
+The bundled `data/items/reforges.tsv` holds every reforge of NotEnoughUpdates-REPO (MIT): what it goes on, its
+stone, the Mining level in the stone's lore and the stats by rarity (`tools/recipes/build_reforges.py`). The wiki
+tables it replaced were behind the game: Calcified and Festive in our recordings have NEU's numbers.
 Application fees come from [`reforge_fees.tsv`](#estimated-value-parts-itemsvalue-issue), since NEU's
 current data has one flat fee per stone where the wiki still listed older fees per rarity.
 Special and Very Special use Mythic stats. Divine needs an explicit cell.

@@ -27,7 +27,8 @@ class ReforgeTableTest {
         var row = ReforgeTable.byModifier("fabled").orElseThrow();
         for (var rarity : List.of(Rarity.SPECIAL, Rarity.VERY_SPECIAL))
             assertEquals(ReforgeTable.stats(row, Rarity.MYTHIC), ReforgeTable.stats(row, rarity));
-        assertTrue(ReforgeTable.stats(row, Rarity.DIVINE).isEmpty());
+        assertEquals(java.util.Map.of("strength", 90.0, "crit_damage", 65.0),
+                ReforgeTable.stats(row, Rarity.DIVINE).orElseThrow());
         assertArrayEquals(new long[]{250,500,1000,2500,5000,10000,15000,25000,50000,0,0},
                 Arrays.stream(Rarity.values()).mapToLong(ReforgeTable::rollCost).toArray());
     }
@@ -38,5 +39,13 @@ class ReforgeTableTest {
         var warped = ReforgeTable.byModifier("warped").orElseThrow();
         assertFalse(ReforgeTable.valid(gauntlet).contains(warped));
         assertTrue(ReforgeTable.valid(ReforgeAdviceTest.item("ASPECT_OF_THE_END", "", "RARE SWORD")).contains(warped));
+    }
+
+    @Test void slayerWeaponsAreWeapons() {
+        var foil = ReforgeAdviceTest.item("SCORPION_FOIL", "", "EPIC SLAYER SWORD");
+        assertEquals("SLAYER SWORD", foil.type());
+        assertEquals(Set.of("sword"), ReforgeTable.classes(foil));
+        assertFalse(ReforgeTable.valid(foil).isEmpty());
+        assertTrue(UpgradeAudit.missing(foil).contains("Reforge"));
     }
 }

@@ -8,7 +8,7 @@ final class FilterPatterns {
     private FilterPatterns() {}
 
     // Level emblems are any of ~80 symbols and letters (Skyblocker Constants.LEVEL_EMBLEMS), some outside the BMP.
-    private static final String PLAYER = "(?:\\[\\d{1,4}\\] )?(?:[^\\s\\[\\]A-Za-z0-9_] )?(?:\\[[A-Z]+\\+*\\] )?\\w{1,16}(?: ♲)?";
+    private static final String PLAYER = "(?:\\[\\d{1,4}\\] )?(?:[^\\s\\[\\]A-Za-z0-9_] )?(?:\\[[A-Z]+\\+*\\] )?\\w{1,16}(?: [♲Ⓑ☀⚒ቾ])?";
     private static final String NUMBER = "\\d[\\d,]*";
     private static final String CLASS = "(?:Archer|Berserk|Healer|Mage|Tank)";
 
@@ -51,7 +51,7 @@ final class FilterPatterns {
     static final TextPattern LOGINS = TextPattern.of("chat.filter.logins", "(?:Friend|Guild) > \\w{1,16} (?:joined|left)\\.",
             "Friend > Someone joined.", "Guild > Someone left.");
     private static final String COMBO_COUNT = "(?:\\d++|\\d{1,3}(?:,\\d{3})++|\\d{1,3}(?:\\.\\d{3})++)";
-    /** Source: Skyblocker ComboFilter.java, SkyHanni GhostTracker.kt; OBSERVED */
+    /** Source: Recording 2026-12-14_09-51-05, Skyblocker ComboFilter.java, SkyHanni GhostTracker.kt; VERIFIED */
     static final TextPattern KILL_COMBO = TextPattern.of("chat.filter.kill_combo",
             "\\+" + COMBO_COUNT + " Kill Combo(?: .+)?"
                     + "|Your Kill Combo has expired! You reached a " + COMBO_COUNT + " Kill Combo!?",

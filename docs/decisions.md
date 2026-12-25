@@ -536,3 +536,8 @@ Marc's walkthrough 3 answers (design/overhaul/feedback-round5.md), built:
   insta-sell by default, sell order, NPC), client-side only.
 - **Scoreboard:** Overhaul gets a header and symbol rows, Lite the lighter label and value card,
   Classic the game's scoreboard.
+
+## 2026-12-24: secret locations are plain facts (Marc, #1369)
+
+Where a secret is belongs to Hypixel's rooms, so the mod ships the plain locations: room, kind and position, in our own format.
+No code and no recorded routes of other mods come with them. Rule 4 in CLAUDE.md stays as it is for everything else.

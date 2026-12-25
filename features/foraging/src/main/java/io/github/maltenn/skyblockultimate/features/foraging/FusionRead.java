@@ -19,6 +19,8 @@ final class FusionRead {
     record Plan(List<Input> inputs, Optional<Output> output) {}
 
     private static final Optional<Icon> NONE = Optional.empty();
+    /** Where Confirm Fusion shows what comes out. Source: SkyHanni FusionData.kt; OBSERVED */
+    private static final int OUTPUT_SLOT = 31;
 
     private final Function<TextPattern, Pattern> compiled;
     private final TitleMatch<Optional<Page>> title;
@@ -50,6 +52,14 @@ final class FusionRead {
         return item.slot() < menu.slots() && !item.itemId().endsWith("_pane") && !item.lore().isEmpty();
     }
 
+    /**
+     * The shards of a full page lie in the rows between the buttons (Search, Sort, page arrows). Source: our
+     * recordings of the Hunting Box; for the Fusion Box, which has the same pages, UNVERIFIED
+     */
+    private static boolean inPage(MenuItem item, Menu menu) {
+        return menu.slots() != 54 || item.slot() >= 9 && item.slot() < 45;
+    }
+
     private static OptionalLong count(MenuItem item, TextPattern pattern, PageMatchers lines) {
         for (String line : item.lore()) {
             var match = lines.of(pattern, line.strip());
@@ -64,11 +74,22 @@ final class FusionRead {
         return Optional.of(new Icon(item.slot(), match.group("name"), count(item, BoxPatterns.OWNED, lines)));
     }
 
+    /** Confirm Fusion names the shard in the first line. Source: SkyHanni ItemResolutionQuery.kt; OBSERVED */
+    private static Optional<Icon> input(MenuItem item, PageMatchers lines) {
+        var named = lines.of(FusionPatterns.RESULT, item.lore().getFirst().strip());
+        if (named == null || named.group("name").endsWith(" Family")) return icon(item, lines);
+        return Optional.of(new Icon(item.slot(), named.group("name"), count(item, BoxPatterns.OWNED, lines)));
+    }
+
     List<Icon> shards(Menu menu) {
-        if (kind(menu.title()).filter(p -> p.kind != Kind.CONFIRM).isEmpty()) return List.of();
+        var page = kind(menu.title()).filter(p -> p.kind != Kind.CONFIRM);
+        if (page.isEmpty()) return List.of();
+        boolean box = page.get().kind == Kind.BOX;
         var result = new ArrayList<Icon>();
         icons.begin();
-        for (var item : menu.items()) if (counts(item, menu)) icons.get(item).ifPresent(result::add);
+        for (var item : menu.items()) {
+            if (counts(item, menu) && (!box || inPage(item, menu))) icons.get(item).ifPresent(result::add);
+        }
         return List.copyOf(result);
     }
 
@@ -77,22 +98,26 @@ final class FusionRead {
         var inputs = new LinkedHashMap<String, Input>();
         var slots = new HashSet<Integer>();
         var results = new ArrayList<Output>();
+        Output shown = null;
         var lines = new PageMatchers(compiled);
         for (var item : menu.items()) {
             if (!counts(item, menu)) continue;
             var required = count(item, FusionPatterns.REQUIRED, lines);
             if (required.isPresent()) {
                 if (!slots.add(item.slot())) continue;
-                var icon = icon(item, lines);
+                var icon = input(item, lines);
                 if (slots.size() > 2 || icon.isEmpty() || required.getAsLong() == 0) return Optional.empty();
                 inputs.merge(icon.get().id(), new Input(icon.get(), required.getAsLong()),
                         (a, b) -> new Input(a.icon.owned.isPresent() ? a.icon : b.icon, a.required + b.required));
             } else {
                 var match = lines.of(FusionPatterns.RESULT, item.lore().getFirst().strip());
-                if (match != null) results.add(new Output(match.group("name"), match.group("fresh") != null));
+                if (match == null) continue;
+                var output = new Output(match.group("name"), match.group("fresh") != null);
+                results.add(output);
+                if (item.slot() == OUTPUT_SLOT) shown = output;
             }
         }
         return inputs.isEmpty() ? Optional.empty() : Optional.of(new Plan(List.copyOf(inputs.values()),
-                results.size() == 1 ? Optional.of(results.getFirst()) : Optional.empty()));
+                shown != null ? Optional.of(shown) : results.size() == 1 ? Optional.of(results.getFirst()) : Optional.empty()));
     }
 }

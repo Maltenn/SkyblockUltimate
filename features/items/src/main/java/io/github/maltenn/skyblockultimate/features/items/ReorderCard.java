@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 import java.util.OptionalDouble;
 
@@ -14,6 +15,11 @@ final class ReorderCard {
         return BigDecimal.valueOf(number).stripTrailingZeros().toPlainString();
     }
 
+    /** A market price: the price feed has more decimals than the game's one. */
+    static String market(double number) {
+        return decimal(BigDecimal.valueOf(number).setScale(1, RoundingMode.HALF_UP).doubleValue());
+    }
+
     static Element draw(CancelledOrder order, OptionalDouble market, boolean hint) {
         var price = order.price();
         return Ui.card(Ui.header(null, "Cancelled", Ui.chip(order.buy() ? "Buy" : "Sell", Tone.NEUTRAL)),
@@ -21,7 +27,7 @@ final class ReorderCard {
                         Ui.row("Amount", AmountPlan.number(order.amount())),
                         Ui.row("Unit price", price.isPresent() ? decimal(price.getAsDouble()) : "Unknown"),
                         Ui.row(order.buy() ? "Top order" : "Lowest offer",
-                                market.isPresent() ? decimal(market.getAsDouble()) : "Unknown",
+                                market.isPresent() ? market(market.getAsDouble()) : "Unknown",
                                 order.beaten(market) ? Tone.WARNING : Tone.NEUTRAL),
                         Ui.row("Total", price.isPresent() ? Format.coins(price.getAsDouble() * order.amount()) : "Unknown"),
                         hint ? Ui.hint("Tab in the sign fills it") : Element.EMPTY));

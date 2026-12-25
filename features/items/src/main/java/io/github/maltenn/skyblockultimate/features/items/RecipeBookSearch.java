@@ -16,7 +16,8 @@ final class RecipeBookSearch {
     private final List<Entry> mobs = new ArrayList<>();
     final ItemSources sources;
     private static final String MOB = "mob:";
-    private static final List<String> TIERS = List.of("Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic");
+    private static final List<String> TIERS = List.of("Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic",
+            "Divine", "Special", "Very Special");
 
     static RecipeBookSearch index(Recipes recipes, Prices prices) {
         if (cached == null || cached.recipes != recipes || cached.prices != prices
@@ -70,8 +71,12 @@ final class RecipeBookSearch {
         });
     }
 
-    private static String label(Prices prices, String key) {
+    /** The words the game shows for a price key: books, shards, pets and potions are not in its item list. */
+    static String label(Prices prices, String key) {
         int split = key.indexOf(';');
+        if (key.startsWith("POTION_") && split > 7 && key.substring(split + 1).matches("[1-9]\\d?"))
+            return ShoppingListBook.name(prices, key.substring(7, split)) + " "
+                    + Format.roman(Integer.parseInt(key.substring(split + 1))) + " Potion";
         if (split > 0 && !RecipeBook.petKey(key))
             return ShoppingListBook.name(prices, key.substring(0, split)) + " " + key.substring(split + 1);
         if (split > 0 && split == key.length() - 2) {
@@ -83,7 +88,7 @@ final class RecipeBookSearch {
             int end = key.lastIndexOf('_');
             if (end > 12) {
                 try {
-                    return ShoppingListBook.name(prices, key.substring(12, end)) + " "
+                    return ProductNames.enchantmentName(key.substring(12, end)) + " "
                             + Format.roman(Integer.parseInt(key.substring(end + 1))) + " Book";
                 } catch (NumberFormatException ignored) { /* Non-levelled item */ }
             }

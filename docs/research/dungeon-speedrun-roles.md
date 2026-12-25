@@ -66,14 +66,18 @@ Tank 1 and 2 / 1 / 1 / 1, Healer devices and levers.
 ## What we did not take
 
 - Glitches that skip doors, and anything that opens Blood in "zero seconds". Not ours to teach.
-- Ready-made secret routes. No list with a usable licence exists (Skyblocker's comes from a GPL project), so the route
-  goes from room to room and leaves the way inside a room to the player and to [room marks](../dungeons.md#room-marks-dungeonsroom_marks).
+- Ready-made secret **routes**. The recorded ones in the SecretRoutes mod are its authors' own work under GPL-3.0. Inside a room we use plain
+  secret places and [the player's own best way](../dungeons.md#the-way-from-secret-to-secret) (#1369).
 - Rooms nobody has opened are never named or guessed: the route uses only what the held map shows.
 
 ## Other mods
 
 Read on 2026-12-24 for this: Odin (925f086) and Skyblocker (a82a6ab) in source, SkyHanni, SBO, SkyOcean and Skysoft through [docs/mods](../mods/).
 They have maps, door marks, a Blood timer, leap menus and terminal helpers. We found no role choice and no route by role in any of them.
+
+Inside a room (2026-12-24, #1369): SkyHanni has no secret places, only a guide for the Secret Tracker item. Skyblocker, Skytils,
+DungeonRoomsMod and others mark places. SecretRoutes shows recorded routes one secret at a time, with warp, pearl, superboom and stonk
+spots, and picks the nearest of several routes. We took over that idea of one stretch at a time.
 
 ## Sources
 
