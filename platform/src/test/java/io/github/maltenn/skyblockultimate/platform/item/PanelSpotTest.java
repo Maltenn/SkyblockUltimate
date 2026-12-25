@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform.item;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -87,6 +88,19 @@ class PanelSpotTest {
         assertEquals(new Rect(2, 200, 144, 68), room.left());
         assertEquals(new Rect(2, 200, 144, 300), room.place(new Size(144, 300), 242, 24, Rect.EMPTY,
                 List.of(rail.occupied(), preview, search), null, 0, 0));
+    }
+
+    @Test void theHeightLimitIsThatOfTheSideThePanelTakes() {
+        Rect frame = frame(new int[] {480, 270});
+        var room = PanelRoom.measure(frame, 480, 270, MenuButtonsLayout.EMPTY, Rect.EMPTY, null);
+        for (float natural : new float[] {80, 140, 300}) {
+            Rect side = room.side(natural);
+            assertEquals(side.height(), room.maxHeight(natural));
+            var size = new Size(Math.min(natural, side.width()), side.height());
+            Rect at = room.place(size, natural, 0, Rect.EMPTY, List.of(), null, 0, 0);
+            assertNotNull(at);
+            assertTrue(at.y() >= 0 && at.bottom() <= 270 && !at.intersects(frame), at.toString());
+        }
     }
 
     @Test void heldPanelsYieldToAPreviewAndTinyScreensHaveNoRoom() {
