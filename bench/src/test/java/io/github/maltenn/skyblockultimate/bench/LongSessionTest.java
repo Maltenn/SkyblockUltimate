@@ -14,12 +14,15 @@ class LongSessionTest {
     private static final int QUARTER_OF_AN_HOUR = 18_000;
     /** A list that gains one text of 100 characters each second keeps about 0.2 MB in that time. */
     private static final double MAY_GROW_MB = 3;
+    /** The game with every feature, its recipes and the ways of one island. It hardly depends on the machine. */
+    private static final double MAY_KEEP_MB = 32;
 
     @TempDir
     Path folder;
 
     @Test
     void memoryStaysFlatAndNothingFails() {
+        double alone = LongSession.used();
         var session = new LongSession(folder, Bench.modules().toArray(ModuleDescriptor[]::new));
         session.play(QUARTER_OF_AN_HOUR);
         double first = session.kept();
@@ -28,6 +31,8 @@ class LongSessionTest {
         assertEquals(List.of(), session.game().errors().stream().distinct().toList());
         assertTrue(second - first < MAY_GROW_MB, "kept " + first + " MB, then " + second + " MB: something grows; see"
                 + " which class with ./gradlew :bench:longSession (docs/testing.md)");
-        System.out.println("kept " + first + " MB, then " + second + " MB");
+        // Less when another test in this JVM has loaded the bundled lists already.
+        assertTrue(second - alone < MAY_KEEP_MB, "the mod keeps " + (second - alone) + " MB (docs/own-cost.md)");
+        System.out.println("kept " + first + " MB, then " + second + " MB, " + alone + " MB of it before the game");
     }
 }
