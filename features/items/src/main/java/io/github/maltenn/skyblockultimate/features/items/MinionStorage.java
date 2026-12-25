@@ -312,6 +312,20 @@ public final class MinionStorage implements Feature {
                 room ? OptionalDouble.of(hourly * share) : OptionalDouble.empty(), upgrades));
     }
 
+    /** An Enchanted Lava Bucket never burns out and adds 25% of the tier's own speed (its item lore). */
+    private Optional<MinionStorageCard.Fuel> fuel(MinionTable.Minion minion, OptionalDouble coinsPerHour, double seconds,
+                                                  boolean turbo) {
+        if (!settings.get(PAYBACK) || coinsPerHour.orElse(0) <= 0 || prices.valuation() == Valuation.NPC
+                || minion.name().equals("Inferno Minion") || !MinionStorageReading.noFuel(menu)) return Optional.empty();
+        double cost = prices.bazaarBuy("ENCHANTED_LAVA_BUCKET").orElse(0);
+        if (cost <= 0) return Optional.empty();
+        double share = Math.min(1, seconds / minion.stats(reading.tier()).time().orElse(seconds));
+        double perDay = 24 * 0.25 * share * coinsPerHour.getAsDouble() / (turbo ? 2 : 1);
+        // A bucket that needs more than a year is no advice.
+        return perDay > 0 && cost / perDay <= 365 ? Optional.of(new MinionStorageCard.Fuel(perDay, cost / perDay))
+                : Optional.empty();
+    }
+
     private void refreshChest() {
         if (settings.get(PANEL)) {
             show(MinionStorageCard.chest(chest, XpRates.estimateWith(chest.stored(), this::rate)));
@@ -412,7 +426,8 @@ public final class MinionStorage implements Feature {
             show(MinionStorageCard.panel(shown, estimate, output, mainRate.filter(this::hourly), units,
                     turbo, new MinionStorageCard.Around(product.filter(id -> stored.isEmpty())
                             .map(id -> ShoppingListBook.name(prices, id)), plain, beside, chests.unread(now),
-                            mainRate.isEmpty(), mainItems, next)));
+                            mainRate.isEmpty(), mainItems, next,
+                            table.flatMap(m -> fuel(m, output.coinsPerHour(), shown.actionSeconds().orElse(0), turbo)))));
         }
         hover(MinionStorageReading::storageId);
         if (reading.full()) {

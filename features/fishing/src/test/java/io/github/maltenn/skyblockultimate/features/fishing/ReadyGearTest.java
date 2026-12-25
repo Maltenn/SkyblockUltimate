@@ -126,6 +126,41 @@ class ReadyGearTest {
     }
 
     @Test
+    void hunterArmorCatchesNoSeaCreatures() {
+        held.set(PLAIN_ROD);
+        var helmet = values.publish(ARMOR_HELMET);
+        var boots = values.publish(ARMOR_BOOTS);
+        helmet.set(item("SILVER_HUNTER_HELMET", "", "Tiered Bonus: Peace Treaty (0/2)"));
+        boots.set(item("SILVER_HUNTER_BOOTS", "", "Tiered Bonus: Peace Treaty (0/2)"));
+        cast("lava");
+        warp("lotus_atoll");
+        cast("water");
+        assertEquals(0, said("no sea creatures"), "the right armor for trophies");
+        warp("hub");
+        cast("water");
+        assertEquals(1, said("Hunter Armor: no sea creatures"));
+        assertTrue(game.hovers().contains("Take off all but one piece of Hunter Armor"), game.hovers().toString());
+        assertEquals("peace_treaty", values.get(ReadyCheck.ISSUES).orElseThrow());
+        cast("water");
+        warp("backwater_bayou");
+        cast("water");
+        assertEquals(1, said("no sea creatures"), "said once, also after a warp");
+        warp("crimson_isle");
+        chat("\uE02A TROPHY FISH! You caught a Lavahorse BRONZE!");
+        warp("hub");
+        cast("water");
+        assertEquals(2, said("no sea creatures"), "after more trophies it is worth a word again");
+        boots.set(item("BRONZE_HUNTER_BOOTS", "", "Tiered Bonus: Peace Treaty (0/2)"));
+        now = now.plusSeconds(13 * 3600);
+        cast("water");
+        assertTrue(values.get(ReadyCheck.READY).orElseThrow(), "one piece of each set");
+        boots.set(item("SILVER_HUNTER_BOOTS", "", "Tiered Bonus: Peace Treaty (0/2)"));
+        game.kernel().settings().set(ReadyCheck.HUNTER_ARMOR, false);
+        cast("water");
+        assertEquals(2, said("no sea creatures"));
+    }
+
+    @Test
     void anOldHuntIsOver() {
         chat("\uE02A TROPHY FISH! You caught a Lavahorse BRONZE!");
         now = now.plusSeconds(4 * 3600);

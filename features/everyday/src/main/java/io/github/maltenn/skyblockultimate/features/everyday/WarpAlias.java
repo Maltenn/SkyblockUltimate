@@ -74,12 +74,12 @@ public final class WarpAlias implements Feature, CommandAliases.Provider {
             asked = null;
             if (clock.millis() - askedAt > ANSWER_MILLIS || !settings.get(LOCKED)) return ChatFilter.Decision.KEEP;
             answered = true;
-            return ChatFilter.Decision.replace(scroll.line(prices.valueOf(scroll.itemId())));
+            return ChatFilter.Decision.replace(scroll.line(prices));
         }));
         // Where chat lines cannot be replaced, say it after the server's line as before.
         context.own(context.service(ChatPatterns.class).on(context.featureId(), WarpScrolls.REFUSED, _ -> {
             if (!answered && asked != null && clock.millis() - askedAt <= ANSWER_MILLIS && settings.get(LOCKED)) {
-                alerts.chat(asked.line(prices.valueOf(asked.itemId())));
+                alerts.chat(asked.line(prices));
             }
             answered = false;
             asked = null;

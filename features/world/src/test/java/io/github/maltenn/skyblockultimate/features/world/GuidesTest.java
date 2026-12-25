@@ -263,6 +263,111 @@ class GuidesTest {
         assertEquals(0, marks());
     }
 
+    private void sidebar(String... lines) {
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), Arrays.stream(lines).map(GameText::of).toList()));
+    }
+
+    @Test
+    void aSlayerQuestTicksItsStepsOff() {
+        type("first slayer");
+        assertEquals("Get the Undead Sword", step());
+        chat("[NPC] Bartender: Hello!");
+        assertEquals("Talk to Maddox", step());
+        assertEquals(1, marks());
+        menu("Slayer");
+        assertEquals("Start Revenant Horror I", step());
+        chat("Bob:   SLAYER QUEST STARTED!");
+        assertEquals("Start Revenant Horror I", step());
+        chat("  SLAYER QUEST STARTED!");
+        assertEquals("Kill zombies", step());
+        sidebar("Slayer Quest", "Revenant Horror I", "50/100 Combat XP");
+        assertEquals("Kill zombies", step());
+        sidebar("Slayer Quest", "Revenant Horror I", "Slay the boss!");
+        assertEquals("Kill the boss", step());
+        warp("hub", 1);
+        assertEquals("Kill the boss", step());
+        chat("  SLAYER QUEST COMPLETE!");
+        assertEquals("Reach Combat V", step());
+        chat("  SLAYER QUEST COMPLETE!");
+        assertEquals("Reach Combat V", step());
+    }
+
+    @Test
+    void aBossThatDiesAtOnceIsNotWaitedFor() {
+        type("first slayer");
+        chat("[NPC] Bartender: Hello!");
+        menu("Slayer");
+        chat("  SLAYER QUEST STARTED!");
+        assertEquals("Kill zombies", step());
+        sidebar("Slayer Quest", "Revenant Horror I", "Boss slain!");
+        chat("  NICE! SLAYER BOSS SLAIN!");
+        assertEquals("Reach Combat V", step());
+    }
+
+    @Test
+    void theZoneACharmOpensEndsItsStep() {
+        warp("rift", 1);
+        type("the rift's timecharms");
+        next(3);
+        assertEquals("Place it in the Gallery", step());
+        sidebar("ф Wyld Woods");
+        assertEquals("Place it in the Gallery", step());
+        sidebar("ф West Village");
+        assertEquals("Buy Mirrored", step());
+        next(1);
+        sidebar("ф Village Plaza");
+        assertEquals("Buy SkyBlock Citizen", step());
+    }
+
+    @Test
+    void kuudraEndsWithTheGamesOwnLine() {
+        type("your first kuudra run");
+        next(3);
+        assertEquals("Enter the arena", step());
+        warp("kuudra", 1);
+        assertEquals("Become a Specialist", step());
+        chat("KUUDRA DOWN!");
+        assertEquals("Become a Specialist", step());
+        next(3);
+        chat("Bob: KUUDRA DOWN!");
+        assertEquals("Beat Kuudra", step());
+        chat("  KUUDRA DOWN!");
+        assertEquals("Open your free chest", step());
+    }
+
+    @Test
+    void dianaWaitsForTheRitualAndCountsBurrows() {
+        type("your first diana event");
+        assertEquals("Wait for the ritual", step());
+        var perk = values.publish(io.github.maltenn.skyblockultimate.api.value.ValueKey.of(
+                "mayor.perk." + Guides.RITUAL + ".active", Boolean.class));
+        perk.set(false);
+        assertEquals("Wait for the ritual", step());
+        perk.set(true);
+        assertEquals("Go to Diana", step());
+        next(3);
+        assertEquals("Dig your first burrow", step());
+        chat("You dug out a Griffin Burrow! (1/4)");
+        assertEquals("Follow the arrow", step());
+        chat("You dug out a Griffin Burrow! (2/4)");
+        assertEquals("Follow the arrow", step());
+        chat("Oi! You dug out a Minos Hunter!");
+        assertEquals("Finish the chain", step());
+        chat("You finished the Griffin Burrow chain! (4/4)");
+        assertEquals("Sell Griffin Feathers", step());
+        perk.close();
+    }
+
+    @Test
+    void aSpotOfOurOwnNotesIsLedTo() {
+        tab("Info", "Area: Hub", "Skills:", " Combat 20: 50%");
+        type("your first dungeon");
+        assertEquals("Go to the Dungeon Hub", step());
+        assertEquals("Dungeon Hub portal", card().orElseThrow().place());
+        assertNotNull(card().orElseThrow().metres());
+        assertEquals(1, marks());
+    }
+
     // The list.
 
     private ItemPages pages() { return screen.pages().orElseThrow(); }

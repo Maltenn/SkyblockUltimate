@@ -18,6 +18,11 @@ final class FactionQuestBook {
     private final LineMatcher quest = new LineMatcher(FactionQuestPatterns.QUEST);
     KeyFaction faction;
     long today;
+    /** Pomtair, a Barbarian, takes one Enchanted Bone Meal a day. */
+    static final long POMTAIR = 50;
+    boolean pomtair;
+
+    boolean pomtairLeft() { return faction == KeyFaction.BARBARIAN && !pomtair; }
 
     Long rep() { return reputation.get(faction); }
     long best() {
@@ -83,6 +88,7 @@ final class FactionQuestBook {
             runs.clear();
             kills.clear();
             today = 0;
+            pomtair = false;
             quests.clear();
             unchecked.clear();
             confirmedAmounts.clear();
@@ -183,6 +189,7 @@ final class FactionQuestBook {
         reputation.forEach((side, value) -> out.append("\nrep ").append(side).append(' ').append(value.longValue()));
         for (var tier : runs) out.append("\nrun ").append(tier);
         for (var boss : kills) out.append("\nkill ").append(boss);
+        if (pomtair) out.append("\nerrand POMTAIR");
         for (var q : quests.values()) {
             out.append("\nquest ").append(q.category()).append(' ').append(q.amount()).append(' ').append(q.progress())
                     .append(' ').append(q.state()).append(' ').append(confirmedAmounts.contains(q.name()))
@@ -205,6 +212,7 @@ final class FactionQuestBook {
                     case "rep" -> book.reputation.put(KeyFaction.valueOf(p[1]), Long.valueOf(p[2]));
                     case "run" -> book.runs.add(KeyTier.valueOf(p[1]));
                     case "kill" -> book.kills.add(CrimsonBoss.valueOf(p[1]));
+                    case "errand" -> book.pomtair |= p[1].equals("POMTAIR");
                     case "quest" -> {
                         var q = new FactionQuest(FactionQuest.Category.valueOf(p[1]), p[6], Integer.parseInt(p[2]),
                                 Integer.parseInt(p[3]), FactionQuest.State.valueOf(p[4]));

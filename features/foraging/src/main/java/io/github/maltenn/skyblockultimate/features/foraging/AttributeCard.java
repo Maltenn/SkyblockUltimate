@@ -93,6 +93,7 @@ final class AttributeCard {
             }
             if (e.toMax() > 0) lines.add(Ui.row("Max", e.toMax() + purchase(row.buyMax(), row.costMax())));
         }
+        if (!e.maxed() && row.hunting() > 0) lines.add(Ui.row("Needs", "Hunting " + row.hunting(), Tone.WARNING));
         if (row.ordered() > 0) lines.add(Ui.row("On order", number(row.ordered())));
         if (row.unit() > 0) lines.add(Ui.row("Price", number(Math.round(row.unit())) + " coins each"));
         if (off(row)) lines.add(Ui.chip("Switched off", Tone.WARNING));

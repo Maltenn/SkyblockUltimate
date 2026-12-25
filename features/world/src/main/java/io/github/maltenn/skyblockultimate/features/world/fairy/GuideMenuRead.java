@@ -7,25 +7,27 @@ import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.stream.Collectors;
 
-record GuideMenuRead(Map<String, Count> counts, int skipped) {
+/** @param other the souls found that belong to no island; there once the whole guide is */
+record GuideMenuRead(Map<String, Count> counts, int skipped, OptionalInt other) {
     record Count(int found, int total) {}
 
-    /** The names Hypixel gave these islands, as in SkyHanni's IslandType. */
+    /** The names Hypixel gave these islands, as in SkyHanni's IslandType, and since 0.28 as the live guide writes them. */
     private static final Map<String, String> NAMES = Map.ofEntries(
             Map.entry("Hub", "hub"), Map.entry("The Park", "foraging_1"),
-            Map.entry("The Farming Islands", "farming_1"), Map.entry("Gold Mine", "mining_1"),
+            Map.entry("The Farming Islands", "farming_1"), Map.entry("Golemforge", "mining_1"),
             Map.entry("Deep Caverns", "mining_2"), Map.entry("Dwarven Mines", "mining_3"),
             Map.entry("Spider's Den", "combat_1"), Map.entry("The End", "combat_3"),
             Map.entry("Crimson Isle", "crimson_isle"), Map.entry("Dungeon Hub", "dungeon_hub"),
             Map.entry("Jerry's Workshop", "winter"), Map.entry("The Rift", "rift"),
             Map.entry("Moonglade Marsh", "foraging_2"), Map.entry("Torrhus Canyon", "foraging_3"),
             Map.entry("Crystal Hollows", "crystal_hollows"), Map.entry("Backwater Bayou", "fishing_1"),
-            Map.entry("Critter Safari", "safari"), Map.entry("Lotus Atoll", "lotus_atoll"));
-    /** Other names of the same places. Since 0.28 the live guide writes Golemforge and Safari. */
-    private static final Map<String, String> OTHER_NAMES = Map.of("Golemforge", "mining_1", "Galatea", "foraging_2",
-            "Safari", "safari");
+            Map.entry("Safari", "safari"), Map.entry("Lotus Atoll", "lotus_atoll"));
+    /** Other names of the same places, two of them from before 0.28. */
+    private static final Map<String, String> OTHER_NAMES = Map.of("Gold Mine", "mining_1", "Galatea", "foraging_2",
+            "Critter Safari", "safari");
     private static final Map<String, String> BY_ID = NAMES.entrySet().stream()
             .collect(Collectors.toUnmodifiableMap(entry -> Islands.id(entry.getValue()), Map.Entry::getKey));
 
@@ -44,10 +46,32 @@ record GuideMenuRead(Map<String, Count> counts, int skipped) {
         return left > 0 ? Optional.of(SlotDecoration.text(Integer.toString(left), GOLD)) : Optional.empty();
     }
 
+    /** How many souls Tia has, from the Fairy Souls task of "Ways to Level Up". */
+    static OptionalInt handed(Menu menu) {
+        if (!menu.type().equals("xp_tasks")) return OptionalInt.empty();
+        for (var item : menu.items()) {
+            if (!item.name().equals("Fairy Souls")) continue;
+            int souls = 0, each = 0;
+            for (String line : item.lore()) {
+                var rate = FairySoulPatterns.RATE.compiled().matcher(line.strip());
+                if (rate.matches()) {
+                    souls = Integer.parseInt(rate.group("souls"));
+                    each = Integer.parseInt(rate.group("xp"));
+                    continue;
+                }
+                var progress = FairySoulPatterns.HANDED.compiled().matcher(line.strip());
+                if (each > 0 && progress.matches())
+                    return OptionalInt.of(Integer.parseInt(progress.group("xp").replace(",", "")) / each * souls);
+            }
+        }
+        return OptionalInt.empty();
+    }
+
     static GuideMenuRead read(Menu menu) {
-        if (!menu.type().equals("fairy_souls")) return new GuideMenuRead(Map.of(), 0);
+        if (!menu.type().equals("fairy_souls")) return new GuideMenuRead(Map.of(), 0, OptionalInt.empty());
         Map<String, Count> counts = new HashMap<>();
         int skipped = 0;
+        var other = OptionalInt.empty();
         for (var item : menu.items()) {
             if (item.slot() >= menu.slots() || item.itemId().endsWith("glass_pane") || item.lore().isEmpty()
                     || item.name().equals("Go Back") || item.name().equals("Close")) continue;
@@ -57,12 +81,13 @@ record GuideMenuRead(Map<String, Count> counts, int skipped) {
             try {
                 int found = Integer.parseInt(match.group("found"));
                 int total = Integer.parseInt(match.group("total"));
-                if (mode == null || found > total || total == 0) skipped++;
+                if (item.name().equals("Miscellaneous")) other = OptionalInt.of(found);
+                else if (mode == null || found > total || total == 0) skipped++;
                 else counts.put(Islands.id(mode), new Count(found, total));
             } catch (NumberFormatException overflow) {
                 skipped++;
             }
         }
-        return new GuideMenuRead(Map.copyOf(counts), skipped);
+        return new GuideMenuRead(Map.copyOf(counts), skipped, other);
     }
 }

@@ -158,6 +158,46 @@ class SpookyTest {
         assertTrue(values.get(Spooky.CANDY_POINTS).isEmpty());
     }
 
+    private void candy(int points) {
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.of("Your Candy: " + points + " Green, 0 Purple (" + points + " pts.)"),
+                List.of(GameText.of("Info"))));
+        advance(0);
+    }
+
+    @Test
+    void nextBracketAndNight() {
+        // 10 minutes into the hour: day, and the next night begins at 15:50.
+        now = now.plusSeconds(600);
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("Spooky Festival 50:00"))));
+        assertFalse(card().contains("Spooky mobs"), "not for who has no candy");
+        candy(1640);
+        assertTrue(card().contains("To Gold") && card().contains("110 · 3/min"), card());
+        assertTrue(card().contains("Spooky mobs") && card().contains("in 5m 50s"), card());
+        assertTrue(card().contains("1,640"), card());
+        advance(360);
+        assertTrue(card().contains("9m 50s left"), card());
+        candy(1750);
+        assertTrue(card().contains("To Diamond"), card());
+        candy(5000);
+        assertFalse(card().contains("To "), card());
+        game.kernel().settings().set(Spooky.CANDY, false);
+        assertFalse(card().contains("Spooky mobs"));
+    }
+
+    @Test
+    void brackets() {
+        assertEquals("Wood", SpookyBracket.after(0).label());
+        assertEquals("Stone", SpookyBracket.after(100).label());
+        assertEquals("Emerald", SpookyBracket.after(4999).label());
+        long day = SkyblockCalendar.startOfDay(255L * 372 + 88).getEpochSecond();
+        assertEquals(-350, SpookyBracket.night(day, 3600));
+        assertEquals(600, SpookyBracket.night(day + 350, 3250));
+        assertEquals(-600, SpookyBracket.night(day + 950, 2650));
+        // The last night ends with the festival, and after the last one none comes.
+        assertEquals(-250, SpookyBracket.night(day + 3350, 250));
+        org.junit.jupiter.api.Assertions.assertNull(SpookyBracket.night(day + 400, 300));
+    }
+
     @Test
     void resultOutlivesFestival() {
         chat(RESULT);

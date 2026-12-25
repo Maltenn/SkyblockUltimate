@@ -21,7 +21,7 @@ class ParkQuestChainTest {
         assertEquals(4, ParkQuestChain.lookup("Trials of Fire").orElseThrow().index());
         assertEquals(5, ParkQuestChain.lookup("the rebuild").orElseThrow().index());
         assertTrue(all.get(4).givers().containsAll(List.of("Worker Xavier", "Xavier", "Melody")));
-        assertTrue(all.getLast().asks().isEmpty());
+        assertEquals(List.of(20L, 64L, 128L, 256L, 512L, 512L), all.stream().map(q -> q.asks().orElseThrow()).toList());
         assertTrue(ParkQuestChain.lookup("Slayer Quest").isEmpty());
     }
 }

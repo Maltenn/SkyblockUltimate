@@ -156,6 +156,24 @@ class BarnTimerTest {
     }
 
     @Test
+    void galateaHoldsHalfAsMany() {
+        game.kernel().settings().set(BarnTimer.TOTAL_ALERT, true);
+        game.kernel().settings().set(BarnTimer.TIME_ALERT, false);
+        catchOne();
+        read(30, false);
+        assertTrue(alarms.stream().noneMatch(a -> a.get("kind").equals("total")), alarms.toString());
+        island("foraging_2");
+        catchOne();
+        read(30, false);
+        assertTrue(alarms.stream().anyMatch(a -> a.get("kind").equals("total")), alarms.toString());
+        alarms.clear();
+        game.kernel().settings().set(BarnTimer.TOTAL_CAP, 0L);
+        read(0, false);
+        read(30, false);
+        assertTrue(alarms.stream().noneMatch(a -> a.get("kind").equals("total")), "0 leaves it out there too");
+    }
+
+    @Test
     void noticeResetAndDisable() {
         catchOne();
         read(1, false);

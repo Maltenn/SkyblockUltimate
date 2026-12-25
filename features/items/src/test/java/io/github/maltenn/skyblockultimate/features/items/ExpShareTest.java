@@ -268,13 +268,16 @@ class ExpShareTest {
     }
 
     @Test void worthOfSkillXp() {
-        assertEquals(1.5, ExpShareMeter.worth("Mining", "Mining").orElseThrow());
+        assertEquals(1.0, ExpShareMeter.worth("Mining", "Mining").orElseThrow());
+        assertEquals(1 / 3.0, ExpShareMeter.worth("Combat", "Mining").orElseThrow());
+        assertEquals(1.5, ExpShareMeter.worth("Fishing", "Fishing").orElseThrow());
         assertEquals(0.5, ExpShareMeter.worth("Combat", "Fishing").orElseThrow());
         assertEquals(1 / 3.0, ExpShareMeter.worth("Mining", "Combat").orElseThrow());
         assertEquals(1 / 12.0, ExpShareMeter.worth("Mining", "Alchemy").orElseThrow());
         assertEquals(1.0, ExpShareMeter.worth("All", "Combat").orElseThrow());
         assertTrue(ExpShareMeter.worth("Mining", "Carpentry").isEmpty());
         assertEquals(Optional.of("Mining"), ExpShareMeter.skill("Mithril Golem"));
+        assertEquals(Optional.of("All"), ExpShareMeter.skill("Precursor Drone"));
         assertEquals(Optional.empty(), ExpShareMeter.skill("Unheard Of"));
     }
 

@@ -1,0 +1,178 @@
+package io.github.maltenn.skyblockultimate.features.mining;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.item.Recipe;
+import io.github.maltenn.skyblockultimate.api.item.RecipeKind;
+import io.github.maltenn.skyblockultimate.api.item.RecipeStack;
+import io.github.maltenn.skyblockultimate.api.item.Recipes;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.BazaarBook;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.testkit.FixedPrices;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalLong;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class ForgeAdviceTest {
+    private static final String ID = "00000000-0000-0000-0000-000000000001";
+    private static final OptionalLong UNKNOWN = OptionalLong.empty();
+    private final FixedPrices prices = new FixedPrices();
+
+    private static Recipe job(String out, long hours, long coins, String need, String input, long count) {
+        return new Recipe(out, RecipeKind.FORGE, List.of(new RecipeStack(input, count, 0)),
+                List.of(new RecipeStack(out, 1, 0)), coins, Optional.of(Duration.ofHours(hours)), Optional.empty(),
+                Optional.ofNullable(need));
+    }
+
+    private void product(String id, double sell, long week) {
+        prices.bazaar(id, sell * 1.2, sell).bazaarBook(id, new BazaarBook(List.of(), List.of(), week, 10, Instant.EPOCH));
+    }
+
+    private ForgeAdvice advise(OptionalLong tier, double speed, Recipe... recipes) {
+        return ForgeAdvice.of(List.of(recipes), prices, 0.9, tier, speed);
+    }
+
+    @Test
+    void sortsByTheHourAndNamesTheBestSingleRun() {
+        prices.bazaar("ORE", 100, 50).name("QUICK", "Quick Bar");
+        product("QUICK", 2_000, 9_000);
+        product("SLOW_PLATE", 10_000, 9_000);
+        var advice = advise(UNKNOWN, 1, job("SLOW_PLATE", 10, 500, null, "ORE", 10), job("QUICK", 1, 0, null, "ORE", 10));
+        assertEquals(List.of(new ForgeAdvice.Job("Quick Bar", 800, 3600, 0), new ForgeAdvice.Job("Slow Plate", 7_500, 36_000, 0)),
+                advice.best());
+        assertEquals("Slow Plate", advice.longRun().name());
+        // Half the time is twice the hourly figure.
+        assertEquals(1_600, advise(UNKNOWN, 0.5, job("QUICK", 1, 0, null, "ORE", 10)).best().getFirst().hourly(), 0.01);
+    }
+
+    @Test
+    void leavesOutWhatIsUnknownThinTooShortOrALoss() {
+        prices.bazaar("ORE", 100, 50).lowestBin("CRYSTAL", 5);
+        product("BAR", 2_000, 9_000);
+        assertEquals(ForgeAdvice.NONE, advise(UNKNOWN, 1, job("BAR", 1, 0, null, "CRYSTAL", 1)));
+        assertEquals(ForgeAdvice.NONE, advise(UNKNOWN, 1, job("BAR", 1, 0, null, "ORE", 18)));
+        assertEquals(ForgeAdvice.NONE, advise(UNKNOWN, 1, job("BAR", 0, 0, null, "ORE", 1)));
+        prices.lowestBin("DRILL", 1e9);
+        assertEquals(ForgeAdvice.NONE, advise(UNKNOWN, 1, job("DRILL", 1, 0, null, "ORE", 1)));
+        product("RARE", 1e6, ForgeAdvice.WEEKLY - 1);
+        prices.bazaar("NO_BOOK", 2e6, 1e6);
+        var advice = advise(UNKNOWN, 1, job("RARE", 1, 0, null, "ORE", 1), job("NO_BOOK", 1, 0, null, "ORE", 1),
+                job("BAR", 1, 0, null, "ORE", 1));
+        assertEquals(List.of("Bar"), advice.best().stream().map(ForgeAdvice.Job::name).toList());
+        assertEquals("Bar", advice.longRun().name());
+    }
+
+    @Test
+    void npcPricesNeverMixWithTheMarket() {
+        prices.valuation(Valuation.NPC).bazaar("ORE", 1, 1).npc("BAR", 1_000);
+        product("MARKET", 1e6, 9_000);
+        assertEquals(ForgeAdvice.NONE, advise(UNKNOWN, 1, job("BAR", 1, 0, null, "ORE", 1)));
+        prices.npc("ORE", 10);
+        var advice = advise(UNKNOWN, 1, job("BAR", 1, 100, null, "ORE", 10), job("MARKET", 1, 0, null, "ORE", 1));
+        assertEquals(List.of(new ForgeAdvice.Job("Bar", 800, 3600, 0)), advice.best());
+    }
+
+    @Test
+    void theTierCountsOnceItIsKnown() {
+        prices.bazaar("ORE", 100, 50);
+        product("HIGH", 5_000, 9_000);
+        product("LOW", 1_000, 9_000);
+        Recipe high = job("HIGH", 1, 0, "HotM 7", "ORE", 1);
+        Recipe low = job("LOW", 1, 0, "HotM 2", "ORE", 1);
+        assertEquals(List.of(7L, 2L), advise(UNKNOWN, 1, high, low).best().stream().map(ForgeAdvice.Job::need).toList());
+        assertEquals(List.of("Low"), advise(OptionalLong.of(6), 1, high, low).best().stream().map(ForgeAdvice.Job::name).toList());
+        assertEquals(0, advise(OptionalLong.of(7), 1, high, low).best().getFirst().need());
+    }
+
+    @Test
+    void readsATierHoweverItIsWritten() {
+        for (String text : List.of("HotM 5", "HOTM_5", "HotM V", "Heart of the Mountain Tier 5", "Requires Heart of the Mountain V!",
+                "hotm: 5", "HotM5")) {
+            assertEquals(5, ForgeAdvice.tier(text), text);
+        }
+        assertEquals(4, ForgeAdvice.tier("HotM IV"));
+        assertEquals(9, ForgeAdvice.tier("HotM IX"));
+        assertEquals(10, ForgeAdvice.tier("HotM 10"));
+        assertEquals(0, ForgeAdvice.tier("Tungsten Collection VI"));
+    }
+
+    @Test
+    void speedupsMultiply() {
+        assertEquals(1, Forge.speed(null, false), 1e-9);
+        assertEquals(0.75, Forge.speed(null, true), 1e-9);
+        assertEquals(0.895, Forge.speed(perk(1, HotmPerk.State.ENABLED), false), 1e-9);
+        assertEquals(0.805, Forge.speed(perk(19, HotmPerk.State.ENABLED), false), 1e-9);
+        assertEquals(0.525, Forge.speed(perk(20, HotmPerk.State.ENABLED), true), 1e-9);
+        assertEquals(1, Forge.speed(perk(20, HotmPerk.State.DISABLED), false), 1e-9);
+    }
+
+    private static HotmPerk perk(int level, HotmPerk.State state) {
+        return new HotmPerk("Quick Forge", level, 20, state, false, null);
+    }
+
+    /** The bundled recipes through the real wiring. */
+    @Test
+    void theCardNamesTheNextJobOnlyWhileASlotIsOpen(@TempDir Path folder) throws InterruptedException {
+        var game = ReplayHarness.withServices(folder, () -> Instant.parse("2026-12-14T12:00:00Z"),
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        Values values = game.kernel().services().get(Values.class);
+        for (int i = 0; i < 2000 && game.kernel().services().get(Recipes.class).size() == 0; i++) {
+            game.ticks(1);
+            Thread.sleep(5);
+        }
+        Recipe titanium = game.kernel().services().get(Recipes.class).producing("REFINED_TITANIUM").stream()
+                .filter(r -> r.kind() == RecipeKind.FORGE).findFirst().orElseThrow();
+        titanium.inputs().forEach(input -> game.prices().bazaar(input.key(), 1, 1));
+        game.prices().bazaar("REFINED_TITANIUM", 2e6, 1_200_000).name("REFINED_TITANIUM", "Refined Titanium")
+                .bazaarBook("REFINED_TITANIUM", new BazaarBook(List.of(), List.of(), 20_000, 10, Instant.EPOCH));
+        game.warp("mini1A", MiningTab.DWARVEN_MINES, "Apple", ID);
+        tab(game, "1) Refined Diamond: 5m", "2) LOCKED");
+        assertTrue(values.get(Forge.BEST).isEmpty(), "a locked slot is not free");
+        tab(game, "1) Refined Diamond: 5m", "2) EMPTY");
+        assertEquals(Optional.of("Refined Titanium"), values.get(Forge.BEST));
+        String card = MiningTest.plain(Forge.content(values));
+        assertTrue(card.contains("Next: Refined Titanium"), card);
+        assertFalse(card.contains("Best per run"), card);
+        // The empty slot is remembered where the tab list does not show the Forge.
+        game.warp("mini2B", "hub", "Apple", ID);
+        assertEquals(Optional.of("Refined Titanium"), values.get(Forge.BEST));
+        values.publish(HudWidget.EXPANDED).set(true);
+        assertTrue(MiningTest.plain(Forge.content(values)).contains("Best per run: Refined Titanium"));
+        game.kernel().settings().set(Forge.ADVICE, false);
+        assertTrue(values.get(Forge.BEST).isEmpty());
+        game.kernel().settings().set(Forge.ADVICE, true);
+        assertEquals(Optional.of("Refined Titanium"), values.get(Forge.BEST));
+        // Without an NPC price it is unknown, not the market's.
+        game.prices().valuation(Valuation.NPC);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
+        assertTrue(values.get(Forge.BEST).isEmpty());
+        game.prices().valuation(Valuation.MARKET);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
+        game.warp("mini3C", MiningTab.DWARVEN_MINES, "Apple", ID);
+        tab(game, "1) Refined Diamond: 5m", "2) Refined Diamond: 8h");
+        assertTrue(values.get(Forge.BEST).isEmpty());
+        assertEquals(List.of(), game.errors());
+    }
+
+    private static void tab(ReplayHarness game, String... rows) {
+        var all = new ArrayList<>(List.of("               Info", "Area: Dwarven Mines", "Forges:"));
+        for (String row : rows) all.add(" " + row);
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, all.stream().map(GameText::of).toList()));
+        game.ticks(20);
+    }
+}

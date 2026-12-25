@@ -17,23 +17,25 @@ final class EnchantTable {
 
     // Top levels come from the books (EnchantBooks). These are only what the books lack or put lower: SkyHanni-REPO
     // constants/Enchants.json (MIT, notice in data/items/enchant_levels.LICENSE.txt). Counters of the stacking ones:
-    // docs/game/items-gear.md, unverified.
+    // docs/game/items-gear.md. Cultivating got shorter in spring 2026 and Absorb with 0.27.1 (wiki, both pages);
+    // SkyHanni-REPO still has Absorb's old one.
     private static final Map<String, Integer> CAPS = new HashMap<>();
     private static final List<Integer> COMBAT = List.of(50000, 100000, 250000, 500000, 1000000,
             1500000, 2000000, 2500000, 3000000);
+    private static final List<Integer> LOGS_AND_CROPS = List.of(1000, 5000, 25000, 100000, 250000, 1000000, 2500000,
+            10000000, 25000000);
     static final Map<String, List<Integer>> MILESTONES = Map.of(
             "champion", COMBAT, "toxophilite", COMBAT,
-            "absorb", List.of(1000, 5000, 25000, 100000, 300000, 1500000, 5000000, 25000000, 50000000),
+            "absorb", LOGS_AND_CROPS,
             "compact", List.of(100, 500, 1500, 5000, 15000, 50000, 150000, 500000, 1000000),
-            "cultivating", List.of(1000, 5000, 25000, 100000, 300000, 1500000, 5000000, 20000000, 100000000),
+            "cultivating", LOGS_AND_CROPS,
             "expertise", List.of(50, 100, 250, 500, 1000, 2500, 5500, 10000, 15000),
             "hecatomb", List.of(2, 5, 10, 20, 30, 40, 60, 80, 100));
 
     static {
         seed(10, "efficiency");
-        seed(6, "Karma scuba sunder");
+        seed(6, "Karma scuba");
         seed(2, "frost_walker");
-        seed(1, "smelting_touch");
     }
 
     private static void seed(int max, String names) {
@@ -48,7 +50,7 @@ final class EnchantTable {
     /** Combine from VI to X only. */
     private static final Set<String> LATE = Set.of("feather_falling", "infinite_quiver");
     /** No wiki line, but the Enchantment Table ends here and higher books only come from elsewhere. */
-    private static final Map<String, Integer> TABLE_ENDS = Map.of("syphon", 3, "drain", 3, "chance", 3, "fortune", 3,
+    private static final Map<String, Integer> TABLE_ENDS = Map.of("syphon", 3, "drain", 3, "fortune", 3,
             "respiration", 3, "looting", 3, "fire_aspect", 2);
 
     static {

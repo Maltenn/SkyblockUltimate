@@ -6,10 +6,10 @@ import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 
-record MilestoneCard(int step, boolean counted, DungeonClass cls, Long next, boolean boss,
+record MilestoneCard(int step, boolean counted, DungeonClass cls, Long next, boolean estimated, boolean boss,
                      boolean success, Long amount, String time, Long share) {
     static MilestoneCard preview() {
-        return new MilestoneCard(2, false, DungeonClass.MAGE, 15_000_000L, false, false, null, null, null);
+        return new MilestoneCard(2, false, DungeonClass.MAGE, 15_000_000L, false, false, false, null, null, null);
     }
 
     static String glyph(int step, boolean counted) {
@@ -31,6 +31,10 @@ record MilestoneCard(int step, boolean counted, DungeonClass cls, Long next, boo
         return BigDecimal.valueOf(value, scale).stripTrailingZeros().toPlainString() + unit;
     }
 
+    static String goal(long value, boolean estimated) {
+        return (estimated ? "~" : "") + number(value);
+    }
+
     static Element content(ValueReader values) {
         return DungeonCard.alone(values, MilestoneCard::standalone);
     }
@@ -46,7 +50,7 @@ record MilestoneCard(int step, boolean counted, DungeonClass cls, Long next, boo
         var rows = new ArrayList<Element>();
         if (success) rows.add(Ui.value("Reached", Tone.SUCCESS));
         else if (boss && step < 2) rows.add(Ui.row("Chest", "Needs ❷", Tone.WARNING));
-        else if (next != null) rows.add(Ui.row("Next " + glyph(step + 1, false), "at " + number(next)));
+        else if (next != null) rows.add(Ui.row("Next " + glyph(step + 1, false), "at " + goal(next, estimated)));
         if (expanded && amount != null) rows.add(Ui.row("Last", number(amount) + (time == null ? "" : " at " + time)));
         if (expanded && share != null) rows.add(Ui.row("Your share", share + "% of team"));
         return Ui.card(Ui.header("Milestone " + glyph(), cls == null ? Element.EMPTY : Ui.value(cls.display)), rows);

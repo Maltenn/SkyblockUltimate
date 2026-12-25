@@ -29,6 +29,24 @@ class MappingTest(unittest.TestCase):
         self.assertEqual(fix(belt)[2], now)  # NEU may add the piece itself one day
         sack = ["npc_shop", ["BEGINNER_FISHING_SACK", 1], [], 250, None, None, None]
         self.assertEqual(fix(sack)[3], 100)
+        self.assertEqual(fix(["npc_shop", ["ABIPHONE_BASIC", 1], [], 5000, None, None, None])[3], 100_000)
+        for pet in ("GOLEM;0", "COPPER_GOLEM;0"):
+            for part in ("GOLEMHEART_CHAMBER", "GOLEMHEART"):  # NEU's name, and once NEU has it right
+                row = fix(["npc_shop", [pet, 1], [["REFINED_MITHRIL", 1, 0], [part, 1, 1]], 0, None, None, None])
+                self.assertEqual(row[2], [["REFINED_MITHRIL", 1, 0], ["GOLEMHEART", 1, 1]])
+
+    def test_gone(self):
+        gone = script["gone"]
+        self.assertTrue(gone(["crafting", ["FISHING_GENERATOR_4", 1]]))
+        self.assertTrue(gone(["forge", ["CRYSTAL_HOLLOWS_TRAVEL_SCROLL", 1]]))
+        self.assertFalse(gone(["crafting", ["COD_GENERATOR_4", 1]]))
+
+    def test_hotm(self):
+        hotm = script["hotm"]
+        self.assertEqual(hotm({"crafttext": "Requires: Umber VI & HotM 7"}, "UMBER_KEY"), "Needs HotM 7")
+        self.assertEqual(hotm({"crafttext": "Requires: HotM 2"}, "GOLDEN_PLATE"), "Needs HotM 3")
+        self.assertEqual(hotm({}, "PRECURSOR_DRONE;4"), "Needs HotM 4")
+        self.assertIsNone(hotm({"crafttext": ""}, "SOMETHING_NEW"))
 
 
 if __name__ == "__main__":

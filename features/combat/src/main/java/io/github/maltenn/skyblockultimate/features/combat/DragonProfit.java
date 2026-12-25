@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.hud.*;
+import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -71,6 +72,8 @@ public final class DragonProfit implements Feature {
     private Triggers triggers;
     private DragonLedger book;
     private Altar altar = new Altar();
+    private boolean carriesEye;
+    private long altarShown;
     private DragonFight fight;
     private DragonFight recent;
     private Instant hide;
@@ -158,6 +161,11 @@ public final class DragonProfit implements Feature {
             String area = values.get(SkyblockValues.AREA).orElse("").strip();
             if (area.isEmpty() || area.equals("Dragon's Nest"))
                 gain(e.id(), e.priceKey(), e.name(), e.count(), "pickup");
+        });
+        context.on(InventorySnapshot.class, e -> {
+            boolean carries = false;
+            for (var item : e.slots().values()) carries |= item.id().equals("SUMMONING_EYE");
+            carriesEye = carries;
         });
         context.on(ChatReceived.class, this::sacks);
         context.scheduler().every(10, this::poll);
@@ -314,6 +322,15 @@ public final class DragonProfit implements Feature {
             recent = null;
             refresh();
         }
+        if (altarShown != altarState()) refresh();
+    }
+
+    /** What the altar card shows as one number, 0 for nothing: only while the altar fills and the player takes part or can. */
+    private long altarState() {
+        if (fight != null || recent != null || altar.current() != null || altar.total() == 0
+                || altar.mine() == 0 && !carriesEye || !settings.get(CARD_ON) || !inEnd()
+                || !values.get(SkyblockValues.AREA).orElse("").strip().equals("Dragon's Nest")) return 0;
+        return altar.total() * 10 + altar.mine();
     }
 
     private void announce(DragonFight f) {
@@ -368,8 +385,11 @@ public final class DragonProfit implements Feature {
         if (active && settings.get(CARD_ON)) {
             card.set(DragonCards.build(f, book));
         } else {
-            card.clear();
+            long place = altarState() == 0 ? 0 : book.usualPlace();
+            if (place == 0) card.clear();
+            else card.set(DragonCards.altar(altar.total(), altar.mine(), place));
         }
+        altarShown = altarState();
     }
 
     private void publishBook() {

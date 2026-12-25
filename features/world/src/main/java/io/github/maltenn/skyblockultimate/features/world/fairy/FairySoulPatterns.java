@@ -21,5 +21,12 @@ public final class FairySoulPatterns {
             "^Fairy Souls: (?<found>[0-9]+)/(?<total>[0-9]+)$",
             "Fairy Souls: 11/11", "Fairy Souls: 3/12", "Fairy Souls: 0/81");
 
-    public static final List<TextPattern> ALL = List.of(NEW, ALREADY, ISLAND);
+    /** The rate on the Fairy Souls task of "Ways to Level Up". Source: live recording 2026-12-14-menus; VERIFIED */
+    public static final TextPattern RATE = TextPattern.of("menu.world.fairy_souls_rate",
+            "^Per (?<souls>[0-9]{1,2}) Fairy Souls: \\+(?<xp>[0-9]{1,3}) XP$", "Per 5 Fairy Souls: +10 XP");
+    /** Its progress, which counts the souls Tia has. Source: live recording 2026-12-14-menus; VERIFIED */
+    public static final TextPattern HANDED = TextPattern.of("menu.world.fairy_souls_handed",
+            "^(?<xp>[0-9]{1,3}(?:,[0-9]{3})?)/(?<all>[0-9]{1,3}(?:,[0-9]{3})?) XP$", "540/590 XP", "0/590 XP");
+
+    public static final List<TextPattern> ALL = List.of(NEW, ALREADY, ISLAND, RATE, HANDED);
 }

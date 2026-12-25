@@ -1,0 +1,21 @@
+# SkyHanni-REPO, https://github.com/SkyHanniStudios/SkyHanni-REPO, constants/island_graphs/*.json,
+# commit cf1cf3a7c344fde3a1cff20dd811f41cff38f2d9, MIT, Copyright (c) 2022 hannibal2 (area_places.LICENSE.txt).
+# Built by tools/world/build_island_ways.py. Only the positions are theirs, at foot height. Not checked live by us.
+# before: the island the way starts on. skill, level and other: what opens the island, from our travel guide.
+island,before,label,at,skill,level,other
+farming_islands,hub,Pad to The Barn,85 72 -152,Farming,1,
+the_park,hub,Pad to The Park,-223 73 -16,Foraging,1,the Lumber Jack's quest
+galatea,the_park,Jungle Island,-463 121 -30,Foraging,12,
+torrhus_canyon,galatea,Pad to Torrhus Canyon,-728 99 87,,,Heart of the Forest 4
+safari,torrhus_canyon,Pad to Critter Safari,-733 99 184,Hunting,15,a Safari Ticket
+gold_mine,hub,Pad to Golemforge,-1 64 -190,,,a Smelting Talisman for Smelter Sienna
+deep_caverns,gold_mine,Pad to Deep Caverns,-12 91 -317,,,Golemforge Chapter 3
+dwarven_mines,deep_caverns,Rhys,-40 12 -411,,,Deep Caverns Chapter 4
+crystal_hollows,dwarven_mines,Pad to Crystal Hollows,88 198 -97,,,Heart of the Mountain 4 and a pass from Gwendolyn
+spiders_den,hub,Pad to Spider's Den,-144 75 -186,Combat,1,
+the_end,spiders_den,Pad to The End,-384 119 -262,Combat,12,
+crimson_isle,spiders_den,Pad to Crimson Isle,-356 87 -353,Combat,22,
+dungeon_hub,hub,Portal to Dungeon Hub,-34 72 26,,,
+backwater_bayou,hub,Ship to Backwater Bayou,114 69 -28,,,the Rusty Ship Engine from the Fishing Outpost
+lotus_atoll,hub,Ship to Lotus Atoll,115 69 -28,Fishing,10,a Busted Belt Buckle
+the_rift,hub,Rift Portal,42 120 96,,,SkyBlock Level 12 and an infusion

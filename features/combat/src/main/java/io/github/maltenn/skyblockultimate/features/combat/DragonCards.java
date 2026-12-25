@@ -21,6 +21,26 @@ final class DragonCards {
                         Ui.row("To Boots", "20 weight"), Ui.row("Eye cost", "2.6M"))), true);
     }
 
+    /** While the altar fills: how many own eyes are enough at the place the player usually takes. */
+    static Card altar(long total, long mine, long place) {
+        int armor = 0;
+        int pet = 0;
+        for (var gate : DragonWeight.GATES) {
+            if (gate.armor()) armor = Math.max(armor, gate.cost());
+            if (gate.id().equals("ENDER_DRAGON;4")) pet = gate.cost();
+        }
+        var rows = new ArrayList<Element>();
+        rows.add(Ui.row("Any armor", eyes(DragonWeight.eyesFor(armor, place))));
+        rows.add(Ui.row("Legendary pet", eyes(DragonWeight.eyesFor(pet, place))));
+        if (mine > 0) rows.add(Ui.row("You placed", Long.toString(mine)));
+        return new Card(Ui.card(Ui.header("Altar " + total + "/8",
+                Ui.chip("Usually ~#" + place, Tone.NEUTRAL)), rows), true);
+    }
+
+    private static String eyes(long count) {
+        return count == 0 ? "no eye needed" : "~" + count + (count == 1 ? " eye" : " eyes");
+    }
+
     private static String compact(long n) { return ShortNumber.of(n); }
     private static String signed(long n) { return (n < 0 ? "−" : "+") + compact(Math.abs(n)); }
     private static String title(DragonFight f) {

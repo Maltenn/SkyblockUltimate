@@ -18,9 +18,15 @@ record MinionStorageReading(String name, int tier, Map<String, Long> stored, lon
             30, 31, 32, 33, 34,
             39, 40, 41, 42, 43);
     private static final int HOPPER = 28;
+    /** Source: SkyHanni MinionFeatures.kt (MINION_FUEL_SLOT); not in a recording. */
+    private static final int FUEL = 19;
     /** Source: no reference; UNVERIFIED */
     static final TextPattern LOCKED = TextPattern.of("menu.minion_storage.locked",
             "(?i)(?:Storage Slot )?Locked", "Locked", "Storage Slot Locked");
+
+    /** The icon of an empty fuel slot. Source: no reference; UNVERIFIED. Another name only means no fuel advice. */
+    static final TextPattern NO_FUEL = TextPattern.of("menu.minion.no_fuel",
+            "(?i)(?:Minion )?Fuel(?: Slot)?", "Fuel", "Minion Fuel");
 
     MinionStorageReading {
         stored = Map.copyOf(stored);
@@ -42,6 +48,12 @@ record MinionStorageReading(String name, int tier, Map<String, Long> stored, lon
                     stored.values().stream().mapToLong(Long::longValue).sum(),
                     info.current().storage(), info.current().time());
         });
+    }
+
+    /** Only true when the menu says so: fuel that burns has an item ID, and a slot we cannot read is no empty one. */
+    static boolean noFuel(Menu menu) {
+        return menu.item(FUEL).filter(item -> item.skyblockId().isEmpty()
+                && NO_FUEL.compiled().matcher(item.name().strip()).matches()).isPresent();
     }
 
     /** What the hopper of this minion holds, or {@link PlacedMinion#NONE} without one. */

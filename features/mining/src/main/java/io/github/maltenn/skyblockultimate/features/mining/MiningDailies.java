@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.feature.Told;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -41,12 +42,17 @@ import java.util.Set;
 public final class MiningDailies implements Feature {
     private static final String ID = "mining.dailies";
     static final long PERSONAL_MINIMUM = 10; // Source: docs/game/mining.md, Mithril Gourmand
+    /** Fewer tickets than this pay nothing. Source: docs/game/guides/commissions.md, Raffle. */
+    static final long RAFFLE_MINIMUM = 10;
+    /** The reminder comes with this many seconds left. */
+    static final long RAFFLE_ENDING = 30;
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<Boolean> KING_REMIND = Setting.toggle(ID + ".king_remind", true);
     public static final Setting<Long> CULT_REMIND_SECONDS = Setting.wholeNumber(ID + ".cult_remind_seconds", 60, 0, 600);
     public static final Setting<Boolean> CULT_ANYWHERE = Setting.toggle(ID + ".cult_anywhere", false);
     public static final Setting<Long> CULT_HUD_MINUTES = Setting.wholeNumber(ID + ".cult_hud_minutes", 10, 0, 60);
     public static final Setting<Boolean> DON = Setting.toggle(ID + ".don", true);
+    public static final Setting<Boolean> RAFFLE = Setting.toggle(ID + ".raffle", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false);
 
     public static final ValueKey<String> KING_TODAY = ValueKey.of("mining.king_today", String.class);
@@ -66,6 +72,17 @@ public final class MiningDailies implements Feature {
     public static final ValueKey<Long> GOURMAND_CARRIED = ValueKey.of("mining.gourmand_carried", Long.class);
     public static final ValueKey<Boolean> GOURMAND_SHOW = ValueKey.of("mining.gourmand_show", Boolean.class);
 
+    /** Tickets handed in during the running Raffle, once the sidebar says so. */
+    public static final ValueKey<Long> RAFFLE_TICKETS = ValueKey.of("mining.raffle_tickets", Long.class);
+    public static final ValueKey<Boolean> RAFFLE_SHOW = ValueKey.of("mining.raffle_show", Boolean.class);
+
+    private static final Told TOLD = new Told(Duration.ofMinutes(10));
+    private Told.News news;
+    private SkyblockState game;
+    private boolean raffleWarned;
+    private ValuePublisher<Long> raffleTickets;
+    private ValuePublisher<Boolean> raffleShow;
+    private final LineMatcher tickets = new LineMatcher(DailyPatterns.TICKETS);
     private ValuePublisher<String> kingToday;
     private ValuePublisher<Boolean> kingMetToday;
     private ValuePublisher<Long> kingLeftSeconds;
@@ -112,6 +129,11 @@ public final class MiningDailies implements Feature {
         triggers = context.service(Triggers.class);
         alerts = context.service(Alerts.class);
         position = context.service(PlayerPosition.class);
+        game = context.service(SkyblockState.class);
+        news = TOLD.open(context);
+        raffleWarned = false;
+        raffleTickets = context.own(values.publish(RAFFLE_TICKETS));
+        raffleShow = context.own(values.publish(RAFFLE_SHOW));
         kingToday = context.own(values.publish(KING_TODAY));
         kingMetToday = context.own(values.publish(KING_MET_TODAY));
         kingLeftSeconds = context.own(values.publish(KING_LEFT));
@@ -141,7 +163,7 @@ public final class MiningDailies implements Feature {
             refresh();
         }));
         context.own(values.observe(SkyblockValues.ARMOR_HELMET, ignored -> refresh()));
-        for (var setting : List.of(HUD, KING_REMIND, CULT_REMIND_SECONDS, CULT_ANYWHERE, CULT_HUD_MINUTES, DON, SOUND)) {
+        for (var setting : List.of(HUD, KING_REMIND, CULT_REMIND_SECONDS, CULT_ANYWHERE, CULT_HUD_MINUTES, DON, RAFFLE, SOUND)) {
             context.own(settings.onChange(setting, ignored -> refresh()));
         }
         context.own(triggers.listen(Id.of("mining.kings_reset"), ignored ->
@@ -152,7 +174,6 @@ public final class MiningDailies implements Feature {
         context.own(chat.on(context.featureId(), DailyPatterns.ATTENDED, match -> attended(number(match.group("count")))));
         context.own(chat.on(context.featureId(), DailyPatterns.DON_FULL, ignored -> full()));
 
-        var game = context.service(SkyblockState.class);
         context.own(values.observe(MiningEvents.EVENT, ignored -> {
             updateEvent();
             sidebar(game.sidebar());
@@ -180,11 +201,14 @@ public final class MiningDailies implements Feature {
         carried = 0;
         gourmandLeft.clear();
         gourmandYours.clear();
+        raffleTickets.clear();
         long count = (long) tracker.total("cult_meetings");
         if (count > 0) cultMeetings.set(count);
         else cultMeetings.clear();
         arrivalSeconds = 0;
         refresh();
+        // The profile can become known after the sidebar was read.
+        if (raffle()) sidebar(game.sidebar());
     }
 
     private void save(DailyState next) {
@@ -262,6 +286,7 @@ public final class MiningDailies implements Feature {
     private void tick() {
         if (arrivalSeconds < 60) arrivalSeconds++;
         refresh();
+        raffleEnding();
         Instant now = clock.instant();
         long today = SkyblockCalendar.dayIndex(now);
         String king = KingRotation.kingOn(today);
@@ -315,7 +340,33 @@ public final class MiningDailies implements Feature {
         return inMines() && values.get(MiningEvents.EVENT).filter("Mithril Gourmand"::equals).isPresent();
     }
 
+    private boolean raffle() {
+        return inMines() && values.get(MiningEvents.EVENT).filter("Raffle"::equals).isPresent();
+    }
+
+    /** Only for who takes part: somebody without a ticket is busy with something else. */
+    private void raffleEnding() {
+        long have = values.get(RAFFLE_TICKETS).orElse(0L);
+        long left = values.get(MiningEvents.LEFT).orElse(0L);
+        if (raffleWarned || !settings.get(RAFFLE) || !raffle() || have <= 0 || have >= RAFFLE_MINIMUM
+                || left <= 0 || left > RAFFLE_ENDING) return;
+        raffleWarned = true;
+        if (news.again(values.get(SkyblockValues.SERVER).orElse("") + " raffle")) return;
+        long need = RAFFLE_MINIMUM - have;
+        alerts.notice("minecraft:name_tag", "Raffle ends in " + left + "s · " + need
+                + (need == 1 ? " more ticket or no reward" : " more tickets or no reward"), 3);
+        ping();
+        triggers.fire(Id.of("mining.raffle_ending"), Map.of("seconds", left, "tickets", have));
+    }
+
     private void updateEvent() {
+        if (raffle()) {
+            raffleShow.set(settings.get(HUD));
+        } else {
+            raffleTickets.clear();
+            raffleShow.clear();
+            raffleWarned = false;
+        }
         if (gourmand()) {
             gourmandCarried.set(carried);
             gourmandShow.set(settings.get(HUD));
@@ -336,6 +387,13 @@ public final class MiningDailies implements Feature {
     }
 
     private void sidebar(Sidebar sidebar) {
+        if (raffle()) {
+            for (String raw : sidebar.lines()) {
+                var match = tickets.match(raw.strip());
+                if (match != null && number(match.group("tickets")) >= 0) raffleTickets.set(number(match.group("tickets")));
+            }
+            return;
+        }
         if (!gourmand()) return;
         readings.begin(DailyPatterns.REMAINING.compiled(), DailyPatterns.YOURS.compiled());
         for (String raw : sidebar.lines()) {

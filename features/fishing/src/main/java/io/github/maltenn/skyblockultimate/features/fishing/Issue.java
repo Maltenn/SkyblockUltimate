@@ -5,6 +5,7 @@ enum Issue {
     NO_BAIT("no_bait", "No bait", "Put bait in your inventory or Bait Sack"),
     ARMOR("armor", "Fishing armor %d/4", "Wear at least %d fishing pieces"),
     TROPHY("trophy", "%s: no trophies", "%s"),
+    PEACE_TREATY("peace_treaty", "Hunter Armor: no sea creatures", "Take off all but one piece of Hunter Armor"),
     ROD_LIQUID("rod_liquid", "Water rod in lava", "Use a lava rod here"),
     WRONG_TOOL("wrong_tool", "%s isn't a rod", "Switch to a fishing rod");
 

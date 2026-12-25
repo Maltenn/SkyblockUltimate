@@ -12,8 +12,10 @@ import java.util.Map;
 import java.util.OptionalInt;
 import java.util.Set;
 
-record BestiaryPanel(BestiaryPage page, List<Family> ranked, Map<String, Double> rates,
+record BestiaryPanel(BestiaryPage page, BestiaryPlan plan, List<Family> ranked, Map<String, Double> rates,
                      OptionalInt milestone, boolean empty, boolean widgetSeen, long now, List<String> picked) {
+    private static final int PLACES = 3;
+
     Element render() {
         var rows = new ArrayList<Element>();
         Set<String> here = HashSet.newHashSet(page.families().size());
@@ -45,11 +47,7 @@ record BestiaryPanel(BestiaryPage page, List<Family> ranked, Map<String, Double>
             rows.add(Ui.row("Here", done + "/" + here.size() + " complete"
                     + (known == 0 ? "" : " · " + mark + number(sum) + " left to the next tiers")));
         }
-        milestone.ifPresent(n -> {
-            int distance = 10 - n % 10;
-            rows.add(Ui.line(distance + (distance == 1 ? " more tier" : " more tiers")
-                    + " to milestone " + ((long) n + distance) + " (+10 XP)"));
-        });
+        if (plan != null) plan(rows);
         if (!ranked.isEmpty()) {
             var first = ranked.getFirst();
             first.magicFind().ifPresent(v -> rows.add(Ui.row(first.name(), "Magic Find " + mark(first) + "+" + v)));
@@ -63,6 +61,23 @@ record BestiaryPanel(BestiaryPage page, List<Family> ranked, Map<String, Double>
         else if (!widgetSeen) rows.add(Ui.hint("Add Bestiary in /widget for live pace"));
         return Ui.card(Ui.header("Bestiary", milestone.isPresent()
                 ? Ui.value("Milestone " + milestone.getAsInt()) : Element.EMPTY), rows);
+    }
+
+    /** Where the next reward is closest: the places, or on a place's own page its mobs. */
+    private void plan(List<Element> rows) {
+        rows.add(Ui.header("Milestone " + plan.goal(), Ui.value(plan.reward())));
+        rows.add(Ui.row("To go", plan.left()));
+        var here = page.families().isEmpty() ? null : plan.at(page.families().getFirst().area());
+        if (here != null) {
+            for (var mob : here.mobs().subList(0, Math.min(PLACES, here.mobs().size()))) {
+                rows.add(Ui.row(mob.name(), BestiaryPlan.amount(mob.tiers(), mob.kills())));
+            }
+        } else {
+            for (var stop : plan.stops().subList(0, Math.min(PLACES, plan.stops().size()))) {
+                rows.add(Ui.row(stop.place(), BestiaryPlan.amount(stop.tiers(), stop.kills())));
+            }
+        }
+        if (plan.kills() < 0 && !empty) rows.add(Ui.hint("Open more areas to plan the rest"));
     }
 
     private String mark(Family f) {

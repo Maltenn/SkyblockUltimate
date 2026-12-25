@@ -826,6 +826,11 @@ further pearls and makes the result partial. The next own eye, spawn or Protecto
 ends collection early. Leaving or disabling saves partial progress quietly.
 One local chat line has the full breakdown. The card lingers for 20 seconds.
 
+**While the altar fills**, in the Dragon's Nest with an eye in your inventory or one of yours in the altar, the card says how many
+eyes of your own are enough for any armor piece and for the Legendary pet at the place you usually take. That is the middle place
+of your last ten fights, so it needs three with a known place. The numbers are the [guide's table](game/guides/dragons-and-the-end.md#how-many-eyes-to-place):
+enough even far behind the first place. No card before somebody places an eye, so that Zealot farmers with eyes see nothing.
+
 The card starts hidden in `/sbu hud`. Under `combat.dragon_profit.`, `enabled`, `card`, `chat`, `count_no_eyes` and `essence`
 default on. Turning off `count_no_eyes` keeps fight counts but excludes future no-eye
 profits and their time from averages. Essence is an estimate from SkyHanni DragonFeatures.kt
@@ -1601,6 +1606,12 @@ That file's x and z are one more than the graph's; its y is a node's eye height 
 height comes from the node. For the Magma Boss and the fish the place is the nearest path to the listed spot, up to 11 blocks beside it. Ways from both boards to each place are tested,
 but none was walked live. Built by `tools/combat/build_places.py`.
 
+**Pomtair** stands in the same list for Barbarians: one Enchanted Bone Meal a day gives 50 reputation. The line goes when the tab list
+shows exactly 50 more while you are within 12 blocks of him or were in the last 10 seconds (the tab list is late, and you may have
+walked on), and comes back with the next day's quests. The window is short because a quest at the board can give 50 too. His words are not
+recorded, so we do not read them. The duel with Rollim or Kaus is not in the list: it ends after seven wins, and we cannot tell who
+is done with it (there is a to-do template). Suus is left out too: the wikis disagree on 2 or 5 days.
+
 **Fetch quests** count your inventory and sacks. Once both hold enough and the tab still says open, chat offers the missing
 number (**[Fetch 8]**) and the [Help key](everyday.md#help-key) does the same. It follows what you carry and ends with the hand-in.
 
@@ -1868,10 +1879,25 @@ kills and 30 seconds, uses up to five minutes per family and resets after a 90-s
 Focus expires after a minute. Max shows for ten seconds. Ghosts takes precedence in The Mist.
 
 Open `/bestiary` and visit areas to compare them across the profile. The panel ranks known
-families, accents this page and totals its known progress. It shows the milestone, distance
-to the next ten-tier XP bonus and the first suggestion's current Magic Find when available.
-[Reward notes](game/skills-collections-progression.md#bestiary) cover XP and the disputed
-Health amount, which we omit.
+families, accents this page and totals its known progress. It shows the milestone and the first
+suggestion's current Magic Find when available. A milestone is 10 tiers and gives +1 Health
+(live recording: `+293 Health` at milestone 293), more in the [reward notes](game/skills-collections-progression.md#bestiary).
+
+**The way to the next reward.** Below that stands the next milestone that gives more than Health: Grandma Wolf's upgrades at 5, 10, 15
+and 20, and the +10 SkyBlock XP of every tenth milestone, from 10 to 510. The Beastslayer's Codex gets its next rarity at every 50 up
+to 300, which are tenth milestones, so it is named there: `Milestone 50 · Common Codex, +10 SkyBlock XP`. (Until the review of
+2026-12-25 the goal between 20 and 300 was the next Codex only, up to 49 milestones and four rewards of SkyBlock XP away.) The numbers
+are from the [Bestiary guide](game/guides/bestiary.md); the recorded menu at milestone 293 shows only `+1 Health` for 294, which fits. With it the tiers still missing, about how
+many kills they take at the least, and the three places with the most of those tiers; on a place's own page its mobs instead.
+`/sbu bestiary next` says the same in chat with the mobs of four places. Mobs not met yet count too: they are the cheapest.
+
+- Only places whose page you have opened count, since we do not know your kills elsewhere. If those are not enough for the
+  milestone, the panel says so and names no sum of kills.
+- Left out: mobs of an event (Spooky Festival, Diana, Jerry, winter, sharks, Shiny Pig) and rare finds (the bracket of Mythic
+  catches, Legendary critters, Plhlegblast, Littlefoot, Queen Ant, Tewtil). Few kills say nothing about the time those take.
+- The kill goals are in `bestiary.csv`, built by `tools/combat/build_bestiary.py` from NotEnoughUpdates-REPO (MIT), with six
+  families corrected there. They hold 5,135 tiers, the game counts 20 more. A family whose next goal in the menu differs from the list is left out.
+- `~` before the tiers means the menu's `Total Tiers Unlocked` was not read yet.
 
 [Text sources](game-state.md#bestiary-654) cover SkyHanni's menus and Ghost widget plus SBO's
 cap and Magic Find. Search and other parent titles need supporting lore. Area counts and
@@ -3512,8 +3538,11 @@ by the number of that creature caught there. Catches/h and coins/h use each trac
 active time. Only positive changes in `fishing.profit` count, less all costs. A decrease sets a
 fresh baseline, and the coins row hides when the profit value is unavailable.
 
-`fishing_areas.csv` lists island ids, modes and liquids. Ordinary water uses `hub`.
-A hotspot catch in Hub, Spider's Den, `bayou` or `jerry` starts or extends `hotspot`
+`fishing_areas.csv` lists island ids, modes and liquids. Water in the Hub uses `hub`, with its own
+rares Water Hydra and Hub Guardian. The Park, the Garden, a private island, the Farming Islands, the Dwarven Mines and
+Spider's Den use `water`: the Hub's creatures do not live there, so its card shows the catches and, in season, the festival's rares.
+(Before #1490 they counted toward the Hub; those old counts cannot be told apart and stay in `hub`.)
+A hotspot catch in Hub, Spider's Den, The Park, `bayou` or `jerry` starts or extends `hotspot`
 for water or unknown liquid. Lava hotspots stay in `crimson`. The last bobber liquid
 selects `hollows_lava` or `hollows_water` (default). Changing island or profile clears both
 memories. Galatea uses `moonglade`. `torrhus` tracks Silkbreeze and Giant Isopod, `lotus` tracks
@@ -3596,7 +3625,7 @@ All keys start with `fishing.barn_timer.` and apply immediately.
   when the game reports the limit. Missed bodies can make this too low. `near_cap_alert`
   gives a silent line one below cap. `cap_alert` catches jumps to or past the cap.
 - `total_cap` (60, range 0–200) sets the nearby threshold. Zero hides the row and disables
-  its warning. `total_alert` starts off. Both cap defaults are community estimates.
+  its warning. On Galatea the lobby holds 30 (wiki), so 30 is the most there. `total_alert` starts off. Both cap defaults are community estimates.
 - `forget_minutes` (6, range 1–15) estimates lifetime. `despawn_alert` warns at
   `despawn_warn_seconds` (30, range 5–120) remaining.
 - `near_cap_alert` and `despawn_alert` start off. All other switches start on. `title` shows two-second titles with a two-second minimum gap.
@@ -4647,6 +4676,13 @@ locations visible. A repeat click can confirm a location silently.
 In the Fairy Souls Guide menu each place with missing souls carries their number (`guide_marks`, on), Miscellaneous too; a finished
 one stays plain.
 
+**Souls ready for Tia.** Found souls pay only once Tia in the Hub has them: 10 SkyBlock XP for five, and a backpack slot at 17 steps up to 220 souls
+([table](game/guides/fairy-souls.md#tias-exchanges)). With five or more waiting, the card says **Ready for Tia: 7 souls** and what they give, for example
+"+10 SkyBlock XP · next backpack slot at 65", also on a finished island while you collect. The same line stands on the Hub in the Fairy Souls Guide and on the
+Fairy Souls task in Ways to Level Up. Found is the sum of the Guide, Miscellaneous included; handed in is the XP of that task. So both menus must
+have been open once on the profile, and until then it says nothing. An exchange counts at once through "+10 SkyBlock XP (Fairy Souls)" in the action bar; that
+reason is not recorded live, and the next look at the task corrects it.
+
 Settings start with `world.fairy_souls.`. Defaults are `hunting_only`, `markers` and
 `route` on, `show_found` and `find_line` off, `max_markers` 3 (1–40), `route_length` 1 (1–10) and
 `through_walls_range` 48 blocks (0–200, zero disables it). Paste the contents of
@@ -4661,8 +4697,7 @@ Rules can read `world.fairy_souls_island_found`, `world.fairy_souls_island_total
 `world.fairy_souls_next_distance`. Only live chat can fire `world.fairy_soul_found` or
 `world.fairy_souls_island_complete`. See [customization](customization.md#fairy-souls).
 
-**Not verified yet.** No position was checked in the game by us. Record both chat lines including glyphs and colours, Guide island names
-(Golemforge or Gold Mine, Moonglade Marsh or Galatea) and first lore lines, orb visibility after a find and whether Glacite Tunnels counts towards
+**Not verified yet.** No position was checked in the game by us. Record both chat lines including glyphs and colours, an exchange with Tia, orb visibility after a find and whether Glacite Tunnels counts towards
 Dwarven Mines. On the Safari, whether the change between a Hideyho search and the soul line reads well. Use the optional World step of the guided playtest.
 
 ## Enigma Souls (#382)
@@ -4679,6 +4714,20 @@ draws nothing. A first find shows the card. A zone's souls are marked once its G
 learned are marked at once. Without the Guide, marks start at your second find, and only while the game's own count is no higher than what
 the mod saw: if you found 30 before installing it, nobody knows which, so the card asks for the Guide. A name with
 `?` was not checked in the Guide yet. Three marks at once, one beam at the next one.
+
+**Only what you can get.** The parts of the Rift open one after the other with the Timecharms. A soul in a part behind the furthest
+one you have been to waits, and the card counts those: `10 more further in`. Having been there means that the
+sidebar named the zone, or a place in it that the [Rift guide](game/guides/rift.md) puts there (Mirrorverse, Infested House, Barry Center,
+Half-Eaten Cave, Living Stillness, Photon Pathway, Oubliette, Walk of Fame, Cerebral Citadel, Wizardman Bureau), or that you have a soul of it,
+kept per profile (from this version on; if that leaves nothing, all count). The card does not say "not visited": a player who was there
+before this version has been, we just did not see it. Barrier Street, the Rift Gallery and Around Colosseum prove nothing yet: nobody
+showed us on which side of their gates the sidebar names them.
+We do not read the charms themselves: no recording has their text. Places you imported always count. Turn `visited_only` off for all.
+
+Some souls ask for something in your inventory: a Berberis Blowgun (the four balloon souls), Larva Silk (the four "Between" souls), a Horsezooka
+(Behind a Living Wall, Walk of Fame), 20 Muted Bark (Tough Bark) or a second player (Two Plates, 2 Players Soul). Without it the guide
+leads to the others first, and such a soul gets a dim mark within 48 blocks that says `needs Larva Silk`. The order of the zones and
+the items are from the [Rift guide](game/guides/rift.md).
 
 **And quiet again afterwards.** Card, marks and line leave 30 minutes after the last find, Enigma Souls page or import, so a later
 trip for Motes or a Vampire is not a soul hunt. They last across warps, and opening a page brings them back at once. Meanwhile a missing
@@ -4739,6 +4788,7 @@ All keys start with `world.enigma_souls.`.
   `range` is 0–500 blocks with 0 for unlimited. `zone_only` defaults off and compares
   the sidebar area with the zone. `show_found` defaults off and adds dim outlines within
   30 blocks. `color` accepts `RRGGBB` or `AARRGGBB`. Empty uses the default purple.
+- `visited_only` defaults on: souls behind the furthest zone you have been to wait.
 - `hud`, `menu_marks`, `alert` and `buttons` default on. `sound` defaults off.
 - Paste `[zone/]name=x,y,z` into `import`, separating entries with semicolons or newlines.
   Example syntax with illustrative coordinates is `Wyld Woods/Tough Bark=10,70,-20; Some Soul=1,2,3`.
@@ -4750,6 +4800,7 @@ All keys start with `world.enigma_souls.`.
 
 - `world.enigma_found`, `world.enigma_total`, `world.enigma_missing` and `world.enigma_known`
   are counts. Known counts mapped places. `world.enigma_zone_left` is available for read zones.
+- `world.enigma_later` counts missing souls in zones further in than the mod saw you, and is absent without any.
 - `world.enigma_guiding` is true while the guide is up: during a hunt, or on every visit with `hunting_only` off.
 - `world.enigma_nearest` and `world.enigma_nearest_distance` (one decimal, straight) are the soul the guide leads to,
   the next of the round, or without known ways and outside a hunt the nearest. They clear when no
@@ -7010,14 +7061,18 @@ damage is not estimated.
 that differs from the usual one for Diana. Targets come from SBO's `diana.json` (Apache-2.0, `diana_armor.csv`). They have no gain
 in the ranking, because damage and survival are not estimated.
 
+**Magic Find on any day.** The card beside Magic Find ➜ Flat Bonuses also shows without Diana and without a Griffin, because
+that page is only opened to look at Magic Find. Then it leaves out Diana's own perk and Tracking. What is free comes first (the
+Community Shop upgrade), then the fewest coins for a point, then what has no price (a skill level, more pets). All other Diana advice still waits for her, or for `always`.
+
 **Not from gear.** Magic Find ➜ Flat Bonuses and Tracking ➜ Flat Bonuses list every source you have. Beside them a card
-says what is still missing of the permanent ones: Combat level, Pet Score, Divine Gifts, the Community Shop upgrade,
+says what is still missing of the permanent ones: Combat level, Pet Score, Divine Gifts, the free Community Shop upgrade, the Magic Find attribute,
 accessories, Brain Food, Enderman Slayer 9 and the two Carnival perks. The most comes first, with its price when nothing of
 it is there, or the way to get it. Things that only count for a while (Booster Cookie, God Potion, beacon, cake, mayor) are never
 called missing. The page has to be complete: every page of it, without a line such as "And 6 more...", outside the Rift. The
 perks come from Tasks ➜ Event. What was not read is asked for, not called missing. The other panels show one line, such as
 "Not from gear: +22.5 Magic Find left". `sources` turns all of it off, `hide` takes the ids in `diana_sources.csv`. The
-amounts are SBO's (`diana.json`, Apache-2.0) and not checked live, nor how a source is named that we do not own.
+amounts are SBO's (`diana.json`, Apache-2.0), the attribute is ours, and they are not checked live, nor how a source is named that we do not own.
 
 **Pet rules.** Open the Autopet menu. A card beside it shows whether two rules equip a Griffin with a Four-Eyed Fish: digging a burrow
 (+2,000 coins) and a Mythological kill (+5 Magic Find on the drop, with the gain at your current value when another pet or pet item was out).
@@ -7259,6 +7314,8 @@ another saves at least ten more blocks. Routes update every ten ticks while targ
 counts usable landings here. `world.warp_suggested` fires once per target and warp with
 `warp`, `target`, `saving`, `distance`. `world.warp_learned` reports each stable observation
 with `warp`, `island`, `x`, `y`, `z`, and `replaced` (true only for a confirmed move).
+`world.warp_refused` (`warp`, `island`) says that the server refused a warp you sent. That warp counts as locked until the Fast Travel menu or a
+landing says otherwise.
 
 ### Not verified yet
 
@@ -7969,7 +8026,7 @@ ask for no ways, and draw their line again by themselves when the first one ends
 | `TIMED` | Rescue to the agent and on the route, [a quest that is ready](#faction-reputation-and-quests-combatcrimson_quests) to the Town Board | A time limit, or a reward to fetch today |
 | `STARTED` | The next open quest after reading the board, [Honeyhives](foraging.md#honeyhives-589) after a loot, [Floor Drops](foraging.md#floor-drops-foragingfloor_drops) after a pickup, a step of a [guide for new players](guides-menu.md), a [Fairy Soul](#fairy-souls-worldfairy_souls) hunt (guide opened or second find), [relics](#spiders-den-relics-worldrelics) after a click or `/sbu relics`, [Enigma Souls](#enigma-souls-382) after a find or a Guide page, [Montezuma](#montezumas-soul-worldmontezuma) with the detector in hand | You are doing it now, and each ends by itself when you stop: the hunts 30 minutes after the last sign |
 | `CHOSEN` | [Gem to farm](mining.md#glacite-gem-veins-miningtunnel_gems), the line to [Critter](foraging.md#critters-395) places (`spot_beam`) | You switched it on, but it is there on every visit |
-| `TASK` | [Commission route](mining.md#commission-route-362), [Park quests](foraging.md#park-access-quests-foragingquests) | On by default, and the task waits as long as it has to |
+| `TASK` | [Commission route](mining.md#commission-route-362), [Park quests](foraging.md#park-access-quests-foragingquests), the pad after a [refused warp](#areas) | On by default, and the task waits as long as it has to. The refused warp asked for no line |
 | `SPARE` | Gem veins for a commission | Only leads where the commission route knows no way |
 | `COLLECTIBLE` | Fairy Souls and Enigma Souls outside a hunt (`hunting_only` off) | There on every visit, whether you look for them now or not |
 
@@ -8111,6 +8168,27 @@ Command completion offers your areas and the five nearest others; once you type,
 first warp without a known lock. Where we know no warp, the answer names the island. Arrive within two minutes and the line
 starts once the sidebar and position are ready. Another area command cancels this request.
 Leaving the island clears an active line. The mod never sends commands or moves you.
+
+**Without its warp, on foot.** When the Fast Travel menu or a refusal showed that you lack the island's main warp, and you have used no other warp there,
+the answer leads to the launch pad, portal or person instead and names what opens the island: "Pearl Dealer is on another island · no warp yet, so on foot:
+Pad to Spider's Den · needs Combat 1 · The End needs Combat 12". If you have a warp to an island further along, that comes first ("so /warp spider first, then
+Pad to The End"). After each arrival the line goes on to the next step, and on the last island to the place you asked for. A skill level the [guides](guides-menu.md)
+saw as reached is left out; one that is too low says what you have.
+A warp you typed (or its short command) and that the server refused shows the first step, with one small line; the chat line stays the one about the
+[scroll](everyday.md#bundled-names-by-destination). Nobody asked for that line, so it is less than a question: it is drawn on the island of the refusal only
+and does not go on from the next one, it leaves a line of yours alone, and it ranks `TASK` in the [order of guide lines](#one-line-at-a-time), below
+everything you began yourself. When a skill level we know is too low for the pad or the island, no line is drawn and the small line only says what is
+missing ("The End needs Combat 12, you have 9"). A place you asked for with `/sbu area` before the refusal keeps its `ASKED` rank and its way over
+several islands. Nothing begins without a question or a refusal. `/sbu area off`, any other line, another area command or ten
+minutes without an arrival end a way you asked for. It is the ordinary guide line, so its way around walls is the same.
+
+The 16 steps are `data/world/island_ways.csv`: places from the `jump_pad` nodes of SkyHanni-REPO's island graphs (MIT), conditions from
+[our guide](game/guides/islands-and-travel-scrolls.md). Rebuild with `python tools/world/build_island_ways.py <SkyHanni-REPO folder> <commit>`. The pad from the Park to
+Galatea is on no map we know, so that step ends at Jungle Island. No place and no condition is checked live.
+The three steps through the mines (pad to the Golemforge, pad to the Deep Caverns, Rhys) were compared on 2026-12-25 with the map since
+patch 0.28: the source's graphs name the Golemforge, its lifts and Smelter Sienna, Rhys stands where our [descent](#races-and-the-deep-caverns-descent-worldraces)
+ends, and all three are within two blocks of the places in [our travel guide](game/guides/islands-and-travel-scrolls.md). A test holds
+that. Our recordings never go to those two islands, so that is still not a live check.
 
 **On the way.** Every 20 ticks the guide checks for an entrance at least 15 blocks closer, on foot where a way is known. It
 switches quietly. Entering the named area from any side ends the line immediately. At an NPC or another place the line ends by
@@ -8574,6 +8652,9 @@ matcher until the storage pattern changes and reads the current slots on every u
   comes back after another trophy (so the gear had been changed) or after 12 hours, also across
   warps. The necklace is known from `items.equipment`. A trophy caught while we think it is worn
   proves the reading old.
+- **Hunter Armor outside trophy fishing:** two pieces of one set give Peace Treaty, and no sea creature bites any more.
+  Everywhere but in the Crimson Isle's lava and on Lotus Atoll the check says so, once, then again after another trophy
+  or 12 hours. It reads the bonus from the pieces themselves (recorded), so a set without that line stays silent.
 - **Fishing Speed over the cap** is a tip, not an issue: `fishing.ready` stays true. When 70 or more
   goes to waste (extreme weather and a hotspot give 65 and pass), one line per island names your speed
   and the cap. It returns only when 70 more is wasted. A trophy hunter is sent to Trophy Chance. Caps: Hub 100, Backwater Bayou 200, Lotus Atoll 250, Crimson Isle 350, elsewhere 300.
@@ -8589,7 +8670,7 @@ The check runs on known islands including Private Island, except `dungeon`, `dun
 
 ### Settings and rules
 
-Under `fishing.ready_check.`, `enabled`, `bait_sack`, `rod_liquid`, `trophy`, `wasted_speed`,
+Under `fishing.ready_check.`, `enabled`, `bait_sack`, `rod_liquid`, `trophy`, `hunter_armor`, `wasted_speed`,
 `wrong_tool` default on, `bait`, `armor` and `chat` (the notice again as a chat message) off. Set `armor_pieces` to 1–4 (default 3).
 `armor_extra` accepts comma-separated id prefixes (default `FROZEN_BLAZE_,EMBER_`,
 blank for none). `tool_tenths` defaults to 20 (5–100), `idle_minutes` to 10 (1–120).

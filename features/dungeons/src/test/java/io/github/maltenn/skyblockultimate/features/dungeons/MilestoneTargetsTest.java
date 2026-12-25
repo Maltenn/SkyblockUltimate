@@ -1,7 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.dungeons;
 
 import static io.github.maltenn.skyblockultimate.features.dungeons.DungeonClass.*;
-import static io.github.maltenn.skyblockultimate.features.dungeons.MilestoneTargets.next;
+import static io.github.maltenn.skyblockultimate.features.dungeons.MilestoneTargets.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.List;
@@ -30,9 +30,25 @@ class MilestoneTargetsTest {
     }
 
     @Test
+    void masterTankAndHealer() {
+        int i = 0;
+        for (long second : List.of(17_000L, 19_000L, 21_000L, 23_000L, 25_000L, 27_000L, 29_000L)) {
+            String floor = "M" + ++i;
+            assertEquals(second, next(floor, HEALER, 1).orElseThrow());
+            assertEquals(4 * second, next(floor, HEALER, 2).orElseThrow());
+        }
+        assertEquals(2_550_000, next("M1", TANK, 1).orElseThrow());
+        assertEquals(12_600_000, next("M3", TANK, 2).orElseThrow());
+        assertEquals(17_400_000, next("M7", TANK, 2).orElseThrow());
+        assertTrue(estimated("M3", HEALER) && estimated("M3", TANK));
+        assertFalse(estimated("M3", MAGE) || estimated("F3", HEALER) || estimated(null, HEALER));
+        assertEquals("~68k", MilestoneCard.goal(68_000, true));
+    }
+
+    @Test
     void gaps() {
         for (var cls : List.of(TANK, HEALER)) {
-            assertTrue(next("M1", cls, 1).isEmpty());
+            for (int step : List.of(0, 3, 8)) assertTrue(next("M1", cls, step).isEmpty());
             assertTrue(next("F7", cls, 3).isEmpty());
         }
         for (var cls : DungeonClass.values()) for (int step : List.of(4, 5, 6, 7, 9))

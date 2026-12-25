@@ -75,7 +75,7 @@ final class AreaSearch {
         if (goal.own()) return atlas.points(goal.island(), goal.name());
         for (Place place : AreaPlaces.on(goal.island()))
             if (place.kind() == goal.kind() && place.name().equals(goal.name())) return left(place);
-        return List.of();
+        return IslandWays.points(goal.island(), goal.name());
     }
 
     private List<Point> left(Place place) {

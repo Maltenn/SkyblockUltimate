@@ -9,6 +9,8 @@ import io.github.maltenn.skyblockultimate.api.feature.Kept;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
+import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
+import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
@@ -93,6 +95,8 @@ public final class FairySouls implements Feature {
     private SoulHunt hunt;
     private boolean active, draws, hunts;
     private FairySoulCard shown;
+    /** The line about Tia in the guide and on the level task, or none. */
+    private TooltipLine ready;
     private ValuePublisher<Long> found, total, missing, overall;
     private ValuePublisher<String> next, status;
     private ValuePublisher<Double> distance;
@@ -136,6 +140,7 @@ public final class FairySouls implements Feature {
                 clicks.clear();
                 if (book != null) {
                     book = new SoulBook();
+                    tellTia();
                     HUNT.forget(values);
                     hunt = HUNT.of(values);
                     origin = null;
@@ -229,6 +234,19 @@ public final class FairySouls implements Feature {
         var overlays = context.service(SlotOverlays.class);
         context.own(overlays.addMenuSlots(context.featureId(), (item, menu) -> settings.get(GUIDE_MARKS)
                 ? GuideMenuRead.missing(item, menu) : Optional.empty()));
+        context.own(context.service(Tooltips.class).addMenu(context.featureId(), (menu, item) -> {
+            // She stands in the Hub. The task's own lore ends with the way to her.
+            boolean guide = menu.type().equals("fairy_souls") && item.name().equals("Hub");
+            boolean task = menu.type().equals("xp_tasks") && item.name().equals("Fairy Souls");
+            return ready == null || !guide && !task ? List.of()
+                    : List.of(new Tooltips.MenuLine(guide ? 0 : item.lore().size() - 1, ready));
+        }));
+        // Her exchange pays SkyBlock XP, which the action bar names.
+        context.on(SkyblockXpGained.class, gain -> {
+            if (!gain.reason().equals("Fairy Souls")) return;
+            book.handedMore(gain.gained() / 10 * 5);
+            changed();
+        });
         for (var setting : List.of(HUNTING_ONLY, MARKERS, ROUTE, ROUTE_LENGTH, MAX_MARKERS,
                 THROUGH_WALLS_RANGE, SHOW_FOUND))
             context.own(settings.onChange(setting, ignored -> refresh(true)));
@@ -245,11 +263,19 @@ public final class FairySouls implements Feature {
         profile = values.get(SkyblockValues.PROFILE_ID).orElse(null);
         book = profile == null ? new SoulBook() : SoulBook.decode(tracker.label(LABEL).orElse(""), data);
         hunt = HUNT.of(values);
+        tellTia();
         applyImport(settings.get(IMPORT));
     }
 
     private void save() {
         if (profile != null) tracker.setLabel(LABEL, book.encode());
+        tellTia();
+    }
+
+    private void tellTia() {
+        var tia = book.tia();
+        ready = tia.ready()
+                ? new TooltipLine(tia.souls() + " ready for Tia: " + tia.gain(), TooltipLine.GREEN) : null;
     }
 
     private void action(Setting<Boolean> setting) {
@@ -294,11 +320,16 @@ public final class FairySouls implements Feature {
     }
 
     private void guide(Menu menu) {
+        GuideMenuRead.handed(menu).ifPresent(souls -> {
+            book.handed(souls);
+            changed();
+        });
         if (!menu.type().equals("fairy_souls") || menu.items().isEmpty()) return;
         var reading = GuideMenuRead.read(menu);
         long now = clock.millis();
         hunt.note(now, true);
         reading.counts().forEach((id, count) -> book.report(id, count, now, data));
+        reading.other().ifPresent(book::other);
         status.set("NEU " + data.revision() + ", skipped rows " + data.skipped() + ", guide " + reading.skipped());
         changed();
     }
@@ -440,7 +471,8 @@ public final class FairySouls implements Feature {
             next.set(target.key().replace(",", ", "));
             if (draws && settings.get(ROUTE)) meters = Math.round(blocks);
         }
-        if (left > 0 && active) {
+        // On a finished island too, while the player collects: what waits for Tia is all there is to do.
+        if (active && (left > 0 || book.tia().ready())) {
             // Whatever changes the book refreshes by force.
             shown = force || shown == null ? FairySoulCard.snapshot(island, book, data, meters) : shown.at(meters);
             card.set(shown);

@@ -47,6 +47,9 @@ final class CommissionTargets {
         // Commission names and aliases from SkyHanni HighlightMiningCommissionMobs.kt.
         rules.put("goblin slayer", mob("Goblin", "golden goblin", "weakling"));
         rules.put("golden goblin slayer", mob("Golden Goblin", ""));
+        // Its name since 0.24.3 (2026-03-31), and Diamond Goblins count too: docs/game/guides/commissions.md.
+        rules.put("elusive goblin slayer", new Rule("Golden or Diamond Goblin",
+                List.of("golden goblin", "diamond goblin"), ""));
         rules.put("glacite walker slayer", mob("Glacite Walker", "", "ice walker"));
         rules.put("ice walker slayer", mob("Ice Walker", "", "glacite walker"));
         rules.put("star sentry puncher", mob("Star Sentry", "", "crystal sentry"));
@@ -54,11 +57,15 @@ final class CommissionTargets {
         rules.put("treasure hoarder puncher", mob("Treasure Hoarder", "", "treasuer hunter"));
         rules.put("automaton slayer", mob("Automaton", ""));
         rules.put("team treasurite member slayer", mob("Team Treasurite", "corleone"));
-        rules.put("corleone slayer", mob("Corleone", ""));
+        var corleone = mob("Corleone", "");
+        rules.put("corleone slayer", corleone);
+        rules.put("boss corleone slayer", corleone);
         rules.put("yog slayer", mob("Yog", ""));
         rules.put("thyst slayer", mob("Thyst", ""));
         rules.put("sludge slayer", mob("Sludge", ""));
         rules.put("raid", mob("Goblin", ""));
+        // Powder, not Mithril blocks in an area called "2x".
+        rules.put("2x mithril powder collector", new Rule("Mithril Powder", List.of(), ""));
         // Collector names from SkyHanni MiningCommissionsBlocksColor.kt. Prefer a named gem to generic Gemstone.
         for (String block : List.of("Ruby", "Amber", "Sapphire", "Jade", "Amethyst", "Topaz", "Jasper",
                 "Opal", "Aquamarine", "Citrine", "Onyx", "Peridot", "Gemstone", "Mithril", "Titanium",

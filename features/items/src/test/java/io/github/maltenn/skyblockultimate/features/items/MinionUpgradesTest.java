@@ -40,13 +40,21 @@ class MinionUpgradesTest {
         assertEquals("SNOW_BALL", snow.product());
         assertEquals(MinionMenuReading.Stats.EMPTY, snow.stats(13));
         assertTrue(MinionTable.find("Minion").isEmpty());
-        for (String name : List.of("Cobblestone Minion", "Fishing Minion", "Inferno Minion")) {
+        for (String name : List.of("Cobblestone Minion", "Cod Minion", "Fishing Minion", "Inferno Minion")) {
             var minion = MinionTable.find(name).orElseThrow();
             for (int tier = 2; tier <= minion.tiers(); tier++) {
                 assertTrue(minion.seconds()[tier - 1] <= minion.seconds()[tier - 2], name);
-                assertFalse(tier < 12 && RECIPES.producing(minion.key(tier)).isEmpty(), name + tier);
+                boolean gone = name.equals("Fishing Minion");
+                if (tier < 12) assertEquals(gone, RECIPES.producing(minion.key(tier)).isEmpty(), name + tier);
             }
         }
+    }
+
+    /** Since 0.28 it cannot be crafted. Placed ones still work, so its numbers stay. */
+    @Test
+    void theOldFishingMinionHasNumbersButNoUpgrade() {
+        assertEquals(30, MinionTable.find("Fishing Minion").orElseThrow().stats(12).time().orElseThrow());
+        assertTrue(RECIPES.producing("FISHING_GENERATOR_1").isEmpty());
     }
 
     @Test

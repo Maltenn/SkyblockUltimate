@@ -1,6 +1,7 @@
 key,name,islands,liquid,hotspot,rares,seasonal
-hub,Hub water,hub|spiders_den|combat_1|private_island|dynamic|the_park|foraging_1|farming_islands|farming_1|dwarven_mines|mining_3|garden,water,false,water_hydra|sea_emperor|hub_guardian,phantom_fisher|grim_reaper|great_white_shark
-hotspot,Water hotspots,hub|spiders_den|combat_1|backwater_bayou|fishing_1|jerrys_workshop|winter,water,true,blue_ringed_octopus|wiki_tiki,
+hub,Hub water,hub,water,false,water_hydra|hub_guardian,phantom_fisher|grim_reaper|great_white_shark
+water,Open water,spiders_den|combat_1|private_island|dynamic|the_park|foraging_1|farming_islands|farming_1|dwarven_mines|mining_3|garden,water,false,,phantom_fisher|grim_reaper|great_white_shark
+hotspot,Water hotspots,hub|spiders_den|combat_1|the_park|foraging_1|backwater_bayou|fishing_1|jerrys_workshop|winter,water,true,blue_ringed_octopus|wiki_tiki,
 bayou,Backwater Bayou,backwater_bayou|fishing_1,water,false,alligator|titanoboa,
 jerry,Jerry's Workshop,jerrys_workshop|winter,water,false,yeti|reindrake,
 crimson,Crimson Isle,crimson_isle,any,false,thunder|lord_jawbus|plhlegblast|fiery_scuttler|ragnarok,

@@ -16,6 +16,7 @@ final class BestiaryMemory {
     private final Map<String, Family> entries = new LinkedHashMap<>();
     private final Map<String, Family> saved = new HashMap<>();
     private OptionalInt milestone;
+    private OptionalInt tiers;
 
     BestiaryMemory(Tracker tracker) {
         this.tracker = tracker;
@@ -26,6 +27,7 @@ final class BestiaryMemory {
         entries.clear();
         saved.clear();
         milestone = BestiaryNumber.tier(tracker.label("milestone").orElse(""));
+        tiers = BestiaryNumber.tier(tracker.label("tiers").orElse(""));
         for (String key : tracker.label("index").orElse("").split(";")) {
             if (!key.matches("[a-z0-9_]+")) continue;
             tracker.label("family." + key).ifPresent(label -> {
@@ -47,6 +49,16 @@ final class BestiaryMemory {
     void milestone(int value) {
         milestone = OptionalInt.of(value);
         tracker.setLabel("milestone", Integer.toString(value));
+    }
+
+    /** All tiers unlocked, as the menu last said it. */
+    OptionalInt tiers() {
+        return tiers;
+    }
+
+    void tiers(int value) {
+        tiers = OptionalInt.of(value);
+        tracker.setLabel("tiers", Integer.toString(value));
     }
 
     Collection<Family> all() {

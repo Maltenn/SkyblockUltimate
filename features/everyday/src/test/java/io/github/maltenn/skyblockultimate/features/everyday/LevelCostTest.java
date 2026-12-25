@@ -2,10 +2,12 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips.MenuLine;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -63,10 +65,36 @@ class LevelCostTest {
     void saysWhatYouHaveUnderThePrice() {
         assertEquals(List.of(new MenuLine(1, new TooltipLine("You have 84", TooltipLine.GREEN))),
                 hover("Cost", "84 Exp Levels", "", "Click to enchant!"));
-        assertEquals(List.of(new MenuLine(0, new TooltipLine("You have 84", TooltipLine.RED))),
+        assertEquals(List.of(new MenuLine(0, new TooltipLine("You have 84", TooltipLine.RED)),
+                        new MenuLine(0, new TooltipLine("Missing 476,273 XP", TooltipLine.GRAY))),
                 hover("Starting cost: 350 XP Levels"));
         level = OptionalInt.of(1_350);
         assertEquals(List.of(new MenuLine(0, new TooltipLine("You have 1,350", TooltipLine.GREEN))), again());
+    }
+
+    @Test
+    void countsTheBottlesOnceEnchantingIsKnown() {
+        level = OptionalInt.of(10);
+        game.accept(new Facts.Chat(GameText.of("Profile ID: 00000000-0000-0000-0000-000000000001"), false));
+        var book = game.kernel().services().get(Trackers.class).tracker(Id.of("skill_levels"));
+        book.add("level.Enchanting", 51); // stored one higher than the level
+        // 5,345 XP for level 50, 160 are there, 5,250 in a Grand Bottle at Enchanting 50.
+        assertEquals("Missing 5,185 XP · 1 Grand Bottle", hover("50 Exp Levels").getLast().line().text());
+        level = OptionalInt.of(84);
+        assertEquals("Missing 476,273 XP · 91 Grand Bottles", hover("350 Exp Levels").getLast().line().text());
+        game.prices().bazaar("GRAND_EXP_BOTTLE", 20_000, 19_000).bazaar("TITANIC_EXP_BOTTLE", 1_000_000, 900_000);
+        assertEquals("Missing 476,273 XP · 1 Titanic Bottle", hover("350 Exp Levels").getLast().line().text());
+        level = OptionalInt.of(10);
+        assertEquals("Missing 5,185 XP · 1 Grand Bottle", hover("50 Exp Levels").getLast().line().text());
+    }
+
+    @Test
+    void theStepsOfTheGame() {
+        assertEquals(352, LevelCost.orbs(16));
+        assertEquals(394, LevelCost.orbs(17));
+        assertEquals(1507, LevelCost.orbs(31));
+        assertEquals(1628, LevelCost.orbs(32));
+        assertEquals(5345, LevelCost.orbs(50));
     }
 
     @Test

@@ -490,8 +490,8 @@ The rooms come up at random in Catacombs runs, so you cannot plan for one. Learn
 
 ## For the mod
 
-- `world.fairy_souls` is built ([combat-fishing.md](../../combat-fishing.md#fairy-souls-worldfairy_souls)). Its list has 277 of the 278 places above; the missing one is the Rift soul at 253 123 90.
-- Its Park soul at -479 107 -60 is the old place. The wiki (corrected 2026-12-18) and SkyHanni-REPO have -475 100 -65, 9.5 blocks away; NotEnoughUpdates-REPO still has the old one.
+- `world.fairy_souls` is built ([combat-fishing.md](../../combat-fishing.md#fairy-souls-worldfairy_souls)). Its list has all 278 places above.
+- Its Park soul is at -475 100 -65, as on the wiki (corrected 2026-12-18) and in SkyHanni-REPO. NotEnoughUpdates-REPO still has the old place, -479 107 -60.
 - Everything else in its list is within 2 blocks of the wiki, apart from the five Hub souls marked †, where the list is newer than the wiki.
 - Chat lines, not yet in our own recordings: `SOUL! You found a Fairy Soul!` and `You have already found that Fairy Soul!` (wiki, SkyHanni and Skyblocker agree). The Garden visitor Tia tells you how many you miss.
 - Ideas: a small "souls ready for Tia" hint at five or more, with the next backpack slot; a warning in a Fairy Grotto when the sidebar does not name it.

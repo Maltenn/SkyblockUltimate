@@ -19,6 +19,8 @@ import io.github.maltenn.skyblockultimate.api.track.*;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.*;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
@@ -61,6 +63,12 @@ public final class CrimsonQuests implements Feature {
     /** Chests and the way back take a while. Later than this the player came for something else. */
     private static final Duration BACK = Duration.ofMinutes(10);
 
+    /** Where Pomtair stands. The tab list tells of the reputation some seconds later. */
+    private static final Vec3 POMTAIR = new Vec3(-569.5, 120, -775.5);
+    private static final double BESIDE = 12;
+    /** Seconds after walking away from him in which 50 reputation are still his. Short: a quest at the board gives 50 too. */
+    private static final int LINGER = 10;
+
     private ValuePublisher<String> factionOut;
     private ValuePublisher<Long> reputationOut;
     private ValuePublisher<String> titleOut;
@@ -85,6 +93,7 @@ public final class CrimsonQuests implements Feature {
     private Prices prices;
     private HelpOffers.Handle help;
     private boolean carrying;
+    private PlayerPosition player;
     private Scheduler scheduler;
     private Subscription timer;
     private FactionQuestBook book;
@@ -97,6 +106,8 @@ public final class CrimsonQuests implements Feature {
     private InventorySnapshot inventory;
     private List<String> previousLines;
     private TabList lastTab;
+    /** Seconds left of {@link #LINGER}. */
+    private int lingers;
 
     @Override
     public void activate(FeatureContext context) {
@@ -108,6 +119,7 @@ public final class CrimsonQuests implements Feature {
         triggers = context.service(Triggers.class);
         prices = context.service(Prices.class);
         help = context.own(context.service(HelpOffers.class).open(context.featureId()));
+        player = context.service(PlayerPosition.class);
         scheduler = context.scheduler();
         clock = context.service(InstantSource.class);
         lead = new QuestLead(context);
@@ -167,8 +179,20 @@ public final class CrimsonQuests implements Feature {
         context.own(settings.onChange(LEAD, on -> {
             if (!on) lead.end();
         }));
+        context.own(scheduler.every(20, this::beside));
         reload();
         if (isle) tab(state);
+    }
+
+    private boolean atPomtair() {
+        return player.feet().filter(feet -> feet.distanceTo(POMTAIR) <= BESIDE).isPresent();
+    }
+
+    /** Once a second, and only for a Barbarian on the isle whose errand is open. */
+    private void beside() {
+        if (!isle || !book.pomtairLeft()) lingers = 0;
+        else if (atPomtair()) lingers = LINGER;
+        else if (lingers > 0) lingers--;
     }
 
     private void reload() {
@@ -183,6 +207,7 @@ public final class CrimsonQuests implements Feature {
         hollow = location.equals("kuudras_hollow");
         lead.end();
         help.clear();
+        lingers = 0;
         carrying = false;
         active = false;
         questsSeen = false;
@@ -256,6 +281,8 @@ public final class CrimsonQuests implements Feature {
     private void reputation(long old, long count) {
         wake();
         book.today += Math.max(0, count - old);
+        // No recording has his words, but nothing else beside him gives exactly this. Who walks on at once is still meant.
+        if (count - old == FactionQuestBook.POMTAIR && book.pomtairLeft() && (lingers > 0 || atPomtair())) book.pomtair = true;
         String title = FactionTitles.title(count);
         if (count > old && !title.equals(FactionTitles.title(old))) {
             triggers.fire(Id.of("combat.crimson_title"), Map.of("title", title, "reputation", count, "faction", faction()));

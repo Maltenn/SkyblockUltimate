@@ -59,6 +59,7 @@ public final class MiningHud implements Feature {
                         MiningDailies.CULT_SECONDS, MiningDailies.CULT_SHOW,
                         MiningDailies.GOURMAND_LEFT, MiningDailies.GOURMAND_YOURS,
                         MiningDailies.GOURMAND_CARRIED, MiningDailies.GOURMAND_SHOW,
+                        MiningDailies.RAFFLE_TICKETS, MiningDailies.RAFFLE_SHOW,
                         Goblins.RAID_SHOW, Goblins.RAID_ZONE, Goblins.RAID_IN_ZONE, Goblins.RAID_LEFT_SECONDS,
                         Goblins.RAID_KILLS, Goblins.RAID_KILLS_PER_MINUTE, Goblins.RAID_GOAL_LEFT,
                         Goblins.RAID_REMAINING, Goblins.RAID_PROGRESS, Goblins.GOBLIN_OWN_SHOW,
@@ -98,6 +99,7 @@ public final class MiningHud implements Feature {
                 .preview(MiningDailies.CULT_ACTIVE, false)
                 .preview(MiningDailies.CULT_SECONDS, 500L)
                 .preview(MiningDailies.GOURMAND_SHOW, false)
+                .preview(MiningDailies.RAFFLE_SHOW, false)
                 .preview(Goblins.RAID_SHOW, false)
                 .preview(Goblins.RAID_ZONE, "Goblin Burrows")
                 .preview(Goblins.RAID_IN_ZONE, true)
@@ -179,6 +181,20 @@ public final class MiningHud implements Feature {
                     "avg " + buffed + "s" + values.get(ScrapTracker.PLAIN_AVG_FIRST)
                             .map(s -> " · " + s + "s without").orElse(""))));
         }
+    }
+
+    /** Whether the Raffle has its own row, with the time that the event's row would show. */
+    private static boolean raffleRow(ValueReader values, List<Element> rows) {
+        if (!values.get(MiningDailies.RAFFLE_SHOW).orElse(false)) return false;
+        var tickets = values.get(MiningDailies.RAFFLE_TICKETS);
+        if (tickets.isEmpty()) return false;
+        boolean enough = tickets.get() >= MiningDailies.RAFFLE_MINIMUM;
+        var left = values.get(MiningEvents.LEFT);
+        boolean late = tickets.get() > 0 && left.filter(s -> s <= MiningDailies.RAFFLE_ENDING).isPresent();
+        rows.add(Ui.row("Raffle", tickets.get() + (enough ? " tickets" : "/" + MiningDailies.RAFFLE_MINIMUM + " tickets")
+                + left.map(s -> " · " + MiningTab.duration(s) + " left").orElse(""),
+                enough ? Tone.SUCCESS : late ? Tone.WARNING : Tone.NEUTRAL));
+        return true;
     }
 
     private static void goblinRows(ValueReader values, List<Element> rows) {
@@ -411,6 +427,7 @@ public final class MiningHud implements Feature {
                     + (carried > 0 ? " · carrying " + carried : "");
             rows.add(Ui.row("Don Expresso", text, need > 0 ? Tone.NEUTRAL : Tone.SUCCESS));
         }
+        boolean raffle = raffleRow(values, rows);
         goblinRows(values, rows);
         // Beside the commissions only: it never opens the card, and it goes once the bonus is used up.
         // On a day joined halfway, nothing is said before the first one: 0 would be a guess.
@@ -437,6 +454,7 @@ public final class MiningHud implements Feature {
             });
         }
         values.get(MiningEvents.EVENT).filter(e -> !e.equals("Goblin Raid") || !values.get(Goblins.RAID_SHOW).orElse(false))
+                .filter(e -> !raffle || !e.equals("Raffle"))
                 .ifPresent(e -> rows.add(Ui.row(e,
                 values.get(MiningEvents.LEFT).map(s -> (s < 60 ? s + "s" : s / 60 + "m") + " left").orElse("Now"))));
         if (rows.isEmpty()) {

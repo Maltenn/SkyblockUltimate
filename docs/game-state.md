@@ -2025,9 +2025,14 @@ in the domain pattern catalogue, which currently has no registration hook for fe
 | `chat.world.guide_npc` | observed | SkyHanni CrystalNucleusChatFilter.kt · `[NPC] Mort: Good luck.` |
 | `tab.world.guide_skill` | observed | SkyHanni SkillApi.kt skill.tab · ` Farming 35: 12.4%`, ` Farming 60: MAX` |
 | `menu.world.guide_skill` | observed | SkyHanni SkillApi.kt, Your Skills · `Mining LIV` |
+| `chat.world.guide_slayer_started` | observed | SkyHanni SlayerApi.kt, and our own recordings · `  SLAYER QUEST STARTED!` |
+| `chat.world.guide_slayer_done` | observed | Skyblocker SlayerManager.java · `  SLAYER QUEST COMPLETE!` (also in our own recordings), `  NICE! SLAYER BOSS SLAIN!` |
+| `chat.world.guide_kuudra_down` | observed | SkyHanni KuudraApi.kt · `KUUDRA DOWN!` |
 | `chat.world.fairy_soul_new` | observed | Skyblocker FairySouls.java and SkyHanni misc.fairy-souls.new · `SOUL! You found a Fairy Soul!` |
 | `chat.world.fairy_soul_already` | observed | Skyblocker FairySouls.java and SkyHanni misc.fairy-souls.duplicate · `You have already found that Fairy Soul!` |
 | `menu.world.fairy_souls_island` | VERIFIED | live 2026-12 recordings, SkyHanni FastFairySoulsPathfinder.kt misc.fairy-souls.lore · `Fairy Souls: 11/11`, `Fairy Souls: 3/12`, `Fairy Souls: 0/81` |
+| `menu.world.fairy_souls_rate` | VERIFIED | live recording 2026-12-14-menus, the Fairy Souls task in Ways to Level Up · `Per 5 Fairy Souls: +10 XP` |
+| `menu.world.fairy_souls_handed` | VERIFIED | the same icon, its progress · `540/590 XP` |
 
 Use the verified `menu.fairy_souls` type and only the first lore line. Skip and count
 unknown island names. The tab line under `Area:` counts the island the
@@ -3512,6 +3517,7 @@ Reuses `chat.combat.arachne_calling`, `chat.combat.arachne_crystal`, `chat.comba
 | --- | --- | --- |
 | `chat.fishing.bait_sack_toggle` | observed | Feesh FishingBaitSackDisabledAlert.kt · `Use Baits From Sacks are now disabled!`, `Use Baits From Sacks are now enabled!` |
 | `menu.fishing.bait_sack_toggle_item` | observed | Feesh FishingBaitSackDisabledAlert.kt · `Use Baits From Sacks` |
+| `lore.fishing.peace_treaty` | verified | recordings of December 2026 · `Tiered Bonus: Peace Treaty (0/2)` |
 | `lore.fishing.bait_sack_toggle` | observed | Feesh FishingBaitSackDisabledAlert.kt · `Click to disable!` (`Click to enable!` is our inferred variant) |
 | `lore.fishing.armor_stat` | observed | Feesh NonFishingArmorAlert.kt · `Sea Creature Chance: +4.5%`, `Fishing Speed: +30`, `Treasure Chance: +1%`, `Trophy Chance: +5%`. Trophy Fish Chance and Double Hook Chance come from docs/game. Numbers are ours. |
 | `item.fishing.carnival_rod` | observed | Feesh ItemUtils.kt · `Carnival Rod` (optional Fishing is ours) |
@@ -3783,6 +3789,7 @@ families and tierless live readings are unverified (no reference recording).
 | `menu.combat.bestiary_families` | OBSERVED | SkyHanni BestiaryApi.kt | Families found or completed |
 | `menu.combat.bestiary_hidden` | OBSERVED | SkyHanni BestiaryData.kt | Hidden overall progress |
 | `menu.combat.bestiary_milestone` | OBSERVED | SkyHanni BestiaryAchievement.kt | Milestone number |
+| `menu.combat.bestiary_tiers` | VERIFIED | recording 2026-12-14 (not committed) | All tiers unlocked, on the milestone icon: `Total Tiers Unlocked: 2,937` |
 | `menu.combat.bestiary_cap` | OBSERVED | SBO BestiaryReader.kt | Tier cap |
 | `menu.combat.bestiary_magic_find` | OBSERVED | SBO BestiaryReader.kt | Current Magic Find |
 | `tab.combat.bestiary_family` | OBSERVED | SkyHanni GhostTracker.kt | Ghost tier and counts or MAX |
@@ -3799,9 +3806,12 @@ scope, and use the live mode in tests: tests that fed our ids hid this mistake i
 | Key | Confidence | Source · example |
 | --- | --- | --- |
 | `tab.garden.fortune` | OBSERVED | SkyHanni FarmingFortuneDisplay.kt tablist.universal-no-color · ` Farming Fortune: \uE051297` |
+| `tab.garden.bonus_pest_chance` | VERIFIED | Garden recording 2026-12-14 · ` Bonus Pest Chance: \uE019118` |
 | `tab.garden.crop_fortune` | OBSERVED | SkyHanni FarmingFortuneDisplay.kt tablist.cropspecific-no-color, CropType.kt · ` Wheat Fortune: \uE051123` |
 | `menu.garden.farming_stats` | UNVERIFIED | no reference, Garden recording 2026-12-14 · `Farming Stats` |
 | `menu.garden.fortune_total` | UNVERIFIED | no reference, Garden recording 2026-12-14 · ` \uE051 Farming Fortune 506.6` |
+| `menu.garden.unique_brackets` | verified | Garden recording 2026-12-14 · `Unique Brackets Reached` |
+| `menu.garden.crop_brackets` | verified | Garden recording 2026-12-14 · `\u25CF\u25CF\u25CF\u25CC\u25CC Wheat` |
 | `menu.garden.fortune_detail` | UNVERIFIED | no reference, Garden recording 2026-12-14 · `Total Fortune: +57.5\uE051` |
 | `menu.garden.crop_upgrade_tier` | OBSERVED | Skyblocker GardenUpgradesAdder.java TIER_PATTERN · `Current Tier: 5/9` |
 | `menu.garden.crop_upgrades` | OBSERVED | SkyHanni CropUpgrades.kt · `Crop Upgrades` |

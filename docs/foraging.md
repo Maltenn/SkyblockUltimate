@@ -901,7 +901,7 @@ Not verified yet: the key and panel in the live menus, and that a syphon line lo
 ### Who drops a shard
 
 `data/foraging/shards.tsv` lists the 326 shards of our recording of 2026-12-14 with their code and attribute, and for
-151 of them the creature, place, needed Fishing level and chance from NotEnoughUpdates-REPO (MIT, notice beside the file).
+152 of them the creature, place, needed Fishing level and chance from NotEnoughUpdates-REPO (MIT, notice beside the file).
 The Safari's critters come from our own list. Rebuild it with `python -X utf8 tools/foraging/build_shards.py`. The hover
 cards of the Hunting Box and Attribute Menu show up to three, those of this island first (`foraging.attributes.sources`).
 It is not complete and not checked live: a shard without a creature says nothing there, and "not known who drops it" on
@@ -923,6 +923,12 @@ On any Bazaar page every shard carries your level and the same card. Hover an
 attribute for its category, rarity, level, stock, next and maximum costs and disabled state.
 Icons carry their level and a tint when ready. One you unlocked and switched off is red: it gives nothing. Reptiloid cannot be syphoned and is excluded
 from totals. Disabled attributes keep their levels.
+
+**Hunting level.** A shard can be syphoned from Hunting 5 (Uncommon), 10 (Rare), 15 (Epic) or 20 (Legendary). An attribute
+above your level is no next step: it leaves the list, the cheapest upgrade, **Ready to level** and **On order**, and its card says
+which level it needs. It still counts in the way to the maximum. 34 shards need no level, as their attributes are older than the
+skill (`open` in `shards.tsv`, from the item texts of NotEnoughUpdates-REPO, MIT). Your level comes from
+[Skill XP](everyday.md#skill-goals); until that knows it, nothing is held back.
 
 ### Values and rules
 
@@ -1617,7 +1623,7 @@ Levels describe the destination and stay off the card.
 | A Helping Hand | Kelly | Spruce Woods | 128 Spruce Logs | Dark Thicket | III |
 | The Campfire Cult | Ryan | Dark Thicket | Stand in the campfire for Trial of Fire I, then 256 Dark Oak Logs | Savanna Woodland | IV |
 | The Rebuild | Worker Xavier then Melody | Savanna Woodland | 512 Acacia Logs | Jungle Island | V |
-| Mole Problems | Molbert | Jungle Island | Count withheld pending a trap check | Galatea | XII |
+| Mole Problems | Molbert | Jungle Island | 512 Jungle Logs, then three traps to place | Galatea | XII |
 
 Trial of Fire and Trials of Fire both match The Campfire Cult. Xavier also
 matches Worker Xavier. The sidebar objective appears only when it names a
@@ -1669,8 +1675,8 @@ searches wait for an open quest. Shapes change only when their target changes.
 - Capture each objective, arrow and progress line. Check all five wiki amounts.
 - Capture the /quests title, item names, progress lore and SkyBlock Leveling task
   lore beyond line 14. Check when completion appears after a hand-in.
-- Check plain NPC tags and CLICK lines, Xavier versus Melody, and whether Mole
-  Problems asks for 512 Jungle Logs as summarized on the wiki or trap placement.
+- Check plain NPC tags and CLICK lines, Xavier versus Melody, and the objective lines of the traps in Mole
+  Problems after its 512 Jungle Logs (wiki, Molbert and Quests).
 - We assume plain logs only. Verify whether NPCs accept enchanted logs or take logs from sacks.
 
 ### Not in this run
@@ -1815,6 +1821,11 @@ server's previous score line. Hover the summary for the original messages. The s
 collection records with Sweep increases and mid-contest records with encouragement. Missing,
 interleaved, interactive or unrecognised lines stay intact. Disable `foraging.contest.compact`
 to keep the full text while still tracking results.
+
+**Daily bonus · Open** on the running contest's card: the first three contests of a real day pay extra Heart of the
+Forest XP. No source says whether both hosts count together or when the day turns, so the row shows only with fewer than
+three results from both hosts in the last 24 hours, which is right either way (`foraging.contest_bonus`). It never says
+"used up", and it stays away for the first day, because earlier contests are not known. Contests played without the mod are not seen.
 
 The tracker keeps five results per sister and each highest observed score. Feesh's
 StarlynContests.kt gives 10 to 45 coupons in steps of five from Common to Special.
