@@ -246,7 +246,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Bloodfiend](combat-fishing.md#riftstalker-bloodfiend-597-combatvampire) | Twinclaws, Mania, Steak and head effects on the Slayer card | `combat.vampire` with `enabled`, `twinclaws_title`, `mania_title`, `ring_check`, `ring_alert`, `steak_title`, `steak_soon_hp`, `mania_ride_seconds`, `effect_alert`, `effect_guess`, `ichor_textures`, `spring_textures`, `outline`, `outline_color`, `steak_color`, `effect_color` |
 | [Healing Melon](combat-fishing.md#healing-melon-combatmelon) | Low hearts, best heal and total melons | `combat.melon` with `enabled`, `hearts`, `where`, `title`, `sound`, `without_melon`, `repeat_seconds` |
 | [Atoned Horror explosion](combat-fishing.md#atoned-horror-explosion-combatrevenant) | Charge countdown, blast ring and back-off warning | `combat.revenant` with `enabled`, `title`, `sound`, `back_off`, `label`, `ring`, `radius`, `boom_tenths`, `learn`, `color_danger`, `color_safe` |
-| [Packmaster Soul](combat-fishing.md#packmaster-soul-combatpackmaster) | The possessed wolf, when to hit and Bloodfrenzy | `combat.packmaster` with `enabled`, `mark`, `color`, `vulnerable_alert`, `frenzy_alert` |
+| [Packmaster Soul](combat-fishing.md#packmaster-soul-combatpackmaster) | The possessed wolf, when to hit and Bloodfrenzy | `combat.packmaster` with `enabled`, `mark`, `color`, `vulnerable_alert`, `frenzy_alert`, `mute_repellent` |
 | [Tarantula](combat-fishing.md#tarantula-broodfather-combattarantula) | Invulnerable phase, your Egg Sacs and the tier V phase | `combat.tarantula` with `enabled`, `title`, `sound`, `outline`, `egg_sacs`, `sac_alert`, `sac_range` |
 | [Sven's pups](combat-fishing.md#svens-pups-combatsven_pups) | Living pups and the damage your boss resists, on the Slayer card | `combat.sven_pups` with `enabled`, `alert` |
 | [Damage](combat-fishing.md#damage-numbers-355-combatdamage) | Nearby splash DPS, crit share, biggest and profile best; your last ability hit with its average and best | `combat.damage` with `compact`, `digits`, `min`, `crit_style`, `merge`, `dps_range`, `big_hit` |
@@ -296,6 +296,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Trophy frogs](combat-fishing.md#trophy-frogs-640-fishingtrophy_frogs) | `fishing.trophy_frogs` settings include hud, rows, new_frog_alert, new_tier_alert, item_fallback, menu_panel and catch_line | `trophy_frog.` values include cells, found, total, session_new, last_new, missing, tier_masks, synced, synced_minutes, recent and hud_enabled. Triggers include new_tier, duplicate, complete and synced. |
 | [Blaze order](dungeons.md#blaze-order-dungeonsblaze-issue) | Dungeon panel order and count, next two marks and multi-arrow warning | `dungeons.blaze.enabled`, `.hud`, `.order`, `.mark_next`, `.numbers`, `.warn_bow`, `.chat` |
 | [Personal secrets](dungeons.md#personal-secrets-dungeonssecrets-353) | Mine row with team share, local run summary and floor records | `dungeons.secrets.enabled`, `.hud`, `.summary_chat`, `.count_levers`, `.pb_alert` |
+| [Close chests by key](dungeons.md#close-chests-by-key-dungeonschest_close) | One key press closes a secret chest. Off by default. Value `dungeon.chest_close_keys` | `dungeons.chest_close` · `enabled`, `keys` (`movement` or `any`) |
 | [Secret chime](dungeons.md#secret-chime-dungeonssecret_chime) | Sound for local secret finds and nearby bat deaths | `dungeons.secret_chime.enabled`, `.sound`, `.item_sound`, `.bat_sound`, `.chests`, `.essence`, `.items`, `.bats`, `.levers`, `.in_boss`, `.mute_chest`, `.mute_lever`, `.line` |
 | [Teammates](dungeons.md#teammates-dungeonsteammates-392) | Class, level, health, deaths, revives and metres in sight per teammate; class outline; missing classes before the start | `dungeons.teammates.enabled`, `.hud`, `.outline`, `.distance`, `.low_alert`, `.low_percent` |
 | Alerts | Big text for alerts and rules | |
@@ -366,6 +367,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Critter Safari](foraging.md#critter-safari-foragingsafari) | Hideyho search, new and Sparkling critters in sight, captures this run | `foraging.safari.enabled` with mark, range, max_marks, sparkling, sound, hideyho, spot_markers, spots_through_walls, search_minutes, hud, checklist |
 | [Frozen Treasure](everyday.md#frozen-treasure-820-everydayfrozen_treasure) | Treasures dug in the Glacial Cave with measured amounts, coin value and rare-find notice. Hidden by default | `everyday.frozen_treasure` with `.hud`, `.cave_only`, `.rows`, `.rare_title`, `.rare_items` and `.chat` |
 | [Archfiend Dice](everyday.md#archfiend-dice-everydaydice_ledger) | Rolls, sixes, sevens and net coins of both dice. Hidden by default | `everyday.dice_ledger.enabled` |
+| [Archfiend Helmet](everyday.md#archfiend-helmet-everydayhelmet_ledger) | Drops doubled and deleted, the coins and the biggest items. Hidden by default | `everyday.helmet_ledger` with `.enabled` and `.period` |
 | [Hidden Jerries](everyday.md#hidden-jerries-332) | Spawn countdown, Golden alerts and session rate | `everyday.jerry.enabled` |
 | [Jerry marker](everyday.md#jerry-marker-everydayjerry_marker) | Your nearest Jerry's direction, distance and hits | `everyday.jerry_marker` with `.enabled`, `.outline`, `.line`, `.label`, `.golden_beam`, `.hud` and `.others` |
 | [Great Spook Primal Fears](everyday.md#great-spook-primal-fears-everydaygreat_spook) | Math answer, speaking hint, Fear, cooldown and counts | `everyday.great_spook.enabled` |
@@ -1784,10 +1786,10 @@ Local keys can use them with any command.
 To warp to Workshop spawn when you press a free key during a Reindrake alert, use
 `/sbu key when 1 winter.reindrake_active do warp winter`.
 
-On a free key, go to pests when a target exists and otherwise return to Garden spawn.
+On a free key, go to pests when a target exists and, once they are gone, [back to your farm](garden.md#pest-warp-key-gardenpest_warp).
 
 ```
-/sbu key set 1 warp garden
+/sbu key set 1 warp {garden.pest_warp_back}
 /sbu key when 1 garden.pest_warp_pests > 0 do plottp {garden.pest_warp}
 ```
 

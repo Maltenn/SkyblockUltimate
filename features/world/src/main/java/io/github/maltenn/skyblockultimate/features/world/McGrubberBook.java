@@ -4,7 +4,10 @@ import java.util.LinkedHashSet;
 import java.util.Map;
 
 final class McGrubberBook {
-    enum Source { UNKNOWN, MOTES, CHAT, MENU, OVERRIDE }
+    enum Source { UNKNOWN, ORB, MOTES, CHAT, MENU, OVERRIDE }
+
+    /** What an orb gives without a burger, and what each burger adds. Source: Skyblocker McGrubberUpdater.java 2ba8ff9 */
+    private static final int ORB_BASE = 25, ORB_STEP = 40;
 
     private final LinkedHashSet<String> orbs = new LinkedHashSet<>();
     private Source automatic = Source.UNKNOWN;
@@ -24,6 +27,7 @@ final class McGrubberBook {
     String hint() {
         return switch (source()) {
             case UNKNOWN -> "Open Consumable Items in /sblevels to read it";
+            case ORB -> "Read from an orb";
             case MOTES -> "Read from Motes";
             case CHAT -> "Read from chat";
             case MENU -> "From Consumable Items" + (percent % 20 == 0 ? "" : " · " + percent + "% total");
@@ -53,12 +57,36 @@ final class McGrubberBook {
         return true;
     }
 
+    /** Beside a count from chat or the menu the orb is written down; without a better source it tells the count. */
     boolean orb(double amount) {
-        if (amount == 10 || (source() != Source.CHAT && source() != Source.MENU)) return false;
-        String pair = (amount == (long) amount ? Long.toString((long) amount) : Double.toString(amount))
-                + "@" + count;
-        remember(pair);
-        return true;
+        if (amount == 10) return false;
+        String text = amount == (long) amount ? Long.toString((long) amount) : Double.toString(amount);
+        if (automatic == Source.CHAT || automatic == Source.MENU) {
+            if (pin >= 0) return false;
+            remember(text + "@" + count);
+            return true;
+        }
+        int told = burgers(text, amount);
+        return told >= 0 && read(Source.ORB, told, -1);
+    }
+
+    /** What was seen beside a known count wins. The formula answers only while nothing seen speaks against it. */
+    private int burgers(String text, double amount) {
+        int seen = -1;
+        boolean differs = false;
+        for (String pair : orbs) {
+            int at = pair.lastIndexOf('@');
+            try {
+                int burgers = Integer.parseInt(pair.substring(at + 1));
+                if (pair.substring(0, Math.max(0, at)).equals(text)) seen = burgers;
+                else differs |= Double.parseDouble(pair.substring(0, Math.max(0, at))) != ORB_BASE + ORB_STEP * burgers;
+            } catch (NumberFormatException ignored) {
+                // A damaged save says nothing.
+            }
+        }
+        if (seen >= 0) return seen;
+        double steps = (amount - ORB_BASE) / ORB_STEP;
+        return differs || steps != Math.rint(steps) || steps < 0 || steps > 5 ? -1 : (int) steps;
     }
 
     private void remember(String pair) {
@@ -80,7 +108,7 @@ final class McGrubberBook {
             int count = Integer.parseInt(labels.getOrDefault("stacks", "-1"));
             int percent = Integer.parseInt(labels.getOrDefault("percent", "-1"));
             if (source == Source.MENU && percent >= 0) book.menu(percent);
-            else if ((source == Source.CHAT || source == Source.MOTES) && count >= 0 && count <= 5)
+            else if ((source == Source.CHAT || source == Source.MOTES || source == Source.ORB) && count >= 0 && count <= 5)
                 book.read(source, count, -1);
         } catch (IllegalArgumentException ignored) {
             // Invalid labels leave the count unknown.

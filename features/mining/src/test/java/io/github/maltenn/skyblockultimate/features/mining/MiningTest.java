@@ -14,6 +14,8 @@ import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Span;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
 import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
@@ -381,6 +383,38 @@ class MiningTest {
         sidebar("Cold: -31❅");
         assertEquals(List.of(10L, 30L), warnings.stream().map(w -> w.get("threshold")).toList());
         assertEquals(List.of("title Cold 31/100 · Leave the mineshaft!", "sound WARNING"), harness.alerts());
+    }
+
+    @Test
+    void coldOnTheSafariCountsOnlyInItsIcyBiome() {
+        var biome = new String[] {"hypixel:icy"};
+        harness.services().setPlayerPosition(new PlayerPosition() {
+            @Override public boolean available() { return true; }
+            @Override public Optional<Vec3> feet() { return Optional.of(new Vec3(0, 70, 0)); }
+            @Override public Optional<String> biome() { return Optional.ofNullable(biome[0]); }
+        });
+        sidebar("Cold: -20❄");
+        harness.warp("mini7S", "safari", "Apple", FIRST.substring(12));
+        assertEquals(Optional.of(0L), values.get(Cold.LEVEL));
+        assertEquals("", plain(MiningHud.content(values)));
+        later(2);
+        sidebar("Cold: -92❄");
+        assertEquals("Cold 92/100", plain(MiningHud.content(values)));
+        assertEquals(List.of("title Cold 92/100", "sound WARNING"), harness.alerts());
+        biome[0] = "hypixel:forest";
+        later(1);
+        assertEquals(Optional.of(0L), values.get(Cold.LEVEL), "the line can stay on the sidebar after leaving");
+        later(2);
+        sidebar("Cold: -93❄");
+        assertEquals(Optional.of(0L), values.get(Cold.LEVEL));
+        biome[0] = "hypixel:icy_caves";
+        later(1);
+        assertEquals(Optional.of(93L), values.get(Cold.LEVEL));
+        biome[0] = null;
+        later(1);
+        assertEquals(Optional.of(93L), values.get(Cold.LEVEL), "an unknown biome leaves it to the sidebar");
+        harness.warp("mini8", "hub", "Apple", FIRST.substring(12));
+        assertTrue(values.get(Cold.LEVEL).isEmpty());
     }
 
     @Test

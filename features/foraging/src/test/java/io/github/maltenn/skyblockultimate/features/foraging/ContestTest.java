@@ -83,7 +83,7 @@ class ContestTest {
     }
 
     @Test void damagedAndBounded() {
-        for (String rank : ContestBlock.RANKS)
+        for (String rank : io.github.maltenn.skyblockultimate.api.skyblock.StarlynPatterns.BRACKETS)
             block("Agatha", RANK.replace("SPECIAL", rank), SCORE.replace("2,506", "2.5k"), PLACE);
         assertEquals(2500L, values.get(BEST).orElseThrow());
         assertEquals(5, values.get(HISTORY).orElseThrow().split(" · ").length);

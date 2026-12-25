@@ -95,3 +95,4 @@ Every generator that reads it was run on `d4765041`. Our bundled data came from 
 - A preview of a dungeon room outside the dungeon (Skyblocker 53a0499).
 - An emblem for linked Discord users (Skyblocker 4b0ed38).
 - McGrubber: an orb gives 25 + 40 Motes per stack (Skyblocker 2ba8ff9). Ours remembers what it saw instead of knowing the formula.
+  **Built (#1504):** the formula is known, what was seen wins.

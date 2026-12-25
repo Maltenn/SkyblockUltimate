@@ -2,11 +2,28 @@ package io.github.maltenn.skyblockultimate.api.skyblock;
 
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import java.util.List;
 
 /** Plain text after legacy colours have been removed. */
 @Experimental
 public final class StarlynPatterns {
     private StarlynPatterns() {}
+
+    /** The brackets from the lowest up. Source of the rewards: Feesh StarlynContests.kt (Apache-2.0). */
+    public static final List<String> BRACKETS = List.of("COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC",
+            "DIVINE", "SPECIAL");
+
+    /** Coupons a bracket pays, the same with both sisters. 0 for an unknown bracket. */
+    public static int coupons(String bracket) {
+        int rank = BRACKETS.indexOf(bracket);
+        return rank < 0 ? 0 : 10 + rank * 5;
+    }
+
+    /** Forest Essence a bracket pays. 0 for an unknown bracket. */
+    public static int forestEssence(String sister, String bracket) {
+        int rank = BRACKETS.indexOf(bracket);
+        return rank < 0 ? 0 : 10 + rank * 10 + (sister.equals("Miria") ? 10 : 0);
+    }
 
     private static final String NPC = "^\\[NPC] (?<sister>Agatha|Miria): ";
     // The reference includes a placeholder NPC on these two lines. The block still checks the sender.

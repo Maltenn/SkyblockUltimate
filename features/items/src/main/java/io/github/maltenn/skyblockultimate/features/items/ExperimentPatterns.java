@@ -14,6 +14,11 @@ final class ExperimentPatterns {
             "Chronomatron (Metaphysical)", "Ultrasequencer (Metaphysical)",
             "Chronomatron (High)");
 
+    /** Source: Skyblocker ItemUtils.java (any title with these words), SkyHanni ItemResolutionQuery.kt (titles ending in them), page number example ours; OBSERVED */
+    static final TextPattern RNG_METER = TextPattern.anchored("menu.experiment.rng_meter", "Experimentation Table RNG",
+            ".*Experimentation Table RNG.*",
+            "Experimentation Table RNG", "Experimentation Table RNG Meter", "(1/2) Experimentation Table RNG");
+
     /** Source: SkyHanni ExperimentationTableApi.kt (inventory.bottles-of-enchanting); OBSERVED */
     static final TextPattern BOTTLES = TextPattern.of("menu.experiment.bottles",
             "Bottles of Enchanting",
@@ -78,7 +83,7 @@ final class ExperimentPatterns {
             "☕ You bought a bonus charge for the Experimentation Table! (1/3)",
             "☕ You bought a bonus charge for the Experimentation Table! (3/3)");
 
-    static final List<TextPattern> ALL = List.of(TABLE, ADDON, BOTTLES, OVER_TASK, STAKES, REWARDS_START,
+    static final List<TextPattern> ALL = List.of(TABLE, ADDON, RNG_METER, BOTTLES, OVER_TASK, STAKES, REWARDS_START,
             REWARDS_END, REWARD, BONUS_CLICKS, ULTRA_RARE, ENCHANTING_XP, BOTTLE, CLAIMED, DROP, BONUS_CHARGE);
 
     private ExperimentPatterns() {}

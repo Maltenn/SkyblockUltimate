@@ -137,6 +137,33 @@ class BookRouteTest {
         assertTrue(game.errors().isEmpty(), game.errors().toString());
     }
 
+    @Test
+    void theExperimentRngMeterPricesDropsByName(@TempDir Path folder) {
+        var game = ReplayHarness.withServices(folder, InstantSource.fixed(Instant.EPOCH),
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        game.prices().bazaar("ENCHANTMENT_THUNDERLORD_7", 5_000_000, 4_000_000).bazaar("TITANIC_EXP_BOTTLE", 900_000, 800_000)
+                .lowestBin("GUARDIAN;4", 30_000_000);
+        game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "dynamic", null));
+        assertEquals(List.of("Bazaar: Buy 5M / Sell 4M"), rng(game, "(1/2) Experimentation Table RNG", "Thunderlord VII", 'f'));
+        assertEquals(List.of("Bazaar: Buy 900k / Sell 800k"),
+                rng(game, "Experimentation Table RNG", "Titanic Experience Bottle", '9'));
+        assertEquals(List.of("Lowest BIN: 30M"), rng(game, "Experimentation Table RNG", "Guardian", '6'));
+        assertEquals(List.of(), rng(game, "Experimentation Table RNG", "Guardian", '7'), "no rarity, no price");
+        assertEquals(List.of(), rng(game, "Experimentation Table RNG", "Go Back", 'a'));
+        assertEquals(List.of(), rng(game, "Experimentation Table", "Thunderlord VII", 'f'));
+        game.kernel().settings().set(PriceTooltips.BAZAAR, false);
+        assertEquals(List.of(), rng(game, "Experimentation Table RNG", "Thunderlord VII", 'f'));
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
+    private static List<String> rng(ReplayHarness game, String title, String name, char colour) {
+        var icon = new MenuItem(10, "minecraft:enchanted_book", Optional.empty(), 1, name,
+                List.of("Odds: 0.1%", "", "Click to select!"), false, colour);
+        var lines = game.services().tooltips().menuLines(new Menu(Menu.UNKNOWN, title, Optional.empty(), 54, List.of(icon)), icon);
+        assertTrue(lines.stream().allMatch(line -> line.after() == 2));
+        return lines.stream().map(line -> line.line().text()).toList();
+    }
+
     private static List<String> combine(ReplayHarness game, SkyblockItem item) {
         return game.services().tooltips().lines(item).stream().map(TooltipLine::text)
                 .filter(text -> text.startsWith("Combine")).toList();

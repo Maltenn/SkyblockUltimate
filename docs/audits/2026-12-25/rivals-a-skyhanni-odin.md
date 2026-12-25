@@ -70,11 +70,16 @@ Does not apply (build, version, refactor or their own configuration): d23a3d6 (A
 ## New features, not built
 
 - Final click protection in F7 terminals and a card for server ticks lost (Odin 0ebcc08).
+  **Left out:** the click half, because we block no vanilla clicks ([rules](../../research/hypixel-rules.md)). **Built (#1504):** the time lost to server lag stands on the run summary.
 - Hide the red hit tint on the M7 Wither Dragons (Odin 0d8c3a0).
+  **We have it:** `dungeons.m7_dragons.hide_tint`.
 - Leap menu that only takes left clicks; skip the front view when changing the camera (Odin 70b8af0).
 - Close a secret chest with any key (Odin 258a1ca).
+  **Built (#1504):** `dungeons.chest_close`, off by default.
 - A key that warps to the Stonks Auction from its last-minute reminder (SkyHanni ee15226).
+  **Built (#1504):** on the Help key and as a chat button.
 - A preset that mutes the Wolf Repellent sounds of Sven V (SkyHanni ed6101e).
+  **Built (#1504):** `combat.packmaster.mute_repellent`.
 
 ## Not checked
 

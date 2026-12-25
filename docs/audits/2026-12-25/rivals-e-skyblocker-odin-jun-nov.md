@@ -87,6 +87,7 @@ Most of their dungeon faults come from reading clicks or predicting; ours read t
 ## New features, not built
 
 - A tick timer for when a room's secrets spawn (Odin 4e5cede).
+  **Left out:** the timing is not proven, no recording has a dungeon run.
 
 ## Open
 

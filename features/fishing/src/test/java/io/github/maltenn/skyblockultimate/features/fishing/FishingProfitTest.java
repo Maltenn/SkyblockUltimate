@@ -459,6 +459,40 @@ class FishingProfitTest {
     }
 
     @Test
+    void aContestPaysWhoFishedToItsEnd() {
+        replay.prices().npc("MIRIA_COUPON", 100).npc("AGATHA_COUPON", 10).bazaar("ESSENCE_FOREST", 3, 2);
+        String line = "[NPC] Miria: You reached the LEGENDARY Bracket in my contest!";
+        chat(line);
+        profit(0); // logs alone
+        var fired = new ArrayList<Map<String, Object>>();
+        replay.services().triggers().listen(Id.of("fishing.valuable_catch"), fired::add);
+        replay.kernel().settings().set(FishingTracker.CATCH_VALUE, 40L);
+        reel();
+        now = now.plusSeconds(100);
+        chat("[MVP+] Someone: " + line);
+        profit(0);
+        chat(line);
+        profit(30 * 100 + 60 * 2);
+        assertEquals("Miria's Coupon 3k · Forest Essence 120", values.get(FishingTracker.TOP).orElseThrow());
+        assertEquals(List.of(), fired, "a reward is no catch");
+        reel();
+        pickup("MIRIA_COUPON", "Miria's Coupon", 30); // claimed while the rod is still in use
+        profit(3120);
+        chat("[NPC] Agatha: You reached the COMMON Bracket in my contest!");
+        profit(3120 + 10 * 10 + 10 * 2);
+        replay.kernel().settings().set(FishingTracker.LEAVE_OUT, "coupon");
+        chat(line);
+        profit(3240 + 120);
+        replay.kernel().settings().set(FishingTracker.COUNT_OTHER, false);
+        chat(line);
+        profit(3360);
+        now = now.plusSeconds(181);
+        replay.kernel().settings().set(FishingTracker.COUNT_OTHER, true);
+        chat(line);
+        profit(3360);
+    }
+
+    @Test
     void aKindLeftOutIsNotTakenBack() {
         reel();
         pickup("RAW_FISH", "Raw Fish", 4);

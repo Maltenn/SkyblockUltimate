@@ -607,6 +607,7 @@ dungeon.boulder_presses_total	All pushes
 dungeon.boulder_state	State of the puzzle
 dungeon.chest_best	Best chest
 dungeon.chest_best_profit	Profit of the best chest
+dungeon.chest_close_keys	Keys that close a secret chest
 dungeon.chest_open_profit	Profit of the open chest
 dungeon.chest_rerolled	You used the reroll
 dungeon.chest_reveal_active	A chest is being opened
@@ -746,6 +747,7 @@ dungeon.room_secrets	Secrets in this room
 dungeon.room_shape	Shape of this room
 dungeon.room_type	Kind of this room
 dungeon.rooms_identified	Rooms known by name
+dungeon.run_lag	Seconds lost to lag since the start
 dungeon.runs_session	Runs this session
 dungeon.saver_bonzo_seconds	Time until Bonzo's Mask is ready
 dungeon.saver_invincible_tenths	Time you cannot die in tenths of a second
@@ -1573,6 +1575,9 @@ garden.look_state	State of your look
 garden.mantid_next_count	Stacks that end next
 garden.mantid_next_seconds	Time until the next stacks end
 garden.mantid_stacks	Mantid stacks
+garden.medals_bronze	Your bronze medals
+garden.medals_gold	Your gold medals
+garden.medals_silver	Your silver medals
 garden.milestone.best	Fastest crop to its next milestone
 garden.milestone.eta	Time to the next milestone
 garden.milestone.goal	Crop tier you aim for
@@ -1616,6 +1621,8 @@ garden.pest_spray_cost	Price of the sprays used
 garden.pest_top_drop	Drop that earned most
 garden.pest_traps	Pest traps as shown
 garden.pest_warp	Plot to warp to
+garden.pest_warp_back	Warp back to your farm
+garden.pest_warp_back_hint	The key will warp back to your farm
 garden.pest_warp_hint	Plot the key will warp to
 garden.pest_warp_pests	Pests on this plot
 garden.pest_warp_why	Why this plot
@@ -1778,6 +1785,10 @@ great_spook.fears_total	Primal Fears in total
 great_spook.math_answer	Answer to the maths question
 great_spook.math_answered	Maths questions answered
 great_spook.next_fear_seconds	Time until a Primal Fear can appear
+helmet_ledger.deleted	Drops deleted in the chosen time
+helmet_ledger.doubled	Drops doubled in the chosen time
+helmet_ledger.last	Last drop doubled or deleted
+helmet_ledger.net	Coins won or lost in the chosen time
 hypixel.lobby	Kind of lobby you are in
 hypixel.limbo	You are in Limbo
 inventory.full	Your inventory is full

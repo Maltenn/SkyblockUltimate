@@ -7,6 +7,9 @@ package io.github.maltenn.skyblockultimate.platform;
 public final class SwallowedKey {
     private static final int RELEASE = 0, PRESS = 1;
 
+    /** What the game's keyboard hook asks. */
+    public static final SwallowedKey GAME = new SwallowedKey();
+
     private boolean held;
     private int key;
 

@@ -7,6 +7,9 @@ import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.BlockBroken;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
@@ -15,6 +18,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -98,6 +102,153 @@ class PestWarpTest {
         assertEquals(Map.of("plot", "3", "pests", 1L, "why", "nearest"), events.getLast());
         disable("pest_warp");
         target(null);
+    }
+
+    private static final Setting<String> KEY = Setting.text("keybinds.key_1.command", "");
+    private Vec3 feet = new Vec3(-96, 70, 0);
+
+    private void feet(double x) {
+        feet = new Vec3(x, 70, 0);
+        game.ticks(10);
+    }
+
+    private void farm(double x, int crops) {
+        for (int i = 0; i < crops; i++) {
+            game.kernel().events().post(new BlockBroken("minecraft:wheat", new Vec3(x, 70, i), now));
+        }
+    }
+
+    private void back(boolean offered) {
+        game.ticks(10);
+        assertEquals(offered ? "garden" : null, values.get(PestWarp.BACK).orElse(null));
+        assertEquals(offered, values.get(PestWarp.HINT_BACK).isPresent());
+    }
+
+    /** Plot 2 is the farm; plots 3 and 11 lie east of the middle. */
+    private void standing() {
+        settings.set(KEY, "warp {garden.pest_warp_back}");
+        game.services().setPlayerPosition(new PlayerPosition() {
+            @Override public boolean available() { return true; }
+            @Override public Optional<Vec3> feet() { return Optional.of(feet); }
+        });
+        game.ticks(10);
+    }
+
+    @Test
+    void afterTheLastPestTheKeyLeadsBackToTheFarm() {
+        standing();
+        tab(0, "");
+        back(false);
+        farm(-96, 3);
+        tab(2, "3, 11");
+        back(false);
+        feet(96);
+        back(false); // still pests
+        tab(0, "");
+        back(true);
+        target(null);
+        assertTrue(GardenHud.happening(values));
+        farm(96, PestTrip.NEW_FARM - 1); // crops in the way
+        back(true);
+        settings.set(PestWarp.HINT, false);
+        assertTrue(values.get(PestWarp.HINT_BACK).isEmpty() && values.get(PestWarp.BACK).isPresent());
+        settings.set(PestWarp.HINT, true);
+        tab(1, "11");
+        target("11");
+        back(false);
+        tab(0, "");
+        back(true);
+        feet(0); // the Garden spawn is not at the farm, but the warp was the way back
+        back(false);
+        feet(96);
+        back(false);
+    }
+
+    @Test
+    void theWayBackEndsAtTheFarmAndWithTheVisit() {
+        standing();
+        farm(-96, 1);
+        tab(1, "3");
+        tab(0, "");
+        feet(-60);
+        feet(-40);
+        back(false); // the pest died before the player left
+        for (int trip = 0; trip < 3; trip++) {
+            feet(-96);
+            farm(-96, 1);
+            tab(1, "3");
+            feet(96);
+            tab(0, "");
+            back(true);
+            if (trip == 0) for (int x = 70; x > -80; x -= 30) feet(x); // walked home
+            else if (trip == 1) farm(96, PestTrip.NEW_FARM); // farms here now
+            else game.accept(new Facts.Location("mini71CE", "SKYBLOCK", null, "garden", null));
+            back(false);
+            if (trip == 1) farm(-96, PestTrip.NEW_FARM);
+        }
+    }
+
+    /** The tab list is seconds behind: whoever warped home before it says so has no use for the way home. */
+    @Test
+    void alreadyHomeWhenTheTabListCatchesUp() {
+        standing();
+        farm(-96, 1);
+        tab(1, "3");
+        feet(96);
+        feet(0);
+        tab(1, "3");
+        feet(1);
+        tab(0, "");
+        back(false);
+        farm(-96, 1);
+        tab(1, "3");
+        feet(0); // walks through the barn
+        feet(30);
+        feet(60);
+        tab(0, "");
+        back(true);
+    }
+
+    @Test
+    void theBarnCanBeTheTrip() {
+        standing();
+        farm(-96, 1);
+        chat("YUCK! 4  Pests have spawned in The Barn!");
+        tab(4, "The Barn");
+        feet(0);
+        tab(0, "");
+        back(true);
+    }
+
+    @Test
+    void theCardPromisesTheWayBackOnlyForAKeyThatHasIt() {
+        standing();
+        settings.set(KEY, "plottp {garden.pest_warp}");
+        farm(-96, 1);
+        tab(1, "3");
+        feet(96);
+        tab(0, "");
+        game.ticks(10);
+        assertTrue(values.get(PestWarp.BACK).isPresent());
+        assertTrue(values.get(PestWarp.HINT_BACK).isEmpty());
+        settings.set(Setting.text("keybinds.key_4.when", ""), "[\"warp {garden.pest_warp_back}\"]");
+        assertTrue(values.get(PestWarp.HINT_BACK).isPresent());
+        settings.set(Setting.text("keybinds.key_4.when", ""), "");
+        assertTrue(values.get(PestWarp.HINT_BACK).isEmpty());
+    }
+
+    @Test
+    void aSinglePestThatIsSkippedDoesNotHoldThePlayer() {
+        standing();
+        farm(-96, 1);
+        tab(3, "3, 11");
+        settings.set(PestWarp.SKIP_SINGLE, true);
+        feet(96);
+        tab(1, "11");
+        back(true);
+        settings.set(PestWarp.SKIP_SINGLE, false);
+        target("11");
+        back(false);
     }
 
     @Test

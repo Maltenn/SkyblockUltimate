@@ -31,5 +31,20 @@ final class NpcShopPatterns {
             "(?:(?<before>" + NUMBER + ")x )?(?<name>[^0-9\\s][^:]{0,79}?)(?: x(?<after>" + NUMBER + "))?",
             "Gold medal x2", "8x Enchanted Pork", "Enchanted Pork", "10x Glacite Jewel");
 
-    static final List<TextPattern> ALL = List.of(CLICK, SHORT, COST_COINS, COST_CURRENCY, COST_ITEM);
+    /**
+     * What a shop's own icons say you hold of a currency that is no item. Source: SkyHanni CurrencyApi.kt
+     * (medal.amount, pelts, tokens, kernels, safariticket.item); OBSERVED. "GOLD medals: 4" also stands
+     * in the lore of "Claim your rewards!" in our live recording of 2026-12-14 (menu Jacob's Farming Contests).
+     */
+    static final TextPattern BALANCE = TextPattern.of("menu.npc_trade.balance",
+            "(?<what>(?:Basic|Economy|Premium|First-Class) Safari Tickets|(?:GOLD|SILVER|BRONZE) medals|Pelts"
+                    + "|Your Tokens|Your Kernels): (?<amount>" + NUMBER + ")",
+            "Premium Safari Tickets: 0", "First-Class Safari Tickets: 1,024", "GOLD medals: 4", "Pelts: 815",
+            "Your Tokens: 2,136", "Your Kernels: 12");
+
+    /** Source: SkyHanni CurrencyApi.kt (safariticket.sign); OBSERVED */
+    static final TextPattern TICKET_SIGN = TextPattern.of("menu.npc_trade.ticket_sign",
+            "- (?<what>Basic|Economy|Premium|First-Class): (?<amount>" + NUMBER + ")", "- Basic: 1", "- First-Class: 0");
+
+    static final List<TextPattern> ALL = List.of(CLICK, SHORT, COST_COINS, COST_CURRENCY, COST_ITEM, BALANCE, TICKET_SIGN);
 }

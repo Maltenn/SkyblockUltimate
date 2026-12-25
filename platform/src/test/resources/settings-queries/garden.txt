@@ -67,6 +67,7 @@ hide pest loot messages > garden.pest_profit
 best drops from pests > garden.pest_profit
 teleport to pests > garden.pest_warp
 pest hotkey > garden.pest_warp
+warp back to farm after pests > garden.pest_warp
 pest alert > garden.pests
 stop pest warning > garden.pests
 pest traps full > garden.pests

@@ -98,6 +98,31 @@ public interface HelpOffers {
         }
     }
 
+    /** Warps to one of the places below. */
+    @Experimental
+    record Warp(Place place) implements Errand {
+        public Warp {
+            Objects.requireNonNull(place);
+        }
+
+        @Override
+        public String button() {
+            return "Warp to " + place.display;
+        }
+    }
+
+    @Experimental
+    enum Place {
+        /** Richard at the Trade Center in the Hub. */
+        STONKS("Stonks");
+
+        private final String display;
+
+        Place(String display) {
+            this.display = display;
+        }
+    }
+
     /** The errand as the player sees it. */
     @Experimental
     record Next(Id owner, String button, String key) {}

@@ -259,6 +259,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 new Section("command_offer", 6, () -> new CommandOfferGameTest(context, world, mod, this::check).run()),
                 new Section("recipe_book", 1, () -> new RecipeBookGameTest(context, world, mod, this::check).run()),
                 new Section("inventory_tidy", 4, () -> new InventoryTidyGameTest(context, world, mod, this::check).run()),
+                new Section("chest_close", 5, () -> new ChestCloseGameTest(context, world, mod, this::check).run()),
                 new Section("item_look", 6, () -> new ItemLookGameTest(context, world, mod, this::check).run()),
                 new Section("head_size", 3, () -> new HeadSizeGameTest(context, world, mod, this::check).run()),
                 new Section("shortbow_overlay", 1, () -> new ShortbowOverlayGameTest(context, world, mod, this::check).run()),

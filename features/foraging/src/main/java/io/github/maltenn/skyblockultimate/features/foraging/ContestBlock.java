@@ -8,18 +8,13 @@ import static io.github.maltenn.skyblockultimate.api.skyblock.StarlynPatterns.*;
 
 /** A short consecutive sequence. Nothing is hidden while it is being read. */
 final class ContestBlock {
-    // Feesh StarlynContests.kt, in ascending order of coupon award.
-    static final List<String> RANKS = List.of("COMMON", "UNCOMMON", "RARE", "EPIC",
-            "LEGENDARY", "MYTHIC", "DIVINE", "SPECIAL");
-
     record Result(long points, String bracket, boolean personalBest, long previous, String place) {
         String summary(String sister, long bestSeen) {
-            int rank = RANKS.indexOf(bracket);
             long change = points - (personalBest ? previous : bestSeen);
             String delta = personalBest ? " · personal best, +" + change 
                     : bestSeen <= 0 || change > 0 ? "" : change == 0 ? " · same as your best seen" : " · " + -change + " below your best seen";
-            String rewards = rank < 0 ? "" : " · " + (10 + rank * 5) + " coupons + "
-                    + (10 + rank * 10 + (sister.equals("Miria") ? 10 : 0)) + " Forest Essence";
+            String rewards = !BRACKETS.contains(bracket) ? "" : " · " + coupons(bracket) + " coupons + "
+                    + forestEssence(sister, bracket) + " Forest Essence";
             return sister + "'s Contest · " + points + " points · " + bracket + delta + rewards + " · Claim at " + place;
         }
     }

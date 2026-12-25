@@ -7,9 +7,12 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.ConnectionSample;
+import io.github.maltenn.skyblockultimate.api.skyblock.ServerHeartbeat;
 import io.github.maltenn.skyblockultimate.api.skyblock.Sidebar;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -18,6 +21,7 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.InstantSource;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -27,8 +31,8 @@ import java.util.Map;
  * {@code Team Score: 287 (S)} line, counts the run for its floor (runs, S+ runs, score) and keeps the
  * personal best time per floor, with a note when it improves.
  *
- * <p>Publishes {@code dungeon.best_seconds} (the current floor's best), {@code dungeon.runs_session}
- * and {@code dungeon.last_score}; fires {@code dungeon.run_finished} (fields {@code floor},
+ * <p>Publishes {@code dungeon.best_seconds} (the current floor's best), {@code dungeon.runs_session},
+ * {@code dungeon.last_score} and {@code dungeon.run_lag}; fires {@code dungeon.run_finished} (fields {@code floor},
  * {@code score}, {@code rank}, {@code seconds}, {@code best}) and, once per won run,
  * {@code dungeon.boss_defeated} (field {@code floor}). The best time is kept as the setting
  * {@code dungeons.stats.best.<floor>} (seconds, 0 for none), so it survives restarts. The end of a run also makes the
@@ -39,6 +43,8 @@ public final class DungeonStats implements Feature {
     public static final ValueKey<Long> BEST = ValueKey.of("dungeon.best_seconds", Long.class);
     public static final ValueKey<Long> RUNS = ValueKey.of("dungeon.runs_session", Long.class);
     public static final ValueKey<Long> LAST_SCORE = ValueKey.of("dungeon.last_score", Long.class);
+    /** Seconds the server fell behind since Mort's line. Absent when that was missed or no server time came. */
+    public static final ValueKey<Double> LAG = ValueKey.of("dungeon.run_lag", Double.class);
     public static final Id TRACKER = Id.of("dungeons");
     public static final Setting<Boolean> PB_ALERT = Setting.toggle("dungeons.stats.pb_alert", true);
 
@@ -60,6 +66,11 @@ public final class DungeonStats implements Feature {
     /** Read here, not from the score card, which the player can switch off. */
     private final RunClock clock = new RunClock();
     private ValuePublisher<Long> best;
+    private final TickClock ticks = new TickClock();
+    private InstantSource time;
+    private ValuePublisher<Double> lag;
+    /** When Mort opened the run, null when that was not seen or the run is over. */
+    private Long started;
     private ValuePublisher<RunSummary> summary;
     /** The defeat line came before the score. */
     private boolean defeated;
@@ -76,6 +87,17 @@ public final class DungeonStats implements Feature {
         Tracker tracker = context.service(Trackers.class).tracker(TRACKER);
         best = context.own(values.publish(BEST));
         summary = context.own(values.publish(RunSummary.KEY));
+        time = context.service(InstantSource.class);
+        lag = context.own(values.publish(LAG));
+        forgetLag();
+        context.on(ConnectionSample.class, sample -> {
+            if (sample.fresh()) forgetLag();
+            ticks.accept(sample, time.millis());
+        });
+        context.on(ServerHeartbeat.class, beat -> ticks.accept(beat, time.millis()));
+        context.own(values.observe(SkyblockValues.SERVER, server -> forgetLag()));
+        context.own(context.service(ChatPatterns.class).on(context.featureId(), SplitCues.START, m -> start()));
+        context.scheduler().every(20, this::measureLag);
         ValuePublisher<Long> runs = context.own(values.publish(RUNS));
         ValuePublisher<Long> last = context.own(values.publish(LAST_SCORE));
         runs.set(Math.round(tracker.session("runs")));
@@ -100,10 +122,13 @@ public final class DungeonStats implements Feature {
             }
             runs.set(Math.round(tracker.session("runs")));
             last.set(score);
+            measureLag();
+            started = null;
             // A failed run also ends with a Team Score, but 30% lower: never an S.
             boolean won = defeated || rank.startsWith("S");
             var result = new RunSummary(floor, seconds, score, rank, won, floor.isEmpty() ? 0 : settings.get(best(floor)),
-                    values.get(DungeonRun.LOSSES).map(DungeonRun.Losses::points).orElse(List.of()));
+                    values.get(DungeonRun.LOSSES).map(DungeonRun.Losses::points).orElse(List.of()),
+                    values.get(LAG).orElse(0.0));
             summary.set(result);
             defeated = false;
             unproven = won ? null : () -> {
@@ -121,6 +146,26 @@ public final class DungeonStats implements Feature {
             if (unproven != null) unproven.run();
             unproven = null;
         }));
+    }
+
+    private void start() {
+        // Mort says a second line a few seconds later.
+        if (started != null && time.millis() - started < 60_000) return;
+        started = time.millis();
+        measureLag();
+    }
+
+    private void forgetLag() {
+        started = null;
+        ticks.clear();
+        lag.clear();
+    }
+
+    private void measureLag() {
+        if (started == null) return;
+        var lost = ticks.lagMillis(started, time.millis());
+        if (lost.isPresent()) lag.set(Math.max(0, Math.round(lost.getAsDouble() / 100)) / 10.0);
+        else lag.clear();
     }
 
     private void sidebar(Sidebar sidebar) {

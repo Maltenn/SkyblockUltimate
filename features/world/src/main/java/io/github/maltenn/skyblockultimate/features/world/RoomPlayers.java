@@ -5,26 +5,40 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Limits;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Local;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Veil;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Party;
 import io.github.maltenn.skyblockultimate.api.skyblock.PartyChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.PartyMember;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.world.BodySeen;
 import io.github.maltenn.skyblockultimate.api.world.Box;
+import io.github.maltenn.skyblockultimate.api.world.Mobs;
+import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
 /**
- * Leaves other players in one puzzle room undrawn while you are in it. Party members always stay: with
+ * Leaves other players in one room or place undrawn, or fades them, while you are in it. Party members always stay: with
  * a party request on its way nobody is hidden until the answer, or two seconds have passed.
  */
 final class RoomPlayers {
+    private static final String PLAYER = "minecraft:player";
     private static final int WAIT_TICKS = 40, NAMES_EVERY = 20;
 
     private final FeatureContext context;
     private final Setting<Boolean> setting;
+    /** Null where players are only ever left out. */
+    private final Setting<String> look;
+    private final Setting<Long> opacity;
+    private final Settings settings;
+    private final Mobs mobs;
+    private RenderLimits.VeilHandle veil;
+    private Veil shown = Veil.NONE;
+    /** Bodies are read only while somebody may fade. */
+    private Subscription bodies;
     private final Party party;
     private final RenderLimits.Handle limits;
     private Subscription wait, names;
@@ -34,10 +48,20 @@ final class RoomPlayers {
     private boolean hiding, rosterKnown;
 
     RoomPlayers(FeatureContext context, Setting<Boolean> setting) {
+        this(context, setting, null, null);
+    }
+
+    /** @param look a choice with {@code fade}  @param opacity percent of a faded player that stays */
+    RoomPlayers(FeatureContext context, Setting<Boolean> setting, Setting<String> look, Setting<Long> opacity) {
         this.context = context;
         this.setting = setting;
+        this.look = look;
+        this.opacity = opacity;
+        settings = context.service(Settings.class);
+        mobs = context.service(Mobs.class);
         party = context.service(Party.class);
         limits = context.own(context.service(RenderLimits.class).apply(Limits.NONE));
+        if (look != null) veil = context.own(context.service(RenderLimits.class).veil());
         context.own((Subscription) this::leave);
         context.on(PartyChanged.class, event -> {
             rosterKnown = true;
@@ -47,7 +71,11 @@ final class RoomPlayers {
             if (wait != null) hide();
             else apply();
         });
-        context.own(context.service(Settings.class).onChange(setting, ignored -> apply()));
+        context.own(settings.onChange(setting, ignored -> apply()));
+        if (look == null) return;
+        context.own(settings.onChange(look, ignored -> apply()));
+        context.own(settings.onChange(opacity, ignored -> fade()));
+        context.on(MobsUpdated.class, ignored -> fade());
     }
 
     /** Moving race window. Use only the party information already received in this lobby. */
@@ -88,7 +116,7 @@ final class RoomPlayers {
         if (wait != null) wait.close();
         if (names != null) names.close();
         wait = names = null;
-        limits.set(Limits.NONE);
+        apply();
     }
 
     private void hide() {
@@ -114,7 +142,43 @@ final class RoomPlayers {
     }
 
     private void apply() {
-        boolean on = hiding && context.service(Settings.class).get(setting);
-        limits.set(on ? Limits.of(Local.players(room, keep)) : Limits.NONE);
+        boolean on = hiding && settings.get(setting);
+        boolean fading = on && look != null && settings.get(look).equals("fade");
+        limits.set(on && !fading ? Limits.of(Local.players(room, keep)) : Limits.NONE);
+        if (fading && bodies == null) bodies = mobs.watchBodies(Set.of(PLAYER));
+        if (!fading && bodies != null) {
+            bodies.close();
+            bodies = null;
+        }
+        fade();
+    }
+
+    /** Only real players whose name and account are known, so that nothing of the server's own fades. */
+    private void fade() {
+        if (bodies == null) {
+            show(Veil.NONE);
+            return;
+        }
+        var ids = new HashSet<Integer>();
+        for (BodySeen body : mobs.bodies()) {
+            if (!body.type().equals(PLAYER) || !body.variant().equals("real") || !room.contains(body.position())) continue;
+            var profile = mobs.profile(body.id()).orElse(null);
+            if (profile != null && !member(profile.uuid())) ids.add(body.id());
+        }
+        int percent = settings.get(opacity).intValue();
+        // Most reads change nothing: no new rule then.
+        if (ids.equals(shown.bodies()) && (ids.isEmpty() || percent == shown.opacity())) return;
+        show(ids.isEmpty() ? Veil.NONE : new Veil(ids, percent, Set.of()));
+    }
+
+    private boolean member(String uuid) {
+        for (PartyMember member : members) if (member.uuid().equals(uuid)) return true;
+        return false;
+    }
+
+    private void show(Veil next) {
+        if (veil == null || next.equals(shown)) return;
+        shown = next;
+        veil.set(next);
     }
 }

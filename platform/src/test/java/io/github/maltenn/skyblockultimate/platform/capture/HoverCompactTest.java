@@ -32,6 +32,34 @@ class HoverCompactTest {
         }
     }
 
+    private static List<GuiMessage> chat(String... lines) {
+        var rows = new ArrayList<GuiMessage>();
+        for (String line : lines) rows.addFirst(new GuiMessage(0, Component.literal(line), null, null, null));
+        return rows;
+    }
+
+    private static List<String> texts(List<GuiMessage> rows) {
+        return rows.reversed().stream().map(row -> row.content().getString()).toList();
+    }
+
+    @Test void anOldBlockGoesAsAWholeOrNotAtAll() {
+        var block = List.of("", "Question", "Which?", "A) x", "", "Click", "");
+        var rows = chat("old", "", "Question", "Which?", "Alex: hi", "A) x", "", "Click", "", "Bob: yo", "Right answer!");
+        rows.set(5, new GuiMessage(0, Component.literal("A) x").withStyle(style ->
+                style.withClickEvent(new ClickEvent.RunCommand("/test"))), null, null, null));
+        assertTrue(ChatFilterHook.takeBack(rows, block));
+        assertEquals(List.of("old", "Alex: hi", "Bob: yo", "Right answer!"), texts(rows));
+        assertFalse(ChatFilterHook.takeBack(rows, block));
+        var part = chat("Question", "Which?", "Click", "Right answer!");
+        assertFalse(ChatFilterHook.takeBack(part, block));
+        assertEquals(4, part.size());
+        var signed = chat("Question", "Which?", "A) x", "Click");
+        signed.set(1, new GuiMessage(0, Component.literal("A) x"), new MessageSignature(new byte[256]), null, null));
+        assertFalse(ChatFilterHook.takeBack(signed, block));
+        assertEquals(4, signed.size());
+        assertTrue(ChatFilterHook.takeBack(chat("Question", "Which?", "A) x", "Click", "Alex: hi"), block));
+    }
+
     @Test void rollingHoverContainsOnlyOriginalsEvenWithRepeatedLabels() {
         var rows = new ArrayList<GuiMessage>();
         rows.add(new GuiMessage(0, Component.literal("claim"), null, null, null));

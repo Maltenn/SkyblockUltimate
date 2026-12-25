@@ -2756,6 +2756,8 @@ the boss only passes does not take over the mark.
 
 **Settings** under `combat.packmaster`: `mark` on (`combat.boss_highlight.line` adds a line, off), `color` FF55FFFF. Both warnings start off: `vulnerable_alert` (title
 and ping) and `frenzy_alert` (stacks from 1 to 20, one small line and a ping, 0 is off).
+`mute_repellent` (off) silences the Wolf Repellent's two sounds while you have a wolf quest of any tier: a riptide whoosh
+at pitch 113/63 and an extinguished fire at 100/63. The same sounds at another pitch stay.
 
 **Everything else for slayers knows tier V too:** 1,500 Slayer XP, 100,000 coins, the fight record, minibosses Follower Soul
 and Primal Soul, and the time left when the tag also carries the boss's state. The chiefs wear the boss's skull and your name;
@@ -2765,9 +2767,9 @@ they no longer count as your boss, so its health and outline stay right.
 
 **Not verified yet.** Names, tag and sound ids come from SkyHanni (WolfSlayerFeatures.kt), the rest from the boss's own item
 text in NotEnoughUpdates-REPO. Record one tier V fight: the whole state tag with its glyphs, whether the tag stays over the
-wolf in phase 2, and whether tiers I to IV show the stacks.
+wolf in phase 2, and whether tiers I to IV show the stacks. Use a Wolf Repellent too: its sounds and pitches come from SkyHanni.
 
-**Not done yet.** Muting the Wolf Repellent, and telling a possessed Warrior Wolf by its speed.
+**Not done yet.** Telling a possessed Warrior Wolf by its speed.
 
 #### Tarantula Broodfather (`combat.tarantula`)
 
@@ -3763,11 +3765,16 @@ and trophies. Before any priced loot the counts lead as usual.
   It matches chat and inventory quantities in either order to avoid counting the same loot twice.
 - A `RARE DROP!` line for a listed item counts with the pickup that follows within 30 seconds, once, doubled or deleted
   as the High Class Archfiend Helmet says. A shard from a lasso or net does not count.
-- **What counts.** `data/fishing/fishing_loot.csv` lists 462 items from Feesh (Apache-2.0) and SkyHanni-REPO (MIT), each as
+- **What counts.** `data/fishing/fishing_loot.csv` lists 461 items from Feesh (Apache-2.0) and SkyHanni-REPO (MIT), each as
   `fish`, `drop`, `common` (other activities give it too) or `gear`; rebuild it with `tools/fishing/build_loot.py`. Shards count
   by their catch line at the Bazaar price. Trophy Frogs count at their Lotus value. A `CHARM!` line counts for
   your own sea creature, a shared shard never does. A charge bottle counts once it is full, for its price less that of
   the empty one (`fishing.charge_bottle` sees it). Bait counts only when a catch line names it: the preview beside the rod and returned bait look like loot.
+- **Starlyn contests.** A bracket line of Agatha or Miria adds its coupons and Forest Essence, by the table in Feesh's
+  StarlynContests.kt, when you fished within the last three minutes: sea creatures give points like logs do. They are booked
+  under Other as "Miria's Coupon" and "Forest Essence", so `count_other` and `leave_out` leave them out. They count when the
+  contest ends, not when you claim them, are no valuable catch and do not speak for a bait. Prizes, Safari Tickets and
+  whispers are not in it. A contest you only fished at the end of counts whole.
 - **Trophy fish** count from their TROPHY FISH! line at their fillet in Magmafish, or at a sale price if there is a
   better one. Until 2026-12-24 they never counted: the filter looked for ids that do not exist.
 - **Sacks.** The `[Sacks]` message is read when you fished in the time it covers. What chat or the inventory already
@@ -5207,8 +5214,10 @@ percentage if it falls between steps. The card appears only in the Rift.
 
 The menu takes priority over the Grubber Stacks chat line. Both take priority over an estimate
 from [Rift Motes](#rift-motes-474) within 0.75 percentage points of a 5% step. A default zero
-bonus alone cannot confirm zero stacks. Orb amounts never set stacks. For menu or chat counts,
-`orb_seen` keeps the last eight distinct `amount@stacks` pairs, excluding 10-Mote orbs.
+bonus alone cannot confirm zero stacks. While none of them has told anything, an orb that gives Rift Time does: 25 Motes
+and 40 more for each burger (Skyblocker McGrubberUpdater.java, since July 2026), exact amounts only. The orbs of Enigma's
+Crib give 10 Motes and no time and say nothing. Beside a menu or chat count, `orb_seen` keeps the last eight distinct
+`amount@stacks` pairs. A pair wins over the formula, and one that differs from it turns the formula off.
 
 ### Settings
 
@@ -6473,6 +6482,14 @@ body's total unless killed. A confirmed own spawn loses its estimate.
 
 **Players in the way.** `hide_players` (off) leaves other players within about 5 blocks of the nearest rare mob in
 range undrawn. Party members stay; it asks for the party first and waits up to two seconds for the answer.
+`players_look` set to `fade` draws them see-through instead, at `players_opacity` percent (30, from 15 to 70). It uses the
+same see-through drawing as the other fading features and costs nothing while it is off. A player whose
+profile is not known yet stays whole (#1504).
+
+**The other mobs.** `common` (off) outlines every other Diana mob in `color_common`: `yours` takes the ones you dug up
+or hatched, `all` every one while you take part in the ritual. Outline only, within `range` and in plain sight: no
+name, since they carry their own tag, no line and nothing through walls. A mob is yours when it appears within 8
+blocks of your dig line, from 1.5 seconds before to 3 seconds after it, or 16 seconds after your cocoon (#1504).
 
 **Range on the ground.** `lootshare_ring` (off) draws the 30 block share range around the nearest rare mob.
 
@@ -6962,6 +6979,9 @@ Under `world.diana_sphinx`, `mark`, `hud` and `unknown_line` start on. Turning o
 `mark` pauses tracking and clears the session, as does disabling the feature or
 leaving the Hub. `hud` controls the card and `unknown_line` controls both warnings.
 The five-second answer `line` and `sound` ping are independently opt-in.
+`tidy` (off) takes an answered question out of the chat: header, question, options and footer together, or nothing
+when one of them is no longer among the newest 100 messages. The line that says right or wrong stays, other lines in
+between stay, and `/sbu chat hidden` still lists the question (#1504).
 
 ### Values and triggers
 

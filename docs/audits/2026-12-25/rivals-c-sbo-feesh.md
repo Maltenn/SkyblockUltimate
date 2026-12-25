@@ -20,13 +20,20 @@ Nothing. `96c1a1be` and `1bdc38dc` were settled in [part G](rivals-g-sbo-feesh-j
 ## New features, not built
 
 - Portal blocker (SBO): stops you from walking into the Rift or Spider's Den portal during Diana.
+  **Left out:** it interferes with walking.
 - Fire Freeze countdown above Inquisitor, King Minos and Sphinx (SBO, still a test there).
+  **We have it:** `world.diana_info.freeze`.
 - Archfiend Helmet card: what was doubled and deleted per year, with prices (SBO).
+  **Built (#1504):** `everyday.helmet_ledger`.
 - Players near a rare mob fade instead of hiding (SBO). Ours hides them.
+  **Built (#1504):** `world.diana_rare.players_look`.
 - Hide the Sphinx question block after the answer (SBO).
+  **Built (#1504):** `world.diana_sphinx.tidy`.
 - Show only the Hub island, and keep Hub chunks cached (SBO).
 - Box and tracer for every Diana mob (SBO Extra Highlight). Ours marks rare mobs.
+  **Built (#1504):** `world.diana_rare.common`, an outline in plain sight without a line.
 - Settings presets with a list of changes before loading (SBO).
+  **We have it:** `/sbu pack` lists every change before Add.
 - Party finder with requeue (SBO). It needs a server.
 
 Left out on purpose: party commands that answer by themselves, resending refused messages, automatic damage and kill messages, and Fast AOTV, which SBO itself marks as "use at your own risk".

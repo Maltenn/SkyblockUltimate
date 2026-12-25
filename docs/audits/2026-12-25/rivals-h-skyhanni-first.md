@@ -58,6 +58,7 @@ matching code opened. Ideas and facts only: SkyHanni is LGPL-2.1.
 
 - Cold on the Critter Safari (73786472): SkyHanni shows it in the Icy Biome only. Our Cold card and its warnings run in the
   Dwarven Mines and Mineshafts.
+  **Built (#1504):** `mining.cold`.
 
 ## Not checked
 

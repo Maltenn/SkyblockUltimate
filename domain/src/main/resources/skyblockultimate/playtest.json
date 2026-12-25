@@ -2597,6 +2597,7 @@
             "Play both add-ons, then start Superpairs at any tier",
             "Turn two mismatched cards, then a twin of an earlier card",
             "Hover a hidden card you have seen",
+            "Open the table's RNG meter and hover three drops",
             "Use a powerup if one turns up, then finish the round"
           ],
           "judge": [
@@ -2604,13 +2605,15 @@
             "Remembered cards keep showing their item",
             "The partner of the card you turned is marked",
             "Clicks left and counts match the menu",
-            "Nothing is learned from the end reveal"
+            "Nothing is learned from the end reveal",
+            "RNG meter drops show a price"
           ],
           "features": [
             "item-experiment-pairs"
           ],
           "enable": [
-            "items.superpairs"
+            "items.superpairs",
+            "items.price_tooltips"
           ],
           "optional": true
         },
@@ -3076,13 +3079,15 @@
             "Hover a trade, then hold Shift",
             "Hover a stacked entry if the shop has one",
             "Open an Essence Shop, hover a perk, click Instant buy",
-            "Buy one thing, sell one, then run /sbu shops"
+            "Buy one thing, sell one, then run /sbu shops",
+            "Hover a trade for Safari Tickets, medals or Pelts"
           ],
           "judge": [
             "Each trade shows a profit or a clear no price",
             "Costs in the Shift breakdown match the lore",
             "Stacked entries count the whole stack",
             "A tick and the buy count match what you hold",
+            "Tickets, medals and Pelts say how many you have",
             "All levels adds up; the Bazaar opens on that essence",
             "Slot numbers do not cover anything else",
             "Shop history has both, with the right cost"
@@ -3103,7 +3108,8 @@
           "todo": [
             "Start /sbu record and talk to Richard",
             "Compare the panel with the lore of the paper",
-            "Close the menu without a bid, wait for the end",
+            "Close the menu without a bid, wait for the reminder",
+            "Click its Warp to Stonks button",
             "Next round: bid, raise it, open the menu again",
             "Warp away and hold the details key",
             "After the round, claim at Richard"
@@ -4882,13 +4888,15 @@
             "Start a tier V Sven quest and /sbu record start",
             "Watch which wolf the boss goes into, then kill it",
             "Hit the boss while it is open, below 66% and 33% too",
-            "Smash its Bloodfrenzy with a wolf sword once"
+            "Smash its Bloodfrenzy with a wolf sword once",
+            "Turn on Mute the Wolf Repellent and use one"
           ],
           "judge": [
             "Possessed sits on the right wolf, also below 66%",
             "Boss health and Time left never jump to a wolf",
             "Hit the boss counts the seconds of the tag",
-            "Bloodfrenzy matches the tag; note its icons"
+            "Bloodfrenzy matches the tag; note its icons",
+            "The repellent is silent, other sounds stay"
           ],
           "features": [
             "slayer-wolf"
@@ -7205,12 +7213,14 @@
             "Start /sbu record and show the contest tab widget",
             "Wait, gather logs, finish, hover the result and claim",
             "Repeat with the other sister and try for a personal best",
-            "Stay until the last second of the contest"
+            "Stay until the last second of the contest",
+            "Fish through one contest with the Fishing panel on"
           ],
           "judge": [
             "Timer stays hidden until a log gain or record",
             "Compare the summary and claim place with the hover text",
-            "Record rewards, tab lines and any claim confirmation"
+            "Record rewards, tab lines and any claim confirmation",
+            "The profit gains the coupons and the Forest Essence once"
           ],
           "enable": [
             "foraging.contest"
@@ -7841,6 +7851,7 @@
             "Find him again (or note someone else did)",
             "Forest: look at bee nests, search one, follow on",
             "Type /sbu area icy and stay until your hearts freeze",
+            "Watch Cold on the Mining panel, then leave the biome",
             "Type /sbu area safari bells, visit one, then skip and back",
             "Look at a Sparkling critter and the captured count"
           ],
@@ -7849,6 +7860,7 @@
             "The card names each biome as you enter it",
             "Each nest goes once searched; none marked unseen",
             "No frost around the screen in the Icy Biome",
+            "Cold shows with its warnings and goes as you leave it",
             "Captured Mobs on the card matches the sidebar",
             "In a group: /sbu safari names who caught what",
             "The Hideyho timer starts on No peeking",
@@ -7869,7 +7881,9 @@
             "foraging.shards",
             "world.areas",
             "world.guide_line",
-            "performance.frost"
+            "performance.frost",
+            "mining.cold",
+            "mining.hud"
           ],
           "optional": true
         },
@@ -8379,6 +8393,7 @@
           "todo": [
             "Wait for pests to spawn",
             "Set the pest warp key (see docs) and press it once",
+            "With all pests gone, press it again, then once more",
             "Follow the markers to them",
             "Hold your vacuum, kill a pest, then read its lore",
             "Hand the bag to Pesthunter Phillip if you can",
@@ -8387,6 +8402,7 @@
           "judge": [
             "Alert at your pest threshold",
             "One press takes you to the newest pest plot",
+            "Then one press leads back; at the farm it does nothing",
             "Vacuum card shows the same count as the lore",
             "Bonus and time match the tab list",
             "Markers lead to the pests"
@@ -9673,6 +9689,30 @@
           "optional": true
         },
         {
+          "id": "chest-close",
+          "title": "Close chests by key",
+          "where": "Inside a dungeon, before the boss",
+          "todo": [
+            "Open a secret chest and press W",
+            "Hold W while a chest opens",
+            "Open a chest and Shift-click in it",
+            "Open a reward chest after the boss and press W"
+          ],
+          "judge": [
+            "One press closes the chest and you walk on",
+            "A held key does not close it",
+            "Note where the secret's item ends up",
+            "The reward chest stays open"
+          ],
+          "features": [
+            "dungeon-chest-close"
+          ],
+          "enable": [
+            "dungeons.chest_close"
+          ],
+          "optional": true
+        },
+        {
           "id": "room-marks",
           "title": "Room marks",
           "where": "Two or more dungeon runs, any floor",
@@ -10933,13 +10973,15 @@
             "Vacuum one Silverfish, one Spider and one Fly",
             "Open the Vermin Bin",
             "Open /sblevels then Consumable Items and check the burger",
-            "Eat a burger if you have one and read the stacks line"
+            "Eat a burger if you have one and read the stacks line",
+            "Pick up a Motes orb that gives Rift Time"
           ],
           "judge": [
             "Each vermin has an outline around it, none behind walls",
             "Counts per kind match the vacuum item",
             "The Vermin card follows each vacuum chat line",
-            "Burger stacks match the Consumable Items percentage"
+            "Burger stacks match the Consumable Items percentage",
+            "Note the orb's Motes and your burgers: 25 + 40 for each"
           ],
           "features": [
             "rift-vermin"
@@ -11550,6 +11592,9 @@
             "Follow the burrow markers",
             "Kill two rare mobs of one type, watch the timer",
             "Share a rare mob with !inq in party",
+            "Turn on Outline the other Diana mobs",
+            "Turn on Hide players around the mob",
+            "Then set Players around the mob to Fade",
             "Join a party with an SBO or SkyHanni user if you can"
           ],
           "judge": [
@@ -11560,6 +11605,8 @@
             "Magic Find card matches the drop line in chat",
             "Cocooned rare: note the exact CAUGHT line",
             "Shared rare mobs show a label",
+            "Other mobs: an outline in plain sight only",
+            "Players around a rare mob are see-through, your party is not",
             "Dug-up mob health shows, glyph heart too",
             "No lobby alert when your own party joins"
           ],
@@ -11732,12 +11779,14 @@
           "todo": [
             "Record with /sbu record before digging",
             "Dig until a Sphinx asks a question",
-            "Read the mark, then click the answer yourself"
+            "Read the mark, then click the answer yourself",
+            "Turn on Clear answered questions from chat, answer another"
           ],
           "judge": [
             "A green check sits after the right option",
             "Clicking the marked option still answers",
             "Card shows while the question is open",
+            "With clearing on: only the result line stays",
             "Note the wrong-answer line, word for word",
             "Note how many questions one Sphinx asks"
           ],
@@ -12351,6 +12400,26 @@
           ],
           "enable": [
             "everyday.dice_ledger"
+          ],
+          "optional": true
+        },
+        {
+          "id": "helmet_ledger",
+          "title": "Archfiend Helmet results",
+          "where": "Anywhere, only if you own the helmet",
+          "todo": [
+            "Show the Archfiend Helmet card in /sbu hud",
+            "Fight with the helmet on until a drop is doubled or deleted"
+          ],
+          "judge": [
+            "The item and its amount are counted once",
+            "Needs recording: the line of a pet and of a dye"
+          ],
+          "features": [
+            "qol-helmet-ledger"
+          ],
+          "enable": [
+            "everyday.helmet_ledger"
           ],
           "optional": true
         },

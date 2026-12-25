@@ -197,7 +197,7 @@ the title and size only. Check the optional Harp step in The Park.
 | [`items.supercraft_loss`](#supercraft-loss-guard-itemssupercraft_loss) | Asks for a second click when the materials sell for far more than the result | `supercraft_loss.min_loss`, `.min_percent`, `.allow` |
 | [`items.compact_recipe`](#compact-recipe-key-itemscompact_recipe) | A key over a material opens the recipe of its enchanted or compact form | (key in Controls) |
 | `items.price_history` | Hover shortcut (bind in Controls), `/sbu history` or `/sbu history <name>` | `price_history.open` |
-| `items.price_tooltips` | Bazaar buy/sell, lowest BIN, NPC, per item and per stack | `price_tooltips.bazaar`, `.lowest_bin`, `.npc`, `.stack` |
+| `items.price_tooltips` | Bazaar buy/sell, lowest BIN, NPC, per item and per stack; also on the drops of the Experimentation Table's RNG meter, which have no id and are priced by their name (a pet only when its rarity shows) | `price_tooltips.bazaar`, `.lowest_bin`, `.npc`, `.stack` |
 | `items.ah_undercut` | Stack price, typical BIN, estimated proceeds, Tab in the sign, what you keep of a typed price and `/sbu fee` | `ah_undercut.panel`, `.sign`, `.undercut`, `.outlier_percent`, `.fees` |
 | `items.sell_method` | Best net sale for the hovered stack or carried Bazaar product | `sell_method.tooltip`, `.panel`, `.tax_percent`, `.min_gain_percent`, `.npc_only` |
 | [`items.bulk_sell`](#sell-everything-check-itemsbulk_sell) | On Sell Inventory Now and Sell Sacks Now: the gain as sell offers or at an NPC, the worst price, and a second click before a bad sale | `bulk_sell.tooltip`, `.ask`, `.min_loss`, `.min_gain_percent`, `.keep` |
@@ -1669,6 +1669,12 @@ The tooltip says **You can buy 3** or **Missing 20 Green Candy**. Shift adds wha
 It counts the inventory, the sacks, the purse, Brass and essence, and follows the inventory while the shop is
 open. A rounded sack count shows `~`. With sacks not yet read, too few in the inventory proves nothing, so
 no shortage is claimed. A currency without a known balance leaves the trade unmarked.
+
+Currencies that are no items are counted too, and the line says how many you have: **You can buy 3 · have 7** or
+**Missing 2 Economy Safari Tickets · have 1** (#1504). With several costs the count stands beside its own currency. Safari Tickets, medals, Pelts, Carnival Tokens and Kernels come from the
+icons of the open shop (`menu.npc_trade.balance`, `menu.npc_trade.ticket_sign`), Gems, North Stars and medals also from what
+the mod already knows. Icons without a SkyBlock item, such as the tickets themselves, get the line and the tick only for
+trades that cost such a currency.
 
 Ironman, Stranded and Bingo profiles value both sides at NPC prices, since nothing can be resold to players.
 
@@ -4133,6 +4139,10 @@ mayor or minister. Estimates never supply countdown values, and cause no line bu
 For a round nobody opened, details show an estimated end at the end of the SkyBlock month, as SkyHanni does, once you
 have looked at the auction on this profile. `new_round` (off) adds one line as a round starts, also without that,
 and `items.stonks_started` tells rules. Coming back later than ten minutes into a round says nothing.
+
+The reminder's chat line ends in **[Warp to Stonks]**, and the [Help key](everyday.md#help-key) does the same: one press,
+one `/warp stonks`. On other islands the key keeps the offer after a warp, without another line, until you open the
+auction in the Hub, place a bid or the round ends (#1504).
 
 **Needs recording during Stock Exchange.** No local recording covers this
 auction. Check all menu and chat text, especially the position, final rank,
