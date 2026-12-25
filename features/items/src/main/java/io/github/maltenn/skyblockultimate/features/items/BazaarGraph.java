@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.item.PanelPart;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
+import io.github.maltenn.skyblockultimate.api.price.BazaarTax;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -56,6 +57,7 @@ public final class BazaarGraph implements Feature {
     private Settings settings;
     private InstantSource clock;
     private Prices prices;
+    private BazaarTax tax;
     private Tracker watch;
     private ValuePublisher<String> product;
     private ValuePublisher<Double> change, spread;
@@ -71,6 +73,7 @@ public final class BazaarGraph implements Feature {
         settings = context.service(Settings.class);
         clock = context.service(InstantSource.class);
         prices = context.service(Prices.class);
+        tax = context.service(BazaarTax.class);
         watch = context.service(Trackers.class).tracker(Id.of("items.bazaar_watch"));
         Values values = context.service(Values.class);
         page = null;
@@ -99,6 +102,9 @@ public final class BazaarGraph implements Feature {
                 if (setting == SERIES) tips.clear();
                 if (page != null) refresh();
             }));
+        context.own(values.observe(BazaarTax.PERCENT, ignored -> {
+            if (page != null) refresh();
+        }));
         // Tracker labels have no change event. Compare the saved string without decoding on unchanged ticks.
         context.scheduler().every(20, () -> {
             if (page == null) return;
@@ -152,7 +158,8 @@ public final class BazaarGraph implements Feature {
         saved = orders();
         var options = new BazaarGraphView.Options(settings.get(WINDOW), settings.get(SERIES).equals("buy"),
                 settings.get(HISTORY), settings.get(DEPTH_ROWS).intValue(), settings.get(FRESH_MINUTES), settings.get(VOLUME));
-        view = BazaarGraphView.build(page, id, prices, options, OrderCodec.decode(saved), clock.instant());
+        view = BazaarGraphView.build(page, id, prices, options, OrderCodec.decode(saved), clock.instant(),
+                tax.rate());
         updateTime(view.initial());
         publish(change, view.change());
         publish(spread, view.spread());
