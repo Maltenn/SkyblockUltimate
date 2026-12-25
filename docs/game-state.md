@@ -972,6 +972,7 @@ The Garden module checks cleaned lines from the 2026-12-14 recordings in
 | `sidebar.garden.plot_pests` | verified | `Plot - 14  x1`, `The Garden  x8` | guide-1 and menus · SBU 2026-12-14 live recordings |
 | `menu.garden.configure_plots` | verified | `Configure Plots` | menus · SBU 2026-12-14 live recordings |
 | `menu.garden.plot_pests` | verified | `This plot has 1  Pest!`, `This plot has 2  Pests!` | menus · SBU 2026-12-14 live recordings |
+| `menu.garden.plot_pasting` | observed | SkyHanni GardenPlotApi.kt |
 
 ### Garden plots (#376)
 
@@ -1029,6 +1030,8 @@ The separate `CLICK` stand sits below the name (SkyHanni VisitorListener.kt).
 | `garden.name` | observed | SkyHanni VisitorApi.kt |
 | `garden.pest` | observed | SkyHanni PestType.kt |
 | `garden.rancher_sign` | observed | SkyHanni SignUtils.kt, Skyblocker AbstractSignEditScreenMixin.java · observed (SkyHanni SignUtils.kt) · `Set your speed cap`, `Enter max speed`, `Maximum Speed` on one or two adjacent lines of the Rancher's Boots sign |
+| `garden.mousemat_sign_yaw` | observed | SkyHanni SignUtils.kt · second line `Set Yaw Above!` |
+| `garden.mousemat_sign_pitch` | observed | SkyHanni SignUtils.kt · third line `Set Pitch Below!` |
 | `garden.visitor.accept` | observed | SkyHanni VisitorRewardWarning.kt |
 | `garden.visitor.amount` | observed | SkyHanni VisitorToolTipParserTest.kt |
 | `garden.visitor.bonus` | observed | SkyHanni GardenVisitorDropStatistics.kt |
@@ -1070,6 +1073,9 @@ The separate `CLICK` stand sits below the name (SkyHanni VisitorListener.kt).
 | `menu.garden.pest_trap` | observed | SkyHanni PestTrapApi.kt, SkyOcean PestBaitType.kt |
 | `chat.garden.pest_loot` | observed | SkyHanni PestApi.kt |
 | `chat.garden.pest_rare_drop` | observed | SkyHanni PestProfitTracker.kt |
+| `chat.garden.pest_shard_charmed` | observed | SkyHanni AttributeShardsData.kt |
+| `chat.garden.pest_shard_caught` | observed | SkyHanni AttributeShardsData.kt |
+| `chat.garden.mousemat_snapped` | observed | SkyHanni MouseSensitivityReducer.kt · `Snapped to squeaky mousemat!` |
 | `chat.garden.tool_capsule` | OBSERVED | SkyHanni HoeLevelDisplay.kt (hoe.levels levelup-nocolor), Skysoft ProfitDropMessages.kt (also "an") |
 | `lore.garden.greenhouse_next_stage` | observed | SkyHanni GrowthCycle.kt |
 | `lore.garden.greenhouse_status` | observed | SkyHanni HarvestableHighlight.kt |
