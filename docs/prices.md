@@ -628,8 +628,8 @@ or less than 100k at stake.
 ### Not done yet
 
 The guard reads the button's name ("Create BIN Auction") and the price from a "Item price: N coins" line on the
-button or the price icon. Both are OBSERVED from one mod each and in none of our recordings: a different text means
-the guard stays silent, never that it asks wrongly. Classic auctions are not guarded (a low starting bid is normal).
+button or the price icon, both as in the live recording of 2026-12-17. A different text would mean that the guard stays
+silent, never that it asks wrongly. Classic auctions are not guarded (a low starting bid is normal).
 
 Record both menu titles, the listing slot (possibly 13) and its SkyBlock ID. Capture the sign
 lines (logged once at debug level), confirm Tab edits the correct line and check acceptance
@@ -4315,11 +4315,12 @@ name, a line it cannot read. `items.bulk_sell` guards the two "sell everything" 
 | `items.order_guard.percent` | 10 | Ask when the order is worse than trading at once by this share |
 | `items.order_guard.min_loss` | 100,000 | and by at least this many coins |
 
-### Not verified yet
+### What it reads
 
-The titles "Confirm Buy Order" and "Confirm Sell Offer", the button names "Buy Order" and "Sell Offer" and the lore
-lines "Price per unit:", "Order: 64x Name" and "Selling: 64x Name" are OBSERVED from BtrBz only; our recordings stop
-before this page. A wrong text means no question. Playtest step `bazaar`.
+"Confirm Buy Order", its button "Buy Order" and the lines "Price per unit:" and "Order: 64x Name" are in the live
+recording of 2026-12-17; the button is the product's own item, so its id names the product (books and shards go by
+their name). The sell side ("Confirm Sell Offer", "Sell Offer", "Selling: 64x Name") is OBSERVED from BtrBz, whose
+buy side matches the recording. A wrong text means no question. Playtest step `order_guard`.
 
 ## Price alerts (`items.price_alerts`)
 
@@ -4345,8 +4346,9 @@ Open a product in the Bazaar and click **Pin this product** on the panel beside 
 has a panel **Pinned**: each product with what one costs now and how that moved since yesterday (from our own samples;
 no percent until there are enough). Hovering a line shows buy and sell price and a price alert set for it; a click
 opens the product with one `/bz <name>`, as typing it would. Up to 12; **Edit** reorders and removes them. Until
-something is pinned, only a product page shows the panel, with that one line. Books and shards, whose names a command
-cannot carry, are shown without a click.
+something is pinned, only a product page shows the panel, with that one line. A product page is known by its **Buy
+Instantly** button: "Mining ➜ Coal" is a list of four products titled like one of them. Gemstones are searched for
+without the icon in their name.
 
 ## Price history link (items.price_history)
 

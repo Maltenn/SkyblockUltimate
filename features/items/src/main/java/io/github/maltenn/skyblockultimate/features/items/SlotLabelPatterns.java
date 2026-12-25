@@ -252,8 +252,8 @@ final class SlotLabelPatterns {
             "item.slot_label.accessory_counter", ": ",
             "(?:Counter|Charge|Internalized|Relics Found|Kills to next upgrade): (?<count>" + COUNT + ")"
                     + "(?:/(?<goal>" + COUNT + "))?(?: Thunder|\u2E0E Soulflow)?",
-            "Counter: 184,726", "Counter: 622", "Charge: 150,000 Thunder", "Internalized: 94,664\u2E0E Soulflow",
-            "Relics Found: 11/28", "Kills to next upgrade: 1,512/2,500");
+            "Counter: 123,456", "Counter: 500", "Charge: 200,000 Thunder", "Internalized: 12,345\u2E0E Soulflow",
+            "Relics Found: 7/28", "Kills to next upgrade: 1,200/2,500");
 
     static final List<TextPattern> ALL = List.of(
             TAB_MENU, TAB_PAGE, TAB_STATE, TAB_CLICK,

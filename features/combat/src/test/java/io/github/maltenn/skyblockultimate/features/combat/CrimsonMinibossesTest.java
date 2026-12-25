@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
@@ -105,6 +106,8 @@ class CrimsonMinibossesTest {
         assertEquals(List.of("title Bladesoul soon", "sound WARNING"), game.alerts());
         advance(15);
         assertEquals("due", value("bladesoul_state"));
+        assertTrue(content(values).toString().contains("Probably alive"));
+        assertFalse(ElementLayout.warns(content(values)), "nobody may look for hours: that must not pin the card");
         chat(WARNING);
         assertEquals(Map.of("boss", "Bladesoul", "seconds", 0L), spawning.getFirst());
         assertEquals("spawning", value("bladesoul_state"));

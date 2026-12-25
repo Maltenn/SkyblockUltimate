@@ -51,7 +51,7 @@ public final class OrderGuard implements Feature, ItemGuard.Guard {
             if (!OrderCheck.confirming(menu.title())) return List.of();
             if (!item.equals(shown)) {
                 shown = item;
-                lines = verdict(item.name(), item.lore()).map(found -> List.of(new Tooltips.MenuLine(found.line(),
+                lines = verdict(item.skyblockId().orElse(""), item.name(), item.lore()).map(found -> List.of(new Tooltips.MenuLine(found.line(),
                         new TooltipLine(sentence(found.verdict().text()), TooltipLine.RED)))).orElse(List.of());
             }
             return lines;
@@ -61,8 +61,8 @@ public final class OrderGuard implements Feature, ItemGuard.Guard {
 
     private record Found(int line, OrderCheck.Verdict verdict) {}
 
-    private Optional<Found> verdict(String name, List<String> lore) {
-        return OrderCheck.read(name, lore).flatMap(order -> OrderCheck.judge(order, prices, settings.get(PERCENT),
+    private Optional<Found> verdict(String id, String name, List<String> lore) {
+        return OrderCheck.read(id, name, lore).flatMap(order -> OrderCheck.judge(order, prices, settings.get(PERCENT),
                 settings.get(MIN_LOSS), clock.instant()).map(verdict -> new Found(order.line(), verdict)));
     }
 
@@ -75,6 +75,6 @@ public final class OrderGuard implements Feature, ItemGuard.Guard {
         if (action != Action.MENU || state.menu().filter(menu -> OrderCheck.confirming(menu.title())).isEmpty()) {
             return Optional.empty();
         }
-        return verdict(item.name(), item.lore()).map(found -> found.verdict().text());
+        return verdict(prices.priceKey(item), item.name(), item.lore()).map(found -> found.verdict().text());
     }
 }

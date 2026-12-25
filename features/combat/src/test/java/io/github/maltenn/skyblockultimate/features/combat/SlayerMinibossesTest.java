@@ -280,12 +280,18 @@ class SlayerMinibossesTest {
 
     @Test
     void lineLeadsToYourMinibossWhenAsked() {
+        var view = new OpenView();
+        harness.services().setVisibleBlocks(view);
         settings.set(SlayerMinibosses.LINE, true);
         quest(QUEST);
         spawn(MINI);
         read(MINI, 3);
         assertEquals(1, harness.services().worldShapes().shapes().stream()
                 .filter(Shape.Lead.class::isInstance).count());
+        view.wall = true;
+        read(MINI, 3);
+        assertEquals(0, harness.services().worldShapes().shapes().stream()
+                .filter(Shape.Lead.class::isInstance).count(), "not to one behind a wall");
         settings.set(SlayerMinibosses.LINE, false);
         read(MINI, 3);
         assertEquals(1, boxes().size());

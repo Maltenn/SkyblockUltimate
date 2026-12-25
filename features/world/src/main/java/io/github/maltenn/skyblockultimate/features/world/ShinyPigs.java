@@ -84,6 +84,7 @@ public final class ShinyPigs implements Feature {
         profit = context.own(values.publish(PROFIT));
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         shapes.category(MarkerLook.HELPERS);
+        shapes.living(); // The pig is marked too.
         ground = context.own(context.service(GuideLines.class).join(context.featureId(), GuideLines.Rank.TIMED, this::draw));
         PET_SAID.open(context);
         context.own((Subscription) this::rest);

@@ -121,7 +121,7 @@ final class AlertList {
     }
 
     static String name(String id, Prices prices) {
-        return prices.nameForId(id).orElseGet(() -> {
+        return prices.nameForId(id).map(ProductNames::withoutIcon).orElseGet(() -> {
             if (id.startsWith("SHARD_") && id.length() > 6) return ProductNames.shardName(id);
             int end = id.lastIndexOf('_');
             if (!id.startsWith("ENCHANTMENT_") || end <= 12 || !id.substring(end + 1).matches("[0-9]{1,2}")) return id;

@@ -85,6 +85,7 @@ public final class JerryMarker implements Feature {
         show = context.own(values.publish(SHOW));
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         shapes.category(MarkerLook.HELPERS);
+        shapes.living();
         context.own(this::release);
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> reset()));
         context.on(ProfileChanged.class, ignored -> reset());

@@ -37,10 +37,13 @@ record ShoppingListBook(List<Goal> goals, List<String> errors) {
      */
     static Optional<String> resize(String text, String key, String name, long amount) {
         var parts = new ArrayList<String>();
-        boolean changed = false;
+        boolean changed = false, placed = false;
         for (var pin : PinList.parse(text).pins()) {
             boolean match = pin.query().equalsIgnoreCase(targetKey(key)) || pin.query().equalsIgnoreCase(name);
             if (match && pin.goal().orElse(1) != amount) changed = true;
+            // Listed by id and by name as well: one entry holds the amount, or it would count twice.
+            if (match && placed) continue;
+            placed |= match;
             parts.add(pin.query() + ":" + (match ? amount : pin.goal().orElse(1)));
         }
         return changed ? Optional.of(String.join("; ", parts)) : Optional.empty();

@@ -302,6 +302,12 @@ class BazaarWatchTest {
         var shared = BazaarMenusTest.menu("Co-op Bazaar Orders", mine, theirs);
         assertEquals("{3, 4, 5}", tips.hiddenLore(shared, mine).toString(), "the owner matters in a mixed list");
         assertTrue(tips.hiddenLore(BazaarMenusTest.menu("Storage", mine), mine).isEmpty());
+        // An order as the live recordings show it: what to claim stays, every name goes.
+        var recorded = BazaarMenusTest.button("BUY Enchanted String", "Worth 7,000 coins", "", "Order amount: 1,000x",
+                "Filled: 39/1k (4%)", "", "Price per unit: 7 coins", "", "Vendors:", "- 28x [VIP] Player1 26m ago",
+                "- 4x Player2 27m ago", " + 4 others", "", "By: [MVP+] Cloud9", "", "You have 39 items to claim!");
+        assertEquals("{7, 8, 9, 10, 11, 12, 13}",
+                tips.hiddenLore(BazaarMenusTest.menu("Co-op Bazaar Orders", recorded), recorded).toString());
     }
 
     private SlotItem order(String name, String amount, String price, String owner) {

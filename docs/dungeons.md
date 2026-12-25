@@ -111,8 +111,8 @@ it is open ("Yours: Terminal 5 · 14 m"), and your relic. Where no source names 
 is placed. After Maxor's first time in the laser the Archer and the Berserk read "Left crystal again" and "Right crystal
 again", after the second nothing. The trigger `dungeon.crystal_placed` says how many seconds you carried it. When two
 crystals are on the way and one is placed, only the item leaving your hotbar proves that it was yours. Without that proof the
-reminder stops. The three chat lines come from one mod (NoammAddons, ideas and texts only) and are not in our
-recordings: if they are wrong, nothing shows. Its countdown to the next crystals (34 ticks) was left out, because it is
+reminder stops. That a crystal is active comes as a subtitle, the rest from chat. All texts come from one mod (NoammAddons,
+ideas and texts only) and are not in our recordings: if they are wrong, nothing shows. Its countdown to the next crystals (34 ticks) was left out, because it is
 older than patch 0.27.2 for all we know.
 
 `/sbu role` works on every island, so a party can settle it before the run.

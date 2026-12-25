@@ -134,6 +134,17 @@ class ElementLayoutTest {
     }
 
     @Test
+    void aValueWithoutANameLeavesNoEmptyLine() {
+        ElementLayout panel = layout.forNarrowPanels();
+        float line = panel.layout(Element.text(Span.of("Strength")), Constraints.UNBOUNDED).height();
+        float wide = panel.layout(Element.text(Span.of("Strength")), Constraints.UNBOUNDED).width();
+        for (float room = wide; room < wide + 12; room++) {
+            assertEquals(line, panel.layout(io.github.maltenn.skyblockultimate.api.ui.Ui.row("", "Strength"),
+                    Constraints.loose(room, 100)).height(), "with " + room);
+        }
+    }
+
+    @Test
     void aTooNarrowLineIsCutAtTheLastWordThatHasRoom() {
         // One word in two colours has no place to break.
         Element word = Element.text(Span.of("Purse:"), Span.of("1,234,567"));

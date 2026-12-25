@@ -120,6 +120,7 @@ class TarantulaTest {
         var mark = outlines().getFirst();
         assertEquals(0xFFFFD84A, mark.argb());
         assertFalse(mark.throughWalls());
+        assertTrue(game.services().worldShapes().tagged().getFirst().living(), "no look shows it through walls");
         assertEquals(Box.around(new Vec3(x, 64, 0), .6, 1.95).grow(.2), mark.box());
         game.kernel().settings().set(Tarantula.OUTLINE, false);
         assertTrue(outlines().isEmpty());

@@ -141,7 +141,8 @@ record VisitorQuote(List<Line> requests, List<Line> rewards, OptionalDouble cost
             rows.add(row(line, line.rare(minimum)));
         }
         if (offer.brass() > 0) {
-            exchange.ifPresent(best -> rows.add(Ui.hint("Brass best spent on " + best.item())));
+            exchange.ifPresent(best -> rows.add(Ui.row("Brass for " + best.item(),
+                    String.format(Locale.US, "%,.2f coins each", best.rate()))));
             cost.ifPresent(paid -> rows.add(Ui.row("Brass from this visitor",
                     String.format(Locale.US, "%,.2f coins each", paid / offer.brass()))));
         }

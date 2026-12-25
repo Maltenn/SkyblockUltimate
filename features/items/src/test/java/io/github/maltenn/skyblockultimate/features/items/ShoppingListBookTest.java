@@ -22,5 +22,7 @@ class ShoppingListBookTest {
         assertEquals(Optional.of("Big Bale:64; BREAD:7"), ShoppingListBook.resize(text, "BREAD", "Bread", 7));
         assertEquals(Optional.empty(), ShoppingListBook.resize(text, "BALE", "Big Bale", 64), "the same again toggles");
         assertEquals(Optional.empty(), ShoppingListBook.resize(text, "WHEAT", "Wheat", 5), "not listed");
+        assertEquals(Optional.of("Big Bale:9; BREAD:1"), ShoppingListBook.resize(text + "; BALE:2", "BALE", "Big Bale", 9),
+                "listed twice by id and name, it must not ask for 18");
     }
 }

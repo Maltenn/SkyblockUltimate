@@ -33,8 +33,10 @@ record TodoWords(Where where, List<List<String>> any) {
 
     static TodoWords of(String chat) {
         Where where = Where.of(chat);
+        // Icons are gone from the sidebar and tab list lines, so a text copied with one matches around it.
+        String gap = where == Where.SIDEBAR || where == Where.TAB ? "[*\\p{Co}]" : "\\*";
         return new TodoWords(where, List.of(where.rest(chat).toLowerCase(Locale.ROOT).split(" \\| ")).stream()
-                .map(one -> List.of(one.split("\\*")).stream().map(String::strip).filter(p -> !p.isEmpty()).toList())
+                .map(one -> List.of(one.split(gap)).stream().map(String::strip).filter(p -> !p.isEmpty()).toList())
                 .filter(parts -> !parts.isEmpty()).toList());
     }
 

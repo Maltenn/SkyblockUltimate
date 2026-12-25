@@ -79,6 +79,10 @@ class WidgetsOffTest {
         for (String row : List.of("Wheat/h", "Profit/h", "To tier 11")) {
             assertFalse(card.contains("text=" + row + ","), "no row of the rate that is off: " + row);
         }
+        assertTrue(card.contains("text=Sowdust goal,"), card);
+        for (String row : List.of("Sowdust/h", "Sowdust goal in")) {
+            assertFalse(card.contains("text=" + row + ","), "the Sowdust rows already say it: " + row);
+        }
         assertEquals(List.of(), game.errors());
     }
 }

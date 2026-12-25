@@ -324,7 +324,7 @@ public final class BestCrop implements Feature {
 
     private static Element line(String crop, String text, boolean farming, boolean contest) {
         String icon = FarmingRate.TOOLS.values().stream().filter(c -> c.name().equals(crop))
-                .map(FarmingRate.Crop::icon).findFirst().orElse("");
+                .map(FarmingRate.Crop::icon).findFirst().orElse(crop.equals("Moonflower") ? "blue_orchid" : "");
         Span detail = Span.of(text, (farming ? Tone.ACCENT : Tone.NEUTRAL).text());
         Span next = Span.of(contest ? " · Contest" : "", Tone.NEUTRAL.text());
         return icon.isEmpty() ? Ui.row(crop, detail, next) : Ui.itemRow(icon, crop, detail, next);
